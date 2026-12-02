@@ -1,0 +1,247 @@
+import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+
+import 'essentials.dart';
+import 'models.dart';
+
+/// सामग्री कहाँ से आती है। अभी: APK के अंदर (assets)। आगे: Firebase ([RemoteContentSource])।
+abstract class ContentSource {
+  /// `sipahi/manifest.json.gz` जैसे relative path के gzip bytes
+  Future<Uint8List> load(String path);
+  bool get isLocal;
+}
+
+class AssetContentSource implements ContentSource {
+  const AssetContentSource({this.bundle, this.root = 'assets/content'});
+  final AssetBundle? bundle;
+  final String root;
+
+  @override
+  bool get isLocal => true;
+
+  @override
+  Future<Uint8List> load(String path) async {
+    final data = await (bundle ?? rootBundle).load('$root/$path');
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  }
+}
+
+/// TODO(firebase): Firebase Storage/Firestore से नई सामग्री। अभी इस्तेमाल नहीं होता —
+/// v0.2 ट्रायल पूरी तरह offline (APK की सामग्री)।
+class RemoteContentSource implements ContentSource {
+  RemoteContentSource(this.baseUrl);
+  final String baseUrl;
+  @override
+  bool get isLocal => false;
+  @override
+  Future<Uint8List> load(String path) => throw UnimplementedError('Firebase जुड़ने पर');
+}
+
+/// खोली गई (remote) सामग्री फ़ोन में सेव — दोबारा जल्दी खुले (निदेशक: "जो सामग्री बच्चा खोले
+/// वह फ़ोन में सेव हो")। Android पर Directory.systemTemp = ऐप की cache directory।
+class DiskCache {
+  DiskCache([Directory? dir]) : _dir = dir ?? Directory('${Directory.systemTemp.path}/oprep_content');
+  final Directory _dir;
+
+  File _file(String path) => File('${_dir.path}/${path.replaceAll('/', '__')}');
+
+  Future<Uint8List?> get(String path) async {
+    try {
+      final f = _file(path);
+      return await f.exists() ? await f.readAsBytes() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> put(String path, Uint8List bytes) async {
+    try {
+      await _dir.create(recursive: true);
+      await _file(path).writeAsBytes(bytes, flush: false);
+    } catch (_) {/* cache न लिख पाए तो कोई बात नहीं */}
+  }
+}
+
+/// gzip → JSON. बड़ी फ़ाइलें isolate में (UI न अटके)।
+Object? _gunzipJson(Uint8List bytes) => jsonDecode(utf8.decode(gzip.decode(bytes)));
+
+typedef Decoder = Future<Object?> Function(Uint8List bytes);
+
+Future<Object?> isolateDecoder(Uint8List bytes) =>
+    bytes.length > 24 * 1024 ? compute(_gunzipJson, bytes) : Future.value(_gunzipJson(bytes));
+Future<Object?> syncDecoder(Uint8List bytes) async => _gunzipJson(bytes);
+
+/// चित्र (DIAGRAM agent की फ़ाइलें, build.py बंडल करता है): शीर्षक + स्रोत/लाइसेंस
+class Diagram {
+  Diagram({required this.id, required this.image, required this.captionHi, this.captionEn, this.source, this.licence});
+  final String id, captionHi;
+  final String? captionEn, source, licence;
+  final ImageProvider image;
+  String caption(String lang) => lang == 'en' && captionEn != null ? captionEn! : captionHi;
+  String? get credit {
+    // "original" + licence ("Original work by …") दोहराव — तब सिर्फ़ licence
+    final parts = [if (source != null && source!.toLowerCase() != 'original') source!, ?licence];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+}
+
+/// सामग्री का भंडार: lazy load + isolate decode + memory LRU (+ remote के लिए disk cache)।
+class ContentRepo {
+  ContentRepo(this.source, {Decoder? decoder, DiskCache? disk, this.memoryEntries = 40})
+      : _decode = decoder ?? isolateDecoder,
+        _disk = source.isLocal ? null : (disk ?? DiskCache());
+
+  final ContentSource source;
+  final Decoder _decode;
+  final DiskCache? _disk;
+  final int memoryEntries;
+  final LinkedHashMap<String, Object> _mem = LinkedHashMap();
+  final Map<String, Future<Object?>> _inflight = {};
+
+  Future<Object?> _json(String path) {
+    final hit = _mem.remove(path);
+    if (hit != null) {
+      _mem[path] = hit; // LRU: सबसे नया अंत में
+      return Future.value(hit);
+    }
+    return _inflight[path] ??= () async {
+      try {
+        Uint8List? bytes = await _disk?.get(path);
+        if (bytes == null) {
+          bytes = await source.load(path);
+          await _disk?.put(path, bytes);
+        }
+        final v = await _decode(bytes);
+        if (v != null) {
+          _mem[path] = v;
+          while (_mem.length > memoryEntries) {
+            _mem.remove(_mem.keys.first);
+          }
+        }
+        return v;
+      } finally {
+        _inflight.remove(path);
+      }
+    }();
+  }
+
+  Future<Object?> _tryJson(String path) async {
+    try {
+      return await _json(path);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---- चित्र
+  final Map<String, Diagram> _diagrams = {};
+  Diagram? diagram(String id) => _diagrams[id];
+  void registerDiagram(Diagram d) => _diagrams[d.id] = d;
+
+  /// diagrams/index.json.gz (न हो तो कुछ नहीं) — build.py लिखता है
+  Future<void> loadDiagrams() async {
+    final j = await _tryJson('diagrams/index.json.gz');
+    if (j is! List) return;
+    for (final d in j) {
+      if (d is! Map || d['id'] is! String || d['file'] is! String) continue;
+      _diagrams[d['id'] as String] = Diagram(
+        id: d['id'] as String,
+        image: AssetImage('assets/content/diagrams/${d['file']}'),
+        captionHi: (d['caption_hi'] as String?) ?? (d['caption_en'] as String?) ?? '',
+        captionEn: d['caption_en'] as String?,
+        source: d['source'] as String?,
+        licence: d['licence'] as String?,
+      );
+    }
+  }
+
+  /// OP Essentials (हो तो) — build.py सिर्फ़ VALIDATE PASS होने पर bundle करता है
+  final Map<String, EssentialsCatalog> _essentials = {};
+
+  /// `exam/essentials.json.gz` (न हो तो empty = "जल्द")
+  Future<EssentialsCatalog> essentials(String exam) async =>
+      _essentials[exam] ??= EssentialsCatalog.fromJson(await _tryJson('$exam/essentials.json.gz'));
+  EssentialsCatalog essentialsIfLoaded(String exam) => _essentials[exam] ?? EssentialsCatalog.empty;
+
+  // ---- typed API (छोटी चीज़ों के parsed रूप भी याद रखते हैं)
+  final Map<String, Manifest> _manifests = {};
+  final Map<String, ExamInfo> _infos = {};
+
+  Future<List<ExamEntry>> index() async =>
+      [for (final e in (await _json('index.json.gz') as List)) ExamEntry.fromJson(e as Map<String, dynamic>)];
+
+  Future<Manifest> manifest(String exam) async =>
+      _manifests[exam] ??= Manifest.fromJson(await _json('$exam/manifest.json.gz') as Map<String, dynamic>);
+
+  Manifest? manifestIfLoaded(String exam) => _manifests[exam];
+
+  Future<ExamInfo> info(String exam) async =>
+      _infos[exam] ??= ExamInfo(await _json('$exam/info.json.gz') as Map<String, dynamic>);
+
+  ExamInfo? infoIfLoaded(String exam) => _infos[exam];
+
+  Future<Blueprint?> blueprint(String exam) async {
+    final j = await _tryJson('$exam/blueprint.json.gz');
+    if (j is! Map<String, dynamic>) return null;
+    final b = Blueprint.fromJson(j);
+    return b.totalQ > 0 && b.counts.isNotEmpty ? b : null;
+  }
+
+  Future<Note?> note(String exam, String topic) async {
+    final j = await _tryJson('$exam/notes/$topic.json.gz');
+    return j is Map<String, dynamic> ? Note.fromJson(j) : null;
+  }
+
+  Future<List<OneLiner>> oneliners(String exam, String subject) async {
+    final j = await _tryJson('$exam/ol/$subject.json.gz');
+    return j is List ? [for (final e in j) OneLiner.fromJson(e as Map<String, dynamic>)] : const [];
+  }
+
+  Future<List<Question>> questionPart(String exam, String subject, int part) async {
+    final j = await _tryJson('$exam/q/$subject/$part.json.gz');
+    return j is List ? [for (final e in j) Question.fromJson(e as Map<String, dynamic>)] : const [];
+  }
+
+  Future<List<Question>> subjectQuestions(String exam, Subject s) async {
+    final out = <Question>[];
+    for (var p = 0; p < s.parts; p++) {
+      out.addAll(await questionPart(exam, s.id, p));
+    }
+    return out;
+  }
+
+  Future<List<Question>> topicQuestions(String exam, Topic t) async {
+    final out = <Question>[];
+    for (final p in t.parts) {
+      out.addAll((await questionPart(exam, t.chapter.subject.id, p)).where((q) => q.topic == t.id));
+    }
+    return out;
+  }
+
+  Future<List<Question>> chapterQuestions(String exam, Chapter c) async {
+    final parts = <int>{for (final t in c.topics) ...t.parts};
+    if (parts.isEmpty) parts.addAll(List.generate(c.subject.parts, (i) => i));
+    final out = <Question>[];
+    for (final p in parts.toList()..sort()) {
+      out.addAll((await questionPart(exam, c.subject.id, p)).where((q) => q.chapter == c.id));
+    }
+    return out;
+  }
+
+  Future<List<MockMeta>> mocks(String exam) async {
+    final j = await _tryJson('$exam/mocks/index.json.gz');
+    return j is List ? [for (final e in j) MockMeta.fromJson(e as Map<String, dynamic>)] : const [];
+  }
+
+  Future<Mock?> mock(String exam, String id) async {
+    final j = await _tryJson('$exam/mocks/$id.json.gz');
+    if (j is! Map<String, dynamic>) return null;
+    return Mock(MockMeta.fromJson(j), [for (final e in (j['questions'] as List)) Question.fromJson(e as Map<String, dynamic>)]);
+  }
+}

@@ -1,0 +1,26 @@
+// Maven Central 429 का पक्का इलाज (30 नवंबर 2026): mirror-all.init.gradle के ऊपर — repo.maven.apache.org /
+// repo1.maven.org वाले repositories हटाता है, ताकि 429 पर build न रुके (Gradle 429 को "नहीं मिला" नहीं मानता
+// और अगले repo — जैसे Flutter का storage — तक नहीं जाता)। Google का mirror वही सामग्री देता है।
+// उपयोग: ~/.gradle/init.d/ में mirror-all.init.gradle के साथ रखें। project files नहीं बदलतीं।
+def central = { r ->
+    r instanceof MavenArtifactRepository &&
+        (r.url.toString().contains('repo.maven.apache.org') || r.url.toString().contains('repo1.maven.org'))
+}
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def strip = { repos ->
+    def bad = repos.findAll(central)
+    if (!bad.isEmpty()) {
+        repos.removeAll(bad)
+        if (!repos.any { it instanceof MavenArtifactRepository && it.url.toString() == mirror }) {
+            repos.maven { url mirror }
+        }
+    }
+}
+settingsEvaluated { s ->
+    strip(s.pluginManagement.repositories)
+    strip(s.dependencyResolutionManagement.repositories)
+}
+allprojects {
+    buildscript { afterEvaluate { strip(buildscript.repositories) } }
+    afterEvaluate { p -> strip(p.repositories) }
+}

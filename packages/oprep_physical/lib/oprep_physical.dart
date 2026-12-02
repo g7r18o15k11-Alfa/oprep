@@ -1,0 +1,24 @@
+/// OPrep physical module (ALFA Academy): exam-wise PET rules engine, weekly PET test entry and trend,
+/// GPS running watch, BMI / height–weight standards, and workout suggestions.
+///
+/// The host app owns storage, coins and records — this package only hands data back through callbacks.
+library;
+
+export 'src/bmi.dart'
+    show Bmi, BmiCategory, BmiMethod, BmiResult, ArmyWeightStandard, BodyStandards, BodyStandardRow;
+export 'src/format.dart' show fmtClock, fmtFinish, fmtFtIn, fmtFeet, fmtDistance, fmtPace, tipText, examName, eventName, bandText;
+export 'src/models.dart';
+export 'src/pet_engine.dart';
+export 'src/pet_rules.dart' show Band, EventRule, ExamPetRules, oneMileMeters, ftIn;
+export 'src/run_tracker.dart';
+export 'src/screens/bmi_screen.dart' show BmiScreen, monthlyWeights;
+export 'src/screens/pet_entry_screen.dart' show PetEntryScreen;
+export 'src/screens/physical_home.dart' show PhysicalHome, petRecords;
+export 'src/screens/rules_screen.dart' show PetRulesScreen;
+export 'src/screens/run_history_screen.dart' show RunHistoryScreen, RunDetailScreen;
+export 'src/screens/run_watch_screen.dart' show RunWatchScreen, RunWatchScreenState, bestExamTimeMs;
+export 'src/screens/workouts_screen.dart' show WorkoutsScreen;
+export 'src/services.dart';
+export 'src/strings.dart' show PStrings;
+export 'src/theme.dart' show physicalTheme, PC;
+export 'src/workouts.dart';

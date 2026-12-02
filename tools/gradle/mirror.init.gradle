@@ -1,0 +1,6 @@
+// Maven Central कभी-कभी 429 देता है — Google का Maven Central mirror पहले आज़माएँ (सिर्फ़ इस build-machine पर,
+// `--init-script` से; project files नहीं बदलतीं)।
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    buildscript { repositories { maven { url mirror } } }
+}

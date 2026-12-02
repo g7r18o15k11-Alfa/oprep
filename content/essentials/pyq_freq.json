@@ -1,0 +1,901 @@
+{
+ "method": "PYQ-frequency analysis for OPrep essentials.\nMethod: for every PYQ row (origin == \"pyq\") in sipahi/daroga/ntpc questions.jsonl,\nbuild text = q_hi + q_en + all options (hi+en). Duplicate question texts inside one exam\nare counted once. Each \"family\" is a case-insensitive regex; a question counts once per\nfamily. Item-level counters (article numbers, vitamins ...) count questions mentioning the item.\nSSC GD bank has no PYQ (only mock/quiz) -> reported separately as 'sscgd_mock'.\nRun: python3 tools/pyq_freq.py  -> writes pyq_freq.json next to this folder's parent.",
+ "exam_sizes": {
+  "sipahi": 4072,
+  "daroga": 3241,
+  "ntpc": 18558,
+  "sscgd_mock": 198
+ },
+ "families": {
+  "maths.percent_fraction_values": {
+   "sipahi": 12,
+   "daroga": 1,
+   "ntpc": 33,
+   "sscgd_mock": 0,
+   "total_pyq": 46
+  },
+  "maths.percentage_any": {
+   "sipahi": 81,
+   "daroga": 43,
+   "ntpc": 1407,
+   "sscgd_mock": 12,
+   "total_pyq": 1531
+  },
+  "maths.square_root_or_square": {
+   "sipahi": 81,
+   "daroga": 9,
+   "ntpc": 481,
+   "sscgd_mock": 4,
+   "total_pyq": 571
+  },
+  "maths.cube_or_cube_root": {
+   "sipahi": 11,
+   "daroga": 1,
+   "ntpc": 169,
+   "sscgd_mock": 2,
+   "total_pyq": 181
+  },
+  "maths.si_ci": {
+   "sipahi": 23,
+   "daroga": 14,
+   "ntpc": 397,
+   "sscgd_mock": 4,
+   "total_pyq": 434
+  },
+  "maths.profit_loss_discount": {
+   "sipahi": 33,
+   "daroga": 21,
+   "ntpc": 694,
+   "sscgd_mock": 5,
+   "total_pyq": 748
+  },
+  "maths.speed_kmph_mps": {
+   "sipahi": 6,
+   "daroga": 0,
+   "ntpc": 309,
+   "sscgd_mock": 6,
+   "total_pyq": 315
+  },
+  "maths.mensuration": {
+   "sipahi": 35,
+   "daroga": 22,
+   "ntpc": 448,
+   "sscgd_mock": 5,
+   "total_pyq": 505
+  },
+  "maths.average": {
+   "sipahi": 22,
+   "daroga": 14,
+   "ntpc": 528,
+   "sscgd_mock": 1,
+   "total_pyq": 564
+  },
+  "maths.ratio": {
+   "sipahi": 23,
+   "daroga": 10,
+   "ntpc": 539,
+   "sscgd_mock": 1,
+   "total_pyq": 572
+  },
+  "maths.prime": {
+   "sipahi": 5,
+   "daroga": 1,
+   "ntpc": 53,
+   "sscgd_mock": 0,
+   "total_pyq": 59
+  },
+  "maths.divisibility": {
+   "sipahi": 7,
+   "daroga": 6,
+   "ntpc": 207,
+   "sscgd_mock": 0,
+   "total_pyq": 220
+  },
+  "maths.lcm_hcf": {
+   "sipahi": 10,
+   "daroga": 1,
+   "ntpc": 159,
+   "sscgd_mock": 3,
+   "total_pyq": 170
+  },
+  "maths.trig_values": {
+   "sipahi": 27,
+   "daroga": 11,
+   "ntpc": 697,
+   "sscgd_mock": 1,
+   "total_pyq": 735
+  },
+  "maths.time_work": {
+   "sipahi": 32,
+   "daroga": 14,
+   "ntpc": 313,
+   "sscgd_mock": 5,
+   "total_pyq": 359
+  },
+  "maths.powers_exponents": {
+   "sipahi": 63,
+   "daroga": 6,
+   "ntpc": 502,
+   "sscgd_mock": 2,
+   "total_pyq": 571
+  },
+  "maths.unit_digit": {
+   "sipahi": 2,
+   "daroga": 0,
+   "ntpc": 2,
+   "sscgd_mock": 0,
+   "total_pyq": 4
+  },
+  "maths.fraction_decimal": {
+   "sipahi": 65,
+   "daroga": 13,
+   "ntpc": 423,
+   "sscgd_mock": 0,
+   "total_pyq": 501
+  },
+  "maths.algebra_identities": {
+   "sipahi": 10,
+   "daroga": 3,
+   "ntpc": 16,
+   "sscgd_mock": 0,
+   "total_pyq": 29
+  },
+  "reasoning.coding_decoding": {
+   "sipahi": 0,
+   "daroga": 13,
+   "ntpc": 608,
+   "sscgd_mock": 1,
+   "total_pyq": 621
+  },
+  "reasoning.letter_series_or_position": {
+   "sipahi": 8,
+   "daroga": 34,
+   "ntpc": 5367,
+   "sscgd_mock": 34,
+   "total_pyq": 5409
+  },
+  "reasoning.number_series": {
+   "sipahi": 3,
+   "daroga": 23,
+   "ntpc": 1107,
+   "sscgd_mock": 10,
+   "total_pyq": 1133
+  },
+  "reasoning.calendar": {
+   "sipahi": 0,
+   "daroga": 3,
+   "ntpc": 30,
+   "sscgd_mock": 3,
+   "total_pyq": 33
+  },
+  "reasoning.clock": {
+   "sipahi": 0,
+   "daroga": 4,
+   "ntpc": 13,
+   "sscgd_mock": 1,
+   "total_pyq": 17
+  },
+  "reasoning.direction": {
+   "sipahi": 2,
+   "daroga": 8,
+   "ntpc": 289,
+   "sscgd_mock": 3,
+   "total_pyq": 299
+  },
+  "reasoning.blood_relation": {
+   "sipahi": 1,
+   "daroga": 11,
+   "ntpc": 798,
+   "sscgd_mock": 6,
+   "total_pyq": 810
+  },
+  "reasoning.venn": {
+   "sipahi": 0,
+   "daroga": 1,
+   "ntpc": 6,
+   "sscgd_mock": 1,
+   "total_pyq": 7
+  },
+  "reasoning.analogy": {
+   "sipahi": 1,
+   "daroga": 5,
+   "ntpc": 538,
+   "sscgd_mock": 5,
+   "total_pyq": 544
+  },
+  "reasoning.classification_odd": {
+   "sipahi": 0,
+   "daroga": 8,
+   "ntpc": 106,
+   "sscgd_mock": 3,
+   "total_pyq": 114
+  },
+  "reasoning.mirror_water_image": {
+   "sipahi": 0,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 2
+  },
+  "reasoning.dice_cube": {
+   "sipahi": 0,
+   "daroga": 3,
+   "ntpc": 4,
+   "sscgd_mock": 1,
+   "total_pyq": 7
+  },
+  "reasoning.syllogism": {
+   "sipahi": 0,
+   "daroga": 0,
+   "ntpc": 342,
+   "sscgd_mock": 2,
+   "total_pyq": 342
+  },
+  "reasoning.math_operations": {
+   "sipahi": 1,
+   "daroga": 2,
+   "ntpc": 584,
+   "sscgd_mock": 0,
+   "total_pyq": 587
+  },
+  "english.synonym": {
+   "sipahi": 10,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 2,
+   "total_pyq": 12
+  },
+  "english.antonym": {
+   "sipahi": 15,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 2,
+   "total_pyq": 17
+  },
+  "english.one_word": {
+   "sipahi": 9,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 9
+  },
+  "english.idiom_phrase": {
+   "sipahi": 19,
+   "daroga": 3,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 22
+  },
+  "english.voice": {
+   "sipahi": 19,
+   "daroga": 3,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 22
+  },
+  "english.narration": {
+   "sipahi": 30,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 32
+  },
+  "english.spelling": {
+   "sipahi": 2,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 2
+  },
+  "english.article_options": {
+   "sipahi": 5,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 5
+  },
+  "english.preposition_options": {
+   "sipahi": 18,
+   "daroga": 1,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 19
+  },
+  "hindi.sandhi": {
+   "sipahi": 21,
+   "daroga": 1,
+   "ntpc": 0,
+   "sscgd_mock": 6,
+   "total_pyq": 22
+  },
+  "hindi.samas": {
+   "sipahi": 21,
+   "daroga": 3,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 24
+  },
+  "hindi.paryay": {
+   "sipahi": 25,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 2,
+   "total_pyq": 27
+  },
+  "hindi.vilom": {
+   "sipahi": 20,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 3,
+   "total_pyq": 20
+  },
+  "hindi.tatsam_tadbhav": {
+   "sipahi": 5,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 5
+  },
+  "hindi.muhavare_lokokti": {
+   "sipahi": 19,
+   "daroga": 3,
+   "ntpc": 0,
+   "sscgd_mock": 3,
+   "total_pyq": 22
+  },
+  "hindi.ling": {
+   "sipahi": 11,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 13
+  },
+  "hindi.vachan": {
+   "sipahi": 7,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 7
+  },
+  "hindi.varn_uchcharan": {
+   "sipahi": 19,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 1,
+   "total_pyq": 19
+  },
+  "hindi.upsarg_pratyay": {
+   "sipahi": 11,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 11
+  },
+  "hindi.ek_shabd": {
+   "sipahi": 4,
+   "daroga": 2,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 6
+  },
+  "hindi.karak": {
+   "sipahi": 10,
+   "daroga": 4,
+   "ntpc": 0,
+   "sscgd_mock": 0,
+   "total_pyq": 14
+  },
+  "hindi.alankar_ras_chhand": {
+   "sipahi": 29,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 4,
+   "total_pyq": 29
+  },
+  "hindi.sahitya_lekhak": {
+   "sipahi": 76,
+   "daroga": 0,
+   "ntpc": 0,
+   "sscgd_mock": 4,
+   "total_pyq": 76
+  },
+  "science.vitamin": {
+   "sipahi": 24,
+   "daroga": 8,
+   "ntpc": 19,
+   "sscgd_mock": 0,
+   "total_pyq": 51
+  },
+  "science.si_unit": {
+   "sipahi": 35,
+   "daroga": 20,
+   "ntpc": 37,
+   "sscgd_mock": 0,
+   "total_pyq": 92
+  },
+  "science.chemical_formula_or_common_name": {
+   "sipahi": 34,
+   "daroga": 20,
+   "ntpc": 55,
+   "sscgd_mock": 1,
+   "total_pyq": 109
+  },
+  "science.element_symbol": {
+   "sipahi": 6,
+   "daroga": 4,
+   "ntpc": 16,
+   "sscgd_mock": 0,
+   "total_pyq": 26
+  },
+  "science.blood_group": {
+   "sipahi": 2,
+   "daroga": 2,
+   "ntpc": 1,
+   "sscgd_mock": 0,
+   "total_pyq": 5
+  },
+  "science.human_body_numbers": {
+   "sipahi": 28,
+   "daroga": 14,
+   "ntpc": 17,
+   "sscgd_mock": 0,
+   "total_pyq": 59
+  },
+  "science.instrument": {
+   "sipahi": 51,
+   "daroga": 25,
+   "ntpc": 96,
+   "sscgd_mock": 0,
+   "total_pyq": 172
+  },
+  "science.lens_mirror": {
+   "sipahi": 84,
+   "daroga": 39,
+   "ntpc": 16,
+   "sscgd_mock": 0,
+   "total_pyq": 139
+  },
+  "science.disease": {
+   "sipahi": 46,
+   "daroga": 25,
+   "ntpc": 39,
+   "sscgd_mock": 0,
+   "total_pyq": 110
+  },
+  "science.ph_acid_base": {
+   "sipahi": 128,
+   "daroga": 39,
+   "ntpc": 645,
+   "sscgd_mock": 0,
+   "total_pyq": 812
+  },
+  "gk.article": {
+   "sipahi": 44,
+   "daroga": 36,
+   "ntpc": 328,
+   "sscgd_mock": 2,
+   "total_pyq": 408
+  },
+  "gk.schedule": {
+   "sipahi": 11,
+   "daroga": 10,
+   "ntpc": 104,
+   "sscgd_mock": 0,
+   "total_pyq": 125
+  },
+  "gk.constitution_part": {
+   "sipahi": 19,
+   "daroga": 3,
+   "ntpc": 172,
+   "sscgd_mock": 0,
+   "total_pyq": 194
+  },
+  "gk.amendment": {
+   "sipahi": 22,
+   "daroga": 21,
+   "ntpc": 198,
+   "sscgd_mock": 0,
+   "total_pyq": 241
+  },
+  "gk.national_symbol": {
+   "sipahi": 4,
+   "daroga": 20,
+   "ntpc": 8,
+   "sscgd_mock": 2,
+   "total_pyq": 32
+  },
+  "gk.important_days": {
+   "sipahi": 48,
+   "daroga": 46,
+   "ntpc": 173,
+   "sscgd_mock": 4,
+   "total_pyq": 267
+  },
+  "gk.state_capital": {
+   "sipahi": 44,
+   "daroga": 35,
+   "ntpc": 76,
+   "sscgd_mock": 0,
+   "total_pyq": 155
+  },
+  "gk.bihar_district_division": {
+   "sipahi": 51,
+   "daroga": 37,
+   "ntpc": 100,
+   "sscgd_mock": 0,
+   "total_pyq": 188
+  },
+  "gk.river": {
+   "sipahi": 80,
+   "daroga": 53,
+   "ntpc": 160,
+   "sscgd_mock": 0,
+   "total_pyq": 293
+  },
+  "gk.dynasty_founder": {
+   "sipahi": 67,
+   "daroga": 78,
+   "ntpc": 96,
+   "sscgd_mock": 2,
+   "total_pyq": 241
+  },
+  "gk.movement_year": {
+   "sipahi": 57,
+   "daroga": 28,
+   "ntpc": 184,
+   "sscgd_mock": 0,
+   "total_pyq": 269
+  },
+  "gk.first_in": {
+   "sipahi": 118,
+   "daroga": 118,
+   "ntpc": 411,
+   "sscgd_mock": 1,
+   "total_pyq": 647
+  },
+  "gk.headquarters": {
+   "sipahi": 21,
+   "daroga": 10,
+   "ntpc": 16,
+   "sscgd_mock": 0,
+   "total_pyq": 47
+  },
+  "gk.full_forms": {
+   "sipahi": 20,
+   "daroga": 14,
+   "ntpc": 34,
+   "sscgd_mock": 0,
+   "total_pyq": 68
+  },
+  "gk.books_authors": {
+   "sipahi": 44,
+   "daroga": 56,
+   "ntpc": 252,
+   "sscgd_mock": 1,
+   "total_pyq": 352
+  },
+  "computer.any": {
+   "sipahi": 34,
+   "daroga": 23,
+   "ntpc": 621,
+   "sscgd_mock": 1,
+   "total_pyq": 678
+  }
+ },
+ "items": {
+  "constitution_articles_top40": {
+   "21": 27,
+   "19": 27,
+   "32": 24,
+   "14": 17,
+   "5": 15,
+   "39": 15,
+   "15": 14,
+   "226": 13,
+   "44": 13,
+   "42": 13,
+   "356": 12,
+   "370": 12,
+   "23": 12,
+   "48": 11,
+   "47": 11,
+   "74": 11,
+   "16": 11,
+   "40": 11,
+   "38": 11,
+   "43": 11,
+   "324": 10,
+   "13": 10,
+   "368": 10,
+   "41": 10,
+   "39A": 10,
+   "11": 10,
+   "51": 9,
+   "20": 9,
+   "22": 9,
+   "51A": 9,
+   "75": 9,
+   "30": 8,
+   "280": 8,
+   "330": 8,
+   "352": 8,
+   "6": 8,
+   "52": 7,
+   "17": 7,
+   "342": 7,
+   "25": 7
+  },
+  "constitution_schedules": {
+   "8": 21,
+   "5": 13,
+   "11": 12,
+   "10": 12,
+   "6": 9,
+   "3": 9,
+   "9": 9,
+   "4": 8,
+   "1": 7,
+   "7": 7,
+   "12": 7,
+   "2": 6,
+   "25": 1
+  },
+  "constitution_amendments_top20": {
+   "42": 33,
+   "44": 19,
+   "73": 13,
+   "52": 12,
+   "74": 12,
+   "86": 10,
+   "61": 7,
+   "97": 7,
+   "46": 6,
+   "40": 4,
+   "101": 4,
+   "91": 3,
+   "62": 2,
+   "84": 2,
+   "75": 2,
+   "92": 2,
+   "48": 2,
+   "80": 2,
+   "38": 2,
+   "103": 2
+  },
+  "vitamins": {
+   "vit_C": 20,
+   "vit_A": 17,
+   "vit_D": 15,
+   "vit_B": 11,
+   "vit_K": 7,
+   "vit_B12": 6,
+   "vit_B1": 5,
+   "vit_E": 5,
+   "vit_hi_A": 3,
+   "vit_B6": 2,
+   "vit_B2": 1,
+   "vit_B3": 0,
+   "vit_B7": 0,
+   "vit_B9": 0,
+   "vit_hi_C": 0,
+   "vit_hi_D": 0,
+   "vit_hi_K": 0
+  },
+  "deficiency_diseases": {
+   "scurvy": 8,
+   "rickets": 7,
+   "night_blindness": 6,
+   "beriberi": 4,
+   "anaemia": 4,
+   "pellagra": 3,
+   "goitre": 3,
+   "kwashiorkor": 1,
+   "marasmus": 0,
+   "osteomalacia": 0
+  },
+  "instruments": {
+   "barometer": 11,
+   "telescope": 11,
+   "thermometer": 10,
+   "ammeter": 6,
+   "voltmeter": 6,
+   "microscope": 5,
+   "anemometer": 4,
+   "lactometer": 3,
+   "sphygmomanometer": 3,
+   "manometer": 3,
+   "hygrometer": 2,
+   "hydrometer": 2,
+   "galvanometer": 2,
+   "seismograph": 2,
+   "odometer": 2,
+   "stethoscope": 1,
+   "speedometer": 0,
+   "pyrometer": 0,
+   "altimeter": 0,
+   "ammeter_hi2": 0,
+   "rain_gauge": 0,
+   "periscope": 0,
+   "audiometer": 0,
+   "tachometer": 0
+  },
+  "si_units": {
+   "वोल्ट|volt\\b": 73,
+   "न्यूटन|newton": 48,
+   "वाट|watt": 31,
+   "जूल|joule": 30,
+   "ओम|ohm": 25,
+   "एम्पियर|ampere": 16,
+   "मोल\\b|\\bmole?\\b": 15,
+   "हेनरी|henry": 15,
+   "फैराड|farad": 12,
+   "कूलॉम|कूलाम|coulomb": 10,
+   "केल्विन|kelvin": 10,
+   "पास्कल|pascal": 9,
+   "हर्ट्ज|hertz": 7,
+   "प्रकाश वर्ष|light year": 6,
+   "टेस्ला|tesla": 5,
+   "वेबर|weber": 3,
+   "डेसिबल|decibel": 3,
+   "कैंडेला|candela": 2,
+   "नॉट|knot": 2,
+   "डायोप्टर|dioptre|diopter": 1
+  },
+  "blood_group_terms": {
+   "universal_donor": 1,
+   "universal_recipient": 0,
+   "landsteiner": 0,
+   "rh_factor": 0
+  },
+  "body_numbers": {
+   "bones_any": 28,
+   "chromosomes": 16,
+   "heart_chambers": 6,
+   "rbc_life": 3,
+   "body_temp": 3,
+   "largest_gland_liver": 1,
+   "smallest_bone": 1,
+   "largest_bone": 1,
+   "bones_206": 0,
+   "teeth_32": 0
+  },
+  "chem_common_names": {
+   "marsh_gas_methane": 33,
+   "vinegar": 29,
+   "limestone_caco3": 28,
+   "common_salt": 19,
+   "baking_soda": 15,
+   "caustic_soda": 12,
+   "plaster_of_paris": 8,
+   "gypsum": 7,
+   "laughing_gas": 7,
+   "heavy_water": 6,
+   "bleaching_powder": 5,
+   "dry_ice": 5,
+   "slaked_lime": 4,
+   "washing_soda": 3,
+   "blue_vitriol": 3,
+   "alum": 3,
+   "quick_lime": 2
+  },
+  "national_symbols": {
+   "emblem": 21,
+   "calendar": 14,
+   "flag": 9,
+   "song": 8,
+   "aquatic": 3,
+   "flower": 2,
+   "tree": 2,
+   "bird": 1,
+   "animal": 0,
+   "fruit": 0,
+   "river": 0,
+   "heritage_animal": 0,
+   "anthem": 0
+  },
+  "bihar_rivers": {
+   "ganga": 165,
+   "son": 46,
+   "kosi": 29,
+   "gandak": 18,
+   "ghaghra": 5,
+   "kamla": 5,
+   "durgawati": 4,
+   "bagmati": 3,
+   "mahananda": 3,
+   "punpun": 2,
+   "falgu": 1,
+   "kiul": 1,
+   "karmanasa": 0,
+   "burhi_gandak": 0
+  },
+  "dates_days": {
+   "jan26": 19,
+   "mar8_women": 16,
+   "mar22_bihar_diwas": 15,
+   "oct2": 15,
+   "may1_labour": 14,
+   "jun5_env": 12,
+   "apr7_health": 8,
+   "sep5_teacher": 7,
+   "nov26_constitution": 7,
+   "jun21_yoga": 6,
+   "aug29_sports": 6,
+   "dec1_aids": 6,
+   "jan25_voters": 6,
+   "apr22_earth": 6,
+   "apr14_ambedkar": 6,
+   "nov14_children": 5,
+   "dec10_human_rights": 5,
+   "jul11_population": 5,
+   "jan12_youth": 4,
+   "oct31_unity": 4,
+   "feb28_science": 3,
+   "oct16_food": 3,
+   "sep8_literacy": 3,
+   "nov11_education": 1,
+   "sep14_hindi": 0
+  },
+  "computer_terms": {
+   "os_windows": 187,
+   "ms_office": 178,
+   "shortcut_ctrl": 130,
+   "ram_rom": 122,
+   "input_output": 76,
+   "internet_www": 57,
+   "cpu": 53,
+   "byte_bit": 26,
+   "virus_malware": 21,
+   "binary": 11,
+   "father_of_computer": 3
+  }
+ },
+ "subject_totals": {
+  "sipahi": {
+   "hindi": 345,
+   "english": 291,
+   "maths": 360,
+   "history": 463,
+   "geography": 393,
+   "polity": 284,
+   "physics": 363,
+   "chemistry": 317,
+   "reasoning": 14,
+   "bio": 380,
+   "environment": 79,
+   "bihar_gk": 213,
+   "gk": 250,
+   "economy": 207,
+   "current_affairs": 113
+  },
+  "daroga": {
+   "history": 446,
+   "polity": 307,
+   "current_affairs": 287,
+   "misc": 412,
+   "economy": 135,
+   "geography": 487,
+   "bihar_gk": 65,
+   "chemistry": 167,
+   "bio": 239,
+   "physics": 229,
+   "general_science": 69,
+   "maths": 198,
+   "hindi": 27,
+   "english": 23,
+   "reasoning": 150
+  },
+  "ntpc": {
+   "maths": 5117,
+   "reasoning": 5505,
+   "general_awareness": 7936
+  },
+  "sscgd_mock": {
+   "reasoning": 60,
+   "general_awareness": 40,
+   "maths": 40,
+   "english": 19,
+   "hindi": 39
+  }
+ }
+}

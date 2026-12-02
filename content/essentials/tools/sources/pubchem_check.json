@@ -1,0 +1,368 @@
+[
+ {
+  "hi": "साधारण नमक",
+  "formula": "NaCl",
+  "query": "sodium chloride",
+  "pubchem": {
+   "CID": 5234,
+   "MolecularFormula": "ClNa",
+   "IUPACName": "sodium chloride"
+  },
+  "match": true
+ },
+ {
+  "hi": "बेकिंग सोडा (खाने का सोडा)",
+  "formula": "NaHCO3",
+  "query": "baking soda",
+  "pubchem": {
+   "CID": 516892,
+   "MolecularFormula": "CHNaO3",
+   "IUPACName": "sodium hydrogen carbonate"
+  },
+  "match": true
+ },
+ {
+  "hi": "धोने का सोडा",
+  "formula": "Na2CO3(H2O)10",
+  "query": "sodium carbonate decahydrate",
+  "pubchem": {
+   "CID": 151402,
+   "MolecularFormula": "CH20Na2O13",
+   "IUPACName": "disodium;carbonate;decahydrate"
+  },
+  "match": true
+ },
+ {
+  "hi": "प्लास्टर ऑफ़ पेरिस",
+  "formula": "CaSO4(H2O)0.5",
+  "query": "plaster of paris",
+  "pubchem": {
+   "CID": 3033839,
+   "MolecularFormula": "Ca2H2O9S2",
+   "IUPACName": "dicalcium;disulfate;hydrate"
+  },
+  "match": false
+ },
+ {
+  "hi": "जिप्सम",
+  "formula": "CaSO4(H2O)2",
+  "query": "gypsum",
+  "pubchem": null,
+  "match": false
+ },
+ {
+  "hi": "बिना बुझा चूना (क्विक लाइम)",
+  "formula": "CaO",
+  "query": "quicklime",
+  "pubchem": {
+   "CID": 14778,
+   "MolecularFormula": "CaO",
+   "IUPACName": "oxocalcium"
+  },
+  "match": true
+ },
+ {
+  "hi": "बुझा हुआ चूना",
+  "formula": "Ca(OH)2",
+  "query": "slaked lime",
+  "pubchem": {
+   "CID": 6093208,
+   "MolecularFormula": "CaH2O2",
+   "IUPACName": "calcium dihydroxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "चूना पत्थर",
+  "formula": "CaCO3",
+  "query": "limestone",
+  "pubchem": null,
+  "match": false
+ },
+ {
+  "hi": "कास्टिक सोडा",
+  "formula": "NaOH",
+  "query": "caustic soda",
+  "pubchem": {
+   "CID": 14798,
+   "MolecularFormula": "HNaO",
+   "IUPACName": "sodium hydroxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "नीला थोथा",
+  "formula": "CuSO4(H2O)5",
+  "query": "copper sulfate pentahydrate",
+  "pubchem": {
+   "CID": 24463,
+   "MolecularFormula": "CuH10O9S",
+   "IUPACName": "copper;sulfate;pentahydrate"
+  },
+  "match": true
+ },
+ {
+  "hi": "हँसाने वाली गैस",
+  "formula": "N2O",
+  "query": "laughing gas",
+  "pubchem": {
+   "CID": 948,
+   "MolecularFormula": "N2O",
+   "IUPACName": "nitrous oxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "शुष्क बर्फ़ (ठोस कार्बन डाइऑक्साइड)",
+  "formula": "CO2",
+  "query": "dry ice",
+  "pubchem": {
+   "CID": 280,
+   "MolecularFormula": "CO2",
+   "IUPACName": "carbon dioxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "भारी जल",
+  "formula": "D2O",
+  "query": "heavy water",
+  "pubchem": {
+   "CID": 24602,
+   "MolecularFormula": "H2O",
+   "IUPACName": "deuterated water"
+  },
+  "match": false
+ },
+ {
+  "hi": "मार्श गैस",
+  "formula": "CH4",
+  "query": "marsh gas",
+  "pubchem": {
+   "CID": 297,
+   "MolecularFormula": "CH4",
+   "IUPACName": "methane"
+  },
+  "match": true
+ },
+ {
+  "hi": "फिटकरी (पोटाश ऐलम)",
+  "formula": "KAl(SO4)2(H2O)12",
+  "query": "potassium alum",
+  "pubchem": {
+   "CID": 24856,
+   "MolecularFormula": "AlKO8S2",
+   "IUPACName": "aluminum;potassium;disulfate"
+  },
+  "match": false
+ },
+ {
+  "hi": "विरंजक चूर्ण",
+  "formula": "CaOCl2",
+  "query": "bleaching powder",
+  "pubchem": {
+   "CID": 24504,
+   "MolecularFormula": "CaCl2O2",
+   "IUPACName": "calcium dihypochlorite"
+  },
+  "match": false
+ },
+ {
+  "hi": "यूरिया",
+  "formula": "CO(NH2)2",
+  "query": "urea",
+  "pubchem": {
+   "CID": 1176,
+   "MolecularFormula": "CH4N2O",
+   "IUPACName": "urea"
+  },
+  "match": true
+ },
+ {
+  "hi": "ग्लूकोज़",
+  "formula": "C6H12O6",
+  "query": "glucose",
+  "pubchem": {
+   "CID": 5793,
+   "MolecularFormula": "C6H12O6",
+   "IUPACName": "(3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol"
+  },
+  "match": true
+ },
+ {
+  "hi": "अमोनिया",
+  "formula": "NH3",
+  "query": "ammonia",
+  "pubchem": {
+   "CID": 222,
+   "MolecularFormula": "H3N",
+   "IUPACName": "azane"
+  },
+  "match": true
+ },
+ {
+  "hi": "ओज़ोन",
+  "formula": "O3",
+  "query": "ozone",
+  "pubchem": {
+   "CID": 24823,
+   "MolecularFormula": "O3",
+   "IUPACName": "ozone"
+  },
+  "match": true
+ },
+ {
+  "hi": "सल्फ्यूरिक अम्ल",
+  "formula": "H2SO4",
+  "query": "sulfuric acid",
+  "pubchem": {
+   "CID": 1118,
+   "MolecularFormula": "H2O4S",
+   "IUPACName": "sulfuric acid"
+  },
+  "match": true
+ },
+ {
+  "hi": "नाइट्रिक अम्ल",
+  "formula": "HNO3",
+  "query": "nitric acid",
+  "pubchem": {
+   "CID": 944,
+   "MolecularFormula": "HNO3",
+   "IUPACName": "nitric acid"
+  },
+  "match": true
+ },
+ {
+  "hi": "हाइड्रोक्लोरिक अम्ल",
+  "formula": "HCl",
+  "query": "hydrochloric acid",
+  "pubchem": {
+   "CID": 313,
+   "MolecularFormula": "ClH",
+   "IUPACName": "chlorane"
+  },
+  "match": true
+ },
+ {
+  "hi": "एसिटिक (एथेनॉइक) अम्ल",
+  "formula": "CH3COOH",
+  "query": "acetic acid",
+  "pubchem": {
+   "CID": 176,
+   "MolecularFormula": "C2H4O2",
+   "IUPACName": "acetic acid"
+  },
+  "match": true
+ },
+ {
+  "hi": "फ़ॉर्मिक (मेथेनॉइक) अम्ल",
+  "formula": "HCOOH",
+  "query": "formic acid",
+  "pubchem": {
+   "CID": 284,
+   "MolecularFormula": "CH2O2",
+   "IUPACName": "formic acid"
+  },
+  "match": true
+ },
+ {
+  "hi": "कार्बन मोनोऑक्साइड",
+  "formula": "CO",
+  "query": "carbon monoxide",
+  "pubchem": {
+   "CID": 281,
+   "MolecularFormula": "CO",
+   "IUPACName": "carbon monoxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "सिल्वर नाइट्रेट",
+  "formula": "AgNO3",
+  "query": "silver nitrate",
+  "pubchem": {
+   "CID": 24470,
+   "MolecularFormula": "AgNO3",
+   "IUPACName": "silver nitrate"
+  },
+  "match": true
+ },
+ {
+  "hi": "हाइड्रोजन पेरॉक्साइड",
+  "formula": "H2O2",
+  "query": "hydrogen peroxide",
+  "pubchem": {
+   "CID": 784,
+   "MolecularFormula": "H2O2",
+   "IUPACName": "hydrogen peroxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "एथेनॉल (एथिल ऐल्कोहॉल)",
+  "formula": "C2H5OH",
+  "query": "ethanol",
+  "pubchem": {
+   "CID": 702,
+   "MolecularFormula": "C2H6O",
+   "IUPACName": "ethanol"
+  },
+  "match": true
+ },
+ {
+  "hi": "सोडियम हाइड्रॉक्साइड",
+  "formula": "NaOH",
+  "query": "sodium hydroxide",
+  "pubchem": {
+   "CID": 14798,
+   "MolecularFormula": "HNaO",
+   "IUPACName": "sodium hydroxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "लाफ़िंग गैस का रासायनिक नाम",
+  "formula": "N2O",
+  "query": "nitrous oxide",
+  "pubchem": {
+   "CID": 948,
+   "MolecularFormula": "N2O",
+   "IUPACName": "nitrous oxide"
+  },
+  "match": true
+ },
+ {
+  "hi": "क्लोरोफ़ॉर्म",
+  "formula": "CHCl3",
+  "query": "chloroform",
+  "pubchem": {
+   "CID": 6212,
+   "MolecularFormula": "CHCl3",
+   "IUPACName": "chloroform"
+  },
+  "match": true
+ },
+ {
+  "hi": "बेंज़ीन",
+  "formula": "C6H6",
+  "query": "benzene",
+  "pubchem": {
+   "CID": 241,
+   "MolecularFormula": "C6H6",
+   "IUPACName": "benzene"
+  },
+  "match": true
+ },
+ {
+  "hi": "सोडियम कार्बोनेट",
+  "formula": "Na2CO3",
+  "query": "sodium carbonate",
+  "pubchem": {
+   "CID": 10340,
+   "MolecularFormula": "CNa2O3",
+   "IUPACName": "disodium;carbonate"
+  },
+  "match": true
+ }
+]

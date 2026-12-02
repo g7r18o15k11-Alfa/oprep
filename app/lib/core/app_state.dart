@@ -1,0 +1,495 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../content/models.dart';
+import '../content/repo.dart';
+import '../engine/qfilter.dart';
+import '../engine/builder.dart';
+import '../engine/mission.dart';
+import '../engine/progress.dart';
+import '../integrations.dart';
+import 'arcade_store.dart';
+import '../cloud/cloud_service.dart';
+import 'coins.dart';
+import 'essentials_store.dart';
+import 'feedback.dart';
+import 'feed_service.dart';
+import 'l10n.dart';
+import 'physical_store.dart';
+import 'profile.dart';
+import 'room.dart';
+import 'storage.dart';
+import 'study_time.dart';
+
+/// चालू परीक्षाएँ (निदेशक, 26 नवंबर 2026) — अग्निवीर की सामग्री अभी नहीं ("जल्द")।
+const allExams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer'];
+const supportedCountries = ['IN', 'NP', 'BD', 'OT'];
+
+/// ऐप की पूरी स्थिति। v0.2 ट्रायल: सब कुछ इसी फ़ोन में।
+/// TODO(firebase): Google login + Firestore (asia-south1 मुंबई) — तब profile/सिक्के/प्रगति sync।
+class AppState extends ChangeNotifier {
+  AppState({required this.store, required this.repo, Clock? clock, HttpGet? http, CloudService? cloud})
+      : clock = clock ?? Clock(),
+        cloud = cloud ?? CloudService() {
+    feeds = FeedService(store.prefs, this.clock, http: http);
+    coins = CoinLedger(store, this.clock);
+    tracker = StudyTracker(store, this.clock, coins);
+    progress = Progress(store, this.clock, coins);
+    room = RoomSession(store, this.clock, tracker);
+    builder = StudyBuilder(repo, progress);
+    physical = PhysicalStore(store);
+    arcade = ArcadeStore(store, this.clock);
+    ess = EssentialsStore(store, this.clock, coins);
+    this.cloud.attach(this);
+    for (final l in [coins, tracker, progress, room, physical, feeds, arcade, ess, this.cloud]) {
+      l.addListener(_child);
+    }
+  }
+
+  static const _key = 'oprep_state_v2';
+  final Store store;
+  final ContentRepo repo;
+  final Clock clock;
+  late final CoinLedger coins;
+  late final StudyTracker tracker;
+  late final Progress progress;
+  late final RoomSession room;
+  late final StudyBuilder builder;
+  late final PhysicalStore physical;
+  late final ArcadeStore arcade;
+  late final EssentialsStore ess;
+
+  /// Firebase (Google login, लीडरबोर्ड, ग्रुप…) — बिना login/इंटरनेट के ऐप पूरा चलता है
+  final CloudService cloud;
+  late final FeedService feeds;
+
+  bool onboarded = false;
+  String lang = 'hi';
+  String country = 'IN';
+  Profile profile = Profile();
+  String? currentExam; // पढ़ाई टैब में चुनी परीक्षा
+  List<ExamEntry> exams = [];
+
+  /// स्टडी रूम का लक्ष्य पूरा होने पर UI को बताने के लिए
+  final ValueNotifier<int> roomCompleted = ValueNotifier(0);
+
+  S get s => S(lang);
+  DateTime get now => clock.now();
+  String get today => dayKey(now);
+  String get exam => currentExam ?? (profile.exams.isNotEmpty ? profile.exams.first : 'sipahi');
+
+  static Future<AppState> create({SharedPreferences? prefs, ContentRepo? repo, Clock? clock, HttpGet? http, CloudService? cloud}) async {
+    final st = AppState(
+      store: Store(prefs ?? await SharedPreferences.getInstance()),
+      repo: repo ?? ContentRepo(const AssetContentSource()),
+      clock: clock,
+      http: http,
+      cloud: cloud,
+    );
+    await st.load();
+    return st;
+  }
+
+  Future<void> load() async {
+    final j = store.read(_key);
+    if (j != null) {
+      onboarded = j['onboarded'] == true;
+      lang = (j['lang'] as String?) ?? 'hi';
+      country = (j['country'] as String?) ?? 'IN';
+      currentExam = j['exam'] as String?;
+      mcqLang = Map<String, String>.from((j['mcqLang'] as Map?) ?? const {});
+      (j['qf'] as Map? ?? const {}).forEach((k, v) => qFilters['$k'] = QFilter.fromJson(v));
+      (j['sf'] as Map? ?? const {}).forEach((k, v) => studyFinder['$k'] = Map<String, Object?>.from(v as Map));
+      levelPromptDay = j['lpd'] as String?;
+      final fx = j['fx'];
+      if (fx is Map) {
+        soundOn = fx['snd'] != false;
+        hapticOn = fx['hap'] != false;
+        musicOn = fx['mus'] != false;
+        liteFx = fx['lite'] as bool?;
+      }
+      boardVisible = j['bv'] != false;
+      shareStudying = j['shs'] != false;
+      caTag = j['cat'] as String?;
+      readSize = ReadSize.clamp((j['rsz'] as num?)?.toInt() ?? ReadSize.defaultIndex);
+      streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;
+      final pj = j['profile'];
+      if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
+    } else {
+      await _detectCountry();
+    }
+    coins.load();
+    tracker.load();
+    progress.load();
+    room.load();
+    physical.load();
+    arcade.load();
+    ess.load();
+    try {
+      await repo.loadDiagrams();
+    } catch (_) {}
+    await feeds.load();
+    try {
+      exams = await repo.index();
+      // चुनी परीक्षाओं के manifest पहले से (छोटे) — Home के कार्ड नाम दिखा सकें
+      for (final e in profile.exams) {
+        if (examAvailable(e)) await repo.manifest(e);
+        try {
+          await repo.info(e); // खेल-अभ्यास की परीक्षा-गति (प्रश्न ÷ अवधि)
+        } catch (_) {}
+        try {
+          await repo.essentials(e);
+        } catch (_) {}
+      }
+    } catch (_) {
+      exams = exams.isEmpty ? [] : exams;
+    }
+    _useStreakShield();
+  }
+
+  /// स्ट्रीक कवच (दुकान का पावर-अप): कल कुछ नहीं पढ़ा पर परसों पढ़ा था → एक कवच ख़र्च, कल गिना जाए
+  void _useStreakShield() {
+    final y = dayKey(now.subtract(const Duration(days: 1)));
+    final y2 = dayKey(now.subtract(const Duration(days: 2)));
+    final days = activeDays;
+    if (!days.contains(y) && days.contains(y2) && !progress.shieldedDays.contains(y) && coins.usePowerUp('pu_streak_shield')) {
+      progress.shieldDay(y);
+    }
+  }
+
+  /// देश: SIM/नेटवर्क से (Android, बिना permission), फिर फ़ोन की भाषा-सेटिंग से। देश भारत न हो तो
+  /// English भाषा पहले से चुनी रहती है।
+  Future<void> _detectCountry() async {
+    String? cc;
+    try {
+      cc = await const MethodChannel('oprep/device').invokeMethod<String>('simCountry');
+    } catch (_) {
+      cc = null;
+    }
+    if (cc == null || cc.isEmpty) cc = WidgetsBinding.instance.platformDispatcher.locale.countryCode;
+    cc = cc?.toUpperCase();
+    if (cc != null && cc.isNotEmpty) country = supportedCountries.contains(cc) ? cc : 'OT';
+    final lc = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    if (country != 'IN' && lc == 'en') lang = 'en';
+  }
+
+  Map<String, Object?> _json() => {
+        'onboarded': onboarded,
+        'lang': lang,
+        'country': country,
+        'exam': currentExam,
+        'mcqLang': mcqLang,
+        'qf': qFilters.map((k, v) => MapEntry(k, v.toJson())),
+        'sf': studyFinder,
+        if (levelPromptDay != null) 'lpd': levelPromptDay,
+        'fx': {'snd': soundOn, 'hap': hapticOn, if (!musicOn) 'mus': false, if (liteFx != null) 'lite': liteFx},
+        if (!boardVisible) 'bv': false,
+        if (!shareStudying) 'shs': false,
+        if (caTag != null) 'cat': caTag,
+        if (readSize != ReadSize.defaultIndex) 'rsz': readSize,
+        if (streakCelebrated > 0) 'sc': streakCelebrated,
+        'profile': profile.toJson(),
+      };
+
+  void save() {
+    store.write(_key, _json());
+    notifyListeners();
+  }
+
+  void _child() {
+    // स्टडी रूम: लक्ष्य पूरा
+    if (room.active && room.goalReached) {
+      finishRoom();
+      progress.markTask('room');
+      roomCompleted.value++;
+    }
+    notifyListeners();
+  }
+
+  /// स्टडी रूम का टाइमर ख़त्म/रोका: सार बनता है; ≥25 असली मिनट के बाद कभी-कभी "सरप्राइज़ बक्सा"
+  /// (CoinRules.surprise*, बोनस खाते में, दिन में अधिकतम 1)। [rnd] टेस्ट के लिए।
+  RoomSummary? finishRoom({math.Random? rnd}) {
+    if (!room.active) return null;
+    final mins = room.studiedSec ~/ 60;
+    final r = rnd ?? math.Random(room.startMs);
+    var bonus = 0;
+    if (mins >= CoinRules.surpriseMinMinutes && room.surpriseDay != today && r.nextDouble() < CoinRules.surpriseChance) {
+      bonus = CoinRules.surpriseMin + r.nextInt(CoinRules.surpriseMax - CoinRules.surpriseMin + 1);
+      room.surpriseDay = today;
+    }
+    room.stop(surprise: bonus);
+    if (bonus > 0) coins.earn(CoinLedger.bonusReason, bonus, ref: 'surprise', popup: false);
+    return room.lastSummary;
+  }
+
+  /// सार के सिक्के: टाइमर के बीच कमाए (ledger से; ख़र्च नहीं गिने)
+  int coinsBetween(int fromMs, int toMs) => coins.recent.where((e) => e.ts >= fromMs && e.ts <= toMs && e.amount > 0).fold(0, (a, e) => a + e.amount);
+
+  /// लीडरबोर्ड पर मेरा नाम दिखे? (सेटिंग; बंद = cloud अपनी entry नहीं लिखता, पुरानी हटाता है)
+  bool boardVisible = true;
+  void setBoardVisible(bool v) {
+    boardVisible = v;
+    save();
+  }
+
+  /// v0.3.2: पढ़ने का अक्षर-नाप (नोट्स, वन-लाइनर सूची) — [ReadSize.steps] का index; सब पाठकों में एक
+  int readSize = ReadSize.defaultIndex;
+  double get readScale => ReadSize.scaleOf(readSize);
+
+  /// वन-लाइनर: नोट्स से 2 नाप बड़ा (पहले से 17 — पहले जैसा)
+  double get oneLinerScale => ReadSize.scaleOf(readSize + ReadSize.oneLinerOffset);
+
+  /// A− / A+ — सीमा पर रुकता है; true = बदला
+  bool stepReadSize(int d) {
+    final n = ReadSize.clamp(readSize + d);
+    if (n == readSize) return false;
+    readSize = n;
+    save();
+    notifyListeners();
+    return true;
+  }
+
+  /// v0.3.2: करंट अफ़ेयर्स का चुना विषय (null = सभी विषय) — याद रहता है
+  String? caTag;
+  void setCaTag(String? t) {
+    caTag = t;
+    save();
+    notifyListeners();
+  }
+
+  /// v0.3.2: दोस्तों को दिखाएँ कि मैं क्या पढ़ रहा हूँ (विषय का नाम; सिर्फ़ आपसी मित्र) — बंद = ख़ाली विषय
+  bool shareStudying = true;
+  void setShareStudying(bool v) {
+    shareStudying = v;
+    save();
+  }
+
+  /// लगातार दिनों का कौन-सा पड़ाव मनाया जा चुका (3/7/14/30/50/100)
+  int streakCelebrated = 0;
+  void markStreakCelebrated(int days) {
+    streakCelebrated = days;
+    save();
+  }
+
+  void setLang(String l) {
+    lang = l;
+    save();
+  }
+
+  // ---- v0.3.1 सेटिंग: आवाज़ · कंपन · हल्के इफ़ेक्ट (REPORT §6.4, §11.2)
+  bool soundOn = true;
+  bool hapticOn = true;
+
+  /// v0.3.4 "खेल का संगीत" (अलग switch; परीक्षा-runner/नोट्स में कभी नहीं बजता)
+  bool musicOn = true;
+
+  /// छात्र का चुनाव (null = अपने-आप: low-RAM फ़ोन पर चालू)
+  bool? liteFx;
+
+  /// low-RAM / 3 GB से कम RAM (main.dart platform channel से पूछता है; टेस्ट में false)
+  bool autoLite = false;
+  bool get liteEffects => liteFx ?? autoLite;
+
+  /// सही/ग़लत/combo/पूरा — कंपन + आवाज़ (सेटिंग के हिसाब से)
+  late final CueFeedback fb = CueFeedback(soundOn: () => soundOn, hapticOn: () => hapticOn);
+
+  void setSound(bool v) {
+    soundOn = v;
+    save();
+  }
+
+  void setMusic(bool v) {
+    musicOn = v;
+    save();
+  }
+
+  void setHaptic(bool v) {
+    hapticOn = v;
+    save();
+  }
+
+  void setLiteFx(bool v) {
+    liteFx = v;
+    save();
+  }
+
+  /// MCQ स्क्रीन की भाषा (हिं | EN) — हर परीक्षा के लिए आख़िरी चुनाव; ऐप की भाषा नहीं बदलती
+  Map<String, String> mcqLang = {};
+  String mcqLangFor(String exam) => mcqLang[exam] ?? lang;
+  void setMcqLang(String exam, String l) {
+    mcqLang[exam] = l;
+    save();
+  }
+
+  /// "प्रश्न कैसे चाहिए?" — हर परीक्षा का आख़िरी चुनाव
+  Map<String, QFilter> qFilters = {};
+  QFilter qFilterFor(String exam) => qFilters[exam] ?? const QFilter();
+  void setQFilter(String exam, QFilter f) {
+    qFilters[exam] = f;
+    save();
+  }
+
+  /// पढ़ाई टैब के ऊपर वाले चुनाव (विषय · सामग्री · स्तर · पढ़ने का तरीक़ा) — हर परीक्षा के लिए
+  Map<String, Map<String, Object?>> studyFinder = {};
+  void setStudyFinder(String exam, Map<String, Object?> v) {
+    studyFinder[exam] = v;
+    save();
+  }
+
+  /// छात्र का स्तर (प्रोफ़ाइल) — न चुना हो तो मध्यम
+  StudentLevel get level => levelFromId(profile.level);
+  void setLevel(StudentLevel l) {
+    profile.level = l.name;
+    levelPromptDay = null;
+    save();
+  }
+
+  /// "अगले स्तर पर चलें?" — आख़िरी बार कब दिखा/टाला (7 दिन बाद फिर)
+  String? levelPromptDay;
+  bool get levelUpSuggested {
+    if (level == StudentLevel.advanced || profile.level == null) return false;
+    if (levelPromptDay != null && DateTime.parse(levelPromptDay!).isAfter(now.subtract(const Duration(days: 7)))) return false;
+    return levelUpDue(progress.levelDays(levelDf(level)), now);
+  }
+
+  void dismissLevelPrompt() {
+    levelPromptDay = today;
+    save();
+  }
+
+  void setExam(String e) {
+    currentExam = e;
+    save();
+    _preloadEssentials([e]);
+  }
+
+  /// OP Essentials (छोटे gz) पहले से — सिक्के-hub/मिशन तुरंत "तैयार" दिखें
+  void _preloadEssentials(Iterable<String> exams) {
+    for (final e in exams) {
+      repo.essentials(e).then((_) => notifyListeners(), onError: (_) {});
+      repo.info(e).then((_) {}, onError: (_) {});
+    }
+  }
+
+  void completeOnboarding(Profile p) {
+    profile = p;
+    if (profile.createdAt.isEmpty) profile.createdAt = today;
+    if (!profile.exams.contains(currentExam)) currentExam = profile.exams.isEmpty ? null : profile.exams.first;
+    onboarded = true;
+    save();
+    _preloadEssentials(profile.exams);
+  }
+
+  void updateProfile(Profile p) {
+    profile = p;
+    if (!profile.exams.contains(currentExam)) currentExam = profile.exams.isEmpty ? null : profile.exams.first;
+    save();
+  }
+
+  ExamEntry? examEntry(String id) {
+    for (final e in exams) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
+  bool examAvailable(String id) => examEntry(id)?.available ?? false;
+  String examName(String id) {
+    final e = examEntry(id);
+    if (e == null) return id;
+    return s.t('exam_$id');
+  }
+
+  /// चुनी परीक्षाओं में से किसी में PET है? (मिशन में सोमवार का फ़िज़िकल)
+  bool get anyPetExam => profile.exams.any(Integrations.petExams.contains);
+
+  List<MissionItem> mission([String? forExam]) => buildMission(now, progress,
+      petExam: Integrations.petExams.contains(forExam ?? exam),
+      physicalReady: Integrations.physicalReady,
+      // शुरुआत-स्तर: "आज के 20 Essential कार्ड" (वैकल्पिक सुझाव)
+      essentialsToday: level == StudentLevel.beginner && repo.essentialsIfLoaded(forExam ?? exam).ready ? ess.reviewedToday : null,
+      // v0.3.6: करंट अफ़ेयर्स का अंक हो तो रोज़ का काम
+      caToday: feeds.ca != null);
+
+  /// मिशन के काम पूरे होते ही सिक्के (UI build के बाद बुलाता है)
+  void settle() => settleMission(mission(), progress);
+
+  Set<String> get activeDays => {
+        ...tracker.secondsByDay.entries.where((e) => e.value >= 60).map((e) => e.key),
+        ...progress.doneByDay.keys,
+        ...progress.shieldedDays,
+      };
+
+  int get streak => progress.streak(activeDays);
+
+  /// सारा डेटा मिटाएँ (सेटिंग)
+  /// restore के बाद: फ़ोन में लिखा डेटा फिर से पढ़ें
+  Future<void> reloadLocal() async {
+    coins.reset();
+    tracker.reset();
+    progress.reset();
+    room.reset();
+    physical.reset();
+    arcade.reset();
+    ess.reset();
+    final j = store.read(_key);
+    if (j != null) {
+      lang = (j['lang'] as String?) ?? lang;
+      currentExam = j['exam'] as String? ?? currentExam;
+      mcqLang = Map<String, String>.from((j['mcqLang'] as Map?) ?? const {});
+      final pj = j['profile'];
+      if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
+    }
+    coins.load();
+    tracker.load();
+    progress.load();
+    room.load();
+    physical.load();
+    arcade.load();
+    ess.load();
+    notifyListeners();
+  }
+
+  Future<void> resetAll() async {
+    await store.clearAll();
+    onboarded = false;
+    profile = Profile();
+    currentExam = null;
+    coins.reset();
+    tracker.reset();
+    progress.reset();
+    room.reset();
+    physical.reset();
+    arcade.reset();
+    ess.reset();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    tracker.dispose();
+    room.dispose();
+    super.dispose();
+  }
+}
+
+
+/// पढ़ने के अक्षर का नाप (v0.3.2, निदेशक: छोटा भी करना है) — मुख्य पाठ का sp; बीच वाला = अब तक का नाप (17)।
+/// शीर्षक उसी अनुपात में (TextScaler)। 12 पर भी पढ़ने लायक (Mukta, पंक्ति-ऊँचाई अनुपात वही)।
+class ReadSize {
+  ReadSize._();
+  static const steps = [12.0, 13.5, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0];
+  /// v0.3.8 (निदेशक): नोट्स पहले से 2 नाप छोटे (13.5) — वन-लाइनर अपने पुराने नाप पर ([oneLinerOffset])
+  static const defaultIndex = 1;
+
+  /// वन-लाइनर सूची नोट्स से इतने नाप बड़ी (A−/A+ दोनों पर साथ-साथ लगते हैं)
+  static const oneLinerOffset = 2;
+  static const base = 17.0;
+  static int clamp(int i) => i.clamp(0, steps.length - 1);
+  static double scaleOf(int i) => steps[clamp(i)] / base;
+  static bool canSmaller(int i) => i > 0;
+  static bool canBigger(int i) => i < steps.length - 1;
+}

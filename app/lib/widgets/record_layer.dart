@@ -1,0 +1,311 @@
+// v0.3.4 रिकॉर्डिंग की परत (MaterialApp.builder में — हर route और dialog के ऊपर, Navigator के बाहर):
+// • intro / outro पूरी स्क्रीन पर (RecordSession)।
+// • खेल-रिकॉर्डिंग: ऊपर पतली पट्टी (लाल बिंदु + समय · रोकें · बंद करें) — ऐप की सामग्री उतना नीचे खिसकती है, इसलिए
+//   खेल का शीर्षक/HUD कभी नहीं ढकता (v0.3.3 की pill वाली दिक़्क़त ख़त्म)।
+// • ऐप-वीडियो: खिसकाने लायक छोटा controller + स्पर्श-घेरे।
+// • नीचे पट्टी "@username · ज़िला · OPrep · oprep.in" (promo: ALFA badge), चेहरे का गोला (आगे का कैमरा)।
+// • सहेजते ही शेयर-स्क्रीन; गड़बड़ी पर छोटा संदेश।
+import 'dart:async';
+
+import 'package:camera/camera.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/record_prefs.dart';
+import '../core/recorder.dart';
+import '../screens/record_flow.dart';
+import 'common.dart';
+import 'rec_visuals.dart';
+
+/// आगे का कैमरा (गोले के लिए)। टेस्ट में [enabled] = false → सिर्फ़ चिह्न वाला गोला।
+class FaceCam {
+  FaceCam._();
+  static final instance = FaceCam._();
+  static bool enabled = true;
+  CameraController? controller;
+
+  /// true = चालू हुआ; false = कैमरा नहीं / किसी और ऐप में व्यस्त / अनुमति नहीं
+  Future<bool> open() async {
+    if (!enabled) return true;
+    if (controller?.value.isInitialized == true) return true;
+    try {
+      final cams = await availableCameras();
+      if (cams.isEmpty) return false;
+      final front = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.front, orElse: () => cams.first);
+      final c = CameraController(front, ResolutionPreset.low, enableAudio: false);
+      await c.initialize();
+      controller = c;
+      return true;
+    } catch (_) {
+      await close();
+      return false;
+    }
+  }
+
+  Future<void> close() async {
+    final c = controller;
+    controller = null;
+    try {
+      await c?.dispose();
+    } catch (_) {}
+  }
+}
+
+class RecordLayer extends StatefulWidget {
+  const RecordLayer({super.key, required this.child, this.controller});
+  final Widget child;
+  final RecordingController? controller;
+  @override
+  State<RecordLayer> createState() => _RecordLayerState();
+}
+
+class _RecordLayerState extends State<RecordLayer> {
+  RecordingController get rc => widget.controller ?? RecordingController.instance;
+  RecordSession get ses => RecordSession.instance;
+  RecordingController? _bound;
+  RecordSession? _boundSes;
+
+  @override
+  void initState() {
+    super.initState();
+    _bind();
+  }
+
+  @override
+  void didUpdateWidget(RecordLayer old) {
+    super.didUpdateWidget(old);
+    _bind();
+  }
+
+  void _bind() {
+    if (_bound != rc) {
+      _bound?.removeListener(_changed);
+      _bound = rc..addListener(_changed);
+    }
+    if (_boundSes != ses) {
+      _boundSes?.removeListener(_changed);
+      _boundSes = ses..addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bound?.removeListener(_changed);
+    _boundSes?.removeListener(_changed);
+    super.dispose();
+  }
+
+  RecState? _was;
+  bool _warnedShown = false;
+  RecordResult? _shownFor;
+
+  void _changed() {
+    if (!mounted) return;
+    if (_bound != rc || _boundSes != ses) _bind();
+    final now = rc.state;
+    if (_was == RecState.recording && now != RecState.recording) unawaited(FaceCam.instance.close());
+    if (now == RecState.recording && _was != RecState.recording) _warnedShown = false;
+    // 2:45 / 9:30 पर एक बार
+    if (rc.recording && rc.warned && !_warnedShown) {
+      _warnedShown = true;
+      final c = navigatorKey.currentContext;
+      final st = AppScope.maybeOf(context);
+      if (c != null && st != null) toast(c, st.s.t(rc.mode == RecMode.game ? 'rec_warn_game' : 'rec_warn_app'));
+    }
+    // सहेजा → शेयर-स्क्रीन; असफल → संदेश
+    if (_was != now && (now == RecState.saved || now == RecState.failed) && rc.last != _shownFor) {
+      _shownFor = rc.last;
+      final r = rc.last;
+      final mode = rc.mode;
+      final summary = ses.lastSummary;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final nav = navigatorKey.currentState;
+        final st = AppScope.maybeOf(context);
+        if (nav == null || st == null) return;
+        if (now == RecState.saved && r != null) {
+          nav.push(page(RecordShareScreen(result: r, mode: mode, summary: mode == RecMode.game ? summary : null)));
+        } else {
+          toast(nav.context, st.s.t(rc.error ?? 'rec_err_empty'));
+          rc.dismiss();
+        }
+      });
+    }
+    _was = now;
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.maybeOf(context);
+    final live = (rc.state == RecState.recording || rc.state == RecState.saving) && rc.phase != RecPhase.intro && ses.outro == null;
+    final game = rc.mode == RecMode.game;
+    final mq = MediaQuery.of(context);
+    final p = rc.prefs;
+    final stripH = recStripHeight(rc.mode);
+    final topH = live && game ? recTopBarHeight : 0.0;
+    final botH = live ? stripH : 0.0;
+    Widget content = widget.child;
+    if (topH > 0 || botH > 0) {
+      // ऐप की सामग्री पट्टियों के बीच — SafeArea वाले सब पन्ने अपने-आप खिसकते हैं
+      content = MediaQuery(
+        data: mq.copyWith(
+          padding: mq.padding.copyWith(top: mq.padding.top + topH, bottom: mq.padding.bottom + botH),
+          viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + topH, bottom: mq.viewPadding.bottom + botH),
+        ),
+        child: content,
+      );
+    }
+    void stopNow() => unawaited(finishWithOutro());
+    final user = st?.cloud.username ?? '';
+    final district = st?.profile.district ?? '';
+    final realName = p.showRealName && (game || p.strip) ? (st?.profile.name ?? '') : '';
+    final touches = live && !game && p.touches;
+    return TouchRings(
+      enabled: touches,
+      child: Stack(children: [
+        content,
+        if (live && st != null) ...[
+          if (rc.cameraOn && rc.phase == RecPhase.live) _Bubble(rc: rc),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: mq.padding.bottom,
+            child: IgnorePointer(
+              child: RecStrip(
+                mode: rc.mode,
+                username: rc.mode == RecMode.promo || (game ? !p.showName : !p.strip) ? '' : user,
+                name: rc.mode == RecMode.promo || (game && !p.showName) ? '' : realName,
+                district: game && p.showDistrict ? district : '',
+              ),
+            ),
+          ),
+          if (game) Positioned(top: mq.padding.top, left: 0, right: 0, child: RecTopBar(rc: rc, onStop: stopNow)) else _Floating(rc: rc, onStop: stopNow),
+          // v0.3.7 (निदेशक): पूरे रिकॉर्डिंग-पर्दे के चारों ओर सुनहरा किनारा (वीडियो में भी आता है)
+          const Positioned.fill(child: IgnorePointer(child: RecFrame())),
+        ],
+        if (ses.intro != null && st != null) Positioned.fill(child: RecIntro(key: const ValueKey('rec_intro_overlay'), data: ses.intro!)),
+        if (ses.outro != null && st != null) Positioned.fill(child: RecOutro(key: const ValueKey('rec_outro_overlay'), data: ses.outro!)),
+      ]),
+    );
+  }
+}
+
+/// ऐप-वीडियो का controller — कहीं भी खिसकाएँ
+class _Floating extends StatefulWidget {
+  const _Floating({required this.rc, required this.onStop});
+  final RecordingController rc;
+  final VoidCallback onStop;
+  @override
+  State<_Floating> createState() => _FloatingState();
+}
+
+class _FloatingState extends State<_Floating> {
+  Offset? pos;
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    // पहली जगह: नीचे बाएँ (नीचे की पट्टी और बटनों से ऊपर) — खिसका सकते हैं
+    final p = pos ?? Offset(8, mq.size.height - mq.padding.bottom - 132);
+    return Positioned(
+      left: p.dx,
+      top: p.dy,
+      child: GestureDetector(
+        key: const ValueKey('rec_float_drag'),
+        onPanUpdate: (d) => setState(() {
+          final n = p + d.delta;
+          pos = Offset(n.dx.clamp(0, mq.size.width - 120), n.dy.clamp(mq.padding.top, mq.size.height - 60));
+        }),
+        child: RecFloatingBar(rc: widget.rc, onStop: widget.onStop),
+      ),
+    );
+  }
+}
+
+/// v0.3.7: सुनहरा किनारा — पूरी स्क्रीन के चारों ओर (स्पर्श नहीं रोकता)
+class RecFrame extends StatelessWidget {
+  const RecFrame({super.key});
+  @override
+  // (छाया नहीं — पूरे पर्दे जितने डिब्बे की छाया सारी स्क्रीन रंग देती है) बाहर सुनहरी धार, अंदर पतली गहरी रेखा
+  Widget build(BuildContext context) => DecoratedBox(
+        key: const ValueKey('rec_frame'),
+        decoration: BoxDecoration(border: Border.all(color: C.gold, width: recFrameWidth)),
+        child: Padding(
+          padding: const EdgeInsets.all(recFrameWidth),
+          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Color(0x99241B09), width: 1))),
+        ),
+      );
+}
+
+/// चेहरे का खाना (v0.3.7, निदेशक): गोले की जगह 2:3 (चौड़ाई:ऊँचाई) खड़ा आयत, ताकि ऊपर का पूरा शरीर आए।
+/// खिसका सकते हैं; आकार/किनारे का रंग छात्र की पसंद से; हमेशा स्क्रीन के अंदर।
+Size faceBoxSize(bool large) => large ? const Size(108, 162) : const Size(80, 120);
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.rc});
+  final RecordingController rc;
+  @override
+  Widget build(BuildContext context) {
+    final box = faceBoxSize(rc.prefs.faceLarge);
+    final ring = Color(ringColors[rc.prefs.ring.clamp(0, ringColors.length - 1)]);
+    final mq = MediaQuery.of(context);
+    final scr = mq.size;
+    final c = FaceCam.instance.controller;
+    final view = c != null && c.value.isInitialized
+        ? FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: box.width, height: box.width * c.value.aspectRatio, child: CameraPreview(c)))
+        : const ColoredBox(color: C.card, child: Center(child: Icon(Icons.person_rounded, color: C.muted, size: 52)));
+    final left = (rc.bubble.dx * scr.width - box.width / 2).clamp(6.0, (scr.width - box.width - 6).clamp(6.0, double.infinity));
+    final top = (rc.bubble.dy * scr.height - box.height / 2).clamp(mq.padding.top + 6, (scr.height - mq.padding.bottom - box.height - 6).clamp(mq.padding.top + 6, double.infinity));
+    final r = BorderRadius.circular(14);
+    return Positioned(
+      left: left,
+      top: top,
+      child: GestureDetector(
+        key: const ValueKey('rec_bubble'),
+        onPanUpdate: (d) => rc.moveBubble(Offset((rc.bubble.dx * scr.width + d.delta.dx) / scr.width, (rc.bubble.dy * scr.height + d.delta.dy) / scr.height)),
+        child: Container(
+          width: box.width,
+          height: box.height,
+          decoration: BoxDecoration(borderRadius: r, border: Border.all(color: ring, width: 3), boxShadow: [BoxShadow(color: ring.withValues(alpha: .45), blurRadius: 12)]),
+          child: ClipRRect(borderRadius: BorderRadius.circular(11), child: SizedBox.expand(child: view)),
+        ),
+      ),
+    );
+  }
+}
+
+/// पहली बार: पूरा समझाने वाला पन्ना + सुरक्षा-सलाह → "आगे" (फिर customise sheet)
+class RecordIntroSheet extends StatelessWidget {
+  const RecordIntroSheet({super.key, this.full = true, this.app = false});
+  final bool full;
+  final bool app;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(key: const ValueKey('rec_intro'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Text(s.t(app ? 'rec_intro_t_app' : 'rec_intro_t'), style: ts(19, w: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Text(s.t(app ? 'rec_intro_1_app' : 'rec_intro_1'), style: ts(14.5, h: 1.45)),
+          const SizedBox(height: 6),
+          Text(s.t(app ? 'rec_intro_2_app' : 'rec_intro_2'), style: ts(14.5, h: 1.45)),
+          const SizedBox(height: 6),
+          Text(s.t('rec_intro_mask'), style: ts(14.5, h: 1.45)),
+          const SizedBox(height: 10),
+          Container(
+            key: const ValueKey('rec_safety'),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: C.yellowBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.yellow.withValues(alpha: .6))),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.shield_rounded, color: C.yellowText),
+              const SizedBox(width: 10),
+              Expanded(child: Text(s.t('rec_safety'), style: ts(14, w: FontWeight.w700, c: C.yellowText, h: 1.4))),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          PrimaryBtn(s.t('rec_next'), key: const ValueKey('rec_next'), icon: Icons.arrow_forward_rounded, onPressed: () => Navigator.pop(context, true)),
+        ]),
+      ),
+    );
+  }
+}

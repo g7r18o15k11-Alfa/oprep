@@ -1,0 +1,5021 @@
+{
+ "version": 1,
+ "updated": "2026-11-29",
+ "count": 106,
+ "match_rule": "attach if question.topic in topics_by_exam[question.exam], or if question.subject is in subjects AND >=2 distinct keywords_hi occur in q_hi+options_hi+exp_hi (longest first, blank each hit; see README)",
+ "diagrams": [
+  {
+   "id": "bio-heart",
+   "file": "img/bio-heart.webp",
+   "src": "src/bio-heart.svg",
+   "title_hi": "मानव हृदय: चार कक्ष, कपाट और रक्त-प्रवाह",
+   "title_en": "Human heart: four chambers, valves and blood flow",
+   "caption_hi": "दायाँ भाग अशुद्ध रक्त, बायाँ भाग शुद्ध रक्त; बाएँ निलय की दीवार सबसे मोटी।",
+   "caption_en": "Right side carries deoxygenated blood, left side oxygenated; left ventricle has the thickest wall.",
+   "topics": [
+    "bio-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-1"
+    ],
+    "daroga": [
+     "bio-1-10",
+     "bio-1-11",
+     "bio-1-15"
+    ]
+   },
+   "keywords_hi": [
+    "हृदय",
+    "निलय",
+    "अलिंद",
+    "महाधमनी",
+    "कपाट",
+    "वाल्व",
+    "महाशिरा",
+    "फुफ्फुसीय",
+    "धड़कन",
+    "पेसमेकर",
+    "हृदय गति",
+    "रक्त परिसंचरण"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "4 chambers, valve names/positions (tricuspid R, bicuspid/mitral L, semilunar at aorta & pulmonary artery), vessel flow, pulmonary artery deoxygenated / pulmonary vein oxygenated, LV thickest wall; viewer-orientation stated.",
+   "width": 1080,
+   "height": 1290,
+   "bytes": 58302
+  },
+  {
+   "id": "bio-double-circulation",
+   "file": "img/bio-double-circulation.webp",
+   "src": "src/bio-double-circulation.svg",
+   "title_hi": "दोहरा परिसंचरण (Double Circulation)",
+   "title_en": "Double circulation in humans",
+   "caption_hi": "एक चक्कर में रक्त दो बार हृदय से गुजरता है: फेफड़ों वाला और शरीर वाला परिपथ।",
+   "caption_en": "Blood passes through the heart twice per round: pulmonary and systemic circuits.",
+   "topics": [
+    "bio-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-1"
+    ],
+    "daroga": [
+     "bio-1-11"
+    ]
+   },
+   "keywords_hi": [
+    "परिसंचरण",
+    "दोहरा",
+    "हृदय",
+    "फेफड़",
+    "धमनी",
+    "शिरा",
+    "ऑक्सीजनित",
+    "विऑक्सीजनित",
+    "शुद्ध रक्त",
+    "अशुद्ध रक्त"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Pulmonary vs systemic circuits; fish 2, frog/most reptiles 3, birds/mammals 4 chambers.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 44976
+  },
+  {
+   "id": "bio-blood-groups",
+   "file": "img/bio-blood-groups.webp",
+   "src": "src/bio-blood-groups.svg",
+   "title_hi": "ABO रक्त समूह: प्रतिजन, प्रतिरक्षी और आधान",
+   "title_en": "ABO blood groups: antigens, antibodies and transfusion",
+   "caption_hi": "O सर्वदाता, AB सर्वग्राही; RBC पर प्रतिजन, प्लाज़्मा में प्रतिरक्षी।",
+   "caption_en": "O is the universal donor, AB the universal recipient; antigens on RBCs, antibodies in plasma.",
+   "topics": [
+    "bio-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-1"
+    ],
+    "daroga": [
+     "bio-1-22",
+     "bio-1-10"
+    ]
+   },
+   "keywords_hi": [
+    "रक्त समूह",
+    "रक्त वर्ग",
+    "सर्वदाता",
+    "सर्वग्राही",
+    "प्रतिजन",
+    "एंटीजन",
+    "प्रतिरक्षी",
+    "एंटीबॉडी",
+    "लैंडस्टीनर",
+    "Rh",
+    "आधान"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "ABO antigen/antibody table, donor/recipient rules, O universal donor, AB universal recipient, Rh D-antigen, erythroblastosis fetalis, Landsteiner.",
+   "width": 1080,
+   "height": 1180,
+   "bytes": 55506
+  },
+  {
+   "id": "bio-blood-components",
+   "file": "img/bio-blood-components.webp",
+   "src": "src/bio-blood-components.svg",
+   "title_hi": "रक्त के घटक: प्लाज़्मा, RBC, WBC, प्लेटलेट्स",
+   "title_en": "Components of blood",
+   "caption_hi": "रक्त ≈ 55% प्लाज़्मा + 45% कणिकाएँ; RBC ऑक्सीजन, WBC रक्षा, प्लेटलेट्स थक्का।",
+   "caption_en": "Blood is about 55% plasma and 45% cells; RBCs carry oxygen, WBCs defend, platelets clot.",
+   "topics": [
+    "bio-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-1"
+    ],
+    "daroga": [
+     "bio-1-10"
+    ]
+   },
+   "keywords_hi": [
+    "लाल रक्त कणिका",
+    "RBC",
+    "WBC",
+    "श्वेत रक्त",
+    "प्लेटलेट",
+    "बिंबाणु",
+    "प्लाज़्मा",
+    "प्लाज्मा",
+    "हीमोग्लोबिन",
+    "थक्का",
+    "प्लीहा"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Plasma ~55%/~90% water, RBC no nucleus, ~120 days, bone marrow, spleen graveyard, platelets clotting, Vit K, blood ~5-6 L, pH ~7.4.",
+   "width": 1080,
+   "height": 1160,
+   "bytes": 54464
+  },
+  {
+   "id": "bio-eye",
+   "file": "img/bio-eye.webp",
+   "src": "src/bio-eye.svg",
+   "title_hi": "मानव नेत्र की संरचना",
+   "title_en": "Structure of the human eye",
+   "caption_hi": "लेंस रेटिना पर वास्तविक और उल्टा प्रतिबिंब बनाता है; दृक् तंत्रिका संकेत मस्तिष्क तक ले जाती है।",
+   "caption_en": "The lens forms a real, inverted image on the retina; the optic nerve carries signals to the brain.",
+   "topics": [
+    "bio-1-4",
+    "physics-2-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-4",
+     "physics-2-4"
+    ],
+    "daroga": [
+     "bio-1-9",
+     "bio-1-35"
+    ]
+   },
+   "keywords_hi": [
+    "नेत्र",
+    "आँख",
+    "रेटिना",
+    "दृष्टिपटल",
+    "कॉर्निया",
+    "स्वच्छ मंडल",
+    "पुतली",
+    "परितारिका",
+    "आइरिस",
+    "अंध बिंदु",
+    "पीत बिंदु",
+    "दृक् तंत्रिका",
+    "शलाका",
+    "शंकु",
+    "नेत्र लेंस",
+    "सिलियरी"
+   ],
+   "subjects": [
+    "bio",
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Cornea, iris, pupil, lens, ciliary muscle, retina, choroid, sclera, yellow spot (fovea), blind spot at optic nerve, real inverted image, rods/cones, near point 25 cm.",
+   "width": 1080,
+   "height": 1200,
+   "bytes": 59052
+  },
+  {
+   "id": "bio-ear",
+   "file": "img/bio-ear.webp",
+   "src": "src/bio-ear.svg",
+   "title_hi": "मानव कर्ण (कान) की संरचना",
+   "title_en": "Structure of the human ear",
+   "caption_hi": "कर्णपटह → मैलियस → इन्कस → स्टेपीज़ → कॉक्लिया; अर्धवृत्ताकार नलिकाएँ संतुलन बनाती हैं।",
+   "caption_en": "Eardrum → malleus → incus → stapes → cochlea; semicircular canals maintain balance.",
+   "topics": [
+    "bio-1-4",
+    "physics-4-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-4",
+     "physics-4-3"
+    ],
+    "daroga": [
+     "bio-1-35",
+     "bio-1-15"
+    ]
+   },
+   "keywords_hi": [
+    "कर्णपटह",
+    "कॉक्लिया",
+    "कर्णावर्त",
+    "स्टेपीज",
+    "स्टेपीज़",
+    "मैलियस",
+    "इन्कस",
+    "अर्धवृत्ताकार",
+    "यूस्टेकियन",
+    "संतुलन",
+    "सबसे छोटी हड्डी",
+    "कान के",
+    "कान का",
+    "कान की",
+    "कान में",
+    "मध्य कर्ण",
+    "आंतरिक कर्ण",
+    "बाह्य कर्ण"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Outer/middle/inner ear parts, ossicle order malleus-incus-stapes, stapes smallest bone, cochlea hearing, semicircular canals balance, Eustachian tube pressure, 20 Hz-20 kHz.",
+   "width": 1080,
+   "height": 1180,
+   "bytes": 57266
+  },
+  {
+   "id": "bio-digestive",
+   "file": "img/bio-digestive.webp",
+   "src": "src/bio-digestive.svg",
+   "title_hi": "पाचन तंत्र: अंग, पाचक रस और एंजाइम",
+   "title_en": "Digestive system: organs, juices and enzymes",
+   "caption_hi": "मुख से गुदा तक भोजन का मार्ग; हर भाग में कौन-सा पाचक रस/एंजाइम क्या पचाता है।",
+   "caption_en": "Path of food from mouth to anus with the juice/enzyme acting at each stage.",
+   "topics": [
+    "bio-1-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-6"
+    ],
+    "daroga": [
+     "bio-1-4",
+     "bio-1-3"
+    ]
+   },
+   "keywords_hi": [
+    "पाचन",
+    "आमाशय",
+    "छोटी आँत",
+    "क्षुद्रांत्र",
+    "बड़ी आँत",
+    "यकृत",
+    "पित्त",
+    "अग्न्याशय",
+    "लार",
+    "टायलिन",
+    "पेप्सिन",
+    "ट्रिप्सिन",
+    "लाइपेज",
+    "एमाइलेज",
+    "रसांकुर",
+    "ग्रहणी",
+    "HCl"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Salivary amylase (ptyalin) starch->maltose, HCl & pepsin in stomach, bile emulsifies (no enzyme), pancreatic trypsin/amylase/lipase, villi absorption, large intestine water absorption, liver largest gland.",
+   "width": 1080,
+   "height": 1313,
+   "bytes": 59402
+  },
+  {
+   "id": "bio-kidney-nephron",
+   "file": "img/bio-kidney-nephron.webp",
+   "src": "src/bio-kidney-nephron.svg",
+   "title_hi": "उत्सर्जन तंत्र और नेफ्रॉन",
+   "title_en": "Excretory system and the nephron",
+   "caption_hi": "नेफ्रॉन वृक्क की इकाई है: बोमन संपुट में छनन, नलिकाओं में पुनः अवशोषण, संग्राहक नलिका से मूत्र।",
+   "caption_en": "The nephron is the kidney's unit: filtration in Bowman's capsule, reabsorption in tubules, urine via the collecting duct.",
+   "topics": [
+    "bio-1-7"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-7"
+    ],
+    "daroga": [
+     "bio-1-26",
+     "bio-1-15"
+    ]
+   },
+   "keywords_hi": [
+    "वृक्क",
+    "गुर्दा",
+    "किडनी",
+    "नेफ्रॉन",
+    "बोमन",
+    "ग्लोमेरुलस",
+    "हेनले",
+    "मूत्र",
+    "मूत्राशय",
+    "मूत्रवाहिनी",
+    "यूरिया",
+    "उत्सर्जन",
+    "डायलिसिस"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Kidney->ureter->bladder->urethra, ureter leaves hilum, nephron parts order (Bowman's capsule, glomerulus, PCT, loop of Henle, DCT, collecting duct), ~1 million nephrons/kidney, urea, dialysis.",
+   "width": 1080,
+   "height": 1130,
+   "bytes": 59860
+  },
+  {
+   "id": "bio-brain",
+   "file": "img/bio-brain.webp",
+   "src": "src/bio-brain.svg",
+   "title_hi": "मानव मस्तिष्क के भाग और उनके कार्य",
+   "title_en": "Parts of the human brain and their functions",
+   "caption_hi": "प्रमस्तिष्क सोचने-याद रखने, अनुमस्तिष्क संतुलन, मेडुला अनैच्छिक क्रियाओं का केंद्र।",
+   "caption_en": "Cerebrum: thinking and memory; cerebellum: balance; medulla: involuntary actions.",
+   "topics": [
+    "bio-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-4"
+    ],
+    "daroga": [
+     "bio-1-17"
+    ]
+   },
+   "keywords_hi": [
+    "मस्तिष्क",
+    "प्रमस्तिष्क",
+    "अनुमस्तिष्क",
+    "मेडुला",
+    "हाइपोथैलेमस",
+    "थैलेमस",
+    "पॉन्स",
+    "मेरुरज्जु",
+    "तंत्रिका तंत्र",
+    "संतुलन",
+    "प्रतिवर्ती",
+    "न्यूरॉन"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Cerebrum, thalamus, hypothalamus, pituitary, cerebellum (balance), pons, medulla (involuntary acts), spinal cord reflex; fore/hind-brain grouping.",
+   "width": 1080,
+   "height": 1500,
+   "bytes": 59086
+  },
+  {
+   "id": "bio-cell-plant-animal",
+   "file": "img/bio-cell-plant-animal.webp",
+   "src": "src/bio-cell-plant-animal.svg",
+   "title_hi": "पादप कोशिका बनाम जंतु कोशिका",
+   "title_en": "Plant cell vs animal cell",
+   "caption_hi": "कोशिका भित्ति, हरितलवक और बड़ी रिक्तिका पादप में; तारककाय जंतु कोशिका में।",
+   "caption_en": "Cell wall, chloroplasts and a large vacuole in plant cells; centrosome in animal cells.",
+   "topics": [
+    "bio-3-1",
+    "bio-3-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-3-1",
+     "bio-3-2"
+    ],
+    "daroga": [
+     "bio-1-5"
+    ]
+   },
+   "keywords_hi": [
+    "कोशिका",
+    "कोशिका भित्ति",
+    "हरितलवक",
+    "क्लोरोप्लास्ट",
+    "रिक्तिका",
+    "तारककाय",
+    "सेंट्रोसोम",
+    "केंद्रक",
+    "माइटोकॉन्ड्रिया",
+    "लाइसोसोम",
+    "गॉल्जी",
+    "राइबोसोम",
+    "पादप कोशिका",
+    "जंतु कोशिका"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Cell wall/chloroplast/large vacuole plant; centrosome animal; lysosome mainly animal; Hooke 1665, Leeuwenhoek, Brown 1831 nucleus, Schleiden & Schwann.",
+   "width": 1080,
+   "height": 1400,
+   "bytes": 60782
+  },
+  {
+   "id": "bio-organelles",
+   "file": "img/bio-organelles.webp",
+   "src": "src/bio-organelles.svg",
+   "title_hi": "कोशिकांग: उपनाम और कार्य",
+   "title_en": "Cell organelles: nicknames and functions",
+   "caption_hi": "माइटोकॉन्ड्रिया बिजलीघर, लाइसोसोम आत्मघाती थैली, राइबोसोम प्रोटीन की फैक्ट्री।",
+   "caption_en": "Mitochondria: powerhouse; lysosome: suicide bag; ribosome: protein factory.",
+   "topics": [
+    "bio-3-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-3-2"
+    ],
+    "daroga": [
+     "bio-1-5"
+    ]
+   },
+   "keywords_hi": [
+    "कोशिकांग",
+    "माइटोकॉन्ड्रिया",
+    "बिजलीघर",
+    "पावरहाउस",
+    "लाइसोसोम",
+    "आत्मघाती",
+    "राइबोसोम",
+    "गॉल्जी",
+    "हरितलवक",
+    "अंतःप्रद्रव्यी",
+    "केंद्रक",
+    "रिक्तिका"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Standard nicknames: powerhouse, protein factory, suicide bag, kitchen, control centre; RER/SER roles; mitochondria & chloroplast own DNA; Purkinje 'protoplasm'.",
+   "width": 1080,
+   "height": 995,
+   "bytes": 57714
+  },
+  {
+   "id": "bio-joints",
+   "file": "img/bio-joints.webp",
+   "src": "src/bio-joints.svg",
+   "title_hi": "संधियों (जोड़ों) के प्रकार और उदाहरण",
+   "title_en": "Types of joints with examples",
+   "caption_hi": "कंदुक-खल्लिका: कंधा-कूल्हा; कब्ज़ा: कोहनी-घुटना; धुराग्र: गर्दन; अचल: खोपड़ी।",
+   "caption_en": "Ball-and-socket: shoulder, hip; hinge: elbow, knee; pivot: neck; fixed: skull.",
+   "topics": [
+    "bio-1-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-3"
+    ],
+    "daroga": [
+     "bio-1-21",
+     "bio-1-15"
+    ]
+   },
+   "keywords_hi": [
+    "संधि",
+    "कंदुक",
+    "खल्लिका",
+    "कब्ज़ा",
+    "कब्जा",
+    "धुराग्र",
+    "हड्डी",
+    "अस्थि",
+    "कंकाल",
+    "स्नायु",
+    "कंडरा",
+    "फीमर",
+    "उपास्थि",
+    "206",
+    "जोड़ों"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Ball-socket shoulder/hip, hinge elbow/knee/fingers, pivot atlas-axis, gliding wrist/ankle, saddle thumb base, fixed skull sutures; 206 bones, femur longest, stapes smallest, ligament vs tendon.",
+   "width": 1080,
+   "height": 1240,
+   "bytes": 56310
+  },
+  {
+   "id": "bio-endocrine-glands",
+   "file": "img/bio-endocrine-glands.webp",
+   "src": "src/bio-endocrine-glands.svg",
+   "title_hi": "अंतःस्रावी ग्रंथियाँ और उनके हार्मोन",
+   "title_en": "Endocrine glands and their hormones",
+   "caption_hi": "पीयूष मास्टर ग्रंथि; थायरॉइड से थायरॉक्सिन; अग्न्याशय से इंसुलिन; अधिवृक्क से एड्रीनलीन।",
+   "caption_en": "Pituitary is the master gland; thyroid makes thyroxine, pancreas insulin, adrenal adrenaline.",
+   "topics": [
+    "bio-1-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-5"
+    ],
+    "daroga": [
+     "bio-1-8",
+     "bio-1-27"
+    ]
+   },
+   "keywords_hi": [
+    "ग्रंथि",
+    "हार्मोन",
+    "हॉर्मोन",
+    "पीयूष",
+    "थायरॉइड",
+    "थायरॉयड",
+    "थायरॉक्सिन",
+    "इंसुलिन",
+    "अग्न्याशय",
+    "अधिवृक्क",
+    "एड्रीनलीन",
+    "एड्रिनलीन",
+    "मास्टर ग्रंथि",
+    "मधुमेह",
+    "घेंघा",
+    "मेलाटोनिन",
+    "अंतःस्रावी"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Gland positions and hormones (GH, thyroxine-iodine-goitre, PTH-calcium, thymosin, adrenaline, insulin/glucagon from islets of Langerhans, melatonin, testosterone/estrogen/progesterone); thyroid largest endocrine; liver largest gland.",
+   "width": 1080,
+   "height": 1150,
+   "bytes": 54516
+  },
+  {
+   "id": "bio-respiratory",
+   "file": "img/bio-respiratory.webp",
+   "src": "src/bio-respiratory.svg",
+   "title_hi": "श्वसन तंत्र: श्वासनली से कूपिका तक",
+   "title_en": "Respiratory system: trachea to alveoli",
+   "caption_hi": "गैसों का आदान-प्रदान फेफड़ों की कूपिकाओं में होता है; डायाफ्राम साँस लेने में मदद करता है।",
+   "caption_en": "Gas exchange happens in the alveoli; the diaphragm drives breathing.",
+   "topics": [
+    "bio-1-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-1-2"
+    ],
+    "daroga": [
+     "bio-1-24"
+    ]
+   },
+   "keywords_hi": [
+    "श्वसन",
+    "फेफड़",
+    "फुफ्फुस",
+    "श्वासनली",
+    "कूपिका",
+    "वायुकोष",
+    "डायाफ्राम",
+    "स्वरयंत्र",
+    "श्वसनी",
+    "ब्रोंकाई",
+    "निःश्वसन",
+    "अंतःश्वसन",
+    "साँस"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Larynx, trachea C-rings, bronchi, bronchioles, alveoli gas exchange, right lung 3 lobes, left 2 + cardiac notch, diaphragm contracts/flattens on inhalation.",
+   "width": 1080,
+   "height": 1240,
+   "bytes": 57094
+  },
+  {
+   "id": "bio-photosynthesis",
+   "file": "img/bio-photosynthesis.webp",
+   "src": "src/bio-photosynthesis.svg",
+   "title_hi": "प्रकाश संश्लेषण: क्या अंदर, क्या बाहर",
+   "title_en": "Photosynthesis: inputs and outputs",
+   "caption_hi": "CO₂ + जल + सूर्य-प्रकाश + क्लोरोफिल → ग्लूकोस + O₂; निकलने वाली O₂ जल से आती है।",
+   "caption_en": "CO₂ + water + sunlight + chlorophyll → glucose + O₂; the released oxygen comes from water.",
+   "topics": [
+    "bio-5-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-5-1"
+    ],
+    "daroga": [
+     "bio-1-19",
+     "bio-1-1"
+    ]
+   },
+   "keywords_hi": [
+    "प्रकाश संश्लेषण",
+    "प्रकाश-संश्लेषण",
+    "क्लोरोफिल",
+    "पर्णहरित",
+    "रंध्र",
+    "स्टोमेटा",
+    "हरितलवक",
+    "ग्लूकोस",
+    "कार्बन डाइऑक्साइड",
+    "जाइलम",
+    "फ्लोएम",
+    "पत्ती"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "6CO2 + 12H2O -> C6H12O6 + 6O2 + 6H2O (NCERT form), chlorophyll in chloroplast, stomata, xylem water, phloem food, O2 from water.",
+   "width": 1080,
+   "height": 1150,
+   "bytes": 58056
+  },
+  {
+   "id": "bio-vitamins",
+   "file": "img/bio-vitamins.webp",
+   "src": "src/bio-vitamins.svg",
+   "title_hi": "विटामिन: रासायनिक नाम, कमी से रोग और स्रोत",
+   "title_en": "Vitamins: chemical names, deficiency diseases and sources",
+   "caption_hi": "A-रतौंधी, B1-बेरी-बेरी, C-स्कर्वी, D-रिकेट्स, K-रक्त का थक्का न जमना; A, D, E, K वसा में घुलनशील।",
+   "caption_en": "A: night blindness, B1: beriberi, C: scurvy, D: rickets, K: poor clotting; A, D, E, K are fat-soluble.",
+   "topics": [
+    "bio-2-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-2-1"
+    ],
+    "daroga": [
+     "bio-1-3"
+    ]
+   },
+   "keywords_hi": [
+    "विटामिन",
+    "रतौंधी",
+    "बेरी-बेरी",
+    "बेरीबेरी",
+    "स्कर्वी",
+    "रिकेट्स",
+    "सूखा रोग",
+    "पेलाग्रा",
+    "एस्कॉर्बिक",
+    "कैल्सिफेरॉल",
+    "रेटिनॉल",
+    "थायमिन",
+    "टोकोफेरॉल",
+    "घुलनशील",
+    "कमी से"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "A retinol night blindness; B1 thiamine beriberi; B2 riboflavin cheilosis; B3 niacin pellagra; B9 folic acid anaemia; B12 cobalamin pernicious anaemia; C scurvy; D calciferol rickets/osteomalacia; E tocopherol; K phylloquinone clotting; fat- vs water-soluble; Funk.",
+   "width": 1080,
+   "height": 939,
+   "bytes": 54350
+  },
+  {
+   "id": "bio-five-kingdoms",
+   "file": "img/bio-five-kingdoms.webp",
+   "src": "src/bio-five-kingdoms.svg",
+   "title_hi": "व्हिटेकर का पाँच जगत वर्गीकरण और वर्गिकी पदानुक्रम",
+   "title_en": "Whittaker's five-kingdom classification and taxonomic hierarchy",
+   "caption_hi": "मोनेरा, प्रोटिस्टा, कवक, पादप, जंतु (1969); जगत → संघ → वर्ग → गण → कुल → वंश → जाति।",
+   "caption_en": "Monera, Protista, Fungi, Plantae, Animalia (1969); kingdom → phylum → class → order → family → genus → species.",
+   "topics": [
+    "bio-4-3",
+    "bio-4-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-4-3",
+     "bio-4-6"
+    ],
+    "daroga": [
+     "bio-1-18",
+     "bio-1-28"
+    ]
+   },
+   "keywords_hi": [
+    "जगत",
+    "मोनेरा",
+    "प्रोटिस्टा",
+    "कवक",
+    "व्हिटेकर",
+    "वर्गीकरण",
+    "द्विनाम",
+    "लिनियस",
+    "वंश",
+    "जाति",
+    "प्रोकैरियोट",
+    "यूकैरियोट"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Whittaker 1969 five kingdoms with features/examples; hierarchy kingdom->species; Homo sapiens chain; Linnaeus binomial.",
+   "width": 1080,
+   "height": 1150,
+   "bytes": 56058
+  },
+  {
+   "id": "bio-dna",
+   "file": "img/bio-dna.webp",
+   "src": "src/bio-dna.svg",
+   "title_hi": "DNA की द्विकुंडलित संरचना और क्षार-युग्म",
+   "title_en": "DNA double helix and base pairing",
+   "caption_hi": "A हमेशा T से, G हमेशा C से जुड़ता है; RNA में T की जगह U (यूरैसिल)।",
+   "caption_en": "A pairs with T and G with C; RNA has uracil (U) instead of thymine.",
+   "topics": [
+    "bio-4-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-4-1"
+    ],
+    "daroga": [
+     "bio-1-13"
+    ]
+   },
+   "keywords_hi": [
+    "DNA",
+    "डीएनए",
+    "RNA",
+    "द्विकुंडली",
+    "वॉटसन",
+    "क्रिक",
+    "एडिनीन",
+    "थाइमीन",
+    "ग्वानीन",
+    "साइटोसीन",
+    "यूरैसिल",
+    "न्यूक्लियोटाइड",
+    "जीन",
+    "गुणसूत्र"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Watson-Crick 1953, A=T (2 H-bonds), G≡C (3), purines A,G / pyrimidines T,C, RNA uracil & ribose, 23 pairs (46) chromosomes.",
+   "width": 1080,
+   "height": 1150,
+   "bytes": 50014
+  },
+  {
+   "id": "bio-mendel-cross",
+   "file": "img/bio-mendel-cross.webp",
+   "src": "src/bio-mendel-cross.svg",
+   "title_hi": "मेंडल का एकसंकर क्रॉस (3:1)",
+   "title_en": "Mendel's monohybrid cross (3:1)",
+   "caption_hi": "Tt × Tt से F₂ में लक्षण प्रारूप 3 लंबा : 1 बौना, जीन प्रारूप 1 : 2 : 1।",
+   "caption_en": "Tt × Tt gives F₂ phenotype 3 tall : 1 dwarf and genotype 1 : 2 : 1.",
+   "topics": [
+    "bio-4-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-4-1"
+    ],
+    "daroga": [
+     "bio-1-13"
+    ]
+   },
+   "keywords_hi": [
+    "मेंडल",
+    "एकसंकर",
+    "द्विसंकर",
+    "3:1",
+    "9:3:3:1",
+    "1:2:1",
+    "प्रभावी",
+    "अप्रभावी",
+    "मटर",
+    "जीन प्रारूप",
+    "लक्षण प्रारूप",
+    "आनुवंशिकी"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Tt x Tt Punnett square, 3:1 phenotype, 1:2:1 genotype, dihybrid 9:3:3:1, Pisum sativum.",
+   "width": 1080,
+   "height": 1090,
+   "bytes": 42660
+  },
+  {
+   "id": "bio-diseases-pathogens",
+   "file": "img/bio-diseases-pathogens.webp",
+   "src": "src/bio-diseases-pathogens.svg",
+   "title_hi": "रोग और उनके रोगाणु: जीवाणु, विषाणु, प्रोटोज़ोआ, कवक",
+   "title_en": "Diseases by pathogen type",
+   "caption_hi": "मलेरिया-प्लाज़्मोडियम (मादा एनोफ़िलीज़), कालाज़ार-लीशमैनिया (बालू मक्खी), डेंगू-विषाणु (एडीज़)।",
+   "caption_en": "Malaria: Plasmodium via female Anopheles; kala-azar: Leishmania via sandfly; dengue: virus via Aedes.",
+   "topics": [
+    "bio-2-3",
+    "bio-2-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "bio-2-3",
+     "bio-2-4"
+    ],
+    "daroga": [
+     "bio-1-2",
+     "bio-1-6"
+    ]
+   },
+   "keywords_hi": [
+    "जीवाणु",
+    "विषाणु",
+    "वायरस",
+    "प्रोटोजोआ",
+    "प्रोटोज़ोआ",
+    "कवक",
+    "मलेरिया",
+    "कालाजार",
+    "काला-अजार",
+    "डेंगू",
+    "क्षय",
+    "टीबी",
+    "हैजा",
+    "टायफाइड",
+    "पोलियो",
+    "एड्स",
+    "रेबीज",
+    "मच्छर",
+    "बालू मक्खी",
+    "रोगाणु",
+    "से होने वाला रोग",
+    "जनित रोग"
+   ],
+   "subjects": [
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Pathogen classes (bacteria/virus/protozoa/fungi) and vectors: Plasmodium-female Anopheles, dengue-Aedes, filaria Wuchereria-Culex, kala-azar Leishmania donovani-sandfly, plague Yersinia-rat flea, sleeping sickness Trypanosoma-tsetse; BCG; Salk/Sabin. ('खाज' removed: scabies is caused by a mite, not a fungus.)",
+   "width": 1080,
+   "height": 1093,
+   "bytes": 56860
+  },
+  {
+   "id": "phy-convex-lens",
+   "file": "img/phy-convex-lens.webp",
+   "src": "src/phy-convex-lens.svg",
+   "title_hi": "उत्तल लेंस: प्रतिबिंब बनना (किरण आरेख)",
+   "title_en": "Convex lens: image formation (ray diagram)",
+   "caption_hi": "वस्तु 2F₁ से परे हो तो प्रतिबिंब F₂ और 2F₂ के बीच — वास्तविक, उल्टा, छोटा।",
+   "caption_en": "Object beyond 2F₁ gives a real, inverted, diminished image between F₂ and 2F₂.",
+   "topics": [
+    "physics-2-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-2"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "उत्तल लेंस",
+    "अभिसारी",
+    "फोकस",
+    "फोकस दूरी",
+    "प्रतिबिंब",
+    "वास्तविक",
+    "आभासी",
+    "आवर्धक",
+    "2F",
+    "प्रकाशिक केंद्र",
+    "लेंस"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Ray diagram computed from lens formula (u=-340, f=130 -> image between F2 and 2F2, real, inverted, diminished); six-case table per NCERT; power in dioptre.",
+   "width": 1080,
+   "height": 1162,
+   "bytes": 54800
+  },
+  {
+   "id": "phy-concave-lens",
+   "file": "img/phy-concave-lens.webp",
+   "src": "src/phy-concave-lens.svg",
+   "title_hi": "अवतल लेंस: प्रतिबिंब हमेशा आभासी, सीधा, छोटा",
+   "title_en": "Concave lens: image always virtual, erect, diminished",
+   "caption_hi": "अवतल (अपसारी) लेंस हर स्थिति में आभासी, सीधा और छोटा प्रतिबिंब बनाता है — निकट दृष्टि दोष में उपयोग।",
+   "caption_en": "A concave (diverging) lens always forms a virtual, erect, diminished image; used for myopia.",
+   "topics": [
+    "physics-2-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-2"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "अवतल लेंस",
+    "अपसारी",
+    "फोकस",
+    "आभासी",
+    "सीधा",
+    "निकट दृष्टि",
+    "लेंस",
+    "ऋणात्मक"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Computed image (virtual, erect, diminished, between F1 and O); negative f; myopia & peephole use.",
+   "width": 1080,
+   "height": 960,
+   "bytes": 39324
+  },
+  {
+   "id": "phy-concave-mirror",
+   "file": "img/phy-concave-mirror.webp",
+   "src": "src/phy-concave-mirror.svg",
+   "title_hi": "अवतल दर्पण: प्रतिबिंब बनना (किरण आरेख)",
+   "title_en": "Concave mirror: image formation (ray diagram)",
+   "caption_hi": "वस्तु C से परे हो तो प्रतिबिंब F और C के बीच — वास्तविक, उल्टा, छोटा; R = 2f।",
+   "caption_en": "Object beyond C gives a real, inverted, diminished image between F and C; R = 2f.",
+   "topics": [
+    "physics-2-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-1"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "अवतल दर्पण",
+    "दर्पण",
+    "वक्रता केंद्र",
+    "फोकस",
+    "ध्रुव",
+    "परावर्तन",
+    "प्रतिबिंब",
+    "शेविंग",
+    "हेडलाइट",
+    "R = 2f",
+    "वक्रता त्रिज्या"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Computed with mirror formula (object beyond C -> image between F and C); three rays meet at image tip; six-case table; uses.",
+   "width": 1080,
+   "height": 1142,
+   "bytes": 50522
+  },
+  {
+   "id": "phy-convex-mirror",
+   "file": "img/phy-convex-mirror.webp",
+   "src": "src/phy-convex-mirror.svg",
+   "title_hi": "उत्तल दर्पण: पीछे का दृश्य दिखाने वाला दर्पण",
+   "title_en": "Convex mirror: the rear-view mirror",
+   "caption_hi": "उत्तल दर्पण हमेशा आभासी, सीधा, छोटा प्रतिबिंब बनाता है और बड़ा दृष्टि-क्षेत्र देता है।",
+   "caption_en": "A convex mirror always gives a virtual, erect, diminished image and a wide field of view.",
+   "topics": [
+    "physics-2-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-1"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "उत्तल दर्पण",
+    "पश्च दृश्य",
+    "रियर व्यू",
+    "दर्पण",
+    "आभासी",
+    "अपसारी",
+    "दृष्टि-क्षेत्र",
+    "स्ट्रीट लाइट"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Virtual erect diminished image between P and F behind mirror (computed); rear-view use; plane mirror properties.",
+   "width": 1080,
+   "height": 900,
+   "bytes": 36148
+  },
+  {
+   "id": "phy-refraction-slab",
+   "file": "img/phy-refraction-slab.webp",
+   "src": "src/phy-refraction-slab.svg",
+   "title_hi": "प्रकाश का अपवर्तन: काँच की पट्टी से",
+   "title_en": "Refraction of light through a glass slab",
+   "caption_hi": "विरल से सघन माध्यम में किरण अभिलंब की ओर मुड़ती है; निर्गत किरण आपतित किरण के समानांतर।",
+   "caption_en": "Light bends towards the normal entering a denser medium; the emergent ray is parallel to the incident ray.",
+   "topics": [
+    "physics-2-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-2"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "अपवर्तन",
+    "अपवर्तनांक",
+    "अभिलंब",
+    "सघन",
+    "विरल",
+    "स्नेल",
+    "आपतन कोण",
+    "अपवर्तन कोण",
+    "काँच की पट्टी",
+    "पार्श्व विस्थापन"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Snell n=1.5 at i=45° (r≈28°), bends toward normal entering glass, emergent ray parallel to incident, lateral shift drawn perpendicular; diamond n≈2.42, c=3×10^8 m/s.",
+   "width": 1080,
+   "height": 1130,
+   "bytes": 46946
+  },
+  {
+   "id": "phy-total-internal-reflection",
+   "file": "img/phy-total-internal-reflection.webp",
+   "src": "src/phy-total-internal-reflection.svg",
+   "title_hi": "पूर्ण आंतरिक परावर्तन और क्रांतिक कोण",
+   "title_en": "Total internal reflection and critical angle",
+   "caption_hi": "सघन से विरल में जाते समय आपतन कोण क्रांतिक कोण से अधिक हो तो प्रकाश पूरा परावर्तित होता है।",
+   "caption_en": "Going from denser to rarer medium, light is totally reflected when the angle exceeds the critical angle.",
+   "topics": [
+    "physics-2-2",
+    "physics-2-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-2",
+     "physics-2-3"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "पूर्ण आंतरिक परावर्तन",
+    "क्रांतिक कोण",
+    "प्रकाशिक तंतु",
+    "ऑप्टिकल फाइबर",
+    "मरीचिका",
+    "हीरा",
+    "चमक",
+    "सघन",
+    "विरल"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Dense->rare condition, sin C = 1/n, water ≈48.8°, glass ≈42°, diamond ≈24.4°; three cases drawn with n=1.33; diamond sparkle, optical fibre, mirage.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 43880
+  },
+  {
+   "id": "phy-prism-dispersion",
+   "file": "img/phy-prism-dispersion.webp",
+   "src": "src/phy-prism-dispersion.svg",
+   "title_hi": "प्रिज़्म द्वारा श्वेत प्रकाश का वर्ण-विक्षेपण (VIBGYOR)",
+   "title_en": "Dispersion of white light by a prism (VIBGYOR)",
+   "caption_hi": "बैंगनी सबसे अधिक और लाल सबसे कम मुड़ता है; इंद्रधनुष भी वर्ण-विक्षेपण से बनता है।",
+   "caption_en": "Violet bends the most and red the least; rainbows also form by dispersion.",
+   "topics": [
+    "physics-2-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-3"
+    ],
+    "daroga": [
+     "physics-1-2",
+     "physics-1-29"
+    ]
+   },
+   "keywords_hi": [
+    "प्रिज़्म",
+    "प्रिज्म",
+    "वर्ण-विक्षेपण",
+    "विक्षेपण",
+    "स्पेक्ट्रम",
+    "इंद्रधनुष",
+    "बैंगनी",
+    "VIBGYOR",
+    "न्यूटन",
+    "तरंगदैर्ध्य",
+    "प्रकीर्णन"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Red least / violet most deviated, wavelength order, Hindi VIBGYOR names (बैंगनी, जामुनी, नीला, हरा, पीला, नारंगी, लाल), rainbow mechanism, scattering for blue sky.",
+   "width": 1080,
+   "height": 1207,
+   "bytes": 56824
+  },
+  {
+   "id": "phy-eye-defects",
+   "file": "img/phy-eye-defects.webp",
+   "src": "src/phy-eye-defects.svg",
+   "title_hi": "दृष्टि दोष: निकट दृष्टि और दूर दृष्टि तथा उनका सुधार",
+   "title_en": "Eye defects: myopia and hypermetropia and their correction",
+   "caption_hi": "निकट दृष्टि: प्रतिबिंब रेटिना के आगे → अवतल लेंस; दूर दृष्टि: रेटिना के पीछे → उत्तल लेंस।",
+   "caption_en": "Myopia: image before the retina → concave lens; hypermetropia: behind the retina → convex lens.",
+   "topics": [
+    "physics-2-4",
+    "bio-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-2-4",
+     "bio-1-4"
+    ],
+    "daroga": [
+     "bio-1-9",
+     "physics-1-2"
+    ]
+   },
+   "keywords_hi": [
+    "दृष्टि दोष",
+    "निकट दृष्टि",
+    "दूर दृष्टि",
+    "मायोपिया",
+    "हाइपरमेट्रोपिया",
+    "जरा-दूरदर्शिता",
+    "प्रेसबायोपिया",
+    "दृष्टिवैषम्य",
+    "बेलनाकार",
+    "द्विफोकसी",
+    "चश्मा",
+    "मोतियाबिंद"
+   ],
+   "subjects": [
+    "physics",
+    "bio",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Myopia focus before retina -> concave; hypermetropia behind retina -> convex; presbyopia bifocal; astigmatism cylindrical.",
+   "width": 1080,
+   "height": 1178,
+   "bytes": 56700
+  },
+  {
+   "id": "phy-series-parallel",
+   "file": "img/phy-series-parallel.webp",
+   "src": "src/phy-series-parallel.svg",
+   "title_hi": "श्रेणीक्रम और समांतरक्रम परिपथ",
+   "title_en": "Series and parallel circuits",
+   "caption_hi": "श्रेणी में R = R₁+R₂+R₃ और धारा समान; समांतर में 1/R = 1/R₁+1/R₂+1/R₃ और विभवांतर समान।",
+   "caption_en": "Series: R = R₁+R₂+R₃ with the same current; parallel: 1/R = Σ1/R with the same voltage.",
+   "topics": [
+    "physics-3-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-3-1"
+    ],
+    "daroga": [
+     "physics-1-1"
+    ]
+   },
+   "keywords_hi": [
+    "श्रेणीक्रम",
+    "श्रेणी क्रम",
+    "समांतरक्रम",
+    "समानांतर क्रम",
+    "समांतर क्रम",
+    "प्रतिरोध",
+    "तुल्य प्रतिरोध",
+    "परिपथ",
+    "धारा",
+    "विभवांतर",
+    "ओम"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Series R=ΣR same current; parallel 1/R=Σ1/R same voltage; worked 6Ω/3Ω -> 9Ω and 2Ω; household wiring parallel.",
+   "width": 1080,
+   "height": 1040,
+   "bytes": 43392
+  },
+  {
+   "id": "phy-electricity-units",
+   "file": "img/phy-electricity-units.webp",
+   "src": "src/phy-electricity-units.svg",
+   "title_hi": "विद्युत: ओम का नियम, शक्ति और मात्रक",
+   "title_en": "Electricity: Ohm's law, power and units",
+   "caption_hi": "V = IR; शक्ति P = VI; 1 यूनिट = 1 kWh = 3.6 × 10⁶ J; अमीटर श्रेणी में, वोल्टमीटर समांतर में।",
+   "caption_en": "V = IR; P = VI; 1 unit = 1 kWh = 3.6 × 10⁶ J; ammeter in series, voltmeter in parallel.",
+   "topics": [
+    "physics-3-1",
+    "physics-3-2",
+    "physics-3-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-3-1",
+     "physics-3-2",
+     "physics-3-4"
+    ],
+    "daroga": [
+     "physics-1-1"
+    ]
+   },
+   "keywords_hi": [
+    "ओम का नियम",
+    "प्रतिरोध",
+    "विभवांतर",
+    "वोल्ट",
+    "एम्पियर",
+    "ओम",
+    "वाट",
+    "किलोवाट घंटा",
+    "यूनिट",
+    "अमीटर",
+    "वोल्टमीटर",
+    "फ्यूज",
+    "फ्यूज़",
+    "विद्युत धारा",
+    "कूलॉम"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Ohm's law, SI units, ammeter series/voltmeter parallel, P=VI=I²R=V²/R, 1 kWh=3.6×10^6 J, fuse tin-lead, tungsten filament, nichrome, 50 Hz mains.",
+   "width": 1080,
+   "height": 1100,
+   "bytes": 52676
+  },
+  {
+   "id": "phy-magnetic-field-lines",
+   "file": "img/phy-magnetic-field-lines.webp",
+   "src": "src/phy-magnetic-field-lines.svg",
+   "title_hi": "छड़ चुंबक की चुंबकीय क्षेत्र रेखाएँ",
+   "title_en": "Magnetic field lines of a bar magnet",
+   "caption_hi": "क्षेत्र रेखाएँ बाहर N से S की ओर, आपस में कभी नहीं काटतीं; ध्रुवों पर घनी = क्षेत्र प्रबल।",
+   "caption_en": "Field lines run N to S outside, never cross, and crowd near the poles where the field is strongest.",
+   "topics": [
+    "physics-3-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-3-3"
+    ],
+    "daroga": [
+     "physics-1-13"
+    ]
+   },
+   "keywords_hi": [
+    "चुंबक",
+    "चुंबकीय क्षेत्र",
+    "क्षेत्र रेखाएँ",
+    "उत्तरी ध्रुव",
+    "दक्षिणी ध्रुव",
+    "दिक्सूचक",
+    "कम्पास",
+    "चुंबकत्व",
+    "प्रतिकर्षण",
+    "आकर्षण",
+    "विद्युत चुंबक"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Field lines traced numerically from a dipole model: N->S outside, never cross, dense at poles; compass N points to geographic north (Earth's magnetic south pole there); tesla.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 59668
+  },
+  {
+   "id": "phy-levers",
+   "file": "img/phy-levers.webp",
+   "src": "src/phy-levers.svg",
+   "title_hi": "उत्तोलक (लीवर) के तीन वर्ग और उदाहरण",
+   "title_en": "Three classes of levers with examples",
+   "caption_hi": "प्रथम: आलंब बीच में (कैंची); द्वितीय: भार बीच में (सरौता); तृतीय: प्रयास बीच में (चिमटा)।",
+   "caption_en": "Class 1: fulcrum in the middle (scissors); class 2: load in the middle (nutcracker); class 3: effort in the middle (tongs).",
+   "topics": [
+    "physics-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-1-4"
+    ],
+    "daroga": [
+     "physics-1-42",
+     "physics-1-6"
+    ]
+   },
+   "keywords_hi": [
+    "उत्तोलक",
+    "लीवर",
+    "आलंब",
+    "आयास",
+    "प्रयास",
+    "कैंची",
+    "सरौता",
+    "चिमटा",
+    "यांत्रिक लाभ",
+    "सरल मशीन",
+    "प्रथम श्रेणी",
+    "द्वितीय श्रेणी",
+    "तृतीय श्रेणी"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Class by middle element (F/L/E), examples per NCERT-standard lists, MA rules (class 2 >1, class 3 <1).",
+   "width": 1080,
+   "height": 1240,
+   "bytes": 44138
+  },
+  {
+   "id": "phy-newton-laws",
+   "file": "img/phy-newton-laws.webp",
+   "src": "src/phy-newton-laws.svg",
+   "title_hi": "न्यूटन के गति के तीन नियम — उदाहरण सहित",
+   "title_en": "Newton's three laws of motion with examples",
+   "caption_hi": "पहला नियम जड़त्व, दूसरा F = ma (संवेग परिवर्तन की दर), तीसरा क्रिया-प्रतिक्रिया।",
+   "caption_en": "First law: inertia; second: F = ma (rate of change of momentum); third: action–reaction.",
+   "topics": [
+    "physics-1-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-1-2"
+    ],
+    "daroga": [
+     "physics-1-10",
+     "physics-1-23",
+     "physics-1-33",
+     "physics-1-5"
+    ]
+   },
+   "keywords_hi": [
+    "न्यूटन",
+    "जड़त्व",
+    "गति का नियम",
+    "गति के नियम",
+    "प्रतिक्रिया",
+    "संवेग",
+    "त्वरण",
+    "F = ma",
+    "रॉकेट",
+    "गति का प्रथम",
+    "गति का पहला",
+    "गति का दूसरा",
+    "गति का तृतीय",
+    "गति का तीसरा"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Three laws, F=ma, p=mv, standard examples (bus braking, catching ball, rocket recoil).",
+   "width": 1080,
+   "height": 1230,
+   "bytes": 47290
+  },
+  {
+   "id": "phy-si-units",
+   "file": "img/phy-si-units.webp",
+   "src": "src/phy-si-units.svg",
+   "title_hi": "SI मूल मात्रक और प्रमुख व्युत्पन्न मात्रक",
+   "title_en": "SI base units and key derived units",
+   "caption_hi": "7 मूल मात्रक: मीटर, किलोग्राम, सेकंड, एम्पियर, केल्विन, मोल, कैंडेला।",
+   "caption_en": "Seven base units: metre, kilogram, second, ampere, kelvin, mole, candela.",
+   "topics": [
+    "physics-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-1-1"
+    ],
+    "daroga": [
+     "physics-1-3",
+     "physics-1-20",
+     "physics-1-43"
+    ]
+   },
+   "keywords_hi": [
+    "मात्रक",
+    "SI",
+    "मूल मात्रक",
+    "व्युत्पन्न",
+    "किलोग्राम",
+    "केल्विन",
+    "कैंडेला",
+    "मोल",
+    "न्यूटन",
+    "जूल",
+    "पास्कल",
+    "वाट",
+    "हर्ट्ज",
+    "प्रकाश वर्ष",
+    "पारसेक",
+    "अश्वशक्ति"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "7 SI base units, supplementary rad/sr, derived units, light year 9.46×10^15 m, parsec 3.26 ly, HP 746 W, nautical mile 1852 m.",
+   "width": 1080,
+   "height": 1174,
+   "bytes": 51704
+  },
+  {
+   "id": "phy-waves-sound",
+   "file": "img/phy-waves-sound.webp",
+   "src": "src/phy-waves-sound.svg",
+   "title_hi": "तरंगें और ध्वनि: अनुप्रस्थ, अनुदैर्ध्य और आवृत्ति-परास",
+   "title_en": "Waves and sound: transverse, longitudinal and frequency ranges",
+   "caption_hi": "ध्वनि अनुदैर्ध्य तरंग है, निर्वात में नहीं चलती; श्रव्य परास 20 Hz–20 kHz।",
+   "caption_en": "Sound is a longitudinal wave that cannot travel in vacuum; audible range is 20 Hz–20 kHz.",
+   "topics": [
+    "physics-4-3",
+    "physics-4-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-4-3",
+     "physics-4-4"
+    ],
+    "daroga": [
+     "physics-1-9",
+     "physics-1-24",
+     "physics-1-35"
+    ]
+   },
+   "keywords_hi": [
+    "तरंग",
+    "ध्वनि",
+    "अनुप्रस्थ",
+    "अनुदैर्ध्य",
+    "तरंगदैर्ध्य",
+    "आयाम",
+    "आवृत्ति",
+    "शृंग",
+    "गर्त",
+    "संपीडन",
+    "विरलन",
+    "पराश्रव्य",
+    "अवश्रव्य",
+    "श्रव्य",
+    "हर्ट्ज",
+    "डेसीबल",
+    "प्रतिध्वनि",
+    "सोनार"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Transverse vs longitudinal, crest/trough/λ/A, compression/rarefaction positions, infra/audible/ultrasonic ranges, speed order, v=fλ, echo ≈17 m.",
+   "width": 1080,
+   "height": 1260,
+   "bytes": 55688
+  },
+  {
+   "id": "phy-em-spectrum",
+   "file": "img/phy-em-spectrum.webp",
+   "src": "src/phy-em-spectrum.svg",
+   "title_hi": "विद्युत-चुंबकीय स्पेक्ट्रम: रेडियो से गामा तक",
+   "title_en": "Electromagnetic spectrum: radio to gamma",
+   "caption_hi": "रेडियो → सूक्ष्म → अवरक्त → दृश्य → पराबैंगनी → X → गामा: तरंगदैर्ध्य घटता, आवृत्ति-ऊर्जा बढ़ती।",
+   "caption_en": "Radio → microwave → IR → visible → UV → X-ray → gamma: wavelength falls, frequency and energy rise.",
+   "topics": [
+    "physics-5-4",
+    "physics-2-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-5-4",
+     "physics-2-3"
+    ],
+    "daroga": [
+     "physics-1-32",
+     "physics-1-2"
+    ]
+   },
+   "keywords_hi": [
+    "विद्युत चुंबकीय",
+    "विद्युत-चुंबकीय",
+    "स्पेक्ट्रम",
+    "पराबैंगनी",
+    "अवरक्त",
+    "इन्फ्रारेड",
+    "एक्स किरण",
+    "X-किरण",
+    "गामा",
+    "माइक्रोवेव",
+    "सूक्ष्म तरंग",
+    "रेडियो तरंग",
+    "दृश्य प्रकाश"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Band order radio->gamma, frequency/energy increase, wavelength decrease, visible ≈400-700 nm, uses, Röntgen 1895, sound not EM.",
+   "width": 1080,
+   "height": 1050,
+   "bytes": 57082
+  },
+  {
+   "id": "phy-temperature-scales",
+   "file": "img/phy-temperature-scales.webp",
+   "src": "src/phy-temperature-scales.svg",
+   "title_hi": "ताप के पैमाने: सेल्सियस, फ़ारेनहाइट, केल्विन",
+   "title_en": "Temperature scales: Celsius, Fahrenheit, Kelvin",
+   "caption_hi": "C/5 = (F − 32)/9 = (K − 273)/5; −40° पर सेल्सियस और फ़ारेनहाइट बराबर।",
+   "caption_en": "C/5 = (F − 32)/9 = (K − 273)/5; Celsius and Fahrenheit are equal at −40°.",
+   "topics": [
+    "physics-4-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-4-2"
+    ],
+    "daroga": [
+     "physics-1-8"
+    ]
+   },
+   "keywords_hi": [
+    "सेल्सियस",
+    "फ़ारेनहाइट",
+    "फारेनहाइट",
+    "केल्विन",
+    "तापमान",
+    "पैमाना",
+    "परम शून्य",
+    "−40",
+    "-40",
+    "शरीर का ताप",
+    "क्वथनांक",
+    "हिमांक"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "C/F/K fixed points 100/212/373.15, 37/98.6/310.15, 0/32/273.15, -40=-40, absolute zero 0 K = -273.15 °C = -459.67 °F; conversion formula.",
+   "width": 1080,
+   "height": 1130,
+   "bytes": 42588
+  },
+  {
+   "id": "phy-heat-transfer",
+   "file": "img/phy-heat-transfer.webp",
+   "src": "src/phy-heat-transfer.svg",
+   "title_hi": "ऊष्मा का स्थानांतरण: चालन, संवहन, विकिरण",
+   "title_en": "Heat transfer: conduction, convection, radiation",
+   "caption_hi": "ठोस में चालन, द्रव-गैस में संवहन, विकिरण को माध्यम नहीं चाहिए (सूर्य की ऊष्मा)।",
+   "caption_en": "Conduction in solids, convection in fluids, radiation needs no medium (heat from the Sun).",
+   "topics": [
+    "physics-4-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-4-1"
+    ],
+    "daroga": [
+     "physics-1-8"
+    ]
+   },
+   "keywords_hi": [
+    "चालन",
+    "संवहन",
+    "विकिरण",
+    "ऊष्मा",
+    "थर्मस",
+    "थर्मस फ्लास्क",
+    "स्थल समीर",
+    "समुद्र समीर",
+    "सुचालक",
+    "कुचालक",
+    "ऊष्मा का संचरण"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Conduction/convection/radiation media and examples; thermos flask; dark surfaces good absorbers/emitters.",
+   "width": 1080,
+   "height": 1090,
+   "bytes": 49344
+  },
+  {
+   "id": "phy-archimedes-floatation",
+   "file": "img/phy-archimedes-floatation.webp",
+   "src": "src/phy-archimedes-floatation.svg",
+   "title_hi": "आर्किमिडीज़ का सिद्धांत और प्लवन",
+   "title_en": "Archimedes' principle and floatation",
+   "caption_hi": "उत्प्लावन बल = विस्थापित द्रव का भार; वस्तु का घनत्व द्रव से कम हो तो तैरती है।",
+   "caption_en": "Buoyant force equals the weight of liquid displaced; an object less dense than the liquid floats.",
+   "topics": [
+    "physics-1-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-1-6"
+    ],
+    "daroga": [
+     "physics-1-19",
+     "physics-1-17",
+     "physics-1-25"
+    ]
+   },
+   "keywords_hi": [
+    "आर्किमिडीज",
+    "आर्किमिडीज़",
+    "उत्प्लावन",
+    "उत्प्लावकता",
+    "प्लवन",
+    "तैरना",
+    "डूबना",
+    "घनत्व",
+    "विस्थापित",
+    "आपेक्षिक घनत्व",
+    "बर्फ",
+    "जहाज"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Buoyant force = weight of displaced fluid; float/sink/suspend by density; ice ≈0.92 g/cm³; lactometer/hydrometer.",
+   "width": 1080,
+   "height": 1060,
+   "bytes": 43322
+  },
+  {
+   "id": "phy-radioactivity",
+   "file": "img/phy-radioactivity.webp",
+   "src": "src/phy-radioactivity.svg",
+   "title_hi": "रेडियोधर्मिता: α, β, γ किरणें — भेदन क्षमता और आवेश",
+   "title_en": "Radioactivity: alpha, beta, gamma — penetration and charge",
+   "caption_hi": "α कागज़ से रुकती, β एल्युमिनियम से, γ मोटे सीसे से घटती; γ पर कोई आवेश नहीं।",
+   "caption_en": "Alpha is stopped by paper, beta by aluminium, gamma is reduced by thick lead; gamma has no charge.",
+   "topics": [
+    "physics-5-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-5-3"
+    ],
+    "daroga": [
+     "physics-1-7",
+     "physics-1-26"
+    ]
+   },
+   "keywords_hi": [
+    "रेडियोधर्मिता",
+    "रेडियोसक्रियता",
+    "अल्फा",
+    "बीटा",
+    "गामा",
+    "α",
+    "β",
+    "γ",
+    "भेदन",
+    "बेकरेल",
+    "क्यूरी",
+    "अर्धायु",
+    "नाभिक",
+    "विखंडन",
+    "संलयन"
+   ],
+   "subjects": [
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "α (He nucleus, +2), β (electron, -1), γ (EM, 0); penetration paper/aluminium/lead; ionisation order; deflection; Becquerel 1896; Curies.",
+   "width": 1080,
+   "height": 985,
+   "bytes": 47272
+  },
+  {
+   "id": "phy-solar-system",
+   "file": "img/phy-solar-system.webp",
+   "src": "src/phy-solar-system.svg",
+   "title_hi": "सौरमंडल: ग्रहों का क्रम और मुख्य तथ्य",
+   "title_en": "Solar system: order of planets and key facts",
+   "caption_hi": "बुध, शुक्र, पृथ्वी, मंगल, बृहस्पति, शनि, अरुण, वरुण — आकार पैमाने पर नहीं।",
+   "caption_en": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune — sizes not to scale.",
+   "topics": [
+    "physics-5-1",
+    "geography-3-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "physics-5-1",
+     "geography-3-2"
+    ],
+    "daroga": [
+     "physics-1-4",
+     "geo-phy-2",
+     "geo-phy-5",
+     "gs-1-2"
+    ]
+   },
+   "keywords_hi": [
+    "सौरमंडल",
+    "सौर मंडल",
+    "बुध",
+    "शुक्र",
+    "मंगल",
+    "बृहस्पति",
+    "शनि",
+    "अरुण",
+    "वरुण",
+    "यूरेनस",
+    "नेप्च्यून",
+    "प्लूटो",
+    "लाल ग्रह",
+    "सबसे बड़ा ग्रह",
+    "क्षुद्रग्रह",
+    "उपग्रह",
+    "ग्रहों"
+   ],
+   "subjects": [
+    "physics",
+    "geography",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Planet order, superlatives (largest Jupiter, smallest Mercury, hottest Venus, red Mars, densest Earth, least dense Saturn, retrograde Venus & Uranus, Uranus tilted), Pluto dwarf since 2006; not to scale.",
+   "width": 1080,
+   "height": 1204,
+   "bytes": 46056
+  },
+  {
+   "id": "chem-states-of-matter",
+   "file": "img/chem-states-of-matter.webp",
+   "src": "src/chem-states-of-matter.svg",
+   "title_hi": "पदार्थ की अवस्थाएँ और अवस्था-परिवर्तन",
+   "title_en": "States of matter and changes of state",
+   "caption_hi": "ठोस ⇄ द्रव (गलन/हिमीकरण), द्रव ⇄ गैस (वाष्पन/संघनन), ठोस → गैस (ऊर्ध्वपातन: कपूर, नैफ़्थलीन)।",
+   "caption_en": "Solid ⇄ liquid (melting/freezing), liquid ⇄ gas (vaporisation/condensation), solid → gas (sublimation).",
+   "topics": [
+    "chemistry-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-1-1"
+    ],
+    "daroga": [
+     "physics-1-14",
+     "chemistry-1-21"
+    ]
+   },
+   "keywords_hi": [
+    "अवस्था",
+    "ठोस",
+    "गलन",
+    "हिमीकरण",
+    "वाष्पन",
+    "संघनन",
+    "ऊर्ध्वपातन",
+    "उर्ध्वपातन",
+    "कपूर",
+    "नैफ्थलीन",
+    "प्लाज्मा",
+    "प्लाज़्मा",
+    "गलनांक",
+    "क्वथनांक",
+    "शुष्क बर्फ",
+    "द्रव अवस्था",
+    "ठोस अवस्था",
+    "गैसीय अवस्था"
+   ],
+   "subjects": [
+    "chemistry",
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Change-of-state names and directions, sublimation examples, property table, plasma/BEC.",
+   "width": 1080,
+   "height": 1178,
+   "bytes": 57670
+  },
+  {
+   "id": "chem-ph-scale",
+   "file": "img/chem-ph-scale.webp",
+   "src": "src/chem-ph-scale.svg",
+   "title_hi": "pH पैमाना: अम्ल, उदासीन और क्षार (उदाहरण सहित)",
+   "title_en": "pH scale: acidic, neutral and basic with examples",
+   "caption_hi": "pH 7 से कम अम्लीय, 7 उदासीन (शुद्ध जल), 7 से अधिक क्षारीय; रक्त ≈ 7.4।",
+   "caption_en": "pH below 7 is acidic, 7 neutral (pure water), above 7 basic; blood is about 7.4.",
+   "topics": [
+    "chemistry-2-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-2-1"
+    ],
+    "daroga": [
+     "chemistry-1-26",
+     "chemistry-1-1"
+    ]
+   },
+   "keywords_hi": [
+    "pH",
+    "पीएच",
+    "अम्ल",
+    "क्षार",
+    "क्षारक",
+    "उदासीन",
+    "सूचक",
+    "लिटमस",
+    "फ़िनॉल्फ़थेलिन",
+    "फिनोलफ्थेलिन",
+    "मेथिल ऑरेंज",
+    "जठर रस",
+    "अम्लीय",
+    "क्षारीय"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "pH 0-14, approximate examples (gastric ≈1.5, lemon ≈2, blood ≈7.4, baking soda ≈8.5, milk of magnesia ≈10.5), acid rain <5.6, indicator colours (litmus, phenolphthalein, methyl orange, turmeric), bee/wasp stings.",
+   "width": 1080,
+   "height": 1144,
+   "bytes": 45306
+  },
+  {
+   "id": "chem-periodic-table-20",
+   "file": "img/chem-periodic-table-20.webp",
+   "src": "src/chem-periodic-table-20.svg",
+   "title_hi": "आवर्त सारणी: पहले 20 तत्व",
+   "title_en": "Periodic table: the first 20 elements",
+   "caption_hi": "परमाणु क्रमांक 1 (H) से 20 (Ca) तक; समूह 1 क्षार धातु, 17 हैलोजन, 18 उत्कृष्ट गैसें।",
+   "caption_en": "Atomic numbers 1 (H) to 20 (Ca); group 1 alkali metals, 17 halogens, 18 noble gases.",
+   "topics": [
+    "chemistry-1-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-1-3"
+    ],
+    "daroga": [
+     "chemistry-1-5",
+     "chemistry-1-12"
+    ]
+   },
+   "keywords_hi": [
+    "आवर्त सारणी",
+    "परमाणु क्रमांक",
+    "आवर्त",
+    "मेंडलीफ",
+    "मेंडलीव",
+    "मोसले",
+    "हैलोजन",
+    "उत्कृष्ट गैस",
+    "अक्रिय गैस",
+    "क्षार धातु",
+    "संयोजकता",
+    "इलेक्ट्रॉनिक विन्यास"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Z 1-20 positions in groups 1,2,13-18 and periods 1-4, rounded atomic masses, categories, Moseley/Mendeleev, 18 groups/7 periods/118 elements, Na/Cl/Ca configurations.",
+   "width": 1080,
+   "height": 1180,
+   "bytes": 57996
+  },
+  {
+   "id": "chem-atom-structure",
+   "file": "img/chem-atom-structure.webp",
+   "src": "src/chem-atom-structure.svg",
+   "title_hi": "परमाणु की संरचना: नाभिक और कोश (बोर मॉडल)",
+   "title_en": "Structure of the atom: nucleus and shells (Bohr model)",
+   "caption_hi": "नाभिक में प्रोटॉन + न्यूट्रॉन, बाहर कोशों (K, L, M) में इलेक्ट्रॉन; कोश में अधिकतम 2n² इलेक्ट्रॉन।",
+   "caption_en": "Protons and neutrons in the nucleus, electrons in shells K, L, M; a shell holds at most 2n² electrons.",
+   "topics": [
+    "chemistry-1-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-1-2"
+    ],
+    "daroga": [
+     "chemistry-1-2",
+     "physics-1-16",
+     "physics-1-41"
+    ]
+   },
+   "keywords_hi": [
+    "परमाणु",
+    "प्रोटॉन",
+    "न्यूट्रॉन",
+    "इलेक्ट्रॉन",
+    "नाभिक",
+    "बोर",
+    "रदरफोर्ड",
+    "चैडविक",
+    "टॉमसन",
+    "परमाणु क्रमांक",
+    "द्रव्यमान संख्या",
+    "समस्थानिक",
+    "समभारिक"
+   ],
+   "subjects": [
+    "chemistry",
+    "physics",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Bohr model of Na 2,8,1 (11 p, 12 n), particle charges and discoverers, 2n² rule, isotope/isobar examples.",
+   "width": 1080,
+   "height": 1070,
+   "bytes": 51386
+  },
+  {
+   "id": "chem-carbon-allotropes",
+   "file": "img/chem-carbon-allotropes.webp",
+   "src": "src/chem-carbon-allotropes.svg",
+   "title_hi": "कार्बन के अपरूप: हीरा, ग्रेफ़ाइट, फ़ुलेरीन",
+   "title_en": "Allotropes of carbon: diamond, graphite, fullerene",
+   "caption_hi": "हीरा: हर C चार से जुड़ा, सबसे कठोर, विद्युत कुचालक; ग्रेफ़ाइट: परतें, सुचालक, स्नेहक; फ़ुलेरीन C₆₀ फ़ुटबॉल जैसा।",
+   "caption_en": "Diamond: each C bonded to four, hardest, non-conductor; graphite: layers, conducts, lubricant; fullerene C₆₀ is football-shaped.",
+   "topics": [
+    "chemistry-3-1",
+    "chemistry-3-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-3-1",
+     "chemistry-3-3"
+    ],
+    "daroga": [
+     "chemistry-1-19"
+    ]
+   },
+   "keywords_hi": [
+    "अपरूप",
+    "हीरा",
+    "ग्रेफाइट",
+    "ग्रेफ़ाइट",
+    "फुलेरीन",
+    "फ़ुलेरीन",
+    "कार्बन",
+    "बकीबॉल",
+    "ग्राफीन",
+    "सबसे कठोर",
+    "स्नेहक",
+    "पेंसिल"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Diamond tetrahedral/hardest/non-conductor, graphite layered/conductor/lubricant, C60 fullerene 1985.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 53710
+  },
+  {
+   "id": "chem-hydrocarbons",
+   "file": "img/chem-hydrocarbons.webp",
+   "src": "src/chem-hydrocarbons.svg",
+   "title_hi": "हाइड्रोकार्बन: ऐल्केन, ऐल्कीन, ऐल्काइन",
+   "title_en": "Hydrocarbons: alkanes, alkenes, alkynes",
+   "caption_hi": "ऐल्केन CₙH₂ₙ₊₂ (एकल बंध), ऐल्कीन CₙH₂ₙ (द्वि-बंध), ऐल्काइन CₙH₂ₙ₋₂ (त्रि-बंध)।",
+   "caption_en": "Alkanes CₙH₂ₙ₊₂ (single bonds), alkenes CₙH₂ₙ (double), alkynes CₙH₂ₙ₋₂ (triple).",
+   "topics": [
+    "chemistry-3-1",
+    "chemistry-3-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-3-1",
+     "chemistry-3-4"
+    ],
+    "daroga": [
+     "chemistry-1-7",
+     "chemistry-1-16"
+    ]
+   },
+   "keywords_hi": [
+    "हाइड्रोकार्बन",
+    "मेथेन",
+    "मीथेन",
+    "एथेन",
+    "एथीन",
+    "एथिलीन",
+    "एसिटिलीन",
+    "एथाइन",
+    "ऐल्केन",
+    "एल्केन",
+    "ऐल्कीन",
+    "ऐल्काइन",
+    "संतृप्त",
+    "असंतृप्त",
+    "LPG",
+    "CNG",
+    "मार्श गैस",
+    "ब्यूटेन"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "CH4, C2H6, C2H4 (C=C), C2H2 (C≡C) structures; general formulae; uses; LPG composition.",
+   "width": 1080,
+   "height": 1152,
+   "bytes": 46682
+  },
+  {
+   "id": "chem-reactivity-series",
+   "file": "img/chem-reactivity-series.webp",
+   "src": "src/chem-reactivity-series.svg",
+   "title_hi": "धातुओं की सक्रियता श्रेणी",
+   "title_en": "Reactivity series of metals",
+   "caption_hi": "K > Na > Ca > Mg > Al > Zn > Fe > Pb > [H] > Cu > Hg > Ag > Au; ऊपर वाली धातु नीचे वाली को लवण से हटाती है।",
+   "caption_en": "K > Na > Ca > Mg > Al > Zn > Fe > Pb > [H] > Cu > Hg > Ag > Au; a higher metal displaces a lower one.",
+   "topics": [
+    "chemistry-4-1",
+    "chemistry-5-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-4-1",
+     "chemistry-5-2"
+    ],
+    "daroga": [
+     "chemistry-1-3",
+     "chemistry-1-6"
+    ]
+   },
+   "keywords_hi": [
+    "सक्रियता श्रेणी",
+    "विस्थापन",
+    "पोटैशियम",
+    "सोडियम",
+    "किरोसिन",
+    "मिट्टी का तेल",
+    "उत्कृष्ट धातु",
+    "सोना",
+    "प्लेटिनम",
+    "धातु"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "K>Na>Ca>Mg>Al>Zn>Fe>Pb>[H]>Cu>Hg>Ag>Au (NCERT); displacement Fe+CuSO4; storage in kerosene.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 50004
+  },
+  {
+   "id": "chem-common-names-formulae",
+   "file": "img/chem-common-names-formulae.webp",
+   "src": "src/chem-common-names-formulae.svg",
+   "title_hi": "सामान्य नाम और रासायनिक सूत्र",
+   "title_en": "Common names and chemical formulae",
+   "caption_hi": "बेकिंग सोडा NaHCO₃, धावन सोडा Na₂CO₃·10H₂O, विरंजक चूर्ण CaOCl₂, प्लास्टर ऑफ़ पेरिस CaSO₄·½H₂O।",
+   "caption_en": "Baking soda NaHCO₃, washing soda Na₂CO₃·10H₂O, bleaching powder CaOCl₂, plaster of Paris CaSO₄·½H₂O.",
+   "topics": [
+    "chemistry-2-3",
+    "chemistry-2-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-2-3",
+     "chemistry-2-2"
+    ],
+    "daroga": [
+     "chemistry-1-15",
+     "chemistry-1-4",
+     "chemistry-1-24"
+    ]
+   },
+   "keywords_hi": [
+    "बेकिंग सोडा",
+    "खाने का सोडा",
+    "धोने का सोडा",
+    "धावन सोडा",
+    "विरंजक चूर्ण",
+    "ब्लीचिंग पाउडर",
+    "प्लास्टर ऑफ पेरिस",
+    "जिप्सम",
+    "बिना बुझा चूना",
+    "बुझा चूना",
+    "नीला थोथा",
+    "हरा कसीस",
+    "लाफिंग गैस",
+    "शुष्क बर्फ",
+    "कास्टिक सोडा",
+    "नौसादर",
+    "रासायनिक सूत्र"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "All 16 formulas checked (NaHCO3, Na2CO3·10H2O, NaOH, NaCl, CaOCl2, CaSO4·½H2O, CaSO4·2H2O, CaO, Ca(OH)2, CaCO3, CuSO4·5H2O, FeSO4·7H2O, NH4Cl, N2O, solid CO2, potash alum).",
+   "width": 1080,
+   "height": 1014,
+   "bytes": 59286
+  },
+  {
+   "id": "chem-alloys",
+   "file": "img/chem-alloys.webp",
+   "src": "src/chem-alloys.svg",
+   "title_hi": "प्रमुख मिश्रधातुएँ और उनके घटक",
+   "title_en": "Important alloys and their components",
+   "caption_hi": "पीतल = ताँबा + जस्ता; काँसा = ताँबा + टिन; स्टेनलेस स्टील = लोहा + क्रोमियम + निकेल + कार्बन।",
+   "caption_en": "Brass = copper + zinc; bronze = copper + tin; stainless steel = iron + chromium + nickel + carbon.",
+   "topics": [
+    "chemistry-4-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-4-3"
+    ],
+    "daroga": [
+     "chemistry-1-23"
+    ]
+   },
+   "keywords_hi": [
+    "मिश्रधातु",
+    "मिश्र धातु",
+    "पीतल",
+    "काँसा",
+    "कांसा",
+    "स्टेनलेस",
+    "सोल्डर",
+    "टाँका",
+    "जर्मन सिल्वर",
+    "ड्यूरालुमिन",
+    "अमलगम",
+    "गन मेटल",
+    "इस्पात",
+    "स्टील"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Compositions of brass, bronze, stainless steel, solder, German silver, duralumin, gun metal, amalgam, steel; carat.",
+   "width": 1080,
+   "height": 875,
+   "bytes": 49876
+  },
+  {
+   "id": "chem-separation-methods",
+   "file": "img/chem-separation-methods.webp",
+   "src": "src/chem-separation-methods.svg",
+   "title_hi": "मिश्रणों के पृथक्करण की विधियाँ",
+   "title_en": "Methods of separating mixtures",
+   "caption_hi": "आसवन, प्रभाजी आसवन, क्रोमैटोग्राफ़ी, ऊर्ध्वपातन, अपकेंद्रण, क्रिस्टलीकरण — किससे क्या अलग होता है।",
+   "caption_en": "Distillation, fractional distillation, chromatography, sublimation, centrifugation, crystallisation — what each separates.",
+   "topics": [
+    "chemistry-1-5",
+    "chemistry-1-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "chemistry-1-5",
+     "chemistry-1-6"
+    ],
+    "daroga": [
+     "chemistry-1-20"
+    ]
+   },
+   "keywords_hi": [
+    "पृथक्करण",
+    "आसवन",
+    "प्रभाजी आसवन",
+    "क्रोमैटोग्राफी",
+    "क्रोमैटोग्राफ़ी",
+    "अपकेंद्रण",
+    "क्रिस्टलीकरण",
+    "निस्यंदन",
+    "छानना",
+    "ऊर्ध्वपातन",
+    "पृथक्कारी कीप",
+    "मिश्रण",
+    "कोलॉइड",
+    "विलयन",
+    "निलंबन"
+   ],
+   "subjects": [
+    "chemistry",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Method-principle-example pairs per NCERT; solution/colloid/suspension Tyndall table.",
+   "width": 1080,
+   "height": 975,
+   "bytes": 57314
+  },
+  {
+   "id": "geo-earth-interior",
+   "file": "img/geo-earth-interior.webp",
+   "src": "src/geo-earth-interior.svg",
+   "title_hi": "पृथ्वी की आंतरिक संरचना: परतें और असंबद्धताएँ",
+   "title_en": "Earth's interior: layers and discontinuities",
+   "caption_hi": "भूपर्पटी → मेंटल (2900 किमी तक) → बाह्य क्रोड (तरल) → आंतरिक क्रोड (ठोस); केंद्र ≈ 6371 किमी।",
+   "caption_en": "Crust → mantle (to 2900 km) → liquid outer core → solid inner core; centre at about 6371 km.",
+   "topics": [
+    "geography-1-6",
+    "geography-3-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-1-6",
+     "geography-3-6"
+    ],
+    "daroga": [
+     "geo-phy-12",
+     "geo-phy-15"
+    ]
+   },
+   "keywords_hi": [
+    "भूपर्पटी",
+    "मेंटल",
+    "क्रोड",
+    "कोर",
+    "सियाल",
+    "निफे",
+    "मोहो",
+    "गुटेनबर्ग",
+    "लेहमन",
+    "असंबद्धता",
+    "आंतरिक संरचना",
+    "पृथ्वी की परत"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Depth boundaries (2900, 5150, 6371 km), SIAL/SIMA/NIFE, Moho/Gutenberg/Lehmann/Conrad, S-waves and liquid outer core.",
+   "width": 1080,
+   "height": 1200,
+   "bytes": 57302
+  },
+  {
+   "id": "geo-atmosphere-layers",
+   "file": "img/geo-atmosphere-layers.webp",
+   "src": "src/geo-atmosphere-layers.svg",
+   "title_hi": "वायुमंडल की परतें",
+   "title_en": "Layers of the atmosphere",
+   "caption_hi": "क्षोभमंडल (मौसम) → समतापमंडल (ओज़ोन, जेट विमान) → मध्यमंडल (उल्का जलते) → तापमंडल/आयनमंडल → बहिर्मंडल।",
+   "caption_en": "Troposphere (weather) → stratosphere (ozone, jets) → mesosphere (meteors burn) → thermosphere/ionosphere → exosphere.",
+   "topics": [
+    "geography-3-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-3"
+    ],
+    "daroga": [
+     "geo-phy-3"
+    ]
+   },
+   "keywords_hi": [
+    "वायुमंडल",
+    "क्षोभमंडल",
+    "समतापमंडल",
+    "मध्यमंडल",
+    "तापमंडल",
+    "आयनमंडल",
+    "बहिर्मंडल",
+    "ओजोन परत",
+    "ओज़ोन परत",
+    "जेट विमान",
+    "रेडियो तरंग",
+    "उल्का"
+   ],
+   "subjects": [
+    "geography",
+    "environment",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Layer heights (troposphere ≈13 km avg, 8 poles/18 equator; stratosphere to 50; mesosphere 50-80; ionosphere 80-400), ozone 15-35 km, gas percentages.",
+   "width": 1080,
+   "height": 1240,
+   "bytes": 52738
+  },
+  {
+   "id": "geo-latitude-longitude",
+   "file": "img/geo-latitude-longitude.webp",
+   "src": "src/geo-latitude-longitude.svg",
+   "title_hi": "अक्षांश और देशांतर: प्रमुख रेखाएँ",
+   "title_en": "Latitudes and longitudes: key lines",
+   "caption_hi": "विषुवत 0°, कर्क 23½°N, मकर 23½°S, आर्कटिक 66½°N; प्रधान याम्योत्तर 0° (ग्रीनविच)।",
+   "caption_en": "Equator 0°, Tropic of Cancer 23½°N, Capricorn 23½°S, Arctic Circle 66½°N; Prime Meridian 0° (Greenwich).",
+   "topics": [
+    "geography-3-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-2"
+    ],
+    "daroga": [
+     "geo-phy-1",
+     "geo-india-13",
+     "geo-world-6"
+    ]
+   },
+   "keywords_hi": [
+    "अक्षांश",
+    "देशांतर",
+    "विषुवत",
+    "भूमध्य रेखा",
+    "कर्क रेखा",
+    "मकर रेखा",
+    "आर्कटिक",
+    "अंटार्कटिक",
+    "ग्रीनविच",
+    "प्रधान याम्योत्तर",
+    "अंतरराष्ट्रीय तिथि रेखा",
+    "गोलार्ध"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "23½°, 66½° parallels, 0° Greenwich, 180° ≈ IDL, 181 latitude lines incl. equator / 360 longitudes, IST 82½°E. (Line count corrected in second pass.)",
+   "width": 1080,
+   "height": 1200,
+   "bytes": 58286
+  },
+  {
+   "id": "geo-time-longitude",
+   "file": "img/geo-time-longitude.webp",
+   "src": "src/geo-time-longitude.svg",
+   "title_hi": "देशांतर और समय की गणना",
+   "title_en": "Longitude and time calculation",
+   "caption_hi": "360° = 24 घंटे, 15° = 1 घंटा, 1° = 4 मिनट; पूर्व में समय आगे; IST = GMT + 5:30।",
+   "caption_en": "360° = 24 h, 15° = 1 h, 1° = 4 min; time is ahead to the east; IST = GMT + 5:30.",
+   "topics": [
+    "geography-3-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-2"
+    ],
+    "daroga": [
+     "geo-phy-1"
+    ]
+   },
+   "keywords_hi": [
+    "देशांतर",
+    "स्थानीय समय",
+    "मानक समय",
+    "ग्रीनविच",
+    "GMT",
+    "IST",
+    "भारतीय मानक समय",
+    "82½",
+    "82.5",
+    "4 मिनट",
+    "समय क्षेत्र",
+    "तिथि रेखा"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "15°=1 h, 1°=4 min, east ahead, worked IST example 82.5×4=330 min.",
+   "width": 1080,
+   "height": 1100,
+   "bytes": 47394
+  },
+  {
+   "id": "geo-seasons-revolution",
+   "file": "img/geo-seasons-revolution.webp",
+   "src": "src/geo-seasons-revolution.svg",
+   "title_hi": "पृथ्वी की परिक्रमा और ऋतुएँ: अयनांत और विषुव",
+   "title_en": "Earth's revolution and seasons: solstices and equinoxes",
+   "caption_hi": "21 जून: सूर्य कर्क रेखा पर लंबवत (उ. गोलार्ध में सबसे लंबा दिन); 22 दिसंबर: मकर रेखा पर; 21 मार्च व 23 सितंबर: विषुव।",
+   "caption_en": "21 June: Sun overhead at Tropic of Cancer (longest day in north); 22 Dec: Capricorn; 21 Mar and 23 Sep: equinoxes.",
+   "topics": [
+    "geography-3-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-2"
+    ],
+    "daroga": [
+     "geo-phy-2",
+     "geo-phy-12"
+    ]
+   },
+   "keywords_hi": [
+    "परिक्रमण",
+    "परिक्रमा",
+    "घूर्णन",
+    "ऋतु",
+    "अयनांत",
+    "विषुव",
+    "21 जून",
+    "22 दिसंबर",
+    "21 मार्च",
+    "23 सितंबर",
+    "उपसौर",
+    "अपसौर",
+    "सबसे लंबा दिन",
+    "अक्ष",
+    "झुकाव",
+    "66½"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Solstice/equinox dates and overhead sun, axis 66½° to orbital plane, north tilt toward Sun in June (fixed in pass 1), counter-clockwise revolution, perihelion ≈3 Jan, aphelion ≈4 Jul.",
+   "width": 1080,
+   "height": 1200,
+   "bytes": 53764
+  },
+  {
+   "id": "geo-eclipses",
+   "file": "img/geo-eclipses.webp",
+   "src": "src/geo-eclipses.svg",
+   "title_hi": "सूर्य ग्रहण और चंद्र ग्रहण",
+   "title_en": "Solar and lunar eclipses",
+   "caption_hi": "सूर्य ग्रहण: सूर्य-चंद्रमा-पृथ्वी (अमावस्या); चंद्र ग्रहण: सूर्य-पृथ्वी-चंद्रमा (पूर्णिमा)।",
+   "caption_en": "Solar eclipse: Sun–Moon–Earth (new moon); lunar eclipse: Sun–Earth–Moon (full moon).",
+   "topics": [
+    "geography-3-2",
+    "physics-2-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-2",
+     "physics-2-5"
+    ],
+    "daroga": [
+     "geo-phy-2",
+     "physics-1-4"
+    ]
+   },
+   "keywords_hi": [
+    "ग्रहण",
+    "सूर्य ग्रहण",
+    "चंद्र ग्रहण",
+    "अमावस्या",
+    "पूर्णिमा",
+    "प्रच्छाया",
+    "उपच्छाया",
+    "छाया",
+    "वलयाकार",
+    "युति"
+   ],
+   "subjects": [
+    "geography",
+    "physics"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Alignment orders, new/full moon, umbra/penumbra, 5° orbital tilt, annular eclipse.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 41722
+  },
+  {
+   "id": "geo-tides",
+   "file": "img/geo-tides.webp",
+   "src": "src/geo-tides.svg",
+   "title_hi": "ज्वार-भाटा: दीर्घ ज्वार और लघु ज्वार",
+   "title_en": "Tides: spring tide and neap tide",
+   "caption_hi": "सूर्य-चंद्रमा-पृथ्वी एक रेखा में (अमावस्या/पूर्णिमा) → दीर्घ ज्वार; समकोण पर (अष्टमी) → लघु ज्वार।",
+   "caption_en": "Sun, Moon and Earth in line (new/full moon) → spring tide; at right angles (quarter moon) → neap tide.",
+   "topics": [
+    "geography-3-2",
+    "geography-3-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-2",
+     "geography-3-4"
+    ],
+    "daroga": [
+     "geo-phy-11",
+     "geo-phy-13"
+    ]
+   },
+   "keywords_hi": [
+    "ज्वार",
+    "भाटा",
+    "ज्वार-भाटा",
+    "दीर्घ ज्वार",
+    "लघु ज्वार",
+    "वृहत् ज्वार",
+    "गुरुत्वाकर्षण",
+    "अमावस्या",
+    "पूर्णिमा",
+    "अष्टमी",
+    "चंद्रमा"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Spring tide at new/full moon (aligned), neap at quarter moon (right angle); ≈12 h 25-26 min between high tides.",
+   "width": 1080,
+   "height": 1140,
+   "bytes": 39692
+  },
+  {
+   "id": "geo-water-cycle",
+   "file": "img/geo-water-cycle.webp",
+   "src": "src/geo-water-cycle.svg",
+   "title_hi": "जल चक्र",
+   "title_en": "The water cycle",
+   "caption_hi": "वाष्पन, वाष्पोत्सर्जन, संघनन (बादल), वर्षण, अपवाह और अंतःस्यंदन — जल लगातार घूमता रहता है।",
+   "caption_en": "Evaporation, transpiration, condensation, precipitation, runoff and infiltration keep water moving.",
+   "topics": [
+    "geography-1-5",
+    "general_science-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-1-5",
+     "general_science-1-4"
+    ],
+    "daroga": [
+     "geo-phy-10",
+     "geo-phy-18"
+    ]
+   },
+   "keywords_hi": [
+    "जल चक्र",
+    "जलचक्र",
+    "वाष्पन",
+    "वाष्पीकरण",
+    "वाष्पोत्सर्जन",
+    "संघनन",
+    "वर्षण",
+    "अपवाह",
+    "अंतःस्यंदन",
+    "भूजल",
+    "बादल",
+    "ओस"
+   ],
+   "subjects": [
+    "geography",
+    "environment",
+    "general_science"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Evaporation, transpiration, condensation, precipitation, runoff, infiltration; ≈97% water in oceans.",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 34320
+  },
+  {
+   "id": "geo-pressure-belts-winds",
+   "file": "img/geo-pressure-belts-winds.webp",
+   "src": "src/geo-pressure-belts-winds.svg",
+   "title_hi": "वायुदाब पेटियाँ और स्थायी पवनें",
+   "title_en": "Pressure belts and planetary winds",
+   "caption_hi": "विषुवतीय निम्न, 30° उपोष्ण उच्च, 60° उपध्रुवीय निम्न, ध्रुवीय उच्च; व्यापारिक, पछुआ, ध्रुवीय पवनें।",
+   "caption_en": "Equatorial low, subtropical high (30°), subpolar low (60°), polar high; trade winds, westerlies, polar easterlies.",
+   "topics": [
+    "geography-3-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-3-3"
+    ],
+    "daroga": [
+     "geo-phy-3",
+     "geo-phy-6",
+     "geo-world-21"
+    ]
+   },
+   "keywords_hi": [
+    "वायुदाब",
+    "पवन",
+    "व्यापारिक पवन",
+    "पछुआ",
+    "पछुआ पवन",
+    "ध्रुवीय पवन",
+    "डोलड्रम",
+    "अश्व अक्षांश",
+    "कोरिऑलिस",
+    "कोरियोलिस",
+    "उपोष्ण",
+    "उच्च दाब",
+    "निम्न दाब",
+    "गरजता चालीसा"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Belts at 0°/30°/60°/90°; NE & SE trades blow toward equator, westerlies poleward, polar easterlies equatorward (arrow directions corrected in pass 1); Coriolis right/left; roaring forties.",
+   "width": 1080,
+   "height": 1200,
+   "bytes": 49338
+  },
+  {
+   "id": "geo-rock-cycle",
+   "file": "img/geo-rock-cycle.webp",
+   "src": "src/geo-rock-cycle.svg",
+   "title_hi": "शैल चक्र: आग्नेय, अवसादी, कायांतरित चट्टानें",
+   "title_en": "Rock cycle: igneous, sedimentary, metamorphic",
+   "caption_hi": "मैग्मा ठंडा → आग्नेय; अपरदन-निक्षेपण → अवसादी; ताप-दाब → कायांतरित (चूना पत्थर → संगमरमर)।",
+   "caption_en": "Magma cools → igneous; erosion and deposition → sedimentary; heat and pressure → metamorphic (limestone → marble).",
+   "topics": [
+    "geography-1-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-1-6"
+    ],
+    "daroga": [
+     "geo-phy-4"
+    ]
+   },
+   "keywords_hi": [
+    "चट्टान",
+    "शैल",
+    "आग्नेय",
+    "अवसादी",
+    "परतदार",
+    "कायांतरित",
+    "रूपांतरित",
+    "ग्रेनाइट",
+    "बेसाल्ट",
+    "संगमरमर",
+    "चूना पत्थर",
+    "स्लेट",
+    "क्वार्ट्जाइट",
+    "शैल चक्र",
+    "जीवाश्म"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Igneous/sedimentary/metamorphic processes; limestone->marble, shale->slate, sandstone->quartzite, granite->gneiss, coal->anthracite->graphite (diamond removed in pass 2).",
+   "width": 1080,
+   "height": 1211,
+   "bytes": 44978
+  },
+  {
+   "id": "geo-earthquake-waves",
+   "file": "img/geo-earthquake-waves.webp",
+   "src": "src/geo-earthquake-waves.svg",
+   "title_hi": "भूकंप: उद्गम केंद्र, अधिकेंद्र और भूकंपीय तरंगें",
+   "title_en": "Earthquake: focus, epicentre and seismic waves",
+   "caption_hi": "उद्गम केंद्र भीतर, अधिकेंद्र ठीक ऊपर सतह पर; P सबसे तेज़, S केवल ठोस में, L (सतही) सबसे विनाशकारी।",
+   "caption_en": "Focus lies inside, epicentre directly above at the surface; P is fastest, S only through solids, surface (L) waves most destructive.",
+   "topics": [
+    "geography-1-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "geography-1-6"
+    ],
+    "daroga": [
+     "geo-phy-7",
+     "geo-phy-15"
+    ]
+   },
+   "keywords_hi": [
+    "भूकंप",
+    "अधिकेंद्र",
+    "उद्गम केंद्र",
+    "अवकेंद्र",
+    "भूकंपीय तरंग",
+    "P तरंग",
+    "S तरंग",
+    "L तरंग",
+    "रिक्टर",
+    "सिस्मोग्राफ",
+    "भूकंपलेखी",
+    "सुनामी"
+   ],
+   "subjects": [
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Focus vs epicentre, P/S/L properties, seismograph, Richter logarithmic, tsunami.",
+   "width": 1080,
+   "height": 1072,
+   "bytes": 45932
+  },
+  {
+   "id": "pol-three-organs",
+   "file": "img/pol-three-organs.webp",
+   "src": "src/pol-three-organs.svg",
+   "title_hi": "सरकार के तीन अंग: विधायिका, कार्यपालिका, न्यायपालिका",
+   "title_en": "Three organs of government",
+   "caption_hi": "विधायिका कानून बनाती, कार्यपालिका लागू करती, न्यायपालिका व्याख्या करती — शक्तियों का पृथक्करण।",
+   "caption_en": "Legislature makes laws, executive enforces them, judiciary interprets them — separation of powers.",
+   "topics": [
+    "polity-1-2",
+    "polity-3-1",
+    "polity-3-3",
+    "polity-4-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-1-2",
+     "polity-3-1",
+     "polity-3-3",
+     "polity-4-1"
+    ],
+    "daroga": [
+     "polity-union-1",
+     "polity-union-2",
+     "polity-union-3"
+    ]
+   },
+   "keywords_hi": [
+    "विधायिका",
+    "कार्यपालिका",
+    "न्यायपालिका",
+    "शक्तियों का पृथक्करण",
+    "तीन अंग",
+    "विधानमंडल"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Organs and Union/State bodies; Arts 79, 124, 214, 50, 75.",
+   "width": 1080,
+   "height": 1120,
+   "bytes": 53074
+  },
+  {
+   "id": "pol-parliament-structure",
+   "file": "img/pol-parliament-structure.webp",
+   "src": "src/pol-parliament-structure.svg",
+   "title_hi": "भारतीय संसद की संरचना: लोकसभा और राज्यसभा",
+   "title_en": "Structure of Indian Parliament",
+   "caption_hi": "संसद = राष्ट्रपति + लोकसभा + राज्यसभा; लोकसभा 543 निर्वाचित, राज्यसभा 245 (233 + 12 मनोनीत)।",
+   "caption_en": "Parliament = President + Lok Sabha + Rajya Sabha; Lok Sabha 543 elected, Rajya Sabha 245 (233 + 12 nominated).",
+   "topics": [
+    "polity-3-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-3-3"
+    ],
+    "daroga": [
+     "polity-union-2",
+     "polity-union-8"
+    ]
+   },
+   "keywords_hi": [
+    "संसद",
+    "लोकसभा",
+    "राज्यसभा",
+    "सभापति",
+    "उपराष्ट्रपति",
+    "धन विधेयक",
+    "संयुक्त बैठक",
+    "मनोनीत",
+    "उच्च सदन",
+    "निम्न सदन",
+    "अनुच्छेद 79",
+    "स्थायी सदन"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Web-checked: Lok Sabha max 550 after 104th Amendment (552 earlier), 543 seats; Rajya Sabha 250 max (238+12), present 245 (233+12), 6-yr terms, ⅓ retire every 2 yrs, age 30/25; Arts 79, 108, 110, 249.",
+   "width": 1080,
+   "height": 1061,
+   "bytes": 53286
+  },
+  {
+   "id": "pol-schedules",
+   "file": "img/pol-schedules.webp",
+   "src": "src/pol-schedules.svg",
+   "title_hi": "संविधान की 12 अनुसूचियाँ",
+   "title_en": "The 12 Schedules of the Constitution",
+   "caption_hi": "मूल संविधान में 8 अनुसूचियाँ थीं, अब 12; 7वीं में संघ-राज्य-समवर्ती सूचियाँ, 8वीं में 22 भाषाएँ।",
+   "caption_en": "The original Constitution had 8 schedules, now 12; 7th has Union-State-Concurrent lists, 8th has 22 languages.",
+   "topics": [
+    "polity-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-1-4"
+    ],
+    "daroga": [
+     "polity-const-3",
+     "polity-const-12"
+    ]
+   },
+   "keywords_hi": [
+    "अनुसूची",
+    "अनुसूचियाँ",
+    "पहली अनुसूची",
+    "सातवीं अनुसूची",
+    "आठवीं अनुसूची",
+    "नौवीं अनुसूची",
+    "दसवीं अनुसूची",
+    "ग्यारहवीं अनुसूची",
+    "बारहवीं अनुसूची",
+    "दल-बदल",
+    "22 भाषाएँ",
+    "भाषाएँ"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Contents of all 12 schedules; 9th (1st Amdt 1951), 10th (52nd 1985), 11th/12th (73rd/74th 1992); 8th originally 14 languages, 92nd added 4.",
+   "width": 1080,
+   "height": 1290,
+   "bytes": 57602
+  },
+  {
+   "id": "pol-constitution-parts",
+   "file": "img/pol-constitution-parts.webp",
+   "src": "src/pol-constitution-parts.svg",
+   "title_hi": "संविधान के प्रमुख भाग और अनुच्छेद",
+   "title_en": "Key Parts and Articles of the Constitution",
+   "caption_hi": "भाग III मौलिक अधिकार (12–35), भाग IV नीति-निदेशक तत्व (36–51), भाग IVA मौलिक कर्तव्य (51A)।",
+   "caption_en": "Part III Fundamental Rights (12–35), Part IV DPSP (36–51), Part IVA Fundamental Duties (51A).",
+   "topics": [
+    "polity-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-1-4"
+    ],
+    "daroga": [
+     "polity-const-12",
+     "polity-const-13"
+    ]
+   },
+   "keywords_hi": [
+    "भाग III",
+    "भाग IV",
+    "भाग 3",
+    "भाग 4",
+    "51A",
+    "अनुच्छेद 32",
+    "अनुच्छेद 356",
+    "अनुच्छेद 368",
+    "अनुच्छेद 324",
+    "अनुच्छेद 370",
+    "संविधान के भाग",
+    "भाग IX",
+    "भाग XVIII",
+    "भाग V",
+    "भाग XX"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Part-article ranges checked (I 1-4 ... XX 368); Arts 32, 21, 17, 280, 148, 324, 343.",
+   "width": 1080,
+   "height": 1038,
+   "bytes": 54940
+  },
+  {
+   "id": "pol-fundamental-rights",
+   "file": "img/pol-fundamental-rights.webp",
+   "src": "src/pol-fundamental-rights.svg",
+   "title_hi": "छह मौलिक अधिकार और उनके अनुच्छेद",
+   "title_en": "The six Fundamental Rights and their Articles",
+   "caption_hi": "समता 14–18, स्वतंत्रता 19–22, शोषण के विरुद्ध 23–24, धर्म 25–28, संस्कृति-शिक्षा 29–30, संवैधानिक उपचार 32।",
+   "caption_en": "Equality 14–18, freedom 19–22, against exploitation 23–24, religion 25–28, culture & education 29–30, remedies 32.",
+   "topics": [
+    "polity-2-1",
+    "polity-2-2",
+    "polity-2-3",
+    "polity-2-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-2-1",
+     "polity-2-2",
+     "polity-2-3",
+     "polity-2-4"
+    ],
+    "daroga": [
+     "polity-const-1"
+    ]
+   },
+   "keywords_hi": [
+    "मौलिक अधिकार",
+    "समता का अधिकार",
+    "स्वतंत्रता का अधिकार",
+    "शोषण के विरुद्ध",
+    "धार्मिक स्वतंत्रता",
+    "संवैधानिक उपचार",
+    "अनुच्छेद 14",
+    "अनुच्छेद 19",
+    "अनुच्छेद 21",
+    "अनुच्छेद 32",
+    "संपत्ति का अधिकार",
+    "भाग III"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Six FRs with article ranges, 44th Amdt property right -> 300A, 21A, Arts 20-21 not suspendable, citizens-only articles.",
+   "width": 1080,
+   "height": 1089,
+   "bytes": 59588
+  },
+  {
+   "id": "pol-seventh-schedule-lists",
+   "file": "img/pol-seventh-schedule-lists.webp",
+   "src": "src/pol-seventh-schedule-lists.svg",
+   "title_hi": "सातवीं अनुसूची: संघ, राज्य और समवर्ती सूची",
+   "title_en": "Seventh Schedule: Union, State and Concurrent lists",
+   "caption_hi": "रक्षा-रेल-विदेश संघ सूची में; पुलिस-लोक व्यवस्था-कृषि राज्य सूची में; शिक्षा-वन समवर्ती में (42वाँ संशोधन)।",
+   "caption_en": "Defence, railways, foreign affairs in the Union list; police, public order, agriculture in the State list; education, forests concurrent (42nd Amendment).",
+   "topics": [
+    "polity-3-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-3-5"
+    ],
+    "daroga": [
+     "polity-const-5",
+     "polity-const-16"
+    ]
+   },
+   "keywords_hi": [
+    "संघ सूची",
+    "राज्य सूची",
+    "समवर्ती सूची",
+    "सातवीं अनुसूची",
+    "अवशिष्ट",
+    "केंद्र-राज्य संबंध",
+    "लोक व्यवस्था",
+    "42वाँ संशोधन",
+    "अनुच्छेद 246",
+    "अनुच्छेद 248"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Original counts 97/66/47 (current counts deliberately not stated), example subjects, 42nd Amdt five transfers, residuary Art 248 (Canada), concurrent idea (Australia).",
+   "width": 1080,
+   "height": 1190,
+   "bytes": 56198
+  },
+  {
+   "id": "pol-emergency-provisions",
+   "file": "img/pol-emergency-provisions.webp",
+   "src": "src/pol-emergency-provisions.svg",
+   "title_hi": "आपातकालीन उपबंध: अनुच्छेद 352, 356, 360",
+   "title_en": "Emergency provisions: Articles 352, 356, 360",
+   "caption_hi": "352 राष्ट्रीय आपातकाल (3 बार), 356 राष्ट्रपति शासन, 360 वित्तीय आपातकाल (कभी नहीं लगा)।",
+   "caption_en": "352 national emergency (thrice), 356 President's rule, 360 financial emergency (never imposed).",
+   "topics": [
+    "polity-2-4",
+    "polity-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-2-4",
+     "polity-1-4"
+    ],
+    "daroga": [
+     "polity-const-2"
+    ]
+   },
+   "keywords_hi": [
+    "आपातकाल",
+    "आपात",
+    "राष्ट्रीय आपातकाल",
+    "राष्ट्रपति शासन",
+    "वित्तीय आपातकाल",
+    "अनुच्छेद 352",
+    "अनुच्छेद 356",
+    "अनुच्छेद 360",
+    "सशस्त्र विद्रोह",
+    "भाग XVIII",
+    "1975"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Arts 352/356/360 grounds, approval periods, 352 used 1962/1971/1975, 360 never, 356 first Punjab 1951, 44th Amdt changes, Bommai 1994.",
+   "width": 1080,
+   "height": 1180,
+   "bytes": 59436
+  },
+  {
+   "id": "pol-panchayati-raj",
+   "file": "img/pol-panchayati-raj.webp",
+   "src": "src/pol-panchayati-raj.svg",
+   "title_hi": "पंचायती राज: त्रिस्तरीय व्यवस्था",
+   "title_en": "Panchayati Raj: the three-tier system",
+   "caption_hi": "ग्राम पंचायत (गाँव) → पंचायत समिति (प्रखंड) → ज़िला परिषद (ज़िला); 73वाँ संशोधन 1992, लागू 24 अप्रैल 1993।",
+   "caption_en": "Gram Panchayat (village) → Panchayat Samiti (block) → Zila Parishad (district); 73rd Amendment 1992, in force 24 April 1993.",
+   "topics": [
+    "polity-3-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-3-6"
+    ],
+    "daroga": [
+     "polity-state-1",
+     "polity-state-7"
+    ]
+   },
+   "keywords_hi": [
+    "पंचायती राज",
+    "पंचायत",
+    "ग्राम पंचायत",
+    "पंचायत समिति",
+    "जिला परिषद",
+    "ज़िला परिषद",
+    "ग्राम सभा",
+    "73वाँ",
+    "73वें",
+    "बलवंत राय मेहता",
+    "मुखिया",
+    "सरपंच",
+    "नागौर",
+    "त्रिस्तरीय"
+   ],
+   "subjects": [
+    "polity",
+    "bihar_gk"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Three tiers with Bihar head titles (मुखिया, प्रमुख, अध्यक्ष), Balwant Rai Mehta 1957, Nagaur 2 Oct 1959, 73rd Amdt in force 24 Apr 1993, 29 subjects, 243K/243I, Bihar 50% women 2006, 74th 18 subjects.",
+   "width": 1080,
+   "height": 1084,
+   "bytes": 51722
+  },
+  {
+   "id": "pol-judiciary-writs",
+   "file": "img/pol-judiciary-writs.webp",
+   "src": "src/pol-judiciary-writs.svg",
+   "title_hi": "न्यायपालिका का ढाँचा और पाँच रिटें",
+   "title_en": "Judiciary hierarchy and the five writs",
+   "caption_hi": "सर्वोच्च न्यायालय → उच्च न्यायालय → ज़िला न्यायालय; रिट: बंदी प्रत्यक्षीकरण, परमादेश, प्रतिषेध, उत्प्रेषण, अधिकार-पृच्छा।",
+   "caption_en": "Supreme Court → High Courts → District courts; writs: habeas corpus, mandamus, prohibition, certiorari, quo warranto.",
+   "topics": [
+    "polity-4-1",
+    "polity-4-2",
+    "polity-4-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-4-1",
+     "polity-4-2",
+     "polity-4-3"
+    ],
+    "daroga": [
+     "polity-union-3"
+    ]
+   },
+   "keywords_hi": [
+    "सर्वोच्च न्यायालय",
+    "उच्च न्यायालय",
+    "बंदी प्रत्यक्षीकरण",
+    "परमादेश",
+    "प्रतिषेध",
+    "उत्प्रेषण",
+    "अधिकार पृच्छा",
+    "अधिकार-पृच्छा",
+    "जनहित याचिका",
+    "अनुच्छेद 32",
+    "अनुच्छेद 226",
+    "न्यायाधीश",
+    "मुख्य न्यायाधीश",
+    "रिट याचिका",
+    "रिट जारी",
+    "रिटें"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Hierarchy, CJI + 33 judges, retirement 65/62, Patna HC 1916, five writs and meanings, Arts 32/226 scope.",
+   "width": 1080,
+   "height": 1121,
+   "bytes": 58642
+  },
+  {
+   "id": "pol-president-election",
+   "file": "img/pol-president-election.webp",
+   "src": "src/pol-president-election.svg",
+   "title_hi": "राष्ट्रपति और उपराष्ट्रपति का निर्वाचन",
+   "title_en": "Election of the President and Vice-President",
+   "caption_hi": "राष्ट्रपति: संसद के दोनों सदनों + राज्य विधानसभाओं (दिल्ली, पुडुचेरी सहित) के निर्वाचित सदस्य; मनोनीत सदस्य नहीं।",
+   "caption_en": "President: elected members of both Houses plus State Assemblies (incl. Delhi, Puducherry); nominated members excluded.",
+   "topics": [
+    "polity-3-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-3-1"
+    ],
+    "daroga": [
+     "polity-union-1"
+    ]
+   },
+   "keywords_hi": [
+    "राष्ट्रपति",
+    "उपराष्ट्रपति",
+    "निर्वाचक मंडल",
+    "महाभियोग",
+    "अनुच्छेद 54",
+    "अनुच्छेद 61",
+    "अनुच्छेद 66",
+    "एकल संक्रमणीय",
+    "आनुपातिक प्रतिनिधित्व",
+    "35 वर्ष"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Electoral college composition (elected MPs + elected MLAs incl. Delhi & Puducherry; nominated and MLCs excluded), STV/PR, age 35, impeachment Art 61, VP election/removal, oaths.",
+   "width": 1080,
+   "height": 1090,
+   "bytes": 53962
+  },
+  {
+   "id": "pol-amendment-procedure",
+   "file": "img/pol-amendment-procedure.webp",
+   "src": "src/pol-amendment-procedure.svg",
+   "title_hi": "संविधान संशोधन की प्रक्रिया (अनुच्छेद 368)",
+   "title_en": "Procedure for amending the Constitution (Article 368)",
+   "caption_hi": "तीन तरीके: साधारण बहुमत, विशेष बहुमत, और विशेष बहुमत + आधे राज्यों का अनुसमर्थन।",
+   "caption_en": "Three ways: simple majority, special majority, and special majority plus ratification by half the states.",
+   "topics": [
+    "polity-1-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "polity-1-5"
+    ],
+    "daroga": [
+     "polity-const-4"
+    ]
+   },
+   "keywords_hi": [
+    "संशोधन",
+    "अनुच्छेद 368",
+    "विशेष बहुमत",
+    "साधारण बहुमत",
+    "अनुसमर्थन",
+    "मूल ढाँचा",
+    "केशवानंद भारती",
+    "42वाँ संशोधन",
+    "44वाँ संशोधन",
+    "लघु संविधान"
+   ],
+   "subjects": [
+    "polity"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Three methods with examples, no joint sitting, 24th Amdt assent, Kesavananda 1973, 42nd 'mini constitution', South Africa source.",
+   "width": 1080,
+   "height": 1155,
+   "bytes": 52468
+  },
+  {
+   "id": "his-magadha-dynasties",
+   "file": "img/his-magadha-dynasties.webp",
+   "src": "src/his-magadha-dynasties.svg",
+   "title_hi": "मगध के राजवंश: हर्यक से पाल तक (समयरेखा)",
+   "title_en": "Dynasties of Magadha/Bihar: Haryanka to Pala (timeline)",
+   "caption_hi": "हर्यक → शिशुनाग → नंद → मौर्य → शुंग → कण्व → गुप्त → पाल; राजधानी राजगृह, फिर पाटलिपुत्र।",
+   "caption_en": "Haryanka → Shishunaga → Nanda → Maurya → Shunga → Kanva → Gupta → Pala; capital Rajgriha, later Pataliputra.",
+   "topics": [
+    "history-1-3",
+    "history-1-4",
+    "history-1-5",
+    "bihar_gk-1-2",
+    "bihar_gk-1-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-1-3",
+     "history-1-4",
+     "history-1-5",
+     "bihar_gk-1-2",
+     "bihar_gk-1-3"
+    ],
+    "daroga": [
+     "history-anc-7",
+     "history-anc-8",
+     "history-anc-1",
+     "history-anc-4",
+     "history-anc-5"
+    ]
+   },
+   "keywords_hi": [
+    "मगध",
+    "हर्यक",
+    "बिंबिसार",
+    "अजातशत्रु",
+    "शिशुनाग",
+    "मौर्य",
+    "चंद्रगुप्त",
+    "अशोक",
+    "शुंग",
+    "कण्व",
+    "पाटलिपुत्र",
+    "राजगृह",
+    "धर्मपाल",
+    "गोपाल",
+    "गुप्त वंश",
+    "नंद वंश",
+    "पाल वंश",
+    "मौर्य वंश",
+    "हर्यक वंश"
+   ],
+   "subjects": [
+    "history",
+    "bihar_gk"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Dynasty sequence and conventional approximate dates; Udayin-Pataliputra, Kalashoka-2nd council, Kumaragupta I-Nalanda, Dharmapala-Vikramashila, Harsha note.",
+   "width": 1080,
+   "height": 1043,
+   "bytes": 52864
+  },
+  {
+   "id": "his-freedom-struggle-1857-1919",
+   "file": "img/his-freedom-struggle-1857-1919.webp",
+   "src": "src/his-freedom-struggle-1857-1919.svg",
+   "title_hi": "स्वतंत्रता संग्राम समयरेखा: 1857 से 1919",
+   "title_en": "Freedom struggle timeline: 1857 to 1919",
+   "caption_hi": "1857 विद्रोह, 1885 कांग्रेस, 1905 बंग-भंग, 1906 मुस्लिम लीग, 1917 चंपारण, 1919 जलियाँवाला बाग।",
+   "caption_en": "1857 revolt, 1885 Congress, 1905 Bengal partition, 1906 Muslim League, 1917 Champaran, 1919 Jallianwala Bagh.",
+   "topics": [
+    "history-3-3",
+    "history-3-6",
+    "history-4-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-3-3",
+     "history-3-6",
+     "history-4-1"
+    ],
+    "daroga": [
+     "history-mod-1",
+     "history-mod-4",
+     "history-mod-13"
+    ]
+   },
+   "keywords_hi": [
+    "1857",
+    "कांग्रेस की स्थापना",
+    "1885",
+    "बंगाल विभाजन",
+    "बंग-भंग",
+    "1905",
+    "स्वदेशी",
+    "मुस्लिम लीग",
+    "सूरत",
+    "मॉर्ले-मिंटो",
+    "लखनऊ समझौता",
+    "होम रूल",
+    "जलियाँवाला",
+    "जलियांवाला",
+    "रॉलेट",
+    "1919"
+   ],
+   "subjects": [
+    "history",
+    "bihar_gk"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Each date/event checked (1857, 1885 Bonnerjee/Hume, 16 Oct 1905, 1906 Dhaka, 1907 Surat, 1909, 1911, 1916, 1917 Champaran, 13 Apr 1919).",
+   "width": 1080,
+   "height": 1172,
+   "bytes": 59496
+  },
+  {
+   "id": "his-freedom-struggle-1920-1947",
+   "file": "img/his-freedom-struggle-1920-1947.webp",
+   "src": "src/his-freedom-struggle-1920-1947.svg",
+   "title_hi": "स्वतंत्रता संग्राम समयरेखा: 1920 से 1947",
+   "title_en": "Freedom struggle timeline: 1920 to 1947",
+   "caption_hi": "असहयोग 1920, दांडी 1930, गांधी-इरविन 1931, भारत छोड़ो 1942, कैबिनेट मिशन 1946, स्वतंत्रता 15 अगस्त 1947।",
+   "caption_en": "Non-cooperation 1920, Dandi 1930, Gandhi–Irwin 1931, Quit India 1942, Cabinet Mission 1946, independence 15 Aug 1947.",
+   "topics": [
+    "history-4-2",
+    "history-4-3",
+    "history-4-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-4-2",
+     "history-4-3",
+     "history-4-4"
+    ],
+    "daroga": [
+     "history-mod-1",
+     "history-mod-2",
+     "history-mod-11",
+     "history-mod-20"
+    ]
+   },
+   "keywords_hi": [
+    "असहयोग",
+    "चौरी चौरा",
+    "साइमन",
+    "पूर्ण स्वराज",
+    "दांडी",
+    "नमक",
+    "सविनय अवज्ञा",
+    "गांधी-इरविन",
+    "गोलमेज",
+    "पूना समझौता",
+    "भारत छोड़ो",
+    "क्रिप्स",
+    "कैबिनेट मिशन",
+    "माउंटबेटन",
+    "1942",
+    "1947"
+   ],
+   "subjects": [
+    "history",
+    "bihar_gk"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Each date/event checked (Chauri Chaura 1922, Simon 1927-28, Lahore 1929, Dandi 12 Mar-6 Apr 1930, RTCs, 1931 pact, 1932 Poona, 1935 Act, 8 Aug 1942, INA 1943, CA 9 Dec 1946, 3 Jun & 15 Aug 1947).",
+   "width": 1080,
+   "height": 1362,
+   "bytes": 63052
+  },
+  {
+   "id": "his-gandhi-movements",
+   "file": "img/his-gandhi-movements.webp",
+   "src": "src/his-gandhi-movements.svg",
+   "title_hi": "गांधीजी के प्रमुख आंदोलन",
+   "title_en": "Major movements led by Gandhi",
+   "caption_hi": "चंपारण 1917 → खेड़ा 1918 → असहयोग 1920 → सविनय अवज्ञा 1930 → व्यक्तिगत सत्याग्रह 1940 → भारत छोड़ो 1942।",
+   "caption_en": "Champaran 1917 → Kheda 1918 → Non-cooperation 1920 → Civil disobedience 1930 → Individual satyagraha 1940 → Quit India 1942.",
+   "topics": [
+    "history-4-2",
+    "bihar_gk-1-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-4-2",
+     "bihar_gk-1-5"
+    ],
+    "daroga": [
+     "history-mod-2"
+    ]
+   },
+   "keywords_hi": [
+    "गांधी",
+    "गाँधी",
+    "चंपारण",
+    "खेड़ा",
+    "अहमदाबाद",
+    "असहयोग",
+    "सविनय अवज्ञा",
+    "दांडी",
+    "भारत छोड़ो",
+    "व्यक्तिगत सत्याग्रह",
+    "विनोबा",
+    "करो या मरो",
+    "सत्याग्रह",
+    "राजकुमार शुक्ल"
+   ],
+   "subjects": [
+    "history",
+    "bihar_gk"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Movement sequence and dates; Champaran (Raj Kumar Shukla), first hunger strike 1918 Ahmedabad, Kheda with Patel, individual satyagraha Vinoba then Nehru, Patna Secretariat seven martyrs 11 Aug 1942.",
+   "width": 1080,
+   "height": 1008,
+   "bytes": 53726
+  },
+  {
+   "id": "his-buddha-life-councils",
+   "file": "img/his-buddha-life-councils.webp",
+   "src": "src/his-buddha-life-councils.svg",
+   "title_hi": "बुद्ध के जीवन की घटनाएँ और बौद्ध संगीतियाँ",
+   "title_en": "Events in Buddha's life and the Buddhist councils",
+   "caption_hi": "जन्म लुंबिनी, ज्ञान बोधगया, पहला उपदेश सारनाथ, महापरिनिर्वाण कुशीनगर; पहली संगीति राजगृह, दूसरी वैशाली।",
+   "caption_en": "Born at Lumbini, enlightened at Bodh Gaya, first sermon at Sarnath, died at Kushinagar; first council Rajgriha, second Vaishali.",
+   "topics": [
+    "history-1-3",
+    "bihar_gk-1-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-1-3",
+     "bihar_gk-1-2"
+    ],
+    "daroga": [
+     "history-anc-2"
+    ]
+   },
+   "keywords_hi": [
+    "बुद्ध",
+    "बौद्ध",
+    "लुंबिनी",
+    "बोधगया",
+    "सारनाथ",
+    "कुशीनगर",
+    "संगीति",
+    "राजगृह",
+    "वैशाली",
+    "महापरिनिर्वाण",
+    "धर्मचक्रप्रवर्तन",
+    "महाभिनिष्क्रमण",
+    "त्रिपिटक",
+    "कनिष्क",
+    "हीनयान",
+    "महायान"
+   ],
+   "subjects": [
+    "history",
+    "bihar_gk"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Life-event places and symbols; four councils (place, ruler, president, outcome).",
+   "width": 1080,
+   "height": 960,
+   "bytes": 58166
+  },
+  {
+   "id": "his-delhi-sultanate-mughals",
+   "file": "img/his-delhi-sultanate-mughals.webp",
+   "src": "src/his-delhi-sultanate-mughals.svg",
+   "title_hi": "दिल्ली सल्तनत के वंश और मुगल शासक (क्रम)",
+   "title_en": "Delhi Sultanate dynasties and Mughal rulers (sequence)",
+   "caption_hi": "गुलाम → खिलजी → तुगलक → सैयद → लोदी (1206–1526); बाबर → हुमायूँ → अकबर → जहाँगीर → शाहजहाँ → औरंगज़ेब।",
+   "caption_en": "Slave → Khalji → Tughlaq → Sayyid → Lodi (1206–1526); Babur → Humayun → Akbar → Jahangir → Shah Jahan → Aurangzeb.",
+   "topics": [
+    "history-2-1",
+    "history-2-3",
+    "history-2-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-2-1",
+     "history-2-3",
+     "history-2-4"
+    ],
+    "daroga": [
+     "history-med-1",
+     "history-med-2",
+     "history-med-14",
+     "history-med-17"
+    ]
+   },
+   "keywords_hi": [
+    "सल्तनत",
+    "गुलाम वंश",
+    "खिलजी",
+    "तुगलक",
+    "सैयद",
+    "लोदी",
+    "कुतुबुद्दीन",
+    "इल्तुतमिश",
+    "बलबन",
+    "मुगल",
+    "बाबर",
+    "हुमायूँ",
+    "अकबर",
+    "जहाँगीर",
+    "शाहजहाँ",
+    "औरंगज़ेब",
+    "औरंगजेब",
+    "पानीपत",
+    "शेरशाह"
+   ],
+   "subjects": [
+    "history"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Dynasty years 1206-1526; Mughal reign years; battles (Panipat I 1526, Khanwa 1527, Ghaghra 1529, Chausa 1539, Kannauj 1540, Panipat II 1556); Sur dynasty.",
+   "width": 1080,
+   "height": 1380,
+   "bytes": 59716
+  },
+  {
+   "id": "his-indus-sites",
+   "file": "img/his-indus-sites.webp",
+   "src": "src/his-indus-sites.svg",
+   "title_hi": "सिंधु घाटी सभ्यता के प्रमुख स्थल",
+   "title_en": "Major sites of the Indus Valley Civilisation",
+   "caption_hi": "हड़प्पा (रावी, 1921), मोहनजोदड़ो (सिंधु, विशाल स्नानागार), लोथल (गोदीवाड़ा), कालीबंगा (जुते खेत), धोलावीरा (जल प्रबंधन)।",
+   "caption_en": "Harappa (Ravi, 1921), Mohenjo-daro (Indus, Great Bath), Lothal (dockyard), Kalibangan (ploughed field), Dholavira (water management).",
+   "topics": [
+    "history-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "history-1-1"
+    ],
+    "daroga": [
+     "history-anc-3"
+    ]
+   },
+   "keywords_hi": [
+    "सिंधु",
+    "हड़प्पा",
+    "हड़प्पा",
+    "मोहनजोदड़ो",
+    "लोथल",
+    "कालीबंगा",
+    "धोलावीरा",
+    "राखीगढ़ी",
+    "चन्हूदड़ो",
+    "विशाल स्नानागार",
+    "गोदीवाड़ा",
+    "दयाराम साहनी",
+    "राखालदास"
+   ],
+   "subjects": [
+    "history"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Site-river-excavator-feature table (Harappa 1921 Sahni, Mohenjo-daro 1922 Banerji, Lothal Rao, Kalibangan Ghosh 1953, Dholavira Joshi/UNESCO 2021, Chanhudaro Majumdar 1931, Rakhigarhi, Banawali Bisht).",
+   "width": 1080,
+   "height": 861,
+   "bytes": 54244
+  },
+  {
+   "id": "math-triangle-types",
+   "file": "img/math-triangle-types.webp",
+   "src": "src/math-triangle-types.svg",
+   "title_hi": "त्रिभुज के प्रकार और मुख्य सूत्र",
+   "title_en": "Types of triangles and key formulas",
+   "caption_hi": "भुजाओं से: समबाहु, समद्विबाहु, विषमबाहु; कोणों से: न्यूनकोण, समकोण, अधिककोण; कोणों का योग 180°।",
+   "caption_en": "By sides: equilateral, isosceles, scalene; by angles: acute, right, obtuse; angles sum to 180°.",
+   "topics": [
+    "maths-5-1",
+    "maths-5-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-1",
+     "maths-5-4"
+    ],
+    "daroga": [
+     "maths-1-6",
+     "maths-1-2"
+    ]
+   },
+   "keywords_hi": [
+    "त्रिभुज",
+    "समबाहु",
+    "समद्विबाहु",
+    "विषमबाहु",
+    "समकोण",
+    "न्यूनकोण",
+    "अधिककोण",
+    "हीरोन",
+    "बाह्य कोण",
+    "कोणों का योग",
+    "क्षेत्रफल"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Classification by sides/angles, angle sum, area, Heron, equilateral area, exterior angle theorem.",
+   "width": 1080,
+   "height": 1100,
+   "bytes": 41422
+  },
+  {
+   "id": "math-pythagoras",
+   "file": "img/math-pythagoras.webp",
+   "src": "src/math-pythagoras.svg",
+   "title_hi": "पाइथागोरस प्रमेय: कर्ण² = लंब² + आधार²",
+   "title_en": "Pythagoras theorem: hypotenuse² = perpendicular² + base²",
+   "caption_hi": "समकोण त्रिभुज में 3² + 4² = 5²; प्रमुख त्रिक: (3,4,5), (5,12,13), (8,15,17), (7,24,25)।",
+   "caption_en": "In a right triangle 3² + 4² = 5²; common triples: (3,4,5), (5,12,13), (8,15,17), (7,24,25).",
+   "topics": [
+    "maths-5-4",
+    "maths-5-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-4",
+     "maths-5-1"
+    ],
+    "daroga": [
+     "maths-1-6",
+     "maths-1-2"
+    ]
+   },
+   "keywords_hi": [
+    "पाइथागोरस",
+    "कर्ण",
+    "समकोण त्रिभुज",
+    "पाइथागोरियन त्रिक",
+    "विकर्ण",
+    "सीढ़ी"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Squares drawn to scale 3-4-5 with 9/16/25 grids; triples (3,4,5) (5,12,13) (8,15,17) (7,24,25) (20,21,29) (9,40,41) arithmetic checked.",
+   "width": 1080,
+   "height": 1395,
+   "bytes": 39030
+  },
+  {
+   "id": "math-circle-parts",
+   "file": "img/math-circle-parts.webp",
+   "src": "src/math-circle-parts.svg",
+   "title_hi": "वृत्त के भाग और सूत्र",
+   "title_en": "Parts of a circle and formulas",
+   "caption_hi": "केंद्र, त्रिज्या, व्यास (= 2r), जीवा, चाप, त्रिज्यखंड, वृत्तखंड, स्पर्शरेखा; परिधि 2πr, क्षेत्रफल πr²।",
+   "caption_en": "Centre, radius, diameter (= 2r), chord, arc, sector, segment, tangent; circumference 2πr, area πr².",
+   "topics": [
+    "maths-5-2",
+    "maths-5-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-2",
+     "maths-5-4"
+    ],
+    "daroga": [
+     "maths-1-2",
+     "maths-1-6"
+    ]
+   },
+   "keywords_hi": [
+    "वृत्त",
+    "त्रिज्या",
+    "व्यास",
+    "परिधि",
+    "जीवा",
+    "चाप",
+    "त्रिज्यखंड",
+    "वृत्तखंड",
+    "स्पर्श रेखा",
+    "स्पर्शरेखा",
+    "अर्धवृत्त",
+    "πr²",
+    "2πr",
+    "22/7"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Part definitions, tangent ⟂ radius, 2πr, πr², arc and sector formulas, angle in semicircle 90°.",
+   "width": 1080,
+   "height": 1100,
+   "bytes": 44626
+  },
+  {
+   "id": "math-area-perimeter-2d",
+   "file": "img/math-area-perimeter-2d.webp",
+   "src": "src/math-area-perimeter-2d.svg",
+   "title_hi": "क्षेत्रफल और परिमाप: वर्ग, आयत, समांतर चतुर्भुज, समचतुर्भुज, समलंब",
+   "title_en": "Area and perimeter of 2-D shapes",
+   "caption_hi": "वर्ग a², आयत l×b, समांतर चतुर्भुज आधार×ऊँचाई, समचतुर्भुज ½d₁d₂, समलंब ½(a+b)h।",
+   "caption_en": "Square a², rectangle l×b, parallelogram base×height, rhombus ½d₁d₂, trapezium ½(a+b)h.",
+   "topics": [
+    "maths-5-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-1"
+    ],
+    "daroga": [
+     "maths-1-2",
+     "maths-1-31"
+    ]
+   },
+   "keywords_hi": [
+    "क्षेत्रफल",
+    "परिमाप",
+    "आयत",
+    "समांतर चतुर्भुज",
+    "समचतुर्भुज",
+    "समलंब",
+    "विकर्ण",
+    "चतुर्भुज",
+    "क्षेत्रमिति",
+    "वर्ग का",
+    "आयत का",
+    "वर्ग की भुजा"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Area/perimeter/diagonal formulas of square, rectangle, parallelogram, rhombus, trapezium, triangle.",
+   "width": 1080,
+   "height": 1230,
+   "bytes": 43318
+  },
+  {
+   "id": "math-3d-solids",
+   "file": "img/math-3d-solids.webp",
+   "src": "src/math-3d-solids.svg",
+   "title_hi": "घन, घनाभ, बेलन, शंकु, गोला: आयतन और पृष्ठीय क्षेत्रफल",
+   "title_en": "Cube, cuboid, cylinder, cone, sphere: volume and surface area",
+   "caption_hi": "बेलन πr²h, शंकु ⅓πr²h, गोला 4⁄3πr³, अर्धगोला 2⁄3πr³; गोले का पृष्ठ 4πr²।",
+   "caption_en": "Cylinder πr²h, cone ⅓πr²h, sphere 4⁄3πr³, hemisphere 2⁄3πr³; sphere surface 4πr².",
+   "topics": [
+    "maths-5-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-3"
+    ],
+    "daroga": [
+     "maths-1-2"
+    ]
+   },
+   "keywords_hi": [
+    "आयतन",
+    "पृष्ठीय क्षेत्रफल",
+    "वक्र पृष्ठ",
+    "घन",
+    "घनाभ",
+    "बेलन",
+    "शंकु",
+    "गोला",
+    "गोलार्ध",
+    "अर्धगोला",
+    "तिर्यक ऊँचाई",
+    "सम्पूर्ण पृष्ठ"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "V, CSA, TSA of cube, cuboid, cylinder, cone (slant height), sphere, hemisphere; cone = ⅓ cylinder, sphere = ⅔ cylinder.",
+   "width": 1080,
+   "height": 1280,
+   "bytes": 49324
+  },
+  {
+   "id": "math-number-system",
+   "file": "img/math-number-system.webp",
+   "src": "src/math-number-system.svg",
+   "title_hi": "संख्या पद्धति: वास्तविक संख्याओं का वर्गीकरण",
+   "title_en": "Number system: classification of real numbers",
+   "caption_hi": "प्राकृत ⊂ पूर्ण ⊂ पूर्णांक ⊂ परिमेय; परिमेय + अपरिमेय = वास्तविक; 0 पूर्ण संख्या है, प्राकृत नहीं।",
+   "caption_en": "Natural ⊂ whole ⊂ integers ⊂ rational; rational + irrational = real; 0 is whole but not natural.",
+   "topics": [
+    "maths-1-4",
+    "maths-1-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-1-4",
+     "maths-1-2"
+    ],
+    "daroga": [
+     "maths-1-1",
+     "maths-1-12"
+    ]
+   },
+   "keywords_hi": [
+    "प्राकृत संख्या",
+    "पूर्ण संख्या",
+    "पूर्णांक",
+    "परिमेय",
+    "अपरिमेय",
+    "वास्तविक संख्या",
+    "अभाज्य",
+    "भाज्य",
+    "सम संख्या",
+    "विषम संख्या",
+    "संख्या रेखा",
+    "सह-अभाज्य"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Set inclusions N⊂W⊂Z⊂Q⊂R, irrationals, 1 neither prime nor composite, 2 only even prime, 25 primes ≤100, HCF×LCM rule.",
+   "width": 1080,
+   "height": 1220,
+   "bytes": 58482
+  },
+  {
+   "id": "math-fraction-percent",
+   "file": "img/math-fraction-percent.webp",
+   "src": "src/math-fraction-percent.svg",
+   "title_hi": "भिन्न ↔ प्रतिशत तालिका (पट्टियों के साथ)",
+   "title_en": "Fraction ↔ percentage table with bars",
+   "caption_hi": "1/2 = 50%, 1/3 = 33⅓%, 1/4 = 25%, 1/5 = 20%, 1/6 = 16⅔%, 1/8 = 12.5% — प्रतिशत के प्रश्न तेज़ी से हल करें।",
+   "caption_en": "1/2 = 50%, 1/3 = 33⅓%, 1/4 = 25%, 1/5 = 20%, 1/6 = 16⅔%, 1/8 = 12.5% — speeds up percentage sums.",
+   "topics": [
+    "maths-3-1",
+    "maths-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-3-1",
+     "maths-1-4"
+    ],
+    "daroga": [
+     "maths-1-9",
+     "maths-1-12"
+    ]
+   },
+   "keywords_hi": [
+    "प्रतिशत",
+    "भिन्न",
+    "33⅓",
+    "16⅔",
+    "12.5%",
+    "दशमलव",
+    "प्रतिशत में",
+    "% वृद्धि",
+    "% कमी",
+    "भिन्न को प्रतिशत"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "All 14 fraction-percent pairs verified; successive change and A-vs-B percentage formulas.",
+   "width": 1080,
+   "height": 1339,
+   "bytes": 42882
+  },
+  {
+   "id": "math-profit-loss-discount",
+   "file": "img/math-profit-loss-discount.webp",
+   "src": "src/math-profit-loss-discount.svg",
+   "title_hi": "लाभ-हानि और छूट: क्रय मूल्य, विक्रय मूल्य, अंकित मूल्य",
+   "title_en": "Profit, loss and discount: CP, SP and marked price",
+   "caption_hi": "लाभ% हमेशा क्रय मूल्य पर, छूट% हमेशा अंकित मूल्य पर; SP = CP × (100 + लाभ%)/100।",
+   "caption_en": "Profit % is always on cost price, discount % always on marked price; SP = CP × (100 + P%)/100.",
+   "topics": [
+    "maths-3-2",
+    "maths-3-3",
+    "maths-3-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-3-2",
+     "maths-3-3",
+     "maths-3-4"
+    ],
+    "daroga": [
+     "maths-1-3"
+    ]
+   },
+   "keywords_hi": [
+    "लाभ",
+    "हानि",
+    "क्रय मूल्य",
+    "विक्रय मूल्य",
+    "अंकित मूल्य",
+    "छूट",
+    "बट्टा",
+    "लाभ प्रतिशत",
+    "हानि प्रतिशत",
+    "क्रमागत छूट",
+    "दुकानदार"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Profit/loss on CP, discount on MP, SP/CP formulas, successive discount 20%+10% = 28%, same-SP x% gain/loss -> x²/100 % loss, false weight 11⅑%.",
+   "width": 1080,
+   "height": 1150,
+   "bytes": 55810
+  },
+  {
+   "id": "math-trig-ratios-values",
+   "file": "img/math-trig-ratios-values.webp",
+   "src": "src/math-trig-ratios-values.svg",
+   "title_hi": "त्रिकोणमितीय अनुपात और मानक कोणों के मान",
+   "title_en": "Trigonometric ratios and values at standard angles",
+   "caption_hi": "sin = लंब/कर्ण, cos = आधार/कर्ण, tan = लंब/आधार; sin 30° = ½, cos 60° = ½, tan 45° = 1।",
+   "caption_en": "sin = perpendicular/hypotenuse, cos = base/hypotenuse, tan = perpendicular/base; sin 30° = ½, cos 60° = ½, tan 45° = 1.",
+   "topics": [
+    "maths-5-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-5"
+    ],
+    "daroga": [
+     "maths-1-5"
+    ]
+   },
+   "keywords_hi": [
+    "sin",
+    "cos",
+    "tan",
+    "त्रिकोणमिति",
+    "त्रिकोणमितीय",
+    "ज्या",
+    "कोज्या",
+    "स्पर्शज्या",
+    "cosec",
+    "sec",
+    "cot",
+    "ऊँचाई और दूरी",
+    "उन्नयन कोण",
+    "अवनमन कोण"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Ratios and reciprocals; standard-angle table 0°-90°; Pythagorean identities; complementary-angle identities.",
+   "width": 1080,
+   "height": 1126,
+   "bytes": 39926
+  },
+  {
+   "id": "math-angles-parallel-lines",
+   "file": "img/math-angles-parallel-lines.webp",
+   "src": "src/math-angles-parallel-lines.svg",
+   "title_hi": "कोणों के प्रकार और समांतर रेखाएँ-तिर्यक रेखा",
+   "title_en": "Types of angles; parallel lines and a transversal",
+   "caption_hi": "संगत कोण बराबर, एकांतर कोण बराबर, एक ही ओर के अंतः कोणों का योग 180°; शीर्षाभिमुख कोण बराबर।",
+   "caption_en": "Corresponding angles equal, alternate angles equal, co-interior angles sum to 180°; vertically opposite angles equal.",
+   "topics": [
+    "maths-5-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-5-4"
+    ],
+    "daroga": [
+     "maths-1-6"
+    ]
+   },
+   "keywords_hi": [
+    "न्यून कोण",
+    "अधिक कोण",
+    "समकोण",
+    "ऋजु कोण",
+    "प्रतिवर्ती",
+    "संगत कोण",
+    "एकांतर कोण",
+    "शीर्षाभिमुख",
+    "पूरक कोण",
+    "संपूरक कोण",
+    "तिर्यक रेखा",
+    "समांतर रेखाएँ",
+    "बहुभुज",
+    "कोणों"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Angle classes, corresponding/alternate/co-interior/vertically-opposite pairs match the numbered figure, polygon angle sums.",
+   "width": 1080,
+   "height": 1118,
+   "bytes": 43168
+  },
+  {
+   "id": "math-speed-distance-time",
+   "file": "img/math-speed-distance-time.webp",
+   "src": "src/math-speed-distance-time.svg",
+   "title_hi": "चाल, दूरी, समय — रेलगाड़ी और नाव के सूत्र",
+   "title_en": "Speed, distance, time — train and boat formulas",
+   "caption_hi": "दूरी = चाल × समय; km/h × 5/18 = m/s; धारा के अनुकूल u + v, प्रतिकूल u − v।",
+   "caption_en": "Distance = speed × time; km/h × 5/18 = m/s; downstream u + v, upstream u − v.",
+   "topics": [
+    "maths-4-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-4-6"
+    ],
+    "daroga": [
+     "maths-1-13"
+    ]
+   },
+   "keywords_hi": [
+    "चाल",
+    "दूरी",
+    "रेलगाड़ी",
+    "ट्रेन",
+    "प्लेटफॉर्म",
+    "खंभे",
+    "धारा",
+    "धारा के अनुकूल",
+    "धारा के प्रतिकूल",
+    "औसत चाल",
+    "सापेक्ष चाल",
+    "5/18",
+    "किमी/घंटा",
+    "नाव की",
+    "धारा की चाल"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "D=ST, 5/18 conversion (72 km/h = 20 m/s), average speed 2xy/(x+y), train and boat formulas.",
+   "width": 1080,
+   "height": 910,
+   "bytes": 41176
+  },
+  {
+   "id": "math-simple-compound-interest",
+   "file": "img/math-simple-compound-interest.webp",
+   "src": "src/math-simple-compound-interest.svg",
+   "title_hi": "साधारण ब्याज बनाम चक्रवृद्धि ब्याज",
+   "title_en": "Simple interest vs compound interest",
+   "caption_hi": "SI = PRT/100 हर वर्ष समान; CI में ब्याज पर भी ब्याज; 2 वर्ष का अंतर = P(R/100)²।",
+   "caption_en": "SI = PRT/100, same every year; CI earns interest on interest; 2-year difference = P(R/100)².",
+   "topics": [
+    "maths-3-5",
+    "maths-3-6"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "maths-3-5",
+     "maths-3-6"
+    ],
+    "daroga": [
+     "maths-1-8",
+     "maths-1-17"
+    ]
+   },
+   "keywords_hi": [
+    "साधारण ब्याज",
+    "चक्रवृद्धि ब्याज",
+    "मूलधन",
+    "मिश्रधन",
+    "ब्याज दर",
+    "चक्रवृद्धि",
+    "PRT/100",
+    "छमाही",
+    "वार्षिक"
+   ],
+   "subjects": [
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Bars from P=1000, R=10%: SI 1100/1200/1300, CI 1100/1210/1331; CI-SI 2y = ₹10, 3y = ₹31 (formula checked).",
+   "width": 1080,
+   "height": 1250,
+   "bytes": 39670
+  },
+  {
+   "id": "rea-clock-angles",
+   "file": "img/rea-clock-angles.webp",
+   "src": "src/rea-clock-angles.svg",
+   "title_hi": "घड़ी: सुइयों के बीच कोण और दर्पण प्रतिबिंब",
+   "title_en": "Clock: angle between hands and mirror image",
+   "caption_hi": "कोण θ = |30H − 5.5M|; मिनट सुई 6°/मिनट, घंटा सुई 0.5°/मिनट; दर्पण समय = 11:60 − दिया समय।",
+   "caption_en": "Angle θ = |30H − 5.5M|; minute hand 6°/min, hour hand 0.5°/min; mirror time = 11:60 − given time.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-23",
+     "reasoning-1-30",
+     "reasoning-1-31",
+     "reasoning-1-32"
+    ]
+   },
+   "keywords_hi": [
+    "घड़ी",
+    "सुइयाँ",
+    "सुई",
+    "घंटे की सुई",
+    "मिनट की सुई",
+    "दर्पण में",
+    "समकोण बनाती",
+    "संपाती",
+    "विपरीत दिशा",
+    "बजकर",
+    "घड़ी की सुइयों",
+    "सुइयों के बीच",
+    "डिग्री"
+   ],
+   "subjects": [
+    "reasoning",
+    "maths"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "θ=|30H-5.5M| (3:40 -> 130°), 6°/0.5° per min, coincide 11/22, opposite 11/22, right angle 22/44, straight line 22/44, mirror 11:60 rule (3:40 -> 8:20), 65 5/11 min.",
+   "width": 1080,
+   "height": 1168,
+   "bytes": 50968
+  },
+  {
+   "id": "rea-direction-compass",
+   "file": "img/rea-direction-compass.webp",
+   "src": "src/rea-direction-compass.svg",
+   "title_hi": "दिशा ज्ञान: 8 दिशाएँ, मुड़ना और छाया",
+   "title_en": "Directions: 8 directions, turns and shadows",
+   "caption_hi": "दाएँ मुड़ना = घड़ी की दिशा में 90°; सुबह छाया पश्चिम में, शाम को पूर्व में; ईशान, आग्नेय, नैऋत्य, वायव्य।",
+   "caption_en": "Right turn = 90° clockwise; morning shadow falls west, evening shadow east; NE, SE, SW, NW names.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-9",
+     "reasoning-1-33",
+     "reasoning-1-31"
+    ]
+   },
+   "keywords_hi": [
+    "दिशा",
+    "उत्तर-पूर्व",
+    "दक्षिण-पश्चिम",
+    "बाएँ मुड़",
+    "दाएँ मुड़",
+    "बाएं मुड़",
+    "दाएं मुड़",
+    "छाया",
+    "सूर्योदय",
+    "ईशान",
+    "आग्नेय",
+    "नैऋत्य",
+    "वायव्य",
+    "उत्तर दिशा",
+    "दक्षिण दिशा",
+    "पूर्व दिशा",
+    "पश्चिम दिशा",
+    "की ओर मुड़",
+    "उत्तर की ओर",
+    "दक्षिण की ओर",
+    "पूर्व की ओर",
+    "पश्चिम की ओर",
+    "मुँह",
+    "मुंह"
+   ],
+   "subjects": [
+    "reasoning"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "8 directions incl. Hindi corner names (ईशान, आग्नेय, नैऋत्य, वायव्य), turn rules, shadow rules, worked 4-3-5 km example.",
+   "width": 1080,
+   "height": 1240,
+   "bytes": 53166
+  },
+  {
+   "id": "rea-venn-diagrams",
+   "file": "img/rea-venn-diagrams.webp",
+   "src": "src/rea-venn-diagrams.svg",
+   "title_hi": "वेन आरेख: संबंधों के 6 सामान्य प्रकार",
+   "title_en": "Venn diagrams: six common relationship types",
+   "caption_hi": "एक के अंदर दूसरा, सभी अलग, दो अलग पर एक बड़े में, आंशिक प्रतिच्छेद — उदाहरण सहित पहचानें।",
+   "caption_en": "Inside one another, all separate, two separate inside a larger one, partial overlap — identify with examples.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-34",
+     "reasoning-1-5"
+    ]
+   },
+   "keywords_hi": [
+    "वेन आरेख",
+    "वेन",
+    "संबंध दर्शाता",
+    "सर्वोत्तम ढंग",
+    "सबसे अच्छा दर्शाता"
+   ],
+   "subjects": [
+    "reasoning"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Six relation templates and examples consistent with set relations.",
+   "width": 1080,
+   "height": 1290,
+   "bytes": 56058
+  },
+  {
+   "id": "rea-dice-cube",
+   "file": "img/rea-dice-cube.webp",
+   "src": "src/rea-dice-cube.svg",
+   "title_hi": "पासा और घन: विपरीत फलक और रंगे घन की गिनती",
+   "title_en": "Dice and cube: opposite faces and painted-cube counting",
+   "caption_hi": "मानक पासे में विपरीत फलकों का योग 7; n×n×n रंगे घन में 3 फलक रंगे = 8, 2 फलक = 12(n−2), 1 फलक = 6(n−2)², कोई नहीं = (n−2)³।",
+   "caption_en": "On a standard die opposite faces add to 7; for an n×n×n painted cube: 3 faces = 8, 2 faces = 12(n−2), 1 face = 6(n−2)², none = (n−2)³.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-10",
+     "reasoning-1-17"
+    ]
+   },
+   "keywords_hi": [
+    "पासा",
+    "पासे",
+    "घन",
+    "फलक",
+    "विपरीत फलक",
+    "रंगा",
+    "रंगे",
+    "छोटे घन",
+    "पासे के",
+    "पासा फेंक"
+   ],
+   "subjects": [
+    "reasoning"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Standard die opposite pairs sum 7; net opposite-face rule matches drawn net; painted-cube counts for n=4 (8, 24, 24, 8; total 64).",
+   "width": 1080,
+   "height": 1180,
+   "bytes": 46460
+  },
+  {
+   "id": "rea-blood-relations",
+   "file": "img/rea-blood-relations.webp",
+   "src": "src/rea-blood-relations.svg",
+   "title_hi": "रक्त संबंध: पारिवारिक वृक्ष के चिह्न और रिश्तों के नाम",
+   "title_en": "Blood relations: family-tree symbols and relation names",
+   "caption_hi": "+ पुरुष, − महिला, = पति-पत्नी, खड़ी रेखा पीढ़ी; पिता का भाई चाचा, माँ का भाई मामा, पिता की बहन बुआ।",
+   "caption_en": "+ male, − female, = married couple, vertical line for generation; father's brother chacha, mother's brother mama.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-4"
+    ]
+   },
+   "keywords_hi": [
+    "रक्त संबंध",
+    "संबंध है",
+    "का पिता",
+    "की माँ",
+    "का भाई",
+    "की बहन",
+    "चाचा",
+    "मामा",
+    "बुआ",
+    "मौसी",
+    "दादा",
+    "नाना",
+    "भतीजा",
+    "भांजा",
+    "भाभी",
+    "जीजा",
+    "साला"
+   ],
+   "subjects": [
+    "reasoning"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Symbols; family tree consistent (पिता=माँ, children मैं/बहन); Hindi relation names.",
+   "width": 1080,
+   "height": 1134,
+   "bytes": 41124
+  },
+  {
+   "id": "rea-calendar-odd-days",
+   "file": "img/rea-calendar-odd-days.webp",
+   "src": "src/rea-calendar-odd-days.svg",
+   "title_hi": "कैलेंडर: विषम दिन और लीप वर्ष के नियम",
+   "title_en": "Calendar: odd days and leap-year rules",
+   "caption_hi": "सामान्य वर्ष = 1 विषम दिन, लीप वर्ष = 2; 100 वर्ष = 5, 200 = 3, 300 = 1, 400 = 0 विषम दिन।",
+   "caption_en": "Ordinary year = 1 odd day, leap year = 2; 100 years = 5, 200 = 3, 300 = 1, 400 = 0 odd days.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-8"
+    ]
+   },
+   "keywords_hi": [
+    "कैलेंडर",
+    "विषम दिन",
+    "लीप वर्ष",
+    "अधिवर्ष",
+    "सप्ताह का कौन-सा दिन",
+    "कौन सा दिन"
+   ],
+   "subjects": [
+    "reasoning"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Odd days per year/century/month, leap-year rule (2000 leap, 1900 not), worked example verified by computation (15 Aug 2025 Fri -> 15 Aug 2026 Sat).",
+   "width": 1080,
+   "height": 1150,
+   "bytes": 57886
+  },
+  {
+   "id": "rea-mirror-water-image",
+   "file": "img/rea-mirror-water-image.webp",
+   "src": "src/rea-mirror-water-image.svg",
+   "title_hi": "दर्पण प्रतिबिंब और जल प्रतिबिंब",
+   "title_en": "Mirror image and water image",
+   "caption_hi": "दर्पण प्रतिबिंब में बायाँ-दायाँ उलटता है, जल प्रतिबिंब में ऊपर-नीचे; A H I M O T U V W X Y दर्पण में नहीं बदलते।",
+   "caption_en": "A mirror image swaps left and right, a water image swaps top and bottom; A H I M O T U V W X Y look the same in a mirror.",
+   "topics": [],
+   "topics_by_exam": {
+    "sipahi": [],
+    "daroga": [
+     "reasoning-1-23",
+     "reasoning-1-18"
+    ]
+   },
+   "keywords_hi": [
+    "दर्पण प्रतिबिंब",
+    "जल प्रतिबिंब",
+    "पानी में",
+    "दर्पण छवि",
+    "जल छवि",
+    "दर्पण में"
+   ],
+   "subjects": [
+    "reasoning"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Mirror = left-right flip, water = top-bottom flip (rendered by SVG transform), symmetric capital letters lists, digits.",
+   "width": 1080,
+   "height": 1112,
+   "bytes": 41646
+  },
+  {
+   "id": "eco-sectors-economy",
+   "file": "img/eco-sectors-economy.webp",
+   "src": "src/eco-sectors-economy.svg",
+   "title_hi": "अर्थव्यवस्था के क्षेत्रक: प्राथमिक, द्वितीयक, तृतीयक",
+   "title_en": "Sectors of the economy: primary, secondary, tertiary",
+   "caption_hi": "प्राथमिक: प्रकृति से सीधे (कृषि, खनन); द्वितीयक: विनिर्माण; तृतीयक: सेवाएँ (बैंक, परिवहन)।",
+   "caption_en": "Primary: directly from nature (farming, mining); secondary: manufacturing; tertiary: services (banking, transport).",
+   "topics": [
+    "economy-2-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "economy-2-3"
+    ],
+    "daroga": [
+     "economy-1-8"
+    ]
+   },
+   "keywords_hi": [
+    "प्राथमिक क्षेत्र",
+    "द्वितीयक क्षेत्र",
+    "तृतीयक क्षेत्र",
+    "सेवा क्षेत्र",
+    "क्षेत्रक",
+    "विनिर्माण",
+    "चतुर्थक",
+    "GDP में योगदान",
+    "रोज़गार",
+    "प्रच्छन्न बेरोजगारी"
+   ],
+   "subjects": [
+    "economy"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Sector definitions/examples; tertiary largest GDP share, primary largest employment.",
+   "width": 1080,
+   "height": 970,
+   "bytes": 51002
+  },
+  {
+   "id": "eco-demand-supply",
+   "file": "img/eco-demand-supply.webp",
+   "src": "src/eco-demand-supply.svg",
+   "title_hi": "माँग और पूर्ति वक्र: संतुलन कीमत",
+   "title_en": "Demand and supply curves: equilibrium price",
+   "caption_hi": "माँग वक्र नीचे ढलता (कीमत ↑ माँग ↓), पूर्ति वक्र ऊपर उठता; दोनों के कटान पर संतुलन कीमत।",
+   "caption_en": "The demand curve slopes down, supply slopes up; they cross at the equilibrium price.",
+   "topics": [
+    "economy-2-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "economy-2-5"
+    ],
+    "daroga": [
+     "economy-1-14",
+     "economy-1-35",
+     "economy-1-21"
+    ]
+   },
+   "keywords_hi": [
+    "माँग",
+    "मांग",
+    "पूर्ति",
+    "आपूर्ति",
+    "माँग का नियम",
+    "मांग का नियम",
+    "संतुलन",
+    "कीमत",
+    "वक्र",
+    "गिफेन",
+    "विलासिता",
+    "पूरक वस्तु",
+    "स्थानापन्न"
+   ],
+   "subjects": [
+    "economy"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Curve slopes, equilibrium, laws of demand/supply, Giffen/Veblen exceptions, substitutes/complements.",
+   "width": 1080,
+   "height": 1040,
+   "bytes": 54948
+  },
+  {
+   "id": "eco-rbi-monetary-tools",
+   "file": "img/eco-rbi-monetary-tools.webp",
+   "src": "src/eco-rbi-monetary-tools.svg",
+   "title_hi": "RBI की मौद्रिक नीति के उपकरण: रेपो, रिवर्स रेपो, CRR, SLR",
+   "title_en": "RBI monetary policy tools: repo, reverse repo, CRR, SLR",
+   "caption_hi": "रेपो: RBI बैंकों को उधार देता; CRR: बैंक की नकदी RBI के पास; SLR: बैंक अपने पास तरल संपत्ति रखते।",
+   "caption_en": "Repo: RBI lends to banks; CRR: bank cash kept with RBI; SLR: liquid assets banks keep themselves.",
+   "topics": [
+    "economy-3-1",
+    "economy-3-3"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "economy-3-1",
+     "economy-3-3"
+    ],
+    "daroga": [
+     "economy-1-18",
+     "economy-1-1",
+     "economy-1-17"
+    ]
+   },
+   "keywords_hi": [
+    "रेपो",
+    "रिवर्स रेपो",
+    "CRR",
+    "SLR",
+    "नकद आरक्षित अनुपात",
+    "सांविधिक तरलता",
+    "बैंक दर",
+    "मौद्रिक नीति",
+    "रिज़र्व बैंक",
+    "रिजर्व बैंक",
+    "RBI",
+    "मुद्रास्फीति",
+    "खुले बाज़ार"
+   ],
+   "subjects": [
+    "economy"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Repo, reverse repo/SDF (2022), CRR, SLR, bank rate, OMO definitions and direction of effect; RBI 1 Apr 1935, nationalised 1949, MPC sets repo. No current rates shown (time-sensitive).",
+   "width": 1080,
+   "height": 911,
+   "bytes": 55132
+  },
+  {
+   "id": "env-food-chain-pyramid",
+   "file": "img/env-food-chain-pyramid.webp",
+   "src": "src/env-food-chain-pyramid.svg",
+   "title_hi": "खाद्य शृंखला, पोषी स्तर और 10% ऊर्जा नियम",
+   "title_en": "Food chain, trophic levels and the 10% energy law",
+   "caption_hi": "उत्पादक → प्राथमिक → द्वितीयक → तृतीयक उपभोक्ता; हर स्तर पर केवल ≈10% ऊर्जा आगे जाती है (लिंडमैन)।",
+   "caption_en": "Producer → primary → secondary → tertiary consumer; only about 10% of energy passes to the next level (Lindeman).",
+   "topics": [
+    "general_science-1-1"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "general_science-1-1"
+    ],
+    "daroga": [
+     "geo-env-1"
+    ]
+   },
+   "keywords_hi": [
+    "खाद्य शृंखला",
+    "खाद्य श्रृंखला",
+    "आहार शृंखला",
+    "खाद्य जाल",
+    "पोषी स्तर",
+    "उत्पादक",
+    "उपभोक्ता",
+    "अपघटक",
+    "10%",
+    "दस प्रतिशत",
+    "लिंडमैन",
+    "पारितंत्र",
+    "पारिस्थितिकी तंत्र",
+    "पिरामिड",
+    "जैव आवर्धन"
+   ],
+   "subjects": [
+    "environment",
+    "bio",
+    "general_science",
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Trophic levels, 10% law (Lindeman 1942), decomposers, biomagnification, pyramid shapes.",
+   "width": 1080,
+   "height": 1200,
+   "bytes": 51764
+  },
+  {
+   "id": "env-greenhouse-ozone",
+   "file": "img/env-greenhouse-ozone.webp",
+   "src": "src/env-greenhouse-ozone.svg",
+   "title_hi": "ग्रीनहाउस प्रभाव और ओज़ोन परत क्षरण",
+   "title_en": "Greenhouse effect and ozone depletion",
+   "caption_hi": "CO₂, मीथेन आदि लौटती अवरक्त ऊष्मा रोकते हैं; CFC समतापमंडल की ओज़ोन परत को पतला करते हैं।",
+   "caption_en": "CO₂, methane etc. trap outgoing infrared heat; CFCs thin the stratospheric ozone layer.",
+   "topics": [
+    "general_science-1-2"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "general_science-1-2"
+    ],
+    "daroga": [
+     "geo-env-4",
+     "geo-env-6",
+     "gs-1-11",
+     "geo-env-8"
+    ]
+   },
+   "keywords_hi": [
+    "ग्रीनहाउस",
+    "हरितगृह",
+    "ग्लोबल वार्मिंग",
+    "वैश्विक तापन",
+    "ओजोन",
+    "ओज़ोन",
+    "CFC",
+    "क्लोरोफ्लोरो",
+    "मीथेन",
+    "मॉन्ट्रियल",
+    "क्योटो",
+    "पेरिस समझौता",
+    "पराबैंगनी",
+    "ओजोन छिद्र"
+   ],
+   "subjects": [
+    "environment",
+    "general_science",
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "GHGs, ozone in stratosphere, CFC, Vienna 1985, Montreal 1987, Kyoto 1997, Paris 2015, Dobson unit, ozone day 16 Sep.",
+   "width": 1080,
+   "height": 1092,
+   "bytes": 53488
+  },
+  {
+   "id": "env-carbon-nitrogen-cycle",
+   "file": "img/env-carbon-nitrogen-cycle.webp",
+   "src": "src/env-carbon-nitrogen-cycle.svg",
+   "title_hi": "कार्बन चक्र और नाइट्रोजन चक्र",
+   "title_en": "Carbon cycle and nitrogen cycle",
+   "caption_hi": "प्रकाश संश्लेषण CO₂ सोखता, श्वसन-दहन लौटाता; दलहनी पौधों की जड़ों में राइज़ोबियम नाइट्रोजन स्थिर करता।",
+   "caption_en": "Photosynthesis absorbs CO₂, respiration and burning return it; Rhizobium in legume roots fixes nitrogen.",
+   "topics": [
+    "general_science-1-1",
+    "general_science-1-4"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "general_science-1-1",
+     "general_science-1-4"
+    ],
+    "daroga": [
+     "geo-env-1"
+    ]
+   },
+   "keywords_hi": [
+    "कार्बन चक्र",
+    "नाइट्रोजन चक्र",
+    "नाइट्रोजन स्थिरीकरण",
+    "राइजोबियम",
+    "राइज़ोबियम",
+    "दलहनी",
+    "नाइट्रीकरण",
+    "विनाइट्रीकरण",
+    "जैव-भू-रासायनिक",
+    "अपघटन",
+    "जीवाश्म ईंधन"
+   ],
+   "subjects": [
+    "environment",
+    "bio",
+    "general_science",
+    "geography"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Carbon flows (photosynthesis, respiration, combustion, ocean exchange, fossil fuels); nitrogen cycle order incl. fixation (Rhizobium, cyanobacteria, lightning) and denitrification.",
+   "width": 1080,
+   "height": 1240,
+   "bytes": 42882
+  },
+  {
+   "id": "gk-computer-basics",
+   "file": "img/gk-computer-basics.webp",
+   "src": "src/gk-computer-basics.svg",
+   "title_hi": "कंप्यूटर के भाग और मेमोरी",
+   "title_en": "Computer parts and memory",
+   "caption_hi": "इनपुट → CPU (ALU + CU + मेमोरी) → आउटपुट; RAM अस्थायी, ROM स्थायी; 1 बाइट = 8 बिट।",
+   "caption_en": "Input → CPU (ALU + CU + memory) → output; RAM is volatile, ROM non-volatile; 1 byte = 8 bits.",
+   "topics": [
+    "misc-4-5"
+   ],
+   "topics_by_exam": {
+    "sipahi": [
+     "misc-4-5"
+    ],
+    "daroga": [
+     "misc-computer-2",
+     "misc-computer-6",
+     "misc-computer-7"
+    ]
+   },
+   "keywords_hi": [
+    "कंप्यूटर",
+    "CPU",
+    "ALU",
+    "RAM",
+    "ROM",
+    "मेमोरी",
+    "इनपुट",
+    "आउटपुट",
+    "बाइट",
+    "बिट",
+    "किलोबाइट",
+    "गीगाबाइट",
+    "कैश",
+    "हार्ड डिस्क",
+    "प्रोसेसर",
+    "चार्ल्स बैबेज"
+   ],
+   "subjects": [
+    "gk",
+    "misc"
+   ],
+   "source": "original",
+   "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
+   "checked": true,
+   "check_note": "Input-CPU(ALU, CU, memory)-output, memory hierarchy, RAM volatile/ROM non-volatile, nibble/byte/KB...TB in 1024 steps, Babbage.",
+   "width": 1080,
+   "height": 1067,
+   "bytes": 50950
+  }
+ ]
+}

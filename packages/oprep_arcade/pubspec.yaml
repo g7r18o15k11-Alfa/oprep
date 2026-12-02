@@ -1,0 +1,26 @@
+name: oprep_arcade
+description: "OP Arcade — coin-unlocked learning and fun games for OPrep (ALFA Academy): Math Gym, Sentence Builder, Vocab Builder, Math Dash, Warrior vs Monsters, Math Grid."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  # In-memory WAV bytes (BytesSource); every sound is synthesized in code — no audio files.
+  audioplayers: ^6.8.1
+  # Player character: the universal OPrep warrior + the level enum (read-only use).
+  oprep_avatar:
+    path: ../oprep_avatar
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# No assets, no fonts: the host app provides Mukta + SpaceGrotesk.
+flutter:

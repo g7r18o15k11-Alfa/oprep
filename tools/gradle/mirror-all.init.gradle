@@ -1,0 +1,16 @@
+// Maven Central 429 से बचने के लिए Google का Maven Central mirror — buildscript और project dependencies दोनों में,
+// सबसे पहले। सिर्फ़ `./gradlew --init-script` से (project files या global config नहीं बदलते)।
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    buildscript { repositories { maven { url mirror } } }
+}
+if (gradle.parent == null) { // flutter_tools का included build अपनी settings-repositories रखता है
+    allprojects {
+        repositories { maven { url mirror } }
+        afterEvaluate { p ->
+            def repos = p.repositories
+            def m = repos.find { it instanceof MavenArtifactRepository && it.url.toString() == mirror }
+            if (m != null) { repos.remove(m); repos.add(0, m) }
+        }
+    }
+}

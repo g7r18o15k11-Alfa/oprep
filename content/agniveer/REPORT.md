@@ -1,0 +1,2 @@
+# अग्निवीर (Army GD) — निकासी रिपोर्ट (28 नवंबर 2026, agent)
+0 निकाला। इस Drive में अग्निवीर/Army GD की कोई सामग्री नहीं (title + full-text खोज: Agniveer, अग्निवीर, Agnipath, Army, सेना, GD; SSC GD फ़ोल्डर व केंद्रीय बैंक भी देखे)। सिर्फ़ वायुसेना Agniveervayu अधिसूचना (1cKezwa-etBaWY6dNE1SD-gUEDeMu7mRv) मिली, प्रश्न नहीं। "papers 21–45" यहाँ नहीं — शायद निदेशक के दूसरे खाते पर। manifest/questions/mocks नहीं बने।

@@ -1,0 +1,634 @@
+{
+ "sipahi": {
+  "enrich_filled": {
+   "exp_hi": 259,
+   "q_en": 39,
+   "options_en": 39,
+   "exp_en": 39
+  },
+  "enrich_rows_for_exam": 298,
+  "match_fix": {
+   "patched": 748,
+   "cleared": 754,
+   "excluded": {},
+   "distractor_fixes": [
+    {
+     "id": "sipahi-q-008024",
+     "option": 0,
+     "old": "A-2, B-4, C-4, D-1",
+     "new": "A-2, B-4, C-3, D-1"
+    },
+    {
+     "id": "sipahi-q-008375",
+     "option": 1,
+     "old": "a - iv, b - v, c - i, d - iii",
+     "new": "a - iv, b - ii, c - i, d - iii"
+    },
+    {
+     "id": "sipahi-q-008375",
+     "option": 2,
+     "old": "a - iii, b - v, c - ii, d - i",
+     "new": "a - iii, b - iv, c - ii, d - i"
+    }
+   ],
+   "time_sensitive": 124
+  },
+  "source_defect_flagged": [
+   "sipahi-q-003427"
+  ],
+  "web_added_candidates": 154,
+  "web_skipped": {
+   "changeable_fact": 6
+  },
+  "diagram_generic_keywords": [
+   "si",
+   "राष्ट्रपति",
+   "संविधान के भाग",
+   "संशोधन",
+   "संसद"
+  ],
+  "topic_links": {
+   "loaded": 4137,
+   "applied": 4137
+  },
+  "web_added": 154,
+  "override_excluded": [
+   "sipahi-q-003427",
+   "sipahi-q-012658"
+  ],
+  "facts": {
+   "0": 8275,
+   "1": 3070,
+   ">=2": 6163,
+   "pct_ge2": 35.2
+  },
+  "images_attached": 3386,
+  "questions_in": 17818,
+  "questions_kept": 17508,
+  "questions_excluded": {
+   "disputed_key": 56,
+   "doubtful": 178,
+   "answer_null": 73,
+   "picture": 2,
+   "source_defect": 1
+  },
+  "match_list_missing_excluded": 0,
+  "tags_fallback": 154,
+  "qtype_x_level": {
+   "simple": [
+    8314,
+    4844,
+    1178
+   ],
+   "numeric": [
+    295,
+    285,
+    168
+   ],
+   "statement": [
+    10,
+    371,
+    544
+   ],
+   "negative": [
+    124,
+    274,
+    106
+   ],
+   "sequence": [
+    0,
+    14,
+    10
+   ],
+   "match": [
+    15,
+    756,
+    200
+   ]
+  },
+  "topic_match": {
+   "tokens": 122,
+   "link_patch": 4137,
+   "name": 312,
+   "chapter_tokens": 781,
+   "none": 2027,
+   "number": 9121,
+   "fuzzy": 20,
+   "old_series": 976,
+   "given_chapter": 11,
+   "given": 1
+  },
+  "kept_with_benign_flag": {
+   "विषय स्वचालित वर्गीकरण से (स्रोत में विषय नहीं लिखा)": 298,
+   "कुछ विकल्पों का अंग्रेज़ी पाठ नहीं; हिंदी ही रखा": 198,
+   "प्रश्न मूल पेपर में केवल अंग्रेज़ी में (हिंदी पाठ नहीं)": 57,
+   "कुछ विकल्पों का अंग्रेज़ी पाठ नहीं; हिंदी ही रखा | विषय स्वच": 1,
+   "यह प्रश्न ऐप-अपलोड संस्करण (# प्रश्न) में नहीं था; \"सम्पूर्ण": 1,
+   "प्रश्न का हिंदी पाठ नहीं (केवल अंग्रेज़ी)": 1
+  },
+  "oneliners": 9916,
+  "ol_facts": {
+   "0": 6422,
+   "1": 1822,
+   ">=2": 1672
+  },
+  "notes": 201,
+  "recommend_basis": {
+   "hindi": "topic",
+   "english": "none",
+   "maths": "topic",
+   "history": "topic",
+   "geography": "topic",
+   "polity": "topic",
+   "physics": "topic",
+   "chemistry": "topic",
+   "reasoning": "none",
+   "bio": "topic",
+   "general_science": "topic",
+   "bihar_gk": "topic",
+   "misc": "topic",
+   "economy": "topic",
+   "current_affairs": "topic"
+  },
+  "recommended_topics": 186,
+  "recommended_chapters": 0,
+  "pyq_recent_from": 2022,
+  "mocks": 45,
+  "mock_questions_dropped": {
+   "dropped": 166
+  },
+  "blueprint_counts": {
+   "history": 13,
+   "geography": 7,
+   "polity": 7,
+   "economy": 4,
+   "physics": 8,
+   "chemistry": 6,
+   "bio": 10,
+   "general_science": 1,
+   "maths": 7,
+   "reasoning": 1,
+   "hindi": 8,
+   "english": 6,
+   "misc": 8,
+   "current_affairs": 5,
+   "bihar_gk": 9
+  }
+ },
+ "daroga": {
+  "enrich_filled": {
+   "exp_hi": 53
+  },
+  "enrich_rows_for_exam": 53,
+  "source_defect_flagged": [
+   "daroga-q-001291",
+   "daroga-q-001292",
+   "daroga-q-001298",
+   "daroga-q-001642",
+   "daroga-q-001755",
+   "daroga-q-001839",
+   "daroga-q-002450",
+   "daroga-q-002712",
+   "daroga-q-002752",
+   "daroga-q-003044",
+   "daroga-q-003101"
+  ],
+  "web_added_candidates": 152,
+  "web_skipped": {
+   "changeable_fact": 6
+  },
+  "diagram_generic_keywords": [
+   "si",
+   "राष्ट्रपति"
+  ],
+  "topic_links": {
+   "loaded": 0
+  },
+  "web_added": 152,
+  "override_excluded": [
+   "daroga-q-001291",
+   "daroga-q-001292",
+   "daroga-q-001298",
+   "daroga-q-001642",
+   "daroga-q-001755",
+   "daroga-q-001839",
+   "daroga-q-002450",
+   "daroga-q-002712",
+   "daroga-q-002752",
+   "daroga-q-003044",
+   "daroga-q-003101"
+  ],
+  "facts": {
+   "0": 5500,
+   "1": 34,
+   ">=2": 34,
+   "pct_ge2": 0.6
+  },
+  "images_attached": 982,
+  "questions_in": 5995,
+  "questions_kept": 5568,
+  "questions_excluded": {
+   "answer_null": 223,
+   "picture": 53,
+   "doubtful": 13,
+   "disputed_key": 126,
+   "source_defect": 11,
+   "match_list_missing": 1
+  },
+  "match_list_missing_excluded": 1,
+  "tags_fallback": 152,
+  "qtype_x_level": {
+   "simple": [
+    1422,
+    2112,
+    564
+   ],
+   "negative": [
+    67,
+    101,
+    114
+   ],
+   "sequence": [
+    0,
+    8,
+    55
+   ],
+   "numeric": [
+    65,
+    103,
+    238
+   ],
+   "match": [
+    0,
+    116,
+    157
+   ],
+   "assertion": [
+    0,
+    2,
+    108
+   ],
+   "statement": [
+    0,
+    10,
+    326
+   ]
+  },
+  "topic_match": {
+   "given": 3193,
+   "none": 2229,
+   "given_chapter": 146
+  },
+  "kept_with_benign_flag": {
+   "उत्तर-स्रोत: स्वयं जाँचा (आधिकारिक कुंजी उपलब्ध नहीं); टिप्प": 91,
+   "टिप्पणी: पुस्तक": 9,
+   "टिप्पणी: पुस्तक अनुसार": 1,
+   "टिप्पणी: पुस्तक: घास": 1,
+   "टिप्पणी: पुस्तक: #": 1,
+   "टिप्पणी: पुस्तक अनुसार; पेपर # का दोहराव-संस्करण": 1,
+   "टिप्पणी: पुस्तक: आबकारी": 1,
+   "टिप्पणी: पुस्तक: नाभिकीय": 1,
+   "टिप्पणी: पुस्तक: मणिपुर": 1,
+   "टिप्पणी: पुस्तक: क्षोभमंडल": 1,
+   "टिप्पणी: पुस्तक: राजमन्नार": 1,
+   "टिप्पणी: पुस्तक: अलैंगिक": 1,
+   "टिप्पणी: पुस्तक: चंद्रगुप्त II": 1,
+   "टिप्पणी: पुस्तक: चक्र": 1,
+   "टिप्पणी: पुस्तक: अपघटक": 1,
+   "टिप्पणी: पुस्तक: धर्मनिरपेक्षता": 1,
+   "टिप्पणी: पुस्तक: स्पूफिंग": 1,
+   "टिप्पणी: पुस्तक: सल्फा": 1,
+   "टिप्पणी: पुस्तक: रामेश्वरम": 1,
+   "टिप्पणी: पुस्तक: विद्या": 1,
+   "टिप्पणी: पुस्तक: मेनर": 1,
+   "टिप्पणी: पुस्तक: हेस्टिंग्स": 1,
+   "टिप्पणी: पुस्तक: ऊर्ध्वपातन": 1,
+   "टिप्पणी: पुस्तक: राइखस्राट": 1,
+   "टिप्पणी: परीक्षा-समय: राजीव कुमार; अब ज्ञानेश कुमार": 1,
+   "टिप्पणी: पुस्तक a; कॉपर भी संक्रमण": 1,
+   "हिंदी विकल्प PDF के पाठ में नहीं मिले (पृष्ठ के अंत में कटे ": 1
+  },
+  "oneliners": 212,
+  "ol_facts": {
+   "0": 172,
+   "1": 37,
+   ">=2": 3
+  },
+  "notes": 1,
+  "recommend_basis": {
+   "history": "topic",
+   "polity": "topic",
+   "current_affairs": "topic",
+   "misc": "topic",
+   "economy": "topic",
+   "geography": "topic",
+   "bihar_gk": "topic",
+   "chemistry": "topic",
+   "bio": "topic",
+   "physics": "topic",
+   "general_science": "topic",
+   "maths": "topic",
+   "hindi": "topic",
+   "english": "topic",
+   "reasoning": "topic"
+  },
+  "recommended_topics": 329,
+  "recommended_chapters": 0,
+  "pyq_recent_from": 2022,
+  "mocks": 59,
+  "mock_questions_dropped": {
+   "dropped": 450
+  },
+  "blueprint_counts": {
+   "history": 17,
+   "geography": 19,
+   "polity": 13,
+   "economy": 4,
+   "physics": 6,
+   "chemistry": 4,
+   "bio": 6,
+   "general_science": 3,
+   "current_affairs": 1,
+   "maths": 9,
+   "reasoning": 13,
+   "misc": 5
+  }
+ },
+ "ntpc": {
+  "enrich_filled": {},
+  "enrich_rows_for_exam": 0,
+  "source_defect_flagged": [
+   "ntpc-q-003177",
+   "ntpc-q-003897",
+   "ntpc-q-004455",
+   "ntpc-q-004519",
+   "ntpc-q-004909",
+   "ntpc-q-005615",
+   "ntpc-q-005810",
+   "ntpc-q-006103",
+   "ntpc-q-006153",
+   "ntpc-q-006450",
+   "ntpc-q-006478",
+   "ntpc-q-006526",
+   "ntpc-q-006682",
+   "ntpc-q-007014",
+   "ntpc-q-007327",
+   "ntpc-q-007340",
+   "ntpc-q-007670",
+   "ntpc-q-007792",
+   "ntpc-q-009496",
+   "ntpc-q-009757",
+   "ntpc-q-019515"
+  ],
+  "web_added_candidates": 0,
+  "web_skipped": {},
+  "diagram_generic_keywords": [],
+  "topic_links": {
+   "loaded": 0
+  },
+  "web_added": 0,
+  "override_excluded": [
+   "ntpc-q-003177",
+   "ntpc-q-003897",
+   "ntpc-q-004455",
+   "ntpc-q-004519",
+   "ntpc-q-004909",
+   "ntpc-q-005615",
+   "ntpc-q-005810",
+   "ntpc-q-006103",
+   "ntpc-q-006153",
+   "ntpc-q-006450",
+   "ntpc-q-006478",
+   "ntpc-q-006526",
+   "ntpc-q-006682",
+   "ntpc-q-007014",
+   "ntpc-q-007327",
+   "ntpc-q-007340",
+   "ntpc-q-007670",
+   "ntpc-q-007792",
+   "ntpc-q-009496",
+   "ntpc-q-009757",
+   "ntpc-q-019515"
+  ],
+  "facts": {
+   "0": 17834,
+   "1": 0,
+   ">=2": 0,
+   "pct_ge2": 0.0
+  },
+  "images_attached": 127,
+  "questions_in": 19680,
+  "questions_kept": 17834,
+  "questions_excluded": {
+   "doubtful": 292,
+   "picture": 1220,
+   "disputed_key": 1,
+   "source_defect": 21,
+   "other_language": 312
+  },
+  "match_list_missing_excluded": 0,
+  "tags_fallback": 0,
+  "qtype_x_level": {
+   "numeric": [
+    758,
+    2426,
+    3197
+   ],
+   "sequence": [
+    0,
+    6,
+    9
+   ],
+   "simple": [
+    3615,
+    5350,
+    1724
+   ],
+   "negative": [
+    32,
+    390,
+    247
+   ],
+   "assertion": [
+    0,
+    0,
+    2
+   ],
+   "match": [
+    0,
+    4,
+    2
+   ],
+   "statement": [
+    0,
+    11,
+    61
+   ]
+  },
+  "topic_match": {
+   "none": 17834
+  },
+  "kept_with_benign_flag": {
+   "विषय मॉडल ने अनुमान से लगाया — जाँच बाकी (स्रोत: \"Auto (jaan": 468
+  },
+  "oneliners": 0,
+  "ol_facts": {
+   "0": 0,
+   "1": 0,
+   ">=2": 0
+  },
+  "notes": 0,
+  "recommend_basis": {
+   "maths": "none",
+   "reasoning": "none",
+   "general_awareness": "none"
+  },
+  "recommended_topics": 0,
+  "recommended_chapters": 0,
+  "pyq_recent_from": 2022,
+  "mocks": 189,
+  "mock_questions_dropped": {
+   "dropped": 1846,
+   "mocks_skipped": 2
+  },
+  "blueprint_counts": {
+   "general_awareness": 40,
+   "maths": 30,
+   "reasoning": 30
+  }
+ },
+ "sscgd": {
+  "enrich_filled": {},
+  "enrich_rows_for_exam": 0,
+  "source_defect_flagged": [],
+  "web_added_candidates": 0,
+  "web_skipped": {},
+  "diagram_generic_keywords": [
+   "अक्ष",
+   "किमी/घंटा",
+   "दूरी",
+   "संधि"
+  ],
+  "topic_links": {
+   "loaded": 0
+  },
+  "web_added": 0,
+  "override_excluded": [],
+  "facts": {
+   "0": 165,
+   "1": 0,
+   ">=2": 0,
+   "pct_ge2": 0.0
+  },
+  "images_attached": 19,
+  "questions_in": 200,
+  "questions_kept": 165,
+  "questions_excluded": {
+   "doubtful": 7,
+   "disputed_key": 11,
+   "incomplete": 4,
+   "picture": 3,
+   "answer_null": 10
+  },
+  "match_list_missing_excluded": 0,
+  "tags_fallback": 0,
+  "qtype_x_level": {
+   "numeric": [
+    11,
+    21,
+    15
+   ],
+   "negative": [
+    0,
+    7,
+    0
+   ],
+   "simple": [
+    61,
+    46,
+    3
+   ],
+   "sequence": [
+    0,
+    0,
+    1
+   ]
+  },
+  "topic_match": {
+   "none": 165
+  },
+  "kept_with_benign_flag": {
+   "स्रोत में विकल्प (A), (B), (D) तीनों एक जैसे ('# वर्ग मी, # ": 1,
+   "प्र.# की अधूरी शर्तों पर निर्भर; पाठ में 'dाईं' टाइपो (V# मे": 1
+  },
+  "oneliners": 0,
+  "ol_facts": {
+   "0": 0,
+   "1": 0,
+   ">=2": 0
+  },
+  "notes": 0,
+  "recommend_basis": {
+   "reasoning": "none",
+   "general_awareness": "none",
+   "maths": "none",
+   "english": "none",
+   "hindi": "none"
+  },
+  "recommended_topics": 0,
+  "recommended_chapters": 0,
+  "pyq_recent_from": 0,
+  "mocks": 3,
+  "mock_questions_dropped": {
+   "dropped": 42
+  },
+  "blueprint_counts": {
+   "reasoning": 20,
+   "general_awareness": 20,
+   "maths": 20,
+   "hindi": 20
+  }
+ },
+ "agniveer": {
+  "status": "no_content"
+ },
+ "_essentials": {
+  "sipahi": {
+   "kits": 10,
+   "decks": 68,
+   "cards": 1782,
+   "plan_decks": 22
+  },
+  "daroga": {
+   "kits": 9,
+   "decks": 68,
+   "cards": 1639,
+   "plan_decks": 25
+  },
+  "ntpc": {
+   "kits": 8,
+   "decks": 58,
+   "cards": 1384,
+   "plan_decks": 21
+  },
+  "sscgd": {
+   "kits": 9,
+   "decks": 70,
+   "cards": 1865,
+   "plan_decks": 23
+  },
+  "agniveer": {
+   "kits": 7,
+   "decks": 53,
+   "cards": 1316,
+   "plan_decks": 21
+  }
+ },
+ "_asset_bytes": {
+  "sipahi": 7903288,
+  "daroga": 1710960,
+  "ntpc": 3423491,
+  "sscgd": 119739,
+  "agniveer": 47343
+ }
+}

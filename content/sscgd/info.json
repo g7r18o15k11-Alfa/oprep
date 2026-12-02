@@ -1,0 +1,312 @@
+{
+  "exam": "sscgd",
+  "name_hi": "SSC कांस्टेबल (GD) — CAPFs, SSF व असम राइफल्स में राइफलमैन (GD)",
+  "name_en": "SSC Constable (GD) in CAPFs & SSF, Rifleman (GD) in Assam Rifles",
+  "checked": "2026-11-28",
+  "basis": "नवीनतम आधिकारिक सूचना: 'Constable (GD) ... Examination, 2026' (F. No. HQ-C-3007/10/2025-C-3), प्रकाशन 01.12.2025। GD 2027 की सूचना 28.11.2026 तक जारी होने की पुष्टि नहीं मिली।",
+  "sections": {
+    "eligibility": {
+      "age": {
+        "value": "18–23 वर्ष, 01.01.2026 के अनुसार (जन्म 02.01.2003 से पहले नहीं और 01.01.2008 के बाद नहीं)।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf",
+        "note": "SSC की आधिकारिक सूचना (ssc.gov.in पर 01.12.2025 को प्रकाशित) की प्रति, जो सरकारी जिला-वेबसाइट khowai.nic.in पर होस्ट है; ssc.gov.in का पेज JavaScript-आधारित होने से सीधे नहीं पढ़ा जा सका।"
+      },
+      "age_relaxation": {
+        "value": [
+          {
+            "category": "SC/ST",
+            "relaxation": "5 वर्ष"
+          },
+          {
+            "category": "OBC",
+            "relaxation": "3 वर्ष"
+          },
+          {
+            "category": "भूतपूर्व सैनिक",
+            "relaxation": "सैन्य सेवा घटाकर 3 वर्ष"
+          },
+          {
+            "category": "1984 दंगा पीड़ितों के आश्रित",
+            "relaxation": "UR/EWS 5, OBC 8, SC/ST 10 वर्ष"
+          }
+        ],
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "education": {
+        "value": "01.01.2026 तक मान्यता प्राप्त बोर्ड से मैट्रिक/10वीं उत्तीर्ण।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "domicile": {
+        "value": "भारतीय नागरिक; रिक्तियाँ राज्य/UT-वार — DME/DV के समय उसी राज्य का Domicile/PRC देना अनिवार्य, जो आवेदन में भरा; बाद में राज्य बदलना संभव नहीं। सीमा-ज़िलों व उग्रवाद/नक्सल प्रभावित ज़िलों के लिए अलग रिक्तियाँ।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "marital_status": {
+        "value": "सूचना में विवाह-स्थिति की कोई शर्त not found।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "fee": {
+        "value": "₹100; महिलाएँ, SC, ST व आरक्षण-पात्र भूतपूर्व सैनिक शुल्क-मुक्त।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "ncc_bonus": {
+        "value": "NCC 'C' = अधिकतम अंकों का 5%, 'B' = 3%, 'A' = 2% (normalized अंक में जोड़े जाएँगे; प्रमाण-पत्र 01.01.2026 तक जारी)।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      }
+    },
+    "physical_standards": {
+      "height": {
+        "value": [
+          {
+            "group": "सामान्य पुरुष",
+            "height_cm": 170
+          },
+          {
+            "group": "सामान्य महिला",
+            "height_cm": 157
+          },
+          {
+            "group": "सभी ST अभ्यर्थी",
+            "male_cm": 162.5,
+            "female_cm": 150.0
+          },
+          {
+            "group": "पूर्वोत्तर राज्यों के ST",
+            "male_cm": 157.0,
+            "female_cm": 147.5
+          },
+          {
+            "group": "वामपंथी उग्रवाद प्रभावित ज़िलों के ST",
+            "male_cm": 160.0,
+            "female_cm": 147.5
+          },
+          {
+            "group": "गढ़वाली, कुमाऊँनी, डोगरा, मराठा व असम, हिमाचल, J&K, लद्दाख",
+            "male_cm": 165.0,
+            "female_cm": 155.0
+          },
+          {
+            "group": "पूर्वोत्तर राज्य (अरुणाचल, मणिपुर, मेघालय, मिज़ोरम, नागालैंड, सिक्किम, त्रिपुरा)",
+            "male_cm": 162.5,
+            "female_cm": 152.5
+          },
+          {
+            "group": "गोरखा टेरिटोरियल एडमिनिस्ट्रेशन (दार्जिलिंग)",
+            "male_cm": 157.0,
+            "female_cm": 152.5
+          }
+        ],
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf",
+        "note": "बिहार के लिए अलग ऊँचाई नहीं — सामान्य (पुरुष 170, महिला 157); बिहार के ST को ST-छूट। बिहार के LWE-प्रभावित ज़िलों के ST को 160/147.5।"
+      },
+      "chest_male": {
+        "value": [
+          {
+            "group": "सामान्य",
+            "unexpanded_cm": 80,
+            "min_expansion_cm": 5
+          },
+          {
+            "group": "सभी ST",
+            "unexpanded_cm": 76,
+            "min_expansion_cm": 5
+          },
+          {
+            "group": "गढ़वाली/कुमाऊँनी/डोगरा/मराठा, असम, HP, J&K, लद्दाख",
+            "unexpanded_cm": 78,
+            "min_expansion_cm": 5
+          },
+          {
+            "group": "पूर्वोत्तर राज्य व GTA",
+            "unexpanded_cm": 77,
+            "min_expansion_cm": 5
+          }
+        ],
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf",
+        "note": "महिलाओं के सीने की माप नहीं, पर 'well-developed' होना चाहिए।"
+      },
+      "weight": {
+        "value": "ऊँचाई व आयु के अनुपात में (चिकित्सा मानक अनुसार)।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      }
+    },
+    "pet": {
+      "race": {
+        "value": [
+          {
+            "region": "लद्दाख क्षेत्र को छोड़कर (बिहार सहित)",
+            "male": "5 कि.मी. — 24 मिनट",
+            "female": "1.6 कि.मी. — 8½ मिनट"
+          },
+          {
+            "region": "लद्दाख क्षेत्र",
+            "male": "1.6 कि.मी. — 7 मिनट",
+            "female": "800 मीटर — 5 मिनट"
+          }
+        ],
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "nature": {
+        "value": "PET/PST केवल अर्हक (qualifying) — कोई अंक नहीं; अंतिम मेरिट CBE (+NCC बोनस) से। भूतपूर्व सैनिक PET से मुक्त (माप दर्ज होगी)।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "other_events": {
+        "value": "कूद/गोला आदि कोई स्पर्धा नहीं — केवल दौड़।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      }
+    },
+    "written_exam": {
+      "pattern": {
+        "value": {
+          "questions": 80,
+          "marks": 160,
+          "marks_each": 2,
+          "duration_min": 60,
+          "parts": {
+            "Part-A General Intelligence & Reasoning": "20 प्रश्न / 40 अंक",
+            "Part-B General Knowledge & General Awareness": "20 / 40",
+            "Part-C Elementary Mathematics": "20 / 40",
+            "Part-D English/Hindi": "20 / 40"
+          }
+        },
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "negative_marking": {
+        "value": "प्रत्येक गलत उत्तर पर 0.25 अंक कटेगा।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "qualifying": {
+        "value": "PET/PST हेतु न्यूनतम अर्हक अंक (NCC बोनस जोड़े बिना): UR 30%, OBC/EWS 25%, अन्य सभी 20%।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "level_language": {
+        "value": "मैट्रिक स्तर; अंग्रेज़ी, हिन्दी व 13 क्षेत्रीय भाषाएँ (असमिया, बंगाली, गुजराती, कन्नड़, कोंकणी, मलयालम, मणिपुरी, मराठी, ओड़िया, पंजाबी, तमिल, तेलुगु, उर्दू)।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "normalization": {
+        "value": "बहु-पाली अंकों का normalization (SSC सूचना 02.06.2025 की विधि)।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      }
+    },
+    "syllabus": {
+      "value": [
+        {
+          "subject": "General Intelligence & Reasoning",
+          "topics": "analogies, similarities and differences, spatial visualization, spatial orientation, visual memory, discrimination, observation, relationship concepts, arithmetical reasoning, figural classification, arithmetic number series, non-verbal series, coding and decoding (मुख्यतः non-verbal)"
+        },
+        {
+          "subject": "General Knowledge & General Awareness",
+          "topics": "आसपास का पर्यावरण, समसामयिक घटनाएँ, दैनिक अवलोकन के वैज्ञानिक पहलू; भारत व पड़ोसी देश — खेल, इतिहास, संस्कृति, भूगोल, आर्थिक परिदृश्य, सामान्य राजव्यवस्था, भारतीय संविधान, वैज्ञानिक अनुसंधान"
+        },
+        {
+          "subject": "Elementary Mathematics",
+          "topics": "Number Systems, Computation of Whole Numbers, Decimals and Fractions, relationship between numbers, fundamental arithmetical operations, Percentages, Ratio and Proportion, Averages, Interest, Profit and Loss, Discount, Mensuration, Time and Distance, Ratio and Time, Time and Work"
+        },
+        {
+          "subject": "English/Hindi",
+          "topics": "बुनियादी अंग्रेज़ी/हिन्दी समझ व comprehension"
+        }
+      ],
+      "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    "selection_process": {
+      "value": [
+        "1. Computer Based Examination (CBE) — न्यूनतम अर्हक अंक; राज्य/क्षेत्र/कोटि-वार लगभग 8 गुना PET/PST हेतु",
+        "2. PET (दौड़) व PST (ऊँचाई/सीना/वज़न) — CAPF द्वारा, केवल qualifying",
+        "3. Detailed Medical Examination (DME)/ Review Medical (RME) व Document Verification — लगभग 2 गुना",
+        "4. अंतिम परिणाम व Force आवंटन: CBE (+NCC बोनस) मेरिट व 7 फ़ोर्स-प्राथमिकता के आधार पर"
+      ],
+      "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    "vacancies": {
+      "value": {
+        "total": 25487,
+        "male": 23467,
+        "female": 2020,
+        "force_wise": {
+          "BSF": 616,
+          "CISF": 14595,
+          "CRPF": 5490,
+          "SSB": 1764,
+          "ITBP": 1293,
+          "Assam Rifles": 1706,
+          "SSF": 23
+        },
+        "pay": "लेवल-3 (₹21,700–69,100)",
+        "esm": "10% भूतपूर्व सैनिकों हेतु",
+        "bihar": "राज्य-वार रिक्तियाँ SSC वेबसाइट (Tentative Vacancy) पर — बिहार का आँकड़ा not found"
+      },
+      "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf",
+      "note": "रिक्तियाँ अस्थायी (tentative)।"
+    },
+    "cutoffs": {
+      "gd_2026_bihar": {
+        "value": [
+          {
+            "state": "Bihar",
+            "category": "UR",
+            "gender": "Male",
+            "area": "General",
+            "cutoff": 120.60669,
+            "candidates_available": 3808
+          }
+        ],
+        "source_url": "https://www.pw.live/ssc/exams/ssc-gd-cut-off-2026-out",
+        "secondary": true,
+        "note": "केवल बिहार UR पुरुष का आँकड़ा मिला; अन्य कोटि/महिला not found। आधिकारिक कट-ऑफ SSC परिणाम-PDF के annexure में।"
+      },
+      "gd_2026_ssf": {
+        "value": {
+          "UR_male": 146.17817,
+          "ST_male": 135.03155
+        },
+        "source_url": "https://news.careers360.com/ssc-gd-constable-result-2026-out-at-ssc-gov-in-cut-off-qualifying-marks-capf-ssf-rifleman-assam-rifles-sarkari-naukri-govt-jobs/amp",
+        "secondary": true
+      },
+      "result_stats": {
+        "value": "परिणाम 12.10.2026: 21,56,776 उपस्थित में से 1,97,408 PET/PST हेतु शॉर्टलिस्ट (पुरुष 1,81,251 + SSF 375; महिला 15,782)।",
+        "source_url": "https://news.careers360.com/ssc-gd-constable-result-2026-out-at-ssc-gov-in-cut-off-qualifying-marks-capf-ssf-rifleman-assam-rifles-sarkari-naukri-govt-jobs/amp",
+        "secondary": true
+      }
+    },
+    "how_to_apply": {
+      "value": "केवल ऑनलाइन https://ssc.gov.in पर (One-Time Registration के बाद आवेदन, live photo capture, 7 फ़ोर्स-प्राथमिकता भरना अनिवार्य, Domicile राज्य ध्यान से चुनें)। शुल्क BHIM UPI/नेट बैंकिंग/कार्ड से। एडमिट कार्ड SSC/CRPF वेबसाइट से।",
+      "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    "official_website": {
+      "value": "https://ssc.gov.in ; नोडल CAPF: https://www.crpf.gov.in",
+      "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    "current_status": {
+      "gd_2026": {
+        "value": "सूचना 01.12.2025; आवेदन 01.12.2025–31.12.2025; शुल्क 01.01.2026 तक; सुधार 08–10.01.2026; CBE (अस्थायी) फ़रवरी–अप्रैल 2026।",
+        "source_url": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+      },
+      "gd_2026_result": {
+        "value": "CBE परिणाम 12.10.2026 घोषित; आगे PET/PST — तिथि secondary स्रोत में नहीं।",
+        "source_url": "https://news.careers360.com/ssc-gd-constable-result-2026-out-at-ssc-gov-in-cut-off-qualifying-marks-capf-ssf-rifleman-assam-rifles-sarkari-naukri-govt-jobs/amp",
+        "secondary": true
+      },
+      "gd_2027": {
+        "value": "Careers360 (13.10.2026): GD 2027 सूचना अभी जारी नहीं — 'To be announced'; ~25,000 रिक्तियाँ अनुमानित (अपुष्ट); CBE संभावित जनवरी–मार्च 2027।",
+        "source_url": "https://competition.careers360.com/articles/ssc-gd-constable-2027",
+        "secondary": true
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "point": "GD 2027 सूचना की तिथि",
+      "source_a": {
+        "says": "SSC कैलेंडर 2026-27 (समाचार रिपोर्ट, 16.03.2026): सूचना 30.09.2026, आवेदन 30.09–31.10.2026",
+        "source_url": "https://www.freepressjournal.in/education/ssc-exam-calendar-202627-out-at-sscgovin-check-notification-and-application-dates-for-cgl-chsl-mts-gd-more",
+        "secondary": true
+      },
+      "source_b": {
+        "says": "Careers360 (13.10.2026): सूचना अभी जारी नहीं",
+        "source_url": "https://competition.careers360.com/articles/ssc-gd-constable-2027",
+        "secondary": true
+      },
+      "resolution": "कैलेंडर की तिथि निकल चुकी पर जारी होने की पुष्टि नहीं; ssc.gov.in की सूची इस वातावरण से पढ़ी नहीं जा सकी। 'लंबित/अपुष्ट' दिखाएँ।"
+    }
+  ]
+}

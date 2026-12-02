@@ -1,0 +1,143 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- v0.2 permissions — केवल जुड़े हुए features के लिए (हर permission का कारण: app/README.md):
+         GPS रनिंग घड़ी (oprep_physical): सटीक/अनुमानित location, सिर्फ़ "ऐप इस्तेमाल करते समय"।
+         Background location जान-बूझकर नहीं (निदेशक का फ़ैसला)। -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- दौड़ के दौरान स्क्रीन बंद हो तो भी दूरी नापने के लिए location-type foreground service (Android 14+ पर दोनों ज़रूरी) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- स्क्रीन बंद होने पर GPS updates न रुकें -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Android 13+: दौड़ चलने की सूचना (foreground service notification); पहली बार फ़िज़िकल खोलने पर पूछा जाता है -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v0.2.1: alfaacademy.in से करंट अफ़ेयर्स और नौकरी सूचना (6 घंटे में अधिकतम एक बार; बिना इंटरनेट भी ऐप पूरा चलता है) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Google sign-in / Firebase की libraries ये दोनों जोड़ देती हैं; OPrep में fingerprint/biometric लॉगिन नहीं है — इसलिए हटाए।
+         (उन्हीं libraries की READ_GSERVICES और ACCESS_NETWORK_STATE बनी रहें।) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <!-- v0.3.1 सवाल-जवाब की फ़ोटो: सिस्टम Photo Picker / documents UI (कोई अनुमति नहीं) और फ़ोन का कैमरा-ऐप
+         (ACTION_IMAGE_CAPTURE — CAMERA घोषित न हो तो Android अनुमति नहीं माँगता)। कोई library इन्हें जोड़ दे तो भी हटें। -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="remove" />
+    <!-- v0.3.3 खेल-रिकॉर्डिंग (निदेशक): सिर्फ़ "रिकॉर्ड करें" दबाने पर, पूरे वाक्य में कारण बताकर पूछी जाती हैं —
+         CAMERA = चेहरे का गोला (बंद रख सकते हैं), RECORD_AUDIO = अपनी आवाज़ (बंद रख सकते हैं)।
+         FOREGROUND_SERVICE_MEDIA_PROJECTION = Android 14+ में स्क्रीन-रिकॉर्डिंग service का प्रकार (हर बार Android की
+         अपनी अनुमति-खिड़की)। WRITE_EXTERNAL_STORAGE सिर्फ़ Android 9 या पुराने पर (maxSdk 28) — वीडियो गैलरी में रखने के लिए;
+         Android 10+ पर MediaStore, कोई अनुमति नहीं। वीडियो कभी upload नहीं होता। -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" tools:replace="android:maxSdkVersion" />
+    <!-- कैमरा ज़रूरी नहीं: बिना कैमरे वाले फ़ोन पर भी ऐप (और बिना चेहरे के रिकॉर्डिंग) चले -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- निजता नीति: कोई विज्ञापन-पहचान नहीं (कोई library जोड़ दे तो भी हटे) -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <application
+        android:label="OPrep"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowAudioPlaybackCapture="true">
+        <!-- v0.3.4: allowAudioPlaybackCapture = छात्र के अपने खेल-वीडियो में OPrep की अपनी आवाज़ें/संगीत आ सकें (Android 10+;
+             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं। -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- v0.3.3 खेल-रिकॉर्डिंग: Android की स्क्रीन-रिकॉर्ड अनुमति के बाद ही चलती service (RecordService.kt) -->
+        <service
+            android:name=".RecordService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <!-- v0.3.6 लाइव चैलेंज: data-only FCM संदेश से "स्वीकार करें" बटन वाली सूचना (LiveInvite.kt)। वही c2dm broadcast जो
+             Firebase के अपने receivers को मिलता है; android:permission = सिर्फ़ Google Play services भेज सकें (यह
+             uses-permission नहीं — ऐप की अनुमतियाँ वही 15)। -->
+        <receiver
+            android:name=".LiveInviteReceiver"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- v0.3.3 FCM: token सिर्फ़ login के बाद (PushService.register) — अपने-आप नहीं; Analytics बंद -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+        <!-- FCM की delivery-metrics (BigQuery/Firelog) कभी नहीं — कोई analytics नहीं (default भी false; यहाँ पक्का) -->
+        <meta-data android:name="delivery_metrics_exported_to_big_query_enabled" android:value="false" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_oprep" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="oprep_friend" />
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- url_launcher: वेबसाइट, Telegram और ईमेल खोलने के लिए -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="mailto"/>
+        </intent>
+        <!-- About पेज: फ़ोन नंबर -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
+        <!-- flutter_tts (परीक्षा-जानकारी 🔊, रनिंग घड़ी की आवाज़): Android 11+ package visibility -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- v0.3.4 वीडियो-शेयर: सीधे WhatsApp / Instagram / YouTube (ऐप न हो तो फ़ोन की share sheet), गैलरी में देखना -->
+        <package android:name="com.whatsapp"/>
+        <package android:name="com.whatsapp.w4b"/>
+        <package android:name="com.instagram.android"/>
+        <package android:name="com.google.android.youtube"/>
+        <intent>
+            <action android:name="android.intent.action.SEND"/>
+            <data android:mimeType="video/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="video/*"/>
+        </intent>
+    </queries>
+</manifest>

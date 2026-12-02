@@ -1,0 +1,247 @@
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../content/models.dart';
+import '../core/l10n.dart';
+import '../widgets/common.dart';
+
+/// नौकरी की पूरी जानकारी: हर भाग खुलने-बंद होने वाला (info.json से, हर तथ्य के स्रोत के साथ);
+/// 🔊 सुनें — फ़ोन की अपनी आवाज़ (text-to-speech), कोई बाहरी आवाज़-फ़ाइल नहीं।
+class ExamInfoScreen extends StatefulWidget {
+  const ExamInfoScreen({super.key, required this.exam});
+  final String exam;
+  @override
+  State<ExamInfoScreen> createState() => _ExamInfoScreenState();
+}
+
+class _ExamInfoScreenState extends State<ExamInfoScreen> {
+  FlutterTts? _tts;
+  String? _speaking;
+
+  static const order = [
+    'current_status', 'eligibility', 'physical_standards', 'pet', 'written_exam', 'syllabus', 'selection_process',
+    'posts_and_vacancies', 'vacancies', 'cutoffs', 'how_to_apply', 'official_website', 'bihar_aro_note',
+  ];
+
+  Future<void> _speak(String id, String text) async {
+    try {
+      _tts ??= FlutterTts();
+      if (_speaking == id) {
+        await _tts!.stop();
+        setState(() => _speaking = null);
+        return;
+      }
+      await _tts!.stop();
+      // जानकारी का पाठ हिंदी में है — हिंदी आवाज़
+      await _tts!.setLanguage('hi-IN');
+      await _tts!.setSpeechRate(.45);
+      _tts!.setCompletionHandler(() {
+        if (mounted) setState(() => _speaking = null);
+      });
+      setState(() => _speaking = id);
+      await _tts!.speak(text.length > 3900 ? text.substring(0, 3900) : text);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _speaking = null);
+        toast(context, AppScope.read(context).s.t('tts_fail'));
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _tts?.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    return Scaffold(
+      appBar: AppBar(title: Text(st.examName(widget.exam))),
+      body: FutureBuilder<ExamInfo>(
+        future: st.repo.info(widget.exam),
+        builder: (context, snap) {
+          if (!snap.hasData) return const Loading();
+          final info = snap.data!;
+          final secs = info.sections;
+          final keys = [...order.where(secs.containsKey), ...secs.keys.where((k) => !order.contains(k))];
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+            // v0.3.6: परिचय अपने डिब्बे में
+            InfoBox(
+              tone: C.notes,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(info.name('hi'), style: h2),
+                if (st.lang == 'en') Text(info.name('en'), style: small),
+                const SizedBox(height: 6),
+                if (info.basis != null) Text(info.basis!, style: small),
+                const SizedBox(height: 6),
+                Text(s.f('info_checked', {'d': info.checked}), style: tiny),
+                if (st.lang == 'en') ...[const SizedBox(height: 4), Text(s.t('info_hindi_only'), style: tiny)],
+              ]),
+            ),
+            const SizedBox(height: 12),
+            for (final k in keys)
+              _Section(
+                id: k,
+                title: s.has('sec_$k') ? s.t('sec_$k') : _human(k),
+                node: secs[k],
+                speaking: _speaking == k,
+                onSpeak: () => _speak(k, '${s.t('sec_$k')}. ${flatten(secs[k], s)}'),
+              ),
+            if (info.conflicts.isNotEmpty)
+              _Section(id: 'conflicts', title: s.t('sec_conflicts'), node: info.conflicts, speaking: false, onSpeak: null),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+String _human(String k) => k.replaceAll('_', ' ');
+
+bool _isSecondary(Object? n) => n is Map && n['secondary'] == true;
+
+/// पढ़कर सुनाने के लिए सादा पाठ
+String flatten(Object? n, S s) {
+  if (n == null) return '';
+  if (n is String) return n;
+  if (n is num || n is bool) return '$n';
+  if (n is List) return n.map((e) => flatten(e, s)).where((e) => e.isNotEmpty).join('। ');
+  if (n is Map) {
+    if (n.containsKey('value')) return flatten(n['value'], s);
+    return n.entries
+        .where((e) => !const {'source_url', 'secondary', 'note', 'checked'}.contains(e.key))
+        .map((e) => '${s.has('ik_${e.key}') ? s.t('ik_${e.key}') : _human('${e.key}')}: ${flatten(e.value, s)}')
+        .join('। ');
+  }
+  return '$n';
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.id, required this.title, required this.node, required this.speaking, required this.onSpeak});
+  final String id, title;
+  final Object? node;
+  final bool speaking;
+  final VoidCallback? onSpeak;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: C.card,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: C.line)),
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: PageStorageKey(id),
+            tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            iconColor: C.notes,
+            collapsedIconColor: C.muted,
+            title: Row(children: [
+              Expanded(child: Text(title, style: h3)),
+              if (onSpeak != null)
+                IconButton(
+                  tooltip: s.t('listen'),
+                  onPressed: onSpeak,
+                  icon: Icon(speaking ? Icons.stop_circle_rounded : Icons.volume_up_rounded, color: speaking ? C.yellow : C.notes),
+                ),
+            ]),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [_NodeView(node: node, depth: 0)],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// info.json का कोई भी मान (पाठ / सूची / map) — स्रोत-लिंक और "secondary" बिल्ले के साथ
+class _NodeView extends StatelessWidget {
+  const _NodeView({required this.node, required this.depth});
+  final Object? node;
+  final int depth;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final n = node;
+    if (n == null) return const SizedBox();
+    if (n is String || n is num || n is bool) {
+      return Text('$n', style: const TextStyle(fontSize: 15, height: 1.5, color: C.text));
+    }
+    if (n is List) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final e in n)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: e is Map
+                ? Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.line)),
+                    child: _NodeView(node: e, depth: depth + 1),
+                  )
+                : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Padding(padding: EdgeInsets.only(top: 8, right: 8), child: Icon(Icons.circle, size: 5, color: C.notes)),
+                    Expanded(child: _NodeView(node: e, depth: depth + 1)),
+                  ]),
+          ),
+      ]);
+    }
+    if (n is Map) {
+      // पत्ती: {value, source_url, secondary, note}
+      if (n.containsKey('value') || n.containsKey('source_url')) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (n.containsKey('value')) _NodeView(node: n['value'], depth: depth + 1),
+          if (n['note'] != null) ...[
+            const SizedBox(height: 6),
+            Text('${s.t('note')}: ${n['note']}', style: small),
+          ],
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            if (_isSecondary(n)) const SecondaryTag(),
+            if (n['source_url'] is String)
+              InkWell(
+                onTap: () => openLink(context, n['source_url'] as String),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text('${s.t('source')} ↗', style: const TextStyle(fontSize: 12.5, color: C.blue, fontWeight: FontWeight.w700)),
+                ),
+              ),
+          ]),
+        ]);
+      }
+      // छोटी पंक्ति (जैसे अंक-खाँचा {समय, अंक}): एक लाइन में
+      if (n.values.every((v) => v is String || v is num || v is bool) && n.length <= 5) {
+        return Text.rich(TextSpan(children: [
+          for (final (i, e) in n.entries.indexed) ...[
+            if (i > 0) const TextSpan(text: '  ·  ', style: TextStyle(color: C.faint)),
+            TextSpan(text: '${s.has('ik_${e.key}') ? s.t('ik_${e.key}') : _human('${e.key}')}: ', style: const TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
+            TextSpan(text: '${e.value}'),
+          ],
+        ]), style: const TextStyle(fontSize: 14.5, height: 1.45, color: C.text));
+      }
+      // समूह: हर उप-key शीर्षक के साथ
+      final entries = n.entries.where((e) => e.key != 'checked').toList();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final e in entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.has('ik_${e.key}') ? s.t('ik_${e.key}') : _human('${e.key}'),
+                  style: TextStyle(fontSize: depth == 0 ? 15 : 13.5, fontWeight: FontWeight.w800, color: depth == 0 ? C.notes : C.muted)),
+              const SizedBox(height: 4),
+              _NodeView(node: e.value, depth: depth + 1),
+            ]),
+          ),
+      ]);
+    }
+    return Text('$n');
+  }
+}

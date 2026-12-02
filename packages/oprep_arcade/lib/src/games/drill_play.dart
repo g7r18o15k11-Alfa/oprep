@@ -1,0 +1,2526 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:oprep_avatar/oprep_avatar.dart' show WarriorAvatar;
+
+import '../audio/game_music.dart';
+import '../audio/music_synth.dart';
+import '../audio/sfx_synth.dart';
+import '../core/hooks.dart';
+import '../drill/drill.dart';
+import '../drill/engine.dart';
+import '../drill/match.dart';
+import '../drill/numpad.dart';
+import '../drill/pace.dart';
+import '../ui/common.dart';
+import '../ui/confetti.dart';
+import '../ui/env.dart';
+import '../ui/fx.dart';
+import '../ui/theme.dart';
+import '../strings.dart';
+import '../wordrain/rain_course.dart';
+import 'drill_scenes.dart';
+import 'drill_widgets.dart';
+import 'monster_painter.dart';
+import 'rule_book.dart';
+
+/// Where an item's time limit comes from.
+enum DrillTimerMode {
+  /// Recall drill: short, tightening with the adaptive tier.
+  fact,
+
+  /// Exam-type MCQ: the exam's pace × qtype multiplier × speed level.
+  exam,
+
+  /// Word/answer rain: the falling time (8 s → 5 s, adapting ±10 %).
+  fall,
+}
+
+/// One play configuration (shared by Fast-Fire, शब्द-बारिश, गणित-बारिश and game-mode practice).
+class DrillPlayConfig {
+  const DrillPlayConfig({
+    required this.recordKey,
+    required this.title,
+    this.subtitle,
+    this.skin = DrillSkin.rain,
+    this.numpad = false,
+    this.roundSize = DrillRules.roundSize,
+    this.shields = DrillRules.shields,
+    this.timer = DrillTimerMode.fact,
+    this.speed = SpeedLevel.exam,
+    this.fallLevel = 0,
+    this.speedKey,
+    this.stageResult,
+    this.openNext,
+    this.nextTitle,
+    this.matchBoard = true,
+    this.powerUps = true,
+    this.lessons = const [],
+    this.accent = AC.lime,
+    this.speakOnCorrect = false,
+    this.play,
+    this.musicStyle,
+    this.fixedSeconds,
+  });
+
+  /// v0.3.8 (निदेशक): हर प्रश्न का तय समय (MCQ-अभ्यास = 30 s) — परीक्षा-गति/रफ़्तार-स्तर नहीं। null = पुराना नियम।
+  final double? fixedSeconds;
+
+  /// v0.3.4: what the recording intro calls this game (default: the game's own name).
+  final ArcadePlayInfo? play;
+
+  /// v0.3.4: background-music style (default by skin).
+  final MusicStyle? musicStyle;
+
+  /// Records are stored under this key (`ff.<key>`).
+  final String recordKey;
+  final String title;
+  final String? subtitle;
+
+  /// Preferred skin (long/complex items still switch to the arena / match board).
+  final DrillSkin skin;
+  final bool numpad;
+
+  /// Items per round (0 = until the rocket's clock runs out).
+  final int roundSize;
+
+  /// Shields inside one round (null = none).
+  final int? shields;
+  final DrillTimerMode timer;
+  final SpeedLevel speed;
+
+  /// Starting fall speed for rain levels (level index).
+  final int fallLevel;
+
+  /// v0.3.2: falling games remember the student's 🐢/सामान्य/⚡ choice under this game key (null = no chip).
+  final String? speedKey;
+
+  /// v0.3.2 stages: decides (and stores) what the finished round unlocks; null = not a stage game.
+  final StageOutcome Function(DrillRun run)? stageResult;
+
+  /// Opens the next stage/level ("अगला गेम →"; also called by itself after "लेवल अप!" on [StageOutcome.autoNext]).
+  final void Function(BuildContext context)? openNext;
+
+  /// e.g. "2.3" — shown in the level-up banner and on the button.
+  final String? nextTitle;
+  final bool matchBoard;
+  final bool powerUps;
+
+  /// Rule-book pages shown from the pause menu.
+  final List<RainLesson> lessons;
+  final Color accent;
+
+  /// Speak `DrillItem.speak` (the full sentence) after a right answer, then "सही!".
+  final bool speakOnCorrect;
+}
+
+/// Golden-test hooks: freeze one moment of play.
+class DrillDebug {
+  const DrillDebug({
+    required this.item,
+    this.phase = 'ask',
+    this.t = 0.4,
+    this.picked,
+    this.typed = '',
+    this.run,
+    this.matchOrder,
+    this.matchChecked = false,
+    this.km = 0,
+    this.escaped = 0,
+    this.fxAt,
+    this.placed = const [],
+    this.stage,
+    this.studyFirst,
+  });
+  final DrillItem item;
+
+  /// Result screen (phase `over`): stage outcome ("अगला गेम", "लेवल अप!") and the "पहले ये याद कर लें" card.
+  final StageOutcome? stage;
+  final StudyFirst? studyFirst;
+
+  /// Sentence-builder: tiles already placed (indexes into the shuffled tiles). Phase `hint`
+  /// shows the 3-second "शब्द क्रम से चुनो" card.
+  final List<int> placed;
+
+  /// ask | right | wrong | over | paused | hint
+  final String phase;
+  final double t;
+  final int? picked;
+  final String typed;
+  final DrillRun? run;
+  final List<int>? matchOrder;
+  final bool matchChecked;
+  final double km;
+  final int escaped;
+
+  /// Draw a frozen particle burst here (relative 0..1 of the screen).
+  final Alignment? fxAt;
+}
+
+enum _Phase { loading, ask, right, wrong, over }
+
+/// The play core: one round of items in the chosen skin, with streaks, shields, power-ups,
+/// the redemption round and the result card.
+class DrillPlayPage extends StatefulWidget {
+  const DrillPlayPage({super.key, required this.env, required this.source, required this.config, this.onRoundEnd, this.debug});
+  final ArcadeEnv env;
+  final DrillSource source;
+  final DrillPlayConfig config;
+
+  /// Called once per finished first-pass round (stars, unlocks…).
+  final void Function(DrillRun run)? onRoundEnd;
+  final DrillDebug? debug;
+
+  @override
+  State<DrillPlayPage> createState() => DrillPlayPageState();
+}
+
+class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMixin {
+  ArcadeEnv get env => widget.env;
+  DrillPlayConfig get cfg => widget.config;
+
+  late DrillRun _run = _newRun();
+  DrillRun? _mainRun;
+  bool _redeeming = false;
+  final List<DrillItem> _queue = [];
+  DrillItem? _it;
+  DrillSkin _skin = DrillSkin.rain;
+  double _limit = 8;
+  _Phase _phase = _Phase.loading;
+  int? _picked;
+  NumPadInput? _pad;
+  MatchBoard? _board;
+  List<bool>? _matchResults;
+  int? _matchSel;
+  final Set<int> _hidden = {};
+  bool _frozen = false;
+  bool _paused = false;
+  bool _ruleBook = false;
+  String? _banner;
+  String? _praise;
+  int _bannerTier = 0;
+  int _wrongShake = 0;
+  StageOutcome _stage = StageOutcome.stay;
+  bool _levelUp = false;
+  Timer? _autoNext;
+  StudyFirst? _studyFirst;
+  final Set<String> _decks = {};
+  late RainSpeed _rainSpeed = cfg.speedKey == null ? RainSpeed.normal : FallRules.read(env.progress.best, cfg.speedKey!);
+  late final FallSpeed _fall = FallSpeed.forLevel(cfg.fallLevel, speed: _rainSpeed);
+  bool get _speedChip => cfg.timer == DrillTimerMode.fall && cfg.speedKey != null;
+
+  /// Speed chip: remembered per game; applies from the next item (the current one keeps its limit).
+  void _setSpeed(RainSpeed sp) {
+    if (sp == _rainSpeed) return;
+    setState(() => _rainSpeed = sp);
+    _fall.rebase(sp, stage: cfg.fallLevel);
+    FallRules.write(env.progress.best, cfg.speedKey!, sp);
+    env.commit();
+  }
+
+  double _km = 0;
+  int _rocketMs = DrillRules.rocketSeconds * 1000;
+  Timer? _next;
+  Timer? _rocketTimer;
+  (bool, bool) _records = (false, false);
+  int _masteredNow = 0;
+  int _monsterKind = 0;
+  bool _fetching = false;
+  bool _exhausted = false;
+
+  // sentence-builder (type b)
+  List<String> _bTiles = const [];
+  final List<int> _bPlaced = [];
+  int _bWrongAt = -1;
+  bool _hintOn = false;
+  Timer? _hintTimer;
+  DrillSkin? _lastSkin;
+  late final AnimationController _hintAnim = AnimationController(vsync: this, duration: FeelTimings.builderHint, animationBehavior: AnimationBehavior.preserve);
+
+  late final AnimationController _clock = AnimationController(vsync: this, animationBehavior: AnimationBehavior.preserve);
+  late final AnimationController _fx = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  late final AnimationController _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+
+  /// v0.3.8 (निदेशक): MCQ के पीछे हल्की चलती पृष्ठभूमि (हल्के-इफ़ेक्ट / कम-हलचल में स्थिर)
+  late final AnimationController _bg = AnimationController(vsync: this, duration: const Duration(seconds: 16));
+  late final FxController _fxc = FxController(lite: env.hooks.liteEffects);
+  final _stackKey = GlobalKey();
+
+  bool get _reduce => env.reduceMotion || (widget.debug == null && MediaQuery.maybeDisableAnimationsOf(context) == true);
+  bool get _rocket => cfg.skin == DrillSkin.rocket;
+  bool get _wave => cfg.skin == DrillSkin.wave;
+
+  DrillRun _newRun() => DrillRun(roundSize: _rocketish ? 0 : cfg.roundSize, shields: _rocketish ? null : cfg.shields);
+  bool get _rocketish => widget.config.skin == DrillSkin.rocket;
+
+  @override
+  void initState() {
+    super.initState();
+    _fxc.attach(this);
+    _clock.addStatusListener((st) {
+      if (st == AnimationStatus.completed && _phase == _Phase.ask) _timeout();
+    });
+    final d = widget.debug;
+    if (d != null) {
+      _setupDebug(d);
+      return;
+    }
+    if (!env.reduceMotion) _idle.repeat();
+    if (!env.reduceMotion && !env.hooks.liteEffects) _bg.repeat();
+    env.hooks.record.pauseRequests?.addListener(_hostPause);
+    _clock.addListener(_tickMusic);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  // ------------------------------------------------------------------ v0.3.4 recording + music
+
+  ArcadePlayInfo get _info =>
+      cfg.play ??
+      ArcadePlayInfo(gameId: env.gameId, titleHi: const ArcadeStrings('hi').t('g.${env.gameId}'), titleEn: const ArcadeStrings('en').t('g.${env.gameId}'));
+
+  MusicStyle get _style =>
+      cfg.musicStyle ??
+      switch (cfg.skin) {
+        DrillSkin.rocket || DrillSkin.wave => MusicStyle.chase,
+        DrillSkin.builder || DrillSkin.arena || DrillSkin.match => MusicStyle.puzzle,
+        _ => cfg.numpad ? MusicStyle.chase : MusicStyle.race,
+      };
+
+  bool _beforePlayDone = false;
+
+  /// The host's recorder bar asked to pause / resume → the game follows (timers, falling options).
+  void _hostPause() {
+    final want = env.hooks.record.pauseRequests?.value ?? false;
+    if (!mounted) return;
+    if (want && !_paused) {
+      _pause(fromHost: true);
+    } else if (!want && _paused) {
+      _resume(fromHost: true);
+    }
+  }
+
+  int _musicLevel = 0;
+  void _tickMusic() {
+    final m = env.hooks.music;
+    if (m == null || _phase != _Phase.ask) return;
+    final l = GameMusic.levelFor(streak: _run.streak, timeUsed: _clock.value);
+    if (l != _musicLevel) {
+      _musicLevel = l;
+      m.setIntensity(l);
+    }
+  }
+
+  void _musicFor(int level) {
+    _musicLevel = level;
+    env.hooks.music?.setIntensity(level);
+  }
+
+  void _setupDebug(DrillDebug d) {
+    if (d.run != null) _run = d.run!;
+    if (d.stage != null) {
+      _stage = d.stage!;
+      _levelUp = d.stage == StageOutcome.autoNext;
+    }
+    _studyFirst = d.studyFirst;
+    _km = d.km;
+    _run.shieldsLeft = (_run.shieldsLeft ?? 0) - d.escaped;
+    _present(d.item, start: false);
+    _clock.value = d.t;
+    if (_pad != null) {
+      for (final ch in d.typed.split('')) {
+        if (ch.isNotEmpty) _pad!.type(int.parse(ch));
+      }
+    }
+    if (d.matchOrder != null && _board != null) {
+      _board!.order
+        ..clear()
+        ..addAll(d.matchOrder!);
+      if (d.matchChecked) _matchResults = _board!.check();
+    }
+    _picked = d.picked;
+    _phase = switch (d.phase) {
+      'right' => _Phase.right,
+      'wrong' => _Phase.wrong,
+      'over' => _Phase.over,
+      _ => _Phase.ask,
+    };
+    _paused = d.phase == 'paused';
+    if (_skin == DrillSkin.builder) {
+      _bPlaced
+        ..clear()
+        ..addAll(d.placed);
+      _hintOn = d.phase == 'hint';
+      if (_hintOn) _hintAnim.value = 0.55;
+      if (d.phase == 'wrong') {
+        final spec = d.item.order!;
+        final words = [for (final i in _bPlaced) _bTiles[i]];
+        _bWrongAt = spec.firstWrong(words);
+      }
+    }
+    if (_phase == _Phase.right) {
+      _fx.value = 1;
+      final st = _run.streak;
+      if (st >= 2) {
+        _banner = env.s.f('ff.streak', {'n': st, 'b': DrillRules.streakBonus(st)});
+        _praise = env.s.t(DrillRules.praiseKey(st));
+        _bannerTier = DrillRules.effectTier(st);
+      }
+    }
+    if (d.fxAt != null) {
+      _fxc.frozen = const Duration(milliseconds: 260);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+        if (box == null || !mounted) return;
+        final p = d.fxAt!.alongSize(box.size);
+        _fxc.burst(p, AC.lime, big: true, seed: 4);
+        _fxc.pop(p + const Offset(0, -30), '+${DrillRules.points(elapsedSec: 2, limitSec: _limit) + DrillRules.streakBonus(_run.streak)}', AC.yellow);
+        _fxc.frozen = const Duration(milliseconds: 270);
+        _fxc.now = _fxc.frozen!;
+        setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    env.hooks.record.pauseRequests?.removeListener(_hostPause);
+    env.hooks.music?.stop();
+    unawaited(env.hush());
+    if (widget.debug == null) env.hooks.record.onPlayLeave?.call();
+    _next?.cancel();
+    _rocketTimer?.cancel();
+    _clock.dispose();
+    _fx.dispose();
+    _idle.dispose();
+    _bg.dispose();
+    _hintTimer?.cancel();
+    _autoNext?.cancel();
+    _hintAnim.dispose();
+    _fxc.dispose();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------------------ flow
+
+  Future<void> _start() async {
+    // v0.3.4: popup / customise sheet / consent / intro — before the first item (the round has not begun yet)
+    final before = env.hooks.record.beforePlay;
+    if (before != null) {
+      try {
+        await before(context, _info);
+      } catch (_) {}
+      if (!mounted) return;
+    }
+    _beforePlayDone = true;
+    // v0.3.7: the recording sheet's "कितने प्रश्न? 10 · 20 · कस्टम" — this round only, never more than the set
+    final want = env.hooks.record.questionCount?.value;
+    final max = _info.maxCount;
+    if (want != null && max != null && max > 0 && !_rocketish && !_redeeming && _run.answered == 0) {
+      _run = DrillRun(roundSize: want.clamp(1, max), shields: cfg.shields);
+    }
+    unawaited(env.hooks.music?.start(_style));
+    _musicLevel = 0;
+    // the host may have paused while the intro ran
+    if (env.hooks.record.pauseRequests?.value == true && !_paused) _pause(fromHost: true);
+    if (_rocket) {
+      _rocketTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        if (_paused || _phase == _Phase.over || !mounted) return;
+        setState(() => _rocketMs -= 250);
+        if (_rocketMs <= 0) _endRound();
+      });
+    }
+    await _advance();
+  }
+
+  Future<void> _fetch() async {
+    if (_fetching || _exhausted) return;
+    _fetching = true;
+    try {
+      final tier = _run.inEasyFinish ? 1 : _run.tier.tier;
+      final got = await widget.source.items(count: 4, lang: env.lang, rnd: env.rnd, tier: tier);
+      final ok = got.where((i) => i.isValid && (!cfg.numpad || i.numericAnswer != null)).toList();
+      if (ok.isEmpty) _exhausted = true;
+      _queue.addAll(ok);
+    } catch (_) {
+      _exhausted = true;
+    }
+    _fetching = false;
+  }
+
+  Future<void> _advance() async {
+    if (!mounted) return;
+    // पिछले प्रश्न की आवाज़ (🔊 प्रश्न सुनें / सही वाक्य) अगले प्रश्न पर न चलती रहे
+    unawaited(env.hush());
+    if (_run.over || (_rocket && _rocketMs <= 0)) {
+      _endRound();
+      return;
+    }
+    if (_queue.isEmpty && !_redeeming) await _fetch();
+    if (!mounted) return;
+    if (_queue.isEmpty) {
+      _endRound();
+      return;
+    }
+    final it = _queue.removeAt(0);
+    if (!_redeeming && _queue.length < 2) unawaited(_fetch());
+    setState(() => _present(it));
+  }
+
+  double _limitFor(DrillItem it) {
+    if (it.order != null) {
+      // per-word time scaled by the fall speed (15 s = 1×), never less than the fall time itself
+      return math.max(
+        _fall.seconds,
+        (it.order!.tiles.length * FeelTimings.builderPerWord + FeelTimings.builderBase) * (_fall.seconds / FallRules.baseFor(RainSpeed.normal)),
+      );
+    }
+    if (cfg.fixedSeconds != null && it.kind == DrillKind.exam) return cfg.fixedSeconds!;
+    final pace = env.hooks.examPace;
+    if (it.kind == DrillKind.exam && pace != null) {
+      return DrillTiming.examSeconds(pace, qtype: it.qtype, speed: cfg.speed, times: env.hooks.qtypeTimes);
+    }
+    return switch (cfg.timer) {
+      DrillTimerMode.fall => _fall.seconds + (cfg.numpad ? 2 : 0),
+      _ => DrillTiming.factSeconds(1 + (_run.tier.tier - 1) * 3, numpad: cfg.numpad),
+    };
+  }
+
+  // ------------------------------------------------------------------ v0.3.7 question language (हिं / EN)
+
+  /// The language the student switched to in this game (null = the app's language).
+  String? _qLang;
+
+  DrillItem _inLang(DrillItem it) {
+    final want = _qLang;
+    if (want == null || it.lang == null || it.lang == want || it.alt == null) return it;
+    return it.alt!() ?? it;
+  }
+
+  String get _itLang => _it?.lang ?? env.lang;
+
+  void _switchLang() {
+    final it = _it;
+    final other = it?.alt?.call();
+    if (it == null || other == null) return;
+    unawaited(env.hush());
+    setState(() {
+      _qLang = other.lang;
+      _it = other;
+      if (_skin == DrillSkin.match && other.match != null && _phase == _Phase.ask) {
+        _board = MatchBoard(other.match!, rnd: env.rnd);
+        _matchResults = null;
+        _matchSel = null;
+      }
+    });
+  }
+
+  void _present(DrillItem item, {bool start = true}) {
+    final it = _inLang(item);
+    _it = it;
+    if (it.deckId != null) _decks.add(it.deckId!);
+    _skin = cfg.numpad ? cfg.skin : DrillRules.skinFor(it, cfg.skin, matchBoard: cfg.matchBoard);
+    if (_skin == DrillSkin.match && cfg.skin != DrillSkin.rain && cfg.skin != DrillSkin.arena) _skin = DrillSkin.match;
+    _limit = _limitFor(it);
+    _picked = null;
+    _hidden.clear();
+    _frozen = false;
+    _pad = cfg.numpad ? NumPadInput(it.numericAnswer ?? 0) : null;
+    _board = _skin == DrillSkin.match ? MatchBoard(it.match!, rnd: env.rnd) : null;
+    _matchResults = null;
+    _matchSel = null;
+    _phase = _Phase.ask;
+    _monsterKind = (_run.answered + (_redeeming ? 1 : 0)) % 3;
+    if (start && widget.debug == null) _musicFor(GameMusic.levelFor(streak: _run.streak, timeUsed: 0));
+    _fx.value = 0;
+    _clock.duration = Duration(milliseconds: (_limit * 1000).round());
+    var hint = false;
+    if (_skin == DrillSkin.builder) {
+      final spec = it.order!;
+      _bTiles = [...spec.tiles];
+      for (var k = 0; k < 20; k++) {
+        _bTiles.shuffle(env.rnd);
+        if (!spec.accepts(_bTiles)) break;
+      }
+      _bPlaced.clear();
+      _bWrongAt = -1;
+      // the 3-second "शब्द क्रम से चुनो" card before every type-b round
+      hint = _lastSkin != DrillSkin.builder || _run.answered == 0;
+    }
+    _lastSkin = _skin;
+    if (hint) {
+      _hintOn = true;
+      _clock.value = 0;
+      if (start) {
+        _hintAnim.forward(from: 0);
+        _hintTimer?.cancel();
+        _hintTimer = Timer(FeelTimings.builderHint, _endHint);
+      }
+      return;
+    }
+    if (start && !_paused) {
+      _clock.forward(from: 0);
+    } else {
+      _clock.value = 0;
+    }
+  }
+
+  void _endHint() {
+    if (!mounted || !_hintOn) return;
+    setState(() => _hintOn = false);
+    if (!_paused) _clock.forward(from: 0);
+  }
+
+  // ------------------------------------------------------------------ sentence builder
+
+  void _placeTile(int k, [Offset? at]) {
+    if (_phase != _Phase.ask || _paused || _hintOn || _bPlaced.contains(k)) return;
+    env.sfx(Sfx.tap);
+    setState(() => _bPlaced.add(k));
+    if (_bPlaced.length == _bTiles.length) {
+      final words = [for (final i in _bPlaced) _bTiles[i]];
+      final spec = _it!.order!;
+      final ok = spec.accepts(words);
+      if (!ok) _bWrongAt = spec.firstWrong(words);
+      _judge(ok ? _it!.correctIndex : -1, at: at, typed: spec.display(words));
+    }
+  }
+
+  void _unplace(int slot) {
+    if (_phase != _Phase.ask || _paused || slot >= _bPlaced.length) return;
+    env.sfx(Sfx.tap);
+    setState(() => _bPlaced.removeAt(slot));
+  }
+
+  int get _ms => (_clock.value * _limit * 1000).round();
+
+  void _timeout() {
+    if (_phase != _Phase.ask) return;
+    if (_skin == DrillSkin.match) {
+      _checkMatch(timedOut: true);
+      return;
+    }
+    _judge(null);
+  }
+
+  void _tap(int k, [Offset? at]) {
+    if (_phase != _Phase.ask || _paused) return;
+    _judge(k, at: at);
+  }
+
+  void _digit(int d) {
+    if (_phase != _Phase.ask || _paused || _pad == null) return;
+    env.sfx(Sfx.tap);
+    final st = _pad!.type(d);
+    setState(() {});
+    if (st == NumPadStatus.correct) _judge(_it!.correctIndex, at: null, typed: _pad!.typed);
+    if (st == NumPadStatus.wrong) _judge(-1, typed: _pad!.typed);
+  }
+
+  Offset? _local(Offset? global) {
+    if (global == null) return null;
+    final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    return box?.globalToLocal(global);
+  }
+
+  void _judge(int? k, {Offset? at, String? typed}) {
+    final it = _it!;
+    _clock.stop();
+    final ms = _ms;
+    final ok = k != null && k == it.correctIndex;
+    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, chosenIndex: k == null || k < 0 ? null : k, skinUsed: _skin);
+    _report(it, ok, ms, chosen: typed ?? (k == null || k < 0 ? null : it.options[k]));
+    if (cfg.timer == DrillTimerMode.fall) _fall.record(ok);
+    if (ok && _speedChip && _rainSpeed == RainSpeed.fast) _run.score += FallRules.fastBonus;
+    setState(() {
+      _picked = k;
+      _phase = ok ? _Phase.right : _Phase.wrong;
+    });
+    if (ok) {
+      _reward(a, _local(at));
+    } else {
+      _miss(a);
+    }
+  }
+
+  void _report(DrillItem it, bool ok, int ms, {String? chosen, int? pairsRight, int? pairsTotal}) {
+    env.hooks.onQuestionResult?.call(_run.results.last);
+    if (ok) {
+      env.correct++;
+    } else {
+      env.wrong++;
+      if (!_redeeming) env.mistake(it, chosen: chosen, ms: ms);
+    }
+    if (MasteryRules.record(env.progress, it.id, correct: ok, fast: MasteryRules.isFast(ms, _limit))) {
+      _masteredNow++;
+      env.hooks.onMastered?.call(
+        ArcadeMastered(gameId: env.gameId, itemId: it.id, prompt: it.prompt, answer: it.answer, subject: it.subject, deckId: it.deckId, ref: it.ref),
+      );
+    }
+  }
+
+  void _reward(DrillAnswer a, Offset? at) {
+    final tier = DrillRules.effectTier(a.streak);
+    env.thump(tier, milestone: a.milestone);
+    if (DrillRules.claps(a.streak)) env.sfx(Sfx.clap);
+    if (_wave) env.sfx(Sfx.orb);
+    if (_rocket) {
+      env.sfx(Sfx.boost);
+      _km += 5 + a.streak.clamp(0, 10).toDouble();
+    }
+    final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final size = box?.size ?? const Size(360, 640);
+    final p = at ?? Offset(size.width / 2, size.height * (_wave ? 0.32 : 0.42));
+    _fxc.burst(p, const [AC.lime, AC.yellow, AC.orange, AC.pink, AC.purple][tier], big: a.milestone, seed: _run.answered);
+    _fxc.pop(p + const Offset(0, -26), '+${a.total}', AC.yellow);
+    _praise = env.s.t(DrillRules.praiseKey(a.streak));
+    _banner = a.streak >= 2 ? env.s.f('ff.streak', {'n': a.streak, 'b': a.bonus}) : null;
+    _bannerTier = tier;
+    _fx.forward(from: 0);
+    final waits = <Future<void>>[Future<void>.delayed(FeelTimings.nextAfterCorrect)];
+    final it = _it!;
+    if (cfg.speakOnCorrect && it.speak != null && env.hooks.speak != null && env.soundOn) {
+      waits.add(
+        () async {
+          await env.say(it.speak!, it.speakLang ?? speechLang(it.lang ?? env.lang));
+          if (!mounted || _phase != _Phase.right || _it != it) return;
+          await env.say(env.s.t('ff.spokenCorrect'), speechLang(env.lang));
+        }().timeout(const Duration(seconds: 7), onTimeout: () {}),
+      );
+    }
+    Future.wait(waits).then((_) {
+      if (!mounted || _phase != _Phase.right) return;
+      _goNext();
+    });
+  }
+
+  void _miss(DrillAnswer a) {
+    env.buzz();
+    _musicFor(0);
+    _banner = null;
+    _praise = null;
+    _wrongShake++;
+    _fx.forward(from: 0);
+    final extra = (_it!.explanation?.length ?? 0) > 60 ? 900 : 0;
+    _next = Timer(FeelTimings.nextAfterWrong + Duration(milliseconds: extra), _goNext);
+  }
+
+  void _goNext() {
+    if (!mounted || _paused) return;
+    _advance();
+  }
+
+  // ------------------------------------------------------------------ match
+
+  void _swap(int a, int b) {
+    if (_phase != _Phase.ask || _board == null) return;
+    env.sfx(Sfx.snap);
+    setState(() {
+      _board!.swap(a, b);
+      _matchSel = null;
+    });
+  }
+
+  void _select(int slot) {
+    if (_phase != _Phase.ask) return;
+    if (_matchSel == null) {
+      setState(() => _matchSel = slot);
+    } else if (_matchSel == slot) {
+      setState(() => _matchSel = null);
+    } else {
+      _swap(_matchSel!, slot);
+    }
+  }
+
+  void _checkMatch({bool timedOut = false}) {
+    if (_phase != _Phase.ask || _board == null) return;
+    final it = _it!;
+    _clock.stop();
+    final ms = _ms;
+    final res = _board!.check();
+    final right = res.where((r) => r).length;
+    final ok = !timedOut && right == res.length;
+    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, matchRight: right, matchTotal: res.length, skinUsed: DrillSkin.match);
+    _report(it, ok, ms, chosen: timedOut ? null : '$right/${res.length}', pairsRight: right, pairsTotal: res.length);
+    env.sfx(Sfx.snap);
+    setState(() {
+      _matchResults = res;
+      _phase = ok ? _Phase.right : _Phase.wrong;
+    });
+    if (ok) {
+      _reward(a, null);
+    } else {
+      env.buzz();
+      _banner = null;
+      // the correct pairs slide into place so the student sees the answer
+      _next = Timer(const Duration(milliseconds: 900), () {
+        if (!mounted) return;
+        setState(() {
+          final solved = _board!.solvedOrder;
+          _board!.order
+            ..clear()
+            ..addAll(solved);
+          _matchResults = List.filled(res.length, true);
+        });
+        _next = Timer(const Duration(milliseconds: 2200), _goNext);
+      });
+    }
+  }
+
+  // ------------------------------------------------------------------ power-ups
+
+  Future<void> _usePowerUp(PowerUp p) async {
+    if (_phase != _Phase.ask || !_run.canUsePowerUp()) return;
+    final ok = await (env.hooks.onUsePowerUp?.call(p) ?? Future.value(false));
+    if (!ok || !mounted || _phase != _Phase.ask) return;
+    setState(() {
+      _run.powerUpsUsed++;
+      switch (p) {
+        case PowerUp.fiftyFifty:
+          if (_it!.order != null) return;
+          final wrong = [
+            for (var i = 0; i < _it!.options.length; i++)
+              if (i != _it!.correctIndex) i,
+          ]..shuffle(env.rnd);
+          _hidden.addAll(wrong.take(math.min(2, wrong.length - 1)));
+        case PowerUp.timeFreeze:
+          _frozen = true;
+          _clock.stop();
+        case PowerUp.comboShield:
+          _run.comboShieldArmed = true;
+      }
+    });
+    env.sfx(Sfx.orb);
+  }
+
+  // ------------------------------------------------------------------ round end
+
+  void _endRound() {
+    if (_phase == _Phase.over) return;
+    _clock.stop();
+    _next?.cancel();
+    _rocketTimer?.cancel();
+    env.hooks.music?.stop();
+    final hadBest = (env.progress.best[DrillRecords.scoreKey(cfg.recordKey)] ?? 0) > 0;
+    if (!_redeeming) {
+      _records = DrillRecords.save(env.progress, cfg.recordKey, _run);
+      env.score = math.max(env.score, _run.score);
+      env.commit();
+      widget.onRoundEnd?.call(_run);
+      _mainRun = _run;
+      // "पहले ये याद कर लें" — weak round from an Essential Kit deck (or a maths generator with a matching deck)
+      final q = StudyFirstQuery(sourceId: widget.source.id, deckIds: {..._decks}, accuracy: _run.accuracy, timeouts: _run.timeouts, answered: _run.answered);
+      env.hooks.onRoundEnd?.call(q);
+      _studyFirst = StudyFirstRules.weak(_run) ? env.hooks.studyFirst?.call(q) : null;
+      // stages: unlock / auto level-up
+      _stage = cfg.stageResult?.call(_run) ?? StageOutcome.stay;
+      if (_stage == StageOutcome.autoNext && cfg.openNext != null) {
+        _levelUp = true;
+        _autoNext = Timer(const Duration(milliseconds: 1800), () {
+          if (mounted && _levelUp) cfg.openNext!(context);
+        });
+      }
+    } else {
+      env.commit();
+    }
+    env.sfx(_run.accuracy >= 0.8 ? Sfx.fanfare : Sfx.clap);
+    setState(() => _phase = _Phase.over);
+    if (!_redeeming && widget.debug == null) {
+      env.hooks.record.onPlayEnd?.call(
+        ArcadePlaySummary(
+          info: _info,
+          points: _run.score,
+          correct: _run.correct,
+          answered: _run.answered,
+          seconds: (_run.totalMs / 1000).round(),
+          bestStreak: _run.bestStreak,
+          newBest: hadBest && _records.$1,
+          levelUp: _stage != StageOutcome.stay,
+        ),
+      );
+    }
+  }
+
+  void _redeem() {
+    final mistakes = [...?_mainRun?.mistakes];
+    if (mistakes.isEmpty) return;
+    _redeeming = true;
+    _queue
+      ..clear()
+      ..addAll(mistakes);
+    setState(() => _run = DrillRun(roundSize: mistakes.length, shields: null, redemption: true));
+    _advance();
+  }
+
+  void _replay() {
+    _autoNext?.cancel();
+    _levelUp = false;
+    _redeeming = false;
+    _mainRun = null;
+    _queue.clear();
+    _exhausted = false;
+    _km = 0;
+    _rocketMs = DrillRules.rocketSeconds * 1000;
+    _masteredNow = 0;
+    setState(() => _run = _newRun());
+    _start();
+  }
+
+  void _pause({bool fromHost = false}) {
+    if (_phase == _Phase.over || _paused) return;
+    _clock.stop();
+    _hintTimer?.cancel();
+    env.clock.pause();
+    env.hooks.music?.pause();
+    unawaited(env.hush());
+    setState(() => _paused = true);
+    if (!fromHost) env.hooks.record.onGamePause?.call(true);
+  }
+
+  void _resume({bool fromHost = false}) {
+    if (!_paused) return;
+    env.clock.start();
+    env.hooks.music?.resume();
+    if (!fromHost) env.hooks.record.onGamePause?.call(false);
+    if (!_beforePlayDone) {
+      setState(() {
+        _paused = false;
+        _ruleBook = false;
+      });
+      return;
+    }
+    setState(() {
+      _paused = false;
+      _ruleBook = false;
+    });
+    if (_hintOn) {
+      _hintTimer?.cancel();
+      _hintTimer = Timer(const Duration(milliseconds: 1200), _endHint);
+    } else if (_phase == _Phase.ask && !_frozen) {
+      _clock.forward();
+    } else if (_phase == _Phase.right || _phase == _Phase.wrong) {
+      _next?.cancel();
+      _next = Timer(const Duration(milliseconds: 600), _goNext);
+    }
+  }
+
+  // ------------------------------------------------------------------ build
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: true,
+      child: Scaffold(
+        backgroundColor: AC.bg,
+        body: SafeArea(
+          child: Stack(
+            key: _stackKey,
+            children: [
+              Column(
+                children: [
+                  _hud(),
+                  _subHud(),
+                  Expanded(
+                    child: _it == null ? const Center(child: CircularProgressIndicator(color: AC.lime)) : _body(),
+                  ),
+                ],
+              ),
+              Positioned.fill(
+                child: IgnorePointer(child: CustomPaint(painter: FxPainter(_fxc))),
+              ),
+              if (_banner != null && _phase == _Phase.right)
+                Positioned(
+                  top: 88,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: StreakBanner(text: _banner!, praise: _praise, tier: _bannerTier),
+                    ),
+                  ),
+                ),
+              if (_paused) Positioned.fill(child: _pauseCard()),
+              if (_phase == _Phase.over) Positioned.fill(child: _result()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _hud() {
+    final s = env.s;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+      child: Row(
+        children: [
+          RoundIcon(icon: Icons.close_rounded, label: s.t('btn.exit'), bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_redeeming ? s.t('ff.redeemTitle') : cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
+                if (cfg.subtitle != null && !_redeeming)
+                  Text(
+                    cfg.subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tiny.copyWith(color: cfg.accent),
+                  ),
+              ],
+            ),
+          ),
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: _run.score.toDouble()),
+            duration: const Duration(milliseconds: 260),
+            builder: (_, v, _) => Text('${v.round()}', style: numStyle(20, color: AC.yellow)),
+          ),
+          if (_speedChip) ...[const SizedBox(width: 4), _speedPill()],
+          if (_it?.alt != null) ...[const SizedBox(width: 4), _langPill()],
+          SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
+          RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, onTap: _pause),
+        ],
+      ),
+    );
+  }
+
+  /// v0.3.7: हिं | EN — the question (and its options) in the other language, from now on in this game
+  Widget _langPill() {
+    final cur = _itLang;
+    Widget seg(String code, String label) {
+      final on = cur == code;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(color: on ? AC.gold : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF1A1205) : AC.text, height: 1.1)),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: env.s.t('dq.lang'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('dq_lang'),
+        onTap: _switchLang,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 34),
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A2130),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AC.gold.withValues(alpha: 0.8), width: 1.3),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+        ),
+      ),
+    );
+  }
+
+  /// HUD chip: tap = next speed (🐢 → सामान्य → ⚡ → 🐢)
+  Widget _speedPill() {
+    final s = env.s;
+    final c = speedColor(_rainSpeed);
+    return Semantics(
+      button: true,
+      label: '${s.t('rs.title')}: ${s.t('rs.${_rainSpeed.name}')}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('rs_chip'),
+        onTap: () => _setSpeed(RainSpeed.values[(_rainSpeed.index + 1) % 3]),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: c.withValues(alpha: 0.7)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(speedIcon(_rainSpeed), size: 15, color: c),
+              const SizedBox(width: 3),
+              Text(
+                s.t('rs.${_rainSpeed.name}'),
+                style: tiny.copyWith(color: c, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _subHud() {
+    final s = env.s;
+    final pu = cfg.powerUps && !_redeeming ? env.hooks.powerUps.entries.where((e) => e.value > 0).toList() : const <MapEntry<PowerUp, int>>[];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              if (_rocket) ...[
+                const Icon(Icons.timer_rounded, size: 18, color: AC.teal),
+                const SizedBox(width: 4),
+                Text('${(_rocketMs / 1000).ceil()}', style: numStyle(15, color: AC.teal)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RoundBar(value: _rocketMs / (DrillRules.rocketSeconds * 1000), color: AC.teal),
+                ),
+              ] else
+                Expanded(
+                  child: RoundBar(value: _run.progress, color: _redeeming ? AC.orange : cfg.accent),
+                ),
+              const SizedBox(width: 10),
+              if (_run.hasShields && !_redeeming)
+                for (var i = 0; i < (cfg.shields ?? 0); i++)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 2),
+                    child: Icon(
+                      _wave ? Icons.favorite_rounded : Icons.shield_rounded,
+                      size: 18,
+                      color: i < (_run.shieldsLeft ?? 0) ? (_wave ? AC.red : AC.teal) : AC.line,
+                    ),
+                  ),
+              if (_run.streak >= 2) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.local_fire_department_rounded, size: 18, color: AC.orange),
+                Text('${_run.streak}', style: numStyle(14, color: AC.orange)),
+              ],
+            ],
+          ),
+          if (pu.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (final e in pu)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: PressButton(
+                      onDown: _phase == _Phase.ask && _run.canUsePowerUp() ? () => _usePowerUp(e.key) : null,
+                      color: AC.purpleBg,
+                      border: AC.purple.withValues(alpha: 0.7),
+                      radius: 12,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      semanticsLabel: s.t('pu.${e.key.name}'),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            switch (e.key) {
+                              PowerUp.fiftyFifty => Icons.filter_2_rounded,
+                              PowerUp.timeFreeze => Icons.ac_unit_rounded,
+                              PowerUp.comboShield => Icons.security_rounded,
+                            },
+                            size: 16,
+                            color: AC.purple,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            e.key == PowerUp.fiftyFifty ? '50:50 ×${e.value}' : '×${e.value}',
+                            style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const Spacer(),
+                Text('${_run.powerUpsUsed}/${DrillRules.maxPowerUpsPerRound}', style: tiny),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _body() => switch (_skin) {
+    DrillSkin.arena => _arena(),
+    DrillSkin.match => _match(),
+    DrillSkin.wave => _waveBody(),
+    DrillSkin.rocket => _rocketBody(),
+    DrillSkin.rain => _rain(),
+    DrillSkin.builder => _builderBody(),
+  };
+
+  // ---------------- shared bits ----------------
+
+  bool get _answered => _phase == _Phase.right || _phase == _Phase.wrong;
+
+  /// Time chip at the start of each exam question: "सुमेलन: 2 मि 6 से".
+  Widget? _timeChip() {
+    final it = _it!;
+    // v0.3.8: तय 30 s वाले MCQ में प्रकार-वार समय का chip नहीं (सेकंड पट्टी में दिखते हैं)
+    if (it.kind != DrillKind.exam || env.hooks.examPace == null || cfg.fixedSeconds != null) return null;
+    final s = env.s;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AC.blueBg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AC.blue.withValues(alpha: 0.5)),
+      ),
+      child: Text(
+        '${s.t('qt.${it.qtype}')}: ${DrillTiming.format(_limit, env.lang)}',
+        style: tiny.copyWith(color: AC.blue, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+
+  Widget _speakBtn() {
+    if (env.hooks.speak == null) return const SizedBox.shrink();
+    final it = _it!;
+    return RoundIcon(
+      icon: Icons.volume_up_rounded,
+      label: env.s.t('ff.speakQ'),
+      color: AC.teal,
+      bg: Colors.transparent,
+      onTap: () => env.say(it.prompt.replaceAll('____', _itLang == 'en' ? 'blank' : 'रिक्त स्थान'), it.speakLang ?? speechLang(_itLang)),
+    );
+  }
+
+  /// v0.3.7 (निदेशक): गोल घड़ी की जगह आड़ी पट्टी
+  Widget _timer() => AnimatedBuilder(
+    animation: _clock,
+    builder: (_, _) {
+      final left = ((1 - _clock.value) * _limit).ceil();
+      return TimerBar(fraction: 1 - _clock.value, secondsLeft: left, semanticsLabel: env.s.f('dq.time', {'n': left}));
+    },
+  );
+
+  /// v0.3.7: "प्रश्न 3 / 10" सुनहरी पट्टी (round with a size only)
+  Widget? _qStrip() {
+    final total = _run.roundSize;
+    if (total <= 0 || _rocket) return null;
+    final n = (_answered || _phase == _Phase.over ? _run.answered : _run.answered + 1).clamp(1, total);
+    return GoldRibbon(env.s.f('dq.n', {'a': n, 'b': total}), key: const ValueKey('dq_strip'), icon: Icons.help_center_rounded, size: 16);
+  }
+
+  /// Feedback line under the question (rule / explanation on a wrong answer; redemption shows the rule first).
+  Widget _feedback() {
+    final it = _it!;
+    final s = env.s;
+    if (_phase == _Phase.wrong) {
+      final timeout = _picked == null && _pad == null && _matchResults == null && !(_skin == DrillSkin.builder && _bPlaced.length == _bTiles.length);
+      final rule = it.rule ?? it.explanation;
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Column(
+          children: [
+            Text(
+              '${timeout ? '${s.t('ff.timeout')} · ' : ''}${s.f('ff.rightAnswer', {'a': it.answer})}',
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: small.copyWith(color: AC.green, fontWeight: FontWeight.w800),
+            ),
+            if (rule != null)
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: AC.orangeBg, borderRadius: BorderRadius.circular(10)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lightbulb_rounded, size: 16, color: AC.orange),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        rule,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    if (_redeeming && _phase == _Phase.ask && (it.rule ?? it.explanation) != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(
+          '${s.t('ff.ruleLabel')}: ${it.rule ?? it.explanation}',
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: tiny.copyWith(color: AC.orange, fontWeight: FontWeight.w700),
+        ),
+      );
+    }
+    if (_phase == _Phase.right && cfg.speakOnCorrect) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.record_voice_over_rounded, size: 16, color: AC.green),
+            const SizedBox(width: 6),
+            Text(
+              s.t('ff.spokenCorrect'),
+              style: small.copyWith(color: AC.green, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  String? get _fill {
+    final it = _it!;
+    if (_phase == _Phase.right || _phase == _Phase.wrong) return it.answer;
+    return null;
+  }
+
+  Widget _questionPanel({bool compact = false, bool fill = false}) {
+    final it = _it!;
+    final chip = _timeChip();
+    final strip = _qStrip();
+    final len = it.prompt.length;
+    final style = it.numericAnswer != null && len < 16
+        ? numStyle(compact ? 28 : 38)
+        : (len < 45
+              ? h1.copyWith(fontSize: compact ? 20 : 25, height: 1.4)
+              : len < 90
+              ? h1.copyWith(fontSize: compact ? 18 : 21, height: 1.4)
+              : h2.copyWith(height: 1.4));
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        color: AC.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        border: Border(top: BorderSide(color: cfg.accent, width: 2)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // v0.3.7: एक ही पंक्ति — [प्रश्न 3 / 10] [⏱ आड़ी पट्टी] [🔊] (पट्टी हो तो समय-chip नहीं; सेकंड पट्टी में दिखते हैं)
+          Row(
+            children: [
+              ?(strip ?? chip),
+              const SizedBox(width: 10),
+              Expanded(child: _timer()),
+              _speakBtn(),
+            ],
+          ),
+          if (strip == null && chip == null && _skin == DrillSkin.rain && _pad == null)
+            Text(env.s.t('ff.tapRight'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
+          const SizedBox(height: 4),
+          if (fill) const Spacer(),
+          if (!(_skin == DrillSkin.rain && _pad != null))
+            Shake(
+              trigger: _wrongShake,
+              child: BlankText(text: it.hasBlank ? it.displayPrompt : it.prompt, fill: it.hasBlank ? _fill : null, style: style, maxLines: compact ? 3 : 5),
+            ),
+          if (_pad != null) _padDisplay(),
+          _feedback(),
+          if (fill) const Spacer(),
+        ],
+      ),
+    );
+  }
+
+  Widget _padDisplay() {
+    final p = _pad!;
+    final c = switch (p.status) {
+      NumPadStatus.correct => AC.green,
+      NumPadStatus.wrong => AC.red,
+      NumPadStatus.typing => AC.lime,
+    };
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      constraints: const BoxConstraints(minWidth: 120),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: AC.card2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c, width: 2),
+      ),
+      child: Text(
+        p.typed.isEmpty ? ' ' : p.typed,
+        textAlign: TextAlign.center,
+        style: numStyle(30, color: c),
+      ),
+    );
+  }
+
+  Color _optColor(int k, [Color? tint]) {
+    if (!_answered) return tint == null ? const Color(0xFF1F2A3F) : Color.lerp(tint, const Color(0xFF101626), 0.74)!;
+    if (k == _it!.correctIndex) return const Color(0xFF14532D);
+    if (k == _picked) return const Color(0xFF5B1E24);
+    return const Color(0xFF161B26);
+  }
+
+  Color? _optBorder(int k, [Color? tint]) {
+    if (!_answered) return tint;
+    if (k == _it!.correctIndex) return AC.green;
+    if (k == _picked) return AC.red;
+    return AC.line;
+  }
+
+  Widget _optionButton(
+    int k, {
+    double fontSize = 20,
+    bool center = true,
+    bool glow = false,
+    VoidCallback? onLong,
+    Color? tint,
+    double radius = 16,
+    bool letter = false,
+  }) {
+    final it = _it!;
+    final text = it.options[k];
+    final numeric = RegExp(r'^[\d\s.,/%−-]+$').hasMatch(text);
+    final hidden = _hidden.contains(k);
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: hidden ? 0.15 : 1,
+      child: PressButton(
+        onDown: null,
+        onTapDownAt: hidden || _phase != _Phase.ask ? null : (g) => _tap(k, g),
+        onLongPress: onLong,
+        color: _optColor(k, tint),
+        border: _optBorder(k, tint),
+        radius: radius,
+        glow: glow && !_answered ? (tint ?? cfg.accent) : (_answered && k == it.correctIndex ? AC.green : null),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: letter ? 13 : 10),
+        semanticsLabel: text,
+        child: () {
+          final label = Text(
+            text,
+            textAlign: center ? TextAlign.center : TextAlign.start,
+            maxLines: letter ? 4 : 3,
+            overflow: TextOverflow.ellipsis,
+            style: numeric ? numStyle(fontSize + 4) : body.copyWith(fontSize: fontSize, fontWeight: FontWeight.w800, height: 1.25),
+          );
+          if (!letter) return label;
+          final c = _optBorder(k, tint) ?? cfg.accent;
+          return Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.withValues(alpha: 0.2),
+                  border: Border.all(color: c, width: 1.5),
+                ),
+                child: Text(String.fromCharCode(65 + k), style: numStyle(15, color: c)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: label),
+            ],
+          );
+        }(),
+      ),
+    );
+  }
+
+  Widget _grid() {
+    final n = _it!.options.length;
+    Widget cell(int k) => Expanded(
+      child: Padding(padding: const EdgeInsets.all(4), child: _optionButton(k)),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var r = 0; r < (n + 1) ~/ 2; r++)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  cell(r * 2),
+                  if (r * 2 + 1 < n) cell(r * 2 + 1) else const Expanded(child: SizedBox()),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _input() => _pad != null
+      ? Padding(
+          padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
+          child: NumPadView(onDigit: _digit, onBack: () => setState(() => _pad?.back()), enabled: _phase == _Phase.ask),
+        )
+      : _grid();
+
+  // ---------------- rain ----------------
+
+  Widget _rain() {
+    return Column(
+      children: [
+        Expanded(
+          flex: 3,
+          child: LayoutBuilder(
+            builder: (_, c) => Stack(
+              key: const ValueKey('rain_area'),
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _clock,
+                    builder: (_, _) => CustomPaint(
+                      painter: RainSkyPainter(t: _clock.value, accent: cfg.accent, still: _reduce, lite: env.hooks.liteEffects),
+                    ),
+                  ),
+                ),
+                if (_pad != null) _fallingProblem(c.biggest) else ..._fallingOptions(c.biggest),
+              ],
+            ),
+          ),
+        ),
+        if (_pad != null) ...[
+          _questionPanel(compact: true),
+          ColoredBox(color: AC.card, child: _input()),
+        ] else
+          Expanded(flex: 2, child: _questionPanel(fill: true)),
+      ],
+    );
+  }
+
+  List<Widget> _fallingOptions(Size area) {
+    final it = _it!;
+    final n = it.options.length;
+    final lanes = n <= 3 ? n : (n == 4 ? 2 : 3);
+    final rows = (n + lanes - 1) ~/ lanes;
+    const pad = 8.0;
+    final laneW = (area.width - pad * (lanes + 1)) / lanes;
+    const chipH = 60.0;
+    final landY = area.height - chipH - 10;
+    return [
+      for (var i = 0; i < n; i++)
+        AnimatedBuilder(
+          animation: _clock,
+          builder: (_, child) {
+            final lane = i % lanes, row = i ~/ lanes;
+            final x = pad + lane * (laneW + pad);
+            double y;
+            if (_reduce) {
+              // reduced motion: options rest in a grid; the ring shows the time
+              final top = (area.height - rows * (chipH + 12)) / 2;
+              y = top + row * (chipH + 12);
+            } else {
+              // director (v0.3.2): all options are fully visible at the top from the very first frame,
+              // then fall together; every option reaches the ground exactly when the time is up.
+              const top = 8.0;
+              final startY = top + row * (chipH + 10) + (lane.isOdd ? 6.0 : 0.0);
+              final land = landY - (rows - 1 - row) * (chipH + 10) - (lane.isOdd ? 0.0 : 6.0);
+              y = startY + (land - startY) * _clock.value;
+            }
+            return Positioned(left: x, top: y, width: laneW, height: chipH, child: child!);
+          },
+          child: KeyedSubtree(
+            key: ValueKey('fall_opt_$i'),
+            child: _optionButton(i, fontSize: it.options[i].length > 14 ? 17 : 22, glow: true, tint: _laneColors[i % _laneColors.length], radius: 28),
+          ),
+        ),
+    ];
+  }
+
+  static const _laneColors = [AC.lime, AC.teal, AC.pink, AC.yellow, AC.blue, AC.orange];
+
+  Widget _fallingProblem(Size area) {
+    final it = _it!;
+    const h = 64.0;
+    final w = math.min(area.width - 40, 220.0);
+    return AnimatedBuilder(
+      animation: _clock,
+      builder: (_, child) {
+        final y = _reduce ? (area.height - h) / 2 : 8 + (area.height - h - 16) * _clock.value; // visible from the first frame
+        return Positioned(left: (area.width - w) / 2, top: y, width: w, height: h, child: child!);
+      },
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFF233054),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: _phase == _Phase.right ? AC.green : (_phase == _Phase.wrong ? AC.red : cfg.accent), width: 2.5),
+          boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
+        ),
+        child: FittedBox(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(it.prompt.replaceAll(' = ?', ''), style: numStyle(28)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------- sentence builder (type b) ----------------
+
+  Widget _builderBody() {
+    final it = _it!;
+    final spec = it.order!;
+    final s = env.s;
+    final done = _answered;
+    final words = done && _phase == _Phase.wrong ? spec.tiles : [for (final i in _bPlaced) _bTiles[i]];
+    Widget slot(int i) {
+      final filled = i < words.length;
+      final wrongHere = _phase == _Phase.wrong;
+      final c = _phase == _Phase.right
+          ? AC.green
+          : wrongHere
+          ? AC.green
+          : AC.lime;
+      final child = Container(
+        constraints: const BoxConstraints(minWidth: 46),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: filled ? Color.lerp(c, AC.bg, 0.7) : const Color(0x22FFFFFF),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: filled ? c : const Color(0x66C9F24D), width: 1.6),
+        ),
+        child: Text(
+          filled ? (i == 0 ? words[i][0].toUpperCase() + words[i].substring(1) : words[i]) : ' ',
+          textAlign: TextAlign.center,
+          style: body.copyWith(fontWeight: FontWeight.w800),
+        ),
+      );
+      return GestureDetector(onTap: filled && !done ? () => _unplace(i) : null, child: child);
+    }
+
+    return Stack(
+      children: [
+        Column(
+          children: [
+            Expanded(
+              flex: 3,
+              child: LayoutBuilder(
+                builder: (_, c) => Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: _clock,
+                        builder: (_, _) => CustomPaint(
+                          painter: RainSkyPainter(t: _clock.value, accent: cfg.accent, still: _reduce, lite: env.hooks.liteEffects),
+                        ),
+                      ),
+                    ),
+                    AnimatedBuilder(
+                      animation: _clock,
+                      builder: (_, child) {
+                        final room = math.max(0.0, c.maxHeight - 130);
+                        final y = _reduce ? room / 2 : 8 + (room - 8) * _clock.value;
+                        return Positioned(left: 10, right: 10, top: y, child: child!);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xCC111827),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6),
+                          boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.25), blurRadius: 16)],
+                        ),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            for (var i = 0; i < spec.tiles.length; i++) slot(i),
+                            Text(spec.punct, style: h2.copyWith(color: AC.lime)),
+                            if (_phase == _Phase.wrong && _bPlaced.length == _bTiles.length && _bWrongAt >= 0)
+                              SizedBox(
+                                width: double.infinity,
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: '${s.t('wb.yours')}: ',
+                                        style: tiny.copyWith(color: AC.muted),
+                                      ),
+                                      for (var i = 0; i < _bPlaced.length; i++)
+                                        TextSpan(
+                                          text: '${_bTiles[_bPlaced[i]]} ',
+                                          style: small.copyWith(
+                                            color: i >= _bWrongAt ? AC.redText : AC.muted,
+                                            fontWeight: i == _bWrongAt ? FontWeight.w800 : FontWeight.w400,
+                                            decoration: i == _bWrongAt ? TextDecoration.underline : null,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                decoration: BoxDecoration(
+                  color: AC.card,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                  border: Border(top: BorderSide(color: cfg.accent, width: 2)),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.swipe_up_rounded, size: 18, color: AC.lime),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            s.t('wb.title'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: small.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    _timer(),
+                    if (spec.meaning != null && !done)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          '${s.t('wb.meaning')}: ${spec.meaning}',
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: small.copyWith(color: AC.muted),
+                        ),
+                      ),
+                    const Spacer(),
+                    if (!done)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (var k = 0; k < _bTiles.length; k++)
+                            if (!_bPlaced.contains(k))
+                              PressButton(
+                                onDown: null,
+                                onTapDownAt: (g) => _placeTile(k, g),
+                                color: _optColor(k, _laneColors[k % _laneColors.length]),
+                                border: _laneColors[k % _laneColors.length],
+                                radius: 14,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                                semanticsLabel: _bTiles[k],
+                                child: Text(_bTiles[k], style: body.copyWith(fontSize: 17, fontWeight: FontWeight.w800)),
+                              ),
+                        ],
+                      )
+                    else
+                      _feedback(),
+                    const Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (_hintOn) Positioned.fill(child: _builderHint()),
+      ],
+    );
+  }
+
+  /// "शब्द क्रम से चुनो" — a 3-second card with a tiny demo: three words fly into three slots.
+  Widget _builderHint() {
+    final s = env.s;
+    const demo = ['I', 'am', 'here'];
+    return ColoredBox(
+      color: const Color(0xE60B0E14),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Panel(
+            padding: const EdgeInsets.all(16),
+            border: AC.lime.withValues(alpha: 0.6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  s.t('wb.title'),
+                  textAlign: TextAlign.center,
+                  style: h1.copyWith(color: AC.lime),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  s.t('wb.hint'),
+                  textAlign: TextAlign.center,
+                  style: small.copyWith(color: AC.text),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  height: 120,
+                  child: LayoutBuilder(
+                    builder: (_, c) => AnimatedBuilder(
+                      animation: _hintAnim,
+                      builder: (_, _) {
+                        final t = _reduce ? 1.0 : _hintAnim.value;
+                        final w = c.maxWidth;
+                        const bw = 62.0, bh = 34.0;
+                        double slotX(int k) => w / 2 - 1.5 * bw - 8 + k * (bw + 8);
+                        double tileX(int k) => w / 2 - 1.5 * bw - 8 + [2, 0, 1][k] * (bw + 8);
+                        final kids = <Widget>[];
+                        for (var k = 0; k < 3; k++) {
+                          kids.add(
+                            Positioned(
+                              left: slotX(k),
+                              top: 4,
+                              width: bw,
+                              height: bh,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0x22FFFFFF),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: const Color(0x66C9F24D), width: 1.4),
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        for (var k = 0; k < 3; k++) {
+                          final p = ((t * 3.2 - k * 0.95)).clamp(0.0, 1.0);
+                          final e = Curves.easeInOut.transform(p);
+                          final x = tileX(k) + (slotX(k) - tileX(k)) * e;
+                          final y = 80 + (4 - 80) * e;
+                          kids.add(
+                            Positioned(
+                              left: x,
+                              top: y,
+                              width: bw,
+                              height: bh,
+                              child: Container(
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Color.lerp(_laneColors[k], AC.bg, 0.7),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: p >= 1 ? AC.green : _laneColors[k], width: 1.6),
+                                ),
+                                child: Text(demo[k], style: body.copyWith(fontWeight: FontWeight.w800)),
+                              ),
+                            ),
+                          );
+                          if (p > 0 && p < 1) {
+                            kids.add(
+                              Positioned(
+                                left: x + bw * 0.55,
+                                top: y + bh * 0.5,
+                                child: const Icon(Icons.touch_app_rounded, color: AC.yellow, size: 26),
+                              ),
+                            );
+                          }
+                        }
+                        return Stack(children: kids);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AnimatedBuilder(
+                  animation: _hintAnim,
+                  builder: (_, _) => RoundBar(value: 1 - _hintAnim.value, color: AC.lime),
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: _endHint,
+                  child: Text(s.t('btn.gotIt'), style: body.copyWith(color: AC.lime)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------- arena ----------------
+
+  Widget _arena() {
+    final it = _it!;
+    final builder = env.hooks.questionBuilder;
+    final custom = builder?.call(context, it, _itLang);
+    final chip = _timeChip();
+    return _liveBackdrop(
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AC.card,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: cfg.accent.withValues(alpha: 0.45)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [?_qStrip(), const Spacer(), _speakBtn()]),
+                    const SizedBox(height: 6),
+                    Row(children: [if (chip != null) ...[chip, const SizedBox(width: 8)], Expanded(child: _timer())]),
+                    const SizedBox(height: 8),
+                    custom ??
+                        BlankText(
+                          text: it.hasBlank ? it.displayPrompt : it.prompt,
+                          fill: it.hasBlank ? _fill : null,
+                          style: h3.copyWith(fontSize: 17.5, height: 1.45),
+                          align: TextAlign.start,
+                        ),
+                    _feedback(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var k = 0; k < it.options.length; k++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: _optionButton(
+                      k,
+                      fontSize: 17.5,
+                      center: false,
+                      glow: true,
+                      letter: true,
+                      tint: _laneColors[k % _laneColors.length],
+                      onLong: () => env.say(it.options[k], speechLang(_itLang)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// v0.3.8: धीरे तैरती रोशनी के गोले (स्थिर: हल्के-इफ़ेक्ट / कम-हलचल / golden)
+  Widget _liveBackdrop({required Widget child}) => Stack(
+    children: [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _bg,
+            builder: (_, _) => CustomPaint(key: const ValueKey('mcq_live_bg'), painter: LiveBackdropPainter(t: _bg.value, accent: cfg.accent)),
+          ),
+        ),
+      ),
+      child,
+    ],
+  );
+
+  // ---------------- match ----------------
+
+  Widget _match() {
+    final it = _it!;
+    final s = env.s;
+    final spec = it.match!;
+    final chip = _timeChip();
+    final res = _matchResults;
+    return _liveBackdrop(
+      child: Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_qStrip() case final strip?) ...[Align(alignment: Alignment.centerLeft, child: strip), const SizedBox(height: 6)],
+                Row(
+                  children: [
+                    const Icon(Icons.swap_vert_circle_rounded, color: AC.pink, size: 22),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(s.t('mt.title'), style: h3.copyWith(color: AC.pink)),
+                    ),
+                    ?chip,
+                  ],
+                ),
+                const SizedBox(height: 4),
+                _timer(),
+                const SizedBox(height: 4),
+                Text(spec.stem.isNotEmpty ? spec.stem : it.prompt, maxLines: 3, overflow: TextOverflow.ellipsis, style: body.copyWith(height: 1.35)),
+                const SizedBox(height: 4),
+                Text(s.t('mt.hint'), style: tiny.copyWith(color: AC.muted)),
+                const SizedBox(height: 8),
+                MatchBoardView(
+                  spec: spec,
+                  order: _board!.order,
+                  lang: env.lang,
+                  onSwap: _swap,
+                  selected: _matchSel,
+                  onSelect: _select,
+                  results: res,
+                  locked: _phase != _Phase.ask,
+                ),
+                if (res != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _phase == _Phase.right
+                          ? s.t('ff.praise3')
+                          : s.f('mt.right', {'r': _run.results.lastOrNull?.matchPairsRight ?? res.where((x) => x).length, 'n': spec.l1.length}),
+                      textAlign: TextAlign.center,
+                      style: h3.copyWith(color: _phase == _Phase.right ? AC.green : AC.orange),
+                    ),
+                  ),
+                if (_phase == _Phase.wrong && it.explanation != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      it.explanation!,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: small.copyWith(color: AC.text),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: SizedBox(
+            width: double.infinity,
+            child: PressButton(
+              onDown: _phase == _Phase.ask ? _checkMatch : null,
+              color: _phase == _Phase.ask ? AC.lime : AC.card,
+              edge: const Color(0xFF5E7A12),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.fact_check_rounded, color: _phase == _Phase.ask ? AC.bg : AC.muted),
+                  const SizedBox(width: 8),
+                  Text(s.t('mt.check'), style: h3.copyWith(color: _phase == _Phase.ask ? AC.bg : AC.muted)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+    );
+  }
+
+  // ---------------- wave ----------------
+
+  Widget _waveBody() {
+    final it = _it!;
+    final s = env.s;
+    final kinds = [MonsterKind.alas, MonsterKind.neend, MonsterKind.mobile];
+    return Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (_, c) {
+              final w = c.maxWidth, h = c.maxHeight;
+              final wSize = math.min(w * 0.36, h * 0.62);
+              final mSize = math.min(w * 0.3, h * 0.5);
+              final warriorX = w * 0.04 + wSize * 0.62;
+              return AnimatedBuilder(
+                animation: Listenable.merge([_clock, _fx, _idle]),
+                builder: (_, _) {
+                  final t = _clock.value;
+                  final rush = _phase == _Phase.wrong ? Curves.easeIn.transform(_fx.value) : 0.0;
+                  final mx = _reduce ? w * 0.72 : lerpDouble(w + mSize * 0.1, warriorX + mSize * 0.3, (t + (1 - t) * rush).clamp(0.0, 1.0));
+                  final front = Offset(mx, h * 0.56);
+                  final pop = _phase == _Phase.right ? Curves.easeOut.transform(_fx.value) : 0.0;
+                  return Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(painter: WaveGroundPainter(danger: t)),
+                      ),
+                      // queued monsters (smaller, behind)
+                      for (var q = 1; q <= 2; q++)
+                        Positioned(
+                          left: math.min(w - mSize * 0.5, mx + q * mSize * 0.7),
+                          top: h * 0.56 - mSize * 0.3,
+                          width: mSize * 0.6,
+                          height: mSize * 0.6,
+                          child: Opacity(
+                            opacity: 0.45,
+                            child: CustomPaint(
+                              painter: MonsterPainter(kind: kinds[(_monsterKind + q) % 3], t: _idle.value),
+                            ),
+                          ),
+                        ),
+                      Positioned(
+                        left: front.dx - mSize / 2,
+                        top: front.dy - mSize / 2,
+                        width: mSize,
+                        height: mSize,
+                        child: CustomPaint(
+                          painter: MonsterPainter(kind: kinds[_monsterKind], t: _idle.value, poof: pop, lunge: rush),
+                        ),
+                      ),
+                      // the sign the monster carries
+                      if (pop < 0.5)
+                        Positioned(
+                          left: (front.dx - 70).clamp(4.0, w - 144),
+                          top: math.max(2, front.dy - mSize / 2 - 46),
+                          width: 140,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF4D6),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFF8A6A2A), width: 2),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: AC.bg)),
+                            ),
+                          ),
+                        ),
+                      Positioned(
+                        left: w * 0.02,
+                        bottom: h * 0.06,
+                        width: wSize,
+                        height: wSize,
+                        child: RepaintBoundary(
+                          child: WarriorAvatar(level: env.warriorLevel, equipped: env.equipped, size: wSize, animate: false, lang: env.lang),
+                        ),
+                      ),
+                      if (_phase == _Phase.right)
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: OrbPainter(from: Offset(warriorX, h * 0.55), to: front, t: (_fx.value * 1.6).clamp(0.0, 0.999)),
+                          ),
+                        ),
+                      if (_phase == _Phase.wrong)
+                        Positioned(
+                          left: 8,
+                          top: 8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AC.redBg,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AC.red),
+                            ),
+                            child: Text(
+                              s.t('wave.escaped'),
+                              style: small.copyWith(color: AC.redText, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        _questionPanel(compact: true),
+        ColoredBox(color: AC.card, child: _input()),
+      ],
+    );
+  }
+
+  // ---------------- rocket ----------------
+
+  Widget _rocketBody() {
+    final s = env.s;
+    return Column(
+      children: [
+        Expanded(
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_fx, _clock]),
+            builder: (_, _) {
+              final boost = _phase == _Phase.right ? 1 - _fx.value * 0.6 : 0.25;
+              final wob = _phase == _Phase.wrong ? math.sin(_fx.value * math.pi * 4) * (1 - _fx.value) : 0.0;
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: RocketScenePainter(km: _km, boost: boost, wobble: wob, lite: env.hooks.liteEffects),
+                    ),
+                  ),
+                  Positioned(
+                    right: 10,
+                    top: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC0B0E14),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AC.teal),
+                      ),
+                      child: Text(
+                        _km >= 100 ? '${s.f('rocket.km', {'n': _km.round()})} · ${s.t('rocket.space')}' : s.f('rocket.km', {'n': _km.round()}),
+                        style: numStyle(16, color: AC.teal),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        _questionPanel(compact: true),
+        ColoredBox(color: AC.card, child: _input()),
+      ],
+    );
+  }
+
+  // ---------------- pause & result ----------------
+
+  Widget _pauseCard() {
+    final s = env.s;
+    if (_ruleBook) {
+      return ColoredBox(
+        color: AC.bg,
+        child: RuleBookView(lessons: cfg.lessons, lang: env.lang, onClose: () => setState(() => _ruleBook = false)),
+      );
+    }
+    return ColoredBox(
+      color: const Color(0xD90B0E14),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Panel(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.pause_circle_filled_rounded, color: AC.lime, size: 48),
+                const SizedBox(height: 6),
+                Text(s.t('paused'), textAlign: TextAlign.center, style: h2),
+                const SizedBox(height: 14),
+                PillButton(label: s.t('btn.resume'), icon: Icons.play_arrow_rounded, onTap: _resume),
+                if (_speedChip) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    s.t('rs.title'),
+                    textAlign: TextAlign.center,
+                    style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  SpeedChoice(value: _rainSpeed, strings: s, onChanged: _setSpeed),
+                ],
+                if (cfg.lessons.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  GhostButton(label: s.t('wr.ruleBook'), icon: Icons.menu_book_rounded, color: AC.blue, onTap: () => setState(() => _ruleBook = true)),
+                ],
+                const SizedBox(height: 8),
+                GhostButton(label: s.t('btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _result() {
+    final s = env.s;
+    final r = _run;
+    final main = _mainRun ?? r;
+    final pace = env.hooks.examPace;
+    final acc = (r.accuracy * 100).round();
+    final redeemLeft = _redeeming ? r.mistakes.length : 0;
+    final canRedeem = !_redeeming && main.mistakes.isNotEmpty;
+    final headline = _redeeming
+        ? (redeemLeft == 0 ? s.t('ff.redeemDone') : s.f('ff.redeemLeft', {'n': redeemLeft}))
+        : (r.outOfShields ? s.t('ff.res.shields') : s.t('ff.res.title'));
+    String? paceLine;
+    if (!_redeeming && pace != null && r.examAnswered > 0) {
+      final avg = r.examAvgSeconds.round();
+      final target = r.examAvgAllotted.round();
+      paceLine = s.f(avg <= target ? 'ff.res.paceFaster' : 'ff.res.paceSlower', {
+        'a': DrillTiming.format(avg.toDouble(), env.lang),
+        'p': DrillTiming.format(target.toDouble(), env.lang),
+      });
+    }
+    final win = r.accuracy >= 0.8 || (_redeeming && redeemLeft == 0);
+    return Stack(
+      children: [
+        const Positioned.fill(child: ColoredBox(color: Color(0xEB0B0E14))),
+        Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Panel(
+              padding: const EdgeInsets.all(16),
+              border: (win ? AC.lime : AC.orange).withValues(alpha: 0.6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Icon(win ? Icons.emoji_events_rounded : Icons.flag_rounded, color: win ? AC.gold : AC.orange, size: 46),
+                  const SizedBox(height: 4),
+                  Text(headline, textAlign: TextAlign.center, style: h2),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _stat(s.t('ff.res.accuracy'), '$acc%', acc >= 80 ? AC.green : AC.orange),
+                      const SizedBox(width: 6),
+                      _stat(s.t('ff.res.points'), '${r.score}', AC.yellow),
+                      const SizedBox(width: 6),
+                      _stat(s.t('ff.res.bestStreak'), '${r.bestStreak}', AC.orange),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      _stat(s.t('ff.res.correct'), s.f('ff.res.of', {'c': r.correct, 't': r.answered}), AC.text),
+                      const SizedBox(width: 6),
+                      _stat(s.t('ff.res.avg'), s.f('ff.res.avgSec', {'n': r.avgSeconds.toStringAsFixed(1)}), AC.teal),
+                    ],
+                  ),
+                  if (paceLine != null) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          r.examAvgSeconds <= r.examAvgAllotted ? Icons.check_circle_rounded : Icons.speed_rounded,
+                          color: r.examAvgSeconds <= r.examAvgAllotted ? AC.green : AC.orange,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            paceLine,
+                            style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (!_redeeming && (_records.$1 || _records.$2 || _masteredNow > 0)) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        if (_records.$1) Chip2(s.t('ff.newRecord'), color: AC.gold, icon: Icons.workspace_premium_rounded),
+                        if (_records.$2) Chip2(s.t('ff.newSpeed'), color: AC.teal, icon: Icons.bolt_rounded),
+                        if (_masteredNow > 0) Chip2(s.f('ff.mastered', {'n': _masteredNow}), color: AC.green, icon: Icons.verified_rounded),
+                      ],
+                    ),
+                  ],
+                  if (_studyFirst != null) ...[const SizedBox(height: 12), StudyFirstCard(s: s, sf: _studyFirst!)],
+                  const SizedBox(height: 14),
+                  if (!_redeeming && _stage != StageOutcome.stay && cfg.openNext != null) ...[
+                    if (_levelUp)
+                      Container(
+                        key: const ValueKey('stage_levelup'),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: AC.lime.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AC.lime),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.rocket_launch_rounded, color: AC.lime),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(s.f('st.levelUp', {'n': cfg.nextTitle ?? ''}), style: h3.copyWith(color: AC.lime)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    PillButton(
+                      key: const ValueKey('stage_next'),
+                      label: s.f('st.next', {'n': cfg.nextTitle ?? ''}),
+                      icon: Icons.play_arrow_rounded,
+                      onTap: () {
+                        _autoNext?.cancel();
+                        cfg.openNext!(context);
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    GhostButton(label: s.t('ff.again'), icon: Icons.replay_rounded, color: AC.lime, onTap: _replay),
+                  ] else if (canRedeem) ...[
+                    PillButton(label: s.f('ff.redeem', {'n': main.mistakes.length}), icon: Icons.healing_rounded, color: AC.orange, onTap: _redeem),
+                    const SizedBox(height: 4),
+                    Text(s.t('ff.redeemHint'), textAlign: TextAlign.center, style: tiny),
+                    const SizedBox(height: 10),
+                    GhostButton(label: s.t('ff.again'), icon: Icons.replay_rounded, color: AC.lime, onTap: _replay),
+                  ] else
+                    PillButton(label: s.t('ff.again'), icon: Icons.replay_rounded, onTap: _replay),
+                  const SizedBox(height: 8),
+                  GhostButton(label: s.t('btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (win && !_reduce) const Positioned.fill(child: IgnorePointer(child: ConfettiBurst(trigger: 1, autoPlay: true))),
+      ],
+    );
+  }
+
+  Widget _stat(String label, String value, Color c) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      decoration: BoxDecoration(
+        color: AC.card2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AC.line),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            child: Text(value, style: numStyle(20, color: c)),
+          ),
+          const SizedBox(height: 2),
+          Text(label, textAlign: TextAlign.center, maxLines: 2, style: tiny.copyWith(height: 1.15)),
+        ],
+      ),
+    ),
+  );
+}
+
+double lerpDouble(double a, double b, double t) => a + (b - a) * t;
+
+Color speedColor(RainSpeed s) => switch (s) {
+  RainSpeed.slow => AC.teal,
+  RainSpeed.normal => AC.lime,
+  RainSpeed.fast => AC.orange,
+};
+
+IconData speedIcon(RainSpeed s) => switch (s) {
+  RainSpeed.slow => Icons.pets_rounded,
+  RainSpeed.normal => Icons.speed_rounded,
+  RainSpeed.fast => Icons.bolt_rounded,
+};
+
+/// 🐢 धीमी (20 s) · सामान्य (15 s) · ⚡ तेज़ (10 s) — pause menu and the level (start) page
+class SpeedChoice extends StatelessWidget {
+  const SpeedChoice({super.key, required this.value, required this.strings, required this.onChanged});
+  final RainSpeed value;
+  final ArcadeStrings strings;
+  final ValueChanged<RainSpeed> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final sp in RainSpeed.values) ...[
+          if (sp.index > 0) const SizedBox(width: 6),
+          Expanded(
+            child: GestureDetector(
+              key: ValueKey('rs_${sp.name}'),
+              onTap: () => onChanged(sp),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                decoration: BoxDecoration(
+                  color: sp == value ? speedColor(sp).withValues(alpha: 0.28) : AC.card2,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: sp == value ? speedColor(sp) : AC.line, width: sp == value ? 1.6 : 1),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(speedIcon(sp), size: 16, color: speedColor(sp)),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            strings.t('rs.${sp.name}'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: small.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(strings.f('rs.secs', {'n': FallRules.baseFor(sp).round()}), style: tiny.copyWith(color: AC.muted)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "पहले ये याद कर लें → OP Essential Kit: वर्ग 1–30 (पढ़ें)"
+class StudyFirstCard extends StatelessWidget {
+  const StudyFirstCard({super.key, required this.s, required this.sf});
+  final ArcadeStrings s;
+  final StudyFirst sf;
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey('study_first'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: sf.open,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AC.teal.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AC.teal.withValues(alpha: 0.7)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.menu_book_rounded, color: AC.teal, size: 26),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.t('sf.title'),
+                      style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(s.f('sf.deck', {'d': sf.title}), style: body.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                s.t('sf.open'),
+                style: small.copyWith(color: AC.teal, fontWeight: FontWeight.w800),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AC.teal),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

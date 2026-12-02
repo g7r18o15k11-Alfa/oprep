@@ -1,0 +1,469 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/app_state.dart';
+import '../core/theme.dart';
+import 'gfx/gfx.dart';
+
+export '../core/theme.dart';
+export 'gfx/gfx.dart';
+
+class AppScope extends InheritedNotifier<AppState> {
+  const AppScope({super.key, required AppState notifier, required super.child}) : super(notifier: notifier);
+
+  static AppState of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+  static AppState read(BuildContext context) => context.getInheritedWidgetOfExactType<AppScope>()!.notifier!;
+  static AppState? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()?.notifier;
+  static String maybeLang(BuildContext context) => context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.lang ?? 'hi';
+}
+
+/// कार्ड — छूने पर लहर, गोल किनारे।
+class Box extends StatelessWidget {
+  const Box({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.color = C.card,
+    this.border = C.fieldLine, // v0.3.6: दिखने वाला किनारा (पहले C.line, 1.48:1)
+    this.radius = 18,
+    this.onTap,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final Color color;
+  final Color? border;
+  final double radius;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    // v0.3.1: आम कार्ड "नकली काँच" — पीछे की aurora हल्की झलके (lite में ठोस)
+    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Color(0xD9151A23)) : color;
+    return Material(
+      color: fill,
+      borderRadius: r,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: r,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(borderRadius: r, border: border == null ? null : Border.all(color: border!)),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// चुनाव वाला बटन (भाषा, परीक्षा, फ़िल्टर…) — कम-से-कम 44 px ऊँचा
+class Choice extends StatelessWidget {
+  const Choice({super.key, required this.label, required this.selected, required this.onTap, this.pill = false, this.icon});
+  final String label;
+  final bool selected;
+  final bool pill;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  /// v0.3.1: चुना = सुनहरा हल्का भराव + सुनहरी किनार + ✓ (नींबू-हरा सिर्फ़ मुख्य बटन के लिए)
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? C.gold : C.text;
+    final ic = icon ?? (selected ? Icons.check_rounded : null);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Box(
+          onTap: onTap,
+          radius: pill ? 999 : 12,
+          color: selected ? C.tint(C.gold, .20) : C.fieldFill,
+          border: selected ? C.gold : C.fieldLine, // v0.3.6: न चुना भी बटन जैसा दिखे
+          padding: EdgeInsets.symmetric(horizontal: pill ? 14 : 10, vertical: 9),
+          child: Center(
+            widthFactor: 1,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (ic != null) ...[Icon(ic, size: 18, color: selected ? C.gold : C.muted), const SizedBox(width: 6)],
+              Flexible(
+                child: Text(label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: fg, height: 1.2)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton(
+      {super.key, required this.label, required this.onPressed, this.outline = false, this.icon, this.compact = false, this.disabledReason, this.color});
+  final String label;
+  final VoidCallback? onPressed;
+  final bool outline, compact;
+  final IconData? icon;
+  final String? disabledReason;
+
+  /// tonal बटन का रंग (null = हल्का सफ़ेद)
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!outline) return PrimaryBtn(label, icon: icon, onPressed: onPressed, disabledReason: disabledReason);
+    return TonalBtn(label, color: color ?? const Color(0xFFD5DBE5), icon: icon, onPressed: onPressed);
+  }
+}
+
+/// छोटा टैग (जल्द / Firebase जुड़ने पर / Pro / secondary source)
+class Tag extends StatelessWidget {
+  const Tag(this.text, {super.key, this.color = C.muted, this.bg = C.line, this.icon});
+  final String text;
+  final Color color, bg;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
+        Flexible(child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color, height: 1.3))),
+      ]),
+    );
+  }
+}
+
+class SoonTag extends StatelessWidget {
+  const SoonTag({super.key});
+  @override
+  Widget build(BuildContext context) => Tag(AppScope.of(context).s.t('soon'));
+}
+
+class FirebaseTag extends StatelessWidget {
+  const FirebaseTag({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      Tag(AppScope.of(context).s.t('when_firebase'), color: C.yellowText, bg: C.yellowBg, icon: Icons.cloud_off_rounded);
+}
+
+/// "Pro · अभी सीमित समय के लिए मुफ़्त" (ट्रायल में सब खुला)
+class ProTag extends StatelessWidget {
+  const ProTag({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Color(0xFF2A2210), icon: Icons.workspace_premium_rounded);
+}
+
+class SecondaryTag extends StatelessWidget {
+  const SecondaryTag({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      Tag(AppScope.of(context).s.t('secondary_src'), color: C.orange, bg: C.orangeBg, icon: Icons.info_outline_rounded);
+}
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+  /// v0.3.1: हर सेक्शन-हेडिंग सुनहरी (चमक के साथ) — REPORT G2
+  @override
+  Widget build(BuildContext context) => GoldHeading(text, size: 18, trailing: trailing, padding: const EdgeInsets.fromLTRB(0, 18, 0, 8));
+}
+
+/// गोल प्रगति-चक्र (बीच में कुछ भी)
+class Ring extends StatelessWidget {
+  const Ring({super.key, required this.value, required this.size, required this.child, this.stroke = 10, this.color = C.lime});
+  final double value, size, stroke;
+  final Color color;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: Stack(fit: StackFit.expand, children: [
+          CircularProgressIndicator(
+            value: value.clamp(0, 1).toDouble(),
+            strokeWidth: stroke,
+            strokeCap: StrokeCap.round,
+            backgroundColor: C.line,
+            color: color,
+          ),
+          Center(child: child),
+        ]),
+      );
+}
+
+class Bar extends StatelessWidget {
+  const Bar({super.key, required this.value, this.color = C.lime, this.height = 7});
+  final double value, height;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: LinearProgressIndicator(value: value.clamp(0, 1).toDouble(), minHeight: height, backgroundColor: C.line, color: color),
+      );
+}
+
+class Stars extends StatelessWidget {
+  const Stars({super.key, required this.got, required this.max, this.size = 16});
+  final int got, max;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < math.max(max, 1); i++)
+          Icon(i < got ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < got ? C.gold : (i < max ? C.faint : C.line)),
+      ]);
+}
+
+/// सिक्का आइकन + संख्या
+/// ऊपर की पट्टी का सिक्का-काउंटर (CoinBurst यहीं उड़कर आता है)
+final coinChipKey = GlobalKey(debugLabel: 'coinChip');
+
+/// पूरे ऐप का navigator (overlay के लिए)
+final navigatorKey = GlobalKey<NavigatorState>();
+
+class CoinChip extends StatelessWidget {
+  const CoinChip(this.amount, {super.key, this.big = false, this.wallet = false});
+
+  /// बटुआ-chip (हेडर/My Progress): छूने पर "सिक्के कहाँ लगाएँ" hub
+  const CoinChip.wallet(this.amount, {super.key, this.big = false}) : wallet = true;
+  final int amount;
+  final bool big, wallet;
+
+  /// main.dart सेट करता है (hub स्क्रीन यहाँ import किए बिना)
+  static void Function(BuildContext context)? openHub;
+
+  @override
+  Widget build(BuildContext context) {
+    final chip = Container(
+      padding: EdgeInsets.symmetric(horizontal: big ? 12 : 10, vertical: big ? 7 : 5),
+      decoration: BoxDecoration(color: const Color(0xFF2A2210), borderRadius: BorderRadius.circular(999), border: Border.all(color: C.goldDeep)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.toll_rounded, color: C.gold, size: big ? 20 : 16),
+        const SizedBox(width: 4),
+        Text(compactCoins(amount, AppScope.maybeLang(context)), style: numStyle(big ? 17 : 14, color: C.gold)),
+      ]),
+    );
+    if (!wallet || openHub == null) return chip;
+    return Semantics(
+      button: true,
+      label: AppScope.of(context).s.t('coin_hub_title'),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => openHub!(context),
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: chip)),
+      ),
+    );
+  }
+}
+
+class StatusDot extends StatelessWidget {
+  const StatusDot(this.color, {super.key, this.size = 12});
+  final Color color;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color, boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 6)]),
+      );
+}
+
+/// लोड होती सामग्री के लिए
+class Loading extends StatelessWidget {
+  const Loading({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator(color: C.gold)));
+}
+
+class EmptyNote extends StatelessWidget {
+  const EmptyNote(this.text, {super.key, this.icon = Icons.hourglass_empty_rounded});
+  final String text;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Box(
+        child: Row(children: [
+          Icon(icon, color: C.muted),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: const TextStyle(color: C.muted, fontSize: 15, height: 1.4))),
+        ]),
+      );
+}
+
+void toast(BuildContext context, String msg) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(msg)));
+}
+
+Future<void> openLink(BuildContext context, String url) async {
+  final msg = AppScope.read(context).s.t('link_fail');
+  bool ok;
+  try {
+    ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  } catch (_) {
+    ok = false;
+  }
+  if (!ok && context.mounted) toast(context, msg);
+}
+
+Future<bool> confirm(BuildContext context, String title, String bodyText, String yes) async {
+  final s = AppScope.read(context).s;
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(title, style: h2),
+      content: Text(bodyText, style: const TextStyle(fontSize: 16, color: C.muted)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: C.muted))),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg),
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(yes, style: const TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      ],
+    ),
+  );
+  return r ?? false;
+}
+
+Future<void> infoSheet(BuildContext context, String title, String text, {String? button, VoidCallback? onButton}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: h2),
+            const SizedBox(height: 8),
+            Text(text, style: const TextStyle(fontSize: 16, color: C.muted, height: 1.45)),
+            if (button != null) ...[
+              const SizedBox(height: 18),
+              PrimaryButton(label: button, onPressed: () {
+                Navigator.pop(c);
+                onButton?.call();
+              }),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Route<T> page<T>(Widget w) => MaterialPageRoute<T>(builder: (_) => w);
+
+String fmtHM(AppState st, int seconds) {
+  final m = seconds ~/ 60;
+  final h = m ~/ 60, mm = m % 60;
+  return h > 0 ? st.s.f('h_min', {'h': h, 'm': mm}) : st.s.f('only_min', {'m': mm});
+}
+
+String fmtClock(int seconds) {
+  final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;
+  String two(int n) => n.toString().padLeft(2, '0');
+  return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
+}
+
+/// सिक्के छोटे रूप में (REPORT H8): 12,34,500 → "12.3 लाख" / "1.2M"; 1 लाख से कम पूरे अंक
+String compactCoins(int n, String lang) {
+  if (n < 100000) return '$n';
+  if (lang == 'en') return n >= 1000000 ? '${(n / 1e6).toStringAsFixed(1)}M' : '${(n / 1e3).toStringAsFixed(0)}K';
+  return n >= 10000000 ? '${(n / 1e7).toStringAsFixed(1)} करोड़' : '${(n / 1e5).toStringAsFixed(1)} लाख';
+}
+
+String fmtNum(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+
+/// v0.3.2: पढ़ने वाले पन्नों के ऊपर "A−" / "A+" (सीमा पर बंद; बदलते ही छोटा संदेश "अक्षर का नाप: 15")
+class ReadSizeButtons extends StatelessWidget {
+  const ReadSizeButtons({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    void step(int d) {
+      if (st.stepReadSize(d)) {
+        final v = ReadSize.steps[st.readSize];
+        toast(context, s.f('read_size_now', {'n': v == v.roundToDouble() ? v.toInt() : v}));
+      }
+    }
+
+    // v0.3.8 (निदेशक): दो अलग, साफ़ बटन — गहरा भराव + किनारा (सुनहरी पट्टी पर भी साफ़ दिखें)
+    Widget btn(String label, String tip, bool on, int d, Key key) => Tooltip(
+          message: tip,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Material(
+              color: on ? const Color(0xFF1B1408) : const Color(0x991B1408),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: on ? C.goldLight : C.faint, width: 1.4)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: key,
+                onTap: on ? () => step(d) : null,
+                child: SizedBox(
+                  width: 46,
+                  height: 40,
+                  child: Center(child: Text(label, style: TextStyle(fontSize: d < 0 ? 15 : 18, fontWeight: FontWeight.w800, color: on ? C.goldLight : C.faint))),
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      btn('A−', s.t('read_smaller'), ReadSize.canSmaller(st.readSize), -1, const ValueKey('read_smaller')),
+      btn('A+', s.t('read_bigger'), ReadSize.canBigger(st.readSize), 1, const ValueKey('read_bigger')),
+    ]);
+  }
+}
+
+/// v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी शीर्ष-पट्टी (पाठक-स्क्रीन) — ← · शीर्षक (गहरे अक्षर) · दाईं ओर बटन
+class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
+  const GoldTitleBar({super.key, required this.title, this.actions = const []});
+  final String title;
+  final List<Widget> actions;
+  @override
+  Size get preferredSize => const Size.fromHeight(58);
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF1A1205);
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight, C.gold], stops: [0, .35, .7, 1]),
+        border: Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 58,
+          child: Row(children: [
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.maybePop(context),
+              icon: const Icon(Icons.arrow_back_rounded, color: ink),
+            ),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(20, w: FontWeight.w800, c: ink, h: 1.2)),
+              ),
+            ),
+            ...actions,
+            const SizedBox(width: 6),
+          ]),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,112 @@
+{
+ "exam": "ntpc",
+ "updated": "2026-11-28",
+ "note": "टॉपिक-टैगिंग (हैंडऑफ़ 'चरण B') अभी Drive में नहीं हुई है, इसलिए प्रश्न सिर्फ़ विषय-स्तर पर हैं (chapter/topic = null)। GA का इतिहास/भूगोल/... में विभाजन भी बाकी है।",
+ "subjects": [
+  {
+   "id": "general_awareness",
+   "name_hi": "सामान्य जागरूकता",
+   "name_en": "General Awareness",
+   "q_count": 7941,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "1T_Qnrux9nWkKjxHGyg-6LqMbIaeQVfdE",
+     "name": "RRB_NTPC_PYQ_Question_Bank_v1_PartA_CBT1_Graduate.xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1udJ8_KgQTtfgEN9ZHbB8P9qpV1fDAo9_",
+     "name": "RRB_NTPC_PYQ_Question_Bank_v1_PartB_CBT1_UG_and_CBT2.xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1ewMQ9lzflMl31YsZJJ0ooa0mxK-YoKvp",
+     "name": "RRB NTPC प्रश्न-बैंक v2 — 2017 CBT-2 (8 पेपर, 960 प्रश्न).xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1TGmz-wUUo1S6oRv2LZZYoSYKwIwSJW1z",
+     "name": "RRB NTPC प्रश्न-बैंक v2 — 2022 CBT-2 (18 पेपर, 2160 प्रश्न).xlsx",
+     "kind": "pyq"
+    }
+   ]
+  },
+  {
+   "id": "maths",
+   "name_hi": "गणित",
+   "name_en": "Mathematics",
+   "q_count": 5876,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "1T_Qnrux9nWkKjxHGyg-6LqMbIaeQVfdE",
+     "name": "RRB_NTPC_PYQ_Question_Bank_v1_PartA_CBT1_Graduate.xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1udJ8_KgQTtfgEN9ZHbB8P9qpV1fDAo9_",
+     "name": "RRB_NTPC_PYQ_Question_Bank_v1_PartB_CBT1_UG_and_CBT2.xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1ewMQ9lzflMl31YsZJJ0ooa0mxK-YoKvp",
+     "name": "RRB NTPC प्रश्न-बैंक v2 — 2017 CBT-2 (8 पेपर, 960 प्रश्न).xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1TGmz-wUUo1S6oRv2LZZYoSYKwIwSJW1z",
+     "name": "RRB NTPC प्रश्न-बैंक v2 — 2022 CBT-2 (18 पेपर, 2160 प्रश्न).xlsx",
+     "kind": "pyq"
+    }
+   ]
+  },
+  {
+   "id": "reasoning",
+   "name_hi": "सामान्य बुद्धि एवं तर्कशक्ति",
+   "name_en": "General Intelligence & Reasoning",
+   "q_count": 5863,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "1T_Qnrux9nWkKjxHGyg-6LqMbIaeQVfdE",
+     "name": "RRB_NTPC_PYQ_Question_Bank_v1_PartA_CBT1_Graduate.xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1udJ8_KgQTtfgEN9ZHbB8P9qpV1fDAo9_",
+     "name": "RRB_NTPC_PYQ_Question_Bank_v1_PartB_CBT1_UG_and_CBT2.xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1ewMQ9lzflMl31YsZJJ0ooa0mxK-YoKvp",
+     "name": "RRB NTPC प्रश्न-बैंक v2 — 2017 CBT-2 (8 पेपर, 960 प्रश्न).xlsx",
+     "kind": "pyq"
+    },
+    {
+     "drive_id": "1TGmz-wUUo1S6oRv2LZZYoSYKwIwSJW1z",
+     "name": "RRB NTPC प्रश्न-बैंक v2 — 2022 CBT-2 (18 पेपर, 2160 प्रश्न).xlsx",
+     "kind": "pyq"
+    }
+   ]
+  }
+ ]
+}

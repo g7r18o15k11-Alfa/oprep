@@ -1,0 +1,361 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+import 'models.dart';
+
+/// One GPS fix (from geolocator in the app, synthetic in tests).
+class RunFix {
+  const RunFix({required this.lat, required this.lon, this.accuracy = 5});
+  final double lat;
+  final double lon;
+
+  /// Horizontal accuracy radius in metres (68% confidence, as reported by Android).
+  final double accuracy;
+}
+
+/// Great-circle distance in metres (haversine, mean Earth radius 6,371,008.8 m).
+double haversineMeters(double lat1, double lon1, double lat2, double lon2) {
+  const r = 6371008.8;
+  final p1 = lat1 * math.pi / 180, p2 = lat2 * math.pi / 180;
+  final dp = (lat2 - lat1) * math.pi / 180, dl = (lon2 - lon1) * math.pi / 180;
+  final a = math.sin(dp / 2) * math.sin(dp / 2) + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) * math.sin(dl / 2);
+  return 2 * r * math.asin(math.min(1, math.sqrt(a)));
+}
+
+/// Pace (seconds per km) from metres and seconds; null when too little data.
+double? paceSecPerKm(double meters, double seconds) => meters < 1 || seconds <= 0 ? null : seconds / (meters / 1000);
+
+/// Interpolated time (ms) at which `mark` metres were crossed on a segment from (d0,t0) to (d1,t1).
+int interpolateMs(double d0, int t0, double d1, int t1, double mark) {
+  if (d1 <= d0) return t1;
+  final f = ((mark - d0) / (d1 - d0)).clamp(0.0, 1.0);
+  return (t0 + (t1 - t0) * f).round();
+}
+
+/// Durations of each split from cumulative split times.
+List<int> splitDurations(List<int> cumulativeMs) =>
+    [for (var i = 0; i < cumulativeMs.length; i++) cumulativeMs[i] - (i == 0 ? 0 : cumulativeMs[i - 1])];
+
+/// Projected finish time (s) if the runner keeps `speedMps` for the remaining distance.
+double? projectFinishSeconds({required double elapsedSec, required double distance, required double target, required double? speedMps}) {
+  if (speedMps == null || speedMps < 0.3) return null;
+  final remaining = math.max(0, target - distance);
+  return elapsedSec + remaining / speedMps;
+}
+
+enum RunState { idle, running, paused, finished }
+
+sealed class RunEvent {
+  const RunEvent();
+}
+
+class SplitEvent extends RunEvent {
+  const SplitEvent(this.index, this.splitMs, this.cumulativeMs);
+
+  /// 1-based split number.
+  final int index;
+  final int splitMs;
+  final int cumulativeMs;
+}
+
+/// Projected marks (scored) or pass→fail (qualifying) got worse.
+class PaceDropEvent extends RunEvent {
+  const PaceDropEvent({required this.projectedSec, required this.level, required this.previousLevel});
+  final double projectedSec;
+
+  /// Grade level: marks for scored exams, 1 = pass / 0 = fail for qualifying runs, -1 = fail.
+  final int level;
+  final int previousLevel;
+}
+
+class FinishEvent extends RunEvent {
+  const FinishEvent(this.targetTimeMs);
+  final int targetTimeMs;
+}
+
+/// Pure GPS run logic: filtering, distance, splits, pace, projection, auto-stop.
+class RunTracker extends ChangeNotifier {
+  RunTracker({
+    required this.targetMeters,
+    this.splitMeters = 1000,
+    this.maxAccuracy = 25,
+    this.maxSpeedMps = 10,
+    this.grade,
+    this.onEvent,
+    Duration Function()? clock,
+  }) : _clock = clock ?? _stopwatchClock();
+
+  /// Exam distance — tracking stops automatically here.
+  final double targetMeters;
+  final double splitMeters;
+
+  /// Fixes worse than this (metres) are ignored.
+  final double maxAccuracy;
+
+  /// Jumps faster than this (m/s) are treated as GPS glitches.
+  final double maxSpeedMps;
+
+  /// Grade for a finish time at the exam distance: marks (scored), 1/0 for pass, -1 for fail.
+  final int Function(double seconds)? grade;
+  final void Function(RunEvent event)? onEvent;
+  final Duration Function() _clock;
+
+  static Duration Function() _stopwatchClock() {
+    final sw = Stopwatch()..start();
+    return () => sw.elapsed;
+  }
+
+  RunState state = RunState.idle;
+  double distance = 0;
+  final List<int> splitsMs = [];
+  final List<List<double>> route = [];
+  int? targetTimeMs;
+  RunFix? lastFix;
+
+  int _startMs = 0;
+  int _pausedTotalMs = 0;
+  int? _pausedAtMs;
+  int? _finishedElapsedMs;
+  RunFix? _anchor;
+  int _anchorMs = 0;
+  int _rejects = 0;
+  double? _lat0, _lon0;
+  final List<(int, double)> _samples = []; // (elapsedMs, distance)
+  int? _gradeBaseline;
+  int _lastDropAnnounceMs = -1 << 30;
+
+  int get _now => _clock().inMilliseconds;
+
+  int get elapsedMs {
+    if (state == RunState.idle) return 0;
+    if (_finishedElapsedMs != null) return _finishedElapsedMs!;
+    final now = _pausedAtMs ?? _now;
+    return now - _startMs - _pausedTotalMs;
+  }
+
+  double get remainingMeters => math.max(0, targetMeters - distance);
+  double get progress => (distance / targetMeters).clamp(0.0, 1.0);
+
+  double? get avgSpeedMps => elapsedMs < 1000 || distance < 1 ? null : distance / (elapsedMs / 1000);
+  double? get avgPaceSecPerKm => distance < 20 ? null : paceSecPerKm(distance, elapsedMs / 1000);
+
+  /// Speed over roughly the last 20–30 seconds.
+  double? get currentSpeedMps {
+    if (_samples.length < 2) return null;
+    final last = _samples.last;
+    (int, double)? ref;
+    for (var i = _samples.length - 2; i >= 0; i--) {
+      ref = _samples[i];
+      if (last.$1 - _samples[i].$1 >= 20000) break;
+    }
+    if (ref == null) return null;
+    final dt = (last.$1 - ref.$1) / 1000;
+    if (dt < 8) return null;
+    return (last.$2 - ref.$2) / dt;
+  }
+
+  double? get currentPaceSecPerKm {
+    final v = currentSpeedMps;
+    return v == null || v < 0.3 ? null : 1000 / v;
+  }
+
+  /// Finish time at the exam distance if the current pace continues.
+  double? get projectedFinishSec {
+    if (state == RunState.finished && targetTimeMs != null) return targetTimeMs! / 1000;
+    if (distance < 100) return null;
+    return projectFinishSeconds(
+        elapsedSec: elapsedMs / 1000, distance: distance, target: targetMeters, speedMps: currentSpeedMps ?? avgSpeedMps);
+  }
+
+  void start() {
+    if (state != RunState.idle) return;
+    _startMs = _now;
+    state = RunState.running;
+    notifyListeners();
+  }
+
+  void pause() {
+    if (state != RunState.running) return;
+    _pausedAtMs = _now;
+    state = RunState.paused;
+    notifyListeners();
+  }
+
+  void resume() {
+    if (state != RunState.paused) return;
+    _pausedTotalMs += _now - _pausedAtMs!;
+    _pausedAtMs = null;
+    _anchor = null; // never join a segment across a pause
+    state = RunState.running;
+    notifyListeners();
+  }
+
+  /// Manual stop (before the exam distance).
+  void stop() {
+    if (state == RunState.idle || state == RunState.finished) return;
+    if (_pausedAtMs != null) {
+      _pausedTotalMs += _now - _pausedAtMs!;
+      _pausedAtMs = null;
+    }
+    _finishedElapsedMs = _now - _startMs - _pausedTotalMs;
+    state = RunState.finished;
+    notifyListeners();
+  }
+
+  /// Feed a GPS fix. Returns true if it moved the runner.
+  bool addFix(RunFix f) {
+    lastFix = f;
+    if (state != RunState.running) {
+      notifyListeners();
+      return false;
+    }
+    if (f.accuracy > maxAccuracy) {
+      notifyListeners();
+      return false;
+    }
+    final t = elapsedMs;
+    _lat0 ??= f.lat;
+    _lon0 ??= f.lon;
+    if (_anchor == null) {
+      _setAnchor(f, t);
+      _addRoutePoint(f);
+      _samples.add((t, distance));
+      notifyListeners();
+      return false;
+    }
+    final seg = haversineMeters(_anchor!.lat, _anchor!.lon, f.lat, f.lon);
+    final dt = (t - _anchorMs) / 1000;
+    // Ignore movement smaller than the fix's own uncertainty (stops GPS drift adding distance
+    // while standing still). Runners still get a point every 1–3 s.
+    final minStep = f.accuracy.clamp(3.0, 10.0);
+    if (seg < minStep) {
+      notifyListeners();
+      return false;
+    }
+    if (dt > 0 && seg / dt > maxSpeedMps) {
+      if (++_rejects >= 3) {
+        // GPS jumped and stayed there: restart the segment from here, add no distance.
+        _setAnchor(f, t);
+      }
+      notifyListeners();
+      return false;
+    }
+    _rejects = 0;
+    final d0 = distance;
+    var d1 = d0 + seg;
+    final t0 = _anchorMs;
+    // splits
+    while ((splitsMs.length + 1) * splitMeters <= math.min(d1, targetMeters) + 1e-9) {
+      final mark = (splitsMs.length + 1) * splitMeters;
+      final ms = interpolateMs(d0, t0, d1, t, mark);
+      final prev = splitsMs.isEmpty ? 0 : splitsMs.last;
+      splitsMs.add(ms);
+      onEvent?.call(SplitEvent(splitsMs.length, ms - prev, ms));
+    }
+    var finished = false;
+    if (d1 >= targetMeters) {
+      targetTimeMs = interpolateMs(d0, t0, d1, t, targetMeters);
+      d1 = targetMeters;
+      finished = true;
+    }
+    distance = d1;
+    final anchor = _anchor!;
+    _setAnchor(f, t);
+    if (finished) {
+      // end the route exactly at the exam distance
+      final frac = ((targetMeters - d0) / seg).clamp(0.0, 1.0);
+      _addRoutePoint(RunFix(
+          lat: anchor.lat + (f.lat - anchor.lat) * frac, lon: anchor.lon + (f.lon - anchor.lon) * frac, accuracy: f.accuracy));
+    } else {
+      _addRoutePoint(f);
+    }
+    _samples.add((t, distance));
+    if (_samples.length > 400) _samples.removeRange(0, 200);
+    if (finished) {
+      _finishedElapsedMs = targetTimeMs;
+      state = RunState.finished;
+      onEvent?.call(FinishEvent(targetTimeMs!));
+    } else {
+      _checkPace(t);
+    }
+    notifyListeners();
+    return true;
+  }
+
+  void _checkPace(int t) {
+    final g = grade;
+    if (g == null || distance < 200) return;
+    final p = projectedFinishSec;
+    if (p == null) return;
+    final level = g(p);
+    final base = _gradeBaseline;
+    if (base == null || level > base) {
+      _gradeBaseline = level;
+      return;
+    }
+    if (level < base && t - _lastDropAnnounceMs >= 30000) {
+      _lastDropAnnounceMs = t;
+      _gradeBaseline = level;
+      onEvent?.call(PaceDropEvent(projectedSec: p, level: level, previousLevel: base));
+    }
+  }
+
+  void _setAnchor(RunFix f, int t) {
+    _anchor = f;
+    _anchorMs = t;
+    _rejects = 0;
+  }
+
+  void _addRoutePoint(RunFix f) {
+    final p = toLocalXY(f.lat, f.lon, _lat0!, _lon0!);
+    route.add(p);
+    if (route.length > 3000) {
+      // keep memory bounded on long runs
+      final kept = [for (var i = 0; i < route.length; i += 2) route[i]];
+      route
+        ..clear()
+        ..addAll(kept);
+    }
+  }
+
+  /// Build the record to hand to the host.
+  RunSession toSession({
+    required DateTime startedAt,
+    required PetExam exam,
+    required PetGender gender,
+    int? marks,
+    bool? passed,
+  }) {
+    return RunSession(
+      startedAt: startedAt,
+      exam: exam,
+      gender: gender,
+      targetMeters: targetMeters,
+      distanceMeters: distance,
+      elapsedMs: elapsedMs,
+      targetTimeMs: targetTimeMs,
+      reachedTarget: targetTimeMs != null,
+      splitsMs: List.of(splitsMs),
+      splitMeters: splitMeters,
+      route: simplifyRoute(route, 600),
+      marks: marks,
+      passed: passed,
+    );
+  }
+}
+
+/// Equirectangular projection to metres east/north of (lat0, lon0) — fine for a few km.
+List<double> toLocalXY(double lat, double lon, double lat0, double lon0) {
+  const r = 6371008.8;
+  final x = (lon - lon0) * math.pi / 180 * r * math.cos(lat0 * math.pi / 180);
+  final y = (lat - lat0) * math.pi / 180 * r;
+  return [x, y];
+}
+
+/// Keep at most `maxPoints` points (uniform decimation, first and last kept).
+List<List<double>> simplifyRoute(List<List<double>> pts, int maxPoints) {
+  if (pts.length <= maxPoints) return List.of(pts);
+  final step = (pts.length - 1) / (maxPoints - 1);
+  return [for (var i = 0; i < maxPoints; i++) pts[(i * step).round().clamp(0, pts.length - 1)]];
+}

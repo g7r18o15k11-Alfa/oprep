@@ -1,0 +1,449 @@
+// v0.3.7 लीडरबोर्ड — अपना टैब (निदेशक): ऊपर खंड-पट्टी (इस हफ़्ते · अब तक · मेरा ज़िला · मेरा ग्रुप, बीच में सुनहरी खड़ी
+// रेखाएँ) · टॉप 10 आड़ी पट्टियों में · #1 सोना / #2 चाँदी-लाल / #3 काँसा — चमक, चलती चमक-लकीर, ताज, कण · रैंक बदली तो ▲▼ ·
+// "टॉप 10 ज़ोन" रेखा (खेलों की promotion-line जैसी) · "#N से X सिक्के पीछे" पट्टी · नया हफ़्ता कब · अपनी पंक्ति हमेशा नीचे।
+// सब हलचल "हल्के इफ़ेक्ट"/कम-एनिमेशन में रुकी (GfxScope.still)। सार्वजनिक जगह — सिर्फ़ username + कार्टून-अवतार (फ़ोटो नहीं)।
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../cloud/cloud_service.dart';
+import '../cloud/sync_logic.dart' show CloudBudget;
+import '../core/app_state.dart';
+import '../engine/schedule.dart';
+import '../integrations.dart';
+import '../widgets/common.dart';
+import '../widgets/rewards.dart' show EmptyState;
+import 'cloud_ui.dart' show AccountCard, StudyingNowChip, boardGapMinutes;
+import 'person_sheet.dart' show openBoardPerson;
+import 'shell.dart';
+
+/// पट्टी के रंग: #1 सोना, #2 चाँदी + लाल, #3 काँसा
+const _podium = [
+  [Color(0xFFFFE27A), Color(0xFFF5B700), Color(0xFFB7791F)],
+  [Color(0xFFE9EEF5), Color(0xFFB8C2D0), Color(0xFFD7263D)],
+  [Color(0xFFF3B27A), Color(0xFFCD7F32), Color(0xFF7A4318)],
+];
+
+class LeaderboardTab extends StatefulWidget {
+  const LeaderboardTab({super.key, this.initial});
+
+  /// टेस्ट/golden: सर्वर की जगह तय बोर्ड
+  final BoardView? initial;
+  @override
+  State<LeaderboardTab> createState() => LeaderboardTabState();
+}
+
+class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProviderStateMixin {
+  /// 0 इस हफ़्ते · 1 अब तक · 2 मेरा ज़िला · 3 मेरा ग्रुप
+  int tab = 0;
+  bool get weekly => tab != 1;
+  Future<BoardView?>? _f;
+  late final AnimationController fx = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+
+  void _load({bool refresh = false}) {
+    if (widget.initial != null) {
+      _f = Future.value(widget.initial);
+      return;
+    }
+    final st = AppScope.read(context);
+    if (!st.cloud.signedIn) {
+      _f = Future.value();
+      return;
+    }
+    _f = st.cloud.board(exam: st.exam, weekly: weekly, top: 50, ttl: refresh ? const Duration(minutes: 1) : CloudBudget.commBoardTtl);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final st = AppScope.read(context);
+    if (st.cloud.signedIn && st.cloud.groups.isEmpty && widget.initial == null) st.cloud.loadGroups();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // चलती चमक: सिर्फ़ दिखते टैब में और पूरे इफ़ेक्ट में
+    final run = !GfxScope.still(context) && TickerMode.valuesOf(context).enabled;
+    if (run && !fx.isAnimating) {
+      fx.repeat();
+    } else if (!run) {
+      fx.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    fx.dispose();
+    super.dispose();
+  }
+
+  /// पिछली बार दिखी रैंकें (इसी फ़ोन में) → ▲▼
+  Map<String, int> _prevRanks(AppState st, String id, List<BoardRow> rows) {
+    final key = 'oprep_lb_prev.$id.$tab';
+    final old = {for (final e in ((st.store.read(key)?['r'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
+    final now = {for (final r in rows.take(20)) r.uid: r.rank};
+    if (now.toString() != old.toString()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => st.store.write(key, {'r': now}));
+    }
+    return old;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    if (_f == null) _load();
+    final district = st.profile.district ?? '';
+    final groupUids = {for (final g in st.cloud.groups) ...g.members};
+    final tabs = [
+      (0, s.t('lb_week')),
+      (1, s.t('lb_all')),
+      if (district.isNotEmpty) (2, s.t('lb_district')),
+      if (groupUids.isNotEmpty) (3, s.t('lb_group')),
+    ];
+    final left = Schedule.nextLeaderboardRefresh(st.now).difference(st.now);
+    return FutureBuilder<BoardView?>(
+      future: _f,
+      builder: (context, snap) {
+        final b = snap.data;
+        final loading = snap.connectionState != ConnectionState.done;
+        var rows = b?.rows ?? const <BoardRow>[];
+        if (tab == 2) rows = rows.where((r) => r.district == district).toList();
+        if (tab == 3) rows = rows.where((r) => groupUids.contains(r.uid)).toList();
+        if (tab >= 2) {
+          rows = [
+            for (final (i, r) in rows.indexed)
+              BoardRow(uid: r.uid, username: r.username, district: r.district, level: r.level, equipped: r.equipped, coins: r.coins, studyMin: r.studyMin, rank: i + 1),
+          ];
+        }
+        final prev = b == null ? const <String, int>{} : _prevRanks(st, b.boardId, rows);
+        final me = st.cloud.uid;
+        final top = rows.take(10).toList();
+        final myRow = rows.where((r) => r.uid == me).firstOrNull;
+        return Column(children: [
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async => setState(() => _load(refresh: true)),
+              child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 16), children: [
+                TabHeader(
+                  title: s.t('leaderboard'),
+                  below: _CountdownChip(text: s.f('lb_new_week_in', {'d': left.inDays, 'h': left.inHours % 24})),
+                ),
+                const SizedBox(height: 8),
+                if (!st.cloud.signedIn) ...[const AccountCard(), const SizedBox(height: 12)],
+                SegmentBar(
+                  key: const ValueKey('lb_seg'),
+                  labels: [for (final t in tabs) t.$2],
+                  index: tabs.indexWhere((t) => t.$1 == tab).clamp(0, tabs.length - 1),
+                  onTap: (i) => setState(() {
+                    final was = weekly;
+                    tab = tabs[i].$1;
+                    if (weekly != was) _load();
+                  }),
+                ),
+                const SizedBox(height: 6),
+                Text(weekly ? s.t('lb_week_note2') : s.t('lb_all_note'), style: tiny),
+                const StudyingNowChip(),
+                if (loading) const Loading(),
+                if (!loading && st.cloud.signedIn && b == null) EmptyState(illo: 'locked', text: s.t(st.cloud.lastError ?? 'cl_offline')),
+                if (!loading && b != null && rows.isEmpty) EmptyState(illo: 'friends', text: s.t('lb_empty')),
+                const SizedBox(height: 4),
+                for (final r in top)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: RankStrip(r: r, me: r.uid == me, fx: fx, prev: prev[r.uid], onTap: r.uid == me ? null : () => openBoardPerson(context, r)),
+                  ),
+                if (top.length >= 10) _ZoneLine(text: s.t('s7_lb_zone')),
+                if (rows.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(s.t('lb_fair'), key: const ValueKey('lb_fair'), style: tiny, textAlign: TextAlign.center),
+                ],
+              ]),
+            ),
+          ),
+          if (b != null) _MyBar(b: b, rows: rows, myRow: myRow, fx: fx),
+        ]);
+      },
+    );
+  }
+}
+
+class _CountdownChip extends StatelessWidget {
+  const _CountdownChip({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          key: const ValueKey('lb_countdown'),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: C.tint(C.ol, .14), borderRadius: BorderRadius.circular(999), border: Border.all(color: C.ol.withValues(alpha: .7))),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.timer_rounded, size: 14, color: C.ol),
+            const SizedBox(width: 4),
+            Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: C.ol, h: 1.1))),
+          ]),
+        ),
+      );
+}
+
+/// खंड-पट्टी: बराबर खाने, बीच में सुनहरी खड़ी रेखाएँ, चुना = रंगीन ढाल
+class SegmentBar extends StatelessWidget {
+  const SegmentBar({super.key, required this.labels, required this.index, required this.onTap});
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onTap;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 46,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF1A1424), Color(0xFF121826)]),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: C.goldDeep, width: 1.4),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(children: [
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0) Container(width: 1.6, margin: const EdgeInsets.symmetric(vertical: 8), color: C.gold.withValues(alpha: .8)),
+            Expanded(
+              child: Semantics(
+                selected: i == index,
+                button: true,
+                label: labels[i],
+                excludeSemantics: true,
+                child: InkWell(
+                  key: ValueKey('seg_$i'),
+                  onTap: () => onTap(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: i == index ? const BoxDecoration(gradient: LinearGradient(colors: [C.mock, C.physical])) : null,
+                    child: Text(labels[i],
+                        maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w800, c: i == index ? C.bg : C.text, h: 1.1)),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ]),
+      );
+}
+
+/// एक रैंक-पट्टी। #1–#3 रंगीन ढाल + चमक + चलती लकीर; #1 पर ताज।
+class RankStrip extends StatelessWidget {
+  const RankStrip({super.key, required this.r, required this.me, required this.fx, this.prev, this.onTap, this.dense = false});
+  final BoardRow r;
+  final bool me, dense;
+  final Animation<double> fx;
+  final int? prev;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final top3 = r.rank <= 3;
+    final pal = top3 ? _podium[r.rank - 1] : null;
+    final still = GfxScope.still(context);
+    // v0.3.8 (निदेशक): पतली पट्टियाँ — top 3 भी कम ऊँचे (इफ़ेक्ट वही)
+    final h = dense ? 48.0 : (top3 ? 56.0 : 48.0);
+    final change = prev == null ? 0 : prev! - r.rank;
+    final fg = top3 ? const Color(0xFF1A1205) : C.text;
+    final name = me ? s.f('lb_you_name', {'u': '@${r.username}'}) : '@${r.username}';
+    final body = Row(children: [
+      _RankBadge(rank: r.rank, pal: pal, fx: fx),
+      const SizedBox(width: 8),
+      Stack(clipBehavior: Clip.none, children: [
+        Container(
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: top3 ? Colors.white : (me ? C.ol : C.line), width: 2)),
+          child: ClipOval(child: Integrations.avatar(level: r.level, size: dense ? 30 : (top3 ? 34 : 32), equipped: r.equipped.toSet(), animate: false)),
+        ),
+        if (r.rank == 1)
+          Positioned(
+            top: -11,
+            left: 5,
+            child: AnimatedBuilder(
+              animation: fx,
+              builder: (c, child) => Transform.scale(scale: still ? 1 : 1 + .08 * math.sin(fx.value * 2 * math.pi), child: child),
+              child: const Icon(Icons.workspace_premium_rounded, key: ValueKey('lb_crown'), color: Color(0xFFFFE27A), size: 18, shadows: [Shadow(color: Color(0xFFFFC400), blurRadius: 10)]),
+            ),
+          ),
+      ]),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w900, c: fg, h: 1.1)),
+          if ((r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, c: top3 ? const Color(0xCC1A1205) : C.muted, h: 1.1)),
+        ]),
+      ),
+      if (change != 0)
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(change > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded, color: change > 0 ? (top3 ? const Color(0xFF0B6B2E) : C.green) : C.red, size: 26),
+            Text('${change.abs()}', style: numStyle(13, color: change > 0 ? (top3 ? const Color(0xFF0B6B2E) : C.green) : C.red)),
+          ]),
+        ),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(color: top3 ? const Color(0x331A1205) : const Color(0xFF2A2210), borderRadius: BorderRadius.circular(999), border: Border.all(color: top3 ? const Color(0x661A1205) : C.goldDeep)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.toll_rounded, size: 15, color: top3 ? fg : C.gold),
+          const SizedBox(width: 3),
+          Text(compactCoins(r.coins, st.lang), style: numStyle(14, color: top3 ? fg : C.gold)),
+        ]),
+      ),
+    ]);
+    final r0 = BorderRadius.circular(16);
+    return Semantics(
+      label: '#${r.rank} $name ${r.coins}',
+      button: onTap != null,
+      excludeSemantics: true,
+      child: Container(
+        key: ValueKey('rank_${r.rank}'),
+        height: h,
+        decoration: BoxDecoration(
+          borderRadius: r0,
+          gradient: pal != null
+              ? LinearGradient(colors: [pal[0], pal[1], Color.lerp(pal[1], pal[2], .5)!])
+              : LinearGradient(colors: me ? [C.tint(C.ol, .32), C.tint(C.ol, .12)] : [const Color(0xFF1B2232), const Color(0xFF141A26)]),
+          border: Border.all(color: pal != null ? pal[2] : (me ? C.ol : C.line), width: pal != null ? 2 : 1.3),
+          boxShadow: pal != null && !GfxScope.lite(context) ? [BoxShadow(color: pal[1].withValues(alpha: .55), blurRadius: 18, spreadRadius: -4)] : null,
+        ),
+        child: ClipRRect(
+          borderRadius: r0,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              child: Stack(children: [
+                // चलती चमक-लकीर (top 3 और अपनी पंक्ति)
+                if ((top3 || me) && !still)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: fx,
+                        builder: (c, _) => FractionalTranslation(
+                          translation: Offset(-1.2 + 2.6 * ((fx.value + r.rank * .17) % 1), 0),
+                          child: Transform.rotate(
+                            angle: .35,
+                            child: Container(
+                              width: 60,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: top3 ? .45 : .14), Colors.white.withValues(alpha: 0)]),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: body),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// रैंक का बिल्ला: top 3 = चमकता षट्कोण/पदक, बाकी = गहरा गोला
+class _RankBadge extends StatelessWidget {
+  const _RankBadge({required this.rank, required this.pal, required this.fx});
+  final int rank;
+  final List<Color>? pal;
+  final Animation<double> fx;
+  @override
+  Widget build(BuildContext context) {
+    final p = pal;
+    if (p == null) {
+      return Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0E131C), border: Border.all(color: C.gold.withValues(alpha: .6))),
+        child: Text('$rank', style: numStyle(14, color: C.goldLight)),
+      );
+    }
+    final still = GfxScope.still(context);
+    return AnimatedBuilder(
+      animation: fx,
+      builder: (c, child) => Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [Colors.white, p[1], p[2]], stops: const [0, .55, 1]),
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: still ? null : [BoxShadow(color: p[1].withValues(alpha: .5 + .4 * math.sin(fx.value * 2 * math.pi).abs()), blurRadius: 12, spreadRadius: 1)],
+        ),
+        child: child,
+      ),
+      child: Text('$rank', style: numStyle(16, color: const Color(0xFF1A1205))),
+    );
+  }
+}
+
+/// "टॉप 10 ज़ोन" की रेखा
+class _ZoneLine extends StatelessWidget {
+  const _ZoneLine({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          const Expanded(child: Divider(color: C.gold, thickness: 1.4)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(text, style: ts(12.5, w: FontWeight.w800, c: C.gold))),
+          const Expanded(child: Divider(color: C.gold, thickness: 1.4)),
+        ]),
+      );
+}
+
+/// नीचे टिकी अपनी पंक्ति + "#N से X सिक्के पीछे" की पट्टी
+class _MyBar extends StatelessWidget {
+  const _MyBar({required this.b, required this.rows, required this.myRow, required this.fx});
+  final BoardView b;
+  final List<BoardRow> rows;
+  final BoardRow? myRow;
+  final Animation<double> fx;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    if (!st.boardVisible) {
+      return Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 10), child: InfoBox(child: Text(s.t('lb_hidden_note'), style: small, textAlign: TextAlign.center)));
+    }
+    final me = myRow ??
+        (b.myRank == null
+            ? null
+            : BoardRow(uid: st.cloud.uid ?? '', username: st.cloud.username ?? '', district: st.profile.district, level: st.coins.levelIndex, equipped: st.coins.equippedSet.toList(), coins: b.myCoins, rank: b.myRank!));
+    if (me == null) return const SizedBox.shrink();
+    final above = rows.where((r) => r.rank == me.rank - 1).firstOrNull;
+    final gap = above == null ? null : math.max(0, above.coins - me.coins);
+    final frac = above == null || above.coins <= 0 ? 1.0 : (me.coins / above.coins).clamp(0.0, 1.0);
+    return Container(
+      key: const ValueKey('lb_me'),
+      decoration: BoxDecoration(color: const Color(0xF50C1018), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .6)))),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        RankStrip(r: me, me: true, fx: fx, dense: true),
+        const SizedBox(height: 6),
+        Text(
+          me.rank == 1 ? s.t('lb_top_you') : (gap == null ? s.t('lb_keep_going') : s.f('lb_gap', {'r': above!.rank, 'n': gap, 'm': boardGapMinutes(gap)})),
+          maxLines: 2,
+          style: ts(13, w: FontWeight.w800, c: C.gold, h: 1.25),
+        ),
+        if (gap != null) ...[
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(key: const ValueKey('lb_gap_bar'), value: frac, minHeight: 8, backgroundColor: C.card2, color: C.ol),
+          ),
+        ],
+      ]),
+    );
+  }
+}

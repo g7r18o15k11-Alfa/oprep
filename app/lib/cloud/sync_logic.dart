@@ -1,0 +1,262 @@
+import 'dart:math';
+
+/// Firebase से जुड़े शुद्ध नियम (टेस्ट योग्य): IST सप्ताह, सिक्कों का धक्का (नियम-सीमाओं के भीतर),
+/// backup का विलय, chunk, संदेश-फ़िल्टर, मुफ़्त-सीमा (Spark) की दरें।
+
+// ------------------------------------------------------------ मुफ़्त-सीमा के लिए दरें (FIREBASE.md का बजट इन्हीं पर)
+class CloudBudget {
+  /// सिक्के/लीडरबोर्ड: बदलाव हो तो अधिकतम हर 15 मिनट
+  static const coinSyncEvery = Duration(minutes: 15);
+
+  /// ऐप पीछे जाने पर sync — पर पिछली sync से कम-से-कम 3 मिनट बाद
+  static const pauseSyncGap = Duration(minutes: 3);
+
+  /// "अभी पढ़ रहे": पढ़ाई का समय गिना जा रहा हो तभी, हर 4 मिनट
+  static const presenceEvery = Duration(minutes: 4);
+
+  /// इतने समय के भीतर की heartbeat = "अभी पढ़ रहे"
+  static const presenceWindow = Duration(minutes: 6);
+  static const presenceCountTtl = Duration(minutes: 5);
+
+  /// लीडरबोर्ड cache — Home पर 60 मिनट, समुदाय पर 30 मिनट
+  static const homeBoardTtl = Duration(minutes: 60);
+  static const commBoardTtl = Duration(minutes: 30);
+  static const homeTopN = 3;
+  static const commTopN = 15;
+
+  /// ग्रुप-चैट: आख़िरी 30 संदेश (listener सिर्फ़ चैट-स्क्रीन खुली होने तक)
+  static const chatPage = 30;
+
+  /// backup: दिन में एक बार अपने-आप (बदलाव हो तो), chunk ≤ 300 KB
+  static const autoBackupEvery = Duration(hours: 20);
+  static const chunkChars = 300000;
+
+  /// संदेशों के बीच — v0.3.8 (निदेशक): कोई इंतज़ार नहीं; सिर्फ़ छिपी सुरक्षा (नियम: एक सदस्य के दो संदेशों में ≥ 1 s,
+  /// यानी अधिकतम ~60/मिनट)। ऐप जल्दी-जल्दी भेजे गए संदेशों को ख़ुद कतार में रखकर 1 s पूरा होने पर भेजता है — छात्र को
+  /// कभी "रुकें" नहीं दिखता।
+  static const messageGap = Duration(seconds: 1);
+}
+
+// ------------------------------------------------------------ IST सप्ताह
+const istOffset = Duration(hours: 5, minutes: 30);
+
+/// किसी क्षण का IST "दीवार-घड़ी" समय (UTC fields में)
+DateTime istWall(DateTime t) => t.toUtc().add(istOffset);
+
+/// ISO सप्ताह (सोमवार से) — IST तारीख़ से। जैसे "2026-W49"
+String weekKeyIST(DateTime t) {
+  final w = istWall(t);
+  final d = DateTime.utc(w.year, w.month, w.day);
+  final thursday = d.add(Duration(days: 4 - d.weekday)); // ISO: सप्ताह उसी साल का जिसमें गुरुवार
+  final jan1 = DateTime.utc(thursday.year, 1, 1);
+  final week = 1 + thursday.difference(jan1).inDays ~/ 7;
+  return '${thursday.year}-W${week.toString().padLeft(2, '0')}';
+}
+
+/// सप्ताह का सोमवार 00:00 IST (UTC क्षण)
+DateTime weekStartIST(String key) {
+  final m = RegExp(r'^(\d{4})-W(\d{2})$').firstMatch(key)!;
+  final y = int.parse(m.group(1)!), w = int.parse(m.group(2)!);
+  final jan4 = DateTime.utc(y, 1, 4);
+  final mon1 = jan4.subtract(Duration(days: jan4.weekday - 1));
+  final monWall = mon1.add(Duration(days: 7 * (w - 1)));
+  return monWall.subtract(istOffset);
+}
+
+String previousWeekKey(String key) => weekKeyIST(weekStartIST(key).subtract(const Duration(hours: 1)));
+
+/// साप्ताहिक बोर्ड "अंतिम": अगले सोमवार 18:00 IST से (तब तक देर से आए offline सिक्के जुड़ सकते हैं)
+DateTime weekFinalAt(String key) => weekStartIST(key).add(const Duration(days: 7, hours: 18));
+
+bool weekIsFinal(String key, DateTime now) => !now.toUtc().isBefore(weekFinalAt(key));
+
+/// इस सप्ताह के दिन (IST तारीख़ें, "yyyy-mm-dd") — स्थानीय सिक्के/पढ़ाई-मिनट जोड़ने को
+List<String> weekDayKeys(String key) {
+  final s = istWall(weekStartIST(key));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return [
+    for (var i = 0; i < 7; i++)
+      () {
+        final d = s.add(Duration(days: i));
+        return '${d.year}-${two(d.month)}-${two(d.day)}';
+      }(),
+  ];
+}
+
+String boardWeekly(String exam, String week) => '${exam}_$week';
+String boardOverall(String exam) => '${exam}_all';
+
+// ------------------------------------------------------------ सिक्कों का धक्का (नियम-सीमा के भीतर)
+
+/// नियम (firestore.rules) की सीमाएँ — यहाँ वही, ताकि लिखावट अस्वीकार न हो
+class CoinRulesCloud {
+  static const minGap = Duration(seconds: 60);
+  static const perMinute = 30;
+  static const burst = 200;
+  static const perWrite = 500;
+  static const perDay = 3000;
+  static const importCap = 30000;
+  static const weeklyCap = 21000;
+  static const firstWeeklyCap = 3000;
+
+  /// घड़ी का अंतर (फ़ोन बनाम सर्वर) — इतना कम मानकर गिनें
+  static const skew = Duration(seconds: 30);
+}
+
+class CoinPush {
+  const CoinPush(this.coins, this.dayCoins, this.newDay);
+  final int coins, dayCoins;
+  final bool newDay;
+}
+
+/// सर्वर पर [serverCoins] (आख़िरी लिखावट [lastAt], दिन-शुरू [dayStart], आज [dayCoins]) और फ़ोन पर [local] —
+/// इस बार कितने तक भेजें? null = अभी कुछ नहीं (बराबर, या 60 सेकंड नहीं हुए)। बाकी अगली बार।
+CoinPush? planCoinPush({
+  required int serverCoins,
+  required int dayCoins,
+  required DateTime dayStart,
+  required DateTime lastAt,
+  required int local,
+  required DateTime now,
+}) {
+  if (local <= serverCoins) return null;
+  final elapsed = now.difference(lastAt) - CoinRulesCloud.skew;
+  if (elapsed < CoinRulesCloud.minGap) return null;
+  final mins = elapsed.inSeconds / 60.0;
+  final newDay = now.difference(dayStart) - CoinRulesCloud.skew >= const Duration(hours: 24);
+  final dayLeft = CoinRulesCloud.perDay - (newDay ? 0 : dayCoins);
+  final allow = [
+    (CoinRulesCloud.perMinute * mins + CoinRulesCloud.burst).floor(),
+    CoinRulesCloud.perWrite,
+    dayLeft,
+    local - serverCoins,
+  ].reduce(min);
+  if (allow <= 0) return null;
+  return CoinPush(serverCoins + allow, (newDay ? 0 : dayCoins) + allow, newDay);
+}
+
+class BoardPush {
+  const BoardPush(this.coins, this.studyMin);
+  final int coins, studyMin;
+}
+
+/// लीडरबोर्ड entry का अगला मान (null = कुछ नहीं)। [server] null = नई entry।
+BoardPush? planBoardPush({
+  required int? serverCoins,
+  required int? serverStudyMin,
+  required DateTime? lastAt,
+  required int localCoins,
+  required int localStudyMin,
+  required DateTime now,
+  required bool weekly,
+}) {
+  if (serverCoins == null || lastAt == null) {
+    final cap = weekly ? CoinRulesCloud.firstWeeklyCap : CoinRulesCloud.importCap;
+    final studyCap = weekly ? 600 : 100000;
+    return BoardPush(min(localCoins, cap), min(localStudyMin, studyCap));
+  }
+  final elapsed = now.difference(lastAt) - CoinRulesCloud.skew;
+  if (elapsed < CoinRulesCloud.minGap) return null;
+  final mins = elapsed.inSeconds / 60.0;
+  var coins = serverCoins;
+  if (localCoins > serverCoins) {
+    final allow = [(CoinRulesCloud.perMinute * mins + CoinRulesCloud.burst).floor(), CoinRulesCloud.perWrite, localCoins - serverCoins].reduce(min);
+    coins = serverCoins + max(0, allow);
+    if (weekly) coins = min(coins, CoinRulesCloud.weeklyCap);
+  }
+  var study = serverStudyMin ?? 0;
+  if (localStudyMin > study) study = min(localStudyMin, study + mins.floor() + 5);
+  if (coins == serverCoins && study == (serverStudyMin ?? 0)) return null;
+  return BoardPush(coins, study);
+}
+
+// ------------------------------------------------------------ backup का विलय (हर key अलग: नया जीतता है)
+
+enum KeyAction { upload, download, keep }
+
+/// "फ़ोन नया हो तो फ़ोन जीतता है" — बराबर पर भी फ़ोन (upload)
+KeyAction decideKey({required int? localMtime, required int? remoteMtime, required bool localEmpty}) {
+  if (remoteMtime == null) return localEmpty ? KeyAction.keep : KeyAction.upload;
+  if (localMtime == null || localEmpty) return KeyAction.download;
+  return localMtime >= remoteMtime ? KeyAction.upload : KeyAction.download;
+}
+
+/// सभी keys पर निर्णय
+Map<String, KeyAction> mergePlan(Map<String, int?> local, Map<String, int> remote, {Set<String> emptyLocal = const {}}) {
+  final keys = {...local.keys, ...remote.keys};
+  return {
+    for (final k in keys) k: decideKey(localMtime: local[k], remoteMtime: remote[k], localEmpty: emptyLocal.contains(k) || !local.containsKey(k)),
+  };
+}
+
+/// बड़ा JSON-पाठ टुकड़ों में (हर Firestore दस्तावेज़ 1 MiB से कम रहे)
+List<String> chunkText(String s, {int size = CloudBudget.chunkChars}) {
+  if (s.isEmpty) return [''];
+  return [for (var i = 0; i < s.length; i += size) s.substring(i, min(s.length, i + size))];
+}
+
+// ------------------------------------------------------------ संदेश-फ़िल्टर (client; नियम सिर्फ़ लंबाई/दर जाँचते हैं)
+
+/// फ़ोन नंबर (10+ अंक, बीच में space/-), ईमेल, लिंक छिपाएँ
+final _phone = RegExp(r'(\+?\d[\d\s\-]{8,}\d)');
+final _email = RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+');
+final _link = RegExp(r'(https?://\S+|www\.\S+|wa\.me/\S+|t\.me/\S+)', caseSensitive: false);
+
+/// गाली के शब्द (हिंदी/रोमन/अंग्रेज़ी) — सूची छोटी रखी है; Report से बाकी पकड़ में आता है
+const abuseWords = [
+  'चूतिया', 'चुतिया', 'मादरचोद', 'बहनचोद', 'भेनचोद', 'भोसड़ी', 'भोसडी', 'गांडू', 'गाण्डू', 'हरामी', 'हरामज़ादा',
+  'हरामजादा', 'कमीना', 'कमीने', 'रंडी', 'लौड़ा', 'लौडा', 'लंड',
+  'chutiya', 'chutiye', 'madarchod', 'mc', 'bc', 'behenchod', 'bhenchod', 'bhosdi', 'bhosdike', 'gandu', 'harami', 'haramzada',
+  'kamina', 'kamine', 'randi', 'lauda', 'lund', 'fuck', 'fucking', 'shit', 'bitch', 'bastard', 'asshole', 'dick',
+];
+
+class MaskResult {
+  const MaskResult(this.text, {this.phone = false, this.abuse = false});
+  final String text;
+  final bool phone, abuse;
+}
+
+MaskResult maskMessage(String input) {
+  var t = input.trim();
+  var phone = false, abuse = false;
+  String dots(Match m) => '•' * min(m.group(0)!.length, 10);
+  if (_phone.hasMatch(t) || _email.hasMatch(t) || _link.hasMatch(t)) {
+    phone = true;
+    t = t.replaceAllMapped(_phone, dots).replaceAllMapped(_email, dots).replaceAllMapped(_link, dots);
+  }
+  for (final w in abuseWords) {
+    final latin = RegExp(r'^[a-z]+$').hasMatch(w);
+    final re = latin ? RegExp('\\b${RegExp.escape(w)}\\b', caseSensitive: false) : RegExp(RegExp.escape(w));
+    if (re.hasMatch(t)) {
+      abuse = true;
+      t = t.replaceAllMapped(re, (m) => '*' * m.group(0)!.runes.length);
+    }
+  }
+  return MaskResult(t, phone: phone, abuse: abuse);
+}
+
+/// 2 मिनट में 1 संदेश — कितने सेकंड बाकी (0 = भेज सकते)
+int secondsUntilNextMessage(DateTime? last, DateTime now) {
+  if (last == null) return 0;
+  final left = CloudBudget.messageGap - now.difference(last);
+  return left.isNegative ? 0 : left.inSeconds + 1;
+}
+
+/// username: 3–20, a-z 0-9 _
+final usernameRe = RegExp(r'^[a-z0-9_]{3,20}$');
+
+String? usernameError(String u) {
+  if (u.length < 3) return 'un_short';
+  if (u.length > 20) return 'un_long';
+  if (!usernameRe.hasMatch(u)) return 'un_chars';
+  return null;
+}
+
+/// रैंक-बदलाव: पिछले सप्ताह से (धनात्मक = ऊपर गए)
+int? rankDelta(int? lastWeek, int? now) => (lastWeek == null || now == null) ? null : lastWeek - now;
+
+/// ग्रुप का code: 6 अक्षर (0/O, 1/I जैसे उलझन वाले नहीं)
+String makeGroupCode(Random r) {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return [for (var i = 0; i < 6; i++) a[r.nextInt(a.length)]].join();
+}

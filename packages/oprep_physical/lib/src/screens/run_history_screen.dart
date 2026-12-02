@@ -1,0 +1,121 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../format.dart';
+import '../models.dart';
+import '../pet_engine.dart';
+import '../run_tracker.dart';
+import '../strings.dart';
+import '../theme.dart';
+import '../widgets/charts.dart';
+import 'run_watch_screen.dart' show bestExamTimeMs;
+
+/// Saved GPS runs with personal bests.
+class RunHistoryScreen extends StatelessWidget {
+  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang});
+  final List<RunSession> runs;
+  final PetExam exam;
+  final PetGender gender;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = PStrings(lang);
+    final mine = [for (final r in runs) if (r.exam == exam && r.gender == gender) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final target = PetEngine.rules(exam, gender).run?.distanceMeters;
+    final best = target == null ? null : bestExamTimeMs(mine, exam, gender, target);
+    double? longest;
+    double? bestPace;
+    for (final r in mine) {
+      if (longest == null || r.distanceMeters > longest) longest = r.distanceMeters;
+      final p = r.paceSecPerKm;
+      if (p != null && r.distanceMeters >= 400 && (bestPace == null || p < bestPace)) bestPace = p;
+    }
+    return themed(Scaffold(
+      appBar: AppBar(title: Text(s.t('run_history'))),
+      body: mine.isEmpty
+          ? Center(child: Text(s.t('no_runs'), style: pBody.copyWith(color: PC.muted)))
+          : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+              PBox(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _best(s.t('best_exam_time'), best == null ? '–' : fmtFinish(best / 1000)),
+                  _best(s.t('longest'), longest == null ? '–' : fmtDistance(s, longest)),
+                  _best(s.t('best_pace'), fmtPace(s, bestPace)),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              for (final r in mine) ...[
+                PBox(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RunDetailScreen(run: r, lang: lang))),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(fmtDate(s, r.startedAt), style: pBody),
+                        Text('${fmtDistance(s, r.distanceMeters)} · ${fmtPace(s, r.paceSecPerKm)}', style: pSmall),
+                      ]),
+                    ),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text(r.reachedTarget ? fmtFinish(r.targetTimeMs! / 1000) : fmtClock(r.elapsedMs / 1000), style: numStyle(20)),
+                      if (r.reachedTarget && r.passed != null)
+                        Text(r.passed! ? (r.marks != null ? s.f('marks_n', {'n': r.marks!}) : s.t('pass')) : s.t('fail'),
+                            style: pSmall.copyWith(color: r.passed! ? PC.lime : PC.redText)),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ]),
+    ));
+  }
+
+  Widget _best(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          Expanded(child: Text(label, style: pBody.copyWith(fontSize: 15))),
+          Text(value, style: numStyle(18, color: PC.lime)),
+        ]),
+      );
+}
+
+/// One saved run: time, splits, route shape.
+class RunDetailScreen extends StatelessWidget {
+  const RunDetailScreen({super.key, required this.run, required this.lang});
+  final RunSession run;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = PStrings(lang);
+    final durs = splitDurations(run.splitsMs);
+    return themed(Scaffold(
+      appBar: AppBar(title: Text(fmtDate(s, run.startedAt))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+        PBox(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
+            Text(run.reachedTarget ? fmtFinish(run.targetTimeMs! / 1000) : fmtClock(run.elapsedMs / 1000), style: numStyle(40)),
+            Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        if (durs.isNotEmpty)
+          PBox(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(s.t('splits'), style: pSmall),
+              for (var i = 0; i < durs.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(children: [
+                    Expanded(child: Text(s.f('split_n', {'n': i + 1}), style: pBody.copyWith(fontSize: 15))),
+                    Text(fmtClock(durs[i] / 1000), style: numStyle(16)),
+                  ]),
+                ),
+            ]),
+          ),
+        const SizedBox(height: 12),
+        Text(s.t('route'), style: pSmall),
+        const SizedBox(height: 6),
+        RouteView(route: run.route, height: 260, scaleLabel: (m) => fmtDistance(s, m)),
+      ]),
+    ));
+  }
+}

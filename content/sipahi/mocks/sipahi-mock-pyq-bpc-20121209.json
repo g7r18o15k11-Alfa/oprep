@@ -1,0 +1,40 @@
+{
+ "id": "sipahi-mock-pyq-bpc-20121209",
+ "title_hi": "PYQ: CSBC सिपाही 09-12-2012",
+ "kind": "pyq_paper",
+ "exam_name": "CSBC सिपाही",
+ "year": 2012,
+ "date": "09-12-2012",
+ "shift": null,
+ "paper_code": "BPC-20121209",
+ "total_q": 14,
+ "duration_min": 120,
+ "marking": {
+  "correct": 1,
+  "wrong": 0,
+  "note": "अधिसूचना से पुष्टि बाकी (अवधि 120 मिनट ALFA विश्लेषण के अनुसार)"
+ },
+ "complete": false,
+ "question_ids": [
+  "sipahi-q-000101",
+  "sipahi-q-000102",
+  "sipahi-q-000103",
+  "sipahi-q-000104",
+  "sipahi-q-000105",
+  "sipahi-q-000106",
+  "sipahi-q-000107",
+  "sipahi-q-000108",
+  "sipahi-q-000109",
+  "sipahi-q-000110",
+  "sipahi-q-000111",
+  "sipahi-q-000112",
+  "sipahi-q-000113",
+  "sipahi-q-000114"
+ ],
+ "source": {
+  "drive_id": "1SL-tB_pSe-pPYs-klyWn6Sd5wY2_Jt0M",
+  "name": "मास्टर प्रश्न-बैंक — सभी 13 विषय एक साथ.xlsx",
+  "ref": "शीट: पुराने प्रश्न (PYQ), पेपर BPC-20121209"
+ },
+ "note": "अधूरा पेपर: स्रोत में केवल 14 प्रश्न"
+}

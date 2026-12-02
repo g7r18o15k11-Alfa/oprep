@@ -1,0 +1,189 @@
+{
+ "exam": "sipahi",
+ "total_q": 100,
+ "duration_min": 120,
+ "subjects": {
+  "history": 13.3,
+  "geography": 7.3,
+  "polity": 7.2,
+  "economy": 4.2,
+  "physics": 7.8,
+  "chemistry": 6.3,
+  "bio": 10.0,
+  "environment": 1.1,
+  "maths": 6.9,
+  "reasoning": 0.7,
+  "hindi": 7.5,
+  "english": 6.3,
+  "gk": 7.8,
+  "current_affairs": 4.5,
+  "bihar_gk": 9.1
+ },
+ "subjects_int": {
+  "history": 13,
+  "geography": 7,
+  "polity": 7,
+  "economy": 4,
+  "physics": 8,
+  "chemistry": 6,
+  "bio": 10,
+  "environment": 1,
+  "maths": 7,
+  "reasoning": 1,
+  "hindi": 8,
+  "english": 6,
+  "gk": 8,
+  "current_affairs": 5,
+  "bihar_gk": 9
+ },
+ "subjects_2025": {
+  "history": 12,
+  "geography": 6.2,
+  "polity": 4.4,
+  "economy": 3.4,
+  "physics": 8.4,
+  "chemistry": 7.6,
+  "bio": 12.6,
+  "environment": 1.8,
+  "maths": 7.4,
+  "reasoning": 0,
+  "hindi": 8.2,
+  "english": 7.2,
+  "gk": 7,
+  "current_affairs": 4.8,
+  "bihar_gk": 9
+ },
+ "next_exam_estimate": {
+  "bio": [
+   12,
+   15
+  ],
+  "chemistry": [
+   8,
+   10
+  ],
+  "physics": [
+   8,
+   10
+  ],
+  "environment": [
+   1,
+   2
+  ],
+  "hindi": [
+   8,
+   10
+  ],
+  "english": [
+   5,
+   7
+  ],
+  "bihar_gk": [
+   6,
+   9
+  ],
+  "history": [
+   9,
+   12
+  ],
+  "gk": [
+   6,
+   8
+  ],
+  "polity": [
+   4,
+   6
+  ],
+  "geography": [
+   6,
+   7
+  ],
+  "maths": [
+   5,
+   7
+  ],
+  "current_affairs": [
+   5,
+   6
+  ],
+  "economy": [
+   2,
+   3
+  ]
+ },
+ "basis": "ALFA PYQ analysis: 33 सिपाही papers 2010–2025, 3,191 प्रश्न; \"subjects\" = काल-खंड 2023–25 का औसत (प्रति 100 प्रश्न). subjects_int = उसी का 100 प्रश्न में पूर्णांक बँटवारा (largest remainder, इस agent ने गणना की). subjects_2025 = केवल 2025 का औसत. next_exam_estimate = ALFA गहन विश्लेषण का अनुमान (2024–26* के 15 पेपर; 2026* = मद्य निषेध सिपाही).",
+ "subject_names_hi": {
+  "history": "इतिहास",
+  "geography": "भूगोल",
+  "polity": "राजव्यवस्था",
+  "economy": "अर्थव्यवस्था",
+  "physics": "भौतिकी",
+  "chemistry": "रसायन विज्ञान",
+  "bio": "जीव विज्ञान",
+  "environment": "पर्यावरण और दैनिक विज्ञान",
+  "maths": "गणित",
+  "reasoning": "तर्कशक्ति",
+  "hindi": "हिंदी",
+  "english": "अंग्रेज़ी",
+  "gk": "सामान्य ज्ञान",
+  "current_affairs": "समसामयिकी",
+  "bihar_gk": "बिहार GK"
+ },
+ "rules": "विषय-विभाजन (ALFA): बिहार से जुड़ा हर प्रश्न \"बिहार GK\" में; दो साल के भीतर की घटना \"समसामयिकी\" में। ALFA की सलाह: तर्कशक्ति लगभग शून्य (केवल 2010, 2018, 2023 में कुछ प्रश्न)।",
+ "source": [
+  {
+   "drive_id": "18R0dFLK3ML7XLDG76Yk3SVWBUBUdtp6T",
+   "name": "BiharPolice_Subjectwise_Analysis_2010_2025.pdf",
+   "ref": "पृ. 2 \"काल-खंड के औसत\", स्तंभ 2023–25; पृ. 1 स्तंभ 2025"
+  },
+  {
+   "drive_id": "1CfqeenjKIcn9t_oarjznECTkTyRzTWQz",
+   "name": "BiharPolice_Deep_Analysis.pdf",
+   "ref": "पृ. 14 \"प्राथमिकता-सूची\" — अगली परीक्षा का अनुमान"
+  }
+ ],
+ "marking": {
+  "note": "नकारात्मक अंकन यहाँ तय नहीं किया गया; अधिसूचना से पुष्टि बाकी (PRAHAR मॉक फ़ाइलें +1/−0.25 लिखती हैं)"
+ },
+ "cross_check_from_pyq_sheet": {
+  "value": {
+   "history": 13.3,
+   "geography": 7.3,
+   "polity": 7.2,
+   "economy": 4.2,
+   "physics": 7.8,
+   "chemistry": 6.3,
+   "bio": 10.0,
+   "environment": 1.1,
+   "maths": 6.9,
+   "reasoning": 0.7,
+   "hindi": 7.5,
+   "english": 6.3,
+   "gk": 7.8,
+   "current_affairs": 4.5,
+   "bihar_gk": 9.1
+  },
+  "papers": {
+   "2023": [
+    "BPC-20231001-S1",
+    "BPC-20231001-S2"
+   ],
+   "2024": [
+    "BPC-20240807",
+    "BPC-20240811",
+    "BPC-20240818",
+    "BPC-20240821",
+    "BPC-20240825",
+    "BPC-20240828"
+   ],
+   "2025": [
+    "BPC-20250716",
+    "BPC-20250720",
+    "BPC-20250723",
+    "BPC-20250727",
+    "BPC-20250803"
+   ]
+  },
+  "note": "मास्टर बैंक की PYQ शीट से इस agent ने दोबारा गिना (हर पेपर का प्रति-100 हिस्सा, 2023–25 के 13 पेपरों का औसत) — PDF के आँकड़ों से पूरा मेल।"
+ }
+}

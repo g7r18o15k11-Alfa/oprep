@@ -1,0 +1,200 @@
+{"id": "sscgd-q-000001", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=6", "hard_math_topic", "score=1.026"], "confidence": 0.88}
+{"id": "sscgd-q-000002", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=6", "score=0.618"], "confidence": 0.88}
+{"id": "sscgd-q-000003", "qtype": "negative", "difficulty": 2, "signals": ["neg:नहीं", "w_negative", "exam_sscgd", "opts_semi_similar", "score=0.804"], "confidence": 0.86}
+{"id": "sscgd-q-000004", "qtype": "negative", "difficulty": 2, "signals": ["neg:नहीं", "w_negative", "exam_sscgd", "score=0.42"], "confidence": 0.86}
+{"id": "sscgd-q-000005", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.117"], "confidence": 0.9}
+{"id": "sscgd-q-000006", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.228"], "confidence": 0.9}
+{"id": "sscgd-q-000007", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.4", "score=0.129"], "confidence": 0.9}
+{"id": "sscgd-q-000008", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.223"], "confidence": 0.9}
+{"id": "sscgd-q-000009", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "hard_math_topic", "opts_num_near", "score=0.933"], "confidence": 0.88}
+{"id": "sscgd-q-000010", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "hard_math_topic", "opts_num_close", "score=1.133"], "confidence": 0.88}
+{"id": "sscgd-q-000011", "qtype": "numeric", "difficulty": 2, "signals": ["perm_or_seq(not_statement)", "reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=6", "score=0.735"], "confidence": 0.88}
+{"id": "sscgd-q-000012", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_close", "score=1.169"], "confidence": 0.88}
+{"id": "sscgd-q-000013", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "len+0.2", "num>=6", "steps1", "hard_math_topic", "score=1.585"], "confidence": 0.88}
+{"id": "sscgd-q-000014", "qtype": "sequence", "difficulty": 3, "signals": ["perm_or_seq(not_statement)", "seq_kw+enum", "reasoning+num_opts", "w_sequence", "exam_sscgd", "facts5", "score=1.3"], "confidence": 0.8}
+{"id": "sscgd-q-000015", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.66"], "confidence": 0.9}
+{"id": "sscgd-q-000016", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "opts_num_close", "score=0.81"], "confidence": 0.88}
+{"id": "sscgd-q-000017", "qtype": "simple", "difficulty": 2, "signals": ["syllogism(not_statement)", "exam_sscgd", "len+0.3", "opts_semi_similar", "score=0.361"], "confidence": 0.9}
+{"id": "sscgd-q-000018", "qtype": "simple", "difficulty": 1, "signals": ["syllogism(not_statement)", "exam_sscgd", "len+0.2", "score=-0.031"], "confidence": 0.9}
+{"id": "sscgd-q-000019", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.2", "score=0.218"], "confidence": 0.9}
+{"id": "sscgd-q-000020", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=6", "steps2", "score=1.389"], "confidence": 0.88}
+{"id": "sscgd-q-000021", "qtype": "simple", "difficulty": 3, "signals": ["exam_sscgd", "opts_similar", "rare_article", "score=0.979"], "confidence": 0.9}
+{"id": "sscgd-q-000022", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.221"], "confidence": 0.9}
+{"id": "sscgd-q-000023", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "rare_specific", "score=-0.005"], "confidence": 0.9}
+{"id": "sscgd-q-000024", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.343"], "confidence": 0.9}
+{"id": "sscgd-q-000025", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.266"], "confidence": 0.9}
+{"id": "sscgd-q-000026", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.385"], "confidence": 0.9}
+{"id": "sscgd-q-000027", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.229"], "confidence": 0.9}
+{"id": "sscgd-q-000028", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.091"], "confidence": 0.9}
+{"id": "sscgd-q-000029", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.117"], "confidence": 0.9}
+{"id": "sscgd-q-000030", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.367"], "confidence": 0.9}
+{"id": "sscgd-q-000031", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.5"], "confidence": 0.9}
+{"id": "sscgd-q-000032", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.179"], "confidence": 0.9}
+{"id": "sscgd-q-000033", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.322"], "confidence": 0.9}
+{"id": "sscgd-q-000034", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.333"], "confidence": 0.9}
+{"id": "sscgd-q-000035", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "rare_article", "score=0.428"], "confidence": 0.9}
+{"id": "sscgd-q-000036", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.314"], "confidence": 0.9}
+{"id": "sscgd-q-000037", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "score=0.457"], "confidence": 0.9}
+{"id": "sscgd-q-000038", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.01"], "confidence": 0.9}
+{"id": "sscgd-q-000039", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.114"], "confidence": 0.9}
+{"id": "sscgd-q-000040", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.322"], "confidence": 0.9}
+{"id": "sscgd-q-000041", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_close", "score=0.913"], "confidence": 0.95}
+{"id": "sscgd-q-000042", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_close", "score=0.905"], "confidence": 0.95}
+{"id": "sscgd-q-000043", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_close", "score=0.881"], "confidence": 0.95}
+{"id": "sscgd-q-000044", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_near", "score=0.684"], "confidence": 0.95}
+{"id": "sscgd-q-000045", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=4", "opts_num_near", "score=0.592"], "confidence": 0.95}
+{"id": "sscgd-q-000046", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "opts_num_near", "score=-0.323"], "confidence": 0.95}
+{"id": "sscgd-q-000047", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "score=0.519"], "confidence": 0.95}
+{"id": "sscgd-q-000048", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_close", "score=0.961"], "confidence": 0.95}
+{"id": "sscgd-q-000049", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "hard_math_topic", "one_step", "score=-0.069"], "confidence": 0.95}
+{"id": "sscgd-q-000050", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "len+0.2", "num>=6", "steps1", "opts_num_near", "score=1.344"], "confidence": 0.95}
+{"id": "sscgd-q-000051", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "steps2", "score=1.37"], "confidence": 0.95}
+{"id": "sscgd-q-000052", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "hard_math_topic", "score=1.205"], "confidence": 0.95}
+{"id": "sscgd-q-000053", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "hard_math_topic", "opts_num_near", "score=1.369"], "confidence": 0.95}
+{"id": "sscgd-q-000054", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=4", "opts_num_close", "score=0.901"], "confidence": 0.95}
+{"id": "sscgd-q-000055", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "hard_math_topic", "opts_num_near", "score=1.276"], "confidence": 0.95}
+{"id": "sscgd-q-000056", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "hard_math_topic", "opts_num_close", "score=1.449"], "confidence": 0.95}
+{"id": "sscgd-q-000057", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "opts_num_close", "score=1.065"], "confidence": 0.95}
+{"id": "sscgd-q-000058", "qtype": "numeric", "difficulty": 3, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=4", "steps2", "hard_math_topic", "opts_num_near", "score=1.501"], "confidence": 0.95}
+{"id": "sscgd-q-000059", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "score=0.605"], "confidence": 0.95}
+{"id": "sscgd-q-000060", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "score=0.575"], "confidence": 0.95}
+{"id": "sscgd-q-000061", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.377"], "confidence": 0.9}
+{"id": "sscgd-q-000062", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.377"], "confidence": 0.9}
+{"id": "sscgd-q-000063", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.883"], "confidence": 0.9}
+{"id": "sscgd-q-000064", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.889"], "confidence": 0.9}
+{"id": "sscgd-q-000065", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.881"], "confidence": 0.9}
+{"id": "sscgd-q-000066", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.881"], "confidence": 0.9}
+{"id": "sscgd-q-000067", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.503"], "confidence": 0.9}
+{"id": "sscgd-q-000068", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.147"], "confidence": 0.9}
+{"id": "sscgd-q-000069", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.296"], "confidence": 0.9}
+{"id": "sscgd-q-000070", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.166"], "confidence": 0.9}
+{"id": "sscgd-q-000071", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.303"], "confidence": 0.9}
+{"id": "sscgd-q-000072", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "long_options", "opts_similar", "score=0.718"], "confidence": 0.9}
+{"id": "sscgd-q-000073", "qtype": "simple", "difficulty": 3, "signals": ["exam_sscgd", "len+0.8", "opts_semi_similar", "score=0.878"], "confidence": 0.9}
+{"id": "sscgd-q-000074", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.55"], "confidence": 0.9}
+{"id": "sscgd-q-000075", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.55"], "confidence": 0.9}
+{"id": "sscgd-q-000076", "qtype": "simple", "difficulty": 3, "signals": ["exam_sscgd", "len+0.8", "score=0.837"], "confidence": 0.9}
+{"id": "sscgd-q-000077", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.55"], "confidence": 0.9}
+{"id": "sscgd-q-000078", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "long_options", "opts_similar", "score=0.75"], "confidence": 0.9}
+{"id": "sscgd-q-000079", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.237"], "confidence": 0.9}
+{"id": "sscgd-q-000080", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.239"], "confidence": 0.9}
+{"id": "sscgd-q-000081", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.38"], "confidence": 0.9}
+{"id": "sscgd-q-000082", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.38"], "confidence": 0.9}
+{"id": "sscgd-q-000083", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.412"], "confidence": 0.9}
+{"id": "sscgd-q-000084", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.351"], "confidence": 0.9}
+{"id": "sscgd-q-000085", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "opts_similar", "easy_fullform", "score=-0.17"], "confidence": 0.9}
+{"id": "sscgd-q-000086", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.274"], "confidence": 0.9}
+{"id": "sscgd-q-000087", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.346"], "confidence": 0.9}
+{"id": "sscgd-q-000088", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.359"], "confidence": 0.9}
+{"id": "sscgd-q-000089", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.354"], "confidence": 0.9}
+{"id": "sscgd-q-000090", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.346"], "confidence": 0.9}
+{"id": "sscgd-q-000091", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.132"], "confidence": 0.9}
+{"id": "sscgd-q-000092", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.261"], "confidence": 0.9}
+{"id": "sscgd-q-000093", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.55"], "confidence": 0.9}
+{"id": "sscgd-q-000094", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.663"], "confidence": 0.9}
+{"id": "sscgd-q-000095", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.621"], "confidence": 0.9}
+{"id": "sscgd-q-000096", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.55"], "confidence": 0.9}
+{"id": "sscgd-q-000097", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.8", "score=0.55"], "confidence": 0.9}
+{"id": "sscgd-q-000098", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.102"], "confidence": 0.9}
+{"id": "sscgd-q-000099", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.291"], "confidence": 0.9}
+{"id": "sscgd-q-000100", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.33"], "confidence": 0.9}
+{"id": "sscgd-q-000101", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "score=0.457"], "confidence": 0.9}
+{"id": "sscgd-q-000102", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "hard_math_topic", "opts_num_close", "score=1.05"], "confidence": 0.88}
+{"id": "sscgd-q-000103", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "len+0.2", "score=-0.007"], "confidence": 0.9}
+{"id": "sscgd-q-000104", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.6", "score=0.313"], "confidence": 0.9}
+{"id": "sscgd-q-000105", "qtype": "negative", "difficulty": 2, "signals": ["neg:बाकी से भिन्न", "w_negative", "exam_sscgd", "score=0.178"], "confidence": 0.93}
+{"id": "sscgd-q-000106", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.487"], "confidence": 0.9}
+{"id": "sscgd-q-000107", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "len+0.2", "score=-0.034"], "confidence": 0.9}
+{"id": "sscgd-q-000108", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.335"], "confidence": 0.9}
+{"id": "sscgd-q-000109", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.229"], "confidence": 0.9}
+{"id": "sscgd-q-000110", "qtype": "negative", "difficulty": 2, "signals": ["neg:बाकी से भिन्न", "w_negative", "exam_sscgd", "score=0.162"], "confidence": 0.93}
+{"id": "sscgd-q-000111", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "opts_num_close", "score=0.47"], "confidence": 0.88}
+{"id": "sscgd-q-000112", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "len+0.4", "score=0.15"], "confidence": 0.9}
+{"id": "sscgd-q-000113", "qtype": "numeric", "difficulty": 3, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "hard_math_topic", "opts_num_close", "score=1.048"], "confidence": 0.88}
+{"id": "sscgd-q-000114", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.455"], "confidence": 0.9}
+{"id": "sscgd-q-000115", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.119"], "confidence": 0.9}
+{"id": "sscgd-q-000116", "qtype": "negative", "difficulty": 2, "signals": ["neg:बाकी से भिन्न", "w_negative", "exam_sscgd", "score=0.173"], "confidence": 0.93}
+{"id": "sscgd-q-000117", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "score=0.473"], "confidence": 0.9}
+{"id": "sscgd-q-000118", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "score=0.138"], "confidence": 0.88}
+{"id": "sscgd-q-000119", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.335"], "confidence": 0.9}
+{"id": "sscgd-q-000120", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "len+0.2", "score=-0.015"], "confidence": 0.9}
+{"id": "sscgd-q-000121", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "score=0.457"], "confidence": 0.9}
+{"id": "sscgd-q-000122", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "opts_semi_similar", "score=0.025"], "confidence": 0.9}
+{"id": "sscgd-q-000123", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.29"], "confidence": 0.9}
+{"id": "sscgd-q-000124", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.254"], "confidence": 0.9}
+{"id": "sscgd-q-000125", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.137"], "confidence": 0.9}
+{"id": "sscgd-q-000126", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.346"], "confidence": 0.9}
+{"id": "sscgd-q-000127", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "score=0.385"], "confidence": 0.9}
+{"id": "sscgd-q-000128", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_national_symbol", "score=-1.123"], "confidence": 0.9}
+{"id": "sscgd-q-000129", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.105"], "confidence": 0.9}
+{"id": "sscgd-q-000130", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "rare_specific", "score=0.635"], "confidence": 0.9}
+{"id": "sscgd-q-000131", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "score=0.412"], "confidence": 0.9}
+{"id": "sscgd-q-000132", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.338"], "confidence": 0.9}
+{"id": "sscgd-q-000133", "qtype": "simple", "difficulty": 2, "signals": ["perm_or_seq(not_statement)", "exam_sscgd", "long_options", "opts_similar", "score=0.595"], "confidence": 0.9}
+{"id": "sscgd-q-000134", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.362"], "confidence": 0.9}
+{"id": "sscgd-q-000135", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "score=0.383"], "confidence": 0.9}
+{"id": "sscgd-q-000136", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.365"], "confidence": 0.9}
+{"id": "sscgd-q-000137", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_first", "score=-0.783"], "confidence": 0.9}
+{"id": "sscgd-q-000138", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_num_close", "rare_specific", "score=0.737"], "confidence": 0.9}
+{"id": "sscgd-q-000139", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.373"], "confidence": 0.9}
+{"id": "sscgd-q-000140", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.349"], "confidence": 0.9}
+{"id": "sscgd-q-000141", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "score=-0.463"], "confidence": 0.95}
+{"id": "sscgd-q-000142", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "score=-0.511"], "confidence": 0.95}
+{"id": "sscgd-q-000143", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "opts_num_near", "score=-0.374"], "confidence": 0.95}
+{"id": "sscgd-q-000144", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "opts_num_near", "score=0.334"], "confidence": 0.95}
+{"id": "sscgd-q-000145", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "opts_num_near", "score=0.166"], "confidence": 0.95}
+{"id": "sscgd-q-000146", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "score=-0.509"], "confidence": 0.95}
+{"id": "sscgd-q-000147", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "score=0.007"], "confidence": 0.95}
+{"id": "sscgd-q-000148", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "hard_math_topic", "score=0.506"], "confidence": 0.95}
+{"id": "sscgd-q-000149", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "steps1", "one_step", "opts_num_close", "score=0.222"], "confidence": 0.95}
+{"id": "sscgd-q-000150", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=6", "score=0.583"], "confidence": 0.95}
+{"id": "sscgd-q-000151", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "steps1", "score=0.401"], "confidence": 0.95}
+{"id": "sscgd-q-000152", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "hard_math_topic", "one_step", "score=-0.119"], "confidence": 0.95}
+{"id": "sscgd-q-000153", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "hard_math_topic", "score=0.557"], "confidence": 0.95}
+{"id": "sscgd-q-000154", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "steps1", "one_step", "opts_num_near", "score=0.009"], "confidence": 0.95}
+{"id": "sscgd-q-000155", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "opts_num_near", "score=0.284"], "confidence": 0.95}
+{"id": "sscgd-q-000156", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "hard_math_topic", "opts_num_close", "score=0.782"], "confidence": 0.95}
+{"id": "sscgd-q-000157", "qtype": "numeric", "difficulty": 2, "signals": ["maths+expr", "w_numeric", "exam_sscgd", "one_step", "opts_similar", "score=0.295"], "confidence": 0.85}
+{"id": "sscgd-q-000158", "qtype": "numeric", "difficulty": 2, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "num>=4", "steps1", "score=0.701"], "confidence": 0.95}
+{"id": "sscgd-q-000159", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "score=-0.519"], "confidence": 0.95}
+{"id": "sscgd-q-000160", "qtype": "numeric", "difficulty": 1, "signals": ["maths+num_opts", "w_numeric", "exam_sscgd", "one_step", "opts_num_close", "score=-0.059"], "confidence": 0.95}
+{"id": "sscgd-q-000161", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.258"], "confidence": 0.9}
+{"id": "sscgd-q-000162", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "rare_specific", "score=0.511"], "confidence": 0.9}
+{"id": "sscgd-q-000163", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "rare_specific", "score=0.649"], "confidence": 0.9}
+{"id": "sscgd-q-000164", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "opts_semi_similar", "score=-0.021"], "confidence": 0.9}
+{"id": "sscgd-q-000165", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.386"], "confidence": 0.9}
+{"id": "sscgd-q-000166", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "rare_specific", "score=-0.069"], "confidence": 0.9}
+{"id": "sscgd-q-000167", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.864"], "confidence": 0.9}
+{"id": "sscgd-q-000168", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.87"], "confidence": 0.9}
+{"id": "sscgd-q-000169", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "opts_similar", "easy_vocab", "score=-0.184"], "confidence": 0.9}
+{"id": "sscgd-q-000170", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.883"], "confidence": 0.9}
+{"id": "sscgd-q-000171", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "rare_specific", "score=0.349"], "confidence": 0.9}
+{"id": "sscgd-q-000172", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "rare_specific", "score=0.04"], "confidence": 0.9}
+{"id": "sscgd-q-000173", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.381"], "confidence": 0.9}
+{"id": "sscgd-q-000174", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "rare_specific", "score=0.497"], "confidence": 0.9}
+{"id": "sscgd-q-000175", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.227"], "confidence": 0.9}
+{"id": "sscgd-q-000176", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.87"], "confidence": 0.9}
+{"id": "sscgd-q-000177", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "rare_specific", "score=0.633"], "confidence": 0.9}
+{"id": "sscgd-q-000178", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.204"], "confidence": 0.9}
+{"id": "sscgd-q-000179", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_similar", "rare_specific", "score=0.638"], "confidence": 0.9}
+{"id": "sscgd-q-000180", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "easy_vocab", "score=-0.881"], "confidence": 0.9}
+{"id": "sscgd-q-000181", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.317"], "confidence": 0.9}
+{"id": "sscgd-q-000182", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "opts_num_close", "score=0.629"], "confidence": 0.88}
+{"id": "sscgd-q-000183", "qtype": "negative", "difficulty": 2, "signals": ["neg:wrong", "reasoning+num_opts", "w_negative", "exam_sscgd", "score=0.165"], "confidence": 0.93}
+{"id": "sscgd-q-000184", "qtype": "negative", "difficulty": 2, "signals": ["neg:विषम को चुन", "w_negative", "exam_sscgd", "score=0.226"], "confidence": 0.93}
+{"id": "sscgd-q-000185", "qtype": "negative", "difficulty": 2, "signals": ["neg:नहीं", "w_negative", "exam_sscgd", "score=0.337"], "confidence": 0.86}
+{"id": "sscgd-q-000186", "qtype": "simple", "difficulty": 2, "signals": ["exam_sscgd", "opts_semi_similar", "multi_year", "score=0.581"], "confidence": 0.9}
+{"id": "sscgd-q-000187", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "opts_semi_similar", "easy_first", "score=-0.2"], "confidence": 0.9}
+{"id": "sscgd-q-000188", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "hard_math_topic", "one_step", "opts_num_close", "score=0.269"], "confidence": 0.88}
+{"id": "sscgd-q-000189", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "score=0.243"], "confidence": 0.88}
+{"id": "sscgd-q-000190", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.263"], "confidence": 0.9}
+{"id": "sscgd-q-000191", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.309"], "confidence": 0.9}
+{"id": "sscgd-q-000192", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.322"], "confidence": 0.9}
+{"id": "sscgd-q-000193", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.26"], "confidence": 0.9}
+{"id": "sscgd-q-000194", "qtype": "simple", "difficulty": 1, "signals": ["syllogism(not_statement)", "neg_word_unused", "exam_sscgd", "also_negative", "score=-0.013"], "confidence": 0.9}
+{"id": "sscgd-q-000195", "qtype": "simple", "difficulty": 1, "signals": ["syllogism(not_statement)", "exam_sscgd", "score=-0.322"], "confidence": 0.9}
+{"id": "sscgd-q-000196", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "steps1", "score=0.345"], "confidence": 0.88}
+{"id": "sscgd-q-000197", "qtype": "numeric", "difficulty": 1, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "one_step", "score=-0.501"], "confidence": 0.88}
+{"id": "sscgd-q-000198", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "opts_num_near", "score=0.458"], "confidence": 0.88}
+{"id": "sscgd-q-000199", "qtype": "numeric", "difficulty": 2, "signals": ["reasoning+num_opts", "w_numeric", "exam_sscgd", "num>=4", "score=0.321"], "confidence": 0.88}
+{"id": "sscgd-q-000200", "qtype": "simple", "difficulty": 1, "signals": ["exam_sscgd", "score=-0.043"], "confidence": 0.9}

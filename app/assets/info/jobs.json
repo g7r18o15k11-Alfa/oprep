@@ -1,0 +1,2351 @@
+{
+ "v": 1,
+ "checked": "2026-12-01",
+ "jobs": [
+  {
+   "id": "sipahi",
+   "exam": "sipahi",
+   "name": [
+    "बिहार पुलिस सिपाही (CSBC)",
+    "Bihar Police Constable (CSBC)"
+   ],
+   "body": [
+    "केंद्रीय चयन पर्षद (सिपाही भर्ती), बिहार, पटना — CSBC",
+    "Central Selection Board of Constable (CSBC), Bihar, Patna"
+   ],
+   "notice": [
+    "विज्ञापन संख्या 01/2025 · दिनांक 10.03.2025",
+    "Advt. No. 01/2025 · dated 10.03.2025"
+   ],
+   "site": "https://csbc.bihar.gov.in",
+   "pdf": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf",
+   "checked": "2026-12-01",
+   "sections": [
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "विज्ञापन 01/2025 की भर्ती पूरी हो चुकी है। अंतिम परिणाम 27.05.2026 को आया था।",
+        "Recruitment under Advt. 01/2025 is complete. The final result came out on 27.05.2026."
+       ],
+       "l": [
+        "यह भर्ती",
+        "This recruitment"
+       ]
+      },
+      {
+       "v": [
+        "1 दिसंबर 2026 तक CSBC की वेबसाइट पर नया सामान्य सिपाही विज्ञापन नहीं आया है। नीचे के नियम 01/2025 के हैं — नया विज्ञापन आने पर ये बदल सकते हैं।",
+        "As of 1 December 2026 there is no new general Constable advertisement on the CSBC website. The rules below are from Advt. 01/2025 and may change in the next advertisement."
+       ],
+       "l": [
+        "नया विज्ञापन",
+        "New advertisement"
+       ]
+      },
+      {
+       "v": [
+        "ऑनलाइन आवेदन 18.03.2025 से 25.04.2025 तक चला (अंतिम तिथि 18.04.2025 से बढ़ाई गई थी)। लिखित परीक्षा जुलाई–अगस्त 2025 में और PET 15.12.2025 से 11.03.2026 तक हुई।",
+        "Online application ran from 18.03.2025 to 25.04.2025 (the last date was extended from 18.04.2025). The written exam was in July–August 2025 and the PET from 15.12.2025 to 11.03.2026."
+       ],
+       "l": [
+        "01/2025 की तिथियाँ",
+        "Dates of 01/2025"
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Results-01-2025-Final-27-05-2026.pdf"
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "सिपाही — बिहार पुलिस और बिहार विशेष सशस्त्र पुलिस (BSAP)।",
+        "Constable — Bihar Police and Bihar Special Armed Police (BSAP)."
+       ],
+       "l": [
+        "पद",
+        "Post"
+       ]
+      },
+      {
+       "v": [
+        "19,838 पद (महिलाओं के लिए 6,717 पद इन्हीं में शामिल हैं)।",
+        "19,838 posts (6,717 posts for women are included in this)."
+       ],
+       "l": [
+        "कुल पद",
+        "Total posts"
+       ]
+      },
+      {
+       "v": [
+        "UR 7,935 · EWS 1,983 · SC 3,174 · ST 199 · EBC 3,571 · BC 2,381 · BCW 595",
+        "UR 7,935 · EWS 1,983 · SC 3,174 · ST 199 · EBC 3,571 · BC 2,381 · BCW 595"
+       ],
+       "l": [
+        "श्रेणी के अनुसार",
+        "By category"
+       ]
+      },
+      {
+       "v": [
+        "वेतन लेवल-3 (₹21,700 – ₹69,100)।",
+        "Pay Level-3 (₹21,700 – ₹69,100)."
+       ],
+       "l": [
+        "वेतन",
+        "Pay"
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "18 से 25 वर्ष",
+        "18 to 25 years"
+       ],
+       "l": [
+        "UR (पुरुष और महिला)",
+        "UR (men and women)"
+       ]
+      },
+      {
+       "v": [
+        "18 से 27 वर्ष (2 वर्ष की छूट)",
+        "18 to 27 years (2 years relaxation)"
+       ],
+       "l": [
+        "BC और EBC पुरुष",
+        "BC and EBC men"
+       ]
+      },
+      {
+       "v": [
+        "18 से 28 वर्ष (3 वर्ष की छूट)",
+        "18 to 28 years (3 years relaxation)"
+       ],
+       "l": [
+        "BC और EBC महिला",
+        "BC and EBC women"
+       ]
+      },
+      {
+       "v": [
+        "18 से 30 वर्ष (5 वर्ष की छूट)",
+        "18 to 30 years (5 years relaxation)"
+       ],
+       "l": [
+        "SC, ST और ट्रांसजेंडर",
+        "SC, ST and transgender"
+       ]
+      },
+      {
+       "v": [
+        "हर श्रेणी के होमगार्ड को अधिकतम आयु में 5 वर्ष की और छूट।",
+        "5 more years on the maximum age for Home Guards of every category."
+       ],
+       "l": [
+        "होमगार्ड",
+        "Home Guards"
+       ]
+      },
+      {
+       "v": [
+        "न्यूनतम आयु 01.08.2025 को, अधिकतम आयु 01.08.2023 को। आयु मैट्रिक प्रमाण-पत्र की जन्मतिथि से गिनी जाती है।",
+        "Minimum age on 01.08.2025, maximum age on 01.08.2023. Age is taken from the date of birth in the Matric certificate."
+       ],
+       "l": [
+        "किस तिथि से गिनें",
+        "Counted on"
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "इंटरमीडिएट (12वीं) पास, या बिहार मदरसा बोर्ड का मौलवी, या बिहार संस्कृत बोर्ड का शास्त्री/आचार्य, या राज्य सरकार से मान्य समकक्ष।",
+        "Intermediate (12th) pass, or Maulvi of Bihar Madrasa Board, or Shastri/Acharya of Bihar Sanskrit Board, or an equivalent recognised by the State Government."
+       ]
+      },
+      {
+       "v": [
+        "योग्यता आवेदन की अंतिम तिथि तक पूरी होनी चाहिए।",
+        "You must hold the qualification by the last date of application."
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "केवल भारतीय नागरिक आवेदन कर सकते हैं।",
+        "Only Indian citizens can apply."
+       ],
+       "l": [
+        "नागरिकता",
+        "Citizenship"
+       ]
+      },
+      {
+       "v": [
+        "जाति-आधारित आरक्षण केवल बिहार के मूल निवासियों को मिलता है। दूसरे राज्य के अभ्यर्थी UR माने जाते हैं और उन पर UR की आयु-सीमा लगती है।",
+        "Caste-based reservation is only for permanent residents of Bihar. Candidates from other states are treated as UR and the UR age limit applies to them."
+       ],
+       "l": [
+        "आरक्षण",
+        "Reservation"
+       ]
+      },
+      {
+       "v": [
+        "यह क्षैतिज आरक्षण अब केवल बिहार की मूल निवासी महिलाओं को मिलता है (सामान्य प्रशासन विभाग संकल्प, 09.07.2025)।",
+        "This horizontal reservation is now only for women who are permanent residents of Bihar (GAD resolution, 09.07.2025)."
+       ],
+       "l": [
+        "महिलाओं का 35% आरक्षण",
+        "35% for women"
+       ]
+      },
+      {
+       "v": [
+        "विवाह से जुड़ा कोई नियम नहीं है। गर्भवती महिलाएँ PET में भाग नहीं ले सकतीं।",
+        "No condition about marriage. Pregnant women cannot take part in the PET."
+       ],
+       "l": [
+        "विवाह",
+        "Marriage"
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई 165 से.मी. · सीना 81 से.मी. (फुलाकर 86)",
+        "Height 165 cm · chest 81 cm (86 expanded)"
+       ],
+       "l": [
+        "UR और BC पुरुष",
+        "UR and BC men"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 160 से.मी. · सीना 81 से.मी. (फुलाकर 86)",
+        "Height 160 cm · chest 81 cm (86 expanded)"
+       ],
+       "l": [
+        "EBC पुरुष",
+        "EBC men"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 160 से.मी. · सीना 79 से.मी. (फुलाकर 84)",
+        "Height 160 cm · chest 79 cm (84 expanded)"
+       ],
+       "l": [
+        "SC और ST पुरुष",
+        "SC and ST men"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 155 से.मी. · न्यूनतम भार 48 कि.ग्रा. · सीने की माप नहीं",
+        "Height 155 cm · minimum weight 48 kg · no chest measurement"
+       ],
+       "l": [
+        "सभी महिलाएँ",
+        "All women"
+       ]
+      },
+      {
+       "v": [
+        "सीना फुलाने पर कम से कम 5 से.मी. बढ़ना चाहिए। इन मापों के अंक नहीं मिलते, पर कम होने पर अभ्यर्थी बाहर हो जाता है।",
+        "The chest must expand by at least 5 cm. These measurements carry no marks, but falling short means you are out."
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "1. लिखित परीक्षा — केवल पास होना है (कम से कम 30% अंक)। श्रेणी के अनुसार पदों के 5 गुना अभ्यर्थी PET के लिए चुने जाते हैं।",
+        "1. Written exam — qualifying only (at least 30% marks). Five times the posts in each category are called for the PET."
+       ]
+      },
+      {
+       "v": [
+        "2. शारीरिक माप (ऊँचाई, सीना, भार) और फ़िज़िकल टेस्ट (PET, 100 अंक)।",
+        "2. Physical measurement (height, chest, weight) and physical test (PET, 100 marks)."
+       ]
+      },
+      {
+       "v": [
+        "3. अंतिम मेधा सूची केवल PET के अंकों से बनती है। फिर प्रमाण-पत्रों की जाँच।",
+        "3. The final merit list is made only from PET marks. Then document verification."
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "100 प्रश्न · 100 अंक · हर सही उत्तर पर 1 अंक",
+        "100 questions · 100 marks · 1 mark per right answer"
+       ],
+       "l": [
+        "प्रश्न और अंक",
+        "Questions and marks"
+       ]
+      },
+      {
+       "v": [
+        "2 घंटे · OMR पर वस्तुनिष्ठ प्रश्न",
+        "2 hours · objective questions on OMR"
+       ],
+       "l": [
+        "समय",
+        "Time"
+       ]
+      },
+      {
+       "v": [
+        "विज्ञापन में ग़लत उत्तर पर अंक काटने (negative marking) का उल्लेख नहीं है।",
+        "The advertisement does not mention negative marking."
+       ],
+       "l": [
+        "ग़लत उत्तर",
+        "Wrong answer"
+       ]
+      },
+      {
+       "v": [
+        "मैट्रिक (10वीं) स्तर: हिंदी, अंग्रेज़ी, गणित, सामाजिक विज्ञान, विज्ञान, सामान्य ज्ञान और समसामयिक घटनाएँ।",
+        "Matric (10th) level: Hindi, English, Maths, Social Science, Science, General Knowledge and current affairs."
+       ],
+       "l": [
+        "स्तर और विषय",
+        "Level and subjects"
+       ]
+      },
+      {
+       "v": [
+        "कम से कम 30% अंक। ये अंक अंतिम मेधा सूची में नहीं जुड़ते।",
+        "At least 30%. These marks are not added to the final merit list."
+       ],
+       "l": [
+        "पास अंक",
+        "Pass marks"
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "पुरुष: 1 मील (1.6 कि.मी.) 6 मिनट में; 5 मिनट से कम पर पूरे 50 अंक। महिला: 1 कि.मी. 5 मिनट में; 4 मिनट से कम पर 50 अंक।",
+        "Men: 1 mile (1.6 km) within 6 minutes; under 5 minutes gets full 50. Women: 1 km within 5 minutes; under 4 minutes gets 50."
+       ],
+       "l": [
+        "दौड़ (50 अंक)",
+        "Race (50 marks)"
+       ]
+      },
+      {
+       "v": [
+        "पुरुष: 16 पाउंड का गोला, कम से कम 16 फ़ीट। महिला: 12 पाउंड का गोला, कम से कम 12 फ़ीट।",
+        "Men: 16-pound shot, at least 16 feet. Women: 12-pound shot, at least 12 feet."
+       ],
+       "l": [
+        "गोला फेंक (25 अंक)",
+        "Shot put (25 marks)"
+       ]
+      },
+      {
+       "v": [
+        "पुरुष: कम से कम 4 फ़ीट (5 फ़ीट पर 25 अंक)। महिला: कम से कम 3 फ़ीट (4 फ़ीट पर 25 अंक)।",
+        "Men: at least 4 feet (25 marks at 5 feet). Women: at least 3 feet (25 marks at 4 feet)."
+       ],
+       "l": [
+        "ऊँची कूद (25 अंक)",
+        "High jump (25 marks)"
+       ]
+      },
+      {
+       "v": [
+        "तीनों स्पर्धाओं में अलग-अलग पास होना अनिवार्य है। गोला और कूद में अधिकतम 3 अवसर मिलते हैं। लंबी कूद नहीं है।",
+        "You must pass all three events separately. Up to 3 attempts in shot put and high jump. There is no long jump."
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "fee",
+     "rows": [
+      {
+       "v": [
+        "₹180",
+        "₹180"
+       ],
+       "l": [
+        "SC, ST, बिहार की सभी महिलाएँ, ट्रांसजेंडर",
+        "SC, ST, all women of Bihar, transgender"
+       ]
+      },
+      {
+       "v": [
+        "₹675",
+        "₹675"
+       ],
+       "l": [
+        "अन्य सभी अभ्यर्थी",
+        "All other candidates"
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf"
+    },
+    {
+     "id": "apply",
+     "rows": [
+      {
+       "v": [
+        "केवल ऑनलाइन आवेदन, CSBC की वेबसाइट पर। फ़ोटो, हस्ताक्षर और प्रमाण-पत्र की जानकारी तैयार रखें।",
+        "Online application only, on the CSBC website. Keep your photo, signature and certificate details ready."
+       ]
+      },
+      {
+       "v": [
+        "CSBC की नई वेबसाइट csbc-bih.bihar.gov.in है (CSBC सूचना, 12.05.2026)।",
+        "The new CSBC website is csbc-bih.bihar.gov.in (CSBC notice, 12.05.2026)."
+       ]
+      }
+     ],
+     "src": "https://csbc.bihar.gov.in/"
+    }
+   ]
+  },
+  {
+   "id": "daroga",
+   "exam": "daroga",
+   "name": [
+    "बिहार दरोगा / SI (BPSSC)",
+    "Bihar Police SI (BPSSC)"
+   ],
+   "body": [
+    "बिहार पुलिस अवर सेवा आयोग, पटना — BPSSC",
+    "Bihar Police Subordinate Services Commission (BPSSC), Patna"
+   ],
+   "notice": [
+    "विज्ञापन संख्या 05/2025 · दिनांक 23.09.2025",
+    "Advt. No. 05/2025 · dated 23.09.2025"
+   ],
+   "site": "https://bpssc.bihar.gov.in",
+   "pdf": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf",
+   "checked": "2026-12-01",
+   "sections": [
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "ऑनलाइन आवेदन 26.09.2025 से 26.10.2025 तक हुआ था।",
+        "Online application ran from 26.09.2025 to 26.10.2025."
+       ],
+       "l": [
+        "आवेदन",
+        "Application"
+       ]
+      },
+      {
+       "v": [
+        "18.01.2026 और 21.01.2026 को हुई; परिणाम 16.03.2026 को आया।",
+        "Held on 18.01.2026 and 21.01.2026; result on 16.03.2026."
+       ],
+       "l": [
+        "प्रारंभिक परीक्षा",
+        "Preliminary exam"
+       ]
+      },
+      {
+       "v": [
+        "27.05.2026 की मुख्य परीक्षा आयोग ने 23.09.2026 की सूचना से रद्द कर दी है। नई तिथि की सूचना अभी नहीं आई है (1 दिसंबर 2026 तक)।",
+        "The main exam of 27.05.2026 was cancelled by the Commission (notice of 23.09.2026). No new date has been announced yet (as of 1 December 2026)."
+       ],
+       "l": [
+        "मुख्य परीक्षा",
+        "Main exam"
+       ]
+      },
+      {
+       "v": [
+        "05.11.2026: प्रारंभिक परीक्षा में गड़बड़ी करने वाले 2 अभ्यर्थियों की अभ्यर्थिता रद्द की गई।",
+        "05.11.2026: candidature of 2 candidates involved in malpractice in the preliminary exam was cancelled."
+       ],
+       "l": [
+        "नई सूचना",
+        "Latest notice"
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Exam%20Cancel%20Pdf.pdf"
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "पुलिस अवर निरीक्षक (दरोगा / SI), गृह (आरक्षी) विभाग, बिहार।",
+        "Police Sub-Inspector (SI), Home (Police) Department, Bihar."
+       ],
+       "l": [
+        "पद",
+        "Post"
+       ]
+      },
+      {
+       "v": [
+        "1,799 पद (महिलाओं के लिए 614 और स्वतंत्रता सेनानी के आश्रितों के लिए 36 इन्हीं में शामिल)।",
+        "1,799 posts (614 for women and 36 for freedom fighters' dependants are included)."
+       ],
+       "l": [
+        "कुल पद",
+        "Total posts"
+       ]
+      },
+      {
+       "v": [
+        "UR 850 · EWS 180 · SC 210 · ST 15 · EBC 273 · BC 222 · BCW 42 · ट्रांसजेंडर 7",
+        "UR 850 · EWS 180 · SC 210 · ST 15 · EBC 273 · BC 222 · BCW 42 · transgender 7"
+       ],
+       "l": [
+        "श्रेणी के अनुसार",
+        "By category"
+       ]
+      },
+      {
+       "v": [
+        "वेतन लेवल-6।",
+        "Pay Level-6."
+       ],
+       "l": [
+        "वेतन",
+        "Pay"
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "20 से 37 वर्ष",
+        "20 to 37 years"
+       ],
+       "l": [
+        "UR पुरुष",
+        "UR men"
+       ]
+      },
+      {
+       "v": [
+        "20 से 40 वर्ष",
+        "20 to 40 years"
+       ],
+       "l": [
+        "UR महिला",
+        "UR women"
+       ]
+      },
+      {
+       "v": [
+        "20 से 40 वर्ष",
+        "20 to 40 years"
+       ],
+       "l": [
+        "BC और EBC (पुरुष और महिला)",
+        "BC and EBC (men and women)"
+       ]
+      },
+      {
+       "v": [
+        "20 से 42 वर्ष",
+        "20 to 42 years"
+       ],
+       "l": [
+        "SC, ST और थर्ड जेंडर",
+        "SC, ST and third gender"
+       ]
+      },
+      {
+       "v": [
+        "बिहार सरकार के कर्मचारी (3 वर्ष की नियमित सेवा): 5 वर्ष। भूतपूर्व सैनिक: नियम के अनुसार।",
+        "Bihar Government employees (3 years regular service): 5 years. Ex-servicemen: as per rules."
+       ],
+       "l": [
+        "और छूट",
+        "More relaxation"
+       ]
+      },
+      {
+       "v": [
+        "न्यूनतम आयु 01.08.2025 को, अधिकतम आयु 01.08.2024 को (मैट्रिक प्रमाण-पत्र की जन्मतिथि से)।",
+        "Minimum age on 01.08.2025, maximum age on 01.08.2024 (date of birth as in the Matric certificate)."
+       ],
+       "l": [
+        "किस तिथि से गिनें",
+        "Counted on"
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "किसी मान्यता प्राप्त विश्वविद्यालय से स्नातक (Graduation) या समकक्ष — 01.08.2025 तक पूरा होना चाहिए।",
+        "Graduation from a recognised university or equivalent — completed by 01.08.2025."
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "भारतीय नागरिक; पुरुष, महिला और थर्ड जेंडर आवेदन कर सकते हैं।",
+        "Indian citizen; men, women and third gender can apply."
+       ],
+       "l": [
+        "नागरिकता",
+        "Citizenship"
+       ]
+      },
+      {
+       "v": [
+        "आरक्षण केवल बिहार के मूल निवासियों को। दूसरे राज्य के आरक्षित अभ्यर्थी UR माने जाते हैं।",
+        "Reservation only for permanent residents of Bihar. Reserved candidates from other states are treated as UR."
+       ],
+       "l": [
+        "आरक्षण",
+        "Reservation"
+       ]
+      },
+      {
+       "v": [
+        "केवल बिहार की मूल निवासी महिलाओं को।",
+        "Only for women who are permanent residents of Bihar."
+       ],
+       "l": [
+        "महिलाओं का 35% आरक्षण",
+        "35% for women"
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई 165 से.मी. · सीना 81 से.मी. (फुलाकर 86)",
+        "Height 165 cm · chest 81 cm (86 expanded)"
+       ],
+       "l": [
+        "UR और BC पुरुष",
+        "UR and BC men"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 160 से.मी. · सीना 81 से.मी. (फुलाकर 86)",
+        "Height 160 cm · chest 81 cm (86 expanded)"
+       ],
+       "l": [
+        "EBC पुरुष",
+        "EBC men"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 160 से.मी. · सीना 79 से.मी. (फुलाकर 84)",
+        "Height 160 cm · chest 79 cm (84 expanded)"
+       ],
+       "l": [
+        "SC और ST पुरुष",
+        "SC and ST men"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 155 से.मी. · न्यूनतम भार 48 कि.ग्रा.",
+        "Height 155 cm · minimum weight 48 kg"
+       ],
+       "l": [
+        "सभी महिलाएँ",
+        "All women"
+       ]
+      },
+      {
+       "v": [
+        "थर्ड जेंडर के मापदंड पिछड़े वर्ग की महिलाओं के समान हैं। इन मापों के अंक नहीं मिलते।",
+        "Third-gender standards are the same as for backward-class women. These measurements carry no marks."
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "1. प्रारंभिक परीक्षा — कम से कम 30% अंक; पदों के 20 गुना अभ्यर्थी मुख्य परीक्षा में।",
+        "1. Preliminary exam — at least 30%; 20 times the posts go to the main exam."
+       ]
+      },
+      {
+       "v": [
+        "2. मुख्य परीक्षा — पेपर-1 सामान्य हिंदी (केवल पास होना, 30%) और पेपर-2 सामान्य अध्ययन। पदों के 6 गुना अभ्यर्थी PET में।",
+        "2. Main exam — Paper-1 General Hindi (qualifying, 30%) and Paper-2 General Studies. Six times the posts go to the PET."
+       ]
+      },
+      {
+       "v": [
+        "3. शारीरिक माप और PET (केवल पास होना) तथा प्रमाण-पत्रों की जाँच।",
+        "3. Physical measurement and PET (qualifying only) and document verification."
+       ]
+      },
+      {
+       "v": [
+        "4. अंतिम मेधा सूची मुख्य परीक्षा के पेपर-2 के अंकों से बनती है।",
+        "4. The final merit list is made from Main exam Paper-2 marks."
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "100 प्रश्न · 200 अंक · 2 घंटे · सामान्य ज्ञान और समसामयिक विषय",
+        "100 questions · 200 marks · 2 hours · General Knowledge and current affairs"
+       ],
+       "l": [
+        "प्रारंभिक परीक्षा",
+        "Preliminary exam"
+       ]
+      },
+      {
+       "v": [
+        "सामान्य हिंदी · 100 प्रश्न · 200 अंक · 2 घंटे (केवल पास होना, 30%)",
+        "General Hindi · 100 questions · 200 marks · 2 hours (qualifying, 30%)"
+       ],
+       "l": [
+        "मुख्य पेपर-1",
+        "Main Paper-1"
+       ]
+      },
+      {
+       "v": [
+        "सामान्य अध्ययन · 100 प्रश्न · 200 अंक · 2 घंटे",
+        "General Studies · 100 questions · 200 marks · 2 hours"
+       ],
+       "l": [
+        "मुख्य पेपर-2",
+        "Main Paper-2"
+       ]
+      },
+      {
+       "v": [
+        "दोनों चरणों में हर ग़लत उत्तर पर 0.2 अंक कटेगा।",
+        "0.2 mark is cut for every wrong answer in both stages."
+       ],
+       "l": [
+        "ग़लत उत्तर",
+        "Wrong answer"
+       ]
+      },
+      {
+       "v": [
+        "सामान्य 40% · BC 36.5% · EBC 34% · SC, ST और महिला 32%",
+        "General 40% · BC 36.5% · EBC 34% · SC, ST and women 32%"
+       ],
+       "l": [
+        "अंतिम सूची के न्यूनतम अंक",
+        "Minimum for final list"
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "पुरुष: 1 मील (1.6 कि.मी.) 6 मिनट 30 सेकंड में। महिला: 1 कि.मी. 6 मिनट में।",
+        "Men: 1 mile (1.6 km) in 6 min 30 s. Women: 1 km in 6 minutes."
+       ],
+       "l": [
+        "दौड़",
+        "Race"
+       ]
+      },
+      {
+       "v": [
+        "पुरुष कम से कम 4 फ़ीट · महिला कम से कम 3 फ़ीट",
+        "Men at least 4 feet · women at least 3 feet"
+       ],
+       "l": [
+        "ऊँची कूद",
+        "High jump"
+       ]
+      },
+      {
+       "v": [
+        "पुरुष कम से कम 12 फ़ीट · महिला कम से कम 9 फ़ीट",
+        "Men at least 12 feet · women at least 9 feet"
+       ],
+       "l": [
+        "लंबी कूद",
+        "Long jump"
+       ]
+      },
+      {
+       "v": [
+        "पुरुष: 16 पाउंड, कम से कम 16 फ़ीट · महिला: 12 पाउंड, कम से कम 10 फ़ीट",
+        "Men: 16 pound, at least 16 feet · Women: 12 pound, at least 10 feet"
+       ],
+       "l": [
+        "गोला फेंक",
+        "Shot put"
+       ]
+      },
+      {
+       "v": [
+        "PET में अंक नहीं मिलते, केवल पास होना है। हर स्पर्धा अलग से पास करनी है; कूद और गोले में अधिकतम 3 अवसर।",
+        "The PET has no marks; you only need to pass. Each event must be passed separately; up to 3 attempts in jumps and shot put."
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "fee",
+     "rows": [
+      {
+       "v": [
+        "₹100 (बैंक शुल्क अलग) — हर श्रेणी के पुरुष, महिला और थर्ड जेंडर के लिए एक ही शुल्क।",
+        "₹100 (plus bank charges) — the same for men, women and third gender of every category."
+       ],
+       "l": [
+        "सभी अभ्यर्थी",
+        "All candidates"
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    {
+     "id": "apply",
+     "rows": [
+      {
+       "v": [
+        "केवल ऑनलाइन, bpssc.bihar.gov.in पर: पहले पंजीकरण और शुल्क, फिर लॉगिन करके विवरण, फ़ोटो और हस्ताक्षर अपलोड करें।",
+        "Online only, at bpssc.bihar.gov.in: first register and pay, then log in and upload details, photo and signature."
+       ]
+      },
+      {
+       "v": [
+        "OMR पर दिया गया हिंदी और अंग्रेज़ी अनुच्छेद लिखना अनिवार्य है — न लिखने पर अभ्यर्थी अयोग्य होता है।",
+        "Writing the given Hindi and English paragraph on the OMR is compulsory — not writing it makes you ineligible."
+       ]
+      }
+     ],
+     "src": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "ntpc_grad",
+   "exam": "ntpc",
+   "sec": true,
+   "name": [
+    "RRB NTPC — स्नातक स्तर",
+    "RRB NTPC — Graduate level"
+   ],
+   "body": [
+    "रेलवे भर्ती बोर्ड (RRB), रेल मंत्रालय — बिहार के लिए RRB पटना और RRB मुज़फ़्फ़रपुर",
+    "Railway Recruitment Boards (RRB), Ministry of Railways — RRB Patna and RRB Muzaffarpur for Bihar"
+   ],
+   "notice": [
+    "CEN 06/2026 (स्नातक स्तर)",
+    "CEN 06/2026 (Graduate level)"
+   ],
+   "site": "https://www.rrbapply.gov.in",
+   "pdf": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+   "checked": "2026-12-01",
+   "sections": [
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "08.10.2026 से 06.11.2026 तक (बंद हो चुका है)।",
+        "08.10.2026 to 06.11.2026 (closed)."
+       ],
+       "l": [
+        "आवेदन",
+        "Application"
+       ]
+      },
+      {
+       "v": [
+        "संभावित: दिसंबर 2026 का चौथा सप्ताह। सटीक तिथि RRB अलग से बताएगा।",
+        "Expected: fourth week of December 2026. RRB will announce the exact date separately."
+       ],
+       "l": [
+        "CBT-1",
+        "CBT-1"
+       ]
+      }
+     ],
+     "src": "https://utkarsh.com/exams/ntpc/ntpc-news/rrb-ntpc-graduate-cbt-1-exam-date-2026",
+     "sec": true
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "2,750 पद · लेवल-5",
+        "2,750 posts · Level-5"
+       ],
+       "l": [
+        "Goods Train Manager",
+        "Goods Train Manager"
+       ]
+      },
+      {
+       "v": [
+        "127 पद · लेवल-6",
+        "127 posts · Level-6"
+       ],
+       "l": [
+        "Chief Commercial cum Ticket Supervisor",
+        "Chief Commercial cum Ticket Supervisor"
+       ]
+      },
+      {
+       "v": [
+        "300 पद · लेवल-5",
+        "300 posts · Level-5"
+       ],
+       "l": [
+        "Junior Accounts Assistant cum Typist",
+        "Junior Accounts Assistant cum Typist"
+       ]
+      },
+      {
+       "v": [
+        "371 पद · लेवल-5",
+        "371 posts · Level-5"
+       ],
+       "l": [
+        "Senior Clerk cum Typist",
+        "Senior Clerk cum Typist"
+       ]
+      },
+      {
+       "v": [
+        "3,548 (UR 1,517 · OBC 873 · SC 553 · ST 300 · EWS 305)",
+        "3,548 (UR 1,517 · OBC 873 · SC 553 · ST 300 · EWS 305)"
+       ],
+       "l": [
+        "कुल पद",
+        "Total posts"
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "18 से 33 वर्ष, 01.01.2027 को",
+        "18 to 33 years, on 01.01.2027"
+       ],
+       "l": [
+        "सामान्य (UR/EWS)",
+        "General (UR/EWS)"
+       ]
+      },
+      {
+       "v": [
+        "3 वर्ष की छूट",
+        "3 years relaxation"
+       ],
+       "l": [
+        "OBC (केंद्रीय सूची, NCL)",
+        "OBC (central list, NCL)"
+       ]
+      },
+      {
+       "v": [
+        "5 वर्ष की छूट",
+        "5 years relaxation"
+       ],
+       "l": [
+        "SC और ST",
+        "SC and ST"
+       ]
+      },
+      {
+       "v": [
+        "UR/EWS 10 · OBC 13 · SC/ST 15 वर्ष",
+        "UR/EWS 10 · OBC 13 · SC/ST 15 years"
+       ],
+       "l": [
+        "PwBD",
+        "PwBD"
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "किसी मान्यता प्राप्त विश्वविद्यालय से स्नातक — आवेदन की अंतिम तिथि तक पूरा। परिणाम की प्रतीक्षा वाले आवेदन न करें।",
+        "Graduation from a recognised university — completed by the last date of application. Those awaiting results should not apply."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "भारत का नागरिक (या नेपाल/भूटान के नागरिक, नियम के अनुसार)।",
+        "Citizen of India (or of Nepal/Bhutan, as per rules)."
+       ],
+       "l": [
+        "नागरिकता",
+        "Citizenship"
+       ]
+      },
+      {
+       "v": [
+        "किसी राज्य का निवासी होना आवश्यक नहीं। केवल एक RRB चुनें — एक से अधिक RRB में आवेदन करने पर सारे आवेदन रद्द होते हैं।",
+        "No state domicile condition. Choose only one RRB — applying to more than one cancels all your applications."
+       ],
+       "l": [
+        "निवास",
+        "Domicile"
+       ]
+      },
+      {
+       "v": [
+        "छूट केवल केंद्रीय OBC-NCL सूची वालों को — बिहार की BC/EBC सूची अलग हो सकती है।",
+        "Relaxation only for the central OBC-NCL list — Bihar's BC/EBC list may differ."
+       ],
+       "l": [
+        "OBC छूट",
+        "OBC relaxation"
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "कोई ऊँचाई या दौड़ की परीक्षा नहीं। केवल चिकित्सा मानक: Goods Train Manager के लिए A2 (आँखों की कड़ी जाँच), अन्य पदों के लिए B2 या C2।",
+        "No height or running test. Only medical standards: A2 for Goods Train Manager (strict eye test), B2 or C2 for other posts."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "1. CBT-1 (छँटनी) — पदों के 15 गुना अभ्यर्थी CBT-2 में।",
+        "1. CBT-1 (screening) — 15 times the posts go to CBT-2."
+       ]
+      },
+      {
+       "v": [
+        "2. CBT-2 — इसी के अंकों से मेधा सूची।",
+        "2. CBT-2 — the merit list is made from these marks."
+       ]
+      },
+      {
+       "v": [
+        "3. प्रमाण-पत्रों की जाँच और 4. चिकित्सा जाँच।",
+        "3. Document verification and 4. medical test."
+       ]
+      },
+      {
+       "v": [
+        "इस बार Senior Clerk और JAA के लिए टाइपिंग टेस्ट नहीं है — टाइपिंग नियुक्ति के बाद जाँची जाएगी।",
+        "This time there is no typing test for Senior Clerk and JAA — typing is checked after appointment."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "100 प्रश्न · 90 मिनट · सामान्य जागरूकता 40, गणित 30, तर्कशक्ति 30",
+        "100 questions · 90 minutes · General Awareness 40, Maths 30, Reasoning 30"
+       ],
+       "l": [
+        "CBT-1",
+        "CBT-1"
+       ]
+      },
+      {
+       "v": [
+        "120 प्रश्न · 90 मिनट · सामान्य जागरूकता 50, गणित 35, तर्कशक्ति 35",
+        "120 questions · 90 minutes · General Awareness 50, Maths 35, Reasoning 35"
+       ],
+       "l": [
+        "CBT-2",
+        "CBT-2"
+       ]
+      },
+      {
+       "v": [
+        "हर ग़लत उत्तर पर 1/3 अंक कटेगा।",
+        "1/3 mark is cut for every wrong answer."
+       ],
+       "l": [
+        "ग़लत उत्तर",
+        "Wrong answer"
+       ]
+      },
+      {
+       "v": [
+        "UR और EWS 40% · OBC और SC 30% · ST 25%",
+        "UR and EWS 40% · OBC and SC 30% · ST 25%"
+       ],
+       "l": [
+        "न्यूनतम अंक",
+        "Minimum marks"
+       ]
+      },
+      {
+       "v": [
+        "अंग्रेज़ी, हिंदी और 13 क्षेत्रीय भाषाएँ।",
+        "English, Hindi and 13 regional languages."
+       ],
+       "l": [
+        "भाषा",
+        "Language"
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "RRB NTPC में कोई फ़िज़िकल टेस्ट (PET) नहीं है।",
+        "RRB NTPC has no physical test (PET)."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "fee",
+     "rows": [
+      {
+       "v": [
+        "₹500 — CBT-1 में बैठने पर ₹400 वापस।",
+        "₹500 — ₹400 refunded if you appear in CBT-1."
+       ],
+       "l": [
+        "सामान्य श्रेणी",
+        "General"
+       ]
+      },
+      {
+       "v": [
+        "₹250 — CBT-1 में बैठने पर पूरा वापस।",
+        "₹250 — fully refunded if you appear in CBT-1."
+       ],
+       "l": [
+        "SC, ST, महिला, ट्रांसजेंडर, PwBD, भूतपूर्व सैनिक, अल्पसंख्यक, EBC*",
+        "SC, ST, women, transgender, PwBD, ex-servicemen, minorities, EBC*"
+       ]
+      },
+      {
+       "v": [
+        "* यहाँ EBC का अर्थ आर्थिक रूप से पिछड़ा वर्ग (वार्षिक आय ₹50,000 से कम) है — बिहार का \"अत्यंत पिछड़ा वर्ग\" प्रमाण-पत्र नहीं।",
+        "* EBC here means Economically Backward Class (annual income below ₹50,000) — not Bihar's \"Extremely Backward Class\" certificate."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "apply",
+     "rows": [
+      {
+       "v": [
+        "एक ही ऑनलाइन आवेदन, rrbapply.gov.in पर: खाता बनाएँ, आवेदन भरें, फ़ोटो खींचें, प्रमाण-पत्र अपलोड करें और ऑनलाइन शुल्क दें।",
+        "One online application at rrbapply.gov.in: create an account, fill the form, take a live photo, upload documents and pay online."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    }
+   ]
+  },
+  {
+   "id": "ntpc_ug",
+   "exam": "ntpc",
+   "sec": true,
+   "name": [
+    "RRB NTPC — 12वीं स्तर (अंडरग्रेजुएट)",
+    "RRB NTPC — Undergraduate (12th) level"
+   ],
+   "body": [
+    "रेलवे भर्ती बोर्ड (RRB), रेल मंत्रालय — बिहार के लिए RRB पटना और RRB मुज़फ़्फ़रपुर",
+    "Railway Recruitment Boards (RRB), Ministry of Railways — RRB Patna and RRB Muzaffarpur for Bihar"
+   ],
+   "notice": [
+    "CEN 07/2026 (12वीं स्तर)",
+    "CEN 07/2026 (Undergraduate level)"
+   ],
+   "site": "https://www.rrbapply.gov.in",
+   "pdf": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+   "checked": "2026-12-01",
+   "sections": [
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "15.10.2026 से 13.11.2026 तक (बंद हो चुका है)।",
+        "15.10.2026 to 13.11.2026 (closed)."
+       ],
+       "l": [
+        "आवेदन",
+        "Application"
+       ]
+      },
+      {
+       "v": [
+        "तिथि अभी घोषित नहीं हुई है।",
+        "Date not announced yet."
+       ],
+       "l": [
+        "CBT-1",
+        "CBT-1"
+       ]
+      }
+     ],
+     "src": "https://news.careers360.com/rrb-ntpc-2026-notification-out-for-5236-graduate-undergraduate-posts-eligibility-selection-process-govt-jobs/amp",
+     "sec": true
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "700 पद · लेवल-3",
+        "700 posts · Level-3"
+       ],
+       "l": [
+        "Commercial cum Ticket Clerk",
+        "Commercial cum Ticket Clerk"
+       ]
+      },
+      {
+       "v": [
+        "600 पद · लेवल-2",
+        "600 posts · Level-2"
+       ],
+       "l": [
+        "Junior Clerk cum Typist",
+        "Junior Clerk cum Typist"
+       ]
+      },
+      {
+       "v": [
+        "200 पद · लेवल-2",
+        "200 posts · Level-2"
+       ],
+       "l": [
+        "Accounts Clerk cum Typist",
+        "Accounts Clerk cum Typist"
+       ]
+      },
+      {
+       "v": [
+        "188 पद · लेवल-2",
+        "188 posts · Level-2"
+       ],
+       "l": [
+        "Trains Clerk",
+        "Trains Clerk"
+       ]
+      },
+      {
+       "v": [
+        "1,688 (UR 686 · OBC 414 · SC 258 · ST 167 · EWS 163)",
+        "1,688 (UR 686 · OBC 414 · SC 258 · ST 167 · EWS 163)"
+       ],
+       "l": [
+        "कुल पद",
+        "Total posts"
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "18 से 30 वर्ष, 01.01.2027 को",
+        "18 to 30 years, on 01.01.2027"
+       ],
+       "l": [
+        "सामान्य (UR/EWS)",
+        "General (UR/EWS)"
+       ]
+      },
+      {
+       "v": [
+        "3 वर्ष की छूट",
+        "3 years relaxation"
+       ],
+       "l": [
+        "OBC (केंद्रीय सूची, NCL)",
+        "OBC (central list, NCL)"
+       ]
+      },
+      {
+       "v": [
+        "5 वर्ष की छूट",
+        "5 years relaxation"
+       ],
+       "l": [
+        "SC और ST",
+        "SC and ST"
+       ]
+      },
+      {
+       "v": [
+        "UR/EWS 10 · OBC 13 · SC/ST 15 वर्ष",
+        "UR/EWS 10 · OBC 13 · SC/ST 15 years"
+       ],
+       "l": [
+        "PwBD",
+        "PwBD"
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "12वीं (+2) पास, कम से कम 50% अंकों के साथ। SC, ST, PwBD, भूतपूर्व सैनिक और 12वीं से ऊँची योग्यता वालों पर 50% का नियम लागू नहीं।",
+        "12th (+2) pass with at least 50% marks. The 50% condition does not apply to SC, ST, PwBD, ex-servicemen and those with a higher qualification."
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "भारत का नागरिक (या नेपाल/भूटान के नागरिक, नियम के अनुसार)।",
+        "Citizen of India (or of Nepal/Bhutan, as per rules)."
+       ],
+       "l": [
+        "नागरिकता",
+        "Citizenship"
+       ]
+      },
+      {
+       "v": [
+        "किसी राज्य का निवासी होना आवश्यक नहीं। केवल एक RRB चुनें — एक से अधिक RRB में आवेदन करने पर सारे आवेदन रद्द होते हैं।",
+        "No state domicile condition. Choose only one RRB — applying to more than one cancels all your applications."
+       ],
+       "l": [
+        "निवास",
+        "Domicile"
+       ]
+      },
+      {
+       "v": [
+        "छूट केवल केंद्रीय OBC-NCL सूची वालों को — बिहार की BC/EBC सूची अलग हो सकती है।",
+        "Relaxation only for the central OBC-NCL list — Bihar's BC/EBC list may differ."
+       ],
+       "l": [
+        "OBC छूट",
+        "OBC relaxation"
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "कोई ऊँचाई या दौड़ की परीक्षा नहीं — केवल पद के अनुसार चिकित्सा मानक।",
+        "No height or running test — only medical standards for the post."
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "1. CBT-1 (छँटनी) — पदों के 15 गुना अभ्यर्थी CBT-2 में।",
+        "1. CBT-1 (screening) — 15 times the posts go to CBT-2."
+       ]
+      },
+      {
+       "v": [
+        "2. CBT-2 — इसी के अंकों से मेधा सूची।",
+        "2. CBT-2 — the merit list is made from these marks."
+       ]
+      },
+      {
+       "v": [
+        "3. प्रमाण-पत्रों की जाँच और 4. चिकित्सा जाँच।",
+        "3. Document verification and 4. medical test."
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "100 प्रश्न · 90 मिनट · सामान्य जागरूकता 40, गणित 30, तर्कशक्ति 30",
+        "100 questions · 90 minutes · General Awareness 40, Maths 30, Reasoning 30"
+       ],
+       "l": [
+        "CBT-1",
+        "CBT-1"
+       ]
+      },
+      {
+       "v": [
+        "120 प्रश्न · 90 मिनट · सामान्य जागरूकता 50, गणित 35, तर्कशक्ति 35",
+        "120 questions · 90 minutes · General Awareness 50, Maths 35, Reasoning 35"
+       ],
+       "l": [
+        "CBT-2",
+        "CBT-2"
+       ]
+      },
+      {
+       "v": [
+        "हर ग़लत उत्तर पर 1/3 अंक कटेगा।",
+        "1/3 mark is cut for every wrong answer."
+       ],
+       "l": [
+        "ग़लत उत्तर",
+        "Wrong answer"
+       ]
+      },
+      {
+       "v": [
+        "UR और EWS 40% · OBC और SC 30% · ST 25%",
+        "UR and EWS 40% · OBC and SC 30% · ST 25%"
+       ],
+       "l": [
+        "न्यूनतम अंक",
+        "Minimum marks"
+       ]
+      },
+      {
+       "v": [
+        "अंग्रेज़ी, हिंदी और 13 क्षेत्रीय भाषाएँ।",
+        "English, Hindi and 13 regional languages."
+       ],
+       "l": [
+        "भाषा",
+        "Language"
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "RRB NTPC में कोई फ़िज़िकल टेस्ट (PET) नहीं है।",
+        "RRB NTPC has no physical test (PET)."
+       ]
+      }
+     ],
+     "src": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+     "sec": true
+    },
+    {
+     "id": "fee",
+     "rows": [
+      {
+       "v": [
+        "₹500 — CBT-1 में बैठने पर ₹400 वापस।",
+        "₹500 — ₹400 refunded if you appear in CBT-1."
+       ],
+       "l": [
+        "सामान्य श्रेणी",
+        "General"
+       ]
+      },
+      {
+       "v": [
+        "₹250 — CBT-1 में बैठने पर पूरा वापस।",
+        "₹250 — fully refunded if you appear in CBT-1."
+       ],
+       "l": [
+        "SC, ST, महिला, ट्रांसजेंडर, PwBD, भूतपूर्व सैनिक, अल्पसंख्यक, EBC*",
+        "SC, ST, women, transgender, PwBD, ex-servicemen, minorities, EBC*"
+       ]
+      },
+      {
+       "v": [
+        "* यहाँ EBC का अर्थ आर्थिक रूप से पिछड़ा वर्ग (वार्षिक आय ₹50,000 से कम) है — बिहार का \"अत्यंत पिछड़ा वर्ग\" प्रमाण-पत्र नहीं।",
+        "* EBC here means Economically Backward Class (annual income below ₹50,000) — not Bihar's \"Extremely Backward Class\" certificate."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    },
+    {
+     "id": "apply",
+     "rows": [
+      {
+       "v": [
+        "एक ही ऑनलाइन आवेदन, rrbapply.gov.in पर — केवल एक RRB चुनें।",
+        "One online application at rrbapply.gov.in — choose only one RRB."
+       ]
+      }
+     ],
+     "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+     "sec": true
+    }
+   ]
+  },
+  {
+   "id": "sscgd",
+   "exam": "sscgd",
+   "name": [
+    "SSC GD कांस्टेबल",
+    "SSC GD Constable"
+   ],
+   "body": [
+    "कर्मचारी चयन आयोग (SSC) — CAPF, SSF और असम राइफ़ल्स के लिए",
+    "Staff Selection Commission (SSC) — for CAPFs, SSF and Assam Rifles"
+   ],
+   "notice": [
+    "GD कांस्टेबल परीक्षा 2026 · F. No. HQ-C-3007/10/2025-C-3 · 01.12.2025",
+    "Constable (GD) Exam 2026 · F. No. HQ-C-3007/10/2025-C-3 · 01.12.2025"
+   ],
+   "site": "https://ssc.gov.in",
+   "pdf": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf",
+   "checked": "2026-12-01",
+   "sections": [
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "आवेदन 01.12.2025 से 31.12.2025 तक हुए थे। नीचे के नियम इसी सूचना के हैं।",
+        "Applications ran from 01.12.2025 to 31.12.2025. The rules below are from this notice."
+       ],
+       "l": [
+        "परीक्षा 2026",
+        "Exam 2026"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "CBE का परिणाम 12.10.2026 को आया; आगे PET/PST होगा।",
+        "The CBE result came on 12.10.2026; PET/PST comes next."
+       ],
+       "l": [
+        "परीक्षा 2026 का परिणाम",
+        "Result of exam 2026"
+       ]
+      },
+      {
+       "v": [
+        "1 दिसंबर 2026 तक GD 2027 की सूचना जारी होने की पुष्टि नहीं मिली।",
+        "As of 1 December 2026, the GD 2027 notice is not confirmed as released."
+       ],
+       "l": [
+        "GD 2027",
+        "GD 2027"
+       ]
+      }
+     ],
+     "src": "https://www.pw.live/ssc/exams/ssc-gd-2027-notification",
+     "sec": true
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "कांस्टेबल (GD) — BSF, CISF, CRPF, SSB, ITBP, SSF; राइफ़लमैन (GD) — असम राइफ़ल्स।",
+        "Constable (GD) — BSF, CISF, CRPF, SSB, ITBP, SSF; Rifleman (GD) — Assam Rifles."
+       ],
+       "l": [
+        "पद",
+        "Posts"
+       ]
+      },
+      {
+       "v": [
+        "25,487 (पुरुष 23,467 · महिला 2,020)",
+        "25,487 (men 23,467 · women 2,020)"
+       ],
+       "l": [
+        "कुल पद (अस्थायी)",
+        "Total posts (tentative)"
+       ]
+      },
+      {
+       "v": [
+        "CISF 14,595 · CRPF 5,490 · SSB 1,764 · असम राइफ़ल्स 1,706 · ITBP 1,293 · BSF 616 · SSF 23",
+        "CISF 14,595 · CRPF 5,490 · SSB 1,764 · Assam Rifles 1,706 · ITBP 1,293 · BSF 616 · SSF 23"
+       ],
+       "l": [
+        "फ़ोर्स के अनुसार",
+        "By force"
+       ]
+      },
+      {
+       "v": [
+        "वेतन लेवल-3 (₹21,700 – ₹69,100)।",
+        "Pay Level-3 (₹21,700 – ₹69,100)."
+       ],
+       "l": [
+        "वेतन",
+        "Pay"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "18 से 23 वर्ष, 01.01.2026 को (जन्म 02.01.2003 से 01.01.2008 के बीच)",
+        "18 to 23 years on 01.01.2026 (born between 02.01.2003 and 01.01.2008)"
+       ],
+       "l": [
+        "सामान्य",
+        "General"
+       ]
+      },
+      {
+       "v": [
+        "3 वर्ष की छूट",
+        "3 years relaxation"
+       ],
+       "l": [
+        "OBC",
+        "OBC"
+       ]
+      },
+      {
+       "v": [
+        "5 वर्ष की छूट",
+        "5 years relaxation"
+       ],
+       "l": [
+        "SC और ST",
+        "SC and ST"
+       ]
+      },
+      {
+       "v": [
+        "सेना की सेवा घटाने के बाद 3 वर्ष",
+        "3 years after deducting military service"
+       ],
+       "l": [
+        "भूतपूर्व सैनिक",
+        "Ex-servicemen"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "किसी मान्यता प्राप्त बोर्ड से मैट्रिक (10वीं) पास — 01.01.2026 तक।",
+        "Matric (10th) pass from a recognised board — by 01.01.2026."
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "पद राज्य के अनुसार बँटे हैं। आवेदन में जो राज्य भरा, उसी का निवास प्रमाण-पत्र बाद में देना होता है — बाद में राज्य नहीं बदलता।",
+        "Posts are divided by state. You must later show a domicile certificate for the state you filled — it cannot be changed later."
+       ],
+       "l": [
+        "राज्य",
+        "State"
+       ]
+      },
+      {
+       "v": [
+        "NCC C प्रमाण-पत्र पर 5%, B पर 3%, A पर 2% अतिरिक्त अंक।",
+        "Extra marks: 5% for NCC C, 3% for B, 2% for A certificate."
+       ],
+       "l": [
+        "NCC बोनस",
+        "NCC bonus"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "पुरुष: ऊँचाई 170 से.मी., सीना 80 से.मी. (कम से कम 5 से.मी. फुलाव) · महिला: ऊँचाई 157 से.मी.",
+        "Men: height 170 cm, chest 80 cm (at least 5 cm expansion) · Women: height 157 cm"
+       ],
+       "l": [
+        "सामान्य (बिहार भी)",
+        "General (incl. Bihar)"
+       ]
+      },
+      {
+       "v": [
+        "पुरुष: 162.5 से.मी., सीना 76 से.मी. · महिला: 150 से.मी.",
+        "Men: 162.5 cm, chest 76 cm · Women: 150 cm"
+       ],
+       "l": [
+        "सभी ST अभ्यर्थी",
+        "All ST candidates"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई और आयु के अनुपात में (चिकित्सा मानक के अनुसार)।",
+        "In proportion to height and age (as per medical standards)."
+       ],
+       "l": [
+        "भार",
+        "Weight"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "1. कंप्यूटर आधारित परीक्षा (CBE)।",
+        "1. Computer Based Examination (CBE)."
+       ]
+      },
+      {
+       "v": [
+        "2. PET (दौड़) और PST (ऊँचाई, सीना, भार) — केवल पास होना।",
+        "2. PET (race) and PST (height, chest, weight) — qualifying only."
+       ]
+      },
+      {
+       "v": [
+        "3. चिकित्सा जाँच और प्रमाण-पत्रों की जाँच।",
+        "3. Medical examination and document verification."
+       ]
+      },
+      {
+       "v": [
+        "4. अंतिम सूची CBE के अंकों (और NCC बोनस) से बनती है।",
+        "4. The final list is made from CBE marks (plus NCC bonus)."
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "80 प्रश्न · 160 अंक (हर प्रश्न 2 अंक) · 60 मिनट",
+        "80 questions · 160 marks (2 marks each) · 60 minutes"
+       ],
+       "l": [
+        "प्रश्न और अंक",
+        "Questions and marks"
+       ]
+      },
+      {
+       "v": [
+        "तर्कशक्ति 20 · सामान्य ज्ञान 20 · प्रारंभिक गणित 20 · अंग्रेज़ी/हिंदी 20",
+        "Reasoning 20 · General Knowledge 20 · Elementary Maths 20 · English/Hindi 20"
+       ],
+       "l": [
+        "विषय",
+        "Subjects"
+       ]
+      },
+      {
+       "v": [
+        "हर ग़लत उत्तर पर 0.25 अंक कटेगा।",
+        "0.25 mark is cut for every wrong answer."
+       ],
+       "l": [
+        "ग़लत उत्तर",
+        "Wrong answer"
+       ]
+      },
+      {
+       "v": [
+        "UR 30% · OBC और EWS 25% · अन्य सभी 20%",
+        "UR 30% · OBC and EWS 25% · all others 20%"
+       ],
+       "l": [
+        "PET/PST के लिए न्यूनतम अंक",
+        "Minimum for PET/PST"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "5 कि.मी. दौड़ 24 मिनट में",
+        "5 km race in 24 minutes"
+       ],
+       "l": [
+        "पुरुष (बिहार सहित)",
+        "Men (incl. Bihar)"
+       ]
+      },
+      {
+       "v": [
+        "1.6 कि.मी. दौड़ 8½ मिनट में",
+        "1.6 km race in 8½ minutes"
+       ],
+       "l": [
+        "महिला (बिहार सहित)",
+        "Women (incl. Bihar)"
+       ]
+      },
+      {
+       "v": [
+        "केवल दौड़ है — कूद या गोला नहीं। PET में अंक नहीं मिलते, केवल पास होना है।",
+        "Only a race — no jumps or shot put. The PET has no marks; you only need to pass."
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "fee",
+     "rows": [
+      {
+       "v": [
+        "₹100",
+        "₹100"
+       ],
+       "l": [
+        "सामान्य",
+        "General"
+       ]
+      },
+      {
+       "v": [
+        "निःशुल्क",
+        "No fee"
+       ],
+       "l": [
+        "महिलाएँ, SC, ST, भूतपूर्व सैनिक",
+        "Women, SC, ST, ex-servicemen"
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    },
+    {
+     "id": "apply",
+     "rows": [
+      {
+       "v": [
+        "केवल ऑनलाइन, ssc.gov.in पर: पहले एक बार का पंजीकरण (OTR), फिर आवेदन, फ़ोटो और 7 फ़ोर्स की वरीयता भरें।",
+        "Online only, at ssc.gov.in: first One-Time Registration (OTR), then the application, photo and your preference of the 7 forces."
+       ]
+      }
+     ],
+     "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf"
+    }
+   ]
+  },
+  {
+   "id": "agniveer",
+   "exam": "agniveer",
+   "name": [
+    "सेना अग्निवीर (GD)",
+    "Army Agniveer (GD)"
+   ],
+   "body": [
+    "भारतीय सेना — अपने क्षेत्र का सेना भर्ती कार्यालय (ARO)",
+    "Indian Army — the Army Recruiting Office (ARO) of your area"
+   ],
+   "notice": [
+    "अग्निवीर भर्ती वर्ष 2027 की अधिसूचना (ARO-वार)",
+    "Agniveer notification, Recruiting Year 2027 (per ARO)"
+   ],
+   "site": "https://joinindianarmy.nic.in",
+   "pdf": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
+   "checked": "2026-12-01",
+   "sections": [
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "ऑनलाइन पंजीकरण 13.02.2026 से 01.04.2026 तक हुआ था। ऑनलाइन परीक्षा (CEE) जून 2026 में प्रस्तावित थी।",
+        "Online registration ran from 13.02.2026 to 01.04.2026. The online exam (CEE) was planned for June 2026."
+       ],
+       "l": [
+        "भर्ती वर्ष 2027",
+        "Recruiting Year 2027"
+       ]
+      },
+      {
+       "v": [
+        "यहाँ दी गई अधिसूचना ARO सिकंदराबाद की है (सामान्य नियम हर ARO में एक जैसे)। बिहार के ARO की अपनी अधिसूचना joinindianarmy.nic.in पर आती है।",
+        "The notification here is of ARO Secunderabad (general rules are the same in every ARO). Bihar's AROs publish their own on joinindianarmy.nic.in."
+       ],
+       "l": [
+        "यह अधिसूचना",
+        "This notification"
+       ]
+      },
+      {
+       "v": [
+        "1 दिसंबर 2026 तक भर्ती वर्ष 2028 की अधिसूचना नहीं मिली।",
+        "As of 1 December 2026, the notification for Recruiting Year 2028 was not found."
+       ],
+       "l": [
+        "अगला वर्ष",
+        "Next year"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "अग्निवीर (जनरल ड्यूटी) — 4 वर्ष की सेवा, अग्निपथ योजना के अंतर्गत।",
+        "Agniveer (General Duty) — 4 years of service under the Agnipath scheme."
+       ],
+       "l": [
+        "पद",
+        "Post"
+       ]
+      },
+      {
+       "v": [
+        "अधिसूचना में पदों की संख्या नहीं दी जाती — रिक्तियों के अनुसार चयन होता है।",
+        "The notification does not give a number of posts — selection is as per vacancies."
+       ],
+       "l": [
+        "पदों की संख्या",
+        "Number of posts"
+       ]
+      },
+      {
+       "v": [
+        "टेक्निकल, क्लर्क/स्टोर कीपर, ट्रेड्समैन भी हैं; अधिकतम दो श्रेणियाँ चुन सकते हैं।",
+        "Technical, Clerk/Store Keeper and Tradesman also exist; you can choose up to two categories."
+       ],
+       "l": [
+        "दूसरी श्रेणियाँ",
+        "Other categories"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "17½ से 22 वर्ष — जन्म 01.07.2005 से 01.07.2009 के बीच (दोनों तिथियाँ शामिल)।",
+        "17½ to 22 years — born between 01.07.2005 and 01.07.2009 (both dates included)."
+       ],
+       "l": [
+        "सभी के लिए",
+        "For all"
+       ]
+      },
+      {
+       "v": [
+        "अधिसूचना में जाति के अनुसार आयु-छूट का उल्लेख नहीं है।",
+        "The notification does not mention any caste-based age relaxation."
+       ],
+       "l": [
+        "श्रेणी की छूट",
+        "Category relaxation"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "10वीं पास — पाँच मुख्य विषयों में कुल 45% और हर विषय में कम से कम 33% अंक।",
+        "10th pass — 45% overall in five main subjects and at least 33% in each."
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "केवल अविवाहित पुरुष। 4 वर्ष की सेवा में विवाह नहीं कर सकते।",
+        "Only unmarried men. You cannot marry during the 4 years of service."
+       ],
+       "l": [
+        "कौन",
+        "Who"
+       ]
+      },
+      {
+       "v": [
+        "अपने जिले के ARO-क्षेत्र से ही आवेदन करें।",
+        "Apply only through the ARO area of your district."
+       ],
+       "l": [
+        "निवास",
+        "Domicile"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई 169 से.मी. · सीना 77 से.मी. (5 से.मी. फुलाव) · भार 50 कि.ग्रा.",
+        "Height 169 cm · chest 77 cm (5 cm expansion) · weight 50 kg"
+       ],
+       "l": [
+        "बिहार (पूर्वी मैदान)",
+        "Bihar (Eastern Plains)"
+       ]
+      }
+     ],
+     "src": "https://www.ssbcrack.com/2023/07/indian-army-minimum-height-chest-and-weight-for-soldiers.html",
+     "sec": true
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई के अनुसार भार (BMI चार्ट) — सभी श्रेणियों के लिए एक जैसा।",
+        "Weight as per height (BMI chart) — same for all categories."
+       ],
+       "l": [
+        "भार",
+        "Weight"
+       ]
+      },
+      {
+       "v": [
+        "उत्कृष्ट खिलाड़ी: ऊँचाई 2 से.मी., सीना 3 से.मी., भार 5 कि.ग्रा. कम चल सकता है।",
+        "Outstanding sportspersons: 2 cm height, 3 cm chest and 5 kg weight relaxation."
+       ],
+       "l": [
+        "खिलाड़ियों को छूट",
+        "Relaxation for sportspersons"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "चरण 1: ऑनलाइन पंजीकरण और ऑनलाइन लिखित परीक्षा (CEE)।",
+        "Phase 1: online registration and online written exam (CEE)."
+       ]
+      },
+      {
+       "v": [
+        "चरण 2: भर्ती रैली — फ़िज़िकल टेस्ट, शारीरिक माप, फिर चिकित्सा जाँच।",
+        "Phase 2: recruitment rally — physical test, physical measurement, then medical test."
+       ]
+      },
+      {
+       "v": [
+        "अंतिम सूची: CEE + फ़िज़िकल टेस्ट + बोनस अंक (NCC, खिलाड़ी आदि)।",
+        "Final list: CEE + physical test + bonus marks (NCC, sports etc.)."
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "ऑनलाइन वस्तुनिष्ठ परीक्षा (CEE); श्रेणी के अनुसार 50 प्रश्न 1 घंटे में या 100 प्रश्न 2 घंटे में। 13 भाषाओं में।",
+        "Online objective exam (CEE); by category, 50 questions in 1 hour or 100 in 2 hours. In 13 languages."
+       ],
+       "l": [
+        "परीक्षा",
+        "Exam"
+       ]
+      },
+      {
+       "v": [
+        "NCC A 5 · B 10 · C 20 · खिलाड़ी 5 से 20 — GD में अधिकतम 25।",
+        "NCC A 5 · B 10 · C 20 · sports 5 to 20 — at most 25 in GD."
+       ],
+       "l": [
+        "बोनस अंक",
+        "Bonus marks"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "सामान्य ज्ञान 15 · सामान्य विज्ञान 15 · गणित 15 · तर्कशक्ति 5 = 50 प्रश्न, 100 अंक",
+        "General Knowledge 15 · General Science 15 · Maths 15 · Reasoning 5 = 50 questions, 100 marks"
+       ],
+       "l": [
+        "GD के विषय",
+        "GD subjects"
+       ]
+      },
+      {
+       "v": [
+        "हर ग़लत उत्तर पर 0.5 अंक कटता है।",
+        "0.5 mark is cut for every wrong answer."
+       ],
+       "l": [
+        "ग़लत उत्तर",
+        "Wrong answer"
+       ]
+      }
+     ],
+     "src": "https://www.pw.live/defence/exams/indian-army-agniveer-syllabus",
+     "sec": true
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "5:30 तक 60 · 5:45 तक 48 · 6:00 तक 36 · 6:15 तक 24 अंक",
+        "Up to 5:30 = 60 · 5:45 = 48 · 6:00 = 36 · 6:15 = 24 marks"
+       ],
+       "l": [
+        "1.6 कि.मी. दौड़ (60 अंक)",
+        "1.6 km race (60 marks)"
+       ]
+      },
+      {
+       "v": [
+        "10 पर 40 · 9 पर 33 · 8 पर 27 · 7 पर 21 · 6 पर 16 अंक",
+        "10 = 40 · 9 = 33 · 8 = 27 · 7 = 21 · 6 = 16 marks"
+       ],
+       "l": [
+        "पुल-अप (40 अंक)",
+        "Pull-ups (40 marks)"
+       ]
+      },
+      {
+       "v": [
+        "केवल पास होना है।",
+        "Only need to pass."
+       ],
+       "l": [
+        "9 फ़ीट गड्ढा और ज़िग-ज़ैग संतुलन",
+        "9 ft ditch and zig-zag balance"
+       ]
+      },
+      {
+       "v": [
+        "सेना रैली से पहले दौड़ के समय और अंक बदल सकती है — रैली से पहले joinindianarmy.nic.in देखें।",
+        "The Army may change race timings and marks before the rally — check joinindianarmy.nic.in before the rally."
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "fee",
+     "rows": [
+      {
+       "v": [
+        "₹250 (बैंक शुल्क अलग)",
+        "₹250 (plus bank charges)"
+       ],
+       "l": [
+        "हर श्रेणी पर",
+        "Per category"
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "apply",
+     "rows": [
+      {
+       "v": [
+        "joinindianarmy.nic.in पर ऑनलाइन पंजीकरण (अपने ARO के अनुसार), श्रेणी चुनें और ₹250 दें। एडमिट कार्ड और रैली की सूचना भी वहीं मिलती है।",
+        "Register online at joinindianarmy.nic.in (as per your ARO), choose the category and pay ₹250. Admit card and rally details also come there."
+       ]
+      }
+     ],
+     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    }
+   ]
+  }
+ ]
+}

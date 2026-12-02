@@ -1,0 +1,20 @@
+{
+  "name": "oprep-functions",
+  "private": true,
+  "description": "OPrep — सूचनाएँ (FCM) भेजने वाले Cloud Functions। Blaze plan के बाद ही deploy (DEPLOY.md)।",
+  "main": "lib/index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test lib/text.test.js lib/duel.test.js lib/social.test.js",
+    "deploy": "npm run build && firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

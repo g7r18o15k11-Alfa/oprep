@@ -1,0 +1,240 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme.dart';
+
+/// नोट्स का सरल Markdown (शीर्षक, बिंदु, तालिका, उद्धरण, **बोल्ड**) — बिना बाहरी package।
+sealed class MdBlock {}
+
+class MdHeading extends MdBlock {
+  MdHeading(this.level, this.text);
+  final int level;
+  final String text;
+}
+
+class MdPara extends MdBlock {
+  MdPara(this.text);
+  final String text;
+}
+
+class MdBullet extends MdBlock {
+  MdBullet(this.text, this.indent, [this.marker]);
+  final String text;
+  final int indent;
+  final String? marker; // "1." जैसे
+}
+
+class MdQuote extends MdBlock {
+  MdQuote(this.text);
+  final String text;
+}
+
+class MdTable extends MdBlock {
+  MdTable(this.rows);
+  final List<List<String>> rows; // पहली पंक्ति = शीर्षक
+}
+
+class MdRule extends MdBlock {}
+
+List<MdBlock> parseMarkdown(String md) {
+  final out = <MdBlock>[];
+  final lines = md.replaceAll('\r', '').split('\n');
+  final para = <String>[];
+  void flush() {
+    if (para.isNotEmpty) {
+      out.add(MdPara(para.join(' ')));
+      para.clear();
+    }
+  }
+
+  for (var i = 0; i < lines.length; i++) {
+    final raw = lines[i];
+    final line = raw.trimRight();
+    final t = line.trimLeft();
+    if (t.isEmpty) {
+      flush();
+      continue;
+    }
+    final hm = RegExp(r'^(#{1,4})\s+(.*)$').firstMatch(t);
+    if (hm != null) {
+      flush();
+      out.add(MdHeading(hm.group(1)!.length, hm.group(2)!));
+      continue;
+    }
+    if (RegExp(r'^(-{3,}|\*{3,})$').hasMatch(t)) {
+      flush();
+      out.add(MdRule());
+      continue;
+    }
+    if (t.startsWith('|')) {
+      flush();
+      final rows = <List<String>>[];
+      while (i < lines.length && lines[i].trimLeft().startsWith('|')) {
+        final r = lines[i].trim();
+        if (!RegExp(r'^\|[\s:\-|]+\|?$').hasMatch(r)) {
+          var cells = r.split('|');
+          if (cells.isNotEmpty && cells.first.trim().isEmpty) cells = cells.sublist(1);
+          if (cells.isNotEmpty && cells.last.trim().isEmpty) cells = cells.sublist(0, cells.length - 1);
+          rows.add(cells.map((c) => c.trim()).toList());
+        }
+        i++;
+      }
+      i--;
+      if (rows.isNotEmpty) out.add(MdTable(rows));
+      continue;
+    }
+    if (t.startsWith('>')) {
+      flush();
+      out.add(MdQuote(t.replaceFirst(RegExp(r'^>\s?'), '')));
+      continue;
+    }
+    final bm = RegExp(r'^([-*•])\s+(.*)$').firstMatch(t);
+    final nm = RegExp(r'^(\d+[.)])\s+(.*)$').firstMatch(t);
+    if (bm != null || nm != null) {
+      flush();
+      final indent = ((line.length - t.length) / 2).floor().clamp(0, 3);
+      out.add(bm != null ? MdBullet(bm.group(2)!, indent) : MdBullet(nm!.group(2)!, indent, nm.group(1)));
+      continue;
+    }
+    para.add(t);
+  }
+  flush();
+  return out;
+}
+
+/// **बोल्ड** और *तिरछा* → TextSpan
+List<InlineSpan> inlineSpans(String text, TextStyle base) {
+  final spans = <InlineSpan>[];
+  final re = RegExp(r'\*\*(.+?)\*\*|\*(?!\s)(.+?)\*');
+  var last = 0;
+  for (final m in re.allMatches(text)) {
+    if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
+    if (m.group(1) != null) {
+      spans.add(TextSpan(text: m.group(1), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF9CC3FF))));
+    } else {
+      spans.add(TextSpan(text: m.group(2), style: const TextStyle(fontStyle: FontStyle.italic, color: C.muted)));
+    }
+    last = m.end;
+  }
+  if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
+  return spans;
+}
+
+class MdBlockView extends StatelessWidget {
+  const MdBlockView(this.block, {super.key, this.pictureNote, this.tableHint});
+  final MdBlock block;
+
+  /// पुराना: चित्र वाले उद्धरण की जगह लाइन। v0.3.1: null = चित्र-उद्धरण छिपा (छात्र को "PDF में देखें" नहीं)
+  final String? pictureNote;
+
+  /// 3+ स्तंभ वाली तालिका के ऊपर "← खिसकाएँ →"
+  final String? tableHint;
+
+  Widget _rich(String text, TextStyle style, {TextAlign align = TextAlign.start}) =>
+      Text.rich(TextSpan(style: style, children: inlineSpans(text, style)), textAlign: align);
+
+  /// v0.3.8 (निदेशक): नोट्स के अनुच्छेद और बिंदु दोनों ओर बराबर (justify)
+  static const bodyAlign = TextAlign.justify;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = block;
+    switch (b) {
+      case MdHeading():
+        final style = switch (b.level) {
+          1 => const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: C.text, height: 1.25),
+          2 => const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: C.gold, height: 1.3),
+          _ => const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: C.text, height: 1.3),
+        };
+        final h = _rich(b.text, style);
+        return Padding(
+          padding: EdgeInsets.only(top: b.level <= 2 ? 18 : 12, bottom: 6),
+          child: b.level == 2
+              ? IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Container(width: 3, margin: const EdgeInsets.only(right: 8, top: 3, bottom: 3), color: C.gold),
+                    Expanded(child: h),
+                  ]),
+                )
+              : h,
+        );
+      case MdPara():
+        return Padding(padding: const EdgeInsets.only(bottom: 10), child: _rich(b.text, bodyRead, align: bodyAlign));
+      case MdBullet():
+        return Padding(
+          padding: EdgeInsets.only(left: 4.0 + b.indent * 18, bottom: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: b.marker == null ? 18 : 26,
+              child: b.marker == null
+                  ? const Padding(padding: EdgeInsets.only(top: 9), child: Icon(Icons.circle, size: 6, color: C.notes))
+                  : Text(b.marker!, style: bodyRead.copyWith(color: C.notes, fontWeight: FontWeight.w700)),
+            ),
+            Expanded(child: _rich(b.text, bodyRead, align: bodyAlign)),
+          ]),
+        );
+      case MdQuote():
+        final isPic = b.text.contains('चित्र') || b.text.toLowerCase().contains('figure');
+        if (isPic && pictureNote == null) return const SizedBox.shrink();
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: C.tint(C.notes, .12),
+            borderRadius: BorderRadius.circular(12),
+            border: const Border(left: BorderSide(color: C.notes, width: 3)),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (isPic) const Padding(padding: EdgeInsets.only(right: 8, top: 2), child: Icon(Icons.image_not_supported_outlined, size: 18, color: C.muted)),
+            Expanded(child: _rich(isPic && pictureNote != null ? pictureNote! : b.text, const TextStyle(fontSize: 15.5, color: C.text, height: 1.5))),
+          ]),
+        );
+      case MdTable():
+        final wide = _cols(b) >= 3 && tableHint != null;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+           if (wide)
+             Padding(
+               padding: const EdgeInsets.only(bottom: 4),
+               child: Row(children: [
+                 const Icon(Icons.swipe_rounded, size: 15, color: C.muted),
+                 const SizedBox(width: 4),
+                 Text(tableHint!, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+               ]),
+             ),
+           SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40),
+              child: Table(
+                defaultColumnWidth: const IntrinsicColumnWidth(),
+                border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(10)),
+                children: [
+                  for (var r = 0; r < b.rows.length; r++)
+                    TableRow(
+                      decoration: BoxDecoration(color: r == 0 ? C.tint(C.notes, .2) : (r.isEven ? C.card : C.card2)),
+                      children: [
+                        for (var c = 0; c < _cols(b); c++)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 240),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              child: _rich(c < b.rows[r].length ? b.rows[r][c] : '',
+                                  TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Color(0xFF9CC3FF) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+          ]),
+        );
+      case MdRule():
+        return const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider());
+    }
+  }
+
+  int _cols(MdTable t) => t.rows.fold(0, (a, r) => r.length > a ? r.length : a);
+}

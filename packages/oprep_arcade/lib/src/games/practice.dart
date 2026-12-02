@@ -1,0 +1,455 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/catalog.dart';
+import '../core/hooks.dart';
+import '../drill/drill.dart';
+import '../drill/drill_sources.dart';
+import '../drill/engine.dart';
+import '../ui/common.dart';
+import '../ui/count_stepper.dart';
+import '../ui/env.dart';
+import '../ui/fx.dart';
+import '../ui/launcher.dart';
+import '../ui/shell.dart';
+import '../ui/theme.dart';
+import '../strings.dart';
+import 'drill_play.dart';
+
+/// How the app starts a question set: as a game (प्रश्न-बारिश / static arena / जोड़ी मिलाओ)
+/// or in its own exam-like runner (full daily paper, weekly mock: timer, palette, negative
+/// marking — they must mirror the real exam).
+enum PracticeMode { game, exam }
+
+/// A practice set from the app.
+class PracticeRequest {
+  const PracticeRequest({
+    required this.id,
+    required this.titleHi,
+    String? titleEn,
+    required this.questions,
+    this.mode = PracticeMode.game,
+    this.roundSize,
+    this.initialCount,
+    this.countNote,
+    this.subtitle,
+    this.initialLevel,
+    this.secondsPerQuestion = PracticeRequest.defaultSeconds,
+  }) : titleEn = titleEn ?? titleHi;
+
+  /// v0.3.8 (निदेशक): सामान्य MCQ-अभ्यास में हर प्रश्न को 30 सेकंड (जल्दी उत्तर = अगला प्रश्न तुरंत)
+  static const defaultSeconds = 30.0;
+
+  /// Stable id for records (e.g. `topic:polity-1`, `daily`, `mistakes`).
+  final String id;
+  final String titleHi, titleEn;
+  final List<PracticeQuestion> questions;
+  final PracticeMode mode;
+
+  /// Items per round, fixed by the host (a challenge: the whole set). null = the student picks it on the start page
+  /// ("कितने प्रश्न करने हैं?", 10 by default). "फिर खेलें" continues through the set.
+  final int? roundSize;
+
+  /// v0.3.7: the count the host already picked — the start page shows it, still changeable. null = 10 (or fewer).
+  final int? initialCount;
+
+  /// v0.3.7: one line under the count chooser (e.g. the host's mission rule "कम-से-कम 45 प्रश्न करें"); null = none.
+  final String? countNote;
+
+  /// v0.3.8: second line in the topic box ("इतिहास · प्राचीन भारत"); null = none.
+  final String? subtitle;
+
+  /// v0.3.8: difficulty pre-selected on the start window (1–3; null = all levels).
+  final int? initialLevel;
+
+  /// v0.3.8: time for each exam-type question (seconds).
+  final double secondsPerQuestion;
+  String title(String lang) => lang == 'en' ? titleEn : titleHi;
+}
+
+/// What a game-mode practice produced (every per-question result was also sent live through
+/// `ArcadeStudyHooks.onQuestionResult` / `onMistake`).
+class PracticeOutcome {
+  const PracticeOutcome({required this.results, required this.rounds, required this.bestScore, required this.seconds});
+  final List<DrillQuestionResult> results;
+  final int rounds;
+  final int bestScore;
+
+  /// Active seconds in the game (pauses excluded).
+  final int seconds;
+  int get correct => results.where((r) => r.correct).length;
+  int get wrong => results.length - correct;
+}
+
+/// Opens app MCQs as a game. Exam mode is the app's own runner: [openExamRunner] is called.
+class ArcadePractice {
+  ArcadePractice._();
+
+  /// Key in `ArcadeProgress.best` for the opened speed levels (0 exam, 1 + fast, 2 + topper).
+  static const speedKey = 'pace.unlocked';
+
+  static Future<PracticeOutcome?> open(
+    BuildContext context, {
+    required ArcadeConfig config,
+    required PracticeRequest request,
+    Future<void> Function()? openExamRunner,
+  }) async {
+    if (request.mode == PracticeMode.exam) {
+      await openExamRunner?.call();
+      return null;
+    }
+    final env = ArcadeLauncher.makeEnv(ArcadeGames.fastFire, config);
+    final results = <DrillQuestionResult>[];
+    var rounds = 0, best = 0;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => Theme(
+          data: Theme.of(ctx).brightness == Brightness.dark ? Theme.of(ctx) : arcadeTheme(),
+          child: GameShell(
+            env: env,
+            showHowTo: false,
+            reportOnPop: false,
+            child: PracticeStartPage(
+              env: env,
+              request: request,
+              onRoundEnd: (run) {
+                rounds++;
+                best = math.max(best, run.score);
+                results.addAll(run.results);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    env.dispose();
+    return PracticeOutcome(results: results, rounds: rounds, bestScore: best, seconds: env.clock.seconds);
+  }
+}
+
+/// v0.3.8 (निदेशक): MCQ शुरू करने की एक ही खिड़की — "MCQ टेस्ट" सुनहरी पट्टी · टॉपिक का सजा डिब्बा · कठिनाई ·
+/// "कितने प्रश्न करने हैं?" · [खेल शुरू करें] · "रिकॉर्ड करके खेलें"। रफ़्तार/परीक्षा-गति के विकल्प नहीं — हर प्रश्न 30 s।
+class PracticeStartPage extends StatefulWidget {
+  const PracticeStartPage({super.key, required this.env, required this.request, this.onRoundEnd});
+  final ArcadeEnv env;
+  final PracticeRequest request;
+  final void Function(DrillRun run)? onRoundEnd;
+  @override
+  State<PracticeStartPage> createState() => _PracticeStartPageState();
+}
+
+class _PracticeStartPageState extends State<PracticeStartPage> {
+  ArcadeEnv get env => widget.env;
+
+  /// v0.3.4: "प्रश्न-बारिश" in the recording intro · v0.3.7: + how many may be chosen (null = fixed set, e.g. a challenge)
+  ArcadePlayInfo get _info => ArcadePlayInfo(
+    gameId: 'practice',
+    titleHi: const ArcadeStrings('hi').t('pr.title'),
+    titleEn: const ArcadeStrings('en').t('pr.title'),
+    maxCount: _fixed ? null : _items.length,
+  );
+
+  /// सारे प्रश्न (स्तर सहित)
+  late final List<(DrillItem, int?)> _all = [
+    for (final q in widget.request.questions)
+      if (q.toDrillItem(env.lang) case final it?) (it, q.level),
+  ];
+
+  /// v0.3.8: कठिनाई का चुनाव तभी जब प्रश्नों पर स्तर लिखा हो (और राउंड तय न हो)
+  bool get _hasLevels => !_fixed && _all.any((e) => e.$2 != null);
+  late int? _level = _hasLevels && widget.request.initialLevel != null && _countAt(widget.request.initialLevel) > 0 ? widget.request.initialLevel : null;
+  int _countAt(int? l) => l == null ? _all.length : _all.where((e) => e.$2 == l).length;
+
+  List<DrillItem> get _items => [for (final e in _all) if (_level == null || e.$2 == _level) e.$1];
+
+  /// v0.3.7: a challenge (or any host-fixed round) keeps its size — fair for both players
+  bool get _fixed => widget.request.roundSize != null;
+
+  /// v0.3.7 (निदेशक): "कितने प्रश्न करने हैं?" — 10 by default, − / + / typed, 1…available
+  late int _count = _items.isEmpty ? 0 : (widget.request.initialCount ?? defaultQuestionCount(_items.length)).clamp(1, _items.length);
+
+  ValueListenable<int?>? get _recCount => env.hooks.record.questionCount;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _recCount?.addListener(_followRecording);
+  }
+
+  @override
+  void dispose() {
+    _recCount?.removeListener(_followRecording);
+    super.dispose();
+  }
+
+  void _followRecording() {
+    final v = _recCount?.value;
+    if (!mounted || v == null || _fixed || _items.isEmpty) return;
+    setState(() => _count = v.clamp(1, _items.length));
+  }
+
+  void _setLevel(int? l) => setState(() {
+    _level = l;
+    final n = _items.length;
+    if (n > 0) _count = _count.clamp(1, n);
+  });
+
+  void _start() {
+    final items = _items;
+    if (items.isEmpty) return;
+    final n = widget.request.roundSize ?? _count.clamp(1, items.length);
+    final src = ListDrillSource(
+      id: 'pr.${widget.request.id}',
+      titleHi: widget.request.titleHi,
+      titleEn: widget.request.titleEn,
+      subject: items.first.subject,
+      list: items,
+      shuffle: false,
+      repeat: true,
+    );
+    final cfg = DrillPlayConfig(
+      play: _info,
+      recordKey: 'pr.${widget.request.id}',
+      title: widget.request.title(env.lang),
+      subtitle: env.s.t('mcq.title'),
+      skin: DrillSkin.rain,
+      timer: DrillTimerMode.exam,
+      roundSize: n,
+      // v0.3.8 (निदेशक): MCQ में "जान/कवच" नहीं — राउंड चुनी गिनती पूरी होने पर ही ख़त्म होता है
+      shields: null,
+      fixedSeconds: widget.request.secondsPerQuestion,
+      accent: AC.blue,
+    );
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => DrillPlayPage(env: env, source: src, config: cfg, onRoundEnd: widget.onRoundEnd),
+          ),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
+  }
+
+  /// "रिकॉर्ड करके खेलें": ऐप की रिकॉर्डिंग-सेटिंग (एक खिड़की) → "रिकॉर्डिंग शुरू करें" = रिकॉर्डिंग + खेल साथ-साथ
+  Future<void> _recordAndPlay() async {
+    final prep = env.hooks.record.prepare;
+    if (prep == null || _busy) return;
+    setState(() => _busy = true);
+    var ok = false;
+    try {
+      ok = await prep(context, _info);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) _start();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = env.s;
+    final items = _items;
+    final r = widget.request;
+    final secs = r.secondsPerQuestion.round();
+    final anyExam = items.any((i) => i.kind == DrillKind.exam);
+    return ArcadeScaffold(
+      title: s.t('mcq.title'),
+      titleWidget: Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq.title'), key: const ValueKey('mcq_title'), icon: Icons.task_alt_rounded, size: 17)),
+      accent: AC.blue,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
+        children: [
+          // चुना विषय/टॉपिक — सजा हुआ डिब्बा
+          Container(
+            key: const ValueKey('mcq_topic_box'),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C2A4A), Color(0xFF151A23)]),
+              border: Border.all(color: AC.blue.withValues(alpha: 0.75), width: 1.5),
+              boxShadow: [BoxShadow(color: AC.blue.withValues(alpha: 0.18), blurRadius: 14, spreadRadius: -4)],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: AC.blue.withValues(alpha: 0.18), border: Border.all(color: AC.blue.withValues(alpha: 0.8))),
+                  child: const Icon(Icons.menu_book_rounded, color: AC.blue, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.title(env.lang), maxLines: 3, overflow: TextOverflow.ellipsis, style: h2.copyWith(height: 1.3)),
+                      if (r.subtitle != null) Text(r.subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
+                      const SizedBox(height: 2),
+                      Text(s.f('mcq.avail', {'n': _all.length}), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_hasLevels) ...[
+            const SizedBox(height: 14),
+            Panel(
+              key: const ValueKey('mcq_level_box'),
+              padding: const EdgeInsets.all(12),
+              border: AC.purple.withValues(alpha: 0.7),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq.level'), icon: Icons.signal_cellular_alt_rounded)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [for (final l in const [null, 1, 2, 3]) _levelChip(l)],
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          // v0.3.7: कितने प्रश्न — सुनहरी पट्टी वाली हेडिंग, अपने डिब्बे में
+          Panel(
+            key: const ValueKey('pr_count_box'),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            border: AC.gold.withValues(alpha: 0.75),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('cnt.title'), icon: Icons.format_list_numbered_rounded)),
+                const SizedBox(height: 10),
+                if (_fixed || items.isEmpty)
+                  Text(s.f('cnt.fixed', {'n': r.roundSize ?? items.length}), style: h3)
+                else
+                  CountStepper(
+                    key: ValueKey('cnt_${_level ?? 0}'),
+                    value: _count.clamp(1, items.length),
+                    max: items.length,
+                    onChanged: (v) => setState(() => _count = v),
+                    title: s.t('cnt.title'),
+                    showTitle: false,
+                    availableLabel: s.f('cnt.avail', {'n': items.length}),
+                    hint: s.t('cnt.hint'),
+                    decrementLabel: s.t('cnt.less'),
+                    incrementLabel: s.t('cnt.more'),
+                  ),
+                if (r.countNote != null && !_fixed) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    key: const ValueKey('pr_count_note'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.flag_rounded, size: 18, color: _count >= (r.initialCount ?? 0) ? AC.green : AC.gold),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(r.countNote!, style: body.copyWith(fontSize: 14, color: AC.text, fontWeight: FontWeight.w700))),
+                    ],
+                  ),
+                ],
+                if (anyExam) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    key: const ValueKey('mcq_time_line'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.timer_rounded, size: 17, color: AC.lime),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(s.f('mcq.time', {'s': secs}), style: small.copyWith(color: AC.text))),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          PillButton(
+            key: const ValueKey('pr_start'),
+            label: _fixed || items.isEmpty ? s.t('pr.start') : s.f('pr.start_n', {'n': _count.clamp(1, items.length)}),
+            icon: Icons.play_arrow_rounded,
+            onTap: items.isEmpty || _busy ? null : _start,
+          ),
+          if (env.hooks.record.prepare != null && items.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _RecordPlayButton(label: s.t('mcq.record'), busy: _busy, onTap: _recordAndPlay),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _levelChip(int? l) {
+    final s = env.s;
+    final n = _countAt(l);
+    final sel = _level == l;
+    final c = switch (l) {
+      1 => AC.green,
+      2 => AC.yellow,
+      3 => AC.red,
+      _ => AC.purple,
+    };
+    return Opacity(
+      opacity: n == 0 ? 0.4 : 1,
+      child: PressButton(
+        key: ValueKey('mcq_lvl_${l ?? 0}'),
+        onDown: n == 0 ? null : () => _setLevel(l),
+        color: sel ? Color.alphaBlend(c.withValues(alpha: 0.28), AC.card) : AC.card,
+        border: sel ? c : AC.line,
+        radius: 999,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        semanticsLabel: '${s.t('mcq.lv${l ?? 0}')} $n',
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (sel) Icon(Icons.check_rounded, size: 17, color: c) else Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: c)),
+            const SizedBox(width: 6),
+            Text('${s.t('mcq.lv${l ?? 0}')} · $n', style: body.copyWith(fontWeight: FontWeight.w800, color: sel ? AC.text : AC.text)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "रिकॉर्ड करके खेलें" — लाल किनारे वाला दूसरा बटन (मुख्य बटन के नीचे)
+class _RecordPlayButton extends StatelessWidget {
+  const _RecordPlayButton({required this.label, required this.busy, required this.onTap});
+  final String label;
+  final bool busy;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: Material(
+      color: const Color(0xFF2A1013),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999), side: const BorderSide(color: Color(0xFFFF5A5A), width: 1.6)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('mcq_record'),
+        onTap: busy ? null : onTap,
+        child: SizedBox(
+          height: 50,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (busy)
+                const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFFFF5A5A)))
+              else
+                const Icon(Icons.fiber_manual_record_rounded, color: Color(0xFFFF5A5A), size: 20),
+              const SizedBox(width: 8),
+              Text(label, style: h3.copyWith(color: AC.text)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

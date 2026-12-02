@@ -1,0 +1,112 @@
+{
+ "exam": "daroga",
+ "total_q": 100,
+ "duration_min": 120,
+ "subjects": {
+  "history": 17.0,
+  "geography": 18.8,
+  "polity": 12.8,
+  "economy": 4.0,
+  "physics": 5.5,
+  "chemistry": 4.2,
+  "bio": 6.0,
+  "general_science": 2.8,
+  "bihar_gk": 0,
+  "current_affairs": 1.5,
+  "maths": 9.2,
+  "reasoning": 13.2,
+  "hindi": 0,
+  "english": 0,
+  "misc": 5.0
+ },
+ "subject_notes": {
+  "geography": "भूगोल 13.8 + पर्यावरण 5.0 (OPrep में पर्यावरण geography › geo-env में है)",
+  "general_science": "विश्लेषण की पंक्ति 'विज्ञान-तकनीक'",
+  "misc": "विश्लेषण की पंक्ति 'सामान्य ज्ञान (स्थैतिक)' 5 + कंप्यूटर 0",
+  "bihar_gk": "अलग विषय नहीं — बिहार-संबंधित प्रश्न (~3/100, मुख्य 2018–24) बाकी विषयों के अंदर गिने गए हैं"
+ },
+ "basis": "मुख्य परीक्षा पेपर-2 (सामान्य अध्ययन): 2018, 2020, 2022, 2024 के मुख्य पेपरों का औसत (प्रति 100 प्रश्न) — ALFA विश्लेषण पुस्तिका v2, पृष्ठ 3, कॉलम '2018–24 मुख्य-औसत'",
+ "source": {
+  "drive_id": "17fWVWvhtkFxuUdBCYkad1nlnpK0ddtcn",
+  "name": "Alfa_Daroga_Mains_Vishleshan_Pustika_v2.pdf",
+  "page": 3,
+  "table": "किस वर्ष किस विषय से कितने प्रश्न आए (प्रति 100 प्रश्न)"
+ },
+ "stages": {
+  "mains_paper2": {
+   "total_q": 100,
+   "duration_min": 120,
+   "marks": 200,
+   "negative": -0.2,
+   "pattern_source": "PRAHAR BDM मॉक पुस्तिका निर्देश (100 प्रश्न, 200 अंक, 2 घंटे, गलत पर −0.2) — आधिकारिक अधिसूचना से पुष्टि बाकी (info.json देखें)",
+   "subjects_avg_2018_24": {
+    "history": 17,
+    "geography": 13.8,
+    "environment": 5,
+    "polity": 12.8,
+    "economy": 4,
+    "physics": 5.5,
+    "chemistry": 4.2,
+    "bio": 6,
+    "sci_tech": 2.8,
+    "computer": 0,
+    "maths": 9.2,
+    "reasoning": 13.2,
+    "static_gk": 5,
+    "current_affairs": 1.5,
+    "hindi_english": 0
+   },
+   "subjects_2026_memory_based": {
+    "history": 14,
+    "geography": 13,
+    "environment": 2,
+    "polity": 13,
+    "economy": 1,
+    "physics": 4,
+    "chemistry": 5,
+    "bio": 4,
+    "sci_tech": 0,
+    "computer": 3,
+    "maths": 12,
+    "reasoning": 15,
+    "static_gk": 6,
+    "current_affairs": 8,
+    "hindi_english": 0
+   },
+   "note": "2026 के आँकड़े memory-based (27 मई 2026 की परीक्षा; विज्ञापन 05/2025 की यह मुख्य परीक्षा 23 सितंबर 2026 को रद्द हुई)"
+  },
+  "prelims": {
+   "total_q": 100,
+   "duration_min": 120,
+   "marks": 200,
+   "negative": -0.2,
+   "pattern_source": "PRAHAR BD प्रारंभिक मॉक पुस्तिका निर्देश (100 प्रश्न, अधिकतम 200 अंक, 2 घंटे, प्रत्येक सही 2 अंक, गलत पर 0.2 कटौती) — आधिकारिक अधिसूचना से पुष्टि बाकी",
+   "subjects_avg_2018_23": {
+    "history": 13.1,
+    "geography": 11.5,
+    "environment": 4.6,
+    "polity": 10.8,
+    "economy": 7.4,
+    "physics": 5.9,
+    "chemistry": 4.4,
+    "bio": 7.0,
+    "sci_tech": 3.0,
+    "computer": 0.3,
+    "maths": 3.6,
+    "reasoning": 0.9,
+    "static_gk": 10.6,
+    "current_affairs": 16.0,
+    "hindi_english": 1.0
+   },
+   "basis": "प्रारंभिक 2018, 2019, 2021, 2023 के कॉलमों का सादा औसत (उसी तालिका से; '–' = 0 माना)"
+  },
+  "mains_paper1_hindi": {
+   "note": "सामान्य हिंदी — क्वालीफाइंग (विश्लेषण रिपोर्ट के अनुसार); इसका कोई ढाँचा/प्रश्न OPrep में अभी नहीं"
+  }
+ },
+ "trend_notes": [
+  "2023–25: अर्थव्यवस्था 2.7% → 8%, राजव्यवस्था 8.9% → 12.2%, विश्व इतिहास (NCERT 9–10) नया क्षेत्र, बिहार-प्रश्न दोगुने (5.5%) — दरोगा-विश्लेषण-रिपोर्ट (gdoc 11D8ALh2pyIQUwRRsZ0sxAYook0xyUGt9dHz5PKo4n0Y), खंड 6",
+  "मुख्य परीक्षा में गणित + मानसिक क्षमता मिलाकर ~22 प्रश्न (2018–24 औसत), 2026 में 27"
+ ],
+ "updated": "2026-11-28"
+}

@@ -1,0 +1,126 @@
+name: oprep
+description: "OPrep — exam preparation app by ALFA Academy."
+publish_to: 'none'
+version: 0.3.8+17
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  # परीक्षा-जानकारी पेज पर 🔊 सुनें (फ़ोन की अपनी आवाज़ — कोई बाहरी आवाज़-फ़ाइल नहीं)
+  flutter_tts: ^4.2.5
+  # दूसरे agents के packages (ARCHITECTURE_v0.2.md)
+  oprep_physical:
+    path: ../packages/oprep_physical
+  oprep_avatar:
+    path: ../packages/oprep_avatar
+  oprep_arcade:
+    path: ../packages/oprep_arcade
+  oprep_breakzone:
+    path: ../packages/oprep_breakzone
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  google_sign_in: ^7.2.0
+  # सवाल-जवाब: फ़ोटो वाला सवाल (गैलरी/कैमरा) — फ़ोन पर ही छोटा (1024 px, JPEG ≤150 KB), Storage नहीं (Spark)
+  image_picker: ^1.2.4
+  # v0.3.1: सिस्टम Photo Picker (कोई storage/camera अनुमति नहीं) — पहले से tree में (image_picker के साथ आते), सिर्फ़
+  # useAndroidPhotoPicker चालू करने के लिए सीधे नाम से; कोई नया native code नहीं
+  image_picker_android: ^0.8.13+25
+  image_picker_platform_interface: ^2.11.2
+  image: ^4.13.1
+  # Coin Loot: उत्तर का SHA-256 ताला (commit–reveal; नियम hashing.sha256 से जाँचते हैं)
+  crypto: ^3.0.8
+  # सही/ग़लत/combo की छोटी आवाज़ें — code से बनी WAV (oprep_arcade का SfxSynth), कोई फ़ाइल नहीं; पहले से transitive
+  audioplayers: ^6.8.1
+  share_plus: ^13.3.1
+  firebase_messaging: ^17.1.0
+  camera: ^0.12.2
+  path_provider: ^2.1.6
+  # v0.3.4 वीडियो के outro में oprep.in का QR (शुद्ध Dart, BSD-3; चित्र हम ख़ुद बनाते हैं — कोई native नहीं)
+  qr: ^4.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # alfaacademy.in feeds की ऑफ़लाइन प्रति (करंट अफ़ेयर्स 2026-11-22, नौकरी सूचना 2026-11-28)
+    - assets/feeds/
+    # v0.3.1 चित्र (असली जैसा 3D ख़ज़ाना-बक्सा, निदेशक-स्वीकृत) — 384² WebP, कुल ~290 KB
+    - assets/illustrations/
+    - assets/info/
+    # BEGIN content assets (tools/content_pack/build.py लिखता है)
+    - assets/content/
+    - assets/content/agniveer/
+    - assets/content/daroga/
+    - assets/content/daroga/mocks/
+    - assets/content/daroga/notes/
+    - assets/content/daroga/ol/
+    - assets/content/daroga/q/bihar_gk/
+    - assets/content/daroga/q/bio/
+    - assets/content/daroga/q/chemistry/
+    - assets/content/daroga/q/current_affairs/
+    - assets/content/daroga/q/economy/
+    - assets/content/daroga/q/english/
+    - assets/content/daroga/q/general_science/
+    - assets/content/daroga/q/geography/
+    - assets/content/daroga/q/hindi/
+    - assets/content/daroga/q/history/
+    - assets/content/daroga/q/maths/
+    - assets/content/daroga/q/misc/
+    - assets/content/daroga/q/physics/
+    - assets/content/daroga/q/polity/
+    - assets/content/daroga/q/reasoning/
+    - assets/content/diagrams/
+    - assets/content/ntpc/
+    - assets/content/ntpc/mocks/
+    - assets/content/ntpc/q/general_awareness/
+    - assets/content/ntpc/q/maths/
+    - assets/content/ntpc/q/reasoning/
+    - assets/content/sipahi/
+    - assets/content/sipahi/mocks/
+    - assets/content/sipahi/notes/
+    - assets/content/sipahi/ol/
+    - assets/content/sipahi/q/bihar_gk/
+    - assets/content/sipahi/q/bio/
+    - assets/content/sipahi/q/chemistry/
+    - assets/content/sipahi/q/current_affairs/
+    - assets/content/sipahi/q/economy/
+    - assets/content/sipahi/q/english/
+    - assets/content/sipahi/q/general_science/
+    - assets/content/sipahi/q/geography/
+    - assets/content/sipahi/q/hindi/
+    - assets/content/sipahi/q/history/
+    - assets/content/sipahi/q/maths/
+    - assets/content/sipahi/q/misc/
+    - assets/content/sipahi/q/physics/
+    - assets/content/sipahi/q/polity/
+    - assets/content/sipahi/q/reasoning/
+    - assets/content/sscgd/
+    - assets/content/sscgd/mocks/
+    - assets/content/sscgd/q/english/
+    - assets/content/sscgd/q/general_awareness/
+    - assets/content/sscgd/q/hindi/
+    - assets/content/sscgd/q/maths/
+    - assets/content/sscgd/q/reasoning/
+    # END content assets
+  fonts:
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/Mukta-Regular.ttf
+        - asset: assets/fonts/Mukta-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Mukta-ExtraBold.ttf
+          weight: 800
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Variable.ttf

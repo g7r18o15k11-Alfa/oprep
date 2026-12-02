@@ -1,0 +1,380 @@
+package com.alfaacademy.oprep
+
+import android.Manifest
+import android.app.ActivityManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.media.AudioManager
+import android.media.MediaMetadataRetriever
+import android.media.projection.MediaProjectionManager
+import android.net.Uri
+import android.os.Build
+import java.io.ByteArrayOutputStream
+import android.telephony.TelephonyManager
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private var device: MethodChannel? = null
+    private var rec: MethodChannel? = null
+    private var pendingStart: MethodChannel.Result? = null
+    private var pendingMic = false
+    private var pendingGame = false
+    private var pendingPromo = false
+    private var pendingMax = 180
+    private var music: MusicTrack? = null
+    private var musicCh: MethodChannel? = null
+    private var pendingPerms: MethodChannel.Result? = null
+    private var pendingPermNames: Array<String> = arrayOf()
+
+    /** v0.3.6: सूचना से खुला ("स्वीकार करें" → मैच-रूम) — Dart पहली बार "takeLaunch" से लेता है */
+    private var pendingLaunch: Map<String, Any>? = null
+
+    companion object {
+        /** ऐप सामने है? (तब लाइव-चैलेंज की FCM सूचना नहीं — ऐप ख़ुद ऊपर पत्ता दिखाता है) */
+        @Volatile
+        var foreground = false
+        private const val REQ_PROJECTION = 7401
+        private const val REQ_PERMS = 7402
+
+        /** v0.3.3 सूचना के प्रकार → channel (FCM के संदेश भी यही channel-id इस्तेमाल करते हैं) */
+        val CHANNELS = linkedMapOf(
+            "challenge" to "चुनौती / Challenges",
+            "friend" to "दोस्त / Friends",
+            "together" to "साथ पढ़ाई / Study together",
+            "group" to "स्टडी ग्रुप / Study groups",
+            "loot" to "Coin Loot",
+        )
+
+        /** v0.3.7 सूचना छूने पर खुलने वाले पन्ने (Dart: inbox.dart openInboxTarget) */
+        val OPEN_KINDS = setOf("loot", "group", "together", "friends", "qa")
+        val OPEN_ARGS = listOf("code", "rid", "gid", "qid", "exam")
+    }
+
+    private fun ensureChannels(nm: NotificationManager) {
+        LiveNotify.ensureChannel(nm)
+        if (Build.VERSION.SDK_INT < 26) return
+        for ((id, name) in CHANNELS) {
+            if (nm.getNotificationChannel("oprep_$id") == null) {
+                nm.createNotificationChannel(NotificationChannel("oprep_$id", name, NotificationManager.IMPORTANCE_DEFAULT))
+            }
+        }
+    }
+
+    private fun canNotify(): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+        return nm.areNotificationsEnabled()
+    }
+
+    /** [tag] वही जो FCM संदेश में — Android एक ही सूचना रखता है (दोहराव नहीं)। [live] = लाइव चैलेंज (बटन के साथ) */
+    private fun showNotice(type: String?, tag: String?, title: String, body: String, live: String? = null, accept: String? = null, timeout: Int? = null,
+                           openKind: String? = null, openArgs: Map<String, String> = emptyMap()): Boolean {
+        if (live != null) return LiveNotify.post(this, tag ?: "lv:$live", title, body, live, accept ?: "स्वीकार करें", (timeout ?: 120_000).toLong())
+        if (!canNotify()) return false
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+        ensureChannels(nm)
+        val channel = if (type != null && CHANNELS.containsKey(type)) "oprep_$type" else "oprep_friend"
+        // v0.3.7: छूने पर सही पन्ना (ग्रुप-चैट, Coin Loot का कमरा…) — हर सूचना का अपना PendingIntent (requestCode = tag)
+        val target = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (openKind != null) {
+            target.putExtra("open", openKind)
+            for ((k, v) in openArgs) target.putExtra(k, v)
+        }
+        val open = PendingIntent.getActivity(this, (tag ?: "oprep").hashCode(), target,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        @Suppress("DEPRECATION")
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
+        val n = b.setSmallIcon(R.drawable.ic_stat_oprep).setContentTitle(title).setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setAutoCancel(true).setContentIntent(open).build()
+        if (tag != null) nm.notify(tag, 0, n) else nm.notify(7201, n)
+        return true
+    }
+
+    /** सूचना का इशारा: लाइव चैलेंज (mid, स्वीकार?) या Coin Loot का न्योता (FCM data "open": "loot") */
+    private fun launchOf(i: Intent?): Map<String, Any>? {
+        if (i == null) return null
+        val ex = i.extras ?: return null
+        val mid = ex.getString(LiveNotify.EXTRA_LIVE)
+        if (mid != null) {
+            val accept = ex.getBoolean(LiveNotify.EXTRA_ACCEPT, false)
+            ex.getString(LiveNotify.EXTRA_TAG)?.let { (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(it, 0) }
+            i.removeExtra(LiveNotify.EXTRA_LIVE)
+            return mapOf("live" to mid, "accept" to accept)
+        }
+        // v0.3.7: FCM data / ऐप की अपनी सूचना — open = loot|group|together|friends|qa (+ code/gid/rid/qid/exam)
+        val open = ex.getString("open")
+        if (open != null && open in OPEN_KINDS) {
+            val m = mutableMapOf<String, Any>("open" to open)
+            for (k in OPEN_ARGS) ex.getString(k)?.let { m[k] = it }
+            i.removeExtra("open")
+            return m
+        }
+        return null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val l = launchOf(intent) ?: return
+        val ch = device
+        if (ch != null) ch.invokeMethod("launch", l) else pendingLaunch = l
+    }
+
+    override fun onResume() {
+        super.onResume()
+        foreground = true
+    }
+
+    override fun onPause() {
+        foreground = false
+        super.onPause()
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        launchOf(intent)?.let { pendingLaunch = it }
+        (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.let { ensureChannels(it) }
+        // देश की पहचान SIM से (कोई permission नहीं चाहिए)
+        device = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/device").also { ch ->
+            ch.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "simCountry" -> {
+                        val tm = getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+                        val iso = tm?.simCountryIso?.takeIf { it.isNotBlank() }
+                            ?: tm?.networkCountryIso?.takeIf { it.isNotBlank() }
+                        result.success(iso?.uppercase())
+                    }
+                    "lowRam" -> {
+                        // "हल्के इफ़ेक्ट" अपने-आप: low-RAM फ़ोन या 3 GB से कम RAM (कोई permission नहीं चाहिए)
+                        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                        val mi = ActivityManager.MemoryInfo()
+                        am?.getMemoryInfo(mi)
+                        result.success((am?.isLowRamDevice ?: false) || (mi.totalMem in 1 until 3L * 1024 * 1024 * 1024))
+                    }
+                    "requestNotifications" -> {
+                        // Android 13+: सिर्फ़ तब पूछते हैं जब ऐप ने पहले पूरे वाक्य में कारण बता दिया हो
+                        if (Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7101)
+                        }
+                        result.success(true)
+                    }
+                    "notifStatus" -> {
+                        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                        result.success(when {
+                            Build.VERSION.SDK_INT < 33 -> if (nm?.areNotificationsEnabled() == false) "denied" else "na"
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED -> "granted"
+                            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> "denied"
+                            else -> "ask"
+                        })
+                    }
+                    "notify" -> result.success(showNotice(call.argument<String>("type"), call.argument<String>("tag"),
+                        call.argument<String>("title") ?: "OPrep", call.argument<String>("body") ?: "",
+                        call.argument<String>("live"), call.argument<String>("accept"), call.argument<Int>("timeout"),
+                        call.argument<String>("open"),
+                        OPEN_ARGS.mapNotNull { k -> call.argument<String>(k)?.let { k to it } }.toMap()))
+                    "takeLaunch" -> { result.success(pendingLaunch); pendingLaunch = null }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        // v0.3.3 खेल-रिकॉर्डिंग (RecordService)
+        rec = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/recorder").also { ch ->
+            ch.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "sdk" -> result.success(Build.VERSION.SDK_INT)
+                    "permissions" -> {
+                        val names = (call.argument<List<String>>("names") ?: emptyList()).mapNotNull {
+                            when (it) {
+                                "camera" -> Manifest.permission.CAMERA
+                                "mic" -> Manifest.permission.RECORD_AUDIO
+                                "storage" -> if (Build.VERSION.SDK_INT <= 28) Manifest.permission.WRITE_EXTERNAL_STORAGE else null
+                                else -> null
+                            }
+                        }.toTypedArray()
+                        val missing = names.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.toTypedArray()
+                        if (missing.isEmpty()) {
+                            result.success(permMap(names))
+                        } else if (pendingPerms != null) {
+                            result.error("busy", "permission request running", null)
+                        } else {
+                            pendingPerms = result
+                            pendingPermNames = names
+                            requestPermissions(missing, REQ_PERMS)
+                        }
+                    }
+                    "start" -> {
+                        if (RecordService.running || pendingStart != null) {
+                            result.success(mapOf("ok" to false, "error" to "busy"))
+                        } else {
+                            pendingMic = call.argument<Boolean>("mic") ?: (call.argument<Boolean>("audio") ?: false)
+                            pendingGame = call.argument<Boolean>("game") ?: false
+                            pendingPromo = call.argument<Boolean>("promo") ?: false
+                            pendingMax = call.argument<Int>("maxSec") ?: 180
+                            pendingStart = result
+                            try {
+                                val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                                @Suppress("DEPRECATION")
+                                startActivityForResult(mpm.createScreenCaptureIntent(), REQ_PROJECTION)
+                            } catch (e: Exception) {
+                                pendingStart = null
+                                result.success(mapOf("ok" to false, "error" to "intent"))
+                            }
+                        }
+                    }
+                    "stop" -> {
+                        val s = RecordService.instance
+                        if (s == null || !RecordService.running) result.success(false) else { s.finish("user"); result.success(true) }
+                    }
+                    "pause" -> result.success(RecordService.instance?.pause() ?: false)
+                    "resume" -> result.success(RecordService.instance?.resume() ?: false)
+                    "installed" -> result.success(installed(call.argument<String>("pkg") ?: ""))
+                    "share" -> result.success(shareVideo(call.argument<String>("uri"), call.argument<String>("pkg"), call.argument<String>("text") ?: ""))
+                    "view" -> result.success(viewVideo(call.argument<String>("uri")))
+                    "thumb" -> result.success(thumb(call.argument<String>("path")))
+                    "running" -> result.success(RecordService.running)
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        RecordService.onStopped = { m -> runOnUiThread { rec?.invokeMethod("stopped", m) } }
+        // v0.3.4 खेल-संगीत (MusicTrack) — फ़ोन silent हो तो Dart की आवाज़ें भी चुप
+        musicCh = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/music").also { ch ->
+            ch.setMethodCallHandler { call, result ->
+                val m = music ?: MusicTrack(applicationContext).also { music = it }
+                when (call.method) {
+                    "load" -> {
+                        val layers = call.argument<List<ByteArray>>("layers") ?: emptyList()
+                        m.load(call.argument<String>("id") ?: "", layers)
+                        result.success(true)
+                    }
+                    "has" -> result.success(m.has(call.argument<String>("id") ?: ""))
+                    "play" -> result.success(m.play(call.argument<String>("id") ?: "", floats(call.argument<List<Double>>("gains")),
+                        (call.argument<Double>("volume") ?: 0.8).toFloat()))
+                    "gains" -> { m.setGains(floats(call.argument<List<Double>>("gains"))); result.success(true) }
+                    "duck" -> { m.duck(call.argument<Int>("ms") ?: 600); result.success(true) }
+                    "volume" -> { m.volume((call.argument<Double>("v") ?: 0.8).toFloat()); result.success(true) }
+                    "pause" -> { m.pause(); result.success(true) }
+                    "resume" -> { m.resume(); result.success(true) }
+                    "stop" -> { m.stop(); result.success(true) }
+                    "silent" -> {
+                        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                        result.success(am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    private fun floats(l: List<Double>?): FloatArray = FloatArray(l?.size ?: 0) { (l!![it]).toFloat() }
+
+    override fun onDestroy() {
+        try { music?.stop() } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    private fun installed(pkg: String): Boolean {
+        if (pkg.isEmpty()) return false
+        return try {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(pkg, 0)
+            true
+        } catch (_: Exception) { false }
+    }
+
+    /** v0.3.4: वीडियो सीधे WhatsApp/Instagram/YouTube को (package-targeted ACTION_SEND); पैकेज न हो = "missing" (Dart system sheet खोलता है) */
+    private fun shareVideo(uri: String?, pkg: String?, text: String): String {
+        if (uri == null || !uri.startsWith("content://")) return "nouri"
+        if (pkg != null && pkg.isNotEmpty() && !installed(pkg)) return "missing"
+        val i = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            putExtra(Intent.EXTRA_STREAM, Uri.parse(uri))
+            if (text.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, text)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (pkg != null && pkg.isNotEmpty()) setPackage(pkg)
+        }
+        return try {
+            startActivity(if (pkg.isNullOrEmpty()) Intent.createChooser(i, null) else i)
+            "ok"
+        } catch (_: Exception) { "missing" }
+    }
+
+    private fun viewVideo(uri: String?): Boolean {
+        if (uri == null || !uri.startsWith("content://")) return false
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            true
+        } catch (_: Exception) { false }
+    }
+
+    /** पहला frame (0.6 s पर) → PNG (360 चौड़ा) */
+    private fun thumb(path: String?): ByteArray? {
+        if (path == null) return null
+        val r = MediaMetadataRetriever()
+        return try {
+            r.setDataSource(path)
+            val b = r.getFrameAtTime(600_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return null
+            val w = 360
+            val h = (b.height.toLong() * w / b.width.coerceAtLeast(1)).toInt().coerceAtLeast(1)
+            val sc = Bitmap.createScaledBitmap(b, w, h, true)
+            val out = ByteArrayOutputStream()
+            sc.compress(Bitmap.CompressFormat.PNG, 90, out)
+            out.toByteArray()
+        } catch (_: Exception) { null } finally { try { r.release() } catch (_: Exception) {} }
+    }
+
+    private fun permMap(names: Array<String>): Map<String, Boolean> {
+        val out = HashMap<String, Boolean>()
+        for (n in names) {
+            val key = when (n) { Manifest.permission.CAMERA -> "camera"; Manifest.permission.RECORD_AUDIO -> "mic"; else -> "storage" }
+            out[key] = checkSelfPermission(n) == PackageManager.PERMISSION_GRANTED
+        }
+        return out
+    }
+
+    @Deprecated("Flutter v2 embedding still forwards this")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PROJECTION) return
+        val r = pendingStart ?: return
+        pendingStart = null
+        if (resultCode != RESULT_OK || data == null) {
+            r.success(mapOf("ok" to false, "error" to "denied"))
+            return
+        }
+        RecordService.onStarted = { ok, err, info -> runOnUiThread { try { r.success(mapOf("ok" to ok, "error" to err) + info) } catch (_: Exception) {} } }
+        val i = Intent(this, RecordService::class.java)
+            .putExtra(RecordService.EXTRA_CODE, resultCode)
+            .putExtra(RecordService.EXTRA_DATA, data)
+            .putExtra(RecordService.EXTRA_MIC, pendingMic)
+            .putExtra(RecordService.EXTRA_GAME, pendingGame)
+            .putExtra(RecordService.EXTRA_PROMO, pendingPromo)
+            .putExtra(RecordService.EXTRA_MAX, pendingMax)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        } catch (e: Exception) {
+            RecordService.onStarted = null
+            r.success(mapOf("ok" to false, "error" to "service"))
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_PERMS) return
+        val r = pendingPerms ?: return
+        pendingPerms = null
+        r.success(permMap(pendingPermNames))
+    }
+}

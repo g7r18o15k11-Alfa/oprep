@@ -1,0 +1,930 @@
+{{also|Appendix:English formerly irregular verbs}}
+
+This table lists [[irregular verb]]s in the [[English]] language. Each row shows an irregular verb (or group of compounds sharing a base verb), arranged alphabetically.
+
+The table’s left-hand column shows verb forms ([[lemma]] and inflected): The citation form (the [[infinitive]]) comes first (linked to its Wiktionary article), from which a marker (dagger †) references a footnote if its [[present tense]] forms are irregular. Next is the [[preterite]] or simple past form, then finally the [[past participle]]. The right hand column notes whether the verb is [[w:Germanic weak verb|weak]] or [[w:Germanic strong verb|strong]], whether it belongs to a subclass, and links to discussions elsewhere. Typical irregularities in weak verbs are the [[assimilation]] of dentals (''bended'' → ''bent'') and [[vowel reduction]] (''*keeped'' → ''kept'').
+
+Many of these verbs are irregular in [[British English|British]] or [[American English]] only. For some, such as ''spell'' (''spelt'' vs. ''spelled''), ''learn'' (''learnt'' vs. ''learned''), and ''spill'' (''spilt'' vs. ''spilled''), American English uses the regular form, while British English tends to favor the irregular. In other cases, the opposite is true (''dived'' and ''sneaked'' in Britain, but also ''dove'' and ''snuck'' in the United States). [[Australian English]] tends to follow British practice, while [[Canadian English]] often sides with American usage. <!--See further at [[American and British English differences]]. -- RED LINK -->In this table, the preferred or more common usage is generally listed first, though for some words usage is nearly equal for both choices. Note that many of these forms vary even within each English variety depending on the dialect.
+
+''This table includes selected archaic forms (marked *).''
+{| class="wikitable sortable"
+!verb forms !!verb class and notes
+|-
+|''[[be]]<sup>†</sup> was/were<!-- OK here: don't correct it--> been ''
+|[[w:Germanic verb#Suppletive verbs|Suppletive]]. See [[w:Indo-European copula|Indo-European copula]].
+|-
+|''[[bear]] bore/*bare born/borne''
+:''[[forbear]] forbore forborne''
+:''[[misbear|*misbear]] misbore misborne''
+:''[[overbear]] overbore overborne''
+:''[[underbear]] underbore underborne''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[beat]] beat beaten/beat''
+:''[[browbeat]] browbeat browbeaten''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[begin]] began begun ''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[bend]] bent/bended bent/bended''
+:''[[overbend]] overbent overbent''
+:''[[unbend]] unbent unbent''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[beseech]] besought/beseeched besought/beseeched''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[bet]] bet/betted bet/betted ''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[bid]] (in cards, auctions, etc.) bid bid''
+:''[[outbid]] outbid outbid''
+:''[[overbid]] overbid overbid''
+:''[[underbid]] underbid underbid''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[bid]] (meaning to request or say) bade/bid/bidded bidden/bid/bidded''
+:''[[forbid]] forbad/forbade/forbid forbid/forbidden''
+| [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[bide]] bided/bode bided/bidden ''
+:''[[abide]] abided/abode abided/*abidden''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[bind]] bound bound/*bounden''
+:''[[unbind]] unbound unbound''
+:''[[underbind]] underbound underbound''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[bite]] bit bitten''
+|[[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[bleed]] bled bled''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[bless]] blessed/blest blessed/blest''
+| [[w:Germanic weak verb|Weak]] irregular only in spelling
+|-
+|''[[blow]] blew blown''
+:''[[overblow]] overblew overblown''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[break]] broke broken''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[breed]] bred bred''
+:''[[inbreed]] inbred inbred''
+:''[[interbreed]] interbred interbred''
+:''[[overbreed]] overbred overbred''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[bring]] brought brought/*broughten''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[build]] built built''
+:''[[overbuild]] overbuilt overbuilt''
+:''[[rebuild]] rebuilt rebuilt''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[burn]] burned/burnt burnt/burned''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending, a former [[w:Germanic strong verb#Class 3|Strong, class 3]] verb
+|-
+|''[[burst]] burst/bursted/*brast burst/bursted/*bursten''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals, a former [[w:Germanic strong verb#Class 3|Strong, class 3]] verb
+|-
+|''[[bust]] bust/busted bust/busted''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals, a former [[w:Germanic strong verb#Class 3|Strong, class 3]] verb
+|-
+|''[[buy]] bought bought/boughten''
+:''[[overbuy]] overbought overbought''
+:''[[underbuy]] underbought underbought''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[can|can (aux. only)]] could *couth''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]
+|-
+|''[[cast]] cast cast''
+:''[[broadcast]] broadcast broadcast''
+:''[[forecast]] forecast forecast''
+:''[[miscast]] miscast miscast''
+:''[[overcast]] overcast overcast''
+:''[[podcast]] podcast podcast''
+:''[[recast]] recast recast''
+:''[[simulcast]] simulcast simulcast''
+:''[[undercast]] undercast undercast''
+:''[[webcast]] webcast webcast''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[catch]] caught caught ''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]] - a French loanword conjugated perhaps by analogy with latch-laught
+|-
+|''[[chide]] chid/chided/chode chid/chided/chidden''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[choose]] chose chosen''
+:''[[mischoose]] mischose mischosen''
+| [[w:Germanic strong verb#Class 2|Strong, class 2]]
+|-
+|''[[cleave]] (split apart) clove cloven/cleft''
+| [[w:Germanic strong verb#Class 2|Strong, class 2]]
+|-
+|''[[cleave]] (cling to) cleft/cleaved cleft/cleaved''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|*''[[clepe]] cleped/clept cleped/clept/yclept''
+| [[w:Germanic weak verb|Weak]] with vowel reduction
+|-
+|''[[cling]] clung clung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[clothe]] clothed/clad clothed/clad''
+:''[[unclothe]] unclothed/unclad unclothed/unclad''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[come]] came come''
+:''[[become]] became become''
+:''[[misbecome]] misbecame misbecome''
+:''[[overcome]] overcame overcome''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[cost]] cost cost''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[creep]] crept/creeped crept/creeped/*cropen''
+| [[w:Germanic weak verb|Weak]] with vowel reduction, a former [[w:Germanic strong verb#Class 2|Strong, class 2]] verb
+|-
+|''[[crow]] crew/crowed crowed/*crown''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]].
+|-
+|''[[cut]] cut cut ''
+:''[[crosscut]] crosscut crosscut''
+:''[[intercut]] intercut intercut''
+:''[[undercut]] undercut undercut''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[dare]] dared/*durst dared/*durst''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]
+|-
+|''[[deal]] dealt dealt''
+:''[[misdeal]] misdealt misdealt''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[dig]] dug dug''
+:''[[underdig]] underdug underdug''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[dive]] dived/dove dived''
+| [[w:Germanic weak verb|Weak]] with the past tense possibly inspired by the [[w:Germanic strong verb#Class 1|Class 1 strong verb]] {{m|en|drive}}.
+|-
+|''[[do]]<sup>†</sup> did done''
+:''[[misdo]] misdid misdone''
+:''[[outdo]] outdid outdone''
+:''[[overdo]] overdid overdone''
+:''[[redo]] redid redone''
+:''[[undo]] undid undone''
+:''[[underdo]] underdid underdone''
+| [[w:reduplication|Reduplication]] with past participle springing from OE "gedon".
+|-
+|''[[dow]] dowed/*dought dowed/dought
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]
+|-
+|''[[drag]] drug/dragged drug/dragged''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[draw]] drew drawn''
+:''[[overdraw]] overdrew overdrawn''
+:''[[redraw]] redrew redrawn''
+:''[[underdraw]] underdrew underdrawn''
+:''[[withdraw]] withdrew withdrawn''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[dream]] dreamed/dreamt dreamed/dreamt''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[dress]] dressed/*drest dressed/drest''
+:''[[overdress]] overdressed/overdrest overdressed/overdrest''
+:''[[underdress]] underdressed/underdrest underdressed/underdrest''
+:''[[undress]] undressed/undrest undressed/undrest''
+| [[w:Germanic weak verb|Weak]] irregular only in spelling
+|-
+|''[[drink]] drank/drunk drank/drunk/drunken''
+:''[[overdrink]] overdrank overdrunk''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[drive]] drove/*drave driven''
+:''[[overdrive]] overdrove overdriven''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[dwell]] dwelt/dwelled dwelt/dwelled''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[eat]] ate eaten''
+:''[[overeat]] overate overeaten''
+| [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[fall]] fell fallen''
+:''[[befall]] befell befallen''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[feed]] fed fed''
+:''[[breastfeed]] breastfed breastfed''
+:''[[misfeed]] misfed misfed''
+:''[[overfeed]] overfed overfed''
+:''[[underfeed]] underfed underfed''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[feel]] felt felt''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[fight]] fought fought/foughten''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[find]] found found/*founden''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[fit]] fit/fitted fit/fitted''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[flee]] fled fled''
+| [[w:Germanic weak verb|Weak]] with vowel reduction, a former [[w:Germanic strong verb#Class 2|Strong, class 2]] verb
+|-
+|''[[fling]] flung flung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[fly]] flew flown''
+:''[[overfly]] overflew overflown''
+| [[w:Germanic strong verb#Class 2|Strong, class 2]]
+|-
+|''[[freeze]] froze/*frore frozen/*froren''
+| [[w:Germanic strong verb#Class 2|Strong, class 2]]
+|-
+|''[[get]] got gotten/got''
+:''[[beget]] begot/*begat begotten/begot''
+:''[[forget]] forgot forgotten''
+:''[[misbeget]] misbegot misbegotten/misbegot''
+:''[[misget]] misgot misgotten''
+:''[[underget]] undergot undergotten''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]], a former [[w:Germanic strong verb#Class 5|Strong, class 5]] verb
+|-
+|''[[gild]] gilt/gilded gilt/gilded''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[gird]] girt/girded girt/girded''
+:''[[undergird]] undergirt/undergirded undergirt/undergirded''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[give]] gave given''
+:''[[forgive]] forgave forgiven''
+:''[[misgive]] misgave misgiven''
+| [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[gnaw]] gnawed/*gnew gnawed/*gnawn''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[go]] went gone''
+:''[[forego]] forewent foregone ''
+:''[[forgo]] forwent forgone''
+:''[[undergo]] underwent undergone''
+| [[w:Germanic verb#Suppletive verbs|Suppletive]]. See: [[w:Go (verb)|go (verb)]].
+|-
+|''[[grave]] grove/graved graven/graved''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[grind]] ground/grinded ground/*grounden''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[grow]] grew grown''
+:''[[outgrow]] outgrew outgrown''
+:''[[overgrow]] overgrew overgrown''
+:''[[regrow]] regrew regrown''
+:''[[undergrow]] undergrew undergrown''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[hang]] hung/hanged hung/hanged''
+:''[[overhang]] overhung/overhanged overhung/overhanged''
+:''[[underhang]] underhung underhung''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]] weak past tense and present influenced by OE causative "hangian"
+|-
+|''[[have]]<sup>†</sup> had had ''
+| [[w:Germanic weak verb|Weak]] pret. and past participle spring from O.E. haefd
+|-
+|''[[hear]] heard heard''
+:''[[mishear]] misheard misheard''
+:''[[overhear]] overheard overheard''
+| [[w:Germanic weak verb|Weak]] with vowel reduction
+|-
+|''[[heave]] heaved/hove heaved/hove/hoven/heft''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[hew]] hew/hewed hewn/hewed''
+:''[[underhew]] underhewed underhewn/underhewed''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[hide]] hid hid/hidden''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[hit]] hit hit''
+:''[[mishit]] mishit mishit''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[hold]] held held/*holden''
+:''[[behold]] beheld beheld''
+:''[[uphold]] upheld upheld/*upholden''
+:''[[withhold]] withheld withheld/withholden''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[hurt]] hurt hurt ''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[keep]] kept kept''
+:''[[miskeep]] miskept miskept''
+| [[w:Germanic weak verb|Weak]] with vowel reduction
+|-
+|''[[ken]] kenned/kent kenned/kent''
+:''[[misken]] miskenned/miskent miskenned/miskent''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[kneel]] knelt/kneeled knelt/kneeled ''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[knit]] knit/knitted knit/knitted ''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[know]] knew known''
+:''[[foreknow]] foreknew foreknown''
+:''[[misknow]] misknew misknown''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[lade]] laded laden/laded ''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[latch]] latched/*laught latched/*laught''
+:''[[relatch]] relatched/*relaught relatched/*relaught''
+:''[[unlatch]] unlatched/*unlaught unlatched/*unlaught''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[lay]] laid laid''
+:''[[forelay]] forelaid forelaid''
+:''[[forlay]] forlaid forlaid''
+:''[[inlay]] inlaid inlaid''
+:''[[mislay]] mislaid mislaid''
+:''[[overlay]] overlaid overlaid''
+:''[[relay]] relaid relaid''
+:''[[underlay]] underlaid underlaid''
+:''[[waylay]] waylaid waylaid''
+| [[w:Germanic weak verb|Weak]] irregular only in spelling
+|-
+|''[[lead]] led led''
+:''[[mislead]] misled misled''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[lean]] leaned(US)/leant(UK) leaned(US)/leant(UK)''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending in British English.
+|-
+|''[[leap]] leaped/leapt/*lope leaped/leapt/*lopen''
+| [[w:Germanic weak verb|Weak]] with vowel reduction, a former [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[learn]] learned/learnt learned/learnt''
+:''[[mislearn]] mislearned/mislearnt mislearned/mislearnt''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[leave]] left left''
+:''[[forleave]] forleft forleft/forlaft''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[lend]] lent lent''
+:''[[forlend|*forlend]] forlent forlent''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[let]] (allow) let/*leet let/letten''
+:''[[forlet]] forlet forlet''
+:''[[sublet]] sublet sublet''
+:''[[underlet]] underlet underlet''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[lie]] (but not talking untruthfully) lay lain''
+:''[[forelie]] forlay forlain''
+:''[[overlie]] overlay overlain ''
+:''[[underlie]] underlay underlain''
+| [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[light]] lit/lighted lit/lighted''
+:''[[alight]] alit/alighted alit/alighted''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[lose]] lost lost''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[make]] made made''
+:''[[remake]] remade remade''
+| [[w:Germanic weak verb|Weak]] contraction of "maked"
+|-
+|''[[may]] might''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]
+|-
+|''[[mean]] meant meant''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[meet]] met met''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[melt]] melted/*molt melted/*molten''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[mow]] mowed mowed/mown ''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[mote]] must must''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]; [[defective verb|defective]]
+|-
+|''[[must]] must (none)''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]; [[defective verb|defective]]
+|-
+|''[[nim]] nam/nimmed nomen/nome/numb/nimmed ''
+:''[[benim]] benam/benimmed benomen/benome/benumb/benimmed''
+|[[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[owe]] owed/*ought owed/*ought/*own
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]
+|-
+|''[[pay]] paid paid''
+:''[[mispay]] mispaid mispaid''
+:''[[overpay]] overpaid overpaid''
+:''[[prepay]] prepaid prepaid''
+:''[[repay]] repaid repaid''
+:''[[underpay]] underpaid underpaid''
+| [[w:Germanic weak verb|Weak]] irregular only in spelling
+|-
+|''[[pen]] penned/*pent penned/*pent''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[pet]] pet/petted pet/petted''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[plead]] pleaded/pled pleaded/pled''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[prove]] proved proved/proven''
+| [[w:Germanic weak verb|Weak]] with naturally developing a strong participle, a borrowed [[French verb]]
+|-
+|''[[put]] put put''
+:''[[input]] input input''
+:''[[output]] output/outputted output/outputted''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[quit]] quit quit ''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[read]] read read''
+:''[[lipread]] lipread lipread''
+:''[[misread]] misread misread''
+:''[[proofread]] proofread proofread''
+:''[[reread]] reread reread''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals, a former [[w:Germanic strong verb#Class 7|Strong, class 7]] verb
+|-
+|''*[[reave]] reft reft''
+:''[[bereave]] bereaved/bereft bereaved/bereft''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and devoicing of the ending
+|-
+|''[[rend]] rent rent''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[rid]] rid/ridded rid/ridden/ridded''
+| Weak with assimilation of dentals
+|-
+|''[[ride]] rode ridden''
+:''[[override]] overrode overridden''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[ring]] rang rung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[rise]] rose risen''
+: ''[[arise]] arose arisen ''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[rive]] rived/rove rived/riven''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[run]] ran run''
+:''[[forerun]] foreran forerun''
+:''[[outrun]] outran outrun''
+:''[[overrun]] overran overrun''
+:''[[rerun]] reran rerun''
+:''[[underrun]] underran underrun''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|*''[[sake]] sook saken ''
+:''[[forsake]] forsook forsaken''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[saw]] sawed sawed/sawn''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[say]]<sup>†</sup> said said''
+:''[[forsay|*forsay]] forsaid forsaid''
+:''[[gainsay|*gainsay]] gainsaid gainsaid''
+:''[[missay]] missaid missaid''
+:''[[naysay|*naysay]] naysaid naysaid''
+:''[[withsay|*withsay]] withsaid withsaid''
+| [[w:Germanic weak verb|Weak]] with vowel reduction
+|-
+|''[[see]] saw seen''
+:''[[besee|*besee]] besaw beseen''
+:''[[foresee]] foresaw foreseen''
+:''[[oversee]] oversaw overseen''
+:''[[sightsee]] sightsaw sightseen''
+| [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[seek]] sought sought''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[seethe]] seethed/*sod seethed/*sodden''
+| [[w:Germanic strong verb#Class 2|Strong, class 2]]
+|-
+|''[[sell]] sold sold''
+:''[[outsell]] outsold outsold''
+:''[[oversell]] oversold oversold''
+:''[[resell]] resold resold''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]]
+|-
+|''[[send]] sent sent''
+:''[[missend]] missent missent''
+:''[[resend]] resent resent''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[set]] set set''
+:''[[beset]] beset beset''
+:''[[inset]] inset inset''
+:''[[misset]] misset misset''
+:''[[offset]] offset offset''
+:''[[overset]] overset overset''
+:''[[preset]] preset preset''
+:''[[reset]] reset reset''
+:''[[upset]] upset upset''
+:''[[withset|*withset]] withset withset''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[sew]] sewed sewed/sewn ''
+:''[[oversew]] oversewed oversewed/oversewn''
+| [[w:Germanic weak verb|Weak]] with naturally developing a strong participle
+|-
+|''[[shake]] shook shaken''
+:''[[overshake]] overshook overshaken''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[shall]] should (none) ''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]; [[defective verb|defective]]; see also [[w:Shall and will|Shall and will]]
+|-
+|''[[shape]] shaped/*shope shapen/shaped''
+:''[[misshape]] misshaped misshapen/misshaped''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[shave]] shove/shaved shaven/shaved ''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[shear]] shore/sheared shorn/sheared ''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[shed]] shed/shedded shed/shedded''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals, a former [[w:Germanic strong verb#Class 7|Strong, class 7]] verb
+|-
+|''[[shine]] shined/shone shined/shone''
+:''[[beshine|*beshine]] beshone beshone''
+:''[[outshine]] outshined/outshone outshined/outshone''
+:''[[overshine]] overshined/overshone overshined/overshone''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[shit]] shit/shat/shitted shit/shat/shitted/shitten ''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]] or [[w:Germanic strong verb#Class 5|Strong, class 5]] in analogy with [[sit]].
+|-
+|''[[shite]] shit/shat shit/shat/shitten ''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]] or [[w:Germanic strong verb#Class 5|Strong, class 5]] in analogy with [[sit]].
+|-
+|''[[shoe]] shoed/shod shoed/shod/shodden ''
+| [[w:Germanic weak verb|Weak]] with vowel reduction
+|-
+|''[[shoot]] shot shot/shotten''
+:''[[overshoot]] overshot overshot''
+:''[[reshoot]] reshot reshot''
+:''[[undershoot]] undershot undershot''
+| [[w:Germanic strong verb#Class 2|Strong, class 2]]
+|-
+|''[[show]] showed/shew shown/showed''
+| [[w:Germanic weak verb|Weak]] with naturally developing a strong participle ''shown'' perhaps by analogy with ''sow, sown''
+|-
+|''[[shred]] shredded/shred shredded/shred''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[shrink]] shrank/shrunk shrunk/shrunken ''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[shrive]] shrove shriven''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[shut]] shut shut ''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[sing]] sang sung''
+:''[[outsing]] outsang outsung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[sink]] sank/sunk sunk/sunken ''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[sit]] sat sat''
+:''[[babysit]] babysat babysat''
+| [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[slay]] slew/slayed slain/slayed''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[sleep]] slept slept''
+:''[[oversleep]] overslept overslept''
+| [[w:Germanic weak verb|Weak]] with vowel reduction, a former [[w:Germanic strong verb#Class 7|Strong, class 7]] verb
+|-
+|''[[slide]] slid slid/slidden''
+:''[[overslide]] overslid overslid/overslidden''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[sling]] slang/slung slung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[slink]] slunk slunk''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[slip]] slipped/*slipt slipped/*slipt''
+:''[[overslip]] overslipped/overslipt overslipped/overslipt''
+| [[w:Germanic weak verb|Weak]] irregular only in spelling, a former [[w:Germanic strong verb#Class 1|Strong, class 1]] verb
+|-
+|''[[slit]] slit slit/*slitten''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals, a former [[w:Germanic strong verb#Class 1|Strong, class 1]] verb
+|-
+|''[[smell]] smelled/smelt smelled/smelt''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[smite]] smote/smit smitten''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[sneak]] sneaked/snuck sneaked/snuck''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[sow]] sowed/sew sowed/sown ''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[speak]] spoke/*spake spoken''
+:''[[bespeak|*bespeak]] bespoke bespoken''
+:''[[forspeak|*forspeak]] forspoke forspoken''
+:''[[misspeak]] misspoke misspoken''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[speed]] sped/speeded sped/speeded ''
+| [[w:Germanic weak verb|Weak]] with vowel reduction and assimilation of dentals
+|-
+|''[[spell]] spelled/spelt spelled/spelt''
+:''[[misspell]] misspelled/misspelt misspelled/misspelt''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[spend]] spent spent''
+:''[[forspend|*forspend]] forspent forspent''
+:''[[misspend]] misspent misspent''
+:''[[outspend]] outspent outspent''
+:''[[overspend]] overspent overspent''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[spill]] spilled/spilt spilled/spilt''
+:''[[overspill]] overspilled/overspilt overspilled/overspilt''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[spin]] span/spun spun''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[spit]] spit/spat spit/spat/spitten''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]] or [[w:Germanic strong verb#Class 5|Strong, class 5]] in analogy with [[sit]].
+|-
+|''[[split]] split split''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[spoil]] spoiled/spoilt spoiled/spoilt''
+| [[w:Germanic weak verb|Weak]] with devoicing of the ending
+|-
+|''[[spread]] spread spread''
+:''[[bespread|*bespread]] bespread bespread''
+:''[[overspread]] overspread overspread''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[spring]] sprang/sprung sprung ''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[stand]] stood stood/*standen''
+:''[[misunderstand]] misunderstood misunderstood''
+:''[[understand]] understood understood''
+:''[[withstand]] withstood withstood''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[stave]] staved/stove staved/stove''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[stay]] stayed/staid stayed/staid''
+| [[w:Germanic weak verb|Weak]] irregular only in spelling
+|-
+|''[[steal]] stole stolen ''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[stick]] stuck stuck''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[sting]] stung/stang stung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[stink]] stank/stunk stunk''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[strew]] strew/strewed strewn/strewed''
+| [[w:Germanic weak verb|Weak]] with naturally developing a strong participle
+|-
+|''[[stride]] strode/strided stridden/strided/strid''
+:''[[overstride]] overstrode overstridden''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[strike]] struck stricken/struck ''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[string]] strang/strung strung ''
+:''[[hamstring]] hamstrung hamstrung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[strive]] strove/strived striven/strived ''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[strow|*strow]] strow/strowed strown/strowed''
+| [[w:Germanic weak verb|Weak]] with naturally developing a strong participle, an archaic variant of [[strew]]
+|-
+|''[[swear]] swore sworn''
+:''[[forswear]] forswore forsworn''
+:''[[outswear]] outswore outsworn''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]], a former [[w:Germanic strong verb#Class 6|Strong, class 6]] verb
+|-
+|''[[sweat]] sweat/sweated sweat/sweated''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[sweep]] swept swept''
+| [[w:Germanic weak verb|Weak]] with vowel reduction
+|-
+|''[[swell]] swelled/swoll swelled/swollen ''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|*''[[swelt]] swolt/swelted swolten/swelted ''
+| [[w:Germanic strong verb#Class3|Strong, class 3]]
+|-
+|''[[swim]] swam swum ''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[swing]] swang/swung swung/*swungen''
+:''[[overswing]] overswung overswung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[take]] took taken''
+:''[[mistake]] mistook mistaken ''
+:''[[overtake]] overtook overtaken''
+:''[[partake]] partook partaken''
+:''[[retake]] retook retaken''
+:''[[undertake]] undertook undertaken''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[teach]] taught taught ''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[tear]] tore torn ''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[tell]] told told''
+:''[[foretell]] foretold foretold''
+:''[[retell]] retold retold''
+:''[[outtell]] outtold outtold''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]]
+|-
+|''[[tharen|tharf]] thurft thurften
+| [[w:Germanic verb#Preterite-presents|Preterite-present]], obsolete
+|-
+|''[[think]] thought thought''
+:''[[outthink]] outthought outthought''
+:''[[rethink]] rethought rethought''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and [[w:Germanic_spirant_law|Germanic spirant law]]
+|-
+|''[[thrive]] thrived/throve thrived/thriven''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[throw]] threw thrown''
+:''[[outthrow]] outthrew outthrown''
+:''[[overthrow]] overthrew overthrown''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[thrust]] thrust/thrusted thrust/thrusted''
+:''[[outthrust]] outthrust outthrust''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[tread]] trod trodden/trod''
+:''[[retread]] retrod retrodden/retrod''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[wake]] woke/waked woken/waked''
+:''[[awake]] awoke/awaked awoken/awaked''
+| [[w:Germanic strong verb#Class 6|Strong, class 6]]
+|-
+|''[[wax]] waxed waxed/waxen''
+| [[w:Germanic strong verb#Class 7|Strong, class 7]]
+|-
+|''[[wear]] wore worn''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]], a former [[w:Germanic weak verb|Weak]] verb
+|-
+|''[[weave]] weaved/wove woven''
+:''[[interweave]] interwove interwoven''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]]
+|-
+|''[[wed]] wed/wedded wed/wedded''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[weep]] wept wept ''
+| [[w:Germanic weak verb|Weak]] with vowel reduction, a former [[w:Germanic strong verb#Class 7|Strong, class 7]] verb
+|-
+|''[[wend]] wended/went wended/went''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals and devoicing of the ending
+|-
+|''[[wet]] wet/wetted wet/wetted''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[whet]] whet/whetted whet/whetted''
+| [[w:Germanic weak verb|Weak]] with assimilation of dentals
+|-
+|''[[will]] would (none)''
+| [[w:Germanic verb#Preterite-presents|Preterite-present]]; [[defective verb|defective]]; see also [[w:Shall and will|Shall and will]]
+|-
+|''[[win]] won won''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[wind]] wound wound''
+:''[[rewind]] rewound rewound''
+:''[[unwind]] unwound unwound''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[wit]] wist wist''
+:''[[bewit]] bewitted/*bewist bewitted/*bewist''
+| [[w:Germanic verbs#Preterite-presents|Preterite-present]]
+|-
+|''[[work]] worked/*wrought worked/*wrought''
+:''[[overwork]] overworked overworked/overwrought''
+| [[w:Germanic weak verb|Weak]] with [[w:Germanic_umlaut#Rückumlaut|Rückumlaut]] and metathesis of r and o
+|-
+|''*[[worth]] worth worth/worthen''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[wreak]] wreaked/wrought/*wroke wreaked/wreaken/*wroken/wrought''
+| [[w:Germanic strong verb#Class 4|Strong, class 4]] or [[w:Germanic strong verb#Class 5|Strong, class 5]]
+|-
+|''[[wring]] wrang/wrung wrung''
+| [[w:Germanic strong verb#Class 3|Strong, class 3]]
+|-
+|''[[write]] wrote/*writ written''
+:''[[miswrite]] miswrote miswritten''
+:''[[overwrite]] overwrote overwritten''
+:''[[rewrite]] rewrote rewritten ''
+:''[[underwrite]] underwrote underwritten''
+|[[w:Germanic strong verb#Class 1|Strong, class 1]]
+|-
+|''[[writhe]] writhed/*wrothe writhed/*writhen ''
+| [[w:Germanic strong verb#Class 1|Strong, class 1]]
+|}
+
+==Present tense irregular verbs==
+<!--please do not change the title of this section without changing the links at "say", , "do", "have", and "be" thanks :) -->
+<sup>†</sup>Though the list of verbs irregular in the preterite or perfect tenses is long, the list of irregular ''[[present tense]]'' verbs is very short. Excepting modal verbs like "shall", "will", and "can" that do not inflect at all in the present tense, there are only four, two of which are only irregular in pronunciation (say and do):
+*[[be|Be]]: ''I '''am''', you '''are''', he '''is''', we '''are''', they '''are'''''; in addition, the preterite forms are irregular: ''I '''was''', you '''were''', he '''was''', we '''were''', they '''were'''''.  Its subjunctive mood is also irregular: the past form is always '''were''', and the present form is always '''be'''.
+*[[do|Do]] (and compounds such as "undo" and "redo"): ''I do, you do, he '''does''', we do, they do'' where "does" is pronounced ''dəz'' in contrast to ''du'', the pronunciation of the infinitive and the other present tense forms.
+*[[have|Have]]: ''I have, you have, he '''has''', we have, they have''.
+*[[say|Say]]: ''I say, you say, he '''says''', we say, they say'' where "says" is pronounced ''sɛz'' or ''sɛs'' in contrast to ''seɪ'', the pronunciation of the infinitive and the other present tense forms.  Unlike compound forms ending in "-do", other verbs ending in "-say", such as "gainsay" and "naysay" are usually pronounced ''-seɪz''.
+
+==Additional note==
+
+These verbs from the list above are spelled the same in the simple past as in the present tense (excluding compounds such as ''set, beset, inset, upset'' etc.): ''beat, bet, burst, cast, cost, cut, hit, hurt, let, put, quit, read, rid, set, shed, shut, slit, split, spread.'' (Note that of all the preceding, only "read" is pronounced differently in the past tense from the present tense.)
+
+==External links==
+*[https://en.wikipedia.org/wiki/English_irregular_verbs English irregular verbs] Wikipedia article
+* [http://www.usingenglish.com/reference/irregular-verbs/ English Irregular Verb List] A comprehensive list of English irregular verbs, including their base form, past simple, past participle, 3rd person singular, and the present participle / gerund.
+*[https://github.com/l5/english-irregular-verbs ExamPaperGenerator] Script to create exam papers for testing students' knowledge of irregular verbs
+
+[[Category:English grammar appendices|verbs irregular]]
+[[Category:English irregular verbs|*]]
+[[Category:Verb appendices|English irregular]]
+
+[[de:Verzeichnis:Englisch/Unregelmäßige Verben]]
+[[fr:Annexe:Verbes irréguliers en anglais]]
+[[id:Wiktionary:Kata kerja tak beraturan dalam bahasa Inggris]]
+[[it:Appendice:Inglese/Verbi irregolari]]
+[[ko:부록:영어 불규칙 동사]]
+[[pl:Aneks:Język angielski - czasowniki nieregularne]]
+[[pt:Apêndice:Verbos irregulares do inglês]]
+[[simple:Wiktionary:Irregular Verb List]]
+[[tr:Dizin:İngilizce düzensiz fiiller]]
+[[zh:附录:英语不规则动词]]

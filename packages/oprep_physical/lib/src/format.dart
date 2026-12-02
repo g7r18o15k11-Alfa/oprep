@@ -1,0 +1,100 @@
+import 'models.dart';
+import 'pet_engine.dart';
+import 'pet_rules.dart';
+import 'strings.dart';
+
+/// m:ss (whole seconds, rounded down) — for live clocks.
+String fmtClock(num seconds) {
+  final s = seconds.floor();
+  final h = s ~/ 3600, m = (s % 3600) ~/ 60, sec = s % 60;
+  final mm = h > 0 ? m.toString().padLeft(2, '0') : '$m';
+  return '${h > 0 ? '$h:' : ''}$mm:${sec.toString().padLeft(2, '0')}';
+}
+
+/// m:ss.t — for finish times (tenths, rounded up so a time is never shown faster than measured).
+String fmtFinish(num seconds) {
+  final tenths = (seconds * 10 - 1e-6).ceil();
+  final whole = tenths ~/ 10;
+  return '${fmtClock(whole)}.${tenths % 10}';
+}
+
+String fmtFtIn(PStrings s, num inches) {
+  final i = inches.round();
+  final ft = i ~/ 12, inch = i % 12;
+  if (s.en) return inch == 0 ? '$ft ft' : '$ft ft $inch in';
+  return inch == 0 ? '$ft फ़ीट' : '$ft फ़ीट $inch इंच';
+}
+
+/// Whole feet only (shot put): inches are dropped, never shown.
+String fmtFeet(PStrings s, num inches) {
+  final ft = (inches / 12).floor();
+  return s.en ? '$ft ft' : '$ft फ़ीट';
+}
+
+String fmtInches(PStrings s, num inches) => s.en ? '${inches.round()} in' : '${inches.round()} इंच';
+
+String fmtDistance(PStrings s, double meters) {
+  if (meters < 1000) return '${meters.round()} ${s.t('m')}';
+  return '${(meters / 1000).toStringAsFixed(2)} ${s.t('km')}';
+}
+
+String fmtPace(PStrings s, double? secPerKm) => secPerKm == null || secPerKm > 3600 ? '–' : '${fmtClock(secPerKm)} ${s.t('per_km')}';
+
+String fmtDate(PStrings s, DateTime d) => '${d.day} ${s.month(d.month)}';
+
+String fmtNum(double v, [int digits = 1]) => v.toStringAsFixed(digits);
+
+String examName(PStrings s, PetExam e) => s.t('exam_${e.id}');
+String eventName(PStrings s, PetEvent e) => s.t('ev_${e.id}');
+
+/// Value of an event in its natural unit.
+String fmtEventValue(PStrings s, PetEvent e, num? v) {
+  if (v == null) return s.t('not_set');
+  return switch (e) {
+    PetEvent.run => fmtClock(v),
+    PetEvent.shotPut => fmtFeet(s, v),
+    PetEvent.highJump || PetEvent.longJump => fmtFtIn(s, v),
+    PetEvent.pullUps => '${v.round()}',
+    PetEvent.ditch || PetEvent.zigzag => v >= 1 ? s.t('pass') : s.t('fail'),
+  };
+}
+
+/// Text for one mark band ("5:00 से कम", "कम-से-कम 16 फ़ीट", shot put: "16–17 फ़ीट", "18 फ़ीट").
+String bandText(PStrings s, EventRule r, Band b) {
+  if (r.wholeFeet && r.scored) {
+    final i = r.bands.indexOf(b);
+    final lo = (b.limit / 12).floor();
+    if (i == 0) return s.f('band_ft_plus', {'v': lo});
+    final hi = (r.bands[i - 1].limit / 12).floor() - 1;
+    return hi <= lo ? fmtFeet(s, b.limit) : s.f('band_ft_range', {'a': lo, 'b': hi});
+  }
+  final v = fmtEventValue(s, r.event, b.limit);
+  final key = r.lowerIsBetter ? (b.inclusive ? 'band_le' : 'band_lt') : (b.inclusive ? 'band_ge' : 'band_gt');
+  return s.f(key, {'v': v});
+}
+
+/// Human tip, e.g. "दौड़ में 18 सेकंड कम = +10 अंक".
+String tipText(PStrings s, PetTip t) {
+  final ev = eventName(s, t.event);
+  final isRun = t.event == PetEvent.run;
+  final isReps = t.event == PetEvent.pullUps;
+  final d = isRun || isReps ? '${t.delta}' : (t.event == PetEvent.shotPut ? fmtFeet(s, t.delta) : fmtInchesOrFeet(s, t.delta));
+  switch (t.kind) {
+    case TipKind.nextBand:
+      return s.f(isRun ? 'tip_run_next' : (isReps ? 'tip_reps_next' : 'tip_dist_next'), {'d': d, 'm': t.gainMarks, 'event': ev});
+    case TipKind.toPass:
+      if (t.event == PetEvent.ditch || t.event == PetEvent.zigzag) return s.f('tip_bool_pass', {'event': ev});
+      return s.f(isRun ? 'tip_run_pass' : (isReps ? 'tip_reps_pass' : 'tip_dist_pass'), {'d': d, 'event': ev});
+    case TipKind.margin:
+      return s.f(isRun ? 'tip_run_margin' : 'tip_dist_margin', {'d': d});
+  }
+}
+
+/// Under a foot → "7 इंच"; otherwise ft+in.
+String fmtInchesOrFeet(PStrings s, num inches) => inches < 12 ? fmtInches(s, inches) : fmtFtIn(s, inches);
+
+/// Speakable time: "4 मिनट 10 सेकंड".
+String spokenTime(PStrings s, num seconds) {
+  final t = seconds.round();
+  return s.f('v_min_sec', {'m': t ~/ 60, 's': t % 60});
+}

@@ -1,0 +1,1363 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import '../widgets/share_card.dart';
+
+import '../cloud/cloud_service.dart';
+import '../cloud/doc_store.dart' show CloudError, cloudErrorKey;
+import '../cloud/inbox_service.dart';
+import '../cloud/notify_service.dart' show NotifyService;
+import '../cloud/sync_logic.dart';
+import '../core/app_state.dart';
+import '../core/coins.dart';
+import '../engine/schedule.dart';
+import '../integrations.dart';
+import '../widgets/common.dart';
+import '../widgets/sensitive.dart';
+import '../widgets/rewards.dart';
+import 'shell.dart';
+
+export 'friends.dart' show FriendsScreen;
+import 'person_sheet.dart' show openBoardPerson;
+
+/// Google login का कार्ड (onboarding के अंत में, सेटिंग में, समुदाय में)। login वैकल्पिक है।
+class AccountCard extends StatelessWidget {
+  const AccountCard({super.key, this.compact = false});
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final c = st.cloud;
+    if (!c.available) {
+      return Box(
+        child: Row(children: [
+          const Icon(Icons.cloud_off_rounded, color: C.muted),
+          const SizedBox(width: 12),
+          Expanded(child: Text(s.t('cl_unavailable_s'), style: small)),
+        ]),
+      );
+    }
+    if (c.status == CloudStatus.signedIn) {
+      return Box(
+        key: const ValueKey('account_signed_in'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.verified_user_rounded, color: C.notes),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('@${c.username ?? ''}', style: h3),
+                if (c.email != null) Sensitive(child: Text(c.email!, key: const ValueKey('acct_email'), style: small, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ]),
+            ),
+          ]),
+          if (!compact) ...[
+            const SizedBox(height: 8),
+            Text(
+              c.lastBackupAt == null ? s.t('cl_backup_never') : s.f('cl_backup_at', {'t': _fmt(c.lastBackupAt!)}),
+              style: tiny,
+            ),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _Act(icon: Icons.cloud_upload_rounded, label: s.t('cl_backup'), onTap: () async {
+                final e = await c.backupNow();
+                if (context.mounted) toast(context, s.t(e ?? 'cl_backup_done'));
+              }),
+              _Act(icon: Icons.cloud_download_rounded, label: s.t('cl_restore'), onTap: () async {
+                final ok = await confirm(context, s.t('cl_restore_q'), s.t('cl_restore_b'), s.t('cl_restore'));
+                if (!ok) return;
+                final r = await c.restore();
+                if (context.mounted) toast(context, s.f('cl_restore_done', {'n': r.down}));
+              }),
+              _Act(icon: Icons.logout_rounded, label: s.t('cl_signout'), onTap: () => c.signOut()),
+            ]),
+          ],
+        ]),
+      );
+    }
+    final needsName = c.status == CloudStatus.needsUsername;
+    return Box(
+      key: const ValueKey('account_login'),
+      color: const Color(0xFF101A2A),
+      border: const Color(0xFF26406A),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            alignment: Alignment.center,
+            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4285F4), fontFamily: 'SpaceGrotesk')),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t(needsName ? 'cl_pick_name' : 'cl_join_t'), style: h3),
+              Text(s.t('cl_optional'), style: small),
+            ]),
+          ),
+        ]),
+        if (!compact) ...[
+          const SizedBox(height: 10),
+          for (final k in ['cl_why_board', 'cl_why_groups', 'cl_why_backup'])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(children: [
+                const Icon(Icons.check_rounded, size: 16, color: C.notes),
+                const SizedBox(width: 6),
+                Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.35))),
+              ]),
+            ),
+          const SizedBox(height: 6),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.lock_rounded, size: 15, color: C.greenText),
+            const SizedBox(width: 6),
+            Expanded(child: Text(s.t('cl_privacy_line'), style: const TextStyle(fontSize: 12.5, color: C.greenText, height: 1.4))),
+          ]),
+        ],
+        const SizedBox(height: 12),
+        PrimaryButton(
+          key: const ValueKey('google_login'),
+          label: s.t(needsName ? 'cl_pick_name' : 'cl_join'),
+          icon: needsName ? Icons.alternate_email_rounded : Icons.login_rounded,
+          onPressed: c.busy ? null : () => googleLogin(context),
+        ),
+      ]),
+    );
+  }
+
+  static String _fmt(DateTime t) => '${t.day}/${t.month} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+}
+
+class _Act extends StatelessWidget {
+  const _Act({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: C.notes, side: const BorderSide(color: C.line)),
+        onPressed: onTap,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+      );
+}
+
+/// login → (पहली बार) username → विलय
+Future<void> googleLogin(BuildContext context) async {
+  final st = AppScope.read(context);
+  final c = st.cloud;
+  if (c.status != CloudStatus.needsUsername) {
+    final e = await c.signIn();
+    if (e != null) {
+      if (context.mounted && e != 'cl_cancelled') toast(context, st.s.t(e));
+      return;
+    }
+  }
+  if (c.status == CloudStatus.needsUsername && context.mounted) {
+    await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => const UsernameSheet());
+  }
+}
+
+class UsernameSheet extends StatefulWidget {
+  const UsernameSheet({super.key});
+  @override
+  State<UsernameSheet> createState() => UsernameSheetState();
+}
+
+class UsernameSheetState extends State<UsernameSheet> {
+  final name = TextEditingController();
+  late final district = TextEditingController(text: AppScope.read(context).profile.district ?? '');
+  String? err;
+  bool? free;
+  Timer? _deb;
+
+  @override
+  void dispose() {
+    _deb?.cancel();
+    name.dispose();
+    district.dispose();
+    super.dispose();
+  }
+
+  void _changed(String v) {
+    final u = v.trim().toLowerCase();
+    setState(() {
+      err = u.isEmpty ? null : usernameError(u);
+      free = null;
+    });
+    _deb?.cancel();
+    if (err == null && u.isNotEmpty) {
+      _deb = Timer(const Duration(milliseconds: 500), () async {
+        final f = await AppScope.read(context).cloud.usernameFree(u);
+        if (mounted && name.text.trim().toLowerCase() == u) setState(() => free = f);
+      });
+    }
+  }
+
+  Future<void> _go() async {
+    final st = AppScope.read(context);
+    final e = await st.cloud.createAccount(name.text, district: district.text);
+    if (!mounted) return;
+    if (e != null) {
+      setState(() => err = e);
+      return;
+    }
+    Navigator.pop(context);
+    toast(context, st.s.f('cl_welcome', {'u': st.cloud.username ?? ''}));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(s.t('un_title'), style: h2),
+        const SizedBox(height: 4),
+        Text(s.t('un_help'), style: small),
+        const SizedBox(height: 10),
+        // v0.3.7 (निदेशक): असली पहचान छुपाने की साफ़ सलाह
+        InfoBox(
+          key: const ValueKey('un_privacy'),
+          tone: C.yellow,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.privacy_tip_rounded, color: C.yellowText),
+            const SizedBox(width: 10),
+            Expanded(child: Text(s.t('s7_un_privacy'), style: ts(14, w: FontWeight.w700, c: C.yellowText, h: 1.35))),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const ValueKey('un_field'),
+          controller: name,
+          onChanged: _changed,
+          maxLength: 20,
+          decoration: InputDecoration(
+            prefixText: '@',
+            labelText: s.t('un_label'),
+            errorText: err == null ? null : s.t(err!),
+            helperText: free == true ? s.t('un_free') : (free == false ? s.t('un_taken') : s.t('un_rule')),
+            suffixIcon: free == true ? const Icon(Icons.check_circle_rounded, color: C.notes) : null,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(controller: district, maxLength: 40, decoration: InputDecoration(labelText: s.t('un_district'), helperText: s.t('un_district_h'))),
+        const SizedBox(height: 10),
+        Text(s.t('un_public'), style: tiny),
+        const SizedBox(height: 12),
+        PrimaryButton(label: s.t('un_save'), onPressed: st.cloud.busy || err != null || name.text.trim().isEmpty ? null : _go),
+      ]),
+    );
+  }
+}
+
+// ------------------------------------------------------------ लीडरबोर्ड
+
+/// Home का छोटा कार्ड: top 3 + मेरी रैंक (+ बदलाव)। 60 मिनट cache।
+/// लीडरबोर्ड — सबसे जोश वाली स्क्रीन (REPORT §13 + निदेशक): ऊपर के 3 का चबूतरा (सोना/चाँदी/काँसा, #1 पर चमक और
+/// धड़कती ट्रॉफ़ी), #4 से गेम जैसी तिरछी "रैंक-पट्टियाँ" (उभरी किनार, धीमी चमक-लकीर, हर पंक्ति अलग समय पर),
+/// नीचे अपनी पंक्ति हमेशा टिकी ("#13 से 40 सिक्के पीछे — 20 मिनट पढ़ो" + स्टडी रूम)। सिर्फ़ असली डेटा, कभी नमूना नहीं।
+/// डेटा-तर्क वही (CloudService.board) — यह फ़ाइल सिर्फ़ रूप बदलती है।
+
+/// अंतर (सिक्के) → कितने मिनट पढ़ाई (हर मिनट 2 सिक्के), कम-से-कम 1
+int boardGapMinutes(int gapCoins) => gapCoins <= 0 ? 1 : (gapCoins / CoinRules.studyPerMin).ceil();
+
+/// लेवल के हिसाब से अवतार-घेरे का रंग (§13)
+Color levelRing(int level) => switch (level) {
+      0 => const Color(0xFFD98E4A),
+      1 => const Color(0xFFC9D1DC),
+      2 => const Color(0xFFF5C451),
+      3 => const Color(0xFF9BE7FF),
+      4 => const Color(0xFF7AB8FF),
+      5 => const Color(0xFFA78BFA),
+      6 => const Color(0xFFE879F9),
+      _ => const Color(0xFFFF6B8A),
+    };
+
+Widget _ringAvatar(BoardRow r, double size) => Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: levelRing(r.level), width: 2)),
+      child: ClipOval(child: Integrations.avatar(level: r.level, size: size, equipped: r.equipped.toSet(), animate: false)),
+    );
+
+/// Home / साथी टैब का झलक-कार्ड: छोटा चबूतरा + "तुम #14 ▲3" + XP-पट्टी + "पूरा बोर्ड ›"
+class LeaderboardCard extends StatefulWidget {
+  const LeaderboardCard({super.key, this.compact = false});
+
+  /// v0.3.6 साथी टैब: पोडियम की जगह एक पतली पंक्ति (शीर्ष 3 के नाम + आपकी रैंक); पूरा पोडियम "पूरा बोर्ड" में
+  final bool compact;
+  @override
+  State<LeaderboardCard> createState() => _LeaderboardCardState();
+}
+
+class _LeaderboardCardState extends State<LeaderboardCard> {
+  Future<BoardView?>? _f;
+  String? _forExam;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final c = st.cloud;
+    Widget shell(Widget child) => Glass(
+          key: const ValueKey('lb_card'),
+          chamfer: true,
+          accent: C.mock,
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+          // v0.3.7: लीडरबोर्ड अब अपना टैब (index 5)
+          onTap: c.signedIn ? () => HomeShell.goTab(context, 5) : null,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            GoldHeading(s.t('lb_top_week'),
+                size: 18,
+                padding: const EdgeInsets.only(top: 10, bottom: 6),
+                trailing: c.signedIn ? Text(s.t('lb_full'), style: ts(14, w: FontWeight.w800, c: C.mock)) : null),
+            child,
+          ]),
+        );
+    if (!c.signedIn) {
+      return shell(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(s.t(c.available ? 'lb_login' : 'cl_unavailable_s'), style: small),
+        if (c.available) ...[const SizedBox(height: 8), TonalBtn(s.t('cl_join'), color: C.mock, icon: Icons.login_rounded, onPressed: () => googleLogin(context))],
+      ]));
+    }
+    if (_f == null || _forExam != st.exam) {
+      _forExam = st.exam;
+      _f = c.board(exam: st.exam, top: CloudBudget.homeTopN, ttl: CloudBudget.homeBoardTtl);
+    }
+    return shell(FutureBuilder<BoardView?>(
+      future: _f,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 60, child: Loading());
+        final b = snap.data;
+        if (b == null) return Text(s.t(st.cloud.lastError ?? 'cl_offline'), style: small);
+        if (b.rows.isEmpty) return Text(s.t('lb_empty'), style: small);
+        final top = b.rows.take(3).toList();
+        final me = b.myRank;
+        final above = me == null ? null : b.rows.where((r) => r.rank == me - 1).firstOrNull;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (widget.compact)
+            Wrap(key: const ValueKey('lb_compact'), spacing: 6, runSpacing: 6, children: [
+              for (final r in top)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                      color: C.tint(r.rank == 1 ? C.gold : C.mock, .16),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Bx.edge(r.rank == 1 ? C.gold : C.mock))),
+                  child: Text('#${r.rank} @${r.username}', style: ts(13, w: FontWeight.w800, c: r.uid == c.uid ? C.gold : C.text)),
+                ),
+            ])
+          else
+            Podium(rows: top, compact: true, meUid: c.uid, board: b),
+          if (me != null && !top.any((r) => r.uid == c.uid)) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Text(s.f('lb_you_rank', {'r': me}), style: ts(18, w: FontWeight.w800, c: C.mock)),
+              const SizedBox(width: 8),
+              if ((b.delta ?? 0) != 0) RankDelta(d: b.delta!),
+              const SizedBox(width: 8),
+              if (above != null) Expanded(child: Text(s.f('lb_behind', {'r': above.rank, 'n': above.coins - b.myCoins}), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13.5, w: FontWeight.w700))),
+            ]),
+            const SizedBox(height: 8),
+            HudBar(value: top.isEmpty ? 0 : (b.myCoins / top.first.coins).clamp(0, 1), color: C.mock, color2: C.gold, segments: 18, height: 10),
+          ],
+        ]);
+      },
+    ));
+  }
+}
+
+/// ▲3 / ▼2 (पिछले हफ़्ते से)
+class RankDelta extends StatelessWidget {
+  const RankDelta({super.key, required this.d});
+  final int d;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(d > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded, size: 22, color: d > 0 ? C.easy : C.hard),
+        Text('${d.abs()}', style: numStyle(14, color: d > 0 ? C.easy : C.hard)),
+      ]);
+}
+
+/// पुराना नाम (साथी टैब/टेस्ट) — अपनी रैंक की एक पंक्ति
+class MyRankLine extends StatelessWidget {
+  const MyRankLine({super.key, required this.b});
+  final BoardView b;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Row(children: [
+      Text(s.f('lb_my_rank', {'r': b.myRank ?? '—'}), style: ts(16, w: FontWeight.w800, c: C.mock)),
+      const SizedBox(width: 8),
+      if ((b.delta ?? 0) != 0) RankDelta(d: b.delta!),
+      const Spacer(),
+      // v0.3.3 अपनी रैंक → शेयर-कार्ड
+      if (b.myRank != null)
+        IconButton(
+          key: const ValueKey('rank_share'),
+          tooltip: s.t('sc_share'),
+          icon: const Icon(Icons.share_rounded, color: C.mock, size: 20),
+          onPressed: () => shareAchievement(context, ShareAch.rank(rank: b.myRank!, exam: AppScope.read(context).examName(AppScope.read(context).exam))),
+        ),
+      CoinChip(b.myCoins),
+    ]);
+  }
+}
+
+/// ऊपर के 3 का चबूतरा: #1 बीच में ऊँचा (सोना, चमक, धड़कती ट्रॉफ़ी, किरणें), #2 चाँदी बाएँ, #3 काँसा दाएँ
+class Podium extends StatelessWidget {
+  const Podium({super.key, required this.rows, this.compact = false, this.meUid, this.board});
+  final List<BoardRow> rows;
+
+  /// प्रोफ़ाइल-कार्ड की तुलना-पंक्ति के लिए (मेरी रैंक/सिक्के)
+  final BoardView? board;
+  final bool compact;
+  final String? meUid;
+
+  @override
+  Widget build(BuildContext context) {
+    BoardRow? at(int rank) => rows.where((r) => r.rank == rank).firstOrNull;
+    final h = compact ? [74.0, 56.0, 46.0] : [118.0, 92.0, 78.0];
+    Widget col(int rank, double blockH) {
+      final r = at(rank);
+      if (r == null) return const Expanded(child: SizedBox());
+      final metal = Metal.forRank(rank);
+      final av = compact ? (rank == 1 ? 46.0 : 38.0) : (rank == 1 ? 66.0 : 54.0);
+      final block = Container(
+        height: blockH,
+        decoration: ShapeDecoration(
+          shape: ChamferBorder(cut: compact ? 8 : 12, corners: const [true, true, false, false], gradient: neonEdge(metal.main), width: 1.4),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
+            Color.lerp(metal.stops[0], metal.main, .35)!.withValues(alpha: .95),
+            metal.main.withValues(alpha: .85),
+            Color.lerp(metal.stops[2], Colors.black, .35)!,
+          ]),
+        ),
+        alignment: Alignment.topCenter,
+        padding: EdgeInsets.only(top: compact ? 6 : 10),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('#$rank', style: numStyle(compact ? 20 : 30, color: Colors.white).copyWith(shadows: const [Shadow(color: Color(0x88000000), blurRadius: 4)])),
+          if (!compact)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.toll_rounded, size: 16, color: Colors.white),
+              const SizedBox(width: 3),
+              Text('${r.coins}', style: numStyle(16, color: Colors.white)),
+            ]),
+        ]),
+      );
+      return Expanded(
+        child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+          if (rank == 1) Breathe(child: Icon(Icons.emoji_events_rounded, color: C.gold, size: compact ? 26 : 36, shadows: const [Shadow(color: Color(0xAAF5C451), blurRadius: 16)])),
+          // v0.3.2: छूते ही प्रोफ़ाइल-कार्ड
+          GestureDetector(key: ValueKey('podium_${r.rank}'), onTap: () => openBoardPerson(context, r, board: board), child: _ringAvatar(r, av)),
+          const SizedBox(height: 4),
+          GestureDetector(
+            onTap: () => openBoardPerson(context, r, board: board),
+            child: Text(r.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(compact ? 13 : 15, w: FontWeight.w800, c: r.uid == meUid ? C.ol : C.text, h: 1.15)),
+          ),
+          if (!compact && (r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted, h: 1.2)),
+          const SizedBox(height: 4),
+          rank == 1 ? ShimmerSweep(period: const Duration(seconds: 4), strength: .35, shape: ChamferBorder(cut: compact ? 8 : 12, corners: const [true, true, false, false]), child: block) : block,
+        ]),
+      );
+    }
+
+    return SizedBox(
+      height: compact ? 186 : 268,
+      child: Stack(children: [
+        if (!compact) const Positioned.fill(child: LightRays(color: C.gold)),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          col(2, h[1]),
+          const SizedBox(width: 8),
+          col(1, h[0]),
+          const SizedBox(width: 8),
+          col(3, h[2]),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// तिरछे सिरों वाली पट्टी का आकार (HUD-टैब जैसा, ~10°)
+class RankBarShape extends OutlinedBorder {
+  const RankBarShape({this.slant = 10, super.side});
+  final double slant;
+  Path _p(Rect r) => Path()
+    ..moveTo(r.left + slant, r.top)
+    ..lineTo(r.right, r.top)
+    ..lineTo(r.right - slant, r.bottom)
+    ..lineTo(r.left, r.bottom)
+    ..close();
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => _p(rect);
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _p(rect);
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+  @override
+  ShapeBorder scale(double t) => RankBarShape(slant: slant * t);
+  @override
+  RankBarShape copyWith({BorderSide? side}) => RankBarShape(slant: slant, side: side ?? this.side);
+}
+
+/// उभरी (bevel) तिरछी पट्टी: अंदर ढाल, ऊपर रोशनी की किनार, नीचे छाया की किनार, धातु/रंग की नियॉन किनार
+class _RankBarPainter extends CustomPainter {
+  _RankBarPainter(this.c, this.slant, {this.me = false});
+  final Color c;
+  final double slant;
+  final bool me;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = Offset.zero & s;
+    final p = RankBarShape(slant: slant)._p(r);
+    canvas.drawPath(
+        p,
+        Paint()
+          ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
+            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Color(0xFF1B2232)),
+            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Color(0xFF121722)),
+            Color.alphaBlend(c.withValues(alpha: .06), const Color(0xFF0C1018)),
+          ], stops: const [0, .55, 1]).createShader(r));
+    // ऊपर की रोशनी-किनार
+    canvas.drawLine(Offset(slant + 2, 1.2), Offset(s.width - 2, 1.2), Paint()
+      ..color = Color.lerp(c, Colors.white, .55)!.withValues(alpha: .65)
+      ..strokeWidth = 1.4);
+    // नीचे की छाया-किनार
+    canvas.drawLine(Offset(2, s.height - 1.5), Offset(s.width - slant - 2, s.height - 1.5), Paint()
+      ..color = Colors.black.withValues(alpha: .55)
+      ..strokeWidth = 3);
+    canvas.drawPath(
+        p,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = me ? 1.8 : 1.2
+          ..shader = LinearGradient(colors: [c.withValues(alpha: .95), c.withValues(alpha: .25), c.withValues(alpha: .7)]).createShader(r));
+  }
+
+  @override
+  bool shouldRepaint(_RankBarPainter o) => o.c != c || o.me != me;
+}
+
+/// गेम जैसी रैंक-पट्टी (#4 से; #1–#3 कहीं भी आएँ तो सोना/चाँदी/काँसा)। सामग्री सीधी, सिर्फ़ पट्टी तिरछी।
+class BoardRowTile extends StatelessWidget {
+  const BoardRowTile({super.key, required this.r, this.me = false, this.dense = false, this.delta, this.index = 0, this.board});
+  final BoardRow r;
+  final BoardView? board;
+  final bool me, dense;
+
+  /// ▲▼ (सिर्फ़ अपनी पंक्ति के लिए डेटा है)
+  final int? delta;
+
+  /// चमक-लकीर का समय इसी से अलग
+  final int index;
+
+  /// रैंक का रंग: 1 सोना · 2 चाँदी · 3 काँसा · बाकी स्टील-नीला; अपनी पंक्ति फ़िरोज़ी नियॉन
+  static Color colorFor(int rank, bool me) => me ? C.ol : (rank <= 3 ? Metal.forRank(rank).main : const Color(0xFF6F8BB5));
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final c = colorFor(r.rank, me);
+    final h = dense ? 52.0 : 60.0;
+    const slant = 10.0;
+    final bar = SizedBox(
+      height: h,
+      child: CustomPaint(
+        painter: _RankBarPainter(c, slant, me: me),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(slant + 6, 0, slant + 8, 0),
+          child: Row(children: [
+            SizedBox(width: 40, child: Text('#${r.rank}', style: numStyle(r.rank <= 3 ? 19 : 17, color: r.rank <= 3 ? c : (me ? C.ol : C.text)))),
+            _ringAvatar(r, dense ? 32 : 38),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(me ? s.f('lb_you_name', {'u': r.username}) : r.username,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w800, c: me ? C.ol : C.text, h: 1.2)),
+                if ((r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted, h: 1.25)),
+              ]),
+            ),
+            if (delta != null && delta != 0) ...[RankDelta(d: delta!), const SizedBox(width: 6)],
+            const Icon(Icons.toll_rounded, size: 17, color: C.gold),
+            const SizedBox(width: 3),
+            Text('${r.coins}', style: numStyle(16, color: C.gold)),
+          ]),
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GestureDetector(
+        key: ValueKey('board_row_${r.uid}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openBoardPerson(context, r, board: board),
+        child: ShimmerSweep(
+          period: const Duration(milliseconds: 5200),
+          offset: (index * .137) % 1,
+          strength: r.rank <= 3 ? .22 : .10,
+          shape: const RankBarShape(slant: slant),
+          child: bar,
+        ),
+      ),
+    );
+  }
+}
+
+class LeaderboardScreen extends StatefulWidget {
+  const LeaderboardScreen({super.key});
+  @override
+  State<LeaderboardScreen> createState() => LeaderboardScreenState();
+}
+
+class LeaderboardScreenState extends State<LeaderboardScreen> {
+  /// 0 इस हफ़्ते · 1 अब तक · 2 मेरा ज़िला · 3 मेरा ग्रुप
+  int tab = 0;
+  bool get weekly => tab != 1;
+  Future<BoardView?>? _f;
+
+  /// सूची में अपनी पंक्ति अभी स्क्रीन पर दिख रही है? तब नीचे की टिकी पट्टी में वही पंक्ति दोबारा नहीं —
+  /// सिर्फ़ "#13 से 40 सिक्के पीछे…" + स्टडी रूम (दो एक जैसी फ़िरोज़ी पंक्तियाँ पास-पास नहीं)।
+  final ValueNotifier<bool> meOnScreen = ValueNotifier(false);
+  final _meKey = GlobalKey(debugLabel: 'lb_me_in_list');
+  final _listKey = GlobalKey(debugLabel: 'lb_list');
+
+  bool _checkQueued = false;
+
+  /// layout के बीच नहीं — frame के बाद एक बार जाँचें
+  void _queueCheck() {
+    if (_checkQueued) return;
+    _checkQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkQueued = false;
+      if (mounted) _checkMe();
+    });
+  }
+
+  void _checkMe() {
+    final me = _meKey.currentContext?.findRenderObject() as RenderBox?;
+    final list = _listKey.currentContext?.findRenderObject() as RenderBox?;
+    var on = false;
+    if (me != null && list != null && me.attached && list.attached && me.hasSize && list.hasSize) {
+      final top = me.localToGlobal(Offset.zero).dy, bottom = top + me.size.height;
+      final lt = list.localToGlobal(Offset.zero).dy, lb = lt + list.size.height;
+      on = bottom > lt + 8 && top < lb - 8;
+    }
+    if (meOnScreen.value != on) meOnScreen.value = on;
+  }
+
+  @override
+  void dispose() {
+    meOnScreen.dispose();
+    super.dispose();
+  }
+
+  void _load({bool refresh = false}) {
+    final st = AppScope.read(context);
+    _f = st.cloud.board(exam: st.exam, weekly: weekly, ttl: refresh ? const Duration(minutes: 1) : CloudBudget.commBoardTtl);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final st = AppScope.read(context);
+    if (st.cloud.signedIn && st.cloud.groups.isEmpty) st.cloud.loadGroups();
+  }
+
+  String _countdown(AppState st) {
+    final left = Schedule.nextLeaderboardRefresh(st.now).difference(st.now);
+    return st.s.f('lb_new_week_in', {'d': left.inDays, 'h': left.inHours % 24});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    if (_f == null) _load();
+    final district = st.profile.district ?? '';
+    final groupUids = {for (final g in st.cloud.groups) ...g.members};
+    final tabs = [
+      (0, s.t('lb_week')),
+      (1, s.t('lb_all')),
+      if (district.isNotEmpty) (2, s.t('lb_district')),
+      if (groupUids.isNotEmpty) (3, s.t('lb_group')),
+    ];
+    return Scaffold(
+      backgroundColor: C.bg,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: GoldText(s.t('leaderboard'), size: 22),
+        actions: [
+          Container(
+            key: const ValueKey('lb_countdown'),
+            margin: const EdgeInsets.only(right: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: ShapeDecoration(shape: ChamferBorder(cut: 7, corners: const [true, true, true, true], gradient: neonEdge(C.ol), width: 1.2), color: C.tint(C.ol, .12)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.timer_rounded, size: 15, color: C.ol),
+              const SizedBox(width: 4),
+              Text(_countdown(st), style: ts(12.5, w: FontWeight.w800, c: C.ol, h: 1.1)),
+            ]),
+          ),
+          IconButton(tooltip: s.t('refresh'), onPressed: () => setState(() => _load(refresh: true)), icon: const Icon(Icons.refresh_rounded)),
+        ],
+      ),
+      body: Aurora(
+        colors: Hues.friends,
+        particles: true,
+        child: FutureBuilder<BoardView?>(
+          future: _f,
+          builder: (context, snap) {
+            final b = snap.data;
+            final loading = snap.connectionState != ConnectionState.done;
+            var rows = b?.rows ?? const <BoardRow>[];
+            if (tab == 2) rows = rows.where((r) => r.district == district).toList();
+            if (tab == 3) rows = rows.where((r) => groupUids.contains(r.uid)).toList();
+            // ज़िला/ग्रुप: उसी सूची में नई क्रम-संख्या
+            if (tab >= 2) rows = [for (final (i, r) in rows.indexed) BoardRow(uid: r.uid, username: r.username, district: r.district, level: r.level, equipped: r.equipped, coins: r.coins, studyMin: r.studyMin, rank: i + 1)];
+            _queueCheck();
+            final pinned = st.boardVisible && b?.myRank != null;
+            return NotificationListener<ScrollNotification>(
+              onNotification: (_) {
+                _queueCheck();
+                return false;
+              },
+              child: ListView(
+                  key: _listKey,
+                  // नीचे की टिकी पट्टी जितनी जगह — आख़िरी पंक्ति/निचली पंक्ति कभी उसके पीछे न छिपे
+                  padding: EdgeInsets.fromLTRB(14, 4, 14, pinned ? _MyRow.height : 20),
+                  children: [
+              GameTabs(
+                key: const ValueKey('lb_tabs'),
+                labels: [for (final t in tabs) t.$2],
+                index: tabs.indexWhere((t) => t.$1 == tab).clamp(0, tabs.length - 1),
+                color: C.mock,
+                onTap: (i) => setState(() {
+                  final was = weekly;
+                  tab = tabs[i].$1;
+                  if (weekly != was) _load();
+                }),
+              ),
+              const SizedBox(height: 6),
+              Text(weekly ? s.t('lb_week_note2') : s.t('lb_all_note'), style: tiny),
+              if (tab >= 2) Text(s.t('lb_filter_note'), style: tiny),
+              const StudyingNowChip(),
+              if (loading) const Loading(),
+              if (!loading && b == null) EmptyState(illo: 'locked', text: s.t(st.cloud.lastError ?? 'cl_offline')),
+              if (!loading && b != null && rows.isEmpty) EmptyState(illo: 'friends', text: s.t('lb_empty')),
+              if (rows.isNotEmpty) ...[
+                Podium(rows: rows.take(3).toList(), meUid: st.cloud.uid, board: b),
+                const SizedBox(height: 12),
+                for (final (i, r) in rows.skip(3).indexed)
+                  BoardRowTile(
+                      key: r.uid == st.cloud.uid ? _meKey : null,
+                      r: r,
+                      me: r.uid == st.cloud.uid,
+                      index: i,
+                      delta: r.uid == st.cloud.uid && weekly ? b?.delta : null,
+                      board: b),
+                const SizedBox(height: 6),
+                Text(s.t('lb_fair'), key: const ValueKey('lb_fair'), style: tiny, textAlign: TextAlign.center),
+              ],
+            ]));
+          },
+        ),
+      ),
+      bottomNavigationBar: FutureBuilder<BoardView?>(
+          future: _f,
+          builder: (context, snap) =>
+              ValueListenableBuilder<bool>(valueListenable: meOnScreen, builder: (context, on, _) => _MyRow(b: snap.data, weekly: weekly, compact: on))),
+    );
+  }
+}
+
+/// नीचे टिकी अपनी पंक्ति: "#14 · तुम · ▲3 · 1100" + "#13 से सिर्फ़ 40 सिक्के पीछे — 20 मिनट पढ़ो!" + स्टडी रूम
+class _MyRow extends StatelessWidget {
+  const _MyRow({required this.b, required this.weekly, this.compact = false});
+  final BoardView? b;
+  final bool weekly;
+
+  /// अपनी पंक्ति सूची में स्क्रीन पर दिख रही है → यहाँ सिर्फ़ अंतर की पंक्ति + स्टडी रूम
+  final bool compact;
+
+  /// पूरी पट्टी की लगभग ऊँचाई (सूची का निचला padding)
+  static const height = 150.0;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final v = b;
+    if (!st.boardVisible) {
+      return SafeArea(child: Padding(padding: const EdgeInsets.all(14), child: Text(s.t('lb_hidden_note'), style: small, textAlign: TextAlign.center)));
+    }
+    if (v == null || v.myRank == null) return const SizedBox.shrink();
+    final me = BoardRow(uid: st.cloud.uid ?? '', username: st.cloud.username ?? '', district: st.profile.district, level: st.coins.levelIndex, equipped: st.coins.equippedSet.toList(), coins: v.myCoins, rank: v.myRank!);
+    final above = v.rows.where((r) => r.rank == v.myRank! - 1).firstOrNull;
+    final gap = above == null ? null : above.coins - v.myCoins;
+    return Container(
+      key: const ValueKey('lb_me'),
+      decoration: BoxDecoration(color: const Color(0xF50C1018), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (!compact) BoardRowTile(r: me, me: true, dense: true, delta: weekly ? v.delta : null),
+            Row(children: [
+              Expanded(
+                child: Text(
+                  v.myRank == 1 ? s.t('lb_top_you') : (gap == null ? s.t('lb_keep_going') : s.f('lb_gap', {'r': above!.rank, 'n': gap, 'm': boardGapMinutes(gap)})),
+                  style: ts(13.5, w: FontWeight.w800, c: C.gold, h: 1.3),
+                ),
+              ),
+              const SizedBox(width: 8),
+              PrimaryBtn(s.t('tab_room'), expand: false, icon: Icons.play_arrow_rounded, onPressed: () {
+                Navigator.popUntil(context, (r) => r.isFirst);
+                HomeShell.goTab(navigatorKey.currentContext ?? context, 2);
+              }),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// गेम जैसे आड़े टैब (कटे कोने, चुना = रंगीन ढाल)
+class GameTabs extends StatelessWidget {
+  const GameTabs({super.key, required this.labels, required this.index, required this.onTap, this.color = C.mock});
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onTap;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 48,
+        padding: const EdgeInsets.all(3),
+        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Color(0xCC121722)),
+        child: Row(children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: Semantics(
+                selected: i == index,
+                button: true,
+                child: InkWell(
+                  key: ValueKey('gt_$i'),
+                  onTap: () => onTap(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    alignment: Alignment.center,
+                    decoration: i == index
+                        ? ShapeDecoration(
+                            shape: const ChamferBorder(cut: 10, corners: [false, false, true, false]),
+                            gradient: LinearGradient(colors: [color, Color.lerp(color, C.physical, .5)!]),
+                          )
+                        : null,
+                    child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: i == index ? C.bg : C.muted, h: 1.1)),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+/// "अभी N छात्र पढ़ रहे हैं" (count(), 5 मिनट cache)
+class StudyingNowChip extends StatefulWidget {
+  const StudyingNowChip({super.key});
+  @override
+  State<StudyingNowChip> createState() => _StudyingNowChipState();
+}
+
+class _StudyingNowChipState extends State<StudyingNowChip> {
+  Future<int?>? _f;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    if (!st.cloud.signedIn) return const SizedBox.shrink();
+    _f ??= st.cloud.studyingNow();
+    return FutureBuilder<int?>(
+      future: _f,
+      builder: (context, snap) {
+        final n = snap.data;
+        // 0 हो तो नहीं (हिम्मत न टूटे — REPORT C1–C3)
+        if (n == null || n == 0) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            const StatusDot(C.green, size: 10),
+            const SizedBox(width: 8),
+            Text(s.f('now_studying', {'n': n}), style: const TextStyle(fontWeight: FontWeight.w700, color: C.greenText)),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+// ------------------------------------------------------------ ग्रुप
+
+class GroupsScreen extends StatefulWidget {
+  const GroupsScreen({super.key});
+  @override
+  State<GroupsScreen> createState() => _GroupsScreenState();
+}
+
+class _GroupsScreenState extends State<GroupsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    AppScope.read(context).cloud.loadGroups();
+  }
+
+  Future<void> _create() async {
+    final st = AppScope.read(context);
+    final s = st.s;
+    final name = TextEditingController(), topic = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(s.t('gr_create')),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, maxLength: 40, decoration: InputDecoration(labelText: s.t('gr_name'))),
+          TextField(controller: topic, maxLength: 60, decoration: InputDecoration(labelText: s.t('gr_topic'))),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('gr_create'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final e = await st.cloud.createGroup(name.text, topic: topic.text);
+    if (mounted && e != null) toast(context, s.t(e));
+  }
+
+  Future<void> _join() async {
+    final st = AppScope.read(context);
+    final s = st.s;
+    final code = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(s.t('gr_join')),
+        content: TextField(controller: code, maxLength: 6, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: s.t('gr_code'))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('gr_join'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final e = await st.cloud.joinByCode(code.text);
+    if (mounted) toast(context, s.t(e ?? 'gr_joined'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final gs = st.cloud.groups;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.t('groups_t'))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
+        Text(s.t('s8_gr_rules'), style: small),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: PrimaryButton(label: s.t('gr_create'), icon: Icons.add_rounded, compact: true, onPressed: _create)),
+          const SizedBox(width: 10),
+          Expanded(child: PrimaryButton(label: s.t('gr_join'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: _join)),
+        ]),
+        const SizedBox(height: 14),
+        for (final g in gs) ...[
+          Box(
+            onTap: () => Navigator.push(context, page(GroupChatScreen(group: g))),
+            child: Row(children: [
+              const Icon(Icons.groups_rounded, color: C.notes, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(g.name, style: h3),
+                  Text([s.f('gr_members_n', {'n': g.members.length}), if (g.topic.isNotEmpty) g.topic].join(' · '), style: small),
+                ]),
+              ),
+              if (g.host == st.cloud.uid) Tag(s.t('gr_host'), color: C.gold, bg: const Color(0xFF2A2210)),
+              const Icon(Icons.chevron_right_rounded, color: C.muted),
+            ]),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (gs.isEmpty) EmptyNote(s.t('gr_none'), icon: Icons.group_add_rounded),
+      ]),
+    );
+  }
+}
+
+class GroupChatScreen extends StatefulWidget {
+  const GroupChatScreen({super.key, required this.group, this.initial});
+  final GroupInfo group;
+
+  /// टेस्ट/golden: listener की जगह तय संदेश
+  final List<ChatMsg>? initial;
+  @override
+  State<GroupChatScreen> createState() => GroupChatScreenState();
+}
+
+class GroupChatScreenState extends State<GroupChatScreen> {
+  final text = TextEditingController();
+  late final Stream<List<ChatMsg>> _stream = widget.initial != null ? Stream.value(widget.initial!) : AppScope.read(context).cloud.messages(widget.group);
+
+  @override
+  void initState() {
+    super.initState();
+    // v0.3.7: यह चैट खुली है — इसके संदेशों पर ऊपर का पत्ता नहीं, घंटी में पढ़े हुए
+    NotifyService.openChatGid = widget.group.id;
+    final gid = widget.group.id;
+    InboxService.of(AppScope.read(context)).markWhere((i) => i.go['gid'] == gid && (i.kind == InboxKind.group));
+  }
+
+  @override
+  void dispose() {
+    if (NotifyService.openChatGid == widget.group.id) NotifyService.openChatGid = null;
+    text.dispose();
+    super.dispose();
+  }
+
+  /// v0.3.8: कोई इंतज़ार नहीं — लिखा पाठ तुरंत ख़ाली (अगला लिख सकें), भेजना पीछे; न जाए तो पाठ वापस
+  Future<void> _send() async {
+    final st = AppScope.read(context);
+    final raw = text.text;
+    if (raw.trim().isEmpty) return;
+    final m = maskMessage(raw);
+    text.clear();
+    final e = await st.cloud.send(widget.group, raw);
+    if (!mounted) return;
+    if (e == null) {
+      if (m.phone || m.abuse) toast(context, st.s.t('ch_masked'));
+    } else {
+      if (text.text.isEmpty) text.text = raw;
+      toast(context, st.s.f(e, {'s': st.cloud.secondsToNextMessage()}));
+    }
+    setState(() {});
+  }
+
+  Future<void> _report(ChatMsg m) async {
+    final st = AppScope.read(context);
+    final s = st.s;
+    final ok = await confirm(context, s.t('ch_report_q'), '“${m.text}”', s.t('ch_report'));
+    if (!ok) return;
+    final r = await st.cloud.report(kind: 'message', target: m.uid, gid: widget.group.id, mid: m.id, text: m.text);
+    if (mounted) toast(context, s.t(r ? 'ch_reported' : (st.cloud.lastError ?? 'cl_offline')));
+  }
+
+  void _members() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => MembersSheet(group: widget.group),
+      );
+
+  /// v0.3.4: दूसरों के संदेश — रिकॉर्डिंग शुरू होने पर एक बार सूचना
+  @override
+  Widget build(BuildContext context) => OthersMessagesNotice(child: Builder(builder: _buildScreen));
+
+  Widget _buildScreen(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(widget.group.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(s.f('gr_members_n', {'n': widget.group.members.length}), style: tiny),
+        ]),
+        actions: [IconButton(tooltip: s.t('gr_members'), onPressed: _members, icon: const Icon(Icons.people_alt_rounded))],
+      ),
+      body: Column(children: [
+        Container(
+          width: double.infinity,
+          color: C.card2,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(s.t('s8_ch_rule'), style: tiny),
+        ),
+        Expanded(
+          child: StreamBuilder<List<ChatMsg>>(
+            stream: _stream,
+            builder: (context, snap) {
+              final ms = snap.data;
+              if (ms == null) return snap.hasError ? EmptyNote(s.t(snap.error is CloudError ? cloudErrorKey(snap.error! as CloudError) : 'cl_offline'), icon: Icons.cloud_off_rounded) : const Loading();
+              if (ms.isEmpty) return EmptyNote(s.t('ch_empty_room'), icon: Icons.forum_outlined);
+              return ListView.builder(
+                reverse: true,
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                itemCount: ms.length,
+                itemBuilder: (context, i) => _Bubble(m: ms[i], mine: ms[i].uid == st.cloud.uid, onReport: () => _report(ms[i])),
+              );
+            },
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+            child: Row(children: [
+              Tooltip(
+                message: s.t('ch_voice_soon'),
+                child: IconButton(onPressed: null, icon: const Icon(Icons.mic_none_rounded, color: C.faint), tooltip: s.t('ch_voice_soon')),
+              ),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('chat_field'),
+                  controller: text,
+                  maxLength: 300,
+                  minLines: 1,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: s.t('ch_hint'),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton.filled(
+                key: const ValueKey('chat_send'),
+                style: IconButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg, minimumSize: const Size(48, 48)),
+                onPressed: _send,
+                icon: const Icon(Icons.send_rounded),
+              ),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.m, required this.mine, required this.onReport});
+  final ChatMsg m;
+  final bool mine;
+  final VoidCallback onReport;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final name = m.deletedUser ? s.t('ch_deleted_user') : '@${m.name}';
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: GestureDetector(
+        onLongPress: mine || m.deletedUser ? null : onReport,
+        child: Container(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          decoration: BoxDecoration(
+            color: mine ? C.notesBg : C.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: mine ? const Color(0xFF34421A) : C.line),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (!mine) Text(name, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : C.notes)),
+            Text(m.text, style: const TextStyle(fontSize: 15, height: 1.4)),
+            if (m.at != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: tiny),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class MembersSheet extends StatefulWidget {
+  const MembersSheet({super.key, required this.group});
+  final GroupInfo group;
+  @override
+  State<MembersSheet> createState() => _MembersSheetState();
+}
+
+class _MembersSheetState extends State<MembersSheet> {
+  late Future<List<MemberRow>> _f = AppScope.read(context).cloud.members(widget.group);
+
+  Future<void> _invite() async {
+    final st = AppScope.read(context);
+    final s = st.s;
+    final u = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(s.t('gr_invite')),
+        content: TextField(controller: u, decoration: InputDecoration(prefixText: '@', labelText: s.t('un_label'))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('gr_invite'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final e = await st.cloud.inviteByUsername(widget.group, u.text);
+    if (mounted) toast(context, s.t(e ?? 'gr_invited'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final host = widget.group.host == st.cloud.uid;
+    return SafeArea(
+      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
+        Text(s.t('gr_members'), style: h2),
+        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(child: Text(s.f('gr_code_line', {'c': widget.group.code}), style: const TextStyle(fontWeight: FontWeight.w800, color: C.notes))),
+          if (host) TextButton.icon(onPressed: _invite, icon: const Icon(Icons.person_add_alt_1_rounded), label: Text(s.t('gr_invite'))),
+        ]),
+        const SizedBox(height: 6),
+        FutureBuilder<List<MemberRow>>(
+          future: _f,
+          builder: (context, snap) {
+            if (!snap.hasData) return const Loading();
+            return Column(children: [
+              for (final m in snap.data!)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Stack(children: [
+                    Integrations.avatar(level: m.level, size: 40, animate: false),
+                    Positioned(right: 0, bottom: 0, child: StatusDot(m.online ? C.green : C.faint, size: 11)),
+                  ]),
+                  title: Text('@${m.username}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(s.t(m.online ? 'gr_online' : 'gr_offline'), style: tiny),
+                  trailing: host && m.uid != st.cloud.uid
+                      ? IconButton(
+                          tooltip: s.t('gr_remove'),
+                          icon: const Icon(Icons.person_remove_rounded, color: C.red),
+                          onPressed: () async {
+                            await st.cloud.removeMember(widget.group, m.uid);
+                            setState(() => _f = st.cloud.members(widget.group));
+                          },
+                        )
+                      : null,
+                ),
+            ]);
+          },
+        ),
+        const SizedBox(height: 8),
+        PrimaryButton(
+          label: s.t('gr_leave'),
+          outline: true,
+          icon: Icons.logout_rounded,
+          onPressed: () async {
+            final ok = await confirm(context, s.t('gr_leave_q'), s.t(host ? 'gr_leave_host_b' : 'gr_leave_b'), s.t('gr_leave'));
+            if (!ok) return;
+            await st.cloud.leaveGroup(widget.group);
+            if (context.mounted) Navigator.of(context)..pop()..pop();
+          },
+        ),
+      ]),
+    );
+  }
+}
+
+// ------------------------------------------------------------ मित्र
+
+// v0.3.2: मित्र-सूची, मित्र-पत्रक और साथ-पढ़ाई — friends.dart
+
+// ------------------------------------------------------------ खाता और डेटा मिटाना
+
+class DeleteAccountScreen extends StatefulWidget {
+  const DeleteAccountScreen({super.key});
+  @override
+  State<DeleteAccountScreen> createState() => DeleteAccountScreenState();
+}
+
+class DeleteAccountScreenState extends State<DeleteAccountScreen> {
+  bool understood = false;
+  bool running = false;
+  String? error;
+
+  Future<void> run() async {
+    final st = AppScope.read(context);
+    final s = st.s;
+    final ok = await confirm(context, s.t('del_q'), s.t('del_b'), s.t('delete'));
+    if (!ok || !mounted) return;
+    setState(() {
+      running = true;
+      error = null;
+    });
+    final e = await st.cloud.deleteAccount();
+    if (!mounted) return;
+    if (e != null) {
+      setState(() {
+        running = false;
+        error = e;
+      });
+      return;
+    }
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final online = st.cloud.signedIn;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.t('del_title'))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        Text(s.t(online ? 'del_intro_cloud' : 'del_intro_local'), style: body),
+        const SizedBox(height: 12),
+        Box(
+          color: C.redBg,
+          border: const Color(0xFF3A1F22),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(s.t('del_what'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.redText)),
+            const SizedBox(height: 6),
+            for (final k in [if (online) ...['del_w_profile', 'del_w_progress', 'del_w_board', 'del_w_groups', 'del_w_friends', 'del_w_qa', 'del_w_login'], 'del_w_phone'])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.remove_circle_outline_rounded, size: 16, color: C.redText)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.4))),
+                ]),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        if (online) Text(s.t('del_messages'), style: small),
+        const SizedBox(height: 6),
+        Text(s.t('del_web'), style: tiny),
+        const SizedBox(height: 14),
+        CheckboxListTile(
+          key: const ValueKey('del_understand'),
+          contentPadding: EdgeInsets.zero,
+          value: understood,
+          onChanged: running ? null : (v) => setState(() => understood = v ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(s.t('del_understand'), style: const TextStyle(fontSize: 14.5)),
+        ),
+        if (error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t(error!), style: const TextStyle(color: C.redText))),
+        if (running)
+          Row(children: [
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: C.red)),
+            const SizedBox(width: 12),
+            Text(s.t('del_running'), style: small),
+          ])
+        else
+          FilledButton.icon(
+            key: const ValueKey('del_go'),
+            style: FilledButton.styleFrom(backgroundColor: C.red, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(52)),
+            onPressed: understood ? run : null,
+            icon: const Icon(Icons.delete_forever_rounded),
+            label: Text(s.t('del_title')),
+          ),
+      ]),
+    );
+  }
+}

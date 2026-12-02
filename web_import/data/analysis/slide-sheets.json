@@ -1,0 +1,29 @@
+{
+ "note": "हर webp शीट में 10 स्लाइड ऊपर से नीचे (हर स्लाइड 1280×720)। शीट k की स्लाइड r = y से r*720 तक काटें।",
+ "sipahi": {
+  "slides": 45,
+  "sheets": [
+   "https://static.wixstatic.com/media/0d8e50_e1c979984bb14ee08951daf72041cf58~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_fcc779a93508473e9b04c313e76cb976~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_62102355f582486eb144ca8cb4de5247~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_4a12979c401142bf821b881a347348db~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_8464375517a54c308c9bf8e9b07a4e7f~mv2.webp"
+  ],
+  "pptx_drive_id": "1X-XJDp_WLc5HUMx0dM3-9RAN9Mwa9BhL"
+ },
+ "daroga": {
+  "slides": 82,
+  "sheets": [
+   "https://static.wixstatic.com/media/0d8e50_0997d2c4646e4bda92ad3bf901453dad~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_9c8a2ff228b1467da418905490d1419f~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_e1b8c9899e964528a86dba1d30d97351~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_4b16206f572e45b3a7f33259f44a6345~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_7e783efbc3be460eb2aae50660c30b8a~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_17e33efeef344075a3d0ed6ca15314a2~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_f39ad62b692f415ca379d23c78086ab9~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_8b8eac2278324336a10e44272c90a1d4~mv2.webp",
+   "https://static.wixstatic.com/media/0d8e50_33c32e2104c84e678eaa35fe3752afaa~mv2.webp"
+  ],
+  "pptx_drive_id": "1tM0pg4PGNRtSh53z6buqi6xIZuiz98Dj"
+ }
+}

@@ -1,0 +1,39 @@
+# ===== गोपनीय — कभी GitHub पर नहीं (ये Drive "🔐 सारी Keys" में हैं) =====
+*.jks
+*.keystore
+**/key.properties
+**/google-services*.json
+**/GoogleService-Info.plist
+*.p12
+*.pem
+.env
+.env.*
+
+# ===== build / tools का कचरा =====
+build/
+.dart_tool/
+.gradle/
+**/android/local.properties
+**/android/.kotlin/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/node_modules/
+*.apk
+*.aab
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# ===== tests से अपने-आप बनने वाले screenshots (HANDOVER: `flutter test --update-goldens`) =====
+**/test/goldens/
+**/test/failures/
+
+# ===== सिर्फ़ समीक्षा के चित्र (बड़े, फिर बन सकते हैं) =====
+ux_round2/sheets/
+ux_simplify/before/
+ux_simplify/after/

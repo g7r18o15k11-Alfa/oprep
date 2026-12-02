@@ -1,0 +1,6 @@
+subject_id,chapter_id,topic_id,name_hi,name_en,notes,oneliners,quiz,ncert,q_count
+reasoning,,,सामान्य बुद्धि एवं तर्कशक्ति,General Intelligence & Reasoning,0,0,1,0,60
+general_awareness,,,सामान्य ज्ञान एवं सामान्य जागरूकता,General Knowledge & Awareness,0,0,1,0,40
+maths,,,प्रारंभिक गणित,Elementary Mathematics,0,0,1,0,40
+english,,,अंग्रेज़ी,English,0,0,1,0,20
+hindi,,,हिंदी,Hindi,0,0,1,0,40

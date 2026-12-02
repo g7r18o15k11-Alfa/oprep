@@ -1,0 +1,808 @@
+subject_id,chapter_id,topic_id,name_hi,name_en,notes,oneliners,quiz,ncert,q_count
+history,,,इतिहास,History,0,0,1,0,988
+history,history-anc,,प्राचीन भारत,,0,0,1,0,109
+history,history-anc,history-anc-1,मौर्य काल,,0,0,1,0,17
+history,history-anc,history-anc-2,बौद्ध धर्म,,0,0,1,0,13
+history,history-anc,history-anc-3,सिंधु घाटी सभ्यता,,0,0,1,0,14
+history,history-anc,history-anc-4,गुप्त काल,,0,0,1,0,11
+history,history-anc,history-anc-5,मौर्योत्तर काल,,0,0,1,0,9
+history,history-anc,history-anc-6,जैन धर्म,,0,0,1,0,7
+history,history-anc,history-anc-7,महाजनपद/मगध,,0,0,1,0,7
+history,history-anc,history-anc-8,महाजनपद,,0,0,1,0,5
+history,history-anc,history-anc-9,हर्षवर्धन,,0,0,1,0,5
+history,history-anc,history-anc-10,वैदिक काल,,0,0,1,0,4
+history,history-anc,history-anc-11,प्रागैतिहासिक काल,,0,0,1,0,3
+history,history-anc,history-anc-12,प्राचीन-साहित्य,,0,0,1,0,3
+history,history-anc,history-anc-13,चोल काल,,0,0,1,0,2
+history,history-anc,history-anc-14,इतिहास के स्रोत,,0,0,1,0,1
+history,history-anc,history-anc-15,गुप्त काल-प्रशासन,,0,0,1,0,1
+history,history-anc,history-anc-16,पुरातत्व,,0,0,1,0,1
+history,history-anc,history-anc-17,प्रागैतिहासिक/ताम्रपाषाण,,0,0,1,0,1
+history,history-anc,history-anc-18,प्राचीन भारत-कालक्रम,,0,0,1,0,1
+history,history-anc,history-anc-19,प्राचीन भारत-समाज,,0,0,1,0,1
+history,history-anc,history-anc-20,प्राचीन-मुद्रा,,0,0,1,0,1
+history,history-anc,history-anc-21,संगम काल,,0,0,1,0,1
+history,history-anc,history-anc-22,स्रोत/पुरातत्व,,0,0,1,0,1
+history,history-med,,मध्यकालीन भारत,,0,0,1,0,98
+history,history-med,history-med-1,मुगल काल,,0,0,1,0,33
+history,history-med,history-med-2,दिल्ली सल्तनत,,0,0,1,0,15
+history,history-med,history-med-3,भक्ति आंदोलन,,0,0,1,0,8
+history,history-med,history-med-4,मराठा,,0,0,1,0,7
+history,history-med,history-med-5,विदेशी यात्री,,0,0,1,0,6
+history,history-med,history-med-6,कला-स्थापत्य,,0,0,1,0,5
+history,history-med,history-med-7,पूर्व-मध्यकाल,,0,0,1,0,5
+history,history-med,history-med-8,सिख इतिहास,,0,0,1,0,4
+history,history-med,history-med-9,अरब आक्रमण,,0,0,1,0,2
+history,history-med,history-med-10,मध्यकाल-दक्कन राज्य,,0,0,1,0,2
+history,history-med,history-med-11,मुगलोत्तर राज्य,,0,0,1,0,2
+history,history-med,history-med-12,विजयनगर,,0,0,1,0,2
+history,history-med,history-med-13,विदेशी आक्रमण,,0,0,1,0,2
+history,history-med,history-med-14,सूर वंश,,0,0,1,0,2
+history,history-med,history-med-15,तुर्क आक्रमण,,0,0,1,0,1
+history,history-med,history-med-16,मध्यकाल-क्षेत्रीय राज्य,,0,0,1,0,1
+history,history-med,history-med-17,मुगल प्रशासन,,0,0,1,0,1
+history,history-mod,,आधुनिक भारत व राष्ट्रीय आंदोलन,,0,0,1,0,254
+history,history-mod,history-mod-1,राष्ट्रीय आंदोलन,,1,1,1,0,128
+history,history-mod,history-mod-2,गांधी युग,,0,0,1,0,25
+history,history-mod,history-mod-3,सामाजिक-धार्मिक सुधार,,0,0,1,0,19
+history,history-mod,history-mod-4,1857 विद्रोह,,0,0,1,0,12
+history,history-mod,history-mod-5,ब्रिटिश प्रशासन,,0,0,1,0,10
+history,history-mod,history-mod-6,यूरोपीय आगमन,,0,0,1,0,8
+history,history-mod,history-mod-7,ब्रिटिश विस्तार,,0,0,1,0,7
+history,history-mod,history-mod-8,ब्रिटिश भू-राजस्व,,0,0,1,0,6
+history,history-mod,history-mod-9,संवैधानिक विकास,,0,0,1,0,6
+history,history-mod,history-mod-10,स्वतंत्रोत्तर भारत,,0,0,1,0,6
+history,history-mod,history-mod-11,क्रांतिकारी आंदोलन,,0,0,1,0,4
+history,history-mod,history-mod-12,प्रेस का इतिहास,,0,0,1,0,4
+history,history-mod,history-mod-13,ब्रिटिश नीतियाँ,,0,0,1,0,4
+history,history-mod,history-mod-14,मैसूर,,0,0,1,0,4
+history,history-mod,history-mod-15,सामाजिक सुधार अधिनियम,,0,0,1,0,3
+history,history-mod,history-mod-16,किसान आंदोलन,,0,0,1,0,2
+history,history-mod,history-mod-17,पुस्तकें/रचनाएँ,,0,0,1,0,2
+history,history-mod,history-mod-18,शिक्षा का इतिहास,,0,0,1,0,2
+history,history-mod,history-mod-19,ब्रिटिश काल-रेलवे,,0,0,1,0,1
+history,history-mod,history-mod-20,भारत विभाजन,,0,0,1,0,1
+history,history-world,,विश्व इतिहास,,0,0,1,0,43
+history,history-world,history-world-1,विश्व-फ्रांसीसी क्रांति,,0,0,1,0,6
+history,history-world,history-world-2,विश्व-प्रथम विश्वयुद्ध,,0,0,1,0,4
+history,history-world,history-world-3,विश्व-भौगोलिक खोजें,,0,0,1,0,3
+history,history-world,history-world-4,विश्व-युद्ध,,0,0,1,0,3
+history,history-world,history-world-5,विश्व-इतिहासकार,,0,0,1,0,2
+history,history-world,history-world-6,विश्व-द्वितीय विश्वयुद्ध,,0,0,1,0,2
+history,history-world,history-world-7,विश्व-नाजीवाद,,0,0,1,0,2
+history,history-world,history-world-8,विश्व-मध्यकालीन यूरोप,,0,0,1,0,2
+history,history-world,history-world-9,विश्व-रोम,,0,0,1,0,2
+history,history-world,history-world-10,विश्व-व्यक्तित्व,,0,0,1,0,2
+history,history-world,history-world-11,विश्व-अंतर्राष्ट्रीय संगठन,,0,0,1,0,1
+history,history-world,history-world-12,विश्व-अमेरिकी क्रांति,,0,0,1,0,1
+history,history-world,history-world-13,विश्व-इटली एकीकरण,,0,0,1,0,1
+history,history-world,history-world-14,विश्व-औद्योगिक क्रांति,,0,0,1,0,1
+history,history-world,history-world-15,विश्व-चीन,,0,0,1,0,1
+history,history-world,history-world-16,विश्व-धर्म सुधार,,0,0,1,0,1
+history,history-world,history-world-17,विश्व-पुनर्जागरण,,0,0,1,0,1
+history,history-world,history-world-18,विश्व-प्राचीन,,0,0,1,0,1
+history,history-world,history-world-19,विश्व-प्राचीन सभ्यताएँ,,0,0,1,0,1
+history,history-world,history-world-20,विश्व-यात्री,,0,0,1,0,1
+history,history-world,history-world-21,विश्व-यूनान स्वतंत्रता,,0,0,1,0,1
+history,history-world,history-world-22,विश्व-यूरोप,,0,0,1,0,1
+history,history-world,history-world-23,विश्व-वियतनाम,,0,0,1,0,1
+history,history-world,history-world-24,विश्व-शीतयुद्ध,,0,0,1,0,1
+history,history-world,history-world-25,विश्व-साम्राज्यवाद,,0,0,1,0,1
+geography,,,भूगोल एवं पर्यावरण,Geography & Environment,0,0,1,0,921
+geography,geo-phy,,भौतिक / सामान्य भूगोल,,0,0,1,0,50
+geography,geo-phy,geo-phy-1,समय और देशांतर,,0,0,1,0,7
+geography,geo-phy,geo-phy-2,सौरमंडल/पृथ्वी,,0,0,1,0,8
+geography,geo-phy,geo-phy-3,वायुमंडल,,0,0,1,0,6
+geography,geo-phy,geo-phy-4,भौतिक भूगोल-चट्टानें,,0,0,1,0,5
+geography,geo-phy,geo-phy-5,सौरमंडल,,0,0,1,0,4
+geography,geo-phy,geo-phy-6,जलवायु विज्ञान,,0,0,1,0,2
+geography,geo-phy,geo-phy-7,भौतिक भूगोल-स्थलरूप,,0,0,1,0,2
+geography,geo-phy,geo-phy-8,मृदा,,0,0,1,0,2
+geography,geo-phy,geo-phy-9,खनिज संसाधन,,0,0,1,0,1
+geography,geo-phy,geo-phy-10,जल संसाधन,,0,0,1,0,1
+geography,geo-phy,geo-phy-11,ज्वार-भाटा,,0,0,1,0,1
+geography,geo-phy,geo-phy-12,पृथ्वी,,0,0,1,0,1
+geography,geo-phy,geo-phy-13,भूगोल-ज्वार,,0,0,1,0,1
+geography,geo-phy,geo-phy-14,भूवैज्ञानिक काल,,0,0,1,0,1
+geography,geo-phy,geo-phy-15,भौतिक भूगोल,,0,0,1,0,1
+geography,geo-phy,geo-phy-16,भौतिक भूगोल-अपरदन,,0,0,1,0,1
+geography,geo-phy,geo-phy-17,भौतिक भूगोल-खनिज,,0,0,1,0,1
+geography,geo-phy,geo-phy-18,भौतिक भूगोल-भूजल,,0,0,1,0,1
+geography,geo-phy,geo-phy-19,भौतिक भूगोल-शब्दावली,,0,0,1,0,1
+geography,geo-phy,geo-phy-20,मानचित्र प्रक्षेप,,0,0,1,0,1
+geography,geo-phy,geo-phy-21,मानचित्र/उपकरण,,0,0,1,0,1
+geography,geo-phy,geo-phy-22,मृदा संरक्षण,,0,0,1,0,1
+geography,geo-india,,भारत का भूगोल,,0,0,1,0,259
+geography,geo-india,geo-india-1,भारत-खनिज,,0,0,1,0,24
+geography,geo-india,geo-india-2,भारत-नदियाँ,,0,0,1,0,25
+geography,geo-india,geo-india-3,भारत-पर्वत,,0,0,1,0,19
+geography,geo-india,geo-india-4,भारत-जनगणना,,0,0,1,0,17
+geography,geo-india,geo-india-5,भारत-कृषि,,0,0,1,0,15
+geography,geo-india,geo-india-6,भारत-उद्योग,,0,0,1,0,14
+geography,geo-india,geo-india-7,भारत-परिवहन,,0,0,1,0,13
+geography,geo-india,geo-india-8,भारत-बाँध,,0,0,1,0,13
+geography,geo-india,geo-india-9,भारत-मृदा,,0,0,1,0,10
+geography,geo-india,geo-india-10,भारत-ऊर्जा,,0,0,1,0,9
+geography,geo-india,geo-india-11,भारत-जलवायु,,0,0,1,0,8
+geography,geo-india,geo-india-12,भारत-झीलें,,0,0,1,0,8
+geography,geo-india,geo-india-13,भारत-अक्षांश,,0,0,1,0,7
+geography,geo-india,geo-india-14,भारत-राज्य,,0,0,1,0,6
+geography,geo-india,geo-india-15,भारत-जनजातियाँ,,0,0,1,0,4
+geography,geo-india,geo-india-16,भारत-बंदरगाह,,0,0,1,0,5
+geography,geo-india,geo-india-17,भारत-सीमा,,0,0,1,0,5
+geography,geo-india,geo-india-18,भारत-जलप्रपात,,0,0,1,0,4
+geography,geo-india,geo-india-19,भारत-दर्रे,,0,0,1,0,4
+geography,geo-india,geo-india-20,भारत-द्वीप,,0,0,1,0,4
+geography,geo-india,geo-india-21,भारत-राजधानियाँ,,0,0,1,0,3
+geography,geo-india,geo-india-22,भारत-विस्तार,,0,0,1,0,4
+geography,geo-india,geo-india-23,भारत-वनस्पति,,0,0,1,0,3
+geography,geo-india,geo-india-24,भारत-सिंचाई,,0,0,1,0,3
+geography,geo-india,geo-india-25,बहुउद्देशीय परियोजनाएँ,,0,0,1,0,2
+geography,geo-india,geo-india-26,भारत-आपदा,,0,0,1,0,2
+geography,geo-india,geo-india-27,भारत-उपनाम,,0,0,1,0,2
+geography,geo-india,geo-india-28,भारत-खनिज/उद्योग,,0,0,1,0,1
+geography,geo-india,geo-india-29,भारत-नदी तट के नगर,,0,0,1,0,2
+geography,geo-india,geo-india-30,भारत-पुल,,0,0,1,0,2
+geography,geo-india,geo-india-31,भारत-प्रवासन,,0,0,1,0,1
+geography,geo-india,geo-india-32,भारत-सीमा विवाद,,0,0,1,0,2
+geography,geo-india,geo-india-33,भारत-ऐतिहासिक स्थल,,0,0,1,0,1
+geography,geo-india,geo-india-34,भारत-जनसंख्या,,0,0,1,0,1
+geography,geo-india,geo-india-35,भारत-जलडमरूमध्य,,0,0,1,0,1
+geography,geo-india,geo-india-36,भारत-तटीय नगर,,0,0,1,0,1
+geography,geo-india,geo-india-37,भारत-तटीय मैदान,,0,0,1,0,1
+geography,geo-india,geo-india-38,भारत-तटीय राज्य,,0,0,1,0,1
+geography,geo-india,geo-india-39,भारत-नगर,,0,0,1,0,1
+geography,geo-india,geo-india-40,भारत-नगर उपनाम,,0,0,1,0,1
+geography,geo-india,geo-india-41,भारत-पठार,,0,0,1,0,1
+geography,geo-india,geo-india-42,भारत-पर्यटन,,0,0,1,0,1
+geography,geo-india,geo-india-43,भारत-भूगर्भिक संरचना,,0,0,1,0,1
+geography,geo-india,geo-india-44,भारत-मत्स्य,,0,0,1,0,1
+geography,geo-india,geo-india-45,भारत-मैंग्रोव,,0,0,1,0,1
+geography,geo-india,geo-india-46,भारत-मैदान,,0,0,1,0,1
+geography,geo-india,geo-india-47,भारत-वन,,0,0,1,0,1
+geography,geo-india,geo-india-48,भारत-सड़क,,0,0,1,0,1
+geography,geo-india,geo-india-49,भारत-सिंचाई परियोजना,,0,0,1,0,1
+geography,geo-india,geo-india-50,भारत-हिमनद,,0,0,1,0,1
+geography,geo-world,,विश्व भूगोल,,0,0,1,0,74
+geography,geo-world,geo-world-1,विश्व-राजधानियाँ,,0,0,1,0,11
+geography,geo-world,geo-world-2,विश्व-ज्वालामुखी,,0,0,1,0,6
+geography,geo-world,geo-world-3,विश्व-जलप्रपात,,0,0,1,0,4
+geography,geo-world,geo-world-4,विश्व-देश,,0,0,1,0,4
+geography,geo-world,geo-world-5,विश्व-नगर,,0,0,1,0,2
+geography,geo-world,geo-world-6,विश्व-अक्षांश,,0,0,1,0,3
+geography,geo-world,geo-world-7,विश्व-कृषि,,0,0,1,0,2
+geography,geo-world,geo-world-8,विश्व-पर्वत,,0,0,1,0,3
+geography,geo-world,geo-world-9,विश्व-मरुस्थल,,0,0,1,0,3
+geography,geo-world,geo-world-10,विश्व-आर्थिक क्षेत्र,,0,0,1,0,2
+geography,geo-world,geo-world-11,विश्व-उपनाम,,0,0,1,0,2
+geography,geo-world,geo-world-12,विश्व-खनिज,,0,0,1,0,2
+geography,geo-world,geo-world-13,विश्व-खाड़ियाँ,,0,0,1,0,2
+geography,geo-world,geo-world-14,विश्व-घास स्थल,,0,0,1,0,2
+geography,geo-world,geo-world-15,विश्व-झीलें,,0,0,1,0,2
+geography,geo-world,geo-world-16,विश्व-नदियाँ,,0,0,1,0,2
+geography,geo-world,geo-world-17,विश्व-नहरें,,0,0,1,0,2
+geography,geo-world,geo-world-18,विश्व-परिवहन,,0,0,1,0,2
+geography,geo-world,geo-world-19,विश्व-महाद्वीप,,0,0,1,0,1
+geography,geo-world,geo-world-20,विश्व-वनस्पति,,0,0,1,0,2
+geography,geo-world,geo-world-21,विश्व-स्थानीय पवनें,,0,0,1,0,2
+geography,geo-world,geo-world-22,विश्व-ऊर्जा,,0,0,1,0,1
+geography,geo-world,geo-world-23,विश्व-चक्रवात,,0,0,1,0,1
+geography,geo-world,geo-world-24,विश्व-जलवायु,,0,0,1,0,1
+geography,geo-world,geo-world-25,विश्व-जीव,,0,0,1,0,1
+geography,geo-world,geo-world-26,विश्व-पुराने नाम,,0,0,1,0,1
+geography,geo-world,geo-world-27,विश्व-पुल,,0,0,1,0,1
+geography,geo-world,geo-world-28,विश्व-प्रवाल भित्ति,,0,0,1,0,1
+geography,geo-world,geo-world-29,विश्व-बाँध,,0,0,1,0,1
+geography,geo-world,geo-world-30,विश्व-मत्स्य,,0,0,1,0,1
+geography,geo-world,geo-world-31,विश्व-महासागरीय धाराएँ,,0,0,1,0,1
+geography,geo-world,geo-world-32,विश्व-मानव प्रजातियाँ,,0,0,1,0,1
+geography,geo-world,geo-world-33,विश्व-सागर,,0,0,1,0,1
+geography,geo-world,geo-world-34,विश्व-सीमा रेखाएँ,,0,0,1,0,1
+geography,geo-env,,पर्यावरण एवं पारिस्थितिकी,,0,0,1,0,105
+geography,geo-env,geo-env-1,पारितंत्र,,0,0,1,0,16
+geography,geo-env,geo-env-2,राष्ट्रीय उद्यान,,0,0,1,0,13
+geography,geo-env,geo-env-3,जैव विविधता,,0,0,1,0,8
+geography,geo-env,geo-env-4,ग्रीनहाउस गैस,,0,0,1,0,6
+geography,geo-env,geo-env-5,संस्थान,,0,0,1,0,6
+geography,geo-env,geo-env-6,ओजोन,,0,0,1,0,5
+geography,geo-env,geo-env-7,बाघ आरक्षित क्षेत्र,,0,0,1,0,5
+geography,geo-env,geo-env-8,अंतर्राष्ट्रीय समझौते,,0,0,1,0,4
+geography,geo-env,geo-env-9,जल प्रदूषण,,0,0,1,0,4
+geography,geo-env,geo-env-10,वायु प्रदूषण,,0,0,1,0,4
+geography,geo-env,geo-env-11,अंतर्राष्ट्रीय सम्मेलन,,0,0,1,0,3
+geography,geo-env,geo-env-12,पर्यावरण आंदोलन,,0,0,1,0,3
+geography,geo-env,geo-env-13,वन्यजीव,,0,0,1,0,3
+geography,geo-env,geo-env-14,सतत विकास,,0,0,1,0,3
+geography,geo-env,geo-env-15,अधिनियम,,0,0,1,0,2
+geography,geo-env,geo-env-16,आपदा,,0,0,1,0,2
+geography,geo-env,geo-env-17,आर्द्रभूमि,,0,0,1,0,2
+geography,geo-env,geo-env-18,पक्षी अभयारण्य,,0,0,1,0,2
+geography,geo-env,geo-env-19,संसाधन,,0,0,1,0,2
+geography,geo-env,geo-env-20,अपशिष्ट,,0,0,1,0,1
+geography,geo-env,geo-env-21,जलवायु नीति,,0,0,1,0,1
+geography,geo-env,geo-env-22,जलीय खरपतवार,,0,0,1,0,1
+geography,geo-env,geo-env-23,पुस्तकें,,0,0,1,0,1
+geography,geo-env,geo-env-24,रिपोर्ट,,0,0,1,0,1
+geography,geo-env,geo-env-25,वन नीति,,0,0,1,0,1
+geography,geo-env,geo-env-26,वन्यजीव अभयारण्य,,0,0,1,0,1
+geography,geo-env,geo-env-27,वानिकी,,0,0,1,0,1
+geography,geo-env,geo-env-28,विलुप्त प्रजातियाँ,,0,0,1,0,1
+geography,geo-env,geo-env-29,संरक्षण,,0,0,1,0,1
+geography,geo-env,geo-env-30,सूचकांक,,0,0,1,0,1
+geography,geo-env,geo-env-31,हाथी रिजर्व,,0,0,1,0,1
+polity,,,राजव्यवस्था,Polity,0,0,1,0,645
+polity,polity-const,,"संविधान: निर्माण, अधिकार, कर्तव्य, संशोधन",,0,0,1,0,97
+polity,polity-const,polity-const-1,मौलिक अधिकार,,0,0,1,0,16
+polity,polity-const,polity-const-2,आपातकालीन प्रावधान,,0,0,1,0,9
+polity,polity-const,polity-const-3,अनुसूचियाँ,,0,0,1,0,9
+polity,polity-const,polity-const-4,संविधान संशोधन,,0,0,1,0,9
+polity,polity-const,polity-const-5,केंद्र-राज्य संबंध,,0,0,1,0,8
+polity,polity-const,polity-const-6,संविधान निर्माण,,0,0,1,0,8
+polity,polity-const,polity-const-7,प्रस्तावना,,0,0,1,0,7
+polity,polity-const,polity-const-8,मौलिक कर्तव्य,,0,0,1,0,7
+polity,polity-const,polity-const-9,संविधान की प्रकृति,,0,0,1,0,5
+polity,polity-const,polity-const-10,नागरिकता,,0,0,1,0,3
+polity,polity-const,polity-const-11,नीति निदेशक तत्व,,0,0,1,0,4
+polity,polity-const,polity-const-12,संविधान की संरचना,,0,0,1,0,4
+polity,polity-const,polity-const-13,अनुच्छेद,,0,0,1,0,2
+polity,polity-const,polity-const-14,संविधान के स्रोत,,0,0,1,0,2
+polity,polity-const,polity-const-15,संवैधानिक विकास,,0,0,1,0,2
+polity,polity-const,polity-const-16,केंद्र-राज्य वित्तीय संबंध,,0,0,1,0,1
+polity,polity-const,polity-const-17,विशेष प्रावधान,,0,0,1,0,1
+polity,polity-union,,"संघ सरकार: संसद, कार्यपालिका, न्यायपालिका",,0,0,1,0,111
+polity,polity-union,polity-union-1,कार्यपालिका,,0,0,1,0,43
+polity,polity-union,polity-union-2,संसद,,0,0,1,0,42
+polity,polity-union,polity-union-3,न्यायपालिका,,0,0,1,0,17
+polity,polity-union,polity-union-4,संसदीय समितियाँ,,0,0,1,0,4
+polity,polity-union,polity-union-5,प्रधानमंत्री,,0,0,1,0,2
+polity,polity-union,polity-union-6,मंत्रालय संरचना,,0,0,1,0,1
+polity,polity-union,polity-union-7,वरीयता क्रम,,0,0,1,0,1
+polity,polity-union,polity-union-8,विधायी प्रक्रिया,,0,0,1,0,1
+polity,polity-state,,राज्य सरकार व स्थानीय शासन,,0,0,1,0,43
+polity,polity-state,polity-state-1,पंचायती राज,,0,0,1,0,16
+polity,polity-state,polity-state-2,राज्य कार्यपालिका,,0,0,1,0,12
+polity,polity-state,polity-state-3,राज्य विधानमंडल,,0,0,1,0,9
+polity,polity-state,polity-state-4,राज्यों का गठन,,0,0,1,0,2
+polity,polity-state,polity-state-5,राज्यों का पुनर्गठन,,0,0,1,0,2
+polity,polity-state,polity-state-6,राज्य और संघ क्षेत्र,,0,0,1,0,1
+polity,polity-state,polity-state-7,स्थानीय शासन,,0,0,1,0,1
+polity,polity-bodies,,संवैधानिक/अन्य निकाय व चुनाव,,0,0,1,0,27
+polity,polity-bodies,polity-bodies-1,चुनाव आयोग,,0,0,1,0,7
+polity,polity-bodies,polity-bodies-2,संवैधानिक निकाय,,0,0,1,0,6
+polity,polity-bodies,polity-bodies-3,गैर-संवैधानिक निकाय,,0,0,1,0,5
+polity,polity-bodies,polity-bodies-4,संवैधानिक पद,,0,0,1,0,5
+polity,polity-bodies,polity-bodies-5,चुनाव,,0,0,1,0,2
+polity,polity-bodies,polity-bodies-6,चुनाव सुधार,,0,0,1,0,1
+polity,polity-bodies,polity-bodies-7,पुलिस/सुरक्षा बल,,0,0,1,0,1
+polity,polity-misc,,राजनीतिक सिद्धांत व अन्य,,0,0,1,0,30
+polity,polity-misc,polity-misc-1,लोकतंत्र,,0,0,1,0,9
+polity,polity-misc,polity-misc-2,राजनीतिक विचारक,,0,0,1,0,8
+polity,polity-misc,polity-misc-3,अधिनियम,,0,0,1,0,4
+polity,polity-misc,polity-misc-4,राजनीतिक विचारधारा,,0,0,1,0,3
+polity,polity-misc,polity-misc-5,लोक प्रशासन,,0,0,1,0,3
+polity,polity-misc,polity-misc-6,शासन प्रणाली,,0,0,1,0,1
+polity,polity-misc,polity-misc-7,शासन स्तर,,0,0,1,0,1
+polity,polity-misc,polity-misc-8,सामाजिक अवधारणाएँ,,0,0,1,0,1
+economy,,,अर्थव्यवस्था,Economy,0,0,1,0,243
+economy,economy-1,,अर्थव्यवस्था,,0,0,1,0,135
+economy,economy-1,economy-1-1,बैंकिंग,,0,0,1,0,11
+economy,economy-1,economy-1-2,योजना,,0,0,1,0,10
+economy,economy-1,economy-1-3,मूल अवधारणाएँ,,0,0,1,0,9
+economy,economy-1,economy-1-4,राष्ट्रीय आय,,0,0,1,0,8
+economy,economy-1,economy-1-5,सूचकांक,,0,0,1,0,8
+economy,economy-1,economy-1-6,कृषि क्रांतियाँ,,0,0,1,0,7
+economy,economy-1,economy-1-7,अंतर्राष्ट्रीय संस्थाएँ,,0,0,1,0,6
+economy,economy-1,economy-1-8,अर्थव्यवस्था के क्षेत्र,,0,0,1,0,5
+economy,economy-1,economy-1-9,मुद्रा,,0,0,1,0,5
+economy,economy-1,economy-1-10,संस्थाएँ,,0,0,1,0,5
+economy,economy-1,economy-1-11,आर्थिक सुधार,,0,0,1,0,4
+economy,economy-1,economy-1-12,कर,,0,0,1,0,4
+economy,economy-1,economy-1-13,कृषि,,0,0,1,0,3
+economy,economy-1,economy-1-14,माँग,,0,0,1,0,4
+economy,economy-1,economy-1-15,समष्टि अर्थशास्त्र,,0,0,1,0,4
+economy,economy-1,economy-1-16,भुगतान संतुलन,,0,0,1,0,3
+economy,economy-1,economy-1-17,मुद्रास्फीति,,0,0,1,0,3
+economy,economy-1,economy-1-18,मौद्रिक नीति,,0,0,1,0,3
+economy,economy-1,economy-1-19,योजनाएँ,,0,0,1,0,3
+economy,economy-1,economy-1-20,बजट,,0,0,1,0,2
+economy,economy-1,economy-1-21,बाज़ार संरचना,,0,0,1,0,2
+economy,economy-1,economy-1-22,बौद्धिक संपदा,,0,0,1,0,2
+economy,economy-1,economy-1-23,मुद्रास्फीति/सूचकांक,,0,0,1,0,2
+economy,economy-1,economy-1-24,विदेश व्यापार,,0,0,1,0,2
+economy,economy-1,economy-1-25,सार्वजनिक उपक्रम,,0,0,1,0,2
+economy,economy-1,economy-1-26,अवधारणाएँ,,0,0,1,0,1
+economy,economy-1,economy-1-27,आर्थिक प्रणाली,,0,0,1,0,1
+economy,economy-1,economy-1-28,उत्पादन के साधन,,0,0,1,0,1
+economy,economy-1,economy-1-29,उपभोक्ता अधिकार,,0,0,1,0,1
+economy,economy-1,economy-1-30,औद्योगिक नीति,,0,0,1,0,1
+economy,economy-1,economy-1-31,गरीबी,,0,0,1,0,1
+economy,economy-1,economy-1-32,नियामक,,0,0,1,0,1
+economy,economy-1,economy-1-33,पुस्तकें,,0,0,1,0,1
+economy,economy-1,economy-1-34,पूँजी बाज़ार,,0,0,1,0,1
+economy,economy-1,economy-1-35,पूर्ति,,0,0,1,0,1
+economy,economy-1,economy-1-36,बहुराष्ट्रीय निगम,,0,0,1,0,1
+economy,economy-1,economy-1-37,बेरोजगारी,,0,0,1,0,1
+economy,economy-1,economy-1-38,राजकोषीय नीति,,0,0,1,0,1
+economy,economy-1,economy-1-39,वित्तीय संस्थाएँ,,0,0,1,0,1
+economy,economy-1,economy-1-40,वैश्वीकरण,,0,0,1,0,1
+economy,economy-1,economy-1-41,सहकारिता,,0,0,1,0,1
+economy,economy-1,economy-1-42,सांख्यिकी संस्थाएँ,,0,0,1,0,1
+economy,economy-1,economy-1-43,सामाजिक विकास,,0,0,1,0,1
+physics,,,भौतिक विज्ञान,Physics,0,0,1,0,370
+physics,physics-1,,भौतिक विज्ञान,,0,0,1,0,230
+physics,physics-1,physics-1-1,भौतिक-विद्युत,,0,0,1,0,32
+physics,physics-1,physics-1-2,भौतिक-प्रकाश,,0,0,1,0,23
+physics,physics-1,physics-1-3,भौतिक-मात्रक,,0,0,1,0,18
+physics,physics-1,physics-1-4,भौतिक-खगोल,,0,0,1,0,16
+physics,physics-1,physics-1-5,भौतिक-गति,,0,0,1,0,14
+physics,physics-1,physics-1-6,भौतिक-ऊर्जा,,0,0,1,0,12
+physics,physics-1,physics-1-7,भौतिक-रेडियोधर्मिता,,0,0,1,0,11
+physics,physics-1,physics-1-8,भौतिक-ऊष्मा,,0,0,1,0,10
+physics,physics-1,physics-1-9,भौतिक-ध्वनि,,0,0,1,0,8
+physics,physics-1,physics-1-10,भौतिक-न्यूटन के नियम,,0,0,1,0,8
+physics,physics-1,physics-1-11,भौतिक-उपकरण,,0,0,1,0,6
+physics,physics-1,physics-1-12,भौतिक-गुरुत्वाकर्षण,,0,0,1,0,6
+physics,physics-1,physics-1-13,भौतिक-चुंबकत्व,,0,0,1,0,5
+physics,physics-1,physics-1-14,भौतिक-पदार्थ अवस्था,,0,0,1,0,5
+physics,physics-1,physics-1-15,भौतिक-अर्धचालक,,0,0,1,0,4
+physics,physics-1,physics-1-16,भौतिक-परमाणु,,0,0,1,0,4
+physics,physics-1,physics-1-17,भौतिक-घनत्व,,0,0,1,0,2
+physics,physics-1,physics-1-18,भौतिक-प्रत्यास्थता,,0,0,1,0,3
+physics,physics-1,physics-1-19,भौतिक-प्लवन,,0,0,1,0,3
+physics,physics-1,physics-1-20,भौतिक-राशियाँ,,0,0,1,0,3
+physics,physics-1,physics-1-21,भौतिक-इलेक्ट्रॉनिक्स,,0,0,1,0,2
+physics,physics-1,physics-1-22,भौतिक-ऊष्मागतिकी,,0,0,1,0,2
+physics,physics-1,physics-1-23,भौतिक-जड़त्व,,0,0,1,0,2
+physics,physics-1,physics-1-24,भौतिक-तरंग,,0,0,1,0,2
+physics,physics-1,physics-1-25,भौतिक-द्रव,,0,0,1,0,2
+physics,physics-1,physics-1-26,भौतिक-नाभिकीय,,0,0,1,0,2
+physics,physics-1,physics-1-27,भौतिक-पृष्ठ तनाव,,0,0,1,0,2
+physics,physics-1,physics-1-28,भौतिक-प्रकाश विद्युत,,0,0,1,0,2
+physics,physics-1,physics-1-29,भौतिक-प्रकाशिकी,,0,0,1,0,2
+physics,physics-1,physics-1-30,भौतिक-प्रत्यावर्ती धारा,,0,0,1,0,2
+physics,physics-1,physics-1-31,भौतिक-बल,,0,0,1,0,2
+physics,physics-1,physics-1-32,भौतिक-विद्युत चुंबकीय तरंग,,0,0,1,0,2
+physics,physics-1,physics-1-33,भौतिक-संवेग,,0,0,1,0,2
+physics,physics-1,physics-1-34,भौतिक-अतितरलता,,0,0,1,0,1
+physics,physics-1,physics-1-35,भौतिक-कंपन,,0,0,1,0,1
+physics,physics-1,physics-1-36,भौतिक-केशिकत्व,,0,0,1,0,1
+physics,physics-1,physics-1-37,भौतिक-गैस,,0,0,1,0,1
+physics,physics-1,physics-1-38,भौतिक-डॉप्लर,,0,0,1,0,1
+physics,physics-1,physics-1-39,भौतिक-दाब,,0,0,1,0,1
+physics,physics-1,physics-1-40,भौतिक-पदार्थ,,0,0,1,0,1
+physics,physics-1,physics-1-41,भौतिक-परमाणु संरचना,,0,0,1,0,1
+physics,physics-1,physics-1-42,भौतिक-मशीन,,0,0,1,0,1
+physics,physics-1,physics-1-43,भौतिक-मापन,,0,0,1,0,1
+physics,physics-1,physics-1-44,भौतिक-संरक्षण नियम,,0,0,1,0,1
+chemistry,,,रसायन विज्ञान,Chemistry,0,0,1,0,261
+chemistry,chemistry-1,,रसायन विज्ञान,,0,0,1,0,167
+chemistry,chemistry-1,chemistry-1-1,रसायन-अम्ल,,0,0,1,0,10
+chemistry,chemistry-1,chemistry-1-2,रसायन-परमाणु संरचना,,0,0,1,0,12
+chemistry,chemistry-1,chemistry-1-3,रसायन-धातु,,0,0,1,0,10
+chemistry,chemistry-1,chemistry-1-4,रसायन-लवण,,0,0,1,0,10
+chemistry,chemistry-1,chemistry-1-5,रसायन-आवर्त सारणी,,0,0,1,0,9
+chemistry,chemistry-1,chemistry-1-6,रसायन-अभिक्रियाएँ,,0,0,1,0,6
+chemistry,chemistry-1,chemistry-1-7,रसायन-कार्बनिक,,0,0,1,0,6
+chemistry,chemistry-1,chemistry-1-8,रसायन-जल,,0,0,1,0,5
+chemistry,chemistry-1,chemistry-1-9,रसायन-मोल अवधारणा,,0,0,1,0,5
+chemistry,chemistry-1,chemistry-1-10,रसायन-खनिज,,0,0,1,0,4
+chemistry,chemistry-1,chemistry-1-11,रसायन-गैसें,,0,0,1,0,4
+chemistry,chemistry-1,chemistry-1-12,रसायन-तत्व,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-13,रसायन-दैनिक जीवन,,0,0,1,0,4
+chemistry,chemistry-1,chemistry-1-14,रसायन-संयोजकता,,0,0,1,0,4
+chemistry,chemistry-1,chemistry-1-15,रसायन-सूत्र,,0,0,1,0,4
+chemistry,chemistry-1,chemistry-1-16,रसायन-ईंधन,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-17,रसायन-ऑक्सीकरण अंक,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-18,रसायन-काँच,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-19,रसायन-कार्बन,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-20,रसायन-कोलॉइड,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-21,रसायन-परिवर्तन,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-22,रसायन-बहुलक,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-23,रसायन-मिश्रधातु,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-24,रसायन-यौगिक,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-25,रसायन-रासायनिक बंध,,0,0,1,0,3
+chemistry,chemistry-1,chemistry-1-26,रसायन-pH,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-27,रसायन-उर्वरक,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-28,रसायन-औद्योगिक प्रक्रम,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-29,रसायन-औषधि,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-30,रसायन-धातुकर्म,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-31,रसायन-रासायनिक बलगतिकी,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-32,रसायन-विद्युत अपघट्य,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-33,रसायन-संरचना,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-34,रसायन-साबुन,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-35,रसायन-हाइड्रोजनीकरण,,0,0,1,0,2
+chemistry,chemistry-1,chemistry-1-36,रसायन-उत्प्रेरक,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-37,रसायन-ऑक्साइड,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-38,रसायन-कार्बोहाइड्रेट,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-39,रसायन-ज्वाला परीक्षण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-40,रसायन-ठोस,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-41,रसायन-तत्व प्रतीक,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-42,रसायन-थर्माइट,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-43,रसायन-धातु/अधातु,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-44,रसायन-नैनो,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-45,रसायन-पदार्थ,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-46,रसायन-परमाणु,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-47,रसायन-परीक्षण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-48,रसायन-पृथक्करण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-49,रसायन-भारी जल,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-50,रसायन-मिश्रण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-51,रसायन-रजत लवण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-52,रसायन-रेडॉक्स,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-53,रसायन-संक्षारण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-54,रसायन-सक्रियता श्रेणी,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-55,रसायन-समीकरण,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-56,रसायन-साम्य,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-57,रसायन-सूचक,,0,0,1,0,1
+chemistry,chemistry-1,chemistry-1-58,रसायन-सेल,,0,0,1,0,1
+bio,,,जीव विज्ञान,Biology,0,0,1,0,435
+bio,bio-1,,जीव विज्ञान,,0,0,1,0,239
+bio,bio-1,bio-1-1,जीव-वनस्पति,,0,0,1,0,33
+bio,bio-1,bio-1-2,जीव-रोग,,0,0,1,0,25
+bio,bio-1,bio-1-3,जीव-पोषण,,0,0,1,0,21
+bio,bio-1,bio-1-4,जीव-पाचन तंत्र,,0,0,1,0,17
+bio,bio-1,bio-1-5,जीव-कोशिका,,0,0,1,0,14
+bio,bio-1,bio-1-6,जीव-सूक्ष्मजीव,,0,0,1,0,13
+bio,bio-1,bio-1-7,जीव-जनन,,0,0,1,0,10
+bio,bio-1,bio-1-8,जीव-हार्मोन,,0,0,1,0,8
+bio,bio-1,bio-1-9,जीव-मानव नेत्र,,0,0,1,0,8
+bio,bio-1,bio-1-10,जीव-रक्त,,0,0,1,0,8
+bio,bio-1,bio-1-11,जीव-रक्त परिसंचरण,,0,0,1,0,8
+bio,bio-1,bio-1-12,जीव-विकास,,0,0,1,0,8
+bio,bio-1,bio-1-13,जीव-आनुवंशिकी,,0,0,1,0,7
+bio,bio-1,bio-1-14,जीव-जंतु,,0,0,1,0,6
+bio,bio-1,bio-1-15,जीव-मानव शरीर,,0,0,1,0,6
+bio,bio-1,bio-1-16,जीव-औषधि,,0,0,1,0,6
+bio,bio-1,bio-1-17,जीव-तंत्रिका तंत्र,,0,0,1,0,6
+bio,bio-1,bio-1-18,जीव-वर्गीकरण,,0,0,1,0,6
+bio,bio-1,bio-1-19,जीव-प्रकाश संश्लेषण,,0,0,1,0,4
+bio,bio-1,bio-1-20,जीव-शाखाएँ,,0,0,1,0,3
+bio,bio-1,bio-1-21,जीव-कंकाल,,0,0,1,0,3
+bio,bio-1,bio-1-22,जीव-रक्त समूह,,0,0,1,0,3
+bio,bio-1,bio-1-23,जीव-ऊतक,,0,0,1,0,2
+bio,bio-1,bio-1-24,जीव-श्वसन,,0,0,1,0,2
+bio,bio-1,bio-1-25,जीव-स्वास्थ्य,,0,0,1,0,2
+bio,bio-1,bio-1-26,जीव-उत्सर्जन,,0,0,1,0,1
+bio,bio-1,bio-1-27,जीव-ग्रंथियाँ,,0,0,1,0,1
+bio,bio-1,bio-1-28,जीव-जंतु वर्गीकरण,,0,0,1,0,1
+bio,bio-1,bio-1-29,जीव-जल का महत्व,,0,0,1,0,1
+bio,bio-1,bio-1-30,जीव-नक्षत्र?,,0,0,1,0,1
+bio,bio-1,bio-1-31,जीव-पोषण प्रकार,,0,0,1,0,1
+bio,bio-1,bio-1-32,जीव-प्रतिरक्षा,,0,0,1,0,1
+bio,bio-1,bio-1-33,जीव-मानव विकास,,0,0,1,0,1
+bio,bio-1,bio-1-34,जीव-रेशम कीट,,0,0,1,0,1
+bio,bio-1,bio-1-35,जीव-संवेदी अंग,,0,0,1,0,1
+general_science,,,सामान्य विज्ञान व विज्ञान-तकनीक,General Science & Sci-Tech,0,0,1,0,71
+general_science,gs-1,,विज्ञान-तकनीक व अन्य विज्ञान,,0,0,1,0,69
+general_science,gs-1,gs-1-1,ऊर्जा,,0,0,1,0,9
+general_science,gs-1,gs-1-2,अंतरिक्ष,,0,0,1,0,9
+general_science,gs-1,gs-1-3,रक्षा तकनीक,,0,0,1,0,7
+general_science,gs-1,gs-1-4,जैव प्रौद्योगिकी,,0,0,1,0,6
+general_science,gs-1,gs-1-5,पशुपालन,,0,0,1,0,6
+general_science,gs-1,gs-1-6,आविष्कार,,0,0,1,0,5
+general_science,gs-1,gs-1-7,कृषि,,0,0,1,0,5
+general_science,gs-1,gs-1-8,खाद्य विज्ञान,,0,0,1,0,5
+general_science,gs-1,gs-1-9,परमाणु ऊर्जा,,0,0,1,0,5
+general_science,gs-1,gs-1-10,वैज्ञानिक,,0,0,1,0,5
+general_science,gs-1,gs-1-11,पर्यावरण-ओजोन,,0,0,1,0,2
+general_science,gs-1,gs-1-12,कृषि संस्थान,,0,0,1,0,1
+general_science,gs-1,gs-1-13,खाद्य प्रौद्योगिकी,,0,0,1,0,1
+general_science,gs-1,gs-1-14,दैनिक विज्ञान,,0,0,1,0,1
+general_science,gs-1,gs-1-15,संक्षिप्ताक्षर,,0,0,1,0,1
+general_science,gs-1,gs-1-16,संस्थान,,0,0,1,0,1
+bihar_gk,,,बिहार सामान्य ज्ञान,Bihar GK,0,0,1,0,96
+bihar_gk,bihar-1,,बिहार सामान्य ज्ञान,,0,0,1,0,65
+bihar_gk,bihar-1,bihar-1-1,आधुनिक बिहार,,0,0,1,0,11
+bihar_gk,bihar-1,bihar-1-2,बिहार-जनगणना,,0,0,1,0,6
+bihar_gk,bihar-1,bihar-1-3,बिहार-पर्यटन,,0,0,1,0,4
+bihar_gk,bihar-1,bihar-1-4,बिहार-अभयारण्य,,0,0,1,0,3
+bihar_gk,bihar-1,bihar-1-5,बिहार-जिले,,0,0,1,0,3
+bihar_gk,bihar-1,bihar-1-6,बिहार-नदियाँ,,0,0,1,0,3
+bihar_gk,bihar-1,bihar-1-7,बिहार-राजनीति,,0,0,1,0,3
+bihar_gk,bihar-1,bihar-1-8,बिहार-अर्थव्यवस्था,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-9,बिहार-कृषि,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-10,बिहार-खनिज,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-11,बिहार-झीलें,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-12,बिहार-पदधारी,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-13,बिहार-पुल,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-14,बिहार-समसामयिकी,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-15,बिहार-साहित्यकार,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-16,बिहार-सीमा,,0,0,1,0,2
+bihar_gk,bihar-1,bihar-1-17,बिहार-उद्योग,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-18,बिहार-ऊर्जा,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-19,बिहार-चित्रकला,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-20,बिहार-जलप्रपात,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-21,बिहार-नगर,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-22,बिहार-प्रशासन,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-23,बिहार-भौगोलिक स्थिति,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-24,बिहार-मैदान,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-25,बिहार-राजभाषा,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-26,बिहार-लोक नृत्य,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-27,बिहार-वन,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-28,बिहार-संसद,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-29,बिहार-संस्थाएँ,,0,0,1,0,1
+bihar_gk,bihar-1,bihar-1-30,बिहार-संस्थान,,0,0,1,0,1
+current_affairs,,,समसामयिकी,Current Affairs,0,0,1,0,716
+current_affairs,ca-1,,समसामयिकी,,0,0,1,0,288
+current_affairs,ca-1,ca-1-1,पुरस्कार,,0,0,1,0,45
+current_affairs,ca-1,ca-1-2,पदधारी,,0,0,1,0,23
+current_affairs,ca-1,ca-1-3,अंतरिक्ष,,0,0,1,0,18
+current_affairs,ca-1,ca-1-4,पुस्तकें,,0,0,1,0,18
+current_affairs,ca-1,ca-1-5,योजनाएँ,,0,0,1,0,18
+current_affairs,ca-1,ca-1-6,रक्षा,,0,0,1,0,18
+current_affairs,ca-1,ca-1-7,ऐप/पोर्टल,,0,0,1,0,13
+current_affairs,ca-1,ca-1-8,सम्मेलन,,0,0,1,0,11
+current_affairs,ca-1,ca-1-9,अंतर्राष्ट्रीय,,0,0,1,0,9
+current_affairs,ca-1,ca-1-10,विज्ञान-तकनीक,,0,0,1,0,8
+current_affairs,ca-1,ca-1-11,अर्थव्यवस्था,,0,0,1,0,7
+current_affairs,ca-1,ca-1-12,घटनाएँ,,0,0,1,0,4
+current_affairs,ca-1,ca-1-13,रक्षा अभ्यास,,0,0,1,0,6
+current_affairs,ca-1,ca-1-14,व्यक्तित्व,,0,0,1,0,6
+current_affairs,ca-1,ca-1-15,निधन,,0,0,1,0,4
+current_affairs,ca-1,ca-1-16,पर्यावरण,,0,0,1,0,5
+current_affairs,ca-1,ca-1-17,रेलवे,,0,0,1,0,5
+current_affairs,ca-1,ca-1-18,उत्सव,,0,0,1,0,4
+current_affairs,ca-1,ca-1-19,राजनीति,,0,0,1,0,3
+current_affairs,ca-1,ca-1-20,अंतर्राष्ट्रीय घटनाएँ,,0,0,1,0,3
+current_affairs,ca-1,ca-1-21,कृषि,,0,0,1,0,3
+current_affairs,ca-1,ca-1-22,दिवस-थीम,,0,0,1,0,3
+current_affairs,ca-1,ca-1-23,बैंकिंग,,0,0,1,0,3
+current_affairs,ca-1,ca-1-24,मनोरंजन,,0,0,1,0,2
+current_affairs,ca-1,ca-1-25,सूचकांक,,0,0,1,0,3
+current_affairs,ca-1,ca-1-26,स्वास्थ्य,,0,0,1,0,3
+current_affairs,ca-1,ca-1-27,GI टैग,,0,0,1,0,2
+current_affairs,ca-1,ca-1-28,अंतर्राष्ट्रीय संगठन,,0,0,1,0,2
+current_affairs,ca-1,ca-1-29,अंतर्राष्ट्रीय संबंध,,0,0,1,0,2
+current_affairs,ca-1,ca-1-30,ऊर्जा,,0,0,1,0,2
+current_affairs,ca-1,ca-1-31,कंपनियाँ,,0,0,1,0,1
+current_affairs,ca-1,ca-1-32,चुनाव,,0,0,1,0,2
+current_affairs,ca-1,ca-1-33,तकनीक,,0,0,1,0,2
+current_affairs,ca-1,ca-1-34,नाम परिवर्तन,,0,0,1,0,2
+current_affairs,ca-1,ca-1-35,विज्ञान,,0,0,1,0,2
+current_affairs,ca-1,ca-1-36,विधेयक,,0,0,1,0,2
+current_affairs,ca-1,ca-1-37,विविध,,0,0,1,0,2
+current_affairs,ca-1,ca-1-38,शिक्षा,,0,0,1,0,2
+current_affairs,ca-1,ca-1-39,समितियाँ,,0,0,1,0,1
+current_affairs,ca-1,ca-1-40,अंतर्राष्ट्रीय वर्ष,,0,0,1,0,1
+current_affairs,ca-1,ca-1-41,अंतर्राष्ट्रीय व्यक्ति,,0,0,1,0,1
+current_affairs,ca-1,ca-1-42,अभियान,,0,0,1,0,1
+current_affairs,ca-1,ca-1-43,आपदा,,0,0,1,0,1
+current_affairs,ca-1,ca-1-44,आयोग,,0,0,1,0,1
+current_affairs,ca-1,ca-1-45,उद्योग,,0,0,1,0,1
+current_affairs,ca-1,ca-1-46,खगोल,,0,0,1,0,1
+current_affairs,ca-1,ca-1-47,खेल,,0,0,1,0,1
+current_affairs,ca-1,ca-1-48,घोटाले,,0,0,1,0,1
+current_affairs,ca-1,ca-1-49,जयंती,,0,0,1,0,1
+current_affairs,ca-1,ca-1-50,दिवस,,0,0,1,0,1
+current_affairs,ca-1,ca-1-51,परिवहन,,0,0,1,0,1
+current_affairs,ca-1,ca-1-52,पर्वतारोहण,,0,0,1,0,1
+current_affairs,ca-1,ca-1-53,पुलिस/रक्षा,,0,0,1,0,1
+current_affairs,ca-1,ca-1-54,भारत-बांग्लादेश,,0,0,1,0,1
+current_affairs,ca-1,ca-1-55,योजनाएँ/कार्यक्रम,,0,0,1,0,1
+current_affairs,ca-1,ca-1-56,रामसर स्थल,,0,0,1,0,1
+current_affairs,ca-1,ca-1-57,रिकॉर्ड,,0,0,1,0,1
+current_affairs,ca-1,ca-1-58,व्यक्तित्व/स्मृति,,0,0,1,0,1
+maths,,,गणित,Mathematics,0,0,1,0,360
+maths,maths-1,,गणित,,0,0,1,0,198
+maths,maths-1,maths-1-1,संख्या पद्धति,,0,0,1,0,25
+maths,maths-1,maths-1-2,क्षेत्रमिति,,0,0,1,0,22
+maths,maths-1,maths-1-3,लाभ-हानि,,0,0,1,0,18
+maths,maths-1,maths-1-4,बीजगणित,,0,0,1,0,15
+maths,maths-1,maths-1-5,त्रिकोणमिति,,0,0,1,0,11
+maths,maths-1,maths-1-6,रेखागणित,,0,0,1,0,11
+maths,maths-1,maths-1-7,औसत,,0,0,1,0,10
+maths,maths-1,maths-1-8,चक्रवृद्धि ब्याज,,0,0,1,0,10
+maths,maths-1,maths-1-9,प्रतिशत,,0,0,1,0,7
+maths,maths-1,maths-1-10,अनुपात,,0,0,1,0,6
+maths,maths-1,maths-1-11,श्रेणी,,0,0,1,0,6
+maths,maths-1,maths-1-12,भिन्न,,0,0,1,0,5
+maths,maths-1,maths-1-13,"समय, चाल, दूरी",,0,0,1,0,5
+maths,maths-1,maths-1-14,आयु संबंधी,,0,0,1,0,4
+maths,maths-1,maths-1-15,प्रायिकता,,0,0,1,0,4
+maths,maths-1,maths-1-16,समीकरण,,0,0,1,0,4
+maths,maths-1,maths-1-17,साधारण ब्याज,,0,0,1,0,4
+maths,maths-1,maths-1-18,LCM,,0,0,1,0,3
+maths,maths-1,maths-1-19,घातांक,,0,0,1,0,3
+maths,maths-1,maths-1-20,समय और कार्य,,0,0,1,0,3
+maths,maths-1,maths-1-21,सरलीकरण,,0,0,1,0,3
+maths,maths-1,maths-1-22,सांख्यिकी,,0,0,1,0,3
+maths,maths-1,maths-1-23,स्टॉक/शेयर,,0,0,1,0,3
+maths,maths-1,maths-1-24,असमिकाएँ,,0,0,1,0,2
+maths,maths-1,maths-1-25,करणी,,0,0,1,0,2
+maths,maths-1,maths-1-26,गणितज्ञ,,0,0,1,0,1
+maths,maths-1,maths-1-27,क्रमचय-संचय,,0,0,1,0,1
+maths,maths-1,maths-1-28,घनमूल,,0,0,1,0,1
+maths,maths-1,maths-1-29,नल और टंकी,,0,0,1,0,1
+maths,maths-1,maths-1-30,निर्देशांक ज्यामिति,,0,0,1,0,1
+maths,maths-1,maths-1-31,मापन,,0,0,1,0,1
+maths,maths-1,maths-1-32,मिश्रण,,0,0,1,0,1
+maths,maths-1,maths-1-33,वर्ग,,0,0,1,0,1
+maths,maths-1,maths-1-34,साझेदारी,,0,0,1,0,1
+reasoning,,,मानसिक क्षमता / तर्कशक्ति,Reasoning / Mental Ability,0,0,1,0,273
+reasoning,reasoning-1,,मानसिक क्षमता,,0,0,1,0,154
+reasoning,reasoning-1,reasoning-1-1,कोडिंग-डिकोडिंग,,0,0,1,0,20
+reasoning,reasoning-1,reasoning-1-2,श्रृंखला,,0,0,1,0,17
+reasoning,reasoning-1,reasoning-1-3,विलुप्त संख्या,,0,0,1,0,11
+reasoning,reasoning-1,reasoning-1-4,रक्त संबंध,,0,0,1,0,10
+reasoning,reasoning-1,reasoning-1-5,वर्गीकरण,,0,0,1,0,10
+reasoning,reasoning-1,reasoning-1-6,सादृश्यता,,0,0,1,0,10
+reasoning,reasoning-1,reasoning-1-7,आकृति श्रृंखला,,0,0,1,0,7
+reasoning,reasoning-1,reasoning-1-8,कैलेंडर,,0,0,1,0,6
+reasoning,reasoning-1,reasoning-1-9,दिशा ज्ञान,,0,0,1,0,6
+reasoning,reasoning-1,reasoning-1-10,घन/पासा,,0,0,1,0,5
+reasoning,reasoning-1,reasoning-1-11,क्रम व्यवस्था,,0,0,1,0,4
+reasoning,reasoning-1,reasoning-1-12,गणितीय संक्रियाएँ,,0,0,1,0,4
+reasoning,reasoning-1,reasoning-1-13,तार्किक क्रम,,0,0,1,0,4
+reasoning,reasoning-1,reasoning-1-14,अक्षर श्रृंखला,,0,0,1,0,3
+reasoning,reasoning-1,reasoning-1-15,आकृति गणना,,0,0,1,0,3
+reasoning,reasoning-1,reasoning-1-16,आकृति वर्गीकरण,,0,0,1,0,3
+reasoning,reasoning-1,reasoning-1-17,घन,,0,0,1,0,3
+reasoning,reasoning-1,reasoning-1-18,आकृति सादृश्यता,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-19,कागज मोड़ना/काटना,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-20,गणना,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-21,तुलना,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-22,तुलना/आयु,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-23,दर्पण/घड़ी,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-24,विलुप्त अक्षर,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-25,संख्या गणना,,0,0,1,0,2
+reasoning,reasoning-1,reasoning-1-26,अंतर्निहित आकृति,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-27,आकृति पूर्ति,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-28,कथन-निष्कर्ष,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-29,कागज मोड़ना,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-30,घड़ी,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-31,घड़ी/दिशा,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-32,घड़ी/समय,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-33,दिशा-दूरी,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-34,वेन आरेख,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-35,शब्दकोश क्रम,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-36,श्रेणी/अनुक्रम,,0,0,1,0,1
+reasoning,reasoning-1,reasoning-1-37,संख्या श्रृंखला,,0,0,1,0,1
+hindi,,,हिंदी,Hindi,0,0,1,0,27
+hindi,hindi-1,,हिंदी व्याकरण,,0,0,1,0,27
+hindi,hindi-1,hindi-1-1,कारक,,0,0,1,0,4
+hindi,hindi-1,hindi-1-2,मुहावरे,,0,0,1,0,3
+hindi,hindi-1,hindi-1-3,वाक्यांश के लिए एक शब्द,,0,0,1,0,3
+hindi,hindi-1,hindi-1-4,समास,,0,0,1,0,3
+hindi,hindi-1,hindi-1-5,पर्यायवाची,,0,0,1,0,2
+hindi,hindi-1,hindi-1-6,युग्म शब्द,,0,0,1,0,2
+hindi,hindi-1,hindi-1-7,लिंग,,0,0,1,0,2
+hindi,hindi-1,hindi-1-8,काव्य-शब्दार्थ,,0,0,1,0,1
+hindi,hindi-1,hindi-1-9,क्रिया/अर्थ,,0,0,1,0,1
+hindi,hindi-1,hindi-1-10,मुहावरे/लोकोक्तियाँ,,0,0,1,0,1
+hindi,hindi-1,hindi-1-11,वचन,,0,0,1,0,1
+hindi,hindi-1,hindi-1-12,वर्तनी,,0,0,1,0,1
+hindi,hindi-1,hindi-1-13,वाक्य भेद,,0,0,1,0,1
+hindi,hindi-1,hindi-1-14,वाक्य शुद्धि,,0,0,1,0,1
+hindi,hindi-1,hindi-1-15,संधि,,0,0,1,0,1
+english,,,अंग्रेज़ी,English,0,0,1,0,23
+english,english-1,,English Grammar,,0,0,1,0,23
+english,english-1,english-1-1,Idioms/Phrases,,0,0,1,0,4
+english,english-1,english-1-2,One word substitution,,0,0,1,0,3
+english,english-1,english-1-3,Voice,,0,0,1,0,3
+english,english-1,english-1-4,Antonym,,0,0,1,0,2
+english,english-1,english-1-5,Fill in the blanks,,0,0,1,0,2
+english,english-1,english-1-6,Narration,,0,0,1,0,2
+english,english-1,english-1-7,Synonym,,0,0,1,0,2
+english,english-1,english-1-8,Conditional,,0,0,1,0,1
+english,english-1,english-1-9,Error detection,,0,0,1,0,1
+english,english-1,english-1-10,Preposition,,0,0,1,0,1
+english,english-1,english-1-11,Tense,,0,0,1,0,1
+english,english-1,english-1-12,Translation,,0,0,1,0,1
+misc,,,"विविध (स्थैतिक GK, खेल, कला-संस्कृति, कंप्यूटर, मोटर वाहन अधिनियम)",Miscellaneous,0,0,1,0,414
+misc,misc-static,,स्थैतिक सामान्य ज्ञान (विविध),,0,0,1,0,141
+misc,misc-static,misc-static-1,महत्वपूर्ण दिवस,,0,0,1,0,30
+misc,misc-static,misc-static-2,अंतर्राष्ट्रीय संगठन,,0,0,1,0,25
+misc,misc-static,misc-static-3,राष्ट्रीय प्रतीक,,0,0,1,0,12
+misc,misc-static,misc-static-4,समाजशास्त्र,,0,0,1,0,14
+misc,misc-static,misc-static-5,विश्व-मुद्राएँ,,0,0,1,0,9
+misc,misc-static,misc-static-6,रक्षा,,0,0,1,0,7
+misc,misc-static,misc-static-7,पुरस्कार,,0,0,1,0,5
+misc,misc-static,misc-static-8,संक्षिप्ताक्षर,,0,0,1,0,4
+misc,misc-static,misc-static-9,राष्ट्रीय प्रतीक (विश्व),,0,0,1,0,2
+misc,misc-static,misc-static-10,विश्व रिकॉर्ड,,0,0,1,0,2
+misc,misc-static,misc-static-11,संस्थान,,0,0,1,0,4
+misc,misc-static,misc-static-12,विश्व-संसद,,0,0,1,0,3
+misc,misc-static,misc-static-13,उपनाम,,0,0,1,0,1
+misc,misc-static,misc-static-14,धर्म-ग्रंथ,,0,0,1,0,1
+misc,misc-static,misc-static-15,संगठन,,0,0,1,0,2
+misc,misc-static,misc-static-16,आयोग,,0,0,1,0,1
+misc,misc-static,misc-static-17,आविष्कार,,0,0,1,0,1
+misc,misc-static,misc-static-18,उद्धरण,,0,0,1,0,1
+misc,misc-static,misc-static-19,खेल सामग्री,,0,0,1,0,1
+misc,misc-static,misc-static-20,डाक क्षेत्र,,0,0,1,0,1
+misc,misc-static,misc-static-21,धर्म-त्योहार,,0,0,1,0,1
+misc,misc-static,misc-static-22,धर्म-स्थल,,0,0,1,0,1
+misc,misc-static,misc-static-23,पर्यटन स्थल,,0,0,1,0,1
+misc,misc-static,misc-static-24,पर्वतारोहण,,0,0,1,0,1
+misc,misc-static,misc-static-25,पुस्तकें,,0,0,1,0,1
+misc,misc-static,misc-static-26,राज्य दिवस,,0,0,1,0,1
+misc,misc-static,misc-static-27,राष्ट्रीय अवकाश,,0,0,1,0,1
+misc,misc-static,misc-static-28,राष्ट्रीय समारोह,,0,0,1,0,1
+misc,misc-static,misc-static-29,रेलवे,,0,0,1,0,1
+misc,misc-static,misc-static-30,लिपियाँ,,0,0,1,0,1
+misc,misc-static,misc-static-31,विश्व-स्थल,,0,0,1,0,1
+misc,misc-static,misc-static-32,संग्रहालय,,0,0,1,0,1
+misc,misc-static,misc-static-33,संस्थाएँ,,0,0,1,0,1
+misc,misc-static,misc-static-34,सिनेमा,,0,0,1,0,1
+misc,misc-static,misc-static-35,सुमेलन,,0,0,1,0,1
+misc,misc-sports,,खेल,,0,0,1,0,101
+misc,misc-sports,misc-sports-1,ओलंपिक,,0,0,1,0,11
+misc,misc-sports,misc-sports-2,क्रिकेट,,0,0,1,0,10
+misc,misc-sports,misc-sports-3,टेनिस,,0,0,1,0,9
+misc,misc-sports,misc-sports-4,कप/ट्रॉफी,,0,0,1,0,8
+misc,misc-sports,misc-sports-5,खेल शब्दावली,,0,0,1,0,7
+misc,misc-sports,misc-sports-6,फुटबॉल,,0,0,1,0,6
+misc,misc-sports,misc-sports-7,बैडमिंटन,,0,0,1,0,5
+misc,misc-sports,misc-sports-8,एथलेटिक्स,,0,0,1,0,4
+misc,misc-sports,misc-sports-9,एशियाई खेल,,0,0,1,0,3
+misc,misc-sports,misc-sports-10,राष्ट्रमंडल खेल,,0,0,1,0,4
+misc,misc-sports,misc-sports-11,हॉकी,,0,0,1,0,4
+misc,misc-sports,misc-sports-12,कुश्ती,,0,0,1,0,3
+misc,misc-sports,misc-sports-13,गोल्फ,,0,0,1,0,2
+misc,misc-sports,misc-sports-14,निशानेबाजी,,0,0,1,0,3
+misc,misc-sports,misc-sports-15,पुरस्कार,,0,0,1,0,3
+misc,misc-sports,misc-sports-16,मोटर स्पोर्ट्स,,0,0,1,0,3
+misc,misc-sports,misc-sports-17,शतरंज,,0,0,1,0,3
+misc,misc-sports,misc-sports-18,नौका दौड़,,0,0,1,0,2
+misc,misc-sports,misc-sports-19,मुक्केबाजी,,0,0,1,0,1
+misc,misc-sports,misc-sports-20,स्टेडियम,,0,0,1,0,2
+misc,misc-sports,misc-sports-21,कबड्डी,,0,0,1,0,1
+misc,misc-sports,misc-sports-22,कुश्ती/WWE,,0,0,1,0,1
+misc,misc-sports,misc-sports-23,खिलाड़ी-खेल,,0,0,1,0,1
+misc,misc-sports,misc-sports-24,खेल संस्थान,,0,0,1,0,1
+misc,misc-sports,misc-sports-25,खेलो इंडिया,,0,0,1,0,1
+misc,misc-sports,misc-sports-26,टेबल टेनिस,,0,0,1,0,1
+misc,misc-sports,misc-sports-27,बॉडी बिल्डिंग,,0,0,1,0,1
+misc,misc-sports,misc-sports-28,विशेष ओलंपिक,,0,0,1,0,1
+misc,misc-art,,कला-संस्कृति,,0,0,1,0,46
+misc,misc-art,misc-art-1,पुस्तकें और लेखक,,0,0,1,0,13
+misc,misc-art,misc-art-2,त्योहार,,0,0,1,0,7
+misc,misc-art,misc-art-3,शास्त्रीय नृत्य,,0,0,1,0,6
+misc,misc-art,misc-art-4,शास्त्रीय संगीत,,0,0,1,0,3
+misc,misc-art,misc-art-5,चित्रकला,,0,0,1,0,2
+misc,misc-art,misc-art-6,मंदिर,,0,0,1,0,2
+misc,misc-art,misc-art-7,लोक नृत्य,,0,0,1,0,2
+misc,misc-art,misc-art-8,UNESCO अमूर्त विरासत,,0,0,1,0,1
+misc,misc-art,misc-art-9,कला,,0,0,1,0,1
+misc,misc-art,misc-art-10,भाषाएँ,,0,0,1,0,1
+misc,misc-art,misc-art-11,मंदिर स्थापत्य,,0,0,1,0,1
+misc,misc-art,misc-art-12,रंगमंच,,0,0,1,0,1
+misc,misc-art,misc-art-13,विश्व-कला,,0,0,1,0,1
+misc,misc-art,misc-art-14,व्यक्तित्व,,0,0,1,0,1
+misc,misc-art,misc-art-15,साहित्य,,0,0,1,0,1
+misc,misc-art,misc-art-16,साहित्य उत्सव,,0,0,1,0,1
+misc,misc-art,misc-art-17,सिनेमा,,0,0,1,0,1
+misc,misc-art,misc-art-18,सूफी संत,,0,0,1,0,1
+misc,misc-computer,,कंप्यूटर,,0,0,1,0,26
+misc,misc-computer,misc-computer-1,इंटरनेट,,0,0,1,0,4
+misc,misc-computer,misc-computer-2,हार्डवेयर,,0,0,1,0,5
+misc,misc-computer,misc-computer-3,संक्षिप्ताक्षर,,0,0,1,0,3
+misc,misc-computer,misc-computer-4,सॉफ्टवेयर,,0,0,1,0,3
+misc,misc-computer,misc-computer-5,पीढ़ियाँ,,0,0,1,0,2
+misc,misc-computer,misc-computer-6,मेमोरी,,0,0,1,0,2
+misc,misc-computer,misc-computer-7,संख्या प्रणाली,,0,0,1,0,2
+misc,misc-computer,misc-computer-8,अवधारणाएँ,,0,0,1,0,1
+misc,misc-computer,misc-computer-9,मूल अवधारणाएँ,,0,0,1,0,1
+misc,misc-computer,misc-computer-10,संचार तकनीक,,0,0,1,0,1
+misc,misc-computer,misc-computer-11,साइबर सुरक्षा,,0,0,1,0,1
+misc,misc-computer,misc-computer-12,सुपर कंप्यूटर,,0,0,1,0,1
+misc,misc-mva,,मोटर वाहन अधिनियम (प्रवर्तन SI विशेष),,0,0,1,0,100
+misc,misc-mva,misc-mva-1,परिभाषाएँ,,0,0,1,0,22
+misc,misc-mva,misc-mva-2,ड्राइविंग लाइसेंस,,0,0,1,0,18
+misc,misc-mva,misc-mva-3,निबंधन,,0,0,1,0,14
+misc,misc-mva,misc-mva-4,परमिट,,0,0,1,0,10
+misc,misc-mva,misc-mva-5,कर,,0,0,1,0,4
+misc,misc-mva,misc-mva-6,दुर्घटना मुआवजा,,0,0,1,0,4
+misc,misc-mva,misc-mva-7,बीमा,,0,0,1,0,4
+misc,misc-mva,misc-mva-8,कंडक्टर लाइसेंस,,0,0,1,0,3
+misc,misc-mva,misc-mva-9,गति सीमा,,0,0,1,0,3
+misc,misc-mva,misc-mva-10,टूरिस्ट वाहन,,0,0,1,0,3
+misc,misc-mva,misc-mva-11,प्रदूषण प्रमाणपत्र,,0,0,1,0,3
+misc,misc-mva,misc-mva-12,दंड,,0,0,1,0,2
+misc,misc-mva,misc-mva-13,प्रशासन,,0,0,1,0,2
+misc,misc-mva,misc-mva-14,हस्तांतरण,,0,0,1,0,2
+misc,misc-mva,misc-mva-15,डीलर,,0,0,1,0,1
+misc,misc-mva,misc-mva-16,दस्तावेज,,0,0,1,0,1
+misc,misc-mva,misc-mva-17,नियमावली,,0,0,1,0,1
+misc,misc-mva,misc-mva-18,फिटनेस,,0,0,1,0,1
+misc,misc-mva,misc-mva-19,वाहन आयु सीमा,,0,0,1,0,1
+misc,misc-mva,misc-mva-20,सुरक्षा नियम,,0,0,1,0,1

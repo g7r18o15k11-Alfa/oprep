@@ -1,0 +1,167 @@
+// Platform services behind small interfaces so screens can be tested with fakes.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:geolocator/geolocator.dart';
+
+import 'run_tracker.dart';
+
+enum LocationAccess { granted, denied, deniedForever, serviceOff, unsupported }
+
+/// Supplies GPS fixes for the running watch.
+abstract class RunLocationSource {
+  /// Current state without showing a prompt.
+  Future<LocationAccess> check();
+
+  /// Shows the system "while using the app" prompt if needed.
+  Future<LocationAccess> request();
+
+  /// GPS fixes. With [foreground] = true (during a run) Android shows a foreground-service
+  /// notification so tracking keeps going with the screen off.
+  Stream<RunFix> fixes({required bool foreground, required String notificationTitle, required String notificationText, required String channelName});
+
+  Future<void> openAppSettings();
+  Future<void> openLocationSettings();
+}
+
+/// Real implementation using package:geolocator (foreground location only; no background permission).
+class GeolocatorRunSource implements RunLocationSource {
+  const GeolocatorRunSource();
+
+  @override
+  Future<LocationAccess> check() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return LocationAccess.serviceOff;
+      return _map(await Geolocator.checkPermission());
+    } catch (_) {
+      return LocationAccess.unsupported;
+    }
+  }
+
+  @override
+  Future<LocationAccess> request() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return LocationAccess.serviceOff;
+      var p = await Geolocator.checkPermission();
+      if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
+      return _map(p);
+    } catch (_) {
+      return LocationAccess.unsupported;
+    }
+  }
+
+  LocationAccess _map(LocationPermission p) => switch (p) {
+        LocationPermission.always || LocationPermission.whileInUse => LocationAccess.granted,
+        LocationPermission.deniedForever => LocationAccess.deniedForever,
+        LocationPermission.denied => LocationAccess.denied,
+        LocationPermission.unableToDetermine => LocationAccess.unsupported,
+      };
+
+  @override
+  Stream<RunFix> fixes({required bool foreground, required String notificationTitle, required String notificationText, required String channelName}) {
+    final LocationSettings settings;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      settings = AndroidSettings(
+        accuracy: LocationAccuracy.best,
+        distanceFilter: 0,
+        intervalDuration: const Duration(seconds: 1),
+        foregroundNotificationConfig: foreground
+            ? ForegroundNotificationConfig(
+                notificationTitle: notificationTitle,
+                notificationText: notificationText,
+                notificationChannelName: channelName,
+                enableWakeLock: true,
+                setOngoing: true,
+              )
+            : null,
+      );
+    } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      settings = AppleSettings(
+        accuracy: LocationAccuracy.best,
+        activityType: ActivityType.fitness,
+        distanceFilter: 0,
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: foreground,
+      );
+    } else {
+      settings = const LocationSettings(accuracy: LocationAccuracy.best, distanceFilter: 0);
+    }
+    return Geolocator.getPositionStream(locationSettings: settings)
+        .map((p) => RunFix(lat: p.latitude, lon: p.longitude, accuracy: p.accuracy));
+  }
+
+  @override
+  Future<void> openAppSettings() async {
+    try {
+      await Geolocator.openAppSettings();
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> openLocationSettings() async {
+    try {
+      await Geolocator.openLocationSettings();
+    } catch (_) {}
+  }
+}
+
+/// Speaks run updates.
+abstract class RunVoice {
+  /// Prepares the engine; returns the language actually used ('hi' or 'en').
+  Future<String> init(String lang);
+  Future<void> speak(String text);
+  Future<void> stop();
+}
+
+/// flutter_tts implementation. Falls back to English if the phone has no Hindi voice. Never throws.
+class TtsRunVoice implements RunVoice {
+  TtsRunVoice();
+  final FlutterTts _tts = FlutterTts();
+  bool _ok = false;
+
+  @override
+  Future<String> init(String lang) async {
+    try {
+      var use = lang;
+      if (lang == 'hi') {
+        final avail = await _tts.isLanguageAvailable('hi-IN');
+        if (avail != true) use = 'en';
+      }
+      await _tts.setLanguage(use == 'hi' ? 'hi-IN' : 'en-IN');
+      await _tts.setSpeechRate(0.5);
+      _ok = true;
+      return use;
+    } catch (_) {
+      _ok = false;
+      return lang;
+    }
+  }
+
+  @override
+  Future<void> speak(String text) async {
+    if (!_ok) return;
+    try {
+      await _tts.speak(text);
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> stop() async {
+    try {
+      await _tts.stop();
+    } catch (_) {}
+  }
+}
+
+/// Silent voice (tests or when the user switches voice off).
+class SilentRunVoice implements RunVoice {
+  const SilentRunVoice();
+  @override
+  Future<String> init(String lang) async => lang;
+  @override
+  Future<void> speak(String text) async {}
+  @override
+  Future<void> stop() async {}
+}

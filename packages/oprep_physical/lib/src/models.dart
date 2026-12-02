@@ -1,0 +1,309 @@
+// Data models. The host app owns storage: every model has toJson/fromJson.
+
+/// Exams supported by OPrep. `id` matches the folder name in `content/<exam>/`.
+enum PetExam {
+  sipahi('sipahi'),
+  daroga('daroga'),
+  sscgd('sscgd'),
+  agniveer('agniveer'),
+  ntpc('ntpc');
+
+  const PetExam(this.id);
+  final String id;
+
+  static PetExam fromId(String id) =>
+      PetExam.values.firstWhere((e) => e.id == id, orElse: () => throw ArgumentError('unknown exam: $id'));
+}
+
+enum PetGender {
+  male('male'),
+  female('female');
+
+  const PetGender(this.id);
+  final String id;
+
+  static PetGender fromId(String id) => id == 'female' || id == 'f' ? PetGender.female : PetGender.male;
+}
+
+/// SSC GD has separate race standards for the Ladakh region (info.json → sscgd.pet.race).
+enum PetRegion {
+  general('general'),
+  ladakh('ladakh');
+
+  const PetRegion(this.id);
+  final String id;
+
+  static PetRegion fromId(String? id) => id == 'ladakh' ? PetRegion.ladakh : PetRegion.general;
+}
+
+enum PetEvent {
+  run('run'),
+  highJump('high_jump'),
+  longJump('long_jump'),
+  shotPut('shot_put'),
+  pullUps('pull_ups'),
+  ditch('ditch'),
+  zigzag('zigzag');
+
+  const PetEvent(this.id);
+  final String id;
+
+  static PetEvent fromId(String id) => PetEvent.values.firstWhere((e) => e.id == id);
+}
+
+/// What the student measured. Jumps/throws in whole inches, run in seconds.
+class PetResults {
+  const PetResults({
+    this.runSeconds,
+    this.highJumpInches,
+    this.longJumpInches,
+    this.shotPutInches,
+    this.pullUps,
+    this.ditchPassed,
+    this.zigzagPassed,
+  });
+
+  final double? runSeconds;
+  final int? highJumpInches;
+  final int? longJumpInches;
+  /// Stored in inches for JSON backward compatibility ('sp_in'). New entries are whole feet × 12;
+  /// old entries with inches are floored to whole feet when scored or shown (director's rule).
+  final int? shotPutInches;
+
+  /// Whole feet counted for the shot put.
+  int? get shotPutFeet => shotPutInches == null ? null : shotPutInches! ~/ 12;
+  final int? pullUps;
+  final bool? ditchPassed;
+  final bool? zigzagPassed;
+
+  /// Numeric value of an event (bool events → 1/0), or null when not entered.
+  num? valueOf(PetEvent e) => switch (e) {
+        PetEvent.run => runSeconds,
+        PetEvent.highJump => highJumpInches,
+        PetEvent.longJump => longJumpInches,
+        PetEvent.shotPut => shotPutInches,
+        PetEvent.pullUps => pullUps,
+        PetEvent.ditch => ditchPassed == null ? null : (ditchPassed! ? 1 : 0),
+        PetEvent.zigzag => zigzagPassed == null ? null : (zigzagPassed! ? 1 : 0),
+      };
+
+  Map<String, dynamic> toJson() => {
+        if (runSeconds != null) 'run_s': runSeconds,
+        if (highJumpInches != null) 'hj_in': highJumpInches,
+        if (longJumpInches != null) 'lj_in': longJumpInches,
+        if (shotPutInches != null) 'sp_in': shotPutInches,
+        if (pullUps != null) 'pull_ups': pullUps,
+        if (ditchPassed != null) 'ditch': ditchPassed,
+        if (zigzagPassed != null) 'zigzag': zigzagPassed,
+      };
+
+  factory PetResults.fromJson(Map<String, dynamic> j) => PetResults(
+        runSeconds: (j['run_s'] as num?)?.toDouble(),
+        highJumpInches: (j['hj_in'] as num?)?.toInt(),
+        longJumpInches: (j['lj_in'] as num?)?.toInt(),
+        shotPutInches: (j['sp_in'] as num?)?.toInt(),
+        pullUps: (j['pull_ups'] as num?)?.toInt(),
+        ditchPassed: j['ditch'] as bool?,
+        zigzagPassed: j['zigzag'] as bool?,
+      );
+}
+
+/// One weekly PET self-test (Monday is test day — the host decides when entry is open).
+/// The score is NOT stored: compute it with `PetEngine.score` so rule updates apply to history.
+class PetTestEntry {
+  const PetTestEntry({
+    required this.date,
+    required this.exam,
+    required this.gender,
+    required this.results,
+    this.region = PetRegion.general,
+  });
+
+  final DateTime date;
+  final PetExam exam;
+  final PetGender gender;
+  final PetRegion region;
+  final PetResults results;
+
+  Map<String, dynamic> toJson() => {
+        'date': _day(date),
+        'exam': exam.id,
+        'gender': gender.id,
+        if (region != PetRegion.general) 'region': region.id,
+        'results': results.toJson(),
+      };
+
+  factory PetTestEntry.fromJson(Map<String, dynamic> j) => PetTestEntry(
+        date: DateTime.parse(j['date'] as String),
+        exam: PetExam.fromId(j['exam'] as String),
+        gender: PetGender.fromId(j['gender'] as String),
+        region: PetRegion.fromId(j['region'] as String?),
+        results: PetResults.fromJson((j['results'] as Map).cast<String, dynamic>()),
+      );
+}
+
+/// A finished GPS run.
+class RunSession {
+  const RunSession({
+    required this.startedAt,
+    required this.exam,
+    required this.gender,
+    required this.targetMeters,
+    required this.distanceMeters,
+    required this.elapsedMs,
+    required this.reachedTarget,
+    this.targetTimeMs,
+    this.splitsMs = const [],
+    this.splitMeters = 1000,
+    this.route = const [],
+    this.marks,
+    this.passed,
+  });
+
+  final DateTime startedAt;
+  final PetExam exam;
+  final PetGender gender;
+
+  /// Exam distance (auto-stop point).
+  final double targetMeters;
+  final double distanceMeters;
+  final int elapsedMs;
+
+  /// Time at which the exam distance was crossed (interpolated), when reached.
+  final int? targetTimeMs;
+  final bool reachedTarget;
+
+  /// Cumulative elapsed time at each full split (e.g. every 1000 m).
+  final List<int> splitsMs;
+  final double splitMeters;
+
+  /// Route as metres east/north of the start point (no map tiles needed).
+  final List<List<double>> route;
+
+  /// Marks for the exam run at `targetTimeMs` (scored exams), null otherwise.
+  final int? marks;
+  final bool? passed;
+
+  String get id => startedAt.millisecondsSinceEpoch.toString();
+
+  /// Average pace in seconds per km (null for very short runs).
+  double? get paceSecPerKm => distanceMeters < 50 ? null : elapsedMs / 1000 / (distanceMeters / 1000);
+
+  Map<String, dynamic> toJson() => {
+        'started': startedAt.toIso8601String(),
+        'exam': exam.id,
+        'gender': gender.id,
+        'target_m': targetMeters,
+        'dist_m': double.parse(distanceMeters.toStringAsFixed(1)),
+        'elapsed_ms': elapsedMs,
+        if (targetTimeMs != null) 'target_ms': targetTimeMs,
+        'reached': reachedTarget,
+        'splits_ms': splitsMs,
+        'split_m': splitMeters,
+        'route': [for (final p in route) [double.parse(p[0].toStringAsFixed(1)), double.parse(p[1].toStringAsFixed(1))]],
+        if (marks != null) 'marks': marks,
+        if (passed != null) 'passed': passed,
+      };
+
+  factory RunSession.fromJson(Map<String, dynamic> j) => RunSession(
+        startedAt: DateTime.parse(j['started'] as String),
+        exam: PetExam.fromId(j['exam'] as String),
+        gender: PetGender.fromId(j['gender'] as String),
+        targetMeters: (j['target_m'] as num).toDouble(),
+        distanceMeters: (j['dist_m'] as num).toDouble(),
+        elapsedMs: (j['elapsed_ms'] as num).toInt(),
+        targetTimeMs: (j['target_ms'] as num?)?.toInt(),
+        reachedTarget: j['reached'] as bool? ?? false,
+        splitsMs: [for (final x in (j['splits_ms'] as List? ?? const [])) (x as num).toInt()],
+        splitMeters: (j['split_m'] as num?)?.toDouble() ?? 1000,
+        route: [
+          for (final p in (j['route'] as List? ?? const []))
+            [((p as List)[0] as num).toDouble(), (p[1] as num).toDouble()]
+        ],
+        marks: (j['marks'] as num?)?.toInt(),
+        passed: j['passed'] as bool?,
+      );
+}
+
+/// One weight measurement (the graph groups them by month).
+class WeightEntry {
+  const WeightEntry({required this.date, required this.kg});
+  final DateTime date;
+  final double kg;
+
+  Map<String, dynamic> toJson() => {'date': _day(date), 'kg': kg};
+  factory WeightEntry.fromJson(Map<String, dynamic> j) =>
+      WeightEntry(date: DateTime.parse(j['date'] as String), kg: (j['kg'] as num).toDouble());
+}
+
+/// Body profile for BMI / height–weight checks.
+class BodyProfile {
+  const BodyProfile({this.heightCm, this.ageYears, this.ageMonths = 0});
+  final double? heightCm;
+  final int? ageYears;
+
+  /// Extra months beyond [ageYears] (0–11); used for WHO BMI-for-age under 20.
+  final int ageMonths;
+
+  int? get totalMonths => ageYears == null ? null : ageYears! * 12 + ageMonths;
+
+  BodyProfile copyWith({double? heightCm, int? ageYears, int? ageMonths}) => BodyProfile(
+      heightCm: heightCm ?? this.heightCm, ageYears: ageYears ?? this.ageYears, ageMonths: ageMonths ?? this.ageMonths);
+
+  Map<String, dynamic> toJson() => {
+        if (heightCm != null) 'height_cm': heightCm,
+        if (ageYears != null) 'age_y': ageYears,
+        'age_m': ageMonths,
+      };
+  factory BodyProfile.fromJson(Map<String, dynamic> j) => BodyProfile(
+        heightCm: (j['height_cm'] as num?)?.toDouble(),
+        ageYears: (j['age_y'] as num?)?.toInt(),
+        ageMonths: (j['age_m'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// Personal-best notification sent to the host via `onRecord`.
+class PhysicalRecord {
+  const PhysicalRecord({
+    required this.kind,
+    required this.exam,
+    required this.value,
+    this.previous,
+    required this.date,
+  });
+
+  /// One of: 'pet_total', 'run_time' (seconds, exam distance), 'high_jump', 'long_jump',
+  /// 'shot_put' (inches), 'pull_ups' (count), 'gps_run_time' (seconds at exam distance).
+  final String kind;
+  final PetExam exam;
+  final num value;
+  final num? previous;
+  final DateTime date;
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        'exam': exam.id,
+        'value': value,
+        if (previous != null) 'previous': previous,
+        'date': date.toIso8601String(),
+      };
+  factory PhysicalRecord.fromJson(Map<String, dynamic> j) => PhysicalRecord(
+        kind: j['kind'] as String,
+        exam: PetExam.fromId(j['exam'] as String),
+        value: j['value'] as num,
+        previous: j['previous'] as num?,
+        date: DateTime.parse(j['date'] as String),
+      );
+}
+
+/// Coin amounts the package suggests to the host through `onCoins`. The host may pass its own.
+class PhysicalCoinRules {
+  const PhysicalCoinRules({this.petTest = 10, this.runFinished = 10, this.personalBest = 5, this.weightLog = 2});
+  final int petTest;
+  final int runFinished;
+  final int personalBest;
+  final int weightLog;
+}
+
+String _day(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

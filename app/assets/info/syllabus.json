@@ -1,0 +1,785 @@
+{
+ "v": 1,
+ "checked": "2026-12-01",
+ "exams": [
+  {
+   "id": "sipahi",
+   "exam": "sipahi",
+   "name": [
+    "बिहार पुलिस सिपाही (CSBC)",
+    "Bihar Police Constable (CSBC)"
+   ],
+   "checked": "2026-12-01",
+   "src": "https://csbc.bihar.gov.in/Advt/Syllabus%20-%2001-2025.pdf",
+   "basis": [
+    "CSBC \"Syllabus – 01/2025\": बिहार बोर्ड (BSEB) की कक्षा 9 और 10 का पाठ्यक्रम। सभी विषय मिलाकर 100 प्रश्न।",
+    "CSBC \"Syllabus – 01/2025\": Bihar Board (BSEB) Class 9 and 10 syllabus. 100 questions across all subjects."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "हिंदी",
+      "Hindi"
+     ],
+     "topics": [
+      [
+       "लिंग, वचन, काल",
+       "उपसर्ग, प्रत्यय, संधि, समास",
+       "पर्यायवाची, विलोम, अनेकार्थक शब्द",
+       "मुहावरे और लोकोक्तियाँ",
+       "वाक्य-शुद्धि, वाच्य",
+       "अलंकार, छंद, रस",
+       "कक्षा 9–10 के गद्य और पद्य पाठ"
+      ],
+      [
+       "Gender, number, tense",
+       "Prefix, suffix, sandhi, samas",
+       "Synonyms, antonyms, words with many meanings",
+       "Idioms and proverbs",
+       "Sentence correction, voice",
+       "Figures of speech, metre, rasa",
+       "Class 9–10 prose and poetry lessons"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "अंग्रेज़ी",
+      "English"
+     ],
+     "topics": [
+      [
+       "पाठ को समझना (comprehension)",
+       "Tenses और उनका क्रम",
+       "Reported speech, passive voice",
+       "Modals, non-finites, prepositions",
+       "Clauses, subject-verb agreement",
+       "Phrases, idioms, phrasal verbs",
+       "Punctuation, अनुवाद"
+      ],
+      [
+       "Comprehension",
+       "Tenses and their sequence",
+       "Reported speech, passive voice",
+       "Modals, non-finites, prepositions",
+       "Clauses, subject-verb agreement",
+       "Phrases, idioms, phrasal verbs",
+       "Punctuation, translation"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "गणित",
+      "Mathematics"
+     ],
+     "topics": [
+      [
+       "वास्तविक संख्याएँ, बहुपद",
+       "रैखिक और द्विघात समीकरण, समांतर श्रेढ़ी",
+       "चक्रवृद्धि ब्याज, बट्टा, किस्त, शेयर",
+       "त्रिभुज, चतुर्भुज, वृत्त, रचना",
+       "त्रिकोणमिति, निर्देशांक ज्यामिति",
+       "क्षेत्रफल, पृष्ठ-क्षेत्रफल, आयतन",
+       "सांख्यिकी और प्रायिकता"
+      ],
+      [
+       "Real numbers, polynomials",
+       "Linear and quadratic equations, AP",
+       "Compound interest, discount, instalments, shares",
+       "Triangles, quadrilaterals, circles, constructions",
+       "Trigonometry, coordinate geometry",
+       "Area, surface area, volume",
+       "Statistics and probability"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "इतिहास",
+      "History"
+     ],
+     "topics": [
+      [
+       "भौगोलिक खोजें, अमेरिका और फ्रांस की क्रांति",
+       "दोनों विश्वयुद्ध, नाज़ीवाद",
+       "यूरोप और हिंद-चीन में राष्ट्रवाद",
+       "भारत में राष्ट्रवाद (असहयोग, सविनय अवज्ञा)",
+       "आदिवासी समाज और उपनिवेशवाद",
+       "व्यापार, शहरीकरण, प्रेस और संस्कृति"
+      ],
+      [
+       "Geographical discoveries, American and French revolutions",
+       "Both World Wars, Nazism",
+       "Nationalism in Europe and Indo-China",
+       "Nationalism in India (Non-cooperation, Civil Disobedience)",
+       "Tribal society and colonialism",
+       "Trade, urbanisation, press and culture"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "भूगोल",
+      "Geography"
+     ],
+     "topics": [
+      [
+       "भारत: स्थिति, भौतिक स्वरूप, नदियाँ, जलवायु",
+       "वनस्पति, वन्य जीव, जनसंख्या",
+       "संसाधन: भूमि, मिट्टी, जल, खनिज, ऊर्जा",
+       "कृषि, उद्योग, परिवहन और व्यापार",
+       "बिहार के प्राकृतिक संसाधन और जनसंख्या",
+       "मानचित्र और समोच्च रेखाएँ"
+      ],
+      [
+       "India: location, physical features, rivers, climate",
+       "Vegetation, wildlife, population",
+       "Resources: land, soil, water, minerals, energy",
+       "Agriculture, industry, transport and trade",
+       "Natural resources and population of Bihar",
+       "Maps and contour lines"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "राजनीति विज्ञान",
+      "Political Science"
+     ],
+     "topics": [
+      [
+       "लोकतंत्र और संविधान का निर्माण",
+       "चुनाव और राजनीतिक दल",
+       "संसद, राष्ट्रपति, प्रधानमंत्री, सर्वोच्च न्यायालय",
+       "मौलिक अधिकार, सूचना का अधिकार",
+       "सत्ता की साझेदारी, संघवाद",
+       "बिहार में पंचायती राज"
+      ],
+      [
+       "Democracy and making of the Constitution",
+       "Elections and political parties",
+       "Parliament, President, Prime Minister, Supreme Court",
+       "Fundamental rights, Right to Information",
+       "Power sharing, federalism",
+       "Panchayati Raj in Bihar"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "अर्थशास्त्र",
+      "Economics"
+     ],
+     "topics": [
+      [
+       "गरीबी, बेकारी, मानव संसाधन",
+       "कृषि और खाद्य सुरक्षा",
+       "राज्य और राष्ट्रीय आय (बिहार के संदर्भ में)",
+       "मुद्रा, बचत, साख और वित्तीय संस्थाएँ",
+       "वैश्वीकरण",
+       "उपभोक्ता जागरूकता और संरक्षण"
+      ],
+      [
+       "Poverty, unemployment, human resources",
+       "Agriculture and food security",
+       "State and national income (with Bihar context)",
+       "Money, savings, credit and financial institutions",
+       "Globalisation",
+       "Consumer awareness and protection"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "विज्ञान",
+      "Science"
+     ],
+     "topics": [
+      [
+       "पदार्थ, परमाणु, अणु, मोल",
+       "अम्ल, क्षार, लवण, रासायनिक अभिक्रियाएँ, धातु-अधातु",
+       "कार्बन यौगिक, आवर्त सारणी",
+       "कोशिका, ऊतक, रोग और स्वास्थ्य",
+       "जीवन की प्रक्रियाएँ, जनन, आनुवंशिकता",
+       "गति, बल, गुरुत्वाकर्षण, कार्य-ऊर्जा, ध्वनि",
+       "विद्युत, चुंबकत्व, प्रकाश और मानव नेत्र",
+       "प्राकृतिक संसाधन और ऊर्जा के स्रोत"
+      ],
+      [
+       "Matter, atoms, molecules, mole",
+       "Acids, bases, salts, chemical reactions, metals and non-metals",
+       "Carbon compounds, periodic table",
+       "Cell, tissues, diseases and health",
+       "Life processes, reproduction, heredity",
+       "Motion, force, gravitation, work-energy, sound",
+       "Electricity, magnetism, light and the human eye",
+       "Natural resources and sources of energy"
+      ]
+     ]
+    },
+    {
+     "name": [
+      "सामान्य ज्ञान और समसामयिक घटनाएँ",
+      "General Knowledge and current affairs"
+     ],
+     "topics": [
+      [
+       "आधिकारिक सिलेबस में इसकी अलग टॉपिक-सूची नहीं है — केवल \"सामान्य ज्ञान और समसामयिक घटनाओं के प्रश्न\" लिखा है।"
+      ],
+      [
+       "The official syllabus gives no separate topic list — it only says \"questions on general knowledge and current affairs\"."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daroga",
+   "exam": "daroga",
+   "name": [
+    "बिहार दरोगा / SI (BPSSC)",
+    "Bihar Police SI (BPSSC)"
+   ],
+   "checked": "2026-12-01",
+   "src": "https://bpssc.bihar.gov.in/Advts/Syllabus-SI-Eq-Posts.pdf",
+   "basis": [
+    "BPSSC की आधिकारिक सूचना में केवल हर पेपर के विषयों के नाम हैं — टॉपिक-स्तर की आधिकारिक सूची नहीं है। प्रश्न-संख्या विज्ञापन 05/2025 से।",
+    "BPSSC's official notice gives only the subject names for each paper — there is no official topic-level list. Question counts are from Advt. 05/2025."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "प्रारंभिक परीक्षा: सामान्य ज्ञान और समसामयिक विषय",
+      "Preliminary: General Knowledge and current affairs"
+     ],
+     "topics": [
+      [
+       "सामान्य ज्ञान",
+       "समसामयिक घटनाएँ"
+      ],
+      [
+       "General knowledge",
+       "Current affairs"
+      ]
+     ],
+     "q": [
+      "100 प्रश्न · 200 अंक · 2 घंटे",
+      "100 questions · 200 marks · 2 hours"
+     ]
+    },
+    {
+     "name": [
+      "मुख्य पेपर-1: सामान्य हिंदी",
+      "Main Paper-1: General Hindi"
+     ],
+     "topics": [
+      [
+       "सामान्य हिंदी (केवल पास होना — 30%)"
+      ],
+      [
+       "General Hindi (qualifying only — 30%)"
+      ]
+     ],
+     "q": [
+      "100 प्रश्न · 200 अंक · 2 घंटे",
+      "100 questions · 200 marks · 2 hours"
+     ]
+    },
+    {
+     "name": [
+      "मुख्य पेपर-2: सामान्य अध्ययन",
+      "Main Paper-2: General Studies"
+     ],
+     "topics": [
+      [
+       "सामान्य अध्ययन",
+       "सामान्य विज्ञान",
+       "नागरिक शास्त्र",
+       "भारतीय इतिहास",
+       "भारतीय भूगोल",
+       "गणित",
+       "मानसिक योग्यता (तर्कशक्ति)"
+      ],
+      [
+       "General studies",
+       "General science",
+       "Civics",
+       "Indian history",
+       "Indian geography",
+       "Mathematics",
+       "Mental ability (reasoning)"
+      ]
+     ],
+     "q": [
+      "100 प्रश्न · 200 अंक · 2 घंटे",
+      "100 questions · 200 marks · 2 hours"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntpc_grad",
+   "exam": "ntpc",
+   "name": [
+    "RRB NTPC — स्नातक स्तर",
+    "RRB NTPC — Graduate level"
+   ],
+   "checked": "2026-12-01",
+   "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+   "sec": true,
+   "basis": [
+    "CBT-1 और CBT-2 का सिलेबस एक जैसा है; केवल प्रश्नों की संख्या अलग है। स्नातक और 12वीं स्तर में विषय समान, कठिनाई अलग।",
+    "CBT-1 and CBT-2 have the same syllabus; only the number of questions differs. Graduate and 12th level have the same subjects but different difficulty."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "गणित",
+      "Mathematics"
+     ],
+     "topics": [
+      [
+       "संख्या पद्धति, दशमलव, भिन्न, LCM-HCF",
+       "अनुपात-समानुपात, प्रतिशत",
+       "लाभ-हानि, साधारण और चक्रवृद्धि ब्याज",
+       "समय और कार्य, समय और दूरी",
+       "क्षेत्रमिति",
+       "प्रारंभिक बीजगणित, ज्यामिति, त्रिकोणमिति",
+       "प्रारंभिक सांख्यिकी"
+      ],
+      [
+       "Number system, decimals, fractions, LCM-HCF",
+       "Ratio and proportion, percentage",
+       "Profit and loss, simple and compound interest",
+       "Time and work, time and distance",
+       "Mensuration",
+       "Elementary algebra, geometry, trigonometry",
+       "Elementary statistics"
+      ]
+     ],
+     "q": [
+      "CBT-1: 30 प्रश्न · CBT-2: 35 प्रश्न",
+      "CBT-1: 30 questions · CBT-2: 35 questions"
+     ]
+    },
+    {
+     "name": [
+      "तर्कशक्ति (General Intelligence & Reasoning)",
+      "General Intelligence & Reasoning"
+     ],
+     "topics": [
+      [
+       "सादृश्य (analogy), संख्या और अक्षर श्रृंखला",
+       "कोडिंग-डिकोडिंग, गणितीय संक्रियाएँ",
+       "संबंध, न्याय-वाक्य (syllogism)",
+       "वेन आरेख, पहेली",
+       "डेटा पर्याप्तता",
+       "कथन-निष्कर्ष, कथन-कार्यवाही, निर्णय",
+       "मानचित्र और ग्राफ़ पढ़ना"
+      ],
+      [
+       "Analogies, number and alphabet series",
+       "Coding-decoding, mathematical operations",
+       "Relationships, syllogism",
+       "Venn diagrams, puzzles",
+       "Data sufficiency",
+       "Statement-conclusion, statement-course of action, decision making",
+       "Maps and interpreting graphs"
+      ]
+     ],
+     "q": [
+      "CBT-1: 30 प्रश्न · CBT-2: 35 प्रश्न",
+      "CBT-1: 30 questions · CBT-2: 35 questions"
+     ]
+    },
+    {
+     "name": [
+      "सामान्य जागरूकता (General Awareness)",
+      "General Awareness"
+     ],
+     "topics": [
+      [
+       "राष्ट्रीय और अंतरराष्ट्रीय समसामयिक घटनाएँ",
+       "खेल, कला और संस्कृति, साहित्य, स्मारक",
+       "सामान्य विज्ञान (10वीं स्तर)",
+       "भारत का इतिहास और स्वतंत्रता संग्राम",
+       "भारत और विश्व का भूगोल",
+       "भारतीय राजव्यवस्था और अर्थव्यवस्था",
+       "विज्ञान-प्रौद्योगिकी, अंतरिक्ष, पर्यावरण",
+       "कंप्यूटर की मूल बातें, संक्षिप्त रूप",
+       "सरकारी योजनाएँ, प्रसिद्ध व्यक्ति, संगठन"
+      ],
+      [
+       "National and international current events",
+       "Sports, art and culture, literature, monuments",
+       "General science (10th level)",
+       "History of India and freedom struggle",
+       "Geography of India and the world",
+       "Indian polity and economy",
+       "Science-technology, space, environment",
+       "Computer basics, abbreviations",
+       "Government schemes, famous people, organisations"
+      ]
+     ],
+     "q": [
+      "CBT-1: 40 प्रश्न · CBT-2: 50 प्रश्न",
+      "CBT-1: 40 questions · CBT-2: 50 questions"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ntpc_ug",
+   "exam": "ntpc",
+   "name": [
+    "RRB NTPC — 12वीं स्तर (अंडरग्रेजुएट)",
+    "RRB NTPC — Undergraduate (12th) level"
+   ],
+   "checked": "2026-12-01",
+   "src": "https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf",
+   "sec": true,
+   "basis": [
+    "CBT-1 और CBT-2 का सिलेबस एक जैसा है; केवल प्रश्नों की संख्या अलग है। स्नातक और 12वीं स्तर में विषय समान, कठिनाई अलग।",
+    "CBT-1 and CBT-2 have the same syllabus; only the number of questions differs. Graduate and 12th level have the same subjects but different difficulty."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "गणित",
+      "Mathematics"
+     ],
+     "topics": [
+      [
+       "संख्या पद्धति, दशमलव, भिन्न, LCM-HCF",
+       "अनुपात-समानुपात, प्रतिशत",
+       "लाभ-हानि, साधारण और चक्रवृद्धि ब्याज",
+       "समय और कार्य, समय और दूरी",
+       "क्षेत्रमिति",
+       "प्रारंभिक बीजगणित, ज्यामिति, त्रिकोणमिति",
+       "प्रारंभिक सांख्यिकी"
+      ],
+      [
+       "Number system, decimals, fractions, LCM-HCF",
+       "Ratio and proportion, percentage",
+       "Profit and loss, simple and compound interest",
+       "Time and work, time and distance",
+       "Mensuration",
+       "Elementary algebra, geometry, trigonometry",
+       "Elementary statistics"
+      ]
+     ],
+     "q": [
+      "CBT-1: 30 प्रश्न · CBT-2: 35 प्रश्न",
+      "CBT-1: 30 questions · CBT-2: 35 questions"
+     ]
+    },
+    {
+     "name": [
+      "तर्कशक्ति (General Intelligence & Reasoning)",
+      "General Intelligence & Reasoning"
+     ],
+     "topics": [
+      [
+       "सादृश्य (analogy), संख्या और अक्षर श्रृंखला",
+       "कोडिंग-डिकोडिंग, गणितीय संक्रियाएँ",
+       "संबंध, न्याय-वाक्य (syllogism)",
+       "वेन आरेख, पहेली",
+       "डेटा पर्याप्तता",
+       "कथन-निष्कर्ष, कथन-कार्यवाही, निर्णय",
+       "मानचित्र और ग्राफ़ पढ़ना"
+      ],
+      [
+       "Analogies, number and alphabet series",
+       "Coding-decoding, mathematical operations",
+       "Relationships, syllogism",
+       "Venn diagrams, puzzles",
+       "Data sufficiency",
+       "Statement-conclusion, statement-course of action, decision making",
+       "Maps and interpreting graphs"
+      ]
+     ],
+     "q": [
+      "CBT-1: 30 प्रश्न · CBT-2: 35 प्रश्न",
+      "CBT-1: 30 questions · CBT-2: 35 questions"
+     ]
+    },
+    {
+     "name": [
+      "सामान्य जागरूकता (General Awareness)",
+      "General Awareness"
+     ],
+     "topics": [
+      [
+       "राष्ट्रीय और अंतरराष्ट्रीय समसामयिक घटनाएँ",
+       "खेल, कला और संस्कृति, साहित्य, स्मारक",
+       "सामान्य विज्ञान (10वीं स्तर)",
+       "भारत का इतिहास और स्वतंत्रता संग्राम",
+       "भारत और विश्व का भूगोल",
+       "भारतीय राजव्यवस्था और अर्थव्यवस्था",
+       "विज्ञान-प्रौद्योगिकी, अंतरिक्ष, पर्यावरण",
+       "कंप्यूटर की मूल बातें, संक्षिप्त रूप",
+       "सरकारी योजनाएँ, प्रसिद्ध व्यक्ति, संगठन"
+      ],
+      [
+       "National and international current events",
+       "Sports, art and culture, literature, monuments",
+       "General science (10th level)",
+       "History of India and freedom struggle",
+       "Geography of India and the world",
+       "Indian polity and economy",
+       "Science-technology, space, environment",
+       "Computer basics, abbreviations",
+       "Government schemes, famous people, organisations"
+      ]
+     ],
+     "q": [
+      "CBT-1: 40 प्रश्न · CBT-2: 50 प्रश्न",
+      "CBT-1: 40 questions · CBT-2: 50 questions"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sscgd",
+   "exam": "sscgd",
+   "name": [
+    "SSC GD कांस्टेबल",
+    "SSC GD Constable"
+   ],
+   "checked": "2026-12-01",
+   "src": "https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf",
+   "basis": [
+    "SSC GD परीक्षा 2026 की सूचना: 80 प्रश्न, 160 अंक, 60 मिनट — चार भाग, हर भाग में 20 प्रश्न। स्तर: मैट्रिक।",
+    "SSC GD Exam 2026 notice: 80 questions, 160 marks, 60 minutes — four parts of 20 questions each. Level: Matric."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "भाग A: तर्कशक्ति",
+      "Part A: General Intelligence & Reasoning"
+     ],
+     "topics": [
+      [
+       "सादृश्य, समानता और अंतर",
+       "स्थान का बोध (spatial), दृश्य स्मृति",
+       "अवलोकन, संबंध",
+       "अंकगणितीय तर्क, संख्या श्रृंखला",
+       "आकृति वर्गीकरण, अशाब्दिक श्रृंखला",
+       "कोडिंग-डिकोडिंग"
+      ],
+      [
+       "Analogies, similarities and differences",
+       "Spatial visualisation and orientation, visual memory",
+       "Observation, relationships",
+       "Arithmetical reasoning, number series",
+       "Figural classification, non-verbal series",
+       "Coding-decoding"
+      ]
+     ],
+     "q": [
+      "20 प्रश्न · 40 अंक",
+      "20 questions · 40 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग B: सामान्य ज्ञान और सामान्य जागरूकता",
+      "Part B: General Knowledge & General Awareness"
+     ],
+     "topics": [
+      [
+       "आस-पास का पर्यावरण, समसामयिक घटनाएँ",
+       "दैनिक जीवन में विज्ञान",
+       "भारत और पड़ोसी देश: खेल, इतिहास, संस्कृति",
+       "भूगोल, अर्थव्यवस्था",
+       "राजव्यवस्था और भारतीय संविधान",
+       "वैज्ञानिक शोध"
+      ],
+      [
+       "Surrounding environment, current events",
+       "Science in everyday life",
+       "India and neighbours: sports, history, culture",
+       "Geography, economy",
+       "Polity and Indian Constitution",
+       "Scientific research"
+      ]
+     ],
+     "q": [
+      "20 प्रश्न · 40 अंक",
+      "20 questions · 40 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग C: प्रारंभिक गणित",
+      "Part C: Elementary Mathematics"
+     ],
+     "topics": [
+      [
+       "संख्या पद्धति, पूर्ण संख्याएँ, दशमलव, भिन्न",
+       "मूल संक्रियाएँ, प्रतिशत",
+       "अनुपात-समानुपात, औसत",
+       "ब्याज, लाभ-हानि, छूट",
+       "क्षेत्रमिति",
+       "समय और दूरी, समय और कार्य"
+      ],
+      [
+       "Number system, whole numbers, decimals, fractions",
+       "Basic operations, percentage",
+       "Ratio and proportion, averages",
+       "Interest, profit and loss, discount",
+       "Mensuration",
+       "Time and distance, time and work"
+      ]
+     ],
+     "q": [
+      "20 प्रश्न · 40 अंक",
+      "20 questions · 40 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग D: अंग्रेज़ी या हिंदी",
+      "Part D: English or Hindi"
+     ],
+     "topics": [
+      [
+       "भाषा की बुनियादी समझ",
+       "पाठ को पढ़कर समझना (comprehension)"
+      ],
+      [
+       "Basic understanding of the language",
+       "Reading comprehension"
+      ]
+     ],
+     "q": [
+      "20 प्रश्न · 40 अंक",
+      "20 questions · 40 marks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agniveer",
+   "exam": "agniveer",
+   "name": [
+    "सेना अग्निवीर (GD)",
+    "Army Agniveer (GD)"
+   ],
+   "checked": "2026-12-01",
+   "src": "https://www.pw.live/defence/exams/indian-army-agniveer-syllabus",
+   "sec": true,
+   "basis": [
+    "सेना की ARO अधिसूचना में विषय-वार सिलेबस नहीं है। नीचे का सिलेबस दूसरे स्रोत से है: GD — 50 प्रश्न, 100 अंक।",
+    "The Army's ARO notification has no subject-wise syllabus. The syllabus below is from a secondary source: GD — 50 questions, 100 marks."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "सामान्य ज्ञान",
+      "General Knowledge"
+     ],
+     "topics": [
+      [
+       "राष्ट्रीय और अंतरराष्ट्रीय घटनाएँ",
+       "पुरस्कार, पुस्तकें और लेखक, महत्वपूर्ण दिवस",
+       "भारतीय संविधान, इतिहास, भूगोल",
+       "खेल, राज्य और राजधानियाँ, देश और मुद्राएँ",
+       "आविष्कार और खोजें, सौरमंडल",
+       "अर्थव्यवस्था और बैंकिंग की समाचार"
+      ],
+      [
+       "National and international events",
+       "Awards, books and authors, important days",
+       "Indian Constitution, history, geography",
+       "Sports, states and capitals, countries and currencies",
+       "Inventions and discoveries, solar system",
+       "Economy and banking news"
+      ]
+     ],
+     "q": [
+      "15 प्रश्न · 30 अंक",
+      "15 questions · 30 marks"
+     ]
+    },
+    {
+     "name": [
+      "सामान्य विज्ञान",
+      "General Science"
+     ],
+     "topics": [
+      [
+       "भौतिकी (10वीं–12वीं स्तर)",
+       "रसायन (10वीं–12वीं स्तर)",
+       "जीव विज्ञान (10वीं–12वीं स्तर)"
+      ],
+      [
+       "Physics (10th–12th level)",
+       "Chemistry (10th–12th level)",
+       "Biology (10th–12th level)"
+      ]
+     ],
+     "q": [
+      "15 प्रश्न · 30 अंक",
+      "15 questions · 30 marks"
+     ]
+    },
+    {
+     "name": [
+      "गणित",
+      "Mathematics"
+     ],
+     "topics": [
+      [
+       "संख्या पद्धति, LCM-HCF, औसत, प्रतिशत",
+       "लाभ-हानि, साधारण और चक्रवृद्धि ब्याज, साझेदारी",
+       "अनुपात-समानुपात, मिश्रण",
+       "समय-कार्य, पाइप और टंकी, चाल-समय-दूरी",
+       "क्षेत्रमिति, ज्यामिति, त्रिकोणमिति",
+       "बीजगणित, प्रायिकता, आँकड़ों की व्याख्या"
+      ],
+      [
+       "Number system, LCM-HCF, average, percentage",
+       "Profit and loss, simple and compound interest, partnership",
+       "Ratio and proportion, mixtures",
+       "Time-work, pipes and cisterns, speed-time-distance",
+       "Mensuration, geometry, trigonometry",
+       "Algebra, probability, data interpretation"
+      ]
+     ],
+     "q": [
+      "15 प्रश्न · 30 अंक",
+      "15 questions · 30 marks"
+     ]
+    },
+    {
+     "name": [
+      "तर्कशक्ति",
+      "Logical Reasoning"
+     ],
+     "topics": [
+      [
+       "श्रृंखला और क्रम",
+       "कोडिंग-डिकोडिंग, सादृश्य",
+       "दिशा-ज्ञान, घड़ी और कैलेंडर",
+       "कथन-निष्कर्ष, वेन आरेख",
+       "पहेली, लुप्त अंक"
+      ],
+      [
+       "Series and sequence",
+       "Coding-decoding, analogy",
+       "Direction sense, clocks and calendars",
+       "Statement-conclusion, Venn diagrams",
+       "Puzzles, missing character"
+      ]
+     ],
+     "q": [
+      "5 प्रश्न · 10 अंक",
+      "5 questions · 10 marks"
+     ]
+    }
+   ]
+  }
+ ]
+}

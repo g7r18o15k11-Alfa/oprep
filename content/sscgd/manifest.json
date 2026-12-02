@@ -1,0 +1,137 @@
+{
+ "exam": "sscgd",
+ "updated": "2026-11-28",
+ "note": "सिर्फ़ 2 PRAHAR मॉक (G-1001, G-1004) और 1 तर्कशक्ति अभ्यास-सेट (20 प्रश्न) मिले; टॉपिक-स्तर का ढाँचा/नोट्स Drive में नहीं, इसलिए chapters खाली।",
+ "subjects": [
+  {
+   "id": "reasoning",
+   "name_hi": "सामान्य बुद्धि एवं तर्कशक्ति",
+   "name_en": "General Intelligence & Reasoning",
+   "q_count": 60,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "16xdONR0wGoYSCfr-eWWUG-K0jO2exHYb",
+     "name": "G-1004_PRAHAR_SSC_GD.pdf",
+     "kind": "mock"
+    },
+    {
+     "drive_id": "1mQcX2zM5JsRe7C-l6y7_sdJsYBvynl3m",
+     "name": "SSC_GD_G001.pdf",
+     "kind": "mock"
+    },
+    {
+     "drive_id": "1dDIP80P8VPuLNhv2RILBqQJpBqQOGubpxy8-xvseIhY",
+     "name": "PRAHAR SSC GD Reasoning 20 Questions V2",
+     "kind": "quiz"
+    }
+   ]
+  },
+  {
+   "id": "general_awareness",
+   "name_hi": "सामान्य ज्ञान एवं सामान्य जागरूकता",
+   "name_en": "General Knowledge & Awareness",
+   "q_count": 40,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "16xdONR0wGoYSCfr-eWWUG-K0jO2exHYb",
+     "name": "G-1004_PRAHAR_SSC_GD.pdf",
+     "kind": "mock"
+    },
+    {
+     "drive_id": "1mQcX2zM5JsRe7C-l6y7_sdJsYBvynl3m",
+     "name": "SSC_GD_G001.pdf",
+     "kind": "mock"
+    }
+   ]
+  },
+  {
+   "id": "maths",
+   "name_hi": "प्रारंभिक गणित",
+   "name_en": "Elementary Mathematics",
+   "q_count": 40,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "16xdONR0wGoYSCfr-eWWUG-K0jO2exHYb",
+     "name": "G-1004_PRAHAR_SSC_GD.pdf",
+     "kind": "mock"
+    },
+    {
+     "drive_id": "1mQcX2zM5JsRe7C-l6y7_sdJsYBvynl3m",
+     "name": "SSC_GD_G001.pdf",
+     "kind": "mock"
+    }
+   ]
+  },
+  {
+   "id": "english",
+   "name_hi": "अंग्रेज़ी",
+   "name_en": "English",
+   "q_count": 20,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "16xdONR0wGoYSCfr-eWWUG-K0jO2exHYb",
+     "name": "G-1004_PRAHAR_SSC_GD.pdf",
+     "kind": "mock"
+    },
+    {
+     "drive_id": "1mQcX2zM5JsRe7C-l6y7_sdJsYBvynl3m",
+     "name": "SSC_GD_G001.pdf",
+     "kind": "mock"
+    }
+   ]
+  },
+  {
+   "id": "hindi",
+   "name_hi": "हिंदी",
+   "name_en": "Hindi",
+   "q_count": 40,
+   "has": {
+    "notes": false,
+    "oneliners": false,
+    "quiz": true,
+    "ncert": false
+   },
+   "chapters": [],
+   "source": [
+    {
+     "drive_id": "16xdONR0wGoYSCfr-eWWUG-K0jO2exHYb",
+     "name": "G-1004_PRAHAR_SSC_GD.pdf",
+     "kind": "mock"
+    },
+    {
+     "drive_id": "1mQcX2zM5JsRe7C-l6y7_sdJsYBvynl3m",
+     "name": "SSC_GD_G001.pdf",
+     "kind": "mock"
+    }
+   ]
+  }
+ ]
+}

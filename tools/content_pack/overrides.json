@@ -1,0 +1,61 @@
+{
+  "_doc": "build.py के लिए सुधार — content/*.jsonl को सीधे नहीं बदलते। हर प्रविष्टि के साथ कारण।",
+  "exclude": [
+    {
+      "exam": "sipahi",
+      "id": "sipahi-q-012658",
+      "reason": "disputed_key",
+      "note": "उत्तर 'गौर' (बिहार का राजकीय पशु) दिया है, पर ALFA के अपने नोट्स, alfaacademy.in और सरकारी स्रोत 'बैल' बताते हैं — और 'बैल' विकल्पों में है ही नहीं। (निदेशक के web-export cross-check, 28 नवंबर 2026)"
+    }
+  ],
+  "mock_notes": [
+    {
+      "exam": "daroga",
+      "ids": ["daroga-mock-pyq-p29-2023", "daroga-mock-pyq-p30-2024"],
+      "note_hi": "उत्तर: प्रकाशित संकलन से; कुछ उत्तर ग़लत हो सकते हैं — ग़लती दिखे तो रिपोर्ट करें",
+      "note_en": "Answers: from a published compilation; a few may be wrong — please report any error you find",
+      "reason": "alfaacademy.in KNOWN-ERRORS #5: दारोगा PYQ D-P29/D-P30 के उत्तर YCT संकलन से (~1% ग़लत, चिह्नित नहीं)"
+    }
+  ],
+  "web_import": {
+    "questions": "/home/claude/web_import/data/questions/questions.jsonl",
+    "new_ids": "/home/claude/web_import/work/new_ids.json",
+    "enrich_patch": "/home/claude/web_import/work/enrich_patch.jsonl",
+    "skip_changeable_fact": true,
+    "daily_topic_chapter": {
+      "sipahi": {
+        "बिहार का इतिहास": "bihar_gk-1",
+        "बिहार का भूगोल": "bihar_gk-2",
+        "बिहार की राजनीति और अर्थव्यवस्था": "bihar_gk-3",
+        "बिहार की कला-संस्कृति और समसामयिकी": "bihar_gk-4"
+      },
+      "daroga": {
+        "बिहार का इतिहास": "bihar-1",
+        "बिहार का भूगोल": "bihar-1",
+        "बिहार की राजनीति और अर्थव्यवस्था": "bihar-1",
+        "बिहार की कला-संस्कृति और समसामयिकी": "bihar-1"
+      }
+    },
+    "daily_subject": {"sipahi": "bihar_gk", "daroga": "bihar_gk"},
+    "extra": [
+      {
+        "web_id": "BPC-20250803-067",
+        "exam": "sipahi",
+        "subject": "bio",
+        "chapter": "bio-2",
+        "topic": null,
+        "type": "match",
+        "pyq": {"year": 2025, "exam_name": "CSBC सिपाही", "date": "03-08-2025"},
+        "reason": "सिपाही 3-8-2025 PYQ; पोषक-तत्व की कमी से रोग → जीव विज्ञान › पोषण एवं रोग (अध्याय-स्तर, कई टॉपिक)"
+      },
+      {
+        "web_id": "SUB-rasayan-012",
+        "exam": "sipahi",
+        "subject": "chemistry",
+        "chapter": "chemistry-2",
+        "topic": "chemistry-2-1",
+        "reason": "विषय क्विज़ 'अम्ल, क्षार और लवण' → रसायन › अम्ल, क्षार, सूचक, pH (लिटमस = सूचक)"
+      }
+    ]
+  }
+}

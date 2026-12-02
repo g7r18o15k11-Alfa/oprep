@@ -1,0 +1,958 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/app_state.dart';
+import '../core/storage.dart';
+import 'coinloot_service.dart';
+import 'doc_store.dart';
+import 'live_service.dart';
+import 'notify_service.dart';
+import 'photo_service.dart';
+import 'push_service.dart';
+import 'qa_service.dart';
+import 'sync_logic.dart';
+import 'ticker_service.dart';
+import 'together_service.dart';
+import '../widgets/progress/achievements.dart' show evaluateBadges, AchInput;
+
+/// Firebase चरण 1 — Google login, सार्वजनिक/निजी प्रोफ़ाइल, लीडरबोर्ड, "अभी पढ़ रहे", ग्रुप-चैट, मित्र, backup, खाता मिटाना।
+/// ऐप बिना login और बिना इंटरनेट पूरा चलता है; यहाँ की हर विफलता चुपचाप (UI "इंटरनेट नहीं" दिखाता है)।
+/// डेटा-ढाँचा: FIREBASE.md। सुरक्षा-नियम: firebase/firestore.rules।
+enum CloudStatus { unavailable, signedOut, needsUsername, signedIn }
+
+class BoardRow {
+  const BoardRow({required this.uid, required this.username, this.district, this.level = 0, this.equipped = const [], required this.coins, this.studyMin = 0, required this.rank});
+  final String uid, username;
+  final String? district;
+  final int level, coins, studyMin, rank;
+  final List<String> equipped;
+}
+
+class BoardView {
+  const BoardView({required this.boardId, required this.rows, this.myRank, this.myCoins = 0, this.lastWeekRank, this.isFinal = false, required this.fetchedAt});
+  final String boardId;
+  final List<BoardRow> rows;
+  final int? myRank, lastWeekRank;
+  final int myCoins;
+  final bool isFinal;
+  final DateTime fetchedAt;
+  int? get delta => rankDelta(lastWeekRank, myRank);
+}
+
+class GroupInfo {
+  const GroupInfo({required this.id, required this.name, required this.host, required this.exam, required this.members, this.topic = '', required this.code});
+  final String id, name, host, exam, topic, code;
+  final List<String> members;
+  static GroupInfo from(String id, Map<String, dynamic> d) => GroupInfo(
+        id: id,
+        name: '${d['name'] ?? ''}',
+        host: '${d['host'] ?? ''}',
+        exam: '${d['exam'] ?? ''}',
+        members: [for (final m in (d['members'] as List? ?? const [])) '$m'],
+        topic: '${d['topic'] ?? ''}',
+        code: '${d['code'] ?? ''}',
+      );
+}
+
+class ChatMsg {
+  const ChatMsg({required this.id, required this.uid, required this.name, required this.text, this.at});
+  final String id, uid, name, text;
+  final DateTime? at;
+  bool get deletedUser => uid == 'deleted';
+}
+
+class FriendRow {
+  const FriendRow({required this.uid, required this.username, required this.status, this.challenge = false});
+  final String uid, username, status; // out | in | ok
+
+  /// v0.3.3: निवेदन के साथ चुनौती भी ("दोस्ती का निवेदन + चुनौती")
+  final bool challenge;
+}
+
+class MemberRow {
+  const MemberRow({required this.uid, required this.username, this.level = 0, this.online = false});
+  final String uid, username;
+  final int level;
+  final bool online;
+}
+
+class CloudService extends ChangeNotifier {
+  CloudService({this.store, this.auth});
+
+  /// null = Firebase नहीं (टेस्ट/शुरू न हो सका) — सब ऑफ़लाइन
+  final DocStore? store;
+  final AuthPort? auth;
+  late AppState st;
+  bool _attached = false;
+
+  CloudStatus status = CloudStatus.unavailable;
+  String? username;
+  bool busy = false;
+  String? lastError; // l10n key
+  Map<String, dynamic>? _me; // users/{uid} का आख़िरी ज्ञात रूप
+  final Map<String, Map<String, dynamic>?> _entries = {}; // boardId → मेरी entry (आख़िरी ज्ञात)
+  final Map<String, BoardView> _boards = {};
+  int? _presenceCount;
+  DateTime? _presenceAt, _lastPresenceWrite, _lastPush, _lastMessageAt;
+  Timer? _tick;
+  StreamSubscription<String?>? _authSub;
+  Set<String> _metaBoards = {}, _metaGroups = {};
+
+  bool get available => store != null && auth != null;
+  bool get signedIn => status == CloudStatus.signedIn;
+  String? get uid => auth?.uid;
+  String? get email => auth?.email;
+  DateTime get _now => st.now;
+
+  // ------------------------------------------------------------ स्थानीय (इस फ़ोन में)
+  static const _key = 'oprep_cloud_v1';
+  Map<String, dynamic> get _local => st.store.read(_key) ?? {};
+  void _saveLocal(Map<String, dynamic> m) => st.store.write(_key, m);
+  DateTime? get lastBackupAt => (_local['backupAt'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((_local['backupAt'] as num).toInt());
+
+  void attach(AppState s) {
+    st = s;
+    if (_attached) return;
+    _attached = true;
+    if (!available) return;
+    status = auth!.uid == null ? CloudStatus.signedOut : CloudStatus.signedIn;
+    username = _local['username'] as String?;
+    if (auth!.uid != null && username == null) status = CloudStatus.needsUsername;
+    _authSub = auth!.changes.listen((u) {
+      if (u == null && status != CloudStatus.unavailable) {
+        status = CloudStatus.signedOut;
+        notifyListeners();
+      }
+    });
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) => tick());
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _authSub?.cancel();
+    super.dispose();
+  }
+
+  String _p(String a, [String? b, String? c, String? d]) => [a, ?b, ?c, ?d].join('/');
+
+  Future<T?> _safe<T>(Future<T> Function() f, {String err = 'cl_offline'}) async {
+    try {
+      lastError = null;
+      return await f();
+    } on CloudError catch (e) {
+      logCloudError('cloud', e);
+      // v0.3.2: सिर्फ़ नेटवर्क की ग़लती "इंटरनेट नहीं"; अनुमति = cl_denied (सीमा/नियम); बाकी असली code के साथ
+      lastError = switch (e.code) {
+        'permission-denied' => 'cl_denied',
+        'requires-recent-login' => 'cl_relogin',
+        'unavailable' || 'network' || 'network-request-failed' || 'deadline-exceeded' => err,
+        _ => cloudErrorKey(e),
+      };
+      return null;
+    } catch (e) {
+      logCloudError('cloud', e);
+      lastError = 'cl_failed_code:other';
+      return null;
+    }
+  }
+
+  // ------------------------------------------------------------ login
+
+  /// null = ठीक; वरना कारण (l10n key)
+  Future<String?> signIn() async {
+    if (!available) return 'cl_unavailable';
+    final age = st.profile.ageOn(_now);
+    if (age != null && age < 13) return 'cl_under13';
+    if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
+    busy = true;
+    notifyListeners();
+    try {
+      final id = await auth!.signInWithGoogle();
+      if (id == null) return 'cl_cancelled';
+      final me = await store!.get(_p('users', id));
+      if (me == null) {
+        status = CloudStatus.needsUsername;
+        return null;
+      }
+      _me = me;
+      username = me['username'] as String?;
+      _saveLocal({..._local, 'username': username});
+      status = CloudStatus.signedIn;
+      await _loadMeta();
+      await firstMerge();
+      return null;
+    } on CloudError catch (e) {
+      return e.code == 'unavailable' ? 'cl_offline' : 'cl_failed';
+    } catch (_) {
+      return 'cl_failed';
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> signOut() async {
+    if (!available) return;
+    // v0.3.3: इस फ़ोन का सूचना-token पहले हटे (logout के बाद अनुमति नहीं रहती)
+    await PushService.instance.signOut();
+    await _safe(() => auth!.signOut());
+    status = CloudStatus.signedOut;
+    username = null;
+    _me = null;
+    _boards.clear();
+    _entries.clear();
+    final l = _local..remove('username');
+    _saveLocal(l);
+    notifyListeners();
+  }
+
+  /// username उपलब्ध? (null = पता नहीं/ऑफ़लाइन)
+  Future<bool?> usernameFree(String u) async => _safe(() async => (await store!.get(_p('usernames', u))) == null);
+
+  Map<String, Object?> _publicFields() => {
+        'username': username,
+        if ((st.profile.district ?? '').isNotEmpty) 'district': st.profile.district,
+        'state': st.profile.domicile,
+        'exams': st.profile.exams.take(6).toList(),
+        'level': st.coins.levelIndex,
+        'equipped': st.coins.equippedSet.take(12).toList(),
+        'achievements': publicBadges(st),
+        'streak': st.streak.clamp(0, 5000),
+        'updatedAt': const ServerTime(),
+      };
+
+  Map<String, Object?> _privateFields() {
+    final p = st.profile;
+    final age = p.ageOn(_now);
+    return {
+      'dob': p.dob, 'gender': p.gender, 'category': p.category, 'domicile': p.domicile, 'education': p.education,
+      'heightCm': p.heightCm, 'chestCm': p.chestCm, 'weightKg': p.weightKg, 'exams': p.exams, 'level': p.level,
+      // 18 से कम: अभिभावक-सहमति (स्व-घोषणा) का रिकॉर्ड
+      if (age != null && age < 18) 'consentAt': p.consentDate ?? st.today,
+      if (age != null && age < 18) 'consentBy': 'self-declared',
+      'updatedAt': const ServerTime(),
+    };
+  }
+
+  /// पहली बार: username आरक्षित + सार्वजनिक/निजी प्रोफ़ाइल। null = ठीक; वरना l10n key
+  /// v0.3.2 "मेरी प्रोफ़ाइल": username बदलना — नया नाम उसी batch में आरक्षित, पुराना छोड़ा (नियम: usernameOwned)
+  Future<String?> changeUsername(String name) async {
+    if (!signedIn || uid == null) return 'cl_not_signed';
+    final u = name.trim().toLowerCase();
+    if (u == username) return null;
+    final bad = usernameError(u);
+    if (bad != null) return bad;
+    final old = username;
+    final r = await _safe(() async {
+      if ((await store!.get(_p('usernames', u))) != null) return 'un_taken';
+      await store!.commit([
+        WriteOp.set(_p('usernames', u), {'uid': uid}),
+        WriteOp.update(_p('users', uid!), {'username': u, 'updatedAt': const ServerTime()}),
+        if (old != null) WriteOp.delete(_p('usernames', old)),
+      ]);
+      return 'ok';
+    });
+    if (r != 'ok') return r ?? (lastError == 'cl_denied' ? 'un_taken' : lastError);
+    username = u;
+    _me = null;
+    _saveLocal({..._local, 'username': u});
+    notifyListeners();
+    unawaited(syncNow(force: true));
+    return null;
+  }
+
+  Future<String?> createAccount(String name, {String? district}) async {
+    final u = name.trim().toLowerCase();
+    final bad = usernameError(u);
+    if (bad != null) return bad;
+    final id = auth?.uid;
+    if (id == null) return 'cl_failed';
+    busy = true;
+    notifyListeners();
+    try {
+      if ((await store!.get(_p('usernames', u))) != null) return 'un_taken';
+      if (district != null) st.profile.district = district.trim().isEmpty ? null : district.trim();
+      st.save();
+      username = u;
+      final coins = min(st.coins.rankEarned, CoinRulesCloud.importCap);
+      await store!.commit([
+        WriteOp.set(_p('usernames', u), {'uid': id}),
+        WriteOp.set(_p('users', id), {
+          ..._publicFields(),
+          'earnedCoins': coins,
+          'dayCoins': 0,
+          'dayStart': const ServerTime(),
+          'coinsAt': const ServerTime(),
+        }),
+        WriteOp.set(_p('users', id, 'private', 'profile'), _privateFields()),
+        WriteOp.merge(_p('users', id, 'private', 'meta'), {'boards': const ArrayUnion([]), 'groups': const ArrayUnion([])}),
+      ]);
+      _me = await store!.get(_p('users', id));
+      _saveLocal({..._local, 'username': u});
+      status = CloudStatus.signedIn;
+      await firstMerge();
+      return null;
+    } on CloudError catch (e) {
+      username = null;
+      logCloudError('cloud.username', e);
+      return e.code == 'permission-denied' ? 'un_taken' : cloudErrorKey(e);
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _loadMeta() async {
+    final m = await _safe(() => store!.get(_p('users', uid!, 'private', 'meta')));
+    _metaBoards = {for (final x in (m?['boards'] as List? ?? const [])) '$x'};
+    _metaGroups = {for (final x in (m?['groups'] as List? ?? const [])) '$x'};
+  }
+
+  Future<void> _remember({String? board, String? group}) async {
+    if (board != null && _metaBoards.add(board)) {
+      await _safe(() => store!.commit([WriteOp.merge(_p('users', uid!, 'private', 'meta'), {'boards': ArrayUnion([board])})]));
+    }
+    if (group != null && _metaGroups.add(group)) {
+      await _safe(() => store!.commit([WriteOp.merge(_p('users', uid!, 'private', 'meta'), {'groups': ArrayUnion([group])})]));
+    }
+  }
+
+  // ------------------------------------------------------------ backup / restore
+
+  /// पहली login पर: हर key में नया जीतता है (फ़ोन नया हो तो फ़ोन)। फिर बाकी upload।
+  Future<({int up, int down})> firstMerge() async {
+    final r = await restore(merge: true);
+    await backupNow();
+    return r;
+  }
+
+  Future<String?> backupNow() async {
+    if (!signedIn) return 'cl_not_signed';
+    final res = await _safe(() async {
+      final mt = st.store.mtimes;
+      final payload = <String, Object?>{};
+      for (final k in Store.backupKeys) {
+        final v = st.store.raw(k);
+        if (v != null) payload[k] = {'v': v, 't': mt[k] ?? 0};
+      }
+      final parts = chunkText(jsonEncode(payload));
+      final old = await store!.get(_p('users', uid!, 'progress', 'meta'));
+      final oldN = (old?['n'] as num?)?.toInt() ?? 0;
+      await store!.commit([
+        for (var i = 0; i < parts.length; i++) WriteOp.set(_p('users', uid!, 'progress', 'c$i'), {'i': i, 'd': parts[i]}),
+        for (var i = parts.length; i < oldN; i++) WriteOp.delete(_p('users', uid!, 'progress', 'c$i')),
+        WriteOp.set(_p('users', uid!, 'progress', 'meta'), {
+          'n': parts.length,
+          'v': 1,
+          'savedAt': const ServerTime(),
+          'keys': {for (final e in payload.entries) e.key: (e.value as Map)['t']},
+        }),
+      ]);
+      _saveLocal({..._local, 'backupAt': _now.millisecondsSinceEpoch});
+      return true;
+    });
+    notifyListeners();
+    return res == true ? null : (lastError ?? 'cl_offline');
+  }
+
+  /// [merge] = सिर्फ़ वे keys जो server पर नई हों; वरना सब server से
+  Future<({int up, int down})> restore({bool merge = true}) async {
+    if (!signedIn) return (up: 0, down: 0);
+    final r = await _safe(() async {
+      final meta = await store!.get(_p('users', uid!, 'progress', 'meta'));
+      if (meta == null) return (up: 0, down: 0);
+      final n = (meta['n'] as num?)?.toInt() ?? 0;
+      final buf = StringBuffer();
+      for (var i = 0; i < n; i++) {
+        final c = await store!.get(_p('users', uid!, 'progress', 'c$i'));
+        if (c == null) return (up: 0, down: 0); // अधूरा backup — कुछ न बदलें
+        buf.write(c['d']);
+      }
+      final remote = (jsonDecode(buf.toString()) as Map).cast<String, dynamic>();
+      final mt = st.store.mtimes;
+      final plan = merge
+          ? mergePlan({for (final k in Store.backupKeys) k: mt[k]}, {for (final e in remote.entries) e.key: ((e.value as Map)['t'] as num).toInt()},
+              emptyLocal: {for (final k in Store.backupKeys) if (st.store.raw(k) == null) k})
+          : {for (final k in remote.keys) k: KeyAction.download};
+      var down = 0, up = 0;
+      for (final e in plan.entries) {
+        if (e.value == KeyAction.download && remote[e.key] != null && Store.backupKeys.contains(e.key)) {
+          final v = remote[e.key] as Map;
+          await st.store.putRaw(e.key, v['v'] as String, (v['t'] as num).toInt());
+          down++;
+        } else if (e.value == KeyAction.upload) {
+          up++;
+        }
+      }
+      if (down > 0) await st.reloadLocal();
+      return (up: up, down: down);
+    });
+    notifyListeners();
+    return r ?? (up: 0, down: 0);
+  }
+
+  // ------------------------------------------------------------ सिक्के + लीडरबोर्ड
+
+  /// इस फ़ोन के हिसाब से सप्ताह के (रैंक वाले) सिक्के — मित्र-मुक़ाबले में अपनी entry न मिले तो
+  int weekCoins(String week) => _weekCoins(week);
+
+  int _weekCoins(String week) {
+    final days = weekDayKeys(week).toSet();
+    return days.fold(0, (a, d) => a + st.coins.rankOn(d));
+  }
+
+  int _weekStudyMin(String week) {
+    final days = weekDayKeys(week).toSet();
+    return st.tracker.secondsByDay.entries.where((e) => days.contains(e.key)).fold(0, (a, e) => a + e.value) ~/ 60;
+  }
+
+  /// सिक्के और बोर्ड-entries ऊपर भेजें (नियम-सीमाओं के भीतर; बाकी अगली बार)
+  Future<void> syncNow({bool force = false}) async {
+    if (!signedIn || uid == null) return;
+    if (!force && _lastPush != null && _now.difference(_lastPush!) < CloudBudget.coinSyncEvery) return;
+    _lastPush = _now;
+    await _safe(() async {
+      _me ??= await store!.get(_p('users', uid!));
+      final me = _me;
+      if (me == null) return;
+      final ops = <WriteOp>[];
+      final plan = planCoinPush(
+        serverCoins: (me['earnedCoins'] as num).toInt(),
+        dayCoins: (me['dayCoins'] as num? ?? 0).toInt(),
+        dayStart: me['dayStart'] as DateTime? ?? _now,
+        lastAt: me['coinsAt'] as DateTime? ?? _now,
+        local: st.coins.rankEarned,
+        now: _now,
+      );
+      final badges = publicBadges(st);
+      final streak = st.streak.clamp(0, 5000);
+      final pub = {
+        'level': st.coins.levelIndex,
+        'equipped': st.coins.equippedSet.take(12).toList(),
+        // v0.3.2: लीडरबोर्ड का प्रोफ़ाइल-कार्ड — कमाए बिल्ले (≤ 30) और लगातार दिन (सार्वजनिक प्रोफ़ाइल में)
+        'achievements': badges,
+        'streak': streak,
+        'updatedAt': const ServerTime(),
+      };
+      final pubChanged = me['level'] != st.coins.levelIndex || me['streak'] != streak || (me['achievements'] as List? ?? const []).join(',') != badges.join(',');
+      if (plan != null) {
+        ops.add(WriteOp.update(_p('users', uid!), {
+          ...pub,
+          'earnedCoins': plan.coins,
+          'dayCoins': plan.dayCoins,
+          if (plan.newDay) 'dayStart': const ServerTime(),
+          'coinsAt': const ServerTime(),
+        }));
+      } else if (pubChanged) {
+        ops.add(WriteOp.update(_p('users', uid!), pub));
+      }
+      // बोर्ड: इस सप्ताह + कुल (+ पिछला सप्ताह, जब तक "अंतिम" न हुआ हो)
+      final exam = st.exam;
+      final week = weekKeyIST(_now);
+      final prev = previousWeekKey(week);
+      final boards = <(String, int, int, bool)>[
+        (boardWeekly(exam, week), _weekCoins(week), _weekStudyMin(week), true),
+        (boardOverall(exam), st.coins.rankEarned, st.tracker.allSeconds ~/ 60, false),
+        if (!weekIsFinal(prev, _now)) (boardWeekly(exam, prev), _weekCoins(prev), _weekStudyMin(prev), true),
+      ];
+      for (final (id, coins, study, weekly) in boards) {
+        if (!st.boardVisible) {
+          // सेटिंग "लीडरबोर्ड में मेरा नाम दिखाएँ" बंद: अपनी entry नहीं लिखते; पहले की हो तो हटाते हैं
+          if (!_entries.containsKey(id)) _entries[id] = await store!.get(_p('boards', id, 'entries', uid!));
+          if (_entries[id] != null) {
+            ops.add(WriteOp.delete(_p('boards', id, 'entries', uid!)));
+            _entries[id] = null;
+          }
+          continue;
+        }
+        if (coins <= 0 && study <= 0) continue;
+        if (!_entries.containsKey(id)) _entries[id] = await store!.get(_p('boards', id, 'entries', uid!));
+        final e = _entries[id];
+        final p = planBoardPush(
+          serverCoins: (e?['coins'] as num?)?.toInt(),
+          serverStudyMin: (e?['studyMin'] as num?)?.toInt(),
+          lastAt: e?['at'] as DateTime?,
+          localCoins: coins,
+          localStudyMin: study,
+          now: _now,
+          weekly: weekly,
+        );
+        if (p == null) continue;
+        ops.add(WriteOp.set(_p('boards', id, 'entries', uid!), {
+          'username': username,
+          if ((st.profile.district ?? '').isNotEmpty) 'district': st.profile.district,
+          'level': st.coins.levelIndex,
+          'equipped': st.coins.equippedSet.take(12).toList(),
+          'coins': p.coins,
+          'studyMin': p.studyMin,
+          'at': const ServerTime(),
+        }));
+        await _remember(board: id);
+      }
+      if (ops.isEmpty) return;
+      try {
+        await store!.commit(ops);
+      } on CloudError {
+        // सर्वर का रूप अलग था (दूसरा फ़ोन/घड़ी) — अगली बार ताज़ा पढ़कर
+        _me = null;
+        _entries.clear();
+        rethrow;
+      }
+      // जो लिखा उसका स्थानीय रूप (सर्वर-समय ≈ अभी)
+      _me = await store!.get(_p('users', uid!));
+      for (final o in ops.where((o) => o.path.startsWith('boards/'))) {
+        _entries[o.path.split('/')[1]] = o.kind == WriteKind.delete ? null : {...?o.data, 'at': _now};
+      }
+    });
+  }
+
+  /// हर 30 सेकंड: पढ़ाई-स्क्रीन खुली हो तो presence; सिक्के बदले हों तो (10 मिनट में) sync
+  Future<void> tick() async {
+    if (!signedIn) return;
+    if (st.tracker.counting) {
+      if (_lastPresenceWrite == null || _now.difference(_lastPresenceWrite!) >= CloudBudget.presenceEvery) {
+        _lastPresenceWrite = _now;
+        await _safe(() => store!.commit([
+              WriteOp.set(_p('presence', uid!), {'lastActive': const ServerTime(), 'studying': true, 'exam': st.exam}),
+            ]));
+      }
+    }
+    // v0.3.2: मित्रों के लिए "अभी क्या पढ़ रहा" (उसी 4-मिनट ताल पर) + साथ-पढ़ाई के न्योते/सत्र
+    await TogetherService.of(this).tick(studying: st.tracker.counting);
+    // v0.3.7: "अभी क्या हो रहा" + आपकी परीक्षा के नए सवाल (योग्य छात्र) — घंटी/पत्ता
+    await NotifyService.of(st).tickPolls();
+    if (_me != null && (_me!['earnedCoins'] as num).toInt() < st.coins.rankEarned) await syncNow();
+  }
+
+  /// ऐप पीछे गया: sync + (दिन में एक बार) backup
+  Future<void> onPause() async {
+    if (!signedIn) return;
+    if (_lastPush == null || _now.difference(_lastPush!) >= CloudBudget.pauseSyncGap) await syncNow(force: true);
+    final last = lastBackupAt;
+    if (last == null || _now.difference(last) >= CloudBudget.autoBackupEvery) await backupNow();
+  }
+
+  /// "अभी N छात्र पढ़ रहे हैं" (count(), 5 मिनट cache)
+  Future<int?> studyingNow({bool refresh = false}) async {
+    if (!signedIn) return null;
+    if (!refresh && _presenceAt != null && _now.difference(_presenceAt!) < CloudBudget.presenceCountTtl) return _presenceCount;
+    final n = await _safe(() => store!.count(Q('presence', where: [Where('lastActive', '>', _now.subtract(CloudBudget.presenceWindow))])));
+    if (n != null) {
+      _presenceCount = n;
+      _presenceAt = _now;
+    }
+    return _presenceCount;
+  }
+
+  BoardView? cachedBoard(String boardId) => _boards[boardId];
+
+  /// लीडरबोर्ड: top-N + मेरी रैंक (count) + पिछले सप्ताह की रैंक (एक बार, फिर फ़ोन में याद)
+  Future<BoardView?> board({required String exam, bool weekly = true, int top = CloudBudget.commTopN, Duration ttl = CloudBudget.commBoardTtl}) async {
+    if (!signedIn) return null;
+    final week = weekKeyIST(_now);
+    final id = weekly ? boardWeekly(exam, week) : boardOverall(exam);
+    final c = _boards[id];
+    if (c != null && _now.difference(c.fetchedAt) < ttl && c.rows.length >= min(top, c.rows.length)) return c;
+    final v = await _safe(() async {
+      final docs = await store!.query(Q(_p('boards', id, 'entries'), orderBy: 'coins', desc: true, limit: top));
+      final rows = <BoardRow>[
+        for (final (i, d) in docs.indexed)
+          BoardRow(
+            uid: d.id,
+            username: '${d.data['username'] ?? ''}',
+            district: d.data['district'] as String?,
+            level: (d.data['level'] as num? ?? 0).toInt(),
+            equipped: [for (final x in (d.data['equipped'] as List? ?? const [])) '$x'],
+            coins: (d.data['coins'] as num? ?? 0).toInt(),
+            studyMin: (d.data['studyMin'] as num? ?? 0).toInt(),
+            rank: i + 1,
+          ),
+      ];
+      final mine = rows.where((r) => r.uid == uid).firstOrNull;
+      final myCoins = mine?.coins ?? (_entries[id]?['coins'] as num?)?.toInt() ?? 0;
+      int? myRank = mine?.rank;
+      if (myRank == null && myCoins > 0) {
+        myRank = 1 + await store!.count(Q(_p('boards', id, 'entries'), where: [Where('coins', '>', myCoins)]));
+      }
+      int? lastRank;
+      if (weekly) lastRank = await _lastWeekRank(exam, previousWeekKey(week));
+      return BoardView(boardId: id, rows: rows, myRank: myRank, myCoins: myCoins, lastWeekRank: lastRank, fetchedAt: _now);
+    });
+    if (v != null) _boards[id] = v;
+    notifyListeners();
+    return v ?? c;
+  }
+
+  /// पिछले सप्ताह की मेरी रैंक — "अंतिम" होने के बाद एक बार गिनकर फ़ोन में
+  Future<int?> _lastWeekRank(String exam, String week) async {
+    final id = boardWeekly(exam, week);
+    final saved = (_local['ranks'] as Map?)?[id];
+    if (saved is num) return saved.toInt();
+    if (!weekIsFinal(week, _now)) return null;
+    final e = await store!.get(_p('boards', id, 'entries', uid!));
+    final coins = (e?['coins'] as num?)?.toInt();
+    if (coins == null) return null;
+    final r = 1 + await store!.count(Q(_p('boards', id, 'entries'), where: [Where('coins', '>', coins)]));
+    _saveLocal({..._local, 'ranks': {...((_local['ranks'] as Map?) ?? const {}), id: r}});
+    return r;
+  }
+
+  // ------------------------------------------------------------ ग्रुप
+
+  List<GroupInfo> groups = [];
+
+  Future<List<GroupInfo>> loadGroups() async {
+    if (!signedIn) return const [];
+    final r = await _safe(() => store!.query(Q('groups', where: [Where('members', 'array-contains', uid)], limit: 20)));
+    if (r != null) groups = [for (final d in r) GroupInfo.from(d.id, d.data)];
+    notifyListeners();
+    return groups;
+  }
+
+  /// null = ठीक; वरना l10n key
+  Future<String?> createGroup(String name, {String topic = ''}) async {
+    if (!signedIn) return 'cl_not_signed';
+    final n = name.trim();
+    if (n.isEmpty || n.length > 40) return 'gr_name_bad';
+    final gid = store!.newId();
+    final code = makeGroupCode(Random(_now.microsecondsSinceEpoch));
+    final ok = await _safe(() async {
+      await store!.commit([
+        WriteOp.set(_p('groups', gid), {
+          'name': n, 'host': uid, 'exam': st.exam, 'members': [uid], 'topic': topic.trim(), 'code': code, 'createdAt': const ServerTime(),
+        }),
+        WriteOp.set(_p('groupCodes', code), {'gid': gid, 'host': uid}),
+        WriteOp.set(_p('groups', gid, 'members', uid!), {'lastMessageAt': DateTime.fromMillisecondsSinceEpoch(0, isUtc: true), 'joinedAt': const ServerTime()}),
+      ]);
+      await _remember(group: gid);
+      return true;
+    });
+    if (ok == true) await loadGroups();
+    return ok == true ? null : (lastError ?? 'cl_offline');
+  }
+
+  Future<void> _ensureMember(String gid) async {
+    final m = await store!.get(_p('groups', gid, 'members', uid!));
+    if (m == null) {
+      await store!.commit([
+        WriteOp.set(_p('groups', gid, 'members', uid!), {'lastMessageAt': DateTime.fromMillisecondsSinceEpoch(0, isUtc: true), 'joinedAt': const ServerTime()}),
+      ]);
+    } else {
+      _lastMessageAt = m['lastMessageAt'] as DateTime?;
+    }
+  }
+
+  Future<String?> joinByCode(String raw) async {
+    if (!signedIn) return 'cl_not_signed';
+    final code = raw.trim().toUpperCase();
+    if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(code)) return 'gr_code_bad';
+    final ok = await _safe(() async {
+      final c = await store!.get(_p('groupCodes', code));
+      if (c == null) return 'gr_code_bad';
+      final gid = '${c['gid']}';
+      await store!.commit([WriteOp.update(_p('groups', gid), {'members': ArrayUnion([uid]), 'lastJoinCode': code})]);
+      await _ensureMember(gid);
+      await _remember(group: gid);
+      return 'ok';
+    });
+    if (ok == 'ok') {
+      await loadGroups();
+      return null;
+    }
+    return ok ?? (lastError == 'cl_denied' ? 'gr_full' : lastError);
+  }
+
+  /// मेज़बान: username से जोड़ें
+  Future<String?> inviteByUsername(GroupInfo g, String name) async {
+    final u = name.trim().toLowerCase();
+    final r = await _safe(() async {
+      final m = await store!.get(_p('usernames', u));
+      if (m == null) return 'un_not_found';
+      if (g.members.length >= 10) return 'gr_full';
+      await store!.commit([WriteOp.update(_p('groups', g.id), {'members': ArrayUnion([m['uid']])})]);
+      unawaited(TickerService.of(this).post('grp', otherUid: '${m['uid']}', otherName: u));
+      return 'ok';
+    });
+    if (r == 'ok') {
+      await loadGroups();
+      return null;
+    }
+    return r ?? lastError;
+  }
+
+  Future<String?> removeMember(GroupInfo g, String member) async {
+    final r = await _safe(() async {
+      await store!.commit([
+        WriteOp.update(_p('groups', g.id), {'members': ArrayRemove([member])}),
+        WriteOp.delete(_p('groups', g.id, 'members', member)),
+      ]);
+      return true;
+    });
+    await loadGroups();
+    return r == true ? null : lastError;
+  }
+
+  /// छोड़ें: मेज़बान हो तो मेज़बानी अगले सदस्य को; अकेला हो तो ग्रुप मिटे
+  Future<String?> leaveGroup(GroupInfo g) async {
+    final r = await _safe(() => _leave(g));
+    await loadGroups();
+    return r == true ? null : lastError;
+  }
+
+  Future<bool> _leave(GroupInfo g) async {
+    final others = g.members.where((m) => m != uid).toList();
+    if (g.host == uid) {
+      if (others.isEmpty) {
+        final msgs = await store!.query(Q(_p('groups', g.id, 'messages'), limit: 500));
+        final mem = await store!.query(Q(_p('groups', g.id, 'members'), limit: 20));
+        await store!.commit([
+          for (final m in msgs) WriteOp.delete(_p('groups', g.id, 'messages', m.id)),
+          for (final m in mem) WriteOp.delete(_p('groups', g.id, 'members', m.id)),
+          WriteOp.delete(_p('groupCodes', g.code)),
+          WriteOp.delete(_p('groups', g.id)),
+        ]);
+        return true;
+      }
+      await store!.commit([WriteOp.update(_p('groups', g.id), {'host': others.first})]);
+      // अब मैं साधारण सदस्य — ख़ुद को हटाएँ (code-दस्तावेज़ पुराने मेज़बान के नाम है; नया मेज़बान नया code नहीं बनाता)
+    }
+    await store!.commit([
+      WriteOp.delete(_p('groups', g.id, 'members', uid!)),
+      WriteOp.update(_p('groups', g.id), {'members': ArrayRemove([uid])}),
+    ]);
+    return true;
+  }
+
+  /// सदस्य + "ऑनलाइन" बिंदु (presence ≤ CloudBudget.presenceWindow)
+  Future<List<MemberRow>> members(GroupInfo g) async {
+    final r = await _safe(() async {
+      final out = <MemberRow>[];
+      for (final m in g.members) {
+        final p = await store!.get(_p('users', m));
+        final pr = await store!.get(_p('presence', m));
+        final last = pr?['lastActive'] as DateTime?;
+        out.add(MemberRow(
+          uid: m,
+          username: '${p?['username'] ?? '—'}',
+          level: (p?['level'] as num? ?? 0).toInt(),
+          online: last != null && _now.difference(last) <= CloudBudget.presenceWindow,
+        ));
+      }
+      return out;
+    });
+    return r ?? const [];
+  }
+
+  /// चैट-स्क्रीन खुली रहने तक (listener)
+  Stream<List<ChatMsg>> messages(GroupInfo g) {
+    if (!signedIn) return const Stream.empty();
+    unawaited(_safe(() => _ensureMember(g.id)));
+    return store!.watch(Q(_p('groups', g.id, 'messages'), orderBy: 'at', desc: true, limit: CloudBudget.chatPage)).map((ds) => [
+          for (final d in ds)
+            ChatMsg(id: d.id, uid: '${d.data['uid']}', name: '${d.data['name'] ?? ''}', text: '${d.data['text'] ?? ''}', at: d.data['at'] as DateTime?),
+        ]);
+  }
+
+  int secondsToNextMessage() => secondsUntilNextMessage(_lastMessageAt, _now);
+
+  Future<void>? _sendQueue;
+
+  /// null = भेजा; वरना l10n key। v0.3.8: कोई इंतज़ार-सीमा नहीं — बहुत जल्दी भेजे संदेश कतार में (1 s की छिपी दूरी, नियम)।
+  Future<String?> send(GroupInfo g, String raw) async {
+    final m = maskMessage(raw);
+    if (m.text.isEmpty) return 'ch_empty';
+    if (m.text.length > 300) return 'ch_long';
+    final prev = _sendQueue;
+    final done = Completer<void>();
+    _sendQueue = done.future;
+    try {
+      if (prev != null) await prev;
+      Future<bool?> once() async {
+        final last = _lastMessageAt;
+        final left = last == null ? 0 : CloudBudget.messageGap.inMilliseconds - _now.difference(last).inMilliseconds;
+        if (left > 0) await Future<void>.delayed(Duration(milliseconds: left.clamp(0, CloudBudget.messageGap.inMilliseconds) + 80));
+        return _safe(() async {
+          await store!.commit([
+            WriteOp.update(_p('groups', g.id, 'members', uid!), {'lastMessageAt': const ServerTime()}),
+            WriteOp.set(_p('groups', g.id, 'messages', store!.newId()), {'uid': uid, 'name': username ?? '', 'text': m.text, 'at': const ServerTime()}),
+          ]);
+          _lastMessageAt = _now;
+          return true;
+        });
+      }
+
+      var r = await once();
+      // घड़ी का छोटा अंतर (सर्वर ने 1 s पूरा नहीं माना) — एक बार फिर, चुपचाप
+      if (r != true && lastError == 'cl_denied') {
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        r = await once();
+      }
+      if (r == true) return null;
+      return lastError == 'cl_denied' ? 's8_ch_retry' : lastError;
+    } finally {
+      done.complete();
+    }
+  }
+
+  Future<bool> report({required String kind, required String target, String? gid, String? mid, String text = ''}) async =>
+      (await _safe(() async {
+        await store!.commit([
+          WriteOp.set(_p('reports', store!.newId()), {
+            'reporter': uid, 'kind': kind, 'target': target, 'gid': ?gid, 'mid': ?mid,
+            if (text.isNotEmpty) 'text': text.length > 500 ? text.substring(0, 500) : text, 'at': const ServerTime(),
+          }),
+        ]);
+        return true;
+      })) ==
+      true;
+
+  // ------------------------------------------------------------ मित्र (दोनों की हाँ)
+
+  Future<List<FriendRow>> friends() async {
+    if (!signedIn) return const [];
+    final r = await _safe(() => store!.query(Q(_p('friends', uid!, 'list'), limit: 100)));
+    return [for (final d in r ?? const <Doc>[]) friendRowOf(d)];
+  }
+
+  static FriendRow friendRowOf(Doc d) =>
+      FriendRow(uid: d.id, username: '${d.data['username'] ?? ''}', status: '${d.data['status']}', challenge: d.data['ch'] == true);
+
+  /// [withChallenge]: v0.3.3 — ग़ैर-मित्र को चुनौती = निवेदन पर `ch: true` (दूसरी तरफ़ "दोस्ती + चुनौती" दिखे)
+  Future<String?> requestFriend(String name, {bool withChallenge = false}) async {
+    final u = name.trim().toLowerCase();
+    if (u == username) return 'fr_self';
+    final r = await _safe(() async {
+      final m = await store!.get(_p('usernames', u));
+      if (m == null) return 'un_not_found';
+      final other = '${m['uid']}';
+      await store!.commit([
+        WriteOp.set(_p('friends', uid!, 'list', other), {'status': 'out', 'username': u, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
+        WriteOp.set(_p('friends', other, 'list', uid!), {'status': 'in', 'username': username, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
+      ]);
+      return 'ok';
+    });
+    return r == 'ok' ? null : (r ?? lastError);
+  }
+
+  Future<bool> acceptFriend(FriendRow f) async =>
+      (await _safe(() async {
+        await store!.commit([
+          WriteOp.update(_p('friends', uid!, 'list', f.uid), {'status': 'ok', 'username': f.username, 'at': const ServerTime()}),
+          WriteOp.update(_p('friends', f.uid, 'list', uid!), {'status': 'ok', 'username': username, 'at': const ServerTime()}),
+        ]);
+        unawaited(TickerService.of(this).post('fr', otherUid: f.uid, otherName: f.username));
+        return true;
+      })) ==
+      true;
+
+  Future<bool> removeFriend(FriendRow f) async {
+    // उस व्यक्ति के साथ के लाइव मैच भी (मित्र न रहे तो चैलेंज भी नहीं)
+    await LiveService.of(this).removeWith(f.uid);
+    return (await _safe(() async {
+          await store!.commit([WriteOp.delete(_p('friends', uid!, 'list', f.uid)), WriteOp.delete(_p('friends', f.uid, 'list', uid!))]);
+          return true;
+        })) ==
+        true;
+  }
+
+  // ------------------------------------------------------------ खाता और डेटा मिटाना
+
+  /// क्रम: संदेश गुमनाम → ग्रुप छोड़ें → मित्र-कड़ियाँ → सवाल-जवाब गुमनाम/फ़ोटो → बोर्ड/presence/प्रगति/निजी/प्रोफ़ाइल/username → Auth user → फ़ोन का डेटा।
+  /// null = पूरा; वरना l10n key (जो मिट चुका वह मिटा रहता है; दोबारा चलाने पर बाकी)
+  Future<String?> deleteAccount() async {
+    if (!available || uid == null) {
+      await st.resetAll();
+      return null;
+    }
+    busy = true;
+    notifyListeners();
+    try {
+      final me = uid!;
+      await _loadMeta();
+      // 1) ग्रुप: अपने संदेश गुमनाम, फिर छोड़ें
+      final mine = await store!.query(Q('groups', where: [Where('members', 'array-contains', me)], limit: 50));
+      final gids = {..._metaGroups, for (final d in mine) d.id};
+      for (final gid in gids) {
+        final msgs = await store!.query(Q(_p('groups', gid, 'messages'), where: [Where('uid', '==', me)], limit: 500));
+        if (msgs.isNotEmpty) {
+          await store!.commit([for (final m in msgs) WriteOp.update(_p('groups', gid, 'messages', m.id), {'uid': 'deleted', 'name': ''})]);
+        }
+      }
+      for (final d in mine) {
+        await _leave(GroupInfo.from(d.id, d.data));
+      }
+      // 2) मित्र-कड़ियाँ (दोनों तरफ़)
+      final fr = await store!.query(Q(_p('friends', me, 'list'), limit: 200));
+      if (fr.isNotEmpty) {
+        await store!.commit([
+          for (final f in fr) ...[WriteOp.delete(_p('friends', me, 'list', f.id)), WriteOp.delete(_p('friends', f.id, 'list', me))],
+        ]);
+      }
+      // 2b) सवाल-जवाब: मेरे सवाल/जवाब गुमनाम, फ़ोटो मिटें; Coin Loot के न्योते
+      await deleteMyQaData(store!, me);
+      await deleteMyLootData(store!, me);
+      // 2c) लाइव मैच + पुरानी चुनौतियाँ (दोनों तरफ़), घड़ी-नमूना और सूचना-token (users/{me}/private/push)
+      await LiveService.deleteMine(store!, me);
+      await PushService.instance.forget(store!, me);
+      // 2d) v0.3.7: "अभी क्या हो रहा" की मेरी घटनाएँ, दोस्तों वाली फ़ोटो
+      await TickerService.purge(store!, me);
+      await PhotoService.deleteMine(store!, me);
+      // 3) बाकी दस्तावेज़
+      final prog = await store!.query(Q(_p('users', me, 'progress'), limit: 50));
+      final pub = await store!.get(_p('users', me));
+      final week = weekKeyIST(_now);
+      final boards = {
+        ..._metaBoards,
+        for (final e in st.profile.exams) ...[boardOverall(e), boardWeekly(e, week), boardWeekly(e, previousWeekKey(week))],
+      };
+      await store!.commit([
+        for (final b in boards) WriteOp.delete(_p('boards', b, 'entries', me)),
+        WriteOp.delete(_p('presence', me)),
+        WriteOp.delete(_p('friendStatus', me)),
+        for (final p in prog) WriteOp.delete(_p('users', me, 'progress', p.id)),
+        WriteOp.delete(_p('users', me, 'private', 'profile')),
+        WriteOp.delete(_p('users', me, 'private', 'meta')),
+        WriteOp.delete(_p('users', me, 'private', 'push')),
+        WriteOp.delete(_p('users', me)),
+        if (pub?['username'] != null) WriteOp.delete(_p('usernames', '${pub!['username']}')),
+      ]);
+      // 4) Google/Firebase खाता (हाल का login चाहिए हो तो दोबारा)
+      try {
+        await auth!.deleteUser();
+      } on CloudError catch (e) {
+        if (e.code != 'requires-recent-login') rethrow;
+        if (!await auth!.reauthenticate()) return 'cl_relogin';
+        await auth!.deleteUser();
+      }
+      // 5) फ़ोन
+      status = CloudStatus.signedOut;
+      username = null;
+      _me = null;
+      await st.resetAll();
+      return null;
+    } on CloudError catch (e) {
+      logCloudError('cloud.delete', e);
+      return e.code == 'requires-recent-login' ? 'cl_relogin' : cloudErrorKey(e);
+    } catch (e) {
+      logCloudError('cloud.delete', e);
+      return 'cl_failed_code:other';
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+}
+
+
+/// कमाए बिल्लों के id (सार्वजनिक प्रोफ़ाइल, ≤ 30) — इसी फ़ोन के असली डेटा से
+List<String> publicBadges(AppState st) {
+  try {
+    return [for (final b in evaluateBadges(AchInput.fromApp(st))) if (b.earned) b.def.id].take(30).toList();
+  } catch (_) {
+    return const [];
+  }
+}

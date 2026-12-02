@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v0.3.3 सूचना का छोटा सफ़ेद चिह्न (status bar): "O" का छल्ला + बीच में बिंदु। Android इसे एक रंग में दिखाता है। -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.5a9.5,9.5 0,1 0,0.001 0zM12,5.5a6.5,6.5 0,1 1,-0.001 0zM12,9.5a2.5,2.5 0,1 0,0.001 0z"
+        android:fillType="evenOdd"/>
+</vector>

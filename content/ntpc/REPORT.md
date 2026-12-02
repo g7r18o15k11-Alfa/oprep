@@ -1,0 +1,8 @@
+# RRB NTPC — निकासी रिपोर्ट (28 नवंबर 2026, agent)
+- questions.jsonl: 19,680 अनोखे प्रश्न (19,720 पंक्तियों से, 40 दोहराव मिलाए), सब origin=pyq — General Awareness 7,941 · Maths 5,876 · Reasoning 5,863। उत्तर 0-आधारित, हर उत्तर विकल्प से मेल। व्याख्या/टॉपिक/कठिनाई नहीं (स्रोत में नहीं)।
+- स्रोत (Drive में सबसे नए): v1 Part A 1T_Qnrux9nWkKjxHGyg-6LqMbIaeQVfdE + Part B 1udJ8_KgQTtfgEN9ZHbB8P9qpV1fDAo9_ (12 नवंबर; 2025–26 के 165 पेपर); v2 1ewMQ9lzflMl31YsZJJ0ooa0mxK-YoKvp (2017 CBT-2, 8 पेपर) व 1TGmz-wUUo1S6oRv2LZZYoSYKwIwSJW1z (2022 CBT-2, 18 पेपर)। Registry: विश्लेषण अभी चालू; 2016, 2019–21 CBT-1 व topic tagging बाकी।
+- mocks/: 191 असली पेपर — 160 CBT-1 (100 प्रश्न, 90 मिनट), 31 CBT-2 (120 प्रश्न); अंकन +1 / −1/3 (handoff फ़ाइल भाग 3)।
+- manifest: सिर्फ़ विषय-स्तर (GA, Maths, Reasoning)। blueprint: CBT-1 40/30/30, CBT-2 50/35/35 (handoff 1D6eX1MCI9yBMGeGWuPZZL4UyAodq1S6Q + v1 Summary sheets)।
+- schema से अतिरिक्त fields: pyq.date, pyq.qb_id, pyq.also_in।
+- flags 1,999: चित्र-आधारित 1,212 (694 में प्रश्न-पाठ खाली, 649 में कोई विकल्प खाली — **ऐप में चित्र जुड़ने तक छिपाएँ**); विषय model ने अनुमान से 521; 2017 पेपर में page-break 51, print दोष 28; चित्र का पाठ-वर्णन 22; विवादित उत्तर-कुंजी 3।
+- कमियाँ: फ़ोल्डर 1–3 (विषय-पुस्तकें, मास्टर बैंक, PRAHAR मॉक) ख़ाली — NTPC के ALFA नोट्स/वन-लाइनर/क्विज़ नहीं। N-1006_PRAHAR_RRB_NTPC.pdf (1iPcer2Tx1lPjUR4-jTMFB1PnwJsZKyNh, 12.5 MB, सिर्फ़ चित्र) connector की 10 MB सीमा से नहीं पढ़ा। **N-1016 पेपर Drive में नहीं।** "GA chapter-wise lessons" के 55 PDF एक प्रकाशित किताब से काटे गए (copy-protection हटाई प्रति) — **कॉपीराइट जोखिम, नोट्स नहीं बनाए; निदेशक तय करें।** केंद्रीय PYQ बैंक में NTPC की पंक्तियाँ अभी नहीं।

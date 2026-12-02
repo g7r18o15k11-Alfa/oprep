@@ -1,0 +1,13 @@
+{
+  "name": "oprep-firebase-rules",
+  "private": true,
+  "description": "OPrep Firestore सुरक्षा-नियम और उनके emulator tests (local; global install नहीं)",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-oprep \"node --test --test-concurrency=1 tests/rules.test.mjs tests/coinloot_qa.test.mjs tests/friends_together.test.mjs tests/challenges.test.mjs tests/config_promo.test.mjs tests/live.test.mjs tests/v037.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

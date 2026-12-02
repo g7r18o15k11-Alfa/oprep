@@ -1,0 +1,239 @@
+{
+  "exam": "agniveer",
+  "name_hi": "भारतीय सेना अग्निवीर (जनरल ड्यूटी) — अग्निपथ योजना",
+  "name_en": "Indian Army Agniveer General Duty (Agnipath)",
+  "checked": "2026-11-28",
+  "basis": "नवीनतम उपलब्ध अधिसूचना: 'Agniveer intake for Recruiting Year 2027' — ऑनलाइन पंजीकरण 13.02.2026 से 01.04.2026, ऑनलाइन CEE 01–15 जून 2026 (अस्थायी)। सेना हर ARO के लिए अलग अधिसूचना जारी करती है।",
+  "sections": {
+    "eligibility": {
+      "age": {
+        "value": "17½ – 22 वर्ष; जन्म 01 जुलाई 2005 से 01 जुलाई 2009 के बीच (दोनों सम्मिलित)।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
+        "note": "भारतीय सेना की आधिकारिक भर्ती अधिसूचना (ARO सिकंदराबाद, भर्ती वर्ष 2027), तेलंगाना सरकार की वेबसाइट पर होस्ट। joinindianarmy.nic.in इस वातावरण से नहीं खुली। बिहार के ARO (दानापुर/कटिहार/मुज़फ्फरपुर/गया) की अधिसूचना नहीं मिली — सामान्य शर्तें सभी ARO में समान होती हैं, पर क्षेत्रीय ऊँचाई अलग।"
+      },
+      "age_relaxation": {
+        "value": "जाति/कोटि-आधारित आयु-छूट का उल्लेख not found।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "education_gd": {
+        "value": "कक्षा 10वीं/मैट्रिक, पाँच मूल विषयों में कुल 45% और प्रत्येक में न्यूनतम 33%; ग्रेडिंग वाले बोर्ड में समतुल्य ग्रेड। भारतीय गोरखा — साधारण 10वीं पास। LMV/HMV ड्राइविंग लाइसेंस वालों को ड्राइवर आवश्यकता में प्राथमिकता।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "marital_status": {
+        "value": "केवल अविवाहित पुरुष; 4 वर्ष की सेवा-अवधि में विवाह न करने का वचन — विवाह करने पर सेवा से मुक्त। नियमित कैडर में पुनः-नामांकन भी केवल अविवाहितों का।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "domicile": {
+        "value": "अधिसूचना में बताए ARO-क्षेत्र के ज़िलों के डोमिसाइल ही आवेदन करें (उदा. इस अधिसूचना में तेलंगाना के 33 ज़िले)।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "fee": {
+        "value": "प्रति कोटि ₹250 + बैंक शुल्क।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "multiple_categories": {
+        "value": "अभ्यर्थी अधिकतम दो अग्निवीर कोटियाँ चुन सकता है (अलग-अलग फ़ॉर्म व CEE), रैली व मेडिकल एक ही।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "ex_servicemen_status": {
+        "value": "अग्निवीर को भूतपूर्व सैनिक का दर्जा नहीं।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      }
+    },
+    "physical_standards": {
+      "notification_region": {
+        "value": "दक्षिणी मैदान (आंध्र, तमिलनाडु, तेलंगाना): अग्निवीर GD न्यूनतम ऊँचाई 166 से.मी.; सीना 77 से.मी. + 5 से.मी. फुलाव।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
+        "note": "यह बिहार का मानक नहीं।"
+      },
+      "bihar_region": {
+        "value": "बिहार 'Eastern Plains Region' में: अग्निवीर GD ऊँचाई 169 से.मी., सीना 77 से.मी. (+5 से.मी. फुलाव), वज़न 50 कि.ग्रा.।",
+        "source_url": "https://www.ssbcrack.com/2023/07/indian-army-minimum-height-chest-and-weight-for-soldiers.html",
+        "secondary": true,
+        "note": "2023 का लेख व PW (दिसंबर 2025) — 2026-27 की बिहार ARO अधिसूचना से पुष्टि नहीं हुई।"
+      },
+      "weight": {
+        "value": "BMI-आधारित ऊँचाई-वज़न चार्ट सभी कोटियों के लिए समान (अधिसूचना पैरा 3.2)।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "relaxation_sports": {
+        "value": "उत्कृष्ट खिलाड़ी: ऊँचाई 2 से.मी., सीना 3 से.मी., वज़न 5 कि.ग्रा. छूट; मान्य जनजातीय क्षेत्र के आदिवासी: ऊँचाई 162, सीना 77, न्यूनतम वज़न 47.2।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      }
+    },
+    "pet": {
+      "pft": {
+        "value": {
+          "run_1_6_km": [
+            {
+              "group": "Group-I",
+              "time": "5 मिनट 30 सेकंड तक",
+              "marks": 60
+            },
+            {
+              "group": "Group-II",
+              "time": "5:31 से 5:45",
+              "marks": 48
+            },
+            {
+              "group": "Group-III",
+              "time": "5:46 से 6:00",
+              "marks": 36
+            },
+            {
+              "group": "Group-IV",
+              "time": "6:01 से 6:15",
+              "marks": 24
+            }
+          ],
+          "pull_ups": [
+            {
+              "count": 10,
+              "marks": 40
+            },
+            {
+              "count": 9,
+              "marks": 33
+            },
+            {
+              "count": 8,
+              "marks": 27
+            },
+            {
+              "count": 7,
+              "marks": 21
+            },
+            {
+              "count": 6,
+              "marks": 16
+            }
+          ],
+          "nine_ft_ditch": "केवल पास होना ज़रूरी",
+          "zig_zag_balance": "केवल पास होना ज़रूरी"
+        },
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
+        "note": "सेना 1.6 कि.मी. के समय/अंक रैली से पहले बदल सकती है। 6:15 से अधिक का उल्लेख तालिका में नहीं (अर्थात असफल माना जाता है — अधिसूचना में स्पष्ट शब्द नहीं)।"
+      },
+      "female": {
+        "value": "यह अधिसूचना केवल अविवाहित पुरुषों के लिए; महिला अग्निवीर (Women Military Police) की अलग अधिसूचना — विवरण not found।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "measurement": {
+        "value": "रैली स्थल पर Physical Measurement Test (क्षेत्र व कोटि-आधारित) व फिर मेडिकल।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      }
+    },
+    "written_exam": {
+      "cee": {
+        "value": "ऑनलाइन Common Entrance Examination (CEE), वस्तुनिष्ठ MCQ; कोटि के अनुसार 50 प्रश्न 1 घंटे में या 100 प्रश्न 2 घंटे में। 13 भाषाएँ (अंग्रेज़ी, हिन्दी, मलयालम, कन्नड़, तमिल, तेलुगु, पंजाबी, ओड़िया, बंगाली, उर्दू, गुजराती, मराठी, असमिया)।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "marking": {
+        "value": "सही उत्तर पर पूरे अंक; unattempted पर शून्य; review-marked प्रश्न भी जाँचे जाएँगे। अंक बहु-पाली normalization से।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "negative_marking": {
+        "value": "अधिसूचना में negative marking का उल्लेख नहीं — not found।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "total_marks": {
+        "value": "बोनस-अंक तालिका में 'Agniveer GD (Total Max Marks 200)' लिखा है; CEE व PFT के बीच अंक-विभाजन का स्पष्ट उल्लेख नहीं।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "qualifying": {
+        "value": "CEE के न्यूनतम उत्तीर्णांक का उल्लेख नहीं; रिक्तियों के अनुपात में cut-off लगाकर Phase-II हेतु शॉर्टलिस्ट।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "bonus_marks": {
+        "value": "NCC A 5, B 10, C 20, C + RD परेड 25; खिलाड़ी 5–20; SOS/SOEX/SOWW/SOW 20; GD में अधिकतम बोनस 25 — केवल अंतिम मेरिट में।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      }
+    },
+    "syllabus": {
+      "value": "CEE का विषय-वार सिलेबस इस अधिसूचना में नहीं — joinindianarmy.nic.in पर होता है, जो इस वातावरण से नहीं खुली — not found।",
+      "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    "selection_process": {
+      "value": [
+        "Phase-I: ऑनलाइन पंजीकरण व ऑनलाइन CEE (normalized)",
+        "Phase-II: CEE cut-off से शॉर्टलिस्ट → रैली: Physical Fitness Test (1.6 कि.मी. दौड़, पुल-अप, 9 फीट गड्ढा, ज़िग-ज़ैग बैलेंस) → Physical Measurement → मेडिकल",
+        "अंतिम मेरिट (CEE + PFT + बोनस) व रिक्ति के अनुसार; दस्तावेज़ सत्यापन रैली में"
+      ],
+      "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    "cutoffs": {
+      "value": "सेना कोटि-वार कट-ऑफ अंक प्रकाशित नहीं करती (केवल मेरिट वाले रोल नंबर) — not found।",
+      "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    "how_to_apply": {
+      "value": "joinindianarmy.nic.in पर ऑनलाइन पंजीकरण (अपने ARO-क्षेत्र के अनुसार), कोटि चुनना, ₹250/कोटि भुगतान, CEE हेतु एडमिट कार्ड वहीं से। रैली की तिथि भी वहीं।",
+      "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    "official_website": {
+      "value": "https://joinindianarmy.nic.in",
+      "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    "bihar_aro_note": {
+      "value": "अधिसूचना के Appendix B 'टाइपिंग-टेस्ट सुविधा वाले केंद्र' (Zone East 1) में बिहार के शहर: आरा, औरंगाबाद, भागलपुर, दरभंगा, गया, मुज़फ्फरपुर, पटना, पूर्णिया।",
+      "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
+      "note": "यह ARO-सूची नहीं, परीक्षा-केंद्र (typing test facility) सूची है। किशनगंज किस ARO में है — इस अधिसूचना में नहीं, not found।"
+    },
+    "current_status": {
+      "latest": {
+        "value": "भर्ती वर्ष 2027 की अधिसूचना: पंजीकरण 13.02.2026–01.04.2026; CEE 01–15 जून 2026 (अस्थायी)।",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "other_reports": {
+        "value": "Testbook (अपडेट 26.11.2026): पंजीकरण 13.02.2026–10.04.2026 (बढ़ी तिथि?), CEE 01–15 जून 2026, एडमिट कार्ड 15.05.2026।",
+        "source_url": "https://testbook.com/news/indian-army-agniveer-recruitment-2026-notification-out/",
+        "secondary": true
+      },
+      "next_cycle": {
+        "value": "अगले भर्ती वर्ष (2028) की अधिसूचना 28.11.2026 तक not found।",
+        "source_url": "https://testbook.com/news/indian-army-agniveer-recruitment-2026-notification-out/",
+        "secondary": true
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "point": "आयु-सीमा",
+      "source_a": {
+        "says": "आधिकारिक ARO अधिसूचना (भर्ती वर्ष 2027): 17½–22 वर्ष, जन्म 01.07.2005–01.07.2009",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "source_b": {
+        "says": "Testbook/PW: 17.5–21 वर्ष",
+        "source_url": "https://testbook.com/news/indian-army-agniveer-recruitment-2026-notification-out/",
+        "secondary": true
+      },
+      "resolution": "आधिकारिक अधिसूचना (17½–22) मानें।"
+    },
+    {
+      "point": "पंजीकरण की अंतिम तिथि",
+      "source_a": {
+        "says": "अधिसूचना: 01.04.2026",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "source_b": {
+        "says": "Testbook: 10.04.2026",
+        "source_url": "https://testbook.com/news/indian-army-agniveer-recruitment-2026-notification-out/",
+        "secondary": true
+      },
+      "resolution": "संभवतः तिथि बढ़ाई गई (joinindianarmy ticker) — पुष्टि नहीं।"
+    },
+    {
+      "point": "बिहार की न्यूनतम ऊँचाई",
+      "source_a": {
+        "says": "Eastern Plains: 169 से.मी. (secondary, 2023/2025 लेख)",
+        "source_url": "https://www.ssbcrack.com/2023/07/indian-army-minimum-height-chest-and-weight-for-soldiers.html",
+        "secondary": true
+      },
+      "source_b": {
+        "says": "2026 अधिसूचना में दक्षिणी मैदान 166 से.मी. — क्षेत्रीय मानक बदले हो सकते हैं; बिहार की 2026 अधिसूचना नहीं मिली",
+        "source_url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+      },
+      "resolution": "बिहार ARO अधिसूचना से पुष्टि आवश्यक।"
+    }
+  ]
+}

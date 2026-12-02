@@ -1,0 +1,95 @@
+{
+ "exam": "sipahi",
+ "kept": 17508,
+ "unlinked_before": 6956,
+ "newly_linked": 4137,
+ "unlinked_after": 2819,
+ "methods": {
+  "terms_in_chapter": 1889,
+  "subtopic_tokens": 717,
+  "terms": 292,
+  "subtopic_name": 1239
+ },
+ "by_subject": {
+  "bihar_gk": {
+   "unlinked_before": 222,
+   "newly_linked": 170
+  },
+  "bio": {
+   "unlinked_before": 938,
+   "newly_linked": 772
+  },
+  "chemistry": {
+   "unlinked_before": 912,
+   "newly_linked": 656
+  },
+  "current_affairs": {
+   "unlinked_before": 32,
+   "newly_linked": 11
+  },
+  "economy": {
+   "unlinked_before": 103,
+   "newly_linked": 74
+  },
+  "english": {
+   "unlinked_before": 607,
+   "newly_linked": 0
+  },
+  "general_science": {
+   "unlinked_before": 200,
+   "newly_linked": 146
+  },
+  "geography": {
+   "unlinked_before": 173,
+   "newly_linked": 139
+  },
+  "hindi": {
+   "unlinked_before": 451,
+   "newly_linked": 341
+  },
+  "history": {
+   "unlinked_before": 265,
+   "newly_linked": 236
+  },
+  "maths": {
+   "unlinked_before": 672,
+   "newly_linked": 466
+  },
+  "misc": {
+   "unlinked_before": 136,
+   "newly_linked": 95
+  },
+  "physics": {
+   "unlinked_before": 946,
+   "newly_linked": 784
+  },
+  "polity": {
+   "unlinked_before": 1285,
+   "newly_linked": 247
+  },
+  "reasoning": {
+   "unlinked_before": 14,
+   "newly_linked": 0
+  }
+ },
+ "subjects_without_topics": {
+  "english": 607,
+  "reasoning": 14
+ },
+ "topics": 311,
+ "topics_ge10_before": 219,
+ "topics_ge10_after": 300,
+ "topics_zero_before": 88,
+ "topics_zero_after": 2,
+ "thresholds": {
+  "p_min_chapter_subject": [
+   0.7,
+   0.85
+  ],
+  "margin_chapter_subject": [
+   0.4,
+   0.6
+  ],
+  "min_shared": 2
+ }
+}

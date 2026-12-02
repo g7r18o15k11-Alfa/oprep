@@ -1,0 +1,197 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+
+import 'cloud/cloud_service.dart';
+import 'cloud/notify_service.dart';
+import 'cloud/push_service.dart';
+import 'cloud/firebase_store.dart';
+import 'core/app_state.dart';
+import 'screens/coins_hub.dart';
+import 'screens/onboarding.dart';
+import 'screens/shell.dart';
+import 'screens/splash.dart';
+import 'widgets/common.dart';
+import 'widgets/coach_marks.dart';
+import 'widgets/record_layer.dart';
+import 'widgets/study_zone.dart';
+import 'core/recorder.dart';
+import 'core/tts.dart' show Speaker, SpeechStopObserver;
+import 'core/feedback.dart' show PhoneSound;
+import 'screens/arcade.dart' show pauseGameMusic, resumeGameMusic;
+import 'screens/challenges.dart' show handleLiveLaunch;
+import 'screens/inbox.dart' show openPushTarget;
+import 'screens/invite_popups.dart' show FriendInviteBridge;
+import 'widgets/attention_popup.dart' show AttentionHost;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Color(0x00000000),
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: C.nav,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  CoinChip.openHub = openCoinHub;
+  runApp(const Bootstrap());
+}
+
+/// google-services.json का web (client_type 3) OAuth client — Google login से idToken के लिए
+const webClientId = '260367280002-afcovcu9q1ire4sksp5466lblck45f0f.apps.googleusercontent.com';
+
+/// Firebase (oprep-c9bea, Firestore मुंबई)। शुरू न हो सके (जैसे पुराना फ़ोन/टेस्ट) तो ऐप बिना cloud के।
+/// Analytics/Crashlytics नहीं — निजता नीति।
+Future<CloudService> startCloud() async {
+  try {
+    await Firebase.initializeApp();
+    return CloudService(
+      store: FirebaseDocStore(),
+      auth: FirebaseAuthPort(serverClientId: webClientId),
+    );
+  } catch (_) {
+    return CloudService();
+  }
+}
+
+/// पहले splash ("OPrep · Powered by ALFA Academy"), फिर डेटा लोड होते ही ऐप।
+class Bootstrap extends StatefulWidget {
+  const Bootstrap({super.key, this.minSplash = const Duration(milliseconds: 1200)});
+  final Duration minSplash;
+  @override
+  State<Bootstrap> createState() => _BootstrapState();
+}
+
+class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
+  AppState? _st;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _init();
+  }
+
+  Future<void> _init() async {
+    final cloud = await startCloud();
+    final results = await Future.wait([AppState.create(cloud: cloud), Future<void>.delayed(widget.minSplash)]);
+    final st = results.first as AppState;
+    // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
+    try {
+      st.autoLite = await const MethodChannel('oprep/device').invokeMethod<bool>('lowRam') ?? false;
+    } catch (_) {}
+    // v0.3.3 सूचनाएँ: login हो तो listeners (ऐप खुला/पीछे ज़िंदा) + FCM token (ऐप बंद — Functions deploy होने पर)
+    PushService.instance.port = cloud.available ? FirebasePushPort() : null;
+    void syncNotify() {
+      final n = NotifyService.of(st);
+      if (cloud.signedIn && cloud.uid != null && cloud.store != null) {
+        n.start();
+        unawaited(PushService.instance.register(cloud.store!, cloud.uid!, lang: st.lang, off: n.off.toList()));
+      } else {
+        n.stop();
+      }
+    }
+
+    cloud.addListener(syncNotify);
+    syncNotify();
+    // v0.3.3 मार्गदर्शन: पहले से onboarded छात्र के लिए सब "देखा" (कभी न रोकें)
+    TourStore.init(st);
+    if (mounted) setState(() => _st = st);
+    // v0.3.6: सूचना से ऐप खुला ("स्वीकार करें" = सीधे मैच-रूम) — पहली बार यहाँ, बाद में MainActivity ख़ुद बताता है
+    const device = MethodChannel('oprep/device');
+    device.setMethodCallHandler((call) async {
+      if (call.method == 'launch' && call.arguments is Map) _launch((call.arguments as Map).cast<String, Object?>());
+      return null;
+    });
+    try {
+      final l = await device.invokeMethod<Map<Object?, Object?>>('takeLaunch');
+      if (l != null) _launch(l.cast<String, Object?>());
+    } catch (_) {/* पुराना Android / टेस्ट */}
+    // alfaacademy.in feeds — पीछे से, 6 घंटे में एक बार; असफल हो तो कुछ नहीं बदलता
+    unawaited(st.feeds.refresh());
+  }
+
+  /// सूचना का इशारा: {live: matchId, accept: bool} या {open: 'loot'}
+  void _launch(Map<String, Object?> l) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // login/listeners तैयार होने का थोड़ा इंतज़ार (ठंडी शुरुआत)
+      for (var i = 0; i < 20 && !(_st?.cloud.signedIn ?? false); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      final live = l['live'];
+      if (live is String && live.isNotEmpty) {
+        await handleLiveLaunch(live, accept: l['accept'] == true);
+      } else if (l['open'] is String) {
+        // v0.3.7: loot (कोड हो तो सीधे कमरे में) · group · together · friends · qa — screens/inbox.dart
+        openPushTarget(l);
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _st?.store.flush();
+    if (state == AppLifecycleState.paused) {
+      unawaited(_st?.cloud.onPause());
+      // v0.3.3: ऐप पीछे गया → रिकॉर्डिंग रुके (दूसरे ऐप/सूचनाएँ वीडियो में न आएँ)
+      RecordingController.instance.onAppPaused();
+      // v0.3.4: खेल-संगीत भी रुके
+      pauseGameMusic();
+      // बोलती आवाज़ (वन-लाइनर / प्रश्न सुनें) भी रुके
+      unawaited(Speaker.instance.stop());
+    }
+    if (state == AppLifecycleState.resumed) {
+      unawaited(PhoneSound.refresh());
+      resumeGameMusic();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = _st;
+    if (st == null) return const Directionality(textDirection: TextDirection.ltr, child: SplashView());
+    return AppScope(notifier: st, child: const OPrepApp());
+  }
+}
+
+/// पूरे ऐप का एक observer — स्क्रीन बदलते ही आवाज़ बंद
+final speechStopObserver = SpeechStopObserver();
+
+class OPrepApp extends StatelessWidget {
+  const OPrepApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    return MaterialApp(
+      title: 'OPrep',
+      navigatorKey: navigatorKey,
+      navigatorObservers: [speechStopObserver],
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      // GfxScope: "हल्के इफ़ेक्ट" (सेटिंग/low-RAM) — blur, glow, चलती रोशनी बंद; "कम एनिमेशन" भी माना जाता है
+      // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
+      builder: (context, child) => GfxScope(
+        liteMode: st.liteEffects,
+        // v0.3.6 ध्यान-popup (दोस्तों के न्योते आदि) — onboarding पूरा होने के बाद, हर पन्ने के ऊपर, एक समय पर एक
+        child: AttentionHost(
+          navigatorKey: navigatorKey,
+          gate: () => st.onboarded,
+          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: child ?? const SizedBox()))),
+        ),
+      ),
+      home: st.onboarded ? const HomeShell() : const OnboardingFlow(),
+    );
+  }
+}

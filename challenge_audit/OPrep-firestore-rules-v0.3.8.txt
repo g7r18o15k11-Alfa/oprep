@@ -1,0 +1,858 @@
+rules_version = '2';
+
+// OPrep — Firestore सुरक्षा-नियम (Spark: Cloud Functions नहीं, इसलिए सारी सीमाएँ यहीं)।
+// डेटा-ढाँचा और सीमाओं का कारण: app/FIREBASE.md। टेस्ट: firebase/tests/rules.test.mjs (emulator)।
+// निजता नीति: निजी प्रोफ़ाइल (जन्मतिथि, श्रेणी, लंबाई…) और प्रगति सिर्फ़ उसी छात्र को; मॉक-अंक सार्वजनिक नहीं।
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- सहायक
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    function data() { return request.resource.data; }
+    function old() { return resource.data; }
+    function changed() { return data().diff(old()).affectedKeys(); }
+    function onlyChanged(keys) { return changed().hasOnly(keys); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function nonEmptyStr(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    // पिछली लिखावट से अब तक के मिनट (सर्वर-समय)
+    function minutesSince(t) { return (request.time.toMillis() - t.toMillis()) / 60000.0; }
+
+    // सिक्कों की बढ़त की सीमा (client भरोसे पर है — यह सीमा धोखे को बाँधती है, रोकती नहीं):
+    //  * कम-से-कम 60 सेकंड बाद ही नई बढ़त
+    //  * बढ़त ≤ 30 × बीते मिनट + 200 (एक साथ मिलने वाले बोनस: मॉक 100, मिशन 25, डेक 20…)
+    //  * एक लिखावट में ≤ 500
+    function coinDeltaOk(oldC, newC, lastAt) {
+      return newC is int && newC >= oldC
+        && (newC == oldC
+            || (minutesSince(lastAt) >= 1.0
+                && newC - oldC <= 30 * minutesSince(lastAt) + 200
+                && newC - oldC <= 500));
+    }
+
+    // ---------------------------------------------------------------- username (अनोखा)
+    match /usernames/{name} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && data().keys().hasOnly(['uid']) && data().uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && old().uid == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------------- सार्वजनिक प्रोफ़ाइल
+    // दूसरे छात्र सिर्फ़ यही देखते हैं: username, ज़िला, राज्य, परीक्षा, लेवल, अवतार, सिक्के, उपलब्धियाँ (बिल्ले), लगातार दिन।
+    function profileShapeOk() {
+      return data().keys().hasOnly(['username', 'district', 'state', 'exams', 'level', 'equipped', 'earnedCoins',
+                                    'dayCoins', 'dayStart', 'coinsAt', 'achievements', 'streak', 'updatedAt'])
+        && data().keys().hasAll(['username', 'earnedCoins', 'dayCoins', 'dayStart', 'coinsAt', 'updatedAt'])
+        && data().username is string
+        && (!('district' in data()) || str(data().district, 40))
+        && (!('state' in data()) || str(data().state, 30))
+        && (!('exams' in data()) || (data().exams is list && data().exams.size() <= 6))
+        && (!('level' in data()) || (data().level is int && data().level >= 0 && data().level <= 20))
+        && (!('equipped' in data()) || (data().equipped is list && data().equipped.size() <= 12))
+        && (!('achievements' in data()) || (data().achievements is list && data().achievements.size() <= 30))
+        // v0.3.2: लगातार दिन (प्रोफ़ाइल-कार्ड)
+        && (!('streak' in data()) || (data().streak is int && data().streak >= 0 && data().streak <= 5000))
+        && data().updatedAt == request.time
+        && data().dayCoins is int && data().dayCoins >= 0 && data().dayCoins <= 3000;
+    }
+    function usernameOwned() {
+      return getAfter(/databases/$(database)/documents/usernames/$(data().username)).data.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      // पहली बार: फ़ोन की पुरानी प्रगति के सिक्के (≤ 30,000) साथ ला सकते हैं
+      allow create: if isUser(uid) && profileShapeOk() && usernameOwned()
+        && data().earnedCoins is int && data().earnedCoins >= 0 && data().earnedCoins <= 30000
+        && data().coinsAt == request.time && data().dayStart == request.time && data().dayCoins == 0;
+      allow update: if isUser(uid) && profileShapeOk()
+        && (data().username == old().username || usernameOwned())
+        && coinDeltaOk(old().earnedCoins, data().earnedCoins, old().coinsAt)
+        && (data().earnedCoins == old().earnedCoins
+              // सिक्के नहीं बदले: सिक्कों वाले फ़ील्ड जस-के-तस
+              ? (data().coinsAt == old().coinsAt && data().dayStart == old().dayStart && data().dayCoins == old().dayCoins)
+              // बदले: रोज़ की सीमा 3,000 (नया "दिन" पिछले दिन-शुरू से 24 घंटे बाद ही)
+              : (data().coinsAt == request.time
+                 && ((data().dayStart == old().dayStart && data().dayCoins == old().dayCoins + (data().earnedCoins - old().earnedCoins))
+                     || (data().dayStart == request.time
+                         && request.time >= old().dayStart + duration.value(24, 'h')
+                         && data().dayCoins == data().earnedCoins - old().earnedCoins))));
+      allow delete: if isUser(uid);
+
+      // निजी प्रोफ़ाइल (जन्मतिथि, श्रेणी, लंबाई, सहमति…) और प्रगति-backup — सिर्फ़ ख़ुद
+      match /private/{doc} {
+        allow read, write: if isUser(uid);
+      }
+      match /progress/{chunk} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    // ---------------------------------------------------------------- लीडरबोर्ड
+    // boards/{exam}_{YYYY-Www} (साप्ताहिक, IST) और boards/{exam}_all (कुल)। मॉक-अंक यहाँ नहीं (निजता नीति)।
+    match /boards/{boardId}/entries/{uid} {
+      function weekly() { return boardId.matches('^[a-z]+_[0-9]{4}-W[0-9]{2}$'); }
+      function overall() { return boardId.matches('^[a-z]+_all$'); }
+      function entryShapeOk() {
+        return data().keys().hasOnly(['username', 'district', 'level', 'equipped', 'coins', 'studyMin', 'at'])
+          && data().keys().hasAll(['username', 'coins', 'studyMin', 'at'])
+          && str(data().username, 20) && (!('district' in data()) || str(data().district, 40))
+          && (!('level' in data()) || (data().level is int && data().level >= 0 && data().level <= 20))
+          && (!('equipped' in data()) || (data().equipped is list && data().equipped.size() <= 12))
+          && data().coins is int && data().coins >= 0 && data().studyMin is int && data().studyMin >= 0
+          && (weekly() || overall())
+          && (!weekly() || (data().coins <= 21000 && data().studyMin <= 7 * 24 * 60))
+          && data().at == request.time;
+      }
+      allow read: if signedIn();
+      allow create: if isUser(uid) && entryShapeOk()
+        && data().coins <= (overall() ? 30000 : 3000) && data().studyMin <= (overall() ? 100000 : 600);
+      allow update: if isUser(uid) && entryShapeOk()
+        && coinDeltaOk(old().coins, data().coins, old().at)
+        && (data().studyMin >= old().studyMin && data().studyMin - old().studyMin <= minutesSince(old().at) + 5)
+        && minutesSince(old().at) >= 1.0;
+      allow delete: if isUser(uid);
+    }
+
+    // ---------------------------------------------------------------- "अभी पढ़ रहे" (heartbeat)
+    match /presence/{uid} {
+      allow read: if signedIn();
+      allow create: if isUser(uid) && data().keys().hasOnly(['lastActive', 'studying', 'exam'])
+        && data().lastActive == request.time && data().studying is bool && str(data().exam, 12);
+      allow update: if isUser(uid) && data().keys().hasOnly(['lastActive', 'studying', 'exam'])
+        && data().lastActive == request.time && data().studying is bool && str(data().exam, 12)
+        && request.time >= old().lastActive + duration.value(30, 's');
+      allow delete: if isUser(uid);
+    }
+
+    // ---------------------------------------------------------------- स्टडी ग्रुप (अधिकतम 10)
+    match /groupCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
+        && data().keys().hasOnly(['gid', 'host']) && data().host == request.auth.uid
+        && getAfter(/databases/$(database)/documents/groups/$(data().gid)).data.host == request.auth.uid
+        && getAfter(/databases/$(database)/documents/groups/$(data().gid)).data.code == code;
+      allow update: if false;
+      allow delete: if signedIn() && old().host == request.auth.uid;
+    }
+
+    match /groups/{gid} {
+      function isMember() { return signedIn() && request.auth.uid in resource.data.members; }
+      function groupShapeOk() {
+        return data().keys().hasOnly(['name', 'host', 'exam', 'members', 'topic', 'code', 'createdAt', 'lastJoinCode'])
+          && nonEmptyStr(data().name, 40) && str(data().exam, 12) && (!('topic' in data()) || str(data().topic, 60))
+          && data().members is list && data().members.size() >= 1 && data().members.size() <= 10
+          && data().host in data().members && data().code.matches('^[A-Z0-9]{6}$');
+      }
+      allow read: if isMember();
+      allow create: if signedIn() && groupShapeOk() && data().host == request.auth.uid
+        && data().members == [request.auth.uid] && data().createdAt == request.time && !('lastJoinCode' in data());
+      allow update: if signedIn() && groupShapeOk()
+        && data().createdAt == old().createdAt && data().code == old().code
+        && (
+          // मेज़बान: नाम/टॉपिक बदले, सदस्य जोड़े-हटाए, या मेज़बानी किसी सदस्य को दे
+          (request.auth.uid == old().host && onlyChanged(['name', 'topic', 'members', 'host']))
+          // सदस्य ख़ुद छोड़े (मेज़बान नहीं)
+          || (request.auth.uid in old().members && request.auth.uid != old().host && onlyChanged(['members'])
+              && data().members.toSet() == old().members.toSet().difference([request.auth.uid].toSet()))
+          // code से जुड़ना: सिर्फ़ ख़ुद को जोड़ना, सही code के साथ
+          || (!(request.auth.uid in old().members) && onlyChanged(['members', 'lastJoinCode'])
+              && data().members.toSet() == old().members.toSet().union([request.auth.uid].toSet())
+              && data().members.size() == old().members.size() + 1
+              && data().lastJoinCode == old().code
+              && get(/databases/$(database)/documents/groupCodes/$(data().lastJoinCode)).data.gid == gid)
+        );
+      allow delete: if signedIn() && request.auth.uid == old().host;
+
+      function groupDoc() { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+      function member() { return signedIn() && request.auth.uid in groupDoc().members; }
+
+      // सदस्य का संदेश-समय — v0.3.8 (निदेशक): कोई दिखने वाली सीमा नहीं; सिर्फ़ छिपी सुरक्षा = दो संदेशों में ≥ 1 s (≈60/मिनट)
+      match /members/{uid} {
+        allow read: if member();
+        // ग्रुप बनाते समय उसी batch में — इसलिए getAfter
+        allow create: if isUser(uid)
+          && request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.members
+          && data().keys().hasOnly(['lastMessageAt', 'joinedAt'])
+          && data().joinedAt == request.time && data().lastMessageAt is timestamp && data().lastMessageAt <= request.time;
+        allow update: if isUser(uid) && member() && onlyChanged(['lastMessageAt'])
+          && data().lastMessageAt == request.time
+          && request.time >= old().lastMessageAt + duration.value(1, 's');
+        allow delete: if isUser(uid) || (signedIn() && request.auth.uid == groupDoc().host);
+      }
+
+      // साथ-पढ़ाई का सत्र (v0.3.2): सिर्फ़ ग्रुप के सदस्य; मेज़बान/मेहमान भी सदस्य हों
+      match /together/{doc} {
+        function tgShapeOk() {
+          return data().keys().hasOnly(['host', 'guest', 'topic', 'topicId', 'exam', 'state', 'at', 'liveAt', 'endAt'])
+            && data().host in groupDoc().members && data().guest in groupDoc().members
+            && str(data().topic, 60) && str(data().topicId, 60) && str(data().exam, 12)
+            && data().state in ['invited', 'live', 'done'];
+        }
+        allow read: if member();
+        allow create: if member() && doc == 's' && tgShapeOk() && data().host == request.auth.uid && data().state == 'invited' && data().at == request.time;
+        allow update: if member() && tgShapeOk()
+          && (request.auth.uid == data().host || request.auth.uid == data().guest)
+          && (
+            // नया सत्र (मेज़बान, पुराना ख़त्म हो चुका या कोई भी)
+            (data().host == request.auth.uid && data().state == 'invited' && data().at == request.time)
+            // मेहमान ने स्वीकारा
+            || (onlyChanged(['state', 'liveAt']) && data().state == 'live' && data().liveAt == request.time)
+            // कोई भी ख़त्म करे
+            || (onlyChanged(['state', 'endAt']) && data().state == 'done' && data().endAt == request.time)
+          );
+        allow delete: if member();
+      }
+
+      match /messages/{mid} {
+        // सदस्य पढ़ें; अपने पुराने संदेश (ग्रुप छोड़ने के बाद भी) ख़ुद देख सकें — खाता मिटाने पर गुमनाम करने के लिए
+        allow read: if member() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create: if member() && data().keys().hasOnly(['uid', 'name', 'text', 'at'])
+          && data().uid == request.auth.uid && str(data().name, 20)
+          && nonEmptyStr(data().text, 300) && data().at == request.time
+          // उसी batch में सदस्य-दस्तावेज़ का lastMessageAt = अभी (वह नियम 1 सेकंड की छिपी दूरी जाँचता है)
+          && getAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)).data.lastMessageAt == request.time;
+        // खाता मिटाने पर: लेखक "हटाया गया उपयोगकर्ता" (uid='deleted', name='') — पाठ नहीं बदलता
+        allow update: if signedIn() && old().uid == request.auth.uid && onlyChanged(['uid', 'name'])
+          && data().uid == 'deleted' && data().name == '';
+        allow delete: if signedIn() && (old().uid == request.auth.uid || request.auth.uid == groupDoc().host);
+      }
+    }
+
+    // ---------------------------------------------------------------- मित्र (दोनों की हाँ)
+    // friends/{मालिक}/list/{दूसरा}: status out (भेजा) · in (आया) · ok (दोनों मित्र)
+    match /friends/{uid}/list/{other} {
+      // v0.3.3: ch = "दोस्ती का निवेदन + चुनौती" (सिर्फ़ एक निशान; चुनौती ख़ुद challenges/ में, दोस्ती के बाद)
+      function shapeOk() {
+        return data().keys().hasOnly(['status', 'username', 'at', 'ch']) && str(data().username, 20) && data().at == request.time
+          && (!('ch' in data()) || data().ch is bool);
+      }
+      allow read: if isUser(uid);
+      allow create: if signedIn() && uid != other && shapeOk()
+        && ((request.auth.uid == uid && data().status == 'out')
+            || (request.auth.uid == other && data().status == 'in'
+                && getAfter(/databases/$(database)/documents/friends/$(other)/list/$(uid)).data.status == 'out'));
+      allow update: if signedIn() && shapeOk() && data().status == 'ok'
+        // जिसके पास "in" है वही स्वीकारे; फिर दूसरी तरफ़ का "out" भी "ok" (उसी batch में)
+        && ((request.auth.uid == uid && old().status == 'in')
+            || (request.auth.uid == other && old().status == 'out'
+                && getAfter(/databases/$(database)/documents/friends/$(other)/list/$(uid)).data.status == 'ok'));
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == other);
+    }
+
+    // ---------------------------------------------------------------- मित्र की "अभी" वाली स्थिति (v0.3.2)
+    // friendStatus/{uid}: अभी पढ़ रहा/नहीं, विषय का नाम (या ख़ाली — सेटिंग), आज के मिनट, लगातार दिन, आख़िरी बार,
+    // साथ-पढ़ाई का ग्रुप/मिनट। कोई अंक/प्रतिशत नहीं। पढ़ सकें: ख़ुद, और सिर्फ़ आपसी मित्र — यानी uid की अपनी
+    // मित्र-सूची में पढ़ने वाला 'ok' हो (जो दोनों की हाँ के बाद ही बनता है)।
+    function mutualFriend(owner) {
+      return signedIn() && exists(/databases/$(database)/documents/friends/$(owner)/list/$(request.auth.uid))
+        && get(/databases/$(database)/documents/friends/$(owner)/list/$(request.auth.uid)).data.status == 'ok';
+    }
+    match /friendStatus/{uid} {
+      function fsShapeOk() {
+        return data().keys().hasOnly(['subj', 'subjE', 'studying', 'todayMin', 'day', 'streak', 'tg', 'tgMin', 'lastActive'])
+          && data().keys().hasAll(['studying', 'todayMin', 'day', 'lastActive'])
+          && (!('subj' in data()) || str(data().subj, 40)) && (!('subjE' in data()) || str(data().subjE, 40))
+          && data().studying is bool && data().todayMin is int && data().todayMin >= 0 && data().todayMin <= 1440
+          && str(data().day, 10) && (!('streak' in data()) || (data().streak is int && data().streak >= 0 && data().streak <= 5000))
+          && (!('tg' in data()) || str(data().tg, 64)) && (!('tgMin' in data()) || (data().tgMin is int && data().tgMin >= 0 && data().tgMin <= 1440))
+          && data().lastActive == request.time;
+      }
+      allow get: if isUser(uid) || mutualFriend(uid);
+      allow list: if false;
+      allow create: if isUser(uid) && fsShapeOk();
+      // presence जैसी ताल: एक मिनट में एक से ज़्यादा लिखाई नहीं
+      allow update: if isUser(uid) && fsShapeOk() && request.time >= old().lastActive + duration.value(60, 's');
+      allow delete: if isUser(uid);
+    }
+
+    // साथ-पढ़ाई का न्योता (v0.3.2): सिर्फ़ आपसी मित्र भेजें, अपने ग्रुप के लिए; पाने वाला पढ़े/मिटाए
+    match /togetherInv/{uid}/list/{gid} {
+      allow read: if isUser(uid);
+      allow create, update: if signedIn() && data().keys().hasOnly(['from', 'name', 'topic', 'topicId', 'exam', 'exp', 'at'])
+        && data().from == request.auth.uid && str(data().name, 20) && str(data().topic, 60) && str(data().topicId, 60) && str(data().exam, 12)
+        && data().at == request.time && data().exp is timestamp && data().exp <= request.time + duration.value(3, 'h')
+        && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members
+        && uid in get(/databases/$(database)/documents/groups/$(gid)).data.members
+        && get(/databases/$(database)/documents/friends/$(request.auth.uid)/list/$(uid)).data.status == 'ok';
+      allow delete: if isUser(uid) || (signedIn() && old().from == request.auth.uid);
+    }
+
+    // ---------------------------------------------------------------- चुनौती (v0.3.3, सिर्फ़ आपसी मित्र)
+    // challenges/{a}_{b}_{0|1|2}: a = चुनौती देने वाला (वही बनाए, अपने खेल-अंक ar के साथ), b = दोस्त (वही स्वीकार/मना
+    // करे और सिर्फ़ अपना नतीजा br लिखे)। एक दिशा में एक साथ अधिकतम 3 (doc-id के 3 खाने)। सेट (ids/items/seed/att)
+    // कभी नहीं बदलता। समय = सर्वर-समय; 48 घंटे बाद (at + 48h) स्वीकार/नतीजा नहीं (नतीजे के लिए 1 घंटा छूट)।
+    // पढ़ सकें: सिर्फ़ ये दोनों। सिर्फ़ खेल-अंक — मॉक/टेस्ट के अंक यहाँ कभी नहीं।
+    function friendsOk(x, y) {
+      return exists(/databases/$(database)/documents/friends/$(x)/list/$(y))
+        && get(/databases/$(database)/documents/friends/$(x)/list/$(y)).data.status == 'ok'
+        && exists(/databases/$(database)/documents/friends/$(y)/list/$(x))
+        && get(/databases/$(database)/documents/friends/$(y)/list/$(x)).data.status == 'ok';
+    }
+    function chResultOk(r, n) {
+      return r is map && r.keys().hasOnly(['score', 'correct', 'ms']) && r.keys().hasAll(['score', 'correct', 'ms'])
+        && r.score is int && r.score >= 0 && r.score <= n * 15
+        && r.correct is int && r.correct >= 0 && r.correct <= n
+        && r.ms is int && r.ms >= n * 400 && r.ms <= 3600000;
+    }
+    match /challenges/{cid} {
+      function isA() { return signedIn() && request.auth.uid == resource.data.a; }
+      function isB() { return signedIn() && request.auth.uid == resource.data.b; }
+      function chCreateOk() {
+        let d = data();
+        let pre = d.a + '_' + d.b + '_';
+        return d.keys().hasOnly(['a', 'b', 'an', 'bn', 'kind', 'title', 'exam', 'ref', 'att', 'seed', 'n', 'ids', 'items', 'state', 'ar', 'at'])
+          && d.keys().hasAll(['a', 'b', 'an', 'bn', 'kind', 'title', 'seed', 'n', 'state', 'ar', 'at'])
+          && d.a == request.auth.uid && d.b is string && d.b != d.a
+          && cid in [pre + '0', pre + '1', pre + '2']
+          && d.an == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+          && str(d.bn, 20) && d.kind in ['mcq', 'math', 'grammar'] && nonEmptyStr(d.title, 60)
+          && (!('exam' in d) || str(d.exam, 12)) && (!('ref' in d) || str(d.ref, 60)) && (!('att' in d) || str(d.att, 40))
+          && d.seed is int && d.n is int && d.n >= 3 && d.n <= 20
+          && (d.kind == 'mcq'
+                ? ('ids' in d && d.ids is list && d.ids.size() == d.n && !('items' in d))
+                : ('items' in d && d.items is list && d.items.size() == d.n && !('ids' in d)))
+          && d.state == 'open' && chResultOk(d.ar, d.n) && d.at == request.time
+          && friendsOk(d.a, d.b);
+      }
+      function live() { return request.time < resource.data.at + duration.value(48, 'h'); }
+      allow get: if isA() || isB();
+      allow list: if signedIn() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if signedIn() && chCreateOk();
+      allow update: if isB() && friendsOk(resource.data.a, resource.data.b) && (
+          // स्वीकार
+          (old().state == 'open' && onlyChanged(['state', 'acceptedAt']) && data().state == 'playing'
+            && data().acceptedAt == request.time && live())
+          // मना
+          || (old().state == 'open' && onlyChanged(['state', 'doneAt']) && data().state == 'declined' && data().doneAt == request.time)
+          // अपना नतीजा (एक ही बार; 48 घंटे + 1 घंटा छूट)
+          || (old().state in ['open', 'playing'] && !('br' in old()) && onlyChanged(['state', 'br', 'doneAt'])
+            && data().state == 'done' && chResultOk(data().br, old().n) && data().doneAt == request.time
+            && request.time < old().at + duration.value(49, 'h')));
+      // वापस लेना / पुरानी साफ़ करना / खाता मिटाना — दोनों में से कोई भी
+      allow delete: if isA() || isB();
+    }
+
+    // ---------------------------------------------------------------- v0.3.6 दोस्तों के साथ लाइव मैच
+    // duel/{a}_{b}: a (भेजने वाला) सब चुनता है और बनाता है; b सिर्फ़ स्वीकार/मना। एक दिशा में एक ही मैच (doc-id) —
+    // पिछला ख़त्म/समय बीता हो तभी नया (spam नहीं)। सिर्फ़ आपसी मित्र। समय = सर्वर-समय:
+    //   न्योता 2 मिनट (at + 120 s) · शुरुआत startAt: Cloud Function (सर्वर + 4 s) या फ़ोन (नियम: सर्वर-समय +2…8 s, दोनों मौजूद)
+    //   · ग़ायब = "मैं हूँ" (p/{uid}.seen) 15 s से पुराना → दूसरा जीत लिखे · ख़ुद छोड़ना कभी भी।
+    // पढ़ सकें: सिर्फ़ ये दोनों। सिर्फ़ खेल का सेट/उत्तर — अंक हर फ़ोन ख़ुद गिनता है; मॉक/टेस्ट के अंक कभी नहीं; कोई सिक्का दाँव पर नहीं।
+    // (पुराना 48 घंटे वाला challenges/ ऐप अब नहीं लिखता — ऊपर के नियम सिर्फ़ पुराने दस्तावेज़ पढ़ने/मिटाने के लिए बचे हैं।)
+    match /duel/{mid} {
+      function dPath() { return /databases/$(database)/documents/duel/$(mid); }
+      function isA() { return signedIn() && request.auth.uid == resource.data.a; }
+      function isB() { return signedIn() && request.auth.uid == resource.data.b; }
+      function inviteOk() {
+        let d = data();
+        return d.keys().hasOnly(['a', 'b', 'an', 'bn', 'kind', 'title', 'sub', 'exam', 'ref', 'att', 'seed', 'n', 'ids', 'items', 'state', 'at'])
+          && d.keys().hasAll(['a', 'b', 'an', 'bn', 'kind', 'title', 'seed', 'n', 'state', 'at'])
+          && d.a == request.auth.uid && d.b is string && d.b != d.a && mid == d.a + '_' + d.b
+          && d.an == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+          && str(d.bn, 20) && d.kind in ['mcq', 'math', 'grammar'] && nonEmptyStr(d.title, 60)
+          && (!('sub' in d) || str(d.sub, 60)) && (!('exam' in d) || str(d.exam, 12))
+          && (!('ref' in d) || str(d.ref, 60)) && (!('att' in d) || str(d.att, 40))
+          && d.seed is int && d.n is int && d.n >= 5 && d.n <= 30
+          && (d.kind == 'mcq'
+                ? ('ids' in d && d.ids is list && d.ids.size() == d.n && !('items' in d))
+                : ('items' in d && d.items is list && d.items.size() == d.n && !('ids' in d)))
+          && d.state == 'invite' && d.at == request.time
+          && friendsOk(d.a, d.b);
+      }
+      // पिछला मैच ख़त्म / न्योते का समय बीता / 2 घंटे पुराना अटका हुआ — तभी फिर से भेजना
+      function replaceable() {
+        return old().state in ['done', 'declined', 'cancelled', 'expired']
+          || (old().state == 'invite' && request.time > old().at + duration.value(120, 's'))
+          || request.time > old().at + duration.value(2, 'h');
+      }
+      function pOf(u) { return /databases/$(database)/documents/duel/$(mid)/p/$(u); }
+      // u अभी इसी मैच में मौजूद ("मैं हूँ" 15 s के अंदर)
+      function here(u) {
+        return exists(pOf(u)) && get(pOf(u)).data.g == old().seed && get(pOf(u)).data.seen > request.time - duration.value(15, 's');
+      }
+      function player() { return isA() || isB(); }
+      // v0.3.7: न-मौजूद दस्तावेज़ का get भी (resource == null) — ऐप भेजने से पहले पढ़ता है "पिछला मैच है?"; v0.3.6 में
+      // यही पढ़ना permission-denied था (resource.data.a null पर) और पहली बार भेजना हमेशा विफल ("सर्वर ने अनुमति नहीं दी")।
+      // न-मौजूद पढ़ने से कुछ पता नहीं चलता (कोई डेटा नहीं)।
+      allow get: if signedIn() && (resource == null || player());
+      allow list: if signedIn() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if signedIn() && inviteOk();
+      allow update: if signedIn() && (
+          // a: फिर से भेजना (नया न्योता, नया seed)
+          (request.auth.uid == old().a && inviteOk() && replaceable())
+          // a: वापस लेना
+          || (isA() && old().state == 'invite' && onlyChanged(['state']) && data().state == 'cancelled')
+          // a: 2 मिनट पूरे
+          || (isA() && old().state == 'invite' && onlyChanged(['state']) && data().state == 'expired'
+            && request.time >= old().at + duration.value(120, 's'))
+          // b: मना
+          || (isB() && old().state == 'invite' && onlyChanged(['state']) && data().state == 'declined')
+          // b: स्वीकार — 2 मिनट के अंदर, अब भी मित्र, अपना "मैं हूँ" इसी batch में
+          || (isB() && old().state == 'invite' && onlyChanged(['state', 'acceptedAt']) && data().state == 'accepted'
+            && data().acceptedAt == request.time && request.time < old().at + duration.value(120, 's')
+            && friendsOk(old().a, old().b)
+            && getAfter(pOf(request.auth.uid)).data.g == old().seed)
+          // शुरुआत (Cloud Function न लिखे तो फ़ोन): सर्वर-समय के +2…8 s, दोनों मौजूद
+          || (player() && old().state == 'accepted' && !('startAt' in old()) && onlyChanged(['state', 'startAt']) && data().state == 'live'
+            && data().startAt is timestamp
+            && data().startAt > request.time + duration.value(2, 's') && data().startAt < request.time + duration.value(8, 's')
+            && here(old().a) && here(old().b))
+          // अंत (कोई भी, शुरुआत के बाद)
+          || (player() && old().state == 'live' && onlyChanged(['state', 'why', 'endAt']) && data().state == 'done'
+            && data().why == 'end' && data().endAt == request.time && request.time > old().startAt + duration.value(old().n * 2, 's'))
+          // छोड़ना (ख़ुद, कभी भी) या ग़ायब (दूसरे का "मैं हूँ" 15 s से पुराना)
+          || (player() && old().state in ['accepted', 'live'] && onlyChanged(['state', 'why', 'gone', 'endAt'])
+            && data().state == 'done' && data().why == 'left' && data().endAt == request.time
+            && data().gone in [old().a, old().b]
+            && (data().gone == request.auth.uid
+                || (exists(pOf(data().gone)) && get(pOf(data().gone)).data.seen < request.time - duration.value(15, 's'))))
+        );
+      // दोस्ती ख़त्म / खाता मिटाना / पुराना साफ़ — दोनों में से कोई भी
+      allow delete: if player();
+
+      function duelDoc() { return get(dPath()).data; }
+      function inDuel() { return signedIn() && request.auth.uid in [duelDoc().a, duelDoc().b]; }
+
+      // "मैं हूँ": सिर्फ़ अपना, सर्वर-समय, इसी मैच (seed) का; एक ही मैच में 2 s से कम दूरी पर नहीं
+      match /p/{uid} {
+        allow read: if inDuel();
+        allow create, update: if isUser(uid) && uid in [getAfter(dPath()).data.a, getAfter(dPath()).data.b]
+          && data().keys().hasOnly(['g', 'seen']) && data().g == getAfter(dPath()).data.seed && data().seen == request.time
+          && (resource == null || old().g != data().g || request.time >= old().seen + duration.value(2, 's'));
+        allow delete: if inDuel();
+      }
+
+      // उत्तर: id = "{seed}_{i}_{uid}", हर प्रश्न पर एक, सर्वर-समय, मैच चलते समय; बदल नहीं सकता
+      match /ans/{aid} {
+        function ansOk() {
+          let m = duelDoc();
+          let d = data();
+          return d.keys().hasOnly(['uid', 'i', 'c', 'g', 'at']) && d.uid == request.auth.uid && request.auth.uid in [m.a, m.b]
+            && d.g == m.seed && d.i is int && d.i >= 0 && d.i < m.n && d.c is int && d.c >= 0 && d.c <= 4
+            && aid == string(d.g) + '_' + string(d.i) + '_' + request.auth.uid
+            && d.at == request.time && m.state == 'live'
+            && request.time >= m.startAt - duration.value(1, 's')
+            && request.time <= m.startAt + duration.value(m.n * 25 + 30, 's');
+        }
+        allow read: if inDuel();
+        allow create: if signedIn() && ansOk();
+        allow update: if false;
+        allow delete: if inDuel();
+      }
+    }
+
+    // घड़ी-मिलान (v0.3.6): सिर्फ़ अपना; एक ही खाना t = सर्वर-समय (लिखकर पढ़ें = फ़ोन और सर्वर का अंतर)
+    match /clock/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create, update: if isUser(uid) && data().keys().hasOnly(['t']) && data().t == request.time;
+      allow delete: if isUser(uid);
+    }
+
+    // ---------------------------------------------------------------- v0.3.7 "अभी क्या हो रहा" (username से, असली नाम कभी नहीं)
+    // ticker/{uid}_{k}: हर छात्र का हर प्रकार का एक ही दस्तावेज़ (5 मिनट में एक बार बदले) — संग्रह सीमित रहता है।
+    // लिखता सिर्फ़ करने वाला, अपने ही username से (users/{uid}.username)। b = दूसरे छात्र का username (ऐप तभी डालता है
+    // जब उसने लीडरबोर्ड में नाम दिखाना चुना हो)। सब login छात्र पढ़ सकें। "नाम दिखाएँ" बंद/खाता मिटाना = ख़ुद मिटाता है।
+    match /ticker/{tid} {
+      function tickOk() {
+        return data().keys().hasOnly(['uid', 'a', 'k', 'b', 'exam', 'at']) && data().keys().hasAll(['uid', 'a', 'k', 'at'])
+          && data().uid == request.auth.uid && tid == request.auth.uid + '_' + data().k
+          && data().k in ['grp', 'loot', 'live', 'tg', 'fr', 'win']
+          && data().a == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+          && (!('b' in data()) || nonEmptyStr(data().b, 20)) && (!('exam' in data()) || str(data().exam, 12))
+          && data().at == request.time;
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && tickOk();
+      allow update: if signedIn() && tickOk() && old().uid == request.auth.uid && request.time > old().at + duration.value(5, 'm');
+      allow delete: if signedIn() && tid.matches('^' + request.auth.uid + '_[a-z]+$');
+    }
+
+    // ---------------------------------------------------------------- v0.3.7 प्रोफ़ाइल फ़ोटो — सिर्फ़ ख़ुद और आपसी मित्र
+    // छात्र नाबालिग भी हैं: असली फ़ोटो कभी सार्वजनिक नहीं। JPEG ≤ 60 KB (ऐप 256×256 बनाता है)। list नहीं।
+    match /photo/{uid} {
+      allow get: if isUser(uid) || mutualFriend(uid);
+      allow list: if false;
+      allow create, update: if isUser(uid) && data().keys().hasOnly(['b', 'at']) && data().b is bytes
+        && data().b.size() > 0 && data().b.size() <= 61440 && data().at == request.time;
+      allow delete: if isUser(uid);
+    }
+
+    // ---------------------------------------------------------------- शिकायत (सिर्फ़ बनाना)
+    match /reports/{id} {
+      allow create: if signedIn() && data().keys().hasOnly(['reporter', 'kind', 'target', 'gid', 'mid', 'text', 'at'])
+        && data().reporter == request.auth.uid && str(data().kind, 20) && str(data().target, 128)
+        && (!('gid' in data()) || str(data().gid, 64)) && (!('mid' in data()) || str(data().mid, 64))
+        && (!('text' in data()) || str(data().text, 500)) && data().at == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // ================================================================ Coin Loot (v0.3.1)
+    // ज्ञान-चैलेंज: पढ़ाई से कमाए सिक्के (कभी पैसे से नहीं, कभी पैसे/इनाम में नहीं)। Cloud Functions नहीं (Spark),
+    // इसलिए नियम जितना हो सके जाँचते हैं: entry = कमरे की entry, पॉट = entry × खिलाड़ी, हर कोई सिर्फ़ अपना उत्तर,
+    // उत्तर का समय = सर्वर-समय, सही उत्तर का ताला (SHA-256) सवाल के साथ — खुलना बाद में, हिसाब में जोड़ = पॉट,
+    // हिसाब एक ही बार। ढाँचा और सीमाएँ: app/FIREBASE.md §12।
+    function enoughCoins(e) {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.earnedCoins >= e;
+    }
+
+    match /lootCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
+        && data().keys().hasOnly(['rid', 'host', 'exp']) && data().host == request.auth.uid && data().exp is timestamp
+        && getAfter(/databases/$(database)/documents/loot/$(data().rid)).data.host == request.auth.uid
+        && getAfter(/databases/$(database)/documents/loot/$(data().rid)).data.code == code;
+      allow update: if false;
+      allow delete: if signedIn() && (old().host == request.auth.uid || old().exp < request.time);
+    }
+
+    match /loot/{rid} {
+      function roomPath() { return /databases/$(database)/documents/loot/$(rid); }
+      function room() { return get(roomPath()).data; }
+      function roomAfter() { return getAfter(roomPath()).data; }
+      function pdoc(u) { return get(/databases/$(database)/documents/loot/$(rid)/lootP/$(u)).data; }
+      function roomShape() {
+        return data().keys().hasOnly(['host', 'code', 'mode', 'size', 'entry', 'nq', 'exam', 'subj', 'sname', 'players', 'pot',
+                                      'state', 'createdAt', 'startAt', 'exp', 'pay', 'endAt', 'why', 'gone'])
+          && data().mode in ['qa', 'fff'] && data().size in [2, 4] && data().entry in [20, 40, 80]
+          && ((data().mode == 'qa' && data().nq in [10, 20]) || (data().mode == 'fff' && data().nq in [20, 30, 40, 50]))
+          && str(data().exam, 12) && str(data().subj, 40) && str(data().sname, 60)
+          && data().players is list && data().players.size() >= 1 && data().players.size() <= data().size
+          && data().pot is int && data().state in ['lobby', 'live', 'done']
+          && data().code is string && data().code.matches('^[A-Z0-9]{6}$') && data().exp is timestamp;
+      }
+      // बनने के बाद ये नहीं बदलते
+      function fixedOk() {
+        return data().host == old().host && data().code == old().code && data().mode == old().mode && data().size == old().size
+          && data().entry == old().entry && data().nq == old().nq && data().exam == old().exam && data().subj == old().subj
+          && data().sname == old().sname && data().createdAt == old().createdAt && data().exp == old().exp;
+      }
+      function pv(p, pl, i) { return pl.size() > i ? p[pl[i]] : 0; }
+      // हिसाब: हर खिलाड़ी की राशि ≥ 0 और जोड़ = पॉट (सिक्के न बनें न खोएँ)
+      function payOk() {
+        let p = data().pay;
+        let pl = old().players;
+        return p is map && p.keys().toSet() == pl.toSet() && p.size() == pl.size()
+          && pv(p, pl, 0) is int && pv(p, pl, 1) is int && pv(p, pl, 2) is int && pv(p, pl, 3) is int
+          && pv(p, pl, 0) >= 0 && pv(p, pl, 1) >= 0 && pv(p, pl, 2) >= 0 && pv(p, pl, 3) >= 0
+          && pv(p, pl, 0) + pv(p, pl, 1) + pv(p, pl, 2) + pv(p, pl, 3) == old().pot;
+      }
+      // लॉबी में रद्द: सबको पूरे entry सिक्के
+      function allRefunded() {
+        let p = data().pay;
+        let pl = old().players;
+        return pv(p, pl, 0) == old().entry && (pl.size() < 2 || pv(p, pl, 1) == old().entry)
+          && (pl.size() < 3 || pv(p, pl, 2) == old().entry) && (pl.size() < 4 || pv(p, pl, 3) == old().entry);
+      }
+      function allReady() {
+        let pl = old().players;
+        return pdoc(pl[0]).ready == true && pdoc(pl[1]).ready == true
+          && (pl.size() == 2 || (pdoc(pl[2]).ready == true && pdoc(pl[3]).ready == true));
+      }
+      function isA(u) { return pdoc(u).team == 'A' ? 1 : 0; }
+      function teamsOk() {
+        let pl = old().players;
+        return pl.size() == 2 ? pdoc(pl[0]).team != pdoc(pl[1]).team : isA(pl[0]) + isA(pl[1]) + isA(pl[2]) + isA(pl[3]) == 2;
+      }
+      function lastRevealed() {
+        return 'k' in get(/databases/$(database)/documents/loot/$(rid)/lootQ/$(string(old().nq - 1))).data;
+      }
+      // 60 सेकंड का नियम: बताया गया खिलाड़ी सच में 60 सेकंड से ग़ायब (उसका "मैं हूँ" पुराना)
+      function goneOk() {
+        return data().gone is string && data().gone in old().players
+          && pdoc(data().gone).seen < request.time - duration.value(60, 's');
+      }
+
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && roomShape() && data().host == request.auth.uid
+        && data().players == [request.auth.uid] && data().pot == data().entry && data().state == 'lobby'
+        && data().createdAt == request.time && data().exp > request.time && data().exp <= request.time + duration.value(1, 'd')
+        && !('startAt' in data()) && !('pay' in data()) && !('endAt' in data()) && !('why' in data()) && !('gone' in data())
+        && enoughCoins(data().entry)
+        && getAfter(/databases/$(database)/documents/loot/$(rid)/lootP/$(request.auth.uid)).data.paid == data().entry;
+      allow update: if signedIn() && roomShape() && fixedOk() && (
+        // जुड़ना (लॉबी): सिर्फ़ ख़ुद को, entry देकर
+        (old().state == 'lobby' && data().state == 'lobby' && onlyChanged(['players', 'pot'])
+          && !(request.auth.uid in old().players)
+          && data().players.toSet() == old().players.toSet().union([request.auth.uid].toSet())
+          && data().players.size() == old().players.size() + 1
+          && data().pot == old().pot + old().entry
+          && enoughCoins(old().entry)
+          && getAfter(/databases/$(database)/documents/loot/$(rid)/lootP/$(request.auth.uid)).data.paid == old().entry)
+        // छोड़ना (लॉबी, host नहीं): entry वापस
+        || (old().state == 'lobby' && data().state == 'lobby' && onlyChanged(['players', 'pot'])
+          && request.auth.uid in old().players && request.auth.uid != old().host
+          && data().players.toSet() == old().players.toSet().difference([request.auth.uid].toSet())
+          && data().players.size() == old().players.size() - 1
+          && data().pot == old().pot - old().entry
+          && !existsAfter(/databases/$(database)/documents/loot/$(rid)/lootP/$(request.auth.uid)))
+        // शुरू (v0.3.7: कोई भी खिलाड़ी, सिर्फ़ host नहीं): कम-से-कम 2 — 2 या 4 खिलाड़ी (4 वाले कमरे में 2 भी), सब तैयार, टीमें बराबर
+        || (old().state == 'lobby' && data().state == 'live' && request.auth.uid in old().players && onlyChanged(['state', 'startAt'])
+          && data().startAt == request.time && old().players.size() in [2, 4] && old().players.size() <= old().size && allReady() && teamsOk())
+        // हिसाब — सिर्फ़ एक बार (done के बाद कुछ नहीं बदलता)
+        || (old().state != 'done' && data().state == 'done' && request.auth.uid in old().players
+          && onlyChanged(['state', 'pay', 'endAt', 'why', 'gone']) && data().endAt == request.time && payOk()
+          && ((old().state == 'lobby' && request.auth.uid == old().host && data().why == 'cancel' && allRefunded() && !('gone' in data()))
+              || (old().state == 'live' && data().why == 'end' && lastRevealed() && !('gone' in data()))
+              || (old().state == 'live' && data().why == 'left' && goneOk())))
+      );
+      allow delete: if signedIn() && ((old().host == request.auth.uid && old().state == 'done') || old().exp < request.time);
+
+      // खिलाड़ी: नाम, टीम, दिए entry सिक्के, तैयार, "मैं हूँ" (heartbeat)
+      match /lootP/{uid} {
+        allow read: if signedIn();
+        allow create: if isUser(uid) && data().keys().hasOnly(['name', 'team', 'paid', 'ready', 'seen', 'exp'])
+          && str(data().name, 20) && data().team in ['A', 'B'] && data().ready == false && data().seen == request.time
+          && request.auth.uid in roomAfter().players && roomAfter().state == 'lobby'
+          && data().paid == roomAfter().entry && data().exp == roomAfter().exp;
+        allow update: if isUser(uid) && onlyChanged(['team', 'ready', 'seen'])
+          && data().team in ['A', 'B'] && data().ready is bool
+          && ((data().team == old().team && data().ready == old().ready) || room().state == 'lobby')
+          && (data().seen == old().seen || (data().seen == request.time && request.time >= old().seen + duration.value(15, 's')));
+        allow delete: if signedIn() && (
+          (request.auth.uid == uid && room().state == 'lobby' && uid != room().host && !(uid in roomAfter().players))
+          || (room().state == 'done' && request.auth.uid == room().host)
+          || old().exp < request.time);
+      }
+
+      // सवाल: पाठ (उत्तर नहीं) + h = sha256("rid:i:k:salt")। खुलना (k, salt) बाद में, उसी लेखक से, h मिलने पर।
+      match /lootQ/{i} {
+        function qCreateOk() {
+          let r = room();
+          let n = int(i);
+          return i.matches('^[0-9]{1,2}$') && r.state == 'live' && request.auth.uid in r.players && n < r.nq
+            && data().keys().hasOnly(['by', 'team', 'h', 't', 'ref', 'at', 'exp'])
+            && data().by == request.auth.uid && data().at == request.time && data().exp == r.exp
+            && data().h is string && data().h.size() == 64 && data().t is map && data().ref is map
+            && !('a' in data().t) && !('x' in data().t) && !('xe' in data().t)
+            && (n == 0 || 'k' in get(/databases/$(database)/documents/loot/$(rid)/lootQ/$(string(n - 1))).data)
+            && (r.mode == 'fff'
+                  ? (request.auth.uid == r.host && data().team == 'H')
+                  : (data().team == pdoc(request.auth.uid).team && data().team == (n % 2 == 0 ? 'A' : 'B')));
+        }
+        function answered(u) { return exists(/databases/$(database)/documents/loot/$(rid)/lootA/$(i + '_' + u)); }
+        function anyAnswer(pl) {
+          return answered(pl[0]) || answered(pl[1]) || (pl.size() > 2 && (answered(pl[2]) || answered(pl[3])));
+        }
+        function revealOk() {
+          let r = room();
+          return r.state == 'live' && old().by == request.auth.uid && !('k' in old())
+            && onlyChanged(['k', 'salt', 'closedAt']) && data().k is int && data().k >= 0 && data().k <= 4
+            && data().salt is string && data().salt.size() >= 16 && data().salt.size() <= 64
+            && data().closedAt == request.time
+            && hashing.sha256(rid + ':' + i + ':' + string(data().k) + ':' + data().salt).toHexString().lower() == old().h
+            && (request.time > old().at + duration.value(r.mode == 'fff' ? 23 : 30, 's') || anyAnswer(r.players));
+        }
+        allow read: if signedIn() && request.auth.uid in room().players;
+        allow create: if signedIn() && qCreateOk();
+        allow update: if signedIn() && revealOk();
+        allow delete: if signedIn() && ((room().state == 'done' && request.auth.uid == room().host) || old().exp < request.time);
+      }
+
+      // उत्तर: id = "{i}_{uid}" (हर खिलाड़ी हर सवाल पर एक), समय = सर्वर-समय, सवाल खुलने से पहले ही
+      match /lootA/{aid} {
+        function aCreateOk() {
+          let r = room();
+          let q = get(/databases/$(database)/documents/loot/$(rid)/lootQ/$(string(data().i))).data;
+          return r.state == 'live' && request.auth.uid in r.players
+            && data().keys().hasOnly(['uid', 'i', 'c', 'at', 'exp']) && data().uid == request.auth.uid
+            && data().i is int && aid == string(data().i) + '_' + request.auth.uid
+            && data().c is int && data().c >= 0 && data().c <= 4
+            && data().at == request.time && data().exp == r.exp
+            && !('k' in q)
+            && (r.mode == 'fff'
+                  ? (request.time >= q.at + duration.value(3, 's') && request.time <= q.at + duration.value(23, 's'))
+                  : (pdoc(request.auth.uid).team != q.team && request.time <= q.at + duration.value(30, 's')));
+        }
+        allow read: if signedIn() && request.auth.uid in room().players;
+        allow create: if signedIn() && aCreateOk();
+        allow update: if false;
+        allow delete: if signedIn() && ((room().state == 'done' && request.auth.uid == room().host) || old().exp < request.time);
+      }
+    }
+
+    // न्योता: सिर्फ़ मित्र (दोनों की हाँ) को, अपने कमरे का; पाने वाला ही पढ़े/मिटाए
+    match /lootInv/{uid}/list/{rid} {
+      function lootInvOk() {
+        return signedIn() && data().keys().hasOnly(['from', 'name', 'code', 'mode', 'entry', 'exp', 'at'])
+          && data().from == request.auth.uid && str(data().name, 20) && data().at == request.time && data().exp is timestamp
+          && get(/databases/$(database)/documents/loot/$(rid)).data.host == request.auth.uid
+          && get(/databases/$(database)/documents/loot/$(rid)).data.code == data().code
+          && get(/databases/$(database)/documents/friends/$(request.auth.uid)/list/$(uid)).data.status == 'ok';
+      }
+      allow read: if isUser(uid);
+      allow create: if lootInvOk();
+      // v0.3.7 "दोस्त को फिर याद दिलाएँ": उसी भेजने वाले का, नया समय, 20 सेकंड में एक बार (push फिर से — lootInviteW)
+      allow update: if lootInvOk() && old().from == request.auth.uid && request.time > old().at + duration.value(20, 's');
+      allow delete: if isUser(uid) || (signedIn() && old().from == request.auth.uid);
+    }
+
+    // ================================================================ सवाल-जवाब (v0.3.1)
+    // कोई भी (login) पूछे; 60%+ सही उत्तर वाले (कम-से-कम 50 प्रश्न) ही जवाब दें — आँकड़े ऐप भेजता है (qaUser),
+    // साथ में सर्वर पर कम-से-कम 100 कमाए सिक्के। 3 योग्य छात्र "सही" कहें या पूछने वाला — "सत्यापित"।
+    // दैनिक सीमा: 10 सवाल, 30 जवाब, 5 फ़ोटो; सवालों के बीच 60 s, जवाबों के बीच 20 s। 3 शिकायत पर अपने-आप छिपे।
+    function qaUserPath(u) { return /databases/$(database)/documents/qaUser/$(u); }
+    function myName() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username; }
+    function qaEligible(u) {
+      return u.acc >= 60 && u.att >= 50
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.earnedCoins >= 100;
+    }
+
+    match /qaUser/{uid} {
+      function qaShape() {
+        return data().keys().hasOnly(['dayStart', 'qN', 'aN', 'iN', 'lastQ', 'lastA', 'lastI', 'acc', 'att', 'aq', 'bl'])
+          && data().keys().hasAll(['dayStart', 'qN', 'aN', 'iN', 'lastQ', 'lastA', 'lastI', 'acc', 'att'])
+          && data().acc is int && data().acc >= 0 && data().acc <= 100 && data().att is int && data().att >= 0
+          && data().qN is int && data().aN is int && data().iN is int
+          && data().lastQ is timestamp && data().lastA is timestamp && data().lastI is timestamp
+          && (!('aq' in data()) || (data().aq is list && data().aq.size() <= 3000))
+          && (!('bl' in data()) || (data().bl is list && data().bl.size() <= 300));
+      }
+      function base(k) { return data().dayStart == old().dayStart ? old()[k] : 0; }
+      // गिनती k: या तो जस-की-तस (नए दिन पर 0), या ठीक +1 — सर्वर-समय के साथ, सीमा और दूरी के भीतर
+      function ctr(k, t, mx, gapS) {
+        return (data()[t] == old()[t] && data()[k] == base(k))
+          || (data()[t] == request.time && request.time >= old()[t] + duration.value(gapS, 's')
+              && data()[k] == base(k) + 1 && data()[k] <= mx);
+      }
+      allow read: if isUser(uid);
+      allow create: if isUser(uid) && qaShape() && data().dayStart == request.time
+        && data().qN == 0 && data().aN == 0 && data().iN == 0
+        && data().lastQ < request.time && data().lastA < request.time && data().lastI < request.time;
+      allow update: if isUser(uid) && qaShape() && data().att >= old().att
+        && (data().dayStart == old().dayStart
+            || (data().dayStart == request.time && request.time >= old().dayStart + duration.value(24, 'h')))
+        && ctr('qN', 'lastQ', 10, 60) && ctr('aN', 'lastA', 30, 20) && ctr('iN', 'lastI', 5, 0)
+        && (data().lastI == old().lastI || data().lastQ == request.time);
+      allow delete: if isUser(uid);
+    }
+
+    match /qa/{qid} {
+      function qPath() { return /databases/$(database)/documents/qa/$(qid); }
+      function qShape() {
+        return data().keys().hasOnly(['uid', 'name', 'exam', 'subj', 'text', 'img', 'at', 'ans', 'ok', 'okBy', 'reports', 'hidden'])
+          && str(data().name, 20) && str(data().exam, 12) && str(data().subj, 40) && data().img is bool
+          && data().ans is int && data().reports is int && data().hidden is bool && data().ok is bool;
+      }
+      allow get: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid);
+      // सूची: छिपे नहीं — या अपने सब (खाता मिटाते समय where uid == मैं)
+      allow list: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && qShape() && data().uid == request.auth.uid && data().name == myName()
+        && nonEmptyStr(data().text, 600) && data().text.size() >= 5
+        && data().at == request.time && data().ans == 0 && data().ok == false && data().reports == 0 && data().hidden == false
+        && !('okBy' in data())
+        && getAfter(qaUserPath(request.auth.uid)).data.lastQ == request.time
+        && (data().img == false
+            || (getAfter(qaUserPath(request.auth.uid)).data.lastI == request.time
+                && existsAfter(/databases/$(database)/documents/qa/$(qid)/img/0)));
+      allow update: if signedIn() && qShape() && (
+        // नया जवाब → गिनती +1 (उसी batch में ans/{मैं})
+        (onlyChanged(['ans']) && data().ans == old().ans + 1
+          && !exists(/databases/$(database)/documents/qa/$(qid)/ans/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/qa/$(qid)/ans/$(request.auth.uid)))
+        // कोई जवाब सत्यापित हुआ
+        || (onlyChanged(['ok', 'okBy']) && data().ok == true && data().okBy is string
+          && getAfter(/databases/$(database)/documents/qa/$(qid)/ans/$(data().okBy)).data.ok == true)
+        // शिकायत → +1; 3 पर छिपे
+        || (onlyChanged(['reports', 'hidden']) && data().reports == old().reports + 1 && data().hidden == (data().reports >= 3)
+          && !exists(/databases/$(database)/documents/qa/$(qid)/rep/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/qa/$(qid)/rep/$(request.auth.uid)))
+        // खाता मिटाना: लेखक गुमनाम, फ़ोटो हटे
+        || (old().uid == request.auth.uid && onlyChanged(['uid', 'name', 'img']) && data().uid == 'deleted' && data().name == ''
+          && data().img == false)
+      );
+      allow delete: if false;
+
+      // फ़ोटो (Storage नहीं — Firestore के bytes, ≤150 KB), सवाल के साथ ही; छूने पर ही खुलती है
+      match /img/{n} {
+        allow get: if signedIn() && (get(qPath()).data.hidden == false || resource.data.uid == request.auth.uid);
+        allow list: if false;
+        allow create: if signedIn() && n == '0' && data().keys().hasOnly(['b', 'uid', 'at', 'exp'])
+          && data().uid == request.auth.uid && data().at == request.time
+          && (!('exp' in data()) || (data().exp is timestamp && data().exp <= request.time + duration.value(400, 'd')))
+          && data().b is bytes && data().b.size() > 0 && data().b.size() <= 153600
+          && !exists(qPath()) && getAfter(qPath()).data.uid == request.auth.uid && getAfter(qPath()).data.img == true;
+        allow update: if false;
+        allow delete: if signedIn() && old().uid == request.auth.uid;
+      }
+
+      match /rep/{reporter} {
+        allow get: if isUser(reporter);
+        allow create: if isUser(reporter) && data().keys().hasOnly(['at', 'why']) && data().at == request.time && str(data().why, 20)
+          && getAfter(qPath()).data.reports == get(qPath()).data.reports + 1;
+        allow update, delete: if false;
+      }
+
+      // जवाब: id = लेखक का uid (हर छात्र हर सवाल पर एक जवाब)
+      match /ans/{auid} {
+        function aPath() { return /databases/$(database)/documents/qa/$(qid)/ans/$(auid); }
+        function aShape() {
+          return data().keys().hasOnly(['uid', 'name', 'text', 'at', 'votes', 'ok', 'byAsker', 'reports', 'hidden'])
+            && str(data().name, 20) && data().votes is int && data().ok is bool && data().byAsker is bool
+            && data().reports is int && data().hidden is bool;
+        }
+        allow get: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid);
+        allow list: if signedIn() && resource.data.hidden == false;
+        allow create: if isUser(auid) && aShape() && data().uid == request.auth.uid && data().name == myName()
+          && nonEmptyStr(data().text, 800) && data().text.size() >= 2 && data().at == request.time
+          && data().votes == 0 && data().ok == false && data().byAsker == false && data().reports == 0 && data().hidden == false
+          && qaEligible(getAfter(qaUserPath(request.auth.uid)).data)
+          && getAfter(qaUserPath(request.auth.uid)).data.lastA == request.time
+          && get(qPath()).data.hidden == false
+          && getAfter(qPath()).data.ans == get(qPath()).data.ans + 1;
+        allow update: if signedIn() && aShape() && (
+          // "सही है" — योग्य छात्र (लेखक नहीं), एक बार; 3 पर सत्यापित
+          (onlyChanged(['votes', 'ok']) && request.auth.uid != old().uid && data().votes == old().votes + 1
+            && data().ok == (old().ok || data().votes >= 3)
+            && !exists(/databases/$(database)/documents/qa/$(qid)/ans/$(auid)/v/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/qa/$(qid)/ans/$(auid)/v/$(request.auth.uid)))
+          // पूछने वाला "सही" कहे (अपना जवाब नहीं)
+          || (onlyChanged(['byAsker', 'ok']) && request.auth.uid == get(qPath()).data.uid && request.auth.uid != old().uid
+            && data().byAsker == true && data().ok == true)
+          // शिकायत
+          || (onlyChanged(['reports', 'hidden']) && data().reports == old().reports + 1 && data().hidden == (data().reports >= 3)
+            && !exists(/databases/$(database)/documents/qa/$(qid)/ans/$(auid)/rep/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/qa/$(qid)/ans/$(auid)/rep/$(request.auth.uid)))
+          // खाता मिटाना
+          || (old().uid == request.auth.uid && onlyChanged(['uid', 'name']) && data().uid == 'deleted' && data().name == '')
+        );
+        allow delete: if false;
+
+        match /v/{voter} {
+          allow get: if isUser(voter);
+          allow create: if isUser(voter) && data().keys().hasOnly(['at']) && data().at == request.time
+            && qaEligible(get(qaUserPath(request.auth.uid)).data)
+            && getAfter(aPath()).data.votes == get(aPath()).data.votes + 1;
+          allow update, delete: if false;
+        }
+        match /rep/{reporter} {
+          allow get: if isUser(reporter);
+          allow create: if isUser(reporter) && data().keys().hasOnly(['at', 'why']) && data().at == request.time && str(data().why, 20)
+            && getAfter(aPath()).data.reports == get(aPath()).data.reports + 1;
+          allow update, delete: if false;
+        }
+      }
+    }
+
+    // ---------------------------------------------------------------- config/promo (v0.3.4)
+    // promo-रिकॉर्डिंग की allowlist: `h` = lower-case Google ईमेल के SHA-256 hash (सादा ईमेल कभी नहीं)।
+    // signed-in पढ़ सकते हैं (ऐप अपना hash मिलाता है); client से कोई नहीं लिख सकता (सिर्फ़ Console/Admin)।
+    match /config/promo {
+      allow get: if signedIn();
+      allow list, create, update, delete: if false;
+    }
+
+    // बाकी सब बंद
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

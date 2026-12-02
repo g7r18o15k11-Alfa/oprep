@@ -1,0 +1,61 @@
+# OPrep — नई चैट/नए workspace के लिए हस्तांतरण (30 नवंबर 2026, v0.3.5+14)
+
+पहले project doc "00 - START HERE" और "04 - OPrep ऐप - विकास स्थिति" पढ़ें। फ़ैसलों का पूरा लॉग doc 04 में है।
+
+## 1. Workspace बहाल करना (zip निदेशक चैट में डालेंगे — /mnt/user-data/uploads/)
+```
+mkdir -p /home/claude/oprep && cd /home/claude/oprep
+unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-code.zip           # app/ packages/ firebase/ tools/ HANDOVER.md
+unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-content-sipahi.zip  # content/sipahi
+unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-content-other.zip   # content/ बाकी (daroga, ntpc, sscgd, tags, _gaps, essentials, diagrams…)
+unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-design.zip          # design_assets/ (वैकल्पिक)
+```
+Goldens zip में नहीं हैं (230 MB)। पहली बार: हर package और app में `flutter test --update-goldens` चलाएँ, फिर `flutter test` — सब पास होने चाहिए (ऐप 681, arcade 370, avatar 65, physical 66, breakzone 41)।
+
+## 2. Toolchain
+- Flutter 3.50.1 stable (revision ae9b586f34): `git clone -b 3.50.1 --depth 1 https://github.com/flutter/flutter.git /home/claude/flutter`; `export PATH=/home/claude/flutter/bin:$PATH`।
+- Android SDK `/home/claude/sdk`: cmdline-tools 23.0, platforms android-36 (+35, 34), build-tools 35.0.0 और 36.1.0, NDK 28.2.13676358, CMake 3.22.1; licenses स्वीकार; `flutter config --android-sdk /home/claude/sdk`।
+- Gradle: `app/android/gradle.properties` में `-Xmx3g` पहले से। Maven 429 दे तो `tools/gradle/mirror-all.init.gradle` (`--init-script`)।
+- **(30 नवंबर 2026, बहाली में सीखा)** `flutter build` पर init-script के लिए: `mirror-all.init.gradle` और `mirror-strict.init.gradle` दोनों `~/.gradle/init.d/` में रखें। strict वाला Maven Central हटाता है, क्योंकि उसके 429 पर Gradle `io.flutter` engine फ़ाइल तक नहीं पहुँचता। `~/.gradle/gradle.properties` में `kotlin.compiler.execution.strategy=in-process` रखें, क्योंकि अलग Kotlin daemon से 7.8 GB का workspace OOM हो जाता है। build से पहले पुराने daemon बंद करें (`./gradlew --stop`)।
+- `flutter` root पर चले तो `git config --global --add safe.directory /home/claude/flutter`। PATH के लिए `. /home/claude/env.sh`।
+- **web_import:** निदेशक के पास अलग zip `OPrep-v0.3.5-web_import.zip` है (0.8 MB)। उसे `unzip -q -o <zip> -d /home/claude` से खोलें, तो `/home/claude/web_import/` बनता है (data/ + work/)। सामग्री-पैक बनाते समय हमेशा `PYTHONHASHSEED=0 python3 tools/content_pack/build.py` चलाएँ। बिना seed के "जुड़े तथ्य" में बराबर अंक वाले तथ्यों का क्रम/चुनाव हर बार बदल जाता है (30 नवंबर को 2 प्रश्नों में दिखा)।
+- **ध्यान (पुराना नोट): `/home/claude/web_import/` code zip में नहीं है।** वेबसाइट के प्रश्न (`data/questions/questions.jsonl`), `work/new_ids.json` और `work/enrich_patch.jsonl` उसी में थे। ये न हों तो `build.py` **चुपचाप** वेबसाइट-daily (152/परीक्षा) और व्याख्या-संवर्धन छोड़ देता है, और app के 2 tests (feeds_test "enrich", "web daily") विफल होते हैं। इन्हें बहाल किए बिना सामग्री-पैक दोबारा न बनाएँ।
+- Node 22 + `npm i -g firebase-tools` (Functions deploy के लिए)।
+
+## 3. Signing key (zip में नहीं — जानबूझकर)
+Drive: `OPrep-Signing-Key-CONFIDENTIAL.zip` (file id `1YvSX0NUT2QsW9RB-RytbXk0cE4LBetSE`, "02. OPrep App" फ़ोल्डर; ~5 KB)। उसमें `oprep-upload.jks` + `key.properties`।
+- `oprep-upload.jks` → `app/android/app/oprep-upload.jks`; `key.properties` → `app/android/key.properties` (`storeFile=oprep-upload.jks`, alias `oprep`)।
+- जाँच: build के बाद `apksigner verify --print-certs` का SHA-256 = `67:A0:40:3D:97:19:E0:59:CD:47:E1:66:C3:F0:5B:F3:E9:25:44:75:FC:9C:E0:4C:71:BF:73:75:38:51:D5:B8`। अलग हो तो रुकें — ग़लत key से बना APK पुराने ऐप के ऊपर install नहीं होगा।
+- पासवर्ड कभी चैट में न छापें। ("ALFA-Signing-Key-CONFIDENTIAL.zip" पुराने WebView ऐप की है — OPrep की नहीं।)
+- `google-services.json` code.zip में है (app/android/app/ और firebase/google-services.v2.json)।
+
+## 4. Build और रिलीज़
+- Version `app/pubspec.yaml` (अभी 0.3.5+14) → `python3 -I tools/gen_version.py` (lib/core/version.dart) → `test/arcade_integration_test.dart` में version-expect बदलें → settings/about goldens दोबारा।
+- `flutter build apk --release --split-per-abi` और `flutter build apk --release`। versionCode: arm64 = 2000+n, armv7 = 1000+n, x86_64 = 4000+n, universal = n।
+- जाँच: apksigner cert, `zipalign -c -P 16 4`, .so LOAD ≥ 0x4000, `aapt2 dump permissions` (अभी 15 अनुमतियाँ), analytics/ads/AD_ID नहीं।
+- निदेशक को सिर्फ़ arm64 APK + (बदले हों तो) rules फ़ाइल।
+
+## 5. Firebase (प्रोजेक्ट oprep-c9bea, Blaze, Firestore asia-south1)
+- Rules: `firebase/firestore.rules`; emulator tests `cd firebase && npm install && npm test` (83)। rules बदलें तो निदेशक console → Firestore → Rules में paste करते हैं (हम deploy नहीं करते)।
+- Functions (7, asia-south1, Node 22) **deployed 30 नवंबर 2026**: challengeCreated, challengeUpdated, friendCreated, friendUpdated, togetherInvite, lootInvite, groupMembers। Deploy: `cd firebase/functions && npm install && npm test && cd .. && firebase deploy --only functions --project oprep-c9bea` — **हमेशा निदेशक की साफ़ "हाँ" के बाद**।
+- CLI login (नए workspace में): `node tools/firebase_login/start.js` → URL निदेशक को दें (dcabihar@gmail.com से sign-in, code लौटाएँ) → `node tools/firebase_login/finish.js '<code>'`।
+- Budget "Oprep Monthly" ₹200 (सिर्फ़ ईमेल-चेतावनी)।
+
+## 6. code का नक्शा (मुख्य)
+- `app/lib/screens/` — home (आज), study_finder, test_runner (CBT), game_practice (प्रश्न-बारिश), arcade, oneliners, current_affairs, jobs, challenges, person_sheet, friends, coinloot, qa, shell (टैब + TabHeader), app_drawer (साइड-मेनू)।
+- `app/lib/core/` — tts.dart (Speaker + SpeechStopObserver), recorder.dart, feedback.dart, version.dart। `app/lib/widgets/` — gfx (design system), today/, record_layer, share_card, coach_marks।
+- `app/lib/engine/shuffle.dart` — displayPaper (उत्तर-स्थान संतुलन)।
+- `app/android/.../RecordService.kt` — MediaCodec रिकॉर्डिंग; `MainActivity.kt` — channels, notify।
+- `packages/oprep_arcade` — सारे खेल, संगीत-synth, hooks (speak/stopSpeech/music/record)।
+- `tools/content_pack/build.py` — सामग्री-पैक (qlayout, facts, topic_links, ca_tags)। `content/` — कच्ची सामग्री, tags, _gaps।
+
+## 7. ज्ञात बाकी काम
+- निदेशक की फ़ोन-जाँच: v0.3.5 रिकॉर्डिंग (MANUAL_TEST_CHECKLIST — doc 04 में सार), ऐप-बंद सूचना की दो-फ़ोन जाँच।
+- अगले हफ़्ते: सिपाही के 107 टॉपिक के संकलित नोट्स (सिर्फ़ हिंदी), मास्टर स्टडी बैंक (doc 07)।
+- 79 सिपाही PYQ व्याख्याओं के अक्षर key से मेल नहीं — web से जाँचकर सुधारना (निदेशक से जाँच न करवाएँ)।
+- माथ-जिम के चरण; Pro/Billing (Trader खाता बाद में); Play closed test (15–20 Gmail)।
+
+## 8. नियम (संक्षेप)
+**APK (निदेशक, 1 दिसंबर 2026): APK तभी बनाएँ जब निदेशक साफ़ "हाँ" कहें — काम पूरा होने पर पहले पूछें।**
+
+हिंदी (उर्दू नहीं), पूरे वाक्य वाले लेबल; "ALFA" हमेशा बड़े अक्षर; सिक्के कभी बिकें नहीं; analytics/ads नहीं; मॉक-अंक दूसरों को नहीं; नक़ली डेटा नहीं; भारत/राज्य-सीमा वाले नक्शे नहीं; NCERT/प्रकाशक का हूबहू पाठ नहीं; बदलने वाले तथ्य web से जाँचें; Drive में कुछ मिटाने से पहले निदेशक से पूछें; छोटे सुधार सीधे (agent सिर्फ़ बड़े काम के लिए — token बचत)।

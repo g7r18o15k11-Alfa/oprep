@@ -1,0 +1,454 @@
+{
+  "exam": "daroga",
+  "name_hi": "बिहार पुलिस अवर निरीक्षक (दारोगा/SI) — बिहार पुलिस अवर सेवा आयोग",
+  "name_en": "Bihar Police Sub-Inspector (BPSSC)",
+  "checked": "2026-11-28",
+  "basis": "BPSSC विज्ञापन संख्या 05/2025 (दिनांक 23.09.2025) — पुलिस अवर निरीक्षक के 1,799 पद, वेतन लेवल-6।",
+  "sections": {
+    "eligibility": {
+      "nationality": {
+        "value": "भारतीय नागरिक; पुरुष, महिला व थर्ड जेंडर आवेदन कर सकते हैं।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "education": {
+        "value": "01.08.2025 तक किसी मान्यता प्राप्त विश्वविद्यालय से स्नातक (Graduation) या राज्य सरकार से मान्य समकक्ष।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "age_limits": {
+        "value": [
+          {
+            "category": "UR पुरुष",
+            "min": 20,
+            "max": 37
+          },
+          {
+            "category": "UR महिला",
+            "min": 20,
+            "max": 40
+          },
+          {
+            "category": "BC व EBC (पुरुष व महिला)",
+            "min": 20,
+            "max": 40
+          },
+          {
+            "category": "SC व ST (पुरुष व महिला) तथा थर्ड जेंडर",
+            "min": 20,
+            "max": 42
+          },
+          {
+            "category": "बिहार सरकार के सेवक (न्यूनतम 3 वर्ष नियमित सेवा)",
+            "relaxation": "अधिकतम आयु में 5 वर्ष"
+          },
+          {
+            "category": "भूतपूर्व सैनिक",
+            "relaxation": "3 वर्ष + रक्षा सेवा अवधि, वास्तविक आयु 57 वर्ष से अधिक नहीं"
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "age_reckoning_dates": {
+        "value": "न्यूनतम आयु 01.08.2025 के आधार पर; अधिकतम आयु 01.08.2024 के आधार पर। आयु मैट्रिक प्रमाण-पत्र की जन्मतिथि से।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "reservation": {
+        "value": "बिहार आरक्षण अधिनियम 1991 (यथासंशोधित) के अनुसार; पिछड़े वर्ग की महिलाओं (BCW) को 3%; शेष 97% पदों में प्रत्येक कोटि में 35% क्षैतिज आरक्षण केवल बिहार की मूल निवासी महिलाओं को (GAD संकल्प 12575 दि. 09.07.2025); 2% स्वतंत्रता सेनानी के पोता/पोती/नाती/नतिनी; थर्ड जेंडर को BC कोटि का लाभ; EWS प्रमाण-पत्र वित्तीय वर्ष 2024-25 की आय पर।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "domicile": {
+        "value": "आरक्षण का लाभ केवल बिहार के मूल निवासियों को; अन्य राज्यों के आरक्षित अभ्यर्थी UR माने जाएँगे और स्वयं को UR घोषित करें, अन्यथा आवेदन स्वतः निरस्त।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "marital_status": {
+        "value": "विवाह-स्थिति की कोई शर्त नहीं मिली। विवाहित महिलाओं को गर्भवती न होने का घोषणा-पत्र देना होगा; PET के समय गर्भवती पाई गईं तो भाग लेने की अनुमति नहीं और अयोग्य।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "fee": {
+        "value": "सभी वर्ग/कोटि के पुरुष, महिला व थर्ड जेंडर: ₹100 (+बैंक शुल्क)।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      }
+    },
+    "physical_standards": {
+      "height": {
+        "value": [
+          {
+            "group": "UR व BC पुरुष",
+            "height_cm": 165
+          },
+          {
+            "group": "EBC, SC व ST पुरुष",
+            "height_cm": 160
+          },
+          {
+            "group": "सभी वर्ग की महिलाएँ",
+            "height_cm": 155
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "chest_male": {
+        "value": [
+          {
+            "group": "UR / BC / EBC पुरुष",
+            "unexpanded_cm": 81,
+            "expanded_cm": 86
+          },
+          {
+            "group": "SC व ST पुरुष",
+            "unexpanded_cm": 79,
+            "expanded_cm": 84
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf",
+        "note": "फुलाने पर कम से कम 5 से.मी. का अंतर; महिलाओं के सीने की माप नहीं।"
+      },
+      "weight": {
+        "value": "सभी वर्ग की महिलाओं का न्यूनतम वज़न 48 कि.ग्रा.; पुरुषों के वज़न की शर्त का उल्लेख नहीं।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "third_gender": {
+        "value": "थर्ड जेंडर के शारीरिक मापदंड व PET मानक पिछड़े वर्ग की महिला अभ्यर्थियों के समान।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "marks": {
+        "value": "ऊँचाई, सीना, वज़न के लिए कोई अंक नहीं; अयोग्य होने पर असफल।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      }
+    },
+    "pet": {
+      "nature": {
+        "value": "PET केवल उत्तीर्ण होना है (qualifying) — कोई अंक नहीं जुड़ते। मुख्य परीक्षा के आधार पर कोटिवार रिक्ति के 6 गुना अभ्यर्थी PET हेतु।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "events": {
+        "value": [
+          {
+            "event": "दौड़",
+            "male": "1 मील (1.6 कि.मी.) — 6 मिनट 30 सेकंड",
+            "female": "1 कि.मी. — 6 मिनट"
+          },
+          {
+            "event": "ऊँची कूद",
+            "male": "न्यूनतम 4 फीट",
+            "female": "न्यूनतम 3 फीट"
+          },
+          {
+            "event": "लंबी कूद",
+            "male": "न्यूनतम 12 फीट",
+            "female": "न्यूनतम 9 फीट"
+          },
+          {
+            "event": "गोला फेंक",
+            "male": "16 पाउंड का गोला, न्यूनतम 16 फीट",
+            "female": "12 पाउंड का गोला, न्यूनतम 10 फीट"
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "rules": {
+        "value": "निर्धारित समय में दौड़ पूरी करने वाले ही आगे; ऊँची कूद, लंबी कूद व गोला फेंक में अलग-अलग सफल होना ज़रूरी; इन तीनों में अधिकतम 3 मौके।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      }
+    },
+    "written_exam": {
+      "prelims": {
+        "value": {
+          "papers": 1,
+          "questions": 100,
+          "marks": 200,
+          "duration": "2 घंटे",
+          "subject": "सामान्य ज्ञान एवं समसामयिक मुद्दे",
+          "qualifying": "30% से कम पर मुख्य परीक्षा हेतु असफल; कोटिवार रिक्ति के 20 गुना मुख्य परीक्षा हेतु",
+          "normalization": "बहु-पाली में Equi-percentile"
+        },
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "mains_paper1": {
+        "value": {
+          "subject": "सामान्य हिन्दी",
+          "questions": 100,
+          "marks": 200,
+          "duration": "2 घंटे",
+          "qualifying": "न्यूनतम 30% अनिवार्य; अंक मेधा में नहीं जुड़ते"
+        },
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "mains_paper2": {
+        "value": {
+          "subject": "सामान्य अध्ययन, सामान्य विज्ञान, नागरिक शास्त्र, भारतीय इतिहास, भारतीय भूगोल, गणित एवं मानसिक योग्यता जाँच",
+          "questions": 100,
+          "marks": 200,
+          "duration": "2 घंटे"
+        },
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "negative_marking": {
+        "value": "दोनों चरणों (प्रारंभिक व मुख्य) में प्रत्येक गलत उत्तर पर 0.2 अंक कटेगा।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "final_merit_minimum": {
+        "value": "मुख्य परीक्षा पर आधारित अंतिम मेधा हेतु न्यूनतम अर्हतांक: SC/ST व महिला 32%, EBC 34%, BC 36.5%, सामान्य 40%।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "omr_rule": {
+        "value": "OMR पर हिन्दी व अंग्रेज़ी अनुच्छेद लिखना अनिवार्य (न लिखने पर अयोग्य — प्रारंभिक में 1139+2851+156 अभ्यर्थी इसी कारण अयोग्य)।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%20No.%20052025%20PSI_prelims%20result%2016032026_upload.pdf"
+      },
+      "subject_weightage": {
+        "value": "आधिकारिक विषय-वार भार not found।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "language": {
+        "value": "प्रश्न-पत्र की भाषा का स्पष्ट उल्लेख not found।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      }
+    },
+    "syllabus": {
+      "official": {
+        "value": "BPSSC की वेबसाइट का 'Syllabus for Bihar Police Sub-Inspector & Equivalents' वास्तव में गृह विभाग की अधिसूचनाएँ (2017, 2019) हैं — इनमें केवल विषयों के नाम हैं: प्रारंभिक = सामान्य ज्ञान एवं समसामयिक मुद्दे; मुख्य पेपर-1 = सामान्य हिन्दी; पेपर-2 = सामान्य अध्ययन, सामान्य विज्ञान, नागरिक शास्त्र, भारतीय इतिहास, भारतीय भूगोल, गणित एवं मानसिक योग्यता। टॉपिक-स्तर का आधिकारिक सिलेबस not found।",
+        "source_url": "https://bpssc.bihar.gov.in/Advts/Syllabus-SI-Eq-Posts.pdf"
+      }
+    },
+    "selection_process": {
+      "value": [
+        "1. प्रारंभिक परीक्षा (200 अंक, न्यूनतम 30%) → 20 गुना",
+        "2. मुख्य परीक्षा: पेपर-1 सामान्य हिन्दी (केवल अर्हक, 30%) + पेपर-2 सामान्य अध्ययन (200 अंक) → 6 गुना PET हेतु",
+        "3. शारीरिक माप व शारीरिक दक्षता परीक्षा (केवल उत्तीर्ण) + अभिलेख सत्यापन",
+        "4. अंतिम मेधा = मुख्य परीक्षा (पेपर-2) के अंक, न्यूनतम अर्हतांक लागू; बराबरी पर अधिक उम्र, फिर अधिक शैक्षिक योग्यता, फिर 10वीं प्रमाण-पत्र के नाम का वर्णक्रम",
+        "5. चिकित्सीय जाँच व चरित्र सत्यापन; नियुक्ति प्राधिकार: पुलिस उप-महानिरीक्षक"
+      ],
+      "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    "cutoffs": {
+      "advt_05_2025_prelims": {
+        "value": [
+          {
+            "category": "UR",
+            "male": 130.6713,
+            "female": 106.848209,
+            "ffw_male": 77.3616748,
+            "ffw_female": 78.3174136
+          },
+          {
+            "category": "EWS",
+            "male": 124.336655,
+            "female": 98.3056937,
+            "ffw_male": 78.1509044,
+            "ffw_female": 78.0217902
+          },
+          {
+            "category": "SC",
+            "male": 113.557235,
+            "female": 79.8423974,
+            "ffw_male": 85.0624911,
+            "ffw_female": 78.3174136
+          },
+          {
+            "category": "ST",
+            "male": 111.498312,
+            "female": 88.0161323
+          },
+          {
+            "category": "EBC",
+            "male": 124.400749,
+            "female": 94.4098621,
+            "ffw_male": 77.6125643,
+            "ffw_female": 78.1896307
+          },
+          {
+            "category": "BC",
+            "male": 126.245507,
+            "female": 99.7063044,
+            "ffw_male": 78.1509044,
+            "ffw_female": 79.0201199
+          },
+          {
+            "category": "BCW",
+            "female": 96.4449794
+          },
+          {
+            "category": "Transgender",
+            "value": 60.187423
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%20No.%20052025%20PSI_prelims%20result%2016032026_upload.pdf",
+        "note": "प्रारंभिक परीक्षा (18 व 21 जनवरी 2026) के normalized अंक, 200 में से; परिणाम 16.03.2026। 35,857 मुख्य परीक्षा हेतु चयनित।"
+      },
+      "advt_05_2025_mains_cancelled": {
+        "value": [
+          {
+            "category": "UR",
+            "male": 134.0,
+            "female": 116.2,
+            "ffw_male": 100.0,
+            "ffw_female": 104.0
+          },
+          {
+            "category": "EWS",
+            "male": 127.4,
+            "female": 109.6,
+            "ffw_male": 100.4,
+            "ffw_female": 100.0
+          },
+          {
+            "category": "SC",
+            "male": 114.4,
+            "female": 87.0,
+            "ffw_male": 116.8
+          },
+          {
+            "category": "ST",
+            "male": 109.8,
+            "female": 92.8
+          },
+          {
+            "category": "EBC",
+            "male": 126.8,
+            "female": 105.4,
+            "ffw_male": 99.8
+          },
+          {
+            "category": "BC",
+            "male": 129.2,
+            "female": 110.0,
+            "ffw_male": 100.2,
+            "ffw_female": 103.0
+          },
+          {
+            "category": "BCW",
+            "female": 107.6
+          },
+          {
+            "category": "Transgender",
+            "value": 65.8
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Result%20Mains%2005-25_Publish.pdf",
+        "note": "मुख्य परीक्षा 27.05.2026 का PET-शॉर्टलिस्ट कट-ऑफ (पेपर-2, 200 में से), परिणाम 19.06.2026 — पर यह मुख्य परीक्षा 23.09.2026 को रद्द कर दी गई, इसलिए यह कट-ऑफ अब अमान्य/केवल संदर्भ हेतु।"
+      },
+      "advt_02_2023_final": {
+        "value": [
+          {
+            "category": "UR",
+            "male": 162.6,
+            "female": 152.8,
+            "ffw_male": 150.4,
+            "ffw_female": 142.8
+          },
+          {
+            "category": "EWS",
+            "male": 158.2,
+            "female": 149.4,
+            "ffw_male": 146.0,
+            "ffw_female": 140.0
+          },
+          {
+            "category": "SC",
+            "male": 149.4,
+            "female": 123.6,
+            "ffw_male": 89.0,
+            "ffw_female": 70.6
+          },
+          {
+            "category": "ST",
+            "male": 145.0,
+            "female": 128.0
+          },
+          {
+            "category": "EBC",
+            "male": 158.2,
+            "female": 145.0,
+            "ffw_male": 145.6,
+            "ffw_female": 112.4
+          },
+          {
+            "category": "BC",
+            "male": 160.4,
+            "female": 150.0,
+            "ffw_male": 149.4,
+            "ffw_female": 123.2
+          },
+          {
+            "category": "BCW",
+            "female": 145.4
+          },
+          {
+            "category": "Transgender",
+            "value": 85.6
+          }
+        ],
+        "source_url": "https://bpssc.bihar.gov.in/Notices/NB-2024-07-09-01.pdf",
+        "note": "पिछले चक्र (विज्ञापन 02/2023, 1,275 पद) का अंतिम चयन कट-ऑफ, अंतिम परिणाम 09.07.2024 (मुख्य पेपर-2, 200 में से)।"
+      }
+    },
+    "how_to_apply": {
+      "value": "केवल ऑनलाइन: https://bpssc.bihar.gov.in → 'Bihar Police' टैब → Advt. No. 05/2025 लिंक। दो भाग — पंजीकरण (नाम, राष्ट्रीयता, मोबाइल, ई-मेल, डोमिसाइल, कोटि, लिंग, जन्मतिथि) + ₹100 भुगतान (नेट बैंकिंग/कार्ड/UPI); फिर लॉगिन कर विवरण, फोटो (2 माह के भीतर, सफ़ेद पृष्ठभूमि) व हिन्दी-अंग्रेज़ी हस्ताक्षर (15–25 KB) अपलोड, submit, पावती प्रिंट।",
+      "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+    },
+    "official_website": {
+      "value": "https://bpssc.bihar.gov.in",
+      "source_url": "https://bpssc.bihar.gov.in/"
+    },
+    "current_status": {
+      "advt": {
+        "value": "विज्ञापन 05/2025 दिनांक 23.09.2025; ऑनलाइन आवेदन 26.09.2025 से 26.10.2025; 1,799 पद (UR 850, EWS 180, SC 210, ST 15, EBC 273, BC 222, BCW 42, ट्रांसजेंडर 07; महिलाओं हेतु 614; FFW 36)।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf"
+      },
+      "prelims": {
+        "value": "प्रारंभिक परीक्षा 18.01.2026 व 21.01.2026 (दो-दो पाली); 10,36,702 में से 7,26,231 उपस्थित; परिणाम 16.03.2026 — 35,857 मुख्य हेतु सफल।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt.%20No.%20052025%20PSI_prelims%20result%2016032026_upload.pdf"
+      },
+      "mains_held": {
+        "value": "मुख्य परीक्षा पहले अप्रैल 2026 में नहीं हुई (सूचना 09.04.2026); फिर 27.05.2026 (बुधवार) को दो पालियों में हुई।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Notice%20on%20Website%201.pdf"
+      },
+      "mains_result": {
+        "value": "मुख्य परीक्षा परिणाम 19.06.2026 — 10,759 अभ्यर्थी PET हेतु चयनित।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Result%20Mains%2005-25_Publish.pdf"
+      },
+      "pet": {
+        "value": "PET सितंबर/अक्टूबर 2026 में पटना में प्रस्तावित था, ई-एडमिट कार्ड 08.09.2026 से (सूचना 12.08.2026); पर गृह विभाग के पत्र 10538 दि. 27.08.2026 के आलोक में PET व अभिलेख सत्यापन अगले आदेश तक स्थगित (सूचना 28.08.2026)।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Advt%20no.-05-2025%20PET.pdf"
+      },
+      "fake_news_rebuttal": {
+        "value": "21.09.2026: सोशल मीडिया पर 'पूरी भर्ती रद्द' की खबर को आयोग ने भ्रामक बताया।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/notice%2005-2025%20pdf.pdf"
+      },
+      "mains_cancelled": {
+        "value": "23.09.2026 (पत्र संख्या 1339): 27.05.2026 की मुख्य लिखित परीक्षा 'अपरिहार्य कारणों से' रद्द; नई तिथि की सूचना अलग से दी जाएगी।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Exam%20Cancel%20Pdf.pdf"
+      },
+      "after_cancellation": {
+        "value": "05.11.2026: आर्थिक अपराध इकाई (EOU) की जाँच के आधार पर प्रारंभिक परीक्षा में कदाचार में संलिप्त 2 अभ्यर्थियों की अभ्यर्थिता रद्द; आगे भी संलिप्तता मिलने पर कार्रवाई।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Notice%20for%20cancel%20of%20candidates.pdf"
+      },
+      "new_mains_date": {
+        "value": "28.11.2026 तक नई मुख्य परीक्षा की तिथि की कोई सूचना BPSSC वेबसाइट पर नहीं मिली — लंबित।",
+        "source_url": "https://bpssc.bihar.gov.in/"
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "point": "मुख्य परीक्षा परिणाम की वैधता",
+      "source_a": {
+        "says": "मुख्य परीक्षा परिणाम 19.06.2026 (10,759 PET हेतु चयनित)",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Result%20Mains%2005-25_Publish.pdf"
+      },
+      "source_b": {
+        "says": "मुख्य परीक्षा 27.05.2026 रद्द (23.09.2026)",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Exam%20Cancel%20Pdf.pdf"
+      },
+      "resolution": "रद्दीकरण-सूचना बाद की है; परिणाम का स्पष्ट रूप से रद्द होना सूचना में नहीं लिखा, पर परीक्षा रद्द होने से परिणाम स्वतः प्रभावहीन माना जाना चाहिए — ऐप में 'नई मुख्य परीक्षा तिथि लंबित' दिखाएँ।"
+    },
+    {
+      "point": "नोट — पत्र 121-C दिनांक 03.06.2026",
+      "source_a": {
+        "says": "BPSSC होमपेज पर 'Important Notice Regarding Advt. No.-05/2025' (Letter no.-121-C dt. 03.06.2026) सूचीबद्ध है, पर PDF स्कैन-छवि है, पाठ नहीं निकला — सामग्री अपठित।",
+        "source_url": "https://bpssc.bihar.gov.in/Notices/Letter%20no.-121-C%20dt.-03.06.2026.pdf"
+      },
+      "source_b": null,
+      "resolution": "पढ़ा नहीं जा सका।"
+    }
+  ]
+}

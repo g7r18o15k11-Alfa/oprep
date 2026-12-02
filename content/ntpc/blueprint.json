@@ -1,0 +1,33 @@
+{
+ "exam": "ntpc",
+ "total_q": 100,
+ "duration_min": 90,
+ "subjects": {
+  "general_awareness": 40.0,
+  "maths": 30.0,
+  "reasoning": 30.0
+ },
+ "stages": {
+  "cbt1": {
+   "total_q": 100,
+   "duration_min": 90,
+   "subjects": {
+    "general_awareness": 40,
+    "maths": 30,
+    "reasoning": 30
+   }
+  },
+  "cbt2": {
+   "total_q": 120,
+   "duration_min": 90,
+   "subjects": {
+    "general_awareness": 50,
+    "maths": 35,
+    "reasoning": 35
+   }
+  }
+ },
+ "negative_marking": "1/3 प्रति गलत उत्तर",
+ "basis": "परीक्षा-पैटर्न (CEN 06/2025, 07/2025) — NTPC मास्टर हैंडऑफ़ §3, 12 Nov 2026 वेब-जाँच; प्रश्न-बैंक v1 Summary शीट की गिनती (CBT-1: 71 स्नातक + 89 UG पेपर, हर पेपर 40/30/30; CBT-2: 50/35/35) से मेल। GA के उप-विषयों (इतिहास/भूगोल/विज्ञान…) का अनुपात अभी उपलब्ध नहीं — Fable विश्लेषण ('चरण B') Drive में पूरा नहीं।",
+ "source": "1D6eX1MCI9yBMGeGWuPZZL4UyAodq1S6Q | PRAHAR RRB NTPC — कार्य-निर्देश (मास्टर हैंडऑफ़).md; 1T_Qnrux9nWkKjxHGyg-6LqMbIaeQVfdE + 1udJ8_KgQTtfgEN9ZHbB8P9qpV1fDAo9_ (Summary शीट)"
+}

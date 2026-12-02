@@ -1,0 +1,20 @@
+name: oprep_avatar
+description: "OPrep universal cartoon warrior avatar, levels, avatar shop, power-ups and coin animations (ALFA Academy)."
+version: 0.2.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

@@ -1,0 +1,160 @@
+import 'dart:async';
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'music_synth.dart';
+
+/// v0.3.4 native संगीत-player से बात (ऐप में MethodChannel `oprep/music`, टेस्ट में [FakeMusicPort])।
+abstract class MusicPort {
+  Future<bool> has(String id);
+  Future<void> load(String id, List<Uint8List> layers);
+
+  /// "ok" | "silent" (फ़ोन silent/vibrate) | "busy" (दूसरा ऐप संगीत बजा रहा) | "missing"
+  Future<String> play(String id, List<double> gains, double volume);
+  Future<void> gains(List<double> g);
+  Future<void> duck(int ms);
+  Future<void> pause();
+  Future<void> resume();
+  Future<void> stop();
+}
+
+class SilentMusicPort implements MusicPort {
+  const SilentMusicPort();
+  @override
+  Future<bool> has(String id) async => true;
+  @override
+  Future<void> load(String id, List<Uint8List> layers) async {}
+  @override
+  Future<String> play(String id, List<double> gains, double volume) async => 'silent';
+  @override
+  Future<void> gains(List<double> g) async {}
+  @override
+  Future<void> duck(int ms) async {}
+  @override
+  Future<void> pause() async {}
+  @override
+  Future<void> resume() async {}
+  @override
+  Future<void> stop() async {}
+}
+
+/// टेस्ट: हर call दर्ज
+class FakeMusicPort implements MusicPort {
+  final List<String> calls = [];
+  final Set<String> loaded = {};
+  String playResult = 'ok';
+  @override
+  Future<bool> has(String id) async => loaded.contains(id);
+  @override
+  Future<void> load(String id, List<Uint8List> layers) async {
+    loaded.add(id);
+    calls.add('load:$id:${layers.length}');
+  }
+
+  @override
+  Future<String> play(String id, List<double> gains, double volume) async {
+    calls.add('play:$id:${gains.join(',')}');
+    return playResult;
+  }
+
+  @override
+  Future<void> gains(List<double> g) async => calls.add('gains:${g.join(',')}');
+  @override
+  Future<void> duck(int ms) async => calls.add('duck:$ms');
+  @override
+  Future<void> pause() async => calls.add('pause');
+  @override
+  Future<void> resume() async => calls.add('resume');
+  @override
+  Future<void> stop() async => calls.add('stop');
+}
+
+/// खेल का संगीत: शैली चुनें, intensity (0 शांत · 1 लड़ी · 2 चरम) से परतें, stinger पर duck।
+/// [enabled] = सेटिंग "खेल का संगीत" (बंद = कुछ नहीं बजता)। संगीत सजावट है: कोई गड़बड़ी खेल नहीं रोकती।
+class GameMusic {
+  GameMusic(this.port, {required this.enabled, this.volume = 0.55, Future<List<Uint8List>> Function(MusicStyle s)? renderer})
+      : _render = renderer ?? ((s) => Isolate.run(() => MusicSynth.renderPcm(s)));
+  final MusicPort port;
+  final bool Function() enabled;
+  final double volume;
+  final Future<List<Uint8List>> Function(MusicStyle s) _render;
+
+  MusicStyle? style;
+  int intensity = 0;
+  bool playing = false;
+  bool paused = false;
+  int _gen = 0;
+
+  /// परतों के gain हर intensity पर
+  static List<double> gainsFor(int level) => switch (level.clamp(0, 2)) {
+        0 => const [1.0, 0.0, 0.0],
+        1 => const [1.0, 1.0, 0.0],
+        _ => const [1.0, 1.0, 1.0],
+      };
+
+  /// लड़ी और बचे समय से intensity: ग़लत (streak 0) = 0; लड़ी ≥ 3 = 1; लड़ी ≥ 6 या समय ≥ 70% बीता = 2
+  static int levelFor({required int streak, required double timeUsed}) {
+    if (streak >= 6 || (timeUsed >= 0.7 && streak >= 1)) return 2;
+    if (streak >= 3 || timeUsed >= 0.7) return 1;
+    return 0;
+  }
+
+  Future<void> start(MusicStyle s) async {
+    if (!enabled()) return;
+    final gen = ++_gen;
+    style = s;
+    intensity = 0;
+    try {
+      final id = s.name;
+      if (!await port.has(id)) {
+        final layers = await _render(s);
+        if (gen != _gen) return;
+        await port.load(id, layers);
+      }
+      if (gen != _gen || !enabled()) return;
+      final r = await port.play(id, gainsFor(0), volume);
+      playing = r == 'ok';
+      paused = false;
+    } catch (_) {
+      playing = false;
+    }
+  }
+
+  void setIntensity(int level) {
+    final l = level.clamp(0, 2);
+    if (!playing || l == intensity) return;
+    intensity = l;
+    unawaited(_safe(() => port.gains(gainsFor(l))));
+  }
+
+  /// सही/ग़लत/जीत की धुन के नीचे संगीत धीमा
+  void duck([int ms = 750]) {
+    if (playing && !paused) unawaited(_safe(() => port.duck(ms)));
+  }
+
+  void pause() {
+    if (!playing || paused) return;
+    paused = true;
+    unawaited(_safe(port.pause));
+  }
+
+  void resume() {
+    if (!playing || !paused) return;
+    paused = false;
+    unawaited(_safe(port.resume));
+  }
+
+  void stop() {
+    _gen++;
+    if (!playing) return;
+    playing = false;
+    paused = false;
+    unawaited(_safe(port.stop));
+  }
+
+  Future<void> _safe(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (_) {}
+  }
+}
