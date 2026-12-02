@@ -2,6 +2,15 @@
 
 पहले project doc "00 - START HERE" और "04 - OPrep ऐप - विकास स्थिति" पढ़ें। फ़ैसलों का पूरा लॉग doc 04 में है।
 
+## ★ बहाली अब GitHub से (2 दिसंबर 2026 से — zip की ज़रूरत नहीं)
+Repository: **https://github.com/g7r18o15k11-Alfa/oprep** (private, branch `main`)। नई चैट में:
+1. चैट में repository जोड़ें (add_repo, owner `g7r18o15k11-Alfa`, repo `oprep`, access push) → `git clone https://github.com/g7r18o15k11-Alfa/oprep /home/claude/oprep` (बड़ा है — 10 मिनट timeout)।
+2. `ln -s /home/claude/oprep/web_import /home/claude/web_import` (build.py पुराना path पढ़ता है)।
+3. Flutter 3.50.1 + Android SDK (नीचे §1–2), `. /home/claude/env.sh`।
+4. **गोपनीय फ़ाइलें repository में नहीं हैं** — Drive "🔐 सारी Keys → OPrep (in.oprep.app)" (id 1lIVs9GCc7dma9qVbsg8V7zgbiSPOM5aP) से: `oprep-upload.jks` → `app/android/app/`, `key.properties` → `app/android/`; `google-services.json` → Firebase console या पुरानी zip।
+5. **Goldens repository में नहीं हैं** — `flutter test --update-goldens` (app + हर package) से बनाएँ, फिर `flutter test`।
+6. हर काम के बाद commit + push (`git -c push.negotiate=true push`), commit संदेश के अंत में attribution पंक्तियाँ। हर चैट सिर्फ़ अपने फ़ोल्डर में लिखे: build-चैट `app/ packages/ firebase/ tools/`, स्टडी-बैंक चैट `bank/`, विश्लेषण-चैट `analysis/`।
+
 ## 1. Workspace बहाल करना (zip निदेशक चैट में डालेंगे — /mnt/user-data/uploads/)
 ```
 mkdir -p /home/claude/oprep && cd /home/claude/oprep
