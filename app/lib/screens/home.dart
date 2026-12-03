@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/flavor.dart';
 import '../engine/qfilter.dart';
 import '../integrations.dart';
 import 'qfilter_sheet.dart';
@@ -71,7 +72,8 @@ void openProfile(BuildContext context) => Navigator.push(context, page(const Pro
 /// परीक्षा बदलें — नीचे से शीट (Home, पढ़ाई टैब, मेनू)। v0.3.2: हर परीक्षा दिखती है (सिर्फ़ प्रोफ़ाइल वाली नहीं),
 /// ✓ = अभी वाली; नई परीक्षा चुनने पर वह प्रोफ़ाइल में जुड़ती है और तुरंत खुलती है। प्रगति हर परीक्षा की अलग रहती है
 /// (Progress की कुंजियाँ 'exam|…')।
-Future<void> pickExam(BuildContext context) {
+Future<void> pickExam(BuildContext context) async {
+  if (Flavor.isConstable) return; // सिपाही-ऐप: परीक्षा नहीं बदलती (कोई बटन भी नहीं दिखता)
   final st = AppScope.read(context);
   return showModalBottomSheet<void>(
     context: context,
@@ -104,7 +106,7 @@ class ExamSwitchSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = st.s;
-    final ids = [for (final e in st.exams) e.id];
+    final ids = [for (final e in st.exams) if (appExams.contains(e.id)) e.id];
     final mine = [for (final e in st.profile.exams) if (ids.contains(e)) e];
     final others = [for (final e in ids) if (!mine.contains(e)) e];
     Widget row(String e) => Padding(

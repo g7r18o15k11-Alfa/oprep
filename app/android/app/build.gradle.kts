@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        // Play पर प्रकाशित होने के बाद यह कभी नहीं बदलता।
+        // Play पर प्रकाशित होने के बाद यह कभी नहीं बदलता (हर flavor अपना applicationId रखता है — नीचे productFlavors)।
         applicationId = "in.oprep.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -37,6 +37,25 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // दो ऐप (निदेशक, 3 दिसंबर 2026) — एक ही code, एक ही upload key, एक ही Firebase प्रोजेक्ट (oprep-c9bea):
+    //   oprep     = in.oprep.app        "OPrep" (सारी परीक्षाएँ; pubspec का default-flavor)
+    //   constable = in.oprep.constable  "OPrep Constable" (Play: "OPrep Bihar Police Constable" — सिर्फ़ सिपाही)
+    // applicationId Play पर पहली बार चढ़ने के बाद कभी नहीं बदलता। google-services.json: oprep → app/ (root),
+    // constable → src/constable/ (दोनों gitignored)। Dart में रूप: lib/core/flavor.dart (appFlavor)।
+    flavorDimensions += "app"
+    productFlavors {
+        create("oprep") {
+            dimension = "app"
+            applicationId = "in.oprep.app"
+            manifestPlaceholders["appLabel"] = "OPrep"
+        }
+        create("constable") {
+            dimension = "app"
+            applicationId = "in.oprep.constable"
+            manifestPlaceholders["appLabel"] = "OPrep Constable"
+        }
     }
 
     signingConfigs {

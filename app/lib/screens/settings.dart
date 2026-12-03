@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/version.dart';
 
 import '../core/app_state.dart';
+import '../core/flavor.dart';
 import '../integrations.dart';
 import 'cloud_ui.dart';
 import '../widgets/common.dart';
@@ -65,7 +66,9 @@ class SettingsScreen extends StatelessWidget {
         ),
         row(levelIcon(st.level), s.t('my_level'),
             sub: '${s.t('lv_${st.level.name}')} · ${s.t('lv_${st.level.name}_s')}', color: levelColor(st.level), onTap: () => showLevelPicker(context)),
-        row(Icons.school_rounded, s.t('my_exams'), sub: st.profile.exams.map(st.examName).join(' · '), onTap: () => Navigator.push(context, page(const ProfileEditScreen()))),
+        // सिपाही-ऐप: परीक्षा बदलती नहीं — "मेरी परीक्षाएँ" पंक्ति नहीं
+        if (!Flavor.isConstable)
+          row(Icons.school_rounded, s.t('my_exams'), sub: st.profile.exams.map(st.examName).join(' · '), onTap: () => Navigator.push(context, page(const ProfileEditScreen()))),
         SectionTitle(s.t('set_feel')),
         Glass(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -129,7 +132,7 @@ class SettingsScreen extends StatelessWidget {
           ]),
         ),
         SectionTitle(s.t('exam_info')),
-        for (final e in allExams)
+        for (final e in appExams)
           row(Icons.article_rounded, st.examName(e), onTap: () => Navigator.push(context, page(ExamInfoScreen(exam: e)))),
         row(Icons.verified_rounded, s.t('elig_title'), onTap: () => Navigator.push(context, page(const EligibilityScreen()))),
         row(Icons.directions_run_rounded, s.t('physical_title'),
@@ -141,7 +144,7 @@ class SettingsScreen extends StatelessWidget {
         row(Icons.delete_forever_rounded, s.t('del_title'), sub: s.t('del_row_s'), color: C.red,
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen()))),
         const SizedBox(height: 10),
-        Center(child: Text('OPrep $appVersionLabel · in.oprep.app', key: const ValueKey('settings_version'), style: tiny)),
+        Center(child: Text('OPrep $appVersionLabel · ${Flavor.packageId}', key: const ValueKey('settings_version'), style: tiny)),
       ]),
     );
   }

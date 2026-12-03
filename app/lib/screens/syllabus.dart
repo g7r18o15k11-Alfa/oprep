@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
+import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/info_ui.dart';
 import '../widgets/social_ui.dart' show DropChoice;
@@ -35,9 +36,17 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         builder: (context, snap) {
           final d = snap.data;
           if (d == null) return const Loading();
-          final syl = d.syl(_id ?? widget.examId ?? d.syllabusFor(st.exam));
+          // सिपाही-ऐप: सिर्फ़ सिपाही का सिलेबस, कोई dropdown नहीं
+          final locked = Flavor.lockedExam;
+          final syl = d.syl(locked != null ? d.syllabusFor(locked) : _id ?? widget.examId ?? d.syllabusFor(st.exam));
           return ListView(key: const ValueKey('sy_list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-            DropChoice<String>(
+            if (locked != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Bx.gap),
+                child: Align(alignment: Alignment.centerLeft, child: ExamBadge(syl.name.of(lang), key: const ValueKey('sy_exam'))),
+              ),
+            if (locked == null)
+              DropChoice<String>(
               key: const ValueKey('sy_drop'),
               label: s.t('c8_sy_pick'),
               value: syl.id,

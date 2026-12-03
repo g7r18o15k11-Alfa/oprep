@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/flavor.dart';
 import '../core/l10n.dart';
 import '../core/profile.dart';
 import '../core/storage.dart';
@@ -18,16 +19,21 @@ import '../engine/qfilter.dart';
 
 /// शुरुआत: (1) भाषा + परीक्षा-चयन → (2) छात्र-जानकारी (हर सवाल के नीचे कारण) + निजता-संदेश →
 /// (3) 18 से कम हों तो अभिभावक की अनुमति → (4) तुरंत "आप X भर्तियों के योग्य"।
+/// सिपाही-ऐप (flavor constable): परीक्षा-चरण नहीं — परीक्षा पहले से "बिहार पुलिस सिपाही"; भाषा-चुनाव जानकारी-चरण के ऊपर।
 class OnboardingFlow extends StatefulWidget {
-  const OnboardingFlow({super.key, this.startStep = 0});
-  final int startStep;
+  const OnboardingFlow({super.key, this.startStep});
+
+  /// null = पहला चरण (मुख्य ऐप 0 · सिपाही-ऐप 1)
+  final int? startStep;
   @override
   State<OnboardingFlow> createState() => OnboardingFlowState();
 }
 
 class OnboardingFlowState extends State<OnboardingFlow> {
-  late int step = widget.startStep;
-  late Profile draft = AppScope.read(context).profile.copy();
+  /// पहला चरण: सिपाही-ऐप में परीक्षा-चरण (0) नहीं
+  static int get firstStep => Flavor.isConstable ? 1 : 0;
+  late int step = widget.startStep == null || widget.startStep! < firstStep ? firstStep : widget.startStep!;
+  late Profile draft = AppScope.read(context).profile.copy()..exams = Flavor.lockedExam == null ? AppScope.read(context).profile.exams.toList() : [Flavor.lockedExam!];
   final _form = GlobalKey<ProfileFormState>();
 
   void go(int s) => setState(() => step = s);
@@ -55,6 +61,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       0 => _ExamStep(draft: draft, onChanged: () => setState(() {})),
       // v0.3.6 (निदेशक): शीर्षक · एक डिब्बे में "क्यों + निजता" · तीन खंड (सुनहरी पट्टी) · वैकल्पिक बंद
       1 => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+          if (step == firstStep) ...[const _BrandLangRow(), const SizedBox(height: 10)],
           Text(s.t('ob_details_t'), style: h1),
           const SizedBox(height: 8),
           const _PrivacyLine(),
@@ -72,11 +79,11 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       _ => true,
     };
     // v0.3.6: चरण-गिनती सूची से (पहले "जानकारी" और "अनुमति" दोनों पर 2/4 लिखा था; 18 से कम = 5 चरण)
-    final order = _minor ? const [0, 1, 2, 4, 3] : const [0, 1, 4, 3];
+    final order = [if (firstStep == 0) 0, 1, if (_minor) 2, 4, 3];
     final n = order.indexOf(step) + 1;
     final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'));
     return Scaffold(
-      appBar: step == 0
+      appBar: step == firstStep
           ? null
           : AppBar(
               leading: IconButton(
@@ -87,7 +94,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
               title: stepBar,
             ),
       body: SafeArea(
-        child: step == 0
+        child: step == firstStep
             ? Column(children: [Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: stepBar), Expanded(child: body)])
             : body,
       ),
@@ -179,6 +186,33 @@ class _PrivacyLineState extends State<_PrivacyLine> {
   }
 }
 
+/// सिपाही-ऐप का पहला चरण (जानकारी) — ऊपर OPrep + हिंदी/English + परीक्षा का (न बदलने वाला) बिल्ला
+class _BrandLangRow extends StatelessWidget {
+  const _BrandLangRow();
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    return Column(key: const ValueKey('ob_brand_lang'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text.rich(
+          const TextSpan(children: [
+            TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+            TextSpan(text: 'Prep'),
+          ]),
+          style: numStyle(30),
+        ),
+        const Spacer(),
+        for (final l in ['hi', 'en']) ...[
+          const SizedBox(width: 8),
+          Choice(label: l == 'hi' ? 'हिंदी' : 'English', selected: st.lang == l, pill: true, onTap: () => st.setLang(l)),
+        ],
+      ]),
+      const SizedBox(height: 4),
+      ExamBadge(st.s.t('exam_${Flavor.constableExam}'), key: const ValueKey('ob_locked_exam'), compact: true),
+    ]);
+  }
+}
+
 class _ExamStep extends StatelessWidget {
   const _ExamStep({required this.draft, required this.onChanged});
   final Profile draft;
@@ -213,7 +247,7 @@ class _ExamStep extends StatelessWidget {
         titleSize: 17.5,
         sub: s.t('ob_exam_why'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final e in allExams) ...[
+          for (final e in appExams) ...[
             _ExamTile(
               exam: e,
               selected: draft.exams.contains(e),
@@ -460,7 +494,7 @@ class ProfileFormState extends State<ProfileForm> {
               s,
               'exams',
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final e in allExams)
+                for (final e in appExams)
                   Choice(
                     label: s.t('exam_$e'),
                     selected: p.exams.contains(e),
@@ -837,7 +871,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           ]),
         ),
         const SizedBox(height: 12),
-        ProfileForm(key: _form, profile: draft, showExams: true, showDistrict: true),
+        ProfileForm(key: _form, profile: draft, showExams: !Flavor.isConstable, showDistrict: true),
         const SizedBox(height: 12),
         const PrivacyNote(),
       ]),

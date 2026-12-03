@@ -50,6 +50,9 @@ SRC = f'{ROOT}/content'
 DST = f'{ROOT}/app/assets/content'
 OUT = f'{ROOT}/tools/content_pack/out'
 EXAMS = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']
+# Android flavors (app/android/app/build.gradle.kts, app/lib/core/flavor.dart)
+MAIN_FLAVOR = 'oprep'
+CONSTABLE_EXAM = 'sipahi'
 PART_SIZE = 600
 FREE_CHAPTERS = 2
 OVERRIDES = f'{ROOT}/tools/content_pack/overrides.json'
@@ -1413,7 +1416,15 @@ def update_pubspec():
     dirs.sort()
     p = f'{ROOT}/app/pubspec.yaml'
     s = open(p, encoding='utf-8').read()
-    block = '    # BEGIN content assets (tools/content_pack/build.py लिखता है)\n' + ''.join(f'    - {d}\n' for d in dirs) + '    # END content assets\n'
+    # सिपाही-ऐप (Android flavor "constable", in.oprep.constable) में सिर्फ़ सिपाही की सामग्री: बाकी परीक्षाओं के फ़ोल्डर
+    # सिर्फ़ मुख्य ऐप ("oprep") में। साझा (index, diagrams, essentials) सबमें। pubspec में `default-flavor: oprep`
+    # (बिना --flavor के build/test = पूरा ऐप)।
+    def entry(d):
+        parts = d.split('/')  # assets/content/<exam>/...
+        if len(parts) > 3 and parts[2] in EXAMS and parts[2] != CONSTABLE_EXAM:
+            return f'    - path: {d}\n      flavors: [{MAIN_FLAVOR}]\n'
+        return f'    - {d}\n'
+    block = '    # BEGIN content assets (tools/content_pack/build.py लिखता है)\n' + ''.join(entry(d) for d in dirs) + '    # END content assets\n'
     if '# BEGIN content assets' in s:
         s = re.sub(r'    # BEGIN content assets.*?# END content assets\n', lambda m: block, s, flags=re.S)
     else:

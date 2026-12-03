@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/flavor.dart';
 import '../core/coins.dart';
 import '../engine/shuffle.dart';
 import 'clock_sync.dart';
@@ -729,6 +730,7 @@ class CoinLootService extends ChangeNotifier {
 
   // ------------------------------------------------------------ सवाल चुनना (ऐप चुनता है — छूकर भेजें, लिखना नहीं)
   Future<List<Question>> _pool(String exam, String subj) async {
+    if (Flavor.lockedExam != null && exam != Flavor.lockedExam) return const []; // सिपाही-ऐप: दूसरी परीक्षा की सामग्री नहीं
     final man = await st.repo.manifest(exam);
     var subjects = man.subjects.where((s) => s.q > 0).toList();
     if (subj != 'mix') subjects = subjects.where((s) => s.id == subj).toList();

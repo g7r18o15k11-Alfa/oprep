@@ -13,6 +13,7 @@ import '../cloud/qa_logic.dart';
 import '../cloud/qa_service.dart';
 import '../cloud/sync_logic.dart' show maskMessage;
 import '../content/models.dart';
+import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/sensitive.dart';
 import '../widgets/social_ui.dart';
@@ -88,7 +89,7 @@ class QaScreen extends StatefulWidget {
 }
 
 class QaScreenState extends State<QaScreen> {
-  late String exam = widget.exam ?? AppScope.read(context).exam;
+  late String exam = Flavor.lockedExam ?? widget.exam ?? AppScope.read(context).exam;
   String subj = 'all';
   Future<List<QaQuestion>?>? _f;
 
@@ -345,16 +346,19 @@ class QaComposerState extends State<QaComposer> {
       tone: C.notes,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // पूरी चौड़ाई के दो dropdown (320 dp पर भी परीक्षा/विषय का पूरा नाम)
-        DropChoice<String>(
-          key: const ValueKey('qa_exam'),
-          label: s.t('s7_qa_exam_l'),
-          value: widget.exam,
-          icon: Icons.school_rounded,
-          accent: C.notes,
-          items: [for (final e in exams) (e, st.examName(e))],
-          onChanged: (e) => widget.onExam?.call(e),
-        ),
-        const SizedBox(height: 8),
+        // सिपाही-ऐप: परीक्षा तय है — परीक्षा का dropdown नहीं
+        if (!Flavor.isConstable) ...[
+          DropChoice<String>(
+            key: const ValueKey('qa_exam'),
+            label: s.t('s7_qa_exam_l'),
+            value: widget.exam,
+            icon: Icons.school_rounded,
+            accent: C.notes,
+            items: [for (final e in exams) (e, st.examName(e))],
+            onChanged: (e) => widget.onExam?.call(e),
+          ),
+          const SizedBox(height: 8),
+        ],
         DropChoice<String>(
           key: const ValueKey('qa_subj'),
           label: s.t('s7_qa_subj_l'),

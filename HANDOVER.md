@@ -36,11 +36,15 @@ Drive: `OPrep-Signing-Key-CONFIDENTIAL.zip` (file id `1YvSX0NUT2QsW9RB-RytbXk0cE
 - `oprep-upload.jks` → `app/android/app/oprep-upload.jks`; `key.properties` → `app/android/key.properties` (`storeFile=oprep-upload.jks`, alias `oprep`)।
 - जाँच: build के बाद `apksigner verify --print-certs` का SHA-256 = `67:A0:40:3D:97:19:E0:59:CD:47:E1:66:C3:F0:5B:F3:E9:25:44:75:FC:9C:E0:4C:71:BF:73:75:38:51:D5:B8`। अलग हो तो रुकें — ग़लत key से बना APK पुराने ऐप के ऊपर install नहीं होगा।
 - पासवर्ड कभी चैट में न छापें। ("ALFA-Signing-Key-CONFIDENTIAL.zip" पुराने WebView ऐप की है — OPrep की नहीं।)
-- `google-services.json` code.zip में है (app/android/app/ और firebase/google-services.v2.json)।
+- `google-services.json` code.zip में है (app/android/app/ और firebase/google-services.v2.json)। constable flavor का अलग: `app/android/app/src/constable/google-services.json` (Firebase console, Android app in.oprep.constable)।
 
 ## 4. Build और रिलीज़
 - Version `app/pubspec.yaml` (अभी 0.3.5+14) → `python3 -I tools/gen_version.py` (lib/core/version.dart) → `test/arcade_integration_test.dart` में version-expect बदलें → settings/about goldens दोबारा।
-- `flutter build apk --release --split-per-abi` और `flutter build apk --release`। versionCode: arm64 = 2000+n, armv7 = 1000+n, x86_64 = 4000+n, universal = n।
+- **दो ऐप (Android flavors, 3 दिसंबर 2026):** `oprep` = `in.oprep.app` "OPrep" (सारी परीक्षाएँ; pubspec `default-flavor: oprep`, यानी बिना `--flavor` के यही) और `constable` = `in.oprep.constable` "OPrep Constable" (Play पर "OPrep Bihar Police Constable", सिर्फ़ बिहार पुलिस सिपाही, परीक्षा चुनने/बदलने का कोई विकल्प नहीं)। एक ही code, एक ही upload key, एक ही Firebase प्रोजेक्ट। Dart: `lib/core/flavor.dart` (`Flavor.isConstable`, `Flavor.lockedExam`, test में `Flavor.debugOverride`); परीक्षा-सूचियाँ `appExams` (app_state.dart) पढ़ें। दूसरी परीक्षाओं की सामग्री pubspec में `flavors: [oprep]` (build.py अपने-आप लिखता है), इसलिए constable में सिर्फ़ सिपाही + साझा (diagrams, index, info)।
+  - `google-services.json`: oprep → `app/android/app/google-services.json`; constable → `app/android/app/src/constable/google-services.json` (इसमें दोनों package के client)। दोनों gitignored।
+  - constable का अलग launcher icon ("OP" + छोटा "BPC"): `app/android/app/src/constable/res/mipmap-*/` (main के adaptive XML इन्हीं नामों को लेते हैं); Play 512: `design_assets/icon/OPrep-Constable-PlayStore-Icon-512.png`; generator `tools/make_icon_bpc.py`।
+  - Build: `flutter build appbundle --release --flavor constable` (Play) · `flutter build apk --release --split-per-abi --flavor oprep` (मुख्य ऐप)। output: `build/app/outputs/bundle/constableRelease/app-constable-release.aab`, `build/app/outputs/flutter-apk/app-arm64-v8a-oprep-release.apk`। दोनों का version pubspec से साझा।
+- `flutter build apk --release --split-per-abi` और `flutter build apk --release` (= flavor oprep)। versionCode: arm64 = 2000+n, armv7 = 1000+n, x86_64 = 4000+n, universal = n।
 - जाँच: apksigner cert, `zipalign -c -P 16 4`, .so LOAD ≥ 0x4000, `aapt2 dump permissions` (अभी 15 अनुमतियाँ), analytics/ads/AD_ID नहीं।
 - निदेशक को सिर्फ़ arm64 APK + (बदले हों तो) rules फ़ाइल।
 

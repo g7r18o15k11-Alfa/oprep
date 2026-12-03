@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../core/flavor.dart';
 
 /// खुलते ही: "OPrep" + "Powered by ALFA Academy" (निदेशक, 28 नवंबर 2026)
 class SplashView extends StatelessWidget {
@@ -8,24 +9,31 @@ class SplashView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
+    return ColoredBox(
       color: C.bg,
       child: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _Logo(),
-          SizedBox(height: 18),
-          Text.rich(
+          const _Logo(),
+          const SizedBox(height: 18),
+          const Text.rich(
             TextSpan(children: [
               TextSpan(text: 'O', style: TextStyle(color: C.lime)),
               TextSpan(text: 'Prep', style: TextStyle(color: C.text)),
             ]),
             style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 52, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], letterSpacing: -1.5, decoration: TextDecoration.none),
           ),
-          SizedBox(height: 6),
-          Text('Powered by ALFA Academy',
+          // सिपाही-ऐप (flavor constable): "OPrep · बिहार पुलिस सिपाही"
+          if (Flavor.isConstable) ...const [
+            SizedBox(height: 2),
+            Text('बिहार पुलिस सिपाही',
+                key: ValueKey('splash_flavor'),
+                style: TextStyle(fontFamily: 'Mukta', fontSize: 22, fontWeight: FontWeight.w800, color: C.gold, decoration: TextDecoration.none)),
+          ],
+          const SizedBox(height: 6),
+          const Text('Powered by ALFA Academy',
               style: TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, color: C.muted, decoration: TextDecoration.none)),
-          SizedBox(height: 40),
-          SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: C.lime)),
+          const SizedBox(height: 40),
+          const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: C.lime)),
         ]),
       ),
     );

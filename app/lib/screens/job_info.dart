@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
+import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/info_ui.dart';
 import '../widgets/social_ui.dart' show DropChoice;
@@ -53,7 +54,9 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
         builder: (context, snap) {
           final d = snap.data;
           if (d == null) return const Loading();
-          final id = _id ?? widget.jobId ?? d.jobFor(st.exam);
+          // सिपाही-ऐप: सिर्फ़ सिपाही की नौकरी, कोई dropdown नहीं
+          final locked = Flavor.lockedExam;
+          final id = locked != null ? d.jobFor(locked) : _id ?? widget.jobId ?? d.jobFor(st.exam);
           final job = d.job(id);
           final body = InfoPart(id: 'body', rows: [InfoRow(job.body)], src: job.site);
           final groups = job.groups(order);
@@ -62,15 +65,17 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
           groups.insert(bi < 0 ? 0 : bi + 1, ('body', [body]));
           var k = 0;
           return ListView(key: const ValueKey('ji_list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-            DropChoice<String>(
-              key: const ValueKey('ji_drop'),
-              label: s.t('c8_ji_pick'),
-              value: job.id,
-              icon: Icons.work_rounded,
-              items: [for (final j in d.jobs) (j.id, j.name.of(lang))],
-              onChanged: (v) => setState(() => _id = v),
-            ),
-            const SizedBox(height: Bx.gap),
+            if (locked == null) ...[
+              DropChoice<String>(
+                key: const ValueKey('ji_drop'),
+                label: s.t('c8_ji_pick'),
+                value: job.id,
+                icon: Icons.work_rounded,
+                items: [for (final j in d.jobs) (j.id, j.name.of(lang))],
+                onChanged: (v) => setState(() => _id = v),
+              ),
+              const SizedBox(height: Bx.gap),
+            ],
             _Header(job: job, lang: lang),
             for (final (gid, parts) in groups)
               SectionBox(

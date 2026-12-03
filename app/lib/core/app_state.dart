@@ -17,6 +17,7 @@ import 'coins.dart';
 import 'essentials_store.dart';
 import 'feedback.dart';
 import 'feed_service.dart';
+import 'flavor.dart';
 import 'l10n.dart';
 import 'physical_store.dart';
 import 'profile.dart';
@@ -26,6 +27,10 @@ import 'study_time.dart';
 
 /// चालू परीक्षाएँ (निदेशक, 26 नवंबर 2026) — अग्निवीर की सामग्री अभी नहीं ("जल्द")।
 const allExams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer'];
+
+/// इस ऐप-रूप की परीक्षाएँ: मुख्य ऐप में सब, सिपाही-ऐप (flavor constable) में सिर्फ़ 'sipahi' (core/flavor.dart)।
+/// परीक्षा चुनने/दिखाने वाली हर सूची यही पढ़े।
+List<String> get appExams => Flavor.lockedExam == null ? allExams : [Flavor.lockedExam!];
 const supportedCountries = ['IN', 'NP', 'BD', 'OT'];
 
 /// ऐप की पूरी स्थिति। v0.2 ट्रायल: सब कुछ इसी फ़ोन में।
@@ -79,7 +84,15 @@ class AppState extends ChangeNotifier {
   S get s => S(lang);
   DateTime get now => clock.now();
   String get today => dayKey(now);
-  String get exam => currentExam ?? (profile.exams.isNotEmpty ? profile.exams.first : 'sipahi');
+  String get exam => Flavor.lockedExam ?? currentExam ?? (profile.exams.isNotEmpty ? profile.exams.first : 'sipahi');
+
+  /// सिपाही-ऐप: प्रोफ़ाइल की परीक्षा हमेशा सिर्फ़ सिपाही (cloud से लौटी पुरानी प्रोफ़ाइल में दूसरी हों तो भी)
+  void _lockExam() {
+    final l = Flavor.lockedExam;
+    if (l == null) return;
+    if (profile.exams.length != 1 || profile.exams.first != l) profile.exams = [l];
+    currentExam = l;
+  }
 
   static Future<AppState> create({SharedPreferences? prefs, ContentRepo? repo, Clock? clock, HttpGet? http, CloudService? cloud}) async {
     final st = AppState(
@@ -121,6 +134,7 @@ class AppState extends ChangeNotifier {
     } else {
       await _detectCountry();
     }
+    _lockExam();
     coins.load();
     tracker.load();
     progress.load();
@@ -361,6 +375,7 @@ class AppState extends ChangeNotifier {
   }
 
   void setExam(String e) {
+    if (Flavor.lockedExam != null && e != Flavor.lockedExam) return; // सिपाही-ऐप: परीक्षा नहीं बदलती
     currentExam = e;
     save();
     _preloadEssentials([e]);
@@ -378,6 +393,7 @@ class AppState extends ChangeNotifier {
     profile = p;
     if (profile.createdAt.isEmpty) profile.createdAt = today;
     if (!profile.exams.contains(currentExam)) currentExam = profile.exams.isEmpty ? null : profile.exams.first;
+    _lockExam();
     onboarded = true;
     save();
     _preloadEssentials(profile.exams);
@@ -386,6 +402,7 @@ class AppState extends ChangeNotifier {
   void updateProfile(Profile p) {
     profile = p;
     if (!profile.exams.contains(currentExam)) currentExam = profile.exams.isEmpty ? null : profile.exams.first;
+    _lockExam();
     save();
   }
 
@@ -396,7 +413,8 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  bool examAvailable(String id) => examEntry(id)?.available ?? false;
+  /// सिपाही-ऐप में दूसरी परीक्षा कभी "उपलब्ध" नहीं (उसकी सामग्री इस ऐप में है ही नहीं — मित्र का न्योता/मैच भी नहीं खुलता)
+  bool examAvailable(String id) => (Flavor.lockedExam == null || id == Flavor.lockedExam) && (examEntry(id)?.available ?? false);
   String examName(String id) {
     final e = examEntry(id);
     if (e == null) return id;
@@ -443,6 +461,7 @@ class AppState extends ChangeNotifier {
       final pj = j['profile'];
       if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
     }
+    _lockExam();
     coins.load();
     tracker.load();
     progress.load();
@@ -458,6 +477,7 @@ class AppState extends ChangeNotifier {
     onboarded = false;
     profile = Profile();
     currentExam = null;
+    _lockExam();
     coins.reset();
     tracker.reset();
     progress.reset();

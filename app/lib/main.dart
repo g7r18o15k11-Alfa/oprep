@@ -10,6 +10,7 @@ import 'cloud/notify_service.dart';
 import 'cloud/push_service.dart';
 import 'cloud/firebase_store.dart';
 import 'core/app_state.dart';
+import 'core/flavor.dart';
 import 'screens/coins_hub.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
@@ -175,7 +176,7 @@ class OPrepApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     return MaterialApp(
-      title: 'OPrep',
+      title: Flavor.isConstable ? 'OPrep Constable' : 'OPrep',
       navigatorKey: navigatorKey,
       navigatorObservers: [speechStopObserver],
       debugShowCheckedModeBanner: false,

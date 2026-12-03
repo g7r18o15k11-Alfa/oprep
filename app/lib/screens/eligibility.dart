@@ -9,7 +9,7 @@ import 'onboarding.dart';
 /// सारी परीक्षाओं के info.json नियमों से योग्यता
 Future<List<EligResult>> eligibilityFor(AppState st, Profile p) async {
   final out = <EligResult>[];
-  for (final e in allExams) {
+  for (final e in appExams) {
     try {
       final info = await st.repo.info(e);
       out.addAll(evaluateAll(info.eligibility, p));

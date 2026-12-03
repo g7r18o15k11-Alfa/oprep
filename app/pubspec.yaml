@@ -51,6 +51,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # दो Android ऐप (build.gradle.kts productFlavors): oprep = in.oprep.app (सब परीक्षाएँ), constable = in.oprep.constable
+  # (सिर्फ़ सिपाही)। बिना --flavor के build/test = oprep। दूसरी परीक्षाओं की सामग्री नीचे `flavors: [oprep]` से सिर्फ़ मुख्य ऐप में।
+  default-flavor: oprep
   uses-material-design: true
   assets:
     # alfaacademy.in feeds की ऑफ़लाइन प्रति (करंट अफ़ेयर्स 2026-11-22, नौकरी सूचना 2026-11-28)
@@ -60,32 +63,57 @@ flutter:
     - assets/info/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
-    - assets/content/agniveer/
-    - assets/content/daroga/
-    - assets/content/daroga/mocks/
-    - assets/content/daroga/notes/
-    - assets/content/daroga/ol/
-    - assets/content/daroga/q/bihar_gk/
-    - assets/content/daroga/q/bio/
-    - assets/content/daroga/q/chemistry/
-    - assets/content/daroga/q/current_affairs/
-    - assets/content/daroga/q/economy/
-    - assets/content/daroga/q/english/
-    - assets/content/daroga/q/general_science/
-    - assets/content/daroga/q/geography/
-    - assets/content/daroga/q/hindi/
-    - assets/content/daroga/q/history/
-    - assets/content/daroga/q/maths/
-    - assets/content/daroga/q/misc/
-    - assets/content/daroga/q/physics/
-    - assets/content/daroga/q/polity/
-    - assets/content/daroga/q/reasoning/
+    - path: assets/content/agniveer/
+      flavors: [oprep]
+    - path: assets/content/daroga/
+      flavors: [oprep]
+    - path: assets/content/daroga/mocks/
+      flavors: [oprep]
+    - path: assets/content/daroga/notes/
+      flavors: [oprep]
+    - path: assets/content/daroga/ol/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/bihar_gk/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/bio/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/chemistry/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/current_affairs/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/economy/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/english/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/general_science/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/geography/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/hindi/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/history/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/maths/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/misc/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/physics/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/polity/
+      flavors: [oprep]
+    - path: assets/content/daroga/q/reasoning/
+      flavors: [oprep]
     - assets/content/diagrams/
-    - assets/content/ntpc/
-    - assets/content/ntpc/mocks/
-    - assets/content/ntpc/q/general_awareness/
-    - assets/content/ntpc/q/maths/
-    - assets/content/ntpc/q/reasoning/
+    - path: assets/content/ntpc/
+      flavors: [oprep]
+    - path: assets/content/ntpc/mocks/
+      flavors: [oprep]
+    - path: assets/content/ntpc/q/general_awareness/
+      flavors: [oprep]
+    - path: assets/content/ntpc/q/maths/
+      flavors: [oprep]
+    - path: assets/content/ntpc/q/reasoning/
+      flavors: [oprep]
     - assets/content/sipahi/
     - assets/content/sipahi/mocks/
     - assets/content/sipahi/notes/
@@ -105,13 +133,20 @@ flutter:
     - assets/content/sipahi/q/physics/
     - assets/content/sipahi/q/polity/
     - assets/content/sipahi/q/reasoning/
-    - assets/content/sscgd/
-    - assets/content/sscgd/mocks/
-    - assets/content/sscgd/q/english/
-    - assets/content/sscgd/q/general_awareness/
-    - assets/content/sscgd/q/hindi/
-    - assets/content/sscgd/q/maths/
-    - assets/content/sscgd/q/reasoning/
+    - path: assets/content/sscgd/
+      flavors: [oprep]
+    - path: assets/content/sscgd/mocks/
+      flavors: [oprep]
+    - path: assets/content/sscgd/q/english/
+      flavors: [oprep]
+    - path: assets/content/sscgd/q/general_awareness/
+      flavors: [oprep]
+    - path: assets/content/sscgd/q/hindi/
+      flavors: [oprep]
+    - path: assets/content/sscgd/q/maths/
+      flavors: [oprep]
+    - path: assets/content/sscgd/q/reasoning/
+      flavors: [oprep]
     # END content assets
   fonts:
     - family: Mukta

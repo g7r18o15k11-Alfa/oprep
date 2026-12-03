@@ -40,7 +40,7 @@
     <!-- निजता नीति: कोई विज्ञापन-पहचान नहीं (कोई library जोड़ दे तो भी हटे) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <application
-        android:label="OPrep"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"

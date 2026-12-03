@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
+import '../core/flavor.dart';
 import '../engine/qfilter.dart';
 import '../widgets/common.dart';
 import '../widgets/rewards.dart';
@@ -24,8 +25,11 @@ class StudyTab extends StatelessWidget {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
       TabHeader(
         title: s.t('tab_study'),
-        below: ExamBadge(st.examName(exam),
-            key: const ValueKey('study_exam_badge'), compact: true, label: s.t('exam_sheet_title'), hint: s.t('exam_change_hint'), onTap: () => pickExam(context)),
+        // सिपाही-ऐप: बिल्ला सिर्फ़ नाम (दबाने/बदलने लायक़ नहीं)
+        below: Flavor.isConstable
+            ? ExamBadge(st.examName(exam), key: const ValueKey('study_exam_badge'), compact: true, label: s.t('my_exam'))
+            : ExamBadge(st.examName(exam),
+                key: const ValueKey('study_exam_badge'), compact: true, label: s.t('exam_sheet_title'), hint: s.t('exam_change_hint'), onTap: () => pickExam(context)),
       ),
       if (!st.examAvailable(exam))
         Padding(

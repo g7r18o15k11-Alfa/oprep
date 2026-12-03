@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/version.dart';
+import '../core/flavor.dart';
 import '../widgets/common.dart';
 import 'home.dart';
 
@@ -44,6 +45,8 @@ class AboutScreen extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('OPrep', style: numStyle(26)),
+              // सिपाही-ऐप (flavor constable)
+              if (Flavor.isConstable) Text(s.t('flavor_bpc'), key: const ValueKey('about_flavor'), style: ts(16, w: FontWeight.w800, c: C.goldLight)),
               Text('Powered by ALFA Academy · $appVersionLabel', key: const ValueKey('about_version'), style: small),
             ]),
           ),
@@ -55,6 +58,23 @@ class AboutScreen extends StatelessWidget {
           margin: EdgeInsets.zero,
           child: Text(s.t('about_alfa_b'), style: const TextStyle(fontSize: 15.5, height: 1.55, color: C.text)),
         ),
+        // Play नीति (Misleading Claims / सरकारी जानकारी): सरकार/आयोग से संबद्ध नहीं — आधिकारिक स्रोत
+        SectionBox(
+          key: const ValueKey('about_notice'),
+          title: s.t('about_notice_t'),
+          icon: Icons.info_rounded,
+          tone: C.notes,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Text(s.t(Flavor.isConstable ? 'about_notgov_bpc' : 'about_notgov'), style: const TextStyle(fontSize: 15.5, height: 1.55, color: C.text)),
+            if (Flavor.isConstable) ...[
+              const SizedBox(height: 10),
+              KeyedSubtree(
+                key: const ValueKey('about_official_site'),
+                child: contact(Icons.account_balance_rounded, s.t('about_official_site'), 'csbc.bihar.gov.in', 'https://csbc.bihar.gov.in'),
+              ),
+            ],
+          ]),
+        ),
         const SizedBox(height: 16),
         const CampusCard(),
         SectionTitle(s.t('contact')),
@@ -63,6 +83,12 @@ class AboutScreen extends StatelessWidget {
         contact(Icons.location_on_rounded, s.t('address'), s.t('address_v'), null),
         contact(Icons.language_rounded, s.t('website'), 'www.alfaacademy.in', 'https://www.alfaacademy.in'),
         contact(Icons.send_rounded, 'Telegram', 't.me/alfaacademykne', telegramUrl),
+        // निजता नीति · शर्तें · खाता मिटाना (Play User Data नीति)
+        for (final (i, (label, url)) in legalLinks(s).indexed)
+          KeyedSubtree(
+            key: ValueKey('about_legal_$i'),
+            child: contact(const [Icons.lock_rounded, Icons.gavel_rounded, Icons.delete_forever_rounded][i], label, Uri.parse(url).host + Uri.parse(url).path, url),
+          ),
         const SizedBox(height: 10),
         Text(s.t('about_trial'), style: tiny),
       ]),

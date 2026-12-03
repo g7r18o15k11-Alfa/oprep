@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_state.dart';
+import '../core/l10n.dart' show S;
 import '../core/theme.dart';
 import 'gfx/gfx.dart';
 
@@ -334,7 +335,8 @@ Future<bool> confirm(BuildContext context, String title, String bodyText, String
   return r ?? false;
 }
 
-Future<void> infoSheet(BuildContext context, String title, String text, {String? button, VoidCallback? onButton}) {
+/// [links]: (लेबल, URL) — पाठ के नीचे दबाने लायक़ पंक्तियाँ (जैसे निजता नीति, शर्तें — Play User Data नीति: ऐप के अंदर लिंक)
+Future<void> infoSheet(BuildContext context, String title, String text, {String? button, VoidCallback? onButton, List<(String, String)> links = const []}) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -349,6 +351,22 @@ Future<void> infoSheet(BuildContext context, String title, String text, {String?
             Text(title, style: h2),
             const SizedBox(height: 8),
             Text(text, style: const TextStyle(fontSize: 16, color: C.muted, height: 1.45)),
+            if (links.isNotEmpty) const SizedBox(height: 14),
+            for (final (label, url) in links)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Box(
+                  key: ValueKey('info_link_$url'),
+                  onTap: () => openLink(c, url),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(children: [
+                    const Icon(Icons.open_in_new_rounded, color: C.gold),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(label, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: C.text, height: 1.3))),
+                    const Icon(Icons.chevron_right_rounded, color: C.muted),
+                  ]),
+                ),
+              ),
             if (button != null) ...[
               const SizedBox(height: 18),
               PrimaryButton(label: button, onPressed: () {
@@ -362,6 +380,12 @@ Future<void> infoSheet(BuildContext context, String title, String text, {String?
     ),
   );
 }
+
+/// निजता नीति · उपयोग की शर्तें · खाता मिटाने का वेब-पन्ना (alfaacademy.in) — मेनू की "निजता" और About
+const privacyUrl = 'https://www.alfaacademy.in/oprep-privacy.html';
+const termsUrl = 'https://www.alfaacademy.in/oprep-terms.html';
+const deleteAccountUrl = 'https://www.alfaacademy.in/oprep-delete-account.html';
+List<(String, String)> legalLinks(S s) => [(s.t('legal_privacy'), privacyUrl), (s.t('legal_terms'), termsUrl), (s.t('legal_delete'), deleteAccountUrl)];
 
 Route<T> page<T>(Widget w) => MaterialPageRoute<T>(builder: (_) => w);
 

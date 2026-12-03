@@ -8,6 +8,7 @@ import 'coach_marks.dart';
 
 
 import '../engine/schedule.dart';
+import '../core/flavor.dart';
 import '../integrations.dart';
 import '../screens/about.dart';
 import '../screens/arcade.dart';
@@ -153,14 +154,16 @@ class AppDrawer extends StatelessWidget {
     ];
     final app = <Widget>[
       _Item(Icons.badge_rounded, C.notes, s.t('dr_profile'), key: const ValueKey('dr_profile'), onTap: () => go(const ProfileEditScreen())),
-      _Item(
-        Icons.shield_rounded,
-        C.gold,
-        s.t('dr_change_exam'),
-        key: const ValueKey('dr_change_exam'),
-        sub: st.examName(exam),
-        onTap: () => run(() => pickExam(context)),
-      ),
+      // सिपाही-ऐप: "अपनी परीक्षा बदलें" नहीं
+      if (!Flavor.isConstable)
+        _Item(
+          Icons.shield_rounded,
+          C.gold,
+          s.t('dr_change_exam'),
+          key: const ValueKey('dr_change_exam'),
+          sub: st.examName(exam),
+          onTap: () => run(() => pickExam(context)),
+        ),
       _Item(Icons.settings_rounded, C.muted, s.t('dr_settings'), key: const ValueKey('dr_settings'), sub: s.t('dr_settings_s'), onTap: () => go(const SettingsScreen())),
       // v0.3.4 ऐप-वीडियो
       _Item(
@@ -170,7 +173,8 @@ class AppDrawer extends StatelessWidget {
         key: const ValueKey('dr_video'),
         onTap: () => run(() => startAppRecording(navigatorKey.currentContext ?? context)),
       ),
-      _Item(Icons.lock_rounded, C.muted, s.t('dr_privacy'), onTap: () => run(() => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial')))),
+      _Item(Icons.lock_rounded, C.muted, s.t('dr_privacy'),
+          key: const ValueKey('dr_privacy'), onTap: () => run(() => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s)))),
     ];
     final help = <Widget>[
       _Item(Icons.support_agent_rounded, C.ol, s.t('dr_help'), onTap: () => run(() => openLink(context, telegramUrl))),
@@ -215,14 +219,16 @@ class AppDrawer extends StatelessWidget {
                   onProfile: () => go(const ProfileEditScreen()),
                   onClose: () => Navigator.pop(context),
                   closeTip: s.t('close'),
-                  examBadge: ExamBadge(
-                    st.examName(exam),
-                    key: const ValueKey('drawer_exam'),
-                    compact: true,
-                    label: s.t('exam_sheet_title'),
-                    hint: s.t('exam_change_hint'),
-                    onTap: () => run(() => pickExam(context)),
-                  ),
+                  examBadge: Flavor.isConstable
+                      ? ExamBadge(st.examName(exam), key: const ValueKey('drawer_exam'), compact: true, label: s.t('my_exam'))
+                      : ExamBadge(
+                          st.examName(exam),
+                          key: const ValueKey('drawer_exam'),
+                          compact: true,
+                          label: s.t('exam_sheet_title'),
+                          hint: s.t('exam_change_hint'),
+                          onTap: () => run(() => pickExam(context)),
+                        ),
                 ),
                 _GoldBand(Icons.menu_book_rounded, s.t('dr_g_material'), offset: 0),
                 ...section(material),

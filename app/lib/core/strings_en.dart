@@ -1054,6 +1054,15 @@ const Map<String, String> stringsEn = {
   'delete_all_q': 'Do you want to delete all data on this phone?',
   'delete_all_b': 'Your profile, coins, study time and progress will be removed from this phone forever.',
 
+  // v0.3.8+ Play नीति: ऐप के अंदर कानूनी लिंक + सरकार से संबद्ध नहीं (About)
+  'flavor_bpc': 'Bihar Police Constable',
+  'legal_privacy': 'Read the full privacy policy',
+  'legal_terms': 'Terms of use',
+  'legal_delete': 'Account deletion web page',
+  'about_notice_t': 'Important notice',
+  'about_notgov': "OPrep is a private preparation app by ALFA Academy. It is not an app of any government, commission or recruitment board and is not affiliated with them. Always take official recruitment, exam-date and eligibility information from the commission's website and advertisement.",
+  'about_notgov_bpc': 'OPrep is a private preparation app by ALFA Academy. It is not an app of the Government of Bihar, Bihar Police or the Central Selection Board of Constable, Bihar (CSBC) and is not affiliated with them. Always take official recruitment, exam-date and eligibility information from the CSBC website and advertisement.',
+  'about_official_site': 'CSBC official website',
   'about_alfa_t': 'ALFA Academy',
   'about_alfa_b': 'ALFA Academy, Insan School Campus, Kishanganj (Bihar), offers written-exam coaching and physical training for police, SSC and other government recruitments. OPrep is built from that experience — with ALFA\'s own notes, one-liners and question bank.',
   'contact': 'Contact',

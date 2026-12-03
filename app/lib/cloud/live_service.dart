@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/flavor.dart';
 import '../core/storage.dart';
 import '../engine/shuffle.dart';
 import 'clock_sync.dart';
@@ -646,6 +647,8 @@ Future<List<Question>?> loadLiveQuestions(AppState st, LiveMatch m) async {
     ];
   }
   if (m.ids.length != m.n || m.n == 0) return null;
+  // सिपाही-ऐप में दूसरी परीक्षा की सामग्री है ही नहीं (मुख्य-ऐप वाले मित्र का दरोगा/NTPC मैच) = "प्रश्न इस फ़ोन में नहीं"
+  if (Flavor.lockedExam != null && m.exam != Flavor.lockedExam) return null;
   final man = await st.repo.manifest(m.exam);
   final bySubject = <String, Map<String, Question>>{};
   final out = <Question>[];
