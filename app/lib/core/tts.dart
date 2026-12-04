@@ -12,6 +12,9 @@ abstract class Speaker {
   /// पूरे ऐप का एक (एक समय में एक ही आवाज़)
   static Speaker instance = TtsSpeaker();
 
+  /// बोलना शुरू होने से ठीक पहले (voice_guide.dart: रिकॉर्ड की गई मार्गदर्शक आवाज़ रुके — दोनों साथ न बोलें)
+  static void Function()? onSpeak;
+
   /// [lang]: 'hi' या 'en'। पूरा बोलने के बाद Future पूरा होता है (या रुकने पर)।
   Future<SpeakResult> speak(String text, String lang);
   Future<void> stop();
@@ -54,6 +57,7 @@ class TtsSpeaker implements Speaker {
 
   @override
   Future<SpeakResult> speak(String text, String lang) async {
+    Speaker.onSpeak?.call();
     try {
       final t = await _engine();
       await stop();
@@ -120,6 +124,7 @@ class FakeSpeaker implements Speaker {
   String? get speaking => _speaking;
   @override
   Future<SpeakResult> speak(String text, String lang) async {
+    Speaker.onSpeak?.call();
     said.add((text, lang));
     return result;
   }

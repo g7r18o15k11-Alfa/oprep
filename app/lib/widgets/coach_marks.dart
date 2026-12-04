@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/voice_guide.dart';
 import 'common.dart';
 
 /// एक क़दम: [target] = उस widget की ValueKey का मान (null = बिना रोशनी, बीच में)
@@ -63,6 +64,8 @@ class TourStore {
 Future<void> restartTour(BuildContext context) async {
   final st = AppScope.read(context);
   TourStore.restart(st);
+  // आवाज़ से मार्गदर्शन भी: हर स्क्रीन फिर एक बार बोलेगी
+  VoiceGuide.instance.resetHeard();
   toast(context, st.s.t('tour_again_done'));
 }
 

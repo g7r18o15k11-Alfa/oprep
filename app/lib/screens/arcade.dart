@@ -23,6 +23,7 @@ import 'challenges.dart' show ChallengeBadge, openChallenges;
 import 'game_practice.dart';
 import 'study_suggest.dart';
 import '../engine/study_first.dart';
+import '../widgets/voice_button.dart';
 
 /// OP आर्केड (packages/oprep_arcade) का host-जोड़। सिक्के, खेल-समय, प्रगति ऐप रखता है; package सिर्फ़ callback देता है।
 /// ट्रायल: trialAllFree = true (खोलना/खेलना मुफ़्त; खेल-समय की सीमा फिर भी), showProOffer = false।
@@ -92,6 +93,14 @@ GameMusic appGameMusic(AppState st) {
       return !rc.busy || rc.prefs.music;
     },
   );
+}
+
+/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत बज रहा हो तो रोकें — true = रोका (क्लिप के बाद [resumeGameMusic])
+bool pauseGameMusicIfPlaying() {
+  final m = _music;
+  if (m == null || !m.playing || m.paused) return false;
+  m.pause();
+  return true;
 }
 
 /// ऐप पीछे गया / लौटा (main.dart)
@@ -299,6 +308,8 @@ ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDe
     // v0.3.4: रिकॉर्ड-बटन/popup/intro/outro + pause दोनों तरफ़; खेल-संगीत
     record: gameRecordHooks(st),
     music: appGameMusic(st),
+    // आवाज़ से मार्गदर्शन: MCQ टेस्ट के शुरू-पन्ने पर 🔊 (पहली बार एक बार अपने-आप)
+    guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),
     // v0.3.2: कमज़ोर राउंड → "पहले ये याद कर लें → OP Essential Kit: <डेक> (पढ़ें)"
     onRoundEnd: (q) {
       final d = studyDeckFor(q.sourceId, q.deckIds, st.repo.essentialsIfLoaded(st.exam).decks.keys.toSet());

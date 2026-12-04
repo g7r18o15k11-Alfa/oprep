@@ -20,6 +20,7 @@ import 'game_practice.dart';
 import 'launchers.dart';
 import 'notes.dart';
 import 'oneliners.dart';
+import '../widgets/voice_button.dart';
 
 /// एक टेस्ट/क्विज़ की पूरी जानकारी
 class TestSpec {
@@ -1245,6 +1246,8 @@ class ExamSectionBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
+        // आवाज़ से मार्गदर्शन — घड़ी वाले परीक्षा-टेस्ट पर पहली बार एक बार; 🔊 फिर सुनें (app bar में घड़ी + "जमा करें" की जगह रहे)
+        if (state.spec.durationSec != null) const VoiceReplayButton('mock', intro: true, size: 32, minHeight: 40),
         TextButton.icon(
           key: const ValueKey('palette_btn'),
           style: TextButton.styleFrom(foregroundColor: C.gold, minimumSize: const Size(48, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),

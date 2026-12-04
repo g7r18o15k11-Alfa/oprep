@@ -7,6 +7,7 @@ import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 import 'engine/schedule.dart';
 import 'screens/arcade.dart';
 import 'widgets/common.dart';
+import 'widgets/voice_button.dart';
 
 /// दूसरे agents के packages (oprep_physical, oprep_avatar, oprep_breakzone) से जुड़ाव।
 /// सिक्के, समय और रिकॉर्ड मुख्य ऐप रखता है; package सिर्फ़ callback देते हैं।
@@ -91,6 +92,8 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       onCoins: (c, reason) => st.coins.earn('physical', c, ref: reason),
       onRecord: p.addRecord,
       showAppBar: true,
+      // आवाज़ से मार्गदर्शन: रनिंग घड़ी पर 🔊 (पहली बार एक बार अपने-आप)
+      guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),
     );
   }
 }

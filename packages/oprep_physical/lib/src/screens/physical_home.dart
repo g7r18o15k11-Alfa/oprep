@@ -40,7 +40,11 @@ class PhysicalHome extends StatefulWidget {
     this.onRecord,
     this.coinRules = const PhysicalCoinRules(),
     this.showAppBar = false,
+    this.guideButton,
   });
+
+  /// The host's voice-guide button for a screen's app bar (ids: 'run' = running watch). null = none.
+  final Widget Function(String screenId)? guideButton;
 
   final PetExam exam;
   final PetGender gender;
@@ -153,6 +157,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         coinRules: widget.coinRules,
         onCoins: widget.onCoins,
         onRecord: widget.onRecord,
+        guideAction: widget.guideButton?.call('run'),
         onSaved: (r) {
           setState(() => _runs = [..._runs, r]);
           widget.onRunSaved?.call(r);

@@ -56,7 +56,7 @@ class CommunityTab extends StatelessWidget {
     // v0.3.6 (ux_simplify/PLAN.md §4): लीडरबोर्ड छोटा (पूरा पोडियम "पूरा बोर्ड" में) · क्रम: दोस्त → दोस्तों के साथ खेलें →
     // ग्रुप → Coin Loot → सवाल-जवाब · Telegram मेनू के "मदद और ALFA" में (वही link)।
     return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
-      TabHeader(title: s.t('comm_title'), sub: s.t('comm_sub')),
+      TabHeader(title: s.t('comm_title'), sub: s.t('comm_sub'), voiceId: 'community'),
       const SizedBox(height: 10),
       if (!signed) ...[const AccountCard(), const SizedBox(height: 12)] else const StudyingNowChip(),
       const LeaderboardCard(compact: true),

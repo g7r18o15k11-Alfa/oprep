@@ -25,6 +25,7 @@ class StudyTab extends StatelessWidget {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
       TabHeader(
         title: s.t('tab_study'),
+        voiceId: 'study',
         // सिपाही-ऐप: बिल्ला सिर्फ़ नाम (दबाने/बदलने लायक़ नहीं)
         below: Flavor.isConstable
             ? ExamBadge(st.examName(exam), key: const ValueKey('study_exam_badge'), compact: true, label: s.t('my_exam'))

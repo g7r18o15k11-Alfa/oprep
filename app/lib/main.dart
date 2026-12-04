@@ -21,8 +21,10 @@ import 'widgets/record_layer.dart';
 import 'widgets/study_zone.dart';
 import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
+import 'core/voice_guide.dart';
 import 'core/feedback.dart' show PhoneSound;
-import 'screens/arcade.dart' show pauseGameMusic, resumeGameMusic;
+import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeGameMusic;
+import 'screens/record_flow.dart' show RecordSession;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
 import 'screens/invite_popups.dart' show FriendInviteBridge;
@@ -102,6 +104,13 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     syncNotify();
     // v0.3.3 मार्गदर्शन: पहले से onboarded छात्र के लिए सब "देखा" (कभी न रोकें)
     TourStore.init(st);
+    // आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई क्लिप): भाषा/सेटिंग/"सुना" AppState से; रिकॉर्डिंग चल रही या अगले खेल
+    // पर तैयार हो तो अपने-आप नहीं बोलती; बजते समय खेल-संगीत रुका
+    VoiceGuide.instance
+      ..recordingActive = (() => RecordingController.instance.busy || RecordSession.instance.armed)
+      ..pauseMusic = pauseGameMusicIfPlaying
+      ..resumeMusic = resumeGameMusic
+      ..bind(st);
     if (mounted) setState(() => _st = st);
     // v0.3.6: सूचना से ऐप खुला ("स्वीकार करें" = सीधे मैच-रूम) — पहली बार यहाँ, बाद में MainActivity ख़ुद बताता है
     const device = MethodChannel('oprep/device');
@@ -169,6 +178,9 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
 /// पूरे ऐप का एक observer — स्क्रीन बदलते ही आवाज़ बंद
 final speechStopObserver = SpeechStopObserver();
 
+/// नई पूरी स्क्रीन पर मार्गदर्शक आवाज़ भी बंद
+final voiceStopObserver = VoiceStopObserver();
+
 class OPrepApp extends StatelessWidget {
   const OPrepApp({super.key});
 
@@ -178,7 +190,7 @@ class OPrepApp extends StatelessWidget {
     return MaterialApp(
       title: Flavor.isConstable ? 'OPrep Constable' : 'OPrep',
       navigatorKey: navigatorKey,
-      navigatorObservers: [speechStopObserver],
+      navigatorObservers: [speechStopObserver, voiceStopObserver],
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       // GfxScope: "हल्के इफ़ेक्ट" (सेटिंग/low-RAM) — blur, glow, चलती रोशनी बंद; "कम एनिमेशन" भी माना जाता है

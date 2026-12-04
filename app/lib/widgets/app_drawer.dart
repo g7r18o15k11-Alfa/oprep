@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
 import 'coach_marks.dart';
+import 'voice_button.dart';
 
 
 import '../engine/schedule.dart';
@@ -583,11 +584,15 @@ class _DrawerHeader extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: closeTip,
-                    onPressed: onClose,
-                    icon: const Icon(Icons.close_rounded, color: C.muted),
-                  ),
+                  // बंद करें · नीचे 🔊 (मेनू पहली बार खुलने पर एक बार अपने-आप बोलता है)
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: closeTip,
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close_rounded, color: C.muted),
+                    ),
+                    const VoiceReplayButton('menu', intro: true, size: 34),
+                  ]),
                 ],
               ),
               const SizedBox(height: 6),

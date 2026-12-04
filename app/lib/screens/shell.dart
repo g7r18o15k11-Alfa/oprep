@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../core/tts.dart' show Speaker;
+import '../core/voice_guide.dart';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../widgets/coach_marks.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
 import '../widgets/rewards.dart';
+import '../widgets/voice_button.dart';
 import '../widgets/today/job_alerts.dart';
 import 'community.dart';
 import 'home.dart';
@@ -43,10 +45,32 @@ class HomeShellState extends State<HomeShell> {
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   void setTab(int i) {
-    // टैब बदलते ही चल रही आवाज़ बंद
-    if (i != _index) unawaited(Speaker.instance.stop());
+    final changed = i != _index;
+    // टैब बदलते ही चल रही आवाज़ (फ़ोन की और मार्गदर्शक की) बंद
+    if (changed) {
+      unawaited(Speaker.instance.stop());
+      unawaited(VoiceGuide.instance.stop());
+    }
     setState(() => _index = i);
+    if (changed) _tabIntro();
   }
+
+  /// आवाज़ से मार्गदर्शन: यह टैब पहली बार दिखा = एक बार उसका परिचय (मेनू खुला हो या ऊपर दूसरी स्क्रीन हो तो नहीं)।
+  /// [afterCurrent] = चल रही क्लिप (onboarding का स्वागत) पूरी होने के बाद, उसके ऊपर नहीं।
+  final List<Timer> _timers = [];
+  void _tabIntro({bool afterCurrent = false}) {
+    if (!VoiceGuide.autoPlay) return;
+    final i = _index;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _timers.add(Timer(VoiceGuide.introDelay, () {
+        if (!_tabShown(i)) return;
+        unawaited(VoiceGuide.instance.playOnce(VoiceGuide.tabIds[i], waitForCurrent: afterCurrent, stillWanted: () => _tabShown(i)));
+      }));
+    });
+  }
+
+  bool _tabShown(int i) => mounted && _index == i && !menuOpen && (ModalRoute.of(context)?.isCurrent ?? true);
 
   void openMenu() => scaffoldKey.currentState?.openDrawer();
   bool get menuOpen => scaffoldKey.currentState?.isDrawerOpen ?? false;
@@ -110,6 +134,7 @@ class HomeShellState extends State<HomeShell> {
     super.initState();
     current = this;
     WidgetsBinding.instance.addPostFrameCallback((_) => _streakCheck());
+    _tabIntro(afterCurrent: true);
   }
 
   /// लगातार दिनों का पड़ाव (3/7/14/30/50/100) — एक बार पूरी स्क्रीन का जश्न
@@ -126,6 +151,9 @@ class HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     if (identical(current, this)) current = null;
+    for (final t in _timers) {
+      t.cancel();
+    }
     _roomDone?.removeListener(_onRoomDone);
     super.dispose();
   }
@@ -303,8 +331,11 @@ class _NavItem extends StatelessWidget {
 
 /// हर टैब का हेडर: ☰ + सुनहरी शीर्षक + दाएँ कुछ (परीक्षा-बिल्ला, सिक्के…)
 class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below});
+  const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below, this.voiceId});
   final String title;
+
+  /// आवाज़ से मार्गदर्शन की क्लिप (🔊 बटन; परिचय HomeShell चलाता है)
+  final String? voiceId;
   final String? sub;
   final Widget? trailing;
 
@@ -324,7 +355,21 @@ class TabHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GoldText(title, size: 24),
+                // 320 dp पर भी पूरा शीर्षक (🔊 · घंटी · हिं/EN के साथ): पहले अक्षर 24 → 18 तक छोटे, फिर भी न आए तो दो पंक्ति
+                LayoutBuilder(builder: (context, box) {
+                  bool fits(double size) => !(TextPainter(
+                    text: TextSpan(text: title, style: DefaultTextStyle.of(context).style.merge(ts(size, w: FontWeight.w800, h: 1.2))),
+                    textDirection: TextDirection.ltr,
+                    textScaler: MediaQuery.textScalerOf(context),
+                    maxLines: 1,
+                  )..layout(maxWidth: box.maxWidth))
+                      .didExceedMaxLines;
+                  var size = 24.0;
+                  while (size > 18 && !fits(size)) {
+                    size -= 1;
+                  }
+                  return fits(size) ? GoldText(title, size: size) : GoldText(title, size: 20, maxLines: 2);
+                }),
                 if (sub != null) Text(sub!, maxLines: 2, style: small),
                 if (below != null) ...[const SizedBox(height: 2), below!],
               ],
@@ -335,6 +380,8 @@ class TabHeader extends StatelessWidget {
               flex: 4,
               child: Align(alignment: Alignment.centerRight, child: trailing),
             ),
+          // आवाज़ से मार्गदर्शन: 🔊 फिर सुनें / ⏹ रोकें
+          if (voiceId != null) VoiceReplayButton(voiceId!, size: 34, minWidth: 38),
           // v0.3.7: घंटी (सूचनाएँ) — हर टैब में
           const NotifyBell(size: 38),
           // v0.3.2: हर टैब के ऊपर-दाएँ हिं/EN (Home के हेडर जैसा)

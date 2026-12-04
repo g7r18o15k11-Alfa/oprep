@@ -61,6 +61,9 @@ flutter:
     # v0.3.1 चित्र (असली जैसा 3D ख़ज़ाना-बक्सा, निदेशक-स्वीकृत) — 384² WebP, कुल ~290 KB
     - assets/illustrations/
     - assets/info/
+    # आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई आवाज़; tools/voice/) — दोनों ऐप-रूपों में, ~3.7 MB
+    - assets/voice/hi/
+    - assets/voice/en/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
     - path: assets/content/agniveer/

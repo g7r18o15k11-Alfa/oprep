@@ -16,6 +16,7 @@ import 'record_flow.dart' show startAppRecording;
 import '../cloud/together_service.dart';
 import '../cloud/notify_service.dart';
 import '../widgets/coach_marks.dart';
+import '../core/voice_guide.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -122,6 +123,19 @@ class SettingsScreen extends StatelessWidget {
         Glass(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Column(children: [
+            // आवाज़ से मार्गदर्शन (पहले से चालू) — बंद करने पर कोई स्क्रीन अपने-आप नहीं बोलती; 🔊 फिर भी सुनाता है
+            ListenableBuilder(
+              listenable: VoiceGuide.instance,
+              builder: (context, _) => SwitchRow(
+                key: const ValueKey('set_voice'),
+                icon: Icons.record_voice_over_rounded,
+                color: C.gold,
+                title: s.t('set_voice'),
+                sub: s.t('set_voice_s'),
+                value: VoiceGuide.instance.enabled,
+                onChanged: VoiceGuide.instance.setEnabled,
+              ),
+            ),
             ListTile(
               key: const ValueKey('set_tour_again'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),

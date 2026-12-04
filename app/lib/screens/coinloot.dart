@@ -11,6 +11,7 @@ import '../content/models.dart';
 import '../widgets/common.dart';
 import '../widgets/question_body.dart';
 import '../widgets/social_ui.dart';
+import '../widgets/voice_button.dart';
 import '../widgets/top_banner.dart' show errorToast;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
 import 'test_runner.dart' show QuestionView;
@@ -115,6 +116,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
     final hist = svc.history();
     return Scaffold(
       appBar: AppBar(title: Text(s.t('lt_name')), actions: [
+        const VoiceReplayButton('loot', intro: true),
         // v0.3.6: दोस्तों के साथ लाइव मैच (सिक्के दाँव पर नहीं) — अलग पन्ना
         if (st.cloud.signedIn)
           ChallengeBadge(

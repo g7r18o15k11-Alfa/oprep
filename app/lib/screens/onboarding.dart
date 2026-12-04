@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,7 @@ import '../core/flavor.dart';
 import '../core/l10n.dart';
 import '../core/profile.dart';
 import '../core/storage.dart';
+import '../core/voice_guide.dart';
 import '../engine/eligibility.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
@@ -17,26 +20,38 @@ import 'placement.dart';
 import 'qfilter_sheet.dart';
 import '../engine/qfilter.dart';
 
-/// शुरुआत: (1) भाषा + परीक्षा-चयन → (2) छात्र-जानकारी (हर सवाल के नीचे कारण) + निजता-संदेश →
-/// (3) 18 से कम हों तो अभिभावक की अनुमति → (4) तुरंत "आप X भर्तियों के योग्य"।
-/// सिपाही-ऐप (flavor constable): परीक्षा-चरण नहीं — परीक्षा पहले से "बिहार पुलिस सिपाही"; भाषा-चुनाव जानकारी-चरण के ऊपर।
+/// शुरुआत: (0) "अपनी भाषा चुनें" (दो बड़े कार्ड; छूते ही ऐप की भाषा + उसी भाषा में आवाज़ से स्वागत) → (1) परीक्षा-चयन →
+/// (2) छात्र-जानकारी (हर सवाल के नीचे कारण) + निजता-संदेश → (3) 18 से कम हों तो अभिभावक की अनुमति → स्तर →
+/// (4) तुरंत "आप X भर्तियों के योग्य"। सिपाही-ऐप (flavor constable): परीक्षा-चरण नहीं — परीक्षा पहले से
+/// "बिहार पुलिस सिपाही"; भाषा के बाद सीधे जानकारी-चरण (उसके ऊपर भी हिंदी/English)।
+/// चरणों के अंक (पुराने): 0 परीक्षा · 1 जानकारी · 2 अनुमति · 4 स्तर · 3 नतीजा · 5 भाषा (नया, सबसे पहले)।
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key, this.startStep});
 
-  /// null = पहला चरण (मुख्य ऐप 0 · सिपाही-ऐप 1)
+  /// null = पहला चरण (भाषा, [OnboardingFlowState.langStep])
   final int? startStep;
   @override
   State<OnboardingFlow> createState() => OnboardingFlowState();
 }
 
 class OnboardingFlowState extends State<OnboardingFlow> {
-  /// पहला चरण: सिपाही-ऐप में परीक्षा-चरण (0) नहीं
-  static int get firstStep => Flavor.isConstable ? 1 : 0;
-  late int step = widget.startStep == null || widget.startStep! < firstStep ? firstStep : widget.startStep!;
+  /// आवाज़ से मार्गदर्शन (4 दिसंबर 2026): सबसे पहला चरण — "अपनी भाषा चुनें / Choose your language"
+  static const langStep = 5;
+
+  /// भाषा के बाद का पहला चरण: सिपाही-ऐप में परीक्षा-चरण (0) नहीं, सीधे जानकारी (1)
+  static int get contentStep => Flavor.isConstable ? 1 : 0;
+  late int step = widget.startStep == null ? langStep : (widget.startStep! < contentStep ? contentStep : widget.startStep!);
   late Profile draft = AppScope.read(context).profile.copy()..exams = Flavor.lockedExam == null ? AppScope.read(context).profile.exams.toList() : [Flavor.lockedExam!];
   final _form = GlobalKey<ProfileFormState>();
 
   void go(int s) => setState(() => step = s);
+
+  /// भाषा का कार्ड छुआ: ऐप की भाषा, उसी भाषा में (इस ऐप-रूप का) स्वागत, फिर अगला चरण
+  void pickLang(String l) {
+    AppScope.read(context).setLang(l);
+    unawaited(VoiceGuide.instance.play(VoiceGuide.welcomeId, auto: true));
+    go(contentStep);
+  }
 
   bool get _minor {
     final a = draft.ageOn(AppScope.read(context).now);
@@ -58,10 +73,11 @@ class OnboardingFlowState extends State<OnboardingFlow> {
     final st = AppScope.of(context);
     final s = st.s;
     final Widget body = switch (step) {
+      langStep => LanguageStep(onPick: pickLang),
       0 => _ExamStep(draft: draft, onChanged: () => setState(() {})),
       // v0.3.6 (निदेशक): शीर्षक · एक डिब्बे में "क्यों + निजता" · तीन खंड (सुनहरी पट्टी) · वैकल्पिक बंद
       1 => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-          if (step == firstStep) ...[const _BrandLangRow(), const SizedBox(height: 10)],
+          if (step == contentStep) ...[const _BrandLangRow(), const SizedBox(height: 10)],
           Text(s.t('ob_details_t'), style: h1),
           const SizedBox(height: 8),
           const _PrivacyLine(),
@@ -79,11 +95,13 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       _ => true,
     };
     // v0.3.6: चरण-गिनती सूची से (पहले "जानकारी" और "अनुमति" दोनों पर 2/4 लिखा था; 18 से कम = 5 चरण)
-    final order = [if (firstStep == 0) 0, 1, if (_minor) 2, 4, 3];
+    final order = [langStep, if (contentStep == 0) 0, 1, if (_minor) 2, 4, 3];
     final n = order.indexOf(step) + 1;
     final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'));
+    // भाषा-चरण और उसके बाद का पहला चरण: बिना AppBar (ऊपर सिर्फ़ चरण-पट्टी); भाषा-चरण पर नीचे का बटन भी नहीं (कार्ड ही बटन)
+    final top = step == langStep || step == contentStep;
     return Scaffold(
-      appBar: step == firstStep
+      appBar: top
           ? null
           : AppBar(
               leading: IconButton(
@@ -94,11 +112,13 @@ class OnboardingFlowState extends State<OnboardingFlow> {
               title: stepBar,
             ),
       body: SafeArea(
-        child: step == firstStep
+        child: top
             ? Column(children: [Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: stepBar), Expanded(child: body)])
             : body,
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: step == langStep
+          ? null
+          : SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -210,6 +230,92 @@ class _BrandLangRow extends StatelessWidget {
       const SizedBox(height: 4),
       ExamBadge(st.s.t('exam_${Flavor.constableExam}'), key: const ValueKey('ob_locked_exam'), compact: true),
     ]);
+  }
+}
+
+/// पहला चरण (नए छात्र): "अपनी भाषा चुनें / Choose your language" — दो बड़े कार्ड (हिंदी / English), सुनहरी पट्टी वाले डिब्बे में।
+/// छूते ही [onPick] (भाषा + स्वागत की आवाज़ + अगला चरण)। पाठ दोनों भाषाओं में, क्योंकि अभी भाषा चुनी नहीं गई।
+class LanguageStep extends StatelessWidget {
+  const LanguageStep({super.key, required this.onPick});
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    const hi = S('hi'), en = S('en');
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+      Text.rich(
+        const TextSpan(children: [
+          TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+          TextSpan(text: 'Prep'),
+        ]),
+        style: numStyle(30),
+      ),
+      const SizedBox(height: 6),
+      SectionBox(
+        key: const ValueKey('ob_lang_box'),
+        title: '${hi.t('ob_lang_t')} / ${en.t('ob_lang_t')}',
+        titleSize: 17.5,
+        icon: Icons.translate_rounded,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final l in const ['hi', 'en']) ...[
+            _LangCard(lang: l, selected: st.lang == l, onTap: () => onPick(l)),
+            const SizedBox(height: 12),
+          ],
+          Text(hi.t('ob_lang_s'), style: ts(13.5, c: C.muted, h: 1.4)),
+          const SizedBox(height: 4),
+          Text(en.t('ob_lang_s'), style: ts(13.5, c: C.muted, h: 1.4)),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// भाषा का बड़ा कार्ड: सुनहरा गोला (हिं / EN) · भाषा का नाम · "हिंदी में पढ़ें और सुनें" · →
+class _LangCard extends StatelessWidget {
+  const _LangCard({required this.lang, required this.selected, required this.onTap});
+  final String lang;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = S(lang);
+    return Material(
+      color: selected ? C.goldBg : C.fieldFill,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: selected ? C.gold : C.gold.withValues(alpha: .45), width: selected ? 2 : 1.4),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('ob_lang_$lang'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 16, 10, 16),
+          child: Row(children: [
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.goldLight, C.gold, C.goldDeep]),
+              ),
+              child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.t('ob_lang_name'), style: ts(24, w: FontWeight.w800, c: C.text, h: 1.15)),
+                const SizedBox(height: 2),
+                Text(s.t('ob_lang_card'), style: ts(14, c: C.muted, h: 1.3)),
+              ]),
+            ),
+            const Icon(Icons.arrow_forward_rounded, color: C.gold, size: 26),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

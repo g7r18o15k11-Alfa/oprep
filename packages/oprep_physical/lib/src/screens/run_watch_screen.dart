@@ -32,7 +32,11 @@ class RunWatchScreen extends StatefulWidget {
     this.locationSource,
     this.voice,
     this.clock,
+    this.guideAction,
   });
+
+  /// The host's voice-guide button (🔊) for the app bar; hidden while a run is live. null = none.
+  final Widget? guideAction;
 
   final PetExam exam;
   final PetGender gender;
@@ -291,6 +295,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           title: Text(s.t('rw_title')),
           automaticallyImplyLeading: _phase != _Phase.live,
           actions: [
+            if (widget.guideAction != null && _phase != _Phase.live) widget.guideAction!,
             if (_phase == _Phase.ready || _phase == _Phase.live) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
           ],
         ),

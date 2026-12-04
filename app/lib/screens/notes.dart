@@ -12,6 +12,7 @@ import '../widgets/topic_picker.dart';
 import 'launchers.dart';
 import 'oneliners.dart';
 import 'test_runner.dart';
+import '../widgets/voice_button.dart';
 
 /// ALFA स्टडी नोट्स — पढ़ते समय शांत (कोई इफ़ेक्ट/सुझाव बीच में नहीं)। ऊपर टिकी टॉपिक-पट्टी + 3 टैब।
 /// "पूरा पढ़ा" (REPORT §6.2): अंत तक पहुँचे (95%+) और असली पढ़ने का समय ≥ अनुमानित समय का 40% (60 सेकंड–6 मिनट)।
@@ -97,7 +98,7 @@ class NotesScreenState extends State<NotesScreen> {
     final t = widget.topic;
     return Scaffold(
       // v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी पट्टी — "स्टडी नोट्स" (टॉपिक का नाम नीचे की टॉपिक-पट्टी में) + A− / A+
-      appBar: GoldTitleBar(title: s.t('t8_notes_title'), key: const ValueKey('notes_gold_bar'), actions: const [ReadSizeButtons()]),
+      appBar: GoldTitleBar(title: s.t('t8_notes_title'), key: const ValueKey('notes_gold_bar'), actions: const [VoiceReplayButton('notes', intro: true, size: 34, onGold: true), ReadSizeButtons()]),
       body: StudyZone(
         kind: 'notes',
         topic: '${widget.exam}|${t.id}',

@@ -8,6 +8,7 @@ import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/photo_avatar.dart';
 import '../widgets/sensitive.dart';
+import '../widgets/voice_button.dart';
 import 'about.dart';
 import 'onboarding.dart' show ProfileEditScreen;
 import 'inbox.dart' show NotifyBell;
@@ -197,7 +198,11 @@ class HomeHeader extends StatelessWidget {
     return GoldPanel(
       key: const ValueKey('home_header'),
       child: Row(children: [
-        MenuButton(onTap: () => HomeShell.openMenu(context), tooltip: s.t('menu')),
+        // ☰ और उसके नीचे 🔊 (आवाज़ से मार्गदर्शन) — नाम की चौड़ाई न घटे (320 dp पर भी पूरा नाम)
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          MenuButton(onTap: () => HomeShell.openMenu(context), tooltip: s.t('menu')),
+          const VoiceReplayButton('today', size: 28, minWidth: 48, minHeight: 32),
+        ]),
         Semantics(
           button: true,
           label: s.t('my_profile'),

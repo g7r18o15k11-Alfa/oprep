@@ -128,6 +128,7 @@ class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProvide
               child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 16), children: [
                 TabHeader(
                   title: s.t('leaderboard'),
+                  voiceId: 'leaderboard',
                   below: _CountdownChip(text: s.f('lb_new_week_in', {'d': left.inDays, 'h': left.inHours % 24})),
                 ),
                 const SizedBox(height: 8),

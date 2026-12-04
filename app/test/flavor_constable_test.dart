@@ -122,15 +122,21 @@ void main() {
   });
 
   for (final lang in ['hi', 'en']) {
-    testWidgets('$lang onboarding: परीक्षा-चरण नहीं, पहला चरण जानकारी (1/3) + भाषा + सिपाही-बिल्ला', (t) async {
+    testWidgets('$lang onboarding: पहले भाषा (1/4), फिर परीक्षा-चरण नहीं, सीधे जानकारी (2/4) + भाषा + सिपाही-बिल्ला', (t) async {
       _phone(t);
       final st = await seeded(t, lang: lang, onboarded: false, profile: Profile()..dob = '2005-06-15');
       await t.pumpWidget(app(st, const OnboardingFlow()));
       await settle(t);
       final s = st.s;
+      // (4 दिसंबर 2026) सबसे पहले "अपनी भाषा चुनें / Choose your language"
+      expect(find.byKey(const ValueKey('ob_lang_box')), findsOneWidget);
+      expect(find.text('${s.f('ob_step', {'n': 1, 't': 4})} · ${s.t('ob_sn_5')}'), findsOneWidget);
+      await t.tap(find.byKey(ValueKey('ob_lang_$lang')));
+      await settle(t);
+      expect(find.byKey(const ValueKey('ob_lang_box')), findsNothing);
       expect(find.byKey(const ValueKey('ob_exam_box')), findsNothing);
       expect(find.text(s.t('ob_exam_q')), findsNothing);
-      expect(find.text('${s.f('ob_step', {'n': 1, 't': 3})} · ${s.t('ob_sn_1')}'), findsOneWidget);
+      expect(find.text('${s.f('ob_step', {'n': 2, 't': 4})} · ${s.t('ob_sn_1')}'), findsOneWidget);
       expect(find.byKey(const ValueKey('ob_brand_lang')), findsOneWidget);
       expect(find.byKey(const ValueKey('ob_locked_exam')), findsOneWidget);
       expect(find.text(s.t('exam_sipahi')), findsOneWidget);
@@ -150,7 +156,7 @@ void main() {
     });
   }
 
-  testWidgets('onboarding: 18 से कम = 4 चरण (अनुमति 2/4)', (t) async {
+  testWidgets('onboarding: 18 से कम = 5 चरण (भाषा 1 · अनुमति 3/5)', (t) async {
     _phone(t);
     final st = await seeded(t, onboarded: false, profile: Profile()
       ..name = 'रिया'
@@ -158,7 +164,7 @@ void main() {
       ..gender = 'F');
     await t.pumpWidget(app(st, const OnboardingFlow(startStep: 2)));
     await settle(t);
-    expect(find.text('${st.s.f('ob_step', {'n': 2, 't': 4})} · ${st.s.t('ob_sn_2')}'), findsOneWidget);
+    expect(find.text('${st.s.f('ob_step', {'n': 3, 't': 5})} · ${st.s.t('ob_sn_2')}'), findsOneWidget);
     // startStep 0 माँगा जाए तो भी परीक्षा-चरण नहीं
     await t.pumpWidget(const SizedBox());
     await t.pumpWidget(app(st, const OnboardingFlow(startStep: 0)));
@@ -173,14 +179,14 @@ void main() {
     final st = await seeded(t, onboarded: false, profile: _adult()..exams = ['daroga']);
     await t.pumpWidget(app(st, const OnboardingFlow(startStep: 4)));
     await settle(t);
-    // वयस्क: जानकारी 1 · स्तर 2 · परिणाम 3
-    expect(find.text('${st.s.f('ob_step', {'n': 2, 't': 3})} · ${st.s.t('ob_sn_4')}'), findsOneWidget);
+    // वयस्क: भाषा 1 · जानकारी 2 · स्तर 3 · परिणाम 4
+    expect(find.text('${st.s.f('ob_step', {'n': 3, 't': 4})} · ${st.s.t('ob_sn_4')}'), findsOneWidget);
     final flow = t.state<OnboardingFlowState>(find.byType(OnboardingFlow));
     flow.draft.level = 'beginner';
     flow.go(3);
     await t.runAsync(() => eligibilityFor(st, flow.draft));
     await settle(t);
-    expect(find.text('${st.s.f('ob_step', {'n': 3, 't': 3})} · ${st.s.t('ob_sn_3')}'), findsOneWidget);
+    expect(find.text('${st.s.f('ob_step', {'n': 4, 't': 4})} · ${st.s.t('ob_sn_3')}'), findsOneWidget);
     await t.tap(find.text(st.s.t('ob_start')));
     await settle(t);
     expect(st.onboarded, isTrue);

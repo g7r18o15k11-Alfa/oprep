@@ -33,6 +33,8 @@ class Store {
   static const keys = [
     'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_physical_v2',
     'oprep_arcade_v1', 'oprep_essentials_v1', mtimeKey, 'oprep_cloud_v1', 'oprep_loot_v1', 'oprep_qa_v1',
+    // आवाज़ से मार्गदर्शन (चालू/बंद, सुनी गई स्क्रीनें) — "सारा डेटा मिटाएँ" पर नए जैसा
+    'oprep_voice_v1',
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)

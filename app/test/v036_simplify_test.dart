@@ -266,12 +266,13 @@ void main() {
       ..dob = '2005-06-15'
       ..exams = ['sipahi'];
 
-    testWidgets('वयस्क: चरण 2/4; नाम ख़ाली → उसी खाने पर ग़लती; शारीरिक माप बंद', (t) async {
+    // (4 दिसंबर 2026: सबसे पहले "भाषा" चरण जुड़ा — इसलिए हर गिनती एक आगे)
+    testWidgets('वयस्क: चरण 3/5; नाम ख़ाली → उसी खाने पर ग़लती; शारीरिक माप बंद', (t) async {
       phone(t);
       final st = await seeded(t, onboarded: false, profile: adult());
       await t.pumpWidget(app(st, const OnboardingFlow(startStep: 1)));
       await settle(t);
-      expect(find.text('${st.s.f('ob_step', {'n': 2, 't': 4})} · ${st.s.t('ob_sn_1')}'), findsOneWidget);
+      expect(find.text('${st.s.f('ob_step', {'n': 3, 't': 5})} · ${st.s.t('ob_sn_1')}'), findsOneWidget);
       expect(find.byKey(const ValueKey('pf_sec_about')), findsOneWidget);
       expect(find.byKey(const ValueKey('pf_height')), findsNothing);
       await t.tap(find.text(st.s.t('next')));
@@ -286,7 +287,7 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('18 से कम: अनुमति चरण 3/5; ✓ के बिना कारण दिखे', (t) async {
+    testWidgets('18 से कम: अनुमति चरण 4/6; ✓ के बिना कारण दिखे', (t) async {
       phone(t);
       final minor = Profile()
         ..name = 'रिया'
@@ -296,7 +297,7 @@ void main() {
       final st = await seeded(t, onboarded: false, profile: minor);
       await t.pumpWidget(app(st, const OnboardingFlow(startStep: 2)));
       await settle(t);
-      expect(find.text('${st.s.f('ob_step', {'n': 3, 't': 5})} · ${st.s.t('ob_sn_2')}'), findsOneWidget);
+      expect(find.text('${st.s.f('ob_step', {'n': 4, 't': 6})} · ${st.s.t('ob_sn_2')}'), findsOneWidget);
       expect(find.byKey(const ValueKey('ob_need_tick')), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('consent_box')));
       await settle(t);

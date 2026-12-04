@@ -53,7 +53,7 @@ class RoomTabState extends State<RoomTab> {
     // v0.3.6 (निदेशक): हर हिस्सा अपने डिब्बे में · क़दम 1 कितनी देर · क़दम 2 क्या पढ़ेंगे (एक पंक्ति) · शुरू।
     // पढ़ाई के आँकड़े मेरी प्रगति में, "अभी पढ़ रहे" साथी में, सिक्कों से क्या मिलेगा "सिक्के कहाँ लगाएँ" में।
     return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
-      TabHeader(title: s.t('room_title')),
+      TabHeader(title: s.t('room_title'), voiceId: 'room'),
       const SizedBox(height: 4),
       // v0.3.2: मित्र का "साथ पढ़ें" न्योता + चालू साथ-पढ़ाई ("आप 25 मि · राहुल 22 मि 🟢")
       if (st.cloud.signedIn) ...[const TogetherInviteBanner(), const TogetherCard()],

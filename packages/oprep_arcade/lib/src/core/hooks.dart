@@ -31,7 +31,12 @@ class ArcadeStudyHooks {
     this.onRoundEnd,
     this.record = const ArcadeRecordHooks(),
     this.music,
+    this.guideButton,
   });
+
+  /// The host's voice-guide button for a screen header (🔊 replay; the host also plays the screen's intro the
+  /// first time). Screen ids: 'mcq' = the MCQ test start page. null = no button.
+  final Widget Function(String screenId)? guideButton;
 
   /// v0.3.4: record entry on start screens, popup/intro before play, outro/share after, pause sync.
   final ArcadeRecordHooks record;

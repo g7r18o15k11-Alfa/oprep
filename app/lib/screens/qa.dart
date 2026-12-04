@@ -17,6 +17,7 @@ import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/sensitive.dart';
 import '../widgets/social_ui.dart';
+import '../widgets/voice_button.dart';
 
 /// सवाल-जवाब: कोई भी (login) पूछे; 60%+ सही उत्तर वाले जवाब दें; 3 योग्य छात्र या पूछने वाला "सही" कहे तो ✅ सत्यापित।
 /// कोई सीधा संदेश (DM) नहीं। फ़ोन नंबर/लिंक/गाली अपने-आप छिपते हैं। हर पोस्ट/जवाब पर शिकायत; 3 पर अपने-आप छिपे।
@@ -135,6 +136,7 @@ class QaScreenState extends State<QaScreen> {
     // v0.3.7 (निदेशक): एक ही पन्ना — ऊपर सीधा पूछने का डिब्बा (परीक्षा ⌄ · विषय ⌄ · लिखें · फ़ोटो · भेजें), नीचे सवाल।
     return Scaffold(
       appBar: AppBar(title: Text(s.t('qa_title')), actions: [
+        const VoiceReplayButton('qa', intro: true),
         IconButton(tooltip: s.t('refresh'), onPressed: () => setState(() => _load(refresh: true)), icon: const Icon(Icons.refresh_rounded)),
       ]),
       body: RefreshIndicator(

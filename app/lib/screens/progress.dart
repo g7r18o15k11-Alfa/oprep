@@ -362,7 +362,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   }
 
   /// हेडर: ☰ + "मेरी प्रगति" (हर टैब जैसा; सेटिंग और "हल्के इफ़ेक्ट" साइड मेनू/सेटिंग में)
-  Widget _header(BuildContext context, AppState st) => TabHeader(title: st.s.t('tab_progress'));
+  Widget _header(BuildContext context, AppState st) => TabHeader(title: st.s.t('tab_progress'), voiceId: 'progress');
 
   /// v0.3.7 (निदेशक): आज / इस हफ़्ते — खानों की जगह एक डिब्बे में सूची (आइकन · पाठ · मान, बीच में पतली रेखा)
   Widget _todayTiles(AppState st) {

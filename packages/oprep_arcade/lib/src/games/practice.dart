@@ -259,6 +259,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       title: s.t('mcq.title'),
       titleWidget: Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq.title'), key: const ValueKey('mcq_title'), icon: Icons.task_alt_rounded, size: 17)),
       accent: AC.blue,
+      actions: [?env.hooks.guideButton?.call('mcq')],
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
         children: [

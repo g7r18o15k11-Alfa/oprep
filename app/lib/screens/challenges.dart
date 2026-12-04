@@ -23,6 +23,7 @@ import '../widgets/top_banner.dart' show errorToast;
 import 'cloud_ui.dart' show levelRing;
 import 'game_practice.dart';
 import 'live_match.dart';
+import '../widgets/voice_button.dart';
 
 LiveService liveOf(BuildContext context) => LiveService.of(AppScope.read(context).cloud);
 
@@ -1038,7 +1039,7 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
     final s = st.s;
     final svc = LiveService.of(st.cloud);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('ch_title'))),
+      appBar: AppBar(title: Text(s.t('ch_title')), actions: const [VoiceReplayButton('live', intro: true), SizedBox(width: 8)]),
       body: !st.cloud.signedIn
           ? Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('lv_need_login')))
           : ListenableBuilder(

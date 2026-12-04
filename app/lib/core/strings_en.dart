@@ -2295,4 +2295,14 @@ const Map<String, String> stringsEn = {
   't8_room_reset_b': 'This session gets no summary and will not count for the mission. Study time and coins you already earned stay.',
   't8_room_goal': 'Goal {t} · {p}% done',
   't8_room_paused': 'The clock is paused — press "Resume" to continue.',
+  // ---- Voice guide (recorded AI Awaaz voice, 4 December 2026)
+  'vg_replay': 'Hear this screen\'s guide again',
+  'vg_stop': 'Stop the voice guide',
+  'set_voice': 'Voice guide',
+  'set_voice_s': 'Each new screen is explained once by voice when it first opens. Press the speaker button to hear it again any time.',
+  'ob_sn_5': 'Language',
+  'ob_lang_t': 'Choose your language',
+  'ob_lang_s': 'The app and the voice guide will use this language. You can change it later in Settings.',
+  'ob_lang_name': 'English',
+  'ob_lang_card': 'Read and listen in English',
 };
