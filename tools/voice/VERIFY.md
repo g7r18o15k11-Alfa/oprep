@@ -2,7 +2,7 @@
 
 faster-whisper `medium` (CPU, int8, beam 5; two decodings — plain and VAD-segmented — and the better one counts, because whisper itself sometimes drops a sentence in one of them), hi → language="hi", en → language="en". WER = normalized word error rate against `scripts.json` (see `verify.py` for the normalization: script/Latin variants, numbers, a word split in two, and Hindi STT spelling noise such as ी/ि, ण/न, missing anusvara count as the same word). `strict` = the same without that fuzzy matching (exact normalized words) — high for Hindi only because the STT spells Hindi loosely. Pass = WER ≤ 15 % and duration ≤ 25 s.
 
-Clips: 32 · passed: 32 · longest: 18.8 s · total size: 3778 KB
+Clips: 32 · passed: 32 · longest: 18.8 s · total size: 3789 KB
 
 | clip | duration (s) | WER | strict | pass | transcript (STT) |
 |---|---:|---:|---:|:---:|---|
@@ -20,8 +20,8 @@ Clips: 32 · passed: 32 · longest: 18.8 s · total size: 3778 KB
 | en/community | 13.2 | 0.0 % | 2.6 % | ✓ | [plain] This is the Community tab. After signing in with Google, you can make friends, create your study group, play with friends, or play coin loot. Ask your doubts and questions and answers. Everything here is from real students. |
 | hi/progress | 15.9 | 4.7 % | 32.6 % | ✓ | [vad] ये मेरी प्रगती टैब है। उपर आपका लेवल, सिक्के और लगातार पढ़ाई के दिन दिखते हैं। नीचे पड़ाय का समय, विशेवार तयारी और मोक के अंकों का रुजान हैं. जिन टॉपिक में आब पीछे है वे सब से निचे है. उनका अभ्यास पहले करें। |
 | en/progress | 12.9 | 0.0 % | 0.0 % | ✓ | [plain] This is the My Progress tab. At the top you see your level, coins, and study streak. Below are your study time, subject progress, and the mock score trend. Your weak topics are at the bottom, so practice them first. |
-| hi/leaderboard | 13.8 | 4.9 % | 26.8 % | ✓ | [plain] ये लीडर बौर्ड है। यहां स्थान केवल पढ़ाई से कमाई सिक्कों से तै होता है। उपर की पट्टी में इस हफ्ते या अप तक चुने। नया सप्ता सोमवार शाम चै बजे शुरू होता है। आपके मौक के अंक किसी को नहीं दिकते। |
-| en/leaderboard | 13.2 | 0.0 % | 0.0 % | ✓ | [plain] This is the leaderboard. Your place depends only on coins earned by studying. In the bar at the top, choose this week or all time. A new week starts on Monday at 6 p.m. Nobody sees your mock scores. |
+| hi/leaderboard | 14.6 | 4.5 % | 25.0 % | ✓ | [vad] यह लीडर बौर्ड है। यहां स्थान केवल पढ़ाई से कमाए सिक्कों से तै होता है॥ उपर की पट्टी में इस हफ्ते या अप तक चुने। हर सोम्वार शाम 6 बजे पिछले सप्टाह की रैंकिंग पक्की होती है॔ आपके मौक के अंक किसी को नहीं दिकते। |
+| en/leaderboard | 13.8 | 0.0 % | 0.0 % | ✓ | [vad] This is the leaderboard. Your place depends only on coins earned by studying. In the bar at the top, choose this week or all time. Every Monday at 6 p.m., last week's ranking becomes final. Nobody sees your mock scores. |
 | hi/menu | 17.0 | 0.0 % | 28.6 % | ✓ | [plain] ये मेनू है। सब से उपर ओपी असेंशियल किट है। शुर्वाती चात्र सब से पहले इसे करें। नीचे खंड हैं। पढाई की सामगरी, तेस्ट और पेपर, नौकरी और फिसिकल, खेल और सिक्के और सेटिंग। किसी भी पंक्ती को छूते ही वो खुल जाती है। |
 | en/menu | 15.6 | 0.0 % | 0.0 % | ✓ | [plain] This is the menu. At the top is the OP essential kit. Beginners should start there. Below are the sections. Study material, tests and papers, jobs and physical, games and coins, and settings. Tap any row to open it. |
 | hi/notes | 15.3 | 4.8 % | 31.0 % | ✓ | [vad] ये study notes हैं, तोपिक को द्यान से अंथ तक पडहें, पूरा पढ़ने पर सिक्के मिलते हैं. अक्षर चोटे या बड़े करने के लिए उपर A- और A+. दबाएं. अंत में इसी तो पिकके one liner और 10 प्रशनो का test मिल्ता हैं |

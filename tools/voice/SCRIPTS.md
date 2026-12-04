@@ -52,7 +52,7 @@
 
 | हिंदी | English |
 |---|---|
-| यह लीडरबोर्ड है। यहाँ स्थान केवल पढ़ाई से कमाए सिक्कों से तय होता है। ऊपर की पट्टी में इस हफ़्ते या अब तक चुनें। नया सप्ताह सोमवार शाम छह बजे शुरू होता है। आपके मॉक के अंक किसी को नहीं दिखते। | This is the Leaderboard. Your place depends only on coins earned by studying. In the bar at the top, choose This week or All time. A new week starts on Monday at 6 pm. Nobody sees your mock scores. |
+| यह लीडरबोर्ड है। यहाँ स्थान केवल पढ़ाई से कमाए सिक्कों से तय होता है। ऊपर की पट्टी में इस हफ़्ते या अब तक चुनें। हर सोमवार शाम छह बजे पिछले सप्ताह की रैंकिंग पक्की होती है। आपके मॉक के अंक किसी को नहीं दिखते। | This is the Leaderboard. Your place depends only on coins earned by studying. In the bar at the top, choose This week or All time. Every Monday at 6 pm, last week's ranking becomes final. Nobody sees your mock scores. |
 
 ## `menu` — Side menu (☰) (all)
 
