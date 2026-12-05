@@ -664,15 +664,14 @@
    "id": "agniveer",
    "exam": "agniveer",
    "name": [
-    "सेना अग्निवीर (GD)",
-    "Army Agniveer (GD)"
+    "अग्निवीर GD / ट्रेड्समैन / महिला MP",
+    "Agniveer GD / Tradesman / Women MP"
    ],
-   "checked": "2026-12-01",
-   "src": "https://www.pw.live/defence/exams/indian-army-agniveer-syllabus",
-   "sec": true,
+   "checked": "2026-12-05",
+   "src": "https://joinindianarmy.nic.in/writereaddata/Portal/Images/pdf/Amdt_e_Book_Agniveer_and_Recruitment_Process_11_FEB_2026.pdf",
    "basis": [
-    "सेना की ARO अधिसूचना में विषय-वार सिलेबस नहीं है। नीचे का सिलेबस दूसरे स्रोत से है: GD — 50 प्रश्न, 100 अंक।",
-    "The Army's ARO notification has no subject-wise syllabus. The syllabus below is from a secondary source: GD — 50 questions, 100 marks."
+    "भारतीय सेना की आधिकारिक ई-बुक (JIA, संशोधन 11.02.2026): 50 प्रश्न, 100 अंक, हर प्रश्न 2 अंक, ग़लत उत्तर पर अंक नहीं कटते। ट्रेड्समैन 8वीं का सिलेबस भी यही तीन विषय (सामान्य ज्ञान, विज्ञान, गणित) है। सेना के अनुसार प्रश्न CBSE पाठ्यक्रम की सीमा में रहते हैं।",
+    "Official Indian Army e-Book (JIA, amended 11.02.2026): 50 questions, 100 marks, 2 marks each, no negative marking. Tradesman 8th has the same three subjects (GK, Science, Maths). The Army says questions stay within the CBSE syllabus."
    ],
    "subjects": [
     {
@@ -682,20 +681,26 @@
      ],
      "topics": [
       [
-       "राष्ट्रीय और अंतरराष्ट्रीय घटनाएँ",
-       "पुरस्कार, पुस्तकें और लेखक, महत्वपूर्ण दिवस",
-       "भारतीय संविधान, इतिहास, भूगोल",
-       "खेल, राज्य और राजधानियाँ, देश और मुद्राएँ",
-       "आविष्कार और खोजें, सौरमंडल",
-       "अर्थव्यवस्था और बैंकिंग की समाचार"
+       "भारत और पड़ोसी देश: इतिहास, संस्कृति, भूगोल, प्रमुख व्यक्ति",
+       "संक्षिप्त रूप (abbreviations), खेल, पुरस्कार, शब्दावली",
+       "भारतीय सशस्त्र सेनाएँ",
+       "महाद्वीप और उपमहाद्वीप",
+       "आविष्कार और खोजें",
+       "भारत का संविधान",
+       "अंतरराष्ट्रीय संगठन",
+       "पुस्तकें और लेखक",
+       "हाल के वर्षों की भारत और विश्व की प्रमुख घटनाएँ, प्रसिद्ध व्यक्ति"
       ],
       [
-       "National and international events",
-       "Awards, books and authors, important days",
-       "Indian Constitution, history, geography",
-       "Sports, states and capitals, countries and currencies",
-       "Inventions and discoveries, solar system",
-       "Economy and banking news"
+       "India and neighbouring countries: history, culture, geography, who's who",
+       "Abbreviations, sports, awards and prizes, terminology",
+       "Indian Armed Forces",
+       "Continents and sub-continents",
+       "Inventions and discoveries",
+       "Constitution of India",
+       "International organisations",
+       "Books and authors",
+       "Important events in India and the world in recent years, prominent personalities"
       ]
      ],
      "q": [
@@ -710,14 +715,20 @@
      ],
      "topics": [
       [
-       "भौतिकी (10वीं–12वीं स्तर)",
-       "रसायन (10वीं–12वीं स्तर)",
-       "जीव विज्ञान (10वीं–12वीं स्तर)"
+       "भौतिकी, रसायन और जीव विज्ञान की मूल बातें — रोज़मर्रा के जीवन से",
+       "सजीव और निर्जीव में अंतर",
+       "जीवन का आधार: कोशिका, जीवद्रव्य, ऊतक",
+       "पौधों और जंतुओं में वृद्धि और जनन",
+       "मानव शरीर और उसके प्रमुख अंग",
+       "सामान्य महामारियाँ: कारण और बचाव"
       ],
       [
-       "Physics (10th–12th level)",
-       "Chemistry (10th–12th level)",
-       "Biology (10th–12th level)"
+       "Basics of physics, chemistry and biology — from day-to-day life",
+       "Difference between living and non-living",
+       "Basis of life: cells, protoplasm, tissues",
+       "Growth and reproduction in plants and animals",
+       "Human body and its important organs",
+       "Common epidemics: causes and prevention"
       ]
      ],
      "q": [
@@ -732,20 +743,22 @@
      ],
      "topics": [
       [
-       "संख्या पद्धति, LCM-HCF, औसत, प्रतिशत",
-       "लाभ-हानि, साधारण और चक्रवृद्धि ब्याज, साझेदारी",
-       "अनुपात-समानुपात, मिश्रण",
-       "समय-कार्य, पाइप और टंकी, चाल-समय-दूरी",
-       "क्षेत्रमिति, ज्यामिति, त्रिकोणमिति",
-       "बीजगणित, प्रायिकता, आँकड़ों की व्याख्या"
+       "संख्या पद्धति: पूर्ण संख्या, दशमलव, भिन्न, संख्याओं के संबंध",
+       "HCF, LCM, दशमलव भिन्न, प्रतिशत, अनुपात-समानुपात, वर्गमूल, औसत",
+       "साधारण और चक्रवृद्धि ब्याज, लाभ-हानि, बट्टा, साझेदारी",
+       "समय और दूरी, समय और कार्य",
+       "सरल बीजगणित",
+       "ज्यामिति: प्रारंभिक आकृतियाँ और तथ्य",
+       "क्षेत्रमिति: त्रिभुज, चतुर्भुज, सम बहुभुज, वृत्त"
       ],
       [
-       "Number system, LCM-HCF, average, percentage",
-       "Profit and loss, simple and compound interest, partnership",
-       "Ratio and proportion, mixtures",
-       "Time-work, pipes and cisterns, speed-time-distance",
-       "Mensuration, geometry, trigonometry",
-       "Algebra, probability, data interpretation"
+       "Number system: whole numbers, decimals, fractions, relationship between numbers",
+       "HCF, LCM, decimal fractions, percentage, ratio and proportion, square roots, averages",
+       "Simple and compound interest, profit and loss, discount, partnership",
+       "Time and distance, time and work",
+       "Basic algebra",
+       "Geometry: elementary figures and facts",
+       "Mensuration: triangle, quadrilaterals, regular polygons, circle"
       ]
      ],
      "q": [
@@ -760,23 +773,283 @@
      ],
      "topics": [
       [
-       "श्रृंखला और क्रम",
-       "कोडिंग-डिकोडिंग, सादृश्य",
-       "दिशा-ज्ञान, घड़ी और कैलेंडर",
-       "कथन-निष्कर्ष, वेन आरेख",
-       "पहेली, लुप्त अंक"
+       "आधिकारिक ई-बुक में इसकी टॉपिक-सूची नहीं है — केवल पैटर्न में 5 प्रश्न लिखे हैं।"
       ],
       [
-       "Series and sequence",
-       "Coding-decoding, analogy",
-       "Direction sense, clocks and calendars",
-       "Statement-conclusion, Venn diagrams",
-       "Puzzles, missing character"
+       "The official e-Book gives no topic list for this — only 5 questions in the pattern."
       ]
      ],
      "q": [
       "5 प्रश्न · 10 अंक",
       "5 questions · 10 marks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agniveer_clk",
+   "exam": "agniveer",
+   "name": [
+    "अग्निवीर क्लर्क / स्टोर कीपर टेक्निकल",
+    "Agniveer Clerk / Store Keeper Technical"
+   ],
+   "checked": "2026-12-05",
+   "src": "https://joinindianarmy.nic.in/writereaddata/Portal/Images/pdf/Amdt_e_Book_Agniveer_and_Recruitment_Process_11_FEB_2026.pdf",
+   "basis": [
+    "भारतीय सेना की आधिकारिक ई-बुक: 50 प्रश्न, 200 अंक (हर प्रश्न 4 अंक), दो भाग; ग़लत उत्तर पर अंक नहीं कटते। CEE के साथ अंग्रेज़ी टाइपिंग टेस्ट (30 शब्द प्रति मिनट) भी पास करना है।",
+    "Official Indian Army e-Book: 50 questions, 200 marks (4 each), two parts; no negative marking. An English typing test (30 wpm) with the CEE must also be passed."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "भाग 1: सामान्य ज्ञान",
+      "Part 1: General Knowledge"
+     ],
+     "topics": [
+      [
+       "भारत और पड़ोसी देश: इतिहास, संस्कृति, भूगोल, प्रमुख व्यक्ति",
+       "संक्षिप्त रूप (abbreviations), खेल, पुरस्कार, शब्दावली",
+       "भारतीय सशस्त्र सेनाएँ",
+       "महाद्वीप और उपमहाद्वीप",
+       "आविष्कार और खोजें",
+       "भारत का संविधान",
+       "अंतरराष्ट्रीय संगठन",
+       "पुस्तकें और लेखक",
+       "हाल के वर्षों की भारत और विश्व की प्रमुख घटनाएँ, प्रसिद्ध व्यक्ति"
+      ],
+      [
+       "India and neighbouring countries: history, culture, geography, who's who",
+       "Abbreviations, sports, awards and prizes, terminology",
+       "Indian Armed Forces",
+       "Continents and sub-continents",
+       "Inventions and discoveries",
+       "Constitution of India",
+       "International organisations",
+       "Books and authors",
+       "Important events in India and the world in recent years, prominent personalities"
+      ]
+     ],
+     "q": [
+      "5 प्रश्न · 20 अंक",
+      "5 questions · 20 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग 1: सामान्य विज्ञान",
+      "Part 1: General Science"
+     ],
+     "topics": [
+      [
+       "भौतिकी, रसायन और जीव विज्ञान की मूल बातें — रोज़मर्रा के जीवन से",
+       "सजीव और निर्जीव में अंतर",
+       "जीवन का आधार: कोशिका, जीवद्रव्य, ऊतक",
+       "पौधों और जंतुओं में वृद्धि और जनन",
+       "मानव शरीर और उसके प्रमुख अंग",
+       "सामान्य महामारियाँ: कारण और बचाव"
+      ],
+      [
+       "Basics of physics, chemistry and biology — from day-to-day life",
+       "Difference between living and non-living",
+       "Basis of life: cells, protoplasm, tissues",
+       "Growth and reproduction in plants and animals",
+       "Human body and its important organs",
+       "Common epidemics: causes and prevention"
+      ]
+     ],
+     "q": [
+      "5 प्रश्न · 20 अंक",
+      "5 questions · 20 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग 1: गणित",
+      "Part 1: Mathematics"
+     ],
+     "topics": [
+      [
+       "संख्या पद्धति: पूर्ण संख्या, दशमलव, भिन्न, संख्याओं के संबंध",
+       "HCF, LCM, दशमलव भिन्न, प्रतिशत, अनुपात-समानुपात, वर्गमूल, औसत",
+       "साधारण और चक्रवृद्धि ब्याज, लाभ-हानि, बट्टा, साझेदारी",
+       "समय और दूरी, समय और कार्य",
+       "सरल बीजगणित",
+       "ज्यामिति: प्रारंभिक आकृतियाँ और तथ्य",
+       "क्षेत्रमिति: त्रिभुज, चतुर्भुज, सम बहुभुज, वृत्त",
+       "त्रिकोणमिति: त्रिकोणमितीय अनुपात, पूरक कोण, ऊँचाई और दूरी"
+      ],
+      [
+       "Number system: whole numbers, decimals, fractions, relationship between numbers",
+       "HCF, LCM, decimal fractions, percentage, ratio and proportion, square roots, averages",
+       "Simple and compound interest, profit and loss, discount, partnership",
+       "Time and distance, time and work",
+       "Basic algebra",
+       "Geometry: elementary figures and facts",
+       "Mensuration: triangle, quadrilaterals, regular polygons, circle",
+       "Trigonometry: trigonometric ratios, complementary angles, heights and distances"
+      ]
+     ],
+     "q": [
+      "10 प्रश्न · 40 अंक",
+      "10 questions · 40 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग 1: कंप्यूटर",
+      "Part 1: Computer"
+     ],
+     "topics": [
+      [
+       "कंप्यूटर सिस्टम, मेमोरी की अवधारणा",
+       "इनपुट/आउटपुट उपकरण",
+       "ऑपरेटिंग सिस्टम और उसके कार्य",
+       "Windows का परिचय",
+       "MS Word, MS PowerPoint, MS Excel"
+      ],
+      [
+       "Computer system, concept of memory",
+       "Input/output devices",
+       "Operating system and its functions",
+       "Introduction to Windows",
+       "MS Word, MS PowerPoint, MS Excel"
+      ]
+     ],
+     "q": [
+      "5 प्रश्न · 20 अंक",
+      "5 questions · 20 marks"
+     ]
+    },
+    {
+     "name": [
+      "भाग 2: सामान्य अंग्रेज़ी",
+      "Part 2: General English"
+     ],
+     "topics": [
+      [
+       "गद्यांश (comprehension)",
+       "शब्द-भेद: article, noun-pronoun, adjective, preposition, conjunction, modals",
+       "Verbs और tenses (present, past, continuous, perfect, future)",
+       "वाक्य-रचना, वाक्य के प्रकार, phrases",
+       "Direct-indirect speech, active-passive voice",
+       "Idioms-phrases, पर्यायवाची-विलोम, one word substitution"
+      ],
+      [
+       "Comprehension",
+       "Parts of speech: article, noun-pronoun, adjective, preposition, conjunction, modals",
+       "Verbs and tenses (present, past, continuous, perfect, future)",
+       "Sentence structure, types of sentences, phrases",
+       "Direct-indirect speech, active-passive voice",
+       "Idioms-phrases, synonyms-antonyms, one word substitution"
+      ]
+     ],
+     "q": [
+      "25 प्रश्न · 100 अंक",
+      "25 questions · 100 marks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agniveer_tech",
+   "exam": "agniveer",
+   "name": [
+    "अग्निवीर टेक्निकल",
+    "Agniveer Technical"
+   ],
+   "checked": "2026-12-05",
+   "src": "https://joinindianarmy.nic.in/writereaddata/Portal/Images/pdf/Amdt_e_Book_Agniveer_and_Recruitment_Process_11_FEB_2026.pdf",
+   "basis": [
+    "भारतीय सेना की आधिकारिक ई-बुक: 50 प्रश्न, 200 अंक (हर प्रश्न 4 अंक); ग़लत उत्तर पर अंक नहीं कटते। ई-बुक में टेक्निकल की टॉपिक-सूची नहीं है — केवल विषय और प्रश्न-संख्या। पात्रता 12वीं विज्ञान (भौतिकी, गणित, अंग्रेज़ी) है।",
+    "Official Indian Army e-Book: 50 questions, 200 marks (4 each); no negative marking. The e-Book has no topic list for Technical — only subjects and question counts. Eligibility is 12th Science (Physics, Maths, English)."
+   ],
+   "subjects": [
+    {
+     "name": [
+      "सामान्य ज्ञान",
+      "General Knowledge"
+     ],
+     "topics": [
+      [
+       "भारत और पड़ोसी देश: इतिहास, संस्कृति, भूगोल, प्रमुख व्यक्ति",
+       "संक्षिप्त रूप (abbreviations), खेल, पुरस्कार, शब्दावली",
+       "भारतीय सशस्त्र सेनाएँ",
+       "महाद्वीप और उपमहाद्वीप",
+       "आविष्कार और खोजें",
+       "भारत का संविधान",
+       "अंतरराष्ट्रीय संगठन",
+       "पुस्तकें और लेखक",
+       "हाल के वर्षों की भारत और विश्व की प्रमुख घटनाएँ, प्रसिद्ध व्यक्ति"
+      ],
+      [
+       "India and neighbouring countries: history, culture, geography, who's who",
+       "Abbreviations, sports, awards and prizes, terminology",
+       "Indian Armed Forces",
+       "Continents and sub-continents",
+       "Inventions and discoveries",
+       "Constitution of India",
+       "International organisations",
+       "Books and authors",
+       "Important events in India and the world in recent years, prominent personalities"
+      ]
+     ],
+     "q": [
+      "10 प्रश्न · 40 अंक",
+      "10 questions · 40 marks"
+     ]
+    },
+    {
+     "name": [
+      "गणित",
+      "Mathematics"
+     ],
+     "topics": [
+      [
+       "आधिकारिक टॉपिक-सूची नहीं दी गई।"
+      ],
+      [
+       "No official topic list given."
+      ]
+     ],
+     "q": [
+      "15 प्रश्न · 60 अंक",
+      "15 questions · 60 marks"
+     ]
+    },
+    {
+     "name": [
+      "भौतिकी",
+      "Physics"
+     ],
+     "topics": [
+      [
+       "आधिकारिक टॉपिक-सूची नहीं दी गई।"
+      ],
+      [
+       "No official topic list given."
+      ]
+     ],
+     "q": [
+      "15 प्रश्न · 60 अंक",
+      "15 questions · 60 marks"
+     ]
+    },
+    {
+     "name": [
+      "रसायन",
+      "Chemistry"
+     ],
+     "topics": [
+      [
+       "आधिकारिक टॉपिक-सूची नहीं दी गई।"
+      ],
+      [
+       "No official topic list given."
+      ]
+     ],
+     "q": [
+      "10 प्रश्न · 40 अंक",
+      "10 questions · 40 marks"
      ]
     }
    ]

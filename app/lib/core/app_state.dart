@@ -11,6 +11,7 @@ import '../engine/builder.dart';
 import '../engine/mission.dart';
 import '../engine/progress.dart';
 import '../integrations.dart';
+import '../master/master_repo.dart';
 import 'arcade_store.dart';
 import '../cloud/cloud_service.dart';
 import 'coins.dart';
@@ -36,9 +37,10 @@ const supportedCountries = ['IN', 'NP', 'BD', 'OT'];
 /// ऐप की पूरी स्थिति। v0.2 ट्रायल: सब कुछ इसी फ़ोन में।
 /// TODO(firebase): Google login + Firestore (asia-south1 मुंबई) — तब profile/सिक्के/प्रगति sync।
 class AppState extends ChangeNotifier {
-  AppState({required this.store, required this.repo, Clock? clock, HttpGet? http, CloudService? cloud})
+  AppState({required this.store, required this.repo, Clock? clock, HttpGet? http, CloudService? cloud, MasterRepo? master})
       : clock = clock ?? Clock(),
-        cloud = cloud ?? CloudService() {
+        cloud = cloud ?? CloudService(),
+        master = master ?? MasterRepo() {
     feeds = FeedService(store.prefs, this.clock, http: http);
     coins = CoinLedger(store, this.clock);
     tracker = StudyTracker(store, this.clock, coins);
@@ -57,6 +59,12 @@ class AppState extends ChangeNotifier {
   static const _key = 'oprep_state_v2';
   final Store store;
   final ContentRepo repo;
+
+  /// मास्टर-पैक (ALFA मास्टर बैंक, सारी परीक्षाएँ — lib/master/) — पुराने परीक्षा-पैक ([repo]) के साथ-साथ
+  final MasterRepo master;
+
+  /// मास्टर बैंक में चुनी परीक्षा (null = पुरानी चुनी परीक्षा [exam] ही)
+  String? masterExamId;
   final Clock clock;
   late final CoinLedger coins;
   late final StudyTracker tracker;
@@ -94,13 +102,15 @@ class AppState extends ChangeNotifier {
     currentExam = l;
   }
 
-  static Future<AppState> create({SharedPreferences? prefs, ContentRepo? repo, Clock? clock, HttpGet? http, CloudService? cloud}) async {
+  static Future<AppState> create(
+      {SharedPreferences? prefs, ContentRepo? repo, Clock? clock, HttpGet? http, CloudService? cloud, MasterRepo? master}) async {
     final st = AppState(
       store: Store(prefs ?? await SharedPreferences.getInstance()),
       repo: repo ?? ContentRepo(const AssetContentSource()),
       clock: clock,
       http: http,
       cloud: cloud,
+      master: master,
     );
     await st.load();
     return st;
@@ -113,6 +123,7 @@ class AppState extends ChangeNotifier {
       lang = (j['lang'] as String?) ?? 'hi';
       country = (j['country'] as String?) ?? 'IN';
       currentExam = j['exam'] as String?;
+      masterExamId = j['mx'] as String?;
       mcqLang = Map<String, String>.from((j['mcqLang'] as Map?) ?? const {});
       (j['qf'] as Map? ?? const {}).forEach((k, v) => qFilters['$k'] = QFilter.fromJson(v));
       (j['sf'] as Map? ?? const {}).forEach((k, v) => studyFinder['$k'] = Map<String, Object?>.from(v as Map));
@@ -195,6 +206,7 @@ class AppState extends ChangeNotifier {
         'lang': lang,
         'country': country,
         'exam': currentExam,
+        if (masterExamId != null) 'mx': masterExamId,
         'mcqLang': mcqLang,
         'qf': qFilters.map((k, v) => MapEntry(k, v.toJson())),
         'sf': studyFinder,
@@ -379,6 +391,21 @@ class AppState extends ChangeNotifier {
     currentExam = e;
     save();
     _preloadEssentials([e]);
+  }
+
+  /// मास्टर बैंक की परीक्षा: सिपाही-ऐप में हमेशा सिपाही; वरना चुनी हुई, नहीं तो पुरानी परीक्षा (ID एक जैसी)
+  String get masterExam => Flavor.lockedExam ?? masterExamId ?? exam;
+
+  /// मास्टर बैंक में परीक्षा चुनना। पुराने पैक वाली परीक्षा (सिपाही, दरोगा, NTPC, SSC GD, अग्निवीर) हो तो पूरा ऐप उसी पर।
+  void setMasterExam(String id) {
+    if (Flavor.lockedExam != null) return;
+    masterExamId = id;
+    if (appExams.contains(id) && id != exam) {
+      if (!profile.exams.contains(id)) profile.exams = [...profile.exams, id];
+      setExam(id);
+      return;
+    }
+    save();
   }
 
   /// OP Essentials (छोटे gz) पहले से — सिक्के-hub/मिशन तुरंत "तैयार" दिखें

@@ -2,6 +2,7 @@
 // blur 14 + 80% पारदर्शी गहरा पैनल + सुनहरी बारीक किनार; "हल्के इफ़ेक्ट" में blur नहीं, ठोस 96% पैनल।
 import 'package:material_ui/material_ui.dart';
 
+import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
 import 'coach_marks.dart';
@@ -78,6 +79,8 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.menu_book_rounded, C.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), sub: s.t('t7_dr_notes_s'), onTap: () => study(0)),
       _Item(Icons.bolt_rounded, C.ol, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), sub: s.t('t7_dr_ol_s'), onTap: () => study(1)),
       _Item(Icons.task_alt_rounded, C.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), sub: s.t('t7_dr_mcq_s'), onTap: () => study(2)),
+      _Item(Icons.account_tree_rounded, C.gold, st.s.t('mb_entry_title'),
+          key: const ValueKey('dr_master'), sub: st.s.t('mb_entry_sub'), onTap: () => go(const MasterHomeScreen())),
       _Item(Icons.newspaper_rounded, C.ca, s.t('dr_ca_all'),
           key: const ValueKey('dr_ca'), badge: st.feeds.ca != null ? s.t('dr_new') : null, onTap: () => go(const CurrentAffairsScreen())),
     ];

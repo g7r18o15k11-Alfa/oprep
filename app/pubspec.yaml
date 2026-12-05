@@ -1,7 +1,7 @@
 name: oprep
 description: "OPrep — exam preparation app by ALFA Academy."
 publish_to: 'none'
-version: 0.3.8+17
+version: 0.4.0+18
 
 environment:
   sdk: ^3.14.0
@@ -151,6 +151,27 @@ flutter:
     - path: assets/content/sscgd/q/reasoning/
       flavors: [oprep]
     # END content assets
+    # BEGIN master assets (tools/master_pack/build.py लिखता है)
+    - assets/master/
+    - assets/master/exams/
+    - assets/master/subjects/ART/
+    - assets/master/subjects/BHR/
+    - assets/master/subjects/BIO/
+    - assets/master/subjects/CA/
+    - assets/master/subjects/CHE/
+    - assets/master/subjects/ECO/
+    - assets/master/subjects/ENG/
+    - assets/master/subjects/ENV/
+    - assets/master/subjects/GEO/
+    - assets/master/subjects/HIN/
+    - assets/master/subjects/LAW/
+    - assets/master/subjects/MAT/
+    - assets/master/subjects/PHY/
+    - assets/master/subjects/POL/
+    - assets/master/subjects/REA/
+    - assets/master/subjects/SGK/
+    - assets/master/subjects/STC/
+    # END master assets
   fonts:
     - family: Mukta
       fonts:

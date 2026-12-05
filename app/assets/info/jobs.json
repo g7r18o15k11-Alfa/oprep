@@ -2004,74 +2004,159 @@
    "id": "agniveer",
    "exam": "agniveer",
    "name": [
-    "सेना अग्निवीर (GD)",
-    "Army Agniveer (GD)"
+    "सेना अग्निवीर (GD और अन्य श्रेणियाँ)",
+    "Army Agniveer (GD and other categories)"
    ],
    "body": [
-    "भारतीय सेना — अपने क्षेत्र का सेना भर्ती कार्यालय (ARO)",
-    "Indian Army — the Army Recruiting Office (ARO) of your area"
+    "भारतीय सेना — बिहार में मुख्यालय भर्ती ज़ोन (बिहार और झारखंड), दानापुर और उसके सेना भर्ती कार्यालय (ARO)",
+    "Indian Army — in Bihar, HQ Recruiting Zone (Bihar and Jharkhand), Danapur and its Army Recruiting Offices (ARO)"
    ],
    "notice": [
-    "अग्निवीर भर्ती वर्ष 2027 की अधिसूचना (ARO-वार)",
-    "Agniveer notification, Recruiting Year 2027 (per ARO)"
+    "ARO कटिहार और RO (मुख्यालय) दानापुर की अग्निवीर अधिसूचना — भर्ती वर्ष 2027",
+    "Agniveer notification of ARO Katihar and RO (HQ) Danapur — Recruiting Year 2027"
    ],
    "site": "https://joinindianarmy.nic.in",
-   "pdf": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
-   "checked": "2026-12-01",
+   "pdf": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf",
+   "checked": "2026-12-05",
    "sections": [
     {
      "id": "status",
      "rows": [
       {
        "v": [
-        "ऑनलाइन पंजीकरण 13.02.2026 से 01.04.2026 तक हुआ था। ऑनलाइन परीक्षा (CEE) जून 2026 में प्रस्तावित थी।",
-        "Online registration ran from 13.02.2026 to 01.04.2026. The online exam (CEE) was planned for June 2026."
+        "भर्ती वर्ष 2027 (प्रशिक्षण 2027 में शुरू)। बिहार के ARO की अधिसूचनाएँ इसी वर्ष की हैं।",
+        "Recruiting Year 2027 (training starts in 2027). The Bihar ARO notifications are for this year."
        ],
        "l": [
-        "भर्ती वर्ष 2027",
-        "Recruiting Year 2027"
+        "अभी की भर्ती",
+        "Current cycle"
        ]
       },
       {
        "v": [
-        "यहाँ दी गई अधिसूचना ARO सिकंदराबाद की है (सामान्य नियम हर ARO में एक जैसे)। बिहार के ARO की अपनी अधिसूचना joinindianarmy.nic.in पर आती है।",
-        "The notification here is of ARO Secunderabad (general rules are the same in every ARO). Bihar's AROs publish their own on joinindianarmy.nic.in."
+        "13.02.2026 से 01.04.2026 तक (अधिसूचना में लिखी तिथियाँ)।",
+        "13.02.2026 to 01.04.2026 (dates printed in the notification)."
        ],
        "l": [
-        "यह अधिसूचना",
-        "This notification"
+        "ऑनलाइन पंजीकरण",
+        "Online registration"
        ]
       },
       {
        "v": [
-        "1 दिसंबर 2026 तक भर्ती वर्ष 2028 की अधिसूचना नहीं मिली।",
-        "As of 1 December 2026, the notification for Recruiting Year 2028 was not found."
+        "अधिसूचना में 01 से 15 जून 2026 (संभावित) लिखा था।",
+        "The notification gave 01 to 15 June 2026 (tentative)."
        ],
        "l": [
-        "अगला वर्ष",
-        "Next year"
+        "ऑनलाइन परीक्षा (CEE)",
+        "Online exam (CEE)"
        ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf"
+    },
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "GD और ट्रेड्समैन 10वीं: 01, 02, 03, 04, 05 और 08 जून 2026 (टेक्निकल भी 03 से 08 जून)। शेष श्रेणियाँ — GD, ट्रेड्समैन 8वीं, महिला मिलिट्री पुलिस, क्लर्क/SKT: 09, 10 और 12 जून 2026।",
+        "GD and Tradesman 10th: 01, 02, 03, 04, 05 and 08 June 2026 (Technical also 03 to 08 June). Remaining — GD, Tradesman 8th, Women Military Police, Clerk/SKT: 09, 10 and 12 June 2026."
+       ],
+       "l": [
+        "CEE की तय तिथियाँ",
+        "Final CEE dates"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/cee-result.htm"
+    },
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "PIB (सेना भर्ती कार्यालय रायपुर) के अनुसार 01–12 जून 2026 की CEE का परिणाम 12.07.2026 को घोषित हुआ।",
+        "As per PIB (Army Recruiting Office Raipur), the result of the 01–12 June 2026 CEE was declared on 12.07.2026."
+       ],
+       "l": [
+        "CEE परिणाम",
+        "CEE result"
+       ]
+      },
+      {
+       "v": [
+        "CEE में चुने गए अभ्यर्थियों की रैली हर ARO अपने कार्यक्रम से करता है; तिथि और स्थान एडमिट कार्ड में आते हैं। 5 दिसंबर 2026 तक बिहार के ARO की रैली-तिथियाँ किसी सरकारी स्रोत पर नहीं मिलीं।",
+        "Each ARO holds the rally for CEE-qualified candidates on its own schedule; date and venue come on the admit card. As of 5 December 2026, rally dates of the Bihar AROs were not found on any official source."
+       ],
+       "l": [
+        "भर्ती रैली",
+        "Recruitment rally"
+       ]
+      }
+     ],
+     "src": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2284249"
+    },
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "अधिसूचना फ़रवरी · पंजीकरण फ़रवरी–मार्च · CEE मई–जून · CEE परिणाम जून–जुलाई · पहले चरण की रैलियाँ अगस्त–अक्टूबर · दूसरे चरण की रैलियाँ नवंबर–अप्रैल (सेना के अनुसार ये समय बदल सकते हैं)।",
+        "Notification Feb · registration Feb–Mar · CEE May–Jun · CEE result Jun–Jul · first-phase rallies Aug–Oct · second-phase rallies Nov–Apr (the Army says these may change)."
+       ],
+       "l": [
+        "सेना का सामान्य कार्यक्रम",
+        "Army's usual timeline"
+       ]
+      },
+      {
+       "v": [
+        "5 दिसंबर 2026 तक भर्ती वर्ष 2028 की अधिसूचना joinindianarmy.nic.in पर नहीं मिली। सामान्य कार्यक्रम के अनुसार यह फ़रवरी में आती है।",
+        "As of 5 December 2026, the Recruiting Year 2028 notification was not found on joinindianarmy.nic.in. By the usual timeline it comes in February."
+       ],
+       "l": [
+        "अगला वर्ष (2028)",
+        "Next year (2028)"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/Images/pdf/Amdt_e_Book_Agniveer_and_Recruitment_Process_11_FEB_2026.pdf"
+    },
+    {
+     "id": "status",
+     "rows": [
+      {
+       "v": [
+        "समाचार-स्रोत के अनुसार पंजीकरण की अंतिम तिथि 10.04.2026 तक बढ़ाई गई थी — सेना की सूचना से पुष्टि नहीं हुई।",
+        "As per a news source, the last date of registration was extended to 10.04.2026 — not confirmed from an Army notice."
+       ],
+       "l": [
+        "पंजीकरण की बढ़ी तिथि",
+        "Extended registration date"
+       ]
+      }
+     ],
+     "src": "https://www.newspointapp.com/english/education/indian-army-agniveer-recruitment-2026-cee-registration-deadline-extended-to-april-10-check-details-and-direct-link-here-toi/articleshow/14504820b36869ac95935fb8a983d620ae875b4c",
+     "sec": true
     },
     {
      "id": "posts",
      "rows": [
       {
        "v": [
-        "अग्निवीर (जनरल ड्यूटी) — 4 वर्ष की सेवा, अग्निपथ योजना के अंतर्गत।",
-        "Agniveer (General Duty) — 4 years of service under the Agnipath scheme."
+        "अग्निवीर जनरल ड्यूटी (GD) · अग्निवीर टेक्निकल · अग्निवीर क्लर्क/स्टोर कीपर टेक्निकल (SKT) · अग्निवीर ट्रेड्समैन 10वीं पास · अग्निवीर ट्रेड्समैन 8वीं पास · अग्निवीर GD (महिला मिलिट्री पुलिस)।",
+        "Agniveer General Duty (GD) · Agniveer Technical · Agniveer Clerk/Store Keeper Technical (SKT) · Agniveer Tradesman 10th pass · Agniveer Tradesman 8th pass · Agniveer GD (Women Military Police)."
        ],
        "l": [
-        "पद",
-        "Post"
+        "श्रेणियाँ",
+        "Categories"
        ]
       },
       {
        "v": [
-        "अधिसूचना में पदों की संख्या नहीं दी जाती — रिक्तियों के अनुसार चयन होता है।",
-        "The notification does not give a number of posts — selection is as per vacancies."
+        "अधिसूचना में पदों की संख्या नहीं दी जाती — रिक्तियों के अनुपात में CEE का कट-ऑफ़ लगाकर चयन होता है।",
+        "The notification gives no number of posts — candidates are shortlisted by a CEE cut-off in proportion to vacancies."
        ],
        "l": [
         "पदों की संख्या",
@@ -2080,16 +2165,112 @@
       },
       {
        "v": [
-        "टेक्निकल, क्लर्क/स्टोर कीपर, ट्रेड्समैन भी हैं; अधिकतम दो श्रेणियाँ चुन सकते हैं।",
-        "Technical, Clerk/Store Keeper and Tradesman also exist; you can choose up to two categories."
+        "अधिकतम दो अग्निवीर श्रेणियाँ चुन सकते हैं — दोनों का अलग फ़ॉर्म और अलग CEE, पर रैली और मेडिकल एक ही बार।",
+        "You may choose up to two Agniveer categories — separate form and separate CEE for each, but only one rally and medical."
        ],
        "l": [
-        "दूसरी श्रेणियाँ",
-        "Other categories"
+        "दो श्रेणियाँ",
+        "Two categories"
+       ]
+      },
+      {
+       "v": [
+        "आवेदन में ट्रेड की वरीयता भरनी होती है: 10वीं में अधिकतम 9 और 8वीं में अधिकतम 2 ट्रेड।",
+        "Trade preferences are filled in the application: up to 9 trades for 10th pass and up to 2 for 8th pass."
+       ],
+       "l": [
+        "ट्रेड्समैन के ट्रेड",
+        "Tradesman trades"
        ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
+    },
+    {
+     "id": "posts",
+     "rows": [
+      {
+       "v": [
+        "4 वर्ष, सेना अधिनियम 1950 के अंतर्गत; अग्निवीर सेना की अलग रैंक है।",
+        "4 years under the Army Act 1950; Agniveer is a separate rank."
+       ],
+       "l": [
+        "सेवा",
+        "Service"
+       ]
+      },
+      {
+       "v": [
+        "₹30,000 · ₹33,000 · ₹36,500 · ₹40,000",
+        "₹30,000 · ₹33,000 · ₹36,500 · ₹40,000"
+       ],
+       "l": [
+        "मासिक पैकेज (वर्ष 1 · 2 · 3 · 4)",
+        "Monthly package (year 1 · 2 · 3 · 4)"
+       ]
+      },
+      {
+       "v": [
+        "₹21,000 · ₹23,100 · ₹25,550 · ₹28,000",
+        "₹21,000 · ₹23,100 · ₹25,550 · ₹28,000"
+       ],
+       "l": [
+        "हाथ में (70%)",
+        "In hand (70%)"
+       ]
+      },
+      {
+       "v": [
+        "₹9,000 · ₹9,900 · ₹10,950 · ₹12,000 — इतना ही हर महीने सरकार भी जमा करती है।",
+        "₹9,000 · ₹9,900 · ₹10,950 · ₹12,000 — the Government adds the same amount every month."
+       ],
+       "l": [
+        "कॉर्पस फ़ंड में कटौती (30%)",
+        "To corpus fund (30%)"
+       ]
+      },
+      {
+       "v": [
+        "4 वर्ष में अग्निवीर का ₹5.02 लाख + सरकार का ₹5.02 लाख = लगभग ₹10.04 लाख (ब्याज अलग), सेवा पूरी होने पर एक बार।",
+        "Over 4 years: ₹5.02 lakh from the Agniveer + ₹5.02 lakh from the Government = about ₹10.04 lakh (interest extra), paid once at the end."
+       ],
+       "l": [
+        "सेवा निधि",
+        "Seva Nidhi"
+       ]
+      },
+      {
+       "v": [
+        "जोखिम और कठिनाई भत्ता (जहाँ लागू), वर्दी और यात्रा भत्ता; सैनिक अस्पताल और CSD; हर वर्ष 30 दिन की छुट्टी।",
+        "Risk and hardship allowance (where applicable), dress and travel allowance; service hospitals and CSD; 30 days annual leave."
+       ],
+       "l": [
+        "भत्ते और सुविधाएँ",
+        "Allowances and facilities"
+       ]
+      },
+      {
+       "v": [
+        "सेवा के दौरान ₹48 लाख का बीमा (अग्निवीर को कोई अंशदान नहीं)।",
+        "₹48 lakh life insurance during service (no contribution by the Agniveer)."
+       ],
+       "l": [
+        "बीमा",
+        "Insurance"
+       ]
+      },
+      {
+       "v": [
+        "हर बैच के अधिकतम 25% अग्निवीर स्थायी सेवा (नियमित कैडर) में लिए जाते हैं — सेना के निर्णय से। ग्रेच्युटी या पेंशन नहीं, भूतपूर्व सैनिक का दर्जा नहीं; स्किल सर्टिफ़िकेट मिलता है।",
+        "Up to 25% of each batch are taken into the regular cadre — at the Army's discretion. No gratuity or pension, no ex-serviceman status; a skill certificate is given."
+       ],
+       "l": [
+        "4 वर्ष के बाद",
+        "After 4 years"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
     },
     {
      "id": "age",
@@ -2100,14 +2281,24 @@
         "17½ to 22 years — born between 01.07.2005 and 01.07.2009 (both dates included)."
        ],
        "l": [
-        "सभी के लिए",
-        "For all"
+        "सभी श्रेणियाँ",
+        "All categories"
+       ]
+      },
+      {
+       "v": [
+        "न्यूनतम आयु 01 जनवरी 2027 को और अधिकतम आयु 01 जुलाई 2027 को देखी जाती है।",
+        "Minimum age is seen on 01 January 2027 and maximum age on 01 July 2027."
+       ],
+       "l": [
+        "किस तिथि से गिनें",
+        "Counted on"
        ]
       },
       {
        "v": [
         "अधिसूचना में जाति के अनुसार आयु-छूट का उल्लेख नहीं है।",
-        "The notification does not mention any caste-based age relaxation."
+        "The notification mentions no caste-based age relaxation."
        ],
        "l": [
         "श्रेणी की छूट",
@@ -2115,27 +2306,113 @@
        ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
+    },
+    {
+     "id": "age",
+     "rows": [
+      {
+       "v": [
+        "वही 17½ से 22 वर्ष; केवल सेवा में दिवंगत रक्षाकर्मी की विधवा को 30 वर्ष तक (प्रशिक्षण में आने की तिथि पर)।",
+        "Same 17½ to 22 years; only widows of defence personnel who died in harness get up to 30 years (on date of joining training)."
+       ],
+       "l": [
+        "महिला मिलिट्री पुलिस",
+        "Women Military Police"
+       ]
+      }
+     ],
+     "src": "https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf"
     },
     {
      "id": "education",
      "rows": [
       {
        "v": [
-        "10वीं पास — पाँच मुख्य विषयों में कुल 45% और हर विषय में कम से कम 33% अंक।",
-        "10th pass — 45% overall in five main subjects and at least 33% in each."
+        "10वीं पास — पाँच मुख्य विषयों में कुल 45% और हर विषय में कम से कम 33%। ग्रेड वाले बोर्ड में उतने ही ग्रेड। LMV/HMV ड्राइविंग लाइसेंस वालों को ड्राइवर के लिए वरीयता।",
+        "10th pass — 45% aggregate in five main subjects and at least 33% in each. Equivalent grades for grading boards. LMV/HMV licence holders get preference for driver needs."
+       ],
+       "l": [
+        "GD",
+        "GD"
+       ]
+      },
+      {
+       "v": [
+        "12वीं विज्ञान (भौतिकी, गणित, अंग्रेज़ी) कुल 50% के साथ; या 12वीं विज्ञान (भौतिकी, गणित, अंग्रेज़ी) + 1 वर्ष का ITI (NSQF लेवल 4 या ऊपर); या भौतिकी-गणित के साथ 2 वर्ष का व्यावसायिक कोर्स 50% से; या 10वीं 50% (अंग्रेज़ी, गणित, विज्ञान में 40%) + तय ट्रेड में 2 वर्ष का ITI या 2/3 वर्ष का डिप्लोमा।",
+        "12th Science (Physics, Maths, English) with 50% aggregate; or 12th Science (Physics, Maths, English) + 1-year ITI (NSQF level 4 or above); or 2-year vocational course with Physics and Maths at 50%; or 10th with 50% (40% in English, Maths, Science) + 2-year ITI or 2/3-year diploma in listed trades."
+       ],
+       "l": [
+        "टेक्निकल",
+        "Technical"
+       ]
+      },
+      {
+       "v": [
+        "12वीं किसी भी संकाय से — कुल 60% और हर विषय में 50%; 12वीं में अंग्रेज़ी और गणित/लेखा/बुक-कीपिंग में 50% अनिवार्य।",
+        "12th in any stream — 60% aggregate and 50% in each subject; 50% in English and Maths/Accounts/Book-keeping in 12th is mandatory."
+       ],
+       "l": [
+        "क्लर्क / SKT",
+        "Clerk / SKT"
+       ]
+      },
+      {
+       "v": [
+        "साधारण 10वीं पास — कुल प्रतिशत की शर्त नहीं, पर पाँच मुख्य विषयों में 33%।",
+        "Simple 10th pass — no aggregate condition, but 33% in five main subjects."
+       ],
+       "l": [
+        "ट्रेड्समैन 10वीं",
+        "Tradesman 10th"
+       ]
+      },
+      {
+       "v": [
+        "साधारण 8वीं पास — कुल प्रतिशत की शर्त नहीं, पर पाँच मुख्य विषयों में 33%।",
+        "Simple 8th pass — no aggregate condition, but 33% in five main subjects."
+       ],
+       "l": [
+        "ट्रेड्समैन 8वीं",
+        "Tradesman 8th"
+       ]
+      },
+      {
+       "v": [
+        "10वीं/12वीं/ITI का परिणाम आने वाले भी आवेदन कर सकते हैं; रैली (दूसरे चरण) में मूल अंक-पत्र दिखाना होगा।",
+        "Those awaiting 10th/12th/ITI results can apply; the original marksheet must be shown at the rally (Phase II)."
+       ],
+       "l": [
+        "परिणाम की प्रतीक्षा",
+        "Awaiting result"
        ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
+    },
+    {
+     "id": "education",
+     "rows": [
+      {
+       "v": [
+        "GD जैसा: 10वीं पास, कुल 45% और हर विषय में 33%।",
+        "Same as GD: 10th pass, 45% aggregate and 33% in each subject."
+       ],
+       "l": [
+        "महिला मिलिट्री पुलिस",
+        "Women Military Police"
+       ]
+      }
+     ],
+     "src": "https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf"
     },
     {
      "id": "domicile",
      "rows": [
       {
        "v": [
-        "केवल अविवाहित पुरुष। 4 वर्ष की सेवा में विवाह नहीं कर सकते।",
-        "Only unmarried men. You cannot marry during the 4 years of service."
+        "पुरुष श्रेणियों में केवल अविवाहित पुरुष। 4 वर्ष की सेवा में विवाह करने पर सेवा से मुक्त कर दिया जाता है।",
+        "Male categories: only unmarried men. Marrying during the 4 years leads to release from service."
        ],
        "l": [
         "कौन",
@@ -2144,148 +2421,374 @@
       },
       {
        "v": [
-        "अपने जिले के ARO-क्षेत्र से ही आवेदन करें।",
-        "Apply only through the ARO area of your district."
+        "अपने ज़िले के ARO की अधिसूचना से ही आवेदन; डोमिसाइल/निवास प्रमाण-पत्र ऑनलाइन बना, सरकारी साइट पर जाँचने योग्य होना चाहिए (तत्काल वाला मान्य नहीं)।",
+        "Apply only through your district's ARO; the domicile certificate must be online-generated and verifiable on a government site (tatkal not accepted)."
        ],
        "l": [
-        "निवास",
-        "Domicile"
-       ]
-      }
-     ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
-    },
-    {
-     "id": "physical",
-     "rows": [
-      {
-       "v": [
-        "ऊँचाई 169 से.मी. · सीना 77 से.मी. (5 से.मी. फुलाव) · भार 50 कि.ग्रा.",
-        "Height 169 cm · chest 77 cm (5 cm expansion) · weight 50 kg"
-       ],
-       "l": [
-        "बिहार (पूर्वी मैदान)",
-        "Bihar (Eastern Plains)"
-       ]
-      }
-     ],
-     "src": "https://www.ssbcrack.com/2023/07/indian-army-minimum-height-chest-and-weight-for-soldiers.html",
-     "sec": true
-    },
-    {
-     "id": "physical",
-     "rows": [
-      {
-       "v": [
-        "ऊँचाई के अनुसार भार (BMI चार्ट) — सभी श्रेणियों के लिए एक जैसा।",
-        "Weight as per height (BMI chart) — same for all categories."
-       ],
-       "l": [
-        "भार",
-        "Weight"
+        "अपने ARO से ही",
+        "Only your own ARO"
        ]
       },
       {
        "v": [
-        "उत्कृष्ट खिलाड़ी: ऊँचाई 2 से.मी., सीना 3 से.मी., भार 5 कि.ग्रा. कम चल सकता है।",
+        "पटना, भोजपुर, बक्सर, सीवान, सारण, वैशाली, गोपालगंज",
+        "Patna, Bhojpur, Buxar, Siwan, Saran, Vaishali, Gopalganj"
+       ],
+       "l": [
+        "RO (मुख्यालय) दानापुर",
+        "RO (HQ) Danapur"
+       ]
+      },
+      {
+       "v": [
+        "धार्मिक टैटू केवल अग्रबाहु के अंदरूनी भाग (कोहनी से कलाई) और हथेली के पीछे; जनजातीय अभ्यर्थियों को उनकी परंपरा के अनुसार छूट (प्रमाण-पत्र के साथ)।",
+        "Religious tattoos only on the inner forearm (elbow to wrist) and back of the hand; tribal candidates exempt as per custom (with certificates)."
+       ],
+       "l": [
+        "टैटू",
+        "Tattoo"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "अररिया, बाँका, बेगूसराय, भागलपुर, कटिहार, खगड़िया, किशनगंज, मधेपुरा, मुंगेर, पूर्णिया, सहरसा, सुपौल",
+        "Araria, Banka, Begusarai, Bhagalpur, Katihar, Khagaria, Kishanganj, Madhepura, Munger, Purnea, Saharsa, Supaul"
+       ],
+       "l": [
+        "ARO कटिहार",
+        "ARO Katihar"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "अरवल, औरंगाबाद, गया, जमुई, जहानाबाद, कैमूर (भभुआ), लखीसराय, नालंदा, नवादा, रोहतास, शेखपुरा (भर्ती वर्ष 2025-26 की अधिसूचना से; 2027 की प्रति ऑनलाइन नहीं मिली)",
+        "Arwal, Aurangabad, Gaya, Jamui, Jehanabad, Kaimur (Bhabua), Lakhisarai, Nalanda, Nawada, Rohtas, Sheikhpura (from the 2025-26 notification; the 2027 copy was not found online)"
+       ],
+       "l": [
+        "ARO गया",
+        "ARO Gaya"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/Rally_notification_ARO_Gaya_2025-26.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "मुज़फ़्फ़रपुर, पश्चिम चंपारण, पूर्वी चंपारण, सीतामढ़ी, शिवहर, मधुबनी, दरभंगा, समस्तीपुर (भर्ती वर्ष 2025-26 की अधिसूचना से; 2027 की प्रति ऑनलाइन नहीं मिली)",
+        "Muzaffarpur, West Champaran, East Champaran, Sitamarhi, Sheohar, Madhubani, Darbhanga, Samastipur (from the 2025-26 notification; the 2027 copy was not found online)"
+       ],
+       "l": [
+        "ARO मुज़फ़्फ़रपुर",
+        "ARO Muzaffarpur"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/ARO_Muzaffarpur_Recruitment_Notification_for_Agniveer_Male_2025-26.pdf"
+    },
+    {
+     "id": "domicile",
+     "rows": [
+      {
+       "v": [
+        "बिहार और झारखंड की अविवाहित महिलाएँ (एक ही अधिसूचना, ज़ोन मुख्यालय दानापुर)। विधवा, तलाक़शुदा या क़ानूनी रूप से अलग महिलाएँ भी, यदि संतान न हो; सेवा में दिवंगत रक्षाकर्मी की विधवा संतान होने पर भी, यदि पुनर्विवाह न किया हो। सेवा के 4 वर्ष में गर्भधारण नहीं।",
+        "Unmarried women of Bihar and Jharkhand (one notification, Zone HQ Danapur). Also widowed, divorced or legally separated women without children; widows of defence personnel who died in harness even with children, if not remarried. No pregnancy during the 4 years."
+       ],
+       "l": [
+        "महिला मिलिट्री पुलिस",
+        "Women Military Police"
+       ]
+      }
+     ],
+     "src": "https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई 169 से.मी. · सीना 77 से.मी. (+5 से.मी. फुलाव) · भार: JIA वेबसाइट के चार्ट के अनुसार",
+        "Height 169 cm · chest 77 cm (+5 cm expansion) · weight: as per the chart on the JIA website"
+       ],
+       "l": [
+        "GD, टेक्निकल, ट्रेड्समैन 10वीं और 8वीं (बिहार)",
+        "GD, Technical, Tradesman 10th and 8th (Bihar)"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 162 से.मी. · सीना 77 से.मी. (+5 से.मी. फुलाव)",
+        "Height 162 cm · chest 77 cm (+5 cm expansion)"
+       ],
+       "l": [
+        "क्लर्क / SKT (बिहार)",
+        "Clerk / SKT (Bihar)"
+       ]
+      },
+      {
+       "v": [
+        "ऊँचाई 162 से.मी. · भार 48 कि.ग्रा. · सीना 77 से.मी. (+5)। ट्रेड्समैन 10वीं/8वीं के ST को सीने में 1 से.मी. और भार में 2 कि.ग्रा. की और छूट। DM/कलेक्टर का जाति प्रमाण-पत्र ज़रूरी।",
+        "Height 162 cm · weight 48 kg · chest 77 cm (+5). ST in Tradesman 10th/8th get 1 cm more on chest and 2 kg on weight. Caste certificate from DM/Collector needed."
+       ],
+       "l": [
+        "ST/आदिवासी (सभी श्रेणी)",
+        "ST/Adivasi (all categories)"
+       ]
+      },
+      {
+       "v": [
+        "उत्कृष्ट खिलाड़ियों को ऊँचाई 2 से.मी., सीना 3 से.मी. और भार 5 कि.ग्रा. की छूट।",
         "Outstanding sportspersons: 2 cm height, 3 cm chest and 5 kg weight relaxation."
        ],
        "l": [
-        "खिलाड़ियों को छूट",
-        "Relaxation for sportspersons"
+        "खिलाड़ी",
+        "Sportspersons"
+       ]
+      },
+      {
+       "v": [
+        "ये माप RO (मुख्यालय) दानापुर और ARO कटिहार की 2027 अधिसूचनाओं में एक जैसे हैं; ARO गया और मुज़फ़्फ़रपुर की 2025-26 अधिसूचनाओं में भी यही थे।",
+        "These are identical in the 2027 notifications of RO (HQ) Danapur and ARO Katihar; the 2025-26 notifications of ARO Gaya and Muzaffarpur had the same."
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई और आयु के अनुसार भार का चार्ट (BMI पर आधारित) सभी श्रेणियों के लिए एक जैसा है। उदाहरण: 169 से.मी. पर न्यूनतम 51.4 कि.ग्रा.; 162 से.मी. पर 47.2 कि.ग्रा.।",
+        "The weight-for-height-and-age chart (BMI based) is the same for all categories. Example: at 169 cm minimum 51.4 kg; at 162 cm 47.2 kg."
+       ],
+       "l": [
+        "भार चार्ट",
+        "Weight chart"
+       ]
+      },
+      {
+       "v": [
+        "PMT में कम/ज़्यादा भार वाले आगे की जाँच में जाते हैं; सेना का मेडिकल दल फिर भार देखता है और अयोग्य को 21 दिन में दोबारा मेडिकल का मौका मिलता है।",
+        "Under/overweight candidates at PMT continue; the Army medical team re-checks weight and unfit candidates get 21 days for a review medical."
        ]
       }
      ],
      "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+    },
+    {
+     "id": "physical",
+     "rows": [
+      {
+       "v": [
+        "ऊँचाई 162 से.मी. · भार ऊँचाई और आयु के अनुपात में · सीना 5 से.मी. फुला सकें। बिहार-झारखंड की मान्य जनजाति और गोरखा को ऊँचाई में 4 से.मी. छूट; सेवा में दिवंगत रक्षाकर्मी की विधवा को 2 से.मी./2 कि.ग्रा.; खिलाड़ी को 2 से.मी./5 कि.ग्रा.।",
+        "Height 162 cm · weight in proportion to height and age · able to expand chest 5 cm. Recognised tribals and Gorkhas of Bihar-Jharkhand get 4 cm height relaxation; widows of defence personnel 2 cm/2 kg; sportswomen 2 cm/5 kg."
+       ],
+       "l": [
+        "महिला मिलिट्री पुलिस (बिहार-झारखंड)",
+        "Women Military Police (Bihar-Jharkhand)"
+       ]
+      }
+     ],
+     "src": "https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf"
     },
     {
      "id": "selection",
      "rows": [
       {
        "v": [
-        "चरण 1: ऑनलाइन पंजीकरण और ऑनलाइन लिखित परीक्षा (CEE)।",
-        "Phase 1: online registration and online written exam (CEE)."
+        "चरण 1: ऑनलाइन कंप्यूटर आधारित परीक्षा (CEE)। रिक्तियों के अनुपात में कट-ऑफ़ लगाकर चुने गए रोल नंबर JIA वेबसाइट पर आते हैं।",
+        "Phase 1: online computer-based exam (CEE). Roll numbers shortlisted by a cut-off in proportion to vacancies are published on the JIA website."
        ]
       },
       {
        "v": [
-        "चरण 2: भर्ती रैली — फ़िज़िकल टेस्ट, शारीरिक माप, फिर चिकित्सा जाँच।",
-        "Phase 2: recruitment rally — physical test, physical measurement, then medical test."
+        "चरण 2 (रैली): फ़िज़िकल फ़िटनेस टेस्ट (PFT) → शारीरिक माप (PMT) → अनुकूलन परीक्षा (Adaptability Test) → मेडिकल। हर चरण में पास होना ज़रूरी।",
+        "Phase 2 (rally): Physical Fitness Test (PFT) → Physical Measurement Test (PMT) → Adaptability Test → medical. Each must be passed."
        ]
       },
       {
        "v": [
-        "अंतिम सूची: CEE + फ़िज़िकल टेस्ट + बोनस अंक (NCC, खिलाड़ी आदि)।",
-        "Final list: CEE + physical test + bonus marks (NCC, sports etc.)."
-       ]
-      }
-     ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
-    },
-    {
-     "id": "written",
-     "rows": [
-      {
-       "v": [
-        "ऑनलाइन वस्तुनिष्ठ परीक्षा (CEE); श्रेणी के अनुसार 50 प्रश्न 1 घंटे में या 100 प्रश्न 2 घंटे में। 13 भाषाओं में।",
-        "Online objective exam (CEE); by category, 50 questions in 1 hour or 100 in 2 hours. In 13 languages."
-       ],
-       "l": [
-        "परीक्षा",
-        "Exam"
+        "अंतिम मेधा सूची: CEE (normalised) + PFT के अंक + बोनस अंक। अधिसूचना में हर श्रेणी के कुल अधिकतम अंक 200 लिखे हैं (GD: CEE 100 + PFT 100)। टेक्निकल और क्लर्क/SKT में PFT केवल पास करना है।",
+        "Final merit: CEE (normalised) + PFT marks + bonus marks. The notification gives 200 as total maximum for each category (GD: CEE 100 + PFT 100). For Technical and Clerk/SKT the PFT is qualifying only."
        ]
       },
       {
        "v": [
-        "NCC A 5 · B 10 · C 20 · खिलाड़ी 5 से 20 — GD में अधिकतम 25।",
-        "NCC A 5 · B 10 · C 20 · sports 5 to 20 — at most 25 in GD."
+        "NCC A 5 · B 10 · C 20 (क्लर्क/टेक/ट्रेड्समैन में 15) · C + गणतंत्र दिवस परेड 25 (अन्य में 20) · सैनिक/पूर्व सैनिक का पुत्र 20 · खिलाड़ी 5 से 20 · क्लर्क में NIELIT \"O\" लेवल 15 · टेक्निकल में ITI/डिप्लोमा 20 से 50। अधिकतम 25 (टेक्निकल में 50)।",
+        "NCC A 5 · B 10 · C 20 (15 in Clerk/Tech/Tradesman) · C + Republic Day Parade 25 (20 in others) · son of serving/ex-soldier 20 · sports 5 to 20 · NIELIT \"O\" level 15 in Clerk · ITI/diploma 20 to 50 in Technical. Maximum 25 (50 in Technical)."
        ],
        "l": [
         "बोनस अंक",
         "Bonus marks"
        ]
+      },
+      {
+       "v": [
+        "रैली स्थल पर सेना का मेडिकल। अयोग्य घोषित होने पर 21 दिन में सैन्य अस्पताल में पुनः जाँच; उसके बाद अपील नहीं। कॉन्टैक्ट लेंस नहीं; रैली और भेजे जाने के बीच 270 दिन बीतें तो दोबारा मेडिकल।",
+        "Army medical at the rally site. If declared unfit, review at a military hospital within 21 days; no appeal after that. No contact lenses; re-medical if 270 days pass between rally and despatch."
+       ],
+       "l": [
+        "मेडिकल",
+        "Medical"
+       ]
+      },
+      {
+       "v": [
+        "एडमिट कार्ड, 20 फ़ोटो, सभी अंक-पत्र, ऑनलाइन निवास और जाति प्रमाण-पत्र, SP कार्यालय का पुलिस चरित्र प्रमाण-पत्र (6 माह के भीतर), स्कूल और सरपंच चरित्र प्रमाण-पत्र, अविवाहित प्रमाण-पत्र, ₹10 स्टांप पर शपथ-पत्र, आधार और PAN। मुखिया का प्रमाण-पत्र मान्य नहीं।",
+        "Admit card, 20 photos, all marksheets, online domicile and caste certificates, police character certificate from SP office (within 6 months), school and Sarpanch character certificates, unmarried certificate, affidavit on ₹10 stamp paper, Aadhaar and PAN. Mukhiya's certificate not accepted."
+       ],
+       "l": [
+        "दस्तावेज़",
+        "Documents"
+       ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
+    },
+    {
+     "id": "selection",
+     "rows": [
+      {
+       "v": [
+        "PFT और PMT पास करने वालों की; टैबलेट/मोबाइल पर प्रश्नोत्तर, कोई तय सिलेबस नहीं। पास न करने पर आगे की प्रक्रिया बंद। फ़ोन में कम से कम 2 GB डेटा रखें। (2027 की बिहार अधिसूचना में केवल \"स्मार्टफ़ोन केवल अनुकूलन परीक्षा में\" लिखा है; विवरण 2025-26 की बिहार अधिसूचना से।)",
+        "For those who pass PFT and PMT; questions on a tablet/mobile, no fixed syllabus. Failing ends the process. Keep at least 2 GB data on the phone. (The 2027 Bihar notification only says \"smart phone permitted during adaptability test only\"; details from the 2025-26 Bihar notification.)"
+       ],
+       "l": [
+        "अनुकूलन परीक्षा",
+        "Adaptability Test"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/ARO_Muzaffarpur_Recruitment_Notification_for_Agniveer_Male_2025-26.pdf"
     },
     {
      "id": "written",
      "rows": [
       {
        "v": [
-        "सामान्य ज्ञान 15 · सामान्य विज्ञान 15 · गणित 15 · तर्कशक्ति 5 = 50 प्रश्न, 100 अंक",
-        "General Knowledge 15 · General Science 15 · Maths 15 · Reasoning 5 = 50 questions, 100 marks"
+        "50 प्रश्न · 100 अंक (हर प्रश्न 2 अंक): सामान्य ज्ञान 15 · सामान्य विज्ञान 15 · गणित 15 · तर्कशक्ति 5",
+        "50 questions · 100 marks (2 each): General Knowledge 15 · General Science 15 · Maths 15 · Logical Reasoning 5"
        ],
        "l": [
-        "GD के विषय",
-        "GD subjects"
+        "GD, ट्रेड्समैन और महिला MP",
+        "GD, Tradesman and Women MP"
        ]
       },
       {
        "v": [
-        "हर ग़लत उत्तर पर 0.5 अंक कटता है।",
-        "0.5 mark is cut for every wrong answer."
+        "50 प्रश्न · 200 अंक (हर प्रश्न 4 अंक): सामान्य ज्ञान 10 · गणित 15 · भौतिकी 15 · रसायन 10",
+        "50 questions · 200 marks (4 each): General Knowledge 10 · Maths 15 · Physics 15 · Chemistry 10"
+       ],
+       "l": [
+        "टेक्निकल",
+        "Technical"
+       ]
+      },
+      {
+       "v": [
+        "50 प्रश्न · 200 अंक (हर प्रश्न 4 अंक) — भाग 1: सामान्य ज्ञान 5 · सामान्य विज्ञान 5 · गणित 10 · कंप्यूटर 5; भाग 2: सामान्य अंग्रेज़ी 25",
+        "50 questions · 200 marks (4 each) — Part 1: GK 5 · General Science 5 · Maths 10 · Computer 5; Part 2: General English 25"
+       ],
+       "l": [
+        "क्लर्क / SKT",
+        "Clerk / SKT"
+       ]
+      },
+      {
+       "v": [
+        "कोई negative marking नहीं — सही उत्तर पर पूरे अंक, छोड़े प्रश्न पर शून्य (सेना की ई-बुक, पैरा 27)।",
+        "No negative marking — full marks for a right answer, zero for an unattempted one (Army e-Book, para 27)."
        ],
        "l": [
         "ग़लत उत्तर",
         "Wrong answer"
        ]
+      },
+      {
+       "v": [
+        "ई-बुक के मॉडल पेपरों पर 1 घंटा लिखा है।",
+        "The e-Book model papers say 1 hour."
+       ],
+       "l": [
+        "समय",
+        "Time"
+       ]
+      },
+      {
+       "v": [
+        "ई-बुक के मॉडल पेपरों पर \"पास अंक 32\" छपा है; अधिसूचना में CEE का अलग पास-अंक नहीं — रैली के लिए चयन कट-ऑफ़ से।",
+        "The e-Book model papers print \"Pass Marks 32\"; the notification gives no separate CEE pass mark — rally call is by cut-off."
+       ],
+       "l": [
+        "पास अंक",
+        "Pass marks"
+       ]
       }
      ],
-     "src": "https://www.pw.live/defence/exams/indian-army-agniveer-syllabus",
-     "sec": true
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/Images/pdf/Amdt_e_Book_Agniveer_and_Recruitment_Process_11_FEB_2026.pdf"
+    },
+    {
+     "id": "written",
+     "rows": [
+      {
+       "v": [
+        "ऑनलाइन वस्तुनिष्ठ (MCQ), 13 भाषाओं में (हिंदी और अंग्रेज़ी सहित)। अंक कई पालियों के बीच normalise होते हैं। \"Mark for review\" वाले उत्तर भी जाँचे जाते हैं।",
+        "Online objective (MCQ), in 13 languages (including Hindi and English). Marks are normalised across shifts. Answers marked for review are also evaluated."
+       ],
+       "l": [
+        "परीक्षा का तरीका",
+        "Exam mode"
+       ]
+      },
+      {
+       "v": [
+        "CEE के साथ ही अंग्रेज़ी टाइपिंग, 30 शब्द प्रति मिनट अपेक्षित (ई-बुक: 10 मिनट का टेस्ट)। पास करने वाले ही रैली में बुलाए जाते हैं।",
+        "English typing with the CEE, 30 words per minute desirable (e-Book: 10-minute test). Only those who qualify are called to the rally."
+       ],
+       "l": [
+        "क्लर्क का टाइपिंग टेस्ट",
+        "Clerk typing test"
+       ]
+      },
+      {
+       "v": [
+        "आरा, औरंगाबाद, भागलपुर, दरभंगा, गया, मुज़फ़्फ़रपुर, पटना, पूर्णिया — क्लर्क चुनने वाले केवल यही केंद्र चुन सकते हैं।",
+        "Arrah, Aurangabad, Bhagalpur, Darbhanga, Gaya, Muzaffarpur, Patna, Purnea — Clerk applicants can choose only these centres."
+       ],
+       "l": [
+        "बिहार के टाइपिंग केंद्र",
+        "Typing centres in Bihar"
+       ]
+      }
+     ],
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
     },
     {
      "id": "pet",
      "rows": [
       {
        "v": [
-        "5:30 तक 60 · 5:45 तक 48 · 6:00 तक 36 · 6:15 तक 24 अंक",
-        "Up to 5:30 = 60 · 5:45 = 48 · 6:00 = 36 · 6:15 = 24 marks"
+        "5:30 तक 60 · 5:31–5:45 पर 48 · 5:46–6:00 पर 36 · 6:01–6:15 पर 24 अंक",
+        "Up to 5:30 = 60 · 5:31–5:45 = 48 · 5:46–6:00 = 36 · 6:01–6:15 = 24 marks"
        ],
        "l": [
         "1.6 कि.मी. दौड़ (60 अंक)",
-        "1.6 km race (60 marks)"
+        "1.6 km run (60 marks)"
        ]
       },
       {
@@ -2294,14 +2797,14 @@
         "10 = 40 · 9 = 33 · 8 = 27 · 7 = 21 · 6 = 16 marks"
        ],
        "l": [
-        "पुल-अप (40 अंक)",
-        "Pull-ups (40 marks)"
+        "बीम / पुल-अप (40 अंक)",
+        "Beam / pull-ups (40 marks)"
        ]
       },
       {
        "v": [
         "केवल पास होना है।",
-        "Only need to pass."
+        "Qualifying only."
        ],
        "l": [
         "9 फ़ीट गड्ढा और ज़िग-ज़ैग संतुलन",
@@ -2310,40 +2813,112 @@
       },
       {
        "v": [
-        "सेना रैली से पहले दौड़ के समय और अंक बदल सकती है — रैली से पहले joinindianarmy.nic.in देखें।",
-        "The Army may change race timings and marks before the rally — check joinindianarmy.nic.in before the rally."
+        "इन्हें सभी टेस्ट केवल पास करने हैं — PFT के अंक मेधा में नहीं जुड़ते।",
+        "They only need to qualify in all tests — PFT marks are not added to merit."
+       ],
+       "l": [
+        "टेक्निकल और क्लर्क/SKT",
+        "Technical and Clerk/SKT"
+       ]
+      },
+      {
+       "v": [
+        "सेना रैली से पहले दौड़ के समय और अंक बदल सकती है — रैली से पहले JIA वेबसाइट देखें। दौड़ सड़क/कठोर सतह पर भी हो सकती है, दौड़ने वाले जूते पहनकर अभ्यास करें।",
+        "The Army may change run timings and marks before the rally — check the JIA website. The run may be on road/hard surface; practise in running shoes."
        ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf"
+    },
+    {
+     "id": "pet",
+     "rows": [
+      {
+       "v": [
+        "7:30 तक 60 अंक · 7:31–8:00 पर 48 अंक",
+        "Up to 7:30 = 60 marks · 7:31–8:00 = 48 marks"
+       ],
+       "l": [
+        "महिला MP: 1.6 कि.मी. दौड़",
+        "Women MP: 1.6 km run"
+       ]
+      },
+      {
+       "v": [
+        "5 पर 40 · 4 पर 33 · 3 पर 27 · 2 पर 21 · 1 पर 16 अंक",
+        "5 = 40 · 4 = 33 · 3 = 27 · 2 = 21 · 1 = 16 marks"
+       ],
+       "l": [
+        "महिला MP: पुल-अप",
+        "Women MP: pull-ups"
+       ]
+      },
+      {
+       "v": [
+        "केवल पास होना है।",
+        "Qualifying only."
+       ],
+       "l": [
+        "महिला MP: 7 फ़ीट गड्ढा और ज़िग-ज़ैग",
+        "Women MP: 7 ft ditch and zig-zag"
+       ]
+      }
+     ],
+     "src": "https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf"
     },
     {
      "id": "fee",
      "rows": [
       {
        "v": [
-        "₹250 (बैंक शुल्क अलग)",
-        "₹250 (plus bank charges)"
+        "₹250 + बैंक शुल्क (सभी वर्गों के लिए एक जैसा)",
+        "₹250 + bank charges (same for everyone)"
        ],
        "l": [
         "हर श्रेणी पर",
         "Per category"
        ]
+      },
+      {
+       "v": [
+        "HDFC पोर्टल पर — डेबिट/क्रेडिट कार्ड, नेट बैंकिंग या UPI से।",
+        "On the HDFC portal — debit/credit card, net banking or UPI."
+       ],
+       "l": [
+        "भुगतान",
+        "Payment"
+       ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_RO_HQ_DANAPUR_AGNIVEER_MEN_ALL_CAT_RTG_YEAR_2027.pdf"
     },
     {
      "id": "apply",
      "rows": [
       {
        "v": [
-        "joinindianarmy.nic.in पर ऑनलाइन पंजीकरण (अपने ARO के अनुसार), श्रेणी चुनें और ₹250 दें। एडमिट कार्ड और रैली की सूचना भी वहीं मिलती है।",
-        "Register online at joinindianarmy.nic.in (as per your ARO), choose the category and pay ₹250. Admit card and rally details also come there."
+        "joinindianarmy.nic.in पर पंजीकरण (आधार/DigiLocker या मैट्रिक प्रमाण-पत्र से), फिर श्रेणी का आवेदन और ₹250 शुल्क। नाम, माता-पिता का नाम और जन्मतिथि ठीक मैट्रिक प्रमाण-पत्र जैसी भरें।",
+        "Register at joinindianarmy.nic.in (with Aadhaar/DigiLocker or Matric certificate), then apply for the category and pay ₹250. Fill name, parents' names and date of birth exactly as in the Matric certificate."
+       ]
+      },
+      {
+       "v": [
+        "परीक्षा के 5 केंद्र चुनें; ऊँचाई मिलीमीटर तक सही भरें; हाल की फ़ोटो लगाएँ; JIA पर श्रेणी के अनुसार ऑनलाइन अभ्यास-परीक्षा कम से कम एक बार दें।",
+        "Choose 5 exam centres; fill height correct to the millimetre; upload a recent photo; take the category-wise online practice test on JIA at least once."
+       ]
+      },
+      {
+       "v": [
+        "ARO कटिहार: 06452-239035, 9472012232 · RO (मुख्यालय) दानापुर: 9693519322",
+        "ARO Katihar: 06452-239035, 9472012232 · RO (HQ) Danapur: 9693519322"
+       ],
+       "l": [
+        "संपर्क",
+        "Contact"
        ]
       }
      ],
-     "src": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf"
+     "src": "https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf"
     }
    ]
   }

@@ -75,7 +75,12 @@ void main() {
     expect(sip.rows.single.minWeightKg, 48);
     final gd = BodyStandards.forExam(PetExam.sscgd, PetGender.male)!;
     expect(gd.rows.first.heightCm, 170);
-    expect(BodyStandards.forExam(PetExam.agniveer, PetGender.male)!.secondary, isTrue);
+    final agni = BodyStandards.forExam(PetExam.agniveer, PetGender.male)!;
+    expect(agni.secondary, isFalse);
+    expect([for (final r in agni.rows) r.heightCm], [169, 162, 162]);
+    expect(agni.rows.first.minWeightKg, isNull); // JIA ऊँचाई-आयु चार्ट, 50 कि.ग्रा. नहीं
+    expect(agni.rows.last.minWeightKg, 48);
+    expect(BodyStandards.forExam(PetExam.agniveer, PetGender.female)!.rows.single.heightCm, 162);
     expect(BodyStandards.forExam(PetExam.ntpc, PetGender.male), isNull);
   });
 

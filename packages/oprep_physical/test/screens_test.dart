@@ -177,7 +177,7 @@ void main() {
     await _shot(t, 'home_daroga_empty_hi');
   });
 
-  testWidgets('home ntpc + agniveer female (no PET)', (t) async {
+  testWidgets('home ntpc (no PET) + agniveer female (Women MP)', (t) async {
     _phone(t);
     await t.pumpWidget(_app(const PhysicalHome(exam: PetExam.ntpc, gender: PetGender.male, lang: 'hi', showAppBar: true)));
     await _shot(t, 'home_ntpc_hi');

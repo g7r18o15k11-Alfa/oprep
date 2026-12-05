@@ -1,0 +1,4095 @@
+{
+ "bank": "1.2",
+ "built": "2026-12-05",
+ "files": {
+  "exams/agniveer.json.gz": {
+   "bytes": 5712,
+   "sha256": "8a2ee12ef75721da10b15fdf7559f2b224b285e161197a9ae284ccc4752117c2"
+  },
+  "exams/bpsc.json.gz": {
+   "bytes": 5252,
+   "sha256": "458ad911234bee89b873869c9952a01bd15dc81506032316fd8f190030b49438"
+  },
+  "exams/bssc.json.gz": {
+   "bytes": 9263,
+   "sha256": "adf6be61370d93a2ee04578b58df14ee6e53d87304a7dfd0be7229dc851758df"
+  },
+  "exams/capf.json.gz": {
+   "bytes": 5422,
+   "sha256": "bb5651b2567dc347e099bd8800a3fe5b2ffbc3b7daf2a51b05e200cb6ef36360"
+  },
+  "exams/cds.json.gz": {
+   "bytes": 4816,
+   "sha256": "f017cc3f91e658b049763dbc57e4e1fa5dae8e182bb4763e1e284b8b8feff82a"
+  },
+  "exams/daroga.json.gz": {
+   "bytes": 10656,
+   "sha256": "695d5719e55ac873805a6639b68645f73e5e258e36884a348fbb062b1f89a4a5"
+  },
+  "exams/je.json.gz": {
+   "bytes": 7738,
+   "sha256": "88cc1e23921912fc6256d9888abef76cd9c6dca964396870f6a2abf6a45df71f"
+  },
+  "exams/mppsc.json.gz": {
+   "bytes": 5259,
+   "sha256": "c4191bd33c4185fb44c389a0663743facb65cc5422d57c84235442664981d61f"
+  },
+  "exams/nda.json.gz": {
+   "bytes": 4614,
+   "sha256": "d13ad299835d4e02e26e4c6f13963df3c8fd0b4cc7916c365dfec03167d6f74e"
+  },
+  "exams/ntpc.json.gz": {
+   "bytes": 9346,
+   "sha256": "e3cd10bd76bbec6c8c563de2b0b7a51866a24789c8168e5b0544bf69bb61143c"
+  },
+  "exams/rpsc.json.gz": {
+   "bytes": 5261,
+   "sha256": "5f01036f96f83acad6c031524f1fe8069eee4cd6c35606c26f5da38f57737c5e"
+  },
+  "exams/rrb_groupd.json.gz": {
+   "bytes": 7218,
+   "sha256": "809403b01650d06d7250cadb0dacece557621c1f74ccefd45a5a7bf859d3d8ed"
+  },
+  "exams/sipahi.json.gz": {
+   "bytes": 10103,
+   "sha256": "06e65f6b49b72cf1212c5ccb6ffe360a77efc84114e565077bcfe5e359228a00"
+  },
+  "exams/ssc_cgl.json.gz": {
+   "bytes": 10556,
+   "sha256": "8c9241cccf63de3566c4ecc2a5ef1136c640f298ae468340998e42b520390468"
+  },
+  "exams/ssc_chsl.json.gz": {
+   "bytes": 9913,
+   "sha256": "c3261d9a55d4982ce2635d7cd6ec0ba15683c901d4d258d28db985a7eda2e461"
+  },
+  "exams/ssc_cpo.json.gz": {
+   "bytes": 9123,
+   "sha256": "70054c79b1c17310a36253da4fd6cc5b44ad6b584ae9c2ed1cd87fb8e21c5f16"
+  },
+  "exams/ssc_matric.json.gz": {
+   "bytes": 8412,
+   "sha256": "2203971d6fcd64a74e5952bdec54a114f2b95547be478bff7aab9103b48b86af"
+  },
+  "exams/ssc_mts.json.gz": {
+   "bytes": 8968,
+   "sha256": "9c396000097f1c8308fd0bbeaa1f96d126a59f0d957bf34dbe4f30dfa10dda13"
+  },
+  "exams/ssc_other.json.gz": {
+   "bytes": 9182,
+   "sha256": "fa9fa800ad51b5449bcfe49b03e44138957407f3fe1a4cb2aef0c2528eb76644"
+  },
+  "exams/ssc_steno.json.gz": {
+   "bytes": 8056,
+   "sha256": "933415f71f0839a88047aea8afc82b5da11757c94f47098457833d98f23bcbad"
+  },
+  "exams/sscgd.json.gz": {
+   "bytes": 8437,
+   "sha256": "fc9c1998bc08248650d4ad19c1b02e63e42b07e71b16134b976725e81f48f025"
+  },
+  "exams/state_psc.json.gz": {
+   "bytes": 5572,
+   "sha256": "d8064351b619948446f3c01a6919c1e227620d69d2cf30504513765344db2015"
+  },
+  "exams/up_constable.json.gz": {
+   "bytes": 6404,
+   "sha256": "462e245398450453aa4f14dd9e1be4f8313be3879cfd755f4284329e1b14e520"
+  },
+  "exams/up_si.json.gz": {
+   "bytes": 6348,
+   "sha256": "fdbf6e7f28e6de2e63e5efa1219f3a5ac30be6d0fabc96844178986ee5c768e8"
+  },
+  "exams/uppsc.json.gz": {
+   "bytes": 9308,
+   "sha256": "7894999fd3dbc28287436904c4093d3535b0ada41ee212220bdd11b08a93fa09"
+  },
+  "exams/upsc_cse.json.gz": {
+   "bytes": 5571,
+   "sha256": "b29109020c272e412a3af7395c3b44c86711752992ab75ab9c0770766400c08a"
+  },
+  "exams/upsssc.json.gz": {
+   "bytes": 7938,
+   "sha256": "a0eddcf40b0e357696688b6f71f69d7293006d5357ecf2a97d7a3cf31830c477"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-1-1.json.gz": {
+   "bytes": 6413,
+   "sha256": "07745f362f9c2bcfc889277adab7caf4ecaa6a1ded53a5bf737c35f3b0a58e22"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-1-2.json.gz": {
+   "bytes": 7106,
+   "sha256": "b6c0d02d167160c99492405a60f68bff06b72808a894cfe61466936735a79289"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-1-3.json.gz": {
+   "bytes": 8319,
+   "sha256": "7406e1947bf6d1b904c0d5941648a92eec5ee9401d7f0222352492541d3bb703"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-1-4.json.gz": {
+   "bytes": 7412,
+   "sha256": "fab1ddb6146967bc21ad831472e250ed15623dba4bcc2c53a6ed47c5c2d330be"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-1-5.json.gz": {
+   "bytes": 6706,
+   "sha256": "843b77a5bb1a705e8f6c58e9bd739aa506c28159d45f96e0b9b5110556b1248c"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-1-6.json.gz": {
+   "bytes": 8719,
+   "sha256": "224425c011aec89dbd4e4b74cd0bd7cd7c142cd7e3f2aaccedb2c35ff797243e"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-2-1.json.gz": {
+   "bytes": 6384,
+   "sha256": "1998c3df88270bd10451f443c2d4b21724fa2b155db48d463ae851dc5186a8a9"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-2-2.json.gz": {
+   "bytes": 6387,
+   "sha256": "ffd0a9d1a34996467c9e7df5d98ce85acd6fd40c894d2fef5a8a9a1bed771a4a"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-2-3.json.gz": {
+   "bytes": 7824,
+   "sha256": "f0fab22268d17eb9f96bc73cae489b744e18418c9ae3cb9590a4408092dae034"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-2-4.json.gz": {
+   "bytes": 6810,
+   "sha256": "7ca1a546f97504f1565e1cdc4b89e6204c06676a2f5c9b756e0d38278d96ec8c"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-2-5.json.gz": {
+   "bytes": 8145,
+   "sha256": "e0574f656f233b2c77adefe5956c4f07d76fdb6f0a77903d640daec554032f80"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-2-6.json.gz": {
+   "bytes": 7901,
+   "sha256": "239ca5977166a0aea93359f62a60468ef5ba3109e3424ef286ae105f02784e85"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-3-1.json.gz": {
+   "bytes": 5580,
+   "sha256": "cd49f19230f351674f61d81aadc10d5347d16a5d89e9b4c28a4c54f40c5524aa"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-3-2.json.gz": {
+   "bytes": 6301,
+   "sha256": "700dd739917c52958e094ae6fd275712ba521d830826e6e161b3ab3550179dce"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-3-3.json.gz": {
+   "bytes": 7793,
+   "sha256": "3b9654ff919defac3226e374c7abcc887143dfa7dffdf108ebafe6f74e54558e"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-3-4.json.gz": {
+   "bytes": 7014,
+   "sha256": "17cd37286f22ccabc4c5c9663a66d398284eabceaa8493d5f9edcfbc62a3a36a"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-3-5.json.gz": {
+   "bytes": 8636,
+   "sha256": "0d4040899f15f994e751bf0a90164ff4e5573df8c0f4ecdc7001ba7dcabd2440"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-3-6.json.gz": {
+   "bytes": 6976,
+   "sha256": "bd2f3c761cf3a0545b525e13c4c083d0fafef1150cdff144ad2b4dbb0ba5f135"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-4-1.json.gz": {
+   "bytes": 6570,
+   "sha256": "a3233d82b1a18a84d32eeed1ab886c4040974f59084d6bb9db8ec75c71ac12e3"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-4-2.json.gz": {
+   "bytes": 5204,
+   "sha256": "ed2c7b88b4eeaea94c9eeb064a7bcf8ce11502f5aaacf90881ac023909ac1a2e"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-4-3.json.gz": {
+   "bytes": 7762,
+   "sha256": "45cd397ae2f5ff8ad1ef84e50395ae02c38b2d25e5b151372e51ef5dd75b7d73"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-4-4.json.gz": {
+   "bytes": 7944,
+   "sha256": "caacad68598f19804594a3213eb5c24da77bef37b17b93c44a72fb20a18748f0"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-4-5.json.gz": {
+   "bytes": 7140,
+   "sha256": "419e166b385fd4a1ceb2978d779dee403b83b70db7925bdd33b0abcf29c1c572"
+  },
+  "notes/alfa/alfa-sipahi-bihar_gk-4-6.json.gz": {
+   "bytes": 7851,
+   "sha256": "79788ce8787ee1db831f7d9f70634c76cc35b15a043ded17741ba68a992a7b51"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-1.json.gz": {
+   "bytes": 5565,
+   "sha256": "442663272969f03697c5d008278327f35b159f4d2a49c51ad75ad5566ea26bb5"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-2.json.gz": {
+   "bytes": 10544,
+   "sha256": "42cf3370aa441718384dea321cf012610129dca26ad84a9817582fc267f6aa57"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-3.json.gz": {
+   "bytes": 10435,
+   "sha256": "62be882051fd133e6cee68928e725b408110ff5cf5fa044d0ab31e70bacca6b0"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-4.json.gz": {
+   "bytes": 11176,
+   "sha256": "5ecc4d42e72a6b3eec7168deaf0fc731739afc970fbb27f51ed7cb65cfb50579"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-5.json.gz": {
+   "bytes": 8782,
+   "sha256": "9adc1747a8229e833e1f6c2a36fe53d48b994a4f8492967b03e506554bd2c83d"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-6.json.gz": {
+   "bytes": 10283,
+   "sha256": "5b7b20694804e09c3daacc4eb030c8fdc3ca986188e5860b4e16fbcf00f6040c"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-7.json.gz": {
+   "bytes": 9540,
+   "sha256": "b6a7a4e7c054030f1cea7d41ac24cad69f906aa62ffec66da258491038ee58a7"
+  },
+  "notes/alfa/alfa-sipahi-bio-1-8.json.gz": {
+   "bytes": 10700,
+   "sha256": "5211fa365da0bef44332888f8f10a796e3a0ea776e16e2130fd73e98928b1866"
+  },
+  "notes/alfa/alfa-sipahi-bio-2-1.json.gz": {
+   "bytes": 3988,
+   "sha256": "4a2b278ff01e526f50aa96208c60bd9312e032b8250908d08a59856d644100f4"
+  },
+  "notes/alfa/alfa-sipahi-bio-2-2.json.gz": {
+   "bytes": 3779,
+   "sha256": "fd2301b325e3c1924ac80793a3487acf2bb7061e7b559b05fa84cf4bac6b39d1"
+  },
+  "notes/alfa/alfa-sipahi-bio-2-3.json.gz": {
+   "bytes": 3600,
+   "sha256": "49c352ab4149093993718863a58c6942c5118c27bb5e8f3ed1e7f4cc578b6179"
+  },
+  "notes/alfa/alfa-sipahi-bio-2-4.json.gz": {
+   "bytes": 2876,
+   "sha256": "79d8a0a2d09418b5de6b1297f9b3170a4b84353d95fd1f7dca3fd7bfdd8966f4"
+  },
+  "notes/alfa/alfa-sipahi-bio-3-1.json.gz": {
+   "bytes": 2983,
+   "sha256": "4d4d94166c2b3a3330025d268332609f103df7f3d62ba09c539097af94d8898a"
+  },
+  "notes/alfa/alfa-sipahi-bio-3-2.json.gz": {
+   "bytes": 3081,
+   "sha256": "a1a26cbb932d255b8e0228d555d770a6e2bfef24ff3024854c7dfb323a54a83c"
+  },
+  "notes/alfa/alfa-sipahi-bio-3-3.json.gz": {
+   "bytes": 2269,
+   "sha256": "167110d857992438a7ab4ecf08ac4ed84991bc6f523bf2b7f8203f0c47dbea49"
+  },
+  "notes/alfa/alfa-sipahi-bio-3-4.json.gz": {
+   "bytes": 2902,
+   "sha256": "1b95f87eefe8f64dbc788de8ea6017a4f6a61d575b96fbd8bcceaeff3cc30e5e"
+  },
+  "notes/alfa/alfa-sipahi-bio-5-1.json.gz": {
+   "bytes": 2530,
+   "sha256": "bea5f31ec7bce48cb76f4cb5835653b5cbb16c9da9936401dcb07312084bbeaa"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-1-1.json.gz": {
+   "bytes": 4483,
+   "sha256": "1dae54d6a8eaa144a16cdcfbc190389302412825bd23c3ab2cd851f3a57184c7"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-1-2.json.gz": {
+   "bytes": 3771,
+   "sha256": "f97792c629177f029b6a72d7ac34d79e1101622f1c311720af585ea71b72e9df"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-1-3.json.gz": {
+   "bytes": 3070,
+   "sha256": "4556411d4136ceaa42930cf75071489ba5083fea783ae4e00630bc0379c61fd5"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-1-4.json.gz": {
+   "bytes": 3288,
+   "sha256": "8a411832a2ae2ee343b43d70a4668b3e9282dc886776b05667325b9bee6b340e"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-1-5.json.gz": {
+   "bytes": 2600,
+   "sha256": "092d578db3dd2557e29063591a8f310ed24753283bdafc55694df069f71d2ddf"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-2-1.json.gz": {
+   "bytes": 3016,
+   "sha256": "582626c28ad93bfd34b22a2c28f62b7d6a61cd122b364bbd7ea536b23d1343e1"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-2-2.json.gz": {
+   "bytes": 2393,
+   "sha256": "67ce0736917c0e3c694d6d5bc8a2dbe0fd2cca02c1fbc122278987c4042c3dd5"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-2-3.json.gz": {
+   "bytes": 2421,
+   "sha256": "6fb1ede5b79ad5120e925a64faba934e16244b37e2bcbd626cf05732ad595ca2"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-2-4.json.gz": {
+   "bytes": 2504,
+   "sha256": "53a58c2e7d704a5345c9c5985d9dd82dc1d5fc63d1c971898b1a1cbea4a4d693"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-3-1.json.gz": {
+   "bytes": 2431,
+   "sha256": "b1e7469fbf7dde30653e4b28f16e2fce75d6ee7bfd3767f856896ff817f804b7"
+  },
+  "notes/alfa/alfa-sipahi-chemistry-3-2.json.gz": {
+   "bytes": 1897,
+   "sha256": "b446714f00b496ae3bb7f100f37e955cb195b2ba4f60dc16f0eb7e08f262508a"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-1-1.json.gz": {
+   "bytes": 7310,
+   "sha256": "315aba689d11066826445e91b6de94ba8fb2d9b93f44dfbe8703766a46aa8700"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-1-2.json.gz": {
+   "bytes": 6515,
+   "sha256": "ee605e68b0d690fd6ae3ee0852bd8762384134f67513a7e38d757562632aeb70"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-1-3.json.gz": {
+   "bytes": 7763,
+   "sha256": "60f31dc47f428de1da3bc483fb59451a52d545af8dddee36d19749eab7e26cc6"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-1-4.json.gz": {
+   "bytes": 6552,
+   "sha256": "0170bc85e624cc54094467f7cdc16b6f3a5d2c49f82143aa50683a5cb92d8cae"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-1-5.json.gz": {
+   "bytes": 7627,
+   "sha256": "5d6d77cc0fccf8099df7980a1ab0ea8f7f40ae2212bba815dd299431da6841a3"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-1-6.json.gz": {
+   "bytes": 7195,
+   "sha256": "9682f2cb4a196477627d0461f905e3f36070a83102a7fb25bd47f75dbce5a6d7"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-2-1.json.gz": {
+   "bytes": 7768,
+   "sha256": "8f9746352afb50d3c3d47b9500fe5b1860444f33323891867a1f111656282788"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-2-2.json.gz": {
+   "bytes": 6873,
+   "sha256": "ebdb7bb3ce02529e18271d0b417558387f13dc4241170ac603713e4ad0b3f3e8"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-2-3.json.gz": {
+   "bytes": 8693,
+   "sha256": "594535c10bbc67a9071e7b4250f8622978dfe8012690511a25cab2a51633bd4a"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-2-4.json.gz": {
+   "bytes": 7294,
+   "sha256": "5db3bf8bc60b1e0e36452f0ba018b823843facdcdf65918966c2b3e9a3e79fc9"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-2-5.json.gz": {
+   "bytes": 6348,
+   "sha256": "6bfb9ba2dd3a06dfd66b99aaf8573b23dce927e13c315b0f0d5a3c64a14a4260"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-2-6.json.gz": {
+   "bytes": 8210,
+   "sha256": "e45886b376a0465d573fbd57bd7ae328714af559a46f115ae5aabb5a9b9295c4"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-3-1.json.gz": {
+   "bytes": 8551,
+   "sha256": "532d4218fcc46a1349280a6bac3256d61b62ee16d443f5cf2bb4e663b7937a7a"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-3-2.json.gz": {
+   "bytes": 5830,
+   "sha256": "bc3e047304d5bc3e5e3dc1b4bb4b8c4b1711898989fdc59cb9d1126cd7b542cf"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-3-3.json.gz": {
+   "bytes": 9465,
+   "sha256": "4205337a1ba66629cc1cf15ba6d04290d48782249fe22fdf4c7df58a2fdd255a"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-3-4.json.gz": {
+   "bytes": 7638,
+   "sha256": "c3bc481d1df6dc5513b43a44cb9675cfe56db2f75bebb44114aab8c0f1052555"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-3-5.json.gz": {
+   "bytes": 7457,
+   "sha256": "b0134c67a4a35498fc03abeb8b03e3d1e89700566ee6cb54814cf50a272bb795"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-3-6.json.gz": {
+   "bytes": 8119,
+   "sha256": "fa466f445a3e388b9c49e231ede34339d710b57f17bbe1e98473ebd2e88c8e5c"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-4-1.json.gz": {
+   "bytes": 6910,
+   "sha256": "274b996709fb5e9e22ce485e44f29c1e631b2056b5062c3528f37c1a1015b65e"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-4-2.json.gz": {
+   "bytes": 6676,
+   "sha256": "1e3c122adc103024d0c185d7883a7bb33643d4c41772b9f21d284af2090ccf7c"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-4-3.json.gz": {
+   "bytes": 7431,
+   "sha256": "f38d17594d7da9cd395aad95217c21a79485dcd61badce8a279cd7afefab56ac"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-4-4.json.gz": {
+   "bytes": 7399,
+   "sha256": "67d5c29ed9879844fe9e9573c8f6939b83a2b5501bd55033611c257355982362"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-4-5.json.gz": {
+   "bytes": 7777,
+   "sha256": "0c3e342d88a7d3d95181c1a6197fba15e5faf84d941c6b6d448aeead559e832d"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-4-6.json.gz": {
+   "bytes": 7794,
+   "sha256": "239a7dc190c0945e184af46d1d31dd1e96eceb988fd18958f9e02c9f5ce8bf2f"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-5-1.json.gz": {
+   "bytes": 6869,
+   "sha256": "8cac81e9a8f041a5edc186822886b8b6aded74c231dbd014e08be28499b35ccf"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-5-2.json.gz": {
+   "bytes": 9470,
+   "sha256": "311a1a5769cbcfe99a0e33308020055fe599006234270f7e5a01fdffb32ec34c"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-5-3.json.gz": {
+   "bytes": 8110,
+   "sha256": "b43560a1c0ffddc27eeb788bd6efc36d04f3ef59367ee2a9ab61f72ac531b423"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-5-4.json.gz": {
+   "bytes": 8895,
+   "sha256": "c4f2c3787199da93da7be77ff98786845bbf10c922b9805680e01dfa004d3aa0"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-5-5.json.gz": {
+   "bytes": 7534,
+   "sha256": "9b8bc1c8eeacf3aa4b2700299579ec3df6f945490a7ea4bb922b1f372c3257a8"
+  },
+  "notes/alfa/alfa-sipahi-current_affairs-5-6.json.gz": {
+   "bytes": 10196,
+   "sha256": "cb653197631fb41e7d04170a854561486b6b7086884234a7103fd13faa5675c0"
+  },
+  "notes/alfa/alfa-sipahi-economy-1-1.json.gz": {
+   "bytes": 7669,
+   "sha256": "1b915b4a99867fa837388e8be44a221ce378c800d52d427f5e73d24aa3b4083b"
+  },
+  "notes/alfa/alfa-sipahi-economy-1-2.json.gz": {
+   "bytes": 8534,
+   "sha256": "7a8dd2340a833b9cf28ed5a0ff0a4f9d942807b50de4894cd1ba04b4eb18a328"
+  },
+  "notes/alfa/alfa-sipahi-economy-1-3.json.gz": {
+   "bytes": 8209,
+   "sha256": "39dfcacb3dab5e9256c5980e3f74ca3e380e7de13fcd6479b75c5505c476aa77"
+  },
+  "notes/alfa/alfa-sipahi-economy-1-4.json.gz": {
+   "bytes": 8680,
+   "sha256": "8ccb49b926c39845e48a24787c266d9dfdb55f0305aaad67e32556f54ea1ea33"
+  },
+  "notes/alfa/alfa-sipahi-economy-1-5.json.gz": {
+   "bytes": 7764,
+   "sha256": "be41388014e365f2fae9619b7042cd34a3d6e7ebd53ce0beb365bd8c6e6ab05f"
+  },
+  "notes/alfa/alfa-sipahi-economy-1-6.json.gz": {
+   "bytes": 10756,
+   "sha256": "d3498b46363e1b9ffb8cb2489861a6479696dbca5aba9e618f1cec39da8fe5f0"
+  },
+  "notes/alfa/alfa-sipahi-economy-2-1.json.gz": {
+   "bytes": 8152,
+   "sha256": "d1720531a82cb419efd6a92b5b61611157db86986afe03661780b555febe989e"
+  },
+  "notes/alfa/alfa-sipahi-economy-2-2.json.gz": {
+   "bytes": 9619,
+   "sha256": "a59b8f067e59a44f68fe55454999a18f76494f2694e2cdc79d53023b98cf039f"
+  },
+  "notes/alfa/alfa-sipahi-economy-2-3.json.gz": {
+   "bytes": 9662,
+   "sha256": "48a9a0ae9df195912a234b0a7741b6462bf321cb5f144c4187a97b662ac5fdca"
+  },
+  "notes/alfa/alfa-sipahi-economy-2-4.json.gz": {
+   "bytes": 8170,
+   "sha256": "a4e5af62992eb1247fb40336e5c02a2f90d6cb56fa9d6ec36d22ef5464b64849"
+  },
+  "notes/alfa/alfa-sipahi-economy-2-5.json.gz": {
+   "bytes": 11336,
+   "sha256": "c685a8c439c40a73d8fa60b646ef68871e94fd639e8410e1844c73cbf8ba0b30"
+  },
+  "notes/alfa/alfa-sipahi-economy-2-6.json.gz": {
+   "bytes": 10297,
+   "sha256": "ca25d7ff192d038266f265e2810c09e7ab7e7974ecaaf9e173b8c9f01720d82f"
+  },
+  "notes/alfa/alfa-sipahi-economy-3-1.json.gz": {
+   "bytes": 9571,
+   "sha256": "4d80fd44499f8bd004a3870fdf2f51b9beec89c8c5f6a1bf965608ca0535501c"
+  },
+  "notes/alfa/alfa-sipahi-economy-3-2.json.gz": {
+   "bytes": 9620,
+   "sha256": "11281138c168efbb63d5b0131a8f90e40944618a3008b934a1da53af55d9ecc7"
+  },
+  "notes/alfa/alfa-sipahi-economy-3-3.json.gz": {
+   "bytes": 9996,
+   "sha256": "7ceb2ae5653a02e816d7d253aa67c28243ebd4729f84a321e1c852e2b9bb2572"
+  },
+  "notes/alfa/alfa-sipahi-economy-3-4.json.gz": {
+   "bytes": 8484,
+   "sha256": "887d8c29ac479a17ab029e83c6224ddd621a6989c7a3716f9f5428f05593ac5e"
+  },
+  "notes/alfa/alfa-sipahi-economy-3-5.json.gz": {
+   "bytes": 9438,
+   "sha256": "e88948cd0be0f61e2fce6508881e0852c232d2665d3dc3524d2e21606b42f36d"
+  },
+  "notes/alfa/alfa-sipahi-economy-3-6.json.gz": {
+   "bytes": 13108,
+   "sha256": "6ed1f28704c8b52a01aab21a33436fdf3deba697ddc1b453ed7709fca079bc5d"
+  },
+  "notes/alfa/alfa-sipahi-geography-1-1.json.gz": {
+   "bytes": 8950,
+   "sha256": "5caf7bfdf2a6d5755ce77e967e3e4c8aa4421631000c20b30622e3646ff8e8e6"
+  },
+  "notes/alfa/alfa-sipahi-geography-1-2.json.gz": {
+   "bytes": 7771,
+   "sha256": "2a41267a897de0390368cb8b4ee5de9042fd70772e3daf2345aa4217a652dd0c"
+  },
+  "notes/alfa/alfa-sipahi-geography-1-3.json.gz": {
+   "bytes": 8040,
+   "sha256": "3015120742ee6269305b95eddb9b7081d89ee4614a161b3db2ed8f259f802c49"
+  },
+  "notes/alfa/alfa-sipahi-geography-1-4.json.gz": {
+   "bytes": 9610,
+   "sha256": "2cdb6405a5e6656a83fdcd042ff2ff1c47e850e0410208b1eded452cf596d12c"
+  },
+  "notes/alfa/alfa-sipahi-geography-1-5.json.gz": {
+   "bytes": 12185,
+   "sha256": "a16575182101ffe6c30c0f7755146411ff36190fcaa7324745a9fb0135b85561"
+  },
+  "notes/alfa/alfa-sipahi-geography-1-6.json.gz": {
+   "bytes": 11014,
+   "sha256": "3ee190b6e2e555ece1daa4f4d251182bc1d32ac3b129bba40592fe22858fa601"
+  },
+  "notes/alfa/alfa-sipahi-geography-2-1.json.gz": {
+   "bytes": 10637,
+   "sha256": "3f66a464114732984a8619b0c03a9e192c3d5ab372dfe7f7a0a8c28c6e8936ba"
+  },
+  "notes/alfa/alfa-sipahi-geography-2-2.json.gz": {
+   "bytes": 8634,
+   "sha256": "772e39b96560f61d5d7394e4dc89baad9152587d8d0d48bb0e607f5aae657781"
+  },
+  "notes/alfa/alfa-sipahi-geography-2-3.json.gz": {
+   "bytes": 8302,
+   "sha256": "e7e9649345e862b0912f6f3afd659534fc2e37ded7efad0a74d4a369a69d4024"
+  },
+  "notes/alfa/alfa-sipahi-geography-2-4.json.gz": {
+   "bytes": 9730,
+   "sha256": "1060bde3a47ac4866a7d93105a843069229b85415f6dae8a240d4de2dd3b4534"
+  },
+  "notes/alfa/alfa-sipahi-geography-2-5.json.gz": {
+   "bytes": 10657,
+   "sha256": "0834bc29c97ed271202e94c46d61a502359ad8b32747364c754fda6a1fe24f2d"
+  },
+  "notes/alfa/alfa-sipahi-geography-2-6.json.gz": {
+   "bytes": 10136,
+   "sha256": "a51b422279425d47547d3377fee4d449fe59d8310b959cded1d524ecb6871b6e"
+  },
+  "notes/alfa/alfa-sipahi-geography-3-1.json.gz": {
+   "bytes": 10818,
+   "sha256": "1ce7cda9cbbfa0590199374e38d0a8aa95395b7b44e6640a2447d7d19fa6e31a"
+  },
+  "notes/alfa/alfa-sipahi-geography-3-2.json.gz": {
+   "bytes": 8382,
+   "sha256": "362dc7854dfa9e1830a39450958bc5d1584987509a13a5eb01c364be7c348a80"
+  },
+  "notes/alfa/alfa-sipahi-geography-3-3.json.gz": {
+   "bytes": 10821,
+   "sha256": "f804c17041f73cef0c1a6684fd3633a53a29e1e1ea6e9b9706224dcf3d08924d"
+  },
+  "notes/alfa/alfa-sipahi-geography-3-4.json.gz": {
+   "bytes": 10081,
+   "sha256": "6915afbb13e9b1eb5db2547ecb5cc98926e212cc8923e27639c01508473d75d5"
+  },
+  "notes/alfa/alfa-sipahi-geography-3-5.json.gz": {
+   "bytes": 7684,
+   "sha256": "0b5138c167c632a417f407e0f3aa4f003c058b230ed77a707e14fa9f3708c886"
+  },
+  "notes/alfa/alfa-sipahi-geography-3-6.json.gz": {
+   "bytes": 8127,
+   "sha256": "d00759e87e875ad8411910ad83ed9c8ff647e1fda0717a08a3f97e174f5755db"
+  },
+  "notes/alfa/alfa-sipahi-history-1-1.json.gz": {
+   "bytes": 6275,
+   "sha256": "6bcda99c4374bf467458c811fab179c0a19d0600eba5cf4556334508d7bcecef"
+  },
+  "notes/alfa/alfa-sipahi-history-1-2.json.gz": {
+   "bytes": 7131,
+   "sha256": "81b01e777b6bb41bca87770cce49000aa593777f399c3c49a5e38dc27c53ceac"
+  },
+  "notes/alfa/alfa-sipahi-history-1-3.json.gz": {
+   "bytes": 9536,
+   "sha256": "8b956511bcf0e2350e3a3144729bfc3c600f7ec2439604dd1b5906c941ca9bb0"
+  },
+  "notes/alfa/alfa-sipahi-history-1-4.json.gz": {
+   "bytes": 7978,
+   "sha256": "2d8cbdf6139ddf2966de026e19b4fa3a6cfee9ff7bb7ac8103b29e42c38414e3"
+  },
+  "notes/alfa/alfa-sipahi-history-1-5.json.gz": {
+   "bytes": 7709,
+   "sha256": "d50972a034472f5d2c91623fc1d61539b4fd4daba9c0fe761ef72403dba7c956"
+  },
+  "notes/alfa/alfa-sipahi-history-1-6.json.gz": {
+   "bytes": 7094,
+   "sha256": "e12c6556355e8bb8ba2e9c73b5f96e632c097a41eeee67f781db97c1d42d83be"
+  },
+  "notes/alfa/alfa-sipahi-history-1-7.json.gz": {
+   "bytes": 8288,
+   "sha256": "845c8b5ef0fb324e8b5a66e3af6235b17569a44a521d3595a65192a15d028f60"
+  },
+  "notes/alfa/alfa-sipahi-history-2-1.json.gz": {
+   "bytes": 7187,
+   "sha256": "23731df0b8bf5aa9f30f73a421019fb6f2d236a78391295abf82b2bf80ad3f9a"
+  },
+  "notes/alfa/alfa-sipahi-history-2-2.json.gz": {
+   "bytes": 8240,
+   "sha256": "e368200d6ece93fcde8580aafb197d44e4bc057ee75a745b82c1a607180a5566"
+  },
+  "notes/alfa/alfa-sipahi-history-2-3.json.gz": {
+   "bytes": 9048,
+   "sha256": "af6155632666b0aadfe9fbc527ece1675c560568b2e96936097be29df568eda8"
+  },
+  "notes/alfa/alfa-sipahi-history-2-4.json.gz": {
+   "bytes": 8023,
+   "sha256": "a7af45e43ef4cf0d769a407a37f06a50754214c1a92beaaa8b31cceb7a77f019"
+  },
+  "notes/alfa/alfa-sipahi-history-2-5.json.gz": {
+   "bytes": 6966,
+   "sha256": "2c3cf7b7d60a663886d938b0307a348a26eb18449df54109eca4807d762ca197"
+  },
+  "notes/alfa/alfa-sipahi-history-3-1.json.gz": {
+   "bytes": 8414,
+   "sha256": "9be01c04b6c480199a70bfac12d70d3caa6f8c49ee71c70d4ba335de21ee0e4d"
+  },
+  "notes/alfa/alfa-sipahi-history-3-3.json.gz": {
+   "bytes": 7870,
+   "sha256": "22059ccd97c23c085a1d38915d39e89431752529fce00f4592cbe70885f23d4b"
+  },
+  "notes/alfa/alfa-sipahi-history-3-4.json.gz": {
+   "bytes": 8067,
+   "sha256": "27ce033bf65473939828cfad70eeca03a8e0f3c09041e2a005d0b08ae38285e3"
+  },
+  "notes/alfa/alfa-sipahi-history-3-5.json.gz": {
+   "bytes": 8389,
+   "sha256": "dcb03218bfab83332559d0ff1b0415297c405bfdd31e11a7aee2a3acf500f862"
+  },
+  "notes/alfa/alfa-sipahi-history-3-6.json.gz": {
+   "bytes": 6109,
+   "sha256": "a34b422367cf1dc90b7a387eda61b91119f146d19fb52cbebfaade8f5f3c4c57"
+  },
+  "notes/alfa/alfa-sipahi-history-4-1.json.gz": {
+   "bytes": 8313,
+   "sha256": "11969b0536cf0125c282996aff1fbd174396409c3fb673a893a9bd2b6f483923"
+  },
+  "notes/alfa/alfa-sipahi-history-4-2.json.gz": {
+   "bytes": 10675,
+   "sha256": "9977642c411734863404c6eefd565e747a35eb29a0aceebf087d4a4eac4b3c07"
+  },
+  "notes/alfa/alfa-sipahi-history-4-3.json.gz": {
+   "bytes": 9437,
+   "sha256": "3c7dcbc87ef9ba301dfa6f7d28f91aa1baa445b2b3f274b01c1a71d41b45ba91"
+  },
+  "notes/alfa/alfa-sipahi-history-4-4.json.gz": {
+   "bytes": 8696,
+   "sha256": "157dffe0c41da55657f2f6f213181e1958f58b6ec795ddecbb1792f87f55826f"
+  },
+  "notes/alfa/alfa-sipahi-history-4-5.json.gz": {
+   "bytes": 12630,
+   "sha256": "f69b01fa176b9ffeb146505e8076a97ca325ac064193dddecc7ae6d65172df27"
+  },
+  "notes/alfa/alfa-sipahi-history-5-1.json.gz": {
+   "bytes": 12022,
+   "sha256": "a6af33f6b82fb37deacfb83a66675405507946062ce5cfc72b53e75649277f34"
+  },
+  "notes/alfa/alfa-sipahi-history-5-2.json.gz": {
+   "bytes": 8604,
+   "sha256": "4e110ffbec55e7e7ae002f9ab74aebea09f22c490ba3dd609b44954287a6a125"
+  },
+  "notes/alfa/alfa-sipahi-history-5-3.json.gz": {
+   "bytes": 8966,
+   "sha256": "6007c62cb73f9077115d250884dec728a9cf85e3bf6362db7b63cd2dd6e55a71"
+  },
+  "notes/alfa/alfa-sipahi-history-5-4.json.gz": {
+   "bytes": 8545,
+   "sha256": "5fdea6e2392f75bd815a9483cf202d029871c2f08ff82b8a54fb9b289d8e7832"
+  },
+  "notes/alfa/alfa-sipahi-history-5-5.json.gz": {
+   "bytes": 10936,
+   "sha256": "fb34549e7b7dfd3cbe54da43b7a7789fc77739ff215ec1ef5f527c0aa7744710"
+  },
+  "notes/alfa/alfa-sipahi-history-5-6.json.gz": {
+   "bytes": 13725,
+   "sha256": "69e62e3b4697d86303e6dc32b2db99174f70ca5ba8552867c1f736ca0e146bdc"
+  },
+  "notes/alfa/alfa-sipahi-misc-1-1.json.gz": {
+   "bytes": 9327,
+   "sha256": "eecdef4d0dbf711ebae11f419e655df4b9457e22fe6f0743c0331280fba8a5ea"
+  },
+  "notes/alfa/alfa-sipahi-misc-1-2.json.gz": {
+   "bytes": 7309,
+   "sha256": "b79b941a374cc80e9d7cdb49b96545f757c564df0c3a423c2a0f7dc8cc6e905b"
+  },
+  "notes/alfa/alfa-sipahi-misc-1-3.json.gz": {
+   "bytes": 10934,
+   "sha256": "d7a281bb61736c093720df8a76fef8b9d9702ec02a990010c03fbd3acc1e4c7f"
+  },
+  "notes/alfa/alfa-sipahi-misc-1-4.json.gz": {
+   "bytes": 14486,
+   "sha256": "9cf158f2190478a16089fe3951455864b9d978736d94455e3a99d4ee13bc7880"
+  },
+  "notes/alfa/alfa-sipahi-misc-1-5.json.gz": {
+   "bytes": 8811,
+   "sha256": "191621949c1b65b86dff86c358a491295952c8f63f73bd91029780073f4bfcb6"
+  },
+  "notes/alfa/alfa-sipahi-misc-1-6.json.gz": {
+   "bytes": 12544,
+   "sha256": "9eefac7072ec4e9edc7216f2890012c3776892f560bbdfd40f7e55f945f14370"
+  },
+  "notes/alfa/alfa-sipahi-misc-2-1.json.gz": {
+   "bytes": 12915,
+   "sha256": "648e41a8cf35aea9096e36e0fca8b44e41b2de697445dfb319274593ea1ca9a6"
+  },
+  "notes/alfa/alfa-sipahi-misc-2-2.json.gz": {
+   "bytes": 10510,
+   "sha256": "8d08dedbf87b79fd92ff7ea7c7ec0b01a6ef6f7b8629fa66147906fa4a2c4e33"
+  },
+  "notes/alfa/alfa-sipahi-misc-2-3.json.gz": {
+   "bytes": 7552,
+   "sha256": "350029529db3ad0dc7e0c0b58b73dd6f5f3553e5a206ac709fa93b78118202d7"
+  },
+  "notes/alfa/alfa-sipahi-misc-2-4.json.gz": {
+   "bytes": 13303,
+   "sha256": "bea9549490e6b3d0838299c3dbb571297ad48e687ac096d6deb7c0d52a8b441f"
+  },
+  "notes/alfa/alfa-sipahi-misc-2-5.json.gz": {
+   "bytes": 13707,
+   "sha256": "cf4a4a77d39e94599a2b08211ef822a577862a2d337cdd2e10195896a8e514e2"
+  },
+  "notes/alfa/alfa-sipahi-misc-2-6.json.gz": {
+   "bytes": 13649,
+   "sha256": "e0e9cf71f5b360510f7379d80165792bd46088535f08b8a8c6591379cdc440e5"
+  },
+  "notes/alfa/alfa-sipahi-misc-3-1.json.gz": {
+   "bytes": 13648,
+   "sha256": "7ad4cc3fb9978a55ef6673b89c228635a88b16fc904642fc787284b46cfc92e6"
+  },
+  "notes/alfa/alfa-sipahi-misc-3-2.json.gz": {
+   "bytes": 10821,
+   "sha256": "c7831862a4c28d402a4b01c38a181fa7a6dc5ff9181d8bb3cfd046a3f9c75cdf"
+  },
+  "notes/alfa/alfa-sipahi-misc-3-3.json.gz": {
+   "bytes": 11256,
+   "sha256": "428ab1e4eb20b4d547594d560450248d0bab08d00603c49bbdfe7e1a69386dc4"
+  },
+  "notes/alfa/alfa-sipahi-misc-3-4.json.gz": {
+   "bytes": 8888,
+   "sha256": "17d9e064d33207ec7c2c3ac8b4a94e04867900fdecbc531ab9c0709e666b0242"
+  },
+  "notes/alfa/alfa-sipahi-misc-3-5.json.gz": {
+   "bytes": 9013,
+   "sha256": "320e876c6bbccb344e9295b5b439d2360ffd2059da8a8969b527d908ec07d5c0"
+  },
+  "notes/alfa/alfa-sipahi-misc-3-6.json.gz": {
+   "bytes": 8667,
+   "sha256": "ee358b7548589700464442dbe9c11918e53b7bcc86270f6fba76bf773dfdc941"
+  },
+  "notes/alfa/alfa-sipahi-misc-4-1.json.gz": {
+   "bytes": 7777,
+   "sha256": "90b92be4bf12f0971ba11f8640f95d8de34123a8f6e09a83ddde86ddae4fe950"
+  },
+  "notes/alfa/alfa-sipahi-misc-4-2.json.gz": {
+   "bytes": 8142,
+   "sha256": "afd41f400503ac5c84cb90063cf6f4d9bfd9a30098172179dcbdbc58d6d213b2"
+  },
+  "notes/alfa/alfa-sipahi-misc-4-3.json.gz": {
+   "bytes": 8468,
+   "sha256": "1b8fbc5aa2b4ba259be646a6a8f17b0e6efae3c39378b67630e3ababd1dc6cf3"
+  },
+  "notes/alfa/alfa-sipahi-misc-4-4.json.gz": {
+   "bytes": 9154,
+   "sha256": "a1be07d6c9286b83f3cb7ae2a0328016a1f94f953103b5976f3c6c2fa7dfa63f"
+  },
+  "notes/alfa/alfa-sipahi-misc-4-5.json.gz": {
+   "bytes": 7603,
+   "sha256": "4faef0be241990c7ed1cb81c3c7a3edf2b1ed1079895fcd501f46a7159f70208"
+  },
+  "notes/alfa/alfa-sipahi-misc-4-6.json.gz": {
+   "bytes": 11805,
+   "sha256": "e67217cb485b8060084e10445b26b6cba7a45d133dcfc474e0045c8bbea6860a"
+  },
+  "notes/alfa/alfa-sipahi-physics-1-1.json.gz": {
+   "bytes": 10719,
+   "sha256": "a5880a11ba7572eb6bec70f450a17c8a944a3e4fdaed63c4afdb5a1d3ad961b1"
+  },
+  "notes/alfa/alfa-sipahi-physics-1-2.json.gz": {
+   "bytes": 9942,
+   "sha256": "28f1bde123f0a96dee2a33e2291351eb004289128b6aaecb02fa1e1a5b0cdc96"
+  },
+  "notes/alfa/alfa-sipahi-physics-1-3.json.gz": {
+   "bytes": 5627,
+   "sha256": "b3a42f2cf31ae0bdb1ee2bdcefd37650105973de14170d1be55717a5bef6a6ec"
+  },
+  "notes/alfa/alfa-sipahi-physics-1-4.json.gz": {
+   "bytes": 5875,
+   "sha256": "f2f7868cc115746557368c11603134ee945a939c21deb2ae7cbc2a8a61874feb"
+  },
+  "notes/alfa/alfa-sipahi-physics-1-5.json.gz": {
+   "bytes": 7323,
+   "sha256": "020cf54e64ea698bd62f5c55a4b5a20b30953a21e669a56749094a5b636beaeb"
+  },
+  "notes/alfa/alfa-sipahi-physics-1-6.json.gz": {
+   "bytes": 7718,
+   "sha256": "dd60c2944c0ab9d3a07e2c8a440091bea600a327bd8983a2ba347e41abbf0856"
+  },
+  "notes/alfa/alfa-sipahi-polity-1-1.json.gz": {
+   "bytes": 6528,
+   "sha256": "7fcbfc427d342d32df2919d659b9c368f26d6eb4b2e4bc06d37fde88aea12016"
+  },
+  "notes/alfa/alfa-sipahi-polity-1-2.json.gz": {
+   "bytes": 6942,
+   "sha256": "3be6a6a3f1b81de77f440eae8dbe3dec1572f32c698a28979719675405ec727d"
+  },
+  "notes/alfa/alfa-sipahi-polity-1-3.json.gz": {
+   "bytes": 6600,
+   "sha256": "2dbd2cdc6eadc903f6842de954a0d92556964933a63c8203b78842666e96675e"
+  },
+  "notes/alfa/alfa-sipahi-polity-1-4.json.gz": {
+   "bytes": 8288,
+   "sha256": "cd1fd1d3c2a868a776b01b3dc5b69bcf2a73c6168855e49f1d9ac62cb850a951"
+  },
+  "notes/alfa/alfa-sipahi-polity-1-5.json.gz": {
+   "bytes": 8955,
+   "sha256": "a0d4287e13eaa5d4ee54f04910a2dad352c310509356efb899858c4dad4313b8"
+  },
+  "notes/alfa/alfa-sipahi-polity-1-6.json.gz": {
+   "bytes": 8910,
+   "sha256": "81ce55446f1cb16a0894fdfe1cf6aab9a5443170ececf8e06b077137049f6f7d"
+  },
+  "notes/alfa/alfa-sipahi-polity-2-1.json.gz": {
+   "bytes": 7868,
+   "sha256": "37eecf279d40574dc96b3a5e3efaf506324e03bae79ede01a8b4c12830fbaef1"
+  },
+  "notes/alfa/alfa-sipahi-polity-2-2.json.gz": {
+   "bytes": 7164,
+   "sha256": "ab8f998b60ad0b8a5a6041fc0715a4f1ebe7e96fdcac5cd54343acdd6c682168"
+  },
+  "notes/alfa/alfa-sipahi-polity-2-3.json.gz": {
+   "bytes": 8288,
+   "sha256": "65a487a7dc438f3d14af5f5b71c1549a78ef9344f1a06213e330dba4f020fead"
+  },
+  "notes/alfa/alfa-sipahi-polity-2-4.json.gz": {
+   "bytes": 6789,
+   "sha256": "5d0bbc99bb719efdab97713e3713fb564567f5cb45a5c228ab165b4d945f4c1f"
+  },
+  "notes/alfa/alfa-sipahi-polity-2-5.json.gz": {
+   "bytes": 8247,
+   "sha256": "7d27ca0472e86b76bef24bea148859b071904ac74604d1c718a1f0981076b513"
+  },
+  "notes/alfa/alfa-sipahi-polity-2-6.json.gz": {
+   "bytes": 7469,
+   "sha256": "1b8ac509beadecd3e065941a73a38ea6849fad0bf4ef3335c16ad0839ddf2f13"
+  },
+  "notes/alfa/alfa-sipahi-polity-3-1.json.gz": {
+   "bytes": 11394,
+   "sha256": "a997865b7c9f3d7073874ccb808e12bb5a589959af6e1e910ede0d0943e86ab3"
+  },
+  "notes/alfa/alfa-sipahi-polity-3-2.json.gz": {
+   "bytes": 8501,
+   "sha256": "e6d94aeb41c3741208e439408bc9fdf6b58548cfdd193b60b5d31efd90cf330f"
+  },
+  "notes/alfa/alfa-sipahi-polity-3-3.json.gz": {
+   "bytes": 11469,
+   "sha256": "d9cbe9b7ce7a9a0bba1f28b075eaf4095111d2a51daf2edfcbace400d77334ca"
+  },
+  "notes/alfa/alfa-sipahi-polity-3-4.json.gz": {
+   "bytes": 9855,
+   "sha256": "f17ca3312e2cd8c98de4691b2ba87faab367a6f3ffe73f1b0a1afe23fdf212eb"
+  },
+  "notes/alfa/alfa-sipahi-polity-3-5.json.gz": {
+   "bytes": 9740,
+   "sha256": "200250a70241e64f5f32147d7c3dbb29b18e70f74281aa49ae2179d195f7fe52"
+  },
+  "notes/alfa/alfa-sipahi-polity-3-6.json.gz": {
+   "bytes": 10177,
+   "sha256": "87042e72fa9c5e05eec343954fa993fe265f84192d818df00cce2d45bd40896f"
+  },
+  "notes/alfa/alfa-sipahi-polity-4-1.json.gz": {
+   "bytes": 9140,
+   "sha256": "c7e0bbf2431c33c64da3f996d6247a77c1836e4d23023be2749e4e6a3c700141"
+  },
+  "notes/alfa/alfa-sipahi-polity-4-2.json.gz": {
+   "bytes": 9755,
+   "sha256": "76107c594489080a8a57fff6941d2532d3f20a8d6de4dbc2bf8848156e85cd05"
+  },
+  "notes/alfa/alfa-sipahi-polity-4-3.json.gz": {
+   "bytes": 10783,
+   "sha256": "8fe2c4bcdee6470c25aaccd88a2fd126b33c9042cddf71591de8829920641358"
+  },
+  "notes/alfa/alfa-sipahi-polity-4-4.json.gz": {
+   "bytes": 11255,
+   "sha256": "ed0d83c798c21b83a4380814f08e9bc26a21d0166a334a04c3fff93caafdf4eb"
+  },
+  "notes/alfa/alfa-sipahi-polity-4-5.json.gz": {
+   "bytes": 8023,
+   "sha256": "e848a42526a1c9e96ac879d875dc9218d556e5f5675c29dd32a7c34058ea573a"
+  },
+  "notes/alfa/alfa-sipahi-polity-4-6.json.gz": {
+   "bytes": 8038,
+   "sha256": "78f5c42db480c7b1273a7a659dd7eba8cc884396ef9c201b1ac595f77bfe827c"
+  },
+  "papers/bssc/PP-00055.json.gz": {
+   "bytes": 23875,
+   "sha256": "0381d594f9f5003aebd0c3cce4c587f225f34c9b12916bf582ce95a6043b15e8"
+  },
+  "papers/bssc/index.json.gz": {
+   "bytes": 229,
+   "sha256": "1d689d6794a287f39a01adff8cd7ec125f5ef1e28fdd5049b519871ed359dd29"
+  },
+  "papers/daroga/PP-00011.json.gz": {
+   "bytes": 18119,
+   "sha256": "db4707bc0b47fa73848f6041a173200cc239b098d46d0f08353ef620f5109953"
+  },
+  "papers/daroga/PP-00012.json.gz": {
+   "bytes": 13447,
+   "sha256": "0b1cbc0fbec2cff90d885751264d2889320143e7ff84980b1903c210f3d0a4e8"
+  },
+  "papers/daroga/PP-00013.json.gz": {
+   "bytes": 17738,
+   "sha256": "b496330da7ad2ad58b5cad9d704a9bf56e2b275439781f0c5887ecf8e4082f3c"
+  },
+  "papers/daroga/PP-00017.json.gz": {
+   "bytes": 14010,
+   "sha256": "ac7485f426e5ff8475c601a3ea767fc14d1b9e5894171ddd6b3d523ec2675939"
+  },
+  "papers/daroga/PP-00018.json.gz": {
+   "bytes": 13692,
+   "sha256": "7f8239faf4a435c61023c305889bd9d40dfd764587c59634a1fbc34f903e121d"
+  },
+  "papers/daroga/PP-00020.json.gz": {
+   "bytes": 13509,
+   "sha256": "d22236424f1093e8c61b5c9e179b110ce30283d08381354626aed0ebcc7c2913"
+  },
+  "papers/daroga/PP-00022.json.gz": {
+   "bytes": 13792,
+   "sha256": "be89b821a9c964636886ae6d4f5b3e419c1c60419baa7af9a42afcc40bf95c14"
+  },
+  "papers/daroga/PP-00023.json.gz": {
+   "bytes": 16938,
+   "sha256": "38f255f835b7530583f9236ded0362db4258f390c29130809f18810d68b6e28d"
+  },
+  "papers/daroga/PP-00024.json.gz": {
+   "bytes": 16136,
+   "sha256": "5f3a1789a826047819009e6e8b5163167a5acdd60486e5ccf5a1653a8d701e12"
+  },
+  "papers/daroga/PP-00026.json.gz": {
+   "bytes": 16486,
+   "sha256": "328daefa6506dad22ee4ed583ed4c0c474b7269a588d6220743313634b53a2af"
+  },
+  "papers/daroga/PP-00027.json.gz": {
+   "bytes": 15246,
+   "sha256": "d3a4da60d38fce7aeaece749ca73c049b2cf601b988834753bc31d610490ebe7"
+  },
+  "papers/daroga/PP-00028.json.gz": {
+   "bytes": 14975,
+   "sha256": "93a67ed026a2b85c8f6f035915875ce4bcfd0d272fd26a8ba7884faac3ffb1b3"
+  },
+  "papers/daroga/PP-00029.json.gz": {
+   "bytes": 14307,
+   "sha256": "a61cdbe8157c9240c9c2c294960740129ddd9dc99742c95d9738912fe4a16690"
+  },
+  "papers/daroga/PP-00030.json.gz": {
+   "bytes": 13797,
+   "sha256": "20c7e92d5e93313440f103b888a27639cde14997d6d81584cbb8823a809fa764"
+  },
+  "papers/daroga/PP-00031.json.gz": {
+   "bytes": 15512,
+   "sha256": "e84517ed56e71cbe6ba62b7896df5eb0e122d2b75918440ae5573ddcdd3cf331"
+  },
+  "papers/daroga/PP-00032.json.gz": {
+   "bytes": 23031,
+   "sha256": "8fd3f5222f8c9842991e5ac2a2c7dd00019c98b019662d056afcc7fafff1d4bb"
+  },
+  "papers/daroga/PP-00036.json.gz": {
+   "bytes": 13274,
+   "sha256": "33928b59f32283e6ae2838e345143f5c92d788982df0c17435fbe40414d9bc96"
+  },
+  "papers/daroga/PP-00037.json.gz": {
+   "bytes": 9503,
+   "sha256": "ad4a87874e7670b4c5fd7d70a07c407408e140c65d4b65c22f89afb81f8911b6"
+  },
+  "papers/daroga/PP-00038.json.gz": {
+   "bytes": 13488,
+   "sha256": "d964904bf15d4770fdcea500b374a86d573bc20562603d64a154e5652b8a9375"
+  },
+  "papers/daroga/PP-00039.json.gz": {
+   "bytes": 14098,
+   "sha256": "5c9ec780adca3c0bc9a0f9b42940f34e0acbf59c46dbff6cadae79a31cb37e94"
+  },
+  "papers/daroga/PP-00040.json.gz": {
+   "bytes": 12664,
+   "sha256": "d7a9dcd61702210191033c4011567f592633c0897401c6f5c19905f85aeae80a"
+  },
+  "papers/daroga/PP-00041.json.gz": {
+   "bytes": 15241,
+   "sha256": "205a4a786b24871a4ee0472b6b84f044b41a3e9dd9277678055e562c0e181e31"
+  },
+  "papers/daroga/index.json.gz": {
+   "bytes": 935,
+   "sha256": "ab87127e41a34badb1d604ac2007a3913d8c78f72b95439ac17668dfbe27a510"
+  },
+  "papers/ntpc/PP-00774.json.gz": {
+   "bytes": 14209,
+   "sha256": "272a4d5beeb252b32ecafa291ec33d510d4020435b27e91df0ebbd4681abc8cf"
+  },
+  "papers/ntpc/PP-00775.json.gz": {
+   "bytes": 15171,
+   "sha256": "36b0455c3317705e602b2cf60de159605f9a71e7df4acc4aaa02f885fae633f6"
+  },
+  "papers/ntpc/PP-00777.json.gz": {
+   "bytes": 14972,
+   "sha256": "920d7906246bd5ef1fcd9b65cc52679c0fd9eec41a0bf7a0feb9b52c94ab0f2c"
+  },
+  "papers/ntpc/PP-00778.json.gz": {
+   "bytes": 15781,
+   "sha256": "f0c1ae0fbc51f1400ec397f94968ee16d5c53504dfa8d67aefdeb10342873de4"
+  },
+  "papers/ntpc/PP-00780.json.gz": {
+   "bytes": 14901,
+   "sha256": "3c5a5d162e14965d2f93a71b86442377e9711cdeb8d7f9c35b9ce8d82733ef8d"
+  },
+  "papers/ntpc/PP-00781.json.gz": {
+   "bytes": 15089,
+   "sha256": "9440d23b4795b28563818943bc4a0ba952bedd3f300bd400a32849fb1a59c3df"
+  },
+  "papers/ntpc/PP-00783.json.gz": {
+   "bytes": 15304,
+   "sha256": "9d308d65adfba5da4d71701a68961e8eea80d0ac8cf80e274cf0bf7d456a2bf8"
+  },
+  "papers/ntpc/PP-00784.json.gz": {
+   "bytes": 15882,
+   "sha256": "b5c831fe0f451edb8df86a0bb2132a1c57200c08759b4c59cded724388572a87"
+  },
+  "papers/ntpc/PP-00785.json.gz": {
+   "bytes": 15332,
+   "sha256": "41bd94e0bca8792ef0a9a4c6776fc320938c4e26ad42c26147991a03d12990f1"
+  },
+  "papers/ntpc/PP-00786.json.gz": {
+   "bytes": 15061,
+   "sha256": "81c23dfd0525b175297c5672de924995c3c1c35a939e443adc64e5543a3e98fb"
+  },
+  "papers/ntpc/PP-00787.json.gz": {
+   "bytes": 15034,
+   "sha256": "c4a15011760b5a9ef31adcebfca3c3462ac4696387c6b708ed186e2a158d6044"
+  },
+  "papers/ntpc/PP-00789.json.gz": {
+   "bytes": 15658,
+   "sha256": "0c65db667bf0648f231a01eec8ef01391e783b9adb391ee89c0661408b92477a"
+  },
+  "papers/ntpc/PP-00794.json.gz": {
+   "bytes": 15559,
+   "sha256": "38e2b478a35905ff7ea880bf9d4994425ede0af1c59808333e3984fad5683c55"
+  },
+  "papers/ntpc/PP-00795.json.gz": {
+   "bytes": 14640,
+   "sha256": "fb9654b399ee2a66621aad5e902697c8fe0647bf61b1e25fb2ed312500a78de6"
+  },
+  "papers/ntpc/PP-00797.json.gz": {
+   "bytes": 15357,
+   "sha256": "a48005db5689c0ca4dbac077091b09c7f99a59a64cc70bc25429c064fe3a2090"
+  },
+  "papers/ntpc/PP-00798.json.gz": {
+   "bytes": 15363,
+   "sha256": "efce02f5161a432e98422d21b560ffdf64b25bee86c9d249d49e36d211279609"
+  },
+  "papers/ntpc/PP-00799.json.gz": {
+   "bytes": 15263,
+   "sha256": "48695a2b00a1525c1696f7b170c2f4a6e3112237cae88e8f0674a7b084b7957d"
+  },
+  "papers/ntpc/PP-00800.json.gz": {
+   "bytes": 15356,
+   "sha256": "54b0ad8d78a0890f90a790a8f92b394263e892fd51e53715793cfbb340d1405e"
+  },
+  "papers/ntpc/PP-00801.json.gz": {
+   "bytes": 16086,
+   "sha256": "e317501592a8bc755883e3453d02b3e72db7274f98d819b8e50f906195422ebc"
+  },
+  "papers/ntpc/PP-00802.json.gz": {
+   "bytes": 15331,
+   "sha256": "898e3b624bbf4182baae15c7c026543b3bd5bd84fbf11a095a9e26c8895ae427"
+  },
+  "papers/ntpc/PP-00803.json.gz": {
+   "bytes": 15951,
+   "sha256": "bd1cada9586f8301fc0d78fff0e01f59771d211af4b2d0df11b982b1d00a467e"
+  },
+  "papers/ntpc/PP-00804.json.gz": {
+   "bytes": 15660,
+   "sha256": "3b05a223b1401ff11e147a87bb121a5636b22aaafe760300f0d0074083c4ca54"
+  },
+  "papers/ntpc/PP-00805.json.gz": {
+   "bytes": 15764,
+   "sha256": "e9371038340e7600ee3cdbdbd213c792f139a6840544f4547563e430b2836b0f"
+  },
+  "papers/ntpc/PP-00808.json.gz": {
+   "bytes": 15934,
+   "sha256": "37393be8ea84a9e99362571ce66fd81597c14b718fc55bc7f43d5986834544a2"
+  },
+  "papers/ntpc/PP-00811.json.gz": {
+   "bytes": 15183,
+   "sha256": "84a41da0a5703a9d31761ce3f6f885435715425c6aaffc8aecc2aab32a9a2785"
+  },
+  "papers/ntpc/PP-00812.json.gz": {
+   "bytes": 15609,
+   "sha256": "ea68cda030b2b7efa372fb4b79b8ce233cb551ac86336f50518f55f417747504"
+  },
+  "papers/ntpc/PP-00814.json.gz": {
+   "bytes": 15800,
+   "sha256": "0dd4bac9369625da61f0840eb2d43dda6570b6b28572760a5835d495bd9d0254"
+  },
+  "papers/ntpc/PP-00821.json.gz": {
+   "bytes": 13827,
+   "sha256": "d5cab1849f0e6d26808f0cf0d03c6e9878abd2df3ac8a9d670e06db34cd55571"
+  },
+  "papers/ntpc/PP-00822.json.gz": {
+   "bytes": 14717,
+   "sha256": "ce8f2b95295082d706a3629c84eb475e7536a7bfb627155c8c7d27cb8bd7d597"
+  },
+  "papers/ntpc/PP-00823.json.gz": {
+   "bytes": 14330,
+   "sha256": "7a2f3a7b291c913e91a9dee3db606ad398a4d223be0e44de785f7ecc6c6bd5ef"
+  },
+  "papers/ntpc/PP-00824.json.gz": {
+   "bytes": 15202,
+   "sha256": "b0665b25b1b078696ef4220ca82ffa2fa126f66663091d2f1485c80431dea1c9"
+  },
+  "papers/ntpc/PP-00825.json.gz": {
+   "bytes": 14351,
+   "sha256": "f8eb7acb36e3ae7b9bd9bd58367bd935953705dd76ebaffd23b5798d6ea9a99b"
+  },
+  "papers/ntpc/PP-00826.json.gz": {
+   "bytes": 14576,
+   "sha256": "37d707cc1410dee9b675fb82154f0eebb561abdc4865d9ca37ccf1427ce00475"
+  },
+  "papers/ntpc/PP-00828.json.gz": {
+   "bytes": 14490,
+   "sha256": "9e5df776ecb701bff74e0abae7db5bdeaaeb7d6248bf4d90cecfb8b3ab20afd4"
+  },
+  "papers/ntpc/PP-00829.json.gz": {
+   "bytes": 14625,
+   "sha256": "d08e191aacffbc3c7b7a007956ad773bba60df0efd058ab0c7c89069bae64518"
+  },
+  "papers/ntpc/PP-00830.json.gz": {
+   "bytes": 14710,
+   "sha256": "d3948c20ceb7a221a999619fb6d0d7ab7b1ddb38a9ba7a7c8c4636151efdcf62"
+  },
+  "papers/ntpc/PP-00831.json.gz": {
+   "bytes": 14632,
+   "sha256": "1674939ec539497d1cc84f451873c942210a28d9159feddd7b8ccc93112b10fa"
+  },
+  "papers/ntpc/PP-00832.json.gz": {
+   "bytes": 14542,
+   "sha256": "046ed4a1c75af7dee7ed5e622e10424f7a163b0b381a81c3c5817c9a5146661a"
+  },
+  "papers/ntpc/PP-00833.json.gz": {
+   "bytes": 14437,
+   "sha256": "375daa846696ebfaf5532bab5bb7a1e8e6c6889c719c26f5e0dd9e1078346f92"
+  },
+  "papers/ntpc/PP-00834.json.gz": {
+   "bytes": 14386,
+   "sha256": "9a08a7e465eca8bb7d193750f2455f362738a79ebfbbf8848abd05fbc65c0042"
+  },
+  "papers/ntpc/PP-00836.json.gz": {
+   "bytes": 14924,
+   "sha256": "e7224033d260eb8d9c74e68f9bfd6460088607645c2988f54e1ebbdf4c7aa7e1"
+  },
+  "papers/ntpc/PP-00837.json.gz": {
+   "bytes": 14702,
+   "sha256": "a55e798b513f1761f74cb16e144b4756f10c4c3c75c7c2dfc6c5fbd98fb6bdfb"
+  },
+  "papers/ntpc/PP-00838.json.gz": {
+   "bytes": 14721,
+   "sha256": "2194189f2f3752d099580e669cd8b217c8327ae1b87e1dab3e41eeaf71dc0a4f"
+  },
+  "papers/ntpc/PP-00839.json.gz": {
+   "bytes": 14855,
+   "sha256": "624d37fa3c147a7206af52bb1c5685cbb0a2acd5442e827932a65e80b04c467f"
+  },
+  "papers/ntpc/PP-00840.json.gz": {
+   "bytes": 14922,
+   "sha256": "1140fe9c970c02bde5968371aabc38b64a32c87e4f115be13ca4d08d0a04f527"
+  },
+  "papers/ntpc/PP-00842.json.gz": {
+   "bytes": 14239,
+   "sha256": "65c12216dc2104799dc287696cbd64702534b82c924d11b6937c66d52a90af01"
+  },
+  "papers/ntpc/PP-00844.json.gz": {
+   "bytes": 15091,
+   "sha256": "cd8a21988c3b99560f1c99dd99a37c5620abb3c9016bd2ddb62c518d6d3003c7"
+  },
+  "papers/ntpc/PP-00845.json.gz": {
+   "bytes": 14336,
+   "sha256": "e3cba18b09e9ff07e0236e7741fccd0b4f2f59d5512e2a59db1e0a4906f47a31"
+  },
+  "papers/ntpc/PP-00846.json.gz": {
+   "bytes": 14586,
+   "sha256": "657b9fc85e51890aec2dcdb0d6466776ddac80b8a079494c4ef3e35d8a3d89b2"
+  },
+  "papers/ntpc/PP-00847.json.gz": {
+   "bytes": 15766,
+   "sha256": "5eeb163d521a6e9c5bb92dcf41003d4fe72d00abbef6264e931bcd76fb8c15e1"
+  },
+  "papers/ntpc/PP-00848.json.gz": {
+   "bytes": 14340,
+   "sha256": "37d16c521e9233b70dc5801bc065aab410748082d2971559c730fcf531c83c95"
+  },
+  "papers/ntpc/PP-00849.json.gz": {
+   "bytes": 15389,
+   "sha256": "646b462ed6164d776e0b74388301f6e34398ebce31f9d9e76ccd4595f81e6bfe"
+  },
+  "papers/ntpc/PP-00850.json.gz": {
+   "bytes": 14600,
+   "sha256": "476c213c7a7ff1d2a037befdc7859d1cc8f748bfe537f0b3bde76a30767ce943"
+  },
+  "papers/ntpc/PP-00851.json.gz": {
+   "bytes": 14989,
+   "sha256": "9a128a6c6f76a97e640807a58fd087fd3f8bdfe62364bc3c2762915fca7f62cd"
+  },
+  "papers/ntpc/PP-00852.json.gz": {
+   "bytes": 15247,
+   "sha256": "9cb948fd63f1c1e75313af80906bc7dcd594d1ecdd2bbd1494ef1da357165e65"
+  },
+  "papers/ntpc/PP-00853.json.gz": {
+   "bytes": 14729,
+   "sha256": "4013d55efaeaa763cb8b8b78ebf1036a33913950d0f6aa14d4054ae10aad1b91"
+  },
+  "papers/ntpc/PP-00854.json.gz": {
+   "bytes": 14902,
+   "sha256": "65cfc2b7408e3e7d7b06a049cc631ce15575c4e3368bf4de61c5efbfb92325be"
+  },
+  "papers/ntpc/PP-00855.json.gz": {
+   "bytes": 15216,
+   "sha256": "b79c89491653ac2c66ce776f906a43c5f068358167d23fbd58ff35dcee00ca44"
+  },
+  "papers/ntpc/PP-00857.json.gz": {
+   "bytes": 15156,
+   "sha256": "601b196ffdad08e7d6554242e9772c9b36b17f9d2b7012896094fc4bc978e6d4"
+  },
+  "papers/ntpc/PP-00858.json.gz": {
+   "bytes": 14455,
+   "sha256": "c2dd5251f157359def87f663c96745da14bd2b90fb6a0e07c8bd3d16f7825a1a"
+  },
+  "papers/ntpc/PP-00862.json.gz": {
+   "bytes": 15281,
+   "sha256": "3abd18687d4fbb260e34503a11c8bca96f82f49755dad54e45c9c6405dc8fdff"
+  },
+  "papers/ntpc/PP-00865.json.gz": {
+   "bytes": 15082,
+   "sha256": "2340203e9884bed874818e8c88490361fb45955af2cc0a5d4dc7ed6be11601d1"
+  },
+  "papers/ntpc/PP-00866.json.gz": {
+   "bytes": 14721,
+   "sha256": "fe332897fdca9c279c0d0623c304b68e253643a7c7a2f596819f4ef07869eaa6"
+  },
+  "papers/ntpc/PP-00867.json.gz": {
+   "bytes": 14531,
+   "sha256": "9519f78fb7ae21888a376f008449170bb36849aa200579879321a6f6245e559d"
+  },
+  "papers/ntpc/PP-00868.json.gz": {
+   "bytes": 14143,
+   "sha256": "d17909f300c96d9a812e1a90fc37d3160721a5993ff4b04f58968423e970a050"
+  },
+  "papers/ntpc/PP-00872.json.gz": {
+   "bytes": 15253,
+   "sha256": "0415ecb9ed9a55a3ba4f2e78740474402d186fc5992a9800ad7e7519d4fc3807"
+  },
+  "papers/ntpc/PP-00873.json.gz": {
+   "bytes": 14715,
+   "sha256": "fe9661349a0cbe3db833febd82d915772dbfa64ac171b949b177fbefa70183c3"
+  },
+  "papers/ntpc/PP-00875.json.gz": {
+   "bytes": 15244,
+   "sha256": "dfc74759ac8b6e285d70213a0dd56d8fee33d97124a3e7c4065d99357d74df6a"
+  },
+  "papers/ntpc/PP-00876.json.gz": {
+   "bytes": 14700,
+   "sha256": "73c955611c9eea7350d907ddadeae532acf7ae115572077270effdc51422611c"
+  },
+  "papers/ntpc/PP-00877.json.gz": {
+   "bytes": 14590,
+   "sha256": "5f65807fc7f16e9a961e12acfe6aeb3fbf33bc4020194d7e7378840040121c39"
+  },
+  "papers/ntpc/PP-00895.json.gz": {
+   "bytes": 16534,
+   "sha256": "8c02a13f8b3a180c5ed315e820a049c4aa53defa95b356058539d327bc5d671a"
+  },
+  "papers/ntpc/PP-00896.json.gz": {
+   "bytes": 15814,
+   "sha256": "b3e8a24642bb61bd03e79b99823863d579f980ccbaad67694e2b52d35e01da32"
+  },
+  "papers/ntpc/PP-00898.json.gz": {
+   "bytes": 16490,
+   "sha256": "7de857a7fbc2255715df6370a7b26d210948ae74b3547ee77597ebd39ad86c33"
+  },
+  "papers/ntpc/PP-00901.json.gz": {
+   "bytes": 16270,
+   "sha256": "6cad7e522ba73ebe7eedf7ab262c72030e2b97e2b23a8a8b182209111af88cc6"
+  },
+  "papers/ntpc/PP-00902.json.gz": {
+   "bytes": 15266,
+   "sha256": "1eb7c789d9bc1d3eddb3b3245b5ebf87f289c51ca6662e09f92b80b92a0a0bc6"
+  },
+  "papers/ntpc/PP-00905.json.gz": {
+   "bytes": 15593,
+   "sha256": "365c81c3388fc181e47cbc30786e9528a01556221b49a653f1dd7c7648d8326b"
+  },
+  "papers/ntpc/PP-00907.json.gz": {
+   "bytes": 15369,
+   "sha256": "a04511f1a25cfb38c7560d7d2a7aaa15aa4df045641ea301c00eff657ab689f9"
+  },
+  "papers/ntpc/PP-00908.json.gz": {
+   "bytes": 14759,
+   "sha256": "65b57185f1e3e8751f9f269084f7c2fd277ec9b191aa504f23e0b59b63ad91e5"
+  },
+  "papers/ntpc/PP-00909.json.gz": {
+   "bytes": 15508,
+   "sha256": "f125c5f3c8933c8d7121dfee72bb198b331cf9330c043203724f9179fca24912"
+  },
+  "papers/ntpc/PP-00911.json.gz": {
+   "bytes": 15228,
+   "sha256": "be268b749e54637d0ccaeabc117b8cf69a28995bad4286c9e2fac9dceff76cba"
+  },
+  "papers/ntpc/PP-00913.json.gz": {
+   "bytes": 15297,
+   "sha256": "59ce9c182dccfd9a18ed46a043fb19eece7964a8b3e8eb558dcc717fb64aa2c4"
+  },
+  "papers/ntpc/PP-00914.json.gz": {
+   "bytes": 15002,
+   "sha256": "55be460259e73821f76b66f63b6900fecdec8e1d914a6667f423c272b26a02b9"
+  },
+  "papers/ntpc/PP-00915.json.gz": {
+   "bytes": 14003,
+   "sha256": "292cd2999324f8510408547f1314ca5a668ddf28fe918d6adb2f2500193e8e38"
+  },
+  "papers/ntpc/PP-00916.json.gz": {
+   "bytes": 15317,
+   "sha256": "e725abb50bae9343c910706e12b31995aa4d2f2eaa13b0d55ae0590c7225ea7e"
+  },
+  "papers/ntpc/PP-00917.json.gz": {
+   "bytes": 15237,
+   "sha256": "2fd5759957abb31e6d447b63f527d1eecced5f0e752c5587a172670947743524"
+  },
+  "papers/ntpc/PP-00918.json.gz": {
+   "bytes": 14857,
+   "sha256": "dafae003f12feeab9c743736fc3ffac223ce19ccce207a0d0e00d9def717e8c9"
+  },
+  "papers/ntpc/PP-00919.json.gz": {
+   "bytes": 14606,
+   "sha256": "479f9e56833b1451ac0d42785f06738b96396b84827b158dbb4fdf0869d61031"
+  },
+  "papers/ntpc/PP-00922.json.gz": {
+   "bytes": 14908,
+   "sha256": "e96ab9ef4b1efd270b6133a5ad54cf2aec9d39dcde255de1355e12ee08cfcdd8"
+  },
+  "papers/ntpc/PP-00923.json.gz": {
+   "bytes": 15466,
+   "sha256": "78a23502417acb5eb9031df974cbe8662893564b012022e127711f52e6f8b401"
+  },
+  "papers/ntpc/PP-00924.json.gz": {
+   "bytes": 15441,
+   "sha256": "d2819c5ba6ef5e8d35bd9ed02c2fcb4c8e538c62ce7d2698715888c725b7f428"
+  },
+  "papers/ntpc/PP-00925.json.gz": {
+   "bytes": 15375,
+   "sha256": "1c5ab4fcae0845f959252e77d31cbc2909e2e14ab6267104a3916998c3e0e23a"
+  },
+  "papers/ntpc/PP-00926.json.gz": {
+   "bytes": 15338,
+   "sha256": "3bf5f692ac88be1f7f9690bdeae6037d681f307131e92762b599e65a02c548b0"
+  },
+  "papers/ntpc/PP-00927.json.gz": {
+   "bytes": 15169,
+   "sha256": "50f7ffddc3c0c00c2b3dd058eb82b4343f997bb9cb0523795c90f97dc8b1a892"
+  },
+  "papers/ntpc/PP-00929.json.gz": {
+   "bytes": 15398,
+   "sha256": "48b753aad6f30b76fa41804fa48090c909431bdd6b2f6039ed73f43620892a66"
+  },
+  "papers/ntpc/PP-00931.json.gz": {
+   "bytes": 15732,
+   "sha256": "f96c49eb13a66834cc180a342d33c28958fed96dedc2f7167adb1eb4475daf0c"
+  },
+  "papers/ntpc/PP-00932.json.gz": {
+   "bytes": 15350,
+   "sha256": "5120f98bbb52748ce992469a9eb8c18a5ba1f87308d8963946925455faa2ae09"
+  },
+  "papers/ntpc/PP-00934.json.gz": {
+   "bytes": 16460,
+   "sha256": "fe7d9a201a415b59a620d112c3f55dbe7e068f6671e204363488f6e11f3f93ef"
+  },
+  "papers/ntpc/PP-00935.json.gz": {
+   "bytes": 15648,
+   "sha256": "a96f59739355b04da530a48633f80bde831482a163ee7b00aa6e517f1f45c4f6"
+  },
+  "papers/ntpc/PP-00936.json.gz": {
+   "bytes": 21176,
+   "sha256": "fba8f6cd766119bd01f9d380d3cda3bfabd532631e56773bd869078e382c0397"
+  },
+  "papers/ntpc/PP-00937.json.gz": {
+   "bytes": 16495,
+   "sha256": "e84f5a4cec25e33be6da698caf1320cc8586ffd8148f3738ba31c172d5a31866"
+  },
+  "papers/ntpc/PP-00938.json.gz": {
+   "bytes": 16620,
+   "sha256": "7afaba08851cbf7576d14b33307a5d1ad8a5ede5c5d5d3d2fa35d609b205484d"
+  },
+  "papers/ntpc/PP-00939.json.gz": {
+   "bytes": 16582,
+   "sha256": "4d6e5cb3eab21c3ca965297e1b64e23e6dc31a422f071d204069822106d6ec8e"
+  },
+  "papers/ntpc/PP-00940.json.gz": {
+   "bytes": 20875,
+   "sha256": "70ef32ddc5460110b73e803cae6d93bd60599251dcb96dafdee49bc4eed44afa"
+  },
+  "papers/ntpc/PP-00941.json.gz": {
+   "bytes": 16571,
+   "sha256": "a15d69f15bae3ddea3932b1451aace481d102912cd363766a8e58b599fdc9810"
+  },
+  "papers/ntpc/PP-00942.json.gz": {
+   "bytes": 18123,
+   "sha256": "f032ac742b8462ccd1d23bfa2f3ccf16798c9bd53f463df65ac29868a4368aea"
+  },
+  "papers/ntpc/PP-00943.json.gz": {
+   "bytes": 18637,
+   "sha256": "55a4d3caae8b6d9a75789e31f2953dadb04b6dc5bcd47dd60d20fd53b071794c"
+  },
+  "papers/ntpc/PP-00944.json.gz": {
+   "bytes": 18079,
+   "sha256": "9e766bee08dcd016733b12df2db940b1f94b1f08b6f24ca2dbf486485eaabce6"
+  },
+  "papers/ntpc/PP-00945.json.gz": {
+   "bytes": 18017,
+   "sha256": "2db3b3261a17a7ed4bcad50609ff18d755797760ce55393e7b5bccd27fa1ae52"
+  },
+  "papers/ntpc/PP-00946.json.gz": {
+   "bytes": 19278,
+   "sha256": "fcb9c22aebac249398d933469ed1a8f340d6010a5649d77afb366eab956375c9"
+  },
+  "papers/ntpc/PP-00947.json.gz": {
+   "bytes": 18599,
+   "sha256": "c79c07a07d109ac218a43136635e4a48e900c8a6fabd12e8c4a52ea2effa45e0"
+  },
+  "papers/ntpc/PP-00948.json.gz": {
+   "bytes": 18328,
+   "sha256": "a2f1a1a9f176a774be83b201c9232ef724fe891be4bf08caedc0e2ee21138a72"
+  },
+  "papers/ntpc/PP-00949.json.gz": {
+   "bytes": 19412,
+   "sha256": "5130355ed5cd465c680026edd951d6849cad58f7b154dbd325436356cd8a21a1"
+  },
+  "papers/ntpc/PP-00950.json.gz": {
+   "bytes": 19560,
+   "sha256": "1e11082b861430684257e014a23a2959e40c414a7d9e24bdd02167e064131df8"
+  },
+  "papers/ntpc/PP-00951.json.gz": {
+   "bytes": 18542,
+   "sha256": "1ff75d9b746eec4ec24b6bc5c98e4e43f19810fea0e4734a858af9e6a2370e11"
+  },
+  "papers/ntpc/PP-00952.json.gz": {
+   "bytes": 19192,
+   "sha256": "aedc069a4753b19f38560067257ea88580d7609e704498ffff6c1e7472b28fa4"
+  },
+  "papers/ntpc/PP-00953.json.gz": {
+   "bytes": 18655,
+   "sha256": "0cdee95cbf23951bbf37090d118f2246665e73da001c91bd4369042b694df636"
+  },
+  "papers/ntpc/PP-00954.json.gz": {
+   "bytes": 18978,
+   "sha256": "2f70ac2d651f33914e9c9fca5b99ef62bb678132f06f9f7c045aef7e118fcaad"
+  },
+  "papers/ntpc/PP-00955.json.gz": {
+   "bytes": 18478,
+   "sha256": "0aa604dda089fb46ed53942525b1b4454ac59e64e5e04722f42056bf2ccd1be6"
+  },
+  "papers/ntpc/PP-00956.json.gz": {
+   "bytes": 18733,
+   "sha256": "665e1ade38c6e508aefb8d99eeeac415237adad976a344157284b20025e8ac5a"
+  },
+  "papers/ntpc/PP-00957.json.gz": {
+   "bytes": 18456,
+   "sha256": "f9ca417709662820ff941497f33b35a07b6ff1be38c3bdfc7d4a23e4bf547d71"
+  },
+  "papers/ntpc/PP-00958.json.gz": {
+   "bytes": 18411,
+   "sha256": "3bc2787568a253140603d88f2eec7bb885bc4478349df10eac9c3174c92088af"
+  },
+  "papers/ntpc/PP-00959.json.gz": {
+   "bytes": 18520,
+   "sha256": "b0cef3246a78508408850d3308f7ab43e4018469d34ea209818650d1192ea9ef"
+  },
+  "papers/ntpc/PP-00964.json.gz": {
+   "bytes": 19332,
+   "sha256": "107f5793161fba1eb3182e0420295efdbb1a1d80d09b52daeb892cd5cd1f6ceb"
+  },
+  "papers/ntpc/index.json.gz": {
+   "bytes": 1745,
+   "sha256": "c84a3a71af1f0efb6db4c0f146b88f58ce535cff5840970286f1e6baace33482"
+  },
+  "papers/sipahi/PP-00069.json.gz": {
+   "bytes": 14848,
+   "sha256": "25f8711ac7f16463222ac818bbb0f775e340a9f6b4dd1fcd0d5b5d3605dab82c"
+  },
+  "papers/sipahi/PP-00070.json.gz": {
+   "bytes": 14623,
+   "sha256": "8ca6f4645895fc116174c305ab572b5be454f77f0ff3fc53b98a266a806218fb"
+  },
+  "papers/sipahi/PP-00071.json.gz": {
+   "bytes": 14557,
+   "sha256": "549cc48cd1401dfe8ff3082f4b2f9f1d12a38922fbfbc8598eb1e53f705fd2a8"
+  },
+  "papers/sipahi/PP-00072.json.gz": {
+   "bytes": 15094,
+   "sha256": "fabaa5e95476b43ef4d05c32faeaba2583ff6de5070afede218d014674a25bf5"
+  },
+  "papers/sipahi/PP-00073.json.gz": {
+   "bytes": 14958,
+   "sha256": "bf466a373ae118c6b8777aae843276be197e3bf24e06fc54d730b47f80dccb5d"
+  },
+  "papers/sipahi/PP-00074.json.gz": {
+   "bytes": 16022,
+   "sha256": "1652f3e319b207f23fa647c063afe396eb8d8383471d061ecb06f2bc8fb45c6d"
+  },
+  "papers/sipahi/PP-00075.json.gz": {
+   "bytes": 16926,
+   "sha256": "4ca8c776c45cb6d7c3bd117feb545c766b14d79a8c63eeaab0db095059e316f0"
+  },
+  "papers/sipahi/PP-00076.json.gz": {
+   "bytes": 16981,
+   "sha256": "f3b67b75e0e2431b3e133f240fb02ddc299c2724fb58caf863132e3328e17384"
+  },
+  "papers/sipahi/PP-00077.json.gz": {
+   "bytes": 12240,
+   "sha256": "c76cf66a8f284884116f8fb9f9f7f6c8c30307896b96a682a3059b5cc38ee163"
+  },
+  "papers/sipahi/PP-00078.json.gz": {
+   "bytes": 13575,
+   "sha256": "3fd295ed111fd3308f51e35325b1c6b83edaf69897add32b5a8db564e2cd246b"
+  },
+  "papers/sipahi/PP-00079.json.gz": {
+   "bytes": 12951,
+   "sha256": "0a55c9da1f3b6e1ac97661b62437c7b4c63aa2a7654ce1fcf86218d8e6d4507b"
+  },
+  "papers/sipahi/PP-00080.json.gz": {
+   "bytes": 12888,
+   "sha256": "021d4cb11e32493efe3121e2777bb30358fe103e1c3fa3b1c184a8d98ebe2369"
+  },
+  "papers/sipahi/PP-00081.json.gz": {
+   "bytes": 13879,
+   "sha256": "5fa8d0e50a1e9fe269bee009ddf08022bbb97d95e068c55f880cd9d88fa3f87a"
+  },
+  "papers/sipahi/PP-00082.json.gz": {
+   "bytes": 14250,
+   "sha256": "1df8da70c48c61d2dc83a5bcf8588e54b8830ae3131515ce3494e195e4851898"
+  },
+  "papers/sipahi/PP-00086.json.gz": {
+   "bytes": 14032,
+   "sha256": "ffa89fab8669bfb27ba252cb406c55f9711f25273b5b01d54372d96d47209670"
+  },
+  "papers/sipahi/PP-00087.json.gz": {
+   "bytes": 14821,
+   "sha256": "ffa7e660d7a5f7e628ea8f67ed3c00ef4364dc9c3658336339ce61fe47231edd"
+  },
+  "papers/sipahi/PP-00088.json.gz": {
+   "bytes": 13523,
+   "sha256": "826c45f07a6ae6ed6f3f0bb5cd1d55dee4d33048efa2d8b75dc7fcd380e22c0b"
+  },
+  "papers/sipahi/PP-00089.json.gz": {
+   "bytes": 14474,
+   "sha256": "195d9411e2e05f46dad1482156670c5cdd3bd310af7db9bec76108b59b178668"
+  },
+  "papers/sipahi/PP-00090.json.gz": {
+   "bytes": 13931,
+   "sha256": "f4b6efb2eccc3d6c8d2f5bb7e462d946a1020fbd1813e1c4380f3a8cfec47b1d"
+  },
+  "papers/sipahi/PP-00091.json.gz": {
+   "bytes": 13169,
+   "sha256": "715e36cb299bef8eb05c2d6b52b7e872595c22235d6bbc4beefddc20a90bf2ae"
+  },
+  "papers/sipahi/PP-00092.json.gz": {
+   "bytes": 14316,
+   "sha256": "8d4d4cda9f183920f3033e616c5f084bdacea2de16ee587cda798fad09d9a5e8"
+  },
+  "papers/sipahi/PP-00093.json.gz": {
+   "bytes": 14305,
+   "sha256": "faad51de2164cce79a1a915bed101fe9a88ef572ba92ec3c59c11858ff673779"
+  },
+  "papers/sipahi/PP-00094.json.gz": {
+   "bytes": 14050,
+   "sha256": "6228dc4dd4cc3df3b9087c910b7af46f3c6db2545c76e61428afbf5546b1e85d"
+  },
+  "papers/sipahi/PP-00095.json.gz": {
+   "bytes": 13691,
+   "sha256": "8a2cd27c2292542c87f7f5cc0c981935feecf89bd8bf5ef76f0888f7a7a99cd1"
+  },
+  "papers/sipahi/PP-00096.json.gz": {
+   "bytes": 14645,
+   "sha256": "eaa4fd6c907b0e6639f627b2cb440f1be772363792744e09e8b5c04f53cff056"
+  },
+  "papers/sipahi/PP-00097.json.gz": {
+   "bytes": 14181,
+   "sha256": "30ae74cea4242f9b3baa5dd2fcc448f109922cb3a247a2c218503b935a7c1023"
+  },
+  "papers/sipahi/PP-00098.json.gz": {
+   "bytes": 16506,
+   "sha256": "5d3786b67691ea4f2000e791bf850e9772401d3b10521ea598502abf18b3580c"
+  },
+  "papers/sipahi/PP-00099.json.gz": {
+   "bytes": 18036,
+   "sha256": "2b6353e0a1525530e9e886d3ca157ee053af9bd51d361a74bac4977610de2d0f"
+  },
+  "papers/sipahi/PP-00100.json.gz": {
+   "bytes": 16177,
+   "sha256": "8ddc4d585b24ea647a27c35beaf89d75c104ff66dbdb1dce82378f75a8ae31e4"
+  },
+  "papers/sipahi/PP-00101.json.gz": {
+   "bytes": 16142,
+   "sha256": "14701a3804afc0efa8c7df909a8f725ac5f1ccfc7abea493e2ecefb41f691fcb"
+  },
+  "papers/sipahi/PP-00102.json.gz": {
+   "bytes": 15242,
+   "sha256": "c1b5cc953c0f03c2a2dd488766167cc6cf3dbb99bee42161222b4881d4850ee5"
+  },
+  "papers/sipahi/PP-00103.json.gz": {
+   "bytes": 16314,
+   "sha256": "f891cf8c38d1256be9aaf46e11d12f9e47368cf6cb474f5acff1de4fe7a8e97b"
+  },
+  "papers/sipahi/PP-00104.json.gz": {
+   "bytes": 16278,
+   "sha256": "4f5843e4d04df9c7e02a45ab8fae97de2ac4c2853c2e8d31d4a537fbbd12f4a7"
+  },
+  "papers/sipahi/PP-00105.json.gz": {
+   "bytes": 13801,
+   "sha256": "12bec4724fb9e45596a19fdd24540fb5bed9f50a6f129939595e4940d859f45f"
+  },
+  "papers/sipahi/PP-00106.json.gz": {
+   "bytes": 12534,
+   "sha256": "f941ac35702a21c0893dc91c95ab682782883be1d0f08d79753bb7d46d2d46ae"
+  },
+  "papers/sipahi/PP-00107.json.gz": {
+   "bytes": 13695,
+   "sha256": "46e70b9a9ebd7f142f28b62c5a5ebd7a4ae3105f0c0a4d89a268eaa868ae1540"
+  },
+  "papers/sipahi/PP-00108.json.gz": {
+   "bytes": 14042,
+   "sha256": "77c65643460a751125beac6dca084cbe92243b1da84cc87a1bf3977468a1d47b"
+  },
+  "papers/sipahi/PP-00109.json.gz": {
+   "bytes": 13607,
+   "sha256": "6c9f5e9039a110d6e7bb376bca499947b0edd0266f30793544a9287974d45c2c"
+  },
+  "papers/sipahi/PP-00110.json.gz": {
+   "bytes": 14390,
+   "sha256": "bd7441b550c686349455581bc477b074c05d0b42431373f6d0d2ef6523c9c99a"
+  },
+  "papers/sipahi/PP-00111.json.gz": {
+   "bytes": 14436,
+   "sha256": "48b8ce65a10b132a9b937acdb12e4e1614e432b835013289ee66412fb3a46537"
+  },
+  "papers/sipahi/PP-00112.json.gz": {
+   "bytes": 15088,
+   "sha256": "85b1ae9ae28a5b987700492d40be0703ad29739bdddf0ee2695aac7a62d0756b"
+  },
+  "papers/sipahi/PP-00113.json.gz": {
+   "bytes": 13962,
+   "sha256": "9ade06610436539f231359d862d34949795e9bfa545c05f89918ac0fba2bb9b4"
+  },
+  "papers/sipahi/PP-00114.json.gz": {
+   "bytes": 14885,
+   "sha256": "b03f902465637b9a4f10e0fc89ca73d83d6fdd55a336a4108a69a5ba9b7b2d9f"
+  },
+  "papers/sipahi/PP-00115.json.gz": {
+   "bytes": 13303,
+   "sha256": "75484431078237bc9149ffa61acba55b72f3a92949d9a623e82f3af7707fb6ae"
+  },
+  "papers/sipahi/index.json.gz": {
+   "bytes": 1164,
+   "sha256": "468476fad5b6d7b969ad31f8134cbd5ecf659ae217852c8e383c92fb6d87596d"
+  },
+  "papers/ssc_cgl/PP-01259.json.gz": {
+   "bytes": 17428,
+   "sha256": "52f1940f3d5881b8cc828be2428e07bcb4b8097e36da49341358ed268c631f7e"
+  },
+  "papers/ssc_cgl/index.json.gz": {
+   "bytes": 200,
+   "sha256": "d9f41865e6141dbf7f132d9f0959ec348247ac2bf382617f77df7611a89e3caf"
+  },
+  "papers/sscgd/PP-02047.json.gz": {
+   "bytes": 10648,
+   "sha256": "eb860463b0d9542deddef510f5defcb262723f938ccdc56e9630fe9e40f5a64b"
+  },
+  "papers/sscgd/PP-02057.json.gz": {
+   "bytes": 9779,
+   "sha256": "d90fafbb376138a9a4cb3e04b864402bb4af10ad9ae434430b0d903e9c4b4422"
+  },
+  "papers/sscgd/PP-02120.json.gz": {
+   "bytes": 10365,
+   "sha256": "ef0db07c40e001fc45542cbf9d49f9dc9c7be7076be601f025cfcbe5e8429a7a"
+  },
+  "papers/sscgd/index.json.gz": {
+   "bytes": 304,
+   "sha256": "daff45676adee1aafec8b499c27fa37fa09ae0c6f4b48f72f2479e27bed3d1cf"
+  },
+  "registry.json.gz": {
+   "bytes": 2914,
+   "sha256": "0d674f1ed549089aaf245d6b05e94490e1420589ec4c15666fc68294fa5a47a8"
+  },
+  "subjects/ART/ART-PER-01.json.gz": {
+   "bytes": 48095,
+   "sha256": "ac94a50d61e2412f36bb96e612aecee763b811fd655c6a0b1679513276c62fd6"
+  },
+  "subjects/ART/ART-PER-02.json.gz": {
+   "bytes": 37989,
+   "sha256": "34bdb4482044d382abe0d98eaad6b0ebd659816376abd78c5c3f346db6a67225"
+  },
+  "subjects/ART/ART-PER-03.json.gz": {
+   "bytes": 14132,
+   "sha256": "94d7f9904a3f5097bd62e060e6f0f5ffc4abd8577770c1fc2f25b96d02144af7"
+  },
+  "subjects/ART/ART-SOC-01.json.gz": {
+   "bytes": 34715,
+   "sha256": "19aff081f6d658e1ef741a4ad9e8c4c10baec1e146eb5d1d9b5f1d96d28d8e87"
+  },
+  "subjects/ART/ART-SOC-02.json.gz": {
+   "bytes": 31546,
+   "sha256": "af646ab0b53c6541a63ad5aadeaa5bc85f7b293440e8123b403df4a0cb24f94a"
+  },
+  "subjects/ART/ART-SOC-03.json.gz": {
+   "bytes": 13148,
+   "sha256": "95f927872384eda070ef9d2be93ef6e820c55769bf695768cdcc463b43154656"
+  },
+  "subjects/ART/ART-SOC-04.json.gz": {
+   "bytes": 3808,
+   "sha256": "ac3f68bca3991fbd415b320c78fe03b55bfc198a839cf9f16f300c394c729f7e"
+  },
+  "subjects/ART/ART-VIS-01.json.gz": {
+   "bytes": 16930,
+   "sha256": "eecabf68c3fc56a8a2489b0a6dbcb7d2606c30e1b79a5d501e9908d718b54906"
+  },
+  "subjects/ART/ART-VIS-02.json.gz": {
+   "bytes": 47020,
+   "sha256": "441d8b18876d95bca78d00cf356c5d8a369bcca378523ac767a9be472ad68491"
+  },
+  "subjects/BHR/BHR-CUL-01.json.gz": {
+   "bytes": 75662,
+   "sha256": "621228fce74840926e1a3dc66592cc4511bde814c5f46a1b14f75667a0e78503"
+  },
+  "subjects/BHR/BHR-CUL-02.json.gz": {
+   "bytes": 33696,
+   "sha256": "bee60f34f34e0067e44a45d6510b51892f23116470b40ac35fef02dc02947f3c"
+  },
+  "subjects/BHR/BHR-GEO-01.json.gz": {
+   "bytes": 17951,
+   "sha256": "d093ffc57596cdb11030218ae86259666ce689af33f5ec65560de3f25f8cfc80"
+  },
+  "subjects/BHR/BHR-GEO-02.json.gz": {
+   "bytes": 12132,
+   "sha256": "1959a19632cbce3fde40cc520f048e807135f9035edfe71b0d4bcc959b803092"
+  },
+  "subjects/BHR/BHR-GEO-03.json.gz": {
+   "bytes": 22931,
+   "sha256": "b8d755c96b8c027e8d52c0f64b06ef6851e5db667ecc5e4f1c143462595a62b0"
+  },
+  "subjects/BHR/BHR-GEO-04.json.gz": {
+   "bytes": 18956,
+   "sha256": "c9b34d8093f22456a21965bccc85dbc78f01eba257d71d4ed4d2ea43ad541c1b"
+  },
+  "subjects/BHR/BHR-GEO-05.json.gz": {
+   "bytes": 29224,
+   "sha256": "f143d8a67e8a4d62bdb01017c58b30a98058a1ef241cb7e07a81e09fcd5e9643"
+  },
+  "subjects/BHR/BHR-GEO-06.json.gz": {
+   "bytes": 13242,
+   "sha256": "870ac61a29bf728dbaaf18cb1a7b656c2d78918660bf02a645d25f746f289faf"
+  },
+  "subjects/BHR/BHR-GEO-07.json.gz": {
+   "bytes": 15196,
+   "sha256": "db7cfaa6efa26545e2ea60d94e7da7bdd0a251ee09bd9df830a9c1914af5eff6"
+  },
+  "subjects/BHR/BHR-HIS-01.json.gz": {
+   "bytes": 30379,
+   "sha256": "4f30b4c34c96c05cb484041e3d869e209ce041b7a76b4dc1600495f6cefbf3df"
+  },
+  "subjects/BHR/BHR-HIS-02.json.gz": {
+   "bytes": 7212,
+   "sha256": "28d0c8137f40cb571d3662eae0cb4c1725b7d3dae8852a8949fae9feae90fd40"
+  },
+  "subjects/BHR/BHR-HIS-03.json.gz": {
+   "bytes": 22269,
+   "sha256": "8cb5bad4f7531823a04cc99cdade91b435af58f8beb008e7b3b14455ffb2d748"
+  },
+  "subjects/BHR/BHR-HIS-04.json.gz": {
+   "bytes": 30340,
+   "sha256": "f7d43eec7706c827aebbcafc6a85356553fbcb08d1454fbc161698ea38acb1d4"
+  },
+  "subjects/BHR/BHR-HIS-05.json.gz": {
+   "bytes": 17451,
+   "sha256": "1d0d3ce5828a2fa5aa26760bf1c65d740711a8aaa1f524fcfe863a3e7b13cbba"
+  },
+  "subjects/BHR/BHR-POL-01.json.gz": {
+   "bytes": 57060,
+   "sha256": "78eb63df101d669b94e028053f06d9a4124f1de77ead613cfdebc45c79f4a649"
+  },
+  "subjects/BHR/BHR-POL-02.json.gz": {
+   "bytes": 36712,
+   "sha256": "495ff72bd8fa9c68230ae4d77382bfaa36de0defa729fed21e0de5df238e2baf"
+  },
+  "subjects/BIO/BIO-ANI-01.json.gz": {
+   "bytes": 60800,
+   "sha256": "6546abd9468604fb88beaaa22e0a17a0b6d81997c3bf2b663c0e3485fb3f1d9b"
+  },
+  "subjects/BIO/BIO-ANI-02.json.gz": {
+   "bytes": 24567,
+   "sha256": "fb48f59472eeba8fd5edd749b877ef539792ea6227bae653d81abea4a8d253ff"
+  },
+  "subjects/BIO/BIO-GEN-01.json.gz": {
+   "bytes": 32586,
+   "sha256": "8e5fa7c3481b423bdb2038ca92e5aef10586f57ebad4722f9203bd8822b06bd4"
+  },
+  "subjects/BIO/BIO-GEN-02.json.gz": {
+   "bytes": 60816,
+   "sha256": "dc7a9e4438418b05203fda70e16eb06cb5a372a85ccb067b2e04780e0627304f"
+  },
+  "subjects/BIO/BIO-GEN-03.json.gz": {
+   "bytes": 31638,
+   "sha256": "00f990f13dfc4c2b1fbeee0374fe5267fe3eb043893ce8fe2690faaffab0b3e3"
+  },
+  "subjects/BIO/BIO-GEN-04.json.gz": {
+   "bytes": 16586,
+   "sha256": "f392ea8e626d51897fbc8629f6893c1c629e35f8be56bc023f279cbc95cbddf8"
+  },
+  "subjects/BIO/BIO-GEN-05.json.gz": {
+   "bytes": 42630,
+   "sha256": "8242be26ebf985cb61ebb36ce4106048b8ad3527329654efea8c824397d30328"
+  },
+  "subjects/BIO/BIO-GEV-01.json.gz": {
+   "bytes": 44779,
+   "sha256": "4bff00e4c0865708f496e2df056a30e4005bda2cc8e2d75c0424d2605297e1bd"
+  },
+  "subjects/BIO/BIO-GEV-02.json.gz": {
+   "bytes": 15717,
+   "sha256": "58dca7a400d1b6b18b9c32bc4d65964aaac73b53a0f0bd7ef021cef22e3bd5c4"
+  },
+  "subjects/BIO/BIO-GEV-03.json.gz": {
+   "bytes": 38953,
+   "sha256": "3972774ed61dc5a6e58be6b37407360a852446e23eb272f9a5b4a743421bea8a"
+  },
+  "subjects/BIO/BIO-HUM-01.json.gz": {
+   "bytes": 44385,
+   "sha256": "270735e02a0be054e285a2a20a34384f0735396f7b8f06f1db09574be5ff62db"
+  },
+  "subjects/BIO/BIO-HUM-02.json.gz": {
+   "bytes": 26675,
+   "sha256": "cbea6a8bdb0d1a9d15dc8a9db1e385fb1cab7e0d7c5076a1a3c8cf4348651698"
+  },
+  "subjects/BIO/BIO-HUM-03.json.gz": {
+   "bytes": 68398,
+   "sha256": "f2a27539bc3c8c347d53e67fd8caa3d79ffd50b83d858edee78e25034b50f23f"
+  },
+  "subjects/BIO/BIO-HUM-04.json.gz": {
+   "bytes": 30407,
+   "sha256": "cee5b5ede9d1f12a23bf4ae0bc0098ad0938241340581a7cdc4a9b11191409a9"
+  },
+  "subjects/BIO/BIO-HUM-05.json.gz": {
+   "bytes": 40739,
+   "sha256": "37fdf7cc951e8300c2d41e52d13901cc94dc8b1a42ddef35077f42615f99a350"
+  },
+  "subjects/BIO/BIO-HUM-06.json.gz": {
+   "bytes": 39067,
+   "sha256": "cc6681191750934593872c1d1cdbc9cd0cbb7307fb60bbfac290d2f3660e7dc8"
+  },
+  "subjects/BIO/BIO-HUM-07.json.gz": {
+   "bytes": 26359,
+   "sha256": "c715b4239e1613be85cb9fff732d13294aaad33753c37be269ed1ea24eecb54d"
+  },
+  "subjects/BIO/BIO-HUM-08.json.gz": {
+   "bytes": 22604,
+   "sha256": "34db4d6bc12c679039c7304c1cab5f6d3889fa122716fa060b69bb3a989db837"
+  },
+  "subjects/BIO/BIO-HUM-09.json.gz": {
+   "bytes": 7817,
+   "sha256": "707176619c4b54347d6376abe0fc88bcf43072e0496d038c627bc8be36f87d93"
+  },
+  "subjects/BIO/BIO-NUT-01.json.gz": {
+   "bytes": 61611,
+   "sha256": "e930fee22cb2856f1183ba5935f77aafa029e474afc26637fc3d0b7da0b1b7cd"
+  },
+  "subjects/BIO/BIO-NUT-02.json.gz": {
+   "bytes": 46160,
+   "sha256": "8d156a9bf111c45e3e5273bd79ae833111d2db67ecc331b5d0834521617df768"
+  },
+  "subjects/BIO/BIO-NUT-03.json.gz": {
+   "bytes": 116294,
+   "sha256": "e305d224116d54b46b805f276c7c9173b0da8452c2e7d05511989eabeb961bc0"
+  },
+  "subjects/BIO/BIO-NUT-04.json.gz": {
+   "bytes": 38104,
+   "sha256": "334584cb55d85660e88c6977e14e46d593cf4ba66411601f60de0de9e3fb4b1f"
+  },
+  "subjects/BIO/BIO-PLA-01.json.gz": {
+   "bytes": 16036,
+   "sha256": "108ddbc701982c3ac904c115f571e7b79bf8ccf7913ef25d1f126a2acfdb4983"
+  },
+  "subjects/BIO/BIO-PLA-02.json.gz": {
+   "bytes": 33889,
+   "sha256": "ce33658d304048698ac56ddfac07582ea348e5442c2ed776227c2ccdec1c0536"
+  },
+  "subjects/BIO/BIO-PLA-03.json.gz": {
+   "bytes": 56998,
+   "sha256": "8672d04a4ec7d144aecccf422161a057c42f88ef03b579b7c4b94c58358bba04"
+  },
+  "subjects/BIO/BIO-PLA-04.json.gz": {
+   "bytes": 17236,
+   "sha256": "1f18baf70a4aa5f61514db2035b727167468f89e348891294aab5ab22e575611"
+  },
+  "subjects/BIO/BIO-PLA-05.json.gz": {
+   "bytes": 29197,
+   "sha256": "e1c5448f78ccefdd68380fb3ed7132d95fe36d8954c91a4658eaca988ec29d04"
+  },
+  "subjects/CA/CA-AWD-01.json.gz": {
+   "bytes": 147900,
+   "sha256": "42ec1ecac54baf83888a292c2b70d0aa9d9a493cd8bec84fddf58c875eb94f04"
+  },
+  "subjects/CA/CA-BHR-01.json.gz": {
+   "bytes": 41282,
+   "sha256": "e114bf5159d8204d7211d10708a2bbe8f55ba4908bd342ff183c48e2789eb254"
+  },
+  "subjects/CA/CA-DAY-01.json.gz": {
+   "bytes": 35150,
+   "sha256": "4e35a6d6fc38b3b26d15e74b6d8f3108cd64d9f2a9bb31f6a4d966aba757faf5"
+  },
+  "subjects/CA/CA-DEF-01.json.gz": {
+   "bytes": 86658,
+   "sha256": "0ce5cc60dbacdaaa76067c26ca4803e2ba178a386d455ff1d052a969db9f9da4"
+  },
+  "subjects/CA/CA-INT-01.json.gz": {
+   "bytes": 164819,
+   "sha256": "39b166b877ecdf9aee360faf271be3c922a8488079184c77171ffa1bab6eaef7"
+  },
+  "subjects/CA/CA-NAT-01.json.gz": {
+   "bytes": 93501,
+   "sha256": "38435c121a34d0661d6249056b2776f39b44bd771b6bcfa2f80e2255a7acee34"
+  },
+  "subjects/CA/CA-NAT-02.json.gz": {
+   "bytes": 87436,
+   "sha256": "50891759b62d85ed84f0f0dfea2ebdc231af1c5a7e192f04c655034103a4d0b8"
+  },
+  "subjects/CA/CA-NAT-03.json.gz": {
+   "bytes": 90856,
+   "sha256": "ae7916a6d4024083fefb249809c697930d5e177bf2fc829cd55686cf7a77b0de"
+  },
+  "subjects/CA/CA-NAT-04.json.gz": {
+   "bytes": 116759,
+   "sha256": "0bf03cccb9e16554dd012ee496dcb2d831220181799dc1108e0ea8cad952fb88"
+  },
+  "subjects/CA/CA-NAT-05.json.gz": {
+   "bytes": 25211,
+   "sha256": "ece19b25da7a3774875c25ed6c28a7b46f418d237d00cb952ecf1b244cc00761"
+  },
+  "subjects/CA/CA-SCI-01.json.gz": {
+   "bytes": 142503,
+   "sha256": "d1770366dfc8a237718c52b7af767541562e3f0aa51066f958235cea45b648aa"
+  },
+  "subjects/CA/CA-SPT-01.json.gz": {
+   "bytes": 141484,
+   "sha256": "e9a1e6520d6f8aa89d662131ca5035d31938d90c0794b8cf654879ea4eebf943"
+  },
+  "subjects/CHE/CHE-GEN-01.json.gz": {
+   "bytes": 36472,
+   "sha256": "6a8c096841a6e3c86c94028dc45b5a21bcd98370e5d76e7e82fc523a1344cfa0"
+  },
+  "subjects/CHE/CHE-GEN-02.json.gz": {
+   "bytes": 37143,
+   "sha256": "b10e154396a46bb6653a4322dc11f97c86155e29ff804c9b5e5997b24cf6cb40"
+  },
+  "subjects/CHE/CHE-GEN-03.json.gz": {
+   "bytes": 46307,
+   "sha256": "405d83e20f00df25776eeeb97ba0a7be147437a285140d8d83d017905e9dec7f"
+  },
+  "subjects/CHE/CHE-GEN-04.json.gz": {
+   "bytes": 51704,
+   "sha256": "d0a12306a71ed3c30fae7ff46ed4a86b365e22614cb5dc7a7f3b0469021d2066"
+  },
+  "subjects/CHE/CHE-GEN-05.json.gz": {
+   "bytes": 35124,
+   "sha256": "620dbcf0521ec4ba453981c8e25b6a19c79915cb4792044c6dc5d9507c994a4d"
+  },
+  "subjects/CHE/CHE-GEN-06.json.gz": {
+   "bytes": 50693,
+   "sha256": "841d49aecf81d7d9b54d1c1602bb2436ea5aaa14e13366c5a23e0c0461f78285"
+  },
+  "subjects/CHE/CHE-GEN-07.json.gz": {
+   "bytes": 121192,
+   "sha256": "3800ccdac6c1a793f43b21973630ad014cc8d2735db034c70de94aa6975f7b8f"
+  },
+  "subjects/CHE/CHE-GEN-08.json.gz": {
+   "bytes": 11960,
+   "sha256": "4007258c9033a70661abc5dc39c827e78f41c1023323b562fba54077a832b22b"
+  },
+  "subjects/CHE/CHE-INO-01.json.gz": {
+   "bytes": 75328,
+   "sha256": "f1e80f759fcae07f6ded359f89f990d9e6f4b34ba99afd2159038ba322cb076c"
+  },
+  "subjects/CHE/CHE-INO-02.json.gz": {
+   "bytes": 18020,
+   "sha256": "9f6ab9d67d0b277b52486791a24c49155ff6fd4e3d6ff3df2b65b7024df4b8bc"
+  },
+  "subjects/CHE/CHE-INO-03.json.gz": {
+   "bytes": 63919,
+   "sha256": "29137506115ebddd1192eddf8e24c26ce8ae490c448299a8a0f2502bdbb914df"
+  },
+  "subjects/CHE/CHE-ORG-01.json.gz": {
+   "bytes": 65244,
+   "sha256": "6171386ea2ce0de8532966a5fbec35027273547ba2e51504500092f48a9ad071"
+  },
+  "subjects/CHE/CHE-ORG-02.json.gz": {
+   "bytes": 33227,
+   "sha256": "645f6f3493bca06b041d682a13152664721c5258dffd2873292ae1449a2af496"
+  },
+  "subjects/CHE/CHE-ORG-03.json.gz": {
+   "bytes": 30193,
+   "sha256": "6889ae4933b7b31b816a2bca86df16ffbf6c8adb595b229d5e7c39082fc7b069"
+  },
+  "subjects/CHE/CHE-ORG-04.json.gz": {
+   "bytes": 57123,
+   "sha256": "2543e19a063f8f0908fa5003ff42872baa0fb11de280f90dff2924bdd5f568fb"
+  },
+  "subjects/ECO/ECO-BAS-01.json.gz": {
+   "bytes": 35475,
+   "sha256": "250e95b0aff4618d38d41b0d7b5c8bd5025a520dc86503bf28cf3a12d3de253f"
+  },
+  "subjects/ECO/ECO-BAS-02.json.gz": {
+   "bytes": 56036,
+   "sha256": "2cd8bfc47f90573e4aeedd1b58bfdff787902e1845e1de787e0842362de1b37d"
+  },
+  "subjects/ECO/ECO-BAS-03.json.gz": {
+   "bytes": 21537,
+   "sha256": "9fb2768c7289b4278d94e40b013cea694df62c932f385ad1d6c22c3334ce7169"
+  },
+  "subjects/ECO/ECO-BAS-04.json.gz": {
+   "bytes": 35819,
+   "sha256": "6b1ee7c5a8eff34e413953064254bf545c747fc12bc03b4a36d40b45f89e1f16"
+  },
+  "subjects/ECO/ECO-BAS-05.json.gz": {
+   "bytes": 15037,
+   "sha256": "5b1ed30f4442a708950cc47e485a51c7fb656edeeb863378343c8aa91de024fc"
+  },
+  "subjects/ECO/ECO-EXT-01.json.gz": {
+   "bytes": 40583,
+   "sha256": "2f420f566a4185c6cada12d9fc2e729fb0e18bc24e82c7cc51a8cafd6398dfb5"
+  },
+  "subjects/ECO/ECO-EXT-02.json.gz": {
+   "bytes": 18616,
+   "sha256": "d86df62bcc18423cfcbb923c40dd9cc7beb98c23c5cdcbac38f628bfc391de4b"
+  },
+  "subjects/ECO/ECO-EXT-03.json.gz": {
+   "bytes": 12689,
+   "sha256": "724e3925f8bdf8ec249069f7f9265497d6065a3760ce4321986175a82ab3c3d3"
+  },
+  "subjects/ECO/ECO-FIN-01.json.gz": {
+   "bytes": 40020,
+   "sha256": "6e8c16e3ee4f537040e6b8cb98b6f1723f509ce4bb4c7070f5be3e1c6acfb222"
+  },
+  "subjects/ECO/ECO-FIN-02.json.gz": {
+   "bytes": 39905,
+   "sha256": "95e9336c0b3a3aeee9287af0e04dd8f381b45efb4a1a83793362caa1bfd6fe0a"
+  },
+  "subjects/ECO/ECO-FIN-03.json.gz": {
+   "bytes": 48893,
+   "sha256": "4bfe9b877c89261ec5b971b8b7d565eb5545d9c89282980a086d15352638842a"
+  },
+  "subjects/ECO/ECO-FIN-04.json.gz": {
+   "bytes": 26901,
+   "sha256": "abda56de56a1cf03a2b3ec034334808ff25b58c7f3ffe39d681fa788ce4697c2"
+  },
+  "subjects/ECO/ECO-FIN-05.json.gz": {
+   "bytes": 74801,
+   "sha256": "c5d9fb305b8bcb80356c5d82f83743a51131752892add56799dbb3461fd74af0"
+  },
+  "subjects/ECO/ECO-SEC-01.json.gz": {
+   "bytes": 33677,
+   "sha256": "0df2b00857b439a049908f3063c2f62de81dfcd982c855301b33da249de3a993"
+  },
+  "subjects/ECO/ECO-SEC-02.json.gz": {
+   "bytes": 45366,
+   "sha256": "8d87cb186a66b3609a295dbc3d95c93f695f57e6ffca610b5797db98b7810472"
+  },
+  "subjects/ECO/ECO-SEC-03.json.gz": {
+   "bytes": 34034,
+   "sha256": "21fa1cafa50934b416147ed5b58844131b1f349040fb0570372974aa30ecdd94"
+  },
+  "subjects/ECO/ECO-SEC-04.json.gz": {
+   "bytes": 125019,
+   "sha256": "36bfa9946fef2cb94fb9712e7ab170d0b07a8e9c23597ec5d605c197cb3141f1"
+  },
+  "subjects/ECO/ECO-SEC-05.json.gz": {
+   "bytes": 67802,
+   "sha256": "eb9a277ff082fd7df96828e522f2b960922ce23ab0e3820c9918a6b200d02cad"
+  },
+  "subjects/ECO/ECO-SEC-06.json.gz": {
+   "bytes": 26126,
+   "sha256": "91c02b95347d656f60eaf1880f4af79062bf18fd47d64efd0c1b44620ef570f7"
+  },
+  "subjects/ENG/ENG-CMP-01.json.gz": {
+   "bytes": 125481,
+   "sha256": "407fd5562998349506d1701ce91d1aa4c632595f348539a7b0af29b0e956678d"
+  },
+  "subjects/ENG/ENG-CMP-02.json.gz": {
+   "bytes": 2872,
+   "sha256": "fee53238f6b90c7db8edb11199ed3130a8b7f793c59b1b600ce7aab24015a57b"
+  },
+  "subjects/ENG/ENG-GRM-01.json.gz": {
+   "bytes": 28323,
+   "sha256": "f2f6ad64e6827c77e507d87d0f0f80f82b6b4b3a7e52deb4620eca806e650c8d"
+  },
+  "subjects/ENG/ENG-GRM-02.json.gz": {
+   "bytes": 140948,
+   "sha256": "5d6a17421be3e32c7da7f27a76c2106eb8aba39d5b3165d8ec45579e267f1160"
+  },
+  "subjects/ENG/ENG-GRM-03.json.gz": {
+   "bytes": 161978,
+   "sha256": "7e84d481630ac021ce8d29f75ec252aef484c03394a9d486a85826b790e2ff84"
+  },
+  "subjects/ENG/ENG-GRM-04.json.gz": {
+   "bytes": 60506,
+   "sha256": "92a51e711924a1820e5e8681e2bd3b9a6f5d7f711c9fb619d1456d164e7a5822"
+  },
+  "subjects/ENG/ENG-GRM-05.json.gz": {
+   "bytes": 3867,
+   "sha256": "b14245fc8a7a9f847ff9bf569d21dca750659282018dc804a7e145e33bb03bc2"
+  },
+  "subjects/ENG/ENG-VOC-01.json.gz": {
+   "bytes": 222941,
+   "sha256": "bc32ad8274c9d64ad33b32d7ef6964eb434c923648709c49e07097a9bbd00e9e"
+  },
+  "subjects/ENG/ENG-VOC-02.json.gz": {
+   "bytes": 162570,
+   "sha256": "577ca6493a7fe27fef61e3078357358359d23fd29d68ec89e9608b225fa64280"
+  },
+  "subjects/ENG/ENG-VOC-03.json.gz": {
+   "bytes": 185367,
+   "sha256": "4fea30310ea8304c0d25f63a91d6bdc0f7dc4d551b9944797a93ae18f6691688"
+  },
+  "subjects/ENG/ENG-VOC-04.json.gz": {
+   "bytes": 29537,
+   "sha256": "1fba54e7fbc1ea2825c77bb8a44af67e765259c2086fdfcbc1014e5f9d6fe0cf"
+  },
+  "subjects/ENV/ENV-ECO-01.json.gz": {
+   "bytes": 46242,
+   "sha256": "38979cef7677842024225569d18fd9269b488d162daa2bce649f11cafd1872c7"
+  },
+  "subjects/ENV/ENV-ECO-02.json.gz": {
+   "bytes": 16281,
+   "sha256": "73b3e6a78cc929538a68a9676e516b29f6d56bf3030793d0fd4c6f9b679f5b32"
+  },
+  "subjects/ENV/ENV-INS-01.json.gz": {
+   "bytes": 20249,
+   "sha256": "495db5ecb03f3ae723f120ef4807945d948dcfaaffe359267ce6673901807db2"
+  },
+  "subjects/ENV/ENV-POL-01.json.gz": {
+   "bytes": 58317,
+   "sha256": "eba79a4762cfa2adb44a3425221786706a5c4ef36fd7e658b66e412b6f8f8c31"
+  },
+  "subjects/ENV/ENV-POL-02.json.gz": {
+   "bytes": 25328,
+   "sha256": "6096e6c4d694c47e4a6db867b45b9428cc8ff5aba0b1edec08f9eee80e1885a0"
+  },
+  "subjects/ENV/ENV-POL-03.json.gz": {
+   "bytes": 23397,
+   "sha256": "490c295e31b48fe9e81af27481cadb7e29ad4a601d1656a99866e90c8548fb66"
+  },
+  "subjects/ENV/ENV-PRO-01.json.gz": {
+   "bytes": 24965,
+   "sha256": "3c03402fc07b33946113b1ef397b631679298ecde8b2d57384439097639dbc69"
+  },
+  "subjects/ENV/ENV-PRO-02.json.gz": {
+   "bytes": 16574,
+   "sha256": "77629e5e3c0b58e67c1b5545ef869a9bf3fdbc0e060e31f1247cab2391cf4a1c"
+  },
+  "subjects/ENV/ENV-PRO-03.json.gz": {
+   "bytes": 3804,
+   "sha256": "3f2b396325cd4f152b16e802be8979984b1e66da7a00faa9feb3ac74160c4e72"
+  },
+  "subjects/GEO/GEO-GEN-01.json.gz": {
+   "bytes": 41687,
+   "sha256": "b9c2c73dab993a376db6c799ea602a3c8366a536b89101afdc7ac5b1a95166af"
+  },
+  "subjects/GEO/GEO-GEN-02.json.gz": {
+   "bytes": 35189,
+   "sha256": "51fbd9443953fef4aaa95d10e7a8ea9e6ee072f4e866ce49c60d2d24c982e5aa"
+  },
+  "subjects/GEO/GEO-GEN-03.json.gz": {
+   "bytes": 58939,
+   "sha256": "59fa41577cc47853756da765748bb012c928943c586e569e68d1ad954119d21a"
+  },
+  "subjects/GEO/GEO-GEN-04.json.gz": {
+   "bytes": 60868,
+   "sha256": "9bbee564ee9a88647d92fdf33b4d05b5e951b5e7075af147fffd62745d28194f"
+  },
+  "subjects/GEO/GEO-GEN-05.json.gz": {
+   "bytes": 32450,
+   "sha256": "9133c8927f756e97881ff7d7ba12b54cf8d25baeccb96fa7a21a69b84dfc677d"
+  },
+  "subjects/GEO/GEO-GEN-06.json.gz": {
+   "bytes": 14188,
+   "sha256": "f0f3488a8f1da4e0c88dafdb6aa482bbd058f22c2e5db84bf1328b265a57fe58"
+  },
+  "subjects/GEO/GEO-INP-01.json.gz": {
+   "bytes": 64342,
+   "sha256": "35fcb1a0ca9a73fb7f928711dfa172659968e7efd8cb0b1848835e63734c8c8f"
+  },
+  "subjects/GEO/GEO-INP-02.json.gz": {
+   "bytes": 37741,
+   "sha256": "75c58796e27b7382dda393fadb1971d2ef7afb5bce076befea44caff8d7414b5"
+  },
+  "subjects/GEO/GEO-INP-03.json.gz": {
+   "bytes": 35975,
+   "sha256": "eb899f9cf472d3d4be602479c1d6db1f47941822a2b4f3d2462b6d067a4a8ae8"
+  },
+  "subjects/GEO/GEO-INP-04.json.gz": {
+   "bytes": 49869,
+   "sha256": "7f813cf599aeb727c2ed668a6394c21447525c64c3028c3514402cd0918bad03"
+  },
+  "subjects/GEO/GEO-INP-05.json.gz": {
+   "bytes": 17255,
+   "sha256": "5cce5d196f4c31a5e59bf21b843d0e5e72134a94ffb2348b7573c85fd1b9beb3"
+  },
+  "subjects/GEO/GEO-INP-06.json.gz": {
+   "bytes": 34659,
+   "sha256": "019672e48c60cdc2b3b526fa7f60ddcde4b8e2270297a7a9c847a739e576b852"
+  },
+  "subjects/GEO/GEO-INP-07.json.gz": {
+   "bytes": 29252,
+   "sha256": "9c39256678e225141cef569d51465e30e78632a7e6c73bdffee6d2e5d34b9b0b"
+  },
+  "subjects/GEO/GEO-INP-08.json.gz": {
+   "bytes": 21686,
+   "sha256": "b2ec3c5de331b7403bfa9ed714380e38d7729676eb3197e74eb64417c4a39649"
+  },
+  "subjects/GEO/GEO-INR-01.json.gz": {
+   "bytes": 53941,
+   "sha256": "5916ca0ea6032ba169572d4be40db0e76be4bf5fc753e228d219bc155694b2fa"
+  },
+  "subjects/GEO/GEO-INR-02.json.gz": {
+   "bytes": 30357,
+   "sha256": "55c5ffbd62b5667148972184f306a84a89a3bee6d7abfb6d10b737b18cff7008"
+  },
+  "subjects/GEO/GEO-INR-03.json.gz": {
+   "bytes": 24968,
+   "sha256": "97d44730d6a369c4dd46eeb5531f3b21c55156d7680a45812ab76c0d9d86af19"
+  },
+  "subjects/GEO/GEO-INR-04.json.gz": {
+   "bytes": 50634,
+   "sha256": "6fe9dd79667e3066175e9a2f521f5aa0c594cda5fe94b47a94061cb80005fb52"
+  },
+  "subjects/GEO/GEO-INR-05.json.gz": {
+   "bytes": 27786,
+   "sha256": "6c1ad9518e767dbfd276030c4f2920ccec304b5603f4b12b6d3c42c1aeb416a7"
+  },
+  "subjects/GEO/GEO-INR-06.json.gz": {
+   "bytes": 57717,
+   "sha256": "ace160b35903bce02343a988187ca766c5a0bff6ace942bea57201febe47ff40"
+  },
+  "subjects/GEO/GEO-INR-07.json.gz": {
+   "bytes": 54449,
+   "sha256": "6e2a56cfbd323a176b3fcd546d7a9c1d7cbfcb68b253d5ca73f0947535d70c51"
+  },
+  "subjects/GEO/GEO-INR-08.json.gz": {
+   "bytes": 8473,
+   "sha256": "c1d7d95433adbcf1fee9301a7c71ce184b6555602c23adda499796c921bc6022"
+  },
+  "subjects/GEO/GEO-INR-09.json.gz": {
+   "bytes": 14737,
+   "sha256": "12fb53b308b8d0afbf45fd20055095caad670ef1c2b12986c2e5c8f54ea93b0f"
+  },
+  "subjects/GEO/GEO-WLD-01.json.gz": {
+   "bytes": 43270,
+   "sha256": "4fcb7ae94e6c80861941d864da0c9775a3aabfa84234f658dd2789e0711279ab"
+  },
+  "subjects/GEO/GEO-WLD-02.json.gz": {
+   "bytes": 33313,
+   "sha256": "34cb0e0bf09e09c23cab8a86f7700c8e0510720f4d296ba34c5d571b094faf98"
+  },
+  "subjects/GEO/GEO-WLD-03.json.gz": {
+   "bytes": 17804,
+   "sha256": "3f5c6afcade2acfa7cdcfc28aa3ce103ec2c5b0266487a65abb28f701413e4ae"
+  },
+  "subjects/GEO/GEO-WLD-04.json.gz": {
+   "bytes": 22780,
+   "sha256": "3e831fad1f4bd900bd59237bff997d11f3cd4b7d3cf1b5fe6e8dfd2d573a1478"
+  },
+  "subjects/GEO/GEO-WLD-05.json.gz": {
+   "bytes": 34459,
+   "sha256": "f5843d8ab5fd2bbf05f88e7f62b1cdc269999d9f9b3a6b7af5d7c2e28f7b55d7"
+  },
+  "subjects/GEO/GEO-WLD-06.json.gz": {
+   "bytes": 21559,
+   "sha256": "6abd974571291a7d127c65c78d2234b402f66dcd6c01c020a1d1173e97e1c0a2"
+  },
+  "subjects/HIN/HIN-GRM-01.json.gz": {
+   "bytes": 6689,
+   "sha256": "c281018d4c25b9a2b167c592fb39e58ecd7fc65b8a47c6d47f2a4449b3d80554"
+  },
+  "subjects/HIN/HIN-GRM-02.json.gz": {
+   "bytes": 13769,
+   "sha256": "d39f70cad796e9a77b07bb503d390aa6048488552ada13c9a238215cc522c3a6"
+  },
+  "subjects/HIN/HIN-GRM-03.json.gz": {
+   "bytes": 5443,
+   "sha256": "75898d8648142e09d52919c3ebd825a016ab90d419df173873b224c8dc0880a5"
+  },
+  "subjects/HIN/HIN-GRM-04.json.gz": {
+   "bytes": 5363,
+   "sha256": "25b2811f8d05c07464e8557196e9dc30fc49584323d23d9df4f79eb538280cbc"
+  },
+  "subjects/HIN/HIN-GRM-05.json.gz": {
+   "bytes": 9322,
+   "sha256": "c246e3d62fc1516852e8cca54dfb8763a96c40c1df223cf1e7803ce45bce6971"
+  },
+  "subjects/HIN/HIN-GRM-06.json.gz": {
+   "bytes": 4837,
+   "sha256": "895268820decfeea7072e860a0e7321b059878a0822d14c122187c22e0bdfc86"
+  },
+  "subjects/HIN/HIN-GRM-07.json.gz": {
+   "bytes": 7099,
+   "sha256": "6bd3a577b06fb7b856591c56a42cd9716a029c9f10d8d2f105201eba6d1cada3"
+  },
+  "subjects/HIN/HIN-GRM-08.json.gz": {
+   "bytes": 6808,
+   "sha256": "a087e4852efa59b392af47e402d49a19a85862195f4011bd355e706955314b81"
+  },
+  "subjects/HIN/HIN-GRM-09.json.gz": {
+   "bytes": 4685,
+   "sha256": "1c46a5691218c9c10278258af0836562bba78ebd534a72ef6e08bee684a2b67c"
+  },
+  "subjects/HIN/HIN-GRM-10.json.gz": {
+   "bytes": 7121,
+   "sha256": "f364815cce74ff05a426a99f81e38a8a57a292a09cc8bc1c0aee2c42b448de90"
+  },
+  "subjects/HIN/HIN-GRM-11.json.gz": {
+   "bytes": 5219,
+   "sha256": "6b32a7f933dd348184092ed93be3b180e6c82b545962fc260ce906749a4be99d"
+  },
+  "subjects/HIN/HIN-GRM-12.json.gz": {
+   "bytes": 3215,
+   "sha256": "ea56899987ba7816d590fdeda8b590fa27ba7ec40b6a4ded914e09cce55c93d0"
+  },
+  "subjects/HIN/HIN-LIT-01.json.gz": {
+   "bytes": 19010,
+   "sha256": "ec9e74e9103c8c890e21d86a60d4392e47b858e3aafa876aed82b7c86f974ff3"
+  },
+  "subjects/HIN/HIN-LIT-02.json.gz": {
+   "bytes": 11570,
+   "sha256": "8b542f9d2b24a15fa73058578e7e419e4fc79109e514877f6cf9da8180388224"
+  },
+  "subjects/HIN/HIN-LIT-03.json.gz": {
+   "bytes": 40304,
+   "sha256": "6962bb9f08d99a31b2e1f7f8d2dab56d9995ce3d8c7d1c67c912459c532cf4e4"
+  },
+  "subjects/HIN/HIN-USE-01.json.gz": {
+   "bytes": 30218,
+   "sha256": "1045f6ac758c9a16e16ef7fce653463ed06b7a702cf37fd55f12544b653661ef"
+  },
+  "subjects/HIN/HIN-USE-02.json.gz": {
+   "bytes": 11937,
+   "sha256": "2b5c3c19ec39e07558e9cf1ab4c5acff351af7b4c9275798d2250569705eaa42"
+  },
+  "subjects/HIN/HIN-USE-03.json.gz": {
+   "bytes": 13492,
+   "sha256": "bb9cc2cc113cf9e1d2f54b5d0dc8f150d29104a6646e97556ad5049c90dcd84d"
+  },
+  "subjects/HIN/HIN-USE-04.json.gz": {
+   "bytes": 28019,
+   "sha256": "85cf42c67b131bd0d217ff9436e5a3c8124c650fff31360a862bba6f544c8181"
+  },
+  "subjects/HIN/HIN-USE-05.json.gz": {
+   "bytes": 12407,
+   "sha256": "04b85d45f0de3d686d3a3abedd9f8d915ff291c4421457313f454c857b7ce0cc"
+  },
+  "subjects/HIN/HIN-VOC-01.json.gz": {
+   "bytes": 29826,
+   "sha256": "9d38678e05f63879f6db47ad1609893783d1e7a90c5bc904159771b78fdaff6b"
+  },
+  "subjects/HIN/HIN-VOC-02.json.gz": {
+   "bytes": 21535,
+   "sha256": "5721bd58d23e1bae98bfaf53ac6927ce0fa32c4b3568de70f143a4300cd2ead3"
+  },
+  "subjects/HIN/HIN-VOC-03.json.gz": {
+   "bytes": 27678,
+   "sha256": "59e08ba5c4899547f38e9c7837e83a135be3e668806e05e445a6c61c30b36254"
+  },
+  "subjects/HIN/HIN-VOC-04.json.gz": {
+   "bytes": 10601,
+   "sha256": "08df258123cc2ad19c3dfae2c44db46e09cee97392fac938d6c255cf00e9179e"
+  },
+  "subjects/HIN/HIN-WRD-01.json.gz": {
+   "bytes": 13335,
+   "sha256": "31cb0c6843a2c6e119542200ee841218e032ec140556efe69616e7f9344e745f"
+  },
+  "subjects/HIN/HIN-WRD-02.json.gz": {
+   "bytes": 12967,
+   "sha256": "f7084d99588a48c3b323b3d29c4b1ef8113435329a20c389757066aa6be43234"
+  },
+  "subjects/HIN/HIN-WRD-03.json.gz": {
+   "bytes": 5932,
+   "sha256": "89ae70295bcd9bf0b4bc389d10bf6e1b0f6831f0952717fe352fb2c871321a46"
+  },
+  "subjects/HIN/HIN-WRD-04.json.gz": {
+   "bytes": 4601,
+   "sha256": "fd46562f31bc7411fcc722547078f14a12669d2be1409bcf6b16edbf90fd4349"
+  },
+  "subjects/HIS/HIS-ANC-01.json.gz": {
+   "bytes": 32381,
+   "sha256": "abc09c536c8850e8bde052d3676c5e9db0589eb1dc924dad9f7f923b01b738d3"
+  },
+  "subjects/HIS/HIS-ANC-02.json.gz": {
+   "bytes": 24445,
+   "sha256": "a1751201e295bb3dc6854675ee0e359d5b06235b5467554fef7f0e57eae291c7"
+  },
+  "subjects/HIS/HIS-ANC-03.json.gz": {
+   "bytes": 72580,
+   "sha256": "dac2958d56532dfb2462128e29e8460c4addc79bc14241c3f637b1f036eb59d5"
+  },
+  "subjects/HIS/HIS-ANC-04.json.gz": {
+   "bytes": 66393,
+   "sha256": "26ce63cb62777f7759e8a87b49a62f1ebdf04b7d0a86c6973bfdfb274954b6cb"
+  },
+  "subjects/HIS/HIS-ANC-05.json.gz": {
+   "bytes": 30638,
+   "sha256": "5e8c3e39f2548939152be83639b240bee6f8775e3a1de47f84056a0b3b0a1a52"
+  },
+  "subjects/HIS/HIS-ANC-06.json.gz": {
+   "bytes": 58131,
+   "sha256": "d401b061750621e542b71e940329cc876e43054f81d7088213ed8d1fead2ec66"
+  },
+  "subjects/HIS/HIS-ANC-07.json.gz": {
+   "bytes": 27252,
+   "sha256": "4109f6806babbddfeacf112700347c6bca9275f17a135ce725cce705e73c60bc"
+  },
+  "subjects/HIS/HIS-ANC-08.json.gz": {
+   "bytes": 93160,
+   "sha256": "b164955c2610a7e13673a6d59c9c75e4cdf188e8a1bafa3d451d6b654e239c55"
+  },
+  "subjects/HIS/HIS-ANC-09.json.gz": {
+   "bytes": 47687,
+   "sha256": "83b0558932fc62376770a598ec56c45d977e723c51879d8ec2c556d5bab29c71"
+  },
+  "subjects/HIS/HIS-ANC-10.json.gz": {
+   "bytes": 19114,
+   "sha256": "73a63dd2df7b4da70b21f1b1dd181ab7d63d71b41110a2d69249dcb76726bf0d"
+  },
+  "subjects/HIS/HIS-ANC-11.json.gz": {
+   "bytes": 46329,
+   "sha256": "1687c91123f22050c5ed5543589ae168c43e5c043e1a491c6efb644201a8a5cb"
+  },
+  "subjects/HIS/HIS-ANC-12.json.gz": {
+   "bytes": 20158,
+   "sha256": "21da5c1c8e3116eded39faf07cb36c59a41b84a35601db1073a787b2088ccafc"
+  },
+  "subjects/HIS/HIS-ANC-13.json.gz": {
+   "bytes": 36071,
+   "sha256": "d73644e2ece48b74e86338cb683fadbd136b8b7d995ba8e33c24077995b1c61d"
+  },
+  "subjects/HIS/HIS-ANC-14.json.gz": {
+   "bytes": 40876,
+   "sha256": "9028088b41cd20bfba01142862301b717f0bf1cc1c7fa10524e41015b0093601"
+  },
+  "subjects/HIS/HIS-ANC-15.json.gz": {
+   "bytes": 69509,
+   "sha256": "dd66026110b886941ec90decbd11519d4038b4e3c54266571b6f82682626c4c6"
+  },
+  "subjects/HIS/HIS-ANC-16.json.gz": {
+   "bytes": 36836,
+   "sha256": "320b0fb5f4d4d4baabf95477979876e1b11e4c896e8c9874b1e63a4270743523"
+  },
+  "subjects/HIS/HIS-ANC-17.json.gz": {
+   "bytes": 26107,
+   "sha256": "de44b697744904e2c0705a5a5b7bfd615834490f51fe789911e223e2fc48a740"
+  },
+  "subjects/HIS/HIS-MED-01.json.gz": {
+   "bytes": 13525,
+   "sha256": "b60ac81d97bd0913eac844e70d9cdb5914c759be9a2c99cab038b26bde51fd0d"
+  },
+  "subjects/HIS/HIS-MED-02.json.gz": {
+   "bytes": 74171,
+   "sha256": "1a4066c62b84221dd7be84545abfd5ee5d4f30cfee4082734a7b6221188c5449"
+  },
+  "subjects/HIS/HIS-MED-03.json.gz": {
+   "bytes": 62095,
+   "sha256": "75f99f4a0edd2e53784d9849b9153f6eb253f6a300d1a3f95615379cbdc0ea44"
+  },
+  "subjects/HIS/HIS-MED-04.json.gz": {
+   "bytes": 57447,
+   "sha256": "186502a0bd093b0aa379e705f399d2ec6f79d56f0dd0c12458d2b1160742f790"
+  },
+  "subjects/HIS/HIS-MED-05.json.gz": {
+   "bytes": 37336,
+   "sha256": "440e78041962e54d9d9138a42b5e7a6386bb38dc9334e8fe8bf422604aeaeba8"
+  },
+  "subjects/HIS/HIS-MED-06.json.gz": {
+   "bytes": 27391,
+   "sha256": "a4d6df06d8669f0f4343ce84ff2f191a3922add1072f978cc2414a8154834a9b"
+  },
+  "subjects/HIS/HIS-MED-07.json.gz": {
+   "bytes": 14747,
+   "sha256": "2113b1e1fb2bf6a155f1f2fbdba2e8be467d1a8523b955304f6f3a9dc94b4e95"
+  },
+  "subjects/HIS/HIS-MED-08.json.gz": {
+   "bytes": 85060,
+   "sha256": "dd17582df88c174dbfa065b04702afe9c99945eff46ef758f9d604b8be6cb3f8"
+  },
+  "subjects/HIS/HIS-MED-09.json.gz": {
+   "bytes": 87115,
+   "sha256": "354b792221341711ceefc699d05d3b8499b0673c5de9ed775d50b06d575a6be2"
+  },
+  "subjects/HIS/HIS-MED-10.json.gz": {
+   "bytes": 19354,
+   "sha256": "d61eaf9d7407bbed9ec713d4fdfa90c77f3f145aa28be38e52a7084d4e2aee17"
+  },
+  "subjects/HIS/HIS-MED-11.json.gz": {
+   "bytes": 34723,
+   "sha256": "3da3cb8ed4e6fefe44197a8e7cf9bfb6b81c627dae0552c331047b2475915fbc"
+  },
+  "subjects/HIS/HIS-MED-12.json.gz": {
+   "bytes": 16137,
+   "sha256": "127b1bf52ee77cee75c3184a0059d35d66b8e7915e1a326477fdaafeaf96b043"
+  },
+  "subjects/HIS/HIS-MOD-01.json.gz": {
+   "bytes": 55371,
+   "sha256": "2365156ee5a4150180318cee8d027bc56d7739aacf4fecf5fbfd77d693bd17e6"
+  },
+  "subjects/HIS/HIS-MOD-02.json.gz": {
+   "bytes": 64610,
+   "sha256": "7c83365f7d6cbf59bcb93039c8aa37e052844a776009d72cd5aabad540275779"
+  },
+  "subjects/HIS/HIS-MOD-03.json.gz": {
+   "bytes": 48360,
+   "sha256": "f43bd5a2f3226fd6226ef04b17ab13ace92190c2f3c22a8f38383138bca31658"
+  },
+  "subjects/HIS/HIS-MOD-04.json.gz": {
+   "bytes": 70728,
+   "sha256": "99bff6c3d31e3cb984971a54aca75f6760f532ab118585a53ff2860e8c7a42c1"
+  },
+  "subjects/HIS/HIS-MOD-05.json.gz": {
+   "bytes": 63117,
+   "sha256": "b77f9a01ec23f196ea7a7c9e2d6a125087cb2072d14e0171c700557dd4d5f445"
+  },
+  "subjects/HIS/HIS-MOD-06.json.gz": {
+   "bytes": 71127,
+   "sha256": "d844cc00ca604d9bb6784b06d648982003d8c7d86e13afb3d4c5225df3037e55"
+  },
+  "subjects/HIS/HIS-MOD-07.json.gz": {
+   "bytes": 63455,
+   "sha256": "065a151ed120d215151b45101879663ec423be1f665b9ae575242a0285aa9e21"
+  },
+  "subjects/HIS/HIS-MOD-08.json.gz": {
+   "bytes": 58774,
+   "sha256": "482f9651a1f2e7b9c22a5576c86f3c06ab4b41e5a11e74273eea09b3150d4207"
+  },
+  "subjects/HIS/HIS-MOD-09.json.gz": {
+   "bytes": 124553,
+   "sha256": "e6d06008286bb4aad69a1cc89c8818c1a29e8489ca8d82ac0015d16571fbf693"
+  },
+  "subjects/HIS/HIS-NAT-01.json.gz": {
+   "bytes": 38246,
+   "sha256": "1a2648fb5ad5cd265ee38f46923ca63d39a5688a8be6947b71ae0db799faaecb"
+  },
+  "subjects/HIS/HIS-NAT-02.json.gz": {
+   "bytes": 56382,
+   "sha256": "f0f399a51526c869bc9a838501e151d5fd70545062fa367129ecd5a941a4b057"
+  },
+  "subjects/HIS/HIS-NAT-03.json.gz": {
+   "bytes": 45230,
+   "sha256": "b174bf2bf21366a97881e138bc389c3cc3e4052fa245b534ec98aa4b8891b2b8"
+  },
+  "subjects/HIS/HIS-NAT-04.json.gz": {
+   "bytes": 80480,
+   "sha256": "fc7e479131576e337e280c8b0a26fc23cc724444dc228a12abd21a31c319ff2e"
+  },
+  "subjects/HIS/HIS-NAT-05.json.gz": {
+   "bytes": 38184,
+   "sha256": "b81de361067498a2526378fc0632e7142410a5402397c78697b449faa0a52e5c"
+  },
+  "subjects/HIS/HIS-NAT-06.json.gz": {
+   "bytes": 167553,
+   "sha256": "0c5dbeb5f574858f1680f2711e09151e021e47b287efc30e875e5a404f33cdf1"
+  },
+  "subjects/HIS/HIS-NAT-07.json.gz": {
+   "bytes": 46141,
+   "sha256": "a0bc8d7133298614e7236877547afa5d289c95845ff2b3125e6cca1701943f22"
+  },
+  "subjects/HIS/HIS-NAT-08.json.gz": {
+   "bytes": 149993,
+   "sha256": "f64d31e970b17cf0a0bd122e5eca2654cd6401f42abc41f643a1214da047fe4b"
+  },
+  "subjects/HIS/HIS-NAT-09.json.gz": {
+   "bytes": 46307,
+   "sha256": "5a2cf8019322862f4c1b925bda33bfbfb474a99e9fd97ff98013532a2e7895bf"
+  },
+  "subjects/HIS/HIS-NAT-10.json.gz": {
+   "bytes": 38471,
+   "sha256": "e7e5990ce0c7beea57792f5df74933f57bec8327af515b68dc06694660fd6151"
+  },
+  "subjects/HIS/HIS-NAT-11.json.gz": {
+   "bytes": 25635,
+   "sha256": "6b32ae810df3a394a1a3759a5f135c9a8d2147f2e386410714e21f341a008eae"
+  },
+  "subjects/HIS/HIS-WLD-01.json.gz": {
+   "bytes": 12006,
+   "sha256": "2be6a7b711df3fe60858301914bfd2b06a522ff7931927eb93629a6b754efd86"
+  },
+  "subjects/HIS/HIS-WLD-02.json.gz": {
+   "bytes": 2324,
+   "sha256": "c02f0e4a1d08131fe2da0ecd4b5ae3b2f981c6f7358afacbfffaa9bb2a46feb6"
+  },
+  "subjects/HIS/HIS-WLD-03.json.gz": {
+   "bytes": 12761,
+   "sha256": "e58384ca59c2c8b0b04b16f9e315b77932b810a5901f61bf9f2a30a254fc17f7"
+  },
+  "subjects/HIS/HIS-WLD-04.json.gz": {
+   "bytes": 26708,
+   "sha256": "43966cedf412dcb48ecb7dc00f9cd47da622cfd53a890d72089b58dd25973ca4"
+  },
+  "subjects/HIS/HIS-WLD-05.json.gz": {
+   "bytes": 10780,
+   "sha256": "24c66ff3cd157f80e86161789c80aac8866cb405f82ee84732ef962aeb8d8e70"
+  },
+  "subjects/HIS/HIS-WLD-06.json.gz": {
+   "bytes": 7216,
+   "sha256": "706a1c8ad1b13934703d089772df7d2fc3700af01e6f69de4c79af84fcd08bff"
+  },
+  "subjects/HIS/HIS-WLD-07.json.gz": {
+   "bytes": 14097,
+   "sha256": "7786e7d8f4a3e1649590e2ecd86d7beb4a13f968b8c7789df0c5783e10dc7675"
+  },
+  "subjects/HIS/HIS-WLD-08.json.gz": {
+   "bytes": 7101,
+   "sha256": "83c341873c47cac6b272f7b36446e9f87d0ab4aba83f7d11c6c178319c60f97f"
+  },
+  "subjects/HIS/HIS-WLD-09.json.gz": {
+   "bytes": 6800,
+   "sha256": "576af9e6d7f485db749f9ce031fb5faea2913e2b92dd903b83c203d77a406a16"
+  },
+  "subjects/HIS/HIS-WLD-10.json.gz": {
+   "bytes": 18505,
+   "sha256": "a58f50fd065894372128bd1bbc9213c8bab4a85e2c0591ce938a57f43c8f675a"
+  },
+  "subjects/HIS/HIS-WLD-11.json.gz": {
+   "bytes": 9110,
+   "sha256": "b28d7bd68121ff53c115f6a89df00562ef675f6bc733cfc74a20b17ed893c807"
+  },
+  "subjects/HIS/HIS-WLD-12.json.gz": {
+   "bytes": 28199,
+   "sha256": "83f0ffa2d4ffe8d08bb94673b54fa117800b0cae6fcba30a89dd7de04179cde1"
+  },
+  "subjects/LAW/LAW-CRL-01.json.gz": {
+   "bytes": 8804,
+   "sha256": "a061abf652463cd3bb0078bbd7cc088abd6dd96eee938d4e7ebec70b34e95a67"
+  },
+  "subjects/LAW/LAW-CRL-02.json.gz": {
+   "bytes": 715,
+   "sha256": "8d2253f51aaed07a74cf2547f5e1544d0e6ac596446cdd85e579f207aa142c61"
+  },
+  "subjects/LAW/LAW-MVA-01.json.gz": {
+   "bytes": 12076,
+   "sha256": "3d9ef0a74b7f99066e9b3cd643f232398cf255c01af8fe887e7ccb63b4068edb"
+  },
+  "subjects/MAT/MAT-ALG-01.json.gz": {
+   "bytes": 27431,
+   "sha256": "6ca87f6913a1a8335a082520ae7abcbe066b6ed6593cd2ce6b1d06ec4d07e16f"
+  },
+  "subjects/MAT/MAT-ALG-02.json.gz": {
+   "bytes": 29124,
+   "sha256": "40b3179162ce866ef5b5c993a3482ea4c08e5ab35d4e02a383e52551fa8d12ba"
+  },
+  "subjects/MAT/MAT-ALG-03.json.gz": {
+   "bytes": 6187,
+   "sha256": "46cf4f9b9cc399f854821644bd79952c74afa4f432cf9d3d18735dc3258d9532"
+  },
+  "subjects/MAT/MAT-ALG-04.json.gz": {
+   "bytes": 6108,
+   "sha256": "6b53627821ad1a619ddc564cc74821f9d6dc43838232fcae3162c0dde677a7c1"
+  },
+  "subjects/MAT/MAT-ARI-01.json.gz": {
+   "bytes": 41662,
+   "sha256": "7201869ece4db7baaf210ef0be73463bd10e0c1bc95b8c18de0919d31c7e34df"
+  },
+  "subjects/MAT/MAT-ARI-02.json.gz": {
+   "bytes": 44222,
+   "sha256": "4f1e6393ebe73549908690918f8f45d888635c7d04134525855c294abe9b3cc2"
+  },
+  "subjects/MAT/MAT-ARI-03.json.gz": {
+   "bytes": 30464,
+   "sha256": "7a6a733d78fa8a0101a23cdd834d9aba43bbb427633311d4759ea1961429b2d3"
+  },
+  "subjects/MAT/MAT-ARI-04.json.gz": {
+   "bytes": 85551,
+   "sha256": "b75fee103949c4b4d1fa7cb567f97650136c1b990b7763b95aa1c96b38a579c9"
+  },
+  "subjects/MAT/MAT-ARI-05.json.gz": {
+   "bytes": 146557,
+   "sha256": "1b30626ee71c085138b654930dfcc9aa6167ec931f3c28094fa89df9c5b62b2f"
+  },
+  "subjects/MAT/MAT-ARI-06.json.gz": {
+   "bytes": 88352,
+   "sha256": "7c563cd67258cb9f209d6c59e94159606a5796258977df65c4e3596b6c2adf72"
+  },
+  "subjects/MAT/MAT-ARI-07.json.gz": {
+   "bytes": 117476,
+   "sha256": "cc332d2e76320aa4d8dfad87faf513f9a4b074d147799ee3e3278477685902b5"
+  },
+  "subjects/MAT/MAT-ARI-08.json.gz": {
+   "bytes": 77815,
+   "sha256": "28491acb86a5122fc9861758072d9d16f2ec4f23cf6f2da333d56190b3e02b91"
+  },
+  "subjects/MAT/MAT-ARI-09.json.gz": {
+   "bytes": 18305,
+   "sha256": "2713ba75f1c3ef528ba599856fd0498ae7da58e40d6504a6e0771da752c8039b"
+  },
+  "subjects/MAT/MAT-ARI-10.json.gz": {
+   "bytes": 80456,
+   "sha256": "96d8d0ad17c1ba73b58a2d00a3f5537ffc9de360ca297e95bdd4440f20bf45ff"
+  },
+  "subjects/MAT/MAT-ARI-11.json.gz": {
+   "bytes": 101890,
+   "sha256": "210f0a70fb2b59ae539c9223d47c6455bf331c2b1a5269968c082e8afeceadd8"
+  },
+  "subjects/MAT/MAT-ARI-12.json.gz": {
+   "bytes": 2479,
+   "sha256": "bd0acda9d29916c63f903e4e720e30e48d3b8696b359e66577a6f90bdd5b7a47"
+  },
+  "subjects/MAT/MAT-DAT-01.json.gz": {
+   "bytes": 23951,
+   "sha256": "4612e0013605a7401a21169a84caf81acf736a679e4522b9046145633f6e1260"
+  },
+  "subjects/MAT/MAT-DAT-02.json.gz": {
+   "bytes": 35778,
+   "sha256": "d77b0406286611e9ddb45c44245735c5138b29a4a6e253f594a0702e591c3f59"
+  },
+  "subjects/MAT/MAT-DAT-03.json.gz": {
+   "bytes": 5510,
+   "sha256": "1c8a67869c3a8ba852a911e52bd5f78a63e9c5b50f9db7aca9a56212fb43d9d4"
+  },
+  "subjects/MAT/MAT-GEO-01.json.gz": {
+   "bytes": 80439,
+   "sha256": "19192667133c2f26144a8f57003c07a82f15fdd60d217ef46e3652f92da57dd5"
+  },
+  "subjects/MAT/MAT-GEO-02.json.gz": {
+   "bytes": 48856,
+   "sha256": "b215b6814399c6e6e82fe730d286d0eda92d8ae2d5a4520be6b1b49687281384"
+  },
+  "subjects/MAT/MAT-GEO-03.json.gz": {
+   "bytes": 77365,
+   "sha256": "88c7d4fcf88153b8d5fba48b637438beee4f94f5910bbbd341c04c78f3dbcbde"
+  },
+  "subjects/MAT/MAT-GEO-04.json.gz": {
+   "bytes": 40540,
+   "sha256": "dd7a341f3bc487518e390a5840720fd60516d4348793dab1f9568e71fbb5c870"
+  },
+  "subjects/PHY/PHY-ELE-01.json.gz": {
+   "bytes": 12255,
+   "sha256": "429975787b09a1eb078c85d0e276662bd97b2e8ae4a5512d6a9e410ca9ba9c4a"
+  },
+  "subjects/PHY/PHY-ELE-02.json.gz": {
+   "bytes": 53002,
+   "sha256": "1045c1edec8bdf872fd1b916e910a4a71d10933ca39909d7ec566a136a0f97a1"
+  },
+  "subjects/PHY/PHY-ELE-03.json.gz": {
+   "bytes": 17645,
+   "sha256": "a91c05977877a01dc5eb280597ce7a4a00aa5dea7bef488dba50a243f80684b8"
+  },
+  "subjects/PHY/PHY-ELE-04.json.gz": {
+   "bytes": 48157,
+   "sha256": "7cbf1033f71607ae27ffd02ab2ba75434eb2c0296fe3a83619f17429307c16d9"
+  },
+  "subjects/PHY/PHY-HEA-01.json.gz": {
+   "bytes": 78326,
+   "sha256": "1807a1291f41679181221cce970c4a52305319aad427f82856de1666c8ffb98f"
+  },
+  "subjects/PHY/PHY-HEA-02.json.gz": {
+   "bytes": 21537,
+   "sha256": "3eea59a6b3393c04b76342cd45f61463da9322457f8d7c5cc3256fcca4cf008c"
+  },
+  "subjects/PHY/PHY-HEA-03.json.gz": {
+   "bytes": 41189,
+   "sha256": "e4b6a4b21315e3716afa819afa1f5e5ff29a4a2f18d916359892ffc9ad9644e7"
+  },
+  "subjects/PHY/PHY-MEC-01.json.gz": {
+   "bytes": 68686,
+   "sha256": "46a78e3b5906022a9b38f0d8b74288b7ce3bfcc18563ad14abe5e0ea7066f224"
+  },
+  "subjects/PHY/PHY-MEC-02.json.gz": {
+   "bytes": 25755,
+   "sha256": "7c5090ec9a495cbae9b51b7d60e3d151fdf05c7bf65e6b1b5211df5e14b9b65f"
+  },
+  "subjects/PHY/PHY-MEC-03.json.gz": {
+   "bytes": 35221,
+   "sha256": "c56787dcee2ab97dd25498bf6ed6a34adf90206e84c147e40960d83270e9fc30"
+  },
+  "subjects/PHY/PHY-MEC-04.json.gz": {
+   "bytes": 18463,
+   "sha256": "23768eeab033d86b53fbcca386f0258224061575cc5a91af10c609773849d379"
+  },
+  "subjects/PHY/PHY-MEC-05.json.gz": {
+   "bytes": 40930,
+   "sha256": "e409f26608f7c80e29bd8b5d237d0902bc043f2ec328c808c182600243083609"
+  },
+  "subjects/PHY/PHY-MEC-06.json.gz": {
+   "bytes": 26684,
+   "sha256": "b46dc126b0027d230866df2f56ca4f78a7df8bdb65ca32015b8ced77c0b00e58"
+  },
+  "subjects/PHY/PHY-MEC-07.json.gz": {
+   "bytes": 70543,
+   "sha256": "bdfd6b37b5b2f85f4e6107473b723036a57a504efd9ebbe737aada04ba552a3f"
+  },
+  "subjects/PHY/PHY-MOD-01.json.gz": {
+   "bytes": 44115,
+   "sha256": "6022f36ca18292480c38c03d501caef53c562d4a787360e86ed6a7855827bf19"
+  },
+  "subjects/PHY/PHY-MOD-02.json.gz": {
+   "bytes": 18400,
+   "sha256": "47be6a5ceddfc4aab4f31bed188121eb685e49350eed4adc17950c402807adf1"
+  },
+  "subjects/PHY/PHY-MOD-03.json.gz": {
+   "bytes": 28323,
+   "sha256": "6d03a9e9176ff67de3bcfd5c9584aae8236332c1c861751a8f629e10d917e3a1"
+  },
+  "subjects/PHY/PHY-MOD-04.json.gz": {
+   "bytes": 22238,
+   "sha256": "0c846b48fe68cf1dbfea9d35c37fee45ec6764533721b386406fe8cbbf0061a5"
+  },
+  "subjects/PHY/PHY-OPT-01.json.gz": {
+   "bytes": 38808,
+   "sha256": "4a76c4c8500e00e9b1992f4ba78ef8189e4f5acf3c18fa558d43eeacaf68a9bf"
+  },
+  "subjects/PHY/PHY-OPT-02.json.gz": {
+   "bytes": 37411,
+   "sha256": "6329fc36fee4e8b932c643aa4de8da012aba7b34a3b0ca45f4551b6067898fc7"
+  },
+  "subjects/PHY/PHY-OPT-03.json.gz": {
+   "bytes": 33095,
+   "sha256": "ed4aa195628cc1ff7c5363b7c3e6c1799f8145b6cb987bd965b18d69a2d0babf"
+  },
+  "subjects/PHY/PHY-OPT-04.json.gz": {
+   "bytes": 31698,
+   "sha256": "98bf45ec90b0b2cac026ee15d67c695e8281134320a3fa243460c1986d8c61cb"
+  },
+  "subjects/POL/POL-AMD-01.json.gz": {
+   "bytes": 103774,
+   "sha256": "7c50ff11854f9edd41b45cf814949f85b57a11e629c9a2a5705b8f24a97b4874"
+  },
+  "subjects/POL/POL-AMD-02.json.gz": {
+   "bytes": 51233,
+   "sha256": "79ce7863828391221d93bb1327a94aa3b44b5eb2b036137d493a262d404fb722"
+  },
+  "subjects/POL/POL-AMD-03.json.gz": {
+   "bytes": 57020,
+   "sha256": "1464be9dad98f7d70804329818214a451969872f77a117c9c51a4843d2751277"
+  },
+  "subjects/POL/POL-BOD-01.json.gz": {
+   "bytes": 103802,
+   "sha256": "6d56f9de71950ad41d0c9bccd518b624443ca6f697444f2bce530f901cf072ed"
+  },
+  "subjects/POL/POL-BOD-02.json.gz": {
+   "bytes": 43963,
+   "sha256": "b51e862349a66d4a0cff25821cf2c87c72d42e6befd2da5b5fc9f9a966e4b4ce"
+  },
+  "subjects/POL/POL-BOD-03.json.gz": {
+   "bytes": 26098,
+   "sha256": "fb86d766da5fd47beb7b4eb5250c53f38654d7d990356ae40bbe6520a412d89e"
+  },
+  "subjects/POL/POL-CON-01.json.gz": {
+   "bytes": 10835,
+   "sha256": "e4fc70ba7f27fb77e3985e0845df2a55d0b9c8ae8330efd499b340bb13591445"
+  },
+  "subjects/POL/POL-CON-02.json.gz": {
+   "bytes": 38040,
+   "sha256": "3473d787c54df6173e388588dbb3550f1d16c1d667a9547ceb21c802fe78a148"
+  },
+  "subjects/POL/POL-CON-03.json.gz": {
+   "bytes": 30435,
+   "sha256": "0626d68c3513eb4a99b641a50721c2677f6859486c5137fe88ebda229075bd19"
+  },
+  "subjects/POL/POL-CON-04.json.gz": {
+   "bytes": 31901,
+   "sha256": "7c54451a00ccc950babd5b7428e76b0a9b8ad38ea75887724543b5199d72ffca"
+  },
+  "subjects/POL/POL-CON-05.json.gz": {
+   "bytes": 79625,
+   "sha256": "245f7ad61a2f271dce4677d6f8d01db00c1399eb0b8ed06f4417c1271d22af44"
+  },
+  "subjects/POL/POL-CON-06.json.gz": {
+   "bytes": 38480,
+   "sha256": "a3539282517905cf095b7deefee5768eb9e1dfacd60beb464d750262d6bf6160"
+  },
+  "subjects/POL/POL-CON-07.json.gz": {
+   "bytes": 21088,
+   "sha256": "bd56fff43a8ae66b3e6a3e2c2e937321c8926daedbf4666cbfd154aecb200715"
+  },
+  "subjects/POL/POL-JUD-01.json.gz": {
+   "bytes": 45711,
+   "sha256": "f688e8c078e51888debc83c6df59e4102162f1236f1e3af651e4a64ae0d9295c"
+  },
+  "subjects/POL/POL-JUD-02.json.gz": {
+   "bytes": 39450,
+   "sha256": "76ea826dae87bfbc773c2d57b5ec7d4999313d60e58c2a4d23822871608ba4d5"
+  },
+  "subjects/POL/POL-JUD-03.json.gz": {
+   "bytes": 29524,
+   "sha256": "fef4154ba2b9e4fe328d49c53ab9b48954f0455e7f6906dc4ca42b97253d7110"
+  },
+  "subjects/POL/POL-JUD-04.json.gz": {
+   "bytes": 28184,
+   "sha256": "954e75bd273791da2204cb8ebb358f4200e19b5d8c4f6f895a595390f1416574"
+  },
+  "subjects/POL/POL-REL-01.json.gz": {
+   "bytes": 77990,
+   "sha256": "1580c59e11129dd8cfe537c36ba6a806e4045d1462d5919fdcfde43acb873e49"
+  },
+  "subjects/POL/POL-REL-02.json.gz": {
+   "bytes": 45225,
+   "sha256": "48a48f3b94c4f9bce8b25492b81a471dfdb4ce0427705a47353ad8356e5c9435"
+  },
+  "subjects/POL/POL-RIG-01.json.gz": {
+   "bytes": 93883,
+   "sha256": "e2d162ac3521a64d6207a0fd7ce88013661d16a85b5dd7527e887b77270ad0f7"
+  },
+  "subjects/POL/POL-RIG-02.json.gz": {
+   "bytes": 41442,
+   "sha256": "7bc0a61b57c83e49987cfc1228f7c1408965ce08d411f9b66917dc9851bbef9c"
+  },
+  "subjects/POL/POL-RIG-03.json.gz": {
+   "bytes": 18945,
+   "sha256": "5b0c52283e9cf5523b32ac68d1ce28acefd4ef0c23effe3faf73395f9cca853c"
+  },
+  "subjects/POL/POL-STA-01.json.gz": {
+   "bytes": 18948,
+   "sha256": "f0a0a11294eb61efa96937c2726ffa23277686542cf95894d09ae0e4aa9de7bf"
+  },
+  "subjects/POL/POL-STA-02.json.gz": {
+   "bytes": 10181,
+   "sha256": "7e80531222a5c0e2c2ded9c482fe902b67a3bcb2a38b2abe536004967b06786f"
+  },
+  "subjects/POL/POL-STA-03.json.gz": {
+   "bytes": 28775,
+   "sha256": "a028c56418c4d972dbb0e5d48deeb7027ce2b30534380c18a8ed6a7f1d933ce5"
+  },
+  "subjects/POL/POL-STA-04.json.gz": {
+   "bytes": 43718,
+   "sha256": "ccad8b35b81fabb12179a0cd790045c2d6f38ba7b6ade0140888b4abb1379eaa"
+  },
+  "subjects/POL/POL-STA-05.json.gz": {
+   "bytes": 18094,
+   "sha256": "d8d18f005f81871c641f57dd4272119b6414f59d83dcdbfb4e02f77b2f646e8b"
+  },
+  "subjects/POL/POL-STA-06.json.gz": {
+   "bytes": 26041,
+   "sha256": "b41302e177571aa6838b94bc724ceafd2ba90f88dc88316b37569765824b1116"
+  },
+  "subjects/POL/POL-UNI-01.json.gz": {
+   "bytes": 48724,
+   "sha256": "47bca5024808926ae4ee73d2db25ae3792649e0ac11db1734e0bac2a75e3c68a"
+  },
+  "subjects/POL/POL-UNI-02.json.gz": {
+   "bytes": 11982,
+   "sha256": "1269611d26b0564ed6f4472b04eaa015045bca449689509ddbdecd00ede69ff2"
+  },
+  "subjects/POL/POL-UNI-03.json.gz": {
+   "bytes": 36875,
+   "sha256": "d8d06c1cb56547e758032306a638dadcf0026f04a257cbd8d4126dceac09c184"
+  },
+  "subjects/POL/POL-UNI-04.json.gz": {
+   "bytes": 33724,
+   "sha256": "06caf53511bd894a6a31d2b3bb66355db24d1a0a0ac810a56a10a2aea4b5cf51"
+  },
+  "subjects/POL/POL-UNI-05.json.gz": {
+   "bytes": 33366,
+   "sha256": "6807d89fe7a8d658cd869f3dd1848362fd53ad36dbb8333188b756d3896f9bc4"
+  },
+  "subjects/POL/POL-UNI-06.json.gz": {
+   "bytes": 27861,
+   "sha256": "4b673c506d0283dab4c964f850196bc6a205a23bd78565763d83daed61647bd0"
+  },
+  "subjects/POL/POL-UNI-07.json.gz": {
+   "bytes": 21447,
+   "sha256": "3bdc644b25a3f7f449748af534b02496908d872b385f5ee434ff4b11823d6b36"
+  },
+  "subjects/REA/REA-NVR-01.json.gz": {
+   "bytes": 467,
+   "sha256": "909b8a2af66ffbd95e4ac3811d902046e7bd677d3197e2c11a33363722419ba2"
+  },
+  "subjects/REA/REA-NVR-02.json.gz": {
+   "bytes": 502,
+   "sha256": "f46a0881188ff683742b6fb1bbe0af13434e63c98bce0550628e5e11a2317a41"
+  },
+  "subjects/REA/REA-NVR-04.json.gz": {
+   "bytes": 374,
+   "sha256": "1c04355fa87ada52e46df60bd0ebb4f35e208e68283894db2d25d039c230ea75"
+  },
+  "subjects/REA/REA-NVR-05.json.gz": {
+   "bytes": 1640,
+   "sha256": "6301583efba099e29beffc9328679ed74129b588a6884ac688c905bc7752b2bf"
+  },
+  "subjects/REA/REA-VER-01.json.gz": {
+   "bytes": 82285,
+   "sha256": "22ed05541b4390545734daf7be03443ce8cc33cb83cfcf2bee0b5983085488f2"
+  },
+  "subjects/REA/REA-VER-02.json.gz": {
+   "bytes": 38138,
+   "sha256": "c7be4cd5ab6b70f8f8cf7bf26858911ad361f98564471c6e41c953ff56a7089b"
+  },
+  "subjects/REA/REA-VER-03.json.gz": {
+   "bytes": 68614,
+   "sha256": "bbea154022cdb50aac94bf593419658f12533ce51490384fbf570f3403221509"
+  },
+  "subjects/REA/REA-VER-04.json.gz": {
+   "bytes": 46078,
+   "sha256": "567f4304c441bc7ddd121594933afe7089cb84bc22817c60957af1d780eac1b4"
+  },
+  "subjects/REA/REA-VER-05.json.gz": {
+   "bytes": 33071,
+   "sha256": "96cfa7405e382e65baa2e180efffda646a75b38b88ad4afb36f4068194bf6948"
+  },
+  "subjects/REA/REA-VER-06.json.gz": {
+   "bytes": 27729,
+   "sha256": "a72c0def4ee3f2393de7f43248198cc430f1659e96e56ad26d217045cb65a079"
+  },
+  "subjects/REA/REA-VER-07.json.gz": {
+   "bytes": 20959,
+   "sha256": "92f2b0f8fc2e2633b8f8f0af397a702dc5ccc816fc4dc5bddda2e43e43e3f953"
+  },
+  "subjects/REA/REA-VER-08.json.gz": {
+   "bytes": 5964,
+   "sha256": "0bd954527eb8ff541fd5b2d8725cdda61b814d1f5806f048823be99dcfea94be"
+  },
+  "subjects/REA/REA-VER-09.json.gz": {
+   "bytes": 34505,
+   "sha256": "0d361542cb3cf4c552c5c0616de7745529c9bb9f144e07b2e451ce43576c851b"
+  },
+  "subjects/REA/REA-VER-10.json.gz": {
+   "bytes": 11780,
+   "sha256": "0dc1623a7ad12ec65f76176889eeaa7dcd95f8adfe930637ccd1473aca17d1b0"
+  },
+  "subjects/REA/REA-VER-11.json.gz": {
+   "bytes": 44591,
+   "sha256": "77f67d4c84fa0a459aae431e051afb27a4072c1d456d108a3f4aaddea4d8d0f1"
+  },
+  "subjects/REA/REA-VER-12.json.gz": {
+   "bytes": 65350,
+   "sha256": "42db2a74fde5dd29d670b59b2e3546880eb223fbdfab9788155d1cb98edee7e8"
+  },
+  "subjects/REA/REA-VER-13.json.gz": {
+   "bytes": 31190,
+   "sha256": "042fc13dde5d5feb364ded624ad8657eab1ccc29a328ba60057149bfd8d266db"
+  },
+  "subjects/REA/REA-VER-14.json.gz": {
+   "bytes": 8862,
+   "sha256": "1e48419e4dd08a956738d69a2821b1a4c18582aaf0997e8cd26f3fae770f43a6"
+  },
+  "subjects/SGK/SGK-BOK-01.json.gz": {
+   "bytes": 71421,
+   "sha256": "6aff0c81b5d5199e11fe256b0daf3f214cd58800b5cfc866cb93c301208e094d"
+  },
+  "subjects/SGK/SGK-BOK-02.json.gz": {
+   "bytes": 60142,
+   "sha256": "f06949cb6ce28a8fa9c7ba378605bdd24e9d3dc5ca5bce2671095e99bf3538c2"
+  },
+  "subjects/SGK/SGK-DAY-01.json.gz": {
+   "bytes": 56900,
+   "sha256": "155bbdce1f27ba854d83b7086520a00068eedfdf0713c56e77b850340ec8272c"
+  },
+  "subjects/SGK/SGK-MIS-01.json.gz": {
+   "bytes": 36672,
+   "sha256": "9cca04530a580e71999de7f1cdf91277774949483938a43d83a5ab8de1230515"
+  },
+  "subjects/SGK/SGK-MIS-02.json.gz": {
+   "bytes": 10013,
+   "sha256": "bf51907c08d14b44fe451abea5e8cfcd32f99ca36155dc8dcde3d66e2cd02361"
+  },
+  "subjects/SGK/SGK-MIS-03.json.gz": {
+   "bytes": 5980,
+   "sha256": "22537877255687234c5c52e5f36964fc47a83db0ef7bdd2365b7a663ad44ccc3"
+  },
+  "subjects/SGK/SGK-MIS-04.json.gz": {
+   "bytes": 46873,
+   "sha256": "d27aecc8c7275dfc3461897aae275dbc84079fa7e23ba8fc33fc80c2f6ad3711"
+  },
+  "subjects/SGK/SGK-NAT-01.json.gz": {
+   "bytes": 30062,
+   "sha256": "27aee1f0821f6dc7694fbd9ae70ef9999df18100e7baed11ae4165e4c6d814ca"
+  },
+  "subjects/SGK/SGK-NAT-02.json.gz": {
+   "bytes": 22374,
+   "sha256": "c10fe824d888509ce059b0a4384d8ea60bfd8ab8924a4bd12ac7548643760a17"
+  },
+  "subjects/SGK/SGK-ORG-01.json.gz": {
+   "bytes": 44273,
+   "sha256": "529249e89b9d9c402519b340997060d164639651e58700a9b86695e23345ed6d"
+  },
+  "subjects/SGK/SGK-ORG-02.json.gz": {
+   "bytes": 43562,
+   "sha256": "5a2a651d45ea0830b3a333b0df96cc6e3a7c7f449ee6a151a0815fb555bdf1a2"
+  },
+  "subjects/SGK/SGK-ORG-03.json.gz": {
+   "bytes": 41234,
+   "sha256": "10bf84984762af2876e033e2acaa8b4db2face1df9d5f18377f7e91eba1cae33"
+  },
+  "subjects/SGK/SGK-ORG-04.json.gz": {
+   "bytes": 24520,
+   "sha256": "6be4b538b71d5974bb4df0bb92c9e85014a880e5cf3d7d9eb514f14d7d955fd2"
+  },
+  "subjects/SGK/SGK-SPT-01.json.gz": {
+   "bytes": 40618,
+   "sha256": "b60adba7b3e7ca053e721d6d46d0b5feea94736472f23c5495e29a536a22be4d"
+  },
+  "subjects/SGK/SGK-SPT-02.json.gz": {
+   "bytes": 23387,
+   "sha256": "94eea2433eeb244ceb3355e8e28e2bb7dcce2a6a26f17951b10c1d2b004a0d41"
+  },
+  "subjects/SGK/SGK-SPT-03.json.gz": {
+   "bytes": 35661,
+   "sha256": "e9a00e3d6638cbf22e559cee7a3fc6e6572ce5bfb4bcb54b1738a3cb96c66a1a"
+  },
+  "subjects/STC/STC-AGR-01.json.gz": {
+   "bytes": 33000,
+   "sha256": "3002aa6837e6cb04ad290fc7ca5602f89f43e2bace7f34d0d2be89e351a84d29"
+  },
+  "subjects/STC/STC-COM-01.json.gz": {
+   "bytes": 128618,
+   "sha256": "12c7c27470ba392ab42a4692ece13c972d5fb3330fc41c1469b9a1168961d320"
+  },
+  "subjects/STC/STC-COM-02.json.gz": {
+   "bytes": 71134,
+   "sha256": "b11c3999c1239749cac6ef7263cdba32998055370e410e5aa05a5d6813ed08bb"
+  },
+  "subjects/STC/STC-COM-03.json.gz": {
+   "bytes": 20915,
+   "sha256": "980c2d2e9b853672d4d691c91e08b314c945c7384f9d5e23b3638d5a3339391b"
+  },
+  "subjects/STC/STC-COM-04.json.gz": {
+   "bytes": 143572,
+   "sha256": "8092b8a3b66680d22cf643ce5b670a74de4f3609b5f397e3ee2300d278ac32f9"
+  },
+  "subjects/STC/STC-SPC-01.json.gz": {
+   "bytes": 68826,
+   "sha256": "4d33cb4765ee29c20b2ca794de5672a6c17e331e908584be2b5afe085df94096"
+  },
+  "subjects/STC/STC-SPC-02.json.gz": {
+   "bytes": 31520,
+   "sha256": "40e966669af8b38a5d9c7017ab4a10e83dd1cfe41fcab9f18dba3561b8242299"
+  },
+  "subjects/STC/STC-SPC-03.json.gz": {
+   "bytes": 12083,
+   "sha256": "ca6c37f971619e698bd7d204535a4a3d31b719a526c35aff47c7e3ca98f61fe6"
+  },
+  "tree.json.gz": {
+   "bytes": 37695,
+   "sha256": "6f3f9e1fa8fa0f98b893284d79f06593efa7c06d76b5f61caa57ff055891a97c"
+  }
+ },
+ "packs": {
+  "core": {
+   "bytes": 245057,
+   "files": [
+    "exams/agniveer.json.gz",
+    "exams/bpsc.json.gz",
+    "exams/bssc.json.gz",
+    "exams/capf.json.gz",
+    "exams/cds.json.gz",
+    "exams/daroga.json.gz",
+    "exams/je.json.gz",
+    "exams/mppsc.json.gz",
+    "exams/nda.json.gz",
+    "exams/ntpc.json.gz",
+    "exams/rpsc.json.gz",
+    "exams/rrb_groupd.json.gz",
+    "exams/sipahi.json.gz",
+    "exams/ssc_cgl.json.gz",
+    "exams/ssc_chsl.json.gz",
+    "exams/ssc_cpo.json.gz",
+    "exams/ssc_matric.json.gz",
+    "exams/ssc_mts.json.gz",
+    "exams/ssc_other.json.gz",
+    "exams/ssc_steno.json.gz",
+    "exams/sscgd.json.gz",
+    "exams/state_psc.json.gz",
+    "exams/up_constable.json.gz",
+    "exams/up_si.json.gz",
+    "exams/uppsc.json.gz",
+    "exams/upsc_cse.json.gz",
+    "exams/upsssc.json.gz",
+    "registry.json.gz",
+    "tree.json.gz"
+   ]
+  },
+  "notes": {
+   "bytes": 1633261,
+   "files": [
+    "notes/alfa/alfa-sipahi-bihar_gk-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-2-6.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-4-1.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-4-2.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-4-3.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-4-4.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-4-5.json.gz",
+    "notes/alfa/alfa-sipahi-bihar_gk-4-6.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-7.json.gz",
+    "notes/alfa/alfa-sipahi-bio-1-8.json.gz",
+    "notes/alfa/alfa-sipahi-bio-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-bio-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-bio-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-bio-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-bio-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-bio-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-bio-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-bio-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-bio-5-1.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-chemistry-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-2-6.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-4-1.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-4-2.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-4-3.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-4-4.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-4-5.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-4-6.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-5-1.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-5-2.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-5-3.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-5-4.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-5-5.json.gz",
+    "notes/alfa/alfa-sipahi-current_affairs-5-6.json.gz",
+    "notes/alfa/alfa-sipahi-economy-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-economy-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-economy-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-economy-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-economy-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-economy-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-economy-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-economy-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-economy-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-economy-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-economy-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-economy-2-6.json.gz",
+    "notes/alfa/alfa-sipahi-economy-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-economy-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-economy-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-economy-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-economy-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-economy-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-geography-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-geography-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-geography-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-geography-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-geography-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-geography-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-geography-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-geography-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-geography-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-geography-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-geography-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-geography-2-6.json.gz",
+    "notes/alfa/alfa-sipahi-geography-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-geography-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-geography-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-geography-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-geography-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-geography-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-history-1-7.json.gz",
+    "notes/alfa/alfa-sipahi-history-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-history-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-history-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-history-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-history-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-history-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-history-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-history-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-history-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-history-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-history-4-1.json.gz",
+    "notes/alfa/alfa-sipahi-history-4-2.json.gz",
+    "notes/alfa/alfa-sipahi-history-4-3.json.gz",
+    "notes/alfa/alfa-sipahi-history-4-4.json.gz",
+    "notes/alfa/alfa-sipahi-history-4-5.json.gz",
+    "notes/alfa/alfa-sipahi-history-5-1.json.gz",
+    "notes/alfa/alfa-sipahi-history-5-2.json.gz",
+    "notes/alfa/alfa-sipahi-history-5-3.json.gz",
+    "notes/alfa/alfa-sipahi-history-5-4.json.gz",
+    "notes/alfa/alfa-sipahi-history-5-5.json.gz",
+    "notes/alfa/alfa-sipahi-history-5-6.json.gz",
+    "notes/alfa/alfa-sipahi-misc-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-misc-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-misc-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-misc-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-misc-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-misc-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-misc-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-misc-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-misc-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-misc-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-misc-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-misc-2-6.json.gz",
+    "notes/alfa/alfa-sipahi-misc-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-misc-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-misc-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-misc-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-misc-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-misc-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-misc-4-1.json.gz",
+    "notes/alfa/alfa-sipahi-misc-4-2.json.gz",
+    "notes/alfa/alfa-sipahi-misc-4-3.json.gz",
+    "notes/alfa/alfa-sipahi-misc-4-4.json.gz",
+    "notes/alfa/alfa-sipahi-misc-4-5.json.gz",
+    "notes/alfa/alfa-sipahi-misc-4-6.json.gz",
+    "notes/alfa/alfa-sipahi-physics-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-physics-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-physics-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-physics-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-physics-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-physics-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-polity-1-1.json.gz",
+    "notes/alfa/alfa-sipahi-polity-1-2.json.gz",
+    "notes/alfa/alfa-sipahi-polity-1-3.json.gz",
+    "notes/alfa/alfa-sipahi-polity-1-4.json.gz",
+    "notes/alfa/alfa-sipahi-polity-1-5.json.gz",
+    "notes/alfa/alfa-sipahi-polity-1-6.json.gz",
+    "notes/alfa/alfa-sipahi-polity-2-1.json.gz",
+    "notes/alfa/alfa-sipahi-polity-2-2.json.gz",
+    "notes/alfa/alfa-sipahi-polity-2-3.json.gz",
+    "notes/alfa/alfa-sipahi-polity-2-4.json.gz",
+    "notes/alfa/alfa-sipahi-polity-2-5.json.gz",
+    "notes/alfa/alfa-sipahi-polity-2-6.json.gz",
+    "notes/alfa/alfa-sipahi-polity-3-1.json.gz",
+    "notes/alfa/alfa-sipahi-polity-3-2.json.gz",
+    "notes/alfa/alfa-sipahi-polity-3-3.json.gz",
+    "notes/alfa/alfa-sipahi-polity-3-4.json.gz",
+    "notes/alfa/alfa-sipahi-polity-3-5.json.gz",
+    "notes/alfa/alfa-sipahi-polity-3-6.json.gz",
+    "notes/alfa/alfa-sipahi-polity-4-1.json.gz",
+    "notes/alfa/alfa-sipahi-polity-4-2.json.gz",
+    "notes/alfa/alfa-sipahi-polity-4-3.json.gz",
+    "notes/alfa/alfa-sipahi-polity-4-4.json.gz",
+    "notes/alfa/alfa-sipahi-polity-4-5.json.gz",
+    "notes/alfa/alfa-sipahi-polity-4-6.json.gz"
+   ]
+  },
+  "papers:bssc": {
+   "bytes": 24104,
+   "files": [
+    "papers/bssc/PP-00055.json.gz",
+    "papers/bssc/index.json.gz"
+   ]
+  },
+  "papers:daroga": {
+   "bytes": 329938,
+   "files": [
+    "papers/daroga/PP-00011.json.gz",
+    "papers/daroga/PP-00012.json.gz",
+    "papers/daroga/PP-00013.json.gz",
+    "papers/daroga/PP-00017.json.gz",
+    "papers/daroga/PP-00018.json.gz",
+    "papers/daroga/PP-00020.json.gz",
+    "papers/daroga/PP-00022.json.gz",
+    "papers/daroga/PP-00023.json.gz",
+    "papers/daroga/PP-00024.json.gz",
+    "papers/daroga/PP-00026.json.gz",
+    "papers/daroga/PP-00027.json.gz",
+    "papers/daroga/PP-00028.json.gz",
+    "papers/daroga/PP-00029.json.gz",
+    "papers/daroga/PP-00030.json.gz",
+    "papers/daroga/PP-00031.json.gz",
+    "papers/daroga/PP-00032.json.gz",
+    "papers/daroga/PP-00036.json.gz",
+    "papers/daroga/PP-00037.json.gz",
+    "papers/daroga/PP-00038.json.gz",
+    "papers/daroga/PP-00039.json.gz",
+    "papers/daroga/PP-00040.json.gz",
+    "papers/daroga/PP-00041.json.gz",
+    "papers/daroga/index.json.gz"
+   ]
+  },
+  "papers:ntpc": {
+   "bytes": 1946329,
+   "files": [
+    "papers/ntpc/PP-00774.json.gz",
+    "papers/ntpc/PP-00775.json.gz",
+    "papers/ntpc/PP-00777.json.gz",
+    "papers/ntpc/PP-00778.json.gz",
+    "papers/ntpc/PP-00780.json.gz",
+    "papers/ntpc/PP-00781.json.gz",
+    "papers/ntpc/PP-00783.json.gz",
+    "papers/ntpc/PP-00784.json.gz",
+    "papers/ntpc/PP-00785.json.gz",
+    "papers/ntpc/PP-00786.json.gz",
+    "papers/ntpc/PP-00787.json.gz",
+    "papers/ntpc/PP-00789.json.gz",
+    "papers/ntpc/PP-00794.json.gz",
+    "papers/ntpc/PP-00795.json.gz",
+    "papers/ntpc/PP-00797.json.gz",
+    "papers/ntpc/PP-00798.json.gz",
+    "papers/ntpc/PP-00799.json.gz",
+    "papers/ntpc/PP-00800.json.gz",
+    "papers/ntpc/PP-00801.json.gz",
+    "papers/ntpc/PP-00802.json.gz",
+    "papers/ntpc/PP-00803.json.gz",
+    "papers/ntpc/PP-00804.json.gz",
+    "papers/ntpc/PP-00805.json.gz",
+    "papers/ntpc/PP-00808.json.gz",
+    "papers/ntpc/PP-00811.json.gz",
+    "papers/ntpc/PP-00812.json.gz",
+    "papers/ntpc/PP-00814.json.gz",
+    "papers/ntpc/PP-00821.json.gz",
+    "papers/ntpc/PP-00822.json.gz",
+    "papers/ntpc/PP-00823.json.gz",
+    "papers/ntpc/PP-00824.json.gz",
+    "papers/ntpc/PP-00825.json.gz",
+    "papers/ntpc/PP-00826.json.gz",
+    "papers/ntpc/PP-00828.json.gz",
+    "papers/ntpc/PP-00829.json.gz",
+    "papers/ntpc/PP-00830.json.gz",
+    "papers/ntpc/PP-00831.json.gz",
+    "papers/ntpc/PP-00832.json.gz",
+    "papers/ntpc/PP-00833.json.gz",
+    "papers/ntpc/PP-00834.json.gz",
+    "papers/ntpc/PP-00836.json.gz",
+    "papers/ntpc/PP-00837.json.gz",
+    "papers/ntpc/PP-00838.json.gz",
+    "papers/ntpc/PP-00839.json.gz",
+    "papers/ntpc/PP-00840.json.gz",
+    "papers/ntpc/PP-00842.json.gz",
+    "papers/ntpc/PP-00844.json.gz",
+    "papers/ntpc/PP-00845.json.gz",
+    "papers/ntpc/PP-00846.json.gz",
+    "papers/ntpc/PP-00847.json.gz",
+    "papers/ntpc/PP-00848.json.gz",
+    "papers/ntpc/PP-00849.json.gz",
+    "papers/ntpc/PP-00850.json.gz",
+    "papers/ntpc/PP-00851.json.gz",
+    "papers/ntpc/PP-00852.json.gz",
+    "papers/ntpc/PP-00853.json.gz",
+    "papers/ntpc/PP-00854.json.gz",
+    "papers/ntpc/PP-00855.json.gz",
+    "papers/ntpc/PP-00857.json.gz",
+    "papers/ntpc/PP-00858.json.gz",
+    "papers/ntpc/PP-00862.json.gz",
+    "papers/ntpc/PP-00865.json.gz",
+    "papers/ntpc/PP-00866.json.gz",
+    "papers/ntpc/PP-00867.json.gz",
+    "papers/ntpc/PP-00868.json.gz",
+    "papers/ntpc/PP-00872.json.gz",
+    "papers/ntpc/PP-00873.json.gz",
+    "papers/ntpc/PP-00875.json.gz",
+    "papers/ntpc/PP-00876.json.gz",
+    "papers/ntpc/PP-00877.json.gz",
+    "papers/ntpc/PP-00895.json.gz",
+    "papers/ntpc/PP-00896.json.gz",
+    "papers/ntpc/PP-00898.json.gz",
+    "papers/ntpc/PP-00901.json.gz",
+    "papers/ntpc/PP-00902.json.gz",
+    "papers/ntpc/PP-00905.json.gz",
+    "papers/ntpc/PP-00907.json.gz",
+    "papers/ntpc/PP-00908.json.gz",
+    "papers/ntpc/PP-00909.json.gz",
+    "papers/ntpc/PP-00911.json.gz",
+    "papers/ntpc/PP-00913.json.gz",
+    "papers/ntpc/PP-00914.json.gz",
+    "papers/ntpc/PP-00915.json.gz",
+    "papers/ntpc/PP-00916.json.gz",
+    "papers/ntpc/PP-00917.json.gz",
+    "papers/ntpc/PP-00918.json.gz",
+    "papers/ntpc/PP-00919.json.gz",
+    "papers/ntpc/PP-00922.json.gz",
+    "papers/ntpc/PP-00923.json.gz",
+    "papers/ntpc/PP-00924.json.gz",
+    "papers/ntpc/PP-00925.json.gz",
+    "papers/ntpc/PP-00926.json.gz",
+    "papers/ntpc/PP-00927.json.gz",
+    "papers/ntpc/PP-00929.json.gz",
+    "papers/ntpc/PP-00931.json.gz",
+    "papers/ntpc/PP-00932.json.gz",
+    "papers/ntpc/PP-00934.json.gz",
+    "papers/ntpc/PP-00935.json.gz",
+    "papers/ntpc/PP-00936.json.gz",
+    "papers/ntpc/PP-00937.json.gz",
+    "papers/ntpc/PP-00938.json.gz",
+    "papers/ntpc/PP-00939.json.gz",
+    "papers/ntpc/PP-00940.json.gz",
+    "papers/ntpc/PP-00941.json.gz",
+    "papers/ntpc/PP-00942.json.gz",
+    "papers/ntpc/PP-00943.json.gz",
+    "papers/ntpc/PP-00944.json.gz",
+    "papers/ntpc/PP-00945.json.gz",
+    "papers/ntpc/PP-00946.json.gz",
+    "papers/ntpc/PP-00947.json.gz",
+    "papers/ntpc/PP-00948.json.gz",
+    "papers/ntpc/PP-00949.json.gz",
+    "papers/ntpc/PP-00950.json.gz",
+    "papers/ntpc/PP-00951.json.gz",
+    "papers/ntpc/PP-00952.json.gz",
+    "papers/ntpc/PP-00953.json.gz",
+    "papers/ntpc/PP-00954.json.gz",
+    "papers/ntpc/PP-00955.json.gz",
+    "papers/ntpc/PP-00956.json.gz",
+    "papers/ntpc/PP-00957.json.gz",
+    "papers/ntpc/PP-00958.json.gz",
+    "papers/ntpc/PP-00959.json.gz",
+    "papers/ntpc/PP-00964.json.gz",
+    "papers/ntpc/index.json.gz"
+   ]
+  },
+  "papers:sipahi": {
+   "bytes": 642532,
+   "files": [
+    "papers/sipahi/PP-00069.json.gz",
+    "papers/sipahi/PP-00070.json.gz",
+    "papers/sipahi/PP-00071.json.gz",
+    "papers/sipahi/PP-00072.json.gz",
+    "papers/sipahi/PP-00073.json.gz",
+    "papers/sipahi/PP-00074.json.gz",
+    "papers/sipahi/PP-00075.json.gz",
+    "papers/sipahi/PP-00076.json.gz",
+    "papers/sipahi/PP-00077.json.gz",
+    "papers/sipahi/PP-00078.json.gz",
+    "papers/sipahi/PP-00079.json.gz",
+    "papers/sipahi/PP-00080.json.gz",
+    "papers/sipahi/PP-00081.json.gz",
+    "papers/sipahi/PP-00082.json.gz",
+    "papers/sipahi/PP-00086.json.gz",
+    "papers/sipahi/PP-00087.json.gz",
+    "papers/sipahi/PP-00088.json.gz",
+    "papers/sipahi/PP-00089.json.gz",
+    "papers/sipahi/PP-00090.json.gz",
+    "papers/sipahi/PP-00091.json.gz",
+    "papers/sipahi/PP-00092.json.gz",
+    "papers/sipahi/PP-00093.json.gz",
+    "papers/sipahi/PP-00094.json.gz",
+    "papers/sipahi/PP-00095.json.gz",
+    "papers/sipahi/PP-00096.json.gz",
+    "papers/sipahi/PP-00097.json.gz",
+    "papers/sipahi/PP-00098.json.gz",
+    "papers/sipahi/PP-00099.json.gz",
+    "papers/sipahi/PP-00100.json.gz",
+    "papers/sipahi/PP-00101.json.gz",
+    "papers/sipahi/PP-00102.json.gz",
+    "papers/sipahi/PP-00103.json.gz",
+    "papers/sipahi/PP-00104.json.gz",
+    "papers/sipahi/PP-00105.json.gz",
+    "papers/sipahi/PP-00106.json.gz",
+    "papers/sipahi/PP-00107.json.gz",
+    "papers/sipahi/PP-00108.json.gz",
+    "papers/sipahi/PP-00109.json.gz",
+    "papers/sipahi/PP-00110.json.gz",
+    "papers/sipahi/PP-00111.json.gz",
+    "papers/sipahi/PP-00112.json.gz",
+    "papers/sipahi/PP-00113.json.gz",
+    "papers/sipahi/PP-00114.json.gz",
+    "papers/sipahi/PP-00115.json.gz",
+    "papers/sipahi/index.json.gz"
+   ]
+  },
+  "papers:ssc_cgl": {
+   "bytes": 17628,
+   "files": [
+    "papers/ssc_cgl/PP-01259.json.gz",
+    "papers/ssc_cgl/index.json.gz"
+   ]
+  },
+  "papers:sscgd": {
+   "bytes": 31096,
+   "files": [
+    "papers/sscgd/PP-02047.json.gz",
+    "papers/sscgd/PP-02057.json.gz",
+    "papers/sscgd/PP-02120.json.gz",
+    "papers/sscgd/index.json.gz"
+   ]
+  },
+  "subject:ART": {
+   "bytes": 247383,
+   "files": [
+    "subjects/ART/ART-PER-01.json.gz",
+    "subjects/ART/ART-PER-02.json.gz",
+    "subjects/ART/ART-PER-03.json.gz",
+    "subjects/ART/ART-SOC-01.json.gz",
+    "subjects/ART/ART-SOC-02.json.gz",
+    "subjects/ART/ART-SOC-03.json.gz",
+    "subjects/ART/ART-SOC-04.json.gz",
+    "subjects/ART/ART-VIS-01.json.gz",
+    "subjects/ART/ART-VIS-02.json.gz"
+   ]
+  },
+  "subject:BHR": {
+   "bytes": 440413,
+   "files": [
+    "subjects/BHR/BHR-CUL-01.json.gz",
+    "subjects/BHR/BHR-CUL-02.json.gz",
+    "subjects/BHR/BHR-GEO-01.json.gz",
+    "subjects/BHR/BHR-GEO-02.json.gz",
+    "subjects/BHR/BHR-GEO-03.json.gz",
+    "subjects/BHR/BHR-GEO-04.json.gz",
+    "subjects/BHR/BHR-GEO-05.json.gz",
+    "subjects/BHR/BHR-GEO-06.json.gz",
+    "subjects/BHR/BHR-GEO-07.json.gz",
+    "subjects/BHR/BHR-HIS-01.json.gz",
+    "subjects/BHR/BHR-HIS-02.json.gz",
+    "subjects/BHR/BHR-HIS-03.json.gz",
+    "subjects/BHR/BHR-HIS-04.json.gz",
+    "subjects/BHR/BHR-HIS-05.json.gz",
+    "subjects/BHR/BHR-POL-01.json.gz",
+    "subjects/BHR/BHR-POL-02.json.gz"
+   ]
+  },
+  "subject:BIO": {
+   "bytes": 1091048,
+   "files": [
+    "subjects/BIO/BIO-ANI-01.json.gz",
+    "subjects/BIO/BIO-ANI-02.json.gz",
+    "subjects/BIO/BIO-GEN-01.json.gz",
+    "subjects/BIO/BIO-GEN-02.json.gz",
+    "subjects/BIO/BIO-GEN-03.json.gz",
+    "subjects/BIO/BIO-GEN-04.json.gz",
+    "subjects/BIO/BIO-GEN-05.json.gz",
+    "subjects/BIO/BIO-GEV-01.json.gz",
+    "subjects/BIO/BIO-GEV-02.json.gz",
+    "subjects/BIO/BIO-GEV-03.json.gz",
+    "subjects/BIO/BIO-HUM-01.json.gz",
+    "subjects/BIO/BIO-HUM-02.json.gz",
+    "subjects/BIO/BIO-HUM-03.json.gz",
+    "subjects/BIO/BIO-HUM-04.json.gz",
+    "subjects/BIO/BIO-HUM-05.json.gz",
+    "subjects/BIO/BIO-HUM-06.json.gz",
+    "subjects/BIO/BIO-HUM-07.json.gz",
+    "subjects/BIO/BIO-HUM-08.json.gz",
+    "subjects/BIO/BIO-HUM-09.json.gz",
+    "subjects/BIO/BIO-NUT-01.json.gz",
+    "subjects/BIO/BIO-NUT-02.json.gz",
+    "subjects/BIO/BIO-NUT-03.json.gz",
+    "subjects/BIO/BIO-NUT-04.json.gz",
+    "subjects/BIO/BIO-PLA-01.json.gz",
+    "subjects/BIO/BIO-PLA-02.json.gz",
+    "subjects/BIO/BIO-PLA-03.json.gz",
+    "subjects/BIO/BIO-PLA-04.json.gz",
+    "subjects/BIO/BIO-PLA-05.json.gz"
+   ]
+  },
+  "subject:CA": {
+   "bytes": 1173559,
+   "files": [
+    "subjects/CA/CA-AWD-01.json.gz",
+    "subjects/CA/CA-BHR-01.json.gz",
+    "subjects/CA/CA-DAY-01.json.gz",
+    "subjects/CA/CA-DEF-01.json.gz",
+    "subjects/CA/CA-INT-01.json.gz",
+    "subjects/CA/CA-NAT-01.json.gz",
+    "subjects/CA/CA-NAT-02.json.gz",
+    "subjects/CA/CA-NAT-03.json.gz",
+    "subjects/CA/CA-NAT-04.json.gz",
+    "subjects/CA/CA-NAT-05.json.gz",
+    "subjects/CA/CA-SCI-01.json.gz",
+    "subjects/CA/CA-SPT-01.json.gz"
+   ]
+  },
+  "subject:CHE": {
+   "bytes": 733649,
+   "files": [
+    "subjects/CHE/CHE-GEN-01.json.gz",
+    "subjects/CHE/CHE-GEN-02.json.gz",
+    "subjects/CHE/CHE-GEN-03.json.gz",
+    "subjects/CHE/CHE-GEN-04.json.gz",
+    "subjects/CHE/CHE-GEN-05.json.gz",
+    "subjects/CHE/CHE-GEN-06.json.gz",
+    "subjects/CHE/CHE-GEN-07.json.gz",
+    "subjects/CHE/CHE-GEN-08.json.gz",
+    "subjects/CHE/CHE-INO-01.json.gz",
+    "subjects/CHE/CHE-INO-02.json.gz",
+    "subjects/CHE/CHE-INO-03.json.gz",
+    "subjects/CHE/CHE-ORG-01.json.gz",
+    "subjects/CHE/CHE-ORG-02.json.gz",
+    "subjects/CHE/CHE-ORG-03.json.gz",
+    "subjects/CHE/CHE-ORG-04.json.gz"
+   ]
+  },
+  "subject:ECO": {
+   "bytes": 798336,
+   "files": [
+    "subjects/ECO/ECO-BAS-01.json.gz",
+    "subjects/ECO/ECO-BAS-02.json.gz",
+    "subjects/ECO/ECO-BAS-03.json.gz",
+    "subjects/ECO/ECO-BAS-04.json.gz",
+    "subjects/ECO/ECO-BAS-05.json.gz",
+    "subjects/ECO/ECO-EXT-01.json.gz",
+    "subjects/ECO/ECO-EXT-02.json.gz",
+    "subjects/ECO/ECO-EXT-03.json.gz",
+    "subjects/ECO/ECO-FIN-01.json.gz",
+    "subjects/ECO/ECO-FIN-02.json.gz",
+    "subjects/ECO/ECO-FIN-03.json.gz",
+    "subjects/ECO/ECO-FIN-04.json.gz",
+    "subjects/ECO/ECO-FIN-05.json.gz",
+    "subjects/ECO/ECO-SEC-01.json.gz",
+    "subjects/ECO/ECO-SEC-02.json.gz",
+    "subjects/ECO/ECO-SEC-03.json.gz",
+    "subjects/ECO/ECO-SEC-04.json.gz",
+    "subjects/ECO/ECO-SEC-05.json.gz",
+    "subjects/ECO/ECO-SEC-06.json.gz"
+   ]
+  },
+  "subject:ENG": {
+   "bytes": 1124390,
+   "files": [
+    "subjects/ENG/ENG-CMP-01.json.gz",
+    "subjects/ENG/ENG-CMP-02.json.gz",
+    "subjects/ENG/ENG-GRM-01.json.gz",
+    "subjects/ENG/ENG-GRM-02.json.gz",
+    "subjects/ENG/ENG-GRM-03.json.gz",
+    "subjects/ENG/ENG-GRM-04.json.gz",
+    "subjects/ENG/ENG-GRM-05.json.gz",
+    "subjects/ENG/ENG-VOC-01.json.gz",
+    "subjects/ENG/ENG-VOC-02.json.gz",
+    "subjects/ENG/ENG-VOC-03.json.gz",
+    "subjects/ENG/ENG-VOC-04.json.gz"
+   ]
+  },
+  "subject:ENV": {
+   "bytes": 235157,
+   "files": [
+    "subjects/ENV/ENV-ECO-01.json.gz",
+    "subjects/ENV/ENV-ECO-02.json.gz",
+    "subjects/ENV/ENV-INS-01.json.gz",
+    "subjects/ENV/ENV-POL-01.json.gz",
+    "subjects/ENV/ENV-POL-02.json.gz",
+    "subjects/ENV/ENV-POL-03.json.gz",
+    "subjects/ENV/ENV-PRO-01.json.gz",
+    "subjects/ENV/ENV-PRO-02.json.gz",
+    "subjects/ENV/ENV-PRO-03.json.gz"
+   ]
+  },
+  "subject:GEO": {
+   "bytes": 1030347,
+   "files": [
+    "subjects/GEO/GEO-GEN-01.json.gz",
+    "subjects/GEO/GEO-GEN-02.json.gz",
+    "subjects/GEO/GEO-GEN-03.json.gz",
+    "subjects/GEO/GEO-GEN-04.json.gz",
+    "subjects/GEO/GEO-GEN-05.json.gz",
+    "subjects/GEO/GEO-GEN-06.json.gz",
+    "subjects/GEO/GEO-INP-01.json.gz",
+    "subjects/GEO/GEO-INP-02.json.gz",
+    "subjects/GEO/GEO-INP-03.json.gz",
+    "subjects/GEO/GEO-INP-04.json.gz",
+    "subjects/GEO/GEO-INP-05.json.gz",
+    "subjects/GEO/GEO-INP-06.json.gz",
+    "subjects/GEO/GEO-INP-07.json.gz",
+    "subjects/GEO/GEO-INP-08.json.gz",
+    "subjects/GEO/GEO-INR-01.json.gz",
+    "subjects/GEO/GEO-INR-02.json.gz",
+    "subjects/GEO/GEO-INR-03.json.gz",
+    "subjects/GEO/GEO-INR-04.json.gz",
+    "subjects/GEO/GEO-INR-05.json.gz",
+    "subjects/GEO/GEO-INR-06.json.gz",
+    "subjects/GEO/GEO-INR-07.json.gz",
+    "subjects/GEO/GEO-INR-08.json.gz",
+    "subjects/GEO/GEO-INR-09.json.gz",
+    "subjects/GEO/GEO-WLD-01.json.gz",
+    "subjects/GEO/GEO-WLD-02.json.gz",
+    "subjects/GEO/GEO-WLD-03.json.gz",
+    "subjects/GEO/GEO-WLD-04.json.gz",
+    "subjects/GEO/GEO-WLD-05.json.gz",
+    "subjects/GEO/GEO-WLD-06.json.gz"
+   ]
+  },
+  "subject:HIN": {
+   "bytes": 373002,
+   "files": [
+    "subjects/HIN/HIN-GRM-01.json.gz",
+    "subjects/HIN/HIN-GRM-02.json.gz",
+    "subjects/HIN/HIN-GRM-03.json.gz",
+    "subjects/HIN/HIN-GRM-04.json.gz",
+    "subjects/HIN/HIN-GRM-05.json.gz",
+    "subjects/HIN/HIN-GRM-06.json.gz",
+    "subjects/HIN/HIN-GRM-07.json.gz",
+    "subjects/HIN/HIN-GRM-08.json.gz",
+    "subjects/HIN/HIN-GRM-09.json.gz",
+    "subjects/HIN/HIN-GRM-10.json.gz",
+    "subjects/HIN/HIN-GRM-11.json.gz",
+    "subjects/HIN/HIN-GRM-12.json.gz",
+    "subjects/HIN/HIN-LIT-01.json.gz",
+    "subjects/HIN/HIN-LIT-02.json.gz",
+    "subjects/HIN/HIN-LIT-03.json.gz",
+    "subjects/HIN/HIN-USE-01.json.gz",
+    "subjects/HIN/HIN-USE-02.json.gz",
+    "subjects/HIN/HIN-USE-03.json.gz",
+    "subjects/HIN/HIN-USE-04.json.gz",
+    "subjects/HIN/HIN-USE-05.json.gz",
+    "subjects/HIN/HIN-VOC-01.json.gz",
+    "subjects/HIN/HIN-VOC-02.json.gz",
+    "subjects/HIN/HIN-VOC-03.json.gz",
+    "subjects/HIN/HIN-VOC-04.json.gz",
+    "subjects/HIN/HIN-WRD-01.json.gz",
+    "subjects/HIN/HIN-WRD-02.json.gz",
+    "subjects/HIN/HIN-WRD-03.json.gz",
+    "subjects/HIN/HIN-WRD-04.json.gz"
+   ]
+  },
+  "subject:HIS": {
+   "bytes": 2785092,
+   "files": [
+    "subjects/HIS/HIS-ANC-01.json.gz",
+    "subjects/HIS/HIS-ANC-02.json.gz",
+    "subjects/HIS/HIS-ANC-03.json.gz",
+    "subjects/HIS/HIS-ANC-04.json.gz",
+    "subjects/HIS/HIS-ANC-05.json.gz",
+    "subjects/HIS/HIS-ANC-06.json.gz",
+    "subjects/HIS/HIS-ANC-07.json.gz",
+    "subjects/HIS/HIS-ANC-08.json.gz",
+    "subjects/HIS/HIS-ANC-09.json.gz",
+    "subjects/HIS/HIS-ANC-10.json.gz",
+    "subjects/HIS/HIS-ANC-11.json.gz",
+    "subjects/HIS/HIS-ANC-12.json.gz",
+    "subjects/HIS/HIS-ANC-13.json.gz",
+    "subjects/HIS/HIS-ANC-14.json.gz",
+    "subjects/HIS/HIS-ANC-15.json.gz",
+    "subjects/HIS/HIS-ANC-16.json.gz",
+    "subjects/HIS/HIS-ANC-17.json.gz",
+    "subjects/HIS/HIS-MED-01.json.gz",
+    "subjects/HIS/HIS-MED-02.json.gz",
+    "subjects/HIS/HIS-MED-03.json.gz",
+    "subjects/HIS/HIS-MED-04.json.gz",
+    "subjects/HIS/HIS-MED-05.json.gz",
+    "subjects/HIS/HIS-MED-06.json.gz",
+    "subjects/HIS/HIS-MED-07.json.gz",
+    "subjects/HIS/HIS-MED-08.json.gz",
+    "subjects/HIS/HIS-MED-09.json.gz",
+    "subjects/HIS/HIS-MED-10.json.gz",
+    "subjects/HIS/HIS-MED-11.json.gz",
+    "subjects/HIS/HIS-MED-12.json.gz",
+    "subjects/HIS/HIS-MOD-01.json.gz",
+    "subjects/HIS/HIS-MOD-02.json.gz",
+    "subjects/HIS/HIS-MOD-03.json.gz",
+    "subjects/HIS/HIS-MOD-04.json.gz",
+    "subjects/HIS/HIS-MOD-05.json.gz",
+    "subjects/HIS/HIS-MOD-06.json.gz",
+    "subjects/HIS/HIS-MOD-07.json.gz",
+    "subjects/HIS/HIS-MOD-08.json.gz",
+    "subjects/HIS/HIS-MOD-09.json.gz",
+    "subjects/HIS/HIS-NAT-01.json.gz",
+    "subjects/HIS/HIS-NAT-02.json.gz",
+    "subjects/HIS/HIS-NAT-03.json.gz",
+    "subjects/HIS/HIS-NAT-04.json.gz",
+    "subjects/HIS/HIS-NAT-05.json.gz",
+    "subjects/HIS/HIS-NAT-06.json.gz",
+    "subjects/HIS/HIS-NAT-07.json.gz",
+    "subjects/HIS/HIS-NAT-08.json.gz",
+    "subjects/HIS/HIS-NAT-09.json.gz",
+    "subjects/HIS/HIS-NAT-10.json.gz",
+    "subjects/HIS/HIS-NAT-11.json.gz",
+    "subjects/HIS/HIS-WLD-01.json.gz",
+    "subjects/HIS/HIS-WLD-02.json.gz",
+    "subjects/HIS/HIS-WLD-03.json.gz",
+    "subjects/HIS/HIS-WLD-04.json.gz",
+    "subjects/HIS/HIS-WLD-05.json.gz",
+    "subjects/HIS/HIS-WLD-06.json.gz",
+    "subjects/HIS/HIS-WLD-07.json.gz",
+    "subjects/HIS/HIS-WLD-08.json.gz",
+    "subjects/HIS/HIS-WLD-09.json.gz",
+    "subjects/HIS/HIS-WLD-10.json.gz",
+    "subjects/HIS/HIS-WLD-11.json.gz",
+    "subjects/HIS/HIS-WLD-12.json.gz"
+   ]
+  },
+  "subject:LAW": {
+   "bytes": 21595,
+   "files": [
+    "subjects/LAW/LAW-CRL-01.json.gz",
+    "subjects/LAW/LAW-CRL-02.json.gz",
+    "subjects/LAW/LAW-MVA-01.json.gz"
+   ]
+  },
+  "subject:MAT": {
+   "bytes": 1216518,
+   "files": [
+    "subjects/MAT/MAT-ALG-01.json.gz",
+    "subjects/MAT/MAT-ALG-02.json.gz",
+    "subjects/MAT/MAT-ALG-03.json.gz",
+    "subjects/MAT/MAT-ALG-04.json.gz",
+    "subjects/MAT/MAT-ARI-01.json.gz",
+    "subjects/MAT/MAT-ARI-02.json.gz",
+    "subjects/MAT/MAT-ARI-03.json.gz",
+    "subjects/MAT/MAT-ARI-04.json.gz",
+    "subjects/MAT/MAT-ARI-05.json.gz",
+    "subjects/MAT/MAT-ARI-06.json.gz",
+    "subjects/MAT/MAT-ARI-07.json.gz",
+    "subjects/MAT/MAT-ARI-08.json.gz",
+    "subjects/MAT/MAT-ARI-09.json.gz",
+    "subjects/MAT/MAT-ARI-10.json.gz",
+    "subjects/MAT/MAT-ARI-11.json.gz",
+    "subjects/MAT/MAT-ARI-12.json.gz",
+    "subjects/MAT/MAT-DAT-01.json.gz",
+    "subjects/MAT/MAT-DAT-02.json.gz",
+    "subjects/MAT/MAT-DAT-03.json.gz",
+    "subjects/MAT/MAT-GEO-01.json.gz",
+    "subjects/MAT/MAT-GEO-02.json.gz",
+    "subjects/MAT/MAT-GEO-03.json.gz",
+    "subjects/MAT/MAT-GEO-04.json.gz"
+   ]
+  },
+  "subject:PHY": {
+   "bytes": 812481,
+   "files": [
+    "subjects/PHY/PHY-ELE-01.json.gz",
+    "subjects/PHY/PHY-ELE-02.json.gz",
+    "subjects/PHY/PHY-ELE-03.json.gz",
+    "subjects/PHY/PHY-ELE-04.json.gz",
+    "subjects/PHY/PHY-HEA-01.json.gz",
+    "subjects/PHY/PHY-HEA-02.json.gz",
+    "subjects/PHY/PHY-HEA-03.json.gz",
+    "subjects/PHY/PHY-MEC-01.json.gz",
+    "subjects/PHY/PHY-MEC-02.json.gz",
+    "subjects/PHY/PHY-MEC-03.json.gz",
+    "subjects/PHY/PHY-MEC-04.json.gz",
+    "subjects/PHY/PHY-MEC-05.json.gz",
+    "subjects/PHY/PHY-MEC-06.json.gz",
+    "subjects/PHY/PHY-MEC-07.json.gz",
+    "subjects/PHY/PHY-MOD-01.json.gz",
+    "subjects/PHY/PHY-MOD-02.json.gz",
+    "subjects/PHY/PHY-MOD-03.json.gz",
+    "subjects/PHY/PHY-MOD-04.json.gz",
+    "subjects/PHY/PHY-OPT-01.json.gz",
+    "subjects/PHY/PHY-OPT-02.json.gz",
+    "subjects/PHY/PHY-OPT-03.json.gz",
+    "subjects/PHY/PHY-OPT-04.json.gz"
+   ]
+  },
+  "subject:POL": {
+   "bytes": 1416384,
+   "files": [
+    "subjects/POL/POL-AMD-01.json.gz",
+    "subjects/POL/POL-AMD-02.json.gz",
+    "subjects/POL/POL-AMD-03.json.gz",
+    "subjects/POL/POL-BOD-01.json.gz",
+    "subjects/POL/POL-BOD-02.json.gz",
+    "subjects/POL/POL-BOD-03.json.gz",
+    "subjects/POL/POL-CON-01.json.gz",
+    "subjects/POL/POL-CON-02.json.gz",
+    "subjects/POL/POL-CON-03.json.gz",
+    "subjects/POL/POL-CON-04.json.gz",
+    "subjects/POL/POL-CON-05.json.gz",
+    "subjects/POL/POL-CON-06.json.gz",
+    "subjects/POL/POL-CON-07.json.gz",
+    "subjects/POL/POL-JUD-01.json.gz",
+    "subjects/POL/POL-JUD-02.json.gz",
+    "subjects/POL/POL-JUD-03.json.gz",
+    "subjects/POL/POL-JUD-04.json.gz",
+    "subjects/POL/POL-REL-01.json.gz",
+    "subjects/POL/POL-REL-02.json.gz",
+    "subjects/POL/POL-RIG-01.json.gz",
+    "subjects/POL/POL-RIG-02.json.gz",
+    "subjects/POL/POL-RIG-03.json.gz",
+    "subjects/POL/POL-STA-01.json.gz",
+    "subjects/POL/POL-STA-02.json.gz",
+    "subjects/POL/POL-STA-03.json.gz",
+    "subjects/POL/POL-STA-04.json.gz",
+    "subjects/POL/POL-STA-05.json.gz",
+    "subjects/POL/POL-STA-06.json.gz",
+    "subjects/POL/POL-UNI-01.json.gz",
+    "subjects/POL/POL-UNI-02.json.gz",
+    "subjects/POL/POL-UNI-03.json.gz",
+    "subjects/POL/POL-UNI-04.json.gz",
+    "subjects/POL/POL-UNI-05.json.gz",
+    "subjects/POL/POL-UNI-06.json.gz",
+    "subjects/POL/POL-UNI-07.json.gz"
+   ]
+  },
+  "subject:REA": {
+   "bytes": 522099,
+   "files": [
+    "subjects/REA/REA-NVR-01.json.gz",
+    "subjects/REA/REA-NVR-02.json.gz",
+    "subjects/REA/REA-NVR-04.json.gz",
+    "subjects/REA/REA-NVR-05.json.gz",
+    "subjects/REA/REA-VER-01.json.gz",
+    "subjects/REA/REA-VER-02.json.gz",
+    "subjects/REA/REA-VER-03.json.gz",
+    "subjects/REA/REA-VER-04.json.gz",
+    "subjects/REA/REA-VER-05.json.gz",
+    "subjects/REA/REA-VER-06.json.gz",
+    "subjects/REA/REA-VER-07.json.gz",
+    "subjects/REA/REA-VER-08.json.gz",
+    "subjects/REA/REA-VER-09.json.gz",
+    "subjects/REA/REA-VER-10.json.gz",
+    "subjects/REA/REA-VER-11.json.gz",
+    "subjects/REA/REA-VER-12.json.gz",
+    "subjects/REA/REA-VER-13.json.gz",
+    "subjects/REA/REA-VER-14.json.gz"
+   ]
+  },
+  "subject:SGK": {
+   "bytes": 593692,
+   "files": [
+    "subjects/SGK/SGK-BOK-01.json.gz",
+    "subjects/SGK/SGK-BOK-02.json.gz",
+    "subjects/SGK/SGK-DAY-01.json.gz",
+    "subjects/SGK/SGK-MIS-01.json.gz",
+    "subjects/SGK/SGK-MIS-02.json.gz",
+    "subjects/SGK/SGK-MIS-03.json.gz",
+    "subjects/SGK/SGK-MIS-04.json.gz",
+    "subjects/SGK/SGK-NAT-01.json.gz",
+    "subjects/SGK/SGK-NAT-02.json.gz",
+    "subjects/SGK/SGK-ORG-01.json.gz",
+    "subjects/SGK/SGK-ORG-02.json.gz",
+    "subjects/SGK/SGK-ORG-03.json.gz",
+    "subjects/SGK/SGK-ORG-04.json.gz",
+    "subjects/SGK/SGK-SPT-01.json.gz",
+    "subjects/SGK/SGK-SPT-02.json.gz",
+    "subjects/SGK/SGK-SPT-03.json.gz"
+   ]
+  },
+  "subject:STC": {
+   "bytes": 509668,
+   "files": [
+    "subjects/STC/STC-AGR-01.json.gz",
+    "subjects/STC/STC-COM-01.json.gz",
+    "subjects/STC/STC-COM-02.json.gz",
+    "subjects/STC/STC-COM-03.json.gz",
+    "subjects/STC/STC-COM-04.json.gz",
+    "subjects/STC/STC-SPC-01.json.gz",
+    "subjects/STC/STC-SPC-02.json.gz",
+    "subjects/STC/STC-SPC-03.json.gz"
+   ]
+  }
+ },
+ "schema": 1,
+ "v": "mb12.1"
+}

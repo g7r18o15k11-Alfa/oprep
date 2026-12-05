@@ -294,10 +294,20 @@ void main() {
       expect(s.tips.first.kind, TipKind.toPass);
       expect(tipText(const PStrings('hi'), s.tips.first), 'ज़िग-ज़ैग संतुलन पास करना ज़रूरी है');
     });
-    test('female: details not found → unavailable', () {
+    test('female (Women MP, Bihar–Jharkhand 2027): official PFT', () {
       final r = PetEngine.rules(PetExam.agniveer, f);
-      expect(r.available, isFalse);
-      expect(r.unavailableKey, 'agni_female_na');
+      expect(r.available, isTrue);
+      expect(r.maxTotal, 100);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.run, 450), 60);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.run, 451), 48);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.run, 480), 48);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.run, 481), isNull);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.pullUps, 6), 40);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.pullUps, 5), 40);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.pullUps, 1), 16);
+      expect(marksOf(PetExam.agniveer, f, PetEvent.pullUps, 0), isNull);
+      expect(r.rule(PetEvent.ditch)!.implementKey, 'impl_7ft');
+      expect(PetEngine.rules(PetExam.agniveer, m).rule(PetEvent.ditch)!.implementKey, 'impl_9ft');
     });
   });
 

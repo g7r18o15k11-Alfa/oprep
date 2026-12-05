@@ -4,6 +4,7 @@ import '../content/models.dart';
 import '../core/flavor.dart';
 import '../engine/qfilter.dart';
 import '../widgets/common.dart';
+import '../master/master_screens.dart';
 import '../widgets/rewards.dart';
 import 'exam_info.dart';
 import 'home.dart' show pickExam;
@@ -32,6 +33,8 @@ class StudyTab extends StatelessWidget {
             : ExamBadge(st.examName(exam),
                 key: const ValueKey('study_exam_badge'), compact: true, label: s.t('exam_sheet_title'), hint: s.t('exam_change_hint'), onTap: () => pickExam(context)),
       ),
+      // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ
+      const Padding(padding: EdgeInsets.only(top: 12), child: MasterEntryCard()),
       if (!st.examAvailable(exam))
         Padding(
           padding: const EdgeInsets.only(top: 12),

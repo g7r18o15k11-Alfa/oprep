@@ -37,3 +37,6 @@ ui-debug.log
 ux_round2/sheets/
 ux_simplify/before/
 ux_simplify/after/
+
+# ===== content pack (डेटा — Drive बैकअप "99 — workspace बैकअप" में; tools/master_pack/build.py से दोबारा बनता है) =====
+out_packs/

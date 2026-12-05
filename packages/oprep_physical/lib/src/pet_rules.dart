@@ -108,7 +108,10 @@ class ExamPetRules {
 const _csbc = 'https://csbc.bihar.gov.in/Advt/Advt-01-2025-Constables.pdf';
 const _bpssc = 'https://bpssc.bihar.gov.in/Notices/Advt.%2005-2025.pdf';
 const _ssc = 'https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf';
-const _army = 'https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf';
+const _army =
+    'https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf';
+const _armyWmp =
+    'https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf';
 const _rrb = 'https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf';
 
 /// 1 mile in metres. CSBC/BPSSC say "1 मील (1.6 कि.मी.)"; the GPS watch stops at the full mile.
@@ -237,16 +240,42 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
       );
     case PetExam.agniveer:
       if (!m) {
-        // info.json → agniveer.pet.female: separate Women Military Police notification — details not found.
+        // Women Military Police, Bihar–Jharkhand RY 2027 (official, tools/info_pack/agniveer_2026.json):
+        // 1.6 km ≤7:30 = 60, 7:31–8:00 = 48; pull-ups 5→40 … 1→16; 7 ft ditch and zig-zag pass only.
         return const ExamPetRules(
-            exam: PetExam.agniveer, gender: PetGender.female, events: [], sources: [_army], unavailableKey: 'agni_female_na');
+          exam: PetExam.agniveer,
+          gender: PetGender.female,
+          sources: [_armyWmp],
+          noteKeys: ['note_agni_change'],
+          events: [
+            EventRule(
+              event: PetEvent.run,
+              lowerIsBetter: true,
+              distanceMeters: 1600,
+              implementKey: 'impl_1_6km',
+              source: _armyWmp,
+              noteKey: 'note_agni_run_beyond_f',
+              bands: [Band(450, 60), Band(480, 48)],
+            ),
+            EventRule(
+              event: PetEvent.pullUps,
+              source: _armyWmp,
+              noteKey: 'note_agni_pull_beyond_f',
+              bands: [Band(5, 40), Band(4, 33), Band(3, 27), Band(2, 21), Band(1, 16)],
+            ),
+            EventRule(
+                event: PetEvent.ditch, scored: false, boolean: true, implementKey: 'impl_7ft', source: _armyWmp, bands: [Band(1, 0)]),
+            EventRule(event: PetEvent.zigzag, scored: false, boolean: true, source: _armyWmp, bands: [Band(1, 0)]),
+          ],
+        );
       }
-      // info.json → agniveer.pet.pft (ARO notification, Agniveer GD): run 60 + pull-ups 40.
+      // Agniveer GD/Tradesmen, RO Danapur + ARO Katihar RY 2027 (official): run 60 + pull-ups 40.
+      // Technical and Clerk/SKT only need to PASS the PFT (no marks) — note_agni_tech_clerk.
       return ExamPetRules(
         exam: exam,
         gender: gender,
         sources: const [_army],
-        noteKeys: const ['note_agni_change', 'note_agni_other_aro'],
+        noteKeys: const ['note_agni_change', 'note_agni_tech_clerk'],
         events: const [
           EventRule(
             event: PetEvent.run,
@@ -263,7 +292,7 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
             noteKey: 'note_agni_pull_beyond',
             bands: [Band(10, 40), Band(9, 33), Band(8, 27), Band(7, 21), Band(6, 16)],
           ),
-          EventRule(event: PetEvent.ditch, scored: false, boolean: true, source: _army, bands: [Band(1, 0)]),
+          EventRule(event: PetEvent.ditch, scored: false, boolean: true, implementKey: 'impl_9ft', source: _army, bands: [Band(1, 0)]),
           EventRule(event: PetEvent.zigzag, scored: false, boolean: true, source: _army, bands: [Band(1, 0)]),
         ],
       );

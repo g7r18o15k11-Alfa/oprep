@@ -2,7 +2,10 @@
 # हर तथ्य आधिकारिक सूचना-पत्र से (1 दिसंबर 2026 को फिर से खोलकर मिलाया गया), अपने शब्दों में सार।
 # दूसरा स्रोत = "sec": true (UI में "दूसरा स्रोत — सरकारी पुष्टि बाकी")।
 # चलाएँ (oprep/ से): python3 -I tools/info_pack/gen_info.py app   → app/assets/info/jobs.json, syllabus.json
+# अग्निवीर (5.12.2026): डेटा अब agniveer_2026.json से आता है (बिहार के ARO की भर्ती वर्ष 2027 अधिसूचनाएँ + सेना की ई-बुक);
+# उस फ़ाइल का 'job' यहाँ की JOBS में और 'syllabus' SYL में जाता है। हर हिस्से का 'acc' (खोलने की तिथि) ऐप-JSON में नहीं जाता।
 import json
+import os
 import sys
 
 CHECKED = '2026-12-01'
@@ -48,9 +51,6 @@ NTPC_UG_DATES = 'https://news.careers360.com/rrb-ntpc-2026-notification-out-for-
 GD_PDF = 'https://cdn.s3waas.gov.in/s3e5841df2166dd424a57127423d276bbe/uploads/2025/12/17646730408096.pdf'
 GD_2027 = 'https://www.pw.live/ssc/exams/ssc-gd-2027-notification'
 GD_RESULT = 'https://news.careers360.com/ssc-gd-constable-result-2026-out-at-ssc-gov-in-cut-off-qualifying-marks-capf-ssf-rifleman-assam-rifles-sarkari-naukri-govt-jobs/amp'
-AGNI_PDF = 'https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf'
-AGNI_BIHAR_H = 'https://www.ssbcrack.com/2023/07/indian-army-minimum-height-chest-and-weight-for-soldiers.html'
-AGNI_SYL = 'https://www.pw.live/defence/exams/indian-army-agniveer-syllabus'
 
 # ================================================================ सिपाही
 sipahi = {
@@ -371,62 +371,22 @@ sscgd = {
 }
 
 # ================================================================ अग्निवीर
-agniveer = {
-    'id': 'agniveer', 'exam': 'agniveer',
-    'name': ['सेना अग्निवीर (GD)', 'Army Agniveer (GD)'],
-    'body': ['भारतीय सेना — अपने क्षेत्र का सेना भर्ती कार्यालय (ARO)', 'Indian Army — the Army Recruiting Office (ARO) of your area'],
-    'notice': ['अग्निवीर भर्ती वर्ष 2027 की अधिसूचना (ARO-वार)', 'Agniveer notification, Recruiting Year 2027 (per ARO)'],
-    'site': 'https://joinindianarmy.nic.in', 'pdf': AGNI_PDF, 'checked': CHECKED,
-    'sections': [
-        S('status', [
-            R('भर्ती वर्ष 2027', 'Recruiting Year 2027', 'ऑनलाइन पंजीकरण 13.02.2026 से 01.04.2026 तक हुआ था। ऑनलाइन परीक्षा (CEE) जून 2026 में प्रस्तावित थी।', 'Online registration ran from 13.02.2026 to 01.04.2026. The online exam (CEE) was planned for June 2026.'),
-            R('यह अधिसूचना', 'This notification', 'यहाँ दी गई अधिसूचना ARO सिकंदराबाद की है (सामान्य नियम हर ARO में एक जैसे)। बिहार के ARO की अपनी अधिसूचना joinindianarmy.nic.in पर आती है।', 'The notification here is of ARO Secunderabad (general rules are the same in every ARO). Bihar\'s AROs publish their own on joinindianarmy.nic.in.'),
-            R('अगला वर्ष', 'Next year', '1 दिसंबर 2026 तक भर्ती वर्ष 2028 की अधिसूचना नहीं मिली।', 'As of 1 December 2026, the notification for Recruiting Year 2028 was not found.'),
-        ], src=AGNI_PDF),
-        S('posts', [
-            R('पद', 'Post', 'अग्निवीर (जनरल ड्यूटी) — 4 वर्ष की सेवा, अग्निपथ योजना के अंतर्गत।', 'Agniveer (General Duty) — 4 years of service under the Agnipath scheme.'),
-            R('पदों की संख्या', 'Number of posts', 'अधिसूचना में पदों की संख्या नहीं दी जाती — रिक्तियों के अनुसार चयन होता है।', 'The notification does not give a number of posts — selection is as per vacancies.'),
-            R('दूसरी श्रेणियाँ', 'Other categories', 'टेक्निकल, क्लर्क/स्टोर कीपर, ट्रेड्समैन भी हैं; अधिकतम दो श्रेणियाँ चुन सकते हैं।', 'Technical, Clerk/Store Keeper and Tradesman also exist; you can choose up to two categories.'),
-        ], src=AGNI_PDF),
-        S('age', [
-            R('सभी के लिए', 'For all', '17½ से 22 वर्ष — जन्म 01.07.2005 से 01.07.2009 के बीच (दोनों तिथियाँ शामिल)।', '17½ to 22 years — born between 01.07.2005 and 01.07.2009 (both dates included).'),
-            R('श्रेणी की छूट', 'Category relaxation', 'अधिसूचना में जाति के अनुसार आयु-छूट का उल्लेख नहीं है।', 'The notification does not mention any caste-based age relaxation.'),
-        ], src=AGNI_PDF),
-        S('education', [B('10वीं पास — पाँच मुख्य विषयों में कुल 45% और हर विषय में कम से कम 33% अंक।', '10th pass — 45% overall in five main subjects and at least 33% in each.')], src=AGNI_PDF),
-        S('domicile', [
-            R('कौन', 'Who', 'केवल अविवाहित पुरुष। 4 वर्ष की सेवा में विवाह नहीं कर सकते।', 'Only unmarried men. You cannot marry during the 4 years of service.'),
-            R('निवास', 'Domicile', 'अपने जिले के ARO-क्षेत्र से ही आवेदन करें।', 'Apply only through the ARO area of your district.'),
-        ], src=AGNI_PDF),
-        S('physical', [
-            R('बिहार (पूर्वी मैदान)', 'Bihar (Eastern Plains)', 'ऊँचाई 169 से.मी. · सीना 77 से.मी. (5 से.मी. फुलाव) · भार 50 कि.ग्रा.', 'Height 169 cm · chest 77 cm (5 cm expansion) · weight 50 kg'),
-        ], src=AGNI_BIHAR_H, sec=True),
-        S('physical', [
-            R('भार', 'Weight', 'ऊँचाई के अनुसार भार (BMI चार्ट) — सभी श्रेणियों के लिए एक जैसा।', 'Weight as per height (BMI chart) — same for all categories.'),
-            R('खिलाड़ियों को छूट', 'Relaxation for sportspersons', 'उत्कृष्ट खिलाड़ी: ऊँचाई 2 से.मी., सीना 3 से.मी., भार 5 कि.ग्रा. कम चल सकता है।', 'Outstanding sportspersons: 2 cm height, 3 cm chest and 5 kg weight relaxation.'),
-        ], src=AGNI_PDF),
-        S('selection', [
-            B('चरण 1: ऑनलाइन पंजीकरण और ऑनलाइन लिखित परीक्षा (CEE)।', 'Phase 1: online registration and online written exam (CEE).'),
-            B('चरण 2: भर्ती रैली — फ़िज़िकल टेस्ट, शारीरिक माप, फिर चिकित्सा जाँच।', 'Phase 2: recruitment rally — physical test, physical measurement, then medical test.'),
-            B('अंतिम सूची: CEE + फ़िज़िकल टेस्ट + बोनस अंक (NCC, खिलाड़ी आदि)।', 'Final list: CEE + physical test + bonus marks (NCC, sports etc.).'),
-        ], src=AGNI_PDF),
-        S('written', [
-            R('परीक्षा', 'Exam', 'ऑनलाइन वस्तुनिष्ठ परीक्षा (CEE); श्रेणी के अनुसार 50 प्रश्न 1 घंटे में या 100 प्रश्न 2 घंटे में। 13 भाषाओं में।', 'Online objective exam (CEE); by category, 50 questions in 1 hour or 100 in 2 hours. In 13 languages.'),
-            R('बोनस अंक', 'Bonus marks', 'NCC A 5 · B 10 · C 20 · खिलाड़ी 5 से 20 — GD में अधिकतम 25।', 'NCC A 5 · B 10 · C 20 · sports 5 to 20 — at most 25 in GD.'),
-        ], src=AGNI_PDF),
-        S('written', [
-            R('GD के विषय', 'GD subjects', 'सामान्य ज्ञान 15 · सामान्य विज्ञान 15 · गणित 15 · तर्कशक्ति 5 = 50 प्रश्न, 100 अंक', 'General Knowledge 15 · General Science 15 · Maths 15 · Reasoning 5 = 50 questions, 100 marks'),
-            R('ग़लत उत्तर', 'Wrong answer', 'हर ग़लत उत्तर पर 0.5 अंक कटता है।', '0.5 mark is cut for every wrong answer.'),
-        ], src=AGNI_SYL, sec=True),
-        S('pet', [
-            R('1.6 कि.मी. दौड़ (60 अंक)', '1.6 km race (60 marks)', '5:30 तक 60 · 5:45 तक 48 · 6:00 तक 36 · 6:15 तक 24 अंक', 'Up to 5:30 = 60 · 5:45 = 48 · 6:00 = 36 · 6:15 = 24 marks'),
-            R('पुल-अप (40 अंक)', 'Pull-ups (40 marks)', '10 पर 40 · 9 पर 33 · 8 पर 27 · 7 पर 21 · 6 पर 16 अंक', '10 = 40 · 9 = 33 · 8 = 27 · 7 = 21 · 6 = 16 marks'),
-            R('9 फ़ीट गड्ढा और ज़िग-ज़ैग संतुलन', '9 ft ditch and zig-zag balance', 'केवल पास होना है।', 'Only need to pass.'),
-            B('सेना रैली से पहले दौड़ के समय और अंक बदल सकती है — रैली से पहले joinindianarmy.nic.in देखें।', 'The Army may change race timings and marks before the rally — check joinindianarmy.nic.in before the rally.'),
-        ], src=AGNI_PDF),
-        S('fee', [R('हर श्रेणी पर', 'Per category', '₹250 (बैंक शुल्क अलग)', '₹250 (plus bank charges)')], src=AGNI_PDF),
-        S('apply', [B('joinindianarmy.nic.in पर ऑनलाइन पंजीकरण (अपने ARO के अनुसार), श्रेणी चुनें और ₹250 दें। एडमिट कार्ड और रैली की सूचना भी वहीं मिलती है।', 'Register online at joinindianarmy.nic.in (as per your ARO), choose the category and pay ₹250. Admit card and rally details also come there.')], src=AGNI_PDF),
-    ],
-}
+# भर्ती वर्ष 2027 — बिहार के ARO (दानापुर, कटिहार; गया/मुज़फ़्फ़रपुर 2025-26) और सेना की ई-बुक से, 5.12.2026 को खोलकर।
+AGNI_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'agniveer_2026.json')
+
+
+def _strip_acc(x):
+    if isinstance(x, dict):
+        return {k: _strip_acc(v) for k, v in x.items() if k != 'acc'}
+    if isinstance(x, list):
+        return [_strip_acc(v) for v in x]
+    return x
+
+
+with open(AGNI_JSON, encoding='utf-8') as _f:
+    _agni = json.load(_f)
+agniveer = _strip_acc(_agni['job'])
+AGNI_SYL_LIST = _strip_acc(_agni['syllabus'])
 
 JOBS = [sipahi, daroga, ntpc_grad, ntpc_ug, sscgd, agniveer]
 
@@ -526,39 +486,20 @@ SYL.append({
             ['Basic understanding of the language', 'Reading comprehension'], q=['20 प्रश्न · 40 अंक', '20 questions · 40 marks']),
     ],
 })
-SYL.append({
-    'id': 'agniveer', 'exam': 'agniveer', 'name': agniveer['name'], 'checked': CHECKED, 'src': AGNI_SYL, 'sec': True,
-    'basis': ['सेना की ARO अधिसूचना में विषय-वार सिलेबस नहीं है। नीचे का सिलेबस दूसरे स्रोत से है: GD — 50 प्रश्न, 100 अंक।',
-              'The Army\'s ARO notification has no subject-wise syllabus. The syllabus below is from a secondary source: GD — 50 questions, 100 marks.'],
-    'subjects': [
-        SUB('सामान्य ज्ञान', 'General Knowledge',
-            ['राष्ट्रीय और अंतरराष्ट्रीय घटनाएँ', 'पुरस्कार, पुस्तकें और लेखक, महत्वपूर्ण दिवस', 'भारतीय संविधान, इतिहास, भूगोल', 'खेल, राज्य और राजधानियाँ, देश और मुद्राएँ', 'आविष्कार और खोजें, सौरमंडल', 'अर्थव्यवस्था और बैंकिंग की समाचार'],
-            ['National and international events', 'Awards, books and authors, important days', 'Indian Constitution, history, geography', 'Sports, states and capitals, countries and currencies', 'Inventions and discoveries, solar system', 'Economy and banking news'], q=['15 प्रश्न · 30 अंक', '15 questions · 30 marks']),
-        SUB('सामान्य विज्ञान', 'General Science',
-            ['भौतिकी (10वीं–12वीं स्तर)', 'रसायन (10वीं–12वीं स्तर)', 'जीव विज्ञान (10वीं–12वीं स्तर)'],
-            ['Physics (10th–12th level)', 'Chemistry (10th–12th level)', 'Biology (10th–12th level)'], q=['15 प्रश्न · 30 अंक', '15 questions · 30 marks']),
-        SUB('गणित', 'Mathematics',
-            ['संख्या पद्धति, LCM-HCF, औसत, प्रतिशत', 'लाभ-हानि, साधारण और चक्रवृद्धि ब्याज, साझेदारी', 'अनुपात-समानुपात, मिश्रण', 'समय-कार्य, पाइप और टंकी, चाल-समय-दूरी', 'क्षेत्रमिति, ज्यामिति, त्रिकोणमिति', 'बीजगणित, प्रायिकता, आँकड़ों की व्याख्या'],
-            ['Number system, LCM-HCF, average, percentage', 'Profit and loss, simple and compound interest, partnership', 'Ratio and proportion, mixtures', 'Time-work, pipes and cisterns, speed-time-distance', 'Mensuration, geometry, trigonometry', 'Algebra, probability, data interpretation'], q=['15 प्रश्न · 30 अंक', '15 questions · 30 marks']),
-        SUB('तर्कशक्ति', 'Logical Reasoning',
-            ['श्रृंखला और क्रम', 'कोडिंग-डिकोडिंग, सादृश्य', 'दिशा-ज्ञान, घड़ी और कैलेंडर', 'कथन-निष्कर्ष, वेन आरेख', 'पहेली, लुप्त अंक'],
-            ['Series and sequence', 'Coding-decoding, analogy', 'Direction sense, clocks and calendars', 'Statement-conclusion, Venn diagrams', 'Puzzles, missing character'], q=['5 प्रश्न · 10 अंक', '5 questions · 10 marks']),
-    ],
-})
+SYL.extend(AGNI_SYL_LIST)
 
 SOURCES_NOTE = {
     'sipahi': 'CSBC की वेबसाइट और विज्ञापन PDF 1.12.2026 को खोलकर मिलाए।',
     'daroga': 'BPSSC की वेबसाइट और विज्ञापन PDF 1.12.2026 को खोलकर मिलाए।',
     'ntpc': 'RRB की वेबसाइटें इस वातावरण से नहीं खुलीं — दूसरा स्रोत।',
     'sscgd': 'SSC सूचना की सरकारी (s3waas) प्रति 1.12.2026 को खोली; GD 2027 की स्थिति दूसरा स्रोत।',
-    'agniveer': 'ARO अधिसूचना की सरकारी प्रति 1.12.2026 को खोली; बिहार की ऊँचाई और CEE विषय दूसरा स्रोत।',
+    'agniveer': 'बिहार के ARO की 2027 अधिसूचनाएँ (joinindianarmy.nic.in) और सेना की ई-बुक 5.12.2026 को खोलीं; केवल पंजीकरण की बढ़ी तिथि दूसरा स्रोत।',
 }
 
 
 def main(app):
     out = {'v': 1, 'checked': CHECKED, 'jobs': JOBS}
     syl = {'v': 1, 'checked': CHECKED, 'exams': SYL}
-    import os
     os.makedirs(f'{app}/assets/info', exist_ok=True)
     with open(f'{app}/assets/info/jobs.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

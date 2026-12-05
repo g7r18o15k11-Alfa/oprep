@@ -166,12 +166,25 @@ class BodyStandards {
                 ],
         );
       case PetExam.agniveer:
-        if (!m) return null;
+        // Official RY 2027: RO Danapur + ARO Katihar (men), Bihar–Jharkhand Women MP notification.
+        // Weight = JIA height–age chart (169 cm → min 51.4 kg), not a fixed figure; ST minimum 48 kg.
+        if (!m) {
+          return const BodyStandards(
+            source:
+                'https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf',
+            noteKeys: ['std_agni_wmp'],
+            rows: [BodyStandardRow(groupKey: 'grp_agni_wmp', heightCm: 162)],
+          );
+        }
         return const BodyStandards(
-          source: 'https://www.ssbcrack.com/2023/07/indian-army-minimum-height-chest-and-weight-for-soldiers.html',
-          secondary: true,
-          noteKeys: ['std_agni_chest', 'std_agni_bihar_secondary'],
-          rows: [BodyStandardRow(groupKey: 'grp_agni_bihar', heightCm: 169, chestCm: 77, minWeightKg: 50)],
+          source:
+              'https://joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RECRUITMENT_NOTIFICATION__INDIAN_ARMY__ARO_KATIHAR_RTG_YR_2027.pdf',
+          noteKeys: ['std_agni_chest', 'std_agni_weight_chart'],
+          rows: [
+            BodyStandardRow(groupKey: 'grp_agni_bihar', heightCm: 169, chestCm: 77),
+            BodyStandardRow(groupKey: 'grp_agni_clerk', heightCm: 162, chestCm: 77),
+            BodyStandardRow(groupKey: 'grp_agni_st', heightCm: 162, chestCm: 77, minWeightKg: 48),
+          ],
         );
       case PetExam.ntpc:
         return null;

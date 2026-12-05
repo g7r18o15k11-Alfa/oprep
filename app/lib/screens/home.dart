@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../master/master_screens.dart';
 import '../core/app_state.dart';
 import '../core/flavor.dart';
 import '../engine/qfilter.dart';
@@ -145,6 +146,13 @@ class ExamSwitchSheet extends StatelessWidget {
               const SizedBox(height: 8),
               for (final e in others) row(e),
             ],
+            // v0.4.0: सारी परीक्षाएँ (मास्टर बैंक) — SSC, रेलवे, UP, रक्षा, PSC …
+            const SizedBox(height: 8),
+            TonalBtn(st.s.t('mb_all_exams_btn'), key: const ValueKey('exam_sheet_all'), color: C.gold, icon: Icons.account_tree_rounded, onPressed: () {
+              final nav = Navigator.of(context);
+              onDone(null);
+              nav.push(page(const MasterExamPicker()));
+            }),
           ]),
         ),
       ),

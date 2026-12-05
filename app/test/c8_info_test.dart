@@ -82,7 +82,7 @@ void main() {
     test('सारी परीक्षाएँ — सिपाही, दरोगा, NTPC (स्नातक + 12वीं), SSC GD, अग्निवीर', () {
       final d = _data();
       expect(d.jobs.map((e) => e.id), ['sipahi', 'daroga', 'ntpc_grad', 'ntpc_ug', 'sscgd', 'agniveer']);
-      expect(d.syllabus.map((e) => e.id), ['sipahi', 'daroga', 'ntpc_grad', 'ntpc_ug', 'sscgd', 'agniveer']);
+      expect(d.syllabus.map((e) => e.id), ['sipahi', 'daroga', 'ntpc_grad', 'ntpc_ug', 'sscgd', 'agniveer', 'agniveer_clk', 'agniveer_tech']);
       for (final e in [...d.jobs.map((j) => j.exam), ...d.syllabus.map((j) => j.exam)]) {
         expect(allExams, contains(e));
       }
@@ -110,7 +110,7 @@ void main() {
             expect(r.value.en.trim(), isNotEmpty, reason: '${j.id}/${p.id}: English भी');
           }
         }
-        expect(j.checked, '2026-12-01');
+        expect(j.checked, j.id == 'agniveer' ? '2026-12-05' : '2026-12-01');
         expect(j.pdf.startsWith('https://'), isTrue);
         expect(j.site.startsWith('https://'), isTrue);
       }
@@ -125,9 +125,9 @@ void main() {
         expect(d.job(id).parts.where((p) => p.secondary), isEmpty, reason: id);
         expect(d.job(id).secondary, isFalse);
       }
-      // अग्निवीर: बिहार की ऊँचाई और CEE विषय दूसरा स्रोत — अलग हिस्से, चिह्नित
+      // अग्निवीर (5 दिसंबर 2026, आधिकारिक अधिसूचनाएँ + ई-बुक): केवल पंजीकरण-तिथि बढ़ने की ख़बर दूसरा स्रोत
       final ag = d.job('agniveer');
-      expect(ag.parts.where((p) => p.secondary).map((p) => p.id).toSet(), {'physical', 'written'});
+      expect(ag.parts.where((p) => p.secondary).map((p) => p.id).toSet(), {'status'});
     });
 
     test('तथ्य ऐप के योग्यता/PET नियमों (info.json rules) से मेल खाते हैं', () {
@@ -155,7 +155,7 @@ void main() {
         }
       }
       final d = _data();
-      expect(d.syl('agniveer').secondary, isTrue);
+      expect(d.syl('agniveer').secondary, isFalse);
       expect(d.syl('sipahi').secondary, isFalse);
     });
 

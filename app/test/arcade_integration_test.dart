@@ -487,7 +487,7 @@ void main() {
       final m = RegExp(r'^version:\s*(\S+)\+(\d+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync())!;
       expect(appVersion, m.group(1));
       expect(appBuild, int.parse(m.group(2)!));
-      expect((appVersion, appBuild), ('0.3.8', 17));
+      expect((appVersion, appBuild), ('0.4.0', 18));
       for (final f in ['lib/screens/about.dart', 'lib/screens/settings.dart']) {
         final src = File(f).readAsStringSync();
         expect(src.contains('appVersionLabel'), isTrue, reason: f);
