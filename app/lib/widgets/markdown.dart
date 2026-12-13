@@ -84,7 +84,14 @@ List<MdBlock> parseMarkdown(String md) {
     }
     if (t.startsWith('>')) {
       flush();
-      out.add(MdQuote(t.replaceFirst(RegExp(r'^>\s?'), '')));
+      // लगातार '>' पंक्तियाँ = एक बक्सा (शीर्षक + बिंदु); एक पंक्ति = पुराना उद्धरण
+      final q = <String>[];
+      while (i < lines.length && lines[i].trimLeft().startsWith('>')) {
+        q.add(lines[i].trim().replaceFirst(RegExp(r'^>\s?'), ''));
+        i++;
+      }
+      i--;
+      out.add(MdQuote(q.join('\n')));
       continue;
     }
     final bm = RegExp(r'^([-*•])\s+(.*)$').firstMatch(t);
@@ -173,8 +180,12 @@ class MdBlockView extends StatelessWidget {
           ]),
         );
       case MdQuote():
-        final isPic = b.text.contains('चित्र') || b.text.toLowerCase().contains('figure');
+        // चित्र-पंक्ति केवल "[चित्र…" / "[Figure…" से शुरू होने पर (शैलचित्र, पशु-चित्र जैसे सामान्य शब्द नहीं छिपते)
+        final lower = b.text.trimLeft().toLowerCase();
+        final isPic = lower.startsWith('[चित्र') || lower.startsWith('[figure');
         if (isPic && pictureNote == null) return const SizedBox.shrink();
+        final qLines = b.text.split('\n');
+        if (!isPic && qLines.length > 1) return _box(qLines);
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(12),
@@ -234,6 +245,43 @@ class MdBlockView extends StatelessWidget {
       case MdRule():
         return const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider());
     }
+  }
+
+  /// शीर्षक + बिंदु वाला रंगीन बक्सा: याद रखें = सुनहरा, ट्रिक = नींबू-हरा, भ्रम = लाल, हल किए उदाहरण = नीला
+  Widget _box(List<String> lines) {
+    final title = lines.first;
+    final col = title.contains('याद')
+        ? C.gold
+        : title.contains('ट्रिक')
+            ? C.lime
+            : title.contains('भ्रम')
+                ? C.red
+                : title.contains('हल')
+                    ? C.blue
+                    : C.notes;
+    const body = TextStyle(fontSize: 15.5, color: C.text, height: 1.5);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: C.tint(col, .12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(left: BorderSide(color: col, width: 3)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _rich(title, body.copyWith(fontWeight: FontWeight.w800)),
+        for (final l in lines.skip(1))
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: RegExp(r'^[-*•]\s').hasMatch(l)
+                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Padding(padding: const EdgeInsets.only(top: 9, right: 8), child: Icon(Icons.circle, size: 6, color: col)),
+                    Expanded(child: _rich(l.substring(2), body)),
+                  ])
+                : _rich(l, body),
+          ),
+      ]),
+    );
   }
 
   int _cols(MdTable t) => t.rows.fold(0, (a, r) => r.length > a ? r.length : a);
