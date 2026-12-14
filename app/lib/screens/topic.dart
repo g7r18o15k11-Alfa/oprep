@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../media/topic_media.dart';
 import '../content/models.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
@@ -105,6 +106,23 @@ class _TopicScreenState extends State<TopicScreen> {
           star: 3,
           enabled: t.q > 0,
           onTap: () => startFiltered(context, exam: exam, counts: Future.value(t.qtc), kind: 'topic', title: t.name(st.lang), topics: [t.id], ref: t.id),
+        ),
+        // MCQ का वीडियो — catalog में हो तभी दिखे
+        FutureBuilder<TopicMediaEntry?>(
+          future: TopicMedia.instance.entry(exam, t.id),
+          builder: (context, snap) {
+            final v = snap.data?.mcqVideo;
+            if (v == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: _Step(
+                icon: Icons.play_circle_rounded,
+                title: s.t('tm_mcq_video'),
+                sub: s.t('tm_video'),
+                onTap: () => openLink(context, TopicMedia.instance.fileUri(v).toString()),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 10),
         _Step(

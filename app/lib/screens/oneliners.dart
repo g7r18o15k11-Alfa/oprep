@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../content/models.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
+import '../media/topic_media.dart';
 import '../widgets/common.dart';
 import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
+import '../widgets/topic_media_bar.dart';
 import '../widgets/topic_picker.dart';
 import 'notes.dart';
 
@@ -81,6 +83,20 @@ class OneLinerPagerState extends State<OneLinerPager> {
   int? playing;
   bool paused = false;
   int _gen = 0;
+
+  /// इस टॉपिक का रिकॉर्ड किया ऑडियो/वीडियो (catalog में हो तो); न हो तो पुराना "सब सुनें"
+  TopicMediaEntry? _media;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.topic;
+    if (t != null) {
+      TopicMedia.instance.entry(widget.exam, t.id).then((e) {
+        if (mounted && e != null) setState(() => _media = e);
+      });
+    }
+  }
 
   int get _pages => (widget.items.length / pageSize).ceil();
   int get pageIndex => _page;
@@ -222,10 +238,11 @@ class OneLinerPagerState extends State<OneLinerPager> {
                     child: HudBar(value: done / widget.items.length, color: C.ol, segments: 10, height: 8),
                   ),
                   const SizedBox(width: 4),
-                  _ListenAllButton(state: this),
+                  if (_media?.audio == null) _ListenAllButton(state: this),
                 ],
               ),
             ),
+            if (_media != null) TopicMediaBar(entry: _media!),
             if (playing != null || paused) _PlayerBar(state: this),
             Expanded(
               child: MediaQuery(
