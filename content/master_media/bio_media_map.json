@@ -1,0 +1,280 @@
+[
+ {
+  "key": "1.1",
+  "title": "रक्त और हृदय",
+  "file": "/mnt/project-files/audio_sample/1.1 रक्त और हृदय - वन-लाइनर.mp3",
+  "mp3_mb": 6.0,
+  "mp4": "/mnt/project-files/audio_sample/1.1 रक्त और हृदय - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-03"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.2",
+  "title": "श्वसन तंत्र",
+  "file": "/mnt/project-files/audio_sample/1.2 श्वसन तंत्र - वन-लाइनर.mp3",
+  "mp3_mb": 4.6,
+  "mp4": "/mnt/project-files/audio_sample/1.2 श्वसन तंत्र - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-02"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.3",
+  "title": "कंकाल, संधि और पेशी",
+  "file": "/mnt/project-files/audio_sample/bio/1.3 कंकाल, संधि और पेशी - वन-लाइनर.mp3",
+  "mp3_mb": 6.0,
+  "mp4": "/mnt/project-files/audio_sample/bio/1.3 कंकाल, संधि और पेशी - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-07"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.4",
+  "title": "तंत्रिका तंत्र और ज्ञानेंद्रियाँ",
+  "file": "/mnt/project-files/audio_sample/bio/1.4 तंत्रिका तंत्र और ज्ञानेंद्रियाँ - वन-लाइनर.mp3",
+  "mp3_mb": 4.4,
+  "mp4": "/mnt/project-files/audio_sample/bio/1.4 तंत्रिका तंत्र और ज्ञानेंद्रियाँ - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-05"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.5",
+  "title": "ग्रंथियाँ और हार्मोन",
+  "file": "/mnt/project-files/audio_sample/bio/1.5 ग्रंथियाँ और हार्मोन - वन-लाइनर.mp3",
+  "mp3_mb": 4.9,
+  "mp4": "/mnt/project-files/audio_sample/bio/1.5 ग्रंथियाँ और हार्मोन - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-06"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.6",
+  "title": "पाचन तंत्र",
+  "file": "/mnt/project-files/audio_sample/bio/1.6 पाचन तंत्र - वन-लाइनर.mp3",
+  "mp3_mb": 4.5,
+  "mp4": "/mnt/project-files/audio_sample/bio/1.6 पाचन तंत्र - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-01"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.7",
+  "title": "उत्सर्जन तंत्र और त्वचा",
+  "file": "/mnt/project-files/audio_sample/bio/1.7 उत्सर्जन तंत्र और त्वचा - वन-लाइनर.mp3",
+  "mp3_mb": 4.8,
+  "mp4": "/mnt/project-files/audio_sample/bio/1.7 उत्सर्जन तंत्र और त्वचा - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-04"
+  ],
+  "check": false
+ },
+ {
+  "key": "1.8",
+  "title": "जनन तंत्र",
+  "file": "/mnt/project-files/audio_sample/bio/1.8 जनन तंत्र - वन-लाइनर.mp3",
+  "mp3_mb": 4.7,
+  "mp4": "/mnt/project-files/audio_sample/bio/1.8 जनन तंत्र - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-HUM-08"
+  ],
+  "check": false
+ },
+ {
+  "key": "2.1",
+  "title": "विटामिन",
+  "file": "/mnt/project-files/audio_sample/bio/2.1 विटामिन - वन-लाइनर.mp3",
+  "mp3_mb": 4.6,
+  "mp4": "/mnt/project-files/audio_sample/bio/2.1 विटामिन - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-NUT-02"
+  ],
+  "check": false
+ },
+ {
+  "key": "2.2",
+  "title": "खनिज, प्रोटीन और आहार",
+  "file": "/mnt/project-files/audio_sample/bio/2.2 खनिज, प्रोटीन और आहार - वन-लाइनर.mp3",
+  "mp3_mb": 4.1,
+  "mp4": "/mnt/project-files/audio_sample/bio/2.2 खनिज, प्रोटीन और आहार - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-NUT-01"
+  ],
+  "check": false
+ },
+ {
+  "key": "2.3",
+  "title": "जीवाणु-विषाणु के रोग",
+  "file": "/mnt/project-files/audio_sample/bio/2.3 जीवाणु-विषाणु के रोग - वन-लाइनर.mp3",
+  "mp3_mb": 4.9,
+  "mp4": "/mnt/project-files/audio_sample/bio/2.3 जीवाणु-विषाणु के रोग - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-NUT-03"
+  ],
+  "check": true
+ },
+ {
+  "key": "2.4",
+  "title": "प्रोटोज़ोआ-कवक-कृमि के रोग",
+  "file": "/mnt/project-files/audio_sample/bio/2.4 प्रोटोज़ोआ-कवक-कृमि के रोग - वन-लाइनर.mp3",
+  "mp3_mb": 4.0,
+  "mp4": "/mnt/project-files/audio_sample/bio/2.4 प्रोटोज़ोआ-कवक-कृमि के रोग - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-NUT-03"
+  ],
+  "check": true
+ },
+ {
+  "key": "2.5",
+  "title": "टीके, दवाएँ और सूक्ष्मजीव",
+  "file": "/mnt/project-files/audio_sample/bio/2.5 टीके, दवाएँ और सूक्ष्मजीव - वन-लाइनर.mp3",
+  "mp3_mb": 4.4,
+  "mp4": "/mnt/project-files/audio_sample/bio/2.5 टीके, दवाएँ और सूक्ष्मजीव - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-NUT-04",
+   "BIO-GEN-05"
+  ],
+  "check": true
+ },
+ {
+  "key": "2.6",
+  "title": "पौधों और पशुओं के रोग",
+  "file": "/mnt/project-files/audio_sample/bio/2.6 पौधों और पशुओं के रोग - वन-लाइनर.mp3",
+  "mp3_mb": 2.4,
+  "mp4": "/mnt/project-files/audio_sample/bio/2.6 पौधों और पशुओं के रोग - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-PLA-05",
+   "BIO-NUT-03"
+  ],
+  "check": true
+ },
+ {
+  "key": "3.1",
+  "title": "कोशिका की खोज और सिद्धांत",
+  "file": "/mnt/project-files/audio_sample/bio/3.1 कोशिका की खोज और सिद्धांत - वन-लाइनर.mp3",
+  "mp3_mb": 3.6,
+  "mp4": "/mnt/project-files/audio_sample/bio/3.1 कोशिका की खोज और सिद्धांत - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEN-02"
+  ],
+  "check": true
+ },
+ {
+  "key": "3.2",
+  "title": "कोशिकांग और कार्य",
+  "file": "/mnt/project-files/audio_sample/bio/3.2 कोशिकांग और कार्य - वन-लाइनर.mp3",
+  "mp3_mb": 4.8,
+  "mp4": "/mnt/project-files/audio_sample/bio/3.2 कोशिकांग और कार्य - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEN-02"
+  ],
+  "check": true
+ },
+ {
+  "key": "3.3",
+  "title": "कोशिका विभाजन और परिवहन",
+  "file": "/mnt/project-files/audio_sample/bio/3.3 कोशिका विभाजन और परिवहन - वन-लाइनर.mp3",
+  "mp3_mb": 3.1,
+  "mp4": "/mnt/project-files/audio_sample/bio/3.3 कोशिका विभाजन और परिवहन - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEN-02"
+  ],
+  "check": true
+ },
+ {
+  "key": "3.4",
+  "title": "ऊतक पादप और जंतु",
+  "file": "/mnt/project-files/audio_sample/bio/3.4 ऊतक पादप और जंतु - वन-लाइनर.mp3",
+  "mp3_mb": 4.7,
+  "mp4": "/mnt/project-files/audio_sample/bio/3.4 ऊतक पादप और जंतु - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEN-03"
+  ],
+  "check": false
+ },
+ {
+  "key": "4.1",
+  "title": "आनुवंशिकी - मेंडल, जीन और DNA",
+  "file": "/mnt/project-files/audio_sample/bio/4.1 आनुवंशिकी - मेंडल, जीन और DNA - वन-लाइनर.mp3",
+  "mp3_mb": 5.5,
+  "mp4": "/mnt/project-files/audio_sample/bio/4.1 आनुवंशिकी - मेंडल, जीन और DNA - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEV-01"
+  ],
+  "check": false
+ },
+ {
+  "key": "4.2",
+  "title": "जैव विकास",
+  "file": "/mnt/project-files/audio_sample/bio/4.2 जैव विकास - वन-लाइनर.mp3",
+  "mp3_mb": 2.9,
+  "mp4": "/mnt/project-files/audio_sample/bio/4.2 जैव विकास - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEV-02"
+  ],
+  "check": false
+ },
+ {
+  "key": "4.3",
+  "title": "वर्गीकरण के नियम और पाँच जगत",
+  "file": "/mnt/project-files/audio_sample/bio/4.3 वर्गीकरण के नियम और पाँच जगत - वन-लाइनर.mp3",
+  "mp3_mb": 3.5,
+  "mp4": "/mnt/project-files/audio_sample/bio/4.3 वर्गीकरण के नियम और पाँच जगत - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEN-04"
+  ],
+  "check": false
+ },
+ {
+  "key": "4.4",
+  "title": "जंतु जगत - संघ, वर्ग और विशेष जंतु",
+  "file": "/mnt/project-files/audio_sample/bio/4.4 जंतु जगत - संघ, वर्ग और विशेष जंतु - वन-लाइनर.mp3",
+  "mp3_mb": 4.8,
+  "mp4": "/mnt/project-files/audio_sample/bio/4.4 जंतु जगत - संघ, वर्ग और विशेष जंतु - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-ANI-01"
+  ],
+  "check": false
+ },
+ {
+  "key": "4.5",
+  "title": "जनन की विधियाँ",
+  "file": "/mnt/project-files/audio_sample/bio/4.5 जनन की विधियाँ - वन-लाइनर.mp3",
+  "mp3_mb": 2.3,
+  "mp4": "/mnt/project-files/audio_sample/bio/4.5 जनन की विधियाँ - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-PLA-04"
+  ],
+  "check": true
+ },
+ {
+  "key": "4.6",
+  "title": "वैज्ञानिक नाम और जीव विज्ञान की शाखाएँ",
+  "file": "/mnt/project-files/audio_sample/bio/4.6 वैज्ञानिक नाम और जीव विज्ञान की शाखाएँ - वन-लाइनर.mp3",
+  "mp3_mb": 3.5,
+  "mp4": "/mnt/project-files/audio_sample/bio/4.6 वैज्ञानिक नाम और जीव विज्ञान की शाखाएँ - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-GEN-01",
+   "BIO-GEN-04"
+  ],
+  "check": true
+ },
+ {
+  "key": "5.1",
+  "title": "प्रकाश संश्लेषण और परिवहन",
+  "file": "/mnt/project-files/audio_sample/bio/5.1 प्रकाश संश्लेषण और परिवहन - वन-लाइनर.mp3",
+  "mp3_mb": 3.9,
+  "mp4": "/mnt/project-files/audio_sample/bio/5.1 प्रकाश संश्लेषण और परिवहन - वन-लाइनर.mp4",
+  "codes": [
+   "BIO-PLA-03"
+  ],
+  "check": false
+ }
+]
