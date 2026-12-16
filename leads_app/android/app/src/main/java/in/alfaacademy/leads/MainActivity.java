@@ -3,6 +3,7 @@ package in.alfaacademy.leads;
 import android.Manifest;
 import android.accounts.AccountManager;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -50,10 +51,13 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int RC_AUTH = 21, RC_PICK = 22;
+    private static final int RC_AUTH = 21, RC_PICK = 22, RC_LOCK = 23;
+    private static final long LOCK_AFTER_MS = 5 * 60_000L;   // 5 मिनट बाहर रहने पर दोबारा लॉक
     private static final int RP_CALL = 11, RP_CAL = 12, RP_NOTIF = 13;
 
     private WebView web;
+    private boolean askingLock = false, unlocked = false;
+    private long pausedAt = 0;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private String pendingAuthCb, pendingAuthEmail, pendingPickCb, pendingCall, pendingCalCb, pendingCalJson;
 
@@ -95,19 +99,46 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         LeadWorker.ensureChannel(this);
-        web.loadUrl("https://" + HOST + "/assets/www/index.html");
+        MorningWorker.ensureChannel(this);
+        String t = getIntent() == null ? null : getIntent().getStringExtra("tab");
+        web.loadUrl("https://" + HOST + "/assets/www/index.html" + (t != null ? "#tab=" + Uri.encode(t) : ""));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (needLock()) { askLock(); return; }
         if (web != null) web.evaluateJavascript("window.alfaResume&&window.alfaResume()", null);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (!askingLock) pausedAt = System.currentTimeMillis();
+    }
+
+    // ---------- फ़िंगरप्रिंट / PIN लॉक (फ़ोन का अपना स्क्रीन-लॉक) ----------
+    private boolean lockOn() { return getSharedPreferences("ui", MODE_PRIVATE).getBoolean("lock", false); }
+    private boolean lockAvailable() { KeyguardManager k = getSystemService(KeyguardManager.class); return k != null && k.isDeviceSecure(); }
+    private boolean needLock() {
+        if (askingLock || !lockOn() || !lockAvailable()) return false;
+        return !unlocked || (pausedAt > 0 && System.currentTimeMillis() - pausedAt > LOCK_AFTER_MS);
+    }
+    @SuppressWarnings("deprecation")
+    private void askLock() {
+        KeyguardManager k = getSystemService(KeyguardManager.class);
+        Intent i = k.createConfirmDeviceCredentialIntent("ALFA लीड्स", "खोलने के लिए फ़िंगरप्रिंट या PIN");
+        if (i == null) { unlocked = true; return; }
+        askingLock = true;
+        if (web != null) web.setVisibility(View.INVISIBLE);
+        startActivityForResult(i, RC_LOCK);
     }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (web != null) web.evaluateJavascript("window.alfaRefresh&&window.alfaRefresh()", null);
+        String t = i.getStringExtra("tab");
+        if (web != null) web.evaluateJavascript(t != null ? "window.alfaOpenTab&&window.alfaOpenTab(" + JSONObject.quote(t) + ")" : "window.alfaRefresh&&window.alfaRefresh()", null);
     }
 
     @Override
@@ -191,6 +222,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == RC_LOCK) {
+            askingLock = false;
+            if (res == RESULT_OK) { unlocked = true; pausedAt = 0; if (web != null) web.setVisibility(View.VISIBLE); }
+            else finish();
+            return;
+        }
         if (req == RC_AUTH) {
             String c = pendingAuthCb, e = pendingAuthEmail;
             pendingAuthCb = null;
@@ -307,6 +344,9 @@ public class MainActivity extends Activity {
                 o.put("wa", installed("com.whatsapp"));
                 o.put("wab", installed("com.whatsapp.w4b"));
                 o.put("secure", getSharedPreferences("ui", MODE_PRIVATE).getBoolean("secure", true));
+                o.put("lock", lockOn());
+                o.put("lockAvailable", lockAvailable());
+                o.put("bridge", 2);
                 return o.toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -440,6 +480,22 @@ public class MainActivity extends Activity {
                 e.apply();
                 LeadWorker.schedule(MainActivity.this, en);
             } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void setMorning(boolean enabled, int atMin) { MorningWorker.schedule(MainActivity.this, enabled, atMin); }
+
+        @JavascriptInterface
+        public boolean setLock(boolean on) {
+            if (on && !lockAvailable()) return false;
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("lock", on).apply();
+            if (on) unlocked = true;   // अभी खुला है; अगली बार खोलने पर माँगेगा
+            return true;
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            runOnUiThread(() -> web.performHapticFeedback(ms > 30 ? android.view.HapticFeedbackConstants.LONG_PRESS : android.view.HapticFeedbackConstants.VIRTUAL_KEY));
         }
 
         @JavascriptInterface
