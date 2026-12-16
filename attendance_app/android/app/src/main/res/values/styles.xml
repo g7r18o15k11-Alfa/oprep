@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">ALFA हाज़िरी</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/pri</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">#D7261E</item>
+    </style>
+    <color name="bg">#F2F4F7</color>
+    <color name="pri">#0F3D6E</color>
+    <color name="icon_bg">#0F3D6E</color>
+</resources>

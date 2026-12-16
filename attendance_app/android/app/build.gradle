@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'in.alfaacademy.attendance'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'in.alfaacademy.attendance'   // Google Cloud के Android OAuth client में यही package + SHA-1
+        minSdk 26                                   // Android 8+
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // UI (assets/www) और config.js APK बनने के बाद tools/inject_sign.py से डाले जाते हैं।
+    // repo में कोई छात्र-डेटा, शीट-ID, ईमेल या चाबी नहीं रहती।
+    androidResources { noCompress += ['woff2', 'png', 'bin'] }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.work:work-runtime:2.9.1'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+}
