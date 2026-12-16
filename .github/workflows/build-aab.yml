@@ -18,7 +18,7 @@ on:
         description: 'oprep = in.oprep.app (मुख्य ऐप)'
         default: 'oprep'
 permissions:
-  contents: read
+  contents: write  # केवल APK को draft release (सार्वजनिक नहीं) में रखने के लिए
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -84,3 +84,17 @@ jobs:
             src/app/build/app/outputs/bundle/*Release/*.aab
           if-no-files-found: error
           retention-days: 7
+      # artifact की zip को Claude का sandbox नहीं खोल पाता; APK एक draft release में भी रखा जाता है।
+      # draft release सिर्फ़ repo-मालिक को दिखता है (public repo में भी), कोई tag नहीं बनता।
+      - name: APK को draft release में रखना
+        if: inputs.kind == 'apk'
+        working-directory: src/app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -m1 "^version:" pubspec.yaml | awk '{print $2}')
+          f=build/app/outputs/flutter-apk/app-${{ inputs.flavor }}-release.apk
+          cp "$f" "OPrep-v${v}-${{ inputs.flavor }}.apk"
+          gh release create "apk-${{ github.run_number }}" "OPrep-v${v}-${{ inputs.flavor }}.apk" \
+            --repo "${{ github.repository }}" --draft --title "OPrep v${v} फ़ोन APK (run ${{ github.run_number }})" \
+            --notes "निजी फ़ोन के लिए; Play Store के लिए नहीं।"
