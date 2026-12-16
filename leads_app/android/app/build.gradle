@@ -5,7 +5,7 @@ android {
     defaultConfig {
         applicationId 'in.alfaacademy.leads'   // Google Cloud के Android OAuth client में यही package + SHA-1
         minSdk 29                              // Android 10+ (निदेशक का फ़ोन Android 12+)
-        targetSdk 35
+        targetSdk 34
         versionCode 1
         versionName '1.0.0'
     }
