@@ -1,58 +1,86 @@
-# OPrep का signed AAB GitHub पर बनाना (हाथ से चलता है: Actions → "Build signed AAB" → Run workflow)।
+# OPrep का Android build GitHub पर (हाथ से चलता है: Actions → "Build signed AAB" → Run workflow)।
+#   kind = apk → निजी फ़ोन में सीधे इंस्टॉल होने वाला APK;  kind = aab → Play Store वाला AAB।
+#   ref  = किस ब्रांच/commit का ऐप बने (खाली = यही ब्रांच)। Android build फ़ाइल इसी workflow वाली ब्रांच से ली जाती है,
+#          ताकि lint-सुधार और signing-fallback हर ref पर लागू हों।
 # Secrets (Settings → Secrets and variables → Actions): KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD, KEY_ALIAS, GOOGLE_SERVICES_JSON_BASE64
-# key और पासवर्ड सिर्फ़ Secrets में रहते हैं — लॉग में छिपे रहते हैं, repo में कभी नहीं लिखे जाते।
+# AAB के लिए सारे Secrets ज़रूरी; APK में signing Secrets अधूरे हों तो debug key लगती है। key/पासवर्ड repo में कभी नहीं लिखे जाते।
 name: Build signed AAB
 on:
   workflow_dispatch:
     inputs:
+      kind:
+        description: 'apk = फ़ोन के लिए, aab = Play Store'
+        default: 'aab'
+      ref:
+        description: 'ऐप का ब्रांच/commit (खाली = यही ब्रांच)'
+        default: ''
       flavor:
         description: 'oprep = in.oprep.app (मुख्य ऐप)'
         default: 'oprep'
 permissions:
   contents: read
 jobs:
-  aab:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with: { path: wf }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}', path: src }
+      - name: Android build फ़ाइल (lint-सुधार + signing-fallback) लगाना
+        run: cp wf/app/android/app/build.gradle.kts src/app/android/app/build.gradle.kts
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, flutter-version: '3.50.3', cache: true }
       - name: Signing और Firebase फ़ाइलें (Secrets से)
-        working-directory: app
+        working-directory: src/app
         env:
+          KIND: ${{ inputs.kind }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
+          case "$KIND" in apk|aab) ;; *) echo "::error::kind केवल apk या aab"; exit 1;; esac
+          [ -n "$GSJ" ] || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 secret ग़ायब"; exit 1; }
+          echo "$GSJ" | base64 -d > android/app/google-services.json
           miss=""
-          for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS GSJ; do
+          for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
             [ -n "${!n}" ] || miss="$miss $n"
           done
-          if [ -n "$miss" ]; then
-            echo "::error::ये Secrets खाली या ग़ायब हैं (GSJ = GOOGLE_SERVICES_JSON_BASE64):$miss — Settings → Secrets and variables → Actions → Repository secrets में ठीक इसी नाम से जोड़ें।"
+          if [ -z "$miss" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+            printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+            echo "signing: upload key"
+          elif [ "$KIND" = aab ]; then
+            echo "::error::ये Secrets खाली या ग़ायब हैं:$miss — Settings → Secrets and variables → Actions → Repository secrets में ठीक इसी नाम से जोड़ें।"
             exit 1
+          else
+            echo "::warning::signing Secrets अधूरे ($miss) — APK debug key से sign होगा"
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
-          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
-          echo "$GSJ" | base64 -d > android/app/google-services.json
       - name: Build
-        working-directory: app
+        working-directory: src/app
         run: |
           flutter pub get
-          flutter build appbundle --release --flavor ${{ inputs.flavor }}
-      - name: AAB की जाँच (पैकेज, version)
-        working-directory: app
+          if [ "${{ inputs.kind }}" = apk ]; then
+            flutter build apk --release --flavor ${{ inputs.flavor }}
+          else
+            flutter build appbundle --release --flavor ${{ inputs.flavor }}
+          fi
+      - name: जाँच (फ़ाइल, आकार, version)
+        working-directory: src/app
         run: |
-          f=$(ls build/app/outputs/bundle/*Release/*.aab)
-          echo "$f"; sha256sum "$f"; ls -l "$f"
+          ls -l build/app/outputs/flutter-apk/*-release.apk build/app/outputs/bundle/*Release/*.aab 2>/dev/null || true
+          sha256sum build/app/outputs/flutter-apk/*-release.apk build/app/outputs/bundle/*Release/*.aab 2>/dev/null || true
           grep -n "^version" pubspec.yaml
       - uses: actions/upload-artifact@v4
         with:
-          name: oprep-aab
-          path: app/build/app/outputs/bundle/*Release/*.aab
+          name: oprep-${{ inputs.kind }}
+          path: |
+            src/app/build/app/outputs/flutter-apk/*-release.apk
+            src/app/build/app/outputs/bundle/*Release/*.aab
+          if-no-files-found: error
           retention-days: 7

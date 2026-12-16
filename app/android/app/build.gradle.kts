@@ -58,12 +58,18 @@ android {
         }
     }
 
+    // key.properties पूरी हो तो upload key से signing; न हो (जैसे निजी फ़ोन वाला APK, बिना Secrets) तो debug key से,
+    // ताकि build रुके नहीं। Play Store के लिए हमेशा पूरी key.properties चाहिए।
+    val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .all { !(keystoreProperties[it] as String?).isNullOrBlank() }
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
+            if (hasUploadKey) {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
         }
     }
 
@@ -75,7 +81,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
         }
