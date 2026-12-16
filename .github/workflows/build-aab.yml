@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: '3.50.3', cache: true }
       - name: Signing और Firebase फ़ाइलें (Secrets से)
         working-directory: app
         env:

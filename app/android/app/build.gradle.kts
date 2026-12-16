@@ -67,6 +67,12 @@ android {
         }
     }
 
+    // release build में lintVital जाँच बंद: camera_android_camerax की Java फ़ाइल पढ़ते समय lint ख़ुद crash
+    // होता है (NoSuchMethodError, JavaDocParser — lint का अपना bug), जिससे signed AAB नहीं बनता (15 दिसं 2026)।
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
