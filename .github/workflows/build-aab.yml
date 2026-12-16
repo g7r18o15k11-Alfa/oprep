@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: '3.50.3', cache: true }
       - name: Signing और Firebase फ़ाइलें (Secrets से)
         working-directory: app
         env:
@@ -29,6 +29,14 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
+          miss=""
+          for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS GSJ; do
+            [ -n "${!n}" ] || miss="$miss $n"
+          done
+          if [ -n "$miss" ]; then
+            echo "::error::ये Secrets खाली या ग़ायब हैं (GSJ = GOOGLE_SERVICES_JSON_BASE64):$miss — Settings → Secrets and variables → Actions → Repository secrets में ठीक इसी नाम से जोड़ें।"
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
           printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
           echo "$GSJ" | base64 -d > android/app/google-services.json
