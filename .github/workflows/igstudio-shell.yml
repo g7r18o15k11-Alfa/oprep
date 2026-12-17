@@ -1,0 +1,35 @@
+# ALFA Studio (Instagram/YouTube/Facebook पोस्ट-कतार ऐप) का Android "खोल" APK।
+# UI (HTML/JS) और Drive-IDs repo में नहीं — खोल बनने के बाद igstudio_app/tools/inject_sign.py से जोड़े
+# और निजी चाबी से साइन किए जाते हैं। नतीजा: draft release "igstudio-shell-<run>" में unsigned APK + zipalign/apksigner।
+name: ALFA Studio shell APK
+on:
+  push:
+    paths: ['igstudio/android/**', '.github/workflows/igstudio-shell.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'igstudio' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Build unsigned release APK
+        working-directory: igstudio/android
+        run: gradle --no-daemon assembleRelease
+      - name: Collect APK + signing tools
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
+          mkdir out
+          cp igstudio/android/app/build/outputs/apk/release/app-release-unsigned.apk out/igstudio-shell-unsigned.apk
+          tar czf out/signing-tools.tar.gz -C "$BT" zipalign lib/apksigner.jar $(cd "$BT" && ls lib64 2>/dev/null | sed 's#^#lib64/#')
+          ls -la out
+      - name: Draft release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "igstudio-shell-${{ github.run_number }}" out/* --draft --target "${{ github.sha }}" --title "ALFA Studio shell ${{ github.run_number }}" --notes "ALFA Studio Android खोल (बिना UI/IDs)।"

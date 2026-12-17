@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">ALFA Studio</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">#C9F24D</item>
+    </style>
+    <color name="bg">#0B1E4F</color>
+    <color name="icon_bg">#0B1E4F</color>
+</resources>
