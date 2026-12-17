@@ -12,7 +12,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PdfWriter;
 import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.view.View;
@@ -36,7 +42,9 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
@@ -63,6 +71,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#F3F5FA"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -193,14 +202,17 @@ public class MainActivity extends Activity {
      * छपाई वाला WebView असली खिड़की में (मुख्य WebView के पीछे, छिपा) जोड़ा जाता है —
      * बिना जोड़े कुछ फ़ोनों पर पन्ना लोड/लेआउट ही नहीं होता और Print नहीं खुलता।
      */
-    private void startPrint(final String html, final String job) {
+    private void startPrint(final String html, final String job) { startRender(html, job, null); }
+
+    /** pdfCb == null → Android Print-स्क्रीन; नहीं तो सीधे PDF फ़ाइल (Download में) और JS को कॉलबैक */
+    private void startRender(final String html, final String job, final String pdfCb) {
         if (printWeb != null) { root.removeView(printWeb); printWeb.destroy(); printWeb = null; }
         final WebView pw = new WebView(this);
         pw.getSettings().setJavaScriptEnabled(true);
         pw.getSettings().setAllowFileAccess(false);
         pw.getSettings().setTextZoom(100);
         final boolean[] started = {false};
-        final Runnable go = () -> { if (started[0]) return; started[0] = true; waitFonts(pw, job, 0); };
+        final Runnable go = () -> { if (started[0]) return; started[0] = true; waitFonts(pw, job, pdfCb, 0); };
         pw.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -213,16 +225,98 @@ public class MainActivity extends Activity {
         });
         printWeb = pw;
         root.addView(pw, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        Toast.makeText(this, "PDF तैयार हो रही है…", Toast.LENGTH_SHORT).show();
+        if (pdfCb == null) Toast.makeText(this, "PDF तैयार हो रही है…", Toast.LENGTH_SHORT).show();
         pw.loadDataWithBaseURL(BASE, html, "text/html", "UTF-8", null);
         pw.postDelayed(go, 8000);   // onPageFinished न आए तो भी 8 सेकंड में Print खुले
     }
 
-    private void waitFonts(final WebView pw, final String job, final int n) {
+    private void waitFonts(final WebView pw, final String job, final String pdfCb, final int n) {
         pw.evaluateJavascript("document.fonts?document.fonts.status:'loaded'", v -> {
-            if ((v != null && v.contains("loaded")) || n > 20) pw.postDelayed(() -> openPrint(pw, job), 250);
-            else pw.postDelayed(() -> waitFonts(pw, job, n + 1), 150);
+            if ((v != null && v.contains("loaded")) || n > 20) pw.postDelayed(() -> { if (pdfCb == null) openPrint(pw, job); else writePdf(pw, job, pdfCb); }, 400);
+            else pw.postDelayed(() -> waitFonts(pw, job, pdfCb, n + 1), 150);
         });
+    }
+
+    private static PrintAttributes a4() {
+        return new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                .setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
+    }
+
+    /** WebView → PDF फ़ाइल (cache/pdf) → Download/ALFA प्रश्न-पत्र में प्रति → JS को {ok,path,file} */
+    private void writePdf(final WebView pw, final String job, final String cbId) {
+        final String name = job + ".pdf";
+        final File dir = new File(getCacheDir(), "pdf");
+        if (!dir.exists()) dir.mkdirs();
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
+        final File out = new File(dir, name);
+        final PrintDocumentAdapter ad;
+        try { ad = pw.createPrintDocumentAdapter(job); }
+        catch (Throwable e) { cb(cbId, err("ADAPTER", e.getMessage())); return; }
+        try {
+            PdfWriter.write(ad, a4(), out, (ok, msg) -> {
+                if (!ok || out.length() < 800) { cb(cbId, err("WRITE", ok ? "PDF ख़ाली बनी" : msg)); return; }
+                io.execute(() -> {
+                    String shown = "ऐप के भीतर";
+                    try { shown = copyToDownloads(out, name); } catch (Throwable ignored) {}
+                    try {
+                        JSONObject r = ok();
+                        r.put("path", shown); r.put("file", out.getAbsolutePath()); r.put("kb", out.length() / 1024);
+                        cb(cbId, r);
+                    } catch (Exception ignored) {}
+                });
+            });
+        } catch (Throwable e) { cb(cbId, err("WRITER", e.getClass().getSimpleName() + ": " + e.getMessage())); }
+    }
+
+    private String copyToDownloads(File src, String name) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) return "ऐप के भीतर";
+        ContentResolver cr = getContentResolver();
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        v.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + DIR);
+        v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (u == null) throw new Exception("insert");
+        try (OutputStream o = cr.openOutputStream(u); InputStream i = new FileInputStream(src)) {
+            byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n);
+        }
+        ContentValues d = new ContentValues(); d.put(MediaStore.MediaColumns.IS_PENDING, 0); cr.update(u, d, null, null);
+        return "Download/" + DIR + "/" + name;
+    }
+
+    private File pdfFile(String path) {
+        File f = new File(path == null ? "" : path);
+        File dir = new File(getCacheDir(), "pdf");
+        try { if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator)) return null; } catch (Exception e) { return null; }
+        return f.exists() ? f : null;
+    }
+
+    /** बनी हुई PDF को Android Print-स्क्रीन पर भेजना (प्रिंटर / "PDF के रूप में सहेजें") */
+    private void printPdfFile(final File f) {
+        try {
+            PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+            final String nm = f.getName();
+            pm.print(nm.replaceAll("\\.pdf$", ""), new PrintDocumentAdapter() {
+                @Override
+                public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c, LayoutResultCallback cb, Bundle x) {
+                    if (c.isCanceled()) { cb.onLayoutCancelled(); return; }
+                    cb.onLayoutFinished(new PrintDocumentInfo.Builder(nm).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), true);
+                }
+                @Override
+                public void onWrite(PageRange[] pages, ParcelFileDescriptor dest, CancellationSignal c, WriteResultCallback cb) {
+                    try (InputStream i = new FileInputStream(f); OutputStream o = new FileOutputStream(dest.getFileDescriptor())) {
+                        byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n);
+                        cb.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+                    } catch (Exception e) { cb.onWriteFailed(e.getMessage()); }
+                }
+            }, a4());
+        } catch (Exception e) { Toast.makeText(this, "प्रिंट नहीं खुला: " + e.getMessage(), Toast.LENGTH_LONG).show(); }
     }
 
     private void openPrint(WebView pw, String job) {
@@ -240,6 +334,30 @@ public class MainActivity extends Activity {
 
     // ---------- JS पुल ----------
     private class Bridge {
+        /** मुख्य रास्ता: सीधे PDF बनाना (Print-स्क्रीन पर निर्भर नहीं) */
+        @JavascriptInterface
+        public void makePdf(String cbId, String html, String job) {
+            final String j = (job == null || job.trim().isEmpty()) ? "ALFA प्रश्न-पत्र" : job.trim().replaceAll("[\\\\/:*?\"<>|]", " ");
+            runOnUiThread(() -> startRender(html, j, cbId));
+        }
+
+        /** action: open (PDF देखने वाले ऐप में) · share (WhatsApp आदि) · print (प्रिंटर) */
+        @JavascriptInterface
+        public void pdfAction(String path, String action) {
+            runOnUiThread(() -> {
+                File f = pdfFile(path);
+                if (f == null) { Toast.makeText(MainActivity.this, "PDF नहीं मिली — दोबारा बनाएँ", Toast.LENGTH_LONG).show(); return; }
+                if ("print".equals(action)) { printPdfFile(f); return; }
+                Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                if ("share".equals(action)) { shareUri(u, "application/pdf"); return; }
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(u, "application/pdf");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(Intent.createChooser(i, "PDF खोलें")); }
+                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "PDF खोलने वाला ऐप नहीं मिला — “प्रिंट” से खोलें", Toast.LENGTH_LONG).show(); printPdfFile(f); }
+            });
+        }
+
         @JavascriptInterface
         public void printHtml(String html, String job) {
             final String j = (job == null || job.trim().isEmpty()) ? "ALFA प्रश्न-पत्र" : job.trim();

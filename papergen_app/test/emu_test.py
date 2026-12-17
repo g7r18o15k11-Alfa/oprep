@@ -1,0 +1,83 @@
+"""एमुलेटर पर असली छपाई-जाँच (खोल का Java रास्ता): नमूना print-HTML से
+(1) makePdf → PDF फ़ाइल (2) बनी PDF → प्रिंटर-स्क्रीन (3) खोलें (4) पुराना printHtml → Print-स्क्रीन। नतीजे out/ में।"""
+import json, subprocess, sys, time, urllib.request
+import websocket
+
+PKG = 'in.alfaacademy.papergen'
+OUT = sys.argv[1]
+log = open(f'{OUT}/log.txt', 'w')
+def P(*a):
+    s = ' '.join(str(x) for x in a); print(s, flush=True); log.write(s + '\n'); log.flush()
+def adb(*a):
+    return subprocess.run(['adb', *a], capture_output=True, text=True).stdout.strip()
+def shot(n):
+    subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True)
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml'); adb('pull', '/sdcard/ui.xml', f'{OUT}/{n}.xml')
+    try:
+        x = open(f'{OUT}/{n}.xml', encoding='utf-8').read()
+        import re; P(n, 'UI-text:', ' | '.join(t for t in re.findall(r'text="([^"]+)"', x)[:40]))
+    except Exception as e: P(n, 'no ui dump', e)
+
+pid = ''
+for _ in range(30):
+    pid = adb('shell', 'pidof', PKG)
+    if pid: break
+    time.sleep(2)
+P('pid', pid, 'sdk', adb('shell', 'getprop', 'ro.build.version.sdk'), 'webview', adb('shell', 'dumpsys', 'webviewupdate').split('\n')[:3])
+adb('forward', 'tcp:9222', f'localabstract:webview_devtools_remote_{pid}')
+pages = []
+for _ in range(30):
+    try:
+        pages = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json'))
+        if any('index.html' in p.get('url', '') for p in pages): break
+    except Exception: pass
+    time.sleep(2)
+P('pages', [(p.get('url'), p.get('type')) for p in pages])
+page = [p for p in pages if 'index.html' in p.get('url', '')][0]
+ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=300)
+mid = [0]
+def ev(js):
+    mid[0] += 1
+    ws.send(json.dumps({'id': mid[0], 'method': 'Runtime.evaluate', 'params': {'expression': js, 'awaitPromise': True, 'returnByValue': True}}))
+    while True:
+        m = json.loads(ws.recv())
+        if m.get('id') == mid[0]:
+            r = m.get('result', {})
+            if 'exceptionDetails' in r: return 'EXC ' + json.dumps(r['exceptionDetails'])[:500]
+            return r.get('result', {}).get('value')
+
+P('bridge', ev("Object.keys(window.Android||{}).join(',') + ' | ' + Android.info()"))
+shot('00_start')
+# 1) makePdf
+t0 = time.time()
+r = ev("sample().then(h => nb('makePdf', h, 'ALFA - सिपाही - मध्यम - 100 प्रश्न - TEST')).then(r => JSON.stringify(r))")
+P('MAKEPDF', round(time.time() - t0, 1), 's', r)
+res = json.loads(r) if r and r.startswith('{') else {}
+shot('01_after_makepdf')
+P('downloads', adb('shell', 'ls', '-la', '/sdcard/Download/'), adb('shell', 'ls', '-laR', '/sdcard/Download/'))
+if res.get('ok'):
+    subprocess.run(f"adb exec-out run-as {PKG} cat '{res['file']}' > {OUT}/made.pdf", shell=True)
+    # 2) बनी PDF → प्रिंटर
+    ev(f"Android.pdfAction({json.dumps(res['file'])}, 'print'), 1")
+    time.sleep(10); shot('02_pdf_print_dialog')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(3)
+    # 3) खोलें
+    ev(f"Android.pdfAction({json.dumps(res['file'])}, 'open'), 1")
+    time.sleep(6); shot('03_open')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2)
+    adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(3)
+    # 3b) शेयर
+    ev(f"Android.pdfAction({json.dumps(res['file'])}, 'share'), 1")
+    time.sleep(5); shot('03b_share')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2)
+    adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(3)
+# 4) पुराना रास्ता printHtml (v1.1–1.3)
+ev("sample().then(h => { Android.printHtml(h, 'old-path-test'); return 1 })")
+for k in (5, 12, 25):
+    time.sleep(k if k == 5 else 7 if k == 12 else 13); shot(f'04_old_printHtml_{k}s')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(3)
+# 5) छोटी HTML (केवल 1 पन्ना) makePdf
+r2 = ev("nb('makePdf', '<html><body><h1>एक पन्ना</h1></body></html>', 'one-page').then(r => JSON.stringify(r))")
+P('MAKEPDF-SMALL', r2)
+P('RESULT', 'makePdf', res.get('ok'), res.get('kb'), 'small', r2)
+subprocess.run(f'adb logcat -d > {OUT}/logcat.txt', shell=True)
