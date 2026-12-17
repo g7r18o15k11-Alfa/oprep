@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'in.alfaacademy.studio'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'in.alfaacademy.studio'   // Google Cloud के Android OAuth client में यही package + SHA-1
+        minSdk 29                               // Android 10+
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // UI (assets/www) APK बनने के बाद tools/inject_sign.py से डाली जाती है; repo में कोई Drive-ID/ईमेल/चाबी नहीं।
+    androidResources { noCompress += ['woff2', 'png', 'jpg'] }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.work:work-runtime:2.9.1'
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+}
