@@ -154,6 +154,8 @@ class MainActivity : FlutterActivity() {
                             ?: tm?.networkCountryIso?.takeIf { it.isNotBlank() }
                         result.success(iso?.uppercase())
                     }
+                    "deviceId" -> result.success(
+                        android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID))
                     "lowRam" -> {
                         // "हल्के इफ़ेक्ट" अपने-आप: low-RAM फ़ोन या 3 GB से कम RAM (कोई permission नहीं चाहिए)
                         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager

@@ -12,6 +12,9 @@ class Flavor {
   static const oprep = 'oprep';
   static const constable = 'constable';
 
+  /// सीधा APK (Drive/WhatsApp) — in.alfaacademy.oprep.direct: UPI + ALFA अनलॉक-कोड; Play वाले build में यह सब बंद
+  static const direct = 'direct';
+
   /// सिपाही-ऐप की एकमात्र परीक्षा
   static const constableExam = 'sipahi';
 
@@ -24,10 +27,11 @@ class Flavor {
   static String get name => _override ?? appFlavor ?? oprep;
 
   static bool get isConstable => name == constable;
+  static bool get isDirect => name == direct;
 
   /// परीक्षा जो बदल नहीं सकती (सिपाही-ऐप में 'sipahi'; मुख्य ऐप में null)
   static String? get lockedExam => isConstable ? constableExam : null;
 
   /// Play पर ऐप की पहचान (सेटिंग के नीचे छोटी पंक्ति)
-  static String get packageId => isConstable ? 'in.oprep.constable' : 'in.oprep.app';
+  static String get packageId => isConstable ? 'in.oprep.constable' : (isDirect ? 'in.alfaacademy.oprep.direct' : 'in.oprep.app');
 }

@@ -341,3 +341,17 @@ class MasterPaperMeta {
   Map<String, dynamic>? get marking => raw['marking'] as Map<String, dynamic>?;
   bool get ordered => raw['ordered'] == true;
 }
+
+extension MSubjectRank on MSubject {
+  /// इस विषय के सारे अध्यायों में टॉपिक का क्रम (0 से) — "पहले 2 टॉपिक मुफ़्त" के लिए
+  int topicRank(MTopic t) {
+    var i = 0;
+    for (final c in chapters) {
+      for (final x in c.topics) {
+        if (identical(x, t) || x.code == t.code) return i;
+        i++;
+      }
+    }
+    return i;
+  }
+}

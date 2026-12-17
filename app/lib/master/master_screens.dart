@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/premium.dart';
+import '../widgets/premium_gate.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/flavor.dart';
@@ -171,7 +173,10 @@ class _HomeBody extends StatelessWidget {
         const SizedBox(height: 12),
         Box(
           key: const ValueKey('master_papers'),
-          onTap: () => Navigator.push(context, page(MasterPapersScreen(exam: exam))),
+          onTap: () async {
+            if (Premium.instance.enabled && !await ensurePremium(context)) return;
+            if (context.mounted) Navigator.push(context, page(MasterPapersScreen(exam: exam)));
+          },
           child: Row(children: [
             const Icon(Icons.description_rounded, color: C.mock),
             const SizedBox(width: 12),
@@ -344,7 +349,10 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
                 child: Box(
                   key: ValueKey('master_topic_${t.code}'),
                   padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-                  onTap: () => Navigator.push(context, page(MasterTopicScreen(exam: widget.exam, profile: p, topic: t))),
+                  onTap: () async {
+                    if (Premium.instance.topicLocked(widget.subject.topicRank(t)) && !await ensurePremium(context)) return;
+                    if (context.mounted) Navigator.push(context, page(MasterTopicScreen(exam: widget.exam, profile: p, topic: t)));
+                  },
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

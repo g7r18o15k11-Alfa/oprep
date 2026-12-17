@@ -51,6 +51,12 @@ android {
             applicationId = "in.oprep.app"
             manifestPlaceholders["appLabel"] = "OPrep"
         }
+        create("direct") {
+            // सीधा APK (UPI + अनलॉक-कोड): Play वाले से अलग package ताकि टकराव न हो। google-services.json: src/direct/ (gitignored)
+            dimension = "app"
+            applicationId = "in.alfaacademy.oprep.direct"
+            manifestPlaceholders["appLabel"] = "OPrep"
+        }
         create("constable") {
             dimension = "app"
             applicationId = "in.oprep.constable"
