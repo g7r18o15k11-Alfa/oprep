@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - name: नमूना UI
-        run: mkdir -p papergen_app/android/app/src/main/assets && cp -r papergen_app/test/www papergen_app/android/app/src/main/assets/www
+        run: mkdir -p papergen_app/android/app/src/main/assets && mkdir -p papergen_app/android/app/src/main/assets/www && cp -r papergen_app/test/www/. papergen_app/android/app/src/main/assets/www/ && ls papergen_app/android/app/src/main/assets/www
       - name: Debug APK
         working-directory: papergen_app/android
         run: gradle --no-daemon assembleDebug
