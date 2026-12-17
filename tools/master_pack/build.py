@@ -439,7 +439,11 @@ def main(argv):
                 md = open(f'{d}/{fn}', encoding='utf-8').read()
                 title = (re.match(r'#\s*(.+)', md) or [None, code])[1]
                 nid = f'{kind}-{code}'
-                write(f'notes/{kind}/{nid}.json.gz', {'id': nid, 'kind': kind, 'codes': [code], 'title': title, 'lang': 'hi', 'md': md})
+                rec = {'id': nid, 'kind': kind, 'codes': [code], 'title': title, 'lang': 'hi', 'md': md}
+                en_p = f'{NOTES_IN}/{kind}_en/{fn}'
+                if os.path.exists(en_p):  # अंग्रेज़ी प्रति (उसी ID पर, मशीन-अनुवाद ऐप में नहीं)
+                    rec['md_en'] = open(en_p, encoding='utf-8').read()
+                write(f'notes/{kind}/{nid}.json.gz', rec)
                 notes_by_node[code].append({'k': kind, 'id': nid, 'title': title, 'l': 'hi'})
     report['notes'] = note_report
 

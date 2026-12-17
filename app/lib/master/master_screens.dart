@@ -630,13 +630,21 @@ class _QTile extends StatelessWidget {
 }
 
 // ======================================================================= नोट्स
-class MasterNoteScreen extends StatelessWidget {
+class MasterNoteScreen extends StatefulWidget {
   const MasterNoteScreen({super.key, required this.ref});
   final NoteRef ref;
+  @override
+  State<MasterNoteScreen> createState() => _MasterNoteScreenState();
+}
+
+class _MasterNoteScreenState extends State<MasterNoteScreen> {
+  bool? _en; // null = ऐप की भाषा के हिसाब से
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final m = st.s;
+    final ref = widget.ref;
     return Scaffold(
       appBar: AppBar(title: Text(ref.kind == 'ncert' ? m.t('mb_notes_ncert') : m.t('mb_notes_alfa'))),
       body: FutureBuilder<MasterNote>(
@@ -644,9 +652,21 @@ class MasterNoteScreen extends StatelessWidget {
         builder: (context, snap) {
           if (snap.hasError) return const _Unavailable();
           if (!snap.hasData) return const Loading();
-          final blocks = parseMarkdown(snap.data!.md);
+          final n = snap.data!;
+          final hasEn = n.mdEn != null;
+          final en = hasEn && (_en ?? st.lang == 'en');
+          final blocks = parseMarkdown(en ? n.mdEn! : n.md);
           return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
-            if (st.lang == 'en') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(m.t('mb_notes_hindi'), style: small)),
+            if (hasEn)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Wrap(spacing: 8, children: [
+                  ChoiceChip(key: const ValueKey('note_hi'), label: const Text('हिंदी'), selected: !en, onSelected: (_) => setState(() => _en = false)),
+                  ChoiceChip(key: const ValueKey('note_en'), label: const Text('English'), selected: en, onSelected: (_) => setState(() => _en = true)),
+                ]),
+              )
+            else if (st.lang == 'en')
+              Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(m.t('mb_notes_hindi'), style: small)),
             for (final b in blocks) MdBlockView(b),
           ]);
         },

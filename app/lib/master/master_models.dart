@@ -319,11 +319,14 @@ class TopicPack {
 }
 
 class MasterNote {
-  MasterNote(this.id, this.kind, this.title, this.md, this.source);
+  MasterNote(this.id, this.kind, this.title, this.md, this.source, [this.mdEn]);
   final String id, kind, title, md;
   final String? source;
+
+  /// अंग्रेज़ी प्रति (जहाँ बनी हो); null = केवल हिंदी
+  final String? mdEn;
   static MasterNote fromJson(Map<String, dynamic> j) =>
-      MasterNote('${j['id']}', '${j['kind']}', '${j['title'] ?? ''}', '${j['md'] ?? ''}', _s(j['source']));
+      MasterNote('${j['id']}', '${j['kind']}', '${j['title'] ?? ''}', '${j['md'] ?? ''}', _s(j['source']), _s(j['md_en']));
 }
 
 class MasterPaperMeta {
