@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'academy.alfa.unlocker'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'in.alfaacademy.unlocker'   // केवल निदेशक के फ़ोन के लिए: छात्रों के प्रीमियम-कोड बनाना
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // assets/www (UI + ऐप-चाबियाँ) APK बनने के बाद inject_sign.py से डाली जाती है — चाबियाँ repo में कभी नहीं
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

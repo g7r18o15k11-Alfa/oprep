@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -88,6 +89,13 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void openUrl(String url) { runOnUiThread(() -> openExternal(url)); }
+
+        /** पक्का ऐप-ID का आधार: ANDROID_ID (इसी signing key + फ़ोन के लिए स्थिर; ऐप दोबारा इंस्टॉल/डेटा मिटाने पर नहीं बदलता)। */
+        @JavascriptInterface
+        public String deviceId() {
+            try { String a = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID); return a == null ? "" : a; }
+            catch (Exception e) { return ""; }
+        }
 
         @JavascriptInterface
         public void setBars(String color, boolean light) {
