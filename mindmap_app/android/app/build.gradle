@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'academy.alfa.mindmap'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'in.alfaacademy.mindmap'   // Play Store वाले OPrep (in.oprep.app) से अलग
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName '1.1.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // assets/www की सामग्री APK बनने के बाद tools/inject_sign.py से डाली जाती है (सामग्री repo में नहीं रहती)
+    androidResources { noCompress += ['webp', 'woff2'] }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
