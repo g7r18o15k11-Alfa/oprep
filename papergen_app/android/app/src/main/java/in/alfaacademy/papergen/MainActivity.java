@@ -14,7 +14,9 @@ import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -48,6 +50,7 @@ public class MainActivity extends Activity {
     private static final int RC_FILE = 24;
 
     private WebView web;
+    private FrameLayout root;
     private WebView printWeb;          // छपाई चलने तक संदर्भ बना रहे
     private WebViewAssetLoader loader;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -59,7 +62,9 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#F3F5FA"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -156,11 +161,18 @@ public class MainActivity extends Activity {
      * print-योग्य HTML को एक अलग (अदृश्य) WebView में उसी asset-loader के साथ खोलकर
      * (ताकि Mukta/Baloo फ़ॉन्ट मिलें) Android Print खोलता है — वहाँ "PDF के रूप में सहेजें" या प्रिंटर।
      */
+    /*
+     * छपाई वाला WebView असली खिड़की में (मुख्य WebView के पीछे, छिपा) जोड़ा जाता है —
+     * बिना जोड़े कुछ फ़ोनों पर पन्ना लोड/लेआउट ही नहीं होता और Print नहीं खुलता।
+     */
     private void startPrint(final String html, final String job) {
+        if (printWeb != null) { root.removeView(printWeb); printWeb.destroy(); printWeb = null; }
         final WebView pw = new WebView(this);
         pw.getSettings().setJavaScriptEnabled(true);
         pw.getSettings().setAllowFileAccess(false);
+        pw.getSettings().setTextZoom(100);
         final boolean[] started = {false};
+        final Runnable go = () -> { if (started[0]) return; started[0] = true; waitFonts(pw, job, 0); };
         pw.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -169,19 +181,18 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
             @Override
-            public void onPageFinished(WebView v, String url) {
-                if (started[0]) return;
-                started[0] = true;
-                pw.postDelayed(() -> waitFonts(pw, job, 0), 300);
-            }
+            public void onPageFinished(WebView v, String url) { pw.postDelayed(go, 300); }
         });
         printWeb = pw;
+        root.addView(pw, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Toast.makeText(this, "PDF तैयार हो रही है…", Toast.LENGTH_SHORT).show();
         pw.loadDataWithBaseURL(BASE, html, "text/html", "UTF-8", null);
+        pw.postDelayed(go, 8000);   // onPageFinished न आए तो भी 8 सेकंड में Print खुले
     }
 
     private void waitFonts(final WebView pw, final String job, final int n) {
         pw.evaluateJavascript("document.fonts?document.fonts.status:'loaded'", v -> {
-            if ((v != null && v.contains("loaded")) || n > 25) pw.postDelayed(() -> openPrint(pw, job), 250);
+            if ((v != null && v.contains("loaded")) || n > 20) pw.postDelayed(() -> openPrint(pw, job), 250);
             else pw.postDelayed(() -> waitFonts(pw, job, n + 1), 150);
         });
     }
