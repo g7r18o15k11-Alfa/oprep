@@ -34,7 +34,7 @@ for _ in range(30):
     time.sleep(2)
 P('pages', [(p.get('url'), p.get('type')) for p in pages])
 page = [p for p in pages if 'index.html' in p.get('url', '')][0]
-ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=300)
+ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=300, suppress_origin=True)
 mid = [0]
 def ev(js):
     mid[0] += 1
