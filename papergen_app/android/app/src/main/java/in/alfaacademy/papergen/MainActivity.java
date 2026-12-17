@@ -1,6 +1,8 @@
 package in.alfaacademy.papergen;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -18,6 +20,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -47,7 +50,8 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String BASE = "https://" + HOST + "/assets/www/";
     private static final String DIR = "ALFA प्रश्न-पत्र";
-    private static final int RC_FILE = 24;
+    private static final int RC_FILE = 24, RP_CAM = 14;
+    private PermissionRequest pendingCamReq;
 
     private WebView web;
     private FrameLayout root;
@@ -72,6 +76,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(false);   // OMR-कैमरा का <video> अपने-आप चले
 
         loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
@@ -91,6 +96,18 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            /** OMR कैमरा-जाँच (getUserMedia) — पहले Android की CAMERA अनुमति, फिर WebView को */
+            @Override
+            public void onPermissionRequest(final PermissionRequest req) {
+                runOnUiThread(() -> {
+                    boolean cam = false;
+                    for (String r : req.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) cam = true;
+                    if (!cam) { req.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                        req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    else { pendingCamReq = req; requestPermissions(new String[]{Manifest.permission.CAMERA}, RP_CAM); }
+                });
+            }
             /** <input type=file> — बैकअप फ़ाइल वापस लाना */
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -130,6 +147,17 @@ public class MainActivity extends Activity {
             Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
             fileCb.onReceiveValue(u != null ? new Uri[]{u} : null);
             fileCb = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int rc, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(rc, perms, res);
+        if (rc == RP_CAM && pendingCamReq != null) {
+            PermissionRequest r = pendingCamReq;
+            pendingCamReq = null;
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else { r.deny(); Toast.makeText(this, "कैमरे की अनुमति के बिना OMR स्कैन नहीं होगा", Toast.LENGTH_LONG).show(); }
         }
     }
 
