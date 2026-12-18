@@ -644,7 +644,7 @@ The formula is the shorthand name of a compound; the key to writing it correctly
 | Urea | — | Elements: C, H, N, O (BPSC 2020) |
 
 - If the phosphate of a metal is **MHPO₄**, then the charge on HPO₄ is 2⁻; therefore, the metal is divalent and the chloride is **MCl₂**. (Bihar Police SI 2018)
-- If the sodium salt of an anion X is **Na₂X**, then X is 2⁻; the aluminium salt will be **Al₂X₃**.
+- If the sodium salt of an anion X is **Na₂X**, then the anion is X²⁻; the aluminium salt will be **Al₂X₃**.
 
 > **Trick for cross-over**
 > - Write the valency of both elements, then make the **number of one the subscript below the other**; reduce the final subscripts to the smallest ratio. Al³⁺ and O²⁻ → Al₂O₃; Mg²⁺ and Cl⁻ → MgCl₂.

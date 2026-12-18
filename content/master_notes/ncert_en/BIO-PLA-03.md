@@ -2,7 +2,7 @@
 
 > This is a **master note**: A comprehensive compilation of the essence of all **NCERT Class 6 to 12** books on this topic and facts asked in **previous competitive exams** (from Class 10-level to graduation-level -- Constable, Sub-Inspector, SSC, Railways, BPSC, UPSC). Wherever sources differ, **NCERT** is considered the standard.
 
-In plant physiology, we study how plants make food, take up and transport water and minerals, how they grow, and how they respond to the external environment. This section covers photosynthesis (pigments, light and dark reactions, C3/C4/CAM, photorespiration) along with plant hormones and growth control. In competitive exams, the metal ion in pigments, the source of oxygen, the C3-C4 differences, and hormone-function pairings are asked repeatedly.
+In plant physiology, we study how plants make food, take up and transport water and minerals, how they grow, and how they respond to the external environment. This section covers photosynthesis (pigments, light and dark reactions, C₃/C₄/CAM, photorespiration) along with plant hormones and growth control. In competitive exams, the metal ion in pigments, the source of oxygen, the C₃-C₄ differences, and hormone-function pairings are asked repeatedly.
 
 ## 1. Photosynthesis: Basics
 
@@ -386,7 +386,7 @@ To understand how water and substances move in a plant, we first need to conside
 - Drooping (shrinking) of leaves of **touch-me-not** (Mimosa) on touching is **seismonasty**; it is not related to growth, it is rapid. Information travels electrically-chemically from the point of touch to the point of movement and cells change shape by altering water content. (CPO 2014)
 - **Photoperiodism**: Response of organisms to day and night length, which affects flowering, growth and fruiting in plants. Plant development is affected by **quality, quantity and duration** of light. (CPO 2016, CGL 2015)
 - **Vernalization**: Chilling (cold) treatment of seeds for rapid flowering. **Phytotron**: A facility in which artificial climate is produced for the study of plants.
-- **Nastic movement:** Does not depend on the direction of stimulus. Seismonasty: Leaves of touch-me-not fold in 1-2 seconds upon touch, signal can spread through electrical action potential. Nyctinasty: Compound leaves of leguminous plants fold at night. In both, change in turgor of motor cells of pulvinus at the leaf base (transfer of K+ and Cl-) is the cause.
+- **Nastic movement:** Does not depend on the direction of stimulus. Seismonasty: Leaves of touch-me-not fold in 1-2 seconds upon touch, signal can spread through electrical action potential. Nyctinasty: Compound leaves of leguminous plants fold at night. In both, change in turgor of motor cells of pulvinus at the leaf base (transfer of K⁺ and Cl⁻) is the cause.
 
 | Tropism / Movement | Stimulus | Example |
 |---|---|---|

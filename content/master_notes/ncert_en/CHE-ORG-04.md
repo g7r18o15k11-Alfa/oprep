@@ -107,14 +107,14 @@ Chemicals and household methods to protect food from microorganisms and oxidatio
 | **Sodium metabisulfite** / Potassium metabisulfite | In processed food, sauces, and squashes (Bihar Police SI 2021) |
 | Sodium chloride (common salt) | Draws water out of cells (microorganisms) — preservation by osmosis (Bihar Police SI 2001) |
 | Acetic acid / Vinegar | Common preservative for pickles; 3–4% solution is vinegar (NTPC 2025) |
-| Citric acid | Food preservative (Boric acid is antiseptic, Mg(OH)2 is antacid) (CDS 2020) |
+| Citric acid | Food preservative (Boric acid is antiseptic, Mg(OH)₂ is antacid) (CDS 2020) |
 | Sodium hydrogen carbonate | Is **not** an antimicrobial preservative |
 | Natural preservatives | Garlic, lemon, sugar, and vinegar |
 
 - A cut apple turns brown in air; **lemon juice** reduces this browning. (NDA 2023)
 - Chemicals are added to food for the purpose of preservation; at home, salt, oil, sugar, and vinegar perform the same function — sugar by reducing the moisture in jams, jellies, and squashes.
 - **Refrigeration** preserves food by slowing down the rate of biochemical reactions.
-- SO2 is a colorless gas with a pungent odor; it is used in sugar and petroleum refining, bleaching of wool and silk, and as a preservative and disinfectant.
+- SO₂ is a colorless gas with a pungent odor; it is used in sugar and petroleum refining, bleaching of wool and silk, and as a preservative and disinfectant.
 - Esters of benzoic acid are used in perfumes, sodium benzoate in preservation, and higher fatty acids in soaps.
 - **Formalin** (40% aqueous solution of formaldehyde) is used to preserve biological specimens — it is not for food.
 

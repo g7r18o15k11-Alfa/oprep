@@ -77,7 +77,7 @@ The classification of algae is based on pigments and stored food. Remember color
 
 | Use / Role | Algae | Description |
 |---|---|---|
-| Oxygen and carbon fixation | All photosynthetic algae | About half of total fixed CO2 is by algae; dissolved oxygen increases; most of Earth's oxygen is considered to come from algae (UPPSC 2015) |
+| Oxygen and carbon fixation | All photosynthetic algae | About half of total fixed CO₂ is by algae; dissolved oxygen increases; most of Earth's oxygen is considered to come from algae (UPPSC 2015) |
 | Basis of food chain | Primary producers | Food for aquatic animals |
 | Food | Porphyra, Laminaria, Sargassum | Many species of marine algae are eaten |
 | Iodine | Laminaria (brown) | Source of iodine (CPO 2015, SSC Section Officer (Commercial Audit) 2005, UPPSC 2004) |

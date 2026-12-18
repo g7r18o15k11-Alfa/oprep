@@ -303,12 +303,12 @@ Remember the sequence: Miescher → Griffith → Avery and co-workers → Hershe
 |---|---|
 | phiX174 bacteriophage | 5386 (nucleotides) (NTPC 2025) |
 | lambda phage | 48502 |
-| E. coli | 4.6x10^6 |
-| Human (haploid) | 3.3x10^9 |
+| E. coli | 4.6×10⁶ |
+| Human (haploid) | 3.3×10⁹ |
 
 > **Remember: Numbers**
 > - Pitch 3.4 nm; 10 base pairs per turn; 0.34 nm between base pairs; A=T (2 bonds), G≡C (3 bonds).
-> - Human cell DNA when stretched is about 2.2 m long, whereas the nucleus is about 10^-6 m.
+> - Human cell DNA when stretched is about 2.2 m long, whereas the nucleus is about 10⁻⁶ m.
 
 > **Trick: Base-pairs**
 > - *'A-T do, G-C teen'* : 2 hydrogen bonds for AT and 3 for GC. Purines = A, G; the remaining three (C, T, U) are pyrimidines.

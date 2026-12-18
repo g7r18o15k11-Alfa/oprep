@@ -309,7 +309,7 @@ This section is the basis for exam calculations: protons and electrons from Z, n
 | Aluminium-27 | 13 | 27 | 14 | 13 (NDA 2010) |
 | Argon-40 | 18 | 40 | 22 | 18 (NDA 2022) |
 | Atom with 18 electrons and 20 neutrons | 18 | 38 | 20 | 18 (BPSC 2019) |
-| Iron-59 (59Fe) | 26 | 59 | 33 | 26 (NDA 2014) |
+| Iron-59 (⁵⁹Fe) | 26 | 59 | 33 | 26 (NDA 2014) |
 | Uranium-238 | 92 | 238 | 146 | 92 (CPO 2014) |
 | Plutonium-242 | 94 | 242 | 148 | 94 (BPSC 2020) |
 | Gold-197 | 79 | 197 | 118 | 79 |

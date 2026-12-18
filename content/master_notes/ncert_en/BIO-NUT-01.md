@@ -198,7 +198,7 @@ Minerals are required in small quantities, but each one is essential. First clas
 |---|---|---|---|
 | **Calcium** (Ca) | Milk, ragi (maximum), egg; rice is not a good source | Bones and teeth, blood clotting, muscle function; most abundant mineral in the body | Weak, brittle bones (osteoporosis) (Bihar Police SI 2019, Bihar Police Constable 2016, BSSC 2015 +5) |
 | **Phosphorus** (P) | Milk | Bones and teeth; ATP etc. | Weak bones due to deficiency along with calcium (CDS 2014, CHSL 2011) |
-| **Iron** (Fe) | Spinach, green leafy vegetables, karonda (maximum among fruits), pulses; milk is a poor source | Hemoglobin, myoglobin, $O_2$ transport | Anemia; excess causes hemochromatosis/hemosiderosis (NTPC 2025, CGL 2023, CDS 2022 +20) |
+| **Iron** (Fe) | Spinach, green leafy vegetables, karonda (maximum among fruits), pulses; milk is a poor source | Hemoglobin, myoglobin, O₂ transport | Anemia; excess causes hemochromatosis/hemosiderosis (NTPC 2025, CGL 2023, CDS 2022 +20) |
 | **Iodine** (I) | Seaweed/algae, iodized salt | Thyroxine synthesis | Goiter; mental retardation in children (Bihar Police Constable 2024, HPPSC 2023, UPPSC 2017 +10) |
 | **Fluorine** (Fluoride) | Drinking water, toothpaste | Strengthening tooth enamel | Deficiency causes dental caries; excess causes fluorosis (Bihar Police Constable 2025, CAPF 2017, CDS 2016 +5) |
 | **Sodium** (Na) | Table salt (NaCl) | Nerve impulse, HCl production | Deficiency causes low blood pressure; loss of NaCl in dehydration (NDA 2018, CHSL 2011, NDA 2010 +3) |
@@ -212,7 +212,7 @@ Minerals are required in small quantities, but each one is essential. First clas
 | Iron | Anemia (HPPSC 2023, CDS 2022, Bihar Police SI 2022 +9) |
 | Zinc | Khaira disease in paddy (UPPSC 2005) |
 | Vitamin C | Scurvy (UPPSC 2005) |
-| Vitamin A, $B_1$ | Night blindness (A), Beriberi ($B_1$) |
+| Vitamin A, B₁ | Night blindness (A), Beriberi (B₁) |
 
 - Iodine is abundant in marine sources; iodine is given to goiter patients. This disease is found more frequently in hilly regions. (CGL 2016, BSSC 2015, BSSC Graduate Level (II) 2015 +2)
 - Iodine is not for bones and teeth; calcium, phosphorus, and fluorine are for that. (UPPSC 2015)
