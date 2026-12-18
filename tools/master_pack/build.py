@@ -44,7 +44,7 @@ NOTES_IN = f'{ROOT}/content/master_notes'  # भविष्य के नोट
 BANK_VERSION = '1.2'
 BUILT = '2026-12-05'
 SCHEMA = 1
-PACK_VERSION = 'mb12.1'
+PACK_VERSION = 'mb12.1'  # Hosting पर अभी mb12.2 (= mb12.1 + 209 NCERT नोट्स, deploy_rest.py देखें)
 RECENT_FROM = 2022  # "पिछले 5 साल" (2022–2026)
 MAX_YEAR = 2026
 

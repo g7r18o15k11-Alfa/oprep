@@ -1,6 +1,6 @@
 {
  "bank": "1.2",
- "built": "2026-12-05",
+ "built": "2026-12-18",
  "files": {
   "exams/agniveer.json.gz": {
    "bytes": 5712,
@@ -909,6 +909,842 @@
   "notes/alfa/alfa-sipahi-polity-4-6.json.gz": {
    "bytes": 8038,
    "sha256": "78f5c42db480c7b1273a7a659dd7eba8cc884396ef9c201b1ac595f77bfe827c"
+  },
+  "notes/ncert/ncert-BIO-ANI-01.json.gz": {
+   "bytes": 45852,
+   "sha256": "942d8a05a33051eaa64c8dc37f393ed415c53717f84972da186378cad8f6edc8"
+  },
+  "notes/ncert/ncert-BIO-ANI-02.json.gz": {
+   "bytes": 18270,
+   "sha256": "cc8e0b5e0f558432c53d66e2721fd16bfa419e09f308a85176cac3f57fdf87d3"
+  },
+  "notes/ncert/ncert-BIO-GEN-01.json.gz": {
+   "bytes": 26793,
+   "sha256": "4c3b1331ea2a8a40323e20343982f9e05e9a14f1a9591a938bb601f1d9ec0355"
+  },
+  "notes/ncert/ncert-BIO-GEN-02.json.gz": {
+   "bytes": 37526,
+   "sha256": "5d89625b5507ee0d6b57693f5ba70cef5e2421e6f609cd8ca084257abef28054"
+  },
+  "notes/ncert/ncert-BIO-GEN-03.json.gz": {
+   "bytes": 24676,
+   "sha256": "eb28c2028fbd7c0d704727d200edcdad13a7b600c2d307dcad246a77fff80277"
+  },
+  "notes/ncert/ncert-BIO-GEN-04.json.gz": {
+   "bytes": 18696,
+   "sha256": "1da9b50a4d5aa6513a5a8b01afeda6114165655cce9b1ec002b5e0b07b3be1c1"
+  },
+  "notes/ncert/ncert-BIO-GEN-05.json.gz": {
+   "bytes": 38633,
+   "sha256": "923b56c122de986ec003999623e695d802152e0aa8cb5c65957920dab4ed2fca"
+  },
+  "notes/ncert/ncert-BIO-GEV-01.json.gz": {
+   "bytes": 41991,
+   "sha256": "3ba372f3544920d9e55ab7594c1e9d95d1f0eb49272c74d8d109a509e86e92e3"
+  },
+  "notes/ncert/ncert-BIO-GEV-02.json.gz": {
+   "bytes": 22563,
+   "sha256": "0a060e82496f4ba57582e3711ff459494ddc4d028c55e3948f895556e793263f"
+  },
+  "notes/ncert/ncert-BIO-GEV-03.json.gz": {
+   "bytes": 26928,
+   "sha256": "40b1e653774486dc808a73489b1bd0ecca66e2b30d808a460197d7a1e44f4077"
+  },
+  "notes/ncert/ncert-BIO-HUM-01.json.gz": {
+   "bytes": 25142,
+   "sha256": "c9ba4a9f335a224d4e4712a0489f184379e55d1230a1c8bd2ac78c0ef7f7c74a"
+  },
+  "notes/ncert/ncert-BIO-HUM-02.json.gz": {
+   "bytes": 21113,
+   "sha256": "2b203027d2c359daee5ff285d5e6e73565bd2aeb6edb7dfe9dd854f3e4b9b7e3"
+  },
+  "notes/ncert/ncert-BIO-HUM-03.json.gz": {
+   "bytes": 32932,
+   "sha256": "28735ca21fe77d2d673b679fc7696f6be61e5518df5ac519dce986e88a2913ad"
+  },
+  "notes/ncert/ncert-BIO-HUM-04.json.gz": {
+   "bytes": 20941,
+   "sha256": "db09ade4f6563cb74dc95c4d582dc4535fa4a2b407b20735f7953a9d973f2fbe"
+  },
+  "notes/ncert/ncert-BIO-HUM-05.json.gz": {
+   "bytes": 20762,
+   "sha256": "57fa7f1cadcda4b0d16ee92ffcc3598694867ed28e335aa5bf89a0b1db923621"
+  },
+  "notes/ncert/ncert-BIO-HUM-06.json.gz": {
+   "bytes": 18900,
+   "sha256": "0b7a4298c63c33ffa29370563fd335422521ee684db6d6efcee4423f7fd7ebc3"
+  },
+  "notes/ncert/ncert-BIO-HUM-07.json.gz": {
+   "bytes": 16774,
+   "sha256": "b2ff321f4a8b1921c417538a827cff36da7973c69604b239fb45b4a8005c0d4b"
+  },
+  "notes/ncert/ncert-BIO-HUM-08.json.gz": {
+   "bytes": 21777,
+   "sha256": "4ce19333c279eee3473ecc37c71dced6eba0b93f9756f5ca0aa430661dc53afa"
+  },
+  "notes/ncert/ncert-BIO-HUM-09.json.gz": {
+   "bytes": 6120,
+   "sha256": "ea78b39e98056ab0df4761c0c0dd070e11d3c11cc594a8ea3e472e3c9bdf00bd"
+  },
+  "notes/ncert/ncert-BIO-NUT-01.json.gz": {
+   "bytes": 21851,
+   "sha256": "6245c4584f6233e48b9538caa834171d24f1e0995ab8a4dfdefacf54da6158a6"
+  },
+  "notes/ncert/ncert-BIO-NUT-02.json.gz": {
+   "bytes": 14954,
+   "sha256": "cf0d2210ae641b1e8a18604fde042b778cee00a34679413938efd6b92c096651"
+  },
+  "notes/ncert/ncert-BIO-NUT-03.json.gz": {
+   "bytes": 65349,
+   "sha256": "60fcb059125242fdc7675d1aa4f04540108e27968a198c7511b395a7e07538c9"
+  },
+  "notes/ncert/ncert-BIO-NUT-04.json.gz": {
+   "bytes": 16994,
+   "sha256": "9343cce2e04ee694a7162e110a70a0b546e940e404f5c735c2962d6e0d0c5d40"
+  },
+  "notes/ncert/ncert-BIO-PLA-01.json.gz": {
+   "bytes": 17339,
+   "sha256": "28b5dfb1105d8820805abb7bdacfbcd670ca2c84dbfcb4090182bd791afa8427"
+  },
+  "notes/ncert/ncert-BIO-PLA-02.json.gz": {
+   "bytes": 34264,
+   "sha256": "fb8e5bd69d04a70a435f35e21e62c3dafa26662d5415166e20232ce53aee55f1"
+  },
+  "notes/ncert/ncert-BIO-PLA-03.json.gz": {
+   "bytes": 45147,
+   "sha256": "b60552cc16378675a11b59e92989e179eae89885104afc2468a1ea08bf346da1"
+  },
+  "notes/ncert/ncert-BIO-PLA-04.json.gz": {
+   "bytes": 37418,
+   "sha256": "81eb238f1ca8082374ee524dd55e93e1920e4812077fb94ef0da29cfb62b6e07"
+  },
+  "notes/ncert/ncert-BIO-PLA-05.json.gz": {
+   "bytes": 20584,
+   "sha256": "e668a0110a2357ac46c935ac0f6530e05666082cb9583919e022e1b3ded7562e"
+  },
+  "notes/ncert/ncert-CHE-GEN-01.json.gz": {
+   "bytes": 32666,
+   "sha256": "bbdf971bf3aefc24a86bd3f59ae86b181c7784edc81bcf89f4cb44c6e789f2c8"
+  },
+  "notes/ncert/ncert-CHE-GEN-02.json.gz": {
+   "bytes": 41573,
+   "sha256": "9f4fd484be3031fc631a78ba96cb3fa22122fffe9f57396ea1beed118878b402"
+  },
+  "notes/ncert/ncert-CHE-GEN-03.json.gz": {
+   "bytes": 46080,
+   "sha256": "9beb094be61a038cd88606a555c45f2f6b90640c16789eee682f975734f64805"
+  },
+  "notes/ncert/ncert-CHE-GEN-04.json.gz": {
+   "bytes": 42924,
+   "sha256": "e681e75700f66eb276a5cafe08e9ba1fb8c5c1bfc253bbff100a93be7ec59994"
+  },
+  "notes/ncert/ncert-CHE-GEN-05.json.gz": {
+   "bytes": 56905,
+   "sha256": "ceee2cf8a26cd078a39608f16fc5da211933ce71cdcbf37de05c0dae3310387d"
+  },
+  "notes/ncert/ncert-CHE-GEN-06.json.gz": {
+   "bytes": 67458,
+   "sha256": "82cc5c09809ba13b764e19bd2504ace16ecb0db9292ed6af0f88588cc7207d1a"
+  },
+  "notes/ncert/ncert-CHE-GEN-07.json.gz": {
+   "bytes": 42683,
+   "sha256": "96a4c6cdc22de4e5123e4851022a81569efcd1884b177a29f8e5f79b4131a949"
+  },
+  "notes/ncert/ncert-CHE-GEN-08.json.gz": {
+   "bytes": 19909,
+   "sha256": "93b2521c78b9c45228a98b16c3f03827907852dab0f17d817fc28544454e0676"
+  },
+  "notes/ncert/ncert-CHE-INO-01.json.gz": {
+   "bytes": 49200,
+   "sha256": "2e4e243ea1dec95d842f35642fc943e2c74712c1b4bb9c783327a9a033d01eb3"
+  },
+  "notes/ncert/ncert-CHE-INO-02.json.gz": {
+   "bytes": 24187,
+   "sha256": "ebb5cf5078b5d6d22ceea25f10091c6acf21d91ed7d922ac3286514ac73dfce1"
+  },
+  "notes/ncert/ncert-CHE-INO-03.json.gz": {
+   "bytes": 51448,
+   "sha256": "ee56b3e31785b52806e171b9b13f5c514766c226cd5fe642070d93654b2e227e"
+  },
+  "notes/ncert/ncert-CHE-ORG-01.json.gz": {
+   "bytes": 56582,
+   "sha256": "3af08a86eef911c1e111bb8b4480ac15a59a59a64a8392f209411303caa52d5c"
+  },
+  "notes/ncert/ncert-CHE-ORG-02.json.gz": {
+   "bytes": 25187,
+   "sha256": "fbca424ddc7f8d78581e2800d9379824bdb698205c5fa9876c6619fcf0dde6f7"
+  },
+  "notes/ncert/ncert-CHE-ORG-03.json.gz": {
+   "bytes": 24013,
+   "sha256": "2c709d215d75f2d07bf322b06f1b62bb38aaba6654960b9fee46f9ca2db4855f"
+  },
+  "notes/ncert/ncert-CHE-ORG-04.json.gz": {
+   "bytes": 35208,
+   "sha256": "783ad1b77ce27ef39b86e7bb79346f6825f531a4c635cccd56b88f5191032455"
+  },
+  "notes/ncert/ncert-ECO-BAS-01.json.gz": {
+   "bytes": 35855,
+   "sha256": "40f0c5560335f471592414e224bb85d7e3bacb682323c0c2d477ee9c2dab1fb7"
+  },
+  "notes/ncert/ncert-ECO-BAS-02.json.gz": {
+   "bytes": 49717,
+   "sha256": "56c4bae4db8f8f111c1d22fec6ac9f29f60564020441c6fd99eb421b69f4859a"
+  },
+  "notes/ncert/ncert-ECO-BAS-03.json.gz": {
+   "bytes": 17622,
+   "sha256": "d1432528a5f1972228b5de837a8cff75f4718c94a494a5ddd67f84d097f5a012"
+  },
+  "notes/ncert/ncert-ECO-BAS-04.json.gz": {
+   "bytes": 23859,
+   "sha256": "5ecb090448a8726bdaea1ad6b9122f8d1cc090045ab83b6878ef0ee6711acbe2"
+  },
+  "notes/ncert/ncert-ECO-BAS-05.json.gz": {
+   "bytes": 24556,
+   "sha256": "b85aea283dba296701b0c37b8ef0e46c0e26c3194f4973670b9a191c68176cbb"
+  },
+  "notes/ncert/ncert-ECO-EXT-01.json.gz": {
+   "bytes": 43788,
+   "sha256": "648f03982884ce98af08759faa53d8c8672ed767e5d754fb125b3c5dc8256078"
+  },
+  "notes/ncert/ncert-ECO-EXT-02.json.gz": {
+   "bytes": 17272,
+   "sha256": "6823158ed7dc41bd185bb21f6f497de1dd151eb9d4733c55b0f64878c3261b20"
+  },
+  "notes/ncert/ncert-ECO-EXT-03.json.gz": {
+   "bytes": 10480,
+   "sha256": "6f84e4e5941ae27d0caf9e99a7ea3dc20848acf7c8f393eec0260bdb313cc668"
+  },
+  "notes/ncert/ncert-ECO-FIN-01.json.gz": {
+   "bytes": 26467,
+   "sha256": "b9e4cd7b95c69c8eff0f1a572e8e3341dfb18ed8eeab1b0d64c34bc0cbf03ac3"
+  },
+  "notes/ncert/ncert-ECO-FIN-02.json.gz": {
+   "bytes": 18848,
+   "sha256": "d6e2d403f15ec85c100f4bdc717672a21718273d05484b0814ef152944168fbe"
+  },
+  "notes/ncert/ncert-ECO-FIN-03.json.gz": {
+   "bytes": 34432,
+   "sha256": "f0990e68bd6934327d5614e891e708c4f5de7234cadba6981b24cd0c1e34e7f8"
+  },
+  "notes/ncert/ncert-ECO-FIN-04.json.gz": {
+   "bytes": 14954,
+   "sha256": "802ec8c57d067e585f849a1ee4ed3095cfb5a472cbd29854012b0d105e25449b"
+  },
+  "notes/ncert/ncert-ECO-FIN-05.json.gz": {
+   "bytes": 40121,
+   "sha256": "da9f1ab44cc6cb622ae1f6f847143d86b59bed8396a646258457bf46cf91ab8c"
+  },
+  "notes/ncert/ncert-ECO-SEC-01.json.gz": {
+   "bytes": 53109,
+   "sha256": "fca376aaf533c93dc757df2e405cdb42e328c9c76bd84822260b23f65fdd6910"
+  },
+  "notes/ncert/ncert-ECO-SEC-02.json.gz": {
+   "bytes": 24447,
+   "sha256": "b467dae13c811b7c9af00bf37aa111395ff785a4f4377bb74390caac3b9d804d"
+  },
+  "notes/ncert/ncert-ECO-SEC-03.json.gz": {
+   "bytes": 42668,
+   "sha256": "ed76229eece19cceb88bb3ee9b54703b4937c786b1ca2df3ca0f4f69f41771ca"
+  },
+  "notes/ncert/ncert-ECO-SEC-04.json.gz": {
+   "bytes": 110084,
+   "sha256": "c0a69ce3b8d78f01ecd3036a1cbf074b2b6304da16052177e42141f5219f35cb"
+  },
+  "notes/ncert/ncert-ECO-SEC-05.json.gz": {
+   "bytes": 52819,
+   "sha256": "a81d9160b2e341f3c362b51463b239abea31782bea5a3fb058c1746167936ab4"
+  },
+  "notes/ncert/ncert-ECO-SEC-06.json.gz": {
+   "bytes": 21820,
+   "sha256": "e052002a9e2439fe3e54bb7f66ed02f3ecdf95cb810141f161b9aebede1814e1"
+  },
+  "notes/ncert/ncert-GEO-GEN-01.json.gz": {
+   "bytes": 28551,
+   "sha256": "d6aecf3691e9b6f456d2fcd541136a83c8e7b70027ec5802bdddb80ed1938876"
+  },
+  "notes/ncert/ncert-GEO-GEN-02.json.gz": {
+   "bytes": 23834,
+   "sha256": "a0218950f29304537845519137ed394e6af559f9bdb480b9d9b8c7d2fb28dc2e"
+  },
+  "notes/ncert/ncert-GEO-GEN-03.json.gz": {
+   "bytes": 55942,
+   "sha256": "37c2fdd62f8f55a9bbb7095e8e21bd7771f3b765db554cd9a2cbbfec6c213d3a"
+  },
+  "notes/ncert/ncert-GEO-GEN-04.json.gz": {
+   "bytes": 55844,
+   "sha256": "ba954430e8e5eac2184a9416c66829ac2a200c3179c0ba4105f17c1abd67174c"
+  },
+  "notes/ncert/ncert-GEO-GEN-05.json.gz": {
+   "bytes": 32680,
+   "sha256": "b1924c099ef64af11f3ad38588f08ce65fdf76ccf884d58f5a05f1c4118dc9c5"
+  },
+  "notes/ncert/ncert-GEO-GEN-06.json.gz": {
+   "bytes": 21210,
+   "sha256": "6018913cb8134468994cb929617ae9e490fe47361a9e0edb4bbd790707085b0a"
+  },
+  "notes/ncert/ncert-GEO-INP-01.json.gz": {
+   "bytes": 29067,
+   "sha256": "ff8258a034d7c2c853c12a9f7de532f489bc96fe46cce9383578cf912d181ee3"
+  },
+  "notes/ncert/ncert-GEO-INP-02.json.gz": {
+   "bytes": 22192,
+   "sha256": "208335c5274aa5185693a1b0ce4c829337329f813d6bee5a726dbbcb85f85d6d"
+  },
+  "notes/ncert/ncert-GEO-INP-03.json.gz": {
+   "bytes": 24026,
+   "sha256": "71be9abe794141ea62e660e7c7a99004f073d1fd5f3ade67ba945dfdc7f83ba0"
+  },
+  "notes/ncert/ncert-GEO-INP-04.json.gz": {
+   "bytes": 40463,
+   "sha256": "20bc28351eef78ee21a0995b68ff1c56dc6dddc0fe7d97ef1f0a6f2f617be743"
+  },
+  "notes/ncert/ncert-GEO-INP-05.json.gz": {
+   "bytes": 11720,
+   "sha256": "350443374c14deceb126b65738c7942c3a78534dfac01ca4990550621c050387"
+  },
+  "notes/ncert/ncert-GEO-INP-06.json.gz": {
+   "bytes": 24477,
+   "sha256": "94e6b9b13b44fbb78b5068358086e8386357ac6e88e0dec938355df9836c589f"
+  },
+  "notes/ncert/ncert-GEO-INP-07.json.gz": {
+   "bytes": 23330,
+   "sha256": "b47f949bdd0a02a8cb8a18289896c21e22a90d1e118b3de205afe7420dff3c72"
+  },
+  "notes/ncert/ncert-GEO-INP-08.json.gz": {
+   "bytes": 27518,
+   "sha256": "4796d2a1d6a2985cb18f8a268e647f8253e65362f2fe94e8bcfb31a95927e06c"
+  },
+  "notes/ncert/ncert-GEO-INR-01.json.gz": {
+   "bytes": 50227,
+   "sha256": "2b111f27b82aea9f906c6523ec05ca34aa2cdd6e8cc51cc0c5f339e6a863f839"
+  },
+  "notes/ncert/ncert-GEO-INR-02.json.gz": {
+   "bytes": 28746,
+   "sha256": "5c82e648c79429db56c41ffc607c80431be7507ff865ffa1eed505b4e00bf447"
+  },
+  "notes/ncert/ncert-GEO-INR-03.json.gz": {
+   "bytes": 21786,
+   "sha256": "79f2c21e81e7ab070ff86f7a9ecc979f02561fad6a93bf4e1561c6be11a430dd"
+  },
+  "notes/ncert/ncert-GEO-INR-04.json.gz": {
+   "bytes": 30726,
+   "sha256": "8ef02aa718d6b74b9826b521986bdb6a6ffb26e7f7eb08aca5f1ce445dd87beb"
+  },
+  "notes/ncert/ncert-GEO-INR-05.json.gz": {
+   "bytes": 30532,
+   "sha256": "3383d3844f4906be763a5d1a0f73e23732a0d736c01cf7da844b1bb2ae9a77fd"
+  },
+  "notes/ncert/ncert-GEO-INR-06.json.gz": {
+   "bytes": 39722,
+   "sha256": "cc9a4f6c3f81a6f52481344ae51227455b6f8762938b4ebc0a7a305e3a184a36"
+  },
+  "notes/ncert/ncert-GEO-INR-07.json.gz": {
+   "bytes": 47959,
+   "sha256": "a3c02c929ec136785ed38809416db234a944d6245b95351157e08bc15ee10388"
+  },
+  "notes/ncert/ncert-GEO-INR-08.json.gz": {
+   "bytes": 22818,
+   "sha256": "72d8608408d21b0a2b6dc6354a16e751f3cdc64a4ed5e549f9e9821d631eb085"
+  },
+  "notes/ncert/ncert-GEO-INR-09.json.gz": {
+   "bytes": 14527,
+   "sha256": "895bceef354053a0c6d8405c7fae82a0f2ac19877276fe21104befe5f36d4662"
+  },
+  "notes/ncert/ncert-GEO-WLD-01.json.gz": {
+   "bytes": 24575,
+   "sha256": "0fbb92f94f1693da589f427e4ddcc2d6940b79dbc2abd86abb5e6c6bcd03cfb0"
+  },
+  "notes/ncert/ncert-GEO-WLD-02.json.gz": {
+   "bytes": 31716,
+   "sha256": "91a9ee9858707e9877b872aa552f9965375b40103d826aa88bc6fd7157cc0b18"
+  },
+  "notes/ncert/ncert-GEO-WLD-03.json.gz": {
+   "bytes": 13346,
+   "sha256": "7aec8de503b6ad4bc997a59809c76a898b9b53fc2e0dbeb33ba9cda2faa234d0"
+  },
+  "notes/ncert/ncert-GEO-WLD-04.json.gz": {
+   "bytes": 16896,
+   "sha256": "51bdafc03b2d7605576afa9b8f0d34621c5f38fa415c3ab2ba1a3fff2175bf29"
+  },
+  "notes/ncert/ncert-GEO-WLD-05.json.gz": {
+   "bytes": 57200,
+   "sha256": "dca7c93f8336a4566bb184cde1a74bf2ec123df1e0c155085d73fa8598c91ece"
+  },
+  "notes/ncert/ncert-GEO-WLD-06.json.gz": {
+   "bytes": 41648,
+   "sha256": "5ad01fd357a54f058d252f30be084c3e96bfe8afc6ebba623c0b252a3b40b390"
+  },
+  "notes/ncert/ncert-HIS-ANC-01.json.gz": {
+   "bytes": 21326,
+   "sha256": "384d7b77a97e420ae022a86334cca2accaa609756f5cebec357fad2ffac860e5"
+  },
+  "notes/ncert/ncert-HIS-ANC-02.json.gz": {
+   "bytes": 17190,
+   "sha256": "f489e27e3917673ffc09c7b045cb9ff55f00f71ace9a41b9f6072d269d19d6b1"
+  },
+  "notes/ncert/ncert-HIS-ANC-03.json.gz": {
+   "bytes": 37710,
+   "sha256": "00c177d256b0e670d5dd121f6580415af4595e53b1c2a1302be66cdbc5dff0a9"
+  },
+  "notes/ncert/ncert-HIS-ANC-04.json.gz": {
+   "bytes": 36300,
+   "sha256": "78d2e83a14d2c97cc1e9cfa73320af5eff1e7f27269130efc39a25f1b7ba2c3d"
+  },
+  "notes/ncert/ncert-HIS-ANC-05.json.gz": {
+   "bytes": 19127,
+   "sha256": "7377149c92baf5b1565b3afe1d3cbcc59d0115e3c45421016f67cdd039ae4643"
+  },
+  "notes/ncert/ncert-HIS-ANC-06.json.gz": {
+   "bytes": 47155,
+   "sha256": "d7cac59ab56aeda01345a334bf201989802c74d477086c0a6ea9822d8ed43d1c"
+  },
+  "notes/ncert/ncert-HIS-ANC-07.json.gz": {
+   "bytes": 17246,
+   "sha256": "01040261d69669948ec6ce325f65171c7c5c352e48eb995127609b99fc58b8a4"
+  },
+  "notes/ncert/ncert-HIS-ANC-08.json.gz": {
+   "bytes": 38196,
+   "sha256": "922cab4172ac7720a751b03e6f76553066d1ed794d91cf50b7f1d4ef49b2369e"
+  },
+  "notes/ncert/ncert-HIS-ANC-09.json.gz": {
+   "bytes": 19800,
+   "sha256": "8a90448c9df854a8b45e69ccdef08932c9a8bbe0d4e1593d8377b9839dec9b2a"
+  },
+  "notes/ncert/ncert-HIS-ANC-10.json.gz": {
+   "bytes": 15732,
+   "sha256": "be1052b2d53e2c8d8a5ddab2dce29df4f753efdfb2e5c11aeb62c9b6940374b2"
+  },
+  "notes/ncert/ncert-HIS-ANC-11.json.gz": {
+   "bytes": 22773,
+   "sha256": "fe4f654e1d3ea257a3d57259ca87ee166984b4c20c3d7f0656699e1153c21e3e"
+  },
+  "notes/ncert/ncert-HIS-ANC-12.json.gz": {
+   "bytes": 12230,
+   "sha256": "c3021951a44b3a882a4b39b76a9f9df5dab040b8c1d1e39a8d8ffecace1efdc0"
+  },
+  "notes/ncert/ncert-HIS-ANC-13.json.gz": {
+   "bytes": 16929,
+   "sha256": "c4d1dfe2ed97d7a3302ebd807a7b4a27fcb4714a902acfb575d548cb91eccb80"
+  },
+  "notes/ncert/ncert-HIS-ANC-14.json.gz": {
+   "bytes": 26362,
+   "sha256": "9d94bd947648dc72bd298c3ee77013f283a75ba1f7dc8f3f45b737205dcdd676"
+  },
+  "notes/ncert/ncert-HIS-ANC-15.json.gz": {
+   "bytes": 33947,
+   "sha256": "3d9d3d01ac89a0f814e829e2704b85ff8e2d2d2d023608245d9bd4189b27088c"
+  },
+  "notes/ncert/ncert-HIS-ANC-16.json.gz": {
+   "bytes": 24476,
+   "sha256": "17a13bdb10ecd35d7d2b0f870f3822d1ecb97426e5ffeff17c713b22a238a94f"
+  },
+  "notes/ncert/ncert-HIS-ANC-17.json.gz": {
+   "bytes": 29216,
+   "sha256": "eb816852d2729c459e2fd31eac5cc52e687b4d4ad1fce1d44aff8ee8449021ea"
+  },
+  "notes/ncert/ncert-HIS-MED-01.json.gz": {
+   "bytes": 12086,
+   "sha256": "53fa9ff9189ddea15b7a9f7e4370da72a6336087c6fa9828bd1eba7daed63712"
+  },
+  "notes/ncert/ncert-HIS-MED-02.json.gz": {
+   "bytes": 31643,
+   "sha256": "8cbdff0a3ce8cf8447cf18047bf77007726a58346fc59815e4489effc91f920e"
+  },
+  "notes/ncert/ncert-HIS-MED-03.json.gz": {
+   "bytes": 52869,
+   "sha256": "3dbf80abbd53830c587ee416ec85150123a68b32028a2faac48368d2444fc9c3"
+  },
+  "notes/ncert/ncert-HIS-MED-04.json.gz": {
+   "bytes": 30416,
+   "sha256": "47c78363e93850f8b9c8a0777ac0dd437280a129966bc649c956fffec230e2a0"
+  },
+  "notes/ncert/ncert-HIS-MED-05.json.gz": {
+   "bytes": 28735,
+   "sha256": "22c4b17af154078142c61f721a20cb76abdac010696c7fafc113e6692097000f"
+  },
+  "notes/ncert/ncert-HIS-MED-06.json.gz": {
+   "bytes": 26453,
+   "sha256": "69f9de53cfa1a4b4baf60d7f808cd292d967bc98c999fcf4f04b6cd9be7242a5"
+  },
+  "notes/ncert/ncert-HIS-MED-07.json.gz": {
+   "bytes": 8261,
+   "sha256": "d62422ec47f31c9e357b048edbea956f076b6b654a6bae8073163d8618b77296"
+  },
+  "notes/ncert/ncert-HIS-MED-08.json.gz": {
+   "bytes": 54945,
+   "sha256": "9688d25b3b892e14684b03250ad8ec8476d3ae9f67596f83822ae1f33d9327f8"
+  },
+  "notes/ncert/ncert-HIS-MED-09.json.gz": {
+   "bytes": 92368,
+   "sha256": "65ee18f92abf66bd2d48091b7aa1f9563d904721bfa1a873060111b5d8b40aaf"
+  },
+  "notes/ncert/ncert-HIS-MED-10.json.gz": {
+   "bytes": 13179,
+   "sha256": "3bc567e9f9ce4680788ee3237c2d6301cb8f1afaa9d77333f46f24c8370a5466"
+  },
+  "notes/ncert/ncert-HIS-MED-11.json.gz": {
+   "bytes": 16595,
+   "sha256": "5b3a33ab6afe127e6f096f36b59d95d428b15e4cf04576607d58c122da84b18a"
+  },
+  "notes/ncert/ncert-HIS-MED-12.json.gz": {
+   "bytes": 16806,
+   "sha256": "820e5c010f35450aff77a754c3dabdad808a6967f627d398db8946b78ff9a2b2"
+  },
+  "notes/ncert/ncert-HIS-MOD-01.json.gz": {
+   "bytes": 27448,
+   "sha256": "acf15c20a1b5884194860fbef4112175c57750c4770ee9eef62f57547d453b44"
+  },
+  "notes/ncert/ncert-HIS-MOD-02.json.gz": {
+   "bytes": 28252,
+   "sha256": "4cb8e6f29a7acf90bbf713a860def81464c7fe826daaf032fd8e4c06bdee762d"
+  },
+  "notes/ncert/ncert-HIS-MOD-03.json.gz": {
+   "bytes": 27746,
+   "sha256": "b55c11d991f76a6d26de05a825b2349b34526e0c312a164760e4c887ab1913bd"
+  },
+  "notes/ncert/ncert-HIS-MOD-04.json.gz": {
+   "bytes": 51552,
+   "sha256": "b55cb53b28567cf47c670fa2a5c73c053f9961ae38df7a56073bca41271c2eb7"
+  },
+  "notes/ncert/ncert-HIS-MOD-05.json.gz": {
+   "bytes": 22722,
+   "sha256": "0c9941e8f2d3c7359aa15ff1606d1ee2ac4fa16107e897ad674993d1042775ed"
+  },
+  "notes/ncert/ncert-HIS-MOD-06.json.gz": {
+   "bytes": 39556,
+   "sha256": "96bade693468f123305156caa1610811d7bb9d0f9b43f6467df956aacb8cc428"
+  },
+  "notes/ncert/ncert-HIS-MOD-07.json.gz": {
+   "bytes": 35787,
+   "sha256": "1314d509873f4a532152b2c43599e4ab0a52f4daf28b0232281f1ed26fe9de10"
+  },
+  "notes/ncert/ncert-HIS-MOD-08.json.gz": {
+   "bytes": 31535,
+   "sha256": "cf1a2aed7756d5680ab0bcc1a0eee5e7ad58edf2230b0c4d2450567636c4efa4"
+  },
+  "notes/ncert/ncert-HIS-MOD-09.json.gz": {
+   "bytes": 41614,
+   "sha256": "905b637f22f4ed717f46ab7d6e9a66725131ceaae965bf682cf99e9abbbdec20"
+  },
+  "notes/ncert/ncert-HIS-NAT-01.json.gz": {
+   "bytes": 13479,
+   "sha256": "f1fe859064fa1208acb1ff2b04168fc4fe86c7b3c8e0f0f4155e80601342640e"
+  },
+  "notes/ncert/ncert-HIS-NAT-02.json.gz": {
+   "bytes": 17857,
+   "sha256": "402127342a0cfa22b2987fc4fe549ffbcbf789041c34155e9b245e945accc108"
+  },
+  "notes/ncert/ncert-HIS-NAT-03.json.gz": {
+   "bytes": 18913,
+   "sha256": "4ff3e7b8ad7528411e2d36c1a44f85a00487b69072876411ced077742b10b5fe"
+  },
+  "notes/ncert/ncert-HIS-NAT-04.json.gz": {
+   "bytes": 20186,
+   "sha256": "c3a6033474f78537ae3e6a7fc296cc0122ced6fd6ed6cbba8dc20909f318732c"
+  },
+  "notes/ncert/ncert-HIS-NAT-05.json.gz": {
+   "bytes": 13794,
+   "sha256": "36d17630ea3f29adccc93ee5212074e19256b5dd955be98c1a30f28afe27d2e9"
+  },
+  "notes/ncert/ncert-HIS-NAT-06.json.gz": {
+   "bytes": 62345,
+   "sha256": "055d68433b4cab3cdcf145dcb8dc896a6a6b76dffe44ad3555919d81140a2ea0"
+  },
+  "notes/ncert/ncert-HIS-NAT-07.json.gz": {
+   "bytes": 35449,
+   "sha256": "515a250ace775ab10108cbc23d3d29abcb62dbd387b75b6649136b8acd5bd037"
+  },
+  "notes/ncert/ncert-HIS-NAT-08.json.gz": {
+   "bytes": 68878,
+   "sha256": "7b6fb934a724e56115f619276e30d01f8ff0996b659b9eadea6066e9e2bf5946"
+  },
+  "notes/ncert/ncert-HIS-NAT-09.json.gz": {
+   "bytes": 49744,
+   "sha256": "51e6b31231285c550ead9cd989181a407c8dc108413b01f7363ec9887ec240f9"
+  },
+  "notes/ncert/ncert-HIS-NAT-10.json.gz": {
+   "bytes": 20327,
+   "sha256": "f3a5976cb50aeef1301f5831215e10cf97362bc71000d441b53f77410187261a"
+  },
+  "notes/ncert/ncert-HIS-NAT-11.json.gz": {
+   "bytes": 14599,
+   "sha256": "bc5636a7020d4ee24eb63e467a5d2a191f8d4d7f7803b9b431d9f7e909b81ab5"
+  },
+  "notes/ncert/ncert-HIS-WLD-01.json.gz": {
+   "bytes": 78870,
+   "sha256": "dded55274ef1e990cb2914d7a49238617a526e49e261321872c20807197260f1"
+  },
+  "notes/ncert/ncert-HIS-WLD-02.json.gz": {
+   "bytes": 26344,
+   "sha256": "9359ec58717040d756ec2364ce0e5b93e363fb2e22245fb5ab647c428daff0c1"
+  },
+  "notes/ncert/ncert-HIS-WLD-03.json.gz": {
+   "bytes": 43823,
+   "sha256": "0c77cc4d809461ac42e42237c6d9c21e291b80728afbf118cf72b826bff6a290"
+  },
+  "notes/ncert/ncert-HIS-WLD-04.json.gz": {
+   "bytes": 28541,
+   "sha256": "db5f1743b26d3a93dd22bfa15e1d04b5e03a101a8162f4b22c9d8b29cd62452a"
+  },
+  "notes/ncert/ncert-HIS-WLD-05.json.gz": {
+   "bytes": 75355,
+   "sha256": "d74a23cd9bbaf77966a17218859096dda8a8abcedeb1497177be8626c49f641f"
+  },
+  "notes/ncert/ncert-HIS-WLD-06.json.gz": {
+   "bytes": 16568,
+   "sha256": "a4fc375275f4ab7c9f608134d32d89b015040e82c838edea2681d3ad31d72aad"
+  },
+  "notes/ncert/ncert-HIS-WLD-07.json.gz": {
+   "bytes": 28785,
+   "sha256": "6eafc1e190036dee6106cb43b434ff0eba85467d694e74617307745813676e16"
+  },
+  "notes/ncert/ncert-HIS-WLD-08.json.gz": {
+   "bytes": 11996,
+   "sha256": "ead1ed663adf500fef816f065deb839b7314e91c3e0fe5b29e51a54cb3bf28cd"
+  },
+  "notes/ncert/ncert-HIS-WLD-09.json.gz": {
+   "bytes": 26005,
+   "sha256": "a6e410d76900f91e5dec2cf20383a49e8800cd5153e34224c36fb3c6d983354a"
+  },
+  "notes/ncert/ncert-HIS-WLD-10.json.gz": {
+   "bytes": 24421,
+   "sha256": "e8c9b7d4a605cee28c70899cd22f1e492e676d6c7f5bc854e70ba0dec9cd8a27"
+  },
+  "notes/ncert/ncert-HIS-WLD-11.json.gz": {
+   "bytes": 56514,
+   "sha256": "0499ad1f8352a3819e37a35d831d1f390707d5c65a2d3865911f1a63d189c5f4"
+  },
+  "notes/ncert/ncert-HIS-WLD-12.json.gz": {
+   "bytes": 29867,
+   "sha256": "2f95de73b5d1ee7b64c6b9a019ea72576bb9299769a933880e4cdf39f9af0d50"
+  },
+  "notes/ncert/ncert-PHY-ELE-01.json.gz": {
+   "bytes": 45613,
+   "sha256": "4b0c8d1c63bb8a534ec42bef1cdbe28cdf49296ab0283ec8871391bbcf95177a"
+  },
+  "notes/ncert/ncert-PHY-ELE-02.json.gz": {
+   "bytes": 38640,
+   "sha256": "12322aebe013c941f9b98e941f8e259b36daf1741bb2476a4d2ecd63fe7293b4"
+  },
+  "notes/ncert/ncert-PHY-ELE-03.json.gz": {
+   "bytes": 17506,
+   "sha256": "84ede23b39989e353281aa54b046763b933f60e411bc34c6482d188fd4dd2595"
+  },
+  "notes/ncert/ncert-PHY-ELE-04.json.gz": {
+   "bytes": 67236,
+   "sha256": "1ee427f4e85e46580d468826d2efa32265001c1de4eaa7d26b9d780fe135a93f"
+  },
+  "notes/ncert/ncert-PHY-HEA-01.json.gz": {
+   "bytes": 70362,
+   "sha256": "3b2d893ce9a9772f04301d4a8f72fd9ea0c93e86ab6505de8e8e88af54238e8b"
+  },
+  "notes/ncert/ncert-PHY-HEA-02.json.gz": {
+   "bytes": 48527,
+   "sha256": "3b1956211dc843575cb0fb0c98d1761eb8d3e060e6c3ffe24f4353ae6420515d"
+  },
+  "notes/ncert/ncert-PHY-HEA-03.json.gz": {
+   "bytes": 23204,
+   "sha256": "2466fb6948aef5befcf5490276987804e15fccb1194c461ced979a0b829d39f4"
+  },
+  "notes/ncert/ncert-PHY-MEC-01.json.gz": {
+   "bytes": 52345,
+   "sha256": "5b5f7a2d5215b6487cc28aa59f55493a3dc280425c7cb0f9b365f7f5e0f4ef5e"
+  },
+  "notes/ncert/ncert-PHY-MEC-02.json.gz": {
+   "bytes": 30380,
+   "sha256": "33e62a6a6c7c465449fc8ce72c0d36e2cd3f60af65712f9e3df59d1f591ac710"
+  },
+  "notes/ncert/ncert-PHY-MEC-03.json.gz": {
+   "bytes": 42249,
+   "sha256": "ac070d1c8a3965767b87d3f85e9bff90efdafb5e6db6aed0306b2da5d991554d"
+  },
+  "notes/ncert/ncert-PHY-MEC-04.json.gz": {
+   "bytes": 17279,
+   "sha256": "24c1e6d88cc395d4d3e1870e940a115d38a8e758f12209f408f1e48f87551ac1"
+  },
+  "notes/ncert/ncert-PHY-MEC-05.json.gz": {
+   "bytes": 29440,
+   "sha256": "371ee19b354d277ab77bfb0b0816b1b4cfeea5db2c853d0b8b60f39f0105cd21"
+  },
+  "notes/ncert/ncert-PHY-MEC-06.json.gz": {
+   "bytes": 33060,
+   "sha256": "38fdba11e633b559b2bb4a1d0d4104e3a0d353a8d308b4cb0eb7665705dfc437"
+  },
+  "notes/ncert/ncert-PHY-MEC-07.json.gz": {
+   "bytes": 61585,
+   "sha256": "b775d536cc3af947cdae0fabe3a9303a91fd65751ae48666228ac17a10bb9a72"
+  },
+  "notes/ncert/ncert-PHY-MOD-01.json.gz": {
+   "bytes": 31892,
+   "sha256": "6764db7790ce2b4aa3ac36fc515c1a41fb4f51b64a7fad828c75cfbddf5df231"
+  },
+  "notes/ncert/ncert-PHY-MOD-02.json.gz": {
+   "bytes": 36275,
+   "sha256": "da31fa867fb09ee5b1a027b8a215f04a9fced5219cb32bd2d87a9f166779052f"
+  },
+  "notes/ncert/ncert-PHY-MOD-03.json.gz": {
+   "bytes": 25352,
+   "sha256": "82ab073defa6bf895e3b796d93be899f3f5ba7cd4830ee1cb62ffd075b0f5010"
+  },
+  "notes/ncert/ncert-PHY-MOD-04.json.gz": {
+   "bytes": 32339,
+   "sha256": "9e79cde16c6aba96c617d16027b30cf8af39ae5e73946810249472d09b889523"
+  },
+  "notes/ncert/ncert-PHY-OPT-01.json.gz": {
+   "bytes": 44545,
+   "sha256": "f7729209c3908729b0b9754950508b5e7a38305e1323c1370052e2584daa3bc2"
+  },
+  "notes/ncert/ncert-PHY-OPT-02.json.gz": {
+   "bytes": 29779,
+   "sha256": "a9a162ea27c1a14c0119e1a17ecaa7b365581b7065aa5935432061ebdf018908"
+  },
+  "notes/ncert/ncert-PHY-OPT-03.json.gz": {
+   "bytes": 18389,
+   "sha256": "db073308c9460a70bcb38ae1bfa36d8ae9f6a62f653f548830df1a1dddbd90b7"
+  },
+  "notes/ncert/ncert-PHY-OPT-04.json.gz": {
+   "bytes": 22205,
+   "sha256": "53f2b60a7b9690c6c72049e11178f00b870427a4f458bfe82d86084bfe138003"
+  },
+  "notes/ncert/ncert-POL-AMD-01.json.gz": {
+   "bytes": 30894,
+   "sha256": "ba314688f434e7a74bb72faea5ebb842f2e25140041f7ed15f37ece86a23be5f"
+  },
+  "notes/ncert/ncert-POL-AMD-02.json.gz": {
+   "bytes": 68675,
+   "sha256": "f63f3d2e98bd80d34c6f575b9dfb25cb4e49c523e690503604fc9af0df71feda"
+  },
+  "notes/ncert/ncert-POL-AMD-03.json.gz": {
+   "bytes": 39837,
+   "sha256": "b536efd3617248a22ec53435972769bca2f1c60f7c58b0946007e428e2aea681"
+  },
+  "notes/ncert/ncert-POL-BOD-01.json.gz": {
+   "bytes": 66440,
+   "sha256": "01a78d702e881efb60b2cf244134057d26cdb4b4ccb178c2c1ffb40ebb5ca574"
+  },
+  "notes/ncert/ncert-POL-BOD-02.json.gz": {
+   "bytes": 19808,
+   "sha256": "83c9680becb68d95a092e3c7eb2727118459f3a24485143a23c252b43d3de950"
+  },
+  "notes/ncert/ncert-POL-BOD-03.json.gz": {
+   "bytes": 15166,
+   "sha256": "75965c8c519776aecf493768101acce4a3fb1b319376c3215e3424e63b851300"
+  },
+  "notes/ncert/ncert-POL-CON-01.json.gz": {
+   "bytes": 16367,
+   "sha256": "8c471124054ec1bab876301b5d536c8d4079b906315c9f5da7aebde3c1d39ea6"
+  },
+  "notes/ncert/ncert-POL-CON-02.json.gz": {
+   "bytes": 29946,
+   "sha256": "c8d696f7172ba269f4608fd1719ae5155bbc5885184259012478b56ee8abbec5"
+  },
+  "notes/ncert/ncert-POL-CON-03.json.gz": {
+   "bytes": 22088,
+   "sha256": "657c37a8867aa26763c2662609246dcf9b19428a4780c35e162017141319adaa"
+  },
+  "notes/ncert/ncert-POL-CON-04.json.gz": {
+   "bytes": 12001,
+   "sha256": "fb893ba095a42115f68bb2501a40c4974691b0015618461ed5fb127e2a138ec3"
+  },
+  "notes/ncert/ncert-POL-CON-05.json.gz": {
+   "bytes": 21984,
+   "sha256": "07eafbfac0957d3cd4e7e9c9000445f2521ea21a3354cbaaded92f20d2a1e90a"
+  },
+  "notes/ncert/ncert-POL-CON-06.json.gz": {
+   "bytes": 16727,
+   "sha256": "759668bd432df997a53b2e1fb7ee0835d31842c7236fb50b79e44d1f84cf78ea"
+  },
+  "notes/ncert/ncert-POL-CON-07.json.gz": {
+   "bytes": 12326,
+   "sha256": "ac88eddcb1b9788f78abc61238ac54aa363d43870e52557a7d81bb6217310c1f"
+  },
+  "notes/ncert/ncert-POL-JUD-01.json.gz": {
+   "bytes": 23413,
+   "sha256": "939ab38b1d15076da97ea4f9283ce30f1f4e2a8948917f27433ccbd46a10cb95"
+  },
+  "notes/ncert/ncert-POL-JUD-02.json.gz": {
+   "bytes": 18682,
+   "sha256": "8bb6e25ff281b95bff9345b3de92d711a5da5930ceb8fbe3539dfdadec429e54"
+  },
+  "notes/ncert/ncert-POL-JUD-03.json.gz": {
+   "bytes": 14668,
+   "sha256": "bf15ec67b20583c74ac72dd4b09600bc39c48992ed61b3c12eea10871047bba2"
+  },
+  "notes/ncert/ncert-POL-JUD-04.json.gz": {
+   "bytes": 16584,
+   "sha256": "d031abd2361bd7c5afc923c39a85923bf2e993372c34b2569384f59ceccf657a"
+  },
+  "notes/ncert/ncert-POL-REL-01.json.gz": {
+   "bytes": 27940,
+   "sha256": "a9b81ddb946422992a5abd265eeb42929f5875fd2a11ba798f4c27d4b526992a"
+  },
+  "notes/ncert/ncert-POL-REL-02.json.gz": {
+   "bytes": 17802,
+   "sha256": "5d5911f16f146991f838df9ce9d39d9964d4ca3672ba8b96bfbffe1f19004136"
+  },
+  "notes/ncert/ncert-POL-RIG-01.json.gz": {
+   "bytes": 51565,
+   "sha256": "996f9c7e443ffb843509ab8235a753ca8a2193e54a9ff3a67658dbc438a65779"
+  },
+  "notes/ncert/ncert-POL-RIG-02.json.gz": {
+   "bytes": 14107,
+   "sha256": "4132e554577ddc42e6e2e45a2c58070faf493175cf7bd72bce68780cbda9c1f0"
+  },
+  "notes/ncert/ncert-POL-RIG-03.json.gz": {
+   "bytes": 8176,
+   "sha256": "1575c8c377452172cc56f413f8b8520bf44e5181e3eb5f1fd00b5aeeece67319"
+  },
+  "notes/ncert/ncert-POL-STA-01.json.gz": {
+   "bytes": 11928,
+   "sha256": "8979cdaf2f5c66221216fa31bf6b1e518cdeaa90d1457b8858ed2a13848f88ea"
+  },
+  "notes/ncert/ncert-POL-STA-02.json.gz": {
+   "bytes": 10001,
+   "sha256": "65b8a9305a11c1117a874c9504dc513a260d1edcd5c0aa6c8aa462e6bb850cdb"
+  },
+  "notes/ncert/ncert-POL-STA-03.json.gz": {
+   "bytes": 14099,
+   "sha256": "b9b7f787691d4f810567dbd7eb6eb66869b2b6a5aebe1058378d0ad54f632782"
+  },
+  "notes/ncert/ncert-POL-STA-04.json.gz": {
+   "bytes": 18910,
+   "sha256": "41031ac320d2553dca651c3f3a354675f1aadd20d25bb279479894562982cf23"
+  },
+  "notes/ncert/ncert-POL-STA-05.json.gz": {
+   "bytes": 10800,
+   "sha256": "26c4375537f357a682b6d830ee16cccd7f5e3a02d9dcd7dfdb722a9ea67418c8"
+  },
+  "notes/ncert/ncert-POL-STA-06.json.gz": {
+   "bytes": 17207,
+   "sha256": "7c60bd9aadd740144e74f83e8f5b65eeadb00b58761cee3e47f564b798939c28"
+  },
+  "notes/ncert/ncert-POL-UNI-01.json.gz": {
+   "bytes": 19607,
+   "sha256": "6be6cb3ccff1f19802591d6740908fec92cc4b61be2b097961bab2d64e3ce1c6"
+  },
+  "notes/ncert/ncert-POL-UNI-02.json.gz": {
+   "bytes": 9379,
+   "sha256": "5a6dd7ef2941375e34da7af77399dacbdccede73f437a16e2d69a68ecedfa998"
+  },
+  "notes/ncert/ncert-POL-UNI-03.json.gz": {
+   "bytes": 23219,
+   "sha256": "f0398b6ee4e05765aabe2ce6d6fd9a56db1adf76a4cdf7e06463072c907f5ee7"
+  },
+  "notes/ncert/ncert-POL-UNI-04.json.gz": {
+   "bytes": 20781,
+   "sha256": "ea0de0695a4c10e2fc8123ff4fd5b2c3461ce063a9a530de646693ce2eea564c"
+  },
+  "notes/ncert/ncert-POL-UNI-05.json.gz": {
+   "bytes": 18295,
+   "sha256": "ac66c83f70fbec50c9938b0dd5dc1374171012f1629bdb4cd5fc00591bbd6eb0"
+  },
+  "notes/ncert/ncert-POL-UNI-06.json.gz": {
+   "bytes": 19109,
+   "sha256": "1f454be76ed5c3703f6e6447678650f709fde910abec2ef385585301cbec50a9"
+  },
+  "notes/ncert/ncert-POL-UNI-07.json.gz": {
+   "bytes": 6785,
+   "sha256": "ed548f8033fbc7d4b8892729870785aa810301cc60f9a781de8aada512d68ea7"
   },
   "papers/bssc/PP-00055.json.gz": {
    "bytes": 23875,
@@ -3163,13 +3999,13 @@
    "sha256": "ca6c37f971619e698bd7d204535a4a3d31b719a526c35aff47c7e3ca98f61fe6"
   },
   "tree.json.gz": {
-   "bytes": 37695,
-   "sha256": "6f3f9e1fa8fa0f98b893284d79f06593efa7c06d76b5f61caa57ff055891a97c"
+   "bytes": 40398,
+   "sha256": "b1f6956b88a9f76f68d2e74cc81f3968408a2605940d781916a2fa15eb041525"
   }
  },
  "packs": {
   "core": {
-   "bytes": 245057,
+   "bytes": 247760,
    "files": [
     "exams/agniveer.json.gz",
     "exams/bpsc.json.gz",
@@ -3203,7 +4039,7 @@
    ]
   },
   "notes": {
-   "bytes": 1633261,
+   "bytes": 8058230,
    "files": [
     "notes/alfa/alfa-sipahi-bihar_gk-1-1.json.gz",
     "notes/alfa/alfa-sipahi-bihar_gk-1-2.json.gz",
@@ -3404,7 +4240,216 @@
     "notes/alfa/alfa-sipahi-polity-4-3.json.gz",
     "notes/alfa/alfa-sipahi-polity-4-4.json.gz",
     "notes/alfa/alfa-sipahi-polity-4-5.json.gz",
-    "notes/alfa/alfa-sipahi-polity-4-6.json.gz"
+    "notes/alfa/alfa-sipahi-polity-4-6.json.gz",
+    "notes/ncert/ncert-BIO-ANI-01.json.gz",
+    "notes/ncert/ncert-BIO-ANI-02.json.gz",
+    "notes/ncert/ncert-BIO-GEN-01.json.gz",
+    "notes/ncert/ncert-BIO-GEN-02.json.gz",
+    "notes/ncert/ncert-BIO-GEN-03.json.gz",
+    "notes/ncert/ncert-BIO-GEN-04.json.gz",
+    "notes/ncert/ncert-BIO-GEN-05.json.gz",
+    "notes/ncert/ncert-BIO-GEV-01.json.gz",
+    "notes/ncert/ncert-BIO-GEV-02.json.gz",
+    "notes/ncert/ncert-BIO-GEV-03.json.gz",
+    "notes/ncert/ncert-BIO-HUM-01.json.gz",
+    "notes/ncert/ncert-BIO-HUM-02.json.gz",
+    "notes/ncert/ncert-BIO-HUM-03.json.gz",
+    "notes/ncert/ncert-BIO-HUM-04.json.gz",
+    "notes/ncert/ncert-BIO-HUM-05.json.gz",
+    "notes/ncert/ncert-BIO-HUM-06.json.gz",
+    "notes/ncert/ncert-BIO-HUM-07.json.gz",
+    "notes/ncert/ncert-BIO-HUM-08.json.gz",
+    "notes/ncert/ncert-BIO-HUM-09.json.gz",
+    "notes/ncert/ncert-BIO-NUT-01.json.gz",
+    "notes/ncert/ncert-BIO-NUT-02.json.gz",
+    "notes/ncert/ncert-BIO-NUT-03.json.gz",
+    "notes/ncert/ncert-BIO-NUT-04.json.gz",
+    "notes/ncert/ncert-BIO-PLA-01.json.gz",
+    "notes/ncert/ncert-BIO-PLA-02.json.gz",
+    "notes/ncert/ncert-BIO-PLA-03.json.gz",
+    "notes/ncert/ncert-BIO-PLA-04.json.gz",
+    "notes/ncert/ncert-BIO-PLA-05.json.gz",
+    "notes/ncert/ncert-CHE-GEN-01.json.gz",
+    "notes/ncert/ncert-CHE-GEN-02.json.gz",
+    "notes/ncert/ncert-CHE-GEN-03.json.gz",
+    "notes/ncert/ncert-CHE-GEN-04.json.gz",
+    "notes/ncert/ncert-CHE-GEN-05.json.gz",
+    "notes/ncert/ncert-CHE-GEN-06.json.gz",
+    "notes/ncert/ncert-CHE-GEN-07.json.gz",
+    "notes/ncert/ncert-CHE-GEN-08.json.gz",
+    "notes/ncert/ncert-CHE-INO-01.json.gz",
+    "notes/ncert/ncert-CHE-INO-02.json.gz",
+    "notes/ncert/ncert-CHE-INO-03.json.gz",
+    "notes/ncert/ncert-CHE-ORG-01.json.gz",
+    "notes/ncert/ncert-CHE-ORG-02.json.gz",
+    "notes/ncert/ncert-CHE-ORG-03.json.gz",
+    "notes/ncert/ncert-CHE-ORG-04.json.gz",
+    "notes/ncert/ncert-ECO-BAS-01.json.gz",
+    "notes/ncert/ncert-ECO-BAS-02.json.gz",
+    "notes/ncert/ncert-ECO-BAS-03.json.gz",
+    "notes/ncert/ncert-ECO-BAS-04.json.gz",
+    "notes/ncert/ncert-ECO-BAS-05.json.gz",
+    "notes/ncert/ncert-ECO-EXT-01.json.gz",
+    "notes/ncert/ncert-ECO-EXT-02.json.gz",
+    "notes/ncert/ncert-ECO-EXT-03.json.gz",
+    "notes/ncert/ncert-ECO-FIN-01.json.gz",
+    "notes/ncert/ncert-ECO-FIN-02.json.gz",
+    "notes/ncert/ncert-ECO-FIN-03.json.gz",
+    "notes/ncert/ncert-ECO-FIN-04.json.gz",
+    "notes/ncert/ncert-ECO-FIN-05.json.gz",
+    "notes/ncert/ncert-ECO-SEC-01.json.gz",
+    "notes/ncert/ncert-ECO-SEC-02.json.gz",
+    "notes/ncert/ncert-ECO-SEC-03.json.gz",
+    "notes/ncert/ncert-ECO-SEC-04.json.gz",
+    "notes/ncert/ncert-ECO-SEC-05.json.gz",
+    "notes/ncert/ncert-ECO-SEC-06.json.gz",
+    "notes/ncert/ncert-GEO-GEN-01.json.gz",
+    "notes/ncert/ncert-GEO-GEN-02.json.gz",
+    "notes/ncert/ncert-GEO-GEN-03.json.gz",
+    "notes/ncert/ncert-GEO-GEN-04.json.gz",
+    "notes/ncert/ncert-GEO-GEN-05.json.gz",
+    "notes/ncert/ncert-GEO-GEN-06.json.gz",
+    "notes/ncert/ncert-GEO-INP-01.json.gz",
+    "notes/ncert/ncert-GEO-INP-02.json.gz",
+    "notes/ncert/ncert-GEO-INP-03.json.gz",
+    "notes/ncert/ncert-GEO-INP-04.json.gz",
+    "notes/ncert/ncert-GEO-INP-05.json.gz",
+    "notes/ncert/ncert-GEO-INP-06.json.gz",
+    "notes/ncert/ncert-GEO-INP-07.json.gz",
+    "notes/ncert/ncert-GEO-INP-08.json.gz",
+    "notes/ncert/ncert-GEO-INR-01.json.gz",
+    "notes/ncert/ncert-GEO-INR-02.json.gz",
+    "notes/ncert/ncert-GEO-INR-03.json.gz",
+    "notes/ncert/ncert-GEO-INR-04.json.gz",
+    "notes/ncert/ncert-GEO-INR-05.json.gz",
+    "notes/ncert/ncert-GEO-INR-06.json.gz",
+    "notes/ncert/ncert-GEO-INR-07.json.gz",
+    "notes/ncert/ncert-GEO-INR-08.json.gz",
+    "notes/ncert/ncert-GEO-INR-09.json.gz",
+    "notes/ncert/ncert-GEO-WLD-01.json.gz",
+    "notes/ncert/ncert-GEO-WLD-02.json.gz",
+    "notes/ncert/ncert-GEO-WLD-03.json.gz",
+    "notes/ncert/ncert-GEO-WLD-04.json.gz",
+    "notes/ncert/ncert-GEO-WLD-05.json.gz",
+    "notes/ncert/ncert-GEO-WLD-06.json.gz",
+    "notes/ncert/ncert-HIS-ANC-01.json.gz",
+    "notes/ncert/ncert-HIS-ANC-02.json.gz",
+    "notes/ncert/ncert-HIS-ANC-03.json.gz",
+    "notes/ncert/ncert-HIS-ANC-04.json.gz",
+    "notes/ncert/ncert-HIS-ANC-05.json.gz",
+    "notes/ncert/ncert-HIS-ANC-06.json.gz",
+    "notes/ncert/ncert-HIS-ANC-07.json.gz",
+    "notes/ncert/ncert-HIS-ANC-08.json.gz",
+    "notes/ncert/ncert-HIS-ANC-09.json.gz",
+    "notes/ncert/ncert-HIS-ANC-10.json.gz",
+    "notes/ncert/ncert-HIS-ANC-11.json.gz",
+    "notes/ncert/ncert-HIS-ANC-12.json.gz",
+    "notes/ncert/ncert-HIS-ANC-13.json.gz",
+    "notes/ncert/ncert-HIS-ANC-14.json.gz",
+    "notes/ncert/ncert-HIS-ANC-15.json.gz",
+    "notes/ncert/ncert-HIS-ANC-16.json.gz",
+    "notes/ncert/ncert-HIS-ANC-17.json.gz",
+    "notes/ncert/ncert-HIS-MED-01.json.gz",
+    "notes/ncert/ncert-HIS-MED-02.json.gz",
+    "notes/ncert/ncert-HIS-MED-03.json.gz",
+    "notes/ncert/ncert-HIS-MED-04.json.gz",
+    "notes/ncert/ncert-HIS-MED-05.json.gz",
+    "notes/ncert/ncert-HIS-MED-06.json.gz",
+    "notes/ncert/ncert-HIS-MED-07.json.gz",
+    "notes/ncert/ncert-HIS-MED-08.json.gz",
+    "notes/ncert/ncert-HIS-MED-09.json.gz",
+    "notes/ncert/ncert-HIS-MED-10.json.gz",
+    "notes/ncert/ncert-HIS-MED-11.json.gz",
+    "notes/ncert/ncert-HIS-MED-12.json.gz",
+    "notes/ncert/ncert-HIS-MOD-01.json.gz",
+    "notes/ncert/ncert-HIS-MOD-02.json.gz",
+    "notes/ncert/ncert-HIS-MOD-03.json.gz",
+    "notes/ncert/ncert-HIS-MOD-04.json.gz",
+    "notes/ncert/ncert-HIS-MOD-05.json.gz",
+    "notes/ncert/ncert-HIS-MOD-06.json.gz",
+    "notes/ncert/ncert-HIS-MOD-07.json.gz",
+    "notes/ncert/ncert-HIS-MOD-08.json.gz",
+    "notes/ncert/ncert-HIS-MOD-09.json.gz",
+    "notes/ncert/ncert-HIS-NAT-01.json.gz",
+    "notes/ncert/ncert-HIS-NAT-02.json.gz",
+    "notes/ncert/ncert-HIS-NAT-03.json.gz",
+    "notes/ncert/ncert-HIS-NAT-04.json.gz",
+    "notes/ncert/ncert-HIS-NAT-05.json.gz",
+    "notes/ncert/ncert-HIS-NAT-06.json.gz",
+    "notes/ncert/ncert-HIS-NAT-07.json.gz",
+    "notes/ncert/ncert-HIS-NAT-08.json.gz",
+    "notes/ncert/ncert-HIS-NAT-09.json.gz",
+    "notes/ncert/ncert-HIS-NAT-10.json.gz",
+    "notes/ncert/ncert-HIS-NAT-11.json.gz",
+    "notes/ncert/ncert-HIS-WLD-01.json.gz",
+    "notes/ncert/ncert-HIS-WLD-02.json.gz",
+    "notes/ncert/ncert-HIS-WLD-03.json.gz",
+    "notes/ncert/ncert-HIS-WLD-04.json.gz",
+    "notes/ncert/ncert-HIS-WLD-05.json.gz",
+    "notes/ncert/ncert-HIS-WLD-06.json.gz",
+    "notes/ncert/ncert-HIS-WLD-07.json.gz",
+    "notes/ncert/ncert-HIS-WLD-08.json.gz",
+    "notes/ncert/ncert-HIS-WLD-09.json.gz",
+    "notes/ncert/ncert-HIS-WLD-10.json.gz",
+    "notes/ncert/ncert-HIS-WLD-11.json.gz",
+    "notes/ncert/ncert-HIS-WLD-12.json.gz",
+    "notes/ncert/ncert-PHY-ELE-01.json.gz",
+    "notes/ncert/ncert-PHY-ELE-02.json.gz",
+    "notes/ncert/ncert-PHY-ELE-03.json.gz",
+    "notes/ncert/ncert-PHY-ELE-04.json.gz",
+    "notes/ncert/ncert-PHY-HEA-01.json.gz",
+    "notes/ncert/ncert-PHY-HEA-02.json.gz",
+    "notes/ncert/ncert-PHY-HEA-03.json.gz",
+    "notes/ncert/ncert-PHY-MEC-01.json.gz",
+    "notes/ncert/ncert-PHY-MEC-02.json.gz",
+    "notes/ncert/ncert-PHY-MEC-03.json.gz",
+    "notes/ncert/ncert-PHY-MEC-04.json.gz",
+    "notes/ncert/ncert-PHY-MEC-05.json.gz",
+    "notes/ncert/ncert-PHY-MEC-06.json.gz",
+    "notes/ncert/ncert-PHY-MEC-07.json.gz",
+    "notes/ncert/ncert-PHY-MOD-01.json.gz",
+    "notes/ncert/ncert-PHY-MOD-02.json.gz",
+    "notes/ncert/ncert-PHY-MOD-03.json.gz",
+    "notes/ncert/ncert-PHY-MOD-04.json.gz",
+    "notes/ncert/ncert-PHY-OPT-01.json.gz",
+    "notes/ncert/ncert-PHY-OPT-02.json.gz",
+    "notes/ncert/ncert-PHY-OPT-03.json.gz",
+    "notes/ncert/ncert-PHY-OPT-04.json.gz",
+    "notes/ncert/ncert-POL-AMD-01.json.gz",
+    "notes/ncert/ncert-POL-AMD-02.json.gz",
+    "notes/ncert/ncert-POL-AMD-03.json.gz",
+    "notes/ncert/ncert-POL-BOD-01.json.gz",
+    "notes/ncert/ncert-POL-BOD-02.json.gz",
+    "notes/ncert/ncert-POL-BOD-03.json.gz",
+    "notes/ncert/ncert-POL-CON-01.json.gz",
+    "notes/ncert/ncert-POL-CON-02.json.gz",
+    "notes/ncert/ncert-POL-CON-03.json.gz",
+    "notes/ncert/ncert-POL-CON-04.json.gz",
+    "notes/ncert/ncert-POL-CON-05.json.gz",
+    "notes/ncert/ncert-POL-CON-06.json.gz",
+    "notes/ncert/ncert-POL-CON-07.json.gz",
+    "notes/ncert/ncert-POL-JUD-01.json.gz",
+    "notes/ncert/ncert-POL-JUD-02.json.gz",
+    "notes/ncert/ncert-POL-JUD-03.json.gz",
+    "notes/ncert/ncert-POL-JUD-04.json.gz",
+    "notes/ncert/ncert-POL-REL-01.json.gz",
+    "notes/ncert/ncert-POL-REL-02.json.gz",
+    "notes/ncert/ncert-POL-RIG-01.json.gz",
+    "notes/ncert/ncert-POL-RIG-02.json.gz",
+    "notes/ncert/ncert-POL-RIG-03.json.gz",
+    "notes/ncert/ncert-POL-STA-01.json.gz",
+    "notes/ncert/ncert-POL-STA-02.json.gz",
+    "notes/ncert/ncert-POL-STA-03.json.gz",
+    "notes/ncert/ncert-POL-STA-04.json.gz",
+    "notes/ncert/ncert-POL-STA-05.json.gz",
+    "notes/ncert/ncert-POL-STA-06.json.gz",
+    "notes/ncert/ncert-POL-UNI-01.json.gz",
+    "notes/ncert/ncert-POL-UNI-02.json.gz",
+    "notes/ncert/ncert-POL-UNI-03.json.gz",
+    "notes/ncert/ncert-POL-UNI-04.json.gz",
+    "notes/ncert/ncert-POL-UNI-05.json.gz",
+    "notes/ncert/ncert-POL-UNI-06.json.gz",
+    "notes/ncert/ncert-POL-UNI-07.json.gz"
    ]
   },
   "papers:bssc": {
@@ -4091,5 +5136,5 @@
   }
  },
  "schema": 1,
- "v": "mb12.1"
+ "v": "mb12.2"
 }
