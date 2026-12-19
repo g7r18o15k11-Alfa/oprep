@@ -201,46 +201,50 @@ class MdBlockView extends StatelessWidget {
           ]),
         );
       case MdTable():
-        final wide = _cols(b) >= 3 && tableHint != null;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-           if (wide)
-             Padding(
-               padding: const EdgeInsets.only(bottom: 4),
-               child: Row(children: [
-                 const Icon(Icons.swipe_rounded, size: 15, color: C.muted),
-                 const SizedBox(width: 4),
-                 Text(tableHint!, style: const TextStyle(fontSize: 12.5, color: C.muted)),
-               ]),
-             ),
-           SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40),
-              child: Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(),
-                border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(10)),
+        // समीक्षा 09: 2–3 खानों वाली तालिका पन्ने की चौड़ाई में ही (पाठ मुड़े, कुछ कटे नहीं);
+        // खिसकाना केवल 4+ खानों पर, और तब "खिसकाकर देखें" संकेत हर टुकड़े पर
+        final cols = _cols(b);
+        final wide = cols >= 4;
+        final table = Table(
+          defaultColumnWidth: wide ? const IntrinsicColumnWidth() : const IntrinsicColumnWidth(flex: 1),
+          border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(10)),
+          children: [
+            for (var r = 0; r < b.rows.length; r++)
+              TableRow(
+                decoration: BoxDecoration(color: r == 0 ? C.tint(C.notes, .2) : (r.isEven ? C.card : C.card2)),
                 children: [
-                  for (var r = 0; r < b.rows.length; r++)
-                    TableRow(
-                      decoration: BoxDecoration(color: r == 0 ? C.tint(C.notes, .2) : (r.isEven ? C.card : C.card2)),
-                      children: [
-                        for (var c = 0; c < _cols(b); c++)
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 240),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              child: _rich(c < b.rows[r].length ? b.rows[r][c] : '',
-                                  TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Color(0xFF9CC3FF) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
-                            ),
-                          ),
-                      ],
+                  for (var c = 0; c < cols; c++)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: wide ? 240 : double.infinity),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: wide ? 10 : 8, vertical: 8),
+                        child: _rich(c < b.rows[r].length ? b.rows[r][c] : '',
+                            TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Color(0xFF9CC3FF) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
+                      ),
                     ),
                 ],
               ),
-            ),
-          ),
+          ],
+        );
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (wide && tableHint != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(children: [
+                  const Icon(Icons.swipe_rounded, size: 15, color: C.muted),
+                  const SizedBox(width: 4),
+                  Flexible(child: Text(tableHint!, style: const TextStyle(fontSize: 12.5, color: C.muted))),
+                ]),
+              ),
+            if (wide)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40), child: table),
+              )
+            else
+              table,
           ]),
         );
       case MdRule():
@@ -292,7 +296,7 @@ class MdBlockView extends StatelessWidget {
 /// पन्ने का आख़िरी (कटा) टुकड़ा पूरी पंक्ति तक बराबर (justify) फैला रहता है — अंत में एक अदृश्य पूरी-चौड़ाई
 /// का खाली हिस्सा, ताकि उसकी आख़िरी असली पंक्ति "अनुच्छेद की आख़िरी पंक्ति" न मानी जाए।
 /// **बोल्ड** बीच से कटे तो दोनों टुकड़ों में अपने-आप बंद/खुलता है।
-class ParaSplit implements ReaderSplittable {
+class ParaSplit extends ReaderSplittable {
   ParaSplit(String text) : _w = text.split(' '), bullet = null;
 
   /// बिंदु (•/1.) भी पन्ने की सीमा पर टूटे: चिह्न केवल पहले टुकड़े पर, आगे का टुकड़ा उसी खिसकाव पर
@@ -317,6 +321,18 @@ class ParaSplit implements ReaderSplittable {
   }
 
   double get _bottom => bullet == null ? 10 : 6;
+
+  @override
+  double get trailingGap => _bottom;
+
+  bool _tight = false;
+
+  @override
+  Widget buildTight(int from, int to, double width) => (ParaSplit._copy(this).._tight = true).build(from, to, width, head: false);
+
+  ParaSplit._copy(ParaSplit o)
+      : _w = o._w,
+        bullet = o.bullet;
   double get _left => bullet == null ? 0 : 4.0 + bullet!.indent * 18 + (bullet!.marker == null ? 18 : 26);
 
   /// पाठ की ऊँचाई (नीचे की जगह बिना)। [head] में अदृश्य हिस्से वाली आख़िरी पंक्ति नहीं गिनी जाती।
@@ -368,10 +384,10 @@ class ParaSplit implements ReaderSplittable {
               )
             : text;
         final b = bullet;
-        if (b == null) return Padding(padding: EdgeInsets.only(bottom: head ? 0 : _bottom), child: body);
+        if (b == null) return Padding(padding: EdgeInsets.only(bottom: head || _tight ? 0 : _bottom), child: body);
         final mw = b.marker == null ? 18.0 : 26.0;
         return Padding(
-          padding: EdgeInsets.only(left: 4.0 + b.indent * 18, bottom: head ? 0 : _bottom),
+          padding: EdgeInsets.only(left: 4.0 + b.indent * 18, bottom: head || _tight ? 0 : _bottom),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
               width: mw,

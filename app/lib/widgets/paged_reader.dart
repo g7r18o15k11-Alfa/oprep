@@ -6,6 +6,7 @@ import 'gfx/game.dart';
 /// पन्ने की सीमा पर टूट सकने वाला हिस्सा (लंबा अनुच्छेद), शब्दों की इकाई में।
 /// पन्ने के आख़िर में बची जगह ख़ाली न छूटे: जितने शब्द आएँ उतने इस पन्ने पर, बाकी अगले पर।
 abstract class ReaderSplittable {
+  const ReaderSplittable();
   /// कुल इकाइयाँ (शब्द)
   int get units;
 
@@ -13,11 +14,17 @@ abstract class ReaderSplittable {
   double measure(BuildContext context, int from, int to, double width, {required bool head});
 
   Widget build(int from, int to, double width, {required bool head});
+
+  /// नीचे की अपनी जगह (अनुच्छेद के बाद का अंतर) — पन्ने के आख़िर में यह ज़रूरी नहीं
+  double get trailingGap => 0;
+
+  /// पूरा बचा हिस्सा, पर नीचे की जगह बिना (पन्ने का आख़िरी हिस्सा हो तब)
+  Widget buildTight(int from, int to, double width) => build(from, to, width, head: false);
 }
 
 /// विजेट के टुकड़ों वाला टूटने लायक हिस्सा (जैसे तालिका: पंक्तियों में, ऊपर की शीर्ष-पंक्ति हर टुकड़े में)।
 /// टुकड़ों की ऊँचाई पहले से छिपकर नापी जाती है: (0,k) = पहले k, (k,units) = बाकी — यानी एक बार टूटना।
-class WidgetSplit implements ReaderSplittable {
+class WidgetSplit extends ReaderSplittable {
   WidgetSplit(this.units, this.piece);
   @override
   final int units;
@@ -53,6 +60,7 @@ class PagedReader extends StatefulWidget {
     required this.layoutKey,
     this.keepWithNext = const {},
     this.splittable = const {},
+    this.keepWithPrevious = const {},
     this.initialFraction = 0,
     this.onPage,
     required this.prevLabel,
@@ -71,6 +79,9 @@ class PagedReader extends StatefulWidget {
 
   /// पन्ने की सीमा पर टूट सकने वाले हिस्से (क्रम-संख्या → कैसे टूटे)
   final Map<int, ReaderSplittable> splittable;
+
+  /// इन हिस्सों (जैसे आख़िरी इनाम-डिब्बा) से आख़िरी पन्ना अकेला न बने: पिछले पन्ने का आख़िरी पूरा हिस्सा साथ आए
+  final Set<int> keepWithPrevious;
 
   /// खुलते समय कहाँ (0..1)
   final double initialFraction;
@@ -208,6 +219,12 @@ class PagedReaderState extends State<PagedReader> {
             break;
           }
           final avail = pageH - h;
+          if (restH - sp.trailingGap <= avail) {
+            // बाकी पूरा समा जाता है अगर नीचे का अंतर छोड़ें — पन्ने के आख़िर में वैसे भी नहीं चाहिए
+            put((i, sp.buildTight(from, sp.units, width)), restH - sp.trailingGap);
+            flush(keep: false);
+            break;
+          }
           var lo = from, hi = sp.units - 1; // सबसे बड़ा to जिसका टुकड़ा समा जाए
           while (lo < hi) {
             final mid = (lo + hi + 1) >> 1;
@@ -241,6 +258,18 @@ class PagedReaderState extends State<PagedReader> {
       put((i, null), hOf((i, null)));
     }
     if (cur.isNotEmpty) pages.add(cur);
+    // आख़िरी पन्ने पर केवल "साथ रहने वाले" हिस्से (इनाम-डिब्बा) हों तो पिछले पन्ने का आख़िरी पूरा हिस्सा भी यहाँ
+    if (pages.length > 1 && pages.last.every((e) => widget.keepWithPrevious.contains(e.$1))) {
+      final prevP = pages[pages.length - 2];
+      var lastH = pages.last.fold(0.0, (a, e) => a + hs[e.$1]);
+      while (prevP.length > 1 && prevP.last.$2 == null && lastH + hs[prevP.last.$1] <= pageH) {
+        final e = prevP.removeLast();
+        pages.last.insert(0, e);
+        lastH += hs[e.$1];
+        if (!widget.keepWithNext.contains(e.$1)) break;
+      }
+      if (prevP.isEmpty) pages.removeAt(pages.length - 2);
+    }
     if (pages.isEmpty) pages.add(const []);
     final start = pages.length <= 1 ? 0 : (_frac * (pages.length - 1)).round();
     _pc?.dispose();
@@ -394,7 +423,7 @@ class _PageNav extends StatelessWidget {
         child: Row(children: [
           btn('reader_prev', prevLabel, Icons.chevron_left_rounded, onPrev, lead: true),
           SizedBox(
-            width: 84,
+            width: 96,
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text('${page + 1} / $pages',
                   key: const ValueKey('reader_page_no'),

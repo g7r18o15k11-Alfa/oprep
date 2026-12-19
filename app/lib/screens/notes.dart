@@ -303,7 +303,7 @@ class NotesScreenState extends State<NotesScreen> {
                             // बड़ी तालिका पन्ने की सीमा पर पंक्तियों में टूटे; शीर्ष-पंक्ति दोनों टुकड़ों में
                             final head = b.rows.first, body = b.rows.sublist(1);
                             split[items.length] = WidgetSplit(
-                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: a == 0 ? s.t('table_swipe') : null));
+                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: s.t('table_swipe')));
                             items.add(view);
                           } else if (b is MdBullet && ParaSplit.ok(b.text)) {
                             split[items.length] = ParaSplit.bullet(b);
@@ -333,6 +333,7 @@ class NotesScreenState extends State<NotesScreen> {
                               items: items,
                               keepWithNext: keep,
                               splittable: split,
+                              keepWithPrevious: {items.length - 1},
                               layoutKey: '$src|${st.readScale}|${st.readFont}|${md.length}|${st.lang}|$done',
                               initialFraction: _savedPos(),
                               onPage: onPage,
