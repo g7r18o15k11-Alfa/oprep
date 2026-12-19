@@ -41,6 +41,7 @@ Future<void> startFiltered(
   bool mistakes = false,
   int n = Launch.practicePool,
   QFilter? initial,
+  String? pageTitle,
 }) async {
   final st = AppScope.read(context);
   // ग़लती-डायरी: sheet के ऊपर लाल शीर्षक — पता रहे कि ये अपनी ग़लतियाँ हैं (पहले सिर्फ़ आम "कैसे प्रश्न चाहिए?")
@@ -53,7 +54,8 @@ Future<void> startFiltered(
   await startTest(
       context,
       () => Launch.filtered(st, exam,
-          kind: kind, title: title, filter: f, subject: subject, topics: topics, chapter: chapter, ref: ref, pyqOnly: pyqOnly, mistakes: mistakes, n: pool));
+          kind: kind, title: title, filter: f, subject: subject, topics: topics, chapter: chapter, ref: ref, pyqOnly: pyqOnly, mistakes: mistakes, n: pool)
+          .then((sp) => pageTitle == null ? sp : sp?.withStart(pageTitle: pageTitle)));
 }
 
 /// ग़लती-डायरी: आज दोहराने वाले प्रश्न (गिनती उन्हीं से)
@@ -70,6 +72,8 @@ Future<void> startMistakes(BuildContext context, String exam) async {
       kind: 'mistakes',
       title: st.s.t('mistake_review'),
       mistakes: true,
+      // समीक्षा 09: खेल-पन्ने का शीर्षक "MCQ टेस्ट" (तीसरा नाम) नहीं — "ग़लतियों का अभ्यास"
+      pageTitle: st.s.t('mk_page_title'),
       n: 30);
 }
 

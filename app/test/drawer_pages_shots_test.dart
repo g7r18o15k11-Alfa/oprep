@@ -1,7 +1,7 @@
 // साइड पैनल की हर पंक्ति → उसका पन्ना/sheet/सूचना — screenshot (golden PNG), निदेशक-जाँच के लिए।
-// 360×640 + 320×640 हिंदी, कुछ English; लंबे पन्ने का नीचे वाला हिस्सा भी; ख़ाली/भरी हालत।
+// 360×640 + 320×640 हिंदी, 360×640 English (हर पंक्ति); लंबे पन्ने का नीचे वाला हिस्सा भी; ख़ाली/भरी हालत।
 // चलाएँ: flutter test --update-goldens test/drawer_pages_shots_test.dart
-//   (ROW=dr_x,dr_y = सिर्फ़ ये पंक्तियाँ; सिर्फ़ एक हिस्सा: SHOTS=hi360|hi320|en360|empty flutter test --update-goldens …; INNER=0 = "अंदर" वाले नहीं)
+//   (ROW=dr_x,dr_y = सिर्फ़ ये पंक्तियाँ; सिर्फ़ एक हिस्सा: SHOTS=hi360|hi320|en360|en320|empty flutter test --update-goldens …; INNER=0 = "अंदर" वाले नहीं)
 // PNG: test/goldens/drawer/ (gitignored)
 // दौर 3: हर पन्ने का "अंदर" — मुख्य बटन / पहला टैब / पहला item दबाकर जो खुलता है: NN_<नाम>_अंदर*.png
 import 'dart:io';
@@ -82,11 +82,7 @@ const rows = <(String, String)>[
   ('dr_about', 'about'),
 ];
 
-/// English में भी खींचे जाने वाले पन्ने
-const enRows = {
-  'drawer_profile_head', 'dr_settings', 'dr_mistakes', 'dr_jobs', 'dr_hub', 'dr_shop', 'dr_papers', 'dr_elig', 'dr_jobinfo', 'dr_syllabus',
-  'dr_arcade', 'dr_ess', 'dr_ca', 'dr_challenges', 'dr_about', 'dr_master', 'dr_ai_teacher', 'dr_physical',
-};
+/// दौर 5 (समीक्षा 09): English (en360) में अब हर पंक्ति — पहले केवल 18 चुनी हुई थीं
 
 String fileBase(int i, String nameKey) {
   final raw = nameKey.startsWith('=') ? nameKey.substring(1) : const S('hi').t(nameKey);
@@ -256,12 +252,12 @@ void main() {
   });
   setUp(() => RecordingController.instance = RecordingController(port: FakeRecorderPort()));
 
-  for (final (set, lang, w, suffix) in [('hi360', 'hi', 360.0, ''), ('hi320', 'hi', 320.0, '_320'), ('en360', 'en', 360.0, '_en')]) {
-    if (!want(set)) continue;
+  for (final (set, lang, w, suffix) in [('hi360', 'hi', 360.0, ''), ('hi320', 'hi', 320.0, '_320'), ('en360', 'en', 360.0, '_en'), ('en320', 'en', 320.0, '_en_320')]) {
+    // en320 केवल माँगने पर (SHOTS=en320) — दौर 5 की जाँच: English 320 पर भी कुछ न कटे
+    if (set == 'en320' ? only?.split(',').contains(set) != true : !want(set)) continue;
     group(set, () {
       for (var i = 0; i < rows.length; i++) {
         final (key, nameKey) = rows[i];
-        if (lang == 'en' && !enRows.contains(key)) continue;
         final onlyRow = Platform.environment['ROW'];
         if (onlyRow != null && onlyRow.isNotEmpty && !onlyRow.split(',').contains(key)) continue;
         testWidgets('$set $key', (t) async {

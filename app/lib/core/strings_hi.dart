@@ -703,6 +703,7 @@ const Map<String, String> stringsHi = {
   'dr_mistakes_go': 'सुधारें',
   'mistake_diary': 'आपकी ग़लतियों की डायरी',
   'mistake_review': 'अपनी ग़लतियों की डायरी दोहराएँ',
+  'mk_page_title': 'ग़लतियों का अभ्यास',
   'weak_practice': 'कमज़ोर टॉपिक अभ्यास',
   'stars_rule': 'स्टार 1: नोट्स पढ़ें · स्टार 2: सारे वन-लाइनर · स्टार 3: क्विज़ में 80%+ — सारे टॉपिक खुले हैं।',
   'subject_quiz': 'विषय क्विज़',

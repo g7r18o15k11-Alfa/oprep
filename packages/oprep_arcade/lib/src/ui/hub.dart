@@ -444,27 +444,26 @@ class _ArcadeHomeState extends State<ArcadeHome> {
 
   Widget _filters() {
     String label(_Filter f) => s.t('f.${f.name}');
-    // समीक्षा 08: पंक्ति खिसकती है — दाएँ किनारे पर धुँधलापन, ताकि कटा chip "आगे और है" लगे, ग़लती नहीं
-    return SizedBox(
-      height: 54,
-      child: ShaderMask(
-        key: const ValueKey('arcade_filter_fade'),
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => const LinearGradient(colors: [Colors.white, Colors.white, Colors.transparent], stops: [0, .86, 1]).createShader(r),
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(14, 4, 40, 6),
-          children: [
-            for (final f in _Filter.values) ...[
-              if (f == _Filter.learning) Container(width: 1.5, height: 26, margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 9), color: AC.line),
-              Padding(
-                key: ValueKey('arcade_filter_${f.name}'),
-                padding: const EdgeInsets.only(right: 6),
-                child: OpChip(label: label(f), selected: _filter == f, onTap: () => setState(() => _filter = f)),
-              ),
-            ],
+    // समीक्षा 09: खिसकने वाली पट्टी में आख़िरी chip ("Reason…") कटा दिखता था — अब सारे chip मुड़कर
+    // दो पंक्तियों में (320 पर भी), कोई कटा नहीं। विषय पहले, फिर पतली लकीर के बाद "सीखने वाले / मज़ेदार"।
+    Widget chip(_Filter f) => OpChip(
+          key: ValueKey('arcade_filter_${f.name}'),
+          label: label(f),
+          selected: _filter == f,
+          onTap: () => setState(() => _filter = f),
+        );
+    return Padding(
+      key: const ValueKey('arcade_filters'),
+      padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
+      child: Wrap(
+        spacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final f in _Filter.values) ...[
+            if (f == _Filter.learning) Container(width: 1.5, height: 26, margin: const EdgeInsets.symmetric(horizontal: 2), color: AC.line),
+            chip(f),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -542,7 +541,8 @@ class _GameCard extends StatelessWidget {
                       const SizedBox(height: 5),
                       Text(
                         s.t('gd.${info.id}'),
-                        maxLines: 2,
+                        // समीक्षा 09: English 320 पर "learn → prac…" कटता था — 3 पंक्ति
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: tiny.copyWith(color: AC.muted),
                       ),

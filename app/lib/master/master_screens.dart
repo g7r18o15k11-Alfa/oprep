@@ -313,7 +313,11 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.subject.name(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-        Text(widget.exam.name(st.lang), style: small),
+        // समीक्षा 09: English में भी अध्याय/टॉपिक हिंदी में — वही "Hindi only" टैग
+        Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(widget.exam.name(st.lang), style: small),
+          const HindiOnlyTag(),
+        ]),
         const SizedBox(height: 10),
         if (bytes > 0)
           TonalBtn(

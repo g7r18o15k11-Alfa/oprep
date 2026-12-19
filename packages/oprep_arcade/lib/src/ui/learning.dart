@@ -175,9 +175,10 @@ class _NodeView extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Chip2(node.badge!, color: AC.lime),
               ),
+            // समीक्षा 09 (English): "Percent ↔ fractio…" कटता था — 3 पंक्ति तक, और ऊँचाई कम पड़े तो पूरा लेबल थोड़ा छोटा (नीचे FittedBox)
             Text(
               node.title,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: textOnRight ? TextAlign.left : TextAlign.right,
               style: body.copyWith(color: node.locked ? AC.faint : AC.text, fontWeight: FontWeight.w800, height: 1.2),
@@ -212,7 +213,10 @@ class _NodeView extends StatelessWidget {
             right: textOnRight ? null : width - x + d / 2 + 10,
             top: -6,
             bottom: -6,
-            child: Align(alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight, child: label),
+            child: Align(
+              alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight,
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight, child: label),
+            ),
           ),
         ],
       ),

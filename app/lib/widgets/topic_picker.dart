@@ -727,7 +727,9 @@ Future<void> showMcqStartSheet(BuildContext context, String exam, StudyPick pick
   final st = AppScope.read(context);
   final lvl = FinderSel.fromJson(st.studyFinder[exam]).lvl ?? pick.lvl;
   final p = StudyPick(subject: pick.subject, chapter: pick.chapter, topic: pick.topic, scope: pick.scope, tab: 2, lvl: null);
-  return startTest(context, () => mcqSpec(st, exam, p, pool: availableFor(p, null), level: lvl, pageTitle: pageTitle), tag: 'study_mcq');
+  // समीक्षा 09: हर पढ़ाई-रास्ते (AI टीचर, ख़ाली ग़लती-डायरी, टॉपिक) पर एक ही नाम — मेनू का "MCQ अभ्यास", पुराना "MCQ टेस्ट" नहीं
+  final title = pageTitle ?? st.s.t('t7_dr_mcq');
+  return startTest(context, () => mcqSpec(st, exam, p, pool: availableFor(p, null), level: lvl, pageTitle: title), tag: 'study_mcq');
 }
 
 /// "और विकल्प": प्रश्न किस तरह के (पुरानी शीट) — सिर्फ़ माँगने पर

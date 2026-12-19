@@ -120,14 +120,17 @@ class CaHeader extends StatelessWidget {
           const SizedBox(height: 2),
           Text(s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)}), style: small),
           const SizedBox(height: 6),
-          bundle.live
-              ? Tag(
-                  s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}),
-                  color: C.greenText,
-                  bg: C.greenBg,
-                  icon: Icons.cloud_done_rounded,
-                )
-              : Tag(s.t('feed_offline'), color: C.yellowText, bg: C.yellowBg, icon: Icons.cloud_off_rounded),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            bundle.live
+                ? Tag(
+                    s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}),
+                    color: C.greenText,
+                    bg: C.greenBg,
+                    icon: Icons.cloud_done_rounded,
+                  )
+                : Tag(s.t('feed_offline'), color: C.yellowText, bg: C.yellowBg, icon: Icons.cloud_off_rounded),
+            const HindiOnlyTag(),
+          ]),
         ],
       ),
     );

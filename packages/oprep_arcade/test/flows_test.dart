@@ -158,16 +158,12 @@ void main() {
       phone(t, size: const Size(360, 2200));
       final c = Calls();
       await show(t, hubWith(c));
-      final chips = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('arcade_filter_fun')), 120, scrollable: chips);
-      await t.pump(const Duration(seconds: 1)); // let the fling settle, or the tap only stops it
+      // समीक्षा 09: chips अब मुड़ते हैं (Wrap) — सब बिना खिसकाए दिखते हैं
       await t.tap(find.byKey(const ValueKey('arcade_filter_fun')));
       await t.pump();
       expect(card(ArcadeGames.mathGym, 'hi'), findsNothing);
       expect(card(ArcadeGames.mathDash, 'hi'), findsOneWidget);
       expect(card(ArcadeGames.monsterBattle, 'hi'), findsOneWidget);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('arcade_filter_hindi')), -120, scrollable: chips);
-      await t.pump(const Duration(seconds: 1));
       await t.tap(find.byKey(const ValueKey('arcade_filter_hindi')));
       await t.pump();
       expect(card(ArcadeGames.vocabBuilder, 'hi'), findsOneWidget);

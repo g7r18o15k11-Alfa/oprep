@@ -58,16 +58,17 @@ class _JobsScreenState extends State<JobsScreen> {
                     if (f?.updated != null) Text(s.f('jobs_updated', {'d': fmtD(f!.updated!)}), style: small),
                     if (f != null && !f.live) Tag(s.t('feed_offline'), color: C.yellowText, bg: C.yellowBg, icon: Icons.cloud_off_rounded),
                     if (f != null && f.live) Tag(s.f('feed_live', {'d': f.fetchedAt == null ? '' : fmtD(f.fetchedAt!)}), color: C.greenText, bg: C.greenBg, icon: Icons.cloud_done_rounded),
+                    const HindiOnlyTag(),
                   ],
                 ),
                 const SizedBox(height: 10),
                 // v0.3.3: Wrap — छोटी स्क्रीन/बड़े अक्षर पर दूसरा बटन नीचे आ जाए (पहले Row बाहर निकलती थी)
+                // समीक्षा 09: गोल गोली नहीं — ऐप के बाकी chip जैसा तिरछा (ChipX)
                 Wrap(
                   spacing: 8,
-                  runSpacing: 6,
                   children: [
-                    Choice(label: s.t('jobs_open_for_me'), selected: _onlyOpen, pill: true, onTap: () => setState(() => _onlyOpen = true)),
-                    Choice(label: s.f('jobs_all', {'n': all.length}), selected: !_onlyOpen, pill: true, onTap: () => setState(() => _onlyOpen = false)),
+                    ChipX(s.t('jobs_open_for_me'), key: const ValueKey('jobs_only_open'), selected: _onlyOpen, onTap: () => setState(() => _onlyOpen = true)),
+                    ChipX(s.f('jobs_all', {'n': all.length}), key: const ValueKey('jobs_all'), selected: !_onlyOpen, onTap: () => setState(() => _onlyOpen = false)),
                   ],
                 ),
                 const SizedBox(height: 6),

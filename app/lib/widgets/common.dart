@@ -152,6 +152,18 @@ class Tag extends StatelessWidget {
   }
 }
 
+/// समीक्षा 09: English चुनने पर भी सामग्री हिंदी में (करंट अफ़ेयर्स, नौकरी) — मास्टर बैंक वाला वही "Hindi only" टैग।
+/// हिंदी में कुछ नहीं दिखाता।
+class HindiOnlyTag extends StatelessWidget {
+  const HindiOnlyTag({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    if (st.lang != 'en') return const SizedBox.shrink();
+    return Tag(st.s.t('mb_hindi_only'), key: const ValueKey('hindi_only_tag'), color: C.notes, bg: C.tint(C.notes, .16), icon: Icons.translate_rounded);
+  }
+}
+
 class SoonTag extends StatelessWidget {
   const SoonTag({super.key});
   @override

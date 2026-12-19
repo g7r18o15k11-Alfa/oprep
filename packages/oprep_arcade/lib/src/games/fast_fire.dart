@@ -108,12 +108,15 @@ class _FastFireHomeState extends State<FastFireHome> {
                         children: [
                           Icon(icon, color: c, size: 28),
                           const SizedBox(height: 4),
-                          Text(
-                            s.t('ff.skin.${k.name}'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: small.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                          // समीक्षा 09: English 320 पर "Monster w…" कटता था — कटने की जगह थोड़ा छोटा होकर पूरा
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              s.t('ff.skin.${k.name}'),
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: small.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                            ),
                           ),
                         ],
                       ),
@@ -208,18 +211,16 @@ class _FastFireHomeState extends State<FastFireHome> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // समीक्षा 09 (English): "One-liners: Geography · भारत का भौ…" कटता था — 2 पंक्ति
                       Text(
                         d.title(env.lang),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: body.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      Text(
-                        [?d.subtitle(env.lang), if (_pad && !d.numeric) s.t('ff.options')].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tiny,
-                      ),
+                      // ख़ाली नीचे-पंक्ति नहीं (अकेला शीर्षक ऊपर चिपका दिखता था)
+                      for (final sub in [[?d.subtitle(env.lang), if (_pad && !d.numeric) s.t('ff.options')].where((e) => e.isNotEmpty).join(' · ')])
+                        if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: tiny),
                     ],
                   ),
                 ),

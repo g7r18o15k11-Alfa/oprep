@@ -315,12 +315,15 @@ class _Segmented extends StatelessWidget {
                   children: [
                     Icon(icons[i], size: 18, color: i == selected ? AC.bg : AC.muted),
                     const SizedBox(width: 6),
+                    // समीक्षा 09: 320 पर "English gramm…" कटता था — कटने की जगह थोड़ा छोटा होकर पूरा
                     Flexible(
-                      child: Text(
-                        labels[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: body.copyWith(color: i == selected ? AC.bg : AC.muted, fontWeight: FontWeight.w800),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          style: body.copyWith(color: i == selected ? AC.bg : AC.muted, fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ),
                   ],
