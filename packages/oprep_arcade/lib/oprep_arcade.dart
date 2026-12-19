@@ -34,6 +34,7 @@ export 'src/sentences/sentence_data.dart';
 export 'src/sentences/sentence_logic.dart';
 export 'src/strings.dart';
 export 'src/ui/count_stepper.dart';
+export 'src/ui/progress_hue.dart';
 export 'src/ui/hub.dart' show ArcadeHome, showArcadeNeedFallback;
 export 'src/ui/launcher.dart';
 export 'src/ui/theme.dart' show arcadeTheme;

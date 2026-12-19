@@ -152,8 +152,7 @@ class SubjectPrepRow extends StatelessWidget {
           RevealFillBar(
             id: 'sub_${cov.subject.id}',
             value: cov.fraction,
-            color: Color.lerp(color, Colors.black, .25)!,
-            color2: color,
+            graded: true,
             height: 11,
             delay: delay,
             leading: Row(children: [

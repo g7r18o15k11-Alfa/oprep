@@ -659,7 +659,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         ]),
         if (sc.scored && sc.maxTotal > 0) ...[
           const SizedBox(height: 10),
-          RevealFillBar(id: 'pet_marks', value: sc.total / sc.maxTotal, color: PX.orange, color2: PX.gold, segments: 10),
+          RevealFillBar(id: 'pet_marks', value: sc.total / sc.maxTotal, graded: true, segments: 10),
         ],
       ]),
     );
@@ -761,8 +761,7 @@ class _WeakRow extends StatelessWidget {
         id: id,
         value: value,
         delay: delay,
-        color: PX.hard,
-        color2: PX.medium,
+        graded: true,
         leading: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         label: (f) => Text(s.f('pg_correct_pct', {'p': (f * 100).round()}), style: numStyle(13, color: PX.medium)),
       );

@@ -145,6 +145,7 @@ class AppState extends ChangeNotifier {
       readFont = ReadFont.ids.contains(j['rfont']) ? j['rfont'] as String : ReadFont.ids.first;
       readTheme = ReadTheme.values.asNameMap()[j['rth']] ?? ReadTheme.dark;
       readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
+      noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
       streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;
       final pj = j['profile'];
       if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
@@ -225,6 +226,7 @@ class AppState extends ChangeNotifier {
         if (readFont != ReadFont.ids.first) 'rfont': readFont,
         if (readTheme != ReadTheme.dark) 'rth': readTheme.name,
         if (readDim > 0) 'rdim': readDim,
+        if (noteSource != 'alfa') 'nsrc': noteSource,
         if (streakCelebrated > 0) 'sc': streakCelebrated,
         'profile': profile.toJson(),
       };
@@ -284,6 +286,14 @@ class AppState extends ChangeNotifier {
   void setReadFont(String id) {
     if (!ReadFont.ids.contains(id) || id == readFont) return;
     readFont = id;
+    save();
+  }
+
+  /// v0.4 (निदेशक): नोट्स-पाठक में आख़िरी चुना स्रोत — 'alfa' (ALFA स्टडी नोट्स) | 'ncert' (NCERT नोट्स)
+  String noteSource = 'alfa';
+  void setNoteSource(String v) {
+    if (v != 'alfa' && v != 'ncert' || v == noteSource) return;
+    noteSource = v;
     save();
   }
 

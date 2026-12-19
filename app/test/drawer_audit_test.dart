@@ -106,18 +106,17 @@ void main() {
     }
   });
 
-  testWidgets('हिस्से खुलते-बंद होते हैं; पहले से "पढ़ाई का सामान" खुला; हालत याद रहती है', (t) async {
+  testWidgets('एक समय में एक हिस्सा: "पढ़ाई का सामान" पहले से खुला; दूसरा खोलो तो पहला बंद; हालत याद रहती है', (t) async {
     _phone(t);
     AppDrawer.resetSections();
     final st = await seeded(t);
     await _openMenu(t, st);
     expect(find.byKey(const ValueKey('dr_notes')), findsOneWidget);
     expect(find.byKey(const ValueKey('dr_jobs'), skipOffstage: false), findsNothing);
+    // "नौकरी" खोलो → "पढ़ाई का सामान" अपने-आप बंद
     await t.tap(find.byKey(const ValueKey('dr_sec_jobs')));
     await settle(t);
     expect(find.byKey(const ValueKey('dr_jobs')), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('dr_sec_material')));
-    await settle(t);
     expect(find.byKey(const ValueKey('dr_notes'), skipOffstage: false), findsNothing);
     expect(t.takeException(), isNull);
     // बंद करके फिर खोलें: वही हालत
@@ -127,6 +126,16 @@ void main() {
     await settle(t);
     expect(find.byKey(const ValueKey('dr_jobs')), findsOneWidget);
     expect(find.byKey(const ValueKey('dr_notes'), skipOffstage: false), findsNothing);
+    // "पढ़ाई का सामान" फिर खोलो → "नौकरी" बंद
+    await t.tap(find.byKey(const ValueKey('dr_sec_material')));
+    await settle(t);
+    expect(find.byKey(const ValueKey('dr_notes')), findsOneWidget);
+    expect(find.byKey(const ValueKey('dr_jobs'), skipOffstage: false), findsNothing);
+    // खुला हिस्सा दोबारा छूने पर बंद (कोई भी खुला न रहे, यह भी ठीक)
+    await t.tap(find.byKey(const ValueKey('dr_sec_material')));
+    await settle(t);
+    expect(find.byKey(const ValueKey('dr_notes'), skipOffstage: false), findsNothing);
+    expect(t.takeException(), isNull);
     AppDrawer.resetSections();
     await teardown(t);
   });

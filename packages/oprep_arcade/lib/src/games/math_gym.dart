@@ -612,7 +612,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
         children: [
           Text(s.t('gym.sayThen'), style: small.copyWith(color: c)),
           const SizedBox(height: 4),
-          Meter(value: _say / _facts.length, color: c, height: 6),
+          Meter(value: _say / _facts.length, color: c, height: 6, graded: true),
           const SizedBox(height: 10),
           Expanded(
             child: Panel(
@@ -1084,7 +1084,7 @@ class GymProgressPage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Meter(value: tp.levelsDone() / t.levels.length, color: c, height: 6),
+                      Meter(value: tp.levelsDone() / t.levels.length, color: c, height: 6, graded: true),
                       const SizedBox(height: 4),
                       Text(
                         played

@@ -15,6 +15,7 @@ import '../engine/paper.dart';
 import '../engine/progress.dart';
 import '../engine/shuffle.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show G, SlantBorder;
 import '../widgets/question_body.dart';
 import '../widgets/study_zone.dart';
 import 'game_practice.dart';
@@ -485,6 +486,14 @@ class TestScreenState extends State<TestScreen> {
             ),
             Expanded(
               child: ListView(key: const ValueKey('q_scroll'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 16), children: [
+                // v0.4 (निदेशक): नए बच्चे को साफ़ दिखे कि प्रश्न यहाँ है — बड़ी सुनहरी तिरछी पट्टी
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: QuestionBand(s.f('q_band', {'i': index + 1, 'n': qs.length}), key: const ValueKey('q_band')),
+                  ),
+                ),
                 if (spec.examMode) ExamQuestionTop(state: this),
                 if (!spec.examMode && !answered) _powerUps(context, q),
                 QuestionView(
@@ -1186,8 +1195,8 @@ class ReviewScreen extends StatelessWidget {
         itemBuilder: (context, k) {
           final i = idx[k];
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.f('q_no', {'n': i + 1}), style: numStyle(13, color: C.muted)),
-            const SizedBox(height: 6),
+            QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15),
+            const SizedBox(height: 8),
             if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],
             QuestionView(q: spec.questions[i], lang: st.mcqLangFor(spec.exam), selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
           ]);
@@ -1481,5 +1490,59 @@ class PaletteLegend extends StatelessWidget {
       item(2, 'pl_review'),
       item(3, 'pl_answered_review'),
     ]);
+  }
+}
+
+/// v0.4 (निदेशक): "प्रश्न 2 / 12" — सुनहरी तिरछी पट्टी, गहरे अक्षर। [live] हो तो सिर्फ़ इसी पर लगातार चमक
+/// (GfxScope.still में बंद) और हर नए प्रश्न पर एक बार ~300 ms प्रवेश (slide + scale)।
+class QuestionBand extends StatelessWidget {
+  const QuestionBand(this.text, {super.key, this.live = true, this.size = 18});
+  final String text;
+  final bool live;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    const shape = SlantBorder(slant: 12, both: false);
+    Widget band = Container(
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: const EdgeInsets.fromLTRB(10, 4, 24, 4),
+      decoration: const ShapeDecoration(
+        shape: shape,
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
+        shadows: [BoxShadow(color: Color(0x55FFB300), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.help_center_rounded, size: size + 1, color: G.onGold),
+        const SizedBox(width: 6),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(text, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w900, fontSize: size, color: G.onGold, height: 1.15)),
+          ),
+        ),
+      ]),
+    );
+    final still = GfxScope.still(context);
+    if (!live || still) return Semantics(header: true, child: band);
+    band = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .55, shape: shape, child: band);
+    return Semantics(
+      header: true,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(text),
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutBack,
+        child: band,
+        builder: (_, t, child) => Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(-18 * (1 - t), 0),
+            child: Transform.scale(scale: .82 + .18 * t, alignment: Alignment.centerLeft, child: child),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -546,7 +546,7 @@ class _McqRunnerState extends State<McqRunner> with SingleTickerProviderStateMix
                   },
                 )
               else
-                Meter(value: (_i + (answered ? 1 : 0)) / widget.items.length, color: widget.accent.withValues(alpha: 0.6), height: 8),
+                Meter(value: (_i + (answered ? 1 : 0)) / widget.items.length, color: widget.accent.withValues(alpha: 0.6), height: 8, graded: true),
               const SizedBox(height: 10),
               Expanded(
                 flex: 5,

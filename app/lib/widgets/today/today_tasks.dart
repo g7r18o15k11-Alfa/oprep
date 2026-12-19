@@ -4,6 +4,7 @@
 //   • ज़्यादा काम हों तो पहले 5, बाकी "और दिखाएँ" में; पूरे हुए काम एक तह में (दबाकर फिर कर सकते हैं)।
 //   • सिक्कों की हर संख्या CoinRules से गिनी जाती है — कोड में कोई अलग अंक नहीं।
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import '../../core/app_state.dart';
 import '../../core/coins.dart';
@@ -879,7 +880,7 @@ class TaskProgressBar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
-                    gradient: LinearGradient(colors: done ? const [Color(0xFF2E9E5B), C.easy] : const [C.goldDeep, C.gold, C.goldLight]),
+                    gradient: LinearGradient(colors: ProgressHue.gradient(done ? 1 : value)),
                   ),
                 ),
               ),

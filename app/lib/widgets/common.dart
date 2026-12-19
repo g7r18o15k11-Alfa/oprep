@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_state.dart';
@@ -202,14 +203,19 @@ class Ring extends StatelessWidget {
 }
 
 class Bar extends StatelessWidget {
-  const Bar({super.key, required this.value, this.color = C.lime, this.height = 7});
+  const Bar({super.key, required this.value, this.color, this.height = 7});
   final double value, height;
-  final Color color;
+
+  /// null = प्रगति के साथ रंग बदले (लाल→नारंगी→पीला→हरा→आसमानी)
+  final Color? color;
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(99),
-        child: LinearProgressIndicator(value: value.clamp(0, 1).toDouble(), minHeight: height, backgroundColor: C.line, color: color),
-      );
+  Widget build(BuildContext context) {
+    final v = value.clamp(0, 1).toDouble();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: LinearProgressIndicator(value: v, minHeight: height, backgroundColor: C.line, color: color ?? ProgressHue.at(v)),
+    );
+  }
 }
 
 class Stars extends StatelessWidget {

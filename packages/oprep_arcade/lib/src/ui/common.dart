@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'progress_hue.dart';
 import 'theme.dart';
 
 /// Big lime button (≥ 52 px).
@@ -327,8 +328,11 @@ class Chip2 extends StatelessWidget {
 
 /// Horizontal shrinking bar (timer / energy).
 class Meter extends StatelessWidget {
-  const Meter({super.key, required this.value, this.color = AC.lime, this.height = 10, this.bg = AC.line});
+  const Meter({super.key, required this.value, this.color = AC.lime, this.height = 10, this.bg = AC.line, this.graded = false});
   final double value;
+
+  /// true = प्रगति के साथ रंग बदले (लाल→नारंगी→पीला→हरा→आसमानी); [color] अनदेखा
+  final bool graded;
   final Color color;
   final double height;
   final Color bg;
@@ -346,7 +350,11 @@ class Meter extends StatelessWidget {
               widthFactor: value.clamp(0.0, 1.0),
               heightFactor: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height)),
+                decoration: BoxDecoration(
+                  color: graded ? null : color,
+                  gradient: graded ? LinearGradient(colors: ProgressHue.gradient(value)) : null,
+                  borderRadius: BorderRadius.circular(height),
+                ),
               ),
             ),
           ),
@@ -554,4 +562,147 @@ class GoldRibbon extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// v0.4 (निदेशक): "प्रश्न 2 / 12" की बड़ी सुनहरी तिरछी पट्टी — नए बच्चे को तुरंत दिखे कि प्रश्न यहाँ है।
+/// सुनहरा ढाल, गहरे अक्षर, दाईं ओर तिरछा किनारा; सिर्फ़ इसी पट्टी पर लगातार सुनहरी चमक (still = बंद)
+/// और हर नए प्रश्न पर एक बार ~300 ms का प्रवेश (slide + scale)।
+class QuestionBand extends StatefulWidget {
+  const QuestionBand(this.text, {super.key, this.still = false, this.size = 18, this.icon = Icons.help_center_rounded});
+  final String text;
+  final bool still;
+  final double size;
+  final IconData? icon;
+
+  static const ink = Color(0xFF1A1205);
+
+  @override
+  State<QuestionBand> createState() => _QuestionBandState();
+}
+
+class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMixin {
+  late final AnimationController _shine = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final AnimationController _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.still) {
+      _shine.stop();
+      _enter.value = 1;
+    } else {
+      if (!_shine.isAnimating) _shine.repeat();
+      _enter.forward(from: 0);
+    }
+  }
+
+  @override
+  void didUpdateWidget(QuestionBand old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text || old.still != widget.still) _sync();
+  }
+
+  @override
+  void dispose() {
+    _shine.dispose();
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final band = ClipPath(
+      clipper: const _SlantClip(),
+      child: CustomPaint(
+        foregroundPainter: widget.still ? null : _ShinePainter(_shine),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.fromLTRB(10, 4, 22, 4),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFE9A8), AC.gold, Color(0xFFC9962A)],
+              stops: [0, .55, 1],
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.icon != null) ...[Icon(widget.icon, size: widget.size + 1, color: QuestionBand.ink), const SizedBox(width: 5)],
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(widget.text, maxLines: 1, style: h3.copyWith(fontSize: widget.size, color: QuestionBand.ink, fontWeight: FontWeight.w900, height: 1.15)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      header: true,
+      child: AnimatedBuilder(
+        animation: _enter,
+        child: band,
+        builder: (_, child) {
+          final t = Curves.easeOutBack.transform(_enter.value);
+          return Opacity(
+            opacity: _enter.value.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset(-18 * (1 - t), 0),
+              child: Transform.scale(scale: 0.82 + 0.18 * t, alignment: Alignment.centerLeft, child: child),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SlantClip extends CustomClipper<Path> {
+  const _SlantClip();
+  @override
+  Path getClip(Size s) {
+    const cut = 12.0;
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(s.width, 0)
+      ..lineTo(s.width - cut, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> old) => false;
+}
+
+class _ShinePainter extends CustomPainter {
+  _ShinePainter(this.anim) : super(repaint: anim);
+  final Animation<double> anim;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // चमक पहले 60% समय में पार होती है, फिर थोड़ा विराम
+    final p = (anim.value / 0.6).clamp(0.0, 1.0);
+    if (p >= 1) return;
+    final w = size.height * 1.6;
+    final x = -w + (size.width + 2 * w) * p;
+    final rect = Rect.fromLTWH(x - w / 2, 0, w, size.height);
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.6), Colors.white.withValues(alpha: 0)],
+        transform: const GradientRotation(0.35),
+      ).createShader(rect);
+    canvas.drawRect(rect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShinePainter old) => false;
 }

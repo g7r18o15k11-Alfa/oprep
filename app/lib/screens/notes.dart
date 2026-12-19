@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
+import '../master/master_models.dart' show NoteRef;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
@@ -30,6 +32,87 @@ class NotesScreen extends StatefulWidget {
 
 class NotesScreenState extends State<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
+  late final Future<String?> _alfa = _note.then((n) => n?.md);
+
+  /// v0.4 (निदेशक): उसी टॉपिक के NCERT मास्टर-नोट्स — build.py ने पुराने पैक-टॉपिक का ALFA नोट
+  /// ('alfa-<परीक्षा>-<टॉपिक>') जिन मास्टर-टॉपिकों से जोड़ा, उन्हीं के 'ncert' स्लॉट। null = अभी पता नहीं।
+  List<NoteRef>? ncertRefs;
+  Future<String?>? _ncert;
+
+  /// इस बार दिख रहा स्रोत: 'alfa' | 'ncert'
+  String get source {
+    final st = AppScope.read(context);
+    final alfaOk = widget.topic.notes;
+    final ncertOk = (ncertRefs ?? const []).isNotEmpty;
+    if (st.noteSource == 'ncert' && (ncertOk || ncertRefs == null)) return 'ncert';
+    if (alfaOk) return 'alfa';
+    return 'ncert';
+  }
+
+  Future<void> _findNcert() async {
+    final st = AppScope.read(context);
+    final refs = <NoteRef>[];
+    try {
+      final tree = await st.master.tree();
+      final id = 'alfa-${widget.exam}-${widget.topic.id}';
+      for (final sj in tree.subjects) {
+        for (final c in sj.chapters) {
+          for (final tp in c.topics) {
+            if (!tp.notes.any((n) => n.kind == 'alfa' && n.id == id)) continue;
+            for (final n in tp.notes) {
+              if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    if (mounted) setState(() => ncertRefs = refs);
+  }
+
+  /// NCERT पाठ (कई मास्टर-टॉपिक हों तो क्रम से जुड़े); अंग्रेज़ी चुनी हो और प्रति हो तो वही
+  Future<String?> _loadNcert() async {
+    final st = AppScope.read(context);
+    final en = st.lang == 'en';
+    final parts = <String>[];
+    try {
+      for (final r in ncertRefs ?? const <NoteRef>[]) {
+        final n = await st.master.note(r);
+        final md = en && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn! : n.md;
+        parts.add(md.trim());
+      }
+    } catch (_) {
+      // बिना इंटरनेट/सर्वर न मिले — पन्ने पर "फिर कोशिश" + ALFA का रास्ता (कभी ख़ाली नहीं)
+      return null;
+    }
+    ncertEn = en && parts.isNotEmpty;
+    return parts.isEmpty ? null : parts.join('\n\n');
+  }
+
+  /// NCERT अंग्रेज़ी प्रति दिख रही है? (तब "नोट्स हिंदी में" टैग नहीं)
+  bool ncertEn = false;
+
+  void pickSource(String v) {
+    final st = AppScope.read(context);
+    final s = st.s;
+    if (v == 'ncert' && ncertRefs != null && ncertRefs!.isEmpty) {
+      toast(context, s.t('ns_no_ncert'));
+      return;
+    }
+    if (v == 'alfa' && !widget.topic.notes) {
+      toast(context, s.t('ns_no_alfa'));
+      return;
+    }
+    if (v == 'ncert' && _ncert == null) _ncert = _loadNcert();
+    final before = source;
+    st.setNoteSource(v);
+    if (source != before) {
+      setState(() {
+        words = 0;
+        scrolled = 0;
+      });
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    }
+  }
   final _scroll = ScrollController();
   Timer? _timer;
 
@@ -45,6 +128,7 @@ class NotesScreenState extends State<NotesScreen> {
     final st = AppScope.read(context);
     done = st.progress.readOn(st.today).contains('${widget.exam}|${widget.topic.id}');
     _scroll.addListener(_onScroll);
+    _findNcert();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (AppScope.read(context).tracker.counting) activeSec++;
@@ -113,6 +197,7 @@ class NotesScreenState extends State<NotesScreen> {
     final s = st.s;
     final t = widget.topic;
     final theme = st.readTheme;
+    final src = source;
     return Scaffold(
       backgroundColor: theme == ReadTheme.amoled ? Colors.black : G.bg,
       body: Stack(children: [
@@ -125,35 +210,57 @@ class NotesScreenState extends State<NotesScreen> {
               topic: '${widget.exam}|${t.id}',
               child: Column(children: [
                 TopicReaderHeader(exam: widget.exam, topic: t, tab: 0),
+                NoteSourceToggle(
+                  value: source,
+                  alfaOk: t.notes,
+                  ncertOk: ncertRefs?.isNotEmpty,
+                  onPick: pickSource,
+                ),
                 _Encourage(value: done ? 1 : scrolled, text: encouragement(s)),
                 Expanded(
                   child: ReaderSurface(
-                    child: FutureBuilder<Note?>(
-                      future: _note,
+                    child: FutureBuilder<String?>(
+                      key: ValueKey('notes_body_$src'),
+                      future: src == 'ncert' ? (ncertRefs == null ? null : (_ncert ??= _loadNcert())) : _alfa,
                       builder: (context, snap) {
+                        if (src == 'ncert' && ncertRefs == null) return const Loading();
                         if (snap.connectionState != ConnectionState.done) return const Loading();
-                        final note = snap.data;
-                        if (note == null) return Padding(padding: const EdgeInsets.all(20), child: EmptyState(illo: 'notes', text: s.t('notes_not_yet')));
+                        final md = snap.data;
+                        if (md == null || snap.hasError) {
+                          // कभी ख़ाली पन्ना नहीं: दूसरे स्रोत का रास्ता
+                          final other = src == 'ncert' ? t.notes : (ncertRefs ?? const []).isNotEmpty;
+                          return Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              EmptyState(illo: 'notes', text: s.t(src == 'ncert' ? 'ns_offline' : 'notes_not_yet')),
+                              if (src == 'ncert')
+                                TonalBtn(s.t('ns_retry'), key: const ValueKey('ns_retry'), color: C.notes, icon: Icons.refresh_rounded, onPressed: () => setState(() => _ncert = _loadNcert())),
+                              if (other)
+                                TonalBtn(s.t(src == 'ncert' ? 'ns_alfa' : 'ns_ncert'), color: src == 'ncert' ? C.gold : C.notes, icon: Icons.swap_horiz_rounded,
+                                    onPressed: () => pickSource(src == 'ncert' ? 'alfa' : 'ncert')),
+                            ]),
+                          );
+                        }
                         if (words == 0) {
-                          words = wordCount(note.md);
+                          words = wordCount(md);
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (!mounted) return;
                             setState(() {});
                             check();
                           });
                         }
-                        var blocks = parseMarkdown(note.md);
+                        var blocks = parseMarkdown(md);
                         // नोट्स का अपना शीर्षक (H1) — ऊपर सुनहरा टॉपिक-नाम उसकी जगह
                         if (blocks.isNotEmpty && blocks.first is MdHeading && (blocks.first as MdHeading).level == 1) blocks = blocks.sublist(1);
                         final header = <Widget>[
                           Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                            Tag(s.t('alfa_notes'), color: C.notes, bg: C.tint(C.notes, .18), icon: Icons.verified_rounded),
+                            Tag(s.t(src == 'ncert' ? 'ncert_notes' : 'alfa_notes'), color: C.notes, bg: C.tint(C.notes, .18), icon: Icons.verified_rounded),
                             Row(mainAxisSize: MainAxisSize.min, children: [
                               const Icon(Icons.schedule_rounded, size: 14, color: C.muted),
                               const SizedBox(width: 3),
                               Text(s.f('pk_about_min', {'m': (words / readWpm).ceil().clamp(1, 99)}), style: ts(12.5, c: C.muted)),
                             ]),
-                            if (st.lang == 'en') Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
+                            if (st.lang == 'en' && !(src == 'ncert' && ncertEn)) Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
                             const VoiceReplayButton('notes', intro: true, size: 28, minHeight: 40),
                           ]),
                           if (t.chapter.subject.id == 'current_affairs') ...[
@@ -225,9 +332,9 @@ class _Encourage extends StatelessWidget {
               widthFactor: value.clamp(0, 1).toDouble(),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [G.notes, G.green]),
+                  gradient: LinearGradient(colors: ProgressHue.gradient(value)),
                   borderRadius: BorderRadius.circular(3),
-                  boxShadow: [BoxShadow(color: G.green.withValues(alpha: .6), blurRadius: 5)],
+                  boxShadow: [BoxShadow(color: ProgressHue.at(value).withValues(alpha: .6), blurRadius: 5)],
                 ),
               ),
             ),
@@ -524,6 +631,82 @@ class _EndCard extends StatelessWidget {
           ],
         ]),
       ),
+    );
+  }
+}
+
+/// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
+/// चुना = चमकीला भरा (ALFA सुनहरा, NCERT हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
+class NoteSourceToggle extends StatelessWidget {
+  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick});
+  final String value;
+  final bool alfaOk;
+
+  /// null = अभी पता नहीं (जाँच चल रही)
+  final bool? ncertOk;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    Widget seg(String id, String label, List<Color> fill, Color ink, bool ok) {
+      final on = value == id;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          label: ok ? label : '$label · ${s.t('ns_na')}',
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: ValueKey('note_src_$id'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onPick(id),
+            child: SizedBox(
+              height: 44,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: double.infinity,
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: ShapeDecoration(
+                    shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Color(0xFF3A4677), width: 1.3)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: on ? fill : const [Color(0xFF1C2342), Color(0xFF151A33)],
+                    ),
+                  ),
+                  child: Opacity(
+                    opacity: on ? 1 : (ok ? .62 : .42),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: on ? ink : Colors.white)),
+                      ),
+                      if (!ok)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
+                        ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      key: const ValueKey('note_src_toggle'),
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 2),
+      child: Row(children: [
+        seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk),
+        const SizedBox(width: 8),
+        seg('ncert', s.t('ns_ncert'), const [Color(0xFF5BE38F), G.green, G.notes], const Color(0xFF032611), ncertOk ?? true),
+      ]),
     );
   }
 }

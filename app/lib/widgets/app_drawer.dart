@@ -50,7 +50,21 @@ class AppDrawer extends StatelessWidget {
   /// इस सत्र में कौन-से हिस्से खुले हैं (ऐप बंद होने तक याद; पहले से "पढ़ाई का सामान" और "सीखने वाले खेल")
   static final Set<String> _open = {'material', 'games.learn'};
   static bool isOpen(String id) => _open.contains(id);
-  static void setOpen(String id, bool v) => v ? _open.add(id) : _open.remove(id);
+
+  /// निदेशक (19 दिसं): एक समय में एक ही ड्रॉअर — नया खोलते ही उसी स्तर का पहला अपने-आप बंद
+  /// (ऊपरी हिस्से आपस में; "games.learn" जैसे उप-हिस्से अपने ही परिवार में)।
+  static final ValueNotifier<int> sections = ValueNotifier(0);
+  static String _parent(String id) => id.contains('.') ? id.substring(0, id.lastIndexOf('.')) : '';
+  static void setOpen(String id, bool v) {
+    if (v) {
+      final p = _parent(id);
+      _open.removeWhere((o) => o != id && _parent(o) == p);
+      _open.add(id);
+    } else {
+      _open.remove(id);
+    }
+    sections.value++;
+  }
 
   /// टेस्ट: सारे हिस्से खुले (हर पंक्ति ढूँढी जा सके)
   @visibleForTesting
@@ -412,11 +426,24 @@ class _Section extends StatefulWidget {
 }
 
 class _SectionState extends State<_Section> {
-  late bool open = AppDrawer.isOpen(widget.id);
-  void _toggle() => setState(() {
-        open = !open;
-        AppDrawer.setOpen(widget.id, open);
-      });
+  bool get open => AppDrawer.isOpen(widget.id);
+  void _toggle() => AppDrawer.setOpen(widget.id, !open);
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppDrawer.sections.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    AppDrawer.sections.removeListener(_changed);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.color;
@@ -494,7 +521,23 @@ class _SubGroup extends StatefulWidget {
 }
 
 class _SubGroupState extends State<_SubGroup> {
-  late bool open = AppDrawer.isOpen(widget.id);
+  bool get open => AppDrawer.isOpen(widget.id);
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppDrawer.sections.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    AppDrawer.sections.removeListener(_changed);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 3),
@@ -503,10 +546,7 @@ class _SubGroupState extends State<_SubGroup> {
             type: MaterialType.transparency,
             child: InkWell(
               key: ValueKey('dr_subsec_${widget.id}'),
-              onTap: () => setState(() {
-                open = !open;
-                AppDrawer.setOpen(widget.id, open);
-              }),
+              onTap: () => AppDrawer.setOpen(widget.id, !open),
               child: SizedBox(
                 height: 40,
                 child: Row(children: [

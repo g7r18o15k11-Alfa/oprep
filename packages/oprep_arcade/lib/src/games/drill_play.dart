@@ -1262,7 +1262,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final total = _run.roundSize;
     if (total <= 0 || _rocket) return null;
     final n = (_answered || _phase == _Phase.over ? _run.answered : _run.answered + 1).clamp(1, total);
-    return GoldRibbon(env.s.f('dq.n', {'a': n, 'b': total}), key: const ValueKey('dq_strip'), icon: Icons.help_center_rounded, size: 16);
+    // v0.4: बड़ी तिरछी सुनहरी पट्टी + सिर्फ़ इसी पर चमक; हर नए प्रश्न पर एक बार प्रवेश
+    return QuestionBand(env.s.f('dq.n', {'a': n, 'b': total}), key: const ValueKey('dq_strip'), still: _reduce || env.hooks.liteEffects);
   }
 
   /// Feedback line under the question (rule / explanation on a wrong answer; redemption shows the rule first).
@@ -1425,17 +1426,25 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final style = it.numericAnswer != null && len < 16
         ? numStyle(compact ? 28 : 38)
         : (len < 45
-              ? h1.copyWith(fontSize: compact ? 20 : 25, height: 1.4)
+              ? h1.copyWith(fontSize: compact ? 21 : 26, height: 1.38, fontWeight: FontWeight.w900)
               : len < 90
-              ? h1.copyWith(fontSize: compact ? 18 : 21, height: 1.4)
-              : h2.copyWith(height: 1.4));
+              ? h1.copyWith(fontSize: compact ? 18.5 : 22, height: 1.38, fontWeight: FontWeight.w900)
+              : h2.copyWith(fontSize: 18.5, height: 1.38, fontWeight: FontWeight.w900));
+    // v0.4 (निदेशक): प्रश्न-पैनल साफ़ दिखे — सुनहरा 1.5 px किनारा + ऊपर हल्की चमक
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
         color: AC.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-        border: Border(top: BorderSide(color: cfg.accent, width: 2)),
+        border: Border.all(color: AC.gold.withValues(alpha: 0.75), width: 1.5),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(AC.card, AC.gold, 0.10)!, AC.card],
+          stops: const [0, 0.35],
+        ),
+        boxShadow: [BoxShadow(color: AC.gold.withValues(alpha: 0.22), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, -3))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

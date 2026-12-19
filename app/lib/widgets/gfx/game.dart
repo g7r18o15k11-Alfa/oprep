@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import 'fx.dart';
 
@@ -359,7 +360,12 @@ class GameStrip extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
                   widthFactor: progress!.clamp(0, 1).toDouble(),
-                  child: DecoratedBox(decoration: BoxDecoration(color: k, boxShadow: [BoxShadow(color: k, blurRadius: 5)])),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: ProgressHue.gradient(progress!)),
+                      boxShadow: [BoxShadow(color: ProgressHue.at(progress!), blurRadius: 5)],
+                    ),
+                  ),
                 ),
               ),
             ),

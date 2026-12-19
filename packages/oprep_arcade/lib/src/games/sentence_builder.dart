@@ -650,7 +650,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
             builder: (_, _) => Meter(value: 1 - _clock.value, color: _clock.value < 0.7 ? _sbColor : AC.orange, height: 8),
           )
         else
-          Meter(value: _i / _items.length, color: _sbColor.withValues(alpha: 0.6), height: 8),
+          Meter(value: _i / _items.length, color: _sbColor.withValues(alpha: 0.6), height: 8, graded: true),
         const SizedBox(height: 8),
         if (_meaning && _fb != _Fb.correct)
           Padding(
