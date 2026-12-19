@@ -7,6 +7,25 @@ Version: one source — `pubspec.yaml` `version: 0.3.4+13` → `python3 -I ../to
 (`appVersionLabel`, shown in About and Settings; `test/arcade_integration_test.dart` fails if they drift).
 versionCodes: universal 13; `--split-per-abi` adds the ABI offset ×1000: armeabi-v7a 1013 · arm64-v8a 2013 · x86_64 4013.
 
+## दो संस्करण: Play और Direct (एक ही कोड)
+
+OPrep हमेशा दो रूपों में बनता है। कोई "OPrep बिल्ड" माँगे तो पहले तय करो कौन-सा।
+
+| | Play संस्करण | Direct संस्करण |
+|---|---|---|
+| किसके लिए | Google Play Store | सीधा APK (sideload) |
+| flavor | `oprep` | `direct` |
+| applicationId | `in.oprep.app` | `in.alfaacademy.oprep.direct` |
+| बिल्ड | `flutter build appbundle --release --flavor oprep` | `flutter build apk --release --flavor direct --dart-define=OPREP_UNLOCK_SECRET=…` |
+| भुगतान | Play Billing | UPI + अनलॉक-कोड (`lib/core/premium.dart`) |
+| signing | upload key, `android/key.properties` पूरा होना ज़रूरी | upload key; CI में Secrets अधूरे हों तो debug key से बनता है और बाँटने से पहले upload key से दोबारा sign होता है |
+
+- दोनों का नाम "OPrep", एक ही upload key, एक ही Firebase project; `google-services.json` में दोनों package होने चाहिए।
+- package अलग हैं, इसलिए दोनों एक फ़ोन में साथ-साथ इंस्टॉल होते हैं और एक का डेटा दूसरे में नहीं जाता।
+- संस्करण-नंबर (`pubspec.yaml`) दोनों में एक ही रहता है।
+- GitHub पर: Actions → "Build signed AAB/APK" (`.github/workflows/build-aab.yml`), inputs `flavor` और `kind`।
+- तीसरा flavor `constable` (`in.oprep.constable`) कोड में है, पर इन दो में नहीं गिना जाता।
+
 ## Build
 ```
 export PATH=/home/claude/flutter/bin:$PATH
