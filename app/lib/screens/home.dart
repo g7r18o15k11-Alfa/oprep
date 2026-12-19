@@ -676,14 +676,15 @@ class LevelUpCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(s.f('lvup_s', {'l': s.t('lv_${st.level.name}_short'), 'n': s.t('lv_${next.name}_short')}), style: small),
           const SizedBox(height: 10),
+          // गेम-रूप (19 दिसं 2026): तिरछे 42dp बटन — "बाद में" गहरा, "हाँ" सुनहरा
           Row(
             children: [
               Expanded(
-                child: PrimaryButton(label: s.t('lvup_later'), outline: true, compact: true, onPressed: st.dismissLevelPrompt),
+                child: GameBtn(key: const ValueKey('lvup_later'), label: s.t('lvup_later'), kind: GameBtnKind.dark, onTap: st.dismissLevelPrompt),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: PrimaryButton(label: s.f('lvup_yes', {'l': s.t('lv_${next.name}_short')}), compact: true, onPressed: () => st.setLevel(next)),
+                child: GameBtn(key: const ValueKey('lvup_yes'), label: s.f('lvup_yes', {'l': s.t('lv_${next.name}_short')}), onTap: () => st.setLevel(next)),
               ),
             ],
           ),

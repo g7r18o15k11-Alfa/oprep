@@ -598,7 +598,7 @@ class TodayMission extends StatelessWidget {
                 key: const ValueKey('home_mission_count'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                 decoration: ShapeDecoration(
-                  shape: const StadiumBorder(side: BorderSide(color: G.gold2, width: 1.2)),
+                  shape: const SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)),
                   color: G.deep(G.gold2, .25),
                 ),
                 child: Text(
@@ -627,7 +627,7 @@ class TodayMission extends StatelessWidget {
           children: [
             for (final (i, t) in mission.indexed)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 5),
                 child: _MissionStrip(n: i + 1, task: t, color: G.strip(i)),
               ),
           ],
@@ -663,8 +663,8 @@ class TodayMission extends StatelessWidget {
               label: fix.title,
               kind: GameBtnKind.danger,
               loop: true,
-              height: 50,
-              fontSize: 18,
+              height: 44,
+              fontSize: 16.5,
               onTap: fix.enabled ? fix.onTap : null,
               trailing: fix.rewardShort == null
                   ? null
@@ -688,7 +688,7 @@ class TodayMission extends StatelessWidget {
         // बाकी ख़ास काम (मॉक, छूटे मॉक, कमज़ोर टॉपिक, लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
         for (final t in extra)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 5),
             child: _MissionStrip(task: t, color: t.id == 'levelup' ? G.special1 : t.color),
           ),
       ],
@@ -716,7 +716,8 @@ class _MissionStrip extends StatelessWidget {
         sub: t.sub,
         done: t.done,
         progress: t.done ? 1 : t.fraction,
-        height: 48,
+        // 19 दिसं 2026 (निदेशक: कार्ड-ऊँचाई कम): 48 → 42dp — सात काम एक नज़र में
+        height: 42,
         onTap: t.enabled ? t.onTap : null,
         lead: n == null
             ? Icon(t.icon, size: 18, color: color)
@@ -750,18 +751,17 @@ class _AllDone extends StatelessWidget {
     return Container(
       key: const ValueKey('home_all_done'),
       margin: const EdgeInsets.fromLTRB(2, 2, 2, 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: C.tint(C.easy, .14),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Bx.edge(C.easy)),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      decoration: ShapeDecoration(
+        shape: ChamferShape(cut: 10, side: BorderSide(color: G.green.withValues(alpha: .7), width: 1.3)),
+        gradient: LinearGradient(colors: [G.deep(G.green, .35), const Color(0xFF0D1122)]),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.emoji_events_rounded, color: C.gold, size: 28),
+              const Icon(Icons.emoji_events_rounded, color: C.gold, size: 24),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(s.t('tk_all_t'), style: ts(16, w: FontWeight.w800, h: 1.25)),
@@ -771,10 +771,7 @@ class _AllDone extends StatelessWidget {
           const SizedBox(height: 4),
           Text(s.f('tk_all_s', {'n': CoinRules.missionAll}), style: small),
           const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TonalBtn(s.t('tk_all_btn'), color: C.notes, icon: Icons.menu_book_rounded, onPressed: () => HomeShell.goTab(context, 1)),
-          ),
+          GameBtn(label: s.t('tk_all_btn'), kind: GameBtnKind.accent, color: G.notes, icon: Icons.menu_book_rounded, height: 40, expand: false, onTap: () => HomeShell.goTab(context, 1)),
         ],
       ),
     );

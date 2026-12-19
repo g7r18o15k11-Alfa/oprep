@@ -6,7 +6,7 @@ import '../content/feeds.dart';
 import '../content/models.dart';
 import '../engine/builder.dart';
 import '../widgets/common.dart';
-import '../widgets/gfx/game.dart' show ChamferShape, G, SlantBorder;
+import '../widgets/gfx/game.dart' show ChamferShape, G, GameBtn, GameBtnKind, SlantBorder;
 import '../widgets/study_zone.dart';
 import 'oneliners.dart';
 import 'test_runner.dart';
@@ -38,15 +38,16 @@ class CurrentAffairsScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(s.t('ca_title')),
-          // गेम-रूप: Material टैब-पट्टी की जगह तिरछे खानों वाली segmented पट्टी (चुना = आसमानी भराव)
+          // गेम-रूप (19 दिसं 2026, निदेशक: "करंट अफ़ेयर्स अब भी पुराने मॉडल पर"): पतली तिरछी segmented पट्टी (40dp),
+          // एक ही पंक्ति में नाम + गिनती-बिल्ला; चुना = आसमानी भराव
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(58),
+            preferredSize: const Size.fromHeight(48),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: DecoratedBox(
-                decoration: const ShapeDecoration(color: Color(0xFF0D1122), shape: ChamferShape(cut: 8, side: BorderSide(color: G.line))),
+                decoration: const ShapeDecoration(color: Color(0xFF0D1122), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
                 child: Padding(
-                  padding: const EdgeInsets.all(3),
+                  padding: const EdgeInsets.all(2),
                   child: TabBar(
                     indicator: ShapeDecoration(
                       gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(C.ca, Colors.white, .15)!, C.ca]),
@@ -58,9 +59,9 @@ class CurrentAffairsScreen extends StatelessWidget {
                     overlayColor: const WidgetStatePropertyAll(Colors.transparent),
                     labelColor: const Color(0xFF04131C),
                     unselectedLabelColor: C.muted,
-                    labelPadding: EdgeInsets.zero,
-                    labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15),
-                    // v0.3.4: 320 dp पर "वन-लाइनर (78)" कटता था — नाम ऊपर, गिनती नीचे (दो पंक्ति, पूरा दिखे)
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5),
+                    unselectedLabelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14.5),
                     tabs: [
                       _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: b.cards.length),
                       _CaTab(key: const ValueKey('ca_tab_1'), label: s.t('ca_tab_ol_t'), n: p?.oneLiners.length ?? 0),
@@ -101,37 +102,58 @@ class CurrentAffairsScreen extends StatelessWidget {
   }
 }
 
-/// "PRAHAR अंक 11 · 16–22 नवंबर 2026" + स्रोत + ताज़गी
+/// "PRAHAR अंक 11 · 16–22 नवंबर 2026" + ताज़गी — एक पतली तिरछी पट्टी (गेम-रूप, 19 दिसं 2026): बाएँ आसमानी
+/// किनार, 📰, अंक का नाम एक पंक्ति में; नीचे छोटी पंक्ति में ☁ ऑनलाइन/ऑफ़लाइन (+ English में "Hindi only")।
 class CaHeader extends StatelessWidget {
   const CaHeader({super.key, required this.bundle});
   final CaBundle bundle;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
+    final st = AppScope.of(context);
+    final s = st.s;
     final i = bundle.issue;
-    // v0.3.6: अंक की जानकारी अपने डिब्बे में
-    return InfoBox(
-      tone: C.ca,
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('PRAHAR ${i.label}', style: h2.copyWith(color: C.ca)),
-          const SizedBox(height: 2),
-          Text(s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)}), style: small),
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 6, children: [
-            bundle.live
-                ? Tag(
-                    s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}),
-                    color: C.greenText,
-                    bg: C.greenBg,
-                    icon: Icons.cloud_done_rounded,
-                  )
-                : Tag(s.t('feed_offline'), color: C.yellowText, bg: C.yellowBg, icon: Icons.cloud_off_rounded),
-            const HindiOnlyTag(),
+    final live = bundle.live;
+    final status = live ? s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}) : s.t('feed_offline');
+    return Padding(
+      key: const ValueKey('ca_header'),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Semantics(
+        label: '${'PRAHAR ${i.label}'}, ${s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)})}',
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 46),
+          decoration: ShapeDecoration(
+            shape: const SlantBorder(slant: 9, both: false),
+            gradient: LinearGradient(colors: [G.deep(C.ca, .45), const Color(0xFF121730)], stops: const [0, .7]),
+          ),
+          child: Stack(children: [
+            Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: C.ca)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
+              child: Row(children: [
+                const Icon(Icons.newspaper_rounded, size: 22, color: C.ca),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text('PRAHAR ${i.label}', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.15)),
+                    ),
+                    const SizedBox(height: 1),
+                    Row(children: [
+                      Icon(live ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, size: 13, color: live ? C.greenText : C.yellowText),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(status, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: live ? C.greenText : C.yellowText, height: 1.15)),
+                      ),
+                    ]),
+                  ]),
+                ),
+                if (st.lang == 'en') ...[const SizedBox(width: 6), const HindiOnlyTag()],
+              ]),
+            ),
           ]),
-        ],
+        ),
       ),
     );
   }
@@ -161,12 +183,12 @@ class _CardsTabState extends State<_CardsTab> {
   Widget build(BuildContext context) {
     final list = widget.cards;
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       itemCount: list.length,
       itemBuilder: (context, i) {
         _seen(i);
         return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 8),
           child: CaCardView(card: list[i]),
         );
       },
@@ -189,7 +211,8 @@ bool caTagOk(String? chosen, String? tag, CaBundle b) {
   return tag == chosen;
 }
 
-/// "अपनी पसंद के विषय के करंट अफ़ेयर्स चुनें:" + dropdown (सभी विषय · बिहार (17) · …)
+/// विषय का ड्रॉप-डाउन (गेम-रूप): एक पतला तिरछा बटन "🏷 विषय: सभी विषय (50) ▾" — छूने पर सूची (सभी विषय · बिहार (17) · …)।
+/// कार्ड, वन-लाइनर और प्रश्न तीनों पर लगता है (याद रहता है)।
 class CaTagPicker extends StatelessWidget {
   const CaTagPicker({super.key, required this.bundle});
   final CaBundle bundle;
@@ -201,45 +224,53 @@ class CaTagPicker extends StatelessWidget {
     if (tags.isEmpty) return const SizedBox.shrink();
     final cur = tags.any((t) => t.$1 == st.caTag) ? st.caTag : null;
     final practiceTagged = caPracticeTagged(bundle);
-    return InfoBox(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(s.t('ca_pick_subject'), style: ts(14.5, w: FontWeight.w800, h: 1.3)),
-          const SizedBox(height: 6),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: C.card,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: C.ca.withValues(alpha: .6)),
+    TextStyle item(bool on) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: on ? C.ca : Colors.white, height: 1.15);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          label: s.t('ca_pick_subject'),
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.only(left: 10),
+            decoration: ShapeDecoration(
+              shape: SlantBorder(slant: 8, side: BorderSide(color: C.ca.withValues(alpha: .75), width: 1.2)),
+              gradient: LinearGradient(colors: [G.deep(C.ca, .25), G.s1]),
             ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String?>(
-                key: const ValueKey('ca_tag_dd'),
-                value: cur,
-                isExpanded: true,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                borderRadius: BorderRadius.circular(12),
-                dropdownColor: C.card,
-                iconEnabledColor: C.ca,
-                style: ts(15.5, w: FontWeight.w700),
-                items: [
-                  DropdownMenuItem<String?>(value: null, child: Text(s.f('ca_all_subjects', {'n': bundle.cards.length}))),
-                  for (final (t, n) in tags) DropdownMenuItem<String?>(value: t, child: Text('$t ($n)')),
-                ],
-                onChanged: st.setCaTag,
+            child: Row(children: [
+              const Icon(Icons.sell_rounded, size: 16, color: C.ca),
+              const SizedBox(width: 6),
+              Text('${s.t('aaj_ca_subject')}:', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13.5, color: C.muted, height: 1.1)),
+              const SizedBox(width: 4),
+              Expanded(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String?>(
+                    key: const ValueKey('ca_tag_dd'),
+                    value: cur,
+                    isExpanded: true,
+                    isDense: true,
+                    padding: const EdgeInsets.only(right: 6),
+                    dropdownColor: G.s1,
+                    iconEnabledColor: C.ca,
+                    icon: const Icon(Icons.arrow_drop_down_rounded, size: 26),
+                    style: item(false),
+                    items: [
+                      DropdownMenuItem<String?>(value: null, child: Text(s.f('ca_all_subjects', {'n': bundle.cards.length}), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      for (final (t, n) in tags) DropdownMenuItem<String?>(value: t, child: Text('$t ($n)', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    ],
+                    onChanged: st.setCaTag,
+                  ),
+                ),
               ),
-            ),
+            ]),
           ),
-          if (cur != null && !practiceTagged)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(s.t('ca_practice_untagged'), style: tiny),
-            ),
-        ],
-      ),
+        ),
+        if (cur != null && !practiceTagged)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(s.t('ca_practice_untagged'), style: tiny),
+          ),
+      ]),
     );
   }
 }
@@ -250,65 +281,81 @@ class CaCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    return Box(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
+    // गेम-रूप: कटे-कोने वाला कार्ड, बाएँ आसमानी पतली किनार; विषय = छोटा तिरछा टैग; पढ़ाई-क्षेत्र शांत (कोई चमक नहीं)
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        shape: ChamferShape(cut: 10, side: BorderSide(color: G.line, width: 1.1)),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+      ),
+      child: Stack(children: [
+        Positioned(left: 0, top: 12, bottom: 12, child: Container(width: 3, color: C.ca)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (card.tag.isNotEmpty) Tag(card.tag, color: C.ca, bg: C.caBg),
-              if (card.date != null) Text(card.date!, style: tiny),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (card.tag.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
+                      decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: C.ca.withValues(alpha: .18)),
+                      child: Text(card.tag, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: C.ca, height: 1.25)),
+                    ),
+                  if (card.date != null) Text(card.date!, style: tiny),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(card.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, height: 1.35)),
+              const SizedBox(height: 6),
+              for (final p in card.points)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, right: 8),
+                        child: Transform.rotate(angle: .785, child: Container(width: 5, height: 5, color: C.ca)),
+                      ),
+                      Expanded(child: Text(p, style: const TextStyle(fontSize: 15, height: 1.45))),
+                    ],
+                  ),
+                ),
+              if (card.gk.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                  decoration: ShapeDecoration(
+                    shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2.withValues(alpha: .35))),
+                    color: const Color(0xFF15130C),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Icon(Icons.lightbulb_rounded, size: 14, color: G.gold2),
+                        const SizedBox(width: 4),
+                        Text(s.t('ca_related_gk'), style: const TextStyle(fontSize: 13, color: G.gold1, fontWeight: FontWeight.w800)),
+                      ]),
+                      const SizedBox(height: 3),
+                      for (final g in card.gk)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text('• $g', style: const TextStyle(fontSize: 14, height: 1.4, color: C.muted)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 8),
-          Text(card.title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.4)),
-          const SizedBox(height: 8),
-          for (final p in card.points)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8, right: 8),
-                    child: Icon(Icons.circle, size: 5, color: C.ca),
-                  ),
-                  Expanded(child: Text(p, style: const TextStyle(fontSize: 15, height: 1.45))),
-                ],
-              ),
-            ),
-          if (card.gk.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: C.card2,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: C.line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s.t('ca_related_gk'),
-                    style: const TextStyle(fontSize: 13, color: C.gold, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 4),
-                  for (final g in card.gk)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: Text('• $g', style: const TextStyle(fontSize: 14, height: 1.4, color: C.muted)),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }
@@ -326,36 +373,57 @@ class _OneLinersTab extends StatelessWidget {
       for (final (i, (q, a)) in ol.indexed) OneLinerItem.ol(OneLiner('ca-${bundle.issue.id}-ol-$i', 'current_affairs', null, null, '$q → $a', null, 0)),
     ];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
       children: [
-        PrimaryButton(
+        GameBtn(
+          key: const ValueKey('ca_ol_go'),
           icon: Icons.bolt_rounded,
+          height: 44,
           label: s.f('ca_ol_start', {'n': ol.length}),
-          onPressed: () => Navigator.push(context, page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${s.t('oneliners')}', items: items))),
+          onTap: () => Navigator.push(context, page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${s.t('oneliners')}', items: items))),
         ),
-        const SizedBox(height: 14),
-        for (final (q, a) in ol.take(5))
+        const SizedBox(height: 10),
+        for (final (i, (q, a)) in ol.take(5).indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Box(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: '$q  '),
-                    TextSpan(
-                      text: a,
-                      style: const TextStyle(color: C.ca, fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-                style: const TextStyle(fontSize: 15.5, height: 1.45, fontWeight: FontWeight.w600),
-              ),
-            ),
+            padding: const EdgeInsets.only(bottom: 6),
+            child: CaLine(n: i + 1, q: q, a: a),
           ),
         if (ol.length > 5) Text(s.f('ca_more', {'n': ol.length - 5}), style: small, textAlign: TextAlign.center),
       ],
     );
   }
+}
+
+/// वन-लाइनर की एक पंक्ति: क्रमांक · प्रश्न · उत्तर (आसमानी, मोटा) — कटे-कोने वाला पतला डिब्बा
+class CaLine extends StatelessWidget {
+  const CaLine({super.key, required this.n, required this.q, required this.a});
+  final int n;
+  final String q, a;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const ShapeDecoration(
+          shape: ChamferShape(cut: 8, side: BorderSide(color: G.line)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: 20,
+              child: Text('$n', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 14, color: C.ca, height: 1.5)),
+            ),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '$q  '),
+                  TextSpan(text: a, style: const TextStyle(color: C.ca, fontWeight: FontWeight.w800)),
+                ]),
+                style: const TextStyle(fontSize: 15, height: 1.45, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ]),
+        ),
+      );
 }
 
 /// अभ्यास-सामग्री (वन-लाइनर/MCQ) पर विषय-टैग हैं? (v0.3.3: बंडल वाला अंक tools/content_pack/ca_tags.py से टैग होता है;
@@ -414,41 +482,60 @@ class _McqTab extends StatelessWidget {
     final n = bundle.practice?.mcq.length ?? 0;
     if (n == 0) return Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('ca_practice_none')));
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
       children: [
-        Box(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.quiz_rounded, color: C.ca, size: 30),
-              const SizedBox(height: 8),
-              Text(s.f('ca_mcq_t', {'n': n}), style: h2),
-              const SizedBox(height: 4),
-              Text(s.t('ca_mcq_s'), style: small),
-            ],
+        // पतला सूचना-डिब्बा: ❓ · "80 MCQ — इस सप्ताह की घटनाएँ" · छोटी पंक्ति
+        DecoratedBox(
+          key: const ValueKey('ca_mcq_info'),
+          decoration: ShapeDecoration(
+            shape: const ChamferShape(cut: 10, side: BorderSide(color: G.line)),
+            gradient: LinearGradient(colors: [G.deep(G.mcq, .40), const Color(0xFF0D1122)]),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Row(children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: const ShapeDecoration(shape: ChamferShape(cut: 7), color: G.mcq),
+                child: const Icon(Icons.quiz_rounded, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.f('ca_mcq_t', {'n': n}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.2)),
+                  const SizedBox(height: 2),
+                  Text(s.t('ca_mcq_s'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.3)),
+                ]),
+              ),
+            ]),
           ),
         ),
-        const SizedBox(height: 14),
-        PrimaryButton(icon: Icons.play_arrow_rounded, label: s.f('ca_quiz_n', {'n': min(20, n)}), onPressed: () => startCaQuiz(context, n: 20)),
         const SizedBox(height: 10),
-        PrimaryButton(outline: true, label: s.f('ca_quiz_all', {'n': n}), onPressed: () => startCaQuiz(context)),
+        GameBtn(key: const ValueKey('ca_quiz_20'), icon: Icons.play_arrow_rounded, height: 44, label: s.f('ca_quiz_n', {'n': min(20, n)}), onTap: () => startCaQuiz(context, n: 20)),
+        const SizedBox(height: 10),
+        GameBtn(key: const ValueKey('ca_quiz_all'), kind: GameBtnKind.dark, color: C.ca, height: 44, label: s.f('ca_quiz_all', {'n': n}), onTap: () => startCaQuiz(context)),
       ],
     );
   }
 }
 
-
-/// दो पंक्ति वाला टैब: नाम + (गिनती) — कोई अक्षर नहीं कटता
+/// एक पंक्ति वाला टैब: नाम + छोटा गिनती-बिल्ला (जगह कम हो तो पूरा टैब थोड़ा छोटा — कुछ नहीं कटता)
 class _CaTab extends StatelessWidget {
   const _CaTab({super.key, required this.label, required this.n});
   final String label;
   final int n;
   @override
   Widget build(BuildContext context) => Tab(
-        height: 46,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, height: 1.15))),
-          Text('($n)', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, height: 1.1)),
-        ]),
+        height: 38,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(label, maxLines: 1),
+            const SizedBox(width: 4),
+            Text('$n', maxLines: 1, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12, height: 1.1)),
+          ]),
+        ),
       );
 }
