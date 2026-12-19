@@ -136,31 +136,38 @@ class KitTile extends StatelessWidget {
     final decks = st.repo.essentialsIfLoaded(exam).decksOf(kit.id);
     final pct = kitPakka(decks, st.ess.state);
     final badge = kitBadge(decks, st.ess.state);
+    // छोटा डिब्बा (समीक्षा 06): नाम में "Essential Kit" दोहराया नहीं (शीर्ष पर है), "शुरुआत" बिल्ला सब पर एक-सा था
+    // इसलिए सिर्फ़ "पक्का/एडवांस" पर दिखे; फालतू ख़ाली ऊँचाई नहीं
+    final name = kit.name(st.lang).replaceAll(RegExp(r'\s*(Essential Kit|Essentials?)\s*$', caseSensitive: false), '').trim();
     return Box(
       key: ValueKey('kit_${kit.id}'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       onTap: () => Navigator.push(context, page(KitScreen(exam: exam, kitId: kit.id))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: C.kitBg, borderRadius: BorderRadius.circular(10)),
-            child: Icon(kitIcon(kit.id), color: C.kit, size: 22),
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: C.kitBg, borderRadius: BorderRadius.circular(9)),
+            child: Icon(kitIcon(kit.id), color: C.kit, size: 20),
           ),
-          const SizedBox(width: 6),
-          // 320 dp पर भी बिल्ला डिब्बे में (पहले 1.6 px बाहर)
-          Expanded(child: Align(alignment: Alignment.centerRight, child: FittedBox(fit: BoxFit.scaleDown, child: BadgeChip(badge: badge)))),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name.isEmpty ? kit.name(st.lang) : name,
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.2)),
+              Text(decks.length == 1 ? s.t('ess_deck1') : s.f('ess_decks', {'n': decks.length}), style: tiny),
+            ]),
+          ),
         ]),
-        const SizedBox(height: 8),
-        Text(kit.name(st.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.25)),
-        const SizedBox(height: 2),
-        Text(s.f('ess_decks', {'n': decks.length}), style: tiny),
+        if (badge != KitBadge.start) ...[const SizedBox(height: 6), FittedBox(fit: BoxFit.scaleDown, child: BadgeChip(badge: badge))],
         const Spacer(),
         const SizedBox(height: 8),
-        Bar(value: pct, height: 5),
-        const SizedBox(height: 4),
-        Text(s.f('ess_pct', {'p': (pct * 100).round()}), style: const TextStyle(fontSize: 12.5, color: C.kit, fontWeight: FontWeight.w700)),
+        Row(children: [
+          Expanded(child: Bar(value: pct, height: 5)),
+          const SizedBox(width: 8),
+          Text(s.f('ess_pct', {'p': (pct * 100).round()}), style: const TextStyle(fontSize: 12.5, color: C.kit, fontWeight: FontWeight.w700)),
+        ]),
       ]),
     );
   }

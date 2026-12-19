@@ -1,8 +1,9 @@
 // साइड पैनल की हर पंक्ति → उसका पन्ना/sheet/सूचना — screenshot (golden PNG), निदेशक-जाँच के लिए।
 // 360×640 + 320×640 हिंदी, कुछ English; लंबे पन्ने का नीचे वाला हिस्सा भी; ख़ाली/भरी हालत।
 // चलाएँ: flutter test --update-goldens test/drawer_pages_shots_test.dart
-//   (सिर्फ़ एक हिस्सा: SHOTS=hi360|hi320|en360|empty flutter test --update-goldens …)
+//   (ROW=dr_x,dr_y = सिर्फ़ ये पंक्तियाँ; सिर्फ़ एक हिस्सा: SHOTS=hi360|hi320|en360|empty flutter test --update-goldens …; INNER=0 = "अंदर" वाले नहीं)
 // PNG: test/goldens/drawer/ (gitignored)
+// दौर 3: हर पन्ने का "अंदर" — मुख्य बटन / पहला टैब / पहला item दबाकर जो खुलता है: NN_<नाम>_अंदर*.png
 import 'dart:io';
 import 'support/test_fonts.dart';
 
@@ -16,6 +17,7 @@ import 'package:oprep/screens/progress.dart' show ProgressTab;
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/app_drawer.dart';
 import 'package:oprep/widgets/common.dart' show navigatorKey;
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings;
 
 import 'screens_test.dart' show seeded, app, settle, teardown;
 
@@ -73,8 +75,6 @@ const rows = <(String, String)>[
   ('dr_hub', 'coin_hub_title'),
   ('dr_shop', 'dr_shop'),
   ('dr_video', 'dr_video'),
-  ('dr_profile', 'dr_profile'),
-  ('dr_change_exam', 'dr_change_exam'),
   ('dr_settings', 'dr_settings'),
   ('dr_privacy', 'dr_privacy'),
   ('dr_help', 'dr_help'),
@@ -84,7 +84,7 @@ const rows = <(String, String)>[
 
 /// English में भी खींचे जाने वाले पन्ने
 const enRows = {
-  'dr_settings', 'dr_profile', 'dr_mistakes', 'dr_jobs', 'dr_hub', 'dr_shop', 'dr_papers', 'dr_elig', 'dr_jobinfo', 'dr_syllabus',
+  'drawer_profile_head', 'dr_settings', 'dr_mistakes', 'dr_jobs', 'dr_hub', 'dr_shop', 'dr_papers', 'dr_elig', 'dr_jobinfo', 'dr_syllabus',
   'dr_arcade', 'dr_ess', 'dr_ca', 'dr_challenges', 'dr_about', 'dr_master', 'dr_ai_teacher', 'dr_physical',
 };
 
@@ -143,6 +143,80 @@ Future<void> openRow(WidgetTester t, AppState st, String key) async {
   await _wait(t);
 }
 
+Finder _k(String k) => find.byKey(ValueKey(k));
+Finder _kp(String p) => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith(p));
+Finder _path(String glyph) =>
+    find.descendant(of: find.byWidgetPredicate((w) => w.runtimeType.toString() == 'WindingPath'), matching: find.text(glyph));
+
+/// हर पन्ने का "अंदर": क्या दबाएँ (पहला मिलने वाला)
+final inner = <String, List<Finder Function(AppState st)>>{
+  'drawer_profile_head': [(_) => _k('privacy_note_compact')],
+  'drawer_exam': [(_) => _k('exam_sheet_all')],
+  'dr_ess': [(_) => _kp('kit_')],
+  'dr_master': [(_) => _kp('master_subject_')],
+  'dr_ca': [(_) => _kp('ca_tab_').at(1)],
+  'dr_papers': [(_) => _kp('paper_free_')],
+  'dr_mistakes': [(st) => find.text(st.s.t('qf_start'))],
+  'dr_jobs': [(_) => _kp('job_')],
+  'dr_jobinfo': [(_) => _kp('ji_sec_'), (_) => _k('ji_more')],
+  'dr_physical': [(_) => find.textContaining('BMI')],
+  'dr_syllabus': [(_) => _kp('sy_subj_')],
+  'dr_arcade': [(_) => _kp('arc_strip_')],
+  'dr_game_math_gym': [(st) => find.text(ArcadeStrings(st.lang).t('gym.track.add'))],
+  'dr_game_math_rain': [(_) => _path('1')],
+  'dr_game_word_rain': [(_) => _path('1')],
+  'dr_game_sentence_builder': [(st) => find.text(ArcadeStrings(st.lang).t('sb.learn'))],
+  'dr_game_vocab_builder': [(_) => find.textContaining('Synonyms')],
+  'dr_game_fast_fire': [(_) => find.textContaining('2–20')],
+  'dr_game_math_grid': [(st) => find.text(ArcadeStrings(st.lang).t('grid.size4'))],
+  'dr_challenges': [(_) => _k('ch_out_arcade')],
+  'dr_loot': [(_) => _k('lt_create')],
+  'dr_ai_teacher': [(_) => _k('ai_soon_mcq')],
+  'dr_hub': [(_) => _k('hub_powerups')],
+  'dr_shop': [(st) => find.text(st.lang == 'en' ? 'Power-ups' : 'पावर-अप'), (_) => find.textContaining('पावर')],
+  'dr_video': [(_) => _k('rs_who_name')],
+  'dr_settings': [(st) => find.text(st.s.t('my_level'))],
+};
+
+Future<void> _shootInner(WidgetTester t, AppState st, String key, String base, String suffix) async {
+  final picks = inner[key];
+  if (picks == null) return;
+  // "नीचे" वाले shot के बाद ऊपर लौटें (lazy सूची के पहले item फिर बनें) — पर जो नीचे ही है (प्रोफ़ाइल की निजता-पट्टी) वह पहले
+  if (!picks.any((p) => p(st).evaluate().isNotEmpty)) {
+    final top = _mainScroll(t);
+    if (top != null && top.position.pixels > 0) {
+      top.position.jumpTo(0);
+      await _wait(t, rounds: 1);
+    }
+  }
+  for (final pick in picks) {
+    final f = pick(st).hitTestable(at: Alignment.center);
+    var all = pick(st);
+    if (all.evaluate().isEmpty) continue;
+    if (f.evaluate().isEmpty) {
+      try {
+        final c = Scrollable.ensureVisible(t.element(all.first), alignment: .5);
+        await t.pump();
+        await c;
+        await _wait(t, rounds: 1);
+      } catch (_) {}
+    }
+    all = pick(st).hitTestable();
+    if (all.evaluate().isEmpty) continue;
+    await t.tap(all.first, warnIfMissed: false);
+    await _wait(t);
+    final gotIt = find.text(st.lang == 'en' ? 'Got it, start!' : 'समझ गया, शुरू करें!');
+    if (gotIt.evaluate().isNotEmpty) {
+      await t.tap(gotIt.first);
+      await _wait(t, rounds: 2);
+    }
+    await _shot(t, '${base}_अंदर$suffix');
+    return;
+  }
+  // ignore: avoid_print
+  print('अंदर: $key — दबाने लायक कुछ नहीं मिला (${[for (final p in picks) p(st).evaluate().length]})');
+}
+
 Future<void> shootRow(WidgetTester t, AppState st, int i, String key, String nameKey, String suffix) async {
   await openRow(t, st, key);
   final base = fileBase(i, nameKey);
@@ -162,6 +236,7 @@ Future<void> shootRow(WidgetTester t, AppState st, int i, String key, String nam
     await _wait(t, rounds: 2);
     await _shot(t, '${base}_नीचे$suffix');
   }
+  if (Platform.environment['INNER'] != '0') await _shootInner(t, st, key, base, suffix);
   final e = t.takeException();
   expect(e, isNull, reason: '$key: $e');
   navigatorKey.currentState?.popUntil((r) => r.isFirst);
@@ -187,6 +262,8 @@ void main() {
       for (var i = 0; i < rows.length; i++) {
         final (key, nameKey) = rows[i];
         if (lang == 'en' && !enRows.contains(key)) continue;
+        final onlyRow = Platform.environment['ROW'];
+        if (onlyRow != null && onlyRow.isNotEmpty && !onlyRow.split(',').contains(key)) continue;
         testWidgets('$set $key', (t) async {
           _phone(t, w);
           AppDrawer.openAll();

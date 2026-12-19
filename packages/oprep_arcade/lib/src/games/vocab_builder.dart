@@ -111,8 +111,6 @@ class _VbHomeState extends State<VbHome> {
             ),
           ),
           const SizedBox(height: 8),
-          if (!kVocabReviewed) Chip2(s.t('vb.unreviewed'), color: AC.yellow, icon: Icons.info_outline_rounded),
-          const SizedBox(height: 8),
           for (final t in tracks)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

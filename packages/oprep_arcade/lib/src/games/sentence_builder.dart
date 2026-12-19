@@ -129,9 +129,11 @@ class _SbHomeState extends State<SbHome> {
                     color: [_sbColor, AC.teal, AC.purple, AC.lime, AC.yellow, AC.orange, AC.pink, AC.red, AC.green, AC.gold][i],
                     glyph: '${i + 1}',
                     title: kGrammarTopics[i].title(env.lang),
+                    // नाम अंग्रेज़ी में (निदेशक), नीचे हिंदी अर्थ — कोष्ठक के उदाहरण बिना, ताकि कटे नहीं
+                    // (समीक्षा 06: "Present Simple" दो बार और "Modals (can / should / …" कटा था)
                     subtitle: env.lang == 'en'
                         ? s.f('sb.count', {'n': kGrammarTopics[i].sentences.length})
-                        : '${kGrammarTopics[i].titleEn} · ${s.f('sb.count', {'n': kGrammarTopics[i].sentences.length})}',
+                        : '${kGrammarTopics[i].titleHi.replaceAll(RegExp(r'\s*\(.*\)\s*'), '').trim()} · ${s.f('sb.count', {'n': kGrammarTopics[i].sentences.length})}',
                     stars: tp.starsAt(i),
                     locked: i > tp.unlocked,
                     current: i == _sel,

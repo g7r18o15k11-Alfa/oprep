@@ -62,6 +62,8 @@ flutter:
     - assets/feeds/
     # v0.3.1 चित्र (असली जैसा 3D ख़ज़ाना-बक्सा, निदेशक-स्वीकृत) — 384² WebP, कुल ~290 KB
     - assets/illustrations/
+    # AI टीचर का असली चेहरा (निदेशक-चुना, 128², ~39 KB) — अभी "जल्द खुलेगा" पन्ने पर
+    - assets/ai_teacher/
     - assets/info/
     # आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई आवाज़; tools/voice/) — दोनों ऐप-रूपों में, ~3.7 MB
     - assets/voice/hi/

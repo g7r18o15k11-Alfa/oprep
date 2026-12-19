@@ -58,7 +58,7 @@ const _items = [
   'dr_arcade', 'dr_game_math_gym', 'dr_game_math_rain', 'dr_game_word_rain', 'dr_game_sentence_builder', 'dr_game_vocab_builder',
   'dr_game_fast_fire', 'dr_game_mcq', 'dr_game_math_grid', 'dr_game_math_dash', 'dr_game_monster_battle', 'dr_challenges', 'dr_loot',
   'dr_ai_teacher', 'dr_hub', 'dr_shop', 'dr_video',
-  'dr_profile', 'dr_change_exam', 'dr_settings', 'dr_privacy', 'dr_help', 'dr_tour', 'dr_about',
+  'dr_settings', 'dr_privacy', 'dr_help', 'dr_tour', 'dr_about',
 ];
 
 void main() {

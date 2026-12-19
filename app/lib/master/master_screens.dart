@@ -145,14 +145,6 @@ class _HomeBody extends StatelessWidget {
             Tag(m.f('mb_n_facts', {'n': _fmt(exam.count('f'))})),
             if (exam.hindiOnly) Tag(m.t('mb_hindi_only'), color: C.notes, bg: C.tint(C.notes, .16)),
           ]),
-          const SizedBox(height: 8),
-          Text(
-              m.f('mb_lang_cov', {
-                'hi': _fmt(profile.lang['hi'] ?? 0),
-                'en': _fmt((profile.lang['en_only'] ?? 0) + (profile.lang['both'] ?? 0)),
-                'both': _fmt(profile.lang['both'] ?? 0),
-              }),
-              style: small),
           if (exam.id == 'agniveer') ...[const SizedBox(height: 6), Text(m.t('mb_pick_note_agni'), style: small)],
           if (exam.syllabus != null) ...[
             const SizedBox(height: 10),

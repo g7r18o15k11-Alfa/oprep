@@ -282,10 +282,8 @@ class AdviceCard extends StatelessWidget {
           else ...[
             CoinChip(price),
             if (!shop && KitPrices.trialAllFree) ...[const SizedBox(width: 6), Tag(s.t('adv_now_free'), color: C.greenText, bg: C.greenBg)],
-            // "बस 150 सिक्के और" पूरी बची जगह में (पहले Spacer से आधी जगह मिलती थी — 3 पंक्तियों में टूटता था)
-            if (shop && a.coinsShort > 0) ...[const SizedBox(width: 6), Expanded(child: Text(s.f('adv_short', {'n': a.coinsShort}), maxLines: 2, style: small))],
           ],
-          if (price != 0 && shop && a.coinsShort > 0) const SizedBox(width: 6) else const Spacer(),
+          const Spacer(),
           // कई सुझाव — इसलिए दूसरा बटन (tonal), नींबू-हरा नहीं (हर स्क्रीन पर एक ही मुख्य बटन)
           TonalBtn(s.t(shop ? 'adv_open_shop' : 'adv_view'),
               color: shop ? C.gold : C.kit,
@@ -293,6 +291,11 @@ class AdviceCard extends StatelessWidget {
               icon: Icons.arrow_forward_rounded,
               onPressed: () => shop ? Navigator.push(context, page(const ShopRoute())) : openEssentials(context, kit: a.kit!.name)),
         ]),
+        // "बस 150 सिक्के और" अपनी पंक्ति में (समीक्षा 06: बटन के बगल में दो पंक्तियों में टूटता था)
+        if (shop && price != 0 && a.coinsShort > 0) ...[
+          const SizedBox(height: 4),
+          Text(s.f('adv_short', {'n': a.coinsShort}), key: const ValueKey('adv_short'), style: small.copyWith(color: C.orange)),
+        ],
       ]),
     );
   }

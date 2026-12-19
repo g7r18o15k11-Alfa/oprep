@@ -143,10 +143,12 @@ class AppDrawer extends StatelessWidget {
             key: const ValueKey('dr_physical'), onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender))),
       _Item(Icons.list_alt_rounded, G.amber, s.t('c8_dr_syllabus'), key: const ValueKey('dr_syllabus'), onTap: () => go(const SyllabusScreen())),
     ];
-    // खेल: नाम साफ़ — "Math Gym — गणित जिम" (अंग्रेज़ी नाम मोटा + छोटा अर्थ)
-    final ag = ArcadeStrings('en');
+    // खेल का नाम = खेल के पन्ने का शीर्षक, हूबहू (समीक्षा 06: "गणित जिम"/"गणित-शाला" जैसे बेमेल नाम)।
+    // हिंदी में सिर्फ़ हिंदी नाम; English में नाम + छोटा अर्थ ("Math Gym — mental maths")
+    final ag = ArcadeStrings(st.lang == 'en' ? 'en' : 'hi');
+    final en = st.lang == 'en';
     Widget game(String id, IconData icon, Color color) => _Item(icon, color, ag.t('g.$id'),
-        key: ValueKey('dr_game_$id'), meaning: s.t('dr2_gs_$id'), onTap: () => run((c) => openArcadeGame(c, id)));
+        key: ValueKey('dr_game_$id'), meaning: en ? s.t('dr2_gs_$id') : null, onTap: () => run((c) => openArcadeGame(c, id)));
     final games = <Widget>[
       _Item(Icons.sports_esports_rounded, G.violet, s.t('dr_arcade'), key: const ValueKey('dr_arcade'), onTap: () => go(const ArcadeScreen())),
       _SubGroup(
@@ -161,7 +163,8 @@ class AppDrawer extends StatelessWidget {
           game(ArcadeGames.sentenceBuilder, Icons.short_text_rounded, G.ca),
           game(ArcadeGames.vocabBuilder, Icons.translate_rounded, G.amber),
           game(ArcadeGames.fastFire, Icons.bolt_rounded, G.special2),
-          _Item(Icons.water_drop_rounded, G.blue, 'Question Rain', key: const ValueKey('dr_game_mcq'), meaning: s.t('dr2_gs_mcq'), onTap: () => study(2)),
+          _Item(Icons.water_drop_rounded, G.blue, en ? 'Question Rain' : s.t('dr2_gs_mcq'),
+              key: const ValueKey('dr_game_mcq'), meaning: en ? s.t('dr2_gs_mcq') : null, onTap: () => study(2)),
         ],
       ),
       _SubGroup(
@@ -194,11 +197,7 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.shield_rounded, G.amber, s.t('dr_shop'), key: const ValueKey('dr_shop'), onTap: () => go(const ShopRoute())),
     ];
     final app = <Widget>[
-      _Item(Icons.badge_rounded, G.green, s.t('dr_profile'), key: const ValueKey('dr_profile'), onTap: () => go(const ProfileEditScreen())),
-      // सिपाही-ऐप: "अपनी परीक्षा बदलें" नहीं
-      if (!Flavor.isConstable)
-        _Item(Icons.shield_rounded, G.gold2, s.t('dr_change_exam'),
-            key: const ValueKey('dr_change_exam'), sub: st.examName(exam), onTap: () => run((c) => pickExam(c))),
+      // "मेरी प्रोफ़ाइल" और "परीक्षा बदलें" सिर्फ़ ऊपर (नाम-पट्टी और परीक्षा-बिल्ला) — नीचे दोहराई पंक्तियाँ हटीं (समीक्षा 06)
       _Item(Icons.settings_rounded, G.muted, s.t('dr_settings'), key: const ValueKey('dr_settings'), onTap: () => go(const SettingsScreen())),
       _Item(Icons.lock_rounded, G.muted, s.t('dr_privacy'),
           key: const ValueKey('dr_privacy'), onTap: () => run((c) => infoSheet(c, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s)))),
@@ -267,7 +266,7 @@ class AppDrawer extends StatelessWidget {
                 // AI टीचर — सीधी पट्टी (अभी "जल्द आ रहा है" पन्ना)
                 _Strip(
                   key: const ValueKey('dr_ai_teacher'),
-                  icon: Icons.smart_toy_rounded,
+                  icon: Icons.school_rounded,
                   title: s.t('dr2_ai'),
                   colors: const [G.special1, G.special2],
                   onTap: () => go(const AiTeacherScreen()),

@@ -209,7 +209,7 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const ValueKey('dr_settings')), 200, scrollable: drawerScroll);
     expect(find.byKey(const ValueKey('dr_change_exam'), skipOffstage: false), findsNothing);
     expect(find.text(s.t('dr_change_exam'), skipOffstage: false), findsNothing);
-    expect(find.byKey(const ValueKey('dr_profile')), findsOneWidget);
+    expect(find.byKey(const ValueKey('dr_profile'), skipOffstage: false), findsNothing); // प्रोफ़ाइल सिर्फ़ ऊपर नाम-पट्टी से
     await t.scrollUntilVisible(find.byKey(const ValueKey('drawer_exam')), -300, scrollable: drawerScroll);
     expect(find.descendant(of: find.byKey(const ValueKey('drawer_exam')), matching: find.text(s.t('exam_sipahi'))), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('drawer_exam')), matching: find.text(s.t('exam_change_hint'))), findsNothing);
@@ -239,7 +239,7 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('सेटिंग: "मेरी परीक्षाएँ" नहीं; परीक्षा-जानकारी में सिर्फ़ सिपाही; पहचान in.oprep.constable', (t) async {
+  testWidgets('सेटिंग: "मेरी परीक्षाएँ" नहीं; कोई परीक्षा-सूची नहीं (समीक्षा 06: सेटिंग से हटी); पहचान in.oprep.constable', (t) async {
     _phone(t, h: 3000);
     final st = await seeded(t);
     st.updateProfile(st.profile);
@@ -250,8 +250,7 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const ValueKey('settings_version')), 400, scrollable: list);
     await settle(t);
     expect(find.text(s.t('my_exams'), skipOffstage: false), findsNothing);
-    expect(find.text(st.examName('sipahi'), skipOffstage: false), findsOneWidget);
-    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer']) {
+    for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']) {
       expect(find.text(s.t('exam_$e'), skipOffstage: false), findsNothing, reason: e);
     }
     expect(find.textContaining('in.oprep.constable'), findsOneWidget);

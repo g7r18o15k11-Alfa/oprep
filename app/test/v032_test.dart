@@ -392,18 +392,19 @@ void main() {
       await tapKey(t, 'drawer_exam');
       await openAndPick('sipahi');
       await pumpN(t, 30);
-      // 4) मेनू की पंक्ति "अपनी परीक्षा बदलें"
+      // 4) नीचे की दोहराई पंक्तियाँ ("अपनी परीक्षा बदलें", "मेरी प्रोफ़ाइल") हटीं (समीक्षा 06) — ऊपर का बिल्ला ही रास्ता
       t.state<HomeShellState>(find.byType(HomeShell)).openMenu();
       await pumpN(t, 6);
       // मेनू खुला (ऊपर अब "ग़लतियाँ और सुधार" पंक्ति — पुराना "ग़लतियों की डायरी" शब्द नहीं)
       expect(find.byKey(const ValueKey('drawer_list')), findsOneWidget);
       final drawerScroll = find.descendant(of: find.byKey(const ValueKey('drawer_list')), matching: find.byType(Scrollable)).first;
       await t.scrollUntilVisible(find.text(s.t('dr_settings')), 200, scrollable: drawerScroll);
-      expect(find.text(s.t('dr_change_exam')), findsOneWidget);
-      expect(find.text(s.t('dr_profile')), findsOneWidget);
+      expect(find.text(s.t('dr_change_exam')), findsNothing);
+      expect(find.text(s.t('dr_profile')), findsNothing);
       expect(find.text(s.t('dr_lang')), findsNothing); // v0.3.6: भाषा हर टैब के हिं/EN और सेटिंग में
       expect(s.t('mistake_diary'), 'आपकी ग़लतियों की डायरी');
-      await tapKey(t, 'dr_change_exam');
+      await t.scrollUntilVisible(find.byKey(const ValueKey('drawer_exam')), -300, scrollable: drawerScroll);
+      await tapKey(t, 'drawer_exam');
       await openAndPick('daroga');
       expect(st.profile.exams.toSet(), {'sipahi', 'daroga', 'ntpc'});
       await teardown(t);

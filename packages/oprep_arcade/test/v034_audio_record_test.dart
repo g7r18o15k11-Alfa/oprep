@@ -228,7 +228,7 @@ void main() {
       await open(t, env);
       expect(find.text('2 + 3 = ?'), findsNothing, reason: 'waits for the intro');
       expect(seen?.gameId, ArcadeGames.fastFire);
-      expect(seen?.titleHi, 'फ़ास्ट-फ़ायर');
+      expect(seen?.titleHi, 'झटपट सवाल');
       gate.complete();
       await t.pump(const Duration(milliseconds: 100));
       expect(find.text('2 + 3 = ?'), findsOneWidget);

@@ -718,7 +718,7 @@ def eligibility_rules(exam: str, info: dict) -> list:
                         height={'M': {c: 169 for c in CATS}}, chest_m={c: 77 for c in CATS},
                         weight_min={'M': 50},
                         notes_hi=['10वीं में कुल 45% और हर विषय में 33% ज़रूरी — यह ऐप अंक नहीं जाँचता।', 'केवल अविवाहित पुरुष।',
-                                  'बिहार (Eastern Plains) की ऊँचाई 169 से.मी. — secondary स्रोत, बिहार ARO अधिसूचना से पुष्टि बाकी।'],
+                                  'बिहार (पूर्वी मैदानी क्षेत्र) की ऊँचाई 169 से.मी. — यह आँकड़ा दूसरे स्रोत से है; बिहार की सेना-भर्ती अधिसूचना से पुष्टि करें।'],
                         notes_en=['10th with 45% aggregate and 33% in each subject — the app does not check marks.', 'Unmarried men only.',
                                   'Bihar (Eastern Plains) height 169 cm — secondary source, not confirmed from a Bihar ARO notice.'],
                         sources=dict(education=E['education_gd']['source_url'], age=E['age']['source_url'], physical=bh['source_url']),

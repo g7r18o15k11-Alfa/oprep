@@ -199,7 +199,9 @@ class QFilterSheetState extends State<QFilterSheet> {
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             _TypeChip(label: s.t('qt_all'), n: c == null ? null : countFor(c), selected: f.types.isEmpty, onTap: () => setState(() => f = f.copyWith(types: {}))),
+            // शून्य वाले प्रकार छिपे (समीक्षा 06: धुँधले "· 0" भीड़ बढ़ाते थे) — चुना हुआ हो तो दिखे
             for (final t in qTypes)
+              if (c == null || countFor(c, types: {t}) > 0 || f.types.contains(t))
               _TypeChip(
                 key: ValueKey('qt_$t'),
                 label: s.t('qt_$t'),

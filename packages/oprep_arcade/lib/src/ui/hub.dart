@@ -414,7 +414,8 @@ class _ArcadeHomeState extends State<ArcadeHome> {
                     style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800, letterSpacing: 0.6),
                   ),
                   Text(done ? s.t('mission.done') : s.t('mission.title'), style: h3),
-                  Text(m.title(widget.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                  // कोष्ठक का अंग्रेज़ी अर्थ नहीं — 320 पर कटता था
+                  Text(m.title(widget.lang).replaceAll(RegExp(r'\s*\([^)]*\)'), ''), maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
                   Text(s.t('mission.rule'), style: tiny.copyWith(color: AC.lime)),
                 ],
               ),
@@ -545,16 +546,19 @@ class _GameCard extends StatelessWidget {
                     style: small.copyWith(color: statusColor, fontWeight: FontWeight.w800),
                   ),
                 ),
-                const SizedBox(width: 8),
-                const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
-                Flexible(
-                  child: Text(
-                    energyText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w700),
+                // ताले वाले खेल पर "मुफ़्त" नहीं — "सिल्वर पर खुलेगा · मुफ़्त" उलझाता था (समीक्षा 06)
+                if (gate.state != GateState.lockedLevel) ...[
+                  const SizedBox(width: 8),
+                  const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
+                  Flexible(
+                    child: Text(
+                      energyText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w700),
+                    ),
                   ),
-                ),
+                ],
                 const Spacer(),
                 if (info.isLearning && stars > 0) ...[
                   const Icon(Icons.star_rounded, size: 16, color: AC.gold),

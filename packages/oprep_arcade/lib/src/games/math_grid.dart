@@ -268,11 +268,34 @@ class _MathGridScreenState extends State<MathGridScreen> {
               child: Chip2(s.t('grid.suggest6'), color: AC.lime, icon: Icons.trending_up_rounded),
             ),
           const SizedBox(height: 16),
-          for (var i = 1; i <= 3; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('$i. ${s.t('how.math_grid.$i')}', style: small.copyWith(fontSize: 14, color: AC.text)),
-            ),
+          // नियम अपने डिब्बे में, पढ़ने लायक अक्षर (समीक्षा 06: बहुत छोटे अक्षर, आधा पन्ना ख़ाली)
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+            decoration: ShapeDecoration(color: AC.card, shape: ChamferShape(cut: 10, side: BorderSide(color: _gColor.withValues(alpha: .5)))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.lightbulb_rounded, size: 18, color: _gColor),
+                const SizedBox(width: 6),
+                Text(s.t('how.title'), style: h3.copyWith(color: _gColor)),
+              ]),
+              const SizedBox(height: 8),
+              for (var i = 1; i <= 3; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(color: _gColor.withValues(alpha: .18), shape: const ChamferShape(cut: 5)),
+                      child: Text('$i', style: small.copyWith(color: _gColor, fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(s.t('how.math_grid.$i'), style: body.copyWith(fontSize: 15.5, height: 1.35))),
+                  ]),
+                ),
+            ]),
+          ),
         ],
       ),
     );

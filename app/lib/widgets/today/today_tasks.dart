@@ -145,7 +145,8 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         tap = () => HomeShell.goTab(context, 2);
       case 'arcade':
         title = s.t('tk_arcade_t');
-        sub = s.f('tk_arcade_sub', {'g': arcadeMissionTask(st).title(st.lang)});
+        // कोष्ठक वाला अंग्रेज़ी अर्थ ("समानार्थी (Synonyms)") पट्टी में नहीं — वरना "…लेवल 1 · बि…" कटता था (समीक्षा 06)
+        sub = s.f('tk_arcade_sub', {'g': arcadeMissionTask(st).title(st.lang).replaceAll(RegExp(r'\s*\([^)]*\)'), '')});
         why = s.t('tk_arcade_why');
         action = s.t('tk_arcade_btn');
         reward = s.f('tk_coins', {'n': CoinRules.missionTask});

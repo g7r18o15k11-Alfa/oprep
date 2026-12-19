@@ -20,6 +20,8 @@ import '../integrations.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
 import '../widgets/top_banner.dart' show errorToast;
+import '../widgets/gfx/game.dart';
+import 'arcade.dart' show ArcadeScreen;
 import 'cloud_ui.dart' show AccountCard, levelRing;
 import 'game_practice.dart';
 import 'live_match.dart';
@@ -1042,10 +1044,49 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
       appBar: AppBar(title: Text(s.t('ch_title')), actions: const [VoiceReplayButton('live', intro: true), SizedBox(width: 8)]),
       body: !st.cloud.signedIn
           // बिना login: सिर्फ़ सूचना नहीं — वहीं से Google खाता जोड़ें (या "अभी उपलब्ध नहीं" साफ़ दिखे)
+          // समीक्षा 06: पहले दो सूचना-डिब्बे और ख़ाली पर्दा — अब क्या मिलेगा + आगे का असली रास्ता
+          // (Google से जुड़ें, या ऑनलाइन बंद हो तो साफ़ एक पंक्ति) + तब तक OP आर्केड
           ? ListView(key: const ValueKey('ch_need_login'), padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
-              EmptyNote(s.t('lv_need_login'), icon: Icons.sports_kabaddi_rounded),
+              GameCard(
+                border: G.special2,
+                pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.sports_kabaddi_rounded, color: G.special2, size: 26),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(s.t('ch_out_t'), style: ts(17, w: FontWeight.w800, c: C.text, h: 1.2))),
+                  ]),
+                  const SizedBox(height: 10),
+                  for (final k in ['ch_out_1', 'ch_out_2', 'ch_out_3'])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        const Icon(Icons.check_circle_rounded, size: 17, color: G.green),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(s.t(k), style: ts(14.5, c: C.text, h: 1.3))),
+                      ]),
+                    ),
+                ]),
+              ),
               const SizedBox(height: 10),
-              const AccountCard(compact: true),
+              if (st.cloud.available)
+                const AccountCard(compact: true)
+              else
+                Row(key: const ValueKey('ch_offline'), children: [
+                  const Icon(Icons.cloud_off_rounded, size: 18, color: C.muted),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(s.t('ch_out_off'), style: small)),
+                ]),
+              const SizedBox(height: 14),
+              GameBtn(
+                key: const ValueKey('ch_out_arcade'),
+                label: s.t('ch_out_arcade'),
+                icon: Icons.sports_esports_rounded,
+                kind: GameBtnKind.dark,
+                color: G.violet,
+                height: 44,
+                onTap: () => Navigator.pushReplacement(context, page(const ArcadeScreen())),
+              ),
             ])
           : ListenableBuilder(
               listenable: svc,

@@ -208,13 +208,18 @@ class VacancyChips extends StatelessWidget {
     final j = job;
     final hasAge = j.ageMin != null || j.ageMaxText != null || j.ageMax != null;
     final age = '${j.ageMin == null ? '' : fmtNum(j.ageMin!)}–${j.ageMaxText ?? (j.ageMax == null ? '' : fmtNum(j.ageMax!))}';
+    // "37–42" = अधिकतम आयु श्रेणी-अनुसार (अनारक्षित 37 … आरक्षित 42) — "18–37–42" समझ नहीं आता था (समीक्षा 06)
+    final rng = j.ageMaxText == null ? null : RegExp(r'^\s*(\d+)\s*[–-]\s*(\d+)\s*$').firstMatch(j.ageMaxText!);
+    final ageLabel = rng != null && j.ageMin != null
+        ? s.f('ga_vac_age_rng', {'a': fmtNum(j.ageMin!), 'b': rng.group(1)!, 'c': rng.group(2)!})
+        : s.f('ga_vac_age', {'a': age});
     return Wrap(
       spacing: 6,
       runSpacing: 5,
       children: [
         if (j.posts != null) _GameChip(s.f('jobs_posts', {'n': j.posts!}), G.green),
         if (j.qual != null) _GameChip(s.f('ga_vac_qual', {'q': j.qual!}), G.cyan),
-        if (hasAge) _GameChip(s.f('ga_vac_age', {'a': age}), G.amber),
+        if (hasAge) _GameChip(ageLabel, G.amber),
         ...extra,
       ],
     );

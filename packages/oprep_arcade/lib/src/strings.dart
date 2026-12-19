@@ -47,10 +47,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'hub.funInfo': ('सिर्फ़ मज़ेदार खेलों पर · सीखने वाले खेलों पर कोई सीमा नहीं', 'Fun games only · learning games have no limit'),
   'hub.capReached': ('आज का खेल-समय पूरा — चलिए पढ़ाई पर', "Today's play time is over — let's study"),
   'hub.footer1': ('खेल से सिक्के नहीं मिलते · मज़ेदार खेलों का समय पढ़ाई में नहीं गिना जाता', 'Games never give coins · fun-game time is not counted as study'),
-  'hub.footer2': (
-    'सीखने वाले खेल (गणित-शाला, वाक्य बनाओ, शब्द-भंडार) पढ़ाई में गिने जाते हैं',
-    'Learning games (Math Gym, Sentence Builder, Vocab Builder) count as study',
-  ),
+  'hub.footer2': ('"सीखने वाले" खेल पढ़ाई में गिने जाते हैं', '"Learning" games count as study'),
   'hub.pro': ('Pro: हर खेल बिना सिक्कों के · रोज़ 60 मिनट मज़ेदार खेल', 'Pro: every game without coins · 60 min of fun games a day'),
   'hub.trial': ('अभी सीमित समय के लिए सब मुफ़्त', 'Everything is free for a limited time'),
   'kind.learning': ('सीखने वाला', 'Learning'),
@@ -102,7 +99,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'g.monster_battle': ('योद्धा बनाम राक्षस', 'Warrior vs Monsters'),
   'g.word_rain': ('शब्द-बारिश', 'Word Rain'),
   'g.math_rain': ('गणित-बारिश', 'Math Rain'),
-  'g.fast_fire': ('फ़ास्ट-फ़ायर', 'Fast-Fire'),
+  'g.fast_fire': ('झटपट सवाल', 'Fast-Fire'),
   'gd.word_rain': (
     'गिरते शब्दों में से सही शब्द छुओ — English और हिंदी व्याकरण, बोलकर सुनाए वाक्य',
     'Tap the right falling word — English and Hindi grammar, sentences read aloud',

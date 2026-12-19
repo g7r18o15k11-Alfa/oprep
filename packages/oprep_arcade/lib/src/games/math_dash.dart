@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorAvatar;
+import 'package:oprep_style/oprep_style.dart' show ChamferShape;
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -296,6 +297,30 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
                   ),
                 ),
               if (_q != null) Positioned(left: 0, right: 0, bottom: 0, child: _questionPanel(_q!)),
+              // पहली बाधा से पहले नीचे का ख़ाली हिस्सा: छोटी याद-पट्टी (समीक्षा 06: नीचे आधा पर्दा ख़ाली)
+              if (_q == null && !_over && _bestStreak == 0 && _hearts == 3 && _w.dist < 40)
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 24,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                      decoration: ShapeDecoration(color: const Color(0xCC161B26), shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: .6)))),
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        for (var i = 1; i <= 3; i++)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: i < 3 ? 6 : 0),
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('$i.', style: body.copyWith(color: AC.orange, fontWeight: FontWeight.w800)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(s.t('how.math_dash.$i'), style: body.copyWith(fontSize: 15, height: 1.3))),
+                            ]),
+                          ),
+                      ]),
+                    ),
+                  ),
+                ),
               if (_paused)
                 Positioned.fill(
                   child: PauseOverlay(

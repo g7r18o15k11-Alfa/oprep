@@ -406,10 +406,31 @@ class _ExamTile extends StatelessWidget {
 /// TODO(firebase): Firebase (Google Cloud, भारत region asia-south1) जुड़ने पर 'privacy_firebase'
 /// वाला संदेश दिखाएँ — तब तक नहीं, क्योंकि अभी कोई server नहीं है।
 class PrivacyNote extends StatelessWidget {
-  const PrivacyNote({super.key});
+  const PrivacyNote({super.key, this.compact = false});
+
+  /// प्रोफ़ाइल पन्ना: एक पंक्ति + "पूरी बात पढ़ें" (समीक्षा 06: नीचे निजता का बहुत लंबा पाठ)
+  final bool compact;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    if (compact) {
+      return InfoBox(
+        key: const ValueKey('privacy_note_compact'),
+        tone: C.green,
+        onTap: () => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial')),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.lock_rounded, color: C.greenText, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t('ob_privacy_line'), style: ts(13.5, c: C.text, h: 1.35)),
+              const SizedBox(height: 2),
+              Text('${s.t('ob_privacy_more')} ›', style: ts(13, c: C.greenText, w: FontWeight.w800)),
+            ]),
+          ),
+        ]),
+      );
+    }
     return Box(
       color: C.greenBg,
       border: const Color(0xFF1F3A28),
@@ -989,7 +1010,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         const SizedBox(height: 12),
         ProfileForm(key: _form, profile: draft, showExams: !Flavor.isConstable, showDistrict: true),
         const SizedBox(height: 12),
-        const PrivacyNote(),
+        const PrivacyNote(compact: true),
       ]),
       bottomNavigationBar: SafeArea(
         child: Padding(

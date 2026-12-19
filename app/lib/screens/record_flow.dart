@@ -362,7 +362,8 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                       SwitchRow(key: const ValueKey('rs_name'), icon: Icons.alternate_email_rounded, color: C.ol, title: s.t('rs_strip'), sub: s.t('rs_strip_s'), value: p.strip, onChanged: (v) => setState(() => p.strip = v)),
                     if (showWho && (game || p.strip)) ...[
                       _sub(s.t('t7_rs_who'), icon: Icons.badge_rounded),
-                      Row(children: [
+                      // दोनों बटन बराबर (समीक्षा 06: एक दो पंक्ति, दूसरा एक)
+                      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Expanded(
                           child: _Choice(
                             key: const ValueKey('rs_who_user'),
@@ -382,7 +383,7 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                             onTap: () => setState(() => p.showRealName = true),
                           ),
                         ),
-                      ]),
+                      ])),
                       const SizedBox(height: 8),
                       InfoBox(
                         key: const ValueKey('rs_who_preview'),

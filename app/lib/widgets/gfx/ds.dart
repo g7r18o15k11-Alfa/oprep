@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import 'boxes.dart' show StripRow;
 import 'fx.dart';
-import 'game.dart' show ChamferShape, SlantBorder;
+import 'game.dart' show ChamferShape, G, SlantBorder;
 
 const _f = 'Mukta';
 TextStyle ts(double size, {FontWeight w = FontWeight.w600, Color c = C.text, double h = 1.3}) =>
@@ -701,8 +701,9 @@ class SwitchRow extends StatelessWidget {
                   value: value,
                   onChanged: onChanged,
                   activeThumbColor: C.bg,
-                  activeTrackColor: color,
-                  thumbIcon: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Icon(Icons.check_rounded, size: 14, color: color) : null),
+                  // "चालू" का एक ही रंग पूरे ऐप में (समीक्षा 06: संगीत बैंगनी, बाकी हरे-नीले) — चिह्न अपने रंग में
+                  activeTrackColor: G.green,
+                  thumbIcon: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? const Icon(Icons.check_rounded, size: 14, color: G.green) : null),
                 ),
               ]),
             ),

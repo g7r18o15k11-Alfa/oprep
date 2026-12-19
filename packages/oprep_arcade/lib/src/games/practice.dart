@@ -314,7 +314,8 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: [for (final l in const [null, 1, 2, 3]) _levelChip(l)],
+                    // शून्य वाले स्तर छिपे (समीक्षा 06) — चुना हुआ हो तो दिखे
+                    children: [for (final l in const [null, 1, 2, 3]) if (l == null || _countAt(l) > 0 || _level == l) _levelChip(l)],
                   ),
                 ],
               ),

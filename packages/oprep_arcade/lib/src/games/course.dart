@@ -233,8 +233,6 @@ class CourseHomeState extends State<CourseHome> {
   Widget build(BuildContext context) {
     final s = env.s;
     final c = _course;
-    // English grammar game: map labels in English (director, v0.3.2)
-    final cs = c.content == 'en' ? const ArcadeStrings('en') : s;
     final tp = env.progress.peek(c.trackId) ?? TrackProgress();
     var current = c.levels.indexWhere((l) => tp.starsAt(c.levels.indexOf(l)) == 0);
     if (current < 0) current = c.levels.length - 1;
@@ -257,19 +255,7 @@ class CourseHomeState extends State<CourseHome> {
                 onSelect: (i) => setState(() => widget.courses.length > 1 ? _tab = i : _pad = i == 1),
               ),
             ),
-          if (!c.reviewed)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
-              child: Row(
-                children: [
-                  const Icon(Icons.rate_review_rounded, size: 14, color: AC.faint),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(s.t('wr.unreviewed'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tiny),
-                  ),
-                ],
-              ),
-            ),
+          // "जाँच बाकी" अंदर की टिप्पणी है — छात्र को नहीं दिखती (समीक्षा 06); झंडा `reviewed` सिर्फ़ हमारे लिए
           Expanded(
             child: WindingPath(
               rowHeight: 86,
@@ -281,11 +267,12 @@ class CourseHomeState extends State<CourseHome> {
                         : c.levels[i].builder
                         ? AC.teal
                         : colors[i % colors.length],
-                    glyph: c.levels[i].mixed ? cs.t('wr.mixGlyph') : '${i + 1}',
+                    glyph: c.levels[i].mixed ? s.t('wr.mixGlyph') : '${i + 1}',
                     title: c.levels[i].lesson.title(env.lang),
                     subtitle: [
-                      if (c.levels[i].mixed) cs.t('wr.mixed'),
-                      if (c.levels[i].builder) cs.t('wb.level'),
+                      // नीचे की छोटी पंक्ति ऐप की भाषा में (हिंदी में "Word order"/"Mixed" नहीं)
+                      if (c.levels[i].mixed) s.t('wr.mixed'),
+                      if (c.levels[i].builder) s.t('wb.level'),
                       if (c.levels[i].items != null) s.f('wr.items', {'n': c.levels[i].items}),
                       if (_pad && !c.levels[i].numeric) s.t('ff.options'),
                     ].join(' · '),
@@ -495,7 +482,8 @@ class CourseLessonPageState extends State<CourseLessonPage> {
             children: [
               const Icon(Icons.water_drop_rounded, color: AC.blue, size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text(s.t('how.word_rain.2'), style: small)),
+              // गणित-बारिश में "वाक्य/शब्द" वाली पंक्ति नहीं (content null = गणित)
+              Expanded(child: Text(s.t(course.content == null ? 'how.math_rain.2' : 'how.word_rain.2'), style: small)),
             ],
           ),
           const SizedBox(height: 6),

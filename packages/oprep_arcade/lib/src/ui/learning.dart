@@ -182,12 +182,16 @@ class _NodeView extends StatelessWidget {
               textAlign: textOnRight ? TextAlign.left : TextAlign.right,
               style: body.copyWith(color: node.locked ? AC.faint : AC.text, fontWeight: FontWeight.w800, height: 1.2),
             ),
+            // छोटा फ़ोन (320): कटने ("… 20 वा…") की जगह थोड़ा छोटा होकर पूरा दिखे
             if (node.subtitle != null)
-              Text(
-                node.subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tiny.copyWith(color: node.locked ? AC.faint : AC.muted),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight,
+                child: Text(
+                  node.subtitle!,
+                  maxLines: 1,
+                  style: tiny.copyWith(color: node.locked ? AC.faint : AC.muted),
+                ),
               ),
             if (node.maxStars > 0 && !node.locked) StarRow(node.stars, size: 15, max: node.maxStars),
           ],

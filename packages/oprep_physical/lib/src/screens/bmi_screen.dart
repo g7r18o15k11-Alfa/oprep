@@ -281,9 +281,9 @@ class _BmiScreenState extends State<BmiScreen> {
                   Text(s.t(r.groupKey), style: pBody.copyWith(fontSize: 15)),
                   Text(
                     [
-                      if (r.heightCm != null) '${s.t('std_height')} ${_fmt(r.heightCm)} cm',
-                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmt(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmt(r.chestExpandedCm)}' : ''} cm',
-                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmt(r.minWeightKg)} kg',
+                      if (r.heightCm != null) '${s.t('std_height')} ${_fmt(r.heightCm)} ${s.t('u_cm')}',
+                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmt(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmt(r.chestExpandedCm)}' : ''} ${s.t('u_cm')}',
+                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmt(r.minWeightKg)} ${s.t('u_kg')}',
                     ].join(' · '),
                     style: pSmall,
                   ),
@@ -295,7 +295,9 @@ class _BmiScreenState extends State<BmiScreen> {
         const SizedBox(height: 4),
         for (final k in std.noteKeys) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(k), style: pSmall)),
         const SizedBox(height: 4),
-        Text('${s.t('source')}: ${std.source}', style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
+        // पूरा लंबा पता नहीं — सिर्फ़ साइट का नाम (समीक्षा दौर 3)
+        Text('${s.t('source')}: ${Uri.tryParse(std.source)?.host.isNotEmpty == true ? Uri.parse(std.source).host : std.source}',
+            style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
       ]),
     );
   }

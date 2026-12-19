@@ -2,15 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/version.dart';
 
-import '../core/app_state.dart';
 import '../core/flavor.dart';
-import '../integrations.dart';
 import 'cloud_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import 'about.dart';
-import 'eligibility.dart';
-import 'exam_info.dart';
 import 'onboarding.dart';
 import 'qfilter_sheet.dart';
 import 'record_flow.dart' show startAppRecording;
@@ -154,13 +150,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ]),
         ),
-        SectionTitle(s.t('exam_info')),
-        for (final e in appExams)
-          row(Icons.article_rounded, st.examName(e), onTap: () => Navigator.push(context, page(ExamInfoScreen(exam: e)))),
-        row(Icons.verified_rounded, s.t('elig_title'), onTap: () => Navigator.push(context, page(const EligibilityScreen()))),
-        row(Icons.directions_run_rounded, s.t('physical_title'),
-            onTap: () => Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender))),
-            trailing: Integrations.physicalReady ? null : const SoonTag()),
+        // परीक्षा-जानकारी, योग्यता-जाँच, फ़िज़िकल — ये सेटिंग नहीं; साइड पैनल ("नौकरी" समूह) में पहले से हैं (समीक्षा 06)
         SectionTitle(s.t('app')),
         row(Icons.info_rounded, s.t('about'), onTap: () => Navigator.push(context, page(const AboutScreen()))),
         // पूरी सूची sheet में — यहाँ एक छोटी पंक्ति (पहले पूरा लंबा पाठ सेटिंग में ही भरा था)
