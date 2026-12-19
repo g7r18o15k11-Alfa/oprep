@@ -229,7 +229,7 @@ class NotesScreenState extends State<NotesScreen> {
                   ncertOk: ncertRefs?.isNotEmpty,
                   onPick: pickSource,
                 ),
-                _Encourage(value: done ? 1 : scrolled, text: encouragement(s)),
+                _Encourage(value: done ? 1 : scrolled, text: encouragement(s), trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40)),
                 Expanded(
                   child: ReaderSurface(
                     child: FutureBuilder<String?>(
@@ -265,31 +265,21 @@ class NotesScreenState extends State<NotesScreen> {
                         var blocks = parseMarkdown(md);
                         // नोट्स का अपना शीर्षक (H1) — ऊपर सुनहरा टॉपिक-नाम उसकी जगह
                         if (blocks.isNotEmpty && blocks.first is MdHeading && (blocks.first as MdHeading).level == 1) blocks = blocks.sublist(1);
+                        // उसके ठीक नीचे वाली तिरछी अंग्रेज़ी उप-पंक्ति ("*Blood & Heart*") भी — नाम ऊपर की पट्टी में है, और हिंदी में अंग्रेज़ी उप-शीर्षक नहीं
+                        if (blocks.isNotEmpty && blocks.first is MdPara && RegExp(r'^\*[^*]+\*$').hasMatch((blocks.first as MdPara).text.trim())) blocks = blocks.sublist(1);
+                        // समीक्षा 06 (#2): ऊपर की जगह कम — टॉपिक-नाम ऊपर की पट्टी में और स्रोत ALFA/NCERT बटन में पहले से है,
+                        // "~10 मिनट" हौसला-पट्टी में; इसलिए पन्ने में इन्हें दोहराया नहीं जाता। बचा केवल ज़रूरी सूचना-डिब्बा।
                         final header = <Widget>[
-                          Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                            Tag(s.t(src == 'ncert' ? 'ncert_notes' : 'alfa_notes'), color: C.notes, bg: C.tint(C.notes, .18), icon: Icons.verified_rounded),
-                            Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(Icons.schedule_rounded, size: 14, color: C.muted),
-                              const SizedBox(width: 3),
-                              Text(s.f('pk_about_min', {'m': (words / readWpm).ceil().clamp(1, 99)}), style: ts(12.5, c: C.muted)),
-                            ]),
-                            if (st.lang == 'en' && !(src == 'ncert' && ncertEn)) Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
-                            Builder(builder: (c) => PagedReader.measuring(c) ? const SizedBox(width: 40, height: 40) : const VoiceReplayButton('notes', intro: true, size: 28, minHeight: 40)),
-                          ]),
+                          if (st.lang == 'en' && !(src == 'ncert' && ncertEn))
+                            Align(alignment: Alignment.centerLeft, child: Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded)),
                           if (t.chapter.subject.id == 'current_affairs') ...[
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 6),
                             EmptyNote(s.t('ca_note'), icon: Icons.update_rounded),
                           ],
-                          const SizedBox(height: 6),
-                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Padding(padding: EdgeInsets.only(top: 4), child: HudBracket(height: 24)),
-                            const SizedBox(width: 6),
-                            Expanded(child: Text(t.name(st.lang), style: ts(23, w: FontWeight.w800, c: C.gold, h: 1.25))),
-                          ]),
                         ];
                         // अनुच्छेदों के डिब्बे नहीं — बड़े हिस्सों (शीर्षक) के बीच पतली सुनहरी रेखा; "याद रखें" जैसे बक्से वैसे ही।
                         // पन्नों में: रेखा अपने शीर्षक के साथ एक ही हिस्सा, और शीर्षक पन्ने के आख़िर में अकेला नहीं छूटता।
-                        final items = <Widget>[Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
+                        final items = <Widget>[if (header.isNotEmpty) Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
                         final keep = <int>{};
                         for (final (i, b) in blocks.indexed) {
                           final view = MdBlockView(b, tableHint: s.t('table_swipe'));
@@ -342,9 +332,10 @@ class NotesScreenState extends State<NotesScreen> {
 
 /// हौसला-पट्टी: पतली हरी प्रगति + "62% हो गया · बस ~4 मिनट बाकी 💪"
 class _Encourage extends StatelessWidget {
-  const _Encourage({required this.value, required this.text});
+  const _Encourage({required this.value, required this.text, this.trailing});
   final double value;
   final String text;
+  final Widget? trailing;
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
@@ -372,9 +363,10 @@ class _Encourage extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: w * .62),
+          constraints: BoxConstraints(maxWidth: w * .55),
           child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFFCFE9D8), height: 1.2)),
         ),
+        if (trailing != null) ...[const SizedBox(width: 4), trailing!],
       ]),
     );
   }
@@ -575,7 +567,7 @@ class _FontMenu extends StatelessWidget {
         child: Center(
           child: Container(
             height: 30,
-            constraints: const BoxConstraints(maxWidth: 80),
+            constraints: const BoxConstraints(maxWidth: 96),
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: const ShapeDecoration(
               shape: SlantBorder(slant: 5, side: BorderSide(color: Color(0xFF3A4677), width: 1.2)),
