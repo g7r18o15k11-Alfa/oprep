@@ -83,7 +83,7 @@ ThemeData buildTheme() {
     useMaterial3: true,
     fontFamily: 'Mukta',
     // Mukta में → ↗ नहीं — SpaceGrotesk से
-    fontFamilyFallback: const ['SpaceGrotesk'],
+    fontFamilyFallback: const ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
     scaffoldBackgroundColor: C.bg,
     colorScheme: const ColorScheme.dark(
       primary: C.lime,

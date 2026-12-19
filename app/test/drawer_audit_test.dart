@@ -2,6 +2,7 @@
 // साथ में: हिस्से खुलते-बंद होते हैं; ग़लती-डायरी खाली हो तो साफ़ खाली-पन्ना; टैब-हेडर 360/320 पर बिना overflow।
 // चलाएँ: flutter test test/drawer_audit_test.dart
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 String _why(Object? e) => e is FlutterError ? '${e.message} @ ${e.diagnostics.map((d) => d.toString()).where((l) => l.contains('file:///')).take(2).join(' | ')}' : '$e';

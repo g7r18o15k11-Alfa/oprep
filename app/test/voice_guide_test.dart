@@ -3,6 +3,7 @@
 // एक समय में एक क्लिप; फ़ोन की आवाज़ (Speaker) और यह साथ नहीं बोलते। असली आवाज़ कभी नहीं (FakeVoicePlayer)।
 import 'dart:convert';
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void _phone(WidgetTester t, {double w = 360, double h = 800}) {

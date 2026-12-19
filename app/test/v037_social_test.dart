@@ -3,6 +3,7 @@
 // फिर याद दिलाएँ), "अभी क्या हो रहा" (नाम-छिपाव का सम्मान), दोस्तों वाली फ़ोटो, "+N सिक्के" — और goldens (हिं/EN × 360/320)।
 // चलाएँ: flutter test test/v037_social_test.dart   (goldens: --update-goldens)
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Future<AppState> _user(DocStore db, String uid, String name, Clock clock, {String lang = 'hi', bool fresh = true}) async {

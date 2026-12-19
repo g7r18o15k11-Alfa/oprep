@@ -2,6 +2,7 @@
 // A−/A+, 2 नाप छोटे), वन-लाइनर (उत्तर अलग पंक्ति), रिकॉर्डिंग-सेटिंग (एक खिड़की), सेल्फ़ स्टडी रूम की घड़ी,
 // प्रगति में बिल्ले नहीं, खेल के बाद का लाइव-मैच सुझाव (बीच में, 1 s)।
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void phone(WidgetTester t, {double w = 360, double h = 800}) {

@@ -1,6 +1,7 @@
 // v0.3.1 समुदाय के screenshots (golden), हिंदी और English: समुदाय टैब (नया क्रम), Coin Loot (घर/बनाना/लॉबी/खेल/नतीजा),
 // सवाल-जवाब (सूची/पूछना/सवाल+जवाब)। चलाएँ: flutter test --update-goldens test/community_v031_screens_test.dart
 import 'dart:io';
+import 'support/test_fonts.dart';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -34,6 +35,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 final testNow = DateTime(2026, 12, 2, 10);

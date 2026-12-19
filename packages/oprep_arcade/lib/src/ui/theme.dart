@@ -32,7 +32,7 @@ class AC {
 
 TextStyle numStyle(double size, {Color color = AC.text, FontWeight weight = FontWeight.w700}) => TextStyle(
   fontFamily: 'SpaceGrotesk',
-  fontFamilyFallback: const ['Mukta'],
+  fontFamilyFallback: const ['Mukta', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
   fontSize: size,
   fontWeight: weight,
   fontVariations: [FontVariation('wght', weight.value.toDouble())],
@@ -41,19 +41,19 @@ TextStyle numStyle(double size, {Color color = AC.text, FontWeight weight = Font
 );
 
 const kFont = 'Mukta';
-const h1 = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk'], fontSize: 24, fontWeight: FontWeight.w800, color: AC.text, height: 1.2);
-const h2 = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk'], fontSize: 18, fontWeight: FontWeight.w800, color: AC.text, height: 1.25);
-const h3 = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk'], fontSize: 16, fontWeight: FontWeight.w800, color: AC.text, height: 1.3);
-const body = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk'], fontSize: 15, fontWeight: FontWeight.w600, color: AC.text, height: 1.35);
-const small = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk'], fontSize: 13, fontWeight: FontWeight.w400, color: AC.muted, height: 1.35);
-const tiny = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk'], fontSize: 12, fontWeight: FontWeight.w400, color: AC.faint, height: 1.3);
+const h1 = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'], fontSize: 24, fontWeight: FontWeight.w800, color: AC.text, height: 1.2);
+const h2 = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'], fontSize: 18, fontWeight: FontWeight.w800, color: AC.text, height: 1.25);
+const h3 = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'], fontSize: 16, fontWeight: FontWeight.w800, color: AC.text, height: 1.3);
+const body = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'], fontSize: 15, fontWeight: FontWeight.w600, color: AC.text, height: 1.35);
+const small = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'], fontSize: 13, fontWeight: FontWeight.w400, color: AC.muted, height: 1.35);
+const tiny = TextStyle(fontFamily: kFont, fontFamilyFallback: ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'], fontSize: 12, fontWeight: FontWeight.w400, color: AC.faint, height: 1.3);
 
 /// Theme used when the arcade is shown outside the host theme (tests, previews).
 ThemeData arcadeTheme() => ThemeData(
   brightness: Brightness.dark,
   useMaterial3: true,
   fontFamily: kFont,
-  fontFamilyFallback: const ['SpaceGrotesk'],
+  fontFamilyFallback: const ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
   scaffoldBackgroundColor: AC.bg,
   colorScheme: const ColorScheme.dark(
     primary: AC.lime,

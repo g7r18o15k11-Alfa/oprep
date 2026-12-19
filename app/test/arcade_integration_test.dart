@@ -3,6 +3,7 @@
 // आर्केड hub)।
 // चलाएँ: flutter test test/arcade_integration_test.dart   (goldens: --update-goldens)
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
@@ -78,6 +79,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Future<List<Question>> _qs(WidgetTester t, AppState st, int n) async {

@@ -1,6 +1,7 @@
 // v0.3.1 UI/UX redesign: तर्क के unit tests + 360×800 (और 320) goldens, हिंदी और English।
 // चलाएँ: flutter test --update-goldens test/ui_v031_test.dart
 import 'dart:io';
+import 'support/test_fonts.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -43,6 +44,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 /// 360×800 (DPR 3); [w] = 320 के spot-checks

@@ -1,6 +1,7 @@
 // My Progress (गेम-जैसा): बिल्लों के नियम, गिनतियाँ, ख़ाली अवस्थाएँ, हलचल, और goldens (hi/en × नया/बीच/आगे)।
 // goldens: flutter test --update-goldens test/progress_fx_test.dart  → test/goldens/progress/
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 // ------------------------------------------------------------------ fixtures

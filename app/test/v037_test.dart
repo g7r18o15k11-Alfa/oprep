@@ -2,6 +2,7 @@
 // रिकॉर्डिंग-शीट के डिब्बे (username/नाम, 10 · 20 · कस्टम), रिकॉर्डिंग के दृश्य (2:3 खाना, 3 s intro, सुनहरी पट्टी),
 // सेल्फ़ स्टडी रूम, प्रगति की सूची + सुझाव-popup, मेनू में पढ़ने के तीन तरीक़े, हल्का बिना-आवाज़ मार्गदर्शन।
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void phone(WidgetTester t, {double w = 360, double h = 800}) {

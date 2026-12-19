@@ -5,6 +5,7 @@
 // सुरक्षा-नियम: firebase/tests/live.test.mjs (emulator)। Cloud Function का हिसाब: firebase/functions/src/duel.test.ts।
 import 'dart:async';
 import 'dart:io';
+import 'support/test_fonts.dart';
 import 'dart:math';
 
 // fake_async flutter_test के साथ आता है (pubspec में अलग से नहीं जोड़ा — निदेशक pubspec ख़ुद बदलते हैं)
@@ -267,6 +268,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Widget _app(AppState st, Widget home, {bool layer = false}) => AppScope(
