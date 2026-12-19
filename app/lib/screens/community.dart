@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show G, GameStrip, StripGo, SlantBorder, ChamferShape;
 import '../cloud/live_service.dart';
 import 'challenges.dart';
 import 'cloud_ui.dart';
@@ -18,41 +19,37 @@ class CommunityTab extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final signed = st.cloud.signedIn;
-    Widget tile(Key key, IconData icon, Color color, String t, String b, void Function() open, {int badge = 0}) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Glass(
-            key: key,
-            accent: signed ? color.withValues(alpha: .55) : null,
-            fill: signed ? C.tint(color, .08) : null,
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+    // v0.5.1 (निदेशक): हर विकल्प एक पतली तिरछी 3D पट्टी (GameStrip, 52dp) — रंग = काम; बिना login ताला
+    Widget tile(Key key, IconData icon, Color color, String t, String b, void Function() open, {int badge = 0}) {
+      final k = signed ? color : G.faint;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 9, right: 4),
+        child: KeyedSubtree(
+          key: key,
+          child: GameStrip(
+            color: k,
+            height: 54,
+            lead: Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(shape: ChamferShape(cut: 8, side: BorderSide(color: k.withValues(alpha: .8), width: 1.3)), color: G.deep(k, .5)),
+              child: Icon(icon, size: 20, color: Color.lerp(k, Colors.white, .35)),
+            ),
+            title: s.t(t),
+            sub: signed ? s.f(b, {'n': badge}) : s.t('cl_needs_login'),
+            trailing: badge > 0
+                ? Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: G.red),
+                    child: Text('$badge', style: numStyle(12.5, color: Colors.white)),
+                  )
+                : (signed ? StripGo(color: k) : const Icon(Icons.lock_outline_rounded, size: 18, color: C.yellowText)),
             onTap: signed ? open : () => googleLogin(context),
-            child: Row(children: [
-              Badge(
-                  isLabelVisible: badge > 0,
-                  label: Text('$badge'),
-                  backgroundColor: C.mock,
-                  child: HexIcon(icon, color: signed ? color : C.faint, size: 44)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t(t), style: h3),
-                  const SizedBox(height: 2),
-                  Text(s.f(b, {'n': badge}), style: small),
-                  if (!signed) ...[
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      const Icon(Icons.lock_outline_rounded, size: 14, color: C.yellowText),
-                      const SizedBox(width: 4),
-                      Flexible(child: Text(s.t('cl_needs_login'), style: const TextStyle(fontSize: 12, color: C.yellowText, fontWeight: FontWeight.w700))),
-                    ]),
-                  ],
-                ]),
-              ),
-              const SizedBox(width: 6),
-              Icon(Icons.chevron_right_rounded, color: signed ? color : C.muted),
-            ]),
           ),
-        );
+        ),
+      );
+    }
     // v0.3.6 (ux_simplify/PLAN.md §4): लीडरबोर्ड छोटा (पूरा पोडियम "पूरा बोर्ड" में) · क्रम: दोस्त → दोस्तों के साथ खेलें →
     // ग्रुप → Coin Loot → सवाल-जवाब · Telegram मेनू के "मदद और ALFA" में (वही link)।
     return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
@@ -60,7 +57,7 @@ class CommunityTab extends StatelessWidget {
       const SizedBox(height: 10),
       if (!signed) ...[const AccountCard(), const SizedBox(height: 12)] else const StudyingNowChip(),
       const LeaderboardCard(compact: true),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
       tile(const ValueKey('cm_friends'), Icons.people_alt_rounded, C.notes, 'cm_friends_t', 'cm_friends_s', () => Navigator.push(context, page(const FriendsScreen()))),
       // v0.3.6 दोस्तों के साथ खेलें (अलग पन्ना) — गिनती का बिल्ला
       ListenableBuilder(

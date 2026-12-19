@@ -12,6 +12,7 @@ import '../core/app_state.dart';
 import '../engine/schedule.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show G, SlantBorder, ChamferShape;
 import '../widgets/rewards.dart' show EmptyState;
 import 'cloud_ui.dart' show AccountCard, StudyingNowChip, boardGapMinutes;
 import 'person_sheet.dart' show openBoardPerson;
@@ -178,8 +179,8 @@ class _CountdownChip extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: Container(
           key: const ValueKey('lb_countdown'),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(color: C.tint(C.ol, .14), borderRadius: BorderRadius.circular(999), border: Border.all(color: C.ol.withValues(alpha: .7))),
+          padding: const EdgeInsets.fromLTRB(9, 3, 12, 3),
+          decoration: ShapeDecoration(color: C.tint(C.ol, .14), shape: SlantBorder(slant: 6, both: false, side: BorderSide(color: C.ol.withValues(alpha: .7)))),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.timer_rounded, size: 14, color: C.ol),
             const SizedBox(width: 4),
@@ -197,10 +198,10 @@ class SegmentBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   @override
   Widget build(BuildContext context) => Container(
-        height: 46,
+        height: 42,
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Color(0xFF1A1424), Color(0xFF121826)]),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: C.goldDeep, width: 1.4),
         ),
         clipBehavior: Clip.antiAlias,
@@ -232,7 +233,9 @@ class SegmentBar extends StatelessWidget {
       );
 }
 
-/// एक रैंक-पट्टी। #1–#3 रंगीन ढाल + चमक + चलती लकीर; #1 पर ताज।
+/// एक रैंक-पट्टी — गेम-स्टाइल 3D कार्ड: दायाँ किनारा तिरछा कटा, पूरा कार्ड हल्का पीछे झुका (perspective),
+/// नीचे गहरा "होंठ", बाएँ कटे कोने का रैंक-बिल्ला। #1–#3: सोना/चाँदी/काँसा ढाल + चलती लकीर; #1 पर ताज।
+/// [dense] (नीचे टिकी अपनी पंक्ति) सपाट रहती है — झुकाव नहीं।
 class RankStrip extends StatelessWidget {
   const RankStrip({super.key, required this.r, required this.me, required this.fx, this.prev, this.onTap, this.dense = false});
   final BoardRow r;
@@ -247,23 +250,24 @@ class RankStrip extends StatelessWidget {
     final top3 = r.rank <= 3;
     final pal = top3 ? _podium[r.rank - 1] : null;
     final still = GfxScope.still(context);
-    // v0.3.8 (निदेशक): पतली पट्टियाँ — top 3 भी कम ऊँचे (इफ़ेक्ट वही)
-    final h = dense ? 48.0 : (top3 ? 56.0 : 48.0);
+    final h = dense ? 48.0 : (top3 ? 54.0 : 46.0);
     final change = prev == null ? 0 : prev! - r.rank;
-    final fg = top3 ? const Color(0xFF1A1205) : C.text;
+    final fg = top3 ? const Color(0xFF1A1205) : G.text;
     final name = me ? s.f('lb_you_name', {'u': '@${r.username}'}) : '@${r.username}';
+    final up = top3 ? const Color(0xFF0B6B2E) : G.green;
+    final avSize = dense ? 28.0 : (top3 ? 32.0 : 30.0);
     final body = Row(children: [
-      _RankBadge(rank: r.rank, pal: pal, fx: fx),
-      const SizedBox(width: 8),
+      _RankBadge(rank: r.rank, pal: pal, fx: fx, me: me),
+      const SizedBox(width: 9),
       Stack(clipBehavior: Clip.none, children: [
         Container(
-          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: top3 ? Colors.white : (me ? C.ol : C.line), width: 2)),
-          child: ClipOval(child: Integrations.avatar(level: r.level, size: dense ? 30 : (top3 ? 34 : 32), equipped: r.equipped.toSet(), animate: false)),
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: top3 ? Colors.white : (me ? G.gold2 : G.line), width: 2)),
+          child: ClipOval(child: Integrations.avatar(level: r.level, size: avSize, equipped: r.equipped.toSet(), animate: false)),
         ),
         if (r.rank == 1)
           Positioned(
             top: -11,
-            left: 5,
+            left: 4,
             child: AnimatedBuilder(
               animation: fx,
               builder: (c, child) => Transform.scale(scale: still ? 1 : 1 + .08 * math.sin(fx.value * 2 * math.pi), child: child),
@@ -271,119 +275,128 @@ class RankStrip extends StatelessWidget {
             ),
           ),
       ]),
-      const SizedBox(width: 10),
+      const SizedBox(width: 9),
       Expanded(
         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w900, c: fg, h: 1.1)),
-          if ((r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, c: top3 ? const Color(0xCC1A1205) : C.muted, h: 1.1)),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w900, c: fg, h: 1.1)),
+          if ((r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, c: top3 ? const Color(0xCC1A1205) : G.muted, h: 1.1)),
         ]),
       ),
       if (change != 0)
         Padding(
-          padding: const EdgeInsets.only(right: 6),
+          padding: const EdgeInsets.only(right: 4),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(change > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded, color: change > 0 ? (top3 ? const Color(0xFF0B6B2E) : C.green) : C.red, size: 26),
-            Text('${change.abs()}', style: numStyle(13, color: change > 0 ? (top3 ? const Color(0xFF0B6B2E) : C.green) : C.red)),
+            Icon(change > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded, color: change > 0 ? up : G.red, size: 24),
+            Text('${change.abs()}', style: numStyle(12.5, color: change > 0 ? up : G.red)),
           ]),
         ),
+      // सिक्के का तिरछा टैग
       Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: top3 ? const Color(0x331A1205) : const Color(0xFF2A2210), borderRadius: BorderRadius.circular(999), border: Border.all(color: top3 ? const Color(0x661A1205) : C.goldDeep)),
+        padding: const EdgeInsets.fromLTRB(8, 2, 11, 2),
+        decoration: ShapeDecoration(
+          color: top3 ? const Color(0x331A1205) : const Color(0xFF2A2210),
+          shape: SlantBorder(slant: 6, both: false, side: BorderSide(color: top3 ? const Color(0x661A1205) : C.goldDeep)),
+        ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.toll_rounded, size: 15, color: top3 ? fg : C.gold),
           const SizedBox(width: 3),
-          Text(compactCoins(r.coins, st.lang), style: numStyle(14, color: top3 ? fg : C.gold)),
+          Text(compactCoins(r.coins, st.lang), style: numStyle(13.5, color: top3 ? fg : C.gold)),
         ]),
       ),
     ]);
-    final r0 = BorderRadius.circular(16);
-    return Semantics(
-      label: '#${r.rank} $name ${r.coins}',
-      button: onTap != null,
-      excludeSemantics: true,
-      child: Container(
-        key: ValueKey('rank_${r.rank}'),
-        height: h,
-        decoration: BoxDecoration(
-          borderRadius: r0,
-          gradient: pal != null
-              ? LinearGradient(colors: [pal[0], pal[1], Color.lerp(pal[1], pal[2], .5)!])
-              : LinearGradient(colors: me ? [C.tint(C.ol, .32), C.tint(C.ol, .12)] : [const Color(0xFF1B2232), const Color(0xFF141A26)]),
-          border: Border.all(color: pal != null ? pal[2] : (me ? C.ol : C.line), width: pal != null ? 2 : 1.3),
-          boxShadow: pal != null && !GfxScope.lite(context) ? [BoxShadow(color: pal[1].withValues(alpha: .55), blurRadius: 18, spreadRadius: -4)] : null,
-        ),
-        child: ClipRRect(
-          borderRadius: r0,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              child: Stack(children: [
-                // चलती चमक-लकीर (top 3 और अपनी पंक्ति)
-                if ((top3 || me) && !still)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: fx,
-                        builder: (c, _) => FractionalTranslation(
-                          translation: Offset(-1.2 + 2.6 * ((fx.value + r.rank * .17) % 1), 0),
-                          child: Transform.rotate(
-                            angle: .35,
-                            child: Container(
-                              width: 60,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: top3 ? .45 : .14), Colors.white.withValues(alpha: 0)]),
-                              ),
-                            ),
+    final edge = pal != null ? pal[2] : (me ? G.gold2 : G.line);
+    final shape = SlantBorder(slant: 12, both: false, side: BorderSide(color: edge, width: pal != null ? 1.8 : 1.3));
+    final lip = pal != null ? Color.lerp(pal[2], Colors.black, .35)! : (me ? G.goldLip : const Color(0xFF070A14));
+    Widget card = Container(
+      key: ValueKey('rank_${r.rank}'),
+      height: h,
+      decoration: ShapeDecoration(
+        shape: shape,
+        gradient: pal != null
+            ? LinearGradient(colors: [pal[0], pal[1], Color.lerp(pal[1], pal[2], .5)!])
+            : LinearGradient(colors: me ? [G.deep(G.gold2, .45), const Color(0xFF141A30)] : [const Color(0xFF1B2342), const Color(0xFF111628)]),
+        shadows: [
+          BoxShadow(color: lip, offset: const Offset(0, 3)),
+          if (pal != null && !GfxScope.lite(context)) BoxShadow(color: pal[1].withValues(alpha: .45), blurRadius: 16, spreadRadius: -4),
+        ],
+      ),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: shape,
+            child: Stack(children: [
+              // ऊपर की आधी चमक (काँच-सा 3D भाव)
+              Positioned(left: 0, right: 0, top: 0, height: h * .45, child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: top3 ? .30 : .07), Colors.white.withValues(alpha: 0)]))))),
+              if ((top3 || me) && !still)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: fx,
+                      builder: (c, _) => FractionalTranslation(
+                        translation: Offset(-1.2 + 2.6 * ((fx.value + r.rank * .17) % 1), 0),
+                        child: Transform.rotate(
+                          angle: .35,
+                          child: Container(
+                            width: 54,
+                            decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: top3 ? .45 : .14), Colors.white.withValues(alpha: 0)])),
                           ),
                         ),
                       ),
                     ),
                   ),
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: body),
-              ]),
-            ),
+                ),
+              Padding(padding: const EdgeInsets.fromLTRB(9, 0, 16, 3), child: body),
+            ]),
           ),
         ),
       ),
     );
+    // हल्का 3D झुकाव: दायाँ हिस्सा थोड़ा पीछे (शीर्ष 3 थोड़ा ज़्यादा)
+    if (!dense) {
+      card = Transform(alignment: Alignment.centerLeft, transform: Matrix4.identity()..setEntry(3, 2, .0012)..rotateY(top3 ? -.12 : -.09), child: card);
+    }
+    return Semantics(label: '#${r.rank} $name ${r.coins}', button: onTap != null, excludeSemantics: true, child: Padding(padding: const EdgeInsets.only(bottom: 3), child: card));
   }
 }
 
-/// रैंक का बिल्ला: top 3 = चमकता षट्कोण/पदक, बाकी = गहरा गोला
+/// रैंक का बिल्ला: कटे कोनों वाली ढाल (top 3 चमकती, बाकी गहरी)
 class _RankBadge extends StatelessWidget {
-  const _RankBadge({required this.rank, required this.pal, required this.fx});
+  const _RankBadge({required this.rank, required this.pal, required this.fx, this.me = false});
   final int rank;
   final List<Color>? pal;
   final Animation<double> fx;
+  final bool me;
   @override
   Widget build(BuildContext context) {
     final p = pal;
+    final txt = rank > 99 ? 15.0 : 17.0;
     if (p == null) {
       return Container(
-        width: 30,
-        height: 30,
+        width: 32,
+        height: 32,
         alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0E131C), border: Border.all(color: C.gold.withValues(alpha: .6))),
-        child: Text('$rank', style: numStyle(14, color: C.goldLight)),
+        decoration: ShapeDecoration(color: const Color(0xFF0B0F1E), shape: ChamferShape(cut: 8, side: BorderSide(color: (me ? G.gold2 : G.gold2).withValues(alpha: me ? 1 : .55), width: 1.3))),
+        child: Text('$rank', style: numStyle(rank > 99 ? 12 : 14.5, color: G.gold1)),
       );
     }
     final still = GfxScope.still(context);
     return AnimatedBuilder(
       animation: fx,
       builder: (c, child) => Container(
-        width: 34,
-        height: 34,
+        width: 36,
+        height: 36,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [Colors.white, p[1], p[2]], stops: const [0, .55, 1]),
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: still ? null : [BoxShadow(color: p[1].withValues(alpha: .5 + .4 * math.sin(fx.value * 2 * math.pi).abs()), blurRadius: 12, spreadRadius: 1)],
+        decoration: ShapeDecoration(
+          shape: ChamferShape(cut: 9, side: const BorderSide(color: Colors.white, width: 2)),
+          gradient: RadialGradient(colors: [Colors.white, p[1], Color.lerp(p[1], p[2], .45)!], stops: const [0, .55, 1]),
+          shadows: still ? null : [BoxShadow(color: p[1].withValues(alpha: .45 + .35 * math.sin(fx.value * 2 * math.pi).abs()), blurRadius: 10, spreadRadius: 0)],
         ),
         child: child,
       ),
-      child: Text('$rank', style: numStyle(16, color: const Color(0xFF1A1205))),
+      child: Text('$rank', style: numStyle(txt, color: const Color(0xFF1A1205))),
     );
   }
 }

@@ -13,6 +13,7 @@ import '../core/coins.dart';
 import '../engine/schedule.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show G, GameCard, SlantBorder;
 import '../widgets/sensitive.dart';
 import '../widgets/rewards.dart';
 import 'shell.dart';
@@ -303,20 +304,25 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
     final st = AppScope.of(context);
     final s = st.s;
     final c = st.cloud;
-    Widget shell(Widget child) => Glass(
-          key: const ValueKey('lb_card'),
-          chamfer: true,
-          accent: C.mock,
-          padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
-          // v0.3.7: लीडरबोर्ड अब अपना टैब (index 5)
+    // v0.5.1 (निदेशक): कम ऊँचा गेम-कार्ड — सुनहरी किनार, एक पतली शीर्ष-पंक्ति ("इस हफ़्ते के टॉप" · "पूरा बोर्ड ›")
+    Widget shell(Widget child) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: c.signedIn ? () => HomeShell.goTab(context, 5) : null,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GoldHeading(s.t('lb_top_week'),
-                size: 18,
-                padding: const EdgeInsets.only(top: 10, bottom: 6),
-                trailing: c.signedIn ? Text(s.t('lb_full'), style: ts(14, w: FontWeight.w800, c: C.mock)) : null),
-            child,
-          ]),
+          child: GameCard(
+            key: const ValueKey('lb_card'),
+            border: G.gold2,
+            pad: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                const Icon(Icons.emoji_events_rounded, color: G.gold1, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(s.t('lb_top_week'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w900, c: G.gold1, h: 1.15))),
+                if (c.signedIn) Text(s.t('lb_full'), style: ts(13, w: FontWeight.w800, c: G.gold2, h: 1.15)),
+              ]),
+              const SizedBox(height: 8),
+              child,
+            ]),
+          ),
         );
     if (!c.signedIn) {
       return shell(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -340,16 +346,29 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
         final above = me == null ? null : b.rows.where((r) => r.rank == me - 1).firstOrNull;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (widget.compact)
-            Wrap(key: const ValueKey('lb_compact'), spacing: 6, runSpacing: 6, children: [
-              for (final r in top)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                      color: C.tint(r.rank == 1 ? C.gold : C.mock, .16),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Bx.edge(r.rank == 1 ? C.gold : C.mock))),
-                  child: Text('#${r.rank} @${r.username}', style: ts(13, w: FontWeight.w800, c: r.uid == c.uid ? C.gold : C.text)),
+            Row(key: const ValueKey('lb_compact'), children: [
+              for (final (i, r) in top.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Builder(builder: (context) {
+                    final pal = [const Color(0xFFF5B700), const Color(0xFFB8C2D0), const Color(0xFFCD7F32)][(r.rank - 1).clamp(0, 2)];
+                    final mine = r.uid == c.uid;
+                    return Container(
+                      height: 34,
+                      padding: const EdgeInsets.fromLTRB(8, 0, 12, 0),
+                      decoration: ShapeDecoration(
+                        shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : pal, width: 1.4)),
+                        gradient: LinearGradient(colors: [G.deep(pal, .55), const Color(0xFF121730)]),
+                      ),
+                      child: Row(children: [
+                        Text('#${r.rank}', style: numStyle(14, color: pal)),
+                        const SizedBox(width: 5),
+                        Expanded(child: Text('@${r.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: mine ? G.gold1 : G.text, h: 1.1))),
+                      ]),
+                    );
+                  }),
                 ),
+              ],
             ])
           else
             Podium(rows: top, compact: true, meUid: c.uid, board: b),
