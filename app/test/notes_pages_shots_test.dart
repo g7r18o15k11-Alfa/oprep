@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/core/app_state.dart' show ReadTheme;
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/widgets/paged_reader.dart';
 
@@ -56,6 +57,57 @@ void main() {
         }
       }
       expect(cut, lessThanOrEqualTo(1), reason: 'पन्ने अंदर से कटे: $cut');
+      expect(t.takeException(), isNull);
+      await teardown(t);
+    });
+  }
+
+  // दौर 7 (निदेशक): 🎨 छूते ही रंगों का पत्रक — "गहरा काला" पहले; सब नमूने 320×640 पर पूरे दिखें, ≥40dp
+  for (final (w, h) in [(360.0, 800.0), (320.0, 640.0)]) {
+    testWidgets('${w.toInt()}×${h.toInt()}: पढ़ने के रंग का पत्रक + "गहरा काला" पन्ना', (t) async {
+      t.view.physicalSize = Size(w * 3, h * 3);
+      t.view.devicePixelRatio = 3.0;
+      t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      final st = await seeded(t);
+      expect(st.readTheme, ReadTheme.dark, reason: 'डिफ़ॉल्ट वही पुराना गहरा नीला');
+      final tp = st.repo.manifestIfLoaded('sipahi')!.topicById['history-1-1']!;
+      await t.pumpWidget(app(st, NotesScreen(exam: 'sipahi', topic: tp)));
+      for (var i = 0; i < 6; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+        await settle(t);
+      }
+      await t.tap(find.byKey(const ValueKey('reader_theme')));
+      await settle(t);
+      expect(find.byKey(const ValueKey('reader_theme_sheet')), findsOneWidget);
+      final screen = Offset.zero & Size(w, h);
+      double? firstTop;
+      for (final th in ReadTheme.values) {
+        final r = t.getRect(find.byKey(ValueKey('reader_theme_${th.name}')));
+        expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight - const Offset(.5, .5)), isTrue, reason: '${th.name} पूरा दिखे: $r');
+        expect(r.height, greaterThanOrEqualTo(40), reason: th.name);
+        expect(r.width, greaterThanOrEqualTo(40), reason: th.name);
+        firstTop ??= r.top;
+      }
+      // गहरा काला सबसे पहले (ऊपर-बाएँ)
+      final amo = t.getRect(find.byKey(const ValueKey('reader_theme_amoled')));
+      for (final th in ReadTheme.values) {
+        final r = t.getRect(find.byKey(ValueKey('reader_theme_${th.name}')));
+        expect(r.top >= amo.top - .5 && (r.top > amo.top + .5 || r.left >= amo.left - .5), isTrue, reason: th.name);
+      }
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/notes_pages/${w.toInt()}_रंग_पत्रक.png'));
+      await t.tap(find.byKey(const ValueKey('reader_theme_amoled')));
+      await settle(t);
+      expect(st.readTheme, ReadTheme.amoled);
+      expect(find.byKey(const ValueKey('reader_theme_sheet')), findsOneWidget, reason: 'पत्रक खुला रहे — और रंग आज़माएँ');
+      Navigator.of(t.element(find.byKey(const ValueKey('reader_theme_sheet')))).pop();
+      await settle(t);
+      expect(find.byKey(const ValueKey('reader_surface_amoled')), findsOneWidget);
+      await expectLater(find.byType(NotesScreen), matchesGoldenFile('goldens/notes_pages/${w.toInt()}_गहरा_काला_p1.png'));
+      // नए रंग भी सहेजे नाम से लौटें
+      for (final th in ReadTheme.values) {
+        st.setReadTheme(th);
+        expect(ReadTheme.values.asNameMap()[th.name], th);
+      }
       expect(t.takeException(), isNull);
       await teardown(t);
     });

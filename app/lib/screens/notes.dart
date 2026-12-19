@@ -412,15 +412,27 @@ class ReaderSurface extends StatelessWidget {
         _ => null,
       };
 
+  /// सतह का रंग (फ़िल्टर से पहले)। गहरे रंगों में सिर्फ़ पृष्ठभूमि बदलती है, अक्षर वही सफ़ेद/रंगीन।
+  static Color bgFor(ReadTheme t) => switch (t) {
+        ReadTheme.amoled => Colors.black,
+        ReadTheme.dark => const Color(0xFF0C1020),
+        ReadTheme.slate => const Color(0xFF1C2026),
+        ReadTheme.green => const Color(0xFF0C1A15),
+        // उलटने पर लगभग सफ़ेद/सेपिया
+        ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10),
+      };
+
+  /// 🎨 पत्रक के नमूने का रंग (जैसा पन्ना दिखेगा)
+  static Color swatchFor(ReadTheme t) => switch (t) {
+        ReadTheme.sepia => const Color(0xFFF1E0BC),
+        ReadTheme.light => const Color(0xFFF2F2F2),
+        _ => bgFor(t),
+      };
+
   @override
   Widget build(BuildContext context) {
     final t = AppScope.of(context).readTheme;
-    final bg = switch (t) {
-      ReadTheme.dark => const Color(0xFF0C1020),
-      ReadTheme.amoled => Colors.black,
-      // उलटने पर लगभग सफ़ेद/सेपिया
-      ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10),
-    };
+    final bg = bgFor(t);
     final m = matrixFor(t);
     Widget w = ColoredBox(key: ValueKey('reader_surface_${t.name}'), color: bg, child: child);
     if (m != null) w = ColorFiltered(colorFilter: ColorFilter.matrix(m), child: w);
@@ -607,32 +619,102 @@ class _FontMenu extends StatelessWidget {
   }
 }
 
-/// 🎨 पढ़ने का रंग: गहरा · AMOLED काला · सेपिया · हल्का
+/// 🎨 पढ़ने का रंग (दौर 7, निदेशक: "गहरा काला और दूसरे") — छूते ही नीचे छोटा पत्रक: रंग के नमूने, हिंदी नाम,
+/// चुना हुआ सुनहरी किनार + ✓। 320×640 पर भी सब दिखे (3×2 जाल)।
 class _ThemeMenu extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return _BarBtn(
+      key: const ValueKey('reader_theme'),
+      tip: s.t('rd_theme'),
+      onTap: () => showReadThemeSheet(context),
+      child: const Icon(Icons.palette_rounded, size: 17, color: G.violet),
+    );
+  }
+}
+
+/// पढ़ने के रंग का पत्रक (टेस्ट/golden भी इसी से खोलते हैं)
+Future<void> showReadThemeSheet(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: const Color(0xFF121722),
+      barrierColor: Colors.black26,
+      builder: (c) => const SafeArea(child: ReadThemeSheet()),
+    );
+
+class ReadThemeSheet extends StatelessWidget {
+  const ReadThemeSheet({super.key});
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    const sw = {ReadTheme.dark: Color(0xFF0C1020), ReadTheme.amoled: Colors.black, ReadTheme.sepia: Color(0xFFF1E0BC), ReadTheme.light: Color(0xFFF2F2F2)};
-    return PopupMenuButton<ReadTheme>(
-      key: const ValueKey('reader_theme'),
-      tooltip: s.t('rd_theme'),
-      color: const Color(0xFF151A33),
-      initialValue: st.readTheme,
-      onSelected: st.setReadTheme,
-      itemBuilder: (_) => [
-        for (final t in ReadTheme.values)
-          PopupMenuItem<ReadTheme>(
-            key: ValueKey('reader_theme_${t.name}'),
-            value: t,
-            child: Row(children: [
-              Container(width: 20, height: 20, decoration: BoxDecoration(color: sw[t], shape: BoxShape.circle, border: Border.all(color: t == st.readTheme ? G.gold1 : G.line, width: 2))),
-              const SizedBox(width: 10),
-              Text(s.t('rd_th_${t.name}'), style: ts(15, w: t == st.readTheme ? FontWeight.w800 : FontWeight.w600)),
+    const order = ReadTheme.values; // गहरा काला पहले
+    return Padding(
+      key: const ValueKey('reader_theme_sheet'),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(s.t('rd_theme'), style: ts(17, w: FontWeight.w800, c: G.gold1)),
+        const SizedBox(height: 10),
+        for (var r = 0; r < order.length; r += 3) ...[
+          if (r > 0) const SizedBox(height: 8),
+          Row(children: [
+            for (var i = r; i < r + 3 && i < order.length; i++) ...[
+              if (i > r) const SizedBox(width: 8),
+              Expanded(child: _Swatch(theme: order[i], selected: order[i] == st.readTheme, onTap: () => st.setReadTheme(order[i]))),
+            ],
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
+/// एक रंग-नमूना: ऊपर उस रंग का तिरछा पन्ना जिसमें "अ" (उसी रंग में पाठ जैसा दिखेगा), नीचे नाम
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.theme, required this.selected, required this.onTap});
+  final ReadTheme theme;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final name = s.t('rd_th_${theme.name}');
+    final bg = ReaderSurface.swatchFor(theme);
+    final light = theme == ReadTheme.sepia || theme == ReadTheme.light;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: ValueKey('reader_theme_${theme.name}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            height: 48,
+            decoration: ShapeDecoration(
+              color: bg,
+              shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Color(0xFF3A4677), width: selected ? 2.5 : 1.2)),
+            ),
+            child: Stack(children: [
+              Center(
+                child: Text('अ',
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Color(0xFF1B1B1F) : Colors.white)),
+              ),
+              if (selected)
+                const Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: G.gold1)),
             ]),
           ),
-      ],
-      child: SizedBox(width: 34, height: 44, child: Center(child: _barBox(const Icon(Icons.palette_rounded, size: 17, color: G.violet), 32))),
+          const SizedBox(height: 4),
+          Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: ts(12.5, w: selected ? FontWeight.w800 : FontWeight.w600, c: selected ? G.gold1 : Colors.white)),
+        ]),
+      ),
     );
   }
 }

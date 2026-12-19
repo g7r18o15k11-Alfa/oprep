@@ -50,7 +50,7 @@ class MainActivity : FlutterActivity() {
             "friend" to "दोस्त / Friends",
             "together" to "साथ पढ़ाई / Study together",
             "group" to "स्टडी ग्रुप / Study groups",
-            "loot" to "Coin Loot",
+            "loot" to "सिक्का लूट / Coin Loot",
         )
 
         /** v0.3.7 सूचना छूने पर खुलने वाले पन्ने (Dart: inbox.dart openInboxTarget) */

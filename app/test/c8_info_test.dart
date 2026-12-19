@@ -212,7 +212,9 @@ void main() {
           const fun = ['math_grid', 'math_dash', 'monster_battle'];
           expect({...learn, ...fun}, kArcadeCatalog.map((g) => g.id).toSet(), reason: 'package के सारे खेल मेनू में');
           await _scrollTo(t, 'dr_arcade');
-          has(['dr_arcade', 'dr_sub_learn', for (final g in learn) 'dr_game_$g', 'dr_game_mcq']);
+          has(['dr_arcade', 'dr_sub_learn', for (final g in learn) 'dr_game_$g']);
+          // दौर 7 (निदेशक): "प्रश्न-बारिश" पंक्ति हटी — वही MCQ "MCQ अभ्यास" में
+          expect(find.byKey(const ValueKey('dr_game_mcq'), skipOffstage: false), findsNothing);
           expect(_top(t, 'dr_sub_learn'), lessThan(_top(t, 'dr_game_math_gym')));
           await shot(t, '${lang}_${w.toInt()}_drawer_games');
           await _scrollTo(t, 'dr_shop');

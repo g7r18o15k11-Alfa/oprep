@@ -65,7 +65,8 @@ const rows = <(String, String)>[
   ('dr_game_sentence_builder', 'dr2_gs_sentence_builder'),
   ('dr_game_vocab_builder', 'dr2_gs_vocab_builder'),
   ('dr_game_fast_fire', 'dr2_gs_fast_fire'),
-  ('dr_game_mcq', 'dr2_gs_mcq'),
+  // दौर 7 (निदेशक): "प्रश्न-बारिश" पंक्ति हटी — क्रमांक 24 ख़ाली रखा, ताकि आगे की फ़ाइलों के नाम/क्रमांक न बदलें
+  ('-', '=प्रश्न-बारिश_हटाया'),
   ('dr_game_math_grid', 'dr2_gs_math_grid'),
   ('dr_game_math_dash', 'dr2_gs_math_dash'),
   ('dr_game_monster_battle', 'dr2_gs_monster_battle'),
@@ -258,6 +259,7 @@ void main() {
     group(set, () {
       for (var i = 0; i < rows.length; i++) {
         final (key, nameKey) = rows[i];
+        if (key == '-') continue;
         final onlyRow = Platform.environment['ROW'];
         if (onlyRow != null && onlyRow.isNotEmpty && !onlyRow.split(',').contains(key)) continue;
         testWidgets('$set $key', (t) async {

@@ -56,7 +56,7 @@ const _items = [
   'dr_papers', 'dr_pyq', 'dr_mistakes',
   'dr_jobs', 'dr_jobinfo', 'dr_elig', 'dr_physical', 'dr_syllabus',
   'dr_arcade', 'dr_game_math_gym', 'dr_game_math_rain', 'dr_game_word_rain', 'dr_game_sentence_builder', 'dr_game_vocab_builder',
-  'dr_game_fast_fire', 'dr_game_mcq', 'dr_game_math_grid', 'dr_game_math_dash', 'dr_game_monster_battle', 'dr_challenges', 'dr_loot',
+  'dr_game_fast_fire', 'dr_game_math_grid', 'dr_game_math_dash', 'dr_game_monster_battle', 'dr_challenges', 'dr_loot',
   'dr_ai_teacher', 'dr_hub', 'dr_shop', 'dr_video',
   'dr_settings', 'dr_privacy', 'dr_help', 'dr_tour', 'dr_about',
 ];

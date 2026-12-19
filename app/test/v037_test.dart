@@ -184,7 +184,7 @@ void main() {
   });
 
   // ================================================================== 5. प्रगति
-  group('मेरी प्रगति: सूची + सुझाव-popup', () {
+  group('मेरी प्रगति: सूची + सुझाव-पट्टी', () {
     for (final lang in ['hi', 'en']) {
       testWidgets('$lang आज/हफ़्ता एक डिब्बे में सूची', (t) async {
         phone(t, h: 1600);
@@ -203,7 +203,7 @@ void main() {
       });
     }
 
-    testWidgets('सुझाव: एक बार में एक, बंद करने लायक, दिन में एक बार', (t) async {
+    testWidgets('सुझाव: popup नहीं — पन्ने के ऊपर एक तिरछी पट्टी (दौर 7, निदेशक)', (t) async {
       phone(t);
       final st = await seeded(t);
       // ग़लती-डायरी में एक प्रश्न → "fix" सुझाव
@@ -211,32 +211,22 @@ void main() {
       Question? q;
       await t.runAsync(() async => q = (await st.repo.subjectQuestions(st.exam, m.subjects.firstWhere((s) => s.q > 0))).first);
       st.progress.answer(st.exam, q!, false);
-      ProgressTab.tipDelay = Duration.zero;
-      addTearDown(() => ProgressTab.tipDelay = const Duration(milliseconds: 700));
       await pumpTab(t, st, const ProgressTab());
-      expect(find.byKey(const ValueKey('pg_tip')), findsOneWidget);
+      await t.pump(const Duration(seconds: 2));
+      expect(find.byType(Dialog), findsNothing, reason: 'खुलते ही कोई popup नहीं');
+      final strip = find.byKey(const ValueKey('pg_tip'));
+      expect(strip, findsOneWidget);
+      // पट्टी सबसे ऊपर (हेडर के ठीक नीचे), ऊँचाई ≤ 2 पंक्तियाँ
+      final r = t.getRect(strip);
+      expect(r.top, lessThan(120));
+      expect(r.height, lessThanOrEqualTo(60));
       await shot(t, 'hi_progress_tip');
-      await t.tap(find.byKey(const ValueKey('pg_tip_close')));
-      await settle(t);
-      expect(find.byKey(const ValueKey('pg_tip')), findsNothing);
-      // हर सुझाव दिन में एक ही बार: अगली बार कोई दूसरा (या कोई नहीं) — वही दोबारा कभी नहीं
-      final shown = <String>{...(st.store.read(ProgressTab.tipKey) ?? const {}).keys};
-      expect(shown, contains('fix'));
-      for (var visit = 0; visit < 4; visit++) {
-        await t.pumpWidget(const SizedBox());
-        await settle(t);
-        await pumpTab(t, st, const ProgressTab());
-        if (find.byKey(const ValueKey('pg_tip')).evaluate().isEmpty) break;
-        final now = {...(st.store.read(ProgressTab.tipKey) ?? const {}).keys};
-        expect(now.length, shown.length + 1, reason: 'एक बार में एक, नया ही');
-        shown.addAll(now);
-        await t.tap(find.byKey(const ValueKey('pg_tip_close')));
-        await settle(t);
-      }
+      // दोबारा खोलो — फिर भी popup नहीं
       await t.pumpWidget(const SizedBox());
       await settle(t);
       await pumpTab(t, st, const ProgressTab());
-      expect(find.byKey(const ValueKey('pg_tip')), findsNothing, reason: 'सब दिख चुके — आज और नहीं');
+      await t.pump(const Duration(seconds: 2));
+      expect(find.byType(Dialog), findsNothing);
       await teardown(t);
     });
   });

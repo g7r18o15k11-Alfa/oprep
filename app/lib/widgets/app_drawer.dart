@@ -163,8 +163,7 @@ class AppDrawer extends StatelessWidget {
           game(ArcadeGames.sentenceBuilder, Icons.short_text_rounded, G.ca),
           game(ArcadeGames.vocabBuilder, Icons.translate_rounded, G.amber),
           game(ArcadeGames.fastFire, Icons.bolt_rounded, G.special2),
-          _Item(Icons.water_drop_rounded, G.blue, en ? 'Question Rain' : s.t('dr2_gs_mcq'),
-              key: const ValueKey('dr_game_mcq'), meaning: en ? s.t('dr2_gs_mcq') : null, onTap: () => study(2, title: en ? 'Question Rain' : s.t('dr2_gs_mcq'))),
+          // दौर 7 (निदेशक): "प्रश्न-बारिश" हटा — वही MCQ पन्ना "पढ़ाई का सामान → MCQ अभ्यास" में है
         ],
       ),
       _SubGroup(

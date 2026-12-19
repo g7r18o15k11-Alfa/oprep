@@ -14,8 +14,9 @@ import '../core/storage.dart';
 import '../core/study_time.dart';
 import '../integrations.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart' show AppScope, page, fmtHM, CoinChip, Tag, GfxScope, TonalBtn, PrimaryBtn;
-import '../widgets/gfx/boxes.dart' show SectionBox, BoxRows, GoldStrip;
+import '../widgets/common.dart' show AppScope, page, fmtHM, CoinChip, Tag, GfxScope;
+import '../widgets/gfx/boxes.dart' show SectionBox, BoxRows;
+import '../widgets/gfx/game.dart' show GameStrip, StripGo, G;
 import '../widgets/today/today_tasks.dart' show TodayTask, buildTodayTasks;
 import '../widgets/fx/fx.dart';
 import '../widgets/fx/reveal.dart';
@@ -46,12 +47,8 @@ class ProgressTab extends StatefulWidget {
   /// "हल्के इफ़ेक्ट" — छात्र का चुनाव (null = फ़ोन देखकर अपने-आप)
   static const fxKey = 'oprep_fx_v1';
 
-  /// v0.3.7: सुझाव-popup कब (टैब खुलने के बाद); टेस्ट 0 कर सकते हैं · false = कभी नहीं
-  static Duration tipDelay = const Duration(milliseconds: 700);
+  /// दौर 7 (निदेशक): सुझाव अब popup नहीं — पन्ने के ऊपर एक छोटी तिरछी पट्टी · false = पट्टी नहीं (टेस्ट)
   static bool tipsEnabled = true;
-
-  /// हर सुझाव दिन में एक बार (इसी फ़ोन में याद)
-  static const tipKey = 'oprep_pg_tips_v1';
 
   @override
   State<ProgressTab> createState() => ProgressTabState();
@@ -122,41 +119,31 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _visible) _prepareFacts();
     });
-    if (ProgressTab.tipsEnabled) {
-      _timers.add(Timer(ProgressTab.tipDelay, () {
-        if (mounted && _visible) _maybeTip();
-      }));
-    }
   }
 
-  // ------------------------------------------------------------ v0.3.7 सुझाव-popup (निदेशक)
-  /// छात्र को कुछ बताना/मदद करनी हो (सोमवार का PET टेस्ट, छूटा मॉक, कमज़ोर टॉपिक/ग़लतियाँ) — एक बार में एक,
-  /// छोटा, बंद करने लायक; हर सुझाव दिन में एक ही बार।
-  void _maybeTip() {
-    final st = AppScope.read(context);
+  // ------------------------------------------------------------ सुझाव-पट्टी (दौर 7, निदेशक: popup हटा)
+  /// छात्र को कुछ बताना/मदद करनी हो (सोमवार का PET टेस्ट, छूटा मॉक, ग़लतियाँ) — पन्ने के ऊपर एक ही पट्टी,
+  /// popup नहीं, कुछ रोकती नहीं। छूते ही वही काम खुलता है।
+  TodayTask? _tip(BuildContext context, AppState st) {
+    if (!ProgressTab.tipsEnabled) return null;
     final exam = st.exam;
-    final avail = st.examAvailable(exam);
-    final seen = Map<String, dynamic>.from(st.store.read(ProgressTab.tipKey) ?? const {});
-    final today = st.today;
-    final tasks = buildTodayTasks(context, st, exam, st.mission(exam), avail);
-    final tip = tasks.where((t) => const {'pet', 'missed', 'fix'}.contains(t.id) && !t.done && t.enabled && seen[t.id] != today).firstOrNull;
-    if (tip == null) return;
-    seen[tip.id] = today;
-    st.store.write(ProgressTab.tipKey, seen);
-    if (_toast != null) setState(() => _toast = null);
-    _tipOpen = true;
-    showDialog<void>(
-      context: context,
-      barrierColor: const Color(0x66000000),
-      builder: (c) => ProgressTipPopup(task: tip, onGo: () {
-        Navigator.pop(c);
-        tip.onTap();
-      }),
-    ).whenComplete(() => _tipOpen = false);
+    final tasks = buildTodayTasks(context, st, exam, st.mission(exam), st.examAvailable(exam));
+    return tasks.where((t) => const {'pet', 'missed', 'fix'}.contains(t.id) && !t.done && t.enabled).firstOrNull;
   }
 
-  /// सुझाव खुला हो तो ऊपर की सूचना नहीं (एक बार में एक ही बात)
-  bool _tipOpen = false;
+  Widget _tipStrip(AppState st, TodayTask tip) => Padding(
+        key: const ValueKey('pg_tip'),
+        padding: const EdgeInsets.only(top: 6, right: 6),
+        child: GameStrip(
+          color: tip.color,
+          height: 48,
+          lead: Icon(tip.icon, color: tip.color, size: 22),
+          title: tip.title,
+          sub: tip.sub,
+          trailing: const StripGo(color: G.gold2),
+          onTap: tip.onTap,
+        ),
+      );
 
   void _leave() {
     _reveal.pause();
@@ -230,7 +217,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   }
 
   void _showToast(Fact f) {
-    if (!mounted || !_visible || _toastsThisVisit >= 2 || _tipOpen) return;
+    if (!mounted || !_visible || _toastsThisVisit >= 2) return;
     _toastsThisVisit++;
     final seq = ++_toastSeq;
     setState(() => _toast = f);
@@ -319,8 +306,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       levelUpPlay: _levelUpPlay,
     );
     final m = st.repo.manifestIfLoaded(st.exam);
+    final tip = _tip(context, st);
     return [
       _header(context, st),
+      if (tip != null) _tipStrip(st, tip),
       const SizedBox(height: 8),
       HeroCard(
         d: hero,
@@ -830,59 +819,4 @@ class _TodayRow extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// v0.3.7: छोटा सुझाव-popup (एक बार में एक) — "आपके लिए एक सुझाव" · काम · [बाद में] [करें]
-class ProgressTipPopup extends StatelessWidget {
-  const ProgressTipPopup({super.key, required this.task, required this.onGo});
-  final TodayTask task;
-  final VoidCallback onGo;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    return Dialog(
-      key: const ValueKey('pg_tip'),
-      backgroundColor: const Color(0xFF151A23),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.gold, width: 1.5)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 10),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: GoldStrip(s.t('t7_tip_h'), icon: Icons.lightbulb_rounded, size: 14.5))),
-            IconButton(
-              key: const ValueKey('pg_tip_close'),
-              tooltip: s.t('close'),
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close_rounded, color: C.text),
-            ),
-          ]),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(task.icon, color: task.color, size: 26),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(task.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: C.text, height: 1.3)),
-                  const SizedBox(height: 2),
-                  Text(task.sub, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.muted, height: 1.35)),
-                ]),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              PrimaryBtn(task.action, key: const ValueKey('pg_tip_go'), color: task.color, onPressed: onGo),
-              const SizedBox(height: 6),
-              TonalBtn(s.t('t7_tip_later'), key: const ValueKey('pg_tip_later'), color: C.muted, onPressed: () => Navigator.pop(context)),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
 }

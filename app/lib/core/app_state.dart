@@ -599,10 +599,13 @@ class ReadFont {
   static String name(String id, String lang) => (lang == 'en' ? namesEn : names)[id] ?? id;
 }
 
-/// नोट्स-पाठक का रंग: गहरा (डिफ़ॉल्ट) · AMOLED काला · सेपिया · हल्का
+/// नोट्स-पाठक का रंग — क्रम = 🎨 पत्रक का क्रम: गहरा काला (AMOLED) · गहरा नीला (डिफ़ॉल्ट) · स्लेटी · रात का हरा ·
+/// सेपिया · सफ़ेद। सहेजा नाम (.name) से जाता है, क्रम से नहीं — पुराने नाम (dark/amoled/sepia/light) वैसे ही चलते हैं।
 enum ReadTheme {
-  dark,
   amoled,
+  dark,
+  slate,
+  green,
   sepia,
   light;
 
