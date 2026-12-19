@@ -2666,4 +2666,16 @@ const Map<String, String> stringsHi = {
   'mbd_retry': 'दोबारा कोशिश',
   'mbd_tour_h': 'मार्गदर्शन',
   'mbd_n_pyq': '{n} PYQ',
+  // ---- v0.5.1 OP Essentials नया रूप (क्षेत्र ग: खेल) ----
+  'essx_learn_s': 'पूरी तालिका एक नज़र में',
+  'essx_flash_s': 'पलटें · याद था / नहीं',
+  'essx_test_s': 'तेज़ MCQ खेल · संगीत के साथ',
+  'essx_card': 'कार्ड {i} / {n}',
+  'essx_streak': 'लगातार {n}',
+  'essx_known': 'याद: {n}',
+  'essx_music_on': 'संगीत चालू',
+  'essx_music_off': 'संगीत बंद',
+  'essx_kits': 'विषय-किट',
+  'essx_steps': 'इनमें से चुनें',
 };
+

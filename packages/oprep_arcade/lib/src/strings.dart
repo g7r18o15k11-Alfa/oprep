@@ -628,4 +628,19 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mcq.avail': ('{n} प्रश्न उपलब्ध', '{n} questions available'),
   'mcq.time': ('हर प्रश्न के लिए {s} सेकंड — जल्दी उत्तर देंगे तो अगला प्रश्न तुरंत आएगा।', '{s} seconds for each question — answer early and the next one comes at once.'),
   'mcq.record': ('रिकॉर्ड करके खेलें', 'Record and play'),
+  // ---------------- v0.5.1 (निदेशक 19 दिसं): सीढ़ी का popup, असली गतिविधि के नाम, फ़्लैश कार्ड ----------------
+  'lad.choose': ('इनमें से चुनें', 'Choose one'),
+  'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),
+  'lad.tapStage': ('स्टेज छुएँ — या नीचे से चुनें', 'Tap a stage — or choose below'),
+  'vbx.flash': ('फ़्लैश कार्ड्स', 'Flash cards'),
+  'vbx.match': ('मैचिंग', 'Matching'),
+  'vbx.mcq': ('MCQ', 'MCQ'),
+  'vbx.practiceMcq': ('अभ्यास MCQ', 'Practice MCQ'),
+  'vbx.board': ('बोर्ड {a} / {b}', 'Board {a} / {b}'),
+  'vbx.card': ('कार्ड {a} / {b}', 'Card {a} / {b}'),
+  'vbx.streak': ('लगातार {n}', '{n} in a row'),
+  'vbx.known': ('याद: {n}', 'Known: {n}'),
+  'mus.on': ('संगीत चालू', 'Music on'),
+  'mus.off': ('संगीत बंद', 'Music off'),
 };
+

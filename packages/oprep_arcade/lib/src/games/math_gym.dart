@@ -219,6 +219,26 @@ class _GymTrackPageState extends State<GymTrackPage> {
     if (mounted) setState(() {});
   }
 
+  /// v0.5.1: खुला लेवल छुएँ = तीनों काम का popup; बंद = छोटा संदेश (पहले सिर्फ़ चुनाव बदलता था)
+  void _tapStage(int i) {
+    env.sfx(Sfx.tap);
+    final tp = env.progress.peek(t.progressId) ?? TrackProgress();
+    if (i > tp.unlocked) {
+      showLockedStage(context, env);
+      return;
+    }
+    setState(() => _sel = i);
+    showModeSheet(
+      context,
+      env: env,
+      title: env.s.t('gym.lv.${t.id}.$i'),
+      color: trackColor(t),
+      stars: tp.starsAt(i),
+      targetText: env.s.f('gym.target', {'s': _fmt(t.levels[i].targetSec)}),
+      onMode: _mode,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = env.s;
@@ -247,55 +267,23 @@ class _GymTrackPageState extends State<GymTrackPage> {
                     stars: tp.starsAt(i),
                     locked: i > tp.unlocked,
                     current: i == _sel,
-                    onTap: () {
-                      env.sfx(Sfx.tap);
-                      setState(() => _sel = i);
-                    },
+                    onTap: () => _tapStage(i),
                   ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            decoration: BoxDecoration(
-              color: AC.card,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-              border: Border(top: BorderSide(color: c.withValues(alpha: 0.6), width: 2)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: c),
-                      child: Text('L${_sel + 1}', style: numStyle(13, color: AC.bg)),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(s.t('gym.lv.${t.id}.$_sel'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-                    ),
-                    StarRow(tp.starsAt(_sel), size: 18),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (locked)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.lock_rounded, color: AC.muted, size: 18),
-                        const SizedBox(width: 6),
-                        Text(s.t('gym.locked'), style: body.copyWith(color: AC.muted)),
-                      ],
-                    ),
-                  )
-                else
-                  ModeButtons(env: env, onMode: _mode, targetText: s.f('gym.target', {'s': _fmt(level.targetSec)})),
-              ],
+          LevelDock(
+            env: env,
+            color: c,
+            title: s.t('gym.lv.${t.id}.$_sel'),
+            stars: tp.starsAt(_sel),
+            locked: locked,
+            onMode: _mode,
+            targetText: s.f('gym.target', {'s': _fmt(level.targetSec)}),
+            lead: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: ShapeDecoration(shape: const ChamferShape(cut: 6), color: c),
+              child: Text('L${_sel + 1}', style: numStyle(13, color: AC.bg)),
             ),
           ),
         ],

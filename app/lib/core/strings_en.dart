@@ -2649,4 +2649,16 @@ const Map<String, String> stringsEn = {
   'mbd_retry': 'Try again',
   'mbd_tour_h': 'Guide',
   'mbd_n_pyq': '{n} PYQ',
+  // ---- v0.5.1 OP Essentials new look (area C: games) ----
+  'essx_learn_s': 'The whole table at a glance',
+  'essx_flash_s': 'Flip · knew it / not yet',
+  'essx_test_s': 'Fast MCQ game · with music',
+  'essx_card': 'Card {i} / {n}',
+  'essx_streak': '{n} in a row',
+  'essx_known': 'Known: {n}',
+  'essx_music_on': 'Music on',
+  'essx_music_off': 'Music off',
+  'essx_kits': 'Subject kits',
+  'essx_steps': 'Choose one',
 };
+

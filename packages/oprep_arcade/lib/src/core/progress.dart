@@ -90,6 +90,7 @@ class ArcadeProgress {
     Map<String, int>? best,
     Set<String>? howToSeen,
     this.soundOn = true,
+    this.studyMusicOn = true,
     Map<String, (int, int)>? streaks,
   }) : tracks = tracks ?? {},
        streaks = streaks ?? {},
@@ -107,6 +108,9 @@ class ArcadeProgress {
   final Map<String, int> best;
   final Set<String> howToSeen;
   bool soundOn;
+
+  /// v0.5.1: फ़्लैश कार्ड / तेज़ MCQ का पृष्ठभूमि-संगीत (पन्ने का 🎵 बटन) — ऐप की "खेल का संगीत" सेटिंग के ऊपर
+  bool studyMusicOn;
 
   /// Mastery streaks for drill items: key → (right-and-fast days in a row, last session).
   /// See `MasteryRules`.
@@ -175,6 +179,7 @@ class ArcadeProgress {
     'best': best,
     'howTo': howToSeen.toList()..sort(),
     'sound': soundOn,
+    if (!studyMusicOn) 'smus': false,
     if (streaks.isNotEmpty)
       'st': {
         for (final e in streaks.entries) e.key: [e.value.$1, e.value.$2],
@@ -182,7 +187,7 @@ class ArcadeProgress {
   };
 
   factory ArcadeProgress.fromJson(Map<String, Object?> j) {
-    final p = ArcadeProgress(session: (j['session'] as num?)?.toInt() ?? 0, soundOn: j['sound'] as bool? ?? true);
+    final p = ArcadeProgress(session: (j['session'] as num?)?.toInt() ?? 0, soundOn: j['sound'] as bool? ?? true, studyMusicOn: j['smus'] as bool? ?? true);
     final t = j['tracks'];
     if (t is Map) {
       for (final e in t.entries) {

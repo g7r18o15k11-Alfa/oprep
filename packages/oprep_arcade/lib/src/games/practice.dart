@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../audio/music_synth.dart';
 import 'package:oprep_style/oprep_style.dart';
 
 import '../core/catalog.dart';
@@ -39,7 +41,12 @@ class PracticeRequest {
     this.secondsPerQuestion = PracticeRequest.defaultSeconds,
     this.streakCoins,
     this.pageTitle,
+    this.musicStyle,
   }) : titleEn = titleEn ?? titleHi;
+
+  /// v0.5.1 (निदेशक: "तेज़ वाले MCQ में कोई म्यूज़िक नहीं"): खेल का संगीत तय करें (Essentials तेज़ परीक्षा = तेज़ `chase`);
+  /// null = skin के हिसाब से।
+  final MusicStyle? musicStyle;
 
   /// शुरू-पन्ने का शीर्षक (जिस मेनू-पंक्ति से खुला उसी का नाम, जैसे "MCQ अभ्यास" / "प्रश्न-बारिश"); null = "MCQ टेस्ट"
   final String? pageTitle;
@@ -232,6 +239,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       fixedSeconds: widget.request.secondsPerQuestion,
       accent: AC.blue,
       streakCoins: widget.request.streakCoins,
+      musicStyle: widget.request.musicStyle,
     );
     Navigator.of(context)
         .push(
