@@ -13,6 +13,7 @@ import '../engine/eligibility.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/gfx/game.dart' show GameBtn, GameBtnKind;
 import '../widgets/sensitive.dart';
 import 'cloud_ui.dart';
 import 'eligibility.dart';
@@ -947,11 +948,20 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               const SizedBox(height: 2),
               Text(s.t('why_avatar'), style: const TextStyle(fontSize: 13, color: C.faint, height: 1.35)),
               const SizedBox(height: 6),
-              OutlinedButton.icon(
-                key: const ValueKey('prof_avatar'),
-                onPressed: () => Navigator.push(context, page(const ShopRoute())),
-                icon: const Icon(Icons.checkroom_rounded, size: 18),
-                label: Text(s.t('prof_avatar_btn')),
+              // गेम-रूप: तिरछा गहरा बटन, सुनहरी किनार (पहले नींबू-हरा गोल outline)
+              SizedBox(
+                height: 46,
+                child: GameBtn(
+                  key: const ValueKey('prof_avatar'),
+                  label: s.t('prof_avatar_btn'),
+                  icon: Icons.checkroom_rounded,
+                  kind: GameBtnKind.dark,
+                  color: const Color(0xFFFFB300),
+                  height: 40,
+                  fontSize: 13.5,
+                  expand: false,
+                  onTap: () => Navigator.push(context, page(const ShopRoute())),
+                ),
               ),
             ]),
           ),

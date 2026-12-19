@@ -464,7 +464,7 @@ class GoldTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
         decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), gradient: LinearGradient(colors: colors)),
-        child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: size, color: G.onGold, height: 1.25)),
+        child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontWeight: FontWeight.w700, fontSize: size, color: G.onGold, height: 1.25)),
       );
 }
 

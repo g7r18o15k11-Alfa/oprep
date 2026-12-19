@@ -90,7 +90,7 @@ class _SbHomeState extends State<SbHome> {
     final locked = _sel > tp.unlocked;
     return ArcadeScaffold(
       title: s.t('g.sentence_builder'),
-      subtitle: en.t('sb.levels'),
+      subtitle: s.t('sb.levels'),
       accent: _sbColor,
       actions: [SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off'))],
       body: Column(
@@ -117,7 +117,7 @@ class _SbHomeState extends State<SbHome> {
                         children: [
                           const Icon(Icons.replay_circle_filled_rounded, color: AC.orange),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(weak.isEmpty ? en.t('sb.reviewEmpty') : '${en.t('sb.review')} · ${weak.length}', style: body)),
+                          Expanded(child: Text(weak.isEmpty ? s.t('sb.reviewEmpty') : '${s.t('sb.review')} · ${weak.length}', style: body)),
                           if (weak.isNotEmpty) const Icon(Icons.chevron_right_rounded, color: AC.muted),
                         ],
                       ),

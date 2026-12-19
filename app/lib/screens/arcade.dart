@@ -17,6 +17,7 @@ import '../core/tts.dart';
 import '../engine/shuffle.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show SlantBorder;
 import '../widgets/question_body.dart';
 import 'essentials.dart' show DeckScreen;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
@@ -430,6 +431,8 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
       appBar: AppBar(
         title: Text(st.s.t('use_arcade')),
         actions: [
+          // hub का अपना शीर्ष (दूसरा ← और शीर्षक) बंद — सिक्के यहीं
+          Padding(padding: const EdgeInsets.only(right: 4), child: CoinChip.wallet(st.coins.balance)),
           // v0.3.3 ⚔️ दोस्त को चुनौती
           if (st.cloud.signedIn)
             ChallengeBadge(
@@ -472,6 +475,7 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
               sound: arcadeSoundFor(st, widget.sound),
               haptics: st.hapticOn,
               hooks: arcadeHooks(st),
+              showHeader: false,
             ),
           ),
         ],
@@ -510,13 +514,10 @@ class StudyGamesStrip extends StatelessWidget {
                 Expanded(
                   child: Material(
                     color: C.tint(C.games, .16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: C.games.withValues(alpha: .55)),
-                    ),
+                    shape: SlantBorder(slant: 8, side: BorderSide(color: C.games.withValues(alpha: .55))),
                     child: InkWell(
                       key: ValueKey('arc_strip_$g'),
-                      borderRadius: BorderRadius.circular(12),
+                      customBorder: const SlantBorder(slant: 8),
                       onTap: () => openArcadeGame(context, g),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),

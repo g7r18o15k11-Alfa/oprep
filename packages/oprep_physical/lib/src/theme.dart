@@ -40,11 +40,19 @@ ThemeData physicalTheme() => ThemeData(
         onSurface: PC.text,
         error: PC.red,
       ),
+      // host ऐप के गेम-रूप जैसा शीर्ष (19 दिसं 2026): गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
       appBarTheme: const AppBarTheme(
-        backgroundColor: PC.bg,
-        foregroundColor: PC.text,
+        backgroundColor: Color(0xFF0B0F1E),
+        foregroundColor: Color(0xFFFFE27A),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 20, fontWeight: FontWeight.w800, color: PC.text),
+        scrolledUnderElevation: 0,
+        titleSpacing: 4,
+        toolbarHeight: 54,
+        iconTheme: IconThemeData(color: Color(0xFFFFE27A)),
+        actionsIconTheme: IconThemeData(color: Color(0xFFFFE27A)),
+        shape: Border(bottom: BorderSide(color: Color(0x99FFB300), width: 1.2)),
+        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFFFFE27A), letterSpacing: .2),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: PC.card,

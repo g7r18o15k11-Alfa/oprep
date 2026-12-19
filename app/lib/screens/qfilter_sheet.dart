@@ -43,7 +43,8 @@ Future<void> startFiltered(
   QFilter? initial,
 }) async {
   final st = AppScope.read(context);
-  final f = await showQFilterSheet(context, exam: exam, counts: counts, initial: initial);
+  // ग़लती-डायरी: sheet के ऊपर लाल शीर्षक — पता रहे कि ये अपनी ग़लतियाँ हैं (पहले सिर्फ़ आम "कैसे प्रश्न चाहिए?")
+  final f = await showQFilterSheet(context, exam: exam, counts: counts, initial: initial, heading: mistakes ? title : null);
   if (f == null || !context.mounted) return;
   // v0.3.7: उपलब्ध (इसी स्तर/प्रकार के) प्रश्न तक ही लाएँ — कितने करने हैं, यह खेल के शुरू-पन्ने पर (पहले से 10)
   final avail = countFor(await counts, types: f.types, level: f.level);
@@ -113,17 +114,20 @@ Future<void> showMistakesEmpty(BuildContext context) {
   );
 }
 
-Future<QFilter?> showQFilterSheet(BuildContext context, {required String exam, required Future<TypeCounts> counts, QFilter? initial}) =>
+Future<QFilter?> showQFilterSheet(BuildContext context, {required String exam, required Future<TypeCounts> counts, QFilter? initial, String? heading}) =>
     showModalBottomSheet<QFilter>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (c) => QFilterSheet(exam: exam, counts: counts, initial: initial),
+      builder: (c) => QFilterSheet(exam: exam, counts: counts, initial: initial, heading: heading),
     );
 
 class QFilterSheet extends StatefulWidget {
-  const QFilterSheet({super.key, required this.exam, required this.counts, this.initial});
+  const QFilterSheet({super.key, required this.exam, required this.counts, this.initial, this.heading});
   final String exam;
+
+  /// ऊपर लाल शीर्षक (ग़लती-डायरी); null = सिर्फ़ आम प्रश्न
+  final String? heading;
   final QFilter? initial;
   final Future<TypeCounts> counts;
   @override
@@ -159,11 +163,21 @@ class QFilterSheetState extends State<QFilterSheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .86),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
-          Text(s.t('qf_title'), style: ts(19, w: FontWeight.w800, c: C.gold)),
+          if (widget.heading != null) ...[
+            Row(children: [
+              const Icon(Icons.replay_rounded, color: G.red, size: 22),
+              const SizedBox(width: 6),
+              Expanded(child: Text(widget.heading!, key: const ValueKey('qf_heading'), maxLines: 2, style: ts(19, w: FontWeight.w800, c: G.danger1, h: 1.2))),
+            ]),
+            const SizedBox(height: 4),
+            Text(s.t('qf_title'), style: ts(14, w: FontWeight.w700, c: C.muted)),
+          ] else
+            Text(s.t('qf_title'), style: ts(19, w: FontWeight.w800, c: C.gold)),
           const SizedBox(height: 14),
+          // शीर्षक को कम-से-कम आधी जगह (English में पहले 5 पंक्ति में पिस जाता था)
           Row(children: [
             Expanded(child: Text(s.t('qf_level'), style: h3)),
-            _MyLevel(onChanged: () => setState(() {})),
+            Flexible(child: Align(alignment: Alignment.centerRight, child: _MyLevel(onChanged: () => setState(() {})))),
           ]),
           const SizedBox(height: 8),
           // "सभी (मिला-जुला)" अपनी लाइन में; आसान हरा · मध्यम पीला · कठिन लाल (REPORT §4.4 Q2, निदेशक)
@@ -258,8 +272,15 @@ class _MyLevel extends StatelessWidget {
         onChanged();
       },
       icon: Icon(levelIcon(st.level), size: 18, color: levelColor(st.level)),
-      label: Text('${st.s.t('my_level')}: ${st.s.t('lv_${st.level.name}_short')} · ${st.s.t('change')}',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+      // "· बदलें" शब्द की जगह ✎ निशान — तंग जगह (English) में भी पूरा स्तर दिखे
+      label: Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text('${st.s.t('my_level')}: ${st.s.t('lv_${st.level.name}_short')}',
+              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.2)),
+        ),
+        const SizedBox(width: 4),
+        Icon(Icons.edit_rounded, size: 14, semanticLabel: st.s.t('change')),
+      ]),
     );
   }
 }

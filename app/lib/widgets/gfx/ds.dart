@@ -193,50 +193,40 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
     final lite = GfxScope.lite(context);
     final c = widget.color;
     final label = on ? widget.label : (widget.disabledReason ?? widget.label);
-    final fg = on ? C.bg : C.muted;
+    // गेम-रूप (19 दिसं): मुख्य बटन = सुनहरा तिरछा बटन, नीचे गहरा "होंठ" (GameBtn जैसा)।
+    // नींबू-हरा (पुराना default) अब सुनहरा; कोई और रंग दिया हो (जैसे रिकॉर्ड-लाल) तो वही रंग, वही आकार।
+    final gold = c == C.lime;
+    final grad = gold ? const [Color(0xFFFFE27A), Color(0xFFFFB300), Color(0xFFE07B00)] : [Color.lerp(c, Colors.white, .18)!, c, Color.lerp(c, Colors.black, .22)!];
+    final lip = gold ? const Color(0xFFA85A00) : Color.lerp(c, Colors.black, .55)!;
+    final onC = gold ? const Color(0xFF2A1700) : (c.computeLuminance() > .45 ? const Color(0xFF14100A) : Colors.white);
+    final fg = on ? onC : C.muted;
+    const shape = _SlantShape();
     final body = AnimatedScale(
       scale: _down ? .98 : 1,
       duration: const Duration(milliseconds: 120),
       child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
+        // दिखने में 45 + नीचे 3 का "होंठ" = 48 dp छूने की जगह
+        height: 45,
+        margin: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: ShapeDecoration(
+          shape: on ? shape : const _SlantShape(side: BorderSide(color: C.line)),
           color: on ? null : const Color(0xFF1E2532),
-          border: on ? null : Border.all(color: C.line),
-          gradient: on
-              ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(c, Colors.white, .45)!, c, Color.lerp(c, Colors.black, .22)!])
-              : null,
-          boxShadow: on && !lite ? [BoxShadow(color: c.withValues(alpha: _down ? .2 : .34), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 4))] : null,
+          gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad) : null,
+          shadows: on ? [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5)), if (!lite) BoxShadow(color: grad[1].withValues(alpha: .28), blurRadius: 14, spreadRadius: -4, offset: const Offset(0, 5))] : null,
         ),
-        child: Stack(children: [
-          if (on)
-            Positioned(
-              left: 18,
-              right: 18,
-              top: 3,
-              height: 11,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(
-                      begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .5), Colors.white.withValues(alpha: 0)]),
-                ),
-              ),
+        child: Center(
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (widget.icon != null && on) ...[Icon(widget.icon, color: fg, size: 20), const SizedBox(width: 8)],
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: ts(on ? 16 : 15, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.15)),
             ),
-          Center(
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (widget.icon != null && on) ...[Icon(widget.icon, color: fg, size: 22), const SizedBox(width: 8)],
-              Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: ts(on ? 17 : 15.5, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.15)),
-              ),
-            ]),
-          ),
-        ]),
+          ]),
+        ),
       ),
     );
     return Semantics(
@@ -258,6 +248,34 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
       ),
     );
   }
+}
+
+/// PrimaryBtn का तिरछा आकार (game.dart के SlantBorder जैसा — यहाँ से game.dart import नहीं होता)
+class _SlantShape extends OutlinedBorder {
+  const _SlantShape({super.side});
+  static const _s = 10.0;
+  Path _path(Rect r) => Path()
+    ..moveTo(r.left + _s, r.top)
+    ..lineTo(r.right, r.top)
+    ..lineTo(r.right - _s, r.bottom)
+    ..lineTo(r.left, r.bottom)
+    ..close();
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => _path(rect.deflate(side.width));
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none || side.width == 0) return;
+    canvas.drawPath(_path(rect.deflate(side.width / 2)), side.toPaint());
+  }
+
+  @override
+  ShapeBorder scale(double t) => _SlantShape(side: side.scale(t));
+  @override
+  _SlantShape copyWith({BorderSide? side}) => _SlantShape(side: side ?? this.side);
 }
 
 /// दर्जा 2 — tonal (उस चीज़ के रंग में)। 40 dp दिखता, 48 छूने की जगह।

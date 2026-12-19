@@ -48,7 +48,12 @@ class ArcadeHome extends StatefulWidget {
     this.seed,
     this.haptics = true,
     this.hooks = const ArcadeStudyHooks(),
+    this.showHeader = true,
   });
+
+  /// false = host already shows its own app bar (title, back, coins) — skip the hub's header row
+  /// (otherwise two back arrows / two titles stack up).
+  final bool showHeader;
 
   /// Speech, mistake diary, mastery, host decks, exam pace, power-ups (see INTEGRATION_v2.md).
   final ArcadeStudyHooks hooks;
@@ -247,7 +252,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
         child: SafeArea(
           child: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: _header(context)),
+              if (widget.showHeader) SliverToBoxAdapter(child: _header(context)) else const SliverToBoxAdapter(child: SizedBox(height: 8)),
               SliverToBoxAdapter(child: _timeStrip(capReached)),
               if (widget.isPro || widget.trialAllFree)
                 SliverToBoxAdapter(

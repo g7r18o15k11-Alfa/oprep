@@ -590,7 +590,8 @@ class _InfoPill extends StatelessWidget {
             if (icon != null) ...[Icon(icon, size: 16, color: color), const SizedBox(width: 4)],
             Flexible(
               child: Text(text,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AvatarText.t(13.5, weight: FontWeight.w800, color: color)),
+                  // "OP लीजेंड पर खुलेगा" पूरा दिखे (पहले "खु…" पर कट जाता था) — ज़रूरत हो तो 2 पंक्ति
+                  maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AvatarText.t(12.5, weight: FontWeight.w800, color: color, height: 1.12)),
             ),
           ],
         ),

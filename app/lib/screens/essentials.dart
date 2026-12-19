@@ -106,12 +106,18 @@ class EssentialsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (st.level == StudentLevel.beginner && cat.plan.isNotEmpty) ...[StartPlanCard(exam: exam, cat: cat), const SizedBox(height: 14)],
-        LayoutBuilder(builder: (context, bc) {
-          final w = (bc.maxWidth - 10) / 2;
-          return Wrap(spacing: 10, runSpacing: 10, children: [
-            for (final k in cat.kits) SizedBox(width: w, child: KitTile(exam: exam, kit: k)),
-          ]);
-        }),
+        // दो-दो की पंक्तियाँ, एक पंक्ति के दोनों डिब्बे बराबर ऊँचे (पहले नाम 1/2 पंक्ति होने से ऊबड़-खाबड़)
+        for (var i = 0; i < cat.kits.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 2 < cat.kits.length ? 10 : 0),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: KitTile(exam: exam, kit: cat.kits[i])),
+                const SizedBox(width: 10),
+                Expanded(child: i + 1 < cat.kits.length ? KitTile(exam: exam, kit: cat.kits[i + 1]) : const SizedBox()),
+              ]),
+            ),
+          ),
         const SizedBox(height: 14),
         InfoBox(child: Text(s.f('ess_coins_rule', {'c': KitPrices.cardPakka, 'd': KitPrices.deckPakka}), style: tiny, textAlign: TextAlign.center)),
       ]),
@@ -142,13 +148,15 @@ class KitTile extends StatelessWidget {
             decoration: BoxDecoration(color: C.kitBg, borderRadius: BorderRadius.circular(10)),
             child: Icon(kitIcon(kit.id), color: C.kit, size: 22),
           ),
-          const Spacer(),
-          BadgeChip(badge: badge),
+          const SizedBox(width: 6),
+          // 320 dp पर भी बिल्ला डिब्बे में (पहले 1.6 px बाहर)
+          Expanded(child: Align(alignment: Alignment.centerRight, child: FittedBox(fit: BoxFit.scaleDown, child: BadgeChip(badge: badge)))),
         ]),
         const SizedBox(height: 8),
         Text(kit.name(st.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.25)),
         const SizedBox(height: 2),
         Text(s.f('ess_decks', {'n': decks.length}), style: tiny),
+        const Spacer(),
         const SizedBox(height: 8),
         Bar(value: pct, height: 5),
         const SizedBox(height: 4),

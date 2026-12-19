@@ -181,6 +181,7 @@ class _HomeBody extends StatelessWidget {
             const Icon(Icons.description_rounded, color: C.mock),
             const SizedBox(width: 12),
             Expanded(child: Text(m.t('mb_papers'), style: ts(15, w: FontWeight.w800))),
+            const SizedBox(width: 8),
             Tag(m.f('mb_n_papers', {'n': profile.papers})),
           ]),
         ),

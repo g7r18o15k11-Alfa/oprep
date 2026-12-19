@@ -581,6 +581,7 @@ const Map<String, String> stringsEn = {
   'edu_12': '12th',
   'edu_graduate': 'Graduate',
   'edu_pg': 'Post-graduate',
+  'privacy_short': 'Without login everything stays on this phone · no ads · read all',
   'privacy_t': 'Your information is safe',
   'privacy_trial': '• Without signing in, all your information stays only on this phone.\n• If you sign in with Google, your profile and progress are kept encrypted on Google Firebase in India (Mumbai).\n• ALFA never sells or shares your information. No ads, no analytics.\n• Your running route is never uploaded.\n• Challenge game points are seen only by you and that friend. Mock and test marks are never shown to anyone.\n• For notifications when the app is closed, a phone address (token) is kept in your private account and removed when you log out.\n• The camera and microphone run only when you record yourself. Videos (game or whole app) are made only when you tap and Android allows it, stay only in your gallery and are never uploaded.\n• While recording, your real name, email and date of birth are blurred on screen automatically; you can turn off the username and district in the intro.\n• A share card is made only when you tap "Share".\n• Delete everything anytime in "Menu → Settings → Delete account and data".',
   'privacy_firebase': 'Your information is kept safe on Google Firebase servers (India region). ALFA never sells or shares it; you can delete it anytime.',

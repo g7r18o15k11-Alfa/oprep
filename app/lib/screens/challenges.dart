@@ -20,7 +20,7 @@ import '../integrations.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
 import '../widgets/top_banner.dart' show errorToast;
-import 'cloud_ui.dart' show levelRing;
+import 'cloud_ui.dart' show AccountCard, levelRing;
 import 'game_practice.dart';
 import 'live_match.dart';
 import '../widgets/voice_button.dart';
@@ -1041,7 +1041,12 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('ch_title')), actions: const [VoiceReplayButton('live', intro: true), SizedBox(width: 8)]),
       body: !st.cloud.signedIn
-          ? Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('lv_need_login')))
+          // बिना login: सिर्फ़ सूचना नहीं — वहीं से Google खाता जोड़ें (या "अभी उपलब्ध नहीं" साफ़ दिखे)
+          ? ListView(key: const ValueKey('ch_need_login'), padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
+              EmptyNote(s.t('lv_need_login'), icon: Icons.sports_kabaddi_rounded),
+              const SizedBox(height: 10),
+              const AccountCard(compact: true),
+            ])
           : ListenableBuilder(
               listenable: svc,
               builder: (c, _) {

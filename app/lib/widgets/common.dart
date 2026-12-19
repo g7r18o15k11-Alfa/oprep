@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../core/theme.dart';
-import 'gfx/game.dart' show SlantBorder;
+import 'gfx/game.dart' show ChamferShape, SlantBorder;
 import 'gfx/gfx.dart';
 
 export '../core/theme.dart';
@@ -46,6 +46,16 @@ class Box extends StatelessWidget {
     final r = BorderRadius.circular(radius);
     // v0.3.1: आम कार्ड "नकली काँच" — पीछे की aurora हल्की झलके (lite में ठोस)
     final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Color(0xD9151A23)) : color;
+    // गेम-रूप (19 दिसं): आम कार्ड (default गोलाई) के कोने कटे; छोटे/गोल (chip, pill) वैसे ही
+    if (radius == 18) {
+      final shape = ChamferShape(cut: 10, side: border == null ? BorderSide.none : BorderSide(color: border!));
+      return Material(
+        color: fill,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, customBorder: shape, child: Padding(padding: padding, child: child)),
+      );
+    }
     return Material(
       color: fill,
       borderRadius: r,

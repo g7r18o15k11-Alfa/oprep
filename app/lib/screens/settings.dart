@@ -163,7 +163,8 @@ class SettingsScreen extends StatelessWidget {
             trailing: Integrations.physicalReady ? null : const SoonTag()),
         SectionTitle(s.t('app')),
         row(Icons.info_rounded, s.t('about'), onTap: () => Navigator.push(context, page(const AboutScreen()))),
-        row(Icons.lock_rounded, s.t('privacy_t'), sub: s.t('privacy_trial'),
+        // पूरी सूची sheet में — यहाँ एक छोटी पंक्ति (पहले पूरा लंबा पाठ सेटिंग में ही भरा था)
+        row(Icons.lock_rounded, s.t('privacy_t'), sub: s.t('privacy_short'),
             onTap: () => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s))),
         row(Icons.delete_forever_rounded, s.t('del_title'), sub: s.t('del_row_s'), color: C.red,
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen()))),

@@ -8,6 +8,7 @@ import '../core/coins.dart';
 import '../engine/coin_advice.dart';
 import '../integrations.dart';
 import 'arcade.dart';
+import 'coinloot.dart' show openCoinLoot;
 import 'essentials.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames;
 import '../widgets/common.dart';
@@ -64,7 +65,8 @@ List<CoinUse> coinUses(AppState st) => [
         open: (c) => openEssentials(c),
         items: [for (final k in kitOrder) kitKey(k)],
       ),
-      const CoinUse(id: 'coinloot', icon: Icons.casino_rounded, titleKey: 'coinloot_t', subKey: 'use_coinloot_s', status: CoinUseStatus.firebase),
+      // Coin Loot अब बना हुआ है (साइड पैनल से भी खुलता है) — यहाँ "जल्द" नहीं, सीधे खोलें; login की बात वहीं दिखती है
+      const CoinUse(id: 'coinloot', icon: Icons.casino_rounded, titleKey: 'coinloot_t', subKey: 'use_coinloot_s', open: openCoinLoot),
     ];
 
 /// सुझाव के खेल-key → oprep_arcade का game id
@@ -280,9 +282,10 @@ class AdviceCard extends StatelessWidget {
           else ...[
             CoinChip(price),
             if (!shop && KitPrices.trialAllFree) ...[const SizedBox(width: 6), Tag(s.t('adv_now_free'), color: C.greenText, bg: C.greenBg)],
-            if (shop && a.coinsShort > 0) ...[const SizedBox(width: 6), Flexible(child: Text(s.f('adv_short', {'n': a.coinsShort}), style: small))],
+            // "बस 150 सिक्के और" पूरी बची जगह में (पहले Spacer से आधी जगह मिलती थी — 3 पंक्तियों में टूटता था)
+            if (shop && a.coinsShort > 0) ...[const SizedBox(width: 6), Expanded(child: Text(s.f('adv_short', {'n': a.coinsShort}), maxLines: 2, style: small))],
           ],
-          const Spacer(),
+          if (price != 0 && shop && a.coinsShort > 0) const SizedBox(width: 6) else const Spacer(),
           // कई सुझाव — इसलिए दूसरा बटन (tonal), नींबू-हरा नहीं (हर स्क्रीन पर एक ही मुख्य बटन)
           TonalBtn(s.t(shop ? 'adv_open_shop' : 'adv_view'),
               color: shop ? C.gold : C.kit,
