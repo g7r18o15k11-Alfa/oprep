@@ -131,8 +131,6 @@ class AppDrawer extends StatelessWidget {
         _Item(Icons.description_rounded, G.pyq, s.t('dr_papers'),
             key: const ValueKey('dr_papers'), badge: missed > 0 ? '$missed' : null, onTap: () => go(PapersScreen(exam: exam))),
         _Item(Icons.history_edu_rounded, G.pyq, s.t('pyq_practice'), key: const ValueKey('dr_pyq'), onTap: () => run((c) => showPyqPicker(c, exam))),
-        _Item(Icons.replay_rounded, G.red, s.t('mistake_diary'),
-            key: const ValueKey('dr_mistakes'), badge: mistakes > 0 ? '$mistakes' : null, onTap: () => run((c) => startMistakes(c, exam))),
       ],
     ];
     final jobs = <Widget>[
@@ -247,6 +245,21 @@ class AppDrawer extends StatelessWidget {
                         ),
                 ),
                 const SizedBox(height: 4),
+                // निदेशक (19 दिसं): "ग़लतियाँ और सुधार" हमारा सबसे तगड़ा फ़ीचर — साइड पैनल में सबसे ऊपर, अलग से
+                if (avail)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 2, 6, 6),
+                    child: GameStrip(
+                      key: const ValueKey('dr_mistakes'),
+                      color: G.red,
+                      height: 52,
+                      title: s.t('dr_mistakes_top'),
+                      sub: mistakes > 0 ? s.f('dr_mistakes_left', {'n': mistakes}) : s.t('mk_empty_t'),
+                      lead: const Icon(Icons.gps_fixed_rounded, color: G.red, size: 22),
+                      trailing: StripGo(color: G.red, label: mistakes > 0 ? s.t('dr_mistakes_go') : null),
+                      onTap: () => run((c) => startMistakes(c, exam)),
+                    ),
+                  ),
                 _Section(id: 'material', icon: Icons.auto_stories_rounded, title: s.t('dr_g_material'), color: G.green, children: material),
                 if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
                 _Section(id: 'jobs', icon: Icons.work_rounded, title: s.t('dr_g_jobs'), color: G.orange, children: jobs),
