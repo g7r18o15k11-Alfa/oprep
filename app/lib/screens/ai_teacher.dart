@@ -117,6 +117,9 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   _St _st = _St.ready;
   bool _busy = false;
 
+  /// रिले का आख़िरी जवाब अब भी देवनागरी में है? (English UI में "Hindi only" तभी)
+  bool _relayHindi = false;
+
   // चालू डाउट
   String _q = '';
   String? _doubtId;
@@ -196,6 +199,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   S get _s => AppScope.read(context).s;
+  String get _lang => AppScope.read(context).lang;
 
   void _wave() {
     if (!mounted || _talking || _typingNow || _busy || _waving) return;
@@ -359,11 +363,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _st = _St.think;
       _line = '${_s.t('ait_st_think_$teacher')}…';
     });
-    final r = await _api.ask(q: q, mode: mode!, teacher: teacher, ctx: _ctx);
+    final r = await _api.ask(q: q, mode: mode!, teacher: teacher, ctx: _ctx, lang: _lang);
     if (!mounted || run != _run) return;
     setState(() => _busy = false);
     if (!await _handleError(r, q: q)) return;
     final rep = AitReply(r.json);
+    _relayHindi = aitHasDevanagari(r.json);
     setState(() => _quota = rep.quota ?? _quota);
     switch (rep.kind) {
       case 'clarify':
@@ -424,7 +429,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _st = _St.think;
       _line = '${_s.t('ait_st_think_$teacher')}…';
     });
-    final r = await _api.follow(doubtId: _doubtId!, step: _stepShown, q: q, mode: mode ?? 'slow', teacher: teacher);
+    final r = await _api.follow(doubtId: _doubtId!, step: _stepShown, q: q, mode: mode ?? 'slow', teacher: teacher, lang: _lang);
     if (!mounted || run != _run) return;
     setState(() {
       _busy = false;
@@ -432,6 +437,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     });
     if (!await _handleError(r)) return;
     final rep = AitReply(r.json);
+    _relayHindi = aitHasDevanagari(r.json);
     setState(() {
       _quota = rep.quota ?? _quota;
       _line = rep.say;
@@ -928,9 +934,9 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         itemBuilder: (c, i) => i >= _items.length ? _thinking() : _itemView(s, _items[i]),
       );
     }
-    // English UI: टीचर अभी हिंदी में ही समझाते हैं (समीक्षा 11) — बोर्ड के सिर पर "Hindi only"
+    // English UI: रिले का आख़िरी जवाब अब भी देवनागरी में हो (रिले अभी `lang` नहीं समझता) तभी बोर्ड के सिर पर "Hindi only"
     final en = AppScope.of(context).lang == 'en';
-    final body = !en || _phase == _Phase.loading
+    final body = !en || !_relayHindi || _phase == _Phase.loading
         ? content
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

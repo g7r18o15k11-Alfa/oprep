@@ -920,7 +920,7 @@ class TopicReaderHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Row(key: const ValueKey('reader_tabs'), children: [
           for (var i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: 5),
+            if (i > 0) const SizedBox(width: 7),
             Expanded(
               child: _ReaderTab(
                 key: ValueKey('reader_tab_$i'),
@@ -986,9 +986,13 @@ class _ReaderTab extends StatelessWidget {
           child: Center(
             child: Opacity(
               opacity: enabled ? 1 : .45,
+              // निदेशक-फ़ीडबैक 19 दिसं: पहले Center के ढीले नाप से डिब्बा अक्षरों जितना सिकुड़ता था (हरा "नोट्स" छोटा-सा,
+              // बीच में बड़ा गैप) — अब पूरा हिस्सा भरा: तीनों बराबर, चुना पूरा भरा।
               child: Container(
-                height: 34,
+                width: double.infinity,
+                height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
                 decoration: ShapeDecoration(
                   shape: SlantBorder(slant: 7, side: BorderSide(color: color, width: selected ? 0 : 1.2)),
                   gradient: selected

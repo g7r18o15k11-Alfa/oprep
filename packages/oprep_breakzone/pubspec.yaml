@@ -1,5 +1,5 @@
 name: oprep_breakzone
-description: "OPrep Break Zone — 5-minute break with small games and synthesized nature sounds (ALFA Academy)."
+description: "OPrep Break Zone — 5-minute break with small games (ALFA Academy). No music (director, 19 Dec 2026)."
 version: 0.2.0
 publish_to: 'none'
 
@@ -11,8 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
-  # Loops in-memory WAV bytes (BytesSource) — no audio files are bundled.
-  audioplayers: ^6.8.1
+  # Shared game look (slanted buttons, chamfered cards) — same as the app and other OPrep packages.
+  oprep_style:
+    path: ../oprep_style
   # Wall-clock time that widget tests can fake (fake_async uses package:clock).
   clock: ^1.1.3
 

@@ -136,6 +136,14 @@ class AitReply {
   AitQuota? get quota => AitQuota.from(j['quota']);
 }
 
+/// जवाब के किसी भी पाठ में देवनागरी अक्षर?
+bool aitHasDevanagari(Object? v) {
+  if (v is String) return RegExp(r'[\u0900-\u097F]').hasMatch(v);
+  if (v is List) return v.any(aitHasDevanagari);
+  if (v is Map) return v.values.any(aitHasDevanagari);
+  return false;
+}
+
 /// अनुरोध का नतीजा: [status] HTTP (0 = नेटवर्क/समय, -1 = रिले बंद/पता नहीं), [json] उत्तर
 class AitResult {
   const AitResult(this.status, [this.json = const {}]);
@@ -210,8 +218,9 @@ class AitApi {
   Future<AitResult> quota() => _call('GET', '/quota', null, const Duration(seconds: 15));
 
   /// नया डाउट; [ctx] clarify के बाद भरा जाता है
-  Future<AitResult> ask({required String q, required String mode, required String teacher, Map<String, String?>? ctx}) => _call('POST', '/ask', {
+  Future<AitResult> ask({required String q, required String mode, required String teacher, Map<String, String?>? ctx, String lang = 'hi'}) => _call('POST', '/ask', {
     'q': q,
+    'lang': lang,
     'mode': mode,
     'teacher': teacher,
     'ctx': {'subject': ctx?['subject'], 'topic': ctx?['topic'], 'level': ctx?['level']},
@@ -219,9 +228,10 @@ class AitApi {
   });
 
   /// उसी डाउट के बीच "और पूछें" (रिले पर नहीं कटता)
-  Future<AitResult> follow({required String doubtId, required int step, required String q, required String mode, required String teacher}) =>
+  Future<AitResult> follow({required String doubtId, required int step, required String q, required String mode, required String teacher, String lang = 'hi'}) =>
       _call('POST', '/ask', {
         'q': q,
+        'lang': lang,
         'mode': mode,
         'teacher': teacher,
         'ctx': {'subject': null, 'topic': null, 'level': null},

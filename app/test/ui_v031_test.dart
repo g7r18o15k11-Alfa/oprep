@@ -249,6 +249,7 @@ void main() {
       st.room.noteTopic('sipahi|history-1-1');
       st.tracker.totalSeconds += 10 * 60; // 10 असली मिनट
       st.coins.earn('study', 20, popup: false);
+      st.clock.advance(const Duration(minutes: 10)); // 19 दिसं 2026: सार के मिनट = कमरे की स्टॉप-वॉच (असली बीता समय)
       var sum = st.finishRoom(rnd: math.Random(1))!;
       expect(sum.studiedSec, 600);
       expect(sum.topics, ['sipahi|bio-1-1', 'sipahi|history-1-1']);

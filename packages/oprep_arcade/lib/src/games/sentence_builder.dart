@@ -70,6 +70,26 @@ class _SbHomeState extends State<SbHome> {
     if (mounted) setState(() {});
   }
 
+  /// v0.5.1: खुला लेवल छुएँ = तीनों काम का popup; बंद = छोटा संदेश
+  void _tapStage(int i) {
+    env.sfx(Sfx.tap);
+    final tp = env.progress.peek(_sentTrack) ?? TrackProgress();
+    if (i > tp.unlocked) {
+      showLockedStage(context, env);
+      return;
+    }
+    setState(() => _sel = i);
+    showModeSheet(
+      context,
+      env: env,
+      title: kGrammarTopics[i].title(env.lang),
+      color: _sbColor,
+      stars: tp.starsAt(i),
+      targetText: env.s.t('gym.targetAcc'),
+      onMode: _mode,
+    );
+  }
+
   Future<void> _review() async {
     final ok = await env.charge(ArcadePlayMode.practice);
     if (!ok || !mounted) return;
@@ -138,47 +158,19 @@ class _SbHomeState extends State<SbHome> {
                     locked: i > tp.unlocked,
                     current: i == _sel,
                     badge: env.missionTask?.gameId == ArcadeGames.sentenceBuilder && env.missionTask!.level == i ? s.t('mission.chip') : null,
-                    onTap: () {
-                      env.sfx(Sfx.tap);
-                      setState(() => _sel = i);
-                    },
+                    onTap: () => _tapStage(i),
                   ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            decoration: const BoxDecoration(
-              color: AC.card,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
-              border: Border(top: BorderSide(color: _sbColor, width: 2)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(kGrammarTopics[_sel].title(env.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-                    ),
-                    StarRow(tp.starsAt(_sel)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (locked)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      s.t('gym.locked'),
-                      textAlign: TextAlign.center,
-                      style: body.copyWith(color: AC.muted),
-                    ),
-                  )
-                else
-                  ModeButtons(env: env, onMode: _mode, targetText: s.t('gym.targetAcc')),
-              ],
-            ),
+          LevelDock(
+            env: env,
+            color: _sbColor,
+            title: kGrammarTopics[_sel].title(env.lang),
+            stars: tp.starsAt(_sel),
+            locked: locked,
+            onMode: _mode,
+            targetText: s.t('gym.targetAcc'),
           ),
         ],
       ),

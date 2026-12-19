@@ -8,6 +8,8 @@ import 'launchers.dart';
 import 'notes.dart';
 import 'oneliners.dart';
 import 'test_runner.dart';
+import '../master/master_ui.dart';
+import '../widgets/gfx/game.dart';
 
 /// टॉपिक: ALFA नोट्स · NCERT आधारित नोट्स (जल्द) · वन-लाइनर · क्विज़ · PYQ
 class TopicScreen extends StatefulWidget {
@@ -40,36 +42,27 @@ class _TopicScreenState extends State<TopicScreen> {
     final best = st.progress.quizBest['$exam|${t.id}'];
     return Scaffold(
       appBar: AppBar(title: Text(t.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
         Text('${t.chapter.subject.name(st.lang)} › ${t.chapter.name(st.lang)}', style: small),
+        const SizedBox(height: 2),
+        GameTitle(t.name(st.lang), size: 19),
         const SizedBox(height: 6),
-        Text(t.name(st.lang), style: h1),
-        const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Stars(got: steps.where((x) => x).length, max: t.maxStars, size: 20),
           if (t.chapter.pro) const ProTag(),
           if (mastery != null) Tag(s.f('mastery_p', {'p': (mastery * 100).round()}), color: mastery >= .6 ? C.greenText : C.yellowText, bg: mastery >= .6 ? C.greenBg : C.yellowBg),
         ]),
         if (weak || open > 0) ...[
-          const SizedBox(height: 14),
-          Box(
-            color: C.yellowBg,
-            border: const Color(0xFF4A3D12),
+          const SizedBox(height: 10),
+          MbStrip(
+            color: G.amber,
+            lead: const MbIndex('', color: Color(0xFFB8860B), icon: Icons.warning_amber_rounded),
+            title: s.t('not_done_before'),
+            stats: [mbStat(s.f('topic_weak_s', {'n': open}), fg: G.text)],
             onTap: () => startTest(context, () => Launch.weak(st, exam, t.id)),
-            child: Row(children: [
-              const Icon(Icons.warning_amber_rounded, color: C.yellow),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t('not_done_before'), style: const TextStyle(color: C.yellowText, fontWeight: FontWeight.w800)),
-                  Text(s.f('topic_weak_s', {'n': open}), style: small),
-                ]),
-              ),
-              const Icon(Icons.play_arrow_rounded, color: C.yellow),
-            ]),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         _Step(
           icon: Icons.chrome_reader_mode_rounded,
           title: s.t('alfa_notes'),
@@ -79,15 +72,15 @@ class _TopicScreenState extends State<TopicScreen> {
           enabled: t.notes,
           onTap: () => Navigator.push(context, page(NotesScreen(exam: exam, topic: t))),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 7),
         _Step(
           icon: Icons.auto_stories_rounded,
           title: s.t('ncert_notes'),
           sub: s.t('ncert_notes_s'),
           enabled: false,
-          trailing: const SoonTag(),
+          trailing: mbStat(s.t('soon')),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 7),
         _Step(
           icon: Icons.bolt_rounded,
           title: s.t('oneliners'),
@@ -97,7 +90,7 @@ class _TopicScreenState extends State<TopicScreen> {
           enabled: t.ol > 0,
           onTap: () => Navigator.push(context, page(OneLinersScreen(exam: exam, subject: t.chapter.subject, topic: t))),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 7),
         _Step(
           icon: Icons.quiz_rounded,
           title: s.t('topic_quiz'),
@@ -114,7 +107,7 @@ class _TopicScreenState extends State<TopicScreen> {
             final v = snap.data?.mcqVideo;
             if (v == null) return const SizedBox.shrink();
             return Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.only(top: 7),
               child: _Step(
                 icon: Icons.play_circle_rounded,
                 title: s.t('tm_mcq_video'),
@@ -124,7 +117,7 @@ class _TopicScreenState extends State<TopicScreen> {
             );
           },
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 7),
         _Step(
           icon: Icons.history_rounded,
           title: s.t('topic_pyq'),
@@ -138,6 +131,7 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 }
 
+/// निदेशक-फ़ीडबैक 19 दिसं (घ): बड़े डिब्बे → पतली तिरछी गेम-पट्टी; पूरा = हरा, सितारा दाएँ
 class _Step extends StatelessWidget {
   const _Step({required this.icon, required this.title, required this.sub, this.done = false, this.star, this.enabled = true, this.onTap, this.trailing});
   final IconData icon;
@@ -148,29 +142,23 @@ class _Step extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: enabled ? 1 : .55,
-      child: Box(
-        onTap: enabled ? onTap : null,
-        border: done ? C.lime : C.line,
-        child: Row(children: [
-          Icon(icon, color: enabled ? C.lime : C.muted, size: 28),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: h3),
-              const SizedBox(height: 2),
-              Text(sub, style: small),
-            ]),
-          ),
-          ?trailing,
-          if (star != null)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(done ? Icons.star_rounded : Icons.star_outline_rounded, color: done ? C.gold : C.faint, size: 22),
-              Text('$star', style: numStyle(12, color: done ? C.gold : C.faint)),
-            ]),
-        ]),
-      ),
+    final k = done ? G.green : (enabled ? G.cyan : G.line);
+    return MbStrip(
+      color: k,
+      dim: !enabled,
+      lead: MbIndex('', color: done ? G.notes : (enabled ? const Color(0xFF1C8FB5) : const Color(0xFF2A3360)), icon: icon),
+      title: title,
+      stats: [Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2))],
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        ?trailing,
+        if (star != null)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(done ? Icons.star_rounded : Icons.star_outline_rounded, color: done ? G.gold1 : G.faint, size: 21),
+            Text('$star', style: numStyle(12, color: done ? G.gold1 : G.faint)),
+          ]),
+        if (enabled && onTap != null) Icon(Icons.chevron_right_rounded, size: 22, color: Color.lerp(k, Colors.white, .3)),
+      ]),
+      onTap: enabled ? onTap : null,
     );
   }
 }

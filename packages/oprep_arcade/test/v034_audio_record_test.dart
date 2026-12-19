@@ -89,8 +89,14 @@ void main() {
       }
     });
 
+    test('v0.5.1 focus loop (flash cards): calm 60–90 bpm, quieter than the game styles', () {
+      expect(MusicSynth.spec(MusicStyle.focus).bpm, inInclusiveRange(60, 90));
+      final f = peakOf(mixOf(MusicSynth.render(MusicStyle.focus)));
+      expect(f, lessThan(peakOf(mixOf(MusicSynth.render(MusicStyle.race)))));
+    });
+
     test('bpm 110–130 and three different styles', () {
-      final bpms = {for (final s in MusicStyle.values) MusicSynth.spec(s).bpm};
+      final bpms = {for (final s in MusicStyle.values.where((s) => s != MusicStyle.focus)) MusicSynth.spec(s).bpm};
       expect(bpms.length, 3);
       for (final b in bpms) {
         expect(b, inInclusiveRange(110, 130));

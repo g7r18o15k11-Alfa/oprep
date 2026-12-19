@@ -52,6 +52,9 @@ OUT = f'{ROOT}/tools/content_pack/out'
 EXAMS = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']
 # Android flavors (app/android/app/build.gradle.kts, app/lib/core/flavor.dart)
 MAIN_FLAVOR = 'oprep'
+# सारी परीक्षाओं वाले रूप: Play (oprep) और सीधा APK (direct, in.alfaacademy.oprep.direct)। 19 दिसं 2026: direct यहाँ
+# नहीं था, इसलिए सीधे APK में दरोगा/NTPC/SSC GD की सामग्री ही नहीं थी (मिशन ख़ाली, "अभी यहाँ प्रश्न नहीं मिले।")।
+FULL_FLAVORS = [MAIN_FLAVOR, 'direct']
 CONSTABLE_EXAM = 'sipahi'
 PART_SIZE = 600
 FREE_CHAPTERS = 2
@@ -1426,7 +1429,7 @@ def update_pubspec():
     def entry(d):
         parts = d.split('/')  # assets/content/<exam>/...
         if len(parts) > 3 and parts[2] in EXAMS and parts[2] != CONSTABLE_EXAM:
-            return f'    - path: {d}\n      flavors: [{MAIN_FLAVOR}]\n'
+            return f'    - path: {d}\n      flavors: [{", ".join(FULL_FLAVORS)}]\n'
         return f'    - {d}\n'
     block = '    # BEGIN content assets (tools/content_pack/build.py लिखता है)\n' + ''.join(entry(d) for d in dirs) + '    # END content assets\n'
     if '# BEGIN content assets' in s:

@@ -65,7 +65,6 @@ class SlidingGameState extends State<SlidingGame> {
           label: s.t('new_game'),
           icon: Icons.shuffle,
           outline: true,
-          height: 46,
           onPressed: () => setState(() => puzzle = SlidingPuzzle.shuffled(widget.random)),
         ),
     ]);
@@ -76,7 +75,7 @@ class SlidingGameState extends State<SlidingGame> {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: BzColors.card2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: solved ? BzColors.green : BzColors.line, width: solved ? 2 : 1),
       ),
       child: LayoutBuilder(builder: (context, c) {
@@ -108,7 +107,7 @@ class SlidingGameState extends State<SlidingGame> {
           duration: const Duration(milliseconds: 220),
           decoration: BoxDecoration(
             color: solved ? BzColors.lime : (home ? BzColors.limeDark : BzColors.card),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: solved
                   ? BzColors.lime

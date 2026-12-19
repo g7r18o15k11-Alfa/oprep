@@ -74,8 +74,33 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
   int? pausedAtStudy;
   bool get paused => active && pausedAtStudy != null;
   int get studiedSec => active ? ((pausedAtStudy ?? _tracker.totalSeconds) - startStudySec).clamp(0, 1 << 30) : 0;
-  bool get goalReached => active && studiedSec >= goalSec;
-  double get progress => goalSec == 0 ? 0 : (studiedSec / goalSec).clamp(0, 1).toDouble();
+
+  /// 19 दिसं 2026 (निदेशक, APK v0.5.0: "स्टॉप-वॉच का सेकंड रुका पड़ा है"): कमरे की घड़ी अब असली स्टॉप-वॉच है —
+  /// शुरू से बीता असली समय, रुके हिस्से ([pausedTotalMs] + चालू रुकावट) और 2 मिनट से लंबे "बाहर" ([awayLostMs]) घटाकर।
+  /// पहले यह [studiedSec] दिखाती थी, जो सिर्फ़ नोट्स/वन-लाइनर/क्विज़ खुले रहने पर बढ़ता है — कमरे के टैब पर (जहाँ घड़ी
+  /// दिखती है) वह कभी नहीं बढ़ता था। सिक्के अब भी सिर्फ़ असली पढ़ाई ([StudyTracker]) से।
+  int? pausedAtMs;
+  int pausedTotalMs = 0;
+  int awayLostMs = 0;
+  int get clockMs {
+    if (!active) return 0;
+    final now = _clock.now().millisecondsSinceEpoch;
+    final pausedNow = pausedAtMs == null ? 0 : now - pausedAtMs!;
+    return (now - startMs! - pausedTotalMs - pausedNow - awayLostMs).clamp(0, 1 << 52);
+  }
+
+  int get clockSec => clockMs ~/ 1000;
+  int get remainingSec => (goalSec - clockSec).clamp(0, 1 << 30);
+  bool get goalReached => active && clockSec >= goalSec;
+  double get progress => goalSec == 0 ? 0 : (clockSec / goalSec).clamp(0, 1).toDouble();
+
+  /// घड़ी हर सेकंड (UI का timer बुलाता है): लक्ष्य पूरा होते ही एक बार सूचना — AppState सार/मिशन बनाता है
+  bool _goalNotified = false;
+  void tickClock() {
+    if (!active || paused || _goalNotified || !goalReached) return;
+    _goalNotified = true;
+    notifyListeners();
+  }
 
   void load() {
     WidgetsBinding.instance.addObserver(this);
@@ -95,6 +120,9 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     lastSummary = RoomSummary.fromJson(j['sum']);
     surpriseDay = j['sx'] as String?;
     pausedAtStudy = (j['pz'] as num?)?.toInt();
+    pausedAtMs = (j['pms'] as num?)?.toInt();
+    pausedTotalMs = (j['ptm'] as num?)?.toInt() ?? 0;
+    awayLostMs = (j['alm'] as num?)?.toInt() ?? 0;
     // ऐप बंद रहते समय बीता — लौटते ही नियम लागू
     if (awayStartMs != null) _returned();
   }
@@ -104,12 +132,16 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
         'st': status.index, 'red': endedRed, 'brk': lastBreakMs, 'done': sessionsDone,
         'tp': topics, if (lastSummary != null) 'sum': lastSummary!.toJson(), if (surpriseDay != null) 'sx': surpriseDay,
         if (pausedAtStudy != null) 'pz': pausedAtStudy,
+        if (pausedAtMs != null) 'pms': pausedAtMs,
+        if (pausedTotalMs > 0) 'ptm': pausedTotalMs,
+        if (awayLostMs > 0) 'alm': awayLostMs,
       });
 
   /// v0.3.8: घड़ी रोकें (पढ़ाई-समय/सिक्के ऐप की study screens से वैसे ही; बस इस घड़ी की गिनती रुकती है)
   void pause() {
     if (!active || paused) return;
     pausedAtStudy = _tracker.totalSeconds;
+    pausedAtMs = _clock.now().millisecondsSinceEpoch;
     awayStartMs = null;
     _save();
     notifyListeners();
@@ -120,6 +152,8 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     if (!paused) return;
     startStudySec += _tracker.totalSeconds - pausedAtStudy!;
     pausedAtStudy = null;
+    if (pausedAtMs != null) pausedTotalMs += _clock.now().millisecondsSinceEpoch - pausedAtMs!;
+    pausedAtMs = null;
     _save();
     notifyListeners();
   }
@@ -128,6 +162,7 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
   void resetClock() {
     startMs = null;
     pausedAtStudy = null;
+    _clearClock();
     awayStartMs = null;
     status = RoomStatus.green;
     endedRed = false;
@@ -148,8 +183,16 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     topics = [];
     lastSummary = null;
     pausedAtStudy = null;
+    _clearClock();
     _save();
     notifyListeners();
+  }
+
+  void _clearClock() {
+    pausedAtMs = null;
+    pausedTotalMs = 0;
+    awayLostMs = 0;
+    _goalNotified = false;
   }
 
   /// सार दिखा दिया — कार्ड हटाएँ
@@ -164,11 +207,12 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     final reached = goalReached;
     if (active) {
       lastSummary = RoomSummary(
-          startMs: startMs!, endMs: _clock.now().millisecondsSinceEpoch, studiedSec: studiedSec, goalSec: goalSec, topics: List.of(topics), reached: reached, surprise: surprise);
+          startMs: startMs!, endMs: _clock.now().millisecondsSinceEpoch, studiedSec: clockSec, goalSec: goalSec, topics: List.of(topics), reached: reached, surprise: surprise);
     }
     if (reached) sessionsDone++;
     startMs = null;
     pausedAtStudy = null;
+    _clearClock();
     awayStartMs = null;
     status = red || !reached ? RoomStatus.red : RoomStatus.green;
     endedRed = red;
@@ -206,6 +250,8 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     awayStartMs = null;
     lastAwaySec = away.inSeconds;
     totalAwaySec += away.inSeconds;
+    // 2 मिनट से लंबा बाहर: वह समय घड़ी में नहीं (room_limits वाला नियम)
+    if (away > greenAway) awayLostMs += away.inMilliseconds;
     if (away > redAway) {
       status = RoomStatus.red;
       stop(red: true);
@@ -256,6 +302,7 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     lastSummary = null;
     surpriseDay = null;
     pausedAtStudy = null;
+    _clearClock();
     notifyListeners();
   }
 

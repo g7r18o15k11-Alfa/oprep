@@ -10,7 +10,10 @@ import '../engine/leitner.dart';
 import '../engine/qfilter.dart';
 import '../widgets/common.dart';
 import '../widgets/study_zone.dart';
-import 'arcade.dart' show arcadeConfig;
+import 'package:oprep_arcade/oprep_arcade.dart' show MusicStyle, ProgressHue;
+import 'package:oprep_style/oprep_style.dart' show OpBtn, OpBtnKind, OpCard, OpTag, ChamferShape, SlantBorder, G;
+
+import 'arcade.dart' show arcadeConfig, appGameMusic;
 import 'game_practice.dart' show GamePractice;
 
 /// OP Essentials — "किट पक्की करो, एडवांस प्लेयर बनो"
@@ -61,19 +64,9 @@ IconData kitIcon(String id) => switch (id) {
 class BadgeChip extends StatelessWidget {
   const BadgeChip({super.key, required this.badge});
   final KitBadge badge;
+  // v0.5.1: गोल गोली नहीं — तिरछा टैग
   @override
-  Widget build(BuildContext context) {
-    final c = badgeColor(badge);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(999), border: Border.all(color: c.withValues(alpha: .5))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(badgeIcon(badge), size: 14, color: c),
-        const SizedBox(width: 4),
-        Text(AppScope.of(context).s.t(badgeKey(badge)), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: c)),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => OpTag(AppScope.of(context).s.t(badgeKey(badge)), fg: badgeColor(badge), icon: badgeIcon(badge), size: 12);
 }
 
 /// "200 · अभी मुफ़्त" / "मुफ़्त"
@@ -94,37 +87,50 @@ class EssentialsScreen extends StatelessWidget {
     final cat = st.repo.essentialsIfLoaded(exam);
     return Scaffold(
       appBar: AppBar(title: Text(s.t('ess_title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-        // v0.3.6: परिचय अपने डिब्बे में
-        InfoBox(
-          tone: C.kit,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.t('ess_tag'), style: const TextStyle(fontSize: 16, color: C.kit, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(s.t('ess_help'), style: small),
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+        // v0.5.1 (निदेशक: "पूरा पेज ऊपर से नीचे नए तरीके से"): परिचय एक पतली कटे-कोने वाली पट्टी में
+        OpCard(
+          key: const ValueKey('ess_intro'),
+          edge: C.kit.withValues(alpha: .6),
+          pad: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(children: [
+            const Icon(Icons.bolt_rounded, color: C.kit, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.t('ess_tag'), style: ts(14.5, w: FontWeight.w800, c: C.kit, h: 1.2)),
+                Text(s.t('ess_help'), maxLines: 3, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: C.muted)),
+              ]),
+            ),
           ]),
         ),
-        const SizedBox(height: 12),
-        if (st.level == StudentLevel.beginner && cat.plan.isNotEmpty) ...[StartPlanCard(exam: exam, cat: cat), const SizedBox(height: 14)],
-        // दो-दो की पंक्तियाँ, एक पंक्ति के दोनों डिब्बे बराबर ऊँचे (पहले नाम 1/2 पंक्ति होने से ऊबड़-खाबड़)
+        const SizedBox(height: 10),
+        if (st.level == StudentLevel.beginner && cat.plan.isNotEmpty) ...[StartPlanCard(exam: exam, cat: cat), const SizedBox(height: 12)],
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: GoldStrip(s.t('essx_kits'), icon: Icons.grid_view_rounded, size: 15)),
+        // दो-दो की पंक्तियाँ, एक पंक्ति के दोनों डिब्बे बराबर ऊँचे
         for (var i = 0; i < cat.kits.length; i += 2)
           Padding(
-            padding: EdgeInsets.only(bottom: i + 2 < cat.kits.length ? 10 : 0),
+            padding: EdgeInsets.only(bottom: i + 2 < cat.kits.length ? 8 : 0),
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Expanded(child: KitTile(exam: exam, kit: cat.kits[i])),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(child: i + 1 < cat.kits.length ? KitTile(exam: exam, kit: cat.kits[i + 1]) : const SizedBox()),
               ]),
             ),
           ),
-        const SizedBox(height: 14),
-        InfoBox(child: Text(s.f('ess_coins_rule', {'c': KitPrices.cardPakka, 'd': KitPrices.deckPakka}), style: tiny, textAlign: TextAlign.center)),
+        const SizedBox(height: 12),
+        Row(children: [
+          const Icon(Icons.info_outline_rounded, size: 14, color: C.faint),
+          const SizedBox(width: 6),
+          Expanded(child: Text(s.f('ess_coins_rule', {'c': KitPrices.cardPakka, 'd': KitPrices.deckPakka}), style: tiny)),
+        ]),
       ]),
     );
   }
 }
 
+/// किट का छोटा कटे-कोने वाला कार्ड: चिह्न + नाम, गिनती, नीचे रंग बदलती पतली पट्टी
 class KitTile extends StatelessWidget {
   const KitTile({super.key, required this.exam, required this.kit});
   final String exam;
@@ -136,44 +142,57 @@ class KitTile extends StatelessWidget {
     final decks = st.repo.essentialsIfLoaded(exam).decksOf(kit.id);
     final pct = kitPakka(decks, st.ess.state);
     final badge = kitBadge(decks, st.ess.state);
-    // छोटा डिब्बा (समीक्षा 06): नाम में "Essential Kit" दोहराया नहीं (शीर्ष पर है), "शुरुआत" बिल्ला सब पर एक-सा था
-    // इसलिए सिर्फ़ "पक्का/एडवांस" पर दिखे; फालतू ख़ाली ऊँचाई नहीं
     final name = kit.name(st.lang).replaceAll(RegExp(r'\s*(Essential Kit|Essentials?)\s*$', caseSensitive: false), '').trim();
-    return Box(
+    return OpCard(
       key: ValueKey('kit_${kit.id}'),
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      edge: C.kit.withValues(alpha: .45),
+      pad: const EdgeInsets.fromLTRB(9, 8, 9, 8),
       onTap: () => Navigator.push(context, page(KitScreen(exam: exam, kitId: kit.id))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: C.kitBg, borderRadius: BorderRadius.circular(9)),
-            child: Icon(kitIcon(kit.id), color: C.kit, size: 20),
-          ),
+          _IconTile(icon: kitIcon(kit.id), color: C.kit, size: 32),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name.isEmpty ? kit.name(st.lang) : name,
-                  maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.2)),
+              Text(name.isEmpty ? kit.name(st.lang) : name, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, h: 1.15)),
               Text(decks.length == 1 ? s.t('ess_deck1') : s.f('ess_decks', {'n': decks.length}), style: tiny),
             ]),
           ),
         ]),
-        if (badge != KitBadge.start) ...[const SizedBox(height: 6), FittedBox(fit: BoxFit.scaleDown, child: BadgeChip(badge: badge))],
+        if (badge != KitBadge.start) ...[const SizedBox(height: 4), FittedBox(fit: BoxFit.scaleDown, child: BadgeChip(badge: badge))],
         const Spacer(),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Row(children: [
-          Expanded(child: Bar(value: pct, height: 5)),
-          const SizedBox(width: 8),
-          Text(s.f('ess_pct', {'p': (pct * 100).round()}), style: const TextStyle(fontSize: 12.5, color: C.kit, fontWeight: FontWeight.w700)),
+          Expanded(child: Bar(value: pct, height: 4)),
+          const SizedBox(width: 6),
+          Text(s.f('ess_pct', {'p': (pct * 100).round()}), style: ts(11.5, w: FontWeight.w800, c: C.kit)),
         ]),
       ]),
     );
   }
 }
 
-/// "नए हैं? यहाँ से शुरू करें" — REPORT §2 का 2-हफ़्ते का क्रम (शुरुआत-स्तर)
+/// कटे कोने वाला छोटा रंगीन चिह्न-खाना
+class _IconTile extends StatelessWidget {
+  const _IconTile({required this.icon, required this.color, this.size = 34});
+  final IconData icon;
+  final Color color;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(
+          shape: ChamferShape(cut: size / 4, side: BorderSide(color: color.withValues(alpha: .55))),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: .30), color.withValues(alpha: .08)]),
+        ),
+        child: Icon(icon, color: color, size: size * .58),
+      );
+}
+
+/// "नए हैं? यहाँ से शुरू करें" — REPORT §2 का 2-हफ़्ते का क्रम (शुरुआत-स्तर)।
+/// v0.5.1: सुनहरी पट्टी वाली हेडिंग, "दिन 1–3" तिरछे टैग पर, डेक = तिरछे पतले chip (गोल ActionChip नहीं)।
 class StartPlanCard extends StatelessWidget {
   const StartPlanCard({super.key, required this.exam, required this.cat});
   final String exam;
@@ -182,35 +201,68 @@ class StartPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return Box(
+    return OpCard(
       key: const ValueKey('ess_start_plan'),
-      color: C.kitBg,
-      border: C.kit,
+      edge: C.kit.withValues(alpha: .7),
+      pad: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.flag_rounded, color: C.kit),
-          const SizedBox(width: 8),
-          Expanded(child: Text(s.t('ess_start_t'), style: h3)),
-        ]),
-        const SizedBox(height: 2),
-        Text(s.t('ess_start_s'), style: small),
+        GoldStrip(s.t('ess_start_t'), icon: Icons.flag_rounded, size: 15),
+        const SizedBox(height: 4),
+        Text(s.t('ess_start_s'), style: tiny.copyWith(color: C.muted)),
         for (final p in cat.plan) ...[
           const SizedBox(height: 10),
-          Text(s.f('ess_days', {'d': p.days}), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.kit)),
-          const SizedBox(height: 4),
+          Row(children: [
+            OpTag(s.f('ess_days', {'d': p.days}), fg: C.kit, icon: Icons.calendar_today_rounded, size: 12.5),
+            const SizedBox(width: 8),
+            Expanded(child: Container(height: 1, color: C.kit.withValues(alpha: .25))),
+          ]),
+          const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final id in p.deckIds)
-              if (cat.deck(id) case final d?)
-                ActionChip(
-                  avatar: Icon(deckDone(st, d) ? Icons.check_circle_rounded : Icons.circle_outlined, size: 16, color: C.kit),
-                  label: Text(d.title(st.lang), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  backgroundColor: C.card,
-                  side: const BorderSide(color: C.line),
-                  onPressed: () => Navigator.push(context, page(DeckScreen(exam: exam, deckId: d.id))),
-                ),
+              if (cat.deck(id) case final d?) _PlanChip(d: d, done: deckDone(st, d), onTap: () => Navigator.push(context, page(DeckScreen(exam: exam, deckId: d.id)))),
           ]),
         ],
       ]),
+    );
+  }
+}
+
+class _PlanChip extends StatelessWidget {
+  const _PlanChip({required this.d, required this.done, required this.onTap});
+  final EssDeck d;
+  final bool done;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final lang = AppScope.of(context).lang;
+    final shape = SlantBorder(slant: 7, side: BorderSide(color: done ? C.kit.withValues(alpha: .7) : G.line, width: 1.2));
+    return Semantics(
+      button: true,
+      label: d.title(lang),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            heightFactor: 1,
+            widthFactor: 1,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: ShapeDecoration(
+                shape: shape,
+                gradient: LinearGradient(colors: done ? [C.kit.withValues(alpha: .22), const Color(0xFF101A20)] : const [Color(0xFF1B2242), G.s1]),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 15, color: done ? C.kit : C.faint),
+                const SizedBox(width: 6),
+                Flexible(child: Text(d.title(lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w700, h: 1.2))),
+              ]),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -231,34 +283,46 @@ class KitScreen extends StatelessWidget {
     final badge = kitBadge(decks, st.ess.state);
     return Scaffold(
       appBar: AppBar(title: Text(kit.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-        Box(
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+        OpCard(
+          edge: C.kit.withValues(alpha: .6),
+          pad: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Row(children: [
-            Icon(kitIcon(kitId), color: C.kit, size: 32),
-            const SizedBox(width: 12),
+            _IconTile(icon: kitIcon(kitId), color: C.kit, size: 38),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.f('ess_pct', {'p': (pct * 100).round()}), style: numStyle(20, color: C.kit)),
-                const SizedBox(height: 6),
-                Bar(value: pct, height: 6),
-                const SizedBox(height: 6),
-                Text(s.t('ess_badge_rule'), style: tiny),
+                Row(children: [
+                  Text(s.f('ess_pct', {'p': (pct * 100).round()}), style: numStyle(17, color: C.kit)),
+                  const Spacer(),
+                  BadgeChip(badge: badge),
+                ]),
+                const SizedBox(height: 5),
+                Bar(value: pct, height: 5),
+                const SizedBox(height: 4),
+                Text(s.t('ess_badge_rule'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny),
               ]),
             ),
-            const SizedBox(width: 10),
-            BadgeChip(badge: badge),
           ]),
         ),
         for (final l in KitLevel.values)
           if (decks.any((d) => d.level == l)) ...[
-            SectionTitle(s.t('lvl_${l.name}'), trailing: Text(levelPriceLabel(st, l), style: TextStyle(color: KitPrices.price(l) == 0 ? C.greenText : C.gold, fontWeight: FontWeight.w800))),
-            for (final d in decks.where((d) => d.level == l)) ...[_DeckRow(exam: exam, d: d), const SizedBox(height: 8)],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
+              child: StripRow(
+                s.t('lvl_${l.name}'),
+                size: 15,
+                trailing: OpTag(levelPriceLabel(st, l), fg: KitPrices.price(l) == 0 ? C.greenText : C.gold, icon: KitPrices.price(l) == 0 ? Icons.lock_open_rounded : Icons.monetization_on_rounded),
+              ),
+            ),
+            for (final d in decks.where((d) => d.level == l)) ...[_DeckRow(exam: exam, d: d), const SizedBox(height: 6)],
           ],
       ]),
     );
   }
 }
 
+/// v0.5.1: कम ऊँची (≈52dp) कटे-कोने वाली डेक-पट्टी — चिह्न, नाम, एक पंक्ति में गिनती + पतली पट्टी + %
 class _DeckRow extends StatelessWidget {
   const _DeckRow({required this.exam, required this.d});
   final String exam;
@@ -270,8 +334,10 @@ class _DeckRow extends StatelessWidget {
     final p = deckPakka(d, st.ess.state);
     final today = st.ess.today;
     final due = d.cards.where((c) => st.ess.state(c.id) != null && isDue(st.ess.state(c.id), today) && st.ess.state(c.id)!.pakka == false).length;
-    return Box(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    return OpCard(
+      key: ValueKey('deck_${d.id}'),
+      edge: p >= 1 ? C.kit.withValues(alpha: .55) : G.line,
+      pad: const EdgeInsets.fromLTRB(10, 7, 8, 7),
       onTap: () async {
         if (!st.ess.canOpen(d.kit, d.level)) {
           final ok = await confirm(context, s.f('ess_unlock_q', {'n': KitPrices.price(d.level)}), s.t('ess_unlock_b'), s.t('ess_unlock'));
@@ -280,23 +346,24 @@ class _DeckRow extends StatelessWidget {
         if (context.mounted) Navigator.push(context, page(DeckScreen(exam: exam, deckId: d.id)));
       },
       child: Row(children: [
-        Icon(d.isTable ? Icons.table_chart_rounded : Icons.style_rounded, color: C.kit),
-        const SizedBox(width: 12),
+        _IconTile(icon: d.isTable ? Icons.table_chart_rounded : Icons.style_rounded, color: C.kit, size: 30),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(d.title(st.lang), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.3)),
-            const SizedBox(height: 4),
+            Text(d.title(st.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, h: 1.2)),
+            const SizedBox(height: 3),
             Row(children: [
               Text(s.f('ess_cards', {'n': d.cards.length}), style: tiny),
-              if (due > 0) ...[const SizedBox(width: 8), Text(s.f('ess_due', {'n': due}), style: const TextStyle(fontSize: 12, color: C.orange, fontWeight: FontWeight.w700))],
-              const SizedBox(width: 10),
+              if (due > 0) ...[const SizedBox(width: 6), Text(s.f('ess_due', {'n': due}), style: ts(11.5, w: FontWeight.w700, c: C.orange))],
+              const SizedBox(width: 8),
               Expanded(child: Bar(value: p, height: 4)),
               const SizedBox(width: 6),
-              Text('${(p * 100).round()}%', style: numStyle(12, color: C.kit)),
+              Text('${(p * 100).round()}%', style: numStyle(11.5, color: C.kit)),
             ]),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: C.muted),
+        const SizedBox(width: 4),
+        const Icon(Icons.chevron_right_rounded, color: C.muted, size: 20),
       ]),
     );
   }
@@ -310,7 +377,11 @@ class DeckInfoLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      if (d.src != null) Text(s.f('ess_source', {'s': d.src!}), style: tiny),
+      // समीक्षा 12 🔴1: डेवलपर-पंक्ति ("tools/build_maths.py…") छात्र को कभी नहीं; अपनी जाँच = छोटा बैज
+      if (d.alfaChecked)
+        OpTag(s.t('f12_alfa_checked'), key: const ValueKey('ess_alfa_checked'), fg: C.green, icon: Icons.verified_rounded)
+      else if (d.studentSrc != null)
+        Text(s.f('ess_source', {'s': d.studentSrc!}), style: tiny),
       if (d.checkedOn != null) Text(s.f('ess_checked', {'d': d.checkedOn!}), style: tiny),
       if (d.hasChangeable) Tag(s.t('ess_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
     ]);
@@ -328,55 +399,62 @@ class DeckScreen extends StatelessWidget {
     final p = deckPakka(d, st.ess.state);
     final pakka = d.cards.where((c) => st.ess.state(c.id)?.pakka == true).length;
     final why = st.lang == 'en' && d.whyEn != null ? d.whyEn : d.why;
-    Widget step(int n, IconData icon, String key, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Box(
+    // v0.5.1 (निदेशक: "सीखें / फ़्लैश कार्ड / तेज़ परीक्षा के हॉरिज़ॉन्टल कार्ड ओल्ड मॉडल में"): पतले (≈56dp) कटे-कोने वाले
+    // कार्ड, बाएँ क्रम-अंक का रंगीन खाना, हर काम का अपना रंग, दाएँ तिरछा "▶"
+    Widget step(int n, IconData icon, String key, Color color, VoidCallback onTap) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: OpCard(
             key: ValueKey('deck_step_$key'),
             onTap: onTap,
+            edge: color.withValues(alpha: .65),
+            edgeWidth: 1.4,
+            fill: LinearGradient(colors: [color.withValues(alpha: .16), G.s1], stops: const [0, .6]),
+            pad: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: C.kitBg, borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, color: C.kit),
-              ),
-              const SizedBox(width: 12),
+              _IconTile(icon: icon, color: color, size: 36),
+              const SizedBox(width: 10),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('$n. ${s.t('ess_$key')}', style: h3),
-                  Text(s.t('ess_${key}_s'), style: small),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text('$n. ${s.t('ess_$key')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, h: 1.15)),
+                  Text(s.t('essx_${key}_s'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: C.muted)),
                 ]),
               ),
-              const Icon(Icons.chevron_right_rounded, color: C.muted),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: ShapeDecoration(shape: const SlantBorder(slant: 6), color: color),
+                child: const Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF06101F)),
+              ),
             ]),
           ),
         );
     return Scaffold(
       appBar: AppBar(title: Text(d.title(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
         if (why != null)
-          Box(
-            color: C.kitBg,
-            border: const Color(0xFF34421A),
+          OpCard(
+            edge: C.kit.withValues(alpha: .45),
+            pad: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.tips_and_updates_rounded, color: C.kit, size: 20),
-              const SizedBox(width: 10),
-              Expanded(child: Text(why, style: const TextStyle(fontSize: 14.5, height: 1.45))),
+              const Icon(Icons.tips_and_updates_rounded, color: C.kit, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(why, style: ts(14, h: 1.4))),
             ]),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         DeckInfoLine(d: d),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         Row(children: [
-          Text(s.f('ess_pakka_n', {'n': pakka, 't': d.cards.length}), style: const TextStyle(fontWeight: FontWeight.w800, color: C.kit)),
+          OpTag(s.f('ess_pakka_n', {'n': pakka, 't': d.cards.length}), fg: C.kit, icon: Icons.verified_rounded, size: 12.5),
           const SizedBox(width: 10),
-          Expanded(child: Bar(value: p, height: 6)),
+          Expanded(child: Bar(value: p, height: 5)),
         ]),
-        const SizedBox(height: 14),
-        step(1, Icons.table_chart_rounded, 'learn', () => Navigator.push(context, page(LearnScreen(exam: exam, deckId: d.id)))),
-        step(2, Icons.style_rounded, 'flash', () => Navigator.push(context, page(FlashcardScreen(exam: exam, deckId: d.id)))),
+        const SizedBox(height: 12),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: GoldStrip(s.t('essx_steps'), icon: Icons.touch_app_rounded, size: 15)),
+        step(1, Icons.table_chart_rounded, 'learn', C.kit, () => Navigator.push(context, page(LearnScreen(exam: exam, deckId: d.id)))),
+        step(2, Icons.style_rounded, 'flash', G.cyan, () => Navigator.push(context, page(FlashcardScreen(exam: exam, deckId: d.id)))),
         // तेज़ परीक्षा = खेल (प्रश्न-बारिश, याद-कार्ड का छोटा timer) — INTEGRATION_v2 §4.6
-        step(3, Icons.timer_rounded, 'test', () => openEssQuickGame(context, d)),
+        step(3, Icons.bolt_rounded, 'test', G.orange, () => openEssQuickGame(context, d)),
       ]),
     );
   }
@@ -429,14 +507,18 @@ class LearnScreen extends StatelessWidget {
       );
     }
 
+    // v0.5.1: पहाड़ा-तालिका वही, बस डिब्बा कटे-कोने वाला (बाकी पन्नों जैसा)
     Widget block(String? title, List<EssCard> cards, {bool dense = false}) => Container(
-          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.line)),
+          decoration: ShapeDecoration(
+            shape: ChamferShape(cut: 10, side: BorderSide(color: C.kit.withValues(alpha: .35), width: 1.2)),
+            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+          ),
           clipBehavior: Clip.antiAlias,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (title != null)
               Container(
-                color: C.kitBg,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(gradient: LinearGradient(colors: [C.kit.withValues(alpha: .30), C.kit.withValues(alpha: .06)])),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: C.kit)),
               ),
             for (final c in cards) rowOf(c, dense: dense),
@@ -487,27 +569,74 @@ class FlashcardScreen extends StatefulWidget {
   State<FlashcardScreen> createState() => FlashcardScreenState();
 }
 
-class FlashcardScreenState extends State<FlashcardScreen> {
+/// v0.5.1 (निदेशक: "फ़्लैश कार्ड एकदम बेकार-सा, सिंपल है। कोई इफ़ेक्ट्स नहीं। कोई म्यूज़िक नहीं"):
+/// असली 3D पलट (perspective), याद था = हरी / नहीं = लाल चमक, रंग बदलती प्रगति-रेखा, "लगातार n" लड़ी, और शांत
+/// एकाग्रता-संगीत (MusicStyle.focus, code से बना — कोई फ़ाइल नहीं): पन्ना खुलते ही, छोड़ते ही बंद; 🎵 बटन (याद रहता है)।
+class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderStateMixin {
   late final AppState st = AppScope.read(context);
   late final EssDeck d = st.repo.essentialsIfLoaded(widget.exam).deck(widget.deckId)!;
   late final List<EssCard> cards = studyOrder(d, st.ess.state, st.ess.today).take(widget.size).toList();
   int i = 0;
-  bool flipped = false;
-  int right = 0, newPakka = 0, coins = 0;
+  int right = 0, newPakka = 0, coins = 0, streak = 0;
+  late final AnimationController _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+  Color _glowColor = C.green;
 
-  void flip() => setState(() => flipped = !flipped);
+  bool get flipped => _flip.value >= .5;
+  bool get musicOn => st.arcade.progress.studyMusicOn;
+
+  @override
+  void initState() {
+    super.initState();
+    _startMusic();
+  }
+
+  void _startMusic() {
+    if (musicOn) unawaited(appGameMusic(st).start(MusicStyle.focus));
+  }
+
+  void toggleMusic() {
+    final p = st.arcade.progress..studyMusicOn = !musicOn;
+    st.arcade.setProgress(p);
+    musicOn ? _startMusic() : appGameMusic(st).stop();
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    appGameMusic(st).stop();
+    _flip.dispose();
+    _glow.dispose();
+    super.dispose();
+  }
+
+  void flip() {
+    if (GfxScope.still(context)) {
+      _flip.value = flipped ? 0 : 1;
+      setState(() {});
+    } else {
+      flipped ? _flip.reverse() : _flip.forward();
+    }
+  }
 
   void answer(bool remembered) {
     final r = st.ess.record(d, cards[i], remembered);
+    _glowColor = remembered ? C.green : C.red;
+    if (!GfxScope.still(context)) _glow.forward(from: 0);
     setState(() {
-      if (remembered) right++;
+      if (remembered) {
+        right++;
+        streak++;
+      } else {
+        streak = 0;
+      }
       if (r.newPakka) {
         newPakka++;
         coins += KitPrices.cardPakka;
       }
       if (r.deckDone) coins += KitPrices.deckPakka;
       i++;
-      flipped = false;
+      _flip.value = 0;
     });
   }
 
@@ -517,106 +646,172 @@ class FlashcardScreenState extends State<FlashcardScreen> {
     final lang = st.lang;
     final done = i >= cards.length;
     return Scaffold(
-      appBar: AppBar(title: Text('${s.t('ess_flash')} · ${d.title(lang)}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text('${s.t('ess_flash')} · ${d.title(lang)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            key: const ValueKey('ess_music'),
+            tooltip: s.t(musicOn ? 'essx_music_on' : 'essx_music_off'),
+            icon: Icon(musicOn ? Icons.music_note_rounded : Icons.music_off_rounded, color: musicOn ? C.gold : C.muted),
+            onPressed: toggleMusic,
+          ),
+        ],
+      ),
       body: StudyZone(
         kind: KitPrices.studyZoneKind,
         child: done
             ? _Summary(title: s.t('ess_done_t'), line: s.f('ess_done_s', {'r': right, 't': cards.length, 'n': newPakka, 'c': coins}), deckDone: st.ess.decksDone.contains(d.id))
-            : ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-                Row(children: [
-                  Text('${i + 1}/${cards.length}', style: numStyle(15, color: C.kit)),
-                  const SizedBox(width: 12),
-                  Expanded(child: Bar(value: (i + 1) / cards.length, height: 6)),
-                ]),
-                const SizedBox(height: 16),
-                GestureDetector(
-                  key: const ValueKey('flashcard'),
-                  onTap: flip,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    child: _CardFace(key: ValueKey('$i-$flipped'), card: cards[i], back: flipped, lang: lang),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (!flipped)
-                  PrimaryButton(label: s.t('ess_show'), icon: Icons.flip_rounded, outline: true, onPressed: flip)
-                else
+            : LayoutBuilder(
+                builder: (context, box) => ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 20), children: [
                   Row(children: [
-                    Expanded(
-                      child: _AnsBtn(key: const ValueKey('ess_forgot'), label: s.t('ess_forgot'), icon: Icons.close_rounded, color: C.red, onTap: () => answer(false)),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _AnsBtn(key: const ValueKey('ess_remembered'), label: s.t('ess_remembered'), icon: Icons.check_rounded, color: C.green, onTap: () => answer(true)),
-                    ),
+                    Flexible(flex: 3, child: Align(alignment: Alignment.centerLeft, child: GoldStrip(s.f('essx_card', {'i': i + 1, 'n': cards.length}), icon: Icons.style_rounded, size: 14.5, maxLines: 1))),
+                    const SizedBox(width: 6),
+                    if (streak >= 2) ...[
+                      Flexible(flex: 2, child: OpTag(s.f('essx_streak', {'n': streak}), fg: C.orange, icon: Icons.local_fire_department_rounded)),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(flex: 2, child: OpTag(s.f('essx_known', {'n': right}), fg: C.green, icon: Icons.check_rounded)),
                   ]),
-                const SizedBox(height: 12),
-                Text(s.t('ess_leitner_help'), style: tiny, textAlign: TextAlign.center),
-              ]),
+                  const SizedBox(height: 8),
+                  _GradedBar(value: (i + (flipped ? 1 : .5)) / cards.length),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    key: const ValueKey('flashcard'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: flip,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_flip, _glow]),
+                      builder: (_, _) {
+                        final a = Curves.easeInOutCubic.transform(_flip.value) * pi;
+                        final back = a > pi / 2;
+                        final g = _glow.isAnimating ? 1 - _glow.value : 0.0;
+                        return Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, .0012)
+                            ..rotateY(back ? a - pi : a),
+                          child: _CardFace(
+                            key: ValueKey('$i-$back'),
+                            card: cards[i],
+                            back: back,
+                            lang: lang,
+                            glow: g,
+                            glowColor: _glowColor,
+                            height: (box.maxHeight * .5).clamp(220.0, 320.0),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  if (!flipped)
+                    TonalBtn(s.t('ess_show'), key: const ValueKey('ess_show'), color: G.cyan, icon: Icons.flip_rounded, onPressed: flip)
+                  else
+                    Row(children: [
+                      Expanded(child: _AnsBtn(key: const ValueKey('ess_forgot'), label: s.t('ess_forgot'), icon: Icons.close_rounded, danger: true, onTap: () => answer(false))),
+                      const SizedBox(width: 10),
+                      Expanded(child: _AnsBtn(key: const ValueKey('ess_remembered'), label: s.t('ess_remembered'), icon: Icons.check_rounded, danger: false, onTap: () => answer(true))),
+                    ]),
+                  const SizedBox(height: 10),
+                  Text(s.t('ess_leitner_help'), style: tiny, textAlign: TextAlign.center),
+                ]),
+              ),
       ),
     );
   }
 }
 
+/// रंग बदलती (लाल → हरा → आसमानी) पतली प्रगति-रेखा
+class _GradedBar extends StatelessWidget {
+  const _GradedBar({required this.value});
+  final double value;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: SizedBox(
+          height: 7,
+          child: Stack(children: [
+            Positioned.fill(child: ColoredBox(color: Colors.white.withValues(alpha: .08))),
+            FractionallySizedBox(
+              widthFactor: value.clamp(0.0, 1.0),
+              child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(value)))),
+            ),
+          ]),
+        ),
+      );
+}
+
 class _CardFace extends StatelessWidget {
-  const _CardFace({super.key, required this.card, required this.back, required this.lang});
+  const _CardFace({super.key, required this.card, required this.back, required this.lang, this.glow = 0, this.glowColor = C.green, this.height = 260});
   final EssCard card;
   final bool back;
   final String lang;
+  final double glow, height;
+  final Color glowColor;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final st = AppScope.of(context).ess.state(card.id);
+    final c = back ? C.kit : G.cyan;
+    final edge = glow > 0 ? Color.lerp(c, glowColor, glow)! : c.withValues(alpha: back ? 1 : .7);
     return Container(
-      constraints: const BoxConstraints(minHeight: 260),
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: back ? C.kitBg : C.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: back ? C.kit : C.line, width: back ? 1.5 : 1),
+      constraints: BoxConstraints(minHeight: height),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      decoration: ShapeDecoration(
+        shape: ChamferShape(cut: 18, side: BorderSide(color: edge, width: 1.8 + glow * 2)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: back ? [C.kit.withValues(alpha: .28), const Color(0xFF0B1418)] : const [Color(0xFF1B2246), Color(0xFF0D1122)],
+        ),
+        shadows: [
+          BoxShadow(color: Color.lerp(c, Colors.black, .78)!, offset: const Offset(0, 7)),
+          if (glow > 0) BoxShadow(color: glowColor.withValues(alpha: .55 * glow), blurRadius: 26, spreadRadius: 3),
+        ],
       ),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Row(children: [
-          if (st?.pakka == true) Tag(s.t('badge_pakka'), color: C.kit, bg: C.bg, icon: Icons.verified_rounded),
+          if (st?.pakka == true) OpTag(s.t('badge_pakka'), fg: C.kit, icon: Icons.verified_rounded),
           const Spacer(),
-          if (card.changeable) Tag(s.t('ess_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
+          if (card.changeable) Flexible(child: OpTag(s.t('ess_check_date'), fg: C.orange, icon: Icons.event_rounded)),
         ]),
         const SizedBox(height: 18),
         Text(back ? card.back(lang) : card.front(lang),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: back ? 24 : 26, fontWeight: FontWeight.w800, color: back ? C.kit : C.text, height: 1.4)),
+            style: TextStyle(fontSize: back ? 26 : 26, fontWeight: FontWeight.w800, color: back ? C.kit : C.text, height: 1.35)),
         if (back) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(card.front(lang), textAlign: TextAlign.center, style: small),
         ],
         const SizedBox(height: 18),
-        if (!back) Text(s.t('ess_tap_flip'), style: tiny),
+        if (!back)
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.touch_app_rounded, size: 16, color: G.cyan.withValues(alpha: .8)),
+            const SizedBox(width: 6),
+            Text(s.t('ess_tap_flip'), style: tiny),
+          ]),
       ]),
     );
   }
 }
 
+/// तिरछे आयताकार उत्तर-बटन: नहीं = लाल (ग़लती), हाँ = हरा
 class _AnsBtn extends StatelessWidget {
-  const _AnsBtn({super.key, required this.label, required this.icon, required this.color, required this.onTap});
+  const _AnsBtn({super.key, required this.label, required this.icon, required this.danger, required this.onTap});
   final String label;
   final IconData icon;
-  final Color color;
+  final bool danger;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 52,
-        child: OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: color,
-            side: BorderSide(color: color, width: 1.5),
-            backgroundColor: color.withValues(alpha: .10),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, fontFamily: 'Mukta'),
-          ),
-          onPressed: onTap,
-          icon: Icon(icon),
-          label: Text(label),
-        ),
+  Widget build(BuildContext context) => OpBtn(
+        label: label,
+        icon: icon,
+        kind: danger ? OpBtnKind.danger : OpBtnKind.accent,
+        color: danger ? null : const Color(0xFF16A34A),
+        height: 44,
+        fontSize: 14.5,
+        maxLines: 2,
+        onTap: onTap,
       );
 }
 
@@ -627,18 +822,25 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    return ListView(padding: const EdgeInsets.all(24), children: [
-      const SizedBox(height: 30),
-      const Icon(Icons.celebration_rounded, size: 56, color: C.kit),
-      const SizedBox(height: 12),
-      Text(title, style: h2, textAlign: TextAlign.center),
-      const SizedBox(height: 6),
-      Text(line, style: body, textAlign: TextAlign.center),
-      if (deckDone) ...[
-        const SizedBox(height: 10),
-        Text(s.f('ess_deck_done', {'c': KitPrices.deckPakka}), style: const TextStyle(color: C.gold, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-      ],
-      const SizedBox(height: 24),
+    return ListView(padding: const EdgeInsets.all(20), children: [
+      const SizedBox(height: 20),
+      OpCard(
+        edge: C.kit.withValues(alpha: .7),
+        glow: true,
+        pad: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(children: [
+          const Icon(Icons.celebration_rounded, size: 46, color: C.kit),
+          const SizedBox(height: 8),
+          Text(title, style: h2, textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Text(line, style: body, textAlign: TextAlign.center),
+          if (deckDone) ...[
+            const SizedBox(height: 8),
+            OpTag(s.f('ess_deck_done', {'c': KitPrices.deckPakka}), fg: C.gold, icon: Icons.monetization_on_rounded, size: 13),
+          ],
+        ]),
+      ),
+      const SizedBox(height: 18),
       PrimaryButton(label: s.t('done'), onPressed: () => Navigator.pop(context)),
     ]);
   }
@@ -675,7 +877,7 @@ Future<void> openEssQuickGame(BuildContext context, EssDeck d, {int size = 10, i
     await GamePractice.opener(
       context,
       config: arcadeConfig(context, st, essDeck: d),
-      request: PracticeRequest(id: 'ess:${d.id}', titleHi: d.title('hi'), titleEn: d.title('en'), questions: qs),
+      request: PracticeRequest(id: 'ess:${d.id}', titleHi: d.title('hi'), titleEn: d.title('en'), questions: qs, musicStyle: MusicStyle.chase),
     );
   } finally {
     st.tracker.exit(KitPrices.studyZoneKind);

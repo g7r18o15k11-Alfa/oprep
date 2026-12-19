@@ -326,13 +326,16 @@ void main() {
       ts.goTo(sec2.first);
       ts.select(0);
       await t.pump();
-      await t.ensureVisible(find.byKey(const ValueKey('sec_0')));
+      // 19 दिसं 2026: विषय अब ड्रॉप-डाउन (sec_dd) → नीचे से सूची में sec_i
+      await t.tap(find.byKey(const ValueKey('sec_dd')));
+      await pumpN(t, 4);
       await t.tap(find.byKey(const ValueKey('sec_0')));
-      await t.pump();
+      await pumpN(t, 4);
       expect(ts.index, ts.sections[0].$2[1], reason: 'खंड 1 का पहला बिना-उत्तर (0 का उत्तर दिया जा चुका)');
-      await t.ensureVisible(find.byKey(const ValueKey('sec_1')));
+      await t.tap(find.byKey(const ValueKey('sec_dd')));
+      await pumpN(t, 4);
       await t.tap(find.byKey(const ValueKey('sec_1')));
-      await t.pump();
+      await pumpN(t, 4);
       expect(ts.index, sec2[1]);
       expect(find.textContaining('1/${sec2.length}'), findsWidgets);
       // पूरी प्रश्न-सूची: खंड-वार, legend

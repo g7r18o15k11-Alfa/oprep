@@ -268,7 +268,7 @@ class OptionTile extends StatelessWidget {
           customBorder: const ChamferShape(cut: 10),
           onTap: onTap,
           child: Container(
-            constraints: BoxConstraints(minHeight: big ? 68 : 56),
+            constraints: BoxConstraints(minHeight: big ? 58 : 50),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: ShapeDecoration(
               shape: ChamferShape(cut: 10, side: BorderSide(color: border, width: state == OptionState.idle ? 1.4 : 2.2)),
