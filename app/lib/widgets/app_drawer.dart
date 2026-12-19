@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
+import 'ai_teacher_button.dart' show AiTeacherStrip;
 import 'coach_marks.dart';
 import 'voice_button.dart';
 
@@ -258,18 +259,15 @@ class AppDrawer extends StatelessWidget {
                       onTap: () => run((c) => startMistakes(c, exam)),
                     ),
                   ),
+                // निदेशक (19 दिसं): AI टीचर भी सबसे ऊपर, "ग़लतियाँ और सुधार" के ठीक नीचे — टीचर के असली चेहरे के साथ, स्पेशल रंग
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 0, 6, 6),
+                  child: AiTeacherStrip(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen())),
+                ),
                 _Section(id: 'material', icon: Icons.auto_stories_rounded, title: s.t('dr_g_material'), color: G.green, children: material),
                 if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
                 _Section(id: 'jobs', icon: Icons.work_rounded, title: s.t('dr_g_jobs'), color: G.orange, children: jobs),
                 _Section(id: 'games', icon: Icons.sports_esports_rounded, title: s.t('dr2_g_games'), color: G.violet, children: games),
-                // AI टीचर — सीधी पट्टी (अभी "जल्द आ रहा है" पन्ना)
-                _Strip(
-                  key: const ValueKey('dr_ai_teacher'),
-                  icon: Icons.school_rounded,
-                  title: s.t('dr2_ai'),
-                  colors: const [G.special1, G.special2],
-                  onTap: () => go(const AiTeacherScreen()),
-                ),
                 _Section(id: 'coins', icon: Icons.toll_rounded, title: s.t('dr2_g_coins'), color: G.amber, children: coins),
                 // ऐप-वीडियो — अलग चमकीली लाल पट्टी (निदेशक: रिकॉर्डिंग को उभारें)
                 _Strip(

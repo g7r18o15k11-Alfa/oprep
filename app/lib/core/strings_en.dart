@@ -2674,4 +2674,9 @@ const Map<String, String> stringsEn = {
   'f12_exs_ntpc': 'NTPC',
   'f12_exs_sscgd': 'SSC GD',
   'f12_exs_agniveer': 'Agniveer',
+  // AI Teacher button/strip (G_ai, 19 Dec)
+  'aib_btn': 'Doubt',
+  'aib_tip': 'Ask the AI Teacher a doubt',
+  'aib_strip_s': 'Ask any doubt',
+  'aib_go': 'Ask',
 };

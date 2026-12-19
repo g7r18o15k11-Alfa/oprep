@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/ai_teacher_button.dart' show AiTeacherButton;
+
 import '../content/models.dart';
 import '../core/flavor.dart';
 import '../engine/qfilter.dart';
@@ -29,6 +31,8 @@ class StudyTab extends StatelessWidget {
       TabHeader(
         title: s.t('tab_study'),
         voiceId: 'study',
+        // AI टीचर बटन नीचे शीर्षक की पंक्ति में (320 dp पर परीक्षा-नाम न छिपे)
+        aiTeacher: false,
         // चरण A: परीक्षा-चुनाव ☰ वाली पंक्ति में (सिपाही-ऐप: केवल नाम, बदलने लायक़ नहीं)
         exam: Flavor.isConstable
             ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), label: s.t('my_exam'))
@@ -40,7 +44,13 @@ class StudyTab extends StatelessWidget {
                 onTap: () => pickExam(context)),
       ),
       // चरण A (मॉकअप ③): बड़ा बाएँ "📚 पढ़ाई"
-      Padding(padding: const EdgeInsets.only(top: 10, bottom: 2), child: GameTitle(s.t('tab_study'), icon: '📚', size: 24)),
+      Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(children: [
+          Expanded(child: Align(alignment: Alignment.centerLeft, child: GameTitle(s.t('tab_study'), icon: '📚', size: 24))),
+          const AiTeacherButton(label: true),
+        ]),
+      ),
       if (!st.examAvailable(exam))
         Padding(
           padding: const EdgeInsets.only(top: 12),

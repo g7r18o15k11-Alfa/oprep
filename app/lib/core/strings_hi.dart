@@ -2691,4 +2691,9 @@ const Map<String, String> stringsHi = {
   'f12_exs_ntpc': 'NTPC',
   'f12_exs_sscgd': 'SSC GD',
   'f12_exs_agniveer': 'अग्निवीर',
+  // AI टीचर बटन/पट्टी (G_ai, 19 दिसं)
+  'aib_btn': 'डाउट',
+  'aib_tip': 'AI टीचर से डाउट पूछें',
+  'aib_strip_s': 'कोई भी डाउट पूछो',
+  'aib_go': 'पूछो',
 };

@@ -206,3 +206,10 @@ flutter:
     - family: TiroDevanagariHindi
       fonts:
         - asset: assets/fonts/TiroDevanagariHindi-Regular.ttf
+    # AI टीचर के बोर्ड की लिखावट (OFL, google/fonts; subset: देवनागरी + Latin) — हिंदी Kalam, अंक/चिह्न Patrick Hand
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/Kalam-Regular.ttf
+    - family: PatrickHand
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf

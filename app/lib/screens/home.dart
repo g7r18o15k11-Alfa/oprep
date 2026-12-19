@@ -6,6 +6,7 @@ import '../core/flavor.dart';
 import '../engine/qfilter.dart';
 import '../integrations.dart';
 import 'qfilter_sheet.dart';
+import '../widgets/ai_teacher_button.dart' show AiTeacherButton;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/photo_avatar.dart';
@@ -505,6 +506,8 @@ class HomeHeader extends StatelessWidget {
           child: Row(
             children: [
               const VoiceReplayButton('today', size: 26, minWidth: 40, minHeight: 40),
+              // AI टीचर (निदेशक, 19 दिसं): हर मुख्य टैब के ऊपर — यहाँ बाईं ख़ाली जगह में, पूरे नाप का (FittedBox में नहीं, ताकि छोटा न हो)
+              AiTeacherButton(label: MediaQuery.sizeOf(context).width >= 360),
               const Spacer(),
               Flexible(
                 flex: 20,

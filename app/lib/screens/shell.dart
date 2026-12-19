@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/coach_marks.dart';
 
+import '../widgets/ai_teacher_button.dart' show AiTeacherButton;
 import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
@@ -332,10 +333,14 @@ class _NavItem extends StatelessWidget {
 
 /// हर टैब का हेडर (गेम-रूप, 19 दिसं 2026): एक पंक्ति, सब बराबर ऊँचाई (48 dp छूने का क्षेत्र) और बीच में —
 /// ☰ मेनू (चमकता, जगह हो तो "मेनू" लिखा) · [exam] (पढ़ाई टैब: सुनहरा तिरछा परीक्षा-dropdown — तब शीर्षक पंक्ति में नहीं,
-/// पन्ना अपना बड़ा शीर्षक नीचे दिखाता है) या बाएँ शीर्षक · 🔊 · घंटी · "हिं ▾" भाषा-chip (LangDropChip)। [sub]/[below] पंक्ति के नीचे।
+/// पन्ना अपना बड़ा शीर्षक नीचे दिखाता है) या बाएँ शीर्षक · 🔊 · AI टीचर (चेहरा; 360 से कम पर ठीक नीचे दाएँ) · घंटी · "हिं ▾" भाषा-chip (LangDropChip)। [sub]/[below] पंक्ति के नीचे।
 class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below, this.voiceId, this.exam});
+  const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below, this.voiceId, this.exam, this.aiTeacher = true});
   final String title;
+
+  /// पंक्ति में AI टीचर का चेहरा-बटन। पढ़ाई टैब false देता है (वहाँ परीक्षा-dropdown को 320 dp पर जगह चाहिए —
+  /// बटन ठीक नीचे बड़े शीर्षक की पंक्ति में है)
+  final bool aiTeacher;
 
   /// आवाज़ से मार्गदर्शन की क्लिप (🔊 बटन; परिचय HomeShell चलाता है)
   final String? voiceId;
@@ -352,14 +357,19 @@ class TabHeader extends StatelessWidget {
     final s = AppScope.of(context).s;
     final w = MediaQuery.sizeOf(context).width;
     // "मेनू" शब्द तभी जब पंक्ति में जगह हो (परीक्षा-dropdown को कम से कम ~120 dp चाहिए)
-    final menuLabel = (exam == null ? w >= 340 : w >= 390) ? s.t('menu') : null;
+    // AI टीचर: 360+ पर पंक्ति में; 320 जैसी तंग चौड़ाई पर पंक्ति में रखने से शीर्षक कटता ("Commu…") — तब ठीक नीचे
+    // दाएँ ("डाउट" लिखा), [sub]/[below] के साथ उसी पंक्ति में
+    final aiBelow = aiTeacher && w < 360;
+    // पंक्ति में AI-बटन हो तो "मेनू" शब्द के लिए ~44 dp कम बचता है — तब शब्द केवल चौड़ी स्क्रीन पर (शीर्षक पूरा रहे)
+    final aiInRow = aiTeacher && !aiBelow;
+    final menuLabel = (exam == null ? w >= (aiInRow ? 420 : 340) : w >= (aiInRow ? 440 : 390)) ? s.t('menu') : null;
     final row = SizedBox(
       height: 48,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context), label: menuLabel),
-          const SizedBox(width: 8),
+          SizedBox(width: aiInRow ? 4 : 8),
           if (exam != null)
             Expanded(child: Align(alignment: Alignment.centerLeft, child: exam))
           else
@@ -388,6 +398,8 @@ class TabHeader extends StatelessWidget {
             ),
           // आवाज़ से मार्गदर्शन: 🔊 फिर सुनें / ⏹ रोकें
           if (voiceId != null) VoiceReplayButton(voiceId!, size: 32, minWidth: 36),
+          // AI टीचर (निदेशक, 19 दिसं): हर मुख्य टैब के ऊपर टीचर का चेहरा-बटन
+          if (aiInRow) const AiTeacherButton(),
           // घंटी (सूचनाएँ) — हर टैब में
           const NotifyBell(size: 34),
           const SizedBox(width: 2),
@@ -396,13 +408,23 @@ class TabHeader extends StatelessWidget {
         ],
       ),
     );
-    if (sub == null && below == null) return Padding(padding: const EdgeInsets.only(bottom: 4), child: row);
+    if (sub == null && below == null && !aiBelow) return Padding(padding: const EdgeInsets.only(bottom: 4), child: row);
+    final extra = <Widget>[
+      if (sub != null) Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
+      if (below != null) ...[const SizedBox(height: 2), Align(alignment: Alignment.centerLeft, child: below!)],
+    ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         row,
-        if (sub != null) Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
-        if (below != null) ...[const SizedBox(height: 2), Align(alignment: Alignment.centerLeft, child: below!)],
+        if (!aiBelow)
+          ...extra
+        else
+          Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: extra)),
+            const SizedBox(width: 6),
+            const AiTeacherButton(label: true),
+          ]),
       ]),
     );
   }
