@@ -66,6 +66,12 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       toast(context, st.s.t(err));
       return;
     }
+    // login अनिवार्य है और 13 से कम आयु का खाता नहीं बन सकता (निजता नीति) — आगे नहीं बढ़ते
+    final age = draft.ageOn(st.now);
+    if (st.cloud.requireLogin && age != null && age < 13) {
+      toast(context, st.s.t('ob_under13'));
+      return;
+    }
     go(_minor ? 2 : 4);
   }
 
@@ -835,7 +841,7 @@ class _ResultStep extends StatelessWidget {
           InfoBox(child: Text(s.t('elig_basis'), style: small)),
           const SizedBox(height: 12),
           for (final r in rs) ...[EligCard(r: r), const SizedBox(height: 12)],
-          if (st.cloud.available) ...[
+          if (st.cloud.available && !st.cloud.requireLogin) ...[
             const SizedBox(height: 6),
             OnboardingLoginCard(draft: draft),
           ],

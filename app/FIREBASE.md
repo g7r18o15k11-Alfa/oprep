@@ -4,8 +4,24 @@ Project `oprep-c9bea` · **Spark (free) plan** · Google sign-in only · Firesto
 **asia-south1 (Mumbai)** · no Realtime Database, no Cloud Functions, no Storage, **no Analytics,
 no Crashlytics, no ads SDKs**.
 
-Login is optional. The app is offline-first: without a login (or with no network, or if Firebase
-fails to start) everything except leaderboard / groups / friends / Coin Loot / Q&A / backup works exactly as before.
+**v0.5.2 (director, 19 Dec 2026): Google login is now MANDATORY.** The first screen is `LoginGate`
+(`lib/screens/login_gate.dart`, mounted in `OPrepApp.builder` while `CloudService.gateOpen` is false) — no skip.
+One account = Firebase uid, the same in the Play build (`in.oprep.app`) and the Direct APK
+(`in.alfaacademy.oprep.direct`); logging in restores everything from `users/{uid}/progress/*` (profile, exam,
+settings, coins, study time, answers, arcade, essentials) and a returning student skips onboarding.
+An account that is already signed in keeps working offline; only a *new* login needs internet.
+Merge rule on login/backup (`decideRestoreKey`, `sync_logic.dart`): empty/new phone → the account wins for every key;
+running phone → per key the side with more progress (`progressScore`) wins, else the newer `mtime`.
+An empty (not yet onboarded) phone never uploads its files. Auto-backup: when something changed, on app pause
+(≥15 min since last) and every 30 min while open; every backup first pulls anything better from the account.
+Log-out (`signOut(wipe: true)`) backs up first (refused if offline) and then wipes this phone.
+Under-13 cannot continue past the onboarding details step (`ob_under13`). Account + data deletion: Settings → `DeleteAccountScreen`.
+Not tied to the account yet (open questions): Direct-APK premium unlock code (`premium_exp`, bound to the device app-ID),
+AI-teacher recharge/quota (server keyed by app-ID), Physical-test data (excluded from backup by privacy promise),
+AI-teacher character/sound prefs, one-liner text size, `Premium` code.
+
+Before v0.5.2 login was optional: without a login (or with no network, or if Firebase
+fails to start) everything except leaderboard / groups / friends / Coin Loot / Q&A / backup worked as before.
 
 | Thing | Where |
 |---|---|
