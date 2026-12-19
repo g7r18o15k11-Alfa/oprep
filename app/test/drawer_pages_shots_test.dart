@@ -168,7 +168,7 @@ final inner = <String, List<Finder Function(AppState st)>>{
   'dr_game_math_grid': [(st) => find.text(ArcadeStrings(st.lang).t('grid.size4'))],
   'dr_challenges': [(_) => _k('ch_out_arcade')],
   'dr_loot': [(_) => _k('lt_create')],
-  'dr_ai_teacher': [(_) => _k('ai_soon_mcq')],
+  'dr_ai_teacher': [(_) => _k('ait_switch')],
   'dr_hub': [(_) => _k('hub_powerups')],
   'dr_shop': [(st) => find.text(st.lang == 'en' ? 'Power-ups' : 'पावर-अप'), (_) => find.textContaining('पावर')],
   'dr_video': [(_) => _k('rs_who_name')],

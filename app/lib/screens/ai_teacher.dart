@@ -1,51 +1,898 @@
-// AI टीचर — अभी "जल्द खुलेगा" पन्ना (साइड पैनल से)। असली AI टीचर दूसरा thread बना रहा है;
-// वह इसी AiTeacherScreen को बदल देगा (route का नाम वही रहे)।
-// समीक्षा 06: रोबोट-चिह्न और बटन जैसी दिखती पर काम न करने वाली पंक्तियाँ हटीं — निदेशक का चुना असली चेहरा,
-// एक ईमानदार पंक्ति, और एक असली बटन।
+// AI टीचर — असली डाउट-पन्ना (दौर 8)। रिले का अनुबंध: oprep_redesign/ai_teacher/relay_api.md;
+// रूप: ai_teacher/v3 (HUD पट्टी, सुनहरी नाम-पट्टी, काली स्लेट #0E1116, कटे कोनों के बटन)।
+// - दो असली टीचर: सर ('r', डिफ़ॉल्ट) और मैम ('rf'); चुनाव याद (AitKeys.teacher)।
+// - अवतार: छात्र लिख रहा हो → सुनने वाला लूप (मैम: स्थिर चेहरा, उनकी क्लिप आने तक); टीचर बोल रहे हों → बोलने वाला लूप;
+//   वरना स्थिर चेहरा और हर 14 से. पर एक बार हाथ हिलाकर हाय। कम-एनिमेशन (GfxScope.still) में हमेशा स्थिर चेहरा।
+// - आवाज़: फ़ोन TTS (सर = पुरुष hi-IN, मैम = महिला hi-IN); pitch/गति से छेड़छाड़ नहीं। तय वाक्य बोले नहीं जाते (वे AI Awaaz के होंगे)।
+// - गिनती केवल रिले पर (रोज़ 5 मुफ़्त); HUD "5 में से N बचे" /quota और हर उत्तर के quota से।
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../core/ai_teacher_api.dart';
+import '../core/l10n.dart';
+import '../core/premium.dart';
+import '../core/tts.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/topic_picker.dart' show openStudyKind;
+import 'ai_teacher_recharge.dart';
 
-/// AI टीचर का असली चेहरा (assets/ai_teacher/)
+/// AI टीचर का चेहरा (assets/ai_teacher/) — सर; मैम के लिए [aitFace]
 const aiTeacherFace = 'assets/ai_teacher/avatar_128.png';
 
-class AiTeacherScreen extends StatelessWidget {
-  const AiTeacherScreen({super.key});
+/// स्लेट और पन्ने के रंग (v3 नाप: स्लेट पर हर स्याही ≥ 8:1)
+class AitColors {
+  static const slate = Color(0xFF0E1116);
+  static const slateEdge = Color(0xFF2A3350);
+  static const hint = Color(0xFFFFE27A);
+  static const step = Color(0xFF9CD3FF);
+  static const answer = Color(0xFF4ADE80);
+  static const wrong = Color(0xFFFF8A8A);
+  static const follow = Color(0xFFD9B8FF);
+  static const hud1 = Color(0xFF161C38);
+  static const hud2 = Color(0xFF0C1022);
+}
+
+/// अवतार की अवस्था → कौन-सी फ़ाइल (मैम की 'सुनते हुए' क्लिप अभी नहीं — तब स्थिर चेहरा)
+enum AitAv { still, wave, talk, listen }
+
+const _hasListen = {'r': true, 'rf': false};
+
+String aitFace(String teacher) => teacher == 'rf' ? 'assets/ai_teacher/avatar_128_f.png' : aiTeacherFace;
+
+String aitClip(String teacher, AitAv a) {
+  final f = teacher == 'rf' ? '_f' : '';
+  return switch (a) {
+    AitAv.talk => 'assets/ai_teacher/avatar_talk_128$f.webp',
+    AitAv.wave => 'assets/ai_teacher/avatar_wave_128$f.webp',
+    AitAv.listen => _hasListen[teacher] == true ? 'assets/ai_teacher/avatar_listen_128.webp' : aitFace(teacher),
+    AitAv.still => aitFace(teacher),
+  };
+}
+
+/// बोल रहे हों तो talk; लिख रहे हों तो listen; हाय चल रहा हो तो wave; वरना still
+AitAv aitAvState({required bool talking, required bool typing, required bool waving}) =>
+    talking ? AitAv.talk : (typing ? AitAv.listen : (waving ? AitAv.wave : AitAv.still));
+
+enum _Phase { loading, soon, ready }
+
+enum _St { ready, think, talk, you, off }
+
+enum _K { hint, step, answer, follow, practice, msg, clarify, right, wrong }
+
+class _Item {
+  _Item(this.kind, {this.lines = const [], this.n = 0, this.text = '', this.options = const []});
+  final _K kind;
+  final List<String> lines;
+  final int n;
+  final String text;
+  final List<String> options;
+
+  /// अभी जुड़ा — कलम से लिखा जाए (एक ही बार)
+  bool fresh = true;
+}
+
+/// बोलने/लिखने का एक टुकड़ा
+class _Play {
+  const _Play(this.item, this.say);
+  final _Item item;
+  final String say;
+}
+
+class AiTeacherScreen extends StatefulWidget {
+  const AiTeacherScreen({super.key, this.http, this.appId});
+
+  /// टेस्ट: नक़ली HTTP परत
+  final AitHttp? http;
+
+  /// टेस्ट: ऐप-ID (वरना Premium.instance.appId)
+  final String? appId;
+
+  @override
+  State<AiTeacherScreen> createState() => AiTeacherScreenState();
+}
+
+class AiTeacherScreenState extends State<AiTeacherScreen> {
+  late AitApi _api;
+  bool _inited = false;
+  _Phase _phase = _Phase.loading;
+  String teacher = 'r';
+  String? mode;
+  bool sound = true;
+  AitQuota? _quota;
+
+  final List<_Item> _items = [];
+  String _line = '';
+  _St _st = _St.ready;
+  bool _busy = false;
+
+  // चालू डाउट
+  String _q = '';
+  String? _doubtId;
+  bool _checked = false;
+  final Map<String, String?> _ctx = {};
+  int _clarifies = 0;
+  final List<List<_Play>> _groups = [];
+  bool _playing = false;
+  int _stepShown = 0;
+  AitPractice? _practice;
+  bool _doubtDone = false;
+
+  bool _follow = false;
+  bool _practicing = false;
+  int _tries = 0;
+  String _pad = '';
+
+  bool _talking = false;
+  bool _waving = false;
+  Timer? _waveTimer, _waveEnd;
+  int _run = 0;
+
+  final _input = TextEditingController();
+  final _focus = FocusNode();
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _input.addListener(_onType);
+    _focus.addListener(_onType);
+  }
+
+  bool _typingNow = false;
+  void _onType() {
+    final t = _focus.hasFocus && _input.text.isNotEmpty;
+    if (t != _typingNow && mounted) setState(() => _typingNow = t);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_inited) return;
+    _inited = true;
+    final st = AppScope.read(context);
+    final prefs = st.store.prefs;
+    _api = AitApi(prefs: prefs, appId: widget.appId ?? Premium.instance.appId, http: widget.http);
+    teacher = prefs.getString(AitKeys.teacher) == 'rf' ? 'rf' : 'r';
+    final m = prefs.getString(AitKeys.mode);
+    mode = (m == 'fast' || m == 'slow') ? m : null;
+    sound = prefs.getBool(AitKeys.sound) ?? true;
+    _line = st.s.t('ait_hello');
+    if (!GfxScope.still(context)) {
+      _waveTimer = Timer.periodic(const Duration(seconds: 14), (_) => _wave());
+      Timer(const Duration(milliseconds: 600), _wave);
+    }
+    unawaited(_connect());
+  }
+
+  @override
+  void dispose() {
+    _run++;
+    _waveTimer?.cancel();
+    _waveEnd?.cancel();
+    _input.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    unawaited(Speaker.instance.stop());
+    super.dispose();
+  }
+
+  S get _s => AppScope.read(context).s;
+
+  void _wave() {
+    if (!mounted || _talking || _typingNow || _busy || _waving) return;
+    setState(() => _waving = true);
+    _waveEnd?.cancel();
+    // क्लिप दो बार (web जैसा): सर 2.33 से., मैम 2.83 से.
+    _waveEnd = Timer(Duration(milliseconds: teacher == 'rf' ? 5666 : 4666), () {
+      if (mounted) setState(() => _waving = false);
+    });
+  }
+
+  // ------------------------------------------------------------------ जुड़ना
+
+  Future<void> _connect() async {
+    setState(() {
+      _phase = _Phase.loading;
+      _st = _St.ready;
+    });
+    final b = await _api.resolveBase();
+    if (!mounted) return;
+    if (b == null) {
+      _goSoon();
+      return;
+    }
+    setState(() {
+      _phase = _Phase.ready;
+      _line = _s.t('ait_hello');
+    });
+    final q = await _api.quota();
+    if (!mounted) return;
+    if (q.off) {
+      _goSoon();
+    } else if (q.ok) {
+      setState(() => _quota = AitQuota.from(q.json) ?? _quota);
+    }
+  }
+
+  void _goSoon() {
+    setState(() {
+      _phase = _Phase.soon;
+      _st = _St.off;
+      _line = _s.t('ait_soon');
+    });
+  }
+
+  // ------------------------------------------------------------------ बोलना / लिखना
+
+  Future<void> _say(String text, int run) async {
+    if (text.trim().isEmpty || !sound || run != _run) return;
+    setState(() {
+      _talking = true;
+      _waving = false;
+      _st = _St.talk;
+    });
+    await Speaker.instance.speak(text, 'hi', voice: teacher == 'rf' ? 'f' : 'm');
+    if (mounted && run == _run) setState(() => _talking = false);
+  }
+
+  void _add(_Item it) {
+    setState(() => _items.add(it));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final p = _scroll.position;
+      if (GfxScope.still(context)) {
+        p.jumpTo(p.maxScrollExtent);
+      } else {
+        unawaited(_scroll.animateTo(p.maxScrollExtent, duration: const Duration(milliseconds: 350), curve: Curves.easeOut));
+      }
+    });
+  }
+
+  Future<void> _playGroup(List<_Play> g, int run) async {
+    _playing = true;
+    for (final p in g) {
+      if (run != _run || !mounted) return;
+      _add(p.item);
+      if (p.item.kind == _K.step) _stepShown = p.item.n;
+      if (p.say.trim().isNotEmpty) setState(() => _line = p.say);
+      final still = GfxScope.still(context);
+      final chars = p.item.lines.fold<int>(p.item.text.length, (a, l) => a + l.length);
+      await Future.wait([_say(p.say, run), if (!still) Future<void>.delayed(Duration(milliseconds: (500 + chars * 35).clamp(600, 2200)))]);
+    }
+    if (run != _run || !mounted) return;
+    setState(() {
+      _playing = false;
+      _st = _St.you;
+      if (_groups.isEmpty) {
+        _doubtDone = true;
+        _line = _s.t(_practice != null ? 'ait_done_line' : 'ait_done_line_np');
+      } else {
+        _line = _s.t('ait_next_line');
+      }
+    });
+  }
+
+  void _nextGroup() {
+    if (_groups.isEmpty || _playing) return;
+    final g = _groups.removeAt(0);
+    unawaited(_playGroup(g, _run));
+  }
+
+  // ------------------------------------------------------------------ अनुरोध
+
+  void _newRun() {
+    _run++;
+    unawaited(Speaker.instance.stop());
+    _talking = false;
+  }
+
+  void _clearDoubt() {
+    _items.clear();
+    _groups.clear();
+    _doubtId = null;
+    _checked = false;
+    _practice = null;
+    _practicing = false;
+    _doubtDone = false;
+    _follow = false;
+    _stepShown = 0;
+    _tries = 0;
+    _pad = '';
+  }
+
+  Future<void> send([String? text]) async {
+    final q = (text ?? _input.text).trim();
+    if (q.length < 2 || _busy || _phase != _Phase.ready) return;
+    _input.clear();
+    if (_follow && _doubtId != null) {
+      await _sendFollow(q);
+      return;
+    }
+    _ctx.clear();
+    _clarifies = 0;
+    await _ask(q);
+  }
+
+  Future<void> _ask(String q) async {
+    final st = AppScope.read(context);
+    if (mode == null) {
+      mode = 'slow';
+      await st.store.prefs.setString(AitKeys.mode, 'slow');
+    }
+    unawaited(st.store.prefs.setString(AitKeys.lastQ, q));
+    _newRun();
+    final run = _run;
+    setState(() {
+      _clearDoubt();
+      _q = q;
+      _busy = true;
+      _waving = false;
+      _st = _St.think;
+      _line = '${_s.t('ait_st_think_$teacher')}…';
+    });
+    final r = await _api.ask(q: q, mode: mode!, teacher: teacher, ctx: _ctx);
+    if (!mounted || run != _run) return;
+    setState(() => _busy = false);
+    if (!await _handleError(r, q: q)) return;
+    final rep = AitReply(r.json);
+    setState(() => _quota = rep.quota ?? _quota);
+    switch (rep.kind) {
+      case 'clarify':
+        setState(() {
+          _st = _St.you;
+          _line = rep.ask;
+        });
+        _add(_Item(_K.clarify, text: rep.ask, options: rep.options));
+        unawaited(_say(rep.ask, run));
+      case 'offtopic':
+        final h = rep.hints;
+        final say = h.isNotEmpty && h.first.say.trim().isNotEmpty ? h.first.say : _s.t('ait_offtopic');
+        setState(() {
+          _st = _St.you;
+          _line = say;
+          _doubtDone = true;
+        });
+        _add(_Item(_K.msg, text: say));
+        unawaited(_say(say, run));
+      default:
+        _startAnswer(rep, run);
+    }
+  }
+
+  void _startAnswer(AitReply rep, int run) {
+    _doubtId = rep.doubtId;
+    _checked = rep.checked;
+    _practice = rep.practice;
+    final hints = rep.hints, steps = rep.steps;
+    final hintPlays = [
+      for (var i = 0; i < hints.length; i++)
+        _Play(_Item(_K.hint, lines: hints[i].board, n: i + 1, text: hints[i].board.isEmpty ? hints[i].say : ''), hints[i].say),
+    ];
+    final stepPlays = [
+      for (var i = 0; i < steps.length; i++)
+        _Play(_Item(_K.step, lines: steps[i].board, n: i + 1, text: steps[i].board.isEmpty ? steps[i].say : ''), steps[i].say),
+    ];
+    final ans = rep.answer.trim().isEmpty ? <_Play>[] : [_Play(_Item(_K.answer, text: rep.answer), rep.answerSay)];
+    _groups.clear();
+    if (mode == 'slow' && hintPlays.isNotEmpty) {
+      // धीरे: संकेत 1 → संकेत 2 → पूरा हल ("अगला" से)
+      for (final h in hintPlays.take(2)) {
+        _groups.add([h]);
+      }
+      _groups.add([...hintPlays.skip(2), ...stepPlays, ...ans]);
+    } else {
+      _groups.add([...hintPlays, ...stepPlays, ...ans]);
+    }
+    _nextGroup();
+  }
+
+  Future<void> _sendFollow(String q) async {
+    _newRun();
+    final run = _run;
+    setState(() {
+      _follow = false;
+      _busy = true;
+      _st = _St.think;
+      _line = '${_s.t('ait_st_think_$teacher')}…';
+    });
+    final r = await _api.follow(doubtId: _doubtId!, step: _stepShown, q: q, mode: mode ?? 'slow', teacher: teacher);
+    if (!mounted || run != _run) return;
+    setState(() {
+      _busy = false;
+      _playing = false;
+    });
+    if (!await _handleError(r)) return;
+    final rep = AitReply(r.json);
+    setState(() {
+      _quota = rep.quota ?? _quota;
+      _line = rep.say;
+    });
+    _add(_Item(_K.follow, text: q, lines: [if (rep.say.trim().isNotEmpty && rep.board.isEmpty) rep.say, ...rep.board]));
+    await _say(rep.say, run);
+    if (!mounted || run != _run) return;
+    setState(() {
+      _st = _St.you;
+      if (_groups.isNotEmpty) _line = _s.t('ait_next_line');
+    });
+  }
+
+  /// true = आगे बढ़ो (200)। बाक़ी सब यहीं: रिले बंद, 402 रिचार्ज, 429, 503, नेटवर्क।
+  Future<bool> _handleError(AitResult r, {String? q}) async {
+    if (r.ok) return true;
+    final s = _s;
+    if (r.off) {
+      _goSoon();
+      return false;
+    }
+    if (r.status == 402) {
+      setState(() {
+        _quota = AitQuota.from(r.json['quota']) ?? _quota;
+        _st = _St.you;
+        _line = s.t('ait_refill_line');
+      });
+      _add(_Item(_K.msg, text: s.t('ait_refill_line')));
+      final added = await Navigator.push<int>(context, page(AitRechargeScreen(api: _api, appId: _api.appId)));
+      if (!mounted) return false;
+      if (added != null && added > 0) {
+        setState(() => _line = s.f('ait_added', {'n': added}));
+        final qq = await _api.quota();
+        if (mounted && qq.ok) setState(() => _quota = AitQuota.from(qq.json) ?? _quota);
+        if (q != null && mounted) unawaited(_ask(q));
+      }
+      return false;
+    }
+    final key = switch (r.status) {
+      429 => 'ait_e429',
+      503 => 'ait_e503',
+      0 => 'ait_enet',
+      _ => 'ait_eother',
+    };
+    setState(() {
+      _st = r.status == 503 ? _St.off : _St.you;
+      _line = s.t(key);
+    });
+    _add(_Item(_K.msg, text: s.t(key)));
+    return false;
+  }
+
+  void _pickOption(String o) {
+    // रिले यह नहीं बताता कि विकल्प किस खाने का है — पहले विषय, फिर टॉपिक, फिर स्तर
+    const keys = ['subject', 'topic', 'level'];
+    _ctx[keys[_clarifies.clamp(0, 2)]] = o;
+    _clarifies++;
+    unawaited(_ask(_q));
+  }
+
+  // ------------------------------------------------------------------ अभ्यास
+
+  void _startPractice() {
+    final p = _practice;
+    if (p == null) return;
+    _newRun();
+    final run = _run;
+    setState(() {
+      _practicing = true;
+      _follow = false;
+      _tries = 0;
+      _pad = '';
+      _st = _St.you;
+      _line = p.say.trim().isNotEmpty ? p.say : p.q;
+    });
+    _add(_Item(_K.practice, text: p.q));
+    unawaited(_say(p.say, run));
+  }
+
+  void _checkPractice() {
+    final p = _practice;
+    if (p == null || _pad.isEmpty) return;
+    final s = _s;
+    final given = _pad;
+    _newRun();
+    final run = _run;
+    if (p.check(given)) {
+      setState(() {
+        _practicing = false;
+        _practice = null;
+        _line = s.t('ait_right');
+      });
+      _add(_Item(_K.right, text: '${s.t('ait_your_ans')}: $given', lines: [s.t('ait_right')]));
+      return;
+    }
+    _tries++;
+    if (_tries == 1) {
+      final h = p.hint.trim().isEmpty ? s.t('ait_wrong_again') : s.f('ait_wrong_hint', {'h': p.hint});
+      setState(() {
+        _pad = '';
+        _line = h;
+      });
+      _add(_Item(_K.wrong, text: '${s.t('ait_your_ans')}: $given', lines: [h]));
+      unawaited(_say(p.hint, run));
+    } else {
+      final a = s.f('ait_wrong_ans', {'a': p.ans});
+      setState(() {
+        _practicing = false;
+        _practice = null;
+        _line = a;
+      });
+      _add(_Item(_K.wrong, text: '${s.t('ait_your_ans')}: $given', lines: [a]));
+    }
+  }
+
+  // ------------------------------------------------------------------ टीचर / गति / ध्वनि
+
+  Future<void> setTeacher(String t) async {
+    if (t != 'r' && t != 'rf') return;
+    _newRun();
+    setState(() {
+      teacher = t;
+      _waving = false;
+      if (_st == _St.talk) _st = _St.you;
+    });
+    await AppScope.read(context).store.prefs.setString(AitKeys.teacher, t);
+  }
+
+  Future<void> _pickTeacher() async {
+    final s = _s;
+    final t = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AitColors.hud2,
+      shape: const ChamferShape(cut: 14),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.t('ait_pick_t'),
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 96,
+                    child: GameBtn(
+                      key: const ValueKey('ait_pick_close'),
+                      label: s.t('ait_close'),
+                      kind: GameBtnKind.dark,
+                      height: 40,
+                      onTap: () => Navigator.pop(c),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (final id in const ['r', 'rf']) ...[
+                    if (id == 'rf') const SizedBox(width: 10),
+                    Expanded(
+                      child: GestureDetector(
+                        key: ValueKey('ait_pick_$id'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Navigator.pop(c, id),
+                        child: GameCard(
+                          border: id == teacher ? G.gold2 : G.line,
+                          pad: const EdgeInsets.all(8),
+                          child: Column(
+                            children: [
+                              ClipPath(
+                                clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 10)),
+                                child: Image.asset(aitFace(id), width: 96, height: 96, fit: BoxFit.cover),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                s.t('ait_name_$id'),
+                                maxLines: 1,
+                                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.text, height: 1.2),
+                              ),
+                              SizedBox(
+                                height: 18,
+                                child: id == teacher
+                                    ? Text(
+                                        s.t('ait_chosen'),
+                                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.gold2),
+                                      )
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (t != null && mounted) await setTeacher(t);
+  }
+
+  Future<void> setMode(String m) async {
+    setState(() => mode = m);
+    await AppScope.read(context).store.prefs.setString(AitKeys.mode, m);
+  }
+
+  Future<void> _toggleSound() async {
+    final v = !sound;
+    if (!v) {
+      _newRun();
+    }
+    setState(() {
+      sound = v;
+      _talking = false;
+    });
+    await AppScope.read(context).store.prefs.setBool(AitKeys.sound, v);
+  }
+
+  // ------------------------------------------------------------------ रूप
 
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    final still = GfxScope.still(context);
     return Scaffold(
       key: const ValueKey('ai_teacher_screen'),
       backgroundColor: G.bg,
-      appBar: AppBar(title: GameTitle(s.t('ai_soon_t'), size: 19)),
-      body: Aurora(
-        colors: const [G.special1, G.special2, C.ol],
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 28, 20, 28), children: [
-          Center(
-            child: Container(
-              key: const ValueKey('ai_teacher_face'),
-              width: 120,
-              height: 120,
-              padding: const EdgeInsets.all(3),
-              decoration: ShapeDecoration(
-                shape: const ChamferShape(cut: 18),
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.gold1, G.gold2]),
-                shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.special2.withValues(alpha: .45), blurRadius: 22)],
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final h = box.maxHeight;
+            final compact = h < 540;
+            final tiny = h < 430;
+            final av = still ? AitAv.still : aitAvState(talking: _talking, typing: _typingNow, waving: _waving);
+            return Column(
+              children: [
+                _hud(s),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                  child: _TeacherRow(
+                    teacher: teacher,
+                    av: av,
+                    compact: compact,
+                    name: s.t('ait_name_$teacher'),
+                    status: _statusText(s),
+                    statusColor: _statusColor(),
+                    line: _line,
+                    switchLabel: s.t('ait_switch'),
+                    onSwitch: _pickTeacher,
+                  ),
+                ),
+                if (_q.isNotEmpty && _phase == _Phase.ready && !tiny) _mission(s),
+                Expanded(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 0), child: _board(s, compact)),
+                ),
+                _dock(s, compact),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  String _statusText(S s) => switch (_st) {
+    _St.ready => s.t('ait_st_ready'),
+    _St.think => s.t('ait_st_think_$teacher'),
+    _St.talk => _talking ? s.t('ait_st_talk_$teacher') : s.t('ait_st_you'),
+    _St.you => s.t('ait_st_you'),
+    _St.off => s.t('ait_st_off'),
+  };
+
+  Color _statusColor() => switch (_st) {
+    _St.ready => G.green,
+    _St.think => G.cyan,
+    _St.talk => G.gold2,
+    _St.you => G.gold1,
+    _St.off => G.muted,
+  };
+
+  Widget _hud(S s) {
+    final q = _quota;
+    final free = q?.freeLeft ?? 0;
+    final on = _phase == _Phase.ready;
+    return Container(
+      key: const ValueKey('ait_hud'),
+      height: 52,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud1, AitColors.hud2]),
+        border: Border(bottom: BorderSide(color: G.gold2, width: 2)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          _HudBox(key: const ValueKey('ait_back'), icon: Icons.arrow_back_rounded, label: s.t('ait_back'), onTap: () => Navigator.maybePop(context)),
+          const SizedBox(width: 4),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'ALFA',
+                style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 2.5, color: G.gold2, height: 1),
               ),
-              child: ClipPath(
-                clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 16)),
-                child: Image.asset(aiTeacherFace, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+              Text(
+                s.t('ait_title'),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.text, height: 1.15),
               ),
+            ],
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              key: const ValueKey('ait_energy'),
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.bolt_rounded, size: 15, color: free <= 1 && q != null ? G.red : G.gold2),
+                    Flexible(
+                      child: Text(
+                        q == null || !on ? '—' : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
+                        key: const ValueKey('ait_left'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    for (var i = 0; i < AitQuota.freePerDay; i++) ...[
+                      if (i > 0) const SizedBox(width: 2),
+                      Expanded(
+                        child: Container(
+                          height: 6,
+                          decoration: ShapeDecoration(
+                            shape: const SlantBorder(slant: 2),
+                            color: q != null && on && i < free ? (free <= 1 ? G.red : G.gold2) : const Color(0xFF2A3150),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (q != null && q.paidLeft > 0 && on) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        s.f('ait_paid', {'n': q.paidLeft}),
+                        key: const ValueKey('ait_paid'),
+                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 14),
-          Center(child: GoldTag(s.t('ai_soon'), key: const ValueKey('ai_soon'), size: 14, colors: const [G.special1, G.special2])),
-          const SizedBox(height: 10),
-          Text(s.t('ai_soon_s'), textAlign: TextAlign.center, style: ts(15.5, c: C.text, h: 1.4)),
-          const SizedBox(height: 20),
+          const SizedBox(width: 4),
+          _HudBox(
+            key: const ValueKey('ait_speed'),
+            icon: mode == 'fast' ? Icons.bolt_rounded : Icons.stairs_rounded,
+            label: mode == null ? s.t('ait_speed') : s.t(mode == 'fast' ? 'ait_fast' : 'ait_slow'),
+            onTap: () => setMode(mode == 'fast' ? 'slow' : 'fast'),
+          ),
+          _HudBox(
+            key: const ValueKey('ait_sound'),
+            icon: sound ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            label: s.t('ait_sound'),
+            onTap: _toggleSound,
+            dim: !sound,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mission(S s) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+    child: Container(
+      key: const ValueKey('ait_mission'),
+      constraints: const BoxConstraints(minHeight: 34),
+      padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
+      decoration: const ShapeDecoration(
+        shape: ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF2F3A66))),
+        gradient: LinearGradient(colors: [Color(0xFF18203F), Color(0xFF10152B)]),
+      ),
+      child: Row(
+        children: [
+          Container(width: 3, height: 24, color: G.cyan),
+          const SizedBox(width: 6),
+          GoldTag(s.t('ait_mission'), size: 12, colors: const [G.cyan, Color(0xFF1593B5)]),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              _q,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14, color: G.text, height: 1.2),
+            ),
+          ),
+          if (_checked && _doubtDone) ...[
+            const SizedBox(width: 4),
+            Container(
+              key: const ValueKey('ait_checked'),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Color(0xFF0F2A1A)),
+              child: Text(
+                s.t('ait_checked'),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: AitColors.answer, height: 1.2),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
+  Widget _board(S s, bool compact) {
+    final Widget content;
+    if (_phase == _Phase.loading) {
+      content = Center(
+        child: Text(
+          s.t('ait_connecting'),
+          style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: G.muted),
+        ),
+      );
+    } else if (_phase == _Phase.soon) {
+      content = _soonBoard(s);
+    } else if (_items.isEmpty && !_busy) {
+      content = mode == null ? _speedBoard(s) : _emptyBoard(s, compact);
+    } else {
+      content = ListView.builder(
+        key: const ValueKey('ait_board_list'),
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+        itemCount: _items.length + (_busy ? 1 : 0),
+        itemBuilder: (c, i) => i >= _items.length ? _thinking() : _itemView(s, _items[i]),
+      );
+    }
+    return Container(
+      key: const ValueKey('ait_board'),
+      decoration: const ShapeDecoration(
+        shape: ChamferShape(cut: 12, side: BorderSide(color: AitColors.slateEdge, width: 1.5)),
+        color: AitColors.slate,
+      ),
+      child: ClipPath(
+        clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 12)),
+        child: content,
+      ),
+    );
+  }
+
+  Widget _thinking() => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 10),
+    child: Text(
+      '· · ·',
+      key: ValueKey('ait_thinking'),
+      style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 22, color: G.cyan, fontWeight: FontWeight.w700),
+    ),
+  );
+
+  Widget _soonBoard(S s) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GoldTag(s.t('ait_soon'), key: const ValueKey('ait_soon'), size: 14, colors: const [G.special1, G.special2]),
+          const SizedBox(height: 8),
+          Text(
+            s.t('ait_soon_s'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: G.muted, height: 1.35),
+          ),
+          const SizedBox(height: 12),
           GameBtn(
             key: const ValueKey('ai_soon_mcq'),
             label: s.t('ai_soon_btn'),
@@ -56,8 +903,797 @@ class AiTeacherScreen extends StatelessWidget {
               openStudyKind(context, 2);
             },
           ),
-        ]),
+          const SizedBox(height: 4),
+          GameBtn(key: const ValueKey('ait_retry'), label: s.t('ait_retry'), icon: Icons.refresh_rounded, kind: GameBtnKind.dark, height: 40, onTap: _connect),
+        ],
       ),
+    ),
+  );
+
+  Widget _speedBoard(S s) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.t('ait_speed_q'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1),
+          ),
+          const SizedBox(height: 10),
+          GameBtn(
+            key: const ValueKey('ait_mode_fast'),
+            label: s.t('ait_speed_fast'),
+            icon: Icons.bolt_rounded,
+            kind: GameBtnKind.dark,
+            height: 44,
+            onTap: () => setMode('fast'),
+          ),
+          const SizedBox(height: 6),
+          GameBtn(key: const ValueKey('ait_mode_slow'), label: s.t('ait_speed_slow'), icon: Icons.stairs_rounded, height: 44, onTap: () => setMode('slow')),
+        ],
+      ),
+    ),
+  );
+
+  Widget _emptyBoard(S s, bool compact) {
+    final last = AppScope.read(context).store.prefs.getString(AitKeys.lastQ);
+    final cards = <(String, String, String)>[
+      if (last != null && last.trim().isNotEmpty) ('ait_card_last', s.t('ait_last'), last),
+      ('ait_card_1', s.t('ait_common'), s.t('ait_ex1')),
+      ('ait_card_2', s.t('ait_common'), s.t('ait_ex2')),
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+      children: [
+        Text(
+          s.t('ait_board_empty'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: Color(0xFF8A93B5), fontWeight: FontWeight.w600),
+        ),
+        SizedBox(height: compact ? 8 : 14),
+        for (final (k, tag, q) in cards)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: GestureDetector(
+              key: ValueKey(k),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => send(q),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
+                decoration: const ShapeDecoration(
+                  shape: ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF2F3A66))),
+                  gradient: LinearGradient(colors: [Color(0xFF161D3A), Color(0xFF10152B)]),
+                ),
+                child: Row(
+                  children: [
+                    Container(width: 3, height: 30, color: G.cyan),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tag,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold2, height: 1.2),
+                          ),
+                          Text(
+                            q,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 14.5, color: G.text, height: 1.25),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _itemView(S s, _Item it) {
+    final fresh = it.fresh;
+    it.fresh = false;
+    Widget lines(Color c, {double size = 20}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final l in it.lines.isEmpty && it.text.isNotEmpty ? [it.text] : it.lines)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: PenLine(l, color: c, size: size, animate: fresh),
+          ),
+      ],
+    );
+    Widget lead(Widget w) => SizedBox(
+      width: 30,
+      child: Padding(padding: const EdgeInsets.only(top: 6), child: w),
+    );
+    final Widget body = switch (it.kind) {
+      _K.hint => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          lead(const Icon(Icons.lightbulb_outline_rounded, size: 20, color: AitColors.hint)),
+          Expanded(child: lines(AitColors.hint)),
+        ],
+      ),
+      _K.step => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          lead(
+            Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: G.text, width: 1.3),
+              ),
+              child: Text(
+                '${it.n}',
+                style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1),
+              ),
+            ),
+          ),
+          Expanded(child: lines(AitColors.step)),
+        ],
+      ),
+      _K.answer => Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          lead(const Icon(Icons.check_rounded, size: 22, color: AitColors.answer)),
+          Flexible(
+            child: Container(
+              key: const ValueKey('ait_answer'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(border: Border.all(color: AitColors.answer, width: 2)),
+              child: PenLine('${s.t('ait_answer')} = ${it.text}', color: AitColors.answer, size: 21, animate: fresh),
+            ),
+          ),
+        ],
+      ),
+      _K.follow => Container(
+        key: const ValueKey('ait_follow_card'),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+        decoration: const ShapeDecoration(
+          shape: ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF7B4DD6))),
+          color: Color(0xFF1C1433),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${s.t('ait_you_asked')}: ${it.text}',
+              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: G.violet, height: 1.25),
+            ),
+            for (final l in it.lines)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: PenLine(l, color: AitColors.follow, size: 18, animate: fresh),
+              ),
+          ],
+        ),
+      ),
+      _K.practice => Container(
+        key: const ValueKey('ait_practice_q'),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+        decoration: const ShapeDecoration(
+          shape: ChamferShape(cut: 8, side: BorderSide(color: G.gold2)),
+          color: Color(0xFF221A08),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GoldTag(s.t('ait_practice'), size: 12),
+            const SizedBox(height: 4),
+            PenLine(it.text, color: G.text, size: 19, animate: fresh),
+          ],
+        ),
+      ),
+      _K.right || _K.wrong => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          lead(
+            Icon(
+              it.kind == _K.right ? Icons.check_circle_rounded : Icons.close_rounded,
+              size: 20,
+              color: it.kind == _K.right ? AitColors.answer : AitColors.wrong,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  it.text,
+                  style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13.5, color: G.muted, height: 1.3),
+                ),
+                for (final l in it.lines) PenLine(l, color: it.kind == _K.right ? AitColors.answer : AitColors.wrong, size: 17.5, animate: fresh),
+              ],
+            ),
+          ),
+        ],
+      ),
+      _K.msg => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          it.text,
+          key: const ValueKey('ait_msg'),
+          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 16.5, color: G.gold1, height: 1.35),
+        ),
+      ),
+      _K.clarify => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            it.text,
+            key: const ValueKey('ait_clarify'),
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 17, color: G.gold1, height: 1.35),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (var i = 0; i < it.options.length; i++)
+                IntrinsicWidth(
+                  child: GameBtn(
+                    key: ValueKey('ait_opt_$i'),
+                    label: it.options[i],
+                    kind: GameBtnKind.dark,
+                    color: G.cyan,
+                    height: 40,
+                    expand: false,
+                    onTap: _busy || it != _items.last ? null : () => _pickOption(it.options[i]),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    };
+    return Padding(padding: const EdgeInsets.only(bottom: 8), child: body);
+  }
+
+  Widget _dock(S s, bool compact) {
+    final ready = _phase == _Phase.ready;
+    final acts = <(Widget, int)>[];
+    // तीन बटन हों तो तंग: अभ्यास/नया सवाल बिना चिह्न, "और पूछें" (अकेली चमक) को थोड़ी ज़्यादा जगह
+    final three = _doubtDone && _practice != null && _doubtId != null;
+    if (ready && !_practicing && _items.isNotEmpty && !_busy) {
+      if (_groups.isNotEmpty) {
+        acts.add((
+          GameBtn(key: const ValueKey('ait_next'), label: s.t('ait_next'), icon: Icons.arrow_forward_rounded, height: 44, onTap: _playing ? null : _nextGroup),
+          4,
+        ));
+      }
+      if (_doubtDone && _practice != null) {
+        acts.add((
+          GameBtn(
+            key: const ValueKey('ait_practice'),
+            label: s.t('ait_practice_btn'),
+            icon: three ? null : Icons.edit_rounded,
+            height: 44,
+            fontSize: 13.5,
+            onTap: _startPractice,
+          ),
+          4,
+        ));
+      }
+      if (_doubtId != null) {
+        acts.add((
+          GameBtn(
+            key: const ValueKey('ait_more'),
+            label: s.t('ait_more'),
+            icon: Icons.back_hand_rounded,
+            kind: GameBtnKind.dark,
+            color: _follow ? G.gold2 : G.violet,
+            height: 44,
+            fontSize: 13.5,
+            loop: !_follow,
+            onTap: () {
+              setState(() => _follow = !_follow);
+              if (_follow) _focus.requestFocus();
+            },
+          ),
+          5,
+        ));
+      }
+      if (_doubtDone || _groups.isEmpty && !_playing) {
+        acts.add((
+          GameBtn(
+            key: const ValueKey('ait_new'),
+            label: s.t('ait_new'),
+            icon: three ? null : Icons.add_rounded,
+            kind: GameBtnKind.dark,
+            height: 44,
+            fontSize: 13.5,
+            onTap: () {
+              _newRun();
+              setState(() {
+                _clearDoubt();
+                _q = '';
+                _st = _St.ready;
+                _line = s.t('ait_hello');
+              });
+              _focus.requestFocus();
+            },
+          ),
+          4,
+        ));
+      }
+    }
+    return Container(
+      padding: EdgeInsets.fromLTRB(8, 6, 8, compact ? 4 : 8),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud2, Color(0xFF080B18)]),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (acts.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Row(
+                children: [
+                  for (var i = 0; i < acts.length; i++) ...[if (i > 0) const SizedBox(width: 6), Expanded(flex: acts[i].$2, child: acts[i].$1)],
+                ],
+              ),
+            ),
+          if (_practicing) _numPad(s) else _inputRow(s, ready),
+        ],
+      ),
+    );
+  }
+
+  Widget _inputRow(S s, bool ready) {
+    final hint = switch (_phase) {
+      _Phase.soon => s.t('ait_soon'),
+      _Phase.loading => s.t('ait_connecting'),
+      _Phase.ready => _follow ? s.t('ait_input_follow') : (_items.isEmpty ? s.t('ait_input') : s.t('ait_input_new')),
+    };
+    final can = ready && !_busy;
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 46,
+            padding: const EdgeInsets.only(left: 10, right: 4),
+            decoration: ShapeDecoration(
+              shape: ChamferShape(
+                cut: 8,
+                side: BorderSide(color: _follow ? G.gold2 : const Color(0xFF2F3A66), width: _follow ? 1.6 : 1.2),
+              ),
+              color: const Color(0xFF0B0F20),
+            ),
+            child: Row(
+              children: [
+                Container(width: 3, height: 26, color: _follow ? G.gold2 : G.cyan),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('ait_input'),
+                    controller: _input,
+                    focusNode: _focus,
+                    enabled: can,
+                    minLines: 1,
+                    maxLines: 1,
+                    maxLength: 400,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => send(),
+                    style: const TextStyle(fontFamily: 'Mukta', fontSize: 15.5, color: G.text, height: 1.3),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      counterText: '',
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      hintText: hint,
+                      hintMaxLines: 1,
+                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Color(0xFF7A84A8), overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 56,
+          child: _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: 44, onTap: can ? () => send() : null),
+        ),
+      ],
+    );
+  }
+
+  Widget _numPad(S s) {
+    Widget key(String k, {IconData? icon}) => Expanded(
+      child: _PadKey(
+        key: ValueKey('ait_pad_$k'),
+        label: k,
+        icon: icon,
+        onTap: () => setState(() {
+          if (k == 'del') {
+            if (_pad.isNotEmpty) _pad = _pad.substring(0, _pad.length - 1);
+          } else if (_pad.length < 10 && !(k == '.' && _pad.contains('.'))) {
+            _pad += k;
+          }
+        }),
+      ),
+    );
+    return Column(
+      key: const ValueKey('ait_pad'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                key: const ValueKey('ait_pad_value'),
+                height: 42,
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: const ShapeDecoration(
+                  shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2)),
+                  color: Color(0xFF0B0F20),
+                ),
+                child: Text(
+                  _pad.isEmpty ? s.t('ait_your_ans') : _pad,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: _pad.isEmpty ? 'Mukta' : 'SpaceGrotesk',
+                    fontWeight: FontWeight.w700,
+                    fontSize: _pad.isEmpty ? 14.5 : 20,
+                    color: _pad.isEmpty ? G.faint : G.text,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 104,
+              child: GameBtn(
+                key: const ValueKey('ait_pad_check'),
+                label: s.t('ait_check'),
+                icon: Icons.check_rounded,
+                height: 42,
+                onTap: _pad.isEmpty ? null : _checkPractice,
+              ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            for (final k in ['1', '2', '3', '4', '5']) key(k),
+            key('del', icon: Icons.backspace_outlined),
+          ],
+        ),
+        Row(
+          children: [
+            for (final k in ['6', '7', '8', '9', '0', '.']) key(k),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// अंक-पट की कुंजी / भेजें: कटे कोने, नीचे होंठ — केवल चिह्न या एक अक्षर (तंग जगह के लिए GameBtn से पतली)
+class _PadKey extends StatelessWidget {
+  const _PadKey({super.key, required this.label, this.icon, this.onTap, this.gold = false, this.height = 40});
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool gold;
+  final double height;
+  @override
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    final fg = gold ? G.onGold : const Color(0xFFDFE5FF);
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: label.isEmpty ? 'send' : label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Opacity(
+          opacity: on ? 1 : .45,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
+            child: Container(
+              height: height,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                shape: SlantBorder(slant: 6, side: gold ? BorderSide.none : const BorderSide(color: Color(0xFF3A4677), width: 1.2)),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: gold ? G.goldGrad : const [Color(0xFF222A4D), G.s2]),
+                shadows: [BoxShadow(color: gold ? G.goldLip : const Color(0xFF0B0F22), offset: const Offset(0, 3))],
+              ),
+              child: icon != null
+                  ? Icon(icon, size: 20, color: fg)
+                  : Text(
+                      label,
+                      style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 19, color: fg, height: 1),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// HUD का छोटा खाना (चिह्न + नाम), छूने का क्षेत्र 48dp
+class _HudBox extends StatelessWidget {
+  const _HudBox({super.key, required this.icon, required this.label, required this.onTap, this.dim = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool dim;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 46,
+        height: 48,
+        child: Center(
+          child: Container(
+            width: 44,
+            height: 42,
+            decoration: const ShapeDecoration(
+              shape: SlantBorder(slant: 6, side: BorderSide(color: Color(0xFF34406E))),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), Color(0xFF151B36)]),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: dim ? G.faint : G.cyan),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// टीचर का चेहरा + सुनहरी नाम-पट्टी वाला संवाद-बॉक्स
+class _TeacherRow extends StatelessWidget {
+  const _TeacherRow({
+    required this.teacher,
+    required this.av,
+    required this.compact,
+    required this.name,
+    required this.status,
+    required this.statusColor,
+    required this.line,
+    required this.switchLabel,
+    required this.onSwitch,
+  });
+  final String teacher, name, status, line, switchLabel;
+  final AitAv av;
+  final bool compact;
+  final Color statusColor;
+  final VoidCallback onSwitch;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = compact ? 46.0 : 74.0;
+    final face = GestureDetector(
+      key: const ValueKey('ait_switch'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onSwitch,
+      child: Semantics(
+        button: true,
+        label: switchLabel,
+        child: SizedBox(
+          width: size + 4,
+          height: compact ? 48 : size + 14,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                key: const ValueKey('ait_face'),
+                width: size + 4,
+                height: size + 4,
+                padding: const EdgeInsets.all(2),
+                decoration: const ShapeDecoration(
+                  shape: ChamferShape(cut: 10),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.gold1, G.gold2, G.gold3]),
+                ),
+                child: ClipPath(
+                  clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 9)),
+                  child: Image.asset(
+                    aitClip(teacher, av),
+                    key: ValueKey('ait_av_${teacher}_${av.name}'),
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                ),
+              ),
+              if (!compact) Positioned(left: -2, right: -2, bottom: 0, child: Center(child: GoldTag(switchLabel, size: 12))),
+            ],
+          ),
+        ),
+      ),
+    );
+    final box = Container(
+      key: const ValueKey('ait_say_box'),
+      constraints: BoxConstraints(minHeight: compact ? 46 : 78),
+      padding: EdgeInsets.fromLTRB(0, 0, 8, compact ? 4 : 6),
+      decoration: const ShapeDecoration(
+        shape: ChamferShape(cut: 10, side: BorderSide(color: Color(0xFF34406E), width: 1.2)),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A2146), Color(0xFF111631)]),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 3, color: statusColor),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(8, 2, 14, 2),
+                        decoration: const ShapeDecoration(
+                          shape: SlantBorder(slant: 8),
+                          gradient: LinearGradient(colors: G.goldGrad),
+                        ),
+                        child: Text(
+                          name,
+                          key: const ValueKey('ait_name'),
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.onGold, height: 1.2),
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(Icons.circle, size: 7, color: statusColor),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          status,
+                          key: const ValueKey('ait_status'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: statusColor, height: 1.2),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 3, 0, 0),
+                    child: Text(
+                      line,
+                      key: const ValueKey('ait_line'),
+                      maxLines: compact ? 1 : 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 14.5, color: G.text, height: 1.3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        face,
+        const SizedBox(width: 8),
+        Expanded(child: box),
+      ],
+    );
+  }
+}
+
+/// स्लेट पर कलम से लिखी पंक्ति: बाएँ से दाएँ धीरे खुलती है, आगे-आगे सुनहरी नोक (शांत; कम-एनिमेशन में सीधे पूरी)
+class PenLine extends StatefulWidget {
+  const PenLine(this.text, {super.key, required this.color, this.size = 20, this.animate = true});
+  final String text;
+  final Color color;
+  final double size;
+  final bool animate;
+  @override
+  State<PenLine> createState() => _PenLineState();
+}
+
+class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c == null && widget.animate && !GfxScope.still(context)) {
+      final ms = (300 + widget.text.length * 40).clamp(400, 1600);
+      _c = AnimationController(
+        vsync: this,
+        duration: Duration(milliseconds: ms),
+      )..forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final txt = Text(
+      widget.text,
+      style: TextStyle(
+        fontFamily: 'Mukta',
+        fontFamilyFallback: const ['SpaceGrotesk'],
+        fontWeight: FontWeight.w600,
+        fontSize: widget.size,
+        color: widget.color,
+        height: 1.35,
+      ),
+    );
+    final c = _c;
+    if (c == null) return txt;
+    return AnimatedBuilder(
+      animation: c,
+      builder: (_, child) {
+        final v = Curves.easeInOut.transform(c.value);
+        if (v >= 1) return child!;
+        return Stack(
+          children: [
+            ClipRect(
+              child: Align(alignment: Alignment.centerLeft, widthFactor: v, child: child),
+            ),
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Container(
+                  width: 4,
+                  height: widget.size * .9,
+                  decoration: BoxDecoration(
+                    color: G.gold1,
+                    borderRadius: BorderRadius.circular(2),
+                    boxShadow: [BoxShadow(color: G.gold2.withValues(alpha: .6), blurRadius: 6)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      child: txt,
     );
   }
 }

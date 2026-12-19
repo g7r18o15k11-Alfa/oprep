@@ -193,7 +193,7 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('AI टीचर: "जल्द आ रहा है" पन्ना', (t) async {
+  testWidgets('AI टीचर: असली डाउट-पन्ना खुलता है (टेस्ट में रिले नहीं → "जवाब-सेवा जल्द चालू")', (t) async {
     _phone(t);
     AppDrawer.openAll();
     final st = await seeded(t);
@@ -204,7 +204,13 @@ void main() {
     await t.tap(f);
     await settle(t);
     expect(find.byType(AiTeacherScreen), findsOneWidget);
-    expect(find.text(st.s.t('ai_soon')), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(t);
+    }
+    expect(find.byKey(const ValueKey('ait_hud')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ait_soon')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai_soon_mcq')), findsOneWidget);
     await teardown(t);
   });
 
