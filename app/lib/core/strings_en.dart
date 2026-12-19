@@ -2392,6 +2392,7 @@ const Map<String, String> stringsEn = {
   'mb_never_asked': 'Not yet in this exam\'s PYQs',
   'mb_other_exam': 'From another exam',
   'mb_shift': 'shift',
+  'ol_part_hindi': 'Partly in Hindi',
   'mb_hindi_only': 'Hindi only',
   'mb_lang_cov': 'Language: Hindi text {hi} · English {en} · both {both}',
   'mb_syllabus': 'Syllabus (official)',

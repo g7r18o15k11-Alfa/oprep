@@ -2409,6 +2409,7 @@ const Map<String, String> stringsHi = {
   'mb_never_asked': 'इस परीक्षा के PYQ में अभी नहीं',
   'mb_other_exam': 'दूसरी परीक्षा से',
   'mb_shift': 'पाली',
+  'ol_part_hindi': 'कुछ हिंदी में',
   'mb_hindi_only': 'सिर्फ़ हिंदी',
   'mb_lang_cov': 'भाषा: हिंदी पाठ {hi} · English {en} · दोनों {both}',
   'mb_syllabus': 'सिलेबस (आधिकारिक)',

@@ -270,6 +270,18 @@ class OneLinerPagerState extends State<OneLinerPager> {
     final from = _page * pageSize;
     final items = slice;
     final done = from;
+    // समीक्षा 10 (#1): English में जिन वन-लाइनर का अनुवाद नहीं, वे हिंदी में दिखते हैं — यह साफ़ बताना (नोट्स के टैग जैसा)।
+    // सब हिंदी → "Hindi only"; कुछ ही → "Partly in Hindi"। हिंदी में कुछ नहीं दिखता।
+    final noEn = st.lang != 'en' ? 0 : items.where((it) => it.oneLiner != null && it.oneLiner!.en == null).length;
+    final Widget? langTag = noEn == 0
+        ? null
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: noEn == items.length
+                ? const HindiOnlyTag()
+                : Tag(s.t('ol_part_hindi'), key: const ValueKey('ol_part_hindi'), color: C.notes, bg: C.tint(C.notes, .16), icon: Icons.translate_rounded),
+          );
+    final head = langTag == null ? 0 : 1;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.topic == null ? widget.title : s.t('tab_study'), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -305,16 +317,20 @@ class OneLinerPagerState extends State<OneLinerPager> {
                 child: ListView.separated(
                   controller: _scroll,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                  itemCount: items.length,
+                  itemCount: items.length + head,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (_, i) => OneLinerCard(
-                    key: ValueKey('ol_${from + i}'),
-                    item: items[i],
-                    n: from + i + 1,
-                    active: playing == i,
-                    onSpeak: () => speakOne(items[i].text(st.lang)),
-                    onOpen: () => _openFacts(items[i]),
-                  ),
+                  itemBuilder: (_, j) {
+                    if (j < head) return langTag!;
+                    final i = j - head;
+                    return OneLinerCard(
+                      key: ValueKey('ol_${from + i}'),
+                      item: items[i],
+                      n: from + i + 1,
+                      active: playing == i,
+                      onSpeak: () => speakOne(items[i].text(st.lang)),
+                      onOpen: () => _openFacts(items[i]),
+                    );
+                  },
                 ),
               ),
             ),

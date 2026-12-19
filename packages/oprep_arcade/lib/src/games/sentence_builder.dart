@@ -206,7 +206,8 @@ class SbLearnPage extends StatelessWidget {
     final s = env.s;
     return ArcadeScaffold(
       title: '${en.t('sb.learn')} · ${topic.title(env.lang)}',
-      subtitle: topic.titleEn,
+      // समीक्षा 10: शीर्षक में अंग्रेज़ी नाम है ही — नीचे वही दोबारा ("Present Simple" दो बार) नहीं; हिंदी में उसका हिंदी नाम
+      subtitle: env.lang == 'en' ? null : topic.titleHi.replaceAll(RegExp(r'\s*\(.*\)\s*'), '').trim(),
       accent: _sbColor,
       body: Column(
         children: [

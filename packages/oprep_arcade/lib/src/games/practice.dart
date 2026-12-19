@@ -535,8 +535,9 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
         onTap: widget.busy ? null : widget.onTap,
         child: SizedBox(
           height: 44,
+          // समीक्षा 10: 320 पर "Record and play" दाएँ तिरछे किनारे को छूता था — तिरछेपन (7) जितनी और जगह दोनों ओर
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

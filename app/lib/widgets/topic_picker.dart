@@ -762,7 +762,11 @@ Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {required int p
       subject: p.scope == PickScope.subject ? p.subject.id : null,
       ref: p.topic?.id,
       n: pool < 1 ? (topic ? 10 : 25) : pool);
-  final sub = [p.subject.name(st.lang), if (p.scope == PickScope.topic && p.chapter != null && p.subject.chapters.length > 1) p.chapter!.name(st.lang)].join(' · ');
+  // समीक्षा 10: English में "History · प्राचीन भारत" (एक पंक्ति में दो लिपि) नहीं — भाग का अंग्रेज़ी नाम न हो तो केवल विषय;
+  // टॉपिक का अंग्रेज़ी नाम ऊपर शीर्षक में है ही।
+  final ch = p.chapter;
+  final chName = ch == null || (st.lang == 'en' && ch.en == null) ? null : ch.name(st.lang);
+  final sub = [p.subject.name(st.lang), if (p.scope == PickScope.topic && chName != null && p.subject.chapters.length > 1) chName].join(' · ');
   return spec?.withCount(count ?? startCount(spec.questions.length)).withStart(subtitle: sub, level: level ?? p.lvl, pageTitle: pageTitle);
 }
 

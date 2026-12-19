@@ -160,7 +160,9 @@ class _NodeView extends StatelessWidget {
         ),
       ),
     );
-    final labelW = textOnRight ? width - x - d / 2 - 16 : x - d / 2 - 16;
+    // समीक्षा 10: 320 पर "Mixed · 404 sentences" दाएँ किनारे को छूता था (लेबल 10 हटकर शुरू, पर चौड़ाई में केवल 16 घटे) —
+    // अब किनारे तक कम-से-कम 16 की जगह।
+    final labelW = textOnRight ? width - x - d / 2 - 26 : x - d / 2 - 26;
     final label = SizedBox(
       width: math.max(80, labelW),
       child: GestureDetector(
@@ -177,7 +179,8 @@ class _NodeView extends StatelessWidget {
               ),
             // समीक्षा 09 (English): "Percent ↔ fractio…" कटता था — 3 पंक्ति तक, और ऊँचाई कम पड़े तो पूरा लेबल थोड़ा छोटा (नीचे FittedBox)
             Text(
-              node.title,
+              // "2-digit" जैसे शब्द hyphen पर नहीं टूटते (word joiner) — पंक्ति केवल खाली जगह पर बदले
+              node.title.replaceAllMapped(RegExp(r'(\w)-(\w)'), (m) => '${m[1]}-\u2060${m[2]}'),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: textOnRight ? TextAlign.left : TextAlign.right,

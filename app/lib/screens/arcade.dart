@@ -188,7 +188,8 @@ List<DrillSource> arcadeDrillSources(AppState st) {
 /// वन-लाइनर "प्रश्न? → उत्तर ★ वर्ष" से भरो-रिक्त (ClozeSource)। उत्तर छोटा (≤ 4 शब्द, ≤ 28 अक्षर, कोष्ठक हटाकर) हो
 /// तभी; एक ही अध्याय-समूह में ऐसे उत्तर नहीं रखते जो किसी दूसरे उत्तर से कोई शब्द साझा करें — ताकि ग़लत विकल्प
 /// कभी सही-जैसा न हो।
-List<ClozeSource> oneLinerDecks(List<OneLiner> lines, {required String lang, required String Function(String chapter) title, int maxDecks = 6}) {
+List<ClozeSource> oneLinerDecks(List<OneLiner> lines,
+    {required String lang, required String Function(String chapter) title, String? Function(String chapter)? subtitle, int maxDecks = 6}) {
   final byChapter = <String, List<DrillCloze>>{};
   final words = <String, Set<String>>{};
   for (final o in lines) {
@@ -212,7 +213,8 @@ List<ClozeSource> oneLinerDecks(List<OneLiner> lines, {required String lang, req
   final out = <ClozeSource>[];
   for (final e in byChapter.entries) {
     if (e.value.length < 8 || out.length >= maxDecks) continue;
-    out.add(ClozeSource(id: 'ol:${e.key}', titleHi: title(e.key), titleEn: title(e.key), subject: e.value.first.subject, lines: e.value));
+    final sub = subtitle?.call(e.key);
+    out.add(ClozeSource(id: 'ol:${e.key}', titleHi: title(e.key), titleEn: title(e.key), subtitleHi: sub, subtitleEn: sub, subject: e.value.first.subject, lines: e.value));
   }
   return out;
 }
@@ -236,8 +238,15 @@ Future<void> warmOneLinerDecks(AppState st) async {
           maxDecks: 3,
           title: (c) {
             final ch = sub.chapters.where((x) => x.id == c).firstOrNull;
-            final name = ch == null || sub.chapters.length == 1 ? sub.name(lang) : '${sub.name(lang)} · ${ch.name(lang)}';
+            // समीक्षा 10: English में भाग का नाम केवल हिंदी में हो तो वह शीर्षक में नहीं, नीचे अपनी पंक्ति में (subtitle) —
+            // "One-liners: History" / "प्राचीन भारत"; एक पंक्ति में दो लिपि नहीं, और डेक की पहचान (भाग) बनी रहती है।
+            final name = ch == null || sub.chapters.length == 1 || (lang == 'en' && ch.en == null) ? sub.name(lang) : '${sub.name(lang)} · ${ch.name(lang)}';
             return lang == 'en' ? 'One-liners: $name' : 'वन-लाइनर: $name';
+          },
+          subtitle: (c) {
+            if (lang != 'en' || sub.chapters.length == 1) return null;
+            final ch = sub.chapters.where((x) => x.id == c).firstOrNull;
+            return ch != null && ch.en == null ? ch.hi : null;
           },
         ),
       );

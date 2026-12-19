@@ -299,39 +299,48 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)), color: AC.card),
-    child: Row(
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onSelect(i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: i == selected ? color : Colors.transparent),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icons[i], size: 18, color: i == selected ? AC.bg : AC.muted),
-                    const SizedBox(width: 6),
-                    // समीक्षा 09: 320 पर "English gramm…" कटता था — कटने की जगह थोड़ा छोटा होकर पूरा
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          labels[i],
-                          maxLines: 1,
-                          style: body.copyWith(color: i == selected ? AC.bg : AC.muted, fontWeight: FontWeight.w800),
+    decoration: ShapeDecoration(
+      shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)),
+      color: AC.card,
+    ),
+    // समीक्षा 10 (#2): 320 पर "English grammar" बगल वाले टैब के चिह्न से सट जाता था — तंग जगह (हर टैब < 150) में चिह्न नहीं,
+    // और हर टैब के पाठ के दोनों ओर थोड़ी जगह।
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final showIcon = labels.isEmpty || box.maxWidth / labels.length >= 150;
+        return Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => onSelect(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: i == selected ? color : Colors.transparent),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (showIcon) ...[Icon(icons[i], size: 18, color: i == selected ? AC.bg : AC.muted), const SizedBox(width: 6)],
+                        // समीक्षा 09: 320 पर "English gramm…" कटता था — कटने की जगह थोड़ा छोटा होकर पूरा
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              style: body.copyWith(color: i == selected ? AC.bg : AC.muted, fontWeight: FontWeight.w800),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     ),
   );
 }

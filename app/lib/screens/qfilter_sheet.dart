@@ -267,6 +267,7 @@ class _TypeChip extends StatelessWidget {
 
 class _MyLevel extends StatelessWidget {
   const _MyLevel({required this.onChanged});
+  static const _lvStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.2);
   final VoidCallback onChanged;
   @override
   Widget build(BuildContext context) {
@@ -280,9 +281,13 @@ class _MyLevel extends StatelessWidget {
       icon: Icon(levelIcon(st.level), size: 18, color: levelColor(st.level)),
       // "· बदलें" शब्द की जगह ✎ निशान — तंग जगह (English) में भी पूरा स्तर दिखे
       label: Row(mainAxisSize: MainAxisSize.min, children: [
+        // समीक्षा 10 (#3): 320 पर "In / termediate" शब्द के बीच टूटता था — अब "My level:" और स्तर-नाम अलग टुकड़े: जगह हो तो
+        // एक पंक्ति, न हो तो स्तर-नाम अगली पंक्ति में पूरा (बहुत तंग हो तो थोड़ा छोटा), शब्द के बीच कभी नहीं।
         Flexible(
-          child: Text('${st.s.t('my_level')}: ${st.s.t('lv_${st.level.name}_short')}',
-              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.2)),
+          child: Wrap(spacing: 4, children: [
+            Text('${st.s.t('my_level')}:', maxLines: 1, overflow: TextOverflow.ellipsis, style: _lvStyle),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(st.s.t('lv_${st.level.name}_short'), maxLines: 1, style: _lvStyle)),
+          ]),
         ),
         const SizedBox(width: 4),
         Icon(Icons.edit_rounded, size: 14, semanticLabel: st.s.t('change')),
