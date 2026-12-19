@@ -386,29 +386,35 @@ class _PageNav extends StatelessWidget {
   final VoidCallback? onPrev, onNext;
   @override
   Widget build(BuildContext context) {
+    // निदेशक-फ़ीडबैक 19 दिसं: बटन फीके थे — चालू = सुनहरा भराव + गहरे अक्षर + नीचे "होंठ"; बंद = धुँधला गहरा
     Widget btn(String key, String label, IconData icon, VoidCallback? f, {required bool lead}) {
       final on = f != null;
-      final fg = on ? G.gold1 : Colors.white24;
-      final txt = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: fg, height: 1.1));
+      final fg = on ? G.onGold : Colors.white30;
+      final txt = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: fg, height: 1.1));
       return Expanded(
         child: Semantics(
           button: true,
           enabled: on,
           label: label,
-          child: InkWell(
+          excludeSemantics: true,
+          child: GestureDetector(
             key: ValueKey(key),
+            behavior: HitTestBehavior.opaque,
             onTap: f,
             child: Container(
               height: 44,
+              margin: const EdgeInsets.only(bottom: 3),
               decoration: ShapeDecoration(
-                shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.gold3 : Colors.white12, width: 1.2)),
-                color: const Color(0xFF151A30),
+                shape: SlantBorder(slant: 9, side: on ? BorderSide.none : const BorderSide(color: Colors.white10, width: 1.2)),
+                gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+                color: on ? null : const Color(0xFF12162A),
+                shadows: on ? [const BoxShadow(color: G.goldLip, offset: Offset(0, 3.5)), BoxShadow(color: G.gold2.withValues(alpha: .3), blurRadius: 10)] : null,
               ),
               alignment: Alignment.center,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (lead) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 4)],
+                if (lead) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 3)],
                 Flexible(child: txt),
-                if (!lead) ...[const SizedBox(width: 4), Icon(icon, size: 18, color: fg)],
+                if (!lead) ...[const SizedBox(width: 3), Icon(icon, size: 20, color: fg)],
               ]),
             ),
           ),
@@ -419,7 +425,7 @@ class _PageNav extends StatelessWidget {
     return SizedBox(
       height: PagedReader.navHeight,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        padding: const EdgeInsets.fromLTRB(12, 3, 12, 2),
         child: Row(children: [
           btn('reader_prev', prevLabel, Icons.chevron_left_rounded, onPrev, lead: true),
           SizedBox(

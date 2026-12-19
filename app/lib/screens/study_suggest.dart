@@ -12,6 +12,8 @@ import 'oneliners.dart';
 import 'shell.dart';
 import 'test_runner.dart';
 import 'topic.dart';
+import '../master/master_ui.dart';
+import '../widgets/gfx/game.dart';
 
 /// "और खेलना है?" — छात्र की अपनी पढ़ाई से बने सुझाव (क्रम: मिशन → आज की ग़लतियाँ → अगला टॉपिक →
 /// सबसे कमज़ोर टॉपिक → मॉक)। हर सुझाव के सिक्के और सीधा "अभी करें"।
@@ -115,44 +117,43 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    backgroundColor: const Color(0xFF0D1122),
     builder: (sheet) => SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .85),
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-          Text(s.t('sg_title'), style: h2),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 0, 14, 16), children: [
+          Text(s.t('sg_title'), maxLines: 2, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: G.gold1, height: 1.2)),
           if (timeCap) ...[
-            const SizedBox(height: 8),
-            Tag(s.t('sg_timecap'), color: C.gold, bg: const Color(0xFF2A2210), icon: Icons.timer_rounded),
+            const SizedBox(height: 6),
+            Align(alignment: Alignment.centerLeft, child: mbStat(s.t('sg_timecap'), fg: G.gold1, icon: Icons.timer_rounded)),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           if (items.isEmpty) EmptyNote(s.t('sg_none')),
-          for (final it in items)
+          // निदेशक-फ़ीडबैक 19 दिसं (घ): बड़े डिब्बे + गोल हरा बटन → पतली गेम-पट्टी + तिरछा सुनहरा "अभी करें"
+          for (final (i, it) in items.indexed)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Box(
-                padding: const EdgeInsets.all(12),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(it.title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.3)),
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        const Icon(Icons.toll_rounded, size: 15, color: C.gold),
-                        const SizedBox(width: 4),
-                        Flexible(child: Text(it.reward, style: const TextStyle(fontSize: 13, color: C.gold, fontWeight: FontWeight.w700))),
-                      ]),
-                    ]),
-                  ),
-                  const SizedBox(width: 10),
-                  FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg, minimumSize: const Size(88, 44)),
-                    onPressed: () {
-                      Navigator.pop(sheet);
-                      it.open(context);
-                    },
-                    child: Text(s.t('sg_do_now'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-                ]),
+              padding: const EdgeInsets.only(bottom: 7),
+              child: MbStrip(
+                color: G.strip(i),
+                title: it.title,
+                titleSize: 14.5,
+                stats: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const GoldCoin(size: 14),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text(it.reward, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: G.gold1, fontWeight: FontWeight.w700, height: 1.2))),
+                  ]),
+                ],
+                trailing: OpBtn(
+                  label: s.t('sg_do_now'),
+                  expand: false,
+                  height: 36,
+                  fontSize: 13.5,
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    it.open(context);
+                  },
+                ),
               ),
             ),
         ]),

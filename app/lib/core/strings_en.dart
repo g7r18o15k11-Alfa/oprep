@@ -2638,4 +2638,10 @@ const Map<String, String> stringsEn = {
   'rmB_break_s': '5-min mini games · once an hour',
   'rmB_break_go': 'Open',
   'rmB_break_lock': 'in {m} min',
+  // ---- D) Master bank/study (19 Dec feedback)
+  'mbd_off_h': 'This part could not open',
+  'mbd_off_s': 'The internet is slow or off. Turn it on and try again — once opened, a part works offline later too.',
+  'mbd_retry': 'Try again',
+  'mbd_tour_h': 'Guide',
+  'mbd_n_pyq': '{n} PYQ',
 };
