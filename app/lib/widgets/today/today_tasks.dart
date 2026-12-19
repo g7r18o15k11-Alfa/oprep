@@ -349,7 +349,16 @@ Future<void> openNextNotes(BuildContext context, String exam) async {
     HomeShell.goTab(context, 1);
     return;
   }
-  final m = await st.repo.manifest(exam);
+  // 19 दिसं 2026 (निदेशक: "मिशन 1 छूने पर कुछ नहीं खुलता"): सीधे APK में दरोगा का manifest था ही नहीं — यहाँ
+  // अनसँभली त्रुटि से टैप चुपचाप मर जाता था। अब साफ़ संदेश + दोबारा कोशिश।
+  final Manifest m;
+  try {
+    m = await st.repo.manifest(exam);
+  } catch (e) {
+    debugPrint('openNextNotes: $e');
+    if (context.mounted) launchFailNote(context, missing: true, retry: () => openNextNotes(context, exam));
+    return;
+  }
   if (!context.mounted) return;
   final t = nextUnreadTopic(st, exam, m);
   if (t == null) {

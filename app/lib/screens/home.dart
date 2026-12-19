@@ -33,12 +33,28 @@ class TodayTab extends StatefulWidget {
 
 class _TodayTabState extends State<TodayTab> {
   /// मिशन के लिए परीक्षा: चुनी हुई, पर उसमें सामग्री न हो तो पहली सामग्री वाली चुनी परीक्षा
+  /// 19 दिसं 2026: "उपलब्ध" के साथ यह भी कि सामग्री इस build में सच में खुलती है (ContentRepo.missingIfKnown) —
+  /// सीधे APK में दरोगा की सामग्री छूटी थी तो मिशन 1/2/4/पेपर चुपचाप ख़ाली/बेकार थे।
+  bool _usable(AppState st, String e) => st.examAvailable(e) && !st.repo.missingIfKnown(e);
+
   String _missionExam(AppState st) {
-    if (st.examAvailable(st.exam)) return st.exam;
+    if (_usable(st, st.exam)) return st.exam;
     for (final e in st.profile.exams) {
-      if (st.examAvailable(e)) return e;
+      if (_usable(st, e)) return e;
     }
+    // सिपाही की सामग्री हर ऐप-रूप में बंडल है (pubspec: बिना flavor-सीमा) — आख़िरी सहारा
+    if (_usable(st, Flavor.constableExam)) return Flavor.constableExam;
     return st.exam;
+  }
+
+  /// जिन परीक्षाओं की सामग्री जाँची जा चुकी (हर एक की एक ही बार)
+  final Set<String> _checked = {};
+
+  void _check(AppState st, String exam) {
+    if (!st.examAvailable(exam) || !_checked.add(exam)) return;
+    st.repo.examLoads(exam).then((ok) {
+      if (!ok && mounted) setState(() {});
+    });
   }
 
   @override
@@ -46,6 +62,7 @@ class _TodayTabState extends State<TodayTab> {
     final st = AppScope.of(context);
     final s = st.s;
     final exam = _missionExam(st);
+    _check(st, exam);
     final items = st.mission(exam);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) st.settle();
@@ -58,7 +75,7 @@ class _TodayTabState extends State<TodayTab> {
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
         if (st.cloud.signedIn) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
         const StudyTodayBox(),
-        TodayMission(exam: exam, items: items, available: st.examAvailable(exam), fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null),
+        TodayMission(exam: exam, items: items, available: _usable(st, exam), fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null),
       ],
     );
   }

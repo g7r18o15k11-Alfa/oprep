@@ -49,17 +49,71 @@ class OneLinersScreen extends StatelessWidget {
 }
 
 /// आज के 50 वन-लाइनर: पहले आपके ग़लत प्रश्न, फिर कमज़ोर टॉपिक, फिर सिलेबस-अनुपात से मिक्स
-class DailyOneLinersScreen extends StatelessWidget {
+/// 19 दिसं 2026 (निदेशक: "आज के 50 वन-लाइनर" खुला पर सब ख़ाली, लोडिंग चलती रही): पहले FutureBuilder सिर्फ़ `hasData`
+/// देखता था — सामग्री न खुले (सीधे APK में दरोगा की फ़ाइलें नहीं थीं) तो त्रुटि पर हमेशा "लोडिंग"। अब future एक ही
+/// बार बनता है (हर rebuild पर दोबारा नहीं), त्रुटि/ख़ाली पर साफ़ संदेश + "दोबारा कोशिश"/"वापस", और 20 s की सीमा।
+class DailyOneLinersScreen extends StatefulWidget {
   const DailyOneLinersScreen({super.key, required this.exam});
   final String exam;
+
+  /// इतनी देर में न खुले तो त्रुटि (सामग्री फ़ोन में है, इसलिए सामान्य हालत में पल भर लगता है)
+  static const loadLimit = Duration(seconds: 20);
+
+  @override
+  State<DailyOneLinersScreen> createState() => _DailyOneLinersScreenState();
+}
+
+class _DailyOneLinersScreenState extends State<DailyOneLinersScreen> {
+  Future<List<OneLinerItem>>? _future;
+
+  void _load() {
+    final st = AppScope.read(context);
+    _future = st.builder.dailyOneLinerList(widget.exam, st.now, st.lang).timeout(DailyOneLinersScreen.loadLimit);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_future == null) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
+    final s = st.s;
     return FutureBuilder<List<OneLinerItem>>(
-      future: st.builder.dailyOneLinerList(exam, st.now, st.lang),
+      future: _future,
       builder: (context, snap) {
-        if (!snap.hasData) return Scaffold(appBar: AppBar(), body: const Loading());
-        return OneLinerPager(exam: exam, title: st.s.t('m_ol'), items: snap.data!, startAt: 0, daily: true);
+        final failed = snap.hasError;
+        final empty = snap.hasData && snap.data!.isEmpty;
+        if (failed || empty) {
+          return Scaffold(
+            appBar: AppBar(title: Text(s.t('m_ol'))),
+            body: Padding(
+              key: ValueKey(failed ? 'ol_daily_error' : 'ol_daily_empty'),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EmptyNote(s.t(failed ? 'aaj_ol_fail' : 'aaj_ol_empty')),
+                  const SizedBox(height: 14),
+                  if (failed)
+                    GameBtn(
+                      key: const ValueKey('ol_daily_retry'),
+                      label: s.t('aaj_retry'),
+                      icon: Icons.refresh_rounded,
+                      height: 44,
+                      onTap: () => setState(_load),
+                    ),
+                  const SizedBox(height: 10),
+                  GameBtn(key: const ValueKey('ol_daily_back'), label: s.t('aaj_back'), kind: GameBtnKind.dark, height: 44, onTap: () => Navigator.maybePop(context)),
+                ],
+              ),
+            ),
+          );
+        }
+        if (!snap.hasData) return Scaffold(appBar: AppBar(title: Text(s.t('m_ol'))), body: const Loading());
+        return OneLinerPager(exam: widget.exam, title: s.t('m_ol'), items: snap.data!, startAt: 0, daily: true);
       },
     );
   }

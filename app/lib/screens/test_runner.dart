@@ -22,6 +22,7 @@ import 'game_practice.dart';
 import 'launchers.dart';
 import 'notes.dart';
 import 'oneliners.dart';
+import 'shell.dart' show HomeShell;
 import '../widgets/voice_button.dart';
 
 /// एक टेस्ट/क्विज़ की पूरी जानकारी
@@ -110,20 +111,23 @@ final launching = ValueNotifier<Object?>(null);
 
 /// सामग्री लोड करके टेस्ट/खेल खोलें। [tag] = दबाया गया बटन ([launching] से उस पर busy-चिह्न)। दोहरा दबाना = कुछ नहीं।
 Future<void> startTest(BuildContext context, Future<TestSpec?> Function() build, {Object? tag}) async {
-  final st = AppScope.read(context);
   if (launching.value != null) return;
   launching.value = tag ?? true;
   TestSpec? spec;
+  Object? error;
   try {
     spec = await build();
-  } catch (_) {
+  } catch (e) {
+    // 19 दिसं 2026: पहले यह चुपचाप "प्रश्न नहीं मिले" बनता था — असली कारण (सीधे APK में दरोगा की सामग्री ही नहीं) छिपा रहा
+    debugPrint('startTest: $e');
+    error = e;
     spec = null;
   } finally {
     launching.value = null;
   }
   if (!context.mounted) return;
   if (spec == null || spec.questions.isEmpty) {
-    toast(context, st.s.t('no_questions'));
+    launchFailNote(context, missing: error != null, retry: () => startTest(context, build, tag: tag));
     return;
   }
   // अभ्यास = खेल (प्रश्न-बारिश); परीक्षा-मोड (रोज़ का पूरा पेपर, साप्ताहिक मॉक, पूरा पेपर, बॉस) = असली परीक्षा जैसा runner
@@ -132,6 +136,33 @@ Future<void> startTest(BuildContext context, Future<TestSpec?> Function() build,
     return;
   }
   await Navigator.push(context, page(TestScreen(spec: spec)));
+}
+
+/// प्रश्न न मिलने पर साफ़ संदेश + एक काम का बटन (19 दिसं 2026, निदेशक: "अभी यहाँ प्रश्न नहीं मिले।" अकेला बेकार था)।
+/// [missing] = सामग्री खुली ही नहीं (फ़ाइल नहीं/टूटी) → "फ़ोन में सामग्री नहीं मिली" + दोबारा कोशिश;
+/// वरना सच में प्रश्न नहीं → "पढ़ाई टैब से दूसरा टॉपिक चुनें" + पढ़ाई टैब।
+void launchFailNote(BuildContext context, {required bool missing, VoidCallback? retry}) {
+  final s = AppScope.read(context).s;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        key: ValueKey(missing ? 'aaj_fail_missing' : 'aaj_fail_empty'),
+        content: Text(s.t(missing ? 'aaj_content_missing' : 'aaj_no_q')),
+        duration: const Duration(seconds: 6),
+        action: missing
+            ? (retry == null ? null : SnackBarAction(label: s.t('aaj_retry'), textColor: G.gold1, onPressed: retry))
+            : SnackBarAction(
+                label: s.t('aaj_study_tab'),
+                textColor: G.gold1,
+                onPressed: () {
+                  if (!context.mounted) return;
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                  HomeShell.goTab(context, 1);
+                },
+              ),
+      ),
+    );
 }
 
 /// एक attempt का पूरा हिसाब — **एक ही जगह** (TestScreen का जमा और खेल-मोड का अंत, दोनों यही बुलाते हैं):
