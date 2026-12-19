@@ -1,6 +1,8 @@
 // All UI text of oprep_arcade, Hindi + English. Content (sentences, vocab) lives in its own
 // data files. Placeholders use {name}.
 
+import 'package:oprep_style/oprep_style.dart' show isCountOne, singularAfterCount;
+
 /// Lookup: `ArcadeStrings(lang).t('key')`, `.f('key', {'n': 5})`.
 class ArcadeStrings {
   const ArcadeStrings(this.lang);
@@ -16,6 +18,8 @@ class ArcadeStrings {
 
   String f(String key, Map<String, Object?> args) {
     var s = t(key);
+    // एकवचन नियम (समीक्षा 12): "1 coins" / "1 सिक्के" नहीं
+    if (args.containsKey('n') && isCountOne(args['n'])) s = singularAfterCount(s, en: isEn);
     for (final a in args.entries) {
       s = s.replaceAll('{${a.key}}', '${a.value}');
     }
@@ -126,7 +130,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   // ---------------- how to play (3 steps each) ----------------
   'how.title': ('कैसे खेलें', 'How to play'),
   'how.math_gym.1': ('एक ट्रैक चुनें — जोड़, गुणा, भिन्न, प्रतिशत…', 'Pick a track — addition, tables, fractions, percent…'),
-  'how.math_gym.2': ('हर लेवल: पहले सीखें (शीट/फ़्लैशकार्ड), फिर संकेत के साथ अभ्यास', 'Each level: first learn (sheet/flashcards), then practise with hints'),
+  'how.math_gym.2': ('हर लेवल: पहले सीखें (शीट/फ़्लैश कार्ड), फिर संकेत के साथ अभ्यास', 'Each level: first learn (sheet/flash cards), then practise with hints'),
   'how.math_gym.3': ('परीक्षा में ≥80% सही और तय समय में — अगला लेवल खुलेगा', 'Score ≥80% within the time target in the test to open the next level'),
   'how.sentence_builder.1': ('लेवल का सीखें-कार्ड पढ़ें: वाक्य का ढाँचा रंगों में', "Read the level's learn card: the sentence pattern in colours"),
   'how.sentence_builder.2': ('शब्दों को सही क्रम में छुएँ (या खींचकर क्रम बदलें)', 'Tap the words in the right order (or drag to reorder)'),
@@ -373,7 +377,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'gym.locked': ('पिछला लेवल पास करें', 'Pass the previous level'),
   'gym.level': ('लेवल {n}', 'Level {n}'),
   'gym.sheet': ('शीट', 'Sheet'),
-  'gym.flash': ('फ़्लैशकार्ड', 'Flashcards'),
+  'gym.flash': ('फ़्लैश कार्ड', 'Flash Cards'),
   'gym.hideSay': ('छुपाओ और बोलो', 'Hide & say'),
   'gym.tapFlip': ('पलटने के लिए छुएँ', 'Tap to flip'),
   'gym.sayThen': ('उत्तर ज़ोर से बोलें, फिर देखें', 'Say the answer aloud, then check'),
@@ -632,7 +636,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'lad.choose': ('इनमें से चुनें', 'Choose one'),
   'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),
   'lad.tapStage': ('स्टेज छुएँ — या नीचे से चुनें', 'Tap a stage — or choose below'),
-  'vbx.flash': ('फ़्लैश कार्ड्स', 'Flash cards'),
+  'vbx.flash': ('फ़्लैश कार्ड', 'Flash Cards'),
   'vbx.match': ('मैचिंग', 'Matching'),
   'vbx.mcq': ('MCQ', 'MCQ'),
   'vbx.practiceMcq': ('अभ्यास MCQ', 'Practice MCQ'),

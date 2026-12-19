@@ -113,12 +113,14 @@ class CaHeader extends StatelessWidget {
     final s = st.s;
     final i = bundle.issue;
     final live = bundle.live;
+    // समीक्षा 12 🟡: English UI में "PRAHAR अंक 11" नहीं, "PRAHAR Issue 11"
+    final label = st.lang == 'en' ? i.label.replaceAll('अंक', 'Issue') : i.label;
     final status = live ? s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}) : s.t('feed_offline');
     return Padding(
       key: const ValueKey('ca_header'),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Semantics(
-        label: '${'PRAHAR ${i.label}'}, ${s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)})}',
+        label: 'PRAHAR $label, ${s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)})}',
         child: Container(
           constraints: const BoxConstraints(minHeight: 46),
           decoration: ShapeDecoration(
@@ -137,14 +139,15 @@ class CaHeader extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text('PRAHAR ${i.label}', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.15)),
+                      child: Text('PRAHAR $label', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.15)),
                     ),
                     const SizedBox(height: 1),
                     Row(children: [
                       Icon(live ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, size: 13, color: live ? C.greenText : C.yellowText),
                       const SizedBox(width: 4),
                       Expanded(
-                        child: Text(status, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: live ? C.greenText : C.yellowText, height: 1.15)),
+                        // समीक्षा 12 🟠5: "Offline copy (refreshes when …" न कटे — दो पंक्ति तक
+                        child: Text(status, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: live ? C.greenText : C.yellowText, height: 1.15)),
                       ),
                     ]),
                   ]),

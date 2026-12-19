@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show ChamferShape;
 
 import '../cloud/inbox_service.dart';
 import '../cloud/qa_logic.dart' show qaAgo;
@@ -50,7 +51,7 @@ class NotifyBell extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               key: const ValueKey('notify_bell'),
-              customBorder: const CircleBorder(),
+              customBorder: const ChamferShape(cut: 8),
               onTap: () => showInbox(context),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
@@ -64,10 +65,10 @@ class NotifyBell extends StatelessWidget {
                     child: Container(
                       width: size,
                       height: size,
-                      decoration: BoxDecoration(
+                      // समीक्षा 12 🟠8(घ): गोला नहीं — कटे-कोने वाला चौकोर
+                      decoration: ShapeDecoration(
                         color: n > 0 ? C.tint(C.gold, .22) : const Color(0xFF151C2A),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: n > 0 ? C.gold : C.line),
+                        shape: ChamferShape(cut: size * .24, side: BorderSide(color: n > 0 ? C.gold : C.line)),
                       ),
                       child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: 22),
                     ),

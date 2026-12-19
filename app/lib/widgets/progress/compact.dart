@@ -31,24 +31,22 @@ class StatChip extends StatelessWidget {
         gradient: LinearGradient(colors: [G.deep(color, .62), const Color(0xFF111629)], stops: const [0, .8]),
       ),
       child: LayoutBuilder(
-        // 320 dp पर (चिप ~94 dp) आइकन पीछे हल्का निशान बनता है, ताकि नाम पूरा दिखे
+        // 320 dp पर (चिप ~94 dp) आइकन नहीं — समीक्षा 12 🟠6: पीछे का हल्का आइकन मान ("4 घं 20 मि") को छू रहा था;
+        // मान और नाम को पूरी चौड़ाई मिलती है (रंग और नाम से अर्थ साफ़)
         builder: (context, box) {
           final narrow = box.maxWidth < 104;
           return Stack(children: [
-            if (narrow) Positioned(right: 6, top: 6, child: Icon(icon, size: 20, color: color.withValues(alpha: .45))),
             Padding(
               padding: EdgeInsets.fromLTRB(narrow ? 8 : 10, 0, narrow ? 6 : 8, 3),
               child: Row(children: [
                 if (!narrow) ...[Icon(icon, size: 18, color: color), const SizedBox(width: 6)],
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                      padding: EdgeInsets.only(right: narrow ? 20 : 0),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(value, maxLines: 1, style: numStyle(16, color: valueColor ?? Colors.white)),
-                      ),
+                    FittedBox(
+                      key: const ValueKey('stat_chip_value'),
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(value, maxLines: 1, style: numStyle(16, color: valueColor ?? Colors.white)),
                     ),
                     FittedBox(
                       fit: BoxFit.scaleDown,

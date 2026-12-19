@@ -674,14 +674,15 @@ class McqLangToggle extends StatelessWidget {
         selected: sel,
         label: s.t('mcq_lang_label'),
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          customBorder: const SlantBorder(slant: 6),
           onTap: sel ? null : () => onChanged(code),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44, minHeight: 36),
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(color: sel ? C.mcq : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+              // समीक्षा 12 🟠8(क): ओवल कैप्सूल नहीं — तिरछा आयताकार
+              decoration: ShapeDecoration(color: sel ? C.mcq : Colors.transparent, shape: const SlantBorder(slant: 6)),
               child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sel ? C.bg : C.muted)),
             ),
           ),
@@ -691,7 +692,7 @@ class McqLangToggle extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(999), border: Border.all(color: C.line)),
+      decoration: const ShapeDecoration(color: C.card, shape: SlantBorder(slant: 8, side: BorderSide(color: C.line))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
     );
   }
@@ -1065,14 +1066,14 @@ class _OptionRowState extends State<OptionRow> {
           duration: const Duration(milliseconds: 100),
           margin: EdgeInsets.only(top: pressed ? 3 : 0),
           padding: EdgeInsets.only(bottom: pressed ? 1 : 4),
-          decoration: BoxDecoration(color: edge, borderRadius: BorderRadius.circular(14)),
+          // समीक्षा 12 🟠8: विकल्प-डिब्बे भी कटे-कोने वाले (गोल कोने नहीं), बाक़ी गेम-रूप जैसे
+          decoration: ShapeDecoration(color: edge, shape: const ChamferShape(cut: 10)),
           child: Container(
           constraints: const BoxConstraints(minHeight: 42),
           padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: Color.alphaBlend(bg, C.bg),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: border, width: w.state == OptState.idle ? 1 : 1.6),
+            shape: ChamferShape(cut: 10, side: BorderSide(color: border, width: w.state == OptState.idle ? 1 : 1.6)),
           ),
           child: Row(children: [
             mark,
@@ -1623,7 +1624,7 @@ class _ExamBottomState extends State<ExamBottom> {
 }
 
 /// नीचे के "पिछला / अगला प्रश्न" बटन (निदेशक 19 दिसं 2026: "अच्छी क्वालिटी के नहीं"): 44dp, तिरछे, नीचे 3D होंठ।
-/// [filled] = सुनहरा भराव (उत्तर देकर अगला / जमा); बाकी चालू = गहरा + सुनहरी किनार व अक्षर; बंद = फीका।
+/// [filled] = सुनहरा भराव (उत्तर देकर अगला / जमा); बाकी चालू = पक्का भरा नीला + सफ़ेद अक्षर; बंद = फीका।
 class _ExamBtn extends StatefulWidget {
   const _ExamBtn({super.key, required this.label, required this.icon, required this.filled, this.onTap, this.iconAfter = false});
   final String label;
@@ -1644,9 +1645,10 @@ class _ExamBtnState extends State<_ExamBtn> {
   Widget build(BuildContext context) {
     final w = widget;
     final on = w.onTap != null;
-    final fg = w.filled ? G.onGold : (on ? G.gold1 : G.faint);
-    final lip = w.filled ? G.goldLip : (on ? const Color(0xFF0B0F22) : Colors.transparent);
-    final shape = SlantBorder(slant: 9, side: w.filled ? BorderSide.none : BorderSide(color: on ? G.gold2 : G.line, width: 1.3));
+    // समीक्षा 12 🟠10: चालू "पिछला प्रश्न" फीका गहरा-नीला नहीं — पक्का भरा नीला + सफ़ेद अक्षर (केवल पहले प्रश्न पर बंद/धुँधला)
+    final fg = w.filled ? G.onGold : (on ? Colors.white : G.faint);
+    final lip = w.filled ? G.goldLip : (on ? const Color(0xFF14205C) : Colors.transparent);
+    final shape = SlantBorder(slant: 9, side: w.filled || on ? BorderSide.none : const BorderSide(color: G.line, width: 1.3));
     final icon = Icon(w.icon, size: 19, color: fg);
     return Semantics(
       button: true,
@@ -1671,7 +1673,7 @@ class _ExamBtnState extends State<_ExamBtn> {
                 shape: shape,
                 gradient: w.filled
                     ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Color(0xFF222A4D), G.s2] : const [G.s1, G.s1]),
+                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Color(0xFF5B7CF0), Color(0xFF2F4BC4)] : const [G.s1, G.s1]),
                 shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [

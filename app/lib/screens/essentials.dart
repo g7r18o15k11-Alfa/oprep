@@ -377,7 +377,11 @@ class DeckInfoLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      if (d.src != null) Text(s.f('ess_source', {'s': d.src!}), style: tiny),
+      // समीक्षा 12 🔴1: डेवलपर-पंक्ति ("tools/build_maths.py…") छात्र को कभी नहीं; अपनी जाँच = छोटा बैज
+      if (d.alfaChecked)
+        OpTag(s.t('f12_alfa_checked'), key: const ValueKey('ess_alfa_checked'), fg: C.green, icon: Icons.verified_rounded)
+      else if (d.studentSrc != null)
+        Text(s.f('ess_source', {'s': d.studentSrc!}), style: tiny),
       if (d.checkedOn != null) Text(s.f('ess_checked', {'d': d.checkedOn!}), style: tiny),
       if (d.hasChangeable) Tag(s.t('ess_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
     ]);

@@ -202,9 +202,14 @@ class GameStrip extends StatelessWidget {
     this.onTap,
     this.height = 46,
     this.tilt = true,
+    this.titleLines = 1,
   });
   final Color color;
   final String title;
+
+  /// समीक्षा 12 🟠5: लंबा शीर्षक "…" से न कटे — 2 पर शीर्षक दूसरी पंक्ति में जाता है और पट्टी
+  /// [height] से ज़रूरत भर ही ऊँची होती है (छोटे शीर्षक पर ऊँचाई वही)
+  final int titleLines;
   final String? sub;
 
   /// बाएँ (क्रम-संख्या/आइकन)
@@ -223,23 +228,31 @@ class GameStrip extends StatelessWidget {
     final content = Row(children: [
       if (lead != null) ...[lead!, const SizedBox(width: 8)],
       Expanded(
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
+        child: Column(mainAxisSize: titleLines > 1 ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
           if (sub != null)
             Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: Color.lerp(k, Colors.white, .25), height: 1.15)),
         ]),
       ),
       if (trailing != null) ...[const SizedBox(width: 6), trailing!],
     ]);
+    final multi = titleLines > 1;
     Widget strip = Container(
-      height: height,
+      height: multi ? null : height,
+      constraints: multi ? BoxConstraints(minHeight: height) : null,
       decoration: ShapeDecoration(
         shape: const SlantBorder(slant: 10, both: false),
         gradient: LinearGradient(colors: [G.deep(k, .55), const Color(0xFF121730)], stops: const [0, .55]),
       ),
       child: Stack(children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: k)),
-        Padding(padding: const EdgeInsets.fromLTRB(13, 0, 14, 4), child: content),
+        if (multi)
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height),
+            child: Center(heightFactor: 1, child: Padding(padding: const EdgeInsets.fromLTRB(13, 4, 14, 7), child: content)),
+          )
+        else
+          Padding(padding: const EdgeInsets.fromLTRB(13, 0, 14, 4), child: content),
         if (progress != null)
           Positioned(
             left: 5,

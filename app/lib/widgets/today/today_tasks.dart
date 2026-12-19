@@ -718,6 +718,8 @@ class _MissionStrip extends StatelessWidget {
         progress: t.done ? 1 : t.fraction,
         // 19 दिसं 2026 (निदेशक: कार्ड-ऊँचाई कम): 48 → 42dp — सात काम एक नज़र में
         height: 42,
+        // समीक्षा 12 🟠5: लंबे मिशन-शीर्षक (320 पर) "…" से न कटें — ज़रूरत हो तो दूसरी पंक्ति
+        titleLines: 2,
         onTap: t.enabled ? t.onTap : null,
         lead: n == null
             ? Icon(t.icon, size: 18, color: color)

@@ -1,5 +1,7 @@
 // OPrep — भाषा (हिंदी + English)।
 // नियम: ऐप में कोई भी शब्द सीधे code में नहीं; हर शब्द strings_hi.dart / strings_en.dart से key द्वारा।
+import 'package:oprep_style/oprep_style.dart' show isCountOne, singularAfterCount;
+
 import 'strings_en.dart';
 import 'strings_hi.dart';
 
@@ -22,8 +24,13 @@ class S {
   }
 
   /// {n}, {m} जैसे खानों को भरता है
+  /// गिनती `{n}` = 1 हो तो एकवचन (समीक्षा 12): पहले key का `_one` रूप (इसी भाषा में), नहीं तो
+  /// `{n}` के बाद के जाने-पहचाने बहुवचन शब्द एकवचन ("1 time", "1 पूरा पेपर")
   String f(String key, Map<String, Object> args) {
     var out = t(key);
+    if (args.containsKey('n') && isCountOne(args['n'])) {
+      out = map(lang)['${key}_one'] ?? singularAfterCount(out, en: lang == 'en');
+    }
     args.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
     return out;
   }

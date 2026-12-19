@@ -22,7 +22,7 @@ void main() {
   setUpAll(loadFonts);
 
   group('सीढ़ी: स्टेज छूने पर popup', () {
-    testWidgets('खुला स्टेज 1 छूते ही 3 बटन वाला popup — फ़्लैश कार्ड्स / मैचिंग / MCQ', (t) async {
+    testWidgets('खुला स्टेज 1 छूते ही 3 बटन वाला popup — फ़्लैश कार्ड / मैचिंग / MCQ', (t) async {
       phone(t);
       final env = makeEnv(ArcadeGames.vocabBuilder, 'hi');
       await show(t, VbTrackPage(env: env, track: vocabTrack('en.syn')));
@@ -36,14 +36,14 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       final sheet = find.byKey(const ValueKey('mode_sheet'));
       expect(sheet, findsOneWidget);
-      for (final l in ['फ़्लैश कार्ड्स', 'मैचिंग', 'MCQ']) {
+      for (final l in ['फ़्लैश कार्ड', 'मैचिंग', 'MCQ']) {
         expect(find.descendant(of: sheet, matching: find.text(l)), findsOneWidget, reason: l);
       }
       // पुराने नाम कहीं नहीं
       for (final l in ['सीखें', 'अभ्यास', 'परीक्षा']) {
         expect(find.text(l), findsNothing, reason: l);
       }
-      // popup का "फ़्लैश कार्ड्स" → फ़्लैश कार्ड पन्ना
+      // popup का "फ़्लैश कार्ड" → फ़्लैश कार्ड पन्ना
       await t.tap(find.descendant(of: sheet, matching: find.byKey(const ValueKey('mode_learn'))));
       await t.pump();
       await t.pump(const Duration(milliseconds: 600));
