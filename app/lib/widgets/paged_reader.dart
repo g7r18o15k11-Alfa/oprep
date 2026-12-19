@@ -58,7 +58,7 @@ class PagedReader extends StatefulWidget {
     required this.prevLabel,
     this.centerSub = '',
     required this.nextLabel,
-    this.padding = const EdgeInsets.fromLTRB(18, 10, 18, 8),
+    this.padding = const EdgeInsets.fromLTRB(18, 6, 18, 8),
   });
 
   final List<Widget> items;

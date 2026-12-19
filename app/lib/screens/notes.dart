@@ -705,7 +705,7 @@ class NoteSourceToggle extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => onPick(id),
             child: SizedBox(
-              height: 44,
+              height: 40,
               child: Center(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
@@ -744,7 +744,7 @@ class NoteSourceToggle extends StatelessWidget {
 
     return Padding(
       key: const ValueKey('note_src_toggle'),
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 2),
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       child: Row(children: [
         seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk),
         const SizedBox(width: 8),
