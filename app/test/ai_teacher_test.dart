@@ -103,6 +103,28 @@ Map<String, Object?> answer({bool hints = true, bool checked = true, int free = 
   'quota': q(free, paid),
 };
 
+Map<String, Object?> answerEn() => {
+  'doubt_id': 'd_7f3a',
+  'kind': 'answer',
+  'title': 'Percentage',
+  'hints': [],
+  'steps': [
+    {
+      'say': 'First ten percent, that is thirty-six.',
+      'board': ['10% of 360 = 36'],
+    },
+    {
+      'say': 'Add half of it, eighteen.',
+      'board': ['15% = 36 + 18 = 54'],
+    },
+  ],
+  'answer': '54',
+  'answer_say': 'The answer is fifty-four.',
+  'practice': {'q': '15% of 240 = ?', 'say': 'Now you try.', 'ans': 36, 'hint': '10% of 240 = 24'},
+  'src': {'bank': false, 'checked': true, 'bad': []},
+  'quota': q(4),
+};
+
 void _phone(WidgetTester t, double w, {double h = 640, double kb = 0}) {
   addTearDown(t.view.reset);
   t.view.physicalSize = Size(w * 3, h * 3);
@@ -569,11 +591,49 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('English UI: बोर्ड पर "Hindi only"; हिंदी में नहीं', (t) async {
-    final (_, _) = await _open(t, lang: 'en', relay: FakeRelay());
-    expect(find.descendant(of: _k('ait_board'), matching: find.byKey(const ValueKey('hindi_only_tag'))), findsOneWidget);
+  testWidgets('English UI: "Hindi only" तभी जब रिले का जवाब देवनागरी में; अंग्रेज़ी जवाब/जवाब से पहले नहीं; हिंदी UI में कभी नहीं', (t) async {
+    const tag = ValueKey('hindi_only_tag');
+    var r = FakeRelay()..asks.add((200, answer(hints: false)));
+    await _open(t, lang: 'en', relay: r);
+    expect(find.byKey(tag), findsNothing, reason: 'जवाब से पहले चेतावनी की ज़रूरत नहीं');
+    await _ask(t, '360 का 15%?');
+    expect(r.askBodies.single['lang'], 'en');
+    expect(find.descendant(of: _k('ait_board'), matching: find.byKey(tag)), findsOneWidget, reason: 'रिले ने हिंदी लौटाई');
     await teardown(t);
-    final (_, _) = await _open(t, relay: FakeRelay());
+    r = FakeRelay()..asks.add((200, answerEn()));
+    await _open(t, lang: 'en', relay: r);
+    await _ask(t, '15% of 360?');
+    expect(r.askBodies.single['lang'], 'en');
+    expect(find.byKey(tag), findsNothing, reason: 'अंग्रेज़ी जवाब');
+    await teardown(t);
+    r = FakeRelay()..asks.add((200, answer(hints: false)));
+    await _open(t, relay: r);
+    await _ask(t, '360 का 15%?');
+    expect(r.askBodies.single['lang'], 'hi');
+    expect(find.byKey(tag), findsNothing);
+    await teardown(t);
+  });
+
+  testWidgets('follow में भी lang भेजा जाता है', (t) async {
+    final r = FakeRelay()
+      ..asks.add((200, answerEn()))
+      ..asks.add((
+        200,
+        {
+          'doubt_id': 'd_7f3a',
+          'kind': 'follow',
+          'say': 'Sure.',
+          'board': ['360 / 10 = 36'],
+          'quota': q(3),
+        },
+      ));
+    await _open(t, lang: 'en', relay: r);
+    await _ask(t, '15% of 360?');
+    await t.tap(_k('ait_more'));
+    await _pump(t);
+    await _ask(t, 'why?');
+    expect(r.askBodies[1]['follow'], isNotNull);
+    expect(r.askBodies[1]['lang'], 'en');
     expect(find.byKey(const ValueKey('hindi_only_tag')), findsNothing);
     await teardown(t);
   });
