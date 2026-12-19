@@ -1,7 +1,7 @@
 name: oprep
 description: "OPrep — exam preparation app by ALFA Academy."
 publish_to: 'none'
-version: 0.4.0+18
+version: 0.5.0+19
 
 environment:
   sdk: ^3.14.0
