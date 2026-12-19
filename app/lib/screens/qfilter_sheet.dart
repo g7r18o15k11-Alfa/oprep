@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../content/models.dart';
 import '../engine/qfilter.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/topic_picker.dart' show openStudyKind;
+import 'shell.dart' show HomeShellState;
 import 'launchers.dart';
 import 'placement.dart';
 import 'test_runner.dart';
@@ -56,7 +59,8 @@ Future<void> startFiltered(
 Future<void> startMistakes(BuildContext context, String exam) async {
   final st = AppScope.read(context);
   if (st.progress.openMistakes(exam).isEmpty) {
-    toast(context, st.s.t('no_questions'));
+    // पहले सिर्फ़ "प्रश्न नहीं मिले" का toast — टूटा हुआ लगता था। अब साफ़ खाली-पन्ना + "MCQ खेलें"।
+    await showMistakesEmpty(context);
     return;
   }
   await startFiltered(context,
@@ -66,6 +70,47 @@ Future<void> startMistakes(BuildContext context, String exam) async {
       title: st.s.t('mistake_review'),
       mistakes: true,
       n: 30);
+}
+
+/// ग़लती-डायरी खाली: "अभी कोई ग़लती नहीं 🎉" + [MCQ खेलें] (पढ़ाई टैब → चुने टॉपिक का MCQ)
+Future<void> showMistakesEmpty(BuildContext context) {
+  final st = AppScope.read(context);
+  final s = st.s;
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) => SafeArea(
+      child: Padding(
+        key: const ValueKey('mistakes_empty'),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(G.green, .25), border: Border.all(color: G.green, width: 1.5)),
+              child: const Icon(Icons.verified_rounded, color: G.green, size: 36),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(s.t('mk_empty_t'), textAlign: TextAlign.center, maxLines: 2, style: ts(19, w: FontWeight.w800, h: 1.2)),
+          const SizedBox(height: 6),
+          Text(s.t('mk_empty_s'), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(14, c: C.muted, h: 1.35)),
+          const SizedBox(height: 16),
+          GameBtn(
+            key: const ValueKey('mistakes_empty_mcq'),
+            label: s.t('mk_empty_btn'),
+            icon: Icons.play_arrow_rounded,
+            onTap: () {
+              Navigator.pop(c);
+              final ctx = HomeShellState.current?.context ?? navigatorKey.currentContext ?? c;
+              openStudyKind(ctx, 2);
+            },
+          ),
+        ]),
+      ),
+    ),
+  );
 }
 
 Future<QFilter?> showQFilterSheet(BuildContext context, {required String exam, required Future<TypeCounts> counts, QFilter? initial}) =>

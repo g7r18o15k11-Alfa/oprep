@@ -72,11 +72,14 @@ class FakeMusicPort implements MusicPort {
 /// खेल का संगीत: शैली चुनें, intensity (0 शांत · 1 लड़ी · 2 चरम) से परतें, stinger पर duck।
 /// [enabled] = सेटिंग "खेल का संगीत" (बंद = कुछ नहीं बजता)। संगीत सजावट है: कोई गड़बड़ी खेल नहीं रोकती।
 class GameMusic {
-  GameMusic(this.port, {required this.enabled, this.volume = 0.55, Future<List<Uint8List>> Function(MusicStyle s)? renderer})
+  GameMusic(this.port, {required this.enabled, this.volume = 0.8, this.retryDelay = const Duration(milliseconds: 1500), Future<List<Uint8List>> Function(MusicStyle s)? renderer})
       : _render = renderer ?? ((s) => Isolate.run(() => MusicSynth.renderPcm(s)));
   final MusicPort port;
   final bool Function() enabled;
   final double volume;
+
+  /// v0.3.9: wait between tries when the native player answers "busy".
+  final Duration retryDelay;
   final Future<List<Uint8List>> Function(MusicStyle s) _render;
 
   MusicStyle? style;
@@ -86,8 +89,12 @@ class GameMusic {
   int _gen = 0;
 
   /// परतों के gain हर intensity पर
+  ///
+  /// v0.3.9 ROOT-CAUSE FIX (निदेशक: "MCQ में संगीत आता ही नहीं"): the base layer is kick + bass + pad at 45–250 Hz with only
+  /// faint ticks above — a phone speaker reproduces almost none of it, and level 1 needed 3 right in a row (or 70 % of a
+  /// 30 s timer). So in practice the student heard silence. Level 0 now always carries the bell melody (drive) softly.
   static List<double> gainsFor(int level) => switch (level.clamp(0, 2)) {
-        0 => const [1.0, 0.0, 0.0],
+        0 => const [1.0, 0.6, 0.0],
         1 => const [1.0, 1.0, 0.0],
         _ => const [1.0, 1.0, 1.0],
       };
@@ -112,7 +119,15 @@ class GameMusic {
         await port.load(id, layers);
       }
       if (gen != _gen || !enabled()) return;
-      final r = await port.play(id, gainsFor(0), volume);
+      // v0.3.9: native "busy" = AudioManager.isMusicActive — true also while OUR OWN effect/voice (a ding, the guide clip,
+      // TTS) is still sounding when the round starts. Before, one "busy" meant no music for the whole round. Try again a
+      // few times; the student's own song keeps it "busy", so it is still never interrupted.
+      var r = await port.play(id, gainsFor(0), volume);
+      for (var k = 0; r == 'busy' && k < 4; k++) {
+        await Future<void>.delayed(retryDelay);
+        if (gen != _gen || !enabled()) return;
+        r = await port.play(id, gainsFor(0), volume);
+      }
       playing = r == 'ok';
       paused = false;
     } catch (_) {

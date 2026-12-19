@@ -15,6 +15,7 @@ import 'package:oprep/screens/progress.dart';
 import 'package:oprep/screens/record_flow.dart';
 import 'package:oprep/screens/room.dart';
 import 'package:oprep/widgets/common.dart';
+import 'package:oprep/widgets/gfx/game.dart';
 import 'package:oprep/widgets/rec_visuals.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
 
@@ -71,15 +72,15 @@ void main() {
           phone(t, w: w, h: 1700);
           final st = await seeded(t, lang: lang);
           await pumpTab(t, st, const TodayTab());
-          // A: दिन-तारीख़ की सुनहरी पट्टी, "दैनिक लक्ष्य: 4 घंटे", पढ़े · बाकी, कोई शुरू/टाइमर बटन नहीं
-          expect(find.byKey(const ValueKey('study_today_date')), findsOneWidget);
-          expect(find.text(st.s.f('t8_daily_goal', {'t': hmLong(st, 4 * 3600)})), findsOneWidget);
+          // A (गेम-रूप, 19 दिसं 2026): पतला डिब्बा — "आज की पढ़ाई" + "पढ़े / 4 घं" एक पंक्ति, तिरछी HUD-पट्टी; कोई शुरू/टाइमर बटन नहीं
           expect(find.byKey(const ValueKey('study_today_line')), findsOneWidget);
+          expect(find.text('${hmShort(st, st.tracker.todaySeconds)} / ${hmShort(st, 4 * 3600)}'), findsOneWidget);
+          expect(find.byKey(const ValueKey('study_today_bar')), findsOneWidget);
           expect(find.text(st.s.t('td_open_room')), findsNothing);
           // B: हर काम एक क्रमांक, सब दिखते, कोई तह नहीं
           final items = st.mission();
           for (var i = 0; i < items.length; i++) {
-            expect(find.descendant(of: find.byKey(const ValueKey('mission_list')), matching: find.byWidgetPredicate((x) => x is GoldNumeral && x.n == i + 1)), findsOneWidget);
+            expect(find.descendant(of: find.byKey(const ValueKey('mission_list')), matching: find.byKey(ValueKey('home_mnum_${i + 1}'))), findsOneWidget);
             expect(find.byKey(ValueKey('mission_bar_${items[i].id}')), findsOneWidget);
           }
           expect(find.byKey(const ValueKey('home_more')), findsNothing);
@@ -97,8 +98,8 @@ void main() {
       st.progress.doneByDay.clear();
       await pumpTab(t, st, const TodayTab());
       final ol = st.mission().firstWhere((m) => m.id == 'ol');
-      final bar = t.widget<TaskProgressBar>(find.byKey(const ValueKey('mission_bar_ol')));
-      expect(bar.value, closeTo(ol.progress / ol.target, 1e-9));
+      final bar = t.widget<GameStrip>(find.byKey(const ValueKey('mission_bar_ol')));
+      expect(bar.progress, closeTo(ol.progress / ol.target, 1e-9));
       expect(hmLong(st, 8 * 60), '8 मिनट');
       expect(hmLong(st, 3 * 3600 + 51 * 60), '3 घंटे 51 मिनट');
       await teardown(t);
@@ -114,7 +115,7 @@ void main() {
       expect(st.progress.noteRead(st.exam, want!.id), isFalse);
       await pumpTab(t, st, const TodayTab());
       await t.ensureVisible(find.byKey(const ValueKey('mission_notes')));
-      await t.tap(find.descendant(of: find.byKey(const ValueKey('mission_notes')), matching: find.byType(InkWell)).first);
+      await t.tap(find.byKey(const ValueKey('mission_notes')));
       for (var i = 0; i < 3; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
         await settle(t);
@@ -139,7 +140,8 @@ void main() {
           await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
           await settle(t);
         }
-        expect(find.descendant(of: find.byKey(const ValueKey('notes_gold_bar')), matching: find.text(st.s.t('t8_notes_title'))), findsOneWidget);
+        // चरण A: सुनहरी शीर्षक-पट्टी की जगह एक-पंक्ति पट्टी (घड़ी · फ़ॉन्ट · A− A+ · थीम · रोशनी)
+        expect(find.descendant(of: find.byKey(const ValueKey('notes_gold_bar')), matching: find.byKey(const ValueKey('reader_clock'))), findsOneWidget);
         expect(find.byKey(const ValueKey('read_smaller')), findsOneWidget);
         expect(find.byKey(const ValueKey('read_bigger')), findsOneWidget);
         final justified = t.widgetList<RichText>(find.byType(RichText)).where((r) => r.textAlign == TextAlign.justify);

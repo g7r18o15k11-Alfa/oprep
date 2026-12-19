@@ -39,6 +39,7 @@ class AttentionItem {
     this.priority = 0,
     this.accent = C.green,
     this.closeTooltip,
+    this.content,
   }) : order = _seq++;
   static int _seq = 0;
 
@@ -65,6 +66,10 @@ class AttentionItem {
 
   /// जोड़ने का क्रम (बराबर priority में नया पहले)
   final int order;
+
+  /// अपना पूरा रूप (जैसे गेम-रूप वाला वैकेंसी कार्ड) — दिया हो तो सामान्य Glass-रूप की जगह यही दिखता है।
+  /// [close] को 'primary' / 'secondary' / 'link' / 'close' देकर बंद करें (वही callbacks चलते हैं)।
+  final Widget Function(BuildContext context, void Function(String result) close)? content;
 }
 
 /// popups की कतार (पूरे ऐप में एक)
@@ -236,6 +241,20 @@ class _AttentionPopupState extends State<AttentionPopup> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    if (it.content != null) {
+      return SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Material(
+              key: ValueKey('attn_${it.id}'),
+              type: MaterialType.transparency,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: SingleChildScrollView(child: it.content!(context, _close))),
+            ),
+          ),
+        ),
+      );
+    }
     final left = it.remainingMs?.call();
     final secs = left == null ? 0 : (left / 1000).ceil().clamp(0, 99999);
     return SafeArea(

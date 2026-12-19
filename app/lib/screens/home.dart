@@ -7,6 +7,7 @@ import '../engine/qfilter.dart';
 import '../integrations.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import '../widgets/photo_avatar.dart';
 import '../widgets/sensitive.dart';
 import '../widgets/voice_button.dart';
@@ -57,12 +58,7 @@ class _TodayTabState extends State<TodayTab> {
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
         if (st.cloud.signedIn) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
         const StudyTodayBox(),
-        TodayMission(
-          exam: exam,
-          items: items,
-          available: st.examAvailable(exam),
-          fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null,
-        ),
+        TodayMission(exam: exam, items: items, available: st.examAvailable(exam), fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null),
       ],
     );
   }
@@ -82,10 +78,13 @@ Future<void> pickExam(BuildContext context) async {
     showDragHandle: true,
     isScrollControlled: true,
     backgroundColor: const Color(0xFF121722),
-    builder: (c) => ExamSwitchSheet(onDone: (msg) {
-      Navigator.pop(c);
-      if (msg != null && context.mounted) toast(context, msg);
-    }, st: st),
+    builder: (c) => ExamSwitchSheet(
+      onDone: (msg) {
+        Navigator.pop(c);
+        if (msg != null && context.mounted) toast(context, msg);
+      },
+      st: st,
+    ),
   );
 }
 
@@ -108,52 +107,78 @@ class ExamSwitchSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = st.s;
-    final ids = [for (final e in st.exams) if (appExams.contains(e.id)) e.id];
-    final mine = [for (final e in st.profile.exams) if (ids.contains(e)) e];
-    final others = [for (final e in ids) if (!mine.contains(e)) e];
+    final ids = [
+      for (final e in st.exams)
+        if (appExams.contains(e.id)) e.id,
+    ];
+    final mine = [
+      for (final e in st.profile.exams)
+        if (ids.contains(e)) e,
+    ];
+    final others = [
+      for (final e in ids)
+        if (!mine.contains(e)) e,
+    ];
     Widget row(String e) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: RadioRow(
-            key: ValueKey('exam_pick_$e'),
-            title: st.examName(e),
-            sub: s.t('exam_${e}_sub'),
-            selected: e == st.exam,
-            color: C.gold,
-            trailing: e == st.exam
-                ? const Icon(Icons.check_circle_rounded, color: C.gold)
-                : mine.contains(e)
-                    ? null
-                    : const Icon(Icons.add_circle_outline_rounded, color: C.muted),
-            onTap: () => _choose(e),
-          ),
-        );
+      padding: const EdgeInsets.only(bottom: 8),
+      child: RadioRow(
+        key: ValueKey('exam_pick_$e'),
+        title: st.examName(e),
+        sub: s.t('exam_${e}_sub'),
+        selected: e == st.exam,
+        color: C.gold,
+        trailing: e == st.exam
+            ? const Icon(Icons.check_circle_rounded, color: C.gold)
+            : mine.contains(e)
+            ? null
+            : const Icon(Icons.add_circle_outline_rounded, color: C.muted),
+        onTap: () => _choose(e),
+      ),
+    );
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .85),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.t('exam_sheet_title'), style: ts(19, w: FontWeight.w800, c: C.gold)),
-            const SizedBox(height: 4),
-            Text(s.t('exam_sheet_note'), key: const ValueKey('exam_sheet_note'), style: small),
-            const SizedBox(height: 12),
-            for (final e in mine) row(e),
-            if (others.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(s.t('exam_add_more'), key: const ValueKey('exam_add_more'), style: ts(15, w: FontWeight.w800, c: C.text)),
-              const SizedBox(height: 2),
-              Text(s.t('exam_add_more_sub'), style: small),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                s.t('exam_sheet_title'),
+                style: ts(19, w: FontWeight.w800, c: C.gold),
+              ),
+              const SizedBox(height: 4),
+              Text(s.t('exam_sheet_note'), key: const ValueKey('exam_sheet_note'), style: small),
+              const SizedBox(height: 12),
+              for (final e in mine) row(e),
+              if (others.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  s.t('exam_add_more'),
+                  key: const ValueKey('exam_add_more'),
+                  style: ts(15, w: FontWeight.w800, c: C.text),
+                ),
+                const SizedBox(height: 2),
+                Text(s.t('exam_add_more_sub'), style: small),
+                const SizedBox(height: 8),
+                for (final e in others) row(e),
+              ],
+              // v0.4.0: सारी परीक्षाएँ (मास्टर बैंक) — SSC, रेलवे, UP, रक्षा, PSC …
               const SizedBox(height: 8),
-              for (final e in others) row(e),
+              TonalBtn(
+                st.s.t('mb_all_exams_btn'),
+                key: const ValueKey('exam_sheet_all'),
+                color: C.gold,
+                icon: Icons.account_tree_rounded,
+                onPressed: () {
+                  final nav = Navigator.of(context);
+                  onDone(null);
+                  nav.push(page(const MasterExamPicker()));
+                },
+              ),
             ],
-            // v0.4.0: सारी परीक्षाएँ (मास्टर बैंक) — SSC, रेलवे, UP, रक्षा, PSC …
-            const SizedBox(height: 8),
-            TonalBtn(st.s.t('mb_all_exams_btn'), key: const ValueKey('exam_sheet_all'), color: C.gold, icon: Icons.account_tree_rounded, onPressed: () {
-              final nav = Navigator.of(context);
-              onDone(null);
-              nav.push(page(const MasterExamPicker()));
-            }),
-          ]),
+          ),
         ),
       ),
     );
@@ -182,8 +207,15 @@ class LangPill extends StatelessWidget {
                 width: 40,
                 height: 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFF151C2A), shape: BoxShape.circle, border: Border.all(color: C.line)),
-                child: Text(st.lang == 'hi' ? 'हिं' : 'EN', style: ts(14, w: FontWeight.w800, c: C.text, h: 1.1)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF151C2A),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: C.line),
+                ),
+                child: Text(
+                  st.lang == 'hi' ? 'हिं' : 'EN',
+                  style: ts(14, w: FontWeight.w800, c: C.text, h: 1.1),
+                ),
               ),
             ),
           ),
@@ -193,8 +225,120 @@ class LangPill extends StatelessWidget {
   }
 }
 
-/// हेडर — सुनहरा पैनल, एक पंक्ति: ☰ · अवतार (→ प्रोफ़ाइल) · नाम · @username · सिक्के (→ "सिक्के कहाँ लगाएँ") · हिं/EN।
-/// लेवल, लगातार दिन, "अगले लेवल तक" मेरी प्रगति में; परीक्षा-बिल्ला पढ़ाई टैब और मेनू में।
+/// ऐप-भाषा का सुनहरा तिरछा ड्रॉपडाउन chip — "भाषा: हिंदी ▾" / "Language: English ▾"; दबाने पर छोटा मेनू
+/// (हिंदी / English)। सेटिंग जैसा ही सहेजता है। हेडर (आज) और हर टैब का हेडर इसे इस्तेमाल कर सकते हैं।
+class LangDropChip extends StatelessWidget {
+  const LangDropChip({super.key, this.compact = false});
+
+  /// तंग जगह: केवल "हिं ▾" / "EN ▾"
+  final bool compact;
+
+  static Future<void> pick(BuildContext context) async {
+    final st = AppScope.read(context);
+    final box = context.findRenderObject() as RenderBox?;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    RelativeRect? pos;
+    if (box != null && overlay != null && box.hasSize) {
+      final tl = box.localToGlobal(Offset(0, box.size.height), ancestor: overlay);
+      final br = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
+      pos = RelativeRect.fromRect(Rect.fromPoints(tl, br), Offset.zero & overlay.size);
+    }
+    PopupMenuItem<String> item(String code, String label) => PopupMenuItem<String>(
+      key: ValueKey('lang_opt_$code'),
+      value: code,
+      height: 44,
+      child: Row(
+        children: [
+          Icon(st.lang == code ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 18, color: G.gold2),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+    final v = await showMenu<String>(
+      context: context,
+      position: pos ?? const RelativeRect.fromLTRB(1000, 80, 8, 0),
+      color: G.s1,
+      shape: const ChamferShape(cut: 8, side: BorderSide(color: G.gold2, width: 1.2)),
+      items: [item('hi', 'हिंदी'), item('en', 'English')],
+    );
+    if (v != null && v != st.lang) st.setLang(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final hi = st.lang == 'hi';
+    final label = compact ? (hi ? 'हिं' : 'EN') : st.s.t('ga_lang_chip');
+    const shape = SlantBorder(slant: 6);
+    return Semantics(
+      button: true,
+      label: 'भाषा बदलें / Change language',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('lang_chip'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => pick(context),
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: ShapeDecoration(
+                shape: shape,
+                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+                shadows: [
+                  BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 8),
+                  const BoxShadow(color: G.goldLip, offset: Offset(0, 2)),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.onGold, height: 1.1),
+                  ),
+                  const Icon(Icons.arrow_drop_down_rounded, size: 18, color: G.onGold),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// षट्कोण आकार (अवतार का सुनहरा फ़्रेम)
+class HexClipper extends CustomClipper<Path> {
+  const HexClipper();
+  @override
+  Path getClip(Size s) {
+    final w = s.width, h = s.height;
+    return Path()
+      ..moveTo(w * .5, 0)
+      ..lineTo(w, h * .25)
+      ..lineTo(w, h * .75)
+      ..lineTo(w * .5, h)
+      ..lineTo(0, h * .75)
+      ..lineTo(0, h * .25)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(HexClipper old) => false;
+}
+
+/// हेडर (गेम-रूप, निदेशक 19 दिसं 2026 — mockup ①): पतला प्लेयर-कार्ड, एक पंक्ति: ☰ (चमकता) · षट्कोण सुनहरे फ़्रेम में
+/// बड़ा अवतार + "LV n" · चमकता नाम + "ID · @username" सुनहरी पट्टी · सिक्के (लगातार चमक → "सिक्के कहाँ लगाएँ")।
+/// नीचे पतली पंक्ति (दाएँ): 🔥 लगातार दिन · 🔔 · "भाषा: हिंदी ▾"। फिर सुनहरी रेखा।
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
   @override
@@ -203,73 +347,181 @@ class HomeHeader extends StatelessWidget {
     final s = st.s;
     final narrow = MediaQuery.sizeOf(context).width < 350;
     final user = st.cloud.signedIn ? st.cloud.username : null;
-    return GoldPanel(
-      key: const ValueKey('home_header'),
-      child: Row(children: [
-        // ☰ और उसके नीचे 🔊 (आवाज़ से मार्गदर्शन) — नाम की चौड़ाई न घटे (320 dp पर भी पूरा नाम)
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          MenuButton(onTap: () => HomeShell.openMenu(context), tooltip: s.t('menu')),
-          const VoiceReplayButton('today', size: 28, minWidth: 48, minHeight: 32),
-        ]),
-        Semantics(
-          button: true,
-          label: s.t('my_profile'),
-          child: InkWell(
-            key: const ValueKey('home_avatar'),
-            customBorder: const CircleBorder(),
-            onTap: () => openProfile(context),
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 2)),
-              // v0.3.7: अपनी फ़ोटो (हो तो) — सिर्फ़ ख़ुद को और आपसी दोस्तों को दिखती है
-              child: ClipOval(
-                  child: MyPhotoOr(
-                      size: narrow ? 36 : 40, fallback: Integrations.avatar(level: st.coins.levelIndex, size: narrow ? 36 : 40, equipped: st.coins.equippedSet))),
-            ),
+    final av = narrow ? 46.0 : 50.0;
+    final name = st.profile.name.isEmpty ? 'OPrep' : st.profile.name;
+    final streak = st.streak;
+    final avatar = Semantics(
+      button: true,
+      label: s.t('my_profile'),
+      child: GestureDetector(
+        key: const ValueKey('home_avatar'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openProfile(context),
+        child: SizedBox(
+          width: av + 4,
+          height: av + 8,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              ClipPath(
+                clipper: const HexClipper(),
+                child: Container(
+                  width: av,
+                  height: av,
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
+                  ),
+                  child: ClipPath(
+                    clipper: const HexClipper(),
+                    child: ColoredBox(
+                      color: G.s1,
+                      // v0.3.7: अपनी फ़ोटो (हो तो) — सिर्फ़ ख़ुद को और आपसी दोस्तों को दिखती है
+                      child: MyPhotoOr(
+                        size: av - 5,
+                        fallback: Integrations.avatar(level: st.coins.levelIndex, size: av - 5, equipped: st.coins.equippedSet),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(bottom: 0, left: 0, child: GoldTag(s.f('ga_lv', {'n': st.coins.levelIndex + 1}), size: 9.5)),
+            ],
           ),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => openProfile(context),
-            // नाम · @username (निदेशक) — जगह कम हो तो दूसरी पंक्ति में
-            // v0.3.7 (निदेशक): पहली पंक्ति पूरा नाम (एक पंक्ति, …), दूसरी पंक्ति @username अलग रंग में
-            child: Sensitive(
-              child: Column(key: const ValueKey('home_name'), crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                // पूरा नाम पढ़ा जाए: जगह कम हो तो अक्षर थोड़े छोटे (18 → 12.5), फिर भी न आए तो "…"
-                LayoutBuilder(builder: (context, box) {
-                  final name = st.profile.name.isEmpty ? 'OPrep' : st.profile.name;
-                  var size = narrow ? 16.5 : 18.0;
-                  while (size > 12.5) {
+      ),
+    );
+    final nameCol = Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openProfile(context),
+        child: Sensitive(
+          child: Column(
+            key: const ValueKey('home_name'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // पूरा नाम पढ़ा जाए: जगह कम हो तो अक्षर थोड़े छोटे (20 → 13), फिर भी न आए तो "…"
+              LayoutBuilder(
+                builder: (context, box) {
+                  var size = narrow ? 18.0 : 20.0;
+                  while (size > 13) {
                     final tp = TextPainter(
-                        text: TextSpan(text: name, style: DefaultTextStyle.of(context).style.merge(ts(size, w: FontWeight.w800, h: 1.15))),
-                        textDirection: TextDirection.ltr,
-                        textScaler: MediaQuery.textScalerOf(context),
-                        maxLines: 1)
-                      ..layout();
+                      text: TextSpan(
+                        text: name,
+                        style: DefaultTextStyle.of(context).style.merge(ts(size, w: FontWeight.w800, h: 1.15)),
+                      ),
+                      textDirection: TextDirection.ltr,
+                      textScaler: MediaQuery.textScalerOf(context),
+                      maxLines: 1,
+                    )..layout();
                     if (tp.width <= box.maxWidth) break;
                     size -= .5;
                   }
-                  return Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(size, w: FontWeight.w800, c: C.gold, h: 1.15));
-                }),
-                if (user != null && user.isNotEmpty)
-                  Text('@$user', key: const ValueKey('home_username'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13.5, w: FontWeight.w700, c: C.ol, h: 1.2)),
-              ]),
+                  return ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: (r) => const LinearGradient(colors: [Colors.white, G.gold1, G.gold2], stops: [0, .55, 1]).createShader(r),
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(size, w: FontWeight.w800, c: Colors.white, h: 1.15),
+                    ),
+                  );
+                },
+              ),
+              if (user != null && user.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Container(
+                  key: const ValueKey('home_username'),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
+                  decoration: const ShapeDecoration(
+                    shape: SlantBorder(slant: 5),
+                    gradient: LinearGradient(colors: [G.gold1, G.gold2]),
+                  ),
+                  child: Text(
+                    s.f('ga_id', {'u': '@$user'}),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11, color: G.onGold, height: 1.25),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    final coins = Semantics(
+      label: s.t('coin_hub_title'),
+      child: CoinShine(key: coinChipKey, text: compactCoins(st.coins.balance, st.lang), onTap: CoinChip.openHub == null ? null : () => CoinChip.openHub!(context)),
+    );
+    return Column(
+      key: const ValueKey('home_header'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GameCard(
+          pad: const EdgeInsets.fromLTRB(4, 3, 8, 3),
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: [
+                MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context)),
+                const SizedBox(width: 6),
+                avatar,
+                const SizedBox(width: 8),
+                nameCol,
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: narrow ? 92 : 112),
+                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: coins),
+                ),
+              ],
             ),
           ),
         ),
-        const SizedBox(width: 4),
-        // v0.3.7: नाम को जगह — ऊपर घंटी + हिं/EN, नीचे सिक्के
-        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [NotifyBell(size: narrow ? 34 : 38), const LangPill()]),
-          // बड़ा बटुआ भी नाम न दबाए: घंटी + हिं/EN जितनी चौड़ाई में (ज़रूरत हो तो छोटा)
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: (narrow ? 34 : 38) + 48),
-            child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: CoinChip.wallet(st.coins.balance, key: coinChipKey)),
+        // पतली दूसरी पंक्ति (दाएँ): 🔊 · 🔥 · 🔔 · भाषा
+        SizedBox(
+          height: 44,
+          child: Row(
+            children: [
+              const VoiceReplayButton('today', size: 26, minWidth: 40, minHeight: 40),
+              const Spacer(),
+              Flexible(
+                flex: 20,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (streak > 0) ...[
+                        Container(
+                          key: const ValueKey('home_streak'),
+                          height: 28,
+                          padding: const EdgeInsets.symmetric(horizontal: 9),
+                          decoration: ShapeDecoration(
+                            shape: const SlantBorder(slant: 6, side: BorderSide(color: G.orange, width: 1.2)),
+                            gradient: LinearGradient(colors: [G.deep(G.orange, .5), G.s1]),
+                          ),
+                          child: StreakFlame(streak: streak, studiedToday: st.tracker.todaySeconds > 0, evening: st.now.hour >= 18),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      const NotifyBell(size: 34),
+                      const SizedBox(width: 2),
+                      const LangDropChip(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-      ]),
+        ),
+        const GoldDivider(margin: EdgeInsets.fromLTRB(4, 0, 4, 4)),
+      ],
     );
   }
 }
@@ -321,20 +573,26 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
     return Semantics(
       label: s.f('streak_days', {'n': widget.streak}),
       excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        AnimatedBuilder(
-          animation: _c,
-          builder: (context, child) {
-            final v = Curves.easeInOut.transform(_c.value);
-            return Transform.rotate(
-              angle: _nudge ? (v - .5) * .2 : 0,
-              child: Transform.scale(scale: 1 + .05 * v, child: child),
-            );
-          },
-          child: const Icon(Icons.local_fire_department_rounded, color: C.physical, size: 18),
-        ),
-        Text(' ${s.f('n_days', {'n': widget.streak})}', style: ts(13, w: FontWeight.w700, c: C.text)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedBuilder(
+            animation: _c,
+            builder: (context, child) {
+              final v = Curves.easeInOut.transform(_c.value);
+              return Transform.rotate(
+                angle: _nudge ? (v - .5) * .2 : 0,
+                child: Transform.scale(scale: 1 + .05 * v, child: child),
+              );
+            },
+            child: const Icon(Icons.local_fire_department_rounded, color: C.physical, size: 18),
+          ),
+          Text(
+            ' ${s.f('n_days', {'n': widget.streak})}',
+            style: ts(13, w: FontWeight.w700, c: C.text),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -367,16 +625,16 @@ class StudyBar extends StatelessWidget {
 
 /// मिशन के हर काम का आइकन, रंग, क्रिया
 (IconData, Color) missionLook(String id) => switch (id) {
-      'notes' => (Icons.menu_book_rounded, C.notes),
-      'ol' => (Icons.bolt_rounded, C.ol),
-      'quiz' => (Icons.quiz_rounded, C.mcq),
-      'paper' => (Icons.description_rounded, C.mock),
-      'room' => (Icons.timer_rounded, C.ol),
-      'arcade' => (Icons.sports_esports_rounded, C.games),
-      'ess' => (Icons.inventory_2_rounded, C.kit),
-      'ca' => (Icons.newspaper_rounded, C.ca),
-      _ => (Icons.directions_run_rounded, C.physical),
-    };
+  'notes' => (Icons.menu_book_rounded, C.notes),
+  'ol' => (Icons.bolt_rounded, C.ol),
+  'quiz' => (Icons.quiz_rounded, C.mcq),
+  'paper' => (Icons.description_rounded, C.mock),
+  'room' => (Icons.timer_rounded, C.ol),
+  'arcade' => (Icons.sports_esports_rounded, C.games),
+  'ess' => (Icons.inventory_2_rounded, C.kit),
+  'ca' => (Icons.newspaper_rounded, C.ca),
+  _ => (Icons.directions_run_rounded, C.physical),
+};
 
 /// "अगले स्तर पर चलें?" — 7 दिन ≥85% के बाद; कभी अपने-आप नहीं बदलता
 class LevelUpCard extends StatelessWidget {
@@ -388,21 +646,32 @@ class LevelUpCard extends StatelessWidget {
     final next = StudentLevel.values[st.level.index + 1];
     return Glass(
       accent: levelColor(next),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(levelIcon(next), color: levelColor(next)),
-          const SizedBox(width: 10),
-          Expanded(child: Text(s.t('lvup_t'), style: h3)),
-        ]),
-        const SizedBox(height: 4),
-        Text(s.f('lvup_s', {'l': s.t('lv_${st.level.name}_short'), 'n': s.t('lv_${next.name}_short')}), style: small),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: PrimaryButton(label: s.t('lvup_later'), outline: true, compact: true, onPressed: st.dismissLevelPrompt)),
-          const SizedBox(width: 10),
-          Expanded(child: PrimaryButton(label: s.f('lvup_yes', {'l': s.t('lv_${next.name}_short')}), compact: true, onPressed: () => st.setLevel(next))),
-        ]),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(levelIcon(next), color: levelColor(next)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(s.t('lvup_t'), style: h3)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(s.f('lvup_s', {'l': s.t('lv_${st.level.name}_short'), 'n': s.t('lv_${next.name}_short')}), style: small),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: PrimaryButton(label: s.t('lvup_later'), outline: true, compact: true, onPressed: st.dismissLevelPrompt),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PrimaryButton(label: s.f('lvup_yes', {'l': s.t('lv_${next.name}_short')}), compact: true, onPressed: () => st.setLevel(next)),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -414,46 +683,51 @@ class CampusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     Widget fee(String label, String amount) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
-            child: Column(children: [
-              Text(amount, style: numStyle(17, color: C.gold)),
-              const SizedBox(height: 2),
-              Text(label, style: tiny, textAlign: TextAlign.center),
-            ]),
-          ),
-        );
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: C.card2,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: C.line),
+        ),
+        child: Column(
+          children: [
+            Text(amount, style: numStyle(17, color: C.gold)),
+            const SizedBox(height: 2),
+            Text(label, style: tiny, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
     return Glass(
       accent: C.goldDeep,
       onTap: () => Navigator.push(context, page(const AboutScreen())),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.location_on_rounded, color: C.gold),
-          const SizedBox(width: 8),
-          Expanded(child: Text(s.t('campus_t'), style: h3)),
-        ]),
-        const SizedBox(height: 4),
-        Text(s.t('campus_s'), style: small),
-        const SizedBox(height: 12),
-        Row(children: [
-          fee(s.t('fee_written'), '₹1,000'),
-          const SizedBox(width: 8),
-          fee(s.t('fee_physical'), '₹1,000'),
-          const SizedBox(width: 8),
-          fee(s.t('fee_combined'), '₹1,200'),
-        ]),
-        const SizedBox(height: 6),
-        Text(s.t('fee_per_month'), style: tiny),
-        const SizedBox(height: 12),
-        PrimaryButton(
-          outline: true,
-          color: C.jobs,
-          icon: Icons.chat_rounded,
-          label: s.t('campus_whatsapp'),
-          onPressed: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.t('wa_prefill'))}'),
-        ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.location_on_rounded, color: C.gold),
+              const SizedBox(width: 8),
+              Expanded(child: Text(s.t('campus_t'), style: h3)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(s.t('campus_s'), style: small),
+          const SizedBox(height: 12),
+          Row(children: [fee(s.t('fee_written'), '₹1,000'), const SizedBox(width: 8), fee(s.t('fee_physical'), '₹1,000'), const SizedBox(width: 8), fee(s.t('fee_combined'), '₹1,200')]),
+          const SizedBox(height: 6),
+          Text(s.t('fee_per_month'), style: tiny),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            outline: true,
+            color: C.jobs,
+            icon: Icons.chat_rounded,
+            label: s.t('campus_whatsapp'),
+            onPressed: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.t('wa_prefill'))}'),
+          ),
+        ],
+      ),
     );
   }
 }

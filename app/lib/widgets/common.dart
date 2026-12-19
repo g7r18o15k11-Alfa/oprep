@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../core/theme.dart';
+import 'gfx/game.dart' show SlantBorder;
 import 'gfx/gfx.dart';
 
 export '../core/theme.dart';
@@ -412,7 +413,10 @@ String fmtNum(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toS
 
 /// v0.3.2: पढ़ने वाले पन्नों के ऊपर "A−" / "A+" (सीमा पर बंद; बदलते ही छोटा संदेश "अक्षर का नाप: 15")
 class ReadSizeButtons extends StatelessWidget {
-  const ReadSizeButtons({super.key});
+  const ReadSizeButtons({super.key, this.compact = false});
+
+  /// चरण A: नोट्स-पाठक की एक-पंक्ति पट्टी में पतले (34dp, तिरछे) बटन
+  final bool compact;
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
@@ -422,6 +426,43 @@ class ReadSizeButtons extends StatelessWidget {
         final v = ReadSize.steps[st.readSize];
         toast(context, s.f('read_size_now', {'n': v == v.roundToDouble() ? v.toInt() : v}));
       }
+    }
+
+    if (compact) {
+      Widget cb(String label, String tip, bool on, int d, Key key) => Tooltip(
+            message: tip,
+            child: Semantics(
+              button: true,
+              enabled: on,
+              label: tip,
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: key,
+                behavior: HitTestBehavior.opaque,
+                onTap: on ? () => step(d) : null,
+                child: SizedBox(
+                  width: 34,
+                  height: 44,
+                  child: Center(
+                    child: Container(
+                      width: 32,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(
+                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Color(0xFF3A4677) : C.faint, width: 1.2)),
+                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), Color(0xFF1A2140)]),
+                      ),
+                      child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontSize: d < 0 ? 12.5 : 14, fontWeight: FontWeight.w800, color: on ? Colors.white : C.faint, height: 1)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        cb('A−', s.t('read_smaller'), ReadSize.canSmaller(st.readSize), -1, const ValueKey('read_smaller')),
+        cb('A+', s.t('read_bigger'), ReadSize.canBigger(st.readSize), 1, const ValueKey('read_bigger')),
+      ]);
     }
 
     // v0.3.8 (निदेशक): दो अलग, साफ़ बटन — गहरा भराव + किनारा (सुनहरी पट्टी पर भी साफ़ दिखें)

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorAvatar;
 
@@ -62,7 +63,12 @@ class DrillPlayConfig {
     this.play,
     this.musicStyle,
     this.fixedSeconds,
+    this.streakCoins,
   });
+
+  /// v0.3.9: coins the host pays for the n-th right answer in a row — shown on the 5/10-streak banner ("बोनस +10 ₵").
+  /// null = the banner shows the game's streak points.
+  final int Function(int streak)? streakCoins;
 
   /// v0.3.8 (निदेशक): हर प्रश्न का तय समय (MCQ-अभ्यास = 30 s) — परीक्षा-गति/रफ़्तार-स्तर नहीं। null = पुराना नियम।
   final double? fixedSeconds;
@@ -200,6 +206,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   String? _banner;
   String? _praise;
   int _bannerTier = 0;
+
+  /// v0.3.9: 0 none · 1 "🔥 5 STREAK!" · 2 "⚡ 10 STREAK!" (big banner + voice; 10 adds confetti)
+  int _big = 0;
+  String _bigSub = '';
+  int _confetti = 0;
+
+  /// v0.3.9: bumps on every judged answer — a late timer of an old answer never advances a newer one
+  int _seq = 0;
   int _wrongShake = 0;
   StageOutcome _stage = StageOutcome.stay;
   bool _levelUp = false;
@@ -247,7 +261,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   late final AnimationController _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   /// v0.3.8 (निदेशक): MCQ के पीछे हल्की चलती पृष्ठभूमि (हल्के-इफ़ेक्ट / कम-हलचल में स्थिर)
-  late final AnimationController _bg = AnimationController(vsync: this, duration: const Duration(seconds: 16));
+  late final AnimationController _bg = AnimationController(vsync: this, duration: const Duration(seconds: 12));
   late final FxController _fxc = FxController(lite: env.hooks.liteEffects);
   final _stackKey = GlobalKey();
 
@@ -665,8 +679,17 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   void _reward(DrillAnswer a, Offset? at) {
     final tier = DrillRules.effectTier(a.streak);
-    env.thump(tier, milestone: a.milestone);
+    final seq = ++_seq;
+    // v0.3.9 (निदेशक): सही = चमकीली "डिंग", हर लगातार सही पर एक सुर ऊँची (+7 तक); पड़ाव पर ऊपर से बड़ी धुन
+    _ding(a.streak, a.milestone);
     if (DrillRules.claps(a.streak)) env.sfx(Sfx.clap);
+    _big = a.streak == 10 ? 2 : (a.streak == 5 ? 1 : 0);
+    if (_big > 0) {
+      final coins = cfg.streakCoins?.call(a.streak) ?? 0;
+      final b = coins > 0 ? '$coins ${env.s.t('ff.coinUnit')}' : '${a.bonus} ${env.s.t('ff.ptUnit')}';
+      _bigSub = env.s.f(_big == 2 ? 'ff.big10Sub' : 'ff.big5Sub', {'b': b});
+      if (_big == 2) _confetti++;
+    }
     if (_wave) env.sfx(Sfx.orb);
     if (_rocket) {
       env.sfx(Sfx.boost);
@@ -681,8 +704,15 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _banner = a.streak >= 2 ? env.s.f('ff.streak', {'n': a.streak, 'b': a.bonus}) : null;
     _bannerTier = tier;
     _fx.forward(from: 0);
-    final waits = <Future<void>>[Future<void>.delayed(FeelTimings.nextAfterCorrect)];
     final it = _it!;
+    // v0.3.9: व्याख्या हो तो हरे डिब्बे में पढ़ने का समय; 5/10 की लड़ी पर बैनर + आवाज़ का समय ("अगला सवाल ▶" से तुरंत आगे)
+    final hasWhy = (it.explanation ?? '').trim().isNotEmpty;
+    final wait = _big == 2 ? 2200 : (_big == 1 ? 1600 : (hasWhy ? 1900 : FeelTimings.nextAfterCorrect.inMilliseconds));
+    final waits = <Future<void>>[Future<void>.delayed(Duration(milliseconds: wait))];
+    if (_big > 0) {
+      final line = env.s.t(_big == 2 ? 'ff.big10Say' : 'ff.big5Say');
+      waits.add(env.say(line, speechLang(env.lang)).timeout(const Duration(seconds: 4), onTimeout: () {}));
+    }
     if (cfg.speakOnCorrect && it.speak != null && env.hooks.speak != null && env.soundOn) {
       waits.add(
         () async {
@@ -693,12 +723,36 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       );
     }
     Future.wait(waits).then((_) {
-      if (!mounted || _phase != _Phase.right) return;
+      if (!mounted || _phase != _Phase.right || seq != _seq) return;
       _goNext();
     });
   }
 
+  /// v0.3.9: right-answer sound — bright ding, +1 semitone per answer in a row (cap +7); milestone adds the big jingle
+  /// a moment later (effects no longer take audio focus, so both are heard). Heavy haptic on milestones.
+  void _ding(int streak, bool milestone) {
+    if (env.soundOn) env.hooks.music?.duck(450);
+    env.sfx(dingFor(streak));
+    if (milestone) {
+      Future<void>.delayed(const Duration(milliseconds: 170), () {
+        if (mounted) env.sfx(Sfx.jingleBig);
+      });
+    }
+    if (env.haptics) milestone ? HapticFeedback.heavyImpact() : HapticFeedback.mediumImpact();
+  }
+
+  /// v0.3.9: "अगला सवाल ▶" — व्याख्या पढ़ ली, तुरंत आगे
+  void _nextNow() {
+    if (!_answered || _paused) return;
+    _next?.cancel();
+    _seq++;
+    unawaited(env.hush());
+    _goNext();
+  }
+
   void _miss(DrillAnswer a) {
+    _seq++;
+    _big = 0;
     env.buzz();
     _musicFor(0);
     _banner = null;
@@ -932,7 +986,16 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
               Positioned.fill(
                 child: IgnorePointer(child: CustomPaint(painter: FxPainter(_fxc))),
               ),
-              if (_banner != null && _phase == _Phase.right)
+              if (_big > 0 && _phase == _Phase.right)
+                Positioned(
+                  top: 120,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(child: Center(child: BigStreakBanner(key: ValueKey('big_streak_$_big'), title: env.s.t(_big == 2 ? 'ff.big10' : 'ff.big5'), sub: _bigSub, big: _big == 2, still: _reduce))),
+                ),
+              if (_big == 2 && _phase == _Phase.right && !_reduce)
+                Positioned.fill(child: IgnorePointer(child: ConfettiBurst(key: ValueKey('streak_confetti_$_confetti'), trigger: _confetti, autoPlay: true, origin: const Alignment(0, -0.4)))),
+              if (_banner != null && _phase == _Phase.right && _big == 0)
                 Positioned(
                   top: 88,
                   left: 0,
@@ -1209,39 +1272,73 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     if (_phase == _Phase.wrong) {
       final timeout = _picked == null && _pad == null && _matchResults == null && !(_skin == DrillSkin.builder && _bPlaced.length == _bTiles.length);
       final rule = it.rule ?? it.explanation;
+      // v0.3.9 (निदेशक): व्याख्या अपने अलग डिब्बे में — ग़लत पर लाल पट्टी + सही उत्तर, नीचे हरा "व्याख्या ▸"
       return Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Column(
-          children: [
-            Text(
-              '${timeout ? '${s.t('ff.timeout')} · ' : ''}${s.f('ff.rightAnswer', {'a': it.answer})}',
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: small.copyWith(color: AC.green, fontWeight: FontWeight.w800),
-            ),
-            if (rule != null)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: AC.orangeBg, borderRadius: BorderRadius.circular(10)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.lightbulb_rounded, size: 16, color: AC.orange),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        rule,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700),
-                      ),
+        padding: const EdgeInsets.only(top: 8),
+        child: Container(
+          key: const ValueKey('dq_explain_wrong'),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1012),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AC.red.withValues(alpha: 0.55)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: AC.red),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(9, 6, 6, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // सही उत्तर + "अगला सवाल ▶" एक ही पंक्ति में (छोटे फ़ोन 320×640 पर भी जगह बचे)
+                        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                          Expanded(
+                            child: Text(
+                              '${timeout ? '${s.t('ff.timeout')} · ' : ''}${s.f('ff.rightAnswer', {'a': it.answer})}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: small.copyWith(color: AC.green, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          _nextBtn(),
+                        ]),
+                        if (rule != null) ...[
+                          const SizedBox(height: 2),
+                          _whyText(rule, AC.green, lines: MediaQuery.sizeOf(context).height < 700 ? 2 : 4),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-          ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    if (_phase == _Phase.right && (it.explanation ?? '').trim().isNotEmpty && !cfg.speakOnCorrect) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Container(
+          key: const ValueKey('dq_explain'),
+          padding: const EdgeInsets.fromLTRB(9, 6, 6, 6),
+          decoration: BoxDecoration(
+            color: AC.greenBg,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AC.green, width: 1.6),
+            boxShadow: [BoxShadow(color: AC.green.withValues(alpha: 0.18), blurRadius: 10, spreadRadius: -2)],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [_whyText(it.explanation!, AC.green), _nextBtn()],
+          ),
         ),
       );
     }
@@ -1275,6 +1372,44 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     }
     return const SizedBox.shrink();
   }
+
+  /// "व्याख्या ▸ …"
+  Widget _whyText(String text, Color c, {int lines = 4}) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: '${env.s.t('ff.explain')} ▸ ', style: small.copyWith(color: c, fontWeight: FontWeight.w900)),
+        TextSpan(text: text, style: small.copyWith(color: AC.text, fontWeight: FontWeight.w600, height: 1.35)),
+      ],
+    ),
+    maxLines: lines,
+    overflow: TextOverflow.ellipsis,
+  );
+
+  /// छोटा "अगला सवाल ▶" (48 का tap-क्षेत्र, दिखने में पतला)
+  Widget _nextBtn() => Align(
+    alignment: Alignment.centerRight,
+    child: Semantics(
+      button: true,
+      label: env.s.t('ff.nextQ'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('dq_next'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _nextNow,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold]),
+            ),
+            child: Text('${env.s.t('ff.nextQ')} ▶', style: small.copyWith(color: const Color(0xFF1A1205), fontWeight: FontWeight.w900, height: 1.1)),
+          ),
+        ),
+      ),
+    ),
+  );
 
   String? get _fill {
     final it = _it!;

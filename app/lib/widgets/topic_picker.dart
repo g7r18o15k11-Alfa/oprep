@@ -16,6 +16,7 @@ import '../screens/study_finder.dart' show FinderSel;
 import '../screens/shell.dart' show HomeShell, HomeShellState;
 import '../screens/test_runner.dart';
 import 'common.dart';
+import 'gfx/game.dart';
 import 'count_stepper.dart' show startCount;
 
 /// पढ़ाई टैब का हिस्सा (v0.3.7, निदेशक): एक ही डिब्बा — क़दम 1 (विषय ▾ · भाग ▾ · टॉपिक ▾) और उसी के अंदर
@@ -33,32 +34,24 @@ class StudyFinder extends StatelessWidget {
     final sel = FinderSel.fromJson(st.studyFinder[exam]);
     void set(FinderSel v) => st.setStudyFinder(exam, v.toJson());
     // v0.3.2: "करंट अफ़ेयर्स" भी एक विषय — भाग = साप्ताहिक अंक, टॉपिक = ख़बरों का विषय
+    // चरण A (मॉकअप ③): डिब्बा नहीं — STEP 1 "नीचे से चुनें" + पतली तिरछी पट्टियाँ, सुनहरी रेखा, STEP 2 + तीन आड़ी पट्टियाँ
     if (sel.isCa) {
-      return SectionBox(
-        key: const ValueKey('study_step1'),
-        title: s.t('pk_heading'),
-        icon: Icons.explore_rounded,
-        tone: C.notes,
-        child: CaFinder(key: const ValueKey('finder_picker'), m: m, sel: sel, onChanged: set),
-      );
+      return Column(key: const ValueKey('study_step1'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        StepHead(step: 'STEP 1', title: s.t('st_step1')),
+        CaFinder(key: const ValueKey('finder_picker'), m: m, sel: sel, onChanged: set),
+      ]);
     }
     final pick = sel.resolve(m);
-    return SectionBox(
-      key: const ValueKey('study_step1'),
-      title: s.t('pk_heading'),
-      icon: Icons.explore_rounded,
-      tone: C.notes,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        StudyPicker(key: const ValueKey('finder_picker'), exam: exam, m: m, sel: sel, pick: pick, onChanged: set),
-        const SizedBox(height: 14),
-        StudyActions(
-          key: const ValueKey('study_actions'),
-          exam: exam,
-          pick: pick,
-          onOpened: (i) => set(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i])),
-        ),
-      ]),
-    );
+    return Column(key: const ValueKey('study_step1'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      StepHead(step: 'STEP 1', title: s.t('st_step1')),
+      StudyPicker(key: const ValueKey('finder_picker'), exam: exam, m: m, sel: sel, pick: pick, onChanged: set),
+      StudyActions(
+        key: const ValueKey('study_actions'),
+        exam: exam,
+        pick: pick,
+        onOpened: (i) => set(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i])),
+      ),
+    ]);
   }
 }
 
@@ -106,49 +99,124 @@ class StudyActions extends StatelessWidget {
       ol > 0 ? s.f('t7_n_ol', {'n': ol}) : s.t('pk_no_ol'),
       q > 0 ? s.f('t7_n_q', {'n': q}) : s.t('pk_no_mcq'),
     ];
-    final labels = [s.t('t7_go_notes'), s.t('t7_go_ol'), s.t('t7_go_mcq')];
+    final labels = [s.t('st_go_notes'), s.t('st_go_ol'), s.t('st_go_mcq')];
+    final counts = [done[0] ? '✓' : '', ol > 0 ? '$ol' : '', q > 0 ? '$q' : ''];
     final mistakes = t == null ? 0 : st.progress.openMistakes(exam).where((m) => m.topic == t.id).length;
+    final mcq = open.contains(2);
+    final narrow = MediaQuery.sizeOf(context).width < 360;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      if (heading) ...[SubStrip(s.t('t7_how_study'), icon: Icons.touch_app_rounded), const SizedBox(height: 10)],
-      IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (var i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: ValueListenableBuilder<Object?>(
-                valueListenable: launching,
-                builder: (context, busy, _) => _ActionTile(
-                  key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
-                  icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
-                  color: TopicTabs.colors[i],
-                  label: labels[i],
-                  sub: subs[i],
-                  main: i == main,
-                  enabled: ok(i),
-                  busy: i == 2 && busy == 'study_mcq',
-                  onTap: () => ok(i) ? _go(context, i, fb) : toast(context, s.t(disabledReasonKey(pick, i))),
-                ),
-              ),
+      if (heading) ...[
+        const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 2)),
+        StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
+      ],
+      for (var i = 0; i < 3; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: ValueListenableBuilder<Object?>(
+            valueListenable: launching,
+            builder: (context, busy, _) => ActionStrip(
+              key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
+              icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
+              color: const [G.notes, G.oneLiner, G.mcq][i],
+              label: labels[i],
+              count: counts[i],
+              semantic: subs[i],
+              main: i == main,
+              enabled: ok(i),
+              busy: i == 2 && busy == 'study_mcq',
+              onTap: () => ok(i) ? _go(context, i, fb) : toast(context, s.t(disabledReasonKey(pick, i))),
             ),
-          ],
-        ]),
-      ),
-      // v0.3.8: MCQ की बाकी चीज़ें छोटी पंक्तियों में (एक ही खिड़की वाले नियम के साथ — कुछ हटाया नहीं)
-      if (open.contains(2) && (pick.scope == PickScope.chapter || mistakes > 0 || !heading))
-        const SizedBox(height: 2),
-      if (open.contains(2))
-        Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
-          if (mistakes > 0)
-            LinkBtn(s.f('tk_fix_t', {'n': mistakes}), key: const ValueKey('study_retry'), color: C.hard, icon: Icons.history_rounded, chevron: false,
-                onPressed: () => startTest(context, () => Launch.weak(st, exam, t!.id))),
-          if (pick.scope == PickScope.chapter)
-            LinkBtn(s.t('pk_boss'), key: const ValueKey('study_boss'), color: C.mock, icon: Icons.local_fire_department_rounded, chevron: false,
-                onPressed: () => startTest(context, () => Launch.boss(st, exam, pick.chapter!))),
-          if (heading)
-            LinkBtn(s.t('pk_more_opts'), key: const ValueKey('study_more_opts'), color: C.mcq, icon: Icons.tune_rounded, chevron: false,
-                onPressed: () => _moreOptions(context, exam, pick)),
-        ]),
+          ),
+        ),
+      // ग़लत सवाल = असली लाल बटन, लगातार चमक (ख़तरे वाली बात)
+      if (mcq && mistakes > 0)
+        GameBtn(
+          key: const ValueKey('study_retry'),
+          label: s.f('st_retry', {'n': mistakes}),
+          kind: GameBtnKind.danger,
+          loop: true,
+          height: 40,
+          onTap: () => startTest(context, () => Launch.weak(st, exam, t!.id)),
+        ),
+      if (mcq && heading)
+        Row(children: [
+          Expanded(
+            child: GameBtn(
+              key: const ValueKey('study_more_opts'),
+              label: s.t('st_q_kind'),
+              icon: narrow ? null : Icons.extension_rounded,
+              kind: GameBtnKind.dark,
+              height: 38,
+              fontSize: 13,
+              onTap: () => _moreOptions(context, exam, pick),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: GameBtn(
+              key: const ValueKey('study_more_sheet'),
+              label: s.t('st_more'),
+              icon: narrow ? null : Icons.tune_rounded,
+              kind: GameBtnKind.dark,
+              height: 38,
+              fontSize: 13,
+              onTap: () => _moreSheet(context, exam, pick),
+            ),
+          ),
+        ])
+      else if (mcq && pick.scope == PickScope.chapter)
+        GameBtn(
+          key: const ValueKey('study_boss'),
+          label: s.t('pk_boss'),
+          icon: Icons.local_fire_department_rounded,
+          kind: GameBtnKind.dark,
+          color: G.orange,
+          height: 38,
+          fontSize: 13,
+          onTap: () => startTest(context, () => Launch.boss(st, exam, pick.chapter!)),
+        ),
     ]);
+  }
+
+  /// "और विकल्प": बॉस चैलेंज (पूरा भाग) · कठिनाई और गिनती · इस विषय के PYQ
+  void _moreSheet(BuildContext context, String exam, StudyPick pick) {
+    final st = AppScope.read(context);
+    final s = st.s;
+    final ch = pick.chapter ?? pick.topic?.chapter;
+    final sub = pick.subject;
+    _sheet(context, s.t('st_more'), (c) => [
+          if (ch != null && ch.q > 0)
+            _SheetRow(
+              key: const ValueKey('study_boss'),
+              icon: Icons.local_fire_department_rounded,
+              title: s.t('pk_boss'),
+              meta: ch.name(st.lang),
+              onTap: () {
+                Navigator.pop(c);
+                startTest(context, () => Launch.boss(st, exam, ch));
+              },
+            ),
+          _SheetRow(
+            key: const ValueKey('study_more_level'),
+            icon: Icons.speed_rounded,
+            title: s.t('st_more_level'),
+            onTap: () {
+              Navigator.pop(c);
+              showMcqStartSheet(context, exam, pick);
+            },
+          ),
+          if (countFor(sub.pyc) > 0)
+            _SheetRow(
+              key: const ValueKey('study_more_pyq'),
+              icon: Icons.history_edu_rounded,
+              title: s.t('st_more_pyq'),
+              meta: sub.name(st.lang),
+              onTap: () {
+                Navigator.pop(c);
+                startFiltered(context, exam: exam, counts: Future.value(sub.pyc), kind: 'pyq_practice', title: 'PYQ · ${sub.name(st.lang)}', subject: sub.id, pyqOnly: true);
+              },
+            ),
+        ]);
   }
 
   void _go(BuildContext context, int i, Map<int, TabFallback> fb) {
@@ -176,63 +244,58 @@ class StudyActions extends StatelessWidget {
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({super.key, required this.icon, required this.color, required this.label, required this.sub, required this.main, required this.enabled, required this.onTap, this.busy = false});
+/// चरण A: पढ़ने के तरीक़े की आड़ी तिरछी पट्टी (40dp) — बाएँ आइकन + नाम, दाएँ गिनती; अपना रंग।
+/// [main] = अगला क़दम: पूरा भरा + लगातार चमक (स्क्रीन का एक ही लूप-बटन)। बंद = धुँधला (दबाने पर कारण)।
+class ActionStrip extends StatelessWidget {
+  const ActionStrip({super.key, required this.icon, required this.color, required this.label, required this.onTap, this.count = '', this.semantic, this.main = false, this.enabled = true, this.busy = false});
   final IconData icon;
   final Color color;
-  final String label, sub;
-  final bool main, enabled;
-
-  /// v0.3.8: खेल तैयार हो रहा है — आइकन की जगह घूमता चिह्न
-  final bool busy;
+  final String label, count;
+  final String? semantic;
+  final bool main, enabled, busy;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final lite = GfxScope.lite(context);
-    final r = BorderRadius.circular(16);
-    final fg = main ? C.bg : C.text;
+    const shape = SlantBorder(slant: 10);
+    final c = color;
+    final grad = main
+        ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
+        : [G.deep(c, .62), G.deep(c, .38), const Color(0xFF121730)];
+    Widget body = Container(
+      height: 40,
+      padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
+      decoration: ShapeDecoration(
+        shape: main ? shape : SlantBorder(slant: 10, side: BorderSide(color: c.withValues(alpha: .7), width: 1.2)),
+        gradient: LinearGradient(colors: grad, stops: main ? const [0, .5, 1] : const [0, .45, 1]),
+        shadows: [BoxShadow(color: Color.lerp(c, Colors.black, .55)!, offset: const Offset(0, 3)), if (main) BoxShadow(color: c.withValues(alpha: .35), blurRadius: 12)],
+      ),
+      child: Row(children: [
+        busy
+            ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(key: const ValueKey('study_busy'), strokeWidth: 2.2, color: main ? Colors.white : c))
+            : Icon(icon, size: 19, color: main ? Colors.white : Color.lerp(c, Colors.white, .3)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1, shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+        ),
+        if (count.isNotEmpty) Text(count, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: Colors.white, height: 1)),
+      ]),
+    );
+    if (main && enabled) body = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .4, shape: shape, child: body);
     return Semantics(
       button: true,
       enabled: enabled,
-      label: '$label. $sub',
+      label: semantic == null ? label : '$label. $semantic',
       excludeSemantics: true,
       child: Opacity(
         opacity: enabled ? 1 : .45,
-        child: Material(
-          color: main ? color : Color.alphaBlend(color.withValues(alpha: .16), C.boxFill),
-          shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: main ? Color.lerp(color, Colors.white, .35)! : Bx.edge(color), width: main ? 2 : 1.4)),
-          shadowColor: Colors.transparent,
-          clipBehavior: Clip.antiAlias,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              boxShadow: main && !lite ? [BoxShadow(color: color.withValues(alpha: .40), blurRadius: 14, spreadRadius: -4)] : null,
-            ),
-            child: InkWell(
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 104),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: main ? C.bg.withValues(alpha: .18) : color.withValues(alpha: .18)),
-                      child: busy
-                          ? Padding(padding: const EdgeInsets.all(9), child: CircularProgressIndicator(key: const ValueKey('study_busy'), strokeWidth: 2.4, color: main ? C.bg : color))
-                          : Icon(icon, size: 21, color: main ? C.bg : color),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(label, textAlign: TextAlign.center, maxLines: 2, style: ts(14.5, w: FontWeight.w800, c: fg, h: 1.18)),
-                    const SizedBox(height: 3),
-                    Text(sub, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12, w: FontWeight.w700, c: main ? C.bg : C.muted, h: 1.2)),
-                  ]),
-                ),
-              ),
-            ),
-          ),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 46), child: Center(heightFactor: 1, child: body)),
         ),
       ),
     );
@@ -253,42 +316,37 @@ class StudyPicker extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final lang = st.lang;
-    var n = 0;
-    String lbl(String key) => '${++n}. ${s.t(key)}';
-    final subject = DropField(
+    final subject = SlimPickField(
       key: const ValueKey('finder_subject'),
-      label: lbl('pk_subject_l'),
+      label: s.t('pk_f_subject'),
+      color: G.cyan,
       value: pick.subject.name(lang),
       onTap: () => _pickSubject(context),
     );
     final showPart = !pick.noChapters && !pick.hidePart;
     final part = showPart
-        ? DropField(
+        ? SlimPickField(
             key: const ValueKey('finder_part'),
-            label: lbl('pk_part_l'),
+            label: s.t('pk_f_part'),
+            color: G.violet,
             value: pick.allPartsView ? s.t('pk_all_parts') : pick.chapter!.name(lang),
             onTap: () => _pickPart(context),
           )
         : null;
     final topic = pick.noChapters
         ? null
-        : DropField(
+        : SlimPickField(
             key: const ValueKey('finder_topic'),
-            label: lbl(showPart ? 'pk_topic_l' : 'pk_topic_l2'),
+            label: s.t('pk_f_topic'),
+            color: G.orange,
             value: pick.scope == PickScope.topic ? pick.topic!.name(lang) : s.t(pick.noChapters ? 'pk_whole_subject' : 'pk_whole_part'),
             onTap: () => showTopicSheet(context, exam: exam, m: m, sel: sel, pick: pick, onPick: onChanged),
           );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (part != null)
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 4, child: subject),
-          const SizedBox(width: 10),
-          Expanded(flex: 5, child: part),
-        ])
-      else
-        subject,
-      if (topic != null) ...[const SizedBox(height: 8), topic],
-      if (pick.noChapters) ...[const SizedBox(height: 6), Text(s.t('pk_no_topics'), style: small)],
+      subject,
+      ?part,
+      ?topic,
+      if (pick.noChapters) ...[const SizedBox(height: 4), Text(s.t('pk_no_topics'), style: small)],
     ]);
   }
 
@@ -328,6 +386,49 @@ class StudyPicker extends StatelessWidget {
             ),
         ]);
   }
+}
+
+/// चरण A: पतली (36dp) तिरछी चुनाव-पट्टी — बाएँ रंगीन किनार, अंदर छोटा रंगीन लेबल + मान + ▾ (छूने की जगह 44dp)
+class SlimPickField extends StatelessWidget {
+  const SlimPickField({super.key, required this.label, required this.value, required this.color, this.onTap});
+  final String label, value;
+  final Color color;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: Container(
+                height: 36,
+                decoration: ShapeDecoration(
+                  shape: const SlantBorder(slant: 8, both: false),
+                  gradient: LinearGradient(colors: [G.deep(color, .30), G.s1], stops: const [0, .5]),
+                ),
+                child: Row(children: [
+                  Container(width: 4, color: color),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 50,
+                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: color, height: 1)),
+                  ),
+                  Expanded(
+                    child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
+                  ),
+                  Icon(Icons.arrow_drop_down_rounded, color: color, size: 24),
+                  const SizedBox(width: 10),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// "विषय चुनें" शीट — सबसे ऊपर "करंट अफ़ेयर्स" (नया अंक हो तो "नया अंक"), फिर पैक के विषय
@@ -748,27 +849,87 @@ class TopicReaderHeader extends StatelessWidget {
     final path = [c.subject.name(st.lang), if (c.subject.chapters.length > 1) c.name(st.lang), topic.name(st.lang)].join(' › ');
     final p = StudyPick(subject: c.subject, chapter: c, topic: topic, scope: PickScope.topic, tab: tab);
     final open = enabledTabs(p);
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      TopicBar(path, key: const ValueKey('topic_bar'), changeLabel: s.t('pk_change'), onTap: () => _change(context)),
-      Container(
-        color: const Color(0xF2101520),
-        child: TopicTabs(
-          index: tab,
-          labels: [s.t('pk_tab_notes'), s.t('pk_tab_ol'), s.t('pk_tab_mcq')],
-          counts: ['', topic.ol > 0 ? '${topic.ol}' : '', topic.q > 0 ? '${topic.q}' : ''],
-          disabled: {for (var i = 0; i < 3; i++) if (!open.contains(i)) i},
-          onTap: (i) {
-            if (i == tab) return;
-            if (!open.contains(i)) {
-              toast(context, s.t(disabledReasonKey(p, i)));
-              return;
-            }
-            _remember(st, p, i);
-            openPick(context, exam, StudyPick(subject: c.subject, chapter: c, topic: topic, scope: PickScope.topic, tab: i, lvl: _lvl(st)), i, replace: true);
-          },
+    void tapTab(int i) {
+      if (i == tab) return;
+      if (!open.contains(i)) {
+        toast(context, s.t(disabledReasonKey(p, i)));
+        return;
+      }
+      _remember(st, p, i);
+      openPick(context, exam, StudyPick(subject: c.subject, chapter: c, topic: topic, scope: PickScope.topic, tab: i, lvl: _lvl(st)), i, replace: true);
+    }
+
+    final labels = [s.t('pk_tab_notes'), s.t('pk_tab_ol'), s.t('pk_tab_mcq')];
+    final counts = ['', topic.ol > 0 ? '${topic.ol}' : '', topic.q > 0 ? '${topic.q}' : ''];
+    // चरण A (मॉकअप ④): नीली→आसमानी तिरछी पट्टी "विषय › भाग › टॉपिक" + साफ़ सफ़ेद "⇄ टॉपिक बदलें";
+    // नीचे तीन अलग रंग के टैब (नोट्स हरा · वन-लाइनर नारंगी · MCQ नीला), चुना = भरा
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          button: true,
+          label: '$path. ${s.t('pk_change')}',
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const ValueKey('topic_bar'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _change(context),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
+              decoration: const ShapeDecoration(
+                shape: SlantBorder(slant: 10),
+                gradient: LinearGradient(colors: [Color(0xFF2C5BFF), G.cyan]),
+                shadows: [BoxShadow(color: Color(0x5522C1E8), blurRadius: 10)],
+              ),
+              child: Row(children: [
+                Expanded(
+                  child: Text(path,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
+                          shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  key: const ValueKey('topic_change_btn'),
+                  height: 28,
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  decoration: const ShapeDecoration(
+                    shape: SlantBorder(slant: 6),
+                    color: Colors.white,
+                    shadows: [BoxShadow(color: Color(0xFF1B3A99), offset: Offset(0, 2.5))],
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.swap_horiz_rounded, size: 17, color: Color(0xFF123A9C)),
+                    const SizedBox(width: 3),
+                    Text(s.t('pk_change'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Color(0xFF123A9C), height: 1)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
         ),
-      ),
-    ]);
+        const SizedBox(height: 4),
+        Row(key: const ValueKey('reader_tabs'), children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: 5),
+            Expanded(
+              child: _ReaderTab(
+                key: ValueKey('reader_tab_$i'),
+                label: labels[i],
+                count: counts[i],
+                icon: TopicTabs.icons[i],
+                color: const [G.green, G.orange, G.blue][i],
+                selected: i == tab,
+                enabled: open.contains(i),
+                onTap: () => tapTab(i),
+              ),
+            ),
+          ],
+        ]),
+      ]),
+    );
   }
 
   int? _lvl(AppState st) => FinderSel.fromJson(st.studyFinder[exam]).lvl;
@@ -790,6 +951,62 @@ class TopicReaderHeader extends StatelessWidget {
       final t = open.contains(tab) ? tab : (open.isEmpty ? tab : open.first);
       openPick(context, exam, StudyPick(subject: p.subject, chapter: p.chapter, topic: p.topic, scope: p.scope, tab: t, lvl: p.lvl), t, replace: true);
     });
+  }
+}
+
+/// पाठक का एक टैब: अपना रंग; चुना = भरा (गहरे अक्षर), बाकी = गहरा भराव + रंगीन किनार/नीचे की पट्टी
+class _ReaderTab extends StatelessWidget {
+  const _ReaderTab({super.key, required this.label, required this.count, required this.icon, required this.color, required this.selected, required this.enabled, required this.onTap});
+  final String label, count;
+  final IconData icon;
+  final Color color;
+  final bool selected, enabled;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : (enabled ? Color.lerp(color, Colors.white, .35)! : G.muted);
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      label: count.isEmpty ? label : '$label $count',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Opacity(
+              opacity: enabled ? 1 : .45,
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: ShapeDecoration(
+                  shape: SlantBorder(slant: 7, side: BorderSide(color: color, width: selected ? 0 : 1.2)),
+                  gradient: selected
+                      ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .15)!, color])
+                      : LinearGradient(colors: [G.deep(color, .35), const Color(0xFF121730)]),
+                  shadows: selected ? [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 10), BoxShadow(color: Color.lerp(color, Colors.black, .5)!, offset: const Offset(0, 2.5))] : null,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: 4),
+                    Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: fg, height: 1)),
+                    if (count.isNotEmpty) ...[
+                      const SizedBox(width: 4),
+                      Text(count, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11, color: fg.withValues(alpha: .85), height: 1)),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -913,18 +1130,20 @@ class CaFinder extends StatelessWidget {
         // v0.3.7: पढ़ाई टैब — उसी डिब्बे में तीन सीधे बटन (चुना तरीक़ा भरा हुआ)
         SubStrip(tag == null ? s.f('ca_card_title', {'a': b.issue.label}) : s.f('ca_card_title_tag', {'a': b.issue.label, 't': tag}), icon: Icons.newspaper_rounded),
         const SizedBox(height: 10),
-        IntrinsicHeight(
+        Column(
           key: const ValueKey('ca_tabs'),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < 3; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: _ActionTile(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: ActionStrip(
                   key: ValueKey('ca_go_$i'),
                   icon: TopicTabs.icons[i],
-                  color: i == 0 ? C.ca : TopicTabs.colors[i],
+                  color: i == 0 ? G.ca : const [G.notes, G.oneLiner, G.mcq][i],
                   label: s.t(const ['t7_ca_cards', 't7_go_ol', 't7_go_mcq'][i]),
-                  sub: s.f(const ['t7_n_cards', 't7_n_ol', 't7_n_q'][i], {'n': counts[i]}),
+                  count: '${counts[i]}',
+                  semantic: s.f(const ['t7_n_cards', 't7_n_ol', 't7_n_q'][i], {'n': counts[i]}),
                   main: i == tab,
                   enabled: counts[i] > 0,
                   onTap: () {
@@ -934,8 +1153,7 @@ class CaFinder extends StatelessWidget {
                   },
                 ),
               ),
-            ],
-          ]),
+          ],
         ),
       ] else
       Glass(

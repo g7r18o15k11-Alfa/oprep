@@ -37,7 +37,12 @@ class PracticeRequest {
     this.subtitle,
     this.initialLevel,
     this.secondsPerQuestion = PracticeRequest.defaultSeconds,
+    this.streakCoins,
   }) : titleEn = titleEn ?? titleHi;
+
+  /// v0.3.9: bonus coins the host pays for the n-th right answer in a row (shown on the 5/10-streak banner, e.g. the app's
+  /// `CoinRules.comboBonus`); null = the banner shows the game's bonus points instead. The host still pays the coins itself.
+  final int Function(int streak)? streakCoins;
 
   /// v0.3.8 (निदेशक): सामान्य MCQ-अभ्यास में हर प्रश्न को 30 सेकंड (जल्दी उत्तर = अगला प्रश्न तुरंत)
   static const defaultSeconds = 30.0;
@@ -222,6 +227,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       shields: null,
       fixedSeconds: widget.request.secondsPerQuestion,
       accent: AC.blue,
+      streakCoins: widget.request.streakCoins,
     );
     Navigator.of(context)
         .push(
@@ -266,7 +272,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
           // चुना विषय/टॉपिक — सजा हुआ डिब्बा
           Container(
             key: const ValueKey('mcq_topic_box'),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C2A4A), Color(0xFF151A23)]),
@@ -276,17 +282,17 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             child: Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: AC.blue.withValues(alpha: 0.18), border: Border.all(color: AC.blue.withValues(alpha: 0.8))),
-                  child: const Icon(Icons.menu_book_rounded, color: AC.blue, size: 24),
+                  child: const Icon(Icons.menu_book_rounded, color: AC.blue, size: 19),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(r.title(env.lang), maxLines: 3, overflow: TextOverflow.ellipsis, style: h2.copyWith(height: 1.3)),
+                      Text(r.title(env.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(height: 1.25)),
                       if (r.subtitle != null) Text(r.subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
                       const SizedBox(height: 2),
                       Text(s.f('mcq.avail', {'n': _all.length}), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
@@ -297,16 +303,16 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             ),
           ),
           if (_hasLevels) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
             Panel(
               key: const ValueKey('mcq_level_box'),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
               border: AC.purple.withValues(alpha: 0.7),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq.level'), icon: Icons.signal_cellular_alt_rounded)),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -316,17 +322,17 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
               ),
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           // v0.3.7: कितने प्रश्न — सुनहरी पट्टी वाली हेडिंग, अपने डिब्बे में
           Panel(
             key: const ValueKey('pr_count_box'),
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             border: AC.gold.withValues(alpha: 0.75),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('cnt.title'), icon: Icons.format_list_numbered_rounded)),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 if (_fixed || items.isEmpty)
                   Text(s.f('cnt.fixed', {'n': r.roundSize ?? items.length}), style: h3)
                 else
@@ -369,17 +375,23 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          PillButton(
-            key: const ValueKey('pr_start'),
-            label: _fixed || items.isEmpty ? s.t('pr.start') : s.f('pr.start_n', {'n': _count.clamp(1, items.length)}),
-            icon: Icons.play_arrow_rounded,
-            onTap: items.isEmpty || _busy ? null : _start,
+          const SizedBox(height: 12),
+          // v0.3.9 (निदेशक): दोनों बटन एक पंक्ति में, आधी-आधी चौड़ाई, पतले (44)
+          Row(
+            children: [
+              Expanded(
+                child: _StartButton(
+                  key: const ValueKey('pr_start'),
+                  label: _fixed || items.isEmpty ? s.t('pr.start') : s.f('pr.start_n', {'n': _count.clamp(1, items.length)}),
+                  onTap: items.isEmpty || _busy ? null : _start,
+                ),
+              ),
+              if (env.hooks.record.prepare != null && items.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Expanded(child: _RecordPlayButton(label: s.t('mcq.record'), busy: _busy, still: env.reduceMotion || env.hooks.liteEffects, onTap: _recordAndPlay)),
+              ],
+            ],
           ),
-          if (env.hooks.record.prepare != null && items.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            _RecordPlayButton(label: s.t('mcq.record'), busy: _busy, onTap: _recordAndPlay),
-          ],
         ],
       ),
     );
@@ -403,7 +415,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
         color: sel ? Color.alphaBlend(c.withValues(alpha: 0.28), AC.card) : AC.card,
         border: sel ? c : AC.line,
         radius: 999,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         semanticsLabel: '${s.t('mcq.lv${l ?? 0}')} $n',
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -418,36 +430,125 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
   }
 }
 
-/// "रिकॉर्ड करके खेलें" — लाल किनारे वाला दूसरा बटन (मुख्य बटन के नीचे)
-class _RecordPlayButton extends StatelessWidget {
-  const _RecordPlayButton({required this.label, required this.busy, required this.onTap});
+/// v0.3.9: मुख्य बटन — सुनहरा, 44 ऊँचा, आधी चौड़ाई (लंबा लेबल छोटा होकर समाता है)
+class _StartButton extends StatelessWidget {
+  const _StartButton({super.key, required this.label, required this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: on ? const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold, Color(0xFFC9962A)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
+            color: on ? null : AC.line,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: SizedBox(
+              height: 44,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.play_arrow_rounded, size: 20, color: on ? const Color(0xFF1A1205) : AC.muted),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: h3.copyWith(fontSize: 15, color: on ? const Color(0xFF1A1205) : AC.muted, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "रिकॉर्ड करके खेलें" — लाल किनारे वाला दूसरा बटन; v0.3.9: लगातार धड़कता लाल बिंदु (साफ़ दिखे कि यह रिकॉर्डिंग है)
+class _RecordPlayButton extends StatefulWidget {
+  const _RecordPlayButton({required this.label, required this.busy, required this.onTap, this.still = false});
   final String label;
   final bool busy;
+  final bool still;
   final VoidCallback onTap;
+  @override
+  State<_RecordPlayButton> createState() => _RecordPlayButtonState();
+}
+
+class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) _pulse.repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: label,
+    label: widget.label,
     excludeSemantics: true,
     child: Material(
       color: const Color(0xFF2A1013),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999), side: const BorderSide(color: Color(0xFFFF5A5A), width: 1.6)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFFF5A5A), width: 1.6)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const ValueKey('mcq_record'),
-        onTap: busy ? null : onTap,
+        onTap: widget.busy ? null : widget.onTap,
         child: SizedBox(
-          height: 50,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (busy)
-                const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFFFF5A5A)))
-              else
-                const Icon(Icons.fiber_manual_record_rounded, color: Color(0xFFFF5A5A), size: 20),
-              const SizedBox(width: 8),
-              Text(label, style: h3.copyWith(color: AC.text)),
-            ],
+          height: 44,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (widget.busy)
+                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFFF5A5A)))
+                else
+                  AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (_, _) {
+                      final v = widget.still ? 1.0 : _pulse.value;
+                      return Container(
+                        key: const ValueKey('mcq_record_dot'),
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color.lerp(const Color(0xFF8E1F1F), const Color(0xFFFF3B3B), v),
+                          boxShadow: [BoxShadow(color: const Color(0xFFFF3B3B).withValues(alpha: 0.7 * v), blurRadius: 4 + 8 * v, spreadRadius: 1.5 * v)],
+                        ),
+                      );
+                    },
+                  ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label, maxLines: 1, style: h3.copyWith(fontSize: 15, color: AC.text))),
+                ),
+              ],
+            ),
           ),
         ),
       ),

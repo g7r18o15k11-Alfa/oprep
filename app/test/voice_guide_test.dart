@@ -569,7 +569,7 @@ void main() {
       final sw = find.byKey(const ValueKey('set_voice'));
       await t.scrollUntilVisible(sw, 300, scrollable: find.byType(Scrollable).first);
       await settle(t);
-      expect(find.text(st.s.t('set_voice')), findsOneWidget);
+      expect(find.text(st.s.t('set2_voice')), findsOneWidget);
       expect(vg.enabled, isTrue);
       await t.tap(sw);
       await settle(t);
@@ -579,6 +579,8 @@ void main() {
       expect(vg.enabled, isTrue);
       expect(vg.heardOf('today'), isTrue);
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/voice/hi_settings_voice.png'));
+      // चरण A: सेटिंग में नया "आवाज़" समूह — बटन नीचे खिसका
+      await t.scrollUntilVisible(find.byKey(const ValueKey('set_tour_again')), 200);
       await t.tap(find.byKey(const ValueKey('set_tour_again')));
       await settle(t);
       expect(vg.heardOf('today'), isFalse);

@@ -100,6 +100,7 @@ class GamePractice {
         subtitle: spec.subtitle,
         initialLevel: spec.level,
         countNote: spec.minCount == null || spec.minCount! <= 0 ? null : st.s.f('t7_quiz_min', {'n': spec.minCount!}),
+        streakCoins: spec.track ? CoinRules.comboBonus : null,
       );
 
   /// हर उत्तर (package → onQuestionResult)। दूसरी बार वही प्रश्न = कुछ नहीं।

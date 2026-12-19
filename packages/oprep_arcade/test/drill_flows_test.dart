@@ -91,7 +91,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
     expect(sound.played, contains(Sfx.afsos));
     expect(find.text('सही उत्तर: 5'), findsOneWidget);
-    expect(find.text('जोड़: 2 + 3 = 5'), findsOneWidget);
+    expect(find.textContaining('जोड़: 2 + 3 = 5', findRichText: true), findsOneWidget);
     expect(log.mistakes.single.chosen, '6');
     expect(log.mistakes.single.itemId, 'a');
     await t.pump(const Duration(milliseconds: 2000));
@@ -342,7 +342,7 @@ void main() {
     // v0.3.7: "कितने प्रश्न करने हैं?" — 1 ही उपलब्ध, इसलिए 1 (− बंद, + बंद)
     expect(find.text('उपलब्ध: 1'), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('pr_start')));
-    await t.tap(find.text('1 प्रश्नों का खेल शुरू करें'));
+    await t.tap(find.text('1 प्रश्न खेलें'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('2 + 2 = ?'), findsOneWidget);

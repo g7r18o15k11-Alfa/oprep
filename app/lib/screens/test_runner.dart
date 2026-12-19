@@ -9,6 +9,7 @@ import '../content/repo.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
+import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
 import '../engine/paper.dart';
 import '../engine/progress.dart';
@@ -284,7 +285,12 @@ class TestScreenState extends State<TestScreen> {
       if (st.hapticOn) Haptics.click();
       return;
     }
-    right ? st.fb.correct() : st.fb.wrong();
+    // v0.3.9 (निदेशक): सही = ऊँची होती "डिंग" (लगातार सही के साथ एक-एक सुर); 5 और 10 लगातार पर शाबाशी की आवाज़
+    right ? st.fb.correct(streak: combo.streak) : st.fb.wrong();
+    if (right && st.soundOn && (combo.streak == 5 || combo.streak == 10)) {
+      final line = st.s.t(combo.streak == 10 ? 'streak_say10' : 'streak_say5');
+      Future<void>.delayed(const Duration(milliseconds: 450), () => Speaker.instance.speak(line, st.lang));
+    }
     if ((comboAt[index]?.$2 ?? 0) > 0) Future<void>.delayed(const Duration(milliseconds: 220), st.fb.combo);
     if (spec.track) st.progress.answer(spec.exam, qs[index], right, save: false);
   }

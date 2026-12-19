@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
+import 'package:oprep_arcade/src/audio/sfx_synth.dart' show dingFor;
 import 'package:oprep_arcade/src/ui/env.dart';
 import 'package:oprep_arcade/src/ui/fx.dart';
 
@@ -105,7 +106,7 @@ void main() {
         return [Uint8List(4), Uint8List(4), Uint8List(4)];
       });
       await m.start(MusicStyle.race);
-      expect(port.calls, ['load:race:3', 'play:race:1.0,0.0,0.0']);
+      expect(port.calls, ['load:race:3', 'play:race:1.0,0.6,0.0']);
       m.setIntensity(1);
       m.setIntensity(1); // बदलाव नहीं = कोई call नहीं
       m.setIntensity(2);
@@ -133,6 +134,24 @@ void main() {
       m.setIntensity(2);
       m.duck();
       expect(port.calls.where((c) => c.startsWith('gains') || c.startsWith('duck')), isEmpty);
+    });
+
+    test('v0.3.9 GameMusic: "busy" (our own sound still playing) is retried, then plays', () async {
+      final port = _BusyThenOk(2);
+      final m = GameMusic(port, enabled: () => true, retryDelay: Duration.zero, renderer: (s) async => [Uint8List(2)]);
+      await m.start(MusicStyle.race);
+      expect(port.plays, 3);
+      expect(m.playing, isTrue);
+    });
+
+    test('v0.3.9 effects render in an isolate even when the player pool is busy (no captured `this`)', () async {
+      for (final s in [Sfx.ding0, Sfx.ding7, Sfx.afsos]) {
+        final b = await renderSfxWav(s);
+        expect(b.length, greaterThan(44));
+      }
+      expect(dingFor(1), Sfx.ding0);
+      expect(dingFor(3), Sfx.ding2);
+      expect(dingFor(40), Sfx.ding7);
     });
 
     test('intensity rule: wrong = 0, streak 3 = 1, streak 6 or timer low = 2', () {
@@ -271,7 +290,7 @@ void main() {
       await open(t, env);
       await t.tap(opt('5'));
       await t.pump(const Duration(milliseconds: 900));
-      expect(sound.played, contains(Sfx.jingle0));
+      expect(sound.played, contains(Sfx.ding0));
       await t.tap(opt('9'));
       await t.pump(const Duration(milliseconds: 50));
       expect(sound.played, contains(Sfx.afsos));
@@ -279,4 +298,15 @@ void main() {
       await teardownWidget(t);
     });
   });
+}
+
+class _BusyThenOk extends FakeMusicPort {
+  _BusyThenOk(this.busy);
+  int busy;
+  int plays = 0;
+  @override
+  Future<String> play(String id, List<double> gains, double volume) async {
+    plays++;
+    return plays <= busy ? 'busy' : 'ok';
+  }
 }

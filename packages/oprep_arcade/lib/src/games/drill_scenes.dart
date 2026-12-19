@@ -294,7 +294,30 @@ class LiveBackdropPainter extends CustomPainter {
       (Offset(size.width * (0.45 + 0.12 * math.sin(a + 2)), size.height * (0.88 + 0.05 * math.cos(a))), size.shortestSide * 0.45, AC.gold),
     ];
     for (final (c, r, col) in orbs) {
-      canvas.drawCircle(c, r, Paint()..shader = RadialGradient(colors: [col.withValues(alpha: 0.13), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)));
+      canvas.drawCircle(c, r, Paint()..shader = RadialGradient(colors: [col.withValues(alpha: 0.22), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)));
+    }
+    // v0.3.9 (निदेशक: "पृष्ठभूमि चलती दिखे"): तिरछी रफ़्तार-रेखाएँ ऊपर-दाएँ से नीचे-बाएँ बहती हैं + ऊपर उठते छोटे कण।
+    // t = 0 पर (स्थिर/हल्का मोड) भी एक जमा हुआ फ्रेम दिखता है — हलचल सिर्फ़ चलते controller से।
+    final line = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6;
+    for (var k = 0; k < 9; k++) {
+      final speed = 1 + (k % 3);
+      final p = (t * speed + k * 0.137) % 1.0;
+      final x = size.width * (1.15 - 1.3 * p) + (k * 47 % 90) - 45;
+      final y = size.height * ((k * 0.113 + 0.05) % 1.0) + size.height * 0.35 * p;
+      final len = 26.0 + 14 * (k % 4);
+      final col = k.isEven ? accent : AC.gold;
+      line.color = col.withValues(alpha: 0.16 + 0.06 * (k % 3));
+      canvas.drawLine(Offset(x, y), Offset(x + len * 0.94, y - len * 0.34), line);
+    }
+    final dot = Paint();
+    for (var k = 0; k < 14; k++) {
+      final p = (t * (1.5 + (k % 4) * 0.5) + k * 0.071) % 1.0;
+      final x = size.width * ((k * 0.173 + 0.04) % 1.0) + 10 * math.sin(a * 2 + k);
+      final y = size.height * (1.02 - 1.05 * p);
+      dot.color = (k % 3 == 0 ? AC.gold : accent).withValues(alpha: 0.28 * math.sin(math.pi * p));
+      canvas.drawCircle(Offset(x, y), 1.4 + (k % 3) * 0.7, dot);
     }
   }
 

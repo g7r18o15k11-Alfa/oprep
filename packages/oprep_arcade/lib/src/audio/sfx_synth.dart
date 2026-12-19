@@ -55,7 +55,21 @@ enum Sfx {
 
   /// v0.3.4 win / level-up celebration (≈1.6 s).
   fanfare,
+
+  /// v0.3.9 (निदेशक: "सही पर आवाज़ ही नहीं आती") bright, clearly audible "डिंग" for a right answer (≈0.45 s, all energy
+  /// in the 1–4 kHz band phone speakers play loudly). ding0…ding7 = +0…+7 semitones: one step up per answer in a row.
+  ding0,
+  ding1,
+  ding2,
+  ding3,
+  ding4,
+  ding5,
+  ding6,
+  ding7,
 }
+
+/// v0.3.9 right-answer ding for the [streak]-th answer in a row: 1 → base pitch, +1 semitone each, capped at +7.
+Sfx dingFor(int streak) => Sfx.values[Sfx.ding0.index + (streak - 1).clamp(0, 7)];
 
 /// v0.3.4 correct-answer jingle for an effect tier 0..4.
 Sfx jingleFor(int tier) => Sfx.values[Sfx.jingle0.index + tier.clamp(0, 4)];
@@ -104,6 +118,7 @@ class SfxSynth {
       Sfx.jingleBig => _jingleBig(),
       Sfx.afsos => _afsos(),
       Sfx.fanfare => _fanfare(),
+      Sfx.ding0 || Sfx.ding1 || Sfx.ding2 || Sfx.ding3 || Sfx.ding4 || Sfx.ding5 || Sfx.ding6 || Sfx.ding7 => _ding(s.index - Sfx.ding0.index),
     };
     _fadeEdges(out);
     return out;
@@ -463,6 +478,26 @@ class SfxSynth {
       _bell(out, ((0.8 + k * 0.06) * sampleRate).round(), _semi(root, 24 + const [0, 4, 7, 12, 16][k]), 0.35, 0.05, decay: 8);
     }
     _normalize(out, 0.8);
+    return out;
+  }
+
+  /// "डिंग": two bright bell strikes a fifth apart (C6 → G6, +[semi] semitones), inharmonic shimmer partial, fast attack.
+  /// No sub-bass (phone speakers drop it — the old jingle's kick wasted headroom), normalised loud (0.88 ≈ −1.1 dBFS).
+  static Float32List _ding(int semi) {
+    final out = Float32List((0.48 * sampleRate).round());
+    final f = _semi(1046.5, semi);
+    void strike(int start, double fr, double vol, double decay) {
+      for (var j = 0; start + j < out.length; j++) {
+        final t = j / sampleRate;
+        final env = min(1.0, j / 18) * exp(-t * decay);
+        if (env < 0.0005 && j > 200) break;
+        out[start + j] += vol * env * (sin(_tau * fr * t) + 0.45 * sin(_tau * 2 * fr * t) * exp(-t * 7) + 0.22 * sin(_tau * 2.76 * fr * t) * exp(-t * 12));
+      }
+    }
+
+    strike(0, f, 0.55, 9);
+    strike((0.075 * sampleRate).round(), _semi(f, 7), 0.6, 6.5);
+    _normalize(out, 0.88);
     return out;
   }
 

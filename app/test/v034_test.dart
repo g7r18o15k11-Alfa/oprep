@@ -127,6 +127,8 @@ Future<void> _end(WidgetTester t) async {
 }
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   final clip = <String>[];
   setUpAll(() {
@@ -429,8 +431,8 @@ void main() {
         await _settle(t, 4);
         await t.scrollUntilVisible(find.byKey(const ValueKey('set_music')), 150, scrollable: find.byType(Scrollable).first);
         await t.pump();
-        expect(find.text(st.s.t('set_music')), findsOneWidget);
-        expect(find.text(st.s.t('set_sound')), findsOneWidget);
+        expect(find.text(st.s.t('set2_music')), findsOneWidget);
+        expect(find.text(st.s.t('set2_sound')), findsOneWidget);
         await t.tap(find.byKey(const ValueKey('set_music')));
         await t.pump();
         expect(st.musicOn, isFalse);

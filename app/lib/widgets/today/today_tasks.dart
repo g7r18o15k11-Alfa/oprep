@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/coins.dart';
+import '../../core/storage.dart' show dayKey;
 import '../../core/study_time.dart';
 import '../../engine/mission.dart';
 import '../../engine/qfilter.dart' show StudentLevel;
@@ -25,6 +26,7 @@ import '../../screens/qfilter_sheet.dart' show startMistakes;
 import '../../screens/shell.dart';
 import '../../screens/test_runner.dart';
 import '../common.dart';
+import '../gfx/game.dart';
 
 /// आज का एक काम (मिशन का या हालत से आया: रविवार का मॉक, छूटा मॉक, ग़लतियाँ, लेवल-अप)
 class TodayTask {
@@ -60,7 +62,7 @@ class TodayTask {
 }
 
 /// दिखाने का क्रम (buildMission का क्रम नहीं बदलता): समय-सीमा वाले पहले, फिर पढ़ाई का स्वाभाविक क्रम
-const todayOrder = ['levelup', 'mock', 'pet', 'ess', 'notes', 'ol', 'ca', 'quiz', 'fix', 'arcade', 'paper', 'missed', 'room'];
+const todayOrder = ['levelup', 'mock', 'pet', 'ess', 'notes', 'ol', 'ca', 'quiz', 'fix', 'weak', 'arcade', 'paper', 'missed', 'room'];
 
 void _openPhysical(BuildContext context) {
   final st = AppScope.read(context);
@@ -103,14 +105,20 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         tap = () => Navigator.push(context, page(DailyOneLinersScreen(exam: exam)));
       case 'ca':
         title = s.t('tk_ca_t');
-        sub = s.f('tk_ca_sub', {'a': st.feeds.ca?.issue.ank ?? ''});
+        // गेम-रूप: साप्ताहिक प्रगति — इस हफ़्ते (सोम→आज) कितने दिन करंट अफ़ेयर्स पढ़े (मिशन का 'ca' ✓ उस दिन)
+        final caDays = caDaysThisWeek(st);
+        final ank = st.feeds.ca?.issue.ank;
+        sub = [
+          if (ank != null && '$ank'.isNotEmpty) s.f('ga_ca_issue', {'a': ank}),
+          s.f('ga_ca_week', {'n': caDays}),
+        ].join(' · ');
         why = s.t('tk_ca_why');
         action = s.t('tk_ca_btn');
         reward = s.f('tk_coins', {'n': CoinRules.missionTask});
         short = plus(CoinRules.missionTask);
         tap = () => Navigator.push(context, page(const CurrentAffairsScreen()));
       case 'quiz':
-        title = s.f('tk_quiz_t', {'n': Launch.missionQuizTarget});
+        title = s.f('ga_quiz_t', {'n': Launch.missionQuizTarget});
         sub = s.t('tk_quiz_sub');
         why = s.t('tk_quiz_why');
         action = s.t('tk_quiz_btn');
@@ -159,7 +167,8 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         short = plus(CoinRules.missionTask);
         tap = () => _openPhysical(context);
     }
-    out.add(TodayTask(
+    out.add(
+      TodayTask(
         id: id,
         icon: icon,
         color: color,
@@ -172,86 +181,116 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         onTap: tap,
         done: i.done,
         enabled: enabled,
-        fraction: i.target <= 0 ? (i.done ? 1 : 0) : (i.progress / i.target).clamp(0.0, 1.0)));
+        fraction: id == 'ca'
+            ? caDaysThisWeek(st) / 7
+            : i.target <= 0
+            ? (i.done ? 1 : 0)
+            : (i.progress / i.target).clamp(0.0, 1.0),
+      ),
+    );
   }
 
   // ---- हालत से आए काम (गिनती/बोनस में नहीं)
   if (st.levelUpSuggested) {
-    out.add(TodayTask(
-      id: 'levelup',
-      icon: Icons.trending_up_rounded,
-      color: C.gold,
-      title: s.t('tk_levelup_t'),
-      sub: s.f('lvup_s', {'l': s.t('lv_${st.level.name}_short'), 'n': s.t('lv_${StudentLevel.values[st.level.index + 1].name}_short')}),
-      why: null,
-      reward: null,
-      rewardShort: null,
-      action: s.t('tk_levelup_btn'),
-      special: true,
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        backgroundColor: const Color(0xFF121722),
-        builder: (c) => const SafeArea(child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: LevelUpCard())),
+    out.add(
+      TodayTask(
+        id: 'levelup',
+        icon: Icons.trending_up_rounded,
+        color: C.gold,
+        title: s.t('tk_levelup_t'),
+        sub: s.f('lvup_s', {'l': s.t('lv_${st.level.name}_short'), 'n': s.t('lv_${StudentLevel.values[st.level.index + 1].name}_short')}),
+        why: null,
+        reward: null,
+        rewardShort: null,
+        action: s.t('tk_levelup_btn'),
+        special: true,
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          backgroundColor: const Color(0xFF121722),
+          builder: (c) => const SafeArea(
+            child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: LevelUpCard()),
+          ),
+        ),
       ),
-    ));
+    );
   }
   if (available) {
     final mockToday = Schedule.mockWindowOpen(now);
     if (mockToday) {
       final done = st.progress.mockForWeek(exam, Schedule.weekKey(now)) != null;
       final left = Schedule.mockTimeLeft(now);
-      out.add(TodayTask(
-        id: 'mock',
-        icon: Icons.emoji_events_rounded,
-        color: C.mock,
-        title: s.t('tk_mock_t'),
-        sub: done ? s.t('weekly_mock_done') : s.f('tk_mock_sub', {'h': left?.inHours ?? 0, 'm': (left?.inMinutes ?? 0) % 60}),
-        why: s.t('tk_mock_why'),
-        reward: s.f('tk_coins_right', {'n': CoinRules.mockDone, 'c': CoinRules.quizCorrect}),
-        rewardShort: '${plus(CoinRules.mockDone)}+',
-        action: s.t('tk_mock_btn'),
-        done: done,
-        onTap: () => startTest(context, () => Launch.weeklyMock(st, exam, Schedule.weekSunday(now))),
-      ));
-    } else {
-      final missed = Schedule.missedSundays(
-        now,
-        st.profile.createdAt.isEmpty ? now : DateTime.parse(st.profile.createdAt),
-        (wk) => st.progress.mockForWeek(exam, wk) != null,
-      );
-      if (missed.isNotEmpty) {
-        out.add(TodayTask(
-          id: 'missed',
-          icon: Icons.event_busy_rounded,
+      out.add(
+        TodayTask(
+          id: 'mock',
+          icon: Icons.emoji_events_rounded,
           color: C.mock,
-          title: missed.length == 1 ? s.t('tk_missed_t') : s.f('missed_mock_n', {'n': missed.length}),
-          sub: s.t('tk_missed_sub'),
-          why: s.t('missed_mock_rule'),
+          title: s.t('tk_mock_t'),
+          sub: done ? s.t('weekly_mock_done') : s.f('tk_mock_sub', {'h': left?.inHours ?? 0, 'm': (left?.inMinutes ?? 0) % 60}),
+          why: s.t('tk_mock_why'),
           reward: s.f('tk_coins_right', {'n': CoinRules.mockDone, 'c': CoinRules.quizCorrect}),
           rewardShort: '${plus(CoinRules.mockDone)}+',
-          action: s.t('tk_missed_btn'),
-          onTap: () => showMissedMocks(context, exam, missed),
-        ));
+          action: s.t('tk_mock_btn'),
+          done: done,
+          onTap: () => startTest(context, () => Launch.weeklyMock(st, exam, Schedule.weekSunday(now))),
+        ),
+      );
+    } else {
+      final missed = Schedule.missedSundays(now, st.profile.createdAt.isEmpty ? now : DateTime.parse(st.profile.createdAt), (wk) => st.progress.mockForWeek(exam, wk) != null);
+      if (missed.isNotEmpty) {
+        out.add(
+          TodayTask(
+            id: 'missed',
+            icon: Icons.event_busy_rounded,
+            color: C.mock,
+            title: missed.length == 1 ? s.t('tk_missed_t') : s.f('missed_mock_n', {'n': missed.length}),
+            sub: s.t('tk_missed_sub'),
+            why: s.t('missed_mock_rule'),
+            reward: s.f('tk_coins_right', {'n': CoinRules.mockDone, 'c': CoinRules.quizCorrect}),
+            rewardShort: '${plus(CoinRules.mockDone)}+',
+            action: s.t('tk_missed_btn'),
+            onTap: () => showMissedMocks(context, exam, missed),
+          ),
+        );
       }
     }
+    // गेम-रूप (निदेशक 19 दिसं 2026): ग़लतियाँ = बड़ा लाल बटन "अपनी N ग़लतियाँ सुधारें" (ग़लती-डायरी, startMistakes);
+    // कमज़ोर टॉपिक अलग पतली पट्टी।
+    final open = st.progress.openMistakes(exam);
+    if (open.isNotEmpty) {
+      out.add(
+        TodayTask(
+          id: 'fix',
+          icon: Icons.replay_rounded,
+          color: G.danger2,
+          title: s.f('ga_fix_btn', {'n': open.length}),
+          sub: s.t('tk_fix_sub'),
+          why: s.t('tk_fix_why'),
+          reward: s.f('tk_coins_fix', {'n': CoinRules.mistakeFixed}),
+          rewardShort: s.f('ga_per_q', {'n': CoinRules.mistakeFixed}),
+          action: s.t('tk_fix_btn'),
+          onTap: () => startMistakes(context, exam),
+        ),
+      );
+    }
     final weak = st.progress.weakTopics(exam: exam);
-    final due = st.progress.dueMistakes(exam);
-    if (weak.isNotEmpty || due.isNotEmpty) {
-      final wt = weak.isEmpty ? null : weak.first.$2;
-      final t = wt == null ? null : st.repo.manifestIfLoaded(exam)?.topicById[wt];
-      out.add(TodayTask(
-        id: 'fix',
-        icon: Icons.replay_rounded,
-        color: C.medium,
-        title: wt != null ? s.f('tk_weak_t', {'t': t?.name(st.lang) ?? wt, 'p': ((weak.first.$3) * 100).round()}) : s.f('tk_fix_t', {'n': due.length}),
-        sub: due.isNotEmpty ? s.f('due_mistakes', {'n': due.length}) : s.t('tk_fix_sub'),
-        why: s.t('tk_fix_why'),
-        reward: s.f('tk_coins_fix', {'n': CoinRules.mistakeFixed}),
-        rewardShort: null,
-        action: s.t('tk_fix_btn'),
-        onTap: () => wt != null ? startTest(context, () => Launch.weak(st, exam, wt)) : startMistakes(context, exam),
-      ));
+    if (weak.isNotEmpty) {
+      final wt = weak.first.$2;
+      final t = st.repo.manifestIfLoaded(exam)?.topicById[wt];
+      out.add(
+        TodayTask(
+          id: 'weak',
+          icon: Icons.trending_up_rounded,
+          color: C.medium,
+          title: s.f('tk_weak_t', {'t': t?.name(st.lang) ?? wt, 'p': ((weak.first.$3) * 100).round()}),
+          sub: s.t('tk_fix_sub'),
+          why: s.t('tk_fix_why'),
+          reward: s.f('tk_coins_fix', {'n': CoinRules.mistakeFixed}),
+          rewardShort: null,
+          action: s.t('tk_fix_btn'),
+          onTap: () => startTest(context, () => Launch.weak(st, exam, wt)),
+        ),
+      );
     }
   }
   out.sort((a, b) => todayOrder.indexOf(a.id).compareTo(todayOrder.indexOf(b.id)));
@@ -268,27 +307,33 @@ Future<void> showMissedMocks(BuildContext context, String exam, List<DateTime> s
     builder: (c) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(s.t('missed_mock_t'), style: h2),
-          const SizedBox(height: 4),
-          Text(s.t('missed_mock_rule'), style: small),
-          const SizedBox(height: 12),
-          for (final d in sundays) ...[
-            Box(
-              onTap: () {
-                Navigator.pop(c);
-                startTest(context, () => Launch.weeklyMock(st, exam, d, late: true));
-              },
-              child: Row(children: [
-                const Icon(Icons.event_busy_rounded, color: C.orange),
-                const SizedBox(width: 10),
-                Expanded(child: Text('${s.t('wd_7')}, ${d.day} ${s.t('mo_${d.month}')}', style: h3)),
-                const Icon(Icons.play_arrow_rounded, color: C.mock),
-              ]),
-            ),
-            const SizedBox(height: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(s.t('missed_mock_t'), style: h2),
+            const SizedBox(height: 4),
+            Text(s.t('missed_mock_rule'), style: small),
+            const SizedBox(height: 12),
+            for (final d in sundays) ...[
+              Box(
+                onTap: () {
+                  Navigator.pop(c);
+                  startTest(context, () => Launch.weeklyMock(st, exam, d, late: true));
+                },
+                child: Row(
+                  children: [
+                    const Icon(Icons.event_busy_rounded, color: C.orange),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text('${s.t('wd_7')}, ${d.day} ${s.t('mo_${d.month}')}', style: h3)),
+                    const Icon(Icons.play_arrow_rounded, color: C.mock),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
           ],
-        ]),
+        ),
       ),
     ),
   );
@@ -346,6 +391,26 @@ String hmLong(AppState st, int sec) {
   return s.f('t8_hr_min_n', {'h': h, 'm': m});
 }
 
+/// "1 घं 48 मि" / "4 घं" / "8 मि" (छोटा — आज की पढ़ाई का डिब्बा)
+String hmShort(AppState st, int sec) {
+  final s = st.s;
+  final h = sec ~/ 3600, m = (sec % 3600) ~/ 60;
+  if (h == 0) return s.f('ga_m', {'m': m});
+  if (m == 0) return s.f('ga_h', {'h': h});
+  return s.f('ga_hm', {'h': h, 'm': m});
+}
+
+/// इस हफ़्ते (सोमवार → आज) कितने दिन करंट अफ़ेयर्स का मिशन-काम पूरा हुआ (Progress.doneByDay में 'ca')
+int caDaysThisWeek(AppState st) {
+  final now = st.now;
+  final today = DateTime(now.year, now.month, now.day);
+  var n = 0;
+  for (var i = 0; i < now.weekday; i++) {
+    if (st.progress.doneByDay[dayKey(today.subtract(Duration(days: i)))]?.contains('ca') ?? false) n++;
+  }
+  return n;
+}
+
 // =====================================================================================
 /// v0.3.8 (निदेशक): "आज की पढ़ाई" — पट्टी + दाईं ओर दिन-तारीख़ की सुनहरी पट्टी · बड़े सुनहरे अक्षरों में
 /// "दैनिक लक्ष्य: 4 घंटे" · "8 मिनट पढ़े · 3 घंटे 51 मिनट बाकी" · आड़ी पट्टी। यहाँ कोई टाइमर/शुरू बटन नहीं —
@@ -361,27 +426,94 @@ class StudyTodayBox extends StatelessWidget {
     const target = StudyTracker.dailyTargetSec;
     final done = sec >= target;
     final rest = Schedule.isRestDay(now) && Integrations.petExams.contains(st.exam);
-    return SectionBox(
-      key: const ValueKey('study_today'),
-      title: s.t('today_study'),
-      icon: Icons.schedule_rounded,
-      tone: C.ol,
-      offset: .2,
-      trailing: GoldStrip('${s.t('wd_${now.weekday}')}, ${now.day} ${s.t('mo_${now.month}')}', key: const ValueKey('study_today_date'), size: 13.5),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        MetalGoldText(s.f('t8_daily_goal', {'t': hmLong(st, target)}), key: const ValueKey('study_today_goal'), size: 24),
-        const SizedBox(height: 4),
-        Text(
-          done ? s.f('t8_studied_done', {'a': hmLong(st, sec)}) : s.f('t8_studied_left', {'a': hmLong(st, sec), 'b': hmLong(st, target - sec)}),
-          key: const ValueKey('study_today_line'),
-          style: ts(15, w: FontWeight.w700, c: done ? C.easy : C.text, h: 1.3),
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: 8),
+      child: GameCard(
+        key: const ValueKey('study_today'),
+        pad: const EdgeInsets.fromLTRB(12, 7, 12, 9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.t('today_study'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.15),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${hmShort(st, sec)} / ${hmShort(st, target)}',
+                      key: const ValueKey('study_today_line'),
+                      maxLines: 1,
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: done ? G.green : G.gold1, height: 1.15),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            SlantHud(value: sec / target, segments: 16, key: const ValueKey('study_today_bar')),
+            if (st.tracker.selfToday > 0) ...[
+              const SizedBox(height: 5),
+              Text(s.f('self_today', {'m': st.tracker.selfToday}), style: ts(12, c: G.muted)),
+            ],
+            if (rest)
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(
+                  s.t('tk_rest'),
+                  style: ts(12.5, c: C.greenText, w: FontWeight.w700),
+                ),
+              ),
+          ],
         ),
-        const SizedBox(height: 8),
-        HudBar(value: sec / target, segments: 16, color: const Color(0xFFFFE6A3), color2: C.gold, height: 14),
-        if (st.tracker.selfToday > 0) ...[const SizedBox(height: 6), Text(s.f('self_today', {'m': st.tracker.selfToday}), style: ts(12.5, c: C.text))],
-        if (rest) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('tk_rest'), style: ts(13, c: C.greenText, w: FontWeight.w700))),
-      ]),
+      ),
+    );
+  }
+}
+
+/// तिरछे टुकड़ों वाली HUD-पट्टी (गेम-रूप): भरे टुकड़े सुनहरे, बाकी धुंधले
+class SlantHud extends StatelessWidget {
+  const SlantHud({super.key, required this.value, this.segments = 16, this.height = 9, this.color = G.gold2});
+  final double value;
+  final int segments;
+  final double height;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    final v = value.clamp(0.0, 1.0);
+    final full = v * segments;
+    return Semantics(
+      value: '${(v * 100).round()}%',
+      child: SizedBox(
+        height: height,
+        child: Row(
+          children: [
+            for (var i = 0; i < segments; i++) ...[
+              if (i > 0) const SizedBox(width: 2.5),
+              Expanded(
+                child: Container(
+                  decoration: ShapeDecoration(
+                    shape: const SlantBorder(slant: 4),
+                    gradient: i < full.floor()
+                        ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.gold1, G.gold2])
+                        : (i < full ? LinearGradient(colors: [G.gold2, G.gold2, Colors.white.withValues(alpha: .10)], stops: [0, full - i, full - i]) : null),
+                    color: i < full ? null : Colors.white.withValues(alpha: .10),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -393,15 +525,18 @@ class MetalGoldText extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (r) => const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFF1C2), C.goldLight, C.gold, Color(0xFFB8860B), C.goldLight],
-          stops: [0, .3, .55, .8, 1],
-        ).createShader(r),
-        child: Text(text, style: ts(size, w: FontWeight.w800, c: Colors.white, h: 1.2)),
-      );
+    blendMode: BlendMode.srcIn,
+    shaderCallback: (r) => const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFFFFF1C2), C.goldLight, C.gold, Color(0xFFB8860B), C.goldLight],
+      stops: [0, .3, .55, .8, 1],
+    ).createShader(r),
+    child: Text(
+      text,
+      style: ts(size, w: FontWeight.w800, c: Colors.white, h: 1.2),
+    ),
+  );
 }
 
 // =====================================================================================
@@ -424,42 +559,175 @@ class TodayMission extends StatelessWidget {
     final tasks = buildTodayTasks(context, st, exam, items, available);
     final ids = {for (final i in items) i.id};
     // दिखाने का क्रम todayOrder से (नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़ …)
-    final mission = [for (final t in tasks) if (ids.contains(t.id)) t];
-    final extra = [for (final t in tasks) if (!ids.contains(t.id)) t];
+    final mission = [
+      for (final t in tasks)
+        if (ids.contains(t.id)) t,
+    ];
+    final extra = [
+      for (final t in tasks)
+        if (!ids.contains(t.id) && t.id != 'fix') t,
+    ];
+    final fix = tasks.where((t) => t.id == 'fix').firstOrNull;
     final count = items.where((i) => i.done).length;
     final allDone = items.where((i) => !i.optional).every((i) => i.done);
-    return SectionBox(
+    final coinStyle = const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.1);
+    final coinNum = const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.gold1, height: 1.1);
+    return Column(
       key: const ValueKey('home_mission'),
-      title: s.t('mission'),
-      icon: Icons.flag_rounded,
-      tone: C.gold,
-      offset: .6,
-      trailing: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(color: C.tint(C.gold, .18), borderRadius: BorderRadius.circular(999), border: Border.all(color: Bx.edge(C.gold))),
-        child: Text(s.f('n_of_done', {'a': count, 'b': items.length}), style: ts(13.5, w: FontWeight.w800, c: C.gold)),
-      ),
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // शीर्षक + "3/7" एक ही पंक्ति में
         Padding(
-          padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (fallback != null) Padding(key: const ValueKey('home_exam_fallback'), padding: const EdgeInsets.only(bottom: 4), child: Text(fallback!, style: small)),
-            if (!available) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(s.t('exam_no_content'), style: small)),
-            if (!allDone) Text(s.f('tk_bonus', {'n': CoinRules.missionAll}), style: ts(13.5, c: C.text, w: FontWeight.w600)),
-          ]),
+          padding: const EdgeInsets.fromLTRB(2, 2, 2, 6),
+          child: Row(
+            children: [
+              Expanded(child: GameTitle(s.t('ga_missions'), size: 18)),
+              const SizedBox(width: 8),
+              Container(
+                key: const ValueKey('home_mission_count'),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(side: BorderSide(color: G.gold2, width: 1.2)),
+                  color: G.deep(G.gold2, .25),
+                ),
+                child: Text(
+                  '$count/${items.length}',
+                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1, height: 1.2),
+                ),
+              ),
+            ],
+          ),
         ),
+        if (fallback != null)
+          Padding(
+            key: const ValueKey('home_exam_fallback'),
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
+            child: Text(fallback!, style: ts(12.5, c: G.muted)),
+          ),
+        if (!available)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
+            child: Text(s.t('exam_no_content'), style: ts(12.5, c: G.muted)),
+          ),
         if (allDone) _AllDone(),
-        Column(key: const ValueKey('mission_list'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final (i, t) in mission.indexed) _NumberedTask(n: i + 1, task: t),
-        ]),
-        if (extra.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Align(alignment: Alignment.centerLeft, child: GoldStrip(s.t('t8_extra_tasks'), icon: Icons.star_rounded, size: 14)),
-          const SizedBox(height: 4),
-          BoxRows(children: [for (final t in extra) _TaskRow(task: t)]),
-        ],
-      ]),
+        Column(
+          key: const ValueKey('mission_list'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, t) in mission.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: _MissionStrip(n: i + 1, task: t, color: G.strip(i)),
+              ),
+          ],
+        ),
+        // सिक्के एक ही पंक्ति में (हर पंक्ति में नहीं)
+        Padding(
+          key: const ValueKey('home_mission_coins'),
+          padding: const EdgeInsets.fromLTRB(2, 0, 4, 8),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${s.t('ga_each')} ', style: coinStyle),
+                  const GoldCoin(size: 15),
+                  Text(' +${CoinRules.missionTask}', style: coinNum),
+                  Text('  ·  ${s.t('ga_all_done')} ', style: coinStyle),
+                  const GoldCoin(size: 15),
+                  Text(' +${CoinRules.missionAll}', style: coinNum),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // ग़लतियाँ = बड़ा मोटा लाल बटन, लगातार चमक (ख़तरे वाली बात)
+        if (fix != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: GameBtn(
+              key: const ValueKey('mission_fix'),
+              label: fix.title,
+              kind: GameBtnKind.danger,
+              loop: true,
+              height: 50,
+              fontSize: 18,
+              onTap: fix.enabled ? fix.onTap : null,
+              trailing: fix.rewardShort == null
+                  ? null
+                  : Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: Colors.black.withValues(alpha: .28)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const GoldCoin(size: 14),
+                          const SizedBox(width: 3),
+                          Text(
+                            fix.rewardShort!,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1.1),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+        // बाकी ख़ास काम (मॉक, छूटे मॉक, कमज़ोर टॉपिक, लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
+        for (final t in extra)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: _MissionStrip(task: t, color: t.id == 'levelup' ? G.special1 : t.color),
+          ),
+      ],
+    );
+  }
+}
+
+/// एक मिशन = तिरछी रंगीन पट्टी: क्रमांक · शीर्षक (सफ़ेद, मोटा) · उप-पंक्ति (पट्टी के रंग में) · "चलो ▶"/✓ · नीचे प्रगति-बार
+class _MissionStrip extends StatelessWidget {
+  const _MissionStrip({this.n, required this.task, required this.color});
+  final int? n;
+  final TodayTask task;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    final t = task;
+    final s = AppScope.of(context).s;
+    return Opacity(
+      key: ValueKey('mission_${t.id}'),
+      opacity: t.enabled ? 1 : .5,
+      child: GameStrip(
+        key: ValueKey('mission_bar_${t.id}'),
+        color: color,
+        title: t.title,
+        sub: t.sub,
+        done: t.done,
+        progress: t.done ? 1 : t.fraction,
+        height: 48,
+        onTap: t.enabled ? t.onTap : null,
+        lead: n == null
+            ? Icon(t.icon, size: 18, color: color)
+            : SizedBox(
+                width: 16,
+                child: Text(
+                  '$n',
+                  key: ValueKey('home_mnum_$n'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 18, color: Color.lerp(color, Colors.white, .2), height: 1),
+                ),
+              ),
+        trailing: ValueListenableBuilder<Object?>(
+          valueListenable: launching,
+          builder: (context, busy, _) => busy == 'mission_${t.id}'
+              ? Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.2, color: color)),
+                )
+              : StripGo(color: color, label: s.t('ga_go'), done: t.done),
+        ),
+      ),
     );
   }
 }
@@ -472,36 +740,34 @@ class _AllDone extends StatelessWidget {
       key: const ValueKey('home_all_done'),
       margin: const EdgeInsets.fromLTRB(2, 2, 2, 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.tint(C.easy, .14), borderRadius: BorderRadius.circular(12), border: Border.all(color: Bx.edge(C.easy))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          const Icon(Icons.emoji_events_rounded, color: C.gold, size: 28),
-          const SizedBox(width: 10),
-          Expanded(child: Text(s.t('tk_all_t'), style: ts(16, w: FontWeight.w800, h: 1.25))),
-        ]),
-        const SizedBox(height: 4),
-        Text(s.f('tk_all_s', {'n': CoinRules.missionAll}), style: small),
-        const SizedBox(height: 8),
-        Align(alignment: Alignment.centerLeft, child: TonalBtn(s.t('tk_all_btn'), color: C.notes, icon: Icons.menu_book_rounded, onPressed: () => HomeShell.goTab(context, 1))),
-      ]),
+      decoration: BoxDecoration(
+        color: C.tint(C.easy, .14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Bx.edge(C.easy)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.emoji_events_rounded, color: C.gold, size: 28),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(s.t('tk_all_t'), style: ts(16, w: FontWeight.w800, h: 1.25)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(s.f('tk_all_s', {'n': CoinRules.missionAll}), style: small),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TonalBtn(s.t('tk_all_btn'), color: C.notes, icon: Icons.menu_book_rounded, onPressed: () => HomeShell.goTab(context, 1)),
+          ),
+        ],
+      ),
     );
   }
-}
-
-/// सिक्कों की छोटी chip ("+25")
-class _CoinTag extends StatelessWidget {
-  const _CoinTag(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(color: C.goldBg, borderRadius: BorderRadius.circular(999), border: Border.all(color: C.goldDeep)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.toll_rounded, size: 14, color: C.gold),
-          const SizedBox(width: 3),
-          Text(text, style: numStyle(12.5, color: C.gold)),
-        ]),
-      );
 }
 
 /// धातु जैसा सुनहरा अंक, धीमी चमक की लकीर (हल्के-इफ़ेक्ट/कम-हलचल में स्थिर); पूरा = छोटा ✓
@@ -528,18 +794,21 @@ class GoldNumeral extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Stack(clipBehavior: Clip.none, children: [
-        ShimmerSweep(shape: const CircleBorder(), strength: .38, offset: n * .13, period: const Duration(milliseconds: 3800), child: face),
-        if (done)
-          Positioned(
-            right: -3,
-            bottom: -3,
-            child: Container(
-              decoration: const BoxDecoration(color: C.bg, shape: BoxShape.circle),
-              child: const Icon(Icons.check_circle_rounded, size: 18, color: C.easy),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ShimmerSweep(shape: const CircleBorder(), strength: .38, offset: n * .13, period: const Duration(milliseconds: 3800), child: face),
+          if (done)
+            Positioned(
+              right: -3,
+              bottom: -3,
+              child: Container(
+                decoration: const BoxDecoration(color: C.bg, shape: BoxShape.circle),
+                child: const Icon(Icons.check_circle_rounded, size: 18, color: C.easy),
+              ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -580,66 +849,9 @@ class _PressPopState extends State<PressPop> {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: r,
-              splashColor: C.gold.withValues(alpha: .18),
-              highlightColor: Colors.transparent,
-              onTap: widget.onTap,
-              child: widget.child,
-            ),
+            child: InkWell(borderRadius: r, splashColor: C.gold.withValues(alpha: .18), highlightColor: Colors.transparent, onTap: widget.onTap, child: widget.child),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// एक क्रमांकित काम: [1] शीर्षक · छोटी पंक्ति · सिक्के · ›  /  नीचे सुनहरी प्रगति-पट्टी
-class _NumberedTask extends StatelessWidget {
-  const _NumberedTask({required this.n, required this.task});
-  final int n;
-  final TodayTask task;
-  @override
-  Widget build(BuildContext context) {
-    final t = task;
-    return Opacity(
-      opacity: t.enabled ? 1 : .5,
-      child: Semantics(
-        button: true,
-        label: '$n. ${t.title}. ${t.sub}${t.reward == null ? '' : '. ${t.reward}'}',
-        excludeSemantics: true,
-        child: Column(key: ValueKey('mission_${t.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          PressPop(
-            onTap: t.enabled ? t.onTap : null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 60),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 2, 8),
-                child: Row(children: [
-                  GoldNumeral(n, done: t.done),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t.title,
-                          maxLines: 2,
-                          style: ts(15.5, w: FontWeight.w800, c: t.done ? C.muted : C.text, h: 1.25)
-                              .copyWith(decoration: t.done ? TextDecoration.lineThrough : null, decorationColor: C.muted)),
-                      Text(t.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted, h: 1.25)),
-                    ]),
-                  ),
-                  if (!t.done && t.rewardShort != null) ...[const SizedBox(width: 6), _CoinTag(t.rewardShort!)],
-                  ValueListenableBuilder<Object?>(
-                    valueListenable: launching,
-                    builder: (context, busy, _) => busy == 'mission_${t.id}'
-                        ? const Padding(padding: EdgeInsets.all(6), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.gold)))
-                        : Icon(Icons.chevron_right_rounded, color: t.done ? C.faint : C.gold),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-          TaskProgressBar(value: t.done ? 1 : t.fraction, done: t.done, key: ValueKey('mission_bar_${t.id}')),
-        ]),
       ),
     );
   }
@@ -652,74 +864,32 @@ class TaskProgressBar extends StatelessWidget {
   final bool done;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-        child: Row(children: [
-          Expanded(
-            child: Container(
-              height: 6,
-              decoration: BoxDecoration(color: const Color(0x40B8860B), borderRadius: BorderRadius.circular(6)),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: value.clamp(0.0, 1.0),
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      gradient: LinearGradient(colors: done ? const [Color(0xFF2E9E5B), C.easy] : const [C.goldDeep, C.gold, C.goldLight]),
-                    ),
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 6,
+            decoration: BoxDecoration(color: const Color(0x40B8860B), borderRadius: BorderRadius.circular(6)),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: value.clamp(0.0, 1.0),
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    gradient: LinearGradient(colors: done ? const [Color(0xFF2E9E5B), C.easy] : const [C.goldDeep, C.gold, C.goldLight]),
                   ),
                 ),
               ),
             ),
           ),
-          if (done) ...[const SizedBox(width: 6), const Icon(Icons.check_circle_rounded, size: 16, color: C.easy)],
-        ]),
-      );
-}
-
-/// ख़ास काम (मॉक, छूटे मॉक, कमज़ोर टॉपिक, लेवल-अप) — एक पंक्ति: आइकन · शीर्षक + छोटी पंक्ति · सिक्के · ›
-class _TaskRow extends StatelessWidget {
-  const _TaskRow({required this.task});
-  final TodayTask task;
-  @override
-  Widget build(BuildContext context) {
-    final t = task;
-    return Opacity(
-      opacity: t.enabled ? 1 : .45,
-      child: Semantics(
-        button: true,
-        label: '${t.title}. ${t.sub}${t.reward == null ? '' : '. ${t.reward}'}',
-        excludeSemantics: true,
-        child: PressPop(
-          key: ValueKey('mission_${t.id}'),
-          onTap: t.enabled ? t.onTap : null,
-          radius: 10,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 2, 6),
-              child: Row(children: [
-                HexIcon(t.icon, color: t.done ? C.easy : t.color, size: 34, done: t.done),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t.title,
-                        maxLines: 2,
-                        style: ts(15.5, w: FontWeight.w800, c: t.done ? C.faint : C.text, h: 1.25)
-                            .copyWith(decoration: t.done ? TextDecoration.lineThrough : null, decorationColor: C.faint)),
-                    Text(t.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted, h: 1.25)),
-                  ]),
-                ),
-                if (!t.done && t.rewardShort != null) ...[const SizedBox(width: 6), _CoinTag(t.rewardShort!)],
-                Icon(Icons.chevron_right_rounded, color: t.done ? C.faint : t.color),
-              ]),
-            ),
-          ),
         ),
-      ),
-    );
-  }
+        if (done) ...[const SizedBox(width: 6), const Icon(Icons.check_circle_rounded, size: 16, color: C.easy)],
+      ],
+    ),
+  );
 }
 
 /// पुराने छात्रों के लिए एक बार: "बाकी सब अब ☰ मेनू में" (3 बार दिखकर या ✕ से बंद)
@@ -765,12 +935,20 @@ class _MovedHintState extends State<MovedHint> {
         _close();
         HomeShell.openMenu(context);
       },
-      child: Row(children: [
-        const Icon(Icons.menu_rounded, color: C.notes, size: 22),
-        const SizedBox(width: 8),
-        Expanded(child: Text(s.t('tk_moved'), style: ts(13.5, w: FontWeight.w700, h: 1.3))),
-        IconButton(tooltip: s.t('close'), onPressed: _close, icon: const Icon(Icons.close_rounded, color: C.muted, size: 20)),
-      ]),
+      child: Row(
+        children: [
+          const Icon(Icons.menu_rounded, color: C.notes, size: 22),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(s.t('tk_moved'), style: ts(13.5, w: FontWeight.w700, h: 1.3)),
+          ),
+          IconButton(
+            tooltip: s.t('close'),
+            onPressed: _close,
+            icon: const Icon(Icons.close_rounded, color: C.muted, size: 20),
+          ),
+        ],
+      ),
     );
   }
 }

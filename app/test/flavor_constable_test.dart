@@ -73,6 +73,8 @@ Profile _adult() => Profile()
   ..createdAt = '2026-11-28';
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

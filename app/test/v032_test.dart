@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/widgets/app_drawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
@@ -86,6 +87,8 @@ Future<AppState> signedUser(WidgetTester t, MemoryDocStore db, {String lang = 'h
 }
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -163,11 +166,11 @@ void main() {
   });
 
   group('I — पढ़ने का आकार (A− / A+)', () {
-    test('सीमाएँ: 12 … 25, डिफ़ॉल्ट 13.5 (v0.3.8: नोट्स 2 नाप छोटे; वन-लाइनर पहले जैसे 17)', () {
-      expect(ReadSize.steps.first, 12);
+    test('सीमाएँ: 10 … 25 (चरण A: 3 और छोटे), डिफ़ॉल्ट 13.5 (v0.3.8: नोट्स 2 नाप छोटे; वन-लाइनर पहले जैसे 17)', () {
+      expect(ReadSize.steps.first, 10);
       expect(ReadSize.steps.last, 25);
       expect(ReadSize.steps[ReadSize.defaultIndex], 13.5);
-      expect(ReadSize.defaultIndex, 1);
+      expect(ReadSize.defaultIndex, 3);
       expect(ReadSize.steps[ReadSize.defaultIndex + ReadSize.oneLinerOffset], 17);
       expect(ReadSize.canSmaller(0), isFalse);
       expect(ReadSize.canBigger(ReadSize.steps.length - 1), isFalse);
@@ -411,7 +414,9 @@ void main() {
       for (var i = 0; i < 5; i++) {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
         await pumpN(t, 4);
-        final pill = find.byType(LangPill);
+        // गेम-रूप (19 दिसं 2026): गोल हिं/EN (LangPill) या सुनहरा "भाषा: हिंदी ▾" ड्रॉपडाउन (LangDropChip → मेनू से चुनें)
+        final drop = find.byType(LangDropChip);
+        final pill = drop.evaluate().isNotEmpty ? drop : find.byType(LangPill);
         expect(pill, findsOneWidget, reason: 'tab $i');
         final r = t.getRect(pill);
         expect(r.right, lessThanOrEqualTo(320), reason: 'tab $i');
@@ -419,6 +424,10 @@ void main() {
         final before = st.lang;
         await t.tap(pill);
         await pumpN(t, 3);
+        if (pill == drop) {
+          await t.tap(find.byKey(ValueKey('lang_opt_${before == 'hi' ? 'en' : 'hi'}')));
+          await pumpN(t, 3);
+        }
         expect(st.lang, before == 'hi' ? 'en' : 'hi', reason: 'tab $i');
         final e = t.takeException();
         expect(e, isNull, reason: 'tab $i (${st.lang}): ${e is FlutterError ? e.diagnostics.map((d) => d.toString()).where((l) => l.contains('file:///')).join(' | ') : e}');
@@ -521,7 +530,7 @@ void main() {
       expect(find.byKey(const ValueKey('study_actions')), findsOneWidget);
       // गिनती 1-2-3 दोहराई नहीं
       expect(find.textContaining('1. 1.'), findsNothing);
-      expect(find.text('1. ${st.s.t('pk_subject_l')}'), findsOneWidget);
+      expect(find.text(st.s.t('pk_f_subject')), findsOneWidget);
       await teardown(t);
     });
   });
@@ -651,7 +660,7 @@ void main() {
           await pumpN(t, 8);
           await t.tap(find.byKey(const ValueKey('read_smaller')));
           await pumpN(t, 20);
-          expect(st.readSize, 0, reason: 'सबसे छोटा नाप');
+          expect(st.readSize, ReadSize.defaultIndex - 1, reason: 'एक नाप छोटा');
           await shot(t, '${tag}_notes_small');
           for (var i = 0; i < 5; i++) {
             await t.tap(find.byKey(const ValueKey('read_bigger')));

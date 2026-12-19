@@ -70,6 +70,8 @@ Future<void> _scrollTo(WidgetTester t, String key) async {
 double _top(WidgetTester t, String key) => t.getTopLeft(find.byKey(ValueKey(key), skipOffstage: false)).dy;
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -213,10 +215,10 @@ void main() {
           await shot(t, '${lang}_${w.toInt()}_drawer_games');
           await _scrollTo(t, 'dr_shop');
           await _scrollTo(t, 'dr_game_math_grid');
-          has(['dr_sub_fun', for (final g in fun) 'dr_game_$g', 'dr_sub_friends', 'dr_challenges', 'dr_loot', 'dr_sub_coins', 'dr_hub', 'dr_shop']);
+          has(['dr_sub_fun', for (final g in fun) 'dr_game_$g', 'dr_sub_friends', 'dr_challenges', 'dr_loot', 'dr_hub', 'dr_shop']);
           expect(_top(t, 'dr_sub_fun'), lessThan(_top(t, 'dr_game_math_grid')));
           expect(_top(t, 'dr_sub_friends'), lessThan(_top(t, 'dr_challenges')));
-          expect(_top(t, 'dr_sub_coins'), lessThan(_top(t, 'dr_hub')));
+          expect(_top(t, 'dr_loot'), lessThan(_top(t, 'dr_hub')), reason: 'सिक्के अब अपने हिस्से में, खेलों के बाद');
           await shot(t, '${lang}_${w.toInt()}_drawer_games_2');
           await teardown(t);
         });

@@ -11,6 +11,8 @@ import '../core/study_time.dart';
 import '../engine/study_pick.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/study_zone.dart' show StudyClock;
 import '../widgets/rewards.dart';
 import 'coins_hub.dart' show openCoinHub;
 import 'shell.dart';
@@ -157,9 +159,10 @@ class RoomTabState extends State<RoomTab> {
                 ? null
                 : '${switch (pick.scope) { PickScope.topic => pick.topic!.name(st.lang), PickScope.chapter => pick.chapter!.name(st.lang), PickScope.subject => pick.subject.name(st.lang) }}\n${pick.subject.name(st.lang)} · $kindLabel';
     return [
-      SectionBox(
+      _SlimBox(
         key: const ValueKey('room_step1'),
-        title: s.t('room_step1'),
+        step: 'STEP 1',
+        title: s.t('rm_step1'),
         icon: Icons.timer_rounded,
         tone: C.ol,
         child: Wrap(spacing: 8, runSpacing: 8, children: [
@@ -168,9 +171,10 @@ class RoomTabState extends State<RoomTab> {
         ]),
       ),
       if (what != null)
-        SectionBox(
+        _SlimBox(
           key: const ValueKey('room_step2'),
-          title: s.t('room_step2'),
+          step: 'STEP 2',
+          title: s.t('rm_step2'),
           icon: Icons.menu_book_rounded,
           tone: C.notes,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -399,7 +403,7 @@ class _Running extends StatelessWidget {
         ]),
       ),
       if (m != null && sel.isCa)
-        SectionBox(
+        _SlimBox(
           title: s.t('room_now_reading'),
           icon: Icons.menu_book_rounded,
           tone: C.notes,
@@ -410,7 +414,7 @@ class _Running extends StatelessWidget {
           ]),
         )
       else if (pick != null)
-        SectionBox(
+        _SlimBox(
           title: s.t('room_now_reading'),
           icon: Icons.menu_book_rounded,
           tone: C.notes,
@@ -450,7 +454,6 @@ class RoomStopwatch extends StatelessWidget {
     final r = st.room;
     final active = r.active;
     final paused = r.paused;
-    final sec = r.studiedSec;
     final goal = active ? fmtHM(st, r.goalSec) : (goalLabel ?? '');
     Future<void> finish() async {
       final ok = await confirm(context, s.t('room_stop_q'), s.f('room_stop_b', {'t': fmtHM(st, r.studiedSec)}), s.t('t8_room_finish'));
@@ -464,33 +467,28 @@ class RoomStopwatch extends StatelessWidget {
       if (ok && context.mounted) st.room.resetClock();
     }
 
-    return SectionBox(
+    return _SlimBox(
       key: const ValueKey('room_clock'),
       title: s.t('t8_room_clock_h'),
       icon: Icons.timer_rounded,
       tone: C.ol,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // बड़े अंक — गहरे खाने में, सुनहरी किनारी
-        Container(
-          key: const ValueKey('room_digits'),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0E1218),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Bx.edge(C.gold), width: 1.6),
-          ),
-          child: Row(children: [
-            Icon(paused ? Icons.pause_circle_filled_rounded : Icons.timer_rounded, color: paused ? C.medium : (active ? C.ol : C.muted), size: 26),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(hms(sec), maxLines: 1, style: numStyle(40, color: active ? C.text : C.muted).copyWith(letterSpacing: 1)),
+        // चरण A: काला डिब्बा, सुनहरी किनार/चमक, HH:MM:SS.cc (सौवाँ हिस्सा छोटा, नारंगी) — पढ़ाई-पाठक वाली वही घड़ी
+        Row(key: const ValueKey('room_digits'), children: [
+          Icon(paused ? Icons.pause_circle_filled_rounded : Icons.timer_rounded, color: paused ? C.medium : (active ? G.gold2 : C.muted), size: 26),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: StudyClock(
+                size: 30,
+                dim: !active,
+                seconds: () => st.room.studiedSec,
+                running: () => st.room.active && !st.room.paused && st.tracker.counting,
               ),
             ),
-          ]),
-        ),
+          ),
+        ]),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: Text(s.f('t8_room_goal', {'t': goal, 'p': (r.progress * 100).floor()}), style: ts(13.5, w: FontWeight.w700, c: C.text, h: 1.3))),
@@ -498,71 +496,33 @@ class RoomStopwatch extends StatelessWidget {
         const SizedBox(height: 6),
         HudBar(value: active ? r.progress : 0, segments: 12, color: C.ol, height: 8),
         if (status != null) ...[const SizedBox(height: 10), status!],
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Row(children: [
           Expanded(
-            child: _ClockBtn(
+            child: GameBtn(
               key: const ValueKey('room_start'),
               icon: Icons.play_arrow_rounded,
               label: s.t(paused ? 't8_room_resume' : 't8_room_start'),
-              color: C.lime,
-              filled: true,
+              loop: !active || paused,
+              height: 40,
               onTap: !active ? onStart : (paused ? r.resume : null),
             ),
           ),
           const SizedBox(width: 8),
-          Expanded(child: _ClockBtn(key: const ValueKey('room_pause'), icon: Icons.pause_rounded, label: s.t('t8_room_pause'), color: C.medium, onTap: active && !paused ? r.pause : null)),
+          Expanded(
+              child: GameBtn(
+                  key: const ValueKey('room_pause'), icon: Icons.pause_rounded, label: s.t('t8_room_pause'), kind: GameBtnKind.dark, color: G.orange, height: 40, onTap: active && !paused ? r.pause : null)),
         ]),
-        const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: _ClockBtn(key: const ValueKey('room_finish'), icon: Icons.flag_rounded, label: s.t('t8_room_finish'), color: C.gold, onTap: active ? finish : null)),
+          Expanded(
+              child: GameBtn(
+                  key: const ValueKey('room_finish'), icon: Icons.flag_rounded, label: s.t('t8_room_finish'), kind: GameBtnKind.dark, color: G.gold2, height: 40, onTap: active ? finish : null)),
           const SizedBox(width: 8),
-          Expanded(child: _ClockBtn(key: const ValueKey('room_reset'), icon: Icons.restart_alt_rounded, label: s.t('t8_room_reset'), color: C.hard, onTap: active ? reset : null)),
+          Expanded(
+              child: GameBtn(
+                  key: const ValueKey('room_reset'), icon: Icons.restart_alt_rounded, label: s.t('t8_room_reset'), kind: GameBtnKind.dark, color: G.red, height: 40, onTap: active ? reset : null)),
         ]),
       ]),
-    );
-  }
-}
-
-/// घड़ी का एक बटन (आइकन + पाठ, ≥ 52 dp; बंद = धुँधला)
-class _ClockBtn extends StatelessWidget {
-  const _ClockBtn({super.key, required this.icon, required this.label, required this.color, required this.onTap, this.filled = false});
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback? onTap;
-  final bool filled;
-  @override
-  Widget build(BuildContext context) {
-    final on = onTap != null;
-    final fg = filled && on ? C.bg : (on ? C.text : C.faint);
-    return Semantics(
-      button: true,
-      enabled: on,
-      label: label,
-      excludeSemantics: true,
-      child: Opacity(
-        opacity: on ? 1 : .45,
-        child: Material(
-          color: filled && on ? color : Color.alphaBlend(color.withValues(alpha: on ? .16 : .06), C.boxFill),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: on ? color : C.fieldLine, width: 1.5)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(icon, size: 22, color: filled && on ? C.bg : color),
-                  const SizedBox(width: 6),
-                  Flexible(child: Text(label, maxLines: 2, textAlign: TextAlign.center, style: ts(14.5, w: FontWeight.w800, c: fg, h: 1.2))),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -697,7 +657,7 @@ class _BreakCard extends StatelessWidget {
       Navigator.push(context, page(Builder(builder: (c) => Integrations.breakZoneScreen(c, lang: st.lang, onExit: () => Navigator.pop(c)))));
     }
 
-    return SectionBox(
+    return _SlimBox(
       key: const ValueKey('room_break'),
       title: s.t('break_title'),
       icon: Icons.free_breakfast_rounded,
@@ -723,5 +683,36 @@ class _BreakCard extends StatelessWidget {
               ),
       ]),
     );
+  }
+}
+
+/// चरण A: पतला गेम-कार्ड (कटे कोने, आधी गद्दी) + ऊपर StepHead/छोटा रंगीन शीर्षक — पुराने मोटे SectionBox की जगह
+class _SlimBox extends StatelessWidget {
+  const _SlimBox({super.key, required this.title, required this.child, this.step, this.icon, this.tone = C.gold, this.margin = const EdgeInsets.only(bottom: 10), this.onTap});
+  final String title;
+  final String? step;
+  final IconData? icon;
+  final Color tone;
+  final EdgeInsets margin;
+  final VoidCallback? onTap;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final head = step != null
+        ? StepHead(step: step!, title: title)
+        : Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 6),
+            child: Row(children: [
+              if (icon != null) ...[Icon(icon, size: 17, color: tone), const SizedBox(width: 6)],
+              Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Color.lerp(tone, Colors.white, .35), height: 1.15))),
+            ]),
+          );
+    Widget card = GameCard(
+      border: tone.withValues(alpha: .75),
+      pad: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [head, child]),
+    );
+    if (onTap != null) card = GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: card);
+    return Padding(padding: margin, child: card);
   }
 }

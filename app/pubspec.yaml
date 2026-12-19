@@ -183,3 +183,22 @@ flutter:
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk-Variable.ttf
+    # नोट्स-पाठक के फ़ॉन्ट (OFL, google/fonts) — सिर्फ़ Regular + Bold (APK छोटा रखने को)
+    - family: Hind
+      fonts:
+        - asset: assets/fonts/Hind-Regular.ttf
+        - asset: assets/fonts/Hind-Bold.ttf
+          weight: 700
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+    - family: Martel
+      fonts:
+        - asset: assets/fonts/Martel-Regular.ttf
+        - asset: assets/fonts/Martel-Bold.ttf
+          weight: 700
+    - family: TiroDevanagariHindi
+      fonts:
+        - asset: assets/fonts/TiroDevanagariHindi-Regular.ttf

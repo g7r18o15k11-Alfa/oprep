@@ -1,14 +1,14 @@
 import '../content/models.dart';
 import '../core/app_state.dart';
-import '../engine/builder.dart' show StudyBuilder;
 import '../engine/qfilter.dart';
 import '../engine/schedule.dart';
 import 'test_runner.dart';
 
 /// टेस्ट बनाने वाले छोटे कारख़ाने — Home, पढ़ाई टैब, स्टडी रूम सब यहीं से।
 class Launch {
-  /// "आज का मिशन" की क्विज़ — मिशन पूरा होने के लिए कम-से-कम इतने प्रश्न (निदेशक का नियम; tk_quiz_t भी यही लेता है)
-  static const missionQuizTarget = StudyBuilder.dailyQuizSize;
+  /// "आज का मिशन" की क्विज़ (मिशन 4, "MCQ गेम") — मिशन पूरा होने के लिए कम-से-कम इतने प्रश्न। निदेशक 19 दिसं 2026:
+  /// 20 सवाल (पहले 45)। प्रश्नों का पूल StudyBuilder.dailyQuizSize (45) ही रहता है — छात्र चाहे तो ज़्यादा कर सकता है।
+  static const missionQuizTarget = 20;
 
   /// v0.3.7: गिनती पहले से मिशन-लक्ष्य पर (बदल सकते हैं); कम प्रश्न = सिक्के/पढ़ाई-समय हाँ, मिशन का ✓ नहीं
   static Future<TestSpec?> dailyQuiz(AppState st, String exam) async {

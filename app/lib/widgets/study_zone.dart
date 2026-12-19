@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'share_card.dart';
+import 'gfx/game.dart';
 
 import 'package:oprep_avatar/oprep_avatar.dart';
 
@@ -232,6 +234,122 @@ class _CoinPop extends StatelessWidget {
           Text('+${entry.amount}', style: numStyle(18, color: C.gold)),
           const SizedBox(width: 8),
           Text(s.t('coin_r_${entry.reason}'), style: const TextStyle(color: C.text, fontWeight: FontWeight.w700, fontSize: 14)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// चरण A (निदेशक, मॉकअप ④/⑫): काला डिब्बा, सुनहरी किनार/चमक, HH:MM:SS.cc — सेकंड [seconds] से (असली पढ़ाई का
+/// समय: स्टडी रूम सत्र चालू हो तो उसका, नहीं तो आज की पढ़ाई — StudyTracker), सौवाँ हिस्सा Ticker से टिकता है
+/// (सिर्फ़ जब गिनती चल रही हो, [running])। GfxScope.still (lite/कम-एनिमेशन) में सिर्फ़ सेकंड।
+/// अंक दो अलग Text: 'HH:MM:SS' और '.cc' (छोटे, नारंगी)।
+class StudyClock extends StatefulWidget {
+  const StudyClock({super.key, required this.seconds, required this.running, this.size = 18, this.icon, this.dim = false});
+
+  /// अभी के सेकंड (हर फ़्रेम/सेकंड पढ़ा जाता है)
+  final int Function() seconds;
+
+  /// गिनती चल रही है? (तभी सौवाँ हिस्सा चलता है)
+  final bool Function() running;
+  final double size;
+  final Widget? icon;
+
+  /// बंद घड़ी (धुँधले अंक)
+  final bool dim;
+
+  static String hms(int sec) {
+    final h = sec ~/ 3600, m = (sec % 3600) ~/ 60, x = sec % 60;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(h)}:${two(m)}:${two(x)}';
+  }
+
+  @override
+  State<StudyClock> createState() => _StudyClockState();
+}
+
+class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateMixin {
+  Ticker? _ticker;
+  Timer? _slow;
+  int _lastSec = -1;
+  Duration _secStart = Duration.zero;
+  Duration _now = Duration.zero;
+  bool _still = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // धीमी घड़ी हमेशा (सेकंड बदलें); तेज़ Ticker सिर्फ़ जब गिनती चल रही हो और हलचल की इजाज़त हो (बैटरी)
+    _slow = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (!mounted) return;
+      _syncTicker();
+      if (_ticker?.isActive != true) setState(() {});
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = GfxScope.still(context);
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    final want = !_still && widget.running();
+    if (want && _ticker?.isActive != true) {
+      _ticker ??= createTicker(_onTick);
+      _ticker!.start();
+    } else if (!want && _ticker?.isActive == true) {
+      _ticker!.stop();
+      _now = Duration.zero;
+      _secStart = Duration.zero;
+    }
+  }
+
+  void _onTick(Duration d) {
+    if (!mounted) return;
+    setState(() => _now = d);
+  }
+
+  @override
+  void dispose() {
+    _ticker?.dispose();
+    _slow?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sec = widget.seconds();
+    if (sec != _lastSec) {
+      _lastSec = sec;
+      _secStart = _now;
+    }
+    final run = widget.running() && !_still;
+    final cs = run ? ((_now - _secStart).inMilliseconds ~/ 10).clamp(0, 99) : 0;
+    final big = TextStyle(
+        fontFamily: 'SpaceGrotesk',
+        fontWeight: FontWeight.w700,
+        fontSize: widget.size,
+        height: 1,
+        color: widget.dim ? G.muted : Colors.white,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        shadows: widget.dim ? null : [Shadow(color: G.gold2.withValues(alpha: .55), blurRadius: 8)]);
+    final smallS = big.copyWith(fontSize: widget.size * .62, color: widget.dim ? G.muted : G.orange, shadows: const []);
+    return Container(
+      key: const ValueKey('study_clock'),
+      padding: EdgeInsets.symmetric(horizontal: widget.size * .5, vertical: widget.size * .3),
+      decoration: ShapeDecoration(
+        color: Colors.black,
+        shape: SlantBorder(slant: widget.size * .35, side: const BorderSide(color: G.gold2, width: 1.5)),
+        shadows: [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 10)],
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          if (widget.icon != null) ...[widget.icon!, SizedBox(width: widget.size * .35)],
+          Text(StudyClock.hms(sec), maxLines: 1, style: big),
+          if (!_still) Text('.${cs.toString().padLeft(2, '0')}', maxLines: 1, style: smallS),
         ]),
       ),
     );
