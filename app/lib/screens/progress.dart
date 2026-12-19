@@ -197,6 +197,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         newBadges: const [],
       )),
     ];
+    // दौर 9 (समीक्षा 11): स्ट्रीक की पट्टी सिर पर नहीं — वह प्रोफ़ाइल-कार्ड के "दिन स्ट्रीक" खाने में पहले से है
+    facts.removeWhere((f) => f.kind == 'streak');
     // नए बिल्ले एक साथ एक सूचना में (बहुत हों तो)
     final nbFacts = facts.where((f) => f.kind == 'newbadge').toList();
     if (nbFacts.length > 1) {
@@ -263,7 +265,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
             Positioned(
               left: 12,
               right: 12,
-              top: 8,
+              // दौर 9: सिर (☰ मेनू, शीर्षक, घंटी, भाषा — 48 dp + 10 ऊपर) के नीचे, उसे कभी न ढके
+              top: 64,
               child: _ToastSlot(
                 fact: _toast,
                 text: _toast == null ? '' : _factText(st, _toast!),

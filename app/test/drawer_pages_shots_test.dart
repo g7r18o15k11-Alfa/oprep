@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/l10n.dart';
 import 'package:oprep/core/recorder.dart';
+import 'package:oprep/core/tts.dart';
 import 'package:oprep/screens/progress.dart' show ProgressTab;
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/app_drawer.dart';
@@ -251,7 +252,11 @@ void main() {
     m.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/url_launcher'), (call) async => false);
     await _fonts();
   });
-  setUp(() => RecordingController.instance = RecordingController(port: FakeRecorderPort()));
+  setUp(() {
+    RecordingController.instance = RecordingController(port: FakeRecorderPort());
+    // नक़ली आवाज़ (सर/मैम दोनों की आवाज़ "फ़ोन में है") — वरना टेस्ट में असली TTS न होने से AI टीचर "आवाज़ नहीं मिली" दिखाता
+    Speaker.instance = FakeSpeaker();
+  });
 
   for (final (set, lang, w, suffix) in [('hi360', 'hi', 360.0, ''), ('hi320', 'hi', 320.0, '_320'), ('en360', 'en', 360.0, '_en'), ('en320', 'en', 320.0, '_en_320')]) {
     // en320 केवल माँगने पर (SHOTS=en320) — दौर 5 की जाँच: English 320 पर भी कुछ न कटे

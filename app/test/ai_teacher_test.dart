@@ -539,15 +539,91 @@ void main() {
   });
 
   for (final (code, key) in [(429, 'ait_e429'), (503, 'ait_e503')]) {
-    testWidgets('$code → "${key == 'ait_e429' ? 'थोड़ा रुककर पूछिए' : 'आराम पर'}"', (t) async {
+    testWidgets('$code → पूरा वाक्य, एक ही बार (टीचर की पंक्ति में); 503 पर "तब तक MCQ खेलें"', (t) async {
       final r = FakeRelay()..asks.add((code, {'error': 'x'}));
       final (st, _) = await _open(t, relay: r);
       await _ask(t, '360 का 15%?');
-      expect(find.text(st.s.t(key)), findsWidgets);
+      expect(find.text(st.s.t(key)), findsOneWidget, reason: 'बोर्ड पर दोबारा नहीं');
+      expect(t.widget<Text>(_k('ait_line')).data, st.s.t(key));
+      expect(st.s.t(key), code == 429 ? 'थोड़ा रुककर, 1 मिनट बाद पूछिए' : 'AI टीचर अभी आराम पर हैं — 2 मिनट बाद फिर पूछिए');
+      expect(_k('ait_rest_mcq'), code == 503 ? findsOneWidget : findsNothing);
       if (code == 503) await _shot(t, '12_आराम_पर');
       await teardown(t);
     });
   }
+
+  testWidgets('वापस: केवल तीर (≥40dp, TalkBack "वापस"); रिले बंद में ऊर्जा "⚡ —" छिपी', (t) async {
+    final r = FakeRelay()..driveBody = jsonEncode({'base': ''});
+    final (st, _) = await _open(t, relay: r);
+    expect(st.s.t('ait_back'), 'वापस');
+    expect(find.descendant(of: _k('ait_back'), matching: find.text('वापस')), findsNothing);
+    expect(find.text('बाहर'), findsNothing);
+    final b = t.getSize(_k('ait_back'));
+    expect(b.width, greaterThanOrEqualTo(40));
+    expect(b.height, greaterThanOrEqualTo(40));
+    expect(find.bySemanticsLabel('वापस'), findsOneWidget);
+    expect(_k('ait_energy'), findsNothing);
+    await teardown(t);
+    final (_, _) = await _open(t, relay: FakeRelay());
+    expect(_k('ait_energy'), findsOneWidget, reason: 'रिले चालू हो तो ऊर्जा दिखती है');
+    await teardown(t);
+  });
+
+  testWidgets('English UI: बोर्ड पर "Hindi only"; हिंदी में नहीं', (t) async {
+    final (_, _) = await _open(t, lang: 'en', relay: FakeRelay());
+    expect(find.descendant(of: _k('ait_board'), matching: find.byKey(const ValueKey('hindi_only_tag'))), findsOneWidget);
+    await teardown(t);
+    final (_, _) = await _open(t, relay: FakeRelay());
+    expect(find.byKey(const ValueKey('hindi_only_tag')), findsNothing);
+    await teardown(t);
+  });
+
+  group('आवाज़ का नियम: टीचर के लिंग की आवाज़ ही; न मिले तो डिफ़ॉल्ट नहीं, आवाज़ बंद + एक पंक्ति', () {
+    for (final (teacher, g) in [('r', 'm'), ('rf', 'f')]) {
+      testWidgets('$teacher: आवाज़ मिली → उसी में बोलते हैं, पंक्ति नहीं', (t) async {
+        final r = FakeRelay()..asks.add((200, answer(hints: false)));
+        final (st, _) = await _open(t, relay: r, prefs: {AitKeys.teacher: teacher});
+        expect(_k('ait_novoice'), findsNothing);
+        await _ask(t, '360 का 15%?');
+        expect(speaker.said, isNotEmpty);
+        expect(speaker.voices.toSet(), {g});
+        expect(find.text(st.s.t('ait_novoice_$g')), findsNothing);
+        await teardown(t);
+      });
+
+      testWidgets('$teacher: आवाज़ नहीं मिली → कुछ नहीं बोला, "${g == 'm' ? 'पुरुष' : 'महिला'} … आवाज़ बंद" पंक्ति, ध्वनि-बटन कारण बताता है', (t) async {
+        speaker.missing.add(g);
+        final r = FakeRelay()..asks.add((200, answer(hints: false)));
+        final (st, _) = await _open(t, relay: r, prefs: {AitKeys.teacher: teacher});
+        expect(find.text(st.s.t('ait_novoice_$g')), findsOneWidget);
+        expect(st.s.t('ait_novoice_$g'), contains(g == 'm' ? 'पुरुष' : 'महिला'));
+        await _ask(t, '360 का 15%?');
+        expect(speaker.said, isEmpty, reason: 'डिफ़ॉल्ट (दूसरे लिंग की) आवाज़ में नहीं');
+        expect(_k('ait_answer'), findsOneWidget, reason: 'बोर्ड पर हल पूरा');
+        await t.tap(_k('ait_sound'));
+        await _pump(t, 4);
+        expect(find.text(st.s.t('ait_novoice_why_$g')), findsOneWidget);
+        expect(st.store.prefs.getBool(AitKeys.sound), isNull, reason: 'ध्वनि का चुनाव नहीं बदला');
+        if (g == 'm') await _shot(t, '19_पुरुष_आवाज़_नहीं');
+        await teardown(t);
+      });
+    }
+
+    testWidgets('सर की आवाज़ नहीं पर मैम की है → मैम चुनते ही पंक्ति हटती है और मैम बोलती हैं', (t) async {
+      speaker.missing.add('m');
+      final r = FakeRelay()..asks.add((200, answer(hints: false)));
+      final (st, _) = await _open(t, relay: r);
+      expect(find.text(st.s.t('ait_novoice_m')), findsOneWidget);
+      await t.tap(_k('ait_switch'));
+      await _pump(t);
+      await t.tap(_k('ait_pick_rf'));
+      await _pump(t);
+      expect(_k('ait_novoice'), findsNothing);
+      await _ask(t, '360 का 15%?');
+      expect(speaker.voices.toSet(), {'f'});
+      await teardown(t);
+    });
+  });
 
   testWidgets('टीचर बदलें: मैम चुनें → याद, नाम/चेहरा/आवाज़ मैम की, अनुरोध में teacher rf', (t) async {
     final r = FakeRelay()..asks.add((200, answer(hints: false)));

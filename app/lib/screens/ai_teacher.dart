@@ -4,6 +4,7 @@
 // - अवतार: छात्र लिख रहा हो → सुनने वाला लूप (मैम: स्थिर चेहरा, उनकी क्लिप आने तक); टीचर बोल रहे हों → बोलने वाला लूप;
 //   वरना स्थिर चेहरा और हर 14 से. पर एक बार हाथ हिलाकर हाय। कम-एनिमेशन (GfxScope.still) में हमेशा स्थिर चेहरा।
 // - आवाज़: फ़ोन TTS (सर = पुरुष hi-IN, मैम = महिला hi-IN); pitch/गति से छेड़छाड़ नहीं। तय वाक्य बोले नहीं जाते (वे AI Awaaz के होंगे)।
+//   उस लिंग की आवाज़ फ़ोन में न हो तो डिफ़ॉल्ट आवाज़ नहीं — टीचर की आवाज़ बंद और एक पंक्ति (दौर 9, समीक्षा 11)।
 // - गिनती केवल रिले पर (रोज़ 5 मुफ़्त); HUD "5 में से N बचे" /quota और हर उत्तर के quota से।
 import 'dart:async';
 
@@ -59,7 +60,7 @@ enum _Phase { loading, soon, ready }
 
 enum _St { ready, think, talk, you, off }
 
-enum _K { hint, step, answer, follow, practice, msg, clarify, right, wrong }
+enum _K { hint, step, answer, follow, practice, msg, clarify, right, wrong, rest }
 
 class _Item {
   _Item(this.kind, {this.lines = const [], this.n = 0, this.text = '', this.options = const []});
@@ -101,6 +102,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   String? mode;
   bool sound = true;
   AitQuota? _quota;
+
+  /// फ़ोन में टीचर के लिंग की हिंदी आवाज़ है? ('m'/'f' → true/false; अभी नहीं जाँचा तो नहीं)
+  final Map<String, bool> _voiceOk = {};
+  String get _gender => teacher == 'rf' ? 'f' : 'm';
+
+  /// test: इस टीचर की आवाज़ फ़ोन में नहीं मिली (आवाज़ बंद, पंक्ति दिखती है)
+  @visibleForTesting
+  bool get noTeacherVoice => _voiceOk[_gender] == false;
 
   final List<_Item> _items = [];
   String _line = '';
@@ -164,6 +173,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       Timer(const Duration(milliseconds: 600), _wave);
     }
     unawaited(_connect());
+    unawaited(_checkVoice());
+  }
+
+  Future<void> _checkVoice() async {
+    final g = _gender;
+    final ok = await Speaker.instance.hasVoice('hi', g);
+    if (mounted && _voiceOk[g] != ok) setState(() => _voiceOk[g] = ok);
   }
 
   @override
@@ -227,14 +243,24 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   // ------------------------------------------------------------------ बोलना / लिखना
 
   Future<void> _say(String text, int run) async {
-    if (text.trim().isEmpty || !sound || run != _run) return;
+    if (text.trim().isEmpty || !sound || noTeacherVoice || run != _run) return;
+    final g = _gender;
     setState(() {
       _talking = true;
       _waving = false;
       _st = _St.talk;
     });
-    await Speaker.instance.speak(text, 'hi', voice: teacher == 'rf' ? 'f' : 'm');
-    if (mounted && run == _run) setState(() => _talking = false);
+    final r = await Speaker.instance.speak(text, 'hi', voice: g);
+    if (!mounted) return;
+    if (r == SpeakResult.noVoice) {
+      // उस लिंग की आवाज़ नहीं मिली — डिफ़ॉल्ट से नहीं बोलते; आगे के बोल भी बंद
+      setState(() {
+        _voiceOk[g] = false;
+        _talking = false;
+      });
+    } else if (run == _run) {
+      setState(() => _talking = false);
+    }
   }
 
   void _add(_Item it) {
@@ -449,11 +475,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       0 => 'ait_enet',
       _ => 'ait_eother',
     };
+    // पूरा वाक्य टीचर की पंक्ति में (बोर्ड पर दोबारा नहीं); 503 पर बोर्ड में "तब तक MCQ खेलें"
     setState(() {
       _st = r.status == 503 ? _St.off : _St.you;
       _line = s.t(key);
     });
-    _add(_Item(_K.msg, text: s.t(key)));
+    if (r.status == 503) _add(_Item(_K.rest));
     return false;
   }
 
@@ -530,6 +557,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _waving = false;
       if (_st == _St.talk) _st = _St.you;
     });
+    unawaited(_checkVoice());
     await AppScope.read(context).store.prefs.setString(AitKeys.teacher, t);
   }
 
@@ -622,6 +650,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   Future<void> _toggleSound() async {
+    if (noTeacherVoice) {
+      // आवाज़ फ़ोन में ही नहीं — बटन बताता है क्यों बंद है
+      toast(context, _s.t('ait_novoice_why_$_gender'));
+      unawaited(_checkVoice());
+      return;
+    }
     final v = !sound;
     if (!v) {
       _newRun();
@@ -667,6 +701,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     onSwitch: _pickTeacher,
                   ),
                 ),
+                if (sound && noTeacherVoice) _noVoiceLine(s),
                 if (_q.isNotEmpty && _phase == _Phase.ready && !tiny) _mission(s),
                 Expanded(
                   child: Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 0), child: _board(s, compact)),
@@ -710,7 +745,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
         children: [
-          _HudBox(key: const ValueKey('ait_back'), icon: Icons.arrow_back_rounded, label: s.t('ait_back'), onTap: () => Navigator.maybePop(context)),
+          // पूरे ऐप जैसा केवल तीर (शब्द नहीं); TalkBack के लिए "वापस"
+          _HudBox(
+            key: const ValueKey('ait_back'),
+            icon: Icons.arrow_back_rounded,
+            label: s.t('ait_back'),
+            iconOnly: true,
+            onTap: () => Navigator.maybePop(context),
+          ),
           const SizedBox(width: 4),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -727,54 +769,58 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             ],
           ),
           const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              key: const ValueKey('ait_energy'),
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.bolt_rounded, size: 15, color: free <= 1 && q != null ? G.red : G.gold2),
-                    Flexible(
-                      child: Text(
-                        q == null || !on ? '—' : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
-                        key: const ValueKey('ait_left'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    for (var i = 0; i < AitQuota.freePerDay; i++) ...[
-                      if (i > 0) const SizedBox(width: 2),
-                      Expanded(
-                        child: Container(
-                          height: 6,
-                          decoration: ShapeDecoration(
-                            shape: const SlantBorder(slant: 2),
-                            color: q != null && on && i < free ? (free <= 1 ? G.red : G.gold2) : const Color(0xFF2A3150),
-                          ),
+          // रिले बंद ("जल्द चालू") में ऊर्जा का "⚡ —" अर्थहीन — छिपा
+          if (_phase == _Phase.soon)
+            const Spacer()
+          else
+            Expanded(
+              child: Column(
+                key: const ValueKey('ait_energy'),
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.bolt_rounded, size: 15, color: free <= 1 && q != null ? G.red : G.gold2),
+                      Flexible(
+                        child: Text(
+                          q == null || !on ? '—' : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
+                          key: const ValueKey('ait_left'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
                         ),
                       ),
                     ],
-                    if (q != null && q.paidLeft > 0 && on) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        s.f('ait_paid', {'n': q.paidLeft}),
-                        key: const ValueKey('ait_paid'),
-                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1),
-                      ),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      for (var i = 0; i < AitQuota.freePerDay; i++) ...[
+                        if (i > 0) const SizedBox(width: 2),
+                        Expanded(
+                          child: Container(
+                            height: 6,
+                            decoration: ShapeDecoration(
+                              shape: const SlantBorder(slant: 2),
+                              color: q != null && on && i < free ? (free <= 1 ? G.red : G.gold2) : const Color(0xFF2A3150),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (q != null && q.paidLeft > 0 && on) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          s.f('ait_paid', {'n': q.paidLeft}),
+                          key: const ValueKey('ait_paid'),
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(width: 4),
           _HudBox(
             key: const ValueKey('ait_speed'),
@@ -784,15 +830,34 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           ),
           _HudBox(
             key: const ValueKey('ait_sound'),
-            icon: sound ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            icon: sound && !noTeacherVoice ? Icons.volume_up_rounded : Icons.volume_off_rounded,
             label: s.t('ait_sound'),
             onTap: _toggleSound,
-            dim: !sound,
+            dim: !sound || noTeacherVoice,
           ),
         ],
       ),
     );
   }
+
+  Widget _noVoiceLine(S s) => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
+    child: Row(
+      key: const ValueKey('ait_novoice'),
+      children: [
+        const Icon(Icons.volume_off_rounded, size: 15, color: G.muted),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            s.t('ait_novoice_$_gender'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _mission(S s) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
@@ -857,6 +922,20 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         itemBuilder: (c, i) => i >= _items.length ? _thinking() : _itemView(s, _items[i]),
       );
     }
+    // English UI: टीचर अभी हिंदी में ही समझाते हैं (समीक्षा 11) — बोर्ड के सिर पर "Hindi only"
+    final en = AppScope.of(context).lang == 'en';
+    final body = !en || _phase == _Phase.loading
+        ? content
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(10, 6, 10, 0),
+                child: Align(alignment: Alignment.centerRight, child: HindiOnlyTag()),
+              ),
+              Expanded(child: content),
+            ],
+          );
     return Container(
       key: const ValueKey('ait_board'),
       decoration: const ShapeDecoration(
@@ -865,7 +944,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       ),
       child: ClipPath(
         clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 12)),
-        child: content,
+        child: body,
       ),
     );
   }
@@ -1126,6 +1205,21 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           it.text,
           key: const ValueKey('ait_msg'),
           style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 16.5, color: G.gold1, height: 1.35),
+        ),
+      ),
+      _K.rest => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: GameBtn(
+            key: const ValueKey('ait_rest_mcq'),
+            label: s.t('ai_soon_btn'),
+            kind: GameBtnKind.gold,
+            height: 44,
+            onTap: () {
+              Navigator.pop(context);
+              openStudyKind(context, 2);
+            },
+          ),
         ),
       ),
       _K.clarify => Column(
@@ -1437,11 +1531,14 @@ class _PadKey extends StatelessWidget {
 
 /// HUD का छोटा खाना (चिह्न + नाम), छूने का क्षेत्र 48dp
 class _HudBox extends StatelessWidget {
-  const _HudBox({super.key, required this.icon, required this.label, required this.onTap, this.dim = false});
+  const _HudBox({super.key, required this.icon, required this.label, required this.onTap, this.dim = false, this.iconOnly = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool dim;
+
+  /// केवल चिह्न (वापस का तीर) — नाम सिर्फ़ TalkBack के लिए
+  final bool iconOnly;
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
@@ -1464,13 +1561,14 @@ class _HudBox extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 18, color: dim ? G.faint : G.cyan),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
-                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
-                ),
+                Icon(icon, size: iconOnly ? 24 : 18, color: dim ? G.faint : G.cyan),
+                if (!iconOnly)
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
+                  ),
               ],
             ),
           ),
