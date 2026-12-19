@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'in.alfaacademy.papergen'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'in.alfaacademy.papergen'
+        minSdk 26                                   // Android 8+
+        targetSdk 34
+        versionCode 4
+        versionName '1.4.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // UI (assets/www) और प्रश्न-बैंक डेटा APK बनने के बाद papergen_app/tools/inject_sign.py से डाले जाते हैं।
+    // repo में कोई प्रश्न-बैंक, चाबी या निजी डेटा नहीं रहता।
+    androidResources { noCompress += ['woff2', 'png'] }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}
