@@ -2580,6 +2580,7 @@ const Map<String, String> stringsEn = {
   'ait_done_line': 'Done! Now try a similar question yourself.',
   'ait_done_line_np': 'Done! Ask if anything else is unclear.',
   'ait_next_line': 'Think it over; stuck? Tap "Next".',
+  'ait_free_done': "Today's free doubts are used up. Ask again tomorrow.",
   'ait_refill_line': "Today's free doubts are used up — recharge",
   'ait_added': '{n} doubts added',
   'ait_rc_t': 'Recharge',

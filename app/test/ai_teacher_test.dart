@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/core/ai_teacher_api.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/tts.dart';
 import 'package:oprep/screens/ai_teacher.dart';
 import 'package:oprep/screens/ai_teacher_recharge.dart';
@@ -486,6 +487,8 @@ void main() {
   });
 
   testWidgets('402 → रिचार्ज पन्ना (पैक, UPI, ऐप-ID) → ग़लत कोड → सही कोड → लौटकर वही सवाल फिर', (t) async {
+    Flavor.debugOverride = Flavor.direct; // रिचार्ज पन्ना केवल direct build में
+    addTearDown(() => Flavor.debugOverride = null);
     final r = FakeRelay()
       ..asks.add((402, {'need': 'refill', 'quota': q(0)}))
       ..asks.add((200, answer(hints: false, free: 0, paid: 49)))
@@ -521,7 +524,19 @@ void main() {
     await teardown(t);
   });
 
+  testWidgets('402, Play वाला build → रिचार्ज पन्ना नहीं खुलता, केवल "कल फिर" की पंक्ति', (t) async {
+    final r = FakeRelay()..asks.add((402, {'need': 'refill', 'quota': q(0)}));
+    final (st, _) = await _open(t, relay: r);
+    await _ask(t, '360 का 15%?');
+    expect(find.byType(AitRechargeScreen), findsNothing);
+    expect(find.text(st.s.t('ait_free_done')), findsWidgets);
+    expect(find.textContaining('UPI'), findsNothing);
+    await teardown(t);
+  });
+
   testWidgets('रिचार्ज: पुराना / दूसरे फ़ोन का कोड — हिंदी कारण', (t) async {
+    Flavor.debugOverride = Flavor.direct; // रिचार्ज पन्ना केवल direct build में
+    addTearDown(() => Flavor.debugOverride = null);
     final r = FakeRelay()
       ..asks.add((402, {'need': 'refill', 'quota': q(0)}))
       ..redeems.add((200, {'ok': false, 'reason': 'expired'}))

@@ -12,7 +12,7 @@ on:
         description: 'apk (सीधा) या appbundle (Play)'
         default: 'apk'
 permissions:
-  contents: write  # केवल APK को draft release (सार्वजनिक नहीं, कोई tag नहीं) में रखने के लिए
+  contents: write  # केवल बनी फ़ाइल को draft release (सार्वजनिक नहीं, कोई tag नहीं) में रखने के लिए
 jobs:
   aab:
     runs-on: ubuntu-latest
@@ -45,8 +45,9 @@ jobs:
             || { echo "::error::google-services.json में $pkg नहीं है (Secret पुराना है)"; exit 1; }
           mkdir -p "android/app/src/$FLAVOR"
           cp android/app/google-services.json "android/app/src/$FLAVOR/google-services.json"
-          # Signing: चारों Secrets भरे हों तभी upload key। अधूरे हों तो APK debug key से बनता है
-          # (बाँटने से पहले असली upload key से दोबारा sign होता है); Play वाला AAB बिना upload key के नहीं बनता।
+          # Signing: चारों Secrets भरे हों तभी upload key। अधूरे हों तो APK/AAB debug key से बनता है:
+          # वह सिर्फ़ बीच की फ़ाइल है — बाँटने या Play पर चढ़ाने से पहले असली upload key से दोबारा sign करना ज़रूरी है
+          # (Play debug key वाला AAB लेता ही नहीं)।
           miss=""
           for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
             [ -n "${!n}" ] || miss="$miss $n"
@@ -55,12 +56,9 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > android/app/upload.jks
             printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
             echo "signing: upload key"
-          elif [ "$KIND" = appbundle ]; then
-            echo "::error::ये Secrets ख़ाली या ग़ायब हैं:$miss — AAB के लिए Settings → Secrets and variables → Actions में जोड़ें।"
-            exit 1
           else
             rm -f android/key.properties
-            echo "::warning::signing Secrets अधूरे ($miss) — APK debug key से sign होगा, बाद में upload key से दोबारा sign करना है"
+            echo "::warning::signing Secrets अधूरे ($miss) — debug key से sign होगा; upload key से दोबारा sign किए बिना न बाँटें, न Play पर चढ़ाएँ"
           fi
       - name: Build
         working-directory: app
@@ -69,6 +67,8 @@ jobs:
         run: |
           flutter pub get
           if [ "${{ inputs.flavor }}" = "direct" ] && [ -z "$UNLOCK" ]; then echo "OPREP_UNLOCK_SECRET Secret नहीं जुड़ा"; exit 1; fi
+          # अनलॉक-चाबी केवल direct build में जाती है; Play वाले build में UPI/कोड का तंत्र बंद है
+          [ "${{ inputs.flavor }}" = "direct" ] || UNLOCK=""
           flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK"
       - name: AAB की जाँच (पैकेज, version)
         working-directory: app
@@ -84,17 +84,22 @@ jobs:
             app/build/app/outputs/flutter-apk/*.apk
           retention-days: 7
           if-no-files-found: error
-      # artifact की zip हर जगह से नहीं उतरती, इसलिए APK एक draft release में भी रखा जाता है
+      # artifact की zip हर जगह से नहीं उतरती, इसलिए बनी फ़ाइल एक draft release में भी रखी जाती है
       # (draft release सिर्फ़ repo-मालिक को दिखता है, public repo में भी)।
-      - name: APK को draft release में रखना
-        if: inputs.kind == 'apk'
+      - name: APK/AAB को draft release में रखना
         working-directory: app
         env:
           GH_TOKEN: ${{ github.token }}
           FLAVOR: ${{ inputs.flavor }}
+          KIND: ${{ inputs.kind }}
         run: |
           v=$(grep -m1 "^version:" pubspec.yaml | awk '{print $2}')
-          cp "build/app/outputs/flutter-apk/app-$FLAVOR-release.apk" "OPrep-v$v-$FLAVOR.apk"
-          gh release create "apk-$FLAVOR-${{ github.run_number }}" "OPrep-v$v-$FLAVOR.apk" \
-            --repo "${{ github.repository }}" --draft --title "OPrep v$v $FLAVOR APK (run ${{ github.run_number }})" \
-            --notes "बीच का APK; बाँटने से पहले signing जाँचें।"
+          if [ "$KIND" = apk ]; then
+            src="build/app/outputs/flutter-apk/app-$FLAVOR-release.apk"; out="OPrep-v$v-$FLAVOR.apk"
+          else
+            src=$(ls build/app/outputs/bundle/*Release/*.aab | head -1); out="OPrep-v$v-$FLAVOR.aab"
+          fi
+          cp "$src" "$out"
+          gh release create "$KIND-$FLAVOR-${{ github.run_number }}" "$out" \
+            --repo "${{ github.repository }}" --draft --title "OPrep v$v $FLAVOR $KIND (run ${{ github.run_number }})" \
+            --notes "बीच की फ़ाइल; बाँटने से पहले signing जाँचें।"

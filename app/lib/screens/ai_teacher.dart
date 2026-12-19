@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/ai_teacher_api.dart';
+import '../core/flavor.dart';
 import '../core/l10n.dart';
 import '../core/premium.dart';
 import '../core/tts.dart';
@@ -456,8 +457,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       setState(() {
         _quota = AitQuota.from(r.json['quota']) ?? _quota;
         _st = _St.you;
-        _line = s.t('ait_refill_line');
+        _line = s.t(Flavor.isDirect ? 'ait_refill_line' : 'ait_free_done');
       });
+      // Play वाले build में UPI/कोड से रिचार्ज नहीं (Play की भुगतान-नीति): केवल "कल फिर" की पंक्ति
+      if (!Flavor.isDirect) {
+        _add(_Item(_K.msg, text: s.t('ait_free_done')));
+        return false;
+      }
       _add(_Item(_K.msg, text: s.t('ait_refill_line')));
       final added = await Navigator.push<int>(context, page(AitRechargeScreen(api: _api, appId: _api.appId)));
       if (!mounted) return false;
