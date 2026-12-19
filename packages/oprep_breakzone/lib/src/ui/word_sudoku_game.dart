@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 import '../data/word_pairs.dart';
 import '../logic/word_sudoku.dart';
@@ -61,10 +62,10 @@ class WordSudokuGameState extends State<WordSudokuGame> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(s.t('sudoku_rule'), style: bzSmall),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 300),
+          constraints: const BoxConstraints(maxWidth: 280),
           child: AspectRatio(aspectRatio: 1, child: _grid(conflicts, solved)),
         ),
       ),
@@ -113,7 +114,6 @@ class WordSudokuGameState extends State<WordSudokuGame> {
               label: showPairs ? s.t('sudoku_hide') : s.t('sudoku_hint'),
               icon: showPairs ? Icons.visibility_off_outlined : Icons.lightbulb_outline,
               outline: true,
-              height: 46,
               onPressed: () => setState(() => showPairs = !showPairs),
             ),
           ),
@@ -123,7 +123,6 @@ class WordSudokuGameState extends State<WordSudokuGame> {
               label: s.t('new_game'),
               icon: Icons.refresh,
               outline: true,
-              height: 46,
               onPressed: () => setState(_new),
             ),
           ),
@@ -142,10 +141,9 @@ class WordSudokuGameState extends State<WordSudokuGame> {
         for (final p in game.pairs)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
+            decoration: const ShapeDecoration(
               color: BzColors.card2,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: BzColors.line),
+              shape: SlantBorder(slant: 6, side: BorderSide(color: BzColors.line)),
             ),
             child: Text('${p.word} = ${p.synonym}', style: bzBody.copyWith(fontSize: 15)),
           ),
@@ -163,7 +161,7 @@ class WordSudokuGameState extends State<WordSudokuGame> {
         border: BzColors.lime.withValues(alpha: 0.5),
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: SizedBox(
-          height: 48,
+          height: 42,
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -210,7 +208,7 @@ class WordSudokuGameState extends State<WordSudokuGame> {
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(color: border, width: isSel || bad ? 2 : 1),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -262,7 +260,7 @@ class WordSudokuGameState extends State<WordSudokuGame> {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: BzColors.bg,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: solved ? BzColors.green : BzColors.line, width: solved ? 2 : 1),
       ),
       child: Column(children: [

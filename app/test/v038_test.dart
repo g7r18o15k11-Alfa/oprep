@@ -214,12 +214,13 @@ void main() {
           final st = await seeded(t, lang: lang);
           await pumpTab(t, st, const RoomTab());
           expect(find.byKey(const ValueKey('room_digits')), findsOneWidget);
-          expect(find.text('00:00:00'), findsOneWidget);
+          // 19 दिसं 2026: घड़ी = असली स्टॉप-वॉच MM:SS.cc (RoomSession.clockMs), पढ़ाई-समय नहीं — room_b_test देखें
+          expect(find.text('00:00'), findsOneWidget);
           await shot(t, '${lang}_${w.toInt()}_room_idle');
           st.room.start(50 * 60);
-          st.tracker.creditStudy(5 * 60 + 7, 'notes');
+          st.clock.advance(const Duration(minutes: 5, seconds: 7));
           await settle(t);
-          expect(find.text('00:05:07'), findsOneWidget);
+          expect(find.text('05:07'), findsOneWidget);
           await shot(t, '${lang}_${w.toInt()}_room_running');
           await t.tap(find.byKey(const ValueKey('room_pause')));
           await settle(t);

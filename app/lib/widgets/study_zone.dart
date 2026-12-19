@@ -6,6 +6,7 @@ import 'share_card.dart';
 import 'gfx/game.dart';
 
 import 'package:oprep_avatar/oprep_avatar.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import '../core/coins.dart';
 import '../core/room.dart';
@@ -52,6 +53,8 @@ class _StudyZoneState extends State<StudyZone> {
   }
 }
 
+/// स्टडी रूम चालू हो तो पढ़ाई-स्क्रीन के ऊपर हरी पतली पट्टी = वही स्टॉप-वॉच (19 दिसं 2026, निदेशक: "वहीं स्टॉप वॉच
+/// लगाइए"): ● सेल्फ़ स्टडी रूम चालू · MM:SS.cc · / लक्ष्य · नीचे पतली ProgressHue रेखा। अंक [RoomSession.clockMs] से।
 class _RoomBanner extends StatefulWidget {
   const _RoomBanner();
   @override
@@ -63,7 +66,11 @@ class _RoomBannerState extends State<_RoomBanner> {
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
+    _t = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      AppScope.read(context).room.tickClock();
+      setState(() {});
+    });
   }
 
   @override
@@ -76,16 +83,40 @@ class _RoomBannerState extends State<_RoomBanner> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final r = st.room;
-    final color = switch (r.status) { RoomStatus.green => C.green, RoomStatus.yellow => C.yellow, RoomStatus.red => C.red };
+    final color = r.paused ? C.yellow : switch (r.status) { RoomStatus.green => C.green, RoomStatus.yellow => C.yellow, RoomStatus.red => C.red };
+    final v = r.progress;
     return Container(
+      key: const ValueKey('room_banner'),
       width: double.infinity,
-      color: C.tint(C.ol, .22),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Row(children: [
-        StatusDot(color, size: 10),
-        const SizedBox(width: 8),
-        Expanded(child: Text(st.s.t('room_banner'), style: const TextStyle(fontSize: 13, color: C.ol, fontWeight: FontWeight.w700))),
-        Text('${fmtClock(r.studiedSec)} / ${fmtClock(r.goalSec)}', style: numStyle(13, color: C.ol)),
+      decoration: BoxDecoration(gradient: LinearGradient(colors: [C.tint(C.easy, .30), C.tint(C.easy, .12)])),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 12, 3),
+          child: Row(children: [
+            StatusDot(color, size: 9),
+            const SizedBox(width: 7),
+            Expanded(child: Text(st.s.t('room_banner'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.easy, fontWeight: FontWeight.w800))),
+            StudyClock(
+              size: 14,
+              minutesOnly: true,
+              millis: () => st.room.clockMs,
+              seconds: () => st.room.clockSec,
+              running: () => st.room.active && !st.room.paused,
+            ),
+            const SizedBox(width: 6),
+            Text('/ ${StudyClock.ms(r.goalSec)}', style: numStyle(12.5, color: C.easy)),
+          ]),
+        ),
+        Container(
+          height: 3,
+          color: Colors.white.withValues(alpha: .08),
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(
+            widthFactor: v,
+            heightFactor: 1,
+            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(v)))),
+          ),
+        ),
       ]),
     );
   }
@@ -245,7 +276,14 @@ class _CoinPop extends StatelessWidget {
 /// (सिर्फ़ जब गिनती चल रही हो, [running])। GfxScope.still (lite/कम-एनिमेशन) में सिर्फ़ सेकंड।
 /// अंक दो अलग Text: 'HH:MM:SS' और '.cc' (छोटे, नारंगी)।
 class StudyClock extends StatefulWidget {
-  const StudyClock({super.key, required this.seconds, required this.running, this.size = 18, this.icon, this.dim = false});
+  const StudyClock({super.key, required this.seconds, required this.running, this.size = 18, this.icon, this.dim = false, this.millis, this.minutesOnly = false});
+
+  /// स्टॉप-वॉच रूप (सेल्फ़ स्टडी रूम, 19 दिसं 2026): असली मिली-सेकंड — दिया हो तो सेकंड और सौवाँ इसी से
+  /// (Ticker का अंदाज़ा नहीं), और सौवाँ हिस्सा "कम एनिमेशन" में भी चलता है (यह घड़ी का काम है, सजावट नहीं)।
+  final int Function()? millis;
+
+  /// 'MM:SS.cc' (घंटा तभी जब ≥1 घं)
+  final bool minutesOnly;
 
   /// अभी के सेकंड (हर फ़्रेम/सेकंड पढ़ा जाता है)
   final int Function() seconds;
@@ -262,6 +300,13 @@ class StudyClock extends StatefulWidget {
     final h = sec ~/ 3600, m = (sec % 3600) ~/ 60, x = sec % 60;
     String two(int v) => v.toString().padLeft(2, '0');
     return '${two(h)}:${two(m)}:${two(x)}';
+  }
+
+  /// 'MM:SS' (≥1 घंटा हो तो 'H:MM:SS')
+  static String ms(int sec) {
+    final h = sec ~/ 3600, m = (sec % 3600) ~/ 60, x = sec % 60;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return h > 0 ? '$h:${two(m)}:${two(x)}' : '${two(m)}:${two(x)}';
   }
 
   @override
@@ -294,8 +339,10 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
     _syncTicker();
   }
 
+  bool get _fine => widget.millis != null;
+
   void _syncTicker() {
-    final want = !_still && widget.running();
+    final want = (!_still || _fine) && widget.running();
     if (want && _ticker?.isActive != true) {
       _ticker ??= createTicker(_onTick);
       _ticker!.start();
@@ -320,13 +367,14 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final sec = widget.seconds();
+    final ms = widget.millis?.call();
+    final sec = ms != null ? ms ~/ 1000 : widget.seconds();
     if (sec != _lastSec) {
       _lastSec = sec;
       _secStart = _now;
     }
     final run = widget.running() && !_still;
-    final cs = run ? ((_now - _secStart).inMilliseconds ~/ 10).clamp(0, 99) : 0;
+    final cs = ms != null ? (ms % 1000) ~/ 10 : (run ? ((_now - _secStart).inMilliseconds ~/ 10).clamp(0, 99) : 0);
     final big = TextStyle(
         fontFamily: 'SpaceGrotesk',
         fontWeight: FontWeight.w700,
@@ -348,8 +396,8 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
         fit: BoxFit.scaleDown,
         child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           if (widget.icon != null) ...[widget.icon!, SizedBox(width: widget.size * .35)],
-          Text(StudyClock.hms(sec), maxLines: 1, style: big),
-          if (!_still) Text('.${cs.toString().padLeft(2, '0')}', maxLines: 1, style: smallS),
+          Text(widget.minutesOnly ? StudyClock.ms(sec) : StudyClock.hms(sec), key: const ValueKey('study_clock_main'), maxLines: 1, style: big),
+          if (!_still || _fine) Text(key: const ValueKey('study_clock_cs'), '.${cs.toString().padLeft(2, '0')}', maxLines: 1, style: smallS),
         ]),
       ),
     );
