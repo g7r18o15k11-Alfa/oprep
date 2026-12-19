@@ -12,6 +12,9 @@ class CoinRules {
   static const studyPerMin = 2;
   static const noteRead = 10; // एक टॉपिक के नोट्स पढ़ने पर (उसी टॉपिक पर दिन में एक बार)
   static const oneliners25 = 5; // हर 25 वन-लाइनर दोहराने पर
+  /// v0.3.9 (निदेशक: "इनाम सिर्फ़ असली पढ़ाई पर"): वन-लाइनर का पन्ना तभी गिना जाता है (और ऊपर के सिक्के) जब उस पर हर
+  /// पंक्ति के लिए कम-से-कम इतने सेकंड रुके — 10 पंक्ति ≈ 25 से, 20 ≈ 50 से। दर वही: 10 का पन्ना ≈ 2, 20 का ≈ 4 सिक्के।
+  static const olReadSecPerLine = 2.5;
   static const quizCorrect = 2; // क्विज़/टेस्ट में हर सही उत्तर
   static const dailyPaperDone = 50; // रोज़ का पूरा पेपर जमा करने पर (सही उत्तरों के अलावा)
   static const mockDone = 100; // साप्ताहिक मॉक / पूरा PYQ पेपर जमा करने पर

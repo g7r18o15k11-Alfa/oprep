@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../strings.dart';
 import '../ui/common.dart';
@@ -143,7 +144,7 @@ class LessonCard extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: AC.card2, borderRadius: BorderRadius.circular(10)),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: AC.card2),
                 child: LessonExample(e),
               ),
             ),

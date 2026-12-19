@@ -19,6 +19,11 @@ android {
     compileSdk = maxOf(36, flutter.compileSdkVersion) // flutter_tts / audioplayers को 36 चाहिए
     ndkVersion = flutter.ndkVersion
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

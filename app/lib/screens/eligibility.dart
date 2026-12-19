@@ -59,15 +59,17 @@ class EligSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    // गेम-रूप: गहरा हरा भराव + हरी किनार, बड़ा हरा अंक (पहले पूरा चमकीला हरा डिब्बा, काले अक्षर)
     return Box(
-      color: C.jobs,
-      border: null,
+      color: C.greenBg,
+      border: C.jobs,
+      padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
       child: Row(children: [
-        Text('$count', style: numStyle(44, color: C.bg)),
+        Text('$count', style: numStyle(40, color: C.jobs)),
         const SizedBox(width: 14),
         Expanded(
           child: Text(s.f('elig_count', {'n': count, 't': total}),
-              style: const TextStyle(color: C.bg, fontSize: 18, fontWeight: FontWeight.w800, height: 1.25)),
+              style: const TextStyle(color: C.text, fontSize: 17, fontWeight: FontWeight.w800, height: 1.25)),
         ),
       ]),
     );

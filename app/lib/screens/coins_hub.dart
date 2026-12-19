@@ -8,9 +8,11 @@ import '../core/coins.dart';
 import '../engine/coin_advice.dart';
 import '../integrations.dart';
 import 'arcade.dart';
+import 'coinloot.dart' show openCoinLoot;
 import 'essentials.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames;
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import 'placeholder.dart';
 import '../widgets/progress/powerups.dart' show showPowerUps;
 
@@ -64,7 +66,8 @@ List<CoinUse> coinUses(AppState st) => [
         open: (c) => openEssentials(c),
         items: [for (final k in kitOrder) kitKey(k)],
       ),
-      const CoinUse(id: 'coinloot', icon: Icons.casino_rounded, titleKey: 'coinloot_t', subKey: 'use_coinloot_s', status: CoinUseStatus.firebase),
+      // Coin Loot अब बना हुआ है (साइड पैनल से भी खुलता है) — यहाँ "जल्द" नहीं, सीधे खोलें; login की बात वहीं दिखती है
+      const CoinUse(id: 'coinloot', icon: Icons.casino_rounded, titleKey: 'coinloot_t', subKey: 'use_coinloot_s', open: openCoinLoot),
     ];
 
 /// सुझाव के खेल-key → oprep_arcade का game id
@@ -90,7 +93,9 @@ List<CoinAdvice> adviceFor(AppState st) {
 
 void openCoinHub(BuildContext context) => Navigator.push(context, page(const CoinsHubScreen()));
 
-/// "सिक्के कहाँ लगाएँ"
+/// "सिक्के कहाँ लगाएँ" — 19 दिसं 2026 (निदेशक, APK v0.5.0: "सारे बॉक्स/बटन की हाइट कम करनी है"): नया गेम-रूप —
+/// कटे-कोने वाले पतले OpCard, आड़ी पट्टियाँ (ऊँचाई ~50), तिरछे OpBtn। रंग = अर्थ: सुनहरा = सिक्के/लेवल,
+/// बैंगनी-गुलाबी = पावर-अप (स्पेशल), लाल = कमज़ोरी/ग़लती, हरा = मुफ़्त।
 class CoinsHubScreen extends StatelessWidget {
   const CoinsHubScreen({super.key});
 
@@ -100,64 +105,139 @@ class CoinsHubScreen extends StatelessWidget {
     final s = st.s;
     final c = st.coins;
     final toNext = Levels.toNext(c.rankEarned);
+    final boost = c.boostActive(st.now);
     return Scaffold(
       appBar: AppBar(title: Text(s.t('coin_hub_title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-        Box(
+      body: ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 24), children: [
+        // बटुआ: अवतार · सिक्के (बड़े सुनहरे अंक) · कुल कमाए · लेवल + पतली पट्टी
+        OpCard(
+          key: const ValueKey('hub_wallet'),
+          edge: G.gold2.withValues(alpha: .8),
+          glow: true,
+          pad: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+          fill: const LinearGradient(colors: [Color(0xFF3A2A00), Color(0xFF1A1405), Color(0xFF0D1122)], stops: [0, .4, 1]),
           child: Row(children: [
-            Integrations.avatar(level: c.levelIndex, size: 56, equipped: c.equippedSet),
-            const SizedBox(width: 14),
+            Integrations.avatar(level: c.levelIndex, size: 46, equipped: c.equippedSet),
+            const SizedBox(width: 10),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Row(children: [
-                  const Icon(Icons.toll_rounded, color: C.gold, size: 22),
+                  const GoldCoin(size: 20),
                   const SizedBox(width: 6),
-                  Text('${c.balance}', style: numStyle(26, color: C.gold)),
+                  Text('${c.balance}', style: numStyle(24, color: G.gold1)),
                   const SizedBox(width: 6),
-                  Flexible(child: Text(s.t('hub_balance'), style: small)),
+                  Flexible(child: Text(s.t('hub_balance'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w700, c: C.muted))),
                 ]),
                 const SizedBox(height: 2),
-                Text(s.f('earned_total', {'n': c.rankEarned}), style: small),
-                Text(c.levelNameIn(st.lang), style: const TextStyle(color: C.gold, fontWeight: FontWeight.w800)),
+                Row(children: [
+                  GoldTag(c.levelNameIn(st.lang), size: 11),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(s.f('earned_total', {'n': c.rankEarned}), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12, w: FontWeight.w600, c: C.muted))),
+                ]),
                 if (toNext != null) ...[
-                  const SizedBox(height: 4),
-                  Bar(value: Levels.progress(c.rankEarned), color: C.gold, height: 5),
+                  const SizedBox(height: 5),
+                  Bar(value: Levels.progress(c.rankEarned), color: G.gold2, height: 4),
                 ],
               ]),
             ),
           ]),
         ),
-        // v0.3.6: पावर-अप (पहले मेरी प्रगति में)
-        const SizedBox(height: 10),
-        Box(
+        // v0.3.6: पावर-अप (पहले मेरी प्रगति में) — स्पेशल = बैंगनी-गुलाबी
+        const SizedBox(height: 8),
+        _HubRow(
           key: const ValueKey('hub_powerups'),
+          color: G.special1,
+          icon: boost ? Icons.bolt_rounded : Icons.rocket_launch_rounded,
+          title: s.f('hub_powerups', {'n': c.powerUps.values.fold<int>(0, (a, b) => a + b)}),
           onTap: () => showPowerUps(context),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(children: [
-            Icon(c.boostActive(st.now) ? Icons.bolt_rounded : Icons.rocket_launch_rounded, color: C.gold),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s.f('hub_powerups', {'n': c.powerUps.values.fold<int>(0, (a, b) => a + b)}), style: ts(14.5, w: FontWeight.w700, h: 1.3))),
-            const Icon(Icons.chevron_right_rounded, color: C.muted),
-          ]),
         ),
         ..._forYou(context, st),
-        SectionTitle(s.t('hub_spend')),
-        for (final (i, u) in coinUses(st).indexed) ...[_UseTile(n: i + 1, use: u), const SizedBox(height: 10)],
-        SectionTitle(s.t('hub_earn')),
-        Box(
+        _HubHead(s.t('hub_spend')),
+        for (final (i, u) in coinUses(st).indexed) ...[_UseTile(n: i + 1, use: u), const SizedBox(height: 6)],
+        _HubHead(s.t('hub_earn')),
+        OpCard(
+          key: const ValueKey('hub_earn_table'),
+          pad: const EdgeInsets.fromLTRB(12, 4, 10, 4),
           child: Column(children: [
-            for (final (k, v) in CoinRules.table)
+            for (final (i, (k, v)) in CoinRules.table.indexed) ...[
+              if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: .06)),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(children: [
-                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14.5, height: 1.3))),
-                  CoinChip(v),
+                  Expanded(child: Text(s.t(k), style: ts(13.5, w: FontWeight.w600, c: C.text, h: 1.3))),
+                  const SizedBox(width: 8),
+                  _CoinTag(v),
                 ]),
               ),
+            ],
           ]),
         ),
-        const SizedBox(height: 16),
-        InfoBox(child: Text(s.t('hub_footer'), style: small, textAlign: TextAlign.center)),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(s.t('hub_footer'), style: ts(12, w: FontWeight.w600, c: C.muted, h: 1.4), textAlign: TextAlign.center),
+        ),
+      ]),
+    );
+  }
+}
+
+/// छोटी सुनहरी सेक्शन-हेडिंग (पहले बड़ी चमकती GoldHeading, ऊपर 18 की जगह)
+class _HubHead extends StatelessWidget {
+  const _HubHead(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 14, 0, 6),
+        child: Row(children: [
+          Container(width: 4, height: 16, decoration: const ShapeDecoration(shape: SlantBorder(slant: 2), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad))),
+          const SizedBox(width: 7),
+          Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1, height: 1.15))),
+        ]),
+      );
+}
+
+/// पतली आड़ी पट्टी: रंगीन चौकोर आइकन · शीर्षक (+ उप-पंक्ति) · दाएँ तिरछा "›"/टैग
+class _HubRow extends StatelessWidget {
+  const _HubRow({super.key, required this.color, required this.icon, required this.title, this.sub, this.trailing, this.onTap, this.dim = false, this.below});
+  final Color color;
+  final IconData icon;
+  final String title;
+  final String? sub;
+  final Widget? trailing, below;
+  final VoidCallback? onTap;
+  final bool dim;
+  @override
+  Widget build(BuildContext context) {
+    final k = dim ? C.muted : color;
+    return OpCard(
+      edge: k.withValues(alpha: .55),
+      cut: 8,
+      pad: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      fill: LinearGradient(colors: [G.deep(k, .28), const Color(0xFF10142A)], stops: const [0, .6]),
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Row(children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: k.withValues(alpha: .7))), color: G.deep(k, .45)),
+              child: Icon(icon, size: 19, color: Color.lerp(k, Colors.white, .25)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: C.text, h: 1.2)),
+                if (sub != null) Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12, w: FontWeight.w600, c: C.muted, h: 1.3)),
+              ]),
+            ),
+            const SizedBox(width: 6),
+            trailing ?? Icon(Icons.chevron_right_rounded, color: Color.lerp(k, Colors.white, .3)),
+          ]),
+        ),
+        ?below,
       ]),
     );
   }
@@ -168,11 +248,11 @@ List<Widget> _forYou(BuildContext context, AppState st) {
   final decks = studyFirstDecks(st);
   if (adv.isEmpty && decks.isEmpty) return const [];
   return [
-    SectionTitle(st.s.t('hub_for_you')),
-    InfoBox(margin: const EdgeInsets.only(bottom: 10), child: Text(st.s.t('hub_for_you_s'), style: small)),
+    _HubHead(st.s.t('hub_for_you')),
+    Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 6), child: Text(st.s.t('hub_for_you_s'), style: ts(12.5, w: FontWeight.w600, c: C.muted, h: 1.35))),
     // v0.3.2: फ़ास्ट-फ़ायर में किसी Essentials डेक के पिछले 2 राउंड 70% से कम — पहले वही डेक
-    for (final d in decks) ...[StudyFirstTile(deck: d), const SizedBox(height: 10)],
-    for (final a in adv) ...[AdviceCard(advice: a), const SizedBox(height: 10)],
+    for (final d in decks) ...[StudyFirstTile(deck: d), const SizedBox(height: 6)],
+    for (final a in adv) ...[AdviceCard(advice: a), const SizedBox(height: 6)],
   ];
 }
 
@@ -191,24 +271,14 @@ class StudyFirstTile extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final acc = st.arcade.deckRounds[deck.id] ?? const <double>[];
-    return Box(
+    return _HubRow(
       key: ValueKey('study_first_${deck.id}'),
-      color: C.tint(C.kit, .12),
-      border: C.kit.withValues(alpha: .6),
+      color: C.kit,
+      icon: Icons.menu_book_rounded,
+      title: s.f('sf_deck', {'d': deck.title(st.lang)}),
+      sub: [s.t('sf_title'), if (acc.length >= 2) s.f('sf_why', {'a': (acc[acc.length - 2] * 100).round(), 'b': (acc.last * 100).round()})].join(' · '),
+      trailing: StripGo(color: C.kit, label: s.t('sf_open')),
       onTap: () => Navigator.push(context, page(DeckScreen(exam: st.exam, deckId: deck.id))),
-      child: Row(children: [
-        const Icon(Icons.menu_book_rounded, color: C.kit, size: 28),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.t('sf_title'), style: ts(13.5, c: C.muted, w: FontWeight.w800)),
-            Text(s.f('sf_deck', {'d': deck.title(st.lang)}), style: ts(16, w: FontWeight.w800, h: 1.3)),
-            if (acc.length >= 2) Text(s.f('sf_why', {'a': (acc[acc.length - 2] * 100).round(), 'b': (acc.last * 100).round()}), style: small),
-          ]),
-        ),
-        Text(s.t('sf_open'), style: ts(14, c: C.kit, w: FontWeight.w800)),
-        const Icon(Icons.chevron_right_rounded, color: C.kit),
-      ]),
     );
   }
 }
@@ -240,56 +310,73 @@ class AdviceCard extends StatelessWidget {
     final games = [for (final g in a.games) g == 'ag_math_school' && a.track != null ? '${s.t(g)} (${s.t('trk_${a.track}')})' : s.t(g)];
     final kitsReady = st.repo.essentialsIfLoaded(st.exam).ready;
     final price = shop ? a.shopPrice : a.kitPrice;
-    return Box(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final accent = shop ? G.gold2 : C.kit;
+    return OpCard(
+      edge: accent.withValues(alpha: .55),
+      cut: 8,
+      pad: const EdgeInsets.fromLTRB(10, 8, 10, 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: shop ? const Color(0xFF2A2210) : C.goldBg, borderRadius: BorderRadius.circular(12)),
-            child: Icon(shop ? Icons.shield_rounded : Icons.style_rounded, color: shop ? C.gold : C.gold),
+            width: 32,
+            height: 32,
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: accent.withValues(alpha: .7))), color: G.deep(accent, .4)),
+            child: Icon(shop ? Icons.shield_rounded : Icons.style_rounded, size: 19, color: shop ? G.gold1 : Color.lerp(C.kit, Colors.white, .25)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(reason, style: const TextStyle(fontSize: 13, color: C.orange, fontWeight: FontWeight.w700, height: 1.35)),
-              const SizedBox(height: 2),
-              Text(title, style: h3),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              // कमज़ोरी/ग़लती = लाल (रंग-अर्थ नियम)
+              Text(reason, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: shop ? C.muted : const Color(0xFFFF8A8A), fontWeight: FontWeight.w700, height: 1.3)),
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: C.text, h: 1.25)),
               if (a.games.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Wrap(spacing: 6, runSpacing: 6, children: [
+                const SizedBox(height: 4),
+                Wrap(spacing: 6, runSpacing: 4, children: [
                   for (final (i, g) in a.games.indexed)
-                    ActionChip(
-                      key: ValueKey('adv_game_$g'),
-                      avatar: const Icon(Icons.sports_esports_rounded, size: 16, color: C.gold),
-                      label: Text(games[i], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                      backgroundColor: C.card2,
-                      side: const BorderSide(color: C.line),
-                      onPressed: () => openArcadeGame(context, arcadeGameFor(g)),
-                    ),
+                    OpChip(key: ValueKey('adv_game_$g'), label: games[i], icon: Icons.sports_esports_rounded, selected: false, fontSize: 12.5, onTap: () => openArcadeGame(context, arcadeGameFor(g))),
                 ]),
               ],
             ]),
           ),
-          if (!shop && !kitsReady) const Padding(padding: EdgeInsets.only(left: 6), child: SoonTag()),
         ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          if (price == 0)
-            Tag(s.t('free'), color: C.greenText, bg: C.greenBg)
-          else ...[
-            CoinChip(price),
-            if (!shop && KitPrices.trialAllFree) ...[const SizedBox(width: 6), Tag(s.t('adv_now_free'), color: C.greenText, bg: C.greenBg)],
-            if (shop && a.coinsShort > 0) ...[const SizedBox(width: 6), Flexible(child: Text(s.f('adv_short', {'n': a.coinsShort}), style: small))],
-          ],
-          const Spacer(),
-          // कई सुझाव — इसलिए दूसरा बटन (tonal), नींबू-हरा नहीं (हर स्क्रीन पर एक ही मुख्य बटन)
-          TonalBtn(s.t(shop ? 'adv_open_shop' : 'adv_view'),
-              color: shop ? C.gold : C.kit,
+        const SizedBox(height: 4),
+        // किट अभी तैयार नहीं: सिर्फ़ एक साफ़ पंक्ति "यह किट जल्द आएगी" — "जल्द" + "मुफ़्त" + "देखें" एक साथ नहीं
+        if (!shop && !kitsReady)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(children: [
+              const Icon(Icons.hourglass_top_rounded, size: 15, color: C.muted),
+              const SizedBox(width: 6),
+              Expanded(child: Text(s.t('adv_kit_soon'), key: const ValueKey('adv_kit_soon'), style: small)),
+            ]),
+          )
+        else
+          Row(children: [
+            if (price == 0)
+              OpTag(s.t('free'), fg: C.greenText)
+            else ...[
+              _CoinTag(price),
+              if (!shop && KitPrices.trialAllFree) ...[const SizedBox(width: 6), OpTag(s.t('adv_now_free'), fg: C.greenText)],
+            ],
+            const Spacer(),
+            // कई सुझाव — इसलिए दूसरा बटन (गहरा, रंगीन किनार), सुनहरा मुख्य नहीं
+            OpBtn(
+              label: s.t(shop ? 'adv_open_shop' : 'adv_view'),
+              kind: OpBtnKind.dark,
+              color: accent,
+              height: 34,
+              fontSize: 13.5,
               expand: false,
               icon: Icons.arrow_forward_rounded,
-              onPressed: () => shop ? Navigator.push(context, page(const ShopRoute())) : openEssentials(context, kit: a.kit!.name)),
-        ]),
+              onTap: () => shop ? Navigator.push(context, page(const ShopRoute())) : openEssentials(context, kit: a.kit!.name),
+            ),
+          ]),
+        // "बस 150 सिक्के और" अपनी पंक्ति में (समीक्षा 06: बटन के बगल में दो पंक्तियों में टूटता था)
+        if (shop && price != 0 && a.coinsShort > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(s.f('adv_short', {'n': a.coinsShort}), key: const ValueKey('adv_short'), style: small.copyWith(color: G.gold1)),
+          ),
       ]),
     );
   }
@@ -303,36 +390,51 @@ class _UseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final soon = use.status != CoinUseStatus.ready;
-    return Box(
+    return _HubRow(
+      key: ValueKey('hub_use_${use.id}'),
+      color: G.gold2,
+      dim: soon,
+      icon: use.icon,
+      title: '$n. ${s.t(use.titleKey)}',
+      sub: use.subArgs.isEmpty ? s.t(use.subKey) : s.f(use.subKey, use.subArgs),
       onTap: use.open == null ? null : () => use.open!(context),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: soon ? C.card2 : C.goldBg, borderRadius: BorderRadius.circular(12)),
-            child: Icon(use.icon, color: soon ? C.muted : C.gold),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$n. ${s.t(use.titleKey)}', style: h3),
-              Text(use.subArgs.isEmpty ? s.t(use.subKey) : s.f(use.subKey, use.subArgs), style: small),
-              // लंबा "Firebase जुड़ने पर" tag शीर्षक को न दबाए — नीचे
-              if (use.status == CoinUseStatus.firebase) ...[const SizedBox(height: 6), const FirebaseTag()],
-            ]),
-          ),
-          switch (use.status) {
-            CoinUseStatus.ready => const Icon(Icons.chevron_right_rounded, color: C.muted),
-            CoinUseStatus.soon => const SoonTag(),
-            CoinUseStatus.firebase => const SizedBox.shrink(),
-          },
-        ]),
-        if (use.items.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Wrap(spacing: 6, runSpacing: 6, children: [for (final k in use.items) Tag(s.t(k), color: C.text, bg: C.card2)]),
-        ],
-      ]),
+      trailing: switch (use.status) {
+        CoinUseStatus.ready => null,
+        CoinUseStatus.soon => OpTag(s.t('soon'), fg: C.muted),
+        CoinUseStatus.firebase => const SizedBox.shrink(),
+      },
+      below: use.items.isEmpty && use.status != CoinUseStatus.firebase
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 6, left: 42),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // लंबा "Firebase जुड़ने पर" tag शीर्षक को न दबाए — नीचे
+                if (use.status == CoinUseStatus.firebase) const FirebaseTag(),
+                // सूची एक-दो पंक्ति के पाठ में (पहले 11 टैग = 4 पंक्तियाँ ऊँचा डिब्बा)
+                if (use.items.isNotEmpty)
+                  Text([for (final k in use.items) s.t(k)].join(' · '), key: ValueKey('hub_items_${use.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12, w: FontWeight.w700, c: C.text, h: 1.35)),
+              ]),
+            ),
     );
   }
+}
+
+/// सिक्कों की तिरछी सुनहरी टैग (गोल CoinChip की जगह): चमकता सिक्का + अंक
+class _CoinTag extends StatelessWidget {
+  const _CoinTag(this.amount);
+  final int amount;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 26,
+        padding: const EdgeInsets.fromLTRB(5, 0, 9, 0),
+        decoration: const ShapeDecoration(
+          shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A2A00), Color(0xFF1D1500)]),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const GoldCoin(size: 16),
+          const SizedBox(width: 5),
+          Text('$amount', style: numStyle(14, color: G.gold1)),
+        ]),
+      );
 }

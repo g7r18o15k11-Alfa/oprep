@@ -84,7 +84,7 @@ class ShapeGameState extends State<ShapeGame> {
         if (round.isComplete)
           BzWinBanner(title: s.t('well_done'), body: s.t('shapes_solved'), action: s.t('next_round'), onAction: _next)
         else
-          BzButton(label: s.t('new_game'), icon: Icons.refresh, outline: true, height: 46, onPressed: _next),
+          BzButton(label: s.t('new_game'), icon: Icons.refresh, outline: true, onPressed: _next),
       ]);
     });
   }
@@ -106,7 +106,7 @@ class ShapeGameState extends State<ShapeGame> {
             height: size,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(8),
               color: hover ? BzColors.limeDark : Colors.transparent,
               border: Border.all(color: hover ? BzColors.lime : Colors.transparent, width: 1.5),
             ),

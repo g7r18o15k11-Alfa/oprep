@@ -11,6 +11,19 @@ abstract class ArcadeSound {
   Future<void> dispose();
 }
 
+/// v0.3.9 ROOT-CAUSE FIX (निदेशक: "सही उत्तर पर आवाज़ नहीं"): the WAV is synthesised in a background isolate. Before, the
+/// isolate closure was written inside an instance method, so the Dart VM captured `this` (the player pool) into the message.
+/// Once the pool held an [AudioPlayer] (it has a `Completer` — unsendable), every not-yet-cached sound failed with
+/// "Illegal argument in isolate message" and the failed Future stayed cached → that sound was silent for the whole app run.
+/// Whichever sound was synthesised first (often अफ़सोस) worked; the right-answer jingles (one per streak tier) never did.
+/// A top-level function captures only [s].
+Future<Uint8List> renderSfxWav(Sfx s) => Isolate.run(() => SfxSynth.wav(s));
+
+/// v0.3.9: short effects must never take Android audio focus. With the default (AUDIOFOCUS_GAIN) every new effect made the
+/// previous one lose focus, and audioplayers then *pauses* it — a ding followed by a clap/coin was cut off mid-way — and the
+/// student's own music app was stopped. Effects simply mix.
+final AudioContext sfxAudioContext = AudioContext(android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none));
+
 /// No sound at all (tests, or when the host wants silence).
 class SilentArcadeSound implements ArcadeSound {
   const SilentArcadeSound();
@@ -23,7 +36,7 @@ class SilentArcadeSound implements ArcadeSound {
 /// Real player: synthesizes WAV bytes once (in a background isolate) and plays them from
 /// memory with a small pool of `audioplayers` players. No files, no permissions.
 class SynthArcadeSound implements ArcadeSound {
-  SynthArcadeSound({this.poolSize = 3, this.volume = 0.8});
+  SynthArcadeSound({this.poolSize = 4, this.volume = 0.9});
 
   final int poolSize;
   final double volume;
@@ -36,9 +49,12 @@ class SynthArcadeSound implements ArcadeSound {
   Future<Uint8List> _bytes(Sfx s) {
     final hit = _cache[s];
     if (hit != null) return Future.value(hit);
-    return _pending[s] ??= Isolate.run(() => SfxSynth.wav(s)).then((b) {
+    return _pending[s] ??= renderSfxWav(s).then((b) {
       _cache[s] = b;
       return b;
+    }, onError: (Object e) {
+      _pending.remove(s); // a failure is never cached: the next play tries again
+      throw e;
     });
   }
 
@@ -49,10 +65,13 @@ class SynthArcadeSound implements ArcadeSound {
     }
   }
 
-  AudioPlayer _player() {
+  Future<AudioPlayer> _player() async {
     if (_pool.length < poolSize) {
       final p = AudioPlayer(playerId: 'oprep_arcade_${_pool.length}');
       _pool.add(p);
+      try {
+        await p.setAudioContext(sfxAudioContext);
+      } catch (_) {}
       return p;
     }
     return _pool[_next++ % _pool.length];
@@ -64,7 +83,7 @@ class SynthArcadeSound implements ArcadeSound {
     try {
       final b = await _bytes(s);
       if (_disposed) return;
-      final p = _player();
+      final p = await _player();
       await p.stop();
       await p.setReleaseMode(ReleaseMode.stop);
       await p.setVolume(volume);

@@ -20,7 +20,9 @@ import '../integrations.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
 import '../widgets/top_banner.dart' show errorToast;
-import 'cloud_ui.dart' show levelRing;
+import '../widgets/gfx/game.dart';
+import 'arcade.dart' show ArcadeScreen, openArcadeGame;
+import 'cloud_ui.dart' show AccountCard, levelRing;
 import 'game_practice.dart';
 import 'live_match.dart';
 import '../widgets/voice_button.dart';
@@ -1041,7 +1043,66 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('ch_title')), actions: const [VoiceReplayButton('live', intro: true), SizedBox(width: 8)]),
       body: !st.cloud.signedIn
-          ? Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('lv_need_login')))
+          // बिना login: सिर्फ़ सूचना नहीं — वहीं से Google खाता जोड़ें (या "अभी उपलब्ध नहीं" साफ़ दिखे)
+          // समीक्षा 06: पहले दो सूचना-डिब्बे और ख़ाली पर्दा — अब क्या मिलेगा + आगे का असली रास्ता
+          // (Google से जुड़ें, या ऑनलाइन बंद हो तो साफ़ एक पंक्ति) + तब तक OP आर्केड
+          ? ListView(key: const ValueKey('ch_need_login'), padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
+              GameCard(
+                border: G.special2,
+                pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.sports_kabaddi_rounded, color: G.special2, size: 26),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(s.t('ch_out_t'), style: ts(17, w: FontWeight.w800, c: C.text, h: 1.2))),
+                    // समीक्षा 08: जो अभी चालू नहीं उस पर हरा ✓ नहीं — ऑनलाइन बंद हो तो छोटा "जल्द"
+                    if (!st.cloud.available) ...[const SizedBox(width: 8), OpTag(s.t('soon'), key: const ValueKey('ch_out_soon'), fg: G.special2)],
+                  ]),
+                  const SizedBox(height: 10),
+                  for (final k in ['ch_out_1', 'ch_out_2', 'ch_out_3'])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        const SizedBox(width: 6),
+                        Container(width: 6, height: 6, decoration: const BoxDecoration(color: C.muted, shape: BoxShape.circle)),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(s.t(k), style: ts(14.5, c: C.text, h: 1.3))),
+                      ]),
+                    ),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              if (st.cloud.available)
+                const AccountCard(compact: true)
+              else
+                Row(key: const ValueKey('ch_offline'), children: [
+                  const Icon(Icons.cloud_off_rounded, size: 18, color: C.muted),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(s.t('ch_out_off'), style: small)),
+                ]),
+              const SizedBox(height: 14),
+              GameBtn(
+                key: const ValueKey('ch_out_arcade'),
+                label: s.t('ch_out_arcade'),
+                icon: Icons.sports_esports_rounded,
+                kind: GameBtnKind.dark,
+                color: G.violet,
+                height: 44,
+                onTap: () => Navigator.pushReplacement(context, page(const ArcadeScreen())),
+              ),
+              // ख़ाली पर्दा कम: तब तक सीधे खुलने वाले तीन खेल
+              const SizedBox(height: 14),
+              Text(s.t('ch_out_try'), style: small),
+              const SizedBox(height: 2),
+              Wrap(spacing: 8, children: [
+                for (final (id, icon) in const [
+                  (ArcadeGames.mathRain, Icons.calculate_rounded),
+                  (ArcadeGames.fastFire, Icons.bolt_rounded),
+                  (ArcadeGames.monsterBattle, Icons.shield_rounded),
+                ])
+                  ChipX(ArcadeStrings(st.lang == 'en' ? 'en' : 'hi').t('g.$id'), key: ValueKey('ch_out_game_$id'), icon: icon, onTap: () => openArcadeGame(context, id)),
+              ]),
+            ])
           : ListenableBuilder(
               listenable: svc,
               builder: (c, _) {

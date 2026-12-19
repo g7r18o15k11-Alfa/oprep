@@ -122,7 +122,7 @@ void main() {
       st.clock.set(DateTime(2026, 12, 6, 10)); // रविवार
       await pumpTab(t, st, const TodayTab());
       expect(find.byKey(const ValueKey('mission_mock')), findsOneWidget);
-      expect(find.text(st.s.t('t8_extra_tasks')), findsOneWidget);
+      // गेम-रूप: अलग "आज के ख़ास काम" शीर्षक नहीं — ख़ास काम पतली पट्टियाँ
       await teardown(t);
     });
 

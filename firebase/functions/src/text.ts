@@ -8,7 +8,7 @@ const T: Record<Kind, Record<Lang, [string, string]>> = {
   fr_ch: { hi: ['@{u} ने दोस्ती का निवेदन और एक चुनौती भेजी है', 'निवेदन मानते ही चुनौती आपको मिल जाएगी।'], en: ['@{u} sent you a friend request and a challenge', 'You get the challenge as soon as you accept.'] },
   fr_ok: { hi: ['@{u} अब आपके दोस्त हैं', 'साथ पढ़ें या खेल की चुनौती दें।'], en: ['@{u} is now your friend', 'Study together or send a game challenge.'] },
   together: { hi: ['@{u} ने आपको साथ पढ़ने बुलाया है', 'टॉपिक: {t}'], en: ['@{u} invited you to study together', 'Topic: {t}'] },
-  loot: { hi: ['@{u} ने आपको Coin Loot में बुलाया है', 'साथी टैब में Coin Loot खोलें।'], en: ['@{u} invited you to Coin Loot', 'Open Coin Loot in the Friends tab.'] },
+  loot: { hi: ['@{u} ने आपको सिक्का लूट में बुलाया है', 'साथी टैब में सिक्का लूट खोलें।'], en: ['@{u} invited you to Coin Loot', 'Open Coin Loot in the Friends tab.'] },
   group: { hi: ['आपको स्टडी ग्रुप "{g}" में जोड़ा गया है', 'साथी टैब में ग्रुप खोलकर देखें।'], en: ['You were added to the study group "{g}"', 'Open groups in the Friends tab to see it.'] },
   // v0.3.7: ग्रुप में नया संदेश (सिर्फ़ उसी ग्रुप के सदस्यों को)
   // v0.3.8 (निदेशक): शीर्षक सिर्फ़ "@username", पाठ = संदेश (≤ 80) — कोई "…ने ग्रुप में लिखा" वाक्य नहीं

@@ -200,8 +200,11 @@ void main() {
   test('v0.3.2 (director): English-game titles are English (even in a Hindi app); Hindi-game titles are Hindi', () {
     final deva = RegExp(r'[\u0900-\u097F]');
     // English grammar game — level titles, course label, sentence-builder topics: no Devanagari at all
+    // दौर 2 (19 दिसं 2026): टैब-लेबल ऐप की भाषा में ("अंग्रेज़ी व्याकरण") — हिंदी मोड में अंग्रेज़ी UI-शब्द नहीं;
+    // खेल के अंदर के शीर्षक/नियम अंग्रेज़ी ही रहते हैं
+    expect(wordRainCourse('en', 'hi').label, 'अंग्रेज़ी व्याकरण');
+    expect(wordRainCourse('en', 'en').label, 'English grammar');
     for (final c in [wordRainCourse('en', 'hi'), wordRainCourse('en', 'en')]) {
-      expect(deva.hasMatch(c.label), isFalse, reason: c.label);
       for (final l in c.levels) {
         expect(deva.hasMatch(l.lesson.title('hi')), isFalse, reason: '${l.id}: ${l.lesson.title('hi')}');
         expect(deva.hasMatch(l.lesson.rule('hi')), isFalse, reason: l.id);

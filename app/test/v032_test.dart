@@ -2,9 +2,11 @@
 // (हिंदी/English × 360/320)। goldens: test/goldens/v32/।
 // चलाएँ: flutter test test/v032_test.dart   (goldens बदलें: --update-goldens)
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/widgets/app_drawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
@@ -40,6 +42,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void phone(WidgetTester t, {double w = 360, double h = 800}) {
@@ -86,6 +89,8 @@ Future<AppState> signedUser(WidgetTester t, MemoryDocStore db, {String lang = 'h
 }
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -163,11 +168,11 @@ void main() {
   });
 
   group('I — पढ़ने का आकार (A− / A+)', () {
-    test('सीमाएँ: 12 … 25, डिफ़ॉल्ट 13.5 (v0.3.8: नोट्स 2 नाप छोटे; वन-लाइनर पहले जैसे 17)', () {
-      expect(ReadSize.steps.first, 12);
+    test('सीमाएँ: 10 … 25 (चरण A: 3 और छोटे), डिफ़ॉल्ट 13.5 (v0.3.8: नोट्स 2 नाप छोटे; वन-लाइनर पहले जैसे 17)', () {
+      expect(ReadSize.steps.first, 10);
       expect(ReadSize.steps.last, 25);
       expect(ReadSize.steps[ReadSize.defaultIndex], 13.5);
-      expect(ReadSize.defaultIndex, 1);
+      expect(ReadSize.defaultIndex, 3);
       expect(ReadSize.steps[ReadSize.defaultIndex + ReadSize.oneLinerOffset], 17);
       expect(ReadSize.canSmaller(0), isFalse);
       expect(ReadSize.canBigger(ReadSize.steps.length - 1), isFalse);
@@ -321,13 +326,16 @@ void main() {
       ts.goTo(sec2.first);
       ts.select(0);
       await t.pump();
-      await t.ensureVisible(find.byKey(const ValueKey('sec_0')));
+      // 19 दिसं 2026: विषय अब ड्रॉप-डाउन (sec_dd) → नीचे से सूची में sec_i
+      await t.tap(find.byKey(const ValueKey('sec_dd')));
+      await pumpN(t, 4);
       await t.tap(find.byKey(const ValueKey('sec_0')));
-      await t.pump();
+      await pumpN(t, 4);
       expect(ts.index, ts.sections[0].$2[1], reason: 'खंड 1 का पहला बिना-उत्तर (0 का उत्तर दिया जा चुका)');
-      await t.ensureVisible(find.byKey(const ValueKey('sec_1')));
+      await t.tap(find.byKey(const ValueKey('sec_dd')));
+      await pumpN(t, 4);
       await t.tap(find.byKey(const ValueKey('sec_1')));
-      await t.pump();
+      await pumpN(t, 4);
       expect(ts.index, sec2[1]);
       expect(find.textContaining('1/${sec2.length}'), findsWidgets);
       // पूरी प्रश्न-सूची: खंड-वार, legend
@@ -387,17 +395,19 @@ void main() {
       await tapKey(t, 'drawer_exam');
       await openAndPick('sipahi');
       await pumpN(t, 30);
-      // 4) मेनू की पंक्ति "अपनी परीक्षा बदलें"
+      // 4) नीचे की दोहराई पंक्तियाँ ("अपनी परीक्षा बदलें", "मेरी प्रोफ़ाइल") हटीं (समीक्षा 06) — ऊपर का बिल्ला ही रास्ता
       t.state<HomeShellState>(find.byType(HomeShell)).openMenu();
       await pumpN(t, 6);
-      expect(find.text(s.t('mistake_diary')), findsWidgets);
+      // मेनू खुला (ऊपर अब "ग़लतियाँ और सुधार" पंक्ति — पुराना "ग़लतियों की डायरी" शब्द नहीं)
+      expect(find.byKey(const ValueKey('drawer_list')), findsOneWidget);
       final drawerScroll = find.descendant(of: find.byKey(const ValueKey('drawer_list')), matching: find.byType(Scrollable)).first;
       await t.scrollUntilVisible(find.text(s.t('dr_settings')), 200, scrollable: drawerScroll);
-      expect(find.text(s.t('dr_change_exam')), findsOneWidget);
-      expect(find.text(s.t('dr_profile')), findsOneWidget);
+      expect(find.text(s.t('dr_change_exam')), findsNothing);
+      expect(find.text(s.t('dr_profile')), findsNothing);
       expect(find.text(s.t('dr_lang')), findsNothing); // v0.3.6: भाषा हर टैब के हिं/EN और सेटिंग में
       expect(s.t('mistake_diary'), 'आपकी ग़लतियों की डायरी');
-      await tapKey(t, 'dr_change_exam');
+      await t.scrollUntilVisible(find.byKey(const ValueKey('drawer_exam')), -300, scrollable: drawerScroll);
+      await tapKey(t, 'drawer_exam');
       await openAndPick('daroga');
       expect(st.profile.exams.toSet(), {'sipahi', 'daroga', 'ntpc'});
       await teardown(t);
@@ -411,7 +421,9 @@ void main() {
       for (var i = 0; i < 5; i++) {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
         await pumpN(t, 4);
-        final pill = find.byType(LangPill);
+        // गेम-रूप (19 दिसं 2026): गोल हिं/EN (LangPill) या सुनहरा "भाषा: हिंदी ▾" ड्रॉपडाउन (LangDropChip → मेनू से चुनें)
+        final drop = find.byType(LangDropChip);
+        final pill = drop.evaluate().isNotEmpty ? drop : find.byType(LangPill);
         expect(pill, findsOneWidget, reason: 'tab $i');
         final r = t.getRect(pill);
         expect(r.right, lessThanOrEqualTo(320), reason: 'tab $i');
@@ -419,6 +431,10 @@ void main() {
         final before = st.lang;
         await t.tap(pill);
         await pumpN(t, 3);
+        if (pill == drop) {
+          await t.tap(find.byKey(ValueKey('lang_opt_${before == 'hi' ? 'en' : 'hi'}')));
+          await pumpN(t, 3);
+        }
         expect(st.lang, before == 'hi' ? 'en' : 'hi', reason: 'tab $i');
         final e = t.takeException();
         expect(e, isNull, reason: 'tab $i (${st.lang}): ${e is FlutterError ? e.diagnostics.map((d) => d.toString()).where((l) => l.contains('file:///')).join(' | ') : e}');
@@ -521,7 +537,7 @@ void main() {
       expect(find.byKey(const ValueKey('study_actions')), findsOneWidget);
       // गिनती 1-2-3 दोहराई नहीं
       expect(find.textContaining('1. 1.'), findsNothing);
-      expect(find.text('1. ${st.s.t('pk_subject_l')}'), findsOneWidget);
+      expect(find.text(st.s.t('pk_f_subject')), findsOneWidget);
       await teardown(t);
     });
   });
@@ -651,7 +667,7 @@ void main() {
           await pumpN(t, 8);
           await t.tap(find.byKey(const ValueKey('read_smaller')));
           await pumpN(t, 20);
-          expect(st.readSize, 0, reason: 'सबसे छोटा नाप');
+          expect(st.readSize, ReadSize.defaultIndex - 1, reason: 'एक नाप छोटा');
           await shot(t, '${tag}_notes_small');
           for (var i = 0; i < 5; i++) {
             await t.tap(find.byKey(const ValueKey('read_bigger')));

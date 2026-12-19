@@ -17,6 +17,7 @@ import '../core/tts.dart';
 import '../engine/shuffle.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show SlantBorder;
 import '../widgets/question_body.dart';
 import 'essentials.dart' show DeckScreen;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
@@ -187,7 +188,8 @@ List<DrillSource> arcadeDrillSources(AppState st) {
 /// वन-लाइनर "प्रश्न? → उत्तर ★ वर्ष" से भरो-रिक्त (ClozeSource)। उत्तर छोटा (≤ 4 शब्द, ≤ 28 अक्षर, कोष्ठक हटाकर) हो
 /// तभी; एक ही अध्याय-समूह में ऐसे उत्तर नहीं रखते जो किसी दूसरे उत्तर से कोई शब्द साझा करें — ताकि ग़लत विकल्प
 /// कभी सही-जैसा न हो।
-List<ClozeSource> oneLinerDecks(List<OneLiner> lines, {required String lang, required String Function(String chapter) title, int maxDecks = 6}) {
+List<ClozeSource> oneLinerDecks(List<OneLiner> lines,
+    {required String lang, required String Function(String chapter) title, String? Function(String chapter)? subtitle, int maxDecks = 6}) {
   final byChapter = <String, List<DrillCloze>>{};
   final words = <String, Set<String>>{};
   for (final o in lines) {
@@ -211,7 +213,8 @@ List<ClozeSource> oneLinerDecks(List<OneLiner> lines, {required String lang, req
   final out = <ClozeSource>[];
   for (final e in byChapter.entries) {
     if (e.value.length < 8 || out.length >= maxDecks) continue;
-    out.add(ClozeSource(id: 'ol:${e.key}', titleHi: title(e.key), titleEn: title(e.key), subject: e.value.first.subject, lines: e.value));
+    final sub = subtitle?.call(e.key);
+    out.add(ClozeSource(id: 'ol:${e.key}', titleHi: title(e.key), titleEn: title(e.key), subtitleHi: sub, subtitleEn: sub, subject: e.value.first.subject, lines: e.value));
   }
   return out;
 }
@@ -235,8 +238,15 @@ Future<void> warmOneLinerDecks(AppState st) async {
           maxDecks: 3,
           title: (c) {
             final ch = sub.chapters.where((x) => x.id == c).firstOrNull;
-            final name = ch == null || sub.chapters.length == 1 ? sub.name(lang) : '${sub.name(lang)} · ${ch.name(lang)}';
+            // समीक्षा 10: English में भाग का नाम केवल हिंदी में हो तो वह शीर्षक में नहीं, नीचे अपनी पंक्ति में (subtitle) —
+            // "One-liners: History" / "प्राचीन भारत"; एक पंक्ति में दो लिपि नहीं, और डेक की पहचान (भाग) बनी रहती है।
+            final name = ch == null || sub.chapters.length == 1 || (lang == 'en' && ch.en == null) ? sub.name(lang) : '${sub.name(lang)} · ${ch.name(lang)}';
             return lang == 'en' ? 'One-liners: $name' : 'वन-लाइनर: $name';
+          },
+          subtitle: (c) {
+            if (lang != 'en' || sub.chapters.length == 1) return null;
+            final ch = sub.chapters.where((x) => x.id == c).firstOrNull;
+            return ch != null && ch.en == null ? ch.hi : null;
           },
         ),
       );
@@ -430,6 +440,8 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
       appBar: AppBar(
         title: Text(st.s.t('use_arcade')),
         actions: [
+          // hub का अपना शीर्ष (दूसरा ← और शीर्षक) बंद — सिक्के यहीं
+          Padding(padding: const EdgeInsets.only(right: 4), child: CoinChip.wallet(st.coins.balance)),
           // v0.3.3 ⚔️ दोस्त को चुनौती
           if (st.cloud.signedIn)
             ChallengeBadge(
@@ -472,6 +484,7 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
               sound: arcadeSoundFor(st, widget.sound),
               haptics: st.hapticOn,
               hooks: arcadeHooks(st),
+              showHeader: false,
             ),
           ),
         ],
@@ -510,32 +523,34 @@ class StudyGamesStrip extends StatelessWidget {
                 Expanded(
                   child: Material(
                     color: C.tint(C.games, .16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: C.games.withValues(alpha: .55)),
-                    ),
+                    shape: SlantBorder(slant: 8, side: BorderSide(color: C.games.withValues(alpha: .55))),
                     child: InkWell(
                       key: ValueKey('arc_strip_$g'),
-                      borderRadius: BorderRadius.circular(12),
+                      customBorder: const SlantBorder(slant: 8),
                       onTap: () => openArcadeGame(context, g),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(_icons[g], size: 18, color: C.games),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  s.t('g.$g'),
-                                  maxLines: 2,
-                                  textAlign: TextAlign.center,
-                                  style: ts(13.5, w: FontWeight.w800, h: 1.15),
+                          // 320 चौड़े फ़ोन पर नाम दो पंक्ति में न टूटे — तंग खाने में आइकन हटे, नाम एक पंक्ति
+                          child: LayoutBuilder(
+                            builder: (_, box) => Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (box.maxWidth >= 96) ...[Icon(_icons[g], size: 18, color: C.games), const SizedBox(width: 4)],
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      s.t('g.$g'),
+                                      maxLines: 1,
+                                      textAlign: TextAlign.center,
+                                      style: ts(13.5, w: FontWeight.w800, h: 1.15),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

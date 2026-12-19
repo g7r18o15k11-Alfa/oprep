@@ -7,13 +7,15 @@ import '../widgets/common.dart';
 import '../master/master_screens.dart';
 import '../widgets/rewards.dart';
 import 'exam_info.dart';
+import 'papers.dart';
+import '../widgets/gfx/game.dart';
 import 'home.dart' show pickExam;
 import 'qfilter_sheet.dart';
 import 'shell.dart';
 import 'study_finder.dart';
 
 /// पढ़ाई टैब (v0.3.6, ux_simplify/PLAN.md §2): ☰ · "पढ़ाई" · परीक्षा-बिल्ला · क़दम 1 डिब्बा (विषय ▾ → भाग ▾ → टॉपिक ▾) ·
-/// टॉपिक-कार्ड (क़दम 2: नोट्स | वन-लाइनर | MCQ) · "टेस्ट और पेपर ☰ मेनू में" पंक्ति।
+/// टॉपिक-कार्ड (क़दम 2: नोट्स | वन-लाइनर | MCQ) · फुल पेपर | PYQ | ग़लती-डायरी (चरण A: सीधे बटन)।
 /// अलग विषय-पेज अब पढ़ाई के रास्ते में नहीं (§5.5); करंट अफ़ेयर्स/नौकरी/खेल साइड मेनू में।
 class StudyTab extends StatelessWidget {
   const StudyTab({super.key});
@@ -27,14 +29,18 @@ class StudyTab extends StatelessWidget {
       TabHeader(
         title: s.t('tab_study'),
         voiceId: 'study',
-        // सिपाही-ऐप: बिल्ला सिर्फ़ नाम (दबाने/बदलने लायक़ नहीं)
-        below: Flavor.isConstable
-            ? ExamBadge(st.examName(exam), key: const ValueKey('study_exam_badge'), compact: true, label: s.t('my_exam'))
-            : ExamBadge(st.examName(exam),
-                key: const ValueKey('study_exam_badge'), compact: true, label: s.t('exam_sheet_title'), hint: s.t('exam_change_hint'), onTap: () => pickExam(context)),
+        // चरण A: परीक्षा-चुनाव ☰ वाली पंक्ति में (सिपाही-ऐप: केवल नाम, बदलने लायक़ नहीं)
+        exam: Flavor.isConstable
+            ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), label: s.t('my_exam'))
+            // समीक्षा 12 🟠5: हेडर में छोटा नाम ("Bihar SI"), ताकि "Bihar Daro…" जैसा न कटे
+            : HeaderExamField(
+                name: s.has('f12_exs_$exam') ? s.t('f12_exs_$exam') : st.examName(exam),
+                key: const ValueKey('study_exam_badge'),
+                label: s.t('exam_sheet_title'),
+                onTap: () => pickExam(context)),
       ),
-      // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ
-      const Padding(padding: EdgeInsets.only(top: 12), child: MasterEntryCard()),
+      // चरण A (मॉकअप ③): बड़ा बाएँ "📚 पढ़ाई"
+      Padding(padding: const EdgeInsets.only(top: 10, bottom: 2), child: GameTitle(s.t('tab_study'), icon: '📚', size: 24)),
       if (!st.examAvailable(exam))
         Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -49,24 +55,57 @@ class StudyTab extends StatelessWidget {
           future: st.repo.manifest(exam),
           builder: (context, snap) {
             if (!snap.hasData) return const Loading();
-            // v0.3.6 (निदेशक): सिर्फ़ "टॉपिक चुनें → पढ़ें"। Essential Kit, करंट अफ़ेयर्स के अंक और "परीक्षा दें"
-            // (पेपर, PYQ, ग़लतियाँ) ☰ मेनू में; रोज़ की क्विज़ "आज" का काम; करंट अफ़ेयर्स विषय-सूची में भी।
+            // v0.3.6/चरण A: "टॉपिक चुनें → पढ़ें"; पेपर, PYQ, ग़लती-डायरी अब सीधे तीन छोटे बटन (पहले "मेनू में हैं" वाक्य)
+            // 360 से तंग फ़ोन: आइकन हटाकर पूरा नाम
+            final narrow = MediaQuery.sizeOf(context).width < 360;
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               StudyFinder(exam: exam, m: snap.data!),
-              const SizedBox(height: 12),
-              InfoBox(
-                key: const ValueKey('study_more_in_menu'),
-                onTap: () => HomeShell.openMenu(context),
-                child: Row(children: [
-                  const Icon(Icons.menu_rounded, color: C.mock, size: 22),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(s.t('st_more_in_menu'), style: ts(14, w: FontWeight.w700, h: 1.3))),
-                  const Icon(Icons.chevron_right_rounded, color: C.muted),
-                ]),
-              ),
+              const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 4)),
+              Row(key: const ValueKey('study_more_in_menu'), children: [
+                Expanded(
+                  child: GameBtn(
+                    key: const ValueKey('study_papers'),
+                    label: s.t('st_full_paper'),
+                    icon: narrow ? null : Icons.description_rounded,
+                    kind: GameBtnKind.dark,
+                    color: G.blue,
+                    height: 36,
+                    fontSize: 12.5,
+                    onTap: () => Navigator.push(context, page(PapersScreen(exam: exam))),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: GameBtn(
+                    key: const ValueKey('study_pyq'),
+                    label: s.t('st_pyq'),
+                    icon: narrow ? null : Icons.history_edu_rounded,
+                    kind: GameBtnKind.dark,
+                    color: G.pyq,
+                    height: 36,
+                    fontSize: 12.5,
+                    onTap: () => showPyqPicker(context, exam),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: GameBtn(
+                    key: const ValueKey('study_diary'),
+                    label: s.t('st_diary'),
+                    icon: narrow ? null : Icons.menu_book_rounded,
+                    kind: GameBtnKind.dark,
+                    color: G.red,
+                    height: 36,
+                    fontSize: 12.5,
+                    onTap: () => startMistakes(context, exam),
+                  ),
+                ),
+              ]),
             ]);
           },
         ),
+      // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ (नीचे, ताकि क़दम 1-2 पहले दिखें)
+      const Padding(padding: EdgeInsets.only(top: 12), child: MasterEntryCard()),
     ]);
   }
 }

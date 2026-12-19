@@ -1,6 +1,8 @@
 // All UI text of oprep_arcade, Hindi + English. Content (sentences, vocab) lives in its own
 // data files. Placeholders use {name}.
 
+import 'package:oprep_style/oprep_style.dart' show isCountOne, singularAfterCount;
+
 /// Lookup: `ArcadeStrings(lang).t('key')`, `.f('key', {'n': 5})`.
 class ArcadeStrings {
   const ArcadeStrings(this.lang);
@@ -16,6 +18,8 @@ class ArcadeStrings {
 
   String f(String key, Map<String, Object?> args) {
     var s = t(key);
+    // एकवचन नियम (समीक्षा 12): "1 coins" / "1 सिक्के" नहीं
+    if (args.containsKey('n') && isCountOne(args['n'])) s = singularAfterCount(s, en: isEn);
     for (final a in args.entries) {
       s = s.replaceAll('{${a.key}}', '${a.value}');
     }
@@ -41,16 +45,13 @@ const Map<String, (String, String)> kArcadeStrings = {
   'subj.hindi': ('हिंदी', 'Hindi'),
   'subj.reasoning': ('तर्कशक्ति', 'Reasoning'),
   'subj.gk': ('GK', 'GK'),
-  'hub.funTime': ('आज का खेल-समय: {base} + {bonus} (पढ़ाई से) मिनट', "Today's play time: {base} + {bonus} (from study) min"),
-  'hub.funTimeBase': ('आज का खेल-समय: {base} मिनट', "Today's play time: {base} min"),
+  // समीक्षा 08: "10 + 20 (पढ़ाई से)" जैसा जोड़ नहीं — सीधा वाक्य (कुल = आधार + पढ़ाई से मिला)
+  'hub.funTime': ('आज {n} मिनट खेल सकते हैं', 'You can play {n} min today'),
   'hub.funUsed': ('{used} / {cap} मिनट खेले', '{used} / {cap} min played'),
   'hub.funInfo': ('सिर्फ़ मज़ेदार खेलों पर · सीखने वाले खेलों पर कोई सीमा नहीं', 'Fun games only · learning games have no limit'),
   'hub.capReached': ('आज का खेल-समय पूरा — चलिए पढ़ाई पर', "Today's play time is over — let's study"),
   'hub.footer1': ('खेल से सिक्के नहीं मिलते · मज़ेदार खेलों का समय पढ़ाई में नहीं गिना जाता', 'Games never give coins · fun-game time is not counted as study'),
-  'hub.footer2': (
-    'सीखने वाले खेल (गणित-शाला, वाक्य बनाओ, शब्द-भंडार) पढ़ाई में गिने जाते हैं',
-    'Learning games (Math Gym, Sentence Builder, Vocab Builder) count as study',
-  ),
+  'hub.footer2': ('"सीखने वाले" खेल पढ़ाई में गिने जाते हैं', '"Learning" games count as study'),
   'hub.pro': ('Pro: हर खेल बिना सिक्कों के · रोज़ 60 मिनट मज़ेदार खेल', 'Pro: every game without coins · 60 min of fun games a day'),
   'hub.trial': ('अभी सीमित समय के लिए सब मुफ़्त', 'Everything is free for a limited time'),
   'kind.learning': ('सीखने वाला', 'Learning'),
@@ -102,7 +103,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'g.monster_battle': ('योद्धा बनाम राक्षस', 'Warrior vs Monsters'),
   'g.word_rain': ('शब्द-बारिश', 'Word Rain'),
   'g.math_rain': ('गणित-बारिश', 'Math Rain'),
-  'g.fast_fire': ('फ़ास्ट-फ़ायर', 'Fast-Fire'),
+  'g.fast_fire': ('झटपट सवाल', 'Fast-Fire'),
   'gd.word_rain': (
     'गिरते शब्दों में से सही शब्द छुओ — English और हिंदी व्याकरण, बोलकर सुनाए वाक्य',
     'Tap the right falling word — English and Hindi grammar, sentences read aloud',
@@ -111,6 +112,7 @@ const Map<String, (String, String)> kArcadeStrings = {
     'जोड़, घटाव, गुणा, भाग, पहाड़े, वर्ग — गिरते उत्तर फोड़ो या नंबर-पैड पर लिखो',
     'Add, subtract, multiply, divide, tables, squares — smash falling answers or type them',
   ),
+  'ff.sub': ('हर किट पर तेज़ अभ्यास', 'Speed drill on any kit'),
   'gd.fast_fire': ('किसी भी किट पर तेज़ अभ्यास: बारिश, योद्धा-लहर या रॉकेट-रेस', 'Speed drill on any kit: rain, monster wave or rocket race'),
   'gd.math_gym': (
     'जोड़ से BODMAS तक — पहाड़े, भिन्न, प्रतिशत, तरकीबें; सीखें → अभ्यास → परीक्षा',
@@ -128,7 +130,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   // ---------------- how to play (3 steps each) ----------------
   'how.title': ('कैसे खेलें', 'How to play'),
   'how.math_gym.1': ('एक ट्रैक चुनें — जोड़, गुणा, भिन्न, प्रतिशत…', 'Pick a track — addition, tables, fractions, percent…'),
-  'how.math_gym.2': ('हर लेवल: पहले सीखें (शीट/फ़्लैशकार्ड), फिर संकेत के साथ अभ्यास', 'Each level: first learn (sheet/flashcards), then practise with hints'),
+  'how.math_gym.2': ('हर लेवल: पहले सीखें (शीट/फ़्लैश कार्ड), फिर संकेत के साथ अभ्यास', 'Each level: first learn (sheet/flash cards), then practise with hints'),
   'how.math_gym.3': ('परीक्षा में ≥80% सही और तय समय में — अगला लेवल खुलेगा', 'Score ≥80% within the time target in the test to open the next level'),
   'how.sentence_builder.1': ('लेवल का सीखें-कार्ड पढ़ें: वाक्य का ढाँचा रंगों में', "Read the level's learn card: the sentence pattern in colours"),
   'how.sentence_builder.2': ('शब्दों को सही क्रम में छुएँ (या खींचकर क्रम बदलें)', 'Tap the words in the right order (or drag to reorder)'),
@@ -375,7 +377,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'gym.locked': ('पिछला लेवल पास करें', 'Pass the previous level'),
   'gym.level': ('लेवल {n}', 'Level {n}'),
   'gym.sheet': ('शीट', 'Sheet'),
-  'gym.flash': ('फ़्लैशकार्ड', 'Flashcards'),
+  'gym.flash': ('फ़्लैश कार्ड', 'Flash Cards'),
   'gym.hideSay': ('छुपाओ और बोलो', 'Hide & say'),
   'gym.tapFlip': ('पलटने के लिए छुएँ', 'Tap to flip'),
   'gym.sayThen': ('उत्तर ज़ोर से बोलें, फिर देखें', 'Say the answer aloud, then check'),
@@ -496,6 +498,17 @@ const Map<String, (String, String)> kArcadeStrings = {
   'ff.praise2': ('कमाल!', 'Brilliant!'),
   'ff.praise3': ('धमाकेदार!', 'Smashing!'),
   'ff.streak': ('{n} लगातार! +{b}', '{n} in a row! +{b}'),
+  // v0.3.9 (निदेशक): 5 और 10 लगातार सही पर बड़ा बैनर + आवाज़
+  'ff.big5': ('🔥 5 STREAK!', '🔥 5 STREAK!'),
+  'ff.big10': ('⚡ 10 STREAK!', '⚡ 10 STREAK!'),
+  'ff.big5Sub': ('शाबाश! लगातार 5 सही · बोनस +{b}', 'Great! 5 right in a row · bonus +{b}'),
+  'ff.big10Sub': ('ज़बरदस्त! लगातार 10 सही · बोनस +{b}', 'Superb! 10 right in a row · bonus +{b}'),
+  'ff.big5Say': ('शाबाश! लगातार पाँच सही', 'Well done! Five in a row'),
+  'ff.big10Say': ('ज़बरदस्त! लगातार दस सही!', 'Superb! Ten in a row!'),
+  'ff.coinUnit': ('₵', '₵'),
+  'ff.ptUnit': ('अंक', 'pts'),
+  'ff.explain': ('व्याख्या', 'Explanation'),
+  'ff.nextQ': ('अगला सवाल', 'Next question'),
   'ff.spokenCorrect': ('सही!', 'Correct!'),
   'ff.rightAnswer': ('सही उत्तर: {a}', 'Right answer: {a}'),
   'ff.timeout': ('समय ख़त्म', "Time's up"),
@@ -568,7 +581,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'pr.title': ('प्रश्न-बारिश', 'Question Rain'),
   'pr.count': ('{n} प्रश्न', '{n} questions'),
   'pr.start': ('खेल शुरू करें', 'Start the game'),
-  'pr.start_n': ('{n} प्रश्नों का खेल शुरू करें', 'Start the game with {n} questions'),
+  'pr.start_n': ('{n} प्रश्न खेलें', 'Play {n} questions'),
   'pr.note': (
     'लंबे प्रश्न अपने-आप स्थिर कार्डों में आते हैं; सुमेलन = जोड़ी मिलाओ',
     'Long questions switch to steady cards automatically; match items become a pairing board',
@@ -619,4 +632,19 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mcq.avail': ('{n} प्रश्न उपलब्ध', '{n} questions available'),
   'mcq.time': ('हर प्रश्न के लिए {s} सेकंड — जल्दी उत्तर देंगे तो अगला प्रश्न तुरंत आएगा।', '{s} seconds for each question — answer early and the next one comes at once.'),
   'mcq.record': ('रिकॉर्ड करके खेलें', 'Record and play'),
+  // ---------------- v0.5.1 (निदेशक 19 दिसं): सीढ़ी का popup, असली गतिविधि के नाम, फ़्लैश कार्ड ----------------
+  'lad.choose': ('इनमें से चुनें', 'Choose one'),
+  'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),
+  'lad.tapStage': ('स्टेज छुएँ — या नीचे से चुनें', 'Tap a stage — or choose below'),
+  'vbx.flash': ('फ़्लैश कार्ड', 'Flash Cards'),
+  'vbx.match': ('मैचिंग', 'Matching'),
+  'vbx.mcq': ('MCQ', 'MCQ'),
+  'vbx.practiceMcq': ('अभ्यास MCQ', 'Practice MCQ'),
+  'vbx.board': ('बोर्ड {a} / {b}', 'Board {a} / {b}'),
+  'vbx.card': ('कार्ड {a} / {b}', 'Card {a} / {b}'),
+  'vbx.streak': ('लगातार {n}', '{n} in a row'),
+  'vbx.known': ('याद: {n}', 'Known: {n}'),
+  'mus.on': ('संगीत चालू', 'Music on'),
+  'mus.off': ('संगीत बंद', 'Music off'),
 };
+

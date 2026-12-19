@@ -1,4 +1,4 @@
-// काँच जैसा साइड मेनू (REPORT §8, निदेशक का फ़ैसला)। ☰ से खुलता है; back या बाहर छूने पर बंद — ऐप नहीं।
+// काँच जैसा साइड मेनू (REPORT §8, निदेशक का फ़ैसला; गेम-रूप चरण A — मॉकअप ⑧)। ☰ से खुलता है; back या बाहर छूने पर बंद — ऐप नहीं।
 // blur 14 + 80% पारदर्शी गहरा पैनल + सुनहरी बारीक किनार; "हल्के इफ़ेक्ट" में blur नहीं, ठोस 96% पैनल।
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +13,10 @@ import '../engine/schedule.dart';
 import '../core/flavor.dart';
 import '../integrations.dart';
 import '../screens/about.dart';
+import '../screens/ai_teacher.dart';
+import '../screens/shell.dart' show HomeShellState;
+import 'gfx/game.dart';
+import 'photo_avatar.dart' show MyPhotoOr;
 import '../screens/arcade.dart';
 import '../screens/coins_hub.dart';
 import '../screens/current_affairs.dart';
@@ -37,8 +41,40 @@ import '../screens/record_flow.dart' show startAppRecording;
 import 'package:oprep_avatar/oprep_avatar.dart' show kLevelTable;
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames, ArcadeStrings;
 
+/// साइड पैनल (गेम-रूप चरण A, मॉकअप ⑧): ऊपर षट्कोण-फ़ोटो + चमकता नाम + ID + लेवल; हर हिस्सा अपनी रंगीन तिरछी पट्टी में
+/// खुलता-बंद होता है (▾/▸, 200 ms; इस सत्र भर याद), अंदर पतली पंक्तियाँ — रंगीन बायाँ किनारा + चमकदार ढाल वाला आइकन।
+/// गति-बजट: लगातार चमक सिर्फ़ नाम और पैनल का किनारा (lite में स्थिर)।
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
+
+  /// इस सत्र में कौन-से हिस्से खुले हैं (ऐप बंद होने तक याद; पहले से "पढ़ाई का सामान" और "सीखने वाले खेल")
+  static final Set<String> _open = {'material', 'games.learn'};
+  static bool isOpen(String id) => _open.contains(id);
+
+  /// निदेशक (19 दिसं): एक समय में एक ही ड्रॉअर — नया खोलते ही उसी स्तर का पहला अपने-आप बंद
+  /// (ऊपरी हिस्से आपस में; "games.learn" जैसे उप-हिस्से अपने ही परिवार में)।
+  static final ValueNotifier<int> sections = ValueNotifier(0);
+  static String _parent(String id) => id.contains('.') ? id.substring(0, id.lastIndexOf('.')) : '';
+  static void setOpen(String id, bool v) {
+    if (v) {
+      final p = _parent(id);
+      _open.removeWhere((o) => o != id && _parent(o) == p);
+      _open.add(id);
+    } else {
+      _open.remove(id);
+    }
+    sections.value++;
+  }
+
+  /// टेस्ट: सारे हिस्से खुले (हर पंक्ति ढूँढी जा सके)
+  @visibleForTesting
+  static void openAll() => _open.addAll(const ['material', 'tests', 'jobs', 'games', 'games.learn', 'games.fun', 'games.friends', 'coins', 'app', 'help']);
+
+  /// टेस्ट: शुरू वाली हालत
+  @visibleForTesting
+  static void resetSections() => _open
+    ..clear()
+    ..addAll(const ['material', 'games.learn']);
 
   @override
   Widget build(BuildContext context) {
@@ -56,148 +92,119 @@ class AppDrawer extends StatelessWidget {
         : 0;
     final openJobs = openJobsFor(st).length;
     final mistakes = st.progress.openMistakes(exam).length;
-    void go(Widget w) {
-      Navigator.pop(context);
-      Navigator.push(context, page(w));
+    // मेनू बंद होते ही इसका context हट जाता है — आगे का काम (sheet के बाद test शुरू करना आदि) टिकाऊ context से
+    // (पहले ग़लती-डायरी/PYQ में filter चुनने के बाद कुछ नहीं होता था, क्योंकि drawer का context जा चुका था)
+    BuildContext host() {
+      final h = HomeShellState.current;
+      if (h != null && h.mounted) return h.context;
+      final n = navigatorKey.currentContext;
+      return n != null && n.mounted ? n : context;
     }
 
-    void run(void Function() f) {
+    void go(Widget w) {
+      final nav = Navigator.of(context);
+      nav.pop();
+      nav.push(page(w));
+    }
+
+    void run(void Function(BuildContext c) f) {
+      final c = host();
       Navigator.pop(context);
-      f();
+      f(c);
     }
 
     final lv = kLevelTable[st.coins.levelIndex.clamp(0, kLevelTable.length - 1)];
-    // v0.3.6 (निदेशक, ux_simplify/PLAN.md §6): "आज" से हटी चीज़ें यहाँ — 6 खंड, हर खंड अपने डिब्बे में।
-    // मेनू से हटे (दोहराव): रोज़ की क्विज़ ("आज" का काम) · शब्द/गणित-बारिश, फ़ास्ट-फ़ायर (आर्केड की ऊपर वाली पट्टी) ·
-    // भाषा (हर टैब का हिं/EN + सेटिंग) · खाता (सेटिंग + साथी)।
-    // v0.3.7 (निदेशक): पढ़ने के तीन तरीक़े सीधे यहाँ से — पढ़ाई टैब खुलता है और चुने टॉपिक पर वही तरीक़ा
-    void study(int kind) => run(() => openStudyKind(context, kind));
-    // v0.3.8 (निदेशक): OP Essential Kit सबसे ऊपर, सुनहरा, "शुरुआती छात्र सबसे पहले इसे करें"; परीक्षा की जानकारी → नौकरी खंड
+    void study(int kind, {String? title}) => run((c) => openStudyKind(c, kind, pageTitle: title));
+    // पढ़ाई का सामान — OP Essential Kit सबसे ऊपर, सुनहरा
     final material = <Widget>[
-      _Item(Icons.inventory_2_rounded, C.gold, s.t('ess_title'),
-          key: const ValueKey('dr_ess'), sub: s.t('c8_dr_ess_s'), gold: true, onTap: () => run(() => openEssentials(context))),
-      _Item(Icons.menu_book_rounded, C.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), sub: s.t('t7_dr_notes_s'), onTap: () => study(0)),
-      _Item(Icons.bolt_rounded, C.ol, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), sub: s.t('t7_dr_ol_s'), onTap: () => study(1)),
-      _Item(Icons.task_alt_rounded, C.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), sub: s.t('t7_dr_mcq_s'), onTap: () => study(2)),
-      _Item(Icons.account_tree_rounded, C.gold, st.s.t('mb_entry_title'),
-          key: const ValueKey('dr_master'), sub: st.s.t('mb_entry_sub'), onTap: () => go(const MasterHomeScreen())),
-      _Item(Icons.newspaper_rounded, C.ca, s.t('dr_ca_all'),
+      _Item(Icons.inventory_2_rounded, G.gold2, s.t('ess_title'),
+          key: const ValueKey('dr_ess'), sub: s.t('c8_dr_ess_s'), gold: true, onTap: () => run((c) => openEssentials(c))),
+      _Item(Icons.menu_book_rounded, G.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), onTap: () => study(0)),
+      _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
+      _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
+      _Item(Icons.account_tree_rounded, G.gold2, s.t('mb_entry_title'), key: const ValueKey('dr_master'), onTap: () => go(const MasterHomeScreen())),
+      _Item(Icons.newspaper_rounded, G.ca, s.t('dr_ca_all'),
           key: const ValueKey('dr_ca'), badge: st.feeds.ca != null ? s.t('dr_new') : null, onTap: () => go(const CurrentAffairsScreen())),
     ];
     final tests = <Widget>[
       if (avail) ...[
-        _Item(
-          Icons.description_rounded,
-          C.mock,
-          s.t('dr_papers'),
-          key: const ValueKey('dr_papers'),
-          badge: missed > 0 ? '$missed' : null,
-          onTap: () => go(PapersScreen(exam: exam)),
-        ),
-        _Item(Icons.history_edu_rounded, C.mock, s.t('pyq_practice'), onTap: () => run(() => showPyqPicker(context, exam))),
-        _Item(
-          Icons.replay_rounded,
-          C.hard,
-          s.t('mistake_diary'),
-          badge: mistakes > 0 ? '$mistakes' : null,
-          onTap: () => run(() => startMistakes(context, exam)),
-        ),
+        _Item(Icons.description_rounded, G.pyq, s.t('dr_papers'),
+            key: const ValueKey('dr_papers'), badge: missed > 0 ? '$missed' : null, onTap: () => go(PapersScreen(exam: exam))),
+        _Item(Icons.history_edu_rounded, G.pyq, s.t('pyq_practice'), key: const ValueKey('dr_pyq'), onTap: () => run((c) => showPyqPicker(c, exam))),
       ],
     ];
     final jobs = <Widget>[
-      // v0.3.8 (निदेशक): सूचना → पूरी जानकारी → योग्यता जाँच → फ़िज़िकल टेस्ट → सिलेबस
-      _Item(Icons.work_rounded, C.jobs, s.t('c8_dr_jobs'), key: const ValueKey('dr_jobs'), badge: openJobs > 0 ? '$openJobs' : null, onTap: () => go(const JobsScreen())),
-      _Item(Icons.fact_check_rounded, C.notes, s.t('c8_dr_jobinfo'),
-          key: const ValueKey('dr_jobinfo'), sub: s.t('c8_dr_jobinfo_s'), onTap: () => go(const JobInfoScreen())),
-      _Item(Icons.verified_rounded, C.jobs, s.t('c8_dr_elig'), key: const ValueKey('dr_elig'), onTap: () => go(const EligibilityScreen())),
+      // सूचना → पूरी जानकारी → योग्यता जाँच → फ़िज़िकल टेस्ट → सिलेबस
+      _Item(Icons.work_rounded, G.orange, s.t('c8_dr_jobs'), key: const ValueKey('dr_jobs'), badge: openJobs > 0 ? '$openJobs' : null, onTap: () => go(const JobsScreen())),
+      _Item(Icons.fact_check_rounded, G.green, s.t('c8_dr_jobinfo'), key: const ValueKey('dr_jobinfo'), onTap: () => go(const JobInfoScreen())),
+      _Item(Icons.verified_rounded, G.orange, s.t('c8_dr_elig'), key: const ValueKey('dr_elig'), onTap: () => go(const EligibilityScreen())),
       if (Integrations.petExams.contains(exam))
-        _Item(
-          Icons.directions_run_rounded,
-          C.physical,
-          s.t('c8_dr_pet'),
-          key: const ValueKey('dr_physical'),
-          onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender)),
-        ),
-      _Item(Icons.list_alt_rounded, C.ol, s.t('c8_dr_syllabus'),
-          key: const ValueKey('dr_syllabus'), sub: s.t('c8_dr_syllabus_s'), onTap: () => go(const SyllabusScreen())),
+        _Item(Icons.directions_run_rounded, G.cyan, s.t('c8_dr_pet'),
+            key: const ValueKey('dr_physical'), onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender))),
+      _Item(Icons.list_alt_rounded, G.amber, s.t('c8_dr_syllabus'), key: const ValueKey('dr_syllabus'), onTap: () => go(const SyllabusScreen())),
     ];
-    // v0.3.8 (निदेशक): ऐप के सारे खेल अलग-अलग, छोटे रंगीन चिह्न + एक पंक्ति का परिचय; छूते ही वही खेल खुलता है।
-    // बंद (locked) खेल openArcadeGame से OP आर्केड पर ले जाता है, जहाँ खोलने का तरीक़ा दिखता है।
-    final ag = ArcadeStrings(st.lang);
-    Widget game(String id, IconData icon, Color color) =>
-        _Item(icon, color, ag.t('g.$id'), key: ValueKey('dr_game_$id'), sub: s.t('c8_gd_$id'), onTap: () => run(() => openArcadeGame(context, id)));
+    // खेल का नाम = खेल के पन्ने का शीर्षक, हूबहू (समीक्षा 06: "गणित जिम"/"गणित-शाला" जैसे बेमेल नाम)।
+    // हिंदी में सिर्फ़ हिंदी नाम; English में नाम + छोटा अर्थ ("Math Gym — mental maths")
+    final ag = ArcadeStrings(st.lang == 'en' ? 'en' : 'hi');
+    final en = st.lang == 'en';
+    Widget game(String id, IconData icon, Color color) => _Item(icon, color, ag.t('g.$id'),
+        key: ValueKey('dr_game_$id'), meaning: en ? s.t('dr2_gs_$id') : null, onTap: () => run((c) => openArcadeGame(c, id)));
     final games = <Widget>[
-      _Item(Icons.sports_esports_rounded, C.games, s.t('dr_arcade'), key: const ValueKey('dr_arcade'), sub: s.t('c8_dr_arcade_s'), onTap: () => go(const ArcadeScreen())),
-      _SubStrip(s.t('c8_dr_g_learn'), key: const ValueKey('dr_sub_learn')),
-      game(ArcadeGames.mathGym, Icons.fitness_center_rounded, C.mcq),
-      game(ArcadeGames.mathRain, Icons.calculate_rounded, C.notes),
-      game(ArcadeGames.wordRain, Icons.text_fields_rounded, C.ol),
-      game(ArcadeGames.sentenceBuilder, Icons.short_text_rounded, C.ca),
-      game(ArcadeGames.vocabBuilder, Icons.translate_rounded, C.kit),
-      game(ArcadeGames.fastFire, Icons.bolt_rounded, C.mock),
-      _Item(Icons.water_drop_rounded, C.jobs, s.t('lv_kind_mcq'), key: const ValueKey('dr_game_mcq'), sub: s.t('c8_gd_mcq'), onTap: () => study(2)),
-      _SubStrip(s.t('c8_dr_g_fun'), key: const ValueKey('dr_sub_fun')),
-      game(ArcadeGames.mathGrid, Icons.grid_on_rounded, C.physical),
-      game(ArcadeGames.mathDash, Icons.directions_run_rounded, C.games),
-      game(ArcadeGames.monsterBattle, Icons.shield_moon_rounded, C.hard),
-      _SubStrip(s.t('c8_dr_g_friends'), key: const ValueKey('dr_sub_friends')),
-      // v0.3.6 दोस्तों के साथ खेलें (challenge agent का अलग पन्ना)
-      _Item(
-        Icons.sports_kabaddi_rounded,
-        C.mock,
-        s.t('ch_title'),
-        key: const ValueKey('dr_challenges'),
-        sub: s.t('c8_gd_friends'),
-        badge: st.cloud.signedIn && LiveService.of(st.cloud).badge > 0 ? '${LiveService.of(st.cloud).badge}' : null,
-        onTap: () => go(const PlayFriendsScreen()),
+      _Item(Icons.sports_esports_rounded, G.violet, s.t('dr_arcade'), key: const ValueKey('dr_arcade'), onTap: () => go(const ArcadeScreen())),
+      _SubGroup(
+        id: 'games.learn',
+        title: s.t('c8_dr_g_learn'),
+        color: G.violet,
+        key: const ValueKey('dr_sub_learn'),
+        children: [
+          game(ArcadeGames.mathGym, Icons.fitness_center_rounded, G.mcq),
+          game(ArcadeGames.mathRain, Icons.calculate_rounded, G.green),
+          game(ArcadeGames.wordRain, Icons.text_fields_rounded, G.orange),
+          game(ArcadeGames.sentenceBuilder, Icons.short_text_rounded, G.ca),
+          game(ArcadeGames.vocabBuilder, Icons.translate_rounded, G.amber),
+          game(ArcadeGames.fastFire, Icons.bolt_rounded, G.special2),
+          // दौर 7 (निदेशक): "प्रश्न-बारिश" हटा — वही MCQ पन्ना "पढ़ाई का सामान → MCQ अभ्यास" में है
+        ],
       ),
-      _Item(Icons.flash_on_rounded, C.gold, s.t('coinloot_t'), key: const ValueKey('dr_loot'), sub: s.t('c8_gd_loot'), onTap: () => run(() => openCoinLoot(context))),
-      _SubStrip(s.t('c8_dr_g_coins'), key: const ValueKey('dr_sub_coins')),
-      _Item(Icons.toll_rounded, C.gold, s.t('coin_hub_title'), key: const ValueKey('dr_hub'), sub: s.t('dr_hub_s'), onTap: () => run(() => openCoinHub(context))),
-      _Item(Icons.shield_rounded, C.gold, s.t('dr_shop'), key: const ValueKey('dr_shop'), sub: s.t('c8_gd_shop'), onTap: () => go(const ShopRoute())),
+      _SubGroup(
+        id: 'games.fun',
+        title: s.t('c8_dr_g_fun'),
+        color: G.violet,
+        key: const ValueKey('dr_sub_fun'),
+        children: [
+          game(ArcadeGames.mathGrid, Icons.grid_on_rounded, G.cyan),
+          game(ArcadeGames.mathDash, Icons.directions_run_rounded, G.violet),
+          game(ArcadeGames.monsterBattle, Icons.shield_moon_rounded, G.red),
+        ],
+      ),
+      _SubGroup(
+        id: 'games.friends',
+        title: s.t('c8_dr_g_friends'),
+        color: G.violet,
+        key: const ValueKey('dr_sub_friends'),
+        children: [
+          _Item(Icons.sports_kabaddi_rounded, G.special2, s.t('ch_title'),
+              key: const ValueKey('dr_challenges'),
+              badge: st.cloud.signedIn && LiveService.of(st.cloud).badge > 0 ? '${LiveService.of(st.cloud).badge}' : null,
+              onTap: () => go(const PlayFriendsScreen())),
+          _Item(Icons.flash_on_rounded, G.gold2, s.t('coinloot_t'), key: const ValueKey('dr_loot'), onTap: () => run((c) => openCoinLoot(c))),
+        ],
+      ),
+    ];
+    final coins = <Widget>[
+      _Item(Icons.toll_rounded, G.gold2, s.t('coin_hub_title'), key: const ValueKey('dr_hub'), onTap: () => run((c) => openCoinHub(c))),
+      _Item(Icons.shield_rounded, G.amber, s.t('dr_shop'), key: const ValueKey('dr_shop'), onTap: () => go(const ShopRoute())),
     ];
     final app = <Widget>[
-      _Item(Icons.badge_rounded, C.notes, s.t('dr_profile'), key: const ValueKey('dr_profile'), onTap: () => go(const ProfileEditScreen())),
-      // सिपाही-ऐप: "अपनी परीक्षा बदलें" नहीं
-      if (!Flavor.isConstable)
-        _Item(
-          Icons.shield_rounded,
-          C.gold,
-          s.t('dr_change_exam'),
-          key: const ValueKey('dr_change_exam'),
-          sub: st.examName(exam),
-          onTap: () => run(() => pickExam(context)),
-        ),
-      _Item(Icons.settings_rounded, C.muted, s.t('dr_settings'), key: const ValueKey('dr_settings'), sub: s.t('dr_settings_s'), onTap: () => go(const SettingsScreen())),
-      // v0.3.4 ऐप-वीडियो
-      _Item(
-        Icons.videocam_rounded,
-        const Color(0xFFFF5A5A),
-        s.t('dr_video'),
-        key: const ValueKey('dr_video'),
-        onTap: () => run(() => startAppRecording(navigatorKey.currentContext ?? context)),
-      ),
-      _Item(Icons.lock_rounded, C.muted, s.t('dr_privacy'),
-          key: const ValueKey('dr_privacy'), onTap: () => run(() => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s)))),
+      // "मेरी प्रोफ़ाइल" और "परीक्षा बदलें" सिर्फ़ ऊपर (नाम-पट्टी और परीक्षा-बिल्ला) — नीचे दोहराई पंक्तियाँ हटीं (समीक्षा 06)
+      _Item(Icons.settings_rounded, G.muted, s.t('dr_settings'), key: const ValueKey('dr_settings'), onTap: () => go(const SettingsScreen())),
+      _Item(Icons.lock_rounded, G.muted, s.t('dr_privacy'),
+          key: const ValueKey('dr_privacy'), onTap: () => run((c) => infoSheet(c, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s)))),
     ];
     final help = <Widget>[
-      _Item(Icons.support_agent_rounded, C.ol, s.t('dr_help'), onTap: () => run(() => openLink(context, telegramUrl))),
-      // v0.3.3 पहली बार वाला मार्गदर्शन फिर से
-      _Item(Icons.tour_rounded, C.ol, s.t('tour_again'), key: const ValueKey('dr_tour'), onTap: () => run(() => restartTour(context))),
+      _Item(Icons.support_agent_rounded, G.cyan, s.t('dr_help'), key: const ValueKey('dr_help'), onTap: () => run((c) => openLink(c, telegramUrl))),
+      _Item(Icons.tour_rounded, G.cyan, s.t('tour_again'), key: const ValueKey('dr_tour'), onTap: () => run((c) => restartTour(c))),
     ];
-    // v0.3.4 (J): हर item के नीचे पतली रेखा (icon के बाद से), section का आख़िरी item बिना रेखा — आगे सुनहरी पट्टी
-    // v0.3.6: हर खंड अपने डिब्बे में (भराव + दिखने वाला किनारा)
-    List<Widget> section(List<Widget> items) => items.isEmpty
-        ? const []
-        : [
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-              decoration: BoxDecoration(color: C.boxFill.withValues(alpha: .85), borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var i = 0; i < items.length; i++) ...[items[i], if (i < items.length - 1 && items[i] is _Item && items[i + 1] is _Item) const _ItemLine()],
-              ]),
-            ),
-          ];
     return _GlowEdge(
       child: ClipRRect(
         borderRadius: const BorderRadius.horizontal(right: Radius.circular(18)),
@@ -206,18 +213,19 @@ class AppDrawer extends StatelessWidget {
           chamfer: true,
           cut: 0,
           accent: C.goldDeep,
-          fill: const Color(0xFF121826),
+          fill: const Color(0xFF0D1120),
           padding: EdgeInsets.zero,
           child: SafeArea(
             child: ListView(
               key: const ValueKey('drawer_list'),
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 20),
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
               children: [
-                // ऊपर: aurora कार्ड — अवतार (level-रंग का चमकता घेरा), नाम (सुनहरी चमक), धातु-बिल्ला, सिक्के, परीक्षा-बिल्ला
                 _DrawerHeader(
                   level: lv.color,
-                  avatar: Integrations.avatar(level: st.coins.levelIndex, size: 54, equipped: st.coins.equippedSet, animate: false),
+                  levelNo: st.coins.levelIndex + 1,
+                  avatar: MyPhotoOr(size: 64, fallback: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)),
                   name: st.profile.name.isEmpty ? 'OPrep' : st.profile.name,
+                  id: st.cloud.signedIn && st.cloud.username != null ? '${s.t('dr2_id')} · @${st.cloud.username}' : null,
                   levelName: st.coins.levelNameIn(st.lang),
                   coins: compactCoins(st.coins.balance, st.lang),
                   onProfile: () => go(const ProfileEditScreen()),
@@ -231,25 +239,51 @@ class AppDrawer extends StatelessWidget {
                           compact: true,
                           label: s.t('exam_sheet_title'),
                           hint: s.t('exam_change_hint'),
-                          onTap: () => run(() => pickExam(context)),
+                          onTap: () => run((c) => pickExam(c)),
                         ),
                 ),
-                _GoldBand(Icons.menu_book_rounded, s.t('dr_g_material'), offset: 0),
-                ...section(material),
-                if (tests.isNotEmpty) ...[
-                  _GoldBand(Icons.description_rounded, s.t('dr_g_tests'), offset: .15),
-                  ...section(tests),
-                ],
-                _GoldBand(Icons.work_rounded, s.t('dr_g_jobs'), offset: .3),
-                ...section(jobs),
-                _GoldBand(Icons.sports_esports_rounded, s.t('dr_g_games'), offset: .45),
-                ...section(games),
-                _GoldBand(Icons.tune_rounded, s.t('dr_g_app'), offset: .6),
-                ...section(app),
-                _GoldBand(Icons.support_agent_rounded, s.t('dr_g_help'), offset: .75),
-                ...section(help),
-                const SizedBox(height: 14),
-                // सबसे आख़िर में: "ALFA Academy के बारे में" — premium कार्ड
+                const SizedBox(height: 4),
+                // निदेशक (19 दिसं): "ग़लतियाँ और सुधार" हमारा सबसे तगड़ा फ़ीचर — साइड पैनल में सबसे ऊपर, अलग से
+                if (avail)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 2, 6, 6),
+                    child: GameStrip(
+                      key: const ValueKey('dr_mistakes'),
+                      color: G.red,
+                      height: 52,
+                      title: s.t('dr_mistakes_top'),
+                      sub: mistakes > 0 ? s.f('dr_mistakes_left', {'n': mistakes}) : s.t('mk_empty_t'),
+                      lead: const Icon(Icons.gps_fixed_rounded, color: G.red, size: 22),
+                      trailing: StripGo(color: G.red, label: mistakes > 0 ? s.t('dr_mistakes_go') : null),
+                      onTap: () => run((c) => startMistakes(c, exam)),
+                    ),
+                  ),
+                _Section(id: 'material', icon: Icons.auto_stories_rounded, title: s.t('dr_g_material'), color: G.green, children: material),
+                if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
+                _Section(id: 'jobs', icon: Icons.work_rounded, title: s.t('dr_g_jobs'), color: G.orange, children: jobs),
+                _Section(id: 'games', icon: Icons.sports_esports_rounded, title: s.t('dr2_g_games'), color: G.violet, children: games),
+                // AI टीचर — सीधी पट्टी (अभी "जल्द आ रहा है" पन्ना)
+                _Strip(
+                  key: const ValueKey('dr_ai_teacher'),
+                  icon: Icons.school_rounded,
+                  title: s.t('dr2_ai'),
+                  colors: const [G.special1, G.special2],
+                  onTap: () => go(const AiTeacherScreen()),
+                ),
+                _Section(id: 'coins', icon: Icons.toll_rounded, title: s.t('dr2_g_coins'), color: G.amber, children: coins),
+                // ऐप-वीडियो — अलग चमकीली लाल पट्टी (निदेशक: रिकॉर्डिंग को उभारें)
+                _Strip(
+                  key: const ValueKey('dr_video'),
+                  icon: Icons.videocam_rounded,
+                  title: s.t('dr_video'),
+                  colors: const [G.danger2, G.danger1],
+                  tag: s.t('dr2_rec'),
+                  onTap: () => run((c) => startAppRecording(navigatorKey.currentContext ?? c)),
+                ),
+                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Color(0xFF64748B), children: app),
+                _Section(id: 'help', icon: Icons.support_agent_rounded, title: s.t('dr_g_help'), color: G.cyan, children: help),
+                const SizedBox(height: 12),
+                // सबसे आख़िर में: "ALFA Academy के बारे में"
                 _AlfaCard(title: s.t('about'), sub: s.t('dr_about_s'), onTap: () => go(const AboutScreen())),
                 const SizedBox(height: 8),
                 FittedBox(
@@ -265,164 +299,360 @@ class AppDrawer extends StatelessWidget {
   }
 }
 
+/// चमकदार ढाल वाला छोटा आइकन-टाइल (सादे आइकन की जगह)
+class _GlossTile extends StatelessWidget {
+  const _GlossTile(this.icon, this.color, {this.size = 26});
+  final IconData icon;
+  final Color color;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * .28),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(color, Colors.white, .35)!, color, Color.lerp(color, Colors.black, .35)!],
+            stops: const [0, .5, 1],
+          ),
+          border: Border.all(color: Colors.white.withValues(alpha: .25), width: .8),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 6, spreadRadius: -1)],
+        ),
+        child: Stack(children: [
+          // ऊपर की चमक (काँच जैसा)
+          Positioned(
+            left: 2,
+            right: 2,
+            top: 1.5,
+            height: size * .38,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(size * .22),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .45), Colors.white.withValues(alpha: 0)]),
+              ),
+            ),
+          ),
+          Center(child: Icon(icon, size: size * .6, color: Colors.white, shadows: const [Shadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1))])),
+        ]),
+      );
+}
+
+/// खंड के अंदर की पतली पंक्ति: रंगीन बायाँ किनारा + चमकदार आइकन + नाम (+ छोटा अर्थ/दूसरी पंक्ति) + गिनती
 class _Item extends StatelessWidget {
-  const _Item(this.icon, this.color, this.title, {super.key, required this.onTap, this.badge, this.sub, this.gold = false});
+  const _Item(this.icon, this.color, this.title, {super.key, required this.onTap, this.badge, this.sub, this.meaning, this.gold = false});
   final IconData icon;
   final Color color;
   final String title;
   final String? badge;
 
-  /// v0.3.8: सुनहरी पंक्ति (OP Essential Kit — "शुरुआती छात्र सबसे पहले इसे करें")
+  /// सुनहरी पंक्ति (OP Essential Kit — "शुरुआती छात्र सबसे पहले इसे करें")
   final bool gold;
 
-  /// छोटी दूसरी पंक्ति (जैसे "अंग्रेज़ी + हिंदी व्याकरण")
+  /// छोटी दूसरी पंक्ति
   final String? sub;
+
+  /// नाम के साथ उसी पंक्ति में " — अर्थ" (खेलों के नाम: "Math Gym — गणित जिम")
+  final String? meaning;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final row = _row(context);
-    if (!gold) return row;
-    // सुनहरा: गहरा सुनहरा भराव + सुनहरी किनार + हल्की चमक (lite में बिना चमक)
-    return Container(
-      margin: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2B0B), Color(0xFF241B09), Color(0xFF33270C)]),
-        border: Border.all(color: Bx.edge(C.gold), width: 1.4),
-        boxShadow: GfxScope.lite(context) ? null : [BoxShadow(color: C.gold.withValues(alpha: .22), blurRadius: 12, spreadRadius: -4)],
+    final edge = gold ? G.gold2 : color;
+    final titleStyle = ts(14.5, w: FontWeight.w700, h: 1.15, c: gold ? G.gold1 : C.text);
+    final Widget name = meaning == null
+        ? Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: titleStyle)
+        : Text.rich(
+            TextSpan(children: [
+              TextSpan(text: title, style: titleStyle.copyWith(fontWeight: FontWeight.w800)),
+              TextSpan(text: ' — $meaning', style: ts(13, w: FontWeight.w600, c: G.muted, h: 1.15)),
+            ]),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          );
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            // दिखने में पतली (~36 dp), छूने का क्षेत्र 44 dp
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 36),
+                padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: gold ? const [Color(0xFF3A2B0B), Color(0xFF1E170A)] : [G.deep(color, .16), const Color(0xFF111628)],
+                  ),
+                  border: Border(left: BorderSide(color: edge, width: 3)),
+                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
+                ),
+                child: Row(children: [
+                  _GlossTile(icon, edge),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: sub == null
+                        ? name
+                        : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                            name,
+                            Text(sub!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ts(12, c: gold ? G.gold2 : G.muted, w: gold ? FontWeight.w700 : FontWeight.w600, h: 1.2)),
+                          ]),
+                  ),
+                  if (badge != null)
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 22),
+                      height: 20,
+                      margin: const EdgeInsets.only(left: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: G.red, borderRadius: BorderRadius.circular(999)),
+                      child: Text(badge!, style: ts(11, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+        ),
       ),
-      child: Material(type: MaterialType.transparency, child: row),
     );
   }
-
-  Widget _row(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(12),
-    onTap: onTap,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        child: Row(
-          children: [
-            HexIcon(icon, color: color, size: 30),
-            const SizedBox(width: 12),
-            Expanded(
-              child: sub == null
-                  ? Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: ts(15.5, w: FontWeight.w700, h: 1.2, c: gold ? C.goldLight : C.text),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: ts(15.5, w: gold ? FontWeight.w800 : FontWeight.w700, h: 1.2, c: gold ? C.goldLight : C.text),
-                        ),
-                        Text(
-                          sub!,
-                          // v0.3.8: खेलों का परिचय 320 dp पर भी पूरा — 2 पंक्ति तक
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: ts(12.5, c: gold ? C.gold : C.muted, w: gold ? FontWeight.w700 : FontWeight.w600, h: 1.25),
-                        ),
-                      ],
-                    ),
-            ),
-            if (badge != null)
-              Container(
-                constraints: const BoxConstraints(minWidth: 24),
-                height: 22,
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: C.mock, borderRadius: BorderRadius.circular(999)),
-                child: Text(
-                  badge!,
-                  style: ts(12, w: FontWeight.w800, c: C.bg, h: 1.1),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
-
-
-/// v0.3.8: खंड के अंदर छोटी सुनहरी उप-पट्टी ("सीखने वाले खेल" …)
-class _SubStrip extends StatelessWidget {
-  const _SubStrip(this.text, {super.key});
-  final String text;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-    child: Align(alignment: Alignment.centerLeft, child: GoldStrip(text, size: 13.5, maxLines: 1)),
-  );
-}
-
-/// item के नीचे की पतली रेखा (icon के बाद से)
-class _ItemLine extends StatelessWidget {
-  const _ItemLine();
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 48, right: 4),
-    child: Container(
-      height: 1,
-      decoration: BoxDecoration(gradient: LinearGradient(colors: [C.gold.withValues(alpha: .22), Colors.white.withValues(alpha: .06)])),
-    ),
-  );
-}
-
-/// section का सुनहरा पट्टा (HUD कटा कोना, धीमी चमक; lite में स्थिर)
-class _GoldBand extends StatelessWidget {
-  const _GoldBand(this.icon, this.text, {this.offset = 0});
+/// खुलने-बंद होने वाला हिस्सा: रंगीन तिरछी पट्टी (▾ खुला / ▸ बंद) + अंदर की पंक्तियाँ, बाएँ से थोड़ी अंदर
+class _Section extends StatefulWidget {
+  const _Section({required this.id, required this.icon, required this.title, required this.color, required this.children});
+  final String id;
   final IconData icon;
-  final String text;
-  final double offset;
-  static const shape = ChamferBorder(cut: 10, corners: [true, false, true, false]);
+  final String title;
+  final Color color;
+  final List<Widget> children;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 4),
-    child: Semantics(
-      header: true,
-      child: ShimmerSweep(
-        shape: shape,
-        strength: .45,
-        offset: offset,
-        period: const Duration(milliseconds: 3600),
-        child: Container(
-          key: ValueKey('dr_band_$text'),
-          constraints: const BoxConstraints(minHeight: 34),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: ShapeDecoration(
-            shape: shape,
-            gradient: const LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight, C.gold], stops: [0, .35, .7, 1]),
-            shadows: GfxScope.lite(context) ? null : [BoxShadow(color: C.gold.withValues(alpha: .25), blurRadius: 10, spreadRadius: -2)],
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: const Color(0xFF1A1205)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(14.5, w: FontWeight.w800, c: const Color(0xFF1A1205), h: 1.15),
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  bool get open => AppDrawer.isOpen(widget.id);
+  void _toggle() => AppDrawer.setOpen(widget.id, !open);
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppDrawer.sections.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    AppDrawer.sections.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.color;
+    const shape = SlantBorder(slant: 10, both: false);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          header: true,
+          button: true,
+          expanded: open,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: ValueKey('dr_sec_${widget.id}'),
+              onTap: _toggle,
+              child: SizedBox(
+                height: 44,
+                child: Center(
+                  child: Container(
+                    key: ValueKey('dr_band_${widget.title}'),
+                    height: 40,
+                    padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
+                    decoration: ShapeDecoration(
+                      shape: shape,
+                      gradient: LinearGradient(colors: [Color.lerp(c, Colors.white, .08)!, G.deep(c, .55), G.deep(c, .3)], stops: const [0, .7, 1]),
+                      shadows: GfxScope.lite(context) ? null : [BoxShadow(color: c.withValues(alpha: .3), blurRadius: 10, spreadRadius: -3)],
+                    ),
+                    child: Row(children: [
+                      _GlossTile(widget.icon, c, size: 26),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(widget.title,
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                      ),
+                      AnimatedRotation(
+                        turns: open ? 0 : -.25,
+                        duration: const Duration(milliseconds: 200),
+                        child: const Icon(Icons.expand_more_rounded, color: Colors.white, size: 22),
+                      ),
+                    ]),
+                  ),
                 ),
               ),
-            ],
+            ),
+          ),
+        ),
+        ClipRect(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: open
+                ? Padding(
+                    key: ValueKey('dr_body_${widget.id}'),
+                    padding: const EdgeInsets.only(left: 10, bottom: 2),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: widget.children),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// हिस्से के अंदर का उप-समूह (सीखने वाले खेल / मज़ेदार खेल / दोस्तों के साथ) — ख़ुद भी खुलता-बंद होता है
+class _SubGroup extends StatefulWidget {
+  const _SubGroup({super.key, required this.id, required this.title, required this.color, required this.children});
+  final String id, title;
+  final Color color;
+  final List<Widget> children;
+  @override
+  State<_SubGroup> createState() => _SubGroupState();
+}
+
+class _SubGroupState extends State<_SubGroup> {
+  bool get open => AppDrawer.isOpen(widget.id);
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppDrawer.sections.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    AppDrawer.sections.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: ValueKey('dr_subsec_${widget.id}'),
+              onTap: () => AppDrawer.setOpen(widget.id, !open),
+              child: SizedBox(
+                height: 40,
+                child: Row(children: [
+                  AnimatedRotation(
+                    turns: open ? 0 : -.25,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(Icons.expand_more_rounded, color: widget.color, size: 20),
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(widget.title.toUpperCase(),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: Color.lerp(widget.color, Colors.white, .35)!, h: 1.1)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Container(height: 1, color: widget.color.withValues(alpha: .35))),
+                ]),
+              ),
+            ),
+          ),
+          ClipRect(
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: open
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: widget.children),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+          ),
+        ]),
+      );
+}
+
+/// सीधी पट्टी (AI टीचर, वीडियो): छूते ही खुलती है — ▸
+class _Strip extends StatelessWidget {
+  const _Strip({super.key, required this.icon, required this.title, required this.colors, required this.onTap, this.tag});
+  final IconData icon;
+  final String title;
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  /// दाएँ छोटा बिल्ला (जैसे लाल "● REC")
+  final String? tag;
+  @override
+  Widget build(BuildContext context) {
+    const shape = SlantBorder(slant: 10, both: false);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Semantics(
+        button: true,
+        label: title,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: 44,
+              child: Center(
+                child: Container(
+                  height: 40,
+                  padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
+                  decoration: ShapeDecoration(
+                    shape: shape,
+                    gradient: LinearGradient(colors: [colors.first, G.deep(colors.last, .6)]),
+                    shadows: GfxScope.lite(context) ? null : [BoxShadow(color: colors.last.withValues(alpha: .4), blurRadius: 12, spreadRadius: -3)],
+                  ),
+                  child: Row(children: [
+                    _GlossTile(icon, colors.last, size: 26),
+                    const SizedBox(width: 9),
+                    Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w800, c: Colors.white, h: 1.1))),
+                    if (tag != null)
+                      Container(
+                        margin: const EdgeInsets.only(left: 4, right: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle)),
+                          const SizedBox(width: 3),
+                          Text(tag!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
+                        ]),
+                      ),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 22),
+                  ]),
+                ),
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// पैनल के बाहरी (दाएँ) किनारे और कोनों पर धीमे धड़कती सुनहरी/नियॉन चमक; lite में स्थिर
@@ -499,12 +729,24 @@ class _EdgePainter extends CustomPainter {
   bool shouldRepaint(_EdgePainter o) => false;
 }
 
-/// ऊपर का aurora कार्ड
+
+/// षट्कोण में काटने वाला clipper (फ़ोटो/अवतार)
+class _HexClip extends CustomClipper<Path> {
+  const _HexClip();
+  @override
+  Path getClip(Size size) => hexPath(size);
+  @override
+  bool shouldReclip(_HexClip o) => false;
+}
+
+/// ऊपर का कार्ड: षट्कोण-फ़्रेम में फ़ोटो/अवतार (नीचे LV), चमकता नाम, सुनहरा ID-टैग, लेवल + सिक्के, परीक्षा-बिल्ला
 class _DrawerHeader extends StatelessWidget {
   const _DrawerHeader({
     required this.level,
+    required this.levelNo,
     required this.avatar,
     required this.name,
+    required this.id,
     required this.levelName,
     required this.coins,
     required this.onProfile,
@@ -513,8 +755,10 @@ class _DrawerHeader extends StatelessWidget {
     required this.examBadge,
   });
   final Color level;
+  final int levelNo;
   final Widget avatar;
   final String name, levelName, coins, closeTip;
+  final String? id;
   final VoidCallback onProfile, onClose;
   final Widget examBadge;
   @override
@@ -522,175 +766,143 @@ class _DrawerHeader extends StatelessWidget {
     final lite = GfxScope.lite(context);
     return Container(
       key: const ValueKey('drawer_header'),
-      decoration: ShapeDecoration(shape: ChamferBorder(cut: 14, gradient: neonEdge(C.gold), width: 1.3)),
+      decoration: const ShapeDecoration(
+        shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.4)),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C2244), Color(0xFF0E1226), Color(0xFF231A06)]),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: Aurora(
-        colors: [level.withValues(alpha: .55), const Color(0xFF22D3EE).withValues(alpha: .35), C.goldDeep.withValues(alpha: .5)],
-        particles: !lite,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 2, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // v0.3.2: अवतार/नाम दबाएँ → "मेरी प्रोफ़ाइल"
-                  Expanded(
-                    child: InkWell(
-                      key: const ValueKey('drawer_profile_head'),
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: onProfile,
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 70,
-                            height: 70,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                if (!lite) const Positioned.fill(child: LightRays(rays: 7)),
-                                Container(
-                                  padding: const EdgeInsets.all(2),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: level, width: 2.4),
-                                    boxShadow: [BoxShadow(color: level.withValues(alpha: .7), blurRadius: 14, spreadRadius: 1)],
-                                  ),
-                                  child: ClipOval(child: avatar),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Sensitive(
-                                  child: GoldHeading(name, key: const ValueKey('drawer_name'), size: 19, bracket: false, padding: EdgeInsets.zero),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Flexible(child: MetalBadge(levelName, metal: Metal.gold, small: true)),
-                                    const SizedBox(width: 6),
-                                    const Icon(Icons.toll_rounded, color: C.gold, size: 16),
-                                    const SizedBox(width: 2),
-                                    Text(coins, style: numStyle(14.5, color: C.gold)),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: InkWell(
+                key: const ValueKey('drawer_profile_head'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: onProfile,
+                child: Row(children: [
+                  // षट्कोण-फ़्रेम: सुनहरा षट्कोण, अंदर फ़ोटो, नीचे "LV n"
+                  SizedBox(
+                    width: 64,
+                    height: 74,
+                    child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
+                      Container(
+                        width: 62,
+                        height: 67,
+                        decoration: ShapeDecoration(
+                          shape: const _HexShape(),
+                          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
+                          shadows: lite ? null : [BoxShadow(color: level.withValues(alpha: .6), blurRadius: 12)],
+                        ),
+                        padding: const EdgeInsets.all(3),
+                        child: ClipPath(clipper: const _HexClip(), child: ColoredBox(color: G.s1, child: FittedBox(fit: BoxFit.cover, child: avatar))),
                       ),
-                    ),
+                      Positioned(bottom: 0, child: GoldTag('LV $levelNo', key: const ValueKey('drawer_lv'), size: 10.5)),
+                    ]),
                   ),
-                  // बंद करें · नीचे 🔊 (मेनू पहली बार खुलने पर एक बार अपने-आप बोलता है)
-                  Column(mainAxisSize: MainAxisSize.min, children: [
-                    IconButton(
-                      tooltip: closeTip,
-                      onPressed: onClose,
-                      icon: const Icon(Icons.close_rounded, color: C.muted),
-                    ),
-                    const VoiceReplayButton('menu', intro: true, size: 34),
-                  ]),
-                ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Sensitive(child: GoldHeading(name, key: const ValueKey('drawer_name'), size: 18, bracket: false, padding: EdgeInsets.zero)),
+                      if (id != null) ...[
+                        const SizedBox(height: 3),
+                        Sensitive(child: GoldTag(id!, key: const ValueKey('drawer_id'), size: 10.5)),
+                      ],
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        Flexible(child: MetalBadge(levelName, metal: Metal.gold, small: true)),
+                        const SizedBox(width: 6),
+                        const GoldCoin(size: 15),
+                        const SizedBox(width: 3),
+                        Text(coins, style: numStyle(13.5, color: G.gold1)),
+                      ]),
+                    ]),
+                  ),
+                ]),
               ),
-              const SizedBox(height: 6),
-              // परीक्षा-बिल्ला ख़ुद ▾ वाला बटन है (एक ही छूने की जगह)
-              Align(alignment: Alignment.centerLeft, child: examBadge),
-            ],
-          ),
-        ),
+            ),
+            // बंद करें · नीचे 🔊 (मेनू पहली बार खुलने पर एक बार अपने-आप बोलता है)
+            Column(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(tooltip: closeTip, onPressed: onClose, icon: const Icon(Icons.close_rounded, color: C.muted)),
+              const VoiceReplayButton('menu', intro: true, size: 32),
+            ]),
+          ]),
+          const SizedBox(height: 4),
+          Align(alignment: Alignment.centerLeft, child: examBadge),
+        ]),
       ),
     );
   }
 }
 
-/// आख़िरी item: "ALFA Academy के बारे में" — premium कार्ड (सुनहरी sweep, धीमी चमक)
+/// षट्कोण आकार (सुनहरा फ़्रेम)
+class _HexShape extends ShapeBorder {
+  const _HexShape();
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect);
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => hexPath(rect.size).shift(rect.topLeft);
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+  @override
+  ShapeBorder scale(double t) => this;
+}
+
+/// आख़िरी item: "ALFA Academy के बारे में" — सुनहरी किनार वाला कार्ड (स्थिर; गति-बजट नाम + किनारे पर ख़र्च)
 class _AlfaCard extends StatelessWidget {
   const _AlfaCard({required this.title, required this.sub, required this.onTap});
   final String title, sub;
   final VoidCallback onTap;
-  static const shape = ChamferBorder(cut: 14, gradient: LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]), width: 1.8);
+  static const shape = ChamferBorder(cut: 14, gradient: LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]), width: 1.6);
   @override
   Widget build(BuildContext context) {
-    // "ALFA" सुनहरी चमक में, बाक़ी सफ़ेद
+    // "ALFA" सुनहरी ढाल में, बाक़ी सफ़ेद
     final i = title.indexOf('ALFA');
     final pre = i < 0 ? '' : title.substring(0, i);
     final post = i < 0 ? title : title.substring(i + 4);
-    return Breathe(
-      period: const Duration(milliseconds: 3000),
-      child: ShimmerSweep(
-        shape: shape,
-        strength: .32,
-        color: C.goldLight,
-        child: Material(
-          key: const ValueKey('dr_about'),
-          color: Colors.transparent,
-          shape: shape,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF2A2210), Color(0xFF121826), Color(0xFF2A2210)],
-                ),
-                boxShadow: GfxScope.lite(context) ? null : [BoxShadow(color: C.gold.withValues(alpha: .3), blurRadius: 16)],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-                child: Row(
-                  children: [
-                    const HexIcon(Icons.school_rounded, color: C.gold, size: 34),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                if (pre.isNotEmpty) TextSpan(text: pre),
-                                if (i >= 0)
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.baseline,
-                                    baseline: TextBaseline.alphabetic,
-                                    child: ShaderMask(
-                                      blendMode: BlendMode.srcIn,
-                                      shaderCallback: (r) => const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]).createShader(r),
-                                      child: Text(
-                                        'ALFA',
-                                        style: ts(17, w: FontWeight.w800, c: Colors.white, h: 1.2),
-                                      ),
-                                    ),
-                                  ),
-                                TextSpan(text: post),
-                              ],
-                            ),
-                            maxLines: 2,
-                            style: ts(16, w: FontWeight.w800, h: 1.2),
+    return Material(
+      key: const ValueKey('dr_about'),
+      color: Colors.transparent,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A2210), Color(0xFF121826), Color(0xFF2A2210)]),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+            child: Row(children: [
+              const _GlossTile(Icons.school_rounded, G.gold2, size: 30),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text.rich(
+                    TextSpan(children: [
+                      if (pre.isNotEmpty) TextSpan(text: pre),
+                      if (i >= 0)
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.baseline,
+                          baseline: TextBaseline.alphabetic,
+                          child: ShaderMask(
+                            blendMode: BlendMode.srcIn,
+                            shaderCallback: (r) => const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]).createShader(r),
+                            child: Text('ALFA', style: ts(16, w: FontWeight.w800, c: Colors.white, h: 1.2)),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            sub,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: ts(12.5, c: C.muted, h: 1.25),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded, color: C.gold),
-                  ],
-                ),
+                        ),
+                      TextSpan(text: post),
+                    ]),
+                    maxLines: 2,
+                    style: ts(15, w: FontWeight.w800, h: 1.2),
+                  ),
+                  Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12, c: C.muted, h: 1.25)),
+                ]),
               ),
-            ),
+              const Icon(Icons.chevron_right_rounded, color: C.gold),
+            ]),
           ),
         ),
       ),

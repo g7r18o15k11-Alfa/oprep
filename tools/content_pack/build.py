@@ -52,6 +52,9 @@ OUT = f'{ROOT}/tools/content_pack/out'
 EXAMS = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']
 # Android flavors (app/android/app/build.gradle.kts, app/lib/core/flavor.dart)
 MAIN_FLAVOR = 'oprep'
+# सारी परीक्षाओं वाले रूप: Play (oprep) और सीधा APK (direct, in.alfaacademy.oprep.direct)। 19 दिसं 2026: direct यहाँ
+# नहीं था, इसलिए सीधे APK में दरोगा/NTPC/SSC GD की सामग्री ही नहीं थी (मिशन ख़ाली, "अभी यहाँ प्रश्न नहीं मिले।")।
+FULL_FLAVORS = [MAIN_FLAVOR, 'direct']
 CONSTABLE_EXAM = 'sipahi'
 PART_SIZE = 600
 FREE_CHAPTERS = 2
@@ -718,7 +721,7 @@ def eligibility_rules(exam: str, info: dict) -> list:
                         height={'M': {c: 169 for c in CATS}}, chest_m={c: 77 for c in CATS},
                         weight_min={'M': 50},
                         notes_hi=['10वीं में कुल 45% और हर विषय में 33% ज़रूरी — यह ऐप अंक नहीं जाँचता।', 'केवल अविवाहित पुरुष।',
-                                  'बिहार (Eastern Plains) की ऊँचाई 169 से.मी. — secondary स्रोत, बिहार ARO अधिसूचना से पुष्टि बाकी।'],
+                                  'बिहार (पूर्वी मैदानी क्षेत्र) की ऊँचाई 169 से.मी. — यह आँकड़ा दूसरे स्रोत से है; बिहार की सेना-भर्ती अधिसूचना से पुष्टि करें।'],
                         notes_en=['10th with 45% aggregate and 33% in each subject — the app does not check marks.', 'Unmarried men only.',
                                   'Bihar (Eastern Plains) height 169 cm — secondary source, not confirmed from a Bihar ARO notice.'],
                         sources=dict(education=E['education_gd']['source_url'], age=E['age']['source_url'], physical=bh['source_url']),
@@ -1212,7 +1215,11 @@ def build_exam(exam: str, report: dict):
         else:
             marking = dict(correct=w.get('marks_per_q', 1), wrong=round(w.get('negative', 0), 4),
                            basis='info_json', note=w.get('negative_note_hi'))
-        orig_total = m.get('total_q') or len(ids)
+        # असली पेपर का आकार: स्रोत का total_q अधूरे स्रोत में छोटा हो सकता है (CSBC 09-12-2012: 14) — परीक्षा-नियम का आकार भी देखें
+        orig_total = max(m.get('total_q') or len(ids), int(w.get('questions') or 0))
+        if len(recs) < 0.8 * orig_total:  # 80% से कम बचे तो "पूरा पेपर" नहीं (ऐप भी यही नियम लगाता है)
+            mock_drop['mocks_skipped'] += 1
+            continue
         orig_dur = m.get('duration_min') or (w.get('duration_min') if w else None) or 120
         dur = max(1, -(-orig_dur * len(recs) // max(orig_total, 1)))  # ceil, prorated to kept questions
         meta = dict(id=m['id'], kind=kind, hi=m.get('title_hi') or m['id'], en=m.get('title_en'),
@@ -1422,7 +1429,7 @@ def update_pubspec():
     def entry(d):
         parts = d.split('/')  # assets/content/<exam>/...
         if len(parts) > 3 and parts[2] in EXAMS and parts[2] != CONSTABLE_EXAM:
-            return f'    - path: {d}\n      flavors: [{MAIN_FLAVOR}]\n'
+            return f'    - path: {d}\n      flavors: [{", ".join(FULL_FLAVORS)}]\n'
         return f'    - {d}\n'
     block = '    # BEGIN content assets (tools/content_pack/build.py लिखता है)\n' + ''.join(entry(d) for d in dirs) + '    # END content assets\n'
     if '# BEGIN content assets' in s:

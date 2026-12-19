@@ -17,18 +17,9 @@ class BzStrings {
   static const _m = <String, Map<String, String>>{
     'hi': {
       'title': 'ब्रेक ज़ोन',
-      'subtitle': 'थोड़ा आराम — खेलें, सुनें, गहरी साँस लें',
+      'subtitle': 'थोड़ा आराम — छोटे खेल खेलें',
       'time_left': 'बाक़ी समय',
       'close': 'ब्रेक बंद करें',
-      // आवाज़ें
-      'sounds': 'सुकून की आवाज़',
-      'waterfall': 'झरना',
-      'stream': 'बहता पानी',
-      'rain': 'बारिश',
-      'off': 'बंद',
-      'volume': 'आवाज़',
-      'sound_loading': 'आवाज़ तैयार हो रही है…',
-      'sound_error': 'इस फ़ोन पर आवाज़ नहीं चल पाई',
       // खेल
       'game_sudoku': 'शब्द-सुडोकू',
       'game_slide': 'स्लाइडिंग',
@@ -59,17 +50,9 @@ class BzStrings {
     },
     'en': {
       'title': 'Break Zone',
-      'subtitle': 'A short rest — play, listen, breathe deeply',
+      'subtitle': 'A short rest: play & breathe',
       'time_left': 'Time left',
       'close': 'End break',
-      'sounds': 'Calming sounds',
-      'waterfall': 'Waterfall',
-      'stream': 'Stream',
-      'rain': 'Rain',
-      'off': 'Off',
-      'volume': 'Volume',
-      'sound_loading': 'Preparing sound…',
-      'sound_error': 'Sound could not play on this phone',
       'game_sudoku': 'Word Sudoku',
       'game_slide': 'Sliding',
       'game_shapes': 'Shape Match',

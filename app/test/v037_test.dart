@@ -2,6 +2,7 @@
 // रिकॉर्डिंग-शीट के डिब्बे (username/नाम, 10 · 20 · कस्टम), रिकॉर्डिंग के दृश्य (2:3 खाना, 3 s intro, सुनहरी पट्टी),
 // सेल्फ़ स्टडी रूम, प्रगति की सूची + सुझाव-popup, मेनू में पढ़ने के तीन तरीक़े, हल्का बिना-आवाज़ मार्गदर्शन।
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void phone(WidgetTester t, {double w = 360, double h = 800}) {
@@ -182,7 +184,7 @@ void main() {
   });
 
   // ================================================================== 5. प्रगति
-  group('मेरी प्रगति: सूची + सुझाव-popup', () {
+  group('मेरी प्रगति: सूची + सुझाव-पट्टी', () {
     for (final lang in ['hi', 'en']) {
       testWidgets('$lang आज/हफ़्ता एक डिब्बे में सूची', (t) async {
         phone(t, h: 1600);
@@ -201,7 +203,7 @@ void main() {
       });
     }
 
-    testWidgets('सुझाव: एक बार में एक, बंद करने लायक, दिन में एक बार', (t) async {
+    testWidgets('सुझाव: popup नहीं — पन्ने के ऊपर एक तिरछी पट्टी (दौर 7, निदेशक)', (t) async {
       phone(t);
       final st = await seeded(t);
       // ग़लती-डायरी में एक प्रश्न → "fix" सुझाव
@@ -209,32 +211,22 @@ void main() {
       Question? q;
       await t.runAsync(() async => q = (await st.repo.subjectQuestions(st.exam, m.subjects.firstWhere((s) => s.q > 0))).first);
       st.progress.answer(st.exam, q!, false);
-      ProgressTab.tipDelay = Duration.zero;
-      addTearDown(() => ProgressTab.tipDelay = const Duration(milliseconds: 700));
       await pumpTab(t, st, const ProgressTab());
-      expect(find.byKey(const ValueKey('pg_tip')), findsOneWidget);
+      await t.pump(const Duration(seconds: 2));
+      expect(find.byType(Dialog), findsNothing, reason: 'खुलते ही कोई popup नहीं');
+      final strip = find.byKey(const ValueKey('pg_tip'));
+      expect(strip, findsOneWidget);
+      // पट्टी सबसे ऊपर (हेडर के ठीक नीचे), ऊँचाई ≤ 2 पंक्तियाँ
+      final r = t.getRect(strip);
+      expect(r.top, lessThan(120));
+      expect(r.height, lessThanOrEqualTo(60));
       await shot(t, 'hi_progress_tip');
-      await t.tap(find.byKey(const ValueKey('pg_tip_close')));
-      await settle(t);
-      expect(find.byKey(const ValueKey('pg_tip')), findsNothing);
-      // हर सुझाव दिन में एक ही बार: अगली बार कोई दूसरा (या कोई नहीं) — वही दोबारा कभी नहीं
-      final shown = <String>{...(st.store.read(ProgressTab.tipKey) ?? const {}).keys};
-      expect(shown, contains('fix'));
-      for (var visit = 0; visit < 4; visit++) {
-        await t.pumpWidget(const SizedBox());
-        await settle(t);
-        await pumpTab(t, st, const ProgressTab());
-        if (find.byKey(const ValueKey('pg_tip')).evaluate().isEmpty) break;
-        final now = {...(st.store.read(ProgressTab.tipKey) ?? const {}).keys};
-        expect(now.length, shown.length + 1, reason: 'एक बार में एक, नया ही');
-        shown.addAll(now);
-        await t.tap(find.byKey(const ValueKey('pg_tip_close')));
-        await settle(t);
-      }
+      // दोबारा खोलो — फिर भी popup नहीं
       await t.pumpWidget(const SizedBox());
       await settle(t);
       await pumpTab(t, st, const ProgressTab());
-      expect(find.byKey(const ValueKey('pg_tip')), findsNothing, reason: 'सब दिख चुके — आज और नहीं');
+      await t.pump(const Duration(seconds: 2));
+      expect(find.byType(Dialog), findsNothing);
       await teardown(t);
     });
   });
@@ -291,7 +283,7 @@ void main() {
   // ================================================================== 8. मिशन की रोज़ की क्विज़ (निदेशक का नियम)
   group('मिशन-क्विज़: लक्ष्य जितने प्रश्न पर ही ✓', () {
     test('tk_quiz_t लक्ष्य उसी constant से', () {
-      expect(Launch.missionQuizTarget, 45);
+      expect(Launch.missionQuizTarget, 20); // निदेशक 19 दिसं 2026: मिशन 4 = MCQ गेम, 20 सवाल
     });
 
     testWidgets('गिनती पहले से 45 + नोट; 10 पर सिक्के हाँ, ✓ नहीं; 45 पर ✓', (t) async {

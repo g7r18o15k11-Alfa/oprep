@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import 'ds.dart' show ts;
 import 'fx.dart';
+import 'game.dart' show ChamferShape;
 
 /// डिब्बों के एक जैसे नाप (हर स्क्रीन पर वही)
 class Bx {
@@ -138,7 +139,8 @@ class SectionBox extends StatelessWidget {
       padding: margin,
       child: Material(
         color: Bx.fill(tone),
-        shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: Bx.edge(tone), width: Bx.edgeWidth)),
+        // गेम-रूप (19 दिसं): कटे कोने (बाएँ-ऊपर, दाएँ-नीचे)
+        shape: ChamferShape(cut: 12, side: BorderSide(color: Bx.edge(tone), width: Bx.edgeWidth)),
         clipBehavior: Clip.antiAlias,
         shadowColor: Colors.transparent,
         child: DecoratedBox(
@@ -165,12 +167,11 @@ class InfoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tone;
-    final r = BorderRadius.circular(Bx.radius - 2);
     return Padding(
       padding: margin,
       child: Material(
         color: t == null ? C.boxFill : Bx.fill(t),
-        shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: t == null ? C.fieldLine : Bx.edge(t), width: 1.2)),
+        shape: ChamferShape(cut: 9, side: BorderSide(color: t == null ? C.fieldLine : Bx.edge(t), width: 1.2)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       ),

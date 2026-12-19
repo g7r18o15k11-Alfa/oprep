@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -119,7 +120,7 @@ class _NodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const d = 62.0;
+    const d = 58.0;
     final left = x < width / 2 - 1;
     final center = (x - width / 2).abs() < 1;
     final textOnRight = left || center;
@@ -132,14 +133,17 @@ class _NodeView extends StatelessWidget {
         child: Container(
           width: d,
           height: d,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
+          // v0.5.1: गोल नहीं — कटे कोनों वाला तिरछा-सा पत्थर (सीढ़ी का पायदान), ऊपर से चमक, नीचे गहरा होंठ
+          decoration: ShapeDecoration(
+            shape: ChamferShape(
+              cut: 15,
+              side: BorderSide(color: node.current ? AC.text : Color.lerp(c, AC.bg, 0.4)!, width: node.current ? 3 : 2),
+            ),
             gradient: node.locked
                 ? null
-                : RadialGradient(center: const Alignment(-0.3, -0.4), colors: [Color.lerp(c, Colors.white, 0.25)!, c, Color.lerp(c, AC.bg, 0.35)!]),
+                : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, 0.3)!, c, Color.lerp(c, AC.bg, 0.4)!]),
             color: node.locked ? AC.card : null,
-            border: Border.all(color: node.current ? AC.text : Color.lerp(c, AC.bg, 0.4)!, width: node.current ? 3.5 : 2.5),
-            boxShadow: [
+            shadows: [
               BoxShadow(color: Color.lerp(c, AC.bg, 0.55)!, offset: const Offset(0, 5)),
               if (node.current) BoxShadow(color: c.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 2),
             ],
@@ -159,7 +163,9 @@ class _NodeView extends StatelessWidget {
         ),
       ),
     );
-    final labelW = textOnRight ? width - x - d / 2 - 16 : x - d / 2 - 16;
+    // समीक्षा 10: 320 पर "Mixed · 404 sentences" दाएँ किनारे को छूता था (लेबल 10 हटकर शुरू, पर चौड़ाई में केवल 16 घटे) —
+    // अब किनारे तक कम-से-कम 16 की जगह।
+    final labelW = textOnRight ? width - x - d / 2 - 26 : x - d / 2 - 26;
     final label = SizedBox(
       width: math.max(80, labelW),
       child: GestureDetector(
@@ -174,19 +180,25 @@ class _NodeView extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Chip2(node.badge!, color: AC.lime),
               ),
+            // समीक्षा 09 (English): "Percent ↔ fractio…" कटता था — 3 पंक्ति तक, और ऊँचाई कम पड़े तो पूरा लेबल थोड़ा छोटा (नीचे FittedBox)
             Text(
-              node.title,
-              maxLines: 2,
+              // "2-digit" जैसे शब्द hyphen पर नहीं टूटते (word joiner) — पंक्ति केवल खाली जगह पर बदले
+              node.title.replaceAllMapped(RegExp(r'(\w)-(\w)'), (m) => '${m[1]}-\u2060${m[2]}'),
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: textOnRight ? TextAlign.left : TextAlign.right,
               style: body.copyWith(color: node.locked ? AC.faint : AC.text, fontWeight: FontWeight.w800, height: 1.2),
             ),
+            // छोटा फ़ोन (320): कटने ("… 20 वा…") की जगह थोड़ा छोटा होकर पूरा दिखे
             if (node.subtitle != null)
-              Text(
-                node.subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tiny.copyWith(color: node.locked ? AC.faint : AC.muted),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight,
+                child: Text(
+                  node.subtitle!,
+                  maxLines: 1,
+                  style: tiny.copyWith(color: node.locked ? AC.faint : AC.muted),
+                ),
               ),
             if (node.maxStars > 0 && !node.locked) StarRow(node.stars, size: 15, max: node.maxStars),
           ],
@@ -207,7 +219,10 @@ class _NodeView extends StatelessWidget {
             right: textOnRight ? null : width - x + d / 2 + 10,
             top: -6,
             bottom: -6,
-            child: Align(alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight, child: label),
+            child: Align(
+              alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight,
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: textOnRight ? Alignment.centerLeft : Alignment.centerRight, child: label),
+            ),
           ),
         ],
       ),
@@ -217,13 +232,22 @@ class _NodeView extends StatelessWidget {
 
 // ======================= mode buttons =======================
 
-/// Learn / Practise / Test buttons for one level, with the coin cost of each.
+/// v0.5.1 (निदेशक): एक लेवल के तीन काम — [labels] असली गतिविधि के नाम (शब्द-भंडार: फ़्लैश कार्ड्स / मैचिंग / MCQ),
+/// null = सीखें / अभ्यास / परीक्षा। तिरछे आयताकार, कम ऊँचे (46–48dp), रंग = अर्थ (नीला सीखना, हरा अभ्यास, सुनहरा परीक्षा)।
+/// [vertical] = popup में पूरी चौड़ाई की तीन पंक्तियाँ; नहीं तो एक पंक्ति में तीन।
 class ModeButtons extends StatelessWidget {
-  const ModeButtons({super.key, required this.env, required this.onMode, this.testLocked = false, this.targetText});
+  const ModeButtons({super.key, required this.env, required this.onMode, this.testLocked = false, this.targetText, this.labels, this.icons, this.vertical = false});
   final ArcadeEnv env;
   final void Function(ArcadePlayMode) onMode;
   final bool testLocked;
   final String? targetText;
+  final List<String>? labels;
+  final List<IconData>? icons;
+  final bool vertical;
+
+  static const modes = [ArcadePlayMode.learn, ArcadePlayMode.practice, ArcadePlayMode.test];
+  static const colors = [AC.blue, AC.green, AC.lime];
+  static const defaultIcons = [Icons.menu_book_rounded, Icons.edit_note_rounded, Icons.bolt_rounded];
 
   String _cost(ArcadePlayMode m) {
     final s = env.s;
@@ -235,57 +259,36 @@ class ModeButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = env.s;
-    Widget b(ArcadePlayMode m, String label, IconData icon, Color color) => Expanded(
-      child: Material(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => onMode(m),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 78),
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: color.withValues(alpha: 0.7), width: 1.6),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, color: color, size: 24),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: body.copyWith(fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  _cost(m),
-                  style: tiny.copyWith(color: color, fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final names = labels ?? [s.t('gym.learn'), s.t('gym.practice'), s.t('gym.test')];
+    final ics = icons ?? defaultIcons;
+    Widget b(int k) => _ModeBtn(
+      key: ValueKey('mode_${modes[k].name}'),
+      label: names[k],
+      cost: _cost(modes[k]),
+      icon: ics[k],
+      color: colors[k],
+      wide: vertical,
+      onTap: () => onMode(modes[k]),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            b(ArcadePlayMode.learn, s.t('gym.learn'), Icons.menu_book_rounded, AC.blue),
-            const SizedBox(width: 8),
-            b(ArcadePlayMode.practice, s.t('gym.practice'), Icons.edit_note_rounded, AC.yellow),
-            const SizedBox(width: 8),
-            b(ArcadePlayMode.test, s.t('gym.test'), Icons.bolt_rounded, AC.lime),
-          ],
-        ),
+        if (vertical)
+          for (var k = 0; k < 3; k++) Padding(padding: EdgeInsets.only(top: k == 0 ? 0 : 8), child: b(k))
+        else
+          Row(
+            children: [
+              Expanded(child: b(0)),
+              const SizedBox(width: 6),
+              Expanded(child: b(1)),
+              const SizedBox(width: 6),
+              Expanded(child: b(2)),
+            ],
+          ),
         if (targetText != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 6),
             child: Text(
               targetText!,
               textAlign: TextAlign.center,
@@ -293,6 +296,240 @@ class ModeButtons extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _ModeBtn extends StatelessWidget {
+  const _ModeBtn({super.key, required this.label, required this.cost, required this.icon, required this.color, required this.wide, required this.onTap});
+  final String label, cost;
+  final IconData icon;
+  final Color color;
+  final bool wide;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = SlantBorder(slant: 9, side: BorderSide(color: color.withValues(alpha: 0.75), width: 1.4));
+    final fill = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color.lerp(AC.card, color, 0.26)!, Color.lerp(AC.card2, color, 0.10)!],
+    );
+    final costTag = Text(cost, maxLines: 1, style: tiny.copyWith(color: color, fontWeight: FontWeight.w800, height: 1.1));
+    final child = wide
+        ? Row(
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3.copyWith(height: 1.15)),
+              ),
+              const SizedBox(width: 8),
+              OpTag(cost, fg: color),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded, color: color, size: 20),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: color, size: 16),
+                    const SizedBox(width: 4),
+                    Text(label, maxLines: 1, style: body.copyWith(fontWeight: FontWeight.w800, height: 1.15)),
+                  ],
+                ),
+              ),
+              costTag,
+            ],
+          );
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: Container(
+            constraints: BoxConstraints(minHeight: wide ? 48 : 48),
+            padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 10, vertical: 4),
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              shape: shape,
+              gradient: fill,
+              shadows: [BoxShadow(color: Color.lerp(color, Colors.black, 0.7)!, offset: const Offset(0, 3))],
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// v0.5.1 (निदेशक): खुले स्टेज को छूते ही popup — तीनों काम यहीं। बंद स्टेज = छोटा संदेश ([showLockedStage])।
+Future<void> showModeSheet(
+  BuildContext context, {
+  required ArcadeEnv env,
+  required String title,
+  required Color color,
+  required void Function(ArcadePlayMode) onMode,
+  int stars = 0,
+  String? targetText,
+  List<String>? labels,
+  List<IconData>? icons,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: OpCard(
+          key: const ValueKey('mode_sheet'),
+          edge: color.withValues(alpha: 0.8),
+          edgeWidth: 1.6,
+          glow: true,
+          cut: 14,
+          pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Flexible(child: GoldRibbon(title, icon: Icons.flag_rounded)),
+                  const Spacer(),
+                  StarRow(stars, size: 18),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 8, 2, 8),
+                child: Text(env.s.t('lad.choose'), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
+              ),
+              ModeButtons(
+                env: env,
+                vertical: true,
+                labels: labels,
+                icons: icons,
+                targetText: targetText,
+                onMode: (m) {
+                  Navigator.of(ctx).pop();
+                  onMode(m);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// बंद स्टेज छूने पर छोटा संदेश (popup नहीं)
+void showLockedStage(BuildContext context, ArcadeEnv env) {
+  final m = ScaffoldMessenger.maybeOf(context);
+  if (m == null) return;
+  m
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        key: const ValueKey('stage_locked'),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(milliseconds: 1600),
+        backgroundColor: AC.card2,
+        shape: const ChamferShape(cut: 8, side: BorderSide(color: AC.line)),
+        content: Row(
+          children: [
+            const Icon(Icons.lock_rounded, color: AC.muted, size: 18),
+            const SizedBox(width: 8),
+            Expanded(child: Text(env.s.t('lad.lockedPrev'), style: body)),
+          ],
+        ),
+      ),
+    );
+}
+
+/// सीढ़ी के नीचे की पट्टी: चुने स्टेज का नाम + तारे, संकेत "इनमें से चुनें", फिर तीन पतले बटन।
+class LevelDock extends StatelessWidget {
+  const LevelDock({
+    super.key,
+    required this.env,
+    required this.color,
+    required this.title,
+    required this.locked,
+    required this.onMode,
+    this.stars = 0,
+    this.lead,
+    this.targetText,
+    this.labels,
+    this.icons,
+  });
+  final ArcadeEnv env;
+  final Color color;
+  final String title;
+  final bool locked;
+  final void Function(ArcadePlayMode) onMode;
+  final int stars;
+  final Widget? lead;
+  final String? targetText;
+  final List<String>? labels;
+  final List<IconData>? icons;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = env.s;
+    return Container(
+      key: const ValueKey('level_dock'),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+        border: Border(top: BorderSide(color: color.withValues(alpha: 0.7), width: 2)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (lead != null) ...[lead!, const SizedBox(width: 8)],
+              Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3)),
+              StarRow(stars, size: 17),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (locked)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.lock_rounded, color: AC.muted, size: 18),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(s.t('lad.lockedPrev'), style: body.copyWith(color: AC.muted))),
+                ],
+              ),
+            )
+          else ...[
+            Row(
+              children: [
+                Icon(Icons.south_rounded, size: 14, color: color),
+                const SizedBox(width: 4),
+                Text(s.t('lad.choose'), key: const ValueKey('dock_hint'), style: small.copyWith(color: color, fontWeight: FontWeight.w800)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ModeButtons(env: env, onMode: onMode, targetText: targetText, labels: labels, icons: icons),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -524,10 +761,18 @@ class _McqRunnerState extends State<McqRunner> with SingleTickerProviderStateMix
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // v0.5.1 (निदेशक): बाकी MCQ जैसा — सुनहरी तिरछी "प्रश्न n / N" पट्टी (still = कम गति वाले फ़ोन/टेस्ट)
               Row(
                 children: [
-                  Text(s.f('gym.qOf', {'a': _i + 1, 'b': widget.items.length}), style: small.copyWith(fontWeight: FontWeight.w700)),
-                  const Spacer(),
+                  Flexible(
+                    child: QuestionBand(
+                      s.f('gym.qOf', {'a': _i + 1, 'b': widget.items.length}),
+                      key: const ValueKey('mcq_band'),
+                      size: 16,
+                      still: widget.env.reduceMotion || widget.env.hooks.liteEffects,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   if (q.isReview)
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
@@ -546,7 +791,7 @@ class _McqRunnerState extends State<McqRunner> with SingleTickerProviderStateMix
                   },
                 )
               else
-                Meter(value: (_i + (answered ? 1 : 0)) / widget.items.length, color: widget.accent.withValues(alpha: 0.6), height: 8),
+                Meter(value: (_i + (answered ? 1 : 0)) / widget.items.length, color: widget.accent.withValues(alpha: 0.6), height: 8, graded: true),
               const SizedBox(height: 10),
               Expanded(
                 flex: 5,
@@ -679,11 +924,7 @@ class _HintBox extends StatelessWidget {
     width: double.infinity,
     margin: const EdgeInsets.only(top: 6),
     padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: AC.yellowBg,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AC.yellow.withValues(alpha: 0.6)),
-    ),
+    decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.yellow.withValues(alpha: 0.6))), color: AC.yellowBg),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

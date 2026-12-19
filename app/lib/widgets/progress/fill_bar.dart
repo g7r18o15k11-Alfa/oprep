@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import '../fx/fx.dart';
 import '../fx/reveal.dart';
@@ -29,6 +30,7 @@ class RevealFillBar extends StatelessWidget {
     this.leading,
     this.delay = Duration.zero,
     this.segments = 0,
+    this.graded = false,
   });
   final String id;
   final double value;
@@ -40,6 +42,9 @@ class RevealFillBar extends StatelessWidget {
 
   /// >0 हो तो HUD-खाँचे वाली पट्टी
   final int segments;
+
+  /// true = भरते-भरते रंग बदले (लाल→नारंगी→पीला→हरा→आसमानी); color/color2 अनदेखे
+  final bool graded;
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +63,8 @@ class RevealFillBar extends StatelessWidget {
           child: CustomPaint(
             painter: FillBarPainter(
               value: f,
-              c1: color,
-              c2: color2,
+              c1: graded ? ProgressHue.gradient(f)[0] : color,
+              c2: graded ? ProgressHue.at(f) : color2,
               barH: height,
               lite: lite,
               edge: moving ? 1 : 0,

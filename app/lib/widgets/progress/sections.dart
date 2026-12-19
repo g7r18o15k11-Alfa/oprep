@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
@@ -152,8 +153,7 @@ class SubjectPrepRow extends StatelessWidget {
           RevealFillBar(
             id: 'sub_${cov.subject.id}',
             value: cov.fraction,
-            color: Color.lerp(color, Colors.black, .25)!,
-            color2: color,
+            graded: true,
             height: 11,
             delay: delay,
             leading: Row(children: [
@@ -446,17 +446,21 @@ class SegToggle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 34,
         padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .3), borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white.withValues(alpha: .10))),
+        // समीक्षा 12 🟠8(ख): ओवल कैप्सूल नहीं — तिरछा आयताकार (बाक़ी बटनों जैसा)
+        decoration: ShapeDecoration(
+          color: Colors.black.withValues(alpha: .3),
+          shape: SlantBorder(slant: 8, side: BorderSide(color: Colors.white.withValues(alpha: .10))),
+        ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < labels.length; i++)
             GestureDetector(
               onTap: () => onChanged(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.symmetric(horizontal: 11),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
+                decoration: ShapeDecoration(
+                  shape: const SlantBorder(slant: 6),
                   color: i == index ? PX.violet : Colors.transparent,
                 ),
                 child: Text(labels[i], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: i == index ? C.bg : C.muted, height: 1.1)),

@@ -10,6 +10,7 @@ import '../widgets/coach_marks.dart';
 
 import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import '../widgets/rewards.dart';
 import '../widgets/voice_button.dart';
 import '../widgets/today/job_alerts.dart';
@@ -329,9 +330,11 @@ class _NavItem extends StatelessWidget {
       );
 }
 
-/// हर टैब का हेडर: ☰ + सुनहरी शीर्षक + दाएँ कुछ (परीक्षा-बिल्ला, सिक्के…)
+/// हर टैब का हेडर (गेम-रूप, 19 दिसं 2026): एक पंक्ति, सब बराबर ऊँचाई (48 dp छूने का क्षेत्र) और बीच में —
+/// ☰ मेनू (चमकता, जगह हो तो "मेनू" लिखा) · [exam] (पढ़ाई टैब: सुनहरा तिरछा परीक्षा-dropdown — तब शीर्षक पंक्ति में नहीं,
+/// पन्ना अपना बड़ा शीर्षक नीचे दिखाता है) या बाएँ शीर्षक · 🔊 · घंटी · "हिं ▾" भाषा-chip (LangDropChip)। [sub]/[below] पंक्ति के नीचे।
 class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below, this.voiceId});
+  const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below, this.voiceId, this.exam});
   final String title;
 
   /// आवाज़ से मार्गदर्शन की क्लिप (🔊 बटन; परिचय HomeShell चलाता है)
@@ -339,54 +342,109 @@ class TabHeader extends StatelessWidget {
   final String? sub;
   final Widget? trailing;
 
-  /// शीर्षक के नीचे (जैसे परीक्षा-बिल्ला) — 320 dp पर भी पूरी चौड़ाई, हिं/EN दाएँ ऊपर ही रहे
+  /// पंक्ति में ☰ के बाद परीक्षा-चुनाव (जैसे [HeaderExamField]) — हो तो शीर्षक पंक्ति से हट जाता है
+  final Widget? exam;
+
+  /// पंक्ति के नीचे (जैसे उलटी-गिनती chip) — 320 dp पर भी पूरी चौड़ाई
   final Widget? below;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+    final w = MediaQuery.sizeOf(context).width;
+    // "मेनू" शब्द तभी जब पंक्ति में जगह हो (परीक्षा-dropdown को कम से कम ~120 dp चाहिए)
+    final menuLabel = (exam == null ? w >= 340 : w >= 390) ? s.t('menu') : null;
+    final row = SizedBox(
+      height: 48,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          MenuButton(onTap: () => HomeShell.openMenu(context), tooltip: s.t('menu')),
+          MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context), label: menuLabel),
           const SizedBox(width: 8),
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 320 dp पर भी पूरा शीर्षक (🔊 · घंटी · हिं/EN के साथ): पहले अक्षर 24 → 18 तक छोटे, फिर भी न आए तो दो पंक्ति
-                LayoutBuilder(builder: (context, box) {
-                  bool fits(double size) => !(TextPainter(
-                    text: TextSpan(text: title, style: DefaultTextStyle.of(context).style.merge(ts(size, w: FontWeight.w800, h: 1.2))),
-                    textDirection: TextDirection.ltr,
-                    textScaler: MediaQuery.textScalerOf(context),
-                    maxLines: 1,
-                  )..layout(maxWidth: box.maxWidth))
-                      .didExceedMaxLines;
-                  var size = 24.0;
-                  while (size > 18 && !fits(size)) {
-                    size -= 1;
-                  }
-                  return fits(size) ? GoldText(title, size: size) : GoldText(title, size: 20, maxLines: 2);
-                }),
-                if (sub != null) Text(sub!, maxLines: 2, style: small),
-                if (below != null) ...[const SizedBox(height: 2), below!],
-              ],
+          if (exam != null)
+            Expanded(child: Align(alignment: Alignment.centerLeft, child: exam))
+          else
+            Expanded(
+              flex: 3,
+              child: LayoutBuilder(builder: (context, box) {
+                // पूरा शीर्षक एक पंक्ति में: 21 → 15 तक छोटा, फिर भी न आए तो "…"
+                bool fits(double size) => !(TextPainter(
+                  text: TextSpan(text: title, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, height: 1.15, letterSpacing: .3)),
+                  textDirection: TextDirection.ltr,
+                  textScaler: MediaQuery.textScalerOf(context),
+                  maxLines: 1,
+                )..layout(maxWidth: box.maxWidth))
+                    .didExceedMaxLines;
+                var size = 21.0;
+                while (size > 15 && !fits(size)) {
+                  size -= 1;
+                }
+                return Align(alignment: Alignment.centerLeft, child: GameTitle(title, key: const ValueKey('tab_title'), size: size));
+              }),
             ),
-          ),
           if (trailing != null)
             Flexible(
               flex: 4,
               child: Align(alignment: Alignment.centerRight, child: trailing),
             ),
           // आवाज़ से मार्गदर्शन: 🔊 फिर सुनें / ⏹ रोकें
-          if (voiceId != null) VoiceReplayButton(voiceId!, size: 34, minWidth: 38),
-          // v0.3.7: घंटी (सूचनाएँ) — हर टैब में
-          const NotifyBell(size: 38),
-          // v0.3.2: हर टैब के ऊपर-दाएँ हिं/EN (Home के हेडर जैसा)
-          const LangPill(),
+          if (voiceId != null) VoiceReplayButton(voiceId!, size: 32, minWidth: 36),
+          // घंटी (सूचनाएँ) — हर टैब में
+          const NotifyBell(size: 34),
+          const SizedBox(width: 2),
+          // भाषा: "हिं ▾" chip → हिंदी / English (home.dart का साझा LangDropChip)
+          const LangDropChip(compact: true),
         ],
+      ),
+    );
+    if (sub == null && below == null) return Padding(padding: const EdgeInsets.only(bottom: 4), child: row);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        row,
+        if (sub != null) Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
+        if (below != null) ...[const SizedBox(height: 2), Align(alignment: Alignment.centerLeft, child: below!)],
+      ]),
+    );
+  }
+}
+
+/// हेडर-पंक्ति का परीक्षा-चुनाव: सुनहरी किनार वाला तिरछा dropdown-खाना (नाम … ▾)। [onTap] null = सिर्फ़ नाम (सिपाही-ऐप)।
+class HeaderExamField extends StatelessWidget {
+  const HeaderExamField({super.key, required this.name, this.onTap, this.label});
+  final String name;
+  final VoidCallback? onTap;
+
+  /// स्क्रीन-रीडर के लिए ("मेरी परीक्षा")
+  final String? label;
+  @override
+  Widget build(BuildContext context) {
+    const shape = SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.4));
+    final field = Container(
+      height: 34,
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+      decoration: const ShapeDecoration(
+        shape: shape,
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A2108), Color(0xFF15110A)]),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.shield_rounded, color: G.gold2, size: 15),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.gold1, height: 1.1)),
+        ),
+        if (onTap != null) const Icon(Icons.arrow_drop_down_rounded, color: G.gold2, size: 20),
+      ]),
+    );
+    return Semantics(
+      button: onTap != null,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: field)),
       ),
     );
   }

@@ -138,7 +138,14 @@ class AppState extends ChangeNotifier {
       boardVisible = j['bv'] != false;
       shareStudying = j['shs'] != false;
       caTag = j['cat'] as String?;
-      readSize = ReadSize.clamp((j['rsz'] as num?)?.toInt() ?? ReadSize.defaultIndex);
+      // चरण A: नाप-सूची में 3 छोटे नाप आगे जुड़े — पुराना 'rsz' (पुरानी सूची का index) +3 पर मिलता है
+      final rsz2 = (j['rsz2'] as num?)?.toInt();
+      final rszOld = (j['rsz'] as num?)?.toInt();
+      readSize = ReadSize.clamp(rsz2 ?? (rszOld == null ? ReadSize.defaultIndex : rszOld + ReadSize.legacyShift));
+      readFont = ReadFont.ids.contains(j['rfont']) ? j['rfont'] as String : ReadFont.ids.first;
+      readTheme = ReadTheme.values.asNameMap()[j['rth']] ?? ReadTheme.dark;
+      readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
+      noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
       streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;
       final pj = j['profile'];
       if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
@@ -215,7 +222,11 @@ class AppState extends ChangeNotifier {
         if (!boardVisible) 'bv': false,
         if (!shareStudying) 'shs': false,
         if (caTag != null) 'cat': caTag,
-        if (readSize != ReadSize.defaultIndex) 'rsz': readSize,
+        if (readSize != ReadSize.defaultIndex) 'rsz2': readSize,
+        if (readFont != ReadFont.ids.first) 'rfont': readFont,
+        if (readTheme != ReadTheme.dark) 'rth': readTheme.name,
+        if (readDim > 0) 'rdim': readDim,
+        if (noteSource != 'alfa') 'nsrc': noteSource,
         if (streakCelebrated > 0) 'sc': streakCelebrated,
         'profile': profile.toJson(),
       };
@@ -267,6 +278,40 @@ class AppState extends ChangeNotifier {
 
   /// वन-लाइनर: नोट्स से 2 नाप बड़ा (पहले से 17 — पहले जैसा)
   double get oneLinerScale => ReadSize.scaleOf(readSize + ReadSize.oneLinerOffset);
+
+  /// चरण A (पाठक-सेटिंग): फ़ॉन्ट ([ReadFont.ids]), रंग-थीम, और ऐप के अंदर की रोशनी घटाने वाली परत (0 = पूरी रोशनी)
+  String readFont = ReadFont.ids.first;
+  ReadTheme readTheme = ReadTheme.dark;
+  double readDim = 0;
+  void setReadFont(String id) {
+    if (!ReadFont.ids.contains(id) || id == readFont) return;
+    readFont = id;
+    save();
+  }
+
+  /// v0.4 (निदेशक): नोट्स-पाठक में आख़िरी चुना स्रोत — 'alfa' (ALFA स्टडी नोट्स) | 'ncert' (NCERT नोट्स)
+  String noteSource = 'alfa';
+  void setNoteSource(String v) {
+    if (v != 'alfa' && v != 'ncert' || v == noteSource) return;
+    noteSource = v;
+    save();
+  }
+
+  void setReadTheme(ReadTheme t) {
+    if (t == readTheme) return;
+    readTheme = t;
+    save();
+  }
+
+  /// स्लाइडर खिसकाते समय [persist] = false (सिर्फ़ दिखे), छोड़ने पर true
+  void setReadDim(double v, {bool persist = true}) {
+    readDim = v.clamp(0, ReadTheme.maxDim).toDouble();
+    if (persist) {
+      save();
+    } else {
+      notifyListeners();
+    }
+  }
 
   /// A− / A+ — सीमा पर रुकता है; true = बदला
   bool stepReadSize(int d) {
@@ -528,9 +573,13 @@ class AppState extends ChangeNotifier {
 /// शीर्षक उसी अनुपात में (TextScaler)। 12 पर भी पढ़ने लायक (Mukta, पंक्ति-ऊँचाई अनुपात वही)।
 class ReadSize {
   ReadSize._();
-  static const steps = [12.0, 13.5, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0];
+  /// चरण A (निदेशक): 3 और छोटे नाप (10 से शुरू) — छोटे फ़ोन पर ज़्यादा पाठ
+  static const steps = [10.0, 11.0, 12.0, 13.5, 15.0, 17.0, 19.0, 21.0, 23.0, 25.0];
   /// v0.3.8 (निदेशक): नोट्स पहले से 2 नाप छोटे (13.5) — वन-लाइनर अपने पुराने नाप पर ([oneLinerOffset])
-  static const defaultIndex = 1;
+  static const defaultIndex = 3;
+
+  /// पुरानी सूची (12 से शुरू) का index नई सूची में इतना आगे
+  static const legacyShift = 3;
 
   /// वन-लाइनर सूची नोट्स से इतने नाप बड़ी (A−/A+ दोनों पर साथ-साथ लगते हैं)
   static const oneLinerOffset = 2;
@@ -539,4 +588,27 @@ class ReadSize {
   static double scaleOf(int i) => steps[clamp(i)] / base;
   static bool canSmaller(int i) => i > 0;
   static bool canBigger(int i) => i < steps.length - 1;
+}
+
+/// नोट्स-पाठक के फ़ॉन्ट (सब OFL; pubspec में दर्ज)। पहला = डिफ़ॉल्ट (Mukta, पूरे ऐप का फ़ॉन्ट)।
+class ReadFont {
+  ReadFont._();
+  static const ids = ['Mukta', 'Hind', 'Poppins', 'Martel', 'TiroDevanagariHindi'];
+  static const names = {'Mukta': 'मुक्ता', 'Hind': 'हिन्द', 'Poppins': 'पॉपिन्स', 'Martel': 'मार्टेल', 'TiroDevanagariHindi': 'टीरो'};
+  static const namesEn = {'Mukta': 'Mukta', 'Hind': 'Hind', 'Poppins': 'Poppins', 'Martel': 'Martel (serif)', 'TiroDevanagariHindi': 'Tiro (book)'};
+  static String name(String id, String lang) => (lang == 'en' ? namesEn : names)[id] ?? id;
+}
+
+/// नोट्स-पाठक का रंग — क्रम = 🎨 पत्रक का क्रम: गहरा काला (AMOLED) · गहरा नीला (डिफ़ॉल्ट) · स्लेटी · रात का हरा ·
+/// सेपिया · सफ़ेद। सहेजा नाम (.name) से जाता है, क्रम से नहीं — पुराने नाम (dark/amoled/sepia/light) वैसे ही चलते हैं।
+enum ReadTheme {
+  amoled,
+  dark,
+  slate,
+  green,
+  sepia,
+  light;
+
+  /// रोशनी-परत की अधिकतम गहराई
+  static const maxDim = .7;
 }

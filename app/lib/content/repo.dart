@@ -176,8 +176,34 @@ class ContentRepo {
   Future<List<ExamEntry>> index() async =>
       [for (final e in (await _json('index.json.gz') as List)) ExamEntry.fromJson(e as Map<String, dynamic>)];
 
-  Future<Manifest> manifest(String exam) async =>
-      _manifests[exam] ??= Manifest.fromJson(await _json('$exam/manifest.json.gz') as Map<String, dynamic>);
+  Future<Manifest> manifest(String exam) async {
+    final hit = _manifests[exam];
+    if (hit != null) return hit;
+    try {
+      return _manifests[exam] = Manifest.fromJson(await _json('$exam/manifest.json.gz') as Map<String, dynamic>);
+    } catch (_) {
+      _missing.add(exam);
+      rethrow;
+    }
+  }
+
+  /// 19 दिसं 2026 (निदेशक का सीधा APK): index.json में "उपलब्ध" परीक्षा की सामग्री इस build में न हो (pubspec के
+  /// flavor-assets में वह रूप छूटा हो) तो उसका manifest खुलता ही नहीं। ऐसी परीक्षा यहाँ याद रहती है ताकि "आज" का
+  /// मिशन उसे छोड़कर सामग्री वाली परीक्षा चुने — कोई बटन चुपचाप बेकार न रहे।
+  final Set<String> _missing = {};
+
+  /// manifest खोलने की कोशिश में यह परीक्षा नहीं मिली? (अभी न आज़माई हो तो false)
+  bool missingIfKnown(String exam) => _missing.contains(exam);
+
+  /// इस परीक्षा की सामग्री सच में खुलती है? (manifest लोड करके; नतीजा याद रहता है)
+  Future<bool> examLoads(String exam) async {
+    try {
+      await manifest(exam);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Manifest? manifestIfLoaded(String exam) => _manifests[exam];
 
@@ -236,7 +262,13 @@ class ContentRepo {
 
   Future<List<MockMeta>> mocks(String exam) async {
     final j = await _tryJson('$exam/mocks/index.json.gz');
-    return j is List ? [for (final e in j) MockMeta.fromJson(e as Map<String, dynamic>)] : const [];
+    if (j is! List) return const [];
+    // असली पेपर-आकार (blueprint) से: 80% से कम बचे पेपर सूची में नहीं; बाकी का समय असली आकार के अनुपात में
+    final full = (await blueprint(exam))?.totalQ;
+    return [
+      for (final e in j)
+        if (MockMeta.fromJson(e as Map<String, dynamic>) case final m when m.usable(full)) m.scaledTo(full),
+    ];
   }
 
   Future<Mock?> mock(String exam, String id) async {

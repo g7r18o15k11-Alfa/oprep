@@ -89,7 +89,7 @@ void main() {
     await t.enterText(find.byKey(const ValueKey('count_field')), '3');
     await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pump();
-    expect(find.text('3 प्रश्नों का खेल शुरू करें'), findsOneWidget);
+    expect(find.text('3 प्रश्न खेलें'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('pr_start')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));

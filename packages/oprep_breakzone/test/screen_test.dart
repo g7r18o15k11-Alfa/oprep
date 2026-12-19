@@ -24,38 +24,6 @@ Future<void> _fonts() async {
       .load();
 }
 
-/// नक़ली player — असली audio plugin के बिना, बस calls गिनता है।
-class FakePlayer implements NatureSoundPlayer {
-  final calls = <String>[];
-  NatureSound? playing;
-  double volume = -1;
-  @override
-  Future<void> play(NatureSound sound, double v) async {
-    calls.add('play:${sound.name}');
-    playing = sound;
-    volume = v;
-  }
-
-  @override
-  Future<void> setVolume(double v) async {
-    calls.add('volume');
-    volume = v;
-  }
-
-  @override
-  Future<void> pause() async => calls.add('pause');
-  @override
-  Future<void> resume() async => calls.add('resume');
-  @override
-  Future<void> stop() async {
-    calls.add('stop');
-    playing = null;
-  }
-
-  @override
-  Future<void> dispose() async => calls.add('dispose');
-}
-
 ThemeData _theme() => ThemeData(
       brightness: Brightness.dark,
       useMaterial3: true,
@@ -74,7 +42,6 @@ Future<void> _pumpScreen(
   WidgetTester t, {
   String lang = 'hi',
   BreakGame game = BreakGame.wordSudoku,
-  FakePlayer? player,
   VoidCallback? onFinished,
   VoidCallback? onBack,
   int seed = 4,
@@ -87,7 +54,6 @@ Future<void> _pumpScreen(
       lang: lang,
       durationSeconds: duration,
       initialGame: game,
-      soundPlayer: player ?? FakePlayer(),
       onFinished: onFinished,
       onBackToStudy: onBack,
       seed: seed,
@@ -230,12 +196,10 @@ void main() {
     await _settle(t);
   });
 
-  testWidgets('timer counts down, finishes once, stops sound, back button works', (t) async {
+  testWidgets('timer counts down, finishes once, back button works', (t) async {
     _phone(t);
-    final player = FakePlayer();
     var finished = 0, back = 0;
-    await _pumpScreen(t, player: player, onFinished: () => finished++, onBack: () => back++);
-    expect(player.calls, contains('play:waterfall')); // खुलते ही झरना
+    await _pumpScreen(t, onFinished: () => finished++, onBack: () => back++);
     expect(find.text('05:00'), findsOneWidget);
     await t.pump(const Duration(seconds: 60));
     expect(find.text('04:00'), findsOneWidget);
@@ -245,7 +209,6 @@ void main() {
     expect(finished, 0);
     await t.pump(const Duration(seconds: 2));
     expect(finished, 1);
-    expect(player.calls.last, 'stop');
     expect(find.text('ब्रेक पूरा — चलिए वापस पढ़ाई पर'), findsOneWidget);
     await t.pump(const Duration(seconds: 30));
     expect(finished, 1); // दोबारा नहीं
@@ -255,40 +218,33 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('early close: onBackToStudy yes, onFinished no; sound switch + volume', (t) async {
+  testWidgets('early close: onBackToStudy yes, onFinished no', (t) async {
     _phone(t);
-    final player = FakePlayer();
     var finished = 0, back = 0;
-    await _pumpScreen(t, player: player, onFinished: () => finished++, onBack: () => back++);
-    await t.tap(find.byKey(const ValueKey('sound_rain')));
-    await t.pump();
-    expect(player.playing, NatureSound.rain);
-    await t.drag(find.byKey(const ValueKey('bz_volume')), const Offset(-400, 0));
-    await t.pump();
-    expect(player.volume, lessThan(0.05));
-    await t.tap(find.byKey(const ValueKey('sound_off')));
-    await t.pump();
-    expect(player.playing, isNull);
+    await _pumpScreen(t, onFinished: () => finished++, onBack: () => back++);
     await t.tap(find.byKey(const ValueKey('bz_close')));
     await t.pump(const Duration(seconds: 1));
     expect(back, 1);
     expect(finished, 0);
   });
 
-  testWidgets('closing the screen stops (does not dispose) an injected player; pauses in background', (t) async {
-    _phone(t);
-    final player = FakePlayer();
-    await _pumpScreen(t, player: player);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    expect(player.calls, contains('pause'));
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    expect(player.calls, contains('resume'));
-    await t.pumpWidget(const SizedBox());
-    expect(player.calls.last, 'stop');
-    expect(player.calls, isNot(contains('dispose')));
+  // 19 दिसं 2026 (निदेशक: "ब्रेक ज़ोन में जितने भी म्यूज़िक हैं सब बेकार हैं, सारे हटा दें")
+  testWidgets('no music anywhere: no sound picker, volume slider or sound strings', (t) async {
+    _phone(t, logical: const Size(360, 640));
+    await _pumpScreen(t);
+    for (final k in ['sound_waterfall', 'sound_stream', 'sound_rain', 'sound_off', 'bz_volume']) {
+      expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
+    }
+    expect(find.byType(Slider), findsNothing);
+    for (final lang in ['hi', 'en']) {
+      final keys = BzStrings.keysOf(lang);
+      for (final k in ['sounds', 'waterfall', 'stream', 'rain', 'volume', 'sound_loading', 'sound_error']) {
+        expect(keys.contains(k), isFalse, reason: '$lang:$k');
+      }
+    }
+    // हेडर पतला (≤ 60) और खेल-बटन आड़ी एक पंक्ति में, 40 ऊँचे
+    final tabs = [for (final g in BreakGame.values) t.getRect(find.byKey(ValueKey('tab_${g.name}')))];
+    expect(tabs.map((r) => r.top.round()).toSet().length, 1);
+    expect(tabs.first.top, lessThan(80));
   });
 }

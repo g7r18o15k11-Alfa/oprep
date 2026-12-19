@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorLevel, LevelSystem, WarriorAvatar, CoinIcon;
 
 import '../audio/arcade_sound.dart';
@@ -48,7 +49,12 @@ class ArcadeHome extends StatefulWidget {
     this.seed,
     this.haptics = true,
     this.hooks = const ArcadeStudyHooks(),
+    this.showHeader = true,
   });
+
+  /// false = host already shows its own app bar (title, back, coins) — skip the hub's header row
+  /// (otherwise two back arrows / two titles stack up).
+  final bool showHeader;
 
   /// Speech, mistake diary, mastery, host decks, exam pace, power-ups (see INTEGRATION_v2.md).
   final ArcadeStudyHooks hooks;
@@ -190,6 +196,12 @@ class _ArcadeHomeState extends State<ArcadeHome> {
         _need(ArcadeNeed(reason: ArcadeNeedReason.coins, gameId: g.id, coinsShort: gate.coinsShort));
       case GateState.timeCap:
         _need(ArcadeNeed(reason: ArcadeNeedReason.timeCap, gameId: g.id));
+      case GateState.canUnlock when gate.unlockCost == 0:
+        // मुफ़्त: पूछने वाली खिड़की नहीं — खोलें और सीधे खेल
+        widget.onUnlock(g.id, 0);
+        if (!mounted) return;
+        await ArcadeLauncher.open(context, g.id, _config());
+        if (mounted) setState(() {});
       case GateState.canUnlock:
         final ok = await showDialog<bool>(
           context: context,
@@ -242,12 +254,12 @@ class _ArcadeHomeState extends State<ArcadeHome> {
       backgroundColor: AC.bg,
       body: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: RadialGradient(center: Alignment(0.9, -1.1), radius: 1.4, colors: [Color(0x26C9F24D), AC.bg]),
+          gradient: RadialGradient(center: Alignment(0.9, -1.1), radius: 1.2, colors: [Color(0x1A4D7CFF), AC.bg]),
         ),
         child: SafeArea(
           child: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: _header(context)),
+              if (widget.showHeader) SliverToBoxAdapter(child: _header(context)) else const SliverToBoxAdapter(child: SizedBox(height: 8)),
               SliverToBoxAdapter(child: _timeStrip(capReached)),
               if (widget.isPro || widget.trialAllFree)
                 SliverToBoxAdapter(
@@ -318,10 +330,9 @@ class _ArcadeHomeState extends State<ArcadeHome> {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: AC.card,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AC.gold.withValues(alpha: 0.5)),
+              shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.6))),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -355,9 +366,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    capReached
-                        ? s.t('hub.capReached')
-                        : (bonus > 0 ? s.f('hub.funTime', {'base': _base, 'bonus': bonus}) : s.f('hub.funTimeBase', {'base': _base})),
+                    capReached ? s.t('hub.capReached') : s.f('hub.funTime', {'n': _base + bonus}),
                     style: small.copyWith(color: capReached ? AC.redText : AC.text, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -389,43 +398,45 @@ class _ArcadeHomeState extends State<ArcadeHome> {
     final done = widget.missionDoneToday;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: done ? null : _startMission,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(colors: [Color(0xFF26330F), Color(0xFF141A0B)]),
-              border: Border.all(color: AC.lime.withValues(alpha: 0.7), width: 1.6),
-            ),
-            child: Row(
-              children: [
-                GameIcon(m.gameId, size: 48),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.t('mission.badge').toUpperCase(),
-                        style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800, letterSpacing: 0.6),
-                      ),
-                      Text(done ? s.t('mission.done') : s.t('mission.title'), style: h3),
-                      Text(m.title(widget.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
-                      Text(s.t('mission.rule'), style: tiny.copyWith(color: AC.lime)),
-                    ],
+      child: OpCard(
+        onTap: done ? null : _startMission,
+        edge: G.gold2,
+        edgeWidth: 1.5,
+        glow: true,
+        pad: const EdgeInsets.all(10),
+        fill: const LinearGradient(colors: [Color(0xFF2E2208), Color(0xFF121528)]),
+        child: Row(
+          children: [
+            GameIcon(m.gameId, size: 44),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.t('mission.badge').toUpperCase(),
+                    style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800, letterSpacing: 0.6),
                   ),
-                ),
-                if (done)
-                  const Icon(Icons.verified_rounded, color: AC.lime, size: 30)
-                else
-                  const Icon(Icons.play_circle_fill_rounded, color: AC.lime, size: 40),
-              ],
+                  Text(done ? s.t('mission.done') : s.t('mission.title'), style: h3),
+                  // कोष्ठक का अंग्रेज़ी अर्थ नहीं — 320 पर कटता था
+                  Text(m.title(widget.lang).replaceAll(RegExp(r'\s*\([^)]*\)'), ''), maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
+                  Text(s.t('mission.rule'), style: tiny.copyWith(color: AC.lime)),
+                ],
+              ),
             ),
-          ),
+            if (done)
+              const Icon(Icons.verified_rounded, color: AC.lime, size: 30)
+            else
+              Container(
+                width: 38,
+                height: 34,
+                decoration: const ShapeDecoration(
+                  shape: SlantBorder(slant: 7),
+                  gradient: LinearGradient(colors: G.goldGrad),
+                ),
+                child: const Icon(Icons.play_arrow_rounded, color: G.onGold, size: 24),
+              ),
+          ],
         ),
       ),
     );
@@ -433,39 +444,24 @@ class _ArcadeHomeState extends State<ArcadeHome> {
 
   Widget _filters() {
     String label(_Filter f) => s.t('f.${f.name}');
-    return SizedBox(
-      height: 54,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
+    // समीक्षा 09: खिसकने वाली पट्टी में आख़िरी chip ("Reason…") कटा दिखता था — अब सारे chip मुड़कर
+    // दो पंक्तियों में (320 पर भी), कोई कटा नहीं। विषय पहले, फिर पतली लकीर के बाद "सीखने वाले / मज़ेदार"।
+    Widget chip(_Filter f) => OpChip(
+          key: ValueKey('arcade_filter_${f.name}'),
+          label: label(f),
+          selected: _filter == f,
+          onTap: () => setState(() => _filter = f),
+        );
+    return Padding(
+      key: const ValueKey('arcade_filters'),
+      padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
+      child: Wrap(
+        spacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           for (final f in _Filter.values) ...[
-            if (f == _Filter.learning) Container(width: 1.5, height: 26, margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 9), color: AC.line),
-            Padding(
-              key: ValueKey('arcade_filter_${f.name}'),
-              padding: const EdgeInsets.only(right: 6),
-              child: Material(
-                color: _filter == f ? AC.lime : AC.card,
-                borderRadius: BorderRadius.circular(22),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
-                  onTap: () => setState(() => _filter = f),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: _filter == f ? AC.lime : AC.line),
-                    ),
-                    child: Text(
-                      label(f),
-                      style: small.copyWith(color: _filter == f ? AC.bg : AC.text, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            if (f == _Filter.learning) Container(width: 1.5, height: 26, margin: const EdgeInsets.symmetric(horizontal: 2), color: AC.line),
+            chip(f),
           ],
         ],
       ),
@@ -501,7 +497,9 @@ class _GameCard extends StatelessWidget {
     final (statusText, statusColor, statusIcon) = switch (gate.state) {
       GateState.lockedLevel => (s.f('card.unlockAt', {'level': LevelSystem.info(info.unlockLevel).name(s.lang)}), AC.muted, Icons.lock_rounded),
       GateState.needCoinsToUnlock => (s.f('card.moreCoins', {'n': gate.coinsShort}), AC.orange, Icons.savings_rounded),
-      GateState.canUnlock => (gate.unlockCost == 0 ? s.t('card.unlockFree') : s.f('card.unlockFor', {'n': gate.unlockCost}), AC.gold, Icons.lock_open_rounded),
+      // समीक्षा 08: मुफ़्त में खुलने वाला खेल = खुला (ताला / "अभी खोलें" नहीं; छूते ही खेल)
+      GateState.canUnlock when gate.unlockCost == 0 => (s.t('card.open'), AC.green, Icons.check_circle_rounded),
+      GateState.canUnlock => (s.f('card.unlockFor', {'n': gate.unlockCost}), AC.gold, Icons.lock_open_rounded),
       GateState.timeCap => (s.t('card.capShort'), AC.redText, Icons.timer_off_rounded),
       GateState.needCoinsToPlay => (s.f('card.moreCoins', {'n': gate.coinsShort}), AC.orange, Icons.savings_rounded),
       GateState.playable => (s.t('card.open'), AC.green, Icons.check_circle_rounded),
@@ -510,107 +508,101 @@ class _GameCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: s.t('g.${info.id}'),
-      child: Material(
-        color: AC.card,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: locked ? AC.line : c.withValues(alpha: 0.55), width: 1.4),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: OpCard(
+        onTap: onTap,
+        edge: locked ? AC.line : c.withValues(alpha: 0.6),
+        pad: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    GameIcon(info.id, size: 62, locked: gate.state == GateState.lockedLevel),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                GameIcon(info.id, size: 54, locked: gate.state == GateState.lockedLevel),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.t('g.${info.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
+                      const SizedBox(height: 3),
+                      Wrap(
+                        spacing: 5,
+                        runSpacing: 4,
                         children: [
-                          Text(s.t('g.${info.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
-                          const SizedBox(height: 3),
-                          Wrap(
-                            spacing: 5,
-                            runSpacing: 4,
-                            children: [
-                              Chip2(subj, color: c),
-                              Chip2(
-                                s.t(info.isLearning ? 'kind.learning' : 'kind.fun'),
-                                color: info.isLearning ? AC.green : AC.orange,
-                                icon: info.isLearning ? Icons.school_rounded : Icons.sports_esports_rounded,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            s.t('gd.${info.id}'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tiny.copyWith(color: AC.muted),
+                          Chip2(subj, color: c),
+                          Chip2(
+                            s.t(info.isLearning ? 'kind.learning' : 'kind.fun'),
+                            color: info.isLearning ? AC.green : AC.orange,
+                            icon: info.isLearning ? Icons.school_rounded : Icons.sports_esports_rounded,
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(statusIcon, size: 16, color: statusColor),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        statusText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: small.copyWith(color: statusColor, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
-                    Flexible(
-                      child: Text(
-                        energyText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const Spacer(),
-                    if (info.isLearning && stars > 0) ...[
-                      const Icon(Icons.star_rounded, size: 16, color: AC.gold),
-                      Text('$stars', style: numStyle(13, color: AC.gold)),
-                    ] else if (best > 0)
+                      const SizedBox(height: 5),
                       Text(
-                        s.f('card.best', {'n': best}),
-                        style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w700),
+                        s.t('gd.${info.id}'),
+                        // समीक्षा 09: English 320 पर "learn → prac…" कटता था — 3 पंक्ति
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: tiny.copyWith(color: AC.muted),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-                if (info.isLearning)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.timer_outlined, size: 14, color: AC.green),
-                        const SizedBox(width: 4),
-                        Text(
-                          s.t('card.study'),
-                          style: tiny.copyWith(color: AC.green, fontWeight: FontWeight.w700),
-                        ),
-                      ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(statusIcon, size: 16, color: statusColor),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    statusText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: small.copyWith(color: statusColor, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                // ताले वाले खेल पर "मुफ़्त" नहीं — "सिल्वर पर खुलेगा · मुफ़्त" उलझाता था (समीक्षा 06)
+                if (gate.state != GateState.lockedLevel) ...[
+                  const SizedBox(width: 8),
+                  const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
+                  Flexible(
+                    child: Text(
+                      energyText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w700),
                     ),
+                  ),
+                ],
+                const Spacer(),
+                if (info.isLearning && stars > 0) ...[
+                  const Icon(Icons.star_rounded, size: 16, color: AC.gold),
+                  Text('$stars', style: numStyle(13, color: AC.gold)),
+                ] else if (best > 0)
+                  Text(
+                    s.f('card.best', {'n': best}),
+                    style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w700),
                   ),
               ],
             ),
-          ),
+            if (info.isLearning)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.timer_outlined, size: 14, color: AC.green),
+                    const SizedBox(width: 4),
+                    Text(
+                      s.t('card.study'),
+                      style: tiny.copyWith(color: AC.green, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -654,7 +646,7 @@ Future<void> showArcadeNeedFallback(
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: AC.card,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    shape: const Border(top: BorderSide(color: G.gold2, width: 1.5)),
     builder: (ctx) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),

@@ -278,6 +278,73 @@ class StreakBanner extends StatelessWidget {
   }
 }
 
+/// v0.3.9 (निदेशक, mockup ⑤): 5/10 लगातार सही का बड़ा बैनर — तिरछी नारंगी/सुनहरी पट्टी "🔥 5 STREAK!", नीचे सुनहरी
+/// पंक्ति "शाबाश! लगातार 5 सही · बोनस +10 ₵"। [big] (10) = बैंगनी-गुलाबी किनारा, बड़ा। एक बार उछलकर आता है (event, loop नहीं)।
+class BigStreakBanner extends StatelessWidget {
+  const BigStreakBanner({super.key, required this.title, required this.sub, this.big = false, this.still = false});
+  final String title;
+  final String sub;
+  final bool big;
+  final bool still;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    final card = Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.skewX(-0.18),
+      child: Container(
+        constraints: BoxConstraints(maxWidth: w * 0.86),
+        padding: EdgeInsets.symmetric(horizontal: big ? 22 : 18, vertical: big ? 10 : 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          gradient: LinearGradient(
+            colors: big ? const [Color(0xFF8B5CF6), Color(0xFFEC4899), Color(0xFFF5C451)] : const [Color(0xFFFF7A18), Color(0xFFFFB020), Color(0xFFFFE08A)],
+          ),
+          border: Border.all(color: big ? const Color(0xFFFFE08A) : const Color(0xFFFFF1C2), width: 1.6),
+          boxShadow: [BoxShadow(color: (big ? AC.pink : AC.orange).withValues(alpha: 0.55), blurRadius: 22, spreadRadius: 1)],
+        ),
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.skewX(0.18),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              maxLines: 1,
+              style: numStyle(big ? 34 : 28, color: Colors.white, weight: FontWeight.w900).copyWith(
+                fontStyle: FontStyle.italic,
+                shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 2), blurRadius: 4)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final col = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        card,
+        const SizedBox(height: 8),
+        Container(
+          constraints: BoxConstraints(maxWidth: w * 0.92),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: const Color(0xE6141821), borderRadius: BorderRadius.circular(8)),
+          child: Text(sub, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(fontSize: 14.5, color: AC.gold, height: 1.2)),
+        ),
+      ],
+    );
+    if (still) return col;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.elasticOut,
+      builder: (_, v, child) => Transform.scale(scale: 0.4 + 0.6 * v, child: Opacity(opacity: v.clamp(0.0, 1.0), child: child)),
+      child: col,
+    );
+  }
+}
+
 /// A draining ring timer with the seconds left in the middle.
 class TimerRing extends StatelessWidget {
   const TimerRing({super.key, required this.fraction, required this.secondsLeft, this.size = 46});

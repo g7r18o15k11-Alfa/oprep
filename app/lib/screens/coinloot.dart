@@ -151,7 +151,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
           Expanded(
             child: PrimaryButton(
               key: const ValueKey('lt_create'),
-              label: s.t('lt_create'),
+              label: s.t('lt_create_btn'),
               icon: Icons.add_rounded,
               compact: true,
               onPressed: () async {
@@ -161,7 +161,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(child: PrimaryButton(label: s.t('lt_join'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: () => _join())),
+          Expanded(child: PrimaryButton(label: s.t('lt_join_btn'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: () => _join())),
         ]),
         if (live.isNotEmpty) ...[
           SectionTitle(s.t('lt_active')),
@@ -222,11 +222,11 @@ class CoinLootScreenState extends State<CoinLootScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final k in ['lt_rule_1', 'lt_rule_2', 'lt_rule_3', 'lt_rule_4', 'lt_rule_5', 'lt_rule_6'])
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 5),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.check_circle_rounded, size: 16, color: C.ol)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14.5, height: 1.45))),
+                  const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.check_circle_rounded, size: 15, color: C.ol)),
+                  const SizedBox(width: 7),
+                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.35))),
                 ]),
               ),
             Text(s.t('lt_never_money'), style: const TextStyle(fontSize: 13, color: C.greenText, height: 1.4, fontWeight: FontWeight.w700)),
@@ -405,17 +405,25 @@ class CreateLootScreenState extends State<CreateLootScreen> {
             Expanded(child: Text(s.f('s7_lt_pot_line', {'p': pot, 's': share}), style: ts(14, w: FontWeight.w700, h: 1.3))),
           ]),
         ),
-        if (!canPay) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.f('lt_need_coins', {'e': entry}), style: const TextStyle(color: C.redText))),
       ]),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-          child: PrimaryBtn(
-            s.f('lt_create_go', {'e': entry}),
-            key: const ValueKey('lt_create_go'),
-            icon: Icons.bolt_rounded,
-            onPressed: busy || !canPay ? null : _go,
-          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // समीक्षा 08: बटन बंद हो तो उसके ठीक ऊपर छोटा कारण (नीचे तक खिसकाए बिना दिखे)
+            if (!canPay)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(s.f('lt_need_short', {'e': entry, 'b': st.coins.balance}),
+                    key: const ValueKey('lt_create_why'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.muted, h: 1.25)),
+              ),
+            PrimaryBtn(
+              s.f('lt_create_go', {'e': entry}),
+              key: const ValueKey('lt_create_go'),
+              icon: Icons.bolt_rounded,
+              onPressed: busy || !canPay ? null : _go,
+            ),
+          ]),
         ),
       ),
     );

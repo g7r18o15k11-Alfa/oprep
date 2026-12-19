@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../content/models.dart';
 import '../engine/qfilter.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/topic_picker.dart' show openStudyKind;
+import 'shell.dart' show HomeShellState;
 import 'launchers.dart';
 import 'placement.dart';
 import 'test_runner.dart';
@@ -38,9 +41,11 @@ Future<void> startFiltered(
   bool mistakes = false,
   int n = Launch.practicePool,
   QFilter? initial,
+  String? pageTitle,
 }) async {
   final st = AppScope.read(context);
-  final f = await showQFilterSheet(context, exam: exam, counts: counts, initial: initial);
+  // ग़लती-डायरी: sheet के ऊपर लाल शीर्षक — पता रहे कि ये अपनी ग़लतियाँ हैं (पहले सिर्फ़ आम "कैसे प्रश्न चाहिए?")
+  final f = await showQFilterSheet(context, exam: exam, counts: counts, initial: initial, heading: mistakes ? title : null);
   if (f == null || !context.mounted) return;
   // v0.3.7: उपलब्ध (इसी स्तर/प्रकार के) प्रश्न तक ही लाएँ — कितने करने हैं, यह खेल के शुरू-पन्ने पर (पहले से 10)
   final avail = countFor(await counts, types: f.types, level: f.level);
@@ -49,14 +54,16 @@ Future<void> startFiltered(
   await startTest(
       context,
       () => Launch.filtered(st, exam,
-          kind: kind, title: title, filter: f, subject: subject, topics: topics, chapter: chapter, ref: ref, pyqOnly: pyqOnly, mistakes: mistakes, n: pool));
+          kind: kind, title: title, filter: f, subject: subject, topics: topics, chapter: chapter, ref: ref, pyqOnly: pyqOnly, mistakes: mistakes, n: pool)
+          .then((sp) => pageTitle == null ? sp : sp?.withStart(pageTitle: pageTitle)));
 }
 
 /// ग़लती-डायरी: आज दोहराने वाले प्रश्न (गिनती उन्हीं से)
 Future<void> startMistakes(BuildContext context, String exam) async {
   final st = AppScope.read(context);
   if (st.progress.openMistakes(exam).isEmpty) {
-    toast(context, st.s.t('no_questions'));
+    // पहले सिर्फ़ "प्रश्न नहीं मिले" का toast — टूटा हुआ लगता था। अब साफ़ खाली-पन्ना + "MCQ खेलें"।
+    await showMistakesEmpty(context);
     return;
   }
   await startFiltered(context,
@@ -65,20 +72,66 @@ Future<void> startMistakes(BuildContext context, String exam) async {
       kind: 'mistakes',
       title: st.s.t('mistake_review'),
       mistakes: true,
+      // समीक्षा 09: खेल-पन्ने का शीर्षक "MCQ टेस्ट" (तीसरा नाम) नहीं — "ग़लतियों का अभ्यास"
+      pageTitle: st.s.t('mk_page_title'),
       n: 30);
 }
 
-Future<QFilter?> showQFilterSheet(BuildContext context, {required String exam, required Future<TypeCounts> counts, QFilter? initial}) =>
+/// ग़लती-डायरी खाली: "अभी कोई ग़लती नहीं 🎉" + [MCQ खेलें] (पढ़ाई टैब → चुने टॉपिक का MCQ)
+Future<void> showMistakesEmpty(BuildContext context) {
+  final st = AppScope.read(context);
+  final s = st.s;
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) => SafeArea(
+      child: Padding(
+        key: const ValueKey('mistakes_empty'),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(G.green, .25), border: Border.all(color: G.green, width: 1.5)),
+              child: const Icon(Icons.verified_rounded, color: G.green, size: 36),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(s.t('mk_empty_t'), textAlign: TextAlign.center, maxLines: 2, style: ts(19, w: FontWeight.w800, h: 1.2)),
+          const SizedBox(height: 6),
+          Text(s.t('mk_empty_s'), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(14, c: C.muted, h: 1.35)),
+          const SizedBox(height: 16),
+          GameBtn(
+            key: const ValueKey('mistakes_empty_mcq'),
+            label: s.t('mk_empty_btn'),
+            icon: Icons.play_arrow_rounded,
+            onTap: () {
+              Navigator.pop(c);
+              final ctx = HomeShellState.current?.context ?? navigatorKey.currentContext ?? c;
+              openStudyKind(ctx, 2);
+            },
+          ),
+        ]),
+      ),
+    ),
+  );
+}
+
+Future<QFilter?> showQFilterSheet(BuildContext context, {required String exam, required Future<TypeCounts> counts, QFilter? initial, String? heading}) =>
     showModalBottomSheet<QFilter>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (c) => QFilterSheet(exam: exam, counts: counts, initial: initial),
+      builder: (c) => QFilterSheet(exam: exam, counts: counts, initial: initial, heading: heading),
     );
 
 class QFilterSheet extends StatefulWidget {
-  const QFilterSheet({super.key, required this.exam, required this.counts, this.initial});
+  const QFilterSheet({super.key, required this.exam, required this.counts, this.initial, this.heading});
   final String exam;
+
+  /// ऊपर लाल शीर्षक (ग़लती-डायरी); null = सिर्फ़ आम प्रश्न
+  final String? heading;
   final QFilter? initial;
   final Future<TypeCounts> counts;
   @override
@@ -114,11 +167,21 @@ class QFilterSheetState extends State<QFilterSheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .86),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
-          Text(s.t('qf_title'), style: ts(19, w: FontWeight.w800, c: C.gold)),
+          if (widget.heading != null) ...[
+            Row(children: [
+              const Icon(Icons.replay_rounded, color: G.red, size: 22),
+              const SizedBox(width: 6),
+              Expanded(child: Text(widget.heading!, key: const ValueKey('qf_heading'), maxLines: 2, style: ts(19, w: FontWeight.w800, c: G.danger1, h: 1.2))),
+            ]),
+            const SizedBox(height: 4),
+            Text(s.t('qf_title'), style: ts(14, w: FontWeight.w700, c: C.muted)),
+          ] else
+            Text(s.t('qf_title'), style: ts(19, w: FontWeight.w800, c: C.gold)),
           const SizedBox(height: 14),
+          // शीर्षक को कम-से-कम आधी जगह (English में पहले 5 पंक्ति में पिस जाता था)
           Row(children: [
             Expanded(child: Text(s.t('qf_level'), style: h3)),
-            _MyLevel(onChanged: () => setState(() {})),
+            Flexible(child: Align(alignment: Alignment.centerRight, child: _MyLevel(onChanged: () => setState(() {})))),
           ]),
           const SizedBox(height: 8),
           // "सभी (मिला-जुला)" अपनी लाइन में; आसान हरा · मध्यम पीला · कठिन लाल (REPORT §4.4 Q2, निदेशक)
@@ -138,9 +201,11 @@ class QFilterSheetState extends State<QFilterSheet> {
           const SizedBox(height: 18),
           Text(s.t('qf_types'), style: h3),
           const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          Wrap(spacing: 8, children: [
             _TypeChip(label: s.t('qt_all'), n: c == null ? null : countFor(c), selected: f.types.isEmpty, onTap: () => setState(() => f = f.copyWith(types: {}))),
+            // शून्य वाले प्रकार छिपे (समीक्षा 06: धुँधले "· 0" भीड़ बढ़ाते थे) — चुना हुआ हो तो दिखे
             for (final t in qTypes)
+              if (c == null || countFor(c, types: {t}) > 0 || f.types.contains(t))
               _TypeChip(
                 key: ValueKey('qt_$t'),
                 label: s.t('qt_$t'),
@@ -188,13 +253,13 @@ class _TypeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final empty = n == 0;
-    final chip = Opacity(
-      opacity: empty ? .4 : 1,
-      child: Choice(
-        label: n == null ? label : '$label · $n',
-        selected: selected && !empty,
-        onTap: empty ? null : onTap,
-      ),
+    // ऊपर के कठिनाई-chip जैसा तिरछा (समीक्षा 08: एक sheet में गोल + तिरछे साथ नहीं)
+    final chip = ChipX(
+      label,
+      trailing: n == null ? null : '$n',
+      selected: selected && !empty,
+      enabled: !empty,
+      onTap: empty ? null : onTap,
     );
     return empty ? Tooltip(message: s.t('qf_none_here'), triggerMode: TooltipTriggerMode.tap, child: chip) : chip;
   }
@@ -202,6 +267,7 @@ class _TypeChip extends StatelessWidget {
 
 class _MyLevel extends StatelessWidget {
   const _MyLevel({required this.onChanged});
+  static const _lvStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.2);
   final VoidCallback onChanged;
   @override
   Widget build(BuildContext context) {
@@ -213,8 +279,19 @@ class _MyLevel extends StatelessWidget {
         onChanged();
       },
       icon: Icon(levelIcon(st.level), size: 18, color: levelColor(st.level)),
-      label: Text('${st.s.t('my_level')}: ${st.s.t('lv_${st.level.name}_short')} · ${st.s.t('change')}',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+      // "· बदलें" शब्द की जगह ✎ निशान — तंग जगह (English) में भी पूरा स्तर दिखे
+      label: Row(mainAxisSize: MainAxisSize.min, children: [
+        // समीक्षा 10 (#3): 320 पर "In / termediate" शब्द के बीच टूटता था — अब "My level:" और स्तर-नाम अलग टुकड़े: जगह हो तो
+        // एक पंक्ति, न हो तो स्तर-नाम अगली पंक्ति में पूरा (बहुत तंग हो तो थोड़ा छोटा), शब्द के बीच कभी नहीं।
+        Flexible(
+          child: Wrap(spacing: 4, children: [
+            Text('${st.s.t('my_level')}:', maxLines: 1, overflow: TextOverflow.ellipsis, style: _lvStyle),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(st.s.t('lv_${st.level.name}_short'), maxLines: 1, style: _lvStyle)),
+          ]),
+        ),
+        const SizedBox(width: 4),
+        Icon(Icons.edit_rounded, size: 14, semanticLabel: st.s.t('change')),
+      ]),
     );
   }
 }

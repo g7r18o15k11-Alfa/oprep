@@ -1,11 +1,17 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import '../content/models.dart';
+import '../core/app_state.dart';
+import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
+import '../master/master_models.dart' show NoteRef;
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
+import '../widgets/paged_reader.dart';
 import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
 import '../widgets/topic_picker.dart';
@@ -27,7 +33,91 @@ class NotesScreen extends StatefulWidget {
 
 class NotesScreenState extends State<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
-  final _scroll = ScrollController();
+  late final Future<String?> _alfa = _note.then((n) => n?.md);
+
+  /// v0.4 (निदेशक): उसी टॉपिक के NCERT मास्टर-नोट्स — build.py ने पुराने पैक-टॉपिक का ALFA नोट
+  /// ('alfa-<परीक्षा>-<टॉपिक>') जिन मास्टर-टॉपिकों से जोड़ा, उन्हीं के 'ncert' स्लॉट। null = अभी पता नहीं।
+  List<NoteRef>? ncertRefs;
+  Future<String?>? _ncert;
+
+  /// इस बार दिख रहा स्रोत: 'alfa' | 'ncert'
+  String get source {
+    final st = AppScope.read(context);
+    final alfaOk = widget.topic.notes;
+    final ncertOk = (ncertRefs ?? const []).isNotEmpty;
+    if (st.noteSource == 'ncert' && (ncertOk || ncertRefs == null)) return 'ncert';
+    if (alfaOk) return 'alfa';
+    return 'ncert';
+  }
+
+  Future<void> _findNcert() async {
+    final st = AppScope.read(context);
+    final refs = <NoteRef>[];
+    try {
+      final tree = await st.master.tree();
+      final id = 'alfa-${widget.exam}-${widget.topic.id}';
+      for (final sj in tree.subjects) {
+        for (final c in sj.chapters) {
+          for (final tp in c.topics) {
+            if (!tp.notes.any((n) => n.kind == 'alfa' && n.id == id)) continue;
+            for (final n in tp.notes) {
+              if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    if (mounted) setState(() => ncertRefs = refs);
+  }
+
+  /// NCERT पाठ (कई मास्टर-टॉपिक हों तो क्रम से जुड़े); अंग्रेज़ी चुनी हो और प्रति हो तो वही
+  Future<String?> _loadNcert() async {
+    final st = AppScope.read(context);
+    final en = st.lang == 'en';
+    final parts = <String>[];
+    try {
+      for (final r in ncertRefs ?? const <NoteRef>[]) {
+        final n = await st.master.note(r);
+        final md = en && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn! : n.md;
+        parts.add(md.trim());
+      }
+    } catch (_) {
+      // बिना इंटरनेट/सर्वर न मिले — पन्ने पर "फिर कोशिश" + ALFA का रास्ता (कभी ख़ाली नहीं)
+      return null;
+    }
+    ncertEn = en && parts.isNotEmpty;
+    return parts.isEmpty ? null : parts.join('\n\n');
+  }
+
+  /// NCERT अंग्रेज़ी प्रति दिख रही है? (तब "नोट्स हिंदी में" टैग नहीं)
+  bool ncertEn = false;
+
+  void pickSource(String v) {
+    final st = AppScope.read(context);
+    final s = st.s;
+    if (v == 'ncert' && ncertRefs != null && ncertRefs!.isEmpty) {
+      toast(context, s.t('ns_no_ncert'));
+      return;
+    }
+    if (v == 'alfa' && !widget.topic.notes) {
+      toast(context, s.t('ns_no_alfa'));
+      return;
+    }
+    if (v == 'ncert' && _ncert == null) _ncert = _loadNcert();
+    final before = source;
+    st.setNoteSource(v);
+    if (source != before) {
+      setState(() {
+        words = 0;
+        scrolled = 0;
+      });
+    }
+  }
+  /// किताब जैसे पन्ने (निदेशक, 19 दिसं)
+  final reader = GlobalKey<PagedReaderState>();
+
+  /// पढ़ने की जगह याद (टॉपिक+स्रोत → 0..1)
+  static const posKey = 'oprep_read_pos_v1';
   Timer? _timer;
 
   /// असली पढ़ाई के सेकंड (StudyTracker गिन रहा हो तभी — 3 मिनट idle घटकर)
@@ -41,7 +131,7 @@ class NotesScreenState extends State<NotesScreen> {
     super.initState();
     final st = AppScope.read(context);
     done = st.progress.readOn(st.today).contains('${widget.exam}|${widget.topic.id}');
-    _scroll.addListener(_onScroll);
+    _findNcert();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (AppScope.read(context).tracker.counting) activeSec++;
@@ -52,18 +142,29 @@ class NotesScreenState extends State<NotesScreen> {
     });
   }
 
-  void _onScroll() {
-    if (!_scroll.hasClients) return;
-    final p = _scroll.position;
-    final v = p.maxScrollExtent <= 0 ? 1.0 : (p.pixels / p.maxScrollExtent).clamp(0, 1).toDouble();
-    if ((v - scrolled).abs() > .01 || v == 1) setState(() => scrolled = v);
+  String get _posId => '${widget.exam}|${widget.topic.id}|$source';
+
+  double _savedPos() {
+    final m = AppScope.read(context).store.read(posKey);
+    final v = m?[_posId];
+    return v is num ? v.toDouble().clamp(0.0, 1.0) : 0.0;
+  }
+
+  /// पन्ना बदला: प्रगति = पन्ना / (कुल − 1); आख़िरी पन्ना = 100%
+  void onPage(int p, int n) {
+    if (!mounted) return;
+    final v = n <= 1 ? 1.0 : p / (n - 1);
+    if ((v - scrolled).abs() > .001) setState(() => scrolled = v);
+    final store = AppScope.read(context).store;
+    final m = Map<String, dynamic>.of(store.read(posKey) ?? const {});
+    m[_posId] = v >= .999 ? 0 : double.parse(v.toStringAsFixed(3)); // पूरा पढ़ा = अगली बार शुरू से
+    store.write(posKey, m);
     check();
   }
 
   /// पूरा-पढ़ा नियम जाँचें; पूरा होते ही एक बार इनाम
   void check() {
     if (done || words == 0) return;
-    if (_scroll.hasClients && _scroll.position.maxScrollExtent <= 0) scrolled = 1;
     if (!notesComplete(scrolled: scrolled, activeSeconds: activeSec, words: words)) return;
     complete();
   }
@@ -87,76 +188,531 @@ class NotesScreenState extends State<NotesScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _scroll.dispose();
     super.dispose();
   }
+
+  /// "62% हो गया · बस ~4 मिनट बाकी 💪" — स्क्रॉल और नोट्स की लंबाई से (~180 हिंदी शब्द/मिनट)
+  String encouragement(S s) {
+    final pct = (scrolled * 100).round().clamp(0, 100);
+    if (done || pct >= 98) return s.t('rd_left_done');
+    final left = (words * (1 - scrolled) / readWpm).ceil();
+    if (pct < 2) return s.f('rd_left_start', {'m': left < 1 ? 1 : left});
+    if (left <= 1) return s.f('rd_left_almost', {'p': pct});
+    return s.f('rd_left', {'p': pct, 'm': left});
+  }
+
+  /// नीचे की पन्ना-पट्टी के लिए छोटा रूप: "~9 मिनट" / पूरा होने पर "✓ पूरा"
+  String minutesShort(S s) {
+    if (words == 0) return '';
+    final pct = ((done ? 1 : scrolled) * 100).round();
+    if (done || pct >= 98) return s.t('rd_min_done');
+    final left = (words * (1 - scrolled) / readWpm).ceil();
+    return s.f('rd_min_short', {'m': left < 1 ? 1 : left});
+  }
+
+  /// हिंदी पढ़ने की औसत रफ़्तार (शब्द/मिनट) — हौसला-पट्टी के लिए
+  static const readWpm = 180;
 
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
     final t = widget.topic;
+    final theme = st.readTheme;
+    final src = source;
     return Scaffold(
-      // v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी पट्टी — "स्टडी नोट्स" (टॉपिक का नाम नीचे की टॉपिक-पट्टी में) + A− / A+
-      appBar: GoldTitleBar(title: s.t('t8_notes_title'), key: const ValueKey('notes_gold_bar'), actions: const [VoiceReplayButton('notes', intro: true, size: 34, onGold: true), ReadSizeButtons()]),
-      body: StudyZone(
-        kind: 'notes',
-        topic: '${widget.exam}|${t.id}',
-        child: Column(children: [
-          TopicReaderHeader(exam: widget.exam, topic: t, tab: 0),
-          LinearProgressIndicator(value: scrolled, minHeight: 3, backgroundColor: C.line, color: C.notes),
+      backgroundColor: theme == ReadTheme.amoled ? Colors.black : G.bg,
+      body: Stack(children: [
+        Column(children: [
+          // चरण A (मॉकअप ④): ऊपर की जगह ~1/6 — एक पंक्ति: ← · घड़ी · फ़ॉन्ट ▾ · A− · A+ · 🎨 · ☀
+          ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: theme == ReadTheme.amoled),
           Expanded(
-            child: FutureBuilder<Note?>(
-              future: _note,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) return const Loading();
-                final note = snap.data;
-                if (note == null) return Padding(padding: const EdgeInsets.all(20), child: EmptyState(illo: 'notes', text: s.t('notes_not_yet')));
-                if (words == 0) {
-                  words = wordCount(note.md);
-                  WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? check() : null);
-                }
-                var blocks = parseMarkdown(note.md);
-                // नोट्स का अपना शीर्षक (H1) — ऊपर सुनहरा टॉपिक-नाम उसकी जगह
-                if (blocks.isNotEmpty && blocks.first is MdHeading && (blocks.first as MdHeading).level == 1) blocks = blocks.sublist(1);
-                final header = <Widget>[
-                  Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Tag(s.t('alfa_notes'), color: C.notes, bg: C.tint(C.notes, .18), icon: Icons.verified_rounded),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.schedule_rounded, size: 14, color: C.muted),
-                      const SizedBox(width: 3),
-                      Text(s.f('pk_about_min', {'m': readMinutes(words)}), style: ts(12.5, c: C.muted)),
-                    ]),
-                    if (st.lang == 'en') Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
-                  ]),
-                  if (t.chapter.subject.id == 'current_affairs') ...[
-                    const SizedBox(height: 10),
-                    EmptyNote(s.t('ca_note'), icon: Icons.update_rounded),
-                  ],
-                  const SizedBox(height: 6),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Padding(padding: EdgeInsets.only(top: 4), child: HudBracket(height: 24)),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text(t.name(st.lang), style: ts(23, w: FontWeight.w800, c: C.gold, h: 1.25))),
-                  ]),
-                ];
-                final all = [
-                  ...header,
-                  ...blocks.map((b) => MdBlockView(b, tableHint: s.t('table_swipe'))),
-                  _EndCard(state: this),
-                ];
-                return MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.readScale)),
-                  child: ListView.builder(
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                    itemCount: all.length,
-                    itemBuilder: (_, i) => all[i],
+            child: StudyZone(
+              kind: 'notes',
+              topic: '${widget.exam}|${t.id}',
+              child: Column(children: [
+                TopicReaderHeader(exam: widget.exam, topic: t, tab: 0),
+                NoteSourceToggle(
+                  value: source,
+                  alfaOk: t.notes,
+                  ncertOk: ncertRefs?.isNotEmpty,
+                  onPick: pickSource,
+                  trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
+                ),
+                // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
+                _Encourage(value: done ? 1 : scrolled),
+                Expanded(
+                  child: ReaderSurface(
+                    child: FutureBuilder<String?>(
+                      key: ValueKey('notes_body_$src'),
+                      future: src == 'ncert' ? (ncertRefs == null ? null : (_ncert ??= _loadNcert())) : _alfa,
+                      builder: (context, snap) {
+                        if (src == 'ncert' && ncertRefs == null) return const Loading();
+                        if (snap.connectionState != ConnectionState.done) return const Loading();
+                        final md = snap.data;
+                        if (md == null || snap.hasError) {
+                          // कभी ख़ाली पन्ना नहीं: दूसरे स्रोत का रास्ता
+                          final other = src == 'ncert' ? t.notes : (ncertRefs ?? const []).isNotEmpty;
+                          return Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              EmptyState(illo: 'notes', text: s.t(src == 'ncert' ? 'ns_offline' : 'notes_not_yet')),
+                              if (src == 'ncert')
+                                TonalBtn(s.t('ns_retry'), key: const ValueKey('ns_retry'), color: C.notes, icon: Icons.refresh_rounded, onPressed: () => setState(() => _ncert = _loadNcert())),
+                              if (other)
+                                TonalBtn(s.t(src == 'ncert' ? 'ns_alfa' : 'ns_ncert'), color: src == 'ncert' ? C.gold : C.notes, icon: Icons.swap_horiz_rounded,
+                                    onPressed: () => pickSource(src == 'ncert' ? 'alfa' : 'ncert')),
+                            ]),
+                          );
+                        }
+                        if (words == 0) {
+                          words = wordCount(md);
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (!mounted) return;
+                            setState(() {});
+                            check();
+                          });
+                        }
+                        var blocks = parseMarkdown(md);
+                        // नोट्स का अपना शीर्षक (H1) — ऊपर सुनहरा टॉपिक-नाम उसकी जगह
+                        if (blocks.isNotEmpty && blocks.first is MdHeading && (blocks.first as MdHeading).level == 1) blocks = blocks.sublist(1);
+                        // उसके ठीक नीचे वाली तिरछी अंग्रेज़ी उप-पंक्ति ("*Blood & Heart*") भी — नाम ऊपर की पट्टी में है, और हिंदी में अंग्रेज़ी उप-शीर्षक नहीं
+                        if (blocks.isNotEmpty && blocks.first is MdPara && RegExp(r'^\*[^*]+\*$').hasMatch((blocks.first as MdPara).text.trim())) blocks = blocks.sublist(1);
+                        // समीक्षा 06 (#2): ऊपर की जगह कम — टॉपिक-नाम ऊपर की पट्टी में और स्रोत ALFA/NCERT बटन में पहले से है,
+                        // "~10 मिनट" हौसला-पट्टी में; इसलिए पन्ने में इन्हें दोहराया नहीं जाता। बचा केवल ज़रूरी सूचना-डिब्बा।
+                        final header = <Widget>[
+                          if (st.lang == 'en' && !(src == 'ncert' && ncertEn))
+                            Align(alignment: Alignment.centerLeft, child: Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded)),
+                          if (t.chapter.subject.id == 'current_affairs') ...[
+                            const SizedBox(height: 6),
+                            EmptyNote(s.t('ca_note'), icon: Icons.update_rounded),
+                          ],
+                        ];
+                        // अनुच्छेदों के डिब्बे नहीं — बड़े हिस्सों (शीर्षक) के बीच पतली सुनहरी रेखा; "याद रखें" जैसे बक्से वैसे ही।
+                        // पन्नों में: रेखा अपने शीर्षक के साथ एक ही हिस्सा, और शीर्षक पन्ने के आख़िर में अकेला नहीं छूटता।
+                        final items = <Widget>[if (header.isNotEmpty) Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
+                        final keep = <int>{};
+                        final split = <int, ReaderSplittable>{};
+                        for (final (i, b) in blocks.indexed) {
+                          final view = MdBlockView(b, tableHint: s.t('table_swipe'));
+                          if (b is MdPara && RegExp(r'^\*\*[^*]+\*\*:?$').hasMatch(b.text.trim())) {
+                            // समीक्षा 08: केवल-बोल्ड पंक्ति ("**परीक्षा की नज़र से**") भी शीर्षक है — पन्ने के आख़िर में अकेली नहीं
+                            keep.add(items.length);
+                            items.add(view);
+                          } else if (b is MdTable && b.rows.length >= 3) {
+                            // बड़ी तालिका पन्ने की सीमा पर पंक्तियों में टूटे; शीर्ष-पंक्ति दोनों टुकड़ों में
+                            final head = b.rows.first, body = b.rows.sublist(1);
+                            split[items.length] = WidgetSplit(
+                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: s.t('table_swipe')));
+                            items.add(view);
+                          } else if (b is MdBullet && ParaSplit.ok(b.text)) {
+                            split[items.length] = ParaSplit.bullet(b);
+                            items.add(view);
+                          } else if (b is MdPara && ParaSplit.ok(b.text)) {
+                            split[items.length] = ParaSplit(b.text);
+                            items.add(view);
+                          } else if (b is MdHeading) {
+                            keep.add(items.length);
+                            items.add(i > 0 && b.level <= 2
+                                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                                    const GoldDivider(margin: EdgeInsets.fromLTRB(8, 14, 8, 0)),
+                                    view,
+                                  ])
+                                : view);
+                          } else {
+                            items.add(view);
+                          }
+                        }
+                        items.add(_EndCard(state: this));
+                        return MediaQuery(
+                          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.readScale)),
+                          child: DefaultTextStyle.merge(
+                            style: TextStyle(fontFamily: st.readFont),
+                            child: PagedReader(
+                              key: reader,
+                              items: items,
+                              keepWithNext: keep,
+                              splittable: split,
+                              keepWithPrevious: {items.length - 1},
+                              layoutKey: '$src|${st.readScale}|${st.readFont}|${md.length}|${st.lang}|$done',
+                              initialFraction: _savedPos(),
+                              onPage: onPage,
+                              prevLabel: s.t('rd_prev'),
+                              nextLabel: s.t('rd_next'),
+                              centerSub: minutesShort(s),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                );
-              },
+                ),
+              ]),
             ),
           ),
+        ]),
+        // ☀ रोशनी: ऐप के अंदर की काली परत (फ़ोन की अनुमति नहीं चाहिए); छूना पार जाता है
+        if (st.readDim > 0)
+          Positioned.fill(
+            child: IgnorePointer(child: ColoredBox(key: const ValueKey('reader_dim'), color: Colors.black.withValues(alpha: st.readDim))),
+          ),
+      ]),
+    );
+  }
+}
+
+/// हौसला-पट्टी (समीक्षा 08): केवल 3dp की रंगीन प्रगति-रेखा (लाल→…→आसमानी), पढ़ाई के ऊपर कोई पंक्ति नहीं।
+class _Encourage extends StatelessWidget {
+  const _Encourage({required this.value});
+  final double value;
+  @override
+  Widget build(BuildContext context) {
+    final v = value.clamp(0, 1).toDouble();
+    return Padding(
+      key: const ValueKey('reader_encourage'),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+      child: Container(
+        height: 3,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(2)),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: v,
+          heightFactor: 1, // बिना इसके भराव की ऊँचाई 0 हो जाती थी
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: ProgressHue.gradient(v)),
+              borderRadius: BorderRadius.circular(2),
+              boxShadow: [BoxShadow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 4)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// पाठ की सतह: थीम के रंग (गहरा · AMOLED काला · सेपिया · हल्का)। markdown के रंग गहरे-थीम के लिए बने हैं, इसलिए
+/// हल्के/सेपिया में पूरी सतह पर "उलटा + रंग वापस घुमाओ" (invert + hue 180°) फ़िल्टर — रंग अपने अर्थ में रहते हैं,
+/// सफ़ेद पृष्ठ पर गहरे अक्षर; सेपिया में ऊपर से गर्म रंगत।
+class ReaderSurface extends StatelessWidget {
+  const ReaderSurface({super.key, required this.child});
+  final Widget child;
+
+  static List<double> _flip(double r, double g, double b) => [
+        .574 * r, -1.43 * r, -.144 * r, 0, 255 * r,
+        -.426 * g, -.43 * g, -.144 * g, 0, 255 * g,
+        -.426 * b, -1.43 * b, .856 * b, 0, 255 * b,
+        0, 0, 0, 1, 0,
+      ];
+
+  /// सेपिया/हल्का के लिए फ़िल्टर-मैट्रिक्स (null = कोई फ़िल्टर नहीं)
+  static List<double>? matrixFor(ReadTheme t) => switch (t) {
+        ReadTheme.light => _flip(1, 1, 1),
+        ReadTheme.sepia => _flip(1, .93, .79),
+        _ => null,
+      };
+
+  /// सतह का रंग (फ़िल्टर से पहले)। गहरे रंगों में सिर्फ़ पृष्ठभूमि बदलती है, अक्षर वही सफ़ेद/रंगीन।
+  static Color bgFor(ReadTheme t) => switch (t) {
+        ReadTheme.amoled => Colors.black,
+        ReadTheme.dark => const Color(0xFF0C1020),
+        ReadTheme.slate => const Color(0xFF1C2026),
+        ReadTheme.green => const Color(0xFF0C1A15),
+        // उलटने पर लगभग सफ़ेद/सेपिया
+        ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10),
+      };
+
+  /// 🎨 पत्रक के नमूने का रंग (जैसा पन्ना दिखेगा)
+  static Color swatchFor(ReadTheme t) => switch (t) {
+        ReadTheme.sepia => const Color(0xFFF1E0BC),
+        ReadTheme.light => const Color(0xFFF2F2F2),
+        _ => bgFor(t),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppScope.of(context).readTheme;
+    final bg = bgFor(t);
+    final m = matrixFor(t);
+    Widget w = ColoredBox(key: ValueKey('reader_surface_${t.name}'), color: bg, child: child);
+    if (m != null) w = ColorFiltered(colorFilter: ColorFilter.matrix(m), child: w);
+    return w;
+  }
+}
+
+/// पाठक की ऊपर की एक पंक्ति: ← · असली पढ़ाई की घड़ी (स्टडी रूम सत्र चालू = उसका समय, नहीं तो आज की पढ़ाई) ·
+/// फ़ॉन्ट ▾ · A− · A+ · 🎨 थीम · ☀ रोशनी
+class ReaderTopBar extends StatelessWidget {
+  const ReaderTopBar({super.key, this.amoled = false});
+  final bool amoled;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    return Container(
+      decoration: BoxDecoration(
+        color: amoled ? Colors.black : G.bg,
+        border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .35))),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(children: [
+            _BarBtn(
+              key: const ValueKey('reader_back'),
+              tip: MaterialLocalizations.of(context).backButtonTooltip,
+              onTap: () => Navigator.maybePop(context),
+              child: const Icon(Icons.arrow_back_rounded, size: 18, color: Colors.white),
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Tooltip(
+                message: s.t('rd_clock'),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: StudyClock(
+                    key: const ValueKey('reader_clock'),
+                    size: 17,
+                    seconds: () => st.room.active ? st.room.studiedSec : st.tracker.todaySeconds,
+                    running: () => st.tracker.counting && !(st.room.active && st.room.paused),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            const _FontMenu(),
+            const ReadSizeButtons(compact: true),
+            _ThemeMenu(),
+            _BarBtn(
+              key: const ValueKey('reader_bright'),
+              tip: s.t('rd_bright'),
+              onTap: () => _brightSheet(context),
+              child: const Icon(Icons.wb_sunny_rounded, size: 17, color: G.gold1),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  static void _brightSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: const Color(0xFF121722),
+      barrierColor: Colors.transparent,
+      builder: (c) => SafeArea(
+        child: Builder(builder: (c) {
+          final st = AppScope.of(c);
+          final s = st.s;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(s.t('rd_bright'), style: ts(17, w: FontWeight.w800, c: G.gold1)),
+              Text(s.t('rd_bright_hint'), style: small),
+              Row(children: [
+                const Icon(Icons.brightness_low_rounded, color: G.muted),
+                Expanded(
+                  child: Slider(
+                    key: const ValueKey('reader_dim_slider'),
+                    // बायाँ = कम रोशनी (ज़्यादा परत)
+                    value: ReadTheme.maxDim - st.readDim,
+                    max: ReadTheme.maxDim,
+                    activeColor: G.gold2,
+                    onChanged: (v) => st.setReadDim(ReadTheme.maxDim - v, persist: false),
+                    onChangeEnd: (v) => st.setReadDim(ReadTheme.maxDim - v),
+                  ),
+                ),
+                const Icon(Icons.brightness_high_rounded, color: G.gold1),
+              ]),
+            ]),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// पतला तिरछा गहरा बटन (34×44 छूने की जगह)
+class _BarBtn extends StatelessWidget {
+  const _BarBtn({super.key, required this.tip, required this.onTap, required this.child});
+  final String tip;
+  final VoidCallback? onTap;
+  final Widget child;
+  static const width = 34.0;
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tip,
+        child: Semantics(
+          button: true,
+          label: tip,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: SizedBox(width: width, height: 44, child: Center(child: _barBox(child, width - 2))),
+          ),
+        ),
+      );
+}
+
+Widget _barBox(Widget child, double w) => Container(
+      width: w,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: const ShapeDecoration(
+        shape: SlantBorder(slant: 5, side: BorderSide(color: Color(0xFF3A4677), width: 1.2)),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), Color(0xFF1A2140)]),
+      ),
+      child: child,
+    );
+
+/// "Aa मुक्ता ▾" — 5 पढ़ने लायक़ देवनागरी फ़ॉन्ट (हर नाम अपने ही फ़ॉन्ट में दिखता है)
+class _FontMenu extends StatelessWidget {
+  const _FontMenu();
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    return PopupMenuButton<String>(
+      key: const ValueKey('reader_font'),
+      tooltip: s.t('rd_font'),
+      color: const Color(0xFF151A33),
+      initialValue: st.readFont,
+      onSelected: st.setReadFont,
+      itemBuilder: (_) => [
+        for (final id in ReadFont.ids)
+          PopupMenuItem<String>(
+            key: ValueKey('reader_font_$id'),
+            value: id,
+            child: Row(children: [
+              Icon(id == st.readFont ? Icons.check_rounded : null, size: 18, color: G.gold1),
+              const SizedBox(width: 6),
+              Text('${ReadFont.name(id, st.lang)} · अक्षर', style: TextStyle(fontFamily: id, fontSize: 16, color: Colors.white)),
+            ]),
+          ),
+      ],
+      child: SizedBox(
+        height: 44,
+        child: Center(
+          child: Container(
+            height: 30,
+            constraints: const BoxConstraints(maxWidth: 96),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: const ShapeDecoration(
+              shape: SlantBorder(slant: 5, side: BorderSide(color: Color(0xFF3A4677), width: 1.2)),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), Color(0xFF1A2140)]),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Aa ', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1)),
+              Flexible(
+                child: Text(ReadFont.name(st.readFont, st.lang),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: st.readFont, fontWeight: FontWeight.w700, fontSize: 11.5, color: Colors.white, height: 1.1)),
+              ),
+              const Icon(Icons.arrow_drop_down_rounded, size: 16, color: G.muted),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 🎨 पढ़ने का रंग (दौर 7, निदेशक: "गहरा काला और दूसरे") — छूते ही नीचे छोटा पत्रक: रंग के नमूने, हिंदी नाम,
+/// चुना हुआ सुनहरी किनार + ✓। 320×640 पर भी सब दिखे (3×2 जाल)।
+class _ThemeMenu extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return _BarBtn(
+      key: const ValueKey('reader_theme'),
+      tip: s.t('rd_theme'),
+      onTap: () => showReadThemeSheet(context),
+      child: const Icon(Icons.palette_rounded, size: 17, color: G.violet),
+    );
+  }
+}
+
+/// पढ़ने के रंग का पत्रक (टेस्ट/golden भी इसी से खोलते हैं)
+Future<void> showReadThemeSheet(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: const Color(0xFF121722),
+      barrierColor: Colors.black26,
+      builder: (c) => const SafeArea(child: ReadThemeSheet()),
+    );
+
+class ReadThemeSheet extends StatelessWidget {
+  const ReadThemeSheet({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    const order = ReadTheme.values; // गहरा काला पहले
+    return Padding(
+      key: const ValueKey('reader_theme_sheet'),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(s.t('rd_theme'), style: ts(17, w: FontWeight.w800, c: G.gold1)),
+        const SizedBox(height: 10),
+        for (var r = 0; r < order.length; r += 3) ...[
+          if (r > 0) const SizedBox(height: 8),
+          Row(children: [
+            for (var i = r; i < r + 3 && i < order.length; i++) ...[
+              if (i > r) const SizedBox(width: 8),
+              Expanded(child: _Swatch(theme: order[i], selected: order[i] == st.readTheme, onTap: () => st.setReadTheme(order[i]))),
+            ],
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
+/// एक रंग-नमूना: ऊपर उस रंग का तिरछा पन्ना जिसमें "अ" (उसी रंग में पाठ जैसा दिखेगा), नीचे नाम
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.theme, required this.selected, required this.onTap});
+  final ReadTheme theme;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final name = s.t('rd_th_${theme.name}');
+    final bg = ReaderSurface.swatchFor(theme);
+    final light = theme == ReadTheme.sepia || theme == ReadTheme.light;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: ValueKey('reader_theme_${theme.name}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            height: 48,
+            decoration: ShapeDecoration(
+              color: bg,
+              shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Color(0xFF3A4677), width: selected ? 2.5 : 1.2)),
+            ),
+            child: Stack(children: [
+              Center(
+                child: Text('अ',
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Color(0xFF1B1B1F) : Colors.white)),
+              ),
+              if (selected)
+                const Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: G.gold1)),
+            ]),
+          ),
+          const SizedBox(height: 4),
+          Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: ts(12.5, w: selected ? FontWeight.w800 : FontWeight.w600, c: selected ? G.gold1 : Colors.white)),
         ]),
       ),
     );
@@ -198,6 +754,86 @@ class _EndCard extends StatelessWidget {
           ],
         ]),
       ),
+    );
+  }
+}
+
+/// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
+/// चुना = चमकीला भरा (ALFA सुनहरा, NCERT हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
+class NoteSourceToggle extends StatelessWidget {
+  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing});
+  final String value;
+
+  /// पंक्ति के आख़िर में छोटा वर्ग (जैसे 🔊 आवाज़ बटन)
+  final Widget? trailing;
+  final bool alfaOk;
+
+  /// null = अभी पता नहीं (जाँच चल रही)
+  final bool? ncertOk;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    Widget seg(String id, String label, List<Color> fill, Color ink, bool ok) {
+      final on = value == id;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          label: ok ? label : '$label · ${s.t('ns_na')}',
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: ValueKey('note_src_$id'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onPick(id),
+            child: SizedBox(
+              height: 40,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: double.infinity,
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: ShapeDecoration(
+                    shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Color(0xFF3A4677), width: 1.3)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: on ? fill : const [Color(0xFF1C2342), Color(0xFF151A33)],
+                    ),
+                  ),
+                  child: Opacity(
+                    opacity: on ? 1 : (ok ? .62 : .42),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: on ? ink : Colors.white)),
+                      ),
+                      if (!ok)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
+                        ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      key: const ValueKey('note_src_toggle'),
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+      child: Row(children: [
+        seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk),
+        const SizedBox(width: 8),
+        seg('ncert', s.t('ns_ncert'), const [Color(0xFF5BE38F), G.green, G.notes], const Color(0xFF032611), ncertOk ?? true),
+        if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+      ]),
     );
   }
 }

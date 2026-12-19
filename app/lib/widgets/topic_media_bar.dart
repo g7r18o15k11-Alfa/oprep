@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../media/topic_media.dart';
 import 'common.dart';
+import 'gfx/game.dart';
 
 /// टॉपिक का ऑडियो (इसी स्क्रीन में चलता है, पहली बार डाउनलोड) + वीडियो का बटन। "सब सुनें" (फ़ोन की मशीनी आवाज़) की जगह।
 class TopicMediaBar extends StatefulWidget {
@@ -77,23 +78,31 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 8, runSpacing: 6, children: [
+        // v0.3.9 (निदेशक): दो साफ़ रंगीन बटन — 🎧 ऑडियो (फ़िरोज़ी) · ▶ वीडियो (लाल), एक पंक्ति में
+        Row(children: [
           if (e.audio != null)
-            TonalBtn(
-              _st == _St.loading ? s.t('tm_audio_loading') : (on ? s.t('tm_audio_stop') : s.t('tm_audio')),
-              key: const ValueKey('tm_audio'),
-              color: C.ol,
-              expand: false,
-              icon: on ? Icons.pause_rounded : Icons.headphones_rounded,
-              onPressed: _toggle,
+            Expanded(
+              child: GameBtn(
+                key: const ValueKey('tm_audio'),
+                label: _st == _St.loading ? s.t('tm_audio_loading') : (on ? s.t('tm_audio_stop') : '🎧 ${s.t('tm_audio_btn')}'),
+                kind: GameBtnKind.accent,
+                color: G.cyan,
+                height: 40,
+                icon: on ? Icons.pause_rounded : null,
+                onTap: _toggle,
+              ),
             ),
+          if (e.audio != null && e.video != null) const SizedBox(width: 10),
           if (e.video != null)
-            TonalBtn(s.t('tm_video'),
+            Expanded(
+              child: GameBtn(
                 key: const ValueKey('tm_video'),
-                color: C.gold,
-                expand: false,
-                icon: Icons.play_circle_rounded,
-                onPressed: () => openLink(context, _m.fileUri(e.video!).toString())),
+                label: '▶ ${s.t('tm_video_btn')}',
+                kind: GameBtnKind.danger,
+                height: 40,
+                onTap: () => openLink(context, _m.fileUri(e.video!).toString()),
+              ),
+            ),
         ]),
         if (_st != _St.idle && e.audio != null) ...[
           const SizedBox(height: 6),

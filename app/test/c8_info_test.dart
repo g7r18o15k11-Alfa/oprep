@@ -3,6 +3,7 @@
 // goldens: goldens/v38/c8/ — हिं/EN × 360/320। चलाएँ: flutter test test/c8_info_test.dart  (goldens बदलें: --update-goldens)
 import 'dart:convert';
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void phone(WidgetTester t, {double w = 360, double h = 800}) {
@@ -70,6 +72,8 @@ Future<void> _scrollTo(WidgetTester t, String key) async {
 double _top(WidgetTester t, String key) => t.getTopLeft(find.byKey(ValueKey(key), skipOffstage: false)).dy;
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -208,15 +212,17 @@ void main() {
           const fun = ['math_grid', 'math_dash', 'monster_battle'];
           expect({...learn, ...fun}, kArcadeCatalog.map((g) => g.id).toSet(), reason: 'package के सारे खेल मेनू में');
           await _scrollTo(t, 'dr_arcade');
-          has(['dr_arcade', 'dr_sub_learn', for (final g in learn) 'dr_game_$g', 'dr_game_mcq']);
+          has(['dr_arcade', 'dr_sub_learn', for (final g in learn) 'dr_game_$g']);
+          // दौर 7 (निदेशक): "प्रश्न-बारिश" पंक्ति हटी — वही MCQ "MCQ अभ्यास" में
+          expect(find.byKey(const ValueKey('dr_game_mcq'), skipOffstage: false), findsNothing);
           expect(_top(t, 'dr_sub_learn'), lessThan(_top(t, 'dr_game_math_gym')));
           await shot(t, '${lang}_${w.toInt()}_drawer_games');
           await _scrollTo(t, 'dr_shop');
           await _scrollTo(t, 'dr_game_math_grid');
-          has(['dr_sub_fun', for (final g in fun) 'dr_game_$g', 'dr_sub_friends', 'dr_challenges', 'dr_loot', 'dr_sub_coins', 'dr_hub', 'dr_shop']);
+          has(['dr_sub_fun', for (final g in fun) 'dr_game_$g', 'dr_sub_friends', 'dr_challenges', 'dr_loot', 'dr_hub', 'dr_shop']);
           expect(_top(t, 'dr_sub_fun'), lessThan(_top(t, 'dr_game_math_grid')));
           expect(_top(t, 'dr_sub_friends'), lessThan(_top(t, 'dr_challenges')));
-          expect(_top(t, 'dr_sub_coins'), lessThan(_top(t, 'dr_hub')));
+          expect(_top(t, 'dr_loot'), lessThan(_top(t, 'dr_hub')), reason: 'सिक्के अब अपने हिस्से में, खेलों के बाद');
           await shot(t, '${lang}_${w.toInt()}_drawer_games_2');
           await teardown(t);
         });

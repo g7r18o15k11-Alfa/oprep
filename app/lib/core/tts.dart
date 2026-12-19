@@ -16,8 +16,14 @@ abstract class Speaker {
   static void Function()? onSpeak;
 
   /// [lang]: 'hi' या 'en'। पूरा बोलने के बाद Future पूरा होता है (या रुकने पर)।
-  Future<SpeakResult> speak(String text, String lang);
+  /// [voice]: AI टीचर — 'm' (सर) / 'f' (मैम): फ़ोन की उस लिंग वाली hi-IN आवाज़। न मिले तो डिफ़ॉल्ट आवाज़ **नहीं**
+  /// (वह अक्सर दूसरे लिंग की होती है) — कुछ नहीं बोला जाता और [SpeakResult.noVoice] लौटता है (निदेशक का नियम)।
+  /// तब गति फ़ोन की सामान्य (0.5) रहती है, pitch कभी नहीं छेड़ते।
+  Future<SpeakResult> speak(String text, String lang, {String? voice});
   Future<void> stop();
+
+  /// AI टीचर: फ़ोन में [lang] की [gender] ('m'/'f') वाली आवाज़ है? (न हो तो टीचर की आवाज़ बंद रहती है)
+  Future<bool> hasVoice(String lang, String gender);
 
   /// अभी कौन-सा पाठ बोल रहा है (null = चुप) — 🔊 बटन का "चालू" रूप
   String? get speaking;
@@ -37,6 +43,7 @@ class TtsSpeaker implements Speaker {
   String? _speaking;
   Completer<void>? _done;
   final Map<String, bool> _avail = {};
+  final Map<String, Map<String, String>?> _voices = {};
 
   @override
   String? get speaking => _speaking;
@@ -56,7 +63,7 @@ class TtsSpeaker implements Speaker {
   }
 
   @override
-  Future<SpeakResult> speak(String text, String lang) async {
+  Future<SpeakResult> speak(String text, String lang, {String? voice}) async {
     Speaker.onSpeak?.call();
     try {
       final t = await _engine();
@@ -65,7 +72,16 @@ class TtsSpeaker implements Speaker {
       final ok = _avail[loc] ??= (await t.isLanguageAvailable(loc)) == true;
       if (!ok) return SpeakResult.noVoice;
       await t.setLanguage(loc);
-      await t.setSpeechRate(.45);
+      if (voice == null) {
+        await t.setSpeechRate(.45);
+      } else {
+        // AI टीचर: फ़ोन की सामान्य गति (flutter_tts में 0.5 = सामान्य), pitch नहीं छेड़ते
+        await t.setSpeechRate(.5);
+        final v = await _voiceFor(t, loc, voice);
+        // उस लिंग की आवाज़ नहीं — डिफ़ॉल्ट (शायद दूसरे लिंग की) से नहीं बोलते
+        if (v == null) return SpeakResult.noVoice;
+        await t.setVoice(v);
+      }
       _speaking = text;
       _done = Completer<void>();
       final r = await t.speak(speakable(text));
@@ -78,6 +94,30 @@ class TtsSpeaker implements Speaker {
     } catch (_) {
       _finish();
       return SpeakResult.failed;
+    }
+  }
+
+  /// मिली आवाज़ याद रहती है; न मिली तो हर बार फिर देखते हैं (छात्र बीच में आवाज़ डाउनलोड कर सकता है)
+  Future<Map<String, String>?> _voiceFor(FlutterTts t, String loc, String gender) async {
+    final key = '$loc|$gender';
+    final known = _voices[key];
+    if (known != null) return known;
+    try {
+      return _voices[key] = pickVoice(await t.getVoices, loc, gender);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> hasVoice(String lang, String gender) async {
+    try {
+      final t = await _engine();
+      final loc = _locale(lang);
+      final ok = _avail[loc] ??= (await t.isLanguageAvailable(loc)) == true;
+      return ok && await _voiceFor(t, loc, gender) != null;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -94,6 +134,51 @@ class TtsSpeaker implements Speaker {
       d.complete();
     }
   }
+}
+
+/// फ़ोन की आवाज़ों में से [locale] की [gender] ('m'/'f') वाली — नाम/लिंग के संकेत से; न मिले तो null (तब टीचर चुप)।
+/// Google: hi-in-x-hia/hic = महिला, hid/hie = पुरुष; Samsung: SMTf / SMTm; iOS: Lekha (महिला)।
+Map<String, String>? pickVoice(Object? voices, String locale, String gender) {
+  if (voices is! List) return null;
+  final lang = locale.toLowerCase().split(RegExp('[-_]')).first;
+  String? g(Map v) {
+    final gg = '${v['gender'] ?? ''}'.toLowerCase();
+    if (gg.startsWith('f')) return 'f';
+    if (gg.startsWith('m')) return 'm';
+    final n = '${v['name'] ?? ''}'.toLowerCase();
+    if (n.contains('female') || n.contains('woman')) return 'f';
+    if (RegExp(r'(^|[^a-z])male').hasMatch(n)) return 'm';
+    final gm = RegExp(r'x-hi([a-z])').firstMatch(n);
+    if (gm != null) {
+      final c = gm.group(1)!;
+      if (c == 'a' || c == 'c') return 'f';
+      if (c == 'd' || c == 'e') return 'm';
+    }
+    final sm = RegExp(r'smt([fm])').firstMatch(n);
+    if (sm != null) return sm.group(1);
+    if (RegExp('lekha|kiyara|swara|ananya|aditi|kajal|heera|kalpana').hasMatch(n)) return 'f';
+    if (RegExp('rishi|madhur|hemant|prabhat|aarav|ravi').hasMatch(n)) return 'm';
+    return null;
+  }
+
+  Map<String, String>? best;
+  var bestScore = -1;
+  for (final v in voices) {
+    if (v is! Map) continue;
+    final loc = '${v['locale'] ?? ''}'.toLowerCase();
+    if (!loc.startsWith(lang)) continue;
+    if (g(v) != gender) continue;
+    final n = '${v['name'] ?? ''}'.toLowerCase();
+    // फ़ोन में ही (बिना इंटरनेट) वाली आवाज़ पहले; फिर ठीक वही locale
+    var score = 0;
+    if ('${v['network_required'] ?? ''}' == '0' || n.contains('local')) score += 2;
+    if (loc.replaceAll('_', '-') == locale.toLowerCase()) score += 1;
+    if (score > bestScore) {
+      bestScore = score;
+      best = {'name': '${v['name']}', 'locale': '${v['locale']}'};
+    }
+  }
+  return best;
 }
 
 /// v0.3.4 (निदेशक): स्क्रीन बदलते ही आवाज़ बंद। नई पूरी स्क्रीन (PageRoute) खुलने पर, और किसी भी स्क्रीन/शीट/पॉपअप
@@ -118,16 +203,27 @@ class FakeSpeaker implements Speaker {
   FakeSpeaker({this.result = SpeakResult.ok});
   SpeakResult result;
   final List<(String, String)> said = [];
+
+  /// हर बोल की आवाज़ (null = सामान्य; AI टीचर में 'm'/'f')
+  final List<String?> voices = [];
+
+  /// इन लिंगों ('m'/'f') की आवाज़ "फ़ोन में नहीं" — तब उस आवाज़ में बोल [SpeakResult.noVoice] लौटाता है, कुछ नहीं बोलता
+  final Set<String> missing = {};
   int stops = 0;
   String? _speaking;
   @override
   String? get speaking => _speaking;
   @override
-  Future<SpeakResult> speak(String text, String lang) async {
+  Future<SpeakResult> speak(String text, String lang, {String? voice}) async {
+    if (voice != null && missing.contains(voice)) return SpeakResult.noVoice;
     Speaker.onSpeak?.call();
     said.add((text, lang));
+    voices.add(voice);
     return result;
   }
+
+  @override
+  Future<bool> hasVoice(String lang, String gender) async => !missing.contains(gender);
 
   @override
   Future<void> stop() async {

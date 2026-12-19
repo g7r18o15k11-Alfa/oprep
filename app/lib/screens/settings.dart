@@ -2,14 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/version.dart';
 
-import '../core/app_state.dart';
 import '../core/flavor.dart';
-import '../integrations.dart';
 import 'cloud_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import 'about.dart';
-import 'eligibility.dart';
-import 'exam_info.dart';
 import 'onboarding.dart';
 import 'qfilter_sheet.dart';
 import 'record_flow.dart' show startAppRecording;
@@ -46,7 +43,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('settings'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
-        SectionTitle(s.t('cl_account')),
+        SectionTitle(s.t('set_account')),
         const AccountCard(),
         const SizedBox(height: 8),
         SectionTitle(s.t('profile')),
@@ -59,9 +56,10 @@ class SettingsScreen extends StatelessWidget {
               const Icon(Icons.translate_rounded, color: C.gold),
               const SizedBox(width: 12),
               Expanded(child: Text(s.t('language'), style: body)),
-              Choice(label: 'हिंदी', selected: st.lang == 'hi', pill: true, onTap: () => st.setLang('hi')),
+              // समीक्षा 08: गोल pill नहीं — बाकी ऐप जैसा तिरछा chip
+              ChipX('हिंदी', key: const ValueKey('set_lang_hi'), selected: st.lang == 'hi', onTap: () => st.setLang('hi')),
               const SizedBox(width: 6),
-              Choice(label: 'English', selected: st.lang == 'en', pill: true, onTap: () => st.setLang('en')),
+              ChipX('English', key: const ValueKey('set_lang_en'), selected: st.lang == 'en', onTap: () => st.setLang('en')),
             ]),
           ),
         ),
@@ -70,18 +68,39 @@ class SettingsScreen extends StatelessWidget {
         // सिपाही-ऐप: परीक्षा बदलती नहीं — "मेरी परीक्षाएँ" पंक्ति नहीं
         if (!Flavor.isConstable)
           row(Icons.school_rounded, s.t('my_exams'), sub: st.profile.exams.map(st.examName).join(' · '), onTap: () => Navigator.push(context, page(const ProfileEditScreen()))),
-        SectionTitle(s.t('set_feel')),
+        // गेम-रूप चरण A: आवाज़ से जुड़े चारों switch एक साफ़ समूह में — संगीत · ध्वनि · आवाज़ · कंपन
+        SectionTitle(s.t('set2_g_sound')),
+        Glass(
+          key: const ValueKey('set_group_sound'),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Column(children: [
+            SwitchRow(key: const ValueKey('set_music'), icon: Icons.music_note_rounded, color: G.violet, title: s.t('set2_music'), sub: s.t('set_music_s'), value: st.musicOn, onChanged: st.setMusic),
+            SwitchRow(key: const ValueKey('set_sound'), icon: Icons.volume_up_rounded, color: G.cyan, title: s.t('set2_sound'), sub: s.t('set_sound_s'), value: st.soundOn, onChanged: st.setSound),
+            // आवाज़ से मार्गदर्शन (पहले से चालू) — बंद करने पर कोई स्क्रीन अपने-आप नहीं बोलती; 🔊 फिर भी सुनाता है
+            ListenableBuilder(
+              listenable: VoiceGuide.instance,
+              builder: (context, _) => SwitchRow(
+                key: const ValueKey('set_voice'),
+                icon: Icons.record_voice_over_rounded,
+                color: G.gold2,
+                title: s.t('set2_voice'),
+                sub: s.t('set_voice_s'),
+                value: VoiceGuide.instance.enabled,
+                onChanged: VoiceGuide.instance.setEnabled,
+              ),
+            ),
+            SwitchRow(key: const ValueKey('set_haptic'), icon: Icons.vibration_rounded, color: G.orange, title: s.t('set2_haptic'), sub: s.t('set_haptic_s'), value: st.hapticOn, onChanged: st.setHaptic),
+          ]),
+        ),
+        SectionTitle(s.t('set2_g_look')),
         Glass(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Column(children: [
-            SwitchRow(key: const ValueKey('set_music'), icon: Icons.music_note_rounded, color: C.ol, title: s.t('set_music'), sub: s.t('set_music_s'), value: st.musicOn, onChanged: st.setMusic),
-            SwitchRow(key: const ValueKey('set_sound'), icon: Icons.volume_up_rounded, color: C.ol, title: s.t('set_sound'), sub: s.t('set_sound_s'), value: st.soundOn, onChanged: st.setSound),
-            SwitchRow(key: const ValueKey('set_haptic'), icon: Icons.vibration_rounded, color: C.ol, title: s.t('set_haptic'), sub: s.t('set_haptic_s'), value: st.hapticOn, onChanged: st.setHaptic),
             SwitchRow(
                 key: const ValueKey('set_lite'),
                 icon: Icons.bolt_rounded,
                 color: C.gold,
-                title: s.t('set_lite'),
+                title: s.t('set2_lite'),
                 sub: s.t(st.liteFx == null && st.autoLite ? 'set_lite_auto' : 'set_lite_s'),
                 value: st.liteEffects,
                 onChanged: st.setLiteFx),
@@ -123,19 +142,6 @@ class SettingsScreen extends StatelessWidget {
         Glass(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Column(children: [
-            // आवाज़ से मार्गदर्शन (पहले से चालू) — बंद करने पर कोई स्क्रीन अपने-आप नहीं बोलती; 🔊 फिर भी सुनाता है
-            ListenableBuilder(
-              listenable: VoiceGuide.instance,
-              builder: (context, _) => SwitchRow(
-                key: const ValueKey('set_voice'),
-                icon: Icons.record_voice_over_rounded,
-                color: C.gold,
-                title: s.t('set_voice'),
-                sub: s.t('set_voice_s'),
-                value: VoiceGuide.instance.enabled,
-                onChanged: VoiceGuide.instance.setEnabled,
-              ),
-            ),
             ListTile(
               key: const ValueKey('set_tour_again'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -145,16 +151,12 @@ class SettingsScreen extends StatelessWidget {
             ),
           ]),
         ),
-        SectionTitle(s.t('exam_info')),
-        for (final e in appExams)
-          row(Icons.article_rounded, st.examName(e), onTap: () => Navigator.push(context, page(ExamInfoScreen(exam: e)))),
-        row(Icons.verified_rounded, s.t('elig_title'), onTap: () => Navigator.push(context, page(const EligibilityScreen()))),
-        row(Icons.directions_run_rounded, s.t('physical_title'),
-            onTap: () => Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender))),
-            trailing: Integrations.physicalReady ? null : const SoonTag()),
+        // परीक्षा-जानकारी, योग्यता-जाँच, फ़िज़िकल — ये सेटिंग नहीं; साइड पैनल ("नौकरी" समूह) में पहले से हैं (समीक्षा 06)
         SectionTitle(s.t('app')),
         row(Icons.info_rounded, s.t('about'), onTap: () => Navigator.push(context, page(const AboutScreen()))),
-        row(Icons.lock_rounded, s.t('privacy_t'), sub: s.t('privacy_trial')),
+        // पूरी सूची sheet में — यहाँ एक छोटी पंक्ति (पहले पूरा लंबा पाठ सेटिंग में ही भरा था)
+        row(Icons.lock_rounded, s.t('privacy_t'), sub: s.t('privacy_short'),
+            onTap: () => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s))),
         row(Icons.delete_forever_rounded, s.t('del_title'), sub: s.t('del_row_s'), color: C.red,
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen()))),
         const SizedBox(height: 10),

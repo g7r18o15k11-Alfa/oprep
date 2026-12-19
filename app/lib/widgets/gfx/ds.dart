@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import 'boxes.dart' show StripRow;
 import 'fx.dart';
+import 'game.dart' show ChamferShape, G, SlantBorder;
 
 const _f = 'Mukta';
 TextStyle ts(double size, {FontWeight w = FontWeight.w600, Color c = C.text, double h = 1.3}) =>
@@ -193,50 +194,40 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
     final lite = GfxScope.lite(context);
     final c = widget.color;
     final label = on ? widget.label : (widget.disabledReason ?? widget.label);
-    final fg = on ? C.bg : C.muted;
+    // गेम-रूप (19 दिसं): मुख्य बटन = सुनहरा तिरछा बटन, नीचे गहरा "होंठ" (GameBtn जैसा)।
+    // नींबू-हरा (पुराना default) अब सुनहरा; कोई और रंग दिया हो (जैसे रिकॉर्ड-लाल) तो वही रंग, वही आकार।
+    final gold = c == C.lime;
+    final grad = gold ? const [Color(0xFFFFE27A), Color(0xFFFFB300), Color(0xFFE07B00)] : [Color.lerp(c, Colors.white, .18)!, c, Color.lerp(c, Colors.black, .22)!];
+    final lip = gold ? const Color(0xFFA85A00) : Color.lerp(c, Colors.black, .55)!;
+    final onC = gold ? const Color(0xFF2A1700) : (c.computeLuminance() > .45 ? const Color(0xFF14100A) : Colors.white);
+    final fg = on ? onC : C.muted;
+    const shape = _SlantShape();
     final body = AnimatedScale(
       scale: _down ? .98 : 1,
       duration: const Duration(milliseconds: 120),
       child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
+        // दिखने में 45 + नीचे 3 का "होंठ" = 48 dp छूने की जगह
+        height: 45,
+        margin: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: ShapeDecoration(
+          shape: on ? shape : const _SlantShape(side: BorderSide(color: C.line)),
           color: on ? null : const Color(0xFF1E2532),
-          border: on ? null : Border.all(color: C.line),
-          gradient: on
-              ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(c, Colors.white, .45)!, c, Color.lerp(c, Colors.black, .22)!])
-              : null,
-          boxShadow: on && !lite ? [BoxShadow(color: c.withValues(alpha: _down ? .2 : .34), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 4))] : null,
+          gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad) : null,
+          shadows: on ? [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5)), if (!lite) BoxShadow(color: grad[1].withValues(alpha: .28), blurRadius: 14, spreadRadius: -4, offset: const Offset(0, 5))] : null,
         ),
-        child: Stack(children: [
-          if (on)
-            Positioned(
-              left: 18,
-              right: 18,
-              top: 3,
-              height: 11,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(
-                      begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .5), Colors.white.withValues(alpha: 0)]),
-                ),
-              ),
+        child: Center(
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (widget.icon != null && on) ...[Icon(widget.icon, color: fg, size: 20), const SizedBox(width: 8)],
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: ts(on ? 16 : 15, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.15)),
             ),
-          Center(
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (widget.icon != null && on) ...[Icon(widget.icon, color: fg, size: 22), const SizedBox(width: 8)],
-              Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: ts(on ? 17 : 15.5, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.15)),
-              ),
-            ]),
-          ),
-        ]),
+          ]),
+        ),
       ),
     );
     return Semantics(
@@ -258,6 +249,34 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
       ),
     );
   }
+}
+
+/// PrimaryBtn का तिरछा आकार (game.dart के SlantBorder जैसा — यहाँ से game.dart import नहीं होता)
+class _SlantShape extends OutlinedBorder {
+  const _SlantShape({super.side});
+  static const _s = 10.0;
+  Path _path(Rect r) => Path()
+    ..moveTo(r.left + _s, r.top)
+    ..lineTo(r.right, r.top)
+    ..lineTo(r.right - _s, r.bottom)
+    ..lineTo(r.left, r.bottom)
+    ..close();
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => _path(rect.deflate(side.width));
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none || side.width == 0) return;
+    canvas.drawPath(_path(rect.deflate(side.width / 2)), side.toPaint());
+  }
+
+  @override
+  ShapeBorder scale(double t) => _SlantShape(side: side.scale(t));
+  @override
+  _SlantShape copyWith({BorderSide? side}) => _SlantShape(side: side ?? this.side);
 }
 
 /// दर्जा 2 — tonal (उस चीज़ के रंग में)। 40 dp दिखता, 48 छूने की जगह।
@@ -342,11 +361,11 @@ class ChipX extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
+      // गेम-रूप: तिरछा chip (गोल pill नहीं)
+      decoration: ShapeDecoration(
         color: selected ? C.tint(color, .26) : const Color(0xE6151A23),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: selected ? color : C.line, width: selected ? 1.6 : 1),
-        boxShadow: selected && !lite ? [BoxShadow(color: color.withValues(alpha: .28), blurRadius: 10, spreadRadius: -2)] : null,
+        shape: SlantBorder(slant: 7, side: BorderSide(color: selected ? color : C.line, width: selected ? 1.6 : 1)),
+        shadows: selected && !lite ? [BoxShadow(color: color.withValues(alpha: .28), blurRadius: 10, spreadRadius: -2)] : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (selected) ...[Icon(Icons.check_rounded, size: 16, color: color), const SizedBox(width: 4)],
@@ -371,7 +390,7 @@ class ChipX extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : .4,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          customBorder: const SlantBorder(slant: 7),
           onTap: enabled ? onTap : null,
           child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: chip),
         ),
@@ -682,8 +701,9 @@ class SwitchRow extends StatelessWidget {
                   value: value,
                   onChanged: onChanged,
                   activeThumbColor: C.bg,
-                  activeTrackColor: color,
-                  thumbIcon: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Icon(Icons.check_rounded, size: 14, color: color) : null),
+                  // "चालू" का एक ही रंग पूरे ऐप में (समीक्षा 06: संगीत बैंगनी, बाकी हरे-नीले) — चिह्न अपने रंग में
+                  activeTrackColor: G.green,
+                  thumbIcon: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? const Icon(Icons.check_rounded, size: 14, color: G.green) : null),
                 ),
               ]),
             ),
@@ -711,19 +731,29 @@ class RadioRow extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              customBorder: const ChamferShape(cut: 9),
               onTap: enabled ? onTap : null,
               child: Ink(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: selected ? C.tint(color, .14) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: selected ? color : C.line, width: selected ? 1.6 : 1),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                // गेम-रूप: कटे कोनों वाली पंक्ति; चुनी हुई = रंगीन किनार + हल्का भराव
+                decoration: ShapeDecoration(
+                  gradient: selected
+                      ? LinearGradient(colors: [C.tint(color, .22), C.tint(color, .08)])
+                      : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF151A33), Color(0xFF0D1122)]),
+                  shape: ChamferShape(cut: 9, side: BorderSide(color: selected ? color : C.line, width: selected ? 1.6 : 1)),
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
                   child: Row(children: [
-                    Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: selected ? color : C.faint, size: 24),
+                    // गोल radio की जगह तिरछा निशान (चुना = भरा)
+                    Container(
+                      width: 20,
+                      height: 16,
+                      decoration: ShapeDecoration(
+                        color: selected ? color : Colors.transparent,
+                        shape: SlantBorder(slant: 5, side: BorderSide(color: selected ? color : C.faint, width: 1.6)),
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [

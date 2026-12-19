@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
+import '../core/coins.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
 import '../widgets/topic_media_bar.dart';
@@ -47,17 +49,71 @@ class OneLinersScreen extends StatelessWidget {
 }
 
 /// आज के 50 वन-लाइनर: पहले आपके ग़लत प्रश्न, फिर कमज़ोर टॉपिक, फिर सिलेबस-अनुपात से मिक्स
-class DailyOneLinersScreen extends StatelessWidget {
+/// 19 दिसं 2026 (निदेशक: "आज के 50 वन-लाइनर" खुला पर सब ख़ाली, लोडिंग चलती रही): पहले FutureBuilder सिर्फ़ `hasData`
+/// देखता था — सामग्री न खुले (सीधे APK में दरोगा की फ़ाइलें नहीं थीं) तो त्रुटि पर हमेशा "लोडिंग"। अब future एक ही
+/// बार बनता है (हर rebuild पर दोबारा नहीं), त्रुटि/ख़ाली पर साफ़ संदेश + "दोबारा कोशिश"/"वापस", और 20 s की सीमा।
+class DailyOneLinersScreen extends StatefulWidget {
   const DailyOneLinersScreen({super.key, required this.exam});
   final String exam;
+
+  /// इतनी देर में न खुले तो त्रुटि (सामग्री फ़ोन में है, इसलिए सामान्य हालत में पल भर लगता है)
+  static const loadLimit = Duration(seconds: 20);
+
+  @override
+  State<DailyOneLinersScreen> createState() => _DailyOneLinersScreenState();
+}
+
+class _DailyOneLinersScreenState extends State<DailyOneLinersScreen> {
+  Future<List<OneLinerItem>>? _future;
+
+  void _load() {
+    final st = AppScope.read(context);
+    _future = st.builder.dailyOneLinerList(widget.exam, st.now, st.lang).timeout(DailyOneLinersScreen.loadLimit);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_future == null) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
+    final s = st.s;
     return FutureBuilder<List<OneLinerItem>>(
-      future: st.builder.dailyOneLinerList(exam, st.now, st.lang),
+      future: _future,
       builder: (context, snap) {
-        if (!snap.hasData) return Scaffold(appBar: AppBar(), body: const Loading());
-        return OneLinerPager(exam: exam, title: st.s.t('m_ol'), items: snap.data!, startAt: 0, daily: true);
+        final failed = snap.hasError;
+        final empty = snap.hasData && snap.data!.isEmpty;
+        if (failed || empty) {
+          return Scaffold(
+            appBar: AppBar(title: Text(s.t('m_ol'))),
+            body: Padding(
+              key: ValueKey(failed ? 'ol_daily_error' : 'ol_daily_empty'),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EmptyNote(s.t(failed ? 'aaj_ol_fail' : 'aaj_ol_empty')),
+                  const SizedBox(height: 14),
+                  if (failed)
+                    GameBtn(
+                      key: const ValueKey('ol_daily_retry'),
+                      label: s.t('aaj_retry'),
+                      icon: Icons.refresh_rounded,
+                      height: 44,
+                      onTap: () => setState(_load),
+                    ),
+                  const SizedBox(height: 10),
+                  GameBtn(key: const ValueKey('ol_daily_back'), label: s.t('aaj_back'), kind: GameBtnKind.dark, height: 44, onTap: () => Navigator.maybePop(context)),
+                ],
+              ),
+            ),
+          );
+        }
+        if (!snap.hasData) return Scaffold(appBar: AppBar(title: Text(s.t('m_ol'))), body: const Loading());
+        return OneLinerPager(exam: widget.exam, title: s.t('m_ol'), items: snap.data!, startAt: 0, daily: true);
       },
     );
   }
@@ -75,9 +131,15 @@ class OneLinerPager extends StatefulWidget {
 }
 
 class OneLinerPagerState extends State<OneLinerPager> {
-  static const pageSize = 10;
-  late int _page = widget.startAt >= widget.items.length ? 0 : widget.startAt ~/ pageSize;
+  /// v0.3.9 (निदेशक): पन्ने का आकार 10 या 20 (ऊपर छोटा चुनाव, याद रहता है)
+  static const sizes = [10, 20];
+  static const sizePref = 'oprep_ol_page_size';
+  int pageSize = 10;
+  int _page = 0;
   final _scroll = ScrollController();
+
+  /// इस पन्ने पर कितनी देर रहे (असली पढ़ाई पर ही सिक्के — CoinRules.olReadSecPerLine)
+  final Stopwatch _onPage = Stopwatch();
 
   /// "सब सुनें": अभी कौन-सी पंक्ति (पन्ने में index), null = बंद
   int? playing;
@@ -90,6 +152,10 @@ class OneLinerPagerState extends State<OneLinerPager> {
   @override
   void initState() {
     super.initState();
+    final want = AppScope.read(context).store.prefs.getInt(sizePref);
+    if (want != null && sizes.contains(want)) pageSize = want;
+    _page = widget.startAt >= widget.items.length ? 0 : widget.startAt ~/ pageSize;
+    _onPage.start();
     final t = widget.topic;
     if (t != null) {
       TopicMedia.instance.entry(widget.exam, t.id).then((e) {
@@ -106,26 +172,67 @@ class OneLinerPagerState extends State<OneLinerPager> {
     return widget.items.sublist(from, (from + pageSize).clamp(0, widget.items.length));
   }
 
-  /// अगले 10 — गिनती, सिक्के, शाबाशी; आख़िरी पन्ने पर set पूरा
+  /// इस पन्ने को सच में पढ़ा? (हर पंक्ति पर कम-से-कम [CoinRules.olReadSecPerLine] सेकंड)
+  bool get readEnough => (dwellOverride?.call() ?? _onPage.elapsed).inMilliseconds >= (slice.length * CoinRules.olReadSecPerLine * 1000).round();
+
+  /// टेस्ट: पन्ने पर बिताया समय (null = असली घड़ी)
+  @visibleForTesting
+  Duration Function()? dwellOverride;
+
+  /// अगला पन्ना — गिनती, सिक्के, शाबाशी; आख़िरी पन्ने पर set पूरा।
+  /// v0.3.9 (निदेशक: "इनाम सिर्फ़ असली पढ़ाई पर"): पन्ना बहुत जल्दी पलटा तो आगे बढ़ते हैं (⭐ की प्रगति भी), पर गिनती/सिक्के
+  /// नहीं (10 पंक्ति ≈ 25 से)। सिक्के वही दर: हर पंक्ति 0.2 (CoinRules.oneliners25) — 10 का पन्ना ≈ 2, 20 का ≈ 4।
   Future<void> next() async {
     await _stopAll();
     if (!mounted) return;
     final st = AppScope.read(context);
     final end = ((_page + 1) * pageSize).clamp(0, widget.items.length);
     final newly = end - _page * pageSize;
-    st.progress.markOneLiners(newly, exam: widget.exam, topic: widget.topic, highWater: widget.topic == null ? null : end);
+    final real = readEnough;
+    st.progress.markOneLiners(real ? newly : 0, exam: widget.exam, topic: widget.topic, highWater: widget.topic == null ? null : end);
     st.settle();
     if (_page + 1 < _pages) {
-      st.fb.coin();
-      showMilestone(context, st.s.f('ol_milestone', {'n': end}));
+      if (real) {
+        st.fb.coin();
+        showMilestone(context, st.s.f('ol_milestone', {'n': end}));
+      } else {
+        toast(context, st.s.t('ol_too_fast'));
+      }
       unawaited(_stopAll());
       setState(() => _page++);
+      _onPage
+        ..reset()
+        ..start();
       if (_scroll.hasClients) _scroll.jumpTo(0);
     } else {
       st.fb.complete();
       await showSetComplete(context, exam: widget.exam, topic: widget.topic, count: widget.items.length);
       if (mounted) Navigator.pop(context);
     }
+  }
+
+  /// v0.3.9: पिछला पन्ना (कोई गिनती/सिक्का नहीं)
+  Future<void> prev() async {
+    if (_page == 0) return;
+    await _stopAll();
+    if (!mounted) return;
+    setState(() => _page--);
+    _onPage
+      ..reset()
+      ..start();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  /// v0.3.9: 10 ↔ 20 — वही पंक्ति वाला पन्ना खुला रहता है
+  void setPageSize(int n) {
+    if (n == pageSize || !sizes.contains(n)) return;
+    final first = _page * pageSize;
+    unawaited(_stopAll());
+    setState(() {
+      pageSize = n;
+      _page = first ~/ n;
+    });
+    AppScope.read(context).store.prefs.setInt(sizePref, n);
   }
 
   Future<void> _stopAll() async {
@@ -217,10 +324,22 @@ class OneLinerPagerState extends State<OneLinerPager> {
     final from = _page * pageSize;
     final items = slice;
     final done = from;
+    // समीक्षा 10 (#1): English में जिन वन-लाइनर का अनुवाद नहीं, वे हिंदी में दिखते हैं — यह साफ़ बताना (नोट्स के टैग जैसा)।
+    // सब हिंदी → "Hindi only"; कुछ ही → "Partly in Hindi"। हिंदी में कुछ नहीं दिखता।
+    final noEn = st.lang != 'en' ? 0 : items.where((it) => it.oneLiner != null && it.oneLiner!.en == null).length;
+    final Widget? langTag = noEn == 0
+        ? null
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: noEn == items.length
+                ? const HindiOnlyTag()
+                : Tag(s.t('ol_part_hindi'), key: const ValueKey('ol_part_hindi'), color: C.notes, bg: C.tint(C.notes, .16), icon: Icons.translate_rounded),
+          );
+    final head = langTag == null ? 0 : 1;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.topic == null ? widget.title : s.t('tab_study'), maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: const [ReadSizeButtons()],
+        actions: const [OlLangChip(), ReadSizeButtons()],
       ),
       body: StudyZone(
         kind: 'oneliners',
@@ -237,6 +356,8 @@ class OneLinerPagerState extends State<OneLinerPager> {
                   Expanded(
                     child: HudBar(value: done / widget.items.length, color: C.ol, segments: 10, height: 8),
                   ),
+                  const SizedBox(width: 6),
+                  _SizeChip(value: pageSize, onPick: setPageSize),
                   const SizedBox(width: 4),
                   if (_media?.audio == null) _ListenAllButton(state: this),
                 ],
@@ -250,16 +371,20 @@ class OneLinerPagerState extends State<OneLinerPager> {
                 child: ListView.separated(
                   controller: _scroll,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                  itemCount: items.length,
+                  itemCount: items.length + head,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (_, i) => OneLinerCard(
-                    key: ValueKey('ol_${from + i}'),
-                    item: items[i],
-                    n: from + i + 1,
-                    active: playing == i,
-                    onSpeak: () => speakOne(items[i].text(st.lang)),
-                    onOpen: () => _openFacts(items[i]),
-                  ),
+                  itemBuilder: (_, j) {
+                    if (j < head) return langTag!;
+                    final i = j - head;
+                    return OneLinerCard(
+                      key: ValueKey('ol_${from + i}'),
+                      item: items[i],
+                      n: from + i + 1,
+                      active: playing == i,
+                      onSpeak: () => speakOne(items[i].text(st.lang)),
+                      onOpen: () => _openFacts(items[i]),
+                    );
+                  },
                 ),
               ),
             ),
@@ -269,11 +394,29 @@ class OneLinerPagerState extends State<OneLinerPager> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-          child: PrimaryBtn(
-            _page + 1 < _pages ? s.t('next_10') : s.t('finish'),
-            key: const ValueKey('ol_next'),
-            icon: _page + 1 < _pages ? Icons.arrow_forward_rounded : Icons.check_rounded,
-            onPressed: next,
+          // v0.3.9 (निदेशक): "⬅ पिछले" और "अगले ➜" एक पंक्ति में
+          child: Row(
+            children: [
+              Expanded(
+                child: GameBtn(
+                  key: const ValueKey('ol_prev'),
+                  label: s.t('ol_prev'),
+                  icon: Icons.arrow_back_rounded,
+                  kind: GameBtnKind.dark,
+                  color: G.oneLiner,
+                  onTap: _page == 0 ? null : prev,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GameBtn(
+                  key: const ValueKey('ol_next'),
+                  label: _page + 1 < _pages ? s.t('ol_next_pg') : s.t('finish'),
+                  icon: _page + 1 < _pages ? Icons.arrow_forward_rounded : Icons.check_rounded,
+                  onTap: next,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -304,13 +447,99 @@ class _ListenAllButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final on = state.playing != null || state.paused;
-    return TonalBtn(
-      on ? s.t('ol_listen_stop') : s.t('ol_listen_all'),
+    // v0.3.9 (निदेशक): सुनने का बटन अलग रंग (फ़िरोज़ी) — नारंगी वन-लाइनर में साफ़ दिखे
+    return GameBtn(
       key: const ValueKey('ol_listen_all'),
-      color: C.ol,
+      label: on ? s.t('ol_listen_stop') : s.t('ol_listen_all'),
+      kind: GameBtnKind.accent,
+      color: G.cyan,
       expand: false,
+      height: 38,
+      fontSize: 13.5,
       icon: on ? Icons.stop_rounded : Icons.headphones_rounded,
-      onPressed: () => on ? state._stopAll() : state.listenAll(),
+      onTap: () => on ? state._stopAll() : state.listenAll(),
+    );
+  }
+}
+
+/// v0.3.9: पन्ने का आकार — छोटा "10 | 20" चुनाव
+class _SizeChip extends StatelessWidget {
+  const _SizeChip({required this.value, required this.onPick});
+  final int value;
+  final ValueChanged<int> onPick;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    Widget seg(int n) {
+      final on = n == value;
+      return Semantics(
+        button: true,
+        selected: on,
+        label: s.f('ol_per_page', {'n': n}),
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: ValueKey('ol_size_$n'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onPick(n),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 30, minWidth: 34),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(color: on ? G.oneLiner : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+            child: Text('$n', style: numStyle(13, color: on ? Colors.white : C.muted)),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A2130),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: G.oneLiner.withValues(alpha: .7)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
+    );
+  }
+}
+
+/// v0.3.9 (निदेशक): पढ़ते-पढ़ते हिंदी ⇄ English — ऐप की भाषा बदलती है, पन्ना/जगह वही रहती है
+class OlLangChip extends StatelessWidget {
+  const OlLangChip({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    Widget seg(String code, String label) {
+      final on = st.lang == code;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(color: on ? G.gold2 : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: ts(12.5, w: FontWeight.w800, c: on ? G.onGold : C.text)),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: st.s.t('ol_lang'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('ol_lang'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => st.setLang(st.lang == 'hi' ? 'en' : 'hi'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1A2130),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: G.gold2.withValues(alpha: .8), width: 1.2),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -434,7 +663,7 @@ class OneLinerCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SpeakButton(onTap: onSpeak, active: active, label: s.t('tts_listen')),
+              SpeakButton(onTap: onSpeak, active: active, label: s.t('tts_listen'), color: G.cyan),
             ],
           ),
         ),
