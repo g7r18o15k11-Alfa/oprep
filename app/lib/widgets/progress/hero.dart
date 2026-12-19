@@ -1,5 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
@@ -43,63 +44,62 @@ class HeroData {
   final int levelUpPlay;
 }
 
-/// सबसे ऊपर का HUD कार्ड: अवतार, लेवल, खाँचेदार XP पट्टी, "अगले लेवल तक X सिक्के", स्ट्रीक की लौ, रैंक, अगला बिल्ला
+/// सबसे ऊपर का गेम-जैसा प्रोफ़ाइल-हेडर (निदेशक 19 दिसं, v0.5.0: कम ऊँचा, इंटरैक्टिव):
+/// अवतार · नाम · लेवल-चिप · रैंक · स्ट्रीक की लौ; नीचे सुनहरी XP पट्टी + "अगले लेवल तक X" + बटुआ।
+/// छूना: कार्ड/बटुआ → [onCoins] (सिक्का-हब), रैंक → [onRank], स्ट्रीक → [onStreak]। केवल असली डेटा।
 class HeroCard extends StatelessWidget {
-  const HeroCard({super.key, required this.d, required this.s, required this.avatar, this.onCoins, this.onNext, this.onRank});
+  const HeroCard({super.key, required this.d, required this.s, required this.avatar, this.onCoins, this.onNext, this.onRank, this.onStreak});
   final HeroData d;
   final S s;
   final Widget avatar;
-  final VoidCallback? onCoins, onNext, onRank;
+  final VoidCallback? onCoins, onNext, onRank, onStreak;
 
   @override
   Widget build(BuildContext context) {
     final lite = FxScope.lite(context);
     return Stack(clipBehavior: Clip.none, children: [
       GlassCard(
-        accent: d.levelColor,
+        key: const ValueKey('pg_hero'),
+        accent: PX.gold,
         chamfer: true,
         glow: true,
         fill: Color.lerp(PX.glass1, d.levelColorDark, .10),
         highlight: d.levelColor,
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        onTap: onCoins,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             // अवतार — पीछे गोल आभा + पतला घेरा
             SizedBox(
-              width: 92,
-              height: 92,
+              width: 58,
+              height: 58,
               child: Stack(alignment: Alignment.center, children: [
                 Container(
-                  width: 92,
-                  height: 92,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(colors: [d.levelColor.withValues(alpha: .45), d.levelColor.withValues(alpha: .05), Colors.transparent], stops: const [0, .7, 1]),
+                    border: Border.all(color: d.levelColor.withValues(alpha: .55), width: 1.5),
                   ),
-                ),
-                Container(
-                  width: 86,
-                  height: 86,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: d.levelColor.withValues(alpha: .55), width: 1.5)),
                 ),
                 avatar,
               ]),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Sensitive(child: Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: PX.gold, height: 1.15))),
-                const SizedBox(height: 6),
-                Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Sensitive(child: Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: PX.gold, height: 1.15))),
+                const SizedBox(height: 4),
+                Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   _LevelChip(name: d.levelName, c: d.levelColor, dark: d.levelColorDark),
-                  if (d.rank != null)
-                    _Pod(icon: Icons.leaderboard_rounded, color: PX.blue, text: '#${d.rank}', onTap: onRank),
+                  if (d.rank != null) _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
                 ]),
               ]),
             ),
+            const SizedBox(width: 6),
+            _Flame(key: const ValueKey('pg_streak'), streak: d.streak, label: s.t('pg_streak_days'), onTap: onStreak),
           ]),
-          const SizedBox(height: 12),
-          // XP पट्टी
+          const SizedBox(height: 8),
+          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक)
           Reveal(
             id: 'hero_xp',
             value: d.fraction,
@@ -107,44 +107,34 @@ class HeroCard extends StatelessWidget {
             builder: (context, p, from, to) {
               final f = from + (to - from) * fillT(p);
               return SizedBox(
-                height: 14,
+                height: 12,
                 child: CustomPaint(
                   size: Size.infinite,
-                  painter: HudBarPainter(f, 20, d.levelColor, d.nextLevelColor(context), lite, edgeGlow: p > 0 && p < fillShare ? 1 : 0),
+                  painter: HudBarPainter(f, 20, PX.goldDeep, PX.goldLight, lite, edgeGlow: p > 0 && p < fillShare ? 1 : 0),
                 ),
               );
             },
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Row(children: [
             Expanded(
               child: d.coinsToNext == null
-                  ? Text(s.t('pg_max_level'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700))
+                  ? Text(s.t('pg_max_level'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w700))
                   : CountUp(
                       id: 'hero_tonext',
                       value: d.coinsToNext!.toDouble(),
                       format: (v) => s.f('pg_to_next', {'n': v.round(), 'l': d.nextLevelName ?? ''}),
-                      style: const TextStyle(fontSize: 13.5, color: C.text, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontSize: 12.5, color: C.text, fontWeight: FontWeight.w700, height: 1.2),
                     ),
             ),
-            Text(s.f('pg_xp_total', {'n': d.earned}), style: numStyle(12, color: C.faint)),
-          ]),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: _StatPod(icon: Icons.local_fire_department_rounded, color: PX.orange, value: '${d.streak}', label: s.t('pg_streak_days'), flame: d.streak > 0)),
-            const SizedBox(width: 8),
-            Expanded(child: _StatPod(icon: Icons.monetization_on_rounded, color: PX.gold, value: '${d.wallet}', label: s.t('pg_wallet'), onTap: onCoins)),
-            // v0.3.8 (निदेशक): बिल्ले प्रगति-पन्ने पर नहीं दिखते
+            const SizedBox(width: 6),
+            _Pod(key: const ValueKey('pg_wallet'), icon: Icons.monetization_on_rounded, color: PX.gold, text: '${d.wallet}', onTap: onCoins),
           ]),
         ]),
       ),
       Positioned(left: -24, top: -30, child: ParticleBurst(play: d.levelUpPlay, color: d.levelColor, size: 150)),
     ]);
   }
-}
-
-extension on HeroData {
-  Color nextLevelColor(BuildContext context) => Color.lerp(levelColor, Colors.white, .35)!;
 }
 
 class _LevelChip extends StatelessWidget {
@@ -169,19 +159,19 @@ class _LevelChip extends StatelessWidget {
 }
 
 class _Pod extends StatelessWidget {
-  const _Pod({required this.icon, required this.color, required this.text, this.onTap});
+  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap});
   final IconData icon;
   final Color color;
   final String text;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
         child: Container(
-          height: 28,
+          height: 26,
           padding: const EdgeInsets.symmetric(horizontal: 9),
-          decoration: BoxDecoration(color: PX.tint(color, .18), borderRadius: BorderRadius.circular(99), border: Border.all(color: color.withValues(alpha: .6))),
+          decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, .18)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 15, color: color),
             const SizedBox(width: 4),
@@ -191,20 +181,20 @@ class _Pod extends StatelessWidget {
       );
 }
 
-class _StatPod extends StatelessWidget {
-  const _StatPod({required this.icon, required this.color, required this.value, required this.label, this.onTap, this.flame = false});
-  final IconData icon;
-  final Color color;
-  final String value, label;
+/// स्ट्रीक: लौ + दिन (धीरे "साँस" लेती लौ — पन्ने का अकेला लगातार लूप; lite में स्थिर)
+class _Flame extends StatelessWidget {
+  const _Flame({super.key, required this.streak, required this.label, this.onTap});
+  final int streak;
+  final String label;
   final VoidCallback? onTap;
-  final bool flame;
   @override
   Widget build(BuildContext context) {
     final lite = FxScope.lite(context);
-    final base = Icon(icon, size: 22, color: color);
+    const color = PX.orange;
+    final on = streak > 0;
+    final base = Icon(Icons.local_fire_department_rounded, size: 22, color: on ? color : C.faint);
     Widget ic = base;
-    if (flame && !lite) {
-      // लौ: धीरे-धीरे "साँस" लेती (घड़ी से, 2.4 सेकंड)
+    if (on && !lite) {
       ic = ClockBuilder<int>(
         select: (t) => ((t % 2.4) / 2.4 * 12).floor(),
         still: 6,
@@ -217,26 +207,22 @@ class _StatPod extends StatelessWidget {
         },
       );
     }
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: Colors.black.withValues(alpha: .22),
-          border: Border.all(color: color.withValues(alpha: .28)),
+    return Semantics(
+      button: onTap != null,
+      label: '$streak $label',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 52, maxWidth: 76),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: on ? .5 : .2))), color: Colors.black.withValues(alpha: .22)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 2), Text('$streak', style: numStyle(16, color: on ? Colors.white : C.muted))]),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: C.muted, height: 1.1)),
+          ]),
         ),
-        child: Row(children: [
-          ic,
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: numStyle(16, color: C.text))),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: C.muted, height: 1.15)),
-            ]),
-          ),
-        ]),
       ),
     );
   }

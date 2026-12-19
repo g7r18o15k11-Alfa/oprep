@@ -2608,4 +2608,13 @@ const Map<String, String> stringsEn = {
   'ait_rc_bad': 'The code is not correct',
   'ait_rc_expired': 'This code has expired (older than 30 days)',
   'ait_rc_other': "This code belongs to another phone's App ID",
+  // प्रगति-टैब नया रूप (क्षेत्र ङ, 19 दिसं)
+  'pgx_today': 'Today',
+  'pgx_week': 'This week',
+  'pgx_q': 'Qs today',
+  'pgx_coins': 'Coins today',
+  'pgx_mistakes': 'Mistakes',
+  'pgx_tests': 'Tests',
+  'pgx_fix': 'Fix {n} mistakes',
+  'pgx_more': '+{n} more subjects',
 };
