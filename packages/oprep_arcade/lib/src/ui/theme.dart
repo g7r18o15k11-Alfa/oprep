@@ -1,17 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
-/// OPrep colours (same values as the app's `C`): dark #0B0E14 + lime #C9F24D.
+/// OPrep गेम-रूप के रंग (दौर 2, 19 दिसं 2026; साझा package oprep_style का G):
+/// गहरा नीला #07090F, मुख्य रंग सुनहरा। पुराना नाम `lime` = अब मुख्य सुनहरा।
 class AC {
   AC._();
-  static const bg = Color(0xFF0B0E14);
-  static const card = Color(0xFF151A23);
-  static const card2 = Color(0xFF0F131A);
-  static const line = Color(0xFF2A3140);
-  static const lime = Color(0xFFC9F24D);
-  static const limeDark = Color(0xFF1C2410);
-  static const text = Color(0xFFF2F4F7);
-  static const muted = Color(0xFFA7AFBC);
-  static const faint = Color(0xFF7F8796);
+  static const bg = G.bg;
+  static const card = G.s1;
+  static const card2 = Color(0xFF0D1122);
+  static const line = G.line;
+  static const lime = G.gold1;
+  static const limeDark = Color(0xFF2A1F05);
+  static const text = G.text;
+  static const muted = G.muted;
+  static const faint = G.faint;
   static const green = Color(0xFF4ADE80);
   static const greenBg = Color(0xFF0F1F15);
   static const yellow = Color(0xFFFACC15);
@@ -56,10 +58,10 @@ ThemeData arcadeTheme() => ThemeData(
   fontFamilyFallback: const ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
   scaffoldBackgroundColor: AC.bg,
   colorScheme: const ColorScheme.dark(
-    primary: AC.lime,
-    onPrimary: AC.bg,
-    secondary: AC.lime,
-    onSecondary: AC.bg,
+    primary: G.gold2,
+    onPrimary: G.onGold,
+    secondary: G.gold2,
+    onSecondary: G.onGold,
     surface: AC.card,
     onSurface: AC.text,
     error: AC.red,

@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
+  # साझा गेम-रूप (रंग, तिरछे/कटे आकार, बटन/कार्ड)
+  oprep_style:
+    path: ../oprep_style
   # In-memory WAV bytes (BytesSource); every sound is synthesized in code — no audio files.
   audioplayers: ^6.8.1
   # Player character: the universal OPrep warrior + the level enum (read-only use).

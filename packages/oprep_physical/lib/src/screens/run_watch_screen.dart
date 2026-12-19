@@ -219,7 +219,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           content: Text(s.t('stop_body'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: PC.muted)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('stop'))),
+            FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: Colors.white),
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(s.t('stop'))),
           ],
         )),
       );

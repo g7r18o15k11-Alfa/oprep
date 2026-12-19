@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import 'boxes.dart' show StripRow;
 import 'fx.dart';
+import 'game.dart' show ChamferShape, SlantBorder;
 
 const _f = 'Mukta';
 TextStyle ts(double size, {FontWeight w = FontWeight.w600, Color c = C.text, double h = 1.3}) =>
@@ -360,11 +361,11 @@ class ChipX extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
+      // गेम-रूप: तिरछा chip (गोल pill नहीं)
+      decoration: ShapeDecoration(
         color: selected ? C.tint(color, .26) : const Color(0xE6151A23),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: selected ? color : C.line, width: selected ? 1.6 : 1),
-        boxShadow: selected && !lite ? [BoxShadow(color: color.withValues(alpha: .28), blurRadius: 10, spreadRadius: -2)] : null,
+        shape: SlantBorder(slant: 7, side: BorderSide(color: selected ? color : C.line, width: selected ? 1.6 : 1)),
+        shadows: selected && !lite ? [BoxShadow(color: color.withValues(alpha: .28), blurRadius: 10, spreadRadius: -2)] : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (selected) ...[Icon(Icons.check_rounded, size: 16, color: color), const SizedBox(width: 4)],
@@ -389,7 +390,7 @@ class ChipX extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : .4,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          customBorder: const SlantBorder(slant: 7),
           onTap: enabled ? onTap : null,
           child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: chip),
         ),
@@ -729,19 +730,29 @@ class RadioRow extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              customBorder: const ChamferShape(cut: 9),
               onTap: enabled ? onTap : null,
               child: Ink(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: selected ? C.tint(color, .14) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: selected ? color : C.line, width: selected ? 1.6 : 1),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                // गेम-रूप: कटे कोनों वाली पंक्ति; चुनी हुई = रंगीन किनार + हल्का भराव
+                decoration: ShapeDecoration(
+                  gradient: selected
+                      ? LinearGradient(colors: [C.tint(color, .22), C.tint(color, .08)])
+                      : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF151A33), Color(0xFF0D1122)]),
+                  shape: ChamferShape(cut: 9, side: BorderSide(color: selected ? color : C.line, width: selected ? 1.6 : 1)),
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
                   child: Row(children: [
-                    Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: selected ? color : C.faint, size: 24),
+                    // गोल radio की जगह तिरछा निशान (चुना = भरा)
+                    Container(
+                      width: 20,
+                      height: 16,
+                      decoration: ShapeDecoration(
+                        color: selected ? color : Colors.transparent,
+                        shape: SlantBorder(slant: 5, side: BorderSide(color: selected ? color : C.faint, width: 1.6)),
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [

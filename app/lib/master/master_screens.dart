@@ -133,7 +133,6 @@ class _HomeBody extends StatelessWidget {
     final st = AppScope.of(context);
     final m = st.s;
     final subjects = [for (final c in profile.subjects) ?tree.subject(c)];
-    final cat = st.master.catalog;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
       Box(
         key: const ValueKey('master_exam_card'),
@@ -193,10 +192,7 @@ class _HomeBody extends StatelessWidget {
         _SubjectTile(subject: s, exam: exam, profile: profile),
         const SizedBox(height: 8),
       ],
-      if (cat != null) ...[
-        const SizedBox(height: 8),
-        Text(m.f('mb_data_version', {'v': cat.version, 'b': cat.bank}), style: tiny, textAlign: TextAlign.center),
-      ],
+      // सामग्री-संस्करण की तकनीकी पंक्ति छात्रों से हटाई — अब "ALFA Academy के बारे में" में
     ]);
   }
 }

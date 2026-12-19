@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -149,16 +150,13 @@ class _WeakCard extends StatelessWidget {
     final s = env.s;
     return Material(
       color: AC.orangeBg,
-      borderRadius: BorderRadius.circular(18),
+      shape: const ChamferShape(cut: 10),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        customBorder: const ChamferShape(cut: 10),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AC.orange.withValues(alpha: 0.5)),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: 0.5))), ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -261,7 +259,7 @@ class _GymTrackPageState extends State<GymTrackPage> {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
             decoration: BoxDecoration(
               color: AC.card,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
               border: Border(top: BorderSide(color: c.withValues(alpha: 0.6), width: 2)),
             ),
             child: Column(
@@ -272,7 +270,7 @@ class _GymTrackPageState extends State<GymTrackPage> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(8)),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: c),
                       child: Text('L${_sel + 1}', style: numStyle(13, color: AC.bg)),
                     ),
                     const SizedBox(width: 8),
@@ -413,9 +411,9 @@ class _GymLearnPageState extends State<GymLearnPage> {
           final on = p == _page;
           return Material(
             color: on ? c : AC.card,
-            borderRadius: BorderRadius.circular(12),
+            shape: const ChamferShape(cut: 6),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              customBorder: const ChamferShape(cut: 6),
               onTap: () => _setPage(p),
               child: Container(
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -452,11 +450,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
           children: [
             for (final f in _facts)
               Container(
-                decoration: BoxDecoration(
-                  color: AC.card,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AC.line),
-                ),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.line)), color: AC.card),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 child: FittedBox(
@@ -663,11 +657,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card]),
-            border: Border.all(color: c.withValues(alpha: 0.7), width: 1.6),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.7), width: 1.6)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card])),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -726,11 +716,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 2),
               padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: colors[i].withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors[i]),
-              ),
+              decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: colors[i])), color: colors[i].withValues(alpha: 0.15)),
               child: Column(
                 children: [
                   Text(letters[i], style: numStyle(22, color: colors[i])),
@@ -758,20 +744,16 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: AC.card2,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AC.line),
-    ),
+    decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)), color: AC.card2),
     child: Row(
       children: [
         for (var i = 0; i < labels.length; i++)
           Expanded(
             child: Material(
               color: i == index ? color : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              shape: const ChamferShape(cut: 6),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                customBorder: const ChamferShape(cut: 6),
                 onTap: () => onTap(i),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 44),
@@ -997,7 +979,7 @@ class _GymWeakPageState extends State<GymWeakPage> {
                             Container(
                               width: 10,
                               height: 34,
-                              decoration: BoxDecoration(color: trackColor(t), borderRadius: BorderRadius.circular(6)),
+                              decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: trackColor(t)),
                             ),
                             const SizedBox(width: 10),
                             Expanded(

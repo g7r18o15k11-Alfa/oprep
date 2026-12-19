@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorAvatar;
 
 import '../audio/sfx_synth.dart';
@@ -456,11 +457,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
               child: Container(
                 constraints: BoxConstraints(maxWidth: w * 0.62),
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xCC0B0E14),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kMonsterLooks[_kind]!.body.withValues(alpha: 0.7)),
-                ),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: kMonsterLooks[_kind]!.body.withValues(alpha: 0.7))), color: const Color(0xCC0B0E14)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
@@ -496,7 +493,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
                 child: Container(
                   constraints: BoxConstraints(maxWidth: w * 0.55),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(color: AC.text, borderRadius: BorderRadius.circular(14)),
+                  decoration: ShapeDecoration(shape: ChamferShape(cut: 10), color: AC.text),
                   child: Text(
                     _phase == _Phase.attack ? s.f('battle.hit', {'n': _attack}) : s.t('taunt.${_kind.name}'),
                     style: small.copyWith(color: AC.bg, fontWeight: FontWeight.w800),
@@ -538,7 +535,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: const BoxDecoration(
         color: AC.card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
         border: Border(top: BorderSide(color: AC.purple, width: 2)),
       ),
       child: q == null

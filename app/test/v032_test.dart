@@ -395,7 +395,8 @@ void main() {
       // 4) मेनू की पंक्ति "अपनी परीक्षा बदलें"
       t.state<HomeShellState>(find.byType(HomeShell)).openMenu();
       await pumpN(t, 6);
-      expect(find.text(s.t('mistake_diary')), findsWidgets);
+      // मेनू खुला (ऊपर अब "ग़लतियाँ और सुधार" पंक्ति — पुराना "ग़लतियों की डायरी" शब्द नहीं)
+      expect(find.byKey(const ValueKey('drawer_list')), findsOneWidget);
       final drawerScroll = find.descendant(of: find.byKey(const ValueKey('drawer_list')), matching: find.byType(Scrollable)).first;
       await t.scrollUntilVisible(find.text(s.t('dr_settings')), 200, scrollable: drawerScroll);
       expect(find.text(s.t('dr_change_exam')), findsOneWidget);

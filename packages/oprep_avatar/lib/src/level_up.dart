@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import 'catalog.dart';
 import 'colors.dart';
@@ -225,11 +226,7 @@ class _UnlockChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
-        decoration: BoxDecoration(
-          color: AvatarColors.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AvatarColors.line),
-        ),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

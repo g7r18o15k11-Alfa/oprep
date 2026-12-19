@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/version.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show ChamferShape;
 import 'home.dart';
 
 /// About — ALFA Academy का परिचय और संपर्क (निदेशक: एक About पेज; ऑफ़लाइन कोचिंग/फ़िज़िकल का प्रचार ठीक)
@@ -11,7 +12,9 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
+    final st = AppScope.of(context);
+    final s = st.s;
+    final cat = st.master.catalog;
     Widget contact(IconData icon, String label, String value, String? url) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Box(
@@ -38,7 +41,7 @@ class AboutScreen extends StatelessWidget {
             width: 64,
             height: 64,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: C.gold, borderRadius: BorderRadius.circular(18)),
+            decoration: const ShapeDecoration(color: C.gold, shape: ChamferShape(cut: 12)),
             child: Text('OP', style: numStyle(26, color: C.bg)),
           ),
           const SizedBox(width: 14),
@@ -48,6 +51,9 @@ class AboutScreen extends StatelessWidget {
               // सिपाही-ऐप (flavor constable)
               if (Flavor.isConstable) Text(s.t('flavor_bpc'), key: const ValueKey('about_flavor'), style: ts(16, w: FontWeight.w800, c: C.goldLight)),
               Text('Powered by ALFA Academy · $appVersionLabel', key: const ValueKey('about_version'), style: small),
+              // सामग्री-संस्करण (पहले मास्टर बैंक के नीचे छात्रों को दिखता था) — अब सिर्फ़ यहाँ
+              if (cat != null)
+                Text(s.f('mb_data_version', {'v': cat.version, 'b': cat.bank}), key: const ValueKey('about_data_version'), style: tiny),
             ]),
           ),
         ]),

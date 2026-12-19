@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorLevel, LevelSystem, WarriorAvatar, CoinIcon;
 
 import '../audio/arcade_sound.dart';
@@ -247,7 +248,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
       backgroundColor: AC.bg,
       body: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: RadialGradient(center: Alignment(0.9, -1.1), radius: 1.4, colors: [Color(0x26C9F24D), AC.bg]),
+          gradient: RadialGradient(center: Alignment(0.9, -1.1), radius: 1.2, colors: [Color(0x1A4D7CFF), AC.bg]),
         ),
         child: SafeArea(
           child: CustomScrollView(
@@ -323,10 +324,9 @@ class _ArcadeHomeState extends State<ArcadeHome> {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: AC.card,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AC.gold.withValues(alpha: 0.5)),
+              shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.6))),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -394,43 +394,38 @@ class _ArcadeHomeState extends State<ArcadeHome> {
     final done = widget.missionDoneToday;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: done ? null : _startMission,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(colors: [Color(0xFF26330F), Color(0xFF141A0B)]),
-              border: Border.all(color: AC.lime.withValues(alpha: 0.7), width: 1.6),
-            ),
-            child: Row(
-              children: [
-                GameIcon(m.gameId, size: 48),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.t('mission.badge').toUpperCase(),
-                        style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800, letterSpacing: 0.6),
-                      ),
-                      Text(done ? s.t('mission.done') : s.t('mission.title'), style: h3),
-                      Text(m.title(widget.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
-                      Text(s.t('mission.rule'), style: tiny.copyWith(color: AC.lime)),
-                    ],
+      child: OpCard(
+        onTap: done ? null : _startMission,
+        edge: G.gold2,
+        edgeWidth: 1.5,
+        glow: true,
+        pad: const EdgeInsets.all(10),
+        fill: const LinearGradient(colors: [Color(0xFF2E2208), Color(0xFF121528)]),
+        child: Row(
+          children: [
+            GameIcon(m.gameId, size: 44),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.t('mission.badge').toUpperCase(),
+                    style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800, letterSpacing: 0.6),
                   ),
-                ),
-                if (done)
-                  const Icon(Icons.verified_rounded, color: AC.lime, size: 30)
-                else
-                  const Icon(Icons.play_circle_fill_rounded, color: AC.lime, size: 40),
-              ],
+                  Text(done ? s.t('mission.done') : s.t('mission.title'), style: h3),
+                  Text(m.title(widget.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                  Text(s.t('mission.rule'), style: tiny.copyWith(color: AC.lime)),
+                ],
+              ),
             ),
-          ),
+            if (done) const Icon(Icons.verified_rounded, color: AC.lime, size: 30) else Container(
+                    width: 38,
+                    height: 34,
+                    decoration: const ShapeDecoration(shape: SlantBorder(slant: 7), gradient: LinearGradient(colors: G.goldGrad)),
+                    child: const Icon(Icons.play_arrow_rounded, color: G.onGold, size: 24),
+                  ),
+          ],
         ),
       ),
     );
@@ -449,27 +444,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
             Padding(
               key: ValueKey('arcade_filter_${f.name}'),
               padding: const EdgeInsets.only(right: 6),
-              child: Material(
-                color: _filter == f ? AC.lime : AC.card,
-                borderRadius: BorderRadius.circular(22),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
-                  onTap: () => setState(() => _filter = f),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: _filter == f ? AC.lime : AC.line),
-                    ),
-                    child: Text(
-                      label(f),
-                      style: small.copyWith(color: _filter == f ? AC.bg : AC.text, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-              ),
+              child: OpChip(label: label(f), selected: _filter == f, onTap: () => setState(() => _filter = f)),
             ),
           ],
         ],
@@ -515,107 +490,97 @@ class _GameCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: s.t('g.${info.id}'),
-      child: Material(
-        color: AC.card,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: locked ? AC.line : c.withValues(alpha: 0.55), width: 1.4),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: OpCard(
+        onTap: onTap,
+        edge: locked ? AC.line : c.withValues(alpha: 0.6),
+        pad: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    GameIcon(info.id, size: 62, locked: gate.state == GateState.lockedLevel),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                GameIcon(info.id, size: 54, locked: gate.state == GateState.lockedLevel),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.t('g.${info.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
+                      const SizedBox(height: 3),
+                      Wrap(
+                        spacing: 5,
+                        runSpacing: 4,
                         children: [
-                          Text(s.t('g.${info.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
-                          const SizedBox(height: 3),
-                          Wrap(
-                            spacing: 5,
-                            runSpacing: 4,
-                            children: [
-                              Chip2(subj, color: c),
-                              Chip2(
-                                s.t(info.isLearning ? 'kind.learning' : 'kind.fun'),
-                                color: info.isLearning ? AC.green : AC.orange,
-                                icon: info.isLearning ? Icons.school_rounded : Icons.sports_esports_rounded,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            s.t('gd.${info.id}'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tiny.copyWith(color: AC.muted),
+                          Chip2(subj, color: c),
+                          Chip2(
+                            s.t(info.isLearning ? 'kind.learning' : 'kind.fun'),
+                            color: info.isLearning ? AC.green : AC.orange,
+                            icon: info.isLearning ? Icons.school_rounded : Icons.sports_esports_rounded,
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(statusIcon, size: 16, color: statusColor),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        statusText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: small.copyWith(color: statusColor, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
-                    Flexible(
-                      child: Text(
-                        energyText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const Spacer(),
-                    if (info.isLearning && stars > 0) ...[
-                      const Icon(Icons.star_rounded, size: 16, color: AC.gold),
-                      Text('$stars', style: numStyle(13, color: AC.gold)),
-                    ] else if (best > 0)
+                      const SizedBox(height: 5),
                       Text(
-                        s.f('card.best', {'n': best}),
-                        style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w700),
+                        s.t('gd.${info.id}'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tiny.copyWith(color: AC.muted),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-                if (info.isLearning)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.timer_outlined, size: 14, color: AC.green),
-                        const SizedBox(width: 4),
-                        Text(
-                          s.t('card.study'),
-                          style: tiny.copyWith(color: AC.green, fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(statusIcon, size: 16, color: statusColor),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    statusText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: small.copyWith(color: statusColor, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
+                Flexible(
+                  child: Text(
+                    energyText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const Spacer(),
+                if (info.isLearning && stars > 0) ...[
+                  const Icon(Icons.star_rounded, size: 16, color: AC.gold),
+                  Text('$stars', style: numStyle(13, color: AC.gold)),
+                ] else if (best > 0)
+                  Text(
+                    s.f('card.best', {'n': best}),
+                    style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w700),
                   ),
               ],
             ),
-          ),
+            if (info.isLearning)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.timer_outlined, size: 14, color: AC.green),
+                    const SizedBox(width: 4),
+                    Text(
+                      s.t('card.study'),
+                      style: tiny.copyWith(color: AC.green, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -659,7 +624,7 @@ Future<void> showArcadeNeedFallback(
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: AC.card,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    shape: const Border(top: BorderSide(color: G.gold2, width: 1.5)),
     builder: (ctx) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),

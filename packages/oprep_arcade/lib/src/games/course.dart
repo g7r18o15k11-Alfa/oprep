@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../core/progress.dart';
 import '../drill/drill.dart';
@@ -108,7 +109,7 @@ CourseSpec wordRainCourse(String contentLang, String ui) {
   return CourseSpec(
     trackId: 'wr.$contentLang',
     content: contentLang,
-    label: ArcadeStrings(contentLang == 'en' ? 'en' : ui).t(contentLang == 'en' ? 'wr.english' : 'wr.hindi'),
+    label: ArcadeStrings(ui).t(contentLang == 'en' ? 'wr.english' : 'wr.hindi'),
     speakOnCorrect: true,
     accent: contentLang == 'en' ? AC.blue : AC.pink,
     reviewed: kWordRainReviewed,
@@ -311,11 +312,7 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: AC.card,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AC.line),
-    ),
+    decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)), color: AC.card),
     child: Row(
       children: [
         for (var i = 0; i < labels.length; i++)
@@ -325,7 +322,7 @@ class _Segmented extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(color: i == selected ? color : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: i == selected ? color : Colors.transparent),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

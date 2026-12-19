@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -87,25 +88,21 @@ class _VbHomeState extends State<VbHome> {
         children: [
           Container(
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: AC.card2,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AC.line),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)), color: AC.card2),
             child: Row(
               children: [
                 for (final l in ['en', 'hi'])
                   Expanded(
                     child: Material(
                       color: _lang == l ? _vbColor : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      shape: const ChamferShape(cut: 6),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
+                        customBorder: const ChamferShape(cut: 6),
                         onTap: () => setState(() => _lang = l),
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 46),
                           alignment: Alignment.center,
-                          child: Text(l == 'en' ? 'English' : 'हिंदी', style: h3.copyWith(color: _lang == l ? AC.bg : AC.text)),
+                          child: Text(s.t(l == 'en' ? 'f.english' : 'f.hindi'), style: h3.copyWith(color: _lang == l ? AC.bg : AC.text)),
                         ),
                       ),
                     ),
@@ -141,16 +138,13 @@ class _TrackCard extends StatelessWidget {
     final mission = env.missionTask?.trackId == track.id;
     return Material(
       color: AC.card,
-      borderRadius: BorderRadius.circular(18),
+      shape: const ChamferShape(cut: 10),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        customBorder: const ChamferShape(cut: 10),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: mission ? AC.lime : c.withValues(alpha: 0.45), width: mission ? 2 : 1.3),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: mission ? AC.lime : c.withValues(alpha: 0.45), width: mission ? 2 : 1.3)), ),
           child: Row(
             children: [
               Container(
@@ -298,7 +292,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
             decoration: BoxDecoration(
               color: AC.card,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
               border: Border(top: BorderSide(color: c, width: 2)),
             ),
             child: Column(
@@ -455,7 +449,7 @@ class _VbLearnPageState extends State<VbLearnPage> {
                           const SizedBox(height: 14),
                           Container(
                             padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(color: AC.bg.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(16)),
+                            decoration: ShapeDecoration(shape: ChamferShape(cut: 10), color: AC.bg.withValues(alpha: 0.85)),
                             child: Text(it.note, textAlign: TextAlign.center, style: body),
                           ),
                         ],
@@ -708,9 +702,9 @@ class _VbPracticePageState extends State<VbPracticePage> {
         : (AC.card, AC.line, AC.text);
     return Material(
       color: bg,
-      borderRadius: BorderRadius.circular(16),
+      shape: const ChamferShape(cut: 10),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        customBorder: const ChamferShape(cut: 10),
         onTap: matched ? null : onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),

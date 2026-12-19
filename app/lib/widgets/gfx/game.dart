@@ -7,124 +7,16 @@
 // सबसे ज़रूरी बटन); बाकी प्रभाव घटना पर। lite/कम-एनिमेशन में सब स्थिर (GfxScope.still)।
 //
 // हर स्क्रीन यही टुकड़े इस्तेमाल करे — अपना अलग रूप न बनाए।
-import 'dart:math' as math;
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
+import 'package:oprep_style/oprep_style.dart';
+
+export 'package:oprep_style/oprep_style.dart';
 
 import 'fx.dart';
 
-/// गेम-रूप के रंग (C के ऊपर)। हर पट्टी-रंग का एक काम।
-class G {
-  static const bg = Color(0xFF07090F);
-  static const s1 = Color(0xFF11162A);
-  static const s2 = Color(0xFF1A2140);
-  static const line = Color(0xFF2F3A66);
-  static const muted = Color(0xFF9AA4C7);
-
-  static const gold1 = Color(0xFFFFE27A);
-  static const gold2 = Color(0xFFFFB300);
-  static const gold3 = Color(0xFFE07B00);
-  static const goldLip = Color(0xFFA85A00);
-  static const onGold = Color(0xFF2A1700);
-  static const goldGrad = [gold1, gold2, gold3];
-
-  // 7 पट्टी-रंग (मिशन/सूची) — क्रम से
-  static const red = Color(0xFFFF4D4D);
-  static const orange = Color(0xFFFF9F1A);
-  static const green = Color(0xFF2ECC71);
-  static const cyan = Color(0xFF22C1E8);
-  static const blue = Color(0xFF4D7CFF);
-  static const violet = Color(0xFFB86BFF);
-  static const amber = Color(0xFFFFC933);
-  static const strips = [red, orange, green, cyan, blue, violet, amber];
-  static Color strip(int i) => strips[i % strips.length];
-
-  // सामग्री-प्रकार का एक रंग
-  static const notes = Color(0xFF1F9D55);
-  static const oneLiner = Color(0xFFD97706);
-  static const mcq = Color(0xFF2563EB);
-  static const pyq = Color(0xFF9333EA);
-  static const ca = Color(0xFF0EA5E9);
-
-  // ख़तरा/ग़लती
-  static const danger1 = Color(0xFFFF6B6B);
-  static const danger2 = Color(0xFFD91F2C);
-  static const dangerLip = Color(0xFF7D0C15);
-
-  // स्पेशल
-  static const special1 = Color(0xFF9B35FF);
-  static const special2 = Color(0xFFFF3DAE);
-
-  /// रंग का गहरा रूप (पट्टी की पृष्ठभूमि में मिलाने को)
-  static Color deep(Color c, [double k = .35]) => Color.lerp(c, const Color(0xFF0B0F1E), 1 - k)!;
-}
-
-/// तिरछा/कटे-कोने वाला आकार — बटन, पट्टी, chip सब इसी से।
-/// [slant] = दाएँ नीचे (और बाएँ ऊपर, [both] हो तो) कितना कटे।
-class SlantBorder extends OutlinedBorder {
-  const SlantBorder({this.slant = 9, this.both = true, super.side});
-  final double slant;
-  final bool both;
-
-  Path _path(Rect r) {
-    final s = math.min(slant, r.height / 2);
-    return Path()
-      ..moveTo(r.left + (both ? s : 0), r.top)
-      ..lineTo(r.right, r.top)
-      ..lineTo(r.right - s, r.bottom)
-      ..lineTo(r.left, r.bottom)
-      ..close();
-  }
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => _path(rect.deflate(side.width));
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    if (side.style == BorderStyle.none || side.width == 0) return;
-    canvas.drawPath(_path(rect.deflate(side.width / 2)), side.toPaint());
-  }
-
-  @override
-  ShapeBorder scale(double t) => SlantBorder(slant: slant * t, both: both, side: side.scale(t));
-  @override
-  SlantBorder copyWith({BorderSide? side}) => SlantBorder(slant: slant, both: both, side: side ?? this.side);
-}
-
-/// कटे कोनों वाला कार्ड-आकार (बाएँ-ऊपर और दाएँ-नीचे)
-class ChamferShape extends OutlinedBorder {
-  const ChamferShape({this.cut = 10, super.side});
-  final double cut;
-  Path _p(Rect r) => Path()
-    ..moveTo(r.left + cut, r.top)
-    ..lineTo(r.right, r.top)
-    ..lineTo(r.right, r.bottom - cut)
-    ..lineTo(r.right - cut, r.bottom)
-    ..lineTo(r.left, r.bottom)
-    ..lineTo(r.left, r.top + cut)
-    ..close();
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => _p(rect.deflate(side.width));
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _p(rect);
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    if (side.width == 0) return;
-    canvas.drawPath(_p(rect.deflate(side.width / 2)), side.toPaint());
-  }
-
-  @override
-  ShapeBorder scale(double t) => ChamferShape(cut: cut * t, side: side.scale(t));
-  @override
-  ChamferShape copyWith({BorderSide? side}) => ChamferShape(cut: cut, side: side ?? this.side);
-}
+// रंग G, SlantBorder, ChamferShape अब साझा package oprep_style में (packages भी वही इस्तेमाल करते हैं)।
 
 /// सुनहरी किनार वाला गेम-कार्ड (कटे कोने)। पतला: अंदर की जगह [pad]।
 class GameCard extends StatelessWidget {
@@ -438,7 +330,7 @@ class CoinShine extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         GoldCoin(size: h - 9),
         const SizedBox(width: 5),
-        Text(text, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: big ? 16 : 14, color: G.gold1, height: 1)),
+        Text(text, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontWeight: FontWeight.w700, fontSize: big ? 16 : 14, color: G.gold1, height: 1)),
       ]),
     );
     chip = ShimmerSweep(period: const Duration(milliseconds: 2400), strength: .55, shape: shape, child: chip);

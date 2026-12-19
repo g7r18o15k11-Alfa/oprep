@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oprep_style/oprep_style.dart';
+
 import '../theme.dart';
 
 class ChartPoint {
@@ -138,9 +140,9 @@ class RouteView extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: height,
         width: double.infinity,
-        decoration: BoxDecoration(color: PC.card2, borderRadius: BorderRadius.circular(14), border: Border.all(color: PC.line)),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
+        decoration: const ShapeDecoration(color: PC.card2, shape: ChamferShape(cut: 10, side: BorderSide(color: PC.line))),
+        child: ClipPath(
+          clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 10)),
           child: CustomPaint(painter: _RoutePainter(List.of(route), scaleLabel)),
         ),
       );

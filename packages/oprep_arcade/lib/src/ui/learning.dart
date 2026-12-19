@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -238,17 +239,14 @@ class ModeButtons extends StatelessWidget {
     Widget b(ArcadePlayMode m, String label, IconData icon, Color color) => Expanded(
       child: Material(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(16),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          customBorder: const ChamferShape(cut: 10),
           onTap: () => onMode(m),
           child: Container(
             constraints: const BoxConstraints(minHeight: 78),
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: color.withValues(alpha: 0.7), width: 1.6),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: color.withValues(alpha: 0.7), width: 1.6)), ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -679,11 +677,7 @@ class _HintBox extends StatelessWidget {
     width: double.infinity,
     margin: const EdgeInsets.only(top: 6),
     padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: AC.yellowBg,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AC.yellow.withValues(alpha: 0.6)),
-    ),
+    decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.yellow.withValues(alpha: 0.6))), color: AC.yellowBg),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

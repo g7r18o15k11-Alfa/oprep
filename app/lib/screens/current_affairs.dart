@@ -6,6 +6,7 @@ import '../content/feeds.dart';
 import '../content/models.dart';
 import '../engine/builder.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show ChamferShape, G, SlantBorder;
 import '../widgets/study_zone.dart';
 import 'oneliners.dart';
 import 'test_runner.dart';
@@ -37,17 +38,38 @@ class CurrentAffairsScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(s.t('ca_title')),
-          bottom: TabBar(
-            indicatorColor: C.ca,
-            labelColor: C.ca,
-            unselectedLabelColor: C.muted,
-            labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15),
-            // v0.3.4: 320 dp पर "वन-लाइनर (78)" कटता था — नाम ऊपर, गिनती नीचे (दो पंक्ति, पूरा दिखे)
-            tabs: [
-              _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: b.cards.length),
-              _CaTab(key: const ValueKey('ca_tab_1'), label: s.t('ca_tab_ol_t'), n: p?.oneLiners.length ?? 0),
-              _CaTab(key: const ValueKey('ca_tab_2'), label: s.t('ca_tab_mcq_t'), n: p?.mcq.length ?? 0),
-            ],
+          // गेम-रूप: Material टैब-पट्टी की जगह तिरछे खानों वाली segmented पट्टी (चुना = आसमानी भराव)
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(58),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+              child: DecoratedBox(
+                decoration: const ShapeDecoration(color: Color(0xFF0D1122), shape: ChamferShape(cut: 8, side: BorderSide(color: G.line))),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: TabBar(
+                    indicator: ShapeDecoration(
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(C.ca, Colors.white, .15)!, C.ca]),
+                      shape: const SlantBorder(slant: 8),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    splashFactory: NoSplash.splashFactory,
+                    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                    labelColor: const Color(0xFF04131C),
+                    unselectedLabelColor: C.muted,
+                    labelPadding: EdgeInsets.zero,
+                    labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15),
+                    // v0.3.4: 320 dp पर "वन-लाइनर (78)" कटता था — नाम ऊपर, गिनती नीचे (दो पंक्ति, पूरा दिखे)
+                    tabs: [
+                      _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: b.cards.length),
+                      _CaTab(key: const ValueKey('ca_tab_1'), label: s.t('ca_tab_ol_t'), n: p?.oneLiners.length ?? 0),
+                      _CaTab(key: const ValueKey('ca_tab_2'), label: s.t('ca_tab_mcq_t'), n: p?.mcq.length ?? 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
         body: StudyZone(
@@ -420,7 +442,7 @@ class _CaTab extends StatelessWidget {
   final int n;
   @override
   Widget build(BuildContext context) => Tab(
-        height: 52,
+        height: 46,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, height: 1.15))),
           Text('($n)', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, height: 1.1)),

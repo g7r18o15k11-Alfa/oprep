@@ -111,6 +111,7 @@ const Map<String, (String, String)> kArcadeStrings = {
     'जोड़, घटाव, गुणा, भाग, पहाड़े, वर्ग — गिरते उत्तर फोड़ो या नंबर-पैड पर लिखो',
     'Add, subtract, multiply, divide, tables, squares — smash falling answers or type them',
   ),
+  'ff.sub': ('हर किट पर तेज़ अभ्यास', 'Speed drill on any kit'),
   'gd.fast_fire': ('किसी भी किट पर तेज़ अभ्यास: बारिश, योद्धा-लहर या रॉकेट-रेस', 'Speed drill on any kit: rain, monster wave or rocket race'),
   'gd.math_gym': (
     'जोड़ से BODMAS तक — पहाड़े, भिन्न, प्रतिशत, तरकीबें; सीखें → अभ्यास → परीक्षा',

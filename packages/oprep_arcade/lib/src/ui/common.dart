@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import 'progress_hue.dart';
 import 'theme.dart';
 
-/// Big lime button (≥ 52 px).
+/// मुख्य बटन: तिरछा, gradient, नीचे गहरा "होंठ" (गेम-रूप)। [color] = AC.lime → सुनहरा;
+/// कोई और रंग दिया हो तो उसी रंग का। 44–48dp दिखे (dense 42), छूने का क्षेत्र ≥ 48dp।
 class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
@@ -30,45 +32,60 @@ class PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
+    final gold = color == AC.lime;
+    final grad = !enabled
+        ? const [Color(0xFF2A3256), Color(0xFF1C2240)]
+        : gold
+            ? G.goldGrad
+            : [Color.lerp(color, Colors.white, .12)!, color, Color.lerp(color, Colors.black, .22)!];
+    final lip = !enabled ? const Color(0xFF0B0F22) : (gold ? G.goldLip : Color.lerp(color, Colors.black, .55)!);
+    final f = !enabled ? AC.muted : (gold ? G.onGold : fg);
     return Semantics(
       button: true,
       label: label,
       child: Material(
-        color: enabled ? color : AC.line,
-        borderRadius: BorderRadius.circular(16),
+        type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          customBorder: const SlantBorder(slant: 10),
           onTap: onTap,
-          child: Container(
-            width: expand ? double.infinity : null,
-            constraints: BoxConstraints(minHeight: dense ? 46 : 54),
-            padding: EdgeInsets.symmetric(horizontal: dense ? 14 : 18, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[Icon(icon, size: dense ? 18 : 20, color: enabled ? fg : AC.muted), const SizedBox(width: 8)],
-                Flexible(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: (dense ? body : h3).copyWith(color: enabled ? fg : AC.muted, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: fg.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Container(
+              width: expand ? double.infinity : null,
+              constraints: BoxConstraints(minHeight: dense ? 42 : 46),
+              padding: EdgeInsets.symmetric(horizontal: dense ? 14 : 18, vertical: 5),
+              decoration: ShapeDecoration(
+                shape: const SlantBorder(slant: 10),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
+                shadows: [BoxShadow(color: lip, offset: const Offset(0, 3.5))],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: dense ? 18 : 20, color: f), const SizedBox(width: 8)],
+                  Flexible(
                     child: Text(
-                      trailing!,
-                      style: tiny.copyWith(color: enabled ? fg : AC.muted, fontWeight: FontWeight.w800),
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: (dense ? body : h3).copyWith(color: f, fontWeight: FontWeight.w800, height: 1.15),
                     ),
                   ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: ShapeDecoration(color: f.withValues(alpha: 0.14), shape: const SlantBorder(slant: 5)),
+                      child: Text(
+                        trailing!,
+                        style: tiny.copyWith(color: f, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -89,14 +106,14 @@ class GhostButton extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: Colors.transparent,
     child: InkWell(
-      borderRadius: BorderRadius.circular(14),
+      customBorder: const SlantBorder(slant: 9),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AC.line, width: 1.4),
+        constraints: const BoxConstraints(minHeight: 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: const ShapeDecoration(
+          shape: SlantBorder(slant: 9, side: BorderSide(color: Color(0xFF3A4677), width: 1.3)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), G.s2]),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -162,7 +179,8 @@ class ArcadeScaffold extends StatelessWidget {
       backgroundColor: AC.bg,
       body: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: RadialGradient(center: const Alignment(0.9, -1.1), radius: 1.3, colors: [accent.withValues(alpha: 0.10), AC.bg]),
+          // मुख्य (सुनहरा) accent पर भूरा धब्बा नहीं — हल्का नीला; बाकी खेलों का अपना रंग
+          gradient: RadialGradient(center: const Alignment(0.9, -1.1), radius: 1.3, colors: [(accent == AC.lime ? G.blue : accent).withValues(alpha: 0.07), AC.bg]),
         ),
         child: SafeArea(
           child: Column(
@@ -245,17 +263,15 @@ class OptionTile extends StatelessWidget {
       label: text,
       child: Material(
         color: bg,
-        borderRadius: BorderRadius.circular(16),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          customBorder: const ChamferShape(cut: 10),
           onTap: onTap,
           child: Container(
             constraints: BoxConstraints(minHeight: big ? 68 : 56),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: border, width: state == OptionState.idle ? 1.4 : 2.2),
-              boxShadow: state == OptionState.idle ? [const BoxShadow(color: Color(0x33000000), offset: Offset(0, 3), blurRadius: 0)] : null,
+            decoration: ShapeDecoration(
+              shape: ChamferShape(cut: 10, side: BorderSide(color: border, width: state == OptionState.idle ? 1.4 : 2.2)),
             ),
             alignment: Alignment.center,
             child: Row(
@@ -308,7 +324,7 @@ class Chip2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(color: bg ?? color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(20)),
+    decoration: ShapeDecoration(color: bg ?? color.withValues(alpha: 0.13), shape: const SlantBorder(slant: 5)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -404,13 +420,12 @@ class Panel extends StatelessWidget {
   final Color border;
   final double radius;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: padding,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: border),
-    ),
+  Widget build(BuildContext context) => OpCard(
+    pad: padding,
+    edge: border,
+    // सादा कार्ड-रंग = गेम-रूप का गहरा gradient; और कोई रंग दिया हो तो वही
+    color: color == AC.card ? null : color,
+    cut: radius < 10 ? 6 : 10,
     child: child,
   );
 }
@@ -427,67 +442,64 @@ class HowToCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const colors = [AC.lime, AC.blue, AC.pink];
+    const colors = [G.gold2, AC.blue, AC.pink];
+    // छोटा कार्ड नीचे की ओर: पीछे का खेल-पन्ना हल्का दिखता रहे, एक ही साफ़ बटन
     return ColoredBox(
-      color: const Color(0xE60B0E14),
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(18),
-          child: Panel(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-            border: AC.lime.withValues(alpha: 0.5),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    if (icon != null) ...[SizedBox(width: 48, height: 48, child: icon), const SizedBox(width: 10)],
-                    Expanded(
-                      child: Column(
+      color: const Color(0x9907090F),
+      child: SafeArea(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+            child: OpCard(
+              edge: G.gold2,
+              glow: true,
+              pad: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      if (icon != null) ...[SizedBox(width: 36, height: 36, child: icon), const SizedBox(width: 10)],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: tiny.copyWith(color: G.gold1, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
+                            Text(gameTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  for (var i = 0; i < steps.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            title,
-                            style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                          Container(
+                            width: 24,
+                            height: 22,
+                            margin: const EdgeInsets.only(top: 1),
+                            alignment: Alignment.center,
+                            decoration: ShapeDecoration(
+                              color: colors[i % 3].withValues(alpha: 0.18),
+                              shape: SlantBorder(slant: 5, side: BorderSide(color: colors[i % 3], width: 1.3)),
+                            ),
+                            child: Text('${i + 1}', style: numStyle(13, color: colors[i % 3])),
                           ),
-                          Text(gameTitle, style: h2),
+                          const SizedBox(width: 9),
+                          Expanded(child: Text(steps[i], style: body.copyWith(fontSize: 14, height: 1.3))),
                         ],
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                for (var i = 0; i < steps.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: colors[i % 3].withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: colors[i % 3], width: 1.6),
-                          ),
-                          child: Text('${i + 1}', style: numStyle(15, color: colors[i % 3])),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: Text(steps[i], style: body),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 6),
-                PillButton(label: button, icon: Icons.play_arrow_rounded, onTap: onDone),
-              ],
+                  const SizedBox(height: 4),
+                  PillButton(label: button, icon: Icons.play_arrow_rounded, dense: true, onTap: onDone),
+                ],
+              ),
             ),
           ),
         ),
@@ -506,10 +518,9 @@ class StatBox extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-      decoration: BoxDecoration(
+      decoration: const ShapeDecoration(
         color: AC.card2,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AC.line),
+        shape: ChamferShape(cut: 8, side: BorderSide(color: AC.line)),
       ),
       child: Column(
         children: [

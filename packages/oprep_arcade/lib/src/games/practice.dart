@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../core/catalog.dart';
 import '../core/hooks.dart';
@@ -273,12 +274,9 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
           Container(
             key: const ValueKey('mcq_topic_box'),
             padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C2A4A), Color(0xFF151A23)]),
-              border: Border.all(color: AC.blue.withValues(alpha: 0.75), width: 1.5),
-              boxShadow: [BoxShadow(color: AC.blue.withValues(alpha: 0.18), blurRadius: 14, spreadRadius: -4)],
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.blue.withValues(alpha: 0.75), width: 1.5)), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C2A4A), Color(0xFF151A23)]),
+              
+              shadows: [BoxShadow(color: AC.blue.withValues(alpha: 0.18), blurRadius: 14, spreadRadius: -4)]),
             child: Row(
               children: [
                 Container(
@@ -445,13 +443,10 @@ class _StartButton extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            gradient: on ? const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold, Color(0xFFC9962A)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
-            color: on ? null : AC.line,
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 6), gradient: on ? const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold, Color(0xFFC9962A)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
+            color: on ? null : AC.line),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            customBorder: const ChamferShape(cut: 6),
             onTap: onTap,
             child: SizedBox(
               height: 44,
@@ -512,7 +507,7 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
     excludeSemantics: true,
     child: Material(
       color: const Color(0xFF2A1013),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFFF5A5A), width: 1.6)),
+      shape: const SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFF5A5A), width: 1.6)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const ValueKey('mcq_record'),

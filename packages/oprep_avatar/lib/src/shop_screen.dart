@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import 'catalog.dart';
 import 'colors.dart';
@@ -101,6 +102,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: AvatarColors.card,
+          shape: const ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.2)),
           title: Text(s.t('confirm_title'), style: AvatarText.t(20, weight: FontWeight.w800)),
           content: Text(
             s.f('confirm_body', {'item': name, 'price': formatCoins(price), 'left': formatCoins(widget.coinsSpendable - price)}),
@@ -115,11 +117,12 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             FilledButton(
               onPressed: () => Navigator.pop(c, true),
               style: FilledButton.styleFrom(
-                backgroundColor: AvatarColors.lime,
-                foregroundColor: AvatarColors.bg,
+                backgroundColor: G.gold2,
+                foregroundColor: G.onGold,
                 minimumSize: const Size(64, 48),
+                shape: const SlantBorder(slant: 8),
               ),
-              child: Text(s.t('yes_buy'), style: AvatarText.t(16, weight: FontWeight.w800, color: AvatarColors.bg)),
+              child: Text(s.t('yes_buy'), style: AvatarText.t(16, weight: FontWeight.w800, color: G.onGold)),
             ),
           ],
         ),
@@ -173,15 +176,11 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     final shown = previewItem == null ? widget.equipped : ShopCatalog.equip(widget.equipped, previewItem.id);
     final nextName = prog.nextInfo?.name(lang);
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AvatarColors.line),
-        gradient: RadialGradient(
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), gradient: RadialGradient(
           center: const Alignment(0, -0.25),
           radius: 0.9,
           colors: [Color.lerp(info.colorDark, AvatarColors.card, 0.45)!, AvatarColors.card],
-        ),
-      ),
+        )),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,24 +256,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     Widget tab(int i, String label) => Expanded(
           child: Padding(
             padding: EdgeInsets.only(left: i == 0 ? 0 : 6, right: i == 0 ? 6 : 0),
-            child: Material(
-              color: _tab == i ? AvatarColors.lime : AvatarColors.card,
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: () => setState(() => _tab = i),
-                child: Container(
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    border: _tab == i ? null : Border.all(color: AvatarColors.line),
-                  ),
-                  child: Text(label,
-                      style: AvatarText.t(16, weight: FontWeight.w800, color: _tab == i ? AvatarColors.bg : AvatarColors.text)),
-                ),
-              ),
-            ),
+            child: OpChip(label: label, selected: _tab == i, fontSize: 15, expand: true, onTap: () => setState(() => _tab = i)),
           ),
         );
     return Row(children: [tab(0, s.t('tab_gear')), tab(1, s.t('tab_powerups'))]);
@@ -352,18 +334,15 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
 
     return Material(
       color: AvatarColors.card,
-      borderRadius: BorderRadius.circular(18),
+      shape: const ChamferShape(cut: 10),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        customBorder: const ChamferShape(cut: 10),
         onTap: () => setState(() => _preview = previewing ? null : it.id),
         child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(
               color: worn ? AvatarColors.lime : (previewing ? AvatarColors.lime.withValues(alpha: 0.5) : AvatarColors.line),
               width: worn ? 1.6 : 1,
-            ),
-          ),
+            )), ),
           padding: const EdgeInsets.all(8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -414,11 +393,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     return [
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF211B0A),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF4A3B12)),
-        ),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Color(0xFF4A3B12))), color: const Color(0xFF211B0A)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -451,11 +426,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     }
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AvatarColors.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AvatarColors.line),
-      ),
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -500,10 +471,9 @@ class _CoinChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: AvatarColors.card,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AvatarColors.line),
+          shape: SlantBorder(slant: 7, side: BorderSide(color: AvatarColors.gold.withValues(alpha: .6))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const CoinIcon(size: 20),
@@ -545,31 +515,7 @@ class _ActionButton extends StatelessWidget {
   final bool outline;
 
   @override
-  Widget build(BuildContext context) {
-    final style = AvatarText.t(15, weight: FontWeight.w800, color: outline ? AvatarColors.lime : AvatarColors.bg);
-    return SizedBox(
-      height: 44,
-      child: outline
-          ? OutlinedButton(
-              onPressed: onTap,
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AvatarColors.lime, width: 1.4),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: EdgeInsets.zero,
-              ),
-              child: Text(label, style: style),
-            )
-          : FilledButton(
-              onPressed: onTap,
-              style: FilledButton.styleFrom(
-                backgroundColor: AvatarColors.lime,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: EdgeInsets.zero,
-              ),
-              child: Text(label, style: style),
-            ),
-    );
-  }
+  Widget build(BuildContext context) => OpBtn(label: label, onTap: onTap, kind: outline ? OpBtnKind.dark : OpBtnKind.gold, color: outline ? G.gold2 : null, height: 40, fontSize: 14.5);
 }
 
 class _InfoPill extends StatelessWidget {
@@ -582,7 +528,7 @@ class _InfoPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: BorderRadius.circular(12), border: Border.all(color: AvatarColors.line)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card2),
         alignment: Alignment.center,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -606,10 +552,9 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: filled ? AvatarColors.lime : AvatarColors.limeDark,
-          borderRadius: BorderRadius.circular(999),
-          border: filled ? null : Border.all(color: AvatarColors.lime),
+          shape: SlantBorder(slant: 5, side: filled ? BorderSide.none : const BorderSide(color: AvatarColors.lime)),
         ),
         child: Text(text, style: AvatarText.t(12, weight: FontWeight.w800, color: filled ? AvatarColors.bg : AvatarColors.lime)),
       );

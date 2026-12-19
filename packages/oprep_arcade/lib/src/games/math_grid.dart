@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -234,16 +235,13 @@ class _MathGridScreenState extends State<MathGridScreen> {
     Widget card(int n, String label, Color c) => Expanded(
       child: Material(
         color: AC.card,
-        borderRadius: BorderRadius.circular(20),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          customBorder: const ChamferShape(cut: 10),
           onTap: () => _start(n),
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: c, width: 1.6),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c, width: 1.6)), ),
             child: Column(
               children: [
                 AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _MiniGrid(n, c))),
@@ -273,7 +271,7 @@ class _MathGridScreenState extends State<MathGridScreen> {
           for (var i = 1; i <= 3; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Text('$i. ${s.t('how.math_grid.$i')}', style: small),
+              child: Text('$i. ${s.t('how.math_grid.$i')}', style: small.copyWith(fontSize: 14, color: AC.text)),
             ),
         ],
       ),
@@ -393,9 +391,9 @@ class _MathGridScreenState extends State<MathGridScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Material(
                           color: _notesMode ? AC.yellowBg : AC.card,
-                          borderRadius: BorderRadius.circular(14),
+                          shape: const ChamferShape(cut: 10),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                            customBorder: const ChamferShape(cut: 10),
                             onTap: () => _input(d),
                             child: Container(
                               height: 54,

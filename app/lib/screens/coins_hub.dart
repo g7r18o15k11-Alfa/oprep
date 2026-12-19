@@ -261,22 +261,22 @@ class AdviceCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final (i, g) in a.games.indexed)
-                    ActionChip(
-                      key: ValueKey('adv_game_$g'),
-                      avatar: const Icon(Icons.sports_esports_rounded, size: 16, color: C.gold),
-                      label: Text(games[i], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                      backgroundColor: C.card2,
-                      side: const BorderSide(color: C.line),
-                      onPressed: () => openArcadeGame(context, arcadeGameFor(g)),
-                    ),
+                    ChipX(games[i], key: ValueKey('adv_game_$g'), icon: Icons.sports_esports_rounded, onTap: () => openArcadeGame(context, arcadeGameFor(g))),
                 ]),
               ],
             ]),
           ),
-          if (!shop && !kitsReady) const Padding(padding: EdgeInsets.only(left: 6), child: SoonTag()),
         ]),
         const SizedBox(height: 10),
-        Row(children: [
+        // किट अभी तैयार नहीं: सिर्फ़ एक साफ़ पंक्ति "यह किट जल्द आएगी" — "जल्द" + "मुफ़्त" + "देखें" एक साथ नहीं
+        if (!shop && !kitsReady)
+          Row(children: [
+            const Icon(Icons.hourglass_top_rounded, size: 16, color: C.muted),
+            const SizedBox(width: 6),
+            Expanded(child: Text(s.t('adv_kit_soon'), key: const ValueKey('adv_kit_soon'), style: small)),
+          ])
+        else
+          Row(children: [
           if (price == 0)
             Tag(s.t('free'), color: C.greenText, bg: C.greenBg)
           else ...[

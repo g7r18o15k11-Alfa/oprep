@@ -523,20 +523,25 @@ class StudyGamesStrip extends StatelessWidget {
                         constraints: const BoxConstraints(minHeight: 48),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(_icons[g], size: 18, color: C.games),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  s.t('g.$g'),
-                                  maxLines: 2,
-                                  textAlign: TextAlign.center,
-                                  style: ts(13.5, w: FontWeight.w800, h: 1.15),
+                          // 320 चौड़े फ़ोन पर नाम दो पंक्ति में न टूटे — तंग खाने में आइकन हटे, नाम एक पंक्ति
+                          child: LayoutBuilder(
+                            builder: (_, box) => Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (box.maxWidth >= 96) ...[Icon(_icons[g], size: 18, color: C.games), const SizedBox(width: 4)],
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      s.t('g.$g'),
+                                      maxLines: 1,
+                                      textAlign: TextAlign.center,
+                                      style: ts(13.5, w: FontWeight.w800, h: 1.15),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

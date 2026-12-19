@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../drill/match.dart';
 import '../strings.dart';
@@ -250,10 +251,7 @@ class MatchBoardView extends StatelessWidget {
           onTap: () => onSelect?.call(slot),
           child: cand.isNotEmpty
               ? DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: const [BoxShadow(color: Color(0x88FF8FC7), blurRadius: 12)],
-                  ),
+                  decoration: ShapeDecoration(shape: ChamferShape(cut: 10), shadows: const [BoxShadow(color: Color(0x88FF8FC7), blurRadius: 12)]),
                   child: card,
                 )
               : card,
@@ -289,12 +287,10 @@ class _Card extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       padding: const EdgeInsets.fromLTRB(6, 4, 8, 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border, width: state == _CardState.idle ? 1.4 : 2.2),
-        boxShadow: state == _CardState.right ? const [BoxShadow(color: Color(0x554ADE80), blurRadius: 10)] : null,
-      ),
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: border, width: state == _CardState.idle ? 1.4 : 2.2)), color: bg,
+        
+        
+        shadows: state == _CardState.right ? const [BoxShadow(color: Color(0x554ADE80), blurRadius: 10)] : null),
       child: Row(
         children: [
           Container(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../drill/drill.dart';
 import '../drill/drill_sources.dart';
@@ -76,7 +77,7 @@ class _FastFireHomeState extends State<FastFireHome> {
     final host = env.hooks.drillSources;
     return ArcadeScaffold(
       title: s.t('g.fast_fire'),
-      subtitle: s.t('gd.fast_fire'),
+      subtitle: s.t('ff.sub'),
       accent: AC.orange,
       actions: [...env.recordAction(context), SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off'))],
       body: ListView(
@@ -188,16 +189,13 @@ class _FastFireHomeState extends State<FastFireHome> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: AC.card,
-        borderRadius: BorderRadius.circular(16),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          customBorder: const ChamferShape(cut: 10),
           onTap: () => _play(d),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: c.withValues(alpha: 0.35)),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.35))), ),
             child: Row(
               children: [
                 Container(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -102,17 +103,14 @@ class _SbHomeState extends State<SbHome> {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
                 child: Material(
                   color: AC.orangeBg,
-                  borderRadius: BorderRadius.circular(16),
+                  shape: const ChamferShape(cut: 10),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    customBorder: const ChamferShape(cut: 10),
                     onTap: weak.isEmpty ? null : _review,
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 52),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AC.orange.withValues(alpha: 0.5)),
-                      ),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: 0.5))), ),
                       child: Row(
                         children: [
                           const Icon(Icons.replay_circle_filled_rounded, color: AC.orange),
@@ -150,7 +148,7 @@ class _SbHomeState extends State<SbHome> {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
             decoration: const BoxDecoration(
               color: AC.card,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
               border: Border(top: BorderSide(color: _sbColor, width: 2)),
             ),
             child: Column(
@@ -228,11 +226,7 @@ class SbLearnPage extends StatelessWidget {
                       if (i > 0) Text('+', style: numStyle(18, color: AC.faint)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Color(topic.parts[i].color).withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Color(topic.parts[i].color), width: 1.6),
-                        ),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: Color(topic.parts[i].color), width: 1.6)), color: Color(topic.parts[i].color).withValues(alpha: 0.16)),
                         child: Text(
                           topic.parts[i].en,
                           style: small.copyWith(color: Color(topic.parts[i].color), fontWeight: FontWeight.w800),
@@ -667,18 +661,14 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
           child: Container(
             constraints: const BoxConstraints(minHeight: 120),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: _fb == _Fb.correct ? AC.greenBg : AC.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(
                 color: switch (_fb) {
                   _Fb.correct => AC.green,
                   _Fb.wrong || _Fb.reveal => AC.red,
                   _ => _sbColor.withValues(alpha: 0.5),
                 },
                 width: 2,
-              ),
-            ),
+              )), color: _fb == _Fb.correct ? AC.greenBg : AC.card),
             child: _answer.isEmpty
                 ? Center(
                     child: Text(en.t('sb.build'), style: small.copyWith(color: AC.faint)),
@@ -711,11 +701,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
         final alt = words.join(' ') != _p.tiles.join(' ');
         return Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AC.greenBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AC.green.withValues(alpha: 0.6)),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.green.withValues(alpha: 0.6))), color: AC.greenBg),
           child: Column(
             children: [
               Row(

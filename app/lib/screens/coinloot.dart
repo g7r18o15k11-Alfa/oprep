@@ -151,7 +151,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
           Expanded(
             child: PrimaryButton(
               key: const ValueKey('lt_create'),
-              label: s.t('lt_create'),
+              label: s.t('lt_create_btn'),
               icon: Icons.add_rounded,
               compact: true,
               onPressed: () async {
@@ -161,7 +161,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(child: PrimaryButton(label: s.t('lt_join'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: () => _join())),
+          Expanded(child: PrimaryButton(label: s.t('lt_join_btn'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: () => _join())),
         ]),
         if (live.isNotEmpty) ...[
           SectionTitle(s.t('lt_active')),
@@ -222,11 +222,11 @@ class CoinLootScreenState extends State<CoinLootScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final k in ['lt_rule_1', 'lt_rule_2', 'lt_rule_3', 'lt_rule_4', 'lt_rule_5', 'lt_rule_6'])
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 5),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.check_circle_rounded, size: 16, color: C.ol)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14.5, height: 1.45))),
+                  const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.check_circle_rounded, size: 15, color: C.ol)),
+                  const SizedBox(width: 7),
+                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.35))),
                 ]),
               ),
             Text(s.t('lt_never_money'), style: const TextStyle(fontSize: 13, color: C.greenText, height: 1.4, fontWeight: FontWeight.w700)),
