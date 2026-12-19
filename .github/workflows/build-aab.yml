@@ -12,7 +12,7 @@ on:
         description: 'apk (सीधा) या appbundle (Play)'
         default: 'apk'
 permissions:
-  contents: read
+  contents: write  # केवल APK को draft release (सार्वजनिक नहीं, कोई tag नहीं) में रखने के लिए
 jobs:
   aab:
     runs-on: ubuntu-latest
@@ -32,12 +32,36 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
           FLAVOR: ${{ inputs.flavor }}
+          KIND: ${{ inputs.kind }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
-          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+          case "$FLAVOR" in oprep|direct|constable) ;; *) echo "::error::flavor केवल oprep, direct या constable"; exit 1;; esac
+          case "$KIND" in apk|appbundle) ;; *) echo "::error::kind केवल apk या appbundle"; exit 1;; esac
+          # Firebase फ़ाइल: Secret को decode करके जाँचो कि इस flavor का package उसमें है।
+          [ -n "$GSJ" ] || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 Secret ख़ाली है"; exit 1; }
+          printf '%s' "$GSJ" | tr -d ' \r\n' | base64 -d > android/app/google-services.json \
+            || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 सही base64 नहीं है"; exit 1; }
+          case "$FLAVOR" in oprep) pkg=in.oprep.app;; direct) pkg=in.alfaacademy.oprep.direct;; constable) pkg=in.oprep.constable;; esac
+          grep -q "\"package_name\": *\"$pkg\"" android/app/google-services.json \
+            || { echo "::error::google-services.json में $pkg नहीं है (Secret पुराना है)"; exit 1; }
           mkdir -p "android/app/src/$FLAVOR"
-          echo "$GSJ" | base64 -d > android/app/google-services.json
           cp android/app/google-services.json "android/app/src/$FLAVOR/google-services.json"
+          # Signing: चारों Secrets भरे हों तभी upload key। अधूरे हों तो APK debug key से बनता है
+          # (बाँटने से पहले असली upload key से दोबारा sign होता है); Play वाला AAB बिना upload key के नहीं बनता।
+          miss=""
+          for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
+            [ -n "${!n}" ] || miss="$miss $n"
+          done
+          if [ -z "$miss" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > android/app/upload.jks
+            printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+            echo "signing: upload key"
+          elif [ "$KIND" = appbundle ]; then
+            echo "::error::ये Secrets ख़ाली या ग़ायब हैं:$miss — AAB के लिए Settings → Secrets and variables → Actions में जोड़ें।"
+            exit 1
+          else
+            rm -f android/key.properties
+            echo "::warning::signing Secrets अधूरे ($miss) — APK debug key से sign होगा, बाद में upload key से दोबारा sign करना है"
+          fi
       - name: Build
         working-directory: app
         env:
@@ -59,3 +83,18 @@ jobs:
             app/build/app/outputs/bundle/*Release/*.aab
             app/build/app/outputs/flutter-apk/*.apk
           retention-days: 7
+          if-no-files-found: error
+      # artifact की zip हर जगह से नहीं उतरती, इसलिए APK एक draft release में भी रखा जाता है
+      # (draft release सिर्फ़ repo-मालिक को दिखता है, public repo में भी)।
+      - name: APK को draft release में रखना
+        if: inputs.kind == 'apk'
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLAVOR: ${{ inputs.flavor }}
+        run: |
+          v=$(grep -m1 "^version:" pubspec.yaml | awk '{print $2}')
+          cp "build/app/outputs/flutter-apk/app-$FLAVOR-release.apk" "OPrep-v$v-$FLAVOR.apk"
+          gh release create "apk-$FLAVOR-${{ github.run_number }}" "OPrep-v$v-$FLAVOR.apk" \
+            --repo "${{ github.repository }}" --draft --title "OPrep v$v $FLAVOR APK (run ${{ github.run_number }})" \
+            --notes "बीच का APK; बाँटने से पहले signing जाँचें।"

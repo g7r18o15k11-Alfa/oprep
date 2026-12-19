@@ -69,18 +69,24 @@ android {
         }
     }
 
+    // upload key तभी लगती है जब key.properties पूरा हो (चारों मान भरे)। अधूरा/ग़ायब हो तो release भी debug key से
+    // sign होता है — ऐसा APK सिर्फ़ बीच का है: उसे बाँटने से पहले असली upload key से दोबारा sign किया जाता है।
+    val hasUploadKey = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+        .all { !(keystoreProperties[it] as String?).isNullOrBlank() }
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
+        if (hasUploadKey) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
         }
