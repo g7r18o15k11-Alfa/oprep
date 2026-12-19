@@ -15,7 +15,7 @@ running phone → per key the side with more progress (`progressScore`) wins, el
 An empty (not yet onboarded) phone never uploads its files. Auto-backup: when something changed, on app pause
 (≥15 min since last) and every 30 min while open; every backup first pulls anything better from the account.
 Log-out (`signOut(wipe: true)`) backs up first (refused if offline) and then wipes this phone.
-Under-13 cannot continue past the onboarding details step (`ob_under13`). Account + data deletion: Settings → `DeleteAccountScreen`.
+Under-16 cannot continue past the onboarding details step (`ob_under13`). Account + data deletion: Settings → `DeleteAccountScreen`.
 Not tied to the account yet (open questions): Direct-APK premium unlock code (`premium_exp`, bound to the device app-ID),
 AI-teacher recharge/quota (server keyed by app-ID), Physical-test data (excluded from backup by privacy promise),
 AI-teacher character/sound prefs, one-liner text size, `Premium` code.
@@ -41,7 +41,7 @@ fails to start) everything except leaderboard / groups / friends / Coin Loot / Q
 | Running route never uploaded | `oprep_physical_v2` is **excluded** from backup (`Store.backupKeys`); no doc holds GPS data. |
 | Others see only username, photo (avatar), exam, level, coins/rank, district, state, achievements | Public doc `users/{uid}` and board entries allow **only** those keys (rules `hasOnly`). |
 | Email, DOB, category, height, weight, phone, **mock scores** never shown | DOB/category/height/weight live in `users/{uid}/private/profile` (owner-only). Email is never written to Firestore (it stays in Firebase Auth). Mock scores are **not** on any board (see §6). |
-| Under 13 not allowed; 13–18 parental consent | `signIn()` refuses under-13 (`cl_under13`); under-18 without the onboarding consent refuses (`cl_need_consent`). `private/profile` records `consentAt` + `consentBy: "self-declared"`. |
+| App is for ages 16+ (`minAppAge`); 16–17 parental consent | `signIn()` refuses under-16 (`cl_under13`, key name kept); under-18 without the onboarding consent refuses (`cl_need_consent`). `private/profile` records `consentAt` + `consentBy: "self-declared"`. |
 | Deletion within 30 days | In-app delete is **immediate** (§8). The web page link is shown for people who cannot open the app. |
 | Q&A posts/photos (v0.3.1) | Visible only to **logged-in** students (rules `signedIn()`); report on every post/answer, **auto-hidden after 3 reports**; phone numbers/emails/links/abuse masked on the phone before sending; **no direct messages**. Privacy-page lines needed — see §13.6. |
 | Coins never money | Coin Loot uses only coins earned by studying; nothing is bought, nothing is paid out as money/prizes; winnings never count for rank/level/leaderboard (§12). |

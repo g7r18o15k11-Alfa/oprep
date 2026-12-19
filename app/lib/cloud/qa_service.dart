@@ -189,7 +189,7 @@ class QaService extends ChangeNotifier {
 
   String? _consent() {
     final age = st.profile.ageOn(_now);
-    if (age != null && age < 13) return 'cl_under13';
+    if (age != null && age < minAppAge) return 'cl_under13';
     if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
     return null;
   }

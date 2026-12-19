@@ -39,6 +39,10 @@ class CloudBudget {
   static const messageGap = Duration(seconds: 1);
 }
 
+/// ऐप 16 वर्ष या उससे अधिक आयु के लिए है (निदेशक, 19 दिसं) — प्रतियोगी परीक्षा का स्टडी ऐप; Google login अनिवार्य।
+/// इससे कम आयु का खाता नहीं बनता। 16–17 वर्ष: अभिभावक-सहमति (onboarding) पहले जैसी।
+const minAppAge = 16;
+
 // ------------------------------------------------------------ IST सप्ताह
 const istOffset = Duration(hours: 5, minutes: 30);
 

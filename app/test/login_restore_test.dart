@@ -231,6 +231,19 @@ void main() {
     });
   });
 
+  test('ऐप 16+ के लिए: 16 से कम आयु का login नहीं', () async {
+    SharedPreferences.setMockInitialValues({});
+    final db = MemoryDocStore();
+    final st = await AppState.create(
+        repo: ContentRepo(const AssetContentSource()), cloud: CloudService(store: db, auth: MemoryAuth(), requireLogin: true));
+    expect(minAppAge, 16);
+    final y = st.now.year;
+    st.profile.dob = '${y - 15}-01-01';
+    expect(await st.cloud.signIn(), 'cl_under13');
+    st.profile.dob = '${y - 20}-01-01';
+    expect(await st.cloud.signIn(), isNull);
+  });
+
   group('LoginGate (UI)', () {
     testWidgets('कोई "छोड़ें" नहीं; बटन एक ही; login के बाद username का चरण', (tester) async {
       SharedPreferences.setMockInitialValues({});

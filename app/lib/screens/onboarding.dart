@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cloud/sync_logic.dart' show minAppAge;
 import '../core/app_state.dart';
 import '../core/flavor.dart';
 import '../core/l10n.dart';
@@ -66,9 +67,9 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       toast(context, st.s.t(err));
       return;
     }
-    // login अनिवार्य है और 13 से कम आयु का खाता नहीं बन सकता (निजता नीति) — आगे नहीं बढ़ते
+    // login अनिवार्य है और ऐप 16+ के लिए है (निजता नीति) — कम आयु पर आगे नहीं बढ़ते
     final age = draft.ageOn(st.now);
-    if (st.cloud.requireLogin && age != null && age < 13) {
+    if (st.cloud.requireLogin && age != null && age < minAppAge) {
       toast(context, st.s.t('ob_under13'));
       return;
     }
