@@ -36,6 +36,7 @@ import 'package:oprep/screens/jobs.dart';
 import 'package:oprep/screens/eligibility.dart';
 import 'package:oprep/screens/exam_info.dart';
 import 'package:oprep/screens/launchers.dart';
+import 'package:oprep/widgets/paged_reader.dart';
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/onboarding.dart';
 import 'package:oprep/screens/oneliners.dart';
@@ -291,7 +292,9 @@ void main() {
       final m = st.repo.manifestIfLoaded('sipahi')!;
       await t.pumpWidget(app(st, NotesScreen(exam: 'sipahi', topic: m.topicById['bio-1-1']!)));
       await shot(t, n(14, 'notes'));
-      await t.drag(find.byType(Scrollable).first, const Offset(0, -1600));
+      // किताब जैसे पन्ने: तालिका वाला पन्ना
+      final rd = t.state<PagedReaderState>(find.byType(PagedReader));
+      rd.goTo(1, animate: false);
       await shot(t, n(14, 'notes_table'));
       await teardown(t);
     });

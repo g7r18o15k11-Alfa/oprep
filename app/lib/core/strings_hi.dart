@@ -2477,6 +2477,8 @@ const Map<String, String> stringsHi = {
   'st_full_paper': 'फुल पेपर',
   'st_pyq': 'PYQ',
   'st_diary': 'ग़लतियाँ',
+  'rd_prev': 'पिछला',
+  'rd_next': 'अगला',
   'rd_left': '{p}% हो गया · बस ~{m} मिनट बाकी 💪',
   'rd_left_start': '~{m} मिनट का पाठ · आराम से पढ़ें 🙂',
   'rd_left_almost': '{p}% हो गया · बस थोड़ा-सा बाकी 💪',

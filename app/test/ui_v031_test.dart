@@ -23,6 +23,7 @@ import 'package:oprep/core/tts.dart';
 import 'package:oprep/engine/study_pick.dart';
 import 'package:oprep/main.dart';
 import 'package:oprep/screens/cloud_ui.dart';
+import 'package:oprep/widgets/paged_reader.dart';
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/oneliners.dart';
 import 'package:oprep/screens/room.dart';
@@ -438,8 +439,9 @@ void main() {
       await shot(t, n('04_notes'));
       final ns = t.state<NotesScreenState>(find.byType(NotesScreen));
       ns.activeSec = 10000;
-      // v0.3.8: छोटे अक्षरों में तालिका (आड़ा Scrollable) भी पहले पन्ने पर बनती है — नोट्स की सूची ही खिसकाएँ
-      await t.drag(find.descendant(of: find.byType(NotesScreen), matching: find.byType(ListView)).first, const Offset(0, -20000));
+      // किताब जैसे पन्ने: आख़िरी पन्ने पर जाएँ
+      final rd = t.state<PagedReaderState>(find.byType(PagedReader));
+      rd.goTo(rd.pages - 1, animate: false);
       await settle(t);
       ns.check();
       await settle(t);

@@ -11,6 +11,7 @@ import '../master/master_models.dart' show NoteRef;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
+import '../widgets/paged_reader.dart';
 import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
 import '../widgets/topic_picker.dart';
@@ -110,10 +111,13 @@ class NotesScreenState extends State<NotesScreen> {
         words = 0;
         scrolled = 0;
       });
-      if (_scroll.hasClients) _scroll.jumpTo(0);
     }
   }
-  final _scroll = ScrollController();
+  /// किताब जैसे पन्ने (निदेशक, 19 दिसं)
+  final reader = GlobalKey<PagedReaderState>();
+
+  /// पढ़ने की जगह याद (टॉपिक+स्रोत → 0..1)
+  static const posKey = 'oprep_read_pos_v1';
   Timer? _timer;
 
   /// असली पढ़ाई के सेकंड (StudyTracker गिन रहा हो तभी — 3 मिनट idle घटकर)
@@ -127,7 +131,6 @@ class NotesScreenState extends State<NotesScreen> {
     super.initState();
     final st = AppScope.read(context);
     done = st.progress.readOn(st.today).contains('${widget.exam}|${widget.topic.id}');
-    _scroll.addListener(_onScroll);
     _findNcert();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -139,18 +142,29 @@ class NotesScreenState extends State<NotesScreen> {
     });
   }
 
-  void _onScroll() {
-    if (!_scroll.hasClients) return;
-    final p = _scroll.position;
-    final v = p.maxScrollExtent <= 0 ? 1.0 : (p.pixels / p.maxScrollExtent).clamp(0, 1).toDouble();
-    if ((v - scrolled).abs() > .01 || v == 1) setState(() => scrolled = v);
+  String get _posId => '${widget.exam}|${widget.topic.id}|$source';
+
+  double _savedPos() {
+    final m = AppScope.read(context).store.read(posKey);
+    final v = m?[_posId];
+    return v is num ? v.toDouble().clamp(0.0, 1.0) : 0.0;
+  }
+
+  /// पन्ना बदला: प्रगति = पन्ना / (कुल − 1); आख़िरी पन्ना = 100%
+  void onPage(int p, int n) {
+    if (!mounted) return;
+    final v = n <= 1 ? 1.0 : p / (n - 1);
+    if ((v - scrolled).abs() > .001) setState(() => scrolled = v);
+    final store = AppScope.read(context).store;
+    final m = Map<String, dynamic>.of(store.read(posKey) ?? const {});
+    m[_posId] = v >= .999 ? 0 : double.parse(v.toStringAsFixed(3)); // पूरा पढ़ा = अगली बार शुरू से
+    store.write(posKey, m);
     check();
   }
 
   /// पूरा-पढ़ा नियम जाँचें; पूरा होते ही एक बार इनाम
   void check() {
     if (done || words == 0) return;
-    if (_scroll.hasClients && _scroll.position.maxScrollExtent <= 0) scrolled = 1;
     if (!notesComplete(scrolled: scrolled, activeSeconds: activeSec, words: words)) return;
     complete();
   }
@@ -174,7 +188,6 @@ class NotesScreenState extends State<NotesScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -261,7 +274,7 @@ class NotesScreenState extends State<NotesScreen> {
                               Text(s.f('pk_about_min', {'m': (words / readWpm).ceil().clamp(1, 99)}), style: ts(12.5, c: C.muted)),
                             ]),
                             if (st.lang == 'en' && !(src == 'ncert' && ncertEn)) Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
-                            const VoiceReplayButton('notes', intro: true, size: 28, minHeight: 40),
+                            Builder(builder: (c) => PagedReader.measuring(c) ? const SizedBox(width: 40, height: 40) : const VoiceReplayButton('notes', intro: true, size: 28, minHeight: 40)),
                           ]),
                           if (t.chapter.subject.id == 'current_affairs') ...[
                             const SizedBox(height: 10),
@@ -274,22 +287,38 @@ class NotesScreenState extends State<NotesScreen> {
                             Expanded(child: Text(t.name(st.lang), style: ts(23, w: FontWeight.w800, c: C.gold, h: 1.25))),
                           ]),
                         ];
-                        // अनुच्छेदों के डिब्बे नहीं — बड़े हिस्सों (शीर्षक) के बीच पतली सुनहरी रेखा; "याद रखें" जैसे बक्से वैसे ही
-                        final body = <Widget>[];
+                        // अनुच्छेदों के डिब्बे नहीं — बड़े हिस्सों (शीर्षक) के बीच पतली सुनहरी रेखा; "याद रखें" जैसे बक्से वैसे ही।
+                        // पन्नों में: रेखा अपने शीर्षक के साथ एक ही हिस्सा, और शीर्षक पन्ने के आख़िर में अकेला नहीं छूटता।
+                        final items = <Widget>[Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
+                        final keep = <int>{};
                         for (final (i, b) in blocks.indexed) {
-                          if (i > 0 && b is MdHeading && b.level <= 2) body.add(const GoldDivider(margin: EdgeInsets.fromLTRB(8, 14, 8, 0)));
-                          body.add(MdBlockView(b, tableHint: s.t('table_swipe')));
+                          final view = MdBlockView(b, tableHint: s.t('table_swipe'));
+                          if (b is MdHeading) {
+                            keep.add(items.length);
+                            items.add(i > 0 && b.level <= 2
+                                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                                    const GoldDivider(margin: EdgeInsets.fromLTRB(8, 14, 8, 0)),
+                                    view,
+                                  ])
+                                : view);
+                          } else {
+                            items.add(view);
+                          }
                         }
-                        final all = [...header, ...body, _EndCard(state: this)];
+                        items.add(_EndCard(state: this));
                         return MediaQuery(
                           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.readScale)),
                           child: DefaultTextStyle.merge(
                             style: TextStyle(fontFamily: st.readFont),
-                            child: ListView.builder(
-                              controller: _scroll,
-                              padding: const EdgeInsets.fromLTRB(18, 10, 18, 32),
-                              itemCount: all.length,
-                              itemBuilder: (_, i) => all[i],
+                            child: PagedReader(
+                              key: reader,
+                              items: items,
+                              keepWithNext: keep,
+                              layoutKey: '$src|${st.readScale}|${st.readFont}|${md.length}|${st.lang}|$done',
+                              initialFraction: _savedPos(),
+                              onPage: onPage,
+                              prevLabel: s.t('rd_prev'),
+                              nextLabel: s.t('rd_next'),
                             ),
                           ),
                         );
@@ -330,6 +359,7 @@ class _Encourage extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: value.clamp(0, 1).toDouble(),
+              heightFactor: 1, // बिना इसके भराव की ऊँचाई 0 हो जाती थी (पट्टी कभी भरती नहीं दिखी)
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(colors: ProgressHue.gradient(value)),

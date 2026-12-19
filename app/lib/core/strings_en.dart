@@ -2461,6 +2461,8 @@ const Map<String, String> stringsEn = {
   'st_full_paper': 'Full paper',
   'st_pyq': 'PYQ',
   'st_diary': 'Mistakes',
+  'rd_prev': 'Back',
+  'rd_next': 'Next',
   'rd_left': '{p}% done · just ~{m} min left 💪',
   'rd_left_start': '~{m} min read · take it easy 🙂',
   'rd_left_almost': '{p}% done · almost there 💪',
