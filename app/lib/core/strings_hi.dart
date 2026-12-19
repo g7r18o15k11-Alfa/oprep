@@ -2495,6 +2495,8 @@ const Map<String, String> stringsHi = {
   'rd_left_start': '~{m} मिनट का पाठ · आराम से पढ़ें 🙂',
   'rd_left_almost': '{p}% हो गया · बस थोड़ा-सा बाकी 💪',
   'rd_left_done': 'पूरा पढ़ लिया! 🎉',
+  'rd_min_short': '~{m} मिनट',
+  'rd_min_done': '✓ पूरा',
   'rd_font': 'फ़ॉन्ट',
   'rd_theme': 'पढ़ने का रंग',
   'rd_th_dark': 'गहरा',

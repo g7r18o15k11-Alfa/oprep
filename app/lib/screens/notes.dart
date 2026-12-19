@@ -201,6 +201,15 @@ class NotesScreenState extends State<NotesScreen> {
     return s.f('rd_left', {'p': pct, 'm': left});
   }
 
+  /// नीचे की पन्ना-पट्टी के लिए छोटा रूप: "~9 मिनट" / पूरा होने पर "✓ पूरा"
+  String minutesShort(S s) {
+    if (words == 0) return '';
+    final pct = ((done ? 1 : scrolled) * 100).round();
+    if (done || pct >= 98) return s.t('rd_min_done');
+    final left = (words * (1 - scrolled) / readWpm).ceil();
+    return s.f('rd_min_short', {'m': left < 1 ? 1 : left});
+  }
+
   /// हिंदी पढ़ने की औसत रफ़्तार (शब्द/मिनट) — हौसला-पट्टी के लिए
   static const readWpm = 180;
 
@@ -228,8 +237,10 @@ class NotesScreenState extends State<NotesScreen> {
                   alfaOk: t.notes,
                   ncertOk: ncertRefs?.isNotEmpty,
                   onPick: pickSource,
+                  trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
                 ),
-                _Encourage(value: done ? 1 : scrolled, text: encouragement(s), trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40)),
+                // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
+                _Encourage(value: done ? 1 : scrolled),
                 Expanded(
                   child: ReaderSurface(
                     child: FutureBuilder<String?>(
@@ -281,9 +292,26 @@ class NotesScreenState extends State<NotesScreen> {
                         // पन्नों में: रेखा अपने शीर्षक के साथ एक ही हिस्सा, और शीर्षक पन्ने के आख़िर में अकेला नहीं छूटता।
                         final items = <Widget>[if (header.isNotEmpty) Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
                         final keep = <int>{};
+                        final split = <int, ReaderSplittable>{};
                         for (final (i, b) in blocks.indexed) {
                           final view = MdBlockView(b, tableHint: s.t('table_swipe'));
-                          if (b is MdHeading) {
+                          if (b is MdPara && RegExp(r'^\*\*[^*]+\*\*:?$').hasMatch(b.text.trim())) {
+                            // समीक्षा 08: केवल-बोल्ड पंक्ति ("**परीक्षा की नज़र से**") भी शीर्षक है — पन्ने के आख़िर में अकेली नहीं
+                            keep.add(items.length);
+                            items.add(view);
+                          } else if (b is MdTable && b.rows.length >= 3) {
+                            // बड़ी तालिका पन्ने की सीमा पर पंक्तियों में टूटे; शीर्ष-पंक्ति दोनों टुकड़ों में
+                            final head = b.rows.first, body = b.rows.sublist(1);
+                            split[items.length] = WidgetSplit(
+                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: a == 0 ? s.t('table_swipe') : null));
+                            items.add(view);
+                          } else if (b is MdBullet && ParaSplit.ok(b.text)) {
+                            split[items.length] = ParaSplit.bullet(b);
+                            items.add(view);
+                          } else if (b is MdPara && ParaSplit.ok(b.text)) {
+                            split[items.length] = ParaSplit(b.text);
+                            items.add(view);
+                          } else if (b is MdHeading) {
                             keep.add(items.length);
                             items.add(i > 0 && b.level <= 2
                                 ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -304,11 +332,13 @@ class NotesScreenState extends State<NotesScreen> {
                               key: reader,
                               items: items,
                               keepWithNext: keep,
+                              splittable: split,
                               layoutKey: '$src|${st.readScale}|${st.readFont}|${md.length}|${st.lang}|$done',
                               initialFraction: _savedPos(),
                               onPage: onPage,
                               prevLabel: s.t('rd_prev'),
                               nextLabel: s.t('rd_next'),
+                              centerSub: minutesShort(s),
                             ),
                           ),
                         );
@@ -330,44 +360,32 @@ class NotesScreenState extends State<NotesScreen> {
   }
 }
 
-/// हौसला-पट्टी: पतली हरी प्रगति + "62% हो गया · बस ~4 मिनट बाकी 💪"
+/// हौसला-पट्टी (समीक्षा 08): केवल 3dp की रंगीन प्रगति-रेखा (लाल→…→आसमानी), पढ़ाई के ऊपर कोई पंक्ति नहीं।
 class _Encourage extends StatelessWidget {
-  const _Encourage({required this.value, required this.text, this.trailing});
+  const _Encourage({required this.value});
   final double value;
-  final String text;
-  final Widget? trailing;
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width;
+    final v = value.clamp(0, 1).toDouble();
     return Padding(
       key: const ValueKey('reader_encourage'),
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      child: Row(children: [
-        Expanded(
-          child: Container(
-            height: 5,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(3)),
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(
-              widthFactor: value.clamp(0, 1).toDouble(),
-              heightFactor: 1, // बिना इसके भराव की ऊँचाई 0 हो जाती थी (पट्टी कभी भरती नहीं दिखी)
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: ProgressHue.gradient(value)),
-                  borderRadius: BorderRadius.circular(3),
-                  boxShadow: [BoxShadow(color: ProgressHue.at(value).withValues(alpha: .6), blurRadius: 5)],
-                ),
-              ),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+      child: Container(
+        height: 3,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(2)),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: v,
+          heightFactor: 1, // बिना इसके भराव की ऊँचाई 0 हो जाती थी
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: ProgressHue.gradient(v)),
+              borderRadius: BorderRadius.circular(2),
+              boxShadow: [BoxShadow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 4)],
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: w * .55),
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFFCFE9D8), height: 1.2)),
-        ),
-        if (trailing != null) ...[const SizedBox(width: 4), trailing!],
-      ]),
+      ),
     );
   }
 }
@@ -660,8 +678,11 @@ class _EndCard extends StatelessWidget {
 /// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
 /// चुना = चमकीला भरा (ALFA सुनहरा, NCERT हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
 class NoteSourceToggle extends StatelessWidget {
-  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick});
+  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing});
   final String value;
+
+  /// पंक्ति के आख़िर में छोटा वर्ग (जैसे 🔊 आवाज़ बटन)
+  final Widget? trailing;
   final bool alfaOk;
 
   /// null = अभी पता नहीं (जाँच चल रही)
@@ -728,6 +749,7 @@ class NoteSourceToggle extends StatelessWidget {
         seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk),
         const SizedBox(width: 8),
         seg('ncert', s.t('ns_ncert'), const [Color(0xFF5BE38F), G.green, G.notes], const Color(0xFF032611), ncertOk ?? true),
+        if (trailing != null) ...[const SizedBox(width: 6), trailing!],
       ]),
     );
   }

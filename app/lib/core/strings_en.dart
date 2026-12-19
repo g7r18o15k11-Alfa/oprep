@@ -2479,6 +2479,8 @@ const Map<String, String> stringsEn = {
   'rd_left_start': '~{m} min read · take it easy 🙂',
   'rd_left_almost': '{p}% done · almost there 💪',
   'rd_left_done': 'All read! 🎉',
+  'rd_min_short': '~{m} min',
+  'rd_min_done': '✓ Done',
   'rd_font': 'Font',
   'rd_theme': 'Reading colours',
   'rd_th_dark': 'Dark',

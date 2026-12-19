@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import 'paged_reader.dart' show ReaderSplittable;
 
 /// नोट्स का सरल Markdown (शीर्षक, बिंदु, तालिका, उद्धरण, **बोल्ड**) — बिना बाहरी package।
 sealed class MdBlock {}
@@ -285,4 +286,103 @@ class MdBlockView extends StatelessWidget {
   }
 
   int _cols(MdTable t) => t.rows.fold(0, (a, r) => r.length > a ? r.length : a);
+}
+
+/// लंबा अनुच्छेद पन्ने की सीमा पर शब्दों में टूटे (किताब की तरह): पन्ने के आख़िर में बची जगह ख़ाली न रहे।
+/// पन्ने का आख़िरी (कटा) टुकड़ा पूरी पंक्ति तक बराबर (justify) फैला रहता है — अंत में एक अदृश्य पूरी-चौड़ाई
+/// का खाली हिस्सा, ताकि उसकी आख़िरी असली पंक्ति "अनुच्छेद की आख़िरी पंक्ति" न मानी जाए।
+/// **बोल्ड** बीच से कटे तो दोनों टुकड़ों में अपने-आप बंद/खुलता है।
+class ParaSplit implements ReaderSplittable {
+  ParaSplit(String text) : _w = text.split(' '), bullet = null;
+
+  /// बिंदु (•/1.) भी पन्ने की सीमा पर टूटे: चिह्न केवल पहले टुकड़े पर, आगे का टुकड़ा उसी खिसकाव पर
+  ParaSplit.bullet(MdBullet b)
+      : _w = b.text.split(' '),
+        bullet = b;
+  final List<String> _w;
+  final MdBullet? bullet;
+
+  /// टूटने लायक? (कम से कम 12 शब्द, और अकेला *तिरछा* नहीं — उसकी जोड़ी कटने का जोखिम)
+  static bool ok(String text) => text.split(' ').length >= 12 && !text.replaceAll('**', '').contains('*');
+
+  @override
+  int get units => _w.length;
+
+  String piece(int from, int to) {
+    final open = '**'.allMatches(_w.take(from).join(' ')).length.isOdd;
+    var t = _w.sublist(from, to).join(' ');
+    if (open) t = '**$t';
+    if ('**'.allMatches(t).length.isOdd) t = '$t**';
+    return t;
+  }
+
+  double get _bottom => bullet == null ? 10 : 6;
+  double get _left => bullet == null ? 0 : 4.0 + bullet!.indent * 18 + (bullet!.marker == null ? 18 : 26);
+
+  /// पाठ की ऊँचाई (नीचे की जगह बिना)। [head] में अदृश्य हिस्से वाली आख़िरी पंक्ति नहीं गिनी जाती।
+  double _textH(BuildContext context, int from, int to, double w, bool head) {
+    final base = DefaultTextStyle.of(context).style.merge(bodyRead);
+    final tp = TextPainter(
+      text: TextSpan(style: base, children: [
+        ...inlineSpans(piece(from, to), base),
+        if (head) const WidgetSpan(child: SizedBox.shrink()),
+      ]),
+      textAlign: MdBlockView.bodyAlign,
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    if (head) tp.setPlaceholderDimensions([PlaceholderDimensions(size: Size(w * .98, 0), alignment: PlaceholderAlignment.bottom)]);
+    tp.layout(maxWidth: w);
+    var h = tp.height;
+    if (head) {
+      // अदृश्य हिस्सा अपनी अलग (0-ऊँची) पंक्ति में; ऊँचाई = बाकी पंक्तियों का जोड़
+      final lines = tp.computeLineMetrics();
+      if (lines.length > 1) h = lines.take(lines.length - 1).fold(0.0, (a, l) => a + l.height);
+    }
+    tp.dispose();
+    return h;
+  }
+
+  @override
+  double measure(BuildContext context, int from, int to, double width, {required bool head}) =>
+      _textH(context, from, to, width - _left, head) + (head ? 0 : _bottom);
+
+  @override
+  Widget build(int from, int to, double width, {required bool head}) => Builder(builder: (context) {
+        final w = width - _left;
+        final scale = MediaQuery.textScalerOf(context).scale(bodyRead.fontSize!) / bodyRead.fontSize!;
+        final text = Text.rich(
+          TextSpan(style: bodyRead, children: [
+            ...inlineSpans(piece(from, to), bodyRead),
+            if (head) WidgetSpan(alignment: PlaceholderAlignment.bottom, child: SizedBox(width: w * .98 / scale, height: 0)),
+          ]),
+          textAlign: MdBlockView.bodyAlign,
+        );
+        // कटे टुकड़े में अदृश्य हिस्से की पंक्ति काट दी जाती है — ऊँचाई ठीक उतनी जितनी नापी
+        final Widget body = head
+            ? ClipRect(
+                child: SizedBox(
+                  height: _textH(context, from, to, w, true),
+                  child: OverflowBox(alignment: Alignment.topLeft, minHeight: 0, maxHeight: double.infinity, child: text),
+                ),
+              )
+            : text;
+        final b = bullet;
+        if (b == null) return Padding(padding: EdgeInsets.only(bottom: head ? 0 : _bottom), child: body);
+        final mw = b.marker == null ? 18.0 : 26.0;
+        return Padding(
+          padding: EdgeInsets.only(left: 4.0 + b.indent * 18, bottom: head ? 0 : _bottom),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: mw,
+              child: from > 0
+                  ? null
+                  : b.marker == null
+                      ? const Padding(padding: EdgeInsets.only(top: 9), child: Icon(Icons.circle, size: 6, color: C.notes))
+                      : Text(b.marker!, style: bodyRead.copyWith(color: C.notes, fontWeight: FontWeight.w700)),
+            ),
+            Expanded(child: body),
+          ]),
+        );
+      });
 }
