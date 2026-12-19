@@ -723,11 +723,11 @@ int availableFor(StudyPick p, int? lvl, [Set<String> types = const {}]) => count
 
 /// v0.3.8 (निदेशक): MCQ दबाने पर सीधे एक ही खिड़की (खेल का "MCQ टेस्ट" पन्ना): कठिनाई · कितने प्रश्न · शुरू ·
 /// "रिकॉर्ड करके खेलें"। सारे स्तरों के प्रश्न (अधिकतम 100) लाते हैं — स्तर वहीं चुना जाता है (पहले से: पिछला चुना)।
-Future<void> showMcqStartSheet(BuildContext context, String exam, StudyPick pick) {
+Future<void> showMcqStartSheet(BuildContext context, String exam, StudyPick pick, {String? pageTitle}) {
   final st = AppScope.read(context);
   final lvl = FinderSel.fromJson(st.studyFinder[exam]).lvl ?? pick.lvl;
   final p = StudyPick(subject: pick.subject, chapter: pick.chapter, topic: pick.topic, scope: pick.scope, tab: 2, lvl: null);
-  return startTest(context, () => mcqSpec(st, exam, p, pool: availableFor(p, null), level: lvl), tag: 'study_mcq');
+  return startTest(context, () => mcqSpec(st, exam, p, pool: availableFor(p, null), level: lvl, pageTitle: pageTitle), tag: 'study_mcq');
 }
 
 /// "और विकल्प": प्रश्न किस तरह के (पुरानी शीट) — सिर्फ़ माँगने पर
@@ -746,7 +746,7 @@ void _moreOptions(BuildContext context, String exam, StudyPick p) {
 }
 
 /// चुने टॉपिक/भाग/विषय का MCQ-सेट: [pool] प्रश्न लाएँ (गिनती-चुनाव की सीमा), [count] पहले से चुने
-Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {required int pool, int? count, int? level}) async {
+Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {required int pool, int? count, int? level, String? pageTitle}) async {
   final topic = p.scope == PickScope.topic;
   final f = QFilter(level: p.lvl, types: st.qFilterFor(exam).types);
   final avail = availableFor(p, f.level, f.types);
@@ -761,7 +761,7 @@ Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {required int p
       ref: p.topic?.id,
       n: pool < 1 ? (topic ? 10 : 25) : pool);
   final sub = [p.subject.name(st.lang), if (p.scope == PickScope.topic && p.chapter != null && p.subject.chapters.length > 1) p.chapter!.name(st.lang)].join(' · ');
-  return spec?.withCount(count ?? startCount(spec.questions.length)).withStart(subtitle: sub, level: level ?? p.lvl);
+  return spec?.withCount(count ?? startCount(spec.questions.length)).withStart(subtitle: sub, level: level ?? p.lvl, pageTitle: pageTitle);
 }
 
 String _title(AppState st, StudyPick p) => switch (p.scope) {
@@ -797,7 +797,8 @@ Future<void> openPick(BuildContext context, String exam, StudyPick p, int tab, {
 /// v0.3.7 (निदेशक, साइड-मेनू "पढ़ाई का सामान"): स्टडी नोट्स / वन-लाइनर / MCQ अभ्यास — पढ़ाई टैब खुलता है और
 /// वहाँ चुने टॉपिक पर वही तरीक़ा (MCQ = कठिनाई और गिनती वाली शीट)। उस टॉपिक में वह सामग्री न हो तो कारण बताकर
 /// पढ़ाई टैब पर ही रुकता है (वहाँ दूसरा टॉपिक चुन सकते हैं)।
-Future<void> openStudyKind(BuildContext context, int kind) async {
+/// [pageTitle] = MCQ-खिड़की का शीर्षक (मेनू-पंक्ति का नाम: "MCQ अभ्यास" / "प्रश्न-बारिश")
+Future<void> openStudyKind(BuildContext context, int kind, {String? pageTitle}) async {
   final st = AppScope.read(context);
   final exam = st.exam;
   HomeShell.goTab(context, 1);
@@ -823,12 +824,12 @@ Future<void> openStudyKind(BuildContext context, int kind) async {
     if (f.nearTopic != null) {
       await Navigator.push(ctx, page(NotesScreen(exam: exam, topic: f.nearTopic!)));
     } else {
-      await showMcqStartSheet(ctx, exam, StudyPick(subject: pick.subject, chapter: pick.topic!.chapter, scope: PickScope.chapter, tab: 2, lvl: pick.lvl));
+      await showMcqStartSheet(ctx, exam, StudyPick(subject: pick.subject, chapter: pick.topic!.chapter, scope: PickScope.chapter, tab: 2, lvl: pick.lvl), pageTitle: pageTitle);
     }
     return;
   }
   if (kind == 2) {
-    await showMcqStartSheet(ctx, exam, pick);
+    await showMcqStartSheet(ctx, exam, pick, pageTitle: pageTitle);
   } else {
     await openPick(ctx, exam, pick, kind);
   }

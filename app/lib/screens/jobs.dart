@@ -146,7 +146,7 @@ class _JobTile extends StatelessWidget {
                               _GameChip(
                                 switch (fit) {
                                   JobFit.yes => '✔ ${s.t('fit_yes')}',
-                                  JobFit.check => '? ${s.t('fit_check')}',
+                                  JobFit.check => s.t('fit_check_q'),
                                   JobFit.no => '✕ ${s.t('fit_no')}',
                                 },
                                 switch (fit) {
@@ -262,7 +262,7 @@ class VacancyDeadline extends StatelessWidget {
 
 Widget _fitTag(S s, JobFit fit) => switch (fit) {
   JobFit.yes => Tag(s.t('fit_yes'), color: C.greenText, bg: C.greenBg, icon: Icons.check_rounded),
-  JobFit.check => Tag(s.t('fit_check'), color: C.yellowText, bg: C.yellowBg, icon: Icons.help_outline_rounded),
+  JobFit.check => Tag(s.t('fit_check_q'), color: C.yellowText, bg: C.yellowBg, icon: Icons.help_outline_rounded),
   JobFit.no => Tag(s.t('fit_no'), color: C.redText, bg: C.redBg, icon: Icons.close_rounded),
 };
 

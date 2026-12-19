@@ -102,7 +102,7 @@ Future<void> _settle(WidgetTester t, [int n = 8]) async {
 
 const _summary = ArcadePlaySummary(
   // (v0.3.8: 'practice' की MCQ-खिड़की पर popup नहीं — popup वाले टेस्ट दूसरे खेल से)
-  info: ArcadePlayInfo(gameId: 'fast_fire', titleHi: 'प्रश्न-बारिश', titleEn: 'Question Rain'),
+  info: ArcadePlayInfo(gameId: 'math_rain', titleHi: 'गणित-बारिश', titleEn: 'Math Rain'),
   points: 1840,
   correct: 9,
   answered: 10,
@@ -560,6 +560,21 @@ void main() {
         await _end(t);
       });
     }
+
+    testWidgets('झटपट सवाल: डेक खोलते ही popup नहीं (समीक्षा 08 — ऊपर 🎥 बटन ही काफ़ी)', (t) async {
+      _phone(t);
+      await t.runAsync(_fonts);
+      late AppState st;
+      await t.runAsync(() async => st = await _user());
+      RecordingController.instance = RecordingController(port: FakeRecorderPort(), now: () => _now);
+      final hooks = gameRecordHooks(st);
+      await t.pumpWidget(_app(st, const Scaffold(body: Center(child: Text('game'))), layer: true));
+      final f = hooks.beforePlay!(navigatorKey.currentContext!, const ArcadePlayInfo(gameId: 'fast_fire', titleHi: 'झटपट सवाल', titleEn: 'Fast Fire'));
+      await _settle(t, 4);
+      expect(find.byKey(const ValueKey('rec_popup')), findsNothing);
+      await f;
+      await _end(t);
+    });
 
     testWidgets('खेल: popup → (पहली बार) समझाना → sheet → Android अनुमति → intro → खेल → outro → रुककर शेयर-स्क्रीन', (t) async {
       _phone(t);

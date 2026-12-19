@@ -41,8 +41,8 @@ const Map<String, (String, String)> kArcadeStrings = {
   'subj.hindi': ('हिंदी', 'Hindi'),
   'subj.reasoning': ('तर्कशक्ति', 'Reasoning'),
   'subj.gk': ('GK', 'GK'),
-  'hub.funTime': ('आज का खेल-समय: {base} + {bonus} (पढ़ाई से) मिनट', "Today's play time: {base} + {bonus} (from study) min"),
-  'hub.funTimeBase': ('आज का खेल-समय: {base} मिनट', "Today's play time: {base} min"),
+  // समीक्षा 08: "10 + 20 (पढ़ाई से)" जैसा जोड़ नहीं — सीधा वाक्य (कुल = आधार + पढ़ाई से मिला)
+  'hub.funTime': ('आज {n} मिनट खेल सकते हैं', 'You can play {n} min today'),
   'hub.funUsed': ('{used} / {cap} मिनट खेले', '{used} / {cap} min played'),
   'hub.funInfo': ('सिर्फ़ मज़ेदार खेलों पर · सीखने वाले खेलों पर कोई सीमा नहीं', 'Fun games only · learning games have no limit'),
   'hub.capReached': ('आज का खेल-समय पूरा — चलिए पढ़ाई पर', "Today's play time is over — let's study"),

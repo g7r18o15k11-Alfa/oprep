@@ -197,7 +197,7 @@ class QFilterSheetState extends State<QFilterSheet> {
           const SizedBox(height: 18),
           Text(s.t('qf_types'), style: h3),
           const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          Wrap(spacing: 8, children: [
             _TypeChip(label: s.t('qt_all'), n: c == null ? null : countFor(c), selected: f.types.isEmpty, onTap: () => setState(() => f = f.copyWith(types: {}))),
             // शून्य वाले प्रकार छिपे (समीक्षा 06: धुँधले "· 0" भीड़ बढ़ाते थे) — चुना हुआ हो तो दिखे
             for (final t in qTypes)
@@ -249,13 +249,13 @@ class _TypeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final empty = n == 0;
-    final chip = Opacity(
-      opacity: empty ? .4 : 1,
-      child: Choice(
-        label: n == null ? label : '$label · $n',
-        selected: selected && !empty,
-        onTap: empty ? null : onTap,
-      ),
+    // ऊपर के कठिनाई-chip जैसा तिरछा (समीक्षा 08: एक sheet में गोल + तिरछे साथ नहीं)
+    final chip = ChipX(
+      label,
+      trailing: n == null ? null : '$n',
+      selected: selected && !empty,
+      enabled: !empty,
+      onTap: empty ? null : onTap,
     );
     return empty ? Tooltip(message: s.t('qf_none_here'), triggerMode: TooltipTriggerMode.tap, child: chip) : chip;
   }

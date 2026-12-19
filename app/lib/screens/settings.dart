@@ -43,7 +43,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('settings'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
-        SectionTitle(s.t('cl_account')),
+        SectionTitle(s.t('set_account')),
         const AccountCard(),
         const SizedBox(height: 8),
         SectionTitle(s.t('profile')),
@@ -56,9 +56,10 @@ class SettingsScreen extends StatelessWidget {
               const Icon(Icons.translate_rounded, color: C.gold),
               const SizedBox(width: 12),
               Expanded(child: Text(s.t('language'), style: body)),
-              Choice(label: 'हिंदी', selected: st.lang == 'hi', pill: true, onTap: () => st.setLang('hi')),
+              // समीक्षा 08: गोल pill नहीं — बाकी ऐप जैसा तिरछा chip
+              ChipX('हिंदी', key: const ValueKey('set_lang_hi'), selected: st.lang == 'hi', onTap: () => st.setLang('hi')),
               const SizedBox(width: 6),
-              Choice(label: 'English', selected: st.lang == 'en', pill: true, onTap: () => st.setLang('en')),
+              ChipX('English', key: const ValueKey('set_lang_en'), selected: st.lang == 'en', onTap: () => st.setLang('en')),
             ]),
           ),
         ),

@@ -99,6 +99,7 @@ class GamePractice {
         initialCount: spec.count,
         subtitle: spec.subtitle,
         initialLevel: spec.level,
+        pageTitle: spec.pageTitle,
         countNote: spec.minCount == null || spec.minCount! <= 0 ? null : st.s.f('t7_quiz_min', {'n': spec.minCount!}),
         streakCoins: spec.track ? CoinRules.comboBonus : null,
       );

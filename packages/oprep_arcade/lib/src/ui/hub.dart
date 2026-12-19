@@ -196,6 +196,12 @@ class _ArcadeHomeState extends State<ArcadeHome> {
         _need(ArcadeNeed(reason: ArcadeNeedReason.coins, gameId: g.id, coinsShort: gate.coinsShort));
       case GateState.timeCap:
         _need(ArcadeNeed(reason: ArcadeNeedReason.timeCap, gameId: g.id));
+      case GateState.canUnlock when gate.unlockCost == 0:
+        // मुफ़्त: पूछने वाली खिड़की नहीं — खोलें और सीधे खेल
+        widget.onUnlock(g.id, 0);
+        if (!mounted) return;
+        await ArcadeLauncher.open(context, g.id, _config());
+        if (mounted) setState(() {});
       case GateState.canUnlock:
         final ok = await showDialog<bool>(
           context: context,
@@ -360,9 +366,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    capReached
-                        ? s.t('hub.capReached')
-                        : (bonus > 0 ? s.f('hub.funTime', {'base': _base, 'bonus': bonus}) : s.f('hub.funTimeBase', {'base': _base})),
+                    capReached ? s.t('hub.capReached') : s.f('hub.funTime', {'n': _base + bonus}),
                     style: small.copyWith(color: capReached ? AC.redText : AC.text, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -420,12 +424,18 @@ class _ArcadeHomeState extends State<ArcadeHome> {
                 ],
               ),
             ),
-            if (done) const Icon(Icons.verified_rounded, color: AC.lime, size: 30) else Container(
-                    width: 38,
-                    height: 34,
-                    decoration: const ShapeDecoration(shape: SlantBorder(slant: 7), gradient: LinearGradient(colors: G.goldGrad)),
-                    child: const Icon(Icons.play_arrow_rounded, color: G.onGold, size: 24),
-                  ),
+            if (done)
+              const Icon(Icons.verified_rounded, color: AC.lime, size: 30)
+            else
+              Container(
+                width: 38,
+                height: 34,
+                decoration: const ShapeDecoration(
+                  shape: SlantBorder(slant: 7),
+                  gradient: LinearGradient(colors: G.goldGrad),
+                ),
+                child: const Icon(Icons.play_arrow_rounded, color: G.onGold, size: 24),
+              ),
           ],
         ),
       ),
@@ -434,21 +444,27 @@ class _ArcadeHomeState extends State<ArcadeHome> {
 
   Widget _filters() {
     String label(_Filter f) => s.t('f.${f.name}');
+    // समीक्षा 08: पंक्ति खिसकती है — दाएँ किनारे पर धुँधलापन, ताकि कटा chip "आगे और है" लगे, ग़लती नहीं
     return SizedBox(
       height: 54,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
-        children: [
-          for (final f in _Filter.values) ...[
-            if (f == _Filter.learning) Container(width: 1.5, height: 26, margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 9), color: AC.line),
-            Padding(
-              key: ValueKey('arcade_filter_${f.name}'),
-              padding: const EdgeInsets.only(right: 6),
-              child: OpChip(label: label(f), selected: _filter == f, onTap: () => setState(() => _filter = f)),
-            ),
+      child: ShaderMask(
+        key: const ValueKey('arcade_filter_fade'),
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => const LinearGradient(colors: [Colors.white, Colors.white, Colors.transparent], stops: [0, .86, 1]).createShader(r),
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(14, 4, 40, 6),
+          children: [
+            for (final f in _Filter.values) ...[
+              if (f == _Filter.learning) Container(width: 1.5, height: 26, margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 9), color: AC.line),
+              Padding(
+                key: ValueKey('arcade_filter_${f.name}'),
+                padding: const EdgeInsets.only(right: 6),
+                child: OpChip(label: label(f), selected: _filter == f, onTap: () => setState(() => _filter = f)),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -482,7 +498,9 @@ class _GameCard extends StatelessWidget {
     final (statusText, statusColor, statusIcon) = switch (gate.state) {
       GateState.lockedLevel => (s.f('card.unlockAt', {'level': LevelSystem.info(info.unlockLevel).name(s.lang)}), AC.muted, Icons.lock_rounded),
       GateState.needCoinsToUnlock => (s.f('card.moreCoins', {'n': gate.coinsShort}), AC.orange, Icons.savings_rounded),
-      GateState.canUnlock => (gate.unlockCost == 0 ? s.t('card.unlockFree') : s.f('card.unlockFor', {'n': gate.unlockCost}), AC.gold, Icons.lock_open_rounded),
+      // समीक्षा 08: मुफ़्त में खुलने वाला खेल = खुला (ताला / "अभी खोलें" नहीं; छूते ही खेल)
+      GateState.canUnlock when gate.unlockCost == 0 => (s.t('card.open'), AC.green, Icons.check_circle_rounded),
+      GateState.canUnlock => (s.f('card.unlockFor', {'n': gate.unlockCost}), AC.gold, Icons.lock_open_rounded),
       GateState.timeCap => (s.t('card.capShort'), AC.redText, Icons.timer_off_rounded),
       GateState.needCoinsToPlay => (s.f('card.moreCoins', {'n': gate.coinsShort}), AC.orange, Icons.savings_rounded),
       GateState.playable => (s.t('card.open'), AC.green, Icons.check_circle_rounded),

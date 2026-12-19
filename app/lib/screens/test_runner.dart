@@ -46,7 +46,11 @@ class TestSpec {
     this.minCount,
     this.subtitle,
     this.level,
+    this.pageTitle,
   });
+
+  /// MCQ-खिड़की का शीर्षक = जिस मेनू-पंक्ति से खुली उसका नाम (समीक्षा 08); null = "MCQ टेस्ट"
+  final String? pageTitle;
 
   /// v0.3.8: MCQ-खिड़की के टॉपिक-डिब्बे की दूसरी पंक्ति ("इतिहास · प्राचीन भारत")
   final String? subtitle;
@@ -63,13 +67,14 @@ class TestSpec {
   TestSpec withCount(int? n) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level,
+        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle,
       );
 
-  TestSpec withStart({String? subtitle, int? level}) => TestSpec(
+  TestSpec withStart({String? subtitle, int? level, String? pageTitle}) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
         track: track, attemptId: attemptId, notice: notice, count: count, minCount: minCount, subtitle: subtitle ?? this.subtitle, level: level ?? this.level,
+        pageTitle: pageTitle ?? this.pageTitle,
       );
 
   /// शुरू होते ही छोटा संदेश (जैसे "कठिन कथन-आधारित कम हैं — मध्यम भी जोड़े")
@@ -82,7 +87,7 @@ class TestSpec {
   TestSpec displayed(List<Question> qs, String id) => TestSpec(
         kind: kind, exam: exam, title: title, questions: qs, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level,
+        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle,
       );
 
   /// false = प्रश्न सामग्री-पैक के बाहर (जैसे करंट अफ़ेयर्स feed) — ग़लती-डायरी/महारत में नहीं

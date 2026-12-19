@@ -236,7 +236,13 @@ class ContentRepo {
 
   Future<List<MockMeta>> mocks(String exam) async {
     final j = await _tryJson('$exam/mocks/index.json.gz');
-    return j is List ? [for (final e in j) MockMeta.fromJson(e as Map<String, dynamic>)] : const [];
+    if (j is! List) return const [];
+    // असली पेपर-आकार (blueprint) से: 80% से कम बचे पेपर सूची में नहीं; बाकी का समय असली आकार के अनुपात में
+    final full = (await blueprint(exam))?.totalQ;
+    return [
+      for (final e in j)
+        if (MockMeta.fromJson(e as Map<String, dynamic>) case final m when m.usable(full)) m.scaledTo(full),
+    ];
   }
 
   Future<Mock?> mock(String exam, String id) async {

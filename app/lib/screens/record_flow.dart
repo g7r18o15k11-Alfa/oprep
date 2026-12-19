@@ -207,31 +207,51 @@ class RecordStartButton extends StatelessWidget {
       builder: (context, _) {
         if (_rc.busy) return const SizedBox.shrink();
         final armed = RecordSession.instance.armed;
+        // समीक्षा 08: सादा छोटा 🎥 (44×44, धूसर) — पन्ने का सबसे चमकीला बटन नहीं। लाल सिर्फ़ तब जब रिकॉर्डिंग
+        // तैयार/चालू हो ("रिकॉर्डिंग तैयार"); रंग-नियम में लाल = ग़लती/ख़तरा/रिकॉर्डिंग।
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Semantics(
             button: true,
             label: s.t(armed ? 'rec_armed' : 'rec_btn'),
             excludeSemantics: true,
-            child: InkWell(
-              key: const ValueKey('rec_start_btn'),
-              borderRadius: BorderRadius.circular(999),
-              onTap: () => armRecording(context, info: info),
-              // v0.3.7 (निदेशक): ठोस लाल भराव + साफ़ किनारा (पारदर्शी नहीं) — साफ़ उभरा हुआ बटन
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
-                padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: armed ? const [Color(0xFFB91C1C), Color(0xFF8E1212)] : const [Color(0xFFEF3B3B), Color(0xFFC81E1E)]),
-                  border: Border.all(color: const Color(0xFFFFD2D2), width: 1.6),
-                  boxShadow: const [BoxShadow(color: Color(0x66FF3B3B), blurRadius: 10, spreadRadius: -2), BoxShadow(color: Color(0xFF5A0A0A), offset: Offset(0, 2))],
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(armed ? Icons.check_circle_rounded : Icons.fiber_manual_record_rounded, color: Colors.white, size: 18),
-                  const SizedBox(width: 5),
-                  Text(s.t(armed ? 'rec_armed' : 'rec_btn'), style: ts(13.5, w: FontWeight.w800, c: Colors.white, h: 1.1)),
-                ]),
+            child: Tooltip(
+              message: s.t(armed ? 'rec_armed' : 'rec_btn'),
+              child: InkWell(
+                key: const ValueKey('rec_start_btn'),
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => armRecording(context, info: info),
+                child: armed
+                    ? Container(
+                        constraints: const BoxConstraints(minHeight: 40),
+                        padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          color: const Color(0xFFB91C1C),
+                          border: Border.all(color: const Color(0xFFFFD2D2), width: 1.2),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.fiber_manual_record_rounded, color: Colors.white, size: 16),
+                          const SizedBox(width: 5),
+                          Text(s.t('rec_armed'), style: ts(13.5, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                        ]),
+                      )
+                    : SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Center(
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0x1AFFFFFF),
+                              border: Border.all(color: C.line, width: 1.2),
+                            ),
+                            child: const Icon(Icons.videocam_outlined, color: C.muted, size: 21),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),
@@ -601,6 +621,9 @@ ArcadeRecordHooks gameRecordHooks(AppState st) => ArcadeRecordHooks(
       onGamePause: (p) => _rc.onGamePause(p),
     );
 
+/// जिन खेलों पर शुरू होने से पहले "रिकॉर्ड करके शेयर करें" popup नहीं आता
+const noRecordPopupGames = {'practice', 'fast_fire'};
+
 /// खेल शुरू होने से पहले: armed → सीधे अनुमति + intro; वरना popup (पहले 3 / उपलब्धि के बाद)
 Future<void> gameBeforePlay(BuildContext context, AppState st, ArcadePlayInfo info) async {
   final rc = _rc;
@@ -619,8 +642,9 @@ Future<void> gameBeforePlay(BuildContext context, AppState st, ArcadePlayInfo in
     await beginRecording(context, mode: RecMode.game, info: info);
     return;
   }
-  // v0.3.8: MCQ-खिड़की पर "रिकॉर्ड करके खेलें" पहले से है — वहाँ यह popup (तीसरी खिड़की) नहीं
-  final kind = info.gameId == 'practice' ? PopupKind.none : store.gate.next();
+  // v0.3.8: MCQ-खिड़की पर "रिकॉर्ड करके खेलें" पहले से है — वहाँ यह popup (तीसरी खिड़की) नहीं।
+  // समीक्षा 08: झटपट सवाल में डेक छूते ही खेल शुरू होता है और ऊपर 🎥 बटन पहले से है — डेक खोलते ही popup नहीं।
+  final kind = noRecordPopupGames.contains(info.gameId) ? PopupKind.none : store.gate.next();
   store.gate.noteStart(kind);
   store.save();
   if (kind == PopupKind.none || !context.mounted) return;

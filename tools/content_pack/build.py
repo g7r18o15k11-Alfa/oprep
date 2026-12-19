@@ -1212,7 +1212,11 @@ def build_exam(exam: str, report: dict):
         else:
             marking = dict(correct=w.get('marks_per_q', 1), wrong=round(w.get('negative', 0), 4),
                            basis='info_json', note=w.get('negative_note_hi'))
-        orig_total = m.get('total_q') or len(ids)
+        # असली पेपर का आकार: स्रोत का total_q अधूरे स्रोत में छोटा हो सकता है (CSBC 09-12-2012: 14) — परीक्षा-नियम का आकार भी देखें
+        orig_total = max(m.get('total_q') or len(ids), int(w.get('questions') or 0))
+        if len(recs) < 0.8 * orig_total:  # 80% से कम बचे तो "पूरा पेपर" नहीं (ऐप भी यही नियम लगाता है)
+            mock_drop['mocks_skipped'] += 1
+            continue
         orig_dur = m.get('duration_min') or (w.get('duration_min') if w else None) or 120
         dur = max(1, -(-orig_dur * len(recs) // max(orig_total, 1)))  # ceil, prorated to kept questions
         meta = dict(id=m['id'], kind=kind, hi=m.get('title_hi') or m['id'], en=m.get('title_en'),

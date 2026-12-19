@@ -405,17 +405,25 @@ class CreateLootScreenState extends State<CreateLootScreen> {
             Expanded(child: Text(s.f('s7_lt_pot_line', {'p': pot, 's': share}), style: ts(14, w: FontWeight.w700, h: 1.3))),
           ]),
         ),
-        if (!canPay) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.f('lt_need_coins', {'e': entry}), style: const TextStyle(color: C.redText))),
       ]),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-          child: PrimaryBtn(
-            s.f('lt_create_go', {'e': entry}),
-            key: const ValueKey('lt_create_go'),
-            icon: Icons.bolt_rounded,
-            onPressed: busy || !canPay ? null : _go,
-          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // समीक्षा 08: बटन बंद हो तो उसके ठीक ऊपर छोटा कारण (नीचे तक खिसकाए बिना दिखे)
+            if (!canPay)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(s.f('lt_need_short', {'e': entry, 'b': st.coins.balance}),
+                    key: const ValueKey('lt_create_why'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.muted, h: 1.25)),
+              ),
+            PrimaryBtn(
+              s.f('lt_create_go', {'e': entry}),
+              key: const ValueKey('lt_create_go'),
+              icon: Icons.bolt_rounded,
+              onPressed: busy || !canPay ? null : _go,
+            ),
+          ]),
         ),
       ),
     );

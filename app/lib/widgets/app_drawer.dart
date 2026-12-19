@@ -114,14 +114,14 @@ class AppDrawer extends StatelessWidget {
     }
 
     final lv = kLevelTable[st.coins.levelIndex.clamp(0, kLevelTable.length - 1)];
-    void study(int kind) => run((c) => openStudyKind(c, kind));
+    void study(int kind, {String? title}) => run((c) => openStudyKind(c, kind, pageTitle: title));
     // पढ़ाई का सामान — OP Essential Kit सबसे ऊपर, सुनहरा
     final material = <Widget>[
       _Item(Icons.inventory_2_rounded, G.gold2, s.t('ess_title'),
           key: const ValueKey('dr_ess'), sub: s.t('c8_dr_ess_s'), gold: true, onTap: () => run((c) => openEssentials(c))),
       _Item(Icons.menu_book_rounded, G.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), onTap: () => study(0)),
       _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
-      _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2)),
+      _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
       _Item(Icons.account_tree_rounded, G.gold2, s.t('mb_entry_title'), key: const ValueKey('dr_master'), onTap: () => go(const MasterHomeScreen())),
       _Item(Icons.newspaper_rounded, G.ca, s.t('dr_ca_all'),
           key: const ValueKey('dr_ca'), badge: st.feeds.ca != null ? s.t('dr_new') : null, onTap: () => go(const CurrentAffairsScreen())),
@@ -164,7 +164,7 @@ class AppDrawer extends StatelessWidget {
           game(ArcadeGames.vocabBuilder, Icons.translate_rounded, G.amber),
           game(ArcadeGames.fastFire, Icons.bolt_rounded, G.special2),
           _Item(Icons.water_drop_rounded, G.blue, en ? 'Question Rain' : s.t('dr2_gs_mcq'),
-              key: const ValueKey('dr_game_mcq'), meaning: en ? s.t('dr2_gs_mcq') : null, onTap: () => study(2)),
+              key: const ValueKey('dr_game_mcq'), meaning: en ? s.t('dr2_gs_mcq') : null, onTap: () => study(2, title: en ? 'Question Rain' : s.t('dr2_gs_mcq'))),
         ],
       ),
       _SubGroup(

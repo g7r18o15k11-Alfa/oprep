@@ -149,8 +149,8 @@ CourseSpec mathRainCourse(String ui) {
           id: 'mr.$id.$l',
           numeric: numeric,
           lesson: RainLesson(
-            titleHi: '${ArcadeStrings('hi').t('gym.track.$id')} · ${ArcadeStrings('hi').t('gym.lv.$id.$l')}',
-            titleEn: '${ArcadeStrings('en').t('gym.track.$id')} · ${ArcadeStrings('en').t('gym.lv.$id.$l')}',
+            titleHi: trackLevelTitle(ArcadeStrings('hi').t('gym.track.$id'), ArcadeStrings('hi').t('gym.lv.$id.$l')),
+            titleEn: trackLevelTitle(ArcadeStrings('en').t('gym.track.$id'), ArcadeStrings('en').t('gym.lv.$id.$l')),
             ruleHi: _rule('hi', id),
             ruleEn: _rule('en', id),
             examples: [for (final f in ex) '[k:${_strip(f.prompt(ui))}] = [v:${f.answer.show(ui)}]'],
@@ -462,11 +462,11 @@ class CourseLessonPageState extends State<CourseLessonPage> {
   @override
   Widget build(BuildContext context) {
     final s = env.s;
-    final cs = course.content == 'en' ? const ArcadeStrings('en') : s;
     final speed = FallRules.read(env.progress.best, _speedKey);
+    // समीक्षा 08: शीर्षक ऐप की भाषा में ("सीखें", जैसा बटन पर) — अंग्रेज़ी सिर्फ़ पाठ/उदाहरणों में
     return ArcadeScaffold(
-      title: cs.t('wr.learn'),
-      subtitle: '${course.label} · ${cs.f('gym.level', {'n': index + 1})}',
+      title: s.t('wr.learn'),
+      subtitle: '${course.label} · ${s.f('gym.level', {'n': index + 1})}',
       accent: course.accent,
       actions: env.recordAction(context),
       body: ListView(
@@ -626,4 +626,12 @@ class MathRainScreen extends StatelessWidget {
     env: env,
     child: CourseHome(env: env, title: env.s.t('g.math_rain'), courses: [mathRainCourse(env.lang)], padToggle: true),
   );
+}
+
+/// "भाग · लेवल" — पर लेवल-नाम में भाग का शब्द पहले से हो ("प्रतिशत ⇔ भिन्न तालिका", "3-अंक जोड़") तो सिर्फ़ लेवल-नाम
+/// (समीक्षा 08: "प्रतिशत · प्रतिशत ⇔ भिन्न तालिका" जैसा दोहराव नहीं)
+String trackLevelTitle(String track, String level) {
+  final t = track.trim().toLowerCase();
+  final words = level.toLowerCase().split(RegExp(r'\s+'));
+  return words.contains(t) ? level : '$track · $level';
 }

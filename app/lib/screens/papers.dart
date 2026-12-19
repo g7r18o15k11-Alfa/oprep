@@ -66,7 +66,7 @@ class _PaperTile extends StatelessWidget {
             Text(m.title(st.lang), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.3)),
             const SizedBox(height: 2),
             Text(s.f('paper_meta', {'n': m.n, 'm': m.durationMin}), style: small),
-            if (m.dropped > 0) Text(s.f('paper_dropped', {'n': m.dropped}), style: tiny),
+            if (m.dropped > 0) Text(m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}), style: tiny),
             const SizedBox(height: 4),
             PaperAccess.alwaysFree(indexInType)
                 ? Tag(s.t('paper_free'), key: ValueKey('paper_free_${m.id}'), color: C.greenText, bg: C.greenBg, icon: Icons.lock_open_rounded)

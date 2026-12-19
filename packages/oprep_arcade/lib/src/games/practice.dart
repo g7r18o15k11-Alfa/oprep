@@ -12,7 +12,6 @@ import '../drill/engine.dart';
 import '../ui/common.dart';
 import '../ui/count_stepper.dart';
 import '../ui/env.dart';
-import '../ui/fx.dart';
 import '../ui/launcher.dart';
 import '../ui/shell.dart';
 import '../ui/theme.dart';
@@ -39,7 +38,11 @@ class PracticeRequest {
     this.initialLevel,
     this.secondsPerQuestion = PracticeRequest.defaultSeconds,
     this.streakCoins,
+    this.pageTitle,
   }) : titleEn = titleEn ?? titleHi;
+
+  /// शुरू-पन्ने का शीर्षक (जिस मेनू-पंक्ति से खुला उसी का नाम, जैसे "MCQ अभ्यास" / "प्रश्न-बारिश"); null = "MCQ टेस्ट"
+  final String? pageTitle;
 
   /// v0.3.9: bonus coins the host pays for the n-th right answer in a row (shown on the 5/10-streak banner, e.g. the app's
   /// `CoinRules.comboBonus`); null = the banner shows the game's bonus points instead. The host still pays the coins itself.
@@ -220,7 +223,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       play: _info,
       recordKey: 'pr.${widget.request.id}',
       title: widget.request.title(env.lang),
-      subtitle: env.s.t('mcq.title'),
+      subtitle: widget.request.pageTitle ?? env.s.t('mcq.title'),
       skin: DrillSkin.rain,
       timer: DrillTimerMode.exam,
       roundSize: n,
@@ -262,9 +265,10 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     final r = widget.request;
     final secs = r.secondsPerQuestion.round();
     final anyExam = items.any((i) => i.kind == DrillKind.exam);
+    final pageTitle = r.pageTitle ?? s.t('mcq.title');
     return ArcadeScaffold(
-      title: s.t('mcq.title'),
-      titleWidget: Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq.title'), key: const ValueKey('mcq_title'), icon: Icons.task_alt_rounded, size: 17)),
+      title: pageTitle,
+      titleWidget: Align(alignment: Alignment.centerLeft, child: GoldRibbon(pageTitle, key: const ValueKey('mcq_title'), icon: Icons.task_alt_rounded, size: 17)),
       accent: AC.blue,
       actions: [?env.hooks.guideButton?.call('mcq')],
       body: ListView(
@@ -313,7 +317,6 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 8,
                     // शून्य वाले स्तर छिपे (समीक्षा 06) — चुना हुआ हो तो दिखे
                     children: [for (final l in const [null, 1, 2, 3]) if (l == null || _countAt(l) > 0 || _level == l) _levelChip(l)],
                   ),
@@ -406,23 +409,40 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       3 => AC.red,
       _ => AC.purple,
     };
-    return Opacity(
-      opacity: n == 0 ? 0.4 : 1,
-      child: PressButton(
-        key: ValueKey('mcq_lvl_${l ?? 0}'),
-        onDown: n == 0 ? null : () => _setLevel(l),
-        color: sel ? Color.alphaBlend(c.withValues(alpha: 0.28), AC.card) : AC.card,
-        border: sel ? c : AC.line,
-        radius: 999,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        semanticsLabel: '${s.t('mcq.lv${l ?? 0}')} $n',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (sel) Icon(Icons.check_rounded, size: 17, color: c) else Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: c)),
-            const SizedBox(width: 6),
-            Text('${s.t('mcq.lv${l ?? 0}')} · $n', style: body.copyWith(fontWeight: FontWeight.w800, color: sel ? AC.text : AC.text)),
-          ],
+    // समीक्षा 08: गोल गोली नहीं — ऐप के बाकी chip जैसा तिरछा (SlantBorder), रंगीन बिंदु, 44 का छूने का क्षेत्र
+    final label = '${s.t('mcq.lv${l ?? 0}')} · $n';
+    return Semantics(
+      button: true,
+      selected: sel,
+      enabled: n > 0,
+      label: '${s.t('mcq.lv${l ?? 0}')} $n',
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: n == 0 ? 0.4 : 1,
+        child: GestureDetector(
+          key: ValueKey('mcq_lvl_${l ?? 0}'),
+          behavior: HitTestBehavior.opaque,
+          onTapDown: n == 0 ? null : (_) => _setLevel(l),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: ShapeDecoration(
+                color: sel ? Color.alphaBlend(c.withValues(alpha: 0.26), AC.card) : const Color(0xE6151A23),
+                shape: SlantBorder(slant: 7, side: BorderSide(color: sel ? c : AC.line, width: sel ? 1.6 : 1)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (sel) Icon(Icons.check_rounded, size: 16, color: c) else Container(width: 9, height: 9, decoration: BoxDecoration(shape: BoxShape.circle, color: c)),
+                  const SizedBox(width: 6),
+                  Text(label, style: body.copyWith(fontSize: 15, fontWeight: sel ? FontWeight.w800 : FontWeight.w700, color: AC.text, height: 1.1)),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
