@@ -2876,4 +2876,9 @@ const Map<String, String> stringsEn = {
   'aaj2_mock_sun': 'Opens on Sunday · till 11 pm',
   'aaj2_mock_day': 'Sun',
   'pg_empty_pet_runs_one': '1 run logged — now log a PET test on Monday', // r13 एकवचन
+  // D3 (निदेशक फ़ोन-जाँच 20 दिसं): नोट्स-रीडर की भाषा और फुल-स्क्रीन नियंत्रण
+  'd3_lang': 'Notes language: Hindi / English',
+  'd3_lang_soon': 'English notes for this topic are coming soon — reading in Hindi for now',
+  'd3_dim_more': 'Dimmer',
+  'd3_dim_less': 'Brighter',
 };

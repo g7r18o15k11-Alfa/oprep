@@ -40,23 +40,55 @@ class StudyFinder extends StatelessWidget {
     // चरण A (मॉकअप ③): डिब्बा नहीं — STEP 1 "नीचे से चुनें" + पतली तिरछी पट्टियाँ, सुनहरी रेखा, STEP 2 + तीन आड़ी पट्टियाँ
     if (sel.isCa) {
       return Column(key: const ValueKey('study_step1'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        StepHead(step: 'STEP 1', title: s.t('st_step1')),
-        CaFinder(key: const ValueKey('finder_picker'), m: m, sel: sel, onChanged: set),
+        GoldStepBox(key: const ValueKey('study_step1_box'), children: [
+          StepHead(step: 'STEP 1', title: s.t('st_step1')),
+          CaFinder(key: const ValueKey('finder_picker'), m: m, sel: sel, onChanged: set),
+        ]),
       ]);
     }
     final pick = sel.resolve(m);
+    // दौर 3 (निदेशक फ़ोन-जाँच, 20 दिसं): STEP 1 पूरा एक स्थायी सुनहरी बॉर्डर वाले कटे-कोने डिब्बे में, STEP 2 के सारे चरण
+    // दूसरे वैसे ही डिब्बे में (पहली बार के आवाज़-मार्गदर्शन के सुनहरे घेरे जैसा); बीच में थोड़ी जगह
     return Column(key: const ValueKey('study_step1'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      StepHead(step: 'STEP 1', title: s.t('st_step1')),
-      StudyPicker(key: const ValueKey('finder_picker'), exam: exam, m: m, sel: sel, pick: pick, onChanged: set),
-      StudyActions(
-        key: const ValueKey('study_actions'),
-        exam: exam,
-        pick: pick,
-        notice: notice,
-        onOpened: (i) => set(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i])),
-      ),
+      GoldStepBox(key: const ValueKey('study_step1_box'), children: [
+        StepHead(step: 'STEP 1', title: s.t('st_step1')),
+        StudyPicker(key: const ValueKey('finder_picker'), exam: exam, m: m, sel: sel, pick: pick, onChanged: set),
+      ]),
+      const SizedBox(height: GoldStepBox.gap),
+      GoldStepBox(key: const ValueKey('study_step2_box'), children: [
+        StudyActions(
+          key: const ValueKey('study_actions'),
+          exam: exam,
+          pick: pick,
+          notice: notice,
+          divider: false,
+          onOpened: (i) => set(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i])),
+        ),
+      ]),
     ]);
   }
+}
+
+/// दौर 3 (निदेशक फ़ोन-जाँच, 20 दिसं): पढ़ाई टैब के STEP 1 / STEP 2 का स्थायी सुनहरा डिब्बा — कटे कोने (ओवल नहीं), सुनहरी
+/// 2dp बॉर्डर + हल्की चमक, जैसा पहली बार के आवाज़-मार्गदर्शन का सुनहरा घेरा। स्थिर (कोई लूप नहीं — पढ़ाई-क्षेत्र शांत)।
+class GoldStepBox extends StatelessWidget {
+  const GoldStepBox({super.key, required this.children});
+  final List<Widget> children;
+
+  /// दो डिब्बों के बीच की जगह
+  static const gap = 12.0;
+  static const border = 2.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
+        decoration: ShapeDecoration(
+          shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: border)),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1E1A12), Color(0xFF12152A)]),
+          shadows: [BoxShadow(color: G.gold2.withValues(alpha: .38), blurRadius: 9)],
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
+      );
 }
 
 /// दौर 2 (निदेशक, 20 दिसं): "इस परीक्षा के ALFA नोट्स जल्द आ रहे हैं" — एक पतली तिरछी पट्टी (बंद करने वाला ✕ नहीं)
@@ -97,7 +129,10 @@ class SubStrip extends StatelessWidget {
 /// v0.3.7 (निदेशक): तीन सीधे बटन — नोट्स पढ़ें · वन-लाइनर याद करें · MCQ से परखें।
 /// अगला क़दम (जो अभी बाकी है) भरा और चमकता; बाकी दो रंगीन किनारे वाले। सामग्री न हो = धुँधला + कारण।
 class StudyActions extends StatelessWidget {
-  const StudyActions({super.key, required this.exam, required this.pick, this.onOpened, this.heading = true, this.notice});
+  const StudyActions({super.key, required this.exam, required this.pick, this.onOpened, this.heading = true, this.notice, this.divider = true});
+
+  /// STEP 2 शीर्षक के ऊपर सुनहरी रेखा (पढ़ाई टैब के डिब्बे में false — डिब्बे की बॉर्डर ही काफ़ी)
+  final bool divider;
   final String exam;
   final StudyPick pick;
   final String? notice;
@@ -136,7 +171,7 @@ class StudyActions extends StatelessWidget {
     final mcq = open.contains(2);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (heading) ...[
-        const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 2)),
+        if (divider) const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 2)),
         StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
       ],
       if (notice != null) AlfaSoonStrip(notice!),

@@ -16,6 +16,7 @@ import 'mcq_setup.dart' show showPyqChooser;
 import '../core/app_state.dart';
 import '../engine/study_pick.dart';
 import 'study_finder.dart';
+import '../widgets/topic_picker.dart' show GoldStepBox;
 
 /// पढ़ाई टैब (v0.3.6, ux_simplify/PLAN.md §2): ☰ · "पढ़ाई" · परीक्षा-बिल्ला · क़दम 1 डिब्बा (विषय ▾ → भाग ▾ → टॉपिक ▾) ·
 /// टॉपिक-कार्ड (क़दम 2: नोट्स | वन-लाइनर | MCQ) · फुल पेपर | PYQ | ग़लती-डायरी (चरण A: सीधे बटन)।
@@ -48,7 +49,8 @@ class StudyTab extends StatelessWidget {
       // दौर 2 (निदेशक, 20 दिसं): हर परीक्षा में एक ही पूरा लेआउट; लोडिंग / त्रुटि + "दोबारा कोशिश" / ख़ाली — तीनों साफ़
       StudyBody(key: ValueKey('study_body_$exam'), exam: exam),
       // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ (नीचे, ताकि क़दम 1-2 पहले दिखें)
-      const Padding(padding: EdgeInsets.only(top: 12), child: MasterEntryCard()),
+      // दौर 3 (निदेशक, बिंदु 16): सबसे नीचे मास्टर बैंक ज़्यादा उभरे — सुनहरी चमकती फ़्रेम + आगे-पीछे होता तीर
+      const Padding(padding: EdgeInsets.only(top: 14), child: MasterSpotlight()),
     ]);
   }
 }
@@ -216,26 +218,71 @@ class _EmptyFinder extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     void soon() => toast(context, notice);
+    // दौर 3: सामग्री वाली परीक्षा जैसे ही दो सुनहरे डिब्बे (STEP 1 · STEP 2), बीच में जगह
     return Column(key: const ValueKey('study_step1'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      StepHead(step: 'STEP 1', title: s.t('st_step1')),
-      SlimPickField(key: const ValueKey('finder_subject'), label: s.t('pk_f_subject'), color: G.cyan, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
-      SlimPickField(key: const ValueKey('finder_part'), label: s.t('pk_f_part'), color: G.violet, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
-      SlimPickField(key: const ValueKey('finder_topic'), label: s.t('pk_f_topic'), color: G.orange, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
-      const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 2)),
-      StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
-      AlfaSoonStrip(notice),
-      for (var i = 0; i < 3; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: ActionStrip(
-            key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
-            icon: TopicTabs.icons[i],
-            color: const [G.notes, G.oneLiner, G.mcq][i],
-            label: [s.t('st_go_notes'), s.t('st_go_ol'), s.t('st_go_mcq')][i],
-            enabled: false,
-            onTap: () => openAlfaSoon(context, exam, i),
+      GoldStepBox(key: const ValueKey('study_step1_box'), children: [
+        StepHead(step: 'STEP 1', title: s.t('st_step1')),
+        SlimPickField(key: const ValueKey('finder_subject'), label: s.t('pk_f_subject'), color: G.cyan, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
+        SlimPickField(key: const ValueKey('finder_part'), label: s.t('pk_f_part'), color: G.violet, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
+        SlimPickField(key: const ValueKey('finder_topic'), label: s.t('pk_f_topic'), color: G.orange, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
+      ]),
+      const SizedBox(height: GoldStepBox.gap),
+      GoldStepBox(key: const ValueKey('study_step2_box'), children: [
+        StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
+        AlfaSoonStrip(notice),
+        for (var i = 0; i < 3; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: ActionStrip(
+              key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
+              icon: TopicTabs.icons[i],
+              color: const [G.notes, G.oneLiner, G.mcq][i],
+              label: [s.t('st_go_notes'), s.t('st_go_ol'), s.t('st_go_mcq')][i],
+              enabled: false,
+              onTap: () => openAlfaSoon(context, exam, i),
+            ),
           ),
-        ),
+      ]),
     ]);
+  }
+}
+
+/// दौर 3 (निदेशक फ़ोन-जाँच, बिंदु 16): पढ़ाई टैब में सबसे नीचे "मास्टर बैंक — सारी परीक्षाएँ" ज़्यादा उभरे।
+/// सुनहरी चमकती कटे-कोने फ़्रेम + लूप में गुज़रती चमक-लकीर (ShimmerSweep) + बाएँ से कार्ड की ओर आगे-पीछे होता दोहरा तीर
+/// (साझा DropArrow की ताल: दो उछाल, फिर विराम)। "एनिमेशन बंद"/हल्के इफ़ेक्ट में दोनों स्थिर (फ़्रेम और तीर दिखते रहते हैं)।
+class MasterSpotlight extends StatelessWidget {
+  const MasterSpotlight({super.key});
+  @override
+  Widget build(BuildContext context) {
+    const inner = ChamferShape(cut: 10);
+    return Container(
+      key: const ValueKey('master_spotlight'),
+      padding: const EdgeInsets.fromLTRB(2, 3, 3, 3),
+      decoration: ShapeDecoration(
+        shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold1, width: 1.6)),
+        gradient: const LinearGradient(colors: [Color(0xFF3A2A06), Color(0xFF151A30)], stops: [0, .55]),
+        shadows: [BoxShadow(color: G.gold2.withValues(alpha: .5), blurRadius: 12)],
+      ),
+      child: ShimmerSweep(
+        period: const Duration(milliseconds: 3600),
+        strength: .32,
+        color: G.gold1,
+        shape: inner,
+        child: Row(children: [
+          // कार्ड की ओर इशारा करता तीर (नीचे-वाला तीर 270° घुमाकर दाईं ओर; उसकी उछाल अब आगे-पीछे)
+          const SizedBox(
+            key: ValueKey('master_spotlight_arrow'),
+            width: 30,
+            child: Center(
+              child: RotatedBox(
+                quarterTurns: 3,
+                child: DropArrow(icon: Icons.keyboard_double_arrow_down_rounded, size: 28, color: G.gold1),
+              ),
+            ),
+          ),
+          const Expanded(child: MasterEntryCard()),
+        ]),
+      ),
+    );
   }
 }

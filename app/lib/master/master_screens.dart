@@ -5,9 +5,9 @@ import '../widgets/premium_gate.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/flavor.dart';
+import '../screens/master_note_reader.dart';
 import '../screens/test_runner.dart';
 import '../widgets/common.dart';
-import '../widgets/markdown.dart';
 import '../widgets/question_body.dart';
 import '../screens/oneliners.dart' show OlEnglishSoon;
 import 'master_models.dart';
@@ -777,51 +777,12 @@ class _QTile extends StatelessWidget {
 }
 
 // ======================================================================= नोट्स
-class MasterNoteScreen extends StatefulWidget {
+/// बिंदु 14 (निदेशक, 20 दिसं): मास्टर-बैंक के ALFA/NCERT नोट्स भी वही साझा e-book रीडर (screens/master_note_reader.dart)
+class MasterNoteScreen extends StatelessWidget {
   const MasterNoteScreen({super.key, required this.ref});
   final NoteRef ref;
   @override
-  State<MasterNoteScreen> createState() => _MasterNoteScreenState();
-}
-
-class _MasterNoteScreenState extends State<MasterNoteScreen> {
-  bool? _en; // null = ऐप की भाषा के हिसाब से
-  Future<MasterNote>? _future;
-
-  @override
-  Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    final m = st.s;
-    final ref = widget.ref;
-    return Scaffold(
-      appBar: AppBar(title: Text(ref.kind == 'ncert' ? m.t('mb_notes_ncert') : m.t('mb_notes_alfa'))),
-      body: FutureBuilder<MasterNote>(
-        future: _future ??= st.master.note(ref),
-        builder: (context, snap) {
-          if (snap.hasError) return _Unavailable(onRetry: () => setState(() => _future = null));
-          if (!snap.hasData) return const MbLoading();
-          final n = snap.data!;
-          final hasEn = n.mdEn != null;
-          final en = hasEn && (_en ?? st.lang == 'en');
-          final blocks = parseMarkdown(en ? n.mdEn! : n.md);
-          return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
-            if (hasEn)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  Expanded(child: OpChip(key: const ValueKey('note_hi'), label: 'हिंदी', selected: !en, expand: true, onTap: () => setState(() => _en = false))),
-                  const SizedBox(width: 7),
-                  Expanded(child: OpChip(key: const ValueKey('note_en'), label: 'English', selected: en, expand: true, onTap: () => setState(() => _en = true))),
-                ]),
-              )
-            else if (st.lang == 'en')
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(m.t('mb_notes_hindi'), style: small)),
-            for (final b in blocks) MdBlockView(b),
-          ]);
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MasterBookReader(ref: ref);
 }
 
 // ======================================================================= पेपर

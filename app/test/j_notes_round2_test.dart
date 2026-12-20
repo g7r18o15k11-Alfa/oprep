@@ -318,7 +318,7 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('फुल स्क्रीन: तीसरा नीला बटन → सब पट्टियाँ हटें, सिर्फ़ पाठ + तैरता बटन; बैक = सामान्य नोट्स; फ़ोन की पट्टियाँ लौटें', (t) async {
+  testWidgets('फुल स्क्रीन: तीसरा नीला बटन → सब पट्टियाँ हटें, सिर्फ़ पाठ (नियंत्रण बीच-टैप पर); बैक = सामान्य नोट्स; फ़ोन की पट्टियाँ लौटें', (t) async {
     _phone(t);
     final st = await seeded(t);
     final tp = st.repo.manifestIfLoaded('sipahi')!.topicById['history-1-1']!;
@@ -341,8 +341,12 @@ void main() {
     for (final k in ['notes_gold_bar', 'topic_bar', 'reader_tabs', 'note_src_toggle', 'reader_encourage', 'reader_page_line']) {
       expect(find.byKey(ValueKey(k)), findsNothing, reason: '$k फुल स्क्रीन में नहीं');
     }
-    expect(find.byKey(const ValueKey('reader_full_fab')), findsOneWidget);
+    // दौर 3 (निदेशक, 20 दिसं): नीचे दाएँ का तैरता फुल-स्क्रीन बटन हटा (वहाँ अब हिं/EN); अंदर जाते ही नियंत्रण-पट्टी एक बार दिखती है
+    expect(find.byKey(const ValueKey('reader_full_fab')), findsNothing);
+    expect(find.byKey(const ValueKey('reader_ctl_top')), findsOneWidget);
     expect(sysUi.join(), contains('immersiveSticky'));
+    await t.pump(BookReaderChrome.controlsFor + const Duration(milliseconds: 200));
+    expect(ns.controls, isFalse, reason: 'पट्टी अपने-आप छिपी — सिर्फ़ पाठ');
     expect(t.state<PagedReaderState>(find.byType(PagedReader)).pages, lessThanOrEqualTo(pages0), reason: 'पन्ने में ज़्यादा पाठ');
     expect(t.state<PagedReaderState>(find.byType(PagedReader)).page, greaterThan(0), reason: 'पढ़ने की जगह बनी रही');
     await _shot(t, 'notes_fullscreen');
@@ -354,15 +358,15 @@ void main() {
     expect(ns.fullscreen, isFalse);
     expect(find.byKey(const ValueKey('notes_gold_bar')), findsOneWidget);
     expect(sysUi.join(), contains('setEnabledSystemUIOverlays'), reason: 'पट्टियाँ वापस (manual + सारी overlays)');
-    // तैरता बटन से अंदर-बाहर
-    await t.tap(find.byKey(const ValueKey('reader_full_fab')));
+    // ALFA/NCERT पट्टी के बटन से अंदर, नियंत्रण-पट्टी के ⤡ से बाहर
+    await t.tap(find.byKey(const ValueKey('note_src_full')));
     await _wait(t);
     expect(ns.fullscreen, isTrue);
-    await t.tap(find.byKey(const ValueKey('reader_full_fab')));
+    await t.tap(find.byKey(const ValueKey('reader_ctl_exit')));
     await _wait(t);
     expect(ns.fullscreen, isFalse);
     // फुल स्क्रीन में ही पन्ना हटा → फ़ोन की पट्टियाँ वापस
-    await t.tap(find.byKey(const ValueKey('reader_full_fab')));
+    await t.tap(find.byKey(const ValueKey('note_src_full')));
     await _wait(t);
     sysUi.clear();
     await t.pumpWidget(const SizedBox());

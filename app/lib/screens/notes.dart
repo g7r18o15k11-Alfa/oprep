@@ -32,7 +32,7 @@ class NotesScreen extends StatefulWidget {
   State<NotesScreen> createState() => NotesScreenState();
 }
 
-class NotesScreenState extends State<NotesScreen> {
+class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
   late final Future<String?> _alfa = _note.then((n) => n?.md);
 
@@ -75,6 +75,7 @@ class NotesScreenState extends State<NotesScreen> {
   Future<String?> _loadNcert() async {
     final st = AppScope.read(context);
     final en = st.lang == 'en';
+    _ncertLang = st.lang;
     final parts = <String>[];
     try {
       for (final r in ncertRefs ?? const <NoteRef>[]) {
@@ -92,6 +93,9 @@ class NotesScreenState extends State<NotesScreen> {
 
   /// NCERT अंग्रेज़ी प्रति दिख रही है? (तब "नोट्स हिंदी में" टैग नहीं)
   bool ncertEn = false;
+
+  /// किस भाषा के लिए NCERT पाठ लाया गया (हिं/EN बदलते ही फिर से)
+  String? _ncertLang;
 
   void pickSource(String v) {
     final st = AppScope.read(context);
@@ -186,30 +190,10 @@ class NotesScreenState extends State<NotesScreen> {
     showTopicComplete(context, exam: widget.exam, topic: t, coins: got, before: before, after: after);
   }
 
-  /// दौर 2 (निदेशक): फुल स्क्रीन — मेनू/ऊपर की पट्टियाँ/नीचे की रेखा सब हटें, सिर्फ़ पाठ (फ़ोन की स्टेटस/नेविगेशन पट्टी भी
-  /// छिपी — immersive)। उसी पन्ने में (नया route नहीं), इसलिए पढ़ने की जगह और StudyZone की गिनती बनी रहती है;
-  /// बैक = सामान्य नोट्स (PopScope), ऐप/पन्ना बंद नहीं।
-  bool fullscreen = false;
-
-  void setFullscreen(bool v) {
-    if (v == fullscreen || !mounted) return;
-    setState(() => fullscreen = v);
-    _applySystemUi(v);
-  }
-
-  static void _applySystemUi(bool immersive) {
-    if (immersive) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    } else {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
-    }
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
-    // फुल स्क्रीन में ही पन्ना बंद हुआ (अगला टॉपिक, सिस्टम-बैक का किनारा…) — फ़ोन की पट्टियाँ वापस
-    if (fullscreen) _applySystemUi(false);
+    disposeChrome();
     super.dispose();
   }
 
@@ -243,15 +227,11 @@ class NotesScreenState extends State<NotesScreen> {
     final theme = st.readTheme;
     final src = source;
     final full = fullscreen;
-    return PopScope(
-      canPop: !full,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && fullscreen) setFullscreen(false);
-      },
-      child: Scaffold(
-      backgroundColor: theme == ReadTheme.amoled ? Colors.black : G.bg,
-      body: Stack(children: [
-        SafeArea(
+    // भाषा बदली (हिं/EN बटन) — NCERT पाठ उस भाषा में फिर से
+    if (src == 'ncert' && _ncert != null && _ncertLang != st.lang) _ncert = _loadNcert();
+    return readerShell(
+      context,
+      SafeArea(
           top: full,
           bottom: false,
           child: Column(children: [
@@ -274,7 +254,7 @@ class NotesScreenState extends State<NotesScreen> {
                     trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
                   ),
                   // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
-                  _Encourage(value: done ? 1 : scrolled),
+                  ReaderProgressLine(value: done ? 1 : scrolled),
                 ],
                 Expanded(
                   child: ReaderSurface(
@@ -316,48 +296,14 @@ class NotesScreenState extends State<NotesScreen> {
                         // समीक्षा 06 (#2): ऊपर की जगह कम — टॉपिक-नाम ऊपर की पट्टी में और स्रोत ALFA/NCERT बटन में पहले से है,
                         // "~10 मिनट" हौसला-पट्टी में; इसलिए पन्ने में इन्हें दोहराया नहीं जाता। बचा केवल ज़रूरी सूचना-डिब्बा।
                         final header = <Widget>[
-                          if (st.lang == 'en' && !(src == 'ncert' && ncertEn))
-                            Align(alignment: Alignment.centerLeft, child: Tag(s.t('notes_in_hindi'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded)),
+                          // दौर 3 (निदेशक): English चुनी पर इस नोट की अंग्रेज़ी प्रति नहीं — साफ़ संदेश, और पाठ हिंदी में (ख़ाली नहीं)
+                          if (st.lang == 'en' && !(src == 'ncert' && ncertEn)) const NoteLangSoonStrip(),
                           if (t.chapter.subject.id == 'current_affairs') ...[
                             const SizedBox(height: 6),
                             EmptyNote(s.t('ca_note'), icon: Icons.update_rounded),
                           ],
                         ];
-                        // अनुच्छेदों के डिब्बे नहीं — बड़े हिस्सों (शीर्षक) के बीच पतली सुनहरी रेखा; "याद रखें" जैसे बक्से वैसे ही।
-                        // पन्नों में: रेखा अपने शीर्षक के साथ एक ही हिस्सा, और शीर्षक पन्ने के आख़िर में अकेला नहीं छूटता।
-                        final items = <Widget>[if (header.isNotEmpty) Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
-                        final keep = <int>{};
-                        final split = <int, ReaderSplittable>{};
-                        for (final (i, b) in blocks.indexed) {
-                          final view = MdBlockView(b, tableHint: s.t('ns2_table_swipe'));
-                          if (b is MdPara && RegExp(r'^\*\*[^*]+\*\*:?$').hasMatch(b.text.trim())) {
-                            // समीक्षा 08: केवल-बोल्ड पंक्ति ("**परीक्षा की नज़र से**") भी शीर्षक है — पन्ने के आख़िर में अकेली नहीं
-                            keep.add(items.length);
-                            items.add(view);
-                          } else if (b is MdTable && b.rows.length >= 3) {
-                            // बड़ी तालिका पन्ने की सीमा पर पंक्तियों में टूटे; शीर्ष-पंक्ति दोनों टुकड़ों में
-                            final head = b.rows.first, body = b.rows.sublist(1);
-                            split[items.length] = WidgetSplit(
-                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: s.t('ns2_table_swipe')));
-                            items.add(view);
-                          } else if (b is MdBullet && ParaSplit.ok(b.text)) {
-                            split[items.length] = ParaSplit.bullet(b);
-                            items.add(view);
-                          } else if (b is MdPara && ParaSplit.ok(b.text)) {
-                            split[items.length] = ParaSplit(b.text);
-                            items.add(view);
-                          } else if (b is MdHeading) {
-                            keep.add(items.length);
-                            items.add(i > 0 && b.level <= 2
-                                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                                    const GoldDivider(margin: EdgeInsets.fromLTRB(8, 14, 8, 0)),
-                                    view,
-                                  ])
-                                : view);
-                          } else {
-                            items.add(view);
-                          }
-                        }
+                        final (:items, :keep, :split) = noteReaderItems(blocks, s, header: header);
                         items.add(_EndCard(state: this));
                         return MediaQuery(
                           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.readScale)),
@@ -373,6 +319,7 @@ class NotesScreenState extends State<NotesScreen> {
                               initialFraction: _savedPos(),
                               onPage: onPage,
                               footer: !full,
+                              onCenterTap: full ? toggleControls : null,
                               centerSub: minutesShort(s),
                               padding: full ? const EdgeInsets.fromLTRB(18, 10, 18, 6) : const EdgeInsets.fromLTRB(18, 6, 18, 4),
                             ),
@@ -387,66 +334,13 @@ class NotesScreenState extends State<NotesScreen> {
           ),
         ]),
         ),
-        // ☀ रोशनी: ऐप के अंदर की काली परत (फ़ोन की अनुमति नहीं चाहिए); छूना पार जाता है
-        if (st.readDim > 0)
-          Positioned.fill(
-            child: IgnorePointer(child: ColoredBox(key: const ValueKey('reader_dim'), color: Colors.black.withValues(alpha: st.readDim))),
-          ),
-        // अर्ध-पारदर्शी तैरता बटन: फुल स्क्रीन में जाना और लौटना (सामान्य में नीचे की पतली पन्ना-रेखा के दाएँ सिरे पर)
-        Positioned(
-          right: 6,
-          bottom: MediaQuery.paddingOf(context).bottom + (full ? 10 : 0),
-          child: FullscreenFab(on: full, onTap: () => setFullscreen(!full)),
-        ),
-      ]),
-      ),
-    );
-  }
-}
-
-/// फुल स्क्रीन का तैरता बटन (अर्ध-पारदर्शी, 40dp छूने की जगह) — अंदर जाना/बाहर आना दोनों
-class FullscreenFab extends StatelessWidget {
-  const FullscreenFab({super.key, required this.on, required this.onTap});
-  final bool on;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    final label = s.t(on ? 'ns2_full_exit' : 'ns2_full');
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          key: const ValueKey('reader_full_fab'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: SizedBox(
-            width: 44,
-            height: on ? 44 : 30,
-            child: Center(
-              child: Container(
-                width: on ? 38 : 34,
-                height: on ? 38 : 26,
-                decoration: ShapeDecoration(
-                  color: const Color(0xFF2C5BFF).withValues(alpha: on ? .38 : .30),
-                  shape: SlantBorder(slant: 6, side: BorderSide(color: Colors.white.withValues(alpha: on ? .35 : .25), width: 1)),
-                ),
-                child: Icon(on ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded, size: on ? 24 : 20, color: Colors.white.withValues(alpha: on ? .75 : .7)),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
 
 /// हौसला-पट्टी (समीक्षा 08): केवल 3dp की रंगीन प्रगति-रेखा (लाल→…→आसमानी), पढ़ाई के ऊपर कोई पंक्ति नहीं।
-class _Encourage extends StatelessWidget {
-  const _Encourage({required this.value});
+class ReaderProgressLine extends StatelessWidget {
+  const ReaderProgressLine({super.key, required this.value});
   final double value;
   @override
   Widget build(BuildContext context) {
@@ -970,4 +864,335 @@ class _FullBtn extends StatelessWidget {
       ),
     );
   }
+}
+
+/// साझा e-book रीडर (नोट्स + मास्टर-बैंक नोट्स): markdown-हिस्सों से पन्नों के टुकड़े। अनुच्छेदों के डिब्बे नहीं — बड़े हिस्सों
+/// (शीर्षक) के बीच पतली सुनहरी रेखा; "याद रखें" जैसे बक्से वैसे ही। पन्नों में: रेखा अपने शीर्षक के साथ एक ही हिस्सा, और शीर्षक
+/// पन्ने के आख़िर में अकेला नहीं छूटता; लंबे अनुच्छेद/सूची/तालिका पन्ने की सीमा पर टूटते हैं।
+({List<Widget> items, Set<int> keep, Map<int, ReaderSplittable> split}) noteReaderItems(List<MdBlock> blocks, S s, {List<Widget> header = const []}) {
+  final items = <Widget>[if (header.isNotEmpty) Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header)];
+  final keep = <int>{};
+  final split = <int, ReaderSplittable>{};
+  for (final (i, b) in blocks.indexed) {
+    final view = MdBlockView(b, tableHint: s.t('ns2_table_swipe'));
+    if (b is MdPara && RegExp(r'^\*\*[^*]+\*\*:?$').hasMatch(b.text.trim())) {
+      // समीक्षा 08: केवल-बोल्ड पंक्ति ("**परीक्षा की नज़र से**") भी शीर्षक है — पन्ने के आख़िर में अकेली नहीं
+      keep.add(items.length);
+      items.add(view);
+    } else if (b is MdTable && b.rows.length >= 3) {
+      // बड़ी तालिका पन्ने की सीमा पर पंक्तियों में टूटे; शीर्ष-पंक्ति दोनों टुकड़ों में
+      final head = b.rows.first, body = b.rows.sublist(1);
+      split[items.length] = WidgetSplit(body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: s.t('ns2_table_swipe')));
+      items.add(view);
+    } else if (b is MdBullet && ParaSplit.ok(b.text)) {
+      split[items.length] = ParaSplit.bullet(b);
+      items.add(view);
+    } else if (b is MdPara && ParaSplit.ok(b.text)) {
+      split[items.length] = ParaSplit(b.text);
+      items.add(view);
+    } else if (b is MdHeading) {
+      keep.add(items.length);
+      items.add(i > 0 && b.level <= 2
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              const GoldDivider(margin: EdgeInsets.fromLTRB(8, 14, 8, 0)),
+              view,
+            ])
+          : view);
+    } else {
+      items.add(view);
+    }
+  }
+  return (items: items, keep: keep, split: split);
+}
+
+/// नोट्स का अपना शीर्षक (H1) और उसके ठीक नीचे की तिरछी अंग्रेज़ी उप-पंक्ति ("*Blood & Heart*") हटाएँ — नाम ऊपर की पट्टी में है
+List<MdBlock> trimNoteTitle(List<MdBlock> blocks) {
+  var b = blocks;
+  if (b.isNotEmpty && b.first is MdHeading && (b.first as MdHeading).level == 1) b = b.sublist(1);
+  if (b.isNotEmpty && b.first is MdPara && RegExp(r'^\*[^*]+\*$').hasMatch((b.first as MdPara).text.trim())) b = b.sublist(1);
+  return b;
+}
+
+// ============================================================ साझा e-book रीडर का ढाँचा
+/// एक ही रीडर-ढाँचा हर स्टडी-नोट्स के लिए (पढ़ाई टैब के ALFA/NCERT नोट्स, मास्टर-बैंक के ALFA/NCERT नोट्स):
+/// फुल स्क्रीन (immersive, उसी पन्ने में, बैक = सामान्य), फुल स्क्रीन में बीच में टैप → Play Books/Kindle जैसी नियंत्रण-पट्टी
+/// (फ़ॉन्ट · A− · A+ · थीम · रोशनी कम/ज़्यादा · हिं/EN; 5 सेकंड बिना छुए अपने-आप छिपे), ☀ रोशनी की परत, और सामान्य
+/// पन्ने पर नीचे दाएँ हिं/EN बटन (निदेशक, 20 दिसं: पहले वहाँ फुल-स्क्रीन बटन था — वह ALFA/NCERT पट्टी पर है)।
+mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
+  bool fullscreen = false;
+
+  /// फुल स्क्रीन की नियंत्रण-पट्टी दिख रही है?
+  bool controls = false;
+  Timer? _ctlTimer;
+
+  /// बिना छुए इतनी देर बाद नियंत्रण-पट्टी छिपे
+  static const controlsFor = Duration(seconds: 5);
+
+  void setFullscreen(bool v) {
+    if (v == fullscreen || !mounted) return;
+    setState(() => fullscreen = v);
+    applyReaderSystemUi(v);
+    // अंदर जाते ही एक बार पट्टी दिखे — बच्चे को पता चले कि नियंत्रण कहाँ हैं (फिर अपने-आप छिपे)
+    showControls(v);
+  }
+
+  void showControls(bool v) {
+    _ctlTimer?.cancel();
+    if (!mounted) return;
+    if (controls != v) setState(() => controls = v);
+    if (v) {
+      _ctlTimer = Timer(controlsFor, () {
+        if (mounted && controls) setState(() => controls = false);
+      });
+    }
+  }
+
+  void toggleControls() => showControls(!controls);
+
+  /// पट्टी पर कुछ छुआ — छिपने की घड़ी फिर से
+  void pokeControls() {
+    if (controls) showControls(true);
+  }
+
+  void disposeChrome() {
+    _ctlTimer?.cancel();
+    // फुल स्क्रीन में ही पन्ना बंद हुआ (अगला टॉपिक, सिस्टम-बैक का किनारा…) — फ़ोन की पट्टियाँ वापस
+    if (fullscreen) applyReaderSystemUi(false);
+  }
+
+  /// पूरा पन्ना: PopScope (फुल स्क्रीन में बैक = बाहर) + Scaffold + ऊपर की परतें
+  Widget readerShell(BuildContext context, Widget body) {
+    final st = AppScope.of(context);
+    final full = fullscreen;
+    return PopScope(
+      canPop: !full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fullscreen) setFullscreen(false);
+      },
+      child: Scaffold(
+        backgroundColor: st.readTheme == ReadTheme.amoled ? Colors.black : G.bg,
+        body: Stack(children: [
+          body,
+          // ☀ रोशनी: ऐप के अंदर की काली परत (फ़ोन की अनुमति नहीं चाहिए); छूना पार जाता है
+          if (st.readDim > 0)
+            Positioned.fill(
+              child: IgnorePointer(child: ColoredBox(key: const ValueKey('reader_dim'), color: Colors.black.withValues(alpha: st.readDim))),
+            ),
+          // सामान्य पन्ना: नीचे की पतली पन्ना-रेखा के दाएँ सिरे पर हिं/EN
+          if (!full)
+            Positioned(
+              right: 6,
+              bottom: MediaQuery.paddingOf(context).bottom,
+              child: const NoteLangButton(key: ValueKey('reader_lang_fab')),
+            ),
+          if (full)
+            Positioned.fill(
+              child: ReaderControls(visible: controls, onExit: () => setFullscreen(false), onPoke: pokeControls),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+void applyReaderSystemUi(bool immersive) {
+  if (immersive) {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  } else {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+  }
+}
+
+/// "हिं | EN" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
+class NoteLangButton extends StatelessWidget {
+  const NoteLangButton({super.key, this.height = 30});
+  final double height;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    Widget seg(String code, String label) {
+      final on = st.lang == code;
+      return Container(
+        key: ValueKey('reader_lang_$code'),
+        height: height - 8,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: ShapeDecoration(
+          shape: const SlantBorder(slant: 5),
+          gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+        ),
+        child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, height: 1, color: on ? G.onGold : Colors.white.withValues(alpha: .6))),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: st.s.t('d3_lang'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('reader_lang'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          st.setLang(st.lang == 'hi' ? 'en' : 'hi');
+        },
+        child: SizedBox(
+          height: height,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: ShapeDecoration(
+                color: const Color(0xE6121830),
+                shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// इस भाषा में नोट नहीं (अभी केवल हिंदी) — साफ़ एक पंक्ति, पाठ नीचे हिंदी में (कभी ख़ाली पन्ना नहीं)
+class NoteLangSoonStrip extends StatelessWidget {
+  const NoteLangSoonStrip({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Padding(
+      key: const ValueKey('notes_lang_soon'),
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 32),
+        padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
+        decoration: ShapeDecoration(
+          shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.1)),
+          gradient: const LinearGradient(colors: [Color(0xFF3A2C0C), Color(0xFF181A26)], stops: [0, .75]),
+        ),
+        child: Row(children: [
+          const Icon(Icons.translate_rounded, size: 16, color: G.gold1),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(s.t('d3_lang_soon'),
+                maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1, height: 1.2)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// फुल स्क्रीन की नियंत्रण-पट्टी (Play Books/Kindle जैसी): बीच में टैप से आती-जाती, 5 सेकंड बिना छुए अपने-आप छिपे।
+/// ऊपर: ⤡ बाहर · फ़ॉन्ट ▾ · A− · A+ · 🎨 थीम। नीचे: ☀− · रोशनी-स्लाइडर · ☀+ · हिं/EN। छिपी हो तो छूना पाठ तक पहुँचता है।
+class ReaderControls extends StatelessWidget {
+  const ReaderControls({super.key, required this.visible, required this.onExit, required this.onPoke});
+  final bool visible;
+  final VoidCallback onExit, onPoke;
+
+  static const _panel = Color(0xF0101524);
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final still = GfxScope.still(context);
+    void dim(double d) {
+      onPoke();
+      st.setReadDim(st.readDim + d);
+    }
+
+    final top = Container(
+      key: const ValueKey('reader_ctl_top'),
+      decoration: BoxDecoration(color: _panel, border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2))),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(children: [
+            _BarBtn(
+              key: const ValueKey('reader_ctl_exit'),
+              tip: s.t('ns2_full_exit'),
+              onTap: onExit,
+              child: const Icon(Icons.fullscreen_exit_rounded, size: 19, color: Colors.white),
+            ),
+            const Spacer(),
+            const _FontMenu(),
+            const ReadSizeButtons(compact: true),
+            _ThemeMenu(),
+          ]),
+        ),
+      ),
+    );
+    final bottom = Container(
+      key: const ValueKey('reader_ctl_bottom'),
+      decoration: BoxDecoration(color: _panel, border: Border(top: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2))),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 2, 6, 2),
+          child: Row(children: [
+            _BarBtn(
+              key: const ValueKey('reader_ctl_dim_more'),
+              tip: s.t('d3_dim_more'),
+              onTap: st.readDim >= ReadTheme.maxDim ? null : () => dim(.1),
+              child: const _SunStep(sign: '−', color: G.muted),
+            ),
+            Expanded(
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(trackHeight: 3, overlayShape: SliderComponentShape.noOverlay),
+                child: Slider(
+                  key: const ValueKey('reader_ctl_dim_slider'),
+                  value: ReadTheme.maxDim - st.readDim,
+                  max: ReadTheme.maxDim,
+                  activeColor: G.gold2,
+                  inactiveColor: Colors.white24,
+                  onChanged: (v) {
+                    onPoke();
+                    st.setReadDim(ReadTheme.maxDim - v, persist: false);
+                  },
+                  onChangeEnd: (v) => st.setReadDim(ReadTheme.maxDim - v),
+                ),
+              ),
+            ),
+            _BarBtn(
+              key: const ValueKey('reader_ctl_dim_less'),
+              tip: s.t('d3_dim_less'),
+              onTap: st.readDim <= 0 ? null : () => dim(-.1),
+              child: const _SunStep(sign: '+', color: G.gold1),
+            ),
+            const SizedBox(width: 6),
+            const NoteLangButton(key: ValueKey('reader_ctl_lang'), height: 36),
+          ]),
+        ),
+      ),
+    );
+    final dur = still ? Duration.zero : const Duration(milliseconds: 180);
+    return IgnorePointer(
+      ignoring: !visible,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => onPoke(),
+        child: Column(children: [
+          AnimatedSlide(offset: visible ? Offset.zero : const Offset(0, -1), duration: dur, curve: Curves.easeOutCubic,
+              child: AnimatedOpacity(opacity: visible ? 1 : 0, duration: dur, child: top)),
+          const Spacer(),
+          AnimatedSlide(offset: visible ? Offset.zero : const Offset(0, 1), duration: dur, curve: Curves.easeOutCubic,
+              child: AnimatedOpacity(opacity: visible ? 1 : 0, duration: dur, child: bottom)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// ☀− / ☀+ — रोशनी कम/ज़्यादा का छोटा चिह्न (साफ़ पढ़ने लायक़, गियर जैसा नहीं)
+class _SunStep extends StatelessWidget {
+  const _SunStep({required this.sign, required this.color});
+  final String sign;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.wb_sunny_rounded, size: 14, color: color),
+        Text(sign, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, height: 1, color: color)),
+      ]);
 }

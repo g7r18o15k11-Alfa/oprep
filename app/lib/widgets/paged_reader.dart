@@ -66,7 +66,11 @@ class PagedReader extends StatefulWidget {
     this.centerSub = '',
     this.footer = true,
     this.padding = const EdgeInsets.fromLTRB(18, 6, 18, 8),
+    this.onCenterTap,
   });
+
+  /// पन्ने के बीच (28%–72%) टैप — फुल स्क्रीन में नियंत्रण-पट्टी दिखाने/छिपाने को (Play Books/Kindle जैसा); null = कुछ नहीं
+  final VoidCallback? onCenterTap;
 
   final List<Widget> items;
 
@@ -336,8 +340,13 @@ class PagedReaderState extends State<PagedReader> {
             behavior: HitTestBehavior.opaque,
             onTapUp: (d) {
               final x = d.localPosition.dx / c.maxWidth;
-              if (x < .28) prev();
-              if (x > .72) next();
+              if (x < .28) {
+                prev();
+              } else if (x > .72) {
+                next();
+              } else {
+                widget.onCenterTap?.call();
+              }
             },
             child: PageView.builder(
               controller: _pc,
