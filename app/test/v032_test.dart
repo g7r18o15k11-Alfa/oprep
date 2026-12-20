@@ -228,13 +228,22 @@ void main() {
       }
       Future<void> seek(Finder f) async {
         if (f.evaluate().isNotEmpty) return t.ensureVisible(f);
-        final sc = find.byType(Scrollable).first;
+        final sc = find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
         t.state<ScrollableState>(sc).position.jumpTo(0);
         await t.pump();
         await t.scrollUntilVisible(f, 250, scrollable: sc, maxScrolls: 400);
       }
 
+      // PR 13: मॉक/PYQ अब खुलने वाली पंक्तियाँ हैं; sipahi के मॉक जनरेटर से आते हैं (सूची में नहीं)
+      for (final k in const ['mt_mock_row', 'mt_pyq_row']) {
+        final row = find.byKey(ValueKey(k));
+        if (row.evaluate().isEmpty) continue;
+        await t.ensureVisible(row);
+        await t.tap(row);
+        await pumpN(t, 3);
+      }
       for (final type in [false, true]) { // सूची में पहले PRAHAR, फिर PYQ
+        if (!type) continue; // sipahi में मॉक-पंक्ति जनरेटर की है, PRAHAR-सूची की नहीं
         final list = all.where((m) => m.isPyq == type).toList();
         for (var i = 0; i < list.length && i < 5; i++) {
           final k = i < 3 ? 'paper_free_${list[i].id}' : 'paper_pro_${list[i].id}';
@@ -248,6 +257,8 @@ void main() {
       try {
         final tile = find.text(fourth.title(st.lang));
         await seek(tile);
+        await Scrollable.ensureVisible(t.element(tile), alignment: 0.4);
+        await pumpN(t, 3);
         await t.tap(tile);
         await pumpN(t, 6);
         expect(find.text(st.s.t('paper_locked_t')), findsOneWidget);

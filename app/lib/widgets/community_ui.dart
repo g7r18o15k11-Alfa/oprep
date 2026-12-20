@@ -313,10 +313,10 @@ class HexAvatar extends StatelessWidget {
             top: size * .06,
             child: online!
                 ? Container(
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: G.bg, width: 2)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: G.bg, width: 2)), // oval-ok: ऑनलाइन बिंदु (अवतार का हिस्सा), बटन नहीं
                     child: const PulseDot(color: G.green, size: 9),
                   )
-                : Container(width: 11, height: 11, decoration: BoxDecoration(color: G.faint, shape: BoxShape.circle, border: Border.all(color: G.bg, width: 2))),
+                : Container(width: 11, height: 11, decoration: BoxDecoration(color: G.faint, shape: BoxShape.circle, border: Border.all(color: G.bg, width: 2))), // oval-ok: ऑफ़लाइन बिंदु (अवतार का हिस्सा)
           ),
       ]),
     );
