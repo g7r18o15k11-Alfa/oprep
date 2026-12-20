@@ -121,14 +121,14 @@ class AppDrawer extends StatelessWidget {
     final material = <Widget>[
       _Item(Icons.inventory_2_rounded, G.gold2, s.t('ess_title'),
           key: const ValueKey('dr_ess'), sub: s.t('c8_dr_ess_s'), gold: true, onTap: () => run((c) => openEssentials(c))),
+      _Item(Icons.hub_rounded, G.special2, s.t('mm_dr_title'),
+          key: const ValueKey('dr_mindmap'), sub: s.t(Premium.instance.active() ? 'mm_dr_s' : 'mm_dr_s_free'), onTap: () => go(const MindMapScreen())),
       _Item(Icons.menu_book_rounded, G.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), onTap: () => study(0)),
       _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
       _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
       // F1 (निदेशक, फ़ोन-जाँच 3: "बहुत इंपॉर्टेंट चीज़ है"): पढ़ाई टैब के MasterSpotlight जैसा — सुनहरा किनारा + चमक-लकीर +
       // आगे-पीछे हिलती उँगली (साझा ShimmerSweep / DropArrow; "एनिमेशन बंद" पर स्थिर)
       _MasterSpot(title: s.t('mb_entry_title'), key: const ValueKey('dr_master'), onTap: () => go(const MasterHomeScreen())),
-      _Item(Icons.hub_rounded, G.special2, s.t('mm_dr_title'),
-          key: const ValueKey('dr_mindmap'), sub: s.t(Premium.instance.active() ? 'mm_dr_s' : 'mm_dr_s_free'), onTap: () => go(const MindMapScreen())),
       _Item(Icons.newspaper_rounded, G.ca, s.t('dr_ca_all'),
           key: const ValueKey('dr_ca'), badge: st.feeds.ca != null ? s.t('dr_new') : null, onTap: () => go(const CurrentAffairsScreen())),
     ];

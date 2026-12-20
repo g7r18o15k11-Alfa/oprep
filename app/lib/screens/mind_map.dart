@@ -17,6 +17,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart' show Andro
 
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
+import '../widgets/player/page_title.dart';
 import '../widgets/premium_gate.dart';
 
 /// असेट-key (pubspec: assets/mindmap/www/, fonts/, img/)
@@ -198,9 +199,15 @@ class _MindMapScreenState extends State<MindMapScreen> {
         child: Scaffold(
           backgroundColor: _light ? kMindMapDay : kMindMapNight,
           body: SafeArea(
-            child: Stack(children: [
-              Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),
-              if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+            child: Column(children: [
+              // निदेशक (20 दिसं): माइंड मैप के हर पन्ने के ऊपर शीर्षक "NCERT बेस्ड माइंड मैप्स" — Flutter की ओर से, पैकेज अपरिवर्तित
+              Padding(padding: const EdgeInsets.only(top: 6, bottom: 6), child: PageTitle(AppScope.of(context).s.t('mm_title'), key: const ValueKey('mm_title'))),
+              Expanded(
+                child: Stack(children: [
+                  Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),
+                  if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+                ]),
+              ),
             ]),
           ),
         ),

@@ -2993,6 +2993,7 @@ const Map<String, String> stringsEn = {
   'f2_al_web_s': "Request from the website if the app won't open or you changed phones",
   // Mind map (section I, phone round 3)
   'mm_dr_title': 'NCERT-based mind map notes',
+  'mm_title': 'NCERT BASED MIND MAPS',
   'mm_dr_s': 'Biology · 8 topics · Hindi + English',
   'mm_dr_s_free': 'First 2 topics free · rest 🔒',
   // F1 (phone check 3): reading direction in the notes reader

@@ -165,6 +165,9 @@ void main() {
         expect(find.byType(MindMapScreen), findsOneWidget);
         expect(find.byKey(const ValueKey('mm_web_stub')), findsOneWidget);
         expect(opened, mindMapUrl(pro: true));
+        // निदेशक (20 दिसं): हर माइंड मैप पन्ने के ऊपर शीर्षक
+        expect(find.descendant(of: find.byKey(const ValueKey('mm_title')), matching: find.text(st.s.t('mm_title'))), findsOneWidget);
+        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/i_mindmap/screen_${lang}_${w.toInt()}.png'));
         // back (WebView नहीं → alfaBack नहीं चला → स्क्रीन बंद)
         await t.binding.handlePopRoute();
         await settle(t);
