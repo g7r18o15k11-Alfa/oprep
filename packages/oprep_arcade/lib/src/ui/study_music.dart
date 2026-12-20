@@ -19,10 +19,10 @@ class StudyMusic {
   bool get available => env.hooks.music != null;
 
   void start() {
-    if (on) unawaited(env.hooks.music?.start(style));
+    if (on) unawaited(env.hooks.music?.start(style, owner: this));
   }
 
-  void stop() => env.hooks.music?.stop();
+  void stop() => env.hooks.music?.stop(owner: this);
 
   void toggle() {
     env.progress.studyMusicOn = !on;

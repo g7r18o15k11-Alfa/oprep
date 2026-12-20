@@ -124,7 +124,9 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.menu_book_rounded, G.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), onTap: () => study(0)),
       _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
       _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
-      _Item(Icons.account_tree_rounded, G.gold2, s.t('mb_entry_title'), key: const ValueKey('dr_master'), onTap: () => go(const MasterHomeScreen())),
+      // F1 (निदेशक, फ़ोन-जाँच 3: "बहुत इंपॉर्टेंट चीज़ है"): पढ़ाई टैब के MasterSpotlight जैसा — सुनहरा किनारा + चमक-लकीर +
+      // आगे-पीछे हिलती उँगली (साझा ShimmerSweep / DropArrow; "एनिमेशन बंद" पर स्थिर)
+      _MasterSpot(title: s.t('mb_entry_title'), key: const ValueKey('dr_master'), onTap: () => go(const MasterHomeScreen())),
       _Item(Icons.hub_rounded, G.special2, s.t('mm_dr_title'),
           key: const ValueKey('dr_mindmap'), sub: s.t(Premium.instance.active() ? 'mm_dr_s' : 'mm_dr_s_free'), onTap: () => go(const MindMapScreen())),
       _Item(Icons.newspaper_rounded, G.ca, s.t('dr_ca_all'),
@@ -289,6 +291,64 @@ class AppDrawer extends StatelessWidget {
                   child: Text(alfaLine, key: const ValueKey('dr_alfa_line'), maxLines: 1, style: ts(11.5, c: C.muted, w: FontWeight.w700, h: 1.3)),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// F1: "मास्टर बैंक सारी परीक्षाएँ" — साइड पैनल की ख़ास पंक्ति (पढ़ाई टैब के MasterSpotlight का रूप: सुनहरी तिरछी किनार,
+/// चमक, बाईं ओर पंक्ति की ओर इशारा करती, आगे-पीछे हिलती उँगली)। ऊँचाई 44 dp।
+class _MasterSpot extends StatelessWidget {
+  const _MasterSpot({super.key, required this.title, required this.onTap});
+  final String title;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    const inner = ChamferShape(cut: 9);
+    return Padding(
+      padding: const EdgeInsets.only(top: 5, bottom: 2),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: inner,
+          child: Container(
+            height: 44,
+            decoration: ShapeDecoration(
+              shape: const ChamferShape(cut: 10, side: BorderSide(color: G.gold1, width: 1.6)),
+              gradient: const LinearGradient(colors: [Color(0xFF4A3508), Color(0xFF1A1630)], stops: [0, .7]),
+              shadows: [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 10)],
+            ),
+            child: ShimmerSweep(
+              period: const Duration(milliseconds: 3600),
+              strength: .3,
+              color: G.gold1,
+              shape: inner,
+              child: Row(children: [
+                // उँगली: touch_app ऊपर इशारा करता है → 90° घुमाकर दाईं ओर (पंक्ति की ओर); DropArrow की उछाल अब आगे-पीछे
+                const SizedBox(
+                  key: ValueKey('dr_master_finger'),
+                  width: 34,
+                  child: Center(
+                    child: RotatedBox(quarterTurns: 1, child: DropArrow(icon: Icons.touch_app_rounded, size: 24, color: G.gold1)),
+                  ),
+                ),
+                const _GlossTile(Icons.account_tree_rounded, G.gold2, size: 24),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(title,
+                        maxLines: 1,
+                        style: ts(15, w: FontWeight.w900, c: G.gold1, h: 1.1).copyWith(shadows: [Shadow(color: G.gold2.withValues(alpha: .6), blurRadius: 8)])),
+                  ),
+                ),
+                const Padding(padding: EdgeInsets.only(right: 8), child: StripGo(color: G.gold2)),
+              ]),
             ),
           ),
         ),

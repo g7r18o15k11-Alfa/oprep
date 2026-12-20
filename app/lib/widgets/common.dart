@@ -8,6 +8,7 @@ import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../core/theme.dart';
 import 'gfx/game.dart' show ChamferShape, SlantBorder, G;
+import 'gfx/coin_counter.dart' show CoinCounter;
 import 'gfx/gfx.dart';
 
 export '../core/theme.dart';
@@ -278,6 +279,18 @@ class CoinChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // F1 (निदेशक, फ़ोन-जाँच 3): हर पन्ने के ऊपर का बटुआ — अलग डिब्बा नहीं; घूमता बड़ा सिक्का + बड़ी गिनती (PlayerBar जैसा)
+    if (wallet) {
+      return Semantics(
+        label: AppScope.of(context).s.t('coin_hub_title'),
+        child: CoinCounter(
+          text: compactCoins(amount, AppScope.maybeLang(context)),
+          coinSize: big ? 28 : 24,
+          fontSize: big ? 21 : 18,
+          onTap: openHub == null ? null : () => openHub!(context),
+        ),
+      );
+    }
     final chip = Container(
       padding: EdgeInsets.symmetric(horizontal: big ? 12 : 10, vertical: big ? 7 : 5),
       decoration: const ShapeDecoration(color: Color(0xFF2A2210), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),

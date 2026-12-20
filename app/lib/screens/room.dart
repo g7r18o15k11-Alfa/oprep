@@ -442,6 +442,9 @@ class RoomStopwatch extends StatelessWidget {
   final int goalSec;
   final VoidCallback? onPickGoal;
 
+  /// F1: "लक्ष्य … मिनट" पंक्ति का आसमानी रंग (गहरे पर 4.5:1 से ऊपर)
+  static const sky = Color(0xFF7DD3FC);
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
@@ -476,12 +479,17 @@ class RoomStopwatch extends StatelessWidget {
         SizedBox(
           key: const ValueKey('room_digits'),
           height: 64,
-          child: Center(
-            child: StudyClock(
-              size: 52,
-              dim: !active,
-              millis: () => st.room.clockMs,
-              running: () => st.room.active && !st.room.paused,
+          // F1 (निदेशक, फ़ोन-जाँच 3): चलती घड़ी पर हल्का प्रभाव — पीछे साँस लेती सुनहरी आभा + नीचे धीरे गुज़रती चमक-रेखा
+          // (पढ़ाई-क्षेत्र: केवल घड़ी चलते समय, एक ही धीमा लूप; रुकी/बंद घड़ी और "एनिमेशन बंद" पर स्थिर)
+          child: _ClockAura(
+            running: running,
+            child: Center(
+              child: StudyClock(
+                size: 52,
+                dim: !active,
+                millis: () => st.room.clockMs,
+                running: () => st.room.active && !st.room.paused,
+              ),
             ),
           ),
         ),
@@ -494,11 +502,15 @@ class RoomStopwatch extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                // F1 (निदेशक): "लक्ष्य 50 मिनट" आसमानी (sky blue) रंग में
                 Flexible(
                   child: Text(s.f('rmL_goal', {'t': fmtHM(st, goal), 'p': pct}),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: running ? C.text : C.muted, h: 1.2)),
+                      key: const ValueKey('room_goal_text'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(14.5, w: FontWeight.w800, c: running ? RoomStopwatch.sky : RoomStopwatch.sky.withValues(alpha: .85), h: 1.2)),
                 ),
-                if (!active) DropArrow(icon: Icons.arrow_drop_down_rounded, size: 20, color: G.gold2),
+                if (!active) DropArrow(icon: Icons.arrow_drop_down_rounded, size: 20, color: RoomStopwatch.sky),
               ]),
             ),
           ),
@@ -516,6 +528,93 @@ class RoomStopwatch extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// F1: चलती स्टॉप-वॉच का हल्का प्रभाव — अंकों के पीछे साँस लेती सुनहरी आभा और नीचे बाएँ से दाएँ धीरे गुज़रती पतली
+/// चमक-रेखा (एक controller, 2.8 s)। [running] false या GfxScope.still → केवल [child]।
+class _ClockAura extends StatefulWidget {
+  const _ClockAura({required this.running, required this.child});
+  final bool running;
+  final Widget child;
+  @override
+  State<_ClockAura> createState() => _ClockAuraState();
+}
+
+class _ClockAuraState extends State<_ClockAura> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800));
+  bool _still = false;
+
+  void _sync() {
+    if (widget.running && !_still) {
+      if (!_c.isAnimating) _c.repeat();
+    } else {
+      _c.stop();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = GfxScope.still(context);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_ClockAura old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.running || _still) return widget.child;
+    return Stack(fit: StackFit.expand, children: [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: RepaintBoundary(child: CustomPaint(key: const ValueKey('room_clock_aura'), painter: _AuraPainter(_c))),
+        ),
+      ),
+      widget.child,
+    ]);
+  }
+}
+
+class _AuraPainter extends CustomPainter {
+  _AuraPainter(this.t) : super(repaint: t);
+  final Animation<double> t;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final v = t.value;
+    // साँस: 0 → 1 → 0
+    final b = v < .5 ? v * 2 : (1 - v) * 2;
+    final c = Offset(s.width / 2, s.height / 2);
+    final r = Rect.fromCenter(center: c, width: s.width * .62, height: s.height * .9);
+    canvas.drawRect(
+      r,
+      Paint()
+        ..color = G.gold2.withValues(alpha: .06 + .10 * b)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 18 + 8 * b),
+    );
+    // नीचे गुज़रती पतली चमक-रेखा
+    final w = s.width * .22;
+    final x = -w + (s.width + w) * v;
+    final y = s.height - 3;
+    final line = Rect.fromLTWH(x, y, w, 2);
+    canvas.drawRect(
+      line,
+      Paint()
+        ..shader = LinearGradient(colors: [G.gold1.withValues(alpha: 0), G.gold1.withValues(alpha: .85), G.gold1.withValues(alpha: 0)]).createShader(line),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AuraPainter o) => false;
 }
 
 /// रंग बदलती प्रगति-पट्टी (ProgressHue: लाल → नारंगी → हरा), 8dp, तिरछे सिरे

@@ -126,6 +126,7 @@ class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProvide
       if (district.isNotEmpty) (2, s.t('lb_district')),
       if (groupUids.isNotEmpty) (3, s.t('lb_group')),
     ];
+    const tabIcons = {0: Icons.date_range_rounded, 1: Icons.all_inclusive_rounded, 2: Icons.location_on_rounded, 3: Icons.groups_rounded};
     final left = Schedule.nextLeaderboardRefresh(st.now).difference(st.now);
     return FutureBuilder<BoardView?>(
       future: _f,
@@ -160,6 +161,7 @@ class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProvide
                 SegmentBar(
                   key: const ValueKey('lb_seg'),
                   labels: [for (final t in tabs) t.$2],
+                  icons: [for (final t in tabs) tabIcons[t.$1]!],
                   index: tabs.indexWhere((t) => t.$1 == tab).clamp(0, tabs.length - 1),
                   onTap: (i) => setState(() {
                     final was = weekly;
@@ -237,18 +239,22 @@ class WeekCountdown extends StatelessWidget {
   }
 }
 
-/// खंड-पट्टी: बराबर तिरछी पट्टियाँ (36 dp); चुनी = सुनहरी, बाक़ी डिम (गहरी, फीका पाठ)
+/// खंड-पट्टी: बराबर तिरछी पट्टियाँ। F1 (निदेशक, फ़ोन-जाँच 3: "इस हफ़्ते / अब तक / मेरा ज़िला" सुंदर): GameStrip शैली —
+/// बाएँ रंगीन मोटी किनार, गहरा ढाल, हल्का 3D होंठ, आइकन + नाम; चुनी = सुनहरा भराव व चमक, बाक़ी डिम। 40 dp।
 class SegmentBar extends StatelessWidget {
-  const SegmentBar({super.key, required this.labels, required this.index, required this.onTap});
+  const SegmentBar({super.key, required this.labels, required this.index, required this.onTap, this.icons = const []});
   final List<String> labels;
   final int index;
   final ValueChanged<int> onTap;
+
+  /// हर खंड का आइकन (कम हों तो बिना आइकन)
+  final List<IconData> icons;
   @override
   Widget build(BuildContext context) => SizedBox(
         height: 40,
         child: Row(children: [
           for (var i = 0; i < labels.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
+            if (i > 0) const SizedBox(width: 5),
             Expanded(
               child: Semantics(
                 selected: i == index,
@@ -259,33 +265,57 @@ class SegmentBar extends StatelessWidget {
                   key: ValueKey('seg_$i'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onTap(i),
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      height: 34,
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: ShapeDecoration(
-                        shape: SlantBorder(slant: 8, side: i == index ? BorderSide.none : const BorderSide(color: Color(0xFF3A4366), width: 1)),
-                        gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: i == index ? G.goldGrad : const [Color(0xFF1A2038), Color(0xFF121628)]),
-                        shadows: i == index ? const [BoxShadow(color: G.goldLip, offset: Offset(0, 2.5))] : null,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(labels[i],
-                            maxLines: 1, style: ts(14, w: FontWeight.w800, c: i == index ? G.onGold : G.muted.withValues(alpha: .85), h: 1.1)),
-                      ),
-                    ),
-                  ),
+                  child: Center(child: _SegStrip(label: labels[i], icon: i < icons.length ? icons[i] : null, on: i == index)),
                 ),
               ),
             ),
           ],
         ]),
       );
+}
+
+class _SegStrip extends StatelessWidget {
+  const _SegStrip({required this.label, required this.icon, required this.on});
+  final String label;
+  final IconData? icon;
+  final bool on;
+  @override
+  Widget build(BuildContext context) {
+    final ink = on ? G.onGold : G.muted.withValues(alpha: .9);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      height: 36,
+      decoration: ShapeDecoration(
+        shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.gold1 : const Color(0xFF3A4366), width: on ? 1.3 : 1)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: on ? G.goldGrad : const [Color(0xFF232A48), Color(0xFF121628)],
+        ),
+        shadows: on
+            ? [const BoxShadow(color: G.goldLip, offset: Offset(0, 2.5)), BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 9)]
+            : const [BoxShadow(color: Color(0xFF0A0D1A), offset: Offset(0, 2))],
+      ),
+      child: Stack(children: [
+        // GameStrip जैसी बाईं मोटी किनार (चुनी पर गहरा सुनहरा, बाक़ी पर धुँधला नीला)
+        Positioned(left: 6, top: 0, bottom: 0, child: Container(width: 4, color: on ? G.goldLip : const Color(0xFF3C4A7A))),
+        // ऊपर की चमक-धार (3D)
+        Positioned(left: 10, right: 10, top: 2, child: Container(height: 1.2, color: Colors.white.withValues(alpha: on ? .55 : .10))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[Icon(icon, size: 15, color: on ? G.onGold : G.gold2.withValues(alpha: .7)), const SizedBox(width: 4)],
+                Text(label, maxLines: 1, style: ts(14, w: on ? FontWeight.w900 : FontWeight.w700, c: ink, h: 1.1)),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
 }
 
 /// एक रैंक-पट्टी — पतली (44 dp, टॉप 3 पर 48), एक ठोस गहरा रंग, बाएँ रंगीन किनार; बाएँ कटे कोने का रैंक-अंक,

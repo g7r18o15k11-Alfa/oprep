@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../screens/cloud_ui.dart' show googleLogin;
 import '../../screens/onboarding.dart' show ProfileEditScreen;
 import '../common.dart';
+import '../gfx/coin_counter.dart';
 import '../gfx/game.dart';
 import 'player_badge.dart';
 
@@ -82,15 +83,20 @@ class PlayerBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        // सिक्के: लगातार चमक (गति-बजट की पहली चीज़) → "सिक्के कहाँ लगाएँ"
+        // सिक्के → "सिक्के कहाँ लगाएँ"। F1 (निदेशक, फ़ोन-जाँच 3): अलग तिरछी पट्टी हटी (बड़ी पट्टी में पहले से हैं) —
+        // घूमता बड़ा सिक्का + बड़ी चमकती गिनती, लगातार हल्का प्रभाव (एनिमेशन बंद पर स्थिर); "+N" यहीं से उठे (coinChipKey)
         ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: narrow ? 84 : 104),
+          constraints: BoxConstraints(maxWidth: narrow ? 92 : 116),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
             child: Semantics(
               label: s.t('coin_hub_title'),
-              child: CoinShine(key: coinTarget ? coinChipKey : null, text: compactCoins(st.coins.balance, st.lang), onTap: CoinChip.openHub == null ? null : () => CoinChip.openHub!(context)),
+              child: CoinCounter(
+                key: coinTarget ? coinChipKey : const ValueKey('player_bar_coins'),
+                text: compactCoins(st.coins.balance, st.lang),
+                onTap: CoinChip.openHub == null ? null : () => CoinChip.openHub!(context),
+              ),
             ),
           ),
         ),

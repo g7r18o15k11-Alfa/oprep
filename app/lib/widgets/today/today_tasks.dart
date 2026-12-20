@@ -701,7 +701,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
     const coinNum = TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13.5, color: G.gold1, height: 1.1);
     final slots = mission.length + extra.length;
     _sync(slots);
-    Widget strip(TodayTask t, int i, {int? n}) => Opacity(
+    Widget strip(TodayTask t, int i, {int? n, bool wrap = false}) => Opacity(
       key: ValueKey('mission_${t.id}'),
       opacity: t.enabled || t.locked ? 1 : .5,
       child: AajMissionStrip(
@@ -713,6 +713,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
         glow: _still ? null : _glow,
         slot: i,
         slots: slots,
+        wrap: wrap,
       ),
     );
     return Column(
@@ -805,7 +806,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
         for (final (j, t) in extra.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: strip(t, mission.length + j),
+            child: strip(t, mission.length + j, wrap: true),
           ),
         // रविवार (PET-परीक्षा): आराम का दिन — अलग छोटी पंक्ति, सबसे नीचे (प्रगति-पट्टी के नीचे नहीं)
         if (rest)
@@ -921,8 +922,12 @@ TextStyle aajStripTitleStyle(int i) {
 /// एक मिशन = ठोस रंग की सपाट पट्टी (बग़ल से तिरछी कटी): क्रमांक-खाना · बड़ा शीर्षक (एक पंक्ति) · [गिनती] ·
 /// बड़ा "चलो ▶" / ✓ / 🔒 · नीचे पतली प्रगति-रेखा। निर्देश/विवरण अगले पन्ने पर (स्थायी नियम 4) — पट्टी पर केवल शीर्षक।
 class AajMissionStrip extends StatelessWidget {
-  const AajMissionStrip({super.key, this.n, required this.task, required this.color, required this.fontIndex, this.glow, this.slot = 0, this.slots = 1});
+  const AajMissionStrip({super.key, this.n, required this.task, required this.color, required this.fontIndex, this.glow, this.slot = 0, this.slots = 1, this.wrap = false});
   final int? n;
+
+  /// F1 (निदेशक, फ़ोन-जाँच 3): आख़िर की सुझाव-पट्टियाँ (कमज़ोर टॉपिक, लेवल-अप…) — लंबा नाम एक पंक्ति में सिकुड़कर बहुत छोटा
+  /// हो जाता था; अब 2 पंक्ति तक (पढ़ने लायक़ आकार), पट्टी ज़रूरत भर ऊँची (कम से कम 44)
+  final bool wrap;
   final TodayTask task;
   final Color color;
   final int fontIndex;
@@ -966,11 +971,20 @@ class AajMissionStrip extends StatelessWidget {
         const SizedBox(width: 9),
         // एक पंक्ति में पूरा नाम: तंग फ़ोन (320) / बड़े अक्षरों पर थोड़ा छोटा होता है, "…" से कटता नहीं
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(t.title, key: ValueKey('mtitle_${t.id}'), maxLines: 1, softWrap: false, style: aajStripTitleStyle(fontIndex)),
-          ),
+          child: wrap
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Text(t.title,
+                      key: ValueKey('mtitle_${t.id}'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: aajStripTitleStyle(fontIndex).copyWith(fontSize: 15, height: 1.15)),
+                )
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(t.title, key: ValueKey('mtitle_${t.id}'), maxLines: 1, softWrap: false, style: aajStripTitleStyle(fontIndex)),
+                ),
         ),
         if (count != null) ...[
           const SizedBox(width: 4),
@@ -995,11 +1009,18 @@ class AajMissionStrip extends StatelessWidget {
       ],
     );
     final strip = Container(
-      height: height,
+      height: wrap ? null : height,
+      constraints: wrap ? const BoxConstraints(minHeight: height) : null,
       decoration: ShapeDecoration(shape: shape, color: bg),
       child: Stack(
         children: [
-          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content),
+          if (wrap)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: height),
+              child: Center(heightFactor: 1, child: Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content)),
+            )
+          else
+            Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content),
           // प्रगति-रेखा (हल्की पटरी पर सुनहरा भराव) — केवल अधूरे, शुरू हो चुके काम पर
           if (!t.done && progress > 0)
             Positioned(

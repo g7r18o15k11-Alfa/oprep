@@ -440,7 +440,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   @override
   void dispose() {
     env.hooks.record.pauseRequests?.removeListener(_hostPause);
-    env.hooks.music?.stop();
+    // F1: केवल अपना संगीत (देर से आया dispose नए खेल का संगीत न काटे); start चल रहा हो तब भी native तक जाता है
+    env.hooks.music?.stop(owner: this);
     unawaited(env.hush());
     if (widget.debug == null) env.hooks.record.onPlayLeave?.call();
     _next?.cancel();
@@ -477,7 +478,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       _run = DrillRun(roundSize: want.clamp(1, max), shields: cfg.shields);
     }
     _seedResume();
-    unawaited(env.hooks.music?.start(_style));
+    unawaited(env.hooks.music?.start(_style, owner: this));
     _musicLevel = 0;
     // the host may have paused while the intro ran
     if (env.hooks.record.pauseRequests?.value == true && !_paused) _pause(fromHost: true);
@@ -987,7 +988,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _clock.stop();
     _next?.cancel();
     _rocketTimer?.cancel();
-    env.hooks.music?.stop();
+    env.hooks.music?.stop(owner: this);
     final hadBest = (env.progress.best[DrillRecords.scoreKey(cfg.recordKey)] ?? 0) > 0;
     if (!_redeeming) {
       _records = DrillRecords.save(env.progress, cfg.recordKey, _run);
@@ -1062,7 +1063,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _clock.stop();
     _hintTimer?.cancel();
     env.clock.pause();
-    env.hooks.music?.pause();
+    env.hooks.music?.pause(owner: this);
     unawaited(env.hush());
     setState(() => _paused = true);
     if (!fromHost) env.hooks.record.onGamePause?.call(true);
@@ -1071,7 +1072,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   void _resume({bool fromHost = false}) {
     if (!_paused) return;
     env.clock.start();
-    env.hooks.music?.resume();
+    env.hooks.music?.resume(owner: this);
     if (!fromHost) env.hooks.record.onGamePause?.call(false);
     if (!_beforePlayDone) {
       setState(() {

@@ -251,6 +251,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                     ncertOk: ncertRefs?.isNotEmpty,
                     onPick: pickSource,
                     onFullscreen: () => setFullscreen(true),
+                    scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
                     trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
                   ),
                   // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
@@ -320,6 +321,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                               onPage: onPage,
                               footer: !full,
                               onCenterTap: full ? toggleControls : null,
+                              vertical: verticalScroll,
                               centerSub: minutesShort(s),
                               padding: full ? const EdgeInsets.fromLTRB(18, 10, 18, 6) : const EdgeInsets.fromLTRB(18, 6, 18, 4),
                             ),
@@ -740,8 +742,11 @@ class _EndCard extends StatelessWidget {
 /// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
 /// चुना = चमकीला सुनहरा भरा (20 दिसं: NCERT भी सुनहरा, पहले हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
 class NoteSourceToggle extends StatelessWidget {
-  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing, this.onFullscreen});
+  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing, this.onFullscreen, this.scrollToggle});
   final String value;
+
+  /// F1: पूरी-स्क्रीन बटन के ठीक बाएँ — पढ़ने की दिशा ([ReaderScrollToggle])
+  final Widget? scrollToggle;
 
   /// दौर 2: तीसरा बटन "फुल स्क्रीन" (नीला भराव, जैसा "विषय" का नीला) — null = नहीं
   final VoidCallback? onFullscreen;
@@ -816,7 +821,8 @@ class NoteSourceToggle extends StatelessWidget {
         const SizedBox(width: 6),
         // निदेशक (20 दिसं): चुना = सुनहरा (ALFA हो या NCERT), बाक़ी = डिम
         seg('ncert', s.t('ns_ncert'), G.goldGrad, G.onGold, ncertOk ?? true, flex: 4),
-        if (onFullscreen != null) ...[const SizedBox(width: 6), Expanded(flex: 4, child: _FullBtn(onTap: onFullscreen!))],
+        if (scrollToggle != null) ...[const SizedBox(width: 4), scrollToggle!],
+        if (onFullscreen != null) ...[SizedBox(width: scrollToggle != null ? 2 : 6), Expanded(flex: 4, child: _FullBtn(onTap: onFullscreen!))],
         if (trailing != null) ...[const SizedBox(width: 4), trailing!],
       ]),
     );
@@ -921,6 +927,14 @@ List<MdBlock> trimNoteTitle(List<MdBlock> blocks) {
 mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
   bool fullscreen = false;
 
+  /// F1: पढ़ने की दिशा — true = खड़ा scroll (↕), false = आड़े पन्ने (↔, Kindle जैसा)। याद रहता है ([ReaderScrollPref])।
+  bool get verticalScroll => ReaderScrollPref.vertical(AppScope.read(context));
+  void toggleScroll() {
+    ReaderScrollPref.set(AppScope.read(context), !verticalScroll);
+    pokeControls();
+    if (mounted) setState(() {});
+  }
+
   /// फुल स्क्रीन की नियंत्रण-पट्टी दिख रही है?
   bool controls = false;
   Timer? _ctlTimer;
@@ -989,7 +1003,77 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
             Positioned.fill(
               child: ReaderControls(visible: controls, onExit: () => setFullscreen(false), onPoke: pokeControls),
             ),
+          // F1: फुल स्क्रीन में भी हमेशा दिखे (नियंत्रण-पट्टी छिपी हो तब भी) — नीचे दाएँ कोने में, पट्टी दिखे तो उसके ऊपर
+          if (full)
+            Positioned(
+              right: 8,
+              bottom: MediaQuery.paddingOf(context).bottom + (controls ? 56 : 8),
+              child: ReaderScrollToggle(key: const ValueKey('reader_scroll_toggle_full'), vertical: verticalScroll, onTap: toggleScroll, translucent: !controls),
+            ),
         ]),
+      ),
+    );
+  }
+}
+
+/// F1: पढ़ने की दिशा याद (Store `oprep_reader_scroll_v1` = {'v': true/false}); पहले से = आड़े पन्ने
+class ReaderScrollPref {
+  static const key = 'oprep_reader_scroll_v1';
+  static bool vertical(AppState st) => st.store.read(key)?['v'] == true;
+  static void set(AppState st, bool v) => st.store.write(key, {'v': v});
+}
+
+/// F1 (निदेशक, फ़ोन-जाँच 3): पढ़ने की दिशा का स्थायी बटन — अभी आड़े पन्ने (↔) हैं तो ↔ दिखे, छूने पर खड़ा scroll (↕)।
+/// तिरछा आयत, 40 dp ऊँचा; पूरी-स्क्रीन बटन के बाएँ और फुल स्क्रीन में कोने पर।
+class ReaderScrollToggle extends StatelessWidget {
+  const ReaderScrollToggle({super.key, required this.vertical, required this.onTap, this.translucent = false});
+  final bool vertical;
+  final VoidCallback onTap;
+
+  /// फुल स्क्रीन में पट्टी छिपी हो: पाठ पर कम भारी
+  final bool translucent;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final tip = s.t(vertical ? 'f1_scroll_v' : 'f1_scroll_h');
+    return Tooltip(
+      message: tip,
+      child: Semantics(
+        button: true,
+        label: tip,
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('reader_scroll_toggle'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: SizedBox(
+            width: 44,
+            height: 40,
+            child: Center(
+              child: Opacity(
+                opacity: translucent ? .72 : 1,
+                child: Container(
+                  width: 42,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: const Color(0xE6121830),
+                    shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2.withValues(alpha: .85), width: 1.2)),
+                  ),
+                  child: Icon(
+                    vertical ? Icons.swap_vert_rounded : Icons.swap_horiz_rounded,
+                    key: ValueKey(vertical ? 'reader_scroll_v' : 'reader_scroll_h'),
+                    size: 22,
+                    color: G.gold1,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

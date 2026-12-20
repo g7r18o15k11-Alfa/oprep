@@ -97,17 +97,15 @@ GameMusic appGameMusic(AppState st) {
   );
 }
 
-/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत बज रहा हो तो रोकें — true = रोका (क्लिप के बाद [resumeGameMusic])
-bool pauseGameMusicIfPlaying() {
-  final m = _music;
-  if (m == null || !m.playing || m.paused) return false;
-  m.pause();
-  return true;
-}
+/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत बज रहा हो तो थामें — true = थामा (क्लिप के बाद [resumeGameMusic])।
+/// F1: खेल के अपने pause से अलग "hold" — क्लिप के बाद खेल रुका हो तो संगीत रुका ही रहे।
+bool pauseGameMusicIfPlaying() => _music?.hold('voice') ?? false;
+void resumeGameMusic() => _music?.release('voice');
 
-/// ऐप पीछे गया / लौटा (main.dart)
-void pauseGameMusic() => _music?.pause();
-void resumeGameMusic() => _music?.resume();
+/// ऐप पीछे गया / लौटा (main.dart)। F1 जड़-कारण: पहले लौटते ही `resume()` — खेल का pause-पर्दा खुला हो या खेल पहले ही
+/// छोड़ा जा चुका हो (stop खोया) तब भी संगीत फिर बजता था। अब अलग hold: लौटने पर केवल वही हटे जो पीछे जाते समय लगा।
+void pauseGameMusic() => _music?.hold('app');
+void resumeAppMusic() => _music?.release('app');
 
 /// टेस्ट: नया संगीत-object
 @visibleForTesting

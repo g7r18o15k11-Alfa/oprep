@@ -67,7 +67,12 @@ class PagedReader extends StatefulWidget {
     this.footer = true,
     this.padding = const EdgeInsets.fromLTRB(18, 6, 18, 8),
     this.onCenterTap,
+    this.vertical = false,
   });
+
+  /// F1 (निदेशक, फ़ोन-जाँच 3): खड़ा scroll (↕) — पन्ने नहीं, एक लंबी सूची; false = किताब जैसे आड़े पन्ने (↔, Kindle)।
+  /// पढ़ने की जगह (भिन्न) दोनों में एक — बदलने पर वहीं रहे; पन्ना-संख्या (onPage/नीचे की रेखा) खड़े में अंदाज़े से।
+  final bool vertical;
 
   /// पन्ने के बीच (28%–72%) टैप — फुल स्क्रीन में नियंत्रण-पट्टी दिखाने/छिपाने को (Play Books/Kindle जैसा); null = कुछ नहीं
   final VoidCallback? onCenterTap;
@@ -120,6 +125,8 @@ class PagedReaderState extends State<PagedReader> {
   double _frac = 0;
   bool _scheduled = false;
 
+  ScrollController? _sc;
+
   int get page => _page;
   int get pages => _pages?.length ?? 0;
   bool get ready => _pages != null;
@@ -134,6 +141,41 @@ class PagedReaderState extends State<PagedReader> {
   void didUpdateWidget(PagedReader oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.layoutKey != widget.layoutKey || oldWidget.items.length != widget.items.length) _invalidate();
+    if (oldWidget.vertical != widget.vertical && _pages != null) {
+      final n = _pages!.length;
+      if (widget.vertical) {
+        if (n > 1) _frac = _page / (n - 1);
+        _sc?.dispose();
+        _sc = null;
+      } else {
+        _page = n <= 1 ? 0 : (_frac * (n - 1)).round();
+        _pc?.dispose();
+        _pc = PageController(initialPage: _page);
+      }
+    }
+  }
+
+  /// खड़े scroll की नई ScrollController — पहली बार लेआउट के बाद [_frac] पर
+  ScrollController _vertical() {
+    final sc = _sc;
+    if (sc != null) return sc;
+    final c = ScrollController();
+    c.addListener(() {
+      if (!c.hasClients) return;
+      final max = c.position.maxScrollExtent;
+      _frac = max <= 0 ? 0 : (c.offset / max).clamp(0.0, 1.0);
+      final n = pages;
+      final p = n <= 1 ? 0 : (_frac * (n - 1)).round();
+      if (p != _page) {
+        setState(() => _page = p);
+        widget.onPage?.call(p, n);
+      }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !c.hasClients) return;
+      c.jumpTo(c.position.maxScrollExtent * _frac);
+    });
+    return _sc = c;
   }
 
   void _invalidate() {
@@ -144,6 +186,7 @@ class PagedReaderState extends State<PagedReader> {
   @override
   void dispose() {
     _pc?.dispose();
+    _sc?.dispose();
     super.dispose();
   }
 
@@ -152,6 +195,18 @@ class PagedReaderState extends State<PagedReader> {
     final n = pages;
     if (n == 0) return;
     final to = p.clamp(0, n - 1);
+    if (widget.vertical) {
+      // खड़े scroll में: उसी भिन्न पर (पन्ना ≈ लंबाई का हिस्सा)
+      final sc = _sc;
+      if (sc == null || !sc.hasClients) return;
+      final y = n <= 1 ? 0.0 : sc.position.maxScrollExtent * to / (n - 1);
+      if (animate && !GfxScope.still(context)) {
+        sc.animateTo(y, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      } else {
+        sc.jumpTo(y);
+      }
+      return;
+    }
     final pc = _pc;
     if (pc == null || !pc.hasClients) return;
     if (animate && !GfxScope.still(context)) {
@@ -279,6 +334,8 @@ class PagedReaderState extends State<PagedReader> {
     final start = pages.length <= 1 ? 0 : (_frac * (pages.length - 1)).round();
     _pc?.dispose();
     _pc = PageController(initialPage: start);
+    _sc?.dispose();
+    _sc = null;
     setState(() {
       _pages = pages;
       _page = start;
@@ -333,6 +390,28 @@ class PagedReaderState extends State<PagedReader> {
         ]);
       }
       final pages = _pages!;
+      if (widget.vertical) {
+        // ↕ खड़ा scroll: सारे हिस्से एक के नीचे एक (टूटे टुकड़े नहीं — मूल हिस्से); कहीं भी टैप = नियंत्रण-पट्टी
+        return Column(children: [
+          Expanded(
+            child: GestureDetector(
+              key: const ValueKey('reader_vertical'),
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onCenterTap,
+              child: Scrollbar(
+                controller: _vertical(),
+                child: SingleChildScrollView(
+                  key: const ValueKey('reader_scroll'),
+                  controller: _vertical(),
+                  padding: pad,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: widget.items),
+                ),
+              ),
+            ),
+          ),
+          if (widget.footer) _PageLine(page: _page, pages: pages.length, sub: widget.centerSub),
+        ]);
+      }
       return Column(children: [
         Expanded(
           child: GestureDetector(

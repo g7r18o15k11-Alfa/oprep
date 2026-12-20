@@ -267,7 +267,7 @@ class OneLinerPagerState extends State<OneLinerPager> {
           children: [
             if (widget.topic != null) TopicReaderHeader(exam: widget.exam, topic: widget.topic!, tab: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 2),
+              padding: const EdgeInsets.fromLTRB(10, 8, 6, 2),
               child: Row(
                 children: [
                   Text('$done/${widget.items.length}', style: numStyle(15, color: C.ol)),
@@ -286,7 +286,8 @@ class OneLinerPagerState extends State<OneLinerPager> {
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.oneLinerScale)),
                 child: ListView.separated(
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                  // F1 (निदेशक, फ़ोन-जाँच 3): दाएँ-बाएँ margin और कम — डिब्बे ज़्यादा चौड़े (16 → 6)
+                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
                   itemCount: items.length + head,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (_, j) {
@@ -497,7 +498,7 @@ class OneLinerCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: edge),
           ),
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

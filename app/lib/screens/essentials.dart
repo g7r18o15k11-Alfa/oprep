@@ -661,19 +661,19 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
   }
 
   void _startMusic() {
-    if (musicOn) unawaited(appGameMusic(st).start(MusicStyle.focus));
+    if (musicOn) unawaited(appGameMusic(st).start(MusicStyle.focus, owner: this));
   }
 
   void toggleMusic() {
     final p = st.arcade.progress..studyMusicOn = !musicOn;
     st.arcade.setProgress(p);
-    musicOn ? _startMusic() : appGameMusic(st).stop();
+    musicOn ? _startMusic() : appGameMusic(st).stop(owner: this);
     setState(() {});
   }
 
   @override
   void dispose() {
-    appGameMusic(st).stop();
+    appGameMusic(st).stop(owner: this);
     _flip.dispose();
     _glow.dispose();
     super.dispose();

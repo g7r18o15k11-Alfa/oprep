@@ -25,7 +25,7 @@ import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
 import 'core/voice_guide.dart';
 import 'core/feedback.dart' show PhoneSound;
-import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeGameMusic;
+import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
 import 'screens/record_flow.dart' show RecordSession;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
@@ -165,7 +165,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.resumed) {
       unawaited(PhoneSound.refresh());
-      resumeGameMusic();
+      resumeAppMusic();
     }
   }
 

@@ -148,15 +148,14 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   void _startMusic() {
     if (!_musicOn || _musicStarted) return;
     _musicStarted = true;
-    unawaited(appGameMusic(AppScope.read(context)).start(MusicStyle.focus));
+    unawaited(appGameMusic(AppScope.read(context)).start(MusicStyle.focus, owner: this));
   }
 
   void _stopMusic() {
     if (!_musicStarted) return;
     _musicStarted = false;
-    final m = appGameMusic(AppScope.read(context));
-    // किसी दूसरे पन्ने ने अपना संगीत शुरू कर दिया हो तो उसे न रोकें
-    if (m.style == MusicStyle.focus) m.stop();
+    // किसी दूसरे पन्ने ने अपना संगीत शुरू कर दिया हो तो उसे न रोकें (F1: शैली नहीं, मालिक से पहचान)
+    appGameMusic(AppScope.read(context)).stop(owner: this);
   }
 
   void _toggleMusic() {

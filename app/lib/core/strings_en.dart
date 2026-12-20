@@ -2980,4 +2980,7 @@ const Map<String, String> stringsEn = {
   'mm_dr_title': 'NCERT-based mind map notes',
   'mm_dr_s': 'Biology · 8 topics · Hindi + English',
   'mm_dr_s_free': 'First 2 topics free · rest 🔒',
+  // F1 (phone check 3): reading direction in the notes reader
+  'f1_scroll_h': 'Swipe pages sideways (↔) · tap for up-down scroll',
+  'f1_scroll_v': 'Scroll up-down (↕) · tap for sideways pages',
 };
