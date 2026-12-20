@@ -74,6 +74,10 @@ flutter:
     - assets/mindmap/www/
     - assets/mindmap/www/fonts/
     - assets/mindmap/www/img/
+    # AI टीचर पाठ v2.5 (निदेशक-मंज़ूर "प्रतिशत" पाठ; ai_tutor/v2.5/site की हूबहू प्रति, ~4.4 MB) — WebView में स्थानीय खुलता है
+    - assets/ai_lesson/site/
+    - assets/ai_lesson/site/audio/
+    - assets/ai_lesson/site/real/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
     - path: assets/content/agniveer/

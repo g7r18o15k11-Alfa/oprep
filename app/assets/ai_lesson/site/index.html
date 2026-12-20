@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>प्रतिशत — AI टीचर (डेमो)</title>
+<meta name="claude:search" content="एक इंटरैक्टिव गणित पाठ: किसी संख्या का प्रतिशत निकालना, समझ आने तक। छात्र स्तर चुनता है, हर उदाहरण के बाद टीचर पूछते हैं कि समझ आया या फिर से समझाएँ, और लगातार तीन सही उत्तर के बाद ही आगे बढ़ते हैं। स्लाइड पर AI टीचर की आवाज़ के साथ पेन से हाथ की लिखावट, घेरे, तीर और इन्फोग्राफ़िक बनते हैं, जैसे स्क्रीन-शेयर वाला ऑनलाइन क्लास। छात्र बीच में सवाल पूछ सकता है, पाठ रुककर उसी स्लाइड पर जवाब लिखा और बोला जाता है।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mukta:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B0E14;--ink2:#151a24;--ink3:#232a37;--lime:#C9F24D;--mute:#9aa3b2;--paper:#ffffff;--red:#E0393E;--pur:#6D3BE8;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:#eef1f6;font:16px/1.5 Mukta,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink)}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--lime);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:15px;letter-spacing:-.5px;flex:none}
+.ttl{flex:1;line-height:1.15}
+.ttl b{display:block;font-size:17px;font-weight:800}
+.ttl span{font-size:13px;color:var(--mute)}
+#prog{display:flex;gap:4px;flex:none}
+#prog i{width:14px;height:6px;border-radius:3px;background:var(--ink3);display:block;transition:background .3s}
+#prog i.on{background:var(--lime)}#prog i.done{background:#6f8a2a}
+#stage{flex:1;min-height:0;display:grid;place-items:center;padding:4px 8px;position:relative}
+#wrap{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #0008;background:#fff}
+#board{display:block;width:100%;height:100%}
+#cap{min-height:44px;padding:4px 16px;font-size:15px;line-height:1.4;color:#dfe5ee;text-align:center;display:flex;align-items:center;justify-content:center}
+#cap span{max-width:640px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+nav{display:flex;align-items:center;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--ink2);border-top:1px solid var(--ink3)}
+.ib{width:46px;height:46px;border-radius:12px;border:0;background:var(--ink3);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px;fill:none;stroke:#eef1f6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib:focus-visible,.ask:focus-visible,.btn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+#pp{background:var(--lime)}#pp svg{stroke:var(--ink);fill:var(--ink)}
+#pp.pulse{animation:pl 1.2s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 8px #c9f24d40}}
+.ask{margin-left:auto;height:46px;border-radius:23px;border:0;padding:0 18px;background:#fff;color:var(--ink);font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ask small{font-weight:600;font-size:12px;color:#4b5563}
+.ask[disabled]{opacity:.5}
+#mcq{position:absolute;left:4%;right:4%;bottom:3%;display:none;grid-template-columns:1fr 1fr;gap:10px}
+#mcq.on{display:grid}
+#mcq button{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:800 20px Mukta,sans-serif;box-shadow:0 4px 0 var(--ink)}
+#mcq button.ok{background:#bff0b8;border-color:#13A35B;box-shadow:0 4px 0 #13A35B}
+#mcq button.bad{background:#ffd0d1;border-color:var(--red);box-shadow:0 4px 0 var(--red)}
+#mcq p{grid-column:1/-1;margin:0;text-align:center;color:var(--ink);font:700 15px Mukta;background:#ffffffe6;border-radius:8px}
+.ov{position:fixed;inset:0;background:#0b0e14e8;display:grid;place-items:center;padding:20px;z-index:20}
+.ov[hidden]{display:none}
+.card{background:var(--ink2);border:1px solid var(--ink3);border-radius:20px;padding:22px;max-width:420px;width:100%}
+.card h1{margin:0 0 4px;font-size:34px;line-height:1.1;font-weight:800}
+.card h1 em{font-style:normal;color:var(--lime)}
+.card p{margin:6px 0;color:#c3cad6}
+.card ul{margin:10px 0 16px;padding:0;list-style:none;display:grid;gap:8px}
+.card li{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:#dfe5ee}
+.card li b{flex:none;width:26px;height:26px;border-radius:8px;background:var(--ink3);display:grid;place-items:center;font-size:14px;color:var(--lime)}
+.btn{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--lime);color:var(--ink);font-weight:800;font-size:18px}
+.btn.sec{background:var(--ink3);color:#eef1f6;font-weight:700;font-size:16px}
+.btn[disabled]{opacity:.45}
+.load{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink2);border-radius:20px 20px 0 0;border-top:1px solid var(--ink3);padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 40px #000a}
+#sheet.on{transform:none}
+#sheet h2{margin:0;font-size:20px;font-weight:800}
+.lim{font-size:14px;margin:4px 0 10px;color:var(--lime)}
+.lim.no{color:#ffb4b6}
+.row{display:flex;gap:8px}
+#qt{width:100%;min-height:76px;resize:none;border-radius:12px;border:1px solid #39414f;background:var(--ink);color:#fff;font:16px/1.45 Mukta,sans-serif;padding:10px 12px}
+#qt:focus{outline:2px solid var(--lime)}
+#mic{width:52px;height:52px;border-radius:14px;border:0;background:var(--ink3);flex:none;display:grid;place-items:center}
+#mic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#mic.on{background:var(--red)}
+#mic[hidden]{display:none}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sug button{border:1px solid #39414f;background:transparent;border-radius:18px;padding:5px 12px;font-size:14px;color:#dfe5ee;min-height:36px}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:4px}
+.demo{margin-top:10px;font-size:12px;color:var(--mute);text-align:center}
+.demo button{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:12px;padding:4px}
+#err{color:#ffb4b6;font-size:14px;min-height:0;margin:6px 0 0}
+
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+#steps{display:flex;gap:3px}
+#steps i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--ink3);color:var(--mute)}
+#steps i.on{background:var(--lime);color:var(--ink)}#steps i.done{background:#3d4f16;color:#d9f59a}
+#dots{display:flex;gap:4px;align-items:center}
+#dots:before{content:"लगातार सही";font-size:11px;color:var(--mute);margin-right:2px}
+#dots i{width:11px;height:11px;border-radius:50%;border:2px solid #4b5563;display:block}
+#dots i.on{background:#13A35B;border-color:#13A35B}
+#cap.sm{min-height:0;padding:2px 14px;font-size:14px}
+#dock{display:none;padding:6px 12px 4px;max-width:560px;width:100%;margin:0 auto}
+#dock.on{display:block}
+#dock .gate,#dock .padw{display:none}
+#dock.gate .gate{display:block}#dock.pad .padw{display:block}
+#gt{margin:0 0 6px;text-align:center;font-weight:800;font-size:17px;color:var(--lime)}
+#gb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gb .btn{min-height:50px;font-size:16px}
+#pd{height:46px;border-radius:12px;background:#fff;color:var(--ink);font:800 28px Mukta,sans-serif;display:flex;align-items:center;justify-content:flex-end;padding:0 14px;margin-bottom:6px;border:3px solid var(--lime)}
+#pd:empty:before{content:"उत्तर यहाँ…";font-size:17px;font-weight:600;color:#9aa3b2}
+#pd.bad{border-color:var(--red)}
+#pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pad button{height:42px;border-radius:10px;border:0;background:var(--ink3);font:800 20px Mukta,sans-serif}
+#pad button[data-k=ok]{background:var(--lime);color:var(--ink);grid-column:1/-1}
+#pad button[data-k=del]{font-size:17px}
+#spd{font:800 14px Mukta,sans-serif;color:#eef1f6}
+#lvl{display:grid;gap:8px;margin-top:12px}
+#lvl button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;min-height:58px}
+#lvl button small{font-weight:600;font-size:13px;opacity:.8}
+#lvl .btn.sec small{color:#c3cad6}
+#vsrc{text-align:center;font-size:12px;color:var(--lime);min-height:0}
+#vsrc:empty{display:none}
+@media (prefers-reduced-motion:reduce){#pp.pulse{animation:none}#sheet{transition:none}}
+
+
+/* ===== v2.4: प्रीमियम (OPrep गेमिंग शैली) — कटे कोने, सुनहरा चुनाव, 3D होंठ, दो पट्टियाँ ===== */
+:root{--gold1:#FFE27A;--gold2:#FFB300;--gold3:#E07B00;--s1:#11162A;--s2:#1A2140;--ln:#2A3356;--cy:#22C1E8;--gr:#2ECC71;--ch:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+body{background:radial-gradient(120% 70% at 50% 0%,#141b3a 0,#0a0d1c 55%,#07090F 100%)}
+header{padding:5px 10px 4px;gap:9px;background:linear-gradient(180deg,#19203C,#0F1428);position:relative}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--gold2) 0 55%,rgba(255,179,0,0))}
+.logo{width:32px;height:32px;border-radius:0;clip-path:var(--ch);background:linear-gradient(160deg,var(--gold1),var(--gold2) 55%,#8A5200);font-size:14px}
+.ttl b{font-size:16px;letter-spacing:.2px}.ttl span{font-size:12px;color:#9AA4C7}
+#steps i{clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);border-radius:0;background:#1A2140;color:#8B96BC}
+#steps i.on{background:linear-gradient(180deg,var(--gold1),var(--gold2));color:#1A1200}
+#steps i.done{background:#2a3a2c;color:#8BF3B6}
+#dots{gap:5px}#dots i{width:13px;height:13px;border-radius:0;transform:rotate(45deg);border:2px solid #4b5b8f;background:#0e1330}
+#dots i.on{background:linear-gradient(180deg,#7CF0A8,#13A35B);border-color:#C8FFE0;box-shadow:0 0 8px #2ECC7199;animation:dpop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dpop{0%{transform:rotate(45deg) scale(.2)}100%{transform:rotate(45deg) scale(1)}}
+/* डाउट-बैटरी */
+#trk{display:flex;align-items:center;gap:8px;padding:5px 12px 4px;background:#0C1126;border-bottom:1px solid var(--ln);max-width:100%}
+#trk .tl{font:800 12px/1 Mukta,sans-serif;color:#C9D3F5;white-space:nowrap;display:flex;align-items:center;gap:5px}
+#trk .tl svg{width:16px;height:16px}
+#trkbar{position:relative;flex:1;height:14px;background:#070A18;border:1.5px solid #3A467A;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);overflow:hidden}
+#trkfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 72%,#fff),var(--tc) 55%,color-mix(in srgb,var(--tc) 70%,#000));transition:width .7s cubic-bezier(.3,1.2,.5,1),background .5s;box-shadow:0 0 10px var(--tc)}
+#trkbar u{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1.5px),#070A18 calc(100%/7 - 1.5px) calc(100%/7));pointer-events:none}
+#trk.low #trkfill{animation:lowp 1s ease-in-out infinite}
+@keyframes lowp{50%{opacity:.55}}
+#trkn{font:800 13px/1 Mukta,sans-serif;color:#fff;min-width:64px;text-align:right;white-space:nowrap}
+#trkn small{font-weight:600;color:#9AA4C7;font-size:11px}
+#trk.hit #trkn{animation:hit .5s}@keyframes hit{30%{transform:scale(1.25);color:var(--gold1)}}
+/* बोर्ड: पीला नोटबुक-पन्ना, किनारे कम */
+#stage{padding:3px 3px}
+#wrap{border-radius:6px;background:#FFF6BF;box-shadow:0 8px 26px #000a,0 0 0 2px #3a2f08,0 0 0 3px #7a6420}
+/* पट्टियाँ */
+.strip{position:relative;background:linear-gradient(180deg,#171D38,#0D1226);padding:5px 10px 6px}
+.strip:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(255,179,0,0),var(--gold2) 28%,var(--gold2) 72%,rgba(255,179,0,0))}
+.strip:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px);pointer-events:none}
+#tri{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lv lv" "l r";column-gap:12px;row-gap:3px;max-width:600px;width:100%;margin:0 auto}
+#lvlnow{grid-area:lv;font:700 12.5px/1.1 Mukta,sans-serif;color:#9AA4C7;text-align:center;z-index:1}
+#lvlnow b{color:var(--gold1);font-weight:800}
+#tri .l{grid-area:l;display:grid;grid-template-columns:1.25fr 1fr;gap:7px}
+#tri .r{grid-area:r;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gb{position:relative;isolation:isolate;clip-path:var(--ch);background:var(--bc,#5563A0);color:#fff;border:0;height:48px;padding:1px 4px 4px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;font:800 14.5px/1.05 Mukta,sans-serif;transition:transform .09s,filter .2s}
+.gb:before{content:"";position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(8.6px 0,100% 0,100% calc(100% - 8.6px),calc(100% - 8.6px) 100%,0 100%,0 8.6px);background:var(--bf,linear-gradient(180deg,#2D3A70,#1B2346));box-shadow:inset 0 -4px 0 var(--lip,#0E1330),inset 0 1.5px 0 rgba(255,255,255,.18)}
+.gb span{display:block;transform:skewX(-6deg);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.gb i{font-style:normal;font-size:15px;line-height:1}
+.gb:active{transform:translateY(2px)}.gb:active:before{box-shadow:inset 0 -1px 0 var(--lip,#0E1330)}
+.gb[disabled]{filter:saturate(.25) brightness(.7);opacity:.7}
+.gb.stack{flex-direction:column;gap:0;padding-top:2px;width:74px}
+.gb.stack i{font-size:14px}.gb.stack span{font-size:14px;font-weight:800;line-height:1.2;transform:none;text-align:center}
+.gb.ok{--bc:#BFFFD8;--bf:linear-gradient(180deg,#5BEA95,#1FB866 55%,#12924F);--lip:#0A6A35;font-size:16px}
+.gb.no{--bc:#FFC2B0;--bf:linear-gradient(180deg,#FF8A66,#EE5A3A 58%,#C93E22);--lip:#8A2410}
+.gb.up{--bc:#FFF0B0;--bf:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,#EE8E00);--lip:#A85A00;color:#1A1200}
+.gb.up span{text-shadow:none}
+.gb.dn{--bc:#A8EEFF;--bf:linear-gradient(180deg,#58D8F7,#22A9D6 58%,#1480A8);--lip:#0A5470}
+.gb.ok:not([disabled]):after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-30%;width:22%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));transform:skewX(-20deg);animation:sheen 3.6s 1s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(0) skewX(-20deg);opacity:0}8%{opacity:1}30%,100%{transform:translateX(620%) skewX(-20deg);opacity:0}}
+.gb.up:not([disabled]) i{animation:ba 1.6s ease-in-out infinite}
+.gb.dn:not([disabled]) i{animation:bd 1.6s ease-in-out infinite}
+@keyframes ba{50%{transform:translateY(-3px)}}@keyframes bd{50%{transform:translateY(3px)}}
+.gb.press{animation:press .5s}
+@keyframes press{0%{filter:brightness(1.6)}100%{filter:none}}
+/* दूसरी पट्टी: प्ले/रिपीट + गति + सवाल */
+nav{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:7px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#141A33,#0B0F22);border-top:0;position:relative}
+nav:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(34,193,232,0),var(--cy) 28%,var(--cy) 72%,rgba(34,193,232,0))}
+.ib{width:44px;height:44px;border-radius:0;border:0;clip-path:var(--ch);background:var(--bc,#5563A0);position:relative;isolation:isolate;display:grid;place-items:center;flex:none}
+.ib:before{content:"";position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(8.6px 0,100% 0,100% calc(100% - 8.6px),calc(100% - 8.6px) 100%,0 100%,0 8.6px);background:linear-gradient(180deg,#2D3A70,#1B2346);box-shadow:inset 0 -3px 0 #0E1330,inset 0 1.5px 0 rgba(255,255,255,.16)}
+.ib svg{width:21px;height:21px}
+#pp{background:var(--bc,#FFF0B0)}#pp:before{background:linear-gradient(180deg,#2D3A70,#1B2346)}#pp svg{stroke:var(--gold1);fill:var(--gold1)}
+#pp.pulse{animation:none}#pp.pulse:before{animation:ppl 1s ease-in-out infinite}@keyframes ppl{50%{background:linear-gradient(180deg,#8a6a10,#5a4408)}}
+#spd{display:flex;align-items:center;justify-content:center;gap:0;min-width:0}
+#spd button{width:36px;height:36px;border:0;clip-path:var(--ch);--ch:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);background:#3A467A;position:relative;isolation:isolate;font:800 20px/1 Mukta,sans-serif;color:#fff;display:grid;place-items:center;padding:0 0 3px}
+#spd button:before{content:"";position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(5.5px 0,100% 0,100% calc(100% - 5.5px),calc(100% - 5.5px) 100%,0 100%,0 5.5px);background:linear-gradient(180deg,#2D3A70,#1B2346);box-shadow:inset 0 -3px 0 #0E1330}
+#spd button:active{transform:translateY(2px)}#spd button[disabled]{opacity:.35}
+#spd .mid{flex:1;max-width:76px;text-align:center;line-height:1}
+#spd .mid small{display:block;font:700 10px/1 Mukta,sans-serif;color:#9AA4C7;letter-spacing:.3px}
+#spv{display:block;font:800 17px/1.1 Mukta,sans-serif;color:var(--gold1)}
+.ask{margin-left:0;height:44px;border-radius:0;clip-path:var(--ch);background:#FFF0B0;position:relative;isolation:isolate;padding:1px 10px 3px;color:#1A1200;font:800 14.5px/1 Mukta,sans-serif;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.ask:before{content:"";position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(8.6px 0,100% 0,100% calc(100% - 8.6px),calc(100% - 8.6px) 100%,0 100%,0 8.6px);background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,#EE8E00);box-shadow:inset 0 -4px 0 #A85A00,inset 0 1.5px 0 rgba(255,255,255,.4)}
+.ask small{display:none}
+.ask:active{transform:translateY(2px)}
+/* पुराने .btn भी उसी शैली में */
+.btn{clip-path:var(--ch);border-radius:0;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,#EE8E00);color:#1A1200;box-shadow:inset 0 -4px 0 #A85A00,inset 0 1.5px 0 rgba(255,255,255,.4)}
+.btn.sec{background:linear-gradient(180deg,#2D3A70,#1B2346);color:#fff;box-shadow:inset 0 -4px 0 #0E1330,inset 0 1.5px 0 rgba(255,255,255,.16)}
+#lvl .btn.sec small{color:#c3cad6}
+#pad button{clip-path:var(--ch);border-radius:0;background:linear-gradient(180deg,#2D3A70,#1B2346);box-shadow:inset 0 -3px 0 #0E1330;color:#fff}
+#pad button[data-k=ok]{background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,#EE8E00);box-shadow:inset 0 -4px 0 #A85A00;color:#1A1200}
+body.padmode #pad button{height:38px}
+#dock{position:relative}
+/* शुरुआती पर्दा: टीचर का बुलावा */
+#start.ov{inset:0 0 136px 0;overflow:auto;align-items:start;padding:10px 12px}
+#start .card{margin:0 auto;padding:12px 14px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);border-radius:0;background:linear-gradient(180deg,#19203C,#0F1428);border:0;position:relative}
+#start .card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold2) 0 60%,rgba(255,179,0,0))}
+#start .card h1{font-size:30px;margin:0}
+#start .card p{margin:0 0 6px}
+#start .card .btn{min-height:50px}
+#start .card .btn small{display:block;font-size:12px}
+.hello{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.hello .fr{width:92px;height:92px;flex:none;clip-path:var(--ch);--ch:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(160deg,var(--gold1),var(--gold2) 45%,#8A5200);padding:2px;position:relative}
+.hello video{width:100%;height:100%;object-fit:cover;display:block;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:#3b0f1a}
+.hello .tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold1),var(--gold2));color:#1A1200;font:800 11px/1 Mukta,sans-serif;padding:3px 9px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);white-space:nowrap}
+.hello .say{font:700 15px/1.3 Mukta,sans-serif;color:#E6EBFA}
+.hello .say b{color:var(--gold1)}
+/* सही/ग़लत का असर */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+#fx .st{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-6deg) scale(.2);font:800 46px/1 Mukta,sans-serif;padding:6px 18px 10px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);opacity:0;white-space:nowrap}
+#fx.ok .st{background:linear-gradient(180deg,#7CF0A8,#13A35B);color:#052e16;animation:stamp 1.1s cubic-bezier(.2,1.5,.4,1) forwards}
+#fx.bad .st{background:linear-gradient(180deg,#FF8A8A,#D8333B);color:#3a0508;font-size:28px;animation:stamp 1.1s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(.2)}25%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1.12)}40%{transform:translate(-50%,-50%) rotate(-6deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) rotate(-6deg) scale(1)}}
+#fx:before{content:"";position:absolute;inset:0;opacity:0}
+#fx.ok:before{background:radial-gradient(closest-side,rgba(46,204,113,.38),rgba(46,204,113,0));animation:fl .9s ease-out}
+#fx.bad:before{box-shadow:inset 0 0 0 5px rgba(224,57,62,.9),inset 0 0 40px 8px rgba(224,57,62,.45);animation:fl .9s ease-out}
+@keyframes fl{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+#fx .cf{position:absolute;top:36%;left:50%;width:10px;height:14px;background:var(--c);opacity:0;animation:cf 1.1s ease-out forwards}
+@keyframes cf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+#wrap.shake{animation:shk .45s}@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.gb:after,.gb i,#fx *,#wrap.shake{animation:none!important}}
+
+/* v2.4b */
+#cap{display:none}#cap.show{display:flex;color:#FFE27A;font-weight:700;font-size:16px}
+header{flex-wrap:wrap;justify-content:space-between}
+.ttl{order:3;flex:0 0 100%;text-align:center}
+.ttl b{font-size:27px;line-height:1.1;letter-spacing:.3px}.ttl span{font-size:18px;color:#C9D3F5;font-weight:600}
+.logo{order:1}.hr{order:2;flex-direction:row;align-items:center;gap:10px}
+#stage{padding:0}
+#wrap{border-radius:0;box-shadow:0 0 0 2px #7a6420}
+#lvlnow{font-size:17px;font-weight:800;color:#C9D3F5}#lvlnow b{font-size:19px}
+#spd button{width:28px;height:34px}
+#spd .mid{max-width:none;flex:1}
+#spd .mid small{font-size:12.5px;font-weight:800;white-space:nowrap;color:#C9D3F5}
+#spv{font-size:24px}
+.ask{--bc:#B7CBFF;color:#fff;padding:1px 6px 3px;font-size:15px;gap:3px}
+.ask:before{background:linear-gradient(180deg,#4F7BFF,#2347D6 55%,#1634A8)!important;box-shadow:inset 0 -4px 0 #0B1E73,inset 0 1.5px 0 rgba(255,255,255,.35)!important}
+.ask .hand{font-style:normal;font-size:27px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">OP</div>
+    <div class="ttl"><b>प्रतिशत</b><span>किसी संख्या का x% निकालना</span></div>
+    <div class="hr"><div id="steps"><i>समझो</i><i>अभ्यास</i><i>पक्का</i></div><div id="dots" title="लगातार सही"></div></div>
+  </header>
+  <div id="trk" aria-live="polite"><span class="tl"><svg viewBox="0 0 24 24" fill="none" stroke="#C9D3F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10v4"/></svg>डाउट</span><div id="trkbar"><i id="trkfill"></i><u></u></div><b id="trkn">35<small>/35 बचे</small></b></div>
+  <main id="stage">
+    <div id="wrap">
+      <div id="fx" aria-hidden="true"></div>
+      <svg id="board" viewBox="0 0 720 960" xmlns="http://www.w3.org/2000/svg" aria-label="पाठ का बोर्ड">
+        <defs>
+          <pattern id="rule" width="720" height="52" patternUnits="userSpaceOnUse" y="110"><rect y="49" width="720" height="2" fill="#B9CBE8" opacity=".75"/></pattern>
+          <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".18"/></filter>
+        </defs>
+        <rect width="720" height="960" fill="#FFF6BF"/>
+        <g id="hdr">
+          <rect width="720" height="110" fill="#0B0E14"/>
+          <rect x="0" y="106" width="720" height="4" fill="#C9F24D"/>
+          <text id="hn" x="36" y="44" font-family="Mukta" font-weight="700" font-size="25" fill="#C9F24D"></text>
+          <text id="ht" x="36" y="88" font-family="Mukta" font-weight="800" font-size="40" fill="#fff">प्रतिशत</text>
+          <text x="684" y="52" text-anchor="end" font-family="Mukta" font-weight="700" font-size="34" fill="#E6EBFA">ALFA AI टीचर</text>
+        </g>
+        <g id="L1"></g>
+        <g id="M2"></g>
+        <g id="L2"></g>
+        <g id="pen" opacity="0">
+          <g transform="rotate(-38)">
+            <path d="M0 0 L-7 -22 L7 -22 Z" fill="#2b2f38"/>
+            <rect x="-9" y="-112" width="18" height="92" rx="5" fill="#1f2937"/>
+            <rect x="-9" y="-112" width="18" height="22" rx="5" fill="#C9F24D"/>
+            <rect x="-9" y="-46" width="18" height="6" fill="#4b5563"/>
+            <circle id="pent" cx="0" cy="0" r="3.2" fill="#1E4FD6"/>
+          </g>
+        </g>
+      </svg>
+      <div id="mcq"></div>
+    </div>
+  </main>
+  <div id="cap"><span></span></div>
+  <div id="vsrc" aria-live="polite"></div>
+  <div id="dock">
+    <div class="gate"><p id="gt"></p><div id="gb"></div></div>
+    <div class="padw"><div id="pd" aria-live="polite"></div>
+      <div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="0">0</button><button data-k=".">.</button><button data-k="del" aria-label="मिटाओ">⌫</button><button data-k="ok">✓ जाँचो</button></div>
+    </div>
+  </div>
+  <section id="tri" class="strip">
+    <div id="lvlnow" aria-live="polite"></div>
+    <div class="l"><button id="bOk" class="gb ok"><i>✓</i><span>समझ गया</span></button><button id="bNo" class="gb no"><i>✗</i><span>नहीं समझा</span></button></div>
+    <div class="r"><button id="bUp" class="gb up stack"><span>▲ तेज़<br>पढ़ाएँ</span></button><button id="bDn" class="gb dn stack"><span>▼ धीरे<br>पढ़ाएँ</span></button></div>
+  </section>
+  <nav class="strip2">
+    <button class="ib" id="pp" aria-label="चलाएँ / रोकें"><svg viewBox="0 0 24 24" id="ppi"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button class="ib" id="rep" aria-label="यह हिस्सा फिर से सुनें"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    <div id="spd"><button id="slow" aria-label="आवाज़ धीमी">−</button><div class="mid"><small>आवाज़ गति</small><span id="spv" aria-live="polite">1.3×</span></div><button id="fast" aria-label="आवाज़ तेज़">+</button></div>
+    <button class="ask" id="ask"><i class="hand">✋</i> सवाल पूछो <small id="askn"></small></button>
+  </nav>
+</div>
+
+<div class="ov" id="start">
+  <div class="card">
+    <div class="hello"><div class="fr"><video id="hv" muted playsinline loop autoplay preload="auto" poster="real/poster.jpg" src="real/wave_loop.mp4"></video><span class="tag">ALFA सर</span></div><div class="say"><b>नमस्ते!</b> मैं आपका ALFA AI टीचर हूँ। नीचे अपना स्तर चुनिए — कभी भी बदल सकते हैं।</div></div>
+    <h1>प्रतिशत <em>%</em></h1>
+    <p>आज एक ही चीज़ पक्की होगी: किसी संख्या का x% निकालना। समझ न आए तो टीचर और आसान करके, नए उदाहरण से समझाएँगे।</p>
+    <p style="margin-top:12px;font-weight:700;color:#eef1f6">आप कैसे समझना चाहते हो?</p>
+    <div id="lvl">
+      <button class="btn" data-d="3" disabled>🐢 बिल्कुल शुरू से<small>हर गुणा-भाग अंक-दर-अंक</small></button>
+      <button class="btn sec" data-d="2" disabled>🚶 सामान्य<small>हर कदम अलग-अलग</small></button>
+      <button class="btn sec" data-d="1" disabled>🏃 तेज़<small>सीधे ट्रिक और सूत्र</small></button>
+    </div>
+    <div class="load" id="ld">फ़ॉन्ट और आवाज़ लोड हो रहे हैं</div>
+  </div>
+</div>
+
+<div class="ov" id="end" hidden>
+  <div class="card">
+    <p style="color:var(--lime);font-weight:700;margin:0 0 6px">यह हिस्सा पक्का ✓</p>
+    <h1>शाबाश! <em>x%</em> निकालना आ गया</h1>
+    <p id="endsum"></p>
+    <p>अगला हिस्सा: कोई संख्या, दूसरी की कितने प्रतिशत है</p>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <button class="btn" id="again">फिर से शुरू करें</button>
+      <button class="btn sec" id="endq">✋ एक सवाल पूछें</button>
+    </div>
+  </div>
+</div>
+
+<div id="sheet" role="dialog" aria-label="सवाल पूछो">
+  <h2>✋ अपना सवाल पूछो</h2>
+  <div class="lim" id="lim"></div>
+  <div class="row">
+    <textarea id="qt" maxlength="300" placeholder="जैसे: % को 100 से भाग क्यों देते हैं?"></textarea>
+    <button id="mic" hidden aria-label="बोलकर पूछो"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  </div>
+  <div class="sug" id="sug"></div>
+  <div class="acts">
+    <button class="btn sec" id="cancel">रद्द करें</button>
+    <button class="btn" id="send">पूछो ➜</button>
+  </div>
+  <p id="err"></p>
+</div>
+
+<script type="application/json" id="FLOW">{"flow": {"intro": {"title": "किसी संख्या का x%", "sub": "शुरुआत", "beats": [{"key": "i1", "say": "नमस्ते! आज हम एक ही चीज़ पक्की करेंगे — किसी संख्या का प्रतिशत निकालना। और याद रखना — जब तक आपको पूरी तरह समझ न आ जाए, हम आगे नहीं बढ़ेंगे।", "acts": [{"t": "card", "id": "g", "x": 40, "y": 150, "w": 640, "h": 100, "fill": "lime", "text": "आज का लक्ष्य:  संख्या का x% निकालना", "s": 36, "tc": "ink", "b": 700}, {"t": "w", "id": "n", "text": "जब तक समझ न आए — यहीं रुकेंगे", "x": 70, "y": 330, "s": 36, "c": "red"}, {"t": "ul", "ref": "n", "c": "red"}]}, {"key": "i2", "say": "पहले एक बात याद कर लो। प्रतिशत यानी — सौ में से। बीस प्रतिशत का मतलब है — सौ में से बीस। इसे लिखते हैं — बीस बटा सौ।", "acts": [{"t": "grid", "id": "gr", "x": 40, "y": 410, "size": 300, "n": 20}, {"t": "w", "id": "e", "text": "20%  =", "x": 390, "y": 560, "s": 48, "c": "ink"}, {"t": "frac", "id": "f", "n": "20", "d": "100", "x": "+18", "y": 560, "s": 46, "c": "ink"}, {"t": "circ", "ref": "e", "c": "red", "sub": "20%"}, {"t": "w", "id": "e2", "text": "% का मतलब", "x": 390, "y": 680, "s": 34, "c": "red"}, {"t": "w", "id": "e3", "text": "→  ÷ 100", "x": 420, "y": 740, "s": 38, "c": "red"}]}]}, "units": {"d1a": {"depth": 1, "title": "किसी संख्या का x%", "sub": "उदाहरण · तेज़", "beats": [{"key": "d1a1", "say": "सवाल है — तीन सौ का बीस प्रतिशत कितना?", "acts": [{"t": "card", "id": "q", "x": 40, "y": 150, "w": 640, "h": 100, "fill": "soft", "text": "300 का 20%  =  ?", "s": 48, "tc": "ink", "b": 700}]}, {"key": "d1a2", "say": "तीन सौ, गुणा बीस बटा सौ लिखो। अब देखो — तीन सौ के दो शून्य, और नीचे सौ के दो शून्य — आपस में कट गए।", "acts": [{"t": "w", "id": "s1", "text": "= 300 ×", "x": 60, "y": 360, "s": 44, "c": "ink"}, {"t": "frac", "id": "f", "n": "20", "d": "100", "x": "+18", "y": 360, "s": 44, "c": "ink"}, {"t": "cut", "ref": "s1", "sub": "00", "c": "red"}, {"t": "cut", "ref": "fd", "sub": "00", "c": "red"}]}, {"key": "d1a3", "say": "बचा — तीन गुणा बीस। यानी — साठ। उत्तर है साठ।", "acts": [{"t": "w", "id": "s2", "text": "= 3 × 20 = 60", "x": 60, "y": 480, "s": 44, "c": "ink"}, {"t": "box", "ref": "s2", "c": "green", "sub": "60"}]}, {"key": "d1a4", "say": "एक छोटी ट्रिक भी। दस प्रतिशत निकालना हो, तो बस आख़िरी शून्य हटा दो। तीन सौ का दस प्रतिशत — तीस। बीस प्रतिशत उसका दुगना — साठ।", "acts": [{"t": "card", "id": "k", "x": 40, "y": 560, "w": 640, "h": 70, "fill": "ink", "text": "⚡  मन की ट्रिक", "s": 32, "tc": "lime", "b": 700}, {"t": "w", "id": "k1", "text": "10% = 30", "x": 70, "y": 720, "s": 42, "c": "ink"}, {"t": "arrow", "x1": 260, "y1": 708, "x2": 340, "y2": 708, "c": "red"}, {"t": "w", "id": "k2", "text": "20% = 60", "x": 360, "y": 720, "s": 42, "c": "ink"}, {"t": "tick", "x": 580, "y": 705, "c": "green"}]}]}, "d1b": {"depth": 1, "title": "किसी संख्या का x%", "sub": "दूसरा उदाहरण · तेज़", "beats": [{"key": "d1b1", "say": "चलो, एक और उदाहरण से देखते हैं। पाँच सौ का तीस प्रतिशत कितना?", "acts": [{"t": "card", "id": "q", "x": 40, "y": 150, "w": 640, "h": 100, "fill": "soft", "text": "500 का 30%  =  ?", "s": 48, "tc": "ink", "b": 700}]}, {"key": "d1b2", "say": "पहले दस प्रतिशत निकालो — पाँच सौ का आख़िरी शून्य हटाया — पचास। तीस प्रतिशत यानी — तीन गुना। तीन गुणा पचास — एक सौ पचास।", "acts": [{"t": "w", "id": "a", "text": "10% = 50", "x": 60, "y": 360, "s": 42, "c": "ink"}, {"t": "w", "id": "b", "text": "30% = 3 × 50 = 150", "x": 60, "y": 450, "s": 42, "c": "ink"}, {"t": "box", "ref": "b", "c": "green", "sub": "150"}]}, {"key": "d1b3", "say": "अब सूत्र से भी जाँच लो। पाँच सौ गुणा तीस बटा सौ — शून्य कटे — पाँच गुणा तीस — एक सौ पचास। दोनों तरीक़ों से एक ही उत्तर।", "acts": [{"t": "w", "id": "c", "text": "500 ×", "x": 60, "y": 590, "s": 42, "c": "ink"}, {"t": "frac", "id": "f", "n": "30", "d": "100", "x": "+16", "y": 590, "s": 42, "c": "ink"}, {"t": "w", "id": "c2", "text": "= 5 × 30 = 150", "x": "+16", "y": 590, "s": 42, "c": "ink"}, {"t": "cut", "ref": "c", "sub": "00", "c": "red"}, {"t": "cut", "ref": "fd", "sub": "00", "c": "red"}, {"t": "tick", "x": 640, "y": 575, "c": "green"}]}]}, "d2a": {"depth": 2, "title": "किसी संख्या का x%", "sub": "उदाहरण · आराम से, चार कदम", "beats": [{"key": "d2a1", "say": "अब एक-एक कदम में, आराम से समझते हैं। सवाल है — दो सौ पचास का चालीस प्रतिशत।", "acts": [{"t": "card", "id": "q", "x": 40, "y": 150, "w": 640, "h": 96, "fill": "soft", "text": "250 का 40%  =  ?", "s": 46, "tc": "ink", "b": 700}]}, {"key": "d2a2", "say": "पहला कदम — प्रतिशत को सौ के भाग में लिखो। चालीस प्रतिशत, यानी — चालीस बटा सौ।", "acts": [{"t": "w", "id": "n1", "text": "①", "x": 40, "y": 330, "s": 36, "c": "red"}, {"t": "w", "id": "a", "text": "40% =", "x": 90, "y": 330, "s": 40, "c": "ink"}, {"t": "frac", "id": "f", "n": "40", "d": "100", "x": "+16", "y": 330, "s": 40, "c": "ink"}]}, {"key": "d2a3", "say": "दूसरा कदम — 'का' का मतलब होता है — गुणा। तो लिखा — दो सौ पचास, गुणा चालीस बटा सौ।", "acts": [{"t": "w", "id": "n2", "text": "②", "x": 40, "y": 430, "s": 36, "c": "red"}, {"t": "w", "id": "b", "text": "का  →  ×", "x": 90, "y": 430, "s": 38, "c": "red"}, {"t": "w", "id": "b2", "text": "250 ×", "x": 300, "y": 430, "s": 40, "c": "ink"}, {"t": "frac", "id": "g", "n": "40", "d": "100", "x": "+14", "y": 430, "s": 40, "c": "ink"}]}, {"key": "d2a4", "say": "तीसरा कदम — ऊपर का गुणा। दो सौ पचास गुणा चालीस। शून्य अलग रख दो — पच्चीस गुणा चार — सौ। अब दोनों शून्य वापस लगाओ — दस हज़ार।", "acts": [{"t": "w", "id": "n3", "text": "③", "x": 40, "y": 540, "s": 36, "c": "red"}, {"t": "w", "id": "c", "text": "25 × 4 = 100", "x": 90, "y": 540, "s": 40, "c": "ink"}, {"t": "w", "id": "c2", "text": "+ दो शून्य → 10000", "x": 90, "y": 610, "s": 38, "c": "green"}]}, {"key": "d2a5", "say": "चौथा कदम — सौ से भाग। सौ से भाग का मतलब — आख़िर के दो शून्य हटा दो। दस हज़ार से दो शून्य हटे — बचा सौ। उत्तर है — सौ।", "acts": [{"t": "w", "id": "n4", "text": "④", "x": 40, "y": 720, "s": 36, "c": "red"}, {"t": "w", "id": "d", "text": "10000 ÷ 100", "x": 90, "y": 720, "s": 40, "c": "ink"}, {"t": "cut", "ref": "d", "sub": [3, 2], "c": "red"}, {"t": "w", "id": "d2", "text": "= 100", "x": "+20", "y": 720, "s": 44, "c": "ink"}, {"t": "box", "ref": "d2", "c": "green"}]}, {"key": "d2a6", "say": "ये चार कदम याद कर लो। प्रतिशत को बटा सौ लिखो। 'का' को गुणा बनाओ। ऊपर गुणा करो। फिर सौ से भाग दो।", "acts": [{"t": "card", "id": "r", "x": 40, "y": 790, "w": 640, "h": 120, "fill": "lime", "text": null, "s": 34, "tc": "ink", "b": 700}, {"t": "p", "id": "r1", "text": "① % → ÷100   ② का → ×", "x": 70, "y": 840, "s": 32, "c": "ink", "b": 700, "a": "start"}, {"t": "p", "id": "r2", "text": "③ ऊपर गुणा   ④ ÷100 = दो शून्य हटाओ", "x": 70, "y": 890, "s": 30, "c": "ink", "b": 700, "a": "start"}]}]}, "d2b": {"depth": 2, "title": "किसी संख्या का x%", "sub": "दूसरा उदाहरण · आराम से", "beats": [{"key": "d2b1", "say": "उन्हीं चार कदमों से एक और उदाहरण। एक सौ बीस का पच्चीस प्रतिशत।", "acts": [{"t": "card", "id": "q", "x": 40, "y": 150, "w": 640, "h": 96, "fill": "soft", "text": "120 का 25%  =  ?", "s": 46, "tc": "ink", "b": 700}]}, {"key": "d2b2", "say": "पच्चीस प्रतिशत यानी — पच्चीस बटा सौ। और 'का' यानी गुणा। लिखा — एक सौ बीस, गुणा पच्चीस बटा सौ।", "acts": [{"t": "w", "id": "a", "text": "120 ×", "x": 60, "y": 340, "s": 42, "c": "ink"}, {"t": "frac", "id": "f", "n": "25", "d": "100", "x": "+16", "y": 340, "s": 42, "c": "ink"}]}, {"key": "d2b3", "say": "यहाँ एक आसान रास्ता है। पच्चीस बटा सौ को छोटा करो। ऊपर-नीचे दोनों को पच्चीस से भाग दो — ऊपर एक, नीचे चार। यानी — एक बटा चार।", "acts": [{"t": "frac", "id": "g", "n": "25", "d": "100", "x": 60, "y": 470, "s": 40, "c": "ink"}, {"t": "w", "id": "b", "text": "=", "x": "+14", "y": 470, "s": 40, "c": "ink"}, {"t": "frac", "id": "h", "n": "1", "d": "4", "x": "+14", "y": 470, "s": 40, "c": "ink"}, {"t": "w", "id": "b2", "text": "(दोनों ÷ 25)", "x": "+20", "y": 470, "s": 30, "c": "red"}]}, {"key": "d2b4", "say": "अब एक सौ बीस को चार से भाग दो — तीस। उत्तर है — तीस।", "acts": [{"t": "w", "id": "c", "text": "120 ÷ 4 = 30", "x": 60, "y": 600, "s": 44, "c": "ink"}, {"t": "box", "ref": "c", "c": "green", "sub": "30"}]}, {"key": "d2b5", "say": "मतलब — पच्चीस प्रतिशत निकालना हो, तो सीधे चार से भाग। और पचास प्रतिशत हो, तो — आधा।", "acts": [{"t": "w", "id": "k1", "text": "25%  →  ÷ 4", "x": 60, "y": 720, "s": 40, "c": "red"}, {"t": "w", "id": "k2", "text": "50%  →  आधा", "x": 60, "y": 800, "s": 40, "c": "red"}, {"t": "tick", "x": 360, "y": 705, "c": "green"}]}]}, "d3a": {"depth": 3, "title": "किसी संख्या का x%", "sub": "उँगली पकड़कर · हर अंक के साथ", "beats": [{"key": "d3a1", "say": "अब हम उँगली पकड़कर चलेंगे — एक-एक अंक के साथ। सवाल है — दो सौ चालीस का पंद्रह प्रतिशत।", "acts": [{"t": "card", "id": "q", "x": 40, "y": 150, "w": 640, "h": 96, "fill": "soft", "text": "240 का 15%  =  ?", "s": 46, "tc": "ink", "b": 700}]}, {"key": "d3a2", "say": "पंद्रह प्रतिशत यानी — पंद्रह बटा सौ। 'का' मतलब — गुणा। तो लिखा — दो सौ चालीस, गुणा पंद्रह, बटा सौ।", "acts": [{"t": "w", "id": "a", "text": "240 × 15 ÷ 100", "x": 60, "y": 320, "s": 40, "c": "ink"}]}, {"key": "d3a3", "say": "पहले दो सौ चालीस गुणा पंद्रह करेंगे। दो सौ चालीस का शून्य अभी अलग रख दो। चौबीस गुणा पंद्रह करेंगे — शून्य बाद में लगाएँगे।", "acts": [{"t": "w", "id": "a2", "text": "अभी:  24 × 15", "x": 400, "y": 410, "s": 34, "c": "red"}, {"t": "w", "id": "a3", "text": "(0 बाद में)", "x": 420, "y": 460, "s": 28, "c": "red"}, {"t": "w", "id": "x1", "text": "2", "x": 214, "y": 440, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "x0", "text": "4", "x": 250, "y": 440, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "y2", "text": "×", "x": 178, "y": 500, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "y1", "text": "1", "x": 214, "y": 500, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "y0", "text": "5", "x": 250, "y": 500, "s": 44, "c": "ink", "a": "middle"}, {"t": "line", "x1": 158, "y1": 520, "x2": 270, "y2": 520, "c": "ink"}]}, {"key": "d3a4", "say": "पहले नीचे वाले पाँच से गुणा। पाँच चौके — बीस। बीस का शून्य नीचे लिखो, और दो — हासिल — ऊपर चढ़ाओ।", "acts": [{"t": "circ", "ref": "y0", "c": "red"}, {"t": "w", "id": "r0", "text": "0", "x": 250, "y": 575, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "h1", "text": "2", "x": 214, "y": 395, "s": 28, "c": "red", "a": "middle"}]}, {"key": "d3a5", "say": "अब पाँच दूने — दस। और ऊपर का हासिल दो जोड़ो — बारह। बारह पूरा लिख दो। पहली लाइन बनी — एक सौ बीस।", "acts": [{"t": "w", "id": "r1", "text": "2", "x": 214, "y": 575, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "r2", "text": "1", "x": 178, "y": 575, "s": 44, "c": "ink", "a": "middle"}]}, {"key": "d3a6", "say": "अब दहाई वाले एक से गुणा करेंगे। ध्यान दो — ये दहाई का एक है, इसलिए इकाई की जगह पर क्रॉस लगाओ। एक चौके — चार। एक दूना — दो। दूसरी लाइन बनी — दो सौ चालीस।", "acts": [{"t": "circ", "ref": "y1", "c": "red"}, {"t": "w", "id": "s0", "text": "×", "x": 250, "y": 640, "s": 40, "c": "red", "a": "middle"}, {"t": "w", "id": "s1", "text": "4", "x": 214, "y": 640, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "s2", "text": "2", "x": 178, "y": 640, "s": 44, "c": "ink", "a": "middle"}, {"t": "line", "x1": 158, "y1": 662, "x2": 270, "y2": 662, "c": "ink"}]}, {"key": "d3a7", "say": "अब दोनों लाइनें जोड़ो। इकाई में — शून्य। दहाई में दो और चार — छह। सैकड़े में एक और दो — तीन। जवाब — तीन सौ साठ। अब अलग रखा शून्य लगाओ — तीन हज़ार छह सौ।", "acts": [{"t": "w", "id": "t0", "text": "0", "x": 250, "y": 720, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "t1", "text": "6", "x": 214, "y": 720, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "t2", "text": "3", "x": 178, "y": 720, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "u", "text": "240 × 15 = 3600", "x": 360, "y": 590, "s": 36, "c": "green"}]}, {"key": "d3a8", "say": "आख़िरी कदम — सौ से भाग। यानी आख़िर के दो शून्य हटाओ। तीन हज़ार छह सौ से दो शून्य हटे — बचा छत्तीस। उत्तर है — छत्तीस।", "acts": [{"t": "w", "id": "v", "text": "3600 ÷ 100", "x": 360, "y": 700, "s": 38, "c": "ink"}, {"t": "cut", "ref": "v", "sub": "00", "c": "red"}, {"t": "w", "id": "v2", "text": "= 36", "x": 420, "y": 790, "s": 48, "c": "ink"}, {"t": "box", "ref": "v2", "c": "green"}, {"t": "tick", "x": 600, "y": 775, "c": "green"}]}]}, "d3b": {"depth": 3, "title": "किसी संख्या का x%", "sub": "उँगली पकड़कर · दूसरा उदाहरण", "beats": [{"key": "d3b1", "say": "चलो, एक और — बिल्कुल धीरे-धीरे। अस्सी का पैंतीस प्रतिशत।", "acts": [{"t": "card", "id": "q", "x": 40, "y": 150, "w": 640, "h": 96, "fill": "soft", "text": "80 का 35%  =  ?", "s": 46, "tc": "ink", "b": 700}]}, {"key": "d3b2", "say": "लिखो — अस्सी, गुणा पैंतीस, बटा सौ। अस्सी का शून्य अलग रखो — अभी पैंतीस गुणा आठ करेंगे।", "acts": [{"t": "w", "id": "a", "text": "80 × 35 ÷ 100", "x": 60, "y": 320, "s": 40, "c": "ink"}, {"t": "w", "id": "a2", "text": "अभी:  35 × 8", "x": 400, "y": 410, "s": 34, "c": "red"}, {"t": "w", "id": "a3", "text": "(0 बाद में)", "x": 420, "y": 460, "s": 28, "c": "red"}, {"t": "w", "id": "x1", "text": "3", "x": 214, "y": 440, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "x0", "text": "5", "x": 250, "y": 440, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "y1", "text": "×", "x": 214, "y": 500, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "y0", "text": "8", "x": 250, "y": 500, "s": 44, "c": "ink", "a": "middle"}, {"t": "line", "x1": 158, "y1": 520, "x2": 270, "y2": 520, "c": "ink"}]}, {"key": "d3b3", "say": "आठ से गुणा। पहले — आठ पंजे — चालीस। चालीस का शून्य नीचे लिखो, और चार — हासिल — ऊपर चढ़ाओ।", "acts": [{"t": "hl", "ref": "x0", "c": "red"}, {"t": "circ", "ref": "y0", "c": "red"}, {"t": "w", "id": "r0", "text": "0", "x": 250, "y": 575, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "h1", "text": "4", "x": 214, "y": 395, "s": 28, "c": "red", "a": "middle"}]}, {"key": "d3b4", "say": "अब आठ तिया — चौबीस। ऊपर का हासिल चार जोड़ो — अट्ठाईस। अट्ठाईस पूरा लिखो। जवाब — दो सौ अस्सी।", "acts": [{"t": "hl", "ref": "x1", "c": "red"}, {"t": "w", "id": "r1", "text": "8", "x": 214, "y": 575, "s": 44, "c": "ink", "a": "middle"}, {"t": "w", "id": "r2", "text": "2", "x": 178, "y": 575, "s": 44, "c": "ink", "a": "middle"}]}, {"key": "d3b5", "say": "अब अलग रखा शून्य लगाओ — दो हज़ार आठ सौ। फिर सौ से भाग — दो शून्य हटे — बचा अट्ठाईस। उत्तर है — अट्ठाईस।", "acts": [{"t": "w", "id": "u", "text": "80 × 35 = 2800", "x": 360, "y": 590, "s": 36, "c": "green"}, {"t": "w", "id": "v", "text": "2800 ÷ 100", "x": 360, "y": 690, "s": 38, "c": "ink"}, {"t": "cut", "ref": "v", "sub": "00", "c": "red"}, {"t": "w", "id": "v2", "text": "= 28", "x": 420, "y": 780, "s": 48, "c": "ink"}, {"t": "box", "ref": "v2", "c": "green"}, {"t": "tick", "x": 600, "y": 765, "c": "green"}]}]}}, "practice": [{"id": "p1", "q": "200 का 10%", "ans": "20", "say": "दो सौ का दस प्रतिशत कितना होगा? नीचे उत्तर लिखो।", "sol": "दस प्रतिशत यानी — आख़िरी शून्य हटाओ। दो सौ से शून्य हटा — बीस। उत्तर — बीस।", "solacts": [{"t": "w", "id": "a", "text": "10% → आख़िरी 0 हटाओ", "x": 60, "y": 400, "s": 38, "c": "red"}, {"t": "w", "id": "b", "text": "200 → 20", "x": 60, "y": 480, "s": 44, "c": "ink"}, {"t": "box", "ref": "b", "c": "green", "sub": [6, 2]}]}, {"id": "p2", "q": "400 का 25%", "ans": "100", "say": "चार सौ का पच्चीस प्रतिशत? सोचो, फिर लिखो।", "sol": "पच्चीस प्रतिशत यानी — चार से भाग। चार सौ बटा चार — सौ। उत्तर — सौ।", "solacts": [{"t": "w", "id": "a", "text": "25% → ÷ 4", "x": 60, "y": 400, "s": 38, "c": "red"}, {"t": "w", "id": "b", "text": "400 ÷ 4 = 100", "x": 60, "y": 480, "s": 44, "c": "ink"}, {"t": "box", "ref": "b", "c": "green", "sub": "100"}]}, {"id": "p3", "q": "150 का 20%", "ans": "30", "say": "एक सौ पचास का बीस प्रतिशत कितना?", "sol": "पहले दस प्रतिशत — एक सौ पचास से शून्य हटा — पंद्रह। बीस प्रतिशत — उसका दुगना — तीस।", "solacts": [{"t": "w", "id": "a", "text": "10% = 15", "x": 60, "y": 400, "s": 42, "c": "ink"}, {"t": "w", "id": "b", "text": "20% = 2 × 15 = 30", "x": 60, "y": 480, "s": 42, "c": "ink"}, {"t": "box", "ref": "b", "c": "green", "sub": "30"}]}, {"id": "p4", "q": "30% अम्ल वाले 15 लीटर विलयन में शुद्ध अम्ल", "card": "15 लीटर विलयन · 30% अम्ल → शुद्ध अम्ल = ? लीटर", "chip": "SSC GD 2021 · असली प्रश्न", "ans": "4.5", "say": "अब एस एस सी जी डी का असली सवाल। तीस प्रतिशत अम्ल वाले पंद्रह लीटर विलयन में शुद्ध अम्ल कितने लीटर है?", "sol": "पंद्रह का तीस प्रतिशत निकालना है। पंद्रह गुणा तीस बटा सौ। पंद्रह गुणा तीन — पैंतालीस, और नीचे बचा दस। पैंतालीस बटा दस — चार दशमलव पाँच लीटर।", "solacts": [{"t": "w", "id": "a", "text": "15 ×", "x": 60, "y": 420, "s": 42, "c": "ink"}, {"t": "frac", "id": "f", "n": "30", "d": "100", "x": "+14", "y": 420, "s": 42, "c": "ink"}, {"t": "cut", "ref": "fn", "sub": "0", "c": "red"}, {"t": "cut", "ref": "fd", "sub": [2, 1], "c": "red"}, {"t": "w", "id": "b", "text": "= 45 ÷ 10 = 4.5", "x": 60, "y": 540, "s": 44, "c": "ink"}, {"t": "box", "ref": "b", "c": "green", "sub": "4.5"}]}, {"id": "p5", "q": "360 का 15%", "ans": "54", "say": "तीन सौ साठ का पंद्रह प्रतिशत? थोड़ा सोचो।", "sol": "दस प्रतिशत — छत्तीस। पाँच प्रतिशत — उसका आधा — अठारह। पंद्रह प्रतिशत — दोनों जोड़ो — चौवन।", "solacts": [{"t": "w", "id": "a", "text": "10% = 36", "x": 60, "y": 400, "s": 42, "c": "ink"}, {"t": "w", "id": "b", "text": "5% = 36 का आधा = 18", "x": 60, "y": 470, "s": 42, "c": "ink"}, {"t": "w", "id": "c", "text": "15% = 36 + 18 = 54", "x": 60, "y": 550, "s": 42, "c": "ink"}, {"t": "box", "ref": "c", "c": "green", "sub": "54"}]}, {"id": "p6", "q": "50 का 40%", "ans": "20", "say": "पचास का चालीस प्रतिशत कितना?", "sol": "पचास का दस प्रतिशत — पाँच। चालीस प्रतिशत यानी चार गुना — बीस।", "solacts": [{"t": "w", "id": "a", "text": "10% = 5", "x": 60, "y": 400, "s": 42, "c": "ink"}, {"t": "w", "id": "b", "text": "40% = 4 × 5 = 20", "x": 60, "y": 480, "s": 42, "c": "ink"}, {"t": "box", "ref": "b", "c": "green", "sub": "20"}]}]}, "durs": {"again": 3.58, "check": 15.74, "d1a1": 3.22, "d1a2": 10.73, "d1a3": 8.47, "d1a4": 13.63, "d1b1": 5.4, "d1b2": 13.39, "d1b3": 12.53, "d2a1": 7.22, "d2a2": 8.3, "d2a3": 9.29, "d2a4": 15.36, "d2a5": 17.9, "d2a6": 11.35, "d2b1": 5.81, "d2b2": 11.69, "d2b3": 13.82, "d2b4": 6.36, "d2b5": 10.56, "d3a1": 8.04, "d3a2": 12.55, "d3a3": 11.26, "d3a4": 11.69, "d3a5": 14.69, "d3a6": 18.41, "d3a7": 20.04, "d3a8": 14.04, "d3b1": 5.57, "d3b2": 9.46, "d3b3": 12.77, "d3b4": 12.6, "d3b5": 12.5, "i1": 13.06, "i2": 12.96, "master": 11.09, "next": 9.7, "pintro": 11.14, "q_p1": 4.46, "q_p2": 4.34, "q_p3": 2.45, "q_p4": 7.9, "q_p5": 4.13, "q_p6": 2.06, "right1": 4.73, "right2": 2.66, "s_p1": 10.54, "s_p2": 10.49, "s_p3": 9.82, "s_p4": 16.01, "s_p5": 12.17, "s_p6": 7.51, "wrong": 6.77, "more": 9.74, "up": 7.85}, "says": {"i1": "नमस्ते! आज हम एक ही चीज़ पक्की करेंगे — किसी संख्या का प्रतिशत निकालना। और याद रखना — जब तक आपको पूरी तरह समझ न आ जाए, हम आगे नहीं बढ़ेंगे।", "i2": "पहले एक बात याद कर लो। प्रतिशत यानी — सौ में से। बीस प्रतिशत का मतलब है — सौ में से बीस। इसे लिखते हैं — बीस बटा सौ।", "d1a1": "सवाल है — तीन सौ का बीस प्रतिशत कितना?", "d1a2": "तीन सौ, गुणा बीस बटा सौ लिखो। अब देखो — तीन सौ के दो शून्य, और नीचे सौ के दो शून्य — आपस में कट गए।", "d1a3": "बचा — तीन गुणा बीस। यानी — साठ। उत्तर है साठ।", "d1a4": "एक छोटी ट्रिक भी। दस प्रतिशत निकालना हो, तो बस आख़िरी शून्य हटा दो। तीन सौ का दस प्रतिशत — तीस। बीस प्रतिशत उसका दुगना — साठ।", "d1b1": "चलो, एक और उदाहरण से देखते हैं। पाँच सौ का तीस प्रतिशत कितना?", "d1b2": "पहले दस प्रतिशत निकालो — पाँच सौ का आख़िरी शून्य हटाया — पचास। तीस प्रतिशत यानी — तीन गुना। तीन गुणा पचास — एक सौ पचास।", "d1b3": "अब सूत्र से भी जाँच लो। पाँच सौ गुणा तीस बटा सौ — शून्य कटे — पाँच गुणा तीस — एक सौ पचास। दोनों तरीक़ों से एक ही उत्तर।", "d2a1": "अब एक-एक कदम में, आराम से समझते हैं। सवाल है — दो सौ पचास का चालीस प्रतिशत।", "d2a2": "पहला कदम — प्रतिशत को सौ के भाग में लिखो। चालीस प्रतिशत, यानी — चालीस बटा सौ।", "d2a3": "दूसरा कदम — 'का' का मतलब होता है — गुणा। तो लिखा — दो सौ पचास, गुणा चालीस बटा सौ।", "d2a4": "तीसरा कदम — ऊपर का गुणा। दो सौ पचास गुणा चालीस। शून्य अलग रख दो — पच्चीस गुणा चार — सौ। अब दोनों शून्य वापस लगाओ — दस हज़ार।", "d2a5": "चौथा कदम — सौ से भाग। सौ से भाग का मतलब — आख़िर के दो शून्य हटा दो। दस हज़ार से दो शून्य हटे — बचा सौ। उत्तर है — सौ।", "d2a6": "ये चार कदम याद कर लो। प्रतिशत को बटा सौ लिखो। 'का' को गुणा बनाओ। ऊपर गुणा करो। फिर सौ से भाग दो।", "d2b1": "उन्हीं चार कदमों से एक और उदाहरण। एक सौ बीस का पच्चीस प्रतिशत।", "d2b2": "पच्चीस प्रतिशत यानी — पच्चीस बटा सौ। और 'का' यानी गुणा। लिखा — एक सौ बीस, गुणा पच्चीस बटा सौ।", "d2b3": "यहाँ एक आसान रास्ता है। पच्चीस बटा सौ को छोटा करो। ऊपर-नीचे दोनों को पच्चीस से भाग दो — ऊपर एक, नीचे चार। यानी — एक बटा चार।", "d2b4": "अब एक सौ बीस को चार से भाग दो — तीस। उत्तर है — तीस।", "d2b5": "मतलब — पच्चीस प्रतिशत निकालना हो, तो सीधे चार से भाग। और पचास प्रतिशत हो, तो — आधा।", "d3a1": "अब हम उँगली पकड़कर चलेंगे — एक-एक अंक के साथ। सवाल है — दो सौ चालीस का पंद्रह प्रतिशत।", "d3a2": "पंद्रह प्रतिशत यानी — पंद्रह बटा सौ। 'का' मतलब — गुणा। तो लिखा — दो सौ चालीस, गुणा पंद्रह, बटा सौ।", "d3a3": "पहले दो सौ चालीस गुणा पंद्रह करेंगे। दो सौ चालीस का शून्य अभी अलग रख दो। चौबीस गुणा पंद्रह करेंगे — शून्य बाद में लगाएँगे।", "d3a4": "पहले नीचे वाले पाँच से गुणा। पाँच चौके — बीस। बीस का शून्य नीचे लिखो, और दो — हासिल — ऊपर चढ़ाओ।", "d3a5": "अब पाँच दूने — दस। और ऊपर का हासिल दो जोड़ो — बारह। बारह पूरा लिख दो। पहली लाइन बनी — एक सौ बीस।", "d3a6": "अब दहाई वाले एक से गुणा करेंगे। ध्यान दो — ये दहाई का एक है, इसलिए इकाई की जगह पर क्रॉस लगाओ। एक चौके — चार। एक दूना — दो। दूसरी लाइन बनी — दो सौ चालीस।", "d3a7": "अब दोनों लाइनें जोड़ो। इकाई में — शून्य। दहाई में दो और चार — छह। सैकड़े में एक और दो — तीन। जवाब — तीन सौ साठ। अब अलग रखा शून्य लगाओ — तीन हज़ार छह सौ।", "d3a8": "आख़िरी कदम — सौ से भाग। यानी आख़िर के दो शून्य हटाओ। तीन हज़ार छह सौ से दो शून्य हटे — बचा छत्तीस। उत्तर है — छत्तीस।", "d3b1": "चलो, एक और — बिल्कुल धीरे-धीरे। अस्सी का पैंतीस प्रतिशत।", "d3b2": "लिखो — अस्सी, गुणा पैंतीस, बटा सौ। अस्सी का शून्य अलग रखो — अभी पैंतीस गुणा आठ करेंगे।", "d3b3": "आठ से गुणा। पहले — आठ पंजे — चालीस। चालीस का शून्य नीचे लिखो, और चार — हासिल — ऊपर चढ़ाओ।", "d3b4": "अब आठ तिया — चौबीस। ऊपर का हासिल चार जोड़ो — अट्ठाईस। अट्ठाईस पूरा लिखो। जवाब — दो सौ अस्सी।", "d3b5": "अब अलग रखा शून्य लगाओ — दो हज़ार आठ सौ। फिर सौ से भाग — दो शून्य हटे — बचा अट्ठाईस। उत्तर है — अट्ठाईस।", "q_p1": "दो सौ का दस प्रतिशत कितना होगा? नीचे उत्तर लिखो।", "s_p1": "दस प्रतिशत यानी — आख़िरी शून्य हटाओ। दो सौ से शून्य हटा — बीस। उत्तर — बीस।", "q_p2": "चार सौ का पच्चीस प्रतिशत? सोचो, फिर लिखो।", "s_p2": "पच्चीस प्रतिशत यानी — चार से भाग। चार सौ बटा चार — सौ। उत्तर — सौ।", "q_p3": "एक सौ पचास का बीस प्रतिशत कितना?", "s_p3": "पहले दस प्रतिशत — एक सौ पचास से शून्य हटा — पंद्रह। बीस प्रतिशत — उसका दुगना — तीस।", "q_p4": "अब एस एस सी जी डी का असली सवाल। तीस प्रतिशत अम्ल वाले पंद्रह लीटर विलयन में शुद्ध अम्ल कितने लीटर है?", "s_p4": "पंद्रह का तीस प्रतिशत निकालना है। पंद्रह गुणा तीस बटा सौ। पंद्रह गुणा तीन — पैंतालीस, और नीचे बचा दस। पैंतालीस बटा दस — चार दशमलव पाँच लीटर।", "q_p5": "तीन सौ साठ का पंद्रह प्रतिशत? थोड़ा सोचो।", "s_p5": "दस प्रतिशत — छत्तीस। पाँच प्रतिशत — उसका आधा — अठारह। पंद्रह प्रतिशत — दोनों जोड़ो — चौवन।", "q_p6": "पचास का चालीस प्रतिशत कितना?", "s_p6": "पचास का दस प्रतिशत — पाँच। चालीस प्रतिशत यानी चार गुना — बीस।", "check": "क्या आपको समझ आया? समझ गए हो, तो हरा बटन 'समझ गया' दबाओ। अगर थोड़ा भी शक है, तो 'नहीं समझा' दबाओ। और जब चाहो, 'तेज़ पढ़ाएँ' से और तेज़ और छोटा, या 'धीरे पढ़ाएँ' से और आसान।", "pintro": "बहुत अच्छे! अब आपकी बारी। मैं सवाल दूँगा, आप उत्तर लिखोगे। लगातार दो सही होंगे — तभी हम आगे बढ़ेंगे।", "right1": "शाबाश! बिल्कुल सही। अगला सवाल।", "right2": "बहुत बढ़िया! एक और।", "wrong": "कोई बात नहीं। ग़लती से ही सीखते हैं। देखो — ये ऐसे बनता है।", "again": "चलो — एक बार और, और आराम से समझते हैं।", "master": "कमाल कर दिया! लगातार दो सही। ये कॉन्सेप्ट अब आपके दिमाग़ में बैठ गया है। आगे बढ़ें — या एक बार और अभ्यास करें?", "next": "अगले हिस्से में सीखेंगे — कोई संख्या, दूसरी की कितने प्रतिशत है। तब तक आज वाला दोहराते रहना। शाबाश!", "more": "अच्छा! अब सवाल पूछने से पहले — इसी चीज़ का एक और उदाहरण मैं हल करके दिखाता हूँ। ध्यान से देखो।", "up": "बहुत बढ़िया! तो अब थोड़ा तेज़ चलते हैं — एक नए उदाहरण के साथ। ध्यान से देखो।"}}</script>
+<script type="application/json" id="PYQ">[{"exam": "SSC GD कांस्टेबल", "year": "2019", "q": "एक बल्लेबाज ने 120 रन बनाए जिसमें 15 चौके और 2 छक्के शामिल थे। विकेटों के बीच दौड़कर उसने कितने प्रतिशत रन बनाये?", "opts": ["35%", "37.50%", "25%", "40%"], "ans": "40%"}, {"exam": "SSC GD कांस्टेबल", "year": "2021", "q": "कॉलेज के चुनाव में सचिव पद के विजयी उम्मीदवार को 69% मत प्राप्त हुए और उसने अपने प्रतिद्वंदी को 342 मतों से पराजित किया। कॉलेज में विद्यार्थियों की कुल संख्या ज्ञात करें।", "opts": ["1000", "800", "750", "900"], "ans": "900"}, {"exam": "SSC GD कांस्टेबल", "year": "2019", "q": "यदि P, Q से 40% कम है, तो Q, P से कितना प्रतिशत अधिक है?", "opts": ["40%", "33.33%", "60%", "66.66%"], "ans": "66.66%"}, {"exam": "SSC GD कांस्टेबल", "year": "2019", "q": "यदि X, Y से 80% अधिक है, तो Y, X से कितना प्रतिशत कम है?", "opts": ["61.33 %", "80 %", "33.3 %", "44.44 %"], "ans": "44.44 %"}, {"exam": "SSC GD कांस्टेबल", "year": "2019", "q": "संजय ने अपनी अर्द्धवार्षिक परीक्षा में 150 में से 75 और वार्षिक परीक्षा में 150 में से 105 अंक हासिल किए उसके अंकों में प्रतिशत वृद्धि क्या है?", "opts": ["30%", "45%", "50%", "40%"], "ans": "40%"}, {"exam": "SSC GD कांस्टेबल", "year": "2019", "q": "एक संख्या को 40% बढ़ाया जाता है तथा परिणामी संख्या को 25% घटाया जाता है। कुल कितने प्रतिशत की वृद्धि होगी?", "opts": ["5%", "4%", "10%", "6%"], "ans": "5%"}, {"exam": "RRB NTPC", "year": "2017", "q": "एक कर्मचारी के वेतन में 30% की वृद्धि की गई, जिससे उसका वेतन 910 रुपये हो गया। बढ़ोतरी होने से पहले उसका वेतन क्या था?", "opts": ["1300", "880", "700", "810"], "ans": "700"}, {"exam": "SSC GD कांस्टेबल", "year": "2021", "q": "एक परीक्षा में, विद्यार्थियों को उत्तीर्ण होने के लिए 35% अंक लाने अनिवार्य हैं। यदि सुनीता को 145 अंक मिले और वह 23 अंकों से अनुत्तीर्ण रही, तो परीक्षा का पूर्णाक कितना था?", "opts": ["168", "520", "480", "500"], "ans": "480"}, {"exam": "SSC GD कांस्टेबल", "year": "2021", "q": "यदि किसी संख्या के 40% और उसी संख्या के 30% का अंतर 70 है, तो वह संख्या ज्ञात करें।", "opts": ["800", "600", "700", "750"], "ans": "700"}, {"exam": "SSC GD कांस्टेबल", "year": "2023", "q": "बीमारी की वजह से एक व्यक्ति का भार एक महीने में 80 kg से घटकर 64 kg हो गया है। व्यक्ति के भार में प्रतिशत कमी हैः", "opts": ["24 प्रतिशत", "14 प्रतिशत", "16 प्रतिशत", "20 प्रतिशत"], "ans": "20 प्रतिशत"}, {"exam": "SSC GD कांस्टेबल", "year": "2021", "q": "एक दुकानदार के पास कुछ सेब है, जिनमें से 15% खराब हो चुके हैं । शेष बढ़िया सेबों में से 90% को बेचने के बाद उसके पास 34 बढ़िया सेब बचते हैं । उसके पास आरंभ में कितने सेब थे ?", "opts": ["450", "400", "300", "420"], "ans": "400"}, {"exam": "RRB NTPC", "year": "2017", "q": "एक व्यक्ति ऋण अदायगी के लिए प्रति महीने 8960 रूपये देता है, जो उसके मासिक वेतन का 28% है। उसके मासिक वेतन की गणना कीजिए।", "opts": ["रु. 32,000", "रु. 34,000", "रु. 28,000", "रु. 30,000"], "ans": "रु. 32,000"}]</script>
+<script src="app.js"></script>
+</body>
+</html>

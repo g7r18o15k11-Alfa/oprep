@@ -360,6 +360,9 @@ void main() {
     expect(find.text(st.s.f('ait_left', {'t': 5, 'n': 4})), findsOneWidget);
     expect(speaker.said.map((e) => e.$1), containsAll(['पहले दस प्रतिशत, यानी छत्तीस।', 'उत्तर है चौवन।']));
     expect(speaker.voices.toSet(), {'m'});
+    // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
+    await t.tap(_k('aitg_ok'));
+    await _pump(t);
     expect(_k('ait_practice'), findsOneWidget);
     expect(_k('ait_more'), findsOneWidget);
     expect(st.store.prefs.getString(AitKeys.lastQ), '360 का 15% कितना?');
@@ -395,7 +398,7 @@ void main() {
     expect(find.text('5% = 36 ÷ 2 = 18'), findsOneWidget);
     expect(_k('ait_answer'), findsOneWidget);
     expect(_k('ait_next'), findsNothing);
-    expect(find.text(st.s.t('ait_done_line')), findsOneWidget);
+    expect(find.text(st.s.t('aitg_gate_line')), findsOneWidget, reason: 'v1.2: हल के बाद गेट');
     await teardown(t);
   });
 
@@ -441,6 +444,9 @@ void main() {
       ));
     await _open(t, relay: r);
     await _ask(t, '360 का 15%?');
+    // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
+    await t.tap(_k('aitg_ok'));
+    await _pump(t);
     await t.tap(_k('ait_more'));
     await _pump(t);
     await _ask(t, '10% में शून्य क्यों हटाते हैं?');
@@ -478,6 +484,9 @@ void main() {
     final r = FakeRelay()..asks.add((200, answer(hints: false)));
     final (st, _) = await _open(t, relay: r);
     await _ask(t, '360 का 15%?');
+    // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
+    await t.tap(_k('aitg_ok'));
+    await _pump(t);
     await t.tap(_k('ait_practice'));
     await _pump(t);
     expect(_k('ait_pad'), findsOneWidget);
@@ -497,6 +506,9 @@ void main() {
     final r = FakeRelay()..asks.add((200, answer(hints: false)));
     final (st, _) = await _open(t, relay: r);
     await _ask(t, '360 का 15%?');
+    // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
+    await t.tap(_k('aitg_ok'));
+    await _pump(t);
     await t.tap(_k('ait_practice'));
     await _pump(t);
     await t.tap(_k('ait_pad_4'));
@@ -651,6 +663,9 @@ void main() {
       ));
     await _open(t, lang: 'en', relay: r);
     await _ask(t, '15% of 360?');
+    // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
+    await t.tap(_k('aitg_ok'));
+    await _pump(t);
     await t.tap(_k('ait_more'));
     await _pump(t);
     await _ask(t, 'why?');
@@ -763,6 +778,9 @@ void main() {
             expect(t.getSize(_k('ait_board')).height, greaterThan(kb > 0 ? 90 : 220));
             if (lang == 'hi' && w == 320) await _shot(t, '16_उत्तर_320${kb > 0 ? '_कीबोर्ड' : ''}');
             if (kb == 0) {
+              // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
+              await t.tap(_k('aitg_ok'));
+              await _pump(t);
               await t.tap(_k('ait_practice'));
               await _pump(t);
               expect(t.takeException(), isNull);
