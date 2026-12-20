@@ -276,6 +276,7 @@ class TogetherService extends ChangeNotifier {
 
   /// null = न्योता भेजा, सत्र शुरू; वरना l10n key
   Future<String?> start(FriendRow f, {required String topic, required String topicId, required String exam}) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'cl_not_signed';
     if (f.status != 'ok') return 'tg_need_friend';
     final (gid, e) = await _groupWith(f);
@@ -394,6 +395,7 @@ class TogetherService extends ChangeNotifier {
 
   /// न्योता स्वीकार: सत्र चालू, उसी टॉपिक पर
   Future<String?> accept(TogetherInvite i) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'cl_not_signed';
     try {
       await db.commit([

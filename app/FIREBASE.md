@@ -481,3 +481,9 @@ on app start, then only changed docs.
 Token created only after login (`firebase_messaging_auto_init_enabled=false`), removed on logout/account deletion.
 Cloud Functions in `../firebase/functions` (TypeScript, asia-south1) send the same tags, so a phone never shows the same
 event twice. **Not deployed** — needs Blaze; see `../firebase/functions/DEPLOY.md`.
+
+## आयु और 18 से कम (20 दिसं, निदेशक)
+- ऐप खुलते ही पहला प्रश्न: "क्या आप 18+ हैं?" (स्व-घोषणा, `AppState.adult`); दोनों उत्तर login तक जाते हैं, कोई रोक नहीं। जन्मतिथि भरी हो तो वही निर्णायक (`AppState.isMinor`)।
+- 13 से कम का खाता नहीं (`minAppAge = 13`); 13–17 को अभिभावक-सहमति।
+- 18 से कम: पढ़ाई, लीडरबोर्ड (प्रदर्शन दिखता है) चालू; चैट, दोस्ती, चैलेंज, साथ-पढ़ाई, ग्रुप, Coin Loot, सवाल-जवाब बंद (`CloudService.isMinor/social`, त्रुटि कुंजी `cl_minor`)।
+- सीमा: यह ताला केवल ऐप-कोड में है; छेड़ा हुआ ऐप लाँघ सकता है। सर्वर-नियम से पक्का करना और "नाबालिग केवल नाबालिग के दोस्त" के लिए सार्वजनिक `minor` फ़ील्ड + Firestore rules deploy चाहिए (निदेशक की हाँ पर)।

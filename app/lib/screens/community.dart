@@ -19,9 +19,10 @@ class CommunityTab extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final signed = st.cloud.signedIn;
+    final minor = st.cloud.isMinor; // 18 से कम: सामाजिक पट्टियाँ बंद (लीडरबोर्ड खुला)
     // v0.5.1 (निदेशक): हर विकल्प एक पतली तिरछी 3D पट्टी (GameStrip, 52dp) — रंग = काम; बिना login ताला
     Widget tile(Key key, IconData icon, Color color, String t, String b, void Function() open, {int badge = 0}) {
-      final k = signed ? color : G.faint;
+      final k = signed && !minor ? color : G.faint;
       return Padding(
         padding: const EdgeInsets.only(bottom: 9, right: 4),
         child: KeyedSubtree(
@@ -37,15 +38,15 @@ class CommunityTab extends StatelessWidget {
               child: Icon(icon, size: 20, color: Color.lerp(k, Colors.white, .35)),
             ),
             title: s.t(t),
-            sub: signed ? s.f(b, {'n': badge}) : s.t('cl_needs_login'),
+            sub: minor ? s.t('cl_minor_s') : signed ? s.f(b, {'n': badge}) : s.t('cl_needs_login'),
             trailing: badge > 0
                 ? Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: G.red),
                     child: Text('$badge', style: numStyle(12.5, color: Colors.white)),
                   )
-                : (signed ? StripGo(color: k) : const Icon(Icons.lock_outline_rounded, size: 18, color: C.yellowText)),
-            onTap: signed ? open : () => googleLogin(context),
+                : (signed && !minor ? StripGo(color: k) : const Icon(Icons.lock_outline_rounded, size: 18, color: C.yellowText)),
+            onTap: minor ? () => toast(context, s.t('cl_minor')) : signed ? open : () => googleLogin(context),
           ),
         ),
       );

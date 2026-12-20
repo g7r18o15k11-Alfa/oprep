@@ -63,7 +63,7 @@ class RoomTabState extends State<RoomTab> {
       TabHeader(title: s.t('room_title'), voiceId: 'room'),
       const SizedBox(height: 4),
       // v0.3.2: मित्र का "साथ पढ़ें" न्योता + चालू साथ-पढ़ाई ("आप 25 मि · राहुल 22 मि 🟢")
-      if (st.cloud.signedIn) ...[const TogetherInviteBanner(), const TogetherCard()],
+      if (st.cloud.social) ...[const TogetherInviteBanner(), const TogetherCard()],
       const _RewardCard(),
       const SizedBox(height: 8),
       if (r.active) _Running(room: r) else ..._setup(context),

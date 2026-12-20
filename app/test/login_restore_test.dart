@@ -231,17 +231,35 @@ void main() {
     });
   });
 
-  test('ऐप 16+ के लिए: 16 से कम आयु का login नहीं', () async {
+  test('न्यूनतम आयु 13: 13 से कम का login नहीं', () async {
     SharedPreferences.setMockInitialValues({});
     final db = MemoryDocStore();
     final st = await AppState.create(
         repo: ContentRepo(const AssetContentSource()), cloud: CloudService(store: db, auth: MemoryAuth(), requireLogin: true));
-    expect(minAppAge, 16);
-    final y = st.now.year;
-    st.profile.dob = '${y - 15}-01-01';
+    expect(minAppAge, 13);
+    st.profile.dob = '${st.now.year - 11}-01-01';
     expect(await st.cloud.signIn(), 'cl_under13');
-    st.profile.dob = '${y - 20}-01-01';
-    expect(await st.cloud.signIn(), isNull);
+  });
+
+  test('18 से कम: चैट/दोस्ती/साथ खेलना बंद, 18+ पर नहीं; लीडरबोर्ड-प्रदर्शन अछूता', () async {
+    SharedPreferences.setMockInitialValues({});
+    final st = await AppState.create(
+        repo: ContentRepo(const AssetContentSource()), cloud: CloudService(store: MemoryDocStore(), auth: MemoryAuth(), requireLogin: true));
+    expect(st.adult, isNull);
+    st.answerAdult(false);
+    expect(st.isMinor, isTrue);
+    expect(st.cloud.social, isFalse);
+    expect(await st.cloud.requestFriend('riya'), 'cl_minor');
+    expect(await st.cloud.joinByCode('ABCDEF'), 'cl_minor');
+    expect(await st.cloud.createGroup('g'), 'cl_minor');
+    expect(await st.cloud.friends(), isEmpty);
+    // DOB भरी हो तो वही निर्णायक: 20 वर्ष → वयस्क, भले "नहीं" कहा हो
+    st.profile.dob = '${st.now.year - 20}-01-01';
+    expect(st.isMinor, isFalse);
+    st.profile.dob = null;
+    st.answerAdult(true);
+    expect(st.isMinor, isFalse);
+    expect(await st.cloud.requestFriend('riya'), isNot('cl_minor'));
   });
 
   group('LoginGate (UI)', () {
@@ -259,6 +277,12 @@ void main() {
         child: MaterialApp(theme: buildTheme(), home: const LoginGate()),
       ));
       await tester.pump();
+      // पहली स्क्रीन: "क्या आप 18+ हैं?" — दोनों उत्तर आगे login पर ले जाते हैं (कोई रोक नहीं)
+      expect(find.byKey(const ValueKey('lg_age_yes')), findsOneWidget);
+      expect(find.byKey(const ValueKey('google_login')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('lg_age_no')));
+      await tester.pump();
+      expect(st.adult, isFalse);
       expect(find.byKey(const ValueKey('google_login')), findsOneWidget);
       for (final w in ['छोड़ें', 'Skip', 'बाद में', 'Later']) {
         expect(find.textContaining(w), findsNothing);
@@ -275,6 +299,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final st = await tester.runAsync(() => AppState.create(repo: ContentRepo(const AssetContentSource()), cloud: CloudService(requireLogin: true)));
       expect(st!.cloud.gateOpen, isFalse);
+      st.answerAdult(true);
       await tester.pumpWidget(AppScope(notifier: st, child: MaterialApp(theme: buildTheme(), home: const LoginGate())));
       await tester.pump();
       expect(find.byKey(const ValueKey('google_login')), findsNothing);

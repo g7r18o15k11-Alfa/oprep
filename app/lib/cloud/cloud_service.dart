@@ -113,6 +113,13 @@ class CloudService extends ChangeNotifier {
 
   bool get available => store != null && auth != null;
   bool get signedIn => status == CloudStatus.signedIn;
+
+  /// 18 से कम (AppState.isMinor): चैट, दोस्ती, साथ खेलना, ग्रुप, Coin Loot, सवाल-जवाब में भागीदारी बंद; लीडरबोर्ड पर प्रदर्शन दिखता है
+  bool get isMinor => st.isMinor;
+
+  /// समुदाय की बातचीत/दोस्ती की सुविधाएँ चालू? (login हो और 18+)
+  bool get social => signedIn && !isMinor;
+  String? get minorBlock => isMinor ? 'cl_minor' : null;
   String? get uid => auth?.uid;
   String? get email => auth?.email;
   DateTime get _now => st.now;
@@ -727,7 +734,7 @@ class CloudService extends ChangeNotifier {
   List<GroupInfo> groups = [];
 
   Future<List<GroupInfo>> loadGroups() async {
-    if (!signedIn) return const [];
+    if (!social) return const [];
     final r = await _safe(() => store!.query(Q('groups', where: [Where('members', 'array-contains', uid)], limit: 20)));
     if (r != null) groups = [for (final d in r) GroupInfo.from(d.id, d.data)];
     notifyListeners();
@@ -736,6 +743,7 @@ class CloudService extends ChangeNotifier {
 
   /// null = ठीक; वरना l10n key
   Future<String?> createGroup(String name, {String topic = ''}) async {
+    if (isMinor) return 'cl_minor';
     if (!signedIn) return 'cl_not_signed';
     final n = name.trim();
     if (n.isEmpty || n.length > 40) return 'gr_name_bad';
@@ -768,6 +776,7 @@ class CloudService extends ChangeNotifier {
   }
 
   Future<String?> joinByCode(String raw) async {
+    if (isMinor) return 'cl_minor';
     if (!signedIn) return 'cl_not_signed';
     final code = raw.trim().toUpperCase();
     if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(code)) return 'gr_code_bad';
@@ -789,6 +798,7 @@ class CloudService extends ChangeNotifier {
 
   /// मेज़बान: username से जोड़ें
   Future<String?> inviteByUsername(GroupInfo g, String name) async {
+    if (isMinor) return 'cl_minor';
     final u = name.trim().toLowerCase();
     final r = await _safe(() async {
       final m = await store!.get(_p('usernames', u));
@@ -884,6 +894,7 @@ class CloudService extends ChangeNotifier {
 
   /// null = भेजा; वरना l10n key। v0.3.8: कोई इंतज़ार-सीमा नहीं — बहुत जल्दी भेजे संदेश कतार में (1 s की छिपी दूरी, नियम)।
   Future<String?> send(GroupInfo g, String raw) async {
+    if (isMinor) return 'cl_minor';
     final m = maskMessage(raw);
     if (m.text.isEmpty) return 'ch_empty';
     if (m.text.length > 300) return 'ch_long';
@@ -934,7 +945,7 @@ class CloudService extends ChangeNotifier {
   // ------------------------------------------------------------ मित्र (दोनों की हाँ)
 
   Future<List<FriendRow>> friends() async {
-    if (!signedIn) return const [];
+    if (!social) return const [];
     final r = await _safe(() => store!.query(Q(_p('friends', uid!, 'list'), limit: 100)));
     return [for (final d in r ?? const <Doc>[]) friendRowOf(d)];
   }
@@ -944,6 +955,7 @@ class CloudService extends ChangeNotifier {
 
   /// [withChallenge]: v0.3.3 — ग़ैर-मित्र को चुनौती = निवेदन पर `ch: true` (दूसरी तरफ़ "दोस्ती + चुनौती" दिखे)
   Future<String?> requestFriend(String name, {bool withChallenge = false}) async {
+    if (isMinor) return 'cl_minor';
     final u = name.trim().toLowerCase();
     if (u == username) return 'fr_self';
     final r = await _safe(() async {
@@ -960,6 +972,7 @@ class CloudService extends ChangeNotifier {
   }
 
   Future<bool> acceptFriend(FriendRow f) async =>
+      !isMinor &&
       (await _safe(() async {
         await store!.commit([
           WriteOp.update(_p('friends', uid!, 'list', f.uid), {'status': 'ok', 'username': f.username, 'at': const ServerTime()}),

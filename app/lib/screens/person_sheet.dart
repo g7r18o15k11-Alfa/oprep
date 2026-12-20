@@ -179,6 +179,14 @@ class PersonSheetState extends State<PersonSheet> {
     final f = d.friend;
     final p = d.profile;
     final out = <Widget>[];
+    // 18 से कम: केवल तुलना (लीडरबोर्ड प्रदर्शन) + पढ़ाई; दोस्ती/चैलेंज/ग्रुप/Coin Loot बटन नहीं
+    if (st.cloud.isMinor) {
+      final c = _compare(st, d);
+      if (c != null) out.add(Text(c, key: const ValueKey('ps_compare'), style: ts(15.5, w: FontWeight.w800, c: C.gold, h: 1.35)));
+      out.add(const SizedBox(height: 8));
+      out.add(Text(s.t('cl_minor'), key: const ValueKey('ps_minor'), style: tiny));
+      return out;
+    }
     // मित्र हों तो "अभी पढ़ रहा है: इतिहास" / "आज 1 घं 20 मि पढ़ा"
     if (d.mutual) {
       final (dot, line) = friendLine(st, f!, d.status);

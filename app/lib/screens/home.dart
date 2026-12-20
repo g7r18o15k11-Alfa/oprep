@@ -73,7 +73,7 @@ class _TodayTabState extends State<TodayTab> {
         const HomeHeader(),
         const MovedHint(),
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
-        if (st.cloud.signedIn) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
+        if (st.cloud.social) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
         const StudyTodayBox(),
         TodayMission(exam: exam, items: items, available: _usable(st, exam), fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null),
       ],

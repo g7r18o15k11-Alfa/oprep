@@ -205,6 +205,7 @@ class AppState extends ChangeNotifier {
         if (readDim > 0) 'rdim': readDim,
         if (noteSource != 'alfa') 'nsrc': noteSource,
         if (streakCelebrated > 0) 'sc': streakCelebrated,
+        if (adult != null) 'a18': adult,
         'profile': profile.toJson(),
       };
 
@@ -317,6 +318,20 @@ class AppState extends ChangeNotifier {
 
   /// लगातार दिनों का कौन-सा पड़ाव मनाया जा चुका (3/7/14/30/50/100)
   int streakCelebrated = 0;
+
+  /// "क्या आप 18+ हैं?" का उत्तर (LoginGate की पहली स्क्रीन; स्व-घोषणा): true/false, null = अभी पूछा नहीं। खाते के साथ बहाल होता है
+  bool? adult;
+  void answerAdult(bool yes) {
+    adult = yes;
+    save();
+  }
+
+  /// 18 से कम? जन्मतिथि भरी हो तो वही (वही पक्की); वरना ऊपर का उत्तर ("नहीं" = कम)। 18 से कम पर समुदाय की बातचीत/दोस्ती बंद
+  /// (लीडरबोर्ड पर प्रदर्शन दिखता है) — निदेशक, 20 दिसं।
+  bool get isMinor {
+    final a = profile.ageOn(now);
+    return a != null ? a < 18 : adult == false;
+  }
   void markStreakCelebrated(int days) {
     streakCelebrated = days;
     save();
@@ -526,6 +541,7 @@ class AppState extends ChangeNotifier {
     readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
     noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
     streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;
+    adult = j['a18'] as bool?;
     final pj = j['profile'];
     if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
   }

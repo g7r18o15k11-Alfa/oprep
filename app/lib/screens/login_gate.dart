@@ -58,7 +58,10 @@ class LoginGateState extends State<LoginGate> {
     final s = st.s;
     final c = st.cloud;
     final Widget body;
-    if (!c.available) {
+    if (st.adult == null) {
+      // पहली स्क्रीन: "क्या आप 18+ हैं?" (स्व-घोषणा) — दोनों उत्तर आगे login पर जाते हैं; "नहीं" पर चैट/दोस्ती बंद (AppState.isMinor)
+      body = _AgeView(onYes: () => st.answerAdult(true), onNo: () => st.answerAdult(false));
+    } else if (!c.available) {
       body = _Msg(icon: Icons.cloud_off_rounded, text: s.t('lg_unavailable'));
     } else if (c.restoring || _resolving) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
@@ -103,6 +106,35 @@ class LoginGateState extends State<LoginGate> {
         ]),
       ),
     );
+  }
+}
+
+class _AgeView extends StatelessWidget {
+  const _AgeView({required this.onYes, required this.onNo});
+  final VoidCallback onYes, onNo;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Center(
+        child: Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(color: C.lime, borderRadius: BorderRadius.circular(20)),
+          alignment: Alignment.center,
+          child: const Text('OP', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 30, fontWeight: FontWeight.w700, color: C.bg, decoration: TextDecoration.none)),
+        ),
+      ),
+      const SizedBox(height: 16),
+      Text(s.t('lg_age_q'), textAlign: TextAlign.center, style: h1),
+      const SizedBox(height: 8),
+      Text(s.t('lg_age_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45)),
+      const SizedBox(height: 18),
+      PrimaryButton(key: const ValueKey('lg_age_yes'), label: s.t('lg_age_yes'), icon: Icons.check_rounded, onPressed: onYes),
+      const SizedBox(height: 10),
+      PrimaryButton(key: const ValueKey('lg_age_no'), label: s.t('lg_age_no'), outline: true, onPressed: onNo),
+    ]);
   }
 }
 
