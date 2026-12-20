@@ -586,7 +586,7 @@ class StageMap extends StatelessWidget {
                             height: 44,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                              shape: BoxShape.circle, // oval-ok: पड़ाव-क्रमांक का गोला
                               color: tp.starsAt(i) > 0 ? AC.green.withValues(alpha: 0.22) : (i == selected ? course.accent.withValues(alpha: 0.22) : AC.card2),
                               border: Border.all(
                                 color: i == selected ? course.accent : (tp.starsAt(i) > 0 ? AC.green : AC.line),

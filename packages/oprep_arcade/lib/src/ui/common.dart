@@ -150,9 +150,9 @@ class RoundIcon extends StatelessWidget {
     label: label,
     child: Material(
       color: bg,
-      shape: const CircleBorder(),
+      shape: const SlantBorder(slant: 8),
       child: InkWell(
-        customBorder: const CircleBorder(),
+        customBorder: const SlantBorder(slant: 8),
         onTap: onTap,
         child: SizedBox(width: 46, height: 46, child: Icon(icon, color: color, size: 22)),
       ),

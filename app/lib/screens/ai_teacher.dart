@@ -1123,7 +1123,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               height: 22,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                shape: BoxShape.circle, // oval-ok: सूची-क्रमांक का गोला (बटन नहीं)
                 border: Border.all(color: G.text, width: 1.3),
               ),
               child: Text(

@@ -1059,7 +1059,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final on = cur == code;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(color: on ? AC.gold : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        decoration: ShapeDecoration(color: on ? AC.gold : Colors.transparent, shape: const SlantBorder(slant: 5)),
         child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF1A1205) : AC.text, height: 1.1)),
       );
     }
@@ -1074,10 +1074,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         child: Container(
           constraints: const BoxConstraints(minHeight: 34),
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: const Color(0xFF1A2130),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AC.gold.withValues(alpha: 0.8), width: 1.3),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.8), width: 1.3)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
         ),
@@ -1099,10 +1098,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         child: Container(
           constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: c.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: c.withValues(alpha: 0.7)),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: c.withValues(alpha: 0.7))),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1542,7 +1540,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  shape: BoxShape.circle, // oval-ok: क्रमांक-गोला
                   color: c.withValues(alpha: 0.2),
                   border: Border.all(color: c, width: 1.5),
                 ),
@@ -1678,7 +1676,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xFF233054),
-          borderRadius: BorderRadius.circular(32),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: _phase == _Phase.right ? AC.green : (_phase == _Phase.wrong ? AC.red : cfg.accent), width: 2.5),
           boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
         ),

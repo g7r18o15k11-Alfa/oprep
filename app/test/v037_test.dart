@@ -122,7 +122,8 @@ void main() {
           final st = await seeded(t, lang: lang);
           st.room.endedRed = true;
           await pumpTab(t, st, const RoomTab());
-          expect(find.text(st.s.t('room_title')), findsOneWidget);
+          // शीर्षक अब HomeShell के साझा PageTitle में (पन्ना अपना शीर्षक नहीं दिखाता) — वही नाम
+          expect(st.s.t('plb_t_room'), st.s.t('room_title'));
           expect(st.s.t('room_title'), lang == 'hi' ? 'सेल्फ़ स्टडी रूम' : 'Self Study Room');
           expect(st.s.t('tab_room'), st.s.t('room_title'));
           expect(find.byKey(const ValueKey('room_red_ended')), findsOneWidget);

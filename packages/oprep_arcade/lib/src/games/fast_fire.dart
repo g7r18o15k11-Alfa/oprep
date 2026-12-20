@@ -139,7 +139,8 @@ class _FastFireHomeState extends State<FastFireHome> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: ChoiceChip(
+                    child: ChoiceChip( // oval-ok: आकार नीचे shape: से तिरछा
+                      shape: const SlantBorder(slant: 7),
                       selected: _pad == pad,
                       onSelected: (_) => setState(() => _pad = pad),
                       showCheckmark: false,

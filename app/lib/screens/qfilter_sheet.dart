@@ -93,7 +93,7 @@ Future<void> showMistakesEmpty(BuildContext context) {
             child: Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(G.green, .25), border: Border.all(color: G.green, width: 1.5)),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(G.green, .25), border: Border.all(color: G.green, width: 1.5)), // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
               child: const Icon(Icons.verified_rounded, color: G.green, size: 36),
             ),
           ),

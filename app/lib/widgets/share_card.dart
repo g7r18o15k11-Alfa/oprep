@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 import '../core/l10n.dart';
 import '../screens/friends.dart' show friendAvatar;
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 enum ShareKind { gameWin, levelUp, badge, streak, rank }
 
@@ -88,7 +89,7 @@ class ShareCard extends StatelessWidget {
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: c.withValues(alpha: .8)), color: c.withValues(alpha: .14)),
+                  decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: c.withValues(alpha: .8))), color: c.withValues(alpha: .14)),
                   child: Text(ach.head(s), style: ts(12.5, w: FontWeight.w800, c: c)),
                 ),
               ]),
@@ -97,7 +98,7 @@ class ShareCard extends StatelessWidget {
                 child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
                   Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [BoxShadow(color: c.withValues(alpha: .5), blurRadius: 28)]),
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [BoxShadow(color: c.withValues(alpha: .5), blurRadius: 28)]), // oval-ok: गोल अवतार (शेयर-चित्र)
                     child: friendAvatar(level, equipped, story ? 120 : 100),
                   ),
                   Positioned(
@@ -105,7 +106,7 @@ class ShareCard extends StatelessWidget {
                     bottom: -6,
                     child: Container(
                       padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0E14), border: Border.all(color: c, width: 2)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0E14), border: Border.all(color: c, width: 2)), // oval-ok: गोल अवतार (शेयर-चित्र)
                       child: Icon(ach.icon, color: c, size: 26),
                     ),
                   ),

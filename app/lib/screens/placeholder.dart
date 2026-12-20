@@ -19,7 +19,7 @@ class ComingSoonScreen extends StatelessWidget {
           child: Container(
             width: 120,
             height: 120,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: C.limeDark, border: Border.all(color: C.lime, width: 2)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: C.limeDark, border: Border.all(color: C.lime, width: 2)), // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
             child: Icon(icon, size: 56, color: C.lime),
           ),
         ),

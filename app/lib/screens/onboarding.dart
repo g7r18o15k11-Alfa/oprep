@@ -299,7 +299,7 @@ class _LangCard extends StatelessWidget {
               height: 56,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
-                shape: BoxShape.circle,
+                shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
                 gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.goldLight, C.gold, C.goldDeep]),
               ),
               child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
@@ -959,8 +959,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         Row(children: [
           Container(
             padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 2)),
-            child: ClipOval(child: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 2)), // oval-ok: गोल अवतार
+            child: ClipOval(child: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)), // oval-ok: गोल अवतार
           ),
           const SizedBox(width: 14),
           Expanded(

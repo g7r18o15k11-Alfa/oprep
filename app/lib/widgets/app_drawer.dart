@@ -400,7 +400,7 @@ class _Item extends StatelessWidget {
                       margin: const EdgeInsets.only(left: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: G.red, borderRadius: BorderRadius.circular(999)),
+                      decoration: const ShapeDecoration(color: G.red, shape: SlantBorder(slant: 5)),
                       child: Text(badge!, style: ts(11, w: FontWeight.w800, c: Colors.white, h: 1.1)),
                     ),
                 ]),
@@ -627,7 +627,7 @@ class _Strip extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle)),
+                          Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle /* oval-ok: REC-बिंदु */)),
                           const SizedBox(width: 3),
                           Text(tag!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
                         ]),

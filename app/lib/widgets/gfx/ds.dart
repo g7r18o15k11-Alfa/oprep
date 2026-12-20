@@ -134,10 +134,9 @@ class ExamBadge extends StatelessWidget {
     final badge = Container(
       constraints: BoxConstraints(minHeight: h),
       padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: long ? 3 : 0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF13213D), Color(0xFF1D2F55)]),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: C.goldDeep, width: 1.3),
+      decoration: const ShapeDecoration(
+        gradient: LinearGradient(colors: [Color(0xFF13213D), Color(0xFF1D2F55)]),
+        shape: SlantBorder(slant: 9, side: BorderSide(color: C.goldDeep, width: 1.3)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.shield_rounded, color: C.gold, size: compact ? 16 : 20),
@@ -162,7 +161,7 @@ class ExamBadge extends StatelessWidget {
       button: true,
       label: label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        customBorder: const SlantBorder(slant: 9),
         onTap: onTap,
         child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Align(widthFactor: 1, alignment: Alignment.centerLeft, child: badge)),
       ),
@@ -370,7 +369,7 @@ class ChipX extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (selected) ...[Icon(Icons.check_rounded, size: 16, color: color), const SizedBox(width: 4)],
         if (dot && !selected) ...[
-          Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle /* oval-ok: सूचक-बिंदु */)),
           const SizedBox(width: 6),
         ],
         if (icon != null && !selected) ...[Icon(icon, size: 15, color: C.muted), const SizedBox(width: 5)],
@@ -659,7 +658,7 @@ class MissionLine extends StatelessWidget {
                       height: 32,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: next ? color : C.tint(color, .2), borderRadius: BorderRadius.circular(999)),
+                      decoration: ShapeDecoration(color: next ? color : C.tint(color, .2), shape: const SlantBorder(slant: 7)),
                       child: Text(action, style: ts(13.5, w: FontWeight.w800, c: next ? C.bg : color, h: 1.1)),
                     ),
                   ],
@@ -872,7 +871,7 @@ class FeatureCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: C.tint(color, .22), borderRadius: BorderRadius.circular(999), border: Border.all(color: color.withValues(alpha: .5))),
+                    decoration: ShapeDecoration(color: C.tint(color, .22), shape: SlantBorder(slant: 5, side: BorderSide(color: color.withValues(alpha: .5)))),
                     child: Text(badge!, style: ts(12, w: FontWeight.w800, c: color, h: 1.3)),
                   ),
                 ],

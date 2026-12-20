@@ -99,7 +99,7 @@ class HBars extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.circular(99), // oval-ok: ग्राफ़/प्रगति-पट्टी (बटन नहीं)
                 child: LinearProgressIndicator(
                   value: (value / math.max(max, 1)).clamp(0, 1).toDouble(),
                   minHeight: 10,

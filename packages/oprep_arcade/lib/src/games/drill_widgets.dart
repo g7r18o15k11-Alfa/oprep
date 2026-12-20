@@ -297,7 +297,7 @@ class _Card extends StatelessWidget {
             width: 24,
             height: 24,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle), // oval-ok: क्रमांक-गोला
             child: Text(
               label,
               maxLines: 1,

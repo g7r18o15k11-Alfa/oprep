@@ -143,7 +143,7 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: ShapeDecoration(color: bg, shape: const SlantBorder(slant: 5)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
         Flexible(child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color, height: 1.3))),
@@ -234,7 +234,7 @@ class Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = value.clamp(0, 1).toDouble();
     return ClipRRect(
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी (बटन नहीं)
       child: LinearProgressIndicator(value: v, minHeight: height, backgroundColor: C.line, color: color ?? ProgressHue.at(v)),
     );
   }
@@ -273,7 +273,7 @@ class CoinChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final chip = Container(
       padding: EdgeInsets.symmetric(horizontal: big ? 12 : 10, vertical: big ? 7 : 5),
-      decoration: BoxDecoration(color: const Color(0xFF2A2210), borderRadius: BorderRadius.circular(999), border: Border.all(color: C.goldDeep)),
+      decoration: const ShapeDecoration(color: Color(0xFF2A2210), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.toll_rounded, color: C.gold, size: big ? 20 : 16),
         const SizedBox(width: 4),
@@ -285,7 +285,7 @@ class CoinChip extends StatelessWidget {
       button: true,
       label: AppScope.of(context).s.t('coin_hub_title'),
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        customBorder: const SlantBorder(slant: 7),
         onTap: () => openHub!(context),
         child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: chip)),
       ),
@@ -301,7 +301,7 @@ class StatusDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: color, boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 6)]),
+        decoration: BoxDecoration(shape: BoxShape.circle /* oval-ok: स्थिति-बिंदु */, color: color, boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 6)]),
       );
 }
 

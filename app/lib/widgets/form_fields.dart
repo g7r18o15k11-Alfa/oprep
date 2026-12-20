@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 /// एक सवाल: लेबल (+ वैकल्पिक) · खाना · क्यों पूछा (तह) · ग़लती
 class FieldBlock extends StatefulWidget {
@@ -38,7 +39,7 @@ class _FieldBlockState extends State<FieldBlock> {
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: C.fieldLine)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 5, side: BorderSide(color: C.fieldLine))),
               child: Text(s.t('optional_short'), style: ts(12.5, c: C.muted, w: FontWeight.w700)),
             ),
           ],

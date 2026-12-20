@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 /// OPrep के रंग — गहरा पृष्ठभूमि + नींबू-हरा "OP" रंग (v0.1 वाली थीम, निदेशक को पसंद)।
 class C {
@@ -114,6 +115,15 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Color(0x99FFB300))),
       contentTextStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: C.text),
     ),
+    // निदेशक (दूसरा फ़ीडबैक भाग 2, "स्थायी नियम" 2): पूरे ऐप में कोई ओवल/पिल बटन या chip नहीं — Material के हर बटन और
+    // chip का default आकार (M3 में StadiumBorder) यहीं से तिरछे किनारे वाला आयत
+    filledButtonTheme: const FilledButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 8)))),
+    elevatedButtonTheme: const ElevatedButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 8)))),
+    outlinedButtonTheme: const OutlinedButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 8)))),
+    textButtonTheme: const TextButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 6)))),
+    segmentedButtonTheme: const SegmentedButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 6)))),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: SlantBorder(slant: 10)),
+    chipTheme: const ChipThemeData(shape: SlantBorder(slant: 7)),
     dialogTheme: const DialogThemeData(backgroundColor: C.card),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.card),
     dividerTheme: const DividerThemeData(color: C.line, thickness: 1),

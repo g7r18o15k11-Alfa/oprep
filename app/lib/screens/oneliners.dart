@@ -380,7 +380,7 @@ class _SizeChip extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 30, minWidth: 34),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: BoxDecoration(color: on ? G.oneLiner : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+            decoration: ShapeDecoration(color: on ? G.oneLiner : Colors.transparent, shape: const SlantBorder(slant: 5)),
             child: Text('$n', style: numStyle(13, color: on ? Colors.white : C.muted)),
           ),
         ),
@@ -389,10 +389,9 @@ class _SizeChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: const Color(0xFF1A2130),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: G.oneLiner.withValues(alpha: .7)),
+        shape: SlantBorder(slant: 7, side: BorderSide(color: G.oneLiner.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
     );
@@ -409,7 +408,7 @@ class OlLangChip extends StatelessWidget {
       final on = st.lang == code;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(color: on ? G.gold2 : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        decoration: ShapeDecoration(color: on ? G.gold2 : Colors.transparent, shape: const SlantBorder(slant: 5)),
         child: Text(label, style: ts(12.5, w: FontWeight.w800, c: on ? G.onGold : C.text)),
       );
     }
@@ -426,10 +425,9 @@ class OlLangChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Container(
             padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: const Color(0xFF1A2130),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: G.gold2.withValues(alpha: .8), width: 1.2),
+              shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
           ),
@@ -544,7 +542,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
                         margin: const EdgeInsets.only(top: 12, right: 10),
                         width: 7,
                         height: 7,
-                        decoration: const BoxDecoration(color: C.ol, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(color: C.ol, shape: BoxShape.circle), // oval-ok: सूचक-बिंदु
                       ),
                       Expanded(
                         child: Padding(

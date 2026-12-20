@@ -56,7 +56,7 @@ class _FriendPhotoOrState extends State<FriendPhotoOr> {
           builder: (context, snap) {
             final b = snap.data;
             if (b == null) return widget.fallback;
-            return ClipOval(child: Image.memory(b, width: widget.size, height: widget.size, fit: BoxFit.cover, gaplessPlayback: true));
+            return ClipOval(child: Image.memory(b, width: widget.size, height: widget.size, fit: BoxFit.cover, gaplessPlayback: true)); // oval-ok: गोल अवतार-फ़ोटो
           },
         );
       },
@@ -104,7 +104,7 @@ class _MyPhotoBoxState extends State<MyPhotoBox> {
           key: const ValueKey('my_photo_box'),
           tone: C.ol,
           child: Row(children: [
-            ClipOval(child: MyPhotoOr(size: 52, fallback: widget.fallback)),
+            ClipOval(child: MyPhotoOr(size: 52, fallback: widget.fallback)), // oval-ok: गोल अवतार-फ़ोटो
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

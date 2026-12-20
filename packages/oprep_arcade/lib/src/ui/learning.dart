@@ -988,7 +988,7 @@ class LevelResultView extends StatelessWidget {
                   width: 96,
                   height: 96,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    shape: BoxShape.circle, // oval-ok: सजावटी परिणाम-गोला (बटन नहीं)
                     color: (passed || practice ? AC.lime : AC.orange).withValues(alpha: 0.15),
                     border: Border.all(color: passed || practice ? AC.lime : AC.orange, width: 3),
                   ),

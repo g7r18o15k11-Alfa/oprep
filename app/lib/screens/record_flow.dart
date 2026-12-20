@@ -19,6 +19,7 @@ import '../widgets/common.dart';
 import '../widgets/rec_visuals.dart';
 import '../widgets/record_layer.dart' show FaceCam;
 import '../widgets/share_card.dart' show shareFiles;
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 // ============================================================ सहेजी हुई पसंद + popup-गिनती
 
@@ -185,7 +186,7 @@ class _PulseCamState extends State<_PulseCam> with SingleTickerProviderStateMixi
         builder: (c, child) => Container(
           padding: EdgeInsets.all(widget.size * .22),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            shape: BoxShape.circle, // oval-ok: स्पंदित कैमरा-चिह्न (बटन नहीं)
             color: _PulseCam.color.withValues(alpha: .14),
             boxShadow: [BoxShadow(color: _PulseCam.color.withValues(alpha: .15 + .35 * _a.value), blurRadius: 6 + 12 * _a.value, spreadRadius: 1 + 2 * _a.value)],
           ),
@@ -219,16 +220,15 @@ class RecordStartButton extends StatelessWidget {
               message: s.t(armed ? 'rec_armed' : 'rec_btn'),
               child: InkWell(
                 key: const ValueKey('rec_start_btn'),
-                borderRadius: BorderRadius.circular(999),
+                customBorder: const SlantBorder(slant: 7),
                 onTap: () => armRecording(context, info: info),
                 child: armed
                     ? Container(
                         constraints: const BoxConstraints(minHeight: 40),
                         padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(999),
-                          color: const Color(0xFFB91C1C),
-                          border: Border.all(color: const Color(0xFFFFD2D2), width: 1.2),
+                        decoration: const ShapeDecoration(
+                          color: Color(0xFFB91C1C),
+                          shape: SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFFD2D2), width: 1.2)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.fiber_manual_record_rounded, color: Colors.white, size: 16),
@@ -243,10 +243,9 @@ class RecordStartButton extends StatelessWidget {
                           child: Container(
                             width: 38,
                             height: 38,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0x1AFFFFFF),
-                              border: Border.all(color: C.line, width: 1.2),
+                            decoration: const ShapeDecoration(
+                              color: Color(0x1AFFFFFF),
+                              shape: SlantBorder(slant: 7, side: BorderSide(color: C.line, width: 1.2)),
                             ),
                             child: const Icon(Icons.videocam_outlined, color: C.muted, size: 21),
                           ),
@@ -795,7 +794,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
                   Center(
                     child: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(color: Color(0xAA000000), shape: BoxShape.circle),
+                      decoration: const BoxDecoration(color: Color(0xAA000000), shape: BoxShape.circle), // oval-ok: वीडियो-थंबनेल पर ▶ चिह्न (पूरा कार्ड बटन है)
                       child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
                     ),
                   ),

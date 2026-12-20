@@ -473,7 +473,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           if (paused) Center(child: PTag(s.t('paused'), fg: PC.yellowText, bg: PC.yellowBg)),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी
             child: LinearProgressIndicator(value: t.progress, minHeight: 10, backgroundColor: PC.line, color: PC.lime),
           ),
           const SizedBox(height: 12),
