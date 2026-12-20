@@ -17,7 +17,9 @@ import '../widgets/player/player.dart';
 import '../cloud/cloud_service.dart';
 import '../cloud/doc_store.dart';
 import '../cloud/sync_logic.dart';
+import '../cloud/photo_service.dart';
 import '../cloud/together_service.dart';
+import '../core/profile_look.dart';
 import '../core/app_state.dart';
 import '../widgets/common.dart';
 import '../widgets/photo_avatar.dart';
@@ -26,6 +28,8 @@ import 'challenges.dart';
 import 'coinloot.dart' show CreateLootScreen;
 import 'report_block.dart' show showBlockOrReport;
 import 'friends.dart';
+import 'my_profile.dart' show MyLookChips, lookBanner;
+import 'onboarding.dart' show ProfileEditScreen;
 import 'shell.dart';
 
 /// सार्वजनिक प्रोफ़ाइल (users/{uid}) — सिर्फ़ ये खाने पढ़े जाते हैं
@@ -176,13 +180,26 @@ class PersonSheetState extends State<PersonSheet> {
   }
 
   List<Widget> _mine(BuildContext context, PersonData d) {
-    final s = AppScope.read(context).s;
+    final st = AppScope.read(context);
+    final s = st.s;
     return [
-      // v0.3.7 दोस्तों वाली फ़ोटो (सिर्फ़ आपसी दोस्तों को)
-      MyPhotoBox(fallback: friendAvatar(d.profile.level, d.profile.equipped, 48)),
-      const SizedBox(height: 8),
+      // खंड G: अपनी फ़ोटो/सज्जा MY PROFILE में — केवल इसी फ़ोन पर (दूसरों को यह पन्ना कार्टून-अवतार और रैंक-रंग में दिखता है)
       _InfoStrip(key: const ValueKey('ps_me'), color: G.green, icon: Icons.verified_user_rounded, text: s.t('ps_this_is_you')),
+      const SizedBox(height: 6),
+      _InfoStrip(key: const ValueKey('ps_photo_local'), color: G.cyan, icon: Icons.lock_rounded, text: s.t('gp_ph_local_s')),
       const SizedBox(height: 8),
+      GameBtn(
+        key: const ValueKey('ps_edit_profile'),
+        label: s.t('gp_edit_btn'),
+        kind: GameBtnKind.gold,
+        icon: Icons.brush_rounded,
+        onTap: () => Navigator.push(context, page(const ProfileEditScreen())),
+      ),
+      // पुरानी (v0.3.7) दोस्तों वाली upload हो तो उसे हटाने का रास्ता यहीं
+      if (st.cloud.signedIn && PhotoService.of(st.cloud).mine != null) ...[
+        const SizedBox(height: 6),
+        MyPhotoBox(fallback: friendAvatar(d.profile.level, d.profile.equipped, 48)),
+      ],
       GameBtn(label: s.t('ps_my_progress'), kind: GameBtnKind.accent, color: C.mock, icon: Icons.insights_rounded, onTap: () {
         Navigator.of(context).popUntil((r) => r.isFirst);
         HomeShell.goTab(navigatorKey.currentContext ?? context, 4);
@@ -403,6 +420,11 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
+    if (d.profile.uid != st.cloud.uid) return _build(context, st);
+    return ListenableBuilder(listenable: ProfileLook.of(st), builder: (context, _) => _build(context, st));
+  }
+
+  Widget _build(BuildContext context, AppState st) {
     final s = st.s;
     final p = d.profile;
     final rc = profileColors(d);
@@ -412,12 +434,16 @@ class _Header extends StatelessWidget {
     final place = [p.district, p.state].where((x) => x.isNotEmpty).join(', ');
     final exams = [for (final e in p.exams.take(2)) st.examName(e)].join(' · ');
     const shape = SlantBorder(slant: 14);
+    // अपना पन्ना: MY PROFILE की बैनर-थीम (इसी फ़ोन की सज्जा); दूसरों का: रैंक-रंग
+    final look = isMe ? ProfileLook.of(st) : null;
     final strip = Container(
       key: const ValueKey('ps_name_strip'),
       padding: const EdgeInsets.fromLTRB(14, 10, 18, 10),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Color(0xFF10142A)], stops: const [0, .55, 1]),
+        gradient: look != null && look.selected(LookGroup.banner) != LookCatalog.banners.first.id
+            ? lookBanner(look)
+            : LinearGradient(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Color(0xFF10142A)], stops: const [0, .55, 1]),
         shadows: [BoxShadow(color: rc[1].withValues(alpha: .45), blurRadius: 18, spreadRadius: -4), BoxShadow(color: G.deep(rc[2], .2), offset: const Offset(0, 3))],
       ),
       child: Row(children: [
@@ -431,6 +457,7 @@ class _Header extends StatelessWidget {
         Positioned(left: 14, right: 14, top: 0, child: Container(height: 2, color: rc[0].withValues(alpha: .9))),
         Positioned(left: 0, right: 14, bottom: 0, child: Container(height: 2, color: rc[1])),
       ]),
+      if (isMe) const Padding(padding: EdgeInsets.only(top: 8), child: MyLookChips()),
       const SizedBox(height: 10),
       Row(children: [
         if (d.weekCoins != null) Expanded(child: _Stat(key: const ValueKey('ps_stat_week'), value: '${d.weekCoins}', label: s.t('ps_week_coins'), color: G.gold2, coin: true, offset: 0)),

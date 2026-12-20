@@ -39,6 +39,8 @@ class Store {
     'oprep_papergen_v1',
     // अधूरे MCQ (फ़ोन-जाँच 3, खंड B): "आप प्रश्न 5 तक कर चुके हैं…"
     'oprep_mcq_resume_v1',
+    // खंड G: MY PROFILE की सज्जा और अपनी फ़ोटो (केवल इसी फ़ोन में; backup में नहीं)
+    'oprep_profile_look_v1', 'oprep_my_photo_v1',
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)

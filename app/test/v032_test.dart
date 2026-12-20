@@ -462,11 +462,10 @@ void main() {
       await pumpN(t, 6);
       await tapKey(t, 'home_avatar');
       expect(find.byType(ProfileEditScreen), findsOneWidget);
-      expect(find.text(st.s.t('my_profile')), findsOneWidget);
+      expect(find.text(st.s.t('gp_title')), findsOneWidget); // खंड G: बीच में बड़ा "MY PROFILE"
+      // खंड G: ऊपर सज्जा की झलक/पट्टियाँ — username और फ़ॉर्म नीचे (scroll)
+      await t.scrollUntilVisible(find.byKey(const ValueKey('prof_username')), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text(st.s.t('why_username')), findsOneWidget);
-      // v0.3.6: कारण "यह क्यों पूछा?" के पीछे; लेबल पूरे वाक्य में
-      expect(find.text(st.s.t('fq_district')), findsOneWidget);
-      expect(find.text(st.s.t('why_district')), findsNothing);
       // लिया हुआ username
       await t.enterText(find.byKey(const ValueKey('prof_username')), 'rahul_bpsc');
       await tapKey(t, 'prof_save');
@@ -474,7 +473,12 @@ void main() {
       expect(st.cloud.username, 'aarav_kne');
       // नया username + नाम + ज़िला
       await t.enterText(find.byKey(const ValueKey('prof_username')), 'aarav_2026');
+      await t.scrollUntilVisible(find.byKey(const ValueKey('pf_name')), 300, scrollable: find.byType(Scrollable).first);
       await t.enterText(find.byKey(const ValueKey('pf_name')), 'आरव सिंह');
+      await t.scrollUntilVisible(find.byKey(const ValueKey('pf_district')), 300, scrollable: find.byType(Scrollable).first);
+      // v0.3.6: कारण "यह क्यों पूछा?" के पीछे; लेबल पूरे वाक्य में
+      expect(find.text(st.s.t('fq_district')), findsOneWidget);
+      expect(find.text(st.s.t('why_district')), findsNothing);
       await t.enterText(find.byKey(const ValueKey('pf_district')), 'पूर्णिया');
       await t.runAsync(() async {
         await t.tap(find.byKey(const ValueKey('prof_save')));

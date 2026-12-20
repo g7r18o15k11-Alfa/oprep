@@ -19,6 +19,7 @@ import '../widgets/page_kit.dart';
 import '../widgets/sensitive.dart';
 import '../cloud/cloud_service.dart' show CloudStatus;
 import 'cloud_ui.dart';
+import 'my_profile.dart';
 import 'eligibility.dart';
 import 'placement.dart';
 import 'privacy.dart';
@@ -949,11 +950,24 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final s = st.s;
     final cloud = st.cloud;
     return Scaffold(
-      // दौर 2 (जाँच-रिपोर्ट #18): सुनहरी शीर्ष-पट्टी, ऊपर का डिब्बा → एक पंक्ति की सूचना, खाने कटे कोनों वाले (theme)
-      appBar: GoldTitleBar(title: s.t('my_profile')),
-      body: ListView(key: const ValueKey('profile_list'), padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+      // खंड G (फ़ोन-जाँच 3): बीच में बड़ा "MY PROFILE"; ऊपर सज्जा की लाइव झलक + फ़ोटो (केवल इसी फ़ोन में) +
+      // पूर्णता-मीटर + सज्जा-पट्टियाँ; नीचे पहले जैसा username और फ़ॉर्म
+      appBar: const MyProfileBar(),
+      // lazy ListView नहीं: ऊपर सज्जा लंबी है — फ़ॉर्म scroll से बाहर जाकर dispose न हो (भरे खाने/जाँच न खोएँ)
+      body: SingleChildScrollView(
+        key: const ValueKey('profile_list'),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const MyProfileHero(),
+        const SizedBox(height: 8),
+        MyPhotoRow(onAvatar: () => Navigator.push(context, page(const ShopRoute()))),
+        const SizedBox(height: 8),
+        const ProfileMeter(),
+        const SizedBox(height: 12),
+        const LookCustomizer(),
+        const SizedBox(height: 6),
         KitNote(s.t('my_profile_s'), icon: Icons.person_outline_rounded),
-        // v0.3.6: अवतार + username अपने डिब्बे में
+        // v0.3.6: username अपने डिब्बे में (अवतार अब ऊपर की झलक में)
         SectionBox(
           key: const ValueKey('prof_identity'),
           title: s.t('prof_identity'),
@@ -961,39 +975,6 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           tone: C.games,
           titleSize: 15,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // अवतार — दुकान में बदलें
-        Row(children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 2)), // oval-ok: गोल अवतार
-            child: ClipOval(child: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)), // oval-ok: गोल अवतार
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('f_avatar'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.text)),
-              const SizedBox(height: 2),
-              Text(s.t('why_avatar'), style: const TextStyle(fontSize: 13, color: C.faint, height: 1.35)),
-              const SizedBox(height: 6),
-              // गेम-रूप: तिरछा गहरा बटन, सुनहरी किनार (पहले नींबू-हरा गोल outline)
-              SizedBox(
-                height: 46,
-                child: GameBtn(
-                  key: const ValueKey('prof_avatar'),
-                  label: s.t('prof_avatar_btn'),
-                  icon: Icons.checkroom_rounded,
-                  kind: GameBtnKind.dark,
-                  color: const Color(0xFFFFB300),
-                  height: 40,
-                  fontSize: 13.5,
-                  expand: false,
-                  onTap: () => Navigator.push(context, page(const ShopRoute())),
-                ),
-              ),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: 14),
         // username — सिर्फ़ खाते के साथ (लीडरबोर्ड/दोस्तों में यही नाम)
         Text(s.t('f_username'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.text)),
         const SizedBox(height: 2),
@@ -1036,7 +1017,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ProfileForm(key: _form, profile: draft, showExams: !Flavor.isConstable, showDistrict: true),
         const SizedBox(height: 12),
         const PrivacyNote(compact: true),
-      ]),
+      ])),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),

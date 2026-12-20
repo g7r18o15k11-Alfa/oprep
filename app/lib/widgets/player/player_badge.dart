@@ -8,6 +8,7 @@ import 'package:oprep_avatar/oprep_avatar.dart' show kLevelTable, LevelInfo;
 
 import '../../cloud/cloud_service.dart' show BoardRow, FriendRow, MemberRow;
 import '../../core/app_state.dart';
+import '../../core/profile_look.dart';
 import '../../integrations.dart';
 import '../../screens/person_sheet.dart' show PublicProfile;
 import '../common.dart';
@@ -243,10 +244,18 @@ class PlayerHexAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
+    // खंड G: अपना बैज = MY PROFILE की सज्जा (फ़्रेम-रंग, षट्कोण-शैली) — केवल इसी फ़ोन में, दूसरों के बैज पर असर नहीं
+    if (!data.isMe) return _build(context, st, null);
+    final look = ProfileLook.of(st);
+    return ListenableBuilder(listenable: look, builder: (context, _) => _build(context, st, look));
+  }
+
+  Widget _build(BuildContext context, AppState st, ProfileLook? look) {
     final s = st.s;
     final lite = GfxScope.lite(context);
     final tier = data.tier;
-    final tc = tierColors(tier);
+    final tc = look?.frameColors ?? tierColors(tier);
+    final hexStyle = look?.hexStyle ?? 'hx_solid';
     final w = PlayerBadge.hexWidth(size);
     final h = w * 1.08;
     final pad = size == PlayerBadgeSize.large ? 3.0 : 2.2;
@@ -263,15 +272,17 @@ class PlayerHexAvatar extends StatelessWidget {
       width: w + 2,
       height: h + (showLevel ? tagBelow : 0),
       child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
-        Container(
+        _HexFrame(
           width: w,
           height: h,
-          padding: EdgeInsets.all(pad),
-          decoration: ShapeDecoration(
-            shape: const PlayerHexShape(),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: tc),
-            shadows: lite ? null : [BoxShadow(color: tier.color.withValues(alpha: .6), blurRadius: size == PlayerBadgeSize.small ? 6 : 12)],
-          ),
+          pad: pad,
+          colors: tc,
+          glowColor: tc[1],
+          hexStyle: hexStyle,
+          // चमक-लूप केवल बड़े बैज पर (गति-बजट: PlayerBar हर पन्ने पर है)
+          loop: hexStyle == 'hx_glow' && size == PlayerBadgeSize.large && !GfxScope.still(context),
+          lite: lite,
+          small: size == PlayerBadgeSize.small,
           child: ClipPath(clipper: const PlayerHexClip(), child: ColoredBox(color: G.s1, child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: inner, height: inner, child: pic)))),
         ),
         if (showLevel)
@@ -289,6 +300,110 @@ class PlayerHexAvatar extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// षट्कोण फ़्रेम: धातु-gradient + चमक; [hexStyle] 'hx_double' = अंदर दूसरी पतली रेखा, 'hx_glow' = तेज़ चमक
+/// ([loop] = धीमी धड़कन; "एनिमेशन बंद"/lite पर स्थिर)
+class _HexFrame extends StatefulWidget {
+  const _HexFrame({
+    required this.width,
+    required this.height,
+    required this.pad,
+    required this.colors,
+    required this.glowColor,
+    required this.hexStyle,
+    required this.loop,
+    required this.lite,
+    required this.small,
+    required this.child,
+  });
+  final double width, height, pad;
+  final List<Color> colors;
+  final Color glowColor;
+  final String hexStyle;
+  final bool loop, lite, small;
+  final Widget child;
+  @override
+  State<_HexFrame> createState() => _HexFrameState();
+}
+
+class _HexFrameState extends State<_HexFrame> with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+
+  void _sync() {
+    if (widget.loop) {
+      _c ??= AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat(reverse: true);
+    } else {
+      _c?.dispose();
+      _c = null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_HexFrame old) {
+    super.didUpdateWidget(old);
+    if (old.loop != widget.loop) _sync();
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  Widget _frame(double pulse) {
+    final w = widget;
+    final glow = w.hexStyle == 'hx_glow';
+    final blur = (w.small ? 6.0 : 12.0) * (glow ? 1.5 + pulse : 1);
+    Widget inner = w.child;
+    if (w.hexStyle == 'hx_double') {
+      inner = Stack(fit: StackFit.passthrough, children: [
+        inner,
+        Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _HexLine(color: w.colors[0], width: w.small ? 1.2 : 1.8)))),
+      ]);
+    }
+    return Container(
+      width: w.width,
+      height: w.height,
+      padding: EdgeInsets.all(w.pad),
+      decoration: ShapeDecoration(
+        shape: const PlayerHexShape(),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: w.colors),
+        shadows: w.lite ? null : [BoxShadow(color: w.glowColor.withValues(alpha: glow ? .75 : .6), blurRadius: blur, spreadRadius: glow ? 1 + pulse * 2 : 0)],
+      ),
+      child: inner,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null) return _frame(widget.hexStyle == 'hx_glow' ? .5 : 0);
+    return AnimatedBuilder(animation: c, builder: (_, _) => _frame(c.value));
+  }
+}
+
+class _HexLine extends CustomPainter {
+  _HexLine({required this.color, required this.width});
+  final Color color;
+  final double width;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(width * 1.6);
+    canvas.drawPath(hexPath(r.size).shift(r.topLeft), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = color.withValues(alpha: .9));
+  }
+
+  @override
+  bool shouldRepaint(_HexLine o) => o.color != color || o.width != width;
 }
 
 /// रैंक-नाम की तिरछी धातु-पट्टी (ब्रॉन्ज़/सिल्वर/गोल्ड… रंग में)
