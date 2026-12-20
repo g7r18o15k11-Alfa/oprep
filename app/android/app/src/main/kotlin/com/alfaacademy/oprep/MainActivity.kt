@@ -34,6 +34,9 @@ class MainActivity : FlutterActivity() {
     private var pendingPerms: MethodChannel.Result? = null
     private var pendingPermNames: Array<String> = arrayOf()
 
+    /** भुगतान-पुल: Direct में Razorpay (src/direct), Play/constable में खाली (src/oprep, src/constable) — एक ही नाम */
+    private val pay = PayBridge(this)
+
     /** v0.3.6: सूचना से खुला ("स्वीकार करें" → मैच-रूम) — Dart पहली बार "takeLaunch" से लेता है */
     private var pendingLaunch: Map<String, Any>? = null
 
@@ -160,6 +163,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         launchOf(intent)?.let { pendingLaunch = it }
+        pay.attach(flutterEngine.dartExecutor.binaryMessenger)
         (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.let { ensureChannels(it) }
         // देश की पहचान SIM से (कोई permission नहीं चाहिए)
         device = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/device").also { ch ->
@@ -366,6 +370,7 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (pay.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode != REQ_PROJECTION) return
         val r = pendingStart ?: return
         pendingStart = null

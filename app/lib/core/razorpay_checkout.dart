@@ -1,35 +1,47 @@
-// असली Razorpay checkout (razorpay_flutter) — केवल Direct flavor से बुलाया जाता है (PremiumScreen में
-// RazorpayProvider.available की जाँच के पीछे)। Play/constable build में यह फ़ंक्शन कभी नहीं चलता।
-import 'dart:async';
+// असली Razorpay checkout — अपना छोटा MethodChannel पुल "oprep/razorpay" (कोई pub plugin नहीं)।
+// Android का पुल केवल Direct flavor में असली है (android/app/src/direct/…/PayBridge.kt, Razorpay SDK
+// `directImplementation`); Play (src/oprep) और constable (src/constable) में उसी नाम की खाली क्लास "unavailable"
+// लौटाती है — Play AAB में Razorpay SDK आता ही नहीं। Dart यहाँ भी Flavor.isDirect जाँचता है: Play/constable पर
+// channel कभी नहीं बुलाया जाता। PremiumScreen इसे RazorpayProvider.available के पीछे ही बुलाता है।
+import 'package:flutter/services.dart';
 
-import 'package:razorpay_flutter/razorpay_flutter.dart';
-
+import 'flavor.dart';
 import 'payment.dart';
 
-Future<RzpCheckoutResult> openRazorpayCheckout(Map<String, dynamic> options) {
-  final done = Completer<RzpCheckoutResult>();
-  final rzp = Razorpay();
-  void finish(RzpCheckoutResult r) {
-    if (done.isCompleted) return;
-    done.complete(r);
-    // listener के भीतर से हटाना सुरक्षित नहीं — अगली बारी में
-    scheduleMicrotask(rzp.clear);
-  }
+const kRazorpayChannel = MethodChannel('oprep/razorpay');
 
-  rzp.on(Razorpay.EVENT_PAYMENT_SUCCESS, (PaymentSuccessResponse s) {
-    finish(RzpCheckoutResult(RzpCheckoutStatus.success, paymentId: s.paymentId ?? '', orderId: s.orderId ?? '', signature: s.signature ?? ''));
-  });
-  rzp.on(Razorpay.EVENT_PAYMENT_ERROR, (PaymentFailureResponse f) {
-    final st = switch (f.code) {
-      Razorpay.PAYMENT_CANCELLED => RzpCheckoutStatus.cancelled,
-      Razorpay.NETWORK_ERROR || Razorpay.TLS_ERROR => RzpCheckoutStatus.network,
-      _ => RzpCheckoutStatus.failure,
-    };
-    finish(RzpCheckoutResult(st, message: f.message ?? ''));
-  });
-  // बाहरी wallet (Paytm आदि) — order-आधारित जाँच नहीं हो पाती, इसलिए विफल मानकर UPI-बैकअप
-  rzp.on(Razorpay.EVENT_EXTERNAL_WALLET, (ExternalWalletResponse w) => finish(const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'external_wallet')));
-  // open() एक `async void` है — उसकी त्रुटि (जैसे PlatformException) यहीं पकड़ें, नहीं तो future कभी पूरा न होता
-  runZonedGuarded(() => rzp.open(options), (e, _) => finish(RzpCheckoutResult(RzpCheckoutStatus.failure, message: '$e')));
-  return done.future;
+/// native पुल का जवाब → [RzpCheckoutResult] (PayBridge.kt का प्रोटोकॉल)
+RzpCheckoutResult rzpResultFromChannel(Map<Object?, Object?>? m) {
+  String s(String k) => '${m?[k] ?? ''}';
+  switch (s('type')) {
+    case 'success':
+      return RzpCheckoutResult(RzpCheckoutStatus.success, paymentId: s('payment_id'), orderId: s('order_id'), signature: s('signature'));
+    case 'error':
+      final st = switch (s('code')) {
+        'cancelled' => RzpCheckoutStatus.cancelled,
+        'network' || 'tls' => RzpCheckoutStatus.network,
+        _ => RzpCheckoutStatus.failure,
+      };
+      return RzpCheckoutResult(st, message: s('message'));
+    // बाहरी wallet (Paytm आदि) — order-आधारित जाँच नहीं हो पाती, इसलिए विफल मानकर UPI-बैकअप
+    case 'wallet':
+      return const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'external_wallet');
+    case 'unavailable':
+      return const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'unavailable');
+    default:
+      return RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'bad_reply:${s('type')}');
+  }
+}
+
+/// [RzpCheckoutFn] वाला सार्वजनिक रूप वही (payment.dart / premium_gate.dart अपरिवर्तित)।
+/// [channel] और [direct] केवल टेस्ट के लिए।
+Future<RzpCheckoutResult> openRazorpayCheckout(Map<String, dynamic> options, {MethodChannel channel = kRazorpayChannel, bool? direct}) async {
+  if (!(direct ?? Flavor.isDirect)) return const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'unavailable');
+  try {
+    return rzpResultFromChannel(await channel.invokeMethod<Map<Object?, Object?>>('open', options));
+  } on PlatformException catch (e) {
+    return RzpCheckoutResult(RzpCheckoutStatus.failure, message: e.message ?? e.code);
+  } on MissingPluginException {
+    return const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'unavailable');
+  }
 }

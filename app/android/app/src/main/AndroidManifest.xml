@@ -39,8 +39,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- निजता नीति: कोई विज्ञापन-पहचान नहीं (कोई library जोड़ दे तो भी हटे) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
-    <!-- Razorpay checkout (केवल Direct में खुलता है) की library NFC जोड़ती है — कार्ड-टैप नहीं चाहिए, इसलिए हटाया -->
-    <uses-permission android:name="android.permission.NFC" tools:node="remove" />
+    <!-- Razorpay (केवल Direct): SDK, उसकी NFC-हटाई और उसके <queries> अब src/direct/AndroidManifest.xml में -->
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
