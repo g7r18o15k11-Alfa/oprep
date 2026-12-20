@@ -3,9 +3,28 @@
 // ⚠ Play नीति: Play build (flavor oprep/constable) में UPI/Razorpay से कोई डिजिटल बिक्री नहीं — वहाँ केवल
 //   Play Billing चल सकता है (अभी बना नहीं)। इसलिए [PaymentProviders.available] Play पर ख़ाली सूची देता है और
 //   ताले-पन्ने पर कोई ख़रीद-बटन/UPI/कोड-खाना नहीं बनता।
-// ⚠ कोई key/secret इस फ़ाइल में नहीं। Razorpay का सार्वजनिक key-id भी बिल्ड-समय `--dart-define` से ही आएगा;
-//   key-secret कभी ऐप में नहीं (order बनाना और भुगतान की पुष्टि सर्वर/Cloud Function का काम)।
+// ⚠ कोई secret इस फ़ाइल में नहीं। Razorpay का सार्वजनिक key-id `--dart-define=RAZORPAY_KEY_ID` से (डिफ़ॉल्ट = सार्वजनिक
+//   Test key-id); key-secret कभी ऐप में नहीं — order बनाना और भुगतान की पुष्टि VM पे-रिले (alfa_pay) का काम।
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'ai_teacher_api.dart' show AitHttp, defaultAitHttp;
 import 'flavor.dart';
+import 'version.dart';
+
+/// ⚑ Razorpay Live? Live-खाते का आवेदन जाँच में है — तब तक false (TEST बैज दिखे)। Live मिलने पर: यह true +
+///   बिल्ड में `--dart-define=RAZORPAY_KEY_ID=rzp_live_…` + VM की .env में live key-id/secret।
+const kRazorpayLive = false;
+
+/// सार्वजनिक key-id (secret नहीं)। डिफ़ॉल्ट Test key-id।
+const kRazorpayKeyId = String.fromEnvironment('RAZORPAY_KEY_ID', defaultValue: 'rzp_test_UEHc5uh0elMbaL');
+
+/// पे-रिले का पता Drive की स्थिर फ़ाइल pay_url.json से (AI टीचर के ait_url.json जैसा; रिले हर tunnel-पते पर इसे बदलता है)
+const kPayUrlFile = 'https://drive.google.com/uc?export=download&id=1hsnUbQasA7e7v-P7DNGINZjmOSsoR9za';
+
+/// जाँच के लिए सीधा पता (`--dart-define=PAY_RELAY_BASE=https://…/pay`); ख़ाली = Drive वाली फ़ाइल
+const kPayRelayBase = String.fromEnvironment('PAY_RELAY_BASE');
 
 /// प्रो योजना (दाम निदेशक के तय: ₹50/माह, ₹250/6 माह, ₹500/साल, ₹1000 लाइफ़टाइम)
 class ProPlan {
@@ -69,23 +88,23 @@ class UpiCodeProvider extends PaymentProvider {
       : null;
 }
 
-/// Razorpay — ढाँचा भर (निदेशक: "Razorpay भी लगाएँगे")। अभी बंद।
-/// TODO(razorpay): 1) Razorpay खाता + KYC; 2) सार्वजनिक key-id बिल्ड में `--dart-define=RAZORPAY_KEY_ID=rzp_live_…`
-///   (key-secret कभी ऐप में नहीं); 3) सर्वर (Cloud Function/रिले) order बनाए और webhook से भुगतान जाँचकर उसी
-///   ऐप-ID का अनलॉक-कोड लौटाए (कोड-सूत्र premium.dart वाला ही, secret सर्वर पर); 4) केवल Direct flavor; 5) तब
-///   `available` में `_keyId.isNotEmpty` के साथ असली जाँच और Checkout/पन्ना — नई dependency निदेशक की हाँ के बाद।
+/// Razorpay checkout (निदेशक 20 दिसं: "Razorpay का पूरा checkout इसी बिल्ड में, Test key से; UPI + अनलॉकर बैकअप रहे")।
+/// केवल Direct flavor। order और भुगतान-जाँच VM के पे-रिले (alfa_pay, oprep_redesign/razorpay_relay/) पर; key-secret और
+/// अनलॉक-secret केवल वहाँ। ऐप में सिर्फ़ सार्वजनिक key-id। पूरा बहाव: [RazorpayPay]।
 class RazorpayProvider extends PaymentProvider {
   const RazorpayProvider();
-  static const _keyId = String.fromEnvironment('RAZORPAY_KEY_ID');
 
-  /// बिल्ड में key-id दिया गया? (अभी केवल जानकारी; चालू करने का फ़ैसला ऊपर के TODO के बाद)
-  static bool get configured => _keyId.isNotEmpty;
+  /// बिल्ड में key-id है? (डिफ़ॉल्ट = सार्वजनिक Test key-id)
+  static bool get configured => kRazorpayKeyId.isNotEmpty;
+
+  /// TEST बैज दिखे? (Live स्विच बंद या key-id test वाली)
+  static bool get testMode => !kRazorpayLive || kRazorpayKeyId.startsWith('rzp_test_');
   @override
   String get id => 'razorpay';
 
-  /// अभी हमेशा बंद। चालू करते समय: `Flavor.isDirect && configured && <सर्वर तैयार>`
+  /// Play/constable पर कभी नहीं (Play नीति) — वहाँ checkout का कोई कॉल भी नहीं होता
   @override
-  bool get available => false;
+  bool get available => Flavor.isDirect && configured;
   @override
   bool get needsCode => false;
   @override
@@ -114,4 +133,181 @@ class PaymentProviders {
 
   /// ख़रीद-बटन/कोड-खाना दिखे? (केवल Direct)
   static bool get canBuyInApp => Flavor.isDirect && available.isNotEmpty;
+}
+
+// ---------------------------------------------------------------------------------------------- Razorpay बहाव
+
+/// checkout का नतीजा (razorpay_checkout.dart असली; टेस्ट नक़ली देते हैं)
+enum RzpCheckoutStatus { success, cancelled, network, failure }
+
+class RzpCheckoutResult {
+  const RzpCheckoutResult(this.status, {this.paymentId = '', this.orderId = '', this.signature = '', this.message = ''});
+  final RzpCheckoutStatus status;
+  final String paymentId, orderId, signature, message;
+}
+
+typedef RzpCheckoutFn = Future<RzpCheckoutResult> Function(Map<String, dynamic> options);
+typedef RzpRedeemFn = Future<({bool ok, bool expired})> Function(String code);
+
+enum RzpOutcome {
+  /// PRO चालू (कोड लग गया)
+  ok,
+  cancelled,
+  failed,
+  network,
+
+  /// पे-रिले बंद/कॉन्फ़िग नहीं — UPI + कोड से लें
+  relayDown,
+
+  /// भुगतान हुआ, पर कोड लेते समय नेटवर्क/Razorpay गड़बड़ — "फिर जाँचें" (भुगतान-ID फ़ोन में सहेजा)
+  pending,
+
+  /// रिले ने भुगतान नहीं माना — भुगतान-ID के साथ WhatsApp
+  verifyFailed,
+
+  /// कोड मिला पर इस फ़ोन पर नहीं लगा — कोड WhatsApp पर
+  codeRejected,
+}
+
+class RzpResult {
+  const RzpResult(this.outcome, {this.code = '', this.exp = '', this.paymentId = ''});
+  final RzpOutcome outcome;
+  final String code, exp, paymentId;
+}
+
+/// YYMMDD → "DD-MM-20YY" / "लाइफ़टाइम"
+String proExpText(String exp, [String lang = 'hi']) =>
+    exp == '991231' ? (lang == 'en' ? 'Lifetime' : 'लाइफ़टाइम') : (exp.length == 6 ? '${exp.substring(4, 6)}-${exp.substring(2, 4)}-20${exp.substring(0, 2)}' : exp);
+
+/// Razorpay से PRO: रिले से order → checkout → रिले से जाँच + कोड → मौजूदा अनलॉक-रास्ते (Premium.unlock) से लागू।
+class RazorpayPay {
+  RazorpayPay({required this.prefs, required this.appId, required this.checkout, required this.redeem, AitHttp? http}) : _http = http ?? defaultAitHttp;
+  final SharedPreferences prefs;
+
+  /// 8 अक्षर का ऐप-ID (बिना "-")
+  final String appId;
+  final RzpCheckoutFn checkout;
+  final RzpRedeemFn redeem;
+  final AitHttp _http;
+
+  static const kBase = 'alfa_pay_base';
+  static const kPending = 'alfa_pay_pending';
+
+  String? base;
+
+  String get _app => appId.replaceAll('-', '').toUpperCase();
+
+  Future<String?> resolveBase() async {
+    if (kPayRelayBase.isNotEmpty) return base = kPayRelayBase;
+    final r = await _http('GET', Uri.parse(kPayUrlFile), const {'Accept': 'application/json'}, null, const Duration(seconds: 12));
+    if (r.status == 200) {
+      try {
+        final j = jsonDecode(r.body);
+        if (j is Map) {
+          final b = '${j['base'] ?? ''}'.trim();
+          if (!b.startsWith('https://')) return base = null;
+          base = b.endsWith('/') ? b.substring(0, b.length - 1) : b;
+          await prefs.setString(kBase, base!);
+          return base;
+        }
+      } catch (_) {}
+    }
+    final saved = prefs.getString(kBase) ?? '';
+    return base = saved.isEmpty ? null : saved;
+  }
+
+  /// (status, json); status -1 = रिले का पता नहीं, 0 = नेटवर्क
+  Future<(int, Map)> _post(String path, Map<String, Object?> body) async {
+    if (base == null && await resolveBase() == null) return (-1, const {});
+    Future<(int, Map)> send() async {
+      final r = await _http('POST', Uri.parse('$base$path'), {'Accept': 'application/json', 'X-App-Ver': appVersion}, jsonEncode(body), const Duration(seconds: 40));
+      Map j = const {};
+      try {
+        final d = jsonDecode(r.body);
+        if (d is Map) j = d;
+      } catch (_) {}
+      return (r.status, j);
+    }
+
+    var r = await send();
+    if (r.$1 == 0) {
+      // पता बदला हो सकता है (tunnel restart) — Drive फिर पढ़कर एक बार और
+      if (await resolveBase() == null) return (-1, const {});
+      r = await send();
+    }
+    return r;
+  }
+
+  /// पिछली बार भुगतान हुआ पर कोड नहीं मिला?
+  bool get hasPending => (prefs.getString(kPending) ?? '').isNotEmpty;
+
+  String get pendingPaymentId {
+    try {
+      return '${(jsonDecode(prefs.getString(kPending) ?? '{}') as Map)['payment_id'] ?? ''}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<RzpResult> buy(ProPlan plan, {String description = 'OPrep PRO'}) async {
+    if (hasPending) return resumePending();
+    final (st, o) = await _post('/order', {'plan': plan.id, 'app_id': _app});
+    if (st == -1 || st == 503) return const RzpResult(RzpOutcome.relayDown);
+    if (st == 0) return const RzpResult(RzpOutcome.network);
+    final oid = '${o['order_id'] ?? ''}';
+    if (st != 200 || !oid.startsWith('order_')) return RzpResult(st == 502 ? RzpOutcome.network : RzpOutcome.failed);
+    final sk = '${o['key_id'] ?? ''}';
+    final r = await checkout({
+      // order उसी खाते का है जिसकी key से रिले ने बनाया — अलग हो तो रिले वाली (दोनों सार्वजनिक key-id)
+      'key': sk.startsWith('rzp_') ? sk : kRazorpayKeyId,
+      'amount': o['amount'],
+      'currency': 'INR',
+      'order_id': oid,
+      'name': 'ALFA Academy',
+      'description': description,
+      // कोई निजी डेटा नहीं (नाम/फ़ोन/ईमेल नहीं) — केवल ऐप-ID notes में
+      'notes': {'app_id': _app, 'plan': plan.id},
+      'theme': {'color': '#F2B632'},
+      'retry': {'enabled': true, 'max_count': 2},
+    });
+    switch (r.status) {
+      case RzpCheckoutStatus.cancelled:
+        return const RzpResult(RzpOutcome.cancelled);
+      case RzpCheckoutStatus.network:
+        return const RzpResult(RzpOutcome.network);
+      case RzpCheckoutStatus.failure:
+        return const RzpResult(RzpOutcome.failed);
+      case RzpCheckoutStatus.success:
+        break;
+    }
+    final p = {'order_id': r.orderId.isEmpty ? oid : r.orderId, 'payment_id': r.paymentId, 'signature': r.signature, 'plan': plan.id};
+    await prefs.setString(kPending, jsonEncode(p));
+    return _verify(p);
+  }
+
+  Future<RzpResult> resumePending() async {
+    Map<String, String> p;
+    try {
+      p = {for (final e in (jsonDecode(prefs.getString(kPending) ?? '') as Map).entries) '${e.key}': '${e.value}'};
+    } catch (_) {
+      await prefs.remove(kPending);
+      return const RzpResult(RzpOutcome.failed);
+    }
+    return _verify(p);
+  }
+
+  Future<RzpResult> _verify(Map<String, String> p) async {
+    final pid = p['payment_id'] ?? '';
+    final (st, j) = await _post('/verify', {...p, 'app_id': _app});
+    if (st <= 0 || st == 429 || st >= 500) return RzpResult(RzpOutcome.pending, paymentId: pid);
+    final code = '${j['code'] ?? ''}';
+    if (st != 200 || j['ok'] != true || code.isEmpty) {
+      await prefs.remove(kPending);
+      return RzpResult(RzpOutcome.verifyFailed, paymentId: pid);
+    }
+    await prefs.remove(kPending);
+    final exp = '${j['exp'] ?? ''}';
+    final u = await redeem(code);
+    return RzpResult(u.ok ? RzpOutcome.ok : RzpOutcome.codeRejected, code: code, exp: exp, paymentId: pid);
+  }
 }

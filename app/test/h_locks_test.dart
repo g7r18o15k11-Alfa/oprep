@@ -129,7 +129,7 @@ void main() {
       expect(ProAccess.lockedGames(kArcadeCatalog.map((g) => g.id)), isEmpty);
     });
 
-    test('भुगतान-परत: Play पर कोई प्रदाता नहीं; Direct = केवल UPI-कोड (रकम + ऐप-ID भरा); Razorpay ढाँचा बंद', () {
+    test('भुगतान-परत: Play पर कोई प्रदाता नहीं; Direct = UPI-कोड (रकम + ऐप-ID भरा) + Razorpay', () {
       Flavor.debugOverride = Flavor.oprep;
       expect(PaymentProviders.available, isEmpty);
       expect(PaymentProviders.canBuyInApp, isFalse);
@@ -137,13 +137,13 @@ void main() {
       Flavor.debugOverride = Flavor.constable;
       expect(PaymentProviders.canBuyInApp, isFalse);
       Flavor.debugOverride = Flavor.direct;
-      expect(PaymentProviders.available.map((p) => p.id), ['upi_code']);
+      expect(PaymentProviders.available.map((p) => p.id), ['upi_code', 'razorpay']);
       final u = const UpiCodeProvider().startUri(kProPlans[2], 'ABCD-EFGH')!;
       expect(u.scheme, 'upi');
       expect(u.queryParameters['pa'], '8899582096@axl');
       expect(u.queryParameters['am'], '500');
       expect(u.queryParameters['tn'], contains('ABCD-EFGH'));
-      expect(const RazorpayProvider().available, isFalse);
+      expect(const RazorpayProvider().available, isTrue, reason: 'Direct + Test key-id = Razorpay चालू (निदेशक 20 दिसं)');
       expect([for (final p in kProPlans) p.rupees], [50, 250, 500, 1000]);
     });
   });

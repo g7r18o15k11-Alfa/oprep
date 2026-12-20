@@ -3,14 +3,18 @@
 // अपने-आप पॉपअप/नकली जल्दबाज़ी नहीं; एक ही भुगतान-पन्ना: 4 योजना → UPI → WhatsApp पर रसीद + ऐप-ID → कोड।
 // Play build: ताले लगते ही नहीं (ProAccess.enforced = false); फिर भी यह पन्ना कभी खुले तो केवल जानकारी — कोई
 // UPI/WhatsApp-भुगतान/कोड-खाना नहीं (Play नीति)।
+// Razorpay (निदेशक 20 दिसं): Direct में सबसे ऊपर "Razorpay से भुगतान" (TEST बैज) → रिले से order → checkout → जाँच →
+// कोड अपने-आप Premium.unlock से → सफल-पन्ना। विफल/रद्द/नेटवर्क पर साफ़ संदेश; UPI + कोड का बैकअप सदा नीचे।
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/flavor.dart';
+import '../core/l10n.dart' show S;
 import '../core/payment.dart';
 import '../core/premium.dart';
 import '../core/pro_access.dart';
+import '../core/razorpay_checkout.dart';
 import '../engine/study_pick.dart';
 import '../screens/home.dart' show whatsappUrl;
 import '../screens/notes.dart' show NotesScreen;
@@ -94,13 +98,16 @@ bool topicShowsLock(Topic t) => !ProAccess.topicOpen(t);
 // ---------------------------------------------------------------------------------------------- ताले-पन्ना
 
 class PremiumScreen extends StatefulWidget {
-  const PremiumScreen({super.key, this.what, this.then});
+  const PremiumScreen({super.key, this.what, this.then, this.rzp});
 
   /// किस चीज़ पर ताला (टॉपिक/भाग/खेल का नाम) — null = सामान्य "PRO"
   final String Function(String lang)? what;
 
   /// सफल अनलॉक पर यह पन्ना खुले (नहीं तो pop(true))
   final Widget? then;
+
+  /// Razorpay बहाव (टेस्ट नक़ली रिले/checkout देते हैं; null = असली)
+  final RazorpayPay? rzp;
   @override
   State<PremiumScreen> createState() => _PremiumScreenState();
 }
@@ -111,6 +118,37 @@ class _PremiumScreenState extends State<PremiumScreen> {
   String _plan = kSuggestedPlan;
 
   ProPlan get _p => kProPlans.firstWhere((p) => p.id == _plan);
+
+  RazorpayPay? _pay;
+  bool _rzpBusy = false;
+  RzpResult? _rzpRes;
+
+  RazorpayPay get _rzp => _pay ??= widget.rzp ??
+      RazorpayPay(prefs: AppScope.read(context).store.prefs, appId: Premium.instance.appId, checkout: openRazorpayCheckout, redeem: (c) => Premium.instance.unlock(c));
+
+  /// Razorpay: नया भुगतान, या पिछला "भुगतान हुआ पर कोड नहीं मिला" फिर जाँचना
+  Future<void> _rzpGo() async {
+    if (_rzpBusy) return;
+    final s = AppScope.read(context).s;
+    setState(() {
+      _rzpBusy = true;
+      _rzpRes = null;
+    });
+    final r = await _rzp.buy(_p, description: 'OPrep PRO · ${s.t('prl_plan_${_p.id}')}');
+    if (!mounted) return;
+    setState(() {
+      _rzpBusy = false;
+      _rzpRes = r;
+    });
+  }
+
+  void _done() {
+    if (widget.then != null) {
+      Navigator.pushReplacement(context, page(widget.then!));
+    } else {
+      Navigator.pop(context, true);
+    }
+  }
 
   @override
   void dispose() {
@@ -124,11 +162,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     if (!mounted) return;
     if (r.ok) {
       toast(context, s.f('prl_ok', {'d': Premium.instance.expText}));
-      if (widget.then != null) {
-        Navigator.pushReplacement(context, page(widget.then!));
-      } else {
-        Navigator.pop(context, true);
-      }
+      _done();
     } else {
       setState(() => _err = s.t(r.expired ? 'prl_err_old' : 'prl_err_bad'));
     }
@@ -172,6 +206,43 @@ class _PremiumScreenState extends State<PremiumScreen> {
       (Icons.description_rounded, G.orange, 'prl_perk_papers'),
       (Icons.menu_book_rounded, G.blue, 'prl_perk_topics'),
     ];
+
+    final rzpOn = canBuy && const RazorpayProvider().available;
+    final res = _rzpRes;
+    if (res != null && res.outcome == RzpOutcome.ok) {
+      return Scaffold(
+        key: const ValueKey('pro_lock_screen'),
+        backgroundColor: G.bg,
+        appBar: GoldTitleBar(title: s.t('prl_title')),
+        body: ListView(padding: const EdgeInsets.fromLTRB(14, 18, 14, 28), children: [
+          GameCard(
+            key: const ValueKey('rzp_success'),
+            border: G.green,
+            pad: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+            child: Column(children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: ShapeDecoration(
+                  shape: const ChamferShape(cut: 12, side: BorderSide(color: Color(0xFFB8F5CF), width: 1.2)),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(G.green, Colors.white, .25)!, G.green, const Color(0xFF168A4A)]),
+                  shadows: [BoxShadow(color: G.green.withValues(alpha: .45), blurRadius: 16)],
+                ),
+                child: const Icon(Icons.check_rounded, size: 40, color: Colors.white),
+              ),
+              const SizedBox(height: 10),
+              Text(s.t('rzp_ok_h'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+              const SizedBox(height: 4),
+              Text(s.f('prl_ok', {'d': proExpText(res.exp, st.lang)}), textAlign: TextAlign.center, style: head),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          copyRow('rzp_code', s.t('rzp_code'), res.code),
+          const SizedBox(height: 12),
+          GameBtn(key: const ValueKey('rzp_continue'), label: s.t('rzp_continue'), icon: Icons.arrow_forward_rounded, height: 44, onTap: _done),
+        ]),
+      );
+    }
 
     return Scaffold(
       key: const ValueKey('pro_lock_screen'),
@@ -240,6 +311,15 @@ class _PremiumScreenState extends State<PremiumScreen> {
             ),
           ],
           const SizedBox(height: 8),
+          if (rzpOn) ...[
+            _rzpSection(s, appId),
+            const SizedBox(height: 10),
+            Row(children: [
+              const Expanded(child: Divider(color: G.line)),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(s.t('rzp_or'), key: const ValueKey('rzp_or'), style: body)),
+              const Expanded(child: Divider(color: G.line)),
+            ]),
+          ],
           if (canBuy) ...[
             StepHead(step: '1', title: s.f('prl_step1', {'r': _p.rupees})),
             GameBtn(
@@ -288,6 +368,70 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ],
       ),
     );
+  }
+}
+
+extension on _PremiumScreenState {
+  /// Razorpay पट्टी (तिरछी, 44dp, TEST बैज) + नतीजे का संदेश
+  Widget _rzpSection(S s, String appIdShown) {
+    const msgStyle = TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w700, color: G.text, height: 1.3);
+    final res = _rzpRes;
+    final pending = res?.outcome == RzpOutcome.pending || (res == null && !_rzpBusy && _rzp.hasPending);
+    final pid = res?.paymentId.isNotEmpty == true ? res!.paymentId : (pending ? _rzp.pendingPaymentId : '');
+    String? msg;
+    if (pending) {
+      msg = s.t('rzp_pending');
+    } else if (res != null) {
+      msg = switch (res.outcome) {
+        RzpOutcome.cancelled => s.t('rzp_cancel'),
+        RzpOutcome.failed => s.t('rzp_fail'),
+        RzpOutcome.network => s.t('rzp_net'),
+        RzpOutcome.relayDown => s.t('rzp_down'),
+        RzpOutcome.verifyFailed => s.f('rzp_verify_fail', {'id': res.paymentId}),
+        RzpOutcome.codeRejected => s.t('rzp_code_manual'),
+        _ => null,
+      };
+    }
+    final needWa = res?.outcome == RzpOutcome.verifyFailed || res?.outcome == RzpOutcome.codeRejected;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(s.t('rzp_h'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w800, color: G.gold1, height: 1.3)),
+      const SizedBox(height: 6),
+      GameBtn(
+        key: const ValueKey('rzp_pay'),
+        label: _rzpBusy ? s.t('rzp_busy') : (pending ? s.t('rzp_retry') : s.f('rzp_btn', {'r': _p.rupees})),
+        icon: pending ? Icons.refresh_rounded : Icons.bolt_rounded,
+        kind: GameBtnKind.accent,
+        color: const Color(0xFF2B6BFF),
+        height: 44,
+        onTap: _rzpBusy ? null : _rzpGo,
+        trailing: RazorpayProvider.testMode ? const OpTag('TEST', key: ValueKey('rzp_test_badge'), fg: Colors.white, bg: Color(0x33FFFFFF), size: 11) : null,
+      ),
+      if (RazorpayProvider.testMode) ...[
+        const SizedBox(height: 4),
+        Text(s.t('rzp_test_note'), key: const ValueKey('rzp_test_note'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w600, color: G.faint, height: 1.25)),
+      ],
+      if (msg != null) ...[
+        const SizedBox(height: 6),
+        GameCard(
+          key: ValueKey('rzp_msg_${pending ? 'pending' : res!.outcome.name}'),
+          border: pending ? G.amber : G.red,
+          child: Text(msg, style: msgStyle),
+        ),
+      ],
+      if (needWa || pending && pid.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        GameBtn(
+          key: const ValueKey('rzp_wa'),
+          label: s.t('rzp_wa'),
+          icon: Icons.chat_rounded,
+          kind: GameBtnKind.dark,
+          color: const Color(0xFF1FA855),
+          height: 42,
+          onTap: () => openLink(context,
+              '$whatsappUrl?text=${Uri.encodeComponent(s.f('rzp_wa_text', {'pid': pid, 'id': appIdShown, 'c': res?.code.isNotEmpty == true ? ' · ${s.t('rzp_code')}: ${res!.code}' : ''}))}'),
+        ),
+      ],
+    ]);
   }
 }
 

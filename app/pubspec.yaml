@@ -47,6 +47,7 @@ dependencies:
   webview_flutter: ^4.14.1
   # माइंड मैप: textZoom 100 (मूल Java खोल जैसा) के लिए AndroidWebViewController
   webview_flutter_android: ^4.14.1
+  razorpay_flutter: ^1.4.7
 
 dev_dependencies:
   flutter_test:
