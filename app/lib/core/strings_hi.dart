@@ -2692,4 +2692,12 @@ const Map<String, String> stringsHi = {
   'ns2_table_swipe': 'खिसकाएँ',
   'ol2_audio': 'ऑडियो नोट्स',
   'st2_more_count': 'MCQ — कितने प्रश्न',
+  // साझा ढाँचा (PlayerBar / PageTitle / PlayerBadge) — निदेशक, दूसरा फ़ीडबैक भाग 2
+  'plb_level': 'लेवल {n}',
+  'plb_t_today': 'आज की पढ़ाई',
+  'plb_t_study': 'स्टडी एरिया',
+  'plb_t_room': 'सेल्फ़ स्टडी रूम',
+  'plb_t_comm': 'कम्युनिटी',
+  'plb_t_rank': 'लीडर बोर्ड',
+  'plb_t_progress': 'प्रोग्रेस रिपोर्ट',
 };

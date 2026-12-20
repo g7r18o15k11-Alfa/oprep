@@ -2675,4 +2675,12 @@ const Map<String, String> stringsEn = {
   'ns2_table_swipe': 'Swipe',
   'ol2_audio': 'Audio notes',
   'st2_more_count': 'MCQ — how many questions',
+  // Shared frame (PlayerBar / PageTitle / PlayerBadge)
+  'plb_level': 'Level {n}',
+  'plb_t_today': "Today's Study",
+  'plb_t_study': 'Study Area',
+  'plb_t_room': 'Self Study Room',
+  'plb_t_comm': 'Community',
+  'plb_t_rank': 'Leader Board',
+  'plb_t_progress': 'Progress Report',
 };

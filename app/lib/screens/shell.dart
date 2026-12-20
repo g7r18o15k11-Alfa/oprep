@@ -8,16 +8,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/coach_marks.dart';
 
-import '../widgets/ai_teacher_button.dart' show AiTeacherButton;
 import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
+import '../widgets/player/player.dart';
 import '../widgets/rewards.dart';
-import '../widgets/voice_button.dart';
 import '../widgets/today/job_alerts.dart';
 import 'community.dart';
 import 'home.dart';
-import 'inbox.dart' show NotifyBell;
 import 'leaderboard.dart';
 import 'progress.dart';
 import 'room.dart';
@@ -39,6 +37,9 @@ class HomeShell extends StatefulWidget {
 }
 
 class HomeShellState extends State<HomeShell> {
+  /// हर टैब (index 0…5: आज, पढ़ाई, रूम, कम्युनिटी, प्रगति, लीडरबोर्ड) का बड़ा शीर्षक
+  static const tabTitleKeys = ['plb_t_today', 'plb_t_study', 'plb_t_room', 'plb_t_comm', 'plb_t_progress', 'plb_t_rank'];
+
   /// अभी का shell (navigator के ऊपर के context — popup, सूचना — से टैब बदलने को)
   static HomeShellState? current;
   int _index = 0;
@@ -202,13 +203,27 @@ class HomeShellState extends State<HomeShell> {
           particles: _index == 5,
           child: SafeArea(
             bottom: false,
-            child: IndexedStack(
-              index: _index,
-              children: [
-                // छिपे टैब की हलचल (aurora, चमक) रुकी — CPU/बैटरी बचे
-                for (var i = 0; i < tabs.length; i++) TickerMode(enabled: i == _index, child: tabs[i]),
-              ],
-            ),
+            // निदेशक (दूसरा फ़ीडबैक भाग 2, "स्थायी नियम" 1): हर मुख्य टैब पर एक जैसा ऊपरी हिस्सा —
+            // PlayerBar (☰ · षट्कोण-अवतार · लेवल · ID · सिक्के) → बड़ा बीच का PageTitle → औज़ार-पंक्ति → पन्ना।
+            // पन्ने इन्हें अलग से नहीं लगाते (पुराना TabHeader अब केवल अपनी अतिरिक्त पंक्ति दिखाता है)।
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              PlayerBar(onMenu: openMenu),
+              const SizedBox(height: 4),
+              PageTitle(
+                s.t(tabTitleKeys[_index]),
+                key: ValueKey('page_title_$_index'),
+                trailingRow: PageToolsRow(voiceId: VoiceGuide.tabIds[_index], streak: _index == 0),
+              ),
+              Expanded(
+                child: IndexedStack(
+                  index: _index,
+                  children: [
+                    // छिपे टैब की हलचल (aurora, चमक) रुकी — CPU/बैटरी बचे
+                    for (var i = 0; i < tabs.length; i++) TickerMode(enabled: i == _index, child: tabs[i]),
+                  ],
+                ),
+              ),
+            ]),
           ),
         ),
         bottomNavigationBar: GameNavBar(
@@ -331,100 +346,36 @@ class _NavItem extends StatelessWidget {
       );
 }
 
-/// हर टैब का हेडर (गेम-रूप, 19 दिसं 2026): एक पंक्ति, सब बराबर ऊँचाई (48 dp छूने का क्षेत्र) और बीच में —
-/// ☰ मेनू (चमकता, जगह हो तो "मेनू" लिखा) · [exam] (पढ़ाई टैब: सुनहरा तिरछा परीक्षा-dropdown — तब शीर्षक पंक्ति में नहीं,
-/// पन्ना अपना बड़ा शीर्षक नीचे दिखाता है) या बाएँ शीर्षक · 🔊 · AI टीचर (चेहरा; 360 से कम पर ठीक नीचे दाएँ) · घंटी · "हिं ▾" भाषा-chip (LangDropChip)। [sub]/[below] पंक्ति के नीचे।
+/// पुराना टैब-हेडर — 20 दिसं 2026 (निदेशक, दूसरा फ़ीडबैक भाग 2) से ☰, शीर्षक, 🔊, AI टीचर, घंटी और भाषा HomeShell के
+/// साझा ऊपरी हिस्से (PlayerBar → PageTitle → PageToolsRow) में हैं, इसलिए यहाँ दोहराए नहीं जाते। पन्ने जब तक इसे हटाएँ,
+/// यह केवल अपनी अतिरिक्त पंक्ति दिखाता है: [exam] (परीक्षा-चुनाव) · [trailing] · [below] (जैसे उलटी-गिनती)।
+/// [title], [voiceId], [sub], [aiTeacher] अब अनदेखे (निदेशक: पट्टी पर केवल शीर्षक, विवरण नहीं)।
 class TabHeader extends StatelessWidget {
   const TabHeader({super.key, required this.title, this.trailing, this.sub, this.below, this.voiceId, this.exam, this.aiTeacher = true});
   final String title;
-
-  /// पंक्ति में AI टीचर का चेहरा-बटन। पढ़ाई टैब false देता है (वहाँ परीक्षा-dropdown को 320 dp पर जगह चाहिए —
-  /// बटन ठीक नीचे बड़े शीर्षक की पंक्ति में है)
   final bool aiTeacher;
-
-  /// आवाज़ से मार्गदर्शन की क्लिप (🔊 बटन; परिचय HomeShell चलाता है)
   final String? voiceId;
   final String? sub;
   final Widget? trailing;
-
-  /// पंक्ति में ☰ के बाद परीक्षा-चुनाव (जैसे [HeaderExamField]) — हो तो शीर्षक पंक्ति से हट जाता है
   final Widget? exam;
-
-  /// पंक्ति के नीचे (जैसे उलटी-गिनती chip) — 320 dp पर भी पूरी चौड़ाई
   final Widget? below;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    final w = MediaQuery.sizeOf(context).width;
-    // "मेनू" शब्द तभी जब पंक्ति में जगह हो (परीक्षा-dropdown को कम से कम ~120 dp चाहिए)
-    // AI टीचर: 360+ पर पंक्ति में; 320 जैसी तंग चौड़ाई पर पंक्ति में रखने से शीर्षक कटता ("Commu…") — तब ठीक नीचे
-    // दाएँ ("डाउट" लिखा), [sub]/[below] के साथ उसी पंक्ति में
-    final aiBelow = aiTeacher && w < 360;
-    // पंक्ति में AI-बटन हो तो "मेनू" शब्द के लिए ~44 dp कम बचता है — तब शब्द केवल चौड़ी स्क्रीन पर (शीर्षक पूरा रहे)
-    final aiInRow = aiTeacher && !aiBelow;
-    final menuLabel = (exam == null ? w >= (aiInRow ? 420 : 340) : w >= (aiInRow ? 440 : 390)) ? s.t('menu') : null;
-    final row = SizedBox(
-      height: 48,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context), label: menuLabel),
-          SizedBox(width: aiInRow ? 4 : 8),
-          if (exam != null)
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: exam))
-          else
-            Expanded(
-              flex: 3,
-              child: LayoutBuilder(builder: (context, box) {
-                // पूरा शीर्षक एक पंक्ति में: 21 → 15 तक छोटा, फिर भी न आए तो "…"
-                bool fits(double size) => !(TextPainter(
-                  text: TextSpan(text: title, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, height: 1.15, letterSpacing: .3)),
-                  textDirection: TextDirection.ltr,
-                  textScaler: MediaQuery.textScalerOf(context),
-                  maxLines: 1,
-                )..layout(maxWidth: box.maxWidth))
-                    .didExceedMaxLines;
-                var size = 21.0;
-                while (size > 15 && !fits(size)) {
-                  size -= 1;
-                }
-                return Align(alignment: Alignment.centerLeft, child: GameTitle(title, key: const ValueKey('tab_title'), size: size));
-              }),
-            ),
-          if (trailing != null)
-            Flexible(
-              flex: 4,
-              child: Align(alignment: Alignment.centerRight, child: trailing),
-            ),
-          // आवाज़ से मार्गदर्शन: 🔊 फिर सुनें / ⏹ रोकें
-          if (voiceId != null) VoiceReplayButton(voiceId!, size: 32, minWidth: 36),
-          // AI टीचर (निदेशक, 19 दिसं): हर मुख्य टैब के ऊपर टीचर का चेहरा-बटन
-          if (aiInRow) const AiTeacherButton(),
-          // घंटी (सूचनाएँ) — हर टैब में
-          const NotifyBell(size: 34),
-          const SizedBox(width: 2),
-          // भाषा: "हिं ▾" chip → हिंदी / English (home.dart का साझा LangDropChip)
-          const LangDropChip(compact: true),
-        ],
-      ),
-    );
-    if (sub == null && below == null && !aiBelow) return Padding(padding: const EdgeInsets.only(bottom: 4), child: row);
-    final extra = <Widget>[
-      if (sub != null) Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
-      if (below != null) ...[const SizedBox(height: 2), Align(alignment: Alignment.centerLeft, child: below!)],
-    ];
+    final row = exam != null || trailing != null
+        ? SizedBox(
+            height: 48,
+            child: Row(children: [
+              if (exam != null) Expanded(child: Align(alignment: Alignment.centerLeft, child: exam)) else const Spacer(),
+              if (trailing != null) Flexible(child: Align(alignment: Alignment.centerRight, child: trailing)),
+            ]),
+          )
+        : null;
+    if (row == null && below == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        row,
-        if (!aiBelow)
-          ...extra
-        else
-          Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: extra)),
-            const SizedBox(width: 6),
-            const AiTeacherButton(label: true),
-          ]),
+        ?row,
+        if (below != null) Center(child: below!),
       ]),
     );
   }

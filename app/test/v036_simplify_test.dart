@@ -12,6 +12,7 @@ import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/onboarding.dart';
 import 'package:oprep/screens/progress.dart';
 import 'package:oprep/screens/room.dart';
+import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/study.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
@@ -68,8 +69,12 @@ void main() {
         phone(t);
         final st = await seeded(t, lang: lang);
         await pumpTab(t, st, const TodayTab());
-        for (final k in ['home_header', 'study_today', 'home_mission', 'mission_list', 'home_avatar', 'home_name']) {
+        for (final k in ['study_today', 'home_mission', 'mission_list']) {
           expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
+        }
+        // निदेशक (दूसरा फ़ीडबैक भाग 2): नाम/अवतार/सिक्के वाली पट्टी अब HomeShell की साझा PlayerBar में — पन्ने में दोहराई नहीं
+        for (final k in ['home_header', 'home_avatar', 'home_name']) {
+          expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
         }
         // दूसरे घरों में गए
         for (final k in ['tile_ca', 'tile_jobs', 'tile_pet', 'home_exam_badge', 'home_weekly_mock']) {
@@ -93,7 +98,9 @@ void main() {
     testWidgets('नाम · @username हेडर में', (t) async {
       phone(t);
       final st = await seeded(t);
-      await pumpTab(t, st, const TodayTab());
+      // नाम-पट्टी अब HomeShell की साझा PlayerBar में
+      await t.pumpWidget(app(st, const HomeShell()));
+      await settle(t);
       // v0.3.7: पहली पंक्ति नाम, दूसरी @username (अलग Text)
       final txt = [for (final w in t.widgetList<Text>(find.descendant(of: find.byKey(const ValueKey('home_name')), matching: find.byType(Text)))) w.data ?? ''].join(' ');
       expect(txt, contains('आरव कुमार'));
