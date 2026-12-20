@@ -1,4 +1,4 @@
-// AI टीचर रिले का ऐप-पक्ष (अनुबंध: oprep_redesign/ai_teacher/relay_api.md, v1 19 दिसं)।
+// AI टीचर रिले का ऐप-पक्ष (अनुबंध: oprep_redesign/ai_teacher/relay_api.md, v1 19 दिसं + v1.2 20 दिसं: marks, again)।
 // - आधार-पता कभी code में नहीं: हर बार पन्ना खुलने पर (और नेटवर्क-फ़ेल पर) Drive की स्थिर फ़ाइल से {"base": "..."}।
 //   आख़िरी अच्छा base फ़ोन में; base ख़ाली = रिले बंद → "जवाब-सेवा जल्द चालू"।
 // - हेडर: X-App-Id (OPrep का 8-अक्षर ऐप-ID, बिना "-"), X-App-Ver। कोई key/secret ऐप में नहीं; गिनती केवल रिले पर।
@@ -75,19 +75,47 @@ class AitQuota {
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
-/// बोलने वाला एक टुकड़ा: say = आवाज़, board = स्लेट पर लिखी पंक्तियाँ
+/// कलम का निशान (relay_api.md v1.2): [line] पंक्ति (0 से), [type] circle|underline|box|arrow|tick|star, [text] पंक्ति का अंश।
+/// पुराना रिले (v1.1) marks नहीं भेजता → ख़ाली सूची।
+class AitMark {
+  const AitMark(this.line, this.type, this.text);
+  final int line;
+  final String type, text;
+  static const types = {'circle', 'underline', 'box', 'arrow', 'tick', 'star'};
+
+  /// हर कदम में अधिकतम 2; अनजाना type/बिगड़ा रूप छोड़ दिया जाता है
+  static List<AitMark> list(Object? j) {
+    final out = <AitMark>[];
+    if (j is! List) return out;
+    for (final e in j) {
+      if (out.length >= 2) break;
+      if (e is! Map) continue;
+      final t = '${e['type'] ?? ''}'.trim();
+      if (!types.contains(t)) continue;
+      out.add(AitMark(_int(e['line']), t, '${e['text'] ?? ''}'));
+    }
+    return out;
+  }
+}
+
+/// बोलने वाला एक टुकड़ा: say = आवाज़, board = स्लेट पर लिखी पंक्तियाँ, marks = कलम के निशान
 class AitStep {
-  const AitStep(this.say, this.board);
+  const AitStep(this.say, this.board, [this.marks = const []]);
   final String say;
   final List<String> board;
+  final List<AitMark> marks;
   static List<AitStep> list(Object? j) => [
     if (j is List)
       for (final e in j)
         if (e is Map)
-          AitStep('${e['say'] ?? ''}', [
-            if (e['board'] is List)
-              for (final l in e['board'] as List) '$l',
-          ]),
+          AitStep(
+            '${e['say'] ?? ''}',
+            [
+              if (e['board'] is List)
+                for (final l in e['board'] as List) '$l',
+            ],
+            AitMark.list(e['marks']),
+          ),
   ];
 }
 
@@ -110,7 +138,7 @@ class AitPractice {
   }
 }
 
-/// /ask का उत्तर (kind: answer | clarify | follow | offtopic)
+/// /ask का उत्तर (kind: answer | clarify | follow | offtopic | again)
 class AitReply {
   AitReply(this.j);
   final Map j;
@@ -134,6 +162,9 @@ class AitReply {
       for (final l in j['board'] as List) '$l',
   ];
   AitQuota? get quota => AitQuota.from(j['quota']);
+
+  /// kind "again" (v1.2): कौन-सी गहराई (1..3) का उत्तर
+  int get depth => _int(j['depth']);
 }
 
 /// जवाब के किसी भी पाठ में देवनागरी अक्षर?
@@ -236,6 +267,18 @@ class AitApi {
         'teacher': teacher,
         'ctx': {'subject': null, 'topic': null, 'level': null},
         'follow': {'doubt_id': doubtId, 'step': step, 'q': q},
+      });
+
+  /// "फिर से समझाओ" (v1.2): और सरल नए कदम, [depth] 1..3, [prev] पिछली board-पंक्तियाँ ' ; ' से जुड़ी।
+  /// रिले पर मुफ़्त (गिनती नहीं कटती)। q भी भेजा जाता है ताकि पुराना रिले (v1.1) इसे साधारण follow माने, टूटे नहीं।
+  Future<AitResult> again({required String doubtId, required int depth, required String prev, required String q, required String mode, required String teacher, String lang = 'hi'}) =>
+      _call('POST', '/ask', {
+        'q': q,
+        'lang': lang,
+        'mode': mode,
+        'teacher': teacher,
+        'ctx': {'subject': null, 'topic': null, 'level': null},
+        'follow': {'doubt_id': doubtId, 'again': true, 'depth': depth.clamp(1, 3), 'prev': prev.length > 900 ? prev.substring(0, 900) : prev, 'q': q},
       });
 
   Future<AitResult> redeem(String code) => _call('POST', '/redeem', {'code': code.trim()}, const Duration(seconds: 20));

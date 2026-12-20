@@ -5,8 +5,13 @@
 //   वरना स्थिर चेहरा और हर 14 से. पर एक बार हाथ हिलाकर हाय। कम-एनिमेशन (GfxScope.still) में हमेशा स्थिर चेहरा।
 // - आवाज़: फ़ोन TTS (सर = पुरुष hi-IN, मैम = महिला hi-IN); pitch/गति से छेड़छाड़ नहीं। तय वाक्य बोले नहीं जाते (वे AI Awaaz के होंगे)।
 //   उस लिंग की आवाज़ फ़ोन में न हो तो डिफ़ॉल्ट आवाज़ नहीं — टीचर की आवाज़ बंद और एक पंक्ति (दौर 9, समीक्षा 11)।
+// - v1.2 (L_ai_gate, नमूना v4_app.js): कदमों पर कलम के निशान (steps[].marks → PenLine), पूरा हल लिखने के बाद गेट
+//   "समझ आया" / "फिर से समझाओ"; "फिर से" = follow {again, depth 1..3, prev} → नया पन्ना, और सरल कदम (मुफ़्त)।
+//   depth 3 के बाद "फिर से" नहीं — सीधे "और पूछें" वाली पंक्ति। पुराना रिले (v1.1) marks/again नहीं जानता: निशान नहीं,
+//   "फिर से" पर साफ़ पंक्ति (और उसका छोटा follow-जवाब बोर्ड पर)।
 // - गिनती केवल रिले पर (रोज़ 5 मुफ़्त); HUD "5 में से N बचे" /quota और हर उत्तर के quota से।
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -34,6 +39,9 @@ class AitColors {
   static const follow = Color(0xFFD9B8FF);
   static const hud1 = Color(0xFF161C38);
   static const hud2 = Color(0xFF0C1022);
+
+  /// कलम के निशान (घेरा/रेखा/तीर/★) — नमूने जैसी लाल स्याही; डिब्बा/✓ = [answer] हरा
+  static const pen = Color(0xFFFF6B6B);
 }
 
 /// अवतार की अवस्था → कौन-सी फ़ाइल (मैम की 'सुनते हुए' क्लिप अभी नहीं — तब स्थिर चेहरा)
@@ -61,12 +69,15 @@ enum _Phase { loading, soon, ready }
 
 enum _St { ready, think, talk, you, off }
 
-enum _K { hint, step, answer, follow, practice, msg, clarify, right, wrong, rest }
+enum _K { hint, step, answer, follow, practice, msg, clarify, right, wrong, rest, head }
 
 class _Item {
-  _Item(this.kind, {this.lines = const [], this.n = 0, this.text = '', this.options = const []});
+  _Item(this.kind, {this.lines = const [], this.n = 0, this.text = '', this.options = const [], this.marks = const []});
   final _K kind;
   final List<String> lines;
+
+  /// कलम के निशान (v1.2) — पुराने रिले पर ख़ाली
+  final List<AitMark> marks;
   final int n;
   final String text;
   final List<String> options;
@@ -134,6 +145,27 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
 
   bool _follow = false;
   bool _practicing = false;
+
+  // v1.2 गेट / "फिर से समझाओ"
+  /// कितनी बार "फिर से" (0..3)
+  int _depth = 0;
+
+  /// पूरा हल/उत्तर लिखा जा चुका — "समझ आया" / "फिर से समझाओ" दिख रहे हैं
+  bool _gate = false;
+
+  /// इस डाउट का हल (कदम/उत्तर) बोर्ड पर चल रहा है — ख़त्म होने पर गेट
+  bool _solving = false;
+
+  /// रिले "फिर से" नहीं जानता (v1.1) — इस डाउट में बटन बंद
+  bool _againOff = false;
+
+  /// अभी बोर्ड पर चल रही समझाइश की पंक्तियाँ (again के prev के लिए)
+  List<String> _lastBoard = const [];
+
+  @visibleForTesting
+  int get againDepth => _depth;
+  @visibleForTesting
+  bool get gateOpen => _gate;
   int _tries = 0;
   String _pad = '';
 
@@ -299,6 +331,16 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       if (_groups.isEmpty) {
         _doubtDone = true;
         _line = _s.t(_practice != null ? 'ait_done_line' : 'ait_done_line_np');
+        if (_solving && _doubtId != null) {
+          // नमूने का gate(): पूरा हल लिखने के बाद "समझ आया?" — depth 3 / पुराना रिले हो तो सीधे "और पूछें" की ओर
+          _solving = false;
+          if (_depth >= 3 || _againOff) {
+            _line = _s.t(_depth >= 3 ? 'aitg_max' : 'aitg_old');
+          } else {
+            _gate = true;
+            _line = _s.t('aitg_gate_line');
+          }
+        }
       } else {
         _line = _s.t('ait_next_line');
       }
@@ -331,6 +373,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _stepShown = 0;
     _tries = 0;
     _pad = '';
+    _depth = 0;
+    _gate = false;
+    _solving = false;
+    _againOff = false;
+    _lastBoard = const [];
   }
 
   Future<void> send([String? text]) async {
@@ -402,11 +449,10 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       for (var i = 0; i < hints.length; i++)
         _Play(_Item(_K.hint, lines: hints[i].board, n: i + 1, text: hints[i].board.isEmpty ? hints[i].say : ''), hints[i].say),
     ];
-    final stepPlays = [
-      for (var i = 0; i < steps.length; i++)
-        _Play(_Item(_K.step, lines: steps[i].board, n: i + 1, text: steps[i].board.isEmpty ? steps[i].say : ''), steps[i].say),
-    ];
+    final stepPlays = _stepPlays(steps);
     final ans = rep.answer.trim().isEmpty ? <_Play>[] : [_Play(_Item(_K.answer, text: rep.answer), rep.answerSay)];
+    _lastBoard = [for (final st in steps) ...st.board];
+    _solving = stepPlays.isNotEmpty || ans.isNotEmpty;
     _groups.clear();
     if (mode == 'slow' && hintPlays.isNotEmpty) {
       // धीरे: संकेत 1 → संकेत 2 → पूरा हल ("अगला" से)
@@ -417,6 +463,104 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     } else {
       _groups.add([...hintPlays, ...stepPlays, ...ans]);
     }
+    _nextGroup();
+  }
+
+  List<_Play> _stepPlays(List<AitStep> steps) => [
+    for (var i = 0; i < steps.length; i++)
+      _Play(_Item(_K.step, lines: steps[i].board, n: i + 1, text: steps[i].board.isEmpty ? steps[i].say : '', marks: steps[i].marks), steps[i].say),
+  ];
+
+  /// गेट: "समझ आया" → अभ्यास / और पूछें / नया सवाल
+  void _gateOk() {
+    if (!_gate) return;
+    setState(() {
+      _gate = false;
+      _line = _s.t(_practice != null ? 'aitg_ok_line' : 'aitg_ok_line_np');
+    });
+  }
+
+  /// गेट: "फिर से समझाओ" (relay v1.2: follow {again, depth, prev}) — मुफ़्त, गिनती नहीं कटती।
+  /// सफल → बोर्ड साफ़, "फिर से, आसान तरीके से" + नए कदम (कलम-निशान सहित) + उत्तर, फिर गेट (depth 3 के बाद नहीं)।
+  Future<void> again() async {
+    final id = _doubtId;
+    if (!_gate || id == null || _busy || _playing || _depth >= 3 || _againOff) return;
+    final s = _s;
+    final depth = _depth + 1;
+    _newRun();
+    final run = _run;
+    setState(() {
+      _gate = false;
+      _follow = false;
+      _busy = true;
+      _st = _St.think;
+      _line = s.t('aitg_think_$depth');
+    });
+    final r = await _api.again(
+      doubtId: id,
+      depth: depth,
+      prev: _lastBoard.join(' ; '),
+      q: s.t('aitg_req'),
+      mode: mode ?? 'slow',
+      teacher: teacher,
+      lang: _lang,
+    );
+    if (!mounted || run != _run) return;
+    setState(() => _busy = false);
+    void back(String line) => setState(() {
+      // वही हल बना रहे, गेट फिर से (दोबारा दबा सकते हैं)
+      _gate = true;
+      _st = _St.you;
+      _line = line;
+    });
+    if (!r.ok) {
+      if (r.off || const {0, 429, 503}.contains(r.status)) {
+        await _handleError(r);
+        if (mounted && _phase == _Phase.ready) setState(() => _gate = true);
+      } else {
+        // 402/404/500…: "फिर से" मुफ़्त है — रिचार्ज पन्ना नहीं, साफ़ पंक्ति
+        back(s.t('aitg_fail'));
+      }
+      return;
+    }
+    final rep = AitReply(r.json);
+    if (rep.quota != null) setState(() => _quota = rep.quota);
+    if (rep.kind != 'again') {
+      // पुराना रिले (v1.1): again नहीं समझता, साधारण follow लौटाता है — उसका छोटा जवाब दिखे, बटन बंद
+      setState(() {
+        _againOff = true;
+        _st = _St.you;
+        _line = s.t('aitg_old');
+      });
+      if (rep.say.trim().isNotEmpty || rep.board.isNotEmpty) {
+        _relayHindi = aitHasDevanagari(r.json);
+        _add(_Item(_K.follow, text: s.t('aitg_req'), lines: [if (rep.say.trim().isNotEmpty && rep.board.isEmpty) rep.say, ...rep.board]));
+        await _say(rep.say, run);
+        if (mounted && run == _run) setState(() => _line = s.t('aitg_old'));
+      }
+      return;
+    }
+    final steps = rep.steps.take(7).toList();
+    if (steps.isEmpty) {
+      back(s.t('aitg_fail'));
+      return;
+    }
+    _relayHindi = aitHasDevanagari(r.json);
+    final d = rep.depth >= 1 && rep.depth <= 3 ? rep.depth : depth;
+    final ans = rep.answer.trim().isEmpty ? <_Play>[] : [_Play(_Item(_K.answer, text: rep.answer), rep.answerSay)];
+    setState(() {
+      _depth = d;
+      _checked = rep.checked;
+      if (rep.practice != null) _practice = rep.practice;
+      _items.clear();
+      _groups.clear();
+      _doubtDone = false;
+      _practicing = false;
+      _stepShown = 0;
+      _lastBoard = [for (final st in steps) ...st.board];
+      _solving = true;
+      _groups.add([_Play(_Item(_K.head, text: s.t('aitg_head')), ''), ..._stepPlays(steps), ...ans]);
+    });
     _nextGroup();
   }
 
@@ -895,7 +1039,18 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14, color: G.text, height: 1.2),
             ),
           ),
-          if (_checked && _doubtDone) ...[
+          if (_depth > 0) ...[
+            const SizedBox(width: 4),
+            Container(
+              key: const ValueKey('aitg_tag'),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Color(0xFF1C2A44)),
+              child: Text(
+                s.f('aitg_tag', {'n': _depth}),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.cyan, height: 1.2),
+              ),
+            ),
+          ] else if (_checked && _doubtDone) ...[
             const SizedBox(width: 4),
             Container(
               key: const ValueKey('ait_checked'),
@@ -1092,21 +1247,40 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   Widget _itemView(S s, _Item it) {
     final fresh = it.fresh;
     it.fresh = false;
-    Widget lines(Color c, {double size = 20}) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final l in it.lines.isEmpty && it.text.isNotEmpty ? [it.text] : it.lines)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: PenLine(l, color: c, size: size, animate: fresh),
-          ),
-      ],
-    );
+    Widget lines(Color c, {double size = 20}) {
+      final ls = it.lines.isEmpty && it.text.isNotEmpty ? [it.text] : it.lines;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < ls.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: PenLine(
+                ls[i],
+                color: c,
+                size: size,
+                animate: fresh,
+                // निशान की पंक्ति सीमा से बाहर हो तो पास वाली (नमूने जैसा clamp)
+                marks: [
+                  for (final m in it.marks)
+                    if (m.line.clamp(0, ls.length - 1) == i) m,
+                ],
+              ),
+            ),
+        ],
+      );
+    }
+
     Widget lead(Widget w) => SizedBox(
       width: 30,
       child: Padding(padding: const EdgeInsets.only(top: 6), child: w),
     );
     final Widget body = switch (it.kind) {
+      _K.head => Padding(
+        key: const ValueKey('aitg_head'),
+        padding: const EdgeInsets.only(left: 4, bottom: 2),
+        child: PenLine(it.text, color: G.text, size: 19, animate: fresh),
+      ),
       _K.hint => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1272,7 +1446,22 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     final acts = <(Widget, int)>[];
     // तीन बटन हों तो तंग: अभ्यास/नया सवाल बिना चिह्न, "और पूछें" (अकेली चमक) को थोड़ी ज़्यादा जगह
     final three = _doubtDone && _practice != null && _doubtId != null;
-    if (ready && !_practicing && _items.isNotEmpty && !_busy) {
+    if (ready && _gate && !_busy && !_playing) {
+      // नमूने का dGate: पूरा हल लिखने के बाद केवल दो बटन
+      acts.add((GameBtn(key: const ValueKey('aitg_ok'), label: s.t('aitg_ok'), icon: Icons.check_rounded, height: 44, onTap: _gateOk), 1));
+      acts.add((
+        GameBtn(
+          key: const ValueKey('aitg_again'),
+          label: s.t('aitg_again'),
+          icon: Icons.lightbulb_outline_rounded,
+          kind: GameBtnKind.dark,
+          height: 44,
+          fontSize: 13.5,
+          onTap: _depth >= 3 || _againOff ? null : again,
+        ),
+        1,
+      ));
+    } else if (ready && !_practicing && _items.isNotEmpty && !_busy) {
       if (_groups.isNotEmpty) {
         acts.add((
           GameBtn(key: const ValueKey('ait_next'), label: s.t('ait_next'), icon: Icons.arrow_forward_rounded, height: 44, onTap: _playing ? null : _nextGroup),
@@ -1760,12 +1949,14 @@ List<TextSpan> aitPenSpans(String text, TextStyle base) {
 
 /// स्लेट पर कलम से लिखी पंक्ति — हस्तलिपि (Kalam + Patrick Hand) में, बाएँ से दाएँ धीरे खुलती, आगे-आगे सुनहरी नोक।
 /// कम-एनिमेशन/lite में सिर्फ़ खुलना बंद: लिखावट वही हस्तलिपि रहती है (सादा Mukta नहीं)।
+/// [marks] (v1.2): पंक्ति लिख जाने के बाद कलम उसके अंश पर निशान खींचती है — घेरा/रेखा/डिब्बा/तीर/✓/★ (नमूना v4 writeLines)।
 class PenLine extends StatefulWidget {
-  const PenLine(this.text, {super.key, required this.color, this.size = 20, this.animate = true});
+  const PenLine(this.text, {super.key, required this.color, this.size = 20, this.animate = true, this.marks = const []});
   final String text;
   final Color color;
   final double size;
   final bool animate;
+  final List<AitMark> marks;
   @override
   State<PenLine> createState() => _PenLineState();
 }
@@ -1773,14 +1964,19 @@ class PenLine extends StatefulWidget {
 class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
   AnimationController? _c;
 
+  /// कुल समय में लिखावट का हिस्सा (बाक़ी = निशान खींचना)
+  double _textPart = 1;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_c == null && widget.animate && !GfxScope.still(context)) {
       final ms = (300 + widget.text.length * 40).clamp(400, 1600);
+      final markMs = widget.marks.isEmpty ? 0 : 280 + 220 * widget.marks.length;
+      _textPart = ms / (ms + markMs);
       _c = AnimationController(
         vsync: this,
-        duration: Duration(milliseconds: ms),
+        duration: Duration(milliseconds: ms + markMs),
       )..forward();
     }
   }
@@ -1802,18 +1998,33 @@ class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
       color: widget.color,
       height: 1.3,
     );
+    final span = TextSpan(children: aitPenSpans(widget.text, base));
     final txt = Text.rich(
-      TextSpan(children: aitPenSpans(widget.text, base)),
+      span,
       key: const ValueKey('ait_pen'),
       semanticsLabel: widget.text,
     );
+    final marks = widget.marks;
+    final side = marks.any((m) => m.type == 'tick' || m.type == 'star');
+    Widget marked(double p) => marks.isEmpty
+        ? txt
+        : Padding(
+            // ✓/★ पंक्ति के दाएँ बनते हैं — उनकी जगह
+            padding: EdgeInsets.only(right: side ? widget.size * 1.3 : 0, bottom: marks.any((m) => m.type == 'arrow') ? widget.size * .5 : 0),
+            child: CustomPaint(
+              key: const ValueKey('ait_marks'),
+              foregroundPainter: AitMarkPainter(span: span, text: widget.text, marks: marks, progress: p, textScaler: MediaQuery.textScalerOf(context), size: widget.size),
+              child: txt,
+            ),
+          );
     final c = _c;
-    if (c == null) return txt;
+    if (c == null) return marked(1);
     return AnimatedBuilder(
       animation: c,
       builder: (_, child) {
-        final v = Curves.easeInOut.transform(c.value);
-        if (v >= 1) return child!;
+        final t = c.value;
+        final v = Curves.easeInOut.transform((t / _textPart).clamp(0.0, 1.0));
+        if (v >= 1) return marked(_textPart >= 1 ? 1 : ((t - _textPart) / (1 - _textPart)).clamp(0.0, 1.0));
         return Stack(
           children: [
             ClipRect(
@@ -1841,4 +2052,142 @@ class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
       child: txt,
     );
   }
+}
+
+/// निशान किस अक्षर-सीमा पर: [AitMark.text] पंक्ति में मिले तो वही अंश, वरना पूरी पंक्ति (relay_api v1.2)
+/// पूरे शब्द/अंक वाला मेल पहले ("36" के लिए "360" का हिस्सा नहीं, अलग "36"); वह न हो तो पहला मेल।
+(int, int) aitMarkRange(String line, AitMark m) {
+  final t = m.text.trim();
+  final first = t.isEmpty ? -1 : line.indexOf(t);
+  if (first < 0) return (0, line.length);
+  final word = RegExp(r'[0-9A-Za-z.\u0900-\u097F]');
+  for (var i = first; i >= 0; i = line.indexOf(t, i + 1)) {
+    final e = i + t.length;
+    final before = i == 0 || !word.hasMatch(line[i - 1]) || !word.hasMatch(t[0]);
+    final after = e >= line.length || !word.hasMatch(line[e]) || !word.hasMatch(t[t.length - 1]);
+    if (before && after) return (i, e);
+  }
+  return (first, first + t.length);
+}
+
+/// कलम के निशान खींचने वाला painter — हर निशान बारी-बारी से ([progress] 0..1 सबका मिलाकर)
+class AitMarkPainter extends CustomPainter {
+  AitMarkPainter({required this.span, required this.text, required this.marks, required this.progress, required this.textScaler, required this.size});
+  final InlineSpan span;
+  final String text;
+  final List<AitMark> marks;
+  final double progress, size;
+  final TextScaler textScaler;
+
+  /// test: आख़िरी paint में हर निशान का आयत (पंक्ति के अंश का)
+  @visibleForTesting
+  static final List<(String, Rect)> lastRects = [];
+
+  @override
+  void paint(Canvas canvas, Size box) {
+    if (text.isEmpty || marks.isEmpty) return;
+    final tp = TextPainter(text: span, textDirection: TextDirection.ltr, textScaler: textScaler)..layout(maxWidth: box.width);
+    final w = (size * .11).clamp(1.8, 2.6);
+    final n = marks.length;
+    for (var i = 0; i < n; i++) {
+      final m = marks[i];
+      final p = (progress * n - i).clamp(0.0, 1.0);
+      if (p <= 0) continue;
+      final (a, b) = aitMarkRange(text, m);
+      final boxes = tp.getBoxesForSelection(TextSelection(baseOffset: a, extentOffset: b));
+      if (boxes.isEmpty) continue;
+      var r = boxes.first.toRect();
+      for (final x in boxes.skip(1)) {
+        r = r.expandToInclude(x.toRect());
+      }
+      // पंक्ति-ऊँचाई (1.3) में ऊपर-नीचे की ख़ाली जगह थोड़ी कम
+      r = Rect.fromLTRB(r.left, r.top + r.height * .1, r.right, r.bottom - r.height * .08);
+      if (p >= 1) {
+        if (lastRects.length > 63) lastRects.removeAt(0);
+        lastRects.add((m.type, r));
+      }
+      final green = m.type == 'box' || m.type == 'tick';
+      final paint = Paint()
+        ..color = green ? AitColors.answer : AitColors.pen
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      final path = _path(m.type, r, tp);
+      canvas.drawPath(p >= 1 ? path : _part(path, p), paint);
+    }
+  }
+
+  Path _path(String type, Rect r, TextPainter tp) {
+    final h = r.height;
+    final endX = tp.width;
+    switch (type) {
+      case 'circle':
+        final o = Rect.fromLTRB(r.left - h * .16, r.top - h * .1, r.right + h * .16, r.bottom + h * .1);
+        return Path()
+          ..addArc(o, -2.2, 6.0)
+          ..arcTo(o.inflate(2), 3.8, .55, false);
+      case 'box':
+        final o = Rect.fromLTRB(r.left - 3, r.top - 2, r.right + 4, r.bottom + 2);
+        return Path()
+          ..moveTo(o.left, o.top + 2)
+          ..lineTo(o.right + 1, o.top)
+          ..lineTo(o.right, o.bottom)
+          ..lineTo(o.left - 1, o.bottom + 1)
+          ..lineTo(o.left + 1, o.top - 2);
+      case 'tick':
+        final x = endX + size * .5, y = r.center.dy;
+        return Path()
+          ..moveTo(x, y)
+          ..lineTo(x + size * .28, y + size * .3)
+          ..lineTo(x + size * .8, y - size * .4);
+      case 'star':
+        final c = Offset(endX + size * .75, r.center.dy);
+        final ro = size * .42, ri = ro * .45;
+        final path = Path();
+        for (var k = 0; k <= 10; k++) {
+          final ang = -1.5708 + k * 0.6283;
+          final rr = k.isEven ? ro : ri;
+          final pt = c + Offset(rr * _cos(ang), rr * _sin(ang));
+          k == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+        }
+        return path;
+      case 'arrow':
+        // रेखा, फिर दाएँ सिरे से नीचे अगली पंक्ति की ओर तीर
+        final y = r.bottom + 1;
+        final tip = Offset(r.right + size * .2, y + size * .55);
+        return Path()
+          ..moveTo(r.left, y)
+          ..quadraticBezierTo(r.center.dx, y + 2, r.right, y)
+          ..quadraticBezierTo(r.right + size * .25, y + size * .1, tip.dx, tip.dy)
+          ..moveTo(tip.dx - size * .22, tip.dy - size * .14)
+          ..lineTo(tip.dx, tip.dy)
+          ..lineTo(tip.dx + size * .14, tip.dy - size * .2);
+      default: // underline
+        final y = r.bottom + 1;
+        return Path()
+          ..moveTo(r.left, y)
+          ..quadraticBezierTo(r.center.dx, y + 3, r.right + 2, y - 1);
+    }
+  }
+
+  static double _cos(double a) => math.cos(a);
+  static double _sin(double a) => math.sin(a);
+
+  /// पथ का शुरू से [p] हिस्सा (कलम चलती दिखे)
+  static Path _part(Path path, double p) {
+    final out = Path();
+    final metrics = path.computeMetrics().toList();
+    final total = metrics.fold<double>(0, (a, m) => a + m.length);
+    var left = total * p;
+    for (final m in metrics) {
+      if (left <= 0) break;
+      out.addPath(m.extractPath(0, left.clamp(0, m.length)), Offset.zero);
+      left -= m.length;
+    }
+    return out;
+  }
+
+  @override
+  bool shouldRepaint(AitMarkPainter old) => old.progress != progress || old.text != text || old.marks != marks || old.size != size;
 }
