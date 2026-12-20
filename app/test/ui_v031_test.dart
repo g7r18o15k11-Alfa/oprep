@@ -288,7 +288,7 @@ void main() {
     late FakeSpeaker fake;
     setUp(() => Speaker.instance = fake = FakeSpeaker());
 
-    testWidgets('🔊 on a one-liner speaks it in hi-IN; listen-all reads the page in order; no voice → help sheet', (t) async {
+    testWidgets('दौर 2: वन-लाइनर पर कोई 🔊/क्रम-संख्या/"सब सुनें" नहीं — कुछ भी मशीनी आवाज़ में नहीं बोला जाता', (t) async {
       phone(t);
       final st = await seeded(t);
       final m = _m(st);
@@ -296,25 +296,29 @@ void main() {
       await t.pumpWidget(app(st, OneLinersScreen(exam: 'sipahi', subject: m.subject('history')!, topic: m.topicById['history-1-1']!)));
       await settle(t);
       final first = find.byKey(const ValueKey('ol_0'));
-      await t.tap(find.descendant(of: first, matching: find.byIcon(Icons.volume_up_rounded)));
-      await t.pump();
-      expect(fake.said, hasLength(1));
-      expect(fake.said.single.$2, 'hi');
-      // सब सुनें
-      fake.said.clear();
-      final pager = t.state<OneLinerPagerState>(find.byType(OneLinerPager));
-      await t.runAsync(() => pager.listenAll());
-      expect(fake.said.length, pager.slice.length);
-      expect(fake.said.first.$1, pager.slice.first.text('hi'));
-      // आवाज़ नहीं
-      fake.result = SpeakResult.noVoice;
-      await t.tap(find.descendant(of: first, matching: find.byIcon(Icons.volume_up_rounded)));
+      expect(first, findsOneWidget);
+      expect(find.descendant(of: first, matching: find.byIcon(Icons.volume_up_rounded)), findsNothing);
+      expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+      expect(find.byKey(const ValueKey('ol_listen_all')), findsNothing);
+      // क्रम-संख्या "1" बॉक्स में नहीं
+      expect(find.descendant(of: first, matching: find.text('1')), findsNothing);
+      // प्रश्न और उत्तर: एक ही आकार/प्रकार/मोटाई, अलग रंग
+      final q = find.descendant(of: find.byKey(const ValueKey('ol_0')), matching: find.byKey(const ValueKey('ol_q')));
+      final a = find.descendant(of: find.byKey(const ValueKey('ol_0')), matching: find.byKey(const ValueKey('ol_a')));
+      if (q.evaluate().isNotEmpty) {
+        final qs = t.widget<Text>(q).style!, as = t.widget<Text>(a).style!;
+        expect(as.fontSize, qs.fontSize);
+        expect(as.fontFamily, qs.fontFamily);
+        expect(as.fontWeight, qs.fontWeight);
+        expect(as.color, isNot(qs.color));
+      }
+      await t.tap(first);
       await settle(t);
-      expect(find.text(st.s.t('tts_no_voice_t')), findsOneWidget);
+      expect(fake.said, isEmpty);
       await teardown(t);
     });
 
-    testWidgets('tapping a one-liner opens connected facts, each with 🔊, plus "read in notes"', (t) async {
+    testWidgets('tapping a one-liner opens connected facts (दौर 2: बिना 🔊), plus "read in notes"', (t) async {
       phone(t);
       final st = await seeded(t);
       final m = _m(st);
@@ -327,7 +331,10 @@ void main() {
       await t.tap(find.byKey(const ValueKey('ol_0')));
       await settle(t);
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(st.s.t('related_facts'))), findsOneWidget);
-      expect(find.byIcon(Icons.volume_up_rounded), findsNWidgets(1 + 1 + ols[withFacts].facts.length));
+      expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+      for (final f in ols[withFacts].facts) {
+        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(f)), findsOneWidget);
+      }
       expect(find.byKey(const ValueKey('facts_notes')), findsOneWidget);
       await teardown(t);
     });

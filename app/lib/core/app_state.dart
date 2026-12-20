@@ -142,7 +142,11 @@ class AppState extends ChangeNotifier {
       final rsz2 = (j['rsz2'] as num?)?.toInt();
       final rszOld = (j['rsz'] as num?)?.toInt();
       readSize = ReadSize.clamp(rsz2 ?? (rszOld == null ? ReadSize.defaultIndex : rszOld + ReadSize.legacyShift));
-      readFont = ReadFont.ids.contains(j['rfont']) ? j['rfont'] as String : ReadFont.ids.first;
+      // दौर 2 (निदेशक, 19 दिसं रात): डिफ़ॉल्ट Tiro। ख़ुद चुना फ़ॉन्ट 'rfont' में सहेजा रहता है (वही चलेगा); 'rfont' न हो =
+      // कभी चुना नहीं → नया डिफ़ॉल्ट। सीमा: पुराने संस्करण में Mukta (तब का डिफ़ॉल्ट) सहेजा ही नहीं जाता था, इसलिए जिसने
+      // जान-बूझकर Mukta चुना था वह भी "बिना चुनाव" दिखता है और उसे Tiro मिलेगा (मेनू से फिर Mukta चुन सकता है)।
+      readFontChosen = ReadFont.ids.contains(j['rfont']);
+      readFont = readFontChosen ? j['rfont'] as String : ReadFont.defaultId;
       readTheme = ReadTheme.values.asNameMap()[j['rth']] ?? ReadTheme.dark;
       readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
       noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
@@ -223,7 +227,7 @@ class AppState extends ChangeNotifier {
         if (!shareStudying) 'shs': false,
         if (caTag != null) 'cat': caTag,
         if (readSize != ReadSize.defaultIndex) 'rsz2': readSize,
-        if (readFont != ReadFont.ids.first) 'rfont': readFont,
+        if (readFontChosen) 'rfont': readFont,
         if (readTheme != ReadTheme.dark) 'rth': readTheme.name,
         if (readDim > 0) 'rdim': readDim,
         if (noteSource != 'alfa') 'nsrc': noteSource,
@@ -280,12 +284,16 @@ class AppState extends ChangeNotifier {
   double get oneLinerScale => ReadSize.scaleOf(readSize + ReadSize.oneLinerOffset);
 
   /// चरण A (पाठक-सेटिंग): फ़ॉन्ट ([ReadFont.ids]), रंग-थीम, और ऐप के अंदर की रोशनी घटाने वाली परत (0 = पूरी रोशनी)
-  String readFont = ReadFont.ids.first;
+  String readFont = ReadFont.defaultId;
+
+  /// छात्र ने फ़ॉन्ट-मेनू से ख़ुद चुना (तभी 'rfont' सहेजा जाता है; डिफ़ॉल्ट बदलने पर उसकी पसंद नहीं बदलती)
+  bool readFontChosen = false;
   ReadTheme readTheme = ReadTheme.dark;
   double readDim = 0;
   void setReadFont(String id) {
-    if (!ReadFont.ids.contains(id) || id == readFont) return;
+    if (!ReadFont.ids.contains(id) || (id == readFont && readFontChosen)) return;
     readFont = id;
+    readFontChosen = true;
     save();
   }
 
@@ -590,10 +598,11 @@ class ReadSize {
   static bool canBigger(int i) => i < steps.length - 1;
 }
 
-/// नोट्स-पाठक के फ़ॉन्ट (सब OFL; pubspec में दर्ज)। पहला = डिफ़ॉल्ट (Mukta, पूरे ऐप का फ़ॉन्ट)।
+/// नोट्स-पाठक के फ़ॉन्ट (सब OFL; pubspec में दर्ज)। डिफ़ॉल्ट = [defaultId] (Tiro, किताब जैसा — निदेशक, दौर 2)।
 class ReadFont {
   ReadFont._();
-  static const ids = ['Mukta', 'Hind', 'Poppins', 'Martel', 'TiroDevanagariHindi'];
+  static const defaultId = 'TiroDevanagariHindi';
+  static const ids = ['TiroDevanagariHindi', 'Mukta', 'Hind', 'Poppins', 'Martel'];
   static const names = {'Mukta': 'मुक्ता', 'Hind': 'हिन्द', 'Poppins': 'पॉपिन्स', 'Martel': 'मार्टेल', 'TiroDevanagariHindi': 'टीरो'};
   static const namesEn = {'Mukta': 'Mukta', 'Hind': 'Hind', 'Poppins': 'Poppins', 'Martel': 'Martel (serif)', 'TiroDevanagariHindi': 'Tiro (book)'};
   static String name(String id, String lang) => (lang == 'en' ? namesEn : names)[id] ?? id;

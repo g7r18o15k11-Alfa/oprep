@@ -84,11 +84,12 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
             Expanded(
               child: GameBtn(
                 key: const ValueKey('tm_audio'),
-                label: _st == _St.loading ? s.t('tm_audio_loading') : (on ? s.t('tm_audio_stop') : '🎧 ${s.t('tm_audio_btn')}'),
+                label: _st == _St.loading ? s.t('tm_audio_loading') : (on ? s.t('tm_audio_stop') : s.t('ol2_audio')),
                 kind: GameBtnKind.accent,
                 color: G.cyan,
                 height: 40,
-                icon: on ? Icons.pause_rounded : null,
+                // दौर 2 (निदेशक): एक ही बटन, केवल "ऑडियो नोट्स" — उसी टॉपिक का पूरा रिकॉर्ड किया ऑडियो
+                icon: on ? Icons.pause_rounded : Icons.headphones_rounded,
                 onTap: _toggle,
               ),
             ),

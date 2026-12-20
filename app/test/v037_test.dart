@@ -86,7 +86,7 @@ void main() {
       }
     }
 
-    testWidgets('v0.3.8: MCQ दबाने पर सीधे एक खिड़की — सारे स्तरों का सेट, पिछला स्तर पहले से, टॉपिक-डिब्बे की पंक्ति', (t) async {
+    testWidgets('v0.3.8: MCQ दबाने पर सीधे एक खिड़की — सारे स्तरों का सेट, (दौर 2) पुराना सहेजा स्तर बेअसर, टॉपिक-डिब्बे की पंक्ति', (t) async {
       phone(t);
       final st = await seeded(t);
       st.setStudyFinder(st.exam, {...?st.studyFinder[st.exam], 'lvl': 2});
@@ -104,7 +104,7 @@ void main() {
       }
       expect(find.byType(AlertDialog), findsNothing, reason: '"तैयार हो रहा है" वाली रोकने वाली खिड़की नहीं');
       expect(req, isNotNull);
-      expect(req!.initialLevel, 2);
+      expect(req!.initialLevel, isNull, reason: 'दौर 2: कठिनाई का चुनाव हटा — पहले सहेजा स्तर (2) असर नहीं करता');
       expect(req!.initialCount, 10);
       expect(req!.subtitle, isNotEmpty);
       expect({for (final q in req!.questions) q.level}.length, greaterThan(1), reason: 'सारे स्तर — चुनाव खिड़की पर');

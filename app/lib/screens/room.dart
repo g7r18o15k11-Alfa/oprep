@@ -499,11 +499,9 @@ class RoomStopwatch extends StatelessWidget {
         child: Align(
           alignment: Alignment.centerLeft,
           child: StudyClock(
-            size: 32,
+            size: 34,
             dim: !active,
-            minutesOnly: true,
             millis: () => st.room.clockMs,
-            seconds: () => st.room.clockSec,
             running: () => st.room.active && !st.room.paused,
           ),
         ),

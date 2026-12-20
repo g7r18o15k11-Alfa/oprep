@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/coins.dart';
-import '../core/tts.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
 import '../widgets/common.dart';
@@ -16,7 +15,9 @@ import '../widgets/topic_picker.dart';
 import 'notes.dart';
 
 /// वन-लाइनर — 10-10 के पन्ने; "अगले 10" दबाने पर वे 10 "देखे" गिने जाते हैं (सही गिनती, बिना अंदाज़े)।
-/// v0.3.1: हर पंक्ति पर 🔊 · "सब सुनें" · छूने पर जुड़े तथ्य · हर 10 पर शाबाशी · set पूरा होने पर popup + अगला क़दम।
+/// छूने पर जुड़े तथ्य · हर 10 पर शाबाशी · set पूरा होने पर popup + अगला क़दम।
+/// दौर 2 (निदेशक): हर बॉक्स से क्रम-संख्या और 🔊 हटे (पाठ को पूरी चौड़ाई), अलग-अलग पंक्ति बोलना और "सब सुनें" (फ़ोन की
+/// मशीनी आवाज़) नहीं — सुनना हो तो पूरे टॉपिक का रिकॉर्ड किया ऑडियो, एक ही बटन "ऑडियो नोट्स" (न हो तो बटन नहीं)।
 class OneLinersScreen extends StatelessWidget {
   const OneLinersScreen({super.key, required this.exam, required this.subject, this.topic, this.chapter});
   final String exam;
@@ -141,12 +142,7 @@ class OneLinerPagerState extends State<OneLinerPager> {
   /// इस पन्ने पर कितनी देर रहे (असली पढ़ाई पर ही सिक्के — CoinRules.olReadSecPerLine)
   final Stopwatch _onPage = Stopwatch();
 
-  /// "सब सुनें": अभी कौन-सी पंक्ति (पन्ने में index), null = बंद
-  int? playing;
-  bool paused = false;
-  int _gen = 0;
-
-  /// इस टॉपिक का रिकॉर्ड किया ऑडियो/वीडियो (catalog में हो तो); न हो तो पुराना "सब सुनें"
+  /// इस टॉपिक का रिकॉर्ड किया ऑडियो/वीडियो (catalog में हो तो); न हो तो कोई सुनने का बटन नहीं
   TopicMediaEntry? _media;
 
   @override
@@ -183,8 +179,6 @@ class OneLinerPagerState extends State<OneLinerPager> {
   /// v0.3.9 (निदेशक: "इनाम सिर्फ़ असली पढ़ाई पर"): पन्ना बहुत जल्दी पलटा तो आगे बढ़ते हैं (⭐ की प्रगति भी), पर गिनती/सिक्के
   /// नहीं (10 पंक्ति ≈ 25 से)। सिक्के वही दर: हर पंक्ति 0.2 (CoinRules.oneliners25) — 10 का पन्ना ≈ 2, 20 का ≈ 4।
   Future<void> next() async {
-    await _stopAll();
-    if (!mounted) return;
     final st = AppScope.read(context);
     final end = ((_page + 1) * pageSize).clamp(0, widget.items.length);
     final newly = end - _page * pageSize;
@@ -198,7 +192,6 @@ class OneLinerPagerState extends State<OneLinerPager> {
       } else {
         toast(context, st.s.t('ol_too_fast'));
       }
-      unawaited(_stopAll());
       setState(() => _page++);
       _onPage
         ..reset()
@@ -214,8 +207,6 @@ class OneLinerPagerState extends State<OneLinerPager> {
   /// v0.3.9: पिछला पन्ना (कोई गिनती/सिक्का नहीं)
   Future<void> prev() async {
     if (_page == 0) return;
-    await _stopAll();
-    if (!mounted) return;
     setState(() => _page--);
     _onPage
       ..reset()
@@ -227,7 +218,6 @@ class OneLinerPagerState extends State<OneLinerPager> {
   void setPageSize(int n) {
     if (n == pageSize || !sizes.contains(n)) return;
     final first = _page * pageSize;
-    unawaited(_stopAll());
     setState(() {
       pageSize = n;
       _page = first ~/ n;
@@ -235,75 +225,8 @@ class OneLinerPagerState extends State<OneLinerPager> {
     AppScope.read(context).store.prefs.setInt(sizePref, n);
   }
 
-  Future<void> _stopAll() async {
-    _gen++;
-    if (playing != null) await Speaker.instance.stop();
-    if (mounted) setState(() => playing = null);
-  }
-
-  /// एक पंक्ति बोलें
-  Future<void> speakOne(String text) async {
-    await _stopAll();
-    if (!mounted) return;
-    final st = AppScope.read(context);
-    final r = await Speaker.instance.speak(text, st.lang == 'en' && !RegExp(r'[ऀ-ॿ]').hasMatch(text) ? 'en' : 'hi');
-    if (mounted) _speakError(r);
-  }
-
-  void _speakError(SpeakResult r) {
-    final s = AppScope.read(context).s;
-    if (r == SpeakResult.noVoice) infoSheet(context, s.t('tts_no_voice_t'), s.t('tts_no_voice'));
-    if (r == SpeakResult.failed) toast(context, s.t('tts_fail'));
-  }
-
-  /// "सब सुनें": इस पन्ने के वन-लाइनर एक-एक करके; रोकें/अगला
-  Future<void> listenAll({int from = 0}) async {
-    final st = AppScope.read(context);
-    final gen = ++_gen;
-    final items = slice;
-    setState(() {
-      playing = from;
-      paused = false;
-    });
-    for (var i = from; i < items.length; i++) {
-      if (gen != _gen || !mounted) return;
-      setState(() => playing = i);
-      final text = items[i].text(st.lang);
-      final r = await Speaker.instance.speak(text, st.lang == 'en' && !RegExp(r'[ऀ-ॿ]').hasMatch(text) ? 'en' : 'hi');
-      if (gen != _gen || !mounted) return;
-      if (r != SpeakResult.ok) {
-        _speakError(r);
-        setState(() => playing = null);
-        return;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 350));
-    }
-    if (gen == _gen && mounted) setState(() => playing = null);
-  }
-
-  void pause() {
-    _gen++;
-    Speaker.instance.stop();
-    setState(() => paused = true);
-  }
-
-  void resume() => listenAll(from: playing ?? 0);
-
-  void skip() {
-    final i = (playing ?? -1) + 1;
-    Speaker.instance.stop();
-    if (i >= slice.length) {
-      _stopAll();
-    } else {
-      listenAll(from: i);
-    }
-  }
-
   @override
   void dispose() {
-    _gen++;
-    // स्क्रीन छोड़ते ही आवाज़ बंद — एक पंक्ति वाली 🔊 भी (वह playing नहीं बदलती)
-    Speaker.instance.stop();
     _scroll.dispose();
     super.dispose();
   }
@@ -358,13 +281,10 @@ class OneLinerPagerState extends State<OneLinerPager> {
                   ),
                   const SizedBox(width: 6),
                   _SizeChip(value: pageSize, onPick: setPageSize),
-                  const SizedBox(width: 4),
-                  if (_media?.audio == null) _ListenAllButton(state: this),
                 ],
               ),
             ),
             if (_media != null) TopicMediaBar(entry: _media!),
-            if (playing != null || paused) _PlayerBar(state: this),
             Expanded(
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.oneLinerScale)),
@@ -379,9 +299,6 @@ class OneLinerPagerState extends State<OneLinerPager> {
                     return OneLinerCard(
                       key: ValueKey('ol_${from + i}'),
                       item: items[i],
-                      n: from + i + 1,
-                      active: playing == i,
-                      onSpeak: () => speakOne(items[i].text(st.lang)),
                       onOpen: () => _openFacts(items[i]),
                     );
                   },
@@ -436,28 +353,6 @@ class OneLinerPagerState extends State<OneLinerPager> {
       text: item.text(st.lang),
       facts: facts,
       onNotes: notes ? () => Navigator.push(context, page(NotesScreen(exam: widget.exam, topic: t))) : null,
-    );
-  }
-}
-
-class _ListenAllButton extends StatelessWidget {
-  const _ListenAllButton({required this.state});
-  final OneLinerPagerState state;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    final on = state.playing != null || state.paused;
-    // v0.3.9 (निदेशक): सुनने का बटन अलग रंग (फ़िरोज़ी) — नारंगी वन-लाइनर में साफ़ दिखे
-    return GameBtn(
-      key: const ValueKey('ol_listen_all'),
-      label: on ? s.t('ol_listen_stop') : s.t('ol_listen_all'),
-      kind: GameBtnKind.accent,
-      color: G.cyan,
-      expand: false,
-      height: 38,
-      fontSize: 13.5,
-      icon: on ? Icons.stop_rounded : Icons.headphones_rounded,
-      onTap: () => on ? state._stopAll() : state.listenAll(),
     );
   }
 }
@@ -544,57 +439,17 @@ class OlLangChip extends StatelessWidget {
   }
 }
 
-class _PlayerBar extends StatelessWidget {
-  const _PlayerBar({required this.state});
-  final OneLinerPagerState state;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    final i = (state.playing ?? 0) + 1;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 2),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: C.tint(C.ol, .14),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: C.ol.withValues(alpha: .5)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.graphic_eq_rounded, color: C.ol, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              s.f('ol_listening', {'i': i, 'n': state.slice.length}),
-              style: ts(14, w: FontWeight.w700, c: C.ol),
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('ol_pause'),
-            tooltip: state.paused ? s.t('ol_resume') : s.t('ol_pause'),
-            onPressed: state.paused ? state.resume : state.pause,
-            icon: Icon(state.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: C.ol),
-          ),
-          IconButton(
-            key: const ValueKey('ol_skip'),
-            tooltip: s.t('ol_skip'),
-            onPressed: state.skip,
-            icon: const Icon(Icons.skip_next_rounded, color: C.ol),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// एक वन-लाइनर: क्रम · पाठ (उत्तर फ़िरोज़ी) · 🔊 · "पेपर में आया" (★ वर्ष)। छूने पर जुड़े तथ्य।
+/// एक वन-लाइनर: पाठ (प्रश्न ऊपर, उत्तर अपनी पंक्ति में) · "पेपर में आया" (★ वर्ष)। छूने पर जुड़े तथ्य।
+/// दौर 2 (निदेशक): क्रम-संख्या और 🔊 नहीं (बाएँ-दाएँ का हाशिया ख़त्म, पाठ पूरी चौड़ाई में); प्रश्न और उत्तर का फ़ॉन्ट-आकार,
+/// प्रकार और मोटाई एक ही — केवल रंग अलग (उत्तर वन-लाइनर के फ़िरोज़ी रंग में)।
 class OneLinerCard extends StatelessWidget {
-  const OneLinerCard({super.key, required this.item, required this.n, required this.onSpeak, this.onOpen, this.active = false});
+  const OneLinerCard({super.key, required this.item, this.onOpen});
   final OneLinerItem item;
-  final int n;
-  final VoidCallback onSpeak;
   final VoidCallback? onOpen;
-  final bool active;
+
+  /// प्रश्न और उत्तर दोनों का एक ही अक्षर-रूप
+  static const textStyle = TextStyle(fontSize: 16, height: 1.45, fontWeight: FontWeight.w600, color: C.text);
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
@@ -606,64 +461,47 @@ class OneLinerCard extends StatelessWidget {
     final pyqYears = star >= 0 ? full.substring(star + 1).trim() : null;
     final arrow = text.indexOf('→');
     final hasFacts = (item.oneLiner?.facts.isNotEmpty ?? false) || (item.question?.facts.isNotEmpty ?? false);
-    const base = TextStyle(fontSize: 16, height: 1.45, fontWeight: FontWeight.w600, color: C.text);
-    final edge = item.isMistake ? C.medium : (active ? C.ol : C.line);
+    const base = textStyle;
+    final edge = item.isMistake ? C.medium : C.line;
     return Material(
-      color: item.isMistake ? C.tint(C.medium, .10) : (active ? C.tint(C.ol, .12) : const Color(0xD9151A23)),
+      color: item.isMistake ? C.tint(C.medium, .10) : const Color(0xD9151A23),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onOpen,
         child: Container(
+          width: double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: edge, width: active ? 1.6 : 1),
+            border: Border.all(color: edge),
           ),
-          padding: const EdgeInsets.fromLTRB(12, 8, 2, 8),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: SizedBox(
-                  width: 24,
-                  child: Text('$n', style: numStyle(12.5, color: C.faint)),
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              if (item.isMistake) ...[
+                Tag(s.t('not_done_before'), color: C.medium, bg: C.tint(C.medium, .18), icon: Icons.history_rounded),
+                const SizedBox(height: 4),
+              ],
+              // v0.3.8 (निदेशक): प्रश्न ऊपर, उत्तर अपनी अलग पंक्ति में — दौर 2: वही आकार/प्रकार, केवल रंग अलग
+              if (arrow > 0) ...[
+                Text(text.substring(0, arrow).trimRight(), key: const ValueKey('ol_q'), style: base),
+                const SizedBox(height: 2),
+                Text(text.substring(arrow + 1).trim(), key: const ValueKey('ol_a'), style: base.copyWith(color: C.ol)),
+              ] else
+                Text(text, style: base),
+              if ((pyqYears != null && pyqYears.isNotEmpty) || hasFacts) ...[
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    if (item.isMistake) ...[
-                      Tag(s.t('not_done_before'), color: C.medium, bg: C.tint(C.medium, .18), icon: Icons.history_rounded),
-                      const SizedBox(height: 4),
-                    ],
-                    // v0.3.8 (निदेशक): प्रश्न ऊपर, उत्तर अपनी अलग पंक्ति में (→ के साथ, हरे गाढ़े अक्षर)
-                    if (arrow > 0) ...[
-                      Text(text.substring(0, arrow).trimRight(), key: const ValueKey('ol_q'), style: base),
-                      const SizedBox(height: 3),
-                      Row(key: const ValueKey('ol_a'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Padding(padding: EdgeInsets.only(top: 3, right: 6), child: Icon(Icons.subdirectory_arrow_right_rounded, size: 18, color: C.ol)),
-                        Expanded(child: Text(text.substring(arrow + 1).trim(), style: base.copyWith(color: C.ol, fontWeight: FontWeight.w800))),
-                      ]),
-                    ] else
-                      Text(text, style: base),
-                    if ((pyqYears != null && pyqYears.isNotEmpty) || hasFacts) ...[
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          if (pyqYears != null && pyqYears.isNotEmpty)
-                            Tag(s.f('ol_in_paper', {'y': pyqYears}), color: C.gold, bg: C.tint(C.gold, .14), icon: Icons.history_edu_rounded),
-                          if (hasFacts) Tag(s.t('ol_has_facts'), color: C.ol, bg: C.tint(C.ol, .12), icon: Icons.hub_rounded),
-                        ],
-                      ),
-                    ],
+                    if (pyqYears != null && pyqYears.isNotEmpty)
+                      Tag(s.f('ol_in_paper', {'y': pyqYears}), color: C.gold, bg: C.tint(C.gold, .14), icon: Icons.history_edu_rounded),
+                    if (hasFacts) Tag(s.t('ol_has_facts'), color: C.ol, bg: C.tint(C.ol, .12), icon: Icons.hub_rounded),
                   ],
                 ),
-              ),
-              SpeakButton(onTap: onSpeak, active: active, label: s.t('tts_listen'), color: G.cyan),
+              ],
             ],
           ),
         ),
@@ -672,32 +510,10 @@ class OneLinerCard extends StatelessWidget {
   }
 }
 
-/// 🔊 बटन (48 छूने की जगह)
-class SpeakButton extends StatelessWidget {
-  const SpeakButton({super.key, required this.onTap, required this.label, this.active = false, this.color = C.ol});
-  final VoidCallback onTap;
-  final String label;
-  final bool active;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: label,
-    onPressed: onTap,
-    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-    icon: Icon(active ? Icons.graphic_eq_rounded : Icons.volume_up_rounded, color: color, size: 22),
-  );
-}
-
-/// जुड़े तथ्य की शीट — हर तथ्य पर 🔊, नीचे "नोट्स में पढ़ें"। तथ्य कभी गढ़े नहीं जाते (pack से ही)।
+/// जुड़े तथ्य की शीट — नीचे "नोट्स में पढ़ें"। तथ्य कभी गढ़े नहीं जाते (pack से ही)। दौर 2: पंक्ति-वार 🔊 नहीं।
 Future<void> showFactsSheet(BuildContext context, {required String text, required List<String> facts, VoidCallback? onNotes}) {
   final st = AppScope.read(context);
   final s = st.s;
-  Future<void> say(String t) async {
-    final r = await Speaker.instance.speak(t, st.lang == 'en' && !RegExp(r'[ऀ-ॿ]').hasMatch(t) ? 'en' : 'hi');
-    if (!context.mounted) return;
-    if (r == SpeakResult.noVoice) infoSheet(context, s.t('tts_no_voice_t'), s.t('tts_no_voice'));
-    if (r == SpeakResult.failed) toast(context, s.t('tts_fail'));
-  }
 
   return showModalBottomSheet<void>(
     context: context,
@@ -710,19 +526,11 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
         top: false,
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(16, 0, 8, 16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Text(text.replaceAll(RegExp(r'\s*★.*$'), ''), style: ts(17, w: FontWeight.w800, h: 1.4)),
-                  ),
-                ),
-                SpeakButton(onTap: () => say(text), label: s.t('tts_listen')),
-              ],
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(text.replaceAll(RegExp(r'\s*★.*$'), ''), style: ts(17, w: FontWeight.w800, h: 1.4)),
             ),
             if (facts.isNotEmpty) ...[
               GoldHeading(s.t('related_facts'), icon: Icons.hub_rounded, size: 16, padding: const EdgeInsets.only(top: 10, bottom: 4)),
@@ -744,7 +552,6 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
                           child: Text(f, style: ts(15, w: FontWeight.w600, h: 1.45)),
                         ),
                       ),
-                      SpeakButton(onTap: () => say(f), label: s.t('tts_listen')),
                     ],
                   ),
                 ),
@@ -752,7 +559,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
             if (onNotes != null) ...[
               const SizedBox(height: 8),
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: EdgeInsets.zero,
                 child: TonalBtn(
                   s.t('ol_read_notes'),
                   key: const ValueKey('facts_notes'),

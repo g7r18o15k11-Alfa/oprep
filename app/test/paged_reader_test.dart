@@ -1,4 +1,5 @@
-// निदेशक (19 दिसं): नोट्स पन्नों में — नीचे के बटन, स्वाइप, बाएँ/दाएँ टैप; ऊपर प्रगति; जगह याद; A+ पर फिर से नाप।
+// निदेशक (19 दिसं): नोट्स पन्नों में — स्वाइप, बाएँ/दाएँ टैप; ऊपर प्रगति; जगह याद; A+ पर फिर से नाप।
+// दौर 2: नीचे के "पिछला/अगला" बटन हटे (बस पतली पन्ना-रेखा) — आगे-पीछे स्वाइप और टैप-ज़ोन (<28% / >72%) से।
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/screens/notes.dart';
@@ -17,7 +18,7 @@ Future<void> _wait(WidgetTester t) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final (w, h) in [(320.0, 640.0), (360.0, 800.0)]) {
-    testWidgets('${w.toInt()}×${h.toInt()}: बटन, स्वाइप, टैप से पन्ने; प्रगति; जगह याद; नाप बदलने पर फिर से पन्ने', (t) async {
+    testWidgets('${w.toInt()}×${h.toInt()}: स्वाइप, टैप से पन्ने (बटन नहीं); प्रगति; जगह याद; नाप बदलने पर फिर से पन्ने', (t) async {
       phone(t, w: w, h: h);
       final st = await seeded(t);
       final tp = st.repo.manifestIfLoaded('sipahi')!.topicById['history-1-1']!;
@@ -31,8 +32,13 @@ void main() {
       expect(rd().page, 0);
       expect(find.byType(ListView), findsNothing, reason: 'ऊपर-नीचे वाली लंबी सूची नहीं');
       expect(find.text('1 / $n'), findsOneWidget);
-      // बटन
-      await t.tap(find.byKey(const ValueKey('reader_next')));
+      // दौर 2: नीचे पिछला/अगला बटन नहीं, पतली पन्ना-रेखा है
+      expect(find.byKey(const ValueKey('reader_next')), findsNothing);
+      expect(find.byKey(const ValueKey('reader_prev')), findsNothing);
+      expect(find.byKey(const ValueKey('reader_page_line')), findsOneWidget);
+      expect(t.getSize(find.byKey(const ValueKey('reader_page_line'))).height, lessThanOrEqualTo(PagedReader.navHeight));
+      // स्वाइप → आगे
+      await t.fling(find.byKey(const ValueKey('reader_pages')), const Offset(-300, 0), 1200);
       await settle(t);
       expect(rd().page, 1);
       expect(ns.scrolled, closeTo(1 / (n - 1), 1e-6));
@@ -59,7 +65,14 @@ void main() {
       rd().goTo(rd().pages - 1, animate: false);
       await settle(t);
       expect(ns.scrolled, 1.0);
-      expect(find.byKey(const ValueKey('reader_next')), findsOneWidget);
+      // आख़िरी पन्ने पर दाएँ टैप — कुछ नहीं टूटता; बाएँ स्वाइप से पीछे
+      final r2 = t.getRect(find.byKey(const ValueKey('reader_pages')));
+      await t.tapAt(Offset(r2.right - 12, r2.center.dy));
+      await settle(t);
+      expect(rd().page, rd().pages - 1);
+      await t.fling(find.byKey(const ValueKey('reader_pages')), const Offset(300, 0), 1200);
+      await settle(t);
+      expect(rd().page, rd().pages - 2);
       await teardown(t);
     });
   }

@@ -125,7 +125,7 @@ void main() {
     });
 
     for (final w in [360.0, 320.0]) {
-      testWidgets('${w.toInt()}: नोट्स का ऊपरी पट्टा — तीनों बराबर, चुना "नोट्स" पूरा भरा; निचला "अगला" सुनहरा भरा', (t) async {
+      testWidgets('${w.toInt()}: नोट्स का ऊपरी पट्टा — तीनों बराबर, चुना "नोट्स" पूरा भरा; (दौर 2) नीचे बटन नहीं', (t) async {
         _phone(t, w);
         final st = await seeded(t);
         final tp = st.repo.manifestIfLoaded('sipahi')!.topicById['history-1-1']!;
@@ -138,17 +138,16 @@ void main() {
         for (final r in slots) {
           expect((r.width - slots[0].width).abs(), lessThan(1), reason: 'बराबर हिस्से');
         }
-        expect(slots[1].left - slots[0].right, inInclusiveRange(5.5, 8.5), reason: 'गैप 6–8dp');
+        // दौर 2 (निदेशक): एक जुड़ी पट्टी — हिस्सों के बीच केवल पतली खड़ी रेखा (गैप नहीं)
+        expect(slots[1].left - slots[0].right, inInclusiveRange(.5, 2), reason: 'बीच में केवल ~1dp की रेखा');
         for (var i = 0; i < 3; i++) {
-          final fill = t.getRect(find.descendant(of: find.byKey(ValueKey('reader_tab_$i')), matching: find.byType(Container)).first);
+          final fill = t.getRect(find.byKey(ValueKey('reader_tab_fill_$i')));
           expect(fill.width, greaterThan(slots[i].width - 1), reason: 'टैब $i का भराव पूरी चौड़ाई');
         }
-        final next = t.widget<Container>(find.descendant(of: find.byKey(const ValueKey('reader_next')), matching: find.byType(Container)).first);
-        final deco = next.decoration as ShapeDecoration;
-        expect(deco.gradient, isNotNull, reason: 'चालू "अगला" = सुनहरा भराव');
-        final prev = t.widget<Container>(find.descendant(of: find.byKey(const ValueKey('reader_prev')), matching: find.byType(Container)).first);
-        expect((prev.decoration as ShapeDecoration).gradient, isNull, reason: 'बंद "पिछला" = धुँधला');
-        expect(t.getSize(find.byKey(const ValueKey('reader_next'))).height, greaterThanOrEqualTo(44));
+        // दौर 2: नीचे "पिछला/अगला" बटन नहीं (स्वाइप/टैप से) — पतली पन्ना-रेखा
+        expect(find.byKey(const ValueKey('reader_next')), findsNothing);
+        expect(find.byKey(const ValueKey('reader_prev')), findsNothing);
+        expect(find.byKey(const ValueKey('reader_page_line')), findsOneWidget);
         expect(t.takeException(), isNull);
         await teardown(t);
       });

@@ -632,6 +632,10 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mcq.avail': ('{n} प्रश्न उपलब्ध', '{n} questions available'),
   'mcq.time': ('हर प्रश्न के लिए {s} सेकंड — जल्दी उत्तर देंगे तो अगला प्रश्न तुरंत आएगा।', '{s} seconds for each question — answer early and the next one comes at once.'),
   'mcq.record': ('रिकॉर्ड करके खेलें', 'Record and play'),
+  // दौर 2 (निदेशक 19 दिसं रात): MCQ-खिड़की छोटी — कठिनाई नहीं, "N उपलब्ध" हेडिंग में, त्वरित गिनती, "स्टार्ट MCQ"
+  'mcq2.avail': ('{n} उपलब्ध', '{n} available'),
+  'mcq2.all': ('सभी ({n})', 'All ({n})'),
+  'mcq2.start': ('स्टार्ट MCQ', 'Start MCQ'),
   // ---------------- v0.5.1 (निदेशक 19 दिसं): सीढ़ी का popup, असली गतिविधि के नाम, फ़्लैश कार्ड ----------------
   'lad.choose': ('इनमें से चुनें', 'Choose one'),
   'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),

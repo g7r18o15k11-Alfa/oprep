@@ -145,8 +145,10 @@ class ArcadePractice {
   }
 }
 
-/// v0.3.8 (निदेशक): MCQ शुरू करने की एक ही खिड़की — "MCQ टेस्ट" सुनहरी पट्टी · टॉपिक का सजा डिब्बा · कठिनाई ·
-/// "कितने प्रश्न करने हैं?" · [खेल शुरू करें] · "रिकॉर्ड करके खेलें"। रफ़्तार/परीक्षा-गति के विकल्प नहीं — हर प्रश्न 30 s।
+/// v0.3.8 (निदेशक): MCQ शुरू करने की एक ही खिड़की — "MCQ टेस्ट" सुनहरी पट्टी · टॉपिक का सजा डिब्बा ·
+/// "कितने प्रश्न करने हैं? … N उपलब्ध" (− संख्या + और नीचे 10 · 20 · 30 … · सभी (N)) · [स्टार्ट MCQ] · "रिकॉर्ड करके खेलें"।
+/// दौर 2 (निदेशक, 19 दिसं रात): कठिनाई का डिब्बा हटा (बदलने का विकल्प नहीं — हमेशा सभी स्तर; पहले से चुना/सहेजा स्तर
+/// [PracticeRequest.initialLevel] अब अनदेखा), "हर प्रश्न 30 सेकंड…" और नीचे की "उपलब्ध: N" पंक्ति हटीं, बटन पर गिनती नहीं।
 class PracticeStartPage extends StatefulWidget {
   const PracticeStartPage({super.key, required this.env, required this.request, this.onRoundEnd});
   final ArcadeEnv env;
@@ -173,12 +175,8 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       if (q.toDrillItem(env.lang) case final it?) (it, q.level),
   ];
 
-  /// v0.3.8: कठिनाई का चुनाव तभी जब प्रश्नों पर स्तर लिखा हो (और राउंड तय न हो)
-  bool get _hasLevels => !_fixed && _all.any((e) => e.$2 != null);
-  late int? _level = _hasLevels && widget.request.initialLevel != null && _countAt(widget.request.initialLevel) > 0 ? widget.request.initialLevel : null;
-  int _countAt(int? l) => l == null ? _all.length : _all.where((e) => e.$2 == l).length;
-
-  List<DrillItem> get _items => [for (final e in _all) if (_level == null || e.$2 == _level) e.$1];
+  /// दौर 2: सारे स्तरों के प्रश्न (कठिनाई का चुनाव नहीं)
+  List<DrillItem> get _items => [for (final e in _all) e.$1];
 
   /// v0.3.7: a challenge (or any host-fixed round) keeps its size — fair for both players
   bool get _fixed => widget.request.roundSize != null;
@@ -206,12 +204,6 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     if (!mounted || v == null || _fixed || _items.isEmpty) return;
     setState(() => _count = v.clamp(1, _items.length));
   }
-
-  void _setLevel(int? l) => setState(() {
-    _level = l;
-    final n = _items.length;
-    if (n > 0) _count = _count.clamp(1, n);
-  });
 
   void _start() {
     final items = _items;
@@ -271,8 +263,6 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     final s = env.s;
     final items = _items;
     final r = widget.request;
-    final secs = r.secondsPerQuestion.round();
-    final anyExam = items.any((i) => i.kind == DrillKind.exam);
     final pageTitle = r.pageTitle ?? s.t('mcq.title');
     return ArcadeScaffold(
       title: pageTitle,
@@ -304,34 +294,12 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                     children: [
                       Text(r.title(env.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(height: 1.25)),
                       if (r.subtitle != null) Text(r.subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
-                      const SizedBox(height: 2),
-                      Text(s.f('mcq.avail', {'n': _all.length}), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          if (_hasLevels) ...[
-            const SizedBox(height: 8),
-            Panel(
-              key: const ValueKey('mcq_level_box'),
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              border: AC.purple.withValues(alpha: 0.7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq.level'), icon: Icons.signal_cellular_alt_rounded)),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    // शून्य वाले स्तर छिपे (समीक्षा 06) — चुना हुआ हो तो दिखे
-                    children: [for (final l in const [null, 1, 2, 3]) if (l == null || _countAt(l) > 0 || _level == l) _levelChip(l)],
-                  ),
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: 8),
           // v0.3.7: कितने प्रश्न — सुनहरी पट्टी वाली हेडिंग, अपने डिब्बे में
           Panel(
@@ -341,23 +309,46 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('cnt.title'), icon: Icons.format_list_numbered_rounded)),
-                const SizedBox(height: 6),
+                // दौर 2: हेडिंग की पंक्ति में ही "N उपलब्ध"
+                Row(
+                  children: [
+                    Flexible(child: GoldRibbon(s.t('cnt.title'), icon: Icons.format_list_numbered_rounded)),
+                    const SizedBox(width: 8),
+                    Text(
+                      s.f('mcq2.avail', {'n': items.length}),
+                      key: const ValueKey('pr_count_avail'),
+                      style: body.copyWith(fontSize: 14, color: AC.gold, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 if (_fixed || items.isEmpty)
                   Text(s.f('cnt.fixed', {'n': r.roundSize ?? items.length}), style: h3)
-                else
+                else ...[
                   CountStepper(
-                    key: ValueKey('cnt_${_level ?? 0}'),
+                    key: const ValueKey('cnt_all'),
                     value: _count.clamp(1, items.length),
                     max: items.length,
                     onChanged: (v) => setState(() => _count = v),
                     title: s.t('cnt.title'),
                     showTitle: false,
+                    showFooter: false,
                     availableLabel: s.f('cnt.avail', {'n': items.length}),
-                    hint: s.t('cnt.hint'),
                     decrementLabel: s.t('cnt.less'),
                     incrementLabel: s.t('cnt.more'),
                   ),
+                  const SizedBox(height: 8),
+                  // त्वरित गिनती: 10 · 20 · 30 … (उपलब्ध से कम वाले, अधिकतम 50 तक) · सभी (N)
+                  Wrap(
+                    key: const ValueKey('pr_quick'),
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var n = 10; n < items.length && n <= 50; n += 10) _quickChip('$n', n, ValueKey('pr_quick_$n')),
+                      _quickChip(s.f('mcq2.all', {'n': items.length}), items.length, const ValueKey('pr_quick_all')),
+                    ],
+                  ),
+                ],
                 if (r.countNote != null && !_fixed) ...[
                   const SizedBox(height: 8),
                   Row(
@@ -367,18 +358,6 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                       Icon(Icons.flag_rounded, size: 18, color: _count >= (r.initialCount ?? 0) ? AC.green : AC.gold),
                       const SizedBox(width: 6),
                       Expanded(child: Text(r.countNote!, style: body.copyWith(fontSize: 14, color: AC.text, fontWeight: FontWeight.w700))),
-                    ],
-                  ),
-                ],
-                if (anyExam) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    key: const ValueKey('mcq_time_line'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.timer_rounded, size: 17, color: AC.lime),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(s.f('mcq.time', {'s': secs}), style: small.copyWith(color: AC.text))),
                     ],
                   ),
                 ],
@@ -392,7 +371,8 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
               Expanded(
                 child: _StartButton(
                   key: const ValueKey('pr_start'),
-                  label: _fixed || items.isEmpty ? s.t('pr.start') : s.f('pr.start_n', {'n': _count.clamp(1, items.length)}),
+                  label: s.t('mcq2.start'),
+                  still: env.reduceMotion || env.hooks.liteEffects,
                   onTap: items.isEmpty || _busy ? null : _start,
                 ),
               ),
@@ -407,95 +387,141 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     );
   }
 
-  Widget _levelChip(int? l) {
-    final s = env.s;
-    final n = _countAt(l);
-    final sel = _level == l;
-    final c = switch (l) {
-      1 => AC.green,
-      2 => AC.yellow,
-      3 => AC.red,
-      _ => AC.purple,
-    };
-    // समीक्षा 08: गोल गोली नहीं — ऐप के बाकी chip जैसा तिरछा (SlantBorder), रंगीन बिंदु, 44 का छूने का क्षेत्र
-    final label = '${s.t('mcq.lv${l ?? 0}')} · $n';
+  /// त्वरित गिनती का चिप (तिरछा, 36 ऊँचा; चुनी गिनती = सुनहरी किनार + भराव)
+  Widget _quickChip(String label, int n, Key key) {
+    final sel = _count == n;
     return Semantics(
       button: true,
       selected: sel,
-      enabled: n > 0,
-      label: '${s.t('mcq.lv${l ?? 0}')} $n',
+      label: label,
       excludeSemantics: true,
-      child: Opacity(
-        opacity: n == 0 ? 0.4 : 1,
-        child: GestureDetector(
-          key: ValueKey('mcq_lvl_${l ?? 0}'),
-          behavior: HitTestBehavior.opaque,
-          onTapDown: n == 0 ? null : (_) => _setLevel(l),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: ShapeDecoration(
-                color: sel ? Color.alphaBlend(c.withValues(alpha: 0.26), AC.card) : const Color(0xE6151A23),
-                shape: SlantBorder(slant: 7, side: BorderSide(color: sel ? c : AC.line, width: sel ? 1.6 : 1)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (sel) Icon(Icons.check_rounded, size: 16, color: c) else Container(width: 9, height: 9, decoration: BoxDecoration(shape: BoxShape.circle, color: c)),
-                  const SizedBox(width: 6),
-                  Text(label, style: body.copyWith(fontSize: 15, fontWeight: sel ? FontWeight.w800 : FontWeight.w700, color: AC.text, height: 1.1)),
-                ],
-              ),
-            ),
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _count = n),
+        child: Container(
+          height: 36,
+          constraints: const BoxConstraints(minWidth: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: ShapeDecoration(
+            color: sel ? Color.alphaBlend(AC.gold.withValues(alpha: 0.26), AC.card) : const Color(0xE6151A23),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: sel ? AC.gold : AC.line, width: sel ? 1.6 : 1)),
           ),
+          child: Center(widthFactor: 1, child: Text(label, style: numStyle(15, color: sel ? AC.gold : AC.text, weight: FontWeight.w800))),
         ),
       ),
     );
   }
 }
 
-/// v0.3.9: मुख्य बटन — सुनहरा, 44 ऊँचा, आधी चौड़ाई (लंबा लेबल छोटा होकर समाता है)
-class _StartButton extends StatelessWidget {
-  const _StartButton({super.key, required this.label, required this.onTap});
+/// v0.3.9: मुख्य बटन — सुनहरा, 44 ऊँचा, आधी चौड़ाई। दौर 2: केवल "स्टार्ट MCQ" और लूप में चमक (ऊपर से गुज़रती
+/// रोशनी की पट्टी, ~2.6 s); "कम एनिमेशन"/हल्के इफ़ेक्ट में स्थिर।
+class _StartButton extends StatefulWidget {
+  const _StartButton({super.key, required this.label, required this.onTap, this.still = false});
   final String label;
   final VoidCallback? onTap;
+  final bool still;
+  @override
+  State<_StartButton> createState() => _StartButtonState();
+}
+
+class _StartButtonState extends State<_StartButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _shine = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+
+  bool get _loop => !widget.still && widget.onTap != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_loop) _shine.repeat();
+  }
+
+  @override
+  void didUpdateWidget(_StartButton old) {
+    super.didUpdateWidget(old);
+    if (_loop && !_shine.isAnimating) _shine.repeat();
+    if (!_loop && _shine.isAnimating) _shine.stop();
+  }
+
+  @override
+  void dispose() {
+    _shine.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final on = onTap != null;
+    final on = widget.onTap != null;
+    final ink = on ? const Color(0xFF1A1205) : AC.muted;
+    final content = SizedBox(
+      height: 44,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.play_arrow_rounded, size: 20, color: ink),
+            const SizedBox(width: 4),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(widget.label, maxLines: 1, style: h3.copyWith(fontSize: 15.5, color: ink, fontWeight: FontWeight.w900)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
     return Semantics(
       button: true,
-      label: label,
+      label: widget.label,
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         child: Ink(
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 6), gradient: on ? const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold, Color(0xFFC9962A)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
-            color: on ? null : AC.line),
+          decoration: ShapeDecoration(
+            shape: const ChamferShape(cut: 6),
+            gradient: on ? const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold, Color(0xFFC9962A)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
+            color: on ? null : AC.line,
+            shadows: on ? [BoxShadow(color: AC.gold.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -2)] : null,
+          ),
           child: InkWell(
             customBorder: const ChamferShape(cut: 6),
-            onTap: onTap,
-            child: SizedBox(
-              height: 44,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.play_arrow_rounded, size: 20, color: on ? const Color(0xFF1A1205) : AC.muted),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(label, maxLines: 1, style: h3.copyWith(fontSize: 15, color: on ? const Color(0xFF1A1205) : AC.muted, fontWeight: FontWeight.w900)),
-                      ),
+            onTap: widget.onTap,
+            child: !_loop
+                ? content
+                : ClipPath(
+                    clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 6)),
+                    child: AnimatedBuilder(
+                      animation: _shine,
+                      builder: (context, child) {
+                        // रोशनी की तिरछी पट्टी: बाएँ बाहर से दाएँ बाहर तक, चक्कर के पहले 55% में; बाकी समय आराम
+                        final t = (_shine.value / 0.55).clamp(0.0, 1.0);
+                        final x = -1.6 + 3.2 * t;
+                        return Stack(
+                          children: [
+                            child!,
+                            if (t > 0 && t < 1)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    key: const ValueKey('pr_start_shine'),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment(x - 0.5, -1),
+                                        end: Alignment(x + 0.5, 1),
+                                        colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0)],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                      child: content,
                     ),
-                  ],
-                ),
-              ),
-            ),
+                  ),
           ),
         ),
       ),
