@@ -8,6 +8,8 @@ import '../core/flavor.dart';
 import '../screens/test_runner.dart';
 import '../widgets/common.dart';
 import '../widgets/markdown.dart';
+import '../widgets/question_body.dart';
+import '../screens/oneliners.dart' show OlEnglishSoon;
 import 'master_models.dart';
 import 'master_repo.dart';
 import 'master_ui.dart';
@@ -471,7 +473,23 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
 
   void _retry() => setState(() => _pack = AppScope.read(context).master.topic(widget.sub.topic));
   int _factsShown = 15, _qShown = 10;
-  final Set<String> _open = {};
+
+  /// फ़ोन-जाँच 20 दिसं (#11): पहला MCQ अपने-आप खुला — यहाँ वे MCQ जिनकी खुली/बंद हालत छात्र ने बदली (पहले का उलटा)
+  final Set<String> _toggled = {};
+  bool _isOpen(int i, String id) => (i == 0) != _toggled.contains(id);
+
+  /// फ़ोन-जाँच 20 दिसं (#15): वन-लाइनर की सूची बंद रहती है, "वन-लाइनर" बटन (या शीर्षक) से खुलती है
+  bool _factsOpen = false;
+  final _factsKey = GlobalKey();
+
+  void _toggleFacts() {
+    setState(() => _factsOpen = !_factsOpen);
+    if (!_factsOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _factsKey.currentContext;
+      if (c != null && c.mounted) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+    });
+  }
 
   List<Question> _questions(List<MQuestion> qs, S m) =>
       [for (final q in qs) q.toQuestion(widget.exam.id, shiftWord: m.t('mb_shift'), otherExam: m.t('mb_other_exam'))];
@@ -530,8 +548,30 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
               ]),
             ),
             const SizedBox(height: 8),
+            // फ़ोन-जाँच 20 दिसं (#15): सुनहरे "MCQ अभ्यास" के बग़ल में "वन-लाइनर" — छात्र चुने: नोट्स, वन-लाइनर या MCQ
+            if (qs.isNotEmpty || facts.isNotEmpty)
+              Row(children: [
+                if (qs.isNotEmpty)
+                  Expanded(
+                    // गिनती नीचे "MCQ" शीर्षक पर है — 320 पर दोनों बटन पूरे पढ़े जाएँ
+                    child: OpBtn(label: m.t('mbE_mcq_btn'), key: const ValueKey('master_practice'), icon: Icons.play_arrow_rounded, height: 44, fontSize: 14.5, onTap: () => _practice(qs, s.hi)),
+                  ),
+                if (qs.isNotEmpty && facts.isNotEmpty) const SizedBox(width: 8),
+                if (facts.isNotEmpty)
+                  Expanded(
+                    child: OpBtn(
+                      key: const ValueKey('master_ol_btn'),
+                      label: m.t('mbE_ol_btn'),
+                      kind: OpBtnKind.dark,
+                      color: _factsOpen ? G.gold2 : C.ol,
+                      height: 44,
+                      fontSize: 14.5,
+                      trailing: DropArrow(open: _factsOpen, color: _factsOpen ? G.gold1 : C.ol, size: 20),
+                      onTap: _toggleFacts,
+                    ),
+                  ),
+              ]),
             if (qs.isNotEmpty) ...[
-              OpBtn(label: m.f('mb_practice_all', {'n': qs.length}), key: const ValueKey('master_practice'), icon: Icons.play_arrow_rounded, height: 44, onTap: () => _practice(qs, s.hi)),
               if (own.isNotEmpty)
                 OpBtn(
                     label: m.f('mb_practice_own', {'n': own.length}),
@@ -544,16 +584,41 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                     onTap: () => _practice(own, s.hi)),
             ] else
               EmptyNote(m.t('mb_no_lang')),
-            MbSecHead(m.t('mb_oneliners'), top: 12, trailing: facts.isEmpty ? null : Text('${facts.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted))),
-            if (facts.isEmpty) EmptyNote(m.t('mb_oneliners_none')),
-            for (final f in facts.take(_factsShown)) _FactTile(fact: f, exam: widget.exam.id),
-            if (facts.length > _factsShown)
-              OpBtn(label: m.f('mb_show_more', {'n': facts.length - _factsShown}), kind: OpBtnKind.dark, height: 38, fontSize: 13.5, icon: Icons.expand_more_rounded, onTap: () => setState(() => _factsShown += 30)),
+            // वन-लाइनर: बंद (केवल ऊपर का बटन); खुलने पर शीर्षक (छूकर फिर बंद) + सूची
+            if (facts.isNotEmpty && _factsOpen) ...[
+              GestureDetector(
+                key: _factsKey,
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleFacts,
+                child: MbSecHead(m.t('mb_oneliners'),
+                    top: 12,
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${facts.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted)),
+                      const SizedBox(width: 2),
+                      const DropArrow(open: true, color: G.gold1, size: 22),
+                    ])),
+              ),
+              const Padding(padding: EdgeInsets.only(bottom: 6), child: OlEnglishSoon(textKey: 'mbE_facts_en_soon')),
+              for (final f in facts.take(_factsShown)) _FactTile(fact: f, exam: widget.exam.id),
+              if (facts.length > _factsShown)
+                OpBtn(label: m.f('mb_show_more', {'n': facts.length - _factsShown}), kind: OpBtnKind.dark, height: 38, fontSize: 13.5, icon: Icons.expand_more_rounded, onTap: () => setState(() => _factsShown += 30)),
+            ],
             if (qs.isNotEmpty) ...[
               MbSecHead(m.t('mb_mcq'), top: 12, trailing: Text('${qs.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted))),
-              for (final q in qs.take(_qShown)) _QTile(q: q, exam: widget.exam.id, open: _open.contains(q.id), onTap: () {
-                setState(() => _open.contains(q.id) ? _open.remove(q.id) : _open.add(q.id));
-              }),
+              // #11: ऊपर निर्देश, और पहला MCQ पहले से खुला (उदाहरण)
+              Padding(
+                key: const ValueKey('master_q_hint'),
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.touch_app_rounded, size: 17, color: G.cyan)),
+                  const SizedBox(width: 5),
+                  Expanded(child: Text(m.t('mbE_q_hint'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: G.text, height: 1.3))),
+                ]),
+              ),
+              for (final (i, q) in qs.take(_qShown).indexed)
+                _QTile(q: q, exam: widget.exam.id, open: _isOpen(i, q.id), onTap: () {
+                  setState(() => _toggled.contains(q.id) ? _toggled.remove(q.id) : _toggled.add(q.id));
+                }),
               if (qs.length > _qShown)
                 OpBtn(label: m.f('mb_show_more', {'n': qs.length - _qShown}), kind: OpBtnKind.dark, height: 38, fontSize: 13.5, icon: Icons.expand_more_rounded, onTap: () => setState(() => _qShown += 20)),
             ],
@@ -613,7 +678,8 @@ class _FactTile extends StatelessWidget {
             const SizedBox(height: 4),
             Wrap(spacing: 5, runSpacing: 4, children: [
               if (here > 0) mbStat(m.f('mb_asked_here', {'n': here}), fg: G.gold1),
-              if (fact.asked > 0) mbStat(m.f('mb_asked_n', {'n': fact.asked})),
+              // फ़ोन-जाँच 20 दिसं (#13): "कुल N बार पूछा" = बारंबारता → नारंगी डिब्बा (किनार, हल्की भराई, नारंगी पाठ), धूसर नहीं
+              if (fact.asked > 0) _AskedBox(m.f('mb_asked_n', {'n': fact.asked})),
               if (fact.timeSensitive) mbStat(m.t('mb_changeable'), fg: G.amber),
             ]),
           ],
@@ -621,6 +687,32 @@ class _FactTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "कुल N बार पूछा" — नारंगी (बारंबारता) तिरछा डिब्बा; गहरे कार्ड पर पढ़ने लायक़ (नारंगी पाठ ≈ 8:1)
+class _AskedBox extends StatelessWidget {
+  const _AskedBox(this.text);
+  final String text;
+  static const fg = Color(0xFFFFB25C);
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('master_asked_n'),
+        padding: const EdgeInsets.fromLTRB(7, 2, 9, 2),
+        decoration: const ShapeDecoration(
+          color: Color(0x40FF8A1A),
+          shape: SlantBorder(slant: 5, side: BorderSide(color: Color(0xFFFF9F1A), width: 1.3)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.repeat_rounded, size: 13, color: fg),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk'], fontSize: 12, fontWeight: FontWeight.w800, color: fg, height: 1.25)),
+          ),
+        ]),
+      );
 }
 
 class _QTile extends StatelessWidget {
@@ -636,6 +728,10 @@ class _QTile extends StatelessWidget {
     final qq = q.toQuestion(exam, shiftWord: m.t('mb_shift'), otherExam: m.t('mb_other_exam'));
     final lang = qq.showLang(st.lang);
     final opts = qq.options(lang);
+    // फ़ोन-जाँच 20 दिसं (#12): पहले सादा Text — सुमेलन की दोनों सूचियाँ एक के नीचे एक बहती थीं। अब वही साझा QuestionBody
+    // जो टेस्ट में है: सुमेलन = आमने-सामने दो स्तंभ (MatchTable), कथन = अलग पंक्तियाँ; कूट-विकल्प बराबर खानों में।
+    final codes = open ? codeOptions(qq, lang) : null;
+    final cellW = codes == null ? (left: 0.0, right: 0.0) : codeCellWidth(codes);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: OpCard(
@@ -647,12 +743,31 @@ class _QTile extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           mbStat(qq.pyqLabel != null ? '${m.t('mb_pyq')} · ${qq.pyqLabel}' : m.t('mb_alfa_q'), fg: q.ownIn(exam) ? G.gold1 : G.muted),
           const SizedBox(height: 4),
-          Text(qq.text(lang), style: ts(14.5, h: 1.4)),
+          // सूची में प्रश्न थोड़ा छोटा (टेस्ट का 17.5 → ≈15), बनावट वही
+          MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * .86)),
+            child: QuestionBody(key: ValueKey('master_qbody_${q.id}'), q: qq, lang: lang),
+          ),
           if (open) ...[
             const SizedBox(height: 6),
             for (var i = 0; i < opts.length; i++)
-              Text('(${String.fromCharCode(97 + i)}) ${opts[i]}',
-                  style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('(${String.fromCharCode(97 + i)}) ',
+                      style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
+                  Expanded(
+                    child: codes != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: CodeOptionView(code: codes[i], cellWidth: cellW, color: i == qq.answer ? C.greenText : C.text, arrows: qq.qt == 'sequence'),
+                          )
+                        : Text(opts[i], style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
+                  ),
+                ]),
+              ),
+            // सुमेलन: सही जोड़ियाँ शब्दों में ("A क्षय रोग → 4 …")
+            if (codes != null) ...[const SizedBox(height: 4), MatchAnswerWords(q: qq, lang: lang)],
             if (qq.explanation(lang) != null) ...[const SizedBox(height: 6), Text(qq.explanation(lang)!, style: small)],
           ],
         ]),

@@ -225,15 +225,18 @@ class OneLinerPagerState extends State<OneLinerPager> {
     final done = from;
     // समीक्षा 10 (#1): English में जिन वन-लाइनर का अनुवाद नहीं, वे हिंदी में दिखते हैं — यह साफ़ बताना (नोट्स के टैग जैसा)।
     // सब हिंदी → "Hindi only"; कुछ ही → "Partly in Hindi"। हिंदी में कुछ नहीं दिखता।
+    // फ़ोन-जाँच 20 दिसं (D2, निदेशक: "English चुनने पर भी हिंदी"): जड़-कारण डेटा — सिपाही/दरोगा के pack में किसी भी
+    // वन-लाइनर का English पाठ (`xe`) नहीं है (स्रोत oneliners.jsonl का text_en ख़ाली)। छोटा "Hindi only" टैग नज़र से छूट
+    // जाता था, इसलिए अब सूची के ऊपर साफ़ पट्टी "English जल्द — अभी हिंदी में" (OlEnglishSoon); हिंदी चुपचाप नहीं।
     final noEn = st.lang != 'en' ? 0 : items.where((it) => it.oneLiner != null && it.oneLiner!.en == null).length;
     final Widget? langTag = noEn == 0
         ? null
-        : Align(
-            alignment: Alignment.centerLeft,
-            child: noEn == items.length
-                ? const HindiOnlyTag()
-                : Tag(s.t('ol_part_hindi'), key: const ValueKey('ol_part_hindi'), color: C.notes, bg: C.tint(C.notes, .16), icon: Icons.translate_rounded),
-          );
+        : noEn == items.length
+            ? const OlEnglishSoon()
+            : Align(
+                alignment: Alignment.centerLeft,
+                child: Tag(s.t('ol_part_hindi'), key: const ValueKey('ol_part_hindi'), color: C.notes, bg: C.tint(C.notes, .16), icon: Icons.translate_rounded),
+              );
     final head = langTag == null ? 0 : 1;
     return Scaffold(
       appBar: AppBar(
@@ -371,6 +374,33 @@ class _SizeChip extends StatelessWidget {
         shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
+    );
+  }
+}
+
+/// फ़ोन-जाँच 20 दिसं (D2): English चुनी है पर वन-लाइनर/तथ्य का English पाठ अभी बना ही नहीं — यह साफ़ बताने वाली पट्टी
+/// (नीली = जानकारी, तिरछे कोने)। हिंदी UI में कुछ नहीं दिखता। मास्टर बैंक के तथ्यों पर भी यही।
+class OlEnglishSoon extends StatelessWidget {
+  const OlEnglishSoon({super.key, this.textKey = 'olE_en_soon'});
+
+  /// किस बात की पट्टी: 'olE_en_soon' (वन-लाइनर) या 'mbE_facts_en_soon' (मास्टर बैंक के तथ्य)
+  final String textKey;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    if (st.lang != 'en') return const SizedBox.shrink();
+    return Container(
+      key: const ValueKey('ol_en_soon'),
+      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+      decoration: ShapeDecoration(
+        color: C.tint(C.notes, .16),
+        shape: SlantBorder(slant: 8, side: BorderSide(color: C.notes.withValues(alpha: .75), width: 1.2)),
+      ),
+      child: Row(children: [
+        const Icon(Icons.translate_rounded, color: C.notes, size: 20),
+        const SizedBox(width: 8),
+        Expanded(child: Text(st.s.t(textKey), style: ts(13.5, w: FontWeight.w800, c: C.text, h: 1.3))),
+      ]),
     );
   }
 }

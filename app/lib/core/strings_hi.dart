@@ -2444,6 +2444,12 @@ const Map<String, String> stringsHi = {
   'mb_practice_all': 'MCQ अभ्यास ({n})',
   'mb_practice_own': 'सिर्फ़ इस परीक्षा के PYQ ({n})',
   'mb_show_more': 'और दिखाएँ ({n})',
+  // फ़ोन-जाँच 20 दिसं (एजेंट E): वन-लाइनर English, मास्टर बैंक उप-टॉपिक
+  'olE_en_soon': 'English जल्द — अभी ये वन-लाइनर केवल हिंदी में हैं',
+  'mbE_facts_en_soon': 'English जल्द — अभी ये तथ्य केवल हिंदी में हैं',
+  'mbE_ol_btn': 'वन-लाइनर',
+  'mbE_mcq_btn': 'MCQ अभ्यास',
+  'mbE_q_hint': 'MCQ छूने पर विकल्प और सही उत्तर खुलेंगे',
   'mb_answer': 'उत्तर',
   'mb_pyq': 'PYQ',
   'mb_alfa_q': 'ALFA अभ्यास',

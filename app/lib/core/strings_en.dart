@@ -2427,6 +2427,12 @@ const Map<String, String> stringsEn = {
   'mb_practice_all': 'MCQ practice ({n})',
   'mb_practice_own': 'Only this exam\'s PYQs ({n})',
   'mb_show_more': 'Show more ({n})',
+  // फ़ोन-जाँच 20 दिसं (एजेंट E): वन-लाइनर English, मास्टर बैंक उप-टॉपिक
+  'olE_en_soon': 'English coming soon — these one-liners are in Hindi for now',
+  'mbE_facts_en_soon': 'English coming soon — these facts are in Hindi for now',
+  'mbE_ol_btn': 'One-liners',
+  'mbE_mcq_btn': 'MCQ practice',
+  'mbE_q_hint': 'Tap an MCQ to see its options and the right answer',
   'mb_answer': 'Answer',
   'mb_pyq': 'PYQ',
   'mb_alfa_q': 'ALFA practice',
