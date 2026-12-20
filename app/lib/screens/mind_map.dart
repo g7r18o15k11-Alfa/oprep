@@ -1,0 +1,187 @@
+// माइंड मैप (खंड I, फ़ोन-जाँच 3): "NCERT बेस्ड माइंड मैप नोट्स" — mindmap_app/oprep_pkg/www की हूबहू प्रति (assets/mindmap/www)
+// WebView में केवल स्थानीय असेट से खुलती है। खोल (shell) के नियम (पैकेज README):
+//  • index.html?pro=1 (सब टॉपिक) / ?pro=0 (पहले 2 टॉपिक मुफ़्त) — ताला = ऐप का अपना प्रो-स्टेटस (Premium.active; Play में तंत्र बंद = सब खुला)
+//  • बाहरी लिंक (WhatsApp/Telegram/वेबसाइट/ऑडियो) WebView में कभी नहीं — Android.openUrl शिम या नेविगेशन-रोक → url_launcher (बाहरी ऐप)
+//  • back: पहले window.alfaBack(); true = माइंड मैप ने अंदर पीछे लिया, false = यह स्क्रीन बंद
+//  • ?pro=0 में माइंड मैप का अपना कोड-पन्ना (#unl) नहीं — उसकी जगह OPrep का प्रीमियम-पन्ना (ensurePremium), सफल हो तो ?pro=1 से दोबारा
+//  • पढ़ा/पसंदीदा के निशान WebView के localStorage में (OPrep के निशानों से अलग)
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform, visibleForTesting;
+import 'package:material_ui/material_ui.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import '../core/premium.dart';
+import '../widgets/common.dart';
+import '../widgets/gfx/game.dart' show G;
+import '../widgets/premium_gate.dart';
+
+/// असेट-key (pubspec: assets/mindmap/www/, fonts/, img/)
+const kMindMapAsset = 'assets/mindmap/www/index.html';
+
+/// Android पर Flutter असेट APK के assets/flutter_assets/ में होते हैं; loadFlutterAsset query (?pro=) नहीं लेता,
+/// इसलिए वही file:///android_asset/ URL सीधे (WebView असेट पढ़ते समय query अनदेखा करता है, पर JS को location.search मिलता है)
+const _kAndroidBase = 'file:///android_asset/flutter_assets/assets/mindmap/www/';
+
+/// JS → Flutter चैनल का नाम (पैकेज का `Android` नाम हम शिम से बनाते हैं; चैनल अलग नाम से ताकि टकराव न हो)
+const kMindMapChannel = 'OPrepHost';
+
+@visibleForTesting
+String mindMapUrl({required bool pro}) => '${_kAndroidBase}index.html?pro=${pro ? 1 : 0}';
+
+/// यह URL WebView के अंदर खुल सकता है? केवल माइंड मैप का अपना स्थानीय फ़ोल्डर (और about:blank)
+@visibleForTesting
+bool mindMapUrlIsLocal(String url) {
+  if (url == 'about:blank') return true;
+  final u = Uri.tryParse(url);
+  if (u == null || u.scheme != 'file') return false;
+  // "../" से फ़ोल्डर से बाहर जाने की कोशिश भी बाहर मानी जाए
+  final p = u.normalizePath().path;
+  return p.startsWith('/android_asset/flutter_assets/assets/mindmap/www/');
+}
+
+/// बाहरी ऐप में खोलने लायक URL? (http/https/WhatsApp/Telegram/फ़ोन/मेल) — बाकी (javascript:, intent:, file: आदि) अनदेखे
+@visibleForTesting
+bool mindMapUrlIsExternal(String url) {
+  final u = Uri.tryParse(url);
+  if (u == null) return false;
+  return const {'http', 'https', 'whatsapp', 'tg', 'tel', 'mailto'}.contains(u.scheme.toLowerCase()) && (u.scheme.startsWith('http') ? u.host.isNotEmpty : true);
+}
+
+/// window.alfaBack() का नतीजा (bool या "true" स्ट्रिंग — प्लेटफ़ॉर्म के हिसाब से) → माइंड मैप ने अंदर पीछे लिया?
+@visibleForTesting
+bool mindMapBackHandled(Object? r) => r == true || r?.toString().trim().toLowerCase() == 'true';
+
+/// JS चैनल संदेश: {"t":"url","u":"…"} या {"t":"unlock"}; ग़लत संदेश = null
+@visibleForTesting
+({String type, String? url})? parseMindMapMessage(String raw) {
+  try {
+    final m = jsonDecode(raw);
+    if (m is! Map) return null;
+    final t = m['t'];
+    if (t == 'url' && m['u'] is String) return (type: 'url', url: m['u'] as String);
+    if (t == 'unlock') return (type: 'unlock', url: null);
+  } catch (_) {}
+  return null;
+}
+
+/// पेज लोड होने पर डाला जाने वाला शिम (पैकेज की फ़ाइलें अपरिवर्तित रहती हैं)
+@visibleForTesting
+String mindMapShimJs({required bool pro}) => '''
+(function(){
+  if (window.__oprepShell) return; window.__oprepShell = 1;
+  var post = function(o){ try { $kMindMapChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
+  window.Android = window.Android || {};
+  window.Android.openUrl = function(u){ post({t:'url', u:String(u)}); };
+  ${pro ? '' : '''var unl = document.getElementById('unl');
+  if (unl && window.MutationObserver) new MutationObserver(function(){
+    if (unl.classList.contains('on')) { unl.classList.remove('on'); post({t:'unlock'}); }
+  }).observe(unl, {attributes:true, attributeFilter:['class']});'''}
+})();
+''';
+
+class MindMapScreen extends StatefulWidget {
+  const MindMapScreen({super.key});
+
+  /// टेस्ट में WebView (प्लेटफ़ॉर्म-view) की जगह यह (widget-test में WebView प्लेटफ़ॉर्म नहीं होता)
+  @visibleForTesting
+  static Widget Function(String url)? debugWebOverride;
+
+  @override
+  State<MindMapScreen> createState() => _MindMapScreenState();
+}
+
+class _MindMapScreenState extends State<MindMapScreen> {
+  WebViewController? _c;
+  late bool _pro;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _pro = Premium.instance.active();
+    if (MindMapScreen.debugWebOverride == null) _c = _make();
+  }
+
+  WebViewController _make() {
+    final c = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFF040A1C))
+      ..addJavaScriptChannel(kMindMapChannel, onMessageReceived: (m) => _onMessage(m.message))
+      ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: (r) {
+          if (mindMapUrlIsLocal(r.url)) return NavigationDecision.navigate;
+          if (mindMapUrlIsExternal(r.url)) _openOutside(r.url);
+          return NavigationDecision.prevent;
+        },
+        onPageFinished: (_) async {
+          try {
+            await _c?.runJavaScript(mindMapShimJs(pro: _pro));
+          } catch (_) {}
+          if (mounted) setState(() => _loading = false);
+        },
+      ));
+    _load(c);
+    return c;
+  }
+
+  void _load(WebViewController c) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      c.loadRequest(Uri.parse(mindMapUrl(pro: _pro)));
+    } else {
+      // Android के अलावा (iOS आदि) query नहीं जाती — तब माइंड मैप अपना मुफ़्त-रूप दिखाता है
+      c.loadFlutterAsset(kMindMapAsset);
+    }
+  }
+
+  void _openOutside(String url) {
+    if (!mounted || !mindMapUrlIsExternal(url)) return;
+    openLink(context, url);
+  }
+
+  Future<void> _onMessage(String raw) async {
+    final m = parseMindMapMessage(raw);
+    if (m == null || !mounted) return;
+    if (m.type == 'url') {
+      _openOutside(m.url!);
+    } else if (m.type == 'unlock') {
+      if (!await ensurePremium(context) || !mounted) return;
+      final pro = Premium.instance.active();
+      if (pro && !_pro && _c != null) {
+        setState(() {
+          _pro = true;
+          _loading = true;
+        });
+        _load(_c!);
+      }
+    }
+  }
+
+  Future<void> _back() async {
+    var handled = false;
+    try {
+      handled = mindMapBackHandled(await _c?.runJavaScriptReturningResult('window.alfaBack ? window.alfaBack() : false'));
+    } catch (_) {}
+    if (!handled && mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final over = MindMapScreen.debugWebOverride;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF040A1C),
+        body: SafeArea(
+          child: Stack(children: [
+            Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),
+            if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+          ]),
+        ),
+      ),
+    );
+  }
+}

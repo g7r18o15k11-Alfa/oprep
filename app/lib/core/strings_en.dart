@@ -2941,4 +2941,8 @@ const Map<String, String> stringsEn = {
   'f2_al_danger': '⚠ DANGER',
   'f2_al_danger_b': 'The red button below permanently deletes your OPrep account and all data (coins, progress, friends) — it cannot be undone.',
   'f2_al_web_s': "Request from the website if the app won't open or you changed phones",
+  // Mind map (section I, phone round 3)
+  'mm_dr_title': 'NCERT-based mind map notes',
+  'mm_dr_s': 'Biology · 8 topics · Hindi + English',
+  'mm_dr_s_free': 'First 2 topics free · rest 🔒',
 };

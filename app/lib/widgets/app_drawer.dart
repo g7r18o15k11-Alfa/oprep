@@ -39,6 +39,8 @@ import 'topic_picker.dart' show openStudyKind;
 import 'common.dart';
 import '../core/record_prefs.dart' show alfaLine;
 import '../screens/record_flow.dart' show startAppRecording;
+import '../screens/mind_map.dart' show MindMapScreen;
+import '../core/premium.dart' show Premium;
 
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames, ArcadeStrings;
 
@@ -123,6 +125,8 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
       _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
       _Item(Icons.account_tree_rounded, G.gold2, s.t('mb_entry_title'), key: const ValueKey('dr_master'), onTap: () => go(const MasterHomeScreen())),
+      _Item(Icons.hub_rounded, G.special2, s.t('mm_dr_title'),
+          key: const ValueKey('dr_mindmap'), sub: s.t(Premium.instance.active() ? 'mm_dr_s' : 'mm_dr_s_free'), onTap: () => go(const MindMapScreen())),
       _Item(Icons.newspaper_rounded, G.ca, s.t('dr_ca_all'),
           key: const ValueKey('dr_ca'), badge: st.feeds.ca != null ? s.t('dr_new') : null, onTap: () => go(const CurrentAffairsScreen())),
     ];

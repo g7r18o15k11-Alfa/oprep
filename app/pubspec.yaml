@@ -44,6 +44,7 @@ dependencies:
   path_provider: ^2.1.6
   # v0.3.4 वीडियो के outro में oprep.in का QR (शुद्ध Dart, BSD-3; चित्र हम ख़ुद बनाते हैं — कोई native नहीं)
   qr: ^4.0.1
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +67,10 @@ flutter:
     # आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई आवाज़; tools/voice/) — दोनों ऐप-रूपों में, ~3.7 MB
     - assets/voice/hi/
     - assets/voice/en/
+    # माइंड मैप (NCERT बेस्ड माइंड मैप नोट्स; mindmap_app/oprep_pkg/www की हूबहू प्रति, ~5.7 MB) — WebView में स्थानीय खुलता है
+    - assets/mindmap/www/
+    - assets/mindmap/www/fonts/
+    - assets/mindmap/www/img/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
     - path: assets/content/agniveer/
