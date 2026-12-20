@@ -199,7 +199,9 @@ class CloudService extends ChangeNotifier {
       if (id == null) return 'cl_cancelled';
       return await _afterAuth(id);
     } on CloudError catch (e) {
-      return e.code == 'unavailable' ? 'cl_offline' : 'cl_failed';
+      return loginErrorKey(e.code);
+    } on TimeoutException {
+      return 'cl_offline';
     } catch (_) {
       return 'cl_failed';
     } finally {
@@ -214,7 +216,7 @@ class CloudService extends ChangeNotifier {
   Future<String?> _afterAuth(String id) async {
     restoring = true;
     notifyListeners();
-    final me = await store!.get(_p('users', id));
+    final me = await store!.get(_p('users', id)).timeout(restoreTimeout);
     if (me == null) {
       status = CloudStatus.needsUsername;
       return null;
@@ -246,7 +248,9 @@ class CloudService extends ChangeNotifier {
     try {
       return await _afterAuth(auth!.uid!);
     } on CloudError catch (e) {
-      return e.code == 'unavailable' ? 'cl_offline' : 'cl_failed';
+      return loginErrorKey(e.code);
+    } on TimeoutException {
+      return 'cl_offline';
     } catch (_) {
       return 'cl_failed';
     } finally {
@@ -255,6 +259,19 @@ class CloudService extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// login/बहाली की विफलता (CloudError.code) → login-gate का l10n key। इंटरनेट = 'cl_offline' (गेट "नेट चालू करें" कहता है);
+  /// ऐप-सेटिंग (SHA) / Play-सेवा / Google खाता नहीं = अलग साफ़ संदेश (lg_err_*), ताकि छात्र बेवजह दोहराता न रहे
+  static String loginErrorKey(String code) => switch (code) {
+        'unavailable' || 'network' || 'network-request-failed' || 'deadline-exceeded' => 'cl_offline',
+        'gsi-config' => 'lg_err_config',
+        'gsi-no-provider' => 'lg_err_gms',
+        'gsi-no-account' => 'lg_err_account',
+        _ => 'cl_failed',
+      };
+
+  /// नेटवर्क अटका हो तो खाते की पढ़ाई (users/{uid}) अनंत तक न रुके — गेट का घूमता चक्र वापस "फिर कोशिश करें" बने
+  static const restoreTimeout = Duration(seconds: 25);
 
   /// [wipe] = इस फ़ोन का डेटा भी हटे (login अनिवार्य हो तो हमेशा): पहले ताज़ा backup — न हो सके (इंटरनेट नहीं) तो बाहर
   /// नहीं निकलते (प्रगति न खोए)। null = ठीक; वरना l10n key

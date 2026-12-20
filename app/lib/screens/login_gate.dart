@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../cloud/cloud_service.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
 import 'cloud_ui.dart' show UsernameSheet;
 
 /// v0.5.2 (निदेशक, 19 दिसं): ऐप खुलते ही सबसे पहले Google (Gmail) login — **अनिवार्य**, "छोड़ें" का कोई रास्ता नहीं।
@@ -62,7 +63,8 @@ class LoginGateState extends State<LoginGate> {
       // पहली स्क्रीन: "क्या आप 18+ हैं?" (स्व-घोषणा) — दोनों उत्तर आगे login पर जाते हैं; "नहीं" पर चैट/दोस्ती बंद (AppState.isMinor)
       body = _AgeView(onYes: () => st.answerAdult(true), onNo: () => st.answerAdult(false));
     } else if (!c.available) {
-      body = _Msg(icon: Icons.cloud_off_rounded, text: s.t('lg_unavailable'));
+      // Firebase ही शुरू न हुआ (बिल्ड में google-services.json नहीं — CI इसे रोकता है): दोबारा दबाने से कुछ नहीं बदलता, इसलिए साफ़ संदेश
+      body = _Msg(key: const ValueKey('lg_unavailable'), icon: Icons.cloud_off_rounded, text: s.t('lg_unavailable'));
     } else if (c.restoring || _resolving) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 3, color: C.lime)),
@@ -121,7 +123,7 @@ class _AgeView extends StatelessWidget {
         child: Container(
           width: 72,
           height: 72,
-          decoration: BoxDecoration(color: C.lime, borderRadius: BorderRadius.circular(20)),
+          decoration: const ShapeDecoration(shape: ChamferShape(cut: 14), color: C.lime),
           alignment: Alignment.center,
           child: const Text('OP', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 30, fontWeight: FontWeight.w700, color: C.bg, decoration: TextDecoration.none)),
         ),
@@ -133,13 +135,13 @@ class _AgeView extends StatelessWidget {
       const SizedBox(height: 18),
       PrimaryButton(key: const ValueKey('lg_age_yes'), label: s.t('lg_age_yes'), icon: Icons.check_rounded, onPressed: onYes),
       const SizedBox(height: 10),
-      PrimaryButton(key: const ValueKey('lg_age_no'), label: s.t('lg_age_no'), outline: true, onPressed: onNo),
+      OpBtn(key: const ValueKey('lg_age_no'), label: s.t('lg_age_no'), kind: OpBtnKind.dark, height: 44, onTap: onNo),
     ]);
   }
 }
 
 class _Msg extends StatelessWidget {
-  const _Msg({required this.icon, required this.text});
+  const _Msg({super.key, required this.icon, required this.text});
   final IconData icon;
   final String text;
   @override
@@ -149,6 +151,16 @@ class _Msg extends StatelessWidget {
         Text(text, textAlign: TextAlign.center, style: ts(15.5, c: C.text, h: 1.45)),
       ]);
 }
+
+/// गेट की विफलता का संकेत-पाठ (दूसरी पंक्ति): हर कारण पर छात्र क्या करे। "छोड़ें" नहीं (login अनिवार्य), पर हर हाल में
+/// बटन फिर से दबाया जा सकता है — कोई अंतहीन चक्र/ख़ाली पन्ना नहीं (login_gate_test)
+String loginHintKey(String err) => switch (err) {
+      'cl_offline' => 'lg_need_net',
+      'lg_err_config' => 'lg_err_config_h',
+      'lg_err_gms' => 'lg_err_gms_h',
+      'lg_err_account' => 'lg_err_account_h',
+      _ => 'lg_fail_hint',
+    };
 
 class _LoginView extends StatelessWidget {
   const _LoginView({required this.err, required this.busy, required this.onLogin});
@@ -165,7 +177,7 @@ class _LoginView extends StatelessWidget {
         child: Container(
           width: 72,
           height: 72,
-          decoration: BoxDecoration(color: C.lime, borderRadius: BorderRadius.circular(20)),
+          decoration: const ShapeDecoration(shape: ChamferShape(cut: 14), color: C.lime),
           alignment: Alignment.center,
           child: const Text('OP', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 30, fontWeight: FontWeight.w700, color: C.bg, decoration: TextDecoration.none)),
         ),
@@ -193,8 +205,8 @@ class _LoginView extends StatelessWidget {
       ),
       if (err != null) ...[
         const SizedBox(height: 10),
-        Text(s.t(err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4)),
-        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(err == 'cl_offline' ? 'lg_need_net' : 'lg_fail_hint'), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny)),
+        Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4)),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(loginHintKey(err!)), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny)),
       ],
     ]);
   }
