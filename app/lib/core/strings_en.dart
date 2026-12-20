@@ -3096,4 +3096,8 @@ const Map<String, String> stringsEn = {
   'gp_stat_streak': 'Day streak',
   'gp_edit_btn': 'Customise MY PROFILE',
   'coin_r_profile_look': 'Profile style unlocked',
+  // Section K (notes/one-liners/MCQ in every exam): a clear reason when nothing exists
+  'kcov_no_notes_subject': 'No NCERT notes exist for this subject — prepare with one-liners and MCQs',
+  'kcov_no_pyq_model': 'Previous papers of this exam are not public — model-paper questions are in MCQ',
+  'kcov_no_ol_subject': 'This subject has no one-liners — practise with MCQs',
 };

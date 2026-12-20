@@ -12,7 +12,6 @@ import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/study_zone.dart' show StudyClock;
 import '../widgets/topic_picker.dart' show ActionStrip, studyOlCount, studyQCount;
-import 'notes.dart' show NotesScreen;
 import '../widgets/rewards.dart';
 import 'coins_hub.dart' show openCoinHub;
 import 'shell.dart';
@@ -216,7 +215,7 @@ class _WhatStrips extends StatelessWidget {
     final done = t == null ? const [false, false, false] : pathDone(st.progress, exam, t);
     var main = [0, 1, 2].firstWhere((i) => ok(i) && !done[i], orElse: () => -1);
     if (main < 0) main = [0, 1, 2].firstWhere(ok, orElse: () => -1);
-    final ol = studyOlCount(pick);
+    final ol = open.contains(1) ? studyOlCount(pick) : (fb[1]?.olCount ?? 0);
     final q = open.contains(2) ? studyQCount(pick) : (fb[2]?.chapterQ ?? 0);
     final counts = [done[0] ? '✓' : '', ol > 0 ? '$ol' : '', q > 0 ? '$q' : ''];
     if (compact) {
@@ -268,12 +267,9 @@ class _WhatStrips extends StatelessWidget {
     }
     final f = fb[i];
     if (f == null) return;
-    if (f.nearTopic != null) {
-      toast(context, st.s.f('pk_fb_notes_s', {'t': f.nearTopic!.name(st.lang)}));
-      Navigator.push(context, page(NotesScreen(exam: exam, topic: f.nearTopic!)));
-    } else if (i == 2) {
-      showMcqStartSheet(context, exam, StudyPick(subject: pick.subject, chapter: pick.topic!.chapter, scope: PickScope.chapter, tab: 2));
-    }
+    // खंड K: भाग/विषय वाला रास्ता भी (साझा openTabFallback)
+    if (f.nearTopic != null) toast(context, st.s.f('pk_fb_notes_s', {'t': f.nearTopic!.name(st.lang)}));
+    openTabFallback(context, exam, pick, i, f);
   }
 }
 

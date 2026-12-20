@@ -17,6 +17,8 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/recorder.dart';
 import 'package:oprep/engine/schedule.dart';
 import 'package:oprep/screens/alfa_soon.dart';
+import 'package:oprep/screens/notes.dart' show NotesScreen;
+import 'package:oprep/screens/oneliners.dart' show DailyOneLinersScreen;
 import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/app_drawer.dart';
@@ -296,8 +298,10 @@ void main() {
     await teardown(t);
   });
 
+  // खंड K (20 दिसं): NTPC में अब NCERT मास्टर नोट्स + परीक्षा-वार वन-लाइनर (exam_coverage.py) — "ख़ाली परीक्षा" अब केवल
+  // वह जिसकी सामग्री इस फ़ोन में ही नहीं (manifest नहीं → AlfaSoon); NTPC का मिशन सीधे नोट्स/वन-लाइनर खोलता है
   for (final kind in ['notes', 'ol']) {
-    testWidgets('ख़ाली परीक्षा (NTPC: नोट्स 0, वन-लाइनर 0): मिशन "$kind" → साफ़ "जल्द आ रहे हैं" पन्ना (पढ़ाई टैब/toast नहीं)', (t) async {
+    testWidgets('NTPC (नोट्स/वन-लाइनर अब हैं): मिशन "$kind" → सीधे पढ़ना, "जल्द आ रहे हैं" नहीं', (t) async {
       _phone(t, 360, 1600);
       final st = await seeded(t);
       st.currentExam = 'ntpc';
@@ -309,8 +313,8 @@ void main() {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await settle(t);
       }
-      expect(find.byType(AlfaSoonScreen), findsOneWidget);
-      expect(find.byKey(ValueKey(kind == 'notes' ? 'alfa_soon_kq_soon_exam_notes' : 'alfa_soon_kq_soon_exam_ol')), findsOneWidget);
+      expect(find.byType(AlfaSoonScreen), findsNothing);
+      expect(find.byType(kind == 'notes' ? NotesScreen : DailyOneLinersScreen), findsOneWidget);
       await teardown(t);
     });
   }

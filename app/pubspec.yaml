@@ -77,6 +77,32 @@ flutter:
     - assets/content/
     - path: assets/content/agniveer/
       flavors: [oprep, direct]
+    - path: assets/content/agniveer/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/art_culture/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/environment/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/reasoning/
+      flavors: [oprep, direct]
     - path: assets/content/daroga/
       flavors: [oprep, direct]
     - path: assets/content/daroga/mocks/
@@ -120,6 +146,8 @@ flutter:
       flavors: [oprep, direct]
     - path: assets/content/ntpc/mocks/
       flavors: [oprep, direct]
+    - path: assets/content/ntpc/ol/
+      flavors: [oprep, direct]
     - path: assets/content/ntpc/q/general_awareness/
       flavors: [oprep, direct]
     - path: assets/content/ntpc/q/maths/
@@ -148,6 +176,8 @@ flutter:
     - path: assets/content/sscgd/
       flavors: [oprep, direct]
     - path: assets/content/sscgd/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/sscgd/ol/
       flavors: [oprep, direct]
     - path: assets/content/sscgd/q/english/
       flavors: [oprep, direct]

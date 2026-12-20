@@ -55,6 +55,9 @@ class StudyTab extends StatelessWidget {
   }
 }
 
+/// खंड K: परीक्षा के पैक में असली PYQ कितने (विषयों की pyc-गिनती का योग)
+int manifestPyq(Manifest m) => m.subjects.fold(0, (a, sub) => a + sub.pyc.values.fold<int>(0, (b, row) => b + row.fold<int>(0, (c, x) => c + x)));
+
 /// पिछले सालों के प्रश्न (PYQ) — दौर 2 (निदेशक, 20 दिसं): केवल 2 विकल्प ("सब विषयों से मिला-जुला" | "विषय चुनें ▾" + बटन) →
 /// सीधे साझा MCQ-सेटअप (mcq_setup.dart → showPyqChooser)। पुराना गोल-चिप वाला शीट हटा।
 Future<void> showPyqPicker(BuildContext context, String exam) => showPyqChooser(context, exam);
@@ -154,7 +157,7 @@ class StudyLayout extends StatelessWidget {
     } else if (!sel.isCa) {
       final p = sel.resolve(m);
       final hasNotes = enabledTabs(p).contains(0) || fallbackTabs(p).containsKey(0);
-      if (!hasNotes) soon = s.t(alfaSoonKey(m, 0));
+      if (!hasNotes) soon = s.t(alfaSoonKey(m, 0, pick: p));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (m != null)
@@ -185,7 +188,10 @@ class StudyLayout extends StatelessWidget {
             color: G.pyq,
             height: 40,
             fontSize: 12.5,
-            onTap: m == null ? () => openAlfaSoon(context, exam, 2) : () => showPyqPicker(context, exam),
+            // खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
+            onTap: m == null
+                ? () => openAlfaSoon(context, exam, 2)
+                : (manifestPyq(m) == 0 ? () => toast(context, s.t('kcov_no_pyq_model')) : () => showPyqPicker(context, exam)),
           ),
         ),
         const SizedBox(width: 6),

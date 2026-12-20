@@ -3113,4 +3113,8 @@ const Map<String, String> stringsHi = {
   'gp_stat_streak': 'लगातार दिन',
   'gp_edit_btn': 'MY PROFILE सजाएँ',
   'coin_r_profile_look': 'प्रोफ़ाइल-सज्जा खोली',
+  // खंड K (हर परीक्षा में नोट्स/वन-लाइनर/MCQ): सच में कुछ न हो तो साफ़ कारण
+  'kcov_no_notes_subject': 'इस विषय के NCERT नोट्स नहीं होते — वन-लाइनर और MCQ से तैयारी करें',
+  'kcov_no_pyq_model': 'इस परीक्षा के असली पिछले पेपर सार्वजनिक नहीं — मॉडल पेपर के प्रश्न MCQ में हैं',
+  'kcov_no_ol_subject': 'इस विषय के वन-लाइनर नहीं होते — MCQ से अभ्यास करें',
 };

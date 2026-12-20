@@ -31,7 +31,19 @@ class ExamEntry {
 
 class Topic {
   Topic(this.id, this.hi, this.en, this.notes, this.ol, this.q, this.parts, this.chapter,
-      {this.qtc = const {}, this.pyc = const {}, this.pyq = 0, this.pyq5 = 0, this.rec});
+      {this.qtc = const {}, this.pyc = const {}, this.pyq = 0, this.pyq5 = 0, this.rec, this.mt, this.noteKinds = const []});
+
+  /// खंड K (exam_coverage.py): इस टॉपिक का मास्टर-बैंक टॉपिक-कोड (जैसे HIS-ANC-01) — NCERT/ALFA मास्टर नोट्स यहीं से
+  final String? mt;
+
+  /// मास्टर नोट्स के प्रकार: 'ncert' और/या 'alfa' (ख़ाली = मास्टर में नोट्स नहीं)
+  final List<String> noteKinds;
+
+  /// नोट्स पढ़ने लायक़: पैक का ALFA नोट या मास्टर बैंक का NCERT/ALFA नोट (उसी मौजूदा रीडर में)
+  bool get hasNotes => notes || noteKinds.isNotEmpty;
+
+  /// "ALFA" स्रोत: पैक का नोट, वरना मास्टर बैंक का ALFA नोट
+  bool get alfaNotes => notes || noteKinds.contains('alfa');
 
   /// प्रकार × स्तर गिनती (सब प्रश्न / सिर्फ़ PYQ)
   final TypeCounts qtc, pyc;
@@ -50,7 +62,7 @@ class Topic {
   String name(String lang) => lang == 'en' && en != null ? en! : hi;
 
   /// कितने ⭐ संभव: नोट्स 1, वन-लाइनर 2, क्विज़ 80%+ 3 (जो सामग्री है उसी के)
-  int get maxStars => (notes ? 1 : 0) + (ol > 0 ? 1 : 0) + (q > 0 ? 1 : 0);
+  int get maxStars => (hasNotes ? 1 : 0) + (ol > 0 ? 1 : 0) + (q > 0 ? 1 : 0);
 }
 
 class Chapter {
@@ -118,7 +130,7 @@ class Manifest {
           final t = Topic(tj['id'] as String, tj['hi'] as String, _s(tj['en']), tj['notes'] == true, (tj['ol'] as num).toInt(),
               (tj['q'] as num).toInt(), [for (final p in (tj['parts'] as List? ?? const [])) (p as num).toInt()], c,
               qtc: _tc(tj['qtc']), pyc: _tc(tj['pyc']), pyq: (tj['pyq'] as num?)?.toInt() ?? 0, pyq5: (tj['pyq5'] as num?)?.toInt() ?? 0,
-              rec: (tj['rec'] as num?)?.toInt());
+              rec: (tj['rec'] as num?)?.toInt(), mt: _s(tj['mt']), noteKinds: _ls(tj['nk']) ?? const []);
           c.topics.add(t);
           m.topicById[t.id] = t;
         }

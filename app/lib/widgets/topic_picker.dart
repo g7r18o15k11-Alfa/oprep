@@ -159,7 +159,7 @@ class StudyActions extends StatelessWidget {
       }
     }
     if (main < 0) main = [0, 1, 2].firstWhere(ok, orElse: () => -1);
-    final ol = studyOlCount(pick);
+    final ol = open.contains(1) ? studyOlCount(pick) : (fb[1]?.olCount ?? 0);
     final q = open.contains(2) ? studyQCount(pick) : (fb[2]?.chapterQ ?? 0);
     final subs = [
       s.t(open.contains(0) || fb.containsKey(0) ? 'pk_tab_notes_s' : (pick.scope == PickScope.topic ? 'pk_no_notes' : 'pk_no_notes_part')),
@@ -235,16 +235,11 @@ class StudyActions extends StatelessWidget {
       }
       return;
     }
-    // v0.3.2: टॉपिक की अपनी सामग्री नहीं — पास वाले टॉपिक के नोट्स / पूरे भाग के प्रश्न (कुछ गढ़ा नहीं)
+    // v0.3.2: टॉपिक की अपनी सामग्री नहीं — पास वाले टॉपिक के नोट्स / पूरे भाग (या विषय) के वन-लाइनर-प्रश्न (कुछ गढ़ा नहीं)
     final f = fb[i];
     if (f == null) return;
-    if (f.nearTopic != null) {
-      toast(context, st.s.f('pk_fb_notes_s', {'t': f.nearTopic!.name(st.lang)}));
-      Navigator.push(context, page(NotesScreen(exam: exam, topic: f.nearTopic!)));
-    } else if (i == 2) {
-      final ch = pick.topic!.chapter;
-      showMcqStartSheet(context, exam, StudyPick(subject: pick.subject, chapter: ch, scope: PickScope.chapter, tab: 2, lvl: pick.lvl));
-    }
+    if (f.nearTopic != null) toast(context, st.s.f('pk_fb_notes_s', {'t': f.nearTopic!.name(st.lang)}));
+    openTabFallback(context, exam, pick, i, f);
   }
 }
 
@@ -798,6 +793,19 @@ Future<void> showMcqStartSheet(BuildContext context, String exam, StudyPick pick
 Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {int? pool, int? count, int? level, String? pageTitle}) =>
     buildMcqSpec(st, McqSetup.scope(exam, p), pageTitle: pageTitle);
 
+/// खंड K: चुने टॉपिक/भाग में वह सामग्री नहीं — fallbackTabs का रास्ता खोलें: पास वाले टॉपिक के नोट्स,
+/// भाग/विषय के वन-लाइनर, भाग/विषय के MCQ (पढ़ाई टैब, साइड-मेनू, स्टडी रूम — तीनों यहीं से)।
+Future<void> openTabFallback(BuildContext context, String exam, StudyPick pick, int i, TabFallback f, {String? pageTitle}) async {
+  if (f.nearTopic != null) {
+    await Navigator.push(context, page(NotesScreen(exam: exam, topic: f.nearTopic!)));
+  } else if (i == 1 && f.wider != null) {
+    await openPick(context, exam, f.wider!, 1);
+  } else if (i == 2) {
+    final wider = f.wider ?? StudyPick(subject: pick.subject, chapter: pick.topic?.chapter, scope: PickScope.chapter, tab: 2, lvl: pick.lvl);
+    await showMcqStartSheet(context, exam, wider, pageTitle: pageTitle);
+  }
+}
+
 /// चुनी चीज़ खोलें: 0 नोट्स · 1 वन-लाइनर · 2 MCQ (स्तर सीधे, शीट नहीं)
 Future<void> openPick(BuildContext context, String exam, StudyPick p, int tab, {bool replace = false}) async {
   final st = AppScope.read(context);
@@ -864,12 +872,7 @@ Future<void> openStudyKind(BuildContext context, int kind, {String? pageTitle}) 
     return;
   }
   if (!enabledTabs(pick).contains(kind)) {
-    final f = fb[kind]!;
-    if (f.nearTopic != null) {
-      await Navigator.push(ctx, page(NotesScreen(exam: exam, topic: f.nearTopic!)));
-    } else {
-      await showMcqStartSheet(ctx, exam, StudyPick(subject: pick.subject, chapter: pick.topic!.chapter, scope: PickScope.chapter, tab: 2, lvl: pick.lvl), pageTitle: pageTitle);
-    }
+    await openTabFallback(ctx, exam, pick, kind, fb[kind]!, pageTitle: pageTitle);
     return;
   }
   if (kind == 2) {

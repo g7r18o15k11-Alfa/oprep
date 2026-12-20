@@ -23,7 +23,10 @@ import 'package:oprep/screens/mcq_setup.dart';
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/study.dart';
 import 'package:oprep/widgets/common.dart';
-import 'package:oprep/widgets/topic_picker.dart' show openStudyKind;
+import 'package:oprep/widgets/topic_picker.dart' show openStudyKind, ActionStrip;
+import 'package:oprep/screens/study_finder.dart' show FinderSel;
+import 'package:oprep/screens/notes.dart' show NotesScreen;
+import 'package:oprep/screens/oneliners.dart' show OneLinersScreen;
 import 'package:oprep_arcade/oprep_arcade.dart' show PracticeStartPage, McqCountdown, DrillPlayPage;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -113,11 +116,19 @@ void main() {
         for (final k in ['finder_subject', 'finder_part', 'finder_topic', 'study_go_notes', 'study_go_ol', 'study_go_mcq', 'study_papers', 'study_pyq', 'study_diary']) {
           expect(find.byKey(ValueKey(k)), findsOneWidget, reason: '$exam: $k ग़ायब');
         }
-        // नोट्स नहीं (NTPC/SSC GD/अग्निवीर; दरोगा के पहले टॉपिक में भी) → पन्ने पर साफ़ पट्टी
-        final m = st.repo.manifestIfLoaded(exam);
-        if (m == null || (m.counts['notes'] ?? 0) == 0) {
-          expect(find.byKey(const ValueKey('alfa_soon_strip')), findsOneWidget, reason: '$exam: "ALFA नोट्स जल्द" पट्टी');
+        // खंड K: पट्टी केवल तब, जब चुने टॉपिक के लिए सच में कोई नोट्स नहीं (अपना/मास्टर NCERT/पास वाला) — हर परीक्षा के
+        // पहले टॉपिक में अब NCERT मास्टर नोट्स हैं, इसलिए पट्टी नहीं और "नोट्स पढ़ें" चालू
+        final m = st.repo.manifestIfLoaded(exam)!;
+        final p = FinderSel.fromJson(st.studyFinder[exam]).resolve(m);
+        final hasNotes = enabledTabs(p).contains(0) || fallbackTabs(p).containsKey(0);
+        expect(find.byKey(const ValueKey('alfa_soon_strip')), hasNotes ? findsNothing : findsOneWidget, reason: '$exam: "ALFA नोट्स जल्द" पट्टी');
+        // वन-लाइनर और MCQ हमेशा चालू; नोट्स धुँधला केवल अपवाद में (जैसे SSC GD का पहला विषय तर्कशक्ति — NCERT नहीं) और तब
+        // ऊपर साफ़ कारण-पंक्ति
+        expect(t.widget<ActionStrip>(find.byKey(const ValueKey('study_go_notes'))).enabled, hasNotes, reason: '$exam: नोट्स');
+        for (final k in ['study_go_ol', 'study_go_mcq']) {
+          expect(t.widget<ActionStrip>(find.byKey(ValueKey(k))).enabled, isTrue, reason: '$exam: $k धुँधला');
         }
+        if (!hasNotes) expect(find.text(st.s.t('kcov_no_notes_subject')), findsOneWidget, reason: '$exam: कारण-पंक्ति');
         await _shot(t, 'study_${exam}_$tag');
         expect(t.takeException(), isNull, reason: 'overflow नहीं');
         await teardown(t);
@@ -154,8 +165,8 @@ void main() {
     await teardown(t);
   });
 
-  // ---- (3) NTPC: साइड-पैनल/मिशन का "स्टडी नोट्स" toast नहीं, ख़ाली-हालत पन्ना
-  testWidgets('NTPC: स्टडी नोट्स / वन-लाइनर → "ALFA … जल्द" पन्ना', (t) async {
+  // ---- (3) NTPC: साइड-पैनल/मिशन का "स्टडी नोट्स" / "वन-लाइनर" — खंड K से सीधे NCERT नोट्स-रीडर / वन-लाइनर (पहले "जल्द" पन्ना)
+  testWidgets('NTPC: स्टडी नोट्स / वन-लाइनर → सीधे नोट्स (NCERT) और वन-लाइनर', (t) async {
     _phone(t, h: 800);
     final st = await seeded(t);
     st.profile.exams = [...allExams];
@@ -166,14 +177,14 @@ void main() {
     final shell = t.state<HomeShellState>(find.byType(HomeShell));
     openStudyKind(shell.context, 0);
     await _wait(t);
-    expect(find.byType(AlfaSoonScreen), findsOneWidget);
-    expect(find.text(st.s.t('kq_soon_exam_notes')), findsOneWidget);
-    await _shot(t, 'alfa_soon_ntpc_notes_hi360');
+    expect(find.byType(AlfaSoonScreen), findsNothing);
+    expect(find.byType(NotesScreen), findsOneWidget);
     navigatorKey.currentState!.pop();
     await _wait(t);
     openStudyKind(shell.context, 1);
     await _wait(t);
-    expect(find.text(st.s.t('kq_soon_exam_ol')), findsOneWidget);
+    expect(find.byType(AlfaSoonScreen), findsNothing);
+    expect(find.byType(OneLinersScreen), findsOneWidget);
     await teardown(t);
   });
 

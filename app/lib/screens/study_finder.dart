@@ -2,7 +2,7 @@ import '../content/models.dart';
 import '../engine/qfilter.dart';
 import '../engine/study_pick.dart';
 
-export '../widgets/topic_picker.dart' show StudyFinder, StudyPicker, SlimPickField, ActionStrip, AlfaSoonStrip, CaFinder, CaShortcutCard, caSubjectId, openCa, StudyActions, showMcqStartSheet, mcqSpec, availableFor, openPick, showTopicSheet, TopicReaderHeader, PyqBadge;
+export '../widgets/topic_picker.dart' show StudyFinder, StudyPicker, SlimPickField, ActionStrip, AlfaSoonStrip, CaFinder, CaShortcutCard, caSubjectId, openCa, StudyActions, showMcqStartSheet, mcqSpec, availableFor, openPick, showTopicSheet, TopicReaderHeader, PyqBadge, openTabFallback;
 
 /// पढ़ाई टैब और स्टडी रूम का चुनाव (हर परीक्षा के लिए याद): विषय · भाग · टॉपिक · टैब · स्तर · 🎯 सिर्फ़ ज़रूरी।
 /// JSON पुराने (v0.3.0) रूप से मेल खाता है: sub/kind/lvl/mode वही; v0.3.1 में ch (भाग) और tp (टॉपिक) जुड़े।
@@ -88,13 +88,13 @@ List<Topic> finderTopics(Manifest m, FinderSel sel) => [
     return (
       mcq: countFor(sumCounts(subs.map((s) => s.qtc)), level: sel.lvl),
       ol: subs.fold(0, (a, s) => a + s.ol),
-      notes: topics.where((t) => t.notes).length,
+      notes: topics.where((t) => t.hasNotes).length,
     );
   }
   final topics = finderTopics(m, sel);
   return (
     mcq: countFor(sumCounts(topics.map((t) => t.qtc)), level: sel.lvl),
     ol: topics.fold(0, (a, t) => a + t.ol),
-    notes: topics.where((t) => t.notes).length,
+    notes: topics.where((t) => t.hasNotes).length,
   );
 }

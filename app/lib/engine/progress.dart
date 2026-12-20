@@ -339,7 +339,7 @@ class Progress extends ChangeNotifier {
 
   /// ⭐ 1 = नोट्स पढ़े, ⭐ 2 = सारे वन-लाइनर देखे, ⭐ 3 = क्विज़ 80%+
   List<bool> starSteps(String exam, Topic t) => [
-        t.notes && noteRead(exam, t.id),
+        t.hasNotes && noteRead(exam, t.id),
         t.ol > 0 && olSeenFor(exam, t.id) >= t.ol,
         t.q > 0 && (quizBest['$exam|${t.id}'] ?? 0) >= 80,
       ];

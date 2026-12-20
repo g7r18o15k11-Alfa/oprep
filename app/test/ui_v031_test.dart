@@ -111,7 +111,9 @@ void main() {
       final p = resolvePick(m, sub: 'history', chapter: 'history-1', topic: wholePart, kind: 'notes');
       expect(p.scope, PickScope.chapter);
       expect(enabledTabs(p), isNot(contains(0)));
-      expect(p.tab, isNot(0)); // बंद टैब से पहले खुले टैब पर
+      // खंड K: "पूरा भाग" पर नोट्स बटन धुँधला नहीं — भाग के पहले नोट्स वाले टॉपिक के नोट्स (fallbackTabs)
+      expect(fallbackTabs(p)[0]?.nearTopic?.chapter, p.chapter);
+      expect(p.tab, 0);
       expect(disabledReasonKey(p, 0), 'pk_no_notes_part');
       expect(p.chapter!.q, greaterThanOrEqualTo(p.chapter!.topics.fold<int>(0, (a, t) => a + t.q)));
     });
@@ -130,12 +132,16 @@ void main() {
       expect(disabledReasonKey(p2, 0), 'pk_no_notes');
     });
 
-    test('no chapters (NTPC): picker stops at subject, only MCQ', () {
+    // खंड K (20 दिसं): NTPC के विषयों में अब मास्टर-बैंक पेड़ से भाग/टॉपिक (exam_coverage.py) — पहले 0 अध्याय था और
+    // चुनाव विषय पर रुककर केवल MCQ खुलता था (निदेशक: "नोट्स/वन-लाइनर धुँधले")
+    test('NTPC: subject → part → topic filled from master tree; notes + one-liners open', () {
       final p = resolvePick(ntpc, kind: 'notes');
-      expect(p.noChapters, isTrue);
-      expect(p.scope, PickScope.subject);
-      expect(enabledTabs(p), {2});
-      expect(p.tab, 2);
+      expect(p.noChapters, isFalse);
+      expect(p.scope, PickScope.topic);
+      expect(p.topic!.mt, isNotNull);
+      expect(enabledTabs(p).contains(0), isTrue, reason: 'NCERT मास्टर नोट्स');
+      expect(enabledTabs(p).contains(1) || fallbackTabs(p).containsKey(1), isTrue);
+      expect(p.tab, 0);
     });
 
     test('single-part subjects hide the part dropdown (daroga)', () {

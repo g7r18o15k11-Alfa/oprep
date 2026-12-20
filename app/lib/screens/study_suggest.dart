@@ -74,7 +74,7 @@ List<StudySuggestion> studySuggestions(AppState st) {
   Topic? next;
   if (man != null) {
     for (final t in man.subjects.expand((x) => x.topics)) {
-      if (t.notes && !st.progress.noteRead(exam, t.id)) {
+      if (t.hasNotes && !st.progress.noteRead(exam, t.id)) {
         next = t;
         break;
       }

@@ -343,7 +343,7 @@ class OneLinerPagerState extends State<OneLinerPager> {
     final m = st.repo.manifestIfLoaded(widget.exam);
     final t = item.topic == null ? null : m?.topicById[item.topic];
     final facts = item.oneLiner?.factsIn(st.lang) ?? item.question?.factsIn(st.lang) ?? const [];
-    final notes = t != null && t.notes;
+    final notes = t != null && t.hasNotes;
     if (facts.isEmpty && !notes) return;
     showFactsSheet(
       context,

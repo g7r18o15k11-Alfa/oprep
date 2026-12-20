@@ -412,7 +412,7 @@ Future<void> openNextNotes(BuildContext context, String exam) async {
 Topic? firstNotesTopic(Manifest m) {
   for (final sub in m.subjects) {
     for (final t in sub.topics) {
-      if (t.notes) return t;
+      if (t.hasNotes) return t;
     }
   }
   return null;
@@ -440,7 +440,7 @@ Future<void> openDailyOneLiners(BuildContext context, String exam) async {
 
 /// अगला न-पढ़ा टॉपिक (नोट्स वाला)
 Topic? nextUnreadTopic(AppState st, String exam, Manifest m) {
-  bool unread(Topic t) => t.notes && !st.progress.noteRead(exam, t.id);
+  bool unread(Topic t) => t.hasNotes && !st.progress.noteRead(exam, t.id);
   final sel = FinderSel.fromJson(st.studyFinder[exam]);
   if (!sel.isCa) {
     final p = sel.resolve(m);

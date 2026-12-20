@@ -1,0 +1,120 @@
+{
+ "ntpc": {
+  "counts": {
+   "subjects": 3,
+   "topics": 288,
+   "q": 19463,
+   "ol": 10413,
+   "notes": 0,
+   "mocks": 189,
+   "master_notes": 241,
+   "topics_with_notes": 241,
+   "pyq": 17927
+  },
+  "log": {
+   "chapter_skipped_irrelevant": 1,
+   "chapters_added": 64,
+   "ol_added": 10413,
+   "q_added": 1629,
+   "q_added_bank": 1536,
+   "q_added_pyq": 93,
+   "q_dup_conflict_skipped": 16,
+   "q_legacy_already_tagged": 2,
+   "q_legacy_tagged": 512,
+   "topics_added": 303
+  }
+ },
+ "sscgd": {
+  "counts": {
+   "subjects": 5,
+   "topics": 327,
+   "q": 5520,
+   "ol": 4403,
+   "notes": 0,
+   "mocks": 3,
+   "master_notes": 243,
+   "topics_with_notes": 243,
+   "pyq": 4869
+  },
+  "log": {
+   "chapter_skipped_irrelevant": 4,
+   "chapters_added": 75,
+   "ol_added": 4403,
+   "ol_donor_CGL1": 0,
+   "ol_donor_CH": 395,
+   "ol_donor_MTS": 0,
+   "q_added": 5355,
+   "q_added_bank": 486,
+   "q_added_pyq": 4869,
+   "q_dup_conflict_skipped": 123,
+   "q_legacy_already_tagged": 121,
+   "topics_added": 348
+  }
+ },
+ "agniveer": {
+  "counts": {
+   "subjects": 12,
+   "topics": 256,
+   "notes": 0,
+   "master_notes": 218,
+   "q": 2358,
+   "ol": 1374,
+   "mocks": 0,
+   "topics_with_notes": 218,
+   "pyq": 0
+  },
+  "log": {
+   "chapter_skipped_irrelevant": 2,
+   "chapters_added": 56,
+   "ol_added": 1374,
+   "ol_not_placed": 6,
+   "q_added": 2358,
+   "q_added_bank": 2358,
+   "q_dup_conflict_skipped": 62,
+   "q_legacy_already_tagged": 5,
+   "q_not_placed": 19,
+   "topics_added": 274
+  }
+ },
+ "sipahi": {
+  "counts": {
+   "subjects": 15,
+   "topics": 334,
+   "q": 17585,
+   "ol": 10059,
+   "notes": 201,
+   "mocks": 45,
+   "master_notes": 0,
+   "topics_with_notes": 201,
+   "pyq": 309
+  },
+  "log": {
+   "chapters_added": 5,
+   "label_dropped": 42,
+   "ol_added": 143,
+   "ol_not_placed": 5977,
+   "q_added": 77,
+   "q_added_bank": 77,
+   "q_dup_conflict_skipped": 6,
+   "q_legacy_tagged": 294,
+   "q_not_placed": 7300,
+   "topics_added": 30
+  }
+ },
+ "daroga": {
+  "counts": {
+   "subjects": 15,
+   "topics": 746,
+   "q": 10043,
+   "ol": 9324,
+   "notes": 1,
+   "mocks": 52,
+   "master_notes": 261,
+   "topics_with_notes": 262,
+   "pyq": 0
+  },
+  "log": {
+   "legacy_topic_linked": 321
+  }
+ }
+}

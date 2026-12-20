@@ -66,10 +66,10 @@ class _TopicScreenState extends State<TopicScreen> {
         _Step(
           icon: Icons.chrome_reader_mode_rounded,
           title: s.t('alfa_notes'),
-          sub: t.notes ? s.t('alfa_notes_s') : s.t('notes_not_yet'),
+          sub: t.hasNotes ? s.t('alfa_notes_s') : s.t('notes_not_yet'),
           done: steps[0],
           star: 1,
-          enabled: t.notes,
+          enabled: t.hasNotes,
           onTap: () => Navigator.push(context, page(NotesScreen(exam: exam, topic: t))),
         ),
         const SizedBox(height: 7),

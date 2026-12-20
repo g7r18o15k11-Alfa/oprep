@@ -151,7 +151,7 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
       ? (s.f('rw_next_ol', {'n': topic.ol}), Icons.bolt_rounded, C.ol, () => Navigator.pushReplacement(context, page(OneLinersScreen(exam: exam, subject: topic.chapter.subject, topic: topic))))
       : topic.q > 0
           ? (s.t('pk_test10'), Icons.play_arrow_rounded, C.mcq, () => startTest(context, () => Launch.topicPractice(st, exam, topic)))
-          : next != null && next.notes
+          : next != null && next.hasNotes
               ? (s.t('rw_next_topic'), Icons.arrow_forward_rounded, C.notes, () => Navigator.pushReplacement(context, page(NotesScreen(exam: exam, topic: next))))
               : (s.t('ok'), Icons.check_rounded, C.notes, () {});
   return showDialog<void>(

@@ -34,7 +34,22 @@ class NotesScreen extends StatefulWidget {
 
 class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
-  late final Future<String?> _alfa = _note.then((n) => n?.md);
+  late final Future<String?> _alfa = _note.then((n) async => n?.md ?? await _masterAlfa());
+
+  /// खंड K: पैक में इस टॉपिक का ALFA नोट नहीं, पर मास्टर बैंक के उसी टॉपिक (topic.mt) का ALFA नोट है — वही दिखे
+  Future<String?> _masterAlfa() async {
+    final t = widget.topic;
+    if (t.mt == null || !t.noteKinds.contains('alfa')) return null;
+    try {
+      final st = AppScope.read(context);
+      final ref = (await st.master.tree()).topicByCode[t.mt!]?.notes.where((n) => n.kind == 'alfa').firstOrNull;
+      if (ref == null) return null;
+      final n = await st.master.note(ref);
+      return st.lang == 'en' && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn : n.md;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// v0.4 (निदेशक): उसी टॉपिक के NCERT मास्टर-नोट्स — build.py ने पुराने पैक-टॉपिक का ALFA नोट
   /// ('alfa-<परीक्षा>-<टॉपिक>') जिन मास्टर-टॉपिकों से जोड़ा, उन्हीं के 'ncert' स्लॉट। null = अभी पता नहीं।
@@ -44,7 +59,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
   /// इस बार दिख रहा स्रोत: 'alfa' | 'ncert'
   String get source {
     final st = AppScope.read(context);
-    final alfaOk = widget.topic.notes;
+    final alfaOk = widget.topic.alfaNotes;
     final ncertOk = (ncertRefs ?? const []).isNotEmpty;
     if (st.noteSource == 'ncert' && (ncertOk || ncertRefs == null)) return 'ncert';
     if (alfaOk) return 'alfa';
@@ -57,6 +72,11 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     try {
       final tree = await st.master.tree();
       final id = 'alfa-${widget.exam}-${widget.topic.id}';
+      // खंड K (exam_coverage.py): टॉपिक सीधे मास्टर-टॉपिक से जुड़ा (NTPC/SSC GD/अग्निवीर का पेड़, दरोगा के सबूत-लिंक)
+      final direct = widget.topic.mt == null ? null : tree.topicByCode[widget.topic.mt!];
+      for (final n in direct?.notes ?? const <NoteRef>[]) {
+        if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
+      }
       for (final sj in tree.subjects) {
         for (final c in sj.chapters) {
           for (final tp in c.topics) {
@@ -104,7 +124,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       toast(context, s.t('ns_no_ncert'));
       return;
     }
-    if (v == 'alfa' && !widget.topic.notes) {
+    if (v == 'alfa' && !widget.topic.alfaNotes) {
       toast(context, s.t('ns_no_alfa'));
       return;
     }
@@ -247,7 +267,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                   TopicReaderHeader(exam: widget.exam, topic: t, tab: 0),
                   NoteSourceToggle(
                     value: source,
-                    alfaOk: t.notes,
+                    alfaOk: t.alfaNotes,
                     ncertOk: ncertRefs?.isNotEmpty,
                     onPick: pickSource,
                     onFullscreen: () => setFullscreen(true),
@@ -268,7 +288,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                         final md = snap.data;
                         if (md == null || snap.hasError) {
                           // कभी ख़ाली पन्ना नहीं: दूसरे स्रोत का रास्ता
-                          final other = src == 'ncert' ? t.notes : (ncertRefs ?? const []).isNotEmpty;
+                          final other = src == 'ncert' ? t.alfaNotes : (ncertRefs ?? const []).isNotEmpty;
                           return Padding(
                             padding: const EdgeInsets.all(20),
                             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -729,7 +749,7 @@ class _EndCard extends StatelessWidget {
             if (t.q > 0)
               TonalBtn(s.t('pk_test10'), color: C.mcq, icon: Icons.task_alt_rounded,
                   onPressed: () => startTest(context, () => Launch.topicPractice(st, w.exam, t))),
-            if (next != null && next.notes)
+            if (next != null && next.hasNotes)
               TonalBtn(s.f('rw_next_topic_n', {'t': next.name(st.lang)}), color: C.notes, icon: Icons.arrow_forward_rounded,
                   onPressed: () => Navigator.pushReplacement(context, page(NotesScreen(exam: w.exam, topic: next)))),
           ],

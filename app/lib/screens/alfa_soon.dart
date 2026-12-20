@@ -14,9 +14,12 @@ Future<void> openAlfaSoon(BuildContext context, String exam, int kind, {StudyPic
     Navigator.push(context, page(AlfaSoonScreen(exam: exam, kind: kind, pick: pick)));
 
 /// संदेश की key: परीक्षा में यह सामग्री है ही नहीं → "इस परीक्षा के …"; है पर इस टॉपिक में नहीं → "इस टॉपिक के …"
-String alfaSoonKey(Manifest? m, int kind, {bool examMissing = false}) {
+/// खंड K: [pick] का पूरा विषय ही ऐसा हो जिसके नोट्स होते ही नहीं (गणित/तर्कशक्ति/हिंदी/अंग्रेज़ी — NCERT नहीं) → वही साफ़ कारण
+String alfaSoonKey(Manifest? m, int kind, {bool examMissing = false, StudyPick? pick}) {
   if (examMissing || m == null) return 'kq_soon_exam_all';
-  final examHas = kind == 0 ? (m.counts['notes'] ?? 0) > 0 : (m.counts['ol'] ?? 0) > 0;
+  if (kind == 0 && pick != null && !pick.subject.topics.any((t) => t.hasNotes)) return 'kcov_no_notes_subject';
+  if (kind == 1 && pick != null && pick.subject.ol == 0) return 'kcov_no_ol_subject';
+  final examHas = kind == 0 ? ((m.counts['notes'] ?? 0) + (m.counts['master_notes'] ?? 0)) > 0 : (m.counts['ol'] ?? 0) > 0;
   return examHas ? (kind == 0 ? 'kq_soon_topic_notes' : 'kq_soon_topic_ol') : (kind == 0 ? 'kq_soon_exam_notes' : 'kq_soon_exam_ol');
 }
 
@@ -32,7 +35,7 @@ class AlfaSoonScreen extends StatelessWidget {
     final s = st.s;
     final available = st.examAvailable(exam);
     final m = available ? st.repo.manifestIfLoaded(exam) : null;
-    final key = alfaSoonKey(m, kind, examMissing: !available);
+    final key = alfaSoonKey(m, kind, examMissing: !available, pick: pick);
     final p = pick;
     final canMcq = p != null && enabledTabs(StudyPick(subject: p.subject, chapter: p.chapter, topic: p.topic, scope: p.scope, tab: 2)).contains(2);
     final where = p == null ? st.examName(exam) : [p.subject.name(st.lang), if (p.topic != null) p.topic!.name(st.lang)].join(' › ');
