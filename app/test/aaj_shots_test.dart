@@ -8,7 +8,7 @@ import 'package:oprep/screens/current_affairs.dart';
 import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/launchers.dart';
 import 'package:oprep/screens/test_runner.dart';
-import 'package:oprep/widgets/gfx/game.dart' show GameStrip;
+import 'package:oprep/widgets/today/today_tasks.dart' show AajMissionStrip;
 
 import 'aaj_feedback_test.dart' show fonts;
 import 'screens_test.dart' show seeded, app, settle, teardown;
@@ -52,11 +52,11 @@ void main() {
       // नीचे: मिशन-सूची पूरी
       await t.drag(find.byType(ListView).first, const Offset(0, -420));
       await _shot(t, '${tag}_02_aaj_missions');
-      // मिशन-पट्टियाँ पतली (≤ 42dp; पहले 48) — समीक्षा 12: लंबा शीर्षक दूसरी पंक्ति में जाए तो ही थोड़ी ऊँची, "…" से कटे नहीं
-      for (final e in find.byType(GameStrip).evaluate()) {
+      // मिशन-पट्टियाँ पतली — दूसरा फ़ीडबैक (19 दिसं): ठोस रंग, नाम एक पंक्ति, ऊँचाई 46dp (बड़ा "चलो ▶" 32dp)
+      for (final e in find.byType(AajMissionStrip).evaluate()) {
         expect(e.size!.height, lessThanOrEqualTo(60));
       }
-      expect(find.byType(GameStrip).evaluate().where((e) => e.size!.height <= 42.5).length, greaterThanOrEqualTo(4));
+      expect(find.byType(AajMissionStrip).evaluate().where((e) => e.size!.height <= AajMissionStrip.height + .5).length, greaterThanOrEqualTo(7));
       await teardown(t);
     });
 

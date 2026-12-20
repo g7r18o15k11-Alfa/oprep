@@ -65,12 +65,98 @@ class _TodayTabState extends State<TodayTab> {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: [
         // ऊपरी प्लेयर-पट्टी/शीर्षक/औज़ार अब HomeShell में (हर टैब पर एक जैसे) — यहाँ दोहराए नहीं
+        // निदेशक (दूसरा फ़ीडबैक, 19 दिसं): आज पन्ने के ऊपर ही परीक्षा बदलने का विकल्प (वही परीक्षा-शीट)
+        if (!Flavor.isConstable) const AajExamBar(),
         const MovedHint(),
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
         if (st.cloud.signedIn) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
         const StudyTodayBox(),
         TodayMission(exam: exam, items: items, available: _usable(st, exam), fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null),
       ],
+    );
+  }
+}
+
+/// आज पन्ने के ऊपर की पतली परीक्षा-पट्टी: 🛡 परीक्षा: <नाम> · [बदलें ▾] (नीला) — दबाने पर वही "अपनी परीक्षा बदलें" शीट
+class AajExamBar extends StatelessWidget {
+  const AajExamBar({super.key});
+
+  /// "बदलें" का नीला (पढ़ाई टैब के "विषय" चयन जैसा) — सफ़ेद अक्षर ≥ 4.5:1
+  static const changeBg = Color(0xFF1D4ED8);
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Semantics(
+        button: true,
+        label: '${s.t('exam_sheet_title')}: ${st.examName(st.exam)}',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('aaj_exam_bar'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => pickExam(context),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 42),
+            padding: const EdgeInsets.fromLTRB(12, 3, 5, 3),
+            decoration: const ShapeDecoration(
+              shape: SlantBorder(slant: 9, side: BorderSide(color: G.line, width: 1.2)),
+              color: Color(0xFF111833),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.shield_rounded, color: G.gold2, size: 18),
+                const SizedBox(width: 7),
+                // "परीक्षा: <नाम>" एक साथ — लंबा नाम / बड़े अक्षर हों तो थोड़ा छोटा, कटे नहीं
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        Text(
+                          '${s.t('aaj2_exam')}:',
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13, color: G.muted, height: 1.1),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          st.examName(st.exam),
+                          key: const ValueKey('aaj_exam_name'),
+                          maxLines: 1,
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1, height: 1.1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  key: const ValueKey('aaj_exam_change'),
+                  height: 32,
+                  constraints: const BoxConstraints(maxWidth: 110),
+                  padding: const EdgeInsets.only(left: 12, right: 6),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7), color: changeBg),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          s.t('aaj2_exam_change'),
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1),
+                        ),
+                        const Icon(Icons.arrow_drop_down_rounded, color: Colors.white, size: 22),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

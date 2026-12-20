@@ -16,7 +16,6 @@ import 'package:oprep/screens/progress.dart';
 import 'package:oprep/screens/record_flow.dart';
 import 'package:oprep/screens/room.dart';
 import 'package:oprep/widgets/common.dart';
-import 'package:oprep/widgets/gfx/game.dart';
 import 'package:oprep/widgets/rec_visuals.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
 
@@ -100,7 +99,7 @@ void main() {
       st.progress.doneByDay.clear();
       await pumpTab(t, st, const TodayTab());
       final ol = st.mission().firstWhere((m) => m.id == 'ol');
-      final bar = t.widget<GameStrip>(find.byKey(const ValueKey('mission_bar_ol')));
+      final bar = t.widget<AajMissionStrip>(find.byKey(const ValueKey('mission_bar_ol')));
       expect(bar.progress, closeTo(ol.progress / ol.target, 1e-9));
       expect(hmLong(st, 8 * 60), '8 मिनट');
       expect(hmLong(st, 3 * 3600 + 51 * 60), '3 घंटे 51 मिनट');

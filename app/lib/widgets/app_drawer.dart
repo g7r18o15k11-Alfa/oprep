@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
+import '../screens/cloud_ui.dart' show googleLogin;
 import 'ai_teacher_button.dart' show AiTeacherStrip;
 import 'coach_marks.dart';
 import 'voice_button.dart';
@@ -221,6 +222,9 @@ class AppDrawer extends StatelessWidget {
               children: [
                 _DrawerHeader(
                   data: PlayerBadgeData.me(st),
+                  // निदेशक (दूसरा फ़ीडबैक): जिसका यूज़र नेम नहीं बना, उसे ख़ाली जगह की जगह छोटा बटन — वही Google-login → यूज़र नेम रास्ता
+                  makeUsername: s.t('aaj2_make_username'),
+                  onMakeUsername: () => run((c) => googleLogin(c)),
                   onProfile: () => go(const ProfileEditScreen()),
                   onClose: () => Navigator.pop(context),
                   closeTip: s.t('close'),
@@ -728,11 +732,14 @@ class _DrawerHeader extends StatelessWidget {
     required this.onClose,
     required this.closeTip,
     required this.examBadge,
+    required this.makeUsername,
+    required this.onMakeUsername,
   });
   final PlayerBadgeData data;
   final String closeTip;
-  final VoidCallback onProfile, onClose;
+  final VoidCallback onProfile, onClose, onMakeUsername;
   final Widget examBadge;
+  final String makeUsername;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -758,6 +765,7 @@ class _DrawerHeader extends StatelessWidget {
                   nameKey: const ValueKey('drawer_name'),
                   idKey: const ValueKey('drawer_id'),
                   levelKey: const ValueKey('drawer_lv'),
+                  idFallback: _MakeUsernameBtn(label: makeUsername, onTap: onMakeUsername),
                 ),
               ),
             ),
@@ -773,6 +781,46 @@ class _DrawerHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "यूज़र नेम बनाएँ" — छोटा तिरछा नीला बटन (दिखने में 26dp, छूने की जगह 40dp)
+class _MakeUsernameBtn extends StatelessWidget {
+  const _MakeUsernameBtn({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('drawer_make_username'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: 34,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Container(
+                height: 26,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Color(0xFF1D4ED8)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.alternate_email_rounded, size: 15, color: Colors.white),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Colors.white, height: 1.1)),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// आख़िरी item: "ALFA Academy के बारे में" — सुनहरी किनार वाला कार्ड (स्थिर; गति-बजट नाम + किनारे पर ख़र्च)

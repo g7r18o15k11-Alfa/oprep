@@ -2725,4 +2725,17 @@ const Map<String, String> stringsEn = {
   'mrk_prep': 'Preparing: {e}',
   'mrk_rank_week': 'Rank this week',
   'mrk_level': 'Level',
+  // A) Today page + side panel profile (director, round 2, 19 Dec)
+  'aaj2_m_notes': 'Read notes for {n} topics',
+  'aaj2_m_ol': 'Revise {n} one-liners',
+  'aaj2_m_ca': 'Read current affairs',
+  'aaj2_m_paper': 'Attempt full paper',
+  'aaj2_m_room': 'Self study',
+  'aaj2_m_ess': 'Revise {n} Essential cards',
+  'aaj2_m_pet': 'Take PET test, log marks',
+  'aaj2_m_mock': 'Attempt weekly mock test',
+  'aaj2_progress_t': 'Progress chart of today\'s study',
+  'aaj2_exam': 'Exam',
+  'aaj2_exam_change': 'Change',
+  'aaj2_make_username': 'Create username',
 };
