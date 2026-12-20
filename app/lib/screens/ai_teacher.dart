@@ -29,6 +29,10 @@ import 'ai_teacher_recharge.dart';
 const aiTeacherFace = 'assets/ai_teacher/avatar_128.png';
 
 /// स्लेट और पन्ने के रंग (v3 नाप: स्लेट पर हर स्याही ≥ 8:1)
+/// v1.2 का "समझ आया?" गेट + "फिर से समझाओ" — डिफ़ॉल्ट बंद (समन्वयक/निदेशक का नियम: AI टीचर में पास हुआ v2 पाठ ही चलेगा;
+/// उनकी हाँ पर यही एक स्विच true होगा)। test/ai_gate_test.dart इसे चालू करके जाँचता है।
+bool kAitGateEnabled = false;
+
 class AitColors {
   static const slate = Color(0xFF0E1116);
   static const slateEdge = Color(0xFF2A3350);
@@ -331,7 +335,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       if (_groups.isEmpty) {
         _doubtDone = true;
         _line = _s.t(_practice != null ? 'ait_done_line' : 'ait_done_line_np');
-        if (_solving && _doubtId != null) {
+        if (kAitGateEnabled && _solving && _doubtId != null) {
           // नमूने का gate(): पूरा हल लिखने के बाद "समझ आया?" — depth 3 / पुराना रिले हो तो सीधे "और पूछें" की ओर
           _solving = false;
           if (_depth >= 3 || _againOff) {

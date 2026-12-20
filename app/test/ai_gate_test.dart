@@ -132,7 +132,11 @@ void main() {
     await loadAppFonts();
     await loadHandFonts();
   });
-  setUp(() => Speaker.instance = FakeSpeaker());
+  setUp(() {
+    Speaker.instance = FakeSpeaker();
+    kAitGateEnabled = true;
+  });
+  tearDown(() => kAitGateEnabled = false);
 
   group('API: marks / again', () {
     test('marks: अधिकतम 2, अनजाना type छोड़ा, पुराना रिले (बिना marks) = ख़ाली', () {
