@@ -26,7 +26,6 @@ import 'package:oprep/screens/cloud_ui.dart';
 import 'package:oprep/screens/community.dart';
 import 'package:oprep/screens/about.dart';
 import 'package:oprep/screens/arcade.dart';
-import 'package:oprep/screens/mcq_setup.dart' show PyqChooser;
 import 'package:oprep/screens/study_finder.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show SilentArcadeSound;
 import 'package:oprep/screens/coins_hub.dart';
@@ -490,17 +489,7 @@ void main() {
       await teardown(t);
     });
 
-    // दौर 2 (निदेशक, 20 दिसं): पुरानी "प्रश्न कैसे चाहिए?" (कठिनाई + प्रकार) शीट हटी — PYQ के दो विकल्प (साझा MCQ-सेटअप से पहले)
-    testWidgets('$lang PYQ chooser (filter sheet की जगह)', (t) async {
-      _phone(t);
-      final st = await seeded(t, lang: lang);
-      final m = st.repo.manifestIfLoaded('sipahi')!;
-      await t.pumpWidget(app(st, Scaffold(body: Align(alignment: Alignment.bottomCenter, child: PyqChooser(exam: 'sipahi', m: m, onGo: (_) {})))));
-      await shot(t, n(35, 'filter_sheet'));
-      expect(find.byKey(const ValueKey('kq_pyq_mix')), findsOneWidget);
-      expect(find.byKey(const ValueKey('kq_pyq_dropdown')), findsOneWidget);
-      await teardown(t);
-    });
+    // (35 filter_sheet: पुराना PyqChooser हटा — खंड C, 20 दिसं: PYQ सीधे साझा MCQ-सेटअप; जाँच k_study_mcq_test में)
 
     testWidgets('$lang onboarding level step', (t) async {
       _phone(t);

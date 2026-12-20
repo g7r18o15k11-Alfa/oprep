@@ -240,6 +240,16 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
   ValueListenable<int?>? get _recCount => env.hooks.record.questionCount;
   bool _busy = false;
 
+  /// खंड C (निदेशक, 20 दिसं): प्रश्नों की भाषा — गिनती-डिब्बे के नीचे-दाएँ हिं/EN; इसी MCQ पर लागू (खेल को
+  /// [DrillPlayConfig.questionLang] से — चलते MCQ का भाषा-बटन वही स्थिति आगे बदलता है)
+  late String _lang = env.lang == 'en' ? 'en' : 'hi';
+
+  /// किसी प्रश्न का दूसरी भाषा वाला रूप है?
+  late final bool _bilingual = _all.any((e) => e.$1.alt != null);
+
+  /// प्रश्न चुनी भाषा में (दूसरी भाषा न हो तो वही)
+  DrillItem _inLang(DrillItem it) => it.lang == null || it.lang == _lang || it.alt == null ? it : (it.alt!() ?? it);
+
   @override
   void initState() {
     super.initState();
@@ -274,7 +284,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
   }
 
   void _start() {
-    final items = _items;
+    final items = [for (final it in _items) _inLang(it)];
     if (items.isEmpty) return;
     final n = widget.request.roundSize ?? _count.clamp(1, items.length);
     final src = ListDrillSource(
@@ -302,6 +312,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       musicStyle: widget.request.musicStyle,
       // दौर 2 (निदेशक, 20 दिसं): हर MCQ में एक ही लेआउट — प्रश्न नीचे, विकल्प ऊपर से गिरते
       rainOnly: true,
+      questionLang: _lang,
     );
     Widget play() => DrillPlayPage(env: env, source: src, config: cfg, onRoundEnd: widget.onRoundEnd);
     final nav = Navigator.of(context);
@@ -347,7 +358,8 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     final items = _items;
     final r = widget.request;
     final pageTitle = r.pageTitle ?? s.t('mcq.title');
-    final still = env.reduceMotion || env.hooks.liteEffects;
+    // खंड C: फ़ोन की "एनिमेशन बंद" सेटिंग पर भी स्थिर (env.reduceMotion को ऐप भरता ही नहीं था — लूप चलते रहते)
+    final still = env.reduceMotion || env.hooks.liteEffects || MediaQuery.disableAnimationsOf(context);
     return ArcadeScaffold(
       title: pageTitle,
       titleWidget: Align(
@@ -401,15 +413,43 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             ),
             child: SafeArea(
               top: false,
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: _StartButton(key: const ValueKey('pr_start'), label: s.t('mcq2.start'), still: still, onTap: items.isEmpty || _busy ? null : _start),
-                  ),
+                  // खंड C: दोनों बटनों के ऊपर एक पंक्ति — रिकॉर्ड करें, दोस्तों को शेयर करें
                   if (env.hooks.record.prepare != null && items.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Expanded(child: _RecordPlayButton(label: s.t('mcq.record'), busy: _busy, still: still, onTap: _recordAndPlay)),
+                    Row(
+                      key: const ValueKey('mcq_share_line'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.videocam_rounded, size: 16, color: Color(0xFFFF7A7A)),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            s.t('mcqc.share_line'),
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            style: small.copyWith(fontSize: 12.5, color: const Color(0xFFFFD6D6), fontWeight: FontWeight.w700, height: 1.2),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(Icons.share_rounded, size: 15, color: Color(0xFFFF7A7A)),
+                      ],
+                    ),
+                    const SizedBox(height: 7),
                   ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StartButton(key: const ValueKey('pr_start'), label: s.t('mcq2.start'), still: still, onTap: items.isEmpty || _busy ? null : _start),
+                      ),
+                      if (env.hooks.record.prepare != null && items.isNotEmpty) ...[
+                        const SizedBox(width: 10),
+                        Expanded(child: _RecordPlayButton(label: s.t('mcq.record'), busy: _busy, still: still, onTap: _recordAndPlay)),
+                      ],
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -469,7 +509,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(alignment: Alignment.centerLeft, child: GoldRibbon(s.t('mcq3.types'), icon: Icons.extension_rounded)),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           _TypeRow(
             key: const ValueKey('mcq_type_mix'),
             label: s.t(r.mistakesMode ? 'mcq3.mix_mistakes' : 'mcq3.mix'),
@@ -483,6 +523,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
               final n = _typeCount(t);
               return _TypeRow(
                 key: ValueKey('mcq_type_$t'),
+                color: kQTypeColors[t] ?? AC.blue,
                 label: s.t('mcq3.qt.$t'),
                 count: n,
                 selected: _types.contains(t),
@@ -544,6 +585,24 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
               ],
             ),
           ],
+          // खंड C: नीचे-दाएँ कोने में प्रश्नों की भाषा (तिरछा आयत) — इसी MCQ पर लागू
+          const SizedBox(height: 8),
+          Row(
+            key: const ValueKey('mcq_lang_row'),
+            children: [
+              Expanded(
+                child: Text(s.t('mcqc.lang'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 8),
+              _LangToggle(
+                value: _lang,
+                hi: s.t('mcqc.lang_hi'),
+                en: s.t('mcqc.lang_en'),
+                label: s.t('mcqc.lang'),
+                onChanged: _bilingual ? (v) => setState(() => _lang = v) : null,
+              ),
+            ],
+          ),
           if (r.countNote != null && !_fixed) ...[
             const SizedBox(height: 8),
             Row(
@@ -640,21 +699,47 @@ class _ScopeButton extends StatelessWidget {
   }
 }
 
-/// प्रश्न-प्रकार की एक पंक्ति (38, तिरछी): बाएँ ☐/☑, नाम, दाएँ गिनती — या फीकी "जल्द"
+/// खंड C (निदेशक, 20 दिसं: "हॉरिज़ॉन्टल पट्टियाँ कलरफ़ुल, 3D इफ़ेक्ट के साथ"): हर प्रश्न-प्रकार का अपना रंग।
+/// रंग = अर्थ: लाल (ग़लती/ख़तरा) और सुनहरा (चुना/सिक्के) किसी प्रकार को नहीं दिए; "सब मिक्स" = सारे रंगों की पट्टी।
+const kQTypeColors = <String, Color>{
+  'simple': Color(0xFF3F8CFF), // नीला
+  'statement': Color(0xFF14B8A6), // फ़िरोज़ी
+  'negative': Color(0xFFF97316), // नारंगी
+  'match': Color(0xFF8B5CF6), // बैंगनी
+  'assertion': Color(0xFFEC4899), // गुलाबी
+  'sequence': Color(0xFF22A06B), // हरा
+  'numeric': Color(0xFF6366F1), // जामुनी-नीला
+  'picture': Color(0xFF0EA5C6), // आसमानी
+};
+
+/// प्रश्न-प्रकार की एक पंक्ति (≥40, तिरछी, 3D): अपने रंग का भराव (ऊपर हल्का → नीचे गहरा), ऊपर चमक-किनारा, नीचे गहरी परत
+/// (3 dp "मोटाई")। चुना = सुनहरा किनारा + सुनहरी चमक + सुनहरा ☑; बाक़ी = वही रंग डिम (पाठ सफ़ेद, पढ़ने लायक)।
+/// कोई प्रश्न नहीं (जल्द / "इसमें आपने ग़लती नहीं की") = और फीका, छूने पर कुछ नहीं।
 class _TypeRow extends StatelessWidget {
-  const _TypeRow({super.key, required this.label, required this.count, required this.selected, this.note, this.onTap, this.mix = false});
+  const _TypeRow({super.key, required this.label, required this.count, required this.selected, this.note, this.onTap, this.mix = false, this.color = AC.blue});
   final String label;
   final int count;
   final bool selected, mix;
   final String? note;
   final VoidCallback? onTap;
+  final Color color;
+
+  static const _base = Color(0xFF141927);
+  static const _shape = SlantBorder(slant: 9);
 
   @override
   Widget build(BuildContext context) {
     final on = onTap != null;
-    final c = mix ? AC.gold : AC.blue;
+    // डिम = रंग का गहरा रूप (अँधेरे में भी पढ़ने लायक); चुना = पूरा रंग
+    final dim = !selected;
+    Color tone(Color c) => dim ? Color.lerp(c, _base, on ? 0.52 : 0.72)! : c;
+    final colors = mix
+        ? [for (final c in kQTypeColors.values.take(6)) tone(c)]
+        : [tone(Color.lerp(color, Colors.white, 0.22)!), tone(color), tone(Color.lerp(color, Colors.black, 0.30)!)];
+    final edge = selected ? AC.gold : Color.lerp(mix ? const Color(0xFF9AA6C4) : color, Colors.white, 0.25)!.withValues(alpha: on ? 0.55 : 0.25);
+    final depth = Color.lerp(mix ? const Color(0xFF3A3F66) : color, Colors.black, 0.62)!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 7),
       child: Semantics(
         button: true,
         enabled: on,
@@ -665,36 +750,86 @@ class _TypeRow extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Opacity(
-            opacity: on ? 1 : 0.45,
+            opacity: on ? 1 : 0.6,
             child: Container(
-              // समीक्षा 13 🟠7: "Calculation / rea…" — नाम और "जल्द/ग़लती नहीं की" एक ही पंक्ति में आधा-आधा बँटते थे;
-              // अब नाम 2 पंक्ति तक (कटे नहीं), कारण दाएँ अलग जगह पर (2 पंक्ति तक), ऊँचाई कम-से-कम 38
-              constraints: const BoxConstraints(minHeight: 38),
-              padding: const EdgeInsets.fromLTRB(12, 4, 14, 4),
+              // समीक्षा 13 🟠7: नाम 2 पंक्ति तक (कटे नहीं), कारण दाएँ अलग जगह (2 पंक्ति तक)
+              constraints: const BoxConstraints(minHeight: 40),
               decoration: ShapeDecoration(
-                shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? c : AC.line, width: selected ? 1.6 : 1)),
-                color: selected ? Color.alphaBlend(c.withValues(alpha: 0.24), AC.card) : const Color(0xE6151A23),
+                shape: _shape.copyWith(side: BorderSide(color: edge, width: selected ? 2 : 1)),
+                gradient: mix
+                    ? LinearGradient(colors: colors)
+                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors, stops: const [0, 0.45, 1]),
+                shadows: [
+                  // नीचे की गहरी परत (3D मोटाई)
+                  BoxShadow(color: depth, offset: const Offset(0, 3.5)),
+                  if (selected) BoxShadow(color: AC.gold.withValues(alpha: 0.45), blurRadius: 12, spreadRadius: -2),
+                ],
               ),
-              child: Row(
+              child: Stack(
                 children: [
-                  Icon(
-                    selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                    size: 19,
-                    color: selected ? c : AC.muted,
+                  // ऊपर का चमक-किनारा + ऊपरी आधे पर हल्की परत (उभरा हुआ)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: IgnorePointer(
+                      child: ClipPath(
+                        clipper: const ShapeBorderClipper(shape: _shape),
+                        child: Container(
+                          height: 16,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.white.withValues(alpha: selected ? 0.34 : 0.16), Colors.white.withValues(alpha: 0)],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 3,
-                    child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                  if (mix)
+                    // सब मिक्स: बहुरंगी पर पाठ साफ़ दिखे — हल्की गहरी परत
+                    Positioned.fill(child: IgnorePointer(child: ClipPath(clipper: const ShapeBorderClipper(shape: _shape), child: ColoredBox(color: Colors.black.withValues(alpha: 0.18))))),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 5, 14, 5),
+                    child: Row(
+                      children: [
+                        _CheckBox(selected: selected),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: body.copyWith(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: on ? Colors.white : const Color(0xFFC9CFDD),
+                              height: 1.1,
+                              shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 1), blurRadius: 2)],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        if (note != null)
+                          Expanded(
+                            flex: 2,
+                            child: Text(note!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: const Color(0xFFC9CFDD), fontWeight: FontWeight.w700, height: 1.15)),
+                          )
+                        else
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                            decoration: ShapeDecoration(
+                              shape: SlantBorder(slant: 5, side: BorderSide(color: selected ? AC.gold : Colors.white.withValues(alpha: 0.25))),
+                              color: Colors.black.withValues(alpha: 0.32),
+                            ),
+                            child: Text('$count', style: numStyle(14, color: selected ? const Color(0xFFFFE08A) : Colors.white, weight: FontWeight.w800)),
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 10),
-                  if (note != null)
-                    Expanded(
-                      flex: 2,
-                      child: Text(note!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700, height: 1.15)),
-                    )
-                  else
-                    Text('$count', style: numStyle(14, color: selected ? c : AC.text, weight: FontWeight.w800)),
                 ],
               ),
             ),
@@ -703,6 +838,68 @@ class _TypeRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// चुनाव का ☐/☑ — चुना = सुनहरा भरा (गाढ़ा ✓), बाक़ी = सफ़ेद किनारा
+class _CheckBox extends StatelessWidget {
+  const _CheckBox({required this.selected});
+  final bool selected;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 20,
+    height: 20,
+    decoration: ShapeDecoration(
+      shape: ChamferShape(cut: 4, side: BorderSide(color: selected ? const Color(0xFFFFE08A) : Colors.white.withValues(alpha: 0.75), width: 1.5)),
+      color: selected ? AC.gold : Colors.black.withValues(alpha: 0.25),
+    ),
+    child: selected ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF1A1205)) : null,
+  );
+}
+
+/// खंड C: प्रश्नों की भाषा — दो छोटे तिरछे खाने "हिं | EN" (चुना = सुनहरा, दूसरा डिम)। [onChanged] null = दूसरी भाषा
+/// के प्रश्न ही नहीं (फीका)।
+class _LangToggle extends StatelessWidget {
+  const _LangToggle({required this.value, required this.hi, required this.en, required this.label, this.onChanged});
+  final String value, hi, en, label;
+  final ValueChanged<String>? onChanged;
+
+  Widget _cell(String id, String text) {
+    final sel = value == id;
+    return Semantics(
+      button: true,
+      selected: sel,
+      enabled: onChanged != null,
+      label: '$label: $text',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: ValueKey('mcq_lang_$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged == null || sel ? null : () => onChanged!(id),
+        child: Container(
+          height: 32,
+          constraints: const BoxConstraints(minWidth: 46),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 7, side: BorderSide(color: sel ? AC.gold : AC.line, width: sel ? 1.6 : 1)),
+            gradient: sel ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), AC.gold, Color(0xFFC9962A)]) : null,
+            color: sel ? null : const Color(0xE6151A23),
+            shadows: sel ? [BoxShadow(color: AC.gold.withValues(alpha: 0.35), blurRadius: 8, spreadRadius: -2)] : null,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Text(text, style: body.copyWith(fontSize: 14, fontWeight: FontWeight.w900, height: 1.1, color: sel ? const Color(0xFF1A1205) : AC.text)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    key: const ValueKey('mcq_lang'),
+    opacity: onChanged == null ? 0.5 : 1,
+    child: Row(mainAxisSize: MainAxisSize.min, children: [_cell('hi', hi), const SizedBox(width: 4), _cell('en', en)]),
+  );
 }
 
 /// ग़लतियों का अभ्यास: लाल तिरछी शीर्षक-पट्टी
@@ -949,7 +1146,9 @@ class _StartButtonState extends State<_StartButton> with SingleTickerProviderSta
   }
 }
 
-/// "रिकॉर्ड करके खेलें" — लाल किनारे वाला दूसरा बटन; v0.3.9: लगातार धड़कता लाल बिंदु (साफ़ दिखे कि यह रिकॉर्डिंग है)
+/// "रिकॉर्ड करके खेलें" — खंड C (निदेशक, 20 दिसं: "कंप्लीट रेड, स्पेशल इफ़ेक्ट्स ताकि टच करने का मन करे"): पूरा लाल भरा,
+/// तिरछा, 44 ऊँचा, सफ़ेद पाठ। एक ही लूप (2.4 s) से: तिरछी चमक-रेखा का गुज़रना + हल्की धड़कन (1 → 1.03) + साँस लेती लाल
+/// चमक + धड़कता सफ़ेद रिकॉर्ड-बिंदु। "एनिमेशन बंद"/हल्के इफ़ेक्ट = स्थिर (चमक स्थिर, कोई गति नहीं)।
 class _RecordPlayButton extends StatefulWidget {
   const _RecordPlayButton({required this.label, required this.busy, required this.onTap, this.still = false});
   final String label;
@@ -961,17 +1160,26 @@ class _RecordPlayButton extends StatefulWidget {
 }
 
 class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+  late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+  static const _shape = SlantBorder(slant: 7);
+  static const _red = Color(0xFFE5252A);
 
   @override
   void initState() {
     super.initState();
-    if (!widget.still) _pulse.repeat(reverse: true);
+    if (!widget.still) _loop.repeat();
+  }
+
+  @override
+  void didUpdateWidget(_RecordPlayButton old) {
+    super.didUpdateWidget(old);
+    if (!widget.still && !_loop.isAnimating) _loop.repeat();
+    if (widget.still && _loop.isAnimating) _loop.stop();
   }
 
   @override
   void dispose() {
-    _pulse.dispose();
+    _loop.dispose();
     super.dispose();
   }
 
@@ -980,46 +1188,114 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
     button: true,
     label: widget.label,
     excludeSemantics: true,
-    child: Material(
-      color: const Color(0xFF2A1013),
-      shape: const SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFF5A5A), width: 1.6)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('mcq_record'),
-        onTap: widget.busy ? null : widget.onTap,
-        child: SizedBox(
-          height: 44,
-          // समीक्षा 10: 320 पर "Record and play" दाएँ तिरछे किनारे को छूता था — तिरछेपन (7) जितनी और जगह दोनों ओर
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (widget.busy)
-                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFFF5A5A)))
-                else
-                  AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (_, _) {
-                      final v = widget.still ? 1.0 : _pulse.value;
-                      return Container(
-                        key: const ValueKey('mcq_record_dot'),
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color.lerp(const Color(0xFF8E1F1F), const Color(0xFFFF3B3B), v),
-                          boxShadow: [BoxShadow(color: const Color(0xFFFF3B3B).withValues(alpha: 0.7 * v), blurRadius: 4 + 8 * v, spreadRadius: 1.5 * v)],
-                        ),
-                      );
-                    },
-                  ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label, maxLines: 1, style: h3.copyWith(fontSize: 15, color: AC.text))),
-                ),
+    child: AnimatedBuilder(
+      animation: _loop,
+      builder: (context, child) {
+        final v = _loop.value;
+        // धड़कन: दो बार की हल्की थाप जैसी नहीं — एक कोमल साँस (sin)
+        final beat = widget.still ? 0.5 : 0.5 - 0.5 * math.cos(2 * math.pi * v);
+        final scale = 1 + 0.03 * beat;
+        // चमक-रेखा: चक्कर के 50–95% में बाएँ से दाएँ (स्टार्ट बटन की चमक 0–55% में — दोनों एक साथ नहीं)
+        final t = widget.still ? -1.0 : ((v - 0.5) / 0.45);
+        return Transform.scale(
+          scale: scale,
+          child: DecoratedBox(
+            key: const ValueKey('mcq_record_glow'),
+            decoration: ShapeDecoration(
+              shape: _shape,
+              shadows: [
+                BoxShadow(color: const Color(0xFF6E0A0D), offset: const Offset(0, 3)),
+                BoxShadow(color: const Color(0xFFFF3B3B).withValues(alpha: 0.35 + 0.35 * beat), blurRadius: 10 + 8 * beat, spreadRadius: -1 + 2 * beat),
               ],
             ),
+            child: Material(
+              color: _red,
+              shape: const SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFF8A8A), width: 1.2)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const ValueKey('mcq_record'),
+                onTap: widget.busy ? null : widget.onTap,
+                splashColor: Colors.white24,
+                child: Stack(
+                  children: [
+                    // ऊपर हल्की चमक (उभरा 3D), नीचे गहरा लाल
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0), Colors.black.withValues(alpha: 0.18)],
+                              stops: const [0, 0.5, 1],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (t > 0 && t < 1)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            key: const ValueKey('mcq_record_shine'),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment(-1.6 + 3.2 * t - 0.45, -1),
+                                end: Alignment(-1.6 + 3.2 * t + 0.45, 1),
+                                colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.5), Colors.white.withValues(alpha: 0)],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    child!,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      child: SizedBox(
+        height: 44,
+        // समीक्षा 10: 320 पर "Record and play" दाएँ तिरछे किनारे को न छुए — तिरछेपन (7) जितनी और जगह दोनों ओर
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (widget.busy)
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+              else
+                AnimatedBuilder(
+                  animation: _loop,
+                  builder: (_, _) {
+                    final b = widget.still ? 1.0 : (0.5 - 0.5 * math.cos(4 * math.pi * _loop.value));
+                    return Container(
+                      key: const ValueKey('mcq_record_dot'),
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle, // oval-ok: रिकॉर्डिंग का सूचक-बिंदु
+                        color: Colors.white,
+                        border: Border.all(color: const Color(0xFF8E1F1F), width: 2.5 - 1.0 * b),
+                        boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.6 * b), blurRadius: 3 + 6 * b, spreadRadius: 0.5 * b)],
+                      ),
+                    );
+                  },
+                ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    style: h3.copyWith(fontSize: 15.5, color: Colors.white, fontWeight: FontWeight.w900, shadows: const [Shadow(color: Color(0x88000000), offset: Offset(0, 1), blurRadius: 2)]),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

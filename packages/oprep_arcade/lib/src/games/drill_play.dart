@@ -66,7 +66,12 @@ class DrillPlayConfig {
     this.fixedSeconds,
     this.streakCoins,
     this.rainOnly = false,
+    this.questionLang,
   });
+
+  /// खंड C (निदेशक, 20 दिसं): MCQ-सेटअप पर चुनी प्रश्न-भाषा ('hi' / 'en'); खेल की हिं/EN भाषा-स्थिति ([_qLang]) इसी से शुरू
+  /// होती है — चलते MCQ का भाषा-बटन वही स्थिति बदलता है। null = ऐप की भाषा।
+  final String? questionLang;
 
   /// दौर 2 (निदेशक, 20 दिसं): MCQ-अभ्यास में **हर बार एक ही लेआउट** — प्रश्न नीचे, विकल्प ऊपर से गिरते (रेन)।
   /// true = लंबे/कथन/सुमेलन वाले प्रश्न भी "स्थिर मैदान" या "जोड़ी-बोर्ड" में नहीं जाते (वाक्य-क्रम/नंबर-पैड वैसे ही)।
@@ -513,7 +518,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   // ------------------------------------------------------------------ v0.3.7 question language (हिं / EN)
 
   /// The language the student switched to in this game (null = the app's language).
-  String? _qLang;
+  late String? _qLang = widget.config.questionLang;
 
   DrillItem _inLang(DrillItem it) {
     final want = _qLang;

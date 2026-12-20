@@ -652,6 +652,11 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mcq3.qt.sequence': ('कालक्रम (सही क्रम)', 'Chronology (order)'),
   'mcq3.qt.numeric': ('गणना / तर्क', 'Calculation / reasoning'),
   'mcq3.qt.picture': ('चित्र-आधारित', 'Picture-based'),
+  // ---------------- खंड C (निदेशक फ़ोन-जाँच 20 दिसं): सेटअप की भाषा + रिकॉर्ड-शेयर पंक्ति ----------------
+  'mcqc.share_line': ('रिकॉर्ड करके खेलें और दोस्तों को सोशल मीडिया पर शेयर करें', 'Record your game and share it with friends on social media'),
+  'mcqc.lang': ('प्रश्नों की भाषा', 'Question language'),
+  'mcqc.lang_hi': ('हिं', 'हिं'),
+  'mcqc.lang_en': ('EN', 'EN'),
   // ---------------- v0.5.1 (निदेशक 19 दिसं): सीढ़ी का popup, असली गतिविधि के नाम, फ़्लैश कार्ड ----------------
   'lad.choose': ('इनमें से चुनें', 'Choose one'),
   'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),
