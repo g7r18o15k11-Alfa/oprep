@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_arcade/oprep_arcade.dart' show PracticeQuestion, PracticeRequest;
+import 'package:oprep_arcade/oprep_arcade.dart' show PracticeQuestion, PracticeRequest, kCommissionQTypes;
 
 import '../content/essentials.dart';
 import '../core/app_state.dart';
@@ -877,7 +877,16 @@ Future<void> openEssQuickGame(BuildContext context, EssDeck d, {int size = 10, i
     await GamePractice.opener(
       context,
       config: arcadeConfig(context, st, essDeck: d),
-      request: PracticeRequest(id: 'ess:${d.id}', titleHi: d.title('hi'), titleEn: d.title('en'), questions: qs, musicStyle: MusicStyle.chase),
+      // दौर 2 (साझा MCQ-सेटअप): पहले `typeIds` नहीं दिया जाता था, इसलिए Essentials की तेज़ परीक्षा के सेटअप में
+      // "किस तरह के प्रश्न?" का खंड ही नहीं बनता (practice.dart: `if (r.typeIds != null …)`) — बाकी हर MCQ से अलग।
+      request: PracticeRequest(
+        id: 'ess:${d.id}',
+        titleHi: d.title('hi'),
+        titleEn: d.title('en'),
+        questions: qs,
+        musicStyle: MusicStyle.chase,
+        typeIds: kCommissionQTypes,
+      ),
     );
   } finally {
     st.tracker.exit(KitPrices.studyZoneKind);

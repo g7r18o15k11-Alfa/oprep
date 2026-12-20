@@ -2699,4 +2699,14 @@ const Map<String, String> stringsEn = {
   'kq_ol_title': 'One-liners',
   'kq_load_err_t': 'Study material could not open',
   'kq_load_err_s': 'This exam\'s file is missing or damaged on the phone. Try again; if it still fails, update the app.',
+  // ---- P: page kit (AsyncBody error/empty) + old pages in the new look (round 2, 20 Dec 2026)
+  'pz_err_t': 'This page could not open',
+  'pz_err_s': 'Its file is missing or damaged on the phone. Try again; if it still fails, update the app.',
+  'pz_empty_t': 'Nothing here yet',
+  'pz_empty_s': 'This exam\'s material is coming soon.',
+  'pz_papers_empty': 'Full papers for this exam are not in the app yet — coming soon.',
+  'pz_info_empty': 'Full information for this exam is not ready yet — coming soon.',
+  'pz_elig_empty': 'Eligibility rules could not open. Check your profile or try again later.',
+  'pz_privacy_links': 'Full policy and terms',
+  'pz_ol_empty': 'One-liners for this topic are not here yet — coming soon.',
 };

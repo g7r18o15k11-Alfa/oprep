@@ -13,11 +13,13 @@ import '../engine/eligibility.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
-import '../widgets/gfx/game.dart' show GameBtn, GameBtnKind;
+import '../widgets/gfx/game.dart' show GameBtn, GameBtnKind, ChamferShape;
+import '../widgets/page_kit.dart';
 import '../widgets/sensitive.dart';
 import 'cloud_ui.dart';
 import 'eligibility.dart';
 import 'placement.dart';
+import 'privacy.dart';
 import 'qfilter_sheet.dart';
 import '../engine/qfilter.dart';
 
@@ -283,10 +285,8 @@ class _LangCard extends StatelessWidget {
     final s = S(lang);
     return Material(
       color: selected ? C.goldBg : C.fieldFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: selected ? C.gold : C.gold.withValues(alpha: .45), width: selected ? 2 : 1.4),
-      ),
+      // दौर 2: गोल (16) नहीं — कटे कोने
+      shape: ChamferShape(cut: 12, side: BorderSide(color: selected ? C.gold : C.gold.withValues(alpha: .45), width: selected ? 2 : 1.4)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('ob_lang_$lang'),
@@ -417,7 +417,8 @@ class PrivacyNote extends StatelessWidget {
       return InfoBox(
         key: const ValueKey('privacy_note_compact'),
         tone: C.green,
-        onTap: () => infoSheet(context, s.t('privacy_t'), s.t('privacy_trial')),
+        // दौर 2: नीचे का सादा sheet नहीं — नया "निजता और शर्तें" पन्ना
+        onTap: () => openPrivacy(context),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Icons.lock_rounded, color: C.greenText, size: 18),
           const SizedBox(width: 8),
@@ -821,20 +822,20 @@ class _ResultStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return FutureBuilder<List<EligResult>>(
-      future: eligibilityFor(st, draft),
-      builder: (context, snap) {
-        if (!snap.hasData) return const Loading();
-        final rs = snap.data!;
+    // दौर 2 (जाँच-रिपोर्ट #2): पहले `!hasData → Loading()` बिना त्रुटि-शाखा → AsyncBody (लोडिंग / त्रुटि + दोबारा कोशिश)।
+    // ख़ाली सूची पर भी आगे बढ़ने का रास्ता (लॉग-इन कार्ड) बना रहे, इसलिए यहाँ ख़ाली-हालत अलग नहीं।
+    return AsyncBody<List<EligResult>>(
+      id: 'ob_result',
+      load: () => eligibilityFor(st, draft),
+      builder: (context, rs) {
         final n = rs.where((r) => r.eligible).length;
         return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
           Sensitive(child: Text(s.f('ob_hi_name', {'name': draft.name.split(' ').first}), style: h1)),
           const SizedBox(height: 12),
           EligSummary(count: n, total: rs.length),
-          const SizedBox(height: 8),
-          InfoBox(child: Text(s.t('elig_basis'), style: small)),
-          const SizedBox(height: 12),
-          for (final r in rs) ...[EligCard(r: r), const SizedBox(height: 12)],
+          const SizedBox(height: 4),
+          KitNote(s.t('elig_basis'), icon: Icons.gavel_rounded),
+          for (final r in rs) EligCard(r: r),
           if (st.cloud.available) ...[
             const SizedBox(height: 6),
             OnboardingLoginCard(draft: draft),
@@ -945,15 +946,17 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final s = st.s;
     final cloud = st.cloud;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('my_profile'))),
-      body: ListView(key: const ValueKey('profile_list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        InfoBox(child: Text(s.t('my_profile_s'), style: small)),
+      // दौर 2 (जाँच-रिपोर्ट #18): सुनहरी शीर्ष-पट्टी, ऊपर का डिब्बा → एक पंक्ति की सूचना, खाने कटे कोनों वाले (theme)
+      appBar: GoldTitleBar(title: s.t('my_profile')),
+      body: ListView(key: const ValueKey('profile_list'), padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+        KitNote(s.t('my_profile_s'), icon: Icons.person_outline_rounded),
         // v0.3.6: अवतार + username अपने डिब्बे में
         SectionBox(
           key: const ValueKey('prof_identity'),
           title: s.t('prof_identity'),
           icon: Icons.badge_rounded,
           tone: C.games,
+          titleSize: 15,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // अवतार — दुकान में बदलें
         Row(children: [

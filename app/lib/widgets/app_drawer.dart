@@ -31,6 +31,7 @@ import '../screens/jobs.dart';
 import '../screens/onboarding.dart' show ProfileEditScreen;
 import '../screens/papers.dart';
 import '../screens/qfilter_sheet.dart';
+import '../screens/privacy.dart';
 import '../screens/settings.dart';
 import '../screens/study.dart' show showPyqPicker;
 import 'topic_picker.dart' show openStudyKind;
@@ -197,7 +198,7 @@ class AppDrawer extends StatelessWidget {
       // "मेरी प्रोफ़ाइल" और "परीक्षा बदलें" सिर्फ़ ऊपर (नाम-पट्टी और परीक्षा-बिल्ला) — नीचे दोहराई पंक्तियाँ हटीं (समीक्षा 06)
       _Item(Icons.settings_rounded, G.muted, s.t('dr_settings'), key: const ValueKey('dr_settings'), onTap: () => go(const SettingsScreen())),
       _Item(Icons.lock_rounded, G.muted, s.t('dr_privacy'),
-          key: const ValueKey('dr_privacy'), onTap: () => run((c) => infoSheet(c, s.t('privacy_t'), s.t('privacy_trial'), links: legalLinks(s)))),
+          key: const ValueKey('dr_privacy'), onTap: () => run((c) => openPrivacy(c))), // दौर 2: sheet नहीं, नया पन्ना
     ];
     final help = <Widget>[
       _Item(Icons.support_agent_rounded, G.cyan, s.t('dr_help'), key: const ValueKey('dr_help'), onTap: () => run((c) => openLink(c, telegramUrl))),

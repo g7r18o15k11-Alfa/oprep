@@ -187,6 +187,8 @@ void main() {
       final (req, cfg) = game.calls.single;
       expect(req.questions.length, 10);
       expect(req.questions.every((q) => q.recall), isTrue);
+      // साझा MCQ-सेटअप का "किस तरह के प्रश्न?" खंड (पहले typeIds null → खंड ग़ायब)
+      expect(req.typeIds, kCommissionQTypes);
       expect(req.questions.first.toDrillItem('hi')!.kind, DrillKind.fact);
       expect(game.zoneWasOpen, isTrue, reason: 'पढ़ाई-समय StudyZone जैसा गिना जाए');
       expect(st.tracker.inZone, isFalse);

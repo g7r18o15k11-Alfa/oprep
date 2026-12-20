@@ -127,8 +127,8 @@ class _BmiScreenState extends State<BmiScreen> {
             LengthLimitingTextInputFormatter(maxLen),
           ],
           textAlign: TextAlign.center,
-          style: numStyle(20),
-          decoration: InputDecoration(labelText: label),
+          style: numStyle(18),
+          decoration: InputDecoration(labelText: label, isDense: true),
           onEditingComplete: () {
             FocusScope.of(context).unfocus();
             _saveProfile();
@@ -140,11 +140,12 @@ class _BmiScreenState extends State<BmiScreen> {
   Widget build(BuildContext context) {
     return themed(Scaffold(
       appBar: AppBar(title: Text(s.t('bmi_title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      // दौर 2 (जाँच-रिपोर्ट #19): कॉम्पैक्ट — कम खाली जगह, छोटे अंक, कटे-कोने खाने (theme)
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [_field(_h, s.t('height_cm')), const SizedBox(width: 10), _field(_w, s.t('weight_kg'))]),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(children: [
               _field(_ay, s.t('age_y'), decimal: false, maxLen: 2),
               const SizedBox(width: 10),
@@ -152,11 +153,11 @@ class _BmiScreenState extends State<BmiScreen> {
             ]),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _result(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _examStandards(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _weightCard(),
       ]),
     ));
@@ -189,7 +190,7 @@ class _BmiScreenState extends State<BmiScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(s.t('your_bmi'), style: pSmall),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(fmtNum(r.bmi), style: numStyle(44, color: color)),
+          Text(fmtNum(r.bmi), style: numStyle(34, color: color)),
           const SizedBox(width: 10),
           Padding(padding: const EdgeInsets.only(bottom: 6), child: PTag(_catLabel(r.category), fg: PC.bg, bg: color)),
         ]),

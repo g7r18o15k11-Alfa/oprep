@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../core/theme.dart';
-import 'gfx/game.dart' show ChamferShape, SlantBorder;
+import 'gfx/game.dart' show ChamferShape, SlantBorder, G;
 import 'gfx/gfx.dart';
 
 export '../core/theme.dart';
@@ -91,22 +91,29 @@ class Choice extends StatelessWidget {
       button: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        child: Box(
-          onTap: onTap,
-          radius: pill ? 999 : 12,
+        // दौर 2 (जाँच-रिपोर्ट #18): पहले `Box(radius: pill ? 999 : 12)` — गोल-कोने/पूरा ओवल (pill) बटन, जो ओवल-जाँच (regex)
+        // से भी छूट जाता था। अब हर Choice तिरछा आयत (SlantBorder); [pill] केवल थोड़ी चौड़ी भीतरी जगह।
+        child: Material(
           color: selected ? C.tint(C.gold, .20) : C.fieldFill,
-          border: selected ? C.gold : C.fieldLine, // v0.3.6: न चुना भी बटन जैसा दिखे
-          padding: EdgeInsets.symmetric(horizontal: pill ? 14 : 10, vertical: 9),
-          child: Center(
-            widthFactor: 1,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (ic != null) ...[Icon(ic, size: 18, color: selected ? C.gold : C.muted), const SizedBox(width: 6)],
-              Flexible(
-                child: Text(label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: fg, height: 1.2)),
+          shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? C.gold : C.fieldLine, width: selected ? 1.6 : 1.2)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: pill ? 16 : 13, vertical: 9),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (ic != null) ...[Icon(ic, size: 18, color: selected ? C.gold : C.muted), const SizedBox(width: 6)],
+                  Flexible(
+                    child: Text(label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: fg, height: 1.2)),
+                  ),
+                ]),
               ),
-            ]),
+            ),
           ),
         ),
       ),
@@ -353,8 +360,9 @@ Future<bool> confirm(BuildContext context, String title, String bodyText, String
       content: Text(bodyText, style: const TextStyle(fontSize: 16, color: C.muted)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: C.muted))),
+        // दौर 2: रंग = अर्थ — मुख्य बटन सुनहरा (पहले नींबू-हरा)
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg),
+          style: FilledButton.styleFrom(backgroundColor: G.gold2, foregroundColor: G.onGold),
           onPressed: () => Navigator.pop(c, true),
           child: Text(yes, style: const TextStyle(fontWeight: FontWeight.w800)),
         ),

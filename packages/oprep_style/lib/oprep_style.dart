@@ -8,3 +8,4 @@ export 'src/colors.dart';
 export 'src/shapes.dart';
 export 'src/widgets.dart';
 export 'src/plural.dart';
+export 'src/input_border.dart';

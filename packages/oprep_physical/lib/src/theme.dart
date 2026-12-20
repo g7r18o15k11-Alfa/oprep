@@ -77,10 +77,10 @@ ThemeData physicalTheme() => ThemeData(
         fillColor: PC.card2,
         hintStyle: const TextStyle(color: PC.faint),
         labelStyle: const TextStyle(color: PC.muted),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: PC.line)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: PC.line)),
-        focusedBorder:
-            OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: G.gold2, width: 1.5)),
+        // दौर 2 (जाँच-रिपोर्ट #19, BMI फ़ॉर्म): गोल-कोने खाने नहीं — कटे कोने (oprep_style ChamferInputBorder)
+        border: const ChamferInputBorder(borderSide: BorderSide(color: PC.line)),
+        enabledBorder: const ChamferInputBorder(borderSide: BorderSide(color: PC.line)),
+        focusedBorder: const ChamferInputBorder(borderSide: BorderSide(color: G.gold2, width: 1.5)),
       ),
     );
 

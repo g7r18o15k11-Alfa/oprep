@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show SlantBorder;
+import 'package:oprep_style/oprep_style.dart' show SlantBorder, ChamferInputBorder, ChamferShape;
 
 /// OPrep के रंग — गहरा पृष्ठभूमि + नींबू-हरा "OP" रंग (v0.1 वाली थीम, निदेशक को पसंद)।
 class C {
@@ -124,8 +124,9 @@ ThemeData buildTheme() {
     segmentedButtonTheme: const SegmentedButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 6)))),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: SlantBorder(slant: 10)),
     chipTheme: const ChipThemeData(shape: SlantBorder(slant: 7)),
-    dialogTheme: const DialogThemeData(backgroundColor: C.card),
-    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.card),
+    // दौर 2 (जाँच-रिपोर्ट #17): हर स्टॉक AlertDialog / नीचे का sheet — M3 का बड़ा गोल (28) आकार नहीं, कटे कोने + पतली सुनहरी किनार
+    dialogTheme: const DialogThemeData(backgroundColor: C.card, shape: ChamferShape(cut: 14, side: BorderSide(color: Color(0xFF8A6A1E), width: 1.2))),
+    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.card, shape: ChamferShape(cut: 16, side: BorderSide(color: Color(0xFF8A6A1E), width: 1.2))),
     dividerTheme: const DividerThemeData(color: C.line, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: C.nav,
@@ -146,12 +147,13 @@ ThemeData buildTheme() {
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       hintStyle: const TextStyle(color: C.faint),
+      // दौर 2 (जाँच-रिपोर्ट #18): खाने गोल (14) नहीं — कटे कोने (ChamferInputBorder)
       // v0.3.6: हर खाना साफ़ दिखे — हल्का भराव + 1.5 px किनारा (3.95:1); focus = सुनहरा 2 px; ग़लती = लाल
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.fieldLine, width: 1.5)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.fieldLine, width: 1.5)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.gold, width: 2)),
-      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.hard, width: 2)),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.hard, width: 2)),
+      border: const ChamferInputBorder(borderSide: BorderSide(color: C.fieldLine, width: 1.5)),
+      enabledBorder: const ChamferInputBorder(borderSide: BorderSide(color: C.fieldLine, width: 1.5)),
+      focusedBorder: const ChamferInputBorder(borderSide: BorderSide(color: C.gold, width: 2)),
+      errorBorder: const ChamferInputBorder(borderSide: BorderSide(color: C.hard, width: 2)),
+      focusedErrorBorder: const ChamferInputBorder(borderSide: BorderSide(color: C.hard, width: 2)),
       errorStyle: const TextStyle(color: C.redText, fontSize: 13, fontWeight: FontWeight.w700),
     ),
   );

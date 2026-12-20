@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/page_kit.dart';
 import '../engine/paper_access.dart';
 import '../core/recorder.dart';
 import 'arcade.dart' show ArcadeHostRules;
@@ -18,23 +20,27 @@ class PapersScreen extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('full_papers'))),
-      body: FutureBuilder<List<MockMeta>>(
-        future: st.repo.mocks(exam),
-        builder: (context, snap) {
-          if (!snap.hasData) return const Loading();
-          final all = snap.data!;
+      appBar: GoldTitleBar(title: s.t('full_papers')),
+      // दौर 2 (जाँच-रिपोर्ट #2): पहले `!hasData → Loading()` बिना त्रुटि-शाखा — सामग्री न खुले तो अनंत चक्र। अब AsyncBody:
+      // लोडिंग / त्रुटि + "दोबारा कोशिश" / ख़ाली ("इस परीक्षा के पेपर अभी नहीं")
+      body: AsyncBody<List<MockMeta>>(
+        id: 'papers',
+        load: () => st.repo.mocks(exam),
+        isEmpty: (all) => all.isEmpty,
+        emptyText: s.t('pz_papers_empty'),
+        emptyIcon: Icons.description_outlined,
+        builder: (context, all) {
           final prahar = all.where((m) => !m.isPyq).toList();
           final pyq = all.where((m) => m.isPyq).toList();
-          return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-            InfoBox(child: Text(s.t('papers_help'), style: small)),
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 24), children: [
+            KitNote(s.t('papers_help'), icon: Icons.timer_outlined),
             if (prahar.isNotEmpty) ...[
-              SectionTitle(s.t('prahar_mocks'), trailing: Text('${prahar.length}', style: numStyle(14, color: C.muted))),
-              for (final (i, m) in prahar.indexed) ...[_PaperTile(exam: exam, m: m, indexInType: i), const SizedBox(height: 8)],
+              KitHead(s.t('prahar_mocks'), color: C.mock, trailing: Text('${prahar.length}', style: numStyle(13, color: C.muted))),
+              for (final (i, m) in prahar.indexed) _PaperTile(exam: exam, m: m, indexInType: i),
             ],
             if (pyq.isNotEmpty) ...[
-              SectionTitle(s.t('pyq_papers'), trailing: Text('${pyq.length}', style: numStyle(14, color: C.muted))),
-              for (final (i, m) in pyq.indexed) ...[_PaperTile(exam: exam, m: m, indexInType: i), const SizedBox(height: 8)],
+              KitHead(s.t('pyq_papers'), color: C.blue, trailing: Text('${pyq.length}', style: numStyle(13, color: C.muted))),
+              for (final (i, m) in pyq.indexed) _PaperTile(exam: exam, m: m, indexInType: i),
             ],
           ]);
         },
@@ -55,32 +61,27 @@ class _PaperTile extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final best = st.progress.tests.where((t) => t.ref == m.id).map((t) => t.pct).fold<double?>(null, (a, b) => a == null || b > a ? b : a);
-    return Box(
-      padding: const EdgeInsets.all(14),
+    final free = PaperAccess.alwaysFree(indexInType);
+    final meta = [
+      s.f('paper_meta', {'n': m.n, 'm': m.durationMin}),
+      if (m.dropped > 0) m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}),
+      ?m.note(st.lang),
+    ].join(' · ');
+    // दौर 2: पुराना ऊँचा डिब्बा (3–4 पंक्तियाँ + गोल टैग) → साइड-पैनल जैसी पतली एक-रंग पट्टी; टैग दाएँ, तिरछा
+    return KitRow(
+      icon: m.isPyq ? Icons.history_edu_rounded : Icons.bolt_rounded,
+      color: m.isPyq ? C.blue : C.mock,
+      title: m.title(st.lang),
+      sub: meta,
+      subLines: 2,
       onTap: () => _start(context),
-      child: Row(children: [
-        Icon(m.isPyq ? Icons.history_edu_rounded : Icons.bolt_rounded, color: m.isPyq ? C.blue : C.mock),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(m.title(st.lang), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.3)),
-            const SizedBox(height: 2),
-            Text(s.f('paper_meta', {'n': m.n, 'm': m.durationMin}), style: small),
-            if (m.dropped > 0) Text(m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}), style: tiny),
-            const SizedBox(height: 4),
-            PaperAccess.alwaysFree(indexInType)
-                ? Tag(s.t('paper_free'), key: ValueKey('paper_free_${m.id}'), color: C.greenText, bg: C.greenBg, icon: Icons.lock_open_rounded)
-                : Tag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_${m.id}'), color: C.gold, bg: C.tint(C.gold, .14), icon: Icons.workspace_premium_rounded),
-            if (m.note(st.lang) != null) ...[
-              const SizedBox(height: 4),
-              Tag(m.note(st.lang)!, color: C.orange, bg: C.orangeBg, icon: Icons.info_outline_rounded),
-            ],
-          ]),
-        ),
-        if (best != null) Text('${best.round()}%', style: numStyle(14, color: C.mock)),
-        const SizedBox(width: 4),
-        const Icon(Icons.chevron_right_rounded, color: C.muted),
-      ]),
+      trailing: best == null ? null : Text('${best.round()}%', style: numStyle(13, color: C.mock)),
+      below: Align(
+        alignment: Alignment.centerLeft,
+        child: free
+            ? OpTag(s.t('paper_free'), key: ValueKey('paper_free_${m.id}'), fg: C.greenText, icon: Icons.lock_open_rounded, size: 11.5)
+            : OpTag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_${m.id}'), fg: C.gold, icon: Icons.workspace_premium_rounded, size: 11.5),
+      ),
     );
   }
 

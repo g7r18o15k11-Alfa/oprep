@@ -7,6 +7,7 @@ import '../core/coins.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
 import '../widgets/common.dart';
+import '../widgets/page_kit.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
@@ -30,22 +31,32 @@ class OneLinersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
-    return FutureBuilder<List<OneLiner>>(
-      future: st.repo.oneliners(exam, subject.id),
-      builder: (context, snap) {
-        if (!snap.hasData) return Scaffold(appBar: AppBar(), body: const Loading());
-        var list = snap.data!;
-        if (topic != null) list = list.where((o) => o.topic == topic!.id).toList();
-        if (chapter != null) list = list.where((o) => o.chapter == chapter!.id).toList();
-        return OneLinerPager(
-          exam: exam,
-          title: topic?.name(st.lang) ?? chapter?.name(st.lang) ?? subject.name(st.lang),
-          items: [for (final o in list) OneLinerItem.ol(o)],
-          topic: topic,
-          startAt: topic == null ? 0 : st.progress.olSeenFor(exam, topic!.id),
-        );
-      },
+    final title = topic?.name(st.lang) ?? chapter?.name(st.lang) ?? subject.name(st.lang);
+    // दौर 2 (जाँच-रिपोर्ट #2, oneliners.dart:35): पहले `!hasData → Scaffold(Loading)` बिना त्रुटि-शाखा — फ़ाइल न खुले तो
+    // अनंत चक्र, और future हर rebuild पर दोबारा। अब AsyncBody: लोडिंग / त्रुटि + दोबारा कोशिश / ख़ाली (+ वापस)
+    return AsyncBody<List<OneLiner>>(
+      id: 'ol_topic',
+      load: () => st.repo.oneliners(exam, subject.id),
+      frame: (context, child) => Scaffold(appBar: GoldTitleBar(title: title), body: child),
+      onBack: () => Navigator.maybePop(context),
+      isEmpty: (all) => _filter(all).isEmpty,
+      emptyText: st.s.t('pz_ol_empty'),
+      emptyIcon: Icons.format_list_bulleted_rounded,
+      builder: (context, all) => OneLinerPager(
+        exam: exam,
+        title: title,
+        items: [for (final o in _filter(all)) OneLinerItem.ol(o)],
+        topic: topic,
+        startAt: topic == null ? 0 : st.progress.olSeenFor(exam, topic!.id),
+      ),
     );
+  }
+
+  List<OneLiner> _filter(List<OneLiner> all) {
+    var list = all;
+    if (topic != null) list = list.where((o) => o.topic == topic!.id).toList();
+    if (chapter != null) list = list.where((o) => o.chapter == chapter!.id).toList();
+    return list;
   }
 }
 
@@ -65,57 +76,22 @@ class DailyOneLinersScreen extends StatefulWidget {
 }
 
 class _DailyOneLinersScreenState extends State<DailyOneLinersScreen> {
-  Future<List<OneLinerItem>>? _future;
-
-  void _load() {
-    final st = AppScope.read(context);
-    _future = st.builder.dailyOneLinerList(widget.exam, st.now, st.lang).timeout(DailyOneLinersScreen.loadLimit);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_future == null) _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return FutureBuilder<List<OneLinerItem>>(
-      future: _future,
-      builder: (context, snap) {
-        final failed = snap.hasError;
-        final empty = snap.hasData && snap.data!.isEmpty;
-        if (failed || empty) {
-          return Scaffold(
-            appBar: AppBar(title: Text(s.t('m_ol'))),
-            body: Padding(
-              key: ValueKey(failed ? 'ol_daily_error' : 'ol_daily_empty'),
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  EmptyNote(s.t(failed ? 'aaj_ol_fail' : 'aaj_ol_empty')),
-                  const SizedBox(height: 14),
-                  if (failed)
-                    GameBtn(
-                      key: const ValueKey('ol_daily_retry'),
-                      label: s.t('aaj_retry'),
-                      icon: Icons.refresh_rounded,
-                      height: 44,
-                      onTap: () => setState(_load),
-                    ),
-                  const SizedBox(height: 10),
-                  GameBtn(key: const ValueKey('ol_daily_back'), label: s.t('aaj_back'), kind: GameBtnKind.dark, height: 44, onTap: () => Navigator.maybePop(context)),
-                ],
-              ),
-            ),
-          );
-        }
-        if (!snap.hasData) return Scaffold(appBar: AppBar(title: Text(s.t('m_ol'))), body: const Loading());
-        return OneLinerPager(exam: widget.exam, title: s.t('m_ol'), items: snap.data!, startAt: 0, daily: true);
-      },
+    // दौर 2: वही साझा AsyncBody (कुंजियाँ पहले जैसी: ol_daily_error / _retry / _empty / _back) — future एक ही बार बनता है
+    return AsyncBody<List<OneLinerItem>>(
+      id: 'ol_daily',
+      load: () => st.builder.dailyOneLinerList(widget.exam, st.now, st.lang),
+      timeout: DailyOneLinersScreen.loadLimit,
+      frame: (context, child) => Scaffold(appBar: GoldTitleBar(title: s.t('m_ol')), body: child),
+      onBack: () => Navigator.maybePop(context),
+      errorText: s.t('aaj_ol_fail'),
+      isEmpty: (items) => items.isEmpty,
+      emptyText: s.t('aaj_ol_empty'),
+      emptyIcon: Icons.format_list_bulleted_rounded,
+      builder: (context, items) => OneLinerPager(exam: widget.exam, title: s.t('m_ol'), items: items, startAt: 0, daily: true),
     );
   }
 }
