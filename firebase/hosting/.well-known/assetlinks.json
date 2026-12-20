@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.alfaacademy.oprep.direct",
+      "sha256_cert_fingerprints": ["67:A0:40:3D:97:19:E0:59:CD:47:E1:66:C3:F0:5B:F3:E9:25:44:75:FC:9C:E0:4C:71:BF:73:75:38:51:D5:B8"]
+    }
+  }
+]
