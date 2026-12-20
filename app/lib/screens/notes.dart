@@ -8,7 +8,7 @@ import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
-import '../master/master_models.dart' show NoteRef;
+import '../master/master_models.dart' show NoteRef, noteMdForReading;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
@@ -45,7 +45,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       final ref = (await st.master.tree()).topicByCode[t.mt!]?.notes.where((n) => n.kind == 'alfa').firstOrNull;
       if (ref == null) return null;
       final n = await st.master.note(ref);
-      return st.lang == 'en' && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn : n.md;
+      return noteMdForReading(st.lang == 'en' && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn! : n.md);
     } catch (_) {
       return null;
     }
