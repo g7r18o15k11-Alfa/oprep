@@ -45,7 +45,7 @@ service cloud.firestore {
     // दूसरे छात्र सिर्फ़ यही देखते हैं: username, ज़िला, राज्य, परीक्षा, लेवल, अवतार, सिक्के, उपलब्धियाँ (बिल्ले), लगातार दिन।
     function profileShapeOk() {
       return data().keys().hasOnly(['username', 'district', 'state', 'exams', 'level', 'equipped', 'earnedCoins',
-                                    'dayCoins', 'dayStart', 'coinsAt', 'achievements', 'streak', 'updatedAt'])
+                                    'dayCoins', 'dayStart', 'coinsAt', 'achievements', 'streak', 'minor', 'updatedAt'])
         && data().keys().hasAll(['username', 'earnedCoins', 'dayCoins', 'dayStart', 'coinsAt', 'updatedAt'])
         && data().username is string
         && (!('district' in data()) || str(data().district, 40))
@@ -56,11 +56,19 @@ service cloud.firestore {
         && (!('achievements' in data()) || (data().achievements is list && data().achievements.size() <= 30))
         // v0.3.2: लगातार दिन (प्रोफ़ाइल-कार्ड)
         && (!('streak' in data()) || (data().streak is int && data().streak >= 0 && data().streak <= 5000))
+        // 20 दिसं: 18 से कम का निशान (स्व-घोषित) — मित्रता केवल एक ही आयु-वर्ग में
+        && (!('minor' in data()) || data().minor is bool)
         && data().updatedAt == request.time
         && data().dayCoins is int && data().dayCoins >= 0 && data().dayCoins <= 3000;
     }
     function usernameOwned() {
       return getAfter(/databases/$(database)/documents/usernames/$(data().username)).data.uid == request.auth.uid;
+    }
+
+    // 18 से कम? (पुराने खातों में फ़ील्ड नहीं = वयस्क)
+    function minorOf(u) {
+      return exists(/databases/$(database)/documents/users/$(u))
+        && get(/databases/$(database)/documents/users/$(u)).data.get('minor', false) == true;
     }
 
     match /users/{uid} {
@@ -234,6 +242,8 @@ service cloud.firestore {
       }
       allow read: if isUser(uid);
       allow create: if signedIn() && uid != other && shapeOk()
+        // 20 दिसं: दोस्ती केवल अपने आयु-वर्ग (18 से कम ↔ 18 से कम, वयस्क ↔ वयस्क) में
+        && minorOf(uid) == minorOf(other)
         && ((request.auth.uid == uid && data().status == 'out')
             || (request.auth.uid == other && data().status == 'in'
                 && getAfter(/databases/$(database)/documents/friends/$(other)/list/$(uid)).data.status == 'out'));

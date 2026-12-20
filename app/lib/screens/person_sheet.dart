@@ -185,6 +185,23 @@ class PersonSheetState extends State<PersonSheet> {
       final c = _compare(st, d);
       if (c != null) out.add(Text(c, key: const ValueKey('ps_compare'), style: ts(15.5, w: FontWeight.w800, c: C.gold, h: 1.35)));
       out.add(const SizedBox(height: 8));
+      out.add(const SizedBox(height: 8));
+      final fs = f?.status;
+      out.add(TonalBtn(
+        switch (fs) { 'ok' => s.t('ps_friends'), 'out' => s.t('ps_req_sent'), 'in' => s.t('fr_accept'), _ => s.t('fr_send') },
+        key: const ValueKey('ps_friend'),
+        color: C.notes,
+        icon: fs == 'ok' ? Icons.check_circle_rounded : Icons.person_add_rounded,
+        onPressed: fs == 'ok' || fs == 'out'
+            ? null
+            : () async {
+                final e = fs == 'in' ? ((await st.cloud.acceptFriend(f!)) ? null : (st.cloud.lastError ?? 'cl_offline')) : await st.cloud.requestFriend(p.username);
+                if (context.mounted) toast(context, s.t(e ?? (fs == 'in' ? 'fr_ok' : 'fr_sent')));
+                _reload();
+                widget.onChanged?.call();
+              },
+      ));
+      out.add(const SizedBox(height: 8));
       out.add(Text(s.t('cl_minor'), key: const ValueKey('ps_minor'), style: tiny));
       return out;
     }

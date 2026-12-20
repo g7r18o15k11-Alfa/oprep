@@ -35,8 +35,9 @@ class CommunityTab extends StatelessWidget {
     final signed = st.cloud.signedIn;
     final minor = st.cloud.isMinor; // 18 से कम: सामाजिक पट्टियाँ बंद (लीडरबोर्ड खुला)
     final pal = CommPalette.of();
-    Widget tile(Key key, IconData icon, Color color, String t, void Function() open, {int badge = 0}) {
-      final k = signed && !minor ? color : G.faint;
+    Widget tile(Key key, IconData icon, Color color, String t, void Function() open, {int badge = 0, bool minorOk = false}) {
+      final locked = minor && !minorOk;
+      final k = signed && !locked ? color : G.faint;
       return Padding(
         padding: const EdgeInsets.only(bottom: 8, right: 4),
         child: KeyedSubtree(
@@ -46,8 +47,8 @@ class CommunityTab extends StatelessWidget {
             height: 46,
             lead: CommHexIcon(icon, color: k, size: 30),
             title: s.t(t),
-            trailing: signed && !minor ? commGo(k, badge: badge) : const Icon(Icons.lock_outline_rounded, size: 18, color: C.yellowText),
-            onTap: minor ? () => toast(context, s.t('cl_minor')) : signed ? open : () => googleLogin(context),
+            trailing: signed && !locked ? commGo(k, badge: badge) : const Icon(Icons.lock_outline_rounded, size: 18, color: C.yellowText),
+            onTap: locked ? () => toast(context, s.t('cl_minor')) : signed ? open : () => googleLogin(context),
           ),
         ),
       );
@@ -61,7 +62,7 @@ class CommunityTab extends StatelessWidget {
         if (!signed) ...[const AccountCard(), const SizedBox(height: 10)] else ...[CommSquad(initial: squad), const SizedBox(height: 8)],
         const LeaderboardCard(compact: true),
         const SizedBox(height: 10),
-        tile(const ValueKey('cm_friends'), Icons.people_alt_rounded, pal.strips[0], 'cx_friends', () => Navigator.push(context, page(const FriendsScreen()))),
+        tile(const ValueKey('cm_friends'), Icons.people_alt_rounded, pal.strips[0], 'cx_friends', () => Navigator.push(context, page(const FriendsScreen())), minorOk: true),
         ListenableBuilder(
           listenable: LiveService.of(st.cloud),
           builder: (c, _) => tile(const ValueKey('cm_challenges'), Icons.sports_kabaddi_rounded, pal.strips[1], 'cx_play', () => openChallenges(context),

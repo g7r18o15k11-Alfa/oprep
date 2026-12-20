@@ -118,7 +118,7 @@ class CloudService extends ChangeNotifier {
   bool get available => store != null && auth != null;
   bool get signedIn => status == CloudStatus.signedIn;
 
-  /// 18 से कम (AppState.isMinor): चैट, दोस्ती, साथ खेलना, ग्रुप, Coin Loot, सवाल-जवाब में भागीदारी बंद; लीडरबोर्ड पर प्रदर्शन दिखता है
+  /// 18 से कम (AppState.isMinor): चैट, चैलेंज, साथ खेलना, ग्रुप, Coin Loot, सवाल-जवाब बंद; दोस्ती केवल अपने आयु-वर्ग में (नियम `minor` फ़ील्ड); लीडरबोर्ड पर प्रदर्शन दिखता है
   bool get isMinor => st.isMinor;
 
   /// समुदाय की बातचीत/दोस्ती की सुविधाएँ चालू? (login हो और 18+)
@@ -290,6 +290,7 @@ class CloudService extends ChangeNotifier {
         'equipped': st.coins.equippedSet.take(12).toList(),
         'achievements': publicBadges(st),
         'streak': st.streak.clamp(0, 5000),
+        'minor': isMinor,
         'updatedAt': const ServerTime(),
       };
 
@@ -559,9 +560,10 @@ class CloudService extends ChangeNotifier {
         // v0.3.2: लीडरबोर्ड का प्रोफ़ाइल-कार्ड — कमाए बिल्ले (≤ 30) और लगातार दिन (सार्वजनिक प्रोफ़ाइल में)
         'achievements': badges,
         'streak': streak,
+        'minor': isMinor,
         'updatedAt': const ServerTime(),
       };
-      final pubChanged = me['level'] != st.coins.levelIndex || me['streak'] != streak || (me['achievements'] as List? ?? const []).join(',') != badges.join(',');
+      final pubChanged = (me['minor'] == true) != isMinor || me['level'] != st.coins.levelIndex || me['streak'] != streak || (me['achievements'] as List? ?? const []).join(',') != badges.join(',');
       if (plan != null) {
         ops.add(WriteOp.update(_p('users', uid!), {
           ...pub,
@@ -952,7 +954,7 @@ class CloudService extends ChangeNotifier {
   // ------------------------------------------------------------ मित्र (दोनों की हाँ)
 
   Future<List<FriendRow>> friends() async {
-    if (!social) return const [];
+    if (!signedIn) return const [];
     final r = await _safe(() => store!.query(Q(_p('friends', uid!, 'list'), limit: 100)));
     return [for (final d in r ?? const <Doc>[]) friendRowOf(d)];
   }
@@ -962,13 +964,15 @@ class CloudService extends ChangeNotifier {
 
   /// [withChallenge]: v0.3.3 — ग़ैर-मित्र को चुनौती = निवेदन पर `ch: true` (दूसरी तरफ़ "दोस्ती + चुनौती" दिखे)
   Future<String?> requestFriend(String name, {bool withChallenge = false}) async {
-    if (isMinor) return 'cl_minor';
+    if (isMinor) withChallenge = false; // 18 से कम: चुनौती बंद, केवल दोस्ती (अपने आयु-वर्ग में)
     final u = name.trim().toLowerCase();
     if (u == username) return 'fr_self';
     final r = await _safe(() async {
       final m = await store!.get(_p('usernames', u));
       if (m == null) return 'un_not_found';
       final other = '${m['uid']}';
+      final op = await store!.get(_p('users', other));
+      if ((op?['minor'] == true) != isMinor) return 'cl_age_group';
       await store!.commit([
         WriteOp.set(_p('friends', uid!, 'list', other), {'status': 'out', 'username': u, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
         WriteOp.set(_p('friends', other, 'list', uid!), {'status': 'in', 'username': username, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
@@ -979,7 +983,6 @@ class CloudService extends ChangeNotifier {
   }
 
   Future<bool> acceptFriend(FriendRow f) async =>
-      !isMinor &&
       (await _safe(() async {
         await store!.commit([
           WriteOp.update(_p('friends', uid!, 'list', f.uid), {'status': 'ok', 'username': f.username, 'at': const ServerTime()}),

@@ -249,10 +249,9 @@ void main() {
     st.answerAdult(false);
     expect(st.isMinor, isTrue);
     expect(st.cloud.social, isFalse);
-    expect(await st.cloud.requestFriend('riya'), 'cl_minor');
     expect(await st.cloud.joinByCode('ABCDEF'), 'cl_minor');
     expect(await st.cloud.createGroup('g'), 'cl_minor');
-    expect(await st.cloud.friends(), isEmpty);
+    expect(await st.cloud.friends(), isEmpty); // सामाजिक बंद, पर दोस्ती-सूची पढ़ी जा सकती है (अपने आयु-वर्ग में)
     // DOB भरी हो तो वही निर्णायक: 20 वर्ष → वयस्क, भले "नहीं" कहा हो
     st.profile.dob = '${st.now.year - 20}-01-01';
     expect(st.isMinor, isFalse);
