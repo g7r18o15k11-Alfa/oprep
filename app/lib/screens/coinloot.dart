@@ -14,6 +14,8 @@ import '../widgets/gfx/game.dart';
 import '../widgets/question_body.dart';
 import '../widgets/photo_avatar.dart' show FriendPhotoOr;
 import '../widgets/top_banner.dart' show errorToast;
+import 'package:share_plus/share_plus.dart';
+import 'community.dart' show alfaInviteLink;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
 import 'test_runner.dart' show QuestionView;
 
@@ -240,6 +242,22 @@ class CreateLootScreenState extends State<CreateLootScreen> {
   int size = 2, entry = 20, nq = 10;
   String subj = 'mix';
   bool busy = false;
+  bool _restored = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_restored) return;
+    _restored = true;
+    final l = lootOf(context).lastSetup;
+    if (l.isEmpty) return;
+    mode = l['m'] == 'fff' ? LootMode.fff : LootMode.qa;
+    final sz = (l['size'] as num?)?.toInt(), en = (l['entry'] as num?)?.toInt(), q = (l['nq'] as num?)?.toInt();
+    if (sz != null && LootRules.sizes.contains(sz)) size = sz;
+    if (en != null && LootRules.entries.contains(en)) entry = en;
+    if (q != null) nq = q;
+    if (l['subj'] is String) subj = l['subj'] as String;
+  }
 
   Future<void> _go() async {
     final st = AppScope.read(context);
@@ -255,6 +273,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
       errorToast(context, s.f(e, {'e': entry}), detail: svc.lastErrorDetail);
       return;
     }
+    svc.saveSetup({'m': mode == LootMode.fff ? 'fff' : 'qa', 'size': size, 'entry': entry, 'nq': nq, 'subj': subj});
     final f = widget.inviteFriend;
     if (f != null) {
       final ie = await svc.invite(f.uid, name: f.username);
@@ -277,6 +296,8 @@ class CreateLootScreenState extends State<CreateLootScreen> {
     final pot = entry * size;
     final share = lootShare(pot, nq);
     final subjects = [for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x];
+    // पिछली बार का विषय इस परीक्षा में न हो तो "मिला-जुला"
+    if (man != null && subj != 'mix' && !subjects.any((x) => x.id == subj)) subj = 'mix';
     final canPay = st.coins.balance >= entry;
     Widget modeStrip(LootMode m, String key, String title, String sub, IconData ic, Color k) {
       final on = mode == m;
@@ -383,15 +404,23 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     _clock = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (mounted && svc.room?.state == 'live') setState(() {});
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_loadFriends());
+      _syncAuto();
+    });
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    _syncAuto();
+    setState(() {});
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _auto?.cancel();
     svc.removeListener(_changed);
     if (svc.rid == widget.rid) unawaited(svc.close());
     super.dispose();
@@ -422,9 +451,9 @@ class LootRoomScreenState extends State<LootRoomScreen> {
             title: s.t('lt_name'),
             icon: Icons.bolt_rounded,
             phase: widget.phase,
-            toolsLeft: _PotChip(pot: r!.pot),
+            toolsLeft: r!.state == 'lobby' ? _exitChip(r) : _PotChip(pot: r.pot),
             bottom: r.state == 'lobby' ? _lobbyBar(r) : null,
-            children: r.state == 'lobby' ? _lobby(r) : _result(r),
+            children: r.state == 'lobby' ? (() { _seatNo = 0; return _lobby(r); })() : _result(r),
           ),
         // खेल: केवल पतला HUD (पढ़ाई-क्षेत्र शांत — पृष्ठभूमि स्थिर)
         _ => Scaffold(
@@ -455,223 +484,375 @@ class LootRoomScreenState extends State<LootRoomScreen> {
   }
 
   // ---------------------------------------------------------- लॉबी
-  /// v0.3.7 (निदेशक): कोड बड़ा सुनहरी पट्टी पर · "दोस्त को बुलाएँ" सबसे चमकीला मुख्य बटन · "ग्रुप में कोड भेजें" दूसरा ·
-  /// बुलाया दोस्त अभी नहीं आया तो "दोस्त को फिर याद दिलाएँ" · आते ही सब तैयार (अलग "मैं तैयार हूँ" नहीं)।
+  /// v0.6 (निदेशक, 20 दिसं: "कम पाठ, कम बटन, कम से कम इनपुट"):
+  /// एक पंक्ति कमरे की (मोड · प्रश्न · विषय + कोड-टैग, छूते ही कॉपी) → आमने-सामने अखाड़ा (खाली सीट ख़ुद "बुलाएँ";
+  /// बुलाया दोस्त उसी सीट पर, छूने से "याद दिलाएँ") → दोस्तों की एक पंक्ति (एक टैप = न्योता) → नीचे एक ही बटन
+  /// जिसका नाम ही हाल बताता है; कमरा भरते ही 5 सेकंड की उलटी गिनती और खेल अपने-आप शुरू।
+  /// रद्द/छोड़ें = औज़ार-पंक्ति का छोटा ✕; 60 सेकंड वाला नियम सिक्का-लूट के मुख्य पन्ने के नियमों में है।
+  static const autoSeconds = 5;
+  List<FriendRow>? _friends;
+  Timer? _auto;
+  int _autoLeft = 0;
+  bool _autoDone = false;
+
+  Future<void> _loadFriends() async {
+    final fr = (await AppScope.read(context).cloud.friends()).where((f) => f.status == 'ok').toList();
+    if (mounted) setState(() => _friends = fr);
+  }
+
+  bool get _full {
+    final r = svc.room;
+    return r != null && r.state == 'lobby' && r.players.length == r.size && svc.canStart;
+  }
+
+  /// कमरा भरा + सब तैयार → उलटी गिनती; कोई निकल जाए तो रुककर फिर से
+  void _syncAuto() {
+    if (!_full) {
+      _auto?.cancel();
+      _auto = null;
+      _autoDone = false;
+      return;
+    }
+    if (_auto != null || _autoDone) return;
+    _autoLeft = autoSeconds;
+    _auto = Timer.periodic(const Duration(seconds: 1), (tm) {
+      if (!mounted) return tm.cancel();
+      setState(() => _autoLeft--);
+      if (_autoLeft > 0) return;
+      tm.cancel();
+      _auto = null;
+      _autoDone = true;
+      // शुरू केवल बनाने वाले के फ़ोन से (दो फ़ोन एक साथ न लिखें); दूसरा चाहे तो बटन दबाकर तुरंत शुरू कर सकता है
+      if (svc.isHost && svc.canStart) unawaited(svc.start());
+    });
+  }
+
+  Future<void> _startNow() async {
+    _auto?.cancel();
+    _auto = null;
+    final e = await svc.start();
+    if (e != null && mounted) errorToast(context, AppScope.read(context).s.t(e), detail: svc.lastErrorDetail);
+  }
+
   List<Widget> _lobby(LootRoom r) {
-    final st = AppScope.of(context);
-    final s = st.s;
+    final s = AppScope.of(context).s;
     final host = svc.isHost;
-    final me = svc.mine;
     final waiting = host ? svc.waitingFor : const <String, String>{};
-    final block = svc.startBlock;
     final pal = CommPalette.of();
+    final modeK = pal.strips[r.mode == LootMode.fff ? 1 : 0];
+    // सीट पर दिख रहे बुलाए दोस्त पंक्ति में दोबारा नहीं (सीट छूकर ही "याद दिलाएँ")
+    final onSeat = [for (final u in waiting.keys) if (!r.players.contains(u)) u].take(r.size - r.players.length).toSet();
+    final invitable = [for (final f in _friends ?? const <FriendRow>[]) if (!r.players.contains(f.uid) && !onSeat.contains(f.uid)) f];
     return [
-      Container(
-        key: const ValueKey('lt_code_box'),
-        height: 64,
-        padding: const EdgeInsets.fromLTRB(18, 4, 10, 4),
-        decoration: ShapeDecoration(
-          shape: const SlantBorder(slant: 14),
-          gradient: const LinearGradient(colors: [G.gold1, G.gold2, G.gold3]),
-          shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.gold2.withValues(alpha: .4), blurRadius: 16, spreadRadius: -4)],
-        ),
+      // 1 · कमरे की एक पंक्ति
+      SizedBox(
+        height: 40,
         child: Row(children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('lt_room_code'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.onGold, height: 1)),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(r.code, key: const ValueKey('lt_code_big'), style: numStyle(34, color: G.onGold).copyWith(letterSpacing: 6, height: 1.1)),
-              ),
-            ]),
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
+              decoration: ShapeDecoration(shape: SlantBorder(slant: 10, side: BorderSide(color: modeK.withValues(alpha: .8), width: 1.3)), color: modeK.withValues(alpha: .13)),
+              child: Row(children: [
+                Icon(r.mode == LootMode.fff ? Icons.flash_on_rounded : Icons.forum_rounded, size: 18, color: Color.lerp(modeK, Colors.white, .35)),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      [s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa'), s.f('lt_nq', {'n': r.nq}), r.sname].join('  ·  '),
+                      key: const ValueKey('lt_room_line'),
+                      maxLines: 1,
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Colors.white, height: 1.1),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
           ),
-          IconButton(
-            tooltip: s.t('lt_copy'),
-            iconSize: 28,
-            icon: const Icon(Icons.copy_rounded, color: G.onGold),
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: r.code));
-              toast(context, s.t('lt_copied'));
-            },
+          const SizedBox(width: 6),
+          Tooltip(
+            message: s.t('lt_copy'),
+            child: GestureDetector(
+              key: const ValueKey('lt_code_box'),
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: r.code));
+                toast(context, s.t('lt_copied'));
+              },
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
+                decoration: ShapeDecoration(
+                  shape: const SlantBorder(slant: 10),
+                  gradient: const LinearGradient(colors: [G.gold1, G.gold2, G.gold3]),
+                  shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 12, spreadRadius: -4)],
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(r.code, key: const ValueKey('lt_code_big'), style: numStyle(19, color: G.onGold).copyWith(letterSpacing: 2.5, height: 1)),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.copy_rounded, size: 16, color: G.onGold),
+                ]),
+              ),
+            ),
           ),
         ]),
       ),
-      const SizedBox(height: 8),
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        CommPick(label: s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa'), icon: r.mode == LootMode.fff ? Icons.flash_on_rounded : Icons.forum_rounded, selected: true, color: pal.strips[r.mode == LootMode.fff ? 1 : 0]),
-        CommPick(label: s.f('lt_coins', {'n': r.entry}), icon: Icons.toll_rounded, selected: true, color: G.gold2),
-        CommPick(label: s.f('lt_nq', {'n': r.nq}), selected: false, color: pal.accent),
-        CommPick(label: r.sname, selected: false, color: pal.accent),
-        CommPick(label: s.t(r.size == 2 ? 'cx_lt_1v1' : 'cx_lt_2v2'), selected: false, color: pal.accent),
-      ]),
-      const SizedBox(height: 10),
-      if (host) ...[
-        GameBtn(key: const ValueKey('lt_invite_friend'), label: s.t('lt_invite_friend'), icon: Icons.person_add_alt_1_rounded, kind: GameBtnKind.accent, color: G.green, height: 42, loop: waiting.isEmpty && r.players.length < r.size, onTap: _inviteFriend),
-        const SizedBox(height: 7),
-      ],
-      GameBtn(key: const ValueKey('lt_send_group'), label: s.t('lt_send_group'), icon: Icons.groups_rounded, kind: GameBtnKind.dark, color: G.gold2, height: 40, onTap: _sendGroup),
-      for (final e in waiting.entries)
-        Padding(
-          padding: const EdgeInsets.only(top: 7),
-          child: GameBtn(
-            key: ValueKey('lt_remind_${e.key}'),
-            label: s.f('s7_lt_remind', {'u': e.value}),
-            icon: Icons.notifications_active_rounded,
-            kind: GameBtnKind.dark,
-            color: pal.accent,
-            height: 40,
-            onTap: () async {
-              final err = await svc.remind(e.key, e.value);
-              if (mounted) toast(context, s.t(err ?? 's7_lt_reminded'));
-            },
-          ),
+      const SizedBox(height: 12),
+      // 2 · आमने-सामने अखाड़ा
+      _arena(r, waiting),
+      // 3 · दोस्तों की एक पंक्ति — एक टैप = न्योता (केवल बनाने वाला; कमरा भरा हो तो नहीं)
+      if (host && r.players.length < r.size) ...[
+        CommSection(s.t('cx_lt_one_tap'), color: pal.accent),
+        SizedBox(
+          key: const ValueKey('lt_friend_row'),
+          height: 86,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(right: 8), children: [
+            _friendTile(
+              key: const ValueKey('lt_share'),
+              face: const Icon(Icons.share_rounded, color: Colors.white, size: 22),
+              ring: G.gold2,
+              name: s.t('cx_lt_share'),
+              onTap: _shareSheet,
+            ),
+            for (final f in invitable)
+              _friendTile(
+                key: ValueKey('lt_inv_${f.uid}'),
+                face: FriendPhotoOr(uid: f.uid, size: 46, fallback: LetterFace(f.username, color: commColorFor(f.username))),
+                ring: waiting.containsKey(f.uid) ? G.gold2 : G.green,
+                name: f.username,
+                badge: waiting.containsKey(f.uid) ? Icons.notifications_active_rounded : null,
+                onTap: () => waiting.containsKey(f.uid) ? _remind(f.uid, f.username) : _invite(f.uid, f.username),
+              ),
+          ]),
         ),
-      CommSection(s.f('lt_players', {'n': r.players.length, 'm': r.size}), color: pal.accent),
-      for (var i = 0; i < r.size; i++) _seat(r, i),
-      if (r.size == 4 && me != null)
-        Row(children: [
-          for (final t in ['A', 'B']) ...[
-            Expanded(child: CommPick(label: s.f('lt_join_team', {'t': t}), selected: me.team == t, color: _teamColor[t], onTap: me.team == t ? null : () => svc.setTeam(t))),
-            if (t == 'A') const SizedBox(width: 8),
-          ],
-        ]),
-      const SizedBox(height: 6),
-      CommHint(s.t('s7_lt_start_${block ?? 'ok'}'), key: const ValueKey('lt_start_state'), icon: block == null ? Icons.check_circle_rounded : Icons.hourglass_top_rounded, color: block == null ? G.green : G.amber),
-      CommHint(s.t('cx_lt_gone'), icon: Icons.wifi_off_rounded, color: G.muted),
+      ],
+      if (r.size == 4 && svc.mine != null) ...[
+        const SizedBox(height: 4),
+        CommHint(s.t('cx_lt_swap'), icon: Icons.swap_horiz_rounded, color: pal.accent),
+      ],
     ];
   }
 
-  Widget _lobbyBar(LootRoom r) {
-    final s = AppScope.of(context).s;
-    final host = svc.isHost;
-    return SafeArea(
-      top: false,
-      child: Row(children: [
-          Expanded(
-            child: GameBtn(
-              key: const ValueKey('lt_exit'),
-              label: s.t('s7_lt_exit'),
-              kind: GameBtnKind.danger,
-              icon: Icons.logout_rounded,
-              height: 42,
-              onTap: () async {
-                final ok = await confirm(context, s.t(host ? 'lt_cancel_q' : 'lt_leave_q'), s.f('lt_refund_b', {'e': r.entry}), s.t(host ? 'lt_cancel' : 'lt_leave'));
-                if (!ok) return;
-                final e = host ? await svc.cancel() : await svc.leave();
-                if (!mounted) return;
-                if (e != null) {
-                  toast(context, s.t(e));
-                } else if (!host) {
-                  Navigator.pop(context);
-                }
-              },
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GameBtn(
-              key: const ValueKey('lt_start'),
-              label: s.t('lt_start'),
-              kind: GameBtnKind.accent,
-              color: G.green,
-              icon: Icons.play_arrow_rounded,
-              height: 42,
-              loop: svc.canStart,
-              onTap: svc.canStart
-                  ? () async {
-                      final e = await svc.start();
-                      if (e != null && mounted) errorToast(context, s.t(e), detail: svc.lastErrorDetail);
-                    }
-                  : null,
-            ),
-          ),
-        ]),
-    );
+  Future<void> _invite(String uid, String name) async {
+    final s = AppScope.read(context).s;
+    final e = await svc.invite(uid, name: name);
+    if (mounted) toast(context, s.t(e ?? 'lt_invited'));
   }
 
-  Widget _seat(LootRoom r, int i) {
-    final s = AppScope.of(context).s;
-    final uid = i < r.players.length ? r.players[i] : null;
-    final p = uid == null ? null : svc.players[uid];
-    if (p == null) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 7, right: 4),
-        child: CommStrip(
-          key: ValueKey('lt_seat_$i'),
-          color: G.faint,
-          height: 44,
-          lead: const CommHexIcon(Icons.person_outline_rounded, color: G.faint, size: 28),
-          title: s.t('lt_empty_seat'),
+  Future<void> _remind(String uid, String name) async {
+    final s = AppScope.read(context).s;
+    final e = await svc.remind(uid, name);
+    if (mounted) toast(context, s.t(e ?? 's7_lt_reminded'));
+  }
+
+  Widget _friendTile({required Key key, required Widget face, required Color ring, required String name, required VoidCallback onTap, IconData? badge}) => InkWell(
+        key: key,
+        onTap: onTap,
+        child: SizedBox(
+          width: 70,
+          child: Column(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              HexAvatar(size: 50, ring: ring, child: Center(child: face)),
+              if (badge != null)
+                Positioned(right: -2, top: -2, child: Container(padding: const EdgeInsets.all(2), decoration: const ShapeDecoration(shape: ChamferShape(cut: 4), color: G.gold2), child: Icon(badge, size: 13, color: G.onGold))),
+            ]),
+            const SizedBox(height: 4),
+            SizedBox(
+              width: 66,
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Colors.white, height: 1.1)),
+            ),
+          ]),
         ),
       );
+
+  /// आमने-सामने: 1 बनाम 1 = दो बड़ी षट्कोण सीटें और बीच में VS; 2 बनाम 2 = दो-दो छोटी सीटें
+  Widget _arena(LootRoom r, Map<String, String> waiting) {
+    final pal = CommPalette.of();
+    final ps = [for (final u in r.players) svc.players[u]].whereType<LootPlayer>().toList();
+    // बुलाए गए पर अभी न आए दोस्त खाली सीटों पर
+    final coming = [for (final e in waiting.entries) if (!r.players.contains(e.key)) e];
+    Widget side(String team, List<LootPlayer> mine, int seats, double sz) {
+      final cells = <Widget>[];
+      for (var i = 0; i < seats; i++) {
+        if (i < mine.length) {
+          cells.add(_seatP(r, mine[i], sz));
+        } else if (coming.isNotEmpty) {
+          final e = coming.removeAt(0);
+          cells.add(_seatComing(e.key, e.value, sz));
+        } else {
+          cells.add(_seatEmpty(sz));
+        }
+      }
+      return Column(mainAxisSize: MainAxisSize.min, children: [for (final (i, c) in cells.indexed) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 8), child: c)]);
     }
-    final k = _teamColor[p.team] ?? G.cyan;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7, right: 4),
-      child: CommStrip(
-        key: ValueKey('lt_seat_$i'),
-        color: k,
-        height: 48,
-        hot: p.uid == svc.me,
-        lead: HexAvatar(size: 34, ring: k, child: LetterFace(p.name, color: commColorFor(p.name))),
-        title: '@${p.name}',
-        sub: [if (p.uid == r.host) s.t('lt_host'), if (r.size == 4) s.f('lt_team', {'t': p.team})].join(' · '),
-        trailing: CommPick(label: s.t(p.ready ? 'lt_is_ready' : 'lt_waiting'), icon: p.ready ? Icons.check_rounded : Icons.hourglass_empty_rounded, selected: p.ready, color: p.ready ? G.green : G.muted),
-      ),
-    );
-  }
 
-  Future<void> _inviteFriend() async {
-    final st = AppScope.read(context);
-    final s = st.s;
-    final fr = (await st.cloud.friends()).where((f) => f.status == 'ok').toList();
-    if (!mounted) return;
-    await showCommSheet<void>(
-      context,
-      builder: (c) => SafeArea(
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
-          CommSheetTitle(s.t('lt_invite_friend'), icon: Icons.person_add_alt_1_rounded, color: G.green),
-          if (fr.isEmpty) CommHint(s.t('lt_no_friends'), icon: Icons.info_outline_rounded, color: G.muted),
-          for (final f in fr)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 7, right: 4),
-              child: CommStrip(
-                key: ValueKey('lt_inv_${f.uid}'),
-                color: G.green,
-                height: 46,
-                lead: HexAvatar(size: 32, ring: G.green, child: FriendPhotoOr(uid: f.uid, size: 32, fallback: LetterFace(f.username, color: commColorFor(f.username)))),
-                title: '@${f.username}',
-                trailing: CommChipBtn(
-                  label: s.t('lt_invite'),
-                  color: G.green,
-                  icon: Icons.send_rounded,
-                  onTap: () async {
-                    final e = await svc.invite(f.uid, name: f.username);
-                    if (c.mounted) Navigator.pop(c);
-                    if (mounted) toast(context, s.t(e ?? 'lt_invited'));
-                  },
-                ),
-              ),
-            ),
+    final two = r.size == 2;
+    final a = two ? ps.take(1).toList() : ps.where((p) => p.team == 'A').toList();
+    final b = two ? ps.skip(1).take(1).toList() : ps.where((p) => p.team == 'B').toList();
+    final sz = two ? 92.0 : 56.0;
+    return Container(
+      key: const ValueKey('lt_arena'),
+      padding: const EdgeInsets.fromLTRB(8, 22, 8, 20),
+      decoration: ShapeDecoration(
+        shape: SlantBorder(slant: 16, side: BorderSide(color: pal.accent.withValues(alpha: .7), width: 1.4)),
+        gradient: LinearGradient(colors: [pal.strips[0].withValues(alpha: .16), const Color(0xCC0A0820), pal.strips[1].withValues(alpha: .16)]),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(child: side('A', a, two ? 1 : 2, sz)),
+        // बीच में VS और जीत का पॉट (औज़ार-पंक्ति में दोबारा नहीं)
+        Column(key: const ValueKey('lt_pot'), mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: LinearGradient(colors: [G.gold1, G.gold3])),
+            child: Text('VS', style: numStyle(24, color: G.onGold).copyWith(height: 1, letterSpacing: 1)),
+          ),
+          const SizedBox(height: 12),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const GoldCoin(size: 20),
+            const SizedBox(width: 5),
+            Text('${r.pot}', style: numStyle(22, color: const Color(0xFFFFE08A)).copyWith(height: 1)),
+          ]),
+          const SizedBox(height: 2),
+          Text(AppScope.of(context).s.t('lt_pot'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFFFFE08A), height: 1.1)),
         ]),
+        Expanded(child: side('B', b, two ? 1 : 2, sz)),
+      ]),
+    );
+  }
+
+  int _seatNo = 0;
+  Widget _seatLabel(String name, Widget tag) => Column(mainAxisSize: MainAxisSize.min, children: [
+        const SizedBox(height: 5),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(name, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1))),
+        const SizedBox(height: 4),
+        tag,
+      ]);
+
+  Widget _seatP(LootRoom r, LootPlayer p, double sz) {
+    final s = AppScope.of(context).s;
+    final k = r.size == 4 ? (_teamColor[p.team] ?? G.cyan) : (p.uid == svc.me ? CommPalette.of().strips[0] : CommPalette.of().strips[1]);
+    final mineSwap = r.size == 4 && p.uid == svc.me;
+    final body = Column(mainAxisSize: MainAxisSize.min, children: [
+      HexAvatar(size: sz, ring: k, child: LetterFace(p.name, color: commColorFor(p.name))),
+      _seatLabel(p.uid == svc.me ? s.t('cx_lt_you') : '@${p.name}',
+          CommTag(s.t(p.ready ? 'lt_is_ready' : 'lt_waiting'), icon: p.ready ? Icons.check_rounded : Icons.hourglass_empty_rounded, color: p.ready ? G.green : G.muted, solid: p.ready)),
+    ]);
+    return InkWell(
+      key: ValueKey('lt_seat_${_seatNo++}'),
+      onTap: mineSwap ? () => svc.setTeam(p.team == 'A' ? 'B' : 'A') : null,
+      child: body,
+    );
+  }
+
+  Widget _seatComing(String uid, String name, double sz) {
+    final s = AppScope.of(context).s;
+    return InkWell(
+      key: ValueKey('lt_remind_$uid'),
+      onTap: () => _remind(uid, name),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Opacity(opacity: .55, child: HexAvatar(size: sz, ring: G.gold2, glow: false, child: LetterFace(name, color: commColorFor(name)))),
+        _seatLabel('@$name', CommTag(s.t('cx_lt_remind_tag'), icon: Icons.notifications_active_rounded, color: G.gold2)),
+      ]),
+    );
+  }
+
+  Widget _seatEmpty(double sz) {
+    final s = AppScope.of(context).s;
+    return InkWell(
+      key: ValueKey('lt_seat_${_seatNo++}'),
+      onTap: _shareSheet,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        HexAvatar(size: sz, ring: G.faint, glow: false, child: Center(child: Icon(Icons.person_add_alt_1_rounded, size: sz * .42, color: Colors.white70))),
+        _seatLabel(s.t('lt_invite'), CommTag(s.t('lt_waiting'), icon: Icons.hourglass_empty_rounded, color: G.muted)),
+      ]),
+    );
+  }
+
+  /// नीचे एक ही बटन — उसका नाम ही हाल: इंतज़ार · टीमें बराबर करें · N सेकंड में शुरू (छूते ही तुरंत) · शुरू करें
+  Widget _lobbyBar(LootRoom r) {
+    final s = AppScope.of(context).s;
+    final block = svc.startBlock;
+    final counting = _auto != null && _autoLeft > 0;
+    final label = switch (block) {
+      'odd' => s.t('cx_lt_odd_btn'),
+      'wait' || 'ready' => s.t('cx_lt_wait_btn'),
+      _ => counting ? s.f('cx_lt_auto', {'n': _autoLeft}) : s.t('lt_start'),
+    };
+    return SafeArea(
+      top: false,
+      child: GameBtn(
+        key: const ValueKey('lt_start'),
+        label: label,
+        kind: GameBtnKind.accent,
+        color: G.green,
+        icon: block == null ? Icons.play_arrow_rounded : Icons.hourglass_top_rounded,
+        height: 44,
+        loop: svc.canStart,
+        onTap: svc.canStart ? _startNow : null,
       ),
     );
   }
 
-  Future<void> _sendGroup() async {
+  /// औज़ार-पंक्ति का छोटा ✕ — बनाने वाला: रद्द (सबको सिक्के वापस) · दूसरा: छोड़ें
+  Widget _exitChip(LootRoom r) {
+    final s = AppScope.of(context).s;
+    final host = svc.isHost;
+    return CommChipBtn(
+      key: const ValueKey('lt_exit'),
+      label: '',
+      tooltip: s.t(host ? 'lt_cancel' : 'lt_leave'),
+      icon: Icons.close_rounded,
+      color: const Color(0xFFF87171),
+      filled: false,
+      onTap: () async {
+        final ok = await confirm(context, s.t(host ? 'lt_cancel_q' : 'lt_leave_q'), s.f('lt_refund_b', {'e': r.entry}), s.t(host ? 'lt_cancel' : 'lt_leave'));
+        if (!ok) return;
+        final e = host ? await svc.cancel() : await svc.leave();
+        if (!mounted) return;
+        if (e != null) {
+          toast(context, s.t(e));
+        } else if (!host) {
+          Navigator.pop(context);
+        }
+      },
+    );
+  }
+
+  /// "कोड भेजें": सबसे ऊपर WhatsApp/दूसरा ऐप (फ़ोन की share-शीट), नीचे अपने स्टडी ग्रुप — एक टैप में भेजो
+  Future<void> _shareSheet() async {
     final st = AppScope.read(context);
     final s = st.s;
     final r = svc.room!;
     final gs = await st.cloud.loadGroups();
     if (!mounted) return;
     final k = CommPalette.of().strips[2];
+    final m = s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa');
     await showCommSheet<void>(
       context,
       builder: (c) => SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
-          CommSheetTitle(s.t('lt_send_group'), icon: Icons.groups_rounded, color: k),
-          if (gs.isEmpty) CommHint(s.t('gr_none'), icon: Icons.info_outline_rounded, color: G.muted),
+          CommSheetTitle(s.t('cx_lt_share'), icon: Icons.share_rounded, color: G.gold2),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7, right: 4),
+            child: CommStrip(
+              key: const ValueKey('lt_share_app'),
+              color: G.green,
+              height: 46,
+              lead: const CommHexIcon(Icons.share_rounded, color: G.green, size: 28),
+              title: s.t('cx_lt_share_app'),
+              trailing: const Icon(Icons.send_rounded, size: 20, color: Colors.white70),
+              onTap: () async {
+                Navigator.pop(c);
+                try {
+                  await SharePlus.instance.share(ShareParams(text: s.f('cx_lt_share_msg', {'c': r.code, 'm': m, 'e': r.entry, 'l': alfaInviteLink()})));
+                } catch (_) {
+                  await Clipboard.setData(ClipboardData(text: r.code));
+                  if (mounted) toast(context, s.t('lt_copied'));
+                }
+              },
+            ),
+          ),
           for (final g in gs)
             Padding(
               padding: const EdgeInsets.only(bottom: 7, right: 4),
@@ -683,7 +864,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                 title: g.name,
                 trailing: const Icon(Icons.send_rounded, size: 20, color: Colors.white70),
                 onTap: () async {
-                  final e = await st.cloud.send(g, s.f('lt_group_msg', {'c': r.code, 'e': r.entry, 'm': s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')}));
+                  final e = await st.cloud.send(g, s.f('lt_group_msg', {'c': r.code, 'e': r.entry, 'm': m}));
                   if (c.mounted) Navigator.pop(c);
                   if (mounted) toast(context, e == null ? s.t('lt_sent') : s.f(e, {'s': st.cloud.secondsToNextMessage()}));
                 },
