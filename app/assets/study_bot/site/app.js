@@ -400,7 +400,10 @@ function rerender(m) {
   old.replaceWith(renderMsg(m));
 }
 function push(m) { m.id = m.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); m.t = m.t || Date.now(); m.from = m.from || 'bot'; if (m.from === 'bot' && !m.L) m.L = ST.lang === 'en' ? 'en' : 'hi'; CHAT.push(m); saveChat(); if (!RO) append(m); return m; }
-function me(text) { return push({ from: 'me', k: 'text', d: { text: text } }); }
+function me(text) { // a chip worded in the bot's voice is echoed in the student's voice
+  text = String(text).replace(/दिखाऊँ\?/g, 'दिखाइए').replace(/कराऊँ\?/g, 'कराइए').replace(/बताऊँ\?/g, 'बताइए').replace(/देखूँ\?/g, 'दिखाइए').replace(/^(Shall I show|Show) (.*)\?$/, 'Show $2').replace(/^Shall I (.*)\?$/, '$1');
+  return push({ from: 'me', k: 'text', d: { text: text } });
+}
 
 // bot messages go through a queue with a short typing indicator (350–600 ms)
 var sayQ = Promise.resolve();
@@ -645,6 +648,7 @@ function showPyqs(sub, byExam, crumb) {
 
 /* ---------------- ask ---------------- */
 var SMALL = {
+  offtopic: function () { return T('😊 मैं केवल पढ़ाई की बात करता हूँ: इतिहास, राजव्यवस्था और जीव विज्ञान। कोई टॉपिक बताइए, या 🧭 मेन्यू से चुनिए।', '😊 I only talk about studies: History, Polity and Biology. Name a topic, or pick from the 🧭 menu.'); },
   greet: function () { return T('नमस्ते' + (uname() ? ' ' + uname() : '') + '! 🙏 इतिहास, राजव्यवस्था या जीव विज्ञान से कोई भी प्रश्न पूछिए, या MCQ अभ्यास कीजिए।', 'Hello' + (uname() ? ' ' + uname() : '') + '! 🙏 Ask any question from History, Polity or Biology, or practise MCQs.'); },
   thanks: function () { return T('आपका स्वागत है! पढ़ते रहिए, आज का लक्ष्य पूरा कीजिए। 🔥', 'You are welcome! Keep studying and finish today\'s goal. 🔥'); },
   who: function () { return T('मैं OPrep Study Bot हूँ, ALFA Academy का अध्ययन-साथी। मैं केवल ALFA के जाँचे हुए अध्ययन-बैंक से जवाब देता हूँ, इंटरनेट से नहीं।', 'I am OPrep Study Bot, ALFA Academy\'s study companion. I answer only from ALFA\'s verified study bank, not from the internet.'); },
@@ -657,6 +661,8 @@ function handleText(text) {
     if (lc) { var lq = null; for (var j = CHAT.length - 1; j >= 0; j--) if (CHAT[j].k === 'lang') { lq = CHAT[j]; break; } if (lq && lq.d.used == null) { lq.d.used = lc === 'hi' ? 0 : 1; saveChat(); rerender(lq); } return chooseLang(lc, text); }
     me(text); return say({ k: 'text', d: { text: 'कृपया भाषा चुनिए: हिंदी या English।\nPlease choose a language: हिंदी or English.' } });
   }
+  var lw = /^(english|eng|अंग्रेज़ी|अंग्रेजी|इंग्लिश|angrezi|hindi|हिंदी|हिन्दी|hindee)(\s+(me|mein|में|mai))?(\s+(batao|bataiye|बताओ|बताइए|bolo|बोलो|karo|करो|kariye|करिए|likho|लिखो|chalo|चलो|please))?\s*[.!।]?$/i.exec(text);
+  if (lw) { var want = /^(hindi|हिंदी|हिन्दी|hindee)/i.test(lw[1]) ? 'hi' : 'en'; me(text); if (ST.lang !== want) toggleLang(); else say({ k: 'text', d: { text: T('भाषा पहले से हिंदी है।', 'The language is already English.') } }, true); return; }
   var s = curStep();
   if (s && s.f === 'name') { var nm = text.replace(/[<>{}\[\]]/g, '').slice(0, 30).trim(); me(nm); return onbAnswer('name', nm, true); }
   me(text);
@@ -667,11 +673,15 @@ function handleText(text) {
     if (!c.rest) return askSubject({ what: c.cmd });
     var so = subjOnly(c.rest);
     if (so) return askTopic({ what: c.cmd, S: so.S, sn: so.sn });
+    var viaTopic = c.cmd === 'one' ? call('intent', 'तैयारी ' + c.rest, examCode()) : Promise.resolve(null);
+    return viaTopic.then(function (I) {
+    if (I && (I.kind === 'topic' || I.kind === 'chapter' || I.kind === 'subject')) return showIntent(I);
     return call('findSub', c.rest).then(function (sub) {
       if (sub == null) { return say({ k: 'chips', d: { text: T('“' + c.rest + '” टॉपिक हमारे ट्रायल-बैंक में नहीं मिला। ट्रायल में इतिहास, राजव्यवस्था और जीव विज्ञान खुले हैं।', 'Topic “' + c.rest + '” was not found in our trial bank. History, Polity and Biology are open in the trial.'), items: [{ label: T('कौन-सा विषय? चुनिए', 'Choose a subject'), act: 'fWhat', arg: { what: c.cmd }, cls: 'gold' }, MENU_CHIP()] } }); }
       if (c.cmd === 'mcq') return startRound({ sub: sub });
       if (c.cmd === 'pyq') return showPyqs(sub, true);
       return showSub(sub);
+    });
     });
   });
 }
@@ -679,11 +689,12 @@ function askBank(text) {
   return call('intent', text, examCode()).then(function (I) {
     if (I) return showIntent(I);
     return call('ask', text, examCode()).then(function (r) {
+      if (r && r.lang === 'en' && ST.lang === 'hi') r.lang = 'hi'; // reply language = the student's choice, never the script of the query
       if (r.type === 'small') return say({ k: 'text', d: { text: SMALL[r.kind]() } });
       if (r.type === 'notFound') {
         if (r.notLive) return notLiveMsg(r.notLive);
         QUEUE.push({ text: text, time: Date.now(), lang: r.lang, status: 'pending' }); LS.set('sb_extra_queue', QUEUE);
-        return say({ k: 'nf', d: { en: r.lang === 'en' || ST.lang === 'en', sugg: r.sugg } });
+        return say({ k: 'nf', d: { en: ST.lang === 'en', sugg: r.sugg } });
       }
       showAnswer(r);
       goalTick(); addPts(2, 'ask');
@@ -694,12 +705,12 @@ function askBank(text) {
 function showIntent(I) {
   if (I.kind === 'topic') return topicEntry(I);
   if (I.kind === 'chapter') return chapEntry(I);
-  if (I.kind === 'subject') return subjEntry(I);
+  if (I.kind === 'subject') { if (I.locked) say({ k: 'text', d: { text: T('🔒 ' + I.locked.hi + (I.locked.many ? ' अभी ट्रायल में नहीं खुले।' : ' अभी ट्रायल में नहीं खुला।') + ' ' + I.sn + ' खुला है, यहाँ से शुरू कीजिए:', '🔒 ' + I.locked.en + (I.locked.many ? ' are' : ' is') + ' not open in the trial yet. ' + subjLabel(I.sn) + ' is open; start here:') } }, true); return subjEntry(I); }
   if (I.kind === 'notLive') return notLiveMsg(I.subj);
   return catalog(I.list);
 }
 function notLiveMsg(n) {
-  return say({ k: 'chips', d: { text: T('🔒 ' + n.hi + ' अभी ट्रायल में नहीं खुला, जल्द आएगा।\nअभी इतिहास, राजव्यवस्था और जीव विज्ञान खुले हैं, इनसे कुछ भी पूछिए।', '🔒 ' + n.en + ' is not open in the trial yet; coming soon.\nHistory, Polity and Biology are open now; ask anything from them.'),
+  return say({ k: 'chips', d: { text: T('🔒 ' + n.hi + (n.many ? ' अभी ट्रायल में नहीं खुले, जल्द आएँगे।' : ' अभी ट्रायल में नहीं खुला, जल्द आएगा।') + '\nअभी इतिहास, राजव्यवस्था और जीव विज्ञान खुले हैं, इनसे कुछ भी पूछिए।', '🔒 ' + n.en + (n.many ? ' are not open in the trial yet; coming soon.' : ' is not open in the trial yet; coming soon.') + '\nHistory, Polity and Biology are open now; ask anything from them.'),
     items: [{ label: T('📖 विषय और टॉपिक', '📖 Subjects & topics'), act: 'fCatalog', cls: 'gold' }, MENU_CHIP()] } });
 }
 function topicEntry(I) {
@@ -1069,7 +1080,7 @@ addEventListener('claude:export', function (e) { e.detail.setRows('#chat', []); 
 function paintStatic() {
   var en = ST.lang === 'en';
   document.documentElement.lang = en ? 'en' : 'hi';
-  $('ttlSub').textContent = en ? 'Only from ALFA bank · no internet' : 'केवल ALFA बैंक से · इंटरनेट नहीं';
+  $('ttlSub').textContent = en ? 'Only from ALFA bank' : 'केवल ALFA बैंक से';
   if (!curStep() || curStep().f !== 'name') $('inp').placeholder = en ? 'Ask anything…' : 'कुछ भी पूछिए…';
   $('send').setAttribute('aria-label', en ? 'Send' : 'भेजें'); $('mic').setAttribute('aria-label', en ? 'Ask by voice' : 'बोलकर पूछें');
   $('navBtn').setAttribute('aria-label', en ? 'Menu' : 'मेन्यू'); $('navBtn').title = en ? 'Menu' : 'मेन्यू';

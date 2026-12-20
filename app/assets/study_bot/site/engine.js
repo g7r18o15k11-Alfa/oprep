@@ -187,20 +187,23 @@ var GREET = [
   [/^(hi+|hello|hey|namaste|namaskar|नमस्ते|नमस्कार|प्रणाम|हेलो|हाय|राम राम|जय हिंद|गुड मॉर्निंग|good morning)(?=$|[\s!.,?।🙏])/i, 'greet'],
   [/^(धन्यवाद|शुक्रिया|थैंक्स|thanks|thank you|thank u|ok thanks)/i, 'thanks'],
   [/(तुम कौन हो|आप कौन हो|तुम्हारा नाम|आपका नाम|who are you|what are you)/i, 'who'],
-  [/^(ok|okay|ठीक है|अच्छा|ओके|हम्म|hmm|बढ़िया|बढ़िया|wow|great|nice)[!. ]*$/i, 'ok']
+  [/(मौसम|weather|कैसे हो|कैसी हो|कैसे हैं|how are you|क्या कर रहे|खाना खाया|joke|चुटकुला|मज़ाक|मजाक|गाना|song|movie|फ़िल्म|फिल्म|i love you|शादी|girlfriend|boyfriend|बोर हो|bored|mausam|kaise ho|kya kar rahe)/i, 'offtopic'],
+  [/^((yah|ye|yeh|यह|ये|abhi|अभी|बस|bas)\s+)?(ok|okay|ok ?(thik|theek) ?(hai)?|(thik|theek) ?(hai)?|ठीक है|ठीक|अच्छा|acha|achha|accha|achcha|ओके|हम्म|hmm|बढ़िया|badhiya|badiya|wow|great|nice|haan|han|हाँ|हां|ji|जी|samajh gaya|samjh gaya|समझ गया|got it|nahi chahiye|नहीं चाहिए|rehne do|रहने दो|no|nahi|नहीं)[!. ]*$/i, 'ok']
 ];
 function smallTalk(text) {
   var t = String(text).trim();
-  for (var i = 0; i < GREET.length; i++) if (GREET[i][0].test(t) && t.length <= 40) return GREET[i][1];
+  for (var i = 0; i < GREET.length; i++) if (GREET[i][0].test(t) && (t.length <= 40 || GREET[i][1] === 'offtopic')) return GREET[i][1];
   return null;
 }
-function parseCommand(text) {
+function parseCommand(text) { if (notLive(text) && !/(इतिहास|history|itihas|राजव्यवस्था|polity|जीव|biology)/i.test(text)) return null; var c = parseCommand0(text); if (c) { c.rest = strip(c.rest).replace(/(^|\s)(do|de|dijiye|deejiye|karwao|karvao|karao|karo|dikhao|dikhaiye|chahiye|chahie|please|plz|ke|ki|ka|se|par|of|on|for|me|give|show)(?=\s|$)/gi, ' ').replace(/^(के|की|का|से|पर)\s+|\s+(के|की|का|से|पर)$/g, '').replace(/\s+/g, ' ').trim(); if (!/[\u0900-\u097Fa-z0-9]{2}/i.test(c.rest)) c.rest = ''; } return c; }
+function parseCommand0(text) {
   var t = String(text).trim(), n = t.toLowerCase();
   var m;
+  if ((m = n.match(/^(?:.*\b)?notes? (?:of|on|for|about) (.+)$/i))) return { cmd: 'one', rest: m[1] };
   if ((m = n.match(/^(mcq|एमसीक्यू|अभ्यास|quiz|क्विज़|क्विज|प्रैक्टिस|practice)\s*(.*)$/i))) return { cmd: 'mcq', rest: t.slice(m[1].length).trim() };
   if ((m = n.match(/^(pyq|पीवाईक्यू|पुराने प्रश्न)\s*(.*)$/i))) return { cmd: 'pyq', rest: t.slice(m[1].length).trim() };
-  if ((m = n.match(/^(वन-लाइनर|वन लाइनर|वनलाइनर|one-liners?|one liners?|oneliners?)\s*(.*)$/i))) return { cmd: 'one', rest: t.slice(m[1].length).trim() };
-  if ((m = n.match(/^(.*?)\s*(mcq|pyq|वन-लाइनर|वन लाइनर)$/i)) && m[1]) {
+  if ((m = n.match(/^(वन-लाइनर|वन लाइनर|वनलाइनर|one-liners?|one liners?|oneliners?|नोट्स|notes?)\s*(.*)$/i))) return { cmd: 'one', rest: t.slice(m[1].length).trim() };
+  if ((m = n.match(/^(.*?)\s*(mcq|pyq|वन-लाइनर|वन लाइनर|नोट्स|notes?)(\s+(दीजिए|दीजिये|दो|दें|चाहिए|पढ़ने हैं|पढ़ना है|पढने हैं|पढना है|do|chahiye))?\s*$/i)) && m[1]) {
     var c = /mcq/i.test(m[2]) ? 'mcq' : /pyq/i.test(m[2]) ? 'pyq' : 'one';
     return { cmd: c, rest: t.slice(0, m[1].length).trim() };
   }
@@ -244,7 +247,7 @@ function rank(text, lang) {
     var sq = qt.map(function (q) { return { t: q.t, vars: q.sv, idf: q.idf }; }).filter(function (q) { return q.vars.length; });
     subSc = bm25(SUBIDX, sq, 1.2, 0.5);
   }
-  var wantYear = /(कब|किस वर्ष|किस साल|किस सन|\bwhen\b|which year|what year)/i.test(text);
+  var wantYear = /((^|\s)कब(?![\u0900-\u097F])|किस वर्ष|किस साल|किस सन|\bwhen\b|which year|what year)/i.test(text);
   var wantAgent = /(किसने|किसके द्वारा|\bwho\b|\bby whom\b)/i.test(text);
   var rl = lang === 'en' ? [] : roles(text);
   var presentQ = / (है|हैं)\s*[?？]?\s*$/.test(' ' + norm(text)) ;
@@ -292,7 +295,7 @@ function rank(text, lang) {
     if (ft.length && qt[0].vars.indexOf(ft[0]) >= 0) m *= 1.08;
     if (row[2] > 0) m *= 1 + 0.06 * Math.log(1 + row[2]);
     if (presentQ && /(था|थी|थे)[।.]?\s*$/.test(txt)) m *= 0.85;
-    if (wantYear && /(^|[^0-9])\d{3,4}([^0-9]|$)/.test(txt)) m *= 1.12;
+    if (wantYear && /(^|[^0-9])(1[0-9]|20)\d{2}([^0-9]|$)/.test(txt)) m *= 1.3; else if (wantYear && /(^|[^0-9])\d{3,4}([^0-9]|$)/.test(txt)) m *= 1.1;
     if (wantAgent && (lang === 'en' ? /\b(by|founded|discovered|wrote|established)\b/i.test(txt) : / ने /.test(txt))) m *= 1.25;
     x.score = x.base * (0.5 + x.covR) * m;
   });
@@ -344,7 +347,7 @@ function ask(text, exam) {
     var r2 = askIn(text, exam, 'hi');
     if (r2.type === 'answer') { r2.fromEn = true; return r2; }
   }
-  if (r.type === 'notFound') r.notLive = notLive(text);
+  if (r.type === 'notFound') { r.notLive = notLive0(text); if (r.notLive && !lockOnly(text)) { try { if (!NAMES) buildNames(); var tx0 = isLatinQuery(text) ? (hinglish(gloss(text)) || gloss(text)) : text; var nm0 = matchName(tx0); if (nm0 && nm0.hit >= 1 || inBank(tx0)) r.notLive = null; } catch (e) { } } }
   return r;
 }
 function askIn(text, exam, lang) {
@@ -352,7 +355,7 @@ function askIn(text, exam, lang) {
   var why = gate(R);
   // answer-type check: "कब" needs a year/number in the fact; "किसने" prefers a fact naming the doer
   if (!why) {
-    var wantYear = /(कब|किस वर्ष|किस साल|किस सन|\bwhen\b|which year|what year)/i.test(text);
+    var wantYear = /((^|\s)कब(?![\u0900-\u097F])|किस वर्ष|किस साल|किस सन|\bwhen\b|which year|what year)/i.test(text);
     var wantAgent = /(किसने|किसके द्वारा|\bwho\b|\bby whom\b)/i.test(text);
     var okType = function (x) {
       var row = FACTS[x.S][x.r], txt = lang === 'en' ? row[5] : row[1];
@@ -379,7 +382,7 @@ function askIn(text, exam, lang) {
     if (R.list.length && R.list[0].cov >= 0.34 && why !== 'absent') {
       var seen = {};
       R.list.forEach(function (x) {
-        if (sugg.length < 3 && !seen[x.sub] && x.cov >= 0.34) { seen[x.sub] = 1; sugg.push(subOut(x.sub, exam)); }
+        if (sugg.length < 3 && !seen[x.sub] && x.cov >= 0.6 && R.toks.length >= 2) { seen[x.sub] = 1; sugg.push(subOut(x.sub, exam)); }
       });
     }
     return { type: 'notFound', lang: lang, why: why, sugg: sugg, looksReal: R.toks.length >= 2 };
@@ -419,7 +422,7 @@ function pyqOut(S, i) {
   var q = PYQ[S][i];
   var label = q[7] ? q[7] : [q[5] ? q[5].split(' | ')[0] : '', q[6] || ''].filter(Boolean).join(' · ');
   var f = q[1] >= 0 ? FACTS[S][q[1]] : null;
-  return { key: S + ':' + i, sub: q[0], q: q[2], opts: q[3], ans: q[4], label: label, dar: !!q[7], en: q[8] || null, fact: f ? f[1] : '', factEn: f && f[5] ? f[5] : '' };
+  return { key: S + ':' + i, sub: q[0], q: q[2], opts: q[3], ans: q[4], label: label, dar: !!q[7], en: q[8] || null, fact: q[9] || (f ? f[1] : ''), factEn: f && f[5] && !q[9] ? f[5] : '' };  // the PYQ's own fact sentence first: never another fact's explanation
 }
 var EXAM_WORDS = { DAR: null, SIP: ['सिपाही', 'कांस्टेबल'], GD: ['GD'], CGL1: ['CGL'], NT1: ['NTPC'], CH: ['CHSL', 'MTS'], MTS: ['MTS'], CPO: ['CPO'], GRD: ['Group'], BSSC: ['BSSC'] };
 function examMatch(S, i, exam) {
@@ -549,15 +552,31 @@ function nameToks(s) { return uniq(nn(String(s).replace(/\([^)]*\)/g, ' ')).spli
 var NAMES = null;
 var SUBJ_EN_RX = { HIS: /(इतिहास|history)/i, POL: /(राजव्यवस्था|राज्यव्यवस्था|राजनीति|संविधान|polity|constitution)/i, BIO: /(जीव ?विज्ञान|biology)/i };
 var NOTLIVE = [
-  ['भौतिक विज्ञान', 'Physics', /(भौतिक|फिजिक्स|न्यूटन|गति के नियम|गुरुत्वाकर्षण|त्वरण|वेग|घर्षण|विद्युत धारा|प्रकाश का अपवर्तन|physics|newton|gravity|velocity)/i],
-  ['रसायन विज्ञान', 'Chemistry', /(रसायन|केमिस्ट्री|अम्ल और क्षार|आवर्त सारणी|परमाणु क्रमांक|chemistry|periodic table)/i],
-  ['भूगोल', 'Geography', /(भूगोल|geography|ज्वालामुखी|महासागर|अक्षांश|देशांतर|मानसून)/i],
-  ['गणित', 'Maths', /(गणित|मैथ्स|maths?\b|mathematics|प्रतिशत|लाभ और हानि|ब्याज|क्षेत्रफल)/i],
-  ['अर्थशास्त्र', 'Economics', /(अर्थशास्त्र|अर्थव्यवस्था|economics|economy|जीडीपी|gdp)/i],
-  ['रीज़निंग', 'Reasoning', /(रीजनिंग|reasoning|तर्कशक्ति)/i],
-  ['कंप्यूटर', 'Computer', /(कंप्यूटर|computer)/i]
+  ['भौतिक विज्ञान', 'Physics', /(भौतिक|फिजिक्स|फ़िजिक्स|bhautiki|bhautik|न्यूटन|गति के नियम|गुरुत्वाकर्षण|त्वरण|वेग|घर्षण|विद्युत धारा|प्रकाश का अपवर्तन|physics|newton|gravity|velocity)/i],
+  ['रसायन विज्ञान', 'Chemistry', /(रसायन|केमिस्ट्री|rasayan|rasayana|अम्ल और क्षार|आवर्त सारणी|परमाणु क्रमांक|chemistry|periodic table)/i],
+  ['भूगोल', 'Geography', /(भूगोल|bhugol|bhoogol|bhugoal|geography|ज्वालामुखी|महासागर|अक्षांश|देशांतर|मानसून)/i],
+  ['गणित', 'Maths', /(गणित|मैथ्स|ganit|maths?\b|mathematics|प्रतिशत|लाभ और हानि|ब्याज|क्षेत्रफल)/i],
+  ['अर्थशास्त्र', 'Economics', /(अर्थशास्त्र|अर्थव्यवस्था|arthshastra|arthashastra|arthvyavastha|economics|economy|जीडीपी|gdp)/i],
+  ['रीज़निंग', 'Reasoning', /(रीजनिंग|reasoning|तर्कशक्ति|tarkshakti)/i],
+  ['समसामयिकी (करंट अफेयर्स)', 'Current affairs', /(करंट अफेयर्स|करेंट अफेयर्स|समसामयिकी|current affairs?|samsamayiki|\bca\b)/i],
+  ['कंप्यूटर', 'Computer', /(कंप्यूटर|computer)/i],
+  ['हिंदी / अंग्रेज़ी भाषा', 'Hindi / English language', /(grammar|व्याकरण|vyakaran|vocab|synonyms?|antonyms?|पर्यायवाची|विलोम|मुहावरे|muhavare|idioms?)/i]
 ];
-function notLive(text) { for (var i = 0; i < NOTLIVE.length; i++) if (NOTLIVE[i][2].test(text)) return { hi: NOTLIVE[i][0], en: NOTLIVE[i][1] }; return null; }
+// a lock applies only when, besides the locked subject's name, the text holds just intent words ("bhugol ke notes do").
+// any other content word (kautilya, vitamin, koshika, lekhak) -> search the open bank first; notFound then shows the lock.
+var LOCK_INTENT = {}; ('notes note नोट्स नोटस padhna padhni padhne padhao padhaiye padhai पढ़ना पढ़नी पढ़ने पढ़ाओ पढ़ाइए पढ़ाई पढना पढाओ mcq mcqs pyq one liner liners oneliner वन लाइनर वन-लाइनर batao bataiye बताओ बताइए बताएँ do dijiye deejiye दो दीजिए दीजिये दें karao karwao karvao karo kariye कराओ कराइए करवाओ करो करिए sikhao sikhaiye सिखाओ सिखाइए chahiye chahie चाहिए ke ka ki के का की me mein में se से par पर chapter chapters अध्याय kholo खोलो start शुरू shuru karna karni करना करनी hai hain है हैं mujhe मुझे hame hamein हमें taiyari tayari तैयारी sawal sawaal सवाल prashn प्रश्न question questions practice अभ्यास abhyas test टेस्ट wala wali वाला वाली topic topics टॉपिक vishay विषय subject subjects dono दोनों aur और and or ya या kya क्या kaise कैसे please plz give show me of the for subject syllabus सिलेबस pura पूरा poora sab सब sare सारे all full complete bhi भी abhi अभी kab कब milega मिलेगा aayega आएगा vigyan vigyaan विज्ञान science shastra शास्त्र gyan ज्ञान samanya सामान्य general bharat bharatiya bhartiya भारत भारतीय india indian desh देश english hindi angrezi अंग्रेज़ी अंग्रेजी हिंदी language bhasha भाषा').split(' ').forEach(function (w) { LOCK_INTENT[w] = 1; });
+var GEN_W = { 'नियम': 1, 'सिद्धांत': 1, 'प्रकार': 1, 'परिचय': 1, 'प्रमुख': 1, 'अन्य': 1, 'महत्व': 1, 'कार्य': 1, 'संरचना': 1, 'विशेषताएँ': 1, 'तथ्य': 1, 'सूची': 1, 'भारत': 1, 'भारतीय': 1, 'दूसरा': 1, 'पहला': 1, 'तीसरा': 1, 'मूल': 1, 'आधार': 1, 'विकास': 1, 'शक्ति': 1, 'गति': 1, 'ऊर्जा': 1 };
+function inBank(text) { // a real content word of the open bank (हड़प्पा, अशोक) is in the text
+  return norm(text).split(' ').some(function (w) { return w.length > 2 && /[\u0900-\u097F]/.test(w) && !LOCK_INTENT[w] && !FILLER_SET[w] && !notLive0(w) && !STOP_H[w] && !GEN_W[w] && SUBIDX.variants(stemHi(w)).length > 0; }); // a word of the open bank's topic/sub-topic names
+}
+function lockOnly(text) {
+  var t = String(text).toLowerCase();
+  NOTLIVE.forEach(function (n) { t = t.replace(new RegExp(n[2].source, 'gi'), ' '); });
+  var left = t.replace(/[?？।.,!]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 2 && !LOCK_INTENT[w] && !FILLER_SET[w] && !/^[0-9]+$/.test(w); });
+  return !left.length;
+}
+function notLive(text) { if (!notLive0(text)) return null; if (!lockOnly(text)) return null; if (/[\u0900-\u097F]/.test(text)) { try { if (!NAMES) buildNames(); var lm = matchName(text); if (lm && lm.hit >= 2 && (lm.hit === lm.n.toks.length || notLive0(lm.n.name))) return null; var qk = {}; nn(text).split(' ').forEach(function (w) { if (w.length > 2 && !notLive0(w)) qk[w] = 1; }); for (var ni = 0; ni < NAMES.length; ni++) { var nm = NAMES[ni]; if (nm.toks.length > 1 && notLive0(nm.name) && nm.toks.some(function (x) { return qk[x] && !NAME_STOP[x] && !FILLER_SET[x]; })) return null; } } catch (e) { } } return notLive0(text); }
+function notLive0(text) { var hi = [], en = []; for (var i = 0; i < NOTLIVE.length; i++) if (NOTLIVE[i][2].test(text)) { hi.push(NOTLIVE[i][0]); en.push(NOTLIVE[i][1]); } return hi.length ? { hi: hi.join(' और '), en: en.join(' and '), many: hi.length > 1 } : null; }
 function buildNames() {
   NAMES = []; var seen = {};
   function add(level, S, name, extra) {
@@ -571,21 +590,50 @@ function buildNames() {
     add('sub', s[1], s[3], { chap: META.chap[i], topic: s[2], sub: i });
   });
 }
-var STUDY_RX = /(तैयारी|पढ़|पढा|पढ़ा|सिखा|समझा|करवा|कराओ|कराइए|करा दो|करना है|करनी है|शुरू|रिवाइज|रिवीजन|revise|revision|prepar|study|teach|learn|बताओ|बताइए|बताइये|बता दो|बताएं|बताएँ|जानना|क्या[- ]क्या|कौन[- ]कौन|किस[- ]किस|टॉपिक|topics?|\babout\b|explain)/i;
+var STUDY_RX = /(खोलो|खोलिए|खोलें|start|open|स्टार्ट|नोट्स|नोट्‍स|नोट|notes?|चाहिए|चाहिये|दीजिए|दीजिये|दे दो|दो ना|तैयारी|पढ़|पढा|पढ़ा|सिखा|समझा|करवा|कराओ|कराइए|करा दो|करना है|करनी है|शुरू|रिवाइज|रिवीजन|revise|revision|prepar|study|teach|learn|बताओ|बताइए|बताइये|बता दो|बताएं|बताएँ|जानना|क्या[- ]क्या|कौन[- ]कौन|किस[- ]किस|टॉपिक|topics?|\babout\b|explain)/i;
 var CATALOG_RX = /(क्या[- ]क्या|कौन[- ]कौन|किस[- ]किस|कौन से विषय|कौन-से विषय|किन विषयों|what (all )?can you|which subjects|what subjects|what do you teach)/i;
 var QWORD_RX = /(किसने|कब|कहाँ|कहां|कौन|कितन|क्या है|क्या था|क्या थी|क्यों|कैसे|किस|किसे|किसको|किसका|किसकी|किसके|\bwho\b|\bwhen\b|\bwhere\b|\bwhat\b|\bwhich\b|\bhow\b|\bwhy\b|\?)/i;
-var FILLER = /(मुझे|मैं|हमें|हम|आप|तुम|मेरी|मेरा|अपनी|कृपया|प्लीज|please|i want to|i want|i need to|i would like to|let'?s|want|to|can you|me|the|a|an|on|of|for|है|हैं|हो|था|की|का|के|को|में|से|पर|और|भी|अभी|जी|सर|सकते|सकता|सकती|चाहता|चाहती|चाहिए|दीजिए|दो|करें|करे|करना|करनी|इसकी|इसके|बारे|विषय|अध्याय|टॉपिक|topic|chapter|subject|civili[sz]ation|सभ्यता)(?=$|\s)/gi;
-function strip(text) { return String(text).replace(STUDY_RX, ' ').replace(/[?!.,।:;'"-]/g, ' ').replace(FILLER, ' ').replace(/\s+/g, ' ').trim(); }
+var FILLER = /(वाला|वाली|वाले|wala|wali|chapter|अध्याय|start|स्टार्ट|open|खोलो|खोलिए|करो|कराइए|नोट्स|नोट|notes?|शुरू|शुरुआत|तरफ|ओर|एक|क्रम|पूरा|पूरे|पूरी|सारे|सारा|सब|दीजिए|दीजिये|दें|दे|चाहिए|चाहिये|पढ़ने|पढने|पढ़ना|पढना|पढ़नी|पढनी|पढ़ाई|पढाई|ना|भाई|सर|मैडम|जरा|ज़रा|थोड़ा|थोडा|अच्छे|अच्छी|से|ढंग|तरीके|mujhe|मुझे|मैं|हमें|हम|आप|तुम|मेरी|मेरा|अपनी|कृपया|प्लीज|please|i want to|i want|i need to|i would like to|let'?s|want|to|can you|me|the|a|an|on|of|for|है|हैं|हो|था|की|का|के|को|में|से|पर|और|भी|अभी|जी|सर|सकते|सकता|सकती|चाहता|चाहती|चाहिए|दीजिए|दो|करें|करे|करना|करनी|इसकी|इसके|बारे|विषय|अध्याय|टॉपिक|topic|chapter|subject|civili[sz]ation|सभ्यता)(?=$|\s)/gi;
+var FILLER_SET = {};
+'नोट्स नोट notes शुरू तरफ एक दीजिए दें दे चाहिए पढ़ने पढने पढ़ना पढना पढ़ाई पढाई तैयारी करनी करना है हैं के की का को से में पर और ना भाई'.split(' ').forEach(function (w) { FILLER_SET[w] = 1; FILLER_SET[nn(w)] = 1; });
+var STUDY_RX_G = new RegExp(STUDY_RX.source, 'gi');
+var FILLER_B = new RegExp('(^|\\s)(?:' + FILLER.source + ')', 'gi');   // whole words only ("व्यवस्था" must keep its "था")
+function strip(text) { return String(text).replace(STUDY_RX_G, ' ').replace(/[?!.,।:;'"-]/g, ' ').replace(FILLER_B, ' ').replace(FILLER_B, ' ').replace(/(^|\s)[\u093E-\u094D\u0902\u0901][^\s]*/g, ' ').replace(/\s+/g, ' ').trim(); }
+function vskel(t) { return t.replace(/[ीि]/g, 'ि').replace(/[ूु]/g, 'ु').replace(/्/g, '').replace(/ं/g, 'न').replace(/[ऍॅ]/g, 'े').replace(/[शष]/g, 'स').replace(/व/g, 'ब').replace(/ण/g, 'न'); }
+var NAME_TOK = null;   // every name token -> its loose spelling key
+function fuzzyTok(t) {
+  if (t.length < 3 || /^[a-z0-9]+$/.test(t)) return null;
+  if (!NAME_TOK) { NAME_TOK = {}; NAMES.forEach(function (n) { n.toks.forEach(function (x) { NAME_TOK[x] = vskel(x); }); }); }
+  var k = vskel(t), best = null, bd = 9;
+  for (var x in NAME_TOK) {
+    if (Math.abs(x.length - t.length) > 2 || x[0] !== t[0]) continue;
+    var d = NAME_TOK[x] === k ? 0 : lev(NAME_TOK[x], k);
+    var lim = t.length >= 7 ? 2 : 1;
+    if (d <= lim && d < bd) { bd = d; best = x; }
+  }
+  return best;
+}
+function fuzzyAll(t) {   // every other name token within the loose-spelling limit (बुद्ध -> बौद्ध too)
+  if (t.length < 4 || /^[a-z0-9]+$/.test(t)) return [];
+  fuzzyTok(t); var k = vskel(t), out = [], lim = t.length >= 7 ? 2 : 1;
+  for (var x in NAME_TOK) { if (x === t || Math.abs(x.length - t.length) > 2 || x[0] !== t[0]) continue; if ((NAME_TOK[x] === k ? 0 : lev(NAME_TOK[x], k)) <= lim) out.push(x); }
+  return out;
+}
+var NAME_SYN = { 'क्रांति': 'विद्रोह', 'संग्राम': 'विद्रोह', 'kranti': 'विद्रोह', 'दिल': 'हृदय' };
 function matchName(text) {
-  var qt = nn(text).split(' '), qs = {}; qt.forEach(function (t) { qs[t] = 1; });
+  var qt = nn(text).split(' '), qs = {};
+  qt.forEach(function (t) { if (NAME_SYN[t]) qt.push(NAME_SYN[t]); });
+  var ex = {};
+  qt.forEach(function (t) { if (!t) return; qs[t] = 1; ex[t] = 1; if (t.length >= 4 && !NAME_STOP[t] && !FILLER_SET[t]) { var f = fuzzyTok(t); if (f) qs[f] = 1; fuzzyAll(t).forEach(function (y) { qs[y] = 1; }); } });
   var best = null, RANK = { sub: 1, chapter: 2, topic: 3 };
   NAMES.forEach(function (n) {
     var hit = n.toks.filter(function (t) { return qs[t]; }).length;
     if (!hit) return;
     var ratio = hit / n.toks.length;
-    if (!(ratio === 1 || (hit >= 2 && ratio >= 0.6))) return;
-    var sc = hit * 10 + (ratio === 1 ? 5 : 0) + RANK[n.level];
-    if (!best || sc > best.sc) best = { n: n, sc: sc, hit: hit };
+    var head = hit === 1 && n.level === 'topic' && qs[n.toks[0]] && n.toks[0].length >= 4;
+    if (!(ratio === 1 || (hit >= 2 && (ratio >= 0.6 || n.level === 'topic' && ratio >= 0.5)) || head)) return;
+    var sc = hit * 10 + (ratio === 1 ? 5 : 0) + RANK[n.level] - (head && ratio < 1 ? 6 : 0);
+    if (!best || sc > best.sc) best = { n: n, sc: sc, hit: hit, exact: n.toks.filter(function (t) { return ex[t]; }).length };
   });
   return best;
 }
@@ -612,13 +660,32 @@ function intent(text, exam) {
   if (!NAMES) buildNames();
   var t = String(text).trim(); if (!t || t.length > 160) return null;
   var study = STUDY_RX.test(t), qw = QWORD_RX.test(t.replace(CATALOG_RX, ' '));
+  var nl0 = notLive(t); if (nl0 && !/(इतिहास|history|itihas|राजव्यवस्था|polity|जीव ?विज्ञान|biology)/i.test(t)) return { kind: 'notLive', subj: nl0 };
   var m = matchName(t), subjHit = null;
   for (var S in SUBJ_EN_RX) if (SUBJ.indexOf(S) >= 0 && SUBJ_EN_RX[S].test(t)) { subjHit = S; break; }
-  var rest = strip(t);
+  var rest = strip(t).split(' ').filter(function (w) { return w.length > 2 || /^[0-9]+$/.test(w); }).join(' ');
+  if (/\s(और|aur|and|तथा|एवं|,)\s/i.test(t)) {
+    var parts = t.split(/\s(?:और|aur|and|तथा|एवं|,)\s/i), tops = [], seenT = {}, labs = [];
+    parts.forEach(function (pp) { pp = strip(pp).replace(/(^|\s)(ke|ki|ka|notes?|नोट्स|के|की|का)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim() || pp; var mm = matchName(/[a-z]/i.test(pp) ? (hinglish(gloss(pp), true) || gloss(pp)) : pp); if (mm && mm.n.level !== 'chapter' && (mm.hit === mm.n.toks.length || mm.n.level === 'topic' && mm.hit >= 1 && nn(pp).split(' ').length <= 2)) { var tp = mm.n.level === 'topic' ? mm.n.name : mm.n.topic;
+      if (mm.n.level === 'topic' && mm.hit < mm.n.toks.length) { // bare head word ("संविधान"): every topic of that subject starting with it
+        var hw = mm.n.toks[0], lab = [];
+        NAMES.forEach(function (x) { if (x.level === 'topic' && x.S === mm.n.S && x.toks[0] === hw && !seenT[x.name]) { seenT[x.name] = 1; tops.push({ S: x.S, topic: x.name, lab: hw }); lab.push(x.name); } });
+        if (lab.length > 1) { labs.push(hw); return; }
+        if (lab.length) { labs.push(lab[0]); return; }
+      }
+      if (!seenT[tp]) { seenT[tp] = 1; tops.push({ S: mm.n.S, topic: tp }); labs.push(tp); } } });
+    if (labs.length >= 2 && tops.every(function (x) { return x.S === tops[0].S; })) {
+      var keepT = {}; tops.forEach(function (x) { keepT[x.topic] = 1; });
+      return { kind: 'chapter', S: tops[0].S, sn: META.subjects[tops[0].S], chap: labs.join(' + '), topics: topicsOf(tops[0].S, exam).filter(function (x) { return keepT[x.topic]; }) };
+    }
+  }
+  if (subjHit && m && m.hit < m.n.toks.length) m = null;
+  if (CATALOG_RX.test(t) && (!m || !m.exact) && !subjHit) return { kind: 'catalog', list: SUBJ.map(function (S) { return { S: S, sn: META.subjects[S], chaps: chapsOf(S, exam) }; }) };
   if (!study) {
     // a bare name typed alone: whole input is the name
     if (qw || !m && !subjHit) return null;
-    if (m) { var left = nn(rest).split(' ').filter(function (x) { return x && m.n.toks.indexOf(x) < 0 && !NAME_STOP[x]; }); if (left.length) return null; }
+    if (m && /(^|\s)[a-z][0-9]{0,2}(?=\s|$)/i.test(t.replace(/^\s*(dna|rna)\b/i, ''))) return null; // 'विटामिन C का …' is a fact question, not a name
+    if (m) { var left = nn(rest).split(' ').filter(function (x) { return x && m.n.toks.indexOf(x) < 0 && m.n.toks.indexOf(fuzzyTok(x)) < 0 && !NAME_STOP[x] && !FILLER_SET[x]; }); if (left.length) return null; }
     else if (rest.replace(SUBJ_EN_RX[subjHit], '').trim()) return null;
   } else if (qw && !CATALOG_RX.test(t) && !/(बारे|about|explain|समझा)/i.test(t)) {
     // "X क्या है, समझाओ"-type still a study ask; plain factual questions with a stray study word go to facts
@@ -683,6 +750,195 @@ function loadAll(base, onProgress) {
   });
 }
 
+
+
+var GLOSS = [
+  [/\bindus valley( civili[sz]ation)?\b/g, 'सिंधु घाटी सभ्यता'], [/\bharappan?( civili[sz]ation)?\b/g, 'हड़प्पा सभ्यता'], [/\bmughal empire\b/g, 'मुगल साम्राज्य'], [/\bmaurya(n)? empire\b/g, 'मौर्य साम्राज्य'], [/\bgupta (empire|period|age)\b/g, 'गुप्त साम्राज्य'],
+  [/\bfundamental rights?\b/g, 'मौलिक अधिकार'], [/\bfundamental duties\b/g, 'मौलिक कर्तव्य'], [/\bdirective principles?\b/g, 'नीति-निदेशक तत्व'], [/\bpreamble\b/g, 'प्रस्तावना'], [/\bconstitution\b/g, 'संविधान'], [/\bparliament\b/g, 'संसद'], [/\bpresident\b/g, 'राष्ट्रपति'], [/\bprime minister\b/g, 'प्रधानमंत्री'], [/\bgovernor\b/g, 'राज्यपाल'], [/\bsupreme court\b/g, 'सर्वोच्च न्यायालय'], [/\bhigh court\b/g, 'उच्च न्यायालय'], [/\bpanchayat(i raj)?\b/g, 'पंचायती राज'], [/\bemergency\b/g, 'आपातकाल'],
+  [/\bfingerprinting\b/g, 'फिंगरप्रिंटिंग'], [/\bblood groups?\b/g, 'रक्त समूह'], [/\bblood\b/g, 'रक्त'], [/\bheart\b/g, 'हृदय'], [/\btaj ?mahal\b/g, 'ताजमहल'], [/\bakbar-?nama\b/g, 'अकबरनामा'], [/\bbabur-?nama\b/g, 'बाबरनामा'], [/\bhumayun-?nama\b/g, 'हुमायूँनामा'], [/\barticles?\b/g, 'अनुच्छेद'], [/\banuchhed\b/g, 'अनुच्छेद'], [/\banuched\b/g, 'अनुच्छेद'], [/ताज महल/g, 'ताजमहल'], [/\bcells?\b/g, 'कोशिका'], [/\bphotosynthesis\b/g, 'प्रकाश संश्लेषण'], [/\bdigestive system\b/g, 'पाचन तंत्र'], [/\bdigestion\b/g, 'पाचन'], [/\bvitamins?\b/g, 'विटामिन'], [/\bproteins?\b/g, 'प्रोटीन'], [/\bkidneys?\b/g, 'वृक्क'], [/\bbrain\b/g, 'मस्तिष्क'], [/\bhormones?\b/g, 'हार्मोन'], [/\bdiseases?\b/g, 'रोग'], [/\bgenetics\b/g, 'आनुवंशिकी'], [/\bhuman body\b/g, 'मानव शरीर'], [/\bnervous system\b/g, 'तंत्रिका तंत्र'], [/\brespiration\b/g, 'श्वसन'],
+  [/\bancient india\b/g, 'प्राचीन भारत'], [/\bmedieval india\b/g, 'मध्यकालीन भारत'], [/\bmodern india\b/g, 'आधुनिक भारत'], [/\bfreedom (struggle|movement)\b/g, 'राष्ट्रीय आंदोलन'], [/\bnational movement\b/g, 'राष्ट्रीय आंदोलन'], [/\bworld history\b/g, 'विश्व इतिहास'], [/\bbuddhism\b/g, 'बौद्ध धर्म'], [/\bjainism\b/g, 'जैन धर्म'], [/\brevolt of 1857\b/g, '1857 का विद्रोह'],
+  [/\bhistory\b/g, 'इतिहास'], [/\bpolity\b/g, 'राजव्यवस्था'], [/\bbiology\b/g, 'जीव विज्ञान'], [/\bgeography\b/g, 'भूगोल'], [/\bphysics\b/g, 'भौतिक'], [/\bchemistry\b/g, 'रसायन'], [/\bmaths?\b/g, 'गणित'], [/\beconomics\b/g, 'अर्थशास्त्र'],
+  [/\b(give me|i want|i need|please|teach me|explain|tell me about|study|prepare|learn)\b/g, ' तैयारी ']
+];
+function gloss(t) { var o = String(t).toLowerCase(); GLOSS.forEach(function (g) { o = o.replace(g[0], g[1]); }); return o.replace(/\s+/g, ' ').trim(); }
+var KEEP_LATIN = /^(dna|rna|atp|rbc|wbc|aids|hiv|bcg|ipc|crpc|cag|upsc|ssc|mcq|pyq|rh|ph|abo)$/i;
+/* ---------------- Hinglish (roman Hindi) → Devanagari ----------------
+   "mujhe sindhu ghati ki taiyari karni hai" → "मुझे सिंधु घाटी की तैयारी करनी है"
+   Each roman word is matched to a real word of our own bank vocabulary by its consonant skeleton,
+   ties broken by vowel-aware edit distance and frequency. No outside service. */
+var HG_FN = { nahi:'नहीं', nahin:'नहीं', nhi:'नहीं', acha:'अच्छा', achha:'अच्छा', accha:'अच्छा', thik:'ठीक', theek:'ठीक', haan:'हाँ', yah:'यह', ye:'यह', yeh:'यह', start:'शुरू', open:'खोलो', kholo:'खोलो', kholiye:'खोलिए', khol:'खोलो', karo:'करो', wala:'वाला', wali:'वाली', wale:'वाले', khoji:'खोजी', khoja:'खोजा', khoj:'खोज', aur:'और', notes:'नोट्स', note:'नोट्स', nots:'नोट्स', padhne:'पढ़ने', padhni:'पढ़नी', padhenge:'पढ़ेंगे', parhne:'पढ़ने', deejiye:'दीजिए', dijiye:'दीजिए', dijie:'दीजिए', dijie:'दीजिए', dena:'देना', de:'दे', den:'दें', chahie:'चाहिए', chaiye:'चाहिए', chahiye:'चाहिए', shuru:'शुरू', suru:'शुरू', taraf:'तरफ', ek:'एक', sab:'सब', saare:'सारे', sare:'सारे', pura:'पूरा', poora:'पूरा', topic:'टॉपिक', topics:'टॉपिक', chapter:'अध्याय', subject:'विषय', vishay:'विषय', adhyay:'अध्याय', bhai:'भाई', sir:'सर', please:'कृपया', plz:'कृपया', pls:'कृपया', na:'ना', bhi:'भी', abhi:'अभी', aaj:'आज', kal:'कल', mughal:'मुगल', mugal:'मुगल', sabhyta:'सभ्यता', sabhyata:'सभ्यता', sabhayata:'सभ्यता', hai:'है', hain:'हैं', he:'है', h:'है', tha:'था', thi:'थी', the:'थे', ka:'का', ki:'की', ke:'के', ko:'को', se:'से', me:'में', mein:'में', mai:'में', main:'में', mei:'में', par:'पर', pe:'पर', aur:'और', ya:'या', kya:'क्या', kia:'क्या', kaun:'कौन', kon:'कौन', koun:'कौन', kisne:'किसने', kisane:'किसने', kab:'कब', kahan:'कहाँ', kaha:'कहाँ', kaise:'कैसे', kese:'कैसे', kyon:'क्यों', kyu:'क्यों', kyun:'क्यों', kitne:'कितने', kitna:'कितना', kitni:'कितनी', kis:'किस', kise:'किसे', kisko:'किसको', kiska:'किसका', kiski:'किसकी', kiske:'किसके', mujhe:'मुझे', muje:'मुझे', mujhko:'मुझे', hume:'हमें', hamein:'हमें', mera:'मेरा', meri:'मेरी', aap:'आप', ap:'आप', tum:'तुम', taiyari:'तैयारी', tayari:'तैयारी', taiyaari:'तैयारी', tayyari:'तैयारी', karni:'करनी', karna:'करना', karo:'करो', karwao:'करवाओ', karvao:'करवाओ', karao:'कराओ', karaiye:'कराइए', padhna:'पढ़ना', padhao:'पढ़ाओ', padhaiye:'पढ़ाइए', padhai:'पढ़ाई', parhna:'पढ़ना', samjhao:'समझाओ', samjhaiye:'समझाइए', samjhana:'समझाना', sikhao:'सिखाओ', batao:'बताओ', bataiye:'बताइए', bataye:'बताएँ', bata:'बता', do:'दो', dijiye:'दीजिए', hota:'होता', hoti:'होती', hote:'होते', hua:'हुआ', hui:'हुई', huye:'हुए', hue:'हुए', gaya:'गया', gayi:'गई', gaye:'गए', kiya:'किया', kiye:'किए', ki_:'की', bare:'बारे', baare:'बारे', sakte:'सकते', sakta:'सकता', chahiye:'चाहिए', chahta:'चाहता', wala:'वाला', wali:'वाली', vala:'वाला', yudh:'युद्ध', yuddh:'युद्ध', itihas:'इतिहास', itihaas:'इतिहास', rajvyavastha:'राजव्यवस्था', rajniti:'राजनीति', jeev:'जीव', jiv:'जीव', vigyan:'विज्ञान', vigyaan:'विज्ञान', prachin:'प्राचीन', pracheen:'प्राचीन', madhyakalin:'मध्यकालीन', adhunik:'आधुनिक', bharat:'भारत', sabse:'सबसे', pehla:'पहला', pahla:'पहला', pahle:'पहले', pehle:'पहले', naam:'नाम', nam:'नाम', mcq:'mcq', pyq:'pyq', oneliner:'वन-लाइनर', 'one-liner':'वन-लाइनर' };
+var HG_MARK = /(^|\s)(notes?|deejiye|dijiye|chahiye|chahie|shuru|ek taraf|hai|hain|ka|ki|ke|ko|se|mein|kya|kaun|kon|kisne|kab|kahan|kaise|kyon|kyu|kitne|kitna|mujhe|muje|taiyari|tayari|karni|karna|padh\w*|samjha\w*|sikha\w*|bata\w*|hota|hoti|hua|tha|thi|kiya|chahiye|sakte|wala|wali|aur)(?=\s|$)/;
+var HG_VOC = null; // skeleton -> [[word, full, freq]]
+var HG_CONS = { 'क':'k','ख':'k','ग':'g','घ':'g','च':'c','छ':'c','ज':'j','झ':'j','ञ':'n','ट':'t','ठ':'t','ड':'d','ढ':'d','ण':'n','त':'t','थ':'t','द':'d','ध':'d','न':'n','प':'p','फ':'p','ब':'b','भ':'b','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'s','ष':'s','स':'s','ह':'h','ळ':'l' };
+var HG_CONS_F = { 'ख':'kh','घ':'gh','छ':'ch','झ':'jh','ठ':'th','ढ':'dh','थ':'th','ध':'dh','फ':'ph','भ':'bh','श':'sh','ष':'sh','च':'ch' };
+var HG_VOW = { 'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ं':'n','ः':'h','अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au' };
+function hgDev(w) { // -> [skeleton, fuller roman]
+  var sk = '', fu = '';
+  w = w.replace(/\u093C/g, '');
+  for (var i = 0; i < w.length; i++) {
+    var c = w[i], nx = w[i + 1];
+    if (HG_CONS[c]) {
+      var r = HG_CONS[c];
+      if ((c === 'ड' || c === 'ढ') && i > 0 && /[\u093E-\u094C]/.test(w[i - 1])) r = 'r'; // ड़/ढ़ in the middle sound like r
+      sk += r; fu += HG_CONS_F[c] || r;
+      if (nx !== '\u094D' && !(nx && /[\u093E-\u094C]/.test(nx)) && (i < w.length - 1 || w[i - 1] === '\u094D')) fu += 'a';
+    } else if (c === 'ं' || c === 'ँ') { sk += 'n'; fu += 'n'; }
+    else if (HG_VOW[c]) fu += HG_VOW[c];
+  }
+  return [sk.replace(/(.)\1+/g, '$1'), fu];
+}
+function hgRom(w) {
+  var f = w.toLowerCase().replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/x/g, 'ks').replace(/f/g, 'ph').replace(/yy/g, 'y').replace(/c(?=[iey])/g, 's').replace(/c(?!h)/g, 'k');
+  var s = f.replace(/sh/g, 's').replace(/ch/g, 'c').replace(/([kgjtdpb])h/g, '$1').replace(/c/g, 'c').replace(/[aeiou]/g, '').replace(/(.)\1+/g, '$1');
+  return [s, f];
+}
+function lev(a, b) {
+  var m = a.length, n = b.length, d = []; for (var i = 0; i <= m; i++) { d[i] = [i]; }
+  for (var j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function hgBuild() {
+  var freq = {};
+  function addText(t, w8) { norm(t).split(' ').forEach(function (w) { if (w && /[\u0900-\u097F]/.test(w) && w.length > 1) freq[w] = (freq[w] || 0) + w8; }); }
+  SUBJ.forEach(function (S) { (FACTS[S] || []).forEach(function (r) { addText(r[1], 1); }); });
+  META.subs.forEach(function (s, i) { addText(s[2] + ' ' + s[3] + ' ' + ((META.chap || [])[i] || ''), 30); });
+  HG_VOC = {};
+  for (var w in freq) {
+    var vs = [w];
+    if (/[डढ]/.test(w)) vs.push(w.replace(/[डढ]/g, 'र'));        // ड़/ढ़ (nukta stripped by norm) are typed as r
+    if (/ं/.test(w)) vs.push(w.replace(/ं(?=[पफबभमव])/g, 'म'));   // संविधान → samvidhan
+    var seen = {};
+    vs.forEach(function (v) { var k = hgDev(v); if (!k[0] || seen[k[0]]) return; seen[k[0]] = 1; (HG_VOC[k[0]] = HG_VOC[k[0]] || []).push([w, k[1], freq[w]]); });
+  }
+}
+function hinglish(text, force) {
+  if (!/[a-z]{2}/i.test(text)) return null;
+  var t = String(text).toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!force && !HG_MARK.test(t)) return null;          // looks like English, leave it to the English path
+  if (!HG_VOC) hgBuild();
+  var out = [], hit = 0, n = 0;
+  t.split(' ').forEach(function (w) {
+    if (!w) return;
+    if (/[\u0900-\u097F]/.test(w)) { out.push(w); return; }
+    if (KEEP_LATIN.test(w)) { out.push(w.toUpperCase()); return; }
+    if (HG_FN[w]) { out.push(HG_FN[w]); return; }
+    if (/^[0-9]+$/.test(w) || w.length < 2) { out.push(w); return; }
+    n++;
+    var r = hgRom(w), C = HG_VOC[r[0]] || [], best = null, bs = 1e9;
+    C.forEach(function (c) { var s = lev(c[1], r[1]) - Math.min(2, Math.log(1 + c[2]) / 4); if (s < bs) { bs = s; best = c[0]; } });
+    if (best && bs <= (force ? Math.max(1.2, r[1].length * 0.25) : Math.max(2, r[1].length * 0.45))) { out.push(best); hit++; } else out.push(w);
+  });
+  if (force) return n && hit === n ? out.join(' ') : null;
+  return n && hit / n >= 0.5 ? out.join(' ') : (n === 0 ? out.join(' ') : null);
+}
+function hgWrap(fn, useGloss) { return function () { var a = Array.prototype.slice.call(arguments); if (useGloss && typeof a[0] === 'string' && /[a-z]/i.test(a[0])) { var g = gloss(a[0]); if (g !== a[0].toLowerCase()) a[0] = g; } if (!useGloss && typeof a[0] === 'string' && HG_MARK.test(a[0].toLowerCase())) { var g2 = gloss(a[0]); if (g2 !== a[0].toLowerCase()) a[0] = g2; } var h = typeof a[0] === 'string' ? hinglish(a[0]) : null; if (h) a[0] = h; var r = fn.apply(null, a); if (h && r && typeof r === 'object') r.hinglish = h; return r; }; }
+['ask', 'intent', 'parseCommand', 'findSub'].forEach(function (k) { if (API[k]) API[k] = hgWrap(API[k], k !== 'ask'); });
+(function () { var it = API.intent;
+  var LIVE = [['इतिहास', /(इतिहास|history|itihas|itihaas)/gi], ['राजव्यवस्था', /(राजव्यवस्था|polity|rajvyavastha|rajvyavasta)/gi], ['जीव विज्ञान', /(जीव ?विज्ञान|biology|jeev ?vigyan|jiv ?vigyan)/gi]];
+  API.intent = function (t, ex) {
+    // "sab kuch padhna hai", "kuch bhi padha do", "shuru karo", "kahan se shuru karu" -> all open subjects
+    if (typeof t === 'string' && /^\s*((mujhe|muje|मुझे|hame|hamein|हमें)\s+)?((sab\s*kuch|sabkuch|sab|saara|sara|सब\s*कुछ|सब|सारा|kuch\s*bhi|कुछ\s*भी|shuru\s*se|शुरू\s*से|starting\s*se)\s+)?(padhna|padhni|padhao|padhaiye|padha\s*do|padhai|पढ़ना|पढ़नी|पढ़ाओ|पढ़ाइए|पढ़ा\s*दो|पढ़ाई|shuru|शुरू|start)(\s+(hai|karo|kariye|karna|karni|है|करो|करिए|करना|करनी|kare|karein|karen|करें|do|दो|kijiye|कीजिए))*\s*[?!.।]*\s*$|^\s*(kahan|kaha|कहाँ|कहां)\s+se\s+(shuru|start|शुरू)|^\s*कहाँ\s+से\s+शुरू/i.test(t)) {
+      if (!NAMES) buildNames();
+      return { kind: 'catalog', list: SUBJ.map(function (S) { return { S: S, sn: META.subjects[S], chaps: chapsOf(S, ex) }; }) };
+    }
+    if (typeof t === 'string') { var ng = /^(.*?)(?:^|\s)(nahi|nahin|nhi|नहीं|नही)\s*[,،]?\s+(.+)$/i.exec(t); if (ng && /(padh|पढ़|पढ|taiyari|tayari|तैयारी|notes?|नोट्स|mcq|samjha|समझा|sikha|सिखा)/i.test(ng[3])) return API.intent(ng[3], ex); }
+    if (typeof t === 'string' && /(^|\s)(kisne|kisane|kab|kaun|kon|किसने|कब|कौन|किसके)(\s|$)/i.test(t) && !/(notes?|नोट्स|padh|पढ़|taiyari|tayari|तैयारी|samjha|समझा|mcq|pyq)/i.test(t)) return null;
+    // one locked + one open subject ("bharat ka bhugol aur itihas"): open subject's menu, with the lock line
+    if (typeof t === 'string' && notLive0(t)) {
+      var live = null, rest = t; LIVE.forEach(function (L) { L[1].lastIndex = 0; if (L[1].test(t)) { live = live || L[0]; } L[1].lastIndex = 0; rest = rest.replace(L[1], ' '); });
+      if (live && lockOnly(rest)) { var I0 = it(live + ' की तैयारी', ex); if (I0 && I0.kind === 'subject') { I0.locked = notLive0(rest); return I0; } }
+    }
+    return it0.apply(null, arguments);
+  };
+  var it0 = function (t) { if (typeof t === 'string' && !/[\u0900-\u097F]/.test(t)) { var nl = notLive(t); if (nl && !/(history|itihas|polity|biology|jeev|jiv)/i.test(t)) return { kind: 'notLive', subj: nl }; } return it.apply(null, arguments); }; var pc = API.parseCommand; API.parseCommand = function (t) { if (typeof t === 'string' && notLive(t) && !/(इतिहास|history|itihas|राजव्यवस्था|polity|जीव|biology)/i.test(t)) return null; return pc.apply(null, arguments); }; })();
+(function () { // roman words with no Hindi marker ("pachan tantra"): try English first, then the roman-Hindi reading
+  var fs = API.findSub, ak = API.ask, it = API.intent;
+  API.intent = function (t, ex) { var r = it.apply(null, arguments); if (!r && isLatinQuery(t) && !/\b(who|when|what|which|where|why|how)\b/i.test(t)) { var h = hinglish(t, true); if (h) { r = it(h, ex); if (r) r.hinglish = h; } } return r; };
+  API.findSub = function (t) { var mm0 = null; try { if (!NAMES) buildNames(); var hh = isLatinQuery(t) ? (hinglish(t, true) || t) : t; mm0 = matchName(hh); } catch (e) { }
+    if (mm0 && mm0.hit === mm0.n.toks.length) { if (mm0.n.level === 'sub') return mm0.n.sub; if (mm0.n.level === 'topic') { var ss = subsOfTopic(mm0.n.S, mm0.n.name, 'DAR'); if (ss.length) return ss[0].sub; } }
+    if (isLatinQuery(t)) { var h = hinglish(t, true); if (h) { var r0 = fs(h); if (r0 != null) return r0; } } return fs.apply(null, arguments); };
+  API.ask = function (t, ex) { var r = ak.apply(null, arguments); if (r && r.type === 'notFound' && !r.hinglish && isLatinQuery(t)) { var h = hinglish(t, true); if (h) { var r2 = ak(h, ex); if (r2 && r2.type === 'answer') { r2.hinglish = h; return r2; } } } return r; };
+})();
+
+// "किसने लिखा / बनवाया / स्थापना की / खोज की" — the shown fact must carry the same kind of act.
+// Bank wording differs (लिखी ↔ रचना/लेखक, खोज ↔ विकसित), so try each wording once; accept only a fact that states it; else honest notFound.
+(function () {
+  var ak2 = API.ask, NB = '(?![\\u0900-\\u097F])';
+  var WHO = /(किसने|किसके द्वारा|कौन था|कौन थे|कौन थी|कौन है|कौन हैं)/;
+  var FAM = [
+    { q: new RegExp('(किसने|किसके द्वारा)?\\s*(लिखा|लिखी|लिखे|लिखित|रचा|रची|रचे|रचना|लेखक|लेखिका|रचयिता)' + NB + '(\\s+(की|किया|था|थी|गया|गई|गयी)' + NB + ')*', 'g'),
+      a: /(लेखक|लेखिका|रचना|रचयिता|रचित|लिख|रची|रचा)/, alt: ['की रचना किसने की', 'के लेखक कौन', 'किसने लिखी', 'किसने लिखा'] },
+    { q: new RegExp('(किसने|किसके द्वारा)?\\s*(बनवाया|बनवायी|बनवाई|बनवाए|बनवाये|बनाया|बनाई|बनवाया गया|निर्माण)' + NB + '(\\s+(की|किया|करवाया|कराया|था|थी|गया|गई)' + NB + ')*', 'g'),
+      a: /(बनवा|निर्माण|निर्मित|बनाया|बनाई)/, alt: ['का निर्माण किसने करवाया', 'किसने बनवाया', 'का निर्माण किसने किया'] },
+    { q: new RegExp('(किसने|किसके द्वारा)?\\s*(स्थापना|स्थापित|संस्थापक|नींव)' + NB + '(\\s+(की|किया|रखी|डाली|था|थी|गई|कौन|थे)' + NB + ')*', 'g'),
+      a: /(स्थाप|संस्थापक|नींव)/, alt: ['की स्थापना किसने की', 'के संस्थापक कौन', 'की नींव किसने रखी'] },
+    { q: new RegExp('(की\\s+)?(खोजी|खोजा|खोजे|खोज|आविष्कार|अविष्कार)' + NB + '(\\s+(की|किया|किये|किए|थी|था)' + NB + ')*', 'g'),
+      a: /(खोज|आविष्कार|विकसित|प्रतिपादित)/, alt: ['विकसित', 'प्रतिपादित', 'आविष्कार', 'खोज'], needNe: true }
+  ];
+  var QSTOP = { 'का': 1, 'की': 1, 'के': 1, 'ने': 1, 'को': 1, 'में': 1, 'से': 1, 'पर': 1, 'है': 1, 'हैं': 1, 'था': 1, 'थी': 1, 'थे': 1, 'हुआ': 1, 'हुई': 1, 'कब': 1, 'कौन': 1, 'किसने': 1, 'किसके': 1, 'द्वारा': 1, 'किया': 1, 'करवाया': 1, 'कराया': 1, 'गया': 1, 'गई': 1, 'और': 1, 'भारत': 1 };
+  var GENERIC = /(^|\s)(विश्वविद्यालय|साम्राज्य|वंश|मंदिर|शहर|नगर|संस्था|संगठन|पुस्तक|ग्रंथ|किला|मस्जिद|मठ|सभ्यता|काल|युग)(?=\s|$)/g;
+  function nouns(h, fam) { fam.q.lastIndex = 0; return norm(h.replace(fam.q, ' ').replace(WHO, ' ')).split(' ').filter(function (w) { return w && w.length >= 2 && !QSTOP[w]; }); }
+  function hasNoun(txt, w) { if (txt.indexOf(w) >= 0) return true; if (w.length > 3 && txt.indexOf(w.slice(0, -1)) >= 0) return true; return false; }
+  // the fact must state the same act, name an agent, and carry every key noun of the question (generic nouns like विश्वविद्यालय may be absent)
+  function okFact(r, fam, nn0) {
+    if (!(r && r.type === 'answer' && r.main)) return false;
+    var AG = /( ने |लेखक|लेखिका|संस्थापक|रचयिता|द्वारा|की रचना है|की रचना थी)/;
+    if (!r.main.text.split(/[;।]|,\s| और | जबकि | तथा /).some(function (c) { return fam.a.test(c) && AG.test(' ' + c + ' '); })) return false; // act and agent in the same clause
+    var txt = norm(r.main.text); return nn0.every(function (w) { return hasNoun(txt, w) || /^(विश्वविद्यालय|साम्राज्य|वंश|मंदिर|शहर|नगर|संस्था|संगठन|पुस्तक|ग्रंथ|किला|मस्जिद|मठ|सभ्यता|काल|युग)$/.test(w); });
+  }
+  API.ask = function (t, ex) {
+    var r = ak2.apply(null, arguments);
+    if (!r || (r.type !== 'answer' && r.type !== 'notFound')) return r;
+    var h = String(r.hinglish || (isLatinQuery(t) ? (hinglish(gloss(t), true) || hinglish(t, true) || t) : t)).replace(/ताज महल/g, 'ताजमहल');
+    if (!WHO.test(h)) return r;
+    var fam = null; for (var k = 0; k < FAM.length; k++) { FAM[k].q.lastIndex = 0; if (FAM[k].q.test(h)) { fam = FAM[k]; break; } }
+    if (!fam) return r;
+    if (/लाल किल/.test(h) && !/आगरा/.test(h)) { // exams mean Delhi's Red Fort unless Agra is named
+      fam.q.lastIndex = 0; var rD = ak2(h.replace(/(दिल्ली\s+(का|के)\s+)?लाल किल[ाे]/, 'दिल्ली के लाल किले').replace(fam.q, ' का निर्माण किसने करवाया ').replace(/\s+/g, ' ').trim(), ex);
+      if (rD && rD.type === 'answer' && /दिल्ली/.test(rD.main.text) && fam.a.test(rD.main.text)) { rD.hinglish = rD.hinglish || (h !== t ? h : undefined); return rD; }
+    }
+    var nn0 = nouns(h, fam);
+    if (/[a-z]{3}/i.test(nn0.join(' ')) && !/^(dna|rna|atp)$/i.test(nn0.join(' '))) { if (r.type === 'answer' && okFact(r, fam, nn0.filter(function (w) { return !/[a-z]/i.test(w); }))) return r; }
+    else if (okFact(r, fam, nn0)) return r;
+    var hs = [h]; GENERIC.lastIndex = 0; if (GENERIC.test(h)) { GENERIC.lastIndex = 0; hs.push(h.replace(GENERIC, ' ')); }
+    for (var i = 0; i < fam.alt.length * hs.length; i++) {
+      var hh = hs[Math.floor(i / fam.alt.length)]; fam.q.lastIndex = 0;
+      var t2 = hh.replace(fam.q, ' ' + fam.alt[i % fam.alt.length] + ' ').replace(/\s+/g, ' ').trim();
+      var r2 = ak2(t2, ex);
+      if (okFact(r2, fam, nn0)) { r2.hinglish = r2.hinglish || (h !== t ? h : undefined); return r2; }
+    }
+    // last try: scan the facts that carry the key nouns for one that states the act with its agent
+    if (nn0.length && !/[a-z]/i.test(nn0.join(''))) {
+      var R = rank(nn0.join(' '), 'hi'), L = R.list.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 60);
+      for (var q = 0; q < L.length; q++) {
+        var ftxt = FACTS[L[q].S][L[q].r][1], fake = { type: 'answer', main: { text: ftxt } };
+        if (!okFact(fake, fam, nn0)) continue;
+        var r5 = ak2(ftxt, ex);
+        if (okFact(r5, fam, nn0)) { r5.hinglish = r5.hinglish || (h !== t ? h : undefined); return r5; }
+      }
+    }
+    if (r.type === 'answer') return { type: 'notFound', lang: r.lang, why: 'form', sugg: [], looksReal: true };
+    return r;
+  };
+})();
+// "संविधान किसने लिखा": the bank's literal answer is the calligrapher; students usually mean the drafting committee -> show both
+(function () { var ak4 = API.ask;
+  API.ask = function (t, ex) {
+    var r = ak4.apply(null, arguments);
+    var h = String((r && r.hinglish) || (isLatinQuery(t) ? (hinglish(gloss(t), true) || gloss(t)) : t));
+    if (r && r.type === 'answer' && /संविधान/.test(h) && /(किसने|किसके द्वारा)\s*(लिखा|लिखी|लिखे|बनाया|तैयार)|(लिखा|बनाया)\s+किसने/.test(h) && !/प्रारूप/.test(r.main.text)) {
+      var x = ak4('संविधान सभा की प्रारूप समिति के अध्यक्ष कौन थे', ex);
+      if (x && x.type === 'answer' && /अंबेडकर/.test(x.main.text)) { x.support = [r.main].concat((x.support || []).filter(function (s) { return s.key !== r.main.key; })).slice(0, 4); x.hinglish = r.hinglish; return x; }
+    }
+    return r;
+  };
+})();
+// small talk is judged on the text as typed, before any roman→Hindi reading ("ok thik hai", "nahi chahiye")
+(function () { var ak3 = API.ask, it3 = API.intent;
+  API.ask = function (t) { var st = typeof t === 'string' && smallTalk(t); if (st) return { type: 'small', kind: st }; return ak3.apply(null, arguments); };
+  API.intent = function (t) { if (typeof t === 'string' && smallTalk(t)) return null; return it3.apply(null, arguments); };
+})();
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { API: API, setData: setData, isLatinQuery: isLatinQuery };
 } else if (typeof self !== 'undefined') {
