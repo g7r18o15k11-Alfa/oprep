@@ -13,6 +13,7 @@ import 'package:oprep/screens/challenges.dart';
 import 'package:oprep/screens/cloud_ui.dart';
 import 'package:oprep/screens/community.dart';
 import 'package:oprep/screens/report_block.dart';
+import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/community_ui.dart';
 
 import 'comm_support.dart';
@@ -51,6 +52,17 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   }
+
+  testWidgets('00 community tab inside the real shell (shared PlayerBar → शीर्षक → औज़ार)', (t) async {
+    commPhone(t);
+    final st = await make(t);
+    await t.pumpWidget(app(st, const HomeShell()));
+    await settle(t);
+    t.state<HomeShellState>(find.byType(HomeShell)).setTab(3);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await pshot(t, '00_community_shell');
+    await done(t);
+  });
 
   testWidgets('01 community (नीचे तक) + 03 play friends', (t) async {
     commPhone(t);
