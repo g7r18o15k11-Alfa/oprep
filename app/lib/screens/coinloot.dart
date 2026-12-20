@@ -9,9 +9,10 @@ import '../cloud/coinloot_logic.dart';
 import '../cloud/coinloot_service.dart';
 import '../content/models.dart';
 import '../widgets/common.dart';
+import '../widgets/community_ui.dart';
+import '../widgets/gfx/game.dart';
 import '../widgets/question_body.dart';
-import '../widgets/social_ui.dart';
-import '../widgets/voice_button.dart';
+import '../widgets/photo_avatar.dart' show FriendPhotoOr;
 import '../widgets/top_banner.dart' show errorToast;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
 import 'test_runner.dart' show QuestionView;
@@ -21,12 +22,14 @@ import 'test_runner.dart' show QuestionView;
 CoinLootService lootOf(BuildContext context) => CoinLootService.of(AppScope.read(context).cloud);
 
 const _teamColor = {'A': C.notes, 'B': C.physical, 'H': C.ol};
-const _teamBg = {'A': C.notesBg, 'B': C.orangeBg, 'H': C.kitBg};
 
 String _sign(int n) => n > 0 ? '+$n' : '$n';
 
 class CoinLootScreen extends StatefulWidget {
-  const CoinLootScreen({super.key, this.joinCode});
+  const CoinLootScreen({super.key, this.joinCode, this.phase});
+
+  /// screenshot-टेस्ट: पृष्ठभूमि की गति रोकें
+  final double? phase;
 
   /// v0.3.6: न्योते के popup से — खुलते ही इसी कोड से जुड़ने का पूछें (entry सिक्के दिखाकर, छात्र की हाँ से)
   final String? joinCode;
@@ -56,26 +59,9 @@ class CoinLootScreenState extends State<CoinLootScreen> {
     final svc = lootOf(context);
     var c = code;
     if (c == null) {
-      final ctl = TextEditingController();
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (d) => AlertDialog(
-          title: Text(s.t('lt_join')),
-          content: TextField(
-            key: const ValueKey('lt_code_field'),
-            controller: ctl,
-            maxLength: 6,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(labelText: s.t('lt_code'), helperText: s.t('lt_code_h')),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(d, false), child: Text(s.t('cancel'))),
-            FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(s.t('lt_join_go'))),
-          ],
-        ),
-      );
-      if (ok != true) return;
-      c = ctl.text;
+      final r = await showCommInput(context, title: s.t('lt_join'), icon: Icons.vpn_key_rounded, fields: [CommField(s.t('lt_code'), maxLength: 6, caps: true)], button: s.t('lt_join_go'), buttonIcon: Icons.login_rounded);
+      if (r == null || r.first.trim().isEmpty) return;
+      c = r.first;
     }
     final r = await svc.peek(c);
     if (!mounted) return;
@@ -107,6 +93,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     final svc = lootOf(context);
+    final gold = G.gold2;
     final rooms = st.store.read(CoinLootService.localKey)?['rooms'] as Map? ?? const {};
     final live = [
       for (final e in rooms.entries)
@@ -114,73 +101,56 @@ class CoinLootScreenState extends State<CoinLootScreen> {
           (id: '${e.key}', code: '${(e.value as Map)['code'] ?? ''}'),
     ];
     final hist = svc.history();
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('lt_name')), actions: [
-        const VoiceReplayButton('loot', intro: true),
-        // v0.3.6: दोस्तों के साथ लाइव मैच (सिक्के दाँव पर नहीं) — अलग पन्ना
-        if (st.cloud.signedIn)
-          ChallengeBadge(
-            child: IconButton(
-              key: const ValueKey('lt_play_friends'),
-              tooltip: s.t('ch_new'),
-              icon: const Icon(Icons.sports_kabaddi_rounded, color: C.mock),
-              onPressed: () => openChallenges(context),
-            ),
-          ),
-        Padding(padding: const EdgeInsets.only(right: 14), child: Center(child: CoinChip(st.coins.balance))),
-      ]),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-        Glass(
-          chamfer: true,
-          accent: C.gold,
-          fill: C.goldBg.withValues(alpha: .7),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const HexIcon(Icons.bolt_rounded, color: C.gold, size: 44),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                GoldText(s.t('lt_title'), size: 19),
-                const SizedBox(height: 4),
-                Text(s.t('lt_intro'), style: const TextStyle(fontSize: 14.5, color: C.muted, height: 1.45)),
-              ]),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 14),
+    String mname(Object? m) => s.t(m == 'fff' || m == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa');
+    return CommPage(
+      title: s.t('lt_name'),
+      icon: Icons.bolt_rounded,
+      voiceId: 'loot',
+      voiceIntro: true,
+      phase: widget.phase,
+      // v0.3.6: दोस्तों के साथ लाइव मैच (सिक्के दाँव पर नहीं) — अलग पन्ना
+      toolsLeft: st.cloud.signedIn
+          ? ChallengeBadge(child: CommChipBtn(key: const ValueKey('lt_play_friends'), label: s.t('cx_play_short'), icon: Icons.sports_kabaddi_rounded, color: CommPalette.of().strips[1], filled: false, onTap: () => openChallenges(context)))
+          : null,
+      children: [
+        CommHint(s.t('cx_lt_h1'), icon: Icons.savings_rounded, color: gold),
+        CommHint(s.t('cx_lt_h2'), icon: Icons.check_circle_rounded, color: G.green),
+        const SizedBox(height: 4),
         Row(children: [
           Expanded(
-            child: PrimaryButton(
+            child: GameBtn(
               key: const ValueKey('lt_create'),
               label: s.t('lt_create_btn'),
               icon: Icons.add_rounded,
-              compact: true,
-              onPressed: () async {
+              height: 42,
+              loop: live.isEmpty,
+              onTap: () async {
                 await Navigator.push(context, page(const CreateLootScreen()));
                 if (mounted) setState(() {});
               },
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(child: PrimaryButton(label: s.t('lt_join_btn'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: () => _join())),
+          const SizedBox(width: 8),
+          Expanded(child: GameBtn(key: const ValueKey('lt_join_btn'), label: s.t('lt_join_btn'), icon: Icons.vpn_key_rounded, kind: GameBtnKind.dark, color: gold, height: 42, onTap: () => _join())),
         ]),
         if (live.isNotEmpty) ...[
-          SectionTitle(s.t('lt_active')),
+          CommSection(s.t('lt_active'), color: G.green, count: live.length),
           for (final r in live)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Box(
+              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              child: CommStrip(
+                key: ValueKey('lt_room_${r.id}'),
+                color: G.green,
+                hot: true,
+                lead: const CommHexIcon(Icons.play_arrow_rounded, color: G.green, size: 30),
+                title: s.f('cx_lt_room', {'c': r.code}),
+                trailing: const StripGo(color: G.green),
                 onTap: () async {
                   await svc.open(r.id);
                   if (!context.mounted) return;
                   await Navigator.push(context, page(LootRoomScreen(rid: r.id)));
                   if (mounted) setState(() {});
                 },
-                child: Row(children: [
-                  const Icon(Icons.play_circle_fill_rounded, color: C.ol),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(s.f('lt_active_line', {'c': r.code}), style: h3)),
-                  const Icon(Icons.chevron_right_rounded, color: C.muted),
-                ]),
               ),
             ),
         ],
@@ -190,23 +160,30 @@ class CoinLootScreenState extends State<CoinLootScreen> {
             final l = snap.data ?? const [];
             if (l.isEmpty) return const SizedBox.shrink();
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SectionTitle(s.t('lt_invites')),
+              CommSection(s.t('lt_invites'), color: gold, count: l.length),
               for (final i in l)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Box(
+                  padding: const EdgeInsets.only(bottom: 7),
+                  child: CommCard(
+                    color: gold,
                     child: Row(children: [
-                      const Icon(Icons.mail_rounded, color: C.gold),
-                      const SizedBox(width: 10),
+                      HexAvatar(size: 38, ring: gold, child: LetterFace(i.name, color: commColorFor(i.name))),
+                      const SizedBox(width: 9),
                       Expanded(
-                        child: Text(s.f('lt_invite_line', {'u': i.name, 'e': i.entry, 'm': s.t(i.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')}),
-                            style: const TextStyle(fontSize: 14.5, height: 1.35)),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('@${i.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
+                          Text(s.f('cx_lt_inv', {'m': mname(i.mode), 'e': i.entry}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2)),
+                        ]),
                       ),
-                      TextButton(onPressed: () => _join(i.code), child: Text(s.t('lt_join_go'))),
-                      IconButton(
+                      CommChipBtn(label: s.t('lt_join_go'), color: G.green, icon: Icons.login_rounded, onTap: () => _join(i.code)),
+                      const SizedBox(width: 4),
+                      CommChipBtn(
+                        label: '',
                         tooltip: s.t('lt_decline'),
-                        icon: const Icon(Icons.close_rounded, color: C.muted),
-                        onPressed: () async {
+                        color: G.muted,
+                        icon: Icons.close_rounded,
+                        filled: false,
+                        onTap: () async {
                           await svc.dropInvite(i.rid);
                           setState(() => _inv = svc.invites());
                         },
@@ -217,39 +194,29 @@ class CoinLootScreenState extends State<CoinLootScreen> {
             ]);
           },
         ),
-        SectionTitle(s.t('lt_how')),
-        Box(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final k in ['lt_rule_1', 'lt_rule_2', 'lt_rule_3', 'lt_rule_4', 'lt_rule_5', 'lt_rule_6'])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 5),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.check_circle_rounded, size: 15, color: C.ol)),
-                  const SizedBox(width: 7),
-                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.35))),
-                ]),
-              ),
-            Text(s.t('lt_never_money'), style: const TextStyle(fontSize: 13, color: C.greenText, height: 1.4, fontWeight: FontWeight.w700)),
-          ]),
-        ),
+        CommSection(s.t('lt_how'), color: CommPalette.of().accent),
+        for (final (n, k) in const ['cx_lt_r1', 'cx_lt_r2', 'cx_lt_r3', 'cx_lt_r4', 'cx_lt_r5', 'cx_lt_r6'].indexed) CommHint(s.t(k), step: '${n + 1}', color: CommPalette.of().strips[n % 5]),
+        CommHint(s.t('lt_never_money'), icon: Icons.verified_user_rounded, color: G.green),
         if (hist.isNotEmpty) ...[
-          SectionTitle(s.t('lt_past')),
+          CommSection(s.t('lt_past'), color: G.muted, count: hist.length),
           for (final h in hist)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Box(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Row(children: [
-                  Icon(h['mode'] == 'fff' ? Icons.flash_on_rounded : Icons.forum_rounded, color: C.muted, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(s.f('lt_past_line', {'m': s.t(h['mode'] == 'fff' ? 'lt_mode_fff' : 'lt_mode_qa'), 'e': h['entry']}), style: small)),
-                  Text(h['why'] == 'cancel' ? s.t('lt_refunded') : s.f('lt_net', {'n': _sign((h['net'] as num).toInt())}),
-                      style: numStyle(14, color: (h['net'] as num) > 0 ? C.green : ((h['net'] as num) < 0 ? C.redText : C.muted))),
-                ]),
-              ),
-            ),
+            Builder(builder: (context) {
+              final net = (h['net'] as num).toInt();
+              final cancel = h['why'] == 'cancel';
+              final k = cancel || net == 0 ? G.muted : (net > 0 ? G.green : G.red);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6, right: 4),
+                child: CommStrip(
+                  color: k,
+                  height: 42,
+                  lead: CommHexIcon(h['mode'] == 'fff' ? Icons.flash_on_rounded : Icons.forum_rounded, color: k, size: 26),
+                  title: s.f('lt_past_line', {'m': mname(h['mode']), 'e': h['entry']}),
+                  trailing: Text(cancel ? s.t('lt_refunded') : s.f('lt_net', {'n': _sign(net)}), style: numStyle(14, color: Color.lerp(k, Colors.white, .25)!)),
+                ),
+              );
+            }),
         ],
-      ]),
+      ],
     );
   }
 }
@@ -257,7 +224,10 @@ class CoinLootScreenState extends State<CoinLootScreen> {
 // ------------------------------------------------------------ चैलेंज बनाना
 
 class CreateLootScreen extends StatefulWidget {
-  const CreateLootScreen({super.key, this.inviteFriend});
+  const CreateLootScreen({super.key, this.inviteFriend, this.phase});
+
+  /// screenshot-टेस्ट: पृष्ठभूमि की गति रोकें
+  final double? phase;
 
   /// v0.3.2: मित्र-पत्रक से "Coin Loot चैलेंज भेजें" — कमरा बनते ही इस मित्र को न्योता
   final FriendRow? inviteFriend;
@@ -294,12 +264,13 @@ class CreateLootScreenState extends State<CreateLootScreen> {
     await Navigator.pushReplacement(context, page(LootRoomScreen(rid: svc.rid!)));
   }
 
-  /// v0.3.7 (निदेशक): एक नज़र का पन्ना — दो गेम-कार्ड (मोड), खिलाड़ी/विषय dropdown, entry/प्रश्न − + (सिर्फ़ मान्य मान),
-  /// पॉट की एक पंक्ति, और "चैलेंज बनाएँ" नीचे हमेशा दिखता (360×800 पर बिना scroll)।
+  /// नियॉन स्क्वॉड (20 दिसं): एक नज़र का पन्ना — दो मोड-पट्टियाँ, फिर खिलाड़ी/विषय/सिक्के/प्रश्न की तिरछी
+  /// चुनाव-चिप (कोई dropdown नहीं, सब सामने), पॉट की एक पंक्ति; "चैलेंज बनाएँ" नीचे हमेशा दिखता।
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    final pal = CommPalette.of();
     final man = st.repo.manifestIfLoaded(st.exam);
     final counts = mode == LootMode.fff ? LootRules.fffCounts : LootRules.qaCounts;
     if (!counts.contains(nq)) nq = counts.first;
@@ -307,125 +278,80 @@ class CreateLootScreenState extends State<CreateLootScreen> {
     final share = lootShare(pot, nq);
     final subjects = [for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x];
     final canPay = st.coins.balance >= entry;
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('lt_create')), actions: [
-        Padding(padding: const EdgeInsets.only(right: 14), child: Center(child: CoinChip(st.coins.balance))),
-      ]),
-      body: ListView(padding: const EdgeInsets.fromLTRB(14, 0, 14, 16), children: [
-        if (widget.inviteFriend != null)
+    Widget modeStrip(LootMode m, String key, String title, String sub, IconData ic, Color k) {
+      final on = mode == m;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 7, right: 4),
+        child: CommStrip(
+          key: ValueKey(key),
+          color: on ? k : G.muted,
+          hot: on,
+          height: 48,
+          lead: CommHexIcon(ic, color: on ? k : G.muted, size: 30),
+          title: title,
+          sub: sub,
+          trailing: Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: on ? Color.lerp(k, Colors.white, .3) : G.faint, size: 22),
+          onTap: () => setState(() => mode = m),
+        ),
+      );
+    }
+
+    Widget label(String t) => Padding(
+          padding: const EdgeInsets.only(top: 9, bottom: 5, left: 2),
+          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Color.lerp(pal.accent, Colors.white, .45), height: 1.1)),
+        );
+
+    return CommPage(
+      title: s.t('lt_create'),
+      icon: Icons.bolt_rounded,
+      phase: widget.phase,
+      toolsLeft: widget.inviteFriend != null ? GoldTag(s.f('lt_will_invite', {'u': widget.inviteFriend!.username}), key: const ValueKey('lt_will_invite'), size: 11) : null,
+      bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // बटन बंद हो तो उसके ठीक ऊपर छोटा कारण
+        if (!canPay)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Tag(s.f('lt_will_invite', {'u': widget.inviteFriend!.username}), key: const ValueKey('lt_will_invite'), color: C.gold, bg: C.tint(C.gold, .14), icon: Icons.person_add_rounded),
+            padding: const EdgeInsets.only(bottom: 5),
+            child: Text(s.f('lt_need_short', {'e': entry, 'b': st.coins.balance}),
+                key: const ValueKey('lt_create_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Color(0xFFFFB4B4), height: 1.2)),
           ),
-        SectionBox(
-          title: s.t('lt_pick_mode'),
-          icon: Icons.sports_esports_rounded,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: GameModeCard(
-                key: const ValueKey('lt_mode_qa'),
-                title: s.t('lt_mode_qa'),
-                sub: s.t('s7_lt_mode_qa_s'),
-                icon: Icons.forum_rounded,
-                color: C.notes,
-                selected: mode == LootMode.qa,
-                onTap: () => setState(() => mode = LootMode.qa),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: GameModeCard(
-                key: const ValueKey('lt_mode_fff'),
-                title: s.t('lt_mode_fff'),
-                sub: s.t('s7_lt_mode_fff_s'),
-                icon: Icons.flash_on_rounded,
-                color: C.physical,
-                selected: mode == LootMode.fff,
-                onTap: () => setState(() => mode = LootMode.fff),
-              ),
-            ),
-          ]),
-        ),
-        SectionBox(
-          title: s.t('s7_lt_settings'),
-          icon: Icons.tune_rounded,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LayoutBuilder(builder: (context, box) {
-              final p = DropChoice<int>(
-                key: const ValueKey('lt_size'),
-                label: s.t('lt_pick_size'),
-                value: size,
-                icon: Icons.groups_rounded,
-                items: [for (final v in LootRules.sizes) (v, s.t(v == 2 ? 'lt_1v1' : 'lt_2v2'))],
-                onChanged: (v) => setState(() => size = v),
-              );
-              final sub = DropChoice<String>(
-                key: const ValueKey('lt_subj'),
-                label: s.t('lt_pick_subj'),
-                value: subj,
-                icon: Icons.menu_book_rounded,
-                items: [('mix', s.t('lt_mix')), for (final x in subjects) (x.id, x.name(st.lang))],
-                onChanged: (v) => setState(() => subj = v),
-              );
-              // पूरा नाम दिखे: तंग जगह पर एक के नीचे एक
-              if (box.maxWidth < 380) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [p, const SizedBox(height: 8), sub]);
-              return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: p), const SizedBox(width: 10), Expanded(child: sub)]);
-            }),
-            const SizedBox(height: 10),
-            LayoutBuilder(builder: (context, box) {
-              final e = ValueStepper(
-                key: const ValueKey('lt_entry'),
-                label: s.t('lt_pick_entry'),
-                values: LootRules.entries,
-                value: entry,
-                icon: Icons.toll_rounded,
-                enabled: (v) => st.coins.balance >= v,
-                onChanged: (v) => setState(() => entry = v),
-              );
-              final q = ValueStepper(
-                key: const ValueKey('lt_nq'),
-                label: s.t('lt_pick_nq'),
-                values: counts,
-                value: nq,
-                icon: Icons.help_outline_rounded,
-                onChanged: (v) => setState(() => nq = v),
-              );
-              // 320 dp: एक के नीचे एक (− [मान] + को पूरी जगह)
-              if (box.maxWidth < 320) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [e, const SizedBox(height: 8), q]);
-              return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: e), const SizedBox(width: 10), Expanded(child: q)]);
-            }),
-          ]),
-        ),
-        const SizedBox(height: 10),
-        InfoBox(
-          tone: C.gold,
-          child: Row(children: [
-            const Icon(Icons.savings_rounded, color: C.gold),
-            const SizedBox(width: 8),
-            Expanded(child: Text(s.f('s7_lt_pot_line', {'p': pot, 's': share}), style: ts(14, w: FontWeight.w700, h: 1.3))),
-          ]),
-        ),
+        GameBtn(key: const ValueKey('lt_create_go'), label: s.f('lt_create_go', {'e': entry}), icon: Icons.bolt_rounded, height: 44, loop: canPay, onTap: busy || !canPay ? null : _go),
       ]),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // समीक्षा 08: बटन बंद हो तो उसके ठीक ऊपर छोटा कारण (नीचे तक खिसकाए बिना दिखे)
-            if (!canPay)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(s.f('lt_need_short', {'e': entry, 'b': st.coins.balance}),
-                    key: const ValueKey('lt_create_why'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.muted, h: 1.25)),
-              ),
-            PrimaryBtn(
-              s.f('lt_create_go', {'e': entry}),
-              key: const ValueKey('lt_create_go'),
-              icon: Icons.bolt_rounded,
-              onPressed: busy || !canPay ? null : _go,
+      children: [
+        CommSection(s.t('cx_lt_mode'), color: pal.accent),
+        modeStrip(LootMode.qa, 'lt_mode_qa', s.t('lt_mode_qa'), s.t('s7_lt_mode_qa_s'), Icons.forum_rounded, pal.strips[0]),
+        modeStrip(LootMode.fff, 'lt_mode_fff', s.t('lt_mode_fff'), s.t('s7_lt_mode_fff_s'), Icons.flash_on_rounded, pal.strips[1]),
+        CommSection(s.t('s7_lt_settings'), color: pal.accent),
+        label(s.t('cx_lt_size')),
+        Wrap(key: const ValueKey('lt_size'), spacing: 6, runSpacing: 6, children: [
+          for (final v in LootRules.sizes) CommPick(key: ValueKey('lt_size_$v'), label: s.t(v == 2 ? 'cx_lt_1v1' : 'cx_lt_2v2'), icon: v == 2 ? Icons.person_rounded : Icons.groups_rounded, selected: size == v, onTap: () => setState(() => size = v)),
+        ]),
+        label(s.t('cx_lt_subj')),
+        Wrap(key: const ValueKey('lt_subj'), spacing: 6, runSpacing: 6, children: [
+          CommPick(key: const ValueKey('lt_subj_mix'), label: s.t('lt_mix'), selected: subj == 'mix', color: pal.strips[2], onTap: () => setState(() => subj = 'mix')),
+          for (final x in subjects) CommPick(key: ValueKey('lt_subj_${x.id}'), label: x.name(st.lang), selected: subj == x.id, color: pal.strips[2], onTap: () => setState(() => subj = x.id)),
+        ]),
+        label(s.t('cx_lt_entry')),
+        Wrap(key: const ValueKey('lt_entry'), spacing: 6, runSpacing: 6, children: [
+          for (final v in LootRules.entries)
+            Opacity(
+              opacity: st.coins.balance >= v ? 1 : .4,
+              child: CommPick(key: ValueKey('lt_entry_$v'), label: '$v', icon: Icons.toll_rounded, selected: entry == v, color: G.gold2, onTap: st.coins.balance >= v ? () => setState(() => entry = v) : null),
             ),
+        ]),
+        label(s.t('cx_lt_nq')),
+        Wrap(key: const ValueKey('lt_nq'), spacing: 6, runSpacing: 6, children: [
+          for (final v in counts) CommPick(key: ValueKey('lt_nq_$v'), label: '$v', selected: nq == v, color: pal.strips[4], onTap: () => setState(() => nq = v)),
+        ]),
+        const SizedBox(height: 12),
+        CommCard(
+          color: G.gold2,
+          child: Row(children: [
+            const GoldCoin(size: 22),
+            const SizedBox(width: 9),
+            Expanded(child: Text(s.f('s7_lt_pot_line', {'p': pot, 's': share}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFFFFE9A8), height: 1.25))),
           ]),
         ),
-      ),
+      ],
     );
   }
 }
@@ -433,8 +359,11 @@ class CreateLootScreenState extends State<CreateLootScreen> {
 // ------------------------------------------------------------ कमरा: लॉबी → खेल → नतीजा
 
 class LootRoomScreen extends StatefulWidget {
-  const LootRoomScreen({super.key, required this.rid});
+  const LootRoomScreen({super.key, required this.rid, this.phase});
   final String rid;
+
+  /// screenshot-टेस्ट: पृष्ठभूमि की गति रोकें
+  final double? phase;
   @override
   State<LootRoomScreen> createState() => LootRoomScreenState();
 }
@@ -485,58 +414,82 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         if (did) return;
         if (await _confirmExit() && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(r == null ? s.t('lt_name') : s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')),
-          actions: [if (r != null) Padding(padding: const EdgeInsets.only(right: 14), child: Center(child: _PotChip(pot: r.state == 'live' ? svc.tally.pot : r.pot)))],
-        ),
-        body: r == null
-            ? const Loading()
-            : switch (r.state) {
-                'lobby' => _lobby(r),
-                'done' => _result(r),
-                _ => _game(r),
-              },
-        // v0.3.7: लॉबी के नीचे एक पंक्ति में दो आधे बटन — छोड़ें (लाल) · चालू करें (हरा), दोनों खिलाड़ियों के लिए
-        bottomNavigationBar: r != null && r.state == 'lobby' ? _lobbyBar(r) : null,
-      ),
+      child: switch (r?.state) {
+        null => CommPage(title: s.t('lt_name'), icon: Icons.bolt_rounded, phase: widget.phase, children: const [SizedBox(height: 40), Loading()]),
+        // लॉबी/नतीजा = पूरा पन्ना (PlayerBar → शीर्षक → पॉट); v0.3.7: लॉबी के नीचे छोड़ें (लाल) · चालू करें (हरा)
+        'lobby' || 'done' => CommPage(
+            // शीर्षक "सिक्का लूट" (मोड का नाम "सवाल-जवाब" कम्युनिटी के सवाल-जवाब पन्ने से टकराता था) — मोड नीचे चिप में
+            title: s.t('lt_name'),
+            icon: Icons.bolt_rounded,
+            phase: widget.phase,
+            toolsLeft: _PotChip(pot: r!.pot),
+            bottom: r.state == 'lobby' ? _lobbyBar(r) : null,
+            children: r.state == 'lobby' ? _lobby(r) : _result(r),
+          ),
+        // खेल: केवल पतला HUD (पढ़ाई-क्षेत्र शांत — पृष्ठभूमि स्थिर)
+        _ => Scaffold(
+            backgroundColor: G.bg,
+            body: CommBackdrop(
+              phase: widget.phase ?? .35,
+              child: SafeArea(
+                child: Column(children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
+                    child: Row(children: [
+                      const CommBack(),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text('${s.t('lt_name')} · ${s.t(r!.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')}',
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: Colors.white, height: 1.1)),
+                      ),
+                      _PotChip(pot: svc.tally.pot),
+                    ]),
+                  ),
+                  Expanded(child: _game(r)),
+                ]),
+              ),
+            ),
+          ),
+      },
     );
   }
 
   // ---------------------------------------------------------- लॉबी
   /// v0.3.7 (निदेशक): कोड बड़ा सुनहरी पट्टी पर · "दोस्त को बुलाएँ" सबसे चमकीला मुख्य बटन · "ग्रुप में कोड भेजें" दूसरा ·
   /// बुलाया दोस्त अभी नहीं आया तो "दोस्त को फिर याद दिलाएँ" · आते ही सब तैयार (अलग "मैं तैयार हूँ" नहीं)।
-  Widget _lobby(LootRoom r) {
+  List<Widget> _lobby(LootRoom r) {
     final st = AppScope.of(context);
     final s = st.s;
     final host = svc.isHost;
     final me = svc.mine;
     final waiting = host ? svc.waitingFor : const <String, String>{};
     final block = svc.startBlock;
-    return ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 16), children: [
+    final pal = CommPalette.of();
+    return [
       Container(
         key: const ValueKey('lt_code_box'),
-        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: GfxScope.lite(context) ? null : [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 16, spreadRadius: -4)],
+        height: 64,
+        padding: const EdgeInsets.fromLTRB(18, 4, 10, 4),
+        decoration: ShapeDecoration(
+          shape: const SlantBorder(slant: 14),
+          gradient: const LinearGradient(colors: [G.gold1, G.gold2, G.gold3]),
+          shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.gold2.withValues(alpha: .4), blurRadius: 16, spreadRadius: -4)],
         ),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('lt_room_code'), style: ts(13, w: FontWeight.w800, c: C.onGold)),
+              Text(s.t('lt_room_code'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.onGold, height: 1)),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(r.code, key: const ValueKey('lt_code_big'), style: numStyle(40, color: C.onGold).copyWith(letterSpacing: 6)),
+                child: Text(r.code, key: const ValueKey('lt_code_big'), style: numStyle(34, color: G.onGold).copyWith(letterSpacing: 6, height: 1.1)),
               ),
             ]),
           ),
           IconButton(
             tooltip: s.t('lt_copy'),
             iconSize: 28,
-            icon: const Icon(Icons.copy_rounded, color: C.onGold),
+            icon: const Icon(Icons.copy_rounded, color: G.onGold),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: r.code));
               toast(context, s.t('lt_copied'));
@@ -546,77 +499,63 @@ class LootRoomScreenState extends State<LootRoomScreen> {
       ),
       const SizedBox(height: 8),
       Wrap(spacing: 6, runSpacing: 6, children: [
-        Tag(s.f('lt_coins', {'n': r.entry}), color: C.gold, bg: const Color(0xFF2A2210), icon: Icons.toll_rounded),
-        Tag(s.f('lt_nq', {'n': r.nq}), color: C.text, bg: C.card2),
-        Tag(r.sname, color: C.text, bg: C.card2),
-        Tag(s.t(r.size == 2 ? 'lt_1v1' : 'lt_2v2'), color: C.text, bg: C.card2),
+        CommPick(label: s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa'), icon: r.mode == LootMode.fff ? Icons.flash_on_rounded : Icons.forum_rounded, selected: true, color: pal.strips[r.mode == LootMode.fff ? 1 : 0]),
+        CommPick(label: s.f('lt_coins', {'n': r.entry}), icon: Icons.toll_rounded, selected: true, color: G.gold2),
+        CommPick(label: s.f('lt_nq', {'n': r.nq}), selected: false, color: pal.accent),
+        CommPick(label: r.sname, selected: false, color: pal.accent),
+        CommPick(label: s.t(r.size == 2 ? 'cx_lt_1v1' : 'cx_lt_2v2'), selected: false, color: pal.accent),
       ]),
       const SizedBox(height: 10),
-      if (host)
-        PrimaryBtn(s.t('lt_invite_friend'), key: const ValueKey('lt_invite_friend'), icon: Icons.person_add_alt_1_rounded, color: C.lime, onPressed: _inviteFriend),
-      const SizedBox(height: 4),
-      TonalBtn(s.t('lt_send_group'), key: const ValueKey('lt_send_group'), color: C.gold, icon: Icons.groups_rounded, onPressed: _sendGroup),
+      if (host) ...[
+        GameBtn(key: const ValueKey('lt_invite_friend'), label: s.t('lt_invite_friend'), icon: Icons.person_add_alt_1_rounded, kind: GameBtnKind.accent, color: G.green, height: 42, loop: waiting.isEmpty && r.players.length < r.size, onTap: _inviteFriend),
+        const SizedBox(height: 7),
+      ],
+      GameBtn(key: const ValueKey('lt_send_group'), label: s.t('lt_send_group'), icon: Icons.groups_rounded, kind: GameBtnKind.dark, color: G.gold2, height: 40, onTap: _sendGroup),
       for (final e in waiting.entries)
         Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: TonalBtn(
-            s.f('s7_lt_remind', {'u': e.value}),
+          padding: const EdgeInsets.only(top: 7),
+          child: GameBtn(
             key: ValueKey('lt_remind_${e.key}'),
-            color: C.ol,
+            label: s.f('s7_lt_remind', {'u': e.value}),
             icon: Icons.notifications_active_rounded,
-            onPressed: () async {
+            kind: GameBtnKind.dark,
+            color: pal.accent,
+            height: 40,
+            onTap: () async {
               final err = await svc.remind(e.key, e.value);
               if (mounted) toast(context, s.t(err ?? 's7_lt_reminded'));
             },
           ),
         ),
-      SectionBox(
-        title: s.f('lt_players', {'n': r.players.length, 'm': r.size}),
-        icon: Icons.groups_2_rounded,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (var i = 0; i < r.size; i++) _seat(r, i),
-          if (r.size == 4 && me != null) ...[
-            Row(children: [
-              for (final t in ['A', 'B']) ...[
-                Expanded(
-                  child: Choice(label: s.f('lt_join_team', {'t': t}), selected: me.team == t, pill: true, onTap: me.team == t ? null : () => svc.setTeam(t)),
-                ),
-                if (t == 'A') const SizedBox(width: 8),
-              ],
-            ]),
+      CommSection(s.f('lt_players', {'n': r.players.length, 'm': r.size}), color: pal.accent),
+      for (var i = 0; i < r.size; i++) _seat(r, i),
+      if (r.size == 4 && me != null)
+        Row(children: [
+          for (final t in ['A', 'B']) ...[
+            Expanded(child: CommPick(label: s.f('lt_join_team', {'t': t}), selected: me.team == t, color: _teamColor[t], onTap: me.team == t ? null : () => svc.setTeam(t))),
+            if (t == 'A') const SizedBox(width: 8),
           ],
         ]),
-      ),
-      const SizedBox(height: 10),
-      InfoBox(
-        key: const ValueKey('lt_start_state'),
-        tone: block == null ? C.green : C.yellow,
-        child: Row(children: [
-          Icon(block == null ? Icons.check_circle_rounded : Icons.hourglass_top_rounded, color: block == null ? C.green : C.yellowText),
-          const SizedBox(width: 8),
-          Expanded(child: Text(s.t('s7_lt_start_${block ?? 'ok'}'), style: ts(14, w: FontWeight.w700, h: 1.3))),
-        ]),
-      ),
-      const SizedBox(height: 8),
-      Text(s.t('lt_gone_rule'), style: tiny, textAlign: TextAlign.center),
-    ]);
+      const SizedBox(height: 6),
+      CommHint(s.t('s7_lt_start_${block ?? 'ok'}'), key: const ValueKey('lt_start_state'), icon: block == null ? Icons.check_circle_rounded : Icons.hourglass_top_rounded, color: block == null ? G.green : G.amber),
+      CommHint(s.t('cx_lt_gone'), icon: Icons.wifi_off_rounded, color: G.muted),
+    ];
   }
 
   Widget _lobbyBar(LootRoom r) {
     final s = AppScope.of(context).s;
     final host = svc.isHost;
     return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        decoration: const BoxDecoration(color: Color(0xF50C1018), border: Border(top: BorderSide(color: C.line))),
-        child: Row(children: [
+      top: false,
+      child: Row(children: [
           Expanded(
-            child: ActionBtn(
-              s.t('s7_lt_exit'),
+            child: GameBtn(
               key: const ValueKey('lt_exit'),
-              color: C.red,
+              label: s.t('s7_lt_exit'),
+              kind: GameBtnKind.danger,
               icon: Icons.logout_rounded,
-              onPressed: () async {
+              height: 42,
+              onTap: () async {
                 final ok = await confirm(context, s.t(host ? 'lt_cancel_q' : 'lt_leave_q'), s.f('lt_refund_b', {'e': r.entry}), s.t(host ? 'lt_cancel' : 'lt_leave'));
                 if (!ok) return;
                 final e = host ? await svc.cancel() : await svc.leave();
@@ -631,12 +570,15 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: ActionBtn(
-              s.t('lt_start'),
+            child: GameBtn(
               key: const ValueKey('lt_start'),
-              color: C.green,
+              label: s.t('lt_start'),
+              kind: GameBtnKind.accent,
+              color: G.green,
               icon: Icons.play_arrow_rounded,
-              onPressed: svc.canStart
+              height: 42,
+              loop: svc.canStart,
+              onTap: svc.canStart
                   ? () async {
                       final e = await svc.start();
                       if (e != null && mounted) errorToast(context, s.t(e), detail: svc.lastErrorDetail);
@@ -645,7 +587,6 @@ class LootRoomScreenState extends State<LootRoomScreen> {
             ),
           ),
         ]),
-      ),
     );
   }
 
@@ -655,37 +596,28 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final p = uid == null ? null : svc.players[uid];
     if (p == null) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Box(
-          color: C.card2,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(children: [
-            const Icon(Icons.person_outline_rounded, color: C.faint),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s.t('lt_empty_seat'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.faint))),
-          ]),
+        padding: const EdgeInsets.only(bottom: 7, right: 4),
+        child: CommStrip(
+          key: ValueKey('lt_seat_$i'),
+          color: G.faint,
+          height: 44,
+          lead: const CommHexIcon(Icons.person_outline_rounded, color: G.faint, size: 28),
+          title: s.t('lt_empty_seat'),
         ),
       );
     }
+    final k = _teamColor[p.team] ?? G.cyan;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Box(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        border: p.uid == svc.me ? C.ol : C.line,
-        child: Row(children: [
-          _TeamDot(team: p.team),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('@${p.name}', style: h3, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text([if (p.uid == r.host) s.t('lt_host'), if (r.size == 4) s.f('lt_team', {'t': p.team})].join(' · '), style: tiny),
-            ]),
-          ),
-          Flexible(
-            child: Align(alignment: Alignment.centerRight, child: Tag(s.t(p.ready ? 'lt_is_ready' : 'lt_waiting'), color: p.ready ? C.greenText : C.muted, bg: p.ready ? C.greenBg : C.card2,
-                icon: p.ready ? Icons.check_rounded : Icons.hourglass_empty_rounded)),
-          ),
-        ]),
+      padding: const EdgeInsets.only(bottom: 7, right: 4),
+      child: CommStrip(
+        key: ValueKey('lt_seat_$i'),
+        color: k,
+        height: 48,
+        hot: p.uid == svc.me,
+        lead: HexAvatar(size: 34, ring: k, child: LetterFace(p.name, color: commColorFor(p.name))),
+        title: '@${p.name}',
+        sub: [if (p.uid == r.host) s.t('lt_host'), if (r.size == 4) s.f('lt_team', {'t': p.team})].join(' · '),
+        trailing: CommPick(label: s.t(p.ready ? 'lt_is_ready' : 'lt_waiting'), icon: p.ready ? Icons.check_rounded : Icons.hourglass_empty_rounded, selected: p.ready, color: p.ready ? G.green : G.muted),
       ),
     );
   }
@@ -695,26 +627,31 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final s = st.s;
     final fr = (await st.cloud.friends()).where((f) => f.status == 'ok').toList();
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
+    await showCommSheet<void>(
+      context,
       builder: (c) => SafeArea(
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
-          Text(s.t('lt_invite_friend'), style: h2),
-          const SizedBox(height: 8),
-          if (fr.isEmpty) Text(s.t('lt_no_friends'), style: small),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
+          CommSheetTitle(s.t('lt_invite_friend'), icon: Icons.person_add_alt_1_rounded, color: G.green),
+          if (fr.isEmpty) CommHint(s.t('lt_no_friends'), icon: Icons.info_outline_rounded, color: G.muted),
           for (final f in fr)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person_rounded, color: C.notes),
-              title: Text('@${f.username}'),
-              trailing: TextButton(
-                onPressed: () async {
-                  final e = await svc.invite(f.uid, name: f.username);
-                  if (c.mounted) Navigator.pop(c);
-                  if (mounted) toast(context, s.t(e ?? 'lt_invited'));
-                },
-                child: Text(s.t('lt_invite')),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              child: CommStrip(
+                key: ValueKey('lt_inv_${f.uid}'),
+                color: G.green,
+                height: 46,
+                lead: HexAvatar(size: 32, ring: G.green, child: FriendPhotoOr(uid: f.uid, size: 32, fallback: LetterFace(f.username, color: commColorFor(f.username)))),
+                title: '@${f.username}',
+                trailing: CommChipBtn(
+                  label: s.t('lt_invite'),
+                  color: G.green,
+                  icon: Icons.send_rounded,
+                  onTap: () async {
+                    final e = await svc.invite(f.uid, name: f.username);
+                    if (c.mounted) Navigator.pop(c);
+                    if (mounted) toast(context, s.t(e ?? 'lt_invited'));
+                  },
+                ),
               ),
             ),
         ]),
@@ -728,24 +665,29 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final r = svc.room!;
     final gs = await st.cloud.loadGroups();
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
+    final k = CommPalette.of().strips[2];
+    await showCommSheet<void>(
+      context,
       builder: (c) => SafeArea(
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
-          Text(s.t('lt_send_group'), style: h2),
-          const SizedBox(height: 8),
-          if (gs.isEmpty) Text(s.t('gr_none'), style: small),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
+          CommSheetTitle(s.t('lt_send_group'), icon: Icons.groups_rounded, color: k),
+          if (gs.isEmpty) CommHint(s.t('gr_none'), icon: Icons.info_outline_rounded, color: G.muted),
           for (final g in gs)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.groups_rounded, color: C.ol),
-              title: Text(g.name),
-              onTap: () async {
-                final e = await st.cloud.send(g, s.f('lt_group_msg', {'c': r.code, 'e': r.entry, 'm': s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')}));
-                if (c.mounted) Navigator.pop(c);
-                if (mounted) toast(context, e == null ? s.t('lt_sent') : s.f(e, {'s': st.cloud.secondsToNextMessage()}));
-              },
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              child: CommStrip(
+                key: ValueKey('lt_grp_${g.id}'),
+                color: k,
+                height: 46,
+                lead: CommHexIcon(Icons.groups_rounded, color: k, size: 28),
+                title: g.name,
+                trailing: const Icon(Icons.send_rounded, size: 20, color: Colors.white70),
+                onTap: () async {
+                  final e = await st.cloud.send(g, s.f('lt_group_msg', {'c': r.code, 'e': r.entry, 'm': s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')}));
+                  if (c.mounted) Navigator.pop(c);
+                  if (mounted) toast(context, e == null ? s.t('lt_sent') : s.f(e, {'s': st.cloud.secondsToNextMessage()}));
+                },
+              ),
             ),
         ]),
       ),
@@ -854,11 +796,15 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final left = q != null && !q.revealed ? svc.timeLeft(q) : (v.phase == LootPhase.myTurnAsk ? svc.pickLeft : null);
     return Column(children: [
       Container(
-        color: C.card2,
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        margin: const EdgeInsets.fromLTRB(10, 6, 12, 0),
+        padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
+        decoration: ShapeDecoration(
+          shape: SlantBorder(slant: 10, side: BorderSide(color: CommPalette.of().accent.withValues(alpha: .55))),
+          gradient: const LinearGradient(colors: [Color(0xF0141A3A), Color(0xF00B1022)]),
+        ),
         child: Column(children: [
           Row(children: [
-            Text(s.f('lt_q_of', {'i': idx.clamp(1, r.nq), 'n': r.nq}), style: h3),
+            Text(s.f('lt_q_of', {'i': idx.clamp(1, r.nq), 'n': r.nq}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
             const Spacer(),
             if (left != null) ...[
               Icon(Icons.timer_rounded, size: 18, color: left.inSeconds <= 5 ? C.red : C.muted),
@@ -875,7 +821,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           ]),
         ]),
       ),
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 28), children: [body])),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [body])),
     ]);
   }
 
@@ -883,12 +829,12 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final s = AppScope.of(context).s;
     final mem = [for (final u in r.players) if (svc.players[u]?.team == side) u];
     final mine = svc.myTeam == side;
+    final k = _teamColor[side]!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: _teamBg[side],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: mine ? _teamColor[side]! : C.line),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: ShapeDecoration(
+        shape: ChamferShape(cut: 7, side: BorderSide(color: mine ? k : G.line, width: mine ? 1.5 : 1)),
+        gradient: LinearGradient(colors: [G.deep(k, .4), const Color(0xF00E1226)]),
       ),
       child: Row(children: [
         Expanded(
@@ -904,56 +850,39 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               ]),
           ]),
         ),
-        Text('$coins', style: numStyle(18, color: C.gold)),
+        const GoldCoin(size: 14),
+        const SizedBox(width: 4),
+        Text('$coins', style: numStyle(18, color: G.gold1)),
       ]),
     );
   }
 
-  Widget _note(String k, IconData icon) {
-    final s = AppScope.of(context).s;
-    return Box(
-      color: C.card2,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(children: [
-        Icon(icon, color: C.gold, size: 20),
-        const SizedBox(width: 10),
-        Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.35))),
-      ]),
-    );
-  }
+  Widget _note(String k, IconData icon) => CommHint(AppScope.of(context).s.t(k), icon: icon, color: G.gold2);
 
   Widget _waiting(String k, {required IconData icon}) => Padding(
         padding: const EdgeInsets.only(top: 40),
         child: Column(children: [
-          const SizedBox(width: 36, height: 36, child: CircularProgressIndicator(color: C.gold, strokeWidth: 3)),
-          const SizedBox(height: 16),
-          Text(AppScope.of(context).s.t(k), style: const TextStyle(fontSize: 16, color: C.muted), textAlign: TextAlign.center),
+          CommHexIcon(icon, color: CommPalette.of().accent, size: 52),
+          const SizedBox(height: 12),
+          const SizedBox(width: 120, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Color(0x33FFFFFF))),
+          const SizedBox(height: 12),
+          Text(AppScope.of(context).s.t(k), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted), textAlign: TextAlign.center),
         ]),
       );
 
   Widget _stepLine(LootStep st) {
     final s = AppScope.of(context).s;
     final who = st.uid == null ? '' : (st.uid == svc.me ? s.t('lt_you') : '@${_name(st.uid!)}');
-    final (txt, color, bg, icon) = switch (st.event) {
-      LootEvent.none => (s.t('lt_step_none'), C.muted, C.card2, Icons.timer_off_rounded),
-      LootEvent.correct => (s.f('lt_step_ok', {'u': who, 'n': st.moved, 't': st.toSide!}), C.greenText, C.greenBg, Icons.check_circle_rounded),
+    final (txt, color, icon) = switch (st.event) {
+      LootEvent.none => (s.t('lt_step_none'), G.muted, Icons.timer_off_rounded),
+      LootEvent.correct => (s.f('lt_step_ok', {'u': who, 'n': st.moved, 't': st.toSide!}), G.green, Icons.check_circle_rounded),
       LootEvent.wrong => (
           st.toSide != null ? s.f('lt_step_wrong_fff', {'u': who, 'n': st.moved, 't': st.toSide!}) : s.f(st.moved == 0 ? 'lt_step_wrong_qa0' : 'lt_step_wrong_qa', {'u': who, 'n': st.moved}),
-          C.redText,
-          C.redBg,
+          G.red,
           Icons.cancel_rounded
         ),
     };
-    return Box(
-      color: bg,
-      border: color.withValues(alpha: .4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(width: 10),
-        Expanded(child: Text(txt, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: color, height: 1.35))),
-      ]),
-    );
+    return CommHint(txt, icon: icon, color: color);
   }
 
   Widget _cards() {
@@ -962,115 +891,121 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final lang = st.mcqLangFor(svc.room!.exam);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _note('lt_your_turn', Icons.touch_app_rounded),
+      CommHint(s.t('lt_your_turn_h'), icon: Icons.info_outline_rounded, color: G.muted),
       const SizedBox(height: 4),
-      Text(s.t('lt_your_turn_h'), style: tiny),
-      const SizedBox(height: 10),
       if (svc.cards.isEmpty) const Loading(),
       for (final (i, c) in svc.cards.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Box(
+          child: GestureDetector(
             key: ValueKey('lt_card_$i'),
+            behavior: HitTestBehavior.opaque,
             onTap: () async {
               final e = await svc.sendCard(c);
               if (e != null && mounted) toast(context, s.t(e));
             },
+            child: CommCard(
+            color: CommPalette.of().strips[i % 5],
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Tag(s.f('lt_card_n', {'n': i + 1}), color: C.mcq, bg: C.mcqBg),
+                GoldTag(s.f('lt_card_n', {'n': i + 1}), size: 11),
                 const Spacer(),
-                const Icon(Icons.send_rounded, color: C.mcq, size: 20),
+                CommChipBtn(label: s.t('cx_lt_send_q'), color: CommPalette.of().strips[i % 5], icon: Icons.send_rounded),
               ]),
               const SizedBox(height: 8),
               DefaultTextStyle.merge(style: const TextStyle(fontSize: 15), child: QuestionBody(q: c.q, lang: c.q.showLang(lang))),
               const SizedBox(height: 8),
               Text(
                 s.f('lt_card_ans', {'a': String.fromCharCode(65 + c.q.answer), 't': c.q.options(c.q.showLang(lang))[c.q.answer]}),
-                style: const TextStyle(fontSize: 13.5, color: C.greenText, fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: 13.5, color: Color(0xFF7CF5B0), fontWeight: FontWeight.w700),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ]),
+          ),
           ),
         ),
     ]);
   }
 
   // ---------------------------------------------------------- नतीजा
-  Widget _result(LootRoom r) {
+  List<Widget> _result(LootRoom r) {
     final st = AppScope.of(context);
     final s = st.s;
     final res = svc.result;
-    if (res == null) return const Loading();
+    if (res == null) return const [SizedBox(height: 40), Loading()];
     final lang = st.mcqLangFor(r.exam);
     final cancel = res.why == 'cancel';
     final net = res.net;
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
-      Box(
-        color: net > 0 ? C.greenBg : (net < 0 ? C.redBg : C.card),
-        border: net > 0 ? const Color(0xFF1F3A28) : (net < 0 ? const Color(0xFF3A1F22) : C.line),
-        child: Column(children: [
-          Icon(cancel ? Icons.undo_rounded : (net >= 0 ? Icons.emoji_events_rounded : Icons.trending_down_rounded), color: net > 0 ? C.gold : C.muted, size: 40),
-          const SizedBox(height: 6),
-          Text(s.t(cancel ? 'lt_res_cancel' : (res.why == 'left' ? 'lt_res_left' : 'lt_res_end')), style: h2, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(cancel ? s.f('lt_res_refund', {'e': res.paid}) : s.f('lt_res_net', {'n': _sign(net)}),
-              style: numStyle(26, color: net > 0 ? C.green : (net < 0 ? C.redText : C.text))),
-          const SizedBox(height: 4),
-          Text(s.f('lt_res_line', {'p': res.paid, 'g': res.mine}), style: small),
+    final k = cancel || net == 0 ? CommPalette.of().accent : (net > 0 ? G.green : G.red);
+    return [
+      // नतीजा-पट्टी: जीत = हरी चमक + सुनहरी ट्रॉफ़ी, हार = लाल, बराबर/वापसी = आसमानी
+      CommCard(
+        key: const ValueKey('lt_res_card'),
+        color: k,
+        pad: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Row(children: [
+          CommHexIcon(cancel ? Icons.undo_rounded : (net >= 0 ? Icons.emoji_events_rounded : Icons.trending_down_rounded), color: net > 0 ? G.gold2 : k, size: 50),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t(cancel ? 'lt_res_cancel' : (res.why == 'left' ? 'lt_res_left' : 'lt_res_end')), maxLines: 2, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.15)),
+              Text(cancel ? s.f('lt_res_refund', {'e': res.paid}) : s.f('lt_res_net', {'n': _sign(net)}), style: numStyle(24, color: Color.lerp(k, Colors.white, .2)!)),
+              Text(s.f('lt_res_line', {'p': res.paid, 'g': res.mine}), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2)),
+            ]),
+          ),
         ]),
       ),
-      if (res.why == 'left') Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.t('lt_res_left_b'), style: small)),
-      if (res.mismatch)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Box(
-            color: C.yellowBg,
-            border: const Color(0xFF4A3F12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('lt_mismatch'), style: const TextStyle(color: C.yellowText, fontWeight: FontWeight.w700, height: 1.4)),
-              TextButton(
-                onPressed: () async {
-                  final ok = await st.cloud.report(kind: 'loot', target: r.host, gid: r.id, text: 'pay ${res.pay}');
-                  if (mounted) toast(context, s.t(ok ? 'ch_reported' : (st.cloud.lastError ?? 'cl_offline')));
-                },
-                child: Text(s.t('ch_report')),
-              ),
-            ]),
-          ),
-        ),
-      SectionTitle(s.t('lt_res_players')),
-      for (final u in r.players)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Box(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            border: u == svc.me ? C.ol : C.line,
-            child: Row(children: [
-              _TeamDot(team: svc.players[u]?.team ?? 'A'),
-              const SizedBox(width: 10),
-              Expanded(child: Text(u == svc.me ? s.t('lt_you') : '@${_name(u)}', style: h3, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              Text(s.f('lt_got', {'g': res.pay[u] ?? 0}), style: small),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 54,
-                child: Text(_sign((res.pay[u] ?? 0) - r.entry),
-                    textAlign: TextAlign.right,
-                    style: numStyle(16, color: (res.pay[u] ?? 0) > r.entry ? C.green : ((res.pay[u] ?? 0) < r.entry ? C.redText : C.muted))),
-              ),
-            ]),
-          ),
-        ),
       const SizedBox(height: 6),
-      Text(s.t('lt_res_note'), style: tiny),
+      if (res.why == 'left') CommHint(s.t('lt_res_left_b'), icon: Icons.wifi_off_rounded, color: G.amber),
+      if (res.mismatch)
+        CommCard(
+          color: G.amber,
+          child: Row(children: [
+            Expanded(child: Text(s.t('lt_mismatch'), style: const TextStyle(fontFamily: 'Mukta', color: Color(0xFFFFE08A), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3))),
+            const SizedBox(width: 6),
+            CommChipBtn(
+              label: s.t('ch_report'),
+              color: G.red,
+              icon: Icons.flag_rounded,
+              onTap: () async {
+                final ok = await st.cloud.report(kind: 'loot', target: r.host, gid: r.id, text: 'pay ${res.pay}');
+                if (mounted) toast(context, s.t(ok ? 'ch_reported' : (st.cloud.lastError ?? 'cl_offline')));
+              },
+            ),
+          ]),
+        ),
+      CommSection(s.t('lt_res_players'), color: CommPalette.of().accent),
+      for (final u in r.players)
+        Builder(builder: (context) {
+          final got = res.pay[u] ?? 0;
+          final d = got - r.entry;
+          final c = d > 0 ? G.green : (d < 0 ? G.red : G.muted);
+          final name = u == svc.me ? s.t('lt_you') : '@${_name(u)}';
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 7, right: 4),
+            child: CommStrip(
+              key: ValueKey('lt_res_p_$u'),
+              color: _teamColor[svc.players[u]?.team ?? 'A'] ?? G.cyan,
+              hot: u == svc.me,
+              height: 46,
+              lead: HexAvatar(size: 32, ring: _teamColor[svc.players[u]?.team ?? 'A'], child: LetterFace(_name(u), color: commColorFor(_name(u)))),
+              title: name,
+              sub: s.f('lt_got', {'g': got}),
+              trailing: Text(_sign(d), style: numStyle(17, color: Color.lerp(c, Colors.white, .2)!)),
+            ),
+          );
+        }),
+      CommHint(s.t('lt_res_note'), icon: Icons.info_outline_rounded, color: G.muted),
       if (res.steps.isNotEmpty) ...[
-        SectionTitle(s.t('lt_res_answers')),
+        CommSection(s.t('lt_res_answers'), color: CommPalette.of().accent),
         for (final stp in res.steps)
           if (svc.qs.where((q) => q.i == stp.i).firstOrNull case final q?)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Box(
-                padding: EdgeInsets.zero,
+              child: CommCard(
+                color: switch (stp.event) { LootEvent.correct => G.green, LootEvent.wrong => G.red, LootEvent.none => G.muted },
+                pad: EdgeInsets.zero,
                 child: Theme(
                   data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                   child: ExpansionTile(
@@ -1078,7 +1013,9 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                     initiallyExpanded: stp.i == res.steps.first.i,
                     tilePadding: const EdgeInsets.symmetric(horizontal: 14),
                     childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                    title: Text(s.f('lt_res_q', {'i': stp.i + 1}), style: h3),
+                    iconColor: Colors.white70,
+                    collapsedIconColor: Colors.white70,
+                    title: Text(s.f('lt_res_q', {'i': stp.i + 1}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Colors.white, height: 1.1)),
                     subtitle: Text(
                       switch (stp.event) {
                         LootEvent.none => s.t('lt_step_none'),
@@ -1087,7 +1024,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                             ? s.f('lt_step_wrong_fff', {'u': stp.uid == svc.me ? s.t('lt_you') : '@${_name(stp.uid!)}', 'n': stp.moved, 't': stp.toSide!})
                             : s.f(stp.moved == 0 ? 'lt_step_wrong_qa0' : 'lt_step_wrong_qa', {'u': stp.uid == svc.me ? s.t('lt_you') : '@${_name(stp.uid!)}', 'n': stp.moved}),
                       },
-                      style: small,
+                      style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: G.muted, height: 1.25),
                     ),
                     // उत्तर-कुंजी अभी नहीं खुली (खेल बीच में ख़त्म) — सही उत्तर न दिखाएँ (पहले यहाँ हर ऐसे प्रश्न पर "A" सही दिखता था)
                     children: [QuestionView(q: _question(q, withKey: true), lang: lang, reveal: q.revealed, selected: stp.choice ?? -1)],
@@ -1096,23 +1033,10 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               ),
             ),
       ],
-      const SizedBox(height: 12),
-      PrimaryButton(label: s.t('lt_close'), onPressed: () => Navigator.pop(context)),
-    ]);
+      const SizedBox(height: 10),
+      GameBtn(key: const ValueKey('lt_close'), label: s.t('lt_close'), icon: Icons.check_rounded, height: 42, onTap: () => Navigator.pop(context)),
+    ];
   }
-}
-
-class _TeamDot extends StatelessWidget {
-  const _TeamDot({required this.team});
-  final String team;
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 30,
-        height: 30,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: _teamBg[team], border: Border.all(color: _teamColor[team]!, width: 1.5)),
-        child: Text(team, style: numStyle(14, color: _teamColor[team]!)),
-      );
 }
 
 class _PotChip extends StatelessWidget {
@@ -1121,11 +1045,19 @@ class _PotChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      Text(s.t('lt_pot'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700)),
-      const SizedBox(width: 6),
-      CoinChip(pot),
-    ]);
+    return Container(
+      key: const ValueKey('lt_pot'),
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2.withValues(alpha: .8))), color: const Color(0xCC2A1E06)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(s.t('lt_pot'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Color(0xFFFFE08A), fontWeight: FontWeight.w800)),
+        const SizedBox(width: 6),
+        const GoldCoin(size: 16),
+        const SizedBox(width: 4),
+        Text('$pot', style: numStyle(15, color: G.gold1)),
+      ]),
+    );
   }
 }
 

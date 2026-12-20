@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../integrations.dart';
+import 'ai_teacher_button.dart' show AiTeacherButton;
 import '../screens/inbox.dart' show NotifyBell;
 import '../screens/home.dart' show LangDropChip;
 import 'common.dart';
@@ -36,7 +37,7 @@ enum CommLook {
 }
 
 /// अभी चुना रूप। (टेस्ट/नमूना इसे बदलते हैं; निदेशक का फ़ैसला आने पर एक ही रहेगा।)
-CommLook commLook = CommLook.utsav;
+CommLook commLook = CommLook.neon;
 
 class CommPalette {
   const CommPalette({
@@ -418,9 +419,9 @@ class CommPlayerBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Row(children: [
-                  if (id != null) Flexible(child: Sensitive(child: GoldTag(id, size: 9.5))),
+                  if (id != null) Flexible(flex: 3, child: Sensitive(child: GoldTag(id, size: 9.5))),
                   if (id != null) const SizedBox(width: 5),
-                  Flexible(child: MetalBadge(st.coins.levelNameIn(st.lang), metal: Metal.gold, small: true)),
+                  Flexible(flex: 2, child: MetalBadge(st.coins.levelNameIn(st.lang), metal: Metal.gold, small: true)),
                 ]),
               ]),
             ),
@@ -450,8 +451,11 @@ class CommTitle extends StatelessWidget {
     const shape = SlantBorder(slant: 14);
     final label = Row(mainAxisSize: MainAxisSize.min, children: [
       if (icon != null) ...[Icon(icon, size: 22, color: pal.titleGrad[1]), const SizedBox(width: 7)],
+      // लंबा शीर्षक (जैसे ग्रुप का नाम) "…" से कटे नहीं — पूरा दिखे, ज़रूरत हो तो थोड़ा छोटा
       Flexible(
-        child: ShaderMask(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ShaderMask(
           shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: pal.titleGrad).createShader(r),
           child: Text(text,
               key: const ValueKey('comm_title'),
@@ -460,6 +464,7 @@ class CommTitle extends StatelessWidget {
               style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 24, color: Colors.white, height: 1.05, letterSpacing: .6, shadows: [
                 Shadow(color: pal.accent.withValues(alpha: .7), blurRadius: 14),
               ])),
+          ),
         ),
       ),
     ]);
@@ -500,21 +505,32 @@ class _GlowLine extends StatelessWidget {
 
 /// शीर्षक के नीचे की पंक्ति: बाएँ [left] (जैसे "अभी 17 पढ़ रहे"), दाएँ 🔊 · 🔔 · भाषा — हर पन्ने पर एक जैसी।
 class CommToolsRow extends StatelessWidget {
-  const CommToolsRow({super.key, this.left, this.voiceId});
+  const CommToolsRow({super.key, this.left, this.voiceId, this.voiceIntro = false, this.aiTeacher = false});
   final Widget? left;
   final String? voiceId;
+
+  /// पहली बार पन्ना खुलते ही आवाज़ अपने-आप (VoiceReplayButton.intro)
+  final bool voiceIntro;
+
+  /// मुख्य टैब (निदेशक, 19 दिसं): AI टीचर का चेहरा-बटन भी इसी पंक्ति में
+  final bool aiTeacher;
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 40,
-        child: Row(children: [
-          Expanded(child: Align(alignment: Alignment.centerLeft, child: left ?? const SizedBox.shrink())),
-          if (voiceId != null) VoiceReplayButton(voiceId!, size: 30, minWidth: 34),
-          const NotifyBell(size: 32),
-          const SizedBox(width: 2),
-          const LangDropChip(compact: true),
-        ]),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SizedBox(
+          height: aiTeacher ? 48 : 40,
+          child: Row(children: [
+            // बाएँ का चिप (जैसे "अभी 17 छात्र पढ़ रहे") तंग जगह/अंग्रेज़ी में थोड़ा छोटा हो, overflow नहीं
+            Expanded(child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: left ?? const SizedBox.shrink()))),
+            if (aiTeacher) AiTeacherButton(label: box.maxWidth >= 340, height: 32),
+            if (voiceId != null) VoiceReplayButton(voiceId!, intro: voiceIntro, size: 30, minWidth: 34),
+            const NotifyBell(size: 32),
+            const SizedBox(width: 2),
+            const LangDropChip(compact: true),
+          ]),
+        ),
       );
 }
+
 
 /// ← वापस: तिरछा, छोटा, रंगीन (Material का सादा तीर नहीं)
 class CommBack extends StatelessWidget {
@@ -551,11 +567,12 @@ class CommBack extends StatelessWidget {
 /// कम्युनिटी का अंदर वाला पन्ना: पीछे जीवंत दृश्य · [← | PlayerBar] · शीर्षक · औज़ार-पंक्ति · सामग्री (सूची)।
 /// [bottom] = नीचे टिका पतला मुख्य बटन (जैसे "दोस्त जोड़ें")।
 class CommPage extends StatelessWidget {
-  const CommPage({super.key, required this.title, required this.children, this.icon, this.voiceId, this.toolsLeft, this.bottom, this.phase, this.padding});
+  const CommPage({super.key, required this.title, required this.children, this.icon, this.voiceId, this.voiceIntro = false, this.toolsLeft, this.bottom, this.phase, this.padding});
   final String title;
   final IconData? icon;
   final List<Widget> children;
   final String? voiceId;
+  final bool voiceIntro;
   final Widget? toolsLeft, bottom;
   final double? phase;
   final EdgeInsets? padding;
@@ -571,7 +588,7 @@ class CommPage extends StatelessWidget {
               child: ListView(padding: padding ?? const EdgeInsets.fromLTRB(10, 4, 12, 20), children: [
                 const CommPlayerBar(lead: CommBack()),
                 CommTitle(title, icon: icon),
-                CommToolsRow(left: toolsLeft, voiceId: voiceId),
+                CommToolsRow(left: toolsLeft, voiceId: voiceId, voiceIntro: voiceIntro),
                 ...children,
               ]),
             ),
@@ -639,11 +656,16 @@ class CommSection extends StatelessWidget {
       child: Row(children: [
         Container(width: 4, height: 18, color: k),
         const SizedBox(width: 7),
+        // शीर्षक को पहली जगह (पहले Expanded रेखा आधी चौड़ाई ले लेती थी → "…"); बहुत लंबा हो तो थोड़ा छोटा, कटे नहीं
         Flexible(
-          child: Text(title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Color.lerp(k, Colors.white, .35), height: 1.1, shadows: [Shadow(color: k.withValues(alpha: .5), blurRadius: 8)])),
+          flex: 6,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(title,
+                maxLines: 1,
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Color.lerp(k, Colors.white, .35), height: 1.1, shadows: [Shadow(color: k.withValues(alpha: .5), blurRadius: 8)])),
+          ),
         ),
         if (count != null) ...[
           const SizedBox(width: 7),
@@ -663,8 +685,11 @@ class CommSection extends StatelessWidget {
 
 /// पतला तिरछा कार्य-बटन (पट्टी के अंदर: "साथ पढ़ें", "चैलेंज", "स्वीकारें") — 30dp दिखता, 44 छूने की जगह
 class CommChipBtn extends StatelessWidget {
-  const CommChipBtn({super.key, required this.label, required this.color, this.icon, this.onTap, this.filled = true});
+  const CommChipBtn({super.key, required this.label, required this.color, this.icon, this.onTap, this.filled = true, this.tooltip});
   final String label;
+
+  /// केवल-आइकन चिप (label ख़ाली) के लिए पढ़ने वाला नाम
+  final String? tooltip;
   final Color color;
   final IconData? icon;
   final VoidCallback? onTap;
@@ -682,13 +707,14 @@ class CommChipBtn extends StatelessWidget {
         shadows: filled ? [BoxShadow(color: Color.lerp(color, Colors.black, .5)!, offset: const Offset(0, 2))] : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 4)],
-        Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: fg, height: 1.1)),
+        if (icon != null) Icon(icon, size: 15, color: fg),
+        if (icon != null && label.isNotEmpty) const SizedBox(width: 4),
+        if (label.isNotEmpty) Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: fg, height: 1.1)),
       ]),
     );
     return Semantics(
       button: true,
-      label: label,
+      label: label.isEmpty ? tooltip : label,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -853,4 +879,276 @@ class _GarlandPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GarlandPainter o) => o.lite != lite;
+}
+
+/// कम्युनिटी-कार्ड: पारदर्शी गहरा भराव + रूप/अर्थ के रंग की पतली किनार (कटे कोने) — पीछे का जीवंत दृश्य झलकता रहे
+class CommCard extends StatelessWidget {
+  const CommCard({super.key, required this.child, this.color, this.pad = const EdgeInsets.fromLTRB(10, 8, 10, 8)});
+  final Widget child;
+  final Color? color;
+  final EdgeInsets pad;
+  @override
+  Widget build(BuildContext context) {
+    final k = color ?? CommPalette.of().cardEdge;
+    return Container(
+      padding: pad,
+      decoration: ShapeDecoration(
+        shape: ChamferShape(cut: 10, side: BorderSide(color: k.withValues(alpha: .75), width: 1.2)),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .30).withValues(alpha: .80), const Color(0xB30B0F1E)]),
+        shadows: [BoxShadow(color: k.withValues(alpha: .15), blurRadius: 14)],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// समय की पतली पट्टी (न्योते की उलटी गिनती) — भरी = बचा समय; कम बचे तो रंग लाल की ओर
+class CommTimeBar extends StatelessWidget {
+  const CommTimeBar({super.key, required this.value, this.label});
+  final double value;
+  final String? label;
+  @override
+  Widget build(BuildContext context) {
+    final v = value.clamp(0.0, 1.0);
+    final c = Color.lerp(G.red, G.green, v)!;
+    return Row(children: [
+      Expanded(
+        child: Container(
+          height: 6,
+          decoration: ShapeDecoration(shape: const SlantBorder(slant: 3), color: Colors.white.withValues(alpha: .10)),
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(
+            widthFactor: v,
+            child: Container(decoration: ShapeDecoration(shape: const SlantBorder(slant: 3), color: c, shadows: [BoxShadow(color: c.withValues(alpha: .7), blurRadius: 6)])),
+          ),
+        ),
+      ),
+      if (label != null) ...[const SizedBox(width: 8), Text(label!, style: numStyle(14, color: c))],
+    ]);
+  }
+}
+
+/// कम्युनिटी की हर नीचे वाली शीट एक जैसी: गहरा भराव, ऊपर नियॉन किनार (कटे कोने), पतला तिरछा हैंडल
+Future<T?> showCommSheet<T>(BuildContext context, {required WidgetBuilder builder, bool dismissible = true, bool scroll = true}) {
+  final pal = CommPalette.of();
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: scroll,
+    isDismissible: dismissible,
+    enableDrag: dismissible,
+    backgroundColor: const Color(0xF20B1030),
+    shape: ChamferShape(cut: 16, side: BorderSide(color: pal.accent.withValues(alpha: .8), width: 1.3)),
+    builder: (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Center(
+        child: Container(
+          width: 46,
+          height: 5,
+          margin: const EdgeInsets.only(top: 9, bottom: 10),
+          decoration: ShapeDecoration(shape: const SlantBorder(slant: 3), color: pal.accent.withValues(alpha: .7), shadows: [BoxShadow(color: pal.accent.withValues(alpha: .6), blurRadius: 6)]),
+        ),
+      ),
+      Flexible(child: builder(c)),
+    ]),
+  );
+}
+
+/// शीट का शीर्षक: बीच में, चमकते अक्षर, कम ऊँचा
+class CommSheetTitle extends StatelessWidget {
+  const CommSheetTitle(this.text, {super.key, this.icon, this.color});
+  final String text;
+  final IconData? icon;
+  final Color? color;
+  @override
+  Widget build(BuildContext context) {
+    final pal = CommPalette.of();
+    final k = color ?? pal.accent;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        if (icon != null) ...[Icon(icon, size: 20, color: k), const SizedBox(width: 6)],
+        Flexible(
+          child: ShaderMask(
+            shaderCallback: (r) => LinearGradient(colors: pal.titleGrad).createShader(r),
+            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.1, shadows: [Shadow(color: k.withValues(alpha: .6), blurRadius: 10)])),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// चुनाव-टैग (विषय, गिनती): तिरछा, 34dp; चुना = भरा रंग + ✓
+class CommPick extends StatelessWidget {
+  const CommPick({super.key, required this.label, required this.selected, this.onTap, this.color, this.icon});
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final Color? color;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) {
+    final k = color ?? CommPalette.of().accent;
+    final fg = selected ? const Color(0xFF06101F) : const Color(0xFFDCE2FF);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 7, side: BorderSide(color: selected ? k : k.withValues(alpha: .45), width: 1.2)),
+            gradient: selected ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(k, Colors.white, .25)!, k]) : null,
+            color: selected ? null : const Color(0xCC111633),
+            shadows: selected ? [BoxShadow(color: k.withValues(alpha: .5), blurRadius: 8)] : null,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (selected) ...[Icon(Icons.check_rounded, size: 15, color: fg), const SizedBox(width: 3)] else if (icon != null) ...[Icon(icon, size: 15, color: k), const SizedBox(width: 4)],
+            ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: fg, height: 1.1))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// इनपुट-शीट का एक खाना
+class CommField {
+  const CommField(this.label, {this.prefix, this.maxLength, this.caps = false});
+  final String label;
+  final String? prefix;
+  final int? maxLength;
+  final bool caps;
+}
+
+/// एक-दो खानों वाली शीट (दोस्त जोड़ें, ग्रुप बनाएँ, कोड से जुड़ें, बुलाएँ) — लौटाती है भरे पाठ (रद्द = null)
+Future<List<String>?> showCommInput(BuildContext context, {required String title, IconData? icon, required List<CommField> fields, required String button, IconData? buttonIcon}) =>
+    showCommSheet<List<String>>(context, builder: (c) => _CommInputSheet(title: title, icon: icon, fields: fields, button: button, buttonIcon: buttonIcon));
+
+class _CommInputSheet extends StatefulWidget {
+  const _CommInputSheet({required this.title, this.icon, required this.fields, required this.button, this.buttonIcon});
+  final String title, button;
+  final IconData? icon, buttonIcon;
+  final List<CommField> fields;
+  @override
+  State<_CommInputSheet> createState() => _CommInputSheetState();
+}
+
+class _CommInputSheetState extends State<_CommInputSheet> {
+  late final _c = [for (final _ in widget.fields) TextEditingController()];
+  @override
+  void dispose() {
+    for (final c in _c) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _done() => Navigator.pop(context, [for (final c in _c) c.text]);
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = CommPalette.of();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 14 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        CommSheetTitle(widget.title, icon: widget.icon),
+        for (final (i, f) in widget.fields.indexed) ...[
+          TextField(
+            key: ValueKey('comm_field_$i'),
+            controller: _c[i],
+            autofocus: i == 0,
+            maxLength: f.maxLength,
+            textCapitalization: f.caps ? TextCapitalization.characters : TextCapitalization.none,
+            textInputAction: i == widget.fields.length - 1 ? TextInputAction.done : TextInputAction.next,
+            onSubmitted: i == widget.fields.length - 1 ? (_) => _done() : null,
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
+            decoration: InputDecoration(
+              prefixText: f.prefix,
+              prefixStyle: TextStyle(fontWeight: FontWeight.w800, color: pal.accent, fontSize: 16),
+              labelText: f.label,
+              labelStyle: const TextStyle(color: Color(0xFFA9B2D6)),
+              counterStyle: const TextStyle(color: Color(0xFF7A84A8), fontSize: 11),
+              isDense: true,
+              filled: true,
+              fillColor: const Color(0xFF111633),
+              border: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .35))),
+              enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .35))),
+              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent, width: 1.5)),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        GameBtn(key: const ValueKey('comm_input_ok'), label: widget.button, icon: widget.buttonIcon, height: 42, onTap: _done),
+      ]),
+    );
+  }
+}
+
+/// छोटा तिरछा टैग (22dp) — विषय, "सत्यापित", परीक्षा-नाम; गोल/पिल नहीं
+class CommTag extends StatelessWidget {
+  const CommTag(this.text, {super.key, required this.color, this.icon, this.solid = false});
+  final String text;
+  final Color color;
+  final IconData? icon;
+  final bool solid;
+  @override
+  Widget build(BuildContext context) {
+    final fg = solid ? const Color(0xFF06101F) : Color.lerp(color, Colors.white, .35)!;
+    return Container(
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: ShapeDecoration(
+        shape: SlantBorder(slant: 5, side: solid ? BorderSide.none : BorderSide(color: color.withValues(alpha: .7))),
+        color: solid ? color : color.withValues(alpha: .16),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 3)],
+        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11.5, color: fg, height: 1.1))),
+      ]),
+    );
+  }
+}
+
+/// गहरा, तिरछे किनारे वाला लिखने का डिब्बा (कम्युनिटी के सब पन्नों में एक जैसा)
+InputDecoration commInputDeco(String hint, {Color? color, String? counter}) {
+  final k = color ?? CommPalette.of().accent;
+  OutlineInputBorder b(Color c, [double w = 1.2]) => OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: c, width: w));
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(fontFamily: 'Mukta', color: Color(0xFF7A84A8), fontSize: 14),
+    counterText: counter,
+    counterStyle: const TextStyle(color: Color(0xFF7A84A8), fontSize: 11),
+    isDense: true,
+    filled: true,
+    fillColor: const Color(0xE6101532),
+    contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    border: b(k.withValues(alpha: .45)),
+    enabledBorder: b(k.withValues(alpha: .45)),
+    focusedBorder: b(k, 1.6),
+  );
+}
+
+/// लाल चेतावनी-पट्टी (ब्लॉक/रिपोर्ट): तेज़ लाल किनार + चमक, सफ़ेद मोटे अक्षर
+class CommRedWarning extends StatelessWidget {
+  const CommRedWarning(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+        decoration: ShapeDecoration(
+          shape: SlantBorder(slant: 8, side: BorderSide(color: G.red.withValues(alpha: .9), width: 1.3)),
+          gradient: LinearGradient(colors: [G.deep(G.red, .55), const Color(0xF0200A10)]),
+          shadows: [BoxShadow(color: G.red.withValues(alpha: .35), blurRadius: 10)],
+        ),
+        child: Row(children: [
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFB4B4), size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Colors.white, height: 1.25))),
+        ]),
+      );
 }

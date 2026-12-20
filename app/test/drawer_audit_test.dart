@@ -232,7 +232,9 @@ void main() {
           final bell = find.byKey(const ValueKey('notify_bell')).hitTestable();
           final chip = find.byKey(const ValueKey('lang_chip')).hitTestable();
           // सब एक ही पंक्ति में, बीच में (ऊर्ध्व केंद्र लगभग बराबर)
-          final cy = t.getCenter(menu).dy;
+          // साथी (3) — नियॉन स्क्वॉड (निदेशक, 20 दिसं): मेनू PlayerBar में; 🔊/🔔/भाषा की पंक्ति शीर्षक के नीचे
+          final cy = i == 3 ? t.getCenter(bell).dy : t.getCenter(menu).dy;
+          if (i == 3) expect(cy, greaterThan(t.getRect(menu).bottom), reason: 'tab 3: औज़ार-पंक्ति PlayerBar के नीचे');
           expect((t.getCenter(bell).dy - cy).abs(), lessThan(3), reason: 'tab $i bell');
           expect((t.getCenter(chip).dy - cy).abs(), lessThan(3), reason: 'tab $i chip');
           expect(t.getRect(chip).right, lessThanOrEqualTo(w), reason: 'tab $i');

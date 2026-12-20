@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../core/flavor.dart';
 
 import '../cloud/cloud_service.dart';
 import '../cloud/live_service.dart';
 import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import '../widgets/community_ui.dart';
-import '../widgets/gfx/game.dart' show G, MenuGlowButton, ChamferShape;
+import '../widgets/gfx/game.dart' show G, MenuGlowButton;
 import '../widgets/photo_avatar.dart';
 import 'challenges.dart';
 import 'cloud_ui.dart';
@@ -55,7 +58,7 @@ class CommunityTab extends StatelessWidget {
       child: ListView(padding: const EdgeInsets.fromLTRB(10, 4, 12, 24), children: [
         CommPlayerBar(lead: MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context))),
         CommTitle(s.t('cx_title'), icon: Icons.diversity_3_rounded),
-        const CommToolsRow(left: StudyingNowChip(), voiceId: 'community'),
+        const CommToolsRow(left: StudyingNowChip(), voiceId: 'community', aiTeacher: true),
         if (!signed) ...[const AccountCard(), const SizedBox(height: 10)] else ...[CommSquad(initial: squad), const SizedBox(height: 8)],
         const LeaderboardCard(compact: true),
         const SizedBox(height: 10),
@@ -68,6 +71,20 @@ class CommunityTab extends StatelessWidget {
         tile(const ValueKey('cm_groups'), Icons.groups_rounded, pal.strips[2], 'cx_groups', () => Navigator.push(context, page(const GroupsScreen()))),
         tile(const ValueKey('cm_loot'), Icons.bolt_rounded, pal.strips[3], 'cx_loot', () => openCoinLoot(context)),
         tile(const ValueKey('cm_qa'), Icons.question_answer_rounded, pal.strips[4], 'cx_qa', () => openQa(context)),
+        // नया (निदेशक-हाँ, 20 दिसं): दोस्त को ALFA में बुलाओ — फ़ोन की share sheet (WhatsApp आदि) पर बुलावा + अपना ID
+        Padding(
+          padding: const EdgeInsets.only(top: 4, right: 4),
+          child: CommStrip(
+            key: const ValueKey('cm_invite'),
+            color: pal.accent2,
+            height: 46,
+            hot: true,
+            lead: CommHexIcon(Icons.share_rounded, color: pal.accent2, size: 30),
+            title: s.t('cx_invite'),
+            trailing: commGo(pal.accent2),
+            onTap: () => inviteToAlfa(context),
+          ),
+        ),
       ]),
     );
   }
@@ -120,7 +137,7 @@ class _CommSquadState extends State<CommSquad> {
             ]),
           ),
         );
-        return GameCardLite(
+        return CommCard(
           key: const ValueKey('cx_squad'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (commLook == CommLook.utsav) const Padding(padding: EdgeInsets.only(bottom: 4), child: CommGarland()),
@@ -184,26 +201,6 @@ class _CommSquadState extends State<CommSquad> {
   }
 }
 
-/// कम्युनिटी-कार्ड: पारदर्शी गहरा भराव + रूप के रंग की पतली किनार (कटे कोने) — पीछे का जीवंत दृश्य झलकता रहे
-class GameCardLite extends StatelessWidget {
-  const GameCardLite({super.key, required this.child, this.color});
-  final Widget child;
-  final Color? color;
-  @override
-  Widget build(BuildContext context) {
-    final k = color ?? CommPalette.of().cardEdge;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
-      decoration: ShapeDecoration(
-        shape: ChamferShape(cut: 10, side: BorderSide(color: k.withValues(alpha: .75), width: 1.2)),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .30).withValues(alpha: .80), const Color(0xB30B0F1E)]),
-        shadows: [BoxShadow(color: k.withValues(alpha: .15), blurRadius: 14)],
-      ),
-      child: child,
-    );
-  }
-}
-
 /// पहला नाम ("आरव कुमार" → "आरव")
 String firstName(String n) {
   final p = n.trim().split(RegExp(r'\s+'));
@@ -230,4 +227,20 @@ class _LinkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinkPainter o) => o.n != n || o.color != color;
+}
+
+/// बुलावे का लिंक: Play-संस्करण → Play Store; direct/सिपाही → ALFA की वेबसाइट (APK वहीं/WhatsApp से)
+String alfaInviteLink() => Flavor.isDirect ? 'https://www.alfaacademy.in' : 'https://play.google.com/store/apps/details?id=${Flavor.packageId}';
+
+/// दोस्त को ALFA (OPrep) में बुलाओ — बुलावे का पाठ + अपना ID, फ़ोन की share sheet से
+Future<void> inviteToAlfa(BuildContext context) async {
+  final st = AppScope.read(context);
+  final s = st.s;
+  final u = st.cloud.signedIn ? st.cloud.username : null;
+  final text = s.f(u == null ? 'cx_invite_msg0' : 'cx_invite_msg', {'u': u ?? '', 'l': alfaInviteLink()});
+  try {
+    await SharePlus.instance.share(ShareParams(text: text));
+  } catch (_) {
+    if (context.mounted) toast(context, s.t('cx_invite_fail'));
+  }
 }

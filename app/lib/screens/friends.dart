@@ -98,13 +98,8 @@ class FriendsScreenState extends State<FriendsScreen> {
   Future<void> _add() async {
     final st = AppScope.read(context);
     final s = st.s;
-    final name = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF0E1226),
-      shape: const ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.2)),
-      builder: (c) => const AddFriendSheet(),
-    );
+    final r = await showCommInput(context, title: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, fields: [CommField(s.t('un_label'), prefix: '@ ')], button: s.t('fr_send'), buttonIcon: Icons.send_rounded);
+    final name = r?.first;
     if (name == null || name.trim().isEmpty) return;
     final e = await st.cloud.requestFriend(name);
     if (mounted) toast(context, s.t(e ?? 'fr_sent'));
@@ -164,65 +159,15 @@ class FriendsScreenState extends State<FriendsScreen> {
                 lead: HexAvatar(size: 28, glow: false, child: MyPhotoOr(size: 60, fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 60))),
                 title: s.t('cx_my_photo'),
                 trailing: const StripGo(color: G.violet),
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  backgroundColor: const Color(0xFF0E1226),
-                  shape: const ChamferShape(cut: 14, side: BorderSide(color: G.violet, width: 1.2)),
-                  builder: (c) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 16, 14, 14), child: MyPhotoBox(fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 48)))),
+                onTap: () => showCommSheet<void>(
+                  context,
+                  builder: (c) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 14), child: MyPhotoBox(fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 48)))),
                 ),
               ),
             ),
           ],
         );
       },
-    );
-  }
-}
-
-/// "दोस्त जोड़ें" शीट: एक खाना (@यूज़रनेम) + सुनहरा "अनुरोध भेजें" — लौटाता है लिखा नाम
-class AddFriendSheet extends StatefulWidget {
-  const AddFriendSheet({super.key});
-  @override
-  State<AddFriendSheet> createState() => _AddFriendSheetState();
-}
-
-class _AddFriendSheetState extends State<AddFriendSheet> {
-  final _u = TextEditingController();
-  @override
-  void dispose() {
-    _u.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 14 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(child: GameTitle(s.t('cx_fr_add'), size: 20)),
-        const SizedBox(height: 10),
-        TextField(
-          key: const ValueKey('fr_add_field'),
-          controller: _u,
-          autofocus: true,
-          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
-          decoration: InputDecoration(
-            prefixText: '@ ',
-            prefixStyle: const TextStyle(fontWeight: FontWeight.w800, color: G.gold2, fontSize: 16),
-            hintText: s.t('un_label'),
-            isDense: true,
-            filled: true,
-            fillColor: const Color(0xFF151A33),
-            border: const OutlineInputBorder(borderSide: BorderSide(color: G.line)),
-            enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: G.line)),
-            focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: G.gold2, width: 1.4)),
-          ),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        const SizedBox(height: 10),
-        GameBtn(key: const ValueKey('fr_send'), label: s.t('fr_send'), icon: Icons.send_rounded, height: 42, onTap: () => Navigator.pop(context, _u.text)),
-      ]),
     );
   }
 }
@@ -330,12 +275,7 @@ Future<void> startTogetherFlow(BuildContext context, FriendRow f) async {
   }
   final m = await st.repo.manifest(exam);
   if (!context.mounted) return;
-  final pick = await showModalBottomSheet<StudyPick>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (c) => TogetherTopicSheet(exam: exam, m: m, friend: f),
-  );
+  final pick = await showCommSheet<StudyPick>(context, builder: (c) => TogetherTopicSheet(exam: exam, m: m, friend: f));
   if (pick == null || !context.mounted) return;
   final topic = pick.topic?.name(st.lang) ?? pick.chapter?.name(st.lang) ?? pick.subject.name(st.lang);
   final topicId = pick.topic?.id ?? pick.chapter?.id ?? pick.subject.id;
@@ -394,18 +334,17 @@ class _TogetherTopicSheetState extends State<TogetherTopicSheet> {
     final pick = sel.resolve(widget.m);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(s.f('tg_pick_t', {'u': widget.friend.username}), style: h2),
-          const SizedBox(height: 4),
-          Text(s.t('tg_pick_s'), style: small),
-          const SizedBox(height: 12),
+          CommSheetTitle(s.f('tg_pick_t', {'u': widget.friend.username}), icon: Icons.menu_book_rounded, color: G.green),
+          CommHint(s.t('tg_pick_s'), icon: Icons.sync_rounded, color: G.green),
+          const SizedBox(height: 6),
           StudyPicker(exam: widget.exam, m: widget.m, sel: sel, pick: pick, onChanged: (v) {
             setState(() => sel = v);
             st.setStudyFinder(widget.exam, v.toJson());
           }),
-          const SizedBox(height: 14),
-          PrimaryBtn(s.t('tg_send'), key: const ValueKey('tg_send'), icon: Icons.send_rounded, onPressed: () => Navigator.pop(context, pick)),
+          const SizedBox(height: 12),
+          GameBtn(key: const ValueKey('tg_send'), label: s.t('tg_send'), icon: Icons.send_rounded, kind: GameBtnKind.accent, color: G.green, height: 42, loop: true, onTap: () => Navigator.pop(context, pick)),
         ]),
       ),
     );
@@ -430,25 +369,25 @@ class TogetherInviteBanner extends StatelessWidget {
         final s = st.s;
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Glass(
+          child: CommCard(
             key: const ValueKey('tg_invite_banner'),
-            accent: C.lime,
-            glow: true,
+            color: G.green,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                const Icon(Icons.group_rounded, color: C.lime),
+                HexAvatar(size: 36, ring: G.green, online: true, child: LetterFace(i.name, color: commColorFor(i.name))),
                 const SizedBox(width: 10),
-                Expanded(child: Text(s.f('tg_inv_title', {'u': i.name}), style: ts(16, w: FontWeight.w800, h: 1.3))),
-              ]),
-              const SizedBox(height: 4),
-              Text(s.f('tg_inv_body', {'t': i.topic}), style: small),
-              const SizedBox(height: 10),
-              Row(children: [
                 Expanded(
-                  child: PrimaryBtn(s.t('tg_join'), key: const ValueKey('tg_join'), icon: Icons.play_arrow_rounded, onPressed: () => acceptTogether(context, i)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(s.f('tg_inv_title', {'u': i.name}), maxLines: 2, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.2)),
+                    Text(s.f('tg_inv_body', {'t': i.topic}), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: G.muted, height: 1.25)),
+                  ]),
                 ),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: GameBtn(key: const ValueKey('tg_join'), label: s.t('tg_join'), icon: Icons.play_arrow_rounded, kind: GameBtnKind.accent, color: G.green, height: 40, pulse: true, onTap: () => acceptTogether(context, i))),
                 const SizedBox(width: 8),
-                TonalBtn(s.t('tg_later'), color: C.muted, expand: false, onPressed: () => tg.decline(i)),
+                SizedBox(width: 110, child: GameBtn(key: const ValueKey('tg_later'), label: s.t('tg_later'), kind: GameBtnKind.dark, color: G.muted, height: 40, onTap: () => tg.decline(i))),
               ]),
             ]),
           ),
