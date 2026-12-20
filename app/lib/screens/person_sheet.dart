@@ -368,7 +368,7 @@ class _TopRow extends StatelessWidget {
         const SizedBox(width: 6),
         Semantics(
           button: true,
-          label: s.t('back'),
+          label: MaterialLocalizations.of(context).backButtonTooltip,
           child: GestureDetector(
             key: const ValueKey('ps_back'),
             behavior: HitTestBehavior.opaque,
