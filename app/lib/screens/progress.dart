@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show MusicStyle, ProgressHue;
 import 'package:oprep_avatar/oprep_avatar.dart' show kLevelTable, LevelSystem;
+import 'package:oprep_style/oprep_style.dart' show G;
 
 import '../cloud/sync_logic.dart' show boardWeekly, weekKeyIST;
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../engine/progress.dart' show TestRecord;
 import 'package:oprep_physical/oprep_physical.dart' show PetEngine;
 
 import '../core/l10n.dart';
@@ -14,20 +17,24 @@ import '../core/study_time.dart';
 import '../integrations.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart' show AppScope, page, fmtHM, GfxScope;
-import '../widgets/gfx/game.dart' show GameStrip, StripGo, G, GameBtn, GameBtnKind;
+import '../widgets/gfx/game.dart' show GameStrip, StripGo, GameBtn, GameBtnKind;
+import '../widgets/player/player.dart' show PlayerBadgeData;
 import '../widgets/today/today_tasks.dart' show TodayTask, buildTodayTasks;
 import '../widgets/fx/fx.dart';
 import '../widgets/fx/reveal.dart';
 import '../widgets/progress/achievements.dart';
 import '../widgets/progress/badges.dart';
 import '../widgets/progress/compact.dart';
+import '../widgets/progress/sheet.dart';
 import '../widgets/progress/fill_bar.dart';
 import '../widgets/progress/hero.dart';
 import '../widgets/progress/sections.dart';
 import '../widgets/progress/stats.dart';
 import '../widgets/progress/study_chart.dart';
+import 'arcade.dart' show appGameMusic;
 import 'coins_hub.dart';
 import 'launchers.dart';
+import 'onboarding.dart' show ProfileEditScreen;
 import 'papers.dart';
 import 'qfilter_sheet.dart';
 import 'shell.dart';
@@ -35,8 +42,10 @@ import 'subject.dart';
 import 'test_runner.dart' show startTest;
 import 'topic.dart';
 
-/// मेरी प्रगति / My Progress (शब्द-सूची REPORT §9): "पढ़ाई भी गेम जितनी मज़ेदार"।
-/// ऊपर लेवल/XP हीरो; फिर आज/हफ़्ता, पढ़ाई-ग्राफ़, विषय-वार तैयारी, मॉक रुझान, PET, बिल्ले, कमज़ोर टॉपिक।
+/// प्रोग्रेस रिपोर्ट (निदेशक, दूसरा फ़ीडबैक भाग 2: पूरा "गेमिंग मोड" — प्लेयर-स्टैट्स / कैरेक्टर-शीट)।
+/// ऊपर का PlayerBar/PageTitle/ToolsRow शेल का है; यहाँ: (सुझाव-पट्टी) → छात्र-कार्ड (साझा PlayerBadge large, XP, आग)
+/// → ढहने वाले खंड (साइड पैनल जैसे): आज/इस हफ़्ते (खुला, 3D पट्टियों की टेबल) · स्टडी टाइम · विषय-प्रोग्रेस · मॉक · PET ·
+/// कमज़ोर टॉपिक (लाल) — बाक़ी सब बंद। खुलते ही क्रमवार उभरना + गिनती चढ़ती; पीछे aurora लूप; हल्का संगीत (🎵 से बंद)।
 /// हर आँकड़ा असली (इसी फ़ोन का डेटा) — कोई नक़ली संख्या नहीं; डेटा न हो तो प्रोत्साहन वाली ख़ाली अवस्था।
 /// हलचल: टैब खुलते ही पट्टियाँ 0 से भरती हैं (एक बार), सूचनाएँ ज़्यादा-से-ज़्यादा 2 प्रति visit।
 class ProgressTab extends StatefulWidget {
@@ -52,6 +61,13 @@ class ProgressTab extends StatefulWidget {
 
   /// दौर 7 (निदेशक): सुझाव अब popup नहीं — पन्ने के ऊपर एक छोटी तिरछी पट्टी · false = पट्टी नहीं (टेस्ट)
   static bool tipsEnabled = true;
+
+  /// हल्के संगीत की पसंद (छात्र का 🎵 बटन) — store की key; सेटिंग "खेल का संगीत"/फ़ोन silent अलग से माने जाते हैं
+  static const musicKey = 'oprep_pg_music_v1';
+
+  /// test/proof: सब खंड शुरू से खुले (पूरे पन्ने की तस्वीर); ऐप में false = केवल "आज/इस हफ़्ते" खुला
+  @visibleForTesting
+  static bool debugOpenAll = false;
 
   /// test: आख़िरी बार किस खाने को छूकर कौन-सा रास्ता खुला (tile_today → 'study' …)
   @visibleForTesting
@@ -69,6 +85,17 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   bool _loadedPrefs = false;
   int _chartMode = 0; // 0 = 7 दिन, 1 = हफ़्ते
   bool _showAllSubjects = false;
+
+  /// कौन-से खंड खुले — केवल "आज/इस हफ़्ते" शुरू में खुला (याद नहीं रखा जाता)
+  final Map<String, bool> _open = {};
+
+  /// हल्का संगीत: छात्र की पसंद, और क्या इसी पन्ने ने चलाया
+  bool _musicOn = true;
+  bool _musicStarted = false;
+
+  /// test: संगीत इस पन्ने ने चलाया हुआ है?
+  @visibleForTesting
+  bool get musicStarted => _musicStarted;
   final GlobalKey _chartKey = GlobalKey();
   BadgeBook? _book;
 
@@ -95,6 +122,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     if (!_loadedPrefs) {
       _loadedPrefs = true;
       _book = BadgeBook(st.store)..load();
+      _musicOn = st.store.read(ProgressTab.musicKey)?['on'] != false;
     }
     _reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _appLite = context.dependOnInheritedWidgetOfExactType<GfxScope>()?.liteMode ?? false;
@@ -109,6 +137,31 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     } else if (vis) {
       _syncClock();
     }
+    // संगीत: पन्ना दिखे और उसके ऊपर कोई दूसरा पन्ना न हो (ModalRoute.isCurrent) — वरना बंद
+    final top = ModalRoute.of(context)?.isCurrent ?? true;
+    (vis && top) ? _startMusic() : _stopMusic();
+  }
+
+  // ------------------------------------------------------------ हल्का संगीत (मौजूदा GameMusic, शांत "focus" शैली)
+  void _startMusic() {
+    if (!_musicOn || _musicStarted) return;
+    _musicStarted = true;
+    unawaited(appGameMusic(AppScope.read(context)).start(MusicStyle.focus));
+  }
+
+  void _stopMusic() {
+    if (!_musicStarted) return;
+    _musicStarted = false;
+    final m = appGameMusic(AppScope.read(context));
+    // किसी दूसरे पन्ने ने अपना संगीत शुरू कर दिया हो तो उसे न रोकें
+    if (m.style == MusicStyle.focus) m.stop();
+  }
+
+  void _toggleMusic() {
+    final st = AppScope.read(context);
+    setState(() => _musicOn = !_musicOn);
+    st.store.write(ProgressTab.musicKey, {'on': _musicOn});
+    _musicOn ? _startMusic() : _stopMusic();
   }
 
   void _syncClock() {
@@ -141,19 +194,20 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
 
   Widget _tipStrip(AppState st, TodayTask tip) => Padding(
         key: const ValueKey('pg_tip'),
-        padding: const EdgeInsets.only(top: 6, right: 6),
+        padding: const EdgeInsets.only(top: 2, right: 6),
+        // दौर 2 (निदेशक): "Fix Mistakes" पट्टी थोड़ी छोटी — 40 dp, केवल शीर्षक (निर्देश अगले पन्ने पर)
         child: GameStrip(
           color: tip.color,
-          height: 48,
-          lead: Icon(tip.icon, color: tip.color, size: 22),
+          height: 40,
+          lead: Icon(tip.icon, color: tip.color, size: 20),
           title: tip.title,
-          sub: tip.sub,
           trailing: const StripGo(color: G.gold2),
           onTap: tip.onTap,
         ),
       );
 
   void _leave() {
+    _stopMusic();
     _reveal.pause();
     _clock.stop();
     for (final t in _timers) {
@@ -162,6 +216,12 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     _timers.clear();
     _queue.clear();
     if (_toast != null) setState(() => _toast = null);
+  }
+
+  @override
+  void deactivate() {
+    _stopMusic();
+    super.deactivate();
   }
 
   @override
@@ -254,8 +314,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       clock: _clock,
       child: RevealScope(
         controller: _reveal,
+        // पूरे पन्ने के पीछे धीमा लूप-प्रभाव: aurora + तैरते रोशनी-कण (still/lite में स्थिर)
         child: Aurora(
           colors: Hues.progress,
+          particles: true,
           child: Stack(children: [
             NotificationListener<ScrollNotification>(
               onNotification: (n) {
@@ -265,16 +327,16 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
               child: KeyedSubtree(
                 key: _reveal.viewportKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
-                  children: _sections(context, st),
+                  // शेल का PlayerBar/PageTitle/ToolsRow ऊपर है — यहाँ ऊपर ज़्यादा जगह नहीं
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
+                  children: [for (final (i, w) in _sections(context, st).indexed) PgIntro(index: i, child: w)],
                 ),
               ),
             ),
             Positioned(
               left: 12,
               right: 12,
-              // दौर 9: सिर (☰ मेनू, शीर्षक, घंटी, भाषा — 48 dp + 10 ऊपर) के नीचे, उसे कभी न ढके
-              top: 64,
+              top: 6,
               child: _ToastSlot(
                 fact: _toast,
                 text: _toast == null ? '' : _factText(st, _toast!),
@@ -288,98 +350,159 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     );
     // डेटा बदला (जैसे सिक्के) — दिखने वाले हिस्सों की फिर जाँच
     _reveal.scheduleCheck();
-    return Semantics(label: s.t('tab_progress'), container: true, child: fx);
+    return Semantics(label: s.t('plb_t_progress'), container: true, child: fx);
   }
+
+  bool _isOpen(String id) => _open[id] ?? (id == 'today' || ProgressTab.debugOpenAll);
+  void _toggle(String id) => setState(() => _open[id] = !_isOpen(id));
 
   List<Widget> _sections(BuildContext context, AppState st) {
     final s = st.s;
-    final input = AchInput.fromApp(st);
-    final badges = evaluateBadges(input, dates: _book?.dates ?? const {});
-    final earnedN = badges.where((b) => b.earned).length;
     final prog = LevelSystem.progress(st.coins.rankEarned);
     final lv = kLevelTable[st.coins.levelIndex];
     final board = st.cloud.cachedBoard(boardWeekly(st.exam, weekKeyIST(st.now)));
     final hero = HeroData(
-      name: st.profile.name.isEmpty ? s.t('tab_progress') : st.profile.name,
-      levelName: lv.name(st.lang),
       levelColor: lv.color,
-      levelColorDark: lv.colorDark,
       fraction: prog.fraction,
       coinsToNext: prog.isMax ? null : prog.coinsToNext,
       nextLevelName: prog.nextInfo?.name(st.lang),
-      earned: st.coins.rankEarned,
       wallet: st.coins.balance,
       streak: st.streak,
-      badgesEarned: earnedN,
-      badgesTotal: badges.length,
       rank: board?.myRank,
-      next: null,
       levelUpPlay: _levelUpPlay,
     );
     final m = st.repo.manifestIfLoaded(st.exam);
     final tip = _tip(context, st);
+    final exam = st.exam;
+    final t = st.tracker;
+    final mocks = _mockList(st);
+    final open = st.progress.openMistakes(exam).length;
+    final weakN = st.progress.weakTopics(exam: exam).length;
     return [
-      _header(context, st),
       if (tip != null) _tipStrip(st, tip),
-      const SizedBox(height: 8),
-      HeroCard(
-        d: hero,
-        s: s,
-        avatar: Integrations.avatar(level: st.coins.levelIndex, size: 52, equipped: st.coins.equippedSet, animate: !_reduce && !lite),
-        onCoins: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
-        onRank: () => _go('rank', () => HomeShell.goTab(context, 5)), // लीडरबोर्ड टैब
-        onStreak: () => _go('room', () => HomeShell.goTab(context, 2)), // स्ट्रीक = रोज़ की पढ़ाई (स्टडी रूम)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: HeroCard(
+          d: hero,
+          s: s,
+          badge: PlayerBadgeData.me(st),
+          music: MusicToggle(key: const ValueKey('pg_music'), on: _musicOn, label: s.t('pgr_music'), onTap: _toggleMusic),
+          onProfile: () => _go('profile', () => Navigator.push(context, page(const ProfileEditScreen()))),
+          onCoins: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
+          onRank: () => _go('rank', () => HomeShell.goTab(context, 5)), // लीडरबोर्ड टैब
+          onStreak: () => _go('room', () => HomeShell.goTab(context, 2)), // स्ट्रीक = रोज़ की पढ़ाई (स्टडी रूम)
+        ),
       ),
-      _GridHead(s.t('pg_h_today')),
-      _todayTiles(context, st),
-      GoldHeading(
-        s.t('study_time'),
+      PgSection(
+        id: 'today',
+        icon: Icons.bolt_rounded,
+        title: s.t('pg_h_today'),
+        color: PX.violet,
+        open: _isOpen('today'),
+        onToggle: () => _toggle('today'),
+        summary: fmtHM(st, t.todaySeconds),
+        child: _todayTiles(context, st),
+      ),
+      PgSection(
         key: _chartKey,
+        id: 'study',
         icon: Icons.bar_chart_rounded,
-        offset: 1.2,
-        size: 16,
-        top: 14,
-        trailing: SegToggle(labels: [s.t('pg_7days'), s.t('pg_weeks')], index: _chartMode, onChanged: (i) => setState(() => _chartMode = i)),
+        title: s.t('pgr_s_study'),
+        color: PX.blue,
+        open: _isOpen('study'),
+        onToggle: () => _toggle('study'),
+        summary: fmtHM(st, t.weekSeconds),
+        child: _studyChart(st),
       ),
-      _studyChart(st),
-      GoldHeading(s.t('pg_h_subjects'), icon: Icons.auto_graph_rounded, offset: 2.4, size: 16, top: 14),
-      m != null
-          ? _subjects(context, st, m)
-          : FutureBuilder<Manifest>(
-              future: st.examAvailable(st.exam) ? st.repo.manifest(st.exam) : null,
-              builder: (context, snap) => snap.data == null
-                  ? GlassCard(child: EmptyHint(icon: Icons.menu_book_rounded, text: s.t('pg_empty_subjects')))
-                  : _subjects(context, st, snap.data!),
-            ),
-      GoldHeading(s.t('mock_trend'), icon: Icons.show_chart_rounded, offset: 3.6, size: 16, top: 14),
-      _mocks(context, st),
-      if (st.anyPetExam) ...[
-        GoldHeading(s.t('pg_h_pet'), icon: Icons.directions_run_rounded, offset: 4.2, size: 16, top: 14),
-        _pet(context, st),
-      ],
-      GoldHeading(s.t('pg_h_weak'), icon: Icons.healing_rounded, offset: 5.4, size: 16, top: 14),
-      _weak(context, st, m),
+      PgSection(
+        id: 'subjects',
+        icon: Icons.auto_graph_rounded,
+        title: s.t('pg_h_subjects'),
+        color: PX.teal,
+        open: _isOpen('subjects'),
+        onToggle: () => _toggle('subjects'),
+        summary: m == null ? null : '${(_overall(st, m) * 100).round()}%',
+        summaryColor: m == null ? null : ProgressHue.at(_overall(st, m)),
+        child: m != null
+            ? _subjects(context, st, m)
+            : FutureBuilder<Manifest>(
+                future: st.examAvailable(st.exam) ? st.repo.manifest(st.exam) : null,
+                builder: (context, snap) => snap.data == null
+                    ? GlassCard(padding: const EdgeInsets.all(12), child: EmptyHint(icon: Icons.menu_book_rounded, text: s.t('pg_empty_subjects')))
+                    : _subjects(context, st, snap.data!),
+              ),
+      ),
+      PgSection(
+        id: 'mock',
+        icon: Icons.show_chart_rounded,
+        title: s.t('pgr_s_mock'),
+        color: PX.pink,
+        open: _isOpen('mock'),
+        onToggle: () => _toggle('mock'),
+        summary: mocks.isEmpty ? null : '${mocks.last.pct.clamp(0, 100).round()}%',
+        child: _mocks(context, st, mocks),
+      ),
+      if (st.anyPetExam)
+        PgSection(
+          id: 'pet',
+          icon: Icons.directions_run_rounded,
+          title: s.t('pg_h_pet'),
+          color: PX.orange,
+          open: _isOpen('pet'),
+          onToggle: () => _toggle('pet'),
+          child: _pet(context, st),
+        ),
+      // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
+      PgSection(
+        id: 'weak',
+        icon: Icons.healing_rounded,
+        title: s.t('pg_h_weak'),
+        color: G.danger2,
+        titleColor: const Color(0xFFFF8A8A),
+        open: _isOpen('weak'),
+        onToggle: () => _toggle('weak'),
+        summary: open > 0 ? '$open' : (weakN > 0 ? '$weakN' : null),
+        summaryColor: G.danger1,
+        child: _weak(context, st, m),
+      ),
     ];
   }
 
-  /// हर खाने का छूना एक जगह से (test के लिए [ProgressTab.lastRoute])
+  /// सब विषयों का औसत (सार-मान)
+  double _overall(AppState st, Manifest m) {
+    final cov = subjectCoverage(st, m);
+    if (cov.isEmpty) return 0;
+    return cov.fold(0.0, (a, c) => a + c.fraction) / cov.length;
+  }
+
+  List<TestRecord> _mockList(AppState st) => st.progress.tests
+      .where((t) => t.exam == st.exam && (t.kind == 'weekly_mock' || t.kind == 'full_paper' || t.kind == 'daily_paper'))
+      .take(12)
+      .toList()
+      .reversed
+      .toList();
+
+  /// हर खाने का छूना एक जगह से (test के लिए [ProgressTab.lastRoute]); दूसरा पन्ना खुलने से पहले संगीत बंद
   void _go(String route, VoidCallback open) {
     ProgressTab.lastRoute = route;
+    _stopMusic();
     open();
   }
 
-  /// "इस हफ़्ते" → इसी पन्ने का हफ़्ते-वार ग्राफ़ (अलग साप्ताहिक पन्ना ऐप में नहीं)
+  /// "इस हफ़्ते" → इसी पन्ने का हफ़्ते-वार ग्राफ़ (स्टडी-टाइम खंड खुलकर, अलग साप्ताहिक पन्ना ऐप में नहीं)
   void _openWeekly() {
-    setState(() => _chartMode = 1);
-    final c = _chartKey.currentContext;
-    if (c != null) Scrollable.ensureVisible(c, duration: _reduce ? Duration.zero : const Duration(milliseconds: 350), curve: Curves.easeOut);
+    setState(() {
+      _chartMode = 1;
+      _open['study'] = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _chartKey.currentContext;
+      if (c != null && c.mounted) Scrollable.ensureVisible(c, duration: _reduce ? Duration.zero : const Duration(milliseconds: 350), curve: Curves.easeOut);
+    });
   }
 
-  /// हेडर: ☰ + "मेरी प्रगति" (हर टैब जैसा; सेटिंग और "हल्के इफ़ेक्ट" साइड मेनू/सेटिंग में)
-  Widget _header(BuildContext context, AppState st) => TabHeader(title: st.s.t('tab_progress'), voiceId: 'progress');
-
-  /// निदेशक (19 दिसं, v0.5.0): आज / इस हफ़्ते — ऊँची सूची की जगह 3 कॉलम के पतले तिरछे चिप (56 dp)।
-  /// हर चिप छूने पर उसका पन्ना: पढ़ाई टैब · हफ़्ते का ग्राफ़ · आज का क्विज़ · सिक्का-हब · ग़लती-डायरी · पेपर।
+  /// निदेशक (दौर 2): "आज और इस हफ़्ते" — तिरछी 3D चमकती पट्टियों की टेबल (बायाँ कॉलम नाम, दायाँ मान, गिनती चढ़ती)।
+  /// हर पंक्ति छूने पर उसका पन्ना: पढ़ाई टैब · हफ़्ते का ग्राफ़ · आज का क्विज़ · सिक्का-हब · ग़लती-डायरी · पेपर।
   Widget _todayTiles(BuildContext context, AppState st) {
     final s = st.s;
     final t = st.tracker;
@@ -387,35 +510,47 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final df = st.progress.dfByDay[st.today];
     final qn = df == null ? 0 : df[0] + df[2] + df[4];
     final qc = df == null ? 0 : df[1] + df[3] + df[5];
+    final pct = qn == 0 ? 0 : (qc * 100 / qn).round();
     final open = st.progress.openMistakes(exam).length;
     final tests = st.progress.tests.where((x) => x.exam == exam).length;
+    String hm(double v) => fmtHM(st, v.round());
+    String n(double v) => '${v.round()}';
     return KeyedSubtree(
       key: const ValueKey('pg_today_list'),
-      child: ChipGrid(children: [
-        StatChip(
+      child: StatTable(rows: [
+        StatRow(
           key: const ValueKey('tile_today'),
+          id: 'today',
+          index: 0,
           icon: Icons.timer_rounded,
           color: PX.violet,
-          value: fmtHM(st, t.todaySeconds),
           label: s.t('pgx_today'),
+          value: t.todaySeconds.toDouble(),
+          format: hm,
           progress: t.todaySeconds / StudyTracker.dailyTargetSec,
           onTap: () => _go('study', () => HomeShell.goTab(context, 1)),
         ),
-        StatChip(
+        StatRow(
           key: const ValueKey('tile_week'),
+          id: 'week',
+          index: 1,
           icon: Icons.date_range_rounded,
           color: PX.blue,
-          value: fmtHM(st, t.weekSeconds),
           label: s.t('pgx_week'),
+          value: t.weekSeconds.toDouble(),
+          format: hm,
           progress: t.weekSeconds / (StudyTracker.dailyTargetSec * 7),
           onTap: () => _go('weekly', _openWeekly),
         ),
-        StatChip(
+        StatRow(
           key: const ValueKey('tile_q'),
+          id: 'q',
+          index: 2,
           icon: Icons.task_alt_rounded,
           color: PX.teal,
-          value: qn == 0 ? '0' : '$qn · ${(qc * 100 / qn).round()}%',
           label: s.t('pgx_q'),
+          value: qn.toDouble(),
+          format: (v) => qn == 0 ? '0' : '${v.round()} · $pct%',
           progress: qn == 0 ? null : qc / qn,
           onTap: () => _go(
               'quiz',
@@ -423,36 +558,46 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
                   ? startTest(context, () => Launch.dailyQuiz(st, exam), tag: 'mission_quiz')
                   : HomeShell.goTab(context, 1)),
         ),
-        StatChip(
+        StatRow(
           key: const ValueKey('tile_coins'),
+          id: 'coins',
+          index: 3,
           icon: Icons.monetization_on_rounded,
-          color: PX.gold,
-          valueColor: PX.gold,
-          value: '${st.coins.earnedOn(st.today)}',
+          color: const Color(0xFFB8860B),
+          valueColor: G.gold1,
           label: s.t('pgx_coins'),
+          value: st.coins.earnedOn(st.today).toDouble(),
+          format: n,
           onTap: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
         ),
-        StatChip(
+        StatRow(
           key: const ValueKey('tile_mistakes'),
+          id: 'mistakes',
+          index: 4,
           icon: Icons.replay_rounded,
           color: G.danger2,
-          valueColor: open > 0 ? G.danger1 : Colors.white,
-          value: '$open',
+          valueColor: open > 0 ? const Color(0xFFFFB3B3) : Colors.white,
           label: s.t('pgx_mistakes'),
+          value: open.toDouble(),
+          format: n,
           onTap: () => _go('mistakes', () => startMistakes(context, exam)),
         ),
-        StatChip(
+        StatRow(
           key: const ValueKey('tile_tests'),
+          id: 'tests',
+          index: 5,
           icon: Icons.assignment_turned_in_rounded,
           color: PX.pink,
-          value: '$tests',
           label: s.t('pgx_tests'),
+          value: tests.toDouble(),
+          format: n,
           onTap: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
         ),
       ]),
     );
   }
 
+  /// स्टडी टाइम: ऊपर बड़ा "लक्ष्य 4 घंटे" + 7 दिन | हफ़्ते; स्तंभ (ख़ाली की भी आउटलाइन); नीचे रंगीन आँकड़ा-खाने
   Widget _studyChart(AppState st) {
     final s = st.s;
     final t = st.tracker;
@@ -471,59 +616,63 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final total = secs.fold(0, (a, b) => a + b);
     final goal = weeks ? StudyTracker.dailyTargetSec * 7 : StudyTracker.dailyTargetSec;
     final allEmpty = t.secondsByDay.values.every((v) => v == 0);
-    if (allEmpty) {
-      return GlassCard(
-        accent: PX.violet,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-            height: 120,
-            child: Stack(children: [
-              Positioned.fill(child: CustomPaint(painter: GhostBarsPainter(labels, labels.length - 1))),
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(color: const Color(0xE60B0E14), borderRadius: BorderRadius.circular(12), border: Border.all(color: PX.violet.withValues(alpha: .5))),
-                  child: Text(s.t('pg_empty_chart'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.35)),
-                ),
-              ),
-            ]),
-          ),
-        ]),
-      );
-    }
     final days = weeks ? secs.length : 7;
-    final metGoal = weeks ? secs.where((x) => x >= goal).length : secs.where((x) => x >= goal).length;
+    final metGoal = secs.where((x) => x >= goal).length;
     return GlassCard(
-      accent: PX.violet,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      accent: PX.blue,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.flag_rounded, color: PX.gold, size: 22),
+          const SizedBox(width: 4),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(s.f(weeks ? 'pgr_goal_w' : 'pgr_goal', {'h': goal ~/ 3600}),
+                  key: const ValueKey('pg_goal_big'),
+                  maxLines: 1,
+                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 21, fontWeight: FontWeight.w800, color: PX.gold, height: 1.1)),
+            ),
+          ),
+          const SizedBox(width: 6),
+          SegToggle(labels: [s.t('pg_7days'), s.t('pg_weeks')], index: _chartMode, onChanged: (i) => setState(() => _chartMode = i)),
+        ]),
+        const SizedBox(height: 6),
         StudyBarsChart(
           id: weeks ? 'chart_w' : 'chart_d',
           seconds: secs,
           labels: labels,
           goalSec: goal,
-          goalLabel: s.f('pg_goal_line', {'t': s.f('pg_hours', {'h': goal ~/ 3600})}),
+          goalLabel: '',
           fmt: (x) => fmtHM(st, x),
           highlight: secs.length - 1,
-          height: 150,
+          height: 140,
         ),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: MiniStat(value: fmtHM(st, total), label: s.t(weeks ? 'pg_total_6w' : 'pg_total_7d'))),
-          Expanded(child: MiniStat(value: fmtHM(st, total ~/ days), label: s.t(weeks ? 'pg_avg_week' : 'pg_avg_day_l'))),
-          Expanded(child: MiniStat(value: '$metGoal', label: s.t(weeks ? 'pg_goal_weeks' : 'pg_goal_days'), color: metGoal > 0 ? PX.easy : C.text)),
-        ]),
-        // v0.3.6: स्टडी रूम वाले आँकड़े (महीना, अब तक) यहीं
-        const SizedBox(height: 8),
-        Text(s.f('pg_month_all', {'a': fmtHM(st, t.monthSeconds), 'b': fmtHM(st, t.allSeconds)}),
-            key: const ValueKey('pg_month_all'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700)),
+        if (allEmpty) ...[
+          const SizedBox(height: 4),
+          Text(s.t('pg_empty_chart'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: C.muted, fontWeight: FontWeight.w700, height: 1.3)),
+        ] else ...[
+          const SizedBox(height: 8),
+          StatCells(cells: [
+            StatCell(value: fmtHM(st, total), label: s.t(weeks ? 'pg_total_6w' : 'pg_total_7d'), color: PX.blue),
+            StatCell(value: fmtHM(st, total ~/ days), label: s.t(weeks ? 'pg_avg_week' : 'pg_avg_day_l'), color: PX.violet),
+            StatCell(value: '$metGoal', label: s.t(weeks ? 'pg_goal_weeks' : 'pg_goal_days'), color: metGoal > 0 ? PX.easy : PX.teal),
+          ]),
+        ],
+        // v0.3.6: स्टडी रूम वाले आँकड़े (महीना, अब तक) यहीं — अब रंगीन खानों में
+        const SizedBox(height: 6),
+        Semantics(
+          label: s.f('pg_month_all', {'a': fmtHM(st, t.monthSeconds), 'b': fmtHM(st, t.allSeconds)}),
+          child: StatCells(key: const ValueKey('pg_month_all'), cells: [
+            StatCell(value: fmtHM(st, t.monthSeconds), label: s.t('pgr_month'), color: PX.orange),
+            StatCell(value: fmtHM(st, t.allSeconds), label: s.t('pgr_all'), color: PX.gold),
+          ]),
+        ),
         if (t.selfAll > 0) ...[
           const SizedBox(height: 4),
           Text(s.f('self_total', {'m': t.selfAll}), style: tiny),
         ],
-        const SizedBox(height: 4),
-        Text(s.t('pg_chart_tap'), style: const TextStyle(fontSize: 11.5, color: C.faint)),
       ]),
     );
   }
@@ -562,32 +711,27 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
             key: const ValueKey('pg_sub_more'),
             style: TextButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 6)),
             onPressed: () => setState(() => _showAllSubjects = !_showAllSubjects),
-            icon: Icon(_showAllSubjects ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: PX.blue, size: 20),
+            icon: Icon(_showAllSubjects ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: PX.teal, size: 20),
             label: Text(_showAllSubjects ? s.t('pg_less') : s.f('pgx_more', {'n': rest}),
-                style: const TextStyle(color: PX.blue, fontWeight: FontWeight.w800, fontSize: 13.5)),
+                style: const TextStyle(color: PX.teal, fontWeight: FontWeight.w800, fontSize: 13.5)),
           ),
         ),
     ]);
   }
 
-  Widget _mocks(BuildContext context, AppState st) {
+  Widget _mocks(BuildContext context, AppState st, List<TestRecord> mocks) {
     final s = st.s;
     final exam = st.exam;
-    final mocks = st.progress.tests
-        .where((t) => t.exam == exam && (t.kind == 'weekly_mock' || t.kind == 'full_paper' || t.kind == 'daily_paper'))
-        .take(12)
-        .toList()
-        .reversed
-        .toList();
     if (mocks.isEmpty) {
       return GlassCard(
         accent: PX.pink,
+        padding: const EdgeInsets.all(12),
         child: EmptyHint(
           icon: Icons.show_chart_rounded,
           color: PX.pink,
           text: s.t('pg_empty_mock'),
           action: s.t('pg_give_paper'),
-          onAction: () => Navigator.push(context, page(PapersScreen(exam: exam))),
+          onAction: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
         ),
       );
     }
@@ -600,21 +744,18 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     return GlassCard(
       key: const ValueKey('pg_mocks'),
       accent: PX.pink,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       onTap: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: MiniStat(value: '${last.round()}%', label: s.t('pg_last'), color: PX.pink)),
-          Expanded(child: MiniStat(value: '${best.round()}%', label: s.t('pg_best'), color: PX.gold)),
-          Expanded(
-            child: MiniStat(
-              icon: delta == null ? null : (delta >= 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded),
-              value: delta == null ? '—' : '${delta.abs().round()}',
-              label: s.t('pg_change'),
-              color: delta == null ? C.muted : (delta >= 0 ? PX.easy : PX.hard),
-            ),
+        StatCells(gap: 5, cells: [
+          StatCell(value: '${last.round()}%', label: s.t('pg_last'), color: PX.pink),
+          StatCell(value: '${best.round()}%', label: s.t('pg_best'), color: const Color(0xFFB8860B)),
+          StatCell(
+            value: delta == null ? '—' : '${delta >= 0 ? '↑' : '↓'}${delta.abs().round()}',
+            label: s.t('pg_change'),
+            color: delta == null ? PX.violet : (delta >= 0 ? PX.easy : PX.hard),
           ),
-          if (speed != null) Expanded(child: MiniStat(value: '${speed.round()} ${s.t('sec_short')}', label: s.t('pg_speed'), color: PX.teal)),
+          if (speed != null) StatCell(value: '${speed.round()} ${s.t('sec_short')}', label: s.t('pg_speed'), color: PX.teal),
         ]),
         const SizedBox(height: 8),
         NeonLineChart(id: 'mock_line', values: vals, labels: [for (final t in mocks) _dm(t.ts)], height: 120),
@@ -630,10 +771,11 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   Widget _pet(BuildContext context, AppState st) {
     final s = st.s;
     final p = st.physical;
-    void open() => Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender)));
+    void open() => _go('pet', () => Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender))));
     if (p.pet.isEmpty) {
       return GlassCard(
         accent: PX.orange,
+        padding: const EdgeInsets.all(12),
         child: EmptyHint(
           icon: Icons.directions_run_rounded,
           color: PX.orange,
@@ -649,12 +791,14 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final passed = sc.events.where((x) => x.passed).length;
     final ok = sc.qualified;
     return GlassCard(
+      key: const ValueKey('pg_pet'),
       accent: PX.orange,
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       onTap: open,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          HexBadgeIcon(icon: ok ? Icons.verified_rounded : Icons.directions_run_rounded, color: ok ? PX.easy : PX.orange, size: 40),
-          const SizedBox(width: 12),
+          HexBadgeIcon(icon: ok ? Icons.verified_rounded : Icons.directions_run_rounded, color: ok ? PX.easy : PX.orange, size: 36),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.f('pg_pet_last', {'d': shortDate(s, dayKey(e.date))}), style: const TextStyle(fontSize: 12.5, color: C.faint, fontWeight: FontWeight.w700)),
@@ -663,12 +807,12 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           ),
           const Icon(Icons.chevron_right_rounded, color: C.muted),
         ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          if (sc.scored) Expanded(child: MiniStat(value: '${sc.total}/${sc.maxTotal}', label: s.t('pg_pet_marks'), color: PX.gold)),
-          Expanded(child: MiniStat(value: '$passed/${sc.events.length}', label: s.t('pg_pet_pass'), color: passed == sc.events.length ? PX.easy : C.text)),
-          Expanded(child: MiniStat(value: '$entered', label: s.t('pg_pet_entered'))),
-          Expanded(child: MiniStat(value: '${p.runs.length}', label: s.t('pg_runs'), color: PX.teal)),
+        const SizedBox(height: 8),
+        StatCells(gap: 5, cells: [
+          if (sc.scored) StatCell(value: '${sc.total}/${sc.maxTotal}', label: s.t('pg_pet_marks'), color: const Color(0xFFB8860B)),
+          StatCell(value: '$passed/${sc.events.length}', label: s.t('pg_pet_pass'), color: passed == sc.events.length ? PX.easy : PX.orange),
+          StatCell(value: '$entered', label: s.t('pg_pet_entered'), color: PX.violet),
+          StatCell(value: '${p.runs.length}', label: s.t('pg_runs'), color: PX.teal),
         ]),
         if (sc.scored && sc.maxTotal > 0) ...[
           const SizedBox(height: 10),
@@ -678,7 +822,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     );
   }
 
-  /// कमज़ोर टॉपिक (छूते ही वह टॉपिक) + लाल "ग़लतियाँ सुधारें" (ग़लती-डायरी) + पक्के/टेस्ट
+  /// कमज़ोर टॉपिक — लाल थीम (छूते ही वह टॉपिक) + लाल "ग़लतियाँ सुधारें" (ग़लती-डायरी) + पक्के
   Widget _weak(BuildContext context, AppState st, Manifest? m) {
     final s = st.s;
     final exam = st.exam;
@@ -692,11 +836,13 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     }
 
     return GlassCard(
-      accent: weak.isEmpty && open == 0 ? PX.easy : G.danger2,
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      key: const ValueKey('pg_weak'),
+      accent: G.danger2,
+      fill: Color.lerp(PX.glass1, G.danger2, .10),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (weak.isEmpty)
-          EmptyHint(icon: attempted ? Icons.verified_rounded : Icons.quiz_rounded, color: attempted ? PX.easy : PX.violet, text: s.t(attempted ? 'pg_no_weak' : 'pg_empty_weak'))
+          EmptyHint(icon: attempted ? Icons.verified_rounded : Icons.quiz_rounded, color: attempted ? PX.easy : G.danger2, text: s.t(attempted ? 'pg_no_weak' : 'pg_empty_weak'))
         else
           for (final (i, w) in weak.indexed)
             InkWell(
@@ -709,25 +855,25 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
             ),
         // ख़ाली हालत में बंद (फीका) लाल बटन नहीं — कुछ सुधारने को हो तभी
         if (weak.isNotEmpty || open > 0) ...[
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            flex: 3,
-            child: GameBtn(
-              key: const ValueKey('pg_fix'),
-              label: open > 0 ? s.f('pgx_fix', {'n': open}) : s.t('pg_fix_now'),
-              icon: Icons.healing_rounded,
-              kind: GameBtnKind.danger,
-              height: 42,
-              fontSize: 13.5,
-              onTap: open > 0
-                  ? () => _go('mistakes', () => startMistakes(context, exam))
-                  : (weak.isNotEmpty && m?.topicById[weak.first.$2] != null ? () => topic(weak.first.$2) : null),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              flex: 3,
+              child: GameBtn(
+                key: const ValueKey('pg_fix'),
+                label: open > 0 ? s.f('pgx_fix', {'n': open}) : s.t('pg_fix_now'),
+                icon: Icons.healing_rounded,
+                kind: GameBtnKind.danger,
+                height: 40,
+                fontSize: 13.5,
+                onTap: open > 0
+                    ? () => _go('mistakes', () => startMistakes(context, exam))
+                    : (weak.isNotEmpty && m?.topicById[weak.first.$2] != null ? () => topic(weak.first.$2) : null),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(flex: 2, child: MiniStat(value: '$pakka', label: s.t('mistakes_pakka'), color: PX.easy)),
-        ]),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: StatCell(value: '$pakka', label: s.t('mistakes_pakka'), color: PX.easy)),
+          ]),
         ],
       ]),
     );
@@ -779,12 +925,4 @@ class _ToastSlot extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// ग्रिड के ऊपर छोटा शीर्षक (कम ऊँचा — सबसे ज़रूरी पहले पर्दे में)
-class _GridHead extends StatelessWidget {
-  const _GridHead(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => GoldHeading(text, icon: Icons.bolt_rounded, size: 16, top: 12);
 }

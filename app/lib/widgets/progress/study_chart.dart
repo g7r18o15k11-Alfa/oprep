@@ -76,7 +76,8 @@ class _StudyBarsChartState extends State<StudyBarsChart> {
                 goalLabel: widget.goalLabel,
                 highlight: widget.highlight,
                 selected: sel,
-                selText: sel == null || sel >= widget.seconds.length ? null : widget.fmt(widget.seconds[sel]),
+                // ख़ाली दिन पर अपने-आप "0 मि" का बुलबुला नहीं (छूने पर ही)
+                selText: sel == null || sel >= widget.seconds.length || (_sel == null && widget.seconds[sel] == 0) ? null : widget.fmt(widget.seconds[sel]),
                 p: p,
                 lite: lite,
               ),
@@ -152,11 +153,14 @@ class StudyBarsPainter extends CustomPainter {
     for (double x = left; x < s.width; x += 9) {
       canvas.drawLine(Offset(x, gy), Offset(math.min(x + 5, s.width), gy), dash);
     }
-    final gl = _tp(goalLabel, 10.5, PX.gold);
-    // बाईं ओर — दाईं ओर आज का स्तंभ और उसका मान-बुलबुला रहता है
-    final glr = RRect.fromRectAndRadius(Rect.fromLTWH(left + 2, gy - gl.height - 6, gl.width + 8, gl.height + 4), const Radius.circular(6));
-    canvas.drawRRect(glr, Paint()..color = const Color(0xE60B0E14));
-    gl.paint(canvas, Offset(glr.left + 4, glr.top + 2));
+    // दौर 2: लक्ष्य अब ग्राफ़ के ऊपर बड़े अक्षरों में ([goalLabel] ख़ाली = यहाँ छोटा लेबल नहीं)
+    if (goalLabel.isNotEmpty) {
+      final gl = _tp(goalLabel, 10.5, PX.gold);
+      // बाईं ओर — दाईं ओर आज का स्तंभ और उसका मान-बुलबुला रहता है
+      final glr = RRect.fromRectAndRadius(Rect.fromLTWH(left + 2, gy - gl.height - 6, gl.width + 8, gl.height + 4), const Radius.circular(6));
+      canvas.drawRRect(glr, Paint()..color = const Color(0xE60B0E14));
+      gl.paint(canvas, Offset(glr.left + 4, glr.top + 2));
+    }
 
     for (var i = 0; i < n; i++) {
       final cx = left + colW * (i + .5);
@@ -167,6 +171,13 @@ class StudyBarsPainter extends CustomPainter {
       // ख़ाली खाँचा (स्तंभ कहाँ उठेगा)
       final slot = RRect.fromRectAndCorners(Rect.fromLTRB(cx - barW / 2, top, cx + barW / 2, top + h), topLeft: const Radius.circular(8), topRight: const Radius.circular(8));
       canvas.drawRRect(slot, Paint()..color = Colors.white.withValues(alpha: isHi ? .05 : .025));
+      // दौर 2 (निदेशक): ख़ाली (या अधूरे) स्तंभ की पूरी आउटलाइन — कहाँ तक भरना है साफ़ दिखे
+      canvas.drawRRect(
+          slot.deflate(.6),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2
+            ..color = (isHi ? PX.gold : PX.violet).withValues(alpha: isHi ? .55 : .38));
       if (seconds[i] > 0 && t > 0) {
         final by = math.min(y(v), top + h - 3);
         final rect = Rect.fromLTRB(cx - barW / 2, by, cx + barW / 2, top + h);

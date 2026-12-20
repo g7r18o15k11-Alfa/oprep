@@ -253,7 +253,11 @@ void main() {
       phone(t);
       final st = await seeded(t);
       ProgressTab.tipsEnabled = false;
-      addTearDown(() => ProgressTab.tipsEnabled = true);
+      ProgressTab.debugOpenAll = true; // दौर 2: "महीना · अब तक" अब ढहने वाले स्टडी-टाइम खंड में
+      addTearDown(() {
+        ProgressTab.tipsEnabled = true;
+        ProgressTab.debugOpenAll = false;
+      });
       await pumpTab(t, st, const ProgressTab());
       expect(find.text(st.s.t('avatar_shop')), findsNothing);
       await t.scrollUntilVisible(find.byKey(const ValueKey('pg_month_all')), 300);

@@ -417,14 +417,15 @@ class NeonButton extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        // दौर 2 (निदेशक): कहीं भी ओवल/पिल बटन नहीं — तिरछे किनारे वाला आयत
+        customBorder: const SlantBorder(slant: 8),
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 40 : 48),
+          constraints: BoxConstraints(minHeight: compact ? 40 : 44),
           padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
+          decoration: ShapeDecoration(
+            shape: const SlantBorder(slant: 8),
             gradient: LinearGradient(colors: [Color.lerp(color, Colors.white, .25)!, color, Color.lerp(color, Colors.black, .2)!]),
-            boxShadow: lite ? null : [BoxShadow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
+            shadows: lite ? null : [BoxShadow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
           ),
           child: Row(mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
             if (icon != null) ...[Icon(icon, size: 19, color: C.bg), const SizedBox(width: 6)],

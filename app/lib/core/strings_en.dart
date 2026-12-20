@@ -2601,6 +2601,15 @@ const Map<String, String> stringsEn = {
   'pgx_tests': 'Tests',
   'pgx_fix': 'Fix {n} mistakes',
   'pgx_more': '+{n} more subjects',
+  // Progress Report (round 2: gaming "character sheet")
+  'pgr_s_study': 'Study time',
+  'pgr_s_mock': 'Mock test scores',
+  'pgr_goal': 'Goal {h} hours',
+  'pgr_goal_w': 'Goal {h} hours / week',
+  'pgr_music': 'Music',
+  'pgr_month': 'This month',
+  'pgr_all': 'All time',
+  'pgr_open_n': '{n} open',
   // ---- ख) सेल्फ़ स्टडी रूम / ब्रेक ज़ोन (APK v0.5.0 फ़ीडबैक, 19 दिसं 2026)
   'rmB_pick_h': 'First, choose how long you will study',
   'rmB_m': '{n} min',

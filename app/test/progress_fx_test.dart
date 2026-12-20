@@ -6,6 +6,7 @@ import 'support/test_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/profile.dart';
@@ -43,11 +44,12 @@ Future<void> _fonts() async {
 // ------------------------------------------------------------------ fixtures
 enum Level { fresh, mid, adv }
 
-Future<AppState> makeState(WidgetTester t, {String lang = 'hi', Level level = Level.mid, bool celebrated = true}) async {
+Future<AppState> makeState(WidgetTester t, {String lang = 'hi', Level level = Level.mid, bool celebrated = true, CloudService Function(Clock)? cloud}) async {
   late AppState st;
   await t.runAsync(() async {
     SharedPreferences.setMockInitialValues({});
-    st = await AppState.create(repo: ContentRepo(const AssetContentSource(), decoder: syncDecoder, memoryEntries: 400), clock: Clock(testNow));
+    final clock = Clock(testNow);
+    st = await AppState.create(repo: ContentRepo(const AssetContentSource(), decoder: syncDecoder, memoryEntries: 400), clock: clock, cloud: cloud?.call(clock));
     st.lang = lang;
     st.onboarded = true;
     st.profile = Profile()
@@ -380,8 +382,14 @@ void main() {
 
   group('My Progress स्क्रीन', () {
     // v0.3.7 का सुझाव-popup अपने टेस्ट (v037_test.dart) में — यहाँ बीच में न आए
-    setUp(() => ProgressTab.tipsEnabled = false);
-    tearDown(() => ProgressTab.tipsEnabled = true);
+    setUp(() {
+      ProgressTab.tipsEnabled = false;
+      ProgressTab.debugOpenAll = true; // दौर 2: खंड ढहने वाले — यहाँ सब खुले जाँचें
+    });
+    tearDown(() {
+      ProgressTab.tipsEnabled = true;
+      ProgressTab.debugOpenAll = false;
+    });
     setUpAll(() async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
@@ -597,9 +605,13 @@ void main() {
   group('प्रगति-टैब नया रूप: पतले चिप, छूने के रास्ते, पहला पर्दा', () {
     setUp(() {
       ProgressTab.tipsEnabled = false;
+      ProgressTab.debugOpenAll = true;
       ProgressTab.lastRoute = null;
     });
-    tearDown(() => ProgressTab.tipsEnabled = true);
+    tearDown(() {
+      ProgressTab.tipsEnabled = true;
+      ProgressTab.debugOpenAll = false;
+    });
     setUpAll(() async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
