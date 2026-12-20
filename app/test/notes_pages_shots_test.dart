@@ -24,6 +24,7 @@ Future<void> _fonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
   await loadEmojiFonts();
+  await loadAppFonts(); // समीक्षा 13 🔴2: Tiro (नोट्स का डिफ़ॉल्ट) भी — पहले □□□
 }
 
 void main() {

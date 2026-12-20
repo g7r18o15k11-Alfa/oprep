@@ -667,8 +667,10 @@ class _TypeRow extends StatelessWidget {
           child: Opacity(
             opacity: on ? 1 : 0.45,
             child: Container(
-              height: 38,
-              padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
+              // समीक्षा 13 🟠7: "Calculation / rea…" — नाम और "जल्द/ग़लती नहीं की" एक ही पंक्ति में आधा-आधा बँटते थे;
+              // अब नाम 2 पंक्ति तक (कटे नहीं), कारण दाएँ अलग जगह पर (2 पंक्ति तक), ऊँचाई कम-से-कम 38
+              constraints: const BoxConstraints(minHeight: 38),
+              padding: const EdgeInsets.fromLTRB(12, 4, 14, 4),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? c : AC.line, width: selected ? 1.6 : 1)),
                 color: selected ? Color.alphaBlend(c.withValues(alpha: 0.24), AC.card) : const Color(0xE6151A23),
@@ -682,17 +684,14 @@ class _TypeRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                    flex: 3,
+                    child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 10),
                   if (note != null)
-                    // पूरा कारण दिखे ("इसमें आपने ग़लती नहीं की") — जगह कम हो तो अक्षर छोटे, कटें नहीं
                     Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(note!, maxLines: 1, style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
-                      ),
+                      flex: 2,
+                      child: Text(note!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700, height: 1.15)),
                     )
                   else
                     Text('$count', style: numStyle(14, color: selected ? c : AC.text, weight: FontWeight.w800)),

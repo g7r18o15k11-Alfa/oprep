@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep/content/models.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/engine/qfilter.dart' show countFor;
 import 'package:oprep/engine/study_pick.dart';
 import 'package:oprep/main.dart';
 import 'package:oprep/screens/alfa_soon.dart';
@@ -40,6 +41,7 @@ Future<void> _fonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
   await loadEmojiFonts();
+  await loadAppFonts(); // समीक्षा 13: सारे ऐप-फ़ॉन्ट (□ न आए)
 }
 
 void _phone(WidgetTester t, {double w = 360, double h = 640}) {
@@ -254,25 +256,36 @@ void main() {
     await _end(t);
   });
 
-  // ---- (6) PYQ: केवल 2 विकल्प → सीधे सेटअप (केवल विषय-बटन)
+  // ---- (6) PYQ (समीक्षा 13 🟠9): बीच की शीट नहीं — PYQ छूते ही सीधे साझा सेटअप ("सब विषयों से मिला-जुला" चुना);
+  // दूसरा विकल्प उसी पन्ने का "विषय ▾" (सूची: मिला-जुला + PYQ वाले विषय) → उसी विषय का सेटअप। पुराने कोड पर fail:
+  // पहले नीचे से शीट (kq_pyq_chooser) उठती थी और PracticeStartPage नहीं खुलता था।
   for (final (lang, tag) in [('hi', 'hi360'), ('en', 'en360')]) {
-    testWidgets('PYQ के दो विकल्प → साझा सेटअप $tag', (t) async {
+    testWidgets('PYQ → सीधे साझा सेटअप (शीट नहीं), विषय ▾ से एक विषय $tag', (t) async {
       _phone(t, h: 800);
       final st = await seeded(t, lang: lang);
       await t.pumpWidget(app(st, Scaffold(body: Builder(builder: (c) => Center(child: TextButton(onPressed: () => showPyqPicker(c, 'daroga'), child: const Text('go')))))));
       await t.runAsync(() => st.repo.manifest('daroga'));
       await t.tap(find.text('go'));
-      await _wait(t);
-      expect(find.byKey(const ValueKey('kq_pyq_mix')), findsOneWidget);
-      expect(find.byKey(const ValueKey('kq_pyq_dropdown')), findsOneWidget);
-      expect(find.byKey(const ValueKey('kq_pyq_subject_go')), findsOneWidget);
-      await _shot(t, 'pyq_chooser_$tag');
-      await t.tap(find.byKey(const ValueKey('kq_pyq_mix')));
       await _wait(t, 10);
+      expect(find.byKey(const ValueKey('kq_pyq_chooser')), findsNothing, reason: 'बीच की शीट नहीं');
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.byType(PracticeStartPage), findsOneWidget);
       expect(find.byKey(const ValueKey('mcq_scope_subject')), findsOneWidget);
       expect(find.byKey(const ValueKey('mcq_scope_topic')), findsNothing);
+      expect(find.text(st.s.t('pyq_mix')), findsWidgets, reason: 'पहले से "सब विषयों से मिला-जुला"');
       await _shot(t, 'pyq_setup_$tag');
+      // दूसरा विकल्प: विषय ▾ → सूची (मिला-जुला + विषय)
+      await t.tap(find.byKey(const ValueKey('mcq_scope_subject')));
+      await _wait(t);
+      expect(find.byKey(const ValueKey('kq_subj_mix')), findsOneWidget);
+      final m = st.repo.manifestIfLoaded('daroga')!;
+      final sub = m.subjects.firstWhere((x) => countFor(x.pyc) > 0);
+      await _shot(t, 'pyq_subjects_$tag');
+      await t.tap(find.byKey(ValueKey('kq_subj_${sub.id}')));
+      await _wait(t, 10);
+      expect(find.byType(PracticeStartPage), findsOneWidget);
+      expect(find.text(sub.name(lang)), findsWidgets);
+      await _shot(t, 'pyq_setup_subject_$tag');
       await _end(t);
     });
   }

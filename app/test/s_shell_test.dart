@@ -30,6 +30,7 @@ Future<void> _fonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/user/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
   await loadEmojiFonts();
+  await loadAppFonts(); // समीक्षा 13: सारे ऐप-फ़ॉन्ट (□ न आए)
   await loadHandFonts();
 }
 

@@ -58,6 +58,11 @@ class PlayerBar extends StatelessWidget {
               data: data,
               size: PlayerBadgeSize.medium,
               showCoins: false,
+              // समीक्षा 13 🟠8: ID हर आकार पर — असली कारण: ID केवल signed-in (username) पर बनता था, और 320/360 पर रैंक-पट्टी
+              // के साथ एक पंक्ति में FittedBox से ≈7dp तक सिकुड़ता था। अब पट्टी में दूसरी पंक्ति = केवल ID (रैंक फ़्रेम/चमक के
+              // रंग और षट्कोण के "लेवल N" से दिखता है; रैंक-पट्टी साइड पैनल/प्रोग्रेस-कार्ड में); ID न हो तो "यूज़र नेम बनाएँ"।
+              showRank: false,
+              idFallback: _MakeIdTag(label: s.t('aaj2_make_username')),
               onTap: profile,
               semanticsLabel: s.t('my_profile'),
               nameKey: const ValueKey('home_name'),
@@ -82,4 +87,25 @@ class PlayerBar extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// PlayerBar में ID की जगह (यूज़र नेम अभी नहीं बना): छोटी नीली तिरछी पट्टी "@ यूज़र नेम बनाएँ" — छूने पर बैज वाला ही रास्ता (प्रोफ़ाइल)
+class _MakeIdTag extends StatelessWidget {
+  const _MakeIdTag({required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        key: const ValueKey('home_make_username'),
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
+          decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Color(0xFF1D4ED8)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.alternate_email_rounded, size: 13, color: Colors.white),
+            const SizedBox(width: 3),
+            Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white, height: 1.2)),
+          ]),
+        ),
+      );
 }

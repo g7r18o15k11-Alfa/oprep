@@ -2868,4 +2868,5 @@ const Map<String, String> stringsEn = {
   'aaj2_missions': "Today's missions",
   'aaj2_mock_sun': 'Opens on Sunday · till 11 pm',
   'aaj2_mock_day': 'Sun',
+  'pg_empty_pet_runs_one': '1 run logged — now log a PET test on Monday', // r13 एकवचन
 };

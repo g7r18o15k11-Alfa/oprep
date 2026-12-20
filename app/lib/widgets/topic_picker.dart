@@ -269,12 +269,16 @@ class ActionStrip extends StatelessWidget {
 
 /// 1. विषय ▾  2. भाग ▾  /  3. टॉपिक ▾  — भाग 1 ही हो तो छिपा; भाग न हों तो सिर्फ़ विषय
 class StudyPicker extends StatelessWidget {
-  const StudyPicker({super.key, required this.exam, required this.m, required this.sel, required this.pick, required this.onChanged});
+  const StudyPicker({super.key, required this.exam, required this.m, required this.sel, required this.pick, required this.onChanged, this.compact = false});
   final String exam;
   final Manifest m;
   final FinderSel sel;
   final StudyPick pick;
   final ValueChanged<FinderSel> onChanged;
+
+  /// समीक्षा 13 🟠4 (रूम, छोटे फ़ोन): तीनों चुनाव **एक पंक्ति** में (विषय · भाग · टॉपिक, टॉपिक दुगुना चौड़ा),
+  /// नाम 2 पंक्ति तक — ताकि 640 ऊँचाई पर भी स्टॉप-वॉच का "स्टार्ट" पर्दे में रहे। वही keys, वही शीटें।
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +311,18 @@ class StudyPicker extends StatelessWidget {
       enabled: !none,
       onTap: none ? () => toast(context, s.t('kq_no_topics_soon')) : () => showTopicSheet(context, exam: exam, m: m, sel: sel, pick: pick, onPick: onChanged),
     );
+    if (compact) {
+      final topicVal = pick.scope == PickScope.topic ? pick.topic!.name(lang) : s.t(none ? 'pk_whole_subject' : 'pk_whole_part_short');
+      return IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: MiniPickField(key: const ValueKey('finder_subject'), label: subject.label, value: subject.value, color: subject.color, onTap: subject.onTap)),
+          const SizedBox(width: 4),
+          Expanded(child: MiniPickField(key: const ValueKey('finder_part'), label: part.label, value: part.value, color: part.color, enabled: part.enabled, onTap: part.onTap)),
+          const SizedBox(width: 4),
+          Expanded(flex: 2, child: MiniPickField(key: const ValueKey('finder_topic'), label: topic.label, value: topicVal, color: topic.color, enabled: topic.enabled, onTap: topic.onTap)),
+        ]),
+      );
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       subject,
       part,
@@ -395,6 +411,46 @@ class SlimPickField extends StatelessWidget {
               ),
             ),
           )),
+        ),
+      );
+}
+
+/// समीक्षा 13: StudyPicker(compact) का एक खाना — ऊपर छोटा रंगीन लेबल + ▾, नीचे मान (2 पंक्ति तक, कटे नहीं;
+/// बहुत लम्बा हो तभी "…")। तिरछा आयत, बाएँ रंगीन किनार; छूने की ऊँचाई ≥ 44।
+class MiniPickField extends StatelessWidget {
+  const MiniPickField({super.key, required this.label, required this.value, required this.color, this.onTap, this.enabled = true});
+  final String label, value;
+  final Color color;
+  final VoidCallback? onTap;
+  final bool enabled;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: enabled,
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Opacity(
+            opacity: enabled ? 1 : .5,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 46),
+              padding: const EdgeInsets.fromLTRB(9, 4, 6, 5),
+              decoration: ShapeDecoration(
+                shape: const SlantBorder(slant: 6, both: false),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .34), G.s1]),
+              ),
+              foregroundDecoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 3))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Row(children: [
+                  Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: color, height: 1.1))),
+                  Icon(Icons.arrow_drop_down_rounded, color: color, size: 16),
+                ]),
+                Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12)),
+              ]),
+            ),
+          ),
         ),
       );
 }

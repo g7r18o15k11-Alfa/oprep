@@ -779,7 +779,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         child: EmptyHint(
           icon: Icons.directions_run_rounded,
           color: PX.orange,
-          text: s.t(p.runs.isEmpty ? 'pg_empty_pet' : 'pg_empty_pet_runs').replaceAll('{n}', '${p.runs.length}'),
+          text: p.runs.isEmpty ? s.t('pg_empty_pet') : s.f('pg_empty_pet_runs', {'n': p.runs.length}), // एकवचन-नियम S.f से (समीक्षा 13)
           action: s.t('pg_open'),
           onAction: open,
         ),

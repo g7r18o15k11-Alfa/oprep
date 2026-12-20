@@ -2885,4 +2885,5 @@ const Map<String, String> stringsHi = {
   'aaj2_missions': 'आज के मिशन',
   'aaj2_mock_sun': 'रविवार को खुलेगा · रात 11 बजे तक',
   'aaj2_mock_day': 'रवि',
+  'pg_empty_pet_runs_one': '1 दौड़ दर्ज है — अब सोमवार को PET टेस्ट दर्ज कीजिए', // r13 एकवचन
 };

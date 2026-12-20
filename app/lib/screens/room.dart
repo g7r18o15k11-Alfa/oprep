@@ -105,15 +105,18 @@ class RoomTabState extends State<RoomTab> {
     final sel = FinderSel.fromJson(st.studyFinder[exam]);
     void set(FinderSel v) => st.setStudyFinder(exam, v.toJson());
     final pick = sel.isCa ? null : sel.resolve(m);
+    // समीक्षा 13 🟠4: छोटे फ़ोन (ऊँचाई < 760) पर विषय/भाग/टॉपिक एक पंक्ति, "अभी क्या पढ़ेंगे" तीन खाने एक पंक्ति —
+    // 360×640 / 320×640 पर भी स्टॉप-वॉच के तीनों बटन बिना स्क्रॉल दिखें
+    final compact = MediaQuery.sizeOf(context).height < 760;
     return [
       _SlimBox(
         key: const ValueKey('room_step1'),
-        title: s.t('rmL_pick_h'),
+        title: compact && !sel.isCa ? null : s.t('rmL_pick_h'),
         icon: Icons.account_tree_rounded,
         tone: G.cyan,
         child: sel.isCa
             ? CaFinder(key: const ValueKey('room_picker'), m: m, sel: sel, compact: true, onChanged: set)
-            : StudyPicker(key: const ValueKey('room_picker'), exam: exam, m: m, sel: sel, pick: pick!, onChanged: set),
+            : StudyPicker(key: const ValueKey('room_picker'), exam: exam, m: m, sel: sel, pick: pick!, onChanged: set, compact: compact),
       ),
       const SizedBox(height: 8),
       _SlimBox(
@@ -144,6 +147,7 @@ class RoomTabState extends State<RoomTab> {
                 key: const ValueKey('room_actions'),
                 exam: exam,
                 pick: pick!,
+                compact: compact,
                 onOpened: (i) {
                   set(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i]));
                   _clockOn(st);
@@ -195,7 +199,8 @@ class RoomTabState extends State<RoomTab> {
 /// MCQ से टेस्ट, वही launchers (openPick / showMcqStartSheet; टॉपिक की अपनी सामग्री न हो तो पास का टॉपिक/पूरा भाग)।
 /// अगला बाकी क़दम भरा-चमकता; सामग्री न हो = धुँधला + दबाने पर कारण। [onOpened] पहले — घड़ी चलती है, फिर पन्ना।
 class _WhatStrips extends StatelessWidget {
-  const _WhatStrips({super.key, required this.exam, required this.pick, required this.onOpened});
+  const _WhatStrips({super.key, required this.exam, required this.pick, required this.onOpened, this.compact = false});
+  final bool compact;
   final String exam;
   final StudyPick pick;
   final ValueChanged<int> onOpened;
@@ -214,6 +219,27 @@ class _WhatStrips extends StatelessWidget {
     final ol = studyOlCount(pick);
     final q = open.contains(2) ? studyQCount(pick) : (fb[2]?.chapterQ ?? 0);
     final counts = [done[0] ? '✓' : '', ol > 0 ? '$ol' : '', q > 0 ? '$q' : ''];
+    if (compact) {
+      return IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: 5),
+            Expanded(
+              child: _WhatTile(
+                key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
+                icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
+                color: const [G.notes, G.oneLiner, G.mcq][i],
+                label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
+                count: counts[i],
+                main: i == main,
+                enabled: ok(i),
+                onTap: () => ok(i) ? _go(context, i, open, fb) : toast(context, s.t(disabledReasonKey(pick, i))),
+              ),
+            ),
+          ],
+        ]),
+      );
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       for (var i = 0; i < 3; i++)
         ActionStrip(
@@ -248,6 +274,58 @@ class _WhatStrips extends StatelessWidget {
     } else if (i == 2) {
       showMcqStartSheet(context, exam, StudyPick(subject: pick.subject, chapter: pick.topic!.chapter, scope: PickScope.chapter, tab: 2));
     }
+  }
+}
+
+/// समीक्षा 13 🟠4: "अभी क्या पढ़ेंगे" का छोटा खाना (छोटे फ़ोन पर तीनों एक पंक्ति में) — ऊपर आइकन + गिनती,
+/// नीचे नाम (2 पंक्ति तक, कटे नहीं)। ActionStrip जैसे रंग: [main] = भरा (अगला क़दम), बाकी गहरा + रंगीन किनार।
+class _WhatTile extends StatelessWidget {
+  const _WhatTile({super.key, required this.icon, required this.color, required this.label, required this.count, required this.main, required this.enabled, required this.onTap});
+  final IconData icon;
+  final Color color;
+  final String label, count;
+  final bool main, enabled;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = color;
+    final grad = main
+        ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
+        : [G.deep(c, .62), G.deep(c, .38), const Color(0xFF121730)];
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: enabled ? 1 : .45,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            padding: const EdgeInsets.fromLTRB(9, 5, 8, 6),
+            decoration: ShapeDecoration(
+              shape: main ? const SlantBorder(slant: 7) : SlantBorder(slant: 7, side: BorderSide(color: c.withValues(alpha: .7), width: 1.2)),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
+              shadows: [BoxShadow(color: Color.lerp(c, Colors.black, .55)!, offset: const Offset(0, 3))],
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Row(children: [
+                Icon(icon, size: 17, color: main ? Colors.white : Color.lerp(c, Colors.white, .3)),
+                const Spacer(),
+                if (count.isNotEmpty) Text(count, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12.5, color: Colors.white, height: 1)),
+              ]),
+              const SizedBox(height: 3),
+              Text(label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12, shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -606,7 +684,9 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
 /// चरण A: पतला गेम-कार्ड (कटे कोने, आधी गद्दी) + ऊपर छोटा रंगीन शीर्षक
 class _SlimBox extends StatelessWidget {
   const _SlimBox({super.key, required this.title, required this.child, this.icon, this.tone = C.gold});
-  final String title;
+
+  /// null = शीर्षक-पंक्ति नहीं (छोटे फ़ोन पर विषय-चुनाव, जहाँ खानों के अपने लेबल हैं)
+  final String? title;
   final IconData? icon;
   final Color tone;
   final Widget child;
@@ -616,13 +696,13 @@ class _SlimBox extends StatelessWidget {
       padding: const EdgeInsets.only(top: 2, bottom: 5),
       child: Row(children: [
         if (icon != null) ...[Icon(icon, size: 16, color: tone), const SizedBox(width: 6)],
-        Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Color.lerp(tone, Colors.white, .35), height: 1.15))),
+        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Color.lerp(tone, Colors.white, .35), height: 1.15))),
       ]),
     );
     return GameCard(
       border: tone.withValues(alpha: .75),
       pad: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [head, child]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [if (title != null) head else const SizedBox(height: 4), child]),
     );
   }
 }

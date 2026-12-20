@@ -295,32 +295,14 @@ class _SubjectRow extends StatelessWidget {
       );
 }
 
-/// पढ़ाई टैब की PYQ पट्टी (निदेशक, 20 दिसं): केवल 2 विकल्प — "सब विषयों से मिला-जुला" बटन, और "विषय चुनें" ड्रॉप-डाउन +
-/// उसके नीचे एक बटन → सीधे साझा MCQ-सेटअप। कठिनाई/प्रकार की कोई बीच की शीट नहीं।
-Future<void> showPyqChooser(BuildContext context, String exam) async {
-  final st = AppScope.read(context);
-  final Manifest m;
-  try {
-    m = await st.repo.manifest(exam);
-  } catch (e) {
-    debugPrint('showPyqChooser: $e');
-    if (context.mounted) launchFailNote(context, missing: true, retry: () => showPyqChooser(context, exam));
-    return;
-  }
-  if (!context.mounted) return;
-  await showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    backgroundColor: const Color(0xFF121722),
-    builder: (c) => PyqChooser(exam: exam, m: m, onGo: (sub) {
-      Navigator.pop(c);
-      openMcqSetup(context, McqSetup.pyq(exam, subject: sub), pageTitle: st.s.t('pyq_practice'));
-    }),
-  );
-}
+/// पढ़ाई टैब की PYQ पट्टी (निदेशक, 20 दिसं; समीक्षा 13 🟠9): **कोई बीच की शीट नहीं** — PYQ छूते ही सीधे साझा MCQ-सेटअप
+/// ("सब विषयों से मिला-जुला" पहले से चुना)। वहीं ऊपर का हल्का-नीला "विषय ▾" बटन ही दूसरा विकल्प है — उसकी सूची में
+/// केवल "सब विषयों से मिला-जुला" + जिन विषयों में PYQ हैं। चुनते ही उसी विषय का सेटअप (कठिनाई/प्रकार-शीट नहीं)।
+/// पैक न खुले तो startTest का साझा "दोबारा कोशिश" संदेश।
+Future<void> showPyqChooser(BuildContext context, String exam, {Object? tag}) =>
+    openMcqSetup(context, McqSetup.pyq(exam), pageTitle: AppScope.read(context).s.t('pyq_practice'), tag: tag);
 
-/// PYQ के दो विकल्प (शीट का भीतरी हिस्सा; टेस्ट/चित्र सीधे भी बनाते हैं)
+/// PYQ के दो विकल्प — पुराना शीट-भीतरी हिस्सा (समीक्षा 13 से पढ़ाई टैब इसे नहीं खोलता; पुराने टेस्ट/चित्र के लिए बचा)
 class PyqChooser extends StatefulWidget {
   const PyqChooser({super.key, required this.exam, required this.m, required this.onGo});
   final String exam;

@@ -165,7 +165,8 @@ class PlayerBadge extends StatelessWidget {
         key: idKey,
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
-        child: GoldTag(idText, size: switch (size) { PlayerBadgeSize.large => 12.5, PlayerBadgeSize.medium => 10.5, PlayerBadgeSize.small => 9.5 }),
+        // medium में रैंक साथ न हो तो (PlayerBar) ID बड़ा — 12 (समीक्षा 13: ≈7dp पढ़ने में कठिन)
+        child: GoldTag(idText, size: switch (size) { PlayerBadgeSize.large => 12.5, PlayerBadgeSize.medium => showRank ? 10.5 : 12, PlayerBadgeSize.small => 9.5 }),
       ));
     } else if (idFallback != null) {
       id = idFallback;
@@ -306,12 +307,15 @@ class PlayerRankChip extends StatelessWidget {
         shape: const ChamferShape(cut: 5),
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tc[0], tc[1], tc[2]], stops: const [0, .55, 1]),
       ),
+      // समीक्षा 13 🟠7: hi-320 पर "प्लैटि…" — रैंक का नाम कटे नहीं, जगह कम हो तो अक्षर छोटे (FittedBox)
       child: Center(
         widthFactor: 1,
-        child: Text(text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: height * .58, color: const Color(0xFF1B1405), height: 1.1)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text,
+              maxLines: 1,
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: height * .58, color: const Color(0xFF1B1405), height: 1.1)),
+        ),
       ),
     );
   }
