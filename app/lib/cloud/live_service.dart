@@ -436,6 +436,7 @@ class LiveService extends ChangeNotifier {
   // ------------------------------------------------------------ भेजना (a)
   /// null = भेजा (cur = यह मैच, "मैं हूँ" चालू); वरना l10n key
   Future<String?> send({required FriendRow f, required LiveMatch draft}) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'lv_need_login';
     if (f.uid == me) return 'fr_self';
     if (f.status != 'ok') return 'lv_friends_only';
@@ -508,6 +509,7 @@ class LiveService extends ChangeNotifier {
 
   // ------------------------------------------------------------ पाने वाला (b): एक छुअन
   Future<String?> accept(LiveMatch m) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'lv_need_login';
     lastErrorDetail = null;
     await clock.ensure(samples: 3);
@@ -534,6 +536,7 @@ class LiveService extends ChangeNotifier {
 
   /// id से (सूचना के "स्वीकार करें" से — ऐप अभी खुला)
   Future<String?> acceptById(String id) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'lv_need_login';
     lastErrorDetail = null;
     try {

@@ -75,7 +75,16 @@ class AccountCard extends StatelessWidget {
                 final r = await c.restore();
                 if (context.mounted) toast(context, s.f('cl_restore_done', {'n': r.down}));
               }),
-              _Act(icon: Icons.logout_rounded, label: s.t('cl_signout'), onTap: () => c.signOut()),
+              _Act(icon: Icons.logout_rounded, label: s.t('cl_signout'), onTap: () async {
+                // login अनिवार्य: बाहर निकलते ही इस फ़ोन का डेटा हटता है (दूसरा खाता यहाँ पुराना डेटा न मिलाए) — पहले backup
+                if (c.requireLogin) {
+                  if (!await confirm(context, s.t('cl_signout_q'), s.t('cl_signout_b'), s.t('cl_signout'))) return;
+                  final e = await c.signOut(wipe: true);
+                  if (e != null && context.mounted) toast(context, s.t(e));
+                } else {
+                  await c.signOut();
+                }
+              }),
             ]),
           ],
         ]),
@@ -122,9 +131,9 @@ class AccountCard extends StatelessWidget {
                 style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.15, shadows: lite ? null : [Shadow(color: edge.withValues(alpha: .9), blurRadius: 10)])),
           ),
         ]),
-        const SizedBox(height: 8),
-        // "वैकल्पिक — बिना लॉग-इन भी पूरा ऐप चलता है" — हरी तिरछी पट्टी
-        Container(
+        // "वैकल्पिक — बिना लॉग-इन भी पूरा ऐप चलता है" — हरी तिरछी पट्टी; login अनिवार्य (PR 12) हो तो यह वाक्य झूठा, इसलिए नहीं
+        if (!c.requireLogin) const SizedBox(height: 8),
+        if (!c.requireLogin) Container(
           key: const ValueKey('acct_optional'),
           constraints: const BoxConstraints(minHeight: 30),
           padding: const EdgeInsets.fromLTRB(10, 4, 14, 4),
@@ -261,7 +270,9 @@ Future<void> googleLogin(BuildContext context) async {
 }
 
 class UsernameSheet extends StatefulWidget {
-  const UsernameSheet({super.key});
+  /// [inline] = LoginGate के भीतर (पन्ना है, sheet नहीं): सहेजने पर बंद नहीं करना, गेट ख़ुद खुल जाता है
+  const UsernameSheet({super.key, this.inline = false});
+  final bool inline;
   @override
   State<UsernameSheet> createState() => UsernameSheetState();
 }
@@ -304,8 +315,8 @@ class UsernameSheetState extends State<UsernameSheet> {
       setState(() => err = e);
       return;
     }
-    Navigator.pop(context);
-    toast(context, st.s.f('cl_welcome', {'u': st.cloud.username ?? ''}));
+    if (!widget.inline) Navigator.pop(context);
+    if (mounted) toast(context, st.s.f('cl_welcome', {'u': st.cloud.username ?? ''}));
   }
 
   @override
@@ -315,7 +326,7 @@ class UsernameSheetState extends State<UsernameSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('un_title'), style: h2),
+        Text(s.t(widget.inline ? 'lg_name_t' : 'un_title'), style: h2),
         const SizedBox(height: 4),
         Text(s.t('un_help'), style: small),
         const SizedBox(height: 10),

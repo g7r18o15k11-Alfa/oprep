@@ -191,9 +191,9 @@ class AppDrawer extends StatelessWidget {
         children: [
           _Item(Icons.sports_kabaddi_rounded, G.special2, s.t('ch_title'),
               key: const ValueKey('dr_challenges'),
-              badge: st.cloud.signedIn && LiveService.of(st.cloud).badge > 0 ? '${LiveService.of(st.cloud).badge}' : null,
-              onTap: () => go(const PlayFriendsScreen())),
-          _Item(Icons.flash_on_rounded, G.gold2, s.t('coinloot_t'), key: const ValueKey('dr_loot'), onTap: () => run((c) => openCoinLoot(c))),
+              badge: st.cloud.social && LiveService.of(st.cloud).badge > 0 ? '${LiveService.of(st.cloud).badge}' : null,
+              onTap: st.cloud.isMinor ? () => run((c) => toast(c, s.t('cl_minor'))) : () => go(const PlayFriendsScreen())),
+          _Item(Icons.flash_on_rounded, G.gold2, s.t('coinloot_t'), key: const ValueKey('dr_loot'), onTap: () => run((c) => st.cloud.isMinor ? toast(c, s.t('cl_minor')) : openCoinLoot(c))),
         ],
       ),
     ];

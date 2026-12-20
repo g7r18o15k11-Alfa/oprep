@@ -13,6 +13,7 @@ import 'cloud/firebase_store.dart';
 import 'core/app_state.dart';
 import 'core/flavor.dart';
 import 'screens/coins_hub.dart';
+import 'screens/login_gate.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
@@ -58,9 +59,11 @@ Future<CloudService> startCloud() async {
     return CloudService(
       store: FirebaseDocStore(),
       auth: FirebaseAuthPort(serverClientId: webClientId),
+      requireLogin: true,
     );
   } catch (_) {
-    return CloudService();
+    // Firebase शुरू ही न हो सका: login अनिवार्य है इसलिए ऐप खुलेगा नहीं, गेट संदेश दिखाएगा (lg_unavailable)
+    return CloudService(requireLogin: true);
   }
 }
 
@@ -203,7 +206,10 @@ class OPrepApp extends StatelessWidget {
       theme: buildTheme(),
       // GfxScope: "हल्के इफ़ेक्ट" (सेटिंग/low-RAM) — blur, glow, चलती रोशनी बंद; "कम एनिमेशन" भी माना जाता है
       // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
-      builder: (context, child) => GfxScope(
+      builder: (context, child) => !st.cloud.gateOpen
+          // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट (अपनी Overlay में, ताकि TextField चले)
+          ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
+          : GfxScope(
         liteMode: st.liteEffects,
         // v0.3.6 ध्यान-popup (दोस्तों के न्योते आदि) — onboarding पूरा होने के बाद, हर पन्ने के ऊपर, एक समय पर एक
         child: AttentionHost(

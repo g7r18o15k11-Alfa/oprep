@@ -189,7 +189,7 @@ class QaService extends ChangeNotifier {
 
   String? _consent() {
     final age = st.profile.ageOn(_now);
-    if (age != null && age < 13) return 'cl_under13';
+    if (age != null && age < minAppAge) return 'cl_under13';
     if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
     return null;
   }
@@ -229,6 +229,7 @@ class QaService extends ChangeNotifier {
   // ------------------------------------------------------------ पूछना
   /// null = पूछ लिया; वरना (key, सेकंड)
   Future<(String, int)?> ask({required String exam, required String subj, required String text, Uint8List? photo}) async {
+    if (cloud.isMinor) return ('cl_minor', 0);
     if (!cloud.signedIn || me == null) return ('cl_not_signed', 0);
     final con = _consent();
     if (con != null) return (con, 0);
@@ -282,6 +283,7 @@ class QaService extends ChangeNotifier {
   }
 
   Future<(String, int)?> answer(QaQuestion q, String text) async {
+    if (cloud.isMinor) return ('cl_minor', 0);
     if (!cloud.signedIn || me == null) return ('cl_not_signed', 0);
     final con = _consent();
     if (con != null) return (con, 0);

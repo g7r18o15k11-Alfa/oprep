@@ -207,6 +207,7 @@ class CoinLootService extends ChangeNotifier {
 
   // ------------------------------------------------------------ कमरा बनाना / जुड़ना / छोड़ना
   Future<String?> create({required LootMode mode, required int size, required int entry, required int nq, required String subj, required String sname}) async {
+    if (cloud.isMinor) return 'cl_minor';
     final pre = precheck(entry);
     if (pre != null) return pre;
     for (var attempt = 0; attempt < 3; attempt++) {
@@ -261,6 +262,7 @@ class CoinLootService extends ChangeNotifier {
   String? peekError;
 
   Future<String?> joinByCode(String raw) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn) return 'cl_not_signed';
     final code = raw.trim().toUpperCase();
     if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(code)) return 'lt_code_bad';
@@ -270,6 +272,7 @@ class CoinLootService extends ChangeNotifier {
   }
 
   Future<String?> joinRoom(LootRoom r) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (r.players.contains(me)) {
       await open(r.id);
       return null;
@@ -408,6 +411,7 @@ class CoinLootService extends ChangeNotifier {
 
   // ------------------------------------------------------------ न्योता
   Future<String?> invite(String uid, {String? name, bool again = false}) async {
+    if (cloud.isMinor) return 'cl_minor';
     final r = room;
     if (r == null || r.host != me) return 'lt_host_only';
     try {

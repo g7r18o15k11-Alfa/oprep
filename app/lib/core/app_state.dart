@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -119,40 +120,7 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     final j = store.read(_key);
     if (j != null) {
-      onboarded = j['onboarded'] == true;
-      lang = (j['lang'] as String?) ?? 'hi';
-      country = (j['country'] as String?) ?? 'IN';
-      currentExam = j['exam'] as String?;
-      masterExamId = j['mx'] as String?;
-      mcqLang = Map<String, String>.from((j['mcqLang'] as Map?) ?? const {});
-      (j['qf'] as Map? ?? const {}).forEach((k, v) => qFilters['$k'] = QFilter.fromJson(v));
-      (j['sf'] as Map? ?? const {}).forEach((k, v) => studyFinder['$k'] = Map<String, Object?>.from(v as Map));
-      levelPromptDay = j['lpd'] as String?;
-      final fx = j['fx'];
-      if (fx is Map) {
-        soundOn = fx['snd'] != false;
-        hapticOn = fx['hap'] != false;
-        musicOn = fx['mus'] != false;
-        liteFx = fx['lite'] as bool?;
-      }
-      boardVisible = j['bv'] != false;
-      shareStudying = j['shs'] != false;
-      caTag = j['cat'] as String?;
-      // चरण A: नाप-सूची में 3 छोटे नाप आगे जुड़े — पुराना 'rsz' (पुरानी सूची का index) +3 पर मिलता है
-      final rsz2 = (j['rsz2'] as num?)?.toInt();
-      final rszOld = (j['rsz'] as num?)?.toInt();
-      readSize = ReadSize.clamp(rsz2 ?? (rszOld == null ? ReadSize.defaultIndex : rszOld + ReadSize.legacyShift));
-      // दौर 2 (निदेशक, 19 दिसं रात): डिफ़ॉल्ट Tiro। ख़ुद चुना फ़ॉन्ट 'rfont' में सहेजा रहता है (वही चलेगा); 'rfont' न हो =
-      // कभी चुना नहीं → नया डिफ़ॉल्ट। सीमा: पुराने संस्करण में Mukta (तब का डिफ़ॉल्ट) सहेजा ही नहीं जाता था, इसलिए जिसने
-      // जान-बूझकर Mukta चुना था वह भी "बिना चुनाव" दिखता है और उसे Tiro मिलेगा (मेनू से फिर Mukta चुन सकता है)।
-      readFontChosen = ReadFont.ids.contains(j['rfont']);
-      readFont = readFontChosen ? j['rfont'] as String : ReadFont.defaultId;
-      readTheme = ReadTheme.values.asNameMap()[j['rth']] ?? ReadTheme.dark;
-      readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
-      noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
-      streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;
-      final pj = j['profile'];
-      if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
+      _applyState(j);
     } else {
       await _detectCountry();
     }
@@ -168,6 +136,12 @@ class AppState extends ChangeNotifier {
       await repo.loadDiagrams();
     } catch (_) {}
     await feeds.load();
+    await _warmExams();
+    _useStreakShield();
+  }
+
+  /// परीक्षा-सूची और चुनी परीक्षाओं के छोटे manifest पहले से (Home के कार्ड नाम दिखा सकें)
+  Future<void> _warmExams() async {
     try {
       exams = await repo.index();
       // चुनी परीक्षाओं के manifest पहले से (छोटे) — Home के कार्ड नाम दिखा सकें
@@ -183,7 +157,6 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       exams = exams.isEmpty ? [] : exams;
     }
-    _useStreakShield();
   }
 
   /// स्ट्रीक कवच (दुकान का पावर-अप): कल कुछ नहीं पढ़ा पर परसों पढ़ा था → एक कवच ख़र्च, कल गिना जाए
@@ -232,6 +205,7 @@ class AppState extends ChangeNotifier {
         if (readDim > 0) 'rdim': readDim,
         if (noteSource != 'alfa') 'nsrc': noteSource,
         if (streakCelebrated > 0) 'sc': streakCelebrated,
+        if (adult != null) 'a18': adult,
         'profile': profile.toJson(),
       };
 
@@ -351,6 +325,20 @@ class AppState extends ChangeNotifier {
 
   /// लगातार दिनों का कौन-सा पड़ाव मनाया जा चुका (3/7/14/30/50/100)
   int streakCelebrated = 0;
+
+  /// "क्या आप 18+ हैं?" का उत्तर (LoginGate की पहली स्क्रीन; स्व-घोषणा): true/false, null = अभी पूछा नहीं। खाते के साथ बहाल होता है
+  bool? adult;
+  void answerAdult(bool yes) {
+    adult = yes;
+    save();
+  }
+
+  /// 18 से कम? जन्मतिथि भरी हो तो वही (वही पक्की); वरना ऊपर का उत्तर ("नहीं" = कम)। 18 से कम पर समुदाय की बातचीत/दोस्ती बंद
+  /// (लीडरबोर्ड पर प्रदर्शन दिखता है) — निदेशक, 20 दिसं।
+  bool get isMinor {
+    final a = profile.ageOn(now);
+    return a != null ? a < 18 : adult == false;
+  }
   void markStreakCelebrated(int days) {
     streakCelebrated = days;
     save();
@@ -480,6 +468,7 @@ class AppState extends ChangeNotifier {
     onboarded = true;
     save();
     _preloadEssentials(profile.exams);
+    unawaited(cloud.pushProfile());
   }
 
   void updateProfile(Profile p) {
@@ -487,6 +476,7 @@ class AppState extends ChangeNotifier {
     if (!profile.exams.contains(currentExam)) currentExam = profile.exams.isEmpty ? null : profile.exams.first;
     _lockExam();
     save();
+    unawaited(cloud.pushProfile());
   }
 
   ExamEntry? examEntry(String id) {
@@ -526,6 +516,44 @@ class AppState extends ChangeNotifier {
 
   int get streak => progress.streak(activeDays);
 
+  /// फ़ोन में लिखी ऐप-स्थिति (भाषा, परीक्षा, सेटिंग, प्रोफ़ाइल, onboarded…) लगाएँ — शुरुआत में और खाते से बहाली के बाद
+  void _applyState(Map<String, dynamic> j) {
+    onboarded = j['onboarded'] == true;
+    lang = (j['lang'] as String?) ?? 'hi';
+    country = (j['country'] as String?) ?? 'IN';
+    currentExam = j['exam'] as String?;
+    masterExamId = j['mx'] as String?;
+    mcqLang = Map<String, String>.from((j['mcqLang'] as Map?) ?? const {});
+    qFilters.clear();
+    studyFinder.clear();
+    (j['qf'] as Map? ?? const {}).forEach((k, v) => qFilters['$k'] = QFilter.fromJson(v));
+    (j['sf'] as Map? ?? const {}).forEach((k, v) => studyFinder['$k'] = Map<String, Object?>.from(v as Map));
+    levelPromptDay = j['lpd'] as String?;
+    final fx = j['fx'];
+    if (fx is Map) {
+      soundOn = fx['snd'] != false;
+      hapticOn = fx['hap'] != false;
+      musicOn = fx['mus'] != false;
+      liteFx = fx['lite'] as bool?;
+    }
+    boardVisible = j['bv'] != false;
+    shareStudying = j['shs'] != false;
+    caTag = j['cat'] as String?;
+    // चरण A: नाप-सूची में 3 छोटे नाप आगे जुड़े — पुराना 'rsz' (पुरानी सूची का index) +3 पर मिलता है
+    final rsz2 = (j['rsz2'] as num?)?.toInt();
+    final rszOld = (j['rsz'] as num?)?.toInt();
+    readSize = ReadSize.clamp(rsz2 ?? (rszOld == null ? ReadSize.defaultIndex : rszOld + ReadSize.legacyShift));
+    readFontChosen = ReadFont.ids.contains(j['rfont']);
+    readFont = readFontChosen ? j['rfont'] as String : ReadFont.defaultId;
+    readTheme = ReadTheme.values.asNameMap()[j['rth']] ?? ReadTheme.dark;
+    readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
+    noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
+    streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;
+    adult = j['a18'] as bool?;
+    final pj = j['profile'];
+    if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
+  }
+
   /// सारा डेटा मिटाएँ (सेटिंग)
   /// restore के बाद: फ़ोन में लिखा डेटा फिर से पढ़ें
   Future<void> reloadLocal() async {
@@ -537,13 +565,7 @@ class AppState extends ChangeNotifier {
     arcade.reset();
     ess.reset();
     final j = store.read(_key);
-    if (j != null) {
-      lang = (j['lang'] as String?) ?? lang;
-      currentExam = j['exam'] as String? ?? currentExam;
-      mcqLang = Map<String, String>.from((j['mcqLang'] as Map?) ?? const {});
-      final pj = j['profile'];
-      if (pj is Map<String, dynamic>) profile = Profile.fromJson(pj);
-    }
+    if (j != null) _applyState(j);
     _lockExam();
     coins.load();
     tracker.load();
@@ -552,6 +574,9 @@ class AppState extends ChangeNotifier {
     physical.load();
     arcade.load();
     ess.load();
+    notifyListeners();
+    // खाते से आई प्रोफ़ाइल की परीक्षाओं की सामग्री-सूची (नए फ़ोन पर पहली बार)
+    await _warmExams();
     notifyListeners();
   }
 
