@@ -10,7 +10,7 @@ dependencies:
 
 यह package साथ लाता है:
 - `oprep_avatar` (path `../oprep_avatar`) — योद्धा और `WarriorLevel`; ऐप में पहले से है। Package उसे बदलता नहीं।
-- `audioplayers ^6.8.1` — breakzone की वजह से ऐप में पहले से है (`audioplayers_android 5.3.0`)।
+- `audioplayers ^6.8.1` — ऐप में पहले से है (`audioplayers_android 5.3.0`)।
 - `material_ui ^1.11.1` — ऐप वाला ही।
 
 **कोई नई native dependency नहीं, कोई asset नहीं, कोई font नहीं।** Fonts: ऐप के `Mukta` और `SpaceGrotesk` family-नाम

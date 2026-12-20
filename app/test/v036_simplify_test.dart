@@ -233,23 +233,19 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('स्टडी रूम: क़दम 1 समय · क़दम 2 एक पंक्ति (शीट में बदलें) · आँकड़े नहीं', (t) async {
+    testWidgets('स्टडी रूम (दौर 2): क़दम 1 विषय-टॉपिक · क़दम 2 क्या पढ़ेंगे · घड़ी नीचे · आँकड़े/किताब-पंक्ति नहीं', (t) async {
       phone(t);
       final st = await seeded(t);
       await pumpTab(t, st, const RoomTab());
       expect(find.byKey(const ValueKey('room_step1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('room_choice')), findsOneWidget);
+      expect(find.byKey(const ValueKey('room_step2')), findsOneWidget);
       expect(find.byKey(const ValueKey('topic_card')), findsNothing);
       expect(find.text(st.s.t('study_stats')), findsNothing);
-      await t.tap(find.byKey(const ValueKey('room_choice')));
-      await settle(t);
-      await t.tap(find.byKey(const ValueKey('room_kind_ol')));
-      await settle(t);
-      expect(st.studyFinder[st.exam]?['kind'], 'ol');
-      await t.tap(find.byKey(const ValueKey('room_choice_ok')));
-      await settle(t);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('room_self_row')), 300);
-      expect(find.byKey(const ValueKey('room_self_row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('room_self_row')), findsNothing);
+      final y1 = t.getTopLeft(find.byKey(const ValueKey('room_step1'))).dy;
+      final y2 = t.getTopLeft(find.byKey(const ValueKey('room_step2'))).dy;
+      final y3 = t.getTopLeft(find.byKey(const ValueKey('room_clock'))).dy;
+      expect(y1 < y2 && y2 < y3, isTrue, reason: 'क्रम: विषय → क्या पढ़ेंगे → स्टॉप-वॉच');
       await teardown(t);
     });
 

@@ -21,8 +21,6 @@ dependencies:
     path: ../packages/oprep_avatar
   oprep_arcade:
     path: ../packages/oprep_arcade
-  oprep_breakzone:
-    path: ../packages/oprep_breakzone
   oprep_style:
     path: ../packages/oprep_style
   firebase_core: ^5.2.0

@@ -117,7 +117,7 @@ void main() {
   group('सेल्फ़ स्टडी रूम', () {
     for (final lang in ['hi', 'en']) {
       for (final w in [360.0, 320.0]) {
-        testWidgets('$lang ${w.toInt()} नाम, साफ़ पाठ, रुका-टाइमर डिब्बा, ब्रेक ज़ोन पट्टी', (t) async {
+        testWidgets('$lang ${w.toInt()} नाम, साफ़ पाठ, रुका-टाइमर पंक्ति, ब्रेक ज़ोन नहीं', (t) async {
           phone(t, w: w, h: 1400);
           final st = await seeded(t, lang: lang);
           st.room.endedRed = true;
@@ -127,7 +127,7 @@ void main() {
           expect(st.s.t('room_title'), lang == 'hi' ? 'सेल्फ़ स्टडी रूम' : 'Self Study Room');
           expect(st.s.t('tab_room'), st.s.t('room_title'));
           expect(find.byKey(const ValueKey('room_red_ended')), findsOneWidget);
-          expect(find.byKey(const ValueKey('room_break')), findsOneWidget);
+          expect(find.byKey(const ValueKey('room_break')), findsNothing, reason: 'दौर 2: ब्रेक ज़ोन पूरा हटा');
           await shot(t, '${lang}_${w.toInt()}_room');
           await teardown(t);
         });

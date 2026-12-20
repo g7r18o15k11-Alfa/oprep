@@ -22,7 +22,6 @@
 | CORE | `/home/claude/oprep/app/` (मुख्य ऐप) + `/home/claude/oprep/tools/content_pack/` | ऐप का ढाँचा, सामग्री-loader, इंजन, सारी मुख्य स्क्रीनें, packages जोड़ना, APK |
 | PHYSICAL | `/home/claude/oprep/packages/oprep_physical/` | परीक्षा-वार PET, GPS रनिंग घड़ी, BMI और लंबाई-वज़न, workout सुझाव |
 | AVATAR | `/home/claude/oprep/packages/oprep_avatar/` | कार्टून योद्धा (8 लेवल + दुकान की चीज़ें), लेवल-बिल्ला, सिक्के उड़ने का animation |
-| BREAKZONE | `/home/claude/oprep/packages/oprep_breakzone/` | 3 छोटे खेल, सुकून की आवाज़ें, 5 मिनट का ब्रेक-timer |
 
 - हर package एक अलग Flutter package होगा (`flutter create --template=package` से), जिसका अपना `pubspec.yaml` और tests हों। मुख्य ऐप उसे `path:` dependency से जोड़ेगा।
 - **सिर्फ़ CORE** मुख्य ऐप की `pubspec.yaml` और `AndroidManifest.xml` बदलेगा। Package agents अपनी ज़रूरतें, जैसे Android permissions या manifest की पंक्तियाँ, `INTEGRATION.md` में लिखें।

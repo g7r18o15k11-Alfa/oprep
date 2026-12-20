@@ -1,4 +1,4 @@
-// ख) सेल्फ़ स्टडी रूम · ब्रेक ज़ोन · "सिक्के कहाँ लगाएँ" — निदेशक-फ़ीडबैक APK v0.5.0 (19 दिसं 2026)।
+// ख) सेल्फ़ स्टडी रूम · "सिक्के कहाँ लगाएँ" (ब्रेक ज़ोन दौर 2 में पूरा हटा) — निदेशक-फ़ीडबैक APK v0.5.0 (19 दिसं 2026)।
 // बग: "पढ़ाई शुरू करें" के बाद स्टॉप-वॉच का सेकंड/मिली-सेकंड रुका रहता था, रोकें/शुरू करें का कोई असर नहीं दिखता था।
 // असली कारण: कमरे की घड़ी RoomSession.studiedSec दिखाती थी = StudyTracker का पढ़ाई-समय, जो सिर्फ़ तब बढ़ता है जब
 // नोट्स/वन-लाइनर/क्विज़ (StudyZone) खुला हो और फ़ोन छुआ जा रहा हो — कमरे के टैब पर (जहाँ घड़ी है) zones = 0, इसलिए
@@ -15,7 +15,6 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/screens/coins_hub.dart';
 import 'package:oprep/screens/room.dart';
 import 'package:oprep/widgets/study_zone.dart';
-import 'package:oprep_breakzone/oprep_breakzone.dart' show BreakZoneScreen;
 
 import 'screens_test.dart' show seeded, app, settle, teardown;
 
@@ -159,30 +158,19 @@ void main() {
   // ------------------------------------------------------------------ proof golden: hi360 · hi320 · en360
   for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
     final tag = '${lang}_${w.toInt()}';
-    testWidgets('$tag रूम: चुनाव · चलती · रुकी', (t) async {
+    testWidgets('$tag रूम: शुरुआत · चलती · रुकी', (t) async {
       _phone(t, w: w);
       final st = await seeded(t, lang: lang);
       await _room(t, st);
       expect(find.byKey(const ValueKey('room_step1')), findsOneWidget);
-      expect(find.text(st.s.t('rmB_pick_h')), findsOneWidget);
       await _shot(t, '${tag}_room_pick');
       st.room.start(50 * 60);
       await settle(t);
       await _tick(t, st, const Duration(minutes: 12, seconds: 34, milliseconds: 560));
       await _shot(t, '${tag}_room_running');
+      await t.ensureVisible(find.byKey(const ValueKey('room_pause')));
       await t.tap(find.byKey(const ValueKey('room_pause')));
       await _shot(t, '${tag}_room_paused');
-      await t.drag(find.byType(Scrollable).first, const Offset(0, -500));
-      await _shot(t, '${tag}_room_bottom');
-      await teardown(t);
-    });
-
-    testWidgets('$tag ब्रेक ज़ोन (कोई संगीत नहीं)', (t) async {
-      _phone(t, w: w);
-      final st = await seeded(t, lang: lang);
-      await t.pumpWidget(app(st, BreakZoneScreen(lang: lang, onBackToStudy: () {}, seed: 4))); // seed: हर बार वही पहेली (golden)
-      await _shot(t, '${tag}_break');
-      expect(find.byType(Slider), findsNothing);
       await teardown(t);
     });
 
