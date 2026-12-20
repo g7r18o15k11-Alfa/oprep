@@ -50,7 +50,14 @@ class ArcadeHome extends StatefulWidget {
     this.haptics = true,
     this.hooks = const ArcadeStudyHooks(),
     this.showHeader = true,
+    this.proLocked = const {},
+    this.onProLocked,
   });
+
+  /// Host's PRO lock (OPrep Direct APK): these games show "🔒 PRO" and a tap calls [onProLocked]
+  /// instead of opening (the host shows its own unlock page). Empty = no PRO locks.
+  final Set<String> proLocked;
+  final void Function(String gameId)? onProLocked;
 
   /// false = host already shows its own app bar (title, back, coins) — skip the hub's header row
   /// (otherwise two back arrows / two titles stack up).
@@ -187,6 +194,10 @@ class _ArcadeHomeState extends State<ArcadeHome> {
   );
 
   Future<void> _tap(ArcadeGameInfo g) async {
+    if (widget.proLocked.contains(g.id)) {
+      widget.onProLocked?.call(g.id);
+      return;
+    }
     final gate = _gate(g);
     switch (gate.state) {
       case GateState.lockedLevel:
@@ -261,7 +272,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
             slivers: [
               if (widget.showHeader) SliverToBoxAdapter(child: _header(context)) else const SliverToBoxAdapter(child: SizedBox(height: 8)),
               SliverToBoxAdapter(child: _timeStrip(capReached)),
-              if (widget.isPro || widget.trialAllFree)
+              if ((widget.isPro || widget.trialAllFree) && widget.proLocked.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
@@ -275,7 +286,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
                 sliver: SliverList.separated(
                   itemCount: games.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (_, i) => _GameCard(info: games[i], gate: _gate(games[i]), s: s, progress: _progress, onTap: () => _tap(games[i])),
+                  itemBuilder: (_, i) => _GameCard(info: games[i], gate: _gate(games[i]), s: s, progress: _progress, proLocked: widget.proLocked.contains(games[i].id), onTap: () => _tap(games[i])),
                 ),
               ),
               SliverToBoxAdapter(
@@ -470,7 +481,8 @@ class _ArcadeHomeState extends State<ArcadeHome> {
 }
 
 class _GameCard extends StatelessWidget {
-  const _GameCard({required this.info, required this.gate, required this.s, required this.progress, required this.onTap});
+  const _GameCard({required this.info, required this.gate, required this.s, required this.progress, required this.onTap, this.proLocked = false});
+  final bool proLocked;
   final ArcadeGameInfo info;
   final GameGate gate;
   final ArcadeStrings s;
@@ -480,7 +492,7 @@ class _GameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = gameColor(info.id);
-    final locked = !gate.isUnlocked;
+    final locked = !gate.isUnlocked || proLocked;
     final subj = info.subjects.map((x) => s.t('subj.${x.name}')).join(' · ');
     final best = progress.best[info.id] ?? 0;
     final stars = _stars(info.id);
@@ -494,7 +506,7 @@ class _GameCard extends StatelessWidget {
         ? s.f('card.energy', {'n': info.energyPlay})
         : s.f('card.energyRange', {'a': lo, 'b': hi});
 
-    final (statusText, statusColor, statusIcon) = switch (gate.state) {
+    final (statusText, statusColor, statusIcon) = proLocked ? (s.t('card.proLocked'), AC.gold, Icons.lock_rounded) : switch (gate.state) {
       GateState.lockedLevel => (s.f('card.unlockAt', {'level': LevelSystem.info(info.unlockLevel).name(s.lang)}), AC.muted, Icons.lock_rounded),
       GateState.needCoinsToUnlock => (s.f('card.moreCoins', {'n': gate.coinsShort}), AC.orange, Icons.savings_rounded),
       // समीक्षा 08: मुफ़्त में खुलने वाला खेल = खुला (ताला / "अभी खोलें" नहीं; छूते ही खेल)
@@ -565,7 +577,7 @@ class _GameCard extends StatelessWidget {
                   ),
                 ),
                 // ताले वाले खेल पर "मुफ़्त" नहीं — "सिल्वर पर खुलेगा · मुफ़्त" उलझाता था (समीक्षा 06)
-                if (gate.state != GateState.lockedLevel) ...[
+                if (gate.state != GateState.lockedLevel && !proLocked) ...[
                   const SizedBox(width: 8),
                   const Icon(Icons.bolt_rounded, size: 16, color: AC.gold),
                   Flexible(

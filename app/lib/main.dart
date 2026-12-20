@@ -18,6 +18,7 @@ import 'screens/shell.dart';
 import 'screens/splash.dart';
 import 'widgets/common.dart';
 import 'widgets/coach_marks.dart';
+import 'widgets/premium_gate.dart' show proPageGuard;
 import 'widgets/record_layer.dart';
 import 'widgets/study_zone.dart';
 import 'core/recorder.dart';
@@ -89,6 +90,8 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     try {
       await Premium.instance.init(st.store.prefs);
     } catch (_) {}
+    // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
+    pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
     try {
       st.autoLite = await const MethodChannel('oprep/device').invokeMethod<bool>('lowRam') ?? false;

@@ -57,6 +57,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'kind.learning': ('सीखने वाला', 'Learning'),
   'kind.fun': ('मज़ेदार', 'Fun'),
   'card.open': ('खुला', 'Unlocked'),
+  'card.proLocked': ('PRO में खुलेगा', 'Opens with PRO'),
   'card.unlockAt': ('{level} पर खुलेगा', 'Unlocks at {level}'),
   'card.unlockFor': ('{n} सिक्कों में खोलें', 'Unlock for {n} coins'),
   'card.unlockFree': ('अभी खोलें', 'Unlock now'),

@@ -17,6 +17,7 @@ import '../engine/study_pick.dart';
 import '../widgets/common.dart';
 import '../widgets/count_stepper.dart' show startCount;
 import '../widgets/gfx/game.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium, pickName, pickOpen;
 import '../widgets/topic_picker.dart' show showTopicSheet;
 import 'launchers.dart';
 import 'study_finder.dart' show FinderSel;
@@ -63,8 +64,22 @@ class McqSetup {
 const mcqSetupPool = Launch.practicePool;
 
 /// सेटअप खोलें (कहीं से भी MCQ) — [tag] = दबाया बटन (उस पर घूमता चिह्न)
-Future<void> openMcqSetup(BuildContext context, McqSetup setup, {String? pageTitle, Object? tag}) =>
-    startTest(context, () => buildMcqSpec(AppScope.read(context), setup, pageTitle: pageTitle), tag: tag);
+Future<void> openMcqSetup(BuildContext context, McqSetup setup, {String? pageTitle, Object? tag}) async {
+  // खंड H: Direct APK के प्रो-ताले — बंद टॉपिक/भाग/विषय, सब-विषय मिक्स और PYQ-अभ्यास पर ताले-पन्ना (ग़लतियाँ हमेशा मुफ़्त)
+  if (!mcqSetupOpen(setup)) {
+    final p = setup.pick;
+    if (!await ensurePremium(context, what: p == null ? null : pickName(p))) return;
+    if (!context.mounted) return;
+  }
+  return startTest(context, () => buildMcqSpec(AppScope.read(context), setup, pageTitle: pageTitle), tag: tag);
+}
+
+/// खंड H: यह MCQ-सेटअप बिना प्रो के खुल सकता है?
+bool mcqSetupOpen(McqSetup s) => switch (s.mode) {
+      McqMode.mistakes => true,
+      McqMode.pyq => ProAccess.unlocked,
+      McqMode.scope => s.pick == null ? ProAccess.unlocked : pickOpen(s.pick!),
+    };
 
 /// चुनाव की प्रश्न-गिनती (प्रकार × स्तर) — manifest से, बिना प्रश्न-फ़ाइल खोले
 TypeCounts? setupCounts(Manifest m, McqSetup s) {

@@ -10,6 +10,7 @@ import 'test_runner.dart';
 import 'topic.dart';
 import '../master/master_ui.dart';
 import '../widgets/gfx/game.dart';
+import '../widgets/premium_gate.dart' show ProLockTag, topicShowsLock;
 
 /// विषय का level-map: अध्याय → टॉपिक-पड़ाव (⭐ 1/2/3), सारे टॉपिक खुले; अध्याय के अंत में बॉस चैलेंज
 class SubjectScreen extends StatelessWidget {
@@ -124,6 +125,7 @@ class _TopicNode extends StatelessWidget {
           Stars(got: got, max: topic.maxStars, size: 14),
           if (weak) const Icon(Icons.warning_amber_rounded, size: 15, color: G.amber),
         ],
+        trailing: topicShowsLock(topic) ? const ProLockTag() : null, // खंड H
         onTap: () => Navigator.push(context, page(TopicScreen(exam: exam, topic: topic))),
       ),
     );

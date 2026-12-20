@@ -8,7 +8,7 @@ import '../engine/paper_access.dart';
 import '../engine/papergen/pg_service.dart';
 import '../core/recorder.dart';
 import '../widgets/common.dart';
-import 'arcade.dart' show ArcadeHostRules;
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import 'launchers.dart';
 import 'test_runner.dart';
 
@@ -198,7 +198,7 @@ class _GenTile extends StatelessWidget {
 
   void _start(BuildContext context, AppState st) {
     final s = st.s;
-    if (!PaperAccess.canOpen(n - 1, isPro: ArcadeHostRules.isPro)) {
+    if (!PaperAccess.canOpen(n - 1, isPro: ProAccess.paid)) {
       showPaperLocked(context);
       return;
     }
@@ -278,7 +278,7 @@ class _PaperTile extends StatelessWidget {
   void _start(BuildContext context) {
     final st = AppScope.read(context);
     final s = st.s;
-    if (!PaperAccess.canOpen(indexInType, isPro: ArcadeHostRules.isPro)) {
+    if (!PaperAccess.canOpen(indexInType, isPro: ProAccess.paid)) {
       showPaperLocked(context);
       return;
     }
@@ -315,5 +315,7 @@ class _PaperTile extends StatelessWidget {
 /// पेपर Pro में (switch बंद होने के बाद): "Pro में खोलें / रिचार्ज करें" — अभी भुगतान नहीं, सिर्फ़ जानकारी
 Future<void> showPaperLocked(BuildContext context) {
   final s = AppScope.read(context).s;
+  // खंड H: Direct APK में ताले चालू → सीधे वही एक ताले-पन्ना (योजना · UPI · कोड)
+  if (ProAccess.enforced) return ensurePremium(context, what: (_) => s.t('paper_locked_t'));
   return infoSheet(context, s.t('paper_locked_t'), s.f('paper_locked_b', {'n': PaperAccess.freePerType}), button: s.t('paper_locked_btn'), onButton: () {});
 }

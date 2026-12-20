@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/premium.dart';
 import '../widgets/premium_gate.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
@@ -203,7 +202,7 @@ class _HomeBody extends StatelessWidget {
           title: m.t('mb_papers'),
           count: m.f('mb_n_papers', {'n': profile.papers}),
           onTap: () async {
-            if (Premium.instance.enabled && !await ensurePremium(context)) return;
+            if (!await ensurePremium(context, what: (_) => m.t('mb_papers'))) return; // खंड H: ProAccess (स्विच/flavor सहित)
             if (context.mounted) Navigator.push(context, page(MasterPapersScreen(exam: exam)));
           },
         ),
@@ -371,9 +370,10 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
                   mbStat(m.f('mb_n_q', {'n': _fmt(p.forTopic(t).q)}), fg: G.text),
                   if (p.forTopic(t).freq > 0) _fire(m, p.forTopic(t).freq),
                 ],
-                trailing: _FileBadge(path: t.file),
+                // खंड H: बंद टॉपिक सूची में दिखे (🔒 PRO), छिपे नहीं
+                trailing: ProAccess.masterTopicOpen(widget.subject.topicRank(t)) ? _FileBadge(path: t.file) : const ProLockTag(),
                 onTap: () async {
-                  if (Premium.instance.topicLocked(widget.subject.topicRank(t)) && !await ensurePremium(context)) return;
+                  if (!ProAccess.masterTopicOpen(widget.subject.topicRank(t)) && !await ensurePremium(context, what: (_) => t.hi)) return;
                   if (context.mounted) Navigator.push(context, page(MasterTopicScreen(exam: widget.exam, profile: p, topic: t)));
                 },
               ),

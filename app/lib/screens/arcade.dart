@@ -25,6 +25,7 @@ import 'game_practice.dart';
 import 'study_suggest.dart';
 import '../engine/study_first.dart';
 import '../widgets/voice_button.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 
 /// OP आर्केड (packages/oprep_arcade) का host-जोड़। सिक्के, खेल-समय, प्रगति ऐप रखता है; package सिर्फ़ callback देता है।
 /// ट्रायल: trialAllFree = true (खोलना/खेलना मुफ़्त; खेल-समय की सीमा फिर भी), showProOffer = false।
@@ -369,6 +370,11 @@ ArcadeConfig arcadeConfig(
 
 /// कोई खेल सीधे खोलें (सिक्के-hub के सुझाव, पढ़ाई टैब, साइड मेनू)
 Future<void> openArcadeGame(BuildContext context, String gameId) async {
+  // खंड H: Direct APK — मुफ़्त वालों के 3 खेल (kFreeArcadeGames), बाकी PRO (ताले-पन्ना)
+  if (!ProAccess.gameOpen(gameId)) {
+    await openArcadeProLock(context, gameId);
+    return;
+  }
   final st = AppScope.read(context);
   final info = arcadeGame(gameId);
   if (!ArcadeHostRules.trialAllFree && !info.alwaysOpen && !st.arcade.unlocked.contains(gameId)) {
@@ -387,6 +393,13 @@ Future<void> openArcadeGame(BuildContext context, String gameId) async {
   } finally {
     RecordingController.instance.exitGame();
   }
+}
+
+/// खंड H: बंद खेल का ताले-पन्ना (खुलने पर सीधे वही खेल)
+Future<void> openArcadeProLock(BuildContext context, String gameId) async {
+  final lang = AppScope.read(context).lang;
+  final ok = await ensurePremium(context, what: (_) => ArcadeStrings(lang).t('g.$gameId'));
+  if (ok && context.mounted) await openArcadeGame(context, gameId);
 }
 
 /// आज का मिशन-खेल (मुफ़्त; खेल खुला न हो तब भी — यह पढ़ाई है)
@@ -485,6 +498,12 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
               haptics: st.hapticOn,
               hooks: arcadeHooks(st),
               showHeader: false,
+              // खंड H: Direct APK के प्रो-ताले (Play/स्विच बंद = ख़ाली सूची)
+              proLocked: ProAccess.lockedGames(kArcadeCatalog.map((g) => g.id)),
+              onProLocked: (id) async {
+                await openArcadeProLock(context, id);
+                if (mounted) setState(() {});
+              },
             ),
           ),
         ],

@@ -18,6 +18,7 @@ import '../screens/shell.dart' show HomeShell, HomeShellState;
 import '../screens/test_runner.dart';
 import 'common.dart';
 import 'gfx/game.dart';
+import 'premium_gate.dart' show ProLockStrip, ProLockTag, pickName, pickOpen, topicShowsLock;
 
 /// पढ़ाई टैब का हिस्सा (v0.3.7, निदेशक): एक ही डिब्बा — क़दम 1 (विषय ▾ · भाग ▾ · टॉपिक ▾) और उसी के अंदर
 /// तीन बटन: नोट्स · वन-लाइनर · MCQ। अलग टॉपिक-कार्ड ("पढ़ो → याद करो → परखो", स्तर-चुनाव) नहीं;
@@ -169,12 +170,15 @@ class StudyActions extends StatelessWidget {
     final counts = [done[0] ? '✓' : '', ol > 0 ? '$ol' : '', q > 0 ? '$q' : ''];
     final mistakes = t == null ? 0 : st.progress.openMistakes(exam).where((m) => m.topic == t.id).length;
     final mcq = open.contains(2);
+    final locked = !pickOpen(pick);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (heading) ...[
         if (divider) const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 2)),
         StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
       ],
       if (notice != null) AlfaSoonStrip(notice!),
+      // खंड H: Direct APK — बंद टॉपिक/भाग पर ताला दिखे (छूने पर वही एक ताले-पन्ना)
+      if (locked) Padding(padding: const EdgeInsets.only(bottom: 6), child: ProLockStrip(what: pickName(pick))),
       for (var i = 0; i < 3; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -182,7 +186,7 @@ class StudyActions extends StatelessWidget {
             valueListenable: launching,
             builder: (context, busy, _) => ActionStrip(
               key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
-              icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
+              icon: locked ? Icons.lock_rounded : (done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i]),
               color: const [G.notes, G.oneLiner, G.mcq][i],
               label: labels[i],
               count: counts[i],
@@ -688,6 +692,7 @@ class _TopicRow extends StatelessWidget {
                   ]),
                 ),
                 if (marks.read) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.check_circle_rounded, color: C.easy, size: 20)),
+                if (topicShowsLock(t)) Padding(padding: const EdgeInsets.only(left: 6), child: ProLockTag(key: ValueKey('prl_topic_${t.id}'))),
               ]),
             ),
           ),

@@ -424,7 +424,14 @@ const termsUrl = 'https://www.alfaacademy.in/oprep-terms.html';
 const deleteAccountUrl = 'https://www.alfaacademy.in/oprep-delete-account.html';
 List<(String, String)> legalLinks(S s) => [(s.t('legal_privacy'), privacyUrl), (s.t('legal_terms'), termsUrl), (s.t('legal_delete'), deleteAccountUrl)];
 
-Route<T> page<T>(Widget w) => MaterialPageRoute<T>(builder: (_) => w);
+/// खंड H: हर पन्ने का एक द्वार — प्रो-ताले वाला पन्ना (नोट्स/वन-लाइनर) बंद हो तो उसकी जगह ताले-पन्ना
+/// (widgets/premium_gate.dart → proPageGuard; main.dart में जुड़ता है)। null लौटे = पन्ना जस का तस।
+Widget? Function(Widget w)? pageGuard;
+
+Route<T> page<T>(Widget w) {
+  final g = pageGuard?.call(w) ?? w;
+  return MaterialPageRoute<T>(builder: (_) => g);
+}
 
 String fmtHM(AppState st, int seconds) {
   final m = seconds ~/ 60;
