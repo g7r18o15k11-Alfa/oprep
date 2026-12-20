@@ -194,10 +194,13 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
 }
 
 /// वन-लाइनर set पूरा: तारे · "सेट पूरा!" · N दोहराए · "अब 10 प्रश्न से परखें"
-Future<void> showSetComplete(BuildContext context, {required String exam, Topic? topic, required int count}) {
+/// [count] = इस बार सच में गिने वन-लाइनर; [uncounted] = बहुत जल्दी पलटने से न गिने (20 दिसं 2026: पहले पुष्टि हमेशा पूरे
+/// set की संख्या कहती थी, गिनती चाहे 0 हुई हो)। नीचे आज के मिशन की असली प्रगति ("आज का मिशन: 50/50 ✔")।
+Future<void> showSetComplete(BuildContext context, {required String exam, Topic? topic, required int count, int uncounted = 0}) {
   final st = AppScope.read(context);
   final s = st.s;
   final canTest = topic != null && topic.q > 0;
+  final ol = st.mission().where((m) => m.id == 'ol').firstOrNull;
   return showDialog<void>(
     context: context,
     barrierColor: const Color(0xCC05070B),
@@ -208,6 +211,24 @@ Future<void> showSetComplete(BuildContext context, {required String exam, Topic?
         Text(s.t('rw_set_done'), key: const ValueKey('rw_set_done'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: C.gold, h: 1.2)),
         const SizedBox(height: 4),
         Text(s.f('rw_set_done_s', {'n': count}), textAlign: TextAlign.center, style: ts(15, w: FontWeight.w700)),
+        if (uncounted > 0) ...[
+          const SizedBox(height: 4),
+          Text(s.f('aaj_ol_uncounted', {'n': uncounted}), key: const ValueKey('rw_ol_uncounted'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.red)),
+        ],
+        if (ol != null) ...[
+          const SizedBox(height: 8),
+          Row(
+            key: const ValueKey('rw_ol_today'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (ol.done) ...[const Icon(Icons.check_rounded, color: C.green, size: 20), const SizedBox(width: 4)],
+              Flexible(
+                child: Text(s.f('aaj_ol_today', {'n': ol.progress, 't': ol.target}),
+                    textAlign: TextAlign.center, style: ts(14, w: FontWeight.w800, c: ol.done ? C.green : C.gold)),
+              ),
+            ],
+          ),
+        ],
         if (topic != null) ...[
           const SizedBox(height: 12),
           Center(child: PathTicks(done: pathDone(st.progress, exam, topic), labels: [s.t('pk_path_1'), s.t('pk_path_2'), s.t('pk_path_3')])),

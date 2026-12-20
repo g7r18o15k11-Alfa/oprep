@@ -254,6 +254,9 @@ class AppState extends ChangeNotifier {
   /// (CoinRules.surprise*, बोनस खाते में, दिन में अधिकतम 1)। [rnd] टेस्ट के लिए।
   RoomSummary? finishRoom({math.Random? rnd}) {
     if (!room.active) return null;
+    // खंड A (20 दिसं): लक्ष्य पूरा था पर घड़ी का सेकंड-टिक (tickClock → _child) अभी नहीं आया — जैसे फ़ोन सोकर जागा और
+    // सीधे "समाप्त" छुआ — तब भी मिशन "सेल्फ़ स्टडी" ✔ (markTask एक ही बार गिनता है)
+    if (room.goalReached) progress.markTask('room');
     final mins = room.studiedSec ~/ 60;
     final r = rnd ?? math.Random(room.startMs);
     var bonus = 0;

@@ -310,11 +310,13 @@ class Progress extends ChangeNotifier {
   int get olToday => olByDay[_today] ?? 0;
 
   /// वन-लाइनर देखे गए (गिनती बढ़ी)। टॉपिक-मोड में [topic] के साथ उच्चतम index।
-  void markOneLiners(int newlySeen, {String? exam, Topic? topic, int? highWater}) {
+  /// [paidLines] = इनमें से कितनी पंक्तियाँ सिक्कों के लायक (असली पढ़ाई, CoinRules.olReadSecPerLine); null = सब।
+  /// आज के मिशन की गिनती ([olToday]) [newlySeen] से बढ़ती है, सिक्के केवल [paidLines] से।
+  void markOneLiners(int newlySeen, {String? exam, Topic? topic, int? highWater, int? paidLines}) {
     if (newlySeen <= 0 && highWater == null) return;
     if (newlySeen > 0) {
       olByDay[_today] = (olByDay[_today] ?? 0) + newlySeen;
-      olBlock += newlySeen;
+      olBlock += (paidLines ?? newlySeen).clamp(0, newlySeen);
       while (olBlock >= 25) {
         olBlock -= 25;
         _coins.earn('ol', CoinRules.oneliners25);

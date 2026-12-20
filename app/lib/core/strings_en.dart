@@ -2881,4 +2881,8 @@ const Map<String, String> stringsEn = {
   'd3_lang_soon': 'English notes for this topic are coming soon — reading in Hindi for now',
   'd3_dim_more': 'Dimmer',
   'd3_dim_less': 'Brighter',
+  // खंड A (फ़ोन-जाँच 20 दिसं): वन-लाइनर की सच्ची गिनती — आज के मिशन का ✔
+  'aaj_ol_not_counted': 'Too fast! This page was not counted — read each line',
+  'aaj_ol_uncounted': '{n} flipped too fast — not counted',
+  'aaj_ol_today': "Today's mission: {n}/{t}",
 };

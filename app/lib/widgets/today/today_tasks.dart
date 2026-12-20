@@ -274,7 +274,8 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         );
       } else {
         // निदेशक (दूसरा फ़ीडबैक भाग 2): मिशन हमेशा 8 — रविवार से पहले भी आठवीं पट्टी दिखे (🔒 "रविवार को"), मॉक दे दिया हो तो ✓
-        final done = st.progress.mockForWeek(exam, Schedule.weekKey(now)) != null;
+        // खंड A (20 दिसं): छूटा मॉक आज दिया (आख़िरी छूटा) — पहले पट्टी "छूटा मॉक" से 🔒 "रवि" बन जाती थी, ✔ कभी नहीं
+        final done = st.progress.mockForWeek(exam, Schedule.weekKey(now)) != null || lateMockToday(st, exam);
         out.add(
           TodayTask(
             id: 'mock',
@@ -478,6 +479,12 @@ String hmShort(AppState st, int sec) {
   if (h == 0) return s.f('ga_m', {'m': m});
   if (m == 0) return s.f('ga_h', {'h': h});
   return s.f('ga_hm', {'h': h, 'm': m});
+}
+
+/// आज कोई छूटा (देर से) साप्ताहिक मॉक जमा किया? — आज की आठवीं पट्टी ✔
+bool lateMockToday(AppState st, String exam) {
+  final today = dayKey(st.now);
+  return st.progress.tests.any((r) => r.kind == 'weekly_mock' && r.exam == exam && r.late && dayKey(DateTime.fromMillisecondsSinceEpoch(r.ts)) == today);
 }
 
 /// इस हफ़्ते (सोमवार → आज) कितने दिन करंट अफ़ेयर्स का मिशन-काम पूरा हुआ (Progress.doneByDay में 'ca')

@@ -144,29 +144,46 @@ class OneLinerPagerState extends State<OneLinerPager> {
     return widget.items.sublist(from, (from + pageSize).clamp(0, widget.items.length));
   }
 
-  /// इस पन्ने को सच में पढ़ा? (हर पंक्ति पर कम-से-कम [CoinRules.olReadSecPerLine] सेकंड)
-  bool get readEnough => (dwellOverride?.call() ?? _onPage.elapsed).inMilliseconds >= (slice.length * CoinRules.olReadSecPerLine * 1000).round();
+  Duration get _dwell => dwellOverride?.call() ?? _onPage.elapsed;
+
+  /// इस पन्ने को सच में पढ़ा? (हर पंक्ति पर कम-से-कम [CoinRules.olReadSecPerLine] सेकंड) — सिक्कों का नियम
+  bool get readEnough => _dwell.inMilliseconds >= (slice.length * CoinRules.olReadSecPerLine * 1000).round();
+
+  /// आज के मिशन में गिना जाए? (हर पंक्ति पर कम-से-कम [CoinRules.olCountSecPerLine] सेकंड — केवल अंधाधुंध पलटना नहीं गिनता)
+  bool get seenEnough => _dwell.inMilliseconds >= (slice.length * CoinRules.olCountSecPerLine * 1000).round();
+
+  /// इस बार (पन्ना खुलने से अब तक) आज के मिशन में गिनी / बहुत जल्दी पलटने से न गिनी पंक्तियाँ — अंत की पुष्टि में सच्ची गिनती
+  int counted = 0, uncounted = 0;
 
   /// टेस्ट: पन्ने पर बिताया समय (null = असली घड़ी)
   @visibleForTesting
   Duration Function()? dwellOverride;
 
   /// अगला पन्ना — गिनती, सिक्के, शाबाशी; आख़िरी पन्ने पर set पूरा।
-  /// v0.3.9 (निदेशक: "इनाम सिर्फ़ असली पढ़ाई पर"): पन्ना बहुत जल्दी पलटा तो आगे बढ़ते हैं (⭐ की प्रगति भी), पर गिनती/सिक्के
-  /// नहीं (10 पंक्ति ≈ 25 से)। सिक्के वही दर: हर पंक्ति 0.2 (CoinRules.oneliners25) — 10 का पन्ना ≈ 2, 20 का ≈ 4।
+  /// v0.3.9 (निदेशक: "इनाम सिर्फ़ असली पढ़ाई पर"): सिक्के वही दर: हर पंक्ति 0.2 (CoinRules.oneliners25) — केवल असली
+  /// पढ़ाई ([readEnough], 10 पंक्ति ≈ 25 s) पर। 20 दिसं 2026 (निदेशक: "50 वन-लाइनर दोहराए, पुष्टि आई, पर आज पर ✔ नहीं"):
+  /// जड़-कारण — आज के मिशन की गिनती भी इसी कड़े सिक्का-नियम से बँधी थी (सामान्य गति पर गिनती 0), जबकि अंत की पुष्टि हमेशा
+  /// "50 वन-लाइनर दोहराए" कहती थी। अब गिनती का अपना हल्का नियम ([seenEnough]), पुष्टि में सच्ची गिनती, और न गिने पन्ने पर साफ़ बात।
   Future<void> next() async {
     final st = AppScope.read(context);
     final end = ((_page + 1) * pageSize).clamp(0, widget.items.length);
     final newly = end - _page * pageSize;
     final real = readEnough;
-    st.progress.markOneLiners(real ? newly : 0, exam: widget.exam, topic: widget.topic, highWater: widget.topic == null ? null : end);
+    final seen = real || seenEnough;
+    if (seen) {
+      counted += newly;
+    } else {
+      uncounted += newly;
+    }
+    st.progress.markOneLiners(seen ? newly : 0, paidLines: real ? newly : 0, exam: widget.exam, topic: widget.topic, highWater: widget.topic == null ? null : end);
     st.settle();
     if (_page + 1 < _pages) {
       if (real) {
         st.fb.coin();
         showMilestone(context, st.s.f('ol_milestone', {'n': end}));
       } else {
-        toast(context, st.s.t('ol_too_fast'));
+        // गिना गया पर सिक्के नहीं / बिल्कुल नहीं गिना — दोनों अलग साफ़ वाक्य
+        toast(context, st.s.t(seen ? 'ol_too_fast' : 'aaj_ol_not_counted'));
       }
       setState(() => _page++);
       _onPage
@@ -175,7 +192,7 @@ class OneLinerPagerState extends State<OneLinerPager> {
       if (_scroll.hasClients) _scroll.jumpTo(0);
     } else {
       st.fb.complete();
-      await showSetComplete(context, exam: widget.exam, topic: widget.topic, count: widget.items.length);
+      await showSetComplete(context, exam: widget.exam, topic: widget.topic, count: counted, uncounted: uncounted);
       if (mounted) Navigator.pop(context);
     }
   }
