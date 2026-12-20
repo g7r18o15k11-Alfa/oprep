@@ -112,7 +112,9 @@ void main() {
     await _openMenu(t, st);
     expect(find.byKey(const ValueKey('dr_notes')), findsOneWidget);
     expect(find.byKey(const ValueKey('dr_jobs'), skipOffstage: false), findsNothing);
-    // "नौकरी" खोलो → "पढ़ाई का सामान" अपने-आप बंद
+    // "नौकरी" खोलो → "पढ़ाई का सामान" अपने-आप बंद (खंड SB: Study Bot पंक्ति जुड़ने से शीर्षक 800 dp से नीचे — पहले दिखाओ)
+    await t.ensureVisible(find.byKey(const ValueKey('dr_sec_jobs')));
+    await settle(t);
     await t.tap(find.byKey(const ValueKey('dr_sec_jobs')));
     await settle(t);
     expect(find.byKey(const ValueKey('dr_jobs')), findsOneWidget);

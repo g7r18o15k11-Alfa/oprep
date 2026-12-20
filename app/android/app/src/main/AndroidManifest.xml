@@ -45,9 +45,11 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:allowAudioPlaybackCapture="true">
+        android:allowAudioPlaybackCapture="true"
+        android:networkSecurityConfig="@xml/network_security_config">
         <!-- v0.3.4: allowAudioPlaybackCapture = छात्र के अपने खेल-वीडियो में OPrep की अपनी आवाज़ें/संगीत आ सकें (Android 10+;
-             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं। -->
+             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं।
+             खंड SB: networkSecurityConfig = केवल 127.0.0.1/localhost पर cleartext (Study Bot का लोकल सर्वर); बाक़ी डिफ़ॉल्ट। -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

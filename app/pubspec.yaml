@@ -77,6 +77,10 @@ flutter:
     - assets/ai_lesson/site/
     - assets/ai_lesson/site/audio/
     - assets/ai_lesson/site/real/
+    # OPrep Study Bot 🤖 (चैट ट्रायल; /mnt/project-files/study_bot/site की हूबहू प्रति, ~17 MB, ज़्यादातर data/*.json) —
+    # WebView में ऐप के अपने लोकल सर्वर (127.0.0.1) से खुलता है। पैकेज में नया उप-फ़ोल्डर आए तो यहाँ जोड़ें (assets/study_bot/README.md)
+    - assets/study_bot/site/
+    - assets/study_bot/site/data/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
     - path: assets/content/agniveer/

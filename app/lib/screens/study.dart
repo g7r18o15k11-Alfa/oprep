@@ -16,6 +16,7 @@ import 'mcq_setup.dart' show showPyqChooser;
 import '../core/app_state.dart';
 import '../engine/study_pick.dart';
 import 'study_finder.dart';
+import 'study_bot.dart' show StudyBotStrip;
 import '../widgets/topic_picker.dart' show GoldStepBox;
 
 /// पढ़ाई टैब (v0.3.6, ux_simplify/PLAN.md §2): ☰ · "पढ़ाई" · परीक्षा-बिल्ला · क़दम 1 डिब्बा (विषय ▾ → भाग ▾ → टॉपिक ▾) ·
@@ -50,6 +51,8 @@ class StudyTab extends StatelessWidget {
       StudyBody(key: ValueKey('study_body_$exam'), exam: exam),
       // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ (नीचे, ताकि क़दम 1-2 पहले दिखें)
       // दौर 3 (निदेशक, बिंदु 16): सबसे नीचे मास्टर बैंक ज़्यादा उभरे — सुनहरी चमकती फ़्रेम + आगे-पीछे होता तीर
+      // खंड SB: OPrep Study Bot 🤖 — मास्टर बैंक पट्टी के ठीक ऊपर (क़दम 1-2 पहले दिखें; तिरछी पट्टी 42–44dp)
+      const Padding(padding: EdgeInsets.only(top: 14), child: StudyBotStrip()),
       const Padding(padding: EdgeInsets.only(top: 14), child: MasterSpotlight()),
     ]);
   }
