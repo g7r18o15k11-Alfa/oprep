@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../widgets/ai_teacher_button.dart' show AiTeacherButton;
 
 import '../content/models.dart';
 import '../core/flavor.dart';
@@ -45,14 +44,7 @@ class StudyTab extends StatelessWidget {
                 label: s.t('exam_sheet_title'),
                 onTap: () => pickExam(context)),
       ),
-      // चरण A (मॉकअप ③): बड़ा बाएँ "📚 पढ़ाई"
-      Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Row(children: [
-          Expanded(child: Align(alignment: Alignment.centerLeft, child: GameTitle(s.t('tab_study'), icon: '📚', size: 24))),
-          const AiTeacherButton(label: true),
-        ]),
-      ),
+      // दौर 2: बड़ा शीर्षक "स्टडी एरिया" और AI टीचर अब शेल की PageTitle/PageToolsRow में — यहाँ दोहराव हटा
       // दौर 2 (निदेशक, 20 दिसं): हर परीक्षा में एक ही पूरा लेआउट; लोडिंग / त्रुटि + "दोबारा कोशिश" / ख़ाली — तीनों साफ़
       StudyBody(key: ValueKey('study_body_$exam'), exam: exam),
       // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ (नीचे, ताकि क़दम 1-2 पहले दिखें)
