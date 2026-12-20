@@ -2,7 +2,7 @@ import '../content/models.dart';
 import '../engine/qfilter.dart';
 import '../engine/study_pick.dart';
 
-export '../widgets/topic_picker.dart' show StudyFinder, StudyPicker, CaFinder, CaShortcutCard, caSubjectId, openCa, StudyActions, showMcqStartSheet, mcqSpec, availableFor, openPick, showTopicSheet, TopicReaderHeader, PyqBadge;
+export '../widgets/topic_picker.dart' show StudyFinder, StudyPicker, SlimPickField, ActionStrip, AlfaSoonStrip, CaFinder, CaShortcutCard, caSubjectId, openCa, StudyActions, showMcqStartSheet, mcqSpec, availableFor, openPick, showTopicSheet, TopicReaderHeader, PyqBadge;
 
 /// पढ़ाई टैब और स्टडी रूम का चुनाव (हर परीक्षा के लिए याद): विषय · भाग · टॉपिक · टैब · स्तर · 🎯 सिर्फ़ ज़रूरी।
 /// JSON पुराने (v0.3.0) रूप से मेल खाता है: sub/kind/lvl/mode वही; v0.3.1 में ch (भाग) और tp (टॉपिक) जुड़े।

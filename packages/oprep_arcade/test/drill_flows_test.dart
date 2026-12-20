@@ -344,6 +344,10 @@ void main() {
     await t.ensureVisible(find.byKey(const ValueKey('pr_start')));
     await t.tap(find.text('स्टार्ट MCQ'));
     await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('2 + 2 = ?'), findsOneWidget);
     await t.tap(opt('4'));

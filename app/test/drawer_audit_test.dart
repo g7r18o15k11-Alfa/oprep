@@ -11,7 +11,6 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/recorder.dart';
 import 'package:oprep/widgets/common.dart' show navigatorKey;
 import 'package:oprep/screens/ai_teacher.dart';
-import 'package:oprep/screens/qfilter_sheet.dart' show QFilterSheet;
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/app_drawer.dart';
 
@@ -179,13 +178,13 @@ void main() {
     await t.tap(f);
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await settle(t);
-    expect(find.byType(QFilterSheet), findsOneWidget);
-    await t.tap(find.text(st.s.t('qf_start')));
     for (var i = 0; i < 4; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await settle(t);
     }
-    expect(find.byType(QFilterSheet), findsNothing);
+    // दौर 2 (निदेशक, 20 दिसं): बीच की "प्रश्न कैसे चाहिए?" शीट नहीं — सीधे साझा MCQ-सेटअप का ग़लतियाँ-रूप
+    expect(find.byKey(const ValueKey('mcq_types_box')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pr_start')), findsOneWidget);
     expect(ModalRoute.of(shell.context)?.isCurrent, isFalse, reason: 'अभ्यास/खेल का पन्ना ऊपर खुला');
     expect(t.takeException(), isNull);
     navigatorKey.currentState?.popUntil((r) => r.isFirst);

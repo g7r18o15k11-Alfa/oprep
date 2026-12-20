@@ -94,6 +94,10 @@ void main() {
     expect(fieldValue(t), 3);
     await t.tap(find.byKey(const ValueKey('pr_start')));
     await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     // "प्रश्न 1 / 3" सुनहरी पट्टी · आड़ी समय-पट्टी (गोल घड़ी नहीं)
     expect(find.text('प्रश्न 1 / 3'), findsOneWidget);
@@ -133,6 +137,10 @@ void main() {
     await openPractice(t, PracticeRequest(id: 'x', titleHi: 'अभ्यास', questions: [for (var i = 1; i <= 3; i++) q(i)]));
     await t.tap(find.byKey(const ValueKey('pr_start')));
     await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('प्रश्न संख्या 1'), findsOneWidget);
     expect(find.byKey(const ValueKey('dq_lang')), findsOneWidget);
@@ -160,6 +168,10 @@ void main() {
       },
     );
     await t.tap(find.byKey(const ValueKey('pr_start')));
+    await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(seen?.maxCount, 25);

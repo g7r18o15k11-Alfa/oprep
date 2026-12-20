@@ -636,6 +636,22 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mcq2.avail': ('{n} उपलब्ध', '{n} available'),
   'mcq2.all': ('सभी ({n})', 'All ({n})'),
   'mcq2.start': ('स्टार्ट MCQ', 'Start MCQ'),
+  // दौर 2 (निदेशक, 20 दिसं) — साझा MCQ-सेटअप: प्रश्न-प्रकार (नाम: बिहार दरोगा विश्लेषण, exam_packs/DAR/reels/mains_types.json के
+  // 8 प्रकार; कोष्ठक का सरल रूप DAR/qtypes.json से) + 3-2-1
+  'mcq3.types': ('किस तरह के प्रश्न?', 'What kind of questions?'),
+  'mcq3.mix': ('सब मिक्स (फुल पेपर जैसा)', 'All mixed (like the full paper)'),
+  'mcq3.mix_mistakes': ('मेरी सब ग़लतियाँ', 'All my mistakes'),
+  'mcq3.soon': ('जल्द', 'Soon'),
+  'mcq3.no_mistake': ('इसमें आपने ग़लती नहीं की', 'No mistakes here'),
+  'mcq3.get_ready': ('तैयार हो जाइए!', 'Get ready!'),
+  'mcq3.qt.simple': ('सीधा तथ्य', 'Direct fact'),
+  'mcq3.qt.statement': ('कथन-आधारित', 'Statement-based'),
+  'mcq3.qt.negative': ('नकारात्मक (कौन नहीं)', 'Negative (NOT)'),
+  'mcq3.qt.match': ('सुमेलन (जोड़ी मिलाओ)', 'Match the following'),
+  'mcq3.qt.assertion': ('अभिकथन-कारण', 'Assertion–Reason'),
+  'mcq3.qt.sequence': ('कालक्रम (सही क्रम)', 'Chronology (order)'),
+  'mcq3.qt.numeric': ('गणना / तर्क', 'Calculation / reasoning'),
+  'mcq3.qt.picture': ('चित्र-आधारित', 'Picture-based'),
   // ---------------- v0.5.1 (निदेशक 19 दिसं): सीढ़ी का popup, असली गतिविधि के नाम, फ़्लैश कार्ड ----------------
   'lad.choose': ('इनमें से चुनें', 'Choose one'),
   'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),

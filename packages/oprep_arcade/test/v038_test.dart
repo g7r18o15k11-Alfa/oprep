@@ -95,6 +95,10 @@ void main() {
     // चुनी गिनती से खेल: 21 प्रश्न, सारे स्तर
     await t.tap(find.byKey(const ValueKey('pr_start')));
     await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('प्रश्न 1 / 21'), findsOneWidget);
     await teardownWidget(t);
@@ -104,6 +108,10 @@ void main() {
     phone(t, size: const Size(360, 1600));
     await openPractice(t, PracticeRequest(id: 'x', titleHi: 'अभ्यास', questions: [for (var i = 1; i <= 8; i++) q(i)], initialCount: 6));
     await t.tap(find.byKey(const ValueKey('pr_start')));
+    await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.byIcon(Icons.shield_rounded), findsNothing);
@@ -133,6 +141,10 @@ void main() {
     expect(find.text('रिकॉर्ड करके खेलें'), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('mcq_record')));
     await t.tap(find.byKey(const ValueKey('mcq_record')));
+    await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(asked?.gameId, 'practice');

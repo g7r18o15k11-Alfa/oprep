@@ -20,6 +20,7 @@ import '../widgets/question_body.dart';
 import '../widgets/study_zone.dart';
 import 'game_practice.dart';
 import 'launchers.dart';
+import 'mcq_setup.dart' show McqSetup;
 import 'notes.dart';
 import 'oneliners.dart';
 import 'shell.dart' show HomeShell;
@@ -48,7 +49,15 @@ class TestSpec {
     this.subtitle,
     this.level,
     this.pageTitle,
+    this.setup,
+    this.mixCount,
   });
+
+  /// दौर 2 (निदेशक, 20 दिसं): साझा MCQ-सेटअप का चुनाव (शुरू-पन्ने के विषय/टॉपिक बटन इसी से); null = पुराने रास्ते
+  final McqSetup? setup;
+
+  /// साझा सेटअप: [questions] के पहले इतने = "सब मिक्स"; बाकी हर प्रकार के बचे प्रश्न (null = सब मिक्स)
+  final int? mixCount;
 
   /// MCQ-खिड़की का शीर्षक = जिस मेनू-पंक्ति से खुली उसका नाम (समीक्षा 08); null = "MCQ टेस्ट"
   final String? pageTitle;
@@ -68,14 +77,14 @@ class TestSpec {
   TestSpec withCount(int? n) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle,
+        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
   TestSpec withStart({String? subtitle, int? level, String? pageTitle}) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
         track: track, attemptId: attemptId, notice: notice, count: count, minCount: minCount, subtitle: subtitle ?? this.subtitle, level: level ?? this.level,
-        pageTitle: pageTitle ?? this.pageTitle,
+        pageTitle: pageTitle ?? this.pageTitle, setup: setup, mixCount: mixCount,
       );
 
   /// शुरू होते ही छोटा संदेश (जैसे "कठिन कथन-आधारित कम हैं — मध्यम भी जोड़े")
@@ -88,7 +97,7 @@ class TestSpec {
   TestSpec displayed(List<Question> qs, String id) => TestSpec(
         kind: kind, exam: exam, title: title, questions: qs, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle,
+        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
   /// false = प्रश्न सामग्री-पैक के बाहर (जैसे करंट अफ़ेयर्स feed) — ग़लती-डायरी/महारत में नहीं
