@@ -691,8 +691,9 @@ class McqLangToggle extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               // समीक्षा 12 🟠8(क): ओवल कैप्सूल नहीं — तिरछा आयताकार
-              decoration: ShapeDecoration(color: sel ? C.mcq : Colors.transparent, shape: const SlantBorder(slant: 6)),
-              child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sel ? C.bg : C.muted)),
+              // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
+              decoration: ShapeDecoration(color: sel ? G.gold2 : Colors.transparent, shape: const SlantBorder(slant: 6)),
+              child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sel ? G.onGold : C.muted)),
             ),
           ),
         ),

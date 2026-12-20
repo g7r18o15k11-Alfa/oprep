@@ -243,27 +243,43 @@ class HomeShellState extends State<HomeShell> {
   }
 }
 
-/// नीचे की पट्टी (68 dp) — v0.3.7 (निदेशक): 6 टैब, टैबों के बीच सुनहरी खड़ी रेखाएँ, गहरी ढाल वाली पृष्ठभूमि (ऊपर सुनहरी किनार),
-/// हर टैब का अपना अर्थ-रंग (आज सोना, पढ़ाई नीला, रूम फ़िरोज़ी, साथी गुलाबी, रैंक नारंगी, प्रगति बैंगनी) — चुना टैब: रंगीन गोली +
-/// ऊपर चमकती लकीर + मोटे अक्षर; बाकी आइकन भी अपने रंग में (हल्के)। 320 dp पर छोटे नाम (s7_nav_*)।
+/// नीचे की पट्टी (68 dp) — 20 दिसं 2026 (निदेशक, APK v0.5.0 फ़ीडबैक): "एकदम अंधेरे में डार्क, अक्षर भी डार्क — चमकदार,
+/// हाई-क्वालिटी बनाइए, जैसे 'आज' के ऊपर नाम-प्रोफ़ाइल-ID सुनहरे-काले में है; जो बटन चुना जाए वह सुनहरा, बाक़ी डिम"।
+/// काली पृष्ठभूमि + ऊपर सुनहरी किनार; चुना टैब = पूरे खाने में तिरछा आयताकार गहरा-सुनहरा हाइलाइट (सुनहरी किनार + चमक),
+/// सुनहरे भराव वाला आयताकार आइकन-खाना, सुनहरे मोटे अक्षर और उसी पर एक धीमी चमक-लकीर (पूरी पट्टी का एक ही लूप; "कम
+/// एनिमेशन"/lite में स्थिर)। बाक़ी टैब: हल्के सलेटी-सफ़ेद (सुनहरे नहीं) पर पठनीय — कंट्रास्ट ≥ 4.5:1 (test/u_tabbar_test.dart)।
+/// कोई ओवल नहीं। 320 dp पर लंबे नाम ("सेल्फ़ स्टडी") दो पंक्ति में, कटे नहीं।
 class GameNavBar extends StatelessWidget {
-  const GameNavBar({super.key, required this.index, required this.onTap, required this.items});
+  const GameNavBar({super.key, required this.index, required this.onTap, required this.items, this.badges = const {}});
   final int index;
   final ValueChanged<int> onTap;
 
   /// (टैब का index, आइकन, चुना आइकन, नाम) — पट्टी पर दिखने के क्रम में
   final List<(int, IconData, IconData, String)> items;
 
-  static const colors = {0: C.gold, 1: C.notes, 2: C.ol, 3: C.mock, 4: C.mcq, 5: C.physical};
+  /// टैब का index → सूचना-गिनती (0 = कुछ नहीं) — तिरछा लाल बिल्ला
+  final Map<int, int> badges;
+
+  /// पट्टी की पृष्ठभूमि (ऊपर → नीचे): गहरा काला, हल्की सुनहरी झलक
+  static const barTop = Color(0xFF17130A);
+  static const barBottom = Color(0xFF07080C);
+
+  /// चुने खाने का भराव (ऊपर → नीचे) और उसके अक्षर/आइकन
+  static const selTop = Color(0xFF3D2C05);
+  static const selBottom = Color(0xFF1A1303);
+  static const goldInk = G.gold1;
+
+  /// बाक़ी (डिम) टैब के अक्षर/आइकन — सुनहरे नहीं, पर काली पट्टी पर साफ़ पढ़े जाएँ
+  static const dimInk = Color(0xFFB9C0D4);
 
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 360;
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A1626), Color(0xFF0A0D14)]),
-        border: Border(top: BorderSide(color: C.goldDeep, width: 1.4)),
-        boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 12, offset: Offset(0, -2))],
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [barTop, barBottom]),
+        border: Border(top: BorderSide(color: G.gold2, width: 1.5)),
+        boxShadow: [BoxShadow(color: Color(0x55FFB300), blurRadius: 10, offset: Offset(0, -1)), BoxShadow(color: Color(0xAA000000), blurRadius: 14, offset: Offset(0, -3))],
       ),
       child: SafeArea(
         top: false,
@@ -274,14 +290,14 @@ class GameNavBar extends StatelessWidget {
               for (var k = 0; k < items.length; k++) ...[
                 if (k > 0)
                   Container(
-                    width: 1.2,
-                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 1,
+                    margin: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                          begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.gold.withValues(alpha: 0), C.gold.withValues(alpha: .85), C.gold.withValues(alpha: 0)]),
+                          begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [dimInk.withValues(alpha: 0), dimInk.withValues(alpha: .22), dimInk.withValues(alpha: 0)]),
                     ),
                   ),
-                Expanded(child: _NavItem(item: items[k], selected: items[k].$1 == index, color: colors[items[k].$1] ?? C.gold, narrow: narrow, onTap: onTap)),
+                Expanded(child: _NavItem(item: items[k], selected: items[k].$1 == index, narrow: narrow, badge: badges[items[k].$1] ?? 0, onTap: onTap)),
               ],
             ],
           ),
@@ -292,58 +308,104 @@ class GameNavBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.item, required this.selected, required this.color, required this.narrow, required this.onTap});
+  const _NavItem({required this.item, required this.selected, required this.narrow, required this.badge, required this.onTap});
   final (int, IconData, IconData, String) item;
   final bool selected, narrow;
-  final Color color;
+  final int badge;
   final ValueChanged<int> onTap;
+
+  static const _selShape = SlantBorder(slant: 5, side: BorderSide(color: G.gold2, width: 1.3));
+
   @override
-  Widget build(BuildContext context) => Semantics(
-        selected: selected,
-        button: true,
-        label: item.$4,
-        excludeSemantics: true,
-        child: InkWell(
-          key: ValueKey('nav_${item.$1}'),
-          onTap: () => onTap(item.$1),
-          child: Stack(children: [
-            if (selected)
-              Positioned(
-                top: 0,
-                left: 8,
-                right: 8,
-                child: Container(height: 3, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3), boxShadow: [BoxShadow(color: color, blurRadius: 8)])),
-              ),
-            Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: narrow ? 40 : 48,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: selected ? C.tint(color, .32) : null,
-                    borderRadius: BorderRadius.circular(6),
-                    border: selected ? Border.all(color: color.withValues(alpha: .8)) : null,
-                  ),
-                  child: Icon(selected ? item.$3 : item.$2, color: selected ? color : color.withValues(alpha: .62), size: 22),
-                ),
-                const SizedBox(height: 2),
-                // "सेल्फ़ स्टडी" जैसे नाम 6 टैब में 320 dp पर दो पंक्ति में (कटे नहीं)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                  child: Text(
-                    item.$4,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(narrow ? 11 : 12, w: selected ? FontWeight.w900 : FontWeight.w600, c: selected ? color : C.muted, h: 1.0),
-                  ),
-                ),
-              ]),
-            ),
-          ]),
+  Widget build(BuildContext context) {
+    final ink = selected ? GameNavBar.goldInk : GameNavBar.dimInk;
+    // आयताकार चयन-आइकन खाना (पहले से तय): चुना = सुनहरा भराव + गहरा आइकन; बाक़ी = खाली, डिम आइकन
+    Widget icon = AnimatedContainer(
+      key: ValueKey('nav_icon_${item.$1}'),
+      duration: const Duration(milliseconds: 200),
+      width: narrow ? 38 : 46,
+      height: 26,
+      decoration: ShapeDecoration(
+        shape: const SlantBorder(slant: 5),
+        gradient: selected ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+        shadows: selected ? const [BoxShadow(color: Color(0x99FFB300), blurRadius: 10, spreadRadius: -1)] : null,
+      ),
+      child: Icon(selected ? item.$3 : item.$2, color: selected ? G.onGold : ink, size: 21),
+    );
+    if (badge > 0) {
+      icon = Stack(clipBehavior: Clip.none, children: [
+        icon,
+        Positioned(
+          top: -5,
+          right: -10,
+          child: Container(
+            key: ValueKey('nav_badge_${item.$1}'),
+            constraints: const BoxConstraints(minWidth: 18),
+            height: 15,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            alignment: Alignment.center,
+            decoration: const ShapeDecoration(color: G.danger2, shape: SlantBorder(slant: 4, side: BorderSide(color: Color(0xFF07080C), width: 1.2))),
+            child: Text(badge > 99 ? '99+' : '$badge', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
+          ),
         ),
-      );
+      ]);
+    }
+    final body = Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        icon,
+        const SizedBox(height: 3),
+        // "सेल्फ़ स्टडी" जैसे नाम 6 टैब में 320 dp पर दो पंक्ति में (कटे नहीं)
+        Padding(
+          // चुने तिरछे खाने की किनारों से अक्षर न टकराएँ — लंबा नाम उससे पहले दूसरी पंक्ति में
+          padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 5),
+          child: Text(
+            item.$4,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: ts(narrow ? 11 : 12, w: selected ? FontWeight.w900 : FontWeight.w700, c: ink, h: 1.0)
+                .copyWith(shadows: selected ? const [Shadow(color: Color(0x66FFB300), blurRadius: 4)] : null),
+          ),
+        ),
+      ]),
+    );
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: badge > 0 ? '${item.$4} · $badge' : item.$4,
+      excludeSemantics: true,
+      child: InkWell(
+        key: ValueKey('nav_${item.$1}'),
+        customBorder: const SlantBorder(slant: 7),
+        onTap: () => onTap(item.$1),
+        child: Stack(children: [
+          if (selected)
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(1, 5, 1, 4),
+                // चुना खाना: तिरछा आयताकार गहरा-सुनहरा हाइलाइट + एक धीमी चमक-लकीर (पट्टी का एकमात्र लूप)
+                child: ShimmerSweep(
+                  key: const ValueKey('nav_sel_shine'),
+                  period: const Duration(milliseconds: 3200),
+                  strength: .35,
+                  color: G.gold1,
+                  shape: _selShape,
+                  child: Container(
+                    key: const ValueKey('nav_sel'),
+                    decoration: const ShapeDecoration(
+                      shape: _selShape,
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [GameNavBar.selTop, GameNavBar.selBottom]),
+                      shadows: [BoxShadow(color: Color(0x66FFB300), blurRadius: 12, spreadRadius: -3)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          body,
+        ]),
+      ),
+    );
+  }
 }
 
 /// पुराना टैब-हेडर — 20 दिसं 2026 (निदेशक, दूसरा फ़ीडबैक भाग 2) से ☰, शीर्षक, 🔊, AI टीचर, घंटी और भाषा HomeShell के

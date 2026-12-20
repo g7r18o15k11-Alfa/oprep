@@ -356,8 +356,9 @@ class _SizeChip extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 30, minWidth: 34),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: ShapeDecoration(color: on ? G.oneLiner : Colors.transparent, shape: const SlantBorder(slant: 5)),
-            child: Text('$n', style: numStyle(13, color: on ? Colors.white : C.muted)),
+            // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
+            decoration: ShapeDecoration(color: on ? G.gold2 : Colors.transparent, shape: const SlantBorder(slant: 5)),
+            child: Text('$n', style: numStyle(13, color: on ? G.onGold : C.muted)),
           ),
         ),
       );
@@ -367,7 +368,7 @@ class _SizeChip extends StatelessWidget {
       padding: const EdgeInsets.all(2),
       decoration: ShapeDecoration(
         color: const Color(0xFF1A2130),
-        shape: SlantBorder(slant: 7, side: BorderSide(color: G.oneLiner.withValues(alpha: .7))),
+        shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
     );

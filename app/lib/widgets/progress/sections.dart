@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show SlantBorder;
+import 'package:oprep_style/oprep_style.dart' show G, SlantBorder;
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
@@ -462,9 +462,10 @@ class SegToggle extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 6),
-                  color: i == index ? PX.violet : Colors.transparent,
+                  // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
+                  gradient: i == index ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.gold1, G.gold2]) : null,
                 ),
-                child: Text(labels[i], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: i == index ? C.bg : C.muted, height: 1.1)),
+                child: Text(labels[i], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: i == index ? G.onGold : C.muted, height: 1.1)),
               ),
             ),
         ]),

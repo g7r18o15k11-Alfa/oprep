@@ -844,7 +844,7 @@ class _EndCard extends StatelessWidget {
 }
 
 /// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
-/// चुना = चमकीला भरा (ALFA सुनहरा, NCERT हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
+/// चुना = चमकीला सुनहरा भरा (20 दिसं: NCERT भी सुनहरा, पहले हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
 class NoteSourceToggle extends StatelessWidget {
   const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing, this.onFullscreen});
   final String value;
@@ -920,7 +920,8 @@ class NoteSourceToggle extends StatelessWidget {
       child: Row(children: [
         seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk, flex: 5),
         const SizedBox(width: 6),
-        seg('ncert', s.t('ns_ncert'), const [Color(0xFF5BE38F), G.green, G.notes], const Color(0xFF032611), ncertOk ?? true, flex: 4),
+        // निदेशक (20 दिसं): चुना = सुनहरा (ALFA हो या NCERT), बाक़ी = डिम
+        seg('ncert', s.t('ns_ncert'), G.goldGrad, G.onGold, ncertOk ?? true, flex: 4),
         if (onFullscreen != null) ...[const SizedBox(width: 6), Expanded(flex: 4, child: _FullBtn(onTap: onFullscreen!))],
         if (trailing != null) ...[const SizedBox(width: 4), trailing!],
       ]),
