@@ -2,6 +2,7 @@
 // नाम · ID · रैंक · सिक्के (चमकती पट्टी)। HomeShell इसे हर टैब के ऊपर अपने-आप लगाता है — पन्ने इसे अलग से न लगाएँ।
 import 'package:material_ui/material_ui.dart';
 
+import '../../screens/cloud_ui.dart' show googleLogin;
 import '../../screens/onboarding.dart' show ProfileEditScreen;
 import '../common.dart';
 import '../gfx/game.dart';
@@ -30,7 +31,16 @@ class PlayerBar extends StatelessWidget {
     final data = PlayerBadgeData.me(st);
     final narrow = MediaQuery.sizeOf(context).width < 350;
     final tier = data.tier;
-    void profile() => onProfile != null ? onProfile!() : Navigator.push(context, page(const ProfileEditScreen()));
+    Future<void> profile() async {
+      if (onProfile != null) return onProfile!();
+      // खाता नहीं जुड़ा / username नहीं बना: सीधे Google login (फिर username के कदम), तब प्रोफ़ाइल पन्ना
+      final c = st.cloud;
+      if (c.available && !c.signedIn) {
+        await googleLogin(context);
+        if (!context.mounted) return;
+      }
+      await Navigator.push(context, page(const ProfileEditScreen()));
+    }
     return Container(
       key: const ValueKey('home_header'),
       height: height,

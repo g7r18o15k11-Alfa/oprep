@@ -96,6 +96,32 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
   AvatarStrings get s => AvatarStrings(widget.lang);
   String get lang => widget.lang;
 
+  /// सिक्के कम हों और ख़रीदने की कोशिश हो: साफ़ पॉपअप — "सिक्के नहीं हैं, और कमाकर दोबारा कोशिश करें"
+  Future<void> _noCoins(int price) => showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          key: const ValueKey('shop_no_coins_dialog'),
+          backgroundColor: AvatarColors.card,
+          shape: const ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.2)),
+          title: Row(children: [
+            const Icon(Icons.savings_outlined, color: AvatarColors.yellowText, size: 26),
+            const SizedBox(width: 8),
+            Expanded(child: Text(s.t('nc_title'), style: AvatarText.t(20, weight: FontWeight.w800))),
+          ]),
+          content: Text(
+            s.f('nc_body', {'n': formatCoins(ShopCatalog.coinsShort(price, widget.coinsSpendable))}),
+            style: AvatarText.t(16, color: AvatarColors.muted, height: 1.45),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(c),
+              style: FilledButton.styleFrom(backgroundColor: G.gold2, foregroundColor: G.onGold, minimumSize: const Size(96, 48), shape: const SlantBorder(slant: 8)),
+              child: Text(s.t('nc_ok'), style: AvatarText.t(16, weight: FontWeight.w800, color: G.onGold)),
+            ),
+          ],
+        ),
+      );
+
   Future<void> _buy(String id, String name, int price) async {
     if (widget.confirmPurchases) {
       final ok = await showDialog<bool>(
@@ -326,6 +352,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
         action = _InfoPill(
           text: s.f('just_more', {'n': formatCoins(ShopCatalog.coinsShort(it.price, widget.coinsSpendable))}),
           color: AvatarColors.yellowText,
+          onTap: () => _noCoins(it.price),
         );
       case BuyState.locked:
       case BuyState.maxOwned:
@@ -416,7 +443,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
       case BuyState.canBuy:
         action = _ActionButton(label: s.t('buy'), onTap: () => _buy(pu.id, pu.name(lang), pu.price));
       case BuyState.notEnoughCoins:
-        action = _InfoPill(text: s.f('just_more', {'n': formatCoins(ShopCatalog.coinsShort(pu.price, widget.coinsSpendable))}), color: AvatarColors.yellowText);
+        action = _InfoPill(text: s.f('just_more', {'n': formatCoins(ShopCatalog.coinsShort(pu.price, widget.coinsSpendable))}), color: AvatarColors.yellowText, onTap: () => _noCoins(pu.price));
       case BuyState.maxOwned:
         action = _InfoPill(text: s.t('pu_max'), color: AvatarColors.muted);
       case BuyState.locked:
@@ -519,13 +546,20 @@ class _ActionButton extends StatelessWidget {
 }
 
 class _InfoPill extends StatelessWidget {
-  const _InfoPill({required this.text, required this.color, this.icon});
+  const _InfoPill({required this.text, required this.color, this.icon, this.onTap});
   final String text;
   final Color color;
   final IconData? icon;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: _body(context),
+      );
+
+  Widget _body(BuildContext context) => Container(
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card2),

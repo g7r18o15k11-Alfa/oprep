@@ -349,8 +349,8 @@ void main() {
         expect(find.text(st.s.t('t7_tour_today_1')), findsOneWidget);
         expect(find.byKey(const ValueKey('tour_voice')), findsNothing);
         expect(sp.said, isEmpty);
-        // परदा हल्का (पीछे का पन्ना दिखे) · बुलबुला छोटा
-        expect(SpotlightPainter.dimColor.a, lessThan(.2));
+        // परदा गहरा (सिर्फ़ लक्ष्य रोशन, बाकी डिम) · बुलबुला छोटा
+        expect(SpotlightPainter.dimColor.a, greaterThan(.6));
         expect(t.getSize(find.byKey(const ValueKey('tour_bubble'))).width, lessThanOrEqualTo(300));
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v33/${lang}_tour_today_1.png'));
         await t.tap(find.byKey(const ValueKey('tour_next')));

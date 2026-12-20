@@ -263,11 +263,11 @@ class TourOverlayState extends State<TourOverlay> {
   }
 }
 
-/// v0.3.7: हल्का परदा (पीछे का पन्ना साफ़ दिखे) + लक्ष्य के चारों ओर नरम सुनहरा घेरा
+/// निदेशक 20 दिसं: गहरा परदा — सिर्फ़ जिसकी बात हो रही है वही रोशन, बाकी पूरी स्क्रीन डिम + सुनहरा घेरा
 class SpotlightPainter extends CustomPainter {
   SpotlightPainter(this.hole);
   final Rect? hole;
-  static const dimColor = Color(0x1F000000);
+  static const dimColor = Color(0xC7000000);
   @override
   void paint(Canvas canvas, Size size) {
     final dim = Paint()..color = dimColor;

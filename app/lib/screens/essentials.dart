@@ -6,6 +6,8 @@ import 'package:oprep_arcade/oprep_arcade.dart' show PracticeQuestion, PracticeR
 
 import '../content/essentials.dart';
 import '../core/app_state.dart';
+import '../core/essentials_store.dart' show EssentialsStore;
+import 'package:oprep_style/oprep_style.dart' show DropArrow, OpenBuilder;
 import '../engine/leitner.dart';
 import '../engine/qfilter.dart';
 import '../widgets/common.dart';
@@ -140,7 +142,7 @@ class KitTile extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final decks = st.repo.essentialsIfLoaded(exam).decksOf(kit.id);
-    final pct = kitPakka(decks, st.ess.state);
+    final pct = st.ess.kitProgress(decks);
     final badge = kitBadge(decks, st.ess.state);
     final name = kit.name(st.lang).replaceAll(RegExp(r'\s*(Essential Kit|Essentials?)\s*$', caseSensitive: false), '').trim();
     return OpCard(
@@ -209,18 +211,42 @@ class StartPlanCard extends StatelessWidget {
         GoldStrip(s.t('ess_start_t'), icon: Icons.flag_rounded, size: 15),
         const SizedBox(height: 4),
         Text(s.t('ess_start_s'), style: tiny.copyWith(color: C.muted)),
-        for (final p in cat.plan) ...[
+        for (final (pi, p) in cat.plan.indexed) ...[
           const SizedBox(height: 10),
-          Row(children: [
-            OpTag(s.f('ess_days', {'d': p.days}), fg: C.kit, icon: Icons.calendar_today_rounded, size: 12.5),
-            const SizedBox(width: 8),
-            Expanded(child: Container(height: 1, color: C.kit.withValues(alpha: .25))),
-          ]),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final id in p.deckIds)
-              if (cat.deck(id) case final d?) _PlanChip(d: d, done: deckDone(st, d), onTap: () => Navigator.push(context, page(DeckScreen(exam: exam, deckId: d.id)))),
-          ]),
+          // Day 1/2/3: छूने पर खुलें-बंद (पहला दिन खुला; पूरा हो चुका दिन अपने-आप बंद)
+          OpenBuilder(
+            key: ValueKey('plan_day_${p.days}'),
+            initial: pi == cat.plan.indexWhere((q) => !q.deckIds.every((id) => cat.deck(id) == null || deckDone(st, cat.deck(id)!))).clamp(0, cat.plan.length - 1),
+            builder: (context, open, setOpen) {
+              final ds = [for (final id in p.deckIds) ?cat.deck(id)];
+              final nDone = ds.where((d) => deckDone(st, d)).length;
+              final all = ds.isNotEmpty && nDone == ds.length;
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setOpen(!open),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Row(children: [
+                      OpTag(s.f('ess_days', {'d': p.days}), fg: all ? G.green : C.kit, icon: all ? Icons.check_circle_rounded : Icons.calendar_today_rounded, size: 12.5),
+                      const SizedBox(width: 8),
+                      Text('$nDone/${ds.length}', style: numStyle(12.5, color: all ? G.green : C.muted)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Container(height: 1, color: (all ? G.green : C.kit).withValues(alpha: .3))),
+                      const SizedBox(width: 6),
+                      DropArrow(open: open, color: all ? G.green : C.kit, size: 24),
+                    ]),
+                  ),
+                ),
+                if (open) ...[
+                  const SizedBox(height: 4),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final d in ds) _PlanChip(d: d, done: deckDone(st, d), onTap: () => Navigator.push(context, page(DeckScreen(exam: exam, deckId: d.id)))),
+                  ]),
+                ],
+              ]);
+            },
+          ),
         ],
       ]),
     );
@@ -235,7 +261,7 @@ class _PlanChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = AppScope.of(context).lang;
-    final shape = SlantBorder(slant: 7, side: BorderSide(color: done ? C.kit.withValues(alpha: .7) : G.line, width: 1.2));
+    final shape = SlantBorder(slant: 7, side: BorderSide(color: done ? G.green.withValues(alpha: .9) : G.green.withValues(alpha: .3), width: 1.2));
     return Semantics(
       button: true,
       label: d.title(lang),
@@ -252,10 +278,10 @@ class _PlanChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: ShapeDecoration(
                 shape: shape,
-                gradient: LinearGradient(colors: done ? [C.kit.withValues(alpha: .22), const Color(0xFF101A20)] : const [Color(0xFF1B2242), G.s1]),
+                gradient: LinearGradient(colors: done ? [G.green.withValues(alpha: .42), const Color(0xFF0E2A1C)] : [G.green.withValues(alpha: .12), G.s1]),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 15, color: done ? C.kit : C.faint),
+                Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 17, color: done ? G.green : C.faint),
                 const SizedBox(width: 6),
                 Flexible(child: Text(d.title(lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w700, h: 1.2))),
               ]),
@@ -267,7 +293,7 @@ class _PlanChip extends StatelessWidget {
   }
 }
 
-bool deckDone(AppState st, EssDeck d) => st.ess.decksDone.contains(d.id) || deckPakka(d, st.ess.state) >= 1;
+bool deckDone(AppState st, EssDeck d) => st.ess.deckComplete(d.id) || deckPakka(d, st.ess.state) >= 1;
 
 class KitScreen extends StatelessWidget {
   const KitScreen({super.key, required this.exam, required this.kitId});
@@ -279,7 +305,7 @@ class KitScreen extends StatelessWidget {
     final cat = st.repo.essentialsIfLoaded(exam);
     final kit = cat.kit(kitId)!;
     final decks = cat.decksOf(kitId);
-    final pct = kitPakka(decks, st.ess.state);
+    final pct = st.ess.kitProgress(decks);
     final badge = kitBadge(decks, st.ess.state);
     return Scaffold(
       appBar: AppBar(title: Text(kit.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -331,12 +357,16 @@ class _DeckRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final p = deckPakka(d, st.ess.state);
+    final p = st.ess.deckProgress(d.id);
+    final complete = deckDone(st, d);
     final today = st.ess.today;
     final due = d.cards.where((c) => st.ess.state(c.id) != null && isDue(st.ess.state(c.id), today) && st.ess.state(c.id)!.pakka == false).length;
     return OpCard(
       key: ValueKey('deck_${d.id}'),
-      edge: p >= 1 ? C.kit.withValues(alpha: .55) : G.line,
+      edge: complete ? G.green.withValues(alpha: .8) : C.kit.withValues(alpha: .35),
+      fill: complete
+          ? LinearGradient(colors: [G.green.withValues(alpha: .34), const Color(0xFF0E2A1C)])
+          : LinearGradient(colors: [G.green.withValues(alpha: .13), G.s1], stops: const [0, .7]),
       pad: const EdgeInsets.fromLTRB(10, 7, 8, 7),
       onTap: () async {
         if (!st.ess.canOpen(d.kit, d.level)) {
@@ -346,7 +376,7 @@ class _DeckRow extends StatelessWidget {
         if (context.mounted) Navigator.push(context, page(DeckScreen(exam: exam, deckId: d.id)));
       },
       child: Row(children: [
-        _IconTile(icon: d.isTable ? Icons.table_chart_rounded : Icons.style_rounded, color: C.kit, size: 30),
+        _IconTile(icon: d.isTable ? Icons.table_chart_rounded : Icons.style_rounded, color: complete ? G.green : C.kit, size: 30),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -363,7 +393,8 @@ class _DeckRow extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 4),
-        const Icon(Icons.chevron_right_rounded, color: C.muted, size: 20),
+        // ✔ बिंदी: तीनों काम होने पर हरी (भरी), वरना फीकी खाली
+        Icon(complete ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, key: ValueKey('deck_dot_${d.id}'), color: complete ? G.green : C.faint, size: 22),
       ]),
     );
   }
@@ -396,19 +427,22 @@ class DeckScreen extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final d = st.repo.essentialsIfLoaded(exam).deck(deckId)!;
-    final p = deckPakka(d, st.ess.state);
+    final p = st.ess.deckProgress(d.id);
     final pakka = d.cards.where((c) => st.ess.state(c.id)?.pakka == true).length;
     final why = st.lang == 'en' && d.whyEn != null ? d.whyEn : d.why;
     // v0.5.1 (निदेशक: "सीखें / फ़्लैश कार्ड / तेज़ परीक्षा के हॉरिज़ॉन्टल कार्ड ओल्ड मॉडल में"): पतले (≈56dp) कटे-कोने वाले
     // कार्ड, बाएँ क्रम-अंक का रंगीन खाना, हर काम का अपना रंग, दाएँ तिरछा "▶"
-    Widget step(int n, IconData icon, String key, Color color, VoidCallback onTap) => Padding(
+    Widget step(int n, IconData icon, String key, Color color, VoidCallback onTap, int bit) {
+      final done = st.ess.hasStep(d.id, bit);
+      if (done) color = G.green;
+      return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: OpCard(
             key: ValueKey('deck_step_$key'),
             onTap: onTap,
             edge: color.withValues(alpha: .65),
             edgeWidth: 1.4,
-            fill: LinearGradient(colors: [color.withValues(alpha: .16), G.s1], stops: const [0, .6]),
+            fill: LinearGradient(colors: [color.withValues(alpha: done ? .34 : .16), G.s1], stops: const [0, .6]),
             pad: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(children: [
               _IconTile(icon: icon, color: color, size: 36),
@@ -423,11 +457,12 @@ class DeckScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: ShapeDecoration(shape: const SlantBorder(slant: 6), color: color),
-                child: const Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF06101F)),
+                child: Icon(done ? Icons.check_rounded : Icons.play_arrow_rounded, size: 18, color: const Color(0xFF06101F)),
               ),
             ]),
           ),
         );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(d.title(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
@@ -445,16 +480,18 @@ class DeckScreen extends StatelessWidget {
         DeckInfoLine(d: d),
         const SizedBox(height: 10),
         Row(children: [
-          OpTag(s.f('ess_pakka_n', {'n': pakka, 't': d.cards.length}), fg: C.kit, icon: Icons.verified_rounded, size: 12.5),
+          OpTag(s.f('ess_steps_n', {'n': st.ess.deckComplete(d.id) ? 3 : st.ess.stepsDone(d.id)}), fg: st.ess.deckComplete(d.id) ? G.green : C.kit, icon: Icons.task_alt_rounded, size: 12.5),
           const SizedBox(width: 10),
           Expanded(child: Bar(value: p, height: 5)),
         ]),
+        const SizedBox(height: 6),
+        Align(alignment: Alignment.centerLeft, child: OpTag(s.f('ess_pakka_n', {'n': pakka, 't': d.cards.length}), fg: C.muted, icon: Icons.verified_rounded, size: 12)),
         const SizedBox(height: 12),
         Padding(padding: const EdgeInsets.only(bottom: 8), child: GoldStrip(s.t('essx_steps'), icon: Icons.touch_app_rounded, size: 15)),
-        step(1, Icons.table_chart_rounded, 'learn', C.kit, () => Navigator.push(context, page(LearnScreen(exam: exam, deckId: d.id)))),
-        step(2, Icons.style_rounded, 'flash', G.cyan, () => Navigator.push(context, page(FlashcardScreen(exam: exam, deckId: d.id)))),
+        step(1, Icons.table_chart_rounded, 'learn', C.kit, () => Navigator.push(context, page(LearnScreen(exam: exam, deckId: d.id))), EssentialsStore.stepLearn),
+        step(2, Icons.style_rounded, 'flash', G.cyan, () => Navigator.push(context, page(FlashcardScreen(exam: exam, deckId: d.id))), EssentialsStore.stepFlash),
         // तेज़ परीक्षा = खेल (प्रश्न-बारिश, याद-कार्ड का छोटा timer) — INTEGRATION_v2 §4.6
-        step(3, Icons.bolt_rounded, 'test', G.orange, () => openEssQuickGame(context, d)),
+        step(3, Icons.bolt_rounded, 'test', G.orange, () => openEssQuickGame(context, d), EssentialsStore.stepTest),
       ]),
     );
   }
@@ -472,6 +509,34 @@ List<(String?, List<EssCard>)> learnGroups(EssDeck d) {
     out.putIfAbsent(c.tags[1], () => []).add(c);
   }
   return [for (final e in out.entries) (e.key, e.value)];
+}
+
+/// स्क्रीन [after] तक खुली रहे तो [onFire] (एक बार) — "सीखें" पन्ना देख लिया गिनने के लिए
+class _AfterOpen extends StatefulWidget {
+  const _AfterOpen({required this.after, required this.onFire, required this.child});
+  final Duration after;
+  final VoidCallback onFire;
+  final Widget child;
+  @override
+  State<_AfterOpen> createState() => _AfterOpenState();
+}
+
+class _AfterOpenState extends State<_AfterOpen> {
+  Timer? _t;
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer(widget.after, widget.onFire);
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class LearnScreen extends StatelessWidget {
@@ -531,7 +596,10 @@ class LearnScreen extends StatelessWidget {
       return lang == 'en' && tag.startsWith('table') ? 'Table of $n' : '$word $n';
     }
 
-    return Scaffold(
+    return _AfterOpen(
+      after: const Duration(seconds: 6),
+      onFire: () => st.ess.markStep(d.id, EssentialsStore.stepLearn),
+      child: Scaffold(
       appBar: AppBar(title: Text('${s.t('ess_learn')} · ${d.title(lang)}', maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: StudyZone(
         kind: KitPrices.studyZoneKind,
@@ -555,6 +623,7 @@ class LearnScreen extends StatelessWidget {
           ),
         ]),
       ),
+    ),
     );
   }
 }
@@ -638,6 +707,8 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
       i++;
       _flip.value = 0;
     });
+    // तीनों कामों में से "फ़्लैश कार्ड" पूरा (सारे कार्ड एक बार पलटे)
+    if (i >= cards.length) st.ess.markStep(d.id, EssentialsStore.stepFlash);
   }
 
   @override
@@ -873,6 +944,8 @@ Future<void> openEssQuickGame(BuildContext context, EssDeck d, {int size = 10, i
       ),
   ];
   st.tracker.enter(KitPrices.studyZoneKind);
+  int seenNow() => d.cards.fold(0, (a, c) => a + (st.ess.state(c.id)?.seen ?? 0));
+  final seenBefore = seenNow();
   try {
     await GamePractice.opener(
       context,
@@ -890,6 +963,8 @@ Future<void> openEssQuickGame(BuildContext context, EssDeck d, {int size = 10, i
     );
   } finally {
     st.tracker.exit(KitPrices.studyZoneKind);
+    // तेज़ परीक्षा "की गई" = कम से कम 5 (या सारे) कार्ड का जवाब दिया
+    if (seenNow() - seenBefore >= min(5, items.length)) st.ess.markStep(d.id, EssentialsStore.stepTest);
   }
 }
 
@@ -942,6 +1017,7 @@ class QuickTestScreenState extends State<QuickTestScreen> {
       }
       if (r.deckDone) coins += KitPrices.deckPakka;
     });
+    if (i >= items.length - 1) st.ess.markStep(d.id, EssentialsStore.stepTest);
   }
 
   void next() => setState(() {

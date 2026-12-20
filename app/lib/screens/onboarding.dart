@@ -17,6 +17,7 @@ import '../widgets/form_fields.dart';
 import '../widgets/gfx/game.dart' show GameBtn, GameBtnKind, ChamferShape;
 import '../widgets/page_kit.dart';
 import '../widgets/sensitive.dart';
+import '../cloud/cloud_service.dart' show CloudStatus;
 import 'cloud_ui.dart';
 import 'eligibility.dart';
 import 'placement.dart';
@@ -1008,6 +1009,25 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             decoration: InputDecoration(prefixText: '@', errorText: _unErr, helperText: s.t('prof_username_h')),
           ))
+        else if (cloud.available)
+          // Google से जुड़ें → (पहली बार) username बनाने के कदम; सीधे यहीं से
+          SizedBox(
+            height: 46,
+            child: GameBtn(
+              key: const ValueKey('prof_login'),
+              label: s.t(cloud.status == CloudStatus.needsUsername ? 'aaj2_make_username' : 'cl_join'),
+              icon: cloud.status == CloudStatus.needsUsername ? Icons.alternate_email_rounded : Icons.login_rounded,
+              kind: GameBtnKind.dark,
+              color: const Color(0xFF1D4ED8),
+              height: 40,
+              fontSize: 13.5,
+              expand: false,
+              onTap: () async {
+                await googleLogin(context);
+                if (mounted) setState(() => _un.text = AppScope.read(context).cloud.username ?? '');
+              },
+            ),
+          )
         else
           Text(s.t('prof_username_none'), key: const ValueKey('prof_username_none'), style: small),
           ]),
