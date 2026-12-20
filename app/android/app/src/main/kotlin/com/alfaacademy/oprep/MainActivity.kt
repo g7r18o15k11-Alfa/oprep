@@ -15,6 +15,7 @@ import android.media.MediaMetadataRetriever
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
+import android.view.WindowManager
 import java.io.ByteArrayOutputStream
 import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterActivity
@@ -209,6 +210,15 @@ class MainActivity : FlutterActivity() {
                     "takeLaunch" -> { result.success(pendingLaunch); pendingLaunch = null }
                     else -> result.notImplemented()
                 }
+            }
+        }
+        // खंड SB2_voice: OPrep Study Bot पन्ने पर स्क्रीनशॉट/स्क्रीन-रिकॉर्ड बंद (FLAG_SECURE), पन्ना छोड़ते ही हटे।
+        // गिनती Dart में (core/secure_screen.dart); यहाँ केवल चालू/बंद — सब flavors में समान, कोई तीसरे-पक्ष पैकेज नहीं।
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/secure").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "on" -> { window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
+                "off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
+                else -> result.notImplemented()
             }
         }
         // v0.3.3 खेल-रिकॉर्डिंग (RecordService)

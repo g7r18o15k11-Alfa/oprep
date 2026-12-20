@@ -144,6 +144,11 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
+        <!-- खंड SB2_voice: Study Bot में 🎙 बोलकर पूछना (speech_to_text → फ़ोन की अपनी बोली-पहचान सेवा): Android 11+
+             package visibility। कोई नई अनुमति नहीं — RECORD_AUDIO ऊपर पहले से (खेल-रिकॉर्डिंग), पहली बार माइक छूने पर पूछी जाती है। -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <!-- v0.3.4 वीडियो-शेयर: सीधे WhatsApp / Instagram / YouTube (ऐप न हो तो फ़ोन की share sheet), गैलरी में देखना -->
         <package android:name="com.whatsapp"/>
         <package android:name="com.whatsapp.w4b"/>

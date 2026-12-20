@@ -11,6 +11,11 @@
 //  • textZoom 100, पन्ने का pinch-ज़ूम बंद, overscroll नहीं; पैकेज केवल गहरे रंग का (कोई setBars नहीं) → पट्टियाँ स्थिर गहरी
 //  • फ़ॉन्ट: पैकेज Google Fonts से Mukta माँगता है (ऑफ़लाइन में नहीं मिलेगा) → शिम ऐप के अपने Mukta (assets/fonts) से @font-face जोड़ता है
 //  • सवाल-जवाब पूरी तरह ऑफ़लाइन बैंक से (engine.js); कोई AI/रिले/गिनती नहीं, कोई प्रो/मुफ़्त ताला नहीं (SPEC में नहीं)
+//  • खंड SB2_voice: 🎙 बोलकर पूछना = पैकेज का window.OPrepSTT पुल → फ़ोन की अपनी बोली-पहचान (core/stt.dart, मुफ़्त);
+//    "▶ सुनिए" = window.speechSynthesis का नक़ली → फ़ोन TTS (Speaker, पुरुष hi आवाज़)। दोनों पैकेज के app.js के चलने से
+//    पहले चाहिए (initVoice/परिचय-बबल तभी देखते हैं), इसलिए लोकल सर्वर index.html परोसते समय <head> में शिम जोड़ता है
+//    (डिस्क/असेट की फ़ाइल अपरिवर्तित)। माइक न चले (अनुमति नहीं/सेवा नहीं) तो OPrepSTT हटता है → पैकेज माइक छिपाता है,
+//    टाइपिंग कभी नहीं रुकती। FLAG_SECURE (core/secure_screen.dart): इस पन्ने पर स्क्रीनशॉट/रिकॉर्ड बंद, छोड़ते ही हटे।
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -22,7 +27,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart' show AndroidWebViewController;
 
+import '../core/recorder.dart' show RecordingController;
+import '../core/secure_screen.dart';
+import '../core/stt.dart';
+import '../core/tts.dart';
 import '../widgets/common.dart';
+import 'arcade.dart' show pauseGameMusicIfPlaying, resumeGameMusic;
 import '../widgets/gfx/game.dart' show G, SlantBorder, StripGo;
 import '../widgets/player/page_title.dart';
 
@@ -107,6 +117,9 @@ class StudyBotServer {
   @visibleForTesting
   Future<ByteData> Function(String key) load = rootBundle.load;
 
+  /// index.html के `<head>` में सबसे पहले चलने वाला शिम (स्क्रीन देती है; null = जस का तस)
+  String Function()? headScript;
+
   bool get running => _s != null;
   int? get port => _s?.port;
 
@@ -172,9 +185,14 @@ class StudyBotServer {
         res.statusCode = HttpStatus.notFound;
         return;
       }
+      var bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final head = headScript;
+      if (head != null && r.asset == kStudyBotAsset) {
+        bytes = utf8.encode(studyBotInjectHead(utf8.decode(bytes, allowMalformed: true), head()));
+      }
       res.headers.set(HttpHeaders.contentTypeHeader, r.mime);
-      res.contentLength = data.lengthInBytes;
-      if (q.method == 'GET') res.add(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+      res.contentLength = bytes.length;
+      if (q.method == 'GET') res.add(bytes);
     } catch (_) {
       try {
         res.statusCode = HttpStatus.internalServerError;
@@ -225,6 +243,108 @@ String? parseStudyBotUrlMessage(String raw) {
   return null;
 }
 
+/// index.html के `<head>` के ठीक बाद inline `<script>` (app.js से पहले चले); `<head>` न मिले तो सबसे आगे
+@visibleForTesting
+String studyBotInjectHead(String html, String js) {
+  final tag = '<script>${js.replaceAll('</', '<\\/')}</script>';
+  final m = RegExp(r'<head(\s[^>]*)?>', caseSensitive: false).firstMatch(html);
+  if (m == null) return '$tag$html';
+  return html.replaceRange(m.end, m.end, tag);
+}
+
+/// JS → Flutter संदेश (बोलना/सुनना/लिंक)। t: url | stt_start | stt_stop | say | hush
+typedef StudyBotMsg = ({String t, int id, String text, String lang});
+
+@visibleForTesting
+StudyBotMsg? parseStudyBotMessage(String raw) {
+  try {
+    final m = jsonDecode(raw);
+    if (m is! Map || m['t'] is! String) return null;
+    final t = m['t'] as String;
+    if (!const {'url', 'stt_start', 'stt_stop', 'say', 'hush'}.contains(t)) return null;
+    final id = m['id'] is num ? (m['id'] as num).toInt() : 0;
+    final text = '${m['u'] ?? m['text'] ?? ''}';
+    final lang = '${m['lang'] ?? 'hi-IN'}';
+    if (t == 'url' && m['u'] is! String) return null;
+    if ((t == 'stt_start' || t == 'stt_stop' || t == 'say') && id <= 0) return null;
+    return (t: t, id: id, text: text, lang: lang);
+  } catch (_) {}
+  return null;
+}
+
+/// "hi-IN"/"en-US" → Speaker की भाषा ('hi'/'en')
+@visibleForTesting
+String studyBotSpeakLang(String lang) => lang.toLowerCase().startsWith('en') ? 'en' : 'hi';
+
+/// बोली-पहचान की भाषा: पैकेज 'hi-IN' भेजता है; कुछ और/ख़ाली = hi-IN
+@visibleForTesting
+String studyBotSttLocale(String lang) {
+  final l = lang.trim().replaceAll('_', '-');
+  return RegExp(r'^[a-zA-Z]{2,3}(-[a-zA-Z]{2})?$').hasMatch(l) ? l : 'hi-IN';
+}
+
+/// गड़बड़ी → छात्र को दिखने वाला संदेश (string key); null = चुप (जैसे छात्र ने ख़ुद रोका)
+@visibleForTesting
+String? studyBotSttMessageKey(String code) => switch (code) {
+      'denied' => 'sb_mic_denied',
+      'unavailable' => 'sb_mic_none',
+      'lang' => 'sb_mic_lang',
+      'network' => 'sb_mic_net',
+      'nomatch' => 'sb_mic_nomatch',
+      'rec' => 'sb_mic_rec',
+      'busy' || 'error' => 'sb_mic_err',
+      _ => null,
+    };
+
+/// आवाज़ का शिम — index.html के `<head>` में (app.js से पहले)। [stt] false = OPrepSTT नहीं → पैकेज माइक छिपाता है।
+/// WebView की अपनी (webkit)SpeechRecognition फ़ोन पर नहीं चलती — उसे हमेशा हटाते हैं ताकि टूटा माइक न दिखे।
+@visibleForTesting
+String studyBotVoiceShimJs({required bool stt}) => """
+(function(){
+  if (window.__oprepVoice) return; window.__oprepVoice = 1;
+  var post = function(o){ try { $kStudyBotChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
+  var kill = function(n){ try { delete window[n]; } catch (e) {} try { Object.defineProperty(window, n, {value: undefined, configurable: true, writable: true}); } catch (e) {} };
+  kill('SpeechRecognition'); kill('webkitSpeechRecognition');
+  // --- 🎙 window.OPrepSTT → Flutter (callbacks यहीं; नतीजे window.__oprepSttEvt से लौटते हैं)
+  var cur = null, sn = 0;
+  var off = function(){ kill('OPrepSTT'); var m = document.getElementById('mic'); if (m) m.style.display = 'none'; };
+  if (${stt ? 'true' : 'false'}) window.OPrepSTT = {
+    start: function(o){ o = o || {}; if (cur) post({t:'stt_stop', id:cur.id}); var id = ++sn; cur = {id:id, o:o}; post({t:'stt_start', id:id, lang:String(o.lang || 'hi-IN')}); },
+    stop: function(){ if (cur) post({t:'stt_stop', id:cur.id}); }
+  };
+  window.__oprepSttEvt = function(id, k, t){
+    if (!cur || cur.id !== id) return; var o = cur.o;
+    try {
+      if (k === 'partial') { if (o.onPartial) o.onPartial(String(t == null ? '' : t)); }
+      else if (k === 'final') { if (o.onFinal) o.onFinal(String(t == null ? '' : t)); }
+      else if (k === 'error') { if (o.onError) o.onError(String(t)); if (t === 'denied' || t === 'unavailable') { cur = null; off(); if (o.onEnd) o.onEnd(); } }
+      else if (k === 'end') { cur = null; if (o.onEnd) o.onEnd(); }
+    } catch (e) {}
+  };
+  window.__oprepSttOff = off;
+  // --- ▶ सुनिए: speechSynthesis → फ़ोन TTS (Flutter Speaker, पुरुष आवाज़; pitch/गति फ़ोन की)
+  var said = {}, un = 0;
+  function Utt(text){ this.text = String(text == null ? '' : text); this.lang = 'hi-IN'; this.voice = null; this.rate = 1; this.pitch = 1; this.volume = 1; this.onstart = null; this.onend = null; this.onerror = null; }
+  var VOICES = [{lang:'hi-IN', name:'ALFA (फ़ोन की आवाज़)', voiceURI:'oprep-hi-m', localService:true, 'default':true},
+                {lang:'en-IN', name:'ALFA English (phone voice)', voiceURI:'oprep-en-m', localService:true, 'default':false}];
+  var busy = function(){ for (var k in said) return true; return false; };
+  var synth = {speaking:false, pending:false, paused:false, onvoiceschanged:null,
+    getVoices: function(){ return VOICES.slice(); },
+    speak: function(u){ if (!u) return; var id = ++un; said[id] = u; synth.speaking = true;
+      post({t:'say', id:id, text:String(u.text || ''), lang:String(u.lang || (u.voice && u.voice.lang) || 'hi-IN')});
+      setTimeout(function(){ if (said[id] && u.onstart) try { u.onstart({}); } catch (e) {} }, 0); },
+    cancel: function(){ var had = busy(); said = {}; synth.speaking = false; if (had) post({t:'hush'}); },
+    pause: function(){}, resume: function(){}, addEventListener: function(){}, removeEventListener: function(){}};
+  try { Object.defineProperty(window, 'speechSynthesis', {value: synth, configurable: true, writable: true}); } catch (e) { window.speechSynthesis = synth; }
+  try { Object.defineProperty(window, 'SpeechSynthesisUtterance', {value: Utt, configurable: true, writable: true}); } catch (e) { window.SpeechSynthesisUtterance = Utt; }
+  window.__oprepSaid = function(id, ok){
+    var u = said[id]; if (!u) return; delete said[id]; synth.speaking = busy();
+    try { if (!ok && u.onerror) u.onerror({error:'voice-unavailable'}); if (u.onend) u.onend({}); } catch (e) {}
+  };
+  window.__oprepHush = function(){ synth.cancel(); };
+})();
+""";
+
 /// पेज लोड होने पर डाला जाने वाला शिम (पैकेज की फ़ाइलें अपरिवर्तित)
 @visibleForTesting
 String studyBotShimJs() => '''
@@ -259,26 +379,51 @@ class StudyBotScreen extends StatefulWidget {
   @visibleForTesting
   static Widget Function(String url)? debugWebOverride;
 
+  /// टेस्ट: WebView न हो तो runJavaScript के पाठ यहाँ
+  @visibleForTesting
+  static void Function(String js)? debugJs;
+
+  /// इस ऐप-सत्र में फ़ोन में बोली-पहचान सेवा नहीं मिली → आगे के पन्नों में माइक शुरू से छिपा (टाइपिंग चलती रहे)
+  static bool sttUnavailable = false;
+
   @override
-  State<StudyBotScreen> createState() => _StudyBotScreenState();
+  State<StudyBotScreen> createState() => StudyBotScreenState();
 }
 
-class _StudyBotScreenState extends State<StudyBotScreen> {
+@visibleForTesting
+class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObserver {
   WebViewController? _c;
   bool _loading = true;
   bool _failed = false;
   bool _held = false;
 
+  /// अभी चल रहा सुनना (पैकेज का id); null = चुप
+  int? _sttId;
+
+  /// अनुमति नहीं मिली — इस पन्ने पर माइक नहीं (पन्ना दोबारा खोलने पर फिर पूछ सकते हैं)
+  bool _sttDenied = false;
+  bool _heldMusic = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // इस पन्ने पर स्क्रीनशॉट/स्क्रीन-रिकॉर्ड बंद (Android FLAG_SECURE), dispose पर हटे
+    SecureScreen.acquire();
     if (StudyBotScreen.debugWebOverride == null) _open();
   }
+
+  bool get _sttAllowed => !StudyBotScreen.sttUnavailable && !_sttDenied;
+
+  /// index.html के `<head>` में डाला जाने वाला आवाज़-शिम (सर्वर हर लोड पर पूछता है)
+  @visibleForTesting
+  String headScript() => studyBotVoiceShimJs(stt: _sttAllowed);
 
   Future<void> _open() async {
     Uri url;
     try {
       _held = true;
+      StudyBotServer.instance.headScript = headScript;
       url = await StudyBotServer.instance.acquire();
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -290,16 +435,14 @@ class _StudyBotScreenState extends State<StudyBotScreen> {
       ..setBackgroundColor(kStudyBotBg)
       ..enableZoom(false)
       ..setOverScrollMode(WebViewOverScrollMode.never)
-      ..addJavaScriptChannel(kStudyBotChannel, onMessageReceived: (m) {
-        final u = parseStudyBotUrlMessage(m.message);
-        if (u != null) _openOutside(u);
-      })
+      ..addJavaScriptChannel(kStudyBotChannel, onMessageReceived: (m) => handleMessage(m.message))
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (r) {
           if (StudyBotServer.instance.owns(r.url)) return NavigationDecision.navigate;
           if (studyBotUrlIsExternal(r.url)) _openOutside(r.url);
           return NavigationDecision.prevent;
         },
+        onPageStarted: (_) => _sttCancel(notify: false),
         onPageFinished: (_) async {
           try {
             await _c?.runJavaScript(studyBotShimJs());
@@ -313,6 +456,141 @@ class _StudyBotScreenState extends State<StudyBotScreen> {
     setState(() => _c = c);
   }
 
+  Future<void> _js(String code) async {
+    final c = _c;
+    if (c == null) {
+      StudyBotScreen.debugJs?.call(code);
+      return;
+    }
+    try {
+      await c.runJavaScript(code);
+    } catch (_) {}
+  }
+
+  /// नतीजा पैकेज के callback तक: window.__oprepSttEvt(id, 'partial'|'final'|'error'|'end', पाठ)
+  Future<void> _evt(int id, String kind, [String? text]) =>
+      _js('window.__oprepSttEvt && window.__oprepSttEvt($id, ${jsonEncode(kind)}, ${jsonEncode(text)})');
+
+  void _say(String key) {
+    if (mounted) toast(context, AppScope.of(context).s.t(key));
+  }
+
+  @visibleForTesting
+  Future<void> handleMessage(String raw) async {
+    final m = parseStudyBotMessage(raw);
+    if (m == null || !mounted) return;
+    switch (m.t) {
+      case 'url':
+        _openOutside(m.text);
+      case 'stt_start':
+        await _sttStart(m.id, m.lang);
+      case 'stt_stop':
+        if (_sttId == m.id) await SpeechInput.instance.stop();
+      case 'say':
+        // बोलते समय माइक सुन रहा हो तो पहले वह रुके (अपनी ही आवाज़ न लिखे)
+        await _sttCancel();
+        final r = await Speaker.instance.speak(m.text, studyBotSpeakLang(m.lang), voice: 'm');
+        if (!mounted) return;
+        if (r == SpeakResult.noVoice) _say('sb_tts_none');
+        await _js('window.__oprepSaid && window.__oprepSaid(${m.id}, ${r == SpeakResult.ok ? 'true' : 'false'})');
+      case 'hush':
+        await Speaker.instance.stop();
+    }
+  }
+
+  Future<void> _sttStart(int id, String lang) async {
+    // पिछला सुनना (अगर कोई) चुपचाप बंद
+    if (_sttId != null) await _sttCancel();
+    if (!_sttAllowed) {
+      await _evt(id, 'error', StudyBotScreen.sttUnavailable ? 'unavailable' : 'denied');
+      return;
+    }
+    // खेल-रिकॉर्डिंग (अपनी आवाज़ वाला माइक) चल रही हो तो टकराव नहीं — साफ़ संदेश, टाइपिंग चलती रहे
+    if (RecordingController.instance.busy) {
+      await _evt(id, 'error', 'rec');
+      await _evt(id, 'end');
+      _say('sb_mic_rec');
+      return;
+    }
+    _sttId = id;
+    // ऐप की अपनी आवाज़ें माइक में न जाएँ: फ़ोन-TTS रुके, खेल-संगीत (अगर बजता हो) थमे
+    unawaited(Speaker.instance.stop());
+    unawaited(_js('window.__oprepHush && window.__oprepHush()'));
+    if (!_heldMusic) _heldMusic = pauseGameMusicIfPlaying();
+    final r = await SpeechInput.instance.start(
+      locale: studyBotSttLocale(lang),
+      onResult: (t, fin) {
+        if (mounted && _sttId == id) unawaited(_evt(id, fin ? 'final' : 'partial', t));
+      },
+      onDone: (err) {
+        if (_sttId != id) return;
+        _sttId = null;
+        _releaseMusic();
+        if (!mounted) return;
+        if (err != null) {
+          unawaited(_evt(id, 'error', err));
+          final k = studyBotSttMessageKey(err);
+          if (k != null) _say(k);
+        }
+        unawaited(_evt(id, 'end'));
+      },
+    );
+    if (!mounted) {
+      if (r == SttStart.ok) await SpeechInput.instance.cancel();
+      return;
+    }
+    if (_sttId != id) {
+      // अनुमति-खिड़की के बीच छात्र ने रोका / पन्ना पीछे गया
+      if (r == SttStart.ok) await SpeechInput.instance.cancel();
+      return;
+    }
+    if (r == SttStart.ok) return;
+    _sttId = null;
+    _releaseMusic();
+    final code = switch (r) {
+      SttStart.denied => 'denied',
+      SttStart.unavailable => 'unavailable',
+      _ => 'error',
+    };
+    if (r == SttStart.denied) _sttDenied = true;
+    if (r == SttStart.unavailable) StudyBotScreen.sttUnavailable = true;
+    await _evt(id, 'error', code);
+    await _evt(id, 'end');
+    final k = studyBotSttMessageKey(code);
+    if (k != null) _say(k);
+  }
+
+  /// सुनना तुरंत बंद (स्क्रीन बंद/back/ऐप पीछे): पैकेज को 'end' ताकि माइक-बटन सामान्य हो
+  Future<void> _sttCancel({bool notify = true}) async {
+    final id = _sttId;
+    if (id == null) return;
+    _sttId = null;
+    _releaseMusic();
+    await SpeechInput.instance.cancel();
+    if (notify && mounted) await _evt(id, 'end');
+  }
+
+  void _releaseMusic() {
+    if (_heldMusic) {
+      _heldMusic = false;
+      resumeGameMusic();
+    }
+  }
+
+  /// टेस्ट: अभी सुन रहा है?
+  @visibleForTesting
+  bool get sttActive => _sttId != null;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // inactive नहीं (अनुमति-खिड़की पर भी inactive होता है) — केवल सच में पीछे जाने पर
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
+      unawaited(_sttCancel());
+      unawaited(Speaker.instance.stop());
+      unawaited(_js('window.__oprepHush && window.__oprepHush()'));
+    }
+  }
+
   void _openOutside(String url) {
     if (!mounted || !studyBotUrlIsExternal(url)) return;
     openLink(context, url);
@@ -323,12 +601,26 @@ class _StudyBotScreenState extends State<StudyBotScreen> {
     try {
       handled = studyBotBackHandled(await _c?.runJavaScriptReturningResult('window.alfaBack ? window.alfaBack() : false'));
     } catch (_) {}
-    if (!handled && mounted) Navigator.of(context).pop();
+    if (!handled && mounted) {
+      await _sttCancel();
+      if (mounted) Navigator.of(context).pop();
+    }
   }
 
   @override
   void dispose() {
-    if (_held) StudyBotServer.instance.release();
+    WidgetsBinding.instance.removeObserver(this);
+    if (_sttId != null) {
+      _sttId = null;
+      unawaited(SpeechInput.instance.cancel());
+    }
+    _releaseMusic();
+    unawaited(Speaker.instance.stop());
+    SecureScreen.release();
+    if (_held) {
+      if (StudyBotServer.instance.headScript == headScript) StudyBotServer.instance.headScript = null;
+      StudyBotServer.instance.release();
+    }
     super.dispose();
   }
 
