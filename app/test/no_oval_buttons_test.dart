@@ -34,8 +34,6 @@ const pendingAudit = <String, String>{
   'lib/screens/room.dart': 'सेल्फ़-स्टडी रूम एजेंट',
   'lib/screens/coins_hub.dart': 'सेल्फ़-स्टडी रूम एजेंट',
   'lib/widgets/study_zone.dart': 'सेल्फ़-स्टडी रूम एजेंट',
-  'lib/screens/leaderboard.dart': 'लीडरबोर्ड एजेंट',
-  'lib/screens/person_sheet.dart': 'लीडरबोर्ड एजेंट + कम्युनिटी थ्रेड',
   'lib/screens/community.dart': 'कम्युनिटी थ्रेड',
   'lib/screens/friends.dart': 'कम्युनिटी थ्रेड',
   'lib/screens/challenges.dart': 'कम्युनिटी थ्रेड',

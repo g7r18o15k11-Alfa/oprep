@@ -95,6 +95,9 @@ class CloudService extends ChangeNotifier {
   Map<String, dynamic>? _me; // users/{uid} का आख़िरी ज्ञात रूप
   final Map<String, Map<String, dynamic>?> _entries = {}; // boardId → मेरी entry (आख़िरी ज्ञात)
   final Map<String, BoardView> _boards = {};
+
+  /// हर बोर्ड-cache किस `top` (limit) से भरा गया — छोटी झलक (Home, top 3) का cache पूरे लीडरबोर्ड (top 50) को न मिले
+  final Map<String, int> _boardTop = {};
   int? _presenceCount;
   DateTime? _presenceAt, _lastPresenceWrite, _lastPush, _lastMessageAt;
   Timer? _tick;
@@ -204,6 +207,7 @@ class CloudService extends ChangeNotifier {
     username = null;
     _me = null;
     _boards.clear();
+    _boardTop.clear();
     _entries.clear();
     final l = _local..remove('username');
     _saveLocal(l);
@@ -556,7 +560,11 @@ class CloudService extends ChangeNotifier {
     final week = weekKeyIST(_now);
     final id = weekly ? boardWeekly(exam, week) : boardOverall(exam);
     final c = _boards[id];
-    if (c != null && _now.difference(c.fetchedAt) < ttl && c.rows.length >= min(top, c.rows.length)) return c;
+    // 20 दिसं 2026 मूल कारण: पहले शर्त `rows.length >= min(top, rows.length)` हमेशा सच थी — Home की top-3 झलक का cache
+    // लीडरबोर्ड (top 50) को लौट आता था ("मेरा ज़िला" में 2 ही नाम, अपनी पंक्ति ग़ायब)। अब cache तभी जब वह इतने या ज़्यादा
+    // limit से भरा हो, या बोर्ड में उतने लोग ही न हों (limit से कम पंक्तियाँ आईं = पूरा बोर्ड)।
+    final ct = _boardTop[id] ?? 0;
+    if (c != null && _now.difference(c.fetchedAt) < ttl && (ct >= top || c.rows.length < ct)) return c;
     final v = await _safe(() async {
       final docs = await store!.query(Q(_p('boards', id, 'entries'), orderBy: 'coins', desc: true, limit: top));
       final rows = <BoardRow>[
@@ -582,7 +590,10 @@ class CloudService extends ChangeNotifier {
       if (weekly) lastRank = await _lastWeekRank(exam, previousWeekKey(week));
       return BoardView(boardId: id, rows: rows, myRank: myRank, myCoins: myCoins, lastWeekRank: lastRank, fetchedAt: _now);
     });
-    if (v != null) _boards[id] = v;
+    if (v != null) {
+      _boards[id] = v;
+      _boardTop[id] = top;
+    }
     notifyListeners();
     return v ?? c;
   }

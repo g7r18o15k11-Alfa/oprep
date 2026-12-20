@@ -2718,4 +2718,11 @@ const Map<String, String> stringsEn = {
   'pz_elig_empty': 'Eligibility rules could not open. Check your profile or try again later.',
   'pz_privacy_links': 'Full policy and terms',
   'pz_ol_empty': 'One-liners for this topic are not here yet — coming soon.',
+  // Round 2 — Leader board + shared profile page (mrk_, M agent)
+  'mrk_new_week': 'New week: {d}d {h}h',
+  'mrk_fr_send': 'Send friend request',
+  'mrk_block': 'Block & report',
+  'mrk_prep': 'Preparing: {e}',
+  'mrk_rank_week': 'Rank this week',
+  'mrk_level': 'Level',
 };
