@@ -24,6 +24,7 @@ import '../widgets/photo_avatar.dart';
 import '../widgets/progress/achievements.dart';
 import 'challenges.dart';
 import 'coinloot.dart' show CreateLootScreen;
+import 'report_block.dart' show showBlockOrReport;
 import 'friends.dart';
 import 'shell.dart';
 
@@ -326,29 +327,12 @@ class PersonSheetState extends State<PersonSheet> {
     return s.t('fs_vs_tie');
   }
 
+  // ब्लॉक (बिना शर्त) या रिपोर्ट (कारण + स्क्रीनशॉट-सबूत ज़रूरी) — report_block.dart
   Future<void> _block(BuildContext context, PersonData d) async {
-    final st = AppScope.read(context);
-    final s = st.s;
     final p = d.profile;
-    final r = await showDialog<int>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.f('fs_block_q', {'u': p.username}), style: h2),
-        content: Text(s.t('fs_block_b'), style: body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, 0), child: Text(s.t('cancel'))),
-          TextButton(onPressed: () => Navigator.pop(c, 2), child: Text(s.t('fs_block_report'))),
-          FilledButton(style: FilledButton.styleFrom(backgroundColor: C.hard), onPressed: () => Navigator.pop(c, 1), child: Text(s.t('ps_block_only'))),
-        ],
-      ),
-    );
-    if (r == null || r == 0) return;
-    final row = d.friend ?? FriendRow(uid: p.uid, username: p.username, status: 'none');
-    await TogetherService.of(st.cloud).block(row, report: r == 2);
-    if (context.mounted) {
-      toast(context, s.t(r == 2 ? 'fs_blocked_reported' : 'fs_blocked'));
-      Navigator.pop(context);
-    }
+    final done = await showBlockOrReport(context, uid: p.uid, username: p.username, friend: d.friend);
+    if (!done) return;
+    if (context.mounted) Navigator.pop(context);
     widget.onChanged?.call();
   }
 }

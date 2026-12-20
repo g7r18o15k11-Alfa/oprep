@@ -41,8 +41,10 @@ Future<void> _fonts() async {
 final testNow = DateTime(2026, 12, 2, 10);
 
 void _phone(WidgetTester t) {
-  t.view.physicalSize = const Size(1179, 2556);
-  t.view.devicePixelRatio = 3.0;
+  // SHOT_360=1: ठीक 360×800 (2x) — निदेशक के लिए चित्र; वरना 393×852 (3x)
+  final s360 = Platform.environment['SHOT_360'] == '1';
+  t.view.physicalSize = s360 ? const Size(720, 1600) : const Size(1179, 2556);
+  t.view.devicePixelRatio = s360 ? 2.0 : 3.0;
   t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
 }
 
@@ -135,7 +137,9 @@ void main() {
       // v0.3.6 क्रम: छोटा लीडरबोर्ड → दोस्त → दोस्तों के साथ खेलें → ग्रुप → Coin Loot → सवाल-जवाब (Telegram मेनू में)
       final ys = [for (final k in ['cm_friends', 'cm_challenges', 'cm_groups', 'cm_loot', 'cm_qa']) t.getTopLeft(find.byKey(ValueKey(k))).dy];
       expect(ys, [...ys]..sort());
-      expect(find.text(st.s.t('cm_loot_t')), findsOneWidget);
+      // नियॉन स्क्वॉड (20 दिसं): पट्टी पर केवल छोटा शीर्षक; आख़िर में "दोस्त को ALFA में बुलाओ"
+      expect(find.text(st.s.t('cx_loot')), findsOneWidget);
+      expect(t.getTopLeft(find.byKey(const ValueKey('cm_invite'))).dy, greaterThan(ys.last));
       expect(find.byIcon(Icons.casino_rounded), findsNothing);
       await shot(t, n(60, 'community'));
       await t.drag(find.byType(Scrollable).first, const Offset(0, -900));

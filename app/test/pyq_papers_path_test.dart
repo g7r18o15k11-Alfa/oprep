@@ -51,12 +51,19 @@ void main() {
       late List<MockMeta> papers;
       await t.runAsync(() async => papers = await st.repo.mocks(exam));
       final pyq = papers.where((m) => m.isPyq).toList();
-      // sscgd में PYQ पेपर नहीं — उसके पूरे (PRAHAR) पेपर
-      final pick = pyq.isEmpty ? papers.take(2).toList() : [pyq.first, pyq[pyq.length ~/ 2]];
+      // sscgd में PYQ पेपर नहीं (20 दिसं से उसका मॉक टेस्ट जनरेटर का है: test/papergen/pg_menu_test.dart में जाँचा)
+      if (pyq.isEmpty) {
+        expect(exam, 'sscgd');
+        await teardown(t);
+        return;
+      }
+      final pick = [pyq.first, pyq[pyq.length ~/ 2]];
       for (final m in pick) {
         await t.runAsync(() => st.repo.mock(exam, m.id));
         final key = rawKey(exam, m.id);
         await t.pumpWidget(app(st, PapersScreen(exam: exam)));
+        await pumpN(t, 4);
+        await t.tap(find.byKey(const ValueKey('mt_pyq_row'))); // 20 दिसं: PYQ ▾ सूची खोलें
         await pumpN(t, 4);
         final tile = find.text(m.title(st.lang));
         await t.scrollUntilVisible(tile, 400, scrollable: find.byType(Scrollable).first, maxScrolls: 500);

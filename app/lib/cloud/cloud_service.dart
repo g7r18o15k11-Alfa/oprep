@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -73,10 +74,13 @@ class FriendRow {
 }
 
 class MemberRow {
-  const MemberRow({required this.uid, required this.username, this.level = 0, this.online = false});
+  const MemberRow({required this.uid, required this.username, this.level = 0, this.online = false, this.todayMin = 0});
   final String uid, username;
   final int level;
   final bool online;
+
+  /// आज कितने मिनट पढ़ा (presence से; दूसरे दिन का पुराना = 0) — "ग्रुप की आज की आग"
+  final int todayMin;
 }
 
 class CloudService extends ChangeNotifier {
@@ -751,6 +755,7 @@ class CloudService extends ChangeNotifier {
           username: '${p?['username'] ?? '—'}',
           level: (p?['level'] as num? ?? 0).toInt(),
           online: last != null && _now.difference(last) <= CloudBudget.presenceWindow,
+          todayMin: pr?['day'] == dayKey(_now) ? (pr?['todayMin'] as num? ?? 0).toInt() : 0,
         ));
       }
       return out;
@@ -809,12 +814,14 @@ class CloudService extends ChangeNotifier {
     }
   }
 
-  Future<bool> report({required String kind, required String target, String? gid, String? mid, String text = ''}) async =>
+  /// शिकायत। [why] = कारण का छोटा कोड, [img] = सबूत (ऐप का स्क्रीनशॉट, ≤ 60 KB JPEG) — निदेशक (20 दिसं): रिपोर्ट बिना
+  /// कारण और सबूत के नहीं (कई लोग मिलकर किसी को झूठी रिपोर्ट से ब्लॉक न करा सकें)।
+  Future<bool> report({required String kind, required String target, String? gid, String? mid, String text = '', String? why, Uint8List? img}) async =>
       (await _safe(() async {
         await store!.commit([
           WriteOp.set(_p('reports', store!.newId()), {
             'reporter': uid, 'kind': kind, 'target': target, 'gid': ?gid, 'mid': ?mid,
-            if (text.isNotEmpty) 'text': text.length > 500 ? text.substring(0, 500) : text, 'at': const ServerTime(),
+            if (text.isNotEmpty) 'text': text.length > 500 ? text.substring(0, 500) : text, 'why': ?why, 'img': ?img, 'at': const ServerTime(),
           }),
         ]);
         return true;

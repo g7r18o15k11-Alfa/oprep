@@ -3,10 +3,10 @@
 // GENERATED — हाथ से न बदलें।
 
 /// pubspec का संस्करण (versionName), जैसे 0.3.1
-const appVersion = '0.5.1';
+const appVersion = '0.5.2';
 
 /// pubspec का build-नंबर (versionCode का आधार; split-per-abi में ABI के हिसाब से जोड़ जुड़ता है)
-const appBuild = 20;
+const appBuild = 21;
 
-/// About/Settings में: "v0.5.1 (20)"
+/// About/Settings में: "v0.5.2 (21)"
 const appVersionLabel = 'v$appVersion ($appBuild)';

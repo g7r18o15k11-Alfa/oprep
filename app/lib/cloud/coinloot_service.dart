@@ -158,6 +158,10 @@ class CoinLootService extends ChangeNotifier {
     st.store.write(localKey, {...l, 'rooms': rooms});
   }
 
+  /// पिछली बार चुनी सेटिंग (मोड/खिलाड़ी/विषय/सिक्के/प्रश्न) — अगला चैलेंज एक टैप में (निदेशक: "कम से कम इनपुट")
+  Map<String, dynamic> get lastSetup => ((_local['last'] as Map?) ?? const {}).cast<String, dynamic>();
+  void saveSetup(Map<String, Object?> m) => st.store.write(localKey, {..._local, 'last': m});
+
   int gamesToday() => _local['day'] == st.today ? (_local['n'] as num? ?? 0).toInt() : 0;
 
   void _countGame() {
