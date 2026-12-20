@@ -17,6 +17,7 @@ import 'package:oprep_arcade/oprep_arcade.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart';
+import '../core/mcq_resume.dart';
 import '../core/recorder.dart';
 import '../core/feedback.dart' show ComboCounter;
 import '../engine/paper.dart' show ScoreResult;
@@ -62,7 +63,15 @@ typedef PracticeOpener = Future<PracticeOutcome?> Function(BuildContext context,
 
 /// एक खेल-अभ्यास का हिसाब: हर प्रश्न का पहला उत्तर, लड़ी-बोनस, और अंत में एक बार recordRun।
 class GamePractice {
-  GamePractice(this.st, this.spec) : _index = {for (var i = 0; i < spec.questions.length; i++) spec.questions[i].id: i};
+  GamePractice(this.st, this.spec, {Map<String, Question>? originals})
+      : _index = {for (var i = 0; i < spec.questions.length; i++) spec.questions[i].id: i},
+        originals = originals ?? const {};
+
+  /// id → मूल प्रश्न (विकल्प-क्रम बिना बदले) — अधूरे MCQ के रिकॉर्ड में यही सहेजे जाते हैं
+  final Map<String, Question> originals;
+
+  /// फ़ोन-जाँच 3, खंड B: अधूरे MCQ की पहचान; चुनौती (तय गिनती, बराबरी) = नहीं
+  String? get resumeKey => roundSize != null ? null : mcqResumeKey(spec.exam, spec.kind, spec.ref, spec.title);
 
   /// खेल खोलने वाला (असली = ArcadePractice.open)। टेस्ट इसे नक़ली से बदलकर रूटिंग/गिनती जाँचते हैं।
   static PracticeOpener opener = ArcadePractice.open;
@@ -108,6 +117,8 @@ class GamePractice {
         mixCount: spec.mixCount,
         mistakesMode: spec.kind == 'mistakes',
         scope: mcqScopeButtons(st, spec),
+        resumeKey: resumeKey,
+        resumeStore: resumeKey == null ? null : PracticeResumeStore(McqResumeBank.of(st), originals),
       );
 
   /// हर उत्तर (package → onQuestionResult)। दूसरी बार वही प्रश्न = कुछ नहीं।
@@ -144,13 +155,19 @@ class GamePractice {
 Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {ArcadeSound? sound, int? seed, bool challenge = false, int? roundSize}) async {
   final st = AppScope.read(context);
   final attemptId = spec0.attemptId ?? '${st.now.microsecondsSinceEpoch}-${spec0.kind}';
-  final spec = spec0.displayed(displayPaper(spec0.questions, attemptId), attemptId);
+  // फ़ोन-जाँच 3, खंड B: अधूरा MCQ हो तो उसके प्रश्न भी (इस बार का चयन अलग हो सकता है) — "आगे करें" पर वही प्रश्न
+  var base = spec0.questions;
+  if (roundSize == null) {
+    final saved = McqResumeBank.of(st).read(mcqResumeKey(spec0.exam, spec0.kind, spec0.ref, spec0.title));
+    base = [...base, ...savedQuestions(saved, {for (final q in base) q.id})];
+  }
+  final spec = spec0.displayed(displayPaper(base, attemptId), attemptId);
   try {
     await st.repo.info(spec.exam); // परीक्षा-गति (info.json)
   } catch (_) {}
   if (!context.mounted) return null;
   if (spec.notice != null) toast(context, spec.notice!);
-  final session = GamePractice(st, spec)..roundSize = roundSize;
+  final session = GamePractice(st, spec, originals: {for (final q in base) q.id: q})..roundSize = roundSize;
   GamePractice.last = session;
   if (spec.kind == 'topic' && spec.ref != null) st.room.noteTopic('${spec.exam}|${spec.ref}');
   st.tracker.enter('test');

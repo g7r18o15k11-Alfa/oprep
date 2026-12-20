@@ -671,5 +671,23 @@ const Map<String, (String, String)> kArcadeStrings = {
   'vbx.known': ('याद: {n}', 'Known: {n}'),
   'mus.on': ('संगीत चालू', 'Music on'),
   'mus.off': ('संगीत बंद', 'Music off'),
+  // फ़ोन-जाँच 3 (20 दिसं), खंड B: MCQ का नतीजा-बॉक्स · पिछला/अगला · अधूरा MCQ फिर से
+  'mrb.title': ('हर प्रश्न का नतीजा', 'Result of every question'),
+  'mrb.sum': ('सही {c} · ग़लत {w}', 'Right {c} · Wrong {w}'),
+  'mrb.q': ('प्रश्न {n}', 'Question {n}'),
+  'mrb.right': ('सही', 'Right'),
+  'mrb.wrong': ('ग़लत', 'Wrong'),
+  'mrb.skip': ('छोड़ा', 'Skipped'),
+  'mrb.correct': ('सही उत्तर', 'Correct answer'),
+  'mrb.yours': ('आपका उत्तर', 'Your answer'),
+  'mrb.none': ('— (उत्तर नहीं दिया)', '— (not answered)'),
+  'mrb.prev': ('पिछला प्रश्न', 'Previous'),
+  'mrb.next': ('अगला प्रश्न', 'Next'),
+  'mrb.peek': ('प्रश्न {a} / {b} · देख रहे हैं', 'Question {a} / {b} · reviewing'),
+  'mrb.back': ('खेल पर लौटें', 'Back to game'),
+  'mrb.resumeT': ('अधूरा MCQ', 'Unfinished MCQ'),
+  'mrb.resume': ('आप प्रश्न {n} तक कर चुके हैं, प्रश्न {m} से आगे करें', 'You have done up to question {n}. Continue from question {m}'),
+  'mrb.go': ('आगे करें', 'Continue'),
+  'mrb.fresh': ('नए सिरे से', 'Start afresh'),
 };
 

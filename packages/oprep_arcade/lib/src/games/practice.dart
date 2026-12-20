@@ -11,6 +11,7 @@ import '../core/hooks.dart';
 import '../drill/drill.dart';
 import '../drill/drill_sources.dart';
 import '../drill/engine.dart';
+import '../drill/resume.dart';
 import '../ui/common.dart';
 import '../ui/count_stepper.dart';
 import '../ui/env.dart';
@@ -52,7 +53,14 @@ class PracticeRequest {
     this.mistakesMode = false,
     this.scope = const [],
     this.countdown = true,
+    this.resumeKey,
+    this.resumeStore,
   }) : titleEn = titleEn ?? titleHi;
+
+  /// फ़ोन-जाँच 3 (निदेशक, 20 दिसं), खंड B: अधूरा MCQ — इस अनुरोध की पहचान (अनुरोध-id + परीक्षा) और host का भंडार।
+  /// दोनों हों तो हर उत्तर के बाद प्रगति रिकॉर्ड, अगली बार सेटअप खुलते ही "आप प्रश्न 5 तक कर चुके हैं…" पॉपअप; null = नहीं।
+  final String? resumeKey;
+  final McqResumeStore? resumeStore;
 
   /// दौर 2 (निदेशक, 20 दिसं) — **एक ही साझा MCQ-सेटअप**: "किस तरह के प्रश्न?" के प्रकार (क्रम सहित; `PracticeQuestion.qtype`
   /// से मिलते हैं; नाम `mcq3.qt.<id>`)। सबसे ऊपर अपने-आप "सब मिक्स (फुल पेपर जैसा)"। जिस प्रकार का कोई प्रश्न [questions] में
@@ -254,6 +262,37 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
   void initState() {
     super.initState();
     _recCount?.addListener(_followRecording);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerResume());
+  }
+
+  // ---- फ़ोन-जाँच 3, खंड B: अधूरा MCQ फिर वहीं से
+
+  McqResumeStore? get _resumeStore => widget.request.resumeKey == null ? null : widget.request.resumeStore;
+
+  DrillItem? _byId(String id) {
+    for (final e in _all) {
+      if (e.$1.id == id) return e.$1;
+    }
+    return null;
+  }
+
+  /// सेटअप खुलते ही: अधूरा रिकॉर्ड हो (≥1 उत्तर, पूरा नहीं, एक सप्ताह से नया) तो छोटा पॉपअप [आगे करें] [नए सिरे से]
+  Future<void> _offerResume() async {
+    final store = _resumeStore;
+    if (store == null || !mounted) return;
+    final rec = store.read(widget.request.resumeKey!);
+    if (rec == null) return;
+    if (!rec.resumable || rec.ids.where((id) => _byId(id) != null).length <= rec.done) {
+      store.clear(rec.key);
+      return;
+    }
+    final go = await showMcqResumeDialog(context, env.s, done: rec.done);
+    if (!mounted || go == null) return;
+    if (go) {
+      _start(resume: rec);
+    } else {
+      store.clear(rec.key);
+    }
   }
 
   @override
@@ -283,10 +322,40 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     _setTypes(next);
   }
 
-  void _start() {
-    final items = [for (final it in _items) _inLang(it)];
-    if (items.isEmpty) return;
-    final n = widget.request.roundSize ?? _count.clamp(1, items.length);
+  void _start({McqResume? resume}) {
+    var items = [for (final it in _items) _inLang(it)];
+    if (items.isEmpty && resume == null) return;
+    var n = widget.request.roundSize ?? _count.clamp(1, items.length);
+    // अधूरा MCQ: वही प्रश्न उसी क्रम में — हल हो चुके गिनती में (resumeFrom), बाक़ी आगे
+    final seed = <(DrillItem, McqResumeEntry)>[];
+    List<String> roundIds;
+    if (resume != null) {
+      final done = {for (final a in resume.answers) a.id: a};
+      for (final a in resume.answers) {
+        if (_byId(a.id) case final it?) seed.add((_inLang(it), a));
+      }
+      items = [
+        for (final id in resume.ids)
+          if (!done.containsKey(id))
+            if (_byId(id) case final it?) _inLang(it),
+      ];
+      if (items.isEmpty) return;
+      n = seed.length + items.length;
+      roundIds = [for (final e in seed) e.$1.id, for (final it in items) it.id];
+    } else {
+      roundIds = [for (final it in items.where((i) => i.isValid).take(n)) it.id];
+    }
+    final store = _resumeStore;
+    final key = widget.request.resumeKey;
+    void onAnswers(List<McqResumeEntry> answers, bool done) {
+      if (store == null || key == null) return;
+      if (done) {
+        store.clear(key);
+      } else {
+        store.write(McqResume(key: key, ids: roundIds, answers: answers, ts: DateTime.now().millisecondsSinceEpoch));
+      }
+    }
+
     final src = ListDrillSource(
       id: 'pr.${widget.request.id}',
       titleHi: widget.request.titleHi,
@@ -313,6 +382,10 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       // दौर 2 (निदेशक, 20 दिसं): हर MCQ में एक ही लेआउट — प्रश्न नीचे, विकल्प ऊपर से गिरते
       rainOnly: true,
       questionLang: _lang,
+      // फ़ोन-जाँच 3, खंड B: नतीजा-बॉक्स, पिछला/अगला, प्रश्न के नीचे हिं|EN; अधूरा MCQ का रिकॉर्ड
+      mcqTools: true,
+      resumeFrom: seed,
+      onAnswers: store == null || key == null ? null : onAnswers,
     );
     Widget play() => DrillPlayPage(env: env, source: src, config: cfg, onRoundEnd: widget.onRoundEnd);
     final nav = Navigator.of(context);
@@ -1297,6 +1370,86 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
               ),
             ],
           ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// फ़ोन-जाँच 3 (निदेशक, 20 दिसं), खंड B: अधूरे MCQ का छोटा पॉपअप — "आप प्रश्न 5 तक कर चुके हैं, प्रश्न 6 से आगे करें"
+/// [नए सिरे से] [आगे करें]। true = आगे करें, false = नए सिरे से, null = बंद किया (रिकॉर्ड वैसा ही)। ऐप का परीक्षा-runner भी यही बुलाता है।
+Future<bool?> showMcqResumeDialog(BuildContext context, ArcadeStrings s, {required int done}) => showDialog<bool>(
+  context: context,
+  barrierColor: const Color(0xB3000000),
+  builder: (c) => Dialog(
+    key: const ValueKey('mcq_resume'),
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 22),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: ShapeDecoration(
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1C2638), Color(0xFF111723)]),
+        shape: ChamferShape(cut: 12, side: BorderSide(color: AC.gold.withValues(alpha: 0.85), width: 1.6)),
+        shadows: [BoxShadow(color: AC.gold.withValues(alpha: 0.25), blurRadius: 18, spreadRadius: -4)],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.history_rounded, color: AC.gold, size: 20),
+              const SizedBox(width: 6),
+              Expanded(child: Text(s.t('mrb.resumeT'), style: h3.copyWith(fontSize: 16, color: AC.gold))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            s.f('mrb.resume', {'n': done, 'm': done + 1}),
+            key: const ValueKey('mcq_resume_text'),
+            style: body.copyWith(fontSize: 16, fontWeight: FontWeight.w700, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _ResumeBtn(key: const ValueKey('mcq_resume_fresh'), label: s.t('mrb.fresh'), gold: false, onTap: () => Navigator.of(c).pop(false))),
+              const SizedBox(width: 8),
+              Expanded(child: _ResumeBtn(key: const ValueKey('mcq_resume_go'), label: s.t('mrb.go'), gold: true, onTap: () => Navigator.of(c).pop(true))),
+            ],
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+class _ResumeBtn extends StatelessWidget {
+  const _ResumeBtn({super.key, required this.label, required this.gold, required this.onTap});
+  final String label;
+  final bool gold;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 42,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: ShapeDecoration(
+          gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), AC.gold]) : null,
+          color: gold ? null : const Color(0xFF16233A),
+          shape: SlantBorder(slant: 9, side: gold ? BorderSide.none : BorderSide(color: AC.blue.withValues(alpha: 0.75), width: 1.3)),
+          shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 3))] : null,
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label, maxLines: 1, style: body.copyWith(fontSize: 15, fontWeight: FontWeight.w900, color: gold ? const Color(0xFF1A1205) : AC.text)),
         ),
       ),
     ),

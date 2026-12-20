@@ -2885,4 +2885,15 @@ const Map<String, String> stringsEn = {
   'aaj_ol_not_counted': 'Too fast! This page was not counted — read each line',
   'aaj_ol_uncounted': '{n} flipped too fast — not counted',
   'aaj_ol_today': "Today's mission: {n}/{t}",
+  // Phone check 3 (20 Dec), section B: MCQ result box · previous question
+  'mrv_title': 'Result of every question',
+  'mrv_sum': 'Right {c} · Wrong {w} · Skipped {k}',
+  'mrv_q': 'Question {i}',
+  'mrv_right': 'Right',
+  'mrv_wrong': 'Wrong',
+  'mrv_skip': 'Skipped',
+  'mrv_correct': 'Correct answer',
+  'mrv_yours': 'Your answer',
+  'mrv_none': '— (not answered)',
+  'mrv_prev': 'Previous',
 };

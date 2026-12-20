@@ -21,6 +21,7 @@ export 'src/drill/engine.dart';
 export 'src/drill/match.dart';
 export 'src/drill/numpad.dart';
 export 'src/drill/pace.dart';
+export 'src/drill/resume.dart';
 export 'src/games/course.dart' show CourseLevel, CourseSpec, MixedSource, wordRainCourse, mathRainCourse;
 export 'src/games/drill_play.dart' show DrillPlayConfig, DrillPlayPage, DrillTimerMode;
 export 'src/games/practice.dart';

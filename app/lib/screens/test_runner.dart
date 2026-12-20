@@ -2,6 +2,7 @@ import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings, McqResume, McqResumeEntry, showMcqResumeDialog;
 import '../widgets/coach_marks.dart';
 
 import '../content/models.dart';
@@ -10,6 +11,7 @@ import '../content/repo.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
+import '../core/mcq_resume.dart';
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
 import '../engine/paper.dart';
@@ -17,6 +19,7 @@ import '../engine/progress.dart';
 import '../engine/shuffle.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show ChamferShape, G, SlantBorder;
+import '../widgets/mcq_result_box.dart';
 import '../widgets/question_body.dart';
 import '../widgets/study_zone.dart';
 import 'game_practice.dart';
@@ -145,8 +148,33 @@ Future<void> startTest(BuildContext context, Future<TestSpec?> Function() build,
     await openGamePractice(context, spec);
     return;
   }
-  await Navigator.push(context, page(TestScreen(spec: spec)));
+  // फ़ोन-जाँच 3, खंड B: अधूरा छोड़ा MCQ (वही प्रश्न) → "आप प्रश्न 5 तक कर चुके हैं, प्रश्न 6 से आगे करें"
+  final st = AppScope.read(context);
+  final bank = McqResumeBank.of(st);
+  final rkey = testResumeKey(spec);
+  final rec = bank.read(rkey);
+  McqResume? resume;
+  if (rec != null) {
+    final same = rec.ids.length == spec.questions.length && [for (var i = 0; i < rec.ids.length; i++) rec.ids[i] == spec.questions[i].id].every((x) => x);
+    if (!same || !rec.resumable || rec.extra['att'] is! String) {
+      bank.clear(rkey);
+    } else {
+      final go = await showMcqResumeDialog(context, ArcadeStrings(st.lang), done: rec.done);
+      if (!context.mounted || go == null) return;
+      if (go) {
+        resume = rec;
+      } else {
+        bank.clear(rkey);
+      }
+    }
+  }
+  if (!context.mounted) return;
+  await Navigator.push(
+      context, page(TestScreen(spec: resume == null ? spec : spec.displayed(spec.questions, resume.extra['att'] as String), resume: resume)));
 }
+
+/// परीक्षा-runner के अधूरे MCQ की पहचान
+String testResumeKey(TestSpec spec) => mcqResumeKey(spec.exam, spec.kind, spec.ref ?? spec.weekKey, spec.title);
 
 /// प्रश्न न मिलने पर साफ़ संदेश + एक काम का बटन (19 दिसं 2026, निदेशक: "अभी यहाँ प्रश्न नहीं मिले।" अकेला बेकार था)।
 /// [missing] = सामग्री खुली ही नहीं (फ़ाइल नहीं/टूटी) → "फ़ोन में सामग्री नहीं मिली" + दोबारा कोशिश;
@@ -245,8 +273,11 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
 }
 
 class TestScreen extends StatefulWidget {
-  const TestScreen({super.key, required this.spec});
+  const TestScreen({super.key, required this.spec, this.resume});
   final TestSpec spec;
+
+  /// फ़ोन-जाँच 3, खंड B: "आगे करें" — पिछले उत्तर, सूचकांक, "बाद में देखें", बचा समय (spec.attemptId रिकॉर्ड वाला)
+  final McqResume? resume;
   @override
   State<TestScreen> createState() => TestScreenState();
 }
@@ -286,10 +317,54 @@ class TestScreenState extends State<TestScreen> {
   late final List<Question> _shown = displayPaper(spec.questions, attemptId);
   List<Question> get qs => _shown;
 
+  // ---- फ़ोन-जाँच 3, खंड B: अधूरा MCQ — हर उत्तर/हटने पर रिकॉर्ड, जमा होने पर मिटे
+  late final McqResumeBank _bank;
+  late final String _rkey = testResumeKey(spec);
+
+  void _restore(McqResume r) {
+    final ans = r.extra['ans'];
+    if (ans is Map) {
+      for (final e in ans.entries) {
+        final i = int.tryParse('${e.key}'), o = e.value;
+        if (i != null && i >= 0 && i < qs.length && o is num) answers[i] = o.toInt();
+      }
+    }
+    if (r.extra['rev'] case final List rev) {
+      review.addAll([for (final x in rev) if (x is num && x >= 0 && x < qs.length) x.toInt()]);
+    }
+    // पहला बिना-उत्तर प्रश्न (अभ्यास: उत्तर दिए के ठीक बाद वाला)
+    var at = 0;
+    while (at < qs.length - 1 && answers.containsKey(at)) {
+      at++;
+    }
+    index = spec.examMode && r.extra['idx'] is num ? (r.extra['idx'] as num).toInt().clamp(0, qs.length - 1) : at;
+    if (spec.examMode && answers.containsKey(index)) index = at;
+  }
+
+  void _saveResume() {
+    if (_submitted || answers.isEmpty) return;
+    final keys = answers.keys.toList()..sort();
+    _bank.write(McqResume(
+      key: _rkey,
+      ids: [for (final q in spec.questions) q.id],
+      answers: [for (final i in keys) McqResumeEntry(id: qs[i].id, ok: answers[i] == qs[i].answer)],
+      ts: 0,
+      extra: {
+        'att': attemptId,
+        'ans': {for (final i in keys) '$i': answers[i]},
+        'idx': index,
+        if (spec.examMode && spec.durationSec != null) 'left': _left,
+        if (review.isNotEmpty) 'rev': review.toList(),
+      },
+    ));
+  }
+
   @override
   void initState() {
     super.initState();
     final st = AppScope.read(context);
+    _bank = McqResumeBank.of(st);
+    if (widget.resume != null) _restore(widget.resume!);
     if (spec.examMode) maybeShowTour(context, 'test'); // v0.3.3 पहली बार का मार्गदर्शन (परीक्षा-runner)
     _wasMistake = {for (final q in qs) if (spec.track && st.progress.isMistake(q.id)) q.id};
     if (spec.notice != null) {
@@ -298,7 +373,8 @@ class TestScreenState extends State<TestScreen> {
       });
     }
     if (spec.examMode && spec.durationSec != null) {
-      _left = spec.durationSec!;
+      final left = widget.resume?.extra['left'];
+      _left = left is num && left > 0 ? left.toInt() : spec.durationSec!;
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
         setState(() => _left--);
@@ -310,6 +386,7 @@ class TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _saveResume();
     super.dispose();
   }
 
@@ -330,6 +407,7 @@ class TestScreenState extends State<TestScreen> {
     if (spec.examMode) {
       // परीक्षा-मोड: सही/ग़लत नहीं बताते — बस हल्का click
       if (st.hapticOn) Haptics.click();
+      _saveResume();
       return;
     }
     // v0.3.9 (निदेशक): सही = ऊँची होती "डिंग" (लगातार सही के साथ एक-एक सुर); 5 और 10 लगातार पर शाबाशी की आवाज़
@@ -340,6 +418,7 @@ class TestScreenState extends State<TestScreen> {
     }
     if ((comboAt[index]?.$2 ?? 0) > 0) Future<void>.delayed(const Duration(milliseconds: 220), st.fb.combo);
     if (spec.track) st.progress.answer(spec.exam, qs[index], right, save: false);
+    _saveResume();
   }
 
   /// "टेस्ट जमा करें" — कभी भी; पहले सार: "उत्तर दिए: 62 · बिना उत्तर: 38 · बाद में देखें: 4"
@@ -356,6 +435,7 @@ class TestScreenState extends State<TestScreen> {
     if (_submitted) return;
     _submitted = true;
     _timer?.cancel();
+    _bank.clear(_rkey);
     final st = AppScope.read(context);
     final run = recordRun(st, spec, qs, answers,
         durationSec: st.now.difference(_start).inSeconds, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
@@ -529,10 +609,8 @@ class TestScreenState extends State<TestScreen> {
                   ),
                 ),
               )
-            else ...[
-              McqLangToggle(value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l)),
+            else
               IconButton(icon: const Icon(Icons.grid_view_rounded), tooltip: s.t('palette'), onPressed: _palette),
-            ],
           ],
         ),
         body: StudyZone(
@@ -571,6 +649,14 @@ class TestScreenState extends State<TestScreen> {
                   showTags: !spec.examMode && spec.track,
                   combo: reveal && (comboAt[index]?.$2 ?? 0) > 0 ? comboAt[index] : null,
                 ),
+                // फ़ोन-जाँच 3, खंड B: प्रश्न के नीचे की ख़ाली जगह में हिं|EN — प्रश्न+विकल्प तुरंत, उत्तर/प्रगति वही
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: McqLangToggle(key: const ValueKey('mcq_lang_below'), value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l)),
+                  ),
+                ),
               ]),
             ),
           ]),
@@ -585,8 +671,16 @@ class TestScreenState extends State<TestScreen> {
                   child: TonalBtn('', color: C.muted, icon: Icons.chevron_left_rounded, onPressed: index == 0 ? null : () => setState(() => index--)),
                 ),
                 const SizedBox(width: 8),
+              ] else ...[
+                // फ़ोन-जाँच 3, खंड B: अभ्यास में पीछे जाना (पहले का उत्तर व्याख्या सहित दिखता है)
+                Expanded(
+                  flex: 2,
+                  child: _PrevQBtn(key: const ValueKey('q_prev'), label: s.t('mrv_prev'), onTap: index == 0 ? null : () => setState(() => index--)),
+                ),
+                const SizedBox(width: 8),
               ],
               Expanded(
+                flex: 3,
                 child: spec.examMode && !answered && !last
                     // परीक्षा-मोड, उत्तर से पहले: दूसरे दर्जे का "अगला (बिना उत्तर)" — "छोड़ें" नहीं (REPORT E2)
                     ? TonalBtn(s.t('next_unanswered'), key: const ValueKey('q_next'), color: C.muted, icon: Icons.arrow_forward_rounded, onPressed: () => setState(() => index++))
@@ -606,6 +700,44 @@ class TestScreenState extends State<TestScreen> {
                               },
                       ),
               ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// फ़ोन-जाँच 3, खंड B: अभ्यास का "‹ पिछला प्रश्न" — तिरछा आयत (ओवल नहीं), नीली रेखा; पहले प्रश्न पर फीका
+class _PrevQBtn extends StatelessWidget {
+  const _PrevQBtn({super.key, required this.label, this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    final fg = on ? C.text : C.faint;
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: ShapeDecoration(
+            color: on ? const Color(0xFF16233A) : C.card,
+            shape: SlantBorder(slant: 10, side: BorderSide(color: on ? C.mcq.withValues(alpha: .8) : C.line, width: 1.4)),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.chevron_left_rounded, size: 22, color: fg),
+              const SizedBox(width: 2),
+              Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: fg, height: 1.1)),
             ]),
           ),
         ),
@@ -1204,6 +1336,10 @@ class ResultScreen extends StatelessWidget {
         if (wrong.isNotEmpty && next != null)
           TonalBtn(s.f('rw_next_topic_n', {'t': next.name(st.lang)}), color: C.notes, icon: Icons.arrow_forward_rounded, onPressed: () => _nextTopic(context, next)),
         if (wrong.isNotEmpty || next != null) Center(child: LinkBtn(s.t('close'), color: C.muted, chevron: false, onPressed: () => Navigator.pop(context))),
+        // फ़ोन-जाँच 3, खंड B: हर प्रश्न का नतीजा — scroll होने वाला डिब्बा (प्रश्न, सही उत्तर, आपका उत्तर, सही/ग़लत, व्याख्या)।
+        // बटनों के बाद: 100 प्रश्नों वाला डिब्बा भी किसी बटन को अपने नीचे "फँसा" न सके
+        const SizedBox(height: 14),
+        McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam)),
       ]),
     );
   }
