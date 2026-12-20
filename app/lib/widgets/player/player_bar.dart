@@ -8,7 +8,11 @@ import '../gfx/game.dart';
 import 'player_badge.dart';
 
 class PlayerBar extends StatelessWidget {
-  const PlayerBar({super.key, this.onMenu, this.onProfile});
+  const PlayerBar({super.key, this.onMenu, this.onProfile, this.coinTarget = true});
+
+  /// true = सिक्कों पर [coinChipKey] ("+N सिक्के" यहीं से उठे)। GlobalKey एक ही जगह हो सकती है — इसलिए HomeShell के ऊपर
+  /// खुले अंदर के पन्ने (कम्युनिटी आदि) false देते हैं।
+  final bool coinTarget;
 
   /// पट्टी की ऊँचाई (320×640 पर ऊपरी हिस्से का बजट: PlayerBar + PageTitle + PageToolsRow ≈ 148 dp)
   static const double height = 56;
@@ -71,7 +75,7 @@ class PlayerBar extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Semantics(
               label: s.t('coin_hub_title'),
-              child: CoinShine(key: coinChipKey, text: compactCoins(st.coins.balance, st.lang), onTap: CoinChip.openHub == null ? null : () => CoinChip.openHub!(context)),
+              child: CoinShine(key: coinTarget ? coinChipKey : null, text: compactCoins(st.coins.balance, st.lang), onTap: CoinChip.openHub == null ? null : () => CoinChip.openHub!(context)),
             ),
           ),
         ),

@@ -68,6 +68,21 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- v0.6 सिक्का लूट का न्योता-लिंक (WhatsApp आदि): https://oprep-packs.web.app/j/?c=CODE → सीधे कमरे में।
+                 autoVerify: Hosting पर /.well-known/assetlinks.json में signing-fingerprint जुड़ते ही लिंक सीधा ऐप खोलेगा;
+                 तब तक लिंक वेब-पन्ना खोलता है, जो oprep://loot/CODE से ऐप खोलता है (ऐप न हो तो इंस्टॉल वाला पन्ना)। -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="oprep-packs.web.app" android:pathPrefix="/j"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="oprep" android:host="loot"/>
+            </intent-filter>
         </activity>
         <!-- v0.3.3 खेल-रिकॉर्डिंग: Android की स्क्रीन-रिकॉर्ड अनुमति के बाद ही चलती service (RecordService.kt) -->
         <service

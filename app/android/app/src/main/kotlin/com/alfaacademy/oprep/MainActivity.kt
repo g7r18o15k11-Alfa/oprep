@@ -103,6 +103,10 @@ class MainActivity : FlutterActivity() {
     /** सूचना का इशारा: लाइव चैलेंज (mid, स्वीकार?) या Coin Loot का न्योता (FCM data "open": "loot") */
     private fun launchOf(i: Intent?): Map<String, Any>? {
         if (i == null) return null
+        lootCodeOf(i)?.let { code ->
+            i.data = null
+            return mapOf("open" to "loot", "code" to code, "link" to "1")
+        }
         val ex = i.extras ?: return null
         val mid = ex.getString(LiveNotify.EXTRA_LIVE)
         if (mid != null) {
@@ -120,6 +124,19 @@ class MainActivity : FlutterActivity() {
             return m
         }
         return null
+    }
+
+    /** v0.6 न्योता-लिंक: https://oprep-packs.web.app/j/?c=K7Q2ZP या oprep://loot/K7Q2ZP → कमरे का कोड (6 अक्षर/अंक) */
+    private fun lootCodeOf(i: Intent): String? {
+        if (i.action != Intent.ACTION_VIEW) return null
+        val d = i.data ?: return null
+        val raw = when {
+            d.scheme == "oprep" && d.host == "loot" -> d.lastPathSegment ?: d.getQueryParameter("c")
+            d.scheme == "https" && d.host == "oprep-packs.web.app" && (d.path ?: "").startsWith("/j") -> d.getQueryParameter("c")
+            else -> null
+        } ?: return null
+        val code = raw.trim().uppercase()
+        return if (Regex("^[A-Z0-9]{4,8}$").matches(code)) code else null
     }
 
     override fun onNewIntent(intent: Intent) {

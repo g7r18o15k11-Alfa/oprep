@@ -13,7 +13,7 @@ import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import 'challenges.dart' show openChallenges;
 import 'cloud_ui.dart' show GroupChatScreen;
-import 'coinloot.dart' show joinLootDirect, openCoinLoot;
+import 'coinloot.dart' show CoinLootScreen, joinLootDirect, openCoinLoot;
 import 'friends.dart' show FriendsScreen, acceptTogether;
 import 'qa.dart' show QaQuestionScreen, QaScreen;
 
@@ -223,7 +223,10 @@ Future<void> openInboxTarget(BuildContext context, Map<String, String> go) async
       await openChallenges(context);
     case 'loot':
       final code = go['code'] ?? '';
-      if (code.isNotEmpty) {
+      if (code.isNotEmpty && go['link'] == '1') {
+        // v0.6 बाहर का न्योता-लिंक: एक बार प्रवेश-सिक्के दिखाकर हाँ (आगे भेजा गया लिंक बिना पूछे सिक्के न काटे)
+        await Navigator.push(context, page(CoinLootScreen(joinCode: code)));
+      } else if (code.isNotEmpty) {
         await joinLootDirect(context, code);
       } else {
         openCoinLoot(context);
