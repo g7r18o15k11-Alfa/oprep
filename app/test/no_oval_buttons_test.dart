@@ -43,8 +43,6 @@ const pendingAudit = <String, String>{
   'lib/screens/coinloot.dart': 'कम्युनिटी थ्रेड',
   'lib/screens/qa.dart': 'कम्युनिटी थ्रेड',
   'lib/screens/cloud_ui.dart': 'कम्युनिटी थ्रेड',
-  'lib/screens/home.dart': '"आज" पन्ना एजेंट (सामग्री)',
-  'lib/widgets/today/': '"आज" पन्ना एजेंट',
 };
 
 bool _pending(String rel) => pendingAudit.keys.any((k) => k.endsWith('/') ? rel.startsWith(k) : rel == k);

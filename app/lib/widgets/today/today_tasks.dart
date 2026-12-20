@@ -4,7 +4,6 @@
 //   • ज़्यादा काम हों तो पहले 5, बाकी "और दिखाएँ" में; पूरे हुए काम एक तह में (दबाकर फिर कर सकते हैं)।
 //   • सिक्कों की हर संख्या CoinRules से गिनी जाती है — कोड में कोई अलग अंक नहीं।
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
@@ -17,6 +16,7 @@ import '../../engine/mission.dart';
 import '../../engine/qfilter.dart' show StudentLevel;
 import '../../engine/schedule.dart';
 import '../../integrations.dart';
+import '../../screens/alfa_soon.dart' show openAlfaSoon;
 import '../../screens/arcade.dart';
 import '../../screens/current_affairs.dart';
 import '../../screens/essentials.dart';
@@ -49,7 +49,15 @@ class TodayTask {
     this.enabled = true,
     this.special = false,
     this.fraction = 0,
+    this.locked = false,
+    this.count,
   });
+
+  /// पट्टी पर छोटी गिनती "1/2", "25/50" (एक से ज़्यादा लक्ष्य वाले मिशन; null = नहीं)
+  final String? count;
+
+  /// अभी खुला नहीं (जैसे साप्ताहिक मॉक — केवल रविवार): "चलो" की जगह 🔒 + दिन, दबाने पर कुछ नहीं
+  final bool locked;
 
   /// v0.3.8: काम कितना हुआ (0…1) — पंक्ति के नीचे की सुनहरी पट्टी
   final double fraction;
@@ -66,7 +74,12 @@ class TodayTask {
 }
 
 /// दिखाने का क्रम (buildMission का क्रम नहीं बदलता): समय-सीमा वाले पहले, फिर पढ़ाई का स्वाभाविक क्रम
-const todayOrder = ['levelup', 'mock', 'pet', 'ess', 'notes', 'ol', 'ca', 'quiz', 'fix', 'weak', 'arcade', 'paper', 'missed', 'room'];
+/// निदेशक (दूसरा फ़ीडबैक): 7 मिशन (नोट्स → वन-लाइनर → करंट अफ़ेयर्स → MCQ → खेल → पूरा पेपर → सेल्फ़ स्टडी) के बाद
+/// आठवाँ "साप्ताहिक मॉक टेस्ट दो" (मॉक/छूटा मॉक)
+const todayOrder = ['levelup', 'pet', 'ess', 'notes', 'ol', 'ca', 'quiz', 'fix', 'weak', 'arcade', 'paper', 'room', 'mock', 'missed'];
+
+/// मिशन-सूची में गिने जाने वाले "हालत से आए" काम — आठवाँ मिशन (साप्ताहिक मॉक)
+const aajMockIds = {'mock', 'missed'};
 
 void _openPhysical(BuildContext context) {
   final st = AppScope.read(context);
@@ -106,7 +119,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         final n = CoinRules.oneliners25 * (i.target ~/ 25) + CoinRules.missionTask;
         reward = s.f('tk_coins', {'n': n});
         short = plus(n);
-        tap = () => Navigator.push(context, page(DailyOneLinersScreen(exam: exam)));
+        tap = () => openDailyOneLiners(context, exam);
       case 'ca':
         title = s.t('aaj2_m_ca');
         // गेम-रूप: साप्ताहिक प्रगति — इस हफ़्ते (सोम→आज) कितने दिन करंट अफ़ेयर्स पढ़े (मिशन का 'ca' ✓ उस दिन)
@@ -186,6 +199,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         onTap: tap,
         done: i.done,
         enabled: enabled,
+        count: i.target > 1 ? '${i.progress}/${i.target}' : null,
         fraction: id == 'ca'
             ? caDaysThisWeek(st) / 7
             : i.target <= 0
@@ -256,6 +270,25 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
             rewardShort: '${plus(CoinRules.mockDone)}+',
             action: s.t('tk_missed_btn'),
             onTap: () => showMissedMocks(context, exam, missed),
+          ),
+        );
+      } else {
+        // निदेशक (दूसरा फ़ीडबैक भाग 2): मिशन हमेशा 8 — रविवार से पहले भी आठवीं पट्टी दिखे (🔒 "रविवार को"), मॉक दे दिया हो तो ✓
+        final done = st.progress.mockForWeek(exam, Schedule.weekKey(now)) != null;
+        out.add(
+          TodayTask(
+            id: 'mock',
+            icon: Icons.emoji_events_rounded,
+            color: C.mock,
+            title: s.t('aaj2_m_mock'),
+            sub: done ? s.t('weekly_mock_done') : s.t('aaj2_mock_sun'),
+            why: s.t('tk_mock_why'),
+            reward: null,
+            rewardShort: null,
+            action: s.t('tk_mock_btn'),
+            done: done,
+            locked: !done,
+            onTap: () {},
           ),
         );
       }
@@ -349,8 +382,9 @@ Future<void> showMissedMocks(BuildContext context, String exam, List<DateTime> s
 /// पहला न-पढ़ा (नोट्स वाला)। कुछ न मिले तो पढ़ाई टैब।
 Future<void> openNextNotes(BuildContext context, String exam) async {
   final st = AppScope.read(context);
+  // निदेशक (दूसरा फ़ीडबैक): ख़ाली हालत में पढ़ाई टैब पर फेंकना नहीं — साफ़ "ALFA नोट्स जल्द आ रहे हैं" पन्ना
   if (!st.examAvailable(exam)) {
-    HomeShell.goTab(context, 1);
+    await openAlfaSoon(context, exam, 0);
     return;
   }
   // 19 दिसं 2026 (निदेशक: "मिशन 1 छूने पर कुछ नहीं खुलता"): सीधे APK में दरोगा का manifest था ही नहीं — यहाँ
@@ -364,12 +398,43 @@ Future<void> openNextNotes(BuildContext context, String exam) async {
     return;
   }
   if (!context.mounted) return;
-  final t = nextUnreadTopic(st, exam, m);
+  // सब पढ़ लिए हों तो पहला नोट्स वाला टॉपिक (दोहराने को); परीक्षा में नोट्स ही न हों (NTPC, SSC GD…) तो "जल्द आ रहे हैं"
+  final t = nextUnreadTopic(st, exam, m) ?? firstNotesTopic(m);
   if (t == null) {
-    HomeShell.goTab(context, 1);
+    await openAlfaSoon(context, exam, 0);
     return;
   }
   await Navigator.push(context, page(NotesScreen(exam: exam, topic: t)));
+}
+
+/// परीक्षा का पहला नोट्स वाला टॉपिक (null = इस परीक्षा में नोट्स नहीं)
+Topic? firstNotesTopic(Manifest m) {
+  for (final sub in m.subjects) {
+    for (final t in sub.topics) {
+      if (t.notes) return t;
+    }
+  }
+  return null;
+}
+
+/// मिशन 2 (वन-लाइनर): परीक्षा में वन-लाइनर ही न हों तो सीधे "ALFA वन-लाइनर जल्द आ रहे हैं" पन्ना (toast नहीं);
+/// वरना आज के वन-लाइनर (वहाँ भी ख़ाली/त्रुटि का अपना साफ़ पन्ना है)
+Future<void> openDailyOneLiners(BuildContext context, String exam) async {
+  final st = AppScope.read(context);
+  Manifest? m;
+  if (st.examAvailable(exam)) {
+    try {
+      m = await st.repo.manifest(exam);
+    } catch (e) {
+      debugPrint('openDailyOneLiners: $e');
+    }
+  }
+  if (!context.mounted) return;
+  if (!st.examAvailable(exam) || (m != null && (m.counts['ol'] ?? 0) == 0)) {
+    await openAlfaSoon(context, exam, 1);
+    return;
+  }
+  await Navigator.push(context, page(DailyOneLinersScreen(exam: exam)));
 }
 
 /// अगला न-पढ़ा टॉपिक (नोट्स वाला)
@@ -436,11 +501,9 @@ class StudyTodayBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final now = st.now;
     final sec = st.tracker.todaySeconds;
     const target = StudyTracker.dailyTargetSec;
     final done = sec >= target;
-    final rest = Schedule.isRestDay(now) && Integrations.petExams.contains(st.exam);
     return Padding(
       padding: const EdgeInsets.only(top: 2, bottom: 8),
       child: GameCard(
@@ -460,7 +523,7 @@ class StudyTodayBox extends StatelessWidget {
             const SizedBox(height: 5),
             Row(
               children: [
-                Expanded(flex: 3, child: SlantHud(value: sec / target, segments: 16, key: const ValueKey('study_today_bar'))),
+                Expanded(flex: 3, child: SlantHud(value: sec / target, segments: 16, hue: true, key: const ValueKey('study_today_bar'))),
                 const SizedBox(width: 10),
                 // बड़े अक्षरों (130%) पर भी पट्टी को जगह मिले: समय ≤ 40% चौड़ाई, ज़रूरत हो तो थोड़ा छोटा
                 Flexible(
@@ -482,14 +545,6 @@ class StudyTodayBox extends StatelessWidget {
               const SizedBox(height: 5),
               Text(s.f('self_today', {'m': st.tracker.selfToday}), style: ts(12, c: G.muted)),
             ],
-            if (rest)
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Text(
-                  s.t('tk_rest'),
-                  style: ts(12.5, c: C.greenText, w: FontWeight.w700),
-                ),
-              ),
           ],
         ),
       ),
@@ -499,11 +554,14 @@ class StudyTodayBox extends StatelessWidget {
 
 /// तिरछे टुकड़ों वाली HUD-पट्टी (गेम-रूप): भरे टुकड़े सुनहरे, बाकी धुंधले
 class SlantHud extends StatelessWidget {
-  const SlantHud({super.key, required this.value, this.segments = 16, this.height = 9, this.color = G.gold2});
+  const SlantHud({super.key, required this.value, this.segments = 16, this.height = 9, this.color = G.gold2, this.hue = false});
   final double value;
   final int segments;
   final double height;
   final Color color;
+
+  /// रंग-बदलती पट्टी (स्थायी नियम 5): भरे टुकड़े एक ठोस रंग जो प्रगति के साथ लाल → पीला → हरा → आसमानी
+  final bool hue;
   @override
   Widget build(BuildContext context) {
     final v = value.clamp(0.0, 1.0);
@@ -518,7 +576,12 @@ class SlantHud extends StatelessWidget {
               if (i > 0) const SizedBox(width: 2.5),
               Expanded(
                 child: Container(
-                  decoration: ShapeDecoration(
+                  decoration: hue
+                      ? ShapeDecoration(
+                          shape: const SlantBorder(slant: 4),
+                          color: i < full.floor() ? ProgressHue.at(v) : (i < full ? ProgressHue.at(v).withValues(alpha: .5) : Colors.white.withValues(alpha: .10)),
+                        )
+                      : ShapeDecoration(
                     shape: const SlantBorder(slant: 4),
                     gradient: i < full.floor()
                         ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.gold1, G.gold2])
@@ -557,9 +620,13 @@ class MetalGoldText extends StatelessWidget {
 }
 
 // =====================================================================================
-/// v0.3.8 (निदेशक): "आज का मिशन" — सातों काम हमेशा दिखते हैं, 1…7 क्रमांक (चमकते सुनहरे अंक), हर काम के नीचे
-/// सुनहरी पट्टी जो उसी काम की प्रगति है (पूरा = भरी + ✓)। कोई तह/"आगे के काम" नहीं। हर पंक्ति दबाने पर
-/// हल्का दबाव-असर और सीधे वही काम खुलता है।
+/// "आज के मिशन" — निदेशक (दूसरा फ़ीडबैक, भाग 1 + 2):
+///   • ऊपर बड़ी सुनहरी पट्टी "आज के मिशन ······ 1/8" → उसके ठीक नीचे रंग-बदलती प्रगति-पट्टी → उसके ठीक नीचे
+///     "हर मिशन +5 · सब पूरे +25" → 8 मिशन-पट्टियाँ (7 + आठवाँ "साप्ताहिक मॉक टेस्ट दो")।
+///   • हर पट्टी साइड-पैनल की पट्टियों जैसी सपाट: एक ठोस रंग, बग़ल से तिरछे कटे किनारे, कोई ग्रेडिएंट/झुकाव नहीं;
+///     बड़ा सफ़ेद शीर्षक, बड़ा सुनहरा "चलो ▶", पूरा = ✓।
+///   • लाइव प्रभाव: एक ही साझा AnimationController — पतली चमक-रेखा बारी-बारी हर पट्टी के ऊपरी किनारे पर चलती है
+///     (गति-बजट: पूरी सूची का एक लूप; GfxScope.still में बिल्कुल स्थिर)।
 class TodayMission extends StatefulWidget {
   const TodayMission({super.key, required this.exam, required this.items, required this.available, this.fallback});
   final String exam;
@@ -569,7 +636,7 @@ class TodayMission extends StatefulWidget {
   /// चुनी परीक्षा की सामग्री न हो तो साफ़ वाक्य
   final String? fallback;
 
-  /// एक पट्टी की बारी (साझा चमक) — 7 पट्टियाँ ≈ 9.1 s का एक चक्र
+  /// एक पट्टी की बारी (साझा चमक) — 8 पट्टियाँ ≈ 10.4 s का एक चक्र
   static const turn = Duration(milliseconds: 1300);
 
   @override
@@ -608,8 +675,8 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
     final st = AppScope.of(context);
     final s = st.s;
     final tasks = buildTodayTasks(context, st, exam, items, available);
-    final ids = {for (final i in items) i.id};
-    // दिखाने का क्रम todayOrder से (नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़ …)
+    final ids = {for (final i in items) i.id, ...aajMockIds};
+    // दिखाने का क्रम todayOrder से (नोट्स → वन-लाइनर → करंट अफ़ेयर्स → MCQ → खेल → पेपर → सेल्फ़ स्टडी → साप्ताहिक मॉक)
     final mission = [
       for (final t in tasks)
         if (ids.contains(t.id)) t,
@@ -619,15 +686,17 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
         if (!ids.contains(t.id) && t.id != 'fix') t,
     ];
     final fix = tasks.where((t) => t.id == 'fix').firstOrNull;
-    final count = items.where((i) => i.done).length;
+    final count = mission.where((t) => t.done).length;
+    final total = mission.length;
     final allDone = items.where((i) => !i.optional).every((i) => i.done);
-    final coinStyle = const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.1);
-    final coinNum = const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.gold1, height: 1.1);
+    final rest = Schedule.isRestDay(st.now) && Integrations.petExams.contains(st.exam);
+    const coinStyle = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: G.text, height: 1.1);
+    const coinNum = TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13.5, color: G.gold1, height: 1.1);
     final slots = mission.length + extra.length;
     _sync(slots);
     Widget strip(TodayTask t, int i, {int? n}) => Opacity(
       key: ValueKey('mission_${t.id}'),
-      opacity: t.enabled ? 1 : .5,
+      opacity: t.enabled || t.locked ? 1 : .5,
       child: AajMissionStrip(
         key: ValueKey('mission_bar_${t.id}'),
         n: n,
@@ -643,26 +712,32 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
       key: const ValueKey('home_mission'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // शीर्षक + "3/7" एक ही पंक्ति में
+        // बड़ी सुनहरी पट्टी: "आज के मिशन" ······ "1/8"
+        AajMissionHead(title: s.t('aaj2_missions'), count: count, total: total),
+        // ठीक नीचे: रंग-बदलती प्रगति-पट्टी (लाल → पीला → हरा → आसमानी)
         Padding(
-          padding: const EdgeInsets.fromLTRB(2, 2, 2, 6),
-          child: Row(
-            children: [
-              Expanded(child: GameTitle(s.t('ga_missions'), size: 18)),
-              const SizedBox(width: 8),
-              Container(
-                key: const ValueKey('home_mission_count'),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                decoration: ShapeDecoration(
-                  shape: const SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)),
-                  color: G.deep(G.gold2, .25),
-                ),
-                child: Text(
-                  '$count/${items.length}',
-                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1, height: 1.2),
-                ),
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+          child: SlantHud(key: const ValueKey('home_mission_bar'), value: total == 0 ? 0 : count / total, segments: total == 0 ? 8 : total, height: 8, hue: true),
+        ),
+        // ठीक नीचे: "हर मिशन +5 · सब पूरे +25"
+        Padding(
+          key: const ValueKey('home_mission_coins'),
+          padding: const EdgeInsets.fromLTRB(2, 5, 2, 7),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${s.t('ga_each')} ', style: coinStyle),
+                  const GoldCoin(size: 15),
+                  Text(' +${CoinRules.missionTask}', style: coinNum),
+                  Text('   ·   ${s.t('ga_all_done')} ', style: coinStyle),
+                  const GoldCoin(size: 15),
+                  Text(' +${CoinRules.missionAll}', style: coinNum),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         if (fallback != null)
@@ -688,32 +763,10 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
               ),
           ],
         ),
-        // सिक्के एक ही पंक्ति में (हर पंक्ति में नहीं)
-        Padding(
-          key: const ValueKey('home_mission_coins'),
-          padding: const EdgeInsets.fromLTRB(2, 0, 4, 8),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('${s.t('ga_each')} ', style: coinStyle),
-                  const GoldCoin(size: 15),
-                  Text(' +${CoinRules.missionTask}', style: coinNum),
-                  Text('  ·  ${s.t('ga_all_done')} ', style: coinStyle),
-                  const GoldCoin(size: 15),
-                  Text(' +${CoinRules.missionAll}', style: coinNum),
-                ],
-              ),
-            ),
-          ),
-        ),
         // ग़लतियाँ = बड़ा मोटा लाल बटन, लगातार चमक (ख़तरे वाली बात)
         if (fix != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(top: 2, bottom: 8),
             child: GameBtn(
               key: const ValueKey('mission_fix'),
               label: fix.title,
@@ -741,21 +794,75 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
                     ),
             ),
           ),
-        // बाकी ख़ास काम (मॉक, छूटे मॉक, कमज़ोर टॉपिक, लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
+        // बाकी ख़ास काम (कमज़ोर टॉपिक, लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
         for (final (j, t) in extra.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: strip(t, mission.length + j),
+          ),
+        // रविवार (PET-परीक्षा): आराम का दिन — अलग छोटी पंक्ति, सबसे नीचे (प्रगति-पट्टी के नीचे नहीं)
+        if (rest)
+          Padding(
+            key: const ValueKey('home_rest_day'),
+            padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+            child: Text(s.t('tk_rest'), textAlign: TextAlign.center, style: ts(12.5, c: C.greenText, w: FontWeight.w700)),
           ),
       ],
     );
   }
 }
 
+/// "आज के मिशन ······ 1/8" — बड़ी सुनहरी तिरछी पट्टी (PageTitle जैसी, पर बाएँ शीर्षक और दाएँ बड़ा अंक)
+class AajMissionHead extends StatelessWidget {
+  const AajMissionHead({super.key, required this.title, required this.count, required this.total});
+  final String title;
+  final int count, total;
+  static const height = 42.0;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    label: '$title $count/$total',
+    excludeSemantics: true,
+    child: Container(
+      key: const ValueKey('home_mission_head'),
+      height: height,
+      padding: const EdgeInsets.fromLTRB(16, 0, 18, 0),
+      decoration: ShapeDecoration(
+        shape: const SlantBorder(slant: 12, side: BorderSide(color: G.goldLip, width: 1.2)),
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+        shadows: GfxScope.lite(context) ? null : const [BoxShadow(color: G.goldLip, offset: Offset(0, 2))],
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.flag_rounded, size: 22, color: G.onGold),
+          const SizedBox(width: 6),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                key: const ValueKey('home_mission_title'),
+                maxLines: 1,
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 21, color: G.onGold, height: 1.1),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$count/$total',
+            key: const ValueKey('home_mission_count'),
+            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 25, color: G.onGold, height: 1),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 // =====================================================================================
-// निदेशक (दूसरा फ़ीडबैक, 19 दिसं रात): मिशन-पट्टी = एक ठोस रंग (ग्रेडियंट नहीं), गहरी पृष्ठभूमि पर हल्के अक्षर,
-// बड़ा ऊँचे-कंट्रास्ट वाला "चलो ▶", पट्टी हल्की तिरछी (ऊपर से पीछे झुकी), हर पट्टी पर लाइव प्रभाव (एक साझा
-// चमक जो बारी-बारी हर पट्टी से गुज़रती है — पूरी सूची का एक ही लूप; GfxScope.still में स्थिर)।
+// मिशन-पट्टी (निदेशक: "साइड पैनल की क्षैतिज पट्टियाँ पसंद हैं — सिंगल कलर में है और स्पष्ट है"): एक ठोस रंग,
+// बग़ल से तिरछे कटे किनारे (SlantBorder), न ग्रेडिएंट, न आगे गहरा होना, न पूरी पट्टी का झुकाव।
 
 /// मिशन-पट्टी का ठोस रंग (रंग = अर्थ: नोट्स हरा, वन-लाइनर नारंगी, करंट अफ़ेयर्स आसमानी, MCQ नीला, खेल गुलाबी-बैंगनी,
 /// पूरा पेपर बैंगनी, सेल्फ़ स्टडी फ़िरोज़ी, मॉक गहरा गुलाबी-लाल)। सब इतने गहरे कि सफ़ेद अक्षर ≥ 4.5:1 (WCAG AA) — टेस्ट में नापा।
@@ -775,13 +882,20 @@ Color aajStripColor(String id) => switch (id) {
   _ => const Color(0xFF2A3360),
 };
 
-/// शीर्षक के अक्षर (सफ़ेद) और उप-पंक्ति के अक्षर (84% सफ़ेद, पट्टी पर मिलाकर ठोस रंग)
+/// पूरी हुई पट्टी का रंग: उसी रंग का गहरा ठोस रूप (सफ़ेद अक्षर फिर भी साफ़) + हरा ✓
+Color aajStripDoneColor(Color c) => Color.lerp(c, const Color(0xFF0B0F1E), .45)!;
+
+/// शीर्षक के अक्षर (सफ़ेद) और गिनती/उप-पाठ के अक्षर (88% सफ़ेद, पट्टी पर मिलाकर ठोस रंग)
 const aajStripText = Colors.white;
-Color aajStripSub(Color bg) => Color.alphaBlend(Colors.white.withValues(alpha: .84), bg);
+Color aajStripSub(Color bg) => Color.alphaBlend(Colors.white.withValues(alpha: .88), bg);
 
 /// "चलो ▶" बटन: सुनहरा (मुख्य बटन का रंग) + लगभग काले अक्षर
 const aajGoBg = G.gold2;
 const aajGoText = G.onGold;
+
+/// ✓ (पूरा): हरा + लगभग काला चिह्न
+const aajDoneBg = G.green;
+const aajDoneInk = Color(0xFF04140A);
 
 /// WCAG कंट्रास्ट-अनुपात (1…21)
 double contrastRatio(Color a, Color b) {
@@ -794,10 +908,11 @@ double contrastRatio(Color a, Color b) {
 const aajStripFonts = ['Mukta', 'Hind', 'Poppins'];
 TextStyle aajStripTitleStyle(int i) {
   final f = aajStripFonts[i % aajStripFonts.length];
-  return TextStyle(fontFamily: f, fontWeight: f == 'Mukta' ? FontWeight.w800 : FontWeight.w700, fontSize: f == 'Mukta' ? 15 : 14.5, color: aajStripText, height: 1.1);
+  return TextStyle(fontFamily: f, fontWeight: f == 'Mukta' ? FontWeight.w800 : FontWeight.w700, fontSize: f == 'Mukta' ? 17 : 16, color: aajStripText, height: 1.1);
 }
 
-/// एक मिशन = ठोस रंग की तिरछी पट्टी: क्रमांक · शीर्षक (एक पंक्ति) · उप-पंक्ति · बड़ा "चलो ▶"/✓ · नीचे प्रगति-रेखा
+/// एक मिशन = ठोस रंग की सपाट पट्टी (बग़ल से तिरछी कटी): क्रमांक-खाना · बड़ा शीर्षक (एक पंक्ति) · [गिनती] ·
+/// बड़ा "चलो ▶" / ✓ / 🔒 · नीचे पतली प्रगति-रेखा। निर्देश/विवरण अगले पन्ने पर (स्थायी नियम 4) — पट्टी पर केवल शीर्षक।
 class AajMissionStrip extends StatelessWidget {
   const AajMissionStrip({super.key, this.n, required this.task, required this.color, required this.fontIndex, this.glow, this.slot = 0, this.slots = 1});
   final int? n;
@@ -809,153 +924,178 @@ class AajMissionStrip extends StatelessWidget {
   final Animation<double>? glow;
   final int slot, slots;
 
-  static const height = 46.0;
+  static const height = 44.0;
+  static const shape = SlantBorder(slant: 10);
 
   double get progress => task.done ? 1 : task.fraction;
+
+  /// "1/2", "25/50" (एक से ज़्यादा लक्ष्य हो और अधूरा हो तब)
+  static String? countOf(TodayTask t) => t.done ? null : t.count;
 
   @override
   Widget build(BuildContext context) {
     final t = task;
     final s = AppScope.of(context).s;
-    const shape = SlantBorder(slant: 9);
-    final sub = aajStripSub(color);
+    final bg = t.done ? aajStripDoneColor(color) : color;
+    final sub = aajStripSub(bg);
+    final count = countOf(t);
     final content = Row(
       children: [
-        SizedBox(
-          width: 20,
+        // क्रमांक-खाना (गहरा तिरछा खाना, सफ़ेद अंक) — साइड पैनल की पट्टी के आइकन-खाने जैसा
+        Container(
+          width: 30,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(shape: const ChamferShape(cut: 6), color: Colors.black.withValues(alpha: .30)),
           child: n == null
               ? Icon(t.icon, size: 18, color: aajStripText)
               : Text(
                   '$n',
                   key: ValueKey('home_mnum_$n'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 19, color: aajStripText, height: 1),
+                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 18, color: aajStripText, height: 1),
                 ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 9),
+        // एक पंक्ति में पूरा नाम: तंग फ़ोन (320) / बड़े अक्षरों पर थोड़ा छोटा होता है, "…" से कटता नहीं
         Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.title, key: ValueKey('mtitle_${t.id}'), maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: aajStripTitleStyle(fontIndex)),
-              Text(
-                t.sub,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: sub, height: 1.15),
-              ),
-            ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(t.title, key: ValueKey('mtitle_${t.id}'), maxLines: 1, softWrap: false, style: aajStripTitleStyle(fontIndex)),
           ),
         ),
+        if (count != null) ...[
+          const SizedBox(width: 4),
+          Text(
+            count,
+            key: ValueKey('mcount_${t.id}'),
+            style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: sub, height: 1),
+          ),
+        ],
         const SizedBox(width: 6),
         ValueListenableBuilder<Object?>(
           valueListenable: launching,
           builder: (context, busy, _) => busy == 'mission_${t.id}'
               ? const SizedBox(
-                  width: 58,
+                  width: 66,
                   child: Center(
                     child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: aajGoBg)),
                   ),
                 )
-              : _AajGo(label: s.t('ga_go'), done: t.done),
+              : _AajGo(label: s.t('ga_go'), done: t.done, locked: t.locked ? s.t('aaj2_mock_day') : null),
         ),
       ],
     );
-    Widget strip = Container(
+    final strip = Container(
       height: height,
-      decoration: ShapeDecoration(shape: shape, color: color),
+      decoration: ShapeDecoration(shape: shape, color: bg),
       child: Stack(
         children: [
-          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 3), child: content),
-          // प्रगति-रेखा (हल्की पटरी पर सुनहरा भराव)
-          Positioned(
-            left: 10,
-            right: 12,
-            bottom: 3,
-            child: Container(
-              height: 3,
-              color: Colors.white.withValues(alpha: .22),
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(widthFactor: progress.clamp(0.0, 1.0), child: const ColoredBox(color: G.gold1)),
+          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content),
+          // प्रगति-रेखा (हल्की पटरी पर सुनहरा भराव) — केवल अधूरे, शुरू हो चुके काम पर
+          if (!t.done && progress > 0)
+            Positioned(
+              left: 52,
+              right: 90,
+              bottom: 4,
+              child: Container(
+                height: 2.5,
+                color: Colors.white.withValues(alpha: .22),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: progress.clamp(0.0, 1.0), child: const ColoredBox(color: G.gold1)),
+              ),
             ),
-          ),
-          if (glow != null && !t.done)
+          if (glow != null && !t.done && !t.locked)
             Positioned.fill(
               child: IgnorePointer(
-                child: RepaintBoundary(child: CustomPaint(painter: _TurnSweep(glow!, slot, slots, shape))),
+                child: RepaintBoundary(child: CustomPaint(painter: AajGlintLine(glow!, slot, slots))),
               ),
             ),
         ],
       ),
     );
-    if (t.done) strip = Opacity(opacity: .72, child: strip);
-    // हल्का झुकाव: ऊपर का किनारा थोड़ा पीछे (perspective + X-अक्ष पर घुमाव)
-    strip = Transform(alignment: Alignment.bottomCenter, transform: Matrix4.identity()..setEntry(3, 2, .0025)..rotateX(.38), child: strip);
+    final tappable = t.enabled && !t.locked;
     return Semantics(
-      button: t.enabled,
+      button: tappable,
       label: '${t.title}, ${t.sub}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: t.enabled ? t.onTap : null, child: strip),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: tappable ? t.onTap : null, child: strip),
     );
   }
 }
 
-/// बड़ा "चलो ▶" (सुनहरा, लगभग काले अक्षर) / पूरा = हरा ✓
+/// बड़ा "चलो ▶" (सुनहरा, लगभग काले अक्षर) / पूरा = हरा ✓ / बंद = 🔒 + दिन (धुँधला)
 class _AajGo extends StatelessWidget {
-  const _AajGo({required this.label, required this.done});
+  const _AajGo({required this.label, required this.done, this.locked});
   final String label;
   final bool done;
+  final String? locked;
   @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('aaj_mission_go'),
-    height: 32,
-    constraints: const BoxConstraints(minWidth: 58),
-    padding: const EdgeInsets.symmetric(horizontal: 11),
-    alignment: Alignment.center,
-    decoration: ShapeDecoration(
-      shape: const SlantBorder(slant: 6),
-      color: done ? G.green : aajGoBg,
-      shadows: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 2)],
-    ),
-    child: done
-        ? const Icon(Icons.check_rounded, size: 22, color: Color(0xFF04140A))
-        : Text(
-            label,
-            maxLines: 1,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: aajGoText, height: 1.1),
-          ),
-  );
+  Widget build(BuildContext context) {
+    final lockedNow = locked != null && !done;
+    return Container(
+      key: const ValueKey('aaj_mission_go'),
+      height: 34,
+      constraints: const BoxConstraints(minWidth: 66),
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        shape: const SlantBorder(slant: 7),
+        color: done ? aajDoneBg : (lockedNow ? Colors.black.withValues(alpha: .32) : aajGoBg),
+      ),
+      child: done
+          ? const Icon(Icons.check_rounded, size: 24, color: aajDoneInk)
+          : lockedNow
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.lock_rounded, size: 15, color: Colors.white),
+                const SizedBox(width: 3),
+                Text(locked!, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
+              ],
+            )
+          : Text(
+              label,
+              maxLines: 1,
+              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: aajGoText, height: 1.1),
+            ),
+    );
+  }
 }
 
-/// बारी-बारी चमक: एक ही AnimationController, हर पट्टी को अपनी बारी (slot) में एक तिरछी रोशनी की लकीर
-class _TurnSweep extends CustomPainter {
-  _TurnSweep(this.t, this.slot, this.slots, this.shape) : super(repaint: t);
+/// लाइव प्रभाव: एक ही AnimationController, हर पट्टी की अपनी बारी (slot) में एक पतली सफ़ेद चमक-रेखा पट्टी के ऊपरी
+/// किनारे पर बाएँ से दाएँ चलती है — ठोस (ग्रेडिएंट नहीं), पट्टी का रंग नहीं बदलता।
+class AajGlintLine extends CustomPainter {
+  AajGlintLine(this.t, this.slot, this.slots) : super(repaint: t);
   final Animation<double> t;
   final int slot, slots;
-  final ShapeBorder shape;
+
+  /// रेखा की लंबाई/मोटाई (dp)
+  static const len = 56.0, thick = 2.0;
+
+  /// इस पल रेखा का बायाँ सिरा (null = इस पट्टी की बारी नहीं)
+  static double? x(double value, int slot, int slots, double width) {
+    final p = (value * slots - slot) / .8; // अपनी बारी के पहले 80% में गुज़रे
+    if (p < 0 || p > 1) return null;
+    return -len + p * (width + len);
+  }
+
   @override
   void paint(Canvas canvas, Size s) {
-    final p = (t.value * slots - slot) / .8; // अपनी बारी के पहले 80% में गुज़रे
-    if (p < 0 || p > 1) return;
-    final x = -s.width * .2 + p * s.width * 1.4;
+    final left = x(t.value, slot, slots, s.width);
+    if (left == null) return;
     final rect = Offset.zero & s;
     canvas.save();
-    canvas.clipPath(shape.getOuterPath(rect));
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.linear(Offset(x - 40, 0), Offset(x + 40, s.height * .6), [
-          Colors.white.withValues(alpha: 0),
-          Colors.white.withValues(alpha: .26),
-          Colors.white.withValues(alpha: 0),
-        ], const [0, .5, 1]),
-    );
+    canvas.clipPath(AajMissionStrip.shape.getOuterPath(rect));
+    final paint = Paint()..color = Colors.white.withValues(alpha: .85);
+    canvas.drawRect(Rect.fromLTWH(left, 0, len, thick), paint);
+    canvas.drawRect(Rect.fromLTWH(left + len * .35 - 10, s.height - thick, len * .6, thick), paint..color = Colors.white.withValues(alpha: .45));
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_TurnSweep o) => o.slot != slot || o.slots != slots;
+  bool shouldRepaint(AajGlintLine o) => o.slot != slot || o.slots != slots;
 }
 
 class _AllDone extends StatelessWidget {
@@ -1004,11 +1144,11 @@ class GoldNumeral extends StatelessWidget {
     final face = Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
+      // ओवल-प्रतिबंध: गोल सिक्के-जैसा नहीं, कटे कोने वाला खाना
+      decoration: ShapeDecoration(
+        shape: ChamferShape(cut: size * .22, side: BorderSide(color: done ? C.easy : C.gold, width: 2)),
         gradient: const RadialGradient(colors: [Color(0xFF3A2B0B), Color(0xFF17120A)]),
-        border: Border.all(color: done ? C.easy : C.gold, width: 2),
-        boxShadow: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .28), blurRadius: 10, spreadRadius: -3)],
+        shadows: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .28), blurRadius: 10, spreadRadius: -3)],
       ),
       alignment: Alignment.center,
       child: MetalGoldText('$n', size: size * .52),
@@ -1019,13 +1159,13 @@ class GoldNumeral extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          ShimmerSweep(shape: const CircleBorder(), strength: .38, offset: n * .13, period: const Duration(milliseconds: 3800), child: face),
+          ShimmerSweep(shape: ChamferShape(cut: size * .22), strength: .38, offset: n * .13, period: const Duration(milliseconds: 3800), child: face),
           if (done)
             Positioned(
               right: -3,
               bottom: -3,
               child: Container(
-                decoration: const BoxDecoration(color: C.bg, shape: BoxShape.circle),
+                decoration: const ShapeDecoration(color: C.bg, shape: ChamferShape(cut: 4)),
                 child: const Icon(Icons.check_circle_rounded, size: 18, color: C.easy),
               ),
             ),

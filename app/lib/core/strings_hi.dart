@@ -2755,4 +2755,7 @@ const Map<String, String> stringsHi = {
   'aaj2_exam': 'परीक्षा',
   'aaj2_exam_change': 'बदलें',
   'aaj2_make_username': 'यूज़र नेम बनाएँ',
+  'aaj2_missions': 'आज के मिशन',
+  'aaj2_mock_sun': 'रविवार को खुलेगा · रात 11 बजे तक',
+  'aaj2_mock_day': 'रवि',
 };

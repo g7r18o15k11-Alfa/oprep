@@ -295,7 +295,7 @@ class LangPill extends StatelessWidget {
         button: true,
         label: label,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          customBorder: const ChamferShape(cut: 8),
           onTap: () => st.setLang(st.lang == 'hi' ? 'en' : 'hi'),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
@@ -304,10 +304,10 @@ class LangPill extends StatelessWidget {
                 width: 40,
                 height: 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF151C2A),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: C.line),
+                // ओवल-प्रतिबंध: गोल नहीं, कटे कोने वाला खाना
+                decoration: const ShapeDecoration(
+                  color: Color(0xFF151C2A),
+                  shape: ChamferShape(cut: 8, side: BorderSide(color: C.line)),
                 ),
                 child: Text(
                   st.lang == 'hi' ? 'हिं' : 'EN',

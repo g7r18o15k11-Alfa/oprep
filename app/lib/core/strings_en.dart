@@ -2738,4 +2738,7 @@ const Map<String, String> stringsEn = {
   'aaj2_exam': 'Exam',
   'aaj2_exam_change': 'Change',
   'aaj2_make_username': 'Create username',
+  'aaj2_missions': "Today's missions",
+  'aaj2_mock_sun': 'Opens on Sunday · till 11 pm',
+  'aaj2_mock_day': 'Sun',
 };
