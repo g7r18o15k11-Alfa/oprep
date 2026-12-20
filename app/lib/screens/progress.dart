@@ -1,3 +1,4 @@
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -711,7 +712,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
             key: const ValueKey('pg_sub_more'),
             style: TextButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 6)),
             onPressed: () => setState(() => _showAllSubjects = !_showAllSubjects),
-            icon: Icon(_showAllSubjects ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: PX.teal, size: 20),
+            icon: DropArrow(open: _showAllSubjects, color: PX.teal, size: 20),
             label: Text(_showAllSubjects ? s.t('pg_less') : s.f('pgx_more', {'n': rest}),
                 style: const TextStyle(color: PX.teal, fontWeight: FontWeight.w800, fontSize: 13.5)),
           ),

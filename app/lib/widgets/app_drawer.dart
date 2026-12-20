@@ -487,7 +487,7 @@ class _SectionState extends State<_Section> {
                       AnimatedRotation(
                         turns: open ? 0 : -.25,
                         duration: const Duration(milliseconds: 200),
-                        child: const Icon(Icons.expand_more_rounded, color: Colors.white, size: 22),
+                        child: DropArrow(icon: Icons.expand_more_rounded, color: Colors.white, size: 22),
                       ),
                     ]),
                   ),
@@ -558,7 +558,7 @@ class _SubGroupState extends State<_SubGroup> {
                   AnimatedRotation(
                     turns: open ? 0 : -.25,
                     duration: const Duration(milliseconds: 200),
-                    child: Icon(Icons.expand_more_rounded, color: widget.color, size: 20),
+                    child: DropArrow(icon: Icons.expand_more_rounded, color: widget.color, size: 20),
                   ),
                   const SizedBox(width: 4),
                   Flexible(

@@ -143,7 +143,10 @@ class _Section extends StatelessWidget {
         shape: const ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF2F3A66))),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
+          child: OpenBuilder(
+           builder: (context, open, setOpen) => ExpansionTile(
+            onExpansionChanged: setOpen,
+            trailing: DropArrow(open: open, color: open ? C.notes : C.muted),
             key: PageStorageKey(id),
             tilePadding: const EdgeInsets.only(left: 12, right: 8),
             minTileHeight: 44,
@@ -168,6 +171,7 @@ class _Section extends StatelessWidget {
             ]),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [_NodeView(node: node, depth: 0)],
+          ),
           ),
         ),
       ),

@@ -630,7 +630,7 @@ class _ScopeButton extends StatelessWidget {
                     style: h3.copyWith(color: Colors.white, fontSize: 15.5, height: 1.1, shadows: const [Shadow(color: Color(0x55000000), offset: Offset(0, 1), blurRadius: 2)]),
                   ),
                 ),
-                if (on) const Icon(Icons.arrow_drop_down_rounded, color: Colors.white, size: 26),
+                if (on) DropArrow(icon: Icons.arrow_drop_down_rounded, color: Colors.white, size: 26),
               ],
             ),
           ),

@@ -9,3 +9,4 @@ export 'src/shapes.dart';
 export 'src/widgets.dart';
 export 'src/plural.dart';
 export 'src/input_border.dart';
+export 'src/drop_arrow.dart';

@@ -1,3 +1,4 @@
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -255,7 +256,7 @@ class CaTagPicker extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 6),
                     dropdownColor: G.s1,
                     iconEnabledColor: C.ca,
-                    icon: const Icon(Icons.arrow_drop_down_rounded, size: 26),
+                    icon: DropArrow(icon: Icons.arrow_drop_down_rounded, color: C.ca, size: 26),
                     style: item(false),
                     items: [
                       DropdownMenuItem<String?>(value: null, child: Text(s.f('ca_all_subjects', {'n': bundle.cards.length}), maxLines: 1, overflow: TextOverflow.ellipsis)),

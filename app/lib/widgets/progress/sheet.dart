@@ -3,6 +3,7 @@
 //  • [StatRow]    टेबल की एक पंक्ति: तिरछी 3D चमकती क्षैतिज पट्टी — बायाँ कॉलम नाम, दायाँ मान (गिनती चढ़ती)
 //  • [PgIntro]    खुलते ही क्रमवार उभरना (ऊपर से नीचे, एक के बाद एक)
 // गति-बजट: पीछे का aurora (एक) + पट्टियों पर एक धीमी चमक-लहर (साझा FxClock, एक ही ticker)। lite/reduce/still में सब स्थिर।
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 import 'package:oprep_style/oprep_style.dart' show G, SlantBorder;
@@ -108,7 +109,7 @@ class PgSection extends StatelessWidget {
         AnimatedRotation(
           turns: open ? 0 : -.25,
           duration: const Duration(milliseconds: 200),
-          child: const Icon(Icons.expand_more_rounded, color: Colors.white, size: 22),
+          child: DropArrow(icon: Icons.expand_more_rounded, color: Colors.white, size: 22),
         ),
       ]),
     );

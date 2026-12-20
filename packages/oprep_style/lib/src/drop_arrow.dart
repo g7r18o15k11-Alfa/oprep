@@ -1,0 +1,95 @@
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// ड्रॉप-डाउन / खुलने वाली पंक्ति का तीर: लूप में हल्का उछलता और चमकता है,
+/// ताकि बच्चे का ध्यान जाए कि "यहाँ छूना है"। पूरे ऐप में हर ड्रॉप-डाउन तीर यही हो।
+///
+/// सभी तीर एक ही घड़ी पर चलते हैं (एक साथ धड़कते हैं)। `MediaQuery.disableAnimations`
+/// या `animate: false` पर स्थिर रहता है।
+class DropArrow extends StatefulWidget {
+  const DropArrow({super.key, this.color, this.size = 22, this.open = false, this.animate = true, this.icon});
+
+  /// न दें तो आसपास के IconTheme का रंग।
+  final Color? color;
+  final double size;
+
+  /// खुला हो तो तीर ऊपर की ओर (और ऊपर की ओर ही उछलता है)।
+  final bool open;
+  final bool animate;
+
+  /// अलग आइकन चाहिए (जैसे arrow_drop_down) तो। डिफ़ॉल्ट: expand_more / expand_less।
+  final IconData? icon;
+
+  @override
+  State<DropArrow> createState() => _DropArrowState();
+}
+
+class _DropArrowState extends State<DropArrow> with SingleTickerProviderStateMixin {
+  static const _periodMs = 1500;
+  late final Ticker _tick;
+  final ValueNotifier<double> _t = ValueNotifier(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = createTicker((_) => _t.value = (SchedulerBinding.instance.currentFrameTimeStamp.inMilliseconds % _periodMs) / _periodMs);
+    if (widget.animate) _tick.start();
+  }
+
+  @override
+  void didUpdateWidget(DropArrow old) {
+    super.didUpdateWidget(old);
+    if (widget.animate && !_tick.isActive) _tick.start();
+    if (!widget.animate && _tick.isActive) _tick.stop();
+  }
+
+  @override
+  void dispose() {
+    _tick.dispose();
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = !widget.animate || MediaQuery.maybeOf(context)?.disableAnimations == true;
+    final icon = widget.icon ?? (widget.open ? Icons.expand_less_rounded : Icons.expand_more_rounded);
+    final color = widget.color ?? IconTheme.of(context).color ?? const Color(0xFFFFFFFF);
+    final dir = widget.open ? -1.0 : 1.0;
+    Widget build(double t) {
+      // पहले 40% में दो छोटी उछाल, फिर विराम (ध्यान खींचे पर थकाए नहीं)
+      final b = t < .4 ? (t / .4) : 0.0;
+      final bob = b == 0 ? 0.0 : (b < .5 ? b * 2 : (1 - b) * 2) * (widget.size * .22);
+      final glow = b == 0 ? 0.0 : (b < .5 ? b * 2 : (1 - b) * 2);
+      return Transform.translate(
+        offset: Offset(0, dir * bob),
+        child: Icon(
+          icon,
+          size: widget.size,
+          color: color,
+          shadows: [Shadow(color: color.withValues(alpha: .15 + .6 * glow), blurRadius: 4 + 8 * glow)],
+        ),
+      );
+    }
+
+    if (still) return build(0);
+    return RepaintBoundary(child: ValueListenableBuilder<double>(valueListenable: _t, builder: (_, t, _) => build(t)));
+  }
+}
+
+/// ExpansionTile जैसे खुलने वाले widget के लिए: खुला/बंद की स्थिति रखता है ताकि [DropArrow] सही दिशा में हो।
+class OpenBuilder extends StatefulWidget {
+  const OpenBuilder({super.key, this.initial = false, required this.builder});
+  final bool initial;
+  final Widget Function(BuildContext context, bool open, ValueChanged<bool> setOpen) builder;
+
+  @override
+  State<OpenBuilder> createState() => _OpenBuilderState();
+}
+
+class _OpenBuilderState extends State<OpenBuilder> {
+  late bool _open = widget.initial;
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _open, (v) => setState(() => _open = v));
+}

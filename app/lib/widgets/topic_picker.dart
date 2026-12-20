@@ -405,7 +405,7 @@ class SlimPickField extends StatelessWidget {
                   Expanded(
                     child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
                   ),
-                  Icon(Icons.arrow_drop_down_rounded, color: color, size: 24),
+                  DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 24),
                   const SizedBox(width: 10),
                 ]),
               ),
@@ -445,7 +445,7 @@ class MiniPickField extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Row(children: [
                   Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: color, height: 1.1))),
-                  Icon(Icons.arrow_drop_down_rounded, color: color, size: 16),
+                  DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 16),
                 ]),
                 Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12)),
               ]),

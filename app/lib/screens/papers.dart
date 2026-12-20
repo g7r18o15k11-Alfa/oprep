@@ -123,7 +123,7 @@ class _DropRow extends StatelessWidget {
                 Text(sub, style: small),
               ]),
             ),
-            Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: C.muted, size: 28),
+            DropArrow(open: open, color: C.muted, size: 28),
           ]),
         ),
         if (open)

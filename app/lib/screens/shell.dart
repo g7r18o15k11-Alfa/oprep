@@ -470,7 +470,7 @@ class HeaderExamField extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.gold1, height: 1.1)),
         ),
-        if (onTap != null) const Icon(Icons.arrow_drop_down_rounded, color: G.gold2, size: 20),
+        if (onTap != null) DropArrow(icon: Icons.arrow_drop_down_rounded, color: G.gold2, size: 20),
       ]),
     );
     return Semantics(

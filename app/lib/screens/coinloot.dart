@@ -1192,7 +1192,11 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                 pad: EdgeInsets.zero,
                 child: Theme(
                   data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
+                  child: OpenBuilder(
+                    initial: stp.i == res.steps.first.i,
+                    builder: (context, open, setOpen) => ExpansionTile(
+                    onExpansionChanged: setOpen,
+                    trailing: DropArrow(open: open, color: Colors.white70),
                     key: ValueKey('lt_res_q${stp.i}'),
                     initiallyExpanded: stp.i == res.steps.first.i,
                     tilePadding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1212,6 +1216,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                     ),
                     // उत्तर-कुंजी अभी नहीं खुली (खेल बीच में ख़त्म) — सही उत्तर न दिखाएँ (पहले यहाँ हर ऐसे प्रश्न पर "A" सही दिखता था)
                     children: [QuestionView(q: _question(q, withKey: true), lang: lang, reveal: q.revealed, selected: stp.choice ?? -1)],
+                  ),
                   ),
                 ),
               ),

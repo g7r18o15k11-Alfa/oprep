@@ -1,3 +1,4 @@
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -1433,7 +1434,7 @@ class SectionDropBtn extends StatelessWidget {
                     ]),
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down_rounded, size: 24, color: G.gold1),
+                DropArrow(icon: Icons.arrow_drop_down_rounded, size: 24, color: G.gold1),
               ]),
             ),
           ),

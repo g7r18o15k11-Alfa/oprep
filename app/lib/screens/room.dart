@@ -498,7 +498,7 @@ class RoomStopwatch extends StatelessWidget {
                   child: Text(s.f('rmL_goal', {'t': fmtHM(st, goal), 'p': pct}),
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: running ? C.text : C.muted, h: 1.2)),
                 ),
-                if (!active) const Icon(Icons.arrow_drop_down_rounded, size: 20, color: G.gold2),
+                if (!active) DropArrow(icon: Icons.arrow_drop_down_rounded, size: 20, color: G.gold2),
               ]),
             ),
           ),

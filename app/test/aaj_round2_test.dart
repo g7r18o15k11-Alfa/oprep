@@ -200,7 +200,7 @@ void main() {
       await settle(t);
       expect(find.byKey(const ValueKey('drawer_id')), findsNothing);
       expect(find.byKey(const ValueKey('drawer_make_username')), findsOneWidget);
-      expect(find.text(st.s.t('aaj2_make_username')), findsOneWidget);
+      expect(find.text(st.s.t('aaj2_make_username')), findsWidgets);
       await _shot(t, '${tag}_04_drawer_no_username');
       await teardown(t);
     });

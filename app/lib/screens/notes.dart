@@ -695,7 +695,7 @@ class _FontMenu extends StatelessWidget {
                 child: Text(ReadFont.name(st.readFont, st.lang),
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: st.readFont, fontWeight: FontWeight.w700, fontSize: 11.5, color: Colors.white, height: 1.1)),
               ),
-              const Icon(Icons.arrow_drop_down_rounded, size: 16, color: G.muted),
+              DropArrow(icon: Icons.arrow_drop_down_rounded, size: 16, color: G.muted),
             ]),
           ),
         ),

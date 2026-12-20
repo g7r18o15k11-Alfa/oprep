@@ -2,6 +2,7 @@
 //   • हर सवाल: पूरा वाक्य वाला लेबल **खाने के ऊपर** · साफ़ भरा हुआ खाना (theme: C.fieldFill + 1.5 px C.fieldLine) ·
 //     focus पर सुनहरी चमक · "यह क्यों पूछा? ▾" छोटा और बाद में · ग़लती उसी खाने पर लाल।
 //   • खंड SectionBox में (सुनहरी पट्टी वाली हेडिंग) — boxes.dart।
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
@@ -70,7 +71,7 @@ class _FieldBlockState extends State<FieldBlock> {
                     const Icon(Icons.help_outline_rounded, size: 16, color: C.muted),
                     const SizedBox(width: 4),
                     Text(s.t('ob_why'), style: ts(12.5, c: C.muted, w: FontWeight.w700)),
-                    Icon(_why ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: C.muted),
+                    DropArrow(open: _why, size: 18, color: C.muted),
                   ]),
                 ),
               ),

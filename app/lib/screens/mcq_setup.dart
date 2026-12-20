@@ -364,7 +364,7 @@ class _PyqChooserState extends State<PyqChooser> {
                       style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: cur == null ? C.muted : Colors.white, height: 1.1)),
                 ),
                 if (cur != null) Text('${countFor(cur.pyc)}  ', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: Colors.white)),
-                const Icon(Icons.arrow_drop_down_rounded, color: G.cyan, size: 26),
+                DropArrow(icon: Icons.arrow_drop_down_rounded, color: G.cyan, size: 26),
               ]),
             ),
           ),

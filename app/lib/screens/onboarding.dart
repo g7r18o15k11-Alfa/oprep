@@ -1,3 +1,4 @@
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -201,7 +202,7 @@ class _PrivacyLineState extends State<_PrivacyLine> {
         const SizedBox(height: 2),
         Row(children: [
           Text(s.t('ob_privacy_more'), style: ts(13, c: C.greenText, w: FontWeight.w800)),
-          Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: C.greenText, size: 18),
+          DropArrow(open: _open, color: C.greenText, size: 18),
         ]),
         if (_open) ...[const SizedBox(height: 6), Text(s.t('privacy_trial'), style: ts(13.5, c: C.text, h: 1.45))],
       ]),
@@ -592,6 +593,7 @@ class ProfileFormState extends State<ProfileForm> {
               value: value,
               isExpanded: true,
               dropdownColor: C.card,
+              icon: const DropArrow(icon: Icons.arrow_drop_down_rounded, color: C.muted, size: 26),
               hint: Text(hint, style: const TextStyle(color: C.muted)),
               style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: C.text, fontWeight: FontWeight.w600),
               items: [for (final i in items) DropdownMenuItem<T>(value: i, child: Text(label(i)))],
@@ -702,7 +704,7 @@ class ProfileFormState extends State<ProfileForm> {
                 key: const ValueKey('pf_body_toggle'),
                 tooltip: s.t('ob_sec_body'),
                 onPressed: () => setState(() => _bodyOpen = !_bodyOpen),
-                icon: Icon(bodyOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: C.muted),
+                icon: DropArrow(open: bodyOpen, color: C.muted),
               )
             : null,
         child: !bodyOpen

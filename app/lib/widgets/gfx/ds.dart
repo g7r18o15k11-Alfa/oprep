@@ -3,6 +3,7 @@
 //   MCQ विकल्प 46 · टिकी टॉपिक-पट्टी 36 · मेनू-पंक्ति 48 · switch 26×46 · radio-पंक्ति 56।
 //   छूने की जगह हर जगह कम-से-कम 48।
 // हालतें (§12.3): चुना = भरा रंग + चमकती किनार + ✓ (सिर्फ़ रंग नहीं) · बंद = 40% धुँधला + कारण लिखा।
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,7 +154,7 @@ class ExamBadge extends StatelessWidget {
           const SizedBox(width: 6),
           Text(hint!, maxLines: 1, style: ts(compact ? 11.5 : 12.5, w: FontWeight.w700, c: C.gold.withValues(alpha: .85), h: 1.1)),
         ],
-        if (onTap != null) ...[const SizedBox(width: 2), Icon(Icons.expand_more_rounded, color: C.gold, size: compact ? 18 : 20)],
+        if (onTap != null) ...[const SizedBox(width: 2), DropArrow(icon: Icons.expand_more_rounded, color: C.gold, size: compact ? 18 : 20)],
       ]),
     );
     if (onTap == null) return badge;
@@ -438,7 +439,7 @@ class DropField extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: ts(16, w: placeholder ? FontWeight.w600 : FontWeight.w800, c: placeholder ? C.muted : C.text, h: 1.15)),
                   ),
-                  Icon(Icons.expand_more_rounded, color: accent, size: 24),
+                  DropArrow(icon: Icons.expand_more_rounded, color: accent, size: 24),
                 ]),
               ),
             ),
@@ -472,7 +473,7 @@ class TopicBar extends StatelessWidget {
                 if (onTap != null) ...[
                   const SizedBox(width: 6),
                   Text(changeLabel, style: ts(13, w: FontWeight.w800, c: C.gold, h: 1.1)),
-                  const Icon(Icons.expand_more_rounded, size: 18, color: C.gold),
+                  DropArrow(icon: Icons.expand_more_rounded, size: 18, color: C.gold),
                 ],
               ]),
             ),
