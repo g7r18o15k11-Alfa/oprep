@@ -15,7 +15,7 @@ import '../widgets/question_body.dart';
 import '../widgets/photo_avatar.dart' show FriendPhotoOr;
 import '../widgets/top_banner.dart' show errorToast;
 import 'package:share_plus/share_plus.dart';
-import 'community.dart' show alfaInviteLink;
+import '../core/flavor.dart';
 import 'challenges.dart' show ChallengeBadge, openChallenges;
 import 'test_runner.dart' show QuestionView;
 
@@ -61,7 +61,10 @@ class CoinLootScreenState extends State<CoinLootScreen> {
     final svc = lootOf(context);
     var c = code;
     if (c == null) {
-      final r = await showCommInput(context, title: s.t('lt_join'), icon: Icons.vpn_key_rounded, fields: [CommField(s.t('lt_code'), maxLength: 6, caps: true)], button: s.t('lt_join_go'), buttonIcon: Icons.login_rounded);
+      // v0.6: न्योते का संदेश/कोड कॉपी किया हो (या इंस्टॉल-पन्ने ने कॉपी किया) तो खाना पहले से भरा — टाइप नहीं करना
+      final clip = await lootCodeFromClipboard();
+      if (!mounted) return;
+      final r = await showCommInput(context, title: s.t('lt_join'), icon: Icons.vpn_key_rounded, fields: [CommField(s.t('lt_code'), maxLength: 6, caps: true, initial: clip)], button: s.t('lt_join_go'), buttonIcon: Icons.login_rounded);
       if (r == null || r.first.trim().isEmpty) return;
       c = r.first;
     }
@@ -845,7 +848,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               onTap: () async {
                 Navigator.pop(c);
                 try {
-                  await SharePlus.instance.share(ShareParams(text: s.f('cx_lt_share_msg', {'c': r.code, 'm': m, 'e': r.entry, 'l': alfaInviteLink()})));
+                  await SharePlus.instance.share(ShareParams(text: s.f('cx_lt_share_msg', {'c': r.code, 'm': m, 'e': r.entry, 'l': lootJoinLink(r.code)})));
                 } catch (_) {
                   await Clipboard.setData(ClipboardData(text: r.code));
                   if (mounted) toast(context, s.t('lt_copied'));
@@ -1243,6 +1246,26 @@ class _PotChip extends StatelessWidget {
 }
 
 /// समुदाय-कार्ड से: login → Coin Loot
+/// v0.6 न्योता-लिंक (WhatsApp आदि): ऐप हो तो सीधे कमरे में (MainActivity → open=loot, link=1), न हो तो वेब-पन्ना इंस्टॉल
+/// की ओर ले जाता है और कोड कॉपी कर देता है। पन्ना: firebase/hosting/j/index.html (Hosting site oprep-packs)।
+String lootJoinLink(String code) => 'https://oprep-packs.web.app/j/?c=$code${Flavor.isDirect ? '&d=1' : ''}';
+
+/// कमरे का कोड पाठ में से: अकेला कोड, "?c=CODE" वाला लिंक, या "कोड: CODE" / "Code: CODE" वाला संदेश
+String? lootCodeIn(String? text) {
+  final t = (text ?? '').trim();
+  if (RegExp(r'^[A-Za-z0-9]{6}$').hasMatch(t)) return t.toUpperCase();
+  final m = RegExp(r'(?:[?&]c=|कोड:\s*|Code:\s*)([A-Za-z0-9]{6})\b').firstMatch(t);
+  return m?.group(1)?.toUpperCase();
+}
+
+Future<String?> lootCodeFromClipboard() async {
+  try {
+    return lootCodeIn((await Clipboard.getData(Clipboard.kTextPlain))?.text);
+  } catch (_) {
+    return null;
+  }
+}
+
 void openCoinLoot(BuildContext context) => Navigator.push(context, page(const CoinLootScreen()));
 
 /// v0.3.7 (निदेशक): न्योते का popup/घंटी/सूचना → सीधे कमरे में (कोड अपने-आप, कोई कोड-पन्ना या रुकना नहीं), आते ही तैयार।

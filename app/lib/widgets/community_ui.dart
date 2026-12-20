@@ -898,8 +898,11 @@ class CommPick extends StatelessWidget {
 
 /// इनपुट-शीट का एक खाना
 class CommField {
-  const CommField(this.label, {this.prefix, this.maxLength, this.caps = false});
+  const CommField(this.label, {this.prefix, this.maxLength, this.caps = false, this.initial});
   final String label;
+
+  /// पहले से भरा पाठ (जैसे clipboard में मिला कमरे का कोड)
+  final String? initial;
   final String? prefix;
   final int? maxLength;
   final bool caps;
@@ -919,7 +922,7 @@ class _CommInputSheet extends StatefulWidget {
 }
 
 class _CommInputSheetState extends State<_CommInputSheet> {
-  late final _c = [for (final _ in widget.fields) TextEditingController()];
+  late final _c = [for (final f in widget.fields) TextEditingController(text: f.initial)];
   @override
   void dispose() {
     for (final c in _c) {

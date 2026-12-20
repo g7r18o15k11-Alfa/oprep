@@ -2,6 +2,7 @@
 // चित्र: SHOT_DPR=2 flutter test --update-goldens test/comm/loot_lobby_test.dart → test/comm/goldens/pages/
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/coinloot_logic.dart';
@@ -107,6 +108,33 @@ void main() {
     await settle(t);
     final s = t.state<CreateLootScreenState>(find.byType(CreateLootScreen));
     expect((s.mode, s.size, s.entry, s.nq, s.subj), (LootMode.fff, 4, 80, 30, 'polity'));
+    await done(t);
+  });
+
+  test('invite link + code parsing', () {
+    expect(lootJoinLink('K7Q2ZP'), 'https://oprep-packs.web.app/j/?c=K7Q2ZP');
+    expect(lootCodeIn('k7q2zp'), 'K7Q2ZP');
+    expect(lootCodeIn('https://oprep-packs.web.app/j/?c=K7Q2ZP&d=1'), 'K7Q2ZP');
+    expect(lootCodeIn('OPrep पर मुझसे सिक्का लूट खेलो! कोड: K7Q2ZP · सवाल-जवाब · प्रवेश 40 सिक्के'), 'K7Q2ZP');
+    expect(lootCodeIn('Join! Code: ab12cd · entry'), 'AB12CD');
+    expect(lootCodeIn('नमस्ते भाई'), isNull);
+    expect(lootCodeIn(null), isNull);
+  });
+
+  testWidgets('join sheet is pre-filled from a copied invite', (t) async {
+    commPhone(t);
+    final st = await make(t);
+    const clip = 'कोड: K7Q2ZP · प्रवेश 40';
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+      if (c.method == 'Clipboard.getData') return {'text': clip};
+      return null;
+    });
+    await t.pumpWidget(app(st, const CoinLootScreen(phase: .35)));
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('lt_join_btn')));
+    await settle(t);
+    expect(find.widgetWithText(TextField, 'K7Q2ZP'), findsOneWidget);
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     await done(t);
   });
 }
