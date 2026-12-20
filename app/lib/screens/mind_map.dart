@@ -11,7 +11,6 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatf
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../core/premium.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import '../widgets/premium_gate.dart';
@@ -99,7 +98,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
   @override
   void initState() {
     super.initState();
-    _pro = Premium.instance.active();
+    _pro = ProAccess.unlocked; // खंड H: वही एक स्विच (kDirectProLocks)
     if (MindMapScreen.debugWebOverride == null) _c = _make();
   }
 
@@ -146,7 +145,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
       _openOutside(m.url!);
     } else if (m.type == 'unlock') {
       if (!await ensurePremium(context) || !mounted) return;
-      final pro = Premium.instance.active();
+      final pro = ProAccess.unlocked;
       if (pro && !_pro && _c != null) {
         setState(() {
           _pro = true;
