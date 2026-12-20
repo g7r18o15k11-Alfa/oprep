@@ -11,6 +11,8 @@ import '../content/models.dart';
 import '../core/app_state.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
+import '../widgets/community_ui.dart';
+import '../widgets/gfx/game.dart';
 import '../widgets/photo_avatar.dart';
 import '../engine/study_pick.dart' show StudyPick;
 import 'challenges.dart' show startLiveChallenge;
@@ -57,49 +59,54 @@ Widget friendAvatar(int level, List<String> equipped, double size) => Container(
 // ------------------------------------------------------------ सूची
 
 class FriendsScreen extends StatefulWidget {
-  const FriendsScreen({super.key, this.initial, this.initialStatus});
+  const FriendsScreen({super.key, this.initial, this.initialStatus, this.openAdd = false, this.phase});
 
   /// टेस्ट/golden: नेटवर्क की जगह तय सूची
   final List<FriendRow>? initial;
   final Map<String, FriendStatus>? initialStatus;
+
+  /// "आपके साथी" के "+ जोड़ें" से आए हों तो जोड़ने की शीट सीधे खुले
+  final bool openAdd;
+
+  /// screenshot: पीछे के दृश्य का स्थिर फ़्रेम
+  final double? phase;
   @override
   State<FriendsScreen> createState() => FriendsScreenState();
 }
 
+/// मेरे दोस्त (निदेशक, 20 दिसं): [PlayerBar] → बड़ा "मेरे दोस्त" → दो छोटी निर्देश-पट्टियाँ → आए अनुरोध → दोस्त → भेजे अनुरोध →
+/// "मेरी फ़ोटो" की पतली पट्टी; नीचे टिका सुनहरा "दोस्त जोड़ें"।
 class FriendsScreenState extends State<FriendsScreen> {
   late Future<(List<FriendRow>, Map<String, FriendStatus>)> _f = _load();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openAdd) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _add() : null);
+  }
 
   Future<(List<FriendRow>, Map<String, FriendStatus>)> _load() async {
     if (widget.initial != null) return (widget.initial!, widget.initialStatus ?? const <String, FriendStatus>{});
     final st = AppScope.read(context);
     final tg = TogetherService.of(st.cloud);
     final l = [for (final f in await st.cloud.friends()) if (!tg.blocked.contains(f.uid)) f];
-    // पहले मित्र, फिर आए अनुरोध, फिर भेजे
-    l.sort((a, b) => _rank(a.status).compareTo(_rank(b.status)));
     return (l, await tg.statuses(l));
   }
-
-  static int _rank(String s) => switch (s) { 'ok' => 0, 'in' => 1, _ => 2 };
 
   void _reload() => setState(() => _f = _load());
 
   Future<void> _add() async {
     final st = AppScope.read(context);
     final s = st.s;
-    final u = TextEditingController();
-    final ok = await showDialog<bool>(
+    final name = await showModalBottomSheet<String>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.t('fr_add')),
-        content: TextField(controller: u, decoration: InputDecoration(prefixText: '@', labelText: s.t('un_label'))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('fr_send'))),
-        ],
-      ),
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF0E1226),
+      shape: const ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.2)),
+      builder: (c) => const AddFriendSheet(),
     );
-    if (ok != true) return;
-    final e = await st.cloud.requestFriend(u.text);
+    if (name == null || name.trim().isEmpty) return;
+    final e = await st.cloud.requestFriend(name);
     if (mounted) toast(context, s.t(e ?? 'fr_sent'));
     _reload();
   }
@@ -108,31 +115,119 @@ class FriendsScreenState extends State<FriendsScreen> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('fr_title'))),
-      floatingActionButton: FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.person_add_rounded), label: Text(s.t('fr_add'))),
-      body: FutureBuilder<(List<FriendRow>, Map<String, FriendStatus>)>(
-        future: _f,
-        builder: (context, snap) {
-          if (!snap.hasData) return const Loading();
-          final (l, stat) = snap.data!;
-          final mine = MyPhotoBox(fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 48));
-          if (l.isEmpty) return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 90), children: [mine, const SizedBox(height: 16), EmptyNote(s.t('fr_none'), icon: Icons.people_outline_rounded)]);
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 90), children: [
-            // v0.3.7 मेरी फ़ोटो — सिर्फ़ आपसी दोस्तों को
-            mine,
-            const SizedBox(height: 10),
-            Text(s.t('fr_tap_hint'), style: small),
-            const SizedBox(height: 8),
-            for (final f in l) ...[FriendTile(f: f, status: stat[f.uid], onChanged: _reload), const SizedBox(height: 8)],
-          ]);
-        },
-      ),
+    final pal = CommPalette.of();
+    return FutureBuilder<(List<FriendRow>, Map<String, FriendStatus>)>(
+      future: _f,
+      builder: (context, snap) {
+        final (l, stat) = snap.data ?? (const <FriendRow>[], const <String, FriendStatus>{});
+        final now = st.now;
+        bool live(FriendRow f) => stat[f.uid]?.liveAt(now) ?? false;
+        final inc = [for (final f in l) if (f.status == 'in') f];
+        final ok = [for (final f in l) if (f.status == 'ok') f]..sort((a, b) => (live(b) ? 1 : 0).compareTo(live(a) ? 1 : 0));
+        final out = [for (final f in l) if (f.status != 'ok' && f.status != 'in') f];
+        Widget rows(List<FriendRow> x) => Column(children: [for (final f in x) FriendTile(f: f, status: stat[f.uid], onChanged: _reload)]);
+        return CommPage(
+          title: s.t('cx_friends'),
+          icon: Icons.people_alt_rounded,
+          phase: widget.phase,
+          toolsLeft: ok.isEmpty
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (ok.any(live)) ...[const PulseDot(color: G.green, size: 8), const SizedBox(width: 6)],
+                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF7CF5B0))),
+                ]),
+          bottom: GameBtn(key: const ValueKey('fr_add_btn'), label: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, height: 42, loop: true, onTap: _add),
+          children: [
+            CommHint(s.t('cx_fr_h1'), icon: Icons.alternate_email_rounded, color: pal.strips[0]),
+            CommHint(s.t('cx_fr_h2'), icon: Icons.touch_app_rounded, color: pal.accent2),
+            if (!snap.hasData)
+              const SizedBox(height: 160, child: Loading())
+            else if (l.isEmpty) ...[
+              const SizedBox(height: 18),
+              Center(child: HexAvatar(size: 64, ring: pal.accent2, child: Container(width: 60, height: 60, color: G.deep(pal.accent2, .4), child: Icon(Icons.group_add_rounded, size: 34, color: Color.lerp(pal.accent2, Colors.white, .5))))),
+              const SizedBox(height: 8),
+              Text(s.t('cx_fr_none_t'), key: const ValueKey('fr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Colors.white)),
+              const SizedBox(height: 6),
+              CommHint(s.t('cx_fr_none_h'), icon: Icons.south_rounded, color: G.gold2),
+            ] else ...[
+              if (inc.isNotEmpty) ...[CommSection(s.t('cx_fr_in'), color: G.green, count: inc.length), rows(inc)],
+              if (ok.isNotEmpty) ...[CommSection(s.t('cx_fr_ok'), color: pal.strips[0], count: ok.length), rows(ok)],
+              if (out.isNotEmpty) ...[CommSection(s.t('cx_fr_out'), color: G.muted, count: out.length), rows(out)],
+            ],
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: GameStrip(
+                key: const ValueKey('my_photo_strip'),
+                color: G.violet,
+                height: 44,
+                lead: HexAvatar(size: 28, glow: false, child: MyPhotoOr(size: 60, fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 60))),
+                title: s.t('cx_my_photo'),
+                trailing: const StripGo(color: G.violet),
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  backgroundColor: const Color(0xFF0E1226),
+                  shape: const ChamferShape(cut: 14, side: BorderSide(color: G.violet, width: 1.2)),
+                  builder: (c) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(14, 16, 14, 14), child: MyPhotoBox(fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 48)))),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
-/// एक पंक्ति: अवतार-बिंदु · @नाम · स्थिति · [📚 साथ पढ़ें] (मित्र हों तो) / [स्वीकारें]
+/// "दोस्त जोड़ें" शीट: एक खाना (@यूज़रनेम) + सुनहरा "अनुरोध भेजें" — लौटाता है लिखा नाम
+class AddFriendSheet extends StatefulWidget {
+  const AddFriendSheet({super.key});
+  @override
+  State<AddFriendSheet> createState() => _AddFriendSheetState();
+}
+
+class _AddFriendSheetState extends State<AddFriendSheet> {
+  final _u = TextEditingController();
+  @override
+  void dispose() {
+    _u.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 14 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Center(child: GameTitle(s.t('cx_fr_add'), size: 20)),
+        const SizedBox(height: 10),
+        TextField(
+          key: const ValueKey('fr_add_field'),
+          controller: _u,
+          autofocus: true,
+          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
+          decoration: InputDecoration(
+            prefixText: '@ ',
+            prefixStyle: const TextStyle(fontWeight: FontWeight.w800, color: G.gold2, fontSize: 16),
+            hintText: s.t('un_label'),
+            isDense: true,
+            filled: true,
+            fillColor: const Color(0xFF151A33),
+            border: const OutlineInputBorder(borderSide: BorderSide(color: G.line)),
+            enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: G.line)),
+            focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: G.gold2, width: 1.4)),
+          ),
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+        const SizedBox(height: 10),
+        GameBtn(key: const ValueKey('fr_send'), label: s.t('fr_send'), icon: Icons.send_rounded, height: 42, onTap: () => Navigator.pop(context, _u.text)),
+      ]),
+    );
+  }
+}
+
+/// एक दोस्त की पट्टी (58dp, तिरछी, 3D): षट्कोण अवतार (ऑनलाइन धड़कन) · @नाम · स्थिति · [साथ पढ़ें][⚔] / [स्वीकारें] / [✕]
 class FriendTile extends StatelessWidget {
   const FriendTile({super.key, required this.f, this.status, this.onChanged});
   final FriendRow f;
@@ -144,68 +239,74 @@ class FriendTile extends StatelessWidget {
     final s = st.s;
     final (dot, line) = friendLine(st, f, status);
     final ok = f.status == 'ok';
-    final avatar = Stack(clipBehavior: Clip.none, children: [
-      // v0.3.7: आपसी दोस्त की फ़ोटो (हो तो)
-      Builder(builder: (context) {
-        final letter = CircleAvatar(radius: 20, backgroundColor: C.tint(C.notes, .25), child: Text(f.username.isEmpty ? '?' : f.username[0].toUpperCase(), style: ts(17, w: FontWeight.w800, c: C.notes)));
-        return f.status == 'ok' ? FriendPhotoOr(uid: f.uid, size: 40, fallback: letter) : letter;
-      }),
-      Positioned(right: -1, bottom: -1, child: Container(width: 13, height: 13, decoration: BoxDecoration(color: dot, shape: BoxShape.circle, border: Border.all(color: C.card, width: 2)))),
-    ]);
-    final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('@${f.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-      const SizedBox(height: 2),
-      Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(13.5, c: dot == C.easy ? C.greenText : C.muted, h: 1.3)),
-      // v0.3.3: निवेदन के साथ चुनौती भी
-      if (f.challenge && f.status != 'ok')
-        Text(s.t(f.status == 'in' ? 'fr_with_ch_in' : 'fr_with_ch_out'), key: ValueKey('fr_ch_${f.uid}'), style: ts(13, w: FontWeight.w800, c: C.mock, h: 1.3)),
-    ]);
-    final Widget action = ok
-        ? SizedBox(
-            height: 44,
-            child: FilledButton.icon(
-              key: ValueKey('fr_together_${f.uid}'),
-              style: FilledButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg, padding: const EdgeInsets.symmetric(horizontal: 12), textStyle: ts(14, w: FontWeight.w800)),
-              onPressed: () => startTogetherFlow(context, f),
-              icon: const Icon(Icons.menu_book_rounded, size: 18),
-              label: Text(s.t('tg_btn_short')),
-            ),
-          )
+    final isLive = ok && dot == C.easy;
+    final pc = commColorFor(f.username);
+    final edge = isLive ? G.green : (f.status == 'in' ? G.green : pc);
+    final avatar = HexAvatar(
+      size: 38,
+      ring: pc,
+      glow: isLive,
+      online: ok ? isLive : null,
+      child: ok ? FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: pc)) : LetterFace(f.username, color: pc),
+    );
+    final sub = f.challenge && !ok ? s.t(f.status == 'in' ? 'cx_with_ch_in' : 'cx_with_ch_out') : line;
+    final subColor = f.challenge && !ok ? const Color(0xFFFF8FB0) : (isLive ? const Color(0xFF7CF5B0) : (dot == C.medium ? const Color(0xFFFFD27A) : const Color(0xFFA9B2D6)));
+    final List<Widget> actions = ok
+        ? [
+            CommChipBtn(key: ValueKey('fr_together_${f.uid}'), label: s.t('tg_btn_short'), color: G.green, icon: Icons.menu_book_rounded, onTap: () => startTogetherFlow(context, f)),
+            CommChipBtn(key: ValueKey('fr_challenge_${f.uid}'), label: s.t('cx_duel'), color: const Color(0xFFFF4F7B), filled: false, icon: Icons.sports_kabaddi_rounded, onTap: () => startLiveChallenge(context, friend: f)),
+          ]
         : f.status == 'in'
-            ? TextButton(
-                onPressed: () async {
-                  await st.cloud.acceptFriend(f);
-                  onChanged?.call();
-                },
-                child: Text(s.t('fr_accept')))
-            : IconButton(
-                tooltip: s.t('fr_remove'),
-                icon: const Icon(Icons.close_rounded, color: C.muted),
-                onPressed: () async {
-                  await st.cloud.removeFriend(f);
-                  onChanged?.call();
-                },
-              );
-    return Box(
+            ? [
+                CommChipBtn(
+                    key: ValueKey('fr_accept_${f.uid}'),
+                    label: s.t('cx_accept'),
+                    color: G.green,
+                    icon: Icons.check_rounded,
+                    onTap: () async {
+                      await st.cloud.acceptFriend(f);
+                      onChanged?.call();
+                    }),
+              ]
+            : [
+                CommChipBtn(
+                    key: ValueKey('fr_cancel_${f.uid}'),
+                    label: s.t('fr_remove'),
+                    color: G.muted,
+                    filled: false,
+                    icon: Icons.close_rounded,
+                    onTap: () async {
+                      await st.cloud.removeFriend(f);
+                      onChanged?.call();
+                    }),
+              ];
+    final text = Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('@${f.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
+      const SizedBox(height: 1),
+      Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: subColor, height: 1.15)),
+    ]);
+    return Padding(
       key: ValueKey('fr_row_${f.uid}'),
-      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-      onTap: ok ? () => showFriendSheet(context, f, status: status, onChanged: onChanged) : null,
+      padding: const EdgeInsets.only(bottom: 7, right: 4),
       child: LayoutBuilder(builder: (context, c) {
-        // पतली स्क्रीन (320): नाम/स्थिति पूरे दिखें — "साथ पढ़ें" बटन नीचे पूरी चौड़ाई में
-        final narrow = ok && c.maxWidth < 300;
-        // v0.3.6: दोस्त को सीधे लाइव चैलेंज (भेजने की sheet इसी दोस्त के साथ)
-        final duel = ok
-            ? IconButton(
-                key: ValueKey('fr_challenge_${f.uid}'),
-                tooltip: s.t('ch_btn'),
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                icon: const Icon(Icons.sports_kabaddi_rounded, color: C.mock),
-                onPressed: () => startLiveChallenge(context, friend: f),
-              )
-            : null;
-        final row = Row(children: [avatar, const SizedBox(width: 12), Expanded(child: text), ?duel, if (!narrow) ...[const SizedBox(width: 6), action]]);
-        if (!narrow) return row;
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [row, const SizedBox(height: 8), action]);
+        // पतली स्क्रीन (320): केवल "साथ पढ़ें"; चैलेंज दोस्त के पत्रक में (वहाँ भी है)
+        final narrow = c.maxWidth < 330;
+        final acts = narrow && actions.length > 1 ? actions.sublist(0, 1) : actions;
+        final strip = Container(
+          height: 58,
+          decoration: ShapeDecoration(
+            shape: const SlantBorder(slant: 10, both: false),
+            gradient: LinearGradient(colors: [G.deep(edge, isLive ? .50 : .38), const Color(0xE6101428)], stops: const [0, .62]),
+          ),
+          child: Stack(children: [
+            Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: edge)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(9, 0, 12, 0),
+              child: Row(children: [avatar, const SizedBox(width: 8), Expanded(child: text), for (final a in acts) Padding(padding: const EdgeInsets.only(left: 4), child: a)]),
+            ),
+          ]),
+        );
+        return commAura(context, strip, edge, height: 58, hot: isLive || f.status == 'in', onTap: ok ? () => showFriendSheet(context, f, status: status, onChanged: onChanged) : null, label: '@${f.username}, $sub');
       }),
     );
   }
