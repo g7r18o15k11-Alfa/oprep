@@ -54,7 +54,21 @@ pf = req('POST', f'{API}/{vn}:populateFiles', {'files': hashes})
 for h in pf.get('uploadRequiredHashes', []):
     req('POST', f"{pf['uploadUrl']}/{h}", raw=gz[h], ctype='application/octet-stream')
 f = req('PATCH', f'{API}/{vn}?update_mask=status', {'status': 'FINALIZED'})
-print('final:', f['status'], f.get('fileCount'), 'files (पहले', src.get('fileCount'), ')')
-assert int(f.get('fileCount', 0)) >= int(src.get('fileCount', 0)), 'फ़ाइलें घटीं — release नहीं किया'
+
+
+def count(v):
+    # finalize के जवाब में fileCount नहीं आता — फ़ाइल-सूची गिनकर जाँच
+    n, tok = 0, ''
+    while True:
+        r = req('GET', f'{API}/{v}/files?pageSize=1000' + (f'&pageToken={tok}' if tok else ''))
+        n += len(r.get('files', []))
+        tok = r.get('nextPageToken', '')
+        if not tok:
+            return n
+
+
+old_n, new_n = count(src['name']), count(vn)
+print('final:', f['status'], new_n, 'files (पहले', old_n, ')')
+assert new_n >= old_n, 'फ़ाइलें घटीं — release नहीं किया'
 r = req('POST', f'{API}/sites/{SITE}/releases?versionName={vn}', {'message': 'जोड़ा: ' + ', '.join(hashes)})
 print('release:', r['name'])
