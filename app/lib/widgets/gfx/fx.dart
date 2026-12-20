@@ -588,7 +588,7 @@ class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin
         builder: (context, _) => Container(
           width: widget.size,
           height: widget.size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color, boxShadow: [
+          decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color, boxShadow: [ // oval-ok: चमकता सूचक-बिंदु
             BoxShadow(color: widget.color.withValues(alpha: .35 + .35 * _c.value), blurRadius: 6 + 6 * _c.value, spreadRadius: 1),
           ]),
         ),

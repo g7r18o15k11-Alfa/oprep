@@ -486,10 +486,13 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------- शिकायत (सिर्फ़ बनाना)
     match /reports/{id} {
-      allow create: if signedIn() && data().keys().hasOnly(['reporter', 'kind', 'target', 'gid', 'mid', 'text', 'at'])
+      // 20 दिसं: रिपोर्ट के साथ कारण (why) और सबूत (img = ऐप का स्क्रीनशॉट, ≤ 60 KB) — पुराने ऐप बिना इनके भी चलते रहें
+      allow create: if signedIn() && data().keys().hasOnly(['reporter', 'kind', 'target', 'gid', 'mid', 'text', 'why', 'img', 'at'])
         && data().reporter == request.auth.uid && str(data().kind, 20) && str(data().target, 128)
         && (!('gid' in data()) || str(data().gid, 64)) && (!('mid' in data()) || str(data().mid, 64))
-        && (!('text' in data()) || str(data().text, 500)) && data().at == request.time;
+        && (!('text' in data()) || str(data().text, 500)) && (!('why' in data()) || str(data().why, 20))
+        && (!('img' in data()) || (data().img is bytes && data().img.size() > 0 && data().img.size() <= 61440))
+        && data().at == request.time;
       allow read, update, delete: if false;
     }
 

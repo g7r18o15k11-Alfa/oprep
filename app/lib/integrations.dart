@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart';
-import 'package:oprep_breakzone/oprep_breakzone.dart';
 import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 
 import 'engine/schedule.dart';
@@ -9,12 +8,11 @@ import 'screens/arcade.dart';
 import 'widgets/common.dart';
 import 'widgets/voice_button.dart';
 
-/// दूसरे agents के packages (oprep_physical, oprep_avatar, oprep_breakzone) से जुड़ाव।
+/// दूसरे agents के packages (oprep_physical, oprep_avatar) से जुड़ाव।
 /// सिक्के, समय और रिकॉर्ड मुख्य ऐप रखता है; package सिर्फ़ callback देते हैं।
 class Integrations {
   static const physicalReady = true;
   static const avatarReady = true;
-  static const breakzoneReady = true;
 
   /// OP आर्केड (oprep_arcade) — package तैयार होने पर true; तब तक hub में "जल्द" + खेलों की सूची
   static const arcadeReady = true;
@@ -25,9 +23,6 @@ class Integrations {
 
   static Widget physicalScreen(BuildContext context, {required String exam, required String lang, required String gender}) =>
       const PhysicalScreen();
-
-  static Widget breakZoneScreen(BuildContext context, {required String lang, required VoidCallback onExit}) =>
-      BreakZoneScreen(lang: lang, onBackToStudy: onExit);
 
   /// कार्टून योद्धा — सबके लिए एक ही; लेवल के साथ armour/gear
   static Widget avatar({required int level, required double size, Set<String> equipped = const {}, bool animate = true}) =>

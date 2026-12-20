@@ -18,6 +18,7 @@ import '../core/record_prefs.dart';
 import '../core/recorder.dart';
 import '../screens/friends.dart' show friendAvatar;
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 /// एक theme के रंग
 class RecStyle {
@@ -276,7 +277,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-                shape: BoxShape.circle, border: Border.all(color: st.accent, width: 3), boxShadow: [BoxShadow(color: st.accent.withValues(alpha: .55), blurRadius: 26)]),
+                shape: BoxShape.circle, border: Border.all(color: st.accent, width: 3), boxShadow: [BoxShadow(color: st.accent.withValues(alpha: .55), blurRadius: 26)]), // oval-ok: गोल अवतार (वीडियो-परिचय)
             child: friendAvatar(d.level, d.equipped, 140),
           ),
         ),
@@ -354,7 +355,7 @@ class _EnquiryPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         key: const ValueKey('ri_enquiry'),
         padding: EdgeInsets.symmetric(horizontal: big ? 16 : 10, vertical: big ? 8 : 4),
-        decoration: BoxDecoration(color: style.accent, borderRadius: BorderRadius.circular(999)),
+        decoration: ShapeDecoration(color: style.accent, shape: const SlantBorder(slant: 6)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.call_rounded, color: style.ink, size: big ? 22 : 15),
           const SizedBox(width: 6),
@@ -603,7 +604,7 @@ class _BarBtn extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: fill ?? const Color(0xFF1B1408),
-          shape: StadiumBorder(side: BorderSide(color: fill == null ? recInk : const Color(0xFF7A0E0E), width: 1.4)),
+          shape: SlantBorder(slant: 6, side: BorderSide(color: fill == null ? recInk : const Color(0xFF7A0E0E), width: 1.4)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -643,7 +644,7 @@ class RecTopBar extends StatelessWidget {
         child: Row(children: [
           Container(
             padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle), // oval-ok: REC-बिंदु
             child: RecDot(paused: rc.paused, size: 13),
           ),
           const SizedBox(width: 7),
@@ -681,13 +682,13 @@ class RecFloatingBar extends StatelessWidget {
         key: const ValueKey('rec_float'),
         type: MaterialType.transparency,
         child: Container(
-          decoration: const ShapeDecoration(gradient: recGold, shape: StadiumBorder(side: BorderSide(color: Color(0xFF7A5A12), width: 1.4))),
+          decoration: const ShapeDecoration(gradient: recGold, shape: SlantBorder(slant: 8, side: BorderSide(color: Color(0xFF7A5A12), width: 1.4))),
           padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.drag_indicator_rounded, color: recInk, size: 16),
             Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle), // oval-ok: REC-बिंदु
               child: RecDot(paused: rc.paused, size: 11),
             ),
             const SizedBox(width: 5),

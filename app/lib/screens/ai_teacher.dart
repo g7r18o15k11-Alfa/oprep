@@ -1123,7 +1123,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               height: 22,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                shape: BoxShape.circle, // oval-ok: सूची-क्रमांक का गोला (बटन नहीं)
                 border: Border.all(color: G.text, width: 1.3),
               ),
               child: Text(
@@ -1727,7 +1727,39 @@ class _TeacherRow extends StatelessWidget {
   }
 }
 
-/// स्लेट पर कलम से लिखी पंक्ति: बाएँ से दाएँ धीरे खुलती है, आगे-आगे सुनहरी नोक (शांत; कम-एनिमेशन में सीधे पूरी)
+/// बोर्ड की लिखावट (प्रोटोटाइप v3 जैसी): हिंदी/अक्षर Kalam, अंक/चिह्न Patrick Hand (Kalam में "15%" → "IS%" पढ़ा जाता था)
+const aitHandFont = 'Kalam', aitDigitFont = 'PatrickHand';
+const _aitDigitChars = '0123456789%×÷+−=-/.<>';
+
+/// पंक्ति को टुकड़ों में बाँटे: अंक/चिह्न → Patrick Hand, बाकी (देवनागरी, अक्षर, १२३) → Kalam। बीच की ख़ाली जगह
+/// पिछले टुकड़े में ही रहती है ताकि "36 + 18" एक ही लिखावट में रहे।
+List<TextSpan> aitPenSpans(String text, TextStyle base) {
+  final out = <TextSpan>[];
+  final buf = StringBuffer();
+  bool? digit;
+  void flush() {
+    if (buf.isEmpty) return;
+    out.add(TextSpan(text: buf.toString(), style: base.copyWith(fontFamily: digit == true ? aitDigitFont : aitHandFont)));
+    buf.clear();
+  }
+
+  for (final r in text.runes) {
+    final ch = String.fromCharCode(r);
+    if (ch.trim().isEmpty) {
+      buf.write(ch);
+      continue;
+    }
+    final d = _aitDigitChars.contains(ch);
+    if (digit != null && d != digit) flush();
+    digit = d;
+    buf.write(ch);
+  }
+  flush();
+  return out;
+}
+
+/// स्लेट पर कलम से लिखी पंक्ति — हस्तलिपि (Kalam + Patrick Hand) में, बाएँ से दाएँ धीरे खुलती, आगे-आगे सुनहरी नोक।
+/// कम-एनिमेशन/lite में सिर्फ़ खुलना बंद: लिखावट वही हस्तलिपि रहती है (सादा Mukta नहीं)।
 class PenLine extends StatefulWidget {
   const PenLine(this.text, {super.key, required this.color, this.size = 20, this.animate = true});
   final String text;
@@ -1761,16 +1793,19 @@ class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final txt = Text(
-      widget.text,
-      style: TextStyle(
-        fontFamily: 'Mukta',
-        fontFamilyFallback: const ['SpaceGrotesk'],
-        fontWeight: FontWeight.w600,
-        fontSize: widget.size,
-        color: widget.color,
-        height: 1.35,
-      ),
+    // हस्तलिपि थोड़ी छोटी दिखती है → 8% बड़ा; अनजाना glyph हो तो Mukta पर गिरे
+    final base = TextStyle(
+      fontFamily: aitHandFont,
+      fontFamilyFallback: const ['Mukta', 'SpaceGrotesk'],
+      fontWeight: FontWeight.w400,
+      fontSize: widget.size * 1.08,
+      color: widget.color,
+      height: 1.3,
+    );
+    final txt = Text.rich(
+      TextSpan(children: aitPenSpans(widget.text, base)),
+      key: const ValueKey('ait_pen'),
+      semanticsLabel: widget.text,
     );
     final c = _c;
     if (c == null) return txt;

@@ -201,52 +201,11 @@ class MdBlockView extends StatelessWidget {
           ]),
         );
       case MdTable():
-        // समीक्षा 09: 2–3 खानों वाली तालिका पन्ने की चौड़ाई में ही (पाठ मुड़े, कुछ कटे नहीं);
-        // खिसकाना केवल 4+ खानों पर, और तब "खिसकाकर देखें" संकेत हर टुकड़े पर
-        final cols = _cols(b);
-        final wide = cols >= 4;
-        final table = Table(
-          defaultColumnWidth: wide ? const IntrinsicColumnWidth() : const IntrinsicColumnWidth(flex: 1),
-          border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(10)),
-          children: [
-            for (var r = 0; r < b.rows.length; r++)
-              TableRow(
-                decoration: BoxDecoration(color: r == 0 ? C.tint(C.notes, .2) : (r.isEven ? C.card : C.card2)),
-                children: [
-                  for (var c = 0; c < cols; c++)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: wide ? 240 : double.infinity),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: wide ? 10 : 8, vertical: 8),
-                        child: _rich(c < b.rows[r].length ? b.rows[r][c] : '',
-                            TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Color(0xFF9CC3FF) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
-                      ),
-                    ),
-                ],
-              ),
-          ],
-        );
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (wide && tableHint != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(children: [
-                  const Icon(Icons.swipe_rounded, size: 15, color: C.muted),
-                  const SizedBox(width: 4),
-                  Flexible(child: Text(tableHint!, style: const TextStyle(fontSize: 12.5, color: C.muted))),
-                ]),
-              ),
-            if (wide)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40), child: table),
-              )
-            else
-              table,
-          ]),
-        );
+        // दौर 2 (निदेशक, 19 दिसं रात): तालिका ज़बरदस्ती सिकोड़कर पन्ने की चौड़ाई में नहीं — हर खाना अपने स्वाभाविक नाप
+        // (बहुत लंबा पाठ हो तो खाना ~220 पर मुड़ता है), और पन्ने से चौड़ी हो तो आड़ी खिसकती है। पुराना "2–3 खाने = चौड़ाई में
+        // मोड़ो, 4+ = खिसकाओ" नियम रद्द। पन्ने से छोटी तालिका पूरी चौड़ाई में फैलती है।
+        // संकेत ऊँचाई नहीं बदलता (पन्नों का नाप पक्का रहे): दाएँ किनारे पर धुँधली परत + "← खिसकाएँ" चिह्न, तभी जब और है।
+        return Padding(padding: const EdgeInsets.only(bottom: 12), child: WideTable(rows: b.rows, hint: tableHint));
       case MdRule():
         return const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider());
     }
@@ -289,7 +248,131 @@ class MdBlockView extends StatelessWidget {
     );
   }
 
-  int _cols(MdTable t) => t.rows.fold(0, (a, r) => r.length > a ? r.length : a);
+}
+
+/// नोट्स की तालिका: स्वाभाविक नाप + आड़ा खिसकना ([MdBlockView] से)। पहली पंक्ति = शीर्ष।
+class WideTable extends StatefulWidget {
+  const WideTable({super.key, required this.rows, this.hint});
+  final List<List<String>> rows;
+
+  /// "← खिसकाकर देखें" — तालिका पन्ने से चौड़ी हो तभी दिखता है
+  final String? hint;
+
+  /// एक खाने की अधिकतम चौड़ाई (इससे लंबा पाठ खाने के अंदर मुड़ता है)
+  static const cellMax = 220.0;
+
+  @override
+  State<WideTable> createState() => _WideTableState();
+}
+
+class _WideTableState extends State<WideTable> {
+  final _sc = ScrollController();
+  bool _left = false, _right = false;
+
+  @override
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
+
+  bool _onMetrics(ScrollMetrics m) {
+    final l = m.pixels > 1, r = m.pixels < m.maxScrollExtent - 1;
+    if (l != _left || r != _right) {
+      // नाप के बीच setState नहीं — अगले फ़्रेम में
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _left = l;
+            _right = r;
+          });
+        }
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = widget.rows;
+    final cols = rows.fold(0, (a, r) => r.length > a ? r.length : a);
+    return LayoutBuilder(builder: (context, c) {
+      final table = Table(
+        defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
+        border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(10)),
+        children: [
+          for (var r = 0; r < rows.length; r++)
+            TableRow(
+              decoration: BoxDecoration(color: r == 0 ? C.tint(C.notes, .2) : (r.isEven ? C.card : C.card2)),
+              children: [
+                for (var k = 0; k < cols; k++)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: WideTable.cellMax),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                      child: Text.rich(
+                        TextSpan(
+                          children: inlineSpans(
+                              k < rows[r].length ? rows[r][k] : '',
+                              TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Color(0xFF9CC3FF) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
+                          style: TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Color(0xFF9CC3FF) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      );
+      final scroller = NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _onMetrics(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => n.metrics.axis == Axis.horizontal ? _onMetrics(n.metrics) : false,
+          child: SingleChildScrollView(
+            key: const ValueKey('md_table_scroll'),
+            controller: _sc,
+            scrollDirection: Axis.horizontal,
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(constraints: BoxConstraints(minWidth: c.maxWidth), child: table),
+          ),
+        ),
+      );
+      if (!_left && !_right) return scroller;
+      Widget fade(bool right) => IgnorePointer(
+            child: Container(
+              width: 28,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: right ? Alignment.centerRight : Alignment.centerLeft,
+                  end: right ? Alignment.centerLeft : Alignment.centerRight,
+                  colors: [Colors.black.withValues(alpha: .55), Colors.transparent],
+                ),
+              ),
+            ),
+          );
+      return Stack(children: [
+        scroller,
+        if (_left) Positioned(left: 0, top: 0, bottom: 0, child: fade(false)),
+        if (_right) Positioned(right: 0, top: 0, bottom: 0, child: fade(true)),
+        if (_right && widget.hint != null)
+          Positioned(
+            right: 4,
+            bottom: 4,
+            child: IgnorePointer(
+              child: Container(
+                key: const ValueKey('md_table_hint'),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0xE61A2140), borderRadius: BorderRadius.circular(6), border: Border.all(color: C.notes.withValues(alpha: .6))),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.swipe_left_rounded, size: 13, color: C.notes),
+                  const SizedBox(width: 3),
+                  Text(widget.hint!, style: const TextStyle(fontSize: 11.5, color: C.text, fontWeight: FontWeight.w700, height: 1.1)),
+                ]),
+              ),
+            ),
+          ),
+      ]);
+    });
+  }
 }
 
 /// लंबा अनुच्छेद पन्ने की सीमा पर शब्दों में टूटे (किताब की तरह): पन्ने के आख़िर में बची जगह ख़ाली न रहे।

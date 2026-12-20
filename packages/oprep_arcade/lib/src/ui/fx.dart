@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../drill/engine.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 import 'theme.dart';
 
 /// One particle burst ("धमाका") or a floating score pop.
@@ -171,9 +172,13 @@ class PressButton extends StatefulWidget {
     this.onLongPress,
     this.semanticsLabel,
     this.onTapDownAt,
+    this.slant = 0,
   });
   final Widget child;
   final VoidCallback? onDown;
+
+  /// दौर 2 (निदेशक, 20 दिसं): > 0 = आयताकार, बग़ली किनारे तिरछे कटे ([SlantBorder]) — गिरते MCQ-विकल्प अंडाकार नहीं
+  final double slant;
 
   /// Like [onDown], with the global press position (for particle bursts).
   final ValueChanged<Offset>? onTapDownAt;
@@ -218,15 +223,24 @@ class _PressButtonState extends State<PressButton> {
           duration: FeelTimings.press,
           curve: Curves.easeOut,
           margin: EdgeInsets.only(top: _down ? d : 0, bottom: _down ? 0 : d),
-          decoration: BoxDecoration(
-            color: widget.color,
-            borderRadius: BorderRadius.circular(widget.radius),
-            border: Border.all(color: widget.border ?? Color.lerp(widget.color, Colors.white, 0.18)!, width: 1.5),
-            boxShadow: [
-              BoxShadow(color: edge, offset: Offset(0, _down ? 0 : d)),
-              if (widget.glow != null) BoxShadow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
-            ],
-          ),
+          decoration: widget.slant > 0
+              ? ShapeDecoration(
+                  color: widget.color,
+                  shape: SlantBorder(slant: widget.slant, side: BorderSide(color: widget.border ?? Color.lerp(widget.color, Colors.white, 0.18)!, width: 1.5)),
+                  shadows: [
+                    BoxShadow(color: edge, offset: Offset(0, _down ? 0 : d)),
+                    if (widget.glow != null) BoxShadow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
+                  ],
+                )
+              : BoxDecoration(
+                  color: widget.color,
+                  borderRadius: BorderRadius.circular(widget.radius),
+                  border: Border.all(color: widget.border ?? Color.lerp(widget.color, Colors.white, 0.18)!, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(color: edge, offset: Offset(0, _down ? 0 : d)),
+                    if (widget.glow != null) BoxShadow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
+                  ],
+                ),
           padding: widget.padding,
           child: widget.child,
         ),

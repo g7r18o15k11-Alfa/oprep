@@ -295,6 +295,20 @@ void main() {
       expect(find.byKey(const ValueKey('google_login')), findsNothing);
     });
 
+    testWidgets('sign-in विफल: त्रुटि + "फिर कोशिश करें" बटन, कोई गतिरोध नहीं', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final st = await tester.runAsync(() => AppState.create(repo: ContentRepo(const AssetContentSource()), cloud: CloudService(store: MemoryDocStore(), auth: MemoryAuth(), requireLogin: true)));
+      st!.answerAdult(true);
+      st.profile.dob = '${st.now.year - 11}-01-01'; // 13 से कम → signIn त्रुटि लौटाता है
+      await tester.pumpWidget(AppScope(notifier: st, child: MaterialApp(theme: buildTheme(), home: const LoginGate())));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('google_login')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const ValueKey('lg_err')), findsOneWidget);
+      expect(find.text(st.s.t('lg_retry')), findsOneWidget);
+      expect(find.byKey(const ValueKey('google_login')), findsOneWidget);
+    });
+
     testWidgets('Firebase शुरू न हो तो भी कोई रास्ता नहीं: संदेश', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final st = await tester.runAsync(() => AppState.create(repo: ContentRepo(const AssetContentSource()), cloud: CloudService(requireLogin: true)));

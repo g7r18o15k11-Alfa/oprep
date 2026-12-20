@@ -316,7 +316,7 @@ class GoldCoin extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
+          shape: BoxShape.circle, // oval-ok: सिक्का
           gradient: const RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFFFFF6C2), G.gold2, Color(0xFFA35A00)], stops: [0, .45, 1]),
           boxShadow: [BoxShadow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
         ),
@@ -433,7 +433,7 @@ class MenuGlowButton extends StatelessWidget {
             child: Stack(clipBehavior: Clip.none, children: [
               b,
               if (badge)
-                Positioned(right: -2, top: -3, child: Container(width: 9, height: 9, decoration: BoxDecoration(color: G.red, shape: BoxShape.circle, border: Border.all(color: G.bg, width: 1.5)))),
+                Positioned(right: -2, top: -3, child: Container(width: 9, height: 9, decoration: BoxDecoration(color: G.red, shape: BoxShape.circle, border: Border.all(color: G.bg, width: 1.5)))), // oval-ok: सूचना-बिंदु
             ]),
           ),
         ),

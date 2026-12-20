@@ -122,8 +122,10 @@ class DrillRules {
       : 'ff.praise1';
 
   /// Picks the skin for one item: readable first, fun second.
-  static DrillSkin skinFor(DrillItem item, DrillSkin preferred, {bool matchBoard = true}) {
+  static DrillSkin skinFor(DrillItem item, DrillSkin preferred, {bool matchBoard = true, bool rainOnly = false}) {
     if (item.order != null) return DrillSkin.builder;
+    // MCQ-अभ्यास (rainOnly): विकल्प वाला हर प्रश्न रेन में — प्रश्न नीचे, विकल्प ऊपर से (लंबे विकल्प पूरी चौड़ाई में)
+    if (rainOnly && item.options.length >= 2) return DrillSkin.rain;
     if (matchBoard && (item.match?.playable ?? false)) return DrillSkin.match;
     final heavy = heavyTypes.contains(item.qtype) || item.match != null || item.longestOption > fallMaxChars || item.prompt.length > 220;
     if (heavy) return DrillSkin.arena;

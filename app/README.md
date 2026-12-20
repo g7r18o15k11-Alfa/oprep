@@ -51,7 +51,7 @@ Tests: `flutter test` here and in each of `../packages/*`; Firestore rules: `cd 
 - `lib/engine/` progress (mastery, spaced repetition 1/3/7 days, पक्का after 2 correct), paper (scoring with negative
   marking, blueprint composition), builder (daily quiz/paper/one-liners using weak topics + mistakes), mission,
   schedule (Sunday mock till 23:00, Monday PET, Monday 18:00 leaderboard), eligibility (info.json rules).
-- `lib/integrations.dart` — `oprep_physical`, `oprep_avatar`, `oprep_breakzone` packages.
+- `lib/integrations.dart` — `oprep_physical`, `oprep_avatar` packages.
 
 ## Android permissions (each one and why)
 | Permission | Why | Feature |

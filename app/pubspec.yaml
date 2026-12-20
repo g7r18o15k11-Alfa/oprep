@@ -1,7 +1,7 @@
 name: oprep
 description: "OPrep — exam preparation app by ALFA Academy."
 publish_to: 'none'
-version: 0.5.1+20
+version: 0.5.2+21
 
 environment:
   sdk: ^3.14.0
@@ -21,8 +21,6 @@ dependencies:
     path: ../packages/oprep_avatar
   oprep_arcade:
     path: ../packages/oprep_arcade
-  oprep_breakzone:
-    path: ../packages/oprep_breakzone
   oprep_style:
     path: ../packages/oprep_style
   firebase_core: ^5.2.0
@@ -206,3 +204,10 @@ flutter:
     - family: TiroDevanagariHindi
       fonts:
         - asset: assets/fonts/TiroDevanagariHindi-Regular.ttf
+    # AI टीचर के बोर्ड की लिखावट (OFL, google/fonts; subset: देवनागरी + Latin) — हिंदी Kalam, अंक/चिह्न Patrick Hand
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/Kalam-Regular.ttf
+    - family: PatrickHand
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf

@@ -30,7 +30,7 @@ const tours = <String, List<TourStep>>{
     TourStep('t7_tour_study_2', target: 'study_actions'),
   ],
   'room': [
-    TourStep('t7_tour_room_1', target: 'room_step1'),
+    TourStep('rmL_tour_1', target: 'room_step1'),
     TourStep('t7_tour_room_2', target: 'room_start'),
   ],
 };

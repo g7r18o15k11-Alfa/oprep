@@ -12,6 +12,7 @@ import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/tts.dart';
 import 'package:oprep/screens/ai_teacher.dart';
 import 'package:oprep/screens/ai_teacher_recharge.dart';
+import 'package:oprep/widgets/gfx/fx.dart' show GfxScope;
 
 import 'screens_test.dart' show seeded, app, teardown, loadImages;
 import 'support/test_fonts.dart';
@@ -27,6 +28,7 @@ Future<void> _fonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/user/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
   await loadEmojiFonts();
+  await loadHandFonts();
 }
 
 const base = 'https://relay.example/ait/v1';
@@ -126,12 +128,13 @@ Map<String, Object?> answerEn() => {
   'quota': q(4),
 };
 
-void _phone(WidgetTester t, double w, {double h = 640, double kb = 0}) {
+void _phone(WidgetTester t, double w, {double h = 640, double kb = 0, bool still = true}) {
   addTearDown(t.view.reset);
   t.view.physicalSize = Size(w * 3, h * 3);
   t.view.devicePixelRatio = 3.0;
   t.view.viewInsets = FakeViewPadding(bottom: kb * 3);
-  t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  t.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: still);
+  if (!still) addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
 Future<void> _pump(WidgetTester t, [int n = 8]) async {
@@ -150,8 +153,10 @@ Future<(AppState, FakeRelay)> _open(
   Map<String, Object>? prefs,
   double w = 360,
   double kb = 0,
+  bool still = true,
+  bool lite = false,
 }) async {
-  _phone(t, w, kb: kb);
+  _phone(t, w, kb: kb, still: still);
   final st = await seeded(t, lang: lang, onboarded: false);
   final r = relay ?? FakeRelay();
   await t.runAsync(() async {
@@ -162,7 +167,8 @@ Future<(AppState, FakeRelay)> _open(
       if (v is bool) await st.store.prefs.setBool(e.key, v);
     }
   });
-  await t.pumpWidget(app(st, AiTeacherScreen(http: r.call, appId: 'ABCD2345')));
+  final Widget screen = AiTeacherScreen(http: r.call, appId: 'ABCD2345');
+  await t.pumpWidget(app(st, lite ? GfxScope(liteMode: true, child: screen) : screen));
   await _pump(t);
   return (st, r);
 }
@@ -765,6 +771,90 @@ void main() {
             await teardown(t);
           });
         }
+      }
+    }
+  });
+
+  group('पेन-लिखावट: हस्तलिपि (Kalam + Patrick Hand), lite/कम-एनिमेशन में भी', () {
+    List<(String, String?)> fams(WidgetTester t) {
+      final rt = t.widget<RichText>(find.descendant(of: find.byKey(const ValueKey('ait_pen')), matching: find.byType(RichText)).first);
+      final out = <(String, String?)>[];
+      rt.text.visitChildren((sp) {
+        if (sp is TextSpan && sp.text != null) out.add((sp.text!, sp.style?.fontFamily));
+        return true;
+      });
+      return out;
+    }
+
+    test('टुकड़े: अंक/चिह्न → PatrickHand, हिंदी/अक्षर/देवनागरी अंक → Kalam', () {
+      const base = TextStyle(fontSize: 20);
+      final sp = aitPenSpans('360 का 10% = 36 ÷ 2 − 1 × 3', base);
+      expect([for (final x in sp) (x.text, x.style!.fontFamily)], [
+        ('360 ', 'PatrickHand'),
+        ('का ', 'Kalam'),
+        ('10% = 36 ÷ 2 − 1 × 3', 'PatrickHand'),
+      ]);
+      expect(aitPenSpans('उत्तर १२३', base).single.style!.fontFamily, 'Kalam');
+      expect(aitPenSpans('Answer = 54', base).map((x) => x.style!.fontFamily).toList(), ['Kalam', 'PatrickHand']);
+      expect(aitPenSpans('', base), isEmpty);
+    });
+
+    test('फ़ॉन्ट-फ़ाइलें ऐप में दर्ज (OFL लाइसेंस साथ)', () {
+      final pub = File('pubspec.yaml').readAsStringSync();
+      for (final f in ['Kalam-Regular.ttf', 'PatrickHand-Regular.ttf']) {
+        expect(File('assets/fonts/$f').existsSync(), isTrue, reason: f);
+        expect(pub, contains('assets/fonts/$f'));
+      }
+      expect(pub, contains('family: Kalam'));
+      expect(pub, contains('family: PatrickHand'));
+      expect(File('assets/fonts/OFL-Kalam.txt').existsSync(), isTrue);
+      expect(File('assets/fonts/OFL-PatrickHand.txt').existsSync(), isTrue);
+    });
+
+    for (final mode in ['lite', 'कम-एनिमेशन']) {
+      testWidgets('$mode: पर्दा नहीं खुलता, पर लिखावट वही हस्तलिपि (सादा Mukta Text नहीं)', (t) async {
+        Widget pen = const PenLine('15% = 36 + 18 = 54 उत्तर', color: Colors.white);
+        pen = mode == 'lite' ? GfxScope(liteMode: true, child: pen) : MediaQuery(data: const MediaQueryData(disableAnimations: true), child: pen);
+        await t.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Center(child: pen)));
+        expect(find.byType(ClipRect), findsNothing, reason: 'स्थिर: पर्दा नहीं');
+        final f = fams(t);
+        expect(f.map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
+        expect(f.any((e) => e.$2 == 'Mukta'), isFalse);
+        expect(find.text('15% = 36 + 18 = 54 उत्तर'), findsOneWidget);
+      });
+    }
+
+    testWidgets('सामान्य: बाएँ से दाएँ खुलता है (ClipRect) और पूरा होने पर भी हस्तलिपि', (t) async {
+      // पिछले tests का "कम एनिमेशन" (AnimationController को लगभग शून्य कर देता है) यहाँ न रहे
+      t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await t.pumpWidget(const Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(data: MediaQueryData(), child: Center(child: PenLine('360 का 10% = 36', color: Colors.white))),
+      ));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.byType(ClipRect), findsOneWidget);
+      expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
+      await t.pump(const Duration(seconds: 2));
+      expect(find.byType(ClipRect), findsNothing);
+      expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
+    });
+
+    for (final (w, lang) in [(360.0, 'hi'), (320.0, 'hi'), (360.0, 'en'), (320.0, 'en')]) {
+      for (final lite in [false, true]) {
+        testWidgets('बोर्ड ${w.toInt()} $lang ${lite ? 'lite' : 'सामान्य'}', (t) async {
+          final r = FakeRelay()..asks.add((200, lang == 'en' ? answerEn() : answer(hints: false)));
+          await _open(t, relay: r, w: w, lang: lang, still: lite, lite: lite);
+          await _ask(t, lang == 'en' ? '15% of 360?' : '360 का 15% कितना?');
+          for (var i = 0; i < 80; i++) {
+            await t.pump(const Duration(milliseconds: 100));
+          }
+          expect(t.takeException(), isNull);
+          expect(find.byKey(const ValueKey('ait_pen')), findsWidgets);
+          expect(find.byType(ClipRect).evaluate().where((e) => e.findAncestorWidgetOfExactType<PenLine>() != null), isEmpty, reason: 'लिखावट पूरी');
+          await _shot(t, '20_बोर्ड_${lite ? 'lite' : 'सामान्य'}_${lang}_${w.toInt()}');
+          await teardown(t);
+        });
       }
     }
   });

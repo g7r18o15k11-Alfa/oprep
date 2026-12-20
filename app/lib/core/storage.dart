@@ -35,6 +35,8 @@ class Store {
     'oprep_arcade_v1', 'oprep_essentials_v1', mtimeKey, 'oprep_cloud_v1', 'oprep_loot_v1', 'oprep_qa_v1',
     // आवाज़ से मार्गदर्शन (चालू/बंद, सुनी गई स्क्रीनें) — "सारा डेटा मिटाएँ" पर नए जैसा
     'oprep_voice_v1',
+    // मॉक टेस्ट (प्रश्न-पत्र जनरेटर): कौन-से पेपर नंबर खुले और उनके प्रश्न-ID
+    'oprep_papergen_v1',
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)

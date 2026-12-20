@@ -20,6 +20,7 @@ import '../widgets/question_body.dart';
 import '../widgets/study_zone.dart';
 import 'game_practice.dart';
 import 'launchers.dart';
+import 'mcq_setup.dart' show McqSetup;
 import 'notes.dart';
 import 'oneliners.dart';
 import 'shell.dart' show HomeShell;
@@ -48,7 +49,15 @@ class TestSpec {
     this.subtitle,
     this.level,
     this.pageTitle,
+    this.setup,
+    this.mixCount,
   });
+
+  /// दौर 2 (निदेशक, 20 दिसं): साझा MCQ-सेटअप का चुनाव (शुरू-पन्ने के विषय/टॉपिक बटन इसी से); null = पुराने रास्ते
+  final McqSetup? setup;
+
+  /// साझा सेटअप: [questions] के पहले इतने = "सब मिक्स"; बाकी हर प्रकार के बचे प्रश्न (null = सब मिक्स)
+  final int? mixCount;
 
   /// MCQ-खिड़की का शीर्षक = जिस मेनू-पंक्ति से खुली उसका नाम (समीक्षा 08); null = "MCQ टेस्ट"
   final String? pageTitle;
@@ -68,14 +77,14 @@ class TestSpec {
   TestSpec withCount(int? n) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle,
+        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
   TestSpec withStart({String? subtitle, int? level, String? pageTitle}) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
         track: track, attemptId: attemptId, notice: notice, count: count, minCount: minCount, subtitle: subtitle ?? this.subtitle, level: level ?? this.level,
-        pageTitle: pageTitle ?? this.pageTitle,
+        pageTitle: pageTitle ?? this.pageTitle, setup: setup, mixCount: mixCount,
       );
 
   /// शुरू होते ही छोटा संदेश (जैसे "कठिन कथन-आधारित कम हैं — मध्यम भी जोड़े")
@@ -88,7 +97,7 @@ class TestSpec {
   TestSpec displayed(List<Question> qs, String id) => TestSpec(
         kind: kind, exam: exam, title: title, questions: qs, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle,
+        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
   /// false = प्रश्न सामग्री-पैक के बाहर (जैसे करंट अफ़ेयर्स feed) — ग़लती-डायरी/महारत में नहीं
@@ -371,8 +380,8 @@ class TestScreenState extends State<TestScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Wrap(spacing: 8, children: [
-        if (fifty > 0) ActionChip(avatar: const Icon(Icons.filter_2_rounded, size: 16, color: C.mcq), label: Text('50-50 ×$fifty'), onPressed: () => remove(2, 'pu_fifty_fifty')),
-        if (hint > 0) ActionChip(avatar: const Icon(Icons.lightbulb_rounded, size: 16, color: C.gold), label: Text('${st.s.t('hint')} ×$hint'), onPressed: () => remove(1, 'pu_hint')),
+        if (fifty > 0) ActionChip(avatar: const Icon(Icons.filter_2_rounded, size: 16, color: C.mcq), label: Text('50-50 ×$fifty'), onPressed: () => remove(2, 'pu_fifty_fifty')), // oval-ok: chip का आकार थीम (chipTheme) से तिरछा
+        if (hint > 0) ActionChip(avatar: const Icon(Icons.lightbulb_rounded, size: 16, color: C.gold), label: Text('${st.s.t('hint')} ×$hint'), onPressed: () => remove(1, 'pu_hint')), // oval-ok: chip का आकार थीम (chipTheme) से तिरछा
       ]),
     );
   }
@@ -863,14 +872,14 @@ class DiffDots extends StatelessWidget {
       label: s.t('df_$df'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(999)),
+        decoration: const ShapeDecoration(color: C.card2, shape: SlantBorder(slant: 6)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 1; i <= 3; i++)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               width: 7,
               height: 7,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: i <= df ? c : C.line),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: i <= df ? c : C.line), // oval-ok: कठिनाई-बिंदु
             ),
           const SizedBox(width: 5),
           Text(s.t('df_$df'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c)),
@@ -901,7 +910,7 @@ class _FactsListState extends State<FactsList> {
         Padding(
           padding: const EdgeInsets.only(bottom: 5),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(margin: const EdgeInsets.only(top: 8, right: 8), width: 6, height: 6, decoration: const BoxDecoration(color: C.ol, shape: BoxShape.circle)),
+            Container(margin: const EdgeInsets.only(top: 8, right: 8), width: 6, height: 6, decoration: const BoxDecoration(color: C.ol, shape: BoxShape.circle)), // oval-ok: सूचक-बिंदु
             Expanded(child: _factText(f)),
           ]),
         ),
@@ -1024,16 +1033,16 @@ class _OptionRowState extends State<OptionRow> {
     final pressed = _down && w.onTap != null;
     final mark = switch (w.state) {
       OptState.correct => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.easy), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)),
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.easy), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.wrong => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.hard), child: const Icon(Icons.close_rounded, size: 18, color: C.bg)),
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.hard), child: const Icon(Icons.close_rounded, size: 18, color: C.bg)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.selected => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.mcq), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)),
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.mcq), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.idle => Container(
           width: 26,
           height: 26,
           alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.faint, width: 1.6)),
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.faint, width: 1.6)), // oval-ok: radio-गोला
           // कूट-विकल्प में अक्षर नहीं (सूची-I के A–D से टकराव — REPORT E1)
           child: code == null ? Text(w.letter, style: numStyle(13, color: C.muted)) : null,
         ),

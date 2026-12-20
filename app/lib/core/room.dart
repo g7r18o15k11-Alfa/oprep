@@ -41,7 +41,6 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
   static const _key = 'oprep_room_v2';
   static const greenAway = Duration(minutes: 2);
   static const redAway = Duration(minutes: 5);
-  static const breakEvery = Duration(hours: 1);
 
   int? startMs;
   int goalSec = 0;
@@ -51,7 +50,6 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
   int totalAwaySec = 0;
   RoomStatus status = RoomStatus.green;
   bool endedRed = false;
-  int? lastBreakMs; // ब्रेक ज़ोन: 1 घंटे में 1 बार
   int sessionsDone = 0;
 
   /// इस टाइमर में खोले टॉपिक ('exam|topic'), और पिछला सार (popup/कार्ड)
@@ -114,7 +112,6 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     totalAwaySec = (j['ta'] as num?)?.toInt() ?? 0;
     status = RoomStatus.values[(j['st'] as num?)?.toInt() ?? 0];
     endedRed = j['red'] == true;
-    lastBreakMs = (j['brk'] as num?)?.toInt();
     sessionsDone = (j['done'] as num?)?.toInt() ?? 0;
     topics = [for (final x in (j['tp'] as List? ?? const [])) '$x'];
     lastSummary = RoomSummary.fromJson(j['sum']);
@@ -129,7 +126,7 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
 
   void _save() => _store.write(_key, {
         'start': startMs, 'goal': goalSec, 's0': startStudySec, 'away': awayStartMs, 'la': lastAwaySec, 'ta': totalAwaySec,
-        'st': status.index, 'red': endedRed, 'brk': lastBreakMs, 'done': sessionsDone,
+        'st': status.index, 'red': endedRed, 'done': sessionsDone,
         'tp': topics, if (lastSummary != null) 'sum': lastSummary!.toJson(), if (surpriseDay != null) 'sx': surpriseDay,
         if (pausedAtStudy != null) 'pz': pausedAtStudy,
         if (pausedAtMs != null) 'pms': pausedAtMs,
@@ -154,19 +151,6 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     pausedAtStudy = null;
     if (pausedAtMs != null) pausedTotalMs += _clock.now().millisecondsSinceEpoch - pausedAtMs!;
     pausedAtMs = null;
-    _save();
-    notifyListeners();
-  }
-
-  /// v0.3.8: घड़ी शून्य से — इस सत्र का सार/मिशन नहीं (मिली पढ़ाई और सिक्के वैसे ही रहते हैं)
-  void resetClock() {
-    startMs = null;
-    pausedAtStudy = null;
-    _clearClock();
-    awayStartMs = null;
-    status = RoomStatus.green;
-    endedRed = false;
-    topics = [];
     _save();
     notifyListeners();
   }
@@ -273,21 +257,6 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  // ---- ब्रेक ज़ोन ताला (1 घंटे में 1 बार)
-  Duration? breakLockLeft() {
-    if (lastBreakMs == null) return null;
-    final left = Duration(milliseconds: lastBreakMs! + breakEvery.inMilliseconds - _clock.now().millisecondsSinceEpoch);
-    return left.isNegative || left == Duration.zero ? null : left;
-  }
-
-  bool openBreak() {
-    if (breakLockLeft() != null) return false;
-    lastBreakMs = _clock.now().millisecondsSinceEpoch;
-    _save();
-    notifyListeners();
-    return true;
-  }
-
   void reset() {
     startMs = null;
     goalSec = 0;
@@ -296,7 +265,6 @@ class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
     totalAwaySec = 0;
     status = RoomStatus.green;
     endedRed = false;
-    lastBreakMs = null;
     sessionsDone = 0;
     topics = [];
     lastSummary = null;

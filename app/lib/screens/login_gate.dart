@@ -187,14 +187,14 @@ class _LoginView extends StatelessWidget {
       const SizedBox(height: 12),
       PrimaryButton(
         key: const ValueKey('google_login'),
-        label: s.t('lg_btn'),
+        label: s.t(err != null && err != 'cl_offline' ? 'lg_retry' : 'lg_btn'),
         icon: Icons.login_rounded,
         onPressed: busy ? null : onLogin,
       ),
       if (err != null) ...[
         const SizedBox(height: 10),
-        Text(s.t(err == 'cl_offline' ? 'lg_need_net' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4)),
-        if (err != 'cl_offline') Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t('lg_need_net'), textAlign: TextAlign.center, style: tiny)),
+        Text(s.t(err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4)),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(err == 'cl_offline' ? 'lg_need_net' : 'lg_fail_hint'), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny)),
       ],
     ]);
   }

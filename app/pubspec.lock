@@ -771,13 +771,6 @@ packages:
       relative: true
     source: path
     version: "0.2.0"
-  oprep_breakzone:
-    dependency: "direct main"
-    description:
-      path: "../packages/oprep_breakzone"
-      relative: true
-    source: path
-    version: "0.2.0"
   oprep_physical:
     dependency: "direct main"
     description:

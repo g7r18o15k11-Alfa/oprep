@@ -1,22 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
-import '../widgets/common.dart';
+import '../core/app_state.dart' show AppState;
 import '../engine/paper_access.dart';
+import '../engine/papergen/pg_service.dart';
 import '../core/recorder.dart';
+import '../widgets/common.dart';
 import 'arcade.dart' show ArcadeHostRules;
 import 'launchers.dart';
 import 'test_runner.dart';
 
-/// पूरे पेपर: PRAHAR मॉक + PYQ (परीक्षा-मोड: उलटी गिनती, अपने-आप जमा, negative marking)
-class PapersScreen extends StatelessWidget {
+/// पूरे पेपर — सिर्फ़ दो विकल्प (निदेशक, 20 दिसं):
+///  1. "प्रहार <परीक्षा> मॉक टेस्ट" ▾ — पेपर 1, 2, 3… (असीमित, प्रश्न-पत्र जनरेटर से, ज़रूरत पर बनते हैं)
+///  2. "पिछले वर्षों के पेपर (PYQ)" ▾ — असली पुराने पेपर
+/// चुनने के बाद की विंडो (नियम-शीट → परीक्षा-मोड → नतीजा) पहले जैसी। रिकॉर्ड TestRecord में (ref `pg:<परीक्षा>:<N>`); PDF नहीं।
+class PapersScreen extends StatefulWidget {
   const PapersScreen({super.key, required this.exam});
   final String exam;
+
+  @override
+  State<PapersScreen> createState() => _PapersScreenState();
+}
+
+class _PapersScreenState extends State<PapersScreen> {
+  bool _mockOpen = false, _pyqOpen = false;
+  int _extra = 0;
 
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    final exam = widget.exam;
     return Scaffold(
       appBar: AppBar(title: Text(s.t('full_papers'))),
       body: FutureBuilder<List<MockMeta>>(
@@ -26,19 +40,195 @@ class PapersScreen extends StatelessWidget {
           final all = snap.data!;
           final prahar = all.where((m) => !m.isPyq).toList();
           final pyq = all.where((m) => m.isPyq).toList();
+          final series = pgSeriesFor(exam);
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-            InfoBox(child: Text(s.t('papers_help'), style: small)),
-            if (prahar.isNotEmpty) ...[
-              SectionTitle(s.t('prahar_mocks'), trailing: Text('${prahar.length}', style: numStyle(14, color: C.muted))),
-              for (final (i, m) in prahar.indexed) ...[_PaperTile(exam: exam, m: m, indexInType: i), const SizedBox(height: 8)],
-            ],
-            if (pyq.isNotEmpty) ...[
-              SectionTitle(s.t('pyq_papers'), trailing: Text('${pyq.length}', style: numStyle(14, color: C.muted))),
-              for (final (i, m) in pyq.indexed) ...[_PaperTile(exam: exam, m: m, indexInType: i), const SizedBox(height: 8)],
-            ],
+            InfoBox(child: Text(s.t('mt_help'), style: small)),
+            if (series != null)
+              _DropRow(
+                key: const ValueKey('mt_mock_row'),
+                icon: Icons.bolt_rounded,
+                color: C.mock,
+                title: series.title(st.lang),
+                sub: s.t('mt_sub_mock'),
+                open: _mockOpen,
+                onTap: () => setState(() => _mockOpen = !_mockOpen),
+                children: [
+                  for (var n = 1; n <= PapergenService.of(st).listLength(series.gen, extra: _extra); n++) _GenTile(exam: exam, series: series, n: n),
+                  _MoreTile(onTap: () => setState(() => _extra += 5)),
+                ],
+              )
+            else if (prahar.isNotEmpty)
+              // जिस परीक्षा का पैटर्न जनरेटर में अभी नहीं (अग्निवीर): पहले से बने PRAHAR मॉक — सीमित सूची
+              _DropRow(
+                key: const ValueKey('mt_mock_row'),
+                icon: Icons.bolt_rounded,
+                color: C.mock,
+                title: s.t('prahar_mocks'),
+                sub: '${prahar.length}',
+                open: _mockOpen,
+                onTap: () => setState(() => _mockOpen = !_mockOpen),
+                children: [for (final (i, m) in prahar.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],
+              ),
+            if (series == null && prahar.isEmpty && pyq.isEmpty)
+              Padding(padding: const EdgeInsets.only(top: 14), child: Text(s.t('mt_soon'), style: small)),
+            if (pyq.isNotEmpty)
+              _DropRow(
+                key: const ValueKey('mt_pyq_row'),
+                icon: Icons.history_edu_rounded,
+                color: C.blue,
+                title: s.t('pyq_papers'),
+                sub: s.f('mt_sub_pyq', {'n': pyq.length}),
+                open: _pyqOpen,
+                onTap: () => setState(() => _pyqOpen = !_pyqOpen),
+                children: [for (final (i, m) in pyq.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],
+              ),
           ]);
         },
       ),
+    );
+  }
+}
+
+/// एक विकल्प-पंक्ति + दबाने पर नीचे खुलने वाली छोटी सूची (अधिकतम ~6 पंक्तियाँ दिखें, आगे स्क्रॉल)
+class _DropRow extends StatelessWidget {
+  const _DropRow({super.key, required this.icon, required this.color, required this.title, required this.sub, required this.open, required this.onTap, required this.children});
+  final IconData icon;
+  final Color color;
+  final String title, sub;
+  final bool open;
+  final VoidCallback onTap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Box(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          onTap: onTap,
+          child: Row(children: [
+            Icon(icon, color: color, size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.25)),
+                const SizedBox(height: 2),
+                Text(sub, style: small),
+              ]),
+            ),
+            Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: C.muted, size: 28),
+          ]),
+        ),
+        if (open)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 360),
+            child: ListView.separated(
+              shrinkWrap: true,
+              padding: const EdgeInsets.only(top: 8),
+              itemCount: children.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 6),
+              itemBuilder: (_, i) => children[i],
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class _MoreTile extends StatelessWidget {
+  const _MoreTile({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Box(
+      key: const ValueKey('mt_more'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      onTap: onTap,
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Icon(Icons.add_rounded, color: C.muted, size: 20),
+        const SizedBox(width: 6),
+        Text(s.t('mt_mock_more'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: C.muted)),
+      ]),
+    );
+  }
+}
+
+/// "पेपर N" — जनरेटर वाला मॉक (अनंत सूची की एक पंक्ति)
+class _GenTile extends StatelessWidget {
+  const _GenTile({required this.exam, required this.series, required this.n});
+  final String exam;
+  final PgSeries series;
+  final int n;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final ref = pgRef(series.gen, n);
+    final best = st.progress.tests.where((t) => t.ref == ref).map((t) => t.pct).fold<double?>(null, (a, b) => a == null || b > a ? b : a);
+    return Box(
+      key: ValueKey('mt_paper_$n'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      onTap: () => _start(context, st),
+      child: Row(children: [
+        Expanded(child: Text(s.f('mt_paper', {'n': n}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700))),
+        // छोटा चिह्न (सूची कम-शब्द रहे): हरा खुला ताला = हमेशा मुफ़्त; सुनहरा = Pro (ट्रायल में खुला)
+        if (PaperAccess.alwaysFree(n - 1))
+          Icon(Icons.lock_open_rounded, key: ValueKey('mt_free_$n'), size: 18, color: C.greenText)
+        else
+          Icon(Icons.workspace_premium_rounded, key: ValueKey('mt_pro_$n'), size: 18, color: C.gold),
+        const SizedBox(width: 10),
+        if (best != null)
+          Text(s.f('mt_done_best', {'p': best.round()}), style: numStyle(13, color: C.mock))
+        else
+          Text(s.t('mt_new'), style: small),
+        const SizedBox(width: 4),
+        const Icon(Icons.chevron_right_rounded, color: C.muted),
+      ]),
+    );
+  }
+
+  void _start(BuildContext context, AppState st) {
+    final s = st.s;
+    if (!PaperAccess.canOpen(n - 1, isPro: ArcadeHostRules.isPro)) {
+      showPaperLocked(context);
+      return;
+    }
+    final svc = PapergenService.of(st);
+    infoSheet(
+      context,
+      '${series.title(st.lang)} · ${s.f('mt_paper', {'n': n})}',
+      [s.t('mt_rule_basis'), s.t('paper_rule_auto')].join('\n• ').replaceFirst('', '• '),
+      button: s.t('start_paper'),
+      onButton: () async {
+        final block = PaperAccess.blocksRecording(n - 1);
+        if (block) {
+          RecordingController.blocked = true;
+          await RecordingController.instance.stop(reason: 'blocked');
+        }
+        if (!context.mounted) return;
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        try {
+          if (context.mounted) {
+            await startTest(context, () async {
+              try {
+                return await svc.specFor(exam, n, onProgress: (d, t) {
+                  if (t > 0 && d < t) {
+                    messenger?.hideCurrentSnackBar();
+                    messenger?.showSnackBar(SnackBar(duration: const Duration(minutes: 2), content: Text(s.f('mt_downloading', {'d': d, 't': t}))));
+                  }
+                });
+              } finally {
+                messenger?.hideCurrentSnackBar();
+              }
+            });
+          }
+        } finally {
+          if (block) RecordingController.blocked = false;
+        }
+      },
     );
   }
 }
@@ -120,7 +310,6 @@ class _PaperTile extends StatelessWidget {
     );
   }
 }
-
 
 /// पेपर Pro में (switch बंद होने के बाद): "Pro में खोलें / रिचार्ज करें" — अभी भुगतान नहीं, सिर्फ़ जानकारी
 Future<void> showPaperLocked(BuildContext context) {

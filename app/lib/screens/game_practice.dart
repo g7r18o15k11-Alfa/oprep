@@ -27,6 +27,7 @@ import 'arcade.dart';
 import '../cloud/live_logic.dart' show LiveKind;
 import '../cloud/live_service.dart' show LiveChoice, LiveService;
 import 'challenges.dart' show startLiveChallenge;
+import 'mcq_setup.dart' show mcqScopeButtons;
 import 'test_runner.dart';
 
 /// अभ्यास वाले kind जो खेल बनकर खुलते हैं (परीक्षा-मोड कभी नहीं)
@@ -102,6 +103,11 @@ class GamePractice {
         pageTitle: spec.pageTitle,
         countNote: spec.minCount == null || spec.minCount! <= 0 ? null : st.s.f('t7_quiz_min', {'n': spec.minCount!}),
         streakCoins: spec.track ? CoinRules.comboBonus : null,
+        // दौर 2 (निदेशक, 20 दिसं): हर MCQ का एक ही सेटअप — विषय/टॉपिक → किस तरह के प्रश्न → कितने → स्टार्ट
+        typeIds: kCommissionQTypes,
+        mixCount: spec.mixCount,
+        mistakesMode: spec.kind == 'mistakes',
+        scope: mcqScopeButtons(st, spec),
       );
 
   /// हर उत्तर (package → onQuestionResult)। दूसरी बार वही प्रश्न = कुछ नहीं।

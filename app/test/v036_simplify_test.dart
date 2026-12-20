@@ -12,6 +12,7 @@ import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/onboarding.dart';
 import 'package:oprep/screens/progress.dart';
 import 'package:oprep/screens/room.dart';
+import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/study.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
@@ -68,8 +69,12 @@ void main() {
         phone(t);
         final st = await seeded(t, lang: lang);
         await pumpTab(t, st, const TodayTab());
-        for (final k in ['home_header', 'study_today', 'home_mission', 'mission_list', 'home_avatar', 'home_name']) {
+        for (final k in ['study_today', 'home_mission', 'mission_list']) {
           expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
+        }
+        // निदेशक (दूसरा फ़ीडबैक भाग 2): नाम/अवतार/सिक्के वाली पट्टी अब HomeShell की साझा PlayerBar में — पन्ने में दोहराई नहीं
+        for (final k in ['home_header', 'home_avatar', 'home_name']) {
+          expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
         }
         // दूसरे घरों में गए
         for (final k in ['tile_ca', 'tile_jobs', 'tile_pet', 'home_exam_badge', 'home_weekly_mock']) {
@@ -93,7 +98,9 @@ void main() {
     testWidgets('नाम · @username हेडर में', (t) async {
       phone(t);
       final st = await seeded(t);
-      await pumpTab(t, st, const TodayTab());
+      // नाम-पट्टी अब HomeShell की साझा PlayerBar में
+      await t.pumpWidget(app(st, const HomeShell()));
+      await settle(t);
       // v0.3.7: पहली पंक्ति नाम, दूसरी @username (अलग Text)
       final txt = [for (final w in t.widgetList<Text>(find.descendant(of: find.byKey(const ValueKey('home_name')), matching: find.byType(Text)))) w.data ?? ''].join(' ');
       expect(txt, contains('आरव कुमार'));
@@ -226,23 +233,19 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('स्टडी रूम: क़दम 1 समय · क़दम 2 एक पंक्ति (शीट में बदलें) · आँकड़े नहीं', (t) async {
+    testWidgets('स्टडी रूम (दौर 2): क़दम 1 विषय-टॉपिक · क़दम 2 क्या पढ़ेंगे · घड़ी नीचे · आँकड़े/किताब-पंक्ति नहीं', (t) async {
       phone(t);
       final st = await seeded(t);
       await pumpTab(t, st, const RoomTab());
       expect(find.byKey(const ValueKey('room_step1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('room_choice')), findsOneWidget);
+      expect(find.byKey(const ValueKey('room_step2')), findsOneWidget);
       expect(find.byKey(const ValueKey('topic_card')), findsNothing);
       expect(find.text(st.s.t('study_stats')), findsNothing);
-      await t.tap(find.byKey(const ValueKey('room_choice')));
-      await settle(t);
-      await t.tap(find.byKey(const ValueKey('room_kind_ol')));
-      await settle(t);
-      expect(st.studyFinder[st.exam]?['kind'], 'ol');
-      await t.tap(find.byKey(const ValueKey('room_choice_ok')));
-      await settle(t);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('room_self_row')), 300);
-      expect(find.byKey(const ValueKey('room_self_row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('room_self_row')), findsNothing);
+      final y1 = t.getTopLeft(find.byKey(const ValueKey('room_step1'))).dy;
+      final y2 = t.getTopLeft(find.byKey(const ValueKey('room_step2'))).dy;
+      final y3 = t.getTopLeft(find.byKey(const ValueKey('room_clock'))).dy;
+      expect(y1 < y2 && y2 < y3, isTrue, reason: 'क्रम: विषय → क्या पढ़ेंगे → स्टॉप-वॉच');
       await teardown(t);
     });
 

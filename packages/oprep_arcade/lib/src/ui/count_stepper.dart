@@ -23,7 +23,11 @@ class CountStepper extends StatefulWidget {
     this.showTitle = true,
     this.decrementLabel = '−',
     this.incrementLabel = '+',
+    this.showFooter = true,
   });
+
+  /// नीचे की "उपलब्ध: N · संकेत" पंक्ति (दौर 2: MCQ-खिड़की पर नहीं — "N उपलब्ध" हेडिंग की पंक्ति में)
+  final bool showFooter;
 
   final int value, min, max;
   final ValueChanged<int> onChanged;
@@ -164,7 +168,8 @@ class _CountStepperState extends State<CountStepper> {
             btn(Icons.add_rounded, widget.incrementLabel, canUp, () => _set(widget.value + 1), const ValueKey('count_plus')),
           ],
         ),
-        const SizedBox(height: 6),
+        if (widget.showFooter) const SizedBox(height: 6),
+        if (widget.showFooter)
         Row(
           children: [
             Text(widget.availableLabel, key: const ValueKey('count_avail'), style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700)),

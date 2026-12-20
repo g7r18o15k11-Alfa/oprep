@@ -288,13 +288,6 @@ void main() {
       r.returned();
       expect(r.status, RoomStatus.red);
       expect(r.active, false);
-      // ब्रेक ज़ोन: 1 घंटे में 1 बार
-      expect(r.openBreak(), true);
-      expect(r.openBreak(), false);
-      clock.advance(const Duration(minutes: 59));
-      expect(r.breakLockLeft()!.inSeconds, 60);
-      clock.advance(const Duration(minutes: 1, seconds: 1));
-      expect(r.breakLockLeft(), isNull);
     });
   });
 

@@ -491,14 +491,14 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: 12,
-        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: BorderRadius.circular(999), border: Border.all(color: AvatarColors.line)),
+        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: BorderRadius.circular(999) /* oval-ok: प्रगति-पट्टी */, border: Border.all(color: AvatarColors.line)),
         child: Align(
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: fraction.clamp(0.03, 1.0),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(999), // oval-ok: प्रगति-पट्टी का भराव
                 gradient: LinearGradient(colors: [from, to]),
                 boxShadow: [BoxShadow(color: to.withValues(alpha: 0.45), blurRadius: 8)],
               ),

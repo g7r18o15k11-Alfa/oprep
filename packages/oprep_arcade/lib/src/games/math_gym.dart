@@ -1032,7 +1032,7 @@ class GymProgressPage extends StatelessWidget {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: c, shape: BoxShape.circle), // oval-ok: क्रमांक-गोला
                   child: FittedBox(
                     child: Padding(
                       padding: const EdgeInsets.all(6),

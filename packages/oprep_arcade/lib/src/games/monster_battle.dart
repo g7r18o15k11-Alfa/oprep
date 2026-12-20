@@ -623,7 +623,7 @@ class _BookOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      shape: BoxShape.circle,
+      shape: BoxShape.circle, // oval-ok: खेल का गोला (orb), बटन नहीं
       color: AC.lime.withValues(alpha: 0.25),
       boxShadow: const [BoxShadow(color: Color(0x88C9F24D), blurRadius: 14, spreadRadius: 2)],
       border: Border.all(color: AC.lime, width: 2),

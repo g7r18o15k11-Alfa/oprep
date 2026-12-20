@@ -86,7 +86,7 @@ void main() {
       }
     }
 
-    testWidgets('v0.3.8: MCQ दबाने पर सीधे एक खिड़की — सारे स्तरों का सेट, पिछला स्तर पहले से, टॉपिक-डिब्बे की पंक्ति', (t) async {
+    testWidgets('v0.3.8: MCQ दबाने पर सीधे एक खिड़की — सारे स्तरों का सेट, (दौर 2) पुराना सहेजा स्तर बेअसर, टॉपिक-डिब्बे की पंक्ति', (t) async {
       phone(t);
       final st = await seeded(t);
       st.setStudyFinder(st.exam, {...?st.studyFinder[st.exam], 'lvl': 2});
@@ -104,7 +104,7 @@ void main() {
       }
       expect(find.byType(AlertDialog), findsNothing, reason: '"तैयार हो रहा है" वाली रोकने वाली खिड़की नहीं');
       expect(req, isNotNull);
-      expect(req!.initialLevel, 2);
+      expect(req!.initialLevel, isNull, reason: 'दौर 2: कठिनाई का चुनाव हटा — पहले सहेजा स्तर (2) असर नहीं करता');
       expect(req!.initialCount, 10);
       expect(req!.subtitle, isNotEmpty);
       expect({for (final q in req!.questions) q.level}.length, greaterThan(1), reason: 'सारे स्तर — चुनाव खिड़की पर');
@@ -117,16 +117,17 @@ void main() {
   group('सेल्फ़ स्टडी रूम', () {
     for (final lang in ['hi', 'en']) {
       for (final w in [360.0, 320.0]) {
-        testWidgets('$lang ${w.toInt()} नाम, साफ़ पाठ, रुका-टाइमर डिब्बा, ब्रेक ज़ोन पट्टी', (t) async {
+        testWidgets('$lang ${w.toInt()} नाम, साफ़ पाठ, रुका-टाइमर पंक्ति, ब्रेक ज़ोन नहीं', (t) async {
           phone(t, w: w, h: 1400);
           final st = await seeded(t, lang: lang);
           st.room.endedRed = true;
           await pumpTab(t, st, const RoomTab());
-          expect(find.text(st.s.t('room_title')), findsOneWidget);
+          // शीर्षक अब HomeShell के साझा PageTitle में (पन्ना अपना शीर्षक नहीं दिखाता) — वही नाम
+          expect(st.s.t('plb_t_room'), st.s.t('room_title'));
           expect(st.s.t('room_title'), lang == 'hi' ? 'सेल्फ़ स्टडी रूम' : 'Self Study Room');
           expect(st.s.t('tab_room'), st.s.t('room_title'));
           expect(find.byKey(const ValueKey('room_red_ended')), findsOneWidget);
-          expect(find.byKey(const ValueKey('room_break')), findsOneWidget);
+          expect(find.byKey(const ValueKey('room_break')), findsNothing, reason: 'दौर 2: ब्रेक ज़ोन पूरा हटा');
           await shot(t, '${lang}_${w.toInt()}_room');
           await teardown(t);
         });

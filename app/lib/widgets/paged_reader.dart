@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'gfx/fx.dart' show GfxScope;
-import 'gfx/game.dart';
 
 /// पन्ने की सीमा पर टूट सकने वाला हिस्सा (लंबा अनुच्छेद), शब्दों की इकाई में।
 /// पन्ने के आख़िर में बची जगह ख़ाली न छूटे: जितने शब्द आएँ उतने इस पन्ने पर, बाकी अगले पर।
@@ -46,7 +45,8 @@ class WidgetSplit extends ReaderSplittable {
 }
 
 /// किताब जैसा पाठक (निदेशक, 19 दिसं): नोट्स ऊपर-नीचे खिसकने वाली लंबी सूची नहीं, पन्ने।
-/// आगे-पीछे: नीचे के बटन, बाएँ-दाएँ स्वाइप, या पन्ने के बाएँ/दाएँ हिस्से पर टैप।
+/// आगे-पीछे: बाएँ-दाएँ स्वाइप, या पन्ने के बाएँ (<28%)/दाएँ (>72%) हिस्से पर टैप। दौर 2 (निदेशक): नीचे के
+/// "पिछला/अगला" बटन हटे — वह जगह पाठ को; नीचे बस एक पतली रेखा "3 / 12 · ~9 मिनट" ([footer], फुल स्क्रीन में वह भी नहीं)।
 ///
 /// कैसे: हर हिस्सा (शीर्षक, अनुच्छेद, बक्सा, तालिका) पहले छिपकर नापा जाता है, फिर पूरे-पूरे
 /// हिस्से पन्नों में भरे जाते हैं; कोई पंक्ति दो पन्नों में नहीं कटती। शीर्षक पन्ने के आख़िर में
@@ -63,9 +63,8 @@ class PagedReader extends StatefulWidget {
     this.keepWithPrevious = const {},
     this.initialFraction = 0,
     this.onPage,
-    required this.prevLabel,
     this.centerSub = '',
-    required this.nextLabel,
+    this.footer = true,
     this.padding = const EdgeInsets.fromLTRB(18, 6, 18, 8),
   });
 
@@ -88,17 +87,19 @@ class PagedReader extends StatefulWidget {
 
   /// पन्ना बदला: (अभी का पन्ना 0-से, कुल पन्ने)
   final void Function(int page, int pages)? onPage;
-  final String prevLabel, nextLabel;
 
-  /// पन्ना-संख्या के नीचे छोटी पंक्ति (जैसे "~9 मिनट"); ख़ाली = नहीं
+  /// पन्ना-संख्या के साथ छोटा हिस्सा (जैसे "~9 मिनट"); ख़ाली = नहीं
   final String centerSub;
+
+  /// नीचे की पतली पन्ना-रेखा (फुल स्क्रीन में false — सिर्फ़ पाठ)
+  final bool footer;
   final EdgeInsets padding;
 
   /// नाप के समय (छिपी परत में) true — भारी/आवाज़ वाले बटन तब खाली जगह भर दें
   static bool measuring(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Measuring>() != null;
 
-  /// नीचे की बटन-पट्टी की ऊँचाई
-  static const navHeight = 52.0;
+  /// नीचे की पतली पन्ना-रेखा की ऊँचाई (पहले बटनों वाली पट्टी 52 थी)
+  static const navHeight = 26.0;
 
   @override
   State<PagedReader> createState() => PagedReaderState();
@@ -293,7 +294,8 @@ class PagedReaderState extends State<PagedReader> {
       final pad = widget.padding;
       final w = c.maxWidth - pad.horizontal;
       // 6 px की ढील: नाप का छोटा-मोटा फ़र्क़ अगले पन्ने पर न धकेले, न काटे
-      final pageH = c.maxHeight - PagedReader.navHeight - pad.vertical - 6;
+      final navH = widget.footer ? PagedReader.navHeight : 0.0;
+      final pageH = c.maxHeight - navH - pad.vertical - 6;
       final size = Size(c.maxWidth, c.maxHeight);
       if (_keyFor != widget.layoutKey || _sizeFor != size) {
         if (_pages != null) _invalidate();
@@ -358,15 +360,7 @@ class PagedReaderState extends State<PagedReader> {
             ),
           ),
         ),
-        _PageNav(
-          page: _page,
-          pages: pages.length,
-          prevLabel: widget.prevLabel,
-          nextLabel: widget.nextLabel,
-          sub: widget.centerSub,
-          onPrev: _page > 0 ? prev : null,
-          onNext: _page < pages.length - 1 ? next : null,
-        ),
+        if (widget.footer) _PageLine(page: _page, pages: pages.length, sub: widget.centerSub),
       ]);
     });
   }
@@ -378,76 +372,31 @@ class _Measuring extends InheritedWidget {
   bool updateShouldNotify(_Measuring old) => false;
 }
 
-/// नीचे: [◀ पिछला]  3 / 12  [अगला ▶]
-class _PageNav extends StatelessWidget {
-  const _PageNav({required this.page, required this.pages, required this.prevLabel, required this.nextLabel, this.sub = '', this.onPrev, this.onNext});
+/// नीचे की पतली रेखा: "3 / 12 · ~9 मिनट" (बटन नहीं — आगे-पीछे स्वाइप/टैप से)
+class _PageLine extends StatelessWidget {
+  const _PageLine({required this.page, required this.pages, this.sub = ''});
   final int page, pages;
-  final String prevLabel, nextLabel, sub;
-  final VoidCallback? onPrev, onNext;
+  final String sub;
   @override
   Widget build(BuildContext context) {
-    // निदेशक-फ़ीडबैक 19 दिसं: बटन फीके थे — चालू = सुनहरा भराव + गहरे अक्षर + नीचे "होंठ"; बंद = धुँधला गहरा
-    Widget btn(String key, String label, IconData icon, VoidCallback? f, {required bool lead}) {
-      final on = f != null;
-      final fg = on ? G.onGold : Colors.white30;
-      final txt = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: fg, height: 1.1));
-      return Expanded(
-        child: Semantics(
-          button: true,
-          enabled: on,
-          label: label,
-          excludeSemantics: true,
-          child: GestureDetector(
-            key: ValueKey(key),
-            behavior: HitTestBehavior.opaque,
-            onTap: f,
-            child: Container(
-              height: 44,
-              margin: const EdgeInsets.only(bottom: 3),
-              decoration: ShapeDecoration(
-                shape: SlantBorder(slant: 9, side: on ? BorderSide.none : const BorderSide(color: Colors.white10, width: 1.2)),
-                gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
-                color: on ? null : const Color(0xFF12162A),
-                shadows: on ? [const BoxShadow(color: G.goldLip, offset: Offset(0, 3.5)), BoxShadow(color: G.gold2.withValues(alpha: .3), blurRadius: 10)] : null,
-              ),
-              alignment: Alignment.center,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (lead) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 3)],
-                Flexible(child: txt),
-                if (!lead) ...[const SizedBox(width: 3), Icon(icon, size: 20, color: fg)],
-              ]),
-            ),
-          ),
-        ),
-      );
-    }
-
     return SizedBox(
+      key: const ValueKey('reader_page_line'),
       height: PagedReader.navHeight,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 3, 12, 2),
-        child: Row(children: [
-          btn('reader_prev', prevLabel, Icons.chevron_left_rounded, onPrev, lead: true),
-          SizedBox(
-            width: 96,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('${page + 1} / $pages',
-                  key: const ValueKey('reader_page_no'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
-              if (sub.isNotEmpty)
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(sub,
-                      key: const ValueKey('reader_page_sub'),
-                      maxLines: 1,
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Color(0xFFCFE9D8), height: 1.15)),
-                ),
-            ]),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Text('${page + 1} / $pages',
+            key: const ValueKey('reader_page_no'),
+            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white70, height: 1)),
+        if (sub.isNotEmpty) ...[
+          const Text('  ·  ', style: TextStyle(fontSize: 12, color: Colors.white38, height: 1)),
+          Flexible(
+            child: Text(sub,
+                key: const ValueKey('reader_page_sub'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFFCFE9D8), height: 1.1)),
           ),
-          btn('reader_next', nextLabel, Icons.chevron_right_rounded, onNext, lead: false),
-        ]),
-      ),
+        ],
+      ]),
     );
   }
 }

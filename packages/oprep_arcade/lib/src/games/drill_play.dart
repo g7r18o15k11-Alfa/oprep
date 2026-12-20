@@ -65,7 +65,12 @@ class DrillPlayConfig {
     this.musicStyle,
     this.fixedSeconds,
     this.streakCoins,
+    this.rainOnly = false,
   });
+
+  /// दौर 2 (निदेशक, 20 दिसं): MCQ-अभ्यास में **हर बार एक ही लेआउट** — प्रश्न नीचे, विकल्प ऊपर से गिरते (रेन)।
+  /// true = लंबे/कथन/सुमेलन वाले प्रश्न भी "स्थिर मैदान" या "जोड़ी-बोर्ड" में नहीं जाते (वाक्य-क्रम/नंबर-पैड वैसे ही)।
+  final bool rainOnly;
 
   /// v0.3.9: coins the host pays for the n-th right answer in a row — shown on the 5/10-streak banner ("बोनस +10 ₵").
   /// null = the banner shows the game's streak points.
@@ -538,7 +543,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final it = _inLang(item);
     _it = it;
     if (it.deckId != null) _decks.add(it.deckId!);
-    _skin = cfg.numpad ? cfg.skin : DrillRules.skinFor(it, cfg.skin, matchBoard: cfg.matchBoard);
+    _skin = cfg.numpad ? cfg.skin : DrillRules.skinFor(it, cfg.skin, matchBoard: cfg.matchBoard, rainOnly: cfg.rainOnly);
     if (_skin == DrillSkin.match && cfg.skin != DrillSkin.rain && cfg.skin != DrillSkin.arena) _skin = DrillSkin.match;
     _limit = _limitFor(it);
     _picked = null;
@@ -1059,7 +1064,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final on = cur == code;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(color: on ? AC.gold : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        decoration: ShapeDecoration(color: on ? AC.gold : Colors.transparent, shape: const SlantBorder(slant: 5)),
         child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF1A1205) : AC.text, height: 1.1)),
       );
     }
@@ -1074,10 +1079,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         child: Container(
           constraints: const BoxConstraints(minHeight: 34),
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: const Color(0xFF1A2130),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AC.gold.withValues(alpha: 0.8), width: 1.3),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.8), width: 1.3)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
         ),
@@ -1099,10 +1103,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         child: Container(
           constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: c.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: c.withValues(alpha: 0.7)),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: c.withValues(alpha: 0.7))),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1450,6 +1453,30 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           if (strip == null && chip == null && _skin == DrillSkin.rain && _pad == null)
             Text(env.s.t('ff.tapRight'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
           const SizedBox(height: 4),
+          if (fill && cfg.rainOnly && _pad == null)
+            // दौर 2 (MCQ-अभ्यास, हमेशा रेन): पूरा प्रश्न — कथन-सूची/तालिका ऐप के अपने ढाँचे में, लंबा हो तो खिसकाएँ (कटे नहीं)
+            Expanded(
+              child: SingleChildScrollView(
+                key: const ValueKey('rain_q_scroll'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Shake(
+                      trigger: _wrongShake,
+                      child: env.hooks.questionBuilder?.call(context, it, _itLang) ??
+                          BlankText(
+                            text: it.hasBlank ? it.displayPrompt : it.prompt,
+                            fill: it.hasBlank ? _fill : null,
+                            style: _longRainQ ? h3.copyWith(fontSize: 17, height: 1.42) : style,
+                            align: _longRainQ ? TextAlign.start : TextAlign.center,
+                          ),
+                    ),
+                    _feedback(),
+                  ],
+                ),
+              ),
+            )
+          else ...[
           if (fill) const Spacer(),
           if (!(_skin == DrillSkin.rain && _pad != null))
             Shake(
@@ -1459,6 +1486,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           if (_pad != null) _padDisplay(),
           _feedback(),
           if (fill) const Spacer(),
+          ],
         ],
       ),
     );
@@ -1507,6 +1535,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     Color? tint,
     double radius = 16,
     bool letter = false,
+    double slant = 0,
+    int? maxLines,
   }) {
     final it = _it!;
     final text = it.options[k];
@@ -1522,33 +1552,39 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         color: _optColor(k, tint),
         border: _optBorder(k, tint),
         radius: radius,
+        slant: slant,
         glow: glow && !_answered ? (tint ?? cfg.accent) : (_answered && k == it.correctIndex ? AC.green : null),
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: letter ? 13 : 10),
+        padding: maxLines != null
+            ? EdgeInsets.symmetric(horizontal: slant > 0 ? 14 : 10, vertical: 4)
+            : EdgeInsets.symmetric(horizontal: slant > 0 ? 14 : 10, vertical: letter ? 13 : 10),
         semanticsLabel: text,
         child: () {
           final label = Text(
             text,
             textAlign: center ? TextAlign.center : TextAlign.start,
-            maxLines: letter ? 4 : 3,
+            maxLines: maxLines ?? (letter ? 4 : 3),
             overflow: TextOverflow.ellipsis,
             style: numeric ? numStyle(fontSize + 4) : body.copyWith(fontSize: fontSize, fontWeight: FontWeight.w800, height: 1.25),
           );
           if (!letter) return label;
           final c = _optBorder(k, tint) ?? cfg.accent;
+          final dot = maxLines != null ? 24.0 : 32.0;
           return Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: dot,
+                height: dot,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: c.withValues(alpha: 0.2),
-                  border: Border.all(color: c, width: 1.5),
-                ),
-                child: Text(String.fromCharCode(65 + k), style: numStyle(15, color: c)),
+                decoration: slant > 0
+                    ? ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: c, width: 1.5)), color: c.withValues(alpha: 0.2))
+                    : BoxDecoration(
+                        shape: BoxShape.circle, // oval-ok: क्रमांक-गोला
+                        color: c.withValues(alpha: 0.2),
+                        border: Border.all(color: c, width: 1.5),
+                      ),
+                child: Text(String.fromCharCode(65 + k), style: numStyle(maxLines != null ? 12.5 : 15, color: c)),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: maxLines != null ? 8 : 10),
               Expanded(child: label),
             ],
           );
@@ -1591,6 +1627,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   // ---------------- rain ----------------
 
+  /// MCQ-अभ्यास में लंबा/सजा (कथन-सूची, सुमेलन-तालिका) प्रश्न — नीचे का हिस्सा थोड़ा बड़ा और खिसकने वाला
+  bool get _longRainQ => cfg.rainOnly && _pad == null && (_it!.prompt.length > 110 || _it!.match != null || _it!.options.length > 4);
+
   Widget _rain() {
     return Column(
       children: [
@@ -1618,7 +1657,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           _questionPanel(compact: true),
           ColoredBox(color: AC.card, child: _input()),
         ] else
-          Expanded(flex: 2, child: _questionPanel(fill: true)),
+          // दौर 2: लंबा प्रश्न (कथन/सुमेलन) नीचे के आधे हिस्से में पूरा दिखे (खिसकाकर), विकल्प ऊपर गिरते रहें
+          Expanded(flex: _longRainQ ? 3 : 2, child: _questionPanel(fill: true)),
       ],
     );
   }
@@ -1626,11 +1666,18 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   List<Widget> _fallingOptions(Size area) {
     final it = _it!;
     final n = it.options.length;
-    final lanes = n <= 3 ? n : (n == 4 ? 2 : 3);
+    // दौर 2 (निदेशक, 20 दिसं): लंबे विकल्प (कथन/सुमेलन वाले) पूरी चौड़ाई की एक-एक पट्टी में गिरते हैं — पढ़ने लायक़;
+    // छोटे विकल्प पहले की तरह 2–3 कतारों (lanes) में।
+    final longest = it.options.fold<int>(0, (a, o) => math.max(a, o.length));
+    final wide = longest > 14 && cfg.rainOnly;
+    final lanes = wide ? 1 : (n <= 3 ? n : (n == 4 ? 2 : 3));
     final rows = (n + lanes - 1) ~/ lanes;
     const pad = 8.0;
     final laneW = (area.width - pad * (lanes + 1)) / lanes;
-    const chipH = 60.0;
+    const gap = 8.0;
+    // पट्टी की ऊँचाई: जगह के हिसाब से (60 तक; बहुत तंग हो तो 40 से कम नहीं)
+    final fit = (area.height - 16 - gap * (rows - 1)) / rows;
+    final chipH = wide ? fit.clamp(40.0, 54.0) : fit.clamp(44.0, 60.0);
     final landY = area.height - chipH - 10;
     return [
       for (var i = 0; i < n; i++)
@@ -1642,21 +1689,30 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             double y;
             if (_reduce) {
               // reduced motion: options rest in a grid; the ring shows the time
-              final top = (area.height - rows * (chipH + 12)) / 2;
-              y = top + row * (chipH + 12);
+              final top = math.max(4.0, (area.height - rows * (chipH + gap)) / 2);
+              y = top + row * (chipH + gap);
             } else {
               // director (v0.3.2): all options are fully visible at the top from the very first frame,
               // then fall together; every option reaches the ground exactly when the time is up.
               const top = 8.0;
-              final startY = top + row * (chipH + 10) + (lane.isOdd ? 6.0 : 0.0);
-              final land = landY - (rows - 1 - row) * (chipH + 10) - (lane.isOdd ? 0.0 : 6.0);
+              final startY = top + row * (chipH + gap) + (lane.isOdd ? 6.0 : 0.0);
+              final land = math.max(startY, landY - (rows - 1 - row) * (chipH + gap) - (lane.isOdd ? 0.0 : 6.0));
               y = startY + (land - startY) * _clock.value;
             }
             return Positioned(left: x, top: y, width: laneW, height: chipH, child: child!);
           },
           child: KeyedSubtree(
             key: ValueKey('fall_opt_$i'),
-            child: _optionButton(i, fontSize: it.options[i].length > 14 ? 17 : 22, glow: true, tint: _laneColors[i % _laneColors.length], radius: 28),
+            child: _optionButton(
+              i,
+              fontSize: wide ? (longest > 40 ? 14.5 : 16) : (it.options[i].length > 14 ? 17 : 22),
+              glow: true,
+              tint: _laneColors[i % _laneColors.length],
+              radius: cfg.rainOnly ? 6 : 28,
+              slant: cfg.rainOnly ? 10 : 0,
+              letter: wide,
+              maxLines: wide ? 2 : null,
+            ),
           ),
         ),
     ];
@@ -1678,7 +1734,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xFF233054),
-          borderRadius: BorderRadius.circular(32),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: _phase == _Phase.right ? AC.green : (_phase == _Phase.wrong ? AC.red : cfg.accent), width: 2.5),
           boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
         ),

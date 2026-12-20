@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
@@ -185,9 +186,30 @@ class NotesScreenState extends State<NotesScreen> {
     showTopicComplete(context, exam: widget.exam, topic: t, coins: got, before: before, after: after);
   }
 
+  /// दौर 2 (निदेशक): फुल स्क्रीन — मेनू/ऊपर की पट्टियाँ/नीचे की रेखा सब हटें, सिर्फ़ पाठ (फ़ोन की स्टेटस/नेविगेशन पट्टी भी
+  /// छिपी — immersive)। उसी पन्ने में (नया route नहीं), इसलिए पढ़ने की जगह और StudyZone की गिनती बनी रहती है;
+  /// बैक = सामान्य नोट्स (PopScope), ऐप/पन्ना बंद नहीं।
+  bool fullscreen = false;
+
+  void setFullscreen(bool v) {
+    if (v == fullscreen || !mounted) return;
+    setState(() => fullscreen = v);
+    _applySystemUi(v);
+  }
+
+  static void _applySystemUi(bool immersive) {
+    if (immersive) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    } else {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    // फुल स्क्रीन में ही पन्ना बंद हुआ (अगला टॉपिक, सिस्टम-बैक का किनारा…) — फ़ोन की पट्टियाँ वापस
+    if (fullscreen) _applySystemUi(false);
     super.dispose();
   }
 
@@ -220,27 +242,40 @@ class NotesScreenState extends State<NotesScreen> {
     final t = widget.topic;
     final theme = st.readTheme;
     final src = source;
-    return Scaffold(
+    final full = fullscreen;
+    return PopScope(
+      canPop: !full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fullscreen) setFullscreen(false);
+      },
+      child: Scaffold(
       backgroundColor: theme == ReadTheme.amoled ? Colors.black : G.bg,
       body: Stack(children: [
-        Column(children: [
+        SafeArea(
+          top: full,
+          bottom: false,
+          child: Column(children: [
           // चरण A (मॉकअप ④): ऊपर की जगह ~1/6 — एक पंक्ति: ← · घड़ी · फ़ॉन्ट ▾ · A− · A+ · 🎨 · ☀
-          ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: theme == ReadTheme.amoled),
+          if (!full) ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: theme == ReadTheme.amoled),
           Expanded(
             child: StudyZone(
               kind: 'notes',
               topic: '${widget.exam}|${t.id}',
+              banner: !full,
               child: Column(children: [
-                TopicReaderHeader(exam: widget.exam, topic: t, tab: 0),
-                NoteSourceToggle(
-                  value: source,
-                  alfaOk: t.notes,
-                  ncertOk: ncertRefs?.isNotEmpty,
-                  onPick: pickSource,
-                  trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
-                ),
-                // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
-                _Encourage(value: done ? 1 : scrolled),
+                if (!full) ...[
+                  TopicReaderHeader(exam: widget.exam, topic: t, tab: 0),
+                  NoteSourceToggle(
+                    value: source,
+                    alfaOk: t.notes,
+                    ncertOk: ncertRefs?.isNotEmpty,
+                    onPick: pickSource,
+                    onFullscreen: () => setFullscreen(true),
+                    trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
+                  ),
+                  // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
+                  _Encourage(value: done ? 1 : scrolled),
+                ],
                 Expanded(
                   child: ReaderSurface(
                     child: FutureBuilder<String?>(
@@ -294,7 +329,7 @@ class NotesScreenState extends State<NotesScreen> {
                         final keep = <int>{};
                         final split = <int, ReaderSplittable>{};
                         for (final (i, b) in blocks.indexed) {
-                          final view = MdBlockView(b, tableHint: s.t('table_swipe'));
+                          final view = MdBlockView(b, tableHint: s.t('ns2_table_swipe'));
                           if (b is MdPara && RegExp(r'^\*\*[^*]+\*\*:?$').hasMatch(b.text.trim())) {
                             // समीक्षा 08: केवल-बोल्ड पंक्ति ("**परीक्षा की नज़र से**") भी शीर्षक है — पन्ने के आख़िर में अकेली नहीं
                             keep.add(items.length);
@@ -303,7 +338,7 @@ class NotesScreenState extends State<NotesScreen> {
                             // बड़ी तालिका पन्ने की सीमा पर पंक्तियों में टूटे; शीर्ष-पंक्ति दोनों टुकड़ों में
                             final head = b.rows.first, body = b.rows.sublist(1);
                             split[items.length] = WidgetSplit(
-                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: s.t('table_swipe')));
+                                body.length, (a, z) => MdBlockView(MdTable([head, ...body.sublist(a, z)]), tableHint: s.t('ns2_table_swipe')));
                             items.add(view);
                           } else if (b is MdBullet && ParaSplit.ok(b.text)) {
                             split[items.length] = ParaSplit.bullet(b);
@@ -337,9 +372,9 @@ class NotesScreenState extends State<NotesScreen> {
                               layoutKey: '$src|${st.readScale}|${st.readFont}|${md.length}|${st.lang}|$done',
                               initialFraction: _savedPos(),
                               onPage: onPage,
-                              prevLabel: s.t('rd_prev'),
-                              nextLabel: s.t('rd_next'),
+                              footer: !full,
                               centerSub: minutesShort(s),
+                              padding: full ? const EdgeInsets.fromLTRB(18, 10, 18, 6) : const EdgeInsets.fromLTRB(18, 6, 18, 4),
                             ),
                           ),
                         );
@@ -351,12 +386,60 @@ class NotesScreenState extends State<NotesScreen> {
             ),
           ),
         ]),
+        ),
         // ☀ रोशनी: ऐप के अंदर की काली परत (फ़ोन की अनुमति नहीं चाहिए); छूना पार जाता है
         if (st.readDim > 0)
           Positioned.fill(
             child: IgnorePointer(child: ColoredBox(key: const ValueKey('reader_dim'), color: Colors.black.withValues(alpha: st.readDim))),
           ),
+        // अर्ध-पारदर्शी तैरता बटन: फुल स्क्रीन में जाना और लौटना (सामान्य में नीचे की पतली पन्ना-रेखा के दाएँ सिरे पर)
+        Positioned(
+          right: 6,
+          bottom: MediaQuery.paddingOf(context).bottom + (full ? 10 : 0),
+          child: FullscreenFab(on: full, onTap: () => setFullscreen(!full)),
+        ),
       ]),
+      ),
+    );
+  }
+}
+
+/// फुल स्क्रीन का तैरता बटन (अर्ध-पारदर्शी, 40dp छूने की जगह) — अंदर जाना/बाहर आना दोनों
+class FullscreenFab extends StatelessWidget {
+  const FullscreenFab({super.key, required this.on, required this.onTap});
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final label = s.t(on ? 'ns2_full_exit' : 'ns2_full');
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('reader_full_fab'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            width: 44,
+            height: on ? 44 : 30,
+            child: Center(
+              child: Container(
+                width: on ? 38 : 34,
+                height: on ? 38 : 26,
+                decoration: ShapeDecoration(
+                  color: const Color(0xFF2C5BFF).withValues(alpha: on ? .38 : .30),
+                  shape: SlantBorder(slant: 6, side: BorderSide(color: Colors.white.withValues(alpha: on ? .35 : .25), width: 1)),
+                ),
+                child: Icon(on ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded, size: on ? 24 : 20, color: Colors.white.withValues(alpha: on ? .75 : .7)),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -440,7 +523,7 @@ class ReaderSurface extends StatelessWidget {
   }
 }
 
-/// पाठक की ऊपर की एक पंक्ति: ← · असली पढ़ाई की घड़ी (स्टडी रूम सत्र चालू = उसका समय, नहीं तो आज की पढ़ाई) ·
+/// पाठक की ऊपर की एक पंक्ति: ← · असली पढ़ाई की स्टॉप-वॉच (स्टडी रूम सत्र चालू = उसकी घड़ी, नहीं तो आज की पढ़ाई) ·
 /// फ़ॉन्ट ▾ · A− · A+ · 🎨 थीम · ☀ रोशनी
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({super.key, this.amoled = false});
@@ -471,11 +554,13 @@ class ReaderTopBar extends StatelessWidget {
                 message: s.t('rd_clock'),
                 child: Align(
                   alignment: Alignment.centerLeft,
+                  // दौर 2: असली बीता समय, मिली-सेकंड तक — स्टडी रूम चालू हो तो उसकी वही घड़ी (हरी पट्टी जैसी), नहीं तो आज की
+                  // असली पढ़ाई (StudyTracker.todayMs, wall-clock)। रुकती केवल: रूम रोका / ऐप पीछे / 3 मिनट बिना छुए (idle)।
                   child: StudyClock(
                     key: const ValueKey('reader_clock'),
-                    size: 17,
-                    seconds: () => st.room.active ? st.room.studiedSec : st.tracker.todaySeconds,
-                    running: () => st.tracker.counting && !(st.room.active && st.room.paused),
+                    size: 20,
+                    millis: () => st.room.active ? st.room.clockMs : st.tracker.todayMs,
+                    running: () => st.room.active ? !st.room.paused : st.tracker.counting,
                   ),
                 ),
               ),
@@ -761,8 +846,11 @@ class _EndCard extends StatelessWidget {
 /// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
 /// चुना = चमकीला भरा (ALFA सुनहरा, NCERT हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
 class NoteSourceToggle extends StatelessWidget {
-  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing});
+  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing, this.onFullscreen});
   final String value;
+
+  /// दौर 2: तीसरा बटन "फुल स्क्रीन" (नीला भराव, जैसा "विषय" का नीला) — null = नहीं
+  final VoidCallback? onFullscreen;
 
   /// पंक्ति के आख़िर में छोटा वर्ग (जैसे 🔊 आवाज़ बटन)
   final Widget? trailing;
@@ -775,9 +863,10 @@ class NoteSourceToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    Widget seg(String id, String label, List<Color> fill, Color ink, bool ok) {
+    Widget seg(String id, String label, List<Color> fill, Color ink, bool ok, {int flex = 1}) {
       final on = value == id;
       return Expanded(
+        flex: flex,
         child: Semantics(
           button: true,
           selected: on,
@@ -829,11 +918,55 @@ class NoteSourceToggle extends StatelessWidget {
       key: const ValueKey('note_src_toggle'),
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       child: Row(children: [
-        seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk),
-        const SizedBox(width: 8),
-        seg('ncert', s.t('ns_ncert'), const [Color(0xFF5BE38F), G.green, G.notes], const Color(0xFF032611), ncertOk ?? true),
-        if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+        seg('alfa', s.t('ns_alfa'), G.goldGrad, G.onGold, alfaOk, flex: 5),
+        const SizedBox(width: 6),
+        seg('ncert', s.t('ns_ncert'), const [Color(0xFF5BE38F), G.green, G.notes], const Color(0xFF032611), ncertOk ?? true, flex: 4),
+        if (onFullscreen != null) ...[const SizedBox(width: 6), Expanded(flex: 4, child: _FullBtn(onTap: onFullscreen!))],
+        if (trailing != null) ...[const SizedBox(width: 4), trailing!],
       ]),
+    );
+  }
+}
+
+/// "फुल स्क्रीन" — नीला भराव (पढ़ाई टैब के "विषय" वाले नीले जैसा), सफ़ेद अक्षर, 36 ऊँचा (छूने की जगह 40)
+class _FullBtn extends StatelessWidget {
+  const _FullBtn({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final label = AppScope.of(context).s.t('ns2_full');
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('note_src_full'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: 40,
+          child: Center(
+            child: Container(
+              width: double.infinity,
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: const ShapeDecoration(
+                shape: SlantBorder(slant: 7),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3D7BFF), Color(0xFF1F55E0)]),
+                shadows: [BoxShadow(color: Color(0xFF13348F), offset: Offset(0, 2.5))],
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.fullscreen_rounded, size: 18, color: Colors.white),
+                  const SizedBox(width: 3),
+                  Text(label, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: Colors.white)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
+import 'ai_teacher_button.dart' show AiTeacherStrip;
 import 'coach_marks.dart';
 import 'voice_button.dart';
 
@@ -16,7 +17,7 @@ import '../screens/about.dart';
 import '../screens/ai_teacher.dart';
 import '../screens/shell.dart' show HomeShellState;
 import 'gfx/game.dart';
-import 'photo_avatar.dart' show MyPhotoOr;
+import 'player/player.dart' show PlayerBadge, PlayerBadgeData, PlayerBadgeSize;
 import '../screens/arcade.dart';
 import '../screens/coins_hub.dart';
 import '../screens/current_affairs.dart';
@@ -34,11 +35,9 @@ import '../screens/settings.dart';
 import '../screens/study.dart' show showPyqPicker;
 import 'topic_picker.dart' show openStudyKind;
 import 'common.dart';
-import 'sensitive.dart';
 import '../core/record_prefs.dart' show alfaLine;
 import '../screens/record_flow.dart' show startAppRecording;
 
-import 'package:oprep_avatar/oprep_avatar.dart' show kLevelTable;
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames, ArcadeStrings;
 
 /// साइड पैनल (गेम-रूप चरण A, मॉकअप ⑧): ऊपर षट्कोण-फ़ोटो + चमकता नाम + ID + लेवल; हर हिस्सा अपनी रंगीन तिरछी पट्टी में
@@ -113,7 +112,6 @@ class AppDrawer extends StatelessWidget {
       f(c);
     }
 
-    final lv = kLevelTable[st.coins.levelIndex.clamp(0, kLevelTable.length - 1)];
     void study(int kind, {String? title}) => run((c) => openStudyKind(c, kind, pageTitle: title));
     // पढ़ाई का सामान — OP Essential Kit सबसे ऊपर, सुनहरा
     final material = <Widget>[
@@ -221,13 +219,7 @@ class AppDrawer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
               children: [
                 _DrawerHeader(
-                  level: lv.color,
-                  levelNo: st.coins.levelIndex + 1,
-                  avatar: MyPhotoOr(size: 64, fallback: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)),
-                  name: st.profile.name.isEmpty ? 'OPrep' : st.profile.name,
-                  id: st.cloud.signedIn && st.cloud.username != null ? '${s.t('dr2_id')} · @${st.cloud.username}' : null,
-                  levelName: st.coins.levelNameIn(st.lang),
-                  coins: compactCoins(st.coins.balance, st.lang),
+                  data: PlayerBadgeData.me(st),
                   onProfile: () => go(const ProfileEditScreen()),
                   onClose: () => Navigator.pop(context),
                   closeTip: s.t('close'),
@@ -258,18 +250,15 @@ class AppDrawer extends StatelessWidget {
                       onTap: () => run((c) => startMistakes(c, exam)),
                     ),
                   ),
+                // निदेशक (19 दिसं): AI टीचर भी सबसे ऊपर, "ग़लतियाँ और सुधार" के ठीक नीचे — टीचर के असली चेहरे के साथ, स्पेशल रंग
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 0, 6, 6),
+                  child: AiTeacherStrip(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen())),
+                ),
                 _Section(id: 'material', icon: Icons.auto_stories_rounded, title: s.t('dr_g_material'), color: G.green, children: material),
                 if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
                 _Section(id: 'jobs', icon: Icons.work_rounded, title: s.t('dr_g_jobs'), color: G.orange, children: jobs),
                 _Section(id: 'games', icon: Icons.sports_esports_rounded, title: s.t('dr2_g_games'), color: G.violet, children: games),
-                // AI टीचर — सीधी पट्टी (अभी "जल्द आ रहा है" पन्ना)
-                _Strip(
-                  key: const ValueKey('dr_ai_teacher'),
-                  icon: Icons.school_rounded,
-                  title: s.t('dr2_ai'),
-                  colors: const [G.special1, G.special2],
-                  onTap: () => go(const AiTeacherScreen()),
-                ),
                 _Section(id: 'coins', icon: Icons.toll_rounded, title: s.t('dr2_g_coins'), color: G.amber, children: coins),
                 // ऐप-वीडियो — अलग चमकीली लाल पट्टी (निदेशक: रिकॉर्डिंग को उभारें)
                 _Strip(
@@ -411,7 +400,7 @@ class _Item extends StatelessWidget {
                       margin: const EdgeInsets.only(left: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: G.red, borderRadius: BorderRadius.circular(999)),
+                      decoration: const ShapeDecoration(color: G.red, shape: SlantBorder(slant: 5)),
                       child: Text(badge!, style: ts(11, w: FontWeight.w800, c: Colors.white, h: 1.1)),
                     ),
                 ]),
@@ -638,7 +627,7 @@ class _Strip extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle)),
+                          Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle /* oval-ok: REC-बिंदु */)),
                           const SizedBox(width: 3),
                           Text(tag!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
                         ]),
@@ -730,40 +719,21 @@ class _EdgePainter extends CustomPainter {
 }
 
 
-/// षट्कोण में काटने वाला clipper (फ़ोटो/अवतार)
-class _HexClip extends CustomClipper<Path> {
-  const _HexClip();
-  @override
-  Path getClip(Size size) => hexPath(size);
-  @override
-  bool shouldReclip(_HexClip o) => false;
-}
-
 /// ऊपर का कार्ड: षट्कोण-फ़्रेम में फ़ोटो/अवतार (नीचे LV), चमकता नाम, सुनहरा ID-टैग, लेवल + सिक्के, परीक्षा-बिल्ला
 class _DrawerHeader extends StatelessWidget {
   const _DrawerHeader({
-    required this.level,
-    required this.levelNo,
-    required this.avatar,
-    required this.name,
-    required this.id,
-    required this.levelName,
-    required this.coins,
+    required this.data,
     required this.onProfile,
     required this.onClose,
     required this.closeTip,
     required this.examBadge,
   });
-  final Color level;
-  final int levelNo;
-  final Widget avatar;
-  final String name, levelName, coins, closeTip;
-  final String? id;
+  final PlayerBadgeData data;
+  final String closeTip;
   final VoidCallback onProfile, onClose;
   final Widget examBadge;
   @override
   Widget build(BuildContext context) {
-    final lite = GfxScope.lite(context);
     return Container(
       key: const ValueKey('drawer_header'),
       decoration: const ShapeDecoration(
@@ -780,45 +750,14 @@ class _DrawerHeader extends StatelessWidget {
                 key: const ValueKey('drawer_profile_head'),
                 borderRadius: BorderRadius.circular(12),
                 onTap: onProfile,
-                child: Row(children: [
-                  // षट्कोण-फ़्रेम: सुनहरा षट्कोण, अंदर फ़ोटो, नीचे "LV n"
-                  SizedBox(
-                    width: 64,
-                    height: 74,
-                    child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
-                      Container(
-                        width: 62,
-                        height: 67,
-                        decoration: ShapeDecoration(
-                          shape: const _HexShape(),
-                          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
-                          shadows: lite ? null : [BoxShadow(color: level.withValues(alpha: .6), blurRadius: 12)],
-                        ),
-                        padding: const EdgeInsets.all(3),
-                        child: ClipPath(clipper: const _HexClip(), child: ColoredBox(color: G.s1, child: FittedBox(fit: BoxFit.cover, child: avatar))),
-                      ),
-                      Positioned(bottom: 0, child: GoldTag('LV $levelNo', key: const ValueKey('drawer_lv'), size: 10.5)),
-                    ]),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Sensitive(child: GoldHeading(name, key: const ValueKey('drawer_name'), size: 18, bracket: false, padding: EdgeInsets.zero)),
-                      if (id != null) ...[
-                        const SizedBox(height: 3),
-                        Sensitive(child: GoldTag(id!, key: const ValueKey('drawer_id'), size: 10.5)),
-                      ],
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        Flexible(child: MetalBadge(levelName, metal: Metal.gold, small: true)),
-                        const SizedBox(width: 6),
-                        const GoldCoin(size: 15),
-                        const SizedBox(width: 3),
-                        Text(coins, style: numStyle(13.5, color: G.gold1)),
-                      ]),
-                    ]),
-                  ),
-                ]),
+                // साझा PlayerBadge (large) — हर जगह यही बैज (निदेशक, दूसरा फ़ीडबैक भाग 2: "स्थायी नियम" 7)
+                child: PlayerBadge(
+                  data: data,
+                  size: PlayerBadgeSize.large,
+                  nameKey: const ValueKey('drawer_name'),
+                  idKey: const ValueKey('drawer_id'),
+                  levelKey: const ValueKey('drawer_lv'),
+                ),
               ),
             ),
             // बंद करें · नीचे 🔊 (मेनू पहली बार खुलने पर एक बार अपने-आप बोलता है)
@@ -833,21 +772,6 @@ class _DrawerHeader extends StatelessWidget {
       ),
     );
   }
-}
-
-/// षट्कोण आकार (सुनहरा फ़्रेम)
-class _HexShape extends ShapeBorder {
-  const _HexShape();
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect);
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => hexPath(rect.size).shift(rect.topLeft);
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-  @override
-  ShapeBorder scale(double t) => this;
 }
 
 /// आख़िरी item: "ALFA Academy के बारे में" — सुनहरी किनार वाला कार्ड (स्थिर; गति-बजट नाम + किनारे पर ख़र्च)

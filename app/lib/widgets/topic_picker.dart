@@ -11,21 +11,24 @@ import '../screens/current_affairs.dart';
 import '../screens/launchers.dart';
 import '../screens/notes.dart';
 import '../screens/oneliners.dart';
-import '../screens/qfilter_sheet.dart';
+import '../screens/mcq_setup.dart';
+import '../screens/alfa_soon.dart';
 import '../screens/study_finder.dart' show FinderSel;
 import '../screens/shell.dart' show HomeShell, HomeShellState;
 import '../screens/test_runner.dart';
 import 'common.dart';
 import 'gfx/game.dart';
-import 'count_stepper.dart' show startCount;
 
 /// पढ़ाई टैब का हिस्सा (v0.3.7, निदेशक): एक ही डिब्बा — क़दम 1 (विषय ▾ · भाग ▾ · टॉपिक ▾) और उसी के अंदर
 /// तीन बटन: नोट्स · वन-लाइनर · MCQ। अलग टॉपिक-कार्ड ("पढ़ो → याद करो → परखो", स्तर-चुनाव) नहीं;
 /// कठिनाई और प्रश्नों की गिनती MCQ दबाने के बाद की शीट में।
 class StudyFinder extends StatelessWidget {
-  const StudyFinder({super.key, required this.exam, required this.m});
+  const StudyFinder({super.key, required this.exam, required this.m, this.notice});
   final String exam;
   final Manifest m;
+
+  /// दौर 2: STEP 2 के नीचे एक पट्टी ("इस परीक्षा के ALFA नोट्स जल्द आ रहे हैं"); null = नहीं
+  final String? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +52,37 @@ class StudyFinder extends StatelessWidget {
         key: const ValueKey('study_actions'),
         exam: exam,
         pick: pick,
+        notice: notice,
         onOpened: (i) => set(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i])),
       ),
     ]);
   }
+}
+
+/// दौर 2 (निदेशक, 20 दिसं): "इस परीक्षा के ALFA नोट्स जल्द आ रहे हैं" — एक पतली तिरछी पट्टी (बंद करने वाला ✕ नहीं)
+class AlfaSoonStrip extends StatelessWidget {
+  const AlfaSoonStrip(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        key: const ValueKey('alfa_soon_strip'),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 34),
+          padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 8, side: BorderSide(color: G.gold2.withValues(alpha: .75), width: 1.2)),
+            gradient: const LinearGradient(colors: [Color(0xFF3A2C0C), Color(0xFF181A26)], stops: [0, .7]),
+          ),
+          child: Row(children: [
+            const Icon(Icons.hourglass_top_rounded, size: 17, color: G.gold1),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: G.gold1, height: 1.2)),
+            ),
+          ]),
+        ),
+      );
 }
 
 /// v0.3.7: छोटी सुनहरी उप-हेडिंग (डिब्बे के अंदर)
@@ -67,9 +97,10 @@ class SubStrip extends StatelessWidget {
 /// v0.3.7 (निदेशक): तीन सीधे बटन — नोट्स पढ़ें · वन-लाइनर याद करें · MCQ से परखें।
 /// अगला क़दम (जो अभी बाकी है) भरा और चमकता; बाकी दो रंगीन किनारे वाले। सामग्री न हो = धुँधला + कारण।
 class StudyActions extends StatelessWidget {
-  const StudyActions({super.key, required this.exam, required this.pick, this.onOpened, this.heading = true});
+  const StudyActions({super.key, required this.exam, required this.pick, this.onOpened, this.heading = true, this.notice});
   final String exam;
   final StudyPick pick;
+  final String? notice;
 
   /// बटन दबा (चुना तरीक़ा याद रखने के लिए)
   final ValueChanged<int>? onOpened;
@@ -103,12 +134,12 @@ class StudyActions extends StatelessWidget {
     final counts = [done[0] ? '✓' : '', ol > 0 ? '$ol' : '', q > 0 ? '$q' : ''];
     final mistakes = t == null ? 0 : st.progress.openMistakes(exam).where((m) => m.topic == t.id).length;
     final mcq = open.contains(2);
-    final narrow = MediaQuery.sizeOf(context).width < 360;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (heading) ...[
         const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 2)),
         StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
       ],
+      if (notice != null) AlfaSoonStrip(notice!),
       for (var i = 0; i < 3; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -124,7 +155,7 @@ class StudyActions extends StatelessWidget {
               main: i == main,
               enabled: ok(i),
               busy: i == 2 && busy == 'study_mcq',
-              onTap: () => ok(i) ? _go(context, i, fb) : toast(context, s.t(disabledReasonKey(pick, i))),
+              onTap: () => ok(i) ? _go(context, i, fb) : (i < 2 ? openAlfaSoon(context, exam, i, pick: pick) : toast(context, s.t(disabledReasonKey(pick, i)))),
             ),
           ),
         ),
@@ -138,33 +169,8 @@ class StudyActions extends StatelessWidget {
           height: 40,
           onTap: () => startTest(context, () => Launch.weak(st, exam, t!.id)),
         ),
-      if (mcq && heading)
-        Row(children: [
-          Expanded(
-            child: GameBtn(
-              key: const ValueKey('study_more_opts'),
-              label: s.t('st_q_kind'),
-              icon: narrow ? null : Icons.extension_rounded,
-              kind: GameBtnKind.dark,
-              height: 38,
-              fontSize: 13,
-              onTap: () => _moreOptions(context, exam, pick),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: GameBtn(
-              key: const ValueKey('study_more_sheet'),
-              label: s.t('st_more'),
-              icon: narrow ? null : Icons.tune_rounded,
-              kind: GameBtnKind.dark,
-              height: 38,
-              fontSize: 13,
-              onTap: () => _moreSheet(context, exam, pick),
-            ),
-          ),
-        ])
-      else if (mcq && pick.scope == PickScope.chapter)
+      // दौर 2: "किस तरह के सवाल?" / "और विकल्प" हटे — प्रकार और गिनती अब साझा MCQ-सेटअप में ही
+      if (mcq && pick.scope == PickScope.chapter)
         GameBtn(
           key: const ValueKey('study_boss'),
           label: s.t('pk_boss'),
@@ -176,47 +182,6 @@ class StudyActions extends StatelessWidget {
           onTap: () => startTest(context, () => Launch.boss(st, exam, pick.chapter!)),
         ),
     ]);
-  }
-
-  /// "और विकल्प": बॉस चैलेंज (पूरा भाग) · कठिनाई और गिनती · इस विषय के PYQ
-  void _moreSheet(BuildContext context, String exam, StudyPick pick) {
-    final st = AppScope.read(context);
-    final s = st.s;
-    final ch = pick.chapter ?? pick.topic?.chapter;
-    final sub = pick.subject;
-    _sheet(context, s.t('st_more'), (c) => [
-          if (ch != null && ch.q > 0)
-            _SheetRow(
-              key: const ValueKey('study_boss'),
-              icon: Icons.local_fire_department_rounded,
-              title: s.t('pk_boss'),
-              meta: ch.name(st.lang),
-              onTap: () {
-                Navigator.pop(c);
-                startTest(context, () => Launch.boss(st, exam, ch));
-              },
-            ),
-          _SheetRow(
-            key: const ValueKey('study_more_level'),
-            icon: Icons.speed_rounded,
-            title: s.t('st_more_level'),
-            onTap: () {
-              Navigator.pop(c);
-              showMcqStartSheet(context, exam, pick);
-            },
-          ),
-          if (countFor(sub.pyc) > 0)
-            _SheetRow(
-              key: const ValueKey('study_more_pyq'),
-              icon: Icons.history_edu_rounded,
-              title: s.t('st_more_pyq'),
-              meta: sub.name(st.lang),
-              onTap: () {
-                Navigator.pop(c);
-                startFiltered(context, exam: exam, counts: Future.value(sub.pyc), kind: 'pyq_practice', title: 'PYQ · ${sub.name(st.lang)}', subject: sub.id, pyqOnly: true);
-              },
-            ),
-        ]);
   }
 
   void _go(BuildContext context, int i, Map<int, TabFallback> fb) {
@@ -323,30 +288,29 @@ class StudyPicker extends StatelessWidget {
       value: pick.subject.name(lang),
       onTap: () => _pickSubject(context),
     );
-    final showPart = !pick.noChapters && !pick.hidePart;
-    final part = showPart
-        ? SlimPickField(
-            key: const ValueKey('finder_part'),
-            label: s.t('pk_f_part'),
-            color: G.violet,
-            value: pick.allPartsView ? s.t('pk_all_parts') : pick.chapter!.name(lang),
-            onTap: () => _pickPart(context),
-          )
-        : null;
-    final topic = pick.noChapters
-        ? null
-        : SlimPickField(
-            key: const ValueKey('finder_topic'),
-            label: s.t('pk_f_topic'),
-            color: G.orange,
-            value: pick.scope == PickScope.topic ? pick.topic!.name(lang) : s.t(pick.noChapters ? 'pk_whole_subject' : 'pk_whole_part'),
-            onTap: () => showTopicSheet(context, exam: exam, m: m, sel: sel, pick: pick, onPick: onChanged),
-          );
+    // दौर 2 (निदेशक, 20 दिसं): हर परीक्षा में **तीनों** बटन (विषय · भाग · टॉपिक) — 1 भाग हो या भाग/टॉपिक हों ही नहीं
+    // (NTPC/SSC GD), बटन ग़ायब नहीं: 1 भाग = वही नाम; 0 = फीका "पूरा विषय" + छूने पर साफ़ कारण
+    final none = pick.noChapters;
+    final part = SlimPickField(
+      key: const ValueKey('finder_part'),
+      label: s.t('pk_f_part'),
+      color: G.violet,
+      value: none ? s.t('pk_whole_subject') : (pick.allPartsView ? s.t('pk_all_parts') : (pick.chapter ?? pick.topic?.chapter)?.name(lang) ?? s.t('pk_whole_subject')),
+      enabled: !none,
+      onTap: none ? () => toast(context, s.t('kq_no_topics_soon')) : () => _pickPart(context),
+    );
+    final topic = SlimPickField(
+      key: const ValueKey('finder_topic'),
+      label: s.t('pk_f_topic'),
+      color: G.orange,
+      value: pick.scope == PickScope.topic ? pick.topic!.name(lang) : s.t(none ? 'pk_whole_subject' : 'pk_whole_part'),
+      enabled: !none,
+      onTap: none ? () => toast(context, s.t('kq_no_topics_soon')) : () => showTopicSheet(context, exam: exam, m: m, sel: sel, pick: pick, onPick: onChanged),
+    );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       subject,
-      ?part,
-      ?topic,
-      if (pick.noChapters) ...[const SizedBox(height: 4), Text(s.t('pk_no_topics'), style: small)],
+      part,
+      topic,
     ]);
   }
 
@@ -390,19 +354,23 @@ class StudyPicker extends StatelessWidget {
 
 /// चरण A: पतली (36dp) तिरछी चुनाव-पट्टी — बाएँ रंगीन किनार, अंदर छोटा रंगीन लेबल + मान + ▾ (छूने की जगह 44dp)
 class SlimPickField extends StatelessWidget {
-  const SlimPickField({super.key, required this.label, required this.value, required this.color, this.onTap});
+  const SlimPickField({super.key, required this.label, required this.value, required this.color, this.onTap, this.enabled = true});
   final String label, value;
   final Color color;
   final VoidCallback? onTap;
+
+  /// false = फीका (सामग्री नहीं) — बटन फिर भी दिखे, छूने पर कारण
+  final bool enabled;
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
+        enabled: enabled,
         label: '$label: $value',
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: SizedBox(
+          child: Opacity(opacity: enabled ? 1 : .5, child: SizedBox(
             height: 44,
             child: Center(
               child: Container(
@@ -426,7 +394,7 @@ class SlimPickField extends StatelessWidget {
                 ]),
               ),
             ),
-          ),
+          )),
         ),
       );
 }
@@ -721,60 +689,18 @@ const maxPracticeSet = 100;
 /// चुने स्तर पर उपलब्ध प्रश्न (अधिकतम [maxPracticeSet])
 int availableFor(StudyPick p, int? lvl, [Set<String> types = const {}]) => countFor(_qtc(p), types: types, level: lvl).clamp(0, maxPracticeSet);
 
-/// v0.3.8 (निदेशक): MCQ दबाने पर सीधे एक ही खिड़की (खेल का "MCQ टेस्ट" पन्ना): कठिनाई · कितने प्रश्न · शुरू ·
-/// "रिकॉर्ड करके खेलें"। सारे स्तरों के प्रश्न (अधिकतम 100) लाते हैं — स्तर वहीं चुना जाता है (पहले से: पिछला चुना)।
+/// v0.3.8 (निदेशक): MCQ दबाने पर सीधे एक ही खिड़की। दौर 2 (निदेशक, 20 दिसं): वह खिड़की अब **पूरे ऐप का साझा MCQ-सेटअप**
+/// (mcq_setup.dart): विषय/टॉपिक → किस तरह के प्रश्न → कितने → स्टार्ट MCQ। कठिनाई कहीं नहीं; पुराना सहेजा स्तर बेअसर।
 Future<void> showMcqStartSheet(BuildContext context, String exam, StudyPick pick, {String? pageTitle}) {
   final st = AppScope.read(context);
-  final lvl = FinderSel.fromJson(st.studyFinder[exam]).lvl ?? pick.lvl;
   final p = StudyPick(subject: pick.subject, chapter: pick.chapter, topic: pick.topic, scope: pick.scope, tab: 2, lvl: null);
   // समीक्षा 09: हर पढ़ाई-रास्ते (AI टीचर, ख़ाली ग़लती-डायरी, टॉपिक) पर एक ही नाम — मेनू का "MCQ अभ्यास", पुराना "MCQ टेस्ट" नहीं
-  final title = pageTitle ?? st.s.t('t7_dr_mcq');
-  return startTest(context, () => mcqSpec(st, exam, p, pool: availableFor(p, null), level: lvl, pageTitle: title), tag: 'study_mcq');
+  return openMcqSetup(context, McqSetup.scope(exam, p), pageTitle: pageTitle ?? st.s.t('t7_dr_mcq'), tag: 'study_mcq');
 }
 
-/// "और विकल्प": प्रश्न किस तरह के (पुरानी शीट) — सिर्फ़ माँगने पर
-void _moreOptions(BuildContext context, String exam, StudyPick p) {
-  final st = AppScope.read(context);
-  startFiltered(context,
-      exam: exam,
-      counts: Future.value(_qtc(p)),
-      initial: QFilter(level: p.lvl, types: st.qFilterFor(exam).types),
-      kind: p.scope == PickScope.topic ? 'topic' : 'subject',
-      title: _title(st, p),
-      topics: p.scope == PickScope.topic ? [p.topic!.id] : null,
-      chapter: p.scope == PickScope.chapter ? p.chapter!.id : null,
-      subject: p.scope == PickScope.subject ? p.subject.id : null,
-      ref: p.topic?.id);
-}
-
-/// चुने टॉपिक/भाग/विषय का MCQ-सेट: [pool] प्रश्न लाएँ (गिनती-चुनाव की सीमा), [count] पहले से चुने
-Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {required int pool, int? count, int? level, String? pageTitle}) async {
-  final topic = p.scope == PickScope.topic;
-  final f = QFilter(level: p.lvl, types: st.qFilterFor(exam).types);
-  final avail = availableFor(p, f.level, f.types);
-  if (avail > 0 && avail < pool) pool = avail;
-  final spec = await Launch.filtered(st, exam,
-      kind: topic ? 'topic' : 'subject',
-      title: _title(st, p),
-      filter: f,
-      topics: topic ? [p.topic!.id] : null,
-      chapter: p.scope == PickScope.chapter ? p.chapter!.id : null,
-      subject: p.scope == PickScope.subject ? p.subject.id : null,
-      ref: p.topic?.id,
-      n: pool < 1 ? (topic ? 10 : 25) : pool);
-  // समीक्षा 10: English में "History · प्राचीन भारत" (एक पंक्ति में दो लिपि) नहीं — भाग का अंग्रेज़ी नाम न हो तो केवल विषय;
-  // टॉपिक का अंग्रेज़ी नाम ऊपर शीर्षक में है ही।
-  final ch = p.chapter;
-  final chName = ch == null || (st.lang == 'en' && ch.en == null) ? null : ch.name(st.lang);
-  final sub = [p.subject.name(st.lang), if (p.scope == PickScope.topic && chName != null && p.subject.chapters.length > 1) chName].join(' · ');
-  return spec?.withCount(count ?? startCount(spec.questions.length)).withStart(subtitle: sub, level: level ?? p.lvl, pageTitle: pageTitle);
-}
-
-String _title(AppState st, StudyPick p) => switch (p.scope) {
-      PickScope.topic => p.topic!.name(st.lang),
-      PickScope.chapter => p.chapter!.name(st.lang),
-      PickScope.subject => p.subject.name(st.lang),
-    };
+/// चुने टॉपिक/भाग/विषय का MCQ-सेट (साझा सेटअप वाला; [pool]/[count]/[level] पुराने बुलाने वालों के लिए, अब बेअसर)
+Future<TestSpec?> mcqSpec(AppState st, String exam, StudyPick p, {int? pool, int? count, int? level, String? pageTitle}) =>
+    buildMcqSpec(st, McqSetup.scope(exam, p), pageTitle: pageTitle);
 
 /// चुनी चीज़ खोलें: 0 नोट्स · 1 वन-लाइनर · 2 MCQ (स्तर सीधे, शीट नहीं)
 Future<void> openPick(BuildContext context, String exam, StudyPick p, int tab, {bool replace = false}) async {
@@ -796,7 +722,7 @@ Future<void> openPick(BuildContext context, String exam, StudyPick p, int tab, {
     default:
       // पढ़ते समय MCQ टैब / स्टडी रूम: सीधे खेल (गिनती खेल के शुरू-पन्ने पर, पहले से 10)
       final all = StudyPick(subject: p.subject, chapter: p.chapter, topic: p.topic, scope: p.scope, tab: 2);
-      await startTest(context, () => mcqSpec(st, exam, all, pool: availableFor(all, null), level: p.lvl));
+      await openMcqSetup(context, McqSetup.scope(exam, all));
   }
 }
 
@@ -808,8 +734,20 @@ Future<void> openStudyKind(BuildContext context, int kind, {String? pageTitle}) 
   final st = AppScope.read(context);
   final exam = st.exam;
   HomeShell.goTab(context, 1);
-  if (!st.examAvailable(exam)) return;
-  final m = await st.repo.manifest(exam);
+  final ctx0 = HomeShellState.current?.context ?? navigatorKey.currentContext;
+  // दौर 2 (निदेशक, 20 दिसं): सामग्री नहीं / लोड न हो — toast या चुप्पी नहीं, साफ़ ख़ाली-हालत पन्ना ("ALFA … जल्द आ रहे हैं")
+  if (!st.examAvailable(exam)) {
+    if (ctx0 != null && ctx0.mounted && kind < 2) await openAlfaSoon(ctx0, exam, kind);
+    return;
+  }
+  final Manifest m;
+  try {
+    m = await st.repo.manifest(exam);
+  } catch (e) {
+    debugPrint('openStudyKind: $e');
+    if (ctx0 != null && ctx0.mounted) launchFailNote(ctx0, missing: true, retry: () => openStudyKind(ctx0, kind, pageTitle: pageTitle));
+    return;
+  }
   final ctx = HomeShellState.current?.context ?? navigatorKey.currentContext;
   if (ctx == null || !ctx.mounted) return;
   final key = const ['notes', 'ol', 'mcq'][kind];
@@ -822,7 +760,11 @@ Future<void> openStudyKind(BuildContext context, int kind, {String? pageTitle}) 
   final pick = sel.resolve(m);
   final fb = fallbackTabs(pick);
   if (!enabledTabs(pick).contains(kind) && !fb.containsKey(kind)) {
-    toast(ctx, st.s.t(disabledReasonKey(pick, kind)));
+    if (kind < 2) {
+      await openAlfaSoon(ctx, exam, kind, pick: pick);
+    } else {
+      toast(ctx, st.s.t(disabledReasonKey(pick, kind)));
+    }
     return;
   }
   if (!enabledTabs(pick).contains(kind)) {
@@ -918,23 +860,14 @@ class TopicReaderHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Row(key: const ValueKey('reader_tabs'), children: [
-          for (var i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: 7),
-            Expanded(
-              child: _ReaderTab(
-                key: ValueKey('reader_tab_$i'),
-                label: labels[i],
-                count: counts[i],
-                icon: TopicTabs.icons[i],
-                color: const [G.green, G.orange, G.blue][i],
-                selected: i == tab,
-                enabled: open.contains(i),
-                onTap: () => tapTab(i),
-              ),
-            ),
-          ],
-        ]),
+        StudyKindStrip(
+          key: const ValueKey('reader_tabs'),
+          labels: labels,
+          counts: counts,
+          selected: tab,
+          enabled: [for (var i = 0; i < 3; i++) open.contains(i)],
+          onTap: tapTab,
+        ),
       ]),
     );
   }
@@ -961,62 +894,75 @@ class TopicReaderHeader extends StatelessWidget {
   }
 }
 
-/// पाठक का एक टैब: अपना रंग; चुना = भरा (गहरे अक्षर), बाकी = गहरा भराव + रंगीन किनार/नीचे की पट्टी
-class _ReaderTab extends StatelessWidget {
-  const _ReaderTab({super.key, required this.label, required this.count, required this.icon, required this.color, required this.selected, required this.enabled, required this.onTap});
-  final String label, count;
-  final IconData icon;
-  final Color color;
-  final bool selected, enabled;
-  final VoidCallback onTap;
+/// दौर 2 (निदेशक, 19 दिसं रात): नोट्स | वन-लाइनर | MCQ — **एक जुड़ी पट्टी**, तीन बराबर हिस्से, बीच में सिर्फ़ पतली खड़ी
+/// रेखा। हर हिस्सा अपने पूरे खाने में अपने रंग से भरा (नोट्स हरा · वन-लाइनर नारंगी · MCQ नीला; अंडरलाइन जितना रंग नहीं):
+/// चुना = चटक पूरा भराव + सफ़ेद गाढ़े अक्षर, बाकी = उसी रंग का गहरा भराव। नोट्स-रीडर और वन-लाइनर दोनों में यही widget
+/// ([TopicReaderHeader] से)। पट्टी 40 ऊँची (पूरा हिस्सा छूने की जगह)।
+class StudyKindStrip extends StatelessWidget {
+  const StudyKindStrip({super.key, required this.labels, required this.selected, required this.onTap, this.counts = const ['', '', ''], this.enabled = const [true, true, true]});
+  final List<String> labels, counts;
+  final int selected;
+  final List<bool> enabled;
+  final ValueChanged<int> onTap;
+
+  static const colors = [G.green, G.orange, G.blue];
+  static const height = 40.0;
+
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : (enabled ? Color.lerp(color, Colors.white, .35)! : G.muted);
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled,
-      label: count.isEmpty ? label : '$label $count',
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          height: 44,
-          child: Center(
-            child: Opacity(
-              opacity: enabled ? 1 : .45,
-              // निदेशक-फ़ीडबैक 19 दिसं: पहले Center के ढीले नाप से डिब्बा अक्षरों जितना सिकुड़ता था (हरा "नोट्स" छोटा-सा,
-              // बीच में बड़ा गैप) — अब पूरा हिस्सा भरा: तीनों बराबर, चुना पूरा भरा।
-              child: Container(
-                width: double.infinity,
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                alignment: Alignment.center,
-                decoration: ShapeDecoration(
-                  shape: SlantBorder(slant: 7, side: BorderSide(color: color, width: selected ? 0 : 1.2)),
-                  gradient: selected
-                      ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .15)!, color])
-                      : LinearGradient(colors: [G.deep(color, .35), const Color(0xFF121730)]),
-                  shadows: selected ? [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 10), BoxShadow(color: Color.lerp(color, Colors.black, .5)!, offset: const Offset(0, 2.5))] : null,
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(icon, size: 16, color: fg),
-                    const SizedBox(width: 4),
-                    Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: fg, height: 1)),
-                    if (count.isNotEmpty) ...[
+    Widget seg(int i) {
+      final c = colors[i];
+      final on = i == selected;
+      final ok = enabled[i];
+      final fg = on ? Colors.white : (ok ? Color.lerp(c, Colors.white, .55)! : G.muted);
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          enabled: ok,
+          label: counts[i].isEmpty ? labels[i] : '${labels[i]} ${counts[i]}',
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: ValueKey('reader_tab_$i'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(i),
+            child: Container(
+                  key: ValueKey('reader_tab_fill_$i'),
+                  height: height,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    gradient: on
+                        ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(c, Colors.white, .12)!, c])
+                        : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(c, ok ? .42 : .22), G.deep(c, ok ? .30 : .16)]),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(TopicTabs.icons[i], size: 16, color: fg),
                       const SizedBox(width: 4),
-                      Text(count, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11, color: fg.withValues(alpha: .85), height: 1)),
-                    ],
-                  ]),
+                      Text(labels[i], maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: on ? FontWeight.w900 : FontWeight.w700, fontSize: 14, color: fg, height: 1)),
+                      if (counts[i].isNotEmpty) ...[
+                        const SizedBox(width: 4),
+                        Text(counts[i], style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11, color: fg.withValues(alpha: .85), height: 1)),
+                      ],
+                    ]),
+                  ),
                 ),
-              ),
-            ),
           ),
         ),
-      ),
+      );
+    }
+
+    // पूरी पट्टी एक तिरछे आकार में कटी (दोनों सिरों पर), हिस्सों के बीच 1.2 की खड़ी रेखा
+    return ClipPath(
+      clipper: ShapeBorderClipper(shape: const SlantBorder(slant: 8)),
+      child: Row(children: [
+        for (var i = 0; i < 3; i++) ...[
+          if (i > 0) Container(key: ValueKey('reader_tab_div_$i'), width: 1.2, height: height, color: Colors.white.withValues(alpha: .55)),
+          seg(i),
+        ],
+      ]),
     );
   }
 }

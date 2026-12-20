@@ -207,7 +207,7 @@ class GameModeCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
                     gradient: RadialGradient(colors: [color, Color.lerp(color, C.bg, .45)!]),
                     border: Border.all(color: C.goldLight.withValues(alpha: selected ? .9 : .3), width: 2),
                   ),

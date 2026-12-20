@@ -216,6 +216,7 @@ void main() {
           expect(find.byKey(const ValueKey('room_digits')), findsOneWidget);
           // 19 दिसं 2026: घड़ी = असली स्टॉप-वॉच MM:SS.cc (RoomSession.clockMs), पढ़ाई-समय नहीं — room_b_test देखें
           expect(find.text('00:00'), findsOneWidget);
+          expect(find.text('.000'), findsOneWidget);
           await shot(t, '${lang}_${w.toInt()}_room_idle');
           st.room.start(50 * 60);
           st.clock.advance(const Duration(minutes: 5, seconds: 7));
@@ -231,7 +232,7 @@ void main() {
       }
     }
 
-    testWidgets('रोकें = गिनती रुकी; जारी रखें = आगे; शून्य करें = पूछकर, सार/मिशन नहीं', (t) async {
+    testWidgets('रोकें = गिनती रुकी; जारी रखें = आगे; एंड = सार + घड़ी शून्य (रीसेट बटन नहीं)', (t) async {
       phone(t, h: 1500);
       final st = await seeded(t);
       st.progress.doneByDay.clear();
@@ -245,14 +246,13 @@ void main() {
       st.tracker.creditStudy(30, 'notes');
       expect(st.room.studiedSec, 90);
       await pumpTab(t, st, const RoomTab());
-      await t.ensureVisible(find.byKey(const ValueKey('room_reset')));
-      await t.tap(find.byKey(const ValueKey('room_reset')));
+      expect(find.byKey(const ValueKey('room_reset')), findsNothing);
+      await t.ensureVisible(find.byKey(const ValueKey('room_finish')));
+      await t.tap(find.byKey(const ValueKey('room_finish')));
       await settle(t);
-      await t.tap(find.text(st.s.t('t8_room_reset')).last);
-      await settle(t);
+      expect(find.byKey(const ValueKey('room_summary')), findsOneWidget);
       expect(st.room.active, isFalse);
-      expect(st.room.lastSummary, isNull);
-      expect(st.progress.doneToday('room'), isFalse);
+      expect(st.progress.doneToday('room'), isFalse, reason: 'लक्ष्य पूरा नहीं हुआ');
       await teardown(t);
     });
   });

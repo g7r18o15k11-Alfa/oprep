@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 class TopBanner {
   TopBanner({required this.text, this.sub, this.icon = Icons.notifications_active_rounded, this.color = C.gold, this.onTap, this.group});
@@ -185,7 +186,7 @@ class _BannerCard extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(b.color, .3), border: Border.all(color: b.color)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(b.color, .3), border: Border.all(color: b.color)), // oval-ok: सूचना-आइकन का गोला (बटन नहीं)
                     child: Icon(b.icon, color: b.color, size: 20),
                   ),
                   const SizedBox(width: 10),
@@ -307,11 +308,10 @@ class _CoinGainLayerState extends State<CoinGainLayer> with TickerProviderStateM
               child: Container(
                 key: ValueKey('coin_gain_${g.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   gradient: const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: const Color(0xFFFFF3C4), width: 1.2),
-                  boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 12, spreadRadius: -2)],
+                  shape: const SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFFF3C4), width: 1.2)),
+                  shadows: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 12, spreadRadius: -2)],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.toll_rounded, size: 16, color: C.onGold),
