@@ -5,11 +5,15 @@
 //  • back: पहले window.alfaBack(); true = माइंड मैप ने अंदर पीछे लिया, false = यह स्क्रीन बंद
 //  • ?pro=0 में माइंड मैप का अपना कोड-पन्ना (#unl) नहीं — उसकी जगह OPrep का प्रीमियम-पन्ना (ensurePremium), सफल हो तो ?pro=1 से दोबारा
 //  • पढ़ा/पसंदीदा के निशान WebView के localStorage में (OPrep के निशानों से अलग)
+//  • मूल Java खोल (MainActivity) से बराबरी (खंड M): textZoom 100 (फ़ोन का बड़ा फ़ॉन्ट लेआउट न तोड़े), पन्ने का
+//    pinch-ज़ूम बंद (मैप का अपना ज़ूम), overscroll नहीं, और Android.setBars → दिन/रात में ऊपर-नीचे की पट्टियों का रंग
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform, visibleForTesting;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart' show AndroidWebViewController;
 
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
@@ -51,15 +55,20 @@ bool mindMapUrlIsExternal(String url) {
 @visibleForTesting
 bool mindMapBackHandled(Object? r) => r == true || r?.toString().trim().toLowerCase() == 'true';
 
-/// JS चैनल संदेश: {"t":"url","u":"…"} या {"t":"unlock"}; ग़लत संदेश = null
+/// माइंड मैप के दो रंग (app.js setTheme: रात #040A1C, दिन #FFFDF6)
+const kMindMapNight = Color(0xFF040A1C);
+const kMindMapDay = Color(0xFFFFFDF6);
+
+/// JS चैनल संदेश: {"t":"url","u":"…"}, {"t":"unlock"} या {"t":"bars","l":true|false}; ग़लत संदेश = null
 @visibleForTesting
-({String type, String? url})? parseMindMapMessage(String raw) {
+({String type, String? url, bool light})? parseMindMapMessage(String raw) {
   try {
     final m = jsonDecode(raw);
     if (m is! Map) return null;
     final t = m['t'];
-    if (t == 'url' && m['u'] is String) return (type: 'url', url: m['u'] as String);
-    if (t == 'unlock') return (type: 'unlock', url: null);
+    if (t == 'url' && m['u'] is String) return (type: 'url', url: m['u'] as String, light: false);
+    if (t == 'unlock') return (type: 'unlock', url: null, light: false);
+    if (t == 'bars') return (type: 'bars', url: null, light: m['l'] == true);
   } catch (_) {}
   return null;
 }
@@ -72,6 +81,8 @@ String mindMapShimJs({required bool pro}) => '''
   var post = function(o){ try { $kMindMapChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
   window.Android = window.Android || {};
   window.Android.openUrl = function(u){ post({t:'url', u:String(u)}); };
+  window.Android.setBars = function(c, l){ post({t:'bars', l:!!l}); };
+  post({t:'bars', l:document.body.classList.contains('light')});
   ${pro ? '' : '''var unl = document.getElementById('unl');
   if (unl && window.MutationObserver) new MutationObserver(function(){
     if (unl.classList.contains('on')) { unl.classList.remove('on'); post({t:'unlock'}); }
@@ -94,6 +105,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
   WebViewController? _c;
   late bool _pro;
   bool _loading = true;
+  bool _light = false; // माइंड मैप का दिन-मोड (Android.setBars से)
 
   @override
   void initState() {
@@ -105,7 +117,9 @@ class _MindMapScreenState extends State<MindMapScreen> {
   WebViewController _make() {
     final c = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF040A1C))
+      ..setBackgroundColor(kMindMapNight)
+      ..enableZoom(false) // मूल खोल: builtInZoomControls बंद — पन्ना pinch से नहीं बढ़ता, मैप का अपना ज़ूम
+      ..setOverScrollMode(WebViewOverScrollMode.never)
       ..addJavaScriptChannel(kMindMapChannel, onMessageReceived: (m) => _onMessage(m.message))
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (r) {
@@ -120,6 +134,8 @@ class _MindMapScreenState extends State<MindMapScreen> {
           if (mounted) setState(() => _loading = false);
         },
       ));
+    final p = c.platform;
+    if (p is AndroidWebViewController) p.setTextZoom(100); // मूल खोल: setTextZoom(100)
     _load(c);
     return c;
   }
@@ -143,6 +159,9 @@ class _MindMapScreenState extends State<MindMapScreen> {
     if (m == null || !mounted) return;
     if (m.type == 'url') {
       _openOutside(m.url!);
+    } else if (m.type == 'bars') {
+      if (m.light != _light) setState(() => _light = m.light);
+      _c?.setBackgroundColor(m.light ? kMindMapDay : kMindMapNight);
     } else if (m.type == 'unlock') {
       if (!await ensurePremium(context) || !mounted) return;
       final pro = ProAccess.unlocked;
@@ -172,13 +191,18 @@ class _MindMapScreenState extends State<MindMapScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: Scaffold(
-        backgroundColor: const Color(0xFF040A1C),
-        body: SafeArea(
-          child: Stack(children: [
-            Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),
-            if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
-          ]),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _light
+            ? SystemUiOverlayStyle.dark.copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: kMindMapDay)
+            : SystemUiOverlayStyle.light.copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: kMindMapNight),
+        child: Scaffold(
+          backgroundColor: _light ? kMindMapDay : kMindMapNight,
+          body: SafeArea(
+            child: Stack(children: [
+              Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),
+              if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+            ]),
+          ),
         ),
       ),
     );

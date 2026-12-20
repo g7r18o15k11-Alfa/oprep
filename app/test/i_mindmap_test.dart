@@ -80,8 +80,11 @@ void main() {
     });
 
     test('JS चैनल संदेश', () {
-      expect(parseMindMapMessage('{"t":"url","u":"https://t.me/x"}'), (type: 'url', url: 'https://t.me/x'));
-      expect(parseMindMapMessage('{"t":"unlock"}'), (type: 'unlock', url: null));
+      expect(parseMindMapMessage('{"t":"url","u":"https://t.me/x"}'), (type: 'url', url: 'https://t.me/x', light: false));
+      expect(parseMindMapMessage('{"t":"unlock"}'), (type: 'unlock', url: null, light: false));
+      // खंड M: Android.setBars (दिन/रात) → ऊपर-नीचे की पट्टियाँ
+      expect(parseMindMapMessage('{"t":"bars","l":true}'), (type: 'bars', url: null, light: true));
+      expect(parseMindMapMessage('{"t":"bars","l":false}'), (type: 'bars', url: null, light: false));
       expect(parseMindMapMessage('{"t":"url"}'), isNull);
       expect(parseMindMapMessage('nope'), isNull);
       expect(parseMindMapMessage('[1]'), isNull);
@@ -94,6 +97,11 @@ void main() {
       expect(free, contains("getElementById('unl')"));
       expect(pro, contains('window.Android.openUrl'));
       expect(pro, isNot(contains("getElementById('unl')")));
+      // खंड M: मूल खोल का Android.setBars भी, और शिम लगते ही मौजूदा थीम बताए (setTheme शिम से पहले चल चुका होता है)
+      for (final j in [free, pro]) {
+        expect(j, contains('window.Android.setBars'));
+        expect(j, contains("post({t:'bars', l:document.body.classList.contains('light')})"));
+      }
     });
   });
 

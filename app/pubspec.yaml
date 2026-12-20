@@ -45,6 +45,8 @@ dependencies:
   # v0.3.4 वीडियो के outro में oprep.in का QR (शुद्ध Dart, BSD-3; चित्र हम ख़ुद बनाते हैं — कोई native नहीं)
   qr: ^4.0.1
   webview_flutter: ^4.14.1
+  # माइंड मैप: textZoom 100 (मूल Java खोल जैसा) के लिए AndroidWebViewController
+  webview_flutter_android: ^4.14.1
 
 dev_dependencies:
   flutter_test:
