@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/recorder.dart';
 import 'common.dart';
+import 'shot_share.dart' show ShotMask;
 
 class Sensitive extends StatelessWidget {
   const Sensitive({super.key, required this.child, this.controller});
@@ -20,9 +21,10 @@ class Sensitive extends StatelessWidget {
   Widget build(BuildContext context) {
     final rc = controller ?? RecordingController.instance;
     return ListenableBuilder(
-      listenable: rc,
+      // F2.5: प्रगति/रैंक पन्ने का स्क्रीनशॉट बनते समय भी (ShotMask) धुंधला
+      listenable: Listenable.merge([rc, ShotMask.active]),
       builder: (context, _) {
-        if (!rc.masking) return child;
+        if (!rc.masking && !ShotMask.active.value) return child;
         return Stack(key: const ValueKey('sensitive_masked'), children: [
           ExcludeSemantics(
             child: ImageFiltered(

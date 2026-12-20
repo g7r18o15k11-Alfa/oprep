@@ -13,6 +13,7 @@ import 'essentials.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
+import '../widgets/player/player.dart' show PageTitle;
 import 'placeholder.dart';
 import '../widgets/progress/powerups.dart' show showPowerUps;
 
@@ -106,9 +107,21 @@ class CoinsHubScreen extends StatelessWidget {
     final c = st.coins;
     final toNext = Levels.toNext(c.rankEarned);
     final boost = c.boostActive(st.now);
+    // फ़ोन-जाँच 3, F2.2 (निदेशक, 20 दिसं): ऊपर सुनहरी पट्टी में "स्टोर रूम / परचेज़िंग रूम"; पन्ना नए गेम-रूप में —
+    // पीछे धीमी सुनहरी-बैंगनी रोशनी, सुनहरी पट्टी के अंदर हेडिंग, "सिक्के कैसे कमाएँ" कम-ऊँचाई की तिरछी पट्टियों में।
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('coin_hub_title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 24), children: [
+      backgroundColor: G.bg,
+      body: Aurora(
+        colors: const [G.gold2, G.special1, G.cyan],
+        child: SafeArea(
+          child: ListView(padding: const EdgeInsets.fromLTRB(10, 4, 12, 24), children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(children: [
+            const _GoldBack(),
+            Expanded(child: PageTitle(s.t('f2_hub_title'), key: const ValueKey('hub_title'))),
+          ]),
+        ),
         // बटुआ: अवतार · सिक्के (बड़े सुनहरे अंक) · कुल कमाए · लेवल + पतली पट्टी
         OpCard(
           key: const ValueKey('hub_wallet'),
@@ -155,45 +168,82 @@ class CoinsHubScreen extends StatelessWidget {
         _HubHead(s.t('hub_spend')),
         for (final (i, u) in coinUses(st).indexed) ...[_UseTile(n: i + 1, use: u), const SizedBox(height: 6)],
         _HubHead(s.t('hub_earn')),
-        OpCard(
+        // हर नियम = एक पतली तिरछी 3D पट्टी (रंग बदलते क्रम में) · दाएँ सुनहरा सिक्का-टैग
+        Column(
           key: const ValueKey('hub_earn_table'),
-          pad: const EdgeInsets.fromLTRB(12, 4, 10, 4),
-          child: Column(children: [
-            for (final (i, (k, v)) in CoinRules.table.indexed) ...[
-              if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: .06)),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, (k, v)) in CoinRules.table.indexed)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Row(children: [
-                  Expanded(child: Text(s.t(k), style: ts(13.5, w: FontWeight.w600, c: C.text, h: 1.3))),
-                  const SizedBox(width: 8),
-                  _CoinTag(v),
-                ]),
+                key: ValueKey('hub_earn_$i'),
+                padding: const EdgeInsets.only(bottom: 5, right: 4),
+                child: GameStrip(color: G.strip(i + 1), title: s.t(k), titleLines: 2, height: 36, trailing: _CoinTag(v)),
               ),
-            ],
-          ]),
+          ],
         ),
         const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(s.t('hub_footer'), style: ts(12, w: FontWeight.w600, c: C.muted, h: 1.4), textAlign: TextAlign.center),
+          child: Text(s.t('hub_footer'), style: ts(12, w: FontWeight.w700, c: G.gold1.withValues(alpha: .8), h: 1.4), textAlign: TextAlign.center),
         ),
-      ]),
+          ]),
+        ),
+      ),
     );
   }
 }
 
-/// छोटी सुनहरी सेक्शन-हेडिंग (पहले बड़ी चमकती GoldHeading, ऊपर 18 की जगह)
+/// ← वापस: सुनहरी किनार वाला छोटा तिरछा बटन (Material का सादा तीर नहीं)
+class _GoldBack extends StatelessWidget {
+  const _GoldBack();
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: AppScope.of(context).s.t('back'),
+        child: GestureDetector(
+          key: const ValueKey('hub_back'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.maybePop(context),
+          child: SizedBox(
+            width: 42,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 36,
+                height: 32,
+                decoration: ShapeDecoration(
+                  shape: const SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.3)),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(G.gold2, .45), const Color(0xFF0E1226)]),
+                ),
+                child: const Icon(Icons.arrow_back_rounded, size: 19, color: G.gold1),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// सेक्शन-हेडिंग = सुनहरी तिरछी पट्टी के अंदर गहरे अक्षर (निदेशक F2.2: "सुनहरी पट्टी के अंदर हेडिंग")
 class _HubHead extends StatelessWidget {
   const _HubHead(this.text);
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 14, 0, 6),
-        child: Row(children: [
-          Container(width: 4, height: 16, decoration: const ShapeDecoration(shape: SlantBorder(slant: 2), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad))),
-          const SizedBox(width: 7),
-          Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1, height: 1.15))),
-        ]),
+        padding: const EdgeInsets.fromLTRB(0, 14, 30, 7),
+        child: Container(
+          height: 30,
+          padding: const EdgeInsets.fromLTRB(10, 0, 18, 0),
+          decoration: ShapeDecoration(
+            shape: const SlantBorder(slant: 10, both: false, side: BorderSide(color: G.goldLip, width: 1)),
+            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+            shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 8), const BoxShadow(color: G.goldLip, offset: Offset(0, 2))],
+          ),
+          child: Row(children: [
+            const Icon(Icons.toll_rounded, size: 17, color: G.onGold),
+            const SizedBox(width: 6),
+            Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: G.onGold, height: 1.1))),
+          ]),
+        ),
       );
 }
 
@@ -234,7 +284,7 @@ class _HubRow extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 6),
-            trailing ?? Icon(Icons.chevron_right_rounded, color: Color.lerp(k, Colors.white, .3)),
+            trailing ?? (onTap == null ? const SizedBox.shrink() : StripGo(color: dim ? C.muted : k)),
           ]),
         ),
         ?below,

@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../master/master_screens.dart';
 import '../core/app_state.dart';
 import '../core/flavor.dart';
+import '../core/l10n.dart' show S;
 import '../engine/qfilter.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import 'about.dart';
+import 'record_flow.dart' show startAppRecording;
 import 'onboarding.dart' show ProfileEditScreen;
 import 'friends.dart' show TogetherInviteBanner;
 import '../widgets/today/today_tasks.dart';
@@ -88,9 +90,19 @@ class AajExamBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    // F2.4 (निदेशक, 20 दिसं): परीक्षा-पट्टी के दाएँ की ख़ाली जगह में लाल "रिकॉर्ड और शेयर" — सीधे ऐप-रिकॉर्डिंग
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Semantics(
+      child: Row(children: [
+        Expanded(child: _bar(context, st, s)),
+        const SizedBox(width: 6),
+        const RecordShareButton(),
+      ]),
+    );
+  }
+
+  Widget _bar(BuildContext context, AppState st, S s) {
+    return Semantics(
         button: true,
         label: '${s.t('exam_sheet_title')}: ${st.examName(st.exam)}',
         excludeSemantics: true,
@@ -155,6 +167,80 @@ class AajExamBar extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      );
+  }
+}
+
+/// लाल, कॉम्पैक्ट "रिकॉर्ड और शेयर" बटन (42 dp ऊँचा, तिरछे किनारे) — छूते ही record_flow का वही रास्ता
+/// ([startAppRecording]: अनुमति-खिड़की → उलटी गिनती → रिकॉर्डिंग → शेयर-स्क्रीन)। धीमी धड़कती लाल चमक (lite/कम-एनिमेशन में स्थिर)।
+class RecordShareButton extends StatefulWidget {
+  const RecordShareButton({super.key});
+
+  /// टेस्ट: असली रिकॉर्डिंग की जगह
+  @visibleForTesting
+  static Future<void> Function(BuildContext context)? debugStart;
+
+  @override
+  State<RecordShareButton> createState() => _RecordShareButtonState();
+}
+
+class _RecordShareButtonState extends State<RecordShareButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (GfxScope.still(context) || !TickerMode.valuesOf(context).enabled) {
+      _c.stop();
+      _c.value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final narrow = MediaQuery.sizeOf(context).width < 340;
+    const shape = SlantBorder(slant: 9, side: BorderSide(color: G.dangerLip, width: 1));
+    return Semantics(
+      button: true,
+      label: s.t('f2_rec_share_a'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('aaj_rec_share'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => (RecordShareButton.debugStart ?? startAppRecording)(context),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, child) => Container(
+            height: 42,
+            constraints: BoxConstraints(minWidth: narrow ? 74 : 98, maxWidth: narrow ? 82 : 116),
+            padding: EdgeInsets.fromLTRB(narrow ? 6 : 9, 0, narrow ? 7 : 10, 0),
+            decoration: ShapeDecoration(
+              shape: shape,
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Color(0xFFA5121D)]),
+              shadows: [const BoxShadow(color: G.dangerLip, offset: Offset(0, 2)), BoxShadow(color: G.danger2.withValues(alpha: .35 + .35 * _c.value), blurRadius: 6 + 8 * _c.value)],
+            ),
+            child: child,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.videocam_rounded, color: Colors.white, size: narrow ? 16 : 20),
+            SizedBox(width: narrow ? 3 : 5),
+            Flexible(
+              child: Text(s.t('f2_rec_share'),
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: narrow ? 11.5 : 12.5, color: Colors.white, height: 1.05)),
+            ),
+          ]),
         ),
       ),
     );

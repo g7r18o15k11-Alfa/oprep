@@ -17,6 +17,7 @@ import '../core/storage.dart';
 import '../core/study_time.dart';
 import '../integrations.dart';
 import '../core/theme.dart';
+import '../widgets/shot_share.dart';
 import '../widgets/common.dart' show AppScope, page, fmtHM, GfxScope;
 import '../widgets/gfx/game.dart' show GameStrip, StripGo, GameBtn, GameBtnKind;
 import '../widgets/player/player.dart' show PlayerBadgeData;
@@ -351,7 +352,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     );
     // डेटा बदला (जैसे सिक्के) — दिखने वाले हिस्सों की फिर जाँच
     _reveal.scheduleCheck();
-    return Semantics(label: s.t('plb_t_progress'), container: true, child: fx);
+    // F2.5: ऊपर "स्क्रीनशॉट लेकर शेयर करें" — पूरा दिखता पन्ना (शेल की PlayerBar के बिना) + नाम-पट्टी + ALFA वॉटरमार्क
+    return Semantics(label: s.t('plb_t_progress'), container: true, child: ShotFrame(title: '${s.t('plb_t_progress')} · ${st.examName(st.exam)}', fileTag: 'progress', child: fx));
   }
 
   bool _isOpen(String id) => _open[id] ?? (id == 'today' || ProgressTab.debugOpenAll);
@@ -380,6 +382,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final open = st.progress.openMistakes(exam).length;
     final weakN = st.progress.weakTopics(exam: exam).length;
     return [
+      const Align(key: ValueKey('pg_shot_row'), alignment: Alignment.centerRight, child: ShotShareButton()),
       if (tip != null) _tipStrip(st, tip),
       Padding(
         padding: const EdgeInsets.only(top: 6),

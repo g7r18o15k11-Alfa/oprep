@@ -82,46 +82,96 @@ class AccountCard extends StatelessWidget {
       );
     }
     final needsName = c.status == CloudStatus.needsUsername;
-    return Box(
+    // फ़ोन-जाँच 3, F2.1 (निदेशक, 20 दिसं): बॉर्डर और चमकीला (Google-नीली चमक + धीमी चमक-लकीर); "वैकल्पिक…" अपनी पट्टी में;
+    // फ़ायदे पंक्तियों में (हर दो पंक्ति के बीच divider); डेटा-disclaimer 3D पट्टी-बॉक्स के अंदर। कोई ओवल नहीं।
+    const edge = accountEdge;
+    final lite = GfxScope.lite(context);
+    const shape = ChamferShape(cut: 12, side: BorderSide(color: edge, width: 2));
+    final why = [
+      ('cl_why_board', Icons.emoji_events_rounded, G.gold2),
+      ('cl_why_groups', Icons.groups_rounded, G.cyan),
+      ('cl_why_backup', Icons.cloud_done_rounded, G.green),
+    ];
+    final card = Container(
       key: const ValueKey('account_login'),
-      color: const Color(0xFF101A2A),
-      border: const Color(0xFF26406A),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: ShapeDecoration(
+        shape: shape,
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF14295A), Color(0xFF0C1430), Color(0xFF0A0F22)], stops: [0, .55, 1]),
+        shadows: lite ? null : [BoxShadow(color: edge.withValues(alpha: .55), blurRadius: 18), BoxShadow(color: edge.withValues(alpha: .25), blurRadius: 4, spreadRadius: 1)],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
+          // Google का "G" — सफ़ेद कटे-कोने का खाना (गोल नहीं)
           Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            width: 42,
+            height: 42,
+            decoration: ShapeDecoration(
+              shape: const ChamferShape(cut: 8),
+              color: Colors.white,
+              shadows: lite ? null : [BoxShadow(color: edge.withValues(alpha: .7), blurRadius: 10)],
+            ),
             alignment: Alignment.center,
-            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4285F4), fontFamily: 'SpaceGrotesk')),
+            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4285F4), fontFamily: 'SpaceGrotesk', height: 1.1)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t(needsName ? 'cl_pick_name' : 'cl_join_t'), style: h3),
-              Text(s.t('cl_optional'), style: small),
-            ]),
+            child: Text(s.t(needsName ? 'cl_pick_name' : 'cl_join_t'),
+                key: const ValueKey('acct_title'),
+                maxLines: 2,
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.15, shadows: lite ? null : [Shadow(color: edge.withValues(alpha: .9), blurRadius: 10)])),
           ),
         ]),
-        if (!compact) ...[
-          const SizedBox(height: 10),
-          for (final k in ['cl_why_board', 'cl_why_groups', 'cl_why_backup'])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(children: [
-                const Icon(Icons.check_rounded, size: 16, color: C.notes),
-                const SizedBox(width: 6),
-                Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.35))),
-              ]),
-            ),
-          const SizedBox(height: 6),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.lock_rounded, size: 15, color: C.greenText),
+        const SizedBox(height: 8),
+        // "वैकल्पिक — बिना लॉग-इन भी पूरा ऐप चलता है" — हरी तिरछी पट्टी
+        Container(
+          key: const ValueKey('acct_optional'),
+          constraints: const BoxConstraints(minHeight: 30),
+          padding: const EdgeInsets.fromLTRB(10, 4, 14, 4),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 8, side: BorderSide(color: G.green.withValues(alpha: .8), width: 1.2)),
+            gradient: LinearGradient(colors: [G.deep(G.green, .45), const Color(0xFF0D1A1A)]),
+          ),
+          child: Row(children: [
+            const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF7CF5B0)),
             const SizedBox(width: 6),
-            Expanded(child: Text(s.t('cl_privacy_line'), style: const TextStyle(fontSize: 12.5, color: C.greenText, height: 1.4))),
+            Expanded(child: Text(s.t('cl_optional'), style: ts(12.5, w: FontWeight.w700, c: const Color(0xFFD5FFE8), h: 1.25))),
           ]),
+        ),
+        if (!compact) ...[
+          const SizedBox(height: 8),
+          // फ़ायदे: एक-एक पंक्ति (रंगीन आइकन-खाना + पाठ), हर दो पंक्ति के बीच पतली रेखा
+          Container(
+            key: const ValueKey('acct_why'),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: ShapeDecoration(
+              shape: ChamferShape(cut: 8, side: BorderSide(color: Colors.white.withValues(alpha: .10))),
+              color: const Color(0x66050914),
+            ),
+            child: Column(children: [
+              for (final (i, (k, icon, col)) in why.indexed) ...[
+                if (i > 0) Divider(key: ValueKey('acct_div_$i'), height: 1, thickness: 1, color: edge.withValues(alpha: .28)),
+                Padding(
+                  key: ValueKey('acct_why_$k'),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: col.withValues(alpha: .8))), color: G.deep(col, .45)),
+                      child: Icon(icon, size: 16, color: Color.lerp(col, Colors.white, .25)),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(child: Text(s.t(k), style: ts(14, w: FontWeight.w700, c: G.text, h: 1.25))),
+                  ]),
+                ),
+              ],
+            ]),
+          ),
+          const SizedBox(height: 8),
+          const _PrivacyStrip(),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         PrimaryButton(
           key: const ValueKey('google_login'),
           label: s.t(needsName ? 'cl_pick_name' : 'cl_join'),
@@ -130,9 +180,54 @@ class AccountCard extends StatelessWidget {
         ),
       ]),
     );
+    // किनार पर धीमी चमक-लकीर (गति-बजट: एक ही लूप; lite/कम-एनिमेशन में स्थिर)
+    return ShimmerSweep(period: const Duration(milliseconds: 5200), strength: .12, shape: shape, child: card);
   }
 
+  /// "Google से जुड़ें" कार्ड की चमकीली किनार (Google-नीला)
+  static const accountEdge = Color(0xFF4FA3FF);
+
   static String _fmt(DateTime t) => '${t.day}/${t.month} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+}
+
+/// डेटा-disclaimer की 3D पट्टी-बॉक्स: ऊपर हल्की चमक-धार, नीचे गहरा होंठ (उभरा हुआ), बाएँ हरी 🔒 पट्टी
+class _PrivacyStrip extends StatelessWidget {
+  const _PrivacyStrip();
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    const k = G.green;
+    const shape = SlantBorder(slant: 8, both: false);
+    return Container(
+      key: const ValueKey('acct_privacy'),
+      decoration: ShapeDecoration(
+        shape: shape,
+        color: const Color(0xFF06231A),
+        // 3D: नीचे गहरा होंठ
+        shadows: [BoxShadow(color: G.deep(k, .25), offset: const Offset(0, 3)), const BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 4))],
+      ),
+      child: Container(
+        decoration: ShapeDecoration(
+          shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: k.withValues(alpha: .55))),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(G.deep(k, .5), Colors.white, .08)!, G.deep(k, .30)]),
+        ),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 5, color: k),
+            const SizedBox(width: 8),
+            const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.lock_rounded, size: 16, color: Color(0xFF7CF5B0))),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 7, 14, 8),
+                child: Text(s.t('cl_privacy_line'), style: ts(12.5, w: FontWeight.w600, c: const Color(0xFFCFF7E2), h: 1.4)),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class _Act extends StatelessWidget {
@@ -1370,6 +1465,20 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('del_title'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        // F2.3 (निदेशक, 20 दिसं): ऊपर साफ़ "⚠ खतरा" चेतावनी (लाल तिरछी पट्टी)
+        Container(
+          key: const ValueKey('del_danger'),
+          height: 40,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: const ShapeDecoration(
+            shape: SlantBorder(slant: 10, side: BorderSide(color: G.dangerLip)),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2]),
+          ),
+          child: Row(children: [
+            Expanded(child: Text(s.t('f2_al_danger'), maxLines: 1, style: ts(17, w: FontWeight.w900, c: Colors.white, h: 1.1))),
+          ]),
+        ),
         Text(s.t(online ? 'del_intro_cloud' : 'del_intro_local'), style: body),
         const SizedBox(height: 12),
         Box(

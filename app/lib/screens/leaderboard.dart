@@ -14,6 +14,7 @@ import '../cloud/cloud_service.dart';
 import '../cloud/sync_logic.dart' show CloudBudget;
 import '../core/app_state.dart';
 import '../engine/schedule.dart';
+import '../widgets/shot_share.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G, SlantBorder, ChamferShape, GoldCoin;
 import '../widgets/player/player.dart';
@@ -144,13 +145,17 @@ class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProvide
         final me = st.cloud.uid;
         final top = rows.take(10).toList();
         final myRow = rows.where((r) => r.uid == me).firstOrNull;
-        return Column(children: [
+        return ShotFrame(
+          title: '${s.t('plb_t_rank')} · ${st.examName(st.exam)}',
+          fileTag: 'rank',
+          child: Column(children: [
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => setState(() => _load(refresh: true)),
               child: ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 12), children: [
-                WeekCountdown(left: left),
-                const SizedBox(height: 6),
+                // F2.5: उलटी-गिनती के दाएँ "स्क्रीनशॉट लेकर शेयर करें"
+                Row(children: [Expanded(child: WeekCountdown(left: left)), const SizedBox(width: 6), const ShotShareButton(shrinkNarrow: true)]),
+                const SizedBox(height: 2),
                 if (!st.cloud.signedIn) ...[const AccountCard(), const SizedBox(height: 8)],
                 SegmentBar(
                   key: const ValueKey('lb_seg'),
@@ -178,7 +183,8 @@ class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProvide
             ),
           ),
           if (b != null) _MyBar(b: b, rows: rows, myRow: myRow, fx: fx),
-        ]);
+        ]),
+        );
       },
     );
   }
