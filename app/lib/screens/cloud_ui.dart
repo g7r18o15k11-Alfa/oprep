@@ -15,6 +15,7 @@ import '../integrations.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/community_ui.dart';
+import '../widgets/player/player.dart' show PageTitle;
 import 'report_block.dart' show showReportSheet;
 import '../widgets/sensitive.dart';
 import '../widgets/rewards.dart';
@@ -1086,8 +1087,8 @@ class GroupChatScreenState extends State<GroupChatScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 4, 12, 0),
               child: Column(children: [
-                const CommPlayerBar(lead: CommBack()),
-                CommTitle(widget.group.name, icon: Icons.groups_rounded),
+                const CommTopBar(),
+                PageTitle(widget.group.name),
                 // आज की आग + सदस्य-बटन (कम ऊँचाई; नियम एक पंक्ति में नीचे)
                 FutureBuilder<List<MemberRow>>(
                   future: _mem,

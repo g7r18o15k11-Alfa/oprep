@@ -8,14 +8,13 @@ import '../cloud/live_service.dart';
 import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import '../widgets/community_ui.dart';
-import '../widgets/gfx/game.dart' show G, MenuGlowButton;
+import '../widgets/gfx/game.dart' show G;
 import '../widgets/photo_avatar.dart';
 import 'challenges.dart';
 import 'cloud_ui.dart';
 import 'coinloot.dart';
 import 'friends.dart';
 import 'qa.dart';
-import 'shell.dart' show HomeShell;
 
 /// कम्युनिटी (निदेशक, 20 दिसं: "आते ही ख़ुशी आए"): [PlayerBar] → बड़ा "कम्युनिटी" → 🔊🔔भाषा (बाएँ "अभी N पढ़ रहे") →
 /// "आपके साथी" (षट्कोण अवतार, ऑनलाइन धड़कन) → छोटा लीडरबोर्ड → पाँच पट्टियाँ, हर एक पर केवल शीर्षक।
@@ -56,9 +55,8 @@ class CommunityTab extends StatelessWidget {
     return CommBackdrop(
       phase: phase,
       child: ListView(padding: const EdgeInsets.fromLTRB(10, 4, 12, 24), children: [
-        CommPlayerBar(lead: MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context))),
-        CommTitle(s.t('cx_title'), icon: Icons.diversity_3_rounded),
-        const CommToolsRow(left: StudyingNowChip(), voiceId: 'community', aiTeacher: true),
+        // PlayerBar → "कम्युनिटी" → औज़ार-पंक्ति अब HomeShell लगाता है (साझा, हर टैब पर) — यहाँ केवल "अभी N पढ़ रहे"
+        const Align(alignment: Alignment.centerLeft, child: Padding(padding: EdgeInsets.only(bottom: 6), child: StudyingNowChip())),
         if (!signed) ...[const AccountCard(), const SizedBox(height: 10)] else ...[CommSquad(initial: squad), const SizedBox(height: 8)],
         const LeaderboardCard(compact: true),
         const SizedBox(height: 10),

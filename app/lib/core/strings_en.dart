@@ -2779,4 +2779,12 @@ const Map<String, String> stringsEn = {
   'cx_nt_3': 'You can turn off each alert type in Settings.',
   'cx_lt_gone': 'Away over 60 seconds mid-game: play goes on if you have a partner, else it stops.',
   'back': 'Back',
+  // Shared frame (PlayerBar / PageTitle / PlayerBadge)
+  'plb_level': 'Level {n}',
+  'plb_t_today': "Today's Study",
+  'plb_t_study': 'Study Area',
+  'plb_t_room': 'Self Study Room',
+  'plb_t_comm': 'Community',
+  'plb_t_rank': 'Leader Board',
+  'plb_t_progress': 'Progress Report',
 };

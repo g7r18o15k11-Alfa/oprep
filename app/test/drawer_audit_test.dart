@@ -216,7 +216,8 @@ void main() {
 
   for (final lang in ['hi', 'en']) {
     for (final w in [360.0, 320.0]) {
-      testWidgets('$lang ${w.toInt()}: टैब-हेडर एक पंक्ति, overflow नहीं (पढ़ाई · रूम · साथी · रैंक · प्रगति)', (t) async {
+      // निदेशक (दूसरा फ़ीडबैक भाग 2): ☰ ऊपर PlayerBar में; 🔔 और भाषा शीर्षक के नीचे की एक ही पंक्ति (PageToolsRow) में
+      testWidgets('$lang ${w.toInt()}: टैब-हेडर (PlayerBar · शीर्षक · औज़ार-पंक्ति), overflow नहीं (पढ़ाई · रूम · साथी · रैंक · प्रगति)', (t) async {
         _phone(t, w: w);
         final st = await seeded(t, lang: lang);
         await t.pumpWidget(app(st, const HomeShell()));
@@ -226,17 +227,18 @@ void main() {
           await settle(t);
           final e = t.takeException();
           expect(e, isNull, reason: 'tab $i: ${_why(e)}');
-          // IndexedStack: हर टैब का हेडर बना रहता है — सिर्फ़ दिख रहे (hit-testable) वाले
           final menu = find.byKey(const ValueKey('menu_button')).hitTestable();
           expect(menu, findsOneWidget, reason: 'tab $i');
           final bell = find.byKey(const ValueKey('notify_bell')).hitTestable();
           final chip = find.byKey(const ValueKey('lang_chip')).hitTestable();
-          // सब एक ही पंक्ति में, बीच में (ऊर्ध्व केंद्र लगभग बराबर)
-          // साथी (3) — नियॉन स्क्वॉड (निदेशक, 20 दिसं): मेनू PlayerBar में; 🔊/🔔/भाषा की पंक्ति शीर्षक के नीचे
-          final cy = i == 3 ? t.getCenter(bell).dy : t.getCenter(menu).dy;
-          if (i == 3) expect(cy, greaterThan(t.getRect(menu).bottom), reason: 'tab 3: औज़ार-पंक्ति PlayerBar के नीचे');
-          expect((t.getCenter(bell).dy - cy).abs(), lessThan(3), reason: 'tab $i bell');
+          expect(bell, findsOneWidget, reason: 'tab $i');
+          expect(chip, findsOneWidget, reason: 'tab $i');
+          // घंटी और भाषा एक ही पंक्ति में (ऊर्ध्व केंद्र लगभग बराबर), शीर्षक के नीचे; ☰ शीर्षक के ऊपर
+          final cy = t.getCenter(bell).dy;
           expect((t.getCenter(chip).dy - cy).abs(), lessThan(3), reason: 'tab $i chip');
+          final title = t.getRect(find.byKey(const ValueKey('page_title')));
+          expect(cy, greaterThan(title.bottom), reason: 'tab $i: औज़ार शीर्षक के नीचे');
+          expect(t.getCenter(menu).dy, lessThan(title.top), reason: 'tab $i: ☰ ऊपर PlayerBar में');
           expect(t.getRect(chip).right, lessThanOrEqualTo(w), reason: 'tab $i');
         }
         await teardown(t);

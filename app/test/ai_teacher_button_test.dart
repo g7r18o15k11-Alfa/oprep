@@ -79,7 +79,8 @@ void main() {
             t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
             await settle(t);
             expect(t.takeException(), isNull, reason: 'tab $i');
-            final btn = _k('ai_teacher_btn').hitTestable();
+            // निदेशक (दूसरा फ़ीडबैक भाग 2): बटन हर टैब पर शीर्षक के नीचे की साझा औज़ार-पंक्ति (PageToolsRow) में
+            final btn = find.descendant(of: _k('page_tools'), matching: _k('ai_teacher_btn')).hitTestable();
             expect(btn, findsOneWidget, reason: 'tab $i');
             final r = t.getRect(btn);
             // शीर्षक पूरा (… से कटा नहीं) — 320 पर बटन ठीक नीचे वाली पंक्ति में चला जाता है
@@ -107,11 +108,10 @@ void main() {
               // पढ़ाई: परीक्षा-नाम 320 पर भी दिखे (बटन उसकी जगह न खाए) — बटन बड़े शीर्षक की पंक्ति में
               final name = find.descendant(of: _k('study_exam_badge'), matching: find.byType(Text)).first;
               expect(t.getSize(name).width, greaterThan(30), reason: 'परीक्षा-नाम छिपा');
-              expect(r.top, greaterThan(t.getRect(_k('study_exam_badge')).bottom - 1), reason: 'शीर्षक-पंक्ति में');
             }
-            if (i != 0 && title.evaluate().isNotEmpty) {
+            if (title.evaluate().isNotEmpty) {
               final tr = t.getRect(title);
-              expect(tr.right <= r.left + .5 || tr.bottom <= r.top + .5, isTrue, reason: 'tab $i title पर चढ़ा');
+              expect(tr.bottom <= r.top + .5, isTrue, reason: 'tab $i: बटन शीर्षक के नीचे की पंक्ति में');
             }
             await _shot(t, 'tab${i}_${lang}_${w.toInt()}');
           }

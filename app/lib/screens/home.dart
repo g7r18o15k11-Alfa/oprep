@@ -4,18 +4,11 @@ import '../master/master_screens.dart';
 import '../core/app_state.dart';
 import '../core/flavor.dart';
 import '../engine/qfilter.dart';
-import '../integrations.dart';
 import 'qfilter_sheet.dart';
-import '../widgets/ai_teacher_button.dart' show AiTeacherButton;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
-import '../widgets/photo_avatar.dart';
-import '../widgets/sensitive.dart';
-import '../widgets/voice_button.dart';
 import 'about.dart';
 import 'onboarding.dart' show ProfileEditScreen;
-import 'inbox.dart' show NotifyBell;
-import 'shell.dart';
 import 'friends.dart' show TogetherInviteBanner;
 import '../widgets/today/today_tasks.dart';
 
@@ -71,7 +64,7 @@ class _TodayTabState extends State<TodayTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: [
-        const HomeHeader(),
+        // ऊपरी प्लेयर-पट्टी/शीर्षक/औज़ार अब HomeShell में (हर टैब पर एक जैसे) — यहाँ दोहराए नहीं
         const MovedHint(),
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
         if (st.cloud.signedIn) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
@@ -352,198 +345,6 @@ class HexClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(HexClipper old) => false;
-}
-
-/// हेडर (गेम-रूप, निदेशक 19 दिसं 2026 — mockup ①): पतला प्लेयर-कार्ड, एक पंक्ति: ☰ (चमकता) · षट्कोण सुनहरे फ़्रेम में
-/// बड़ा अवतार + "LV n" · चमकता नाम + "ID · @username" सुनहरी पट्टी · सिक्के (लगातार चमक → "सिक्के कहाँ लगाएँ")।
-/// नीचे पतली पंक्ति (दाएँ): 🔥 लगातार दिन · 🔔 · "भाषा: हिंदी ▾"। फिर सुनहरी रेखा।
-class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    final s = st.s;
-    final narrow = MediaQuery.sizeOf(context).width < 350;
-    final user = st.cloud.signedIn ? st.cloud.username : null;
-    final av = narrow ? 46.0 : 50.0;
-    final name = st.profile.name.isEmpty ? 'OPrep' : st.profile.name;
-    final streak = st.streak;
-    final avatar = Semantics(
-      button: true,
-      label: s.t('my_profile'),
-      child: GestureDetector(
-        key: const ValueKey('home_avatar'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => openProfile(context),
-        child: SizedBox(
-          width: av + 4,
-          height: av + 8,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.topCenter,
-            children: [
-              ClipPath(
-                clipper: const HexClipper(),
-                child: Container(
-                  width: av,
-                  height: av,
-                  padding: const EdgeInsets.all(2.5),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
-                  ),
-                  child: ClipPath(
-                    clipper: const HexClipper(),
-                    child: ColoredBox(
-                      color: G.s1,
-                      // v0.3.7: अपनी फ़ोटो (हो तो) — सिर्फ़ ख़ुद को और आपसी दोस्तों को दिखती है
-                      child: MyPhotoOr(
-                        size: av - 5,
-                        fallback: Integrations.avatar(level: st.coins.levelIndex, size: av - 5, equipped: st.coins.equippedSet),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(bottom: 0, left: 0, child: GoldTag(s.f('ga_lv', {'n': st.coins.levelIndex + 1}), size: 9.5)),
-            ],
-          ),
-        ),
-      ),
-    );
-    final nameCol = Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => openProfile(context),
-        child: Sensitive(
-          child: Column(
-            key: const ValueKey('home_name'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // पूरा नाम पढ़ा जाए: जगह कम हो तो अक्षर थोड़े छोटे (20 → 13), फिर भी न आए तो "…"
-              LayoutBuilder(
-                builder: (context, box) {
-                  var size = narrow ? 18.0 : 20.0;
-                  while (size > 13) {
-                    final tp = TextPainter(
-                      text: TextSpan(
-                        text: name,
-                        style: DefaultTextStyle.of(context).style.merge(ts(size, w: FontWeight.w800, h: 1.15)),
-                      ),
-                      textDirection: TextDirection.ltr,
-                      textScaler: MediaQuery.textScalerOf(context),
-                      maxLines: 1,
-                    )..layout();
-                    if (tp.width <= box.maxWidth) break;
-                    size -= .5;
-                  }
-                  return ShaderMask(
-                    blendMode: BlendMode.srcIn,
-                    shaderCallback: (r) => const LinearGradient(colors: [Colors.white, G.gold1, G.gold2], stops: [0, .55, 1]).createShader(r),
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ts(size, w: FontWeight.w800, c: Colors.white, h: 1.15),
-                    ),
-                  );
-                },
-              ),
-              if (user != null && user.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Container(
-                  key: const ValueKey('home_username'),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
-                  decoration: const ShapeDecoration(
-                    shape: SlantBorder(slant: 5),
-                    gradient: LinearGradient(colors: [G.gold1, G.gold2]),
-                  ),
-                  child: Text(
-                    s.f('ga_id', {'u': '@$user'}),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11, color: G.onGold, height: 1.25),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-    final coins = Semantics(
-      label: s.t('coin_hub_title'),
-      child: CoinShine(key: coinChipKey, text: compactCoins(st.coins.balance, st.lang), onTap: CoinChip.openHub == null ? null : () => CoinChip.openHub!(context)),
-    );
-    return Column(
-      key: const ValueKey('home_header'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GameCard(
-          pad: const EdgeInsets.fromLTRB(4, 3, 8, 3),
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                MenuGlowButton(key: const ValueKey('menu_button'), onTap: () => HomeShell.openMenu(context)),
-                const SizedBox(width: 6),
-                avatar,
-                const SizedBox(width: 8),
-                nameCol,
-                const SizedBox(width: 4),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: narrow ? 92 : 112),
-                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: coins),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // पतली दूसरी पंक्ति (दाएँ): 🔊 · 🔥 · 🔔 · भाषा
-        SizedBox(
-          height: 44,
-          child: Row(
-            children: [
-              const VoiceReplayButton('today', size: 26, minWidth: 40, minHeight: 40),
-              // AI टीचर (निदेशक, 19 दिसं): हर मुख्य टैब के ऊपर — यहाँ बाईं ख़ाली जगह में, पूरे नाप का (FittedBox में नहीं, ताकि छोटा न हो)
-              AiTeacherButton(label: MediaQuery.sizeOf(context).width >= 360),
-              const Spacer(),
-              Flexible(
-                flex: 20,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (streak > 0) ...[
-                        Container(
-                          key: const ValueKey('home_streak'),
-                          height: 28,
-                          padding: const EdgeInsets.symmetric(horizontal: 9),
-                          decoration: ShapeDecoration(
-                            shape: const SlantBorder(slant: 6, side: BorderSide(color: G.orange, width: 1.2)),
-                            gradient: LinearGradient(colors: [G.deep(G.orange, .5), G.s1]),
-                          ),
-                          child: StreakFlame(streak: streak, studiedToday: st.tracker.todaySeconds > 0, evening: st.now.hour >= 18),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      const NotifyBell(size: 34),
-                      const SizedBox(width: 2),
-                      const LangDropChip(),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const GoldDivider(margin: EdgeInsets.fromLTRB(4, 0, 4, 4)),
-      ],
-    );
-  }
 }
 
 /// 🔥 लगातार दिन — धीरे "साँस लेती" (2 s, 1→1.05); शाम को आज की पढ़ाई न हुई हो तो थोड़ी तेज़ हिलती (0.8 s) —

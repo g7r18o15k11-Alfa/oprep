@@ -6,20 +6,18 @@
 // पट्टी पर केवल शीर्षक, निर्देश 1–2 पंक्ति (ज़्यादा हो तो अलग छोटी पट्टियाँ), रंग = अर्थ, 2D सपाट बैज नहीं।
 // गति-बजट: पीछे का एक धीमा लूप (CommBackdrop) + सबसे ज़रूरी बटन की चमक; बाकी स्थिर। lite/कम-एनिमेशन में सब स्थिर।
 //
-// PlayerBar और PageTitle गेमिंग-थ्रेड के साझा विजेट हैं; जब तक वे शाखा में नहीं आते, यहाँ [CommPlayerBar] और
-// [CommTitle] उनकी जगह रखते हैं — आते ही केवल इन दो की देह बदलनी है, कोई पन्ना नहीं।
+// PlayerBar और PageTitle गेमिंग-थ्रेड के साझा विजेट हैं (widgets/player/): मुख्य टैब पर HomeShell लगाता है, अंदर के
+// पन्नों पर [CommPage] ([CommTopBar] = ← + PlayerBar, फिर PageTitle)।
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../integrations.dart';
 import 'ai_teacher_button.dart' show AiTeacherButton;
+import 'player/player.dart' show PlayerBar, PageTitle;
 import '../screens/inbox.dart' show NotifyBell;
 import '../screens/home.dart' show LangDropChip;
 import 'common.dart';
 import 'gfx/game.dart';
-import 'photo_avatar.dart';
-import 'sensitive.dart';
 import 'voice_button.dart';
 
 // ------------------------------------------------------------------ रूप (थीम)
@@ -375,134 +373,6 @@ Color commColorFor(String name) {
 
 // ------------------------------------------------------------------ ऊपर का हिस्सा
 
-/// (अस्थायी) गेमिंग-थ्रेड के साझा PlayerBar की जगह: षट्कोण-अवतार + LV · नाम · ID · लेवल-धातु · सिक्के — एक कॉम्पैक्ट
-/// क्षैतिज पट्टी (52dp)। छूने पर प्रोफ़ाइल। [lead] = ☰ मेनू (टैब) या ← वापस (अंदर के पन्ने)।
-class CommPlayerBar extends StatelessWidget {
-  const CommPlayerBar({super.key, this.lead, this.onTap});
-  final Widget? lead;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    final pal = CommPalette.of();
-    final name = st.profile.name.isEmpty ? 'OPrep' : st.profile.name;
-    final id = st.cloud.signedIn && st.cloud.username != null ? '@${st.cloud.username}' : null;
-    const shape = SlantBorder(slant: 12, both: false);
-    final bar = Container(
-      key: const ValueKey('comm_player_bar'),
-      height: 54,
-      decoration: ShapeDecoration(
-        shape: shape,
-        gradient: LinearGradient(colors: [G.deep(pal.accent, .42), const Color(0xF0101428), G.deep(pal.accent2, .30)], stops: const [0, .6, 1]),
-        shadows: [BoxShadow(color: pal.accent.withValues(alpha: .25), blurRadius: 14)],
-      ),
-      child: Stack(children: [
-        // ऊपर-नीचे पतली चमकती रेखा
-        Positioned(left: 0, right: 12, top: 0, child: Container(height: 1.4, color: pal.accent.withValues(alpha: .8))),
-        Positioned(left: 12, right: 0, bottom: 0, child: Container(height: 1.4, color: pal.accent2.withValues(alpha: .6))),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 3, 14, 3),
-          child: Row(children: [
-            HexAvatar(
-              size: 38,
-              level: st.coins.levelIndex + 1,
-              child: MyPhotoOr(size: 64, fallback: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Sensitive(
-                  child: ShaderMask(
-                    shaderCallback: (r) => LinearGradient(colors: pal.titleGrad).createShader(r),
-                    child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.1)),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(children: [
-                  if (id != null) Flexible(flex: 3, child: Sensitive(child: GoldTag(id, size: 9.5))),
-                  if (id != null) const SizedBox(width: 5),
-                  Flexible(flex: 2, child: MetalBadge(st.coins.levelNameIn(st.lang), metal: Metal.gold, small: true)),
-                ]),
-              ]),
-            ),
-            const SizedBox(width: 6),
-            CoinShine(text: compactCoins(st.coins.balance, st.lang)),
-          ]),
-        ),
-      ]),
-    );
-    return Row(children: [
-      ?lead,
-      if (lead != null) const SizedBox(width: 6),
-      Expanded(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: bar)),
-    ]);
-  }
-}
-
-/// (अस्थायी) गेमिंग-थ्रेड के साझा PageTitle की जगह: बड़े अक्षर, बीच में, पर पट्टी कम ऊँची (38dp);
-/// दोनों ओर तिरछी चमकती रेखाएँ; अक्षरों पर धीमी चमक (गति-बजट का दूसरा लूप)।
-class CommTitle extends StatelessWidget {
-  const CommTitle(this.text, {super.key, this.icon});
-  final String text;
-  final IconData? icon;
-  @override
-  Widget build(BuildContext context) {
-    final pal = CommPalette.of();
-    const shape = SlantBorder(slant: 14);
-    final label = Row(mainAxisSize: MainAxisSize.min, children: [
-      if (icon != null) ...[Icon(icon, size: 22, color: pal.titleGrad[1]), const SizedBox(width: 7)],
-      // लंबा शीर्षक (जैसे ग्रुप का नाम) "…" से कटे नहीं — पूरा दिखे, ज़रूरत हो तो थोड़ा छोटा
-      Flexible(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: ShaderMask(
-          shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: pal.titleGrad).createShader(r),
-          child: Text(text,
-              key: const ValueKey('comm_title'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 24, color: Colors.white, height: 1.05, letterSpacing: .6, shadows: [
-                Shadow(color: pal.accent.withValues(alpha: .7), blurRadius: 14),
-              ])),
-          ),
-        ),
-      ),
-    ]);
-    Widget strip = Container(
-      height: 40,
-      decoration: ShapeDecoration(
-        shape: shape,
-        gradient: LinearGradient(colors: [pal.accent.withValues(alpha: 0), G.deep(pal.accent, .45).withValues(alpha: .85), G.deep(pal.accent2, .40).withValues(alpha: .85), pal.accent2.withValues(alpha: 0)], stops: const [0, .28, .72, 1]),
-      ),
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: label,
-    );
-    strip = ShimmerSweep(period: const Duration(milliseconds: 4200), strength: .35, shape: shape, child: strip);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Stack(alignment: Alignment.center, children: [
-        Positioned(left: 0, right: 0, top: 2, child: _GlowLine(color: pal.accent)),
-        Positioned(left: 0, right: 0, bottom: 2, child: _GlowLine(color: pal.accent2)),
-        strip,
-      ]),
-    );
-  }
-}
-
-class _GlowLine extends StatelessWidget {
-  const _GlowLine({required this.color});
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-        height: 1.2,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [color.withValues(alpha: 0), color, color.withValues(alpha: 0)]),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: .6), blurRadius: 5)],
-        ),
-      );
-}
-
 /// शीर्षक के नीचे की पंक्ति: बाएँ [left] (जैसे "अभी 17 पढ़ रहे"), दाएँ 🔊 · 🔔 · भाषा — हर पन्ने पर एक जैसी।
 class CommToolsRow extends StatelessWidget {
   const CommToolsRow({super.key, this.left, this.voiceId, this.voiceIntro = false, this.aiTeacher = false});
@@ -566,6 +436,16 @@ class CommBack extends StatelessWidget {
 
 /// कम्युनिटी का अंदर वाला पन्ना: पीछे जीवंत दृश्य · [← | PlayerBar] · शीर्षक · औज़ार-पंक्ति · सामग्री (सूची)।
 /// [bottom] = नीचे टिका पतला मुख्य बटन (जैसे "दोस्त जोड़ें")।
+/// अंदर के पन्नों का सबसे ऊपरी हिस्सा: ← वापस + साझा [PlayerBar] (गेमिंग-थ्रेड का; ☰ केवल मुख्य टैब पर)
+class CommTopBar extends StatelessWidget {
+  const CommTopBar({super.key});
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.only(bottom: 4),
+        child: Row(children: [CommBack(), Expanded(child: PlayerBar(coinTarget: false))]),
+      );
+}
+
 class CommPage extends StatelessWidget {
   const CommPage({super.key, required this.title, required this.children, this.icon, this.voiceId, this.voiceIntro = false, this.toolsLeft, this.bottom, this.phase, this.padding});
   final String title;
@@ -586,8 +466,8 @@ class CommPage extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(padding: padding ?? const EdgeInsets.fromLTRB(10, 4, 12, 20), children: [
-                const CommPlayerBar(lead: CommBack()),
-                CommTitle(title, icon: icon),
+                const CommTopBar(),
+                PageTitle(title),
                 CommToolsRow(left: toolsLeft, voiceId: voiceId, voiceIntro: voiceIntro),
                 ...children,
               ]),
