@@ -1,0 +1,50 @@
+{
+ "source": "/mnt/project-files/exam_oneliners/DAR",
+ "bank": "v1.4",
+ "qbank": "v1.3",
+ "counts": {
+  "conflict_answer": 59,
+  "conflict_options": 53,
+  "conflict_options+answer": 28,
+  "dar_mcq": 7447,
+  "en_patch": 2801,
+  "ol_en": 9097,
+  "ol_hi_only": 15,
+  "ol_new": 9112,
+  "ol_placed_chapter": 1278,
+  "ol_placed_chapter_plurality": 60,
+  "ol_placed_name": 505,
+  "ol_placed_subtopic": 6777,
+  "ol_placed_topic": 492,
+  "q_new": 4477,
+  "q_placed_chapter": 582,
+  "q_placed_chapter_plurality": 26,
+  "q_placed_name": 298,
+  "q_placed_subtopic": 3321,
+  "q_placed_topic": 250,
+  "q_type_match": 32,
+  "q_type_negative": 215,
+  "q_type_numeric": 328,
+  "q_type_sequence": 19,
+  "q_type_simple": 3848,
+  "q_type_statement": 35,
+  "replaces_answer_null": 3,
+  "skip_pack_excluded": 32
+ },
+ "placement": {
+  "subtopic": 533,
+  "chapter": 177,
+  "name": 108,
+  "topic": 89,
+  "chapter_plurality": 12,
+  "subject": 1
+ },
+ "skipped_pack_excluded": {
+  "other": 1,
+  "उत्तर-स्रोत: पुस्तक (YCT) हल — स्वयं जाँ": 22,
+  "उत्तर-स्रोत: स्वयं जाँचा (आधिकारिक कुंजी": 2,
+  "चित्र-आधारित/विकल्प अधूरे — चित्र मूल PD": 5,
+  "टिप्पणी: पुस्तक उत्तर c": 1,
+  "टिप्पणी: विकल्प चित्र रूप में (PDF); चित": 1
+ }
+}

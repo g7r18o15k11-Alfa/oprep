@@ -45,7 +45,8 @@ import qlayout  # noqa: E402
 import topic_links  # noqa: E402
 from collections import Counter, OrderedDict, defaultdict
 
-ROOT = '/home/claude/oprep'
+# OPREP_ROOT: worktree से बनाना हो तो (डिफ़ॉल्ट मुख्य checkout)
+ROOT = os.environ.get('OPREP_ROOT', '/home/claude/oprep')
 SRC = f'{ROOT}/content'
 DST = f'{ROOT}/app/assets/content'
 OUT = f'{ROOT}/tools/content_pack/out'
@@ -217,7 +218,9 @@ OLD_TYPE = {'mcq': 'simple', 'statement': 'statement', 'match': 'match', 'numeri
 def load_tags(exam: str) -> dict:
     """content/tags/<exam>.jsonl (टैगिंग agent): {id: {qtype, difficulty, signals, confidence}}"""
     p = f'{TAGS}/{exam}.jsonl'
-    return {r['id']: r for r in read_jsonl(p)} if os.path.exists(p) else {}
+    tags = {r['id']: r for r in read_jsonl(p)} if os.path.exists(p) else {}
+    tags.update({r['id']: r for r in read_bank_import(f'{SRC}/{exam}', 'tags')})  # dar_import.py (वही tagger.py)
+    return tags
 
 
 def tag_for(q: dict, tags: dict) -> tuple[str, int, bool]:
@@ -518,8 +521,34 @@ def strip_pdf_footer(s):
     return PDF_FOOTER.sub('', s).rstrip() if isinstance(s, str) else s
 
 
+# बैंक से जुड़ी सामग्री (दरोगा: tools/content_pack/dar_import.py) — content/<exam>/_bank_import/*.jsonl.gz
+BANK_IMPORT = '_bank_import'
+
+
+def read_bank_import(src, name):
+    p = f'{src}/{BANK_IMPORT}/{name}.jsonl.gz'
+    if not os.path.exists(p):
+        return []
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def apply_bank_en(qs: list, patch: list, rep: dict) -> None:
+    """पैक के प्रश्न पर बैंक का English (q_en/options_en) — dar_import.py ने विकल्प+उत्तर मिलाकर ही दिया है।
+    यहाँ फिर जाँच: विकल्पों की गिनती वही और प्रश्न में English पहले से न हो।"""
+    by_id = {q['id']: q for q in qs}
+    n = 0
+    for r in patch:
+        q = by_id.get(r['id'])
+        if not q or q.get('q_en') or len(r.get('options_en') or []) != len(q.get('options_hi') or []):
+            continue
+        q['q_en'], q['options_en'] = r['q_en'], r['options_en']
+        n += 1
+    rep['bank_en_patched'] = n
+
+
 def read_oneliners(src):
-    rows = read_jsonl(f'{src}/oneliners.jsonl')
+    rows = read_jsonl(f'{src}/oneliners.jsonl') + read_bank_import(src, 'oneliners')
     for o in rows:
         for k in ('text_hi', 'text_en'):
             if o.get(k):
@@ -941,6 +970,10 @@ def build_exam(exam: str, report: dict):
     # ---- questions
     ov = load_overrides()
     qs_raw = read_jsonl(f'{src}/questions.jsonl')
+    apply_bank_en(qs_raw, read_bank_import(src, 'en_patch'), rep)
+    bank_q = read_bank_import(src, 'questions')
+    qs_raw = qs_raw + bank_q
+    rep['bank_questions_in'] = len(bank_q)
     apply_enrich(exam, qs_raw, (ov.get('web_import') or {}).get('enrich_patch'), rep)
     override_ex = {x['id']: x['reason'] for x in ov.get('exclude', []) if x.get('exam') == exam}
     mf_clear, mf_exclude, mf_ts = apply_match_fix(exam, qs_raw, rep)
