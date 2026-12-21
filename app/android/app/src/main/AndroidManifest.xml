@@ -39,14 +39,17 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- निजता नीति: कोई विज्ञापन-पहचान नहीं (कोई library जोड़ दे तो भी हटे) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <!-- Razorpay (केवल Direct): SDK, उसकी NFC-हटाई और उसके <queries> अब src/direct/AndroidManifest.xml में -->
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:allowAudioPlaybackCapture="true">
+        android:allowAudioPlaybackCapture="true"
+        android:networkSecurityConfig="@xml/network_security_config">
         <!-- v0.3.4: allowAudioPlaybackCapture = छात्र के अपने खेल-वीडियो में OPrep की अपनी आवाज़ें/संगीत आ सकें (Android 10+;
-             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं। -->
+             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं।
+             खंड SB: networkSecurityConfig = केवल 127.0.0.1/localhost पर cleartext (Study Bot का लोकल सर्वर); बाक़ी डिफ़ॉल्ट। -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -140,6 +143,11 @@
         <!-- flutter_tts (परीक्षा-जानकारी 🔊, रनिंग घड़ी की आवाज़): Android 11+ package visibility -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- खंड SB2_voice: Study Bot में 🎙 बोलकर पूछना (speech_to_text → फ़ोन की अपनी बोली-पहचान सेवा): Android 11+
+             package visibility। कोई नई अनुमति नहीं — RECORD_AUDIO ऊपर पहले से (खेल-रिकॉर्डिंग), पहली बार माइक छूने पर पूछी जाती है। -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
         <!-- v0.3.4 वीडियो-शेयर: सीधे WhatsApp / Instagram / YouTube (ऐप न हो तो फ़ोन की share sheet), गैलरी में देखना -->
         <package android:name="com.whatsapp"/>

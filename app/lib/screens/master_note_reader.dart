@@ -155,7 +155,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
                   final n = snap.data!;
                   final enOk = (n.mdEn ?? '').trim().isNotEmpty;
                   final en = st.lang == 'en' && enOk;
-                  final md = en ? n.mdEn! : n.md;
+                  final md = noteMdForReading(en ? n.mdEn! : n.md);
                   final header = <Widget>[if (st.lang == 'en' && !en) const NoteLangSoonStrip()];
                   final (:items, :keep, :split) = noteReaderItems(trimNoteTitle(parseMarkdown(md)), s, header: header);
                   if (items.isEmpty) return Padding(padding: const EdgeInsets.all(20), child: EmptyState(illo: 'notes', text: s.t('notes_not_yet')));

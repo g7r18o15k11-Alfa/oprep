@@ -47,6 +47,7 @@ dependencies:
   webview_flutter: ^4.14.1
   # माइंड मैप: textZoom 100 (मूल Java खोल जैसा) के लिए AndroidWebViewController
   webview_flutter_android: ^4.14.1
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +74,14 @@ flutter:
     - assets/mindmap/www/
     - assets/mindmap/www/fonts/
     - assets/mindmap/www/img/
+    # AI टीचर पाठ v2.5 (निदेशक-मंज़ूर "प्रतिशत" पाठ; ai_tutor/v2.5/site की हूबहू प्रति, ~4.4 MB) — WebView में स्थानीय खुलता है
+    - assets/ai_lesson/site/
+    - assets/ai_lesson/site/audio/
+    - assets/ai_lesson/site/real/
+    # OPrep Study Bot 🤖 (चैट ट्रायल; /mnt/project-files/study_bot/site की हूबहू प्रति, ~17 MB, ज़्यादातर data/*.json) —
+    # WebView में ऐप के अपने लोकल सर्वर (127.0.0.1) से खुलता है। पैकेज में नया उप-फ़ोल्डर आए तो यहाँ जोड़ें (assets/study_bot/README.md)
+    - assets/study_bot/site/
+    - assets/study_bot/site/data/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
     - path: assets/content/agniveer/

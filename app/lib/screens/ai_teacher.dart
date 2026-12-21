@@ -23,15 +23,16 @@ import '../core/tts.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/topic_picker.dart' show openStudyKind;
+import 'ai_lesson.dart';
 import 'ai_teacher_recharge.dart';
 
 /// AI टीचर का चेहरा (assets/ai_teacher/) — सर; मैम के लिए [aitFace]
 const aiTeacherFace = 'assets/ai_teacher/avatar_128.png';
 
 /// स्लेट और पन्ने के रंग (v3 नाप: स्लेट पर हर स्याही ≥ 8:1)
-/// v1.2 का "समझ आया?" गेट + "फिर से समझाओ" — डिफ़ॉल्ट बंद (समन्वयक/निदेशक का नियम: AI टीचर में पास हुआ v2 पाठ ही चलेगा;
-/// उनकी हाँ पर यही एक स्विच true होगा)। test/ai_gate_test.dart इसे चालू करके जाँचता है।
-bool kAitGateEnabled = false;
+/// v1.2 का "समझ आया?" गेट + "फिर से समझाओ" — चालू (निदेशक, 20 दिसं: v2.5 पाठ के साथ गेट भी चालू)।
+/// एक ही स्विच: false करने पर डाउट-पन्ना हल के बाद सीधे अभ्यास/"और पूछें" दिखाता है।
+bool kAitGateEnabled = true;
 
 class AitColors {
   static const slate = Color(0xFF0E1116);
@@ -862,6 +863,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   ),
                 ),
                 if (sound && noTeacherVoice) _noVoiceLine(s),
+                // खंड V25: निदेशक-मंज़ूर पाठ v2.5 ("प्रतिशत") — कोई डाउट न चल रहा हो तब (रिले बंद हो तब भी; पाठ ऑफ़लाइन है)
+                if (_q.isEmpty && _items.isEmpty && !_busy && !tiny) _lessonStrip(s),
                 if (_q.isNotEmpty && _phase == _Phase.ready && !tiny) _mission(s),
                 Expanded(
                   child: Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 0), child: _board(s, compact)),
@@ -998,6 +1001,74 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         ],
       ),
     );
+  }
+
+  /// "पाठ सुनो: प्रतिशत" — AI टीचर पाठ v2.5 (WebView, [AiLessonScreen])
+  Widget _lessonStrip(S s) {
+    const shape = SlantBorder(slant: 8, both: false, side: BorderSide(color: G.gold2, width: 1.2));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+      child: Semantics(
+        button: true,
+        label: '${s.t('ail_strip')} — ${s.t('ail_strip_s')}',
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: const ValueKey('ait_lesson'),
+            customBorder: shape,
+            onTap: openLesson,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              decoration: const ShapeDecoration(
+                shape: shape,
+                gradient: LinearGradient(colors: [Color(0xFF1E2A12), Color(0xFF141B0C), AitColors.hud2], stops: [0, .55, 1]),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.play_lesson_rounded, size: 26, color: Color(0xFFC9F24D)),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.t('ail_strip'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.text, height: 1.15),
+                        ),
+                        Text(
+                          s.t('ail_strip_s'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1.2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  StripGo(color: const Color(0xFFC9F24D), label: s.t('ail_go')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// पाठ खोलो (डाउट-पन्ने की आवाज़ पहले रुके)
+  Future<void> openLesson() async {
+    _newRun();
+    setState(() => _waving = false);
+    await Navigator.push(context, page(AiLessonScreen(http: widget.http, appId: widget.appId)));
+    if (!mounted) return;
+    // पाठ में डाउट पूछे गए हों तो HUD की गिनती ताज़ा
+    final q = await _api.quota();
+    if (mounted && q.ok) setState(() => _quota = AitQuota.from(q.json) ?? _quota);
   }
 
   Widget _noVoiceLine(S s) => Padding(

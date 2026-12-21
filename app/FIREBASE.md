@@ -4,8 +4,24 @@ Project `oprep-c9bea` · **Spark (free) plan** · Google sign-in only · Firesto
 **asia-south1 (Mumbai)** · no Realtime Database, no Cloud Functions, no Storage, **no Analytics,
 no Crashlytics, no ads SDKs**.
 
-Login is optional. The app is offline-first: without a login (or with no network, or if Firebase
-fails to start) everything except leaderboard / groups / friends / Coin Loot / Q&A / backup works exactly as before.
+**v0.5.2 (director, 19 Dec 2026): Google login is now MANDATORY.** The first screen is `LoginGate`
+(`lib/screens/login_gate.dart`, mounted in `OPrepApp.builder` while `CloudService.gateOpen` is false) — no skip.
+One account = Firebase uid, the same in the Play build (`in.oprep.app`) and the Direct APK
+(`in.alfaacademy.oprep.direct`); logging in restores everything from `users/{uid}/progress/*` (profile, exam,
+settings, coins, study time, answers, arcade, essentials) and a returning student skips onboarding.
+An account that is already signed in keeps working offline; only a *new* login needs internet.
+Merge rule on login/backup (`decideRestoreKey`, `sync_logic.dart`): empty/new phone → the account wins for every key;
+running phone → per key the side with more progress (`progressScore`) wins, else the newer `mtime`.
+An empty (not yet onboarded) phone never uploads its files. Auto-backup: when something changed, on app pause
+(≥15 min since last) and every 30 min while open; every backup first pulls anything better from the account.
+Log-out (`signOut(wipe: true)`) backs up first (refused if offline) and then wipes this phone.
+Under-16 cannot continue past the onboarding details step (`ob_under13`). Account + data deletion: Settings → `DeleteAccountScreen`.
+Not tied to the account yet (open questions): Direct-APK premium unlock code (`premium_exp`, bound to the device app-ID),
+AI-teacher recharge/quota (server keyed by app-ID), Physical-test data (excluded from backup by privacy promise),
+AI-teacher character/sound prefs, one-liner text size, `Premium` code.
+
+Before v0.5.2 login was optional: without a login (or with no network, or if Firebase
+fails to start) everything except leaderboard / groups / friends / Coin Loot / Q&A / backup worked as before.
 
 | Thing | Where |
 |---|---|
@@ -25,7 +41,7 @@ fails to start) everything except leaderboard / groups / friends / Coin Loot / Q
 | Running route never uploaded | `oprep_physical_v2` is **excluded** from backup (`Store.backupKeys`); no doc holds GPS data. |
 | Others see only username, photo (avatar), exam, level, coins/rank, district, state, achievements | Public doc `users/{uid}` and board entries allow **only** those keys (rules `hasOnly`). |
 | Email, DOB, category, height, weight, phone, **mock scores** never shown | DOB/category/height/weight live in `users/{uid}/private/profile` (owner-only). Email is never written to Firestore (it stays in Firebase Auth). Mock scores are **not** on any board (see §6). |
-| Under 13 not allowed; 13–18 parental consent | `signIn()` refuses under-13 (`cl_under13`); under-18 without the onboarding consent refuses (`cl_need_consent`). `private/profile` records `consentAt` + `consentBy: "self-declared"`. |
+| App is for ages 16+ (`minAppAge`); 16–17 parental consent | `signIn()` refuses under-16 (`cl_under13`, key name kept); under-18 without the onboarding consent refuses (`cl_need_consent`). `private/profile` records `consentAt` + `consentBy: "self-declared"`. |
 | Deletion within 30 days | In-app delete is **immediate** (§8). The web page link is shown for people who cannot open the app. |
 | Q&A posts/photos (v0.3.1) | Visible only to **logged-in** students (rules `signedIn()`); report on every post/answer, **auto-hidden after 3 reports**; phone numbers/emails/links/abuse masked on the phone before sending; **no direct messages**. Privacy-page lines needed — see §13.6. |
 | Coins never money | Coin Loot uses only coins earned by studying; nothing is bought, nothing is paid out as money/prizes; winnings never count for rank/level/leaderboard (§12). |
@@ -465,3 +481,9 @@ on app start, then only changed docs.
 Token created only after login (`firebase_messaging_auto_init_enabled=false`), removed on logout/account deletion.
 Cloud Functions in `../firebase/functions` (TypeScript, asia-south1) send the same tags, so a phone never shows the same
 event twice. **Not deployed** — needs Blaze; see `../firebase/functions/DEPLOY.md`.
+
+## आयु और 18 से कम (20 दिसं, निदेशक)
+- ऐप खुलते ही पहला प्रश्न: "क्या आप 18+ हैं?" (स्व-घोषणा, `AppState.adult`); दोनों उत्तर login तक जाते हैं, कोई रोक नहीं। जन्मतिथि भरी हो तो वही निर्णायक (`AppState.isMinor`)।
+- 13 से कम का खाता नहीं (`minAppAge = 13`); 13–17 को अभिभावक-सहमति।
+- 18 से कम: पढ़ाई, लीडरबोर्ड (प्रदर्शन दिखता है) चालू; चैट, दोस्ती, चैलेंज, साथ-पढ़ाई, ग्रुप, Coin Loot, सवाल-जवाब बंद (`CloudService.isMinor/social`, त्रुटि कुंजी `cl_minor`)।
+- सीमा: यह ताला केवल ऐप-कोड में है; छेड़ा हुआ ऐप लाँघ सकता है। सर्वर-नियम से पक्का करना और "नाबालिग केवल नाबालिग के दोस्त" के लिए सार्वजनिक `minor` फ़ील्ड + Firestore rules deploy चाहिए (निदेशक की हाँ पर)।

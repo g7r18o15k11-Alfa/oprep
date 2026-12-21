@@ -106,4 +106,7 @@ flutter {
 // v0.3.4: रिकॉर्डिंग/संगीत के शुद्ध Kotlin हिसाब के JVM unit tests (APK में नहीं जाते)
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Razorpay Standard Checkout — केवल Direct APK (src/direct/…/PayBridge.kt)। Play AAB (oprep) और constable में यह
+    // SDK, उसकी play-services-wallet/auth निर्भरता और उसके चौड़े <queries> आते ही नहीं (Play नीति)। R8 नियम SDK अपने साथ लाता है।
+    "directImplementation"("com.razorpay:checkout:1.6.41")
 }

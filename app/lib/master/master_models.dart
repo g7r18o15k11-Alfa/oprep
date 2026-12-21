@@ -78,6 +78,11 @@ class NoteRef {
       [for (final n in (v as List? ?? const [])) NoteRef('${n['k']}', '${n['id']}', '${n['title'] ?? ''}', '${n['l'] ?? 'hi'}')];
 }
 
+/// PDF-से-निकले नोट्स (जैसे सिपाही ALFA स्टडी नोट्स) में चित्र की जगह "> [चित्र: मूल PDF देखें]" पंक्ति है; ऐप में PDF नहीं,
+/// इसलिए पढ़ने में नहीं दिखाते (डेटा वैसा ही)। PR 16 → मास्टर रीडर (MasterBookReader) और पढ़ाई टैब के NotesScreen दोनों।
+final _pdfFigureLine = RegExp(r'^>\s*\[चित्र:[^\]]*\]\s*$', multiLine: true);
+String noteMdForReading(String md) => md.replaceAll(_pdfFigureLine, '');
+
 class MSub {
   MSub(this.code, this.hi, this.q, this.f, this.notes, this.topic);
   final String code, hi;

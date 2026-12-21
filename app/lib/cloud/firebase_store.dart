@@ -132,6 +132,26 @@ class FirebaseDocStore implements DocStore {
   }
 }
 
+/// google_sign_in 7 (Credential Manager) की विफलता → CloudError code, ताकि login-gate सही कारण बताए (P12, 20 दिसं):
+/// - 'gsi-config': ऐप का SHA/OAuth client Firebase में नहीं (Play App Signing का SHA न जुड़ा हो तो Play build पर यही:
+///   "[28444] Developer console is not set up correctly") — छात्र के बस का नहीं, साफ़ संदेश
+/// - 'gsi-no-provider': फ़ोन में Google Play सेवाएँ/Credential Manager नहीं या पुराने
+/// - 'gsi-no-account': फ़ोन में कोई Google खाता नहीं
+/// - 'network-request-failed': इंटरनेट नहीं
+/// - 'gsi-ui': स्क्रीन/गतिविधि उपलब्ध नहीं या बीच में टूटा — फिर कोशिश
+/// [code] = GoogleSignInExceptionCode.name (परीक्षण के लिए सादा String)
+String gsiErrorCode(String code, String? description) {
+  final d = (description ?? '').toLowerCase();
+  if (code == 'clientConfigurationError' || d.contains('28444') || d.contains('developer console') || d.contains('apiexception: 10') || d.contains('developer_error')) {
+    return 'gsi-config';
+  }
+  if (code == 'providerConfigurationError') return 'gsi-no-provider';
+  if (d.contains('network') || d.contains('internet') || d.contains('apiexception: 7') || d.contains('timeout')) return 'network-request-failed';
+  if (d.contains('no credential')) return 'gsi-no-account';
+  if (code == 'uiUnavailable' || code == 'interrupted') return 'gsi-ui';
+  return 'other';
+}
+
 /// Google login → Firebase Auth. google_sign_in 7 (Credential Manager); idToken के लिए web client id।
 class FirebaseAuthPort implements AuthPort {
   FirebaseAuthPort({required this.serverClientId});
@@ -158,15 +178,20 @@ class FirebaseAuthPort implements AuthPort {
   Stream<String?> get changes => _a.authStateChanges().map((u) => u?.uid);
 
   Future<OAuthCredential?> _credential() async {
-    await _ensure();
     try {
+      await _ensure();
       final acc = await GoogleSignIn.instance.authenticate();
       final tok = acc.authentication.idToken;
       if (tok == null) throw const CloudError('other', 'no idToken');
       return GoogleAuthProvider.credential(idToken: tok);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      throw CloudError('other', e.description);
+      throw CloudError(gsiErrorCode(e.code.name, e.description), e.description);
+    } on CloudError {
+      rethrow;
+    } catch (e) {
+      // initialize() ही न चल सका (Play-सेवा नहीं/पुरानी) — छात्र को साफ़ कारण दिखे (login_gate)
+      throw CloudError('gsi-no-provider', '$e');
     }
   }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- खंड SB (OPrep Study Bot): बाक़ी सब वैसा ही जैसा Android का डिफ़ॉल्ट (cleartext बंद, केवल सिस्टम CA)।
+     अपवाद केवल फ़ोन का अपना लोकल सर्वर (lib/screens/study_bot.dart → StudyBotServer, 127.0.0.1) — WebView का
+     Web Worker + fetch file:// पर नहीं चलता, इसलिए पैकेज http://127.0.0.1:<port>/ से खुलता है; यह ट्रैफ़िक फ़ोन से बाहर नहीं जाता। -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

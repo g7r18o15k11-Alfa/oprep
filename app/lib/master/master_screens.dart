@@ -516,8 +516,11 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
     final m = st.s;
     final s = widget.sub;
     final n = widget.profile.nodes[s.code] ?? NodeCount.zero;
-    final notes = [...s.notes, ...s.topic.notes];
-    NoteRef? noteOf(String k) => notes.where((x) => x.kind == k).firstOrNull;
+    final notes = <NoteRef>[];
+    for (final x in [...s.notes, ...s.topic.notes]) {
+      if (!notes.any((y) => y.id == x.id)) notes.add(x);
+    }
+    List<NoteRef> notesOf(String k) => notes.where((x) => x.kind == k).toList();
     return Scaffold(
       appBar: AppBar(title: Text(s.hi, maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: FutureBuilder<TopicPack>(
@@ -542,9 +545,9 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
             const SizedBox(height: 10),
             IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: _NoteSlot(kind: 'alfa', title: m.t('mb_notes_alfa'), note: noteOf('alfa'))),
+                Expanded(child: _NoteSlot(kind: 'alfa', title: m.t('mb_notes_alfa'), notes: notesOf('alfa'))),
                 const SizedBox(width: 7),
-                Expanded(child: _NoteSlot(kind: 'ncert', title: m.t('mb_notes_ncert'), note: noteOf('ncert'))),
+                Expanded(child: _NoteSlot(kind: 'ncert', title: m.t('mb_notes_ncert'), notes: notesOf('ncert'))),
               ]),
             ),
             const SizedBox(height: 8),
@@ -630,27 +633,62 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
 }
 
 class _NoteSlot extends StatelessWidget {
-  const _NoteSlot({required this.kind, required this.title, required this.note});
+  const _NoteSlot({required this.kind, required this.title, required this.notes});
   final String kind, title;
-  final NoteRef? note;
+  final List<NoteRef> notes;
+
+  void _open(BuildContext context) {
+    if (notes.length == 1) {
+      Navigator.push(context, page(MasterNoteScreen(ref: notes.first)));
+      return;
+    }
+    // एक टॉपिक पर कई नोट्स (जैसे सिपाही के दो अध्याय): छोटी सूची से चुनें
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF111630),
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), children: [
+          Text(title, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white)),
+          const SizedBox(height: 8),
+          for (final n in notes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: OpCard(
+                key: ValueKey('master_note_pick_${n.id}'),
+                edge: G.green.withValues(alpha: .8),
+                cut: 8,
+                pad: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context, page(MasterNoteScreen(ref: n)));
+                },
+                child: Text(n.title, style: ts(14.5, w: FontWeight.w700, h: 1.3)),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = _ms(context);
-    final has = note != null;
+    final has = notes.isNotEmpty;
     final k = has ? G.green : G.line;
     return OpCard(
       key: ValueKey('master_note_$kind'),
       edge: has ? G.green.withValues(alpha: .8) : G.line,
       fill: LinearGradient(colors: [G.deep(k, has ? .45 : .2), const Color(0xFF111630)]),
       pad: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-      onTap: has ? () => Navigator.push(context, page(MasterNoteScreen(ref: note!))) : null,
+      onTap: has ? () => _open(context) : null,
       child: Row(children: [
         Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? const Color(0xFF6EE7A0) : G.faint, size: 22),
         const SizedBox(width: 7),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: has ? Colors.white : G.muted, height: 1.15)),
-            Text(has ? note!.title : m.t('mb_notes_soon'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.2), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(has ? (notes.length == 1 ? notes.first.title : m.f('mb_notes_n', {'n': notes.length})) : m.t('mb_notes_soon'),
+                style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.2), maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
         ),
       ]),

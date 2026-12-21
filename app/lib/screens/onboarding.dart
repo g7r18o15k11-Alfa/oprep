@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cloud/sync_logic.dart' show minAppAge;
 import '../core/app_state.dart';
 import '../core/flavor.dart';
 import '../core/l10n.dart';
@@ -69,6 +70,12 @@ class OnboardingFlowState extends State<OnboardingFlow> {
     final err = _form.currentState?.collect();
     if (err != null) {
       toast(context, st.s.t(err));
+      return;
+    }
+    // login अनिवार्य है और ऐप 16+ के लिए है (निजता नीति) — कम आयु पर आगे नहीं बढ़ते
+    final age = draft.ageOn(st.now);
+    if (st.cloud.requireLogin && age != null && age < minAppAge) {
+      toast(context, st.s.t('ob_under13'));
       return;
     }
     go(_minor ? 2 : 4);
@@ -840,7 +847,7 @@ class _ResultStep extends StatelessWidget {
           const SizedBox(height: 4),
           KitNote(s.t('elig_basis'), icon: Icons.gavel_rounded),
           for (final r in rs) EligCard(r: r),
-          if (st.cloud.available) ...[
+          if (st.cloud.available && !st.cloud.requireLogin) ...[
             const SizedBox(height: 6),
             OnboardingLoginCard(draft: draft),
           ],

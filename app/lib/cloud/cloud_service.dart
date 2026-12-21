@@ -84,7 +84,17 @@ class MemberRow {
 }
 
 class CloudService extends ChangeNotifier {
-  CloudService({this.store, this.auth});
+  CloudService({this.store, this.auth, this.requireLogin = false});
+
+  /// v0.5.2 (निदेशक, 19 दिसं): Google login अनिवार्य — बिना login ऐप की कोई सुविधा नहीं (LoginGate, screens/login_gate.dart)।
+  /// टेस्ट/पुराने रूप में false: ऐप बिना login चलता है।
+  final bool requireLogin;
+
+  /// login के बाद खाते की प्रगति उतर रही है — तब तक गेट खुला नहीं (वरना onboarding की झलक आती)
+  bool restoring = false;
+
+  /// ऐप का मुख्य हिस्सा खुल सकता है? (login अनिवार्य हो तो: login + username + प्रगति-बहाली पूरी)
+  bool get gateOpen => !requireLogin || (status == CloudStatus.signedIn && !restoring);
 
   /// null = Firebase नहीं (टेस्ट/शुरू न हो सका) — सब ऑफ़लाइन
   final DocStore? store;
@@ -110,6 +120,13 @@ class CloudService extends ChangeNotifier {
 
   bool get available => store != null && auth != null;
   bool get signedIn => status == CloudStatus.signedIn;
+
+  /// 18 से कम (AppState.isMinor): चैट, चैलेंज, साथ खेलना, ग्रुप, Coin Loot, सवाल-जवाब बंद; दोस्ती केवल अपने आयु-वर्ग में (नियम `minor` फ़ील्ड); लीडरबोर्ड पर प्रदर्शन दिखता है
+  bool get isMinor => st.isMinor;
+
+  /// समुदाय की बातचीत/दोस्ती की सुविधाएँ चालू? (login हो और 18+)
+  bool get social => signedIn && !isMinor;
+  String? get minorBlock => isMinor ? 'cl_minor' : null;
   String? get uid => auth?.uid;
   String? get email => auth?.email;
   DateTime get _now => st.now;
@@ -173,37 +190,97 @@ class CloudService extends ChangeNotifier {
   Future<String?> signIn() async {
     if (!available) return 'cl_unavailable';
     final age = st.profile.ageOn(_now);
-    if (age != null && age < 13) return 'cl_under13';
+    if (age != null && age < minAppAge) return 'cl_under13';
     if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
     busy = true;
     notifyListeners();
     try {
       final id = await auth!.signInWithGoogle();
       if (id == null) return 'cl_cancelled';
-      final me = await store!.get(_p('users', id));
-      if (me == null) {
-        status = CloudStatus.needsUsername;
-        return null;
-      }
-      _me = me;
-      username = me['username'] as String?;
-      _saveLocal({..._local, 'username': username});
-      status = CloudStatus.signedIn;
-      await _loadMeta();
-      await firstMerge();
-      return null;
+      return await _afterAuth(id);
     } on CloudError catch (e) {
-      return e.code == 'unavailable' ? 'cl_offline' : 'cl_failed';
+      return loginErrorKey(e.code);
+    } on TimeoutException {
+      return 'cl_offline';
     } catch (_) {
       return 'cl_failed';
     } finally {
       busy = false;
+      restoring = false;
       notifyListeners();
     }
   }
 
-  Future<void> signOut() async {
-    if (!available) return;
+  /// Google पहचान मिल गई ([id] = Firebase uid): खाता (users/{uid}) है तो उसकी सारी प्रगति और जानकारी फ़ोन पर बहाल,
+  /// नहीं तो needsUsername। null = ठीक; वरना l10n key (नेटवर्क की विफलता पर 'cl_offline' — तब कुछ नहीं बदलता)
+  Future<String?> _afterAuth(String id) async {
+    restoring = true;
+    notifyListeners();
+    final me = await store!.get(_p('users', id)).timeout(restoreTimeout);
+    if (me == null) {
+      status = CloudStatus.needsUsername;
+      return null;
+    }
+    _me = me;
+    username = me['username'] as String?;
+    _saveLocal({..._local, 'username': username});
+    status = CloudStatus.signedIn;
+    await _loadMeta();
+    final r = await firstMerge();
+    if (r == null) {
+      // बहाली नहीं हो सकी (नेटवर्क टूटा) — खाते को आधा-अधूरा खुलने न दें
+      if (requireLogin) {
+        status = CloudStatus.signedOut;
+        username = null;
+        _me = null;
+        return lastError == 'cl_offline' || lastError == null ? 'cl_offline' : 'cl_failed';
+      }
+    }
+    return null;
+  }
+
+  /// ऐप पहले से Google में login है (पिछली बार से) पर इस फ़ोन में खाते की जानकारी नहीं (डेटा मिटा/नया इंस्टॉल):
+  /// खाता देखकर बहाल करें, नहीं तो username का चरण। null = ठीक
+  Future<String?> resolveAccount() async {
+    if (!available || auth!.uid == null) return 'cl_failed';
+    busy = true;
+    notifyListeners();
+    try {
+      return await _afterAuth(auth!.uid!);
+    } on CloudError catch (e) {
+      return loginErrorKey(e.code);
+    } on TimeoutException {
+      return 'cl_offline';
+    } catch (_) {
+      return 'cl_failed';
+    } finally {
+      busy = false;
+      restoring = false;
+      notifyListeners();
+    }
+  }
+
+  /// login/बहाली की विफलता (CloudError.code) → login-gate का l10n key। इंटरनेट = 'cl_offline' (गेट "नेट चालू करें" कहता है);
+  /// ऐप-सेटिंग (SHA) / Play-सेवा / Google खाता नहीं = अलग साफ़ संदेश (lg_err_*), ताकि छात्र बेवजह दोहराता न रहे
+  static String loginErrorKey(String code) => switch (code) {
+        'unavailable' || 'network' || 'network-request-failed' || 'deadline-exceeded' => 'cl_offline',
+        'gsi-config' => 'lg_err_config',
+        'gsi-no-provider' => 'lg_err_gms',
+        'gsi-no-account' => 'lg_err_account',
+        _ => 'cl_failed',
+      };
+
+  /// नेटवर्क अटका हो तो खाते की पढ़ाई (users/{uid}) अनंत तक न रुके — गेट का घूमता चक्र वापस "फिर कोशिश करें" बने
+  static const restoreTimeout = Duration(seconds: 25);
+
+  /// [wipe] = इस फ़ोन का डेटा भी हटे (login अनिवार्य हो तो हमेशा): पहले ताज़ा backup — न हो सके (इंटरनेट नहीं) तो बाहर
+  /// नहीं निकलते (प्रगति न खोए)। null = ठीक; वरना l10n key
+  Future<String?> signOut({bool wipe = false}) async {
+    if (!available) return null;
+    if (wipe && signedIn) {
+      final e = await backupNow();
+      if (e != null) return e == 'cl_offline' ? 'cl_signout_offline' : e;
+    }
     // v0.3.3: इस फ़ोन का सूचना-token पहले हटे (logout के बाद अनुमति नहीं रहती)
     await PushService.instance.signOut();
     await _safe(() => auth!.signOut());
@@ -215,7 +292,11 @@ class CloudService extends ChangeNotifier {
     _entries.clear();
     final l = _local..remove('username');
     _saveLocal(l);
+    if (wipe) {
+      await st.resetAll();
+    }
     notifyListeners();
+    return null;
   }
 
   /// username उपलब्ध? (null = पता नहीं/ऑफ़लाइन)
@@ -230,6 +311,7 @@ class CloudService extends ChangeNotifier {
         'equipped': st.coins.equippedSet.take(12).toList(),
         'achievements': publicBadges(st),
         'streak': st.streak.clamp(0, 5000),
+        'minor': isMinor,
         'updatedAt': const ServerTime(),
       };
 
@@ -314,6 +396,21 @@ class CloudService extends ChangeNotifier {
     }
   }
 
+  /// प्रोफ़ाइल (नाम/परीक्षा/ज़िला/श्रेणी/सहमति…) खाते पर: onboarding पूरी होने या "प्रोफ़ाइल बदलें" के बाद। चुपचाप; असफल हो तो
+  /// अगली बार (और backup में प्रोफ़ाइल वैसे भी जाती है)।
+  Future<void> pushProfile() async {
+    if (!signedIn || uid == null || username == null) return;
+    await _safe(() async {
+      await store!.commit([
+        WriteOp.update(_p('users', uid!), _publicFields()),
+        WriteOp.merge(_p('users', uid!, 'private', 'profile'), _privateFields()),
+      ]);
+      _me = null;
+    });
+    // onboarding के तुरंत बाद पहला backup (उससे पहले ख़ाली फ़ोन ऊपर कुछ नहीं रखता)
+    if (backupDirty) await backupNow();
+  }
+
   Future<void> _loadMeta() async {
     final m = await _safe(() => store!.get(_p('users', uid!, 'private', 'meta')));
     _metaBoards = {for (final x in (m?['boards'] as List? ?? const [])) '$x'};
@@ -331,15 +428,46 @@ class CloudService extends ChangeNotifier {
 
   // ------------------------------------------------------------ backup / restore
 
-  /// पहली login पर: हर key में नया जीतता है (फ़ोन नया हो तो फ़ोन)। फिर बाकी upload।
-  Future<({int up, int down})> firstMerge() async {
-    final r = await restore(merge: true);
-    await backupNow();
+  /// पहली login पर: नया/ख़ाली फ़ोन हो तो खाते की सारी प्रगति उतरती है; पहले से चलता फ़ोन हो तो हर key में जो ज़्यादा आगे/नई हो
+  /// (देखें [decideRestoreKey])। null = बहाली हो ही न सकी (इंटरनेट/नियम) — तब कुछ ऊपर भी नहीं भेजा जाता।
+  Future<({int up, int down})?> firstMerge() async {
+    final r = await _restoreRaw();
+    if (r == null) return null;
+    await backupNow(pull: false);
+    notifyListeners();
     return r;
   }
 
-  Future<String?> backupNow() async {
+  /// खाते की प्रगति में से जो बदलने लायक है वह चुपचाप बदल देना हो तो true (पिछले backup के बाद कुछ बदला?)
+  bool get backupDirty {
+    final done = (_local['backupMt'] as num?)?.toInt();
+    if (done == null) return true;
+    return _latestMtime() > done;
+  }
+
+  /// backup वाली keys में सबसे ताज़ा "बदलने का समय" (फ़ोन की असली घड़ी, Store._touch वाली) — घड़ी-स्वतंत्र "कुछ बदला?" के लिए
+  int _latestMtime() {
+    final mt = st.store.mtimes;
+    var m = 0;
+    for (final k in Store.backupKeys) {
+      final v = mt[k] ?? 0;
+      if (v > m) m = v;
+    }
+    return m;
+  }
+
+  /// [pull] = ऊपर भेजने से पहले खाते की नई चीज़ें उतारें (दूसरे फ़ोन/बिल्ड की प्रगति को पुरानी फ़ाइल से दबने न दें)
+  Future<String?> backupNow({bool pull = true}) async {
     if (!signedIn) return 'cl_not_signed';
+    // नया/ख़ाली फ़ोन (onboarding नहीं हुआ) अपनी ख़ाली फ़ाइलें खाते पर कभी नहीं रखता
+    if (!st.onboarded) return null;
+    if (pull) {
+      final r = await _restoreRaw();
+      if (r == null) {
+        notifyListeners();
+        return lastError ?? 'cl_offline';
+      }
+    }
     final res = await _safe(() async {
       final mt = st.store.mtimes;
       final payload = <String, Object?>{};
@@ -360,17 +488,23 @@ class CloudService extends ChangeNotifier {
           'keys': {for (final e in payload.entries) e.key: (e.value as Map)['t']},
         }),
       ]);
-      _saveLocal({..._local, 'backupAt': _now.millisecondsSinceEpoch});
+      _saveLocal({..._local, 'backupAt': _now.millisecondsSinceEpoch, 'backupMt': _latestMtime()});
       return true;
     });
     notifyListeners();
     return res == true ? null : (lastError ?? 'cl_offline');
   }
 
-  /// [merge] = सिर्फ़ वे keys जो server पर नई हों; वरना सब server से
+  /// [merge] = जो खाते में ज़्यादा आगे/नई हो वही उतरे; वरना सब खाते से
   Future<({int up, int down})> restore({bool merge = true}) async {
-    if (!signedIn) return (up: 0, down: 0);
-    final r = await _safe(() async {
+    final r = await _restoreRaw(merge: merge);
+    notifyListeners();
+    return r ?? (up: 0, down: 0);
+  }
+
+  Future<({int up, int down})?> _restoreRaw({bool merge = true}) async {
+    if (!signedIn) return null;
+    return _safe<({int up, int down})>(() async {
       final meta = await store!.get(_p('users', uid!, 'progress', 'meta'));
       if (meta == null) return (up: 0, down: 0);
       final n = (meta['n'] as num?)?.toInt() ?? 0;
@@ -382,25 +516,28 @@ class CloudService extends ChangeNotifier {
       }
       final remote = (jsonDecode(buf.toString()) as Map).cast<String, dynamic>();
       final mt = st.store.mtimes;
-      final plan = merge
-          ? mergePlan({for (final k in Store.backupKeys) k: mt[k]}, {for (final e in remote.entries) e.key: ((e.value as Map)['t'] as num).toInt()},
-              emptyLocal: {for (final k in Store.backupKeys) if (st.store.raw(k) == null) k})
-          : {for (final k in remote.keys) k: KeyAction.download};
+      final fresh = !st.onboarded;
       var down = 0, up = 0;
-      for (final e in plan.entries) {
-        if (e.value == KeyAction.download && remote[e.key] != null && Store.backupKeys.contains(e.key)) {
-          final v = remote[e.key] as Map;
-          await st.store.putRaw(e.key, v['v'] as String, (v['t'] as num).toInt());
+      for (final k in Store.backupKeys) {
+        final rv = remote[k] as Map?;
+        final act = merge
+            ? decideRestoreKey(k,
+                fresh: fresh,
+                localRaw: st.store.raw(k),
+                localMtime: mt[k],
+                remoteRaw: rv?['v'] as String?,
+                remoteMtime: (rv?['t'] as num?)?.toInt())
+            : (rv == null ? KeyAction.keep : KeyAction.download);
+        if (act == KeyAction.download && rv != null) {
+          await st.store.putRaw(k, rv['v'] as String, (rv['t'] as num).toInt());
           down++;
-        } else if (e.value == KeyAction.upload) {
+        } else if (act == KeyAction.upload) {
           up++;
         }
       }
       if (down > 0) await st.reloadLocal();
       return (up: up, down: down);
     });
-    notifyListeners();
-    return r ?? (up: 0, down: 0);
   }
 
   // ------------------------------------------------------------ सिक्के + लीडरबोर्ड
@@ -444,9 +581,10 @@ class CloudService extends ChangeNotifier {
         // v0.3.2: लीडरबोर्ड का प्रोफ़ाइल-कार्ड — कमाए बिल्ले (≤ 30) और लगातार दिन (सार्वजनिक प्रोफ़ाइल में)
         'achievements': badges,
         'streak': streak,
+        'minor': isMinor,
         'updatedAt': const ServerTime(),
       };
-      final pubChanged = me['level'] != st.coins.levelIndex || me['streak'] != streak || (me['achievements'] as List? ?? const []).join(',') != badges.join(',');
+      final pubChanged = (me['minor'] == true) != isMinor || me['level'] != st.coins.levelIndex || me['streak'] != streak || (me['achievements'] as List? ?? const []).join(',') != badges.join(',');
       if (plan != null) {
         ops.add(WriteOp.update(_p('users', uid!), {
           ...pub,
@@ -534,14 +672,23 @@ class CloudService extends ChangeNotifier {
     // v0.3.7: "अभी क्या हो रहा" + आपकी परीक्षा के नए सवाल (योग्य छात्र) — घंटी/पत्ता
     await NotifyService.of(st).tickPolls();
     if (_me != null && (_me!['earnedCoins'] as num).toInt() < st.coins.rankEarned) await syncNow();
+    // लंबे सत्र में भी प्रगति सुरक्षित (ऐप अचानक बंद हो तो भी) — बदलाव हो तो 30 मिनट में एक बार
+    await _autoBackup(const Duration(minutes: 30));
+  }
+
+  Future<void> _autoBackup(Duration gap) async {
+    if (!signedIn || !st.onboarded) return;
+    final last = lastBackupAt;
+    if (last != null && _now.difference(last) < gap) return;
+    if (!backupDirty) return;
+    await backupNow();
   }
 
   /// ऐप पीछे गया: sync + (दिन में एक बार) backup
   Future<void> onPause() async {
     if (!signedIn) return;
     if (_lastPush == null || _now.difference(_lastPush!) >= CloudBudget.pauseSyncGap) await syncNow(force: true);
-    final last = lastBackupAt;
-    if (last == null || _now.difference(last) >= CloudBudget.autoBackupEvery) await backupNow();
+    await _autoBackup(CloudBudget.autoBackupEvery);
   }
 
   /// "अभी N छात्र पढ़ रहे हैं" (count(), 5 मिनट cache)
@@ -621,7 +768,7 @@ class CloudService extends ChangeNotifier {
   List<GroupInfo> groups = [];
 
   Future<List<GroupInfo>> loadGroups() async {
-    if (!signedIn) return const [];
+    if (!social) return const [];
     final r = await _safe(() => store!.query(Q('groups', where: [Where('members', 'array-contains', uid)], limit: 20)));
     if (r != null) groups = [for (final d in r) GroupInfo.from(d.id, d.data)];
     notifyListeners();
@@ -630,6 +777,7 @@ class CloudService extends ChangeNotifier {
 
   /// null = ठीक; वरना l10n key
   Future<String?> createGroup(String name, {String topic = ''}) async {
+    if (isMinor) return 'cl_minor';
     if (!signedIn) return 'cl_not_signed';
     final n = name.trim();
     if (n.isEmpty || n.length > 40) return 'gr_name_bad';
@@ -662,6 +810,7 @@ class CloudService extends ChangeNotifier {
   }
 
   Future<String?> joinByCode(String raw) async {
+    if (isMinor) return 'cl_minor';
     if (!signedIn) return 'cl_not_signed';
     final code = raw.trim().toUpperCase();
     if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(code)) return 'gr_code_bad';
@@ -683,6 +832,7 @@ class CloudService extends ChangeNotifier {
 
   /// मेज़बान: username से जोड़ें
   Future<String?> inviteByUsername(GroupInfo g, String name) async {
+    if (isMinor) return 'cl_minor';
     final u = name.trim().toLowerCase();
     final r = await _safe(() async {
       final m = await store!.get(_p('usernames', u));
@@ -779,6 +929,7 @@ class CloudService extends ChangeNotifier {
 
   /// null = भेजा; वरना l10n key। v0.3.8: कोई इंतज़ार-सीमा नहीं — बहुत जल्दी भेजे संदेश कतार में (1 s की छिपी दूरी, नियम)।
   Future<String?> send(GroupInfo g, String raw) async {
+    if (isMinor) return 'cl_minor';
     final m = maskMessage(raw);
     if (m.text.isEmpty) return 'ch_empty';
     if (m.text.length > 300) return 'ch_long';
@@ -841,12 +992,15 @@ class CloudService extends ChangeNotifier {
 
   /// [withChallenge]: v0.3.3 — ग़ैर-मित्र को चुनौती = निवेदन पर `ch: true` (दूसरी तरफ़ "दोस्ती + चुनौती" दिखे)
   Future<String?> requestFriend(String name, {bool withChallenge = false}) async {
+    if (isMinor) withChallenge = false; // 18 से कम: चुनौती बंद, केवल दोस्ती (अपने आयु-वर्ग में)
     final u = name.trim().toLowerCase();
     if (u == username) return 'fr_self';
     final r = await _safe(() async {
       final m = await store!.get(_p('usernames', u));
       if (m == null) return 'un_not_found';
       final other = '${m['uid']}';
+      final op = await store!.get(_p('users', other));
+      if ((op?['minor'] == true) != isMinor) return 'cl_age_group';
       await store!.commit([
         WriteOp.set(_p('friends', uid!, 'list', other), {'status': 'out', 'username': u, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
         WriteOp.set(_p('friends', other, 'list', uid!), {'status': 'in', 'username': username, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
