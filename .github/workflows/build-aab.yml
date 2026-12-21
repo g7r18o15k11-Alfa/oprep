@@ -40,13 +40,13 @@ jobs:
           [ -n "$GSJ" ] || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 Secret ख़ाली है"; exit 1; }
           printf '%s' "$GSJ" | tr -d ' \r\n' | base64 -d > android/app/google-services.json \
             || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 सही base64 नहीं है"; exit 1; }
+          # package-वार certificate_hash छापना (कुंजी नहीं) — login के लिए सही SHA-1 जुड़ा है या नहीं
+          python3 -c "import json;[print('GSJ', c['client_info']['android_client_info']['package_name'], sorted({o['android_info']['certificate_hash'] for o in c['oauth_client'] if o.get('android_info')})) for c in json.load(open('android/app/google-services.json'))['client']]" || echo '::warning::google-services.json JSON के रूप में नहीं पढ़ी गई'
           case "$FLAVOR" in oprep) pkg=in.oprep.app;; direct) pkg=in.alfaacademy.oprep.direct;; constable) pkg=in.oprep.constable;; esac
           grep -q "\"package_name\": *\"$pkg\"" android/app/google-services.json \
             || { echo "::error::google-services.json में $pkg नहीं है (Secret पुराना है)"; exit 1; }
           mkdir -p "android/app/src/$FLAVOR"
           cp android/app/google-services.json "android/app/src/$FLAVOR/google-services.json"
-          # package-वार certificate_hash छापना (कुंजी नहीं) — login के लिए सही SHA-1 जुड़ा है या नहीं
-          python3 -c "import json;[print('GSJ', c['client_info']['android_client_info']['package_name'], sorted({o['android_info']['certificate_hash'] for o in c['oauth_client'] if o.get('android_info')})) for c in json.load(open('android/app/google-services.json'))['client']]"
           # Signing: चारों Secrets भरे हों तभी upload key। अधूरे हों तो APK/AAB debug key से बनता है:
           # वह सिर्फ़ बीच की फ़ाइल है — बाँटने या Play पर चढ़ाने से पहले असली upload key से दोबारा sign करना ज़रूरी है
           # (Play debug key वाला AAB लेता ही नहीं)।
