@@ -269,9 +269,13 @@ public class MainActivity extends Activity {
         });
     }
 
-    private static PrintAttributes a4() {
+    /** v1.6: स्टडी-नोट PDF मोबाइल-पन्ने (400×711 pt = 5556×9875 mils) पर; बाकी सब A4 */
+    private static final PrintAttributes.MediaSize MOBILE = new PrintAttributes.MediaSize("ALFA_MOBILE", "ALFA Mobile 400x711pt", 5556, 9875);
+    private PrintAttributes.MediaSize pdfMedia = PrintAttributes.MediaSize.ISO_A4;
+
+    private PrintAttributes a4() {
         return new PrintAttributes.Builder()
-                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setMediaSize(pdfMedia)
                 .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
                 .setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600))
                 .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
@@ -370,7 +374,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void makePdf(String cbId, String html, String job) {
             final String j = (job == null || job.trim().isEmpty()) ? "ALFA प्रश्न-पत्र" : job.trim().replaceAll("[\\\\/:*?\"<>|]", " ");
-            runOnUiThread(() -> startRender(html, j, cbId));
+            runOnUiThread(() -> { pdfMedia = PrintAttributes.MediaSize.ISO_A4; startRender(html, j, cbId); });
+        }
+
+        /** v1.6: वही, पर मोबाइल-पन्ना (स्टडी-नोट / वन-लाइनर / MCQ PDF) */
+        @JavascriptInterface
+        public void makePdfMobile(String cbId, String html, String job) {
+            final String j = (job == null || job.trim().isEmpty()) ? "ALFA Study" : job.trim().replaceAll("[\\\\/:*?\"<>|]", " ");
+            runOnUiThread(() -> { pdfMedia = MOBILE; startRender(html, j, cbId); });
         }
 
         /** action: open (PDF देखने वाले ऐप में) · share (WhatsApp आदि) · print (प्रिंटर) */
