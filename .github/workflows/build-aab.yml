@@ -40,7 +40,11 @@ jobs:
           [ -n "$GSJ" ] || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 Secret ख़ाली है"; exit 1; }
           printf '%s' "$GSJ" | tr -d ' \r\n' | base64 -d > android/app/google-services.json \
             || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 सही base64 नहीं है"; exit 1; }
+          # package-वार certificate_hash छापना (कुंजी नहीं) — login के लिए सही SHA-1 जुड़ा है या नहीं
+          python3 -c "import json;[print('GSJ', c['client_info']['android_client_info']['package_name'], sorted({o['android_info']['certificate_hash'] for o in c['oauth_client'] if o.get('android_info')})) for c in json.load(open('android/app/google-services.json'))['client']]" || echo '::warning::google-services.json JSON के रूप में नहीं पढ़ी गई'
+          python3 -c "import json;d=json.load(open('android/app/google-services.json'));print('GSJ-project', d['project_info'].get('project_id'), d['project_info'].get('project_number'));[print('GSJ-app', c['client_info']['mobilesdk_app_id'], [o.get('client_type') for o in c.get('oauth_client',[])]) for c in d['client']]" || true
           case "$FLAVOR" in oprep) pkg=in.oprep.app;; direct) pkg=in.alfaacademy.oprep.direct;; constable) pkg=in.oprep.constable;; esac
+          python3 ../tools/ci/gsj_add_flavor.py android/app/google-services.json "$pkg"
           grep -q "\"package_name\": *\"$pkg\"" android/app/google-services.json \
             || { echo "::error::google-services.json में $pkg नहीं है (Secret पुराना है)"; exit 1; }
           mkdir -p "android/app/src/$FLAVOR"
