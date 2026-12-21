@@ -377,6 +377,27 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { pdfMedia = PrintAttributes.MediaSize.ISO_A4; startRender(html, j, cbId); });
         }
 
+        /** v1.6: APK में रखी तैयार PDF (assets/www/<path>) → cache/pdf + Download प्रति → {ok,file,path,kb}; फिर pdfAction */
+        @JavascriptInterface
+        public void openAsset(String cbId, String path, String name) {
+            io.execute(() -> {
+                try {
+                    if (path == null || path.contains("..") || !path.matches("[A-Za-z0-9_/.\\-]+\\.pdf")) { cb(cbId, err("PATH", "ग़लत पथ")); return; }
+                    String nm = (name == null || name.trim().isEmpty()) ? new File(path).getName() : name.trim().replaceAll("[\\\\/:*?\"<>|]", " ");
+                    if (!nm.endsWith(".pdf")) nm += ".pdf";
+                    File dir = new File(getCacheDir(), "pdf"); if (!dir.exists()) dir.mkdirs();
+                    File out = new File(dir, nm);
+                    try (InputStream i = getAssets().open("www/" + path); OutputStream o = new FileOutputStream(out)) {
+                        byte[] b = new byte[65536]; int k; while ((k = i.read(b)) > 0) o.write(b, 0, k);
+                    }
+                    String shown = "ऐप के भीतर";
+                    try { shown = copyToDownloads(out, nm); } catch (Throwable ignored) {}
+                    JSONObject r = ok(); r.put("path", shown); r.put("file", out.getAbsolutePath()); r.put("kb", out.length() / 1024);
+                    cb(cbId, r);
+                } catch (Throwable e) { cb(cbId, err("ASSET", e.getMessage())); }
+            });
+        }
+
         /** v1.6: वही, पर मोबाइल-पन्ना (स्टडी-नोट / वन-लाइनर / MCQ PDF) */
         @JavascriptInterface
         public void makePdfMobile(String cbId, String html, String job) {
