@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                WebResourceResponse c = cloud(r.getUrl());     // v1.5: /cloud/<फ़ाइल> → Hosting
+                WebResourceResponse c = cloud(r.getUrl(), r.getMethod());     // v1.5: /cloud/<फ़ाइल> → Hosting
                 if (c != null) return c;
                 return loader.shouldInterceptRequest(r.getUrl());
             }
@@ -144,13 +144,14 @@ public class MainActivity extends Activity {
      * sha256 की जाँच JS (cloud.js) करता है।
      */
     private static final String CLOUD = "https://oprep-packs.web.app/papergen/";
-    private WebResourceResponse cloud(Uri u) {
+    private WebResourceResponse cloud(Uri u, String method) {
         if (u == null || !HOST.equals(u.getHost())) return null;
         String path = u.getPath();
         if (path == null || !path.startsWith("/cloud/")) return null;
         String name = path.substring(7);
         java.util.Map<String, String> h = new java.util.HashMap<>();
         h.put("Cache-Control", "no-store");
+        if (!"GET".equalsIgnoreCase(method)) return new WebResourceResponse("text/plain", "utf-8", 405, "Method Not Allowed", h, new java.io.ByteArrayInputStream(new byte[0]));
         if (!name.matches("[A-Za-z0-9_.-]{1,80}") || name.contains("..")) return new WebResourceResponse("text/plain", "utf-8", 400, "Bad Request", h, new java.io.ByteArrayInputStream(new byte[0]));
         try {
             java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(CLOUD + name).openConnection();
