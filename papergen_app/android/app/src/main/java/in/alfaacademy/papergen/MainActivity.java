@@ -51,7 +51,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * ALFA प्रश्न-पत्र जनरेटर: पूरा UI और प्रश्न-बैंक assets/www (HTML/JS/JSON) में, पूरी तरह ऑफ़लाइन।
+ * ALFA प्रश्न-पत्र जनरेटर: पूरा UI और प्रश्न-बैंक assets/www (HTML/JS/JSON) में; v1.5 से प्रश्न-बैंक Hosting से (/cloud/), APK की प्रति ऑफ़लाइन fallback।
  * यह खोल केवल फ़ोन की क्षमताएँ देता है — छपाई/PDF (Android Print), फ़ाइल सेव/चुनना, शेयर।
  */
 public class MainActivity extends Activity {
@@ -94,6 +94,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                WebResourceResponse c = cloud(r.getUrl());     // v1.5: /cloud/<फ़ाइल> → Hosting
+                if (c != null) return c;
                 return loader.shouldInterceptRequest(r.getUrl());
             }
             @Override
@@ -133,6 +135,35 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl(BASE + "index.html");
+    }
+
+    /**
+     * v1.5 क्लाउड-डेटा: https://appassets.androidplatform.net/cloud/<फ़ाइल> को Firebase Hosting
+     * (oprep-packs.web.app/papergen/<फ़ाइल>) से लाकर उसी origin पर देना — WebView में CORS नहीं लगता।
+     * केवल सादे फ़ाइल-नाम (अक्षर/अंक . _ -), केवल GET; इंटरनेट न हो तो 504 (तब JS फ़ोन में सहेजा सेट या APK की प्रति लेता है)।
+     * sha256 की जाँच JS (cloud.js) करता है।
+     */
+    private static final String CLOUD = "https://oprep-packs.web.app/papergen/";
+    private WebResourceResponse cloud(Uri u) {
+        if (u == null || !HOST.equals(u.getHost())) return null;
+        String path = u.getPath();
+        if (path == null || !path.startsWith("/cloud/")) return null;
+        String name = path.substring(7);
+        java.util.Map<String, String> h = new java.util.HashMap<>();
+        h.put("Cache-Control", "no-store");
+        if (!name.matches("[A-Za-z0-9_.-]{1,80}") || name.contains("..")) return new WebResourceResponse("text/plain", "utf-8", 400, "Bad Request", h, new java.io.ByteArrayInputStream(new byte[0]));
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(CLOUD + name).openConnection();
+            c.setConnectTimeout(8000); c.setReadTimeout(60000); c.setUseCaches(false);
+            c.setRequestProperty("Cache-Control", "no-cache");
+            int code = c.getResponseCode();
+            if (code != 200) { c.disconnect(); int sc = (code >= 400 && code <= 599) ? code : 502;   // WebResourceResponse 3xx स्वीकार नहीं करता
+                return new WebResourceResponse("text/plain", "utf-8", sc, "Upstream " + code, h, new java.io.ByteArrayInputStream(new byte[0])); }
+            String mime = name.endsWith(".json") ? "application/json" : "application/octet-stream";
+            return new WebResourceResponse(mime, null, 200, "OK", h, c.getInputStream());
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "utf-8", 504, "Offline", h, new java.io.ByteArrayInputStream(new byte[0]));
+        }
     }
 
     @Override
