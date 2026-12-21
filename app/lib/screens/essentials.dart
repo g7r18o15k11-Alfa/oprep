@@ -654,9 +654,20 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
   bool get flipped => _flip.value >= .5;
   bool get musicOn => st.arcade.progress.studyMusicOn;
 
+  bool _wasFlipped = false;
+
   @override
   void initState() {
     super.initState();
+    // पलटने का एनिमेशन चलते समय बाहरी build() दोबारा नहीं चलता था (केवल कार्ड का AnimatedBuilder चलता था), इसलिए
+    // निचला बटन "उत्तर देखें" ही रहता था और "याद है / याद नहीं" कभी नहीं आते थे — आधा पलटते ही पूरा पन्ना ताज़ा करो
+    _flip.addListener(() {
+      final f = flipped;
+      if (f != _wasFlipped) {
+        _wasFlipped = f;
+        if (mounted) setState(() {});
+      }
+    });
     _startMusic();
   }
 
@@ -959,6 +970,7 @@ Future<void> openEssQuickGame(BuildContext context, EssDeck d, {int size = 10, i
         questions: qs,
         musicStyle: MusicStyle.chase,
         typeIds: kCommissionQTypes,
+        hideEmptyTypes: true, // पहाड़ों जैसे डेक में कथन/सुमेलन आदि लागू ही नहीं: "जल्द" वाली पंक्तियाँ नहीं
       ),
     );
   } finally {
