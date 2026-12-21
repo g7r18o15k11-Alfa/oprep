@@ -202,6 +202,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     if (_inited) return;
     _inited = true;
     final st = AppScope.read(context);
+    st.guru.touchFeature('aiteacher');
     final prefs = st.store.prefs;
     _api = AitApi(prefs: prefs, appId: widget.appId ?? Premium.instance.appId, http: widget.http);
     teacher = prefs.getString(AitKeys.teacher) == 'rf' ? 'rf' : 'r';

@@ -202,6 +202,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final before = chapterNotesProgress(st.progress, widget.exam, t.chapter);
     final coins0 = st.coins.earned;
     st.progress.markNoteRead(widget.exam, t);
+    st.guru.markNoteDone(widget.exam, t.id);
     st.settle();
     final got = st.coins.earned - coins0;
     final after = chapterNotesProgress(st.progress, widget.exam, t.chapter);

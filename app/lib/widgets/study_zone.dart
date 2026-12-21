@@ -14,6 +14,16 @@ import 'common.dart';
 
 /// इस widget के अंदर की स्क्रीन "पढ़ाई" मानी जाती है (नोट्स, वन-लाइनर, क्विज़, टेस्ट)।
 /// स्टडी रूम सत्र चालू हो तो ऊपर पतली पट्टी: स्थिति 🟢/🟡 + सत्र का समय।
+/// StudyZone का प्रकार → गुरुजी का फ़ीचर-नाम (GuruStore.features); पहचान न हो तो null
+@visibleForTesting
+String? guruFeatureForZone(String kind) => switch (kind) {
+      'notes' => 'notes',
+      'oneliners' => 'oneliners',
+      'test' => 'test',
+      'essentials' => 'essentials',
+      _ => null,
+    };
+
 class StudyZone extends StatefulWidget {
   const StudyZone({super.key, required this.kind, required this.child, this.topic, this.banner = true});
   final String kind;
@@ -35,8 +45,12 @@ class _StudyZoneState extends State<StudyZone> {
   @override
   void initState() {
     super.initState();
-    _tracker.enter(widget.kind);
-    if (widget.topic != null) AppScope.read(context).room.noteTopic(widget.topic!);
+    _tracker.enter(widget.kind, topic: widget.topic);
+    final st = AppScope.read(context);
+    if (widget.topic != null) st.room.noteTopic(widget.topic!);
+    // गुरुजी: फ़ीचर की पहली छुअन (नोट्स/वन-लाइनर/टेस्ट/एसेंशियल)
+    final f = guruFeatureForZone(widget.kind);
+    if (f != null) st.guru.touchFeature(f);
   }
 
   @override

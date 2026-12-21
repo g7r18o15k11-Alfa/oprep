@@ -272,6 +272,23 @@ StudyBotMsg? parseStudyBotMessage(String raw) {
   return null;
 }
 
+/// गुरुजी के लिए Study Bot का सार: शिम localStorage से केवल संख्याएँ भेजता है
+/// ({t:'sb_state', n:{streak, today, wrong, bookmarks, queue, chat, files}}) — चैट का पाठ कभी नहीं।
+@visibleForTesting
+Map<String, int>? parseStudyBotState(String raw) {
+  try {
+    final m = jsonDecode(raw);
+    if (m is! Map || m['t'] != 'sb_state' || m['n'] is! Map) return null;
+    const allowed = {'streak', 'today', 'wrong', 'bookmarks', 'queue', 'chat', 'files'};
+    final out = <String, int>{};
+    (m['n'] as Map).forEach((k, v) {
+      if (allowed.contains(k) && v is num && v.isFinite) out['$k'] = v.toInt().clamp(0, 1000000);
+    });
+    return out.isEmpty ? null : out;
+  } catch (_) {}
+  return null;
+}
+
 /// "hi-IN"/"en-US" → Speaker की भाषा ('hi'/'en')
 @visibleForTesting
 String studyBotSpeakLang(String lang) => lang.toLowerCase().startsWith('en') ? 'en' : 'hi';
@@ -362,6 +379,23 @@ String studyBotShimJs() => '''
     if (app && app.classList.contains('replay')) { if (typeof closeReplay === 'function') closeReplay(); else { var b = \$('replayBack'); if (b) b.click(); } return true; }
     return false;
   };
+  // गुरुजी: प्रगति का सार (केवल संख्याएँ) ऐप को — शुरू में, हर saveState के 3 सेकंड बाद, और पन्ना छिपते समय
+  var sumT = null;
+  var sum = function(){
+    try {
+      var g = function(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+      var s = g('sb_state', {}), len = function(a){ return Array.isArray(a) ? a.length : 0; };
+      post({t:'sb_state', n:{ streak: +s.streak || 0, today: +s.dayCount || 0, wrong: len(s.wrong),
+        bookmarks: len(g('sb_bookmarks', [])), queue: len(g('sb_extra_queue', [])), chat: len(g('sb_chat', [])), files: len(g('sb_files', [])) }});
+    } catch (e) {}
+  };
+  var again = function(){ clearTimeout(sumT); sumT = setTimeout(sum, 3000); };
+  if (typeof window.saveState === 'function') {
+    var _ss = window.saveState;
+    window.saveState = function(){ var r = _ss.apply(this, arguments); again(); return r; };
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) sum(); });
+  setTimeout(sum, 1500);
   // Mukta ऐप से (Google Fonts ऑफ़लाइन में नहीं मिलता)
   if (!\$('oprepFonts')) {
     var st = document.createElement('style'); st.id = 'oprepFonts';
@@ -477,6 +511,11 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
 
   @visibleForTesting
   Future<void> handleMessage(String raw) async {
+    final sb = parseStudyBotState(raw);
+    if (sb != null) {
+      if (mounted) AppScope.read(context).guru.setStudyBot(sb);
+      return;
+    }
     final m = parseStudyBotMessage(raw);
     if (m == null || !mounted) return;
     switch (m.t) {

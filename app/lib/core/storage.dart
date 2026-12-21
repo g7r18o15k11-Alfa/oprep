@@ -41,11 +41,13 @@ class Store {
     'oprep_mcq_resume_v1',
     // खंड G: MY PROFILE की सज्जा और अपनी फ़ोटो (केवल इसी फ़ोन में; backup में नहीं)
     'oprep_profile_look_v1', 'oprep_my_photo_v1',
+    // गुरुजी की नींव (चरण 1): टॉपिक-वार समय, नोट-पूरा, ऑडियो/वीडियो, फ़ीचर-छुअन, परीक्षा-तारीख़
+    'oprep_guru_v1',
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)
   static const backupKeys = [
-    'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_arcade_v1', 'oprep_essentials_v1',
+    'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_arcade_v1', 'oprep_essentials_v1', 'oprep_guru_v1',
   ];
 
   /// हर key कब बदली (ms) — backup के विलय में "नया जीतता है"

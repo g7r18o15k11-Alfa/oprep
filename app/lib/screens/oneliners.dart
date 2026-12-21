@@ -280,7 +280,7 @@ class OneLinerPagerState extends State<OneLinerPager> {
                 ],
               ),
             ),
-            if (_media != null) TopicMediaBar(entry: _media!),
+            if (_media != null) TopicMediaBar(entry: _media!, topicRef: widget.topic == null ? null : '${widget.exam}|${widget.topic!.id}'),
             Expanded(
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.oneLinerScale)),

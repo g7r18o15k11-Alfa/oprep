@@ -17,6 +17,7 @@ import 'arcade_store.dart';
 import '../cloud/cloud_service.dart';
 import 'coins.dart';
 import 'essentials_store.dart';
+import 'guru_store.dart';
 import 'feedback.dart';
 import 'feed_service.dart';
 import 'flavor.dart';
@@ -51,8 +52,10 @@ class AppState extends ChangeNotifier {
     physical = PhysicalStore(store);
     arcade = ArcadeStore(store, this.clock);
     ess = EssentialsStore(store, this.clock, coins);
+    guru = GuruStore(store, this.clock);
+    tracker.onSeconds = guru.addTopicSeconds;
     this.cloud.attach(this);
-    for (final l in [coins, tracker, progress, room, physical, feeds, arcade, ess, this.cloud]) {
+    for (final l in [coins, tracker, progress, room, physical, feeds, arcade, ess, guru, this.cloud]) {
       l.addListener(_child);
     }
   }
@@ -75,6 +78,9 @@ class AppState extends ChangeNotifier {
   late final PhysicalStore physical;
   late final ArcadeStore arcade;
   late final EssentialsStore ess;
+
+  /// गुरुजी की नींव: टॉपिक-वार समय, नोट-पूरा, ऑडियो/वीडियो, फ़ीचर-छुअन, परीक्षा-तारीख़ (core/guru_store.dart)
+  late final GuruStore guru;
 
   /// Firebase (Google login, लीडरबोर्ड, ग्रुप…) — बिना login/इंटरनेट के ऐप पूरा चलता है
   final CloudService cloud;
@@ -132,6 +138,8 @@ class AppState extends ChangeNotifier {
     physical.load();
     arcade.load();
     ess.load();
+    guru.load();
+    guru.noteOpen();
     try {
       await repo.loadDiagrams();
     } catch (_) {}
@@ -564,6 +572,7 @@ class AppState extends ChangeNotifier {
     physical.reset();
     arcade.reset();
     ess.reset();
+    guru.reset();
     final j = store.read(_key);
     if (j != null) _applyState(j);
     _lockExam();
@@ -574,6 +583,7 @@ class AppState extends ChangeNotifier {
     physical.load();
     arcade.load();
     ess.load();
+    guru.load();
     notifyListeners();
     // खाते से आई प्रोफ़ाइल की परीक्षाओं की सामग्री-सूची (नए फ़ोन पर पहली बार)
     await _warmExams();
@@ -593,6 +603,7 @@ class AppState extends ChangeNotifier {
     physical.reset();
     arcade.reset();
     ess.reset();
+    guru.reset();
     notifyListeners();
   }
 

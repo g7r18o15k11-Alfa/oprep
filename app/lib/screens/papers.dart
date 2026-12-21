@@ -29,6 +29,12 @@ class _PapersScreenState extends State<PapersScreen> {
   int _extra = 0;
 
   @override
+  void initState() {
+    super.initState();
+    AppScope.read(context).guru.touchFeature('papergen');
+  }
+
+  @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;

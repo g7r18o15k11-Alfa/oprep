@@ -9,8 +9,11 @@ import 'gfx/game.dart';
 
 /// टॉपिक का ऑडियो (इसी स्क्रीन में चलता है, पहली बार डाउनलोड) + वीडियो का बटन। "सब सुनें" (फ़ोन की मशीनी आवाज़) की जगह।
 class TopicMediaBar extends StatefulWidget {
-  const TopicMediaBar({super.key, required this.entry, this.media});
+  const TopicMediaBar({super.key, required this.entry, this.media, this.topicRef});
   final TopicMediaEntry entry;
+
+  /// 'exam|topicId' — गुरुजी के हिसाब (कितना सुना / वीडियो दबा) के लिए; null = हिसाब नहीं
+  final String? topicRef;
   final TopicMedia? media;
   @override
   State<TopicMediaBar> createState() => _TopicMediaBarState();
@@ -23,10 +26,31 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
   _St _st = _St.idle;
   Duration _pos = Duration.zero, _dur = Duration.zero;
   final _subs = <StreamSubscription<dynamic>>[];
+  Duration _reported = Duration.zero; // इस प्ले में जितना गुरुजी को बताया जा चुका
+  bool _counted = false; // इस प्ले की गिनती (audioPlays) हो चुकी
+  late final _guru = AppScope.read(context).guru;
   TopicMedia get _m => widget.media ?? TopicMedia.instance;
 
   @override
+  void initState() {
+    super.initState();
+    _guru; // dispose में context नहीं मिलता — यहीं पकड़ लें
+  }
+
+  /// जितना नया सुना गया वह गुरुजी को बताएँ (रुकने/ख़त्म होने/स्क्रीन बंद होने पर)
+  void _report({bool completed = false}) {
+    final t = widget.topicRef;
+    if (t == null) return;
+    final d = (_pos - _reported).inSeconds;
+    if (d <= 0 && !completed) return;
+    _guru.addAudio(t, listenedSec: d < 0 ? 0 : d, completed: completed, newPlay: !_counted);
+    _counted = true;
+    _reported = _pos;
+  }
+
+  @override
   void dispose() {
+    if (_st == _St.playing || _st == _St.paused) _report();
     for (final s in _subs) {
       s.cancel();
     }
@@ -40,6 +64,7 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
     if (a == null) return;
     if (_st == _St.playing) {
       await _p?.pause();
+      _report();
       if (mounted) setState(() => _st = _St.paused);
       return;
     }
@@ -57,7 +82,13 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
         _subs
           ..add(p.onPositionChanged.listen((d) => mounted ? setState(() => _pos = d) : null))
           ..add(p.onDurationChanged.listen((d) => mounted ? setState(() => _dur = d) : null))
-          ..add(p.onPlayerComplete.listen((_) => mounted ? setState(() => _st = _St.idle) : null));
+          ..add(p.onPlayerComplete.listen((_) {
+            if (_dur > Duration.zero) _pos = _dur;
+            _report(completed: true);
+            _reported = Duration.zero;
+            _counted = false;
+            if (mounted) setState(() => _st = _St.idle);
+          }));
       }
       await p.play(DeviceFileSource(f.path));
       if (mounted) setState(() => _st = _St.playing);
@@ -101,7 +132,11 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
                 label: '▶ ${s.t('tm_video_btn')}',
                 kind: GameBtnKind.danger,
                 height: 40,
-                onTap: () => openLink(context, _m.fileUri(e.video!).toString()),
+                onTap: () {
+                  final t = widget.topicRef;
+                  if (t != null) _guru.addVideoTap(t);
+                  openLink(context, _m.fileUri(e.video!).toString());
+                },
               ),
             ),
         ]),

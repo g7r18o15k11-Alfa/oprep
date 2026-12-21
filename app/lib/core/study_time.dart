@@ -28,6 +28,12 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
 
   int _zones = 0;
   final List<String> _kinds = [];
+
+  /// _kinds के साथ-साथ: हर खुली study screen का टॉपिक ('exam|topicId') या null — गुरुजी का टॉपिक-वार समय
+  final List<String?> _topics = [];
+
+  /// हर जुड़ी अवधि पर (टॉपिक, प्रकार, सेकंड); AppState इसे GuruStore से जोड़ता है
+  void Function(String? topic, String kind, int sec)? onSeconds;
   DateTime? _lastTouch;
   bool _resumed = true;
   Timer? _timer;
@@ -117,11 +123,12 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// study screen खुली (StudyZone mount)
-  void enter(String kind) {
+  void enter(String kind, {String? topic}) {
     final now = _clock.now();
     if (_zones > 0) _accrue(now);
     _zones++;
     _kinds.add(kind);
+    _topics.add(topic);
     _lastTouch ??= now;
     touch();
     if (_zones == 1 || _markFrom == null) _markFrom = now;
@@ -131,7 +138,11 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
   void exit(String kind) {
     _accrue(_clock.now());
     _zones = (_zones - 1).clamp(0, 1 << 20);
-    _kinds.remove(kind);
+    final ki = _kinds.lastIndexOf(kind);
+    if (ki >= 0) {
+      _kinds.removeAt(ki);
+      _topics.removeAt(ki);
+    }
     if (_zones == 0) {
       _markFrom = null;
       _timer?.cancel();
@@ -185,6 +196,7 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
       blockSec -= coinBlock;
       _coins.earn('study', CoinRules.studyPerMin);
     }
+    onSeconds?.call(_topics.isEmpty ? null : _topics.last, kind, seconds);
     _save();
   }
 

@@ -112,6 +112,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
   void initState() {
     super.initState();
     _pro = ProAccess.unlocked; // खंड H: वही एक स्विच (kDirectProLocks)
+    AppScope.read(context).guru.touchFeature('mindmap');
     if (MindMapScreen.debugWebOverride == null) _c = _make();
   }
 
