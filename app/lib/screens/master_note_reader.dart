@@ -38,9 +38,10 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
   double scrolled = 0;
 
   /// गुरुजी (चरण 1, QA): मास्टर नोट का अपना समय और "पूरा पढ़ा" संकेत। मास्टर नोट किसी एक परीक्षा का टॉपिक नहीं,
-  /// इसलिए खाता 'master|<खोला गया नोट>' पर (परीक्षा-वार गिनती में नहीं मिलता); परीक्षा-टॉपिक से जोड़ना चरण 2 में।
+  /// इसलिए खाता 'master|<अभी खुला नोट>' पर (परीक्षा-वार गिनती में नहीं मिलता); परीक्षा-टॉपिक से जोड़ना चरण 2 में।
+  /// ALFA ↔ NCERT बदलने पर समय और "पूरा" दोनों नए नोट के खाते में (QA दौर 3)।
   /// पूरा = पढ़ाई टैब के नोट्स वाला ही नियम (notesComplete: 95% पन्ने + शब्दों के हिसाब से असली पढ़ाई-समय)।
-  String get guruTopic => 'master|${widget.ref.id}';
+  String get guruTopic => 'master|${current.id}';
   Timer? _timer;
   int activeSec = 0;
   int words = 0;

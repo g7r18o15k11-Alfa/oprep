@@ -54,6 +54,12 @@ class _StudyZoneState extends State<StudyZone> {
   }
 
   @override
+  void didUpdateWidget(StudyZone old) {
+    super.didUpdateWidget(old);
+    if (old.topic != widget.topic && old.kind == widget.kind) _tracker.retopic(widget.kind, widget.topic);
+  }
+
+  @override
   void dispose() {
     _tracker.exit(widget.kind);
     super.dispose();

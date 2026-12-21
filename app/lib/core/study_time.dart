@@ -135,6 +135,14 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
     _timer ??= Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
+  /// उसी पढ़ाई-क्षेत्र में टॉपिक बदला (जैसे मास्टर रीडर में ALFA → NCERT नोट): अब तक का समय पुराने टॉपिक में, आगे का नए में
+  void retopic(String kind, String? topic) {
+    final ki = _kinds.lastIndexOf(kind);
+    if (ki < 0 || _topics[ki] == topic) return;
+    if (_zones > 0) _accrue(_clock.now());
+    _topics[ki] = topic;
+  }
+
   void exit(String kind) {
     _accrue(_clock.now());
     _zones = (_zones - 1).clamp(0, 1 << 20);

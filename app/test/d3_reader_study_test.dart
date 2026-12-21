@@ -350,6 +350,40 @@ void main() {
     });
   });
 
+  group('गुरुजी: ALFA ↔ NCERT बदलने पर समय सही नोट में', () {
+    testWidgets('ALFA पर 120 से., NCERT पर 90 से. → दोनों के खाते अलग; NCERT का "पूरा" उसी के अपने समय से', (t) async {
+      _phone(t, 360);
+      final (st, _) = await _masterState(t, 'hi');
+      await t.pumpWidget(app(st, MasterNoteScreen(ref: _NotesRepo.alfa)));
+      await _wait(t);
+      Future<void> read(int sec) async {
+        for (var i = 0; i < sec; i++) {
+          st.tracker.touch();
+          st.clock.advance(const Duration(seconds: 1));
+          await t.pump(const Duration(seconds: 1));
+        }
+      }
+
+      await read(120);
+      await t.tap(find.byKey(const ValueKey('note_src_ncert')));
+      await _wait(t);
+      final nk = t.state<MasterBookReaderState>(find.byType(MasterBookReader)).guruTopic;
+      expect(nk, startsWith('master|ncert'));
+      // ALFA के 120 से. NCERT के "पूरा" में नहीं गिनते: बदलते ही गिनती शून्य से
+      await read(3);
+      expect(st.guru.noteDone.containsKey(nk), isFalse);
+      await read(87);
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+      final a = st.guru.topicSec['master|alfa-test-1']?['all'] ?? 0;
+      final n = st.guru.topicSec[nk]?['all'] ?? 0;
+      expect(a, inInclusiveRange(118, 124), reason: 'ALFA = $a');
+      expect(n, inInclusiveRange(86, 92), reason: 'NCERT = $n');
+      expect(st.guru.noteDone.containsKey('master|alfa-test-1'), isFalse, reason: 'ALFA के पन्ने नहीं पलटे');
+      await teardown(t);
+    });
+  });
+
   group('golden', () {
     for (final (lang, w) in _variants) {
       final v = '$lang${w.toInt()}';
