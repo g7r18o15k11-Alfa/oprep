@@ -293,7 +293,7 @@ void main() {
     }
 
     // (चौड़ाई, ऊँचाई, नाम): 360/320 = आम फ़ोन; 360x1720 = पूरा पन्ना एक तस्वीर में (निदेशक को दिखाने के लिए)
-    for (final (w, h, tag) in [(360.0, 640.0, '360'), (320.0, 640.0, '320'), (360.0, 1720.0, 'full_360')]) {
+    for (final (w, h, tag) in [(360.0, 640.0, '360'), (320.0, 640.0, '320'), (360.0, 1720.0, 'full_360'), (320.0, 1800.0, 'full_320')]) {
       testWidgets('खुलता है, कोई overflow नहीं ($tag)', (t) async {
         await phone(t, w, h: h);
         final st = await seeded(t);
@@ -316,7 +316,11 @@ void main() {
         expect(find.text('पढ़ाई का समय'), findsOneWidget);
         expect(find.textContaining('unknown-id'), findsNothing); // आंतरिक ID छात्र को कभी नहीं
         expect(find.textContaining(ids[0]), findsNothing);
-        if (tag == 'full_360') {
+        // QA दौर 2: "7 दिन में खुला" कभी "लगातार दिन" से कम नहीं (openDays नया स्टोर है)
+        final rh = GuruRecord.build(st, trend: trend).json['rhythm'] as Map;
+        expect(rh['openDays7'] as int, greaterThanOrEqualTo((rh['streak'] as int).clamp(0, 7)));
+        expect(find.text('7 दिन में खुला'), findsOneWidget);
+        if (tag.startsWith('full')) {
           expect(find.text(man.topicById[ids[0]]!.hi), findsOneWidget);
           // "समय वाले टॉपिक" = जितने दिखते हैं (unknown-id नहीं गिना)
           expect((GuruRecord.build(st, trend: trend).json['study'] as Map)['topicsTimed'], 2);

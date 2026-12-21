@@ -77,7 +77,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
           _T('परीक्षा तक', dte == null ? 'तारीख़ नहीं' : '$dte दिन', dte == null ? G.muted : G.gold2),
           _T('लगातार दिन', '${r.streak}', G.orange),
           _T('ग़ायब रहे', r.daysAway == 0 ? 'नहीं' : '${r.daysAway} दिन', r.daysAway >= 2 ? G.red : G.green),
-          _T('पिछले 7 दिन में खुला', '${rhythm['openDays7'] ?? 0} दिन', G.cyan),
+          _T('7 दिन में खुला', '${rhythm['openDays7'] ?? 0} दिन', G.cyan),
         ]),
         const KitHead('पढ़ाई का समय'),
         _Grid([
@@ -94,6 +94,8 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
           _T('आज के नोट्स', '${study['notesToday']}', G.cyan),
           _T('वन-लाइनर टॉपिक', '${study['oneLinersTopics']}', G.violet),
           _T('समय वाले टॉपिक', '${study['topicsTimed']}', G.blue),
+          _T('मास्टर नोट पूरे', '${study['masterNotesDone'] ?? 0}', G.green),
+          _T('मास्टर नोट समय', _hm(study['masterMin'] as int? ?? 0), G.cyan),
         ]),
         if (r.topTopics.any((t) => t['title'] != null))
           KitPanel(
@@ -136,12 +138,12 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
             ? const KitNote('सारे फ़ीचर आज़मा लिए', icon: Icons.verified_rounded, color: G.green)
             : Wrap(spacing: 6, runSpacing: 6, children: [for (final f in r.untouched) _Chip(guruFeatureNames[f] ?? f)]),
         if (r.examMix.isNotEmpty) ...[
-          KitHead('परीक्षा का ट्रेंड (ताज़ा ${trendInfo['papers']} पाली)'),
+          KitHead('परीक्षा का ट्रेंड: 100 प्रश्नों में'),
           _Grid([
             for (final m in r.examMix)
-              _T(_short('${m['subject']}'), '100 में ${(m['per100'] as num).toStringAsFixed(1)}${_arrow(m['per100'] as num, m['before100'] as num)}', G.gold2),
+              _T(_short('${m['subject']}'), '${(m['per100'] as num).toStringAsFixed(1)}${_arrow(m['per100'] as num, m['before100'] as num)}', G.gold2),
           ]),
-          KitNote('${trendInfo['from']}–${trendInfo['to']} की ${trendInfo['papers']} पाली के ${_n(trendInfo['questions'] as int)} प्रश्नों में से। ▲ = पहले से ज़्यादा पूछा जा रहा है, ▼ = कम।', color: G.muted),
+          KitNote('ताज़ा ${trendInfo['from']}–${trendInfo['to']} की ${trendInfo['papers']} पाली के ${_n(trendInfo['questions'] as int)} प्रश्नों से। ▲ = पहले से ज़्यादा पूछा जा रहा है, ▼ = कम।', color: G.muted),
         ],
       ]),
     );

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'app_state.dart';
 import 'guru_store.dart';
@@ -146,7 +147,10 @@ class GuruRecord {
         'targetMin': StudyTracker.dailyTargetSec ~/ 60,
         'todayByKindMin': {for (final e in kindsToday.entries) e.key: min(e.value)},
         'daysAway': g.lastGapDays,
-        'openDays7': g.openDays.where((d) => d.compareTo(dayKey(now.subtract(const Duration(days: 7)))) > 0).length,
+        // openDays नया स्टोर है: अपडेट के बाद पहले हफ़्ते यह streak से कम न दिखे (लगातार दिन ≤ 7 दिन में खुले दिन)।
+        'openDays7': math.max(
+            g.openDays.where((d) => d.compareTo(dayKey(now.subtract(const Duration(days: 7)))) > 0).length,
+            math.min(st.streak, 7)),
         'selfStudyMin': tr.selfAll,
       },
       'study': {
@@ -162,6 +166,9 @@ class GuruRecord {
             {'topic': e.key.substring(exam.length + 1), 'title': title(e.key.substring(exam.length + 1)), 'min': min(e.value), 'notesDone': g.noteDone.containsKey(e.key)},
         ],
         'lastTopic': p.lastTopic,
+        // मास्टर बैंक के नोट (किसी एक परीक्षा के नहीं): अलग गिनती, परीक्षा-वार खानों में नहीं मिलती
+        'masterNotesDone': g.noteDone.keys.where((k) => k.startsWith('master|')).length,
+        'masterMin': min(g.topicSec.entries.where((e) => e.key.startsWith('master|')).fold<int>(0, (a, e) => a + (e.value['all'] ?? 0))),
       },
       'practice': {
         'answered': solved,

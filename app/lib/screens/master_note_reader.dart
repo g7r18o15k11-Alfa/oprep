@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../engine/study_pick.dart' show notesComplete, wordCount;
 import '../master/master_models.dart';
 import '../master/master_ui.dart' show MbLoading, MbOffline;
 import '../widgets/common.dart';
@@ -34,16 +37,39 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
   final reader = GlobalKey<PagedReaderState>();
   double scrolled = 0;
 
+  /// गुरुजी (चरण 1, QA): मास्टर नोट का अपना समय और "पूरा पढ़ा" संकेत। मास्टर नोट किसी एक परीक्षा का टॉपिक नहीं,
+  /// इसलिए खाता 'master|<खोला गया नोट>' पर (परीक्षा-वार गिनती में नहीं मिलता); परीक्षा-टॉपिक से जोड़ना चरण 2 में।
+  /// पूरा = पढ़ाई टैब के नोट्स वाला ही नियम (notesComplete: 95% पन्ने + शब्दों के हिसाब से असली पढ़ाई-समय)।
+  String get guruTopic => 'master|${widget.ref.id}';
+  Timer? _timer;
+  int activeSec = 0;
+  int words = 0;
+  final Set<String> _done = {};
+
   @override
   void initState() {
     super.initState();
     _findSiblings();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (AppScope.read(context).tracker.counting) activeSec++;
+      _checkDone();
+    });
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     disposeChrome();
     super.dispose();
+  }
+
+  void _checkDone() {
+    final id = current.id;
+    if (words == 0 || _done.contains(id)) return;
+    if (!notesComplete(scrolled: scrolled, activeSeconds: activeSec, words: words)) return;
+    _done.add(id);
+    AppScope.read(context).guru.markNoteDone('master', id);
   }
 
   Future<void> _findSiblings() async {
@@ -103,6 +129,8 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
     setState(() {
       current = r;
       scrolled = 0;
+      activeSec = 0;
+      words = 0;
     });
   }
 
@@ -130,6 +158,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
           Expanded(
             child: StudyZone(
               kind: 'notes',
+              topic: guruTopic,
               banner: !full,
               child: Column(children: [
           if (!full) ...[
@@ -156,6 +185,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
                   final enOk = (n.mdEn ?? '').trim().isNotEmpty;
                   final en = st.lang == 'en' && enOk;
                   final md = noteMdForReading(en ? n.mdEn! : n.md);
+                  if (words == 0) words = wordCount(md);
                   final header = <Widget>[if (st.lang == 'en' && !en) const NoteLangSoonStrip()];
                   final (:items, :keep, :split) = noteReaderItems(trimNoteTitle(parseMarkdown(md)), s, header: header);
                   if (items.isEmpty) return Padding(padding: const EdgeInsets.all(20), child: EmptyState(illo: 'notes', text: s.t('notes_not_yet')));

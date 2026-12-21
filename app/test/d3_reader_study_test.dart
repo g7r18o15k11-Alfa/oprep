@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/guru_record.dart';
 import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/master/master_models.dart';
@@ -309,6 +310,42 @@ void main() {
       await t.tap(find.byKey(const ValueKey('note_src_full')));
       await _wait(t);
       expect(find.byKey(const ValueKey('reader_ctl_top')), findsOneWidget);
+      await teardown(t);
+    });
+  });
+
+  group('गुरुजी: मास्टर नोट का समय और "पूरा पढ़ा"', () {
+    testWidgets('समय master|<नोट> पर जुड़ता है; आख़िरी पन्ना + शब्दों जितना असली पढ़ाई-समय = पूरा; परीक्षा-वार गिनती अलग', (t) async {
+      _phone(t, 360);
+      final (st, _) = await _masterState(t, 'hi');
+      await t.pumpWidget(app(st, MasterNoteScreen(ref: _NotesRepo.alfa)));
+      await _wait(t);
+      const key = 'master|alfa-test-1';
+      expect(st.guru.noteDone.containsKey(key), isFalse);
+      // पहले पन्ने पर 6 मिनट (नमूना-नोट ≈1,700 शब्द → न्यूनतम ≈340 सेकंड): समय पूरा, पर पन्ने नहीं पलटे = पूरा नहीं
+      for (var i = 0; i < 360; i++) {
+        st.tracker.touch();
+        st.clock.advance(const Duration(seconds: 1));
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(st.guru.noteDone.containsKey(key), isFalse);
+      final rs = t.state<PagedReaderState>(find.byType(PagedReader));
+      rs.goTo(rs.pages - 1, animate: false);
+      await t.pump();
+      for (var i = 0; i < 3; i++) {
+        st.tracker.touch();
+        st.clock.advance(const Duration(seconds: 1));
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(t.state<MasterBookReaderState>(find.byType(MasterBookReader)).scrolled, 1.0);
+      expect(st.guru.noteDone.containsKey(key), isTrue);
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+      expect(st.guru.topicSec[key]?['all'] ?? 0, greaterThanOrEqualTo(340));
+      final study = GuruRecord.build(st).json['study'] as Map;
+      expect(study['masterNotesDone'], 1);
+      expect(study['masterMin'], greaterThanOrEqualTo(6));
+      expect(study['notesDone'], 0, reason: 'मास्टर नोट परीक्षा-वार "नोट्स पूरे" में नहीं मिलता');
       await teardown(t);
     });
   });
