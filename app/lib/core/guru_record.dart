@@ -7,6 +7,7 @@ import 'storage.dart';
 import 'study_time.dart' show StudyTracker;
 
 /// गुरुजी का "केंद्रीय रिकॉर्ड" — एक छात्र की पूरी तस्वीर एक जगह (चरण 1)।
+/// दायरा: पढ़ाई/अभ्यास/ग़लती/ऑडियो-वीडियो सब **चालू परीक्षा** के; Study Bot और फ़िज़िकल सारी परीक्षाओं के साझा।
 /// यह नया डेटा नहीं रखता: [build] ऐप के असली स्टोर (प्रोफ़ाइल, प्रगति, ग़लती-डायरी, पढ़ाई-समय, एसेंशियल, फ़िज़िकल)
 /// और [GuruStore] (टॉपिक-समय, नोट-पूरा, ऑडियो/वीडियो, छुअन, तारीख़ें, Study Bot सार) को **पढ़कर** एक snapshot बनाता है।
 /// हर आँकड़ा असली घटनाओं की गिनती है; कोई अनुमान/AI नहीं। फ़िज़िकल का दौड़ का रास्ता यहाँ नहीं आता (निजता: केवल गिनती/वज़न)।
@@ -72,12 +73,15 @@ class GuruRecord {
         if (e.key.startsWith('$exam|') && (e.value['all'] ?? 0) > 0) MapEntry(e.key, e.value['all']!),
     ]..sort((a, b) => b.value.compareTo(a.value));
 
-    // ---------------- अभ्यास
-    var attempts = 0, rights = 0;
-    for (final q in p.qa.values) {
-      attempts += q.n;
-      rights += q.c;
-    }
+    // ---------------- अभ्यास — सब चालू परीक्षा के दायरे में (agg की 'exam|s:विषय' पंक्तियों से:
+    // हल किए अलग प्रश्न, और उनमें आख़िरी प्रयास में सही)
+    var solved = 0, lastRight = 0;
+    p.agg.forEach((k, a) {
+      if (k.startsWith('$exam|s:')) {
+        solved += a.attempted;
+        lastRight += a.lastCorrect;
+      }
+    });
     final weak = [for (final w in p.weakTopics(exam: exam).take(5)) {'topic': w.$2, 'title': title(w.$2), 'masteryPct': (w.$3 * 100).round(), 'attempted': p.topicAttempted(exam, w.$2)}];
     final recent = p.tests.where((t) => t.exam == exam).take(5).toList();
 
@@ -99,7 +103,9 @@ class GuruRecord {
 
     // ---------------- ऑडियो/वीडियो का जोड़
     var aPlays = 0, aSec = 0, aDone = 0, vTaps = 0;
-    for (final m in g.media.values) {
+    for (final e in g.media.entries) {
+      if (!e.key.startsWith('$exam|')) continue;
+      final m = e.value;
       aPlays += m.audioPlays;
       aSec += m.audioSec;
       aDone += m.audioDone;
@@ -109,8 +115,9 @@ class GuruRecord {
     // ---------------- सिपाही का ट्रेंड (केवल सिपाही के लिए)
     final mix = <Map<String, Object?>>[];
     if (trend != null && exam == trend.exam) {
-      for (final s in trend.subjects.take(5)) {
-        mix.add({'subject': s.name, 'sharePct': s.sharePct, 'perPaper': s.perPaper, 'questions': s.questions});
+      // ताज़ा पालियाँ मुख्य; सिपाही में अंग्रेज़ी नहीं सुझानी (निदेशक) — इसलिए सूची से बाहर
+      for (final s in trend.recent.subjects.where((s) => s.name != 'अंग्रेज़ी').take(5)) {
+        mix.add({'subject': s.name, 'per100': s.per100, 'before100': trend.per100Before(s.name), 'questions': s.questions});
       }
     }
 
@@ -148,20 +155,20 @@ class GuruRecord {
         'notesDone': g.noteDone.keys.where((k) => k.startsWith('$exam|')).length,
         'notesToday': p.readOn(st.today).where((k) => k.startsWith('$exam|')).length,
         'oneLinersTopics': p.olSeen.keys.where((k) => k.startsWith('$exam|')).length,
-        'topicsTimed': tops.length,
+        // केवल वही टॉपिक जिनका नाम सूची में मिला (जो पन्ने पर दिखते हैं) — गिनती वही जो दिखे
+        'topicsTimed': tops.where((e) => title(e.key.substring(exam.length + 1)) != null).length,
         'topTopics': [
-          for (final e in tops.take(5))
+          for (final e in tops.where((e) => title(e.key.substring(exam.length + 1)) != null).take(5))
             {'topic': e.key.substring(exam.length + 1), 'title': title(e.key.substring(exam.length + 1)), 'min': min(e.value), 'notesDone': g.noteDone.containsKey(e.key)},
         ],
         'lastTopic': p.lastTopic,
       },
       'practice': {
-        'answered': p.qa.length,
-        'attempts': attempts,
-        'accuracyPct': attempts == 0 ? null : (rights * 100 / attempts).round(),
+        'answered': solved,
+        'accuracyPct': solved == 0 ? null : (lastRight * 100 / solved).round(),
         'mistakesOpen': p.openMistakes(exam).length,
         'mistakesDue': p.dueMistakes(exam).length,
-        'pakka': p.pakkaCount,
+        'pakka': p.mistakes.values.where((m) => m.exam == exam && m.pakka).length,
         'weak': weak,
         'tests': p.tests.where((t) => t.exam == exam).length,
         'recentTestPct': [for (final t in recent) t.pct.round()],
@@ -174,8 +181,12 @@ class GuruRecord {
         'weightKg': phy.weights.isEmpty ? null : phy.weights.last.kg,
         'hasBody': phy.body != null,
       },
+      // Study Bot और फ़िज़िकल सारी परीक्षाओं के साझा हैं (परीक्षा-वार नहीं बँटते)
       'studyBot': {...g.studyBot, 'at': g.studyBotAt},
-      'trend': {'mix': mix},
+      'trend': {
+        'mix': mix,
+        if (trend != null && exam == trend.exam) ...{'papers': trend.recent.papers, 'questions': trend.recent.questions, 'from': trend.recent.from, 'to': trend.recent.to},
+      },
     };
     return GuruRecord._(j);
   }

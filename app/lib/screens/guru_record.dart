@@ -63,7 +63,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
     final j = r.json;
     Map<String, Object?> sec(String k) => Map<String, Object?>.from(j[k] as Map);
     final goal = sec('goal'), rhythm = sec('rhythm'), study = sec('study');
-    final media = sec('media'), phys = sec('physical'), bot = sec('studyBot');
+    final media = sec('media'), phys = sec('physical'), bot = sec('studyBot'), trendInfo = sec('trend');
     final acc = r.accuracy;
     final dte = r.daysToExam;
     final name = r.name.trim().isEmpty ? 'छात्र' : r.name.trim();
@@ -77,14 +77,15 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
           _T('परीक्षा तक', dte == null ? 'तारीख़ नहीं' : '$dte दिन', dte == null ? G.muted : G.gold2),
           _T('लगातार दिन', '${r.streak}', G.orange),
           _T('ग़ायब रहे', r.daysAway == 0 ? 'नहीं' : '${r.daysAway} दिन', r.daysAway >= 2 ? G.red : G.green),
-          _T('रोज़ का समय', goal['dailyMinutes'] == null ? 'तय नहीं' : '${goal['dailyMinutes']} मि.', G.cyan),
+          _T('पिछले 7 दिन में खुला', '${rhythm['openDays7'] ?? 0} दिन', G.cyan),
         ]),
         const KitHead('पढ़ाई का समय'),
         _Grid([
           _T('आज', _hm(r.todayMin), G.green),
           _T('इस हफ़्ते', _hm(r.weekMin), G.cyan),
           _T('कुल', _hm(r.allMin), G.blue),
-          _T('लक्ष्य/दिन', _hm((rhythm['targetMin'] as int?) ?? 240), G.muted),
+          // एक ही लक्ष्य: छात्र ने अपना रोज़ का समय दिया हो तो वही, नहीं तो ऐप का (4 घंटे)
+          _T('लक्ष्य/दिन', _hm((goal['dailyMinutes'] as int?) ?? (rhythm['targetMin'] as int?) ?? 240), G.muted),
         ]),
         const KitHead('नोट्स और टॉपिक'),
         _Grid([
@@ -110,7 +111,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
         const KitHead('अभ्यास'),
         _Grid([
           _T('हल प्रश्न', '${r.answered}', G.cyan),
-          _T('सही %', acc == null ? '—' : '${acc.round()}%', (acc ?? 0) >= 60 ? G.green : G.orange),
+          _T('सही (आख़िरी बार)', acc == null ? '—' : '${acc.round()}%', (acc ?? 0) >= 60 ? G.green : G.orange),
           _T('टेस्ट', '${r.tests}', G.blue),
           _T('ग़लती: खुली', '${r.mistakesOpen}', r.mistakesOpen > 0 ? G.red : G.green),
           _T('आज दोहरानी', '${r.mistakesDue}', r.mistakesDue > 0 ? G.orange : G.green),
@@ -122,7 +123,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
           _T('ऑडियो सुने', '${media['audioPlays']}', G.violet),
           _T('सुना समय', '${media['audioMin']} मि.', G.violet),
           _T('वीडियो दबे', '${media['videoTaps']}', G.blue),
-          _T('Study Bot दिन', '${bot['streak'] ?? 0}', G.cyan),
+          _T('Study Bot लगातार दिन', '${bot['streak'] ?? 0}', G.cyan),
         ]),
         const KitHead('फ़िज़िकल'),
         _Grid([
@@ -135,9 +136,12 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
             ? const KitNote('सारे फ़ीचर आज़मा लिए', icon: Icons.verified_rounded, color: G.green)
             : Wrap(spacing: 6, runSpacing: 6, children: [for (final f in r.untouched) _Chip(guruFeatureNames[f] ?? f)]),
         if (r.examMix.isNotEmpty) ...[
-          KitHead('परीक्षा का रुख़ (${_trend?.papers} पेपर)'),
-          _Grid([for (final m in r.examMix) _T('${m['subject']}', '100 में ${(m['sharePct'] as num).toStringAsFixed(1)}', G.gold2)]),
-          KitNote(_trend?.basis ?? '', color: G.muted),
+          KitHead('परीक्षा का ट्रेंड (ताज़ा ${trendInfo['papers']} पाली)'),
+          _Grid([
+            for (final m in r.examMix)
+              _T(_short('${m['subject']}'), '100 में ${(m['per100'] as num).toStringAsFixed(1)}${_arrow(m['per100'] as num, m['before100'] as num)}', G.gold2),
+          ]),
+          KitNote('${trendInfo['from']}–${trendInfo['to']} की ${trendInfo['papers']} पाली के ${_n(trendInfo['questions'] as int)} प्रश्नों में से। ▲ = पहले से ज़्यादा पूछा जा रहा है, ▼ = कम।', color: G.muted),
         ],
       ]),
     );
@@ -145,6 +149,25 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
 }
 
 String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर'}[e] ?? e;
+
+/// ताज़ा बनाम पहले: 1 से ज़्यादा का अंतर हो तभी तीर (छोटे अंतर पर शोर नहीं)
+String _arrow(num now, num before) => before <= 0 ? '' : (now - before >= 1 ? ' ▲' : (before - now >= 1 ? ' ▼' : ''));
+
+/// 1500 → 1,500
+String _n(int v) => v.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+
+/// विश्लेषण के लंबे विषय-नाम → छोटे खाने में पूरा दिखने लायक
+String _short(String s) => const {
+      'बिहार सामान्य ज्ञान': 'बिहार GK',
+      'स्थिर सामान्य ज्ञान': 'स्थिर GK',
+      'समसामयिकी (दिनांकित परत)': 'समसामयिकी',
+      'भारतीय राजव्यवस्था': 'राजव्यवस्था',
+      'रसायन विज्ञान': 'रसायन',
+      'पर्यावरण और पारिस्थितिकी': 'पर्यावरण',
+      'विज्ञान-प्रौद्योगिकी और कंप्यूटर': 'विज्ञान-तकनीक',
+      'तर्कशक्ति (मानसिक क्षमता)': 'तर्कशक्ति',
+    }[s] ??
+    s;
 
 String _hm(int min) => min < 60 ? '$min मि.' : '${min ~/ 60} घं. ${min % 60} मि.';
 

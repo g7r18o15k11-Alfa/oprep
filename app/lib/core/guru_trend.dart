@@ -5,10 +5,26 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 /// सिपाही का ट्रेंड ऐप के लायक रूप में — `assets/guru/sipahi_trend.json`, जिसे `tools/guru/gen_sipahi_trend.py` बनाती है
 /// (स्रोत: analysis/परीक्षा-ट्रेंड_v2/SIP/ की दो फ़ाइलें)। यहाँ केवल पढ़ना; आँकड़े हाथ से कभी नहीं बदलते।
 class GuruTrend {
-  GuruTrend({required this.exam, required this.papers, required this.questions, required this.basis, required this.subjects, required this.subtopics});
+  GuruTrend(
+      {required this.exam,
+      required this.papers,
+      required this.questions,
+      required this.basis,
+      required this.subjects,
+      required this.subtopics,
+      required this.recent,
+      required this.before});
   final String exam, basis;
   final int papers, questions;
+
+  /// सारे वर्ष मिलाकर (47 पाली)
   final List<TrendSubject> subjects;
+
+  /// ताज़ा पालियाँ (2024–26) — गुरुजी यही मुख्य रूप से बोले (निदेशक का नियम "ताज़ा बनाम पहले")
+  final TrendWindow recent;
+
+  /// पहले की पालियाँ (2010–23): विषय → प्रति 100
+  final TrendBefore before;
   final List<TrendSubtopic> subtopics;
 
   static const asset = 'assets/guru/sipahi_trend.json';
@@ -24,6 +40,8 @@ class GuruTrend {
       basis: j['basis'] as String,
       subjects: [for (final r in j['subjects'] as List) TrendSubject.fromRow(r as List)],
       subtopics: [for (final r in j['subtopics'] as List) TrendSubtopic.fromRow(r as List)],
+      recent: TrendWindow.fromJson(j['recent'] as Map<String, dynamic>),
+      before: TrendBefore.fromJson(j['before'] as Map<String, dynamic>),
     );
   }
 
@@ -34,14 +52,45 @@ class GuruTrend {
     return null;
   }
 
-  /// "100 प्रश्न में इतने" — हिस्सेदारी % को सीधे 100 के पैमाने पर (अंदाज़े की जगह असली अनुपात)
-  double per100(String name) => subject(name)?.sharePct ?? 0;
+  /// "100 प्रश्न में इतने" — ताज़ा पालियों (2024–26) में; विषय न हो तो 0
+  double per100(String name) {
+    for (final s in recent.subjects) {
+      if (s.name == name) return s.per100;
+    }
+    return 0;
+  }
+
+  /// पहले (2010–23) में प्रति 100; न हो तो 0
+  double per100Before(String name) => before.per100[name] ?? 0;
 
   /// किसी विषय के उप-टॉपिक, स्कोर में ऊपर से (tier A पहले)
   List<TrendSubtopic> topSubtopics(String subject, {int n = 5}) {
     final l = subtopics.where((s) => s.subject == subject).toList()..sort((a, b) => b.score.compareTo(a.score));
     return l.take(n).toList();
   }
+}
+
+class TrendWindow {
+  TrendWindow(this.from, this.to, this.papers, this.questions, this.subjects);
+  final int from, to, papers, questions;
+  final List<TrendShare> subjects;
+  static TrendWindow fromJson(Map<String, dynamic> j) => TrendWindow((j['from'] as num).toInt(), (j['to'] as num).toInt(), (j['papers'] as num).toInt(),
+      (j['questions'] as num).toInt(), [for (final r in j['subjects'] as List) TrendShare((r as List)[0] as String, (r[1] as num).toInt(), (r[2] as num).toDouble())]);
+}
+
+class TrendShare {
+  TrendShare(this.name, this.questions, this.per100);
+  final String name;
+  final int questions;
+  final double per100;
+}
+
+class TrendBefore {
+  TrendBefore(this.papers, this.questions, this.per100);
+  final int papers, questions;
+  final Map<String, double> per100;
+  static TrendBefore fromJson(Map<String, dynamic> j) => TrendBefore((j['papers'] as num).toInt(), (j['questions'] as num).toInt(),
+      {for (final e in (j['per100'] as Map).entries) '${e.key}': (e.value as num).toDouble()});
 }
 
 class TrendSubject {

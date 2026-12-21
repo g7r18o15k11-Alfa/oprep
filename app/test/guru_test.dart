@@ -180,8 +180,22 @@ void main() {
       expect(t.subtopics.every((s) => const {'A', 'B', 'C'}.contains(s.tier)), isTrue);
     });
 
+    test('ताज़ा (2024–26) बनाम पहले: प्रश्न-बैंक v1.3 से, जोड़ पूरे से मिलता है', () {
+      expect((t.recent.from, t.recent.to, t.recent.papers, t.recent.questions), (2024, 2026, 15, 1500));
+      expect((t.before.papers, t.before.questions), (32, 3091));
+      expect(t.recent.papers + t.before.papers, t.papers);
+      expect(t.recent.questions + t.before.questions, t.questions);
+      expect(t.recent.subjects.fold<int>(0, (a, s) => a + s.questions), 1500);
+      // योजना-doc (QA PASS) की संख्याएँ
+      expect(t.per100('इतिहास'), 12.9);
+      expect(t.per100('जीव विज्ञान'), 11.5);
+      expect(t.per100Before('इतिहास'), 10.0);
+      expect(t.per100Before('बिहार सामान्य ज्ञान'), 2.8);
+      expect(t.recent.subjects.first.name, 'इतिहास');
+    });
+
     test('"100 में इतने" और टॉप उप-टॉपिक', () {
-      expect(t.per100('इतिहास'), 11.0);
+      expect(t.per100('इतिहास'), 12.9);
       expect(t.per100('कुछ नहीं'), 0);
       final top = t.topSubtopics('इतिहास', n: 3);
       expect(top.length, 3);
@@ -225,17 +239,18 @@ void main() {
       final st = await seeded(t);
       final trend = GuruTrend.parse(File('assets/guru/sipahi_trend.json').readAsStringSync());
       final ex = st.exam;
+      final tid = st.repo.manifestIfLoaded(ex)!.topicById.keys.first;
       // टॉपिक-वार समय सीधे StudyTracker से (असली रास्ता: tracker → guru)
-      st.tracker.enter('notes', topic: '$ex|HIS-1');
+      st.tracker.enter('notes', topic: '$ex|$tid');
       st.tracker.touch();
       st.clock.advance(const Duration(seconds: 90));
       st.tracker.touch();
       st.tracker.tick();
       st.tracker.exit('notes');
-      expect(st.guru.topicSeconds(ex, 'HIS-1'), inInclusiveRange(89, 90));
-      st.guru.markNoteDone(ex, 'HIS-1');
-      st.guru.addAudio('$ex|HIS-1', listenedSec: 120);
-      st.guru.addVideoTap('$ex|HIS-1');
+      expect(st.guru.topicSeconds(ex, tid), inInclusiveRange(89, 90));
+      st.guru.markNoteDone(ex, tid);
+      st.guru.addAudio('$ex|$tid', listenedSec: 120);
+      st.guru.addVideoTap('$ex|$tid');
       st.guru.setExamDate(ex, '2027-01-31');
       st.guru.setDailyPlan(atMin: 6 * 60, minutes: 180);
       st.guru.setStudyBot({'streak': 5});
@@ -246,17 +261,24 @@ void main() {
       expect((media['audioPlays'], media['audioMin'], media['videoTaps']), (1, 2, 1));
       expect(r.touched, containsAll(['studybot', 'notes']));
       expect(r.untouched, isNot(contains('studybot')));
-      expect(r.topTopics.first['topic'], 'HIS-1');
+      expect(r.topTopics.first['topic'], tid);
       expect(r.topTopics.first['notesDone'], true);
       if (ex == 'sipahi') {
         expect(r.examMix.first['subject'], 'इतिहास');
+        expect(r.examMix.first['per100'], 12.9);
         expect(r.examMix.length, 5);
+        expect(r.examMix.any((m) => m['subject'] == 'अंग्रेज़ी'), isFalse); // सिपाही में अंग्रेज़ी नहीं
       }
+      // दायरा: अभ्यास चालू परीक्षा का (agg 'exam|s:')
+      var solved = 0;
+      st.progress.agg.forEach((k, a) {
+        if (k.startsWith('$ex|s:')) solved += a.attempted;
+      });
+      expect(r.answered, solved);
+      expect(r.pakka, st.progress.mistakes.values.where((m) => m.exam == ex && m.pakka).length);
       expect((r.json['goal'] as Map)['dailyMinutes'], 180);
       // प्रगति के असली स्टोर से मेल
       expect(r.mistakesOpen, st.progress.openMistakes(ex).length);
-      expect(r.pakka, st.progress.pakkaCount);
-      expect(r.answered, st.progress.qa.length);
       await teardown(t);
     });
   });
@@ -294,7 +316,14 @@ void main() {
         expect(find.text('पढ़ाई का समय'), findsOneWidget);
         expect(find.textContaining('unknown-id'), findsNothing); // आंतरिक ID छात्र को कभी नहीं
         expect(find.textContaining(ids[0]), findsNothing);
-        if (tag == 'full_360') expect(find.text(man.topicById[ids[0]]!.hi), findsOneWidget);
+        if (tag == 'full_360') {
+          expect(find.text(man.topicById[ids[0]]!.hi), findsOneWidget);
+          // "समय वाले टॉपिक" = जितने दिखते हैं (unknown-id नहीं गिना)
+          expect((GuruRecord.build(st, trend: trend).json['study'] as Map)['topicsTimed'], 2);
+          expect(find.text('लक्ष्य/दिन'), findsOneWidget);
+          expect(find.text('3 घं. 0 मि.'), findsOneWidget); // छात्र का अपना 180 मिनट = एक ही लक्ष्य
+          expect(find.textContaining('फ़ाइलों'), findsNothing); // अंदर की बात छात्र को नहीं
+        }
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/guru/record_$tag.png'));
         await teardown(t);
       });
