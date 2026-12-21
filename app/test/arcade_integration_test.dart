@@ -189,6 +189,7 @@ void main() {
       expect(req.questions.every((q) => q.recall), isTrue);
       // साझा MCQ-सेटअप का "किस तरह के प्रश्न?" खंड (पहले typeIds null → खंड ग़ायब)
       expect(req.typeIds, kCommissionQTypes);
+      expect(req.hideEmptyTypes, isTrue, reason: 'Essential Kit: जो प्रश्न-रूप लागू नहीं (कथन/सुमेलन…) वे "जल्द" के साथ नहीं दिखते');
       expect(req.questions.first.toDrillItem('hi')!.kind, DrillKind.fact);
       expect(game.zoneWasOpen, isTrue, reason: 'पढ़ाई-समय StudyZone जैसा गिना जाए');
       expect(st.tracker.inZone, isFalse);

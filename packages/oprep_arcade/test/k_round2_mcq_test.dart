@@ -78,6 +78,39 @@ void main() {
     await teardownWidget(t);
   });
 
+  testWidgets('hideEmptyTypes (Essential Kit): जो प्रकार हैं ही नहीं वे छिपते हैं, "जल्द" नहीं; दो प्रकार हों तो केवल वही दो', (t) async {
+    phone(t, size: const Size(360, 1600));
+    await openPractice(
+      t,
+      PracticeRequest(
+        id: 'h2',
+        titleHi: 'डेक',
+        questions: [for (var i = 1; i <= 8; i++) q(i), for (var i = 9; i <= 12; i++) q(i, qt: 'statement')],
+        typeIds: kCommissionQTypes,
+        hideEmptyTypes: true,
+      ),
+    );
+    expect(find.byKey(const ValueKey('mcq_types_box')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mcq_type_mix')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mcq_type_simple')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mcq_type_statement')), findsOneWidget);
+    for (final gone in ['negative', 'match', 'assertion', 'sequence', 'numeric', 'picture']) {
+      expect(find.byKey(ValueKey('mcq_type_$gone')), findsNothing, reason: gone);
+    }
+    expect(find.text('जल्द'), findsNothing);
+  });
+
+  testWidgets('hideEmptyTypes: केवल एक प्रकार (पहाड़े जैसा डेक) हो तो "किस तरह के प्रश्न?" का खंड ही नहीं', (t) async {
+    phone(t, size: const Size(360, 1600));
+    await openPractice(
+      t,
+      PracticeRequest(id: 'h1', titleHi: 'पहाड़े', questions: [for (var i = 1; i <= 10; i++) q(i)], typeIds: kCommissionQTypes, hideEmptyTypes: true),
+    );
+    expect(find.byKey(const ValueKey('mcq_types_box')), findsNothing);
+    expect(find.byKey(const ValueKey('pr_count_box')), findsOneWidget, reason: 'गिनती का खंड रहता है');
+    expect(find.text('जल्द'), findsNothing);
+  });
+
   testWidgets('ग़लतियाँ-रूप: "इसमें आपने ग़लती नहीं की"', (t) async {
     phone(t, size: const Size(360, 1600));
     await openPractice(t, PracticeRequest(id: 'm', titleHi: 'ग़लतियाँ', questions: [for (var i = 1; i <= 4; i++) q(i)], typeIds: kCommissionQTypes, mistakesMode: true));

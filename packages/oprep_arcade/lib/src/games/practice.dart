@@ -49,6 +49,7 @@ class PracticeRequest {
     this.pageTitle,
     this.musicStyle,
     this.typeIds,
+    this.hideEmptyTypes = false,
     this.mixCount,
     this.mistakesMode = false,
     this.scope = const [],
@@ -67,6 +68,11 @@ class PracticeRequest {
   /// नहीं वह फीका + "जल्द" (ग़लतियाँ-रूप [mistakesMode] में "इसमें आपने ग़लती नहीं की") — छिपता नहीं। null = यह हिस्सा नहीं
   /// (जैसे चुनौती, जहाँ सेट तय है)।
   final List<String>? typeIds;
+
+  /// निदेशक (21 दिसं, Essential Kit): जिस प्रकार का कोई प्रश्न [questions] में नहीं (और इस सामग्री के लिए बनना भी लागू नहीं —
+  /// जैसे पहाड़ों में कथन/सुमेलन) उसकी पंक्ति पूरी तरह छिपती है, "जल्द" भी नहीं। केवल एक प्रकार बचे तो "किस तरह के प्रश्न?" का
+  /// खंड ही नहीं बनता ("सब मिक्स" वही है)। false = पहले जैसा (फीकी + "जल्द"), जहाँ वे प्रकार आगे बनने वाले हैं।
+  final bool hideEmptyTypes;
 
   /// "सब मिक्स" = [questions] के पहले इतने (ऐप का अनुपात वाला मिश्रण); बाकी केवल प्रकार चुनने पर काम आते हैं। null = सब।
   final int? mixCount;
@@ -466,7 +472,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                   _topicBox(r),
                 const SizedBox(height: 4),
                 // (2) किस तरह के प्रश्न
-                if (r.typeIds != null && !_fixed) ...[
+                if (r.typeIds != null && !_fixed && _visibleTypeIds(r).isNotEmpty) ...[
                   _typesBox(r),
                   const SizedBox(height: 10),
                 ],
@@ -570,6 +576,14 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     ),
   );
 
+  /// दिखने वाले प्रकार: [PracticeRequest.hideEmptyTypes] हो तो केवल वही जिनके प्रश्न हैं; एक ही बचे तो कुछ नहीं (चयन व्यर्थ)
+  List<String> _visibleTypeIds(PracticeRequest r) {
+    final all = r.typeIds ?? const <String>[];
+    if (!r.hideEmptyTypes) return all;
+    final have = [for (final t in all) if (_typeCount(t) > 0) t];
+    return have.length <= 1 ? const <String>[] : have;
+  }
+
   /// "किस तरह के प्रश्न?" — सब मिक्स + आयोग के प्रकार, एक-एक पंक्ति
   Widget _typesBox(PracticeRequest r) {
     final s = env.s;
@@ -591,7 +605,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             mix: true,
             onTap: mixN == 0 ? null : () => _setTypes({}),
           ),
-          for (final t in r.typeIds!)
+          for (final t in _visibleTypeIds(r))
             () {
               final n = _typeCount(t);
               return _TypeRow(
