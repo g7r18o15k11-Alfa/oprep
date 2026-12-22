@@ -51,7 +51,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * ALFA प्रश्न-पत्र जनरेटर: पूरा UI और प्रश्न-बैंक assets/www (HTML/JS/JSON) में; v1.5 से प्रश्न-बैंक Hosting से (/cloud/), APK की प्रति ऑफ़लाइन fallback।
+ * ALFA स्टडी मटेरियल जनरेटर: पूरा UI और प्रश्न-बैंक assets/www (HTML/JS/JSON) में; v1.5 से प्रश्न-बैंक Hosting से (/cloud/), APK की प्रति ऑफ़लाइन fallback।
  * यह खोल केवल फ़ोन की क्षमताएँ देता है — छपाई/PDF (Android Print), फ़ाइल सेव/चुनना, शेयर।
  */
 public class MainActivity extends Activity {
@@ -309,12 +309,14 @@ public class MainActivity extends Activity {
         } catch (Throwable e) { cb(cbId, err("WRITER", e.getClass().getSimpleName() + ": " + e.getMessage())); }
     }
 
-    private String copyToDownloads(File src, String name) throws Exception {
+    private String copyToDownloads(File src, String name) throws Exception { return copyToDownloads(src, name, "application/pdf"); }
+
+    private String copyToDownloads(File src, String name, String mime) throws Exception {
         if (Build.VERSION.SDK_INT < 29) return "ऐप के भीतर";
         ContentResolver cr = getContentResolver();
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        v.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+        v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
         v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + DIR);
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
@@ -326,11 +328,47 @@ public class MainActivity extends Activity {
         return "Download/" + DIR + "/" + name;
     }
 
-    private File pdfFile(String path) {
+    private File pdfFile(String path) { return cacheFile(path, "pdf"); }
+
+    /** path केवल तभी मान्य जब वह ऐप के cache/<dirs> में से किसी के भीतर की मौजूद फ़ाइल हो */
+    private File cacheFile(String path, String... dirs) {
         File f = new File(path == null ? "" : path);
-        File dir = new File(getCacheDir(), "pdf");
-        try { if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator)) return null; } catch (Exception e) { return null; }
-        return f.exists() ? f : null;
+        for (String d : dirs) {
+            File dir = new File(getCacheDir(), d);
+            try { if (f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator)) return f.isFile() ? f : null; } catch (Exception e) { return null; }
+        }
+        return null;
+    }
+
+    private static final String DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    private static String mimeOf(String name, String mime) {
+        if (mime != null && !mime.trim().isEmpty()) return mime.trim();
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        return n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".docx") ? DOCX : n.endsWith(".txt") ? "text/plain"
+                : n.endsWith(".csv") ? "text/csv" : n.endsWith(".json") ? "application/json" : "application/octet-stream";
+    }
+
+    /**
+     * v1.8: saveFile / saveFileB64 का साझा काम (io-धागे पर)। फ़ाइल पहले cache/share में (ताकि fileAction से खोल/भेज सकें),
+     * फिर Download/ALFA प्रश्न-पत्र में प्रति। Android 8–9 (SDK<29) पर Download की जगह सीधे "भेजें" सूची खुलती है।
+     * जवाब: {ok:true, path, file, kb} या {ok:false, code, msg}
+     */
+    private void store(String cbId, String name, String mime, byte[] bom, byte[] body, boolean share) throws Exception {
+        String nm = name == null ? "" : name.trim().replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ");
+        if (nm.isEmpty() || nm.startsWith(".")) nm = "ALFA" + nm;
+        final String mt = mimeOf(nm, mime);
+        File dir = new File(getCacheDir(), "share");
+        if (!dir.exists()) dir.mkdirs();
+        File[] old = dir.listFiles();
+        if (old != null) for (File x : old) if (System.currentTimeMillis() - x.lastModified() > 86400000L) x.delete();
+        final File f = new File(dir, nm);
+        try (FileOutputStream o = new FileOutputStream(f)) { o.write(bom); o.write(body); }
+        boolean legacy = Build.VERSION.SDK_INT < 29;   // पुराने फ़ोन: केवल शेयर
+        String shown = legacy ? nm : copyToDownloads(f, nm, mt);
+        JSONObject r = ok();
+        r.put("path", shown); r.put("file", f.getAbsolutePath()); r.put("kb", Math.max(1, (f.length() + 512) / 1024));
+        cb(cbId, r);
+        if (share || legacy) runOnUiThread(() -> shareUri(FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f), mt));
     }
 
     /** बनी हुई PDF को Android Print-स्क्रीन पर भेजना (प्रिंटर / "PDF के रूप में सहेजें") */
@@ -435,33 +473,56 @@ public class MainActivity extends Activity {
                 try {
                     byte[] bom = mime.startsWith("text/csv") ? new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF} : new byte[0];
                     byte[] body = content.getBytes(StandardCharsets.UTF_8);
-                    if (Build.VERSION.SDK_INT < 29) {   // पुराने फ़ोन: केवल शेयर
-                        File d = new File(getCacheDir(), "share");
-                        if (!d.exists()) d.mkdirs();
-                        File f = new File(d, name);
-                        try (FileOutputStream o = new FileOutputStream(f)) { o.write(bom); o.write(body); }
-                        Uri su = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
-                        runOnUiThread(() -> shareUri(su, mime));
-                        JSONObject r = ok(); r.put("path", name); cb(cbId, r); return;
-                    }
-                    ContentResolver cr = getContentResolver();
-                    ContentValues v = new ContentValues();
-                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + DIR);
-                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
-                    Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                    if (u == null) { cb(cbId, err("SAVE", "फ़ाइल नहीं बनी")); return; }
-                    try (OutputStream o = cr.openOutputStream(u)) { o.write(bom); o.write(body); }
-                    ContentValues done = new ContentValues();
-                    done.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                    cr.update(u, done, null, null);
-                    JSONObject r = ok();
-                    r.put("path", "Download/" + DIR + "/" + name);
-                    cb(cbId, r);
-                    if (share) runOnUiThread(() -> shareUri(u, mime));
+                    store(cbId, name, mime, bom, body, share);
                 } catch (Exception e) { cb(cbId, err("ERROR", e.getMessage())); }
             });
+        }
+
+        /** v1.8: द्विआधारी फ़ाइल (Word .docx) base64 से; जवाब saveFile जैसा {ok,path,file,kb} */
+        @JavascriptInterface
+        public void saveFileB64(String cbId, String name, String mime, String base64, boolean share) {
+            io.execute(() -> {
+                try {
+                    byte[] body = android.util.Base64.decode(base64 == null ? "" : base64, android.util.Base64.DEFAULT);
+                    if (body.length == 0) { cb(cbId, err("EMPTY", "फ़ाइल ख़ाली है")); return; }
+                    store(cbId, name, mime, new byte[0], body, share);
+                } catch (Throwable e) { cb(cbId, err("ERROR", e.getMessage())); }   // बहुत बड़ी फ़ाइल पर OutOfMemoryError भी
+            });
+        }
+
+        /** v1.8: saveFile/saveFileB64/makePdf से मिली `file` पर काम। action: open · share · print (केवल PDF)। mime ख़ाली हो तो नाम से */
+        @JavascriptInterface
+        public void fileAction(String path, String action, String mime) {
+            runOnUiThread(() -> {
+                File f = cacheFile(path, "share", "pdf");
+                if (f == null) { Toast.makeText(MainActivity.this, "फ़ाइल नहीं मिली, दोबारा बनाएँ", Toast.LENGTH_LONG).show(); return; }
+                String mt = mimeOf(f.getName(), mime);
+                if ("print".equals(action)) {
+                    if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) printPdfFile(f);
+                    else Toast.makeText(MainActivity.this, "प्रिंट केवल PDF का होता है", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                if ("share".equals(action)) { shareUri(u, mt); return; }
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(u, mt);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(i); }   // chooser नहीं: ऐप न होने पर तभी ActivityNotFoundException मिलता है
+                catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "यह फ़ाइल खोलने वाला ऐप नहीं मिला, किसी ऐप में भेजिए", Toast.LENGTH_LONG).show();
+                    shareUri(u, mt);
+                }
+            });
+        }
+
+        /** v1.8: बाहरी ब्राउज़र/ऐप में लिंक खोलना। केवल https://; बाकी (http, intent:, file: …) पर false */
+        @JavascriptInterface
+        public boolean openUrl(String url) {
+            if (url == null) return false;
+            final Uri u = Uri.parse(url.trim());
+            if (!"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getHost().isEmpty()) return false;
+            runOnUiThread(() -> openExternal(u.toString()));
+            return true;
         }
 
         @JavascriptInterface

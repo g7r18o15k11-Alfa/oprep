@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ALFA प्रश्न-पत्र</string>
+    <string name="app_name">ALFA स्टडी मटेरियल</string>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/pri</item>
