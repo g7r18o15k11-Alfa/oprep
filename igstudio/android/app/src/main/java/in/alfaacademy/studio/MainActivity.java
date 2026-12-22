@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -32,6 +33,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
 import com.google.android.gms.auth.GoogleAuthException;
@@ -66,6 +68,9 @@ public class MainActivity extends Activity {
     private final List<Uri> sharedIn = new ArrayList<>();
 
     private File dlDir() { File d = new File(getCacheDir(), "dl"); if (!d.exists()) d.mkdirs(); return d; }
+    /** "शेयर" के लिए उतरी मूल फ़ाइलें (preview-कैश से अलग, ताकि एक-दूसरे को न हटाएँ)। */
+    private File outDir() { File d = new File(getCacheDir(), "share"); if (!d.exists()) d.mkdirs(); return d; }
+    private final java.util.concurrent.atomic.AtomicInteger shareRun = new java.util.concurrent.atomic.AtomicInteger();
     private File shareDir() { File d = new File(getFilesDir(), "shared"); if (!d.exists()) d.mkdirs(); return d; }
 
     @Override
@@ -293,7 +298,7 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject();
                 o.put("version", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
                 o.put("sdk", Build.VERSION.SDK_INT);
-                o.put("bridge", 1);
+                o.put("bridge", 2);
                 o.put("shared", sharedIn.size());
                 return o.toString();
             } catch (Exception e) { return "{}"; }
@@ -406,7 +411,7 @@ public class MainActivity extends Activity {
         public void fetchFile(String cbId, String fileId, String name) {
             io.execute(() -> {
                 try {
-                    String safe = name.replaceAll("[^A-Za-z0-9_.\\-]", "_");
+                    String safe = safeName(name);
                     File f = new File(dlDir(), safe);
                     if (!f.exists() || f.length() == 0) {
                         String tok = Drive.token(MainActivity.this);
@@ -416,11 +421,74 @@ public class MainActivity extends Activity {
                             Auth.clear(MainActivity.this, tok);
                             Drive.download(Drive.token(MainActivity.this), fileId, f);
                         }
-                        trimCache();
+                        trimCache(dlDir(), 400, null);
                     }
                     JSONObject o = ok();
                     o.put("url", "https://" + HOST + "/dl/" + safe);
                     cb(cbId, o);
+                } catch (Exception e) { cb(cbId, err("ERROR", String.valueOf(e.getMessage()))); }
+            });
+        }
+
+        /** शेयर के लिए मूल फ़ाइल फ़ोन में लाओ; बीच-बीच में window.alfaShareProg(cbId, उतरा, कुल)। एक समय में एक ही। */
+        @JavascriptInterface
+        public void fetchShare(String cbId, String fileId, String name) {
+            final int run = shareRun.incrementAndGet();
+            io.execute(() -> {
+                try {
+                    File f = new File(outDir(), safeName(name));
+                    if (!f.exists() || f.length() == 0) {
+                        final long[] last = {0};
+                        Drive.Progress p = (got, total) -> {
+                            long t = System.currentTimeMillis();
+                            if (t - last[0] > 200 || got == total) {
+                                last[0] = t;
+                                final String js = "window.alfaShareProg&&window.alfaShareProg(" + JSONObject.quote(cbId) + "," + got + "," + total + ")";
+                                runOnUiThread(() -> web.evaluateJavascript(js, null));
+                            }
+                            return shareRun.get() == run;
+                        };
+                        String tok = Drive.token(MainActivity.this);
+                        try { Drive.download(tok, fileId, f, p); }
+                        catch (Drive.HttpErr he) {
+                            if (he.code != 401) throw he;
+                            Auth.clear(MainActivity.this, tok);
+                            Drive.download(Drive.token(MainActivity.this), fileId, f, p);
+                        }
+                    }
+                    f.setLastModified(System.currentTimeMillis());
+                    trimCache(outDir(), 600, f);
+                    cb(cbId, shareRun.get() == run ? ok() : err("CANCELLED", ""));
+                } catch (Drive.Cancelled c) { cb(cbId, err("CANCELLED", ""));
+                } catch (Drive.NoSpace s) { cb(cbId, err("SPACE", ""));
+                } catch (Drive.HttpErr he) { cb(cbId, err(he.code == 404 ? "GONE" : "HTTP", String.valueOf(he.code)));
+                } catch (java.io.IOException io) { cb(cbId, err("OFFLINE", String.valueOf(io.getMessage())));
+                } catch (Exception e) { cb(cbId, err("ERROR", String.valueOf(e.getMessage()))); }
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelShare() { shareRun.incrementAndGet(); }
+
+        /** उतरी फ़ाइल को Android की शेयर-सूची में दो (लिंक नहीं, असली फ़ाइल; कैप्शन साथ)। */
+        @JavascriptInterface
+        public void shareFile(String cbId, String name, String mime, String text) {
+            runOnUiThread(() -> {
+                try {
+                    File f = new File(outDir(), safeName(name));
+                    if (!f.exists()) { cb(cbId, err("GONE", "")); return; }
+                    Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType(mime);
+                    i.putExtra(Intent.EXTRA_STREAM, u);
+                    if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+                    i.setClipData(ClipData.newUri(getContentResolver(), "ALFA", u));
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    Intent ch = Intent.createChooser(i, "वीडियो शेयर करें");
+                    // ALFA Studio ख़ुद भी "शेयर" लेता है; अपनी ही सूची में न दिखे
+                    ch.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{new ComponentName(MainActivity.this, MainActivity.class)});
+                    startActivity(ch);
+                    cb(cbId, ok());
                 } catch (Exception e) { cb(cbId, err("ERROR", String.valueOf(e.getMessage()))); }
             });
         }
@@ -468,14 +536,21 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** कैश 400 MB से ऊपर हो तो सबसे पुरानी फ़ाइलें हटाओ। */
-    private void trimCache() {
-        File[] fs = dlDir().listFiles();
+    private static String safeName(String n) { return n.replaceAll("[^A-Za-z0-9_.\\-]", "_"); }
+
+    /** फ़ोल्डर maxMb से ऊपर हो तो सबसे पुरानी फ़ाइलें हटाओ (keep को कभी नहीं)। */
+    private static void trimCache(File dir, long maxMb, File keep) {
+        File[] fs = dir.listFiles();
         if (fs == null) return;
         long total = 0;
         for (File f : fs) total += f.length();
-        if (total < 400L << 20) return;
+        if (total < maxMb << 20) return;
         Arrays.sort(fs, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
-        for (File f : fs) { if (total < 300L << 20) break; total -= f.length(); f.delete(); }
+        for (File f : fs) {
+            if (total < (maxMb * 3 / 4) << 20) break;
+            if (f.equals(keep)) continue;
+            total -= f.length();
+            f.delete();
+        }
     }
 }

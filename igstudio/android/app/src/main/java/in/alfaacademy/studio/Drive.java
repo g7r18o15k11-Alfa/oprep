@@ -136,18 +136,39 @@ final class Drive {
         return read(h.getInputStream());
     }
 
-    static void download(String tok, String fileId, File dest) throws Exception {
+    static void download(String tok, String fileId, File dest) throws Exception { download(tok, fileId, dest, null); }
+
+    /** उतरने की ख़बर; false लौटे तो उतारना बीच में रोक दो। total = -1 जब सर्वर आकार न बताए। */
+    interface Progress { boolean on(long got, long total); }
+
+    static final class Cancelled extends Exception { }
+    static final class NoSpace extends Exception { }
+
+    static void download(String tok, String fileId, File dest, Progress p) throws Exception {
         HttpURLConnection h = open(API + "/" + fileId + "?alt=media", "GET", tok);
-        h.setReadTimeout(300000);
-        int code = h.getResponseCode();
-        if (code != 200) throw new HttpErr(code, read(h.getErrorStream()));
-        File tmp = new File(dest.getPath() + ".part");
-        try (InputStream in = h.getInputStream(); FileOutputStream o = new FileOutputStream(tmp)) {
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+        // अलग-अलग नाम: रद्द किया पुराना उतारना और नया, एक ही अधूरी फ़ाइल में न लिखें
+        File tmp = new File(dest.getPath() + "." + System.nanoTime() + ".part");
+        try {
+            h.setReadTimeout(p == null ? 300000 : 45000);
+            int code = h.getResponseCode();
+            if (code != 200) throw new HttpErr(code, read(h.getErrorStream()));
+            long total = h.getContentLengthLong(), got = 0;
+            if (total > 0 && dest.getParentFile().getUsableSpace() < total + (30L << 20)) throw new NoSpace();
+            try (InputStream in = h.getInputStream(); FileOutputStream o = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    o.write(buf, 0, n);
+                    got += n;
+                    if (p != null && !p.on(got, total)) throw new Cancelled();
+                }
+            }
+            if (total > 0 && got != total) throw new java.io.IOException("फ़ाइल अधूरी उतरी");
+            if (!tmp.renameTo(dest)) throw new Exception("cache में नहीं रखा गया");
+        } finally {
+            tmp.delete();        // सफल होने पर नाम बदल चुका होता है; विफल/रद्द पर अधूरी फ़ाइल हटे
+            h.disconnect();
         }
-        if (!tmp.renameTo(dest)) throw new Exception("cache में नहीं रखा गया");
     }
 
     static String token(Context c) throws Exception {

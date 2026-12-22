@@ -37,6 +37,14 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+        <!-- "शेयर" बटन: केवल cache/share की फ़ाइलें, केवल चुने ऐप को पढ़ने की अनुमति -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths" />
+        </provider>
         <!-- WorkManager का foreground अपलोड (Android 14: dataSync प्रकार) -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
