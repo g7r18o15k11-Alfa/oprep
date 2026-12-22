@@ -484,7 +484,7 @@ public class MainActivity extends Activity {
                     if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
                     i.setClipData(ClipData.newUri(getContentResolver(), "ALFA", u));
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    Intent ch = Intent.createChooser(i, "वीडियो शेयर करें");
+                    Intent ch = Intent.createChooser(i, "शेयर करें");
                     // ALFA Studio ख़ुद भी "शेयर" लेता है; अपनी ही सूची में न दिखे
                     ch.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{new ComponentName(MainActivity.this, MainActivity.class)});
                     startActivity(ch);
