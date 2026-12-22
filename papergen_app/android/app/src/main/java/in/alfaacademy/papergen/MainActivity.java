@@ -224,6 +224,134 @@ public class MainActivity extends Activity {
         return err("NET", "AI सर्वर से जवाब नहीं आया");
     }
 
+    // ---------- v2.0: फ़ोन की अपनी आवाज़ (TextToSpeech) और VM पर वीडियो/ऑडियो का काम ----------
+    private android.speech.tts.TextToSpeech tts;
+    private volatile boolean jobStop;
+    private final java.util.Map<String, java.util.concurrent.CountDownLatch> ttsWait = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<String> ttsBad = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Locale HI = new java.util.Locale("hi", "IN");
+
+    private interface TtsUse { void run(android.speech.tts.TextToSpeech t); }
+    /** इंजन एक ही बार खुलता है; न खुले तो null */
+    private void withTts(final TtsUse use) {
+        runOnUiThread(() -> {
+            if (tts != null) { use.run(tts); return; }
+            final android.speech.tts.TextToSpeech[] h = new android.speech.tts.TextToSpeech[1];
+            h[0] = new android.speech.tts.TextToSpeech(this, st -> runOnUiThread(() -> {
+                if (st != android.speech.tts.TextToSpeech.SUCCESS || h[0] == null) { use.run(null); return; }
+                tts = h[0];
+                tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                    @Override public void onStart(String id) { }
+                    @Override public void onDone(String id) { end(id, false); }
+                    @Override @SuppressWarnings("deprecation") public void onError(String id) { end(id, true); }
+                    @Override public void onError(String id, int code) { end(id, true); }
+                    private void end(String id, boolean bad) { if (bad) ttsBad.add(id); java.util.concurrent.CountDownLatch l = ttsWait.remove(id); if (l != null) l.countDown(); }
+                });
+                use.run(tts);
+            }));
+        });
+    }
+    private static java.util.List<android.speech.tts.Voice> hindi(android.speech.tts.TextToSpeech t) {
+        java.util.List<android.speech.tts.Voice> out = new java.util.ArrayList<>();
+        try { for (android.speech.tts.Voice v : t.getVoices()) if ("hi".equals(v.getLocale().getLanguage()) && !v.getFeatures().contains(android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) out.add(v); } catch (Exception ignored) {}
+        java.util.Collections.sort(out, (a, z) -> a.isNetworkConnectionRequired() != z.isNetworkConnectionRequired() ? (a.isNetworkConnectionRequired() ? 1 : -1) : z.getQuality() != a.getQuality() ? z.getQuality() - a.getQuality() : a.getName().compareTo(z.getName()));
+        return out;
+    }
+    /** चुनी आवाज़ और गति लगाना; हिंदी न हो तो false */
+    private static boolean setVoice(android.speech.tts.TextToSpeech t, String name, float rate) {
+        boolean ok = t.setLanguage(HI) >= android.speech.tts.TextToSpeech.LANG_AVAILABLE;
+        for (android.speech.tts.Voice v : hindi(t)) if (v.getName().equals(name)) { t.setVoice(v); ok = true; break; }
+        t.setSpeechRate(Math.max(.6f, Math.min(1.4f, rate))); return ok;
+    }
+
+    private File jobDir() { return new File(getCacheDir(), "job"); }
+    private static void wipe(File f) { File[] l = f.listFiles(); if (l != null) for (File x : l) wipe(x); f.delete(); }
+    /** लंबे काम की प्रगति: window.__job({k, done, n}) */
+    private void tell(String k, long done, long n) {
+        final String js = "window.__job&&window.__job({k:'" + k + "',done:" + done + ",n:" + n + "})";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+    private void awake(final boolean on) {
+        runOnUiThread(() -> { if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+    }
+
+    private static int le(byte[] b, int o, int n) { int v = 0; for (int i = 0; i < n; i++) v |= (b[o + i] & 255) << (8 * i); return v; }
+    /** 16-bit mono WAV → 8-bit µ-law WAV (आधा आकार); कोई और रूप हो तो वैसा ही */
+    static byte[] ulaw(byte[] w) {
+        int p = 12, rate = 0, ds = -1, dn = 0;
+        while (p + 8 <= w.length) {
+            String id = new String(w, p, 4, StandardCharsets.US_ASCII); int n = le(w, p + 4, 4); if (n < 0 || p + 8 + (long) n > w.length) n = w.length - p - 8;
+            if ("fmt ".equals(id)) { if (le(w, p + 8, 2) != 1 || le(w, p + 10, 2) != 1 || le(w, p + 22, 2) != 16) return w; rate = le(w, p + 12, 4); }
+            else if ("data".equals(id)) { ds = p + 8; dn = n; break; }
+            p += 8 + n + (n & 1);
+        }
+        if (ds < 0 || rate == 0) return w;
+        int m = dn / 2; java.nio.ByteBuffer o = java.nio.ByteBuffer.allocate(58 + m + (m & 1)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        o.put("RIFF".getBytes(StandardCharsets.US_ASCII)).putInt(50 + m + (m & 1)).put("WAVEfmt ".getBytes(StandardCharsets.US_ASCII)).putInt(18).putShort((short) 7).putShort((short) 1).putInt(rate).putInt(rate).putShort((short) 1).putShort((short) 8).putShort((short) 0);
+        o.put("fact".getBytes(StandardCharsets.US_ASCII)).putInt(4).putInt(m).put("data".getBytes(StandardCharsets.US_ASCII)).putInt(m);
+        for (int i = 0; i < m; i++) {
+            int x = (short) le(w, ds + 2 * i, 2), sg = x < 0 ? 0x80 : 0; x = Math.min(Math.abs(x), 32635) + 132; int e = 7; for (int k = 0x4000; (x & k) == 0 && e > 0; e--, k >>= 1) { }
+            o.put((byte) ~(sg | (e << 4) | ((x >> (e + 3)) & 15)));
+        }
+        return o.array();
+    }
+    private static byte[] bytes(File f) throws Exception {
+        byte[] b = new byte[(int) f.length()]; int o = 0, n; try (InputStream i = new FileInputStream(f)) { while (o < b.length && (n = i.read(b, o, b.length - o)) > 0) o += n; } return b;
+    }
+    private static final long JOB_MAX = 94L * 1000 * 1000;                     // Cloudflare की सीमा 100 MB
+    /** cache/job के deck.pptx, say.json, job.json, audio/*.wav → एक zip (बिना दबाए; बड़ी आवाज़ हो तो µ-law) */
+    private File jobZip() throws Exception {
+        File d = jobDir(), out = new File(getCacheDir(), "job.zip"); File[] top = d.listFiles(), au = new File(d, "audio").listFiles(); long sum = 0;
+        java.util.List<File> all = new java.util.ArrayList<>();
+        if (top != null) for (File f : top) if (f.isFile()) { all.add(f); sum += f.length(); }
+        if (au != null) for (File f : au) { all.add(f); sum += f.length(); }
+        boolean small = sum > 60L * 1000 * 1000;
+        try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(new FileOutputStream(out)))) {
+            z.setLevel(1);
+            for (File f : all) {
+                boolean wav = f.getName().endsWith(".wav"); byte[] b = bytes(f); if (wav && small) b = ulaw(b);
+                z.putNextEntry(new java.util.zip.ZipEntry((wav ? "audio/" : "") + f.getName())); z.write(b); z.closeEntry();
+            }
+        }
+        return out;
+    }
+
+    /** रिले पर एक अनुरोध; पता बदल गया हो तो एक बार दोबारा। body == null → GET (post हो तो ख़ाली POST) */
+    private java.net.HttpURLConnection vm(String path, File body, String code, boolean post, boolean retry) throws Exception {
+        if (relayUrl == null || retry) relayUrl = findRelay();
+        if (relayUrl == null) throw new java.io.IOException("NO_RELAY");
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(relayUrl + path).openConnection();
+        c.setConnectTimeout(15000); c.setReadTimeout(120000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
+        if (code != null && !code.isEmpty()) c.setRequestProperty("X-Video-Code", code);
+        if (body != null) {
+            c.setRequestMethod("POST"); c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/zip"); c.setFixedLengthStreamingMode(body.length());
+            long n = 0, all = body.length(), last = 0;
+            try (OutputStream o = c.getOutputStream(); InputStream i = new FileInputStream(body)) {
+                byte[] b = new byte[65536]; int k;
+                while ((k = i.read(b)) > 0) { if (jobStop) { c.disconnect(); throw new java.io.IOException("STOP"); } o.write(b, 0, k); n += k; if (n - last > 400000 || n == all) { last = n; tell("send", n, all); } }
+            }
+        } else if (post) { c.setRequestMethod("POST"); c.setDoOutput(true); c.setFixedLengthStreamingMode(0); c.getOutputStream().close(); }
+        return c;
+    }
+    private static boolean moved(int st) { return st == 404 || st == 502 || st == 503 || st == 530; }
+    private static boolean okPath(String p) { return p != null && p.matches("/papergen/video(/[A-Za-z0-9_-]{6,64}(/[a-z0-9]{2,10})?)?"); }
+
+    private JSONObject vmCall(String path, File body, String code, boolean post) throws Exception {
+        for (int k = 0; ; k++) {
+            boolean known = relayUrl != null; java.net.HttpURLConnection c = null;
+            try {
+                c = vm(path, body, code, post, k > 0); int st = c.getResponseCode();
+                String tx = readText(st < 400 ? c.getInputStream() : c.getErrorStream(), 1 << 20);
+                if (moved(st) && known && k == 0 && !tx.startsWith("{")) continue;          // पुराना पता: बीच का सर्वर JSON नहीं देता
+                JSONObject r = ok(); r.put("status", st); r.put("body", tx); return r;
+            } catch (java.io.IOException e) {
+                if (jobStop) return err("STOP", "रोक दिया गया");
+                if ("NO_RELAY".equals(e.getMessage())) return err("NO_RELAY", "सर्वर का पता नहीं मिला");
+                if (k > 0 || !known) return err("NET", "सर्वर तक नहीं पहुँचे, इंटरनेट देखिए");
+            } finally { if (c != null) c.disconnect(); }
+        }
+    }
+
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
@@ -234,7 +362,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        io.shutdown();
+        io.shutdown(); jobStop = true;
+        if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         super.onDestroy();
     }
 
@@ -544,6 +673,121 @@ public class MainActivity extends Activity {
                     if (body.length < 2 || body.length > 65536) { cb(cbId, err("SIZE", "अनुरोध का आकार ग़लत")); return; }
                     cb(cbId, teachCall(body));
                 } catch (Throwable e) { cb(cbId, err("NET", e.getClass().getSimpleName())); }
+            }).start();
+        }
+
+        /** v2.0: फ़ोन में हिंदी की आवाज़ें → {ok, list:[{name, net, q}], base: हिंदी चल सकती है} */
+        @JavascriptInterface
+        public void voices(String cbId) {
+            withTts(t -> {
+                if (t == null) { cb(cbId, err("NO_TTS", "इस फ़ोन में आवाज़ का इंजन नहीं मिला")); return; }
+                try {
+                    org.json.JSONArray a = new org.json.JSONArray();
+                    for (android.speech.tts.Voice v : hindi(t)) a.put(new JSONObject().put("name", v.getName()).put("net", v.isNetworkConnectionRequired()).put("q", v.getQuality()));
+                    JSONObject r = ok(); r.put("list", a); r.put("base", t.isLanguageAvailable(HI) >= android.speech.tts.TextToSpeech.LANG_AVAILABLE); r.put("engine", t.getDefaultEngine()); cb(cbId, r);
+                } catch (Exception e) { cb(cbId, err("TTS", e.getMessage())); }
+            });
+        }
+
+        /** एक वाक्य सुनाना */
+        @JavascriptInterface
+        public void say(String cbId, String text, String voice, float rate) {
+            withTts(t -> {
+                if (t == null || !setVoice(t, voice, rate)) { cb(cbId, err("NO_HINDI", "फ़ोन में हिंदी आवाज़ नहीं है")); return; }
+                t.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "say"); cb(cbId, ok());
+            });
+        }
+
+        /** फ़ोन की हिंदी आवाज़ उतारने का पन्ना */
+        @JavascriptInterface
+        public void voiceSetup() {
+            runOnUiThread(() -> {
+                for (String a : new String[]{android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA, "com.android.settings.TTS_SETTINGS", android.provider.Settings.ACTION_SETTINGS})
+                    try { startActivity(new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); if (tts != null) { tts.shutdown(); tts = null; } return; } catch (Exception ignored) {}
+            });
+        }
+
+        /** नए काम का ख़ाली फ़ोल्डर */
+        @JavascriptInterface
+        public void jobNew() { jobStop = false; wipe(jobDir()); jobDir().mkdirs(); }
+
+        @JavascriptInterface
+        public void jobStop() { jobStop = true; runOnUiThread(() -> { if (tts != null) tts.stop(); }); for (java.util.concurrent.CountDownLatch l : ttsWait.values()) l.countDown(); }
+
+        /** काम की एक फ़ाइल (deck.pptx, say.json, job.json) */
+        @JavascriptInterface
+        public void jobPut(String cbId, String name, String base64) {
+            io.execute(() -> {
+                try {
+                    if (name == null || !name.matches("[a-z]+\\.(pptx|json)")) { cb(cbId, err("NAME", "ग़लत नाम")); return; }
+                    File f = new File(jobDir(), name); f.getParentFile().mkdirs();
+                    try (OutputStream o = new FileOutputStream(f)) { o.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); }
+                    cb(cbId, ok());
+                } catch (Throwable e) { cb(cbId, err("ERROR", e.getMessage())); }
+            });
+        }
+
+        /** segs = {voice, rate, segs:[{i:"3_0", t:"…"}]} → cache/job/audio/<i>.wav, एक-एक करके; प्रगति __job({k:'voice'}) */
+        @JavascriptInterface
+        public void jobSpeak(String cbId, String json) {
+            withTts(t -> new Thread(() -> {
+                awake(true);
+                try {
+                    JSONObject j = new JSONObject(json); org.json.JSONArray a = j.getJSONArray("segs");
+                    if (t == null || !setVoice(t, j.optString("voice"), (float) j.optDouble("rate", .92))) { cb(cbId, err("NO_HINDI", "फ़ोन में हिंदी आवाज़ नहीं है")); return; }
+                    File d = new File(jobDir(), "audio"); d.mkdirs();
+                    for (int i = 0; i < a.length(); i++) {
+                        JSONObject q = a.getJSONObject(i); String id = q.getString("i"); if (!id.matches("[0-9]{1,4}_[0-9]{1,3}")) throw new Exception("खंड " + id);
+                        File f = new File(d, id + ".wav"); boolean done = false;
+                        for (int k = 0; k < 3 && !done; k++) {
+                            if (jobStop) { cb(cbId, err("STOP", "रोक दिया गया")); return; }
+                            String u = id + "#" + k; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); ttsWait.put(u, l); f.delete();
+                            if (t.synthesizeToFile(q.getString("t"), new Bundle(), f, u) == android.speech.tts.TextToSpeech.SUCCESS && l.await(90, java.util.concurrent.TimeUnit.SECONDS) && !ttsBad.remove(u) && f.length() > 1000) done = true;
+                            else { ttsWait.remove(u); Thread.sleep(400); }
+                        }
+                        if (jobStop) { cb(cbId, err("STOP", "रोक दिया गया")); return; }
+                        if (!done) { cb(cbId, err("TTS", "फ़ोन की आवाज़ बीच में रुक गई (खंड " + (i + 1) + ")")); return; }
+                        tell("voice", i + 1, a.length());
+                    }
+                    cb(cbId, ok());
+                } catch (Throwable e) { cb(cbId, err("TTS", e.getMessage())); } finally { awake(false); }
+            }).start());
+        }
+
+        /** cache/job → zip → VM; जवाब {ok, status, body} */
+        @JavascriptInterface
+        public void jobSend(String cbId, String code) {
+            new Thread(() -> {
+                awake(true); File z = null;
+                try {
+                    z = jobZip(); if (z.length() > JOB_MAX) { cb(cbId, err("BIG", "काम बहुत बड़ा है (" + z.length() / 1000000 + " MB), छोटा पाठ चुनिए")); return; }
+                    cb(cbId, vmCall("/papergen/video", z, code, true));
+                } catch (Throwable e) { cb(cbId, err("ERROR", e.getMessage())); } finally { if (z != null) z.delete(); awake(false); }
+            }).start();
+        }
+
+        /** स्थिति (GET) या रद्द करना (post) */
+        @JavascriptInterface
+        public void jobGet(String cbId, String path, boolean post, String code) {
+            new Thread(() -> { try { cb(cbId, okPath(path) ? vmCall(path, null, code, post) : err("PATH", "ग़लत पथ")); } catch (Throwable e) { cb(cbId, err("NET", e.getClass().getSimpleName())); } }).start();
+        }
+
+        /** बना हुआ वीडियो/ऑडियो सीधे VM से फ़ोन में → {ok, path, file, kb} */
+        @JavascriptInterface
+        public void jobFetch(String cbId, String path, String name, String mime, String code) {
+            new Thread(() -> {
+                awake(true); File f = null;
+                try {
+                    if (!okPath(path) || name == null || !name.matches("[A-Za-z0-9._-]{4,120}")) { cb(cbId, err("PATH", "ग़लत पथ")); return; }
+                    File dir = new File(getCacheDir(), "share"); dir.mkdirs(); f = new File(dir, name); java.net.HttpURLConnection c = vm(path, null, code, false, false);
+                    int st = c.getResponseCode(); if (st != 200) { c.disconnect(); c = vm(path, null, code, false, true); st = c.getResponseCode(); }
+                    if (st != 200) { c.disconnect(); cb(cbId, err("HTTP" + st, st == 404 || st == 410 ? "यह फ़ाइल सर्वर से हट चुकी है" : "फ़ाइल नहीं मिली (" + st + ")")); return; }
+                    long n = 0, all = Math.max(0, c.getContentLengthLong()), last = 0; byte[] b = new byte[65536]; int k;
+                    try (InputStream i = c.getInputStream(); OutputStream o = new FileOutputStream(f)) { while ((k = i.read(b)) > 0) { if (jobStop) throw new Exception("रोक दिया गया"); o.write(b, 0, k); n += k; if (n - last > 700000) { last = n; tell("get", n, all); } } }
+                    if (all > 0 && n != all) throw new Exception("फ़ाइल अधूरी आई, दोबारा कोशिश कीजिए");
+                    String shown = Build.VERSION.SDK_INT < 29 ? name : copyToDownloads(f, name, mime);
+                    JSONObject r = ok(); r.put("path", shown); r.put("file", f.getAbsolutePath()); r.put("kb", f.length() / 1024); cb(cbId, r);
+                } catch (Throwable e) { if (f != null) f.delete(); cb(cbId, err("NET", e.getMessage())); } finally { awake(false); }
             }).start();
         }
 
