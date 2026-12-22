@@ -167,6 +167,62 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * v1.9 AI रिले: सर्वर का पता बदलता रहता है, इसलिए Drive की छोटी सार्वजनिक फ़ाइल {"url": …} से पढ़ा जाता है (याद रखा, न मिले तो एक बार दोबारा)।
+     * केवल https और केवल *.trycloudflare.com / *.alfaacademy.in; रास्ता हमेशा /papergen/teach।
+     */
+    private static final String RELAY_PTR = "https://drive.google.com/uc?export=download&id=1tDhF_uVjeLapsO3luTqmIPKyO-n_yT6f";
+    private volatile String relayUrl;
+
+    private static String readText(InputStream in, int max) throws Exception {
+        if (in == null) return "";
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        try (InputStream i = in) {
+            byte[] b = new byte[16384]; int n;
+            while ((n = i.read(b)) > 0) { o.write(b, 0, n); if (o.size() > max) throw new Exception("too big"); }
+        }
+        return o.toString("UTF-8");
+    }
+
+    private String findRelay() throws Exception {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(RELAY_PTR).openConnection();
+        try {
+            c.setConnectTimeout(10000); c.setReadTimeout(15000); c.setUseCaches(false);
+            if (c.getResponseCode() != 200) return null;
+            Uri u = Uri.parse(new JSONObject(readText(c.getInputStream(), 8192)).optString("url", ""));
+            String h = u.getHost() == null ? "" : u.getHost();
+            boolean okHost = h.endsWith(".trycloudflare.com") || h.endsWith(".alfaacademy.in");
+            return "https".equals(u.getScheme()) && okHost ? "https://" + h : null;
+        } finally { c.disconnect(); }
+    }
+
+    private JSONObject teachCall(byte[] body) throws Exception {
+        for (int k = 0; k < 2; k++) {
+            boolean known = relayUrl != null;
+            if (!known) relayUrl = findRelay();
+            if (relayUrl == null) return err("NO_RELAY", "AI सर्वर का पता नहीं मिला");
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(relayUrl + "/papergen/teach").openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(90000); c.setUseCaches(false);
+                c.setInstanceFollowRedirects(false);
+                c.setRequestMethod("POST"); c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setFixedLengthStreamingMode(body.length);
+                try (OutputStream o = c.getOutputStream()) { o.write(body); }
+                int st = c.getResponseCode();
+                if (known && (st == 404 || st == 502 || st == 530)) { relayUrl = null; continue; }   // पता बदल गया
+                JSONObject r = ok();
+                r.put("status", st); r.put("body", readText(st < 400 ? c.getInputStream() : c.getErrorStream(), 1 << 20));
+                return r;
+            } catch (java.io.IOException e) {
+                relayUrl = null;
+                if (!known) return err("NET", e.getClass().getSimpleName());
+            } finally { if (c != null) c.disconnect(); }
+        }
+        return err("NET", "AI सर्वर से जवाब नहीं आया");
+    }
+
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
@@ -476,6 +532,18 @@ public class MainActivity extends Activity {
                     store(cbId, name, mime, bom, body, share);
                 } catch (Exception e) { cb(cbId, err("ERROR", e.getMessage())); }
             });
+        }
+
+        /** v1.9: चुने हुए तथ्य → अकादमी का AI रिले (मुफ़्त Gemini) → {ok, status, body}। पता JS से नहीं आता; चाबी ऐप में नहीं है। */
+        @JavascriptInterface
+        public void teach(String cbId, String json) {
+            new Thread(() -> {
+                try {
+                    byte[] body = json == null ? new byte[0] : json.getBytes(StandardCharsets.UTF_8);
+                    if (body.length < 2 || body.length > 65536) { cb(cbId, err("SIZE", "अनुरोध का आकार ग़लत")); return; }
+                    cb(cbId, teachCall(body));
+                } catch (Throwable e) { cb(cbId, err("NET", e.getClass().getSimpleName())); }
+            }).start();
         }
 
         /** v1.8: द्विआधारी फ़ाइल (Word .docx) base64 से; जवाब saveFile जैसा {ok,path,file,kb} */
