@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import '../math/skill.dart';
 import '../ui/common.dart';
 import '../ui/env.dart';
 import '../ui/shell.dart';
+import '../ui/sprite_actor.dart';
 import '../ui/theme.dart';
 import 'fun_frame.dart';
 
@@ -37,6 +39,9 @@ class DashWorld extends ChangeNotifier {
   double stumbleT = -1; // 0..1 while stumbling
   bool asking = false;
 
+  /// Strides taken so far (one run-cycle each); longer strides at higher speed.
+  double strides = 0;
+
   /// Difficulty 1..10 rises with distance.
   int get difficulty => (1 + dist ~/ 120).clamp(1, 10);
 
@@ -50,6 +55,7 @@ class DashWorld extends ChangeNotifier {
     speed = math.min(maxSpeed, startSpeed + runTime * accel);
     final v = stumbleT >= 0 ? speed * 0.45 : speed;
     dist += v * dt;
+    strides += v * dt / (1.5 + 0.2 * v);
     if (jumpT >= 0) {
       jumpT += dt / 0.7;
       if (jumpT >= 1) jumpT = -1;
@@ -97,6 +103,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
   final _shell = GlobalKey<GameShellState>();
   late final DashWorld _w = DashWorld(env.rnd);
   late final MathQuestionPicker _picker = MathQuestionPicker(skill: MathSkill.fromProgress(env.progress), rnd: env.rnd);
+  final SpriteStore _sprites = SpriteStore();
   late final Ticker _ticker = createTicker(_tick);
   Duration _last = Duration.zero;
   bool _paused = false;
@@ -129,6 +136,8 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
     super.initState();
     env.beginPlay();
     _w.addListener(_onWorld);
+    _sprites.addListener(_spriteReady);
+    _sprites.load(const [Sprites.runner]);
     if (widget.debugDistance != null) {
       _w.dist = widget.debugDistance!;
       _w.runTime = widget.debugDistance! / 7;
@@ -146,6 +155,10 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _startTicker());
+  }
+
+  void _spriteReady() {
+    if (mounted) setState(() {});
   }
 
   void _startTicker() {
@@ -176,6 +189,9 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
     _ticker.dispose();
     _w.removeListener(_onWorld);
     _w.dispose();
+    _sprites
+      ..removeListener(_spriteReady)
+      ..dispose();
     super.dispose();
   }
 
@@ -393,24 +409,33 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
               child: CustomPaint(painter: DashPainter(_w, groundFrac: groundY / h)),
             ),
           ),
-          AnimatedBuilder(
-            animation: _w,
-            builder: (_, child) {
-              final bob = _w.asking ? 0.0 : math.sin(_w.time * 14) * 3;
-              final y = groundY - size * 0.93 - _w.jumpHeight * size * 0.9 + bob;
-              final tilt = _w.stumbleT >= 0 ? math.sin(_w.stumbleT * math.pi) * 0.5 : (_w.jumpT >= 0 ? -0.12 : 0.06);
-              return Positioned(
-                left: w * 0.16,
-                top: y,
-                width: size,
-                height: size,
-                child: Transform.rotate(angle: tilt, alignment: Alignment.bottomCenter, child: child),
-              );
-            },
-            child: RepaintBoundary(
-              child: WarriorAvatar(level: env.warriorLevel, equipped: env.equipped, size: size, animate: false, lang: env.lang),
+          if (_sprites[Sprites.runner] case final img?)
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _RunnerPainter(_w, img, groundY: groundY, x: w * 0.16 + 52, height: size * 1.32),
+                ),
+              ),
+            )
+          else
+            AnimatedBuilder(
+              animation: _w,
+              builder: (_, child) {
+                final bob = _w.asking ? 0.0 : math.sin(_w.time * 14) * 3;
+                final y = groundY - size * 0.93 - _w.jumpHeight * size * 0.9 + bob;
+                final tilt = _w.stumbleT >= 0 ? math.sin(_w.stumbleT * math.pi) * 0.5 : (_w.jumpT >= 0 ? -0.12 : 0.06);
+                return Positioned(
+                  left: w * 0.16,
+                  top: y,
+                  width: size,
+                  height: size,
+                  child: Transform.rotate(angle: tilt, alignment: Alignment.bottomCenter, child: child),
+                );
+              },
+              child: RepaintBoundary(
+                child: WarriorAvatar(level: env.warriorLevel, equipped: env.equipped, size: size, animate: false, lang: env.lang),
+              ),
             ),
-          ),
         ],
       );
     },
@@ -635,4 +660,39 @@ class DashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(DashPainter old) => true;
+}
+
+/// The 3D runner: run / wait / jump / stumble frames picked from the world state.
+class _RunnerPainter extends CustomPainter {
+  _RunnerPainter(this.w, this.image, {required this.groundY, required this.x, required this.height}) : super(repaint: w);
+  final DashWorld w;
+  final ui.Image image;
+  final double groundY, x, height;
+
+  static const double _bodyMetres = 1.85;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (anim, t) = switch (w) {
+      DashWorld(asking: true) => ('idle', w.time * 1.4),
+      DashWorld(jumpT: >= 0) => ('jump', w.jumpT),
+      DashWorld(stumbleT: >= 0) => ('stumble', w.stumbleT),
+      _ => ('run', w.strides),
+    };
+    final lift = w.jumpHeight * height * 0.52;
+    paintSprite(
+      canvas,
+      image,
+      Sprites.runner,
+      anim,
+      t,
+      foot: Offset(x, groundY + 6 - lift),
+      groundY: groundY + 5,
+      metre: height / _bodyMetres,
+      shadow: 1 - w.jumpHeight * 0.6,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RunnerPainter old) => old.image != image || old.groundY != groundY || old.height != height || old.x != x;
 }

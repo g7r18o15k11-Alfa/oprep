@@ -25,5 +25,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
-# No assets, no fonts: the host app provides Mukta + SpaceGrotesk.
+# No fonts: the host app provides Mukta + SpaceGrotesk.
+# Sprites: 3D characters rendered in Blender (tools/characters_3d), our own models.
 flutter:
+  assets:
+    - assets/sprites/
