@@ -168,7 +168,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * v1.9 AI रिले: सर्वर का पता बदलता रहता है, इसलिए Drive की छोटी सार्वजनिक फ़ाइल {"url": …} से पढ़ा जाता है (याद रखा, न मिले तो एक बार दोबारा)।
+     * v1.9 AI रिले: सर्वर का पता बदलता रहता है, इसलिए Drive की छोटी सार्वजनिक फ़ाइल {"url" या "base": …} से पढ़ा जाता है (याद रखा, न मिले तो एक बार दोबारा)।
      * केवल https और केवल *.trycloudflare.com / *.alfaacademy.in; रास्ता हमेशा /papergen/teach।
      */
     private static final String RELAY_PTR = "https://drive.google.com/uc?export=download&id=1tDhF_uVjeLapsO3luTqmIPKyO-n_yT6f";
@@ -189,7 +189,8 @@ public class MainActivity extends Activity {
         try {
             c.setConnectTimeout(10000); c.setReadTimeout(15000); c.setUseCaches(false);
             if (c.getResponseCode() != 200) return null;
-            Uri u = Uri.parse(new JSONObject(readText(c.getInputStream(), 8192)).optString("url", ""));
+            JSONObject j = new JSONObject(readText(c.getInputStream(), 8192));
+            Uri u = Uri.parse(j.optString("url", j.optString("base", "")));     // "base" में /ait/v1 भी रहता है; नीचे केवल host लिया जाता है
             String h = u.getHost() == null ? "" : u.getHost();
             boolean okHost = h.endsWith(".trycloudflare.com") || h.endsWith(".alfaacademy.in");
             return "https".equals(u.getScheme()) && okHost ? "https://" + h : null;
