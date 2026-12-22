@@ -30,6 +30,7 @@ class SpriteSheet {
     required this.footY,
     required this.pxPerMetre,
     required this.anims,
+    this.stride = 0,
   });
   final String asset;
   final int frameW, frameH, columns;
@@ -37,6 +38,9 @@ class SpriteSheet {
   /// Ground point under the character, in frame pixels.
   final double footX, footY;
   final double pxPerMetre;
+
+  /// Ground covered by one cycle of the 'run' animation, in metres as seen on screen.
+  final double stride;
   final Map<String, SpriteAnim> anims;
 
   Rect src(int frame) => Rect.fromLTWH((frame % columns) * frameW.toDouble(), (frame ~/ columns) * frameH.toDouble(), frameW.toDouble(), frameH.toDouble());

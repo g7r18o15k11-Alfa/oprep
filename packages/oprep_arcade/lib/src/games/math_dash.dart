@@ -39,8 +39,9 @@ class DashWorld extends ChangeNotifier {
   double stumbleT = -1; // 0..1 while stumbling
   bool asking = false;
 
-  /// Strides taken so far (one run-cycle each); longer strides at higher speed.
-  double strides = 0;
+  /// Where the current stretch of running began, and the run-cycle phase it began on.
+  double runFrom = 0;
+  double runPhase = 0;
 
   /// Difficulty 1..10 rises with distance.
   int get difficulty => (1 + dist ~/ 120).clamp(1, 10);
@@ -55,14 +56,21 @@ class DashWorld extends ChangeNotifier {
     speed = math.min(maxSpeed, startSpeed + runTime * accel);
     final v = stumbleT >= 0 ? speed * 0.45 : speed;
     dist += v * dt;
-    strides += v * dt / (1.5 + 0.2 * v);
     if (jumpT >= 0) {
       jumpT += dt / 0.7;
-      if (jumpT >= 1) jumpT = -1;
+      if (jumpT >= 1) {
+        jumpT = -1;
+        runFrom = dist;
+        runPhase = 0.135; // lands on the front foot, knee bent
+      }
     }
     if (stumbleT >= 0) {
       stumbleT += dt / 0.9;
-      if (stumbleT >= 1) stumbleT = -1;
+      if (stumbleT >= 1) {
+        stumbleT = -1;
+        runFrom = dist;
+        runPhase = 0;
+      }
     }
     if (jumpT < 0 && stumbleT < 0 && nextHurdle - dist <= 2.4) {
       asking = true;
@@ -104,6 +112,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
   late final DashWorld _w = DashWorld(env.rnd);
   late final MathQuestionPicker _picker = MathQuestionPicker(skill: MathSkill.fromProgress(env.progress), rnd: env.rnd);
   final SpriteStore _sprites = SpriteStore();
+  String? _lastKey;
   late final Ticker _ticker = createTicker(_tick);
   Duration _last = Duration.zero;
   bool _paused = false;
@@ -157,6 +166,16 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
     WidgetsBinding.instance.addPostFrameCallback((_) => _startTicker());
   }
 
+  /// A new question, never the same one twice in a row.
+  MathFact _nextFact() {
+    var f = _picker.next(_w.difficulty);
+    for (var i = 0; i < 6 && f.key == _lastKey; i++) {
+      f = _picker.next(_w.difficulty);
+    }
+    _lastKey = f.key;
+    return f;
+  }
+
   void _spriteReady() {
     if (mounted) setState(() {});
   }
@@ -177,7 +196,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
     if (_w.asking && _q == null && !_over) {
       env.sfx(Sfx.tick);
       setState(() {
-        _q = _picker.next(_w.difficulty);
+        _q = _nextFact();
         _picked = null;
       });
     }
@@ -252,6 +271,8 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
         ..dist = 0
         ..speed = DashWorld.startSpeed
         ..runTime = 0
+        ..runFrom = 0
+        ..runPhase = 0
         ..nextHurdle = 30
         ..knocked = null
         ..jumpT = -1
@@ -478,7 +499,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '${q.prompt(env.lang)} = ?',
+              q.question(env.lang),
               style: numStyle(38).copyWith(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta']),
             ),
           ),
@@ -521,7 +542,7 @@ class DashPainter extends CustomPainter {
   DashPainter(this.w, {this.groundFrac = 0.74}) : super(repaint: w);
   final DashWorld w;
   final double groundFrac;
-  static const ppm = 32.0; // pixels per metre
+  static const ppm = 52.0; // pixels per metre
 
   static final _starPts = () {
     final r = math.Random(4);
@@ -673,11 +694,14 @@ class _RunnerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final metre = height / _bodyMetres;
+    // One cycle per stride of road, so the planted shoe moves with the ground instead of sliding.
+    final run = w.runPhase + (w.dist - w.runFrom) * DashPainter.ppm / (Sprites.runner.stride * metre);
     final (anim, t) = switch (w) {
       DashWorld(asking: true) => ('idle', w.time * 1.4),
       DashWorld(jumpT: >= 0) => ('jump', w.jumpT),
       DashWorld(stumbleT: >= 0) => ('stumble', w.stumbleT),
-      _ => ('run', w.strides),
+      _ => ('run', run),
     };
     final lift = w.jumpHeight * height * 0.52;
     paintSprite(
@@ -688,7 +712,7 @@ class _RunnerPainter extends CustomPainter {
       t,
       foot: Offset(x, groundY + 6 - lift),
       groundY: groundY + 5,
-      metre: height / _bodyMetres,
+      metre: metre,
       shadow: 1 - w.jumpHeight * 0.6,
     );
   }

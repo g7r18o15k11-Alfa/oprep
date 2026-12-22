@@ -25,7 +25,7 @@ FACE={'cool':((0.,.35),(0.,0.),0.,.25,(0.,.55)),'blink':((0.,.35),(0.,0.),1.,.25
 # ---------------------------------------------------------------- runner
 def runner(a,f):
     c=np.cos;s=np.sin;w=2*np.pi*f
-    if a=='run': return poses.run(f),'effort'
+    if a=='run': return poses.run(poses.even(f)),'effort'
     if a=='idle':
         p=dict(ppitch=5*D,cpitch=5*D,hpitch=-8*D,hyaw=0,cyaw=7*c(w)*D,pyaw=-3*c(w)*D,wob=2*w)
         for n,k in (('L',1),('R',-1)):

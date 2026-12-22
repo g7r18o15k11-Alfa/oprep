@@ -20,10 +20,17 @@ class MathFact {
   String get key => '$op|${args.join('|')}';
 
   String prompt(String lang) => MathFacts.prompt(op, args, lang);
+
+  /// The prompt as a full question; prompts that already hold a blank (`5 + ? = 10`) stay as they are.
+  String question(String lang) {
+    final p = prompt(lang);
+    return p.contains('?') ? p : '$p = ?';
+  }
+
   String hint(String lang) => MathFacts.hint(op, args, lang);
 
   ArcadeQuestion toQuestion(String lang) => ArcadeQuestion(
-    text: '${prompt(lang)} = ?',
+    text: question(lang),
     options: [for (final o in options) o.show(lang)],
     answerIndex: answerIndex,
     explanation: hint(lang),

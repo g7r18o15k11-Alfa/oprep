@@ -21,7 +21,7 @@ class _Src implements ArcadeQuestionSource {
   Future<List<ArcadeQuestion>> fetch({required int count, required String lang}) async => const [
     ArcadeQuestion(text: 'बिहार की राजधानी कौन-सी है?', options: ['गया', 'पटना', 'भागलपुर', 'दरभंगा'], answerIndex: 1),
     ArcadeQuestion(text: 'मानव हृदय में कितने कक्ष होते हैं?', options: ['2', '3', '4', '5'], answerIndex: 2),
-    ArcadeQuestion(text: 'भारत का राष्ट्रीय पशु कौन है?', options: ['बाघ', 'शेर', 'हाथी', 'गैंडा'], answerIndex: 0),
+    ArcadeQuestion(text: 'भारत का राष्ट्रीय पशु कौन-सा है?', options: ['बाघ', 'शेर', 'हाथी', 'गैंडा'], answerIndex: 0),
     ArcadeQuestion(text: 'रक्त को लाल रंग कौन देता है?', options: ['इंसुलिन', 'प्लाज़्मा', 'कैल्सियम', 'हीमोग्लोबिन'], answerIndex: 3),
   ];
 }

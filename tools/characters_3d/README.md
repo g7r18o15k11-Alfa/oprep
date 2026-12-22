@@ -5,7 +5,8 @@
 
     export PY=python
     L(){ for ((i=0;i<$2;i++)); do echo $1:$i/$2; done; }
-    bash go.sh runner  fr/runner  400 400 44 .95 2.35 20 $(L run 16) $(L jump 11) $(L stumble 12) $(L idle 12) $(L win 12)
+    bash go.sh runner  fr/run48   400 400 44 .95 2.35 20 $(L run 48)
+    bash go.sh runner  fr/runner  400 400 44 .95 2.35 20 $(L jump 11) $(L stumble 12) $(L idle 12) $(L win 12)
     bash go.sh warrior fr/w2      800 640 38 1.13 4.0667 20 $(L idle 12) $(L attack 15) $(L hurt 10) $(L win 12)
     bash go.sh monster fr/monster 540 480 38 .93 2.65 20 $(L idle 12) $(L attack 14) $(L hurt 10) $(L defeat 14)
     python pack.py                       # -> packages/oprep_arcade/assets/sprites/*.webp + sprite_data.dart

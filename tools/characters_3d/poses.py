@@ -22,3 +22,14 @@ def run(f):
         a,b=(np.floor(f/.5)*.5+.32),(np.floor(f/.5)*.5+.5); u=(f-a)/(b-a); h=z(a)*(1-u)+z(b-1e-4)*u+.07*4*u*(1-u); h=max(h,z(f)+.01)
     p['pos']=(0,0,h); p['wob']=4*np.pi*f; return p
 def _legs(f): return {k+n:v for n,o in (('L',0),('R',.5)) for k,v in (('hip',(per(HIP,f+o)*D,.02,0)),('kn',per(KNE,f+o)*D),('an',per(ANK,f+o)*D))}
+RUN_AZ=44   # camera angle the runner is rendered from
+def stride(az=RUN_AZ,N=320):
+    """phase table that makes the planted foot cross the screen at one steady speed, and the stride length in metres"""
+    from human import Body,AH
+    r=np.array([np.cos(az*D),np.sin(az*D),0]); B=[Body(run(i/N)) for i in range(N)]; X=np.linspace(-.085,.185,28); Q=np.stack([X,0*X,-AH+.016*np.clip((X-.12)/.065,0,1)],1); v=np.full(N,np.nan)
+    for i in range(N):
+        if (i/N)%.5>.32: continue                       # both feet in the air
+        a=B[i].leg['L' if i/N<.5 else 'R'][2]; k=a.pts(Q)[:,2].argmin(); v[i]=(a.pts(Q[k:k+1])-B[(i+1)%N].leg['L' if i/N<.5 else 'R'][2].pts(Q[k:k+1]))[0]@r
+    bad=np.isnan(v); i=np.arange(3*N); w=np.tile(v,3); ok=~np.isnan(w); v=np.interp(i,i[ok],w[ok])[N:2*N]; c=np.r_[0,np.cumsum(v)]; return c/c[-1],float(c[-1])
+def even(u):
+    c,_=stride(); return float(np.interp(u,c,np.linspace(0,1,len(c))))

@@ -9,7 +9,8 @@ const kRunnerSheet = SpriteSheet(
   footX: 116.0,
   footY: 257.7,
   pxPerMetre: 123.40,
-  anims: {'run': SpriteAnim(0, 16, loop: true), 'idle': SpriteAnim(16, 12, loop: true), 'jump': SpriteAnim(28, 11), 'stumble': SpriteAnim(39, 12), 'win': SpriteAnim(51, 12, loop: true)},
+  stride: 2.230,
+  anims: {'run': SpriteAnim(0, 48, loop: true), 'idle': SpriteAnim(48, 12, loop: true), 'jump': SpriteAnim(60, 11), 'stumble': SpriteAnim(71, 12), 'win': SpriteAnim(83, 12, loop: true)},
 );
 
 const kWarriorSheet = SpriteSheet(
