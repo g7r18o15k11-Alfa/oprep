@@ -727,6 +727,20 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** cache/job/audio/<i>.wav → {ok, b64}: फ़ोन की आवाज़ सीधे PowerPoint में रखने के लिए */
+        @JavascriptInterface
+        public void jobRead(String cbId, String i) {
+            io.execute(() -> {
+                try {
+                    if (i == null || !i.matches("\\d{1,4}_\\d{1,3}")) { cb(cbId, err("NAME", "ग़लत नाम")); return; }
+                    File f = new File(new File(jobDir(), "audio"), i + ".wav"); if (!f.isFile() || f.length() > 24_000_000) { cb(cbId, err("NOFILE", "आवाज़ का टुकड़ा नहीं मिला")); return; }
+                    java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream((int) f.length()); byte[] b = new byte[65536];
+                    try (java.io.InputStream in = new java.io.FileInputStream(f)) { int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); }
+                    cb(cbId, ok().put("b64", android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP)));
+                } catch (Throwable e) { cb(cbId, err("ERROR", e.getMessage())); }
+            });
+        }
+
         /** segs = {voice, rate, segs:[{i:"3_0", t:"…"}]} → cache/job/audio/<i>.wav, एक-एक करके; प्रगति __job({k:'voice'}) */
         @JavascriptInterface
         public void jobSpeak(String cbId, String json) {
