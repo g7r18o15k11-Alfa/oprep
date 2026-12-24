@@ -185,7 +185,7 @@ Human evolution did not occur in a straight line, but in branches; remember all 
 
 | Ancestor / Organism | Period (Years ago) | Brain capacity | Characteristic / Fossil site |
 |---|---|---|---|
-| **Primate** | 360-240 million | — | Hair, mammary glands, embryonic nourishment; Asia-Africa |
+| **Primate** | 360–240 lakh | — | Hair, mammary glands, embryonic nourishment; Asia-Africa |
 | **Hominoid** (ape) | 240 lakh | Small | Gibbon, orangutan, gorilla, chimpanzee; quadrupeds, tail absent |
 | **Dryopithecus / Ramapithecus** | About 1.5 crore | — | Dryopithecus ape-like, Ramapithecus more man-like |
 | **Australopithecus** | About 56 lakh to 13 lakh | Smaller than Homo (about 400–500 cc) | Eastern Africa; started walking upright; Laetoli (footprints), Hadar, Olduvai |

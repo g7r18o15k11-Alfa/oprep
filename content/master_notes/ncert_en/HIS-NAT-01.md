@@ -115,7 +115,7 @@ There are two famous opinions on why the Congress was formed: one considers it a
 > - The theory is **associated** with Hume, but it was **propagated most strongly** by Lajpat Rai. The statement about it being the 'brainchild of Lord Dufferin' is also by Lajpat Rai, not Gokhale.
 > - **Gokhale's** statement is on the significance of the founder being a British officer; **Lajpat Rai's** statement is on the safety-valve.
 
-## 5. The Moderate phase
+## 5. The Moderate phase (1885–1905)
 
 For the first twenty years, the Congress presented its views within the limits of the constitution. For this reason, they were called Moderates.
 

@@ -631,7 +631,7 @@ Apart from national parties, all major parties are recognized by the Election Co
 - Other parties in the map (2007): Rashtriya Lok Dal 1998, JD(U) 1999, LJP 2000, Uttarakhand Kranti Dal 1979, Indian National Lok Dal 1977, Assam UDF 2006, Nagaland People's Front 2002, Sikkim Democratic Front 1993, Arunachal Congress 1996.
 - The Dravidian movement was the first strong expression of regional sentiment; the three-point movement (1953-54) by Periyar and DMK was its political link.
 
-## 30. Party politics in independent India
+## 30. Party politics in independent India: 1952 to 2019
 
 Party names and years connect when you observe the sequence of how power shifted: Congress dominance, challenge, and the era of coalitions.
 

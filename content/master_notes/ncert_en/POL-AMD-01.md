@@ -123,7 +123,7 @@ The number increases over time, so choose the answer based on the year given in 
 > - The amendment increasing judges' salaries is considered the **54th (1986)** in exams; the same amendment gives Parliament the power to change salaries through ordinary law. The **55th** is related to special provisions for the statehood of Arunachal Pradesh. In some study material, the 55th has been written as an example of salary increase; do not get confused there.
 > - The original text mentions the SC/ST reservation period as "until 2020"; the standard answer for the extension is **2030** (104th Amendment).
 
-## 7. Early amendments (1st to 19th)
+## 7. Early amendments (1st to 19th) (1951–1966)
 
 The first amendment was born out of a judicial challenge to land reforms; subsequent amendments brought minor reforms to states, languages, and the judiciary.
 
@@ -241,7 +241,7 @@ These amendments from the Indira Gandhi era explain the background of the confli
 > **Three amendments related to Emergency**
 > - In the backdrop of the June 1975 declaration, the **38th, 39th, 42nd** amendments were introduced; after the Allahabad High Court verdict, the election of the Prime Minister, President and Vice-President was removed from judicial challenge. These were later largely reversed by the 43rd and 44th amendments.
 
-## 11. 42nd Amendment: the "Mini Constitution"
+## 11. 42nd Amendment: the "Mini Constitution" (1976)
 
 The most frequently asked amendment. Every point in the list has become a separate question.
 
@@ -271,7 +271,7 @@ The most frequently asked amendment. Every point in the list has become a separa
 > **Trick: Major amendments and their subjects together**
 > - **42 → Duties and "Socialist-Secular"**, **44 → Right to property removed**, **52 → Anti-defection law**, **61 → Voting age 18**, **73 → Panchayat**, **74 → Municipality**, **86 → Right to education**, **91 → Council of Ministers 15%**, **97 → Cooperative societies**, **101 → GST**, **103 → EWS 10%**.
 
-## 12. The 43rd to 68th amendments
+## 12. The 43rd to 68th amendments (1977–1991)
 
 This period covers amendments related to reservation periods, President's rule in Punjab, northeastern states, and anti-defection.
 
@@ -305,7 +305,7 @@ This period covers amendments related to reservation periods, President's rule i
 > **President's Rule in Punjab and Amendments**
 > - 48th (beyond one year), 59th (up to three years), 63rd (repealed 59th), 64th (three and a half years), 67th (four years), 68th (five years): The series of repeated extensions of President's rule in Punjab.
 
-## 13. The 69th to 99th amendments
+## 13. The 69th to 99th amendments (1992–2015)
 
 This section brings together amendments related to local governance, reservation, languages, education, cooperative societies, and judicial appointments.
 

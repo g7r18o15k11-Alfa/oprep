@@ -95,7 +95,7 @@ The police were the ground-level arm of the British Raj. Its structure was built
 - The **Criminal Tribes Act** (1871), **Sedition Act** (1870), **Regulation III (1818)**, and **Vernacular Press Act (1878)** together formed the framework of control. (NTPC 2025, NTPC 2022, UPPSC 2016)
 - **Final phase:** In 1946, more than 2000 policemen in Delhi went on strike, refusing food due to low wages and poor quality meals, which spread to other stations; this is confirmed by a report in the **Hindustan Times** of that time. In **1947**, the **IPS** replaced the Indian Police (IP). (NTPC 2025)
 
-## 5. Education I: The Orientalist tradition
+## 5. Education I: The Orientalist tradition (from 1780)
 
 Initially, many Company officers were in favour of learning India's own languages and texts to govern. Institutions were formed based on this thinking.
 
@@ -109,7 +109,7 @@ Initially, many Company officers were in favour of learning India's own language
 - **Fort William College** (Calcutta) was founded by Governor General **Richard (Lord) Wellesley**; the objective was to train British officers for administration by **teaching them Indian languages**. (UPPSC 2021, UPSC 2020, CDS 2018 +1)
 - Some words: **Munshi** = one who reads, writes, or teaches Persian; **Orientalist** = one with deep knowledge of the language and culture of Asia; **Vernacular** = local language different from the standard language.
 
-## 6. Education II: Anglicists, Macaulay and Wood's Despatch
+## 6. Education II: Charter Act 1813, Macaulay 1835 and Wood's Despatch 1854
 
 From the beginning of the 19th century, opposition to Orientalists grew. The debate lasted from 1813 to 1835 and finally, the English medium won; the entire framework of policy was formed in 1854.
 
@@ -138,7 +138,7 @@ From the beginning of the 19th century, opposition to Orientalists grew. The deb
 > - **1835 Act:** Standard answer: Based on **Macaulay's** Minute; Governor-General at the time of the Act was **Bentinck**. In some exams, both 'Bentinck started English education' or 'Macaulay implemented it' are found.
 > - **Wood's Dispatch** was a document from the Company's directors, not the Governor-General; sometimes 'English medium at all levels' is written, but it only suggested English medium for **higher education**.
 
-## 7. Missionaries and indigenous schools
+## 7. Missionaries, indigenous schools and control after 1854
 
 Between the English vs Oriental debate, there were two other sides: Christian missionaries and the indigenous *pathshalas* of Bengal and Bihar.
 

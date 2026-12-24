@@ -57,7 +57,7 @@ Before entering Indian politics, Gandhiji had already forged the method of Satya
 - In his inaugural speech at BHU, Gandhiji accused the **elite class** of apathy towards the laboring poor, criticized nationalism for being limited to the elite, and stated that **liberation is possible only through the peasants**. (CDS 2017, CAPF 2013)
 - **Chronology of events:** Komagata Maru incident (**1914**) → Gandhiji's arrival in India (**1915**) → Tilak's Home Rule League (**1916**). (UPSC 1998)
 
-## 3. Champaran Satyagraha
+## 3. Champaran Satyagraha (1917)
 
 Gandhiji's first Satyagraha in India was for the indigo-cultivating peasants in Champaran, Bihar.
 
@@ -86,7 +86,7 @@ Gandhiji's first Satyagraha in India was for the indigo-cultivating peasants in 
 > - **Sardar Vallabhbhai Patel** (associated with Kheda), **Jayaprakash Narayan**, and **Ram Manohar Lohia** were not associated with the Champaran Satyagraha. Rajendra Prasad, Kripalani, Brajkishore Prasad, and Anugrah Narayan (Sinha/Singh) were associated. An option claiming **N. G. Ranga** as an opponent of Champaran has also appeared in exams; he was not an associate. In some exams, it has also been asked that 'Gandhiji had no direct participation in the Vaikom Satyagraha'.
 > - Standard answer: Gandhiji earned the reputation of 'Mahatma' in **South Africa**. In some exams, it is also written that the name 'Mahatma' was added during the time of Champaran.
 
-## 4. Ahmedabad Mill Strike and Kheda Satyagraha
+## 4. Ahmedabad Mill Strike and Kheda Satyagraha (1918)
 
 After Champaran, in 1918, Gandhiji adopted Satyagraha in a labour and a farmer movement in Gujarat.
 

@@ -144,7 +144,7 @@ The extremist phase is identified by three names: Lala Lajpat Rai from Punjab, B
 > **💡 Trick: Map of Lal-Bal-Pal**
 > - **La-La-P** (Lala → Punjab), **Ba-Ba-M** (Bal → Maharashtra), **Pa-Pa-B** (Pal → Bengal). All three are extremist; Gokhale is moderate.
 
-## 8. Founding of the Muslim League
+## 8. Founding of the Muslim League (1906)
 
 In the same year as the Partition of Bengal, a separate political platform was formed for Muslims. This had an impact on the reforms of 1909 and subsequent politics.
 

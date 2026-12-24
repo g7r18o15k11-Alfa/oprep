@@ -376,7 +376,7 @@ Amidst deindustrialisation, modern factories also emerged from the mid-nineteent
 - **Cities:** By the end of the eighteenth century, **Calcutta, Bombay, and Madras** became presidency cities, while older towns like **Machilipatnam, Surat, and Srirangapatnam** underwent **de-urbanisation**. At the beginning of the twentieth century, only **11%** of people lived in cities; urbanisation remained slow after 1800. **Delhi** became the capital in 1912. The **Survey of India** was formed in **1878**.
 - The English word 'bungalow' originated from the word **'bangla'** (thatched hut of Bengal); the bungalows in Civil Lines were isolated strongholds of the ruling class.
 
-## 20. Famines and famine policy
+## 20. Famines: causes, commissions and Bengal 1943
 
 Famines occurred repeatedly in the nineteenth century because export-oriented agriculture, market prices, and government neglect went hand in hand.
 

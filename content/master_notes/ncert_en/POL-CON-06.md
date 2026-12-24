@@ -170,7 +170,7 @@ Union Territories are those regions that did not get rights like states. The his
 > **Summary of numbers**
 > - In 2015, excluding Delhi, there were **6** Union Territories; until December 2026, excluding Delhi, there are **7** (total **8**).
 
-## 9. Jammu & Kashmir and Ladakh reorganisation
+## 9. Jammu & Kashmir and Ladakh: the 2019 reorganisation
 
 This is the most recent major change in Union Territories: a state was completely converted into two Union Territories.
 

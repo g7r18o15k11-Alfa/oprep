@@ -22,7 +22,7 @@ First, understand what defines an urban area and when urban bodies were introduc
 | Schedule | Schedule for Panchayat subjects | **Twelfth Schedule** (18 subjects) (NTPC 2026) |
 | Effective | **1993** | **1993** (1 June 1993) |
 
-## 2. Articles of Part IX-A
+## 2. Articles of Part IX-A (243P to 243ZG)
 
 Questions on article numbers are the most frequent. In the Hindi text, some articles are also written in letter-form.
 

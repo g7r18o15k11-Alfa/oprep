@@ -53,7 +53,7 @@ Create pairs of committee names, years, and recommendations; this is the most fr
 > **Singhvi Committee: Two different statements**
 > - In some exams, the L. M. Singhvi Committee (1986) is called the committee for the revival of Panchayats, and in others, it is called the committee that recommended giving constitutional status to Panchayats; both statements refer to the same committee. The Thungon Committee (1989) also recommended constitutional recognition.
 
-## 4. 73rd Constitutional Amendment Act
+## 4. 73rd Constitutional Amendment Act (1992)
 
 This is the core of the topic. The most questions are asked on the date, part, schedule, and 'who added what'.
 

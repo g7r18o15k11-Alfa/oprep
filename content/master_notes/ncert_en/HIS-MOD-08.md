@@ -26,7 +26,7 @@ The story behind tribal and peasant rebellions is the same: new rules on land, f
 | Forced cultivation of cash crops | Forced indigo cultivation and advance loans | Bengal Indigo Revolt (1859-60) |
 | Religious-social causes | Restrictions on pilgrimage, ban on military customs, landlord tyranny | Sannyasi Rebellion, Vellore (1806), Moplah (NTPC 2025, HPPSC 2010, UPPSC 1995) |
 
-## 2. Rajmahal hills: Paharias, Santhals and the Hul
+## 2. Rajmahal hills: Paharias, Santhals and the Hul (1855–56)
 
 The Santhal Hool is the most frequently asked rebellion on this topic; to understand it, one must first know the story of the Rajmahal Hills.
 
@@ -137,7 +137,7 @@ The Santhal Hool is the most frequently asked rebellion on this topic; to unders
 > **📌 Questions on Sannyasi-Fakir Rebellion**
 > - **Where**: Bengal · **When**: 1763-80 · **Causes**: Taxation, famine, pilgrimage restrictions · **Leaders**: Bhawani Pathak, Devi Chaudhurani, Majnu Shah · **Literature**: Anandamath (Bankim Chandra).
 
-## 6. The Indigo Revolt
+## 6. The Indigo Revolt (Bengal, 1859–60)
 
 - **Background:** Planters forced laborers to practice **nij cultivation** on their own land and also grew indigo on ryots' land through contracts; they hesitated to increase the area of nij cultivation until the end of the nineteenth century. They lured with advance loans, but the price of indigo was very low and the cycle of debt never ended.
 - Indigo's **roots were deep** and it absorbed the soil's strength; after harvesting, **paddy** could not be sown in the same field, whereas planters demanded the best fields.

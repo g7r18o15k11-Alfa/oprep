@@ -67,7 +67,7 @@ As the grip of the Delhi Sultanate loosened, Vijayanagara and the Bahmani kingdo
 > **⚠ Krishnadeva Raya and Abdur Razzak**
 > - Abdur Razzak (Persian ambassador) came during the time of **Devaraya II**, not Krishnadeva Raya. During Krishnadeva Raya's time, the Portuguese **Paes** came, and **Nuniz** came during the time of Achyuta Raya.
 
-## 5. Talikota and decline
+## 5. Talikota (1565) and decline
 
 - Under the command of **Prime Minister Ramaraya**, the Vijayanagara army fought a battle in **1565** at **Rakshasa-Tangadi** (also known as Talikota), where the combined forces of **Bijapur, Ahmadnagar, and Golconda** defeated it; Ramaraya was killed. The date of the battle is given as **January 23, 1565**. (CHSL 2016, NDA 2015, UPPSC 2014 +3)
 - The victors plundered the city; within a few years, it was deserted. This dealt a fatal blow to the empire. (CHSL 2016, NDA 2015)
