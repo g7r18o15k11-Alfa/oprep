@@ -128,7 +128,7 @@ void main() {
         for (final k in ['study_go_ol', 'study_go_mcq']) {
           expect(t.widget<ActionStrip>(find.byKey(ValueKey(k))).enabled, isTrue, reason: '$exam: $k धुँधला');
         }
-        if (!hasNotes) expect(find.text(st.s.t('kcov_no_notes_subject')), findsOneWidget, reason: '$exam: कारण-पंक्ति');
+        if (!hasNotes) expect(find.text(st.s.t(alfaSoonKey(m, 0, pick: p))), findsOneWidget, reason: '$exam: कारण-पंक्ति');
         await _shot(t, 'study_${exam}_$tag');
         expect(t.takeException(), isNull, reason: 'overflow नहीं');
         await teardown(t);

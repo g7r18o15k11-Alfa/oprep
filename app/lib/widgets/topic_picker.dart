@@ -7,6 +7,7 @@ import '../core/app_state.dart';
 import '../engine/qfilter.dart';
 import '../engine/study_pick.dart';
 import '../content/feeds.dart';
+import '../content/label_en.dart';
 import '../screens/current_affairs.dart';
 import '../screens/launchers.dart';
 import '../screens/notes.dart';
@@ -500,7 +501,7 @@ void pickStudySubject(BuildContext context, {required Manifest m, required Finde
             key: const ValueKey('subj_row_ca'),
             title: s.t('ca_title'),
             icon: Icons.newspaper_rounded,
-            meta: s.f('ca_subject_meta', {'a': b.issue.label, 'n': b.cards.length}),
+            meta: s.f('ca_subject_meta', {'a': caIssueLabel(b.issue.label, st.lang), 'n': b.cards.length}),
             badge: caIssueIsNew(st, b) ? s.t('ca_new_issue') : null,
             selected: current == caSubjectId,
             onTap: () {
@@ -1137,12 +1138,12 @@ class CaFinder extends StatelessWidget {
           child: DropField(
             key: const ValueKey('finder_part'),
             label: '2. ${s.t('pk_ca_issue_l')}',
-            value: b.issue.label,
+            value: caIssueLabel(b.issue.label, st.lang),
             accent: C.ca,
             onTap: () => _sheet(context, s.t('pk_ca_issue_l'), (c) => [
                   _SheetRow(
                     key: const ValueKey('ca_issue_row'),
-                    title: 'PRAHAR · ${b.issue.label}',
+                    title: 'PRAHAR · ${caIssueLabel(b.issue.label, st.lang)}',
                     meta: s.f('ca_issue_meta', {'n': b.cards.length}),
                     badge: isNew ? s.t('ca_new_issue') : null,
                     selected: true,
@@ -1172,7 +1173,7 @@ class CaFinder extends StatelessWidget {
               for (final (t, k) in tags)
                 _SheetRow(
                   key: ValueKey('ca_tag_$t'),
-                  title: '$t ($k)',
+                  title: '${caTagLabel(t, st.lang)} ($k)',
                   selected: tag == t,
                   onTap: () {
                     Navigator.pop(c);
@@ -1184,7 +1185,7 @@ class CaFinder extends StatelessWidget {
       const SizedBox(height: 12),
       if (!compact) ...[
         // v0.3.7: पढ़ाई टैब — उसी डिब्बे में तीन सीधे बटन (चुना तरीक़ा भरा हुआ)
-        SubStrip(tag == null ? s.f('ca_card_title', {'a': b.issue.label}) : s.f('ca_card_title_tag', {'a': b.issue.label, 't': tag}), icon: Icons.newspaper_rounded),
+        SubStrip(tag == null ? s.f('ca_card_title', {'a': caIssueLabel(b.issue.label, st.lang)}) : s.f('ca_card_title_tag', {'a': caIssueLabel(b.issue.label, st.lang), 't': caTagLabel(tag, st.lang)}), icon: Icons.newspaper_rounded),
         const SizedBox(height: 10),
         Column(
           key: const ValueKey('ca_tabs'),
@@ -1220,7 +1221,7 @@ class CaFinder extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
             child: Row(children: [
-              Expanded(child: Text(tag == null ? s.f('ca_card_title', {'a': b.issue.label}) : s.f('ca_card_title_tag', {'a': b.issue.label, 't': tag}), style: ts(17, w: FontWeight.w800, h: 1.25))),
+              Expanded(child: Text(tag == null ? s.f('ca_card_title', {'a': caIssueLabel(b.issue.label, st.lang)}) : s.f('ca_card_title_tag', {'a': caIssueLabel(b.issue.label, st.lang), 't': caTagLabel(tag, st.lang)}), style: ts(17, w: FontWeight.w800, h: 1.25))),
               if (isNew) NewBadge(s.t('ca_new_issue')),
             ]),
           ),
@@ -1277,7 +1278,7 @@ class CaShortcutCard extends StatelessWidget {
               Flexible(child: Text(s.t('ca_short_t'), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, h: 1.2))),
               if (isNew) ...[const SizedBox(width: 6), NewBadge(s.t('ca_new_issue'))],
             ]),
-            Text(s.f('ca_subject_meta', {'a': b.issue.label, 'n': b.cards.length}), maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
+            Text(s.f('ca_subject_meta', {'a': caIssueLabel(b.issue.label, st.lang), 'n': b.cards.length}), maxLines: 2, overflow: TextOverflow.ellipsis, style: small),
           ]),
         ),
         const SizedBox(width: 6),

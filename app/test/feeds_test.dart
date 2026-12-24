@@ -182,10 +182,13 @@ void main() {
       expect(all.length, greaterThan(17000));
     });
 
-    test('enrich: only empty fields filled, never overwritten', () {
+    // वेब-आयात की कच्ची फ़ाइलें (/home/claude/web_import) उसी मशीन पर हैं जहाँ पैक बना था; न हों तो कच्चे-बनाम-पैक मिलान नहीं हो सकता
+    const enrichRaw = '/home/claude/web_import/work/enrich_patch.jsonl', dailyRaw = '/home/claude/web_import/data/questions/questions.jsonl';
+
+    test('enrich: only empty fields filled, never overwritten', skip: File(enrichRaw).existsSync() ? null : 'कच्ची फ़ाइल इस मशीन पर नहीं: $enrichRaw', () {
       // एक id की कई पंक्तियाँ: पहली पंक्ति का मान (build.py का नियम)
       final patchById = <String, Map<String, dynamic>>{};
-      for (final l in File('/home/claude/web_import/work/enrich_patch.jsonl').readAsLinesSync()) {
+      for (final l in File(enrichRaw).readAsLinesSync()) {
         final r = jsonDecode(l) as Map<String, dynamic>;
         final t = patchById.putIfAbsent('${r['exam']}|${r['id']}', () => {});
         r.forEach((k, v) => t.putIfAbsent(k, () => v));
@@ -226,9 +229,11 @@ void main() {
       expect(d.length, 152);
       expect(s.every((q) => (q['src'] as String).startsWith('https://www.alfaacademy.in/data/daily/')), true);
       expect(s.where((q) => q['c'] == 'bihar_gk-4').length, greaterThan(0));
-      final web = [for (final l in File('/home/claude/web_import/data/questions/questions.jsonl').readAsLinesSync()) jsonDecode(l) as Map<String, dynamic>];
-      final changeable = web.where((w) => w['changeable_fact'] == 'हाँ').map((w) => 'sipahi-web-${(w['id'] as String).toLowerCase()}').toSet();
-      expect(s.any((q) => changeable.contains(q['id'])), false);
+      if (File(dailyRaw).existsSync()) {
+        final web = [for (final l in File(dailyRaw).readAsLinesSync()) jsonDecode(l) as Map<String, dynamic>];
+        final changeable = web.where((w) => w['changeable_fact'] == 'हाँ').map((w) => 'sipahi-web-${(w['id'] as String).toLowerCase()}').toSet();
+        expect(s.any((q) => changeable.contains(q['id'])), false);
+      }
       expect(part('sipahi', 'bio').any((q) => q['id'] == 'sipahi-web-bpc-20250803-067' && q['ty'] == 'match'), true);
       expect(part('sipahi', 'chemistry').any((q) => q['id'] == 'sipahi-web-sub-rasayan-012' && q['t'] == 'chemistry-2-1'), true);
     });

@@ -3,14 +3,26 @@
 
 content/fixes/*.json:
   answers:       {id, o, a_old, a, why}   सही उत्तर बदलता है। पुरानी व्याख्या पुराने (ग़लत) उत्तर के
-                 पक्ष में थी, इसलिए x नई बनती है और xe ख़ाली होती है (अनुवाद दोबारा आएगा)।
+                 पक्ष में थी, इसलिए x नई बनती है (या दी हुई x) और xe ख़ाली होती है (अनुवाद दोबारा आएगा)।
   option_order:  {id, o, oe_old, oe, a}   अंग्रेज़ी विकल्प हिंदी के क्रम में लाता है, "a" वही रहता है।
+  text_*.json:   {id, field, i?, old, new}  टूटा पाठ (चिपकी संख्या, बिखरी भिन्न); पुराना पाठ हूबहू मिले तभी।
+  हर पाठ पर clean_text.py के नियम ("`500" → "₹500", टूटी मात्राएँ, स्रोत-पेपर की पहचान)।
+  essentials_why_en.json: Essential Kit की "क्यों ज़रूरी" पंक्ति का English।
+  explain_notes.json, clean_notes.py: व्याख्या से भीतरी टिप्पणी।  split_words.json: बीच से टूटे शब्द (सब पाठ)।
+  facts_*.json: {कटी या उलटी तथ्य-पंक्ति: सही पंक्ति या null}
+  notes_*.json: {topic, old, new}  स्टडी नोट की एक पंक्ति
   oneliner_tail: {id, cut}                वन-लाइनर के अंत में PDF से चिपका फ़ालतू टुकड़ा हटाता है।
 
 हर बदलाव से पहले विकल्प-पाठ मिलाया जाता है; न मिले तो बदलाव नहीं होता और गिनती में आता है।
 दोबारा चलाने पर 0 बदलाव। चलाना: python3 tools/content_pack/apply_fixes.py [--check]
 """
 import collections, glob, gzip, io, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qlayout  # noqa: E402
+import clean_text  # noqa: E402
+from clean_notes import notes, notes_en  # noqa: E402
+from clean_text import clean, clean_question  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 PACK = os.path.join(ROOT, 'app', 'assets', 'content')
@@ -29,6 +41,82 @@ def write(p, d):
         f.write(buf.getvalue())
 
 
+def tidy(i, v, field):
+    return notes(i, clean(v, field)) if field == 'x' else clean(v, field)
+
+
+def short(b, limit=161):
+    """प्रश्न के नीचे जगह कम है: पूरे वाक्य, जितने सीमा में आएँ (पहला वाक्य हमेशा पूरा)"""
+    if len(b) <= limit:
+        return b
+    ends = [m.end() for m in re.finditer(r'[।?](?=\s)(?!\s*→)', b) if b[:m.end()].count('(') == b[:m.end()].count(')')] or [len(b)]
+    return b[:max([e for e in ends if e <= limit] or ends[:1])]
+
+
+def fix_facts(o, facts):
+    """जुड़े तथ्य: बीच वाक्य में "…" पर कटी पंक्ति पूरी, उलटी तालिका-पंक्ति सीधी, null = पंक्ति हटे"""
+    f = o.get('f')
+    if not isinstance(f, list) or not f:
+        return 0
+    new, keep = [], []
+    for n, a in enumerate(f):
+        b = clean_text.join_split(a)
+        b = facts.get(b, b)
+        if b:
+            # "… → प्लांटी मद्य 2026", "(वन 2020)": किस पर्चे में आया, यह तथ्य का हिस्सा नहीं
+            b = re.sub(r'\s*\((?:मद्य|वन|अग्नि|होमगार्ड)\s*20\d\d\)|\s*★?\s*(?:मद्य|वन|अग्नि|होमगार्ड)\s*20\d\d$', '', b)
+        if b and 'o' in o:
+            b = short(b)
+        if b and b not in new and b != o.get('x'):
+            new.append(b)
+            keep.append((n, b == a))
+    if new == f:
+        return 0
+    fe = o.get('fe')
+    if isinstance(fe, list) and len(fe) == len(f) and all(same for _, same in keep):
+        o['fe'] = [fe[n] for n, _ in keep]
+    else:
+        o.pop('fe', None)  # हिंदी बदली: अनुवाद दोबारा आएगा
+    o['f'] = new
+    if not new:
+        del o['f']
+        o.pop('fe', None)
+    return 1
+
+
+def join_all(v):
+    """पूरे JSON में टूटे शब्द जोड़ता है"""
+    if isinstance(v, str):
+        return clean_text.join_split(v)
+    if isinstance(v, list):
+        return [join_all(a) for a in v]
+    if isinstance(v, dict):
+        return {k: join_all(a) for k, a in v.items()}
+    return v
+
+
+def opts(i, o, oe=None):
+    """विकल्प उसी तरह साफ़ करके, जैसे पैक में हुए; (o, oe)"""
+    d = {'id': i, 'o': list(o), 'oe': list(oe or [])}
+    clean_question(d)
+    return d['o'], d['oe']
+
+
+def layout(q):
+    """पाठ बदला तो सुमेलन का सूची-I/सूची-II लेआउट भी उसी पाठ से (वरना पन्ने पर पुराना टूटा पाठ दिखता)"""
+    n = 0
+    for tk, ok, out in (('q', 'o', 'ml'), ('qe', 'oe', 'mle')):
+        if not q.get(tk):
+            continue
+        status, res = qlayout.parse_match(q[tk], q.get(ok) or q.get('o') or q.get('oe'))
+        if status == 'ok' and q.get(out) != res:
+            q[out], n = res, n + 1
+        elif status != 'ok' and out in q:
+            del q[out]
+            n += 1
+    return n
+
+
 def new_x(o, a, why):
     opt = re.sub(r'\s+', ' ', o[a]).strip()
     s = f'({"abcde"[a]}) सही उत्तर: {opt}'
@@ -43,6 +131,16 @@ def main():
         ans.update({x['id']: x for x in d.get('answers', [])})
         tail.update({x['id']: x['cut'] for x in d.get('oneliner_tail', [])})
         order.update({x['id']: x for x in d.get('option_order', [])})
+    text = collections.defaultdict(list)
+    for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'fixes', 'text_*.json'))):
+        for x in json.load(open(f, encoding='utf-8')):
+            text[x['id']].append(x)
+    note_fix = collections.defaultdict(list)
+    for x in json.load(open(os.path.join(ROOT, 'content', 'fixes', 'notes_2026-12-25.json'), encoding='utf-8')):
+        note_fix[x['topic']].append(x)
+    facts = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'fixes', 'facts_*.json'))):
+        facts.update(json.load(open(f, encoding='utf-8')))
     c, seen, bad = collections.Counter(), set(), []
     files = glob.glob(os.path.join(PACK, '*', 'q', '**', '*.json.gz'), recursive=True)
     files += glob.glob(os.path.join(PACK, '*', 'mocks', '*.json.gz'))  # पेपरों में प्रश्नों की अपनी प्रति है
@@ -53,13 +151,35 @@ def main():
         rows = doc['questions'] if isinstance(doc, dict) else doc
         for q in rows:
             i = q['id']
+            n = clean_question(q)
+            c['साफ़ पाठ'] += n
+            for k, f in (('x', notes), ('xe', notes_en)):
+                v = f(i, q.get(k))
+                if v != q.get(k):
+                    q[k], n = v, n + 1
+                    c['भीतरी टिप्पणी'] += 1
+            if fix_facts(q, facts):
+                n += 1
+                c['तथ्य (प्रश्न)'] += 1
+            hit = hit or n > 0
+            for x in text.get(i, ()):
+                seen.add(i)
+                box, k = (q, x['field']) if 'i' not in x else (q.get(x['field']) or [], x['i'])
+                cur = (box.get(k) if isinstance(box, dict) else box[k] if k < len(box) else None)
+                if cur == tidy(i, x['new'], x['field']):
+                    continue
+                if (cur or '') != tidy(i, x['old'], x['field']):
+                    bad.append(f"{i}.{x['field']}")
+                    continue
+                box[k], hit = tidy(i, x['new'], x['field']), True
+                c['पाठ'] += 1
             if i in ans:
                 x = ans[i]
                 seen.add(i)
-                if x['o'] not in (q.get('o'), q.get('oe')) or q['a'] not in (x['a_old'], x['a']):
+                if opts(i, x['o'])[0] not in (q.get('o'), q.get('oe')) or q['a'] not in (x['a_old'], x['a']):
                     bad.append(i)
                     continue
-                want = new_x(x['o'], x['a'], x['why'])
+                want = tidy(i, x.get('x') or new_x(q.get('o') or x['o'], x['a'], x['why']), 'x')
                 if q['a'] != x['a'] or q.get('x') != want:
                     q['a'], q['x'], hit = x['a'], want, True
                     if q.get('xe'):
@@ -68,27 +188,59 @@ def main():
             if i in order:
                 x = order[i]
                 seen.add(i)
-                if q.get('oe') == x['oe']:
+                o, oe = opts(i, x['o'], x['oe'])
+                if q.get('oe') == oe:
                     continue
-                if q.get('o') != x['o'] or q.get('oe') != x['oe_old'] or q['a'] != x['a']:
+                if q.get('o') != o or sorted(q.get('oe') or []) != sorted(opts(i, o, x['oe_old'])[1]) or q['a'] != x['a']:
                     bad.append(i)
                     continue
-                q['oe'], hit = x['oe'], True
+                q['oe'], hit = oe, True
                 c['विकल्प-क्रम'] += 1
+        for q in rows:
+            n = layout(q) if q.get('qt') == 'match' else 0
+            c['सुमेलन-लेआउट'] += n
+            hit = hit or n > 0
         if hit:
             c['फ़ाइलें'] += 1
             if not check:
                 write(p, doc)
-    for p in sorted(glob.glob(os.path.join(PACK, '*', 'ol', '*.json.gz'))) if tail else []:
-        rows, hit = read(p), False
+    for p in sorted(glob.glob(os.path.join(PACK, '*', 'ol', '*.json.gz'))):
+        old = read(p)
+        rows, hit = join_all(old), False
+        hit = rows != old
         for o in rows:
             cut = tail.get(o['id'])
             if cut and o['x'].endswith(cut):
                 o['x'], hit = o['x'][:-len(cut)].rstrip(), True
                 c['वन-लाइनर'] += 1
+            if fix_facts(o, facts):
+                hit = True
+                c['तथ्य (वन-लाइनर)'] += 1
+        if hit:
+            c['वन-लाइनर फ़ाइलें'] += 1
+            if not check:
+                write(p, rows)
+    for p in sorted(glob.glob(os.path.join(PACK, '*', 'notes', '*.json.gz'))):
+        old = read(p)
+        new = join_all(old)
+        for x in note_fix.get(os.path.basename(p)[:-len('.json.gz')], ()):
+            new['md'] = new['md'].replace(clean_text.join_split(x['old']), x['new']) if x['new'] not in new['md'] else new['md']
+        if new != old:
+            c['नोट्स'] += 1
+            if not check:
+                write(p, new)
+    # Essential Kit की "क्यों ज़रूरी" पंक्ति: English, और जहाँ हिंदी में भीतर की टिप्पणी रह गई थी वहाँ साफ़ हिंदी
+    why = {x['why']: x for x in json.load(open(os.path.join(ROOT, 'content', 'fixes', 'essentials_why_en.json'), encoding='utf-8'))}
+    for p in sorted(glob.glob(os.path.join(PACK, '*', 'essentials.json.gz'))):
+        doc, hit = read(p), False
+        for d in doc['decks']:
+            x = why.get(d.get('why'))
+            if x and (d.get('why_en') != x['en'] or 'hi' in x):
+                d['why'], d['why_en'], hit = x.get('hi', d['why']), x['en'], True
+                c['किट-पंक्ति'] += 1
         if hit and not check:
-            write(p, rows)
-    print('बदलाव:', dict(c) or 0, '| नहीं मिले:', len((set(ans) | set(order)) - seen), '| मेल नहीं:', len(bad), bad[:8])
+            write(p, doc)
+    print('बदलाव:', dict(+c) or 0, '| नहीं मिले:', len((set(ans) | set(order) | set(text)) - seen), '| मेल नहीं:', len(bad), bad[:8])
     return 1 if bad else 0
 
 

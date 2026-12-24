@@ -121,7 +121,8 @@ void main() {
     await t.pumpWidget(app(st, const PapersScreen(exam: 'agniveer')));
     await pumpN(t, 6);
     expect(find.byKey(const ValueKey('mt_mock_row')), findsNothing); // जनरेटर-पंक्ति नहीं (पैटर्न नहीं)
-    expect(find.text(st.s.t('prahar_mocks')).evaluate().length + find.text(st.s.t('mt_soon')).evaluate().length, 1);
+    // PRAHAR मॉक न हों तो "जल्द आ रहे हैं" या (सूची ही ख़ाली हो तो) "इस परीक्षा के पेपर अभी नहीं"; ख़ाली पन्ना कभी नहीं
+    expect([for (final k in ['prahar_mocks', 'mt_soon', 'pz_papers_empty']) find.text(st.s.t(k)).evaluate().length].reduce((a, b) => a + b), 1);
     expect(find.textContaining('मॉक टेस्ट'), findsNothing);
     expect(pgSeriesFor('agniveer'), isNull);
     await teardown(t);

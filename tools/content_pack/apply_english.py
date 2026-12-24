@@ -13,6 +13,9 @@ python3 -I tools/content_pack/apply_english.py [--check]
 """
 import collections, glob, gzip, hashlib, io, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qlayout  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 PACK = os.path.join(ROOT, 'app', 'assets', 'content')
 SRC = os.path.join(ROOT, 'content', 'ol_en')
@@ -51,6 +54,17 @@ def nums(s):
 
 def empty(v):
     return not v or (isinstance(v, list) and not any(norm(a) for a in v))
+
+
+def layout(q):
+    """नया भरा पाठ सुमेलन का हो तो सूची-I/सूची-II का लेआउट भी (build.py के add_match_layout जैसा)"""
+    n = 0
+    for tk, ok, out in (('q', 'o', 'ml'), ('qe', 'oe', 'mle')) if q.get('qt') == 'match' else ():
+        if q.get(tk) and not q.get(out):
+            status, res = qlayout.parse_match(q[tk], q.get(ok) or q.get('o') or q.get('oe'))
+            if status == 'ok':
+                q[out], n = res, n + 1
+    return n
 
 
 def fill_facts(q, facts, c):
@@ -101,7 +115,7 @@ def fill(q, r, facts, c, skip):
         elif ok('x', en['x']):
             q['xe'], n = en['x'].strip(), n + 1
             c['व्याख्या'] += 1
-    return n + fill_facts(q, facts, c)
+    return n + fill_facts(q, facts, c) + (layout(q) if n else 0)
 
 
 def main():

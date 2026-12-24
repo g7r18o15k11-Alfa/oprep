@@ -57,6 +57,50 @@ String paperTagEn(String tag) => _swap(tag, const [
       ('दरोगा', 'SI'),
     ]);
 
+/// PRAHAR अंक: "अंक 11 · 16–22 नवंबर 2026" → "Issue 11 · 16–22 November 2026"
+String caIssueLabel(String label, String lang) => lang != 'en' ? label : _swap(label, const [
+      ('अंक', 'Issue'),
+      ('जनवरी', 'January'),
+      ('फ़रवरी', 'February'),
+      ('फरवरी', 'February'),
+      ('मार्च', 'March'),
+      ('अप्रैल', 'April'),
+      ('मई', 'May'),
+      ('जून', 'June'),
+      ('जुलाई', 'July'),
+      ('अगस्त', 'August'),
+      ('सितंबर', 'September'),
+      ('सितम्बर', 'September'),
+      ('अक्टूबर', 'October'),
+      ('अक्तूबर', 'October'),
+      ('नवंबर', 'November'),
+      ('नवम्बर', 'November'),
+      ('दिसंबर', 'December'),
+      ('दिसम्बर', 'December'),
+    ]);
+
+/// करंट अफ़ेयर्स का विषय: "बिहार" → "Bihar"
+String caTagLabel(String tag, String lang) => lang != 'en' ? tag : _swap(tag, const [
+      ('अंतरराष्ट्रीय', 'International'),
+      ('अंतर्राष्ट्रीय', 'International'),
+      ('राष्ट्रीय', 'National'),
+      ('अर्थव्यवस्था', 'Economy'),
+      ('विज्ञान', 'Science'),
+      ('तकनीक', 'Technology'),
+      ('बिहार', 'Bihar'),
+      ('खेल', 'Sports'),
+      ('पुरस्कार', 'Awards'),
+      ('रक्षा', 'Defence'),
+      ('पर्यावरण', 'Environment'),
+      ('योजनाएँ', 'Schemes'),
+      ('योजना', 'Schemes'),
+      ('राज्य', 'States'),
+      ('अन्य', 'others'),
+      ('एवं', 'and'),
+      ('और', 'and'),
+      ('व', 'and'),
+    ]);
+
 /// नौकरी की योग्यता: "10वीं / 12वीं / ITI / डिप्लोमा" → "10th / 12th / ITI / Diploma"
 String jobQualEn(String qual) => _swap(qual, const [
       ('पद के अनुसार (12वीं से स्नातकोत्तर और शिक्षक पात्रता)', 'as per post (12th to postgraduate, with teacher eligibility)'),

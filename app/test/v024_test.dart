@@ -177,7 +177,7 @@ void main() {
   });
 
   group('बने pack में जुड़े तथ्य (build.py की सीमाएँ)', () {
-    test('हर प्रश्न: ≤5 तथ्य, ≤161 अक्षर, "?" नहीं, परीक्षा-वर्ष शोर नहीं; गणित/भाषा/तर्क में नहीं', () {
+    test('हर प्रश्न: ≤5 तथ्य, ≤161 अक्षर या एक पूरा वाक्य, "?" नहीं, परीक्षा-वर्ष शोर नहीं; गणित/भाषा/तर्क में नहीं', () {
       var withFacts = 0;
       for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd']) {
         final dir = Directory('assets/content/$exam/q');
@@ -191,7 +191,9 @@ void main() {
             expect(fs.length, lessThanOrEqualTo(5));
             expect({'maths', 'hindi', 'english', 'reasoning'}.contains(j['s']), isFalse, reason: j['id'] as String);
             for (final x in fs) {
-              expect(x.length, lessThanOrEqualTo(161), reason: x);
+              // 161 तक, या एक ही पूरा वाक्य (बीच वाक्य में "…" पर कटी पंक्ति नहीं)
+              expect(x.length <= 161 || (x.length <= 301 && !RegExp(r'[।?]\s(?!→)').hasMatch(x.replaceAll(RegExp(r'\([^()]*\)'), ''))), isTrue, reason: x);
+              expect(x.endsWith('…'), isFalse, reason: x);
               expect(x.contains('प्रश्न के समय'), isFalse, reason: x);
               expect(RegExp(r'\((वन|मद्य|अग्नि)\s*20\d\d\)').hasMatch(x), isFalse, reason: x);
             }

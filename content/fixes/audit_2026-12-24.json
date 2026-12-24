@@ -1086,7 +1086,7 @@
 "सेवा क्षेत्र विकास-उन्मुख समृद्धि",
 "कृषिगत विकास-उन्मुख समृद्धि",
 "औद्योगिक विकास-उन्मुख समृद्धि",
-"ये सभी। 247"
+"ये सभी।"
 ],
 "a_old": 1,
 "a": 3,
@@ -1144,7 +1144,7 @@
 "id": "daroga-q-003140",
 "o": [
 "वस्तु एवं सेवा का आयात > वस्तु एवं सेवा का आयात",
-"वस्त एवं सेवा का निर्यात > वस्तु एवं सेवा का आयात",
+"वस्तु एवं सेवा का निर्यात > वस्तु एवं सेवा का आयात",
 "वस्तु का निर्यात > वस्तु का आयात",
 "वस्तु का निर्यात < वस्तु का आयात"
 ],
@@ -2050,7 +2050,8 @@
 ],
 "a_old": 1,
 "a": 3,
-"why": "शर्त से ∠P = 40° है और ∠R, ∠Q से छोटा है; बड़ी भुजा बड़े कोण के सामने होती है, इसलिए QR < PQ < PR"
+"why": "शर्त से ∠P = 40° है और ∠R, ∠Q से छोटा है; बड़ी भुजा बड़े कोण के सामने होती है, इसलिए QR < PQ < PR",
+"x": "(d) सही उत्तर: QR < PQ < PR (आयोग की कुंजी)। बाहरी कोणों का योग 220° है, इसलिए ∠Q + ∠R = 140° और ∠P = 40°। ∠PRT > ∠RQS से ∠R < ∠Q, यानी PQ < PR। QR सबसे छोटी तब होती है जब ∠R भी 40° से बड़ा हो, यानी ∠RQS > 80°; प्रश्न में छपी शर्त \"> 50°\" अकेले से यह तय नहीं होता।"
 },
 {
 "id": "ntpc-q-013062",
@@ -2158,7 +2159,8 @@
 ],
 "a_old": 1,
 "a": 3,
-"why": "पेरिस ओलंपिक में दो पदक मनु भाकर ने जीते"
+"why": "पेरिस ओलंपिक में दो पदक मनु भाकर ने जीते",
+"x": "(d) सही उत्तर: मनु भाकर। उन्होंने पेरिस ओलंपिक में निशानेबाज़ी के दो कांस्य पदक जीते और जनवरी 2025 में खेल रत्न पाया। ध्यान दें: पेरिस ओलंपिक 2024 में हुए थे; प्रश्न में \"2025\" छपा है।"
 },
 {
 "id": "ntpc-q-015124",
@@ -2855,6 +2857,96 @@
 "a_old": 0,
 "a": 1,
 "why": "अधिनियम 2005 में बना पर 2 फरवरी 2006 से लागू हुआ"
+},
+{
+"id": "sipahi-q-004137",
+"o": [
+"अंडाणु",
+"शुक्राणु",
+"रक्त कोशिका",
+"तंत्रिका कोशिका"
+],
+"a_old": 3,
+"a": 1,
+"why": "एक्रोसोम शुक्राणु के सिर पर होता है"
+},
+{
+"id": "daroga-q-000489",
+"o": [
+"अल्कोहल",
+"सेल्युलोज",
+"ऑयल",
+"घास"
+],
+"a_old": 3,
+"a": 2,
+"why": "तेल/वसा",
+"x": "(c) सही उत्तर: ऑयल। बायोडीज़ल वनस्पति तेल या जंतु वसा से, अल्कोहल के साथ अभिक्रिया (ट्रांस-एस्टरीकरण) कराकर बनता है।"
+},
+{
+"id": "daroga-q-000269",
+"o": [
+"निग्रॉइड",
+"रेड इंडियन",
+"मॉगोलॉइड",
+"आस्ट्रलॉइड"
+],
+"a_old": 3,
+"a": 0,
+"why": "निग्रॉइड",
+"x": "(a) सही उत्तर: निग्रॉइड। अफ्रीका की मूल प्रजाति निग्रॉइड है; ऑस्ट्रलॉइड ऑस्ट्रेलिया के मूल निवासी हैं।"
+},
+{
+"id": "daroga-q-000108",
+"o": [
+"न्यूक्लीयस में",
+"परमाणु में",
+"अणु में",
+"क्रिस्टल में"
+],
+"a_old": 3,
+"a": 0,
+"why": "नाभिक",
+"x": "(a) सही उत्तर: न्यूक्लीयस में। परमाणु का लगभग पूरा द्रव्यमान बहुत छोटे नाभिक में होता है, इसलिए उसका घनत्व सबसे अधिक है (लगभग 10¹⁷ kg/m³)।"
+},
+{
+"id": "daroga-q-000131",
+"o": [
+"अणुओं का माध्य वेग",
+"अणुओं का वर्ग-माध्य मूल वेग",
+"गैस का दाब",
+"अणुओं का सर्वाधिक प्रसंभाव्य वेग"
+],
+"a_old": 3,
+"a": 0,
+"why": "सदिश",
+"x": "(a) सही उत्तर: अणुओं का माध्य वेग। वेग सदिश है और अणु हर दिशा में चलते हैं, इसलिए उनका माध्य वेग हर ताप पर शून्य रहता है। वर्ग-माध्य-मूल वेग, सर्वाधिक प्रसंभाव्य वेग और दाब ताप के साथ बढ़ते हैं।"
+},
+{
+"id": "daroga-q-004682",
+"o": [
+"बेलारूस",
+"ईरान",
+"तुर्की",
+"सऊदी अरब"
+],
+"a_old": 1,
+"a": 0,
+"why": "बेलारूस 2024",
+"x": "(a) सही उत्तर: बेलारूस। बेलारूस जुलाई 2024 में SCO का 10वाँ पूर्ण सदस्य बना; ईरान 2023 में जुड़ा था।"
+},
+{
+"id": "daroga-q-005093",
+"o": [
+"बिहार",
+"उत्तर प्रदेश",
+"मध्य प्रदेश",
+"राजस्थान"
+],
+"a_old": 0,
+"a": 1,
+"why": "संख्या में UP",
+"x": "(b) सही उत्तर: उत्तर प्रदेश। नीति आयोग के अनुसार ग़रीबी से बाहर आने वाले लोगों की संख्या उत्तर प्रदेश में सबसे अधिक रही, उसके बाद बिहार। प्रतिशत-अंक की कमी में बिहार आगे रहा।"
 }
 ],
 "option_order": [
@@ -4181,44 +4273,44 @@
 {
 "id": "sscgd-mx-mq-085577",
 "o": [
-"` 50 और ` 60",
-"` 40 और ` 150",
-"` 50 और ` 40",
-"` 60 और ` 150"
+"₹50 और ₹60",
+"₹40 और ₹50",
+"₹50 और ₹40",
+"₹60 और ₹50"
 ],
 "oe": [
-"` 50 and ` 60",
-"` 40 and ` 50",
-"` 50 and ` 40",
-"` 60 and ` 50"
+"₹50 and ₹60",
+"₹40 and ₹50",
+"₹50 and ₹40",
+"₹60 and ₹50"
 ],
 "oe_old": [
-"` 60 and ` 50",
-"` 50 and ` 40",
-"` 40 and ` 50",
-"` 50 and ` 60"
+"₹60 and ₹50",
+"₹50 and ₹40",
+"₹40 and ₹50",
+"₹50 and ₹60"
 ],
 "a": 2
 },
 {
 "id": "sscgd-mx-mq-086840",
 "o": [
-"` 940 का लाभ",
-"` 940 की हानि",
-"` 840 की हानि",
-"` 840 का लाभ"
+"₹940 का लाभ",
+"₹940 की हानि",
+"₹840 की हानि",
+"₹840 का लाभ"
 ],
 "oe": [
-"Profit ` 940",
-"Loss ` 940",
-"Loss ` 840",
-"Profit ` 840"
+"Profit ₹940",
+"Loss ₹940",
+"Loss ₹840",
+"Profit ₹840"
 ],
 "oe_old": [
-"Loss ` 940",
-"Profit ` 940",
-"Profit ` 840",
-"Loss ` 840"
+"Loss ₹940",
+"Profit ₹940",
+"Profit ₹840",
+"Loss ₹840"
 ],
 "a": 1
 },
@@ -4275,16 +4367,16 @@
 "87% कम"
 ],
 "oe": [
-"`13 more",
-"`13 less",
-"`87 more",
-"`87 less"
+"₹13 more",
+"₹13 less",
+"₹87 more",
+"₹87 less"
 ],
 "oe_old": [
-"`13 less",
-"`13 more",
-"`87 less",
-"`87 more"
+"₹13 less",
+"₹13 more",
+"₹87 less",
+"₹87 more"
 ],
 "a": 1
 },
@@ -7415,22 +7507,22 @@
 {
 "id": "sscgd-mx-mq-086861",
 "o": [
-"`1, 250",
-"`1, 350",
-"`1,200",
-"`1, 300"
+"₹1, 250",
+"₹1, 350",
+"₹1,200",
+"₹1, 300"
 ],
 "oe": [
-"`1,250",
-"`1,350",
-"`1,200",
-"`1,300"
+"₹1,250",
+"₹1,350",
+"₹1,200",
+"₹1,300"
 ],
 "oe_old": [
-"`1,300",
-"`1,350",
-"`1,200",
-"`1,250"
+"₹1,300",
+"₹1,350",
+"₹1,200",
+"₹1,250"
 ],
 "a": 1
 },
@@ -7440,12 +7532,12 @@
 "4.4% हानि",
 "4.4% लाभ",
 "8% लाभ",
-"8% लाभ"
+"8% हानि"
 ],
 "oe": [
-"Profit 4.4%",
 "Loss 4.4%",
-"8%",
+"Profit 4.4%",
+"Profit 8%",
 "Loss 8%"
 ],
 "oe_old": [
@@ -7556,13 +7648,13 @@
 "7 : 4",
 "4 : 7",
 "11 : 7",
-"9 : 11  3 1 1 9   7 1 1  4 2"
+"9 : 11"
 ],
 "oe_old": [
 "4 : 7",
 "7 : 4",
 "11 : 7",
-"9 : 11  3 1 1 9   7 1 1  4 2"
+"9 : 11"
 ],
 "a": 2
 },
@@ -8421,6 +8513,1392 @@
 "Only (i)",
 "Only (ii)",
 "Neither (i) nor (ii)"
+],
+"a": 3
+},
+{
+"id": "daroga-mq-048141",
+"o": [
+"पालकोंडा की पहाड़ियाँ",
+"महाबलेश्वर की पहाड़ियाँ",
+"अन्नामलाई की पहाड़ियाँ",
+"नीलगिरि की पहाड़ियाँ"
+],
+"oe_old": [
+"Anaimalai Hills",
+"Mahabaleshwar Hills",
+"Palkonda Hills",
+"Nilgiri Hills"
+],
+"oe": [
+"Palkonda Hills",
+"Mahabaleshwar Hills",
+"Anaimalai Hills",
+"Nilgiri Hills"
+],
+"a": 0
+},
+{
+"id": "ntpc-mx-mq-001903",
+"o": [
+"क्रॉस द्वीप",
+"एलिपेंफटा द्वीप",
+"खंडेरी द्वीप",
+"अंबु द्वीप"
+],
+"oe_old": [
+"Ambu Island",
+"Elephanta Island",
+"Cross Island",
+"Khanderi Island"
+],
+"oe": [
+"Cross Island",
+"Elephanta Island",
+"Khanderi Island",
+"Ambu Island"
+],
+"a": 1
+},
+{
+"id": "sscgd-mx-mq-048141",
+"o": [
+"पालकोंडा की पहाड़ियाँ",
+"महाबलेश्वर की पहाड़ियाँ",
+"अन्नामलाई की पहाड़ियाँ",
+"नीलगिरि की पहाड़ियाँ"
+],
+"oe_old": [
+"Anaimalai Hills",
+"Mahabaleshwar Hills",
+"Palkonda Hills",
+"Nilgiri Hills"
+],
+"oe": [
+"Palkonda Hills",
+"Mahabaleshwar Hills",
+"Anaimalai Hills",
+"Nilgiri Hills"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-004359",
+"o": [
+"मस्तिष्क मूंगा",
+"समुद्री एनीमोन",
+"लीवर फ्रलूक",
+"समुद्री कलम"
+],
+"oe_old": [
+"Brain coral",
+"Sea-pen",
+"Liver fluke",
+"Sea anemone"
+],
+"oe": [
+"Brain coral",
+"Sea anemone",
+"Liver fluke",
+"Sea-pen"
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-001903",
+"o": [
+"क्रॉस द्वीप",
+"एलिपेंफटा द्वीप",
+"खंडेरी द्वीप",
+"अंबु द्वीप"
+],
+"oe_old": [
+"Ambu Island",
+"Elephanta Island",
+"Cross Island",
+"Khanderi Island"
+],
+"oe": [
+"Cross Island",
+"Elephanta Island",
+"Khanderi Island",
+"Ambu Island"
+],
+"a": 1
+},
+{
+"id": "ntpc-mx-mq-028951",
+"o": [
+"राष्ट्रीय नमूना सर्वेक्षण संगठन",
+"नीती (NITI) आयोग",
+"राष्ट्रीय सामाजिक अधिकारिता संगठन",
+"भारतीय रजिस्ट्रार जनरल और जनगणना आयुक्त का कार्यालय"
+],
+"oe_old": [
+"Office of Registrar General and Census Commissioner of India",
+"NITI Aayog",
+"National Sample Survey Organisation",
+"National organisation for Social Empowerment"
+],
+"oe": [
+"National Sample Survey Organisation",
+"NITI Aayog",
+"National organisation for Social Empowerment",
+"Office of Registrar General and Census Commissioner of India"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-028951",
+"o": [
+"राष्ट्रीय नमूना सर्वेक्षण संगठन",
+"नीती (NITI) आयोग",
+"राष्ट्रीय सामाजिक अधिकारिता संगठन",
+"भारतीय रजिस्ट्रार जनरल और जनगणना आयुक्त का कार्यालय"
+],
+"oe_old": [
+"Office of Registrar General and Census Commissioner of India",
+"NITI Aayog",
+"National Sample Survey Organisation",
+"National organisation for Social Empowerment"
+],
+"oe": [
+"National Sample Survey Organisation",
+"NITI Aayog",
+"National organisation for Social Empowerment",
+"Office of Registrar General and Census Commissioner of India"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-079991",
+"o": [
+"तलाक का मामला",
+"हत्या",
+"चोरी",
+"दहेज के लिए उत्पीड़न"
+],
+"oe_old": [
+"Divorce case",
+"Theft",
+"Murder",
+"Harassment for dowry"
+],
+"oe": [
+"Divorce case",
+"Murder",
+"Theft",
+"Harassment for dowry"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-021269",
+"o": [
+"CaSO",
+"CaCO 4 2",
+"CaO",
+"CaCO"
+],
+"oe_old": [
+"CaSO",
+"CaO 2",
+"CaCO 4 3",
+"CaCO"
+],
+"oe": [
+"CaSO",
+"CaCO 4 3",
+"CaO 2",
+"CaCO"
+],
+"a": 3
+},
+{
+"id": "sscgd-mx-mq-016511",
+"o": [
+"विश्वास",
+"निष्ठा",
+"उदारता",
+"स्वतंत्रता"
+],
+"oe_old": [
+"loyalty",
+"generosity",
+"liberty",
+"trust"
+],
+"oe": [
+"trust",
+"loyalty",
+"generosity",
+"liberty"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-030149",
+"o": [
+"मक्का",
+"छोटे बाजरा",
+"गेहूं और चावल",
+"जौ और ज्वार"
+],
+"oe_old": [
+"maize",
+"wheat and rice",
+"small millets",
+"barley and jowar"
+],
+"oe": [
+"maize",
+"small millets",
+"wheat and rice",
+"barley and jowar"
+],
+"a": 2
+},
+{
+"id": "daroga-mq-028952",
+"o": [
+"जिनी गुणांक",
+"हेडकाउंट अनुपात",
+"सामाजिक-आर्थिक गुणांक",
+"आय-असमानता सूचकांक"
+],
+"oe_old": [
+"Income Disparity Index",
+"headcount ratio",
+"Socioeconomic Quotient",
+"Gini Coefficient"
+],
+"oe": [
+"Gini Coefficient",
+"headcount ratio",
+"Socioeconomic Quotient",
+"Income Disparity Index"
+],
+"a": 1
+},
+{
+"id": "ntpc-mx-mq-028952",
+"o": [
+"जिनी गुणांक",
+"हेडकाउंट अनुपात",
+"सामाजिक-आर्थिक गुणांक",
+"आय-असमानता सूचकांक"
+],
+"oe_old": [
+"Income Disparity Index",
+"headcount ratio",
+"Socioeconomic Quotient",
+"Gini Coefficient"
+],
+"oe": [
+"Gini Coefficient",
+"headcount ratio",
+"Socioeconomic Quotient",
+"Income Disparity Index"
+],
+"a": 1
+},
+{
+"id": "sscgd-mx-mq-028952",
+"o": [
+"जिनी गुणांक",
+"हेडकाउंट अनुपात",
+"सामाजिक-आर्थिक गुणांक",
+"आय-असमानता सूचकांक"
+],
+"oe_old": [
+"Income Disparity Index",
+"headcount ratio",
+"Socioeconomic Quotient",
+"Gini Coefficient"
+],
+"oe": [
+"Gini Coefficient",
+"headcount ratio",
+"Socioeconomic Quotient",
+"Income Disparity Index"
+],
+"a": 1
+},
+{
+"id": "daroga-mq-109577",
+"o": [
+"किशोर न्याय अधिनियम",
+"हिंदू उत्तराधिकार अधिनियम",
+"हिंदू दत्तक अधिनियम",
+"भारतीय अधिवक्ता अधिनियम"
+],
+"oe_old": [
+"Hindu adoption act",
+"Juvenile Justice Act",
+"Hindu succession act",
+"Indian Advocate's Act"
+],
+"oe": [
+"Juvenile Justice Act",
+"Hindu succession act",
+"Hindu adoption act",
+"Indian Advocate's Act"
+],
+"a": 0
+},
+{
+"id": "ntpc-mx-mq-109577",
+"o": [
+"किशोर न्याय अधिनियम",
+"हिंदू उत्तराधिकार अधिनियम",
+"हिंदू दत्तक अधिनियम",
+"भारतीय अधिवक्ता अधिनियम"
+],
+"oe_old": [
+"Hindu adoption act",
+"Juvenile Justice Act",
+"Hindu succession act",
+"Indian Advocate's Act"
+],
+"oe": [
+"Juvenile Justice Act",
+"Hindu succession act",
+"Hindu adoption act",
+"Indian Advocate's Act"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-109577",
+"o": [
+"किशोर न्याय अधिनियम",
+"हिंदू उत्तराधिकार अधिनियम",
+"हिंदू दत्तक अधिनियम",
+"भारतीय अधिवक्ता अधिनियम"
+],
+"oe_old": [
+"Hindu adoption act",
+"Juvenile Justice Act",
+"Hindu succession act",
+"Indian Advocate's Act"
+],
+"oe": [
+"Juvenile Justice Act",
+"Hindu succession act",
+"Hindu adoption act",
+"Indian Advocate's Act"
+],
+"a": 0
+},
+{
+"id": "daroga-mq-030405",
+"o": [
+"कृषि उपकरण",
+"फार्मेसी उत्पाद",
+"एयर कंडीशनर और एलईडी लाईटें",
+"आयत्ति वस्तुएं"
+],
+"oe_old": [
+"Air Conditioners and LED Lights",
+"Pharmacy products",
+"Agricultural equipment",
+"Imported items"
+],
+"oe": [
+"Agricultural equipment",
+"Pharmacy products",
+"Air Conditioners and LED Lights",
+"Imported items"
+],
+"a": 2
+},
+{
+"id": "ntpc-mx-mq-030405",
+"o": [
+"कृषि उपकरण",
+"फार्मेसी उत्पाद",
+"एयर कंडीशनर और एलईडी लाईटें",
+"आयत्ति वस्तुएं"
+],
+"oe_old": [
+"Air Conditioners and LED Lights",
+"Pharmacy products",
+"Agricultural equipment",
+"Imported items"
+],
+"oe": [
+"Agricultural equipment",
+"Pharmacy products",
+"Air Conditioners and LED Lights",
+"Imported items"
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-030405",
+"o": [
+"कृषि उपकरण",
+"फार्मेसी उत्पाद",
+"एयर कंडीशनर और एलईडी लाईटें",
+"आयत्ति वस्तुएं"
+],
+"oe_old": [
+"Air Conditioners and LED Lights",
+"Pharmacy products",
+"Agricultural equipment",
+"Imported items"
+],
+"oe": [
+"Agricultural equipment",
+"Pharmacy products",
+"Air Conditioners and LED Lights",
+"Imported items"
+],
+"a": 2
+},
+{
+"id": "daroga-mq-120438",
+"o": [
+"पुस्तकें",
+"हेलमेट",
+"गीत",
+"मेज."
+],
+"oe_old": [
+"Songs",
+"Helmets",
+"Tables",
+"Books"
+],
+"oe": [
+"Books",
+"Helmets",
+"Songs",
+"Tables"
+],
+"a": 0
+},
+{
+"id": "sipahi-mx-mq-120438",
+"o": [
+"पुस्तकें",
+"हेलमेट",
+"गीत",
+"मेज."
+],
+"oe_old": [
+"Songs",
+"Helmets",
+"Tables",
+"Books"
+],
+"oe": [
+"Books",
+"Helmets",
+"Songs",
+"Tables"
+],
+"a": 0
+},
+{
+"id": "ntpc-mx-mq-120438",
+"o": [
+"पुस्तकें",
+"हेलमेट",
+"गीत",
+"मेज."
+],
+"oe_old": [
+"Songs",
+"Helmets",
+"Tables",
+"Books"
+],
+"oe": [
+"Books",
+"Helmets",
+"Songs",
+"Tables"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-120438",
+"o": [
+"पुस्तकें",
+"हेलमेट",
+"गीत",
+"मेज."
+],
+"oe_old": [
+"Songs",
+"Helmets",
+"Tables",
+"Books"
+],
+"oe": [
+"Books",
+"Helmets",
+"Songs",
+"Tables"
+],
+"a": 0
+},
+{
+"id": "daroga-mq-108345",
+"o": [
+"संसद में गणपूर्ति (कोरम)",
+"मौलिक अधिकार",
+"राष्ट्रपति का निर्वाचन और उसकी प्रक्रिया",
+"सातवीं अनुसूची की कोई भी सूची"
+],
+"oe_old": [
+"Any subject in 7th schedule",
+"Fundamental right",
+"Provision related to quorum",
+"Term of office of president"
+],
+"oe": [
+"Provision related to quorum",
+"Fundamental right",
+"Term of office of president",
+"Any subject in 7th schedule"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-108345",
+"o": [
+"संसद में गणपूर्ति (कोरम)",
+"मौलिक अधिकार",
+"राष्ट्रपति का निर्वाचन और उसकी प्रक्रिया",
+"सातवीं अनुसूची की कोई भी सूची"
+],
+"oe_old": [
+"Any subject in 7th schedule",
+"Fundamental right",
+"Provision related to quorum",
+"Term of office of president"
+],
+"oe": [
+"Provision related to quorum",
+"Fundamental right",
+"Term of office of president",
+"Any subject in 7th schedule"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-049333",
+"o": [
+"यह अकार्बनिक पदार्थों से निर्मित होती है।",
+"यह खनिज से निर्मित होती है।",
+"यह खेदार पदार्थ की पतली परत होती है।",
+"यह पृथ्वी की सतह को ढकती है।"
+],
+"oe_old": [
+"It is a thin layer of grainy substance.",
+"It is made up of inorganic matter.",
+"It is made up of minerals.",
+"It covers the surface of the earth."
+],
+"oe": [
+"It is made up of inorganic matter.",
+"It is made up of minerals.",
+"It is a thin layer of grainy substance.",
+"It covers the surface of the earth."
+],
+"a": 0
+},
+{
+"id": "daroga-mq-045845",
+"o": [
+"जब नदी सरणी, मैदानी क्षेत्र की ढलान के साथ-साथ प्रवाहित होती है और इसकी सहायक नदियों के साथ एक वृक्ष की शाखाओं जैसी दिखाई देती है",
+"तब बनते हैं, जब धारा एक वेंफद्रीय शिखर या गुंबद जैसी संरचना से अलग-अलग दिशाओं में बहती है",
+"जब कोई नदी अपनी सहायक नदियों से लगभग समकोण पर मिलती है",
+"एक दृढ़ संयुक्त चटाðनी इलाके पर बनता है"
+],
+"oe_old": [
+"when streams flow in different directions from a central peak or dome like structure",
+"when a river is joined by its tributaries at approximately right angles",
+"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
+"on a strongly jointed rocky terrain"
+],
+"oe": [
+"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
+"when streams flow in different directions from a central peak or dome like structure",
+"when a river is joined by its tributaries at approximately right angles",
+"on a strongly jointed rocky terrain"
+],
+"a": 0
+},
+{
+"id": "ntpc-mx-mq-045845",
+"o": [
+"जब नदी सरणी, मैदानी क्षेत्र की ढलान के साथ-साथ प्रवाहित होती है और इसकी सहायक नदियों के साथ एक वृक्ष की शाखाओं जैसी दिखाई देती है",
+"तब बनते हैं, जब धारा एक वेंफद्रीय शिखर या गुंबद जैसी संरचना से अलग-अलग दिशाओं में बहती है",
+"जब कोई नदी अपनी सहायक नदियों से लगभग समकोण पर मिलती है",
+"एक दृढ़ संयुक्त चटाðनी इलाके पर बनता है"
+],
+"oe_old": [
+"when streams flow in different directions from a central peak or dome like structure",
+"when a river is joined by its tributaries at approximately right angles",
+"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
+"on a strongly jointed rocky terrain"
+],
+"oe": [
+"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
+"when streams flow in different directions from a central peak or dome like structure",
+"when a river is joined by its tributaries at approximately right angles",
+"on a strongly jointed rocky terrain"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-045845",
+"o": [
+"जब नदी सरणी, मैदानी क्षेत्र की ढलान के साथ-साथ प्रवाहित होती है और इसकी सहायक नदियों के साथ एक वृक्ष की शाखाओं जैसी दिखाई देती है",
+"तब बनते हैं, जब धारा एक वेंफद्रीय शिखर या गुंबद जैसी संरचना से अलग-अलग दिशाओं में बहती है",
+"जब कोई नदी अपनी सहायक नदियों से लगभग समकोण पर मिलती है",
+"एक दृढ़ संयुक्त चटाðनी इलाके पर बनता है"
+],
+"oe_old": [
+"when streams flow in different directions from a central peak or dome like structure",
+"when a river is joined by its tributaries at approximately right angles",
+"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
+"on a strongly jointed rocky terrain"
+],
+"oe": [
+"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
+"when streams flow in different directions from a central peak or dome like structure",
+"when a river is joined by its tributaries at approximately right angles",
+"on a strongly jointed rocky terrain"
+],
+"a": 0
+},
+{
+"id": "daroga-mq-070583",
+"o": [
+"सैनिकों को दिन समर्पित करके",
+"देश में छुट्टी के रूप में एक विशेष दिन घोषित करके",
+"प्रत्येक शासक को तैमूर और स्वयं का एक चित्र प्रदान करके",
+"घुड़दौड़ और निशानेबाजी जैसे विभिन्न कार्यक्रम आयोजित"
+],
+"oe_old": [
+"By declaring a particular day as a holiday in the country",
+"By dedicating the day to soldiers",
+"By each ruler getting a picture made of Timur and himself",
+"By holding events like horse racing and shooting"
+],
+"oe": [
+"By dedicating the day to soldiers",
+"By declaring a particular day as a holiday in the country",
+"By each ruler getting a picture made of Timur and himself",
+"By holding events like horse racing and shooting"
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-070583",
+"o": [
+"सैनिकों को दिन समर्पित करके",
+"देश में छुट्टी के रूप में एक विशेष दिन घोषित करके",
+"प्रत्येक शासक को तैमूर और स्वयं का एक चित्र प्रदान करके",
+"घुड़दौड़ और निशानेबाजी जैसे विभिन्न कार्यक्रम आयोजित"
+],
+"oe_old": [
+"By declaring a particular day as a holiday in the country",
+"By dedicating the day to soldiers",
+"By each ruler getting a picture made of Timur and himself",
+"By holding events like horse racing and shooting"
+],
+"oe": [
+"By dedicating the day to soldiers",
+"By declaring a particular day as a holiday in the country",
+"By each ruler getting a picture made of Timur and himself",
+"By holding events like horse racing and shooting"
+],
+"a": 2
+},
+{
+"id": "daroga-mq-124070",
+"o": [
+"RYZJC2",
+"RYZJC3",
+"RHAKO1",
+"RHAKO2"
+],
+"oe_old": [
+"RHAKO2",
+"RYZIC3",
+"RHAKO1",
+"RYZIC2"
+],
+"oe": [
+"RYZIC2",
+"RYZIC3",
+"RHAKO1",
+"RHAKO2"
+],
+"a": 0
+},
+{
+"id": "ntpc-mx-mq-124070",
+"o": [
+"RYZJC2",
+"RYZJC3",
+"RHAKO1",
+"RHAKO2"
+],
+"oe_old": [
+"RHAKO2",
+"RYZIC3",
+"RHAKO1",
+"RYZIC2"
+],
+"oe": [
+"RYZIC2",
+"RYZIC3",
+"RHAKO1",
+"RHAKO2"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-124070",
+"o": [
+"RYZJC2",
+"RYZJC3",
+"RHAKO1",
+"RHAKO2"
+],
+"oe_old": [
+"RHAKO2",
+"RYZIC3",
+"RHAKO1",
+"RYZIC2"
+],
+"oe": [
+"RYZIC2",
+"RYZIC3",
+"RHAKO1",
+"RHAKO2"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-026493",
+"o": [
+"सांविधिक चलनिधि अनुपात",
+"नकदी कर्ज अनुपात",
+"आरक्षित नकदी निधि अनुपात",
+"आस्ति देयता अनुपात"
+],
+"oe_old": [
+"Asset Liability Ratio",
+"Cash Debt Ratio",
+"Cash Reserve Ratio",
+"Statutory Liquidity Ratio"
+],
+"oe": [
+"Statutory Liquidity Ratio",
+"Cash Debt Ratio",
+"Cash Reserve Ratio",
+"Asset Liability Ratio"
+],
+"a": 0
+},
+{
+"id": "daroga-mq-115599",
+"o": [
+"जीवन और व्यक्तिगत स्वतंत्रता की सुरक्षा",
+"शिक्षा का अधिकार",
+"धार्मिक मामलों का प्रबंधन करने की स्वतंत्रता",
+"उपाधियों का उन्मूलन"
+],
+"oe_old": [
+"Freedom to manage religious affairs",
+"Right to education",
+"Protection of life and personal liberty",
+"Abolition of titles"
+],
+"oe": [
+"Protection of life and personal liberty",
+"Right to education",
+"Freedom to manage religious affairs",
+"Abolition of titles"
+],
+"a": 3
+},
+{
+"id": "sscgd-mx-mq-115599",
+"o": [
+"जीवन और व्यक्तिगत स्वतंत्रता की सुरक्षा",
+"शिक्षा का अधिकार",
+"धार्मिक मामलों का प्रबंधन करने की स्वतंत्रता",
+"उपाधियों का उन्मूलन"
+],
+"oe_old": [
+"Freedom to manage religious affairs",
+"Right to education",
+"Protection of life and personal liberty",
+"Abolition of titles"
+],
+"oe": [
+"Protection of life and personal liberty",
+"Right to education",
+"Freedom to manage religious affairs",
+"Abolition of titles"
+],
+"a": 3
+},
+{
+"id": "daroga-mq-000789",
+"o": [
+"फसल कटाई के त्यौहार",
+"मानसून महोत्सव",
+"शीतकालीन संक्रांति महोत्सव",
+"नए वर्ष के त्यौहार"
+],
+"oe_old": [
+"Winter Solstice Festival",
+"Monsoon Festival",
+"Harvest Festival",
+"New Year Festival"
+],
+"oe": [
+"Harvest Festival",
+"Monsoon Festival",
+"Winter Solstice Festival",
+"New Year Festival"
+],
+"a": 3
+},
+{
+"id": "sscgd-mx-mq-000789",
+"o": [
+"फसल कटाई के त्यौहार",
+"मानसून महोत्सव",
+"शीतकालीन संक्रांति महोत्सव",
+"नए वर्ष के त्यौहार"
+],
+"oe_old": [
+"Winter Solstice Festival",
+"Monsoon Festival",
+"Harvest Festival",
+"New Year Festival"
+],
+"oe": [
+"Harvest Festival",
+"Monsoon Festival",
+"Winter Solstice Festival",
+"New Year Festival"
+],
+"a": 3
+},
+{
+"id": "daroga-mq-068640",
+"o": [
+"ईश्वर के शागिर्द",
+"ईश्वर के अवतार",
+"ईश्वर के छाया",
+"ईश्वर के अनुयायी"
+],
+"oe_old": [
+"The Shadow of God",
+"The Follower of God",
+"The Incarnation of God",
+"The Disciple of God"
+],
+"oe": [
+"The Disciple of God",
+"The Incarnation of God",
+"The Shadow of God",
+"The Follower of God"
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-068640",
+"o": [
+"ईश्वर के शागिर्द",
+"ईश्वर के अवतार",
+"ईश्वर के छाया",
+"ईश्वर के अनुयायी"
+],
+"oe_old": [
+"The Shadow of God",
+"The Follower of God",
+"The Incarnation of God",
+"The Disciple of God"
+],
+"oe": [
+"The Disciple of God",
+"The Incarnation of God",
+"The Shadow of God",
+"The Follower of God"
+],
+"a": 2
+},
+{
+"id": "daroga-mq-070225",
+"o": [
+"औरंगजेब के उत्तराधिकारियों के अधीन, शाही प्रशासन की दक्षता जाती रही।",
+"औरंगजेब ने दक्कन में एक लंबा युद्व लड़कर अपने साम्राज्य के सैन्य और वित्तीय संसाधनों को खर्च कर दिया था।",
+"बाद में मुगलों ने अपने शक्तिशाली ‘मनसबदारों’ पर कड़ी नजर रखी।",
+"उत्तर और पश्चिम भारत के कई हिस्सों में किसान और"
+],
+"oe_old": [
+"Aurangzeb had depleted the military and financial resources of his empire by fighting a long war in the Deccan.",
+"Under the successors of Aurangzeb, the efficiency of the imperial administration broke down.",
+"The later Mughals kept a good check on their powerful ‘mansabdars’.",
+"The peasant and zamindari rebellions in many parts of North and West India added to the problems."
+],
+"oe": [
+"Under the successors of Aurangzeb, the efficiency of the imperial administration broke down.",
+"Aurangzeb had depleted the military and financial resources of his empire by fighting a long war in the Deccan.",
+"The later Mughals kept a good check on their powerful ‘mansabdars’.",
+"The peasant and zamindari rebellions in many parts of North and West India added to the problems."
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-070225",
+"o": [
+"औरंगजेब के उत्तराधिकारियों के अधीन, शाही प्रशासन की दक्षता जाती रही।",
+"औरंगजेब ने दक्कन में एक लंबा युद्व लड़कर अपने साम्राज्य के सैन्य और वित्तीय संसाधनों को खर्च कर दिया था।",
+"बाद में मुगलों ने अपने शक्तिशाली ‘मनसबदारों’ पर कड़ी नजर रखी।",
+"उत्तर और पश्चिम भारत के कई हिस्सों में किसान और"
+],
+"oe_old": [
+"Aurangzeb had depleted the military and financial resources of his empire by fighting a long war in the Deccan.",
+"Under the successors of Aurangzeb, the efficiency of the imperial administration broke down.",
+"The later Mughals kept a good check on their powerful ‘mansabdars’.",
+"The peasant and zamindari rebellions in many parts of North and West India added to the problems."
+],
+"oe": [
+"Under the successors of Aurangzeb, the efficiency of the imperial administration broke down.",
+"Aurangzeb had depleted the military and financial resources of his empire by fighting a long war in the Deccan.",
+"The later Mughals kept a good check on their powerful ‘mansabdars’.",
+"The peasant and zamindari rebellions in many parts of North and West India added to the problems."
+],
+"a": 2
+},
+{
+"id": "daroga-mq-107285",
+"o": [
+"स्पष्ट कांच से बनी एक खाली बोतल पारभासी वस्तु का एक उदाहरण है।",
+"एक फ्राइंग पैन एक अपारदर्शी वस्तु का एक उदाहरण है।",
+"सूर्य प्रकाशित वस्तु का उदाहरण है।",
+"एक लकड़ी का बक्सा एक चमकदार वस्तु का उदाहरण"
+],
+"oe_old": [
+"The sun is an example of an illuminated object.",
+"A frying pan is an example of an opaque object.",
+"A wooden box is an example of a luminous object.",
+"An empty bottle made of clear glass is an example of a translucent object."
+],
+"oe": [
+"An empty bottle made of clear glass is an example of a translucent object.",
+"A frying pan is an example of an opaque object.",
+"The sun is an example of an illuminated object.",
+"A wooden box is an example of a luminous object."
+],
+"a": 1
+},
+{
+"id": "sscgd-mx-mq-107285",
+"o": [
+"स्पष्ट कांच से बनी एक खाली बोतल पारभासी वस्तु का एक उदाहरण है।",
+"एक फ्राइंग पैन एक अपारदर्शी वस्तु का एक उदाहरण है।",
+"सूर्य प्रकाशित वस्तु का उदाहरण है।",
+"एक लकड़ी का बक्सा एक चमकदार वस्तु का उदाहरण"
+],
+"oe_old": [
+"The sun is an example of an illuminated object.",
+"A frying pan is an example of an opaque object.",
+"A wooden box is an example of a luminous object.",
+"An empty bottle made of clear glass is an example of a translucent object."
+],
+"oe": [
+"An empty bottle made of clear glass is an example of a translucent object.",
+"A frying pan is an example of an opaque object.",
+"The sun is an example of an illuminated object.",
+"A wooden box is an example of a luminous object."
+],
+"a": 1
+},
+{
+"id": "daroga-mq-014417",
+"o": [
+"वैश्विक विज्ञान, साझा स्वास्थ्य एवं नवप्रवर्तक समाधानों के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक स्थायित्व, साझा स्वास्थ्य एवं नवप्रवर्तक तकनीक के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक सुरक्षा, साक्ष नियति एवं नवप्रवर्तक विचारों के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक स्थिरता, साक्षा सुरक्षा एवं नवप्रवर्तक वृद्धि के"
+],
+"oe_old": [
+"BRICS Partnership for Global Sustainability, Shared Health and Innovative Technology",
+"BRICS Partnership for Global Security, Shared Destiny and Innovative Ideas",
+"BRICS Partnership for Global Stability, Shared Security and Innovative Growth",
+"BRICS Partnership for Global Science, Shared Health and Innovative Solutions"
+],
+"oe": [
+"BRICS Partnership for Global Science, Shared Health and Innovative Solutions",
+"BRICS Partnership for Global Sustainability, Shared Health and Innovative Technology",
+"BRICS Partnership for Global Security, Shared Destiny and Innovative Ideas",
+"BRICS Partnership for Global Stability, Shared Security and Innovative Growth"
+],
+"a": 3
+},
+{
+"id": "ntpc-mx-mq-014417",
+"o": [
+"वैश्विक विज्ञान, साझा स्वास्थ्य एवं नवप्रवर्तक समाधानों के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक स्थायित्व, साझा स्वास्थ्य एवं नवप्रवर्तक तकनीक के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक सुरक्षा, साक्ष नियति एवं नवप्रवर्तक विचारों के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक स्थिरता, साक्षा सुरक्षा एवं नवप्रवर्तक वृद्धि के"
+],
+"oe_old": [
+"BRICS Partnership for Global Sustainability, Shared Health and Innovative Technology",
+"BRICS Partnership for Global Security, Shared Destiny and Innovative Ideas",
+"BRICS Partnership for Global Stability, Shared Security and Innovative Growth",
+"BRICS Partnership for Global Science, Shared Health and Innovative Solutions"
+],
+"oe": [
+"BRICS Partnership for Global Science, Shared Health and Innovative Solutions",
+"BRICS Partnership for Global Sustainability, Shared Health and Innovative Technology",
+"BRICS Partnership for Global Security, Shared Destiny and Innovative Ideas",
+"BRICS Partnership for Global Stability, Shared Security and Innovative Growth"
+],
+"a": 3
+},
+{
+"id": "sscgd-mx-mq-014417",
+"o": [
+"वैश्विक विज्ञान, साझा स्वास्थ्य एवं नवप्रवर्तक समाधानों के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक स्थायित्व, साझा स्वास्थ्य एवं नवप्रवर्तक तकनीक के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक सुरक्षा, साक्ष नियति एवं नवप्रवर्तक विचारों के लिए ब्रिक्स (BRICS) की साझेदारी",
+"वैश्विक स्थिरता, साक्षा सुरक्षा एवं नवप्रवर्तक वृद्धि के"
+],
+"oe_old": [
+"BRICS Partnership for Global Sustainability, Shared Health and Innovative Technology",
+"BRICS Partnership for Global Security, Shared Destiny and Innovative Ideas",
+"BRICS Partnership for Global Stability, Shared Security and Innovative Growth",
+"BRICS Partnership for Global Science, Shared Health and Innovative Solutions"
+],
+"oe": [
+"BRICS Partnership for Global Science, Shared Health and Innovative Solutions",
+"BRICS Partnership for Global Sustainability, Shared Health and Innovative Technology",
+"BRICS Partnership for Global Security, Shared Destiny and Innovative Ideas",
+"BRICS Partnership for Global Stability, Shared Security and Innovative Growth"
+],
+"a": 3
+},
+{
+"id": "sscgd-mx-mq-027908",
+"o": [
+"केंद्रीय माल और सुरक्षित कर अधिनियम",
+"वस्तु एंव सेवा कर अधिनियम की लागत",
+"केंद्रीय उपहार और सेवा कर अधिनियम",
+"केंद्रीय वस्तु एवं सेवा कर अधिनियम"
+],
+"oe_old": [
+"The Central Goods and Services Tax Act",
+"The Central Gifts and Services Tax Act",
+"The Central Goods and Secured Tax Act",
+"The Cost of Goods and Services Tax Act"
+],
+"oe": [
+"The Central Goods and Secured Tax Act",
+"The Cost of Goods and Services Tax Act",
+"The Central Gifts and Services Tax Act",
+"The Central Goods and Services Tax Act"
+],
+"a": 3
+},
+{
+"id": "daroga-mq-014598",
+"o": [
+"भारत और बांग्लादेश के बीच राजनयिक संबंधों की स्थापना के 50 वर्ष",
+"शेख-मुजीबुर्रहमान की जन्म शतवार्षिकी",
+"भारत-बांग्लादेश भूमि सीमा समझौते (LBA) पर हस्ताक्षर के 10 वर्ष",
+"बांग्लादेश के स्वतंत्रता संग्राम के 50 वर्ष"
+],
+"oe_old": [
+"50 years of Bangladesh’s war of liberation.",
+"Birth centenary of Sheikh Mujibur Rahman.",
+"10 years of signing of the India-Bangladesh Land Boundary Agreement (LBA).",
+"50 years of the establishment of diplomatic ties between India and Bangladesh."
+],
+"oe": [
+"50 years of the establishment of diplomatic ties between India and Bangladesh.",
+"Birth centenary of Sheikh Mujibur Rahman.",
+"10 years of signing of the India-Bangladesh Land Boundary Agreement (LBA).",
+"50 years of Bangladesh’s war of liberation."
+],
+"a": 2
+},
+{
+"id": "ntpc-mx-mq-014598",
+"o": [
+"भारत और बांग्लादेश के बीच राजनयिक संबंधों की स्थापना के 50 वर्ष",
+"शेख-मुजीबुर्रहमान की जन्म शतवार्षिकी",
+"भारत-बांग्लादेश भूमि सीमा समझौते (LBA) पर हस्ताक्षर के 10 वर्ष",
+"बांग्लादेश के स्वतंत्रता संग्राम के 50 वर्ष"
+],
+"oe_old": [
+"50 years of Bangladesh’s war of liberation.",
+"Birth centenary of Sheikh Mujibur Rahman.",
+"10 years of signing of the India-Bangladesh Land Boundary Agreement (LBA).",
+"50 years of the establishment of diplomatic ties between India and Bangladesh."
+],
+"oe": [
+"50 years of the establishment of diplomatic ties between India and Bangladesh.",
+"Birth centenary of Sheikh Mujibur Rahman.",
+"10 years of signing of the India-Bangladesh Land Boundary Agreement (LBA).",
+"50 years of Bangladesh’s war of liberation."
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-014598",
+"o": [
+"भारत और बांग्लादेश के बीच राजनयिक संबंधों की स्थापना के 50 वर्ष",
+"शेख-मुजीबुर्रहमान की जन्म शतवार्षिकी",
+"भारत-बांग्लादेश भूमि सीमा समझौते (LBA) पर हस्ताक्षर के 10 वर्ष",
+"बांग्लादेश के स्वतंत्रता संग्राम के 50 वर्ष"
+],
+"oe_old": [
+"50 years of Bangladesh’s war of liberation.",
+"Birth centenary of Sheikh Mujibur Rahman.",
+"10 years of signing of the India-Bangladesh Land Boundary Agreement (LBA).",
+"50 years of the establishment of diplomatic ties between India and Bangladesh."
+],
+"oe": [
+"50 years of the establishment of diplomatic ties between India and Bangladesh.",
+"Birth centenary of Sheikh Mujibur Rahman.",
+"10 years of signing of the India-Bangladesh Land Boundary Agreement (LBA).",
+"50 years of Bangladesh’s war of liberation."
+],
+"a": 2
+},
+{
+"id": "daroga-mq-113645",
+"o": [
+"यह केवल उच्च न्यायालय के न्यायाधीशों को हटाने की प्रक्रिया निर्धारित करता है।",
+"न्यायाधीशों को हटाने के लिए बहुत लचीली प्रक्रिया निर्धारित करता है।",
+"न्यायाधीशों को हटाने के लिए बहुत कठिन प्रक्रिया निर्धारित करता है।",
+"न्यायाधीशों को हटाने के लिए कोई प्रक्रिया निर्धारित नहीं"
+],
+"oe_old": [
+"prescribes a procedure for removal of high court judges only.",
+"prescribes a very flexible procedure for removal of judges.",
+"does not prescribe a procedure for removal of judges.",
+"prescribes a very difficult procedure for removal of judges."
+],
+"oe": [
+"prescribes a procedure for removal of high court judges only.",
+"prescribes a very flexible procedure for removal of judges.",
+"prescribes a very difficult procedure for removal of judges.",
+"does not prescribe a procedure for removal of judges."
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-113645",
+"o": [
+"यह केवल उच्च न्यायालय के न्यायाधीशों को हटाने की प्रक्रिया निर्धारित करता है।",
+"न्यायाधीशों को हटाने के लिए बहुत लचीली प्रक्रिया निर्धारित करता है।",
+"न्यायाधीशों को हटाने के लिए बहुत कठिन प्रक्रिया निर्धारित करता है।",
+"न्यायाधीशों को हटाने के लिए कोई प्रक्रिया निर्धारित नहीं"
+],
+"oe_old": [
+"prescribes a procedure for removal of high court judges only.",
+"prescribes a very flexible procedure for removal of judges.",
+"does not prescribe a procedure for removal of judges.",
+"prescribes a very difficult procedure for removal of judges."
+],
+"oe": [
+"prescribes a procedure for removal of high court judges only.",
+"prescribes a very flexible procedure for removal of judges.",
+"prescribes a very difficult procedure for removal of judges.",
+"does not prescribe a procedure for removal of judges."
+],
+"a": 2
+},
+{
+"id": "daroga-mq-024888",
+"o": [
+"दस लाख रुपए से अधिक नहीं",
+"एक लाख रुपए से अधिक नहीं ाली-3) 2022-63",
+"पचास लाख रुपए से अधिक नहीं",
+"एक करोड़ रुपए से अधिक"
+],
+"oe_old": [
+"does not exceed one lakh rupees",
+"does not exceed fifty lakh rupees",
+"does not exceed ten lakh rupees",
+"exceeds one crore rupees"
+],
+"oe": [
+"does not exceed ten lakh rupees",
+"does not exceed one lakh rupees",
+"does not exceed fifty lakh rupees",
+"exceeds one crore rupees"
+],
+"a": 2
+},
+{
+"id": "sscgd-mx-mq-024888",
+"o": [
+"दस लाख रुपए से अधिक नहीं",
+"एक लाख रुपए से अधिक नहीं ाली-3) 2022-63",
+"पचास लाख रुपए से अधिक नहीं",
+"एक करोड़ रुपए से अधिक"
+],
+"oe_old": [
+"does not exceed one lakh rupees",
+"does not exceed fifty lakh rupees",
+"does not exceed ten lakh rupees",
+"exceeds one crore rupees"
+],
+"oe": [
+"does not exceed ten lakh rupees",
+"does not exceed one lakh rupees",
+"does not exceed fifty lakh rupees",
+"exceeds one crore rupees"
+],
+"a": 2
+},
+{
+"id": "daroga-mq-117869",
+"o": [
+"केवल राज्यसभा के सदस्यों",
+"संसद के दोनों सदनों के निर्वाचित सदस्यों और राज्य विधान सभाओं",
+"केवल राज्य विधानसभाओं के सदस्यों",
+"केवल संसद के दोनों सदनों के निर्वाचित सदस्यों"
+],
+"oe_old": [
+"Only the Members of State Legislative Assemblies",
+"the Elected Members of both Houses of Parliament and State Legislative Assemblies.",
+"Only the members' of Council of States",
+"Only the elected members of both Houses of Parliament"
+],
+"oe": [
+"Only the members' of Council of States",
+"the Elected Members of both Houses of Parliament and State Legislative Assemblies.",
+"Only the Members of State Legislative Assemblies",
+"Only the elected members of both Houses of Parliament"
+],
+"a": 1
+},
+{
+"id": "sscgd-mx-mq-117869",
+"o": [
+"केवल राज्यसभा के सदस्यों",
+"संसद के दोनों सदनों के निर्वाचित सदस्यों और राज्य विधान सभाओं",
+"केवल राज्य विधानसभाओं के सदस्यों",
+"केवल संसद के दोनों सदनों के निर्वाचित सदस्यों"
+],
+"oe_old": [
+"Only the Members of State Legislative Assemblies",
+"the Elected Members of both Houses of Parliament and State Legislative Assemblies.",
+"Only the members' of Council of States",
+"Only the elected members of both Houses of Parliament"
+],
+"oe": [
+"Only the members' of Council of States",
+"the Elected Members of both Houses of Parliament and State Legislative Assemblies.",
+"Only the Members of State Legislative Assemblies",
+"Only the elected members of both Houses of Parliament"
+],
+"a": 1
+},
+{
+"id": "daroga-mq-028359",
+"o": [
+"चौथी पंचवर्षीय योजना",
+"पाँचवी पंचवर्षीय योजना",
+"छठी पंचवर्षीय योजना",
+"सातवीं पंचवर्षीय योजना"
+],
+"oe_old": [
+"Fourth five year plan",
+"Sixth five year plan",
+"Fifth five year plan",
+"Seventh five year plan"
+],
+"oe": [
+"Fourth five year plan",
+"Fifth five year plan",
+"Sixth five year plan",
+"Seventh five year plan"
+],
+"a": 0
+},
+{
+"id": "sscgd-mx-mq-028359",
+"o": [
+"चौथी पंचवर्षीय योजना",
+"पाँचवी पंचवर्षीय योजना",
+"छठी पंचवर्षीय योजना",
+"सातवीं पंचवर्षीय योजना"
+],
+"oe_old": [
+"Fourth five year plan",
+"Sixth five year plan",
+"Fifth five year plan",
+"Seventh five year plan"
+],
+"oe": [
+"Fourth five year plan",
+"Fifth five year plan",
+"Sixth five year plan",
+"Seventh five year plan"
+],
+"a": 0
+},
+{
+"id": "daroga-mq-029945",
+"o": [
+"जैविक कृषि को बढ़ावा देना",
+"व्यापारिक फसलों की कृषि को बढ़ावा देना",
+"भूमि सुधार लागू करना",
+"विशिष्ट जिलों में कृषि उत्पादकता बढ़ाना"
+],
+"oe_old": [
+"Boosting the cultivation of cash crops",
+"Promoting organic farming",
+"Implementing land reforms",
+"Increasing agricultural productivity in specific districts"
+],
+"oe": [
+"Promoting organic farming",
+"Boosting the cultivation of cash crops",
+"Implementing land reforms",
+"Increasing agricultural productivity in specific districts"
+],
+"a": 3
+},
+{
+"id": "sscgd-mx-mq-029945",
+"o": [
+"जैविक कृषि को बढ़ावा देना",
+"व्यापारिक फसलों की कृषि को बढ़ावा देना",
+"भूमि सुधार लागू करना",
+"विशिष्ट जिलों में कृषि उत्पादकता बढ़ाना"
+],
+"oe_old": [
+"Boosting the cultivation of cash crops",
+"Promoting organic farming",
+"Implementing land reforms",
+"Increasing agricultural productivity in specific districts"
+],
+"oe": [
+"Promoting organic farming",
+"Boosting the cultivation of cash crops",
+"Implementing land reforms",
+"Increasing agricultural productivity in specific districts"
 ],
 "a": 3
 }

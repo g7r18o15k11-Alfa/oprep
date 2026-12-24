@@ -10,6 +10,9 @@ exam_coverage.py के बाद चलाएँ: python3 -I tools/content_pack
 """
 import collections, glob, gzip, io, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qlayout  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 PACK = os.path.join(ROOT, 'app', 'assets', 'content')
 PART = 600
@@ -32,6 +35,17 @@ def write(p, d):
 
 def nums(s):
     return sorted(''.join(re.findall(r'\d', str(s).translate(DIGITS))))
+
+
+def layout(q):
+    """नया भरा पाठ सुमेलन का हो तो सूची-I/सूची-II का लेआउट भी (build.py के add_match_layout जैसा)"""
+    n = 0
+    for tk, ok, out in (('q', 'o', 'ml'), ('qe', 'oe', 'mle')) if q.get('qt') == 'match' else ():
+        if q.get(tk) and not q.get(out):
+            status, res = qlayout.parse_match(q[tk], q.get(ok) or q.get('o') or q.get('oe'))
+            if status == 'ok':
+                q[out], n = res, n + 1
+    return n
 
 
 def fill(q, r, c):
@@ -112,6 +126,7 @@ def run(exam):
                 if not r:
                     continue
                 fill(q, r, c)
+                c['सुमेलन-लेआउट'] += layout(q)
                 if (r.get('needs_topic') or r.get('mt')) and not q.get('t'):
                     p = by_mt.get(r.get('mt')) or place.get((r.get('subject'), r.get('chapter'), r.get('topic'))) \
                         or place.get((None, r.get('chapter'), r.get('topic')))
@@ -142,11 +157,12 @@ def run(exam):
         for q in d['questions']:
             if q['id'] in rows:
                 fill(q, rows[q['id']], m)
-        if m['हिंदी'] or m['व्याख्या']:
+                m['लेआउट'] += layout(q)
+        if m['हिंदी'] or m['व्याख्या'] or m['लेआउट']:
             write(p, d)
             c['पेपर-फ़ाइलें'] += 1
             c['पेपर में हिंदी'] += m['हिंदी']
-    print(exam, dict(c))
+    print(exam, {k: v for k, v in c.items() if v})
 
 
 if __name__ == '__main__':

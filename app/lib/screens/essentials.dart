@@ -429,7 +429,7 @@ class DeckScreen extends StatelessWidget {
     final d = st.repo.essentialsIfLoaded(exam).deck(deckId)!;
     final p = st.ess.deckProgress(d.id);
     final pakka = d.cards.where((c) => st.ess.state(c.id)?.pakka == true).length;
-    final why = st.lang == 'en' && d.whyEn != null ? d.whyEn : d.why;
+    final why = st.lang == 'en' ? d.whyEn : d.why; // अंग्रेज़ी न हो तो English में हिंदी वाक्य नहीं
     // v0.5.1 (निदेशक: "सीखें / फ़्लैश कार्ड / तेज़ परीक्षा के हॉरिज़ॉन्टल कार्ड ओल्ड मॉडल में"): पतले (≈56dp) कटे-कोने वाले
     // कार्ड, बाएँ क्रम-अंक का रंगीन खाना, हर काम का अपना रंग, दाएँ तिरछा "▶"
     Widget step(int n, IconData icon, String key, Color color, VoidCallback onTap, int bit) {

@@ -621,7 +621,7 @@ class _FontMenu extends StatelessWidget {
               Icon(id == st.readFont ? Icons.check_rounded : null, size: 18, color: G.gold1),
               const SizedBox(width: 6),
               Expanded(
-                child: Text('${ReadFont.name(id, st.lang)} · अक्षर',
+                child: Text('${ReadFont.name(id, st.lang)} · ${st.lang == 'en' ? 'Aa Bb' : 'अक्षर'}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: id, fontSize: 16, color: Colors.white)),
               ),
             ]),

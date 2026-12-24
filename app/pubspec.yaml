@@ -88,6 +88,8 @@ flutter:
     - assets/content/
     - path: assets/content/agniveer/
       flavors: [oprep, direct]
+    - path: assets/content/agniveer/notes/
+      flavors: [oprep, direct]
     - path: assets/content/agniveer/ol/
       flavors: [oprep, direct]
     - path: assets/content/agniveer/q/art_culture/
@@ -157,6 +159,8 @@ flutter:
       flavors: [oprep, direct]
     - path: assets/content/ntpc/mocks/
       flavors: [oprep, direct]
+    - path: assets/content/ntpc/notes/
+      flavors: [oprep, direct]
     - path: assets/content/ntpc/ol/
       flavors: [oprep, direct]
     - path: assets/content/ntpc/q/general_awareness/
@@ -187,6 +191,8 @@ flutter:
     - path: assets/content/sscgd/
       flavors: [oprep, direct]
     - path: assets/content/sscgd/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/sscgd/notes/
       flavors: [oprep, direct]
     - path: assets/content/sscgd/ol/
       flavors: [oprep, direct]

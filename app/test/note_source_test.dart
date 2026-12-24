@@ -24,8 +24,10 @@ void main() {
       await _wait(t);
       expect(find.byKey(const ValueKey('note_src_alfa')), findsOneWidget);
       expect(find.byKey(const ValueKey('note_src_ncert')), findsOneWidget);
-      expect(find.text(st.s.t('ns_alfa')), findsWidgets);
-      expect(find.text(st.s.t('ns_ncert')), findsOneWidget);
+      // 24 दिसं: 320 पर वही पूरा लेबल दो पंक्तियों में ("ALFA / स्टडी नोट्स"), ताकि अक्षर पढ़े जाएँ
+      Finder label(String k) => find.byWidgetPredicate((w) => w is Text && w.data?.replaceAll('\n', ' ') == st.s.t(k));
+      expect(label('ns_alfa'), findsWidgets);
+      expect(label('ns_ncert'), findsOneWidget);
       expect(st.noteSource, 'alfa');
       final state = t.state<NotesScreenState>(find.byType(NotesScreen));
       expect(state.ncertRefs, isNotEmpty, reason: 'history-1-1 → HIS-ANC-03 का NCERT नोट');

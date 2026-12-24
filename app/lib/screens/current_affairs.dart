@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/feeds.dart';
+import '../content/label_en.dart';
 import '../content/models.dart';
 import '../engine/builder.dart';
 import '../widgets/common.dart';
@@ -114,8 +115,8 @@ class CaHeader extends StatelessWidget {
     final s = st.s;
     final i = bundle.issue;
     final live = bundle.live;
-    // समीक्षा 12 🟡: English UI में "PRAHAR अंक 11" नहीं, "PRAHAR Issue 11"
-    final label = st.lang == 'en' ? i.label.replaceAll('अंक', 'Issue') : i.label;
+    // समीक्षा 12 🟡: English UI में "PRAHAR अंक 11" नहीं, "PRAHAR Issue 11 · 16–22 November 2026"
+    final label = caIssueLabel(i.label, st.lang);
     final status = live ? s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}) : s.t('feed_offline');
     return Padding(
       key: const ValueKey('ca_header'),
@@ -260,7 +261,7 @@ class CaTagPicker extends StatelessWidget {
                     style: item(false),
                     items: [
                       DropdownMenuItem<String?>(value: null, child: Text(s.f('ca_all_subjects', {'n': bundle.cards.length}), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      for (final (t, n) in tags) DropdownMenuItem<String?>(value: t, child: Text('$t ($n)', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      for (final (t, n) in tags) DropdownMenuItem<String?>(value: t, child: Text('${caTagLabel(t, st.lang)} ($n)', maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ],
                     onChanged: st.setCaTag,
                   ),
@@ -307,7 +308,7 @@ class CaCardView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
                       decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: C.ca.withValues(alpha: .18)),
-                      child: Text(card.tag, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: C.ca, height: 1.25)),
+                      child: Text(caTagLabel(card.tag, AppScope.of(context).lang), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: C.ca, height: 1.25)),
                     ),
                   if (card.date != null) Text(card.date!, style: tiny),
                 ],
@@ -473,7 +474,7 @@ Future<void> startCaQuiz(BuildContext context, {int? n}) {
       qs.removeRange(n, qs.length);
     }
     // track: false — ये प्रश्न सामग्री-पैक में नहीं, इसलिए ग़लती-डायरी/महारत में नहीं; सिक्के और पढ़ाई-समय हाँ
-    return TestSpec(kind: 'ca_quiz', exam: st.exam, title: 'PRAHAR ${b.issue.label}', questions: qs, track: false);
+    return TestSpec(kind: 'ca_quiz', exam: st.exam, title: 'PRAHAR ${caIssueLabel(b.issue.label, st.lang)}', questions: qs, track: false);
   });
 }
 

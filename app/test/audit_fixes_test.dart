@@ -28,7 +28,7 @@ Iterable<(String, Map<String, dynamic>)> questions() sync* {
 void main() {
   final all = questions().toList();
 
-  test('जाँच के 238 उत्तर और 253 विकल्प-क्रम अभ्यास और पेपर दोनों में लगे हैं', () {
+  test('जाँच के सब उत्तर और विकल्प-क्रम अभ्यास और पेपर दोनों में लगे हैं', () {
     final fix = jsonDecode(File('../content/fixes/audit_2026-12-24.json').readAsStringSync()) as Map;
     final ans = {for (final x in fix['answers'] as List) x['id']: x};
     final ord = {for (final x in fix['option_order'] as List) x['id']: x};
@@ -46,6 +46,17 @@ void main() {
       }
     }
     expect(seen.length, ans.length + ord.length);
+  });
+
+  test('PDF का कचरा कहीं नहीं: टूटा ₹, छिपे ब्रैकेट-चिह्न, अलग पड़ी मात्रा, स्रोत-पेपर की पहचान', () {
+    final junk = RegExp(r'`\s*\d(?!.*@)|[\uE000-\uF8FF]|\u200B|\u094D\u094D|आॅ|([×÷√π])\1\1|(?:^|\s)ाली-\d|\d{4}-\d+ SSC क|Held on \d\d-|हल प्रश्न पत्र|जगह WORK|(?:^|[\s(])[\u093E-\u094D](?=\s|$|[\u0900-\u097F])');
+    for (final (_, q) in all) {
+      for (final k in ['p', 'q', 'qe', 'o', 'oe', 'x', 'xe']) {
+        for (final v in q[k] is List ? q[k] as List : [q[k]]) {
+          if (v is String) expect(junk.firstMatch(v)?.group(0), isNull, reason: '${q['id']}.$k: $v');
+        }
+      }
+    }
   });
 
   test('हर प्रश्न: उत्तर विकल्पों के भीतर, हिंदी और English विकल्प बराबर संख्या में', () {

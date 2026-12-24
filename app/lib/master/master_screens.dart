@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/premium_gate.dart';
+import '../content/label_en.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/flavor.dart';
@@ -779,7 +780,7 @@ class _QTile extends StatelessWidget {
         pad: const EdgeInsets.fromLTRB(11, 7, 11, 8),
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          mbStat(qq.pyqLabel != null ? '${m.t('mb_pyq')} · ${qq.pyqLabel}' : m.t('mb_alfa_q'), fg: q.ownIn(exam) ? G.gold1 : G.muted),
+          mbStat(qq.pyqLabel != null ? '${m.t('mb_pyq')} · ${lang == 'en' ? pyqLabelEn(qq.pyqLabel!) : qq.pyqLabel}' : m.t('mb_alfa_q'), fg: q.ownIn(exam) ? G.gold1 : G.muted),
           const SizedBox(height: 4),
           // सूची में प्रश्न थोड़ा छोटा (टेस्ट का 17.5 → ≈15), बनावट वही
           MediaQuery(

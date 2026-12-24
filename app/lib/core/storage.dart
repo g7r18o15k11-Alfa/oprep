@@ -57,7 +57,10 @@ class Store {
   void _touch(Iterable<String> ks) {
     if (ks.isEmpty) return;
     final m = mtimes;
-    final now = DateTime.now().millisecondsSinceEpoch;
+    // हमेशा पिछले से आगे: उसी मिलीसेकंड में हुआ बदलाव भी "बदला" गिना जाए (वरना अपने-आप backup उसे छोड़ देता)
+    final last = m.values.fold<int>(0, (a, b) => b > a ? b : a);
+    final wall = DateTime.now().millisecondsSinceEpoch;
+    final now = wall > last ? wall : last + 1;
     for (final k in ks) {
       if (k != mtimeKey) m[k] = now;
     }
