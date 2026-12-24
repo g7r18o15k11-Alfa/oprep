@@ -134,7 +134,12 @@ def main():
     text = collections.defaultdict(list)
     for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'fixes', 'text_*.json'))):
         for x in json.load(open(f, encoding='utf-8')):
-            text[x['id']].append(x)
+            # वही खाना पहले भी सुधरा हो तो दोनों कदम एक में, ताकि दोबारा चलाने पर कुछ न बदले
+            before = [y for y in text[x['id']] if (y['field'], y.get('i')) == (x['field'], x.get('i'))]
+            if before and before[-1]['new'] == x['old']:
+                before[-1]['new'] = x['new']
+            else:
+                text[x['id']].append(x)
     note_fix = collections.defaultdict(list)
     for x in json.load(open(os.path.join(ROOT, 'content', 'fixes', 'notes_2026-12-25.json'), encoding='utf-8')):
         note_fix[x['topic']].append(x)
