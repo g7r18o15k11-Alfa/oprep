@@ -5,12 +5,15 @@
 backup: Drive "Master Study Bank/99 — workspace बैकअप (6 दिसं 2026)/packs.part00-02" जोड़कर खोलें।
 
 1. mb12.3 दोबारा बनाता है (backup + ऐप के tree/catalog + 201 ALFA + 209 NCERT नोट) और हर फ़ाइल का sha256 catalog से मिलाता है।
-2. apply107.py --dir + अध्ययन-बैंक v1.4 के वे 2 तथ्य जो पैक में पुराने थे।
+2. apply107.py --dir + अध्ययन-बैंक v1.4 के वे 2 तथ्य जो पैक में पुराने थे + ताज़ा रेपो दर (apply_rates.py)।
 3. <आउट>/full = पूरा mb13; <आउट>/changed = केवल बदली फ़ाइलें + catalog.json (tools/hosting/bump_master_version.py के लिए)।
 4. ऐप में साथ जाने वाली प्रति (app/assets/master) की बदली फ़ाइलें और catalog।
 चढ़ाना इसमें नहीं है: Hosting और APK दोनों निदेशक की हाँ पर, एक साथ।
 """
 import gzip, hashlib, io, json, os, re, shutil, subprocess, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'content_pack'))
+from apply_rates import rules  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 BACKUP, OUT = map(os.path.abspath, sys.argv[1:3])
@@ -98,6 +101,17 @@ def main():
         if hit:
             put(f'{full}/{p}', gz(d))
     assert not left, left
+
+    # रेपो, SDF, MSF और बैंक दर की ताज़ा दरें: ऐप के पैक वाले ही नियम (content/fixes/rates_*.json); असली पेपर के प्रश्न जस के तस
+    fix, question, _, n = rules()
+    for p in cat['files']:
+        if not p.startswith(('subjects/ECO/', 'subjects/CA/', 'notes/alfa/')):
+            continue
+        d = rd(f'{full}/{p}')
+        new = {**d, 'q': [q if q.get('or') == 'pyq' else question(q) for q in d['q']], 'f': fix(d['f'])} if 'q' in d else {**d, 'md': fix(d['md'])}
+        if new != d:
+            put(f'{full}/{p}', gz(new))
+    print('दरें:', dict(n))
 
     changed = []
     for p, m in cat['files'].items():
