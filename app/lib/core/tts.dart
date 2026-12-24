@@ -15,6 +15,10 @@ abstract class Speaker {
   /// बोलना शुरू होने से ठीक पहले (voice_guide.dart: रिकॉर्ड की गई मार्गदर्शक आवाज़ रुके — दोनों साथ न बोलें)
   static void Function()? onSpeak;
 
+  /// स्क्रीन/शीट/पॉपअप बदलने से आवाज़ कितनी बार रोकी गई ([SpeechStopObserver]) — लंबी सूची सुनाने वाला पन्ना इससे
+  /// जानता है कि पंक्ति पूरी हुई या बीच में कटी
+  static int hushes = 0;
+
   /// [lang]: 'hi' या 'en'। पूरा बोलने के बाद Future पूरा होता है (या रुकने पर)।
   /// [voice]: AI टीचर — 'm' (सर) / 'f' (मैम): फ़ोन की उस लिंग वाली hi-IN आवाज़। न मिले तो डिफ़ॉल्ट आवाज़ **नहीं**
   /// (वह अक्सर दूसरे लिंग की होती है) — कुछ नहीं बोला जाता और [SpeakResult.noVoice] लौटता है (निदेशक का नियम)।
@@ -184,7 +188,10 @@ Map<String, String>? pickVoice(Object? voices, String locale, String gender) {
 /// v0.3.4 (निदेशक): स्क्रीन बदलते ही आवाज़ बंद। नई पूरी स्क्रीन (PageRoute) खुलने पर, और किसी भी स्क्रीन/शीट/पॉपअप
 /// के बंद होने पर [Speaker.instance] रुकता है। शीट/पॉपअप खुलने पर नहीं — वहाँ का अपना 🔊 पिछला बोल ख़ुद रोकता है।
 class SpeechStopObserver extends NavigatorObserver {
-  void _hush() => unawaited(Speaker.instance.stop());
+  void _hush() {
+    Speaker.hushes++;
+    unawaited(Speaker.instance.stop());
+  }
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (route is PageRoute && previousRoute != null) _hush();

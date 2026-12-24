@@ -36,3 +36,10 @@ class SecureScreen {
   @visibleForTesting
   static void debugReset() => _refs = 0;
 }
+
+/// सुनते समय (वन-लाइनर ऑडियो) स्क्रीन अपने-आप न बुझे — वरना आवाज़ आधे मिनट में रुक जाती। वही channel ("awake_on/off")।
+class KeepAwake {
+  KeepAwake._();
+  static void set(bool on) =>
+      unawaited(SecureScreen.channel.invokeMethod<bool>(on ? 'awake_on' : 'awake_off').then<void>((_) {}, onError: (_) {}));
+}

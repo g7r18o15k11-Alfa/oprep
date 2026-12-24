@@ -218,6 +218,9 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "on" -> { window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
                 "off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
+                // वन-लाइनर ऑडियो सुनते समय स्क्रीन जागी रहे
+                "awake_on" -> { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true) }
+                "awake_off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true) }
                 else -> result.notImplemented()
             }
         }

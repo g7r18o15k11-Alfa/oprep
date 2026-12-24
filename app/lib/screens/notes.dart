@@ -10,6 +10,7 @@ import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
 import '../master/master_models.dart' show NoteRef, noteMdForReading;
 import '../widgets/common.dart';
+import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
 import '../widgets/paged_reader.dart';
@@ -34,10 +35,33 @@ class NotesScreen extends StatefulWidget {
 
 class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
-  late final Future<String?> _alfa = _note.then((n) async => n?.md ?? await _masterAlfa());
+  /// ALFA पाठ (हिंदी, अंग्रेज़ी?) — एक बार लाया, भाषा बदलने पर उसी से (हिं/EN)
+  late final Future<(String, String?)?> _alfaBoth = _note.then((n) async => n == null ? await _masterAlfa() : (n.md, n.mdEn));
+  Future<String?>? _alfaMd;
+  String? _alfaLang;
+  Future<String?> get _alfa {
+    final lang = AppScope.read(context).lang;
+    if (_alfaMd == null || _alfaLang != lang) {
+      _alfaLang = lang;
+      _alfaMd = _alfaBoth.then((b) {
+        if (b == null) return null;
+        final en = (b.$2 ?? '').trim().isNotEmpty ? b.$2 : null;
+        _setNoEn('alfa', en == null);
+        return lang == 'en' && en != null ? en : b.$1;
+      });
+    }
+    return _alfaMd!;
+  }
+
+  /// किस स्रोत की अंग्रेज़ी प्रति नहीं (null/ग़ायब = अभी पता नहीं)
+  final Map<String, bool> _noEn = {};
+  void _setNoEn(String src, bool v) {
+    if (_noEn[src] == v || !mounted) return;
+    setState(() => _noEn[src] = v);
+  }
 
   /// खंड K: पैक में इस टॉपिक का ALFA नोट नहीं, पर मास्टर बैंक के उसी टॉपिक (topic.mt) का ALFA नोट है — वही दिखे
-  Future<String?> _masterAlfa() async {
+  Future<(String, String?)?> _masterAlfa() async {
     final t = widget.topic;
     if (t.mt == null || !t.noteKinds.contains('alfa')) return null;
     try {
@@ -45,7 +69,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       final ref = (await st.master.tree()).topicByCode[t.mt!]?.notes.where((n) => n.kind == 'alfa').firstOrNull;
       if (ref == null) return null;
       final n = await st.master.note(ref);
-      return noteMdForReading(st.lang == 'en' && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn! : n.md);
+      return (noteMdForReading(n.md), (n.mdEn ?? '').trim().isEmpty ? null : noteMdForReading(n.mdEn!));
     } catch (_) {
       return null;
     }
@@ -97,22 +121,22 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final en = st.lang == 'en';
     _ncertLang = st.lang;
     final parts = <String>[];
+    var anyEn = false;
     try {
       for (final r in ncertRefs ?? const <NoteRef>[]) {
         final n = await st.master.note(r);
-        final md = en && (n.mdEn ?? '').trim().isNotEmpty ? n.mdEn! : n.md;
+        final has = (n.mdEn ?? '').trim().isNotEmpty;
+        if (has) anyEn = true;
+        final md = en && has ? n.mdEn! : n.md;
         parts.add(md.trim());
       }
     } catch (_) {
       // बिना इंटरनेट/सर्वर न मिले — पन्ने पर "फिर कोशिश" + ALFA का रास्ता (कभी ख़ाली नहीं)
       return null;
     }
-    ncertEn = en && parts.isNotEmpty;
+    if (parts.isNotEmpty) _setNoEn('ncert', !anyEn);
     return parts.isEmpty ? null : parts.join('\n\n');
   }
-
-  /// NCERT अंग्रेज़ी प्रति दिख रही है? (तब "नोट्स हिंदी में" टैग नहीं)
-  bool ncertEn = false;
 
   /// किस भाषा के लिए NCERT पाठ लाया गया (हिं/EN बदलते ही फिर से)
   String? _ncertLang;
@@ -250,7 +274,9 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final full = fullscreen;
     // भाषा बदली (हिं/EN बटन) — NCERT पाठ उस भाषा में फिर से
     if (src == 'ncert' && _ncert != null && _ncertLang != st.lang) _ncert = _loadNcert();
-    return readerShell(
+    return EnMissing(
+      missing: _noEn[src] ?? false,
+      child: readerShell(
       context,
       SafeArea(
           top: full,
@@ -319,7 +345,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                         // "~10 मिनट" हौसला-पट्टी में; इसलिए पन्ने में इन्हें दोहराया नहीं जाता। बचा केवल ज़रूरी सूचना-डिब्बा।
                         final header = <Widget>[
                           // दौर 3 (निदेशक): English चुनी पर इस नोट की अंग्रेज़ी प्रति नहीं — साफ़ संदेश, और पाठ हिंदी में (ख़ाली नहीं)
-                          if (st.lang == 'en' && !(src == 'ncert' && ncertEn)) const NoteLangSoonStrip(),
+                          if (st.lang == 'en' && (_noEn[src] ?? false)) const NoteLangSoonStrip(),
                           if (t.chapter.subject.id == 'current_affairs') ...[
                             const SizedBox(height: 6),
                             EmptyNote(s.t('ca_note'), icon: Icons.update_rounded),
@@ -357,6 +383,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
           ),
         ]),
         ),
+      ),
     );
   }
 }
@@ -1115,8 +1142,9 @@ class NoteLangButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
+    final noEn = EnMissing.of(context);
     Widget seg(String code, String label) {
-      final on = st.lang == code;
+      final on = noEn ? code == 'hi' : st.lang == code;
       return Container(
         key: ValueKey('reader_lang_$code'),
         height: height - 8,
@@ -1126,20 +1154,20 @@ class NoteLangButton extends StatelessWidget {
           shape: const SlantBorder(slant: 5),
           gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
         ),
-        child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, height: 1, color: on ? G.onGold : Colors.white.withValues(alpha: .6))),
+        child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, height: 1, color: on ? G.onGold : Colors.white.withValues(alpha: noEn ? EnMissing.dim : .6))),
       );
     }
 
     return Semantics(
       button: true,
-      label: st.s.t('d3_lang'),
+      label: noEn ? st.s.t('en_missing') : st.s.t('d3_lang'),
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('reader_lang'),
         behavior: HitTestBehavior.opaque,
         onTap: () {
           HapticFeedback.selectionClick();
-          st.setLang(st.lang == 'hi' ? 'en' : 'hi');
+          toggleContentLang(context, enMissing: noEn);
         },
         child: SizedBox(
           height: height,

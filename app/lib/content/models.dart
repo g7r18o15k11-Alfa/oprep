@@ -335,11 +335,14 @@ class OneLiner {
 }
 
 class Note {
-  Note(this.topic, this.title, this.kind, this.source, this.md);
+  Note(this.topic, this.title, this.kind, this.source, this.md, [this.mdEn]);
   final String topic, title, kind, md;
   final String? source;
+
+  /// अंग्रेज़ी प्रति (ol_english.py apply; न हो तो null — पाठ हिंदी में, EN बटन धुंधला)
+  final String? mdEn;
   static Note fromJson(Map<String, dynamic> j) =>
-      Note(j['topic'] as String, (j['title'] as String?) ?? '', (j['kind'] as String?) ?? 'alfa', _s(j['source']), j['md'] as String);
+      Note(j['topic'] as String, (j['title'] as String?) ?? '', (j['kind'] as String?) ?? 'alfa', _s(j['source']), j['md'] as String, _s(j['md_en']));
 }
 
 class Marking {

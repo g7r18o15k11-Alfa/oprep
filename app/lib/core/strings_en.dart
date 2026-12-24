@@ -2496,8 +2496,8 @@ const Map<String, String> stringsEn = {
   'mb_practice_own': 'Only this exam\'s PYQs ({n})',
   'mb_show_more': 'Show more ({n})',
   // फ़ोन-जाँच 20 दिसं (एजेंट E): वन-लाइनर English, मास्टर बैंक उप-टॉपिक
-  'olE_en_soon': 'English coming soon — these one-liners are in Hindi for now',
-  'mbE_facts_en_soon': 'English coming soon — these facts are in Hindi for now',
+  'olE_en_soon': 'English not available — these one-liners are in Hindi only',
+  'mbE_facts_en_soon': 'English not available — these facts are in Hindi only',
   'mbE_ol_btn': 'One-liners',
   'mbE_mcq_btn': 'MCQ practice',
   'mbE_q_hint': 'Tap an MCQ to see its options and the right answer',
@@ -2961,7 +2961,7 @@ const Map<String, String> stringsEn = {
   'pg_empty_pet_runs_one': '1 run logged — now log a PET test on Monday', // r13 एकवचन
   // D3 (निदेशक फ़ोन-जाँच 20 दिसं): नोट्स-रीडर की भाषा और फुल-स्क्रीन नियंत्रण
   'd3_lang': 'Notes language: Hindi / English',
-  'd3_lang_soon': 'English notes for this topic are coming soon — reading in Hindi for now',
+  'd3_lang_soon': 'English not available — these notes are in Hindi only',
   'd3_dim_more': 'Dimmer',
   'd3_dim_less': 'Brighter',
   // खंड A (फ़ोन-जाँच 20 दिसं): वन-लाइनर की सच्ची गिनती — आज के मिशन का ✔
@@ -3170,4 +3170,11 @@ const Map<String, String> stringsEn = {
   'rzp_ok_h': 'Payment successful · PRO on',
   'rzp_code': 'Code',
   'rzp_continue': 'Continue',
+  // Director (24 Dec 2026): say plainly when there is no English; one audio button for the whole topic (phone voice)
+  'en_missing': 'English not available',
+  'ola_listen': 'Listen',
+  'ola_playing': 'Pause · {i}/{n}',
+  'ola_resume': 'Continue · {i}/{n}',
+  'ola_no_voice_t': 'Voice not found',
+  'ola_no_voice': 'This phone has no voice for this language.\n\nSearch "Text-to-speech" in phone settings, choose "Speech Services by Google" and download the English (India) or Hindi (India) voice. Then press "Listen" here.',
 };

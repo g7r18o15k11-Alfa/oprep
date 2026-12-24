@@ -7,6 +7,7 @@ import '../engine/study_pick.dart' show notesComplete, wordCount;
 import '../master/master_models.dart';
 import '../master/master_ui.dart' show MbLoading, MbOffline;
 import '../widgets/common.dart';
+import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
 import '../widgets/paged_reader.dart';
@@ -117,7 +118,13 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
     }
   }
 
-  Future<MasterNote> _load(NoteRef r) => _notes[r.id] ??= AppScope.read(context).master.note(r);
+  Future<MasterNote> _load(NoteRef r) => _notes[r.id] ??= AppScope.read(context).master.note(r).then((n) {
+        if (mounted && (n.mdEn ?? '').trim().isEmpty) setState(() => _noEn.add(r.id));
+        return n;
+      });
+
+  /// जिन नोट्स की अंग्रेज़ी प्रति नहीं (EN बटन धुंधला)
+  final Set<String> _noEn = {};
 
   void pickSource(String kind) {
     final s = AppScope.read(context).s;
@@ -148,7 +155,9 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
     final full = fullscreen;
     final ref = current;
     final sib = siblings;
-    return readerShell(
+    return EnMissing(
+      missing: _noEn.contains(ref.id),
+      child: readerShell(
       context,
       SafeArea(
         top: full,
@@ -216,6 +225,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
             ),
           ),
         ]),
+      ),
       ),
     );
   }

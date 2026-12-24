@@ -200,7 +200,7 @@ void main() {
   });
 
   group('नोट्स रीडर', () {
-    testWidgets('नीचे दाएँ हिं/EN (फुल-स्क्रीन बटन नहीं); EN पर अंग्रेज़ी प्रति न हो तो साफ़ संदेश + हिंदी पाठ', (t) async {
+    testWidgets('नीचे दाएँ हिं/EN (फुल-स्क्रीन बटन नहीं); EN पर अंग्रेज़ी प्रति न हो तो बटन धुंधला + साफ़ संदेश', (t) async {
       _phone(t, 360);
       final st = await seeded(t);
       final tp = st.repo.manifestIfLoaded('sipahi')!.topicById['history-1-1']!;
@@ -216,8 +216,15 @@ void main() {
       expect(find.byKey(const ValueKey('notes_lang_soon')), findsNothing);
       await t.tap(find.byKey(const ValueKey('reader_lang')));
       await _wait(t);
-      expect(st.lang, 'en');
-      expect(find.byKey(const ValueKey('notes_lang_soon')), findsOneWidget, reason: 'English प्रति नहीं — साफ़ संदेश');
+      // निदेशक (24 दिसं): English प्रति हो तो बदले; न हो तो EN धुंधला — संदेश, भाषा वही, पाठ वही
+      final hasEn = ((await t.runAsync(() => st.repo.note('sipahi', 'history-1-1')))!.mdEn ?? '').isNotEmpty;
+      expect(st.lang, hasEn ? 'en' : 'hi');
+      if (!hasEn) expect(find.text('English उपलब्ध नहीं'), findsOneWidget);
+      expect(t.state<PagedReaderState>(find.byType(PagedReader)).pages, greaterThan(1), reason: 'पाठ ख़ाली नहीं');
+      // ऐप पहले से English में: प्रति न हो तो ऊपर साफ़ पट्टी + हिंदी पाठ
+      st.setLang('en');
+      await _wait(t);
+      expect(find.byKey(const ValueKey('notes_lang_soon')), hasEn ? findsNothing : findsOneWidget);
       expect(t.state<PagedReaderState>(find.byType(PagedReader)).pages, greaterThan(1), reason: 'पाठ ख़ाली नहीं');
       await t.tap(find.byKey(const ValueKey('reader_lang')));
       await _wait(t);

@@ -150,11 +150,11 @@ void main() {
       await _shot(t, '03_reader_$tag');
 
       if (lang == 'hi') {
-        // नीचे दाएँ हिं/EN → English: ALFA नोट का English नहीं → हिंदी पाठ + "जल्द" पट्टी
+        // नीचे दाएँ हिं/EN: ALFA नोट का English नहीं → भाषा वही, "English उपलब्ध नहीं" (24 दिसं)
         await t.tap(find.byKey(const ValueKey('reader_lang')).first);
-        await _until(t, find.byKey(const ValueKey('notes_lang_soon')));
-        expect(st.lang, 'en');
-        expect(find.byKey(const ValueKey('notes_lang_soon')), findsOneWidget);
+        await _until(t, find.text('English उपलब्ध नहीं'));
+        expect(st.lang, 'hi');
+        expect(find.text('English उपलब्ध नहीं'), findsOneWidget);
         await _shot(t, '04_reader_en_soon_$tag');
       }
       await _end(t);
