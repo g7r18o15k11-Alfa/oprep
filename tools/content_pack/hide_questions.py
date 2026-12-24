@@ -10,7 +10,7 @@ python3 -I tools/content_pack/hide_questions.py [--restore]
 import glob, json, math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from apply_from_books import PACK, ROOT, add, read, recount, write  # noqa: E402
+from apply_from_books import PACK, ROOT, read, write  # noqa: E402
 
 LIST = os.path.join(ROOT, 'content', 'fixes', 'hidden_questions.json')
 STORE = os.path.join(ROOT, 'content', 'fixes', 'hidden_rows.json.gz')
@@ -21,8 +21,9 @@ def rows_of(d):
     return d['questions'] if isinstance(d, dict) else d
 
 
-def restore(store, touched):
-    back = 0
+def restore(store):
+    """पंक्तियाँ पुरानी जगह पर; जो सचमुच लौटीं वही वापस देता है (गिनती उन्हीं की बढ़ेगी)"""
+    back = {}
     for f, rows in store['rows'].items():
         d = read(os.path.join(PACK, f))
         qs = rows_of(d)
@@ -30,15 +31,14 @@ def restore(store, touched):
         for i, q in rows:  # छोटे क्रमांक से, ताकि हर पंक्ति अपनी पुरानी जगह पर बैठे
             if q['id'] not in have:
                 qs.insert(i, q)
-                back += 1
+                back.setdefault(f, []).append((i, q))
         if f in store['mocks']:
             d.update(store['mocks'][f])
         write(os.path.join(PACK, f), d)
-        touched.add(f.split('/')[0])
     return back
 
 
-def hide(ids, touched):
+def hide(ids):
     store, seen = {'rows': {}, 'mocks': {}}, set()
     for p in sorted(glob.glob(f'{PACK}/*/q/*/*.json.gz') + glob.glob(f'{PACK}/*/mocks/*.json.gz')):
         if p.endswith('index.json.gz'):
@@ -56,46 +56,70 @@ def hide(ids, touched):
             d.update(n=len(qs), dropped=d['total_q'] - len(qs), complete=False,
                      duration_min=math.ceil(d['orig_duration_min'] * len(qs) / d['total_q']))
         write(p, d)
-        touched.add(f.split('/')[0])
     if ids - seen:
         sys.exit(f'सूची के ये प्रश्न पैक में नहीं मिले: {sorted(ids - seen)}')
     return store
 
 
-def refresh(exam):
-    """manifest की गिनती और मॉक-सूची फ़ाइलों से दोबारा"""
-    base = f'{PACK}/{exam}'
-    man = read(f'{base}/manifest.json.gz')
-    man['qtc'] = {}
-    for s in man['subjects']:
-        parts = [read(f'{base}/q/{s["id"]}/{i}.json.gz') for i in range(s['parts'])]
-        recount(s, parts, man['pyq_recent_from'])
-        for part in parts:
-            for q in part:
-                add(man['qtc'], q.get('qt', 'simple'), q.get('df', 2))
-    man['counts']['q'] = sum(s['q'] for s in man['subjects'])
-    write(f'{base}/manifest.json.gz', man)
-    index = read(f'{base}/mocks/index.json.gz')
-    for m in index:
-        d = read(f'{base}/mocks/{m["id"]}.json.gz')
-        m.update({k: d[k] for k in META})
-    write(f'{base}/mocks/index.json.gz', index)
+def count(man, sid, q, step):
+    """एक प्रश्न manifest में जोड़ो (+1) या घटाओ (-1): परीक्षा, विषय, अध्याय और टॉपिक, चारों जगह"""
+    s = next(x for x in man['subjects'] if x['id'] == sid)
+    ch = next((x for x in s['chapters'] if x['id'] == q.get('c')), None)
+    t = next((x for c in s['chapters'] for x in c['topics'] if x['id'] == q.get('t')), None)
+    pyq, qt, i = q.get('or') == 'pyq', q.get('qt', 'simple'), max(1, min(3, q.get('df', 2))) - 1
+    man['counts']['q'] += step
+    s['loose'] += step * (t is None)
+    accs = [man['qtc']]
+    for x in (s, ch, t):
+        if x is None:
+            continue
+        x['q'] += step
+        accs.append(x['qtc'])
+        if pyq and x is not ch:
+            accs.append(x['pyc'])
+        if pyq and x is not s:
+            x['pyq'] += step
+    if t is not None and pyq and (q.get('y') or 0) >= (man['pyq_recent_from'] or 2022):
+        t['pyq5'] += step
+    for acc in accs:
+        acc.setdefault(qt, [0, 0, 0])[i] += step
+        if not any(acc[qt]):
+            del acc[qt]
+
+
+def refresh(old, new):
+    """manifest की गिनती: लौटी पंक्तियाँ जुड़ें, छिपी घटें। मॉक-सूची पेपर-फ़ाइल से।"""
+    exams = {f.split('/')[0] for st in (old, new) for f in st['rows']}
+    for exam in sorted(exams):
+        base = f'{PACK}/{exam}'
+        man = read(f'{base}/manifest.json.gz')
+        for st, step in ((old, 1), (new, -1)):
+            for f, rows in st['rows'].items():
+                e, kind, sid = f.split('/')[:3]
+                if e == exam and kind == 'q':
+                    for _, q in rows:
+                        count(man, sid, q, step)
+        write(f'{base}/manifest.json.gz', man)
+        index = read(f'{base}/mocks/index.json.gz')
+        for m in index:
+            d = read(f'{base}/mocks/{m["id"]}.json.gz')
+            m.update({k: d[k] for k in META})
+        write(f'{base}/mocks/index.json.gz', index)
 
 
 def main():
-    touched = set()
-    back = restore(read(STORE), touched) if os.path.exists(STORE) else 0
+    old = read(STORE) if os.path.exists(STORE) else {'rows': {}, 'mocks': {}}
+    back = restore(old)
     with open(LIST, encoding='utf-8') as f:
         ids = set() if '--restore' in sys.argv else set(json.load(f))
-    store = hide(ids, touched)
+    store = hide(ids)
     write(STORE, store)
-    for exam in sorted(touched):
-        refresh(exam)
-    print(f'लौटे: {back} पंक्ति | छिपे: {len(ids)} प्रश्न, {sum(map(len, store["rows"].values()))} पंक्ति, '
-          f'{len(store["mocks"])} पेपर | परीक्षा: {" ".join(sorted(touched))}')
-    for f, old in store['mocks'].items():
+    refresh({'rows': back}, store)
+    print(f'लौटे: {sum(map(len, back.values()))} पंक्ति | छिपे: {len(ids)} प्रश्न, '
+          f'{sum(map(len, store["rows"].values()))} पंक्ति, {len(store["mocks"])} पेपर')
+    for f, was in store['mocks'].items():
         d = read(os.path.join(PACK, f))
-        print(f'  {d["hi"]}: {old["n"]} से {d["n"]}')
+        print(f'  {d["hi"]}: {was["n"]} से {d["n"]}')
 
 
 if __name__ == '__main__':

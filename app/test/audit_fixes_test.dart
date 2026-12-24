@@ -32,6 +32,7 @@ void main() {
     final fix = jsonDecode(File('../content/fixes/audit_2026-12-24.json').readAsStringSync()) as Map;
     final ans = {for (final x in fix['answers'] as List) x['id']: x};
     final ord = {for (final x in fix['option_order'] as List) x['id']: x};
+    final hidden = {...(jsonDecode(File('../content/fixes/hidden_questions.json').readAsStringSync()) as List).cast<String>()};
     final seen = <String>{};
     for (final (_, q) in all) {
       final a = ans[q['id']], o = ord[q['id']];
@@ -45,7 +46,7 @@ void main() {
         expect(q['oe'], o['oe'], reason: q['id'] as String);
       }
     }
-    expect(seen.length, ans.length + ord.length);
+    expect(seen, {...ans.keys, ...ord.keys}.difference(hidden));
   });
 
   test('PDF का कचरा कहीं नहीं: टूटा ₹, छिपे ब्रैकेट-चिह्न, अलग पड़ी मात्रा, स्रोत-पेपर की पहचान', () {
