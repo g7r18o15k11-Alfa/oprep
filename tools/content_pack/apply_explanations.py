@@ -24,7 +24,12 @@ def main():
         doc, hit = read(p), False
         for q in doc['questions'] if isinstance(doc, dict) else doc:
             r = src.get(q['id'])
-            if not r or q.get('x'):
+            if not r:
+                continue
+            if q.get('x'):  # व्याख्या पहले से है: वही व्याख्या हो और English ख़ाली, तो केवल English
+                if r.get('xe') and not q.get('xe') and q['x'] == tidy(q['id'], r['x'], 'x'):
+                    q['xe'], hit = tidy(q['id'], r['xe'], 'xe'), True
+                    c['केवल English'] += 1
                 continue
             if r['k'] != key(q):
                 changed.add(q['id'])

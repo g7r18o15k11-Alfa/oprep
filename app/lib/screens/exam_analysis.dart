@@ -36,6 +36,8 @@ class ExamAnalysisScreen extends StatelessWidget {
             KitHead(s.f('ean_subjects', {'n': a.size})),
             _Bars(a.subjects, lang: lang),
             if (note != null) KitNote(note),
+            // एक से ज़्यादा प्रश्न का फ़र्क हो तभी; आधे अंक तक का फ़र्क केवल पूर्णांकन है
+            if (a.size - a.total > 1) KitNote(s.f('ean_gap', {'t': a.total.toStringAsFixed(1), 'n': a.size})),
             KitHead(s.t('ean_topics'), color: G.cyan),
             _Bars(a.topics, lang: lang, ranked: true),
             KitNote(s.f('ean_how', {'r': a.recent.years, 'rp': a.recent.papers, 'b': a.before.years, 'bp': a.before.papers})),

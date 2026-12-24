@@ -21,11 +21,32 @@ CA = {'1-1': 'nat-02', '1-2': 'nat-02', '1-3': 'nat-02', '1-4': 'nat-02', '1-5':
       '2-1': 'int-01', '2-2': 'def-01', '2-3': 'def-01', '2-4': 'int-01', '2-5': 'int-01', '2-6': 'int-01',
       '3-1': 'nat-04', '3-2': 'nat-03', '3-3': 'nat-04', '3-4': 'nat-05', '3-5': 'nat-04', '3-6': 'nat-03',
       '5-1': 'awd-01', '5-2': 'awd-01', '5-3': 'awd-01', '5-4': 'sci-01', '5-5': 'sci-01', '5-6': 'sci-01'}
+# 2018–23 की पुरानी ख़बरें, जो "ताज़ा समसामयिकी" में नहीं गिनी जानी चाहिए (जाँच थ्रेड की सूची, 25 दिसंबर 2026)
+OLD_CA = {f'agniveer-ca-{i:06d}' for i in (
+    9526, 9531, 9532, 9533, 9564, 9650, 9651, 9684, 9729, 9883, 10001, 10040, 10112, 10113, 10271, 10272, 10273, 10274, 10314,
+    10346, 10354, 10390, 10408, 10420, 10426, 10512, 10623)}
+NOT_IN_MOCKS = {'agniveer-ca-009517'}  # विदेश सचिव 30 दिसंबर 2026 को बदल रहे हैं
 SECTIONS = (('GK', 15), ('SCI', 15), ('MAT', 15), ('REA', 5))
 
 
 def order(i):
     return hashlib.md5(i.encode()).hexdigest()
+
+
+def dated(q):
+    """प्रश्न 2024 या उससे पहले की ख़बर या "… 2024 तक की स्थिति" पर है: मॉक में ताज़ा नहीं लगेगा"""
+    years = [int(y) for y in re.findall(r'(?<!\d)20[0-2]\d(?!\d)', q['q'])]
+    if q['s'] == 'current_affairs':
+        return bool(years) and max(years) < 2025
+    return bool(re.search(r'20(?:1\d|2[0-4])\)?\s*(?:तक|की स्थिति|के अनुसार)', q['q']))
+
+
+def alike(a, b):
+    """वही सवाल थोड़े बदले शब्दों में: उत्तर एक और आधे से ज़्यादा शब्द साझा"""
+    if canon(a['o'][a['a']]) != canon(b['o'][b['a']]):
+        return False
+    x, y = (set(re.findall(r'[\w\u0900-\u097f]+', q['q'])) for q in (a, b))
+    return len(x & y) >= .5 * len(x | y)
 
 
 def add_ca():
@@ -35,6 +56,10 @@ def add_ca():
             src += read(os.path.join(base, f))
     p, mp = os.path.join(BASE, 'q', 'current_affairs', '0.json.gz'), os.path.join(BASE, 'manifest.json.gz')
     rows, man, new, upd = read(p), read(mp), 0, 0
+    old = [q for q in rows if q['id'] in OLD_CA]
+    for q in old:
+        count(man, 'current_affairs', q, -1)
+    rows = [q for q in rows if q['id'] not in OLD_CA]
     at = {q['id']: n for n, q in enumerate(rows)}
     topics = {t['id']: t for s in man['subjects'] for c in s['chapters'] for t in c['topics']}
     for q in src:
@@ -44,6 +69,8 @@ def add_ca():
             continue
         t = 'mb-ca-' + ('spt-01' if t[0] == '4' else CA[t])
         r = {**{k: v for k, v in q.items() if k not in ('f', 'fe', 'd')}, 'id': q['id'].replace('sipahi-q-', 'agniveer-ca-'), 'c': t[:-3], 't': t}
+        if r['id'] in OLD_CA:
+            continue
         if r['id'] in at:
             upd += rows[at[r['id']]] != r
             rows[at[r['id']]] = r
@@ -52,10 +79,10 @@ def add_ca():
             count(man, 'current_affairs', r, 1)
             topics[t]['parts'] = sorted({*topics[t]['parts'], 0})
             new += 1
-    if new or upd:
+    if new or upd or old:
         write(p, rows)
         write(mp, man)
-    print('अग्निवीर समसामयिकी: जुड़े', new, 'बदले', upd, 'कुल', len(rows))
+    print('अग्निवीर समसामयिकी: जुड़े', new, 'बदले', upd, 'हटे', len(old), 'कुल', len(rows))
 
 
 def make_mocks():
@@ -67,8 +94,11 @@ def make_mocks():
         # बिना व्याख्या या बिना English का प्रश्न मॉक में नहीं; पुरानी (2022–24) समसामयिकी भी नहीं
         if k in seen or not all(q.get(f) for f in ('q', 'o', 'qe', 'x', 't')) or q['s'] == 'current_affairs' and not q['id'].startswith('agniveer-ca-'):
             continue
+        t = q['t'][3:].upper()
+        if q['id'] in NOT_IN_MOCKS or dated(q) or q['s'] != 'maths' and any(alike(q, b) for b in pool[t]):
+            continue
         seen.add(k)
-        pool[q['t'][3:].upper()].append(q)
+        pool[t].append(q)
     given_s, given_t = collections.Counter(), collections.Counter()
     index = []
     for m in range(1, N + 1):
@@ -83,7 +113,7 @@ def make_mocks():
                     return sum(subs[s].values()) / total * done - given_s[sec, s]
                 live = [s for s in subs if any(pool[t] for t in pool if t.startswith(s + '-'))]
                 s = max(live, key=lambda s: (round(lack(s), 6), s))
-                ts = {t: subs[s].get(t, 0) for t in pool if t.startswith(s + '-') and pool[t] and here[t] < (3 if sec == 'MAT' else 2)}
+                ts = {t: subs[s].get(t, 0) for t in pool if t.startswith(s + '-') and pool[t] and here[t] < (1 if sec == 'REA' or sec == 'MAT' and subs[s].get(t, 0) < 1 else 2)}
                 if not ts:
                     ts = {t: 0 for t in pool if t.startswith(s + '-') and pool[t]}
                 tw, sd = sum(ts.values()) or 1, given_s[sec, s] + 1

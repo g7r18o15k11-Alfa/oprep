@@ -18,6 +18,9 @@ class ExamAnalysis {
   final PaperWindow recent, before;
   final List<AnalysisRow> subjects, topics;
   final List<String>? _note;
+
+  /// विषय-वार ताज़ा औसत का जोड़
+  double get total => subjects.fold(0, (t, r) => t + r.now);
   String? note(String lang) => _note?[lang == 'en' ? 1 : 0];
 
   static const asset = 'assets/guru/exam_analysis.json';
