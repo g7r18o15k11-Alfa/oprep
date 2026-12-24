@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
@@ -12,6 +13,7 @@ import '../math/skill.dart';
 import '../ui/common.dart';
 import '../ui/env.dart';
 import '../ui/shell.dart';
+import '../ui/sprite_actor.dart';
 import '../ui/theme.dart';
 import 'fun_frame.dart';
 import 'monster_painter.dart';
@@ -39,6 +41,8 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
   late final AnimationController _fx = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
   late final AnimationController _timer = AnimationController(vsync: this, animationBehavior: AnimationBehavior.preserve);
   late final MathQuestionPicker _picker = MathQuestionPicker(skill: MathSkill.fromProgress(env.progress), rnd: env.rnd);
+
+  final SpriteStore _sprites = SpriteStore();
 
   int _stage = 0;
   int _fight = 0; // 0 monster, 1 boss
@@ -71,6 +75,8 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
       if (st == AnimationStatus.completed && _phase == _Phase.asking && _picked == null) _answer(-1);
     });
     env.beginPlay();
+    _sprites.addListener(_spriteReady);
+    _sprites.load(const [Sprites.warrior, Sprites.fearMonster]);
     if (widget.debugStage != null) {
       _stage = widget.debugStage! ~/ 2;
       _fight = widget.debugStage! % 2;
@@ -103,9 +109,19 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
 
   bool _waitingStart = false;
 
+  void _spriteReady() {
+    if (mounted) setState(() {});
+  }
+
+  /// 3D figures are used for the monsters already modelled; the rest keep the 2D art.
+  bool get _is3d => _kind == MonsterKind.dar && _sprites[Sprites.warrior] != null && _sprites[Sprites.fearMonster] != null;
+
   @override
   void dispose() {
     _t?.cancel();
+    _sprites
+      ..removeListener(_spriteReady)
+      ..dispose();
     _idle.dispose();
     _fx.dispose();
     _timer.dispose();
@@ -185,6 +201,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
       _phase = _Phase.beam;
       _energy = math.min(100, _energy + 10);
     });
+    _fx.duration = Duration(milliseconds: _is3d ? 1000 : 750);
     await _fx.forward(from: 0);
     if (!mounted) return;
     setState(() => _hp--);
@@ -232,6 +249,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
     if (!mounted) return;
     env.sfx(Sfx.monsterHit);
     setState(() => _phase = _Phase.attack);
+    _fx.duration = Duration(milliseconds: _is3d ? 1050 : 750);
     await _fx.forward(from: 0);
     if (!mounted) return;
     setState(() => _energy = math.max(0, _energy - _attack));
@@ -379,8 +397,29 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
             Positioned.fill(
               child: CustomPaint(painter: _ArenaPainter(stage: _stage)),
             ),
+            if (_is3d)
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_idle, _fx]),
+                    builder: (_, _) => CustomPaint(
+                      painter: _Battle3dPainter(
+                        warrior: _sprites[Sprites.warrior]!,
+                        monster: _sprites[Sprites.fearMonster]!,
+                        phase: _phase,
+                        idle: _idle.value,
+                        t: _fx.value,
+                        dizzy: _dizzy,
+                        poof: _poof,
+                        boss: _boss,
+                        won: _win,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             // warrior
-            Positioned(
+            if (!_is3d) Positioned(
               left: w * 0.04,
               bottom: 0,
               width: wSize,
@@ -397,7 +436,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
               ),
             ),
             // monster
-            Positioned(
+            if (!_is3d) Positioned(
               left: monsterCenter.dx - mSize / 2,
               top: monsterCenter.dy - mSize / 2,
               width: mSize,
@@ -418,7 +457,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
               ),
             ),
             // beam / projectile
-            Positioned.fill(
+            if (!_is3d) Positioned.fill(
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _fx,
@@ -437,7 +476,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
               ),
             ),
             // knowledge orb (always held, glows during the beam)
-            Positioned(left: orb.dx - 16, top: orb.dy - 16, width: 32, height: 32, child: const _BookOrb()),
+            if (!_is3d) Positioned(left: orb.dx - 16, top: orb.dy - 16, width: 32, height: 32, child: const _BookOrb()),
             if (_phase == _Phase.beam)
               Positioned(
                 left: w * 0.30,
@@ -489,7 +528,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
             if (_phase == _Phase.intro || _phase == _Phase.attack)
               Positioned(
                 right: 12,
-                top: monsterCenter.dy + mSize * 0.42,
+                top: _is3d ? 58 : monsterCenter.dy + mSize * 0.42,
                 child: Container(
                   constraints: BoxConstraints(maxWidth: w * 0.55),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -539,7 +578,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
         border: Border(top: BorderSide(color: AC.purple, width: 2)),
       ),
       child: q == null
-          ? const SizedBox(height: 150)
+          ? const SizedBox(height: 150, width: double.infinity)
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -765,4 +804,153 @@ class _FxPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FxPainter old) => old.t != t || old.phase != phase;
+}
+
+/// Both 3D fighters on one floor: dash-in, slash, flinch, claw swipe, collapse and poof.
+class _Battle3dPainter extends CustomPainter {
+  _Battle3dPainter({
+    required this.warrior,
+    required this.monster,
+    required this.phase,
+    required this.idle,
+    required this.t,
+    required this.dizzy,
+    required this.poof,
+    required this.boss,
+    required this.won,
+  });
+  final ui.Image warrior, monster;
+  final _Phase phase;
+  final double idle, t, dizzy, poof;
+  final bool boss, won;
+
+  /// Dash in, hold for the blow, step back.
+  static double _dash(double t) => t < 0.34 ? Curves.easeInOutCubic.transform(t / 0.34) : (t < 0.62 ? 1 : 1 - Curves.easeInOut.transform((t - 0.62) / 0.38));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final m = math.min(h * 0.29, w * 0.30); // one metre
+    final ground = h * 0.90;
+    final beam = phase == _Phase.beam, attack = phase == _Phase.attack, defeat = phase == _Phase.defeat;
+    const blow = 0.50;
+    final hitNow = (beam || attack) && t > blow && t < blow + 0.16;
+    final shake = hitNow ? math.sin((t - blow) * 90) * 4 * (1 - (t - blow) / 0.16) : 0.0;
+    canvas.save();
+    canvas.translate(shake, 0);
+
+    final mm = m * (boss ? 1.16 : 1.0);
+    var wx = w * 0.235, mx = w * 0.72;
+    if (beam) {
+      wx += _dash(t) * w * 0.20;
+      if (t > blow) mx += math.sin((t - blow) / (1 - blow) * math.pi) * w * 0.05;
+    }
+    if (attack) {
+      mx -= _dash(t) * w * 0.17;
+      if (t > blow) wx -= math.sin((t - blow) / (1 - blow) * math.pi) * w * 0.05;
+    }
+
+    void drawMonster() {
+      if (poof >= 1) return;
+      final (a, k) = beam && t > blow
+          ? ('hurt', (t - blow) / (1 - blow))
+          : attack
+          ? ('attack', t)
+          : defeat
+          ? ('defeat', dizzy)
+          : ('idle', idle);
+      paintSprite(canvas, monster, Sprites.fearMonster, a, k, foot: Offset(mx, ground), metre: mm, flip: true, opacity: 1 - poof, shadowWidth: 1.5);
+    }
+
+    void drawWarrior() {
+      final (a, k) = beam
+          ? ('attack', t)
+          : attack && t > blow
+          ? ('hurt', (t - blow) / (1 - blow))
+          : defeat || (phase == _Phase.over && won)
+          ? ('win', idle)
+          : ('idle', idle);
+      paintSprite(canvas, warrior, Sprites.warrior, a, k, foot: Offset(wx, ground + 8), metre: m, shadowWidth: 1.1);
+    }
+
+    if (attack) {
+      drawWarrior();
+      drawMonster();
+    } else {
+      drawMonster();
+      drawWarrior();
+    }
+
+    if (beam && t > 0.40 && t < 0.80) _slash(canvas, Offset(mx - mm * 0.25, ground - mm * 0.95), mm, (t - 0.40) / 0.40);
+    if (attack && t > 0.44 && t < 0.74) _claws(canvas, Offset(wx + m * 0.1, ground - m * 1.0), m, (t - 0.44) / 0.30);
+    if (poof > 0) _sparkles(canvas, Offset(mx, ground - mm * 0.6), mm, poof);
+    canvas.restore();
+  }
+
+  /// Golden crescent + sparks where the sword lands (a soft fade, never a strobe).
+  void _slash(Canvas canvas, Offset c, double m, double k) {
+    final fade = (1 - k).clamp(0.0, 1.0), sweep = Curves.easeOutCubic.transform((k * 2.2).clamp(0.0, 1.0));
+    canvas.save();
+    canvas.translate(c.dx - m * 0.35, c.dy + m * 0.05);
+    final r = m * 0.95;
+    const start = -1.75;
+    final end = start + 2.5 * sweep;
+    final p = Path()..addArc(Rect.fromCircle(center: Offset.zero, radius: r), start, end - start);
+    p.arcTo(Rect.fromCenter(center: Offset(-m * 0.10, 0), width: r * 1.62, height: r * 1.72), end, start - end, false);
+    p.close();
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = AC.yellow.withValues(alpha: 0.55 * fade)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, m * 0.09),
+    );
+    canvas.drawPath(p, Paint()..color = const Color(0xFFFFF6C8).withValues(alpha: 0.9 * fade));
+    canvas.restore();
+    _sparks(canvas, c, m, k, AC.yellow);
+  }
+
+  void _claws(Canvas canvas, Offset c, double m, double k) {
+    final fade = 1 - k, grow = Curves.easeOut.transform((k * 2.5).clamp(0.0, 1.0));
+    for (var i = -1; i <= 1; i++) {
+      final a = c + Offset(m * (0.42 + i * 0.16), -m * (0.38 - i * 0.05)), b = a + Offset(-m * 0.62, m * 0.72) * grow;
+      final n = Offset(m * 0.035, m * 0.03);
+      final mid = Offset.lerp(a, b, 0.5)!;
+      final path = Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(mid.dx + n.dx + 6, mid.dy + n.dy, b.dx, b.dy)
+        ..quadraticBezierTo(mid.dx - n.dx + 6, mid.dy - n.dy, a.dx, a.dy);
+      canvas.drawPath(path, Paint()..color = const Color(0xFFD9A6FF).withValues(alpha: 0.9 * fade));
+    }
+    _sparks(canvas, c, m, k, const Color(0xFFD9A6FF));
+  }
+
+  void _sparks(Canvas canvas, Offset c, double m, double k, Color col) {
+    final rnd = math.Random(3);
+    for (var i = 0; i < 14; i++) {
+      final a = rnd.nextDouble() * math.pi * 2, d = m * (0.15 + 0.75 * rnd.nextDouble() * Curves.easeOutCubic.transform(k));
+      final dir = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(
+        c + dir * d,
+        c + dir * (d + m * 0.10 * (1 - k)),
+        Paint()
+          ..color = col.withValues(alpha: 1 - k)
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  void _sparkles(Canvas canvas, Offset c, double m, double k) {
+    final rnd = math.Random(9);
+    for (var i = 0; i < 26; i++) {
+      final a = rnd.nextDouble() * math.pi * 2, d = m * 0.95 * math.sqrt(rnd.nextDouble()) * (0.5 + 0.7 * k);
+      final o = c + Offset(math.cos(a) * d, math.sin(a) * d * 0.8 - m * 0.5 * k);
+      final s = m * (0.02 + 0.05 * rnd.nextDouble()) * math.sin(k * math.pi);
+      canvas.drawCircle(o, s, Paint()..color = (i.isEven ? AC.yellow : const Color(0xFFD9A6FF)).withValues(alpha: 0.9));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Battle3dPainter old) =>
+      old.t != t || old.idle != idle || old.phase != phase || old.dizzy != dizzy || old.poof != poof || old.boss != boss || old.warrior != warrior || old.monster != monster;
 }

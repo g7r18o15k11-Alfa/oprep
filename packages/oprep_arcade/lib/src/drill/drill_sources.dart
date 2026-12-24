@@ -15,7 +15,7 @@ import 'match.dart';
 
 DrillItem _fromFact(MathFact f, String lang, String deck, {String subject = 'math'}) => DrillItem(
   id: 'gym:${f.key}',
-  prompt: f.prompt(lang).contains('?') ? f.prompt(lang) : '${f.prompt(lang)} = ?',
+  prompt: f.question(lang),
   options: [for (final o in f.options) o.show(lang)],
   correctIndex: f.answerIndex,
   explanation: f.hint(lang),

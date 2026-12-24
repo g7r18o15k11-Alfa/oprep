@@ -75,7 +75,9 @@ ArcadeEnv makeEnv(
   ArcadeMissionTask? mission,
   ArcadeStudyHooks hooks = const ArcadeStudyHooks(),
   bool reduceMotion = true,
+  ArcadeSound? sound,
 }) => ArcadeEnv(
+  sound: sound,
   gameId: gameId,
   lang: lang,
   progress: progress ?? sampleProgress(),

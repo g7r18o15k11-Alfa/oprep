@@ -270,6 +270,11 @@ void main() {
   });
 
   group('MathSkill picker (fun games)', () {
+    test('a fill-in-the-blank fact is not given a second "= ?"', () {
+      expect(MathFacts.fromKey('bond|5|10', Random(1))!.toQuestion('hi').text, '5 + ? = 10');
+      expect(MathFacts.fromKey('mul|7|8', Random(1))!.toQuestion('hi').text, '7 × 8 = ?');
+    });
+
     test('default ladder ramps up with difficulty', () {
       double meanRank(int d) {
         final p = MathQuestionPicker().pool(d);
