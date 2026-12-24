@@ -128,4 +128,20 @@ void main() {
     }
     expect(left, isEmpty);
   });
+
+  test('रेपो दर: 4 दिसंबर 2026 की ताज़ा दर प्रश्न, नोट और वन-लाइनर में; असली पेपर का प्रश्न जस का तस', () {
+    final by = {for (final (_, q) in all) q['id']: q};
+    final now = by['sipahi-q-004809']!, m = by['sipahi-q-004796']!, pyq = by['ntpc-q-017034']!;
+    expect(now['o'][now['a']], '6.00%');
+    expect(m['ml']['l2'], m['mle']['l2']);
+    expect(m['ml']['l2'].map((r) => r[1]), ['18%', '6.25%', '6.00%', '5.75%']);
+    expect(m['o'][m['a']], 'A-3, B-4, C-2, D-1');
+    expect(pyq['o'][pyq['a']], contains('5.50%'));
+    final n = gz('assets/content/sipahi/notes/economy-3-1.json.gz') as Map;
+    expect(n['md'], contains('| रेपो दर | 6.00% (4 दिसंबर 2026 से) |'));
+    expect(n['md_en'], contains('| Repo rate | 6.00% (since 4 December 2026) |'));
+    final o = (gz('assets/content/sipahi/ol/economy.json.gz') as List).firstWhere((o) => o['id'] == 'sipahi-ol-000229');
+    expect(o['x'], endsWith('6.00%'));
+    expect(o['xe'], endsWith('6.00% from 4 December 2026'));
+  });
 }

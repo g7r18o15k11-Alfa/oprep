@@ -3,7 +3,7 @@
 
 content/fixes/study_notes_map.json  {exam: {पैक-टॉपिक: [[json-पथ, टॉपिक-कोड], …]}}   (कई कोड = एक नोट के भाग)
 चलाना: python3 -I tools/content_pack/add_study_notes.py <study_notes/2026-12-24> [<2026-12-25_सुधार> [<study_notes_en>]]   (दोबारा चलाने पर 0 बदलाव)
-दूसरा फ़ोल्डर: सुधरे नोट (json/, json_en/), जो पहले वाले की जगह लेते हैं। तीसरा: वही नोट अंग्रेज़ी में, उसी ढाँचे में।
+दूसरा फ़ोल्डर: सुधरे नोट (json/), जो पहले वाले की जगह लेते हैं। तीसरा: वही नोट अंग्रेज़ी में, उसी ढाँचे में।
 ऐप में केवल पढ़ने का पाठ जाता है: अनुमान, भार, परत और कोड नहीं। पहले से बने नोट को नहीं छूता।
 """
 import collections, gzip, io, json, os, re, sys
@@ -15,9 +15,6 @@ from clean_text import clean  # noqa: E402
 
 CONTENT = os.path.join(ROOT, 'app', 'assets', 'content')
 SRC = 'ALFA स्टडी नोट्स 2026-12-24'
-
-
-NO_EN = ('ALFA_SSC-GD_',)  # हिंदी नोट नए विश्लेषण से दोबारा बने, अनुवाद बाकी: मेल न खाती English नहीं दिखानी
 
 
 def read(p):
@@ -81,10 +78,9 @@ def main(src, fixed='', english=''):
     def topic(path, code, en=False):
         if (path, en) not in cache:
             name = os.path.basename(path)
-            where = [os.path.join(fixed, 'json_en' if en else 'json', name),
-                     os.path.join(english, path.split('/')[0], name) if en else os.path.join(src, path)]
-            p = None if en and name.startswith(NO_EN) else next((p for p in where if os.path.isfile(p)), None)
-            if en and not p:  # हिंदी-विषय, या अनुवाद बाकी
+            where = [os.path.join(english, path.split('/')[0], name)] if en else [os.path.join(fixed, 'json', name), os.path.join(src, path)]
+            p = next((p for p in where if os.path.isfile(p)), None)
+            if en and not p:  # हिंदी-विषय के नोट हिंदी में ही
                 return None
             d = json.load(open(p, encoding='utf-8'))
             cache[path, en] = {t['key']: t for b in d['blocks'] for t in b.get('topics') or []}

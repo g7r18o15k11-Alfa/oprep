@@ -14,4 +14,5 @@ fix
 python3 -I $T/fix_oneliners.py
 python3 -I $T/apply_english.py
 fix
+python3 -I $T/apply_rates.py || [ $? = 1 ]
 python3 -I $T/hide_questions.py | head -1

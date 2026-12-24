@@ -138,8 +138,12 @@ class Pack:
         self.fresh = fresh
         self.mcq = {r['id']: r for e in ('sipahi', 'daroga') for r in rows(f'mcq_{e}.jsonl')}
         # दौर 4 की खेप में हिंदी नहीं है: मिलान केवल ID से, इसलिए इनकी जाँच (विकल्प-संख्या, अंक, देवनागरी) ही पहरा है
-        self.late = {r['id']: r['en'] for n in ('ntpc_gd_25dec/mcq.jsonl', 'app_todo_25dec/questions_en.jsonl') for r in rows(n)}
-        self.redo = {r['id'] for r in rows('app_todo_25dec/questions_en.jsonl')}  # हिंदी सुधरी, इसलिए English भी बदले
+        self.late, self.redo = collections.defaultdict(dict), collections.defaultdict(set)
+        for n in ('ntpc_gd_25dec/mcq.jsonl', 'app_todo_25dec/questions_en.jsonl', 'app_todo_25dec/questions_en_2.jsonl'):
+            for r in rows(n):
+                self.late[r['id']].update(r['en'])
+                if n.startswith('app_todo'):  # इनकी हिंदी सुधरी है, इसलिए पहले से लगी English भी बदले
+                    self.redo[r['id']] |= set(r['en'])
         # इनकी English 107वें संशोधन वाली हिंदी की है; वह हिंदी लगी हो तभी लगे
         self.need = json.load(open(os.path.join(ROOT, 'content', 'fixes', 'english_needs_107.json'), encoding='utf-8'))
         self.order = {i: r for r in json.load(open(os.path.join(SRC, 'option_order_fix_extra.json'), encoding='utf-8')) for i in r['ids']}
@@ -224,7 +228,7 @@ class Pack:
             q['oe'], n = list(q['o']), n + 1
             c['विकल्प हिंदी में ही'] += 1
         for k, ke, name in (('q', 'qe', 'प्रश्न'), ('x', 'xe', 'व्याख्या')):
-            new = i in self.redo and k in (self.late.get(i) or {})
+            new = k in self.redo.get(i, ())
             if not en.get(k) or not (new or empty(q.get(ke))) or empty(q.get(k)):
                 continue
             src = apply_fixes.notes(i, hi.get(k)) if k == 'x' else hi.get(k)
@@ -237,7 +241,7 @@ class Pack:
                 if canon(src) != canon(q.get(k)):
                     self.near.append((i, k, src, q[k], q[ke]))
                 c[name] += 1
-        if en.get('o') and i not in self.opts and i not in KEEP_HINDI and (empty(q.get('oe')) or i in self.redo and 'o' in (self.late.get(i) or {})):
+        if en.get('o') and i not in self.opts and i not in KEEP_HINDI and (empty(q.get('oe')) or 'o' in self.redo.get(i, ())):
             o, v = q.get('o') or [], [a.split('\n')[-1].strip() if a.count('\n') == 1 else a.strip() for a in en['o']]
             h = [a.split('\n')[0] if a.count('\n') == 1 and not DEV.search(a.split('\n')[1]) else a for a in hi.get('o') or []]
             if len(v) != len(o) or len(h) != len(o) or not all(same(a, b) for a, b in zip(h, o)):

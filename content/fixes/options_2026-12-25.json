@@ -1048,5 +1048,26 @@
 "686 cm²",
 "882 cm²"
 ]
+},
+{
+"id": "ntpc-mx-mq-135216",
+"old": [
+"Hold down the Shift key while clicking on th documents./डॉक्यूमेंट्स पर क्लिक करते समय Shi कंुजी दबाए रखना।",
+"Hold down the Tab key while clicking on th documents./डॉक्यूमेंट्स पर क्लिक करते समय Ta कुंजी दबाए रखना।",
+"Hold down the Windows key while clickin on the documents./डॉक्यूमेंट्स पर क्लिक कर समय Windows कुंजी दबाए रखना।",
+"Hold down the Alt key while clicking on th documents./डॉक्यूमेंट्स पर क्लिक करते समय A कुंजी दबाए रखना।"
+],
+"o": [
+"डॉक्यूमेंट्स पर क्लिक करते समय Shift कुंजी दबाए रखना।",
+"डॉक्यूमेंट्स पर क्लिक करते समय Tab कुंजी दबाए रखना।",
+"डॉक्यूमेंट्स पर क्लिक करते समय Windows कुंजी दबाए रखना।",
+"डॉक्यूमेंट्स पर क्लिक करते समय Alt कुंजी दबाए रखना।"
+],
+"oe": [
+"Hold down the Shift key while clicking on the documents.",
+"Hold down the Tab key while clicking on the documents.",
+"Hold down the Windows key while clicking on the documents.",
+"Hold down the Alt key while clicking on the documents."
+]
 }
 ]
