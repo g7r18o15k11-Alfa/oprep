@@ -25,6 +25,8 @@ notes = {}
 for fn in sorted(os.listdir(ND)):
     j = json.loads(gzip.open(f'{ND}/{fn}').read())
     m = re.match(r'(.+)-(\d+)-(\d+)$', j['topic'])
+    if not m:  # mb-eng-…: अंग्रेज़ी विषय के नोट मास्टर बैंक में नहीं हैं
+        continue
     notes[j['topic']] = dict(j, num=f'{m[2]}.{m[3]}')
 
 def nid(t): return f'alfa-sipahi-{t}'

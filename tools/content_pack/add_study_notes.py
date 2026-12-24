@@ -2,7 +2,8 @@
 """QA से पास स्टडी नोट्स (exam_packs/study_notes) को ऐप के उन टॉपिकों में text नोट बनाकर रखता है जिनमें कोई नोट नहीं।
 
 content/fixes/study_notes_map.json  {exam: {पैक-टॉपिक: [[json-पथ, टॉपिक-कोड], …]}}   (कई कोड = एक नोट के भाग)
-चलाना: python3 -I tools/content_pack/add_study_notes.py <study_notes/2026-12-24 फ़ोल्डर>   (दोबारा चलाने पर 0 बदलाव)
+चलाना: python3 -I tools/content_pack/add_study_notes.py <study_notes/2026-12-24> [<2026-12-25_सुधार> [<study_notes_en>]]   (दोबारा चलाने पर 0 बदलाव)
+दूसरा फ़ोल्डर: सुधरे नोट (json/, json_en/), जो पहले वाले की जगह लेते हैं। तीसरा: वही नोट अंग्रेज़ी में, उसी ढाँचे में।
 ऐप में केवल पढ़ने का पाठ जाता है: अनुमान, भार, परत और कोड नहीं। पहले से बने नोट को नहीं छूता।
 """
 import collections, gzip, io, json, os, re, sys
@@ -62,7 +63,7 @@ def md_of(topic, level='##', first=1):
             elif b['t'] == 'box':
                 out += [f"> **{one(b['title'])}**", *('> - ' + one(i) for i in b['items'])]
             elif b['t'] == 'note':
-                if 'पूरी सूची में कुल' not in b['text']:  # छपी पुस्तिका की टिप्पणी
+                if not re.search('पूरी सूची में कुल|in the full list', b['text']):  # छपी पुस्तिका की टिप्पणी
                     out += [one(b['text'])]
             else:
                 raise SystemExit(f"अनजान खंड {b['t']}")
@@ -70,15 +71,31 @@ def md_of(topic, level='##', first=1):
     return '\n'.join(out).strip() + '\n', n
 
 
-def main(src):
+def main(src, fixed='', english=''):
     plan = json.load(open(os.path.join(ROOT, 'content', 'fixes', 'study_notes_map.json'), encoding='utf-8'))
     cache = {}
 
-    def topic(path, code):
-        if path not in cache:
-            d = json.load(open(os.path.join(src, path), encoding='utf-8'))
-            cache[path] = {t['key']: t for b in d['blocks'] for t in b.get('topics') or []}
-        return cache[path][code]
+    def topic(path, code, en=False):
+        if (path, en) not in cache:
+            name = os.path.basename(path)
+            where = [os.path.join(fixed, 'json_en' if en else 'json', name),
+                     os.path.join(english, path.split('/')[0], name) if en else os.path.join(src, path)]
+            p = next((p for p in where if os.path.isfile(p)), None)
+            if en and not p:  # हिंदी-विषय के नोट हिंदी में ही
+                return None
+            d = json.load(open(p, encoding='utf-8'))
+            cache[path, en] = {t['key']: t for b in d['blocks'] for t in b.get('topics') or []}
+        return cache[path, en][code]
+
+    def build(title, parts, en=False):
+        md = [f'# {title}\n']
+        for path, code in parts:
+            tp = topic(path, code, en)
+            if len(parts) > 1:
+                name = one(tp['title'])
+                md.append(f"## {name if len(name) <= 45 else name.split(':')[0]}\n")
+            md.append(md_of(tp, '###' if len(parts) > 1 else '##')[0])
+        return '\n'.join(md)
 
     for exam, tops in plan.items():
         mp, c = os.path.join(CONTENT, exam, 'manifest.json.gz'), collections.Counter()
@@ -89,18 +106,12 @@ def main(src):
             p = os.path.join(CONTENT, exam, 'notes', f'{tid}.json.gz')
             if (os.path.exists(p) and read(p).get('source') != SRC) or t.get('nk'):
                 raise SystemExit(f'{exam}/{tid}: नोट पहले से है')
-            md, n = [f"# {t['hi']}\n"], 1
-            for path, code in parts:
-                tp = topic(path, code)
-                if len(parts) > 1:
-                    name = one(tp['title'])
-                    md.append(f"## {name if len(name) <= 45 else name.split(':')[0]}\n")
-                    body, _ = md_of(tp, '###')
-                else:
-                    body, _ = md_of(tp)
-                md.append(body)
+            new = {'topic': tid, 'title': t['hi'], 'kind': 'alfa', 'source': SRC, 'md': build(t['hi'], parts)}
+            if english and all(topic(*x, True) for x in parts):
+                c['English'] += 1
+                new.update(md_en=build(t['en'], parts, True), title_en=t['en'])
             c['नोट'] += 1
-            c['बदले'] += write(p, {'topic': tid, 'title': t['hi'], 'kind': 'alfa', 'source': SRC, 'md': '\n'.join(md)})
+            c['बदले'] += write(p, new)
             t['notes'] = True
         man['counts']['notes'] = sum(1 for t in nodes.values() if t.get('notes'))
         c['manifest'] = write(mp, man)
@@ -108,4 +119,4 @@ def main(src):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:4])

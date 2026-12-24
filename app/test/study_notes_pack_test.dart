@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 279, 'daroga': 133, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
+    const least = {'sipahi': 288, 'daroga': 133, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -36,9 +36,26 @@ void main() {
         for (final t in blocks.whereType<MdTable>()) {
           expect({for (final r in t.rows) r.length}.length, 1, reason: '${f.path}: ${t.rows.first}');
         }
-        expect(RegExp(r'\b[A-Z]{3}-[A-Z]{3}-\d\d|</?b>|पूरी सूची में कुल').hasMatch(md), isFalse, reason: f.path);
+        expect(RegExp(r'\b[A-Z]{3}-[A-Z]{3}-\d\d|</?b>|पूरी सूची में कुल|in the full list').hasMatch(md), isFalse, reason: f.path);
       }
     }
+  });
+
+  test('English नोट: हिंदी वाले जैसा ही ढाँचा (खंड, तालिका, बिंदु) और देवनागरी नहीं', () {
+    var n = 0;
+    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']) {
+      for (final f in Directory('assets/content/$exam/notes').listSync().whereType<File>()) {
+        final d = _gz(f) as Map;
+        final en = d['md_en'] as String?;
+        if (en == null) continue;
+        n++;
+        String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
+        expect(shape(en), shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', '')), reason: f.path);
+        expect(RegExp('[\u0904-\u0963]').hasMatch(en), isFalse, reason: f.path);
+        expect(en, isNot(contains('in the full list')), reason: f.path);
+      }
+    }
+    expect(n, greaterThan(470));
   });
 
   test('content का हर फ़ोल्डर pubspec में दर्ज है (नहीं तो फ़ाइल APK में जाती ही नहीं)', () {
@@ -49,8 +66,26 @@ void main() {
     }
   });
 
+  for (final (exam, topic) in [('sipahi', 'maths-5-5'), ('daroga', 'polity-union-1'), ('ntpc', 'mb-mat-ari-05')]) {
+    testWidgets('$exam/$topic English में 320×640 पर खुले', (t) async {
+      phone(t, w: 320, h: 640);
+      final st = await seeded(t);
+      st.lang = 'en';
+      final m = (await t.runAsync(() => st.repo.manifest(exam)))!;
+      await t.pumpWidget(app(st, NotesScreen(exam: exam, topic: m.topicById[topic]!)));
+      for (var i = 0; i < 6; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+        await settle(t);
+      }
+      expect(t.takeException(), isNull);
+      expect(find.textContaining(RegExp('[क-ह][ऀ-ॿ ]{4}'), findRichText: true), findsNothing);
+      await expectLater(find.byType(NotesScreen), matchesGoldenFile('goldens/study_notes/${exam}_${topic}_en_320.png'));
+      await teardown(t);
+    });
+  }
+
   for (final (exam, topic) in [('daroga', 'polity-union-1'), ('ntpc', 'mb-mat-ari-05'), ('sscgd', 'mb-eng-grm-02'), ('agniveer', 'mb-rea-ver-04'),
-        ('sipahi', 'maths-5-5'), ('sipahi', 'chemistry-5-3'), ('sipahi', 'physics-3-3'), ('sipahi', 'hindi-1-1'), ('sipahi', 'maths-4-4')]) {
+        ('sipahi', 'maths-5-5'), ('sipahi', 'chemistry-5-3'), ('sipahi', 'physics-3-3'), ('sipahi', 'hindi-1-1'), ('sipahi', 'mb-eng-grm-02'), ('sipahi', 'mb-eng-voc-01'), ('sipahi', 'maths-4-4')]) {
     testWidgets('$exam/$topic 320×640 पर खुले', (t) async {
       phone(t, w: 320, h: 640);
       final st = await seeded(t);

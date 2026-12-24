@@ -1004,9 +1004,9 @@
 "id": "daroga-q-001934",
 "o": [
 "1:1:1",
-"4:4:5",
+"4:4:√5",
 "2:2:5",
-"4:2: 2"
+"4:2:2"
 ],
 "a_old": 3,
 "a": 1,
@@ -1248,10 +1248,10 @@
 {
 "id": "daroga-q-002895",
 "o": [
-"Deposition /निक्षेप",
-"Sublimation /उर्ध्वपातन",
-"Condensation /संघनन",
-"Freezing /जमना"
+"निक्षेप",
+"उर्ध्वपातन",
+"संघनन",
+"जमना"
 ],
 "a_old": 1,
 "a": 0,
@@ -1755,10 +1755,10 @@
 {
 "id": "daroga-q-002899",
 "o": [
-"The Aircraft Draft Act, 2023 /विमान मसौदा अधिनियम, 2023",
-"The Aircraft Bill - 2023 /विमान विधेयक -2023",
-"The Aviation Improvement Bill, 2023 /विमानन सुधार विधेयक, 2023",
-"Civil Aviation Bill /नागरिक उड्डयन विधेयक"
+"विमान मसौदा अधिनियम, 2023",
+"विमान विधेयक -2023",
+"विमानन सुधार विधेयक, 2023",
+"नागरिक उड्डयन विधेयक"
 ],
 "a_old": 0,
 "a": 1,
@@ -1827,7 +1827,7 @@
 {
 "id": "daroga-q-004483",
 "o": [
-"a-2, b-1, c-3, d-4 (संदर्भित वर्ष के आधार पर)",
+"a-2, b-1, c-3, d-4",
 "a-1, b-2, c-3, d-4",
 "a-3, b-4, c-1, d-2",
 "a-4, b-3, c-2, d-1"
@@ -1901,7 +1901,7 @@
 {
 "id": "daroga-q-005085",
 "o": [
-"द वेजिटेरियन (The Vegetarian)",
+"द वेजिटेरियन",
 "टॉम्ब ऑफ सैंड",
 "काईरॉस",
 "टाइम शेल्टर"
@@ -1913,14 +1913,14 @@
 {
 "id": "daroga-q-005438",
 "o": [
-"सूर्य किरण (Surya Kiran)",
-"संप्रति",
+"सूर्य किरण",
+"सम्प्रीति",
 "मित्र शक्ति",
-"वज्न प्रहार"
+"वज्र प्रहार"
 ],
 "a_old": 1,
 "a": 0,
-"why": "संप्रति भारत-बांग्लादेश अभ्यास है"
+"why": "सम्प्रीति भारत-बांग्लादेश अभ्यास है"
 },
 {
 "id": "daroga-q-005567",
@@ -3288,10 +3288,10 @@
 "पर्यावरणीय अपराधों के खिलाफ कार्रवाई"
 ],
 "oe": [
-"Vaccine related to COVID-19.",
-"Military operation against Terrorism.",
-"Reliep and Rescue operation Scheme.",
-"Action against environmental offence."
+"Vaccine for COVID-19 (coronavirus)",
+"Military action against terrorism",
+"Relief and rescue operation for a cyclonic storm",
+"Action against environmental crimes"
 ],
 "oe_old": [
 "Vaccine related to COVID-19.",
@@ -3310,10 +3310,10 @@
 "पर्यावरणीय अपराधों के खिलाफ कार्रवाई"
 ],
 "oe": [
-"Vaccine related to COVID-19.",
-"Military operation against Terrorism.",
-"Reliep and Rescue operation Scheme.",
-"Action against environmental offence."
+"Vaccine for COVID-19 (coronavirus)",
+"Military action against terrorism",
+"Relief and rescue operation for a cyclonic storm",
+"Action against environmental crimes"
 ],
 "oe_old": [
 "Vaccine related to COVID-19.",
@@ -3332,10 +3332,10 @@
 "पर्यावरणीय अपराधों के खिलाफ कार्रवाई"
 ],
 "oe": [
-"Vaccine related to COVID-19.",
-"Military operation against Terrorism.",
-"Reliep and Rescue operation Scheme.",
-"Action against environmental offence."
+"Vaccine for COVID-19 (coronavirus)",
+"Military action against terrorism",
+"Relief and rescue operation for a cyclonic storm",
+"Action against environmental crimes"
 ],
 "oe_old": [
 "Vaccine related to COVID-19.",
@@ -3618,10 +3618,10 @@
 "अर्थव्यवस्था का ढांचा"
 ],
 "oe": [
-"nominal composition",
-"real composition",
+"nominal structure",
+"real structure",
 "real GDP",
-"structural composition"
+"structure of the economy"
 ],
 "oe_old": [
 "structural composition",
@@ -3640,10 +3640,10 @@
 "अर्थव्यवस्था का ढांचा"
 ],
 "oe": [
-"nominal composition",
-"real composition",
+"nominal structure",
+"real structure",
 "real GDP",
-"structural composition"
+"structure of the economy"
 ],
 "oe_old": [
 "structural composition",
@@ -3774,14 +3774,14 @@
 "oe": [
 "Ministry of Finance",
 "Regional Rural Bank",
-"Cooperative credit societies",
+"Cooperative Credit Societies",
 "Agricultural Trader"
 ],
 "oe_old": [
-"Agricultural Trader",
 "Ministry of Finance",
 "Regional Rural Bank",
-"Moneylender"
+"Cooperative credit societies",
+"Agricultural Trader"
 ],
 "a": 0
 },
@@ -3796,14 +3796,14 @@
 "oe": [
 "Ministry of Finance",
 "Regional Rural Bank",
-"Cooperative credit societies",
+"Cooperative Credit Societies",
 "Agricultural Trader"
 ],
 "oe_old": [
-"Agricultural Trader",
 "Ministry of Finance",
 "Regional Rural Bank",
-"Moneylender"
+"Cooperative credit societies",
+"Agricultural Trader"
 ],
 "a": 0
 },
@@ -4168,10 +4168,10 @@
 "सेब"
 ],
 "oe": [
-"sweet potato",
-"chemical sweetners",
-"sugar cane",
-"apple"
+"Sweet potato",
+"Chemical sweeteners",
+"Sugarcane",
+"Apple"
 ],
 "oe_old": [
 "sugar cane",
@@ -4190,10 +4190,10 @@
 "सेब"
 ],
 "oe": [
-"sweet potato",
-"chemical sweetners",
-"sugar cane",
-"apple"
+"Sweet potato",
+"Chemical sweeteners",
+"Sugarcane",
+"Apple"
 ],
 "oe_old": [
 "sugar cane",
@@ -5357,7 +5357,7 @@
 ],
 "oe": [
 "Hammer",
-"Shovel",
+"Ladle",
 "Wheel",
 "Door"
 ],
@@ -5379,7 +5379,7 @@
 ],
 "oe": [
 "Hammer",
-"Shovel",
+"Ladle",
 "Wheel",
 "Door"
 ],
@@ -5401,7 +5401,7 @@
 ],
 "oe": [
 "Hammer",
-"Shovel",
+"Ladle",
 "Wheel",
 "Door"
 ],
@@ -5423,7 +5423,7 @@
 ],
 "oe": [
 "Hammer",
-"Shovel",
+"Ladle",
 "Wheel",
 "Door"
 ],
@@ -5444,7 +5444,7 @@
 "अत्यावश्यक"
 ],
 "oe": [
-"SIGNIFICANT",
+"PURPOSEFUL",
 "REQUIRED",
 "IRRELEVANT",
 "VITAL"
@@ -5466,7 +5466,7 @@
 "अत्यावश्यक"
 ],
 "oe": [
-"SIGNIFICANT",
+"PURPOSEFUL",
 "REQUIRED",
 "IRRELEVANT",
 "VITAL"
@@ -5732,7 +5732,7 @@
 "oe": [
 "N1515OM9HIU",
 "N1515O9MHIU",
-"N1515ON95HIU",
+"N1515ON9HIU",
 "N1515M9OHIU"
 ],
 "oe_old": [
@@ -5754,7 +5754,7 @@
 "oe": [
 "N1515OM9HIU",
 "N1515O9MHIU",
-"N1515ON95HIU",
+"N1515ON9HIU",
 "N1515M9OHIU"
 ],
 "oe_old": [
@@ -5776,7 +5776,7 @@
 "oe": [
 "N1515OM9HIU",
 "N1515O9MHIU",
-"N1515ON95HIU",
+"N1515ON9HIU",
 "N1515M9OHIU"
 ],
 "oe_old": [
@@ -7226,10 +7226,10 @@
 "(i) और (ii) दोनों"
 ],
 "oe": [
-"Only II",
-"Neither I nor II",
-"Only I",
-"Both I and II"
+"Only (ii)",
+"Neither (i) nor (ii)",
+"Only (i)",
+"Both (i) and (ii)"
 ],
 "oe_old": [
 "Only I",
@@ -7248,10 +7248,10 @@
 "(i) और (ii) दोनों"
 ],
 "oe": [
-"Only II",
-"Neither I nor II",
-"Only I",
-"Both I and II"
+"Only (ii)",
+"Neither (i) nor (ii)",
+"Only (i)",
+"Both (i) and (ii)"
 ],
 "oe_old": [
 "Only I",
@@ -8063,7 +8063,7 @@
 ],
 "oe": [
 "Bones",
-"Plant",
+"Plants",
 "Feet",
 "Skin"
 ],
@@ -8085,7 +8085,7 @@
 ],
 "oe": [
 "Bones",
-"Plant",
+"Plants",
 "Feet",
 "Skin"
 ],
@@ -8590,10 +8590,10 @@
 "न तो I और न ही II"
 ],
 "oe": [
-"Both (i) and (ii)",
-"Only (ii)",
-"Only (i)",
-"Neither (i) nor (ii)"
+"Both I and II",
+"Only II",
+"Only I",
+"Neither I nor II"
 ],
 "oe_old": [
 "Both (i) and (ii)",
@@ -8612,10 +8612,10 @@
 "न तो I और न ही II"
 ],
 "oe": [
-"Both (i) and (ii)",
-"Only (ii)",
-"Only (i)",
-"Neither (i) nor (ii)"
+"Both I and II",
+"Only II",
+"Only I",
+"Neither I nor II"
 ],
 "oe_old": [
 "Both (i) and (ii)",
@@ -8634,10 +8634,10 @@
 "न तो I और न ही II"
 ],
 "oe": [
-"Both (i) and (ii)",
-"Only (ii)",
-"Only (i)",
-"Neither (i) nor (ii)"
+"Both I and II",
+"Only II",
+"Only I",
+"Neither I nor II"
 ],
 "oe_old": [
 "Both (i) and (ii)",
@@ -8971,9 +8971,9 @@
 ],
 "oe": [
 "Juvenile Justice Act",
-"Hindu succession act",
-"Hindu adoption act",
-"Indian Advocate's Act"
+"Hindu Succession Act",
+"Hindu Adoption Act",
+"Indian Advocates Act"
 ],
 "a": 0
 },
@@ -8993,9 +8993,9 @@
 ],
 "oe": [
 "Juvenile Justice Act",
-"Hindu succession act",
-"Hindu adoption act",
-"Indian Advocate's Act"
+"Hindu Succession Act",
+"Hindu Adoption Act",
+"Indian Advocates Act"
 ],
 "a": 0
 },
@@ -9015,9 +9015,9 @@
 ],
 "oe": [
 "Juvenile Justice Act",
-"Hindu succession act",
-"Hindu adoption act",
-"Indian Advocate's Act"
+"Hindu Succession Act",
+"Hindu Adoption Act",
+"Indian Advocates Act"
 ],
 "a": 0
 },
@@ -9190,10 +9190,10 @@
 "Term of office of president"
 ],
 "oe": [
-"Provision related to quorum",
-"Fundamental right",
-"Term of office of president",
-"Any subject in 7th schedule"
+"Quorum in Parliament",
+"Fundamental Rights",
+"Election of the President and its procedure",
+"Any of the lists in the Seventh Schedule"
 ],
 "a": 0
 },
@@ -9212,10 +9212,10 @@
 "Term of office of president"
 ],
 "oe": [
-"Provision related to quorum",
-"Fundamental right",
-"Term of office of president",
-"Any subject in 7th schedule"
+"Quorum in Parliament",
+"Fundamental Rights",
+"Election of the President and its procedure",
+"Any of the lists in the Seventh Schedule"
 ],
 "a": 0
 },
@@ -9256,10 +9256,10 @@
 "on a strongly jointed rocky terrain"
 ],
 "oe": [
-"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
-"when streams flow in different directions from a central peak or dome like structure",
-"when a river is joined by its tributaries at approximately right angles",
-"on a strongly jointed rocky terrain"
+"is formed when the river channel follows the slope of the plain and, with its tributaries, resembles the branches of a tree",
+"is formed when streams flow in different directions from a central peak or dome-like structure",
+"is formed when a river is joined by its tributaries at approximately right angles",
+"is formed on a strongly jointed rocky terrain"
 ],
 "a": 0
 },
@@ -9278,10 +9278,10 @@
 "on a strongly jointed rocky terrain"
 ],
 "oe": [
-"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
-"when streams flow in different directions from a central peak or dome like structure",
-"when a river is joined by its tributaries at approximately right angles",
-"on a strongly jointed rocky terrain"
+"is formed when the river channel follows the slope of the plain and, with its tributaries, resembles the branches of a tree",
+"is formed when streams flow in different directions from a central peak or dome-like structure",
+"is formed when a river is joined by its tributaries at approximately right angles",
+"is formed on a strongly jointed rocky terrain"
 ],
 "a": 0
 },
@@ -9300,10 +9300,10 @@
 "on a strongly jointed rocky terrain"
 ],
 "oe": [
-"when the river channel follows the slope of the terrain and with its tributaries resembles the branches of a tree",
-"when streams flow in different directions from a central peak or dome like structure",
-"when a river is joined by its tributaries at approximately right angles",
-"on a strongly jointed rocky terrain"
+"is formed when the river channel follows the slope of the plain and, with its tributaries, resembles the branches of a tree",
+"is formed when streams flow in different directions from a central peak or dome-like structure",
+"is formed when a river is joined by its tributaries at approximately right angles",
+"is formed on a strongly jointed rocky terrain"
 ],
 "a": 0
 },
@@ -9366,8 +9366,8 @@
 "RYZIC2"
 ],
 "oe": [
-"RYZIC2",
-"RYZIC3",
+"RYZJC2",
+"RYZJC3",
 "RHAKO1",
 "RHAKO2"
 ],
@@ -9388,8 +9388,8 @@
 "RYZIC2"
 ],
 "oe": [
-"RYZIC2",
-"RYZIC3",
+"RYZJC2",
+"RYZJC3",
 "RHAKO1",
 "RHAKO2"
 ],
@@ -9410,8 +9410,8 @@
 "RYZIC2"
 ],
 "oe": [
-"RYZIC2",
-"RYZIC3",
+"RYZJC2",
+"RYZJC3",
 "RHAKO1",
 "RHAKO2"
 ],
@@ -9916,9 +9916,9 @@
 "Only the elected members of both Houses of Parliament"
 ],
 "oe": [
-"Only the members' of Council of States",
-"the Elected Members of both Houses of Parliament and State Legislative Assemblies.",
-"Only the Members of State Legislative Assemblies",
+"Only the members of Rajya Sabha",
+"The elected members of both Houses of Parliament and State Legislative Assemblies",
+"Only the members of State Legislative Assemblies",
 "Only the elected members of both Houses of Parliament"
 ],
 "a": 1
@@ -9938,9 +9938,9 @@
 "Only the elected members of both Houses of Parliament"
 ],
 "oe": [
-"Only the members' of Council of States",
-"the Elected Members of both Houses of Parliament and State Legislative Assemblies.",
-"Only the Members of State Legislative Assemblies",
+"Only the members of Rajya Sabha",
+"The elected members of both Houses of Parliament and State Legislative Assemblies",
+"Only the members of State Legislative Assemblies",
 "Only the elected members of both Houses of Parliament"
 ],
 "a": 1
@@ -9960,10 +9960,10 @@
 "Seventh five year plan"
 ],
 "oe": [
-"Fourth five year plan",
-"Fifth five year plan",
-"Sixth five year plan",
-"Seventh five year plan"
+"Fourth Five-Year Plan",
+"Fifth Five-Year Plan",
+"Sixth Five-Year Plan",
+"Seventh Five-Year Plan"
 ],
 "a": 0
 },
@@ -9982,10 +9982,10 @@
 "Seventh five year plan"
 ],
 "oe": [
-"Fourth five year plan",
-"Fifth five year plan",
-"Sixth five year plan",
-"Seventh five year plan"
+"Fourth Five-Year Plan",
+"Fifth Five-Year Plan",
+"Sixth Five-Year Plan",
+"Seventh Five-Year Plan"
 ],
 "a": 0
 },

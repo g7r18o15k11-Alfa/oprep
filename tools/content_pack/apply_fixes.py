@@ -53,6 +53,27 @@ def short(b, limit=161):
     return b[:max([e for e in ends if e <= limit] or ends[:1])]
 
 
+HAND = {r['id']: r for r in json.load(open(os.path.join(ROOT, 'content', 'fixes', 'options_2026-12-25.json'), encoding='utf-8'))}
+
+
+def pair_options(q):
+    """हाथ से देखे विकल्प (हिंदी + English पूरी सूची); फिर "Smell /गंध" जैसी हिंदी सूची में केवल हिंदी, जब English अपने खाने में हो"""
+    r = HAND.get(q['id'])
+    if r and (q.get('o') != r['o'] or q.get('oe') != r['oe']) and q.get('o') in (r['old'], clean(r['old'], 'o'), r['o']):
+        q['o'], q['oe'] = list(r['o']), list(r['oe'])
+        return 1
+    o, e, cut = q.get('o') or [], q.get('oe') or [], []
+    if not o or len(o) != len(e) or not all('/' in str(a) for a in o):
+        return 0
+    for a, b in zip(o, e):
+        m = re.match(re.escape(b.strip()) + r'\s*/\s*(.*[ऀ-ॿ].*)$', a.strip(), re.S)
+        if not m or sorted(re.findall(r'\d+', m[1])) != sorted(re.findall(r'\d+', b)):
+            return 0
+        cut.append(m[1].strip())
+    q['o'] = cut
+    return 1
+
+
 def fix_facts(o, facts):
     """जुड़े तथ्य: बीच वाक्य में "…" पर कटी पंक्ति पूरी, उलटी तालिका-पंक्ति सीधी, null = पंक्ति हटे"""
     f = o.get('f')
@@ -67,6 +88,7 @@ def fix_facts(o, facts):
             b = re.sub(r'\s*\((?:मद्य|वन|अग्नि|होमगार्ड)\s*20\d\d\)|\s*★?\s*(?:मद्य|वन|अग्नि|होमगार्ड)\s*20\d\d$', '', b)
         if b and 'o' in o:
             b = short(b)
+        b = clean_text.powers(b) if b else b
         if b and b not in new and b != o.get('x'):
             new.append(b)
             keep.append((n, b == a))
@@ -137,6 +159,7 @@ def main():
             # वही खाना पहले भी सुधरा हो तो दोनों कदम एक में, ताकि दोबारा चलाने पर कुछ न बदले
             before = [y for y in text[x['id']] if (y['field'], y.get('i')) == (x['field'], x.get('i'))]
             if before and before[-1]['new'] == x['old']:
+                before[-1].setdefault('mid', []).append(x['old'])  # पैक बीच वाले रूप में हो सकता है
                 before[-1]['new'] = x['new']
             else:
                 text[x['id']].append(x)
@@ -173,11 +196,14 @@ def main():
                 cur = (box.get(k) if isinstance(box, dict) else box[k] if k < len(box) else None)
                 if cur == tidy(i, x['new'], x['field']):
                     continue
-                if (cur or '') != tidy(i, x['old'], x['field']):
+                if (cur or '') not in [tidy(i, v, x['field']) for v in [x['old'], *x.get('mid', ())]]:
                     bad.append(f"{i}.{x['field']}")
                     continue
                 box[k], hit = tidy(i, x['new'], x['field']), True
                 c['पाठ'] += 1
+            if pair_options(q):
+                hit = True
+                c['विकल्प-सूची'] += 1
             if i in ans:
                 x = ans[i]
                 seen.add(i)
@@ -218,6 +244,10 @@ def main():
             if cut and o['x'].endswith(cut):
                 o['x'], hit = o['x'][:-len(cut)].rstrip(), True
                 c['वन-लाइनर'] += 1
+            for k in ('x', 'xe'):
+                if o.get(k) and clean_text.powers(o[k]) != o[k]:
+                    o[k], hit = clean_text.powers(o[k]), True
+                    c['घात'] += 1
             if fix_facts(o, facts):
                 hit = True
                 c['तथ्य (वन-लाइनर)'] += 1

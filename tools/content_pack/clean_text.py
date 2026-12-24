@@ -62,6 +62,32 @@ def pi(v):
     return re.sub(r'\s+', ' ', t) + (' (π = 22/7 लीजिए)' if hi else ' (Take π = 22/7)')
 
 
+SUP = str.maketrans('0123456789+-−–=()nxyzabcikrmt', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻⁼⁽⁾ⁿˣʸᶻᵃᵇᶜⁱᵏʳᵐᵗ')
+
+
+def powers(s):
+    """"44^th" → "44th", "cm^2" और "cm2" → "cm²", "x^(n-1)" → "xⁿ⁻¹"। चिह्न-श्रेणी के अकेले ^ और भिन्न/दशमलव घात वैसे ही रहते हैं"""
+    w = s
+    if '^' in w:
+        w = re.sub(r'(?<=\d)\^(st|nd|rd|th)(?=[A-Za-z])', r'\1 ', w)
+        w = re.sub(r'(?<=[\di)])\^(?=st\b|nd\b|rd\b|th\b|व)', '', w)
+        w = re.sub(r'(?<=\d)\^o\b', '°', w)
+        w = re.sub(r'⁻\^(\d+)', lambda m: '⁻' + m[1].translate(SUP), w)
+        w = re.sub(r'\^(?=[⁰¹²³⁴-⁹⁻])', '', w)
+        w = re.sub(r'(?<=[MLT]) \^(?=[−–-]\d)', '^', w)
+        w = re.sub(r'\^[−–](?=[²³¹⁰⁴-⁹])', '⁻', w)
+        w = re.sub(r'(?<=[\w)\]⁰¹²³⁴-⁹]) ?\^ ?\(([\dnxyzr](?: ?[+−–-] ?[\dnxyzr])?|\d[nx])\)' , lambda m: m[1].replace(' ', '').translate(SUP), w)
+        w = re.sub(r'(?<=[\w)\]⁰¹²³⁴-⁹ऀ-ॿ])\^([−–-]?\d+)(?!\d|\.\d|/\d)', lambda m: m[1].translate(SUP), w)
+        w = re.sub(r'(?<=[\w)\]])\^([nxyzabckrmt])(?![A-Za-z(^])', lambda m: m[1].translate(SUP), w)
+        w = re.sub(r'(?<=[A-Z])\^[−–](?= |$)', '⁻', w)
+    w = re.sub(r'⁻([1-9])(?!\d)', lambda m: '⁻' + m[1].translate(SUP), w)
+    w = re.sub(r'(?<![A-Za-z])(cm|km|mm|dm|सेमी|किमी|मिमी|डेमी)\.?([23])(?![0-9A-Za-z]|[.,:/]\d)', lambda m: m[1] + m[2].translate(SUP), w)
+    w = re.sub(r'(\d ?|प्रति |per |[(])(m|मी)\.?([23])(?![0-9A-Za-z]|[.:/]\d)(?! ?[gv]\b)', lambda m: m[1] + m[2] + m[3].translate(SUP), w)
+    if re.search(r'[a-z)θ][23] ?[+–−-] ?(?:\d*[a-z]{1,2}|\([^)]*\))[23]\b', w) and '→' not in w:
+        w = re.sub(r'(?<=[a-z)θ])([2-9])\b', lambda m: m[1].translate(SUP), w)
+    return w
+
+
 def clean(v, field='q'):
     if isinstance(v, list):
         return [clean(a, field) for a in v]
@@ -97,6 +123,8 @@ def clean(v, field='q'):
         w = pi(w)
     w = re.sub(f'([क-ह]़?) ([{SIGN}]+)(?: (?=[क-ह]))?', lambda m: m[1] + m[2] if m.end() == m.end(2) else m[1] + m[2] + ('' if m[2] in 'ुू' else ' '), w)
     w = re.sub(r'ोे', 'ो', re.sub(r'ौे', 'ौ', re.sub(r'([ािीुूेैोौ])\1+', r'\1', w)))
+    w = powers(w)
+    w = re.sub(r'(?<=[अ-हा-ौ\u093c])0(?![\d०-९]|\.\d)', '.', w)  # "डॉ0", "ई0पू0": संक्षेप का शून्य
     return w if w == v else w.strip()
 
 

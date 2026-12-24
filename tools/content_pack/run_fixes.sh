@@ -1,0 +1,17 @@
+#!/bin/bash
+# जाँच के सब सुधार, अनुवाद और नोट सही क्रम में लगाता है। दोबारा चलाने पर कुछ नहीं बदलता।
+# OL_EN_DIR = अनुवाद की खेप (exam_oneliners/ol_en), NOTES = study_notes (2026-12-24 और 2026-12-25_सुधार वाला फ़ोल्डर)
+set -e
+cd "$(dirname "$0")/../.."
+export PYTHONDONTWRITEBYTECODE=1 OL_EN_DIR="${OL_EN_DIR:-/mnt/project-files/exam_oneliners/ol_en}"
+NOTES="${NOTES:-/mnt/project-files/exam_packs/study_notes}"
+T=tools/content_pack
+fix() { python3 -I $T/apply_fixes.py || [ $? = 1 ]; }  # 1 = कोई पुराना पाठ नहीं मिला (नीचे सूची छपती है)
+python3 -I $T/hide_questions.py --restore | head -1
+python3 -I $T/add_study_notes.py "$NOTES/2026-12-24" "$NOTES/2026-12-25_सुधार" "$OL_EN_DIR/study_notes_en"
+python3 -I $T/pack_sipahi_notes.py
+fix
+python3 -I $T/fix_oneliners.py
+python3 -I $T/apply_english.py
+fix
+python3 -I $T/hide_questions.py | head -1
