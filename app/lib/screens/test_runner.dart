@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings, McqResume, McqResumeEntry, showMcqResumeDialog;
+import '../content/label_en.dart';
 import '../widgets/coach_marks.dart';
 
 import '../content/models.dart';
@@ -879,7 +880,7 @@ class QuestionView extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 6, runSpacing: 6, children: [
         if (wasMistake) Tag(s.t('not_done_before'), color: C.medium, bg: C.tint(C.medium, .16), icon: Icons.history_rounded),
-        if (q.origin == 'pyq' && q.pyqLabel != null) Tag('PYQ · ${q.pyqLabel!}', color: C.notes, bg: C.tint(C.notes, .16)),
+        if (q.origin == 'pyq' && q.pyqLabel != null) Tag('PYQ · ${AppScope.of(context).lang == 'en' ? pyqLabelEn(q.pyqLabel!) : q.pyqLabel!}', color: C.notes, bg: C.tint(C.notes, .16)),
         if (fallback) Tag(s.t(lang == 'en' ? 'en_not_available' : 'hi_not_available'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
         if (q.timeSensitive) Tag(s.t('ts_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
         if (showTags && q.qt != 'simple') Tag(s.t('qt_${q.qt}'), color: C.mcq, bg: C.tint(C.mcq, .18), icon: q.qt == 'match' ? Icons.compare_arrows_rounded : null),

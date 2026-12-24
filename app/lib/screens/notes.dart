@@ -321,7 +321,9 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                             child: Column(mainAxisSize: MainAxisSize.min, children: [
                               EmptyState(illo: 'notes', text: s.t(src == 'ncert' ? 'ns_offline' : 'notes_not_yet')),
                               if (src == 'ncert')
-                                TonalBtn(s.t('ns_retry'), key: const ValueKey('ns_retry'), color: C.notes, icon: Icons.refresh_rounded, onPressed: () => setState(() => _ncert = _loadNcert())),
+                                TonalBtn(s.t('ns_retry'), key: const ValueKey('ns_retry'), color: C.notes, icon: Icons.refresh_rounded, onPressed: () => setState(() {
+                                      _ncert = _loadNcert();
+                                    })),
                               if (other)
                                 TonalBtn(s.t(src == 'ncert' ? 'ns_alfa' : 'ns_ncert'), color: src == 'ncert' ? C.gold : C.notes, icon: Icons.swap_horiz_rounded,
                                     onPressed: () => pickSource(src == 'ncert' ? 'alfa' : 'ncert')),
@@ -618,7 +620,10 @@ class _FontMenu extends StatelessWidget {
             child: Row(children: [
               Icon(id == st.readFont ? Icons.check_rounded : null, size: 18, color: G.gold1),
               const SizedBox(width: 6),
-              Text('${ReadFont.name(id, st.lang)} · अक्षर', style: TextStyle(fontFamily: id, fontSize: 16, color: Colors.white)),
+              Expanded(
+                child: Text('${ReadFont.name(id, st.lang)} · अक्षर',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: id, fontSize: 16, color: Colors.white)),
+              ),
             ]),
           ),
       ],
@@ -842,10 +847,17 @@ class NoteSourceToggle extends StatelessWidget {
                   child: Opacity(
                     opacity: on ? 1 : (ok ? .62 : .42),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(label, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: on ? ink : Colors.white)),
-                      ),
+                      LayoutBuilder(builder: (context, box) {
+                        // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
+                        final two = ok && box.maxWidth < 78;
+                        return FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(two ? label.replaceFirst(' ', '\n') : label,
+                              maxLines: two ? 2 : 1,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : Colors.white)),
+                        );
+                      }),
                       if (!ok)
                         FittedBox(
                           fit: BoxFit.scaleDown,

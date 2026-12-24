@@ -136,7 +136,7 @@ class VbTrackName extends StatelessWidget {
           if (alt != null) TextSpan(text: '  $alt', style: tiny.copyWith(color: AC.faint, fontWeight: FontWeight.w600)),
         ],
       ),
-      maxLines: 1,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
     );
   }

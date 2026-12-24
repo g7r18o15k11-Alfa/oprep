@@ -5,6 +5,7 @@ content/fixes/*.json:
   answers:       {id, o, a_old, a, why}   सही उत्तर बदलता है। पुरानी व्याख्या पुराने (ग़लत) उत्तर के
                  पक्ष में थी, इसलिए x नई बनती है और xe ख़ाली होती है (अनुवाद दोबारा आएगा)।
   option_order:  {id, o, oe_old, oe, a}   अंग्रेज़ी विकल्प हिंदी के क्रम में लाता है, "a" वही रहता है।
+  oneliner_tail: {id, cut}                वन-लाइनर के अंत में PDF से चिपका फ़ालतू टुकड़ा हटाता है।
 
 हर बदलाव से पहले विकल्प-पाठ मिलाया जाता है; न मिले तो बदलाव नहीं होता और गिनती में आता है।
 दोबारा चलाने पर 0 बदलाव। चलाना: python3 tools/content_pack/apply_fixes.py [--check]
@@ -36,10 +37,11 @@ def new_x(o, a, why):
 
 def main():
     check = '--check' in sys.argv
-    ans, order = {}, {}
-    for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'fixes', '*.json'))):
+    ans, order, tail = {}, {}, {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "content", "fixes", "audit_*.json"))):
         d = json.load(open(f, encoding='utf-8'))
         ans.update({x['id']: x for x in d.get('answers', [])})
+        tail.update({x['id']: x['cut'] for x in d.get('oneliner_tail', [])})
         order.update({x['id']: x for x in d.get('option_order', [])})
     c, seen, bad = collections.Counter(), set(), []
     files = glob.glob(os.path.join(PACK, '*', 'q', '**', '*.json.gz'), recursive=True)
@@ -77,6 +79,15 @@ def main():
             c['फ़ाइलें'] += 1
             if not check:
                 write(p, doc)
+    for p in sorted(glob.glob(os.path.join(PACK, '*', 'ol', '*.json.gz'))) if tail else []:
+        rows, hit = read(p), False
+        for o in rows:
+            cut = tail.get(o['id'])
+            if cut and o['x'].endswith(cut):
+                o['x'], hit = o['x'][:-len(cut)].rstrip(), True
+                c['वन-लाइनर'] += 1
+        if hit and not check:
+            write(p, rows)
     print('बदलाव:', dict(c) or 0, '| नहीं मिले:', len((set(ans) | set(order)) - seen), '| मेल नहीं:', len(bad), bad[:8])
     return 1 if bad else 0
 

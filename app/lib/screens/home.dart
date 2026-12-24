@@ -128,11 +128,14 @@ class AajExamBar extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Row(
                       children: [
-                        Text(
-                          '${s.t('aaj2_exam')}:',
-                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13, color: G.muted, height: 1.1),
-                        ),
-                        const SizedBox(width: 6),
+                        // छोटे फ़ोन पर "परीक्षा:" नहीं — नाम पढ़ने लायक़ बड़ा रहे
+                        if (MediaQuery.sizeOf(context).width >= 360) ...[
+                          Text(
+                            '${s.t('aaj2_exam')}:',
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13, color: G.muted, height: 1.1),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         Text(
                           st.examName(st.exam),
                           key: const ValueKey('aaj_exam_name'),

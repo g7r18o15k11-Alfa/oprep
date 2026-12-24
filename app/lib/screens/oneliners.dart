@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../content/label_en.dart';
 import '../content/models.dart';
 import '../core/coins.dart';
 import '../core/secure_screen.dart';
@@ -384,12 +385,18 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     // पूरे सेट में एक भी English नहीं → EN बटन धुंधला ("English उपलब्ध नहीं")
     final enMissing = widget.items.every((it) => it.oneLiner != null && it.oneLiner!.en == null);
     final hasRecorded = _media?.audio != null;
+    final narrow = MediaQuery.sizeOf(context).width < 360; // छोटा फ़ोन: पतले A−/A+ ताकि शीर्षक न कटे
     return EnMissing(
       missing: enMissing,
       child: Scaffold(
       appBar: AppBar(
-        title: Text(widget.topic == null ? widget.title : s.t('tab_study'), maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: const [OlLangChip(), ReadSizeButtons()],
+        titleSpacing: narrow ? 0 : null,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(widget.topic == null ? widget.title : s.t('tab_study'), maxLines: 1),
+        ),
+        actions: [const OlLangChip(), ReadSizeButtons(compact: narrow)],
       ),
       body: StudyZone(
         kind: 'oneliners',
@@ -675,7 +682,7 @@ class OneLinerCard extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (pyqYears != null && pyqYears.isNotEmpty)
-                      Tag(s.f('ol_in_paper', {'y': pyqYears}), color: C.gold, bg: C.tint(C.gold, .14), icon: Icons.history_edu_rounded),
+                      Tag(s.f('ol_in_paper', {'y': AppScope.of(context).lang == 'en' ? paperTagEn(pyqYears) : pyqYears}), color: C.gold, bg: C.tint(C.gold, .14), icon: Icons.history_edu_rounded),
                     if (hasFacts) Tag(s.t('ol_has_facts'), color: C.ol, bg: C.tint(C.ol, .12), icon: Icons.hub_rounded),
                   ],
                 ),

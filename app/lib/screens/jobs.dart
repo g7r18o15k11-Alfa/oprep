@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../content/label_en.dart';
 import '../content/feeds.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart';
@@ -219,7 +220,7 @@ class VacancyChips extends StatelessWidget {
       runSpacing: 5,
       children: [
         if (j.posts != null) _GameChip(s.f('jobs_posts', {'n': j.posts!}), G.green),
-        if (j.qual != null) _GameChip(s.f('ga_vac_qual', {'q': j.qual!}), G.cyan),
+        if (j.qual != null) _GameChip(s.f('ga_vac_qual', {'q': s.lang == 'en' ? jobQualEn(j.qual!) : j.qual!}), G.cyan),
         if (hasAge) _GameChip(ageLabel, G.amber),
         ...extra,
       ],
@@ -342,7 +343,7 @@ class JobDetailScreen extends StatelessWidget {
           section('jobs_key', [
             if (j.posts != null) kv(s.t('j_posts'), j.posts!),
             if (j.postName != null) kv(s.t('j_post_name'), j.postName!),
-            if (j.qual != null) kv(s.t('j_qual'), j.qual!),
+            if (j.qual != null) kv(s.t('j_qual'), s.lang == 'en' ? jobQualEn(j.qual!) : j.qual!),
             if (j.salary != null) kv(s.t('j_salary'), j.salary!),
             if (j.mode != null) kv(s.t('j_mode'), j.mode!),
             if (j.source != null) kv(s.t('j_source'), j.source!),
