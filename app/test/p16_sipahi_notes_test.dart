@@ -90,12 +90,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     await loadAppFonts();
-    // PR का पैक-औज़ार: tree + notes/alfa + catalog (mb12.3); app की catalog से sha मेल खाना ज़रूरी (MasterRepo जाँचता है)
+    // PR का पैक-औज़ार: tree + notes/alfa + catalog; app (mb13) की catalog से sha मेल खाना ज़रूरी (MasterRepo जाँचता है)
     final dir = Directory.systemTemp.createTempSync('p16_');
     final r = Process.runSync('python3', ['-I', '../tools/master_pack/link_sipahi_notes.py', dir.path, '--base-v', 'mb12.2', '--v', 'mb12.3']);
     expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
     for (final f in Directory('${dir.path}/notes/alfa').listSync().whereType<File>()) {
-      _files['mb12.3/notes/alfa/${f.uri.pathSegments.last}'] = f.readAsBytesSync();
+      _files['mb13/notes/alfa/${f.uri.pathSegments.last}'] = f.readAsBytesSync();
     }
     expect(_files.length, 201);
   });

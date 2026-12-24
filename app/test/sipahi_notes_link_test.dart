@@ -22,6 +22,6 @@ void main() {
       }
     }
     expect(ids.length, 201);
-    expect(cat['v'], 'mb12.3');
+    expect(cat['v'], 'mb13');
   });
 }
