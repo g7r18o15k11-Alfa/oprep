@@ -14,6 +14,7 @@ import gzip, hashlib, io, json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'content_pack'))
 from apply_rates import rules  # noqa: E402
+from clean_text import strip_ad  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 BACKUP, OUT = map(os.path.abspath, sys.argv[1:3])
@@ -102,16 +103,22 @@ def main():
             put(f'{full}/{p}', gz(d))
     assert not left, left
 
+    # व्याख्या में चिपका विज्ञापन हटाना (सब विषय);
     # रेपो, SDF, MSF और बैंक दर की ताज़ा दरें: ऐप के पैक वाले ही नियम (content/fixes/rates_*.json); असली पेपर के प्रश्न जस के तस
     fix, question, _, n = rules()
     for p in cat['files']:
-        if not p.startswith(('subjects/ECO/', 'subjects/CA/', 'notes/alfa/')):
+        if not p.startswith(('subjects/', 'notes/alfa/')):
             continue
         d = rd(f'{full}/{p}')
+        for q in d.get('q', ()):
+            for k in ('x', 'xe'):
+                if q.get(k) and strip_ad(q[k]) != q[k]:
+                    q[k] = strip_ad(q[k])
+                    n['विज्ञापन/शीर्षक'] += 1
         new = {**d, 'q': [q if q.get('or') == 'pyq' else question(q) for q in d['q']], 'f': fix(d['f'])} if 'q' in d else {**d, 'md': fix(d['md'])}
-        if new != d:
+        if new != rd(f'{full}/{p}'):
             put(f'{full}/{p}', gz(new))
-    print('दरें:', dict(n))
+    print('दरें और विज्ञापन:', dict(n))
 
     changed = []
     for p, m in cat['files'].items():
