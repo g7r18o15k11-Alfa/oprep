@@ -88,12 +88,20 @@ def powers(s):
     return w
 
 
+def strip_ad(v):
+    """पेपर के आख़िरी प्रश्न की व्याख्या में चिपका पिछले पन्ने का विज्ञापन, और फ़ालतू "Explanation:" """
+    v = re.sub(r"\s*(?:ALFA ACADEMY (?:Director:|Thank you for attempting)|आपकी ?कामयाबी संसार में केवल दो लोग).*$", '', v, flags=re.S)
+    return re.sub(r'^(\([a-d]\) )?(?:Explanation|व्याख्या)\s*:\s*', r'\1', v)
+
+
 def clean(v, field='q'):
     if isinstance(v, list):
         return [clean(a, field) for a in v]
     if not isinstance(v, str):
         return v
     w = join_split(rupee(v).replace('\u200b', ''))
+    if field in ('x', 'xe'):
+        w = strip_ad(w)
     w = re.sub('आॅ|अाॅ|अॉ', 'ऑ', w)
     w = re.sub(r'([×÷√π])\1{2,}', r'\1', w)
     if field in ('q', 'qe'):
