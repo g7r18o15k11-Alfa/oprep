@@ -59,7 +59,7 @@ HAND = {r['id']: r for r in json.load(open(os.path.join(ROOT, 'content', 'fixes'
 def pair_options(q):
     """हाथ से देखे विकल्प (हिंदी + English पूरी सूची); फिर "Smell /गंध" जैसी हिंदी सूची में केवल हिंदी, जब English अपने खाने में हो"""
     r = HAND.get(q['id'])
-    if r and (q.get('o') != r['o'] or q.get('oe') != r['oe']) and q.get('o') in (r['old'], clean(r['old'], 'o'), r['o']):
+    if r and (q.get('o') != r['o'] or q.get('oe') != r['oe']) and (q.get('o') or None) in (r['old'], r['old'] and clean(r['old'], 'o'), r['o']):
         q['o'], q['oe'] = list(r['o']), list(r['oe'])
         return 1
     o, e, cut = q.get('o') or [], q.get('oe') or [], []
