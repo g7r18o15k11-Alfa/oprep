@@ -1069,5 +1069,47 @@
 "Hold down the Windows key while clicking on the documents.",
 "Hold down the Alt key while clicking on the documents."
 ]
+},
+{
+"id": "ntpc-mx-mq-015296",
+"old": [
+"The Aircraft Draft Act, 2023 /विमान मसौदा अधिनियम, 2023",
+"The Aircraft Bill - 2023 /विमान विधेयक -2023",
+"The Aviation Improvement Bill, 2023 /विमानन सुधार विधेयक, 2023",
+"Civil Aviation Bill /नागरिक उड्डयन विधेयक"
+],
+"o": [
+"विमान मसौदा अधिनियम, 2023",
+"विमान विधेयक, 2023",
+"विमानन सुधार विधेयक, 2023",
+"नागरिक उड्डयन विधेयक"
+],
+"oe": [
+"The Aircraft Draft Act, 2023",
+"The Aircraft Bill, 2023",
+"The Aviation Improvement Bill, 2023",
+"Civil Aviation Bill"
+]
+},
+{
+"id": "ntpc-mx-mq-017821",
+"old": [
+"India won world Cup by 6 wickets. /भारत ने विश्व कप 6 विकेट से जीता।",
+"South Africa won World Cup by 6 wickets. /दक्षिण अफ्रीका ने विश्व कप 6 विकेट से जीता।",
+"Australia won World Cup by 6 wickets./आस्ट्रेलिया ने विश्व कप 6 विकेट से जीता।",
+"New Zealand won World Cup by 6 wickets./न्यूजीलैंड ने विश्व कप 6 विकेट से जीता।"
+],
+"o": [
+"भारत ने विश्व कप 6 विकेट से जीता।",
+"दक्षिण अफ्रीका ने विश्व कप 6 विकेट से जीता।",
+"ऑस्ट्रेलिया ने विश्व कप 6 विकेट से जीता।",
+"न्यूजीलैंड ने विश्व कप 6 विकेट से जीता।"
+],
+"oe": [
+"India won the World Cup by 6 wickets.",
+"South Africa won the World Cup by 6 wickets.",
+"Australia won the World Cup by 6 wickets.",
+"New Zealand won the World Cup by 6 wickets."
+]
 }
 ]

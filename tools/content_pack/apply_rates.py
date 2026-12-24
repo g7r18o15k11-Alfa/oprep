@@ -10,12 +10,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_fixes import PACK, ROOT, read, write  # noqa: E402
 
 
-def main():
+def rules():
+    """(fix, question, नहीं मिली पंक्तियाँ, गिनती)। मास्टर पैक (tools/master_pack/make_mb13.py) भी यही नियम लगाता है।"""
     lines, qs = [], {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'fixes', 'rates_*.json'))):
         d = json.load(open(f, encoding='utf-8'))
         lines += d['lines']
-        qs.update({q['id']: q for q in d['questions']})
+        qs.update({i: q for q in d['questions'] for i in (q['id'], q['mb'])})
     used, c = collections.Counter(), collections.Counter()
 
     def fix(v):
@@ -46,6 +47,11 @@ def main():
         c['प्रश्न'] += n != q
         return n
 
+    return fix, question, lambda: [r['old'][:60] for n, r in enumerate(lines) if not used[n]], c
+
+
+def main():
+    fix, question, missing, c = rules()
     files = [p for d in ('notes', 'ol', 'q/*', 'mocks') for p in glob.glob(os.path.join(PACK, '*', d, '*.json.gz'))]
     for p in sorted(files):
         if p.endswith('index.json.gz'):
@@ -60,7 +66,7 @@ def main():
         if new != old:
             c['फ़ाइलें'] += 1
             write(p, new)
-    miss = [r['old'][:60] for n, r in enumerate(lines) if not used[n]]
+    miss = missing()
     print('दरें:', dict(+c) or 0, '| नहीं मिले:', len(miss), miss[:20])
     return 1 if miss else 0
 

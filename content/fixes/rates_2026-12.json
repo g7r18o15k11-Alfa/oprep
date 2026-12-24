@@ -325,7 +325,8 @@
     ],
     "x": "(d) 2-4 दिसंबर 2026 की MPC बैठक में रेपो दर 50 आधार अंक बढ़ाकर 6.00% की गई; अक्टूबर 2026 (5.50%) के बाद यह लगातार दूसरी वृद्धि थी। 5.75% SDF की और 6.25% MSF तथा बैंक दर की दर है।",
     "xe": "At the MPC meeting of 2-4 December 2026 the repo rate was raised by 50 basis points to 6.00%, the second hike in a row after October 2026 (5.50%). 5.75% is the SDF rate and 6.25% the MSF and bank rate."
-   }
+   },
+   "mb": "MQ-026449"
   },
   {
    "id": "sipahi-q-004796",
@@ -356,7 +357,8 @@
      "4",
      "5.75%"
     ]
-   ]
+   ],
+   "mb": "MQ-026443"
   }
  ]
 }
