@@ -81,9 +81,9 @@ void main() {
     testWidgets('English में, जब pack में English नहीं: ऊपर साफ़ "English जल्द" पट्टी (पहले छोटा टैग)', (t) async {
       _phone(t, 360);
       final st = await seededMaster(t, lang: 'en');
-      final ols = (await t.runAsync(() => st.repo.oneliners('sipahi', 'physics')))!;
+      // 25 दिसं से सिपाही के ज़्यादातर वन-लाइनर में English है; पट्टी उन्हीं पर जाँचें जिनमें अभी नहीं
+      final ols = [for (final o in (await t.runAsync(() => st.repo.oneliners('sipahi', 'physics')))!) OneLiner(o.id, o.subject, o.chapter, o.topic, o.hi, null, o.tier)];
       expect(ols, isNotEmpty);
-      expect(ols.where((o) => o.en != null), isEmpty);
       await t.pumpWidget(app(st, OneLinerPager(exam: 'sipahi', title: 'Physics', items: [for (final o in ols.take(20)) OneLinerItem.ol(o)])));
       await settle(t);
       expect(find.byKey(const ValueKey('ol_en_soon')), findsOneWidget);

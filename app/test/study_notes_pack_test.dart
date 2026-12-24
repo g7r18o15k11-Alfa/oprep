@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'daroga': 133, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
+    const least = {'sipahi': 279, 'daroga': 133, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -49,7 +49,8 @@ void main() {
     }
   });
 
-  for (final (exam, topic) in [('daroga', 'polity-union-1'), ('ntpc', 'mb-mat-ari-05'), ('sscgd', 'mb-eng-grm-02'), ('agniveer', 'mb-rea-ver-04')]) {
+  for (final (exam, topic) in [('daroga', 'polity-union-1'), ('ntpc', 'mb-mat-ari-05'), ('sscgd', 'mb-eng-grm-02'), ('agniveer', 'mb-rea-ver-04'),
+        ('sipahi', 'maths-5-5'), ('sipahi', 'chemistry-5-3'), ('sipahi', 'physics-3-3'), ('sipahi', 'hindi-1-1'), ('sipahi', 'maths-4-4')]) {
     testWidgets('$exam/$topic 320×640 पर खुले', (t) async {
       phone(t, w: 320, h: 640);
       final st = await seeded(t);
@@ -60,9 +61,10 @@ void main() {
         await settle(t);
       }
       expect(t.takeException(), isNull);
-      expect(find.textContaining('1. ', findRichText: true), findsWidgets, reason: 'नोट का पहला खंड दिखे');
+      // सिपाही नोटों में पहले खंड से पहले भूमिका और "परीक्षा की नज़र से" आता है
+      expect(find.textContaining(exam == 'sipahi' ? 'परीक्षा की नज़र से' : '1. ', findRichText: true), findsWidgets, reason: 'नोट का पहला हिस्सा दिखे');
       expect(t.state<NotesScreenState>(find.byType(NotesScreen)).source, 'alfa');
-      await expectLater(find.byType(NotesScreen), matchesGoldenFile('goldens/study_notes/${exam}_320.png'));
+      await expectLater(find.byType(NotesScreen), matchesGoldenFile('goldens/study_notes/${exam}_${topic}_320.png'));
       await teardown(t);
     });
   }
