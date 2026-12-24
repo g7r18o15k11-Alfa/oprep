@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""ऐप का "परीक्षा विश्लेषण" पन्ना: पाँचों परीक्षाओं में किस विषय और टॉपिक से एक पेपर में औसत कितने प्रश्न, ताज़ा बनाम पहले।
+
+केवल असली पेपरों की गिनती, कोई अनुमान/AI नहीं। स्रोत (सब जाँच में पास):
+  सिपाही, दरोगा   प्रश्न-बैंक_v1.3/ऐप-डेटा/*.jsonl.gz; ताज़ा 2024–26 और 2021–26 (analysis/परीक्षा-ट्रेंड_v2 वाली ही सीमा)
+  NTPC, SSC GD   exam_packs/exam_analysis/tools/load.py: पास हुई पूरी-परीक्षा विश्लेषण PDF का ही डेटा, समूह और खंड (cfg.py)
+  अग्निवीर GD      exam_packs/remaining/AGV2/agv_pyq_questions.json; 2026 बनाम 2023–25
+प्रति पेपर = खंड के प्रश्नों में हिस्सा × खंड के प्रश्न। बढ़ा/घटा वही जाँच जो exam_an.py में: संयोग से बड़ा फ़र्क, पेपर-दर-पेपर उतार-चढ़ाव गिनकर भी।
+लक्ष्य: app/assets/guru/exam_analysis.json
+चलाना: python3 tools/guru/gen_exam_analysis.py   (मिलान न बैठे तो असफल)
+"""
+import collections, glob, gzip, json, math, os, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+MNT = '/mnt/project-files/'
+sys.dont_write_bytecode = True
+sys.path.insert(0, MNT + 'exam_packs/exam_analysis/tools')
+from cfg import CFG  # noqa: E402
+from load import load  # noqa: E402
+
+NAMES = {'HIS': ('इतिहास', 'History'), 'GEO': ('भूगोल', 'Geography'), 'POL': ('राजव्यवस्था', 'Polity'), 'ECO': ('अर्थव्यवस्था', 'Economy'),
+         'PHY': ('भौतिकी', 'Physics'), 'CHE': ('रसायन विज्ञान', 'Chemistry'), 'BIO': ('जीव विज्ञान', 'Biology'),
+         'STC': ('विज्ञान-तकनीक और कंप्यूटर', 'Sci-Tech & Computer'), 'ENV': ('पर्यावरण', 'Environment'), 'BHR': ('बिहार विशेष', 'Bihar Special'),
+         'ART': ('कला और संस्कृति', 'Art & Culture'), 'SGK': ('स्थिर GK और खेल', 'Static GK & Sports'), 'CA': ('समसामयिकी', 'Current Affairs'),
+         'MAT': ('गणित', 'Maths'), 'REA': ('तर्कशक्ति', 'Reasoning'), 'ENG': ('अंग्रेज़ी', 'English'), 'HIN': ('हिंदी', 'Hindi'),
+         'LAW': ('कानून और पुलिस', 'Law & Police')}
+TOP = 15
+# ऐप की किसी सूची में जिनका अंग्रेज़ी नाम नहीं
+MORE = {'BHR-GEO-04': ('बिहार के वन और वन्यजीव', 'Forests and Wildlife of Bihar'), 'HIN-LIT-03': ('रचनाएँ और रचनाकार', 'Hindi Works and Authors'),
+        'BHR-GEO-05': ('बिहार की कृषि, खनिज और उद्योग', 'Agriculture, Minerals and Industry of Bihar'),
+        'SGK-MIS-03': ('समाजशास्त्र की मूल अवधारणाएँ', 'Basic Concepts of Sociology')}
+
+
+def english():
+    """टॉपिक-कोड → (हिंदी, English) नाम, ऐप के अपने manifest से"""
+    out = dict(MORE)
+    for p in sorted(glob.glob(f'{ROOT}/app/assets/content/*/manifest.json.gz')):
+        m = json.load(gzip.open(p))
+        for t in (t for s in m['subjects'] for c in s['chapters'] for t in c['topics']):
+            if t.get('mt') and t.get('en') and t['id'] == 'mb-' + t['mt'].lower():
+                out.setdefault(t['mt'], (t['hi'], t['en']))
+    return out
+
+
+def bank(bodies, exam, since):
+    """प्रश्न-बैंक: हर असली उपस्थिति एक गिनती → (खंड, विषय, टॉपिक, पेपर, ताज़ा?)"""
+    rows = []
+    for fn in sorted(glob.glob(MNT + 'प्रश्न-बैंक_v1.3/ऐप-डेटा/*.jsonl.gz')):
+        for line in gzip.open(fn, 'rt', encoding='utf-8'):
+            j = json.loads(line)
+            for e in j.get('exams') or []:
+                if e.get('संस्था') in bodies and e.get('परीक्षा') == exam:
+                    code = '-'.join(j['उप-टॉपिक कोड'].split('-')[:3])
+                    y = int(e['वर्ष'])
+                    rows.append(('ALL', code.split('-')[0], code, (y, e.get('तिथि'), e.get('पाली'), e.get('पद/स्तर')), y >= since, y))
+    return rows
+
+
+def passed(ex):
+    k, rows = CFG[ex], []
+    for q in load(ex):
+        g, un = k['group'](q), q['un'] or 'UNK' in q['code']
+        sec = q['s'] if q['s'] in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+        old, new = k.get('secbase', {}).get(sec, (k['old'], k['new']))
+        if un and not k['un_in'] or g not in old + new or sec not in k['secs']:
+            continue
+        rows.append((sec, None if un else q['s'], None if un else q['code'], q['paper'], g in new, q['year']))
+    return rows
+
+
+def agniveer():
+    d = json.load(open(MNT + 'exam_packs/remaining/AGV2/agv_pyq_questions.json', encoding='utf-8'))
+    return [('ALL', q['s'], q['code'], q['paper'], q['year'] == 2026, q['year']) for q in (d if isinstance(d, list) else d['questions'])]
+
+
+def trend(a, b, na, nb, da, db, pa, pb):
+    """exam_an.py का verdict + steady: 1 बढ़ा, -1 घटा, 0 लगभग वही"""
+    if not da or not db or max(na, nb) < 4 or b > a and nb < 4:
+        return 0
+    p, d = (na + nb) / (da + db), b - a
+    z = abs(d) / 100 / math.sqrt(max(p * (1 - p), 1e-9) * (1 / da + 1 / db))
+    big = na == 0 and b >= .5 or nb == 0 and a >= .8 or abs(d) >= 2 or abs(d) >= .7 and (b >= 2 * a or b <= a / 2)
+    if z <= 1.96 or not big:
+        return 0
+    if min(len(pa), len(pb)) >= 4:
+        m = lambda x: sum(x) / len(x)
+        v = lambda x: sum((y - m(x)) ** 2 for y in x) / (len(x) - 1) / len(x)
+        se = math.sqrt(v(pa) + v(pb))
+        if se and abs(m(pa) - m(pb)) / se <= 1.96:
+            return 0
+    return 1 if d > 0 else -1
+
+
+def build(rows, sizes, names):
+    den, cnt, papers, pc = collections.Counter(), collections.Counter(), collections.defaultdict(set), collections.defaultdict(collections.Counter)
+    sec_of = {}
+    for sec, s, code, paper, new, _ in rows:
+        den[sec, new] += 1
+        papers[sec, new].add(paper)
+        for k in {s, code} - {None}:
+            assert sec_of.setdefault(k, sec) == sec, k
+            cnt[k, new] += 1
+            pc[k][paper] += 1
+
+    def line(k):
+        sec = sec_of[k]
+        na, nb, da, db = cnt[k, False], cnt[k, True], den[sec, False], den[sec, True]
+        a, b = 100 * na / da if da else 0, 100 * nb / db if db else 0
+        t = trend(a, b, na, nb, da, db, *([pc[k][p] for p in papers[sec, n]] for n in (False, True)))
+        return [round(b * sizes[sec] / 100, 2), round(a * sizes[sec] / 100, 2), t]
+    subs = sorted((k for k in sec_of if '-' not in k), key=lambda k: -line(k)[0])
+    tops = sorted((k for k in sec_of if '-' in k and k in names), key=lambda k: (-line(k)[0], k))[:TOP]
+    lost = [k for k in sec_of if '-' in k and k not in names and line(k)[0] >= line(tops[-1])[0]]
+    assert not lost, f'बड़े टॉपिक का नाम नहीं: {lost}'
+    main_ = [r for r in rows if r[0] != 'HIN']  # SSC GD की हिंदी के वर्ष अलग हैं (नीचे note)
+
+    def win(new):
+        x = [r for r in main_ if r[4] == new]
+        return {'from': min(r[5] for r in x), 'to': max(r[5] for r in x), 'papers': len({r[3] for r in x}), 'questions': len(x)}
+    return {'recent': win(True), 'before': win(False),
+            'subjects': [[*NAMES[k], *line(k)] for k in subs if line(k)[0] >= .05 or line(k)[2] < 0],
+            'topics': [[*names[k], *NAMES[k.split('-')[0]], *line(k)] for k in tops]}
+
+
+def main():
+    names = english()
+    out = {'sipahi': {'size': 100, **build(bank(['CSBC'], 'बिहार पुलिस सिपाही', 2024), {'ALL': 100}, names)},
+           'daroga': {'size': 100, **build(bank(['BPSSC', 'BPSC'], 'बिहार पुलिस दरोगा (SI)', 2021), {'ALL': 100}, names)},
+           'ntpc': {'size': 100, **build(passed('NT1'), CFG['NT1']['size'], names)},
+           'sscgd': {'size': 80, **build(passed('SGD'), CFG['SGD']['size'], names)},
+           'agniveer': {'size': 50, **build(agniveer(), {'ALL': 50}, names)}}
+    # पास हुई गिनतियों से मिलान
+    assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
+    assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
+    out['sscgd']['note'] = ['अंग्रेज़ी और हिंदी में से एक ही भाषा देनी होती है। हिंदी के आँकड़े 2025 (पहले: 2024) के हैं, 2026 के हिंदी प्रश्न अभी हमारे पास नहीं।',
+                            'You take either English or Hindi. The Hindi figures are for 2025 (before: 2024); we do not have the 2026 Hindi questions yet.']
+    p = f'{ROOT}/app/assets/guru/exam_analysis.json'
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    for e, x in out.items():
+        print(e, x['recent'], x['before'], 'जोड़', round(sum(s[2] for s in x['subjects']), 1))
+
+
+if __name__ == '__main__':
+    main()

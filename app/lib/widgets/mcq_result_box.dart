@@ -123,6 +123,7 @@ class _McqResultBoxState extends State<McqResultBox> {
             child: Text.rich(TextSpan(children: [
               TextSpan(text: '${s.t('explanation')} ▸ ', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: C.easy)),
               TextSpan(text: exp, style: const TextStyle(fontSize: 13.5, height: 1.45, color: C.text)),
+              if (show == 'en' && !q.hasExplanation('en')) TextSpan(text: '\n${s.t('exp_hi_only')}', style: tiny),
             ])),
           ),
       ]),

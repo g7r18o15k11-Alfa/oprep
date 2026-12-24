@@ -5,6 +5,7 @@ import '../content/models.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../master/master_screens.dart';
+import 'exam_analysis.dart';
 import 'exam_info.dart';
 import 'papers.dart';
 import '../widgets/gfx/game.dart';
@@ -211,6 +212,8 @@ class StudyLayout extends StatelessWidget {
           ),
         ),
       ]),
+      const SizedBox(height: 8),
+      GameBtn(key: const ValueKey('study_analysis'), label: s.t('ean_title'), icon: Icons.insights_rounded, kind: GameBtnKind.dark, color: G.green, height: 40, onTap: () => Navigator.push(context, page(ExamAnalysisScreen(exam: exam)))),
       if (m == null) ...[
         const SizedBox(height: 8),
         GameBtn(key: const ValueKey('study_exam_info'), label: s.t('exam_info'), icon: Icons.info_outline_rounded, kind: GameBtnKind.dark, color: G.cyan, height: 40, onTap: () => Navigator.push(context, page(ExamInfoScreen(exam: exam)))),

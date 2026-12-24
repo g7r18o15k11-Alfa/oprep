@@ -115,14 +115,18 @@ void main() {
     await t.runAsync(() => tmp.delete(recursive: true));
   }, skip: skip, timeout: const Timeout(Duration(minutes: 1)));
 
-  testWidgets('अग्निवीर: जनरेटर में पैटर्न नहीं → "मॉक टेस्ट" नहीं गढ़ा; पहले से बने PRAHAR मॉक ही (सीमित सूची)', (t) async {
+  testWidgets('अग्निवीर: जनरेटर में पैटर्न नहीं → केवल 35 अभ्यास मॉक (सीमित सूची)', (t) async {
     phone(t);
     final st = await seeded(t);
     await t.pumpWidget(app(st, const PapersScreen(exam: 'agniveer')));
     await pumpN(t, 6);
-    expect(find.byKey(const ValueKey('mt_mock_row')), findsNothing); // जनरेटर-पंक्ति नहीं (पैटर्न नहीं)
-    // PRAHAR मॉक न हों तो "जल्द आ रहे हैं" या (सूची ही ख़ाली हो तो) "इस परीक्षा के पेपर अभी नहीं"; ख़ाली पन्ना कभी नहीं
-    expect([for (final k in ['prahar_mocks', 'mt_soon', 'pz_papers_empty']) find.text(st.s.t(k)).evaluate().length].reduce((a, b) => a + b), 1);
+    expect(find.text(st.s.t('practice_mocks')), findsOneWidget);
+    expect(find.text(st.s.f('practice_mocks_sub', {'n': 35})), findsOneWidget);
+    expect(find.text(st.s.t('prahar_mocks')), findsNothing); // PRAHAR की असली शृंखला नहीं, नाम भी वही नहीं
+    await t.tap(find.byKey(const ValueKey('mt_mock_row')));
+    await pumpN(t, 4);
+    expect(find.text('अभ्यास मॉक 1: अग्निवीर GD'), findsOneWidget);
+    expect(find.text(st.s.t('mt_more')), findsNothing);
     expect(find.textContaining('मॉक टेस्ट'), findsNothing);
     expect(pgSeriesFor('agniveer'), isNull);
     await teardown(t);

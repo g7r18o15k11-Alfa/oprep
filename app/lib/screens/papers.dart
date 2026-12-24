@@ -70,13 +70,13 @@ class _PapersScreenState extends State<PapersScreen> {
                 ],
               )
             else if (prahar.isNotEmpty)
-              // जिस परीक्षा का पैटर्न जनरेटर में अभी नहीं (अग्निवीर): पहले से बने PRAHAR मॉक — सीमित सूची
+              // जिस परीक्षा का पैटर्न जनरेटर में अभी नहीं (अग्निवीर): ऐप के प्रश्नों से बने अभ्यास मॉक (tools/content_pack/agniveer_practice.py), सीमित सूची
               _DropRow(
                 key: const ValueKey('mt_mock_row'),
                 icon: Icons.bolt_rounded,
                 color: C.mock,
-                title: s.t('prahar_mocks'),
-                sub: '${prahar.length}',
+                title: s.t('practice_mocks'),
+                sub: s.f('practice_mocks_sub', {'n': prahar.length}),
                 open: _mockOpen,
                 onTap: () => setState(() => _mockOpen = !_mockOpen),
                 children: [for (final (i, m) in prahar.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],

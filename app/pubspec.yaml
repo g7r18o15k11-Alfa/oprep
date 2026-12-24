@@ -88,6 +88,8 @@ flutter:
     - assets/content/
     - path: assets/content/agniveer/
       flavors: [oprep, direct]
+    - path: assets/content/agniveer/mocks/
+      flavors: [oprep, direct]
     - path: assets/content/agniveer/notes/
       flavors: [oprep, direct]
     - path: assets/content/agniveer/ol/

@@ -13,6 +13,9 @@ python3 -I $T/pack_sipahi_notes.py
 fix
 python3 -I $T/fix_oneliners.py
 python3 -I $T/apply_english.py
+python3 -I $T/apply_explanations.py
 fix
 python3 -I $T/apply_rates.py || [ $? = 1 ]
+python3 -I $T/agniveer_practice.py --ca
 python3 -I $T/hide_questions.py | head -1
+python3 -I $T/agniveer_practice.py --mocks

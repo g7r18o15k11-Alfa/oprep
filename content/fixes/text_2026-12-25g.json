@@ -8038,5 +8038,11 @@
 "field": "qe",
 "old": "",
 "new": "H, I, J, P, Q, R and S are sitting around a circular table facing the centre of the table. Only one person sits between H and Q when counted from the left of Q. S sits third to the right of R. J sits third to the left of P. S sits to the immediate right of J. I is not an immediate neighbour of J. How many people sit between I and Q when counted from the right of I?"
+},
+{
+"id": "sscgd-q-000158",
+"field": "xe",
+"old": "",
+"new": "(b) Part filled in 1 hour = 1/6 + 1/8 + 1/12 = (4 + 3 + 2)/24 = 9/24 = 3/8. Time = 8/3 hours = 2 hours 40 minutes."
 }
 ]

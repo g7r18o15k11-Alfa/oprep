@@ -91,6 +91,7 @@ def powers(s):
 def strip_ad(v):
     """पेपर के आख़िरी प्रश्न की व्याख्या में चिपका पिछले पन्ने का विज्ञापन, और फ़ालतू "Explanation:" """
     v = re.sub(r"\s*(?:ALFA ACADEMY (?:Director:|Thank you for attempting)|आपकी ?कामयाबी संसार में केवल दो लोग).*$", '', v, flags=re.S)
+    v = re.sub(r'^Q\d+\s*:\s*', '', v)
     return re.sub(r'^(\([a-d]\) )?(?:Explanation|व्याख्या)\s*:\s*', r'\1', v)
 
 
