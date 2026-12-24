@@ -17,6 +17,9 @@ CONTENT = os.path.join(ROOT, 'app', 'assets', 'content')
 SRC = 'ALFA स्टडी नोट्स 2026-12-24'
 
 
+NO_EN = ('ALFA_SSC-GD_',)  # हिंदी नोट नए विश्लेषण से दोबारा बने, अनुवाद बाकी: मेल न खाती English नहीं दिखानी
+
+
 def read(p):
     with gzip.open(p, 'rt', encoding='utf-8') as f:
         return json.load(f)
@@ -80,8 +83,8 @@ def main(src, fixed='', english=''):
             name = os.path.basename(path)
             where = [os.path.join(fixed, 'json_en' if en else 'json', name),
                      os.path.join(english, path.split('/')[0], name) if en else os.path.join(src, path)]
-            p = next((p for p in where if os.path.isfile(p)), None)
-            if en and not p:  # हिंदी-विषय के नोट हिंदी में ही
+            p = None if en and name.startswith(NO_EN) else next((p for p in where if os.path.isfile(p)), None)
+            if en and not p:  # हिंदी-विषय, या अनुवाद बाकी
                 return None
             d = json.load(open(p, encoding='utf-8'))
             cache[path, en] = {t['key']: t for b in d['blocks'] for t in b.get('topics') or []}

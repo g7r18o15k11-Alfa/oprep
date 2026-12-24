@@ -55,7 +55,7 @@ void main() {
         expect(en, isNot(contains('in the full list')), reason: f.path);
       }
     }
-    expect(n, greaterThan(470));
+    expect(n, greaterThan(450));
   });
 
   test('content का हर फ़ोल्डर pubspec में दर्ज है (नहीं तो फ़ाइल APK में जाती ही नहीं)', () {
