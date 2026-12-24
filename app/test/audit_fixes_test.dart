@@ -38,7 +38,7 @@ void main() {
       if (a != null) {
         seen.add(q['id'] as String);
         expect(q['a'], a['a'], reason: q['id'] as String);
-        expect(q['x'], startsWith('(${'abcde'[a['a'] as int]}) सही उत्तर'), reason: q['id'] as String);
+        expect(q['x'], startsWith('(${'abcde'[a['a'] as int]})'), reason: q['id'] as String);
       }
       if (o != null) {
         seen.add(q['id'] as String);

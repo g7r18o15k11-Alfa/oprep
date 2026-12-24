@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""अनुवाद की खेप (प्रश्न, जुड़े तथ्य, नोट्स) ऐप के पैक में लगाता है। हिंदी पाठ से मिलान; लिखी हुई English कभी नहीं बदलती।
+"""अनुवाद की खेप (प्रश्न, तथ्य, वन-लाइनर, नोट्स) ऐप के पैक में लगाता है। हिंदी पाठ से मिलान (केवल अक्षर-अंक देखकर, ताकि
+हाइफ़न, रिक्त स्थान या विराम की सफ़ाई से English न छूटे)। हिंदी सचमुच बदल चुकी हो तो English नहीं लगती।
 
-स्रोत (content/ol_en/, न हो तो छोड़ देता है):
-  mcq_<exam>.jsonl   {"id", "hi": {q, o, x}, "en": {q, o, x}}   en में केवल पैक के ख़ाली खाने
-  facts_en.jsonl     {"hi", "en"}                               प्रश्न के "f" → "fe"
-  notes_en/<topic>.json  {"topic", "title_en", "md_en", "md_sha"}   md_sha = हिंदी md का sha1
-
-हर खाने की अपनी जाँच: हिंदी वही हो, विकल्प उतने ही हों, English में देवनागरी न बची हो (हिंदी-विषय छोड़कर),
-और विकल्पों के अंक हिंदी से मिलें। जो न मिले वह छोड़कर /tmp/apply_english_skip.json में लिखता है।
-पेपरों (mocks) की प्रति में भी वही जाता है। दोबारा चलाने पर 0 बदलाव।
+स्रोत: /mnt/project-files/exam_oneliners/ol_en/ (OL_EN_DIR से बदलें), ढाँचा वहीं के README.md में। क्रम:
+  1. round3_fix_hi_en.json (हिंदी + English), option_order_fix_extra.json, app_en_replace.jsonl, daroga_round3_fix.json, answers_sipahi_new_xe.jsonl
+  2. ख़ाली खाने: mcq_<exam>.jsonl, facts_en.jsonl, en.jsonl, notes_lines_en.jsonl
+हर खाने की जाँच: विकल्प उतने ही हों, English में देवनागरी न बची हो (हिंदी-विषय छोड़कर), विकल्पों के अंक मिलें।
+जो न मिले वह /tmp/apply_english_skip.json में, जिस हिंदी की English नहीं है वह /tmp/apply_english_todo.jsonl में।
+पेपरों (mocks) की प्रति में भी वही जाता है। दोबारा चलाने पर 0 बदलाव। इसके बाद apply_fixes.py दोबारा चलाएँ।
 python3 -I tools/content_pack/apply_english.py [--check]
 """
-import collections, glob, gzip, hashlib, io, json, os, re, sys
+import collections, difflib, glob, gzip, io, json, os, re, sys, unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apply_fixes  # noqa: E402
 import qlayout  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 PACK = os.path.join(ROOT, 'app', 'assets', 'content')
-SRC = os.path.join(ROOT, 'content', 'ol_en')
+SRC = os.environ.get('OL_EN_DIR', '/mnt/project-files/exam_oneliners/ol_en')
 DIGITS = str.maketrans('०१२३४५६७८९⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉', '012345678901234567890123456789')
+TAIL = {'मद्य': 'Excise', 'वन': 'Forest', 'अग्नि': 'Fire', 'होमगार्ड': 'Home Guard', 'पर्यावरण': 'Environment', 'और': 'and'}
 DEV = re.compile('[\u0904-\u0963\u0971-\u097f]')
 
 
@@ -67,104 +68,256 @@ def layout(q):
     return n
 
 
-def fill_facts(q, facts, c):
-    f = q.get('f')
-    if not f or not isinstance(f, list) or not facts:
-        return 0
-    old = q.get('fe') if isinstance(q.get('fe'), list) else []
-    new = [(old[i] if i < len(old) and old[i] else facts.get(norm(a))) for i, a in enumerate(f)]
-    # सब पंक्तियों की English हो तभी, ताकि एक ही सूची में दो भाषाएँ न मिलें
-    if not all(new) or new == old:
-        return 0
-    q['fe'] = new
-    c['तथ्य'] += len(new)
-    return 1
+def canon(s):
+    """मिलान की कुंजी: केवल अक्षर, मात्राएँ और अंक; नुक़्ता, हाइफ़न, रिक्त स्थान, विराम नहीं"""
+    return ''.join(ch for ch in unicodedata.normalize('NFD', str(s or '')).translate(DIGITS)
+                   if ch != '\u093c' and unicodedata.category(ch)[0] in 'LMN')
 
 
-def fill(q, r, facts, c, skip):
-    lang = (q.get('s') or '') in ('hindi', 'general_hindi')
-    hi, en = (r or {}).get('hi') or {}, (r or {}).get('en') or {}
+NEG = re.compile('नहीं|असत्य|ग़?लत|अलग|भिन्न|सिवाय|छोड़कर|सत्य|सही')
 
-    def bad(k, why):
-        skip[(q['id'], k)] = why
 
-    def ok(k, v):
-        if DEV.search(' '.join(v) if isinstance(v, list) else v) and not lang:
-            return bad(k, 'देवनागरी बची')
+def same(a, b):
+    """OCR की सफ़ाई के बाद भी वही बात: लगभग वही अक्षर, वही अंक, वही नकार"""
+    if canon(a) == canon(b):
         return True
+    f = '[/√^²³⁰-⁹₀-₉=+×÷]'  # सूत्र सुधरा हो तो पुरानी English में वही टूटा सूत्र होगा
+    if abs(len(str(a)) - len(str(b))) > .25 * max(len(str(a)), len(str(b)), 1):
+        return False
+    return (nums(a) == nums(b) and re.findall(f, str(a)) == re.findall(f, str(b)) and sorted(NEG.findall(str(a))) == sorted(NEG.findall(str(b)))
+            and difflib.SequenceMatcher(None, canon(a), canon(b), autojunk=False).ratio() >= .88)
 
-    n = 0
-    if en.get('q') and empty(q.get('qe')):
-        if norm(hi.get('q')) != norm(q.get('q')):
-            bad('q', 'हिंदी अलग')
-        elif ok('q', en['q']):
-            q['qe'], n = en['q'].strip(), n + 1
-            c['प्रश्न'] += 1
-    if en.get('o') and empty(q.get('oe')):
-        o = q.get('o') or []
-        if [norm(a) for a in hi.get('o') or []] != [norm(a) for a in o] or len(en['o']) != len(o):
-            bad('o', 'विकल्प अलग')
-        elif any(empty(a) for a in en['o']) or [nums(a) for a in en['o']] != [nums(a) for a in o]:
-            bad('o', 'विकल्प के अंक अलग')
-        elif ok('o', en['o']):
-            q['oe'], n = [a.strip() for a in en['o']], n + 1
-            c['विकल्प'] += 1
-    if en.get('x') and empty(q.get('xe')):
-        if norm(hi.get('x')) != norm(q.get('x')):
-            bad('x', 'हिंदी अलग')
-        elif ok('x', en['x']):
-            q['xe'], n = en['x'].strip(), n + 1
-            c['व्याख्या'] += 1
-    return n + fill_facts(q, facts, c) + (layout(q) if n else 0)
+
+def split_star(x):
+    i = x.find('★')
+    return (x.strip(), '') if i < 0 else (x[:i].strip(), x[i:].strip())
+
+
+def star_en(t):
+    return re.sub('[\u0900-\u097F]+', lambda m: TAIL[m.group(0)], t)
+
+
+def good(v, hindi_ok=False):
+    """पूरी English: ख़ाली नहीं, कटी (…) नहीं, देवनागरी नहीं"""
+    v = norm(v)
+    return bool(v) and not v.rstrip(' .)').endswith('…') and (hindi_ok or not DEV.search(v))
+
+
+class Pack:
+    def __init__(self):
+        r3 = json.load(open(os.path.join(SRC, 'round3_fix_hi_en.json'), encoding='utf-8'))
+        self.hi = {canon(r['old']): r for r in r3['oneliners_facts'] if canon(r['old']) != canon(r['new'])}
+        self.lines = collections.defaultdict(dict)
+        for r in rows('notes_lines_en.jsonl'):
+            self.lines[r['topic']][canon(r['hi'])] = r['en']
+        self.any_line = {k: v for t in self.lines.values() for k, v in t.items()}
+        self.note_fix = {}
+        for r in r3['note_lines']:
+            self.note_fix[r['topic'], canon(r['old'])] = r['new']
+            self.lines[r['topic']][canon(r['new'])] = r['new_en']
+        fresh = {canon(r['new']): r['new_en'] for r in r3['oneliners_facts']}
+        self.facts = {canon(r['hi']): r['en'].strip() for r in rows('facts_en.jsonl') if good(r.get('en'))}
+        self.ol = {canon(r['hi']): r['en'].strip() for r in rows('en.jsonl') if good(r.get('en'))}
+        for a, b in ((self.facts, self.ol), (self.ol, self.facts)):
+            for k, v in list(b.items()):
+                a.setdefault(k, v)
+        self.facts.update(fresh)
+        self.ol.update(fresh)
+        self.fresh = fresh
+        self.mcq = {r['id']: r for e in ('sipahi', 'daroga') for r in rows(f'mcq_{e}.jsonl')}
+        self.order = {i: r for r in json.load(open(os.path.join(SRC, 'option_order_fix_extra.json'), encoding='utf-8')) for i in r['ids']}
+        self.swap = collections.defaultdict(list)
+        for r in rows('app_en_replace.jsonl'):
+            self.swap[r['id']].append(r)
+        self.d3 = {r['id']: r for r in json.load(open(os.path.join(SRC, 'daroga_round3_fix.json'), encoding='utf-8'))['fix']}
+        self.new_xe = {r['id']: r for r in rows('answers_sipahi_new_xe.jsonl')}
+        self.c, self.skip, self.todo, self.near = collections.Counter(), {}, collections.defaultdict(set), []
+
+    def fix_f(self, q, exam):
+        """तथ्यों की हिंदी (दौर 3) और English; सब पंक्तियों की English हो तभी, ताकि एक सूची में दो भाषाएँ न मिलें"""
+        f = q.get('f')
+        if not f or not isinstance(f, list):
+            return 0
+        n, old = 0, q.get('fe') if isinstance(q.get('fe'), list) and len(q['fe']) == len(f) else [''] * len(f)
+        for i, a in enumerate(f):
+            r = self.hi.get(canon(a))
+            if r:
+                f[i], n = r['new'], n + 1
+                self.c['हिंदी तथ्य (दौर 3)'] += 1
+        new = [self.fresh.get(canon(a)) for a in f]
+        new = [v or (old[i] if good(old[i]) else self.facts.get(canon(a))) for i, (a, v) in enumerate(zip(f, new))]
+        for a, e in zip(f, new):
+            if not e:
+                self.todo[norm(a)].add(exam)
+        if all(new) and new != q.get('fe'):
+            q['fe'], n = new, n + 1
+            self.c['तथ्य'] += len(new)
+        elif not all(new) and q.get('fe'):
+            q.pop('fe')
+            n += 1
+            self.c['अधूरी तथ्य-सूची हटी'] += 1
+        return n
+
+    def question(self, q, exam):
+        c, skip, i, n = self.c, self.skip, q['id'], 0
+        lang = (q.get('s') or '') in ('hindi', 'general_hindi')
+
+        def bad(k, why):
+            skip[i, k] = why
+
+        r = self.order.get(i)
+        if r and q.get('oe') != r['oe_fixed']:
+            if [canon(a) for a in q.get('o') or []] == [canon(a) for a in r['o']] and sorted(map(canon, q.get('oe') or [])) == sorted(map(canon, r['oe_fixed'])):
+                q['oe'], n = list(r['oe_fixed']), n + 1
+                c['विकल्प-क्रम'] += 1
+            else:
+                bad('oe-क्रम', 'विकल्प अलग')
+        for r in self.swap.get(i, ()):
+            k = r['field']
+            if k == 'fe':  # सूची की एक पंक्ति
+                for j, a in enumerate(q.get('fe') or []):
+                    if a == r['old']:
+                        q['fe'][j], n = r['new'], n + 1
+                        c['English सुधार'] += 1
+                continue
+            if q.get(k) == r['new'] or canon(json.dumps(q.get(k), ensure_ascii=False)) == canon(json.dumps(r['new'], ensure_ascii=False)):
+                continue
+            if canon(json.dumps(q.get(k), ensure_ascii=False)) == canon(json.dumps(r['old'], ensure_ascii=False)):
+                q[k], n = r['new'], n + 1
+                c['English सुधार'] += 1
+            elif q.get(k):
+                bad(k, 'पुरानी English अलग')
+        r = self.d3.get(i)
+        for k in ('xe', 'qe', 'oe') if r else ():
+            if r.get(k) and q.get(k) != r[k]:
+                q[k], n = r[k], n + 1
+                c['दरोगा दौर 3'] += 1
+        r = self.new_xe.get(i)
+        if r and canon(re.sub(r'(\d+)(व\S+) \1(?:st|nd|rd|th)', r'\1\2', r['hi_x'])) == canon(q.get('x')) and q.get('xe') != r['xe']:
+            q['xe'], n = r['xe'], n + 1
+            c['नए उत्तर की English'] += 1
+        r = self.mcq.get(i) or {}
+        hi, en = r.get('hi') or {}, r.get('en') or {}
+        for k, ke, name in (('q', 'qe', 'प्रश्न'), ('x', 'xe', 'व्याख्या')):
+            if not en.get(k) or not empty(q.get(ke)) or empty(q.get(k)):
+                continue
+            src = apply_fixes.notes(i, hi.get(k)) if k == 'x' else hi.get(k)
+            if not same(src, q.get(k)):
+                bad(k, 'हिंदी अलग')
+            elif not good(en[k], lang):
+                bad(k, 'देवनागरी बची')
+            else:
+                q[ke], n = (apply_fixes.notes_en(i, en[k].strip()) if k == 'x' else en[k].strip()), n + 1
+                if canon(src) != canon(q.get(k)):
+                    self.near.append((i, k, src, q[k], q[ke]))
+                c[name] += 1
+        if en.get('o') and empty(q.get('oe')):
+            o, v = q.get('o') or [], [a.split('\n')[-1].strip() if a.count('\n') == 1 else a.strip() for a in en['o']]
+            h = [a.split('\n')[0] if a.count('\n') == 1 and not DEV.search(a.split('\n')[1]) else a for a in hi.get('o') or []]
+            if len(v) != len(o) or len(h) != len(o) or not all(same(a, b) for a, b in zip(h, o)):
+                bad('o', 'विकल्प अलग')
+            elif any(empty(a) for a in v) or [nums(a) for a in v] != [nums(a) for a in o]:
+                bad('o', 'विकल्प के अंक अलग')
+            elif DEV.search(' '.join(v)) and not lang:
+                bad('o', 'देवनागरी बची')
+            else:
+                q['oe'], n = v, n + 1
+                c['विकल्प'] += 1
+        n += self.fix_f(q, exam)
+        return n + (layout(q) if n else 0)
+
+    def oneliner(self, o, exam):
+        n, (h, star) = 0, split_star(o['x'])
+        r = self.hi.get(canon(h))
+        if r:
+            o['x'], h, n = (r['new'] + ' ' + star).strip(), r['new'], n + 1
+            self.c['हिंदी वन-लाइनर (दौर 3)'] += 1
+        for r in self.swap.get(o['id'], ()):
+            if o.get(r['field']) == r['old']:
+                o[r['field']], n = r['new'], n + 1
+                self.c['English सुधार'] += 1
+        k = canon(h)
+        e = self.fresh.get(k) or (None if o.get('xe') or o.get('s') == 'hindi' else self.ol.get(k))
+        if e:
+            e = (e + ' ' + star_en(star)).strip()
+            if o.get('xe') != e:
+                o['xe'], n = e, n + 1
+                self.c['वन-लाइनर'] += 1
+        elif not o.get('xe') and o.get('s') != 'hindi':
+            self.todo[norm(h)].add(exam)
+        return n + self.fix_f(o, exam)
+
+    def note(self, topic, d):
+        n, L = 0, d['md'].split('\n')
+        for i, a in enumerate(L):
+            r = self.note_fix.get((topic, canon(a))) if a.strip() else None
+            if r and canon(r) != canon(a):
+                L[i], n = r, n + 1
+                self.c['हिंदी नोट-पंक्ति (दौर 3)'] += 1
+        if n:
+            d['md'] = '\n'.join(L)
+        T = self.lines.get(topic)
+        if not T:
+            return n
+        out, miss = [], []
+        for a in L:
+            if a.strip() == '> [चित्र: मूल PDF देखें]':  # ऐप यह पंक्ति दिखाता नहीं
+                continue
+            k = canon(a)
+            e = a if not k or not DEV.search(a) else T.get(k) or self.any_line.get(k)
+            out.append(e if e is not None else a)
+            if e is None or DEV.search(e) and not norm(e):
+                miss.append(a)
+        if miss:
+            for a in miss:
+                self.todo[norm(a)].add('नोट ' + topic)
+            self.skip[topic, 'note'] = f'{len(miss)} पंक्ति की English नहीं'
+            return n
+        md = '\n'.join(out)
+        if d.get('md_en') != md:
+            d['md_en'], n = md, n + 1
+            self.c['नोट्स'] += 1
+            m = re.match(r'#\s+(.+)', md)
+            if m and not d.get('title_en') and not DEV.search(m.group(1)):
+                d['title_en'] = re.sub(r'^[\d.]+\s+', '', m.group(1)).strip()
+        return n
 
 
 def main():
-    check, c, skip = '--check' in sys.argv, collections.Counter(), {}
-    facts = {norm(r['hi']): r['en'].strip() for r in rows('facts_en.jsonl') if r.get('en') and not DEV.search(r['en'])}
+    check, P = '--check' in sys.argv, Pack()
+
+    def save(p, d, hit):
+        if hit and not check:
+            write(p, d)
+
     for exam in sorted(os.listdir(PACK)):
         base = os.path.join(PACK, exam)
-        mcq = {r['id']: r for r in rows(f'mcq_{exam}.jsonl')}
-        if not os.path.isdir(os.path.join(base, 'q')) or not (mcq or facts):
-            continue
         for p in sorted(glob.glob(f'{base}/q/**/*.json.gz', recursive=True)) + sorted(glob.glob(f'{base}/mocks/**/*.json.gz', recursive=True)):
-            d, hit, stack = read(p), 0, []
-            stack.append(d)
+            d, hit = read(p), 0
+            stack = [d]
             while stack:
                 x = stack.pop()
                 if isinstance(x, list):
                     stack.extend(x)
                 elif isinstance(x, dict):
                     if 'id' in x and 'a' in x and ('q' in x or 'qe' in x):
-                        hit += fill(x, mcq.get(x['id']), facts, c, skip)
+                        hit += P.question(x, exam)
                     else:
                         stack.extend(x.values())
-            if hit and not check:
-                write(p, d)
-    for p in sorted(glob.glob(os.path.join(PACK, '*', 'ol', '*.json.gz'))) if facts else []:
-        d = read(p)
-        if sum(fill_facts(o, facts, c) for o in d) and not check:
-            write(p, d)
-    for p in sorted(glob.glob(os.path.join(SRC, 'notes_en', '*.json'))):
-        with open(p, encoding='utf-8') as f:
-            r = json.load(f)
-        for np in sorted(glob.glob(os.path.join(PACK, '*', 'notes', glob.escape(r['topic']) + '.json.gz'))):
-            n = read(np)
-            if n.get('md_en'):
-                continue
-            if hashlib.sha1(n['md'].encode('utf-8')).hexdigest() != r.get('md_sha'):
-                skip[(np.split('/')[-3] + '/' + r['topic'], 'note')] = 'हिंदी नोट बदल चुका'
-                continue
-            if not norm(r.get('md_en')):
-                continue
-            n['md_en'] = r['md_en']
-            if r.get('title_en'):
-                n['title_en'] = r['title_en']
-            c['नोट्स'] += 1
-            if not check:
-                write(np, n)
-    print('बदलाव:', dict(c) or 0, '| छोड़े:', dict(collections.Counter(skip.values())) or 0)
+            save(p, d, hit)
+        for p in sorted(glob.glob(f'{base}/ol/*.json.gz')):
+            d = read(p)
+            save(p, d, sum(P.oneliner(o, exam) for o in d))
+        for p in sorted(glob.glob(f'{base}/notes/*.json.gz')):
+            d = read(p)
+            save(p, d, P.note(d.get('topic') or os.path.basename(p)[:-8], d) if exam == 'sipahi' else 0)
+    print('बदलाव:', dict(P.c) or 0, '| छोड़े:', dict(collections.Counter(v if 'पंक्ति' not in v else 'नोट अधूरा' for v in P.skip.values())) or 0, '| English बाकी:', len(P.todo))
     with open('/tmp/apply_english_skip.json', 'w', encoding='utf-8') as f:
-        json.dump([[a, b, w] for (a, b), w in skip.items()], f, ensure_ascii=False, indent=0)
+        json.dump([[a, b, w] for (a, b), w in P.skip.items()], f, ensure_ascii=False, indent=0)
+    with open('/tmp/apply_english_near.json', 'w', encoding='utf-8') as f:
+        json.dump(P.near, f, ensure_ascii=False, indent=0)
+    with open('/tmp/apply_english_todo.jsonl', 'w', encoding='utf-8') as f:
+        f.writelines(json.dumps({'hi': h, 'exams': sorted(e)}, ensure_ascii=False) + '\n' for h, e in P.todo.items())
 
 
 if __name__ == '__main__':
