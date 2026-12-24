@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">ALFA स्टडी मटेरियल</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/pri</item>
+        <item name="android:navigationBarColor">@color/nav</item>
+        <item name="android:colorAccent">#B3121F</item>
+    </style>
+    <color name="bg">#F3F5FA</color>
+    <color name="pri">#13306B</color>
+    <color name="nav">#FFFFFF</color>
+    <color name="icon_bg">#13306B</color>
+</resources>
