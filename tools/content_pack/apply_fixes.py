@@ -42,8 +42,13 @@ def main():
         ans.update({x['id']: x for x in d.get('answers', [])})
         order.update({x['id']: x for x in d.get('option_order', [])})
     c, seen, bad = collections.Counter(), set(), []
-    for p in sorted(glob.glob(os.path.join(PACK, '*', 'q', '**', '*.json.gz'), recursive=True)):
-        rows, hit = read(p), False
+    files = glob.glob(os.path.join(PACK, '*', 'q', '**', '*.json.gz'), recursive=True)
+    files += glob.glob(os.path.join(PACK, '*', 'mocks', '*.json.gz'))  # पेपरों में प्रश्नों की अपनी प्रति है
+    for p in sorted(files):
+        if p.endswith('index.json.gz'):
+            continue
+        doc, hit = read(p), False
+        rows = doc['questions'] if isinstance(doc, dict) else doc
         for q in rows:
             i = q['id']
             if i in ans:
@@ -71,7 +76,7 @@ def main():
         if hit:
             c['फ़ाइलें'] += 1
             if not check:
-                write(p, rows)
+                write(p, doc)
     print('बदलाव:', dict(c) or 0, '| नहीं मिले:', len((set(ans) | set(order)) - seen), '| मेल नहीं:', len(bad), bad[:8])
     return 1 if bad else 0
 
