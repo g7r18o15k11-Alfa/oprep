@@ -675,7 +675,7 @@ class _GoldPick extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk'], fontWeight: FontWeight.w800, fontSize: 14, color: fg, height: 1.1)),
+                  Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: 14, color: fg, height: 1.1)),
                 ]),
               ),
             ),

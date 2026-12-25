@@ -357,7 +357,7 @@ class LetterFace extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.white, .15)!, G.deep(color, .6)])),
         child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: ['Mukta'], fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
+            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: ['Mukta', 'OPrepSymbols'], fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
       );
 }
 

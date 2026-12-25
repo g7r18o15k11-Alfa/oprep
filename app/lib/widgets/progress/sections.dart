@@ -285,7 +285,7 @@ class _NeonLinePainter extends CustomPainter {
   final bool lite;
 
   TextPainter _tp(String s, double size, Color c, {FontWeight w = FontWeight.w700}) =>
-      TextPainter(text: TextSpan(text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontSize: size, color: c, fontWeight: w)), textDirection: TextDirection.ltr)
+      TextPainter(text: TextSpan(text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontSize: size, color: c, fontWeight: w)), textDirection: TextDirection.ltr)
         ..layout();
 
   @override

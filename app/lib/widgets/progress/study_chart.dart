@@ -113,7 +113,7 @@ class StudyBarsPainter extends CustomPainter {
   static const left = 4.0, bottom = 24.0, top = 30.0;
 
   TextPainter _tp(String s, double size, Color c, {FontWeight w = FontWeight.w700}) => TextPainter(
-      text: TextSpan(text: s, style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk'], fontSize: size, color: c, fontWeight: w, height: 1.1)),
+      text: TextSpan(text: s, style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontSize: size, color: c, fontWeight: w, height: 1.1)),
       textDirection: TextDirection.ltr)
     ..layout();
 

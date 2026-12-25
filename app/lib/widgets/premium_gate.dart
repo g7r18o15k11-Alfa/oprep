@@ -395,7 +395,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
               controller: _c,
               textCapitalization: TextCapitalization.characters,
               style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.text),
-              decoration: InputDecoration(hintText: s.t('prl_code_hint'), hintStyle: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk'], fontSize: 15, color: G.muted), errorText: _err, errorMaxLines: 2),
+              decoration: InputDecoration(hintText: s.t('prl_code_hint'), hintStyle: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk', 'OPrepSymbols'], fontSize: 15, color: G.muted), errorText: _err, errorMaxLines: 2),
               onSubmitted: (_) => _go(),
             ),
             const SizedBox(height: 6),

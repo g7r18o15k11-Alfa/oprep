@@ -22,3 +22,4 @@ python3 -I $T/hide_questions.py | head -1
 python3 -I $T/agniveer_practice.py --mocks
 python3 -I $T/practice_pool.py
 python3 -I $T/apply_essentials_en.py
+python3 -I $T/tidy_powers.py

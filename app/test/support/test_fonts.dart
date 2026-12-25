@@ -35,6 +35,7 @@ Future<void> loadAppFonts({String assets = 'assets/fonts'}) async {
     'TiroDevanagariHindi': ['TiroDevanagariHindi-Regular.ttf'],
     'Kalam': ['Kalam-Regular.ttf'],
     'PatrickHand': ['PatrickHand-Regular.ttf'],
+    'OPrepSymbols': ['OPrepSymbols.ttf'],
   };
   for (final e in families.entries) {
     final l = FontLoader(e.key);

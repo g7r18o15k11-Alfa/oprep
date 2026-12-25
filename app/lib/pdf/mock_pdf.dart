@@ -65,7 +65,7 @@ TextPainter _tp(InlineSpan s, double w, {TextAlign align = TextAlign.left, int? 
 
 /// अंक और रोमन भी Mukta में; जो चिह्न उसमें नहीं (√, ∠, ⁻) वह फ़ोन के अपने फ़ॉन्ट से
 double _k = 1;
-TextStyle _s(double size, {FontWeight w = FontWeight.w400, Color c = _ink, double h = 1.32}) => TextStyle(fontFamily: 'Mukta', fontSize: size * _k, fontWeight: w, color: c, height: h);
+TextStyle _s(double size, {FontWeight w = FontWeight.w400, Color c = _ink, double h = 1.32}) => TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontSize: size * _k, fontWeight: w, color: c, height: h);
 
 _Atom _text(InlineSpan s, double w, {double left = 0, double after = 0}) {
   final p = _tp(s, w - left);

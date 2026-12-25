@@ -365,7 +365,7 @@ class CoinShine extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         GoldCoin(size: h - 9),
         const SizedBox(width: 5),
-        Text(text, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontWeight: FontWeight.w700, fontSize: big ? 16 : 14, color: G.gold1, height: 1)),
+        Text(text, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w700, fontSize: big ? 16 : 14, color: G.gold1, height: 1)),
       ]),
     );
     chip = ShimmerSweep(period: const Duration(milliseconds: 2400), strength: .55, shape: shape, child: chip);
@@ -391,7 +391,7 @@ class GoldTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
         decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), gradient: LinearGradient(colors: colors)),
-        child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontWeight: FontWeight.w700, fontSize: size, color: G.onGold, height: 1.25)),
+        child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w700, fontSize: size, color: G.onGold, height: 1.25)),
       );
 }
 

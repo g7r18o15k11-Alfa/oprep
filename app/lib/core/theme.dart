@@ -84,7 +84,7 @@ ThemeData buildTheme() {
     useMaterial3: true,
     fontFamily: 'Mukta',
     // Mukta में → ↗ नहीं — SpaceGrotesk से
-    fontFamilyFallback: const ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
+    fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
     scaffoldBackgroundColor: C.bg,
     colorScheme: const ColorScheme.dark(
       primary: C.lime,
@@ -161,7 +161,7 @@ ThemeData buildTheme() {
 
 TextStyle numStyle(double size, {Color color = C.text}) => TextStyle(
       fontFamily: 'SpaceGrotesk',
-      fontFamilyFallback: const ['Mukta', 'SpaceGrotesk'],
+      fontFamilyFallback: const ['Mukta', 'SpaceGrotesk', 'OPrepSymbols'],
       fontSize: size,
       fontWeight: FontWeight.w700,
       fontVariations: const [FontVariation('wght', 700)],

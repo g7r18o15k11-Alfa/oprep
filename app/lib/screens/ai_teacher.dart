@@ -2068,7 +2068,7 @@ class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
     // हस्तलिपि थोड़ी छोटी दिखती है → 8% बड़ा; अनजाना glyph हो तो Mukta पर गिरे
     final base = TextStyle(
       fontFamily: aitHandFont,
-      fontFamilyFallback: const ['Mukta', 'SpaceGrotesk'],
+      fontFamilyFallback: const ['Mukta', 'SpaceGrotesk', 'OPrepSymbols'],
       fontWeight: FontWeight.w400,
       fontSize: widget.size * 1.08,
       color: widget.color,

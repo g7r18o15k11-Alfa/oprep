@@ -294,7 +294,7 @@ class PlayerHexAvatar extends StatelessWidget {
               decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), gradient: LinearGradient(colors: [tc[0], tc[1]])),
               child: Text(tagText,
                   maxLines: 1,
-                  style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk'], fontWeight: FontWeight.w800, fontSize: tagSize, color: const Color(0xFF1B1405), height: 1.25)),
+                  style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: tagSize, color: const Color(0xFF1B1405), height: 1.25)),
             ),
           ),
       ]),

@@ -748,7 +748,7 @@ class _AskedBox extends StatelessWidget {
             child: Text(text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk'], fontSize: 12, fontWeight: FontWeight.w800, color: fg, height: 1.25)),
+                style: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk', 'OPrepSymbols'], fontSize: 12, fontWeight: FontWeight.w800, color: fg, height: 1.25)),
           ),
         ]),
       );

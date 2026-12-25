@@ -267,3 +267,7 @@ flutter:
     - family: PatrickHand
       fonts:
         - asset: assets/fonts/PatrickHand-Regular.ttf
+    # विज्ञान/गणित के चिह्न (⁻ ⁺ θ α ∠ ⇒ ₙ ∛ …) जो ऊपर के फ़ॉन्टों में नहीं — ताकि किसी फ़ोन पर ख़ाली डिब्बा न दिखे (DejaVu Sans का छोटा हिस्सा)
+    - family: OPrepSymbols
+      fonts:
+        - asset: assets/fonts/OPrepSymbols.ttf

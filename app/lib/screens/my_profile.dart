@@ -45,7 +45,7 @@ class MyProfileBar extends StatelessWidget implements PreferredSizeWidget {
           header: true,
           child: Text(s.t('gp_title'),
               maxLines: 1,
-              style: const TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: ['Mukta'], fontWeight: FontWeight.w800, fontSize: 27, letterSpacing: 2.6, color: G.onGold, height: 1.1)),
+              style: const TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: 27, letterSpacing: 2.6, color: G.onGold, height: 1.1)),
         ),
       ),
     );

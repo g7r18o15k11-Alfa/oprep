@@ -26,7 +26,7 @@ class CoinCounter extends StatelessWidget {
         maxLines: 1,
         style: TextStyle(
           fontFamily: 'SpaceGrotesk',
-          fontFamilyFallback: const ['Mukta'],
+          fontFamilyFallback: const ['Mukta', 'OPrepSymbols'],
           fontWeight: FontWeight.w800,
           fontSize: fontSize,
           color: G.gold1,
