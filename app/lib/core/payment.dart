@@ -13,11 +13,8 @@ import 'ai_teacher_api.dart' show AitHttp, defaultAitHttp;
 import 'flavor.dart';
 import 'version.dart';
 
-/// ⚑ Razorpay Live? Live-खाते का आवेदन जाँच में है — तब तक false (TEST बैज दिखे)। Live मिलने पर: यह true +
-///   बिल्ड में `--dart-define=RAZORPAY_KEY_ID=rzp_live_…` + VM की .env में live key-id/secret।
-const kRazorpayLive = false;
-
-/// सार्वजनिक key-id (secret नहीं)। डिफ़ॉल्ट Test key-id।
+/// सार्वजनिक key-id (secret नहीं), केवल तब काम आती है जब रिले अपनी key-id न भेजे। Test या Live का फ़ैसला यहाँ नहीं:
+/// checkout रिले की key से खुलता है, इसलिए TEST का पाठ भी उसी से तय होता है ([RazorpayPay.testMode])।
 const kRazorpayKeyId = String.fromEnvironment('RAZORPAY_KEY_ID', defaultValue: 'rzp_test_UEHc5uh0elMbaL');
 
 /// पे-रिले का पता Drive की स्थिर फ़ाइल pay_url.json से (AI टीचर के ait_url.json जैसा; रिले हर tunnel-पते पर इसे बदलता है)
@@ -96,9 +93,6 @@ class RazorpayProvider extends PaymentProvider {
 
   /// बिल्ड में key-id है? (डिफ़ॉल्ट = सार्वजनिक Test key-id)
   static bool get configured => kRazorpayKeyId.isNotEmpty;
-
-  /// TEST बैज दिखे? (Live स्विच बंद या key-id test वाली)
-  static bool get testMode => !kRazorpayLive || kRazorpayKeyId.startsWith('rzp_test_');
   @override
   String get id => 'razorpay';
 
@@ -167,6 +161,9 @@ enum RzpOutcome {
 
   /// कोड मिला पर इस फ़ोन पर नहीं लगा — कोड WhatsApp पर
   codeRejected,
+
+  /// पन्ने पर TEST लिखा था पर रिले की key Live निकली — checkout नहीं खोला, छात्र को पहले बताना है कि पैसा कटेगा
+  nowLive,
 }
 
 class RzpResult {
@@ -194,6 +191,21 @@ class RazorpayPay {
   static const kPending = 'alfa_pay_pending';
 
   String? base;
+
+  /// रिले की key Test है? null = अभी पता नहीं। पता न हो तो "पैसा नहीं कटेगा" कभी न लिखें।
+  bool? testMode;
+
+  /// रिले से पूछना कि key Test है या Live (भुगतान-पन्ना खुलते ही)। गड़बड़ी पर [testMode] null रहता है।
+  Future<void> probe() async {
+    final b = base ?? await resolveBase();
+    if (b == null) return;
+    final r = await _http('GET', Uri.parse('$b/health'), const {'Accept': 'application/json'}, null, const Duration(seconds: 12));
+    if (r.status != 200) return;
+    try {
+      final j = jsonDecode(r.body);
+      if (j is Map && j['configured'] == true && j['test'] is bool) testMode = j['test'] as bool;
+    } catch (_) {}
+  }
 
   String get _app => appId.replaceAll('-', '').toUpperCase();
 
@@ -256,10 +268,14 @@ class RazorpayPay {
     if (st == 0) return const RzpResult(RzpOutcome.network);
     final oid = '${o['order_id'] ?? ''}';
     if (st != 200 || !oid.startsWith('order_')) return RzpResult(st == 502 ? RzpOutcome.network : RzpOutcome.failed);
+    // order उसी खाते का है जिसकी key से रिले ने बनाया — अलग हो तो रिले वाली (दोनों सार्वजनिक key-id)
     final sk = '${o['key_id'] ?? ''}';
+    final key = sk.startsWith('rzp_') ? sk : kRazorpayKeyId;
+    final saidTest = testMode == true;
+    testMode = key.startsWith('rzp_test_');
+    if (saidTest && testMode == false) return const RzpResult(RzpOutcome.nowLive);
     final r = await checkout({
-      // order उसी खाते का है जिसकी key से रिले ने बनाया — अलग हो तो रिले वाली (दोनों सार्वजनिक key-id)
-      'key': sk.startsWith('rzp_') ? sk : kRazorpayKeyId,
+      'key': key,
       'amount': o['amount'],
       'currency': 'INR',
       'order_id': oid,

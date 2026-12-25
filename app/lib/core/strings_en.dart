@@ -3167,6 +3167,7 @@ const Map<String, String> stringsEn = {
   'rzp_busy': 'Opening payment…',
   'rzp_retry': 'Check again',
   'rzp_test_note': 'TEST mode: no real money is charged',
+  'rzp_now_live': 'Real payments are on now. ₹{r} will actually be charged. To go ahead, tap the button above again.',
   'rzp_or': 'Or: UPI + code (backup)',
   'rzp_cancel': 'Payment cancelled. Try again or pay by UPI below.',
   'rzp_fail': 'Payment failed. Try again or pay by UPI below.',

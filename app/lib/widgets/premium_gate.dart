@@ -163,6 +163,17 @@ class _PremiumScreenState extends State<PremiumScreen> {
   RazorpayPay get _rzp => _pay ??= widget.rzp ??
       RazorpayPay(prefs: AppScope.read(context).store.prefs, appId: Premium.instance.appId, checkout: openRazorpayCheckout, redeem: (c) => Premium.instance.unlock(c));
 
+  @override
+  void initState() {
+    super.initState();
+    if (!PaymentProviders.canBuyInApp || !const RazorpayProvider().available) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _rzp.probe();
+      if (mounted) setState(() {});
+    });
+  }
+
   /// Razorpay: नया भुगतान, या पिछला "भुगतान हुआ पर कोड नहीं मिला" फिर जाँचना
   Future<void> _rzpGo() async {
     if (_rzpBusy) return;
@@ -431,6 +442,7 @@ extension on _PremiumScreenState {
         RzpOutcome.relayDown => s.t('rzp_down'),
         RzpOutcome.verifyFailed => s.f('rzp_verify_fail', {'id': res.paymentId}),
         RzpOutcome.codeRejected => s.t('rzp_code_manual'),
+        RzpOutcome.nowLive => s.f('rzp_now_live', {'r': _p.rupees}),
         _ => null,
       };
     }
@@ -446,9 +458,9 @@ extension on _PremiumScreenState {
         color: const Color(0xFF2B6BFF),
         height: 44,
         onTap: _rzpBusy ? null : _rzpGo,
-        trailing: RazorpayProvider.testMode ? const OpTag('TEST', key: ValueKey('rzp_test_badge'), fg: Colors.white, bg: Color(0x33FFFFFF), size: 11) : null,
+        trailing: _rzp.testMode == true ? const OpTag('TEST', key: ValueKey('rzp_test_badge'), fg: Colors.white, bg: Color(0x33FFFFFF), size: 11) : null,
       ),
-      if (RazorpayProvider.testMode) ...[
+      if (_rzp.testMode == true) ...[
         const SizedBox(height: 4),
         Text(s.t('rzp_test_note'), key: const ValueKey('rzp_test_note'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w600, color: G.faint, height: 1.25)),
       ],

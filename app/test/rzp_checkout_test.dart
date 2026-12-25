@@ -25,16 +25,21 @@ class FakeRelay {
   int orderStatus = 200;
   List<int> verifyStatuses = [200];
   bool repeat = false;
+  String key = 'rzp_test_UEHc5uh0elMbaL';
+
+  /// /health का जवाब; null = रिले चुप
+  bool? healthTest = true;
   final calls = <(String, String, Map?)>[];
 
   Future<AitResp> call(String method, Uri uri, Map<String, String> headers, String? body, Duration timeout) async {
     final j = body == null ? null : jsonDecode(body) as Map;
     calls.add((method, uri.toString(), j));
     if (uri.toString() == kPayUrlFile) return AitResp(200, jsonEncode({'base': base}));
+    if (uri.path.endsWith('/health')) return healthTest == null ? const AitResp(0, '') : AitResp(200, jsonEncode({'ok': true, 'configured': true, 'test': healthTest}));
     if (uri.path.endsWith('/order')) {
       if (orderStatus != 200) return AitResp(orderStatus, orderStatus == 0 ? '' : '{"ok":false,"error":"x"}');
       final amt = {'m1': 5000, 'm6': 25000, 'y1': 50000, 'life': 100000}[j!['plan']];
-      return AitResp(200, jsonEncode({'ok': true, 'order_id': 'order_F1', 'amount': amt, 'currency': 'INR', 'key_id': 'rzp_test_UEHc5uh0elMbaL', 'test': true}));
+      return AitResp(200, jsonEncode({'ok': true, 'order_id': 'order_F1', 'amount': amt, 'currency': 'INR', 'key_id': key, 'test': key.startsWith('rzp_test_')}));
     }
     if (uri.path.endsWith('/verify')) {
       final st = verifyStatuses.length > 1 ? verifyStatuses.removeAt(0) : verifyStatuses.first;
@@ -98,10 +103,8 @@ void main() {
   });
 
   group('प्रदाता और स्थिरांक', () {
-    test('Direct = UPI + Razorpay; Play/constable पर Razorpay नहीं; Test key, Live बंद', () {
-      expect(kRazorpayLive, isFalse, reason: 'Live आवेदन जाँच में');
+    test('Direct = UPI + Razorpay; Play/constable पर Razorpay नहीं; Test key', () {
       expect(kRazorpayKeyId, 'rzp_test_UEHc5uh0elMbaL');
-      expect(RazorpayProvider.testMode, isTrue);
       for (final f in [Flavor.oprep, Flavor.constable]) {
         Flavor.debugOverride = f;
         expect(const RazorpayProvider().available, isFalse, reason: f);
@@ -154,6 +157,30 @@ void main() {
       final v = r.calls.firstWhere((x) => x.$2.endsWith('/verify')).$3!;
       expect(v, {'order_id': 'order_F1', 'payment_id': 'pay_F1', 'signature': 'sig', 'plan': 'y1', 'app_id': 'ABCDEFGH'});
       expect(prefs.getString(RazorpayPay.kPending), isNull);
+    });
+
+    test('TEST/Live रिले की key से: पता न हो तो null; TEST दिखाकर Live निकले तो checkout नहीं, दोबारा दबाने पर ही', () async {
+      final off = FakeRelay()..healthTest = null;
+      final p0 = mk(off, FakeCheckout(RzpCheckoutStatus.success));
+      await p0.probe();
+      expect(p0.testMode, isNull);
+      final live = FakeRelay()
+        ..key = 'rzp_live_X'
+        ..healthTest = false;
+      final p1 = mk(live, FakeCheckout(RzpCheckoutStatus.success));
+      await p1.probe();
+      expect(p1.testMode, isFalse);
+      // पन्ना खुलने के बाद रिले Test से Live हुई
+      final r = FakeRelay(), c = FakeCheckout(RzpCheckoutStatus.success);
+      final p = mk(r, c);
+      await p.probe();
+      expect(p.testMode, isTrue);
+      r.key = 'rzp_live_X';
+      expect((await p.buy(kProPlans[0])).outcome, RzpOutcome.nowLive);
+      expect(c.opened, isEmpty, reason: 'बिना बताए असली पैसा नहीं');
+      expect(p.testMode, isFalse);
+      expect((await p.buy(kProPlans[0])).outcome, RzpOutcome.ok);
+      expect(c.opened.single['key'], 'rzp_live_X');
     });
 
     test('रद्द / विफल / नेटवर्क: verify नहीं, कोड नहीं', () async {
@@ -290,6 +317,25 @@ void main() {
       await t.tap(find.byKey(const ValueKey('rzp_pay')));
       await _wait(t);
       expect(find.byKey(const ValueKey('rzp_msg_network')), findsOneWidget);
+      await _end(t);
+    });
+
+    testWidgets('Live key या रिले चुप: "पैसा नहीं कटेगा" और TEST बैज नहीं', (t) async {
+      for (final h in [false, null]) {
+        _phone(t);
+        final s = await seeded(t);
+        Flavor.debugOverride = Flavor.direct;
+        ProAccess.debugEnforce = true;
+        ProAccess.debugPaid = false;
+        final r = FakeRelay()..healthTest = h;
+        final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false));
+        await t.pumpWidget(app(s, PremiumScreen(key: ValueKey('$h'), rzp: pay)));
+        await settle(t);
+        await toPay(t);
+        expect(find.byKey(const ValueKey('rzp_pay')), findsOneWidget);
+        expect(find.byKey(const ValueKey('rzp_test_badge')), findsNothing);
+        expect(find.byKey(const ValueKey('rzp_test_note')), findsNothing);
+      }
       await _end(t);
     });
 
