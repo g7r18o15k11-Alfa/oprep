@@ -239,6 +239,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _relabel();
     if (_inited) return;
     _inited = true;
     final st = AppScope.read(context);
@@ -276,6 +277,21 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _scroll.dispose();
     unawaited(Speaker.instance.stop());
     super.dispose();
+  }
+
+  /// भाषा बदली: टीचर की तय पंक्ति (नमस्ते, जल्द चालू…) भी उसी समय नई भाषा में। जवाब की भाषा सवाल वाली ही रहती है।
+  String? _lineLang;
+  void _relabel() {
+    final now = AppScope.of(context).s, old = _lineLang;
+    _lineLang = now.lang;
+    if (old == null || old == now.lang) return;
+    final was = S(old);
+    for (final k in const ['ait_hello', 'ait_soon', 'aitx_max', 'ait_done_line', 'ait_done_line_np', 'ait_next_step_line', 'ait_next_line', 'aitg_gate_line']) {
+      if (_line == was.t(k)) {
+        _line = now.t(k);
+        return;
+      }
+    }
   }
 
   S get _s => AppScope.read(context).s;
@@ -1040,12 +1056,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   Future<void> _pickTeacher() async {
-    final s = _s;
     final t = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AitColors.hud2,
       shape: const ChamferShape(cut: 14),
-      builder: (c) => SafeArea(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
           child: Column(
@@ -1117,7 +1134,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             ],
           ),
         ),
-      ),
+      );
+    },
     );
     if (t != null && mounted) await setTeacher(t);
   }

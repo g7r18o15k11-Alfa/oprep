@@ -206,10 +206,11 @@ Future<void> askNotifyPermission(BuildContext context) async {
   final st = AppScope.read(context);
   final n = NotifyService.of(st);
   if (!await n.shouldAsk() || !context.mounted) return;
-  final s = st.s;
   final yes = await showCommSheet<bool>(
     context,
-    builder: (c) => SafeArea(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
       child: Padding(
         key: const ValueKey('nt_ask'),
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -226,7 +227,8 @@ Future<void> askNotifyPermission(BuildContext context) async {
           ]),
         ]),
       ),
-    ),
+    );
+    },
   );
   if (yes == true) {
     await n.request();

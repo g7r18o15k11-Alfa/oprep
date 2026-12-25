@@ -165,7 +165,9 @@ class RoomTabState extends State<RoomTab> {
       context: context,
       showDragHandle: true,
       backgroundColor: const Color(0xFF121722),
-      builder: (c) => SafeArea(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -189,7 +191,8 @@ class RoomTabState extends State<RoomTab> {
             ]),
           ]),
         ),
-      ),
+      );
+    },
     );
   }
 }
@@ -688,7 +691,6 @@ class _GoldPick extends StatelessWidget {
 /// टाइमर ख़त्म/रुका — सार (f6): मिनट · सिक्के · टॉपिक (✓✓✓) · सरप्राइज़ बक्सा (कभी-कभी) · "+5 मिनट और" / "अगला टॉपिक"
 Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
   final st = AppScope.read(context);
-  final s = st.s;
   final coins = st.coinsBetween(sum.startMs, sum.endMs);
   final mins = sum.studiedSec ~/ 60;
   final topics = [
@@ -700,7 +702,9 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
   return showDialog<void>(
     context: context,
     barrierColor: const Color(0xCC05070B),
-    builder: (c) => RewardPanel(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return RewardPanel(
       color: C.ol,
       stars: 0,
       children: [
@@ -771,7 +775,8 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
           ),
         ]),
       ],
-    ),
+    );
+    },
   );
 }
 

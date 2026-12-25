@@ -248,13 +248,14 @@ List<PracticeScopeButton> mcqScopeButtons(AppState st, TestSpec spec) {
 /// विषय चुनें: सबसे ऊपर "सब विषयों से मिला-जुला", फिर विषय (जिनमें प्रश्न हैं)
 Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, required bool pyq, required String? current, required ValueChanged<String?> onPick}) {
   final st = AppScope.read(context);
-  final s = st.s;
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: const Color(0xFF121722),
-    builder: (c) => SafeArea(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
       top: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
@@ -284,7 +285,8 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
               ),
         ]),
       ),
-    ),
+    );
+    },
   );
 }
 

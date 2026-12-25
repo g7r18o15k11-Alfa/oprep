@@ -833,7 +833,9 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final m = s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa');
     await showCommSheet<void>(
       context,
-      builder: (c) => SafeArea(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
           CommSheetTitle(s.t('cx_lt_share'), icon: Icons.share_rounded, color: G.gold2),
           Padding(
@@ -874,7 +876,8 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               ),
             ),
         ]),
-      ),
+      );
+    },
     );
   }
 

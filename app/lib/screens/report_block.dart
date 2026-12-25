@@ -45,7 +45,9 @@ Future<bool> showBlockOrReport(BuildContext context, {required String uid, requi
   final s = AppScope.read(context).s;
   final r = await showCommSheet<String>(
     context,
-    builder: (c) => SafeArea(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -78,7 +80,8 @@ Future<bool> showBlockOrReport(BuildContext context, {required String uid, requi
           ),
         ]),
       ),
-    ),
+    );
+    },
   );
   if (r == null || !context.mounted) return false;
   final st = AppScope.read(context);

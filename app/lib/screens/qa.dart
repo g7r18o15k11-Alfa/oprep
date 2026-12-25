@@ -442,10 +442,11 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
 
   /// ब्लॉक / रिपोर्ट — दो विकल्प (कम्युनिटी में हर जगह एक जैसा)
   Future<void> _mod(String uid, {QaAnswer? a}) async {
-    final s = AppScope.read(context).s;
     final r = await showCommSheet<String>(
       context,
-      builder: (c) => SafeArea(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -478,7 +479,8 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
             ),
           ]),
         ),
-      ),
+      );
+    },
     );
     if (r == null || !mounted) return;
     if (r == 'b') {
@@ -495,6 +497,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
     final why = await showCommSheet<String>(
       context,
       builder: (c) {
+      final s = AppScope.of(c).s;
         String? pick;
         return StatefulBuilder(
           builder: (c, set) => SafeArea(

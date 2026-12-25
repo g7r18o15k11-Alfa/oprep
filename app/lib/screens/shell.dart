@@ -87,10 +87,11 @@ class HomeShellState extends State<HomeShell> {
   Future<void> confirmExit() async {
     if (_exitOpen) return;
     _exitOpen = true;
-    final s = AppScope.read(context).s;
     final close = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return AlertDialog(
         title: Text(s.t('exit_q'), style: h2),
         actions: [
           TextButton(
@@ -105,7 +106,8 @@ class HomeShellState extends State<HomeShell> {
             child: Text(s.t('exit_stay'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
-      ),
+      );
+    },
     );
     _exitOpen = false;
     if (close == true) await SystemNavigator.pop();

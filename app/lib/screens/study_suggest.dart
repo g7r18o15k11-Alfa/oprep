@@ -112,14 +112,15 @@ List<StudySuggestion> studySuggestions(AppState st) {
 /// आर्केड का onNeedMore (सिक्के कम / खेल-समय पूरा)
 Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) {
   final st = AppScope.read(context);
-  final s = st.s;
   final items = studySuggestions(st);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     backgroundColor: const Color(0xFF0D1122),
-    builder: (sheet) => SafeArea(
+    builder: (sheet) {
+      final s = AppScope.of(sheet).s;
+      return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .85),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 0, 14, 16), children: [
@@ -159,6 +160,7 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
             ),
         ]),
       ),
-    ),
+    );
+    },
   );
 }

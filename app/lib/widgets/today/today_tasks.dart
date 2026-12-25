@@ -341,11 +341,12 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
 /// छूटे साप्ताहिक मॉक की सूची (नीचे से शीट)
 Future<void> showMissedMocks(BuildContext context, String exam, List<DateTime> sundays) {
   final st = AppScope.read(context);
-  final s = st.s;
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (c) => SafeArea(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
@@ -376,7 +377,8 @@ Future<void> showMissedMocks(BuildContext context, String exam, List<DateTime> s
           ],
         ),
       ),
-    ),
+    );
+    },
   );
 }
 

@@ -514,12 +514,13 @@ class TestScreenState extends State<TestScreen> {
 
   void _palette() {
     final st = AppScope.read(context);
-    final s = st.s;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (c) => SafeArea(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
           child: SingleChildScrollView(
@@ -552,7 +553,8 @@ class TestScreenState extends State<TestScreen> {
             ]),
           ),
         ),
-      ),
+      );
+    },
     );
   }
 
@@ -1490,13 +1492,13 @@ class ExamSectionBar extends StatelessWidget {
 
   void _pick(BuildContext context) {
     final st = AppScope.read(context);
-    final s = st.s;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       backgroundColor: G.s1,
       builder: (c) {
+      final s = AppScope.of(c).s;
         final secs = state.sections;
         final cur = secs.indexWhere((x) => x.$2.contains(state.index));
         return SafeArea(

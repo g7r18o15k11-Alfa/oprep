@@ -775,15 +775,14 @@ class OneLinerCard extends StatelessWidget {
 
 /// जुड़े तथ्य की शीट — नीचे "नोट्स में पढ़ें"। तथ्य कभी गढ़े नहीं जाते (pack से ही)। दौर 2: पंक्ति-वार 🔊 नहीं।
 Future<void> showFactsSheet(BuildContext context, {required String text, required List<String> facts, VoidCallback? onNotes}) {
-  final st = AppScope.read(context);
-  final s = st.s;
-
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: const Color(0xFF121722),
-    builder: (c) => ConstrainedBox(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
       child: SafeArea(
         top: false,
@@ -838,6 +837,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
           ],
         ),
       ),
-    ),
+    );
+    },
   );
 }

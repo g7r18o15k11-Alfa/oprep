@@ -157,7 +157,9 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
   return showDialog<void>(
     context: context,
     barrierColor: const Color(0xCC05070B),
-    builder: (c) => RewardPanel(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return RewardPanel(
       color: C.gold,
       children: [
         Text(s.t('rw_topic_read'), key: const ValueKey('rw_topic_read'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: C.gold, h: 1.2)),
@@ -189,7 +191,8 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
         }),
         Center(child: LinkBtn(s.t('rw_later'), color: C.muted, chevron: false, onPressed: () => Navigator.pop(c))),
       ],
-    ),
+    );
+    },
   );
 }
 
@@ -198,13 +201,14 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
 /// set की संख्या कहती थी, गिनती चाहे 0 हुई हो)। नीचे आज के मिशन की असली प्रगति ("आज का मिशन: 50/50 ✔")।
 Future<void> showSetComplete(BuildContext context, {required String exam, Topic? topic, required int count, int uncounted = 0}) {
   final st = AppScope.read(context);
-  final s = st.s;
   final canTest = topic != null && topic.q > 0;
   final ol = st.mission().where((m) => m.id == 'ol').firstOrNull;
   return showDialog<void>(
     context: context,
     barrierColor: const Color(0xCC05070B),
-    builder: (c) => RewardPanel(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return RewardPanel(
       color: C.ol,
       lit: 3,
       children: [
@@ -243,7 +247,8 @@ Future<void> showSetComplete(BuildContext context, {required String exam, Topic?
           PrimaryBtn(s.t('ok'), key: const ValueKey('rw_next'), icon: Icons.check_rounded, color: C.ol, onPressed: () => Navigator.pop(c)),
         if (canTest) Center(child: LinkBtn(s.t('rw_later'), color: C.muted, chevron: false, onPressed: () => Navigator.pop(c))),
       ],
-    ),
+    );
+    },
   );
 }
 
@@ -258,7 +263,9 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
     barrierDismissible: true,
     barrierLabel: s.t('ok'),
     barrierColor: const Color(0xEE05070B),
-    pageBuilder: (c, _, _) => Material(
+    pageBuilder: (c, _, _) {
+      final s = AppScope.of(c).s;
+      return Material(
       color: Colors.transparent,
       child: SafeArea(
         child: Center(
@@ -286,6 +293,7 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
           ),
         ),
       ),
-    ),
+    );
+    },
   );
 }

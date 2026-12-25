@@ -85,12 +85,12 @@ Future<void> startMistakes(BuildContext context, String exam) async {
 
 /// ग़लती-डायरी खाली: "अभी कोई ग़लती नहीं 🎉" + [MCQ खेलें] (पढ़ाई टैब → चुने टॉपिक का MCQ)
 Future<void> showMistakesEmpty(BuildContext context) {
-  final st = AppScope.read(context);
-  final s = st.s;
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (c) => SafeArea(
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
       child: Padding(
         key: const ValueKey('mistakes_empty'),
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -120,7 +120,8 @@ Future<void> showMistakesEmpty(BuildContext context) {
           ),
         ]),
       ),
-    ),
+    );
+    },
   );
 }
 

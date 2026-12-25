@@ -112,7 +112,12 @@ class NotesPdfButton extends StatefulWidget {
 }
 
 class _NotesPdfButtonState extends State<NotesPdfButton> {
-  List<NotesPdfRef> ready = const [];
+  Set<String> _have = const {};
+
+  /// मिली PDF, नाम हमेशा अभी की भाषा में
+  List<NotesPdfRef> get ready => [for (final p in widget.pdfs) if (_have.contains(p.key)) p];
+
+  static String _keys(List<NotesPdfRef> l) => l.map((p) => p.key).join('|');
 
   @override
   void initState() {
@@ -123,17 +128,18 @@ class _NotesPdfButtonState extends State<NotesPdfButton> {
   @override
   void didUpdateWidget(NotesPdfButton old) {
     super.didUpdateWidget(old);
-    if (old.pdfs.map((p) => p.key).join('|') != widget.pdfs.map((p) => p.key).join('|')) unawaited(_find());
+    if (_keys(old.pdfs) != _keys(widget.pdfs)) unawaited(_find());
   }
 
   Future<void> _find() async {
     final want = widget.pdfs;
     final repo = widget.repo ?? NotesPdfRepo.instance;
-    final l = <NotesPdfRef>[];
+    final l = <String>{};
     for (final p in want) {
-      if (await repo.find(p.key, 'hi') != null) l.add(p);
+      if (await repo.find(p.key, 'hi') != null) l.add(p.key);
     }
-    if (mounted && identical(want, widget.pdfs)) setState(() => ready = l);
+    // सूची वही, केवल पन्ना बीच में दोबारा बना (भाषा, सिक्के…): पहले ऐसे में नतीजा फेंक दिया जाता था और बटन कभी नहीं आता था
+    if (mounted && _keys(want) == _keys(widget.pdfs)) setState(() => _have = l);
   }
 
   Future<void> _tap() async {
