@@ -79,20 +79,20 @@ class RoomTabState extends State<RoomTab> {
       // v0.3.2: मित्र का "साथ पढ़ें" न्योता + चालू साथ-पढ़ाई
       if (st.cloud.social) ...[const TogetherInviteBanner(), const TogetherCard()],
       const _RewardCard(),
-      const SizedBox(height: 8),
+      const SizedBox(height: 5),
       if (m == null)
         _NoManifest(exam: exam, available: available, onLoaded: () => setState(() {}))
       else
         ..._pickAndWhat(context, st, m),
       if (!r.active && r.endedRed) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
         Row(key: const ValueKey('room_red_ended'), crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Icons.timer_off_rounded, color: C.medium, size: 18),
           const SizedBox(width: 6),
           Expanded(child: Text(s.t('room_red_ended'), style: ts(12.5, w: FontWeight.w700, c: C.medium, h: 1.35))),
         ]),
       ],
-      const SizedBox(height: 10),
+      const SizedBox(height: 6),
       RoomStopwatch(goalSec: minutes * 60, onPickGoal: () => _goalSheet(context)),
     ]);
   }
@@ -117,7 +117,7 @@ class RoomTabState extends State<RoomTab> {
             ? CaFinder(key: const ValueKey('room_picker'), m: m, sel: sel, compact: true, onChanged: set)
             : StudyPicker(key: const ValueKey('room_picker'), exam: exam, m: m, sel: sel, pick: pick!, onChanged: set, compact: compact),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 5),
       _SlimBox(
         key: const ValueKey('room_step2'),
         title: s.t('rmL_what_h'),
@@ -127,7 +127,7 @@ class RoomTabState extends State<RoomTab> {
             ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 for (var i = 0; i < 3; i++)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.only(bottom: 1),
                     child: ActionStrip(
                       key: ValueKey('room_ca_${const ['notes', 'ol', 'mcq'][i]}'),
                       icon: TopicTabs.icons[i],
@@ -788,7 +788,7 @@ class _SlimBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final head = Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 5),
+      padding: const EdgeInsets.only(top: 1, bottom: 3),
       child: Row(children: [
         if (icon != null) ...[Icon(icon, size: 16, color: tone), const SizedBox(width: 6)],
         Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Color.lerp(tone, Colors.white, .35), height: 1.15))),
@@ -796,7 +796,7 @@ class _SlimBox extends StatelessWidget {
     );
     return GameCard(
       border: tone.withValues(alpha: .75),
-      pad: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+      pad: const EdgeInsets.fromLTRB(10, 3, 10, 5),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [if (title != null) head else const SizedBox(height: 4), child]),
     );
   }
