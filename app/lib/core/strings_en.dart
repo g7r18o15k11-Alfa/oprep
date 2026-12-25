@@ -2327,7 +2327,7 @@ const Map<String, String> stringsEn = {
   't7_rs_corner': 'Which corner should the box sit in?',
   't7_rs_sound_h': 'Game sound and music',
   't7_rs_sound_app_h': 'App sound',
-  't7_rs_count_h': 'How many questions do you want to do?',
+  't7_rs_count_h': 'How many questions?',
   't7_rs_custom': 'Custom',
   't7_tip_h': 'A tip for you',
   't7_tip_later': 'Later',
