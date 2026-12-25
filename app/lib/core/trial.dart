@@ -8,6 +8,7 @@
 // इंस्टॉल करने पर महीना नया नहीं होता। पुराने छात्र (खाता [kTrialEpoch] से पहले का) = [kTrialEpoch] से पूरा महीना।
 // उसी फ़ोन पर दूसरा Gmail = वही पुराना महीना (पहला दिन फ़ोन में भी दर्ज; logout से नहीं मिटता)।
 // Play build: ताले ही नहीं लगते (ProAccess.enforced = false), इसलिए यहाँ का कुछ भी नहीं दिखता।
+import 'safe_notifier.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -26,7 +27,7 @@ abstract interface class AccountClock {
   Future<DateTime?> serverNow();
 }
 
-class Trial extends ChangeNotifier {
+class Trial extends ChangeNotifier with SafeNotifier {
   Trial._();
   static final Trial instance = Trial._();
 

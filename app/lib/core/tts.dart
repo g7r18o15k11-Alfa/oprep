@@ -23,7 +23,9 @@ abstract class Speaker {
   /// [voice]: AI टीचर — 'm' (सर) / 'f' (मैम): फ़ोन की उस लिंग वाली hi-IN आवाज़। न मिले तो डिफ़ॉल्ट आवाज़ **नहीं**
   /// (वह अक्सर दूसरे लिंग की होती है) — कुछ नहीं बोला जाता और [SpeakResult.noVoice] लौटता है (निदेशक का नियम)।
   /// तब गति फ़ोन की सामान्य (0.5) रहती है, pitch कभी नहीं छेड़ते।
-  Future<SpeakResult> speak(String text, String lang, {String? voice});
+  ///
+  /// [speed]: छात्र की चुनी बोलने की गति (1 = सामान्य; केवल गति, pitch नहीं)।
+  Future<SpeakResult> speak(String text, String lang, {String? voice, double speed = 1});
   Future<void> stop();
 
   /// AI टीचर: फ़ोन में [lang] की [gender] ('m'/'f') वाली आवाज़ है? (न हो तो टीचर की आवाज़ बंद रहती है)
@@ -67,7 +69,7 @@ class TtsSpeaker implements Speaker {
   }
 
   @override
-  Future<SpeakResult> speak(String text, String lang, {String? voice}) async {
+  Future<SpeakResult> speak(String text, String lang, {String? voice, double speed = 1}) async {
     Speaker.onSpeak?.call();
     try {
       final t = await _engine();
@@ -77,10 +79,10 @@ class TtsSpeaker implements Speaker {
       if (!ok) return SpeakResult.noVoice;
       await t.setLanguage(loc);
       if (voice == null) {
-        await t.setSpeechRate(.45);
+        await t.setSpeechRate(.45 * speed);
       } else {
         // AI टीचर: फ़ोन की सामान्य गति (flutter_tts में 0.5 = सामान्य), pitch नहीं छेड़ते
-        await t.setSpeechRate(.5);
+        await t.setSpeechRate((.5 * speed).clamp(.1, 1.0));
         final v = await _voiceFor(t, loc, voice);
         // उस लिंग की आवाज़ नहीं — डिफ़ॉल्ट (शायद दूसरे लिंग की) से नहीं बोलते
         if (v == null) return SpeakResult.noVoice;
@@ -214,6 +216,9 @@ class FakeSpeaker implements Speaker {
   /// हर बोल की आवाज़ (null = सामान्य; AI टीचर में 'm'/'f')
   final List<String?> voices = [];
 
+  /// हर बोल की गति
+  final List<double> speeds = [];
+
   /// इन लिंगों ('m'/'f') की आवाज़ "फ़ोन में नहीं" — तब उस आवाज़ में बोल [SpeakResult.noVoice] लौटाता है, कुछ नहीं बोलता
   final Set<String> missing = {};
   int stops = 0;
@@ -221,11 +226,12 @@ class FakeSpeaker implements Speaker {
   @override
   String? get speaking => _speaking;
   @override
-  Future<SpeakResult> speak(String text, String lang, {String? voice}) async {
+  Future<SpeakResult> speak(String text, String lang, {String? voice, double speed = 1}) async {
     if (voice != null && missing.contains(voice)) return SpeakResult.noVoice;
     Speaker.onSpeak?.call();
     said.add((text, lang));
     voices.add(voice);
+    speeds.add(speed);
     return result;
   }
 

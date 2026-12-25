@@ -185,6 +185,7 @@ class MainActivity : FlutterActivity() {
         launchOf(intent)?.let { pendingLaunch = it }
         pay.attach(flutterEngine.dartExecutor.binaryMessenger)
         notesPdf = NotesPdf(flutterEngine.dartExecutor.binaryMessenger)
+        ListenService.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.let { ensureChannels(it) }
         // देश की पहचान SIM से (कोई permission नहीं चाहिए)
         device = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/device").also { ch ->
@@ -356,6 +357,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         try { music?.stop() } catch (_: Exception) {}
         notesPdf?.dispose()
+        ListenService.detach(this)
         super.onDestroy()
     }
 

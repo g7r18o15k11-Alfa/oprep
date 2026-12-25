@@ -8,6 +8,7 @@
 //   मित्र को न्योता togetherInv/{uid}/list/{gid} (Coin Loot के lootInv जैसा; सिर्फ़ आपसी मित्र भेज सकें)।
 //   दोनों Study Room में एक-दूसरे का टाइमर देखते हैं (मित्र के friendStatus से; बीच का समय अनुमान से बढ़ता),
 //   चैट = ग्रुप की मौजूदा चैट (2 मिनट में 1 संदेश)।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -105,7 +106,7 @@ class TogetherSummary {
 
 final _inst = Expando<TogetherService>();
 
-class TogetherService extends ChangeNotifier {
+class TogetherService extends ChangeNotifier with SafeNotifier {
   TogetherService._(this.cloud);
   static TogetherService of(CloudService c) => _inst[c] ??= TogetherService._(c);
   final CloudService cloud;

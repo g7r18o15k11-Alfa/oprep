@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/essentials.dart';
@@ -7,7 +8,7 @@ import 'storage.dart';
 
 /// OP Essentials की प्रगति (इसी फ़ोन में): कार्ड-वार Leitner स्थिति, पूरे पक्के डेक, सिक्कों से खुले स्तर,
 /// और रोज़ कितने कार्ड दोहराए (शुरुआत-स्तर के मिशन-सुझाव "आज के 20 Essential कार्ड" के लिए)।
-class EssentialsStore extends ChangeNotifier {
+class EssentialsStore extends ChangeNotifier with SafeNotifier {
   EssentialsStore(this._store, this._clock, this._coins);
   final Store _store;
   final Clock _clock;

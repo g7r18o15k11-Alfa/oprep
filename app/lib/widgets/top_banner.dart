@@ -2,6 +2,7 @@
 // • पत्ता: ऊपर से खिसककर आता है, ~3 s रुककर ऊपर चला जाता है; आधा-पारदर्शी; छूने पर सही पन्ना। एक समय पर एक, बाकी
 //   कतार में (अधिकतम 4)। सिर्फ़ उस छात्र से जुड़ी घटनाएँ — दूसरे छात्रों की गतिविधि नाम से सबको कभी नहीं (doc 06)।
 // • "+N सिक्के": सिक्के बढ़ते ही हेडर के सिक्का-pill से उठता सुनहरा "+N" (खेल जैसा) — ऐप में कहीं भी।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
@@ -27,7 +28,7 @@ class TopBanner {
 }
 
 /// पत्तों की कतार (पूरे ऐप में एक)
-class TopBanners extends ChangeNotifier {
+class TopBanners extends ChangeNotifier with SafeNotifier {
   TopBanners._();
   static final instance = TopBanners._();
 

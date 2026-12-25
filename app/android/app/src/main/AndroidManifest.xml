@@ -8,6 +8,8 @@
     <!-- दौड़ के दौरान स्क्रीन बंद हो तो भी दूरी नापने के लिए location-type foreground service (Android 14+ पर दोनों ज़रूरी) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- वन-लाइनर "ऑडियो सुनिए" स्क्रीन बंद होने पर भी (ListenService.kt); केवल सुनते समय -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- स्क्रीन बंद होने पर GPS updates न रुकें -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Android 13+: दौड़ चलने की सूचना (foreground service notification); पहली बार फ़िज़िकल खोलने पर पूछा जाता है -->
@@ -94,6 +96,10 @@
             android:name=".RecordService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <service
+            android:name=".ListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <!-- v0.3.6 लाइव चैलेंज: data-only FCM संदेश से "स्वीकार करें" बटन वाली सूचना (LiveInvite.kt)। वही c2dm broadcast जो
              Firebase के अपने receivers को मिलता है; android:permission = सिर्फ़ Google Play services भेज सकें (यह
              uses-permission नहीं — ऐप की अनुमतियाँ वही 15)। -->

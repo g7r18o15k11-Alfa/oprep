@@ -62,6 +62,7 @@ flutter:
   assets:
     # alfaacademy.in feeds की ऑफ़लाइन प्रति (करंट अफ़ेयर्स अंक 15, नौकरी सूचना 2026-12-25, en.json = English शब्दकोश)
     - assets/feeds/
+    - assets/feeds/old/
     # v0.3.1 चित्र (असली जैसा 3D ख़ज़ाना-बक्सा, निदेशक-स्वीकृत) — 384² WebP, कुल ~290 KB
     - assets/illustrations/
     # AI टीचर (दौर 8): सर/मैम के चेहरे (128² PNG) + हाय/बोलना/सुनना के चलते WebP (128², कुल ~485 KB)

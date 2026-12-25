@@ -95,6 +95,9 @@ class GamePractice {
   /// v0.3.3: खेल का पूरा नतीजा (चुनौती का अंक इसी से — हर प्रश्न का पहला उत्तर, समय सहित)
   PracticeOutcome? outcome;
 
+  /// बिना उत्तर दिए निकले प्रश्न — माइनस मार्किंग इन पर नहीं
+  final Set<int> skipped = {};
+
   bool owns(String? id) => id != null && _index.containsKey(id);
 
   /// चुनौती: पूरा सेट एक ही राउंड में (null = package का अपना, अधिकतम 15)
@@ -118,6 +121,7 @@ class GamePractice {
         mistakesMode: spec.kind == 'mistakes',
         scope: mcqScopeButtons(st, spec),
         resumeKey: resumeKey,
+        marking: McqMarking(spec.perCorrect, spec.perWrong),
         resumeStore: resumeKey == null ? null : PracticeResumeStore(McqResumeBank.of(st), originals),
       );
 
@@ -128,6 +132,7 @@ class GamePractice {
     final q = spec.questions[i];
     final n = q.options(st.lang).length;
     // समय ख़त्म / सुमेलन में ग़लत जोड़ी = ग़लत उत्तर (अंक-गणना के लिए कोई ग़लत विकल्प)
+    if (!r.correct && r.chosenIndex == null && r.matchPairsRight == null) skipped.add(i); // समय ख़त्म/छोड़ा: अंक-गणना में "छोड़ा"
     first[i] = r.correct ? q.answer : (r.chosenIndex != null && r.chosenIndex != q.answer ? r.chosenIndex! : (q.answer + 1) % (n < 2 ? 2 : n));
     combo.hit(r.correct, bonusFor: spec.track ? CoinRules.comboBonus : null);
     if (spec.track) st.progress.answer(spec.exam, q, r.correct, save: false);
@@ -144,11 +149,18 @@ class GamePractice {
     }
     final idx = first.keys.toList()..sort();
     final qs = [for (final i in idx) spec.questions[i]];
-    final answers = {for (var k = 0; k < idx.length; k++) k: first[idx[k]]!};
+    final answers = {for (var k = 0; k < idx.length; k++) if (!skipped.contains(idx[k])) k: first[idx[k]]!};
     run = recordRun(st, spec, qs, answers,
         durationSec: out?.seconds ?? 0, comboBonus: combo.bonus, attemptId: spec.attemptId ?? spec.kind, answeredLive: true);
   }
 }
+
+/// (सही, ग़लत पर कटौती) = उस परीक्षा का आयोग जितना देता/काटता है (निदेशक, 25 दिसं 2026)। स्रोत: परीक्षा-पैक (info.json
+/// `rules.written`, practice.json; test/mcq_marks_test.dart दोनों से मिलाता है)। छोड़ने पर कहीं कटौती नहीं।
+/// मास्टर बैंक/NCERT और करंट अफ़ेयर्स किसी एक परीक्षा के नहीं → सही 1, कटौती 0।
+const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0)};
+(double, double) mcqMarking(String exam, String kind) =>
+    kind.startsWith('master') || kind == 'ca_quiz' ? (1, 0) : (kCommissionMarking[exam] ?? (1, 0));
 
 /// अभ्यास-सेट को खेल में खोलें। लौटता है जब छात्र खेल से बाहर आ जाए (परिणाम दर्ज हो चुका)।
 /// [seed]/[challenge] (v0.3.3 चुनौती): एक ही seed = दोनों खिलाड़ियों का एक जैसा खेल; पावर-अप बंद (बराबरी)।
@@ -161,7 +173,8 @@ Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {Ar
     final saved = McqResumeBank.of(st).read(mcqResumeKey(spec0.exam, spec0.kind, spec0.ref, spec0.title));
     base = [...base, ...savedQuestions(saved, {for (final q in base) q.id})];
   }
-  final spec = spec0.displayed(displayPaper(base, attemptId), attemptId);
+  final mk = mcqMarking(spec0.exam, spec0.kind);
+  final spec = spec0.displayed(displayPaper(base, attemptId), attemptId, marks: mk);
   try {
     await st.repo.info(spec.exam); // परीक्षा-गति (info.json)
   } catch (_) {}

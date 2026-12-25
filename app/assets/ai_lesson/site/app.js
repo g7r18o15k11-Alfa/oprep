@@ -404,6 +404,12 @@ function check(ans) {
     });
   }
 }
+// अभ्यास न बने तो ग़लत लिखने की मजबूरी नहीं: छोड़ो, या वही सवाल टीचर से हल करवाओ। दोनों में न ग़लती गिनी जाती है, न "लगातार सही" टूटता है।
+function padLeave(explainIt) {
+  if (S.phase !== 'pad') return;
+  const q = S.cur; hideDock(); S.pi++; S.nq--;
+  if (explainIt) play({beats: [{key: 's_' + q.id, say: q.sol, acts: q.solacts}]}, ask1); else ask1();
+}
 function lastEndAfter(acts) { // tick की जगह: उत्तर-पाठ की अनुमानित चौड़ाई
   const t = el('text', {'font-family': 'Kalam', 'font-size': 40}, L1); t.textContent = acts[0].text; const w = t.getComputedTextLength(); t.remove(); return 60 + w;
 }
@@ -425,6 +431,7 @@ function finishAll() { S.ctx = 'end'; S.phase = 'end'; steps(3); $('endsum').tex
 // ---- नीचे के तीन बटन: पाठ खुलते ही, हर समय (समझाइश के बीच में भी)
 function triOn() { return S.phase === 'scene' || S.phase === 'gate' || S.phase === 'pad'; }
 function triGo(kind) {
+  if (S.phase === 'pad' && (kind === 'ok' || kind === 'no')) { if (!S.triT || Date.now() - S.triT > 500) { S.triT = Date.now(); padLeave(kind === 'no'); triUI(); } return; }
   if (!triOn() || S.ctx === 'end' || (S.triT && Date.now() - S.triT < 500)) return;
   if (kind === 'ok' && (S.ctx === 'practice' || !S.ctx)) return;
   S.triT = Date.now(); hideDock(); $('sheet').classList.remove('on');
@@ -436,7 +443,15 @@ function triGo(kind) {
 function triUI() {
   document.body.classList.toggle('padmode', S.phase === 'pad');
   const on = triOn() && S.ctx && S.ctx !== 'end';
-  $('bOk').disabled = !on || S.ctx === 'practice'; $('bNo').disabled = !on; $('bUp').disabled = !on; $('bDn').disabled = !on;
+  // उत्तर लिखते समय बाएँ के दोनों बटन "स्किप करें" / "आप समझाइए" बन जाते हैं (नई पट्टी नहीं, ताकि सवाल वाला बोर्ड छोटा न हो)
+  const pad = S.phase === 'pad';
+  if (pad !== S.padUI) {
+    S.padUI = pad;
+    $('bOk').innerHTML = pad ? '<span>➜ स्किप<br>करें</span>' : '<i>✓</i><span>समझ गया</span>';
+    $('bNo').innerHTML = pad ? '<span>✋ आप<br>समझाइए</span>' : '<i>✗</i><span>नहीं समझा</span>';
+    $('bOk').classList.toggle('stack', pad); $('bNo').classList.toggle('stack', pad);
+  }
+  $('bOk').disabled = !on || (S.ctx === 'practice' && !pad); $('bNo').disabled = !on; $('bUp').disabled = !on; $('bDn').disabled = !on;
   $('lvlnow').innerHTML = `आपका समझने का स्तर: <b>${LV[S.depth]}</b>`;
 }
 $('bOk').onclick = () => triGo('ok'); $('bNo').onclick = () => triGo('no'); $('bUp').onclick = () => triGo('up'); $('bDn').onclick = () => triGo('down');

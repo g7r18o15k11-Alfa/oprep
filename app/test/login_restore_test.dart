@@ -120,7 +120,7 @@ void main() {
       expect(b.profile.name, 'Aarav');
       expect(b.profile.exams, ['sipahi']);
       expect(b.profile.district, 'Kishanganj');
-      expect(b.lang, 'en'); // सेटिंग भी
+      expect(b.lang, 'hi'); // इस फ़ोन पर चुनी भाषा जीते (खाते में en थी)
       expect(b.currentExam, 'sipahi');
       // दूसरे फ़ोन ने खाते की प्रगति को ख़ाली से दबाया नहीं
       final saved = jsonDecode((db.docs.entries.where((e) => e.key.startsWith('users/u_aarav/progress/c')).map((e) => e.value['d']).join())) as Map;

@@ -20,7 +20,7 @@ PracticeQuestion bq(int i) => PracticeQuestion(
   explanationEn: 'Dr Rajendra Prasad was the first President (1950–1962).',
 );
 
-PracticeRequest req({int n = 4, McqResumeStore? store, String? key = 'DAR|topic:t1'}) => PracticeRequest(
+PracticeRequest req({int n = 4, McqResumeStore? store, String? key = 'DAR|topic:t1', McqMarking marking = const McqMarking(1)}) => PracticeRequest(
   id: 'topic:t1',
   titleHi: 'राजव्यवस्था',
   questions: [for (var i = 1; i <= n; i++) bq(i)],
@@ -28,6 +28,7 @@ PracticeRequest req({int n = 4, McqResumeStore? store, String? key = 'DAR|topic:
   countdown: false,
   resumeKey: key,
   resumeStore: store,
+  marking: marking,
 );
 
 Future<void> openPr(WidgetTester t, PracticeRequest r, {String lang = 'hi', Size size = const Size(360, 640)}) async {
@@ -92,6 +93,16 @@ Future<void> shot(WidgetTester t, String name) async {
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/b_mcq/$name.png'));
 }
 
+class _MemStore implements McqResumeStore {
+  McqResume? r;
+  @override
+  McqResume? read(String k) => r;
+  @override
+  void write(McqResume x) => r = x;
+  @override
+  void clear(String k) => r = null;
+}
+
 void main() {
   setUpAll(loadFonts);
 
@@ -117,6 +128,79 @@ void main() {
     expect(inRow(2, 'छोड़ा'), findsOneWidget);
     expect(inRow(2, 'उत्तर नहीं दिया'), findsOneWidget);
     expect(find.text('सही 1 · ग़लत 2'), findsOneWidget);
+    await teardownWidget(t);
+  });
+
+  // 25 दिसं 2026 (निदेशक): "फिनिश अर्ली" बटन; वापस दबाने पर पहले पूछें, MCQ न खोए
+  for (final (lang, w) in [('hi', 320.0), ('en', 360.0)]) {
+    testWidgets('जल्दी समाप्त करें + वापस पर सवाल ($lang $w)', (t) async {
+      final store = _MemStore();
+      await openPr(t, req(n: 6, store: store, marking: const McqMarking(2, .2)), lang: lang, size: Size(w, 640));
+      await startGame(t);
+      final fin = find.byKey(const ValueKey('mcq_finish'));
+      await t.tap(fin); // कोई उत्तर नहीं → कुछ नहीं
+      await t.pump();
+      expect(find.byKey(const ValueKey('mcq_ask_finish')), findsNothing);
+      await answer(t, 0);
+      await answer(t, 1);
+      expect(find.text('1.8/12'), findsOneWidget, reason: 'ऊपर मिले/पूरे अंक');
+      await shot(t, 'finish_${lang}_${w.round()}');
+      // फ़ोन का बैक → सवाल; "जारी रखें" → वही प्रश्न
+      await t.binding.handlePopRoute();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const ValueKey('mcq_ask_leave')), findsOneWidget);
+      await shot(t, 'leave_${lang}_${w.round()}');
+      await t.tap(find.byKey(const ValueKey('mcq_ask_no')));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('mcq_ask_leave')), findsNothing);
+      expect(find.byKey(const ValueKey('mcq_nav')), findsOneWidget);
+      expect(store.r?.answers.length, 2, reason: 'उत्तर लिखे जा चुके');
+      // समाप्त करें → सवाल → नतीजा 2 प्रश्नों का
+      await t.tap(fin);
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const ValueKey('mcq_ask_finish')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('mcq_ask_yes')));
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey('mcq_review_box')), findsOneWidget);
+      expect(find.text('1.8/4'), findsWidgets, reason: 'दरोगा जैसा: 1 सही (+2), 1 ग़लत (−0.2)');
+      expect(find.text(lang == 'hi' ? 'सही 1 · ग़लत 1' : 'Right 1 · Wrong 1'), findsOneWidget);
+      expect(find.text('−0.2'), findsOneWidget, reason: 'कटे अंक अलग');
+      await shot(t, 'result_${lang}_${w.round()}');
+      expect(store.r, isNull, reason: 'समाप्त = अधूरा नहीं');
+      await t.pump(const Duration(seconds: 3));
+      expect(t.takeException(), isNull);
+      await teardownWidget(t);
+    });
+  }
+
+  test('मार्किंग: 1/3 कटौती, माइनस कुल, छोड़ा 0', () {
+    const m = McqMarking(1, 1 / 3);
+    final r = DrillRun(roundSize: 5);
+    final it = bq(1).toDrillItem('hi')!;
+    DrillAnswer go(bool ok, int? k) => r.submit(item: it, isCorrect: ok, ms: 100, allottedSec: 30, chosenIndex: k);
+    go(false, 1);
+    go(false, 2);
+    go(false, null); // छोड़ा
+    expect(McqMarking.fmt(m.total(r)), '−0.67');
+    go(true, 0);
+    expect(McqMarking.fmt(m.total(r)), '0.33');
+    expect(m.wrongText, '1/3');
+    expect(McqMarking.fmt(20), '20');
+    expect(McqMarking.fmt(0), '0');
+  });
+
+  testWidgets('वापस → बाहर जाएँ: उत्तर बचे रहें', (t) async {
+    final store = _MemStore();
+    await openPr(t, req(n: 6, store: store));
+    await startGame(t);
+    await answer(t, 0);
+    await t.tap(find.byIcon(Icons.close_rounded).first);
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tap(find.byKey(const ValueKey('mcq_ask_yes')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const ValueKey('mcq_nav')), findsNothing);
+    expect(store.r?.answers.length, 1);
     await teardownWidget(t);
   });
 

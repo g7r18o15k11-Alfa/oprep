@@ -24,11 +24,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('CA parsers', () {
-    test('valid bundled issue parses: 1 issue, 10 cards, 47 one-liners, 31 MCQ', () {
+    test('valid bundled issue parses: 5 issues (15 → 11), 10 cards, 47 one-liners, 31 MCQ', () {
       final issues = parseCaIndex(asset('ca-index.json'))!;
-      expect(issues.single.ank, 15);
-      expect(issues.single.label, 'अंक 15 · 14–20 दिसंबर 2026');
-      expect(issues.single.cards, '/data/ca-cards/2026-12-20.json');
+      expect([for (final i in issues) i.ank], [15, 14, 13, 12, 11]);
+      expect(issues.first.label, 'अंक 15 · 14–20 दिसंबर 2026');
+      expect(issues.first.cards, '/data/ca-cards/2026-12-20.json');
       expect(parseCaCards(asset('ca-cards.json'))!.length, 10);
       final p = parseCaPractice(asset('ca-practice.json'))!;
       expect(p.oneLiners.length, 47);

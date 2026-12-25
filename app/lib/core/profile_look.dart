@@ -8,6 +8,7 @@
 //   (users/{uid}) में कुछ नहीं जाता — firestore.rules की profileShapeOk() इन खानों को मना करती है; उपाधि खुला पाठ है
 //   (moderation नहीं), इसलिए वह कभी सार्वजनिक नहीं होगी। आगे के लिए नियम-प्रस्ताव: केवल तय सूची वाले id।
 // • खुलना: लेवल (रैंक) से या बचे सिक्कों से (CoinLedger.spendFor('profile_look') — रैंक नहीं घटती), दुकान जैसा।
+import 'safe_notifier.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -123,7 +124,7 @@ enum LookState { active, unlocked, buy, needLevel }
 final _looks = Expando<ProfileLook>();
 
 /// अपनी प्रोफ़ाइल की सज्जा + अपनी फ़ोटो — सब इसी फ़ोन में ([lookKey], [photoKey])
-class ProfileLook extends ChangeNotifier {
+class ProfileLook extends ChangeNotifier with SafeNotifier {
   ProfileLook._(this.st) {
     _load();
   }

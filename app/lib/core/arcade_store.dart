@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 
@@ -60,7 +61,7 @@ class DrillReview {
 /// OP आर्केड (oprep_arcade) का host-डेटा: खोले गए खेल, ArcadeProgress, और रोज़ के "मज़ेदार" खेल-मिनट
 /// (पढ़ाई से अलग गिने जाते हैं)। सिक्के CoinLedger में (arcade_unlock / arcade_energy)।
 /// v0.3.1: खेलों की ग़लतियों की 1/3/7-दिन दोहराई ([reviews]) और "पक्का" हुए खेल-आइटम ([mastered])।
-class ArcadeStore extends ChangeNotifier {
+class ArcadeStore extends ChangeNotifier with SafeNotifier {
   ArcadeStore(this._store, this._clock);
   final Store _store;
   final Clock _clock;

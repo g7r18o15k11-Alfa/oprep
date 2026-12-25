@@ -7,6 +7,7 @@
 // शुरुआत का समय (startAt) Cloud Function `duelWritten` लिखता है (सर्वर-समय + 4 s); Function न हो/देर करे तो फ़ोन ख़ुद
 // लिखता है और नियम जाँचते हैं कि वह सर्वर-समय के +2…8 s के बीच हो।
 // निजता: सिर्फ़ आपसी मित्र; सिर्फ़ खेल के अंक (इसी फ़ोन में), मॉक/टेस्ट के अंक कभी नहीं। कोई सिक्का दाँव पर नहीं।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -72,7 +73,7 @@ class LiveChoice {
       : const LiveChoice();
 }
 
-class LiveService extends ChangeNotifier {
+class LiveService extends ChangeNotifier with SafeNotifier {
   LiveService._(this.cloud);
   static LiveService of(CloudService c) => _inst[c] ??= LiveService._(c);
   final CloudService cloud;

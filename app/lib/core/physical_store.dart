@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 
@@ -5,7 +6,7 @@ import 'storage.dart';
 
 /// oprep_physical के models (PET टेस्ट, GPS दौड़, वज़न, शरीर, रिकॉर्ड) — इसी फ़ोन में JSON।
 /// PET का स्कोर store नहीं होता — PetEngine.score से निकाला जाता है (package का नियम)।
-class PhysicalStore extends ChangeNotifier {
+class PhysicalStore extends ChangeNotifier with SafeNotifier {
   PhysicalStore(this._store);
   final Store _store;
   static const key = 'oprep_physical_v2';

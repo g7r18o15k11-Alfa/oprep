@@ -258,7 +258,7 @@ void main() {
     });
 
     test('मूल पैकेज से बाइट-दर-बाइट मिलान (मूल फ़ोल्डर उपलब्ध हो तब)', () {
-      final orig = Directory('/mnt/project-files/ai_tutor/v2.5/site');
+      final orig = Directory('/mnt/project-files/ai_tutor/v2.6/site');
       if (!orig.existsSync()) return;
       final a = orig.listSync(recursive: true).whereType<File>().map((f) => f.path.substring(orig.path.length)).toSet();
       final b = Directory('assets/ai_lesson/site').listSync(recursive: true).whereType<File>().map((f) => f.path.substring('assets/ai_lesson/site'.length)).toSet();

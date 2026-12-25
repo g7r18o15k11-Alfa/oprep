@@ -181,19 +181,6 @@ void main() {
       await _end(t);
     });
 
-    testWidgets('रिले चुप: UPI + कोड अपने-आप खुला', (t) async {
-      _phone(t, h: 1400);
-      final st = await seeded(t);
-      await _trial(t, st.store.prefs);
-      final r = FakeRelay()..healthTest = null;
-      await t.pumpWidget(app(st, PremiumScreen(rzp: RazorpayPay(prefs: st.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false)))));
-      await _wait(t);
-      expect(_k('prl_upi'), findsOneWidget);
-      expect(_k('premium_code'), findsOneWidget);
-      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/upi_open_hi_360.png'));
-      await _end(t);
-    });
-
     testWidgets('PRO चालू: दोबारा भुगतान का बटन नहीं; महीने के बाद ताला-पाठ', (t) async {
       _phone(t);
       final st = await seeded(t);
@@ -204,7 +191,8 @@ void main() {
       for (final k in ['rzp_pay', 'prl_upi', 'prl_plan_y1']) {
         expect(_k(k), findsNothing, reason: k);
       }
-      expect(_k('premium_code'), findsOneWidget);
+      expect(_k('premium_code'), findsNothing);
+      expect(_k('rzp_check'), findsOneWidget);
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/paid_hi_360.png'));
       await _end(t);
       await _trial(t, st.store.prefs, now: DateTime.utc(2027, 2, 12, 6));

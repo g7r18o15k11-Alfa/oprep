@@ -1,3 +1,4 @@
+import '../core/safe_notifier.dart';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -69,7 +70,7 @@ class QaAnswer {
 
 final _inst = Expando<QaService>();
 
-class QaService extends ChangeNotifier {
+class QaService extends ChangeNotifier with SafeNotifier {
   QaService._(this.cloud);
   static QaService of(CloudService c) => _inst[c] ??= QaService._(c);
   final CloudService cloud;

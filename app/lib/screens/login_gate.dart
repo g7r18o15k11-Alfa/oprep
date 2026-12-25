@@ -50,7 +50,10 @@ class LoginGateState extends State<LoginGate> {
 
   Future<void> _login() async {
     setState(() => err = null);
-    final e = await AppScope.read(context).cloud.signIn();
+    // गेट पर जो भाषा दिख रही है वही छात्र की चुनी भाषा (खाते की पुरानी भाषा इसे न बदले)
+    final st = AppScope.read(context);
+    st.setLang(st.lang);
+    final e = await st.cloud.signIn();
     if (!mounted) return;
     if (e != null && e != 'cl_cancelled') setState(() => err = e);
   }

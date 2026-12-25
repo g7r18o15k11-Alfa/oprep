@@ -1,3 +1,4 @@
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -83,7 +84,7 @@ class MemberRow {
   final int todayMin;
 }
 
-class CloudService extends ChangeNotifier {
+class CloudService extends ChangeNotifier with SafeNotifier {
   CloudService({this.store, this.auth, this.requireLogin = false});
 
   /// v0.5.2 (निदेशक, 19 दिसं): Google login अनिवार्य — बिना login ऐप की कोई सुविधा नहीं (LoginGate, screens/login_gate.dart)।

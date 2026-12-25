@@ -129,20 +129,14 @@ void main() {
       expect(ProAccess.lockedGames(kArcadeCatalog.map((g) => g.id)), isEmpty);
     });
 
-    test('भुगतान-परत: Play पर कोई प्रदाता नहीं; Direct = UPI-कोड (रकम + ऐप-ID भरा) + Razorpay', () {
+    test('भुगतान-परत: Play पर कोई प्रदाता नहीं; Direct = केवल Razorpay', () {
       Flavor.debugOverride = Flavor.oprep;
       expect(PaymentProviders.available, isEmpty);
       expect(PaymentProviders.canBuyInApp, isFalse);
-      expect(const UpiCodeProvider().startUri(kProPlans[0], 'ABCD-EFGH'), isNull);
       Flavor.debugOverride = Flavor.constable;
       expect(PaymentProviders.canBuyInApp, isFalse);
       Flavor.debugOverride = Flavor.direct;
-      expect(PaymentProviders.available.map((p) => p.id), ['upi_code', 'razorpay']);
-      final u = const UpiCodeProvider().startUri(kProPlans[2], 'ABCD-EFGH')!;
-      expect(u.scheme, 'upi');
-      expect(u.queryParameters['pa'], '8899582096@axl');
-      expect(u.queryParameters['am'], '500');
-      expect(u.queryParameters['tn'], contains('ABCD-EFGH'));
+      expect(PaymentProviders.available.map((p) => p.id), ['razorpay']);
       expect(const RazorpayProvider().available, isTrue, reason: 'Direct + Test key-id = Razorpay चालू (निदेशक 20 दिसं)');
       expect([for (final p in kProPlans) p.rupees], [50, 250, 500, 1000]);
     });
@@ -194,14 +188,14 @@ void main() {
         expect(find.byKey(const ValueKey('prl_plan_y1')), findsOneWidget);
         await _shot(t, 'lock_direct_$tag');
         final list = find.byType(Scrollable).first;
-        await t.scrollUntilVisible(find.byKey(const ValueKey('premium_unlock')), 150, scrollable: list);
+        await t.scrollUntilVisible(find.byKey(const ValueKey('rzp_check')), 150, scrollable: list);
         await settle(t);
         for (final k in ['prl_upi', 'prl_wa', 'premium_code', 'premium_unlock', 'prl_appid']) {
-          expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
+          expect(find.byKey(ValueKey(k)), findsNothing, reason: 'भुगतान केवल Razorpay (25 दिसं): $k');
         }
-        expect(find.textContaining(Premium.instance.appIdShown), findsWidgets);
+        expect(find.textContaining(Premium.instance.appIdShown), findsNothing);
         await _shot(t, 'lock_direct_${tag}_bottom');
-        // योजना बदलें → UPI बटन की रकम बदले
+        // योजना बदलें → भुगतान-बटन की रकम बदले
         await t.scrollUntilVisible(find.byKey(const ValueKey('prl_plan_m1')), -150, scrollable: list);
         await t.tap(find.byKey(const ValueKey('prl_plan_m1')));
         await settle(t);

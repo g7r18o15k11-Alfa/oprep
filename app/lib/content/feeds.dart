@@ -80,6 +80,11 @@ class CaIssue {
   final int ank;
   final DateTime from, to;
   final String? practice;
+
+  Map<String, Object?> get json => {
+        'id': id, 'ank': ank, 'from': from.toIso8601String().substring(0, 10), 'to': to.toIso8601String().substring(0, 10),
+        'label': label, 'cards': cards, if (practice != null) 'practice': practice,
+      };
 }
 
 /// index.json → issues (नए पहले)। जो issue अधूरा हो, छोड़ दिया जाता है।

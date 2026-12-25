@@ -5,7 +5,6 @@
 // UPI/WhatsApp-भुगतान/कोड-खाना नहीं (Play नीति)।
 // Razorpay (निदेशक 20 दिसं): Direct में सबसे ऊपर "Razorpay से भुगतान" (TEST बैज) → रिले से order → checkout → जाँच →
 // कोड अपने-आप Premium.unlock से → सफल-पन्ना। विफल/रद्द/नेटवर्क पर साफ़ संदेश; UPI + कोड का बैकअप सदा नीचे।
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -18,8 +17,7 @@ import '../core/pro_access.dart';
 import '../core/razorpay_checkout.dart';
 import '../core/trial.dart';
 import '../engine/study_pick.dart';
-import '../screens/ai_teacher_recharge.dart' show AitRechargeScreen, aitPacks;
-import '../screens/home.dart' show whatsappUrl;
+import '../screens/ai_teacher_recharge.dart' show AitRechargeScreen;
 import '../screens/notes.dart' show NotesScreen;
 import '../screens/oneliners.dart' show OneLinersScreen;
 import 'common.dart';
@@ -153,14 +151,9 @@ class PremiumScreen extends StatefulWidget {
 }
 
 class _PremiumScreenState extends State<PremiumScreen> {
-  final _c = TextEditingController();
-  String? _err;
   String _plan = kSuggestedPlan;
 
   ProPlan get _p => kProPlans.firstWhere((p) => p.id == _plan);
-
-  /// UPI + कोड (बैकअप) खुला? Razorpay चलता हो तो बंद पट्टी; रिले चुप हो या भुगतान अटके तो अपने-आप खुला
-  bool _upiOpen = false;
 
   /// योजना [p] अभी लेने पर कब तक (फ़्री महीने में: महीना ख़त्म होने के बाद से)
   String _until(ProPlan p) {
@@ -183,24 +176,47 @@ class _PremiumScreenState extends State<PremiumScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _rzp.probe();
-      if (mounted) setState(() => _upiOpen = _upiOpen || _rzp.testMode == null);
+      if (mounted) setState(() {});
     });
   }
 
-  /// Razorpay: नया भुगतान, या पिछला "भुगतान हुआ पर कोड नहीं मिला" फिर जाँचना
-  Future<void> _rzpGo() async {
-    if (_rzpBusy) return;
+  /// नया भुगतान; पिछला अटका हो तो पहले वही जाँचता है (दोबारा पैसा नहीं)
+  Future<void> _rzpGo() => _run(() async {
+        final s = AppScope.read(context).s;
+        // रिले चुप दिखी थी तो पहले उसी से पूछो: भुगतान शुरू तभी हो जब पुष्टि देने वाली सेवा चल रही हो
+        if (_rzp.up == false) {
+          await _rzp.probe();
+          if (_rzp.up == false) return const RzpResult(RzpOutcome.relayDown);
+        }
+        return _rzp.buy(_p, description: 'OPrep PRO · ${s.t('prl_plan_${_p.id}')}', freeUntil: ProAccess.inTrial ? yymmdd(Trial.instance.lastDay) : null);
+      });
+
+  /// "भुगतान की स्थिति जाँचें": पैसा कट चुका हो तो PRO/डाउट यहीं मिलें; ऐप दोबारा डाला हो तो चालू PRO लौटे
+  Future<void> _check() async {
     final s = AppScope.read(context).s;
+    await _run(() async {
+      final l = await _rzp.recover(always: true);
+      final pro = l.where((r) => r.added == 0).firstOrNull;
+      final doubts = l.fold(0, (n, r) => n + r.added);
+      if (mounted && doubts > 0) toast(context, s.f('ait_added', {'n': doubts}));
+      if (pro != null) return pro;
+      if (_rzp.hasPending) return RzpResult(RzpOutcome.pending, paymentId: _rzp.pendingPaymentId);
+      if (mounted && doubts == 0) toast(context, s.t(_rzp.reached ? 'rzp_none' : 'rzp_net'));
+      return null;
+    });
+  }
+
+  Future<void> _run(Future<RzpResult?> Function() f) async {
+    if (_rzpBusy) return;
     setState(() {
       _rzpBusy = true;
       _rzpRes = null;
     });
-    final r = await _rzp.buy(_p, description: 'OPrep PRO · ${s.t('prl_plan_${_p.id}')}', freeUntil: ProAccess.inTrial ? yymmdd(Trial.instance.lastDay) : null);
+    final r = await f();
     if (!mounted) return;
     setState(() {
       _rzpBusy = false;
       _rzpRes = r;
-      if (r.outcome != RzpOutcome.ok) _upiOpen = true;
     });
   }
 
@@ -212,24 +228,6 @@ class _PremiumScreenState extends State<PremiumScreen> {
     }
   }
 
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  Future<void> _go() async {
-    final s = AppScope.read(context).s;
-    final r = await Premium.instance.unlock(_c.text);
-    if (!mounted) return;
-    if (r.ok) {
-      toast(context, s.f('prl_ok', {'d': proExpText(Premium.instance.exp, AppScope.read(context).lang)}));
-      _done();
-    } else {
-      setState(() => _err = s.t(r.expired ? 'prl_err_old' : 'prl_err_bad'));
-    }
-  }
-
   Future<void> _recharge() async {
     final st = AppScope.read(context);
     final id = Premium.instance.appId;
@@ -237,36 +235,15 @@ class _PremiumScreenState extends State<PremiumScreen> {
     if (mounted && n != null && n > 0) toast(context, st.s.f('ait_added', {'n': n}));
   }
 
-  void _copy(String v) {
-    Clipboard.setData(ClipboardData(text: v));
-    toast(context, AppScope.read(context).s.t('prl_copied'));
-  }
-
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final appId = Premium.instance.appIdShown;
     final canBuy = PaymentProviders.canBuyInApp;
-    const upi = UpiCodeProvider();
     final what = widget.what?.call(st.lang);
     final trial = ProAccess.inTrial && !ProAccess.paid;
     const head = TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w800, color: G.gold1, height: 1.3);
     const body = TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w600, color: G.muted, height: 1.3);
-
-    Widget copyRow(String k, String label, String value) => Container(
-          key: ValueKey(k),
-          height: 44,
-          padding: const EdgeInsets.only(left: 10),
-          decoration: const ShapeDecoration(shape: ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF34406E))), color: Color(0xFF10152B)),
-          child: Row(children: [
-            Text('$label  ', style: const TextStyle(fontFamily: 'Mukta', fontSize: 13, fontWeight: FontWeight.w600, color: G.muted)),
-            Expanded(
-              child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 15.5, fontWeight: FontWeight.w700, color: G.text)),
-            ),
-            IconButton(key: ValueKey('${k}_copy'), tooltip: s.t('prl_copy'), icon: const Icon(Icons.copy_rounded, size: 19, color: G.cyan), onPressed: () => _copy(value)),
-          ]),
-        );
 
     // AI टीचर यहाँ नहीं: PRO में उसका एक भी डाउट ज़्यादा नहीं मिलता, उसका रिचार्ज अलग है (नीचे)
     final perks = [
@@ -306,8 +283,6 @@ class _PremiumScreenState extends State<PremiumScreen> {
             ]),
           ),
           const SizedBox(height: 10),
-          copyRow('rzp_code', s.t('rzp_code'), res.code),
-          const SizedBox(height: 12),
           GameBtn(key: const ValueKey('rzp_continue'), label: s.t('rzp_continue'), icon: Icons.arrow_forward_rounded, height: 44, onTap: _done),
         ]),
       );
@@ -315,19 +290,6 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
     final paid = ProAccess.enforced && ProAccess.paid;
     final buying = canBuy && !paid;
-    final codeField = [
-      TextField(
-        key: const ValueKey('premium_code'),
-        controller: _c,
-        textCapitalization: TextCapitalization.characters,
-        style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.text),
-        decoration: InputDecoration(hintText: s.t('prl_code_hint'), hintStyle: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk', 'OPrepSymbols'], fontSize: 15, color: G.muted), errorText: _err, errorMaxLines: 2),
-        onSubmitted: (_) => _go(),
-      ),
-      const SizedBox(height: 6),
-      GameBtn(key: const ValueKey('premium_unlock'), label: s.t('prl_unlock'), icon: Icons.lock_open_rounded, height: 44, onTap: _go),
-    ];
-
     return Scaffold(
       key: const ValueKey('pro_lock_screen'),
       backgroundColor: G.bg,
@@ -434,54 +396,13 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       ]),
                     ),
                   const SizedBox(height: 4),
-                  if (rzpOn) ...[
-                    _rzpSection(s, appId),
-                    const SizedBox(height: 6),
-                    GameStrip(
-                      key: const ValueKey('rzp_or'),
-                      color: const Color(0xFF34406E),
-                      height: 44,
-                      lead: const Icon(Icons.currency_rupee_rounded, size: 18, color: G.gold1),
-                      title: s.t('rzp_or'),
-                      trailing: Icon(_upiOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: G.gold1),
-                      onTap: () => setState(() => _upiOpen = !_upiOpen),
-                    ),
-                  ],
-                  if (_upiOpen || !rzpOn) ...[
-                    StepHead(step: '1', title: s.f('prl_step1', {'r': _p.rupees})),
-                    GameBtn(
-                      key: const ValueKey('prl_upi'),
-                      label: s.f('prl_upi_btn', {'r': _p.rupees}),
-                      icon: Icons.currency_rupee_rounded,
-                      loop: false,
-                      height: 44,
-                      onTap: () {
-                        final u = upi.startUri(_p, appId);
-                        if (u != null) openLink(context, u.toString());
-                      },
-                    ),
-                    const SizedBox(height: 4),
-                    copyRow('prl_upi_id', 'UPI', kProUpiId),
-                    StepHead(step: '2', title: s.t('prl_step2')),
-                    copyRow('prl_appid', s.t('prl_appid'), appId),
-                    const SizedBox(height: 4),
-                    GameBtn(
-                      key: const ValueKey('prl_wa'),
-                      label: s.t('prl_wa_btn'),
-                      icon: Icons.chat_rounded,
-                      kind: GameBtnKind.accent,
-                      color: const Color(0xFF1FA855),
-                      height: 44,
-                      onTap: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.f('prl_wa_text', {'id': appId, 'r': _p.rupees, 'p': s.t('prl_plan_${_p.id}')}))}'),
-                    ),
-                    StepHead(step: '3', title: s.t('prl_step3')),
-                    ...codeField,
-                  ],
+                  if (rzpOn) _rzpSection(s),
                 ],
                 if (canBuy) ...[
                   const SizedBox(height: 8),
                   _aiCard(s),
-                  if (paid) ...[const SizedBox(height: 10), Text(s.t('pr_renew'), style: head), const SizedBox(height: 4), ...codeField],
+                  const SizedBox(height: 6),
+                  RzpCheckLink(key: const ValueKey('rzp_check'), onTap: _rzpBusy ? null : _check),
                 ] else
                   // Play (या कोई और build): केवल जानकारी — कोई ख़रीद-बटन नहीं
                   GameCard(
@@ -516,7 +437,7 @@ extension on _PremiumScreenState {
             Text(s.f('pr_ai_s', {'n': AitQuota.freePerDay}), key: const ValueKey('pr_ai_s'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w600, color: G.muted, height: 1.3)),
             const SizedBox(height: 5),
             Row(children: [
-              for (final (i, (rs, n)) in aitPacks.indexed) ...[
+              for (final (i, p) in kDoubtPacks.indexed) ...[
                 if (i > 0) const SizedBox(width: 4),
                 Expanded(
                   child: Container(
@@ -525,8 +446,8 @@ extension on _PremiumScreenState {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text.rich(TextSpan(children: [
-                        TextSpan(text: '₹$rs ', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.gold1)),
-                        TextSpan(text: s.f('ait_rc_pack', {'n': n}), style: const TextStyle(fontFamily: 'Mukta', fontSize: 13, fontWeight: FontWeight.w700, color: G.text)),
+                        TextSpan(text: '₹${p.rupees} ', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.gold1)),
+                        TextSpan(text: s.f('ait_rc_pack', {'n': p.doubts}), style: const TextStyle(fontFamily: 'Mukta', fontSize: 13, fontWeight: FontWeight.w700, color: G.text)),
                       ])),
                     ),
                   ),
@@ -538,67 +459,90 @@ extension on _PremiumScreenState {
       );
 
   /// Razorpay पट्टी (तिरछी, 44dp, TEST बैज) + नतीजे का संदेश
-  Widget _rzpSection(S s, String appIdShown) {
-    const msgStyle = TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w700, color: G.text, height: 1.3);
-    final res = _rzpRes;
-    final pending = res?.outcome == RzpOutcome.pending || (res == null && !_rzpBusy && _rzp.hasPending);
-    final pid = res?.paymentId.isNotEmpty == true ? res!.paymentId : (pending ? _rzp.pendingPaymentId : '');
-    String? msg;
-    if (pending) {
-      msg = s.t('rzp_pending');
-    } else if (res != null) {
-      msg = switch (res.outcome) {
-        RzpOutcome.cancelled => s.t('rzp_cancel'),
-        RzpOutcome.failed => s.t('rzp_fail'),
-        RzpOutcome.network => s.t('rzp_net'),
-        RzpOutcome.relayDown => s.t('rzp_down'),
-        RzpOutcome.verifyFailed => s.f('rzp_verify_fail', {'id': res.paymentId}),
-        RzpOutcome.codeRejected => s.t('rzp_code_manual'),
-        RzpOutcome.nowLive => s.f('rzp_now_live', {'r': _p.rupees}),
-        _ => null,
-      };
-    }
-    final needWa = res?.outcome == RzpOutcome.verifyFailed || res?.outcome == RzpOutcome.codeRejected;
+  Widget _rzpSection(S s) => RzpPayBlock(
+        pay: _rzp,
+        pack: false,
+        busy: _rzpBusy,
+        result: _rzpRes,
+        rupees: _p.rupees,
+        head: s.t('rzp_h'),
+        onPay: _rzpGo,
+      );
+}
+
+/// भुगतान का बटन + TEST की सूचना + नतीजे का संदेश; PRO और AI रिचार्ज दोनों पन्नों पर वही।
+class RzpPayBlock extends StatelessWidget {
+  const RzpPayBlock({super.key, required this.pay, required this.pack, required this.busy, required this.result, required this.rupees, required this.head, required this.onPay});
+  final RazorpayPay pay;
+
+  /// AI टीचर के डाउट (वरना PRO)
+  final bool pack;
+  final bool busy;
+  final RzpResult? result;
+  final int rupees;
+  final String head;
+  final VoidCallback onPay;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final res = result;
+    final pending = res?.outcome == RzpOutcome.pending || (res == null && !busy && pay.pendingFor(pack: pack));
+    final down = !busy && res == null && !pending && (pay.up == false || pack && pay.up == true && !pay.packsUp);
+    final (String, String)? msg = pending
+        ? ('pending', s.f(pack ? 'rzp_pending_ai' : 'rzp_pending', {'id': res?.paymentId.isNotEmpty == true ? res!.paymentId : pay.pendingPaymentId}))
+        : down
+        ? ('relayDown', s.t('rzp_down'))
+        : switch (res?.outcome) {
+            RzpOutcome.cancelled => ('cancelled', s.t('rzp_cancel')),
+            RzpOutcome.failed => ('failed', s.t('rzp_fail')),
+            RzpOutcome.network => ('network', s.t('rzp_net')),
+            RzpOutcome.relayDown => ('relayDown', s.t('rzp_down')),
+            RzpOutcome.verifyFailed => ('verifyFailed', s.f('rzp_verify_fail', {'id': res!.paymentId})),
+            RzpOutcome.codeRejected => ('codeRejected', s.f('rzp_not_applied', {'id': res!.paymentId})),
+            RzpOutcome.nowLive => ('nowLive', s.f('rzp_now_live', {'r': rupees})),
+            _ => null,
+          };
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(s.t('rzp_h'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w800, color: G.gold1, height: 1.3)),
+      Text(head, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w800, color: G.gold1, height: 1.3)),
       const SizedBox(height: 6),
       GameBtn(
         key: const ValueKey('rzp_pay'),
-        label: _rzpBusy ? s.t('rzp_busy') : (pending ? s.t('rzp_retry') : s.f('rzp_btn', {'r': _p.rupees})),
+        label: busy ? s.t('rzp_busy') : (pending ? s.t('rzp_retry') : s.f('rzp_btn', {'r': rupees})),
         icon: pending ? Icons.refresh_rounded : Icons.bolt_rounded,
         kind: GameBtnKind.accent,
         color: const Color(0xFF2B6BFF),
         height: 44,
-        onTap: _rzpBusy ? null : _rzpGo,
-        trailing: _rzp.testMode == true ? const OpTag('TEST', key: ValueKey('rzp_test_badge'), fg: Colors.white, bg: Color(0x33FFFFFF), size: 11) : null,
+        onTap: busy ? null : onPay,
+        trailing: pay.testMode == true ? const OpTag('TEST', key: ValueKey('rzp_test_badge'), fg: Colors.white, bg: Color(0x33FFFFFF), size: 11) : null,
       ),
-      if (_rzp.testMode == true) ...[
+      if (pay.testMode == true) ...[
         const SizedBox(height: 4),
         Text(s.t('rzp_test_note'), key: const ValueKey('rzp_test_note'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w600, color: G.faint, height: 1.25)),
       ],
       if (msg != null) ...[
         const SizedBox(height: 6),
         GameCard(
-          key: ValueKey('rzp_msg_${pending ? 'pending' : res!.outcome.name}'),
-          border: pending ? G.amber : G.red,
-          child: Text(msg, style: msgStyle),
-        ),
-      ],
-      if (needWa || pending && pid.isNotEmpty) ...[
-        const SizedBox(height: 6),
-        GameBtn(
-          key: const ValueKey('rzp_wa'),
-          label: s.t('rzp_wa'),
-          icon: Icons.chat_rounded,
-          kind: GameBtnKind.dark,
-          color: const Color(0xFF1FA855),
-          height: 42,
-          onTap: () => openLink(context,
-              '$whatsappUrl?text=${Uri.encodeComponent(s.f('rzp_wa_text', {'pid': pid, 'id': appIdShown, 'c': res?.code.isNotEmpty == true ? ' · ${s.t('rzp_code')}: ${res!.code}' : ''}))}'),
+          key: ValueKey('rzp_msg_${msg.$1}'),
+          border: pending || down ? G.amber : G.red,
+          child: SelectionContainer.disabled(child: Text(msg.$2, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w700, color: G.text, height: 1.3))),
         ),
       ],
     ]);
   }
+}
+
+/// "भुगतान की स्थिति जाँचें" (44dp): पैसा कटा पर चीज़ न मिली हो, या ऐप दोबारा डाला हो
+class RzpCheckLink extends StatelessWidget {
+  const RzpCheckLink({super.key, required this.onTap});
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => GameStrip(
+        color: const Color(0xFF34406E),
+        height: 44,
+        lead: const Icon(Icons.manage_search_rounded, size: 19, color: G.gold1),
+        title: AppScope.of(context).s.t('rzp_check'),
+        onTap: onTap,
+      );
 }
 
 class _PlanCard extends StatelessWidget {

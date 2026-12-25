@@ -132,7 +132,11 @@ void main() {
     await loadAppFonts();
     await loadHandFonts();
   });
-  setUp(() => Speaker.instance = FakeSpeaker());
+  setUp(() {
+    Speaker.instance = FakeSpeaker();
+    PenLine.instant = true;
+  });
+  tearDown(() => PenLine.instant = false);
 
   group('API: marks / again', () {
     test('marks: अधिकतम 2, अनजाना type छोड़ा, पुराना रिले (बिना marks) = ख़ाली', () {
@@ -216,12 +220,14 @@ void main() {
     await _ask(t, '360 का 15% कैसे?');
     expect(_k('ait_next'), findsOneWidget, reason: 'पहले संकेत');
     expect(_k('aitg_ok'), findsNothing, reason: 'संकेत पर गेट नहीं');
-    await _tap(t, 'ait_next');
-    await _pump(t, 20);
+    for (var i = 1; i <= 7; i++) {
+      expect(_k('aitg_ok'), findsNothing, reason: 'कदम $i से पहले गेट नहीं');
+      await _tap(t, 'ait_next');
+    }
     for (final l in ['कदम 6 = 6', 'कदम 7 = 7']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
-    expect(find.text('7'), findsOneWidget, reason: 'सातवाँ क्रमांक');
+    expect(find.text('7', skipOffstage: false), findsOneWidget, reason: 'सातवाँ क्रमांक');
     expect(_k('ait_answer'), findsOneWidget);
     expect(_k('aitg_ok'), findsOneWidget);
     expect(t.takeException(), isNull);

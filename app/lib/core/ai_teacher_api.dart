@@ -16,6 +16,8 @@ const aitBaseUrl = 'https://drive.google.com/uc?export=download&id=1tDhF_uVjeLap
 
 /// फ़ोन में सहेजी चीज़ें (web वाले 'alfa_ai_teacher_char' जैसी keys)
 class AitKeys {
+  /// बोलने की गति (double)
+  static const speed = 'alfa_ai_teacher_speed';
   static const teacher = 'alfa_ai_teacher_char';
   static const mode = 'alfa_ai_teacher_mode';
   static const base = 'alfa_ai_teacher_base';

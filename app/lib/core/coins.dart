@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart';
 
@@ -93,7 +94,7 @@ class CoinEntry {
 }
 
 /// सिक्कों का खाता — हर प्रविष्टि का कारण साथ में।
-class CoinLedger extends ChangeNotifier {
+class CoinLedger extends ChangeNotifier with SafeNotifier {
   CoinLedger(this._store, this._clock);
   final Store _store;
   final Clock _clock;

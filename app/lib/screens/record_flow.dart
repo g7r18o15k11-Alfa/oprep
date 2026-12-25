@@ -4,6 +4,7 @@
 //  सहेजना → शेयर-स्क्रीन (WhatsApp / Instagram / YouTube Shorts / और ऐप्स, कैप्शन copy)।
 //  ऐप-वीडियो ("वीडियो बनाएँ"): वही sheet (ऐप वाला रूप) → intro → कहीं भी घूमें (खिसकाने लायक controller, स्पर्श-घेरे)
 //  → "बंद करें" → CTA outro → शेयर-स्क्रीन। promo सिर्फ़ allowlist वाले खाते पर।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -43,7 +44,7 @@ class RecordStore {
 
 // ============================================================ सत्र (intro/outro/armed)
 
-class RecordSession extends ChangeNotifier {
+class RecordSession extends ChangeNotifier with SafeNotifier {
   static RecordSession instance = RecordSession();
 
   /// start-screen का बटन दबाकर sheet पूरी की = अगला खेल शुरू होते ही रिकॉर्डिंग

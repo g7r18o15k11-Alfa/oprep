@@ -43,6 +43,8 @@ class Store {
     'oprep_profile_look_v1', 'oprep_my_photo_v1',
     // गुरुजी की नींव (चरण 1): टॉपिक-वार समय, नोट-पूरा, ऑडियो/वीडियो, फ़ीचर-छुअन, परीक्षा-तारीख़
     'oprep_guru_v1',
+    // इस फ़ोन पर चुनी भाषा (AppState.langPickKey)
+    'oprep_lang_pick_v1',
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)

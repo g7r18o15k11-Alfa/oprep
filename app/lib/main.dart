@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'core/pay_watch.dart';
+import 'core/payment.dart' show proExpText;
 import 'core/premium.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,7 @@ import 'widgets/record_layer.dart';
 import 'widgets/study_zone.dart';
 import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
+import 'core/listen_bridge.dart';
 import 'core/voice_guide.dart';
 import 'core/feedback.dart' show PhoneSound;
 import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
@@ -101,6 +104,13 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     void syncTrial() => unawaited(Trial.instance.sync(cloud.auth));
     cloud.addListener(syncTrial);
     syncTrial();
+    // कटा हुआ पैसा कभी न अटके: खुलते ही और हर बार लौटने पर ख़ुद जाँच (Play में बेअसर)
+    _payWatch = PayWatch(st.store.prefs, onPaid: (r) {
+      st.payChanged();
+      final d = proExpText(Premium.instance.exp, st.lang);
+      _tell(r.added > 0 ? st.s.f('rzp_back_ai', {'n': r.added}) : st.s.f('rzp_back_ok', {'d': d}));
+    });
+    unawaited(_payWatch!.check());
     // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
     pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
@@ -148,6 +158,16 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   }
 
   Timer? _nudgeTimer;
+  PayWatch? _payWatch;
+
+  /// ऊपर कोई पन्ना न खुला हो (ऐप अभी खुल रहा है) तो थोड़ा रुककर
+  Future<void> _tell(String msg) async {
+    for (var i = 0; i < 20; i++) {
+      final c = navigatorKey.currentContext;
+      if (c != null && c.mounted) return toast(c, msg);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
 
   /// "सूचनाएँ चालू करें" / "ऐप बंद न हो" की याद: मुख्य पन्ने पर हों, कोई मार्गदर्शन/दूसरी स्क्रीन/रिकॉर्डिंग न हो; एक बार खुलने में एक ही
   Future<void> _nudge(AppState st) async {
@@ -187,11 +207,12 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       RecordingController.instance.onAppPaused();
       // v0.3.4: खेल-संगीत भी रुके
       pauseGameMusic();
-      // बोलती आवाज़ (वन-लाइनर / प्रश्न सुनें) भी रुके
-      unawaited(Speaker.instance.stop());
+      // बोलती आवाज़ (प्रश्न सुनें आदि) भी रुके; वन-लाइनर का "ऑडियो सुनिए" स्क्रीन बंद होने पर भी चलता है (ListenBridge)
+      if (!ListenBridge.active) unawaited(Speaker.instance.stop());
     }
     if (state == AppLifecycleState.resumed) {
       unawaited(PhoneSound.refresh());
+      unawaited(_payWatch?.check());
       resumeAppMusic();
     }
   }
@@ -200,6 +221,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _nudgeTimer?.cancel();
+    _payWatch?.dispose();
     super.dispose();
   }
 

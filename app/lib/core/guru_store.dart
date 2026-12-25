@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'dart:async' show scheduleMicrotask;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ import 'storage.dart';
 /// 3) ऑडियो/वीडियो का हिसाब  4) फ़ीचर की पहली छुअन  5) परीक्षा-तारीख़ और रोज़ का समय (+ ग़ायब रहने के दिन)
 /// Study Bot की प्रगति WebView की localStorage में रहती है; उसका छोटा सार [setStudyBot] से यहाँ आता है।
 /// सब गिनती असली घटनाओं से है — यहाँ कोई अनुमान या AI नहीं।
-class GuruStore extends ChangeNotifier {
+class GuruStore extends ChangeNotifier with SafeNotifier {
   GuruStore(this._store, this._clock);
   final Store _store;
   final Clock _clock;

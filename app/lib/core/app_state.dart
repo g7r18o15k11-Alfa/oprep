@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
@@ -38,7 +39,7 @@ const supportedCountries = ['IN', 'NP', 'BD', 'OT'];
 
 /// ऐप की पूरी स्थिति। v0.2 ट्रायल: सब कुछ इसी फ़ोन में।
 /// TODO(firebase): Google login + Firestore (asia-south1 मुंबई) — तब profile/सिक्के/प्रगति sync।
-class AppState extends ChangeNotifier {
+class AppState extends ChangeNotifier with SafeNotifier {
   AppState({required this.store, required this.repo, Clock? clock, HttpGet? http, CloudService? cloud, MasterRepo? master})
       : clock = clock ?? Clock(),
         cloud = cloud ?? CloudService(),
@@ -222,6 +223,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// PRO पीछे से चालू हुआ (PayWatch): ताले वाले पन्ने फिर बनें
+  void payChanged() => notifyListeners();
+
   void _child() {
     // स्टडी रूम: लक्ष्य पूरा
     if (room.active && room.goalReached) {
@@ -352,9 +356,25 @@ class AppState extends ChangeNotifier {
     save();
   }
 
+  /// इस फ़ोन पर छात्र की चुनी भाषा (25 दिसं, निदेशक: "हिंदी चुना था, login के बाद सब English") — खाते से लौटी पुरानी सेटिंग इसे
+  /// नहीं दबाती। अलग key में, क्योंकि बहाली पूरी 'oprep_state_v2' बदल देती है।
+  static const langPickKey = 'oprep_lang_pick_v1';
+
+  /// ऐप की भाषा। MCQ की अलग से चुनी भाषा भी यहीं से दोबारा शुरू होती है (एक ही स्रोत; MCQ में बाद में बदली जा सकती है)
   void setLang(String l) {
+    if (l != lang) mcqLang.clear();
     lang = l;
+    store.prefs.setString(langPickKey, l);
     save();
+  }
+
+  /// बहाली के बाद: इस फ़ोन पर चुनी भाषा वापस
+  void _keepPickedLang() {
+    final l = store.prefs.getString(langPickKey);
+    if (l == null || l == lang) return;
+    lang = l;
+    mcqLang.clear();
+    store.write(_key, _json());
   }
 
   // ---- v0.3.1 सेटिंग: आवाज़ · कंपन · हल्के इफ़ेक्ट (REPORT §6.4, §11.2)
@@ -575,6 +595,7 @@ class AppState extends ChangeNotifier {
     guru.reset();
     final j = store.read(_key);
     if (j != null) _applyState(j);
+    _keepPickedLang();
     _lockExam();
     coins.load();
     tracker.load();

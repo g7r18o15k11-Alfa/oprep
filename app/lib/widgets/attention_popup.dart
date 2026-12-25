@@ -10,6 +10,7 @@
 // बटन: बड़ा primary, छोटा secondary, ऊपर × (बंद = बाद में; कुछ मिटता नहीं), नीचे एक वैकल्पिक link ("और 2 चैलेंज")।
 // वैकल्पिक countdown: [remainingMs] 0 होते ही popup अपने-आप बंद ([onExpire])। हर callback popup बंद होने के *बाद* चलता है
 // (navigator का साफ़ context मिलता है — नया पन्ना खोलना सुरक्षित)।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +74,7 @@ class AttentionItem {
 }
 
 /// popups की कतार (पूरे ऐप में एक)
-class AttentionQueue extends ChangeNotifier {
+class AttentionQueue extends ChangeNotifier with SafeNotifier {
   AttentionQueue();
   static AttentionQueue instance = AttentionQueue();
 

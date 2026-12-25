@@ -4,6 +4,7 @@
 // • चुनना = सिस्टम Photo Picker (कोई नई अनुमति नहीं); फ़ोन में ही छोटा करके भेजा जाता है।
 // • हटाना: कभी भी (दस्तावेज़ मिटता है)। दोस्त की फ़ोटो ग़लत लगे: "शिकायत करें" (reports/ में) + इस फ़ोन में छिपाएँ।
 // • खाता मिटाने पर मिटती है।
+import '../core/safe_notifier.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -39,7 +40,7 @@ Uint8List? compressAvatar(Uint8List input) {
 
 final _inst = Expando<PhotoService>();
 
-class PhotoService extends ChangeNotifier {
+class PhotoService extends ChangeNotifier with SafeNotifier {
   PhotoService._(this.cloud);
   static PhotoService of(CloudService c) => _inst[c] ??= PhotoService._(c);
   final CloudService cloud;

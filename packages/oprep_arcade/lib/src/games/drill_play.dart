@@ -69,6 +69,7 @@ class DrillPlayConfig {
     this.rainOnly = false,
     this.questionLang,
     this.mcqTools = false,
+    this.marking,
     this.resumeFrom = const [],
     this.onAnswers,
   });
@@ -80,6 +81,9 @@ class DrillPlayConfig {
   /// फ़ोन-जाँच 3 (निदेशक, 20 दिसं), खंड B — MCQ-अभ्यास के औज़ार: नतीजे में हर प्रश्न का scroll-बॉक्स (प्रश्न, सही उत्तर,
   /// आपका उत्तर, सही/ग़लत, व्याख्या) · प्रश्न के नीचे [पिछला प्रश्न] [हिं|EN] [अगला प्रश्न]।
   final bool mcqTools;
+
+  /// आयोग वाली मार्किंग; null = खेल वाले अंक (रफ़्तार + लड़ी)
+  final McqMarking? marking;
 
   /// अधूरा MCQ फिर से: पहले हल हो चुके प्रश्न (गिनती/नतीजे में जुड़ते हैं; ऐप को दोबारा नहीं भेजे जाते)
   final List<(DrillItem, McqResumeEntry)> resumeFrom;
@@ -227,6 +231,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   final Set<int> _hidden = {};
   bool _frozen = false;
   bool _paused = false;
+
+  /// 25 दिसं (निदेशक): MCQ के बीच का सवाल — 'leave' (वापस जाना) या 'finish' (जल्दी समाप्त करें); तब खेल रुका रहता है
+  String? _ask;
   bool _ruleBook = false;
   String? _banner;
   String? _praise;
@@ -429,7 +436,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         if (box == null || !mounted) return;
         final p = d.fxAt!.alongSize(box.size);
         _fxc.burst(p, AC.lime, big: true, seed: 4);
-        _fxc.pop(p + const Offset(0, -30), '+${DrillRules.points(elapsedSec: 2, limitSec: _limit) + DrillRules.streakBonus(_run.streak)}', AC.yellow);
+        _fxc.pop(p + const Offset(0, -30), '+${cfg.marking != null ? McqMarking.fmt(cfg.marking!.right) : DrillRules.points(elapsedSec: 2, limitSec: _limit) + DrillRules.streakBonus(_run.streak)}', AC.yellow);
         _fxc.frozen = const Duration(milliseconds: 270);
         _fxc.now = _fxc.frozen!;
         setState(() {});
@@ -687,7 +694,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _clock.stop();
     final ms = _ms;
     final ok = k != null && k == it.correctIndex;
-    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, chosenIndex: k == null || k < 0 ? null : k, skinUsed: _skin);
+    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, chosenIndex: k == null || k < 0 ? null : k, skinUsed: _skin, attempted: typed != null);
     _report(it, ok, ms, chosen: typed ?? (k == null || k < 0 ? null : it.options[k]));
     _logAnswer(it, k == null || k < 0 ? null : k, typed, ok);
     if (cfg.timer == DrillTimerMode.fall) _fall.record(ok);
@@ -728,8 +735,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _big = a.streak == 10 ? 2 : (a.streak == 5 ? 1 : 0);
     if (_big > 0) {
       final coins = cfg.streakCoins?.call(a.streak) ?? 0;
-      final b = coins > 0 ? '$coins ${env.s.t('ff.coinUnit')}' : '${a.bonus} ${env.s.t('ff.ptUnit')}';
-      _bigSub = env.s.f(_big == 2 ? 'ff.big10Sub' : 'ff.big5Sub', {'b': b});
+      final b = coins > 0 ? '$coins ${env.s.t('ff.coinUnit')}' : (cfg.marking != null ? null : '${a.bonus} ${env.s.t('ff.ptUnit')}');
+      _bigSub = b == null ? env.s.t(_big == 2 ? 'ff.big10Sub0' : 'ff.big5Sub0') : env.s.f(_big == 2 ? 'ff.big10Sub' : 'ff.big5Sub', {'b': b});
       if (_big == 2) _confetti++;
     }
     if (_wave) env.sfx(Sfx.orb);
@@ -741,9 +748,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final size = box?.size ?? const Size(360, 640);
     final p = at ?? Offset(size.width / 2, size.height * (_wave ? 0.32 : 0.42));
     _fxc.burst(p, const [AC.lime, AC.yellow, AC.orange, AC.pink, AC.purple][tier], big: a.milestone, seed: _run.answered);
-    _fxc.pop(p + const Offset(0, -26), '+${a.total}', AC.yellow);
+    _fxc.pop(p + const Offset(0, -26), '+${cfg.marking != null ? McqMarking.fmt(cfg.marking!.right) : a.total}', AC.yellow);
     _praise = env.s.t(DrillRules.praiseKey(a.streak));
-    _banner = a.streak >= 2 ? env.s.f('ff.streak', {'n': a.streak, 'b': a.bonus}) : null;
+    _banner = a.streak >= 2 ? (cfg.marking != null ? env.s.f('ff.streakN', {'n': a.streak}) : env.s.f('ff.streak', {'n': a.streak, 'b': a.bonus})) : null;
     _bannerTier = tier;
     _fx.forward(from: 0);
     final it = _it!;
@@ -818,7 +825,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _seeded = true;
     for (final (it, e) in cfg.resumeFrom) {
       final k = e.chosen == null ? null : _indexOfText(it, e.chosen!);
-      _run.submit(item: it, isCorrect: e.ok, ms: 0, allottedSec: _limitFor(it), chosenIndex: k);
+      _run.submit(item: it, isCorrect: e.ok, ms: 0, allottedSec: _limitFor(it), chosenIndex: k, attempted: e.chosen != null);
       _log.add(_Logged(it, k, k == null ? e.chosen : null, e.ok));
     }
     _run
@@ -927,7 +934,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final res = _board!.check();
     final right = res.where((r) => r).length;
     final ok = !timedOut && right == res.length;
-    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, matchRight: right, matchTotal: res.length, skinUsed: DrillSkin.match);
+    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, matchRight: right, matchTotal: res.length, skinUsed: DrillSkin.match, attempted: !timedOut);
     _report(it, ok, ms, chosen: timedOut ? null : '$right/${res.length}', pairsRight: right, pairsTotal: res.length);
     _logAnswer(it, null, timedOut ? null : '$right/${res.length}', ok);
     env.sfx(Sfx.snap);
@@ -989,9 +996,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _next?.cancel();
     _rocketTimer?.cancel();
     env.hooks.music?.stop(owner: this);
-    final hadBest = (env.progress.best[DrillRecords.scoreKey(cfg.recordKey)] ?? 0) > 0;
+    final hadBest = (env.progress.best[cfg.marking != null ? DrillRecords.percentKey(cfg.recordKey) : DrillRecords.scoreKey(cfg.recordKey)] ?? 0) > 0;
     if (!_redeeming) {
-      _records = DrillRecords.save(env.progress, cfg.recordKey, _run);
+      if (cfg.marking case final m?) _run.score = m.total(_run).round();
+      _records = DrillRecords.save(env.progress, cfg.recordKey, _run, percent: cfg.marking != null);
       env.score = math.max(env.score, _run.score);
       env.commit();
       widget.onRoundEnd?.call(_run);
@@ -1096,12 +1104,89 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     }
   }
 
+  void _onBack() {
+    if (_ask != null) return _askNo();
+    if (_ruleBook) return setState(() => _ruleBook = false);
+    if (_peek != null) return _closePeek();
+    _askFor('leave');
+  }
+
+  void _askFor(String what) {
+    if (_phase == _Phase.over || _ask != null || (what == 'finish' && _log.isEmpty)) return;
+    _pause();
+    setState(() => _ask = what);
+  }
+
+  void _askNo() {
+    setState(() => _ask = null);
+    _resume();
+  }
+
+  void _askYes() {
+    final leave = _ask == 'leave';
+    _ask = null;
+    if (leave) {
+      Navigator.of(context).pop(); // उत्तर हर प्रश्न पर लिखे जा चुके हैं (_emitLog); अगली बार "आगे करें"
+    } else {
+      _resume();
+      _endRound(); // अब तक के उत्तरों का नतीजा; बाकी प्रश्न ग़लत नहीं गिने जाते
+    }
+  }
+
+  Widget _askCard() {
+    final s = env.s;
+    final leave = _ask == 'leave';
+    final n = _log.length;
+    final total = _run.roundSize;
+    final left = total > n ? total - n : 0;
+    final body = leave
+        ? (n == 0 ? s.t('mrb.leaveB0') : (cfg.onAnswers != null ? s.f('mrb.leaveB', {'n': n}) : s.t('mrb.leaveBx')))
+        : s.f('mrb.finishB', {'n': n, 'm': left});
+    return ColoredBox(
+      key: ValueKey('mcq_ask_$_ask'),
+      color: const Color(0xD90B0E14),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Panel(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Icon(leave ? Icons.help_rounded : Icons.flag_rounded, color: AC.gold, size: 44),
+                const SizedBox(height: 6),
+                Text(s.t(leave ? 'mrb.leaveT' : 'mrb.finishT'), textAlign: TextAlign.center, style: h2),
+                const SizedBox(height: 6),
+                Text(body, textAlign: TextAlign.center, style: small.copyWith(color: AC.text, fontSize: 14.5, height: 1.4)),
+                const SizedBox(height: 14),
+                PillButton(key: const ValueKey('mcq_ask_no'), label: s.t('mrb.stay'), icon: Icons.play_arrow_rounded, onTap: _askNo),
+                const SizedBox(height: 8),
+                GhostButton(
+                  key: const ValueKey('mcq_ask_yes'),
+                  label: s.t(leave ? 'mrb.leaveYes' : 'mrb.finishYes'),
+                  icon: leave ? Icons.logout_rounded : Icons.flag_rounded,
+                  color: leave ? AC.red : AC.green,
+                  onTap: _askYes,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   // ------------------------------------------------------------------ build
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      // MCQ के बीच से सीधे बाहर नहीं: पहले पूछें (उत्तर न खोएँ)
+      canPop: !cfg.mcqTools || _phase == _Phase.over || widget.debug != null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
       child: Scaffold(
         backgroundColor: AC.bg,
         body: SafeArea(
@@ -1141,7 +1226,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   ),
                 ),
               if (_peek != null && _phase != _Phase.over) Positioned.fill(child: _peekView()),
-              if (_paused) Positioned.fill(child: _pauseCard()),
+              if (_paused) Positioned.fill(child: _ask == null ? _pauseCard() : _askCard()),
               if (_phase == _Phase.over) Positioned.fill(child: _result()),
             ],
           ),
@@ -1156,7 +1241,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
       child: Row(
         children: [
-          RoundIcon(icon: Icons.close_rounded, label: s.t('btn.exit'), bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
+          RoundIcon(icon: Icons.close_rounded, label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1172,6 +1257,15 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
               ],
             ),
           ),
+          if (cfg.marking case final m?)
+            // आयोग वाले अंक: "14/20" (मिले, कटौती घटाकर / पूरे राउंड के)
+            Text(
+              _run.roundSize > 0 ? '${McqMarking.fmt(m.total(_run))}/${McqMarking.fmt(_run.roundSize * m.right)}' : McqMarking.fmt(m.total(_run)),
+              key: const ValueKey('mcq_marks'),
+              semanticsLabel: '${s.t('ff.res.points')} ${McqMarking.fmt(m.total(_run))}',
+              style: numStyle(18, color: AC.yellow),
+            )
+          else
           TweenAnimationBuilder<double>(
             tween: Tween(end: _run.score.toDouble()),
             duration: const Duration(milliseconds: 260),
@@ -1551,23 +1645,26 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       child: Row(
         children: [
           Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: _navBtn(
-                const ValueKey('mcq_prev'),
-                s.t('mrb.prev'),
-                Icons.chevron_left_rounded,
-                lead: true,
-                onTap: _log.isEmpty || _paused ? null : () => _openPeek(_log.length - 1),
-              ),
+            flex: 10,
+            child: _navBtn(
+              const ValueKey('mcq_prev'),
+              s.t('mrb.prevS'),
+              Icons.chevron_left_rounded,
+              lead: true,
+              onTap: _log.isEmpty || _paused ? null : () => _openPeek(_log.length - 1),
             ),
           ),
-          if (_it?.alt != null) ...[const SizedBox(width: 6), _langPill(), const SizedBox(width: 6)],
+          if (_it?.alt != null) ...[const SizedBox(width: 4), _langPill()],
+          const SizedBox(width: 4),
           Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: _navBtn(const ValueKey('mcq_next'), s.t('mrb.next'), Icons.chevron_right_rounded, gold: true, onTap: _phase == _Phase.over ? null : _navNext),
-            ),
+            flex: 16,
+            child: _navBtn(const ValueKey('mcq_finish'), s.t('mrb.finish'), Icons.flag_rounded,
+                lead: true, tone: AC.green, onTap: _log.isEmpty || _paused || _phase == _Phase.over ? null : () => _askFor('finish')),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            flex: 10,
+            child: _navBtn(const ValueKey('mcq_next'), s.t('mrb.nextS'), Icons.chevron_right_rounded, gold: true, onTap: _phase == _Phase.over ? null : _navNext),
           ),
         ],
       ),
@@ -1575,13 +1672,11 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   /// पतला तिरछा बटन (दिखने में 34, छूने का क्षेत्र 40); [gold] = मुख्य (अगला), बाक़ी नीली रेखा
-  Widget _navBtn(Key key, String label, IconData icon, {bool lead = false, bool gold = false, VoidCallback? onTap}) {
+  Widget _navBtn(Key key, String label, IconData icon, {bool lead = false, bool gold = false, Color tone = AC.blue, VoidCallback? onTap}) {
     final on = onTap != null;
     final fg = gold ? const Color(0xFF1A1205) : (on ? AC.text : AC.muted);
     final ic = Icon(icon, size: 18, color: fg);
-    final txt = Flexible(
-      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(fontSize: 13, fontWeight: FontWeight.w900, color: fg, height: 1.1)),
-    );
+    final txt = Text(label, maxLines: 1, style: small.copyWith(fontSize: 13, fontWeight: FontWeight.w900, color: fg, height: 1.1));
     return Semantics(
       button: true,
       enabled: on,
@@ -1602,10 +1697,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 decoration: ShapeDecoration(
                   gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), AC.gold]) : null,
                   color: gold ? null : const Color(0xFF16233A),
-                  shape: SlantBorder(slant: 8, side: gold ? BorderSide.none : BorderSide(color: AC.blue.withValues(alpha: 0.7), width: 1.3)),
+                  shape: SlantBorder(slant: 8, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: 0.7), width: 1.3)),
                   shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 2.5))] : null,
                 ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: lead ? [ic, const SizedBox(width: 2), txt] : [txt, const SizedBox(width: 2), ic]),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: lead ? [ic, const SizedBox(width: 2), txt] : [txt, const SizedBox(width: 2), ic])),
               ),
             ),
           ),
@@ -2830,7 +2925,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   GhostButton(label: s.t('wr.ruleBook'), icon: Icons.menu_book_rounded, color: AC.blue, onTap: () => setState(() => _ruleBook = true)),
                 ],
                 const SizedBox(height: 8),
-                GhostButton(label: s.t('btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+                GhostButton(label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
               ],
             ),
           ),
@@ -2881,7 +2976,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     children: [
                       _stat(s.t('ff.res.accuracy'), '$acc%', acc >= 80 ? AC.green : AC.orange),
                       const SizedBox(width: 6),
-                      _stat(s.t('ff.res.points'), '${r.score}', AC.yellow),
+                      _stat(s.t('ff.res.points'), cfg.marking == null ? '${r.score}' : '${McqMarking.fmt(cfg.marking!.total(r))}/${McqMarking.fmt(r.answered * cfg.marking!.right)}', AC.yellow),
                       const SizedBox(width: 6),
                       _stat(s.t('ff.res.bestStreak'), '${r.bestStreak}', AC.orange),
                     ],
@@ -2894,6 +2989,20 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                       _stat(s.t('ff.res.avg'), s.f('ff.res.avgSec', {'n': r.avgSeconds.toStringAsFixed(1)}), AC.teal),
                     ],
                   ),
+                  if (cfg.marking case final m? when !_redeeming) ...[
+                    const SizedBox(height: 6),
+                    // सही के अंक · कटे अंक · कुल, अलग-अलग
+                    Row(
+                      key: const ValueKey('mcq_marks_split'),
+                      children: [
+                        _stat(s.t('mk.res.gain'), '+${McqMarking.fmt(m.gained(r))}', AC.green),
+                        const SizedBox(width: 6),
+                        _stat(s.t('mk.res.cut'), m.cut(r) > 0 ? McqMarking.fmt(-m.cut(r)) : '0', AC.red),
+                        const SizedBox(width: 6),
+                        _stat(s.t('mk.res.total'), McqMarking.fmt(m.total(r)), AC.yellow),
+                      ],
+                    ),
+                  ],
                   if (paceLine != null) ...[
                     const SizedBox(height: 8),
                     Row(
@@ -2966,7 +3075,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   ] else
                     PillButton(label: s.t('ff.again'), icon: Icons.replay_rounded, onTap: _replay),
                   const SizedBox(height: 8),
-                  GhostButton(label: s.t('btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+                  GhostButton(label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
                   // फ़ोन-जाँच 3, खंड B: हर प्रश्न का नतीजा (बटनों के बाद — लंबा डिब्बा किसी बटन को नीचे न दबाए)
                   if (cfg.mcqTools && _log.isNotEmpty) ...[const SizedBox(height: 14), _reviewBox()],
                 ],

@@ -77,7 +77,7 @@ class TodayTask {
 /// दिखाने का क्रम (buildMission का क्रम नहीं बदलता): समय-सीमा वाले पहले, फिर पढ़ाई का स्वाभाविक क्रम
 /// निदेशक (दूसरा फ़ीडबैक): 7 मिशन (नोट्स → वन-लाइनर → करंट अफ़ेयर्स → MCQ → खेल → पूरा पेपर → सेल्फ़ स्टडी) के बाद
 /// आठवाँ "साप्ताहिक मॉक टेस्ट दो" (मॉक/छूटा मॉक)
-const todayOrder = ['levelup', 'pet', 'ess', 'notes', 'ol', 'ca', 'quiz', 'fix', 'weak', 'arcade', 'paper', 'room', 'mock', 'missed'];
+const todayOrder = ['fix', 'weak', 'levelup', 'pet', 'ess', 'notes', 'ol', 'ca', 'quiz', 'arcade', 'paper', 'room', 'mock', 'missed'];
 
 /// मिशन-सूची में गिने जाने वाले "हालत से आए" काम — आठवाँ मिशन (साप्ताहिक मॉक)
 const aajMockIds = {'mock', 'missed'};
@@ -733,6 +733,44 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
       key: const ValueKey('home_mission'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // 25 दिसं (निदेशक): ग़लतियाँ और कमज़ोर टॉपिक जहाँ भी हों, सबसे ऊपर
+        // ग़लतियाँ = बड़ा मोटा लाल बटन, लगातार चमक (ख़तरे वाली बात)
+        if (fix != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 1, bottom: 3),
+            child: GameBtn(
+              key: const ValueKey('mission_fix'),
+              label: fix.title,
+              kind: GameBtnKind.danger,
+              loop: true,
+              height: 44,
+              fontSize: 16.5,
+              onTap: fix.enabled ? fix.onTap : null,
+              trailing: fix.rewardShort == null
+                  ? null
+                  : Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: Colors.black.withValues(alpha: .28)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const GoldCoin(size: 14),
+                          const SizedBox(width: 3),
+                          Text(
+                            fix.rewardShort!,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1.1),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+        for (final (j, t) in extra.indexed)
+          if (t.id == 'weak')
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: strip(t, mission.length + j, wrap: true),
+            ),
         // बड़ी सुनहरी पट्टी: "आज के मिशन" ······ "1/8"
         AajMissionHead(title: s.t('aaj2_missions'), count: count, total: total),
         // ठीक नीचे: रंग-बदलती प्रगति-पट्टी (लाल → पीला → हरा → आसमानी)
@@ -784,40 +822,9 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
               ),
           ],
         ),
-        // ग़लतियाँ = बड़ा मोटा लाल बटन, लगातार चमक (ख़तरे वाली बात)
-        if (fix != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 1, bottom: 3),
-            child: GameBtn(
-              key: const ValueKey('mission_fix'),
-              label: fix.title,
-              kind: GameBtnKind.danger,
-              loop: true,
-              height: 44,
-              fontSize: 16.5,
-              onTap: fix.enabled ? fix.onTap : null,
-              trailing: fix.rewardShort == null
-                  ? null
-                  : Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: Colors.black.withValues(alpha: .28)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const GoldCoin(size: 14),
-                          const SizedBox(width: 3),
-                          Text(
-                            fix.rewardShort!,
-                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1.1),
-                          ),
-                        ],
-                      ),
-                    ),
-            ),
-          ),
-        // बाकी ख़ास काम (कमज़ोर टॉपिक, लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
+        // बाकी ख़ास काम (लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
         for (final (j, t) in extra.indexed)
-          Padding(
+          if (t.id != 'weak') Padding(
             padding: const EdgeInsets.only(bottom: 3),
             child: strip(t, mission.length + j, wrap: true),
           ),

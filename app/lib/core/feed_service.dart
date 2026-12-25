@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -40,7 +41,7 @@ Future<String?> defaultHttpGet(Uri uri) async {
 /// - ऑफ़लाइन पहले जैसा: APK में अंक 15 (2026-12-20), jobs और उनका English शब्दकोश; आख़िरी सफल प्रति फ़ोन में (cache)।
 /// - नेटवर्क: 6 घंटे में अधिकतम एक बार, सिर्फ़ www.alfaacademy.in (और index.json में दिया usrfiles अभ्यास-URL)।
 /// - हर JSON की सख़्त जाँच; कोई भी गड़बड़ी → cache/APK प्रति।
-class FeedService extends ChangeNotifier {
+class FeedService extends ChangeNotifier with SafeNotifier {
   FeedService(this._prefs, this._clock, {HttpGet? http, AssetBundle? bundle})
       : _http = http ?? defaultHttpGet,
         _bundle = bundle ?? rootBundle;
@@ -67,6 +68,84 @@ class FeedService extends ChangeNotifier {
   JobsFeed? get jobs => (lang() == 'en' ? _jobs?.$2 : null) ?? _jobs?.$1;
   bool _refreshing = false;
 
+  // ---------------------------------------------------------------- पिछले अंक (निदेशक, 25 दिसं 2026)
+  /// index के सब अंक, नया पहले (वेबसाइट की सूची + APK की सूची)
+  List<CaIssue> get caIssues => _caIssues;
+  List<CaIssue> _caIssues = const [];
+  final Map<String, (CaBundle, CaBundle?)> _old = {};
+  final Map<String, Future<bool>> _oldBusy = {};
+  static const oldPrefix = 'feed_ca_old_';
+
+  void _setIssues(List<Object?> indexes) {
+    final by = <String, CaIssue>{};
+    for (final j in indexes) {
+      for (final i in parseCaIndex(j) ?? const <CaIssue>[]) {
+        by.putIfAbsent(i.id, () => i);
+      }
+    }
+    if (_ca?.$1.issue case final i?) by.putIfAbsent(i.id, () => i);
+    _caIssues = by.values.toList()..sort((a, b) => b.to.compareTo(a.to));
+  }
+
+  /// पहले से उतरा अंक (चालू भाषा में); null = अभी [loadIssue] करना है
+  CaBundle? caIssue(String id) {
+    final p = _ca?.$1.issue.id == id ? _ca : _old[id];
+    return (lang() == 'en' ? p?.$2 : null) ?? p?.$1;
+  }
+
+  /// एक पिछला अंक: याद में → APK में → फ़ोन की प्रति → वेबसाइट (एक-एक करके, फिर फ़ोन में रखा जाता है)। false = नहीं मिला।
+  Future<bool> loadIssue(String id) {
+    if (caIssue(id) != null) return Future.value(true);
+    return _oldBusy[id] ??= _loadIssue(id).whenComplete(() => _oldBusy.remove(id));
+  }
+
+  Future<bool> _loadIssue(String id) async {
+    final issue = _caIssues.where((i) => i.id == id).firstOrNull;
+    if (issue == null) return false;
+    (CaBundle, CaBundle?)? take(Object? j, {bool live = false}) => j is! Map
+        ? null
+        : _assembleCa({'issues': [issue.json]}, j['cards'], j['practice'], _dict(j['dict']), live: live, at: DateTime.tryParse('${j['at']}'));
+    (CaBundle, CaBundle?)? b;
+    try {
+      final d = await _bundle.load('$assetDir/old/$id.json.gz');
+      b = take(jsonDecode(utf8.decode(gzip.decode(d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes)))));
+    } catch (_) {/* APK में यह अंक नहीं */}
+    if (b == null) {
+      try {
+        b = take(jsonDecode(_prefs.getString('$oldPrefix$id') ?? 'null'), live: true);
+      } catch (_) {}
+    }
+    if (b == null) {
+      final got = await _fetchIssue(issue, await _getJson(Uri.parse('$base/data/i18n/en.json')), const {});
+      if (got == null) return false;
+      final j = {'cards': got.$1, 'practice': got.$2, 'dict': got.$3, 'at': _clock.now().toIso8601String()};
+      b = take(j, live: true);
+      if (b != null) await _prefs.setString('$oldPrefix$id', jsonEncode(j));
+    }
+    if (b == null) return false;
+    _old[id] = b;
+    notifyListeners();
+    return true;
+  }
+
+  /// cards + practice + काम का शब्दकोश; cards न मिलें तो null
+  Future<(Object, Object?, Map<String, String>)?> _fetchIssue(CaIssue i, Object? main, Map<String, String> saved) async {
+    final cards = await _getJson(Uri.parse('$base${i.cards}'));
+    if (cards == null || parseCaCards(cards) == null) return null;
+    Object? practice;
+    final pu = i.practice == null ? null : Uri.tryParse(i.practice!);
+    if (pu != null) {
+      practice = await _getJson(pu);
+      if (parseCaPractice(practice) == null) practice = null;
+    }
+    // अभ्यास न मिले तो किसी और अंक का अभ्यास नहीं जोड़ते (ग़लत मेल से बचने को)
+    final dict = {
+      ...saved,
+      ...await _dicts(main, [dictPath(Uri.parse('$base${i.cards}')), if (practice != null) dictPath(pu!)]),
+    };
+    return (cards, practice, {...feedToEnglish(cards, dict).used, ...feedToEnglish(practice, dict).used});
+  }
+
   DateTime? get lastAttempt {
     final ms = _prefs.getInt(keyMeta);
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
@@ -75,6 +154,11 @@ class FeedService extends ChangeNotifier {
   /// cache (अगर ठीक है) वरना APK की प्रति
   Future<void> load() async {
     _ca = _caFromCache() ?? await _caFromBundle();
+    Object? cached;
+    try {
+      cached = (jsonDecode(_prefs.getString(keyCa) ?? '{}') as Map)['index'];
+    } catch (_) {}
+    _setIssues([cached, await _asset('ca-index.json')]);
     _jobs = _jobsFromCache() ?? await _jobsFromBundle();
     notifyListeners();
   }
@@ -189,7 +273,10 @@ class FeedService extends ChangeNotifier {
     final out = {...parseFeedDict(main)};
     for (final p in paths) {
       final old = m[p];
-      for (final u in [if (old is String) old else if (old is List) ...old, '$base$p']) {
+      // करंट अफ़ेयर्स: "m" में हो तो केवल वही (वेबसाइट का नियम; सीधे पथ पर अंक 12 का पुराना, कम साफ़ अनुवाद पड़ा है)।
+      // नौकरियाँ: "m" = पुराना हिस्सा, ऊपर से सीधे पथ का नया।
+      final direct = p.endsWith('/jobs.json') || !(old is String || (old is List && old.isNotEmpty));
+      for (final u in [if (old is String) old else if (old is List) ...old, if (direct) '$base$p']) {
         final uri = Uri.tryParse('$u'.startsWith('/') ? '$base$u' : '$u');
         if (uri != null) out.addAll(parseFeedDict(await _getJson(uri)));
       }
@@ -201,26 +288,15 @@ class FeedService extends ChangeNotifier {
     final index = await _getJson(Uri.parse('$base/data/ca-cards/index.json'));
     final issues = parseCaIndex(index);
     if (issues == null) return;
-    final latest = issues.first;
-    final cards = await _getJson(Uri.parse('$base${latest.cards}'));
-    if (parseCaCards(cards) == null) return;
-    Object? practice;
-    final pu = latest.practice == null ? null : Uri.tryParse(latest.practice!);
-    if (pu != null) {
-      practice = await _getJson(pu);
-      if (parseCaPractice(practice) == null) practice = null;
-    }
-    // नया अंक: अभ्यास न मिले तो पुराने अंक का अभ्यास नहीं जोड़ते (ग़लत मेल से बचने को)
+    final got = await _fetchIssue(issues.first, await main, _savedDict(keyCa));
+    if (got == null) return;
+    final (cards, practice, used) = got;
     final at = _clock.now();
-    final dict = {
-      ..._savedDict(keyCa),
-      ...await _dicts(await main, [dictPath(Uri.parse('$base${latest.cards}')), if (practice != null) dictPath(pu!)]),
-    };
-    final b = _assembleCa(index, cards, practice, dict, live: true, at: at);
+    final b = _assembleCa(index, cards, practice, used, live: true, at: at);
     if (b == null) return;
-    final used = {...feedToEnglish(cards, dict).used, ...feedToEnglish(practice, dict).used};
     await _prefs.setString(keyCa, jsonEncode({'index': index, 'cards': cards, 'practice': practice, 'dict': used, 'at': at.toIso8601String()}));
     _ca = b;
+    _setIssues([index, await _asset('ca-index.json')]);
     notifyListeners();
   }
 
@@ -237,7 +313,8 @@ class FeedService extends ChangeNotifier {
   }
 
   Future<void> clearCache() async {
-    for (final k in [keyCa, keyJobs, keyMeta]) {
+    _old.clear();
+    for (final k in [keyCa, keyJobs, keyMeta, ..._prefs.getKeys().where((k) => k.startsWith(oldPrefix))]) {
       await _prefs.remove(k);
     }
     await load();

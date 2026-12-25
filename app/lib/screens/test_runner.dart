@@ -101,9 +101,9 @@ class TestSpec {
   final String? attemptId;
 
   /// इसी spec की प्रति, दिखने वाले (क्रम बदले) प्रश्नों के साथ — परिणाम/समीक्षा उसी क्रम में
-  TestSpec displayed(List<Question> qs, String id) => TestSpec(
+  TestSpec displayed(List<Question> qs, String id, {(double, double)? marks}) => TestSpec(
         kind: kind, exam: exam, title: title, questions: qs, examMode: examMode, durationSec: durationSec,
-        perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
+        perCorrect: marks?.$1 ?? perCorrect, perWrong: marks?.$2 ?? perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
         track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
@@ -580,7 +580,7 @@ class TestScreenState extends State<TestScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final ok = await confirm(context, s.t('leave_test_q'), s.t('leave_test_b'), s.t('leave'));
+        final ok = await confirm(context, s.t('leave_test_q'), s.t(answers.isEmpty ? 'leave_test_b0' : 'leave_test_b'), s.t('leave'));
         if (ok && context.mounted) {
           st.progress.commit();
           Navigator.pop(context);
@@ -719,7 +719,15 @@ class TestScreenState extends State<TestScreen> {
                   flex: 2,
                   child: _PrevQBtn(key: const ValueKey('q_prev'), label: s.t('mrv_prev'), onTap: index == 0 ? null : () => setState(() => index--)),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
+                // 25 दिसं (निदेशक): बीच में ही नतीजा देखना
+                if (!last) ...[
+                  Expanded(
+                    flex: 2,
+                    child: _PrevQBtn(key: const ValueKey('q_finish'), label: s.t('mcq_finish_early'), icon: Icons.flag_rounded, onTap: answers.isEmpty ? null : confirmSubmit),
+                  ),
+                  const SizedBox(width: 6),
+                ],
               ],
               Expanded(
                 flex: 3,
@@ -752,7 +760,8 @@ class TestScreenState extends State<TestScreen> {
 
 /// फ़ोन-जाँच 3, खंड B: अभ्यास का "‹ पिछला प्रश्न" — तिरछा आयत (ओवल नहीं), नीली रेखा; पहले प्रश्न पर फीका
 class _PrevQBtn extends StatelessWidget {
-  const _PrevQBtn({super.key, required this.label, this.onTap});
+  const _PrevQBtn({super.key, required this.label, this.icon = Icons.chevron_left_rounded, this.onTap});
+  final IconData icon;
   final String label;
   final VoidCallback? onTap;
   @override
@@ -777,7 +786,7 @@ class _PrevQBtn extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.chevron_left_rounded, size: 22, color: fg),
+              Icon(icon, size: 22, color: fg),
               const SizedBox(width: 2),
               Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: fg, height: 1.1)),
             ]),

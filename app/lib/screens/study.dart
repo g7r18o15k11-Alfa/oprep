@@ -163,7 +163,23 @@ class StudyLayout extends StatelessWidget {
       final hasNotes = enabledTabs(p).contains(0) || fallbackTabs(p).containsKey(0);
       if (!hasNotes) soon = s.t(alfaSoonKey(m, 0, pick: p));
     }
+    final mistakes = st.progress.openMistakes(exam).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // 25 दिसं (निदेशक): ग़लतियाँ और सुधार जहाँ भी हों, सबसे ऊपर
+      if (m != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: GameBtn(
+            key: const ValueKey('study_diary'),
+            label: mistakes > 0 ? '${s.t('dr_mistakes_top')} · $mistakes' : s.t('dr_mistakes_top'),
+            icon: Icons.gps_fixed_rounded,
+            kind: mistakes > 0 ? GameBtnKind.danger : GameBtnKind.dark,
+            color: G.red,
+            height: 40,
+            fontSize: 14,
+            onTap: () => startMistakes(context, exam),
+          ),
+        ),
       if (m != null)
         StudyFinder(exam: exam, m: m, notice: soon)
       else
@@ -196,19 +212,6 @@ class StudyLayout extends StatelessWidget {
             onTap: m == null
                 ? () => openAlfaSoon(context, exam, 2)
                 : (manifestPyq(m) == 0 ? () => toast(context, s.t('kcov_no_pyq_model')) : () => showPyqPicker(context, exam)),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: GameBtn(
-            key: const ValueKey('study_diary'),
-            label: s.t('st_diary'),
-            icon: narrow ? null : Icons.menu_book_rounded,
-            kind: GameBtnKind.dark,
-            color: G.red,
-            height: 40,
-            fontSize: 12.5,
-            onTap: () => startMistakes(context, exam),
           ),
         ),
       ]),

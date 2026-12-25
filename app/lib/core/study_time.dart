@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ import 'storage.dart';
 /// (निदेशक का फ़ैसला)। 3 मिनट तक स्क्रीन न छुई तो गिनती रुक जाती है (idle stop)।
 /// ब्रेक ज़ोन/खेल का समय नहीं जुड़ता। अपनी किताब वाली self-study अलग रखी जाती है
 /// (रिपोर्ट में दिखती है; सिक्के/लीडरबोर्ड में नहीं)।
-class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
+class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObserver {
   StudyTracker(this._store, this._clock, this._coins);
   final Store _store;
   final Clock _clock;

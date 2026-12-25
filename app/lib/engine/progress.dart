@@ -1,3 +1,4 @@
+import '../core/safe_notifier.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -102,7 +103,7 @@ class TestRecord {
 }
 
 /// छात्र की पूरी पढ़ाई-प्रगति (इसी फ़ोन में)।
-class Progress extends ChangeNotifier {
+class Progress extends ChangeNotifier with SafeNotifier {
   Progress(this._store, this._clock, this._coins);
   final Store _store;
   final Clock _clock;

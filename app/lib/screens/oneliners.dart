@@ -7,6 +7,7 @@ import '../content/models.dart';
 import '../core/coins.dart';
 import '../core/l10n.dart' show S;
 import '../core/secure_screen.dart';
+import '../core/listen_bridge.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
@@ -18,6 +19,7 @@ import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
 import '../widgets/topic_media_bar.dart';
 import '../widgets/topic_picker.dart';
+import 'home.dart' show LangDropChip;
 import 'notes.dart';
 
 /// वन-लाइनर — 10-10 के पन्ने; "अगले 10" दबाने पर वे 10 "देखे" गिने जाते हैं (सही गिनती, बिना अंदाज़े)।
@@ -155,12 +157,39 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     await _listenFrom(l != null && l ~/ pageSize == _page ? l : first);
   }
 
-  void pauseListen() {
+  /// ऐप सामने है? (पीछे/स्क्रीन बंद हो तो रुकने पर भी सूचना बनी रहे, ताकि वहीं से फिर चला सकें)
+  bool _front = true;
+
+  /// [keep]: सूचना के बटन से रुका → सूचना बनी रहे (वहीं से फिर "चलाएँ")
+  void pauseListen({bool keep = false}) {
+    if (_front && !keep) ListenBridge.stop();
     if (!_playing) return;
     _gen++;
     KeepAwake.set(false);
+    ListenBridge.paused();
     unawaited(Speaker.instance.stop());
     if (mounted) setState(() => _playing = false);
+  }
+
+  void resumeListen() {
+    if (!_playing) unawaited(_listenFrom(_line ?? _page * pageSize));
+  }
+
+  /// सूचना / ब्लूटूथ / फ़ोन-कॉल का आदेश
+  void onListenCmd(String cmd) {
+    if (!mounted) return;
+    switch (cmd) {
+      case 'play':
+        resumeListen();
+      case 'pause':
+        pauseListen(keep: true);
+      case 'next':
+        final n = (_line ?? _page * pageSize) + 1;
+        if (n < widget.items.length) unawaited(_listenFrom(n));
+      case 'stop':
+        pauseListen();
+        ListenBridge.stop();
+    }
   }
 
   Future<void> _listenFrom(int from) async {
@@ -182,6 +211,13 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       if (!mounted) return;
       final st = AppScope.read(context);
       final text = widget.items[i].text(st.lang);
+      final s = st.s;
+      ListenBridge.start(
+        title: widget.topic?.name(st.lang) ?? widget.title,
+        text: '${s.t('ola_listen')} · ${i + 1}/${widget.items.length}',
+        labels: {'play': s.t('ola_n_play'), 'pause': s.t('ola_n_pause'), 'next': s.t('ola_n_next'), 'stop': s.t('ola_n_stop')},
+        onCmd: onListenCmd,
+      );
       final lang = st.lang == 'en' && !RegExp('[\u0900-\u097F]').hasMatch(text.split('★').first) ? 'en' : 'hi';
       final cut = Speaker.hushes;
       final r = await Speaker.instance.speak(text, lang);
@@ -189,6 +225,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       if (r != SpeakResult.ok) {
         _gen++;
         KeepAwake.set(false);
+        ListenBridge.stop();
         setState(() => _playing = false);
         if (r == SpeakResult.noVoice) {
           unawaited(infoSheet(context, st.s.t('ola_no_voice_t'), st.s.t('ola_no_voice')));
@@ -204,6 +241,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       if (!live()) return;
     }
     KeepAwake.set(false);
+    ListenBridge.stop();
     setState(() {
       _playing = false;
       _line = null;
@@ -237,7 +275,12 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) pauseListen();
+    // 25 दिसं (निदेशक): स्क्रीन बंद/ऐप पीछे होने पर भी आवाज़ चलती रहे — कान में ब्लूटूथ लगाकर पढ़ाई
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) _front = false;
+    if (state == AppLifecycleState.resumed) {
+      _front = true;
+      if (!_playing) ListenBridge.stop();
+    }
   }
 
   void _restartClock() => _onPage
@@ -353,6 +396,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   @override
   void dispose() {
     _gen++;
+    ListenBridge.stop();
     WidgetsBinding.instance.removeObserver(this);
     if (_playing) {
       KeepAwake.set(false);
@@ -641,40 +685,18 @@ class OlEnglishSoon extends StatelessWidget {
 class OlLangChip extends StatelessWidget {
   const OlLangChip({super.key});
   @override
-  Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    final noEn = EnMissing.of(context);
-    Widget seg(String code, String label) {
-      final on = noEn ? code == 'hi' : st.lang == code;
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: ShapeDecoration(color: on ? G.gold2 : Colors.transparent, shape: const SlantBorder(slant: 5)),
-        child: Text(label, style: ts(12.5, w: FontWeight.w800, c: on ? G.onGold : C.text.withValues(alpha: noEn ? EnMissing.dim : 1))),
-      );
-    }
-
-    return Semantics(
-      button: true,
-      label: noEn ? st.s.t('en_missing') : st.s.t('ol_lang'),
-      excludeSemantics: true,
-      child: GestureDetector(
+  Widget build(BuildContext context) => LangDropChip(
         key: const ValueKey('ol_lang'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => toggleContentLang(context, enMissing: noEn),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Container(
-            padding: const EdgeInsets.all(2),
-            decoration: ShapeDecoration(
-              color: const Color(0xFF1A2130),
-              shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
-          ),
-        ),
-      ),
-    );
-  }
+        compact: true,
+        enMissing: EnMissing.of(context),
+        // सूची खुलने पर बोलना रुकता है; चुनने (या बाहर छूने) के बाद वहीं से फिर चले
+        around: (open) async {
+          final p = context.findAncestorStateOfType<OneLinerPagerState>();
+          final was = p != null && p.listening;
+          await open();
+          if (was && p.mounted && !p.listening) p.resumeListen();
+        },
+      );
 }
 
 /// एक वन-लाइनर: पाठ (प्रश्न ऊपर, उत्तर अपनी पंक्ति में) · "पेपर में आया" (★ वर्ष)। छूने पर जुड़े तथ्य।

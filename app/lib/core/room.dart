@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'storage.dart';
@@ -33,7 +34,7 @@ class RoomSummary {
 /// "पढ़ाई छोड़ी" नियम (निदेशक + Claude का तरीका): ऐप से बाहर ≤2 मिनट = 🟢, 2–5 मिनट = 🟡 (उस समय के
 /// सिक्के नहीं — बाहर रहते पढ़ाई गिनती ही नहीं), 5 मिनट से ज़्यादा या टाइमर रोका = 🔴।
 /// कौन-सा ऐप खोला — न पहचाना जाता है, न पूछा (कोई अतिरिक्त permission नहीं)।
-class RoomSession extends ChangeNotifier with WidgetsBindingObserver {
+class RoomSession extends ChangeNotifier with SafeNotifier, WidgetsBindingObserver {
   RoomSession(this._store, this._clock, this._tracker);
   final Store _store;
   final Clock _clock;

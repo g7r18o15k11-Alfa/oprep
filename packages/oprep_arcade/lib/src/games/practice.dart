@@ -56,7 +56,12 @@ class PracticeRequest {
     this.countdown = true,
     this.resumeKey,
     this.resumeStore,
+    this.marking = const McqMarking(1),
   }) : titleEn = titleEn ?? titleHi;
+
+  /// निदेशक (25 दिसं 2026): "जिस आयोग में जितना नंबर, उतना ही" — एक सही उत्तर के अंक और ग़लत पर कटौती (परीक्षा तय न हो तो 1 और 0);
+  /// रफ़्तार/लड़ी के अंक MCQ में नहीं।
+  final McqMarking marking;
 
   /// फ़ोन-जाँच 3 (निदेशक, 20 दिसं), खंड B: अधूरा MCQ — इस अनुरोध की पहचान (अनुरोध-id + परीक्षा) और host का भंडार।
   /// दोनों हों तो हर उत्तर के बाद प्रगति रिकॉर्ड, अगली बार सेटअप खुलते ही "आप प्रश्न 5 तक कर चुके हैं…" पॉपअप; null = नहीं।
@@ -390,6 +395,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       questionLang: _lang,
       // फ़ोन-जाँच 3, खंड B: नतीजा-बॉक्स, पिछला/अगला, प्रश्न के नीचे हिं|EN; अधूरा MCQ का रिकॉर्ड
       mcqTools: true,
+      marking: widget.request.marking,
       resumeFrom: seed,
       onAnswers: store == null || key == null ? null : onAnswers,
     );
@@ -689,6 +695,21 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                 onChanged: _bilingual ? (v) => setState(() => _lang = v) : null,
               ),
             ],
+          ),
+          const SizedBox(height: 7),
+          // आयोग का नियम, शुरू में ही: "हर सही +2 · हर ग़लत −0.2 · छोड़ने पर 0"
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(key: const ValueKey('pr_marking'), mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.gavel_rounded, size: 16, color: AC.gold),
+              const SizedBox(width: 6),
+              Text(s.f('mk.right', {'r': McqMarking.fmt(r.marking.right)}), style: body.copyWith(fontSize: 13.5, color: AC.green, fontWeight: FontWeight.w800)),
+              Text('  ·  ', style: body.copyWith(fontSize: 13.5)),
+              Text(r.marking.wrong > 0 ? s.f('mk.wrong', {'w': r.marking.wrongText}) : s.t('mk.wrong0'),
+                  style: body.copyWith(fontSize: 13.5, color: r.marking.wrong > 0 ? AC.red : AC.muted, fontWeight: FontWeight.w800)),
+              if (r.marking.wrong > 0) Text('  ·  ${s.t('mk.skip')}', style: body.copyWith(fontSize: 13.5, color: AC.muted, fontWeight: FontWeight.w700)),
+            ]),
           ),
           if (r.countNote != null && !_fixed) ...[
             const SizedBox(height: 8),

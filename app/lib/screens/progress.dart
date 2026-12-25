@@ -190,7 +190,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     if (!ProgressTab.tipsEnabled) return null;
     final exam = st.exam;
     final tasks = buildTodayTasks(context, st, exam, st.mission(exam), st.examAvailable(exam));
-    return tasks.where((t) => const {'pet', 'missed', 'fix'}.contains(t.id) && !t.done && t.enabled).firstOrNull;
+    return tasks.where((t) => const {'pet', 'missed'}.contains(t.id) && !t.done && t.enabled).firstOrNull;
   }
 
   Widget _tipStrip(AppState st, TodayTask tip) => KeyedSubtree(
@@ -355,7 +355,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     return Semantics(label: s.t('plb_t_progress'), container: true, child: ShotFrame(title: '${s.t('plb_t_progress')} · ${st.examName(st.exam)}', fileTag: 'progress', child: fx));
   }
 
-  bool _isOpen(String id) => _open[id] ?? (id == 'today' || ProgressTab.debugOpenAll);
+  bool _isOpen(String id) => _open[id] ?? (id == 'today' || id == 'weak' || ProgressTab.debugOpenAll);
   void _toggle(String id) => setState(() => _open[id] = !_isOpen(id));
 
   List<Widget> _sections(BuildContext context, AppState st) {
@@ -386,6 +386,20 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         if (tip != null) ...[Expanded(child: _tipStrip(st, tip)), const SizedBox(width: 6)] else const Spacer(),
         ShotShareButton(iconOnly: tip != null),
       ]),
+      // 25 दिसं (निदेशक): ग़लतियाँ और कमज़ोर टॉपिक सबसे ऊपर, शुरू से खुला
+      // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
+      PgSection(
+        id: 'weak',
+        icon: Icons.healing_rounded,
+        title: s.t('pg_h_weak'),
+        color: G.danger2,
+        titleColor: const Color(0xFFFF8A8A),
+        open: _isOpen('weak'),
+        onToggle: () => _toggle('weak'),
+        summary: open > 0 ? '$open' : (weakN > 0 ? '$weakN' : null),
+        summaryColor: G.danger1,
+        child: _weak(context, st, m),
+      ),
       Padding(
         padding: const EdgeInsets.only(top: 3),
         child: HeroCard(
@@ -458,19 +472,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           onToggle: () => _toggle('pet'),
           child: _pet(context, st),
         ),
-      // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
-      PgSection(
-        id: 'weak',
-        icon: Icons.healing_rounded,
-        title: s.t('pg_h_weak'),
-        color: G.danger2,
-        titleColor: const Color(0xFFFF8A8A),
-        open: _isOpen('weak'),
-        onToggle: () => _toggle('weak'),
-        summary: open > 0 ? '$open' : (weakN > 0 ? '$weakN' : null),
-        summaryColor: G.danger1,
-        child: _weak(context, st, m),
-      ),
     ];
   }
 

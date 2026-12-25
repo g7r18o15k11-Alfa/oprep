@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../master/master_screens.dart';
@@ -7,6 +9,7 @@ import '../core/l10n.dart' show S;
 import '../engine/qfilter.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/en_missing.dart';
 import '../widgets/premium_gate.dart' show TrialStrip;
 import '../widgets/gfx/game.dart';
 import 'about.dart';
@@ -443,12 +446,18 @@ class LangPill extends StatelessWidget {
 /// ऐप-भाषा का सुनहरा तिरछा ड्रॉपडाउन chip — "भाषा: हिंदी ▾" / "Language: English ▾"; दबाने पर छोटा मेनू
 /// (हिंदी / English)। सेटिंग जैसा ही सहेजता है। हेडर (आज) और हर टैब का हेडर इसे इस्तेमाल कर सकते हैं।
 class LangDropChip extends StatelessWidget {
-  const LangDropChip({super.key, this.compact = false});
+  const LangDropChip({super.key, this.compact = false, this.enMissing = false, this.around});
+
+  /// इस पन्ने की English नहीं है: सूची में English धुंधला, चुनने पर साफ़ संदेश (भाषा नहीं बदलती)
+  final bool enMissing;
+
+  /// सूची खुलने से पहले/बाद कुछ करना हो (वन-लाइनर: बोलना रुके और फिर चले)
+  final Future<void> Function(Future<void> Function() open)? around;
 
   /// तंग जगह: केवल "हिं ▾" / "EN ▾"
   final bool compact;
 
-  static Future<void> pick(BuildContext context) async {
+  static Future<void> pick(BuildContext context, {bool enMissing = false}) async {
     final st = AppScope.read(context);
     final box = context.findRenderObject() as RenderBox?;
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
@@ -458,20 +467,21 @@ class LangDropChip extends StatelessWidget {
       final br = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
       pos = RelativeRect.fromRect(Rect.fromPoints(tl, br), Offset.zero & overlay.size);
     }
+    final now = enMissing ? 'hi' : st.lang;
     PopupMenuItem<String> item(String code, String label) => PopupMenuItem<String>(
       key: ValueKey('lang_opt_$code'),
       value: code,
       height: 44,
-      child: Row(
+      child: Opacity(opacity: enMissing && code == 'en' ? EnMissing.dim : 1, child: Row(
         children: [
-          Icon(st.lang == code ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 18, color: G.gold2),
+          Icon(now == code ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 18, color: G.gold2),
           const SizedBox(width: 8),
           Text(
             label,
             style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
           ),
         ],
-      ),
+      )),
     );
     final v = await showMenu<String>(
       context: context,
@@ -480,13 +490,17 @@ class LangDropChip extends StatelessWidget {
       shape: const ChamferShape(cut: 8, side: BorderSide(color: G.gold2, width: 1.2)),
       items: [item('hi', 'हिंदी'), item('en', 'English')],
     );
+    if (v == 'en' && enMissing) {
+      if (context.mounted) toast(context, st.s.t('en_missing'));
+      return;
+    }
     if (v != null && v != st.lang) st.setLang(v);
   }
 
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
-    final hi = st.lang == 'hi';
+    final hi = enMissing || st.lang == 'hi';
     final label = compact ? (hi ? 'हिं' : 'EN') : st.s.t('ga_lang_chip');
     const shape = SlantBorder(slant: 6);
     return Semantics(
@@ -496,7 +510,10 @@ class LangDropChip extends StatelessWidget {
       child: GestureDetector(
         key: const ValueKey('lang_chip'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => pick(context),
+        onTap: () {
+          Future<void> open() => pick(context, enMissing: enMissing);
+          unawaited(around == null ? open() : around!(open));
+        },
         child: SizedBox(
           height: 44,
           child: Center(

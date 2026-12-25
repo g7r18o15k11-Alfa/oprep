@@ -19,7 +19,7 @@ import 'support/test_fonts.dart';
 class _Manual extends FakeSpeaker {
   Completer<SpeakResult>? c;
   @override
-  Future<SpeakResult> speak(String text, String lang, {String? voice}) {
+  Future<SpeakResult> speak(String text, String lang, {String? voice, double speed = 1}) {
     said.add((text, lang));
     if (result != SpeakResult.ok) return Future.value(result);
     return (c = Completer<SpeakResult>()).future;

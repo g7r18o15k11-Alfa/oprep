@@ -1,3 +1,4 @@
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -122,7 +123,7 @@ class LootResult {
 
 final _inst = Expando<CoinLootService>();
 
-class CoinLootService extends ChangeNotifier {
+class CoinLootService extends ChangeNotifier with SafeNotifier {
   CoinLootService._(this.cloud);
 
   /// हर CloudService के साथ एक (AppState नहीं बदलना पड़ता)

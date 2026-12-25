@@ -202,7 +202,11 @@ void main() {
     );
     await _fonts();
   });
-  setUp(() => Speaker.instance = speaker = FakeSpeaker());
+  setUp(() {
+    Speaker.instance = speaker = FakeSpeaker();
+    PenLine.instant = true; // कलम की चाल की जाँच: test/ai_controls_test.dart
+  });
+  tearDown(() => PenLine.instant = false);
 
   test('आवाज़ चुनना: सर = पुरुष, मैम = महिला hi-IN (नाम/लिंग के संकेत से), न मिले तो null', () {
     final voices = [
@@ -379,23 +383,32 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('धीरे: संकेत 1 → "अगला" → संकेत 2 → "अगला" → पूरा हल + उत्तर', (t) async {
+  testWidgets('धीरे: संकेत 1 → "अगला स्टेप" → संकेत 2 → कदम 1 → 2 → 3 + उत्तर, एक बार में एक ही', (t) async {
     final r = FakeRelay()..asks.add((200, answer()));
     final (st, _) = await _open(t, relay: r, mode: 'slow');
     await _ask(t, '360 का 15% कितना?');
     expect(r.askBodies.single['mode'], 'slow');
     expect(find.text('15% = 10% + 5%'), findsOneWidget);
     expect(find.text('360 का 10% = 36'), findsNothing);
-    expect(_k('ait_next'), findsOneWidget);
+    expect(find.text('अगला स्टेप'), findsOneWidget);
     expect(_k('ait_checked'), findsNothing);
     await _shot(t, '04_धीरे_संकेत1');
     await t.tap(_k('ait_next'));
     await _pump(t);
     expect(find.text('360 का 10% = 36'), findsOneWidget, reason: 'संकेत 2');
+    expect(find.text(st.s.t('ait_next_line')), findsOneWidget);
+    await t.tap(_k('ait_next'));
+    await _pump(t);
+    expect(find.text('360 का 10% = 36'), findsNWidgets(2), reason: 'कदम 1');
+    expect(find.text('5% = 36 ÷ 2 = 18'), findsNothing, reason: 'कदम 2 अभी नहीं');
+    expect(find.text(st.s.t('ait_next_step_line')), findsOneWidget);
+    await t.tap(_k('ait_next'));
+    await _pump(t);
+    expect(find.text('5% = 36 ÷ 2 = 18'), findsOneWidget);
     expect(_k('ait_answer'), findsNothing);
+    expect(_k('aitg_ok'), findsNothing);
     await t.tap(_k('ait_next'));
     await _pump(t, 12);
-    expect(find.text('5% = 36 ÷ 2 = 18'), findsOneWidget);
     expect(_k('ait_answer'), findsOneWidget);
     expect(_k('ait_next'), findsNothing);
     expect(find.text(st.s.t('aitg_gate_line')), findsOneWidget, reason: 'v1.2: हल के बाद गेट');
@@ -527,38 +540,27 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('402 → रिचार्ज पन्ना (पैक, UPI, ऐप-ID) → ग़लत कोड → सही कोड → लौटकर वही सवाल फिर', (t) async {
+  testWidgets('402 → रिचार्ज पन्ना (तीन पैक, Razorpay) → डाउट जुड़े → लौटकर वही सवाल फिर', (t) async {
     Flavor.debugOverride = Flavor.direct; // रिचार्ज पन्ना केवल direct build में
     addTearDown(() => Flavor.debugOverride = null);
     final r = FakeRelay()
       ..asks.add((402, {'need': 'refill', 'quota': q(0)}))
-      ..asks.add((200, answer(hints: false, free: 0, paid: 49)))
-      ..redeems.add((200, {'ok': false, 'reason': 'bad'}))
-      ..redeems.add((200, {'ok': false, 'reason': 'used'}))
-      ..redeems.add((200, {'ok': true, 'added': 50, 'quota': q(0, 50)}));
+      ..asks.add((200, answer(hints: false, free: 0, paid: 49)));
     final (st, _) = await _open(t, relay: r);
     await _ask(t, '360 का 15%?');
     expect(find.byType(AitRechargeScreen), findsOneWidget);
-    expect(find.text('₹10'), findsOneWidget);
-    expect(find.text('₹100'), findsOneWidget);
+    for (final n in ['₹10', '₹20', '₹100']) {
+      expect(find.text(n), findsOneWidget);
+    }
     expect(find.text(st.s.f('ait_rc_pack', {'n': 300})), findsOneWidget);
-    expect(find.text('8899582096@axl'), findsOneWidget);
-    expect(find.text('ABCD-2345'), findsOneWidget);
-    expect(_k('ait_wa'), findsOneWidget);
+    expect(find.textContaining('8899582096'), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsNothing, reason: 'कोड का खाना नहीं');
     await _shot(t, '10_रिचार्ज');
-    await t.enterText(_k('ait_code'), 'TB-261219-2-XXXX-YYYY');
-    await t.tap(_k('ait_redeem'));
-    await _pump(t);
-    expect(find.text(st.s.t('ait_rc_bad')), findsOneWidget);
-    await t.tap(_k('ait_redeem'));
-    await _pump(t);
-    expect(find.text(st.s.t('ait_rc_used')), findsOneWidget);
-    await _shot(t, '11_रिचार्ज_कोड_ग़लत');
+    // भुगतान का पूरा रास्ता rzp_checkout_test में; यहाँ पन्ना जुड़े डाउट लौटाता है
     r.quota = q(0, 50);
-    await t.tap(_k('ait_redeem'));
+    Navigator.pop(t.element(find.byType(AitRechargeScreen)), 50);
     await _pump(t, 16);
     expect(find.byType(AitRechargeScreen), findsNothing);
-    expect(r.log.where((l) => l.$2.path.endsWith('/redeem')).last.$4, {'code': 'TB-261219-2-XXXX-YYYY'});
     expect(r.askBodies.length, 2, reason: 'रिचार्ज के बाद वही सवाल फिर');
     expect(_k('ait_answer'), findsOneWidget);
     expect(find.text(st.s.f('ait_paid', {'n': 49})), findsOneWidget);
@@ -572,25 +574,6 @@ void main() {
     expect(find.byType(AitRechargeScreen), findsNothing);
     expect(find.text(st.s.t('ait_free_done')), findsWidgets);
     expect(find.textContaining('UPI'), findsNothing);
-    await teardown(t);
-  });
-
-  testWidgets('रिचार्ज: पुराना / दूसरे फ़ोन का कोड — हिंदी कारण', (t) async {
-    Flavor.debugOverride = Flavor.direct; // रिचार्ज पन्ना केवल direct build में
-    addTearDown(() => Flavor.debugOverride = null);
-    final r = FakeRelay()
-      ..asks.add((402, {'need': 'refill', 'quota': q(0)}))
-      ..redeems.add((200, {'ok': false, 'reason': 'expired'}))
-      ..redeems.add((200, {'ok': false, 'reason': 'other_device'}));
-    final (st, _) = await _open(t, relay: r);
-    await _ask(t, '360 का 15%?');
-    await t.enterText(_k('ait_code'), 'TA2612011ABCDEFGH');
-    await t.tap(_k('ait_redeem'));
-    await _pump(t);
-    expect(find.text(st.s.t('ait_rc_expired')), findsOneWidget);
-    await t.tap(_k('ait_redeem'));
-    await _pump(t);
-    expect(find.text(st.s.t('ait_rc_other')), findsOneWidget);
     await teardown(t);
   });
 
@@ -774,7 +757,9 @@ void main() {
             if (kb > 0 && lang == 'hi') await _shot(t, '15_कीबोर्ड_खुला_${w.toInt()}');
             await _ask(t, '360 का 15% कितना?');
             expect(t.takeException(), isNull);
-            expect(vis(_k('ait_input')).bottom, lessThanOrEqualTo(screenH + .5));
+            // हल के दौरान लिखने का खाना नहीं (बोर्ड बड़ा) — उसकी जगह गति/स्तर की पट्टी
+            expect(_k('ait_input'), findsNothing);
+            expect(vis(_k('ait_controls')).bottom, lessThanOrEqualTo(screenH + .5));
             expect(t.getSize(_k('ait_board')).height, greaterThan(kb > 0 ? 90 : 220));
             if (lang == 'hi' && w == 320) await _shot(t, '16_उत्तर_320${kb > 0 ? '_कीबोर्ड' : ''}');
             if (kb == 0) {
@@ -830,34 +815,23 @@ void main() {
       expect(File('assets/fonts/OFL-PatrickHand.txt').existsSync(), isTrue);
     });
 
-    for (final mode in ['lite', 'कम-एनिमेशन']) {
-      testWidgets('$mode: पर्दा नहीं खुलता, पर लिखावट वही हस्तलिपि (सादा Mukta Text नहीं)', (t) async {
-        Widget pen = const PenLine('15% = 36 + 18 = 54 उत्तर', color: Colors.white);
-        pen = mode == 'lite' ? GfxScope(liteMode: true, child: pen) : MediaQuery(data: const MediaQueryData(disableAnimations: true), child: pen);
+    // 25 दिसं: lite और फ़ोन की "कम एनिमेशन"/बैटरी-सेवर में भी कलम चलती है (पहले सादा पाठ एक साथ आ जाता था)
+    for (final mode in ['सामान्य', 'lite', 'कम-एनिमेशन']) {
+      testWidgets('$mode: कलम बाएँ से दाएँ लिखती है, पूरा होने पर हट जाती है; लिखावट हस्तलिपि', (t) async {
+        PenLine.instant = false;
+        t.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: mode == 'कम-एनिमेशन');
+        addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        Widget pen = const PenLine('360 का 10% = 36', color: Colors.white);
+        pen = mode == 'lite' ? GfxScope(liteMode: true, child: pen) : MediaQuery(data: MediaQueryData(disableAnimations: mode == 'कम-एनिमेशन'), child: pen);
         await t.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Center(child: pen)));
-        expect(find.byType(ClipRect), findsNothing, reason: 'स्थिर: पर्दा नहीं');
-        final f = fams(t);
-        expect(f.map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
-        expect(f.any((e) => e.$2 == 'Mukta'), isFalse);
-        expect(find.text('15% = 36 + 18 = 54 उत्तर'), findsOneWidget);
+        await t.pump(const Duration(milliseconds: 400));
+        expect(find.byKey(const ValueKey('ait_writing')), findsOneWidget);
+        expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
+        await t.pump(const Duration(seconds: 3));
+        expect(find.byKey(const ValueKey('ait_writing')), findsNothing);
+        expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
       });
     }
-
-    testWidgets('सामान्य: बाएँ से दाएँ खुलता है (ClipRect) और पूरा होने पर भी हस्तलिपि', (t) async {
-      // पिछले tests का "कम एनिमेशन" (AnimationController को लगभग शून्य कर देता है) यहाँ न रहे
-      t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
-      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await t.pumpWidget(const Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(data: MediaQueryData(), child: Center(child: PenLine('360 का 10% = 36', color: Colors.white))),
-      ));
-      await t.pump(const Duration(milliseconds: 200));
-      expect(find.byType(ClipRect), findsOneWidget);
-      expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
-      await t.pump(const Duration(seconds: 2));
-      expect(find.byType(ClipRect), findsNothing);
-      expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
-    });
 
     for (final (w, lang) in [(360.0, 'hi'), (320.0, 'hi'), (360.0, 'en'), (320.0, 'en')]) {
       for (final lite in [false, true]) {

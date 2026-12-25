@@ -98,7 +98,8 @@ Future<void> _open(WidgetTester t, String id) async {
   await settle(t);
 }
 
-const _sections = ['today', 'study', 'subjects', 'mock', 'pet', 'weak'];
+/// पन्ने के क्रम में: कमज़ोर टॉपिक सबसे ऊपर (निदेशक, 25 दिसं)
+const _sections = ['weak', 'today', 'study', 'subjects', 'mock', 'pet'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -119,15 +120,16 @@ void main() {
         final badge = t.widget<PlayerBadge>(_k('pg_badge'));
         expect(badge.size, PlayerBadgeSize.large);
         // खंड: today खुला, बाक़ी बंद
+        expect(_k('pg_body_weak'), findsOneWidget);
         expect(_k('pg_body_today'), findsOneWidget);
-        for (final id in _sections.skip(1)) {
-          expect(_k('pg_body_$id'), findsNothing, reason: '$id बंद');
+        for (final id in _sections.skip(2)) {
+          expect(_k('pg_body_$id'), findsNothing, reason: id);
         }
         // बंद पट्टियाँ — छूने से खुलती हैं
         final sc = t.state<ScrollableState>(find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first);
         sc.position.jumpTo(sc.position.maxScrollExtent);
         await settle(t);
-        for (final id in _sections.skip(1)) {
+        for (final id in _sections.skip(2)) {
           final r = t.getRect(_k('pg_band_$id'));
           expect(r.height, lessThanOrEqualTo(44), reason: id);
           expect(r.left, greaterThanOrEqualTo(0), reason: id);
@@ -147,7 +149,7 @@ void main() {
 
     testWidgets('हर खंड खुलता-बंद होता है; स्टडी टाइम: बड़ा "लक्ष्य 4 घंटे", "किसी स्तंभ को छुएँ" पाठ नहीं; कमज़ोर टॉपिक लाल', (t) async {
       final st = await _shell(t, h: 800);
-      for (final id in _sections.skip(1)) {
+      for (final id in _sections.skip(2)) {
         await _open(t, id);
         expect(_k('pg_body_$id'), findsOneWidget, reason: id);
         expect(t.takeException(), isNull, reason: id);

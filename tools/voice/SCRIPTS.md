@@ -64,7 +64,7 @@
 
 | हिंदी | English |
 |---|---|
-| ये स्टडी नोट्स हैं। टॉपिक को ध्यान से अंत तक पढ़ें, पूरा पढ़ने पर सिक्के मिलते हैं। अक्षर छोटे या बड़े करने के लिए ऊपर ए-माइनस और ए-प्लस दबाएँ। अंत में इसी टॉपिक के वन-लाइनर और दस प्रश्नों का टेस्ट मिलता है। | These are the study notes, written in Hindi. Read the topic carefully to the end; you earn coins when you finish. Press A minus or A plus at the top to change the text size. At the end you get this topic's one-liners and a ten-question test. |
+| ये स्टडी नोट्स हैं। टॉपिक को ध्यान से अंत तक पढ़ें, पूरा पढ़ने पर सिक्के मिलते हैं। अक्षर छोटे या बड़े करने के लिए ऊपर ए-माइनस और ए-प्लस दबाएँ। अंत में इसी टॉपिक के वन-लाइनर और दस प्रश्नों का टेस्ट मिलता है। | These are the study notes. Read the topic carefully to the end; you earn coins when you finish. Press A minus or A plus at the top to change the text size. At the end you get this topic's one-liners and a ten-question test. |
 
 ## `mcq` — MCQ टेस्ट start page / MCQ test start page (all)
 
@@ -88,13 +88,13 @@
 
 | हिंदी | English |
 |---|---|
-| यह कॉइन लूट है, ज्ञान का चैलेंज। चैलेंज बनाएँ, या मित्र का कोड हो तो कोड से जुड़ें। सब समान एंट्री सिक्के पॉट में डालते हैं, सही उत्तर पर उस प्रश्न के सिक्के आपके। ये सिक्के पढ़ाई से मिलते हैं, पैसों से नहीं। | This is Coin Loot, a knowledge challenge. Press Create a challenge, or if a friend gave you a code, Join with a code. Everyone puts the same entry coins into the pot, and a right answer wins that question's coins. These coins come from study, never from money. |
+| यह कॉइन लूट है, ज्ञान का चैलेंज। चैलेंज बनाएँ, या दोस्त का कोड हो तो कोड से जुड़ें। सब समान एंट्री सिक्के पॉट में डालते हैं, सही उत्तर पर उस प्रश्न के सिक्के आपके। ये सिक्के पढ़ाई से मिलते हैं, पैसों से नहीं। | This is Coin Loot, a knowledge challenge. Press Create a challenge, or if a friend gave you a code, Join with a code. Everyone puts the same entry coins into the pot, and a right answer wins that question's coins. These coins come from study, never from money. |
 
 ## `live` — लाइव चैलेंज (दोस्तों के साथ खेलें) / Play with friends (all)
 
 | हिंदी | English |
 |---|---|
-| यहाँ आप मित्र के साथ लाइव मैच खेलते हैं। दोस्त को चैलेंज भेजें दबाएँ, फिर मित्र और विषय चुनें। दोनों को एक ही प्रश्न एक ही पल में दिखता है, हर प्रश्न के लिए बीस सेकंड। सही और जल्दी उत्तर पर अधिक अंक मिलते हैं। | Here you play a live match with a friend. Press Send a challenge to a friend, then choose the friend and the subject. You both see the same question at the same moment, with twenty seconds for each. Right and quick answers score more. |
+| यहाँ आप दोस्त के साथ लाइव मैच खेलते हैं। दोस्त को चैलेंज भेजें दबाएँ, फिर दोस्त और विषय चुनें। दोनों को एक ही प्रश्न एक ही पल में दिखता है, हर प्रश्न के लिए बीस सेकंड। सही और जल्दी उत्तर पर अधिक अंक मिलते हैं। | Here you play a live match with a friend. Press Send a challenge to a friend, then choose the friend and the subject. You both see the same question at the same moment, with twenty seconds for each. Right and quick answers score more. |
 
 ## `qa` — सवाल-जवाब / Questions & answers (all)
 
