@@ -223,12 +223,12 @@ class KitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final edge = danger ? G.red : color;
     final row = Container(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 42),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 8),
         color: Color.alphaBlend(edge.withValues(alpha: .10), const Color(0xFF111628)),
       ),
-      child: Stack(children: [
+      child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 3, color: edge)),
         Padding(
           padding: const EdgeInsets.fromLTRB(9, 5, 8, 5),
@@ -247,9 +247,9 @@ class KitRow extends StatelessWidget {
         ),
       ]),
     );
-    if (onTap == null) return Padding(padding: const EdgeInsets.only(bottom: 6), child: row);
+    if (onTap == null) return Padding(padding: const EdgeInsets.only(bottom: 4), child: row);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Material(
         type: MaterialType.transparency,
         shape: const ChamferShape(cut: 8),

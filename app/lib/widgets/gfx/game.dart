@@ -1,12 +1,13 @@
 // OPrep "गेम-रूप" साझा डिज़ाइन-सिस्टम (19 दिसं 2026, निदेशक का फ़ीडबैक; रिपोर्ट
 // /mnt/project-files/oprep_redesign/रिपोर्ट_01_योजना.md §3)।
 //
-// नियम: कम शब्द · पतले कार्ड/बटन (40–44dp, छूने का क्षेत्र 48dp) · रंग = अर्थ
+// नियम: कम शब्द · पतले कार्ड/बटन (40–44dp, छूने का क्षेत्र 44dp) · रंग = अर्थ
 // (सुनहरा = सिक्के/रैंक/मुख्य बटन, लाल = ग़लती/ख़तरा, बैंगनी-गुलाबी = स्पेशल) ·
 // तिरछे/कटे कोने · गति-बजट: हर स्क्रीन पर लगातार लूप केवल 1–2 चीज़ (सिक्के की चमक +
 // सबसे ज़रूरी बटन); बाकी प्रभाव घटना पर। lite/कम-एनिमेशन में सब स्थिर (GfxScope.still)।
 //
 // हर स्क्रीन यही टुकड़े इस्तेमाल करे — अपना अलग रूप न बनाए।
+import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
@@ -58,6 +59,11 @@ class GameBtn extends StatefulWidget {
     this.trailing,
     this.expand = true,
   });
+
+  /// 25 दिसं (निदेशक: बटनों की ऊँचाई और बीच की दूरी कम): दिखने में ज़्यादा से ज़्यादा 38 + 3 का होंठ, छूने की जगह 44।
+  /// इसलिए लगातार बटनों के बीच अलग से 0–4 dp ही काफ़ी है।
+  static const double maxHeight = 38, touch = 44;
+
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
@@ -121,9 +127,9 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
         edge = w.color ?? const Color(0xFF3A4677);
     }
     final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
-    final lipH = _down ? 1.0 : 3.5;
+    final lipH = _down ? 1.0 : 3.0;
     Widget body = Container(
-      height: w.height,
+      height: math.min(w.height, GameBtn.maxHeight),
       decoration: ShapeDecoration(
         shape: shape,
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
@@ -136,9 +142,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
         children: [
           if (w.icon != null) ...[Icon(w.icon, size: w.fontSize + 3, color: fg), const SizedBox(width: 6)],
           Flexible(
-            child: Text(w.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            child: GoLabel(w.label,
                 style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: w.fontSize, color: fg, height: 1.1,
                     shadows: w.kind == GameBtnKind.gold ? null : const [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
           ),
@@ -176,7 +180,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
                 }
               : null,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: GameBtn.touch),
             child: Center(
               heightFactor: 1,
               child: AnimatedSlide(offset: Offset(0, _down ? .05 : 0), duration: const Duration(milliseconds: 80), child: body),
@@ -201,7 +205,8 @@ class GameStrip extends StatelessWidget {
     this.done = false,
     this.onTap,
     this.height = 46,
-    this.tilt = true,
+    // 25 दिसं: झुकाव से दायाँ किनारा डिब्बों की सीध से अंदर रह जाता था — अब डिफ़ॉल्ट सीधा
+    this.tilt = false,
     this.titleLines = 1,
   });
   final Color color;
@@ -244,7 +249,7 @@ class GameStrip extends StatelessWidget {
         shape: const SlantBorder(slant: 10, both: false),
         gradient: LinearGradient(colors: [G.deep(k, .55), const Color(0xFF121730)], stops: const [0, .55]),
       ),
-      child: Stack(children: [
+      child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: k)),
         if (multi)
           ConstrainedBox(
@@ -303,8 +308,25 @@ class StripGo extends StatelessWidget {
         decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: color),
         child: done
             ? const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06101F))
-            : Text(label ?? '▶', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11.5, color: Color(0xFF06101F), height: 1.2)),
+            : GoLabel(label ?? '', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11.5, color: Color(0xFF06101F), height: 1.2)),
       );
+}
+
+/// "चलो ▶" जैसा पाठ, जिसमें तीर आइकन से बनता है। ▶ अक्षर कई फ़ोन पर नीले डिब्बे वाला इमोजी बन जाता था।
+/// [text] के आगे/पीछे का ▶ हटाकर आइकन लगता है; ख़ाली पाठ = केवल तीर।
+class GoLabel extends StatelessWidget {
+  const GoLabel(this.text, {super.key, required this.style});
+  final String text;
+  final TextStyle style;
+  @override
+  Widget build(BuildContext context) {
+    final t = text.replaceAll('▶', '').trim();
+    final icon = Icon(Icons.play_arrow_rounded, size: (style.fontSize ?? 12) + 3.5, color: style.color);
+    if (t.isEmpty) return icon;
+    final label = Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    if (!text.contains('▶')) return label;
+    return Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: label), icon]);
+  }
 }
 
 /// गोल सुनहरा सिक्का (चमकदार)

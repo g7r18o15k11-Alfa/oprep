@@ -1524,7 +1524,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: ShapeDecoration(shape: ChamferShape(cut: 6), gradient: const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold])),
-            child: Text('${env.s.t('ff.nextQ')} ▶', style: small.copyWith(color: const Color(0xFF1A1205), fontWeight: FontWeight.w900, height: 1.1)),
+            // ▶ आइकन से (अक्षर कई फ़ोन पर इमोजी बन जाता है)
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: Text(env.s.t('ff.nextQ'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: const Color(0xFF1A1205), fontWeight: FontWeight.w900, height: 1.1))),
+                const Icon(Icons.play_arrow_rounded, size: 17, color: Color(0xFF1A1205)),
+              ],
+            ),
           ),
         ),
       ),

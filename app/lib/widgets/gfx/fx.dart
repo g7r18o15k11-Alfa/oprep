@@ -55,7 +55,7 @@ class Aurora extends StatefulWidget {
   final double? phase;
   final Widget? child;
 
-  /// धीमे तैरते रोशनी-कण (लीडरबोर्ड)
+  /// धीमे तैरते रोशनी-कण (रैंक, आज, पढ़ाई, प्रगति)
   final bool particles;
   @override
   State<Aurora> createState() => _AuroraState();
@@ -66,21 +66,37 @@ class _AuroraState extends State<Aurora> with SingleTickerProviderStateMixin {
   final _p = ValueNotifier<double>(.15);
   Ticker? _ticker;
   Duration _last = Duration.zero;
+  double _from = .15;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(Aurora old) {
+    super.didUpdateWidget(old);
+    if (old.phase != widget.phase) _sync();
+  }
+
+  /// चलना/रुकना: एक ही ticker, रुककर वहीं से आगे (SingleTickerProvider दूसरा ticker नहीं बनाने देता)
+  void _sync() {
     final run = widget.phase == null && !GfxScope.still(context);
-    if (run && _ticker == null) {
-      _ticker = createTicker((e) {
+    if (run) {
+      final t = _ticker ??= createTicker((e) {
         // 15 fps काफ़ी — 40 सेकंड का चक्र
         if (e - _last < const Duration(milliseconds: 66)) return;
         _last = e;
-        _p.value = (.15 + e.inMilliseconds / _period.inMilliseconds) % 1;
-      })..start();
-    } else if (!run && _ticker != null) {
-      _ticker!.dispose();
-      _ticker = null;
+        _p.value = (_from + e.inMilliseconds / _period.inMilliseconds) % 1;
+      });
+      if (!t.isActive) {
+        _from = _p.value;
+        _last = Duration.zero;
+        t.start();
+      }
+    } else {
+      _ticker?.stop();
     }
     if (widget.phase != null) _p.value = widget.phase!;
   }
@@ -735,7 +751,8 @@ class _ShimmerSweepState extends State<ShimmerSweep> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     if (!_run) return widget.child;
-    return Stack(children: [
+    // passthrough: बाहर की तय ऊँचाई अंदर तक जाए — वरना पट्टी का पाठ बीच में नहीं, ऊपर चिपकता था (केवल एनिमेशन चालू होने पर)
+    return Stack(fit: StackFit.passthrough, children: [
       widget.child,
       Positioned.fill(
         child: IgnorePointer(

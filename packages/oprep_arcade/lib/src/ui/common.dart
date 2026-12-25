@@ -109,7 +109,7 @@ class GhostButton extends StatelessWidget {
       customBorder: const SlantBorder(slant: 9),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 46),
+        constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: const ShapeDecoration(
           shape: SlantBorder(slant: 9, side: BorderSide(color: Color(0xFF3A4677), width: 1.3)),
@@ -196,14 +196,9 @@ class ArcadeScaffold extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          titleWidget ?? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
+                          titleWidget ?? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: h2)),
                           if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tiny.copyWith(color: AC.muted),
-                            ),
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(subtitle!, maxLines: 1, style: tiny.copyWith(color: AC.muted))),
                         ],
                       ),
                     ),

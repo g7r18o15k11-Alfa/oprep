@@ -232,7 +232,7 @@ class FriendTile extends StatelessWidget {
     ]);
     return Padding(
       key: ValueKey('fr_row_${f.uid}'),
-      padding: const EdgeInsets.only(bottom: 7, right: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: LayoutBuilder(builder: (context, c) {
         // पतली स्क्रीन (320): केवल "साथ पढ़ें"; चैलेंज दोस्त के पत्रक में (वहाँ भी है)
         final narrow = c.maxWidth < 330;
@@ -243,7 +243,7 @@ class FriendTile extends StatelessWidget {
             shape: const SlantBorder(slant: 10, both: false),
             gradient: LinearGradient(colors: [G.deep(edge, isLive ? .50 : .38), const Color(0xE6101428)], stops: const [0, .62]),
           ),
-          child: Stack(children: [
+          child: Stack(fit: StackFit.passthrough, children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: edge)),
             Padding(
               padding: const EdgeInsets.fromLTRB(9, 0, 12, 0),

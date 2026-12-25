@@ -81,7 +81,7 @@ class MbStrip extends StatelessWidget {
         shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .55), width: 1.1)),
         gradient: LinearGradient(colors: [G.deep(k, .42), const Color(0xFF111630)], stops: const [0, .6]),
       ),
-      child: Stack(children: [
+      child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 9, bottom: 0, child: Container(width: 4, color: k)),
         Padding(
           padding: const EdgeInsets.fromLTRB(11, 6, 8, 6),

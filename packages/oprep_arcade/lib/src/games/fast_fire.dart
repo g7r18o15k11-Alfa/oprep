@@ -190,7 +190,7 @@ class _FastFireHomeState extends State<FastFireHome> {
       _ => AC.purple,
     };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Material(
         color: AC.card,
         shape: const ChamferShape(cut: 10),
