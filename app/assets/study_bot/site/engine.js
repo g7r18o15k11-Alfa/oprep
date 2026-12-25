@@ -167,12 +167,13 @@ function build() {
       HI.add(id, tokHi(row[1]));
       if (row[5]) EN.add(id, tokEn(row[5]));
       (FACTS_BY_SUB[row[0]] = FACTS_BY_SUB[row[0]] || []).push([S, r]);
-      if (Array.isArray(row[7]) && row[7].length) PYQ_BY_FACT[S + ':' + r] = row[7].slice();
+      if (Array.isArray(row[7]) && row[7].length) PYQ_BY_FACT[S + ':' + r] = row[7].filter(function (k) { var p = (PYQ[S] || [])[k]; return p && !p[11]; });
       id++;
     }
     var P = PYQ[S] || [];
     for (var i = 0; i < P.length; i++) {
       var q = P[i];
+      if (q[11]) continue;                          // key under review (bank team): never shown to the student
       if (q[1] >= 0 && !Array.isArray(F[q[1]] && F[q[1]][7])) (PYQ_BY_FACT[S + ':' + q[1]] = PYQ_BY_FACT[S + ':' + q[1]] || []).push(i);
       (PYQ_BY_SUB[q[0]] = PYQ_BY_SUB[q[0]] || []).push([S, i]);
     }
@@ -836,6 +837,7 @@ function examTopic(text, myExam) {
     label = tx;
     SUBJ.forEach(function (S) {
       (PYQ[S] || []).forEach(function (q, i) {
+        if (q[11]) return;
         var hay = ' ' + tokHi(q[2] + ' ' + q[9] + ' ' + (q[3] || []).join(' ') + ' ' + (typeof q[4] === 'string' ? q[4] : '')).join(' ') + ' ';
         if (qt.every(function (t) { return hay.indexOf(' ' + t) >= 0; })) pool.push([S, i]);
       });
