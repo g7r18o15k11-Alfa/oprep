@@ -2,7 +2,8 @@
 """बदलती सरकारी दरें (रेपो, SDF, MSF, बैंक दर) नोट, वन-लाइनर और हमारे बनाए प्रश्नों में ताज़ा करता है।
 
 content/fixes/rates_*.json: lines = {old, new} पाठ के टुकड़े; questions = वे प्रश्न जिनका उत्तर ही बदलता है।
-असली परीक्षा के प्रश्न (or = "pyq") कभी नहीं छूता। दोबारा चलाने पर 0 बदलाव।
+असली परीक्षा के प्रश्न (or = "pyq") नहीं छूता; "pyq": true वाली फ़ाइल उनकी केवल व्याख्या और जुड़े तथ्य
+ठीक करती है, प्रश्न, विकल्प और उत्तर नहीं। दोबारा चलाने पर 0 बदलाव।
 """
 import collections, glob, json, os, sys
 
@@ -15,13 +16,15 @@ def rules():
     lines, qs = [], {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'fixes', 'rates_*.json'))):
         d = json.load(open(f, encoding='utf-8'))
-        lines += d['lines']
+        lines += [{**r, 'pyq': d.get('pyq', False)} for r in d['lines']]
         qs.update({i: q for q in d['questions'] for i in (q['id'], q['mb'])})
     used, c = collections.Counter(), collections.Counter()
 
-    def fix(v):
+    def fix(v, pyq=False):
         if isinstance(v, str):
             for n, r in enumerate(lines):
+                if pyq and not r['pyq']:
+                    continue
                 if r['new'] in v:
                     used[n] += 1
                 elif r['old'] in v:
@@ -30,10 +33,12 @@ def rules():
                     c['पंक्ति'] += 1
             return v
         if isinstance(v, list):
-            return [fix(x) for x in v]
-        return {k: fix(x) for k, x in v.items()} if isinstance(v, dict) else v
+            return [fix(x, pyq) for x in v]
+        return {k: fix(x, pyq) for k, x in v.items()} if isinstance(v, dict) else v
 
     def question(q):
+        if q.get('or') == 'pyq':
+            return {**q, **{k: fix(q[k], True) for k in ('x', 'xe', 'f', 'fe') if q.get(k)}}
         r = qs.get(q['id'])
         if not r:
             return fix(q)
@@ -61,7 +66,7 @@ def main():
             new = {**old, **{k: fix(old[k]) for k in ('md', 'md_en') if old.get(k)}}
         else:
             rows = old['questions'] if isinstance(old, dict) else old
-            rows = [q if q.get('or') == 'pyq' else question(q) if 'o' in q else fix(q) for q in rows]
+            rows = [question(q) if 'o' in q else fix(q) for q in rows]
             new = {**old, 'questions': rows} if isinstance(old, dict) else rows
         if new != old:
             c['फ़ाइलें'] += 1
