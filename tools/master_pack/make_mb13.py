@@ -76,6 +76,32 @@ def add_english(full, files):
     return f'{len(done)} प्रश्न, पाठ बदला {len(en) - len(done)}'
 
 
+RUPEE = re.compile(r"(?:`\s*)+(?=\.?\d|_|(?:में|लाख|करोड़|[xyzKP])(?![\wऀ-ॿ'’`]))")
+
+
+def rupee(full, files):
+    """पुस्तकों के पुराने फ़ॉन्ट का "`" = ₹ ("` 1,600", "(` में)"); उद्धरण वाला "`" और चिह्न-बदलो वाले प्रश्न जस के तस"""
+    n = 0
+
+    def walk(v):
+        nonlocal n
+        if isinstance(v, str):
+            new = v if "‘`’" in v else RUPEE.sub('₹', v)
+            n += new != v
+            return new
+        if isinstance(v, list):
+            return [walk(a) for a in v]
+        return {k: walk(a) for k, a in v.items()} if isinstance(v, dict) else v
+
+    for p in files:
+        if p.startswith(('subjects/', 'papers/')) and not p.endswith('index.json.gz'):
+            d, was = rd(f'{full}/{p}'), n
+            d = walk(d)
+            if n != was:
+                put(f'{full}/{p}', gz(d))
+    return n
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     full, tmp = f'{OUT}/full', f'{OUT}/_src'
@@ -146,6 +172,7 @@ def main():
     print('दरें और विज्ञापन:', dict(n))
     print('प्रश्न-फ़ैसले:', master_questions.apply(full, list(cat['files']), rd, lambda p, d: put(f'{full}/{p}', gz(d))))
     print('मिली English:', add_english(full, cat['files']))
+    print('` से ₹:', rupee(full, cat['files']), 'पाठ')
 
     changed = []
     for p, m in cat['files'].items():

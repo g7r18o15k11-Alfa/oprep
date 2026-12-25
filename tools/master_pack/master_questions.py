@@ -3,15 +3,19 @@
 fix = बदले क्षेत्र (विषय और असली पेपर, दोनों की प्रति में), drop = पूरे हटे, paper_only = अभ्यास से हटे, असली पेपर में रहे।
 हटने पर tree, exams और registry की प्रश्न-गिनतियाँ और पेपर की संख्या भी ठीक होती है। make_mb13.py बुलाता है।
 """
-import collections, json, os
+import collections, glob, json, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 
 def apply(full, files, rd, save):
     d = json.load(open(f'{ROOT}/content/fixes/master_questions.json', encoding='utf-8'))
-    fix, drop = d['fix'], set(d['drop'])
-    out = drop | set(d['paper_only'])
+    fix, drop, paper_only = d['fix'], set(d['drop']), set(d['paper_only'])
+    for p in glob.glob(f'{ROOT}/content/fixes/doubt_hold_*.json'):  # कुंजी की जाँच तक रुके
+        hold = json.load(open(p, encoding='utf-8'))['master']
+        drop |= set(hold['hide'])
+        paper_only |= set(hold['paper_only'])
+    out = drop | paper_only
     gone, seen, c = {}, set(), collections.Counter()
 
     def change(q):
@@ -47,7 +51,7 @@ def apply(full, files, rd, save):
     assert set(gone) == out, sorted(out - set(gone))
     c['अभ्यास से हटे'] = len(gone)
     # paper_only वाले सुधार असली पेपर में ही दिखते हैं; जिसका पेपर पैक में नहीं, वह कहीं नहीं
-    assert set(fix) - seen <= set(d['paper_only']), sorted(set(fix) - seen)
+    assert set(fix) - seen <= paper_only, sorted(set(fix) - seen)
     for ex, m in short.items():
         p = f'papers/{ex}/index.json.gz'
         j = rd(f'{full}/{p}')

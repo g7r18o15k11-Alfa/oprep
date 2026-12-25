@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """दोषपूर्ण प्रश्न छिपाता है, मिटाता नहीं।
 
-सूची: content/fixes/hidden_questions.json (प्रश्न-ID)। verdicts_*.json में act = P वाले केवल अभ्यास और बने मॉक से हटते हैं, असली पेपर में रहते हैं। सूची से ID हटाकर दोबारा चलाएँ तो प्रश्न ठीक उसी जगह लौट आता है।
+सूची: content/fixes/hidden_questions.json (प्रश्न-ID)। verdicts_*.json में act = P वाले केवल अभ्यास और बने मॉक से हटते हैं, असली पेपर में रहते हैं। doubt_hold_*.json = कुंजी की जाँच तक रुके प्रश्न। सूची से ID हटाकर दोबारा चलाएँ तो प्रश्न ठीक उसी जगह लौट आता है।
 छिपी पंक्तियाँ और मॉक का पुराना हिसाब: content/fixes/hidden_rows.json.gz
 हर बार पहले सब लौटाता है, फिर सूची वाले हटाता है; इसलिए दोहराना सुरक्षित है। अभ्यास (q/), पेपर (mocks/), मॉक-सूची और
 manifest की गिनती साथ बदलती है। सुधार-स्क्रिप्टों (apply_fixes, apply_english) से पहले --restore, उनके बाद बिना झंडे के।
@@ -14,6 +14,7 @@ from apply_from_books import PACK, ROOT, read, write  # noqa: E402
 from apply_verdicts import paper_only  # noqa: E402
 
 LIST = os.path.join(ROOT, 'content', 'fixes', 'hidden_questions.json')
+HOLD = os.path.join(ROOT, 'content', 'fixes', 'doubt_hold_*.json')  # कुंजी की जाँच तक रुके: {"app": {"hide", "paper_only"}}
 STORE = os.path.join(ROOT, 'content', 'fixes', 'hidden_rows.json.gz')
 META = ('n', 'dropped', 'duration_min', 'complete')
 
@@ -116,9 +117,16 @@ def refresh(old, new):
 def main():
     old = read(STORE) if os.path.exists(STORE) else {'rows': {}, 'mocks': {}}
     back = restore(old)
-    with open(LIST, encoding='utf-8') as f:
-        ids = set() if '--restore' in sys.argv else set(json.load(f))
-    paper = set() if '--restore' in sys.argv else paper_only()
+    ids, paper = set(), set()
+    if '--restore' not in sys.argv:
+        with open(LIST, encoding='utf-8') as f:
+            ids = set(json.load(f))
+        paper = paper_only()
+        for p in glob.glob(HOLD):
+            with open(p, encoding='utf-8') as f:
+                hold = json.load(f)['app']
+            ids |= set(hold['hide'])
+            paper |= set(hold['paper_only'])
     store = hide(ids, paper)
     write(STORE, store)
     refresh({'rows': back}, store)

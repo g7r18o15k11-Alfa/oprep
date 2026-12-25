@@ -131,6 +131,28 @@
   "MQ-134720": {
    "x": "NIC (नेटवर्क इंटरफ़ेस कार्ड) कंप्यूटर को नेटवर्क से जोड़ता है, जिससे कई PC आपस में जुड़ते हैं। इंटरनेट से जोड़ना मॉडेम और राउटर का काम है।",
    "xe": "A NIC (Network Interface Card) connects a computer to a network, which links several PCs together. Connecting to the internet is the job of a modem and router."
+  },
+  "MQ-046298": {
+   "o": [
+    "फ्रांस",
+    "ईरान",
+    "स्पेन",
+    "स्विट्जरलैंड"
+   ],
+   "oe": [
+    "France",
+    "Iran",
+    "Spain",
+    "Switzerland"
+   ]
+  },
+  "MQ-049765": {
+   "o": [
+    "35°C से अधिक तापमान",
+    "छायादार वृक्षों के नीचे रोपण",
+    "150-300 cm के बीच वर्षा",
+    "गर्म और आर्द्र जलवायु"
+   ]
   }
  },
  "drop": [

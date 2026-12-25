@@ -12,6 +12,12 @@ void main() {
     for (final r in jsonDecode(File('../content/fixes/verdicts_2026-12-25.json').readAsStringSync()) as List)
       if (r['act'] == 'P') r['id'] as String
   };
+  // कुंजी की जाँच तक रुके प्रश्न
+  for (final f in Directory('../content/fixes').listSync().whereType<File>().where((f) => f.path.contains('doubt_hold_'))) {
+    final h = (jsonDecode(f.readAsStringSync()) as Map)['app'] as Map;
+    hidden.addAll((h['hide'] as List).cast<String>());
+    paperOnly.addAll((h['paper_only'] as List).cast<String>());
+  }
   final store = gz('../content/fixes/hidden_rows.json.gz') as Map;
   final exams = Directory('assets/content').listSync().whereType<Directory>().where((d) => File('${d.path}/manifest.json.gz').existsSync());
 
