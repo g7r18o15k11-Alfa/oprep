@@ -287,7 +287,7 @@ class Pack:
         if n:
             d['md'] = '\n'.join(L)
         T = self.lines.get(topic)
-        if not T:
+        if not T or d.get('md_en'):  # English लगी हो तो वही मूल है (PDF से मिलाकर सुधरी, 25 दिसं); बदलाव notes_*.json के old_en/new_en से
             return n
         out, miss = [], []
         for a in L:

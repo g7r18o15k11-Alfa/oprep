@@ -10,7 +10,7 @@ content/fixes/*.json:
   essentials_why_en.json: Essential Kit की "क्यों ज़रूरी" पंक्ति का English।
   explain_notes.json, clean_notes.py: व्याख्या से भीतरी टिप्पणी।  split_words.json: बीच से टूटे शब्द (सब पाठ)।
   facts_*.json: {कटी या उलटी तथ्य-पंक्ति: सही पंक्ति या null}
-  notes_*.json: {topic, old, new}  स्टडी नोट की एक पंक्ति
+  notes_*.json: {topic, old, new, old_en?, new_en?}  स्टडी नोट की एक पंक्ति
   oneliner_tail: {id, cut}                वन-लाइनर के अंत में PDF से चिपका फ़ालतू टुकड़ा हटाता है।
 
 हर बदलाव से पहले विकल्प-पाठ मिलाया जाता है; न मिले तो बदलाव नहीं होता और गिनती में आता है।
@@ -260,6 +260,8 @@ def main():
         new = join_all(old)
         for x in note_fix.get(os.path.basename(p)[:-len('.json.gz')], ()):
             new['md'] = new['md'].replace(clean_text.join_split(x['old']), x['new']) if x['new'] not in new['md'] else new['md']
+            if x.get('new_en') and new.get('md_en') and x['new_en'] not in new['md_en']:
+                new['md_en'] = new['md_en'].replace(x['old_en'], x['new_en'])
         if new != old:
             c['नोट्स'] += 1
             if not check:
