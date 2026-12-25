@@ -353,7 +353,7 @@ void main() {
     await t.tap(opt('4'));
     await t.pump(const Duration(milliseconds: 1200));
     expect(find.text('राउंड पूरा!'), findsOneWidget);
-    await t.tap(find.text('आर्केड पर लौटें'));
+    await t.tap(find.text('बाहर जाएँ'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.byIcon(Icons.arrow_back_rounded));

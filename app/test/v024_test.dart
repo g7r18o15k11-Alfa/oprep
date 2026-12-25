@@ -191,8 +191,8 @@ void main() {
             expect(fs.length, lessThanOrEqualTo(5));
             expect({'maths', 'hindi', 'english', 'reasoning'}.contains(j['s']), isFalse, reason: j['id'] as String);
             for (final x in fs) {
-              // 161 तक, या एक ही पूरा वाक्य (बीच वाक्य में "…" पर कटी पंक्ति नहीं)
-              expect(x.length <= 161 || (x.length <= 301 && !RegExp(r'[।?]\s(?!→)').hasMatch(x.replaceAll(RegExp(r'\([^()]*\)'), ''))), isTrue, reason: x);
+              // 161 तक, या एक ही पूरा वाक्य (बीच वाक्य में "…" पर कटी पंक्ति नहीं); सबसे लंबा 323 = सिपाही का भारत-अमेरिका शुल्क, तीन तारीख़ों वाला
+              expect(x.length <= 161 || (x.length <= 330 && !RegExp(r'[।?]\s(?!→)').hasMatch(x.replaceAll(RegExp(r'\([^()]*\)'), ''))), isTrue, reason: x);
               expect(x.endsWith('…'), isFalse, reason: x);
               expect(x.contains('प्रश्न के समय'), isFalse, reason: x);
               expect(RegExp(r'\((वन|मद्य|अग्नि)\s*20\d\d\)').hasMatch(x), isFalse, reason: x);

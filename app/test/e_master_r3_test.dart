@@ -105,6 +105,8 @@ void main() {
       expect(find.text('बल का SI मात्रक क्या है?'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('ol_lang')));
       await settle(t);
+      await t.tap(find.byKey(const ValueKey('lang_opt_en')).last); // अब सूची से चुनना
+      await settle(t);
       expect(st.lang, 'en');
       expect(find.text('What is the SI unit of force?'), findsOneWidget);
       expect(find.byKey(const ValueKey('ol_en_soon')), findsNothing);

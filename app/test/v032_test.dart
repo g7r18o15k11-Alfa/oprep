@@ -542,7 +542,7 @@ void main() {
       await tapKey(t, 'ca_go_2', pumps: 8);
       expect(FinderSel.fromJson(st.studyFinder['sipahi']).kind, 'mcq');
       expect(find.byType(CurrentAffairsScreen), findsOneWidget);
-      expect(DefaultTabController.of(t.element(find.byType(TabBarView))).index, 2);
+      expect(t.widget<TabBarView>(find.byType(TabBarView)).controller!.index, 2);
       // वापस: दूसरा विषय चुनें तो सामान्य picker
       Navigator.of(t.element(find.byType(CurrentAffairsScreen))).pop();
       await pumpN(t, 6);
