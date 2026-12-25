@@ -40,9 +40,9 @@ class StudyTab extends StatelessWidget {
         // चरण A: परीक्षा-चुनाव ☰ वाली पंक्ति में (सिपाही-ऐप: केवल नाम, बदलने लायक़ नहीं)
         exam: Flavor.isConstable
             ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), label: s.t('my_exam'))
-            // समीक्षा 12 🟠5: हेडर में छोटा नाम ("Bihar SI"), ताकि "Bihar Daro…" जैसा न कटे
+            // आज के पन्ने वाला ही छोटा नाम, ताकि एक परीक्षा दो नामों से न दिखे
             : HeaderExamField(
-                name: s.has('f12_exs_$exam') ? s.t('f12_exs_$exam') : st.examName(exam),
+                name: s.has('exam_short_$exam') ? s.t('exam_short_$exam') : st.examName(exam),
                 key: const ValueKey('study_exam_badge'),
                 label: s.t('exam_sheet_title'),
                 onTap: () => pickExam(context)),

@@ -2802,11 +2802,6 @@ const Map<String, String> stringsHi = {
   'cm_ch_s_n_one': '1 दोस्त आपको खेलने बुला रहा है — अभी खोलें।',
   's7_bell_n_one': '1 नई सूचना',
   'f12_alfa_checked': 'ALFA द्वारा जाँचा गया',
-  'f12_exs_sipahi': 'सिपाही',
-  'f12_exs_daroga': 'दरोगा',
-  'f12_exs_ntpc': 'NTPC',
-  'f12_exs_sscgd': 'SSC GD',
-  'f12_exs_agniveer': 'अग्निवीर',
   // AI टीचर बटन/पट्टी (G_ai, 19 दिसं)
   'aib_btn': 'डाउट',
   'aib_tip': 'AI टीचर से डाउट पूछें',

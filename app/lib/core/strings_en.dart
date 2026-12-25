@@ -2784,11 +2784,6 @@ const Map<String, String> stringsEn = {
   'pg_f_newbadges_one': '1 new badge earned!',
   's7_bell_n_one': '1 new notification',
   'f12_alfa_checked': 'Checked by ALFA',
-  'f12_exs_sipahi': 'Constable',
-  'f12_exs_daroga': 'Bihar SI',
-  'f12_exs_ntpc': 'NTPC',
-  'f12_exs_sscgd': 'SSC GD',
-  'f12_exs_agniveer': 'Agniveer',
   // AI Teacher button/strip (G_ai, 19 Dec)
   'aib_btn': 'Doubt',
   'aib_tip': 'Ask the AI Teacher a doubt',
