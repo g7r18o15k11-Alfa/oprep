@@ -268,9 +268,8 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
             Icon(Icons.videocam_rounded, color: Colors.white, size: narrow ? 16 : 20),
             SizedBox(width: narrow ? 3 : 5),
             Flexible(
-              child: Text(s.t('f2_rec_share'),
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
+              child: FitTwoLines(s.t('f2_rec_share'),
+                  center: true,
                   style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: narrow ? 11.5 : 12.5, color: Colors.white, height: 1.05)),
             ),
           ]),

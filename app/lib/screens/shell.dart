@@ -365,7 +365,7 @@ class _NavItem extends StatelessWidget {
         // "सेल्फ़ स्टडी" जैसे नाम 6 टैब में 320 dp पर दो पंक्ति में (कटे नहीं)
         Padding(
           // चुने तिरछे खाने की किनारों से अक्षर न टकराएँ — लंबा नाम उससे पहले दूसरी पंक्ति में
-          padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 5),
+          padding: EdgeInsets.symmetric(horizontal: narrow ? 7 : 5),
           // एक शब्द ("Progress") बीच से न टूटे — ज़रूरत हो तो थोड़ा छोटा; दो शब्द दो पंक्ति में
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -485,6 +485,7 @@ class HeaderExamField extends StatelessWidget {
           // नाम कभी न कटे ("Bihar Da…"): जगह कम हो तो थोड़ा सिकुड़े
           child: FittedBox(
             fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
             child: Text(name, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.gold1, height: 1.1)),
           ),
         ),

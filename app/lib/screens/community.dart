@@ -9,7 +9,7 @@ import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import '../widgets/attract.dart' show LoopBtn;
 import '../widgets/community_ui.dart';
-import '../widgets/gfx/game.dart' show G, SlantBorder;
+import '../widgets/gfx/game.dart' show FitTwoLines, G, SlantBorder;
 import '../widgets/photo_avatar.dart';
 import 'challenges.dart';
 import 'cloud_ui.dart';
@@ -142,9 +142,7 @@ class CommTile extends StatelessWidget {
             Icon(icon, size: 22, color: ink),
             const SizedBox(width: 7),
             Expanded(
-              child: Text(title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+              child: FitTwoLines(title,
                   style: TextStyle(
                       fontFamily: 'Mukta',
                       fontWeight: FontWeight.w800,
