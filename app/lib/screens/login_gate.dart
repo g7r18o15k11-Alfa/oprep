@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../cloud/cloud_service.dart';
+import '../core/pro_access.dart';
+import '../core/trial.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import 'cloud_ui.dart' show UsernameSheet;
@@ -187,13 +189,13 @@ class _LoginView extends StatelessWidget {
       const SizedBox(height: 8),
       Text(s.t('lg_sub'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45)),
       const SizedBox(height: 14),
-      for (final k in const ['lg_p1', 'lg_p2', 'lg_p3'])
+      for (final k in ['lg_p1', 'lg_p2', 'lg_p3', if (ProAccess.enforced && Trial.instance.on) 'tri_lg'])
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Icon(Icons.check_rounded, size: 17, color: C.notes),
             const SizedBox(width: 8),
-            Expanded(child: Text(s.t(k), style: ts(14, c: C.text, h: 1.35))),
+            Expanded(child: Text(s.f(k, {'n': kTrialDays}), style: ts(14, c: C.text, h: 1.35))),
           ]),
         ),
       const SizedBox(height: 12),

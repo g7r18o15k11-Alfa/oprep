@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../core/trial.dart' show AccountClock;
 import 'doc_store.dart';
 
 /// असली Firestore (asia-south1, मुंबई) — DocStore का adapter। Analytics/Crashlytics नहीं जोड़े गए (निजता नीति)।
@@ -153,7 +154,7 @@ String gsiErrorCode(String code, String? description) {
 }
 
 /// Google login → Firebase Auth. google_sign_in 7 (Credential Manager); idToken के लिए web client id।
-class FirebaseAuthPort implements AuthPort {
+class FirebaseAuthPort implements AuthPort, AccountClock {
   FirebaseAuthPort({required this.serverClientId});
 
   /// google-services.json का client_type 3 (web) OAuth client
@@ -192,6 +193,20 @@ class FirebaseAuthPort implements AuthPort {
     } catch (e) {
       // initialize() ही न चल सका (Play-सेवा नहीं/पुरानी) — छात्र को साफ़ कारण दिखे (login_gate)
       throw CloudError('gsi-no-provider', '$e');
+    }
+  }
+
+  /// खाता OPrep में पहली बार कब बना (Firebase का समय; फ़ोन बदलने पर वही)
+  @override
+  DateTime? get accountCreatedAt => _a.currentUser?.metadata.creationTime;
+
+  /// ताज़ा token पर सर्वर की मुहर = अभी का सही समय (फ़ोन की घड़ी चाहे जो हो)
+  @override
+  Future<DateTime?> serverNow() async {
+    try {
+      return (await _a.currentUser?.getIdTokenResult(true))?.issuedAtTime;
+    } catch (_) {
+      return null;
     }
   }
 

@@ -15,6 +15,7 @@ import '../core/payment.dart';
 import '../core/premium.dart';
 import '../core/pro_access.dart';
 import '../core/razorpay_checkout.dart';
+import '../core/trial.dart';
 import '../engine/study_pick.dart';
 import '../screens/home.dart' show whatsappUrl;
 import '../screens/notes.dart' show NotesScreen;
@@ -90,6 +91,42 @@ class ProLockStrip extends StatelessWidget {
       onTap: () => ensurePremium(context, what: what),
     );
   }
+}
+
+/// "24 जनवरी" (आख़िरी मुफ़्त दिन)
+String trialDate(S s) => '${Trial.instance.lastDay.day} ${s.t('mo_${Trial.instance.lastDay.month}')}';
+
+/// पहला महीना: "सब कुछ फ़्री · 24 दिन बाकी" — असली तारीख़ के साथ; आख़िरी 7 दिन नारंगी, आख़िरी 2 दिन लाल; ख़त्म होने के बाद
+/// 3 दिन "प्रगति सुरक्षित है", फिर ग़ायब। स्विच बंद / Play / PRO = कुछ नहीं (शून्य ऊँचाई)। अपने-आप कोई पॉपअप नहीं।
+class TrialStrip extends StatelessWidget {
+  const TrialStrip({super.key, this.padding = EdgeInsets.zero});
+  final EdgeInsets padding;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Trial.instance,
+        builder: (context, _) {
+          final tr = Trial.instance;
+          if (!tr.on || !ProAccess.enforced || ProAccess.paid || tr.daysLeft < -Trial.endedNoticeDays) return const SizedBox.shrink();
+          final s = AppScope.of(context).s;
+          final left = tr.daysLeft, over = left < 0;
+          final color = over ? G.gold2 : (left <= 1 ? G.red : (left <= 7 ? G.orange : G.green));
+          return Padding(
+            padding: padding,
+            child: GameStrip(
+              key: const ValueKey('trial_strip'),
+              color: color,
+              height: 48,
+              tilt: false,
+              titleLines: 2,
+              lead: Icon(over ? Icons.verified_user_rounded : Icons.lock_open_rounded, size: 20, color: Color.lerp(color, Colors.white, .4)),
+              title: over ? s.t('tri_over') : (left == 0 ? s.t('tri_last') : s.f('tri_left', {'n': left})),
+              sub: over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
+              trailing: const StripGo(color: G.gold2, label: 'PRO ▶'),
+              onTap: () => Navigator.push(context, MaterialPageRoute<bool>(builder: (_) => const PremiumScreen())),
+            ),
+          );
+        },
+      );
 }
 
 /// टॉपिक-सूची की पंक्ति पर: बंद हो तो 🔒 PRO
@@ -181,6 +218,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     final canBuy = PaymentProviders.canBuyInApp;
     const upi = UpiCodeProvider();
     final what = widget.what?.call(st.lang);
+    final trial = ProAccess.inTrial && !ProAccess.paid;
     const head = TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w800, color: G.gold1, height: 1.3);
     const body = TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w600, color: G.muted, height: 1.3);
 
@@ -268,19 +306,23 @@ class _PremiumScreenState extends State<PremiumScreen> {
                     gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
                     shadows: [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 14)],
                   ),
-                  child: const Icon(Icons.lock_rounded, size: 30, color: G.onGold),
+                  child: Icon(trial ? Icons.lock_open_rounded : Icons.lock_rounded, size: 30, color: G.onGold),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(what == null ? s.t('prl_hero_any') : s.f('prl_hero_t', {'t': what}),
+                  Text(what == null ? (trial ? s.f('tri_hero', {'d': trialDate(s)}) : s.t('prl_hero_any')) : s.f('prl_hero_t', {'t': what}),
                       key: const ValueKey('prl_what'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Mukta', fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
                   const SizedBox(height: 3),
-                  Text(s.f('prl_hero_s', {'n': kFreeTopicsPerSubject}), maxLines: 2, overflow: TextOverflow.ellipsis, style: body),
+                  Text(trial ? s.t('tri_hero_s') : s.f('prl_hero_s', {'n': kFreeTopicsPerSubject}), maxLines: 2, overflow: TextOverflow.ellipsis, style: body),
+                  if (ProAccess.strict) ...[
+                    const SizedBox(height: 3),
+                    Text(s.t('tri_safe'), key: const ValueKey('tri_safe'), style: body.copyWith(color: G.green)),
+                  ],
                 ]),
               ),
             ]),
@@ -460,10 +502,11 @@ class _PlanCard extends StatelessWidget {
             child: SizedBox(
               height: 52,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                // बड़े अक्षर + 320 चौड़ाई पर "Suggested" बाहर न निकले
+                FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('₹${plan.rupees}', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 21, fontWeight: FontWeight.w700, color: selected ? G.gold1 : G.text, height: 1.05)),
                   if (plan.id == kSuggestedPlan) ...[const SizedBox(width: 6), OpTag(s.t('prl_suggest'), fg: G.gold1, size: 10)],
-                ]),
+                ])),
                 const SizedBox(height: 2),
                 Text(
                   pm == null || plan.months == 1 ? s.t('prl_plan_${plan.id}') : '${s.t('prl_plan_${plan.id}')} · ${s.f('prl_per_month', {'r': pm})}',

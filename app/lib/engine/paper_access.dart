@@ -12,7 +12,7 @@ class PaperAccess {
   static const freePerType = 3;
   /// ट्रायल (सब खुले)? खंड H (20 दिसं): अब Direct APK के प्रो-ताले से जुड़ा — ताले चालू (ProAccess.enforced) तो ट्रायल
   /// नहीं; Play build में ताले नहीं, इसलिए वहाँ पहले जैसा सब खुला। (टेस्ट "switch बंद" वाला रास्ता setter से चला सकें)
-  static bool get trialAllFree => _trialOverride ?? !ProAccess.enforced;
+  static bool get trialAllFree => _trialOverride ?? (!ProAccess.enforced || ProAccess.inTrial);
   static set trialAllFree(bool v) => _trialOverride = v;
   static bool? _trialOverride;
 

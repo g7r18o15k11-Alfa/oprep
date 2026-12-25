@@ -32,6 +32,7 @@ import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
 import 'screens/invite_popups.dart' show FriendInviteBridge;
 import 'core/study_nudge.dart';
+import 'core/trial.dart';
 import 'widgets/attention_popup.dart' show AttentionHost;
 import 'widgets/study_nudge_popup.dart';
 
@@ -95,6 +96,11 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     try {
       await Premium.instance.init(st.store.prefs);
     } catch (_) {}
+    // पहला महीना सब फ़्री (trial.dart; स्विच बंद = बेअसर)
+    Trial.instance.init(st.store.prefs);
+    void syncTrial() => unawaited(Trial.instance.sync(cloud.auth));
+    cloud.addListener(syncTrial);
+    syncTrial();
     // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
     pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
@@ -172,6 +178,8 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) _st?.store.flush();
+    if (state == AppLifecycleState.paused) Trial.instance.touch();
+    if (state == AppLifecycleState.resumed) unawaited(Trial.instance.sync(_st?.cloud.auth));
     if (state == AppLifecycleState.paused) {
       unawaited(_st?.cloud.onPause());
       if (_st case final st?) unawaited(StudyNudge(st).sync());

@@ -3234,4 +3234,15 @@ const Map<String, String> stringsEn = {
   'nud_bt_row': 'Keep the app running',
   'nud_bt_ok': 'All set: the phone will not close OPrep to save battery.',
   'nud_bt_row_s': 'Phone Settings → Battery → Unrestricted',
+  // 25 दिसं 2026: पहला महीना सब फ़्री (trial.dart)
+  'tri_lg': 'Everything is free for the first {n} days. After that some parts are in PRO',
+  'tri_left': 'Everything free · {n} days left',
+  'tri_last': 'Everything free · last day today',
+  'tri_until': 'Until {d} · then PRO',
+  'tri_over': 'Your free month is over',
+  'tri_over_s': 'Your progress is safe',
+  'tri_hero': 'Everything is free right now (until {d})',
+  'tri_hero_s': 'If you buy PRO now, its days count from today',
+  'tri_again': '{t} · again today',
+  'tri_safe': 'Your progress, coins and mistake diary are safe',
 };

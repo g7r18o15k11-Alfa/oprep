@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../content/models.dart';
 import 'premium.dart';
+import 'trial.dart';
 
 /// ⚑ Direct APK में प्रो-ताले चालू? (एक पंक्ति का स्विच — ऊपर देखें)
 const kDirectProLocks = bool.fromEnvironment('OPREP_PRO_LOCKS', defaultValue: true);
@@ -37,10 +38,21 @@ class ProAccess {
   static bool get enforced => debugEnforce ?? (kDirectProLocks && Premium.instance.enabled);
 
   /// छात्र ने सच में प्रो खोला है (मान्य अनलॉक-कोड)। Play build में हमेशा false — Play वाले "प्रो" नहीं, बस बिना ताले।
-  static bool get paid => debugPaid ?? (Premium.instance.enabled && Premium.instance.active());
+  static bool get paid => debugPaid ?? (Premium.instance.enabled && Premium.instance.active(Trial.instance.on ? Trial.instance.now().toLocal() : null));
 
-  /// सब खुला? (ताले बंद, या प्रो)
-  static bool get unlocked => !enforced || paid;
+  /// टेस्ट: महीना चल रहा/ख़त्म (null = असली हिसाब)
+  @visibleForTesting
+  static bool? debugTrial;
+
+  /// पहला मुफ़्त महीना चल रहा है? (trial.dart का स्विच बंद हो तो कभी नहीं)
+  static bool get inTrial => enforced && Trial.instance.on && (debugTrial ?? Trial.instance.active);
+
+  /// सब खुला? (ताले बंद, प्रो, या पहला मुफ़्त महीना)
+  static bool get unlocked => !enforced || paid || inTrial;
+
+  /// महीना ख़त्म और प्रो नहीं: 25 दिसं वाले नए ताले (रोज़ की क्विज़/पेपर की गिनती, बॉस, कमज़ोर टॉपिक, चैलेंज…) केवल यहीं।
+  /// स्विच बंद = हमेशा false, यानी पहले जैसा ऐप।
+  static bool get strict => Trial.instance.on && !unlocked;
 
   /// विषय के पेड़-क्रम में स्थान [rank] (0 से) मुफ़्त है?
   static bool freeRank(int rank) => rank < kFreeTopicsPerSubject;
