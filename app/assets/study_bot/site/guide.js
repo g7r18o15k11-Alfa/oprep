@@ -265,7 +265,7 @@ function pCommand(text) {
     return function () { return pHome(); };
   }
   var mo = t.trim().match(/^(open|show|start|go to|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao)\s+(.+)$/i) || t.trim().match(/^(.+?)\s+(open|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao|khol do|खोल दो)$/i);
-  if (mo) { var body = pStrip(/^(open|show|start|go to|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao)$/i.test(mo[1]) ? mo[2] : mo[1]); if (body && !pIsQuestion(body) && !pNeedWord(text)) return function () { return pFindTopic(body, '', text); }; }
+  if (mo) { var body = pStrip(/^(open|show|start|go to|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao)$/i.test(mo[1]) ? mo[2] : mo[1]); if (body && !pIsQuestion(body) && !pNeedWord(text)) return function () { return pFindTopic(body, '', text, false, true); }; }
   return null;
 }
 var P_SMALL = [
@@ -285,15 +285,36 @@ function pRoute(text) {
   return pFindTopic(text, '', text);
 }
 // which subject / part / topic does the text name?
-function pFindTopic(body, want, orig, noAnswer) {
+// words that sit in many topic names: when they are the only thing a topic's name shares with what was typed, the topic is offered, not opened
+var P_GEN = {}; 'first second third last world war wars general india indian modern ancient medieval history system national new old great basic introduction part'.split(' ').forEach(function (w) { P_GEN[w] = 1; });
+function pOnlyGeneric(body, x) {
+  var name = ' ' + String(x.T.en || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ', ws = String(body).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; });
+  var hit = ws.filter(function (w) { return name.indexOf(' ' + w + ' ') >= 0; }), other = ws.filter(function (w) { return !P_GEN[w] && name.indexOf(' ' + w + ' ') < 0; });
+  return hit.length > 0 && hit.every(function (w) { return P_GEN[w]; }) && other.length > 0;
+}
+// a subject typed by its name ("maths", "open maths", "गणित", "bio"): the subject itself, in every exam, whatever its full name is there ("Elementary Mathematics")
+var P_SUBJ_ALIAS = { maths: 'mathematics', math: 'mathematics', ganit: 'गणित', bio: 'biology', gk: 'general', gs: 'general', itihas: 'इतिहास', bhugol: 'भूगोल', vigyan: 'विज्ञान', angrezi: 'english', 'अंग्रेजी': 'अंग्रेज़ी', 'हिन्दी': 'हिंदी' };
+function pSubjByName(body) {
+  var ws = String(body).toLowerCase().split(/\s+/).filter(Boolean).map(function (w) { return P_SUBJ_ALIAS[w] || w; });
+  if (!ws.length || ws.length > 3) return null;
+  var found = [];
+  Object.keys(PK.subj).forEach(function (id) {
+    var S = PK.subj[id], names = (' ' + S.en + ' ' + S.hi + ' ').toLowerCase().replace(/[&(),/-]+/g, ' ');
+    if (ws.every(function (w) { return names.indexOf(' ' + w + ' ') >= 0; })) found.push(id);
+  });
+  return found.length === 1 ? found[0] : null;
+}
+function pFindTopic(body, want, orig, noAnswer, subjFirst) {
+  var sid = !pIsQuestion(orig || body) && pSubjByName(body); if (sid) return pSubject({ s: sid, want: want });
   // "… of India" is in half the topic names: the country alone must not choose the topic
   var sb = body.split(/\s+/).filter(function (w) { return !/^(india|indian|india's|indias|bharat|भारत|भारतीय|भारत के|of|the|in)$/i.test(w); }).join(' ') || body;
   return pcall('search', PK.exam, sb, ST.lang).then(function (r) {
     var tp = (r.topics || []).filter(function (o) { return o.nameScore >= 0.2 || o.hits >= 5; }), top = tp[0];   // a topic that only mentions a word once or twice is not a suggestion
+    if (r.subject && (subjFirst || (r.q.length === 1 && r.subject.score >= 0.95))) return pSubject({ s: r.subject.s, want: want });   // "open maths": the subject, not a topic that has the word in its name
     if (r.subject && r.q.length <= 2 && (!top || top.nameScore <= r.subject.score + 0.05)) return pSubject({ s: r.subject.s, want: want });
     if (r.chapter && (!top || top.nameScore < r.chapter.score)) return pChapter({ s: r.chapter.s, c: r.chapter.c, want: want });
     // one clear topic: the only one, a strong name match, or the only one whose NAME matches at all (the others only mention the words)
-    var autoOk = !pIsQuestion(orig || body) || (top && top.nameScore >= 0.6);   // a question opens a topic by itself only when the topic's NAME is what was asked
+    var autoOk = (!pIsQuestion(orig || body) || (top && top.nameScore >= 0.6)) && !(top && PK.top[top.t] && pOnlyGeneric(sb, PK.top[top.t]));   // a question opens a topic by itself only when the topic's NAME is what was asked
     if (top && autoOk && ((tp.length === 1 && top.nameScore >= 0.2) || (top.nameScore >= 0.95 && tp.length > 1 && tp[1].nameScore < top.nameScore) || (top.nameScore >= 0.6 && tp.length > 1 && tp[1].nameScore < top.nameScore - 0.1) || (top.nameScore >= 0.2 && tp.slice(1).every(function (o) { return o.nameScore < 0.1; })))) return pTopic({ t: top.t, want: want, term: top.nameScore < 0.2 ? body : '' });
     if (tp.length) {
       var items = tp.map(function (o) { var x = PK.top[o.t]; return { label: tn(x) + ' · ' + shortName(nm(x.S)) + (pLocked(x) ? ' 🔒' : ''), act: 'pT', arg: { t: o.t, want: want || '', term: o.nameScore < 0.2 ? body : '' } }; });
@@ -312,7 +333,7 @@ function pNotFound(text) {
 var P_ROMAN_HI = /(^|[^a-z])(ka|ki|ke|ko|mein|hai|hain|tha|thi|kya|kaun|kab|kahan|kaha|kis|kisne|kise|kisko|kitne|kitni|kitna|kaise|kyon|kyu|kyun|hua|hui|hue|aur|nahi|nahin|wala|wale|wali|batao|bataiye|kisliye|konsa|kaunsa)(?![a-z])/i;
 // A typed question. The index searched is the language the student TYPED in (Devanagari, roman Hindi or English);
 // the answer is always shown in the language they CHOSE, and only when that row has clean text in it.
-var P_OFFICE = /(president|prime minister|chief minister|governor|chief justice|speaker|chairman|chairperson|chief of|cji|\bcm\b|\bpm\b|minister|commissioner|secretary general|director general|captain|राष्ट्रपति|प्रधानमंत्री|प्रधान मंत्री|मुख्यमंत्री|मुख्य मंत्री|राज्यपाल|न्यायाधीश|अध्यक्ष|सभापति|मंत्री|आयुक्त|महासचिव|कप्तान|rashtrapati|pradhan ?mantri|mukhya ?mantri|rajyapal|adhyaksh|mantri)/i;
+var P_OFFICE = /(president|army chief|navy chief|air chief|chief of|head of|\bchief\b|\bhead\b|सेना प्रमुख|सेनाध्यक्ष|प्रमुख|गवर्नर|sena pramukh|pramukh|prime minister|chief minister|governor|chief justice|speaker|chairman|chairperson|chief of|cji|\bcm\b|\bpm\b|minister|commissioner|secretary general|director general|captain|राष्ट्रपति|प्रधानमंत्री|प्रधान मंत्री|मुख्यमंत्री|मुख्य मंत्री|राज्यपाल|न्यायाधीश|अध्यक्ष|सभापति|मंत्री|आयुक्त|महासचिव|कप्तान|rashtrapati|pradhan ?mantri|mukhya ?mantri|rajyapal|adhyaksh|mantri)/i;
 var P_NOW = /(\bwho is\b|\bwho's\b|\bwho are\b|कौन है|कौन हैं|kaun hai|\bcurrent(ly)?\b|\bpresent(ly)?\b|\bat present\b|\bnow\b|\btoday\b|वर्तमान|मौजूदा|अभी|आजकल|vartaman|abhi)/i;
 var P_PAST = /(\bfirst\b|\bwas\b|\bwere\b|प्रथम|पहले|पहला|पहली|(^|\s)(थे|था|थी)(?=\s|$|[?।])|pratham|pehle|pahle|(kaun|kon)\s+(the|tha|thi)\b)/i;
 // "who is the Chief Minister of Bihar": the holder of an office changes, and old papers carry old names. Without a dated list of holders the bot does not answer.

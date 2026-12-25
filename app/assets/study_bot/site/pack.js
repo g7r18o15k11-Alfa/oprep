@@ -121,6 +121,9 @@ var LBL = [['सहायक उत्पाद अवर निरीक्ष�
   ['मद्य निषेध', 'Excise'], ['(प्रथम पाली)', '(Shift 1)'], ['(द्वितीय पाली)', '(Shift 2)'], ['(प्रा.) परीक्षा', 'Prelims'], ['प्रारंभिक परीक्षा', 'Prelims'], ['मुख्य परीक्षा', 'Mains'],
   ['स्नातक-पूर्व (UG)', 'Undergraduate'], ['स्नातक', 'Graduate'], ['कांस्टेबल', 'Constable'], ['सिपाही', 'Constable'], ['दरोगा', 'SI'], ['दारोगा', 'SI'], ['परीक्षा', 'Exam'], ['प्रश्न', 'question'], ['पाली', 'Shift']];
 function labelEn(l) { var o = String(l); LBL.forEach(function (p) { o = o.split(p[0]).join(p[1]); }); return hasDev(o) ? null : o; }
+var APPT_L = ['नियुक्त|appoint', 'nominat|मनोनीत|नामित', 'त्यागपत्र|इस्तीफ|resign', 'शपथ|oath', 'महाभियोग|impeach', 'वेतन|salary|salaries', 'निर्वाच|चुनाव|elect'].map(function (x) { return new RegExp('(' + x + ')', 'i'); });
+// a line about what an office-holder DOES (appoints, resigns to, is elected by) does not answer "who is …" unless that act was asked
+function actOk(text, line) { for (var i = 0; i < APPT_L.length; i++) if (APPT_L[i].test(line) && !APPT_L[i].test(text)) return false; return true; }
 var STALE = /(वर्तमान|मौजूदा|\bcurrent(ly)?\b|\bpresent(ly)?\b|\bat present\b|\bincumbent\b)/i;
 function qView(exam, r, lang) {
   if (r.img || !r.o || r.o.length < 2 || typeof r.a !== 'number' || r.a < 0 || r.a >= r.o.length) return null;
@@ -412,6 +415,7 @@ function find(exam, text, lang, out) {
       // a superlative is only true of exactly the thing named: "India's longest river" is not "peninsular India's longest river"
       if (hasSuper && (dn < 1 || density.start > 0)) continue;
       if (!mustHave(q, has) || !superOk(q, dt) || !qualOk(q, dt) || !formOk(text, v2.text) || !singlesOk(text, v2.text)) continue;
+      if (whClass(text) === 'who' && !actOk(text, v2.text)) continue;               // "who is the Chairman" is not answered by a line on whom the Chairman appoints
       r = r2; v = v2; break;
     }
     if (!r) return null;
