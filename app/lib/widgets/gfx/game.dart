@@ -323,9 +323,55 @@ class GoLabel extends StatelessWidget {
     final t = text.replaceAll('▶', '').trim();
     final icon = Icon(Icons.play_arrow_rounded, size: (style.fontSize ?? 12) + 3.5, color: style.color);
     if (t.isEmpty) return icon;
-    final label = Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final label = FittedBox(fit: BoxFit.scaleDown, child: Text(t, maxLines: 1, style: style)); // बड़े अक्षर: छोटा हो, कटे नहीं
     if (!text.contains('▶')) return label;
     return Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: label), icon]);
+  }
+}
+
+/// बटन का नाम: एक पंक्ति में आए तो एक, नहीं तो बीच के पास वाले शब्द से दो पंक्ति;
+/// फिर भी न समाए (320 dp + बड़े अक्षर) तो थोड़ा छोटा — "…" से कभी नहीं कटता।
+class FitTwoLines extends StatelessWidget {
+  const FitTwoLines(this.text, {super.key, required this.style, this.center = false, this.always = false});
+  final String text;
+  final TextStyle style;
+  final bool center;
+
+  /// नाम में दो शब्द हों तो हमेशा दो पंक्ति। IntrinsicHeight के भीतर यही चाहिए (वहाँ LayoutBuilder नहीं चलता)।
+  final bool always;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    double width(String t) {
+      final tp = TextPainter(text: TextSpan(text: t, style: style), textDirection: TextDirection.ltr, textScaler: scaler, maxLines: 1)..layout();
+      final w = tp.width;
+      tp.dispose();
+      return w;
+    }
+
+    Widget fit(double maxWidth) {
+      var shown = text;
+      final words = text.split(' ');
+      if (words.length > 1 && width(text) > maxWidth) {
+        var best = double.infinity;
+        for (var i = 1; i < words.length; i++) {
+          final a = words.take(i).join(' '), b = words.skip(i).join(' ');
+          final w = math.max(width(a), width(b));
+          if (w < best) {
+            best = w;
+            shown = '$a\n$b';
+          }
+        }
+      }
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: center ? Alignment.center : Alignment.centerLeft,
+        child: Text(shown, maxLines: 2, textAlign: center ? TextAlign.center : TextAlign.start, style: style),
+      );
+    }
+
+    return always ? fit(0) : LayoutBuilder(builder: (context, box) => fit(box.maxWidth));
   }
 }
 
@@ -489,8 +535,8 @@ class StepHead extends StatelessWidget {
         child: Row(children: [
           GoldTag(step, size: 10.5),
           const SizedBox(width: 7),
-          Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1))),
-          if (hint != null) ...[
+          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)))),
+          if (hint != null && MediaQuery.sizeOf(context).width >= 350) ...[
             const SizedBox(width: 6),
             Flexible(child: Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.1))),
           ],

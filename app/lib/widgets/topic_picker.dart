@@ -435,7 +435,14 @@ class SlimPickField extends StatelessWidget {
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 50,
-                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: color, height: 1)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 5),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: color, height: 1)),
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
@@ -482,7 +489,7 @@ class MiniPickField extends StatelessWidget {
                   Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: color, height: 1.1)))),
                   DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 16),
                 ]),
-                Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12)),
+                FitTwoLines(value, always: true, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12)),
               ]),
             ),
           ),

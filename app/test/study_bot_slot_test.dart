@@ -1,4 +1,4 @@
-// खंड SB_studybot_slot: OPrep Study Bot 🤖 WebView — खोल के नियम, लोकल सर्वर, असेट-मिलान, साइड पैनल (AI टीचर के बग़ल में),
+// खंड SB_studybot_slot: ALFA Study Bot 🤖 WebView — खोल के नियम, लोकल सर्वर, असेट-मिलान, साइड पैनल (AI टीचर के बग़ल में),
 // पढ़ाई टैब का कार्ड + proof-चित्र।
 // चलाएँ: flutter test test/study_bot_slot_test.dart  (चित्र: --update-goldens → test/goldens/SB_slot/)
 import 'dart:convert';
@@ -215,7 +215,7 @@ void main() {
 
   group('साइड पैनल प्रवेश', () {
     for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-      testWidgets('$lang $w: "OPrep Study Bot 🤖" AI टीचर के बग़ल में आधी पट्टी, छूने पर स्क्रीन (शीर्षक + लोकल URL), back पर बंद', (t) async {
+      testWidgets('$lang $w: "ALFA Study Bot 🤖" AI टीचर के बग़ल में आधी पट्टी, छूने पर स्क्रीन (शीर्षक + लोकल URL), back पर बंद', (t) async {
         _phone(t, w: w);
         AppDrawer.openAll();
         String? opened;
@@ -228,7 +228,7 @@ void main() {
         final f = find.byKey(const ValueKey('dr_studybot'));
         expect(f.hitTestable(), findsOneWidget, reason: 'बिना स्क्रॉल के पहली स्क्रीन पर');
         expect(find.descendant(of: f, matching: find.text(st.s.t('lay_half_bot'))), findsOneWidget);
-        expect(st.s.t('sb_title'), 'OPrep Study Bot 🤖', reason: 'हर भाषा/जगह एक ही नाम');
+        expect(st.s.t('sb_title'), 'ALFA Study Bot 🤖', reason: 'हर भाषा/जगह एक ही नाम');
         // 25 दिसं (निदेशक): AI स्टडी टीचर | ALFA Study Bot एक ही पट्टी में, आधे-आधे
         final ai = t.getRect(find.byKey(const ValueKey('dr_ai_teacher'))), sb = t.getRect(f);
         expect(sb.top, ai.top);
@@ -242,7 +242,7 @@ void main() {
         expect(find.byType(StudyBotScreen), findsOneWidget);
         expect(find.byKey(const ValueKey('sb_web_stub')), findsOneWidget);
         expect(opened, studyBotUrl(port: kStudyBotPort, token: 'debug'));
-        expect(find.descendant(of: find.byKey(const ValueKey('sb_title')), matching: find.text('OPrep Study Bot 🤖')), findsOneWidget);
+        expect(find.descendant(of: find.byKey(const ValueKey('sb_title')), matching: find.text('ALFA Study Bot 🤖')), findsOneWidget);
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/SB_slot/screen_${lang}_${w.toInt()}.png'));
         await t.binding.handlePopRoute();
         await settle(t);
@@ -271,7 +271,7 @@ void main() {
         expect(r.height, inInclusiveRange(40, 46));
         expect(r.left, greaterThanOrEqualTo(0));
         expect(r.right, lessThanOrEqualTo(w));
-        expect(find.descendant(of: f, matching: find.text('OPrep Study Bot 🤖')), findsOneWidget);
+        expect(find.descendant(of: f, matching: find.text('ALFA Study Bot 🤖')), findsOneWidget);
         final exam = t.getRect(find.byKey(const ValueKey('study_exam_badge'))), step1 = t.getRect(find.byKey(const ValueKey('study_step1_box')));
         expect(r.left, greaterThan(exam.right), reason: 'परीक्षा के दाएँ, उसी पंक्ति में');
         expect(r.bottom, lessThanOrEqualTo(step1.top + 1));

@@ -201,7 +201,7 @@ class _LoopSheen extends CustomPainter {
   bool shouldRepaint(_LoopSheen o) => false;
 }
 
-/// पढ़ाई टैब में सबसे ऊपर, परीक्षा-चुनाव की ही पंक्ति में: सुनहरा "OPrep Study Bot 🤖"
+/// पढ़ाई टैब में सबसे ऊपर, परीक्षा-चुनाव की ही पंक्ति में: सुनहरा "ALFA Study Bot 🤖"
 class StudyBotGoldBtn extends StatelessWidget {
   const StudyBotGoldBtn({super.key});
   @override

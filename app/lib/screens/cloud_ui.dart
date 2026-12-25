@@ -462,17 +462,19 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
                   child: Builder(builder: (context) {
                     final pal = [const Color(0xFFF5B700), const Color(0xFFB8C2D0), const Color(0xFFCD7F32)][(r.rank - 1).clamp(0, 2)];
                     final mine = r.uid == c.uid;
+                    // छोटा फ़ोन: # और @ हटाकर वही जगह नाम को (नहीं तो केवल "@…" बचता था)
+                    final tight = MediaQuery.sizeOf(context).width < 350;
                     return Container(
                       height: 34,
-                      padding: const EdgeInsets.fromLTRB(8, 0, 12, 0),
+                      padding: EdgeInsets.fromLTRB(tight ? 6 : 8, 0, tight ? 8 : 12, 0),
                       decoration: ShapeDecoration(
                         shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : pal, width: 1.4)),
                         gradient: LinearGradient(colors: [G.deep(pal, .55), const Color(0xFF121730)]),
                       ),
                       child: Row(children: [
-                        Text('#${r.rank}', style: numStyle(14, color: pal)),
-                        const SizedBox(width: 5),
-                        Expanded(child: Text('@${r.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: mine ? G.gold1 : G.text, h: 1.1))),
+                        Text(tight ? '${r.rank}' : '#${r.rank}', style: numStyle(14, color: pal)),
+                        SizedBox(width: tight ? 4 : 5),
+                        Expanded(child: Text(tight ? r.username : '@${r.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: mine ? G.gold1 : G.text, h: 1.1))),
                       ]),
                     );
                   }),

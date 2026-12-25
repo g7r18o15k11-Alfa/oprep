@@ -3044,8 +3044,8 @@ const Map<String, String> stringsEn = {
   'mm_title': 'NCERT BASED MIND MAPS',
   'mm_dr_s': 'Biology · 8 topics · Hindi + English',
   'mm_dr_s_free': 'First 2 topics free · rest 🔒',
-  // Section SB: OPrep Study Bot 🤖 (chat trial, WebView) — same name everywhere
-  'sb_title': 'OPrep Study Bot 🤖',
+  // Section SB: ALFA Study Bot 🤖 (chat trial, WebView) — same name everywhere
+  'sb_title': 'ALFA Study Bot 🤖',
   'sb_dr_s': 'Only from the ALFA bank · no internet',
   'sb_go': 'Ask',
   'sb_fail': 'Study Bot could not open. Close this screen and open it again.',
