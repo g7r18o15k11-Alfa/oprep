@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 288, 'daroga': 133, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
+    const least = {'sipahi': 288, 'daroga': 374, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -51,7 +51,7 @@ void main() {
         n++;
         String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
         expect(shape(en), shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', '')), reason: f.path);
-        expect(RegExp('[\u0904-\u0963]').hasMatch(en), isFalse, reason: f.path);
+        if (!'${d['topic']}'.startsWith('hindi-')) expect(RegExp('[\u0904-\u0963]').hasMatch(en), isFalse, reason: f.path); // हिंदी विषय: उदाहरण के शब्द
         expect(en, isNot(contains('in the full list')), reason: f.path);
       }
     }

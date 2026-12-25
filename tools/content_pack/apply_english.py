@@ -128,7 +128,7 @@ class Pack:
                         box.setdefault(canon(r['hi']), powers(r['en'].strip()))
         fixes = os.path.join(ROOT, 'content', 'fixes')
         for r in json.load(open(os.path.join(fixes, 'lines_en_2026-12-25.json'), encoding='utf-8')):
-            self.facts[canon(r['hi'])] = self.ol[canon(r['hi'])] = r['en']
+            self.facts[canon(r['hi'])] = self.ol[canon(r['hi'])] = self.any_line[canon(r['hi'])] = r['en']
         self.opts = {r['id'] for r in json.load(open(os.path.join(fixes, 'options_2026-12-25.json'), encoding='utf-8'))}  # apply_fixes लगाता है
         for a, b in ((self.facts, self.ol), (self.ol, self.facts)):
             for k, v in list(b.items()):

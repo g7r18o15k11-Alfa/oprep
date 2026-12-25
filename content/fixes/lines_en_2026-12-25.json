@@ -34,5 +34,33 @@
 {
 "hi": "d/dx (eˣ sin x) = ? → eˣ (sin x + cos x)",
 "en": "d/dx (eˣ sin x) = ? → eˣ (sin x + cos x)"
+},
+{
+"hi": "- रेल बजट 1924 में अलग (एकवर्थ), **2017** में विलय; उसी वर्ष से बजट **1 फरवरी** को; 1999 से सुबह 11 बजे।",
+"en": "- Railway Budget separated in 1924 (Acworth), merged in **2017**; from that year the budget on **1 February**; at 11 a.m. since 1999."
+},
+{
+"hi": "श्रेणी: ऐल्केन · सामान्य सूत्र: CₙH₂ₙ₊₂ · बंध: एकल · प्रकार: संतृप्त",
+"en": "Series: alkane · General formula: CₙH₂ₙ₊₂ · Bond: single · Type: saturated"
+},
+{
+"hi": "श्रेणी: ऐल्कीन · सामान्य सूत्र: CₙH₂ₙ · बंध: द्वि-आबंध · प्रकार: असंतृप्त",
+"en": "Series: alkene · General formula: CₙH₂ₙ · Bond: double bond · Type: unsaturated"
+},
+{
+"hi": "श्रेणी: ऐल्काइन · सामान्य सूत्र: CₙH₂ₙ₋₂ · बंध: त्रि-आबंध · प्रकार: असंतृप्त",
+"en": "Series: alkyne · General formula: CₙH₂ₙ₋₂ · Bond: triple bond · Type: unsaturated"
+},
+{
+"hi": "| ऐल्केन | CₙH₂ₙ₊₂ | एकल | संतृप्त |",
+"en": "| Alkane | CₙH₂ₙ₊₂ | Single | Saturated |"
+},
+{
+"hi": "| ऐल्कीन | CₙH₂ₙ | द्वि-आबंध | असंतृप्त |",
+"en": "| Alkene | CₙH₂ₙ | Double | Unsaturated |"
+},
+{
+"hi": "| ऐल्काइन | CₙH₂ₙ₋₂ | त्रि-आबंध | असंतृप्त |",
+"en": "| Alkyne | CₙH₂ₙ₋₂ | Triple | Unsaturated |"
 }
 ]

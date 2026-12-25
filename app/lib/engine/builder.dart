@@ -271,7 +271,7 @@ class StudyBuilder {
     }
     final subjects = man.subjects.where((s) => s.ol > 0).toList();
     if (subjects.isEmpty) return out;
-    final seen = <String>{};
+    final seen = <String>{}; // पाठ से: वही पंक्ति दो टॉपिकों में हो सकती है
     final weakTopics = progress.weakTopics(exam: exam).map((w) => w.$2).toSet();
     final bySubject = <String, List<OneLiner>>{};
     for (final s in subjects) {
@@ -279,7 +279,7 @@ class StudyBuilder {
     }
     for (final list in bySubject.values) {
       for (final o in list.where((o) => o.topic != null && weakTopics.contains(o.topic)).take(5)) {
-        if (out.length < total && seen.add(o.id)) out.add(OneLinerItem.ol(o));
+        if (out.length < total && seen.add(o.hi)) out.add(OneLinerItem.ol(o));
       }
     }
     final counts = scaleCounts({for (final s in subjects) s.id: (await _counts(exam, lang))[s.id] ?? 1}, max(0, total - out.length));
@@ -289,7 +289,7 @@ class StudyBuilder {
       var k = 0;
       for (final o in list) {
         if (k >= e.value || out.length >= total) break;
-        if (seen.add(o.id)) {
+        if (seen.add(o.hi)) {
           out.add(OneLinerItem.ol(o));
           k++;
         }

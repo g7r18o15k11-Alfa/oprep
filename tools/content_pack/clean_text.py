@@ -16,7 +16,14 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '
 _SPLIT_RE = re.compile('(?<![\u0900-\u097f])(?:' + '|'.join(re.escape(k) for k in sorted(_SPLIT, key=len, reverse=True)) + ')(?!कि)')
 
 
+_HC = [('ₙ ₙ₊ C H₂₂', 'CₙH₂ₙ₊₂'), ('ₙ ₙ₋ C H₂₂', 'CₙH₂ₙ₋₂'), ('ₙ ₙ C H₂', 'CₙH₂ₙ')]
+
+
 def join_split(s):
+    if 'ₙ' in s:  # हाइड्रोकार्बन का बिखरा सामान्य सूत्र
+        for a, b in _HC:
+            s = s.replace(a, b)
+    s = re.sub(r'(?<=[A-Za-z)₀-₉ₙ₊₋]) (?=[₀-₉ₙ₊₋])', '', s)  # "C ₙ H₂ ₙ" → "CₙH₂ₙ"
     return re.sub('(?<![\u0900-\u097f])एं (?=[क-ह])', 'एं', _SPLIT_RE.sub(lambda m: _SPLIT[m[0]], s))
 
 

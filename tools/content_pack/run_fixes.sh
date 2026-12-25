@@ -9,6 +9,7 @@ T=tools/content_pack
 fix() { python3 -I $T/apply_fixes.py || [ $? = 1 ]; }  # 1 = कोई पुराना पाठ नहीं मिला (नीचे सूची छपती है)
 python3 -I $T/hide_questions.py --restore | head -1
 python3 -I $T/add_study_notes.py "$NOTES/2026-12-24" "$NOTES/2026-12-25_सुधार" "$OL_EN_DIR/study_notes_en"
+python3 -I $T/add_new_topics.py
 python3 -I $T/pack_sipahi_notes.py
 fix
 python3 -I $T/fix_oneliners.py

@@ -3951,5 +3951,11 @@
 "i": 3,
 "old": "1.9 : 11",
 "new": "9 : 11"
+},
+{
+"id": "daroga-q-000872",
+"field": "qe",
+"old": "The process of joining wires is called–",
+"new": "The process of joining strings is called–"
 }
 ]
