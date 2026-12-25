@@ -15,6 +15,7 @@ from add_study_notes import write  # noqa: E402
 SRC = 'ALFA स्टडी नोट्स 2026-12-25'
 BOX = os.path.join(ROOT, 'content', 'new_topics')
 TITLES = {'bio-1-30': ('शृंखलाबंधन', 'Catenation and Concatenation')}  # पुराना नाम: "जीव-नक्षत्र?"
+EN_LINE = {'ca-1-48': ('\nThe organization conducted **public hearings**', '\n- The Mazdoor Kisan Shakti Sangathan (MKSS) conducted **public hearings**')}
 DEV = re.compile('[ऀ-ॿ]')
 
 
@@ -33,6 +34,8 @@ def bring(src, ols):
             n = json.load(f)
         if n['topic'] != i or n['source'] != SRC or not n.get('md_en') or DEV.search(n['title_en'] + ('' if i.startswith('hindi-') else n['md_en'])):  # हिंदी विषय: उदाहरण के शब्द हिंदी में ही
             raise SystemExit(f'{i}: नोट का ढाँचा या English अधूरी')
+        if i in EN_LINE:
+            n['md_en'] = n['md_en'].replace(*EN_LINE[i])
         box['notes'][i] = n
     for name in ols:
         with open(os.path.join(src, name), encoding='utf-8') as f:
@@ -59,7 +62,8 @@ def put(exam, box):
              'md': re.sub(r'\A# .*', lambda _: f"# {t['hi']}", d['md']), 'md_en': re.sub(r'\A# .*', lambda _: f"# {t['en']}", d['md_en'])}
         n += write(p, d)
         t['notes'] = True
-    mine = [r for rows in box['ol'].values() for r in rows]
+    # हिंदी विषय के वन-लाइनर English मोड में भी हिंदी (व्याकरण का अनुवाद अर्थहीन)
+    mine = [{k: v for k, v in r.items() if k != 'xe' or r['s'] != 'hindi'} for rows in box['ol'].values() for r in rows]
     for r in mine:
         if (nodes[r['t']][0]['id'], nodes[r['t']][1]['id']) != (r['s'], r['c']):
             raise SystemExit(f"{r['id']}: विषय या अध्याय मेल नहीं")
