@@ -43,7 +43,7 @@ class AppState extends ChangeNotifier {
       : clock = clock ?? Clock(),
         cloud = cloud ?? CloudService(),
         master = master ?? MasterRepo() {
-    feeds = FeedService(store.prefs, this.clock, http: http);
+    feeds = FeedService(store.prefs, this.clock, http: http)..lang = (() => lang);
     coins = CoinLedger(store, this.clock);
     tracker = StudyTracker(store, this.clock, coins);
     progress = Progress(store, this.clock, coins);

@@ -166,6 +166,38 @@ void main() {
       expect(f.jobs!.items.single.id, 'j');
     });
 
+    test('English मोड: `en` खाना हो तो वही, अधूरा/ग़लत लंबाई वाला खाना हिंदी में; `en` न हो तो सब हिंदी', () async {
+      final idx = {'issues': [{'id': 'i', 'ank': 12, 'from': '2026-11-23', 'to': '2026-11-29', 'label': 'अंक 12', 'cards': '/data/c.json', 'practice': 'https://a.usrfiles.com/ugd/p.json'}]};
+      final web = <String, String?>{
+        'https://www.alfaacademy.in/data/ca-cards/index.json': jsonEncode(idx),
+        'https://www.alfaacademy.in/data/c.json': jsonEncode({'id': 'i', 'cards': [{'id': 'c1', 'tag': 'बिहार', 't': 'शीर्षक', 'p': ['एक', 'दो'], 'gk': ['तीन'], 'en': {'t': 'Title', 'p': ['one'], 'gk': ['three']}}]}),
+        'https://a.usrfiles.com/ugd/p.json': jsonEncode({'ol': [['प्र', 'उ']], 'mcq': [['प्र', ['क', 'ख', 'ग', 'घ'], 1, 'व्या']], 'en': {'ol': [['q', 'a']], 'mcq': [['q', ['a', 'b', 'c', 'd'], 1, 'x']]}}),
+        'https://www.alfaacademy.in/data/jobs.json': jsonEncode({'items': [{'id': 'j', 'title': 'भर्ती', 'org': 'आयोग', 'fee': [{'k': 'सामान्य', 'v': '₹100'}], 'en': {'title': 'Recruitment', 'fee': [{'k': 'General', 'v': '₹100'}]}}]}),
+      };
+      final (f, prefs, clock) = await svc(web);
+      var lang = 'hi';
+      f.lang = () => lang;
+      await f.load();
+      await f.refresh();
+      expect(f.ca!.cards.single.title, 'शीर्षक');
+      expect(f.jobs!.english, false);
+      lang = 'en';
+      final c = f.ca!.cards.single;
+      expect([c.title, c.points.length, c.points.first, c.gk.single, c.tag], ['Title', 2, 'एक', 'three', 'बिहार']);
+      expect(f.ca!.practice!.mcq.single.q, 'q');
+      expect(f.ca!.english, true);
+      final j = f.jobs!.items.single;
+      expect([j.title, j.org, j.fee.single.k], ['Recruitment', 'आयोग', 'General']);
+      final f2 = FeedService(prefs, clock, http: (_) async => null)..lang = () => 'en';
+      await f2.load(); // cache से भी English
+      expect(f2.jobs!.items.single.title, 'Recruitment');
+      final (g, _, _) = await svc({});
+      g.lang = () => 'en';
+      await g.load(); // APK की पुरानी प्रति में `en` नहीं
+      expect(g.ca!.english, false);
+      expect(g.jobs!.items, isNotEmpty);
+    });
+
     test('only alfaacademy.in and usrfiles practice URLs are allowed', () {
       expect(FeedService.allowedUrl(Uri.parse('https://www.alfaacademy.in/data/jobs.json')), true);
       expect(FeedService.allowedUrl(Uri.parse('https://63a7.usrfiles.com/ugd/x.json')), true);

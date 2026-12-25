@@ -59,7 +59,7 @@ class _JobsScreenState extends State<JobsScreen> {
                     if (f?.updated != null) Text(s.f('jobs_updated', {'d': fmtD(f!.updated!)}), style: small),
                     if (f != null && !f.live) Tag(s.t('feed_offline'), color: C.yellowText, bg: C.yellowBg, icon: Icons.cloud_off_rounded),
                     if (f != null && f.live) Tag(s.f('feed_live', {'d': f.fetchedAt == null ? '' : fmtD(f.fetchedAt!)}), color: C.greenText, bg: C.greenBg, icon: Icons.cloud_done_rounded),
-                    const HindiOnlyTag(),
+                    if (!(f?.english ?? false)) const HindiOnlyTag(),
                   ],
                 ),
                 const SizedBox(height: 10),

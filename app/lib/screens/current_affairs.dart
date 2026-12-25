@@ -154,7 +154,7 @@ class CaHeader extends StatelessWidget {
                     ]),
                   ]),
                 ),
-                if (st.lang == 'en') ...[const SizedBox(width: 6), const HindiOnlyTag()],
+                if (st.lang == 'en' && !bundle.english) ...[const SizedBox(width: 6), const HindiOnlyTag()],
               ]),
             ),
           ]),

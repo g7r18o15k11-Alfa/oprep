@@ -12,6 +12,33 @@ DateTime? _date(Object? v) {
   return DateTime.tryParse(s);
 }
 
+/// feed में हर चीज़ के अंदर वैकल्पिक `en` (केवल अनुवाद वाले खाने)। उसे हिंदी खानों के ऊपर रखकर वही JSON लौटाता है;
+/// जो खाना `en` में नहीं या जिसकी सूची की लंबाई अलग है, वह हिंदी में ही रहता है। कोई `en` न हो तो null।
+Object? feedInEnglish(Object? json) {
+  if (json is! Map) return null;
+  var found = false;
+  Map merge(Map x) {
+    final en = x['en'];
+    final out = {...x}..remove('en');
+    if (en is! Map) return out;
+    en.forEach((k, v) {
+      final hi = x[k];
+      final ok = hi is List ? v is List && v.length == hi.length : _str(v) != null;
+      if (hi != null && ok) {
+        out[k] = v;
+        found = true;
+      }
+    });
+    return out;
+  }
+
+  final out = merge(json);
+  for (final k in const ['items', 'jobs', 'cards']) {
+    if (out[k] is List) out[k] = [for (final x in out[k] as List) x is Map ? merge(x) : x];
+  }
+  return found ? out : null;
+}
+
 // ------------------------------------------------------------------ करंट अफ़ेयर्स
 class CaIssue {
   CaIssue({required this.id, required this.ank, required this.from, required this.to, required this.label, required this.cards, this.practice});
@@ -104,7 +131,10 @@ CaPractice? parseCaPractice(Object? json) {
 
 /// एक पूरा अंक (index की प्रविष्टि + cards + अभ्यास)
 class CaBundle {
-  CaBundle(this.issue, this.cards, this.practice, {required this.live, this.fetchedAt});
+  CaBundle(this.issue, this.cards, this.practice, {required this.live, this.fetchedAt, this.english = false});
+
+  /// कार्ड English में हैं (feed में `en` था)
+  final bool english;
   final CaIssue issue;
   final List<CaCard> cards;
   final CaPractice? practice;
@@ -161,7 +191,10 @@ class Job {
 }
 
 class JobsFeed {
-  JobsFeed(this.updated, this.items, {required this.live, this.fetchedAt});
+  JobsFeed(this.updated, this.items, {required this.live, this.fetchedAt, this.english = false});
+
+  /// सूचनाएँ English में हैं (feed में `en` था)
+  final bool english;
   final DateTime? updated;
   final List<Job> items;
   final bool live;
@@ -180,7 +213,7 @@ List<JobKV> _kv(Object? v) =>
 }
 
 /// jobs.json ({updated, items:[…]}) — id/title/org बिना सूचना छोड़ी जाती है
-JobsFeed? parseJobs(Object? json, {required bool live, DateTime? fetchedAt}) {
+JobsFeed? parseJobs(Object? json, {required bool live, DateTime? fetchedAt, bool english = false}) {
   final list = json is Map ? (json['items'] ?? json['jobs']) : null;
   if (list is! List) return null;
   final out = <Job>[];
@@ -220,7 +253,7 @@ JobsFeed? parseJobs(Object? json, {required bool live, DateTime? fetchedAt}) {
       note: _str(x['note']),
     ));
   }
-  return JobsFeed(_date(json is Map ? json['updated'] : null), out, live: live, fetchedAt: fetchedAt);
+  return JobsFeed(_date(json is Map ? json['updated'] : null), out, live: live, fetchedAt: fetchedAt, english: english);
 }
 
 enum JobFit { yes, check, no }
