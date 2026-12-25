@@ -40,7 +40,8 @@ class GameCard extends StatelessWidget {
   }
 }
 
-enum GameBtnKind { gold, danger, dark, accent }
+/// light = लाइट थीम वाले पन्ने (भुगतान) का दूसरा बटन; [GameBtn.color] = किनार
+enum GameBtnKind { gold, danger, dark, accent, light }
 
 /// गेम-बटन: तिरछा, gradient, नीचे गहरा "होंठ" (3D), दबाने पर 2dp नीचे।
 /// [loop] = लगातार चमक (स्क्रीन का सबसे ज़रूरी बटन ही) · [pulse] = हल्की धड़कन।
@@ -125,6 +126,11 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
         fg = const Color(0xFFDFE5FF);
         lip = const Color(0xFF0B0F22);
         edge = w.color ?? const Color(0xFF3A4677);
+      case GameBtnKind.light:
+        grad = const [Colors.white, Color(0xFFF4EBD3)];
+        fg = const Color(0xFF14192E);
+        lip = const Color(0xFFBFAF80);
+        edge = w.color ?? const Color(0xFFCDBF95);
     }
     final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
     final lipH = _down ? 1.0 : 3.0;
@@ -144,7 +150,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
           Flexible(
             child: GoLabel(w.label,
                 style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: w.fontSize, color: fg, height: 1.1,
-                    shadows: w.kind == GameBtnKind.gold ? null : const [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+                    shadows: w.kind == GameBtnKind.gold || w.kind == GameBtnKind.light ? null : const [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
           ),
           if (w.trailing != null) ...[const SizedBox(width: 6), w.trailing!],
         ],

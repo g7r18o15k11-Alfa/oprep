@@ -5,7 +5,6 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,8 +28,7 @@ String _code8(String secret, String id, String exp) {
   return out.toString();
 }
 
-/// कोड बनाना (secret वाली जगह की जाँच/परीक्षण के लिए; असली कोड unlocker_app से बनते हैं)
-@visibleForTesting
+/// कोड बनाना ([Premium.proof] और परीक्षण के लिए; असली कोड पे-रिले/unlocker_app से बनते हैं)
 String codeFor(String secret, String id, String exp) {
   final h = _code8(secret, id, exp);
   return '$exp-${h.substring(0, 4)}-${h.substring(4)}';
@@ -92,6 +90,13 @@ class Premium {
   static const _kExp = 'premium_exp';
   SharedPreferences? _prefs;
   String appId = '';
+
+  /// पे-रिले पर "मेरे भुगतान" की चाबी (64 hex): फ़ोन के Android ID से, इसलिए ऐप दोबारा डालने पर वही; ऐप-ID
+  /// (जो रसीद पर छपी है) से निकाली नहीं जा सकती। न दिखाएँ, न log करें।
+  String payKey = '';
+
+  /// चालू PRO का हस्ताक्षर वाला कोड; PRO न हो तो null
+  String? get proof => kUnlockSecret.isEmpty || _exp.isEmpty || !active() ? null : codeFor(kUnlockSecret, appId, _exp);
   String _exp = '';
 
   /// तंत्र चालू? (केवल direct flavor, और secret दिया गया हो)
@@ -115,6 +120,7 @@ class Premium {
       }
     }
     appId = premiumAppId(dv);
+    payKey = crypto.sha256.convert(utf8.encode('oprep-pay|$dv')).toString();
   }
 
   String get appIdShown => appId.length == 8 ? '${appId.substring(0, 4)}-${appId.substring(4)}' : appId;
@@ -140,6 +146,8 @@ class Premium {
     if (r.expired && exp == r.exp) return (ok: false, expired: true);
     // चालू PRO इससे आगे तक का है (रिले वही पुराना कोड दोबारा लौटाए): तारीख़ कभी पीछे न जाए
     if (_exp.compareTo(exp) >= 0) return (ok: true, expired: false);
+    // पुराने भुगतान का कोड दोबारा आए (अटके भुगतान की जाँच) तो आगे बढ़ा हुआ PRO पीछे न जाए
+    if (_exp.isNotEmpty && active(now) && exp.compareTo(_exp) < 0) return (ok: true, expired: false);
     _exp = exp;
     await _prefs?.setString(_kExp, _exp);
     return (ok: true, expired: false);

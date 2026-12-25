@@ -1,9 +1,13 @@
 // एक मानक भुगतान पन्ना (निदेशक, 25 दिसं 2026)। PNG: flutter test --update-goldens → test/goldens/pay/
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/core/ai_teacher_api.dart';
+import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/flavor.dart';
+import 'package:oprep/core/payment.dart';
 import 'package:oprep/core/premium.dart';
 import 'package:oprep/core/pro_access.dart';
 import 'package:oprep/core/trial.dart';
@@ -34,47 +38,57 @@ Future<void> _at(WidgetTester t, SharedPreferences prefs, DateTime at, {bool pai
   await t.runAsync(() => Trial.instance.sync(_Acc(DateTime.utc(2027, 1, 10, 6), at), force: true));
 }
 
-class FakeDesk extends PayDesk {
-  @override
-  bool? online = true;
-  @override
-  bool packsOn = true, testMode = false, busy = false;
-  @override
-  AitQuota? quota = const AitQuota(freeLeft: 3);
-  @override
-  List<PayItem>? items = [];
-  @override
-  List<PayTicket> tickets = [];
-  @override
-  ({String text, bool warn})? notice;
-  final paid = <String>[], sent = <(String, String, String)>[], checked = <String>[];
-  bool ok = true;
-  @override
-  Future<void> refresh() async {}
-  @override
-  Future<bool> pay(String plan) async {
-    paid.add(plan);
-    return ok;
+/// नक़ली पे-रिले (सूची, आगे बढ़ाना सहित) + AI गिनती
+class Relay {
+  bool net = true, extend = true, test = false;
+  List<Map<String, Object?>> items = [];
+  int amountOff = 0;
+  final calls = <(String, Map?, Map<String, String>)>[];
+  final opened = <Map<String, dynamic>>[];
+  final launched = <Uri>[];
+  bool whatsapp = true;
+
+  Future<AitResp> pay(String method, Uri u, Map<String, String> h, String? body, Duration _) async {
+    final j = body == null ? null : jsonDecode(body) as Map;
+    calls.add((u.path, j, h));
+    if (!net) return const AitResp(0, '');
+    AitResp ok(Map m) => AitResp(200, jsonEncode({'ok': true, ...m}));
+    if (u.toString() == kPayUrlFile) return ok({'base': 'https://pay.example.test/pay'});
+    if (u.path.endsWith('/health')) return ok({'configured': true, 'test': test, 'ai_packs': true, 'history': true, 'extend': extend});
+    if (u.path.endsWith('/history')) return ok({'items': items});
+    if (u.path.endsWith('/status')) return ok({'orders': {}});
+    if (u.path.endsWith('/order')) return ok({'order_id': 'order_N1', 'amount': planRupees('${j!['plan']}') * 100 + amountOff, 'key_id': 'rzp_live_X'});
+    if (u.path.endsWith('/verify')) return isDoubtPack('${j!['plan']}') ? ok({'added': 50, 'plan': j['plan']}) : ok({'code': '280209-AAAA-AAAA', 'exp': '280209', 'plan': j['plan']});
+    return const AitResp(404, '{}');
   }
 
-  @override
-  Future<void> check(PayItem item) async => checked.add(item.orderId);
-  @override
-  Future<String?> complain({required String why, required String text, String paymentId = ''}) async {
-    if (online == false) return null;
-    sent.add((why, text, paymentId));
-    return '1042';
+  Future<RzpCheckoutResult> checkout(Map<String, dynamic> o) async {
+    opened.add(o);
+    return RzpCheckoutResult(RzpCheckoutStatus.success, paymentId: 'pay_N1', orderId: 'order_N1', signature: 's');
   }
+
+  PayDesk desk(SharedPreferences prefs, {int free = 3, int paid = 0}) => PayDesk(
+        pay: RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: pay, checkout: checkout, redeem: (_) async => (ok: true, expired: false), viewKey: 'a1' * 32, have: () => null),
+        ait: AitApi(prefs: prefs, appId: 'ABCDEFGH', http: (m, u, h, b, d) async => !net ? const AitResp(0, '') : AitResp(200, jsonEncode(u.toString() == aitBaseUrl ? {'base': 'https://ai.example.test/ait'} : {'ok': true, 'free_left': free, 'paid_left': paid}))),
+        launch: (u) async {
+          launched.add(u);
+          return u.scheme == 'mailto' || whatsapp;
+        },
+      );
 }
 
-final _items = [
-  PayItem(orderId: 'order_TkP9aWx1', at: DateTime.utc(2027, 1, 16, 5, 12), plan: 'd20', rupees: 20, state: PayState.pending, paymentId: 'pay_TkP9d3Lm0Qz7Yb'),
-  PayItem(orderId: 'order_TjM2kRf8', at: DateTime.utc(2027, 1, 14, 13, 47), plan: 'm6', rupees: 250, state: PayState.paid, paymentId: 'pay_TjM2p8Xc5Ns1Hv', exp: '270809'),
-  PayItem(orderId: 'order_TjL7bQe4', at: DateTime.utc(2027, 1, 14, 13, 40), plan: 'm6', rupees: 250, state: PayState.failed),
+final _items = <Map<String, Object?>>[
+  {'order_id': 'order_TkP9aWx1', 'at': '2027-01-16T10:42:00+05:30', 'plan': 'd20', 'amount': 2000, 'state': 'wait', 'payment_id': 'pay_TkP9d3Lm0Qz7Yb'},
+  {'order_id': 'order_TjM2kRf8', 'at': '2027-01-14T19:17:00+05:30', 'plan': 'm6', 'amount': 25000, 'state': 'paid', 'payment_id': 'pay_TjM2p8Xc5Ns1Hv', 'exp': '270809'},
+  {'order_id': 'order_TjL7bQe4', 'at': '2027-01-14T19:10:00+05:30', 'plan': 'm6', 'amount': 25000, 'state': 'open'},
 ];
-final _tickets = [
-  PayTicket(no: '1038', at: DateTime.utc(2027, 1, 12, 6), why: 'idea', state: TicketState.solved, reply: 'धन्यवाद। अगले संस्करण में जोड़ेंगे।'),
-];
+
+Future<void> _wait(WidgetTester t) async {
+  for (var i = 0; i < 8; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await settle(t);
+  }
+}
 
 Finder _k(String k) => find.byKey(ValueKey(k));
 
@@ -109,101 +123,177 @@ void main() {
     await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pay/$name.png'));
   }
 
+  Future<AppState> open(WidgetTester t, Relay r, {String lang = 'hi', DateTime? at, bool paid = false, String exp = '', PayDesk? desk, PayScreen Function(PayDesk)? page}) async {
+    final st = await seeded(t, lang: lang);
+    if (exp.isNotEmpty) await st.store.prefs.setString('premium_exp', exp);
+    await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
+    await _at(t, st.store.prefs, at ?? DateTime.utc(2027, 1, 16, 6), paid: paid);
+    final d = r.desk(st.store.prefs);
+    await t.pumpWidget(app(st, page?.call(d) ?? PayScreen(desk: d)));
+    await _wait(t);
+    return st;
+  }
+
+  Future<void> tap(WidgetTester t, String k) async {
+    final list = find.byType(ListView);
+    if (_k(k).evaluate().isEmpty) {
+      await t.drag(list, const Offset(0, 3000));
+      await settle(t);
+      await t.dragUntilVisible(_k(k), list, const Offset(0, -80));
+    }
+    await t.ensureVisible(_k(k));
+    await settle(t);
+    await t.tap(_k(k));
+    await _wait(t);
+  }
+
+  Finder inBtn(String text) => find.descendant(of: _k('rzp_pay'), matching: find.textContaining(text));
+
   for (final (lang, w, h, scale) in [('hi', 360.0, 800.0, 1.0), ('en', 360.0, 800.0, 1.0), ('hi', 320.0, 640.0, 1.3), ('en', 320.0, 640.0, 1.3)]) {
     final tag = '${lang}_${w.toInt()}';
     testWidgets('तीनों टैब, चुनाव, भुगतान, रसीद, शिकायत $tag', (t) async {
       phone(t, w, h, scale);
-      final st = await seeded(t, lang: lang);
-      await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
-      await _at(t, st.store.prefs, DateTime.utc(2027, 1, 16, 6));
-      final d = FakeDesk()
-        ..items = _items
-        ..tickets = _tickets;
-      await t.pumpWidget(app(st, PayScreen(desk: d)));
-      await shot(t, '1_plan_$tag');
-      // हर कार्ड चुना जा सके और बटन पर वही रकम आए (पुराना दोष: ₹10/₹100 चुने ही नहीं जाते थे)
-      for (final (key, rs) in [('prl_plan_m1', 50), ('prl_plan_m6', 250), ('prl_plan_life', 1000), ('ait_pack_0', 10), ('ait_pack_2', 100), ('ait_pack_1', 20)]) {
-        await t.ensureVisible(_k(key));
-        await t.tap(_k(key));
-        await settle(t);
-        expect(find.descendant(of: _k('rzp_pay'), matching: find.textContaining('₹$rs ')).evaluate().isNotEmpty || find.descendant(of: _k('rzp_pay'), matching: find.textContaining('₹$rs')).evaluate().isNotEmpty, isTrue, reason: key);
+      final r = Relay()..items = _items;
+      await open(t, r, lang: lang);
+      // पहले से कुछ चुना नहीं: बटन रकम नहीं, "प्लान चुनें" कहता है और दबाने पर भुगतान नहीं खुलता
+      expect(inBtn('₹'), findsNothing);
+      await shot(t, '1_none_$tag');
+      await tap(t, 'rzp_pay');
+      expect(r.opened, isEmpty);
+      for (final (key, rs) in [('prl_plan_m1', 50), ('prl_plan_m6', 250), ('prl_plan_life', 1000), ('ait_pack_10', 10), ('ait_pack_100', 100), ('ait_pack_20', 20), ('prl_plan_y1', 400)]) {
+        await tap(t, key);
+        expect(inBtn('₹$rs'), findsOneWidget, reason: key);
         expect(t.getBottomLeft(_k('rzp_pay')).dy, lessThanOrEqualTo(h));
+        if (key == 'ait_pack_20') {
+          await shot(t, '1_pack_$tag');
+          expect(_k('pay_fp_1'), findsOneWidget, reason: 'पैक चुना तो पैक की सुविधाएँ, PRO की नहीं');
+          expect(_k('prl_perk_topics'), findsNothing);
+        }
       }
-      await shot(t, '1_pack_$tag');
-      await t.tap(_k('pay_tab_1'));
+      await shot(t, '1_plan_$tag');
+      await tap(t, 'pay_tab_1');
       await shot(t, '2_payments_$tag');
-      await t.tap(_k('rzp_check_order_TkP9aWx1'));
-      expect(d.checked, ['order_TkP9aWx1']);
-      await t.ensureVisible(_k('pay_receipt_order_TjM2kRf8'));
-      await t.tap(_k('pay_receipt_order_TjM2kRf8'));
+      await tap(t, 'pay_receipt_order_TjM2kRf8');
       await shot(t, '2_receipt_$tag');
-      await t.ensureVisible(_k('pay_rc_close'));
-      await t.tap(_k('pay_rc_close'));
-      await settle(t);
-      await t.ensureVisible(_k('pay_help_order_TjM2kRf8'));
-      await t.tap(_k('pay_help_order_TjM2kRf8'));
-      await settle(t);
+      await tap(t, 'pay_rc_close');
+      await tap(t, 'pay_help_order_TjM2kRf8');
       expect(_k('pay_send'), findsNothing, reason: 'सफल भुगतान: कारण ख़ुद चुने');
-      await t.ensureVisible(_k('pay_why_no_pro'));
-      await t.tap(_k('pay_why_no_pro'));
-      await settle(t);
+      await tap(t, 'pay_why_no_pro');
+      await t.enterText(_k('pay_text'), 'कल से नहीं खुल रहा');
       await t.drag(_k('pay_list_2'), const Offset(0, 900));
       await shot(t, '3_help_$tag');
-      await t.ensureVisible(_k('pay_send'));
-      await t.tap(_k('pay_send'));
-      await settle(t);
-      expect(d.sent, [('no_pro', '', 'pay_TjM2p8Xc5Ns1Hv')]);
-      await t.drag(_k('pay_list_2'), const Offset(0, 900));
-      await settle(t);
+      await tap(t, 'pay_send');
+      final u = r.launched.single, m = u.queryParameters['text']!;
+      expect((u.scheme, u.queryParameters['phone']), ('whatsapp', '919955150786'));
+      final no = RegExp(r'#(\d{4}-\d{3})').firstMatch(m)!.group(1)!;
+      expect(no, startsWith('0116-'));
+      for (final part in ['₹250', 'pay_TjM2p8Xc5Ns1Hv', 'order_TjM2kRf8', Premium.instance.appIdShown, 'कल से नहीं खुल रहा', '2027']) {
+        expect(m, contains(part));
+      }
+      if (lang == 'hi' && w == 360) debugPrint(m);
+      expect(r.calls.where((c) => c.$1.contains('complaint')), isEmpty);
       expect(_k('pay_sent'), findsOneWidget);
+      expect(_k('pay_ticket_$no'), findsOneWidget);
+      await shot(t, '3_sent_$tag');
+      await tap(t, 'pay_again_$no');
+      expect(r.launched.last, u, reason: 'वही संदेश, वही नंबर');
       await t.drag(_k('pay_list_2'), const Offset(0, -1500));
       await shot(t, '3_help_end_$tag');
-      await t.tap(_k('pay_tab_0'));
-      await settle(t);
-      await t.tap(_k('rzp_pay'));
-      await settle(t);
-      expect(d.paid, ['d20']);
+      await tap(t, 'pay_tab_0');
+      await tap(t, 'rzp_pay');
+      expect(r.opened.single['amount'], 40000);
       expect(_k('rzp_success'), findsOneWidget);
+      await shot(t, '1_success_$tag');
       await t.pumpWidget(const SizedBox());
     });
   }
 
-  testWidgets('नेट नहीं; महीना ख़त्म; PRO चालू; ख़ाली सूची', (t) async {
+  testWidgets('WhatsApp नहीं: ईमेल का रास्ता; भुगतान के बिना सुझाव पर भुगतान की पंक्तियाँ नहीं', (t) async {
     phone(t, 360, 800, 1);
-    final st = await seeded(t);
-    await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
-    await _at(t, st.store.prefs, DateTime.utc(2027, 2, 12, 6));
-    final d = FakeDesk()..online = false;
-    await t.pumpWidget(app(st, PayScreen(desk: d, what: (_) => 'बॉस-लड़ाई')));
-    await shot(t, '4_offline_locked_hi_360');
-    await t.tap(_k('pay_tab_1'));
-    await shot(t, '4_empty_hi_360');
-    await t.pumpWidget(const SizedBox());
-    await _at(t, st.store.prefs, DateTime.utc(2027, 1, 16, 6), paid: true);
-    await st.store.prefs.setString('premium_exp', '270809');
-    await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
-    d
-      ..online = true
-      ..items = [_items[1]]
-      ..quota = const AitQuota(freeLeft: 5, paidLeft: 42);
-    await t.pumpWidget(app(st, PayScreen(desk: d, key: const ValueKey('p'))));
-    await shot(t, '4_paid_hi_360');
-    expect(_k('prl_plan_y1'), findsNothing);
+    final r = Relay()..whatsapp = false;
+    await open(t, r, page: (d) => PayScreen(desk: d, tab: 2));
+    await tap(t, 'pay_why_idea');
+    await tap(t, 'pay_send');
+    expect(r.launched, isEmpty, reason: 'सुझाव में लिखना ज़रूरी');
+    await t.enterText(_k('pay_text'), 'डार्क थीम का विकल्प दें & आवाज़ + धीमी');
+    await settle(t);
+    await tap(t, 'pay_send');
+    expect(_k('pay_no_wa'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pay_sent')), findsNothing, reason: 'नहीं गई तो "भेज दी" नहीं');
+    await shot(t, '3_no_whatsapp_hi_360');
+    await tap(t, 'pay_mail');
+    final u = r.launched.last;
+    expect((u.scheme, u.path), ('mailto', 'help@alfaacademy.in'));
+    expect(u.queryParameters['body'], allOf(contains('डार्क थीम का विकल्प दें & आवाज़ + धीमी'), isNot(contains('Payment ID'))));
+    expect(_k('pay_sent'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Play: न दाम, न बटन', (t) async {
+  testWidgets('नेट नहीं; महीना ख़त्म', (t) async {
+    phone(t, 360, 800, 1);
+    final r = Relay()..net = false;
+    await open(t, r, at: DateTime.utc(2027, 2, 12, 6), page: (d) => PayScreen(desk: d, what: (_) => 'बॉस-लड़ाई'));
+    expect(_k('rzp_msg_network'), findsOneWidget);
+    await shot(t, '4_offline_locked_hi_360');
+    await tap(t, 'pay_tab_1');
+    expect(_k('rzp_check'), findsOneWidget, reason: 'सूची ख़ाली हो तब भी जाँच का रास्ता');
+    await shot(t, '4_empty_hi_360');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('PRO चालू: आगे बढ़ाने पर तारीख़ चालू PRO के बाद से; पुरानी रिले या लाइफ़टाइम पर यह बॉक्स नहीं', (t) async {
+    phone(t, 360, 800, 1);
+    await open(t, Relay(), paid: true, exp: '270809');
+    await tap(t, 'prl_plan_y1');
+    expect(find.descendant(of: _k('prl_plan_y1'), matching: find.textContaining('09-08-2028')), findsOneWidget);
+    await shot(t, '4_extend_hi_360');
+    await t.pumpWidget(const SizedBox());
+    await open(t, Relay()..extend = false, paid: true, exp: '270809');
+    expect(_k('pay_box_pro'), findsNothing, reason: 'रिले दिन जोड़ना न जाने तो बेचें नहीं');
+    await t.pumpWidget(const SizedBox());
+    await open(t, Relay(), paid: true, exp: '991231');
+    expect(_k('pay_box_pro'), findsNothing);
+    expect(_k('pay_box_ai'), findsOneWidget);
+    await shot(t, '4_lifetime_hi_360');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('रिले का दाम पन्ने से ज़्यादा: checkout नहीं खुलता', (t) async {
+    phone(t, 360, 800, 1);
+    final r = Relay()..amountOff = 10000;
+    await open(t, r);
+    await tap(t, 'prl_plan_y1');
+    await tap(t, 'rzp_pay');
+    expect(r.opened, isEmpty);
+    expect(_k('rzp_msg_relayDown'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('चाबी हेडर में जाती है, body या ऐप-ID से नहीं', (t) async {
+    phone(t, 360, 800, 1);
+    final r = Relay()..items = _items;
+    await open(t, r);
+    final h = r.calls.firstWhere((c) => c.$1.endsWith('/history'));
+    expect(h.$3['X-Pay-Key'], 'a1' * 32);
+    expect(h.$2, {'app_id': 'ABCDEFGH'});
+    expect(Premium.instance.payKey, matches(RegExp(r'^[0-9a-f]{64}$')));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Play: न दाम, न बटन, न रिले को कॉल', (t) async {
     phone(t, 360, 800, 1);
     final st = await seeded(t);
     await _at(t, st.store.prefs, DateTime.utc(2027, 1, 16, 6));
     Flavor.debugOverride = Flavor.oprep;
-    await t.pumpWidget(app(st, PayScreen(desk: FakeDesk())));
-    await settle(t);
-    for (final k in ['rzp_pay', 'prl_plan_m1', 'ait_pack_0', 'pay_tab_0', 'pay_status']) {
+    final r = Relay();
+    await t.pumpWidget(app(st, PayScreen(desk: r.desk(st.store.prefs))));
+    await _wait(t);
+    for (final k in ['rzp_pay', 'prl_plan_m1', 'ait_pack_10', 'pay_tab_0', 'pay_status', 'pay_send']) {
       expect(_k(k), findsNothing, reason: k);
     }
     expect(find.textContaining('₹'), findsNothing);
     expect(_k('prl_play_info'), findsOneWidget);
+    expect(r.calls, isEmpty);
     await t.pumpWidget(const SizedBox());
   });
 }

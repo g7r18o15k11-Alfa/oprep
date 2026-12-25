@@ -14,7 +14,7 @@ import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import 'pay_screen.dart';
 
-Future<void> showPayReceipt(BuildContext context, PayItem it) => showDialog<void>(context: context, barrierColor: const Color(0xE6000000), builder: (_) => PayReceipt(it));
+Future<void> showPayReceipt(BuildContext context, PayItem it) => showDialog<void>(context: context, barrierColor: const Color(0xB3000000), builder: (_) => PayReceipt(it));
 
 class PayReceipt extends StatefulWidget {
   const PayReceipt(this.item, {super.key});
@@ -97,7 +97,7 @@ class _PayReceiptState extends State<PayReceipt> {
                       if (it.isPack) row(s.t('pay_rc_till'), s.t('ait_rc_days')),
                       row(s.t('pay_rc_at'), payDate(s, it.at)),
                       row('Payment ID', it.paymentId),
-                      row('Order ID', it.orderId),
+                      if (it.orderId.isNotEmpty) row('Order ID', it.orderId),
                       row(s.t('pay_rc_app'), Premium.instance.appIdShown),
                       row(s.t('pay_rc_by'), 'Razorpay'),
                       const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Divider(height: 1, color: Color(0xFFE3D6B0))),
@@ -113,7 +113,7 @@ class _PayReceiptState extends State<PayReceipt> {
           Row(children: [
             Expanded(child: GameBtn(key: const ValueKey('pay_rc_share'), label: s.t('pay_rc_share'), icon: Icons.share_rounded, onTap: _share)),
             const SizedBox(width: 4),
-            Expanded(child: GameBtn(key: const ValueKey('pay_rc_close'), kind: GameBtnKind.dark, label: s.t('ait_close'), icon: Icons.close_rounded, onTap: () => Navigator.pop(context))),
+            Expanded(child: GameBtn(key: const ValueKey('pay_rc_close'), kind: GameBtnKind.light, label: s.t('ait_close'), icon: Icons.close_rounded, onTap: () => Navigator.pop(context))),
           ]),
         ]),
       ),
