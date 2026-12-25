@@ -175,9 +175,9 @@ def jobs(a):
             for ch in s['chapters']:
                 for t in ch['topics']: topics.append((t['id'], s))
         r = rep[ex] = {'topics': len(topics), 'hi': 0, 'en': 0, 'missing': []}
-        ok = set()
-        if a.extra:   # केवल जाँच में पास टॉपिक
-            for pf in Path(a.extra).glob('**/PASS_सूची.txt'): ok |= set(re.findall(r'[A-Za-z0-9_.\-]+', pf.read_text()))
+        # केवल इसी परीक्षा की सूची के पास टॉपिक (एक ही ID कई परीक्षाओं में होती है)
+        pf = Path(a.extra or '/x') / ex / 'PASS_सूची.txt'
+        ok = set(re.findall(r'[A-Za-z0-9_.\-]+', pf.read_text())) if pf.exists() else set()
         for tid, s in topics:
             f = c / 'notes' / f'{tid}.json.gz'
             if not f.exists():
@@ -220,10 +220,10 @@ def main():
     a = p.parse_args(); out = Path(a.out); tmp = out / '_html'; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
     sf = out / 'state.json'; st = json.loads(sf.read_text()) if sf.exists() else {}
     look = hashlib.sha256((VERSION + css() + (HERE / 'render.js').read_text()).encode()).hexdigest()
-    ids = set(a.ids.split(',')) if a.ids else None; todo = []; warn = []
+    ids = set(a.ids.split(',')) if a.ids else None; todo = []; warn = []; seen = set()
     for ex, tid, lang, subject, md, dia in jobs(a):
         if ids and tid not in ids: continue
-        key = f'{ex}/{tid}.{lang}'
+        key = f'{ex}/{tid}.{lang}'; seen.add(key)
         title, sub, body, pics = to_html(md, dia)
         if dia and pics != len(dia): warn.append(f'{key}: चित्र {pics} != {len(dia)}')
         h = page(ex, lang, subject, title or tid, sub, body)
@@ -234,6 +234,9 @@ def main():
         hf = tmp / (key.replace('/', '__') + '.html'); hf.write_text(h)
         todo.append({'key': key, 'html': str(hf.resolve()), 'pdf': str(pdf.resolve()), 'h': hs,
                      'head': f'{EXAMS[ex][lang == "en"]} • {subject or ""}', 'foot': 'पृष्ठ' if lang == 'hi' else 'Page'})
+    if not ids and not a.only:            # जो नोट अब सूची में नहीं, उसकी PDF भी नहीं
+        for k in set(st) - seen: del st[k]; (out / f'{k}.pdf').unlink(missing_ok=True); print('हटी', k)
+        sf.write_text(json.dumps(st, ensure_ascii=False, indent=0, sort_keys=True))
     print('बनाने हैं', len(todo), '| पहले से बने', len(st), '|', *warn[:20])
     if todo:
         fd = Path.home() / '.fonts'; fd.mkdir(exist_ok=True)      # header/footer सिस्टम-फ़ॉन्ट से
