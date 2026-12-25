@@ -102,6 +102,21 @@ def rupee(full, files):
     return n
 
 
+def app_notes(full):
+    """सिपाही के ALFA नोट: ऐप के पैक का सुधरा हिंदी पाठ और English (मास्टर की प्रति 20 दिसं की थी, केवल हिंदी)"""
+    tmp, c = f'{OUT}/_alfa', 0
+    subprocess.run([sys.executable, '-I', f'{ROOT}/tools/master_pack/link_sipahi_notes.py', tmp], check=True, stdout=subprocess.DEVNULL)
+    names = sorted(os.listdir(f'{full}/notes/alfa'))
+    assert names == sorted(os.listdir(f'{tmp}/notes/alfa'))
+    for fn in names:
+        old, new = rd(f'{full}/notes/alfa/{fn}'), rd(f'{tmp}/notes/alfa/{fn}')
+        assert new.get('md_en') and all(old[k] == new[k] for k in ('id', 'codes', 'title')), fn
+        c += old['md'] != new['md']
+        shutil.copyfile(f'{tmp}/notes/alfa/{fn}', f'{full}/notes/alfa/{fn}')
+    shutil.rmtree(tmp)
+    return f'{len(names)} English सहित, हिंदी सुधरी {c}'
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     full, tmp = f'{OUT}/full', f'{OUT}/_src'
@@ -173,6 +188,8 @@ def main():
     print('प्रश्न-फ़ैसले:', master_questions.apply(full, list(cat['files']), rd, lambda p, d: put(f'{full}/{p}', gz(d))))
     print('मिली English:', add_english(full, cat['files']))
     print('` से ₹:', rupee(full, cat['files']), 'पाठ')
+
+    print('सिपाही नोट:', app_notes(full))
 
     changed = []
     for p, m in cat['files'].items():

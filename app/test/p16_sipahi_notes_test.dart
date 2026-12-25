@@ -1,6 +1,6 @@
 // PR 16 (सिपाही ALFA स्टडी नोट्स मास्टर टॉपिक पन्नों पर) + गेमिंग शाखा का मिलान-सबूत:
 // उप-टॉपिक पन्ने का "ALFA स्टडी नोट्स (सिपाही)" स्लॉट → (कई नोट हों तो) चुनने की सूची → साझा e-book रीडर (MasterBookReader,
-// खंड D1) → हिं/EN: ALFA नोट का English नहीं, इसलिए "जल्द" पट्टी (NoteLangSoonStrip) → "[चित्र: …]" पंक्ति पढ़ने में नहीं।
+// खंड D1) → हिं/EN: वही नोट English में → "[चित्र: …]" पंक्ति पढ़ने में नहीं।
 // ProAccess (खंड H): बंद मास्टर-टॉपिक (तीसरा+) पर 🔒 PRO और ताले-पन्ना — ALFA नोट वाले टॉपिक पर भी।
 // नोट-फ़ाइलें Hosting (mb12.3) से आती हैं; यहाँ tools/master_pack/link_sipahi_notes.py से बनाकर नकली इंटरनेट में।
 // चलाएँ: flutter test --update-goldens test/p16_sipahi_notes_test.dart → PNG test/goldens/P16_notes/
@@ -90,19 +90,19 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     await loadAppFonts();
-    // PR का पैक-औज़ार: tree + notes/alfa + catalog; app (mb13) की catalog से sha मेल खाना ज़रूरी (MasterRepo जाँचता है)
+    // PR का पैक-औज़ार: tree + notes/alfa + catalog; app (mb14) की catalog से sha मेल खाना ज़रूरी (MasterRepo जाँचता है)
     final dir = Directory.systemTemp.createTempSync('p16_');
     final r = Process.runSync('python3', ['-I', '../tools/master_pack/link_sipahi_notes.py', dir.path, '--base-v', 'mb12.2', '--v', 'mb12.3']);
     expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
     for (final f in Directory('${dir.path}/notes/alfa').listSync().whereType<File>()) {
-      _files['mb13/notes/alfa/${f.uri.pathSegments.last}'] = f.readAsBytesSync();
+      _files['mb14/notes/alfa/${f.uri.pathSegments.last}'] = f.readAsBytesSync();
     }
     expect(_files.length, 201);
   });
 
   for (final (lang, w) in const [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
     final tag = '${lang}_${w.toInt()}';
-    testWidgets('उप-टॉपिक → ALFA (सिपाही) स्लॉट → चुनने की सूची → साझा रीडर, English "जल्द" पट्टी $tag', (t) async {
+    testWidgets('उप-टॉपिक → ALFA (सिपाही) स्लॉट → चुनने की सूची → साझा रीडर, हिंदी और English $tag', (t) async {
       _phone(t, w);
       final st = await _seed(t, lang);
       final s = lang == 'hi' ? const S('hi') : const S('en');
@@ -142,20 +142,16 @@ void main() {
       expect(find.byKey(const ValueKey('notes_gold_bar')), findsOneWidget); // D1 साझा रीडर-पट्टी
       expect(find.textContaining('[चित्र:'), findsNothing);
       expect(find.textContaining('मूल PDF देखें'), findsNothing);
-      if (lang == 'en') {
-        expect(find.byKey(const ValueKey('notes_lang_soon')), findsOneWidget);
-      } else {
-        expect(find.byKey(const ValueKey('notes_lang_soon')), findsNothing);
-      }
+      expect(find.byKey(const ValueKey('notes_lang_soon')), findsNothing); // 25 दिसं: सिपाही के नोट English में भी
       await _shot(t, '03_reader_$tag');
 
       if (lang == 'hi') {
-        // नीचे दाएँ हिं/EN: ALFA नोट का English नहीं → भाषा वही, "English उपलब्ध नहीं" (24 दिसं)
+        // नीचे दाएँ हिं/EN: वही नोट English में
         await t.tap(find.byKey(const ValueKey('reader_lang')).first);
-        await _until(t, find.text('English उपलब्ध नहीं'));
-        expect(st.lang, 'hi');
-        expect(find.text('English उपलब्ध नहीं'), findsOneWidget);
-        await _shot(t, '04_reader_en_soon_$tag');
+        await settle(t);
+        expect(st.lang, 'en');
+        expect(find.byKey(const ValueKey('notes_lang_soon')), findsNothing);
+        await _shot(t, '04_reader_en_$tag');
       }
       await _end(t);
     });

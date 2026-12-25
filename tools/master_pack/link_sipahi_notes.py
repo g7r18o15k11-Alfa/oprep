@@ -8,7 +8,7 @@
 लिखता है: <आउट>/tree.json.gz, <आउट>/notes/alfa/alfa-sipahi-<id>.json.gz (हर नोट), <आउट>/catalog.json (नया v + नई sha)।
 बदलाव: (1) हर alfa कड़ी का शीर्षक "अध्याय.टॉपिक नाम" (जैसे "1.1 पाषाण काल…" = Drive के PDF की क्रम-संख्या),
         (2) map.json की अतिरिक्त कड़ियाँ, (3) हर नोट की 'codes' सूची नई कड़ियों से मेल खाती।
-नोट का md वही रहता है — बदला नहीं।
+नोट का md और (हो तो) md_en ऐप के पैक से जस के तस।
 """
 import gzip, hashlib, json, os, re, sys
 
@@ -63,7 +63,8 @@ for t, n in notes.items():
     if t not in linked:
         continue
     files[f'notes/alfa/{nid(t)}.json.gz'] = gz({'id': nid(t), 'kind': 'alfa', 'codes': sorted(linked[t]), 'title': title(t),
-                                                 'lang': 'hi', 'source': n.get('source'), 'from': f'sipahi/notes/{t}', 'md': n['md']})
+                                                 'lang': 'hi', 'source': n.get('source'), 'from': f'sipahi/notes/{t}', 'md': n['md'],
+                                                 **({'md_en': n['md_en']} if n.get('md_en') else {})})
 for p, b in files.items():
     os.makedirs(os.path.dirname(f'{out}/{p}') or out, exist_ok=True)
     open(f'{out}/{p}', 'wb').write(b)
