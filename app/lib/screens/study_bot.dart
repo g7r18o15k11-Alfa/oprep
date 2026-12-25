@@ -1,5 +1,10 @@
-// OPrep Study Bot 🤖 (खंड SB_studybot_slot): चैट ट्रायल — /mnt/project-files/study_bot/site की हूबहू प्रति (assets/study_bot/site)।
-// पैकेज की कोई फ़ाइल नहीं बदली; खोल (shell) के सारे नियम Flutter की ओर से (माइंड मैप / AI पाठ जैसा):
+// OPrep Study Bot 🤖 (खंड SB_studybot_slot): चैट — पैकेज assets/study_bot/site (v5, 25 दिसं 2026)।
+// v5 (निदेशक, 25 दिसं: "English चुनी तो सब English; विषय/टॉपिक बदलने के बटन; पहले पूछो क्या चाहिए"):
+//  • बॉट अब ऐप की अपनी जाँची हुई द्विभाषी सामग्री (assets/content/<परीक्षा>/…json.gz) से चलता है: लोकल सर्वर का
+//    `__content/<परीक्षा>/<पथ>.json` → वही .json.gz असेट, `Content-Encoding: gzip` के साथ (फ़ोन पर खोलना WebView का काम)।
+//  • ऐप की भाषा, परीक्षा और प्रो-ताला `window.OPREP` से पैकेज तक (studyBotConfigJs, हर लोड पर ताज़ा)।
+//  • पैकेज → ऐप: {t:'open', k:'notes'|'pro', exam, topic} = उसी टॉपिक के नोट्स ऐप के पन्ने में (page() का ताला-द्वार वही) / प्रो-पन्ना।
+// खोल (shell) के बाकी नियम Flutter की ओर से (माइंड मैप / AI पाठ जैसा):
 //  • पैकेज Web Worker (`new Worker('engine.js')`) और worker के अंदर `fetch('data/*.json')` से ~16 MB बैंक लेता है। file:// पर दोनों
 //    विफल (headless Chromium में परखा: file:// → "बैंक नहीं खुल पाया", http → "बैंक तैयार ✓")। इसलिए ऐप का अपना छोटा लोकल
 //    सर्वर (dart:io, केवल 127.0.0.1, हर बार नया गुप्त token-पथ, केवल GET/HEAD, केवल इसी फ़ोल्डर की असेट-फ़ाइलें) — फ़ोन पर इंटरनेट
@@ -27,18 +32,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart' show AndroidWebViewController;
 
+import '../content/models.dart' show Topic;
+import '../core/app_state.dart' show allExams;
+import '../core/premium.dart' show kFreeTopicsPerSubject;
 import '../core/recorder.dart' show RecordingController;
 import '../core/secure_screen.dart';
 import '../core/stt.dart';
 import '../core/tts.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import 'arcade.dart' show pauseGameMusicIfPlaying, resumeGameMusic;
 import '../widgets/gfx/game.dart' show G, SlantBorder, StripGo;
 import '../widgets/player/page_title.dart';
+import 'notes.dart' show NotesScreen;
 
 /// असेट-फ़ोल्डर (pubspec: assets/study_bot/site/, data/) — अंतिम पैकेज आने पर केवल यही फ़ोल्डर बदलता है
 const kStudyBotRoot = 'assets/study_bot/site/';
 const kStudyBotAsset = '${kStudyBotRoot}index.html';
+
+/// ऐप की सामग्री (परीक्षा-पैक): सर्वर-पथ `__content/<परीक्षा>/<पथ>.json` → असेट `assets/content/<परीक्षा>/<पथ>.json.gz`
+const kStudyBotContentRoot = 'assets/content/';
+const kStudyBotContentPath = '__content';
 
 /// लोकल सर्वर का तय पोर्ट (origin स्थिर = पैकेज का localStorage बचा रहे)
 const kStudyBotPort = 47391;
@@ -100,6 +114,16 @@ String studyBotUrl({required int port, required String token}) => 'http://127.0.
     return f == null ? null : (asset: f, mime: mime);
   }
   if (rest.first == '__oprep') return null;
+  if (rest.first == kStudyBotContentPath) {
+    // केवल <परीक्षा>/…​.json, सादे नाम (a-z, 0-9, _ -); असेट gzip में है
+    if (rest.length < 3 || !name.endsWith('.json')) return null;
+    final ok = RegExp(r'^[a-z0-9][a-z0-9_\-]*(\.json)?$');
+    for (final x in rest.sublist(1)) {
+      if (!ok.hasMatch(x)) return null;
+    }
+    if (rest.sublist(1, rest.length - 1).any((x) => x.endsWith('.json'))) return null;
+    return (asset: '$kStudyBotContentRoot${rest.sublist(1).join('/')}.gz', mime: mime);
+  }
   return (asset: '$kStudyBotRoot${rest.join('/')}', mime: mime);
 }
 
@@ -191,6 +215,8 @@ class StudyBotServer {
         bytes = utf8.encode(studyBotInjectHead(utf8.decode(bytes, allowMalformed: true), head()));
       }
       res.headers.set(HttpHeaders.contentTypeHeader, r.mime);
+      // परीक्षा-पैक की फ़ाइलें असेट में gzip हैं: जस की तस भेजो, खोलना WebView का काम
+      if (r.asset.startsWith(kStudyBotContentRoot) && r.asset.endsWith('.gz')) res.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
       res.contentLength = bytes.length;
       if (q.method == 'GET') res.add(bytes);
     } catch (_) {
@@ -270,6 +296,42 @@ StudyBotMsg? parseStudyBotMessage(String raw) {
     return (t: t, id: id, text: text, lang: lang);
   } catch (_) {}
   return null;
+}
+
+/// पैकेज → ऐप: {t:'open', k:'notes'|'pro', exam, topic}। ग़लत/अनजान = null
+typedef StudyBotOpen = ({String k, String exam, String topic});
+
+@visibleForTesting
+StudyBotOpen? parseStudyBotOpen(String raw) {
+  try {
+    final m = jsonDecode(raw);
+    if (m is! Map || m['t'] != 'open') return null;
+    final k = m['k'];
+    if (k != 'notes' && k != 'pro') return null;
+    final exam = '${m['exam'] ?? ''}', topic = '${m['topic'] ?? ''}';
+    final id = RegExp(r'^[a-z0-9][a-z0-9_\-]{0,63}$');
+    if (!allExams.contains(exam)) return null;
+    if (topic.isNotEmpty && !id.hasMatch(topic)) return null;
+    if (k == 'notes' && topic.isEmpty) return null;
+    return (k: k as String, exam: exam, topic: topic);
+  } catch (_) {}
+  return null;
+}
+
+/// ऐप की भाषा, परीक्षा और प्रो-ताला पैकेज तक: `window.OPREP` (app.js / guide.js से पहले, `<head>` में)।
+/// [pro] true = कोई ताला नहीं (Play build, ताले बंद, या प्रो ख़रीदा); false = हर विषय के पहले [free] टॉपिक के बाद 🔒
+@visibleForTesting
+String studyBotConfigJs({required String lang, required String exam, required bool pro, int free = kFreeTopicsPerSubject, List<String> exams = allExams}) {
+  final cfg = {
+    'v': 1,
+    'lang': lang == 'en' ? 'en' : 'hi',
+    'exam': allExams.contains(exam) ? exam : allExams.first,
+    'pro': pro,
+    'free': free,
+    'exams': exams,
+    'content': '$kStudyBotContentPath/',
+  };
+  return 'window.OPREP = ${jsonEncode(cfg)};\n';
 }
 
 /// गुरुजी के लिए Study Bot का सार: शिम localStorage से केवल संख्याएँ भेजता है
@@ -449,9 +511,19 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
 
   bool get _sttAllowed => !StudyBotScreen.sttUnavailable && !_sttDenied;
 
-  /// index.html के `<head>` में डाला जाने वाला आवाज़-शिम (सर्वर हर लोड पर पूछता है)
+  /// ऐप की भाषा/परीक्षा/ताला (initState के बाद context से; टेस्ट में AppScope न हो तो ख़ाली)
+  String _config() {
+    try {
+      final app = AppScope.read(context);
+      return studyBotConfigJs(lang: app.lang, exam: app.exam, pro: ProAccess.unlocked);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// index.html के `<head>` में डाला जाने वाला शिम: ऐप की सेटिंग (window.OPREP) + आवाज़ (सर्वर हर लोड पर पूछता है)
   @visibleForTesting
-  String headScript() => studyBotVoiceShimJs(stt: _sttAllowed);
+  String headScript() => '${_config()}${studyBotVoiceShimJs(stt: _sttAllowed)}';
 
   Future<void> _open() async {
     Uri url;
@@ -514,6 +586,11 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
     final sb = parseStudyBotState(raw);
     if (sb != null) {
       if (mounted) AppScope.read(context).guru.setStudyBot(sb);
+      return;
+    }
+    final o = parseStudyBotOpen(raw);
+    if (o != null) {
+      if (mounted) await _openInApp(o);
       return;
     }
     final m = parseStudyBotMessage(raw);
@@ -628,6 +705,32 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
       unawaited(Speaker.instance.stop());
       unawaited(_js('window.__oprepHush && window.__oprepHush()'));
     }
+  }
+
+  /// पैकेज ने कहा: इस टॉपिक के नोट्स ऐप में खोलो / प्रो-पन्ना दिखाओ। बोलना-सुनना पहले रुके।
+  Future<void> _openInApp(StudyBotOpen o) async {
+    await _sttCancel();
+    unawaited(Speaker.instance.stop());
+    if (!mounted) return;
+    final app = AppScope.read(context);
+    if (o.k == 'pro') {
+      Topic? t;
+      try {
+        t = o.topic.isEmpty ? null : (await app.repo.manifest(o.exam)).topicById[o.topic];
+      } catch (_) {}
+      if (!mounted) return;
+      final ok = await ensurePremium(context, what: t?.name);
+      // प्रो खुला → पैकेज के ताले तुरंत हटें (पन्ना दोबारा लोड किए बिना)
+      if (ok && mounted) await _js('window.__oprepPro && window.__oprepPro(true)');
+      return;
+    }
+    try {
+      final t = (await app.repo.manifest(o.exam)).topicById[o.topic];
+      if (t == null || !mounted) return;
+      // page() का ताला-द्वार (proPageGuard) यहाँ भी वही: बंद टॉपिक पर नोट्स की जगह ताले-पन्ना
+      await Navigator.of(context).push(page(NotesScreen(exam: o.exam, topic: t)));
+      if (mounted) await _js('window.__oprepPro && window.__oprepPro(${ProAccess.unlocked ? 'true' : 'false'})');
+    } catch (_) {}
   }
 
   void _openOutside(String url) {

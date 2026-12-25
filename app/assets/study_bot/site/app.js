@@ -1,4 +1,5 @@
-/* OPrep Study Bot · app.js (UI + state). All bank answers come from engine.js (Web Worker). */
+/* OPrep Study Bot · app.js (UI + state). In the app (window.OPREP set) the guided flow runs on the app's checked content packs
+   (guide.js + pack.js); the big Hindi bank (engine.js, Web Worker) opens only when a Hindi question needs it. */
 'use strict';
 
 // Fixed AI Awaaz intro audio will replace speechSynthesis later: set the file URL here (relative path) to play it instead.
@@ -38,7 +39,10 @@ rollDay();
 
 /* ---------------- worker ---------------- */
 var W = null, READY = false, pend = {}, seq = 0, readyRes, readyP = new Promise(function (r) { readyRes = r; });
-try {
+var ENG_ON = false;
+function startEngine() {
+ if (ENG_ON) return; ENG_ON = true; $('load').classList.remove('done');
+ try {
   W = new Worker('engine.js');
   W.onmessage = function (e) {
     var m = e.data || {};
@@ -50,8 +54,10 @@ try {
   };
   W.onerror = function () { $('loadTxt').textContent = 'बैंक नहीं खुल पाया, पेज दोबारा खोलें'; };
 } catch (e) { $('loadTxt').textContent = 'बैंक नहीं खुल पाया'; }
+}
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
+  startEngine();
   return readyP.then(function () {
     return new Promise(function (res, rej) { var id = ++seq; pend[id] = { res: res, rej: rej }; W.postMessage({ id: id, fn: fn, args: args }); });
   });
@@ -315,7 +321,8 @@ function renderPq(q, m, rk, en) {
     (useEn ? q.en[1] : q.opts).forEach(function (o, i) { ol.appendChild(el('li', shown && i === q.ans ? 'ok' : '', 'ABCD'[i] + ') ' + o + (shown && i === q.ans ? '  ✓' : ''))); });
     d.appendChild(ol);
   }
-  if (q.exams && q.exams.length) d.appendChild(examTags(q.exams, m, 'q' + rk, en)); else d.appendChild(el('div', 'lbl', '📝 ' + q.label));
+  if (q.exams && q.exams.length) d.appendChild(examTags(q.exams, m, 'q' + rk, en)); else if (q.label || q.year) d.appendChild(el('div', 'lbl', '📝 ' + (q.label || q.year)));
+  if (shown && q.fact && !q.exams) d.appendChild(el('div', 'expl', '💡 ' + q.fact));
   if (!shown) {
     var b = el('button', 'reveal', en ? 'Show answer' : 'उत्तर देखें');
     b.onclick = function () { if (RO) return; m.d.revealed[rk] = true; saveChat(); rerender(m); };
@@ -356,7 +363,7 @@ R.cur = function (m) {
 R.mcq = function (m) {
   var q = m.d.q, x = bubbleRow(m, 'mcq wide'), ch = m.d.chosen, en = m.L === 'en', ue = en && q.en, opts = ue ? q.en[1] : q.opts;
   if (m.d.crumb) x.b.appendChild(el('div', 'crumb fl', m.d.crumb));
-  x.b.appendChild(el('div', 'tagx', (en ? 'Question ' : 'प्रश्न ') + m.d.i + '/' + m.d.n + ' · 📝 ' + q.label));
+  x.b.appendChild(el('div', 'tagx', (en ? 'Question ' : 'प्रश्न ') + m.d.i + '/' + m.d.n + (q.label ? ' · 📝 ' + q.label : q.pyq === false ? (en ? ' · ALFA practice' : ' · ALFA अभ्यास') : q.year ? ' · 📝 ' + q.year : '')));
   x.b.appendChild(el('div', 'q', ue ? q.en[0] : q.q));
   opts.forEach(function (o, i) {
     var cls = 'opt';
@@ -380,8 +387,10 @@ R.summary = function (m) {
   x.b.appendChild(el('div', 'big', en ? m.d.c + ' of ' + m.d.n + ' correct · +' + m.d.pts + ' ⭐' : m.d.n + ' में ' + m.d.c + ' सही · +' + m.d.pts + ' ⭐'));
   x.b.appendChild(el('div', 'note', m.d.c === m.d.n ? TM(m, 'शानदार! पूरा दौर सही।', 'Excellent! The whole round correct.') : m.d.c >= m.d.n / 2 ? TM(m, 'बढ़िया! ग़लत वाले एक बार और देख लीजिए।', 'Good! Look at the wrong ones once more.') : TM(m, 'कोई बात नहीं, दोबारा अभ्यास से पक्का होगा।', 'No problem, practice again and it will stick.')));
   x.b.appendChild(metaLine(m)); frag.appendChild(x.row);
-  var items = [MENU_CHIP(m), { label: TM(m, 'एक और दौर', 'One more round'), act: 'mcq', arg: m.d.src, cls: 'gold' }];
+  var src = m.d.src || {}, items = src.keys ? [] : [{ label: TM(m, 'एक और दौर', 'One more round'), act: 'mcq', arg: m.d.src, cls: 'gold' }];
   if (m.d.wrong && m.d.wrong.length) items.push({ label: TM(m, 'ग़लत वाले फिर से', 'Wrong ones again'), act: 'mcqKeys', arg: m.d.wrong });
+  if (src.p && src.p.t) { items.push({ label: TM(m, '🗂️ इसी टॉपिक के पिछले प्रश्न', '🗂️ Previous-year questions of this topic'), act: 'pNeed', arg: { what: 'pyq', s: src.p.s, t: src.p.t } }); items.push({ label: TM(m, '📝 वन-लाइनर', '📝 One-liners'), act: 'pNeed', arg: { what: 'one', s: src.p.s, t: src.p.t } }); }
+  items.push(MENU_CHIP(m));
   items.push({ label: TM(m, 'बस', 'Stop'), act: 'stop', cls: 'ghost' });
   frag.appendChild(chipRow(items, m)); return frag;
 };
@@ -539,6 +548,7 @@ function MENU_CHIP(m) { return { label: m ? TM(m, '🧭 मेन्यू', '�
 function WHAT(w) { return w === 'mcq' ? T('MCQ अभ्यास', 'MCQ practice') : w === 'pyq' ? T('पुराने प्रश्न (PYQ)', 'Previous questions (PYQ)') : T('वन-लाइनर', 'One-liners'); }
 function crumbOf(parts) { return parts.filter(Boolean).join(' › '); }
 function menu() {
+  if (PK.on) return pHome();
   var nm = uname(), ex = examName();
   say({ k: 'chips', d: { text: T((nm ? nm + ', ' : '') + 'पहले क्या करना चाहेंगे?', (nm ? nm + ', w' : 'W') + 'hat would you like to do first?'), items: [
     { label: T('📊 ' + (ex ? ex + ' का' : 'परीक्षा का') + ' विश्लेषण देखूँ', '📊 See ' + (ex ? ex : 'exam') + ' analysis'), act: 'fAnalysis', cls: 'gold' },
@@ -645,6 +655,7 @@ function subjOnly(rest) {
 /* ---------------- actions ---------------- */
 var SHOWN_PYQ = {};
 function act(a, arg, label) {
+  if (PK.on && PA[a]) return PA[a](arg, label);
   switch (a) {
     case 'lang': return chooseLang(arg, label);
     case 'onb': return onbAnswer(arg.f, arg.v, false, label);
@@ -667,8 +678,8 @@ function act(a, arg, label) {
     case 'topicPyq': me(label); return call('subsOfTopic', arg.S, arg.topic, examCode()).then(function (l) { showPyqs(l.map(function (x) { return x.sub; }), true, arg.crumb); });
     case 'sub': me(label); return showSub(arg);
     case 'one': me(label); return showSub(arg);
-    case 'mcq': me(label); return startRound(arg || { exam: examCode() });
-    case 'mcqKeys': me(label); return call('mcqByKeys', arg.slice(0, 5)).then(function (qs) { runRound(qs, { exam: examCode() }); });
+    case 'mcq': me(label); if (PK.on && arg && arg.p) return pMcq(arg.p); if (PK.on && !arg) return PA.pQuick(null, ''); return startRound(arg || { exam: examCode() });
+    case 'mcqKeys': me(label); if (PK.on) return pRoundByKeys(arg); return call('mcqByKeys', arg.slice(0, 5)).then(function (qs) { runRound(qs, { exam: examCode() }); });
     case 'stop': me(label); return say({ k: 'chips', d: { text: T('ठीक है! जब मन हो, कुछ भी पूछिए या MCQ अभ्यास कीजिए। 👍', 'OK! Whenever you like, ask anything or practise MCQs. 👍'), items: [MENU_CHIP()] } });
     case 'free': $('inp').focus(); return;
     case 'fact': me(label); return call('factByKey', arg).then(function (f) {
@@ -681,7 +692,7 @@ function act(a, arg, label) {
     case 'likely': me(label); return call('likely', arg.subs, arg.code, 8).then(function (L) { say({ k: 'likely', d: { L: L, topic: arg.topic } }); var keys = L.mcq.map(function (q) { return q.key; }); say({ k: 'chips', d: { items: (keys.length ? [{ label: T('🎯 इन बिंदुओं पर ' + keys.length + ' MCQ अभ्यास', '🎯 Practise ' + keys.length + ' MCQs on these'), act: 'mcqKeys', arg: keys, cls: 'gold' }] : []).concat([MENU_CHIP()]) } }); });
     case 'simPyq': me(label); return showPyqs(arg, false);
     case 'morePyq': me(label); return showPyqs(arg.subs, !!arg.ex, arg.crumb);
-    case 'retry': me(label); return call('mcqByKeys', ST.wrong.map(function (w) { return w.k; }).slice(0, 5)).then(function (qs) { runRound(qs, { exam: examCode() }); });
+    case 'retry': me(label); if (PK.on) return pRoundByKeys(ST.wrong.map(function (w) { return w.k; }).reverse()); return call('mcqByKeys', ST.wrong.map(function (w) { return w.k; }).slice(0, 5)).then(function (qs) { runRound(qs, { exam: examCode() }); });
   }
 }
 function showSub(sub) {
@@ -796,6 +807,12 @@ function aiRewrite(text) {
 }
 function handleText(text) {
   text = text.trim(); if (!text) return;
+  if (PK.on) {
+    me(text);
+    if (ST.lang === 'hi' && P_EXAM_RX.test(text) && /(प्रश्न|सवाल|पूछ|pyq|prashn|sawal|question)/i.test(text))
+      return call('examTopic', text, examCode()).then(function (E) { if (E && E.kind === 'examTopic' && E.total) return showExamTopic(E); return pRoute(text.replace(new RegExp(P_EXAM_RX.source, 'gi'), ' ')); }).catch(function () { return pRoute(text); });
+    return pRoute(text);
+  }
   if (!ST.lang) {
     var lc = /(hindi|हिंदी|हिन्दी|hindee)/i.test(text) ? 'hi' : /(english|eng|अंग्रेज़ी|अंग्रेजी|इंग्लिश|angrezi)/i.test(text) ? 'en' : '';
     if (lc) { var lq = null; for (var j = CHAT.length - 1; j >= 0; j--) if (CHAT[j].k === 'lang') { lq = CHAT[j]; break; } if (lq && lq.d.used == null) { lq.d.used = lc === 'hi' ? 0 : 1; saveChat(); rerender(lq); } return chooseLang(lc, text); }
@@ -957,7 +974,8 @@ function startRound(src) { call('mcqRound', { sub: src.sub, exam: examCode(), n:
 function runRound(qs, src) {
   if (!qs || !qs.length) return say({ k: 'chips', d: { text: T('इस टॉपिक के सारे प्रश्न इस सत्र में हो चुके हैं (या अभी बैंक में नहीं हैं)। कोई और टॉपिक चुनिए।', 'All questions of this topic are done in this session (or not in the bank yet). Choose another topic.'), items: [MENU_CHIP()] } });
   ST.round = { qs: qs, i: 0, c: 0, row: 0, pts: 0, wrong: [], src: src }; saveState();
-  say({ k: 'text', d: { text: T('🎯 ' + qs.length + ' असली PYQ का दौर शुरू! हर सही पर +10 ⭐।', '🎯 A round of ' + qs.length + ' real PYQs begins! +10 ⭐ for each correct answer.') } }, true);
+  say({ k: 'text', d: { text: src && src.p !== undefined ? T('🎯 ' + qs.length + ' प्रश्नों का दौर शुरू! हर सही पर +10 ⭐।', '🎯 A round of ' + qs.length + ' questions begins! +10 ⭐ for each correct answer.')
+    : T('🎯 ' + qs.length + ' असली PYQ का दौर शुरू! हर सही पर +10 ⭐।', '🎯 A round of ' + qs.length + ' real PYQs begins! +10 ⭐ for each correct answer.') } }, true);
   nextQ();
 }
 function nextQ() {
@@ -1025,6 +1043,7 @@ function kv(b, k, v) { var r = el('div', 'k'); r.appendChild(el('span', '', k));
 function profVal(f) { var v = ST.profile[f]; if (v == null || v === '') return '—'; if (ST.lang !== 'en') return String(v); var st = STEPS.filter(function (x) { return x.f === f; })[0]; var i = st && st.opts ? st.opts.indexOf(v) : -1; return i >= 0 && st.en ? st.en[i] : String(v); }
 function paintDrawer() {
   var b = $('dbody'); b.textContent = '';
+  if (PK.on && pSheet(b)) return;
   var row = PANEL.filter(function (r) { return r[3] === TAB; })[0];
   $('dTitle').textContent = TAB === 'home' ? 'OPrep · ' + T('मेन्यू', 'Menu') : (row ? row[0] + ' ' + T(row[1], row[2]) : '');
   if (TAB !== 'home') { var bk = el('button', 'sbtn back', T('‹ वापस', '‹ Back')); bk.onclick = function () { TAB = 'home'; paintDrawer(); }; b.appendChild(bk); }
@@ -1055,7 +1074,7 @@ function paintDrawer() {
       op.onclick = function () { var o = full.style.display === 'none'; full.style.display = o ? 'block' : 'none'; op.textContent = o ? T('छोटा करें', 'Collapse') : T('पूरा देखें', 'Show full'); };
       rm.onclick = function () {
         BMS.splice(i, 1); LS.set('sb_bookmarks', BMS);
-        CHAT.forEach(function (m) { if (m.k === 'answer' && m.d.res.main.key === x.key) { m.d.bm = false; rerender(m); } }); saveChat(); paintDrawer();
+        CHAT.forEach(function (m) { if ((m.k === 'answer' || m.k === 'pans') && m.d.res.main.key === x.key) { m.d.bm = false; rerender(m); } }); saveChat(); paintDrawer();
       };
       ac.appendChild(op); ac.appendChild(rm); c.appendChild(ac); b.appendChild(c);
     });
@@ -1185,7 +1204,7 @@ function initVoice() {
     mic.onclick = function () {
       if (micLive) { try { window.OPrepSTT.stop && window.OPrepSTT.stop(); } catch (e) { } setMic(false); return; }
       setMic(true);
-      window.OPrepSTT.start({ lang: 'hi-IN', onPartial: function (t) { $('inp').value = t; }, onFinal: function (t) { $('inp').value = t; setMic(false); }, onEnd: function () { setMic(false); } });
+      window.OPrepSTT.start({ lang: ST.lang === 'en' ? 'en-IN' : 'hi-IN', onPartial: function (t) { $('inp').value = t; }, onFinal: function (t) { $('inp').value = t; setMic(false); }, onEnd: function () { setMic(false); } });
     };
     return;
   }
@@ -1196,7 +1215,7 @@ function initVoice() {
     mic.onclick = function () {
       if (micLive && rec) { try { rec.stop(); } catch (e) { } return; }
       try {
-        rec = new wsr(); rec.lang = 'hi-IN'; rec.interimResults = true;
+        rec = new wsr(); rec.lang = ST.lang === 'en' ? 'en-IN' : 'hi-IN'; rec.interimResults = true;
         rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $('inp').value = t; };
         rec.onend = function () { setMic(false); }; rec.onerror = function () { setMic(false); };
         rec.start(); setMic(true);
@@ -1235,6 +1254,7 @@ document.querySelectorAll('.tab').forEach(function (t) { t.onclick = function ()
 $('replayBack').onclick = closeReplay;
 $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeSheet(); });
 if (window.visualViewport) visualViewport.addEventListener('resize', scrollEnd);
+$('app').addEventListener('scroll', function () { $('app').scrollTop = 0; $('app').scrollLeft = 0; });
 
 /* ---------------- copy protection ---------------- */
 ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(function (ev) {
@@ -1253,12 +1273,14 @@ addEventListener('claude:export', function (e) { e.detail.setRows('#chat', []); 
 function paintStatic() {
   var en = ST.lang === 'en';
   document.documentElement.lang = en ? 'en' : 'hi';
-  $('ttlSub').textContent = en ? 'Only from ALFA bank' : 'केवल ALFA बैंक से';
-  if (!curStep() || curStep().f !== 'name') $('inp').placeholder = en ? 'Ask anything…' : 'कुछ भी पूछिए…';
+  $('ttlSub').textContent = CFG ? (en ? 'ALFA-checked content' : 'ALFA की जाँची सामग्री') : en ? 'Only from ALFA bank' : 'केवल ALFA बैंक से';
+  if (!curStep() || curStep().f !== 'name') $('inp').placeholder = CFG ? (en ? 'Type a topic or a question…' : 'टॉपिक या सवाल लिखिए…') : en ? 'Ask anything…' : 'कुछ भी पूछिए…';
   $('send').setAttribute('aria-label', en ? 'Send' : 'भेजें'); $('mic').setAttribute('aria-label', en ? 'Ask by voice' : 'बोलकर पूछें');
   $('navBtn').setAttribute('aria-label', en ? 'Menu' : 'मेन्यू'); $('navBtn').title = en ? 'Menu' : 'मेन्यू';
   $('langBtn').setAttribute('aria-label', en ? 'Change language (now English)' : 'भाषा बदलें (अभी हिंदी)');
   $('dTitle').textContent = en ? 'My record' : 'मेरा रिकॉर्ड';
+  $('drawerClose').setAttribute('aria-label', en ? 'Close' : 'बंद करें'); $('menuBtn').setAttribute('aria-label', en ? 'Menu' : 'मेन्यू');
+  $('hStreak').title = en ? 'Streak' : 'स्ट्रीक'; $('hPts').title = en ? 'Points' : 'अंक';
   var tl = { bm: ['बुकमार्क', 'Bookmarks'], files: ['मेरी फ़ाइलें', 'My files'], acc: ['मेरा खाता', 'My account'] };
   document.querySelectorAll('.tab').forEach(function (t) { t.textContent = tl[t.dataset.tab][en ? 1 : 0]; });
   $('replayBack').textContent = en ? '← Back' : '← वापस';
@@ -1286,14 +1308,17 @@ function afterLang() {
 }
 function toggleLang() {
   if (!ST.lang) return;
+  if (PK.on) return pSetLang(ST.lang === 'en' ? 'hi' : 'en');
   ST.lang = ST.lang === 'en' ? 'hi' : 'en'; saveState(); paintStatic();
   say({ k: 'text', d: { text: T('भाषा: हिंदी। आगे के संदेश हिंदी में आएँगे।', 'Language: English. New messages will be in English.') } }, true);
 }
-$('langBtn').onclick = toggleLang;
-$('navBtn').onclick = function () { if (RO) return; if (!ST.lang) return; if (ST.onb === 'active') { askStep(); return; } me(T('🧭 मेन्यू', '🧭 Menu')); menu(); };
+$('langBtn').onclick = function () { if (!RO) toggleLang(); };
+$('navBtn').onclick = function () { if (RO) return; if (!ST.lang) return; if (PK.on) return openDrawer(); if (ST.onb === 'active') { askStep(); return; } me(T('🧭 मेन्यू', '🧭 Menu')); menu(); };
 
 /* ---------------- boot ---------------- */
 function boot() {
+  if (CFG) return pBoot();
+  startEngine();
   paintHeader(); paintWatermark(); initVoice(); if (ST.lang) paintStatic();
   if (CHAT.length) {
     CHAT.forEach(append); scrollEnd();
@@ -1312,4 +1337,3 @@ function boot() {
   if (!ST.lang) { say({ k: 'lang', d: {} }, true); getTotal().catch(function () { }); return; }
   afterLang();
 }
-boot();

@@ -267,8 +267,10 @@ function search(exam, text, lang) {
     var strict = nHit > 0;
     if (strict) Object.keys(all).forEach(function (t) { if (E.top[t]) (sc[t] = sc[t] || { name: 0, hits: 0, part: 0 }).hits = all[t]; });
     else {
-      var idf = df.map(function (d) { return d ? Math.log(1 + ol.length / d) : 0; }), sum = idf.reduce(function (a, b) { return a + b; }, 0) || 1;
-      q.forEach(function (t, k2) { Object.keys(per[k2]).forEach(function (tp) { if (!E.top[tp]) return; var x = sc[tp] = sc[tp] || { name: 0, hits: 0, part: 0 }; x.part += idf[k2] / sum * Math.log(1 + per[k2][tp]); x.hits = Math.max(x.hits, per[k2][tp]); }); });
+      // a word the pack has never seen weighs as the rarest word: when most of what was typed is unknown, the content says nothing (no guessing)
+      var maxIdf = Math.log(1 + ol.length), idf = df.map(function (d) { return d ? Math.log(1 + ol.length / d) : maxIdf; }), sum = idf.reduce(function (a, b) { return a + b; }, 0) || 1;
+      var knownShare = idf.reduce(function (a, b, k3) { return a + (df[k3] ? b : 0); }, 0) / sum;
+      if (knownShare >= 0.6) q.forEach(function (t, k2) { if (!df[k2]) return; Object.keys(per[k2]).forEach(function (tp) { if (!E.top[tp]) return; var x = sc[tp] = sc[tp] || { name: 0, hits: 0, part: 0 }; x.part += idf[k2] / sum * Math.log(1 + per[k2][tp]); x.hits = Math.max(x.hits, per[k2][tp]); }); });
     }
     var list = Object.keys(sc).map(function (t) {
       var x = sc[t], o = topicOut(exam, t);

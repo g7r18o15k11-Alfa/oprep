@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>OPrep Study Bot · चैट ट्रायल</title>
+<title>OPrep Study Bot</title>
 <meta name="claude:search" content="OPrep Study Bot एक हिंदी परीक्षा-तैयारी चैटबॉट का ट्रायल है, जो केवल ALFA के तय अध्ययन-बैंक से जवाब देता है और बैंक में न हो तो साफ़ मना कर देता है। इसमें पुराने प्रश्न (PYQ) और MCQ अभ्यास, अंक, स्ट्रीक और बुकमार्क हैं। डिज़ाइन WhatsApp जैसी डार्क चैट शैली का है।">
 <meta name="theme-color" content="#0A2833">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,6 +255,46 @@ header{background:linear-gradient(180deg,#0E3542,#0A2833);border-bottom:1px soli
 .yr b{font-size:13px;color:#123A7A}.yr small{font-size:11.5px;color:#3B5A8C;font-weight:700}
 .likely p{margin:8px 0 0}
 .ro .xmore{pointer-events:auto}
+
+/* ===== v5: context strip, "what do you need" grid, bottom sheet of essentials ===== */
+#ctx{display:none;flex:0 0 auto;gap:6px;padding:5px 8px;background:#0A2430;border-bottom:1px solid var(--line2)}
+.cx{display:flex;align-items:center;gap:5px;min-width:0;height:30px;padding:0 10px 0 9px;font-size:13px;font-weight:800;color:#FFF3C4;background:linear-gradient(135deg,#17485A,#123643);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.cx.grow{flex:1}.cx span{flex:0 0 auto;font-size:13px}
+.cx b{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.arr{flex:0 0 auto;font-style:normal;font-size:15px;font-weight:900;line-height:1;color:var(--gold2);animation:arr 1.2s ease-in-out infinite}
+@keyframes arr{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+#langBtn{display:flex;align-items:center;gap:4px;height:32px;padding:0 9px;font-size:13px;color:#06222B;background:var(--gold);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+#langBtn .swap{font-style:normal;font-size:13px;font-weight:900}
+.pk #menuBtn{display:none}
+#app.pk{overflow:clip}
+.pk #navBtn{flex:0 0 42px;width:42px;background:var(--gold);font-size:19px}
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
+.ncell{display:flex;align-items:center;gap:7px;min-height:54px;padding:6px 8px;text-align:left;background:#F2EFE8;color:#111B21;box-shadow:inset 3px 0 0 #E0A100;clip-path:var(--cut)}
+.ncell i{flex:0 0 auto;font-style:normal;font-size:19px}
+.ncell span{min-width:0;line-height:1.2}.ncell b{display:block;font-size:13.5px;font-weight:800}.ncell small{display:block;font-size:11px;color:#54656F;margin-top:1px}
+.ncell.sel{background:var(--gold);box-shadow:none}.ncell.sel small{color:#3A2A00}
+.ncell.off{opacity:.5;box-shadow:none}
+.ncell:active{transform:scale(.97)}
+.ro .ncell{pointer-events:none}
+#chat .qline{color:#3B4A54;font-size:13.5px;margin:0 0 4px}
+#chat .answer .main{padding-right:26px}
+.pk #drawer{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;max-height:86%;border:0;border-top:2px solid var(--gold2);border-radius:14px 14px 0 0;transform:translateY(105%);box-shadow:0 -10px 40px rgba(0,0,0,.55)}
+.pk.dopen #drawer{transform:none}
+.grab{display:none}.pk .grab{display:block;flex:0 0 auto;width:44px;height:4px;margin:7px auto 0;background:rgba(255,255,255,.28);border-radius:2px}
+.pk .dhead{height:42px}
+.pk .dbody{padding:4px 10px calc(14px + env(safe-area-inset-bottom))}
+.phead small{display:block}
+.pquick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.pquick button{min-height:36px;padding:2px 3px;font-size:12px;font-weight:800;line-height:1.15;color:#06222B;background:var(--gold);clip-path:var(--cut6)}
+.prow.hot{background:linear-gradient(135deg,#17485A,#123643)}
+.prow.seg{gap:8px}.prow.seg span{flex:1}
+.segb{flex:0 0 auto;min-width:76px;height:32px;padding:0 10px;font-size:13.5px;font-weight:800;color:#C9D3E6;background:#222A4D;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.segb.sel{background:var(--gold);color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}
+.pcell{display:flex;align-items:center;gap:7px;min-height:42px;padding:4px 10px;background:#151B33;color:#E8ECF7;font-size:13.5px;font-weight:700;text-align:left;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.pcell i{flex:0 0 22px;font-style:normal;font-size:15px;text-align:center;color:var(--gold1)}
+.pcell span{flex:1;min-width:0;line-height:1.2}.pcell em{flex:0 0 auto;font-style:normal;font-size:11.5px;color:var(--gold1)}
+.pcell:active{background:#1E2648}
 </style>
 </head>
 <body>
@@ -264,10 +304,14 @@ header{background:linear-gradient(180deg,#0E3542,#0A2833);border-bottom:1px soli
     <div class="ttl"><b>OPrep Study Bot</b><small id="ttlSub">केवल ALFA बैंक से</small></div>
     <div class="hstat" id="hStreak" title="स्ट्रीक">🔥<span id="vStreak">0</span></div>
     <div class="hstat" id="hPts" title="अंक">⭐<span id="vPts">0</span></div>
-    <button id="langBtn" aria-label="भाषा बदलें">अ/A</button>
+    <button id="langBtn" aria-label="भाषा बदलें"><span id="langTxt">अ/A</span><i class="swap" aria-hidden="true">⇄</i></button>
     <button id="menuBtn" aria-label="रिकॉर्ड">☰</button>
   </header>
   <div id="load"><span id="loadTxt">बैंक खुल रहा है… 0%</span><i id="loadBar"></i></div>
+  <div id="ctx">
+    <button id="ctxExam" class="cx"><span>🎯</span><b id="ctxExamTxt"></b><i class="arr" aria-hidden="true">▾</i></button>
+    <button id="ctxTopic" class="cx grow"><span>📚</span><b id="ctxTopicTxt"></b><i class="arr" aria-hidden="true">▾</i></button>
+  </div>
   <div id="goal"><span id="goalTxt">आज 0/5</span><div class="gb"><i id="goalBar"></i></div></div>
   <div id="chatWrap"><div id="chat" aria-live="polite"></div></div>
   <div id="composer">
@@ -279,11 +323,13 @@ header{background:linear-gradient(180deg,#0E3542,#0A2833);border-bottom:1px soli
   <div id="replayBar"><button class="sbtn gold" id="replayBack">← वापस</button><b id="replayName"></b></div>
   <div id="scrim"></div>
   <aside id="drawer" aria-label="रिकॉर्ड">
+    <div class="grab" aria-hidden="true"></div>
     <div class="dhead"><b id="dTitle">मेरा रिकॉर्ड</b><button class="sbtn" id="drawerClose" aria-label="बंद करें">✕</button></div>
     <div class="dbody" id="dbody"></div>
   </aside>
   <div id="sheet"><div class="sh" id="sheetBox"></div></div>
 </div>
 <script src="app.js"></script>
+<script src="guide.js"></script>
 </body>
 </html>
