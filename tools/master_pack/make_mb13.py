@@ -24,7 +24,7 @@ import master_questions  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 BACKUP, OUT = map(os.path.abspath, sys.argv[1:3])
 PKG = sys.argv[3] if len(sys.argv) > 3 else '/mnt/project-files/oprep_107_package'
-OLD, NEW, BUILT = 'mb12.3', 'mb13', '2026-12-25'
+OLD, NEW, BUILT = 'mb12.3', 'mb14', '2026-12-25'  # mb13 (बिना master_en) 25 दिसं को Hosting पर चढ़ चुका
 APP = f'{ROOT}/app/assets/master'
 FACTS = {  # अध्ययन-बैंक v1.4 (संदिग्ध-जाँच, 16 दिसं)
     'PHY-MOD-04-01-T038': 'परीक्षा-सूचियों में विद्युत (बिजली) की खोज का श्रेय बेंजामिन फ्रैंकलिन को दिया जाता है; वास्तव में फ्रैंकलिन ने (1752) सिद्ध किया कि तड़ित विद्युत ही है और तड़ित-चालक बनाया।',
@@ -55,6 +55,25 @@ def raw(p):
         return f.read()
 
 
+
+def add_english(full, files):
+    """content/fixes/master_en.json.gz ({id: [q, o, qe, oe]}): ऐप के पैक में हूबहू उसी प्रश्न और विकल्पों की English।
+    हिंदी पाठ ज़रा भी बदला हो तो नहीं लगती।"""
+    en, done = rd(f'{ROOT}/content/fixes/master_en.json.gz'), set()
+    for p in files:
+        if not p.startswith(('subjects/', 'papers/')) or p.endswith('index.json.gz'):
+            continue
+        d, hit = rd(f'{full}/{p}'), False
+        for q in d['q'] if 'q' in d else d['questions']:
+            r = en.get(q['id'])
+            if r and r[:2] == [q['q'], q['o']]:
+                q.setdefault('qe', r[2])
+                q['oe'] = r[3]
+                done.add(q['id'])
+                hit = True
+        if hit:
+            put(f'{full}/{p}', gz(d))
+    return f'{len(done)} प्रश्न, पाठ बदला {len(en) - len(done)}'
 
 
 def main():
@@ -126,6 +145,7 @@ def main():
             put(f'{full}/{p}', gz(new))
     print('दरें और विज्ञापन:', dict(n))
     print('प्रश्न-फ़ैसले:', master_questions.apply(full, list(cat['files']), rd, lambda p, d: put(f'{full}/{p}', gz(d))))
+    print('मिली English:', add_english(full, cat['files']))
 
     changed = []
     for p, m in cat['files'].items():
