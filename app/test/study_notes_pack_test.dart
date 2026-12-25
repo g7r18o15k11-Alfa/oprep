@@ -51,7 +51,10 @@ void main() {
         n++;
         String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
         expect(shape(en), shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', '')), reason: f.path);
-        if (!'${d['topic']}'.startsWith('hindi-')) expect(RegExp('[\u0904-\u0963]').hasMatch(en), isFalse, reason: f.path); // हिंदी विषय: उदाहरण के शब्द
+        // भाषा के विषय: उदाहरण के हिंदी शब्द; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
+        if (!RegExp('^(hindi-|mb-hin-|(mb-)?eng-)').hasMatch('${d['topic']}')) {
+          expect(RegExp('[\u0904-\u0963]').hasMatch(en.replaceAll(RegExp(r"'[^'\n]*'"), '')), isFalse, reason: f.path);
+        }
         expect(en, isNot(contains('in the full list')), reason: f.path);
       }
     }

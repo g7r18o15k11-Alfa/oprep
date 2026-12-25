@@ -425,6 +425,15 @@
   "MQ-015730": {
    "x": "2022 में सुमन बेरी नीति आयोग के उपाध्यक्ष थे (1 मई 2022 से); अब अशोक कुमार लाहिड़ी (नियुक्ति 24 अप्रैल 2026) उपाध्यक्ष हैं।",
    "xe": "In 2022 Suman Bery was the Vice-Chairman of NITI Aayog (from 1 May 2022); now Ashok Kumar Lahiri (appointed 24 April 2026) is the Vice-Chairman."
+  },
+  "MQ-015839": {
+   "q": "25 दिसंबर 2026 की स्थिति के अनुसार भारत के विदेश सचिव कौन हैं?",
+   "qe": "Who is India's Foreign Secretary as on 25 December 2026?",
+   "x": "(c) 25 दिसंबर 2026 को विक्रम मिस्री विदेश सचिव हैं; 30 दिसंबर 2026 से पवन कपूर यह पद सँभालेंगे। मिस्री से पहले विनय मोहन क्वात्रा विदेश सचिव थे। एस. जयशंकर विदेश मंत्री हैं, सचिव नहीं।",
+   "xe": "As on 25 December 2026 Vikram Misri is Foreign Secretary; Pavan Kapoor is to take over on 30 December 2026. Before Misri, Vinay Mohan Kwatra was Foreign Secretary. S. Jaishankar is External Affairs Minister, not Secretary.",
+   "f": [
+    "15 जुलाई 2024 से विक्रम मिस्री भारत के विदेश सचिव हैं; 30 दिसंबर 2026 से पवन कपूर यह पद सँभालेंगे।"
+   ]
   }
  },
  "drop": [

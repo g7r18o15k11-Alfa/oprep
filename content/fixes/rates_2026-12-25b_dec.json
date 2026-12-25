@@ -180,7 +180,7 @@
   },
   {
    "old": "Vikram Misri is Foreign Secretary, Somanathan Cabinet Secretary",
-   "new": "Vikram Misri is Foreign Secretary (Pawan Kapoor from 30 December 2026), Somanathan Cabinet Secretary"
+   "new": "Vikram Misri is Foreign Secretary (Pavan Kapoor from 30 December 2026), Somanathan Cabinet Secretary"
   },
   {
    "old": "विदेश सचिव विक्रम मिस्री (14 जुलाई 2027 तक)।",
@@ -188,7 +188,7 @@
   },
   {
    "old": "Foreign Secretary Vikram Misri (until 14 July 2027).",
-   "new": "Foreign Secretary Vikram Misri (until 29 December 2026), then Pawan Kapoor."
+   "new": "Foreign Secretary Vikram Misri (until 29 December 2026), then Pavan Kapoor."
   },
   {
    "old": "विक्रम मिस्री (सेवा-विस्तार 14 जुलाई 2027 तक)",
@@ -196,7 +196,7 @@
   },
   {
    "old": "Vikram Misri (service extension up to 14 July 2027)",
-   "new": "Vikram Misri (until 29 December 2026); Pawan Kapoor from 30 December 2026"
+   "new": "Vikram Misri (until 29 December 2026); Pavan Kapoor from 30 December 2026"
   },
   {
    "old": "भारत के विदेश सचिव विक्रम मिस्री हैं; जुलाई 2026 में उनका कार्यकाल एक वर्ष बढ़ाकर 14 जुलाई 2027 तक कर दिया गया।",
@@ -204,7 +204,7 @@
   },
   {
    "old": "India's Foreign Secretary is Vikram Misri; in July 2026, his tenure was extended by one year to 14 July 2027.",
-   "new": "Foreign Secretary Vikram Misri's tenure was extended in July 2026 to 14 July 2027, but Pawan Kapoor is Foreign Secretary from 30 December 2026."
+   "new": "Foreign Secretary Vikram Misri's tenure was extended in July 2026 to 14 July 2027, but Pavan Kapoor is Foreign Secretary from 30 December 2026."
   },
   {
    "old": "मिस्री को एक वर्ष का विस्तार (14 जुलाई 2027 तक) मिला।",
@@ -212,7 +212,7 @@
   },
   {
    "old": "Misri got a one-year extension (till 14 July 2027).",
-   "new": "Misri got a one-year extension (till 14 July 2027); later the government appointed Pawan Kapoor as Foreign Secretary from 30 December 2026."
+   "new": "Misri got a one-year extension (till 14 July 2027); later the government appointed Pavan Kapoor as Foreign Secretary from 30 December 2026."
   },
   {
    "old": "नवंबर 2026 तक संयुक्त राष्ट्र के महासचिव कौन हैं?",
@@ -709,6 +709,22 @@
   {
    "old": "has not yet taken place; on 24 October 2026 the ISRO Chairman said that it would take place from Sriharikota in about two months.",
    "new": "has not yet taken place; its target is now 2027 (likely)."
+  },
+  {
+   "old": "21 नवंबर 2026 तक G1 का प्रक्षेपण नहीं हुआ; लक्ष्य 2026 की अंतिम तिमाही (दिसंबर) है।",
+   "new": "दिसंबर 2026 तक भी G1 का प्रक्षेपण नहीं हुआ; अब लक्ष्य 2027 (संभावित) है।"
+  },
+  {
+   "old": "G1 had not been launched by 21 November 2026; the target is the last quarter (December) of 2026.",
+   "new": "G1 had not been launched even by December 2026; the target is now 2027 (likely)."
+  },
+  {
+   "old": "तुर्की COP31 की मेज़बानी करेगा (ii)",
+   "new": "COP31 की मेज़बानी तुर्की ने की (ii)"
+  },
+  {
+   "old": "Turkey will host COP31 (ii)",
+   "new": "Turkey hosted COP31 (ii)"
   }
  ],
  "questions": []
