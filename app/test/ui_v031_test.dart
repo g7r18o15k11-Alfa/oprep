@@ -123,8 +123,9 @@ void main() {
       final p = resolvePick(m, sub: 'history', chapter: 'history-1', topic: t.id, kind: 'ol');
       expect(enabledTabs(p), {0, 1, 2});
       expect(p.tab, 1);
-      final noNotes = m.subjects.expand((s) => s.topics).firstWhere((x) => !x.hasNotes && x.q > 0);
-      final p2 = resolvePick(m, sub: noNotes.chapter.subject.id, chapter: noNotes.chapter.id, topic: noNotes.id, kind: 'notes');
+      // सिपाही के हर टॉपिक में अब नोट है; बिना नोट वाला टॉपिक दरोगा से
+      final noNotes = daroga.subjects.expand((s) => s.topics).firstWhere((x) => !x.hasNotes && x.q > 0);
+      final p2 = resolvePick(daroga, sub: noNotes.chapter.subject.id, chapter: noNotes.chapter.id, topic: noNotes.id, kind: 'notes');
       expect(enabledTabs(p2).contains(0), isFalse);
       // v0.3.2 (H): बिना नोट्स वाले टॉपिक का नोट्स-टैब खुलता है तभी जब पास के टॉपिक के नोट्स हों
       // ("इस टॉपिक के नोट्स अभी नहीं" + उसका लिंक) — नहीं तो बंद

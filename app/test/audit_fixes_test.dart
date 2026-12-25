@@ -47,7 +47,9 @@ void main() {
         expect(q['oe'], o['oe'], reason: q['id'] as String);
       }
     }
-    expect(seen, {...ans.keys, ...ord.keys}.difference(hidden));
+    // केवल असली पेपर में रखे प्रश्न (doubt_hold), जिनका असली पेपर पैक में नहीं
+    final hold = {...((jsonDecode(File('../content/fixes/doubt_hold_2026-12-25.json').readAsStringSync()) as Map)['app']['paper_only'] as List).cast<String>()};
+    expect(seen.union(hold), containsAll({...ans.keys, ...ord.keys}.difference(hidden)));
   });
 
   test('PDF का कचरा कहीं नहीं: टूटा ₹, छिपे ब्रैकेट-चिह्न, अलग पड़ी मात्रा, स्रोत-पेपर की पहचान', () {
