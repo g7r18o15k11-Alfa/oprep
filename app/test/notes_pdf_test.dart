@@ -127,7 +127,7 @@ void main() {
   test('APK की सूची का ढाँचा सही', () {
     final j = jsonDecode(File('assets/notes_pdf/index.json').readAsStringSync()) as Map;
     final f = j['files'] as Map;
-    final ids = <String>{};
+    final shas = <String, String>{}; // साझा नोट वाले टॉपिक एक ही फ़ाइल पर जाते हैं, पर फ़ाइल और sha हमेशा एक जोड़ी
     for (final e in f.entries) {
       expect('${e.key}', matches(RegExp(r'^(sipahi|daroga|ntpc|sscgd|agniveer|ncert)/[A-Za-z0-9_-]+$')));
       final m = e.value as Map;
@@ -136,7 +136,7 @@ void main() {
         final p = NotesPdfFile.of(x);
         expect(p, isNotNull, reason: '${e.key}');
         expect(p!.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));
-        if (p.drive != null) expect(ids.add(p.drive!), isTrue, reason: 'एक ही फ़ाइल दो जगह: ${e.key}');
+        if (p.drive != null) expect(shas.putIfAbsent(p.drive!, () => p.sha256), p.sha256, reason: 'एक फ़ाइल, दो sha: ${e.key}');
       }
     }
   });
