@@ -6,6 +6,7 @@ backup: Drive "Master Study Bank/99 — workspace बैकअप (6 दिस�
 
 1. mb12.3 दोबारा बनाता है (backup + ऐप के tree/catalog + 201 ALFA + 209 NCERT नोट) और हर फ़ाइल का sha256 catalog से मिलाता है।
 2. apply107.py --dir + अध्ययन-बैंक v1.4 के वे 2 तथ्य जो पैक में पुराने थे + ताज़ा रेपो दर (apply_rates.py)।
+   फिर ऐप के पैक वाले प्रश्न-फ़ैसले (master_questions.py)।
 3. <आउट>/full = पूरा mb13; <आउट>/changed = केवल बदली फ़ाइलें + catalog.json (tools/hosting/bump_master_version.py के लिए)।
 4. ऐप में साथ जाने वाली प्रति (app/assets/master) की बदली फ़ाइलें और catalog।
 चढ़ाना इसमें नहीं है: Hosting और APK दोनों निदेशक की हाँ पर, एक साथ।
@@ -14,7 +15,11 @@ import gzip, hashlib, io, json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'content_pack'))
 from apply_rates import rules  # noqa: E402
+from tidy_powers import walk as powers  # noqa: E402
 from clean_text import strip_ad  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import master_questions  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 BACKUP, OUT = map(os.path.abspath, sys.argv[1:3])
@@ -115,10 +120,12 @@ def main():
                 if q.get(k) and strip_ad(q[k]) != q[k]:
                     q[k] = strip_ad(q[k])
                     n['विज्ञापन/शीर्षक'] += 1
-        new = {**d, 'q': [q if q.get('or') == 'pyq' else question(q) for q in d['q']], 'f': fix(d['f'])} if 'q' in d else {**d, 'md': fix(d['md'])}
+        new = {**d, 'q': [question(q) for q in d['q']], 'f': fix(d['f'])} if 'q' in d else {**d, 'md': fix(d['md']).replace('**J**\n\n**K ⁻ ¹ mol ¹**', '**J K⁻¹ mol⁻¹**')}
+        new = powers(new)[0]  # "10 ⁻ ²³" → "10⁻²³", "⁺ H" → "H⁺"
         if new != rd(f'{full}/{p}'):
             put(f'{full}/{p}', gz(new))
     print('दरें और विज्ञापन:', dict(n))
+    print('प्रश्न-फ़ैसले:', master_questions.apply(full, list(cat['files']), rd, lambda p, d: put(f'{full}/{p}', gz(d))))
 
     changed = []
     for p, m in cat['files'].items():
