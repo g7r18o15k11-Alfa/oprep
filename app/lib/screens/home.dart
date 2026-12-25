@@ -7,6 +7,7 @@ import '../core/l10n.dart' show S;
 import '../engine/qfilter.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show TrialStrip;
 import '../widgets/gfx/game.dart';
 import 'about.dart';
 import 'record_flow.dart' show startAppRecording;
@@ -64,14 +65,15 @@ class _TodayTabState extends State<TodayTab> {
       if (mounted) st.settle();
     });
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
       children: [
         // ऊपरी प्लेयर-पट्टी/शीर्षक/औज़ार अब HomeShell में (हर टैब पर एक जैसे) — यहाँ दोहराए नहीं
         // निदेशक (दूसरा फ़ीडबैक, 19 दिसं): आज पन्ने के ऊपर ही परीक्षा बदलने का विकल्प (वही परीक्षा-शीट)
         if (!Flavor.isConstable) const AajExamBar(),
+        const TrialStrip(padding: EdgeInsets.only(bottom: 6)), // पहले महीने के बचे दिन; स्विच बंद / Play / PRO पर ऊँचाई 0
         const MovedHint(),
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
-        if (st.cloud.social) ...[const SizedBox(height: 8), const TogetherInviteBanner()],
+        if (st.cloud.social) const TogetherInviteBanner(),
         const StudyTodayBox(),
         TodayMission(exam: exam, items: items, available: _usable(st, exam), fallback: exam != st.exam ? s.f('td_exam_fallback', {'a': st.examName(st.exam), 'b': st.examName(exam)}) : null),
       ],

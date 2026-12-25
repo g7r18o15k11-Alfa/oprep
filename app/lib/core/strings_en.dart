@@ -2327,7 +2327,7 @@ const Map<String, String> stringsEn = {
   't7_rs_corner': 'Which corner should the box sit in?',
   't7_rs_sound_h': 'Game sound and music',
   't7_rs_sound_app_h': 'App sound',
-  't7_rs_count_h': 'How many questions do you want to do?',
+  't7_rs_count_h': 'How many questions?',
   't7_rs_custom': 'Custom',
   't7_tip_h': 'A tip for you',
   't7_tip_later': 'Later',
@@ -3245,4 +3245,9 @@ const Map<String, String> stringsEn = {
   'tri_hero_s': 'If you buy PRO now, its days count from today',
   'tri_again': '{t} · again today',
   'tri_safe': 'Your progress, coins and mistake diary are safe',
+  // 25 दिसं: पन्नों की जगह और बटन
+  'lay_invite': 'Invite a friend',
+  'lay_add_friend': 'Add friend',
+  'lay_half_ait': 'AI Study\nTeacher',
+  'lay_half_bot': 'ALFA\nStudy Bot',
 };

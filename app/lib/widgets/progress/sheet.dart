@@ -252,13 +252,11 @@ class StatRow extends StatelessWidget {
           ),
       ]),
     );
-    // हल्का 3D झुकाव (दायाँ हिस्सा थोड़ा पीछे) — GameStrip जैसा
-    final tilted = Transform(alignment: Alignment.centerLeft, transform: Matrix4.identity()..setEntry(3, 2, .0010)..rotateY(-.07), child: body);
     return Semantics(
       button: onTap != null,
       label: '$label: ${format(value)}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: tilted),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
     );
   }
 }

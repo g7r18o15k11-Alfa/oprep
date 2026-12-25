@@ -548,7 +548,7 @@ class _LookCustomizerState extends State<LookCustomizer> {
             color: _colors[x]!,
             title: s.t('gp_g_${x.name}'),
             sub: _current(s, look, st, x),
-            height: 46,
+            height: 42,
             tilt: false,
             lead: Icon(_icons[x], color: _colors[x], size: 20),
             trailing: DropArrow(open: _open == x, color: _colors[x]),
@@ -557,7 +557,7 @@ class _LookCustomizerState extends State<LookCustomizer> {
           AnimatedSize(
             duration: const Duration(milliseconds: 180),
             alignment: Alignment.topCenter,
-            child: _open == x ? Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 8), child: _panel(st, look, x)) : const SizedBox(width: double.infinity),
+            child: _open == x ? Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 4), child: _panel(st, look, x)) : const SizedBox(width: double.infinity),
           ),
           const SizedBox(height: 6),
         ],

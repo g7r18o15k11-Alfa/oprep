@@ -826,7 +826,7 @@ class _TypeRow extends StatelessWidget {
     final edge = selected ? AC.gold : Color.lerp(mix ? const Color(0xFF9AA6C4) : color, Colors.white, 0.25)!.withValues(alpha: on ? 0.55 : 0.25);
     final depth = Color.lerp(mix ? const Color(0xFF3A3F66) : color, Colors.black, 0.62)!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Semantics(
         button: true,
         enabled: on,
@@ -848,11 +848,12 @@ class _TypeRow extends StatelessWidget {
                     : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors, stops: const [0, 0.45, 1]),
                 shadows: [
                   // नीचे की गहरी परत (3D मोटाई)
-                  BoxShadow(color: depth, offset: const Offset(0, 3.5)),
+                  BoxShadow(color: depth, offset: const Offset(0, 3)),
                   if (selected) BoxShadow(color: AC.gold.withValues(alpha: 0.45), blurRadius: 12, spreadRadius: -2),
                 ],
               ),
               child: Stack(
+                fit: StackFit.passthrough, // वरना नाम 40 की पट्टी में ऊपर चिपकता है
                 children: [
                   // ऊपर का चमक-किनारा + ऊपरी आधे पर हल्की परत (उभरा हुआ)
                   Positioned(

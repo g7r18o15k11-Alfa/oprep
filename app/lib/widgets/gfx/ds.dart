@@ -206,15 +206,15 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
       scale: _down ? .98 : 1,
       duration: const Duration(milliseconds: 120),
       child: Container(
-        // दिखने में 45 + नीचे 3 का "होंठ" = 48 dp छूने की जगह
-        height: 45,
+        // 25 दिसं: दिखने में 41 + नीचे 3 का "होंठ" = 44 dp छूने की जगह
+        height: 41,
         margin: const EdgeInsets.only(bottom: 3),
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: ShapeDecoration(
           shape: on ? shape : const _SlantShape(side: BorderSide(color: C.line)),
           color: on ? null : const Color(0xFF1E2532),
           gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad) : null,
-          shadows: on ? [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5)), if (!lite) BoxShadow(color: grad[1].withValues(alpha: .28), blurRadius: 14, spreadRadius: -4, offset: const Offset(0, 5))] : null,
+          shadows: on ? [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3)), if (!lite) BoxShadow(color: grad[1].withValues(alpha: .28), blurRadius: 14, spreadRadius: -4, offset: const Offset(0, 5))] : null,
         ),
         child: Center(
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -291,7 +291,7 @@ class TonalBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = onPressed != null;
     final box = Container(
-      height: 40,
+      height: 36,
       padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 4 : 14),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [C.tint(color, .22), C.tint(color, .08)]),
@@ -319,7 +319,7 @@ class TonalBtn extends StatelessWidget {
   }
 }
 
-/// लिंक-बटन — सिर्फ़ अक्षर, सुनहरा या उस चीज़ का रंग; 48×48 छूने की जगह
+/// लिंक-बटन — सिर्फ़ अक्षर, सुनहरा या उस चीज़ का रंग; 44×48 छूने की जगह
 class LinkBtn extends StatelessWidget {
   const LinkBtn(this.label, {super.key, this.color = C.gold, this.onPressed, this.icon, this.chevron = true});
   final String label;
@@ -332,7 +332,7 @@ class LinkBtn extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: onPressed,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -345,7 +345,7 @@ class LinkBtn extends StatelessWidget {
       );
 }
 
-/// दर्जा 3 — chip। 32 dp दिखता; छूने की जगह 48 (ऊपर-नीचे 8 hit-slop)। चुना = भरा + किनार + ✓।
+/// दर्जा 3 — chip। 32 dp दिखता; छूने की जगह 44 (ऊपर-नीचे 6 hit-slop)। चुना = भरा + किनार + ✓।
 class ChipX extends StatelessWidget {
   const ChipX(this.label, {super.key, this.selected = false, this.color = C.gold, this.dot = false, this.icon, this.onTap, this.enabled = true, this.trailing});
   final String label;
@@ -392,14 +392,14 @@ class ChipX extends StatelessWidget {
         child: InkWell(
           customBorder: const SlantBorder(slant: 7),
           onTap: enabled ? onTap : null,
-          child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: chip),
+          child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: chip),
         ),
       ),
     );
   }
 }
 
-/// Dropdown का खाना — ऊपर 18 का लेबल ("1. विषय"), 44 का खाना, सुनहरा ⌄। छूने पर शीट।
+/// Dropdown का खाना — ऊपर 18 का लेबल ("1. विषय"), 40 का खाना, सुनहरा ⌄। छूने पर शीट।
 class DropField extends StatelessWidget {
   const DropField({super.key, required this.label, required this.value, this.accent = C.gold, this.icon, this.onTap, this.placeholder = false});
   final String label, value;
@@ -424,7 +424,7 @@ class DropField extends StatelessWidget {
               onTap: onTap,
               borderRadius: BorderRadius.circular(12),
               child: Ink(
-                height: 44,
+                height: 40,
                 padding: const EdgeInsets.only(left: 12, right: 6),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [Color(0xE61C2330), Color(0xD9151A23)]),

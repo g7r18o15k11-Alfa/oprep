@@ -165,9 +165,9 @@ void main() {
 
   // ---- (3) ख़ाली हालतें: पेपर / योग्यता / वन-लाइनर
   for (final (lang, w, tag) in _sizes) {
-    testWidgets('पूरे पेपर: पेपर-सूची न खुले → साफ़ ख़ाली संदेश ($tag)', (t) async {
+    testWidgets('पूरे पेपर: न पेपर-सूची खुले, न नए मॉक की सूची → साफ़ ख़ाली संदेश ($tag)', (t) async {
       _phone(t, w: w);
-      final st = await _flaky(t, _FlakySource({'sipahi/mocks/index.json.gz'}), lang: lang);
+      final st = await _flaky(t, _FlakySource({'sipahi/mocks/index.json.gz', 'sipahi/practice.json.gz'}), lang: lang);
       await t.pumpWidget(app(st, const PapersScreen(exam: 'sipahi')));
       await _wait(t);
       expect(find.byKey(const ValueKey('papers_loading')), findsNothing);

@@ -17,7 +17,7 @@ import 'mcq_setup.dart' show showPyqChooser;
 import '../core/app_state.dart';
 import '../engine/study_pick.dart';
 import 'study_finder.dart';
-import 'study_bot.dart' show StudyBotStrip;
+import '../widgets/attract.dart' show StudyBotGoldBtn;
 import '../widgets/topic_picker.dart' show GoldStepBox;
 
 /// पढ़ाई टैब (v0.3.6, ux_simplify/PLAN.md §2): ☰ · "पढ़ाई" · परीक्षा-बिल्ला · क़दम 1 डिब्बा (विषय ▾ → भाग ▾ → टॉपिक ▾) ·
@@ -31,7 +31,7 @@ class StudyTab extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final exam = st.exam;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 2, 16, 16), children: [
       TabHeader(
         title: s.t('tab_study'),
         voiceId: 'study',
@@ -46,15 +46,15 @@ class StudyTab extends StatelessWidget {
                 key: const ValueKey('study_exam_badge'),
                 label: s.t('exam_sheet_title'),
                 onTap: () => pickExam(context)),
+        // 25 दिसं (निदेशक): Study Bot सुनहरा, लूप में चमकता, सबसे ऊपर — परीक्षा की ही पंक्ति में, अलग पट्टी की जगह बची
+        trailing: const StudyBotGoldBtn(key: ValueKey('study_bot_strip')),
       ),
       // दौर 2: बड़ा शीर्षक "स्टडी एरिया" और AI टीचर अब शेल की PageTitle/PageToolsRow में — यहाँ दोहराव हटा
       // दौर 2 (निदेशक, 20 दिसं): हर परीक्षा में एक ही पूरा लेआउट; लोडिंग / त्रुटि + "दोबारा कोशिश" / ख़ाली — तीनों साफ़
       StudyBody(key: ValueKey('study_body_$exam'), exam: exam),
       // v0.4.0: मास्टर बैंक (सारी परीक्षाएँ, विषय-पेड़) — पुराने पैक के साथ-साथ (नीचे, ताकि क़दम 1-2 पहले दिखें)
       // दौर 3 (निदेशक, बिंदु 16): सबसे नीचे मास्टर बैंक ज़्यादा उभरे — सुनहरी चमकती फ़्रेम + आगे-पीछे होता तीर
-      // खंड SB: OPrep Study Bot 🤖 — मास्टर बैंक पट्टी के ठीक ऊपर (क़दम 1-2 पहले दिखें; तिरछी पट्टी 42–44dp)
-      const Padding(padding: EdgeInsets.only(top: 14), child: StudyBotStrip()),
-      const Padding(padding: EdgeInsets.only(top: 14), child: MasterSpotlight()),
+      const Padding(padding: EdgeInsets.only(top: 6), child: MasterSpotlight()),
     ]);
   }
 }
@@ -168,7 +168,7 @@ class StudyLayout extends StatelessWidget {
         StudyFinder(exam: exam, m: m, notice: soon)
       else
         _EmptyFinder(exam: exam, notice: soon!),
-      const GoldDivider(margin: EdgeInsets.fromLTRB(4, 10, 4, 4)),
+      const GoldDivider(margin: EdgeInsets.fromLTRB(4, 7, 4, 1)),
       Row(key: const ValueKey('study_more_in_menu'), children: [
         Expanded(
           child: GameBtn(
@@ -212,10 +212,8 @@ class StudyLayout extends StatelessWidget {
           ),
         ),
       ]),
-      const SizedBox(height: 8),
       GameBtn(key: const ValueKey('study_analysis'), label: s.t('ean_title'), icon: Icons.insights_rounded, kind: GameBtnKind.dark, color: G.green, height: 40, onTap: () => Navigator.push(context, page(ExamAnalysisScreen(exam: exam)))),
       if (m == null) ...[
-        const SizedBox(height: 8),
         GameBtn(key: const ValueKey('study_exam_info'), label: s.t('exam_info'), icon: Icons.info_outline_rounded, kind: GameBtnKind.dark, color: G.cyan, height: 40, onTap: () => Navigator.push(context, page(ExamInfoScreen(exam: exam)))),
       ],
     ]);
@@ -244,7 +242,7 @@ class _EmptyFinder extends StatelessWidget {
         AlfaSoonStrip(notice),
         for (var i = 0; i < 3; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 2),
             child: ActionStrip(
               key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
               icon: TopicTabs.icons[i],

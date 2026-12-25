@@ -656,7 +656,7 @@ class CommStrip extends StatelessWidget {
   }
 }
 
-/// किसी भी तिरछी पट्टी (SlantBorder slant 10, केवल दायाँ) पर रूप की आभा + हल्का 3D झुकाव।
+/// किसी भी तिरछी पट्टी (SlantBorder slant 10, केवल दायाँ) पर रूप की आभा। 25 दिसं: 3D झुकाव हटा — उससे दायाँ किनारा ऊपर के डिब्बों से अंदर रह जाता था।
 Widget commAura(BuildContext context, Widget strip, Color k, {required double height, bool hot = false, VoidCallback? onTap, String? label}) {
   final lite = GfxScope.lite(context);
   const shape = SlantBorder(slant: 10, both: false);
@@ -685,8 +685,7 @@ Widget commAura(BuildContext context, Widget strip, Color k, {required double he
         layers.add(Positioned(right: 16, bottom: 1, child: IgnorePointer(child: _Star(size: 3, color: Colors.white.withValues(alpha: .8)))));
       }
   }
-  Widget w = Stack(children: layers);
-  w = Transform(alignment: Alignment.centerLeft, transform: Matrix4.identity()..setEntry(3, 2, .0012)..rotateY(-.10), child: w);
+  final w = Stack(children: layers);
   if (onTap == null) return w;
   return Semantics(button: true, label: label, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: w));
 }

@@ -59,7 +59,7 @@ class MasterEntryCard extends StatelessWidget {
       color: G.gold2,
       lead: const MbIndex('', color: G.gold3, icon: Icons.account_tree_rounded),
       title: m.t('mb_entry_title'),
-      stats: [Text(m.t('mb_entry_short'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2))],
+      stats: [FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.t('mb_entry_short'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2)))],
       onTap: () => Navigator.push(context, page(const MasterHomeScreen())),
     );
   }
@@ -269,7 +269,7 @@ class MasterExamPicker extends StatelessWidget {
               MbSecHead(g.name(st.lang)),
               for (final e in reg.exams.where((e) => e.group == g.id))
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 7),
+                  padding: const EdgeInsets.only(bottom: 4),
                   child: MbStrip(
                     key: ValueKey('master_pick_${e.id}'),
                     color: e.id == current ? G.gold2 : G.blue,
@@ -359,7 +359,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
           MbSecHead(chapters[ci].name(st.lang), top: 12, trailing: p.forChapter(chapters[ci]).freq > 0 ? _fire(m, p.forChapter(chapters[ci]).freq) : null),
           for (final (i, t) in [for (final t in chapters[ci].topics) if (p.forTopic(t).q + p.forTopic(t).facts > 0) t].indexed)
             Padding(
-              padding: const EdgeInsets.only(bottom: 7),
+              padding: const EdgeInsets.only(bottom: 4),
               child: MbStrip(
                 key: ValueKey('master_topic_${t.code}'),
                 color: G.strip(ci),
@@ -427,7 +427,7 @@ class MasterTopicScreen extends StatelessWidget {
         const SizedBox(height: 10),
         for (final (i, s) in subs.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 7),
+            padding: const EdgeInsets.only(bottom: 4),
             child: MbStrip(
               key: ValueKey('master_sub_${s.code}'),
               color: G.cyan,
@@ -868,7 +868,7 @@ class MasterPapersScreen extends StatelessWidget {
             const SizedBox(height: 6),
             for (final (i, p) in ps.indexed)
               Padding(
-                padding: const EdgeInsets.only(bottom: 7),
+                padding: const EdgeInsets.only(bottom: 4),
                 child: MbStrip(
                   key: ValueKey('master_paper_${p.id}'),
                   color: G.red,

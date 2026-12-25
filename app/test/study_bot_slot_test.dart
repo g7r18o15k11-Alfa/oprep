@@ -1,4 +1,4 @@
-// खंड SB_studybot_slot: OPrep Study Bot 🤖 WebView — खोल के नियम, लोकल सर्वर, असेट-मिलान, साइड पैनल (माइंड मैप के ठीक नीचे),
+// खंड SB_studybot_slot: OPrep Study Bot 🤖 WebView — खोल के नियम, लोकल सर्वर, असेट-मिलान, साइड पैनल (AI टीचर के बग़ल में),
 // पढ़ाई टैब का कार्ड + proof-चित्र।
 // चलाएँ: flutter test test/study_bot_slot_test.dart  (चित्र: --update-goldens → test/goldens/SB_slot/)
 import 'dart:convert';
@@ -21,8 +21,6 @@ void _phone(WidgetTester t, {double w = 360, double h = 640}) {
   t.view.devicePixelRatio = 3.0;
   t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
 }
-
-Finder _drawerScroll() => find.descendant(of: find.byKey(const ValueKey('drawer_list')), matching: find.byType(Scrollable)).first;
 
 /// flutter_test हर HttpClient को नकली (400) बना देता है — सर्वर-जाँच के लिए असली client
 class _RealHttp extends HttpOverrides {}
@@ -217,7 +215,7 @@ void main() {
 
   group('साइड पैनल प्रवेश', () {
     for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-      testWidgets('$lang $w: "OPrep Study Bot 🤖" माइंड मैप के ठीक नीचे, छूने पर स्क्रीन (शीर्षक + लोकल URL), back पर बंद', (t) async {
+      testWidgets('$lang $w: "OPrep Study Bot 🤖" AI टीचर के बग़ल में आधी पट्टी, छूने पर स्क्रीन (शीर्षक + लोकल URL), back पर बंद', (t) async {
         _phone(t, w: w);
         AppDrawer.openAll();
         String? opened;
@@ -228,20 +226,15 @@ void main() {
         t.state<HomeShellState>(find.byType(HomeShell)).openMenu();
         await settle(t);
         final f = find.byKey(const ValueKey('dr_studybot'));
-        await t.scrollUntilVisible(f, 150, scrollable: _drawerScroll());
-        await t.pump();
-        final c = Scrollable.ensureVisible(t.element(f), alignment: .5);
-        await t.pump();
-        await c;
-        await settle(t);
-        expect(find.descendant(of: f, matching: find.text(st.s.t('sb_title'))), findsOneWidget);
+        expect(f.hitTestable(), findsOneWidget, reason: 'बिना स्क्रॉल के पहली स्क्रीन पर');
+        expect(find.descendant(of: f, matching: find.text(st.s.t('lay_half_bot'))), findsOneWidget);
         expect(st.s.t('sb_title'), 'OPrep Study Bot 🤖', reason: 'हर भाषा/जगह एक ही नाम');
-        // ठीक नीचे: माइंड मैप के बाद पहली पंक्ति, और "नोट्स" उसके बाद
-        final mm = t.getRect(find.byKey(const ValueKey('dr_mindmap'))), sb = t.getRect(f), notes = t.getRect(find.byKey(const ValueKey('dr_notes')));
-        expect(sb.top, greaterThanOrEqualTo(mm.bottom - 1));
-        expect(sb.top - mm.bottom, lessThan(8), reason: 'बीच में कोई और पंक्ति नहीं');
-        expect(notes.top, greaterThanOrEqualTo(sb.bottom - 1));
-        expect(sb.height, inInclusiveRange(40, 72));
+        // 25 दिसं (निदेशक): AI स्टडी टीचर | ALFA Study Bot एक ही पट्टी में, आधे-आधे
+        final ai = t.getRect(find.byKey(const ValueKey('dr_ai_teacher'))), sb = t.getRect(f);
+        expect(sb.top, ai.top);
+        expect(sb.left, greaterThan(ai.right));
+        expect(sb.width, moreOrLessEquals(ai.width, epsilon: .5));
+        expect(sb.height, 44);
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/SB_slot/drawer_${lang}_${w.toInt()}.png'));
         await t.tap(f);
         await settle(t);
@@ -263,7 +256,7 @@ void main() {
 
   group('पढ़ाई टैब का कार्ड', () {
     for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-      testWidgets('$lang $w: मास्टर बैंक के ठीक ऊपर तिरछी पट्टी 40–44dp, overflow नहीं, छूने पर स्क्रीन', (t) async {
+      testWidgets('$lang $w: सबसे ऊपर, परीक्षा की पंक्ति में सुनहरा बटन 40–46dp, overflow नहीं, छूने पर स्क्रीन', (t) async {
         _phone(t, w: w);
         StudyBotScreen.debugWebOverride = (url) => _stub(url, (_) {});
         final st = await seeded(t, lang: lang);
@@ -272,22 +265,16 @@ void main() {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(1);
         await settle(t);
         final f = find.byKey(const ValueKey('study_bot_strip'));
-        await t.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
-        await t.pump();
-        final c = Scrollable.ensureVisible(t.element(f), alignment: .6);
-        await t.pump();
-        await c;
-        await settle(t);
+        expect(f.hitTestable(), findsOneWidget, reason: 'बिना स्क्रॉल के पहली स्क्रीन पर');
         expect(t.takeException(), isNull, reason: 'कोई overflow नहीं');
         final r = t.getRect(f);
-        expect(r.height, inInclusiveRange(40, 44));
+        expect(r.height, inInclusiveRange(40, 46));
         expect(r.left, greaterThanOrEqualTo(0));
         expect(r.right, lessThanOrEqualTo(w));
         expect(find.descendant(of: f, matching: find.text('OPrep Study Bot 🤖')), findsOneWidget);
-        final spot = find.byKey(const ValueKey('master_spotlight'));
-        expect(spot, findsOneWidget);
-        expect(t.getRect(spot).top, greaterThan(r.bottom), reason: 'मास्टर बैंक पट्टी के ठीक ऊपर');
-        expect(t.getRect(spot).top - r.bottom, lessThan(24));
+        final exam = t.getRect(find.byKey(const ValueKey('study_exam_badge'))), step1 = t.getRect(find.byKey(const ValueKey('study_step1_box')));
+        expect(r.left, greaterThan(exam.right), reason: 'परीक्षा के दाएँ, उसी पंक्ति में');
+        expect(r.bottom, lessThanOrEqualTo(step1.top + 1));
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/SB_slot/study_${lang}_${w.toInt()}.png'));
         await t.tap(f);
         await settle(t);

@@ -10,6 +10,7 @@ import '../widgets/coach_marks.dart';
 
 import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
+import '../widgets/community_ui.dart' show CommBackdrop;
 import '../widgets/gfx/game.dart';
 import '../widgets/player/player.dart';
 import '../widgets/rewards.dart';
@@ -176,7 +177,7 @@ class HomeShellState extends State<HomeShell> {
     // v0.3.3 पहली बार का मार्गदर्शन — इस टैब का (पुराने छात्र को कभी नहीं; टेस्ट में बंद)
     maybeShowTour(context, const ['today', 'study', 'room', 'community', 'progress', 'leaderboard'][_index]);
     // v0.3.7: 6वाँ टैब लीडरबोर्ड (index 5 — पुराने index 0…4 वैसे ही; पट्टी पर "साथी" के बाद दिखता है)
-    final tabs = [const TodayTab(), const StudyTab(), const RoomTab(), const CommunityTab(), const ProgressTab(), const LeaderboardTab()];
+    final tabs = [const TodayTab(), const StudyTab(), const RoomTab(), const CommunityTab(backdrop: false), const ProgressTab(), const LeaderboardTab()];
     // back: मेनू खुला हो तो सिर्फ़ मेनू बंद; दूसरे टैब से पहले "आज" पर; "आज" पर पुष्टि-संवाद
     // (ऐप कभी सीधे बंद नहीं; टेस्ट/क्विज़ अपनी route पर ख़ुद पूछते हैं)
     return PopScope(
@@ -198,10 +199,16 @@ class HomeShellState extends State<HomeShell> {
         drawerScrimColor: const Color(0x99000000),
         // बाएँ किनारे से खींचना Android के back-gesture से टकराता है — सिर्फ़ 3-बटन navigation पर
         drawerEnableOpenDragGesture: MediaQuery.systemGestureInsetsOf(context).left == 0,
+        // 25 दिसं (निदेशक): रैंक जैसा चलता पीछे का दृश्य (तैरते रोशनी-कण) आज, पढ़ाई, प्रगति पर भी। सेल्फ़ स्टडी (घड़ी) शांत।
+        // कम्युनिटी का अपना नियॉन दृश्य अब पूरी स्क्रीन के पीछे (पहले शीर्षक के नीचे से रंग कटा दिखता था); तब Aurora रुकी रहती है।
         body: Aurora(
           colors: _index < Hues.tabs.length ? Hues.tabs[_index] : const [C.gold, C.mock, C.physical],
-          particles: _index == 5,
-          child: SafeArea(
+          particles: const {0, 1, 4, 5}.contains(_index),
+          phase: _index == 3 ? .15 : null,
+          child: Stack(fit: StackFit.expand, children: [
+            if (_index == 3) const CommBackdrop(key: ValueKey('comm_backdrop'), child: SizedBox.expand()),
+            SafeArea(
+            key: const ValueKey('shell_body'),
             bottom: false,
             // निदेशक (दूसरा फ़ीडबैक भाग 2, "स्थायी नियम" 1): हर मुख्य टैब पर एक जैसा ऊपरी हिस्सा —
             // PlayerBar (☰ · षट्कोण-अवतार · लेवल · ID · सिक्के) → बड़ा बीच का PageTitle → औज़ार-पंक्ति → पन्ना।
@@ -225,6 +232,7 @@ class HomeShellState extends State<HomeShell> {
               ),
             ]),
           ),
+          ]),
         ),
         bottomNavigationBar: GameNavBar(
           index: _index,
@@ -358,14 +366,16 @@ class _NavItem extends StatelessWidget {
         Padding(
           // चुने तिरछे खाने की किनारों से अक्षर न टकराएँ — लंबा नाम उससे पहले दूसरी पंक्ति में
           padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 5),
-          child: Text(
-            item.$4,
+          // एक शब्द ("Progress") बीच से न टूटे — ज़रूरत हो तो थोड़ा छोटा; दो शब्द दो पंक्ति में
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+            narrow || item.$4.length > 7 ? item.$4.replaceFirst(' ', '\n') : item.$4,
             maxLines: 2,
             textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
             style: ts(narrow ? 11 : 12, w: selected ? FontWeight.w900 : FontWeight.w700, c: ink, h: 1.0)
                 .copyWith(shadows: selected ? const [Shadow(color: Color(0x66FFB300), blurRadius: 4)] : null),
-          ),
+          )),
         ),
       ]),
     );
@@ -425,16 +435,23 @@ class TabHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = exam != null || trailing != null
         ? SizedBox(
-            height: 48,
+            height: 46,
             child: Row(children: [
-              if (exam != null) Expanded(child: Align(alignment: Alignment.centerLeft, child: exam)) else const Spacer(),
-              if (trailing != null) Flexible(child: Align(alignment: Alignment.centerRight, child: trailing)),
+              // दोनों हों: परीक्षा अपने नाम जितनी (पंक्ति के आधे तक), बाक़ी चौड़ाई [trailing] की
+              if (exam != null && trailing != null)
+                ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .42), child: exam)
+              else if (exam != null)
+                Expanded(child: Align(alignment: Alignment.centerLeft, child: exam))
+              else
+                const Spacer(),
+              if (exam != null && trailing != null) const SizedBox(width: 8),
+              if (trailing != null) Expanded(child: trailing!),
             ]),
           )
         : null;
     if (row == null && below == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 3),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ?row,
         if (below != null) Center(child: below!),
@@ -462,13 +479,14 @@ class HeaderExamField extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A2108), Color(0xFF15110A)]),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.shield_rounded, color: G.gold2, size: 15),
-        const SizedBox(width: 5),
+        // बहुत छोटे फ़ोन पर ढाल का चिह्न हटे, ताकि नाम पढ़ने लायक़ रहे
+        if (MediaQuery.sizeOf(context).width >= 350) ...const [Icon(Icons.shield_rounded, color: G.gold2, size: 15), SizedBox(width: 5)],
         Flexible(
-          child: Text(name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.gold1, height: 1.1)),
+          // नाम कभी न कटे ("Bihar Da…"): जगह कम हो तो थोड़ा सिकुड़े
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(name, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.gold1, height: 1.1)),
+          ),
         ),
         if (onTap != null) DropArrow(icon: Icons.arrow_drop_down_rounded, color: G.gold2, size: 20),
       ]),

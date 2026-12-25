@@ -213,15 +213,19 @@ class WeekCountdown extends StatelessWidget {
       child: Row(children: [
         const Icon(Icons.timer_rounded, size: 16, color: G.cyan),
         const SizedBox(width: 5),
+        // पूरा समय दिखे ("5…" जैसा कटा नहीं); हफ़्ते की पट्टी बची जगह में
         Flexible(
-          flex: 3,
-          child: Text(s.f('mrk_new_week', {'d': left.inDays, 'h': left.inHours % 24}),
-              key: const ValueKey('lb_countdown_text'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13.5, w: FontWeight.w800, c: G.text, h: 1.1)),
+          flex: 6,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(s.f('mrk_new_week', {'d': left.inDays, 'h': left.inHours % 24}),
+                key: const ValueKey('lb_countdown_text'), maxLines: 1, style: ts(13.5, w: FontWeight.w800, c: G.text, h: 1.1)),
+          ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 6),
         // हफ़्ते का बीता हिस्सा
         Expanded(
-          flex: 2,
           child: Container(
             key: const ValueKey('lb_week_bar'),
             height: 6,
@@ -389,7 +393,7 @@ class RankStrip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: shape,
-            child: Stack(children: [
+            child: Stack(fit: StackFit.passthrough, children: [
               Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: accent)),
               if ((top3 || me) && !still)
                 Positioned.fill(

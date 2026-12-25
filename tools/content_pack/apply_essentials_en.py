@@ -13,7 +13,12 @@ DEV = re.compile('[ऀ-ॿ]')
 
 
 def main():
-    d = json.load(open(f'{ROOT}/content/fixes/essentials_en.json', encoding='utf-8'))
+    d = {'cards': {}, 'src': {}}
+    for f in sorted(glob.glob(f'{ROOT}/content/fixes/essentials_en*.json')):  # बाद वाली (107वाँ संशोधन) पहले वाली से ऊपर
+        r = json.load(open(f, encoding='utf-8'))
+        for i, v in r['cards'].items():
+            d['cards'].setdefault(i, {}).update(v)
+        d['src'].update(r.get('src', {}))
     seen, left, n = set(), [], 0
     for p in sorted(glob.glob(f'{PACK}/*/essentials.json.gz')):
         doc, hit = read(p), 0

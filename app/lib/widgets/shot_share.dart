@@ -160,7 +160,10 @@ class _WatermarkRow extends StatelessWidget {
 
 /// "स्क्रीनशॉट लेकर शेयर करें" — छोटा तिरछा आसमानी बटन (पन्ने के ऊपर)। पास के [ShotFrame] को चलाता है।
 class ShotShareButton extends StatelessWidget {
-  const ShotShareButton({super.key, this.shrinkNarrow = false});
+  const ShotShareButton({super.key, this.shrinkNarrow = false, this.iconOnly = false});
+
+  /// हमेशा केवल चिह्न (बग़ल में दूसरी पट्टी हो)
+  final bool iconOnly;
 
   /// 360 से कम चौड़ाई पर केवल चिह्न (बग़ल की पंक्ति — जैसे लीडरबोर्ड की उलटी-गिनती — न कटे)
   final bool shrinkNarrow;
@@ -168,7 +171,7 @@ class ShotShareButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final frame = ShotFrame.of(context);
-    final iconOnly = shrinkNarrow && MediaQuery.sizeOf(context).width < 360;
+    final iconOnly = this.iconOnly || shrinkNarrow && MediaQuery.sizeOf(context).width < 360;
     const k = Color(0xFF38BDF8);
     return Semantics(
       button: true,

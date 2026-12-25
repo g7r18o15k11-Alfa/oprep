@@ -719,7 +719,7 @@ class BoardRowTile extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 5),
       child: GestureDetector(
         key: ValueKey('board_row_${r.uid}'),
         behavior: HitTestBehavior.opaque,
@@ -1087,7 +1087,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
         if (gs.isNotEmpty) CommSection(s.t('cx_gr_mine'), color: pal.strips[2], count: gs.length),
         for (final g in gs)
           Padding(
-            padding: const EdgeInsets.only(bottom: 7, right: 4),
+            padding: const EdgeInsets.only(bottom: 4),
             child: CommStrip(
               key: ValueKey('gr_row_${g.id}'),
               color: pal.strips[2],
@@ -1387,7 +1387,7 @@ class _MembersSheetState extends State<MembersSheet> {
             return Column(children: [
               for (final m in snap.data!)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6, right: 4),
+                  padding: const EdgeInsets.only(bottom: 4),
                   child: CommStrip(
                     color: m.online ? G.green : commColorFor(m.username),
                     height: 50,

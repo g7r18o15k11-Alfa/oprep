@@ -142,7 +142,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
           CommSection(s.t('lt_active'), color: G.green, count: live.length),
           for (final r in live)
             Padding(
-              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              padding: const EdgeInsets.only(bottom: 4),
               child: CommStrip(
                 key: ValueKey('lt_room_${r.id}'),
                 color: G.green,
@@ -210,7 +210,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
               final cancel = h['why'] == 'cancel';
               final k = cancel || net == 0 ? G.muted : (net > 0 ? G.green : G.red);
               return Padding(
-                padding: const EdgeInsets.only(bottom: 6, right: 4),
+                padding: const EdgeInsets.only(bottom: 4),
                 child: CommStrip(
                   color: k,
                   height: 42,
@@ -305,7 +305,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
     Widget modeStrip(LootMode m, String key, String title, String sub, IconData ic, Color k) {
       final on = mode == m;
       return Padding(
-        padding: const EdgeInsets.only(bottom: 7, right: 4),
+        padding: const EdgeInsets.only(bottom: 4),
         child: CommStrip(
           key: ValueKey(key),
           color: on ? k : G.muted,
@@ -837,7 +837,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
           CommSheetTitle(s.t('cx_lt_share'), icon: Icons.share_rounded, color: G.gold2),
           Padding(
-            padding: const EdgeInsets.only(bottom: 7, right: 4),
+            padding: const EdgeInsets.only(bottom: 4),
             child: CommStrip(
               key: const ValueKey('lt_share_app'),
               color: G.green,
@@ -858,7 +858,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           ),
           for (final g in gs)
             Padding(
-              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              padding: const EdgeInsets.only(bottom: 4),
               child: CommStrip(
                 key: ValueKey('lt_grp_${g.id}'),
                 color: k,
@@ -1167,7 +1167,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           final c = d > 0 ? G.green : (d < 0 ? G.red : G.muted);
           final name = u == svc.me ? s.t('lt_you') : '@${_name(u)}';
           return Padding(
-            padding: const EdgeInsets.only(bottom: 7, right: 4),
+            padding: const EdgeInsets.only(bottom: 4),
             child: CommStrip(
               key: ValueKey('lt_res_p_$u'),
               color: _teamColor[svc.players[u]?.team ?? 'A'] ?? G.cyan,

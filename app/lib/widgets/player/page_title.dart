@@ -48,7 +48,10 @@ class PageTitle extends StatelessWidget {
         }
         return Semantics(
           header: true,
-          child: Text(title, key: const ValueKey('tab_title'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: st(f)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown, // तंग फ़ोन पर नाम "…" से कटे नहीं
+            child: Text(title, key: const ValueKey('tab_title'), maxLines: 1, textAlign: TextAlign.center, style: st(f)),
+          ),
         );
       }),
     );

@@ -614,7 +614,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mr.mode': ('उत्तर कैसे दें', 'How to answer'),
   'mr.items': ('{n} लेवल', '{n} levels'),
   // ---------------- v0.3.7: प्रश्नों की गिनती, प्रश्न-पट्टी, भाषा ----------------
-  'cnt.title': ('कितने प्रश्न करने हैं?', 'How many questions do you want to do?'),
+  'cnt.title': ('कितने प्रश्न करने हैं?', 'How many questions?'),
   'cnt.avail': ('उपलब्ध: {n}', 'Available: {n}'),
   'cnt.hint': ('− / + दबाएँ या संख्या लिखें', 'Press − / + or type a number'),
   'cnt.less': ('एक प्रश्न कम करें', 'One question fewer'),

@@ -426,7 +426,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
       children: [
         for (final f in l)
           Padding(
-            padding: const EdgeInsets.only(bottom: 7, right: 4),
+            padding: const EdgeInsets.only(bottom: 4),
             child: CommStrip(
               key: ValueKey('lv_friend_${f.uid}'),
               color: commColorFor(f.username),
@@ -448,7 +448,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
   Widget _kinds(AppState st) {
     final s = st.s;
     Widget tile(LiveKind k) => Padding(
-      padding: const EdgeInsets.only(bottom: 8, right: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: CommStrip(
         key: ValueKey('lv_kind_${k.name}'),
         color: liveKindColor(k),
@@ -478,7 +478,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
         children: [
           for (final l in levels)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6, right: 4),
+              padding: const EdgeInsets.only(bottom: 4),
               child: CommStrip(
                 key: ValueKey('lv_level_${l.id}'),
                 color: liveKindColor(kind),
@@ -523,7 +523,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
           const SizedBox(height: 12),
           // पूरा विषय (डिफ़ॉल्ट) या एक टॉपिक (वैकल्पिक)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6, right: 4),
+            padding: const EdgeInsets.only(bottom: 4),
             child: CommStrip(
               key: const ValueKey('lv_whole_subject'),
               color: G.green,
@@ -540,7 +540,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
           for (final t in sb.topics)
             if (t.q >= 10)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6, right: 4),
+                padding: const EdgeInsets.only(bottom: 4),
                 child: CommStrip(
                   key: ValueKey('lv_topic_${t.id}'),
                   color: G.cyan,
@@ -970,7 +970,7 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
             (ArcadeGames.monsterBattle, Icons.shield_rounded),
           ])
             Padding(
-              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              padding: const EdgeInsets.only(bottom: 4),
               child: CommStrip(
                 key: ValueKey('ch_out_game_$id'),
                 color: G.violet,
@@ -1033,7 +1033,7 @@ class _ResultRow extends StatelessWidget {
       LiveOutcome.tie => (Icons.handshake_rounded, G.cyan, s.t('lv_res_tie')),
     };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7, right: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: CommStrip(
         key: ValueKey('lv_hist_${h.id}'),
         color: color,

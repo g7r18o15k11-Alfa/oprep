@@ -71,11 +71,12 @@ class _OpBtnState extends State<OpBtn> {
     }
     final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
     final body = Container(
-      constraints: BoxConstraints(minHeight: w.height),
+      // ऐप के GameBtn जैसा ही: दिखने में ≤38, छूने में 44
+      constraints: BoxConstraints(minHeight: w.height > 38 ? 38 : w.height),
       decoration: ShapeDecoration(
         shape: shape,
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
-        shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
+        shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       child: Row(
@@ -115,7 +116,7 @@ class _OpBtnState extends State<OpBtn> {
                 }
               : null,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 44),
             child: Center(heightFactor: 1, child: body),
           ),
         ),

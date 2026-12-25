@@ -129,7 +129,8 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
             Expanded(
               child: GameBtn(
                 key: const ValueKey('tm_video'),
-                label: '▶ ${s.t('tm_video_btn')}',
+                label: s.t('tm_video_btn'),
+                icon: Icons.play_arrow_rounded,
                 kind: GameBtnKind.danger,
                 height: 40,
                 onTap: () {

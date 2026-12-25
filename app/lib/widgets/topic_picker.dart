@@ -78,7 +78,7 @@ class GoldStepBox extends StatelessWidget {
   final List<Widget> children;
 
   /// दो डिब्बों के बीच की जगह
-  static const gap = 12.0;
+  static const gap = 8.0;
   static const border = 2.0;
 
   @override
@@ -182,7 +182,7 @@ class StudyActions extends StatelessWidget {
       if (locked) Padding(padding: const EdgeInsets.only(bottom: 6), child: ProLockStrip(what: pickName(pick))),
       for (var i = 0; i < 3; i++)
         Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: 2),
           child: ValueListenableBuilder<Object?>(
             valueListenable: launching,
             builder: (context, busy, _) => ActionStrip(
@@ -244,7 +244,7 @@ class StudyActions extends StatelessWidget {
   }
 }
 
-/// चरण A: पढ़ने के तरीक़े की आड़ी तिरछी पट्टी (40dp) — बाएँ आइकन + नाम, दाएँ गिनती; अपना रंग।
+/// चरण A: पढ़ने के तरीक़े की आड़ी तिरछी पट्टी (38dp, छूने में 44) — बाएँ आइकन + नाम, दाएँ गिनती; अपना रंग।
 /// [main] = अगला क़दम: पूरा भरा + लगातार चमक (स्क्रीन का एक ही लूप-बटन)। बंद = धुँधला (दबाने पर कारण)।
 class ActionStrip extends StatelessWidget {
   const ActionStrip({super.key, required this.icon, required this.color, required this.label, required this.onTap, this.count = '', this.semantic, this.main = false, this.enabled = true, this.busy = false});
@@ -263,7 +263,7 @@ class ActionStrip extends StatelessWidget {
         ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
         : [G.deep(c, .62), G.deep(c, .38), const Color(0xFF121730)];
     Widget body = Container(
-      height: 40,
+      height: 38,
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
       decoration: ShapeDecoration(
         shape: main ? shape : SlantBorder(slant: 10, side: BorderSide(color: c.withValues(alpha: .7), width: 1.2)),
@@ -295,7 +295,7 @@ class ActionStrip extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 46), child: Center(heightFactor: 1, child: body)),
+          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(heightFactor: 1, child: body)),
         ),
       ),
     );
@@ -479,7 +479,7 @@ class MiniPickField extends StatelessWidget {
               foregroundDecoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 3))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Row(children: [
-                  Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: color, height: 1.1))),
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: color, height: 1.1)))),
                   DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 16),
                 ]),
                 Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12)),

@@ -81,7 +81,7 @@ class MbStrip extends StatelessWidget {
         shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .55), width: 1.1)),
         gradient: LinearGradient(colors: [G.deep(k, .42), const Color(0xFF111630)], stops: const [0, .6]),
       ),
-      child: Stack(children: [
+      child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 9, bottom: 0, child: Container(width: 4, color: k)),
         Padding(
           padding: const EdgeInsets.fromLTRB(11, 6, 8, 6),
@@ -144,10 +144,10 @@ class MbPapersBand extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(title,
-              maxLines: 2,
+              maxLines: 3, // 320 / English में नाम पूरा दिखे
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.2,
-                  shadows: [Shadow(color: Color(0x88000000), offset: Offset(0, 1), blurRadius: 2)])),
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: MediaQuery.sizeOf(context).width < 350 ? 13 : 15, color: Colors.white, height: 1.15,
+                  shadows: const [Shadow(color: Color(0x88000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
         const SizedBox(width: 6),
         Container(

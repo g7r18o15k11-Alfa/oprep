@@ -525,7 +525,7 @@ class StudyTodayBox extends StatelessWidget {
     const target = StudyTracker.dailyTargetSec;
     final done = sec >= target;
     return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 8),
+      padding: const EdgeInsets.only(top: 2, bottom: 5),
       child: GameCard(
         key: const ValueKey('study_today'),
         pad: const EdgeInsets.fromLTRB(12, 7, 12, 9),
@@ -779,7 +779,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
           children: [
             for (final (i, t) in mission.indexed)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 3),
                 child: strip(t, i, n: i + 1),
               ),
           ],
@@ -787,7 +787,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
         // ग़लतियाँ = बड़ा मोटा लाल बटन, लगातार चमक (ख़तरे वाली बात)
         if (fix != null)
           Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 8),
+            padding: const EdgeInsets.only(top: 1, bottom: 3),
             child: GameBtn(
               key: const ValueKey('mission_fix'),
               label: fix.title,
@@ -818,7 +818,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
         // बाकी ख़ास काम (कमज़ोर टॉपिक, लेवल-अप) — पतली पट्टियाँ, बिना अलग शीर्षक
         for (final (j, t) in extra.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 3),
             child: strip(t, mission.length + j, wrap: true),
           ),
         // रविवार (PET-परीक्षा): आराम का दिन — अलग छोटी पंक्ति, सबसे नीचे (प्रगति-पट्टी के नीचे नहीं)
@@ -1026,6 +1026,7 @@ class AajMissionStrip extends StatelessWidget {
       constraints: wrap ? const BoxConstraints(minHeight: height) : null,
       decoration: ShapeDecoration(shape: shape, color: bg),
       child: Stack(
+        fit: StackFit.passthrough, // वरना पाठ 44 की पट्टी में ऊपर चिपकता है
         children: [
           if (wrap)
             ConstrainedBox(
@@ -1096,9 +1097,8 @@ class _AajGo extends StatelessWidget {
                 Text(locked!, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
               ],
             )
-          : Text(
+          : GoLabel(
               label,
-              maxLines: 1,
               style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: aajGoText, height: 1.1),
             ),
     );

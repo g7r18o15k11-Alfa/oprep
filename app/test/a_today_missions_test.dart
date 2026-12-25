@@ -348,7 +348,7 @@ void main() {
     await _tapStrip(t, 'missed');
     await settle(t);
     // छूटे मॉक की सूची → पहला
-    await t.tap(find.byIcon(Icons.play_arrow_rounded).first);
+    await t.tap(find.byIcon(Icons.play_arrow_rounded).hitTestable().first);
     await t.pump();
     await _examRun(t);
     await _backHome(t);

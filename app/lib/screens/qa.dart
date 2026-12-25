@@ -450,7 +450,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             CommSheetTitle('@${a?.name ?? widget.q.name}', icon: Icons.shield_rounded, color: G.red),
             Padding(
-              padding: const EdgeInsets.only(bottom: 7, right: 4),
+              padding: const EdgeInsets.only(bottom: 4),
               child: CommStrip(
                 key: const ValueKey('qa_mod_block'),
                 color: G.red,

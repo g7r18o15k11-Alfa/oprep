@@ -273,7 +273,7 @@ class _Fold extends StatelessWidget {
             gradient: LinearGradient(colors: [G.deep(k, open ? .7 : .5), const Color(0xFF121730)], stops: const [0, .6]),
             shadows: [BoxShadow(color: G.deep(k, .2), offset: const Offset(0, 3)), if (open && !GfxScope.lite(context)) BoxShadow(color: k.withValues(alpha: .4), blurRadius: 12)],
           ),
-          child: Stack(children: [
+          child: Stack(fit: StackFit.passthrough, children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: k)),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
@@ -294,7 +294,7 @@ class _Fold extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         strip,
         // कम-एनिमेशन में सीधे (AnimatedSize का Duration.zero layout-त्रुटि देता है)
@@ -519,7 +519,7 @@ class _LinkStrip extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7, right: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: onTap == null
           ? w
           : Semantics(button: true, label: sub == null ? title : '$sub, $title', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: w)),
