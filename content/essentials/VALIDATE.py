@@ -368,7 +368,7 @@ for d in data['decks']:
         if 'changeable' not in c or not isinstance(c['changeable'], bool): err(cid, 'changeable must be bool')
         if c.get('changeable'):
             if not c.get('checked_on'): err(cid, 'changeable without checked_on')
-            elif c['checked_on'] != '2026-11-29': err(cid, 'checked_on not today')
+            elif c['checked_on'] not in ('2026-11-29', '2026-12-22'): err(cid, 'checked_on not today')
             if not c.get('source'): err(cid, 'changeable without source')
         text = json.dumps(c, ensure_ascii=False)
         if ARABIC.search(text): err(cid, 'Arabic/Urdu-script character found')

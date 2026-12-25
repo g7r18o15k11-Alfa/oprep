@@ -53,22 +53,22 @@ Almost all questions on this topic are related to article numbers. Memorize this
 
 ## 3. Lok Sabha: composition and strength
 
-Figures for member counts (550, 552, 530, 20, 543, 545) are confusing. They are placed here in separate layers.
+Figures for member counts (850, 815, 35, 543 and the old 550, 552, 530, 20, 545) are confusing. They are placed here in separate layers.
 
 | Point | Value |
 |---|---|
-| Maximum members according to the Constitution (now) | **550**; after 104th amendment (previously **552**, when 2 nominated members were added) (CGL 2019, NTPC 2017, CPO 2017 +1) |
-| From territorial constituencies of states (direct election) | Maximum **530** (CGL 2019, NTPC 2017, CPO 2007) |
-| From Union Territories | Maximum **20** (NTPC 2017, CPO 2007) |
+| Maximum members according to the Constitution (now) | **850**; by the 107th Amendment, from 12 December 2026 (before that **550**, and before January 2020 **552** with 2 nominated members) (CGL 2019, NTPC 2017, CPO 2017 +1) |
+| From territorial constituencies of states (direct election) | Maximum **815** (before 12 December 2026 **530**) (CGL 2019, NTPC 2017, CPO 2007) |
+| From Union Territories | Maximum **35** (before 12 December 2026 **20**) (NTPC 2017, CPO 2007) |
 | Actual constituencies (as of early December 2026) | **543** (state seats are based on the 1971 census) (Bihar Police Constable 2024) |
 | Previous count: 530 from states + 13 from Union Territories + 2 nominated | **545** (nomination now ended) |
 | Tenure | **5 years** (CHSL 2017) |
 
-- A maximum of **530** members can be elected from the states' constituencies to the Lok Sabha, and according to the Constitution, a maximum of **20** from the Union Territories; their sum is 550. (NTPC 2017, CPO 2007)
+- A maximum of **815** members can be elected to the Lok Sabha from the states' constituencies and a maximum of **35** from the Union Territories; the total is **850**. Before 12 December 2026 it was **530 + 20 = 550**, and that is the answer in older questions. (NTPC 2017, CPO 2007)
 - The nomination of Anglo-Indians to the Lok Sabha was abolished by the **104th Constitutional Amendment**, therefore the maximum strength was reduced from 552 to **550**. The amendment has been effective since **25 January 2020**. (NTPC 2017, CPO 2017, Bihar Police SI 2002)
 - All Union Territories have representation in the Lok Sabha.
-- Seats are allocated to states based on **population**. According to the 84th Amendment (**2001**), the number of Lok Sabha and Legislative Assembly seats will remain frozen until the first census after **2026**.
-- The **132nd Amendment Bill**, which increases the seats to **850**, was passed by the Lok Sabha on **1 December 2026** and by the Rajya Sabha on **3 December 2026**. New seats will be formed only after delimitation; until then, there are **543** elected seats in the Lok Sabha (status as of 5 December 2026). (Bihar Police Constable 2024, CPO 2017, Bihar Police SI 2002)
+- Seats are allocated to states based on **population**. According to the 84th Amendment (**2001**), the number of Lok Sabha and Legislative Assembly seats was frozen until the first census after **2026**; under the 107th Amendment (**2026**) the states' share of seats stays linked to the 1971 census until **2051**.
+- The **107th Amendment** (132nd Amendment Bill, 2026) is in force from 12 December 2026. The limit has gone up, not the seats yet: at the first delimitation every state's seats will rise by **50 percent** (Bihar from 40 to 60); until then, there are **543** elected seats in the Lok Sabha. (Bihar Police Constable 2024, CPO 2017, Bihar Police SI 2002)
 - In Lok Sabha elections, one representative is elected from each constituency, and constituencies are kept at approximately equal population so that the value of every vote remains the same. The member from that constituency is called a **Member of Parliament** (MP).
 - A **majority** is required to form the government: at least **272** out of 543 elected members. All parties opposing the majority party or coalition are called the **opposition**; the Prime Minister is the head of the ruling party and selects ministers from among the MPs of their party.
 
@@ -94,7 +94,7 @@ Figures for member counts (550, 552, 530, 20, 543, 545) are confusing. They are 
 - This system came as an alternative to a **separate electorate**; in that system, the representative of a community would be elected only by voters of that same community. Tajamul Hussain (1949) called it a 'curse' for the country, and Jaipal Singh (1947) demanded reservation for Adivasis, not separate representation.
 - Initially, reservation was for **10 years** and was extended through amendments; now, with the **104th Amendment (2019)**, it is valid until **25 January 2030**. One-third of seats in local bodies are for women, and many states also have reservation for backward classes.
 - The President constitutes the **Delimitation Commission**, and it works with the Election Commission to draw the boundaries of constituencies and determine reserved seats. Tribal seats are placed where the tribal population is highest; caste seats are placed in areas with a higher proportion, but spread across the state.
-- A constitutional amendment is required for one-third reservation for women in the Lok Sabha and Legislative Assemblies; such bills have been introduced many times but were not passed due to a lack of consensus among parties. Women members in the Lok Sabha crossed the 10 percent mark for the first time in **2009**.
+- One-third reservation for women in the Lok Sabha and Legislative Assemblies came through the **106th Amendment (2023)**; before that such bills were introduced many times but were not passed due to a lack of consensus among parties. Under the 107th Amendment (2026) it will take effect after the first delimitation. Women members in the Lok Sabha crossed the 10 percent mark for the first time in **2009**.
 
 ## 5. Lok Sabha: term, dissolution and sequence
 
@@ -232,9 +232,9 @@ Here, qualification and disqualification are in separate articles, and the order
 
 ## 12. Confusions, tricks and key points
 
-> **Lok Sabha membership: 545, 552, 550 or 543?**
-> - Standard answer: Total **545** in Lok Sabha (530 + 13 + 2 nominated); in some exams, **552** (old maximum), **550** (current maximum), and **543** (elected seats) are also written. With the end of nomination, there are now 543 elected seats, and the maximum limit is 550.
-> - 850 seats is a matter after delimitation; for today's Lok Sabha, the answer is only **543** elected seats.
+> **Lok Sabha membership: 850, 550, 552, 545 or 543?**
+> - The maximum limit is now **850** (from 12 December 2026) and there are **543** elected seats. Older papers carry the answers of their time: maximum **552** (before 2020) or **550** (2020 to 2026), and total members **545** (530 + 13 + 2 nominated).
+> - The limit is 850, but the added seats will come only after the first delimitation; for today's Lok Sabha, the answer is only **543** elected seats.
 
 > **Rajya Sabha: 250, 245, 238, 233 or 12?**
 > - **250** = maximum (238 + 12); **245** = current total (233 elected + 12 nominated); **238** = maximum limit of elected members; **233** = current elected.
@@ -251,7 +251,7 @@ Here, qualification and disqualification are in separate articles, and the order
 > - Rajya Sabha: term 6 years, cycle 2 years, meaning 6 ÷ 2 = **3** parts; that is why **one-third** of members leave every time.
 
 > **Remember: Dates of change**
-> - Anglo-Indian nomination abolished from **25 January 2020**; number of seats fixed from the 84th Amendment (**2001**) until the **first census after 2026**.
+> - Anglo-Indian nomination abolished from **25 January 2020**; the number of seats was frozen by the 84th Amendment (**2001**) until the **first census after 2026**; after the 107th Amendment (**2026**) it will rise at the first delimitation.
 > - Statistics like reservation period and seat-number change with time; choose the answer only after looking at the date of the question in the exam.
 
 ## 13. At a glance
@@ -259,7 +259,7 @@ Here, qualification and disqualification are in separate articles, and the order
 | Point | Lok Sabha | Rajya Sabha |
 |---|---|---|
 | Other names | Popular House, House of the People, Lower House | Council of States, Upper House, Council of States (GD 2023, CGL 2019, CGL 2015) |
-| Maximum members | **550** | **250** (CPO 2017, Bihar Police SI 2017) |
+| Maximum members | **850** (before 12 December 2026 **550**) | **250** (CPO 2017, Bihar Police SI 2017) |
 | Election | Direct, by the public | Indirect, by MLAs, single transferable vote (Bihar Police Constable 2023, CGL 2016, SSC FCI Assistant 2012 +1) |
 | Term | 5 years (can be dissolved) | 6 years (permanent; one-third every 2 years) (Bihar Police Constable 2022, CHSL 2017, CPO 2017 +7) |
 | Minimum age | 25 years | 30 years (Bihar Police Constable 2024, CHSL 2017, CPO 2017 +8) |

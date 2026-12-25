@@ -110,7 +110,7 @@ According to Article 243Q, there are three types of municipalities in every stat
 - Criticism: Many states have not devolved most subjects, so the autonomy of the bodies has remained low and they often function like agencies implementing state-central programs.
 - In one text, there is a mention of devolving **29 subjects** to local governance through an amendment; for urban bodies, the **18** subjects of the Twelfth Schedule are counted separately.
 - The consensus-based amendment sequence includes the 52nd, 61st (voting age 21 to 18), 73rd, and 74th.
-- The demand for extending women's reservation to legislative assemblies and Parliament and its bill also remained in discussion.
+- One-third reservation for women in the Lok Sabha and State Assemblies was provided by the **106th Amendment (2023)**.
 - Comparison: In **Bolivia**, decentralization happened through the 1994 Popular Participation Law. There are **314** municipalities there and **20%** of the nationwide revenue goes to the municipalities.
 
 ## 9. Confusions, tricks and at a glance

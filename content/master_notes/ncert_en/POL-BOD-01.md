@@ -303,11 +303,11 @@ How the boundaries of Lok Sabha and Vidhan Sabha are decided, which constituenci
 - The highest number of reserved representatives for Scheduled Tribes are elected from **Madhya Pradesh**.
 - Reservation does not solve the problems of every group: Muslim MPs in the Lok Sabha have generally been slightly less than 6%, while they are about 13.5% of the population; this sparked a debate on whether the solution should be PR or other forms of reservation.
 
-- The **Delimitation Commission** decides the boundaries of constituencies based on the previous census. Its chairperson is a **retired judge of the Supreme Court**, and the **Chief Election Commissioner** or a commissioner nominated by them is included as a member.
+- The **Delimitation Commission** decides the boundaries of constituencies based on the previous census. Its chairperson is a **serving or former judge of the Supreme Court**, and the **Chief Election Commissioner** or a commissioner nominated by them is included as a member.
 - The orders of the commission are placed on the table of the Parliament or Vidhan Sabha, but they **cannot be amended**; the orders **cannot be challenged in court**.
 - Delimitation Commissions in India were constituted in **1952, 1963, 1973 and 2002**. The first commission was formed in **1952**. The chairperson of the 2002 commission was **Justice Kuldeep Singh** and it was based on the **2001 Census**.
 - The **87th Constitutional Amendment (2003)** made the **2001 Census** the basis for the delimitation of constituencies. Under the new delimitation, the first elections were held in **Karnataka** (**2008**). (CHSL 2014)
-- The re-delimitation of Lok Sabha constituencies is deferred until the **year 2026** (until the first census after that). By December 2026, the commission has been constituted four times; the **Delimitation (Second) Bill 2026**, which creates a new commission, was passed by the Lok Sabha in December 2026. (Status **13 December 2026**: Passed by Rajya Sabha on **3 December**; ratification by states is ongoing, Assam is the first state.) (Bihar Police Constable 2021)
+- The re-delimitation of Lok Sabha constituencies had been frozen until the **first census after 2026**. After the **107th Amendment** (in force from 12 December 2026), delimitation will use the **latest published census (2011)**; the share of seats of the states stays linked to the 1971 census until 2051. By December 2026, the commission has been constituted four times; the next commission will be set up under the Delimitation (Second) Act, 2026. (Bihar Police Constable 2021)
 
 | Delimitation Commission | Chairperson / Basis |
 |---|---|

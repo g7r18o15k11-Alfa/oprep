@@ -135,7 +135,7 @@ Numbers are asked most frequently here: 5 years, 6 months, 21 years, one-third.
 | Chairperson post | At least **one-third** of total Panchayat Chairperson posts at every level for women; the basis of reservation is gender and caste (SC/ST) |
 | OBC | Reservation can be provided only if the state wishes; most states have provided it |
 
-- The 73rd and 74th Amendments reserved one-third of seats for women in both Panchayats and Municipalities; constitutionally, women's reservation in the Indian political system has been provided only in Panchayati Raj Institutions. Such a bill could not be passed for Parliament and State Assemblies. (SSC Matric 2002)
+- The 73rd and 74th Amendments reserved one-third of seats for women in both Panchayats and Municipalities; for a long time only these local bodies had constitutional reservation for women. One-third reservation in Parliament and State Assemblies was added by the **106th Amendment (2023)**; under the 107th Amendment (2026) it will take effect after the first delimitation. (SSC Matric 2002)
 - **50% reservation**: On 27 August 2009, the Union Cabinet approved 50% reservation for women in Panchayati Raj Institutions. **Bihar** increased it to 50% in 2006 and became the first state to do so.
 - In practice, a large number of women have become Sarpanch-Chairpersons, but in many cases, the male members of the family continued to take decisions in their name; such cases are decreasing.
 

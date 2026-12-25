@@ -68,7 +68,7 @@ The Legislative Assembly is the direct house of the people; its membership, age 
 
 | Point | Legislative Assembly |
 |---|---|
-| Membership (Article 170) | Minimum **60** and maximum **500** directly elected members (NTPC 2025, Bihar Police SI 2023, NTPC 2022 +2) |
+| Membership (Article 170) | Minimum **60** and maximum **650** directly elected members (107th Amendment; before 12 December 2026 the maximum was **500**) (NTPC 2025, Bihar Police SI 2023, NTPC 2022 +2) |
 | Exception | Small states like **Goa, Sikkim and Mizoram**; Sikkim is an exception to the limit of 60 (NTPC 2022) |
 | Mode of election | **Direct** election by the people; one representative from every constituency (SSC Matric 2006) |
 | Tenure | **5 years** from the date of the first meeting, unless dissolved earlier; meaning the MLA's tenure is 5 years |
@@ -174,7 +174,7 @@ Finally, the pairs where examinees slip up the most, and a comparison table of t
 | Point | Legislative Assembly | Legislative Council |
 |---|---|---|
 | Article (Structure) | **170** | **171** |
-| Number of members | **60 to 500** (Exceptions: Goa, Sikkim, Mizoram) | Not less than **40**; not more than **one-third** of the Legislative Assembly (NTPC 2022) |
+| Number of members | **60 to 650**; before 12 December 2026 **60 to 500** (Exceptions: Goa, Sikkim, Mizoram) | Not less than **40**; not more than **one-third** of the Legislative Assembly (NTPC 2022) |
 | Election | Direct by the people | Indirect (5/6) and nomination (1/6) (SSC Matric 2006) |
 | Term | **5 years**, can be dissolved | Member **6 years**; House **permanent**, 1/3 retire every 2 years |
 | Minimum age | **25 years** | **30 years** |

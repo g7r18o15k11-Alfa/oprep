@@ -69,7 +69,7 @@ CHECKS = {
     "geo-earthquake-waves": "Focus vs epicentre, P/S/L properties, seismograph, Richter logarithmic, tsunami.",
     # polity
     "pol-three-organs": "Organs and Union/State bodies; Arts 79, 124, 214, 50, 75.",
-    "pol-parliament-structure": "Web-checked: Lok Sabha max 550 after 104th Amendment (552 earlier), 543 seats; Rajya Sabha 250 max (238+12), present 245 (233+12), 6-yr terms, ⅓ retire every 2 yrs, age 30/25; Arts 79, 108, 110, 249.",
+    "pol-parliament-structure": "Web-checked: Lok Sabha max 850 from 12 Dec 2026 by 107th Amendment, PIB PRID 2349050 (550 before, 552 before Jan 2020), 543 seats; Rajya Sabha 250 max (238+12), present 245 (233+12), 6-yr terms, ⅓ retire every 2 yrs, age 30/25; Arts 79, 108, 110, 249.",
     "pol-schedules": "Contents of all 12 schedules; 9th (1st Amdt 1951), 10th (52nd 1985), 11th/12th (73rd/74th 1992); 8th originally 14 languages, 92nd added 4.",
     "pol-constitution-parts": "Part-article ranges checked (I 1-4 ... XX 368); Arts 32, 21, 17, 280, 148, 324, 343.",
     "pol-fundamental-rights": "Six FRs with article ranges, 44th Amdt property right -> 300A, 21A, Arts 20-21 not suspendable, citizens-only articles.",
@@ -77,7 +77,7 @@ CHECKS = {
     "pol-emergency-provisions": "Arts 352/356/360 grounds, approval periods, 352 used 1962/1971/1975, 360 never, 356 first Punjab 1951, 44th Amdt changes, Bommai 1994.",
     "pol-panchayati-raj": "Three tiers with Bihar head titles (मुखिया, प्रमुख, अध्यक्ष), Balwant Rai Mehta 1957, Nagaur 2 Oct 1959, 73rd Amdt in force 24 Apr 1993, 29 subjects, 243K/243I, Bihar 50% women 2006, 74th 18 subjects.",
     "pol-judiciary-writs": "Hierarchy, CJI + 33 judges, retirement 65/62, Patna HC 1916, five writs and meanings, Arts 32/226 scope.",
-    "pol-president-election": "Electoral college composition (elected MPs + elected MLAs incl. Delhi & Puducherry; nominated and MLCs excluded), STV/PR, age 35, impeachment Art 61, VP election/removal, oaths.",
+    "pol-president-election": "Electoral college composition (elected MPs + elected MLAs incl. Delhi & Puducherry, and J&K by 107th Amendment, PIB FAQ 161090; nominated and MLCs excluded), STV/PR, age 35, impeachment Art 61, VP election/removal, oaths.",
     "pol-amendment-procedure": "Three methods with examples, no joint sitting, 24th Amdt assent, Kesavananda 1973, 42nd 'mini constitution', South Africa source.",
     # history
     "his-magadha-dynasties": "Dynasty sequence and conventional approximate dates; Udayin-Pataliputra, Kalashoka-2nd council, Kumaragupta I-Nalanda, Dharmapala-Vikramashila, Harsha note.",
