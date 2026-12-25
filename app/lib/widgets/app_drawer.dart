@@ -6,7 +6,7 @@ import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
 import '../screens/cloud_ui.dart' show googleLogin;
-import 'ai_teacher_button.dart' show AiTeacherStrip;
+import 'ai_teacher_button.dart' show AiHalfBtn;
 import 'coach_marks.dart';
 import 'voice_button.dart';
 
@@ -124,8 +124,6 @@ class AppDrawer extends StatelessWidget {
           key: const ValueKey('dr_ess'), sub: s.t('c8_dr_ess_s'), gold: true, onTap: () => run((c) => openEssentials(c))),
       _Item(Icons.hub_rounded, G.special2, s.t('mm_dr_title'),
           key: const ValueKey('dr_mindmap'), sub: s.t(Premium.instance.active() ? 'mm_dr_s' : 'mm_dr_s_free'), onTap: () => go(const MindMapScreen())),
-      // खंड SB: माइंड मैप के ठीक नीचे — OPrep Study Bot 🤖 (चैट ट्रायल, ऑफ़लाइन बैंक; नीला-बैंगनी = विशेष)
-      _Item(Icons.smart_toy_rounded, G.cyan, s.t('sb_title'), key: const ValueKey('dr_studybot'), sub: s.t('sb_dr_s'), onTap: () => go(const StudyBotScreen())),
       _Item(Icons.menu_book_rounded, G.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), onTap: () => study(0)),
       _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
       _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
@@ -244,7 +242,8 @@ class AppDrawer extends StatelessWidget {
                           key: const ValueKey('drawer_exam'),
                           compact: true,
                           label: s.t('exam_sheet_title'),
-                          hint: s.t('exam_change_hint'),
+                          // तंग फ़ोन: "बदलें" की जगह परीक्षा का पूरा नाम (▾ रहता है)
+                          hint: MediaQuery.sizeOf(context).width < 350 ? null : s.t('exam_change_hint'),
                           onTap: () => run((c) => pickExam(c)),
                         ),
                 ),
@@ -252,11 +251,11 @@ class AppDrawer extends StatelessWidget {
                 // निदेशक (19 दिसं): "ग़लतियाँ और सुधार" हमारा सबसे तगड़ा फ़ीचर — साइड पैनल में सबसे ऊपर, अलग से
                 if (avail)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(2, 2, 6, 6),
+                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 5),
                     child: GameStrip(
                       key: const ValueKey('dr_mistakes'),
                       color: G.red,
-                      height: 52,
+                      height: 44,
                       title: s.t('dr_mistakes_top'),
                       sub: mistakes > 0 ? s.f('dr_mistakes_left', {'n': mistakes}) : s.t('mk_empty_t'),
                       lead: const Icon(Icons.gps_fixed_rounded, color: G.red, size: 22),
@@ -265,9 +264,14 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
                 // निदेशक (19 दिसं): AI टीचर भी सबसे ऊपर, "ग़लतियाँ और सुधार" के ठीक नीचे — टीचर के असली चेहरे के साथ, स्पेशल रंग
+                // 25 दिसं (निदेशक): पट्टी बीच से आधी — बाएँ AI स्टडी टीचर, दाएँ ALFA Study Bot (नीचे सूची में दोहराव हटा)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 0, 6, 6),
-                  child: AiTeacherStrip(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen())),
+                  padding: const EdgeInsets.fromLTRB(2, 0, 2, 1),
+                  child: Row(children: [
+                    Expanded(child: AiHalfBtn.teacher(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen()))),
+                    const SizedBox(width: 6),
+                    Expanded(child: AiHalfBtn.bot(key: const ValueKey('dr_studybot'), onTap: () => go(const StudyBotScreen()))),
+                  ]),
                 ),
                 _Section(id: 'material', icon: Icons.auto_stories_rounded, title: s.t('dr_g_material'), color: G.green, children: material),
                 if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
@@ -432,7 +436,7 @@ class _Item extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           );
     return Padding(
-      padding: const EdgeInsets.only(top: 3),
+      padding: EdgeInsets.zero,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -441,9 +445,10 @@ class _Item extends StatelessWidget {
             // दिखने में पतली (~36 dp), छूने का क्षेत्र 44 dp
             constraints: const BoxConstraints(minHeight: 44),
             child: Center(
+              heightFactor: 1,
               child: Container(
-                constraints: const BoxConstraints(minHeight: 36),
-                padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
+                constraints: const BoxConstraints(minHeight: 38),
+                padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: gold ? const [Color(0xFF3A2B0B), Color(0xFF1E170A)] : [G.deep(color, .16), const Color(0xFF111628)],
@@ -521,7 +526,7 @@ class _SectionState extends State<_Section> {
     final c = widget.color;
     const shape = SlantBorder(slant: 10, both: false);
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 2),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(
           header: true,
@@ -669,7 +674,7 @@ class _Strip extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = SlantBorder(slant: 10, both: false);
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 2),
       child: Semantics(
         button: true,
         label: title,
@@ -817,7 +822,7 @@ class _DrawerHeader extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
+        padding: const EdgeInsets.fromLTRB(8, 6, 2, 1),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
@@ -836,14 +841,14 @@ class _DrawerHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // बंद करें · नीचे 🔊 (मेनू पहली बार खुलने पर एक बार अपने-आप बोलता है)
-            Column(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(tooltip: closeTip, onPressed: onClose, icon: const Icon(Icons.close_rounded, color: C.muted)),
-              const VoiceReplayButton('menu', intro: true, size: 32),
-            ]),
+            // बंद करें (🔊 नीचे; मेनू पहली बार खुलने पर एक बार अपने-आप बोलता है)
+            IconButton(tooltip: closeTip, onPressed: onClose, icon: const Icon(Icons.close_rounded, color: C.muted)),
           ]),
-          const SizedBox(height: 4),
-          Align(alignment: Alignment.centerLeft, child: examBadge),
+          // 25 दिसं: 🔊 परीक्षा की ही पंक्ति में (पहले ✕ के नीचे — बिल्ले के नीचे ख़ाली जगह बनती थी)
+          Row(children: [
+            Expanded(child: Align(alignment: Alignment.centerLeft, child: examBadge)),
+            const VoiceReplayButton('menu', intro: true, size: 32),
+          ]),
         ]),
       ),
     );

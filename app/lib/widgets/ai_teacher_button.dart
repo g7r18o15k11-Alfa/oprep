@@ -100,48 +100,48 @@ class _AiTeacherButtonState extends State<AiTeacherButton> {
   }
 }
 
-/// साइड पैनल की उभरी पट्टी: बड़ा चेहरा + "AI टीचर" + "कोई भी डाउट पूछो" + सुनहरा "पूछो ▶"
-class AiTeacherStrip extends StatelessWidget {
-  const AiTeacherStrip({super.key, required this.onTap});
+/// साइड पैनल की आधी पट्टी (25 दिसं, निदेशक: "बीच से डिवाइड कर दें तो Study Bot भी साथ आ जाएगा") — 44dp, नाम दो पंक्ति तक
+/// पूरा दिखे (… नहीं)। बाएँ [AiHalfBtn.teacher] (असली चेहरा, बैंगनी-गुलाबी), दाएँ [AiHalfBtn.bot] (सुनहरा, चलती चमक)।
+class AiHalfBtn extends StatelessWidget {
+  const AiHalfBtn.teacher({super.key, required this.onTap}) : bot = false;
+  const AiHalfBtn.bot({super.key, required this.onTap}) : bot = true;
+  final bool bot;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final teacher = aiTeacherOf(st);
-    const shape = SlantBorder(slant: 10, both: false, side: BorderSide(color: G.gold2, width: 1.2));
-    return Semantics(
-      button: true,
-      label: '${s.t('ait_title')} — ${s.t('aib_strip_s')}',
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: shape,
-          child: Container(
-            height: 52,
-            padding: const EdgeInsets.fromLTRB(5, 4, 12, 4),
-            decoration: ShapeDecoration(
-              shape: shape,
-              gradient: LinearGradient(colors: [G.special1, G.deep(G.special2, .7), const Color(0xFF1A1030)], stops: const [0, .5, 1]),
-              shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.special2.withValues(alpha: .4), blurRadius: 12, spreadRadius: -3)],
-            ),
-            child: Row(children: [
-              AiTeacherFace(teacher: teacher, size: 42),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t('ait_title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
-                  Text(s.t('aib_strip_s'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1.2)),
-                ]),
-              ),
-              const SizedBox(width: 6),
-              StripGo(color: G.gold2, label: s.t('aib_go')),
-            ]),
+    final title = s.t(bot ? 'lay_half_bot' : 'lay_half_ait');
+    final shape = SlantBorder(slant: 8, side: BorderSide(color: bot ? const Color(0xFFFFF0B8) : const Color(0xFFFF9BE3), width: 1.1));
+    final ink = bot ? G.onGold : Colors.white;
+    Widget body = Container(
+      height: 44,
+      padding: const EdgeInsets.fromLTRB(10, 0, 11, 0),
+      decoration: ShapeDecoration(
+        shape: shape,
+        gradient: bot
+            ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+            : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.special1, Color(0xFFB02A8E), Color(0xFF8A1F78)]),
+      ),
+      child: Row(children: [
+        if (bot) const Icon(Icons.smart_toy_rounded, size: 24, color: G.onGold) else AiTeacherFace(teacher: aiTeacherOf(st), size: 30),
+        const SizedBox(width: 6),
+        Expanded(
+          // तंग फ़ोन (320) पर थोड़ा छोटा, "…" नहीं
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(title, maxLines: 2, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: ink, height: 1.12)),
           ),
         ),
-      ),
+      ]),
+    );
+    if (bot) body = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .5, shape: shape, child: body);
+    return Semantics(
+      button: true,
+      label: title.replaceAll('\n', ' '),
+      excludeSemantics: true,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
     );
   }
 }

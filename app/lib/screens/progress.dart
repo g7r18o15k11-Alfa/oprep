@@ -193,15 +193,15 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     return tasks.where((t) => const {'pet', 'missed', 'fix'}.contains(t.id) && !t.done && t.enabled).firstOrNull;
   }
 
-  Widget _tipStrip(AppState st, TodayTask tip) => Padding(
+  Widget _tipStrip(AppState st, TodayTask tip) => KeyedSubtree(
         key: const ValueKey('pg_tip'),
-        padding: const EdgeInsets.only(top: 2, right: 6),
         // दौर 2 (निदेशक): "Fix Mistakes" पट्टी थोड़ी छोटी — 40 dp, केवल शीर्षक (निर्देश अगले पन्ने पर)
         child: GameStrip(
           color: tip.color,
           height: 40,
           lead: Icon(tip.icon, color: tip.color, size: 20),
           title: tip.title,
+          titleLines: 2, // 320 / English में "…" नहीं
           trailing: const StripGo(color: G.gold2),
           onTap: tip.onTap,
         ),
@@ -381,10 +381,13 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final open = st.progress.openMistakes(exam).length;
     final weakN = st.progress.weakTopics(exam: exam).length;
     return [
-      const Align(key: ValueKey('pg_shot_row'), alignment: Alignment.centerRight, child: ShotShareButton()),
-      if (tip != null) _tipStrip(st, tip),
+      // 25 दिसं: सुझाव-पट्टी और शेयर एक ही पंक्ति में (पहले शेयर के बाईं ओर पूरी पंक्ति ख़ाली थी)
+      Row(key: const ValueKey('pg_shot_row'), children: [
+        if (tip != null) ...[Expanded(child: _tipStrip(st, tip)), const SizedBox(width: 6)] else const Spacer(),
+        ShotShareButton(iconOnly: tip != null),
+      ]),
       Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.only(top: 3),
         child: HeroCard(
           d: hero,
           s: s,

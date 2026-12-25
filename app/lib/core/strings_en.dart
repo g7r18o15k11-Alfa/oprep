@@ -3239,4 +3239,9 @@ const Map<String, String> stringsEn = {
   'nud_bt_row': 'Keep the app running',
   'nud_bt_ok': 'All set: the phone will not close OPrep to save battery.',
   'nud_bt_row_s': 'Phone Settings → Battery → Unrestricted',
+  // 25 दिसं: पन्नों की जगह और बटन
+  'lay_invite': 'Invite a friend',
+  'lay_add_friend': 'Add friend',
+  'lay_half_ait': 'AI Study\nTeacher',
+  'lay_half_bot': 'ALFA\nStudy Bot',
 };

@@ -3257,4 +3257,9 @@ const Map<String, String> stringsHi = {
   'nud_bt_row': 'ऐप को बंद होने से रोकें',
   'nud_bt_ok': 'ठीक है: फ़ोन OPrep को बैटरी के कारण बंद नहीं करेगा।',
   'nud_bt_row_s': 'फ़ोन की सेटिंग → बैटरी → Unrestricted',
+  // 25 दिसं: पन्नों की जगह और बटन
+  'lay_invite': 'दोस्त को ALFA में बुलाओ',
+  'lay_add_friend': 'दोस्त जोड़ें',
+  'lay_half_ait': 'AI स्टडी\nटीचर',
+  'lay_half_bot': 'ALFA\nStudy Bot',
 };
