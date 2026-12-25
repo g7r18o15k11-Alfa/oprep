@@ -22,7 +22,10 @@ class NotesPdfFile {
 
   /// पहले Drive, वह न दे (सीमा/बंद) तो Hosting
   List<Uri> get urls => [
-        if (drive != null) Uri.https('drive.usercontent.google.com', '/download', {'id': drive, 'export': 'download', 'confirm': 't'}),
+        if (drive != null) ...[
+          Uri.https('drive.google.com', '/uc', {'export': 'download', 'id': drive}), // यही ढंग ऐप की बाकी Drive फ़ाइलों में चल रहा है
+          Uri.https('drive.usercontent.google.com', '/download', {'id': drive, 'export': 'download', 'confirm': 't'}),
+        ],
         if (path != null) Uri.parse('$kNotesPdfBase/$path'),
       ];
 }
