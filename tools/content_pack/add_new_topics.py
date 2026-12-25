@@ -17,6 +17,7 @@ BOX = os.path.join(ROOT, 'content', 'new_topics')
 TITLES = {'bio-1-30': ('शृंखलाबंधन', 'Catenation and Concatenation')}  # पुराना नाम: "जीव-नक्षत्र?"
 EN_LINE = {'ca-1-48': ('\nThe organization conducted **public hearings**', '\n- The Mazdoor Kisan Shakti Sangathan (MKSS) conducted **public hearings**')}
 DEV = re.compile('[ऀ-ॿ]')
+LANG = re.compile('hindi-|(mb-)?eng-')  # भाषा के विषय: उदाहरण के हिंदी शब्द English नोट में भी; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
 
 
 def same(s):
@@ -32,7 +33,7 @@ def bring(src, ols):
     for i in ids:
         with open(os.path.join(src, 'notes', f'{i}.json'), encoding='utf-8') as f:
             n = json.load(f)
-        if n['topic'] != i or n['source'] != SRC or not n.get('md_en') or DEV.search(n['title_en'] + ('' if i.startswith('hindi-') else n['md_en'])):  # हिंदी विषय: उदाहरण के शब्द हिंदी में ही
+        if n['topic'] != i or n['source'] != SRC or not n.get('md_en') or DEV.search(n['title_en'] + ('' if LANG.match(i) else re.sub(r"'[^'\n]*'", '', n['md_en']))):
             raise SystemExit(f'{i}: नोट का ढाँचा या English अधूरी')
         if i in EN_LINE:
             n['md_en'] = n['md_en'].replace(*EN_LINE[i])
