@@ -1,5 +1,5 @@
 {
- "स्रोत": "सिपाही के स्टडी नोट्स का अंतिम पाठ (PDF थ्रेड की वेब-जाँच और QA, 25 दिसं 2026): /mnt/project-files/notes_pdf/round2/बदली_पंक्तियाँ.txt, बदली_पंक्तियाँ_2.txt",
+ "स्रोत": "सिपाही के स्टडी नोट्स का अंतिम पाठ (PDF थ्रेड की वेब-जाँच और QA, 25 दिसं 2026): /mnt/project-files/notes_pdf/round2/बदली_पंक्तियाँ.txt, बदली_पंक्तियाँ_2.txt; BPSC अध्यक्ष: prabhatkhabar.com/education/bpsc-new-chairperson-harjot-kaur-bamhrah-bihar-news",
  "pyq": true,
  "lines": [
   {
@@ -757,6 +757,62 @@
   {
    "old": "Ashok Kumar Lahiri has been Vice-Chairman from 25 April 2026.",
    "new": "Ashok Kumar Lahiri is now Vice-Chairman (announced 25 April, took charge 8 May 2026)."
+  },
+  {
+   "old": "**बिहार लोक सेवा आयोग का मुख्यालय पटना में है**। नवंबर 2026 तक इसके अध्यक्ष **परमार रवि मनुभाई** हैं, जिन्होंने मार्च 2024 में पद संभाला।",
+   "new": "**बिहार लोक सेवा आयोग का मुख्यालय पटना में है**। इसकी अध्यक्ष **हरजोत कौर बम्हरा** हैं, जिन्होंने 29 नवंबर 2026 को पद संभाला; उनसे पहले परमार रवि मनुभाई (मार्च 2024 से) थे।"
+  },
+  {
+   "old": "**The headquarters of the Bihar Public Service Commission is in Patna**. Until November 2026, its chairman is **Parmar Ravi Manubhai**, who assumed office in March 2024.",
+   "new": "**The headquarters of the Bihar Public Service Commission is in Patna**. Its chairperson is **Harjot Kaur Bamhrah**, who assumed office on 29 November 2026; before her it was Parmar Ravi Manubhai (from March 2024)."
+  },
+  {
+   "old": "**वर्तमान BPSC अध्यक्ष: परमार रवि मनुभाई** (सेवानिवृत्त IAS), मार्च 2024 से। BPSC के सदस्य राज्यपाल नियुक्त करते हैं और 62 वर्ष की आयु तक पद पर रहते हैं। (नवंबर 2026 तक)",
+   "new": "**वर्तमान BPSC अध्यक्ष: हरजोत कौर बम्हरा** (सेवानिवृत्त IAS), 29 नवंबर 2026 से; उनसे पहले परमार रवि मनुभाई। BPSC के सदस्य राज्यपाल नियुक्त करते हैं और 62 वर्ष की आयु तक पद पर रहते हैं। (नवंबर 2026 तक)"
+  },
+  {
+   "old": "**बिहार**: BPSC 1 अप्रैल 1949, मुख्यालय पटना, अध्यक्ष परमार रवि मनुभाई; 16वें आयोग में बिहार का हिस्सा 9.95% (दूसरा)।",
+   "new": "**बिहार**: BPSC 1 अप्रैल 1949, मुख्यालय पटना, अध्यक्ष हरजोत कौर बम्हरा; 16वें आयोग में बिहार का हिस्सा 9.95% (दूसरा)।"
+  },
+  {
+   "old": "**Present BPSC Chairman: Parmar Ravi Manubhai** (retired IAS), since March 2024. Members of the BPSC are appointed by the Governor and hold office up to the age of 62 years. (as of November 2026)",
+   "new": "**Present BPSC Chairperson: Harjot Kaur Bamhrah** (retired IAS), since 29 November 2026; before her, Parmar Ravi Manubhai. Members of the BPSC are appointed by the Governor and hold office up to the age of 62 years. (as of November 2026)"
+  },
+  {
+   "old": "**Bihar**: BPSC 1 April 1949, headquarters Patna, Chairman Parmar Ravi Manubhai; Bihar's share in the 16th Commission 9.95% (second).",
+   "new": "**Bihar**: BPSC 1 April 1949, headquarters Patna, Chairperson Harjot Kaur Bamhrah; Bihar's share in the 16th Commission 9.95% (second)."
+  },
+  {
+   "old": "बिहार लोक सेवा आयोग का मुख्यालय पटना में है। नवंबर 2026 तक इसके अध्यक्ष परमार रवि मनुभाई हैं, जिन्होंने मार्च 2024 में पद संभाला।",
+   "new": "बिहार लोक सेवा आयोग का मुख्यालय पटना में है। इसकी अध्यक्ष हरजोत कौर बम्हरा हैं, जिन्होंने 29 नवंबर 2026 को पद संभाला।"
+  },
+  {
+   "old": "The headquarters of the Bihar Public Service Commission is in Patna. Until November 2026, its chairman is Parmar Ravi Manubhai, who assumed office in March 2024.",
+   "new": "The headquarters of the Bihar Public Service Commission is in Patna. Its chairperson is Harjot Kaur Bamhrah, who assumed office on 29 November 2026."
+  },
+  {
+   "old": "वर्तमान BPSC अध्यक्ष: परमार रवि मनुभाई (सेवानिवृत्त IAS), मार्च 2024 से।",
+   "new": "वर्तमान BPSC अध्यक्ष: हरजोत कौर बम्हरा, 29 नवंबर 2026 से।"
+  },
+  {
+   "old": "Present BPSC chairman: Parmar Ravi Manubhai (retired IAS), since March 2024.",
+   "new": "Present BPSC Chairperson: Harjot Kaur Bamhrah, since 29 November 2026."
+  },
+  {
+   "old": "मार्च 2024 से इसके अध्यक्ष परमार रवि मनुभाई हैं।",
+   "new": "29 नवंबर 2026 से इसकी अध्यक्ष हरजोत कौर बम्हरा हैं; उनसे पहले परमार रवि मनुभाई थे।"
+  },
+  {
+   "old": "Since March 2024 its chairman is Parmar Ravi Manubhai.",
+   "new": "Since 29 November 2026 its chairperson is Harjot Kaur Bamhrah; before her it was Parmar Ravi Manubhai."
+  },
+  {
+   "old": "| BPSC अध्यक्ष | **परमार रवि मनुभाई** | नवंबर 2026 की स्थिति |",
+   "new": "| BPSC अध्यक्ष | **हरजोत कौर बम्हरा** | 29 नवंबर 2026 से; उनसे पहले परमार रवि मनुभाई |"
+  },
+  {
+   "old": "| BPSC Chairman | **Parmar Ravi Manubhai** | As of November 2026 |",
+   "new": "| BPSC Chairperson | **Harjot Kaur Bamhrah** | Since 29 November 2026; before that Parmar Ravi Manubhai |"
   }
  ],
  "questions": [
@@ -779,6 +835,29 @@
     ],
     "x": "अशोक कुमार लाहिड़ी 8 मई 2026 से नीति आयोग के उपाध्यक्ष हैं (घोषणा 25 अप्रैल 2026)। उनसे पहले मई 2022 से सुमन बेरी इस पद पर थे। अरविंद पनगढ़िया पहले उपाध्यक्ष थे और बी.वी.आर. सुब्रह्मण्यम CEO रहे।",
     "xe": "Ashok Kumar Lahiri has been Vice-Chairman of NITI Aayog since 8 May 2026 (announced on 25 April 2026). Suman Bery held the post before him from May 2022. Arvind Panagariya was the first Vice-Chairman, and B.V.R. Subrahmanyam was the CEO."
+   }
+  },
+  {
+   "id": "sipahi-q-009407",
+   "mb": "MQ-013431",
+   "a": 1,
+   "set": {
+    "q": "दिसंबर 2026 की स्थिति में बिहार लोक सेवा आयोग (BPSC) के अध्यक्ष कौन हैं?",
+    "qe": "Who is the Chairperson of the Bihar Public Service Commission (BPSC) as of December 2026?",
+    "o": [
+     "अतुल प्रसाद",
+     "हरजोत कौर बम्हरा",
+     "परमार रवि मनुभाई",
+     "आलोक राज"
+    ],
+    "oe": [
+     "Atul Prasad",
+     "Harjot Kaur Bamhrah",
+     "Parmar Ravi Manubhai",
+     "Alok Raj"
+    ],
+    "x": "(b) सेवानिवृत्त IAS हरजोत कौर बम्हरा 29 नवंबर 2026 से BPSC की अध्यक्ष हैं। उनसे पहले मार्च 2024 से परमार रवि मनुभाई और उनसे पहले अतुल प्रसाद अध्यक्ष थे; आलोक राज बिहार कर्मचारी चयन आयोग (BSSC) से जुड़े हैं।",
+    "xe": "Retired IAS officer Harjot Kaur Bamhrah has been BPSC Chairperson since 29 November 2026. Before her Parmar Ravi Manubhai held the post from March 2024, and Atul Prasad before him; Alok Raj is associated with the Bihar Staff Selection Commission (BSSC)."
    }
   }
  ]
