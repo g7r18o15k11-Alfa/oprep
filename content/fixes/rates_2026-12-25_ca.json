@@ -129,6 +129,10 @@
   {
    "old": "it is expiring in **December 2026**. Bangladesh requested talks on renewal in June 2026, but a new treaty has not yet been finalized (as of November 2026)",
    "new": "it expired on **12 December 2026**. Bangladesh requested talks on renewal in June 2026, but a new treaty has not yet been finalized (as of December 2026)"
+  },
+  {
+   "old": "The duration of the treaty is 30 years, which will expire in December 2026",
+   "new": "The duration of the treaty was 30 years, which ended in December 2026"
   }
  ],
  "questions": []

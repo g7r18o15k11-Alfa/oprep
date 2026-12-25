@@ -5,6 +5,7 @@ import glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_fixes import PACK, read, write  # noqa: E402
 
+SIGN = re.compile('[⁰¹²³⁴-⁹ⁿ₀-₉⁺⁻]|सीटें')
 D = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 AFTER = re.compile(f'([⁻⁺]) +(?=[{D}])')
 BEFORE = re.compile(f'(?<=[0-9A-Za-z{D}]) +(?=[⁻⁺][{D}])')
@@ -14,6 +15,11 @@ MORE = [(re.compile(f'\\*\\* *([⁻⁺]) *\\*\\*(?=[{D}])'), r'\1'),       # "10
         (re.compile(r'(?<![0-9A-Za-z₀-₉⁰-⁹])⁺ H(?![A-Za-z0-9₀-₉])'), 'H⁺'), (re.compile(r'(?<![0-9A-Za-z₀-₉⁰-⁹])⁻ OH(?![A-Za-z])'), 'OH⁻'),
         (re.compile('(?<=[A-Za-z₀-₉]) +(?=[⁻⁺](?:[^0-9A-Za-z₀-₉ ]| (?![A-Z])|$))'), ''),  # "H ⁺", "H₃O ⁺"
         (re.compile(r'(?<=[⁻⁺]) +(?=[)\],])'), ''),
+        (re.compile('(?<=[0-9A-Za-zα-ωऀ-ॿ)\\]⁰¹²³⁴-⁹₀-₉]) +(?=[₀-₉])'), ''),  # "CO ₂", "log ₁₀"
+        # घात: "cm ²", "(1.1) ²", "sin ²θ", "10¹ ⁵"; "and ¹⁴C" जैसे समस्थानिक (आगे अक्षर या ₀-₉) नहीं
+        (re.compile('(?<=[0-9A-Za-zα-ω)\\]⁰¹²³⁴-⁹₀-₉ᵃ]) +(?=[⁰¹²³⁴-⁹ⁿ]+(?![⁰¹²³⁴-⁹ⁿ₀-₉A-Za-z]))'), ''),
+        (re.compile('(?<=[⁰¹²³⁴-⁹)]) +(?=[⁺⁻])'), ''),  # "Mg² ⁺", "(1/xᵃ) ⁻³"
+        (re.compile(r'(?<=[⁰¹²³⁴-⁹₀-₉⁺⁻]) +(?=[)\],.?;])'), ''),  # "(CO₂ )"
         (re.compile('सीटें(?=[कजथसच])'), 'सीटें ')]
 
 
@@ -24,7 +30,7 @@ def walk(o):
     if isinstance(o, list):
         r = [walk(v) for v in o]
         return [v[0] for v in r], sum(v[1] for v in r)
-    if isinstance(o, str) and ('⁻' in o or '⁺' in o or 'सीटें' in o):
+    if isinstance(o, str) and SIGN.search(o):
         t = BEFORE.sub('', AFTER.sub(r'\1', o))
         for p, r in MORE:
             t = p.sub(r, t)
