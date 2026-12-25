@@ -3057,8 +3057,8 @@ const Map<String, String> stringsHi = {
   'mm_title': 'NCERT बेस्ड माइंड मैप्स',
   'mm_dr_s': 'जीव विज्ञान · 8 टॉपिक · हिंदी + EN',
   'mm_dr_s_free': 'पहले 2 टॉपिक मुफ़्त · बाकी 🔒',
-  // खंड SB: OPrep Study Bot 🤖 (चैट ट्रायल, WebView) — नाम हर जगह एक ही
-  'sb_title': 'OPrep Study Bot 🤖',
+  // खंड SB: ALFA Study Bot 🤖 (चैट ट्रायल, WebView) — नाम हर जगह एक ही
+  'sb_title': 'ALFA Study Bot 🤖',
   'sb_dr_s': 'केवल ALFA बैंक से · इंटरनेट नहीं',
   'sb_go': 'पूछो',
   'sb_fail': 'Study Bot नहीं खुल पाया। स्क्रीन बंद करके दोबारा खोलें।',
