@@ -1,4 +1,4 @@
-/* OPrep Study Bot · app.js (UI + state). In the app (window.OPREP set) the guided flow runs on the app's checked content packs
+/* ALFA Study Bot · app.js (UI + state). In the app (window.OPREP set) the guided flow runs on the app's checked content packs
    (guide.js + pack.js); the big Hindi bank (engine.js, Web Worker) opens only when a Hindi question needs it. */
 'use strict';
 
@@ -170,10 +170,10 @@ var R = {}; // renderers by kind
 R.text = function (m) { var x = bubbleRow(m); addLines(x.b, m.d.text); x.b.appendChild(metaLine(m)); return x.row; };
 R.trust = function (m) {
   var T = m.d.total, x = bubbleRow(m, 'wide'), en = m.L === 'en';
-  if (en) addLines(x.b, 'Hello! I am OPrep Study Bot. I do not guess from the internet. Every answer comes from ALFA\'s study bank, built on NCERT classes 6 to 12: ' + fmt(T.bank_facts) +
+  if (en) addLines(x.b, 'Hello! I am ALFA Study Bot. I do not guess from the internet. Every answer comes from ALFA\'s study bank, built on NCERT classes 6 to 12: ' + fmt(T.bank_facts) +
     ' verified facts, plus an analysis of ' + fmt(T.pyq_all) + ' previous-year questions from about ' + fmt(T.papers) + ' question papers of ' + T.bodies +
     ' recruitment bodies. If something is not in the bank, I will say so clearly: this is not in our bank.');
-  else addLines(x.b, 'नमस्ते! मैं OPrep Study Bot हूँ। मैं इंटरनेट से अंदाज़ा नहीं लगाता। मेरा हर जवाब ALFA के अध्ययन-बैंक से आता है, जो NCERT कक्षा 6 से 12 पर बना है: ' + fmt(T.bank_facts) +
+  else addLines(x.b, 'नमस्ते! मैं ALFA Study Bot हूँ। मैं इंटरनेट से अंदाज़ा नहीं लगाता। मेरा हर जवाब ALFA के अध्ययन-बैंक से आता है, जो NCERT कक्षा 6 से 12 पर बना है: ' + fmt(T.bank_facts) +
     ' जाँचे हुए तथ्य। साथ में ' + T.bodies + ' भर्ती-संस्थाओं के लगभग ' + fmt(T.papers) + ' प्रश्न-पत्रों के ' + fmt(T.pyq_all) +
     ' पुराने प्रश्नों का विश्लेषण। जो बात बैंक में नहीं होगी, उस पर मैं साफ़ कह दूँगा: यह हमारे बैंक में नहीं है।');
   var s = el('div', 'stats');
@@ -193,7 +193,7 @@ function speakIntro(T, btn, en) {
     var L0 = en ? '▶ Listen' : '▶ सुनिए';
     if (INTRO_AUDIO_URL && !en) { new Audio(INTRO_AUDIO_URL).play(); return; }
     var ss = window.speechSynthesis; if (ss.speaking) { ss.cancel(); btn.textContent = L0; return; }
-    var u = new SpeechSynthesisUtterance(en ? 'Hello! I am OPrep Study Bot. I do not guess from the internet. Every answer comes from ALFA study bank, built on NCERT classes 6 to 12. If something is not in the bank, I will say so clearly.' : 'नमस्ते! मैं ओप्रेप स्टडी बॉट हूँ। मैं इंटरनेट से अंदाज़ा नहीं लगाता। मेरा हर जवाब अल्फा के अध्ययन-बैंक से आता है, जो एनसीईआरटी कक्षा 6 से 12 पर बना है। जो बात बैंक में नहीं होगी, उस पर मैं साफ़ कह दूँगा: यह हमारे बैंक में नहीं है।');
+    var u = new SpeechSynthesisUtterance(en ? 'Hello! I am Alfa Study Bot. I do not guess from the internet. Every answer comes from Alfa study bank, built on NCERT classes 6 to 12. If something is not in the bank, I will say so clearly.' : 'नमस्ते! मैं अल्फ़ा स्टडी बॉट हूँ। मैं इंटरनेट से अंदाज़ा नहीं लगाता। मेरा हर जवाब अल्फ़ा के अध्ययन-बैंक से आता है, जो एनसीईआरटी कक्षा 6 से 12 पर बना है। जो बात बैंक में नहीं होगी, उस पर मैं साफ़ कह दूँगा: यह हमारे बैंक में नहीं है।');
     u.lang = en ? 'en-IN' : 'hi-IN'; var v = ss.getVoices().filter(function (x) { return (en ? /en/i : /hi/i).test(x.lang); })[0]; if (v) u.voice = v;
     u.onend = function () { btn.textContent = L0; }; btn.textContent = en ? '■ Stop' : '■ रोकें'; ss.speak(u);
   } catch (e) { }
@@ -742,7 +742,7 @@ var SMALL = {
   offtopic: function () { return T('😊 मैं केवल पढ़ाई की बात करता हूँ: इतिहास, राजव्यवस्था और जीव विज्ञान। कोई टॉपिक बताइए, या 🧭 मेन्यू से चुनिए।', '😊 I only talk about studies: History, Polity and Biology. Name a topic, or pick from the 🧭 menu.'); },
   greet: function () { return T('नमस्ते' + (uname() ? ' ' + uname() : '') + '! 🙏 इतिहास, राजव्यवस्था या जीव विज्ञान से कोई भी प्रश्न पूछिए, या MCQ अभ्यास कीजिए।', 'Hello' + (uname() ? ' ' + uname() : '') + '! 🙏 Ask any question from History, Polity or Biology, or practise MCQs.'); },
   thanks: function () { return T('आपका स्वागत है! पढ़ते रहिए, आज का लक्ष्य पूरा कीजिए। 🔥', 'You are welcome! Keep studying and finish today\'s goal. 🔥'); },
-  who: function () { return T('मैं OPrep Study Bot हूँ, ALFA Academy का अध्ययन-साथी। मैं केवल ALFA के जाँचे हुए अध्ययन-बैंक से जवाब देता हूँ, इंटरनेट से नहीं।', 'I am OPrep Study Bot, ALFA Academy\'s study companion. I answer only from ALFA\'s verified study bank, not from the internet.'); },
+  who: function () { return T('मैं ALFA Study Bot हूँ, ALFA Academy का अध्ययन-साथी। मैं केवल ALFA के जाँचे हुए अध्ययन-बैंक से जवाब देता हूँ, इंटरनेट से नहीं।', 'I am ALFA Study Bot, ALFA Academy\'s study companion. I answer only from ALFA\'s verified study bank, not from the internet.'); },
   ok: function () { return T('👍 अगला प्रश्न पूछिए।', '👍 Ask the next question.'); }
 };
 /* ---- AI इरादा-परत ----

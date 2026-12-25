@@ -1,4 +1,4 @@
-# OPrep Study Bot 🤖 — WebView-स्लॉट (खंड SB)
+# ALFA Study Bot 🤖 — WebView-स्लॉट (खंड SB)
 
 `site/` = Study Bot v5 (25 दिसं 2026) का पैकेज। स्रोत-प्रति: `/mnt/project-files/study_bot/site_v5/` (v4 का पास हुआ पैकेज `study_bot/site/` में जस का तस रखा है)।
 यह README `site/` के बाहर है और bundle में नहीं जाता।
@@ -26,5 +26,5 @@
   सर्वर (केवल `127.0.0.1`, तय पोर्ट 47391 ताकि localStorage बचे, हर बार नया गुप्त token-पथ, केवल GET/HEAD, केवल `site/` की फ़ाइलें
   + ऐप के Mukta फ़ॉन्ट `__oprep/fonts/`)। Android: `res/xml/network_security_config.xml` में केवल 127.0.0.1/localhost पर cleartext।
 - शिम: `window.Android.openUrl` (बाहरी लिंक → url_launcher), `window.alfaBack` (शीट → ☰ पैनल → सहेजी चैट → स्क्रीन बंद), Mukta @font-face।
-- textZoom 100, pinch-ज़ूम बंद, overscroll नहीं; ऊपर Flutter का PageTitle "OPrep Study Bot 🤖"।
+- textZoom 100, pinch-ज़ूम बंद, overscroll नहीं; ऊपर Flutter का PageTitle "ALFA Study Bot 🤖"।
 - पैकेज नए `window.*` हुक माँगे (जैसे `OPrepSTT`, `alfaBack`) तो शिम में जोड़ें — पैकेज नहीं।

@@ -1,4 +1,4 @@
-/* OPrep Study Bot · engine.js (Web Worker)
+/* ALFA Study Bot · engine.js (Web Worker)
  * Loads the ALFA study bank (data/*.json), builds a BM25 index and answers ONLY from it.
  * Most important rule: if the bank does not clearly contain the fact, return notFound.
  * Also loadable in Node (module.exports) for testing.

@@ -1,4 +1,4 @@
-/* OPrep Study Bot · pack.js (Web Worker)
+/* ALFA Study Bot · pack.js (Web Worker)
    Reads the app's own checked content packs (assets/content/<exam>/…): every subject of the student's exam,
    Hindi + English names, one-liners, questions (with paper + date for real PYQs) and explanations.
    The shell serves them at <base><exam>/<path>.json. Nothing here is generated: every line comes from the pack. */

@@ -1,4 +1,4 @@
-// OPrep Study Bot 🤖 (खंड SB_studybot_slot): चैट — पैकेज assets/study_bot/site (v5, 25 दिसं 2026)।
+// ALFA Study Bot 🤖 (खंड SB_studybot_slot): चैट — पैकेज assets/study_bot/site (v5, 25 दिसं 2026)।
 // v5 (निदेशक, 25 दिसं: "English चुनी तो सब English; विषय/टॉपिक बदलने के बटन; पहले पूछो क्या चाहिए"):
 //  • बॉट अब ऐप की अपनी जाँची हुई द्विभाषी सामग्री (assets/content/<परीक्षा>/…json.gz) से चलता है: लोकल सर्वर का
 //    `__content/<परीक्षा>/<पथ>.json` → वही .json.gz असेट, `Content-Encoding: gzip` के साथ (फ़ोन पर खोलना WebView का काम)।
@@ -811,7 +811,7 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
   }
 }
 
-/// पढ़ाई टैब का कार्ड: "OPrep Study Bot 🤖" — तिरछी पट्टी (40–44dp), नीला-बैंगनी (विशेष) रंग
+/// पढ़ाई टैब का कार्ड: "ALFA Study Bot 🤖" — तिरछी पट्टी (40–44dp), नीला-बैंगनी (विशेष) रंग
 class StudyBotStrip extends StatelessWidget {
   const StudyBotStrip({super.key});
   @override

@@ -1,4 +1,4 @@
-/* OPrep Study Bot · guide.js (v5)
+/* ALFA Study Bot · guide.js (v5)
    The guided flow on the app's own checked, bilingual content packs (pack.js worker):
    subject › chapter › topic › "what do you need?" (notes / one-liners / MCQ / previous-year questions),
    typed or spoken topics and questions, the bottom "essentials" sheet, language and exam that follow the app.
@@ -60,7 +60,7 @@ function pSubjChips(want) {
 function pHome(first) {
   var nmu = uname(), items = pSubjChips();
   if (ST.wrong.length) items.push({ label: T('🔁 मेरी ग़लतियाँ (' + ST.wrong.length + ')', '🔁 My mistakes (' + ST.wrong.length + ')'), act: 'retry', cls: 'gold' });
-  var head = first ? T('नमस्ते' + (nmu ? ' ' + nmu : '') + '! 🙏 मैं OPrep Study Bot हूँ। मेरा हर जवाब ALFA की जाँची हुई सामग्री से आता है, अंदाज़े से नहीं।\n\n', 'Hello' + (nmu ? ' ' + nmu : '') + '! 🙏 I am OPrep Study Bot. Every answer comes from ALFA\'s checked content, never from a guess.\n\n') : '';
+  var head = first ? T('नमस्ते' + (nmu ? ' ' + nmu : '') + '! 🙏 मैं ALFA Study Bot हूँ। मेरा हर जवाब ALFA की जाँची हुई सामग्री से आता है, अंदाज़े से नहीं।\n\n', 'Hello' + (nmu ? ' ' + nmu : '') + '! 🙏 I am ALFA Study Bot. Every answer comes from ALFA\'s checked content, never from a guess.\n\n') : '';
   return say({ k: 'chips', d: { crumb: '🎯 ' + pExamName(), text: head + T('कौन-सा विषय पढ़ना है? नीचे से चुनिए।\nया कोई टॉपिक या सवाल लिखिए या बोलिए, जैसे “महात्मा बुद्ध”।', 'Which subject would you like to study? Choose below.\nOr type or speak a topic or a question, e.g. “Mahatma Buddha”.'), items: items } });
 }
 function pWantWord(w) { return w === 'mcq' ? T('MCQ अभ्यास', 'MCQ practice') : w === 'pyq' ? T('पिछले वर्षों के प्रश्न', 'previous-year questions') : w === 'one' ? T('वन-लाइनर', 'one-liners') : w === 'notes' ? T('स्टडी नोट्स', 'study notes') : ''; }
@@ -270,7 +270,7 @@ var P_SMALL = [
   [/^\s*(hi+|hello+|hey|namaste|namaskar|नमस्ते|नमस्कार|हाय|हेलो|हैलो|good (morning|evening|afternoon|night)|प्रणाम|pranam)\s*[!.]*\s*$/i, function () { return T('नमस्ते' + (uname() ? ' ' + uname() : '') + '! 🙏 कोई विषय चुनिए, या टॉपिक या सवाल लिखिए।', 'Hello' + (uname() ? ' ' + uname() : '') + '! 🙏 Choose a subject, or type a topic or a question.'); }],
   [/^\s*(thanks?|thank you|thank u|thx|धन्यवाद|शुक्रिया|थैंक्स|थैंक यू|dhanyavad|shukriya)\s*[!.]*\s*$/i, function () { return T('आपका स्वागत है! पढ़ते रहिए, आज का लक्ष्य पूरा कीजिए। 🔥', 'You are welcome! Keep studying and finish today\'s goal. 🔥'); }],
   [/^\s*(ok+|okay|k|ठीक|ठीक है|theek|thik|theek hai|accha|achha|अच्छा|हाँ|हां|haan|yes|no|नहीं|nahi|hmm+|हम्म)\s*[!.]*\s*$/i, function () { return T('👍 अगला टॉपिक या सवाल लिखिए, या 🧭 से मेन्यू खोलिए।', '👍 Type the next topic or question, or open the menu with 🧭.'); }],
-  [/(who are you|what are you|tum kaun|aap kaun|आप कौन|तुम कौन|your name|tumhara naam|aapka naam|आपका नाम)/i, function () { return T('मैं OPrep Study Bot हूँ, ALFA Academy का अध्ययन-साथी। मैं केवल ALFA की जाँची हुई सामग्री से जवाब देता हूँ; जो उसमें नहीं है, उस पर साफ़ मना कर देता हूँ।', 'I am OPrep Study Bot, ALFA Academy\'s study companion. I answer only from ALFA\'s checked content; when something is not in it, I say so plainly.'); }]];
+  [/(who are you|what are you|tum kaun|aap kaun|आप कौन|तुम कौन|your name|tumhara naam|aapka naam|आपका नाम)/i, function () { return T('मैं ALFA Study Bot हूँ, ALFA Academy का अध्ययन-साथी। मैं केवल ALFA की जाँची हुई सामग्री से जवाब देता हूँ; जो उसमें नहीं है, उस पर साफ़ मना कर देता हूँ।', 'I am ALFA Study Bot, ALFA Academy\'s study companion. I answer only from ALFA\'s checked content; when something is not in it, I say so plainly.'); }]];
 function pRoute(text) {
   for (var i = 0; i < P_SMALL.length; i++) if (P_SMALL[i][0].test(text)) return say({ k: 'text', d: { text: P_SMALL[i][1]() } });
   var cmd = pCommand(text); if (cmd) return cmd();
