@@ -260,6 +260,12 @@ class ContentRepo {
     return out;
   }
 
+  /// "+" वाले अभ्यास मॉक की छँटी सूची (tools/content_pack/practice_pool.py); न हो तो null
+  Future<Map<String, dynamic>?> practicePool(String exam) async {
+    final j = await _tryJson('$exam/practice.json.gz');
+    return j is Map<String, dynamic> && (j['q'] as List? ?? const []).isNotEmpty ? j : null;
+  }
+
   Future<List<MockMeta>> mocks(String exam) async {
     final j = await _tryJson('$exam/mocks/index.json.gz');
     if (j is! List) return const [];

@@ -19,3 +19,4 @@ python3 -I $T/apply_rates.py || [ $? = 1 ]
 python3 -I $T/agniveer_practice.py --ca
 python3 -I $T/hide_questions.py | head -1
 python3 -I $T/agniveer_practice.py --mocks
+python3 -I $T/practice_pool.py

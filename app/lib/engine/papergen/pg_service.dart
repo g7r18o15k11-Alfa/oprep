@@ -62,6 +62,9 @@ class PapergenService {
   /// सबसे बड़ा खोला गया पेपर-नंबर (0 = कोई नहीं)
   int maxOpened(String gen) => _exam(gen).keys.map((k) => int.tryParse(k) ?? 0).fold(0, (a, b) => a > b ? a : b);
 
+  /// खोले जा चुके पेपर, क्रम में
+  List<int> openedNumbers(String gen) => [for (final k in _exam(gen).keys) ?int.tryParse(k)]..sort();
+
   bool opened(String gen, int n) => _exam(gen).containsKey('$n');
 
   /// सूची में कितने पेपर दिखें: कम-से-कम 5, और खोले गए से 3 आगे (अनंत: "और पेपर" से बढ़ता है)

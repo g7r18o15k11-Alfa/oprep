@@ -117,6 +117,16 @@ class StudyBuilder {
           }
         }
       }
+      // SSC GD के अभ्यास मॉक की अंग्रेज़ी सिपाही के बैंक से आती है: ID का पहला शब्द उसी परीक्षा का नाम
+      final other = {for (final id in want) id.split('-').first}..remove(exam);
+      for (final x in other.where((x) => x == 'sipahi')) {
+        final os = (await repo.manifest(x)).subject(s.id);
+        for (var p = 0; p < (os?.parts ?? 0) && want.isNotEmpty; p++) {
+          for (final q in await repo.questionPart(x, s.id, p)) {
+            if (want.remove(q.id)) out.add(q);
+          }
+        }
+      }
     }
     return out;
   }
