@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 288, 'daroga': 374, 'ntpc': 31, 'sscgd': 35, 'agniveer': 18};
+    const least = {'sipahi': 288, 'daroga': 374, 'ntpc': 31, 'sscgd': 35, 'agniveer': 38};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
