@@ -220,7 +220,10 @@
   },
   "MQ-028611": {
    "x": "2018 में राजीव कुमार नीति आयोग के उपाध्यक्ष थे (2017–2022); उनके बाद सुमन बेरी (मई 2022 से) और अब अशोक कुमार लाहिड़ी (नियुक्ति 24 अप्रैल 2026) उपाध्यक्ष हैं।",
-   "xe": "In 2018 Rajiv Kumar was the Vice-Chairman of NITI Aayog (2017–2022); Suman Bery followed (from May 2022), and now Ashok Kumar Lahiri (appointed 24 April 2026) is the Vice-Chairman."
+   "xe": "In 2018 Rajiv Kumar was the Vice-Chairman of NITI Aayog (2017–2022); Suman Bery followed (from May 2022), and now Ashok Kumar Lahiri (appointed 24 April 2026) is the Vice-Chairman.",
+   "f": [
+    "2018 में राजीव कुमार नीति आयोग के उपाध्यक्ष थे; मई 2022 से सुमन बेरी और 8 मई 2026 से अशोक कुमार लाहिड़ी इस पद पर आए।"
+   ]
   },
   "MQ-027042": {
    "x": "बैंकिंग में ADF का पूर्ण रूप ऑटोमेटेड डेटा फ्लो है।",
@@ -320,7 +323,10 @@
   },
   "MQ-052021": {
    "x": "2024 में असम का भूपेन हजारिका (धोला–सदिया) सेतु (9.15 किमी) नदी पर बना सबसे लंबा पुल था; अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
-   "xe": "In 2024 Assam's Bhupen Hazarika (Dhola–Sadiya) Setu (9.15 km) was the longest river bridge; now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+   "xe": "In 2024 Assam's Bhupen Hazarika (Dhola–Sadiya) Setu (9.15 km) was the longest river bridge; now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest.",
+   "f": [
+    "2024 तक असम का भूपेन हजारिका (ढोला-सदिया) सेतु (9.15 किमी) नदी पर बना भारत का सबसे लंबा पुल था; बिहार में गंगा पर बना नीतीश सेतु (कच्ची दरगाह-बिदुपुर, लगभग 9.76 किमी, 21 नवंबर 2026) अब इससे लंबा है।"
+   ]
   },
   "MQ-054372": {
    "x": "ट्रांस-साइबेरियन विश्व का सबसे लंबा रेलमार्ग है; मुख्य लाइन मॉस्को से व्लादिवोस्तोक तक, NCERT इसे सेंट पीटर्सबर्ग से व्लादिवोस्तोक बताता है।",
@@ -433,6 +439,14 @@
    "xe": "As on 25 December 2026 Vikram Misri is Foreign Secretary; Pavan Kapoor is to take over on 30 December 2026. Before Misri, Vinay Mohan Kwatra was Foreign Secretary. S. Jaishankar is External Affairs Minister, not Secretary.",
    "f": [
     "15 जुलाई 2024 से विक्रम मिस्री भारत के विदेश सचिव हैं; 30 दिसंबर 2026 से पवन कपूर यह पद सँभालेंगे।"
+   ]
+  },
+  "MQ-027351": {
+   "a": 0,
+   "x": "(a) वित्त मंत्री यशवंत सिन्हा ने 27 फ़रवरी 1999 को पहली बार बजट शाम 5 बजे की जगह सुबह 11 बजे पेश किया। शाम 5 बजे का समय अंग्रेज़ों के ज़माने से चला आ रहा था।",
+   "xe": "Finance Minister Yashwant Sinha presented the Budget at 11 am instead of 5 pm for the first time on 27 February 1999. The 5 pm timing dated from the British era.",
+   "f": [
+    "केंद्रीय बजट सुबह 11 बजे पेश करने की परंपरा 1999 में शुरू हुई।"
    ]
   }
  },

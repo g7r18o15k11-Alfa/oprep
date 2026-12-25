@@ -725,7 +725,61 @@
   {
    "old": "Turkey will host COP31 (ii)",
    "new": "Turkey hosted COP31 (ii)"
+  },
+  {
+   "old": "नदी पर सबसे लंबा पुल भूपेन हज़ारिका सेतु (लोहित); समुद्री",
+   "new": "नदी पर सबसे लंबा पुल नीतीश सेतु (गंगा, 9.76 किमी, 21 नवंबर 2026 से; उससे पहले भूपेन हज़ारिका सेतु, लोहित); समुद्री"
+  },
+  {
+   "old": "longest river bridge Bhupen Hazarika Setu (Lohit); sea",
+   "new": "longest river bridge Nitish Setu (Ganga, 9.76 km, since 21 November 2026; before it the Bhupen Hazarika Setu, Lohit); sea"
+  },
+  {
+   "old": "भारत में नदी पर बना सबसे लंबा (चालू) पुल भूपेन हज़ारिका सेतु (ढोला-सादिया) है।",
+   "new": "भारत में नदी पर बना सबसे लंबा पुल अब गंगा का नीतीश सेतु (कच्ची दरगाह-बिदुपुर, लगभग 9.76 किमी, 21 नवंबर 2026) है; उससे पहले भूपेन हज़ारिका सेतु (ढोला-सादिया, 9.15 किमी) था।"
+  },
+  {
+   "old": "The longest (operational) bridge built over a river in India is the Bhupen Hazarika Setu (Dhola-Sadiya).",
+   "new": "India's longest river bridge is now the Nitish Setu over the Ganga (Kacchi Dargah-Bidupur, about 9.76 km, 21 November 2026); before it, it was the Bhupen Hazarika Setu (Dhola-Sadiya, 9.15 km)."
+  },
+  {
+   "old": "2017 में भूपेन हज़ारिका सेतु ने यह स्थान लिया।",
+   "new": "2017 में भूपेन हज़ारिका सेतु ने और 21 नवंबर 2026 को नीतीश सेतु (कच्ची दरगाह-बिदुपुर, लगभग 9.76 किमी) ने यह स्थान लिया।"
+  },
+  {
+   "old": "in 2017 the Bhupen Hazarika Setu took this place.",
+   "new": "in 2017 the Bhupen Hazarika Setu took this place, and on 21 November 2026 the Nitish Setu (Kacchi Dargah-Bidupur, about 9.76 km) did."
+  },
+  {
+   "old": "25 अप्रैल 2026 से अशोक कुमार लाहिड़ी उपाध्यक्ष हैं।",
+   "new": "अब अशोक कुमार लाहिड़ी उपाध्यक्ष हैं (घोषणा 25 अप्रैल, कार्यभार 8 मई 2026)।"
+  },
+  {
+   "old": "Ashok Kumar Lahiri has been Vice-Chairman from 25 April 2026.",
+   "new": "Ashok Kumar Lahiri is now Vice-Chairman (announced 25 April, took charge 8 May 2026)."
   }
  ],
- "questions": []
+ "questions": [
+  {
+   "id": "daroga-q-004202",
+   "mb": "daroga-q-004202",
+   "a": 0,
+   "set": {
+    "o": [
+     "अशोक कुमार लाहिड़ी",
+     "बी.वी.आर. सुब्रह्मण्यम",
+     "अरविंद पनगढ़िया",
+     "सुमन बेरी"
+    ],
+    "oe": [
+     "Ashok Kumar Lahiri",
+     "B.V.R. Subrahmanyam",
+     "Arvind Panagariya",
+     "Suman Bery"
+    ],
+    "x": "अशोक कुमार लाहिड़ी 8 मई 2026 से नीति आयोग के उपाध्यक्ष हैं (घोषणा 25 अप्रैल 2026)। उनसे पहले मई 2022 से सुमन बेरी इस पद पर थे। अरविंद पनगढ़िया पहले उपाध्यक्ष थे और बी.वी.आर. सुब्रह्मण्यम CEO रहे।",
+    "xe": "Ashok Kumar Lahiri has been Vice-Chairman of NITI Aayog since 8 May 2026 (announced on 25 April 2026). Suman Bery held the post before him from May 2022. Arvind Panagariya was the first Vice-Chairman, and B.V.R. Subrahmanyam was the CEO."
+   }
+  }
+ ]
 }

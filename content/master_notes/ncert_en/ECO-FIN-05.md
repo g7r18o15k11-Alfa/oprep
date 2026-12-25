@@ -19,7 +19,7 @@ First, ensure you understand what a budget is, who created and presented it, and
 | First budget of independent India | **R. K. Shanmukham Chetty** (also the first Finance Minister), **26 November 1947** |
 | First woman to present the budget | **Indira Gandhi** |
 | Most budgets presented by | **Morarji Desai** (10 budgets); as of November 2026, **Nirmala Sitharaman** has presented 9 budgets |
-| Time of budget presentation | Tradition of **11 AM** started in **2001** |
+| Time of budget presentation | Tradition of **11 AM** started in **1999** |
 | Date of budget | **1 February**, since **2017** |
 | Merger of Railway Budget | Merged into the General Budget in **2017-18**; it remained separate for **92 years** before this (Bihar Police SI 2022) |
 | Separation of Railway Budget | On the recommendation of the **Acworth Committee** |
@@ -37,14 +37,14 @@ First, ensure you understand what a budget is, who created and presented it, and
 - The same structure exists at the local level: **tax** is the amount that people pay in exchange for government facilities. A large part of the Municipal Corporation's income comes from taxes; **property tax** on houses (the larger the house, the higher the tax), water tax, taxes on shops-hotels, education, and **entertainment** (cinema tickets). According to an estimate, the share of property tax in the corporation's income is only **25-30%**.
 
 > **First time / First: Match the following**
-> - **1860 Wilson** (India's first) → **1947 Shanmukham Chetty** (Independent India's first) → **Indira Gandhi** (First woman) → **Morarji Desai** (Highest number of budgets). 11 AM tradition in 2001, merger of Railway Budget and Union Budget on 1 February in 2017.
+> - **1860 Wilson** (India's first) → **1947 Shanmukham Chetty** (Independent India's first) → **Indira Gandhi** (First woman) → **Morarji Desai** (Highest number of budgets). 11 AM tradition in 1999, merger of Railway Budget and Union Budget on 1 February in 2017.
 > - **Article 112** for budget, **266** for Consolidated Fund, **267** for Contingency Fund.
 
 > **Common confusion: Financial year and Calendar year**
 > - India's financial year is **1 April–31 March**, not January–December. The US also does **not** have a 1 April–31 March financial year. Madhya Pradesh is the first Indian state to adopt the January–December financial year.
 
 > **Trick for dates**
-> - **1860 → 1947 → 1987 → 2001 → 2005 → 2017**: First budget, First budget of independent India, ZBB in India, 11 AM tradition, Outcome budget/Gender budget (2005-06), February-budget and Rail budget merger.
+> - **1860 → 1947 → 1987 → 1999 → 2005 → 2017**: First budget, First budget of independent India, ZBB in India, 11 AM tradition, Outcome budget/Gender budget (2005-06), February-budget and Rail budget merger.
 
 ## 2. Fiscal policy: meaning, tools, objectives and budget functions
 

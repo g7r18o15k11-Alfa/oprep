@@ -29,7 +29,9 @@ APP = f'{ROOT}/app/assets/master'
 FACTS = {  # अध्ययन-बैंक v1.4 (संदिग्ध-जाँच, 16 दिसं)
     'PHY-MOD-04-01-T038': 'परीक्षा-सूचियों में विद्युत (बिजली) की खोज का श्रेय बेंजामिन फ्रैंकलिन को दिया जाता है; वास्तव में फ्रैंकलिन ने (1752) सिद्ध किया कि तड़ित विद्युत ही है और तड़ित-चालक बनाया।',
     'PHY-ELE-02-01-T031': "अभ्रक (माइका) विद्युत का कुचालक है; वैज्ञानिक रूप से यह ऊष्मा का भी कुचालक (ऊष्मा-रोधी) है, पर कुछ परीक्षा-पुस्तकों में 'विद्युत का कुचालक किंतु ऊष्मा का सुचालक' प्रश्न का उत्तर अभ्रक दिया गया है।",
+    'ECO-FIN-05-01-T087': 'केंद्रीय बजट सुबह 11 बजे पेश करने की परंपरा 1999 में शुरू हुई।',
 }
+NCERT_HI = {'ECO-FIN-05', 'POL-BOD-03'}  # हिंदी नोट जो 107 के बाद content/master_notes में सुधरे (बजट 11 बजे: 1999; नीति आयोग के उपाध्यक्ष)
 
 
 def gz(o):
@@ -151,14 +153,15 @@ def main():
         if p.startswith('notes/ncert/'):
             d = rd(f'{full}/{p}')
             code = d['codes'][0]
-            assert d['md'] == raw(f'{ROOT}/content/master_notes/ncert/{code}.md').decode('utf-8'), f'{code}: हिंदी नोट स्रोत से अलग'
+            hi = raw(f'{ROOT}/content/master_notes/ncert/{code}.md').decode('utf-8')
+            assert (d['md'] != hi) == (code in NCERT_HI), f'{code}: हिंदी नोट स्रोत से अलग'
             en = raw(f'{ROOT}/content/master_notes/ncert_en/{code}.md').decode('utf-8')
-            if d.get('md_en') != en:
-                d['md_en'] = en
+            if (d['md'], d.get('md_en')) != (hi, en):
+                d.update(md=hi, md_en=en)
                 put(f'{full}/{p}', gz(d))
     left = dict(FACTS)
     for p in cat['files']:
-        if not p.startswith('subjects/PHY/'):
+        if not p.startswith(('subjects/PHY/', 'subjects/ECO/')):
             continue
         d, hit = rd(f'{full}/{p}'), False
         for t in d['f']:

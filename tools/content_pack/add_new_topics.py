@@ -16,6 +16,11 @@ SRC = 'ALFA स्टडी नोट्स 2026-12-25'
 BOX = os.path.join(ROOT, 'content', 'new_topics')
 TITLES = {'bio-1-30': ('शृंखलाबंधन', 'Catenation and Concatenation')}  # पुराना नाम: "जीव-नक्षत्र?"
 EN_LINE = {'ca-1-48': ('\nThe organization conducted **public hearings**', '\n- The Mazdoor Kisan Shakti Sangathan (MKSS) conducted **public hearings**')}
+DUP = {  # वही पंक्ति उसी टॉपिक में पहले से है (QA, 25 दिसं)
+    'daroga-olb-ca-bhr-01-01-t003-bihar-1-12', 'daroga-olb-his-med-03-05-t015-history-med-5',
+    'sscgd-olb-mat-ari-01-04-t001-mb-mat-ari-01', 'sipahi-olb-eng-cmp-02-01-t001-mb-eng-cmp-02',
+    'ntpc-olb-mat-geo-04-01-t001-mb-mat-geo-04', 'ntpc-olb-mat-geo-04-01-t002-mb-mat-geo-04', 'ntpc-olb-mat-geo-04-01-t004-mb-mat-geo-04',
+    'ntpc-olb-mat-alg-01-02-t001-mb-mat-alg-01', 'ntpc-olb-mat-dat-02-02-t001-mb-mat-dat-02', 'ntpc-olb-mat-dat-02-02-t002-mb-mat-dat-02'}
 DEV = re.compile('[ऀ-ॿ]')
 LANG = re.compile('hindi-|mb-hin-|(mb-)?eng-')  # भाषा के विषय: उदाहरण के हिंदी शब्द English नोट में भी; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
 
@@ -64,12 +69,12 @@ def put(exam, box):
         n += write(p, d)
         t['notes'] = True
     # हिंदी विषय के वन-लाइनर English मोड में भी हिंदी (व्याकरण का अनुवाद अर्थहीन)
-    mine = [{k: v for k, v in r.items() if k != 'xe' or r['s'] != 'hindi'} for rows in box['ol'].values() for r in rows]
+    mine = [{k: v for k, v in r.items() if k != 'xe' or r['s'] != 'hindi'} for rows in box['ol'].values() for r in rows if r['id'] not in DUP]
     for r in mine:
         if (nodes[r['t']][0]['id'], nodes[r['t']][1]['id']) != (r['s'], r['c']):
             raise SystemExit(f"{r['id']}: विषय या अध्याय मेल नहीं")
-    ids = {r['id'] for r in mine}
-    for sid in sorted({r['s'] for r in mine}):
+    ids = {r['id'] for r in mine} | DUP
+    for sid in sorted({r['s'] for rows in box['ol'].values() for r in rows}):
         p, new = f'{base}/ol/{sid}.json.gz', [r for r in mine if r['s'] == sid]
         text = {same(r['x']) for r in new}
         n += write(p, [o for o in read(p) if o['id'] not in ids and ('t' in o or same(o['x']) not in text)] + new)
