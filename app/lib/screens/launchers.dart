@@ -2,6 +2,7 @@ import '../content/models.dart';
 import '../core/app_state.dart';
 import '../engine/qfilter.dart';
 import '../engine/schedule.dart';
+import 'game_practice.dart' show kUnsureMarking;
 import 'test_runner.dart';
 
 /// टेस्ट बनाने वाले छोटे कारख़ाने — Home, पढ़ाई टैब, स्टडी रूम सब यहीं से।
@@ -44,6 +45,8 @@ class Launch {
     if (mk == null) return null;
     final note = m.marking.basis == 'mock_file'
         ? st.s.f('marking_mock', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)})
+        : kUnsureMarking.contains(exam)
+        ? st.s.f('mt_marking_p', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)})
         : st.s.f('marking_info', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)});
     return TestSpec(
       kind: weekKey != null ? 'weekly_mock' : 'full_paper',

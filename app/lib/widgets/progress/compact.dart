@@ -28,7 +28,7 @@ class StatChip extends StatelessWidget {
       height: height,
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: color.withValues(alpha: .45), width: 1)),
-        gradient: LinearGradient(colors: [G.deep(color, .62), const Color(0xFF111629)], stops: const [0, .8]),
+        gradient: LinearGradient(colors: [G.deep(color, .62), const Duo(0xFF111629, 0xFFFFFDF6)], stops: const [0, .8]),
       ),
       child: LayoutBuilder(
         // 320 dp पर (चिप ~94 dp) आइकन नहीं — समीक्षा 12 🟠6: पीछे का हल्का आइकन मान ("4 घं 20 मि") को छू रहा था;
@@ -46,7 +46,7 @@ class StatChip extends StatelessWidget {
                       key: const ValueKey('stat_chip_value'),
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(value, maxLines: 1, style: numStyle(16, color: valueColor ?? Colors.white)),
+                      child: Text(value, maxLines: 1, style: numStyle(16, color: valueColor ?? C.hi)),
                     ),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -64,7 +64,7 @@ class StatChip extends StatelessWidget {
             bottom: 5,
             child: Container(
               height: 3,
-              color: Colors.white.withValues(alpha: .10),
+              color: C.hi.withValues(alpha: .10),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: p,
@@ -133,13 +133,13 @@ class SubjectTile extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 7, both: false, side: BorderSide(color: (active ? hue : C.faint).withValues(alpha: .35))),
-            color: const Color(0xFF121829),
+            color: const Duo(0xFF121829, 0xFFFFFDF6),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(children: [
               Expanded(
                 child: Text(name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.15, color: active ? Colors.white : C.muted)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.15, color: active ? C.hi : C.muted)),
               ),
               const SizedBox(width: 4),
               Text(pctLabel, style: numStyle(12.5, color: active ? hue : C.faint)),

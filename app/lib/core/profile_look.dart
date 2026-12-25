@@ -14,6 +14,7 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'app_state.dart';
 
@@ -41,7 +42,7 @@ class LookCatalog {
     LookOption('fr_emerald', colors: [Color(0xFFCFFFE6), Color(0xFF22C55E), Color(0xFF0B6B33)], minLevel: 1, price: 250),
     LookOption('fr_tiranga', colors: [Color(0xFFFF9933), Color(0xFFFFFFFF), Color(0xFF138808)], minLevel: 1, price: 300),
     LookOption('fr_neon', colors: [Color(0xFFFBCFE8), Color(0xFFD946EF), Color(0xFF6D28D9)], minLevel: 2, price: 500),
-    LookOption('fr_ruby', colors: [Color(0xFFFFD1D1), Color(0xFFEF4444), Color(0xFF7F1D1D)], minLevel: 3, price: 800),
+    LookOption('fr_ruby', colors: [Color(0xFFFFD1D1), Color(0xFFEF4444), Duo(0xFF7F1D1D, 0xFFF2C5C5)], minLevel: 3, price: 800),
     LookOption('fr_legend', colors: [Color(0xFFF7FF9E), Color(0xFFB7F02B), Color(0xFF2F7A12)], minLevel: 7),
   ];
 
@@ -54,23 +55,23 @@ class LookCatalog {
 
   /// बैनर / पृष्ठभूमि थीम (प्रोफ़ाइल की चौड़ी पट्टी)
   static const banners = [
-    LookOption('bn_night', colors: [Color(0xFF1E2A5A), Color(0xFF10142A)]),
-    LookOption('bn_sunrise', colors: [Color(0xFFB45309), Color(0xFF3B1A05)], price: 150),
-    LookOption('bn_ocean', colors: [Color(0xFF0E7490), Color(0xFF082032)], price: 250),
-    LookOption('bn_army', colors: [Color(0xFF4D5B23), Color(0xFF1A2109)], minLevel: 1, price: 250),
-    LookOption('bn_tiranga', colors: [Color(0xFFB45F12), Color(0xFF2A2F3A), Color(0xFF0F5A12)], minLevel: 1, price: 400),
-    LookOption('bn_royal', colors: [Color(0xFF6D28D9), Color(0xFF2A0F4A)], minLevel: 2, price: 600),
-    LookOption('bn_fire', colors: [Color(0xFFDC2626), Color(0xFF3A0A0A)], minLevel: 3, price: 900),
+    LookOption('bn_night', colors: [Duo(0xFF1E2A5A, 0xFFCDBF95), Duo(0xFF10142A, 0xFFFFFDF6)]),
+    LookOption('bn_sunrise', colors: [Color(0xFFB45309), Duo(0xFF3B1A05, 0xFFFBEAE0)], price: 150),
+    LookOption('bn_ocean', colors: [Color(0xFF0E7490), Duo(0xFF082032, 0xFFFFFDF6)], price: 250),
+    LookOption('bn_army', colors: [Color(0xFF4D5B23), Duo(0xFF1A2109, 0xFFF1F7E3)], minLevel: 1, price: 250),
+    LookOption('bn_tiranga', colors: [Color(0xFFB45F12), Duo(0xFF2A2F3A, 0xFFF4EBD3), Duo(0xFF0F5A12, 0xFFC2F5C4)], minLevel: 1, price: 400),
+    LookOption('bn_royal', colors: [Color(0xFF6D28D9), Duo(0xFF2A0F4A, 0xFFECE1F9)], minLevel: 2, price: 600),
+    LookOption('bn_fire', colors: [Color(0xFFDC2626), Duo(0xFF3A0A0A, 0xFFFAE1E1)], minLevel: 3, price: 900),
   ];
 
   /// प्रोफ़ाइल कार्ड (आँकड़े/पट्टियाँ) का रंग
   static const cards = [
-    LookOption('cd_navy', colors: [Color(0xFF151A33), Color(0xFF0D1122)]),
-    LookOption('cd_slate', colors: [Color(0xFF2A3142), Color(0xFF141821)]),
-    LookOption('cd_teal', colors: [Color(0xFF0F4C4C), Color(0xFF0A1F22)], price: 100),
-    LookOption('cd_maroon', colors: [Color(0xFF5A1A2A), Color(0xFF1E0A10)], price: 100),
-    LookOption('cd_violet', colors: [Color(0xFF3B1F66), Color(0xFF150B26)], price: 200),
-    LookOption('cd_gold', colors: [Color(0xFF5A4410), Color(0xFF1E1606)], minLevel: 2, price: 400),
+    LookOption('cd_navy', colors: [Duo(0xFF151A33, 0xFFF4EBD3), Duo(0xFF0D1122, 0xFFFFFDF6)]),
+    LookOption('cd_slate', colors: [Duo(0xFF2A3142, 0xFFF4EBD3), Duo(0xFF141821, 0xFFFFFDF6)]),
+    LookOption('cd_teal', colors: [Duo(0xFF0F4C4C, 0xFFE1F9F9), Duo(0xFF0A1F22, 0xFFE3F4F7)], price: 100),
+    LookOption('cd_maroon', colors: [Duo(0xFF5A1A2A, 0xFFEFC8D1), Duo(0xFF1E0A10, 0xFFF6E4EA)], price: 100),
+    LookOption('cd_violet', colors: [Duo(0xFF3B1F66, 0xFFD7C8EE), Duo(0xFF150B26, 0xFFEBE3F7)], price: 200),
+    LookOption('cd_gold', colors: [Duo(0xFF5A4410, 0xFFF4E5C2), Duo(0xFF1E1606, 0xFFF9F1E1)], minLevel: 2, price: 400),
   ];
 
   /// पसंदीदा विषय-बैज (सब मुफ़्त)

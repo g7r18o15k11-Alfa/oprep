@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/study_nudge.dart';
+import '../core/theme_mode.dart' show kLooks;
 import '../core/version.dart';
 
 import '../core/flavor.dart';
@@ -44,6 +45,14 @@ class SettingsScreen extends StatelessWidget {
               ChipX('हिंदी', key: const ValueKey('set_lang_hi'), selected: st.lang == 'hi', onTap: () => st.setLang('hi')),
               const SizedBox(width: 6),
               ChipX('English', key: const ValueKey('set_lang_en'), selected: st.lang == 'en', onTap: () => st.setLang('en')),
+            ])),
+        row(Icons.contrast_rounded, s.t('set_look'),
+            key: const ValueKey('set_look_row'),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final (i, l) in kLooks.indexed) ...[
+                if (i > 0) const SizedBox(width: 4),
+                ChipX(s.t('look_$l'), key: ValueKey('set_look_$l'), selected: st.look == l, onTap: () => st.setLook(l)),
+              ],
             ])),
         row(levelIcon(st.level), s.t('my_level'),
             sub: '${s.t('lv_${st.level.name}')} · ${s.t('lv_${st.level.name}_s')}', color: levelColor(st.level), onTap: () => showLevelPicker(context)),

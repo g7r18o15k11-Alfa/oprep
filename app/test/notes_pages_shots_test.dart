@@ -10,6 +10,8 @@ import 'package:oprep/core/app_state.dart' show ReadTheme;
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/widgets/paged_reader.dart';
 
+import 'package:oprep_style/oprep_style.dart' show Duo;
+
 import 'screens_test.dart' show seeded, app, settle, teardown;
 import 'support/test_fonts.dart';
 
@@ -70,7 +72,7 @@ void main() {
       t.view.devicePixelRatio = 3.0;
       t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
       final st = await seeded(t);
-      expect(st.readTheme, ReadTheme.dark, reason: 'डिफ़ॉल्ट वही पुराना गहरा नीला');
+      expect(st.readTheme, Duo.light ? ReadTheme.light : ReadTheme.dark, reason: 'डिफ़ॉल्ट: ऐप की थीम जैसा');
       final tp = st.repo.manifestIfLoaded('sipahi')!.topicById['history-1-1']!;
       await t.pumpWidget(app(st, NotesScreen(exam: 'sipahi', topic: tp)));
       for (var i = 0; i < 6; i++) {

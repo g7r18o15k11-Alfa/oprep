@@ -195,7 +195,7 @@ class TourOverlayState extends State<TourOverlay> {
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: 1.6)),
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFA1A2042), Color(0xFA0D1122)]),
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFA1A2042, 0xFAF4EBD3), Duo(0xFA0D1122, 0xFAFFFDF6)]),
               shadows: [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 16), const BoxShadow(color: Color(0x88000000), blurRadius: 12)],
             ),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -219,7 +219,7 @@ class TourOverlayState extends State<TourOverlay> {
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
                 child: Text(s.t(widget.steps[i].text),
                     key: const ValueKey('tour_text'),
-                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17.5, color: Colors.white, height: 1.3)),
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17.5, color: C.hi, height: 1.3)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),

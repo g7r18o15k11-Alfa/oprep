@@ -46,7 +46,7 @@ class Box extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
     // v0.3.1: आम कार्ड "नकली काँच" — पीछे की aurora हल्की झलके (lite में ठोस)
-    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Color(0xD9151A23)) : color;
+    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Duo(0xD9151A23, 0xD9FFFDF6)) : color;
     // गेम-रूप (19 दिसं): आम कार्ड (default गोलाई) के कोने कटे; छोटे/गोल (chip, pill) वैसे ही
     if (radius == 18) {
       final shape = ChamferShape(cut: 10, side: border == null ? BorderSide.none : BorderSide(color: border!));
@@ -137,7 +137,7 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!outline) return PrimaryBtn(label, icon: icon, onPressed: onPressed, disabledReason: disabledReason);
-    return TonalBtn(label, color: color ?? const Color(0xFFD5DBE5), icon: icon, onPressed: onPressed);
+    return TonalBtn(label, color: color ?? const Duo(0xFFD5DBE5, 0xFF3A425E), icon: icon, onPressed: onPressed);
   }
 }
 
@@ -151,7 +151,7 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: ShapeDecoration(color: bg, shape: const SlantBorder(slant: 5)),
+      decoration: ShapeDecoration(color: Duo.light && bg == C.line ? const Color(0xFFEDE4CC) : bg, shape: const SlantBorder(slant: 5)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
         Flexible(child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color, height: 1.3))),
@@ -190,7 +190,7 @@ class ProTag extends StatelessWidget {
   const ProTag({super.key});
   @override
   Widget build(BuildContext context) =>
-      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Color(0xFF2A2210), icon: Icons.workspace_premium_rounded);
+      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF5F0E5), icon: Icons.workspace_premium_rounded);
 }
 
 class SecondaryTag extends StatelessWidget {
@@ -293,7 +293,7 @@ class CoinChip extends StatelessWidget {
     }
     final chip = Container(
       padding: EdgeInsets.symmetric(horizontal: big ? 12 : 10, vertical: big ? 7 : 5),
-      decoration: const ShapeDecoration(color: Color(0xFF2A2210), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
+      decoration: const ShapeDecoration(color: Duo(0xFF2A2210, 0xFFF5F0E5), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.toll_rounded, color: C.gold, size: big ? 20 : 16),
         const SizedBox(width: 4),
@@ -375,7 +375,7 @@ Future<bool> confirm(BuildContext context, String title, String bodyText, String
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: C.muted))),
         // दौर 2: रंग = अर्थ — मुख्य बटन सुनहरा (पहले नींबू-हरा)
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: G.gold2, foregroundColor: G.onGold),
+          style: FilledButton.styleFrom(backgroundColor: G.goldB, foregroundColor: G.onGold),
           onPressed: () => Navigator.pop(c, true),
           child: Text(yes, style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
@@ -505,10 +505,10 @@ class ReadSizeButtons extends StatelessWidget {
                       height: 30,
                       alignment: Alignment.center,
                       decoration: ShapeDecoration(
-                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Color(0xFF3A4677) : C.faint, width: 1.2)),
-                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), Color(0xFF1A2140)]),
+                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Duo(0xFF3A4677, 0xFFCDBF95) : C.faint, width: 1.2)),
+                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF1A2140, 0xFFF4EBD3)]),
                       ),
-                      child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontSize: d < 0 ? 12.5 : 14, fontWeight: FontWeight.w800, color: on ? Colors.white : C.faint, height: 1)),
+                      child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontSize: d < 0 ? 12.5 : 14, fontWeight: FontWeight.w800, color: on ? C.hi : C.faint, height: 1)),
                     ),
                   ),
                 ),
@@ -527,7 +527,7 @@ class ReadSizeButtons extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Material(
-              color: on ? const Color(0xFF1B1408) : const Color(0x991B1408),
+              color: on ? const Duo(0xFF1B1408, 0xFFF7F0E3) : const Duo(0x991B1408, 0x99F7F0E3),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: on ? C.goldLight : C.faint, width: 1.4)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -561,7 +561,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
     const ink = Color(0xFF1A1205);
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight, C.gold], stops: [0, .35, .7, 1]),
+        gradient: LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3), Color(0xFFF5C451)], stops: [0, .35, .7, 1]),
         border: Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4)),
       ),
       child: SafeArea(

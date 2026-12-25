@@ -21,7 +21,7 @@ import '../widgets/common.dart';
 import '../widgets/rec_visuals.dart';
 import '../widgets/record_layer.dart' show FaceCam;
 import '../widgets/share_card.dart' show shareFiles;
-import 'package:oprep_style/oprep_style.dart' show SlantBorder;
+import 'package:oprep_style/oprep_style.dart' show Duo, SlantBorder;
 
 // ============================================================ सहेजी हुई पसंद + popup-गिनती
 
@@ -115,9 +115,9 @@ class RecordPopup extends StatelessWidget {
     final s = AppScope.of(context).s;
     return Dialog(
       key: const ValueKey('rec_popup'),
-      backgroundColor: const Color(0xFF121826),
+      backgroundColor: const Duo(0xFF121826, 0xFFFFFDF6),
       insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-      shape: const ChamferBorder(cut: 16, gradient: LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]), width: 1.8),
+      shape: const ChamferBorder(cut: 16, gradient: LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]), width: 1.8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -126,7 +126,7 @@ class RecordPopup extends StatelessWidget {
               key: const ValueKey('rec_popup_big'),
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight]), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3)]), borderRadius: BorderRadius.circular(10)),
               child: Row(children: [
                 const Icon(Icons.emoji_events_rounded, color: Color(0xFF1A1205)),
                 const SizedBox(width: 8),
@@ -194,7 +194,7 @@ class _PulseCamState extends State<_PulseCam> with SingleTickerProviderStateMixi
           ),
           child: child,
         ),
-        child: Icon(Icons.videocam_rounded, color: _PulseCam.color, size: widget.size),
+        child: Icon(Icons.videocam_rounded, color: Duo.light ? const Color(0xFFC62828) : _PulseCam.color, size: widget.size),
       );
 }
 
@@ -230,12 +230,12 @@ class RecordStartButton extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
                         decoration: const ShapeDecoration(
                           color: Color(0xFFB91C1C),
-                          shape: SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFFD2D2), width: 1.2)),
+                          shape: SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFD2D2, 0xFFBD0505), width: 1.2)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.fiber_manual_record_rounded, color: Colors.white, size: 16),
+                          const Icon(Icons.fiber_manual_record_rounded, color: C.hi, size: 16),
                           const SizedBox(width: 5),
-                          Text(s.t('rec_armed'), style: ts(13.5, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                          Text(s.t('rec_armed'), style: ts(13.5, w: FontWeight.w800, c: C.hi, h: 1.1)),
                         ]),
                       )
                     : SizedBox(
@@ -246,7 +246,7 @@ class RecordStartButton extends StatelessWidget {
                             width: 38,
                             height: 38,
                             decoration: const ShapeDecoration(
-                              color: Color(0x1AFFFFFF),
+                              color: Duo(0x1AFFFFFF, 0x1A14192E),
                               shape: SlantBorder(slant: 7, side: BorderSide(color: C.line, width: 1.2)),
                             ),
                             child: const Icon(Icons.videocam_outlined, color: C.muted, size: 21),
@@ -483,7 +483,7 @@ class _Choice extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? C.gold : C.fieldFill,
+        color: selected ? const Color(0xFFFFB300) : C.fieldFill,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected ? C.goldLight : C.fieldLine, width: selected ? 2 : 1.4)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -827,7 +827,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
               ]),
             ),
           const SizedBox(height: 12),
-          big('wa', Icons.chat_rounded, const Color(0xFF25D366), s.t('rs_wa')),
+          big('wa', Icons.chat_rounded, const Duo(0xFF25D366, 0xFF136C34), s.t('rs_wa')),
           big('ig', Icons.camera_alt_rounded, const Color(0xFFE1306C), s.t('rs_ig')),
           big('yt', Icons.smart_display_rounded, const Color(0xFFFF4E45), s.t('rs_yt')),
           Padding(

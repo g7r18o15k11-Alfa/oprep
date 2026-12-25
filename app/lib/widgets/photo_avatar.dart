@@ -291,13 +291,13 @@ class _PhotoCropDialogState extends State<PhotoCropDialog> {
     }
     return Dialog(
       key: const ValueKey('photo_crop'),
-      backgroundColor: const Color(0xFF111631),
-      shape: const ChamferShape(cut: 12, side: BorderSide(color: Color(0xFFFFC233), width: 1.4)),
+      backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6),
+      shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803), width: 1.4)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(s.t('gp_crop_t'), style: ts(17, w: FontWeight.w800, c: const Color(0xFFFFD45C))),
+          Text(s.t('gp_crop_t'), style: ts(17, w: FontWeight.w800, c: const Duo(0xFFFFD45C, 0xFF775903))),
           const SizedBox(height: 2),
           Text(s.t(PhotoPolicy.canShare(AppScope.of(context)) ? 'gp_ph_note_adult' : 'gp_ph_local'),
               key: const ValueKey('crop_who'), textAlign: TextAlign.center, style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.2)),
@@ -346,11 +346,11 @@ class _CropMask extends CustomPainter {
     canvas.drawPath(hex, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
-      ..color = const Color(0xFFFFC233));
+      ..color = const Duo(0xFFFFC233, 0xFF7C5803));
     canvas.drawRect((Offset.zero & size).deflate(.5), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = const Color(0x55FFFFFF));
+      ..color = const Duo(0x55FFFFFF, 0x5514192E));
   }
 
   @override

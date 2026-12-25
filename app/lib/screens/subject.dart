@@ -84,7 +84,7 @@ class _ChapterMap extends StatelessWidget {
           top: 14,
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (m != null) ...[Text(s.f('mastery_p', {'p': (m * 100).round()}), style: small), const SizedBox(width: 6)],
-            if (chapter.pro) const ProTag() else mbStat(s.t('free'), fg: const Color(0xFF6EE7A0)),
+            if (chapter.pro) const ProTag() else mbStat(s.t('free'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
           ])),
       for (var i = 0; i < topics.length; i++) _TopicNode(exam: exam, topic: topics[i], index: i, color: k),
       if (chapter.q >= 5)
@@ -118,7 +118,7 @@ class _TopicNode extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 7),
       child: MbStrip(
         color: done ? G.green : color,
-        lead: MbIndex('${index + 1}', color: done ? G.notes : (got > 0 ? color : const Color(0xFF2A3360)), icon: done ? Icons.check_rounded : null),
+        lead: MbIndex('${index + 1}', color: done ? G.notes : (got > 0 ? color : const Duo(0xFF2A3360, 0xFFCDBF95)), icon: done ? Icons.check_rounded : null),
         title: topic.name(st.lang),
         titleSize: 14.5,
         stats: [

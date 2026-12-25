@@ -154,7 +154,7 @@ class _Step extends StatelessWidget {
     return MbStrip(
       color: k,
       dim: !enabled,
-      lead: MbIndex('', color: done ? G.notes : (enabled ? const Color(0xFF1C8FB5) : const Color(0xFF2A3360)), icon: icon),
+      lead: MbIndex('', color: done ? G.notes : (enabled ? const Color(0xFF1C8FB5) : const Duo(0xFF2A3360, 0xFFCDBF95)), icon: icon),
       title: title,
       stats: [Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2))],
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -164,7 +164,7 @@ class _Step extends StatelessWidget {
             Icon(done ? Icons.star_rounded : Icons.star_outline_rounded, color: done ? G.gold1 : G.faint, size: 21),
             Text('$star', style: numStyle(12, color: done ? G.gold1 : G.faint)),
           ]),
-        if (enabled && onTap != null) Icon(Icons.chevron_right_rounded, size: 22, color: Color.lerp(k, Colors.white, .3)),
+        if (enabled && onTap != null) Icon(Icons.chevron_right_rounded, size: 22, color: G.lift(k, .3)),
       ]),
       onTap: enabled ? onTap : null,
     );

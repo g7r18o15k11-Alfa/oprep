@@ -189,7 +189,7 @@ class _LoopSheen extends CustomPainter {
         ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + q)
         ..quadraticBezierTo(c.dx, c.dy, c.dx - q, c.dy)
         ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - q);
-      canvas.drawPath(p, Paint()..color = Colors.white.withValues(alpha: .95 * a));
+      canvas.drawPath(p, Paint()..color = C.hi.withValues(alpha: .95 * a));
     }
 
     star(.08, .28, .10, 6);

@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart' show AndroidWebViewController;
 
+import 'ai_lesson_light.dart';
 import '../core/ai_teacher_api.dart';
 import '../core/flavor.dart';
 import '../core/premium.dart';
@@ -36,7 +37,7 @@ const _kAndroidBase = 'file:///android_asset/flutter_assets/assets/ai_lesson/sit
 const kAiLessonChannel = 'OPrepLesson';
 
 /// पाठ का पृष्ठ-रंग (index.html body: #07090F के आसपास)
-const kAiLessonBg = Color(0xFF0A0D1C);
+const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3ECDA);
 
 @visibleForTesting
 String aiLessonUrl() => '${_kAndroidBase}index.html';
@@ -325,6 +326,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
     final (l, t) = aiLessonQuota(_quota);
     try {
       await _js(aiLessonShimJs(left: l, total: t, direct: Flavor.isDirect));
+      if (Duo.light) await _js(aiLessonLookJs(true));
     } catch (_) {}
     _pageReady = true;
     if (mounted) setState(() => _loading = false);
@@ -434,7 +436,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
         if (!didPop) _back();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: kAiLessonBg),
+        value: (Duo.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: kAiLessonBg),
         child: Scaffold(
           key: const ValueKey('ai_lesson_screen'),
           backgroundColor: kAiLessonBg,

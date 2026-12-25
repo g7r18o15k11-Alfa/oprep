@@ -15,6 +15,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show G;
 
 import '../../core/theme.dart';
 
@@ -224,7 +225,7 @@ class AuroraPainter extends CustomPainter {
         final r = .8 + rnd.nextDouble() * 1.8;
         final col = colors[i % colors.length];
         canvas.drawCircle(Offset(x, y), r * 2.6, Paint()..color = col.withValues(alpha: .08));
-        canvas.drawCircle(Offset(x, y), r, Paint()..color = Color.lerp(col, Colors.white, .5)!.withValues(alpha: .45));
+        canvas.drawCircle(Offset(x, y), r, Paint()..color = G.lift(col, .5).withValues(alpha: .45));
       }
     }
   }
@@ -349,8 +350,8 @@ class Glass extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          (f ?? const Color(0xFF1A2130)).withValues(alpha: a1),
-          (fillEnd ?? (f == null ? const Color(0xFF111620) : Color.lerp(f, C.bg, .35)!)).withValues(alpha: a2),
+          (f ?? const Duo(0xFF1A2130, 0xFFF4EBD3)).withValues(alpha: a1),
+          (fillEnd ?? (f == null ? const Duo(0xFF111620, 0xFFFFFDF6) : Color.lerp(f, C.bg, .35)!)).withValues(alpha: a2),
         ],
       ),
       shadows: glow && !lite && accent != null ? [BoxShadow(color: accent!.withValues(alpha: .26), blurRadius: 20, spreadRadius: -4)] : null,
@@ -461,7 +462,7 @@ class _HexPainter extends CustomPainter {
             ..color = c.withValues(alpha: .30)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
     }
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width, s.height), [c.withValues(alpha: .40), const Color(0xFF0E1420)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width, s.height), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6)]));
     canvas.drawPath(
         p,
         Paint()
@@ -557,7 +558,7 @@ class _HudBarPainter extends CustomPainter {
         ..lineTo(x + w - slant, s.height)
         ..lineTo(x, s.height)
         ..close();
-      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: .08));
+      canvas.drawPath(path, Paint()..color = C.hi.withValues(alpha: .08));
       final f = (filled - i).clamp(0.0, 1.0);
       if (f > 0) {
         final col = Color.lerp(c1, c2, n == 1 ? 0 : i / (n - 1))!;
@@ -594,7 +595,7 @@ class NumCircle extends StatelessWidget {
         height: size,
         child: CustomPaint(
           painter: _NumPainter(fill, partial, current),
-          child: Center(child: Text('$n', style: numStyle(size * .36, color: fill != null ? C.bg : (current ? C.gold : C.text)))),
+          child: Center(child: Text('$n', style: numStyle(size * .36, color: fill != null ? C.onAccent : (current ? C.gold : C.text)))),
         ),
       );
 }
@@ -612,14 +613,14 @@ class _NumPainter extends CustomPainter {
     if (f != null) {
       canvas.drawCircle(c, r, Paint()..shader = ui.Gradient.radial(c.translate(-r * .3, -r * .3), r * 1.4, [Color.lerp(f, Colors.white, .35)!, f]));
     } else {
-      canvas.drawCircle(c, r, Paint()..color = const Color(0xFF121722));
+      canvas.drawCircle(c, r, Paint()..color = const Duo(0xFF121722, 0xFFFFFDF6));
       canvas.drawCircle(
           c,
           r,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = current ? 2 : 1.4
-            ..color = current ? C.gold : Colors.white.withValues(alpha: .22));
+            ..color = current ? C.gold : C.hi.withValues(alpha: .22));
       if (partial > 0) {
         canvas.drawArc(
             Rect.fromCircle(center: c, radius: r),
@@ -768,7 +769,7 @@ class _SparkPainter extends CustomPainter {
       final r = 1.2 + rnd.nextDouble() * 2.2;
       final fade = (1 - v * .7).clamp(0.0, 1.0);
       canvas.drawCircle(p, r * 2.2, Paint()..color = c.withValues(alpha: .22 * fade));
-      canvas.drawCircle(p, r, Paint()..color = Color.lerp(c, Colors.white, .4)!.withValues(alpha: fade));
+      canvas.drawCircle(p, r, Paint()..color = G.lift(c, .4).withValues(alpha: fade));
     }
   }
 
@@ -779,7 +780,7 @@ class _SparkPainter extends CustomPainter {
 /// एक धीमी चमक-लकीर जो बाएँ से दाएँ गुज़रती है (गेम-बार, सोने का चबूतरा)। [period] में एक बार,
 /// [offset] (0–1) से हर पंक्ति अलग समय पर — सब एक साथ न चमकें। lite/कम-एनिमेशन में कुछ नहीं।
 class ShimmerSweep extends StatefulWidget {
-  const ShimmerSweep({super.key, required this.child, this.period = const Duration(milliseconds: 4200), this.offset = 0, this.color = Colors.white, this.strength = .16, this.shape});
+  const ShimmerSweep({super.key, required this.child, this.period = const Duration(milliseconds: 4200), this.offset = 0, this.color = C.hi, this.strength = .16, this.shape});
   final Widget child;
   final Duration period;
   final double offset, strength;

@@ -415,7 +415,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
         edgeWidth: 1.5,
         glow: true,
         pad: const EdgeInsets.all(10),
-        fill: const LinearGradient(colors: [Color(0xFF2E2208), Color(0xFF121528)]),
+        fill: const LinearGradient(colors: [Duo(0xFF2E2208, 0xFFFAF2E1), Duo(0xFF121528, 0xFFFFFDF6)]),
         child: Row(
           children: [
             GameIcon(m.gameId, size: 44),

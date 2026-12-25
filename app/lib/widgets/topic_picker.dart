@@ -86,7 +86,7 @@ class GoldStepBox extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
         decoration: ShapeDecoration(
           shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: border)),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1E1A12), Color(0xFF12152A)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1E1A12, 0xFFF2EFE9), Duo(0xFF12152A, 0xFFFFFDF6)]),
           shadows: [BoxShadow(color: G.gold2.withValues(alpha: .38), blurRadius: 9)],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
@@ -106,7 +106,7 @@ class AlfaSoonStrip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: G.gold2.withValues(alpha: .75), width: 1.2)),
-            gradient: const LinearGradient(colors: [Color(0xFF3A2C0C), Color(0xFF181A26)], stops: [0, .7]),
+            gradient: const LinearGradient(colors: [Duo(0xFF3A2C0C, 0xFFF9F2E1), Duo(0xFF181A26, 0xFFFFFDF6)], stops: [0, .7]),
           ),
           child: Row(children: [
             const Icon(Icons.hourglass_top_rounded, size: 17, color: G.gold1),
@@ -261,7 +261,7 @@ class ActionStrip extends StatelessWidget {
     final c = color;
     final grad = main
         ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
-        : [G.deep(c, .62), G.deep(c, .38), const Color(0xFF121730)];
+        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6)];
     Widget body = Container(
       height: 38,
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
@@ -273,15 +273,15 @@ class ActionStrip extends StatelessWidget {
       child: Row(children: [
         busy
             ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(key: const ValueKey('study_busy'), strokeWidth: 2.2, color: main ? Colors.white : c))
-            : Icon(icon, size: 19, color: main ? Colors.white : Color.lerp(c, Colors.white, .3)),
+            : Icon(icon, size: 19, color: main ? Colors.white : G.lift(c, .3)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1, shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: main ? Colors.white : C.hi, height: 1.1, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
-        if (count.isNotEmpty) Text(count, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: Colors.white, height: 1)),
+        if (count.isNotEmpty) Text(count, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: main ? Colors.white : C.hi, height: 1)),
       ]),
     );
     if (main && enabled) body = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .4, shape: shape, child: body);
@@ -445,7 +445,7 @@ class SlimPickField extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
+                    child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
                   ),
                   DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 24),
                   const SizedBox(width: 10),
@@ -489,7 +489,7 @@ class MiniPickField extends StatelessWidget {
                   Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: color, height: 1.1)))),
                   DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 16),
                 ]),
-                FitTwoLines(value, always: true, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12)),
+                FitTwoLines(value, always: true, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: C.hi, height: 1.12)),
               ]),
             ),
           ),
@@ -540,7 +540,7 @@ Future<void> showTopicSheet(BuildContext context,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xFF121722),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
     builder: (c) => _TopicSheet(exam: exam, m: m, sel: sel, pick: pick, onPick: (v) {
       Navigator.pop(c);
       onPick(v);
@@ -750,7 +750,7 @@ void _sheet(BuildContext context, String title, List<Widget> Function(BuildConte
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xFF121722),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
     builder: (c) => ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
       child: SafeArea(
@@ -935,7 +935,7 @@ class TopicReaderHeader extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 10),
-                gradient: LinearGradient(colors: [Color(0xFF2C5BFF), G.cyan]),
+                gradient: LinearGradient(colors: [Color(0xFF2C5BFF), Duo(0xFF22C1E8, 0xFF0E86B4)]),
                 shadows: [BoxShadow(color: Color(0x5522C1E8), blurRadius: 10)],
               ),
               child: Row(children: [
@@ -944,7 +944,7 @@ class TopicReaderHeader extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
-                          shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+                          shadows: [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
                 ),
                 const SizedBox(width: 6),
                 Container(
@@ -1021,7 +1021,7 @@ class StudyKindStrip extends StatelessWidget {
       final c = colors[i];
       final on = i == selected;
       final ok = enabled[i];
-      final fg = on ? Colors.white : (ok ? Color.lerp(c, Colors.white, .55)! : G.muted);
+      final fg = on ? Colors.white : (ok ? G.lift(c, .55) : G.muted);
       return Expanded(
         child: Semantics(
           button: true,
@@ -1066,7 +1066,7 @@ class StudyKindStrip extends StatelessWidget {
       clipper: ShapeBorderClipper(shape: const SlantBorder(slant: 8)),
       child: Row(children: [
         for (var i = 0; i < 3; i++) ...[
-          if (i > 0) Container(key: ValueKey('reader_tab_div_$i'), width: 1.2, height: height, color: Colors.white.withValues(alpha: .55)),
+          if (i > 0) Container(key: ValueKey('reader_tab_div_$i'), width: 1.2, height: height, color: C.hi.withValues(alpha: .55)),
           seg(i),
         ],
       ]),
@@ -1305,6 +1305,6 @@ class NewBadge extends StatelessWidget {
         margin: const EdgeInsets.only(left: 6),
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(color: C.ca, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, style: ts(11.5, w: FontWeight.w800, c: C.bg, h: 1.2)),
+        child: Text(text, style: ts(11.5, w: FontWeight.w800, c: C.onAccent, h: 1.2)),
       );
 }

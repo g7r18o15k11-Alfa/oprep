@@ -56,7 +56,7 @@ class _McqResultBoxState extends State<McqResultBox> {
       Container(
         key: const ValueKey('mcq_result_box'),
         height: h,
-        decoration: ShapeDecoration(color: const Color(0xFF0E131D), shape: ChamferShape(cut: 10, side: BorderSide(color: C.gold.withValues(alpha: .5)))),
+        decoration: ShapeDecoration(color: const Duo(0xFF0E131D, 0xFFFFFDF6), shape: ChamferShape(cut: 10, side: BorderSide(color: C.gold.withValues(alpha: .5)))),
         child: Scrollbar(
           controller: _scroll,
           thumbVisibility: true,

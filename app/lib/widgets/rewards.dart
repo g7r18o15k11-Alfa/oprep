@@ -82,7 +82,7 @@ class _MilestoneBannerState extends State<_MilestoneBanner> with SingleTickerPro
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: ShapeDecoration(
                 shape: ChamferBorder(cut: 10, gradient: neonEdge(widget.color), width: 1.4),
-                gradient: LinearGradient(colors: [C.tint(widget.color, .30), const Color(0xF0121722)]),
+                gradient: LinearGradient(colors: [C.tint(widget.color, .30), const Duo(0xF0121722, 0xF0FFFDF6)]),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.auto_awesome_rounded, color: widget.color, size: 20),
@@ -108,7 +108,7 @@ class RewardPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget star(double size, bool on) => Icon(Icons.star_rounded,
         size: size,
-        color: on ? C.gold : const Color(0xFF6B5420),
+        color: on ? const Duo(0xFFF5C451, 0xFFE08A00) : const Duo(0xFF6B5420, 0xFFB3A375),
         shadows: on && !GfxScope.lite(context) ? [const Shadow(color: Color(0xAAF5C451), blurRadius: 18)] : null);
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -119,7 +119,7 @@ class RewardPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(18, 54, 18, 12),
           decoration: ShapeDecoration(
             shape: ChamferBorder(cut: 18, gradient: neonEdge(color), width: 1.6),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Color(0xFF2A2210), color, .08)!, const Color(0xFF14161C)]),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF2A2210, 0xFFF5F0E5), color, .08)!, const Duo(0xFF14161C, 0xFFFFFDF6)]),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ),
@@ -156,7 +156,7 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
               : (s.t('ok'), Icons.check_rounded, C.notes, () {});
   return showDialog<void>(
     context: context,
-    barrierColor: const Color(0xCC05070B),
+    barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(
@@ -205,7 +205,7 @@ Future<void> showSetComplete(BuildContext context, {required String exam, Topic?
   final ol = st.mission().where((m) => m.id == 'ol').firstOrNull;
   return showDialog<void>(
     context: context,
-    barrierColor: const Color(0xCC05070B),
+    barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(
@@ -262,7 +262,7 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
     context: context,
     barrierDismissible: true,
     barrierLabel: s.t('ok'),
-    barrierColor: const Color(0xEE05070B),
+    barrierColor: const Duo(0xEE05070B, 0xEEF3ECDA),
     pageBuilder: (c, _, _) {
       final s = AppScope.of(c).s;
       return Material(
@@ -276,7 +276,7 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
                 const SizedBox(width: 260, height: 220, child: LightRays(color: C.physical)),
                 const Sparkles(color: C.physical, size: 240, count: 26),
                 Breathe(child: Icon(Icons.local_fire_department_rounded, size: 120, color: C.physical, shadows: const [Shadow(color: Color(0xAAFF9F43), blurRadius: 30)])),
-                Positioned(bottom: 26, child: Text('$days', style: numStyle(40, color: Colors.white))),
+                Positioned(bottom: 26, child: Text('$days', style: numStyle(40, color: C.hi))),
               ]),
               Text(s.f('streak_ms_t', {'n': days}), key: const ValueKey('streak_ms'), textAlign: TextAlign.center, style: ts(28, w: FontWeight.w800, c: C.gold, h: 1.2)),
               const SizedBox(height: 8),

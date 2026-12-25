@@ -311,7 +311,7 @@ class _LangCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.goldLight, C.gold, C.goldDeep]),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
               ),
               child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
             ),
@@ -445,7 +445,7 @@ class PrivacyNote extends StatelessWidget {
     }
     return Box(
       color: C.greenBg,
-      border: const Color(0xFF1F3A28),
+      border: const Duo(0xFF1F3A28, 0xFFE8F3EB),
       padding: const EdgeInsets.all(14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.lock_rounded, color: C.greenText, size: 22),
@@ -868,8 +868,8 @@ class OnboardingLoginCard extends StatelessWidget {
     final s = st.s;
     return Box(
       key: const ValueKey('ob_login'),
-      color: const Color(0xFF101A2A),
-      border: const Color(0xFF26406A),
+      color: const Duo(0xFF101A2A, 0xFFFFFDF6),
+      border: const Duo(0xFF26406A, 0xFFCDBF95),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(s.t('cl_join_t'), style: h3),
         const SizedBox(height: 2),

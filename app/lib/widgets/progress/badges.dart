@@ -9,6 +9,7 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../fx/fx.dart';
 import 'achievements.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 /// tier के धातु-रंग: [चमक, मुख्य, गहरा, किनार]
 List<Color> tierMetal(BadgeTier t) => switch (t) {
@@ -346,7 +347,7 @@ class BadgePopup extends StatelessWidget {
   Widget build(BuildContext context) {
     final metal = tierMetal(b.def.tier);
     final st = b.state;
-    final accent = st == BadgeState.locked ? C.muted : metal[1];
+    final accent = st == BadgeState.locked ? C.muted : G.readable(metal[1]);
     final statusText = switch (st) {
       BadgeState.earned => b.date == null ? s.t('pg_earned') : s.f('pg_earned_on', {'d': shortDate(s, b.date!)}),
       BadgeState.progress => s.f('pg_progress_n', {'c': b.countLabel}),
@@ -393,14 +394,14 @@ class BadgePopup extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(s.t('pg_b_${b.def.id}'),
-                    textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: st == BadgeState.locked ? C.text : metal[0], height: 1.2)),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: st == BadgeState.locked || Duo.light ? C.text : metal[0], height: 1.2)),
                 const SizedBox(height: 4),
                 Text(statusText, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: accent)),
                 const SizedBox(height: 14),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .04), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white.withValues(alpha: .08))),
+                  decoration: BoxDecoration(color: G.hi.withValues(alpha: .04), borderRadius: BorderRadius.circular(12), border: Border.all(color: G.hi.withValues(alpha: .08))),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(s.t('pg_how_earn'), style: const TextStyle(fontSize: 12.5, color: C.faint, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),

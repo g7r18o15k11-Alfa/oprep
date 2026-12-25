@@ -318,7 +318,7 @@ class _AttentionPopupState extends State<AttentionPopup> {
                         height: 56,
                         child: FilledButton.icon(
                           key: const ValueKey('attn_primary'),
-                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.bg, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.onAccent, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           onPressed: () => _close('primary'),
                           icon: Icon(it.primaryIcon ?? Icons.check_rounded),
                           label: Text(it.primaryLabel),

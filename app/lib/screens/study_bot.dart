@@ -61,7 +61,7 @@ const kStudyBotPort = 47391;
 const kStudyBotChannel = 'OPrepStudyBot';
 
 /// पैकेज का पृष्ठ-रंग (index.html --ink)
-const kStudyBotBg = Color(0xFF0B0E14);
+const kStudyBotBg = Duo(0xFF0B0E14, 0xFFF3ECDA);
 
 /// ऐप के Mukta (pubspec fonts: में घोषित → bundle में इन्हीं key से) — शिम इन्हें `__oprep/fonts/` पथ से देता है
 const kStudyBotFonts = {
@@ -789,7 +789,7 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
         if (!didPop) _back();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: kStudyBotBg),
+        value: (Duo.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: kStudyBotBg),
         child: Scaffold(
           backgroundColor: kStudyBotBg,
           body: SafeArea(

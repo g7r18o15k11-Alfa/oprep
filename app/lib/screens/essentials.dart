@@ -187,7 +187,7 @@ class _IconTile extends StatelessWidget {
         alignment: Alignment.center,
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: size / 4, side: BorderSide(color: color.withValues(alpha: .55))),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: .30), color.withValues(alpha: .08)]),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: Duo.light ? .12 : .30), color.withValues(alpha: Duo.light ? .04 : .08)]),
         ),
         child: Icon(icon, color: color, size: size * .58),
       );
@@ -278,7 +278,7 @@ class _PlanChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: ShapeDecoration(
                 shape: shape,
-                gradient: LinearGradient(colors: done ? [G.green.withValues(alpha: .42), const Color(0xFF0E2A1C)] : [G.green.withValues(alpha: .12), G.s1]),
+                gradient: LinearGradient(colors: done ? [G.green.withValues(alpha: Duo.light ? .16 : .42), const Duo(0xFF0E2A1C, 0xFFE4F6ED)] : [G.green.withValues(alpha: .12), G.s1]),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 17, color: done ? G.green : C.faint),
@@ -365,7 +365,7 @@ class _DeckRow extends StatelessWidget {
       key: ValueKey('deck_${d.id}'),
       edge: complete ? G.green.withValues(alpha: .8) : C.kit.withValues(alpha: .35),
       fill: complete
-          ? LinearGradient(colors: [G.green.withValues(alpha: .34), const Color(0xFF0E2A1C)])
+          ? LinearGradient(colors: [G.green.withValues(alpha: Duo.light ? .14 : .34), const Duo(0xFF0E2A1C, 0xFFE4F6ED)])
           : LinearGradient(colors: [G.green.withValues(alpha: .13), G.s1], stops: const [0, .7]),
       pad: const EdgeInsets.fromLTRB(10, 7, 8, 7),
       onTap: () async {
@@ -442,7 +442,7 @@ class DeckScreen extends StatelessWidget {
             onTap: onTap,
             edge: color.withValues(alpha: .65),
             edgeWidth: 1.4,
-            fill: LinearGradient(colors: [color.withValues(alpha: done ? .34 : .16), G.s1], stops: const [0, .6]),
+            fill: LinearGradient(colors: [color.withValues(alpha: Duo.light ? .13 : (done ? .34 : .16)), G.s1], stops: const [0, .6]),
             pad: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(children: [
               _IconTile(icon: icon, color: color, size: 36),
@@ -457,7 +457,7 @@ class DeckScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: ShapeDecoration(shape: const SlantBorder(slant: 6), color: color),
-                child: Icon(done ? Icons.check_rounded : Icons.play_arrow_rounded, size: 18, color: const Color(0xFF06101F)),
+                child: Icon(done ? Icons.check_rounded : Icons.play_arrow_rounded, size: 18, color: G.onFill(color)),
               ),
             ]),
           ),
@@ -813,7 +813,7 @@ class _GradedBar extends StatelessWidget {
         child: SizedBox(
           height: 7,
           child: Stack(children: [
-            Positioned.fill(child: ColoredBox(color: Colors.white.withValues(alpha: .08))),
+            Positioned.fill(child: ColoredBox(color: C.hi.withValues(alpha: .08))),
             FractionallySizedBox(
               widthFactor: value.clamp(0.0, 1.0),
               child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(value)))),
@@ -844,7 +844,7 @@ class _CardFace extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: back ? [C.kit.withValues(alpha: .28), const Color(0xFF0B1418)] : const [Color(0xFF1B2246), Color(0xFF0D1122)],
+          colors: back ? [C.tint(C.kit, .28), const Duo(0xFF0B1418, 0xFFFFFDF6)] : const [Duo(0xFF1B2246, 0xFFF4EBD3), Duo(0xFF0D1122, 0xFFFFFDF6)],
         ),
         shadows: [
           BoxShadow(color: Color.lerp(c, Colors.black, .78)!, offset: const Offset(0, 7)),

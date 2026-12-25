@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import 'gfx/fx.dart' show GfxScope;
 
@@ -473,15 +474,15 @@ class _PageLine extends StatelessWidget {
       child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
         Text('${page + 1} / $pages',
             key: const ValueKey('reader_page_no'),
-            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white70, height: 1)),
+            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: G.hi70, height: 1)),
         if (sub.isNotEmpty) ...[
-          const Text('  ·  ', style: TextStyle(fontSize: 12, color: Colors.white38, height: 1)),
+          const Text('  ·  ', style: TextStyle(fontSize: 12, color: G.hi70, height: 1)),
           Flexible(
             child: Text(sub,
                 key: const ValueKey('reader_page_sub'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFFCFE9D8), height: 1.1)),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF306944), height: 1.1)),
           ),
         ],
       ]),

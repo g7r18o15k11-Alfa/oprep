@@ -7,29 +7,29 @@ class AC {
   AC._();
   static const bg = G.bg;
   static const card = G.s1;
-  static const card2 = Color(0xFF0D1122);
+  static const card2 = Duo(0xFF0D1122, 0xFFFBF5E6);
   static const line = G.line;
   static const lime = G.gold1;
-  static const limeDark = Color(0xFF2A1F05);
+  static const limeDark = Duo(0xFF2A1F05, 0xFFFFF2C9);
   static const text = G.text;
   static const muted = G.muted;
   static const faint = G.faint;
-  static const green = Color(0xFF4ADE80);
-  static const greenBg = Color(0xFF0F1F15);
-  static const yellow = Color(0xFFFACC15);
-  static const yellowBg = Color(0xFF211B0A);
-  static const red = Color(0xFFF87171);
-  static const redText = Color(0xFFFF9A9A);
-  static const redBg = Color(0xFF220E10);
-  static const orange = Color(0xFFFFB36B);
-  static const orangeBg = Color(0xFF2A1A0C);
-  static const blue = Color(0xFF7AB8FF);
-  static const blueBg = Color(0xFF0E1A2A);
-  static const purple = Color(0xFFB394FF);
-  static const purpleBg = Color(0xFF1B1430);
-  static const pink = Color(0xFFFF8FC7);
-  static const teal = Color(0xFF5EEAD4);
-  static const gold = Color(0xFFF5C451);
+  static const green = Duo(0xFF4ADE80, 0xFF14753B);
+  static const greenBg = Duo(0xFF0F1F15, 0xFFE1F3E5);
+  static const yellow = Duo(0xFFFACC15, 0xFF8A5E00);
+  static const yellowBg = Duo(0xFF211B0A, 0xFFFFF2C9);
+  static const red = Duo(0xFFF87171, 0xFFC62828);
+  static const redText = Duo(0xFFFF9A9A, 0xFFB3261E);
+  static const redBg = Duo(0xFF220E10, 0xFFFDE6E3);
+  static const orange = Duo(0xFFFFB36B, 0xFFA84B00);
+  static const orangeBg = Duo(0xFF2A1A0C, 0xFFFFE8D1);
+  static const blue = Duo(0xFF7AB8FF, 0xFF1D5FB8);
+  static const blueBg = Duo(0xFF0E1A2A, 0xFFE2EDFB);
+  static const purple = Duo(0xFFB394FF, 0xFF6B46C9);
+  static const purpleBg = Duo(0xFF1B1430, 0xFFECE6FB);
+  static const pink = Duo(0xFFFF8FC7, 0xFFB91C6B);
+  static const teal = Duo(0xFF5EEAD4, 0xFF0B746A);
+  static const gold = Duo(0xFFF5C451, 0xFF875800);
 }
 
 TextStyle numStyle(double size, {Color color = AC.text, FontWeight weight = FontWeight.w700}) => TextStyle(

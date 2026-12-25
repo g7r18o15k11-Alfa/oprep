@@ -112,7 +112,7 @@ class AiHalfBtn extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final title = s.t(bot ? 'lay_half_bot' : 'lay_half_ait');
-    final shape = SlantBorder(slant: 8, side: BorderSide(color: bot ? const Color(0xFFFFF0B8) : const Color(0xFFFF9BE3), width: 1.1));
+    final shape = SlantBorder(slant: 8, side: BorderSide(color: bot ? const Color(0xFFFFF0B8) : const Duo(0xFFFF9BE3, 0xFFB30582), width: 1.1));
     final ink = bot ? G.onGold : Colors.white;
     Widget body = Container(
       height: 44,

@@ -76,13 +76,24 @@ const kMindMapDay = Color(0xFFFFFDF6);
 
 /// पेज लोड होने पर डाला जाने वाला शिम (पैकेज की फ़ाइलें अपरिवर्तित रहती हैं)
 @visibleForTesting
-String mindMapShimJs({required bool pro}) => '''
+String mindMapShimJs({required bool pro, bool light = false}) => '''
 (function(){
   if (window.__oprepShell) return; window.__oprepShell = 1;
   var post = function(o){ try { $kMindMapChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
   window.Android = window.Android || {};
   window.Android.openUrl = function(u){ post({t:'url', u:String(u)}); };
   window.Android.setBars = function(c, l){ post({t:'bars', l:!!l}); };
+  // ऐप की थीम (डार्क/लाइट) जब बदले, तब माइंड मैप भी एक बार उसी में; उसके बाद छात्र का अपना दिन/रात चुनाव चलता है
+  try {
+    var want = ${light ? "'light'" : "'dark'"};
+    if ((localStorage.getItem('oprep_app_look') || 'dark') !== want) {
+      localStorage.setItem('oprep_app_look', want);
+      if (document.body.classList.contains('light') !== (want === 'light')) {
+        var b = document.createElement('button'); b.setAttribute('data-act', 'theme'); b.style.display = 'none';
+        document.body.appendChild(b); b.click(); b.remove();
+      }
+    }
+  } catch (e) {}
   post({t:'bars', l:document.body.classList.contains('light')});
   ${pro ? '' : '''var unl = document.getElementById('unl');
   if (unl && window.MutationObserver) new MutationObserver(function(){
@@ -106,7 +117,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
   WebViewController? _c;
   late bool _pro;
   bool _loading = true;
-  bool _light = false; // माइंड मैप का दिन-मोड (Android.setBars से)
+  late bool _light = Duo.light; // माइंड मैप का दिन-मोड (Android.setBars से)
 
   @override
   void initState() {
@@ -119,7 +130,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
   WebViewController _make() {
     final c = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(kMindMapNight)
+      ..setBackgroundColor(_light ? kMindMapDay : kMindMapNight)
       ..enableZoom(false) // मूल खोल: builtInZoomControls बंद — पन्ना pinch से नहीं बढ़ता, मैप का अपना ज़ूम
       ..setOverScrollMode(WebViewOverScrollMode.never)
       ..addJavaScriptChannel(kMindMapChannel, onMessageReceived: (m) => _onMessage(m.message))
@@ -131,7 +142,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
         },
         onPageFinished: (_) async {
           try {
-            await _c?.runJavaScript(mindMapShimJs(pro: _pro));
+            await _c?.runJavaScript(mindMapShimJs(pro: _pro, light: Duo.light));
           } catch (_) {}
           if (mounted) setState(() => _loading = false);
         },

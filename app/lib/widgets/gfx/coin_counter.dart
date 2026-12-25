@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'fx.dart' show GfxScope;
 import 'game.dart' show GoldCoin, G;
@@ -31,7 +32,7 @@ class CoinCounter extends StatelessWidget {
           fontSize: fontSize,
           color: G.gold1,
           height: 1,
-          shadows: [Shadow(color: G.gold2.withValues(alpha: .75), blurRadius: 8), const Shadow(color: Color(0xAA000000), offset: Offset(0, 1.5), blurRadius: 1)],
+          shadows: [Shadow(color: G.gold2.withValues(alpha: .75), blurRadius: 8), const Shadow(color: Duo(0xAA000000, 0x00000000), offset: Offset(0, 1.5), blurRadius: 1)],
         ),
       ),
     ]);

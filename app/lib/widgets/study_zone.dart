@@ -132,7 +132,7 @@ class _RoomBannerState extends State<_RoomBanner> {
         ),
         Container(
           height: 3,
-          color: Colors.white.withValues(alpha: .08),
+          color: C.hi.withValues(alpha: .08),
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: v,
@@ -277,7 +277,7 @@ class _CoinPop extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A2210),
+          color: const Duo(0xFF2A2210, 0xFFF5F0E5),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: C.gold, width: 1.5),
           boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 18)],

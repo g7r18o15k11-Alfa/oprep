@@ -149,7 +149,7 @@ class PersonSheetState extends State<PersonSheet> {
       future: _f,
       builder: (context, snap) {
         final d = snap.data;
-        final rc = d == null ? const [G.gold1, G.gold2, G.gold3] : profileColors(d);
+        final rc = d == null ? const [G.goldA, G.goldB, G.goldC] : profileColors(d);
         return Scaffold(
           key: const ValueKey('player_profile'),
           backgroundColor: C.bg,
@@ -406,7 +406,7 @@ class _TopRow extends StatelessWidget {
                 child: Container(
                   width: 42,
                   height: 36,
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Color(0xFF15192E)),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF4EBD3)),
                   child: const Icon(Icons.arrow_back_rounded, color: G.gold1, size: 22),
                 ),
               ),
@@ -468,7 +468,7 @@ class _Header extends StatelessWidget {
         shape: shape,
         gradient: look != null && look.selected(LookGroup.banner) != LookCatalog.banners.first.id
             ? lookBanner(look)
-            : LinearGradient(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Color(0xFF10142A)], stops: const [0, .55, 1]),
+            : LinearGradient(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Duo(0xFF10142A, 0xFFFFFDF6)], stops: const [0, .55, 1]),
         shadows: [BoxShadow(color: rc[1].withValues(alpha: .45), blurRadius: 18, spreadRadius: -4), BoxShadow(color: G.deep(rc[2], .2), offset: const Offset(0, 3))],
       ),
       child: Row(children: [
@@ -518,7 +518,7 @@ class _Stat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .38), const Color(0xFF0E1226)]),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .38), const Duo(0xFF0E1226, 0xFFFFFDF6)]),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -550,7 +550,7 @@ class _InfoStrip extends StatelessWidget {
         child: Row(children: [
           Container(width: 5, color: color),
           const SizedBox(width: 9),
-          Icon(icon, size: 18, color: Color.lerp(color, Colors.white, .3)),
+          Icon(icon, size: 18, color: G.lift(color, .3)),
           const SizedBox(width: 7),
           Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: G.text, h: 1.1))),
         ]),

@@ -617,12 +617,12 @@ class _CountBtn extends StatelessWidget {
           height: 50,
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 9, side: BorderSide(color: k.withValues(alpha: selected ? 1 : .5), width: 1.3)),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Color(0xFF0B1030)]),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Duo(0xFF0B1030, 0xFFFFFDF6)]),
             shadows: selected ? [BoxShadow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('$n', style: numStyle(21, color: selected ? G.gold1 : Colors.white)),
-            Text(label.replaceAll('$n', '').trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: Color(0xFFA9B2D6), height: 1.1)),
+            Text('$n', style: numStyle(21, color: selected ? G.gold1 : C.hi)),
+            Text(label.replaceAll('$n', '').trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: Duo(0xFFA9B2D6, 0xFF555E7A), height: 1.1)),
           ]),
         ),
       ),
@@ -772,15 +772,15 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Center(child: HexAvatar(size: 64, ring: commColorFor(f.username), child: PlayerAvatar(uid: f.uid, name: f.username, size: 72))),
                 const SizedBox(height: 6),
-                Text('@${f.username}', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Colors.white, height: 1.1)),
+                Text('@${f.username}', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: C.hi, height: 1.1)),
                 const SizedBox(height: 8),
                 if (bad)
                   Text(s.t(declined ? 'lv_declined' : 'lv_unavailable'),
-                      key: const ValueKey('lv_wait_msg'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFFFFC48A), height: 1.3))
+                      key: const ValueKey('lv_wait_msg'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: Duo(0xFFFFC48A, 0xFF904904), height: 1.3))
                 else ...[
-                  Text(s.t('lv_waiting'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, color: Color(0xFFA9B2D6))),
+                  Text(s.t('lv_waiting'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, color: Duo(0xFFA9B2D6, 0xFF555E7A))),
                   Text('${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
-                      key: const ValueKey('lv_wait_clock'), textAlign: TextAlign.center, style: numStyle(40, color: Color.lerp(k, Colors.white, .3)!)),
+                      key: const ValueKey('lv_wait_clock'), textAlign: TextAlign.center, style: numStyle(40, color: G.lift(k, .3))),
                   CommTimeBar(value: left / liveInviteMs),
                 ],
               ]),
@@ -858,14 +858,14 @@ class LiveInviteCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.f('lv_inv_from', {'u': m.an}), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.2)),
+                    Text(s.f('lv_inv_from', {'u': m.an}), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.2)),
                     const SizedBox(height: 3),
                     Row(children: [
                       Icon(liveKindIcon(m.kind), size: 15, color: color),
                       const SizedBox(width: 4),
-                      Flexible(child: Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Color.lerp(color, Colors.white, .2), height: 1.15))),
+                      Flexible(child: Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.lift(color, .2), height: 1.15))),
                     ]),
-                    Text(s.f('lv_inv_meta', {'k': s.t('lv_kind_${m.kind.name}'), 'n': m.n}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Color(0xFFA9B2D6), height: 1.2)),
+                    Text(s.f('lv_inv_meta', {'k': s.t('lv_kind_${m.kind.name}'), 'n': m.n}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Duo(0xFFA9B2D6, 0xFF555E7A), height: 1.2)),
                   ],
                 ),
               ),
@@ -1013,7 +1013,7 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
               const SizedBox(height: 22),
               Center(child: CommHexIcon(Icons.sports_kabaddi_rounded, color: pal.strips[1], size: 56)),
               const SizedBox(height: 8),
-              Text(s.t('cx_ch_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white)),
+              Text(s.t('cx_ch_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi)),
             ],
           ],
         );
@@ -1045,7 +1045,7 @@ class _ResultRow extends StatelessWidget {
         title: '@${h.otherName}',
         sub: h.title,
         trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('${h.mine} : ${h.theirs}', style: numStyle(16, color: Color.lerp(color, Colors.white, .2)!)),
+          Text('${h.mine} : ${h.theirs}', style: numStyle(16, color: G.lift(color, .2))),
           Text(word, style: TextStyle(fontFamily: 'Mukta', fontSize: 11.5, fontWeight: FontWeight.w800, color: color, height: 1.1)),
         ]),
         onTap: () => startLiveChallenge(context, friend: FriendRow(uid: h.other, username: h.otherName, status: 'ok')),

@@ -101,7 +101,7 @@ class HomeShellState extends State<HomeShell> {
           ),
           FilledButton(
             autofocus: true,
-            style: FilledButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg, minimumSize: const Size(88, 48)),
+            style: FilledButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.onAccent, minimumSize: const Size(88, 48)),
             onPressed: () => Navigator.pop(c, false),
             child: Text(s.t('exit_stay'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
@@ -279,16 +279,16 @@ class GameNavBar extends StatelessWidget {
   final Map<int, int> badges;
 
   /// पट्टी की पृष्ठभूमि (ऊपर → नीचे): गहरा काला, हल्की सुनहरी झलक
-  static const barTop = Color(0xFF17130A);
-  static const barBottom = Color(0xFF07080C);
+  static const barTop = Duo(0xFF17130A, 0xFFF4F0E6);
+  static const barBottom = Duo(0xFF07080C, 0xFFF3ECDA);
 
   /// चुने खाने का भराव (ऊपर → नीचे) और उसके अक्षर/आइकन
-  static const selTop = Color(0xFF3D2C05);
-  static const selBottom = Color(0xFF1A1303);
+  static const selTop = Duo(0xFF3D2C05, 0xFFFBF2E0);
+  static const selBottom = Duo(0xFF1A1303, 0xFFFBF2E0);
   static const goldInk = G.gold1;
 
   /// बाक़ी (डिम) टैब के अक्षर/आइकन — सुनहरे नहीं, पर काली पट्टी पर साफ़ पढ़े जाएँ
-  static const dimInk = Color(0xFFB9C0D4);
+  static const dimInk = Duo(0xFFB9C0D4, 0xFF555E7A);
 
   @override
   Widget build(BuildContext context) {
@@ -362,8 +362,8 @@ class _NavItem extends StatelessWidget {
             height: 15,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(color: G.danger2, shape: SlantBorder(slant: 4, side: BorderSide(color: Color(0xFF07080C), width: 1.2))),
-            child: Text(badge > 99 ? '99+' : '$badge', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
+            decoration: const ShapeDecoration(color: G.danger2, shape: SlantBorder(slant: 4, side: BorderSide(color: Duo(0xFF07080C, 0xFFF3ECDA), width: 1.2))),
+            child: Text(badge > 99 ? '99+' : '$badge', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: C.hi, height: 1)),
           ),
         ),
       ]);
@@ -486,7 +486,7 @@ class HeaderExamField extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A2108), Color(0xFF15110A)]),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2A2108, 0xFFF9F3E1), Duo(0xFF15110A, 0xFFF3EFE7)]),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         // बहुत छोटे फ़ोन पर ढाल का चिह्न हटे, ताकि नाम पढ़ने लायक़ रहे

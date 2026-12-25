@@ -34,11 +34,11 @@ class PillButton extends StatelessWidget {
     final enabled = onTap != null;
     final gold = color == AC.lime;
     final grad = !enabled
-        ? const [Color(0xFF2A3256), Color(0xFF1C2240)]
+        ? const [Duo(0xFF2A3256, 0xFFCDBF95), Duo(0xFF1C2240, 0xFFF4EBD3)]
         : gold
             ? G.goldGrad
             : [Color.lerp(color, Colors.white, .12)!, color, Color.lerp(color, Colors.black, .22)!];
-    final lip = !enabled ? const Color(0xFF0B0F22) : (gold ? G.goldLip : Color.lerp(color, Colors.black, .55)!);
+    final lip = !enabled ? const Duo(0xFF0B0F22, 0xFFFFFDF6) : (gold ? G.goldLip : Color.lerp(color, Colors.black, .55)!);
     final f = !enabled ? AC.muted : (gold ? G.onGold : fg);
     return Semantics(
       button: true,
@@ -112,8 +112,8 @@ class GhostButton extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: const ShapeDecoration(
-          shape: SlantBorder(slant: 9, side: BorderSide(color: Color(0xFF3A4677), width: 1.3)),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), G.s2]),
+          shape: SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.3)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2]),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -304,7 +304,7 @@ class StarRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (var i = 0; i < max; i++) Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < stars ? AC.gold : AC.muted.withValues(alpha: .7)),
+      for (var i = 0; i < max; i++) Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < stars ? const Duo(0xFFF5C451, 0xFFC77700) : AC.muted.withValues(alpha: .7)),
     ],
   );
 }
@@ -440,7 +440,7 @@ class HowToCard extends StatelessWidget {
     const colors = [G.gold2, AC.blue, AC.pink];
     // छोटा कार्ड नीचे की ओर: पीछे का खेल-पन्ना हल्का दिखता रहे, एक ही साफ़ बटन
     return ColoredBox(
-      color: const Color(0x9907090F),
+      color: const Duo(0x9907090F, 0x99F3ECDA),
       child: SafeArea(
         child: Align(
           alignment: Alignment.bottomCenter,
@@ -554,7 +554,7 @@ class GoldRibbon extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(colors: [Color(0xFFC9962A), AC.gold, Color(0xFFFFE08A), AC.gold], stops: [0, .35, .7, 1]),
+        gradient: LinearGradient(colors: [Color(0xFFC9962A), Color(0xFFF5C451), Color(0xFFFFE08A), Color(0xFFF5C451)], stops: [0, .35, .7, 1]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -632,7 +632,7 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFE9A8), AC.gold, Color(0xFFC9962A)],
+              colors: [Color(0xFFFFE9A8), Color(0xFFF5C451), Color(0xFFC9962A)],
               stops: [0, .55, 1],
             ),
           ),

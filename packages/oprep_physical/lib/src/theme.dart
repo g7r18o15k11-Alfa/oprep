@@ -7,26 +7,26 @@ import 'package:oprep_style/oprep_style.dart';
 class PC {
   static const bg = G.bg;
   static const card = G.s1;
-  static const card2 = Color(0xFF0D1122);
+  static const card2 = Duo(0xFF0D1122, 0xFFFBF5E6);
   static const line = G.line;
 
   /// पुराना नाम "lime" — अब मुख्य सुनहरा (गेम-रूप: सुनहरा = मुख्य/अंक)
   static const lime = G.gold1;
-  static const limeDark = Color(0xFF2A1F05);
+  static const limeDark = Duo(0xFF2A1F05, 0xFFFFF2C9);
   static const text = G.text;
   static const muted = G.muted;
   static const faint = G.faint;
-  static const green = Color(0xFF4ADE80);
-  static const greenText = Color(0xFF7EE2A0);
-  static const greenBg = Color(0xFF0F1F15);
-  static const yellow = Color(0xFFFACC15);
-  static const yellowText = Color(0xFFF5D06B);
-  static const yellowBg = Color(0xFF211B0A);
-  static const red = Color(0xFFF87171);
-  static const redText = Color(0xFFFF9A9A);
-  static const redBg = Color(0xFF220E10);
-  static const orange = Color(0xFFFFB36B);
-  static const orangeBg = Color(0xFF2A1A0C);
+  static const green = Duo(0xFF4ADE80, 0xFF14753B);
+  static const greenText = Duo(0xFF7EE2A0, 0xFF14753B);
+  static const greenBg = Duo(0xFF0F1F15, 0xFFE1F3E5);
+  static const yellow = Duo(0xFFFACC15, 0xFF8A5E00);
+  static const yellowText = Duo(0xFFF5D06B, 0xFF7A5200);
+  static const yellowBg = Duo(0xFF211B0A, 0xFFFFF2C9);
+  static const red = Duo(0xFFF87171, 0xFFC62828);
+  static const redText = Duo(0xFFFF9A9A, 0xFFB3261E);
+  static const redBg = Duo(0xFF220E10, 0xFFFDE6E3);
+  static const orange = Duo(0xFFFFB36B, 0xFFA84B00);
+  static const orangeBg = Duo(0xFF2A1A0C, 0xFFFFE8D1);
 }
 
 ThemeData physicalTheme() => ThemeData(
@@ -45,17 +45,17 @@ ThemeData physicalTheme() => ThemeData(
       ),
       // host ऐप के गेम-रूप जैसा शीर्ष (19 दिसं 2026): गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF0B0F1E),
-        foregroundColor: Color(0xFFFFE27A),
+        backgroundColor: Duo(0xFF0B0F1E, 0xFFFFFDF6),
+        foregroundColor: Duo(0xFFFFE27A, 0xFF725A03),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 4,
         toolbarHeight: 54,
-        iconTheme: IconThemeData(color: Color(0xFFFFE27A)),
-        actionsIconTheme: IconThemeData(color: Color(0xFFFFE27A)),
-        shape: Border(bottom: BorderSide(color: Color(0x99FFB300), width: 1.2)),
-        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFFFFE27A), letterSpacing: .2),
+        iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03)),
+        actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03)),
+        shape: Border(bottom: BorderSide(color: Duo(0x99FFB300, 0x997C5803), width: 1.2)),
+        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF725A03), letterSpacing: .2),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: PC.card,
@@ -67,7 +67,7 @@ ThemeData physicalTheme() => ThemeData(
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: G.gold1, minimumSize: const Size(64, 44))),
       filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-              backgroundColor: G.gold2, foregroundColor: G.onGold, minimumSize: const Size(64, 44), shape: const SlantBorder(slant: 8))),
+              backgroundColor: G.goldB, foregroundColor: G.onGold, minimumSize: const Size(64, 44), shape: const SlantBorder(slant: 8))),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? G.onGold : PC.muted),
         trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? G.gold2 : PC.line),

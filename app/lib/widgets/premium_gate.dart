@@ -114,7 +114,7 @@ class TrialStrip extends StatelessWidget {
               height: 48,
               tilt: false,
               titleLines: 2,
-              lead: Icon(over ? Icons.verified_user_rounded : Icons.lock_open_rounded, size: 20, color: Color.lerp(color, Colors.white, .4)),
+              lead: Icon(over ? Icons.verified_user_rounded : Icons.lock_open_rounded, size: 20, color: G.lift(color, .4)),
               title: over ? s.t('tri_over') : (left == 0 ? s.t('tri_last') : s.f('tri_left', {'n': left})),
               sub: over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
               trailing: const StripGo(color: G.gold2, label: 'PRO ▶'),

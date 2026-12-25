@@ -95,12 +95,12 @@ class CommunityTab extends StatelessWidget {
 
 /// कम्युनिटी के छह बटनों के रंग (ऊपर → नीचे, ठोस) — रंग = काम; लाल नहीं (लाल = ग़लती)
 enum CommTone {
-  friends([Color(0xFF3E9BFF), Color(0xFF1561D6)], Color(0xFF0B3478)),
-  play([Color(0xFFFF5FA8), Color(0xFFCB1F72)], Color(0xFF6D0D3B)),
-  groups([Color(0xFF22B573), Color(0xFF0B7A49)], Color(0xFF05432A)),
+  friends([Duo(0xFF3E9BFF, 0xFF055BB8), Color(0xFF1561D6)], Duo(0xFF0B3478, 0xFFCDBF95)),
+  play([Duo(0xFFFF5FA8, 0xFFB80557), Color(0xFFCB1F72)], Duo(0xFF6D0D3B, 0xFFF6C1DA)),
+  groups([Duo(0xFF22B573, 0xFF146B44), Color(0xFF0B7A49)], Duo(0xFF05432A, 0xFFE0FBF0)),
   loot([Color(0xFFFFD95A), Color(0xFFF2A100)], Color(0xFF8F5600), ink: Color(0xFF2A1700)),
-  qa([Color(0xFF9B6BFF), Color(0xFF6532DB)], Color(0xFF351578)),
-  invite([Color(0xFF12B5C9), Color(0xFF087789)], Color(0xFF05424D));
+  qa([Color(0xFF9B6BFF), Color(0xFF6532DB)], Duo(0xFF351578, 0xFFD2C2F4)),
+  invite([Duo(0xFF12B5C9, 0xFF0A6570), Color(0xFF087789)], Duo(0xFF05424D, 0xFFE0F6FB));
 
   const CommTone(this.fill, this.lip, {this.ink = Colors.white});
   final List<Color> fill;
@@ -134,7 +134,7 @@ class CommTile extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 3),
           padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
           decoration: ShapeDecoration(
-            shape: SlantBorder(slant: 9, side: BorderSide(color: Color.lerp(tone.fill.first, Colors.white, .45)!, width: 1.2)),
+            shape: SlantBorder(slant: 9, side: BorderSide(color: G.lift(tone.fill.first, .45), width: 1.2)),
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: tone.fill),
             shadows: [BoxShadow(color: tone.lip, offset: const Offset(0, 3))],
           ),
@@ -149,7 +149,7 @@ class CommTile extends StatelessWidget {
                       fontSize: 14,
                       color: ink,
                       height: 1.12,
-                      shadows: light ? const [Shadow(color: Color(0x73000000), offset: Offset(0, 1), blurRadius: 2)] : null)),
+                      shadows: light ? const [Shadow(color: Duo(0x73000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)] : null)),
             ),
             if (badge > 0)
               Container(
@@ -207,9 +207,9 @@ class _CommSquadState extends State<CommSquad> {
           child: SizedBox(
             width: 52,
             child: Column(children: [
-              HexAvatar(size: 40, ring: pal.accent2, glow: false, child: Container(width: 60, height: 60, color: G.deep(pal.accent2, .4), child: Icon(Icons.person_add_alt_1_rounded, size: 30, color: Color.lerp(pal.accent2, Colors.white, .5)))),
+              HexAvatar(size: 40, ring: pal.accent2, glow: false, child: Container(width: 60, height: 60, color: G.deep(pal.accent2, .4), child: Icon(Icons.person_add_alt_1_rounded, size: 30, color: G.lift(pal.accent2, .5)))),
               const SizedBox(height: 3),
-              Text(s.t('cx_add'), maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11, color: Color.lerp(pal.accent2, Colors.white, .4), height: 1.1)),
+              Text(s.t('cx_add'), maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11, color: G.lift(pal.accent2, .4), height: 1.1)),
             ]),
           ),
         );
@@ -222,7 +222,7 @@ class _CommSquadState extends State<CommSquad> {
                 child: Text(s.f('cx_hello', {'n': firstName(st.profile.name)}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: [Shadow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Duo.light ? G.readable(pal.accent) : Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [Shadow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
               ),
               // 25 दिसं (निदेशक): लंबा वाक्य नहीं — दोस्त न हों तो नमस्ते की ही पंक्ति में छोटा, लूप में पॉप होता बटन
               if (l.isEmpty && snap.hasData)
@@ -239,7 +239,7 @@ class _CommSquadState extends State<CommSquad> {
               if (live > 0) ...[
                 const PulseDot(color: G.green, size: 8),
                 const SizedBox(width: 5),
-                Text(s.f('cx_squad_live', {'n': live}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF7CF5B0))),
+                Text(s.f('cx_squad_live', {'n': live}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFF7CF5B0, 0xFF086D34))),
               ],
             ]),
             if (!(l.isEmpty && snap.hasData)) const SizedBox(height: 6),
@@ -264,7 +264,7 @@ class _CommSquadState extends State<CommSquad> {
                             child: FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username))),
                           ),
                           const SizedBox(height: 3),
-                          Text(f.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Color(0xFFDCE2FF), height: 1.1)),
+                          Text(f.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Duo(0xFFDCE2FF, 0xFF3A425E), height: 1.1)),
                         ]),
                       ),
                     ),
@@ -272,7 +272,7 @@ class _CommSquadState extends State<CommSquad> {
                   // नियॉन: स्क्वॉड के ख़ाली खाने (5 तक) — "और साथी जोड़ें" का न्योता
                   if (commLook == CommLook.neon)
                     for (var i = l.length + 1; i < 5; i++)
-                      SizedBox(width: 52, child: Column(children: [HexAvatar(size: 40, ring: pal.accent.withValues(alpha: .35), glow: false, child: Container(width: 60, height: 60, color: const Color(0xFF0B1030))), const SizedBox(height: 3), const Text('—', style: TextStyle(color: Color(0x667A84A8), fontSize: 11, height: 1.1))])),
+                      SizedBox(width: 52, child: Column(children: [HexAvatar(size: 40, ring: pal.accent.withValues(alpha: .35), glow: false, child: Container(width: 60, height: 60, color: const Duo(0xFF0B1030, 0xFFFFFDF6))), const SizedBox(height: 3), const Text('—', style: TextStyle(color: Color(0x667A84A8), fontSize: 11, height: 1.1))])),
                 ]),
                 ]),
               ),

@@ -65,7 +65,7 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final r = Rect.fromLTWH(2, 2, s.width - 4, s.height - 4);
-    canvas.drawArc(r, 0, 2 * math.pi, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 4..color = Colors.white.withValues(alpha: .09));
+    canvas.drawArc(r, 0, 2 * math.pi, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 4..color = C.hi.withValues(alpha: .09));
     if (v > 0) {
       canvas.drawArc(
           r,
@@ -96,7 +96,7 @@ class HexBadgeIcon extends StatelessWidget {
         height: size * 1.08,
         child: CustomPaint(
           painter: _HexPainter(color, FxScope.lite(context)),
-          child: Center(child: Icon(icon, size: size * .52, color: Color.lerp(color, Colors.white, .35))),
+          child: Center(child: Icon(icon, size: size * .52, color: Duo.light ? C.hi : G.lift(color, .35))),
         ),
       );
 }
@@ -117,7 +117,7 @@ class _HexPainter extends CustomPainter {
       ..lineTo(0, h * .25)
       ..close();
     if (!lite) canvas.drawPath(p, Paint()..color = c.withValues(alpha: .30)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Color(0xFF0E1420)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6)]));
     canvas.drawPath(
         p,
         Paint()
@@ -244,7 +244,7 @@ class _DotsPainter extends CustomPainter {
           canvas.drawCircle(o, r - .6, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = c);
           canvas.drawCircle(o, r * .42, Paint()..color = c);
         default:
-          canvas.drawCircle(o, r - .6, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = Colors.white.withValues(alpha: .16));
+          canvas.drawCircle(o, r - .6, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = C.hi.withValues(alpha: .16));
       }
     }
   }
@@ -293,7 +293,7 @@ class _NeonLinePainter extends CustomPainter {
     const left = 30.0, bottom = 20.0, top = 20.0, right = 14.0;
     final w = size.width - left - right, h = size.height - bottom - top;
     final grid = Paint()
-      ..color = Colors.white.withValues(alpha: .06)
+      ..color = C.hi.withValues(alpha: .06)
       ..strokeWidth = 1;
     for (var i = 0; i <= 4; i++) {
       final y = top + h * i / 4;
@@ -343,14 +343,14 @@ class _NeonLinePainter extends CustomPainter {
       final last = i == v.length - 1;
       if (last) {
         canvas.drawCircle(o, 9, Paint()..color = PX.pink.withValues(alpha: .25));
-        canvas.drawCircle(o, 5.5, Paint()..color = Colors.white);
+        canvas.drawCircle(o, 5.5, Paint()..color = C.hi);
         canvas.drawCircle(o, 3.5, Paint()..color = PX.pink);
       } else {
         canvas.drawCircle(o, 4, Paint()..color = PX.violet);
         canvas.drawCircle(o, 2, Paint()..color = C.bg);
       }
       if (last || i == best || v.length <= 6) {
-        final t = _tp('${v[i].round()}%', 10.5, last ? Colors.white : C.muted);
+        final t = _tp('${v[i].round()}%', 10.5, last ? C.hi : C.muted);
         t.paint(canvas, Offset((o.dx - t.width / 2).clamp(0, size.width - t.width), o.dy - 19));
       }
       if (i < labels.length && (v.length <= 6 || i % (v.length / 6).ceil() == 0 || last)) {
@@ -428,8 +428,8 @@ class NeonButton extends StatelessWidget {
             shadows: lite ? null : [BoxShadow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
           ),
           child: Row(mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (icon != null) ...[Icon(icon, size: 19, color: C.bg), const SizedBox(width: 6)],
-            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 14 : 16, fontWeight: FontWeight.w800, color: C.bg))),
+            if (icon != null) ...[Icon(icon, size: 19, color: C.onAccent), const SizedBox(width: 6)],
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 14 : 16, fontWeight: FontWeight.w800, color: C.onAccent))),
           ]),
         ),
       ),
@@ -449,8 +449,8 @@ class SegToggle extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         // समीक्षा 12 🟠8(ख): ओवल कैप्सूल नहीं — तिरछा आयताकार (बाक़ी बटनों जैसा)
         decoration: ShapeDecoration(
-          color: Colors.black.withValues(alpha: .3),
-          shape: SlantBorder(slant: 8, side: BorderSide(color: Colors.white.withValues(alpha: .10))),
+          color: const Duo(0x4D000000, 0xCCFFFDF6),
+          shape: SlantBorder(slant: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < labels.length; i++)
@@ -463,7 +463,7 @@ class SegToggle extends StatelessWidget {
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 6),
                   // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
-                  gradient: i == index ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.gold1, G.gold2]) : null,
+                  gradient: i == index ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB]) : null,
                 ),
                 child: Text(labels[i], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: i == index ? G.onGold : C.muted, height: 1.1)),
               ),

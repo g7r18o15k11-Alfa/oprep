@@ -1,75 +1,83 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show SlantBorder, ChamferInputBorder, ChamferShape;
+import 'package:oprep_style/oprep_style.dart' show SlantBorder, ChamferInputBorder, ChamferShape, Duo, G;
+
+export 'package:oprep_style/oprep_style.dart' show Duo;
 
 /// OPrep के रंग — गहरा पृष्ठभूमि + नींबू-हरा "OP" रंग (v0.1 वाली थीम, निदेशक को पसंद)।
 class C {
-  static const bg = Color(0xFF0B0E14);
-  static const card = Color(0xFF151A23);
-  static const card2 = Color(0xFF0F131A);
+  static const bg = Duo(0xFF0B0E14, 0xFFF3ECDA);
+  static const card = Duo(0xFF151A23, 0xFFFFFDF6);
+  static const card2 = Duo(0xFF0F131A, 0xFFFBF5E6);
   /// v0.3.6: किनारे/रेखाएँ दिखें — पन्ने पर 3.46:1, कार्ड पर 3.12:1 (पहले #2A3140 = 1.48:1, लगभग अदृश्य)
-  static const line = Color(0xFF5E687E);
-  static const lime = Color(0xFFC9F24D);
-  static const limeDark = Color(0xFF1C2410);
-  static const text = Color(0xFFF2F4F7);
-  static const muted = Color(0xFFA7AFBC);
-  static const faint = Color(0xFF7F8796);
-  static const nav = Color(0xFF0E121A);
-  static const green = Color(0xFF4ADE80);
-  static const greenText = Color(0xFF7EE2A0);
-  static const greenBg = Color(0xFF0F1F15);
-  static const yellow = Color(0xFFFACC15);
-  static const yellowText = Color(0xFFF5D06B);
-  static const yellowBg = Color(0xFF211B0A);
-  static const red = Color(0xFFF87171);
-  static const redText = Color(0xFFFF9A9A);
-  static const redBg = Color(0xFF220E10);
-  static const orangeBg = Color(0xFF2A1A0C);
-  static const orange = Color(0xFFFFB36B);
-  static const blue = Color(0xFF7AB8FF);
-  static const blueBg = Color(0xFF0E1A2A);
+  static const line = Duo(0xFF5E687E, 0xFF9A8C60);
+  static const lime = Duo(0xFFC9F24D, 0xFF437000);
+  static const limeDark = Duo(0xFF1C2410, 0xFFE6F3CB);
+  static const text = Duo(0xFFF2F4F7, 0xFF14192E);
+  static const muted = Duo(0xFFA7AFBC, 0xFF4F5874);
+  static const faint = Duo(0xFF7F8796, 0xFF626A86);
+  static const nav = Duo(0xFF0E121A, 0xFFFFFDF6);
+  static const green = Duo(0xFF4ADE80, 0xFF14753B);
+  static const greenText = Duo(0xFF7EE2A0, 0xFF14753B);
+  static const greenBg = Duo(0xFF0F1F15, 0xFFE1F3E5);
+  static const yellow = Duo(0xFFFACC15, 0xFF8A5E00);
+  static const yellowText = Duo(0xFFF5D06B, 0xFF7A5200);
+  static const yellowBg = Duo(0xFF211B0A, 0xFFFFF2C9);
+  static const red = Duo(0xFFF87171, 0xFFC62828);
+  static const redText = Duo(0xFFFF9A9A, 0xFFB3261E);
+  static const redBg = Duo(0xFF220E10, 0xFFFDE6E3);
+  static const orangeBg = Duo(0xFF2A1A0C, 0xFFFFE8D1);
+  static const orange = Duo(0xFFFFB36B, 0xFFA84B00);
+  static const blue = Duo(0xFF7AB8FF, 0xFF1D5FB8);
+  static const blueBg = Duo(0xFF0E1A2A, 0xFFE2EDFB);
 
   /// नाम "सुनहरे अक्षरों" में (निदेशक का फ़ैसला)
-  static const gold = Color(0xFFF5C451);
-  static const goldDeep = Color(0xFFD99A1E);
-  static const goldLight = Color(0xFFFFE6A3);
+  static const gold = Duo(0xFFF5C451, 0xFF875800);
+  static const goldDeep = Duo(0xFFD99A1E, 0xFF875800);
+  static const goldLight = Duo(0xFFFFE6A3, 0xFF6B4500);
 
   // ---- v0.3.1 अर्थ वाले रंग (ux_audit REPORT §11.1) — हर रंग का एक ही मतलब।
   // नींबू-हरा (lime) सिर्फ़ स्क्रीन का एक मुख्य बटन। सुनहरा = हेडिंग, नाम, सिक्के।
-  static const surface2 = Color(0xFF1C2330);
-  static const notes = Color(0xFF5B9DFF); // नोट्स, पढ़ाई टैब
-  static const ol = Color(0xFF2DD4BF); // वन-लाइनर, स्टडी रूम
-  static const mcq = Color(0xFFA78BFA); // MCQ, मेरी प्रगति
-  static const mock = Color(0xFFFF6B8A); // पेपर/मॉक/बॉस, साथी, लीडरबोर्ड
-  static const games = Color(0xFFE879F9); // आर्केड, ब्रेक
-  static const physical = Color(0xFFFF9F43); // PET, 🔥 "N बार", combo
-  static const easy = Color(0xFF4ADE80); // आसान / सही
-  static const medium = Color(0xFFFBBF24); // मध्यम / ध्यान
-  static const hard = Color(0xFFF87171); // कठिन / ग़लत
-  static const kit = Color(0xFF34D3A0); // OP Essential Kit (अपना अलग रंग)
-  static const jobs = Color(0xFF4ADE80);
-  static const ca = Color(0xFF38BDF8); // करंट अफ़ेयर्स
+  static const surface2 = Duo(0xFF1C2330, 0xFFF4EBD3);
+  static const notes = Duo(0xFF5B9DFF, 0xFF1D5FB8); // नोट्स, पढ़ाई टैब
+  static const ol = Duo(0xFF2DD4BF, 0xFF0B746A); // वन-लाइनर, स्टडी रूम
+  static const mcq = Duo(0xFFA78BFA, 0xFF6B46C9); // MCQ, मेरी प्रगति
+  static const mock = Duo(0xFFFF6B8A, 0xFFC2264B); // पेपर/मॉक/बॉस, साथी, लीडरबोर्ड
+  static const games = Duo(0xFFE879F9, 0xFFA21CAF); // आर्केड, ब्रेक
+  static const physical = Duo(0xFFFF9F43, 0xFFAB4C00); // PET, 🔥 "N बार", combo
+  static const easy = Duo(0xFF4ADE80, 0xFF14753B); // आसान / सही
+  static const medium = Duo(0xFFFBBF24, 0xFF8A5E00); // मध्यम / ध्यान
+  static const hard = Duo(0xFFF87171, 0xFFC62828); // कठिन / ग़लत
+  static const kit = Duo(0xFF34D3A0, 0xFF0B7350); // OP Essential Kit (अपना अलग रंग)
+  static const jobs = Duo(0xFF4ADE80, 0xFF14753B);
+  static const ca = Duo(0xFF38BDF8, 0xFF0A6794); // करंट अफ़ेयर्स
 
   // ---- v0.3.6 "हर हिस्सा अपने डिब्बे में" (निदेशक, 1 दिसंबर 2026; ux_simplify/PLAN.md)
   /// भरने वाले खाने (TextField, dropdown) का भराव — पन्ने से साफ़ अलग (पहले #0F131A = पन्ने जैसा, 1.04:1)
-  static const fieldFill = Color(0xFF1A2130);
+  static const fieldFill = Duo(0xFF1A2130, 0xFFFFFFFF);
 
   /// खाने/डिब्बे का किनारा — पन्ने पर 3.95:1 (WCAG 1.4.11 ≥3:1; पहले C.line 1.48:1)
-  static const fieldLine = Color(0xFF66718A);
+  static const fieldLine = Duo(0xFF66718A, 0xFF8C7F5A);
 
   /// डिब्बे (SectionBox/InfoBox) का भराव
-  static const boxFill = Color(0xFF161C27);
+  static const boxFill = Duo(0xFF161C27, 0xFFFFFDF6);
 
   /// सुनहरी पट्टी पर गहरे अक्षर (सुनहरे पर 11.4:1, गहरे सुनहरे पर 7.6:1)
   static const onGold = Color(0xFF1A1205);
 
   // अर्थ-रंगों के गहरे खाने (const जगहों के लिए; C.tint जैसा ही रूप)
-  static const kitBg = Color(0xFF0E241F);
-  static const caBg = Color(0xFF0C1E29);
-  static const mcqBg = Color(0xFF1A1630);
-  static const mockBg = Color(0xFF2A1219);
-  static const goldBg = Color(0xFF2A2210);
-  static const notesBg = Color(0xFF0E1A2C);
-  static const jobsBg = Color(0xFF0F2016);
+  static const kitBg = Duo(0xFF0E241F, 0xFFDDF3EA);
+  static const caBg = Duo(0xFF0C1E29, 0xFFDDEFF8);
+  static const mcqBg = Duo(0xFF1A1630, 0xFFECE6FB);
+  static const mockBg = Duo(0xFF2A1219, 0xFFFCE4EA);
+  static const goldBg = Duo(0xFF2A2210, 0xFFFFF2C9);
+  static const notesBg = Duo(0xFF0E1A2C, 0xFFE2EDFB);
+  static const jobsBg = Duo(0xFF0F2016, 0xFFE1F3E5);
+
+  /// कार्ड पर सबसे तेज़ अक्षर (डार्क सफ़ेद, लाइट स्याही); रंगीन भराव पर Colors.white
+  static const hi = G.hi, hi70 = G.hi70, hi38 = G.hi38, hi24 = G.hi24;
+
+  /// रंगीन भराव (lime, gold, अर्थ-रंग) पर अक्षर: डार्क में गहरा, लाइट में सफ़ेद
+  static const onAccent = Duo(0xFF0B0E14, 0xFFFFFFFF);
 
   /// पृष्ठभूमि पर रंग का हल्का खाना (कार्ड/chip भराव)
   static Color tint(Color c, [double a = .16]) => Color.alphaBlend(c.withValues(alpha: a), bg);
@@ -80,39 +88,39 @@ class C {
 
 ThemeData buildTheme() {
   return ThemeData(
-    brightness: Brightness.dark,
+    brightness: Duo.light ? Brightness.light : Brightness.dark,
     useMaterial3: true,
     fontFamily: 'Mukta',
     // Mukta में → ↗ नहीं — SpaceGrotesk से
     fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
     scaffoldBackgroundColor: C.bg,
-    colorScheme: const ColorScheme.dark(
+    colorScheme: (Duo.light ? const ColorScheme.light() : const ColorScheme.dark()).copyWith(
       primary: C.lime,
-      onPrimary: C.bg,
+      onPrimary: C.onAccent,
       secondary: C.lime,
-      onSecondary: C.bg,
+      onSecondary: C.onAccent,
       surface: C.card,
       onSurface: C.text,
       error: C.red,
     ),
     // गेम-रूप (19 दिसं): हर सादा AppBar एक जैसा — गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
     appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFF0B0F1E),
-      foregroundColor: Color(0xFFFFE27A),
+      backgroundColor: Duo(0xFF0B0F1E, 0xFFFFFDF6),
+      foregroundColor: Duo(0xFFFFE27A, 0xFF725A03),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleSpacing: 4,
       toolbarHeight: 54,
-      iconTheme: IconThemeData(color: Color(0xFFFFE27A)),
-      actionsIconTheme: IconThemeData(color: Color(0xFFFFE27A)),
-      shape: Border(bottom: BorderSide(color: Color(0x99FFB300), width: 1.2)),
-      titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFFFFE27A), letterSpacing: .2),
+      iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03)),
+      actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03)),
+      shape: Border(bottom: BorderSide(color: Duo(0x99FFB300, 0x997C5803), width: 1.2)),
+      titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF725A03), letterSpacing: .2),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xFF11162A),
+      backgroundColor: const Duo(0xFF11162A, 0xFFFFFDF6),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Color(0x99FFB300))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Duo(0x99FFB300, 0x997C5803))),
       contentTextStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: C.text),
     ),
     // निदेशक (दूसरा फ़ीडबैक भाग 2, "स्थायी नियम" 2): पूरे ऐप में कोई ओवल/पिल बटन या chip नहीं — Material के हर बटन और

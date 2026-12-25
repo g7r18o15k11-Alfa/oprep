@@ -200,7 +200,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9),
         decoration: ShapeDecoration(
-          color: Color.alphaBlend(t.color.withValues(alpha: .10), const Color(0xFF14102A)),
+          color: Color.alphaBlend(t.color.withValues(alpha: .10), const Duo(0xFF14102A, 0xFFFFFDF6)),
           shape: ChamferBorder(cut: 7, side: BorderSide(color: t.color.withValues(alpha: .55), width: 1)),
         ),
         child: Row(children: [
@@ -217,7 +217,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: ShapeDecoration(color: const Color(0xFF1C1736), shape: ChamferBorder(cut: 5, side: BorderSide(color: G.gold2.withValues(alpha: .6)))),
+        decoration: ShapeDecoration(color: const Duo(0xFF1C1736, 0xFFF4EBD3), shape: ChamferBorder(cut: 5, side: BorderSide(color: G.gold2.withValues(alpha: .6)))),
         child: Text(text, style: ts(12.5, w: FontWeight.w700, c: G.gold1, h: 1.1)),
       );
 }

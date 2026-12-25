@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import '../format.dart';
 import '../models.dart';
@@ -220,7 +221,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
             FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: Colors.white),
+                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: G.hi),
                 onPressed: () => Navigator.pop(c, true),
                 child: Text(s.t('stop'))),
           ],

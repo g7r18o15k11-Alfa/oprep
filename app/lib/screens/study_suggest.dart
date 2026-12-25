@@ -117,7 +117,7 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF0D1122),
+    backgroundColor: const Duo(0xFF0D1122, 0xFFFFFDF6),
     builder: (sheet) {
       final s = AppScope.of(sheet).s;
       return SafeArea(

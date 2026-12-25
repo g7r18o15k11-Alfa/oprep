@@ -34,7 +34,7 @@ class BlankText extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
               constraints: const BoxConstraints(minWidth: 54),
               decoration: BoxDecoration(
-                color: fill == null ? const Color(0x22C9F24D) : const Color(0xFF14361F),
+                color: fill == null ? const Duo(0x22C9F24D, 0x224D6407) : const Duo(0xFF14361F, 0xFFE5F5EA),
                 borderRadius: BorderRadius.circular(8),
                 border: Border(bottom: BorderSide(color: fill == null ? AC.lime : AC.green, width: 3)),
               ),
@@ -67,7 +67,7 @@ class NumPadView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget key(String label, VoidCallback? f, {Color color = const Color(0xFF1D2533), Color fg = AC.text, IconData? icon}) => Expanded(
+    Widget key(String label, VoidCallback? f, {Color color = const Duo(0xFF1D2533, 0xFFF4EBD3), Color fg = AC.text, IconData? icon}) => Expanded(
       child: Padding(
         padding: const EdgeInsets.all(3),
         child: SizedBox(
@@ -96,7 +96,7 @@ class NumPadView extends StatelessWidget {
           children: [
             const Expanded(child: SizedBox()),
             key('0', () => onDigit(0)),
-            key('⌫', onBack, color: const Color(0xFF2A2230), fg: AC.orange, icon: Icons.backspace_rounded),
+            key('⌫', onBack, color: const Duo(0xFF2A2230, 0xFFF4EBD3), fg: AC.orange, icon: Icons.backspace_rounded),
           ],
         ),
       ],

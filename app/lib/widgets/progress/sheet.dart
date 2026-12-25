@@ -30,9 +30,9 @@ class PgGloss extends StatelessWidget {
             colors: [Color.lerp(color, Colors.white, .35)!, color, Color.lerp(color, Colors.black, .35)!],
             stops: const [0, .5, 1],
           ),
-          border: Border.all(color: Colors.white.withValues(alpha: .25), width: .8),
+          border: Border.all(color: C.hi.withValues(alpha: .25), width: .8),
         ),
-        child: Center(child: Icon(icon, size: size * .62, color: Colors.white, shadows: const [Shadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1))])),
+        child: Center(child: Icon(icon, size: size * .62, color: Colors.white, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
       );
 }
 
@@ -89,7 +89,7 @@ class PgSection extends StatelessWidget {
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w800, color: titleColor, height: 1.1, shadows: const [Shadow(color: Color(0x99000000), blurRadius: 3, offset: Offset(0, 1))])),
+              style: TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? G.hi : titleColor, height: 1.1, shadows: const [Shadow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
         ),
         if (summary != null && !open) ...[
           const SizedBox(width: 6),
@@ -100,8 +100,8 @@ class PgSection extends StatelessWidget {
               height: 24,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
-              decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: Colors.black.withValues(alpha: .35)),
-              child: Text(summary!, maxLines: 1, style: numStyle(13, color: summaryColor ?? Colors.white)),
+              decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: const Duo(0x59000000, 0xCCFFFDF6)),
+              child: Text(summary!, maxLines: 1, style: numStyle(13, color: summaryColor ?? C.hi)),
             ),
           ),
         ],
@@ -109,7 +109,7 @@ class PgSection extends StatelessWidget {
         AnimatedRotation(
           turns: open ? 0 : -.25,
           duration: const Duration(milliseconds: 200),
-          child: DropArrow(icon: Icons.expand_more_rounded, color: Colors.white, size: 22),
+          child: DropArrow(icon: Icons.expand_more_rounded, color: C.hi, size: 22),
         ),
       ]),
     );
@@ -198,7 +198,7 @@ class StatRow extends StatelessWidget {
       ),
       child: Stack(children: [
         // ऊपर की चमकती किनार (bevel)
-        Positioned(left: 10, right: 10, top: 1, child: Container(height: 1.2, color: Colors.white.withValues(alpha: .28))),
+        Positioned(left: 10, right: 10, top: 1, child: Container(height: 1.2, color: C.hi.withValues(alpha: .28))),
         Positioned.fill(child: _Sheen(index: index)),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
@@ -210,9 +210,9 @@ class StatRow extends StatelessWidget {
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, fontWeight: FontWeight.w800, color: C.hi, height: 1.1)),
             ),
-            Container(width: 1.2, height: height - 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: Colors.white.withValues(alpha: .22)),
+            Container(width: 1.2, height: height - 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: C.hi.withValues(alpha: .22)),
             Expanded(
               flex: 9,
               child: Align(
@@ -227,7 +227,7 @@ class StatRow extends StatelessWidget {
                     format: format,
                     delay: Duration(milliseconds: 120 + 90 * index),
                     duration: const Duration(milliseconds: 850),
-                    style: numStyle(17, color: valueColor ?? Colors.white),
+                    style: numStyle(17, color: valueColor ?? C.hi),
                   ),
                 ),
               ),
@@ -241,7 +241,7 @@ class StatRow extends StatelessWidget {
             bottom: 3,
             child: Container(
               height: 3,
-              color: Colors.black.withValues(alpha: .35),
+              color: const Duo(0x59000000, 0xCCFFFDF6),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: p,
@@ -320,11 +320,11 @@ class StatCell extends StatelessWidget {
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .45), G.deep(color, .22)]),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, maxLines: 1, style: numStyle(16, color: Color.lerp(color, Colors.white, .35)!))),
+          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, maxLines: 1, style: numStyle(16, color: G.lift(color, .35)))),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1.1)),
+            child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, fontWeight: FontWeight.w700, color: C.hi, height: 1.1)),
           ),
         ]),
       );

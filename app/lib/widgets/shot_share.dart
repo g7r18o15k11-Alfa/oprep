@@ -105,7 +105,7 @@ class ShotFrameState extends State<ShotFrame> {
       child: Stack(children: [
         if (shooting)
           const Positioned.fill(
-            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF141A36), G.bg]))),
+            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141A36, 0xFFF4EBD3), G.bg]))),
           ),
         Column(children: [
           Expanded(child: widget.child),
@@ -154,7 +154,7 @@ class _WatermarkRow extends StatelessWidget {
           border: Border(top: BorderSide(color: G.gold2, width: 1.2)),
         ),
         alignment: Alignment.center,
-        child: const Text(shotWatermark, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.gold1, height: 1.1, letterSpacing: .6)),
+        child: const Text(shotWatermark, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFFFFE27A), height: 1.1, letterSpacing: .6)),
       );
 }
 
@@ -172,7 +172,7 @@ class ShotShareButton extends StatelessWidget {
     final s = AppScope.of(context).s;
     final frame = ShotFrame.of(context);
     final iconOnly = this.iconOnly || shrinkNarrow && MediaQuery.sizeOf(context).width < 360;
-    const k = Color(0xFF38BDF8);
+    const k = Duo(0xFF38BDF8, 0xFF05658F);
     return Semantics(
       button: true,
       label: s.t('f2_shot_btn'),
@@ -194,13 +194,13 @@ class ShotShareButton extends StatelessWidget {
                 shadows: [BoxShadow(color: G.deep(k, .2), offset: const Offset(0, 2))],
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.screenshot_monitor_rounded, size: 17, color: Colors.white),
+                const Icon(Icons.screenshot_monitor_rounded, size: 17, color: C.hi),
                 if (!iconOnly) ...[
                   const SizedBox(width: 5),
-                  Flexible(child: Text(s.t('f2_shot_btn'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: Colors.white, h: 1.1))),
+                  Flexible(child: Text(s.t('f2_shot_btn'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: C.hi, h: 1.1))),
                 ],
                 const SizedBox(width: 5),
-                const Icon(Icons.share_rounded, size: 15, color: Colors.white),
+                const Icon(Icons.share_rounded, size: 15, color: C.hi),
               ]),
             ),
           ),

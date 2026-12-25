@@ -225,7 +225,7 @@ class PracticeMocks {
       perCorrect: p.mark,
       perWrong: p.neg,
       ref: refOf(exam, m.n),
-      markingNote: s.t('pm_note'),
+      markingNote: exam == 'agniveer' ? '${s.t('pm_note')}\n${s.t('mk_unsure')}' : s.t('pm_note'),
     );
   }
 

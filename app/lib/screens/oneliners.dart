@@ -569,7 +569,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         key: const ValueKey('ol_full_bar'),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
-          color: const Color(0xF0101524),
+          color: const Duo(0xF0101524, 0xF0FFFDF6),
           border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2)),
         ),
         child: SafeArea(
@@ -583,7 +583,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
                 key: const ValueKey('ol_full_exit'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setFullscreen(false),
-                child: const SizedBox(width: 48, height: 48, child: Icon(Icons.fullscreen_exit_rounded, size: 26, color: Colors.white)),
+                child: const SizedBox(width: 48, height: 48, child: Icon(Icons.fullscreen_exit_rounded, size: 26, color: C.hi)),
               ),
             ),
             if (MediaQuery.sizeOf(context).width >= 350) ...[Text(count, style: numStyle(13, color: C.ol)), const SizedBox(width: 6)],
@@ -636,7 +636,7 @@ class _SizeChip extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
-            decoration: ShapeDecoration(color: on ? G.gold2 : Colors.transparent, shape: const SlantBorder(slant: 5)),
+            decoration: ShapeDecoration(color: on ? G.goldB : Colors.transparent, shape: const SlantBorder(slant: 5)),
             child: Text('$n', style: numStyle(13, color: on ? G.onGold : C.muted)),
           ),
         ),
@@ -646,7 +646,7 @@ class _SizeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: ShapeDecoration(
-        color: const Color(0xFF1A2130),
+        color: const Duo(0xFF1A2130, 0xFFF4EBD3),
         shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
@@ -727,7 +727,7 @@ class OneLinerCard extends StatelessWidget {
     const base = textStyle;
     final edge = active ? G.cyan : item.isMistake ? C.medium : C.line;
     return Material(
-      color: item.isMistake ? C.tint(C.medium, .10) : const Color(0xD9151A23),
+      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFDF6),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -779,7 +779,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xFF121722),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
     builder: (c) {
       final s = AppScope.of(c).s;
       return ConstrainedBox(

@@ -26,6 +26,12 @@ OLD_CA = {f'agniveer-ca-{i:06d}' for i in (
     9526, 9531, 9532, 9533, 9564, 9650, 9651, 9684, 9729, 9883, 10001, 10040, 10112, 10113, 10271, 10272, 10273, 10274, 10314,
     10346, 10354, 10390, 10408, 10420, 10426, 10512, 10623)}
 NOT_IN_MOCKS = {'agniveer-ca-009517'}  # विदेश सचिव 30 दिसंबर 2026 को बदल रहे हैं
+# ग़लत उत्तर की कटौती 0 (निदेशक, 25 दिसंबर 2026)। आधार: सेना की ई-बुक 11-02-2026, पैरा 27.3; 2027 की अधिसूचना में ज़िक्र नहीं।
+# 25% (0.5) वाला नियम 2024-25 की अधिसूचनाओं का था। बदलें तो app/lib/screens/game_practice.dart का kCommissionMarking भी।
+NEG = 0
+MARKING = {'correct': 2, 'wrong': NEG, 'basis': 'info_json', 'note': 'कटौती आधिकारिक अधिसूचना से मिलाएँ (2027 की अधिसूचना में ज़िक्र नहीं)'}
+NOTE_HI = 'यह अभ्यास मॉक है, असली पुराना पेपर नहीं। ढाँचा असली GD परीक्षा जैसा: 50 प्रश्न, 60 मिनट। कटौती का नियम आधिकारिक अधिसूचना से मिलाएँ।'
+NOTE_EN = 'This is a practice mock, not a real previous paper. Same structure as the GD exam: 50 questions, 60 minutes. Check the negative marking in the official notification.'
 SECTIONS = (('GK', 15), ('SCI', 15), ('MAT', 15), ('REA', 5))
 
 
@@ -127,10 +133,10 @@ def make_mocks():
         i = f'agniveer-mock-practice-{m:02d}'
         meta = {'id': i, 'kind': 'practice_mock', 'hi': f'अभ्यास मॉक {m}: अग्निवीर GD', 'en': f'Practice Mock {m}: Agniveer GD', 'year': None, 'date': None,
                 'n': 50, 'total_q': 50, 'dropped': 0, 'duration_min': 60, 'orig_duration_min': 60,
-                'marking': {'correct': 2, 'wrong': 0, 'basis': 'info_json', 'note': 'सेना की ई-बुक (संशोधन 11-02-2026): 50 प्रश्न, 100 अंक, ऋणात्मक अंक नहीं'},
+                'marking': MARKING,
                 'complete': True, 'source': 'ALFA: ऐप के प्रश्नों से, 12 असली पालियों के भार पर',
-                'note_hi': 'यह अभ्यास मॉक है, असली पुराना पेपर नहीं। ढाँचा असली GD परीक्षा जैसा: 50 प्रश्न, 60 मिनट।',
-                'note_en': 'This is a practice mock, not a real previous paper. Same structure as the GD exam: 50 questions, 60 minutes.'}
+                'note_hi': NOTE_HI,
+                'note_en': NOTE_EN}
         assert len(paper) == 50 == len({q['id'] for q in paper}), i
         write(os.path.join(BASE, 'mocks', f'{i}.json.gz'), {**meta, 'questions': paper})
         index.append(meta)

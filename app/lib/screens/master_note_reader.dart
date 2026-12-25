@@ -257,7 +257,7 @@ class _PathBar extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
-                  shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+                  shadows: [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
       );
 }

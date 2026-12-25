@@ -164,7 +164,7 @@ class RoomTabState extends State<RoomTab> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Color(0xFF121722),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
       builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(
@@ -290,7 +290,7 @@ class _WhatTile extends StatelessWidget {
     final c = color;
     final grad = main
         ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
-        : [G.deep(c, .62), G.deep(c, .38), const Color(0xFF121730)];
+        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6)];
     return Semantics(
       button: true,
       enabled: enabled,
@@ -311,14 +311,14 @@ class _WhatTile extends StatelessWidget {
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
-                Icon(icon, size: 17, color: main ? Colors.white : Color.lerp(c, Colors.white, .3)),
+                Icon(icon, size: 17, color: main ? Colors.white : G.lift(c, .3)),
                 const Spacer(),
-                if (count.isNotEmpty) Text(count, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12.5, color: Colors.white, height: 1)),
+                if (count.isNotEmpty) Text(count, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12.5, color: main ? Colors.white : C.hi, height: 1)),
               ]),
               const SizedBox(height: 3),
               FitTwoLines(label,
                   always: true,
-                  style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12, shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: main ? Colors.white : C.hi, height: 1.12, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
             ]),
           ),
         ),
@@ -401,7 +401,7 @@ class _RewardCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: const LinearGradient(colors: [Color(0xFF4A3300), Color(0xFF2A1D00), Color(0xFF17110A)], stops: [0, .45, 1]),
+            gradient: const LinearGradient(colors: [Duo(0xFF4A3300, 0xFFFBF2E0), Duo(0xFF2A1D00, 0xFFFBF2E0), Duo(0xFF17110A, 0xFFF4EEE6)], stops: [0, .45, 1]),
             shadows: [BoxShadow(color: G.gold2.withValues(alpha: .25), blurRadius: 10)],
           ),
           child: Row(children: [
@@ -441,7 +441,7 @@ class RoomStopwatch extends StatelessWidget {
   final VoidCallback? onPickGoal;
 
   /// F1: "लक्ष्य … मिनट" पंक्ति का आसमानी रंग (गहरे पर 4.5:1 से ऊपर)
-  static const sky = Color(0xFF7DD3FC);
+  static const sky = Duo(0xFF7DD3FC, 0xFF046390);
 
   @override
   Widget build(BuildContext context) {
@@ -471,7 +471,7 @@ class RoomStopwatch extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
       decoration: const ShapeDecoration(
         shape: ChamferShape(cut: 12),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF15182C), Color(0xFF0C0F1E)]),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF15182C, 0xFFFFFDF6), Duo(0xFF0C0F1E, 0xFFFFFDF6)]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         SizedBox(
@@ -625,7 +625,7 @@ class _HueLine extends StatelessWidget {
     return Container(
       key: const ValueKey('room_hue_line'),
       height: 8,
-      decoration: ShapeDecoration(color: Colors.white.withValues(alpha: .10), shape: const SlantBorder(slant: 4)),
+      decoration: ShapeDecoration(color: C.hi.withValues(alpha: .10), shape: const SlantBorder(slant: 4)),
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: v,
@@ -670,7 +670,7 @@ class _GoldPick extends StatelessWidget {
                 shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.2)),
                 gradient: selected
                     ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2B2108), Color(0xFF15110A)]),
+                    : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2B2108, 0xFFF9F2E1), Duo(0xFF15110A, 0xFFF3EFE7)]),
                 shadows: selected ? const [BoxShadow(color: G.goldLip, offset: Offset(0, 2.5))] : null,
               ),
               alignment: Alignment.center,
@@ -701,7 +701,7 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
   st.fb.complete();
   return showDialog<void>(
     context: context,
-    barrierColor: const Color(0xCC05070B),
+    barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(
@@ -795,7 +795,7 @@ class _SlimBox extends StatelessWidget {
       padding: const EdgeInsets.only(top: 1, bottom: 3),
       child: Row(children: [
         if (icon != null) ...[Icon(icon, size: 16, color: tone), const SizedBox(width: 6)],
-        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Color.lerp(tone, Colors.white, .35), height: 1.15))),
+        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: G.lift(tone, .35), height: 1.15))),
       ]),
     );
     return GameCard(

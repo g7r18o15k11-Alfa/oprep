@@ -149,14 +149,14 @@ class _NotesPdfButtonState extends State<NotesPdfButton> {
       final got = await showModalBottomSheet<NotesPdfRef>(
         context: context,
         showDragHandle: true,
-        backgroundColor: const Color(0xFF121722),
+        backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
         builder: (c) => SafeArea(
           child: ListView(shrinkWrap: true, children: [
             for (final p in ready)
               ListTile(
                 key: ValueKey('npdf_pick_${p.key}'),
                 leading: const Icon(Icons.picture_as_pdf_rounded, color: C.redText),
-                title: Text(p.title, style: ts(16, w: FontWeight.w700, c: Colors.white)),
+                title: Text(p.title, style: ts(16, w: FontWeight.w700, c: C.hi)),
                 onTap: () => Navigator.pop(c, p),
               ),
           ]),
@@ -194,7 +194,7 @@ class _NotesPdfButtonState extends State<NotesPdfButton> {
                 decoration: const ShapeDecoration(
                   shape: SlantBorder(slant: 7),
                   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE53935), Color(0xFFB71C1C)]),
-                  shadows: [BoxShadow(color: Color(0xFF7F1010), offset: Offset(0, 2.5))],
+                  shadows: [BoxShadow(color: Duo(0xFF7F1010, 0xFFF6C1C1), offset: Offset(0, 2.5))],
                 ),
                 child: const Text('PDF', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: Colors.white)),
               ),

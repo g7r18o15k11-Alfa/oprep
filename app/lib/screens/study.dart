@@ -121,7 +121,7 @@ class StudyLoadError extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: 10, side: BorderSide(color: G.red.withValues(alpha: .7), width: 1.4)),
-          color: const Color(0xFF1C1217),
+          color: const Duo(0xFF1C1217, 0xFFF1E9ED),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -273,7 +273,7 @@ class MasterSpotlight extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 3, 3, 3),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold1, width: 1.6)),
-        gradient: const LinearGradient(colors: [Color(0xFF3A2A06), Color(0xFF151A30)], stops: [0, .55]),
+        gradient: const LinearGradient(colors: [Duo(0xFF3A2A06, 0xFFFBF2E0), Duo(0xFF151A30, 0xFFF4EBD3)], stops: [0, .55]),
         shadows: [BoxShadow(color: G.gold2.withValues(alpha: .5), blurRadius: 12)],
       ),
       child: ShimmerSweep(

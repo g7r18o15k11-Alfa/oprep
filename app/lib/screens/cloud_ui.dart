@@ -107,7 +107,7 @@ class AccountCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF14295A), Color(0xFF0C1430), Color(0xFF0A0F22)], stops: [0, .55, 1]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF14295A, 0xFFF4EBD3), Duo(0xFF0C1430, 0xFFFFFDF6), Duo(0xFF0A0F22, 0xFFFFFDF6)], stops: [0, .55, 1]),
         shadows: lite ? null : [BoxShadow(color: edge.withValues(alpha: .55), blurRadius: 18), BoxShadow(color: edge.withValues(alpha: .25), blurRadius: 4, spreadRadius: 1)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -129,7 +129,7 @@ class AccountCard extends StatelessWidget {
             child: Text(s.t(needsName ? 'cl_pick_name' : 'cl_join_t'),
                 key: const ValueKey('acct_title'),
                 maxLines: 2,
-                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.15, shadows: lite ? null : [Shadow(color: edge.withValues(alpha: .9), blurRadius: 10)])),
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: C.hi, height: 1.15, shadows: lite || Duo.light ? null : [Shadow(color: edge.withValues(alpha: .9), blurRadius: 10)])),
           ),
         ]),
         // "वैकल्पिक — बिना लॉग-इन भी पूरा ऐप चलता है" — हरी तिरछी पट्टी; login अनिवार्य (PR 12) हो तो यह वाक्य झूठा, इसलिए नहीं
@@ -140,12 +140,12 @@ class AccountCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 4, 14, 4),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: G.green.withValues(alpha: .8), width: 1.2)),
-            gradient: LinearGradient(colors: [G.deep(G.green, .45), const Color(0xFF0D1A1A)]),
+            gradient: LinearGradient(colors: [G.deep(G.green, .45), const Duo(0xFF0D1A1A, 0xFFE7F3F3)]),
           ),
           child: Row(children: [
-            const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF7CF5B0)),
+            const Icon(Icons.check_circle_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF086D34)),
             const SizedBox(width: 6),
-            Expanded(child: Text(s.t('cl_optional'), style: ts(12.5, w: FontWeight.w700, c: const Color(0xFFD5FFE8), h: 1.25))),
+            Expanded(child: Text(s.t('cl_optional'), style: ts(12.5, w: FontWeight.w700, c: const Duo(0xFFD5FFE8, 0xFF036D33), h: 1.25))),
           ]),
         ),
         if (!compact) ...[
@@ -155,8 +155,8 @@ class AccountCard extends StatelessWidget {
             key: const ValueKey('acct_why'),
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: ShapeDecoration(
-              shape: ChamferShape(cut: 8, side: BorderSide(color: Colors.white.withValues(alpha: .10))),
-              color: const Color(0x66050914),
+              shape: ChamferShape(cut: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
+              color: const Duo(0x66050914, 0x66F3ECDA),
             ),
             child: Column(children: [
               for (final (i, (k, icon, col)) in why.indexed) ...[
@@ -169,7 +169,7 @@ class AccountCard extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: col.withValues(alpha: .8))), color: G.deep(col, .45)),
-                      child: Icon(icon, size: 16, color: Color.lerp(col, Colors.white, .25)),
+                      child: Icon(icon, size: 16, color: G.lift(col, .25)),
                     ),
                     const SizedBox(width: 9),
                     Expanded(child: Text(s.t(k), style: ts(14, w: FontWeight.w700, c: G.text, h: 1.25))),
@@ -195,7 +195,7 @@ class AccountCard extends StatelessWidget {
   }
 
   /// "Google से जुड़ें" कार्ड की चमकीली किनार (Google-नीला)
-  static const accountEdge = Color(0xFF4FA3FF);
+  static const accountEdge = Duo(0xFF4FA3FF, 0xFF055DBD);
 
   static String _fmt(DateTime t) => '${t.day}/${t.month} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 }
@@ -212,7 +212,7 @@ class _PrivacyStrip extends StatelessWidget {
       key: const ValueKey('acct_privacy'),
       decoration: ShapeDecoration(
         shape: shape,
-        color: const Color(0xFF06231A),
+        color: const Duo(0xFF06231A, 0xFFE1FAF2),
         // 3D: नीचे गहरा होंठ
         shadows: [BoxShadow(color: G.deep(k, .25), offset: const Offset(0, 3)), const BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 4))],
       ),
@@ -225,12 +225,12 @@ class _PrivacyStrip extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(width: 5, color: k),
             const SizedBox(width: 8),
-            const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.lock_rounded, size: 16, color: Color(0xFF7CF5B0))),
+            const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.lock_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF086D34))),
             const SizedBox(width: 7),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, 7, 14, 8),
-                child: Text(s.t('cl_privacy_line'), style: ts(12.5, w: FontWeight.w600, c: const Color(0xFFCFF7E2), h: 1.4)),
+                child: Text(s.t('cl_privacy_line'), style: ts(12.5, w: FontWeight.w600, c: const Duo(0xFFCFF7E2, 0xFF126D3D), h: 1.4)),
               ),
             ),
           ]),
@@ -379,14 +379,14 @@ int boardGapMinutes(int gapCoins) => gapCoins <= 0 ? 1 : (gapCoins / CoinRules.s
 
 /// लेवल के हिसाब से अवतार-घेरे का रंग (§13)
 Color levelRing(int level) => switch (level) {
-      0 => const Color(0xFFD98E4A),
-      1 => const Color(0xFFC9D1DC),
-      2 => const Color(0xFFF5C451),
-      3 => const Color(0xFF9BE7FF),
-      4 => const Color(0xFF7AB8FF),
-      5 => const Color(0xFFA78BFA),
-      6 => const Color(0xFFE879F9),
-      _ => const Color(0xFFFF6B8A),
+      0 => const Duo(0xFFD98E4A, 0xFF874F1C),
+      1 => const Duo(0xFFC9D1DC, 0xFF3A425E),
+      2 => const Duo(0xFFF5C451, 0xFF795707),
+      3 => const Duo(0xFF9BE7FF, 0xFF036786),
+      4 => const Duo(0xFF7AB8FF, 0xFF055BBD),
+      5 => const Duo(0xFFA78BFA, 0xFF555E7A),
+      6 => const Duo(0xFFE879F9, 0xFFA208B9),
+      _ => const Duo(0xFFFF6B8A, 0xFFBD052B),
     };
 
 Widget _ringAvatar(BoardRow r, double size) => Container(
@@ -470,10 +470,10 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
                       padding: EdgeInsets.fromLTRB(tight ? 6 : 8, 0, tight ? 8 : 12, 0),
                       decoration: ShapeDecoration(
                         shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : pal, width: 1.4)),
-                        gradient: LinearGradient(colors: [G.deep(pal, .55), const Color(0xFF121730)]),
+                        gradient: LinearGradient(colors: [G.deep(pal, .55), const Duo(0xFF121730, 0xFFFFFDF6)]),
                       ),
                       child: Row(children: [
-                        Text(tight ? '${r.rank}' : '#${r.rank}', style: numStyle(14, color: pal)),
+                        Text(tight ? '${r.rank}' : '#${r.rank}', style: numStyle(14, color: G.readable(pal))),
                         SizedBox(width: tight ? 4 : 5),
                         Expanded(child: Text(tight ? r.username : '@${r.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: mine ? G.gold1 : G.text, h: 1.1))),
                       ]),
@@ -570,12 +570,12 @@ class Podium extends StatelessWidget {
         alignment: Alignment.topCenter,
         padding: EdgeInsets.only(top: compact ? 6 : 10),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('#$rank', style: numStyle(compact ? 20 : 30, color: Colors.white).copyWith(shadows: const [Shadow(color: Color(0x88000000), blurRadius: 4)])),
+          Text('#$rank', style: numStyle(compact ? 20 : 30, color: C.hi).copyWith(shadows: const [Shadow(color: Duo(0x88000000, 0x00000000), blurRadius: 4)])),
           if (!compact)
             Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.toll_rounded, size: 16, color: Colors.white),
+              const Icon(Icons.toll_rounded, size: 16, color: C.hi),
               const SizedBox(width: 3),
-              Text('${r.coins}', style: numStyle(16, color: Colors.white)),
+              Text('${r.coins}', style: numStyle(16, color: C.hi)),
             ]),
         ]),
       );
@@ -650,13 +650,13 @@ class _RankBarPainter extends CustomPainter {
         p,
         Paint()
           ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
-            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Color(0xFF1B2232)),
-            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Color(0xFF121722)),
-            Color.alphaBlend(c.withValues(alpha: .06), const Color(0xFF0C1018)),
+            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Duo(0xFF1B2232, 0xFFF4EBD3)),
+            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Duo(0xFF121722, 0xFFFFFDF6)),
+            Color.alphaBlend(c.withValues(alpha: .06), const Duo(0xFF0C1018, 0xFFFFFDF6)),
           ], stops: const [0, .55, 1]).createShader(r));
     // ऊपर की रोशनी-किनार
     canvas.drawLine(Offset(slant + 2, 1.2), Offset(s.width - 2, 1.2), Paint()
-      ..color = Color.lerp(c, Colors.white, .55)!.withValues(alpha: .65)
+      ..color = G.lift(c, .55).withValues(alpha: .65)
       ..strokeWidth = 1.4);
     // नीचे की छाया-किनार
     canvas.drawLine(Offset(2, s.height - 1.5), Offset(s.width - slant - 2, s.height - 1.5), Paint()
@@ -931,7 +931,7 @@ class _MyRow extends StatelessWidget {
     final gap = above == null ? null : above.coins - v.myCoins;
     return Container(
       key: const ValueKey('lb_me'),
-      decoration: BoxDecoration(color: const Color(0xF50C1018), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
+      decoration: BoxDecoration(color: const Duo(0xF50C1018, 0xF5FFFDF6), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -969,7 +969,7 @@ class GameTabs extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 48,
         padding: const EdgeInsets.all(3),
-        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Color(0xCC121722)),
+        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Duo(0xCC121722, 0xCCFFFDF6)),
         child: Row(children: [
           for (var i = 0; i < labels.length; i++)
             Expanded(
@@ -988,7 +988,7 @@ class GameTabs extends StatelessWidget {
                             gradient: LinearGradient(colors: [color, Color.lerp(color, C.physical, .5)!]),
                           )
                         : null,
-                    child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: i == index ? C.bg : C.muted, h: 1.1)),
+                    child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: i == index ? C.onAccent : C.muted, h: 1.1)),
                   ),
                 ),
               ),
@@ -1077,7 +1077,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       title: s.t('cx_groups'),
       icon: Icons.groups_rounded,
       phase: widget.phase,
-      toolsLeft: gs.isEmpty ? null : Text(s.f('cx_gr_count', {'n': gs.length}), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Color.lerp(pal.strips[2], Colors.white, .3))),
+      toolsLeft: gs.isEmpty ? null : Text(s.f('cx_gr_count', {'n': gs.length}), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo.light ? G.readable(pal.strips[2]) : Color.lerp(pal.strips[2], Colors.white, .3))),
       children: [
         CommHint(s.t('cx_gr_h1'), icon: Icons.groups_rounded, color: pal.strips[2]),
         CommHint(s.t('cx_gr_h2'), icon: Icons.shield_rounded, color: G.orange),
@@ -1109,7 +1109,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           const SizedBox(height: 22),
           Center(child: CommHexIcon(Icons.group_add_rounded, color: pal.strips[2], size: 56)),
           const SizedBox(height: 8),
-          Text(s.t('cx_gr_none'), key: const ValueKey('gr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white)),
+          Text(s.t('cx_gr_none'), key: const ValueKey('gr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi)),
         ],
       ],
     );
@@ -1241,14 +1241,14 @@ class GroupChatScreenState extends State<GroupChatScreen> {
                     maxLength: 300,
                     minLines: 1,
                     maxLines: 4,
-                    style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Colors.white),
+                    style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi),
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: s.t('ch_hint'),
                       hintStyle: const TextStyle(color: Color(0xFF7A84A8)),
                       isDense: true,
                       filled: true,
-                      fillColor: const Color(0xE6111633),
+                      fillColor: const Duo(0xE6111633, 0xE6F4EBD3),
                       border: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .4))),
                       enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .4))),
                       focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent, width: 1.5)),
@@ -1283,7 +1283,7 @@ class GroupFire extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: k.withValues(alpha: .8), width: 1.2)),
-        gradient: LinearGradient(colors: [G.deep(k, .45), const Color(0xE60E1226)]),
+        gradient: LinearGradient(colors: [G.deep(k, .45), const Duo(0xE60E1226, 0xE6FFFDF6)]),
         shadows: full ? [BoxShadow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
       ),
       child: Row(children: [
@@ -1291,11 +1291,11 @@ class GroupFire extends StatelessWidget {
         const SizedBox(width: 5),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.f(full ? 'cx_fire_full' : 'cx_fire', {'a': done, 'b': total}), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Color.lerp(k, Colors.white, .35), height: 1.1)),
+            Text(s.f(full ? 'cx_fire_full' : 'cx_fire', {'a': done, 'b': total}), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.lift(k, .35), height: 1.1)),
             const SizedBox(height: 3),
             Container(
               height: 4,
-              color: Colors.white.withValues(alpha: .10),
+              color: C.hi.withValues(alpha: .10),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(widthFactor: v.clamp(0, 1), child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [G.orange, k]), boxShadow: [BoxShadow(color: k, blurRadius: 4)]))),
             ),
@@ -1327,15 +1327,15 @@ class _Bubble extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(11, 6, 11, 6),
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 8, side: BorderSide(color: k.withValues(alpha: .55), width: 1)),
-            gradient: LinearGradient(colors: mine ? [G.deep(k, .45), G.deep(k, .30)] : [const Color(0xF0151A36), const Color(0xF0101428)]),
+            gradient: LinearGradient(colors: mine ? [G.deep(k, .45), G.deep(k, .30)] : [const Duo(0xF0151A36, 0xF0F4EBD3), const Duo(0xF0101428, 0xF0FFFDF6)]),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (!mine) Text(name, style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : Color.lerp(k, Colors.white, .2), height: 1.2)),
-            Text(m.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Colors.white, height: 1.35)),
+            if (!mine) Text(name, style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : G.lift(k, .2), height: 1.2)),
+            Text(m.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi, height: 1.35)),
             if (m.at != null)
               Align(
                 alignment: Alignment.centerRight,
-                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 10.5, color: Color(0xFF8A94B8))),
+                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 10.5, color: Duo(0xFF8A94B8, 0xFF515C85))),
               ),
           ]),
         ),
@@ -1375,7 +1375,7 @@ class _MembersSheetState extends State<MembersSheet> {
         Row(children: [
           Expanded(
             child: Row(children: [
-              Text(s.t('gr_code'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Color(0xFFA9B2D6))),
+              Text(s.t('gr_code'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Duo(0xFFA9B2D6, 0xFF555E7A))),
               const SizedBox(width: 6),
               GoldTag(widget.group.code, size: 14),
             ]),
@@ -1497,7 +1497,7 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
         const SizedBox(height: 12),
         Box(
           color: C.redBg,
-          border: const Color(0xFF3A1F22),
+          border: const Duo(0xFF3A1F22, 0xFFF3E8E9),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('del_what'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.redText)),
             const SizedBox(height: 6),

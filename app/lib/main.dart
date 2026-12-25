@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'core/pay_watch.dart';
+import 'core/theme_mode.dart';
 import 'core/payment.dart' show proExpText;
 import 'core/premium.dart';
 import 'package:flutter/services.dart';
@@ -230,7 +231,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final st = _st;
     if (st == null) return const Directionality(textDirection: TextDirection.ltr, child: SplashView());
-    return AppScope(notifier: st, child: const OPrepApp());
+    return AppScope(notifier: st, child: LookScope(st: st, child: const OPrepApp()));
   }
 }
 
@@ -252,9 +253,12 @@ class OPrepApp extends StatelessWidget {
       navigatorObservers: [speechStopObserver, voiceStopObserver],
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      themeAnimationDuration: Duration.zero, // थीम (डार्क/लाइट) तुरंत बदले
       // GfxScope: "हल्के इफ़ेक्ट" (सेटिंग/low-RAM) — blur, glow, चलती रोशनी बंद; "कम एनिमेशन" भी माना जाता है
       // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
-      builder: (context, child) => !st.cloud.gateOpen
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: lookOverlay(),
+        child: !st.cloud.gateOpen
           // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट (अपनी Overlay में, ताकि TextField चले)
           ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
           : GfxScope(
@@ -265,7 +269,7 @@ class OPrepApp extends StatelessWidget {
           gate: () => st.onboarded,
           child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: NoCopyHint(child: ScrollQuiet.listen(child ?? const SizedBox()))))),
         ),
-      ),
+      )),
       home: st.onboarded ? const HomeShell() : const OnboardingFlow(),
     );
   }

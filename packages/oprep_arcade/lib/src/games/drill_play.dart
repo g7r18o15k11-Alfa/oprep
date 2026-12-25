@@ -1144,7 +1144,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         : s.f('mrb.finishB', {'n': n, 'm': left});
     return ColoredBox(
       key: ValueKey('mcq_ask_$_ask'),
-      color: const Color(0xD90B0E14),
+      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -1287,7 +1287,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final on = cur == code;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: ShapeDecoration(color: on ? AC.gold : Colors.transparent, shape: const SlantBorder(slant: 5)),
+        decoration: ShapeDecoration(color: on ? const Color(0xFFF5C451) : Colors.transparent, shape: const SlantBorder(slant: 5)),
         child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF1A1205) : AC.text, height: 1.1)),
       );
     }
@@ -1303,7 +1303,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           constraints: const BoxConstraints(minHeight: 34),
           padding: const EdgeInsets.all(3),
           decoration: ShapeDecoration(
-            color: const Color(0xFF1A2130),
+            color: const Duo(0xFF1A2130, 0xFFF4EBD3),
             shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.8), width: 1.3)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
@@ -1501,7 +1501,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         padding: const EdgeInsets.only(top: 8),
         child: Container(
           key: const ValueKey('dq_explain_wrong'),
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.red.withValues(alpha: 0.55))), color: const Color(0xFF1A1012)),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.red.withValues(alpha: 0.55))), color: const Duo(0xFF1A1012, 0xFFF1E9EB)),
           clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
             child: Row(
@@ -1696,7 +1696,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 padding: EdgeInsets.only(left: lead ? 4 : 10, right: lead ? 10 : 4),
                 decoration: ShapeDecoration(
                   gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), AC.gold]) : null,
-                  color: gold ? null : const Color(0xFF16233A),
+                  color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
                   shape: SlantBorder(slant: 8, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: 0.7), width: 1.3)),
                   shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 2.5))] : null,
                 ),
@@ -1805,7 +1805,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       child: Container(
         padding: const EdgeInsets.fromLTRB(8, 7, 10, 7),
         decoration: ShapeDecoration(
-          color: right ? const Color(0xFF14532D) : (mine ? const Color(0xFF5B1E24) : const Color(0xFF161B26)),
+          color: right ? const Duo(0xFF14532D, 0xFFC5F1D7) : (mine ? const Duo(0xFF5B1E24, 0xFFEDC9CD) : const Duo(0xFF161B26, 0xFFFFFDF6)),
           shape: SlantBorder(slant: 8, side: BorderSide(color: c, width: right || mine ? 1.6 : 1)),
         ),
         child: Row(
@@ -1843,7 +1843,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           key: const ValueKey('mcq_review_box'),
           height: h,
           decoration: ShapeDecoration(
-            color: const Color(0xFF0E131D),
+            color: const Duo(0xFF0E131D, 0xFFFFFDF6),
             shape: ChamferShape(cut: 8, side: BorderSide(color: AC.gold.withValues(alpha: 0.5))),
           ),
           child: Scrollbar(
@@ -2049,10 +2049,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   Color _optColor(int k, [Color? tint]) {
-    if (!_answered) return tint == null ? const Color(0xFF1F2A3F) : Color.lerp(tint, const Color(0xFF101626), 0.74)!;
-    if (k == _it!.correctIndex) return const Color(0xFF14532D);
-    if (k == _picked) return const Color(0xFF5B1E24);
-    return const Color(0xFF161B26);
+    if (!_answered) return tint == null ? const Duo(0xFF1F2A3F, 0xFFF4EBD3) : Color.lerp(tint, const Duo(0xFF101626, 0xFFFFFDF6), 0.74)!;
+    if (k == _it!.correctIndex) return const Duo(0xFF14532D, 0xFFC5F1D7);
+    if (k == _picked) return const Duo(0xFF5B1E24, 0xFFEDC9CD);
+    return const Duo(0xFF161B26, 0xFFFFFDF6);
   }
 
   Color? _optBorder(int k, [Color? tint]) {
@@ -2112,10 +2112,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 height: dot,
                 alignment: Alignment.center,
                 decoration: slant > 0
-                    ? ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: c, width: 1.5)), color: c.withValues(alpha: 0.2))
+                    ? ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: c, width: 1.5)), color: c.withValues(alpha: Duo.light ? .1 : 0.2))
                     : BoxDecoration(
                         shape: BoxShape.circle, // oval-ok: क्रमांक-गोला
-                        color: c.withValues(alpha: 0.2),
+                        color: c.withValues(alpha: Duo.light ? .1 : 0.2),
                         border: Border.all(color: c, width: 1.5),
                       ),
                 child: Text(String.fromCharCode(65 + k), style: numStyle(maxLines != null ? 12.5 : 15, color: c)),
@@ -2269,7 +2269,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFF233054),
+          color: const Duo(0xFF233054, 0xFFCDBF95),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: _phase == _Phase.right ? AC.green : (_phase == _Phase.wrong ? AC.red : cfg.accent), width: 2.5),
           boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
@@ -2303,7 +2303,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final child = Container(
         constraints: const BoxConstraints(minWidth: 46),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: filled ? c : const Color(0x66C9F24D), width: 1.6)), color: filled ? Color.lerp(c, AC.bg, 0.7) : const Color(0x22FFFFFF)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: filled ? c : const Duo(0x66C9F24D, 0x664D6407), width: 1.6)), color: filled ? Color.lerp(c, AC.bg, 0.7) : const Duo(0x22FFFFFF, 0x2214192E)),
         child: Text(
           filled ? (i == 0 ? words[i][0].toUpperCase() + words[i].substring(1) : words[i]) : ' ',
           textAlign: TextAlign.center,
@@ -2340,7 +2340,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                       },
                       child: Container(
                         padding: const EdgeInsets.all(10),
-                        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6)), color: const Color(0xCC111827),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6)), color: const Duo(0xCC111827, 0xCCFFFDF6),
                           
                           
                           shadows: [BoxShadow(color: cfg.accent.withValues(alpha: 0.25), blurRadius: 16)]),
@@ -2463,7 +2463,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final s = env.s;
     const demo = ['I', 'am', 'here'];
     return ColoredBox(
-      color: const Color(0xE60B0E14),
+      color: const Duo(0xE60B0E14, 0xE6FFFDF6),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(22),
@@ -2505,7 +2505,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                               width: bw,
                               height: bh,
                               child: Container(
-                                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Color(0x66C9F24D), width: 1.4)), color: const Color(0x22FFFFFF)),
+                                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Duo(0x66C9F24D, 0x664D6407), width: 1.4)), color: const Duo(0x22FFFFFF, 0x2214192E)),
                               ),
                             ),
                           );
@@ -2797,7 +2797,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                             decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Color(0xFF8A6A2A), width: 2)), color: const Color(0xFFFFF4D6)),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: AC.bg)),
+                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: const Color(0xFF14192E))),
                             ),
                           ),
                         ),
@@ -2866,7 +2866,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     top: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.teal)), color: const Color(0xCC0B0E14)),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.teal)), color: const Duo(0xCC0B0E14, 0xCCFFFDF6)),
                       child: Text(
                         _km >= 100 ? '${s.f('rocket.km', {'n': _km.round()})} · ${s.t('rocket.space')}' : s.f('rocket.km', {'n': _km.round()}),
                         style: numStyle(16, color: AC.teal),
@@ -2895,7 +2895,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       );
     }
     return ColoredBox(
-      color: const Color(0xD90B0E14),
+      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -2957,7 +2957,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final win = r.accuracy >= 0.8 || (_redeeming && redeemLeft == 0);
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: Color(0xEB0B0E14))),
+        const Positioned.fill(child: ColoredBox(color: Duo(0xEB0B0E14, 0xEBFFFDF6))),
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),

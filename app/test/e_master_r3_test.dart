@@ -144,7 +144,7 @@ void main() {
       final deco = box.decoration! as ShapeDecoration;
       expect(deco.color!.r, greaterThan(deco.color!.b));
       final txt = t.widget<Text>(find.descendant(of: find.byKey(const ValueKey('master_asked_n')).first, matching: find.byType(Text)));
-      expect(txt.style!.color, const Color(0xFFFFB25C));
+      expect(txt.style!.color, isSameColorAs(const Color(0xFFFFB25C)));
       await t.dragUntilVisible(ol, find.byType(ListView).first, const Offset(0, 300));
       await settle(t);
       await t.tap(ol);

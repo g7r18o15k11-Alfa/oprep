@@ -10,7 +10,7 @@
 import collections, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from agniveer_practice import NOT_IN_MOCKS, OLD_CA, SECTIONS, WEIGHTS  # noqa: E402
+from agniveer_practice import NEG, NOT_IN_MOCKS, OLD_CA, SECTIONS, WEIGHTS  # noqa: E402
 from apply_english import canon  # noqa: E402
 from apply_fixes import PACK, ROOT, read, write  # noqa: E402
 
@@ -72,7 +72,7 @@ def rows_of(exam, subject, parts):
 def pattern(exam):
     """खंड → (प्रश्न, विषय); असली परीक्षा का ढाँचा blueprint से, अग्निवीर का 12 असली पालियों से"""
     if exam == 'agniveer':
-        return {'n': 50, 'min': 60, 'mark': 2, 'neg': 0, 'sec': {k: n for k, n in SECTIONS}}, {s: k for k, v in AGN.items() for s in v}
+        return {'n': 50, 'min': 60, 'mark': 2, 'neg': NEG, 'sec': {k: n for k, n in SECTIONS}}, {s: k for k, v in AGN.items() for s in v}
     b = read(os.path.join(PACK, exam, 'blueprint.json.gz'))
     p = {'n': b['total_q'], 'min': b['duration_min'], 'mark': b['marks_per_q'], 'neg': b['negative'], 'sec': {k: v for k, v in b['counts'].items() if v}}
     if b.get('part_d'):  # SSC GD भाग-D: हिंदी या अंग्रेज़ी

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../content/models.dart';
@@ -205,12 +206,13 @@ class AppState extends ChangeNotifier with SafeNotifier {
         'sf': studyFinder,
         if (levelPromptDay != null) 'lpd': levelPromptDay,
         'fx': {'snd': soundOn, 'hap': hapticOn, if (!musicOn) 'mus': false, if (liteFx != null) 'lite': liteFx},
+        if (look != 'dark') 'look': look,
         if (!boardVisible) 'bv': false,
         if (!shareStudying) 'shs': false,
         if (caTag != null) 'cat': caTag,
         if (readSize != ReadSize.defaultIndex) 'rsz2': readSize,
         if (readFontChosen) 'rfont': readFont,
-        if (readTheme != ReadTheme.dark) 'rth': readTheme.name,
+        if (readPick != null) 'rth': readPick!.name,
         if (readDim > 0) 'rdim': readDim,
         if (noteSource != 'alfa') 'nsrc': noteSource,
         if (streakCelebrated > 0) 'sc': streakCelebrated,
@@ -277,7 +279,10 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   /// छात्र ने फ़ॉन्ट-मेनू से ख़ुद चुना (तभी 'rfont' सहेजा जाता है; डिफ़ॉल्ट बदलने पर उसकी पसंद नहीं बदलती)
   bool readFontChosen = false;
-  ReadTheme readTheme = ReadTheme.dark;
+
+  /// 🎨 पढ़ने का रंग: छात्र का चुना, नहीं तो ऐप की थीम जैसा (डार्क ऐप = गहरा, लाइट ऐप = हल्का)
+  ReadTheme? readPick;
+  ReadTheme get readTheme => readPick ?? (Duo.light ? ReadTheme.light : ReadTheme.dark);
   double readDim = 0;
   void setReadFont(String id) {
     if (!ReadFont.ids.contains(id) || (id == readFont && readFontChosen)) return;
@@ -296,7 +301,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   void setReadTheme(ReadTheme t) {
     if (t == readTheme) return;
-    readTheme = t;
+    readPick = t;
     save();
   }
 
@@ -383,6 +388,15 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   /// v0.3.4 "खेल का संगीत" (अलग switch; परीक्षा-runner/नोट्स में कभी नहीं बजता)
   bool musicOn = true;
+
+  /// थीम: 'dark' (पहले से) · 'light' · 'system' (फ़ोन जैसा) — core/theme_mode.dart
+  String look = 'dark';
+  void setLook(String v) {
+    if (v == look) return;
+    look = v;
+    readPick = null; // नोट्स भी नई थीम में खुलें
+    save();
+  }
 
   /// छात्र का चुनाव (null = अपने-आप: low-RAM फ़ोन पर चालू)
   bool? liteFx;
@@ -564,6 +578,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
       musicOn = fx['mus'] != false;
       liteFx = fx['lite'] as bool?;
     }
+    look = switch (j['look']) { 'light' => 'light', 'system' => 'system', _ => 'dark' };
     boardVisible = j['bv'] != false;
     shareStudying = j['shs'] != false;
     caTag = j['cat'] as String?;
@@ -573,7 +588,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
     readSize = ReadSize.clamp(rsz2 ?? (rszOld == null ? ReadSize.defaultIndex : rszOld + ReadSize.legacyShift));
     readFontChosen = ReadFont.ids.contains(j['rfont']);
     readFont = readFontChosen ? j['rfont'] as String : ReadFont.defaultId;
-    readTheme = ReadTheme.values.asNameMap()[j['rth']] ?? ReadTheme.dark;
+    readPick = ReadTheme.values.asNameMap()[j['rth']];
     readDim = ((j['rdim'] as num?)?.toDouble() ?? 0).clamp(0, ReadTheme.maxDim).toDouble();
     noteSource = j['nsrc'] == 'ncert' ? 'ncert' : 'alfa';
     streakCelebrated = (j['sc'] as num?)?.toInt() ?? 0;

@@ -30,10 +30,10 @@ class RecStyle {
   final Color ink;
 
   static RecStyle of(RecTheme t) => switch (t) {
-        RecTheme.gold => const RecStyle(bg: [Color(0xFF231A06), Color(0xFF0B0E14)], accent: C.gold, accent2: C.goldLight, ink: Color(0xFF1A1205)),
-        RecTheme.neon => const RecStyle(bg: [Color(0xFF120A2E), Color(0xFF05040F)], accent: Color(0xFF22D3EE), accent2: Color(0xFFE879F9), ink: Color(0xFF041218)),
-        RecTheme.fire => const RecStyle(bg: [Color(0xFF2E0E04), Color(0xFF0C0503)], accent: Color(0xFFFF7A1A), accent2: Color(0xFFFFD166), ink: Color(0xFF1F0A02)),
-        RecTheme.police => const RecStyle(bg: [Color(0xFF08183A), Color(0xFF030814)], accent: Color(0xFF3B82F6), accent2: Color(0xFFDCE8FF), ink: Color(0xFF030B1C)),
+        RecTheme.gold => const RecStyle(bg: [Duo(0xFF231A06, 0xFFFAF2E1), Duo(0xFF0B0E14, 0xFFFFFDF6)], accent: C.gold, accent2: C.goldLight, ink: Duo(0xFF1A1205, 0xFFFFFFFF)),
+        RecTheme.neon => const RecStyle(bg: [Duo(0xFF120A2E, 0xFFFFFDF6), Duo(0xFF05040F, 0xFFF3ECDA)], accent: Duo(0xFF22D3EE, 0xFF096876), accent2: Duo(0xFFE879F9, 0xFFA208B9), ink: Duo(0xFF041218, 0xFFE0F2FA)),
+        RecTheme.fire => const RecStyle(bg: [Duo(0xFF2E0E04, 0xFFFBE6E0), Duo(0xFF0C0503, 0xFFF8E7E2)], accent: Duo(0xFFFF7A1A, 0xFF9A4304), accent2: Duo(0xFFFFD166, 0xFF7C5803), ink: Duo(0xFF1F0A02, 0xFFFBE7E0)),
+        RecTheme.police => const RecStyle(bg: [Duo(0xFF08183A, 0xFFFFFDF6), Duo(0xFF030814, 0xFFF3ECDA)], accent: Color(0xFF3B82F6), accent2: Duo(0xFFDCE8FF, 0xFF3A425E), ink: Duo(0xFF030B1C, 0xFFFFFDF6)),
       };
 
   LinearGradient get shine => LinearGradient(colors: [accent, accent2, accent]);
@@ -137,7 +137,7 @@ class ShineText extends StatelessWidget {
             stops: [0, (x - .15).clamp(0.0, 1.0), x, (x + .15).clamp(0.0, 1.0), 1],
           ).createShader(r);
         },
-        child: Text(text, textAlign: TextAlign.center, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(size, w: w, c: Colors.white, h: 1.15)),
+        child: Text(text, textAlign: TextAlign.center, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(size, w: w, c: C.hi, h: 1.15)),
       );
 }
 
@@ -153,7 +153,7 @@ class QrBox extends StatelessWidget {
         width: size,
         height: size,
         padding: EdgeInsets.all(size * .07),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: C.hi, borderRadius: BorderRadius.circular(10)),
         child: CustomPaint(painter: _QrPainter(data)),
       );
 }
@@ -167,7 +167,7 @@ class _QrPainter extends CustomPainter {
     final img = _cache[data] ??= QrImage(QrCode(payload: QrPayload.fromString(data), errorCorrectLevel: QrErrorCorrectLevel.medium));
     final n = img.moduleCount;
     final m = s.shortestSide / n;
-    final p = Paint()..color = const Color(0xFF0B0E14);
+    final p = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6);
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (img.isDark(r, c)) canvas.drawRect(Rect.fromLTWH(c * m, r * m, m + .3, m + .3), p);
@@ -267,7 +267,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
         const SizedBox(height: 18),
         _appear(win(t, .15, .45), Text('OPrep', style: ts(64, w: FontWeight.w800, c: st.accent2, h: 1))),
         const SizedBox(height: 18),
-        _appear(win(t, .35, .6), Text(alfaPowered, key: const ValueKey('ri_powered'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: Colors.white, h: 1.2))),
+        _appear(win(t, .35, .6), Text(alfaPowered, key: const ValueKey('ri_powered'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: C.hi, h: 1.2))),
         const SizedBox(height: 10),
         _appear(win(t, .45, .7), _EnquiryPill(style: st, big: true)),
         if (d.line.isNotEmpty) ...[const SizedBox(height: 18), _appear(win(t, .6, .85), _LineBand(text: d.line, style: st))],
@@ -304,7 +304,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.place_rounded, color: st.accent2, size: 24),
                 const SizedBox(width: 4),
-                Flexible(child: Text(d.place, key: const ValueKey('ri_place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w700, c: Colors.white))),
+                Flexible(child: Text(d.place, key: const ValueKey('ri_place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w700, c: C.hi))),
               ])),
         ],
         if (d.examGame.isNotEmpty) ...[
@@ -347,7 +347,7 @@ class _LineBand extends StatelessWidget {
           color: style.accent.withValues(alpha: .14),
           shape: ChamferBorder(cut: 10, gradient: neonEdge(style.accent), width: 1.6),
         ),
-        child: Text('“$text”', textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w800, c: Colors.white, h: 1.3)),
+        child: Text('“$text”', textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w800, c: C.hi, h: 1.3)),
       );
 }
 
@@ -456,11 +456,11 @@ class _ResultCard extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.all(4),
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
-            decoration: ShapeDecoration(color: const Color(0xCC0B0E14), shape: ChamferBorder(cut: 8, gradient: neonEdge(c), width: 1.4)),
+            decoration: ShapeDecoration(color: const Duo(0xCC0B0E14, 0xCCFFFDF6), shape: ChamferBorder(cut: 8, gradient: neonEdge(c), width: 1.4)),
             child: Column(children: [
               Icon(icon, color: c, size: 28),
               const SizedBox(height: 2),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: numStyle(30, color: Colors.white))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: numStyle(30, color: C.hi))),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, c: C.muted, w: FontWeight.w700)),
             ]),
           ),
@@ -492,7 +492,7 @@ class _CtaCard extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       ShineText(s.t(d.mode == RecMode.game ? 'ro_beat_me' : (promo ? 'ro_promo_head' : 'ro_app_head')), style: st, size: promo ? 26 : 32, t: t, maxLines: 3),
       const SizedBox(height: 8),
-      Text(s.t(d.mode == RecMode.game ? 'ro_download_play' : 'ro_download'), textAlign: TextAlign.center, style: ts(19, w: FontWeight.w700, c: Colors.white, h: 1.3)),
+      Text(s.t(d.mode == RecMode.game ? 'ro_download_play' : 'ro_download'), textAlign: TextAlign.center, style: ts(19, w: FontWeight.w700, c: C.hi, h: 1.3)),
       const SizedBox(height: 14),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         const QrBox(size: 132),
@@ -509,13 +509,13 @@ class _CtaCard extends StatelessWidget {
       Text('OPrep · ALFA Academy', style: ts(18, w: FontWeight.w800, c: st.accent)),
       const SizedBox(height: 8),
       if (promo) ...[
-        Text(alfaPowered, key: const ValueKey('ro_powered'), textAlign: TextAlign.center, style: ts(24, w: FontWeight.w800, c: Colors.white, h: 1.2)),
+        Text(alfaPowered, key: const ValueKey('ro_powered'), textAlign: TextAlign.center, style: ts(24, w: FontWeight.w800, c: C.hi, h: 1.2)),
         const SizedBox(height: 8),
         _EnquiryPill(style: st, big: true),
       ] else
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(alfaLine, key: const ValueKey('ro_alfa_line'), maxLines: 1, style: ts(15, w: FontWeight.w700, c: Colors.white, h: 1.3)),
+          child: Text(alfaLine, key: const ValueKey('ro_alfa_line'), maxLines: 1, style: ts(15, w: FontWeight.w700, c: C.hi, h: 1.3)),
         ),
     ]);
   }
@@ -533,7 +533,7 @@ double recStripHeight(RecMode m) => m == RecMode.promo ? 40 : 38;
 const recFrameWidth = 3.0;
 
 /// सुनहरी पट्टी का भराव
-const recGold = LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight, C.gold], stops: [0, .35, .7, 1]);
+const recGold = LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3), Color(0xFFF5C451)], stops: [0, .35, .7, 1]);
 const recInk = Color(0xFF1A1205);
 
 /// लाल बिंदु (icon, emoji नहीं) — धड़कता; रुकने पर पीला ⏸
@@ -607,8 +607,8 @@ class _BarBtn extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: fill ?? const Color(0xFF1B1408),
-          shape: SlantBorder(slant: 6, side: BorderSide(color: fill == null ? recInk : const Color(0xFF7A0E0E), width: 1.4)),
+          color: fill ?? const Duo(0xFF1B1408, 0xFFF7F0E3),
+          shape: SlantBorder(slant: 6, side: BorderSide(color: fill == null ? recInk : const Duo(0xFF7A0E0E, 0xFFF6C1C1), width: 1.4)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -618,7 +618,7 @@ class _BarBtn extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(icon, color: color, size: small ? 17 : 20),
                 const SizedBox(width: 4),
-                Text(label, maxLines: 1, style: ts(small ? 12.5 : 14, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                Text(label, maxLines: 1, style: ts(small ? 12.5 : 14, w: FontWeight.w800, c: fill == null ? C.hi : Colors.white, h: 1.1)),
               ]),
             ),
           ),
@@ -734,12 +734,12 @@ class RecStrip extends StatelessWidget {
       return Container(
         key: const ValueKey('rec_strip_promo'),
         height: recStripHeight(mode),
-        color: const Color(0xE60B0E14),
+        color: const Duo(0xE60B0E14, 0xE6FFFDF6),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight]), borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3)]), borderRadius: BorderRadius.circular(6)),
             child: Text('OPrep', style: ts(13, w: FontWeight.w800, c: const Color(0xFF1A1205), h: 1.1)),
           ),
           const SizedBox(width: 8),
@@ -748,7 +748,7 @@ class RecStrip extends StatelessWidget {
               alignment: Alignment.centerLeft,
               fit: BoxFit.scaleDown,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(alfaPowered, style: ts(12.5, w: FontWeight.w800, c: Colors.white, h: 1.15)),
+                Text(alfaPowered, style: ts(12.5, w: FontWeight.w800, c: C.hi, h: 1.15)),
                 Text(alfaEnquiry, style: ts(12.5, w: FontWeight.w800, c: C.goldLight, h: 1.15)),
               ]),
             ),
@@ -762,12 +762,12 @@ class RecStrip extends StatelessWidget {
     return Container(
       key: const ValueKey('rec_watermark'),
       height: recStripHeight(mode),
-      decoration: const BoxDecoration(color: Color(0xE60B0E14), border: Border(top: BorderSide(color: Color(0x99F5C451)))),
+      decoration: const BoxDecoration(color: Duo(0xE60B0E14, 0xE6FFFDF6), border: Border(top: BorderSide(color: Duo(0x99F5C451, 0x99795707)))),
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(parts.join(' · '), key: const ValueKey('rec_strip_line1'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: C.goldLight, h: 1.15)),
-        Text(alfaPowered, key: const ValueKey('rec_strip_powered'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, w: FontWeight.w700, c: Colors.white, h: 1.15)),
+        Text(alfaPowered, key: const ValueKey('rec_strip_powered'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, w: FontWeight.w700, c: C.hi, h: 1.15)),
       ]),
     );
   }
@@ -846,7 +846,7 @@ class _RingPainter extends CustomPainter {
         ..strokeWidth = 3
         ..color = C.gold.withValues(alpha: .9 * a)
         ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 3));
-      canvas.drawCircle(p, 9 * (1 - k * .5), Paint()..color = Colors.white.withValues(alpha: .35 * a));
+      canvas.drawCircle(p, 9 * (1 - k * .5), Paint()..color = C.hi.withValues(alpha: .35 * a));
     }
   }
 

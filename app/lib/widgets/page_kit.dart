@@ -120,7 +120,7 @@ class AsyncStateCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 10, side: BorderSide(color: edge.withValues(alpha: .75), width: 1.4)),
-            color: error ? const Color(0xFF1C1217) : const Color(0xFF111628),
+            color: error ? const Duo(0xFF1C1217, 0xFFF1E9ED) : const Duo(0xFF111628, 0xFFFFFDF6),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -160,7 +160,7 @@ class KitHead extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: Color.lerp(color, Colors.white, .35)!, h: 1.15)),
+              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: G.lift(color, .35), h: 1.15)),
             ),
           ),
           ?trailing,
@@ -183,7 +183,7 @@ class KitIcon extends StatelessWidget {
           shape: ChamferShape(cut: 6, side: BorderSide(color: color.withValues(alpha: .55), width: 1)),
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(color, .45), G.deep(color, .2)]),
         ),
-        child: Icon(icon, size: size * .6, color: Color.lerp(color, Colors.white, .2)),
+        child: Icon(icon, size: size * .6, color: G.readable(G.lift(color, .2))),
       );
 }
 
@@ -226,7 +226,7 @@ class KitRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 42),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 8),
-        color: Color.alphaBlend(edge.withValues(alpha: .10), const Color(0xFF111628)),
+        color: Color.alphaBlend(edge.withValues(alpha: .10), const Duo(0xFF111628, 0xFFFFFDF6)),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 3, color: edge)),
@@ -270,7 +270,7 @@ class KitPanel extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: DecoratedBox(
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: edge, width: 1.1)), color: const Color(0xFF0F1426)),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: edge, width: 1.1)), color: const Duo(0xFF0F1426, 0xFFFFFDF6)),
           child: Padding(padding: pad, child: child),
         ),
       );

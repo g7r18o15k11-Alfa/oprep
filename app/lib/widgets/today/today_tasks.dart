@@ -227,7 +227,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         onTap: () => showModalBottomSheet<void>(
           context: context,
           showDragHandle: true,
-          backgroundColor: const Color(0xFF121722),
+          backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
           builder: (c) => const SafeArea(
             child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: LevelUpCard()),
           ),
@@ -540,7 +540,7 @@ class StudyTodayBox extends StatelessWidget {
               key: const ValueKey('study_today_title'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.15),
+              style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.15),
             ),
             const SizedBox(height: 5),
             Row(
@@ -601,14 +601,14 @@ class SlantHud extends StatelessWidget {
                   decoration: hue
                       ? ShapeDecoration(
                           shape: const SlantBorder(slant: 4),
-                          color: i < full.floor() ? ProgressHue.at(v) : (i < full ? ProgressHue.at(v).withValues(alpha: .5) : Colors.white.withValues(alpha: .10)),
+                          color: i < full.floor() ? ProgressHue.at(v) : (i < full ? ProgressHue.at(v).withValues(alpha: .5) : C.hi.withValues(alpha: .10)),
                         )
                       : ShapeDecoration(
                     shape: const SlantBorder(slant: 4),
                     gradient: i < full.floor()
-                        ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.gold1, G.gold2])
-                        : (i < full ? LinearGradient(colors: [G.gold2, G.gold2, Colors.white.withValues(alpha: .10)], stops: [0, full - i, full - i]) : null),
-                    color: i < full ? null : Colors.white.withValues(alpha: .10),
+                        ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB])
+                        : (i < full ? LinearGradient(colors: [G.goldB, G.goldB, Colors.white.withValues(alpha: .10)], stops: [0, full - i, full - i]) : null),
+                    color: i < full ? null : C.hi.withValues(alpha: .10),
                   ),
                 ),
               ),
@@ -631,12 +631,12 @@ class MetalGoldText extends StatelessWidget {
     shaderCallback: (r) => const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Color(0xFFFFF1C2), C.goldLight, C.gold, Color(0xFFB8860B), C.goldLight],
+      colors: [Color(0xFFFFF1C2), Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFB8860B), Color(0xFFFFE6A3)],
       stops: [0, .3, .55, .8, 1],
     ).createShader(r),
     child: Text(
       text,
-      style: ts(size, w: FontWeight.w800, c: Colors.white, h: 1.2),
+      style: ts(size, w: FontWeight.w800, c: C.hi, h: 1.2),
     ),
   );
 }
@@ -760,7 +760,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
                           const SizedBox(width: 3),
                           Text(
                             fix.rewardShort!,
-                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.gold1, height: 1.1),
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.goldA, height: 1.1),
                           ),
                         ],
                       ),
@@ -909,23 +909,23 @@ Color aajStripColor(String id) => switch (id) {
   'mock' || 'missed' => const Color(0xFFA51E45),
   'weak' => const Color(0xFF85570A),
   'levelup' => const Color(0xFF6A1FC2),
-  _ => const Color(0xFF2A3360),
+  _ => const Duo(0xFF2A3360, 0xFFCDBF95),
 };
 
 /// पूरी हुई पट्टी का रंग: उसी रंग का गहरा ठोस रूप (सफ़ेद अक्षर फिर भी साफ़) + हरा ✓
-Color aajStripDoneColor(Color c) => Color.lerp(c, const Color(0xFF0B0F1E), .45)!;
+Color aajStripDoneColor(Color c) => Color.lerp(c, const Color(0xFF0B0F1E), Duo.light ? .22 : .45)!;
 
 /// शीर्षक के अक्षर (सफ़ेद) और गिनती/उप-पाठ के अक्षर (88% सफ़ेद, पट्टी पर मिलाकर ठोस रंग)
 const aajStripText = Colors.white;
 Color aajStripSub(Color bg) => Color.alphaBlend(Colors.white.withValues(alpha: .88), bg);
 
 /// "चलो ▶" बटन: सुनहरा (मुख्य बटन का रंग) + लगभग काले अक्षर
-const aajGoBg = G.gold2;
+const aajGoBg = G.goldB;
 const aajGoText = G.onGold;
 
 /// ✓ (पूरा): हरा + लगभग काला चिह्न
 const aajDoneBg = G.green;
-const aajDoneInk = Color(0xFF04140A);
+const aajDoneInk = Duo(0xFF04140A, 0xFFFFFFFF);
 
 /// WCAG कंट्रास्ट-अनुपात (1…21)
 double contrastRatio(Color a, Color b) {
@@ -1052,9 +1052,9 @@ class AajMissionStrip extends StatelessWidget {
               bottom: 4,
               child: Container(
                 height: 2.5,
-                color: Colors.white.withValues(alpha: .22),
+                color: C.hi.withValues(alpha: .22),
                 alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(widthFactor: progress.clamp(0.0, 1.0), child: const ColoredBox(color: G.gold1)),
+                child: FractionallySizedBox(widthFactor: progress.clamp(0.0, 1.0), child: const ColoredBox(color: G.goldA)),
               ),
             ),
           if (glow != null && !t.done && !t.locked)
@@ -1101,9 +1101,9 @@ class _AajGo extends StatelessWidget {
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_rounded, size: 15, color: Colors.white),
+                const Icon(Icons.lock_rounded, size: 15, color: C.hi),
                 const SizedBox(width: 3),
-                Text(locked!, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
+                Text(locked!, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: C.hi, height: 1.1)),
               ],
             )
           : GoLabel(
@@ -1138,9 +1138,9 @@ class AajGlintLine extends CustomPainter {
     final rect = Offset.zero & s;
     canvas.save();
     canvas.clipPath(AajMissionStrip.shape.getOuterPath(rect));
-    final paint = Paint()..color = Colors.white.withValues(alpha: .85);
+    final paint = Paint()..color = C.hi.withValues(alpha: .85);
     canvas.drawRect(Rect.fromLTWH(left, 0, len, thick), paint);
-    canvas.drawRect(Rect.fromLTWH(left + len * .35 - 10, s.height - thick, len * .6, thick), paint..color = Colors.white.withValues(alpha: .45));
+    canvas.drawRect(Rect.fromLTWH(left + len * .35 - 10, s.height - thick, len * .6, thick), paint..color = C.hi.withValues(alpha: .45));
     canvas.restore();
   }
 
@@ -1158,7 +1158,7 @@ class _AllDone extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: G.green.withValues(alpha: .7), width: 1.3)),
-        gradient: LinearGradient(colors: [G.deep(G.green, .35), const Color(0xFF0D1122)]),
+        gradient: LinearGradient(colors: [G.deep(G.green, .35), const Duo(0xFF0D1122, 0xFFFFFDF6)]),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1197,7 +1197,7 @@ class GoldNumeral extends StatelessWidget {
       // ओवल-प्रतिबंध: गोल सिक्के-जैसा नहीं, कटे कोने वाला खाना
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: size * .22, side: BorderSide(color: done ? C.easy : C.gold, width: 2)),
-        gradient: const RadialGradient(colors: [Color(0xFF3A2B0B), Color(0xFF17120A)]),
+        gradient: const RadialGradient(colors: [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF17120A, 0xFFF4EFE6)]),
         shadows: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .28), blurRadius: 10, spreadRadius: -3)],
       ),
       alignment: Alignment.center,

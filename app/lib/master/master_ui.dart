@@ -21,7 +21,7 @@ class MbSecHead extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 3, 16, 3),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 8, both: false),
-                gradient: LinearGradient(colors: [G.gold2, G.gold1]),
+                gradient: LinearGradient(colors: [G.goldB, G.goldA]),
               ),
               child: Text(text,
                   maxLines: 2,
@@ -51,10 +51,10 @@ class MbIndex extends StatelessWidget {
           shadows: [BoxShadow(color: Color.lerp(color, Colors.black, .55)!, offset: const Offset(0, 2))],
         ),
         child: icon != null
-            ? Icon(icon, size: 17, color: Colors.white)
+            ? Icon(icon, size: 17, color: G.onFill(color, Colors.white))
             : FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(label, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 14, color: Colors.white, height: 1)),
+                child: Text(label, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 14, color: G.onFill(color, Colors.white), height: 1)),
               ),
       );
 }
@@ -79,7 +79,7 @@ class MbStrip extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 50),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .55), width: 1.1)),
-        gradient: LinearGradient(colors: [G.deep(k, .42), const Color(0xFF111630)], stops: const [0, .6]),
+        gradient: LinearGradient(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFDF6)], stops: const [0, .6]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 9, bottom: 0, child: Container(width: 4, color: k)),
@@ -92,7 +92,7 @@ class MbStrip extends StatelessWidget {
                 Text(title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: titleSize, color: Colors.white, height: 1.2)),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: titleSize, color: G.hi, height: 1.2)),
                 if (stats.isNotEmpty) ...[
                   const SizedBox(height: 3),
                   Wrap(spacing: 4, runSpacing: 3, children: stats),
@@ -100,7 +100,7 @@ class MbStrip extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 4),
-            trailing ?? (onTap == null ? const SizedBox.shrink() : Icon(Icons.chevron_right_rounded, size: 22, color: Color.lerp(k, Colors.white, .3))),
+            trailing ?? (onTap == null ? const SizedBox.shrink() : Icon(Icons.chevron_right_rounded, size: 22, color: G.lift(k, .3))),
           ]),
         ),
       ]),
@@ -120,7 +120,7 @@ class MbStrip extends StatelessWidget {
 Widget mbStat(String text, {Color fg = G.muted, IconData? icon}) => OpTag(text, fg: fg, icon: icon, size: 11);
 
 /// 🔥 PYQ-आवृत्ति टैग (आग = नारंगी)
-Widget mbFire(String text) => OpTag(text, fg: const Color(0xFFFFB36B), bg: const Color(0x33FF7A1A), icon: Icons.local_fire_department_rounded, size: 11);
+Widget mbFire(String text) => OpTag(text, fg: const Duo(0xFFFFB36B, 0xFF954B04), bg: const Duo(0x33FF7A1A, 0x339A4304), icon: Icons.local_fire_department_rounded, size: 11);
 
 /// "पिछले वर्षों के पूरे पेपर हर पाली में" — लाल चमकती पट्टी (निदेशक: बहुत ज़रूरी)। स्क्रीन का एक ही लूप
 /// (ShimmerSweep; GfxScope.still में स्थिर)।
@@ -147,7 +147,7 @@ class MbPapersBand extends StatelessWidget {
               maxLines: 3, // 320 / English में नाम पूरा दिखे
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: MediaQuery.sizeOf(context).width < 350 ? 13 : 15, color: Colors.white, height: 1.15,
-                  shadows: const [Shadow(color: Color(0x88000000), offset: Offset(0, 1), blurRadius: 2)])),
+                  shadows: const [Shadow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
         const SizedBox(width: 6),
         Container(
@@ -194,7 +194,7 @@ class MbOffline extends StatelessWidget {
               child: const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 26),
             ),
             const SizedBox(height: 10),
-            Text(s.t('mbd_off_h'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: Colors.white, height: 1.2)),
+            Text(s.t('mbd_off_h'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: G.hi, height: 1.2)),
             const SizedBox(height: 4),
             Text(s.t('mbd_off_s'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, color: G.muted, height: 1.35)),
             if (onRetry != null) ...[

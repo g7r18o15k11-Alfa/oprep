@@ -279,7 +279,7 @@ void main() {
     await t.pumpWidget(app(st, const Scaffold(body: SafeArea(child: RoomTab()))));
     await t.pump(const Duration(milliseconds: 300));
     final goal = t.widget<Text>(_k('room_goal_text'));
-    expect(goal.style!.color!.withValues(alpha: 1), RoomStopwatch.sky);
+    expect(goal.style!.color!.withValues(alpha: 1), isSameColorAs(RoomStopwatch.sky));
     expect(_k('room_clock_aura'), findsNothing, reason: 'बंद घड़ी = शांत');
     await t.tap(_k('room_start'));
     await t.pump(const Duration(milliseconds: 300));

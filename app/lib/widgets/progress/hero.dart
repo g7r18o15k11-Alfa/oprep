@@ -160,7 +160,7 @@ class MusicToggle extends StatelessWidget {
               shape: SlantBorder(slant: 6, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .7))),
               color: on ? G.deep(PX.violet, .45) : Colors.black.withValues(alpha: .25),
             ),
-            child: Icon(on ? Icons.music_note_rounded : Icons.music_off_rounded, size: 18, color: on ? Colors.white : C.muted),
+            child: Icon(on ? Icons.music_note_rounded : Icons.music_off_rounded, size: 18, color: on ? C.hi : C.muted),
           ),
         ),
       );
@@ -227,7 +227,7 @@ class _Flame extends StatelessWidget {
             color: on ? null : Colors.black.withValues(alpha: .22),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 1), Text('$streak', style: numStyle(16, color: on ? Colors.white : C.muted))]),
+            Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 1), Text('$streak', style: numStyle(16, color: on ? C.hi : C.muted))]),
             FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 10, color: C.muted, height: 1.1))),
           ]),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
+import 'duo.dart';
 import 'shapes.dart';
 
 enum OpBtnKind { gold, dark, danger, accent }
@@ -56,18 +57,18 @@ class _OpBtnState extends State<OpBtn> {
         lip = G.goldLip;
       case OpBtnKind.danger:
         grad = const [G.danger1, G.danger2];
-        fg = Colors.white;
+        fg = const Color(0xFFFFFFFF);
         lip = G.dangerLip;
       case OpBtnKind.accent:
         final c = w.color ?? G.blue;
         grad = [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .25)!];
-        fg = Colors.white;
+        fg = const Color(0xFFFFFFFF);
         lip = Color.lerp(c, Colors.black, .55)!;
       case OpBtnKind.dark:
-        grad = const [Color(0xFF222A4D), G.s2];
-        fg = const Color(0xFFDFE5FF);
-        lip = const Color(0xFF0B0F22);
-        edge = w.color ?? const Color(0xFF3A4677);
+        grad = const [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2];
+        fg = const Duo(0xFFDFE5FF, 0xFF3A425E);
+        lip = const Duo(0xFF0B0F22, 0xFFFFFDF6);
+        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95);
     }
     final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
     final body = Container(
@@ -194,7 +195,7 @@ class OpChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color;
-    final fg = selected ? (c == null ? G.onGold : Colors.white) : G.text;
+    final fg = selected ? (c == null ? G.onGold : G.hi) : G.text;
     final chip = Container(
       width: expand ? double.infinity : null,
       constraints: BoxConstraints(minHeight: expand ? 40 : 34),
@@ -202,8 +203,8 @@ class OpChip extends StatelessWidget {
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : const BorderSide(color: G.line, width: 1.2)),
         gradient: selected
-            ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c == null ? const [G.gold1, G.gold2] : [Color.lerp(c, Colors.white, .1)!, c])
-            : const LinearGradient(colors: [Color(0xFF1B2242), G.s1]),
+            ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c == null ? const [G.goldA, G.goldB] : [Color.lerp(c, Colors.white, .1)!, c])
+            : const LinearGradient(colors: [Duo(0xFF1B2242, 0xFFF4EBD3), G.s1]),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         if (icon != null) ...[Icon(icon, size: fontSize + 2, color: fg), const SizedBox(width: 5)],

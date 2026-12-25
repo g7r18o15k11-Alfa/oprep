@@ -398,8 +398,11 @@ class DrillRun {
 
 /// आयोग वाली मार्किंग (निदेशक, 25 दिसं 2026): सही पर [right], ग़लत पर [wrong] कटे; छोड़ने पर 0। कुल माइनस में भी जा सकता है।
 class McqMarking {
-  const McqMarking(this.right, [this.wrong = 0]);
+  const McqMarking(this.right, [this.wrong = 0, this.note]);
   final double right, wrong;
+
+  /// नियम पक्का न हो तो छोटी पंक्ति (जैसे "आधिकारिक अधिसूचना से मिलाएँ")
+  final String? note;
 
   double gained(DrillRun r) => r.correct * right;
   double cut(DrillRun r) => r.wrongAnswered * wrong;

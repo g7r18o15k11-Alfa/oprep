@@ -49,6 +49,6 @@ class _Logo extends StatelessWidget {
         decoration: BoxDecoration(color: C.lime, borderRadius: BorderRadius.circular(26)),
         alignment: Alignment.center,
         child: const Text('OP',
-            style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 40, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], color: C.bg, decoration: TextDecoration.none)),
+            style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 40, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], color: C.onAccent, decoration: TextDecoration.none)),
       );
 }

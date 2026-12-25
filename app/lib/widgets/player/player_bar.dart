@@ -52,7 +52,7 @@ class PlayerBar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [const Color(0xFF1C2244), const Color(0xFF0E1226), Color.lerp(const Color(0xFF0E1226), tier.colorDark, .55)!],
+          colors: [const Duo(0xFF1C2244, 0xFFF4EBD3), const Duo(0xFF0E1226, 0xFFFFFDF6), Color.lerp(const Duo(0xFF0E1226, 0xFFFFFDF6), tier.colorDark, Duo.light ? .16 : .55)!],
         ),
         shadows: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
       ),

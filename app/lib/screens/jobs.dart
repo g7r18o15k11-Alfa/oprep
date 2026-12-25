@@ -131,7 +131,7 @@ class _JobTile extends StatelessWidget {
                             job.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25),
+                            style: const TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: C.hi, height: 1.25),
                           ),
                           if (job.org.isNotEmpty)
                             Text(
@@ -194,7 +194,7 @@ class _GameChip extends StatelessWidget {
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Color.lerp(color, Colors.white, .25), height: 1.25),
+      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: G.lift(color, .25), height: 1.25),
     ),
   );
 }
@@ -247,7 +247,7 @@ class VacancyDeadline extends StatelessWidget {
     } else {
       text = closed ? d : (left == 0 ? s.f('ga_vac_today', {'d': d}) : s.f('ga_vac_left', {'d': d, 'n': left!}));
     }
-    final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Color(0xFFFF7A7A));
+    final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Duo(0xFFFF7A7A, 0xFFBD0505));
     return Row(
       children: [
         Text('⏳ ', style: TextStyle(fontSize: 13, color: c)),

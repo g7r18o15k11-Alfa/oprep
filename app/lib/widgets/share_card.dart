@@ -71,7 +71,7 @@ class ShareCard extends StatelessWidget {
       height: sz.height,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF141B2A), Color(0xFF0B0E14), Color(0xFF07090D)]),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141B2A, 0xFFFFFDF6), Duo(0xFF0B0E14, 0xFFFFFDF6), Duo(0xFF07090D, 0xFFF3ECDA)]),
         ),
         child: Stack(children: [
           // अर्थ-रंग की रोशनी
@@ -110,7 +110,7 @@ class ShareCard extends StatelessWidget {
                     bottom: -6,
                     child: Container(
                       padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0E14), border: Border.all(color: c, width: 2)), // oval-ok: गोल अवतार (शेयर-चित्र)
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Duo(0xFF0B0E14, 0xFFFFFDF6), border: Border.all(color: c, width: 2)), // oval-ok: गोल अवतार (शेयर-चित्र)
                       child: Icon(ach.icon, color: c, size: 26),
                     ),
                   ),
@@ -120,8 +120,8 @@ class ShareCard extends StatelessWidget {
               Text(username.isEmpty ? 'OPrep' : '@$username', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, w: FontWeight.w800)),
               SizedBox(height: story ? 26 : 14),
               ShaderMask(
-                shaderCallback: (r) => const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]).createShader(r),
-                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: Colors.white, h: 1.15)),
+                shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]).createShader(r),
+                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: C.hi, h: 1.15)),
               ),
               const SizedBox(height: 8),
               Text(ach.line(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(15, c: C.text, h: 1.35)),

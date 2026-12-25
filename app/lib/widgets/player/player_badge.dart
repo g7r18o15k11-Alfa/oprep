@@ -112,7 +112,7 @@ class PlayerBadgeData {
 }
 
 /// रैंक के रंग: हल्का · मुख्य · गहरा (फ़्रेम, रैंक-पट्टी, चमक)
-List<Color> tierColors(LevelInfo t) => [Color.lerp(t.color, Colors.white, .55)!, t.color, t.colorDark];
+List<Color> tierColors(LevelInfo t) => [Color.lerp(t.bright, Colors.white, .55)!, t.bright, t.colorDark];
 
 /// साझा प्लेयर-बैज। [onTap] = पूरा बैज छूने पर (जैसे प्रोफ़ाइल)। [showCoins] false = सिक्के बैज में नहीं
 /// (PlayerBar सिक्के अपनी चमकती पट्टी में अलग दिखाती है)। [idFallback] = यूज़र नेम न हो तो ID की जगह (जैसे "यूज़र नेम बनाएँ")।
@@ -469,7 +469,7 @@ class _FitName extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         var f = size;
-        TextStyle style(double x) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: x, color: Colors.white, height: 1.15, letterSpacing: .2);
+        TextStyle style(double x) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: x, color: C.hi, height: 1.15, letterSpacing: .2);
         if (box.maxWidth.isFinite) {
           while (f > min) {
             final tp = TextPainter(
@@ -485,7 +485,7 @@ class _FitName extends StatelessWidget {
         if (glow) return GoldHeading(text, size: f, bracket: false, padding: EdgeInsets.zero);
         return ShaderMask(
           blendMode: BlendMode.srcIn,
-          shaderCallback: (r) => const LinearGradient(colors: [Colors.white, G.gold1, G.gold2], stops: [0, .55, 1]).createShader(r),
+          shaderCallback: (r) => const LinearGradient(colors: [G.hi, Duo(0xFFFFE27A, 0xFF6B4500), Duo(0xFFFFB300, 0xFF9A5C00)], stops: [0, .55, 1]).createShader(r),
           child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style(f)),
         );
       });

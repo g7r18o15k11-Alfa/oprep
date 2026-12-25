@@ -252,7 +252,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xFF121722),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
     builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(
@@ -305,8 +305,8 @@ class _SubjectRow extends StatelessWidget {
           title: title,
           tilt: false,
           height: 42,
-          lead: icon == null ? null : Icon(icon, size: 18, color: Colors.white),
-          trailing: trailing == null ? null : Text(trailing!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: Colors.white)),
+          lead: icon == null ? null : Icon(icon, size: 18, color: C.hi),
+          trailing: trailing == null ? null : Text(trailing!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: C.hi)),
           onTap: onTap,
         ),
       );

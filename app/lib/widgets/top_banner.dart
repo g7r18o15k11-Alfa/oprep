@@ -178,7 +178,7 @@ class _BannerCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
                 decoration: BoxDecoration(
-                  color: const Color(0xE6141A25),
+                  color: const Duo(0xE6141A25, 0xE6FFFDF6),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: b.color.withValues(alpha: .8), width: 1.4),
                   boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 4))],
@@ -310,8 +310,8 @@ class _CoinGainLayerState extends State<CoinGainLayer> with TickerProviderStateM
                 key: ValueKey('coin_gain_${g.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: ShapeDecoration(
-                  gradient: const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]),
-                  shape: const SlantBorder(slant: 7, side: BorderSide(color: Color(0xFFFFF3C4), width: 1.2)),
+                  gradient: const LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
+                  shape: const SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFF3C4, 0xFF725C03), width: 1.2)),
                   shadows: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 12, spreadRadius: -2)],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -340,7 +340,7 @@ void errorToast(BuildContext context, String msg, {String? detail}) {
         Text(msg),
         if (detail != null) ...[
           const SizedBox(height: 4),
-          Text(detail, key: const ValueKey('err_detail'), style: const TextStyle(fontSize: 11.5, color: Color(0xFFB8BFCC), fontFamily: 'monospace', height: 1.25)),
+          Text(detail, key: const ValueKey('err_detail'), style: const TextStyle(fontSize: 11.5, color: Duo(0xFFB8BFCC, 0xFF555E7A), fontFamily: 'monospace', height: 1.25)),
         ],
       ]),
     ));

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'common.dart' show AppScope;
 import 'gfx/game.dart' show ChamferShape;
@@ -123,19 +124,19 @@ class _Bubble extends StatelessWidget {
         liveRegion: true,
         child: DecoratedBox(
           decoration: const ShapeDecoration(
-            color: Color(0xF2111631),
-            shape: ChamferShape(cut: 9, side: BorderSide(color: Color(0xFFFFC233), width: 1.4)),
+            color: Duo(0xF2111631, 0xF2FFFDF6),
+            shape: ChamferShape(cut: 9, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803), width: 1.4)),
             shadows: [BoxShadow(color: Color(0x99000000), blurRadius: 14, offset: Offset(0, 4))],
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.lock_rounded, size: 17, color: Color(0xFFFFD45C)),
+              const Icon(Icons.lock_rounded, size: 17, color: Duo(0xFFFFD45C, 0xFF775903)),
               const SizedBox(width: 7),
               Flexible(
                 child: Text(AppScope.of(context).s.t('no_copy'),
                     style: const TextStyle(
-                        fontFamily: 'Mukta', fontFamilyFallback: ['OPrepSymbols'], fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFFFFF3D0), decoration: TextDecoration.none)),
+                        fontFamily: 'Mukta', fontFamilyFallback: ['OPrepSymbols'], fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w700, color: Duo(0xFFFFF3D0, 0xFF775A03), decoration: TextDecoration.none)),
               ),
             ]),
           ),

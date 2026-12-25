@@ -90,7 +90,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: DecoratedBox(
-                decoration: const ShapeDecoration(color: Color(0xFF0D1122), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
+                decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
                 child: Padding(
                   padding: const EdgeInsets.all(2),
                   child: TabBar(
@@ -103,7 +103,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
                     dividerColor: Colors.transparent,
                     splashFactory: NoSplash.splashFactory,
                     overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-                    labelColor: const Color(0xFF04131C),
+                    labelColor: const Duo(0xFF04131C, 0xFFFFFDF6),
                     unselectedLabelColor: C.muted,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                     labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5),
@@ -357,7 +357,7 @@ class CaHeader extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text('PRAHAR ${caIssueLabel(i.label, st.lang)}',
-                      maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: i.id == issue.id ? G.gold1 : Colors.white)),
+                      maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: i.id == issue.id ? G.gold1 : C.hi)),
                 ),
               ),
               if (n == 0) ...[const SizedBox(width: 6), Tag(st.s.t('dr_new'), color: C.ca, bg: C.ca.withValues(alpha: .16))],
@@ -398,7 +398,7 @@ class CaHeader extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 46),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 9, both: false),
-            gradient: LinearGradient(colors: [G.deep(C.ca, .45), const Color(0xFF121730)], stops: const [0, .7]),
+            gradient: LinearGradient(colors: [G.deep(C.ca, .45), const Duo(0xFF121730, 0xFFFFFDF6)], stops: const [0, .7]),
           ),
           child: Stack(children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: C.ca)),
@@ -412,7 +412,7 @@ class CaHeader extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text('PRAHAR $label', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.15)),
+                      child: Text('PRAHAR $label', maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.15)),
                     ),
                     const SizedBox(height: 1),
                     Row(children: [
@@ -513,7 +513,7 @@ class CaTagPicker extends StatelessWidget {
     if (tags.isEmpty) return const SizedBox.shrink();
     final cur = tags.any((t) => t.$1 == st.caTag) ? st.caTag : null;
     final practiceTagged = caPracticeTagged(bundle);
-    TextStyle item(bool on) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: on ? C.ca : Colors.white, height: 1.15);
+    TextStyle item(bool on) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: on ? C.ca : C.hi, height: 1.15);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -621,7 +621,7 @@ class CaCardView extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
                   decoration: ShapeDecoration(
                     shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2.withValues(alpha: .35))),
-                    color: const Color(0xFF15130C),
+                    color: const Duo(0xFF15130C, 0xFFF2F0E8),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,7 +787,7 @@ class _McqTab extends StatelessWidget {
           key: const ValueKey('ca_mcq_info'),
           decoration: ShapeDecoration(
             shape: const ChamferShape(cut: 10, side: BorderSide(color: G.line)),
-            gradient: LinearGradient(colors: [G.deep(G.mcq, .40), const Color(0xFF0D1122)]),
+            gradient: LinearGradient(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFDF6)]),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -802,7 +802,7 @@ class _McqTab extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.f('ca_mcq_t', {'n': n}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Colors.white, height: 1.2)),
+                  Text(s.f('ca_mcq_t', {'n': n}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.2)),
                   const SizedBox(height: 2),
                   Text(s.t('ca_mcq_s'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.3)),
                 ]),

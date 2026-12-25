@@ -134,7 +134,7 @@ class FriendsScreenState extends State<FriendsScreen> {
               ? null
               : Row(mainAxisSize: MainAxisSize.min, children: [
                   if (ok.any(live)) ...[const PulseDot(color: G.green, size: 8), const SizedBox(width: 6)],
-                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF7CF5B0))),
+                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF086D34))),
                 ]),
           bottom: GameBtn(key: const ValueKey('fr_add_btn'), label: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, height: 42, loop: true, onTap: _add),
           children: [
@@ -144,9 +144,9 @@ class FriendsScreenState extends State<FriendsScreen> {
               const SizedBox(height: 160, child: Loading())
             else if (l.isEmpty) ...[
               const SizedBox(height: 18),
-              Center(child: HexAvatar(size: 64, ring: pal.accent2, child: Container(width: 60, height: 60, color: G.deep(pal.accent2, .4), child: Icon(Icons.group_add_rounded, size: 34, color: Color.lerp(pal.accent2, Colors.white, .5))))),
+              Center(child: HexAvatar(size: 64, ring: pal.accent2, child: Container(width: 60, height: 60, color: G.deep(pal.accent2, .4), child: Icon(Icons.group_add_rounded, size: 34, color: G.lift(pal.accent2, .5))))),
               const SizedBox(height: 8),
-              Text(s.t('cx_fr_none_t'), key: const ValueKey('fr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Colors.white)),
+              Text(s.t('cx_fr_none_t'), key: const ValueKey('fr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: C.hi)),
               const SizedBox(height: 6),
               CommHint(s.t('cx_fr_none_h'), icon: Icons.south_rounded, color: G.gold2),
             ] else ...[
@@ -200,7 +200,7 @@ class FriendTile extends StatelessWidget {
       child: ok ? FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: pc)) : LetterFace(f.username, color: pc),
     );
     final sub = f.challenge && !ok ? s.t(f.status == 'in' ? 'cx_with_ch_in' : 'cx_with_ch_out') : line;
-    final subColor = f.challenge && !ok ? const Color(0xFFFF8FB0) : (isLive ? const Color(0xFF7CF5B0) : (dot == C.medium ? const Color(0xFFFFD27A) : const Color(0xFFA9B2D6)));
+    final subColor = f.challenge && !ok ? const Duo(0xFFFF8FB0, 0xFFBD053B) : (isLive ? const Duo(0xFF7CF5B0, 0xFF086D34) : (dot == C.medium ? const Duo(0xFFFFD27A, 0xFF815703) : const Duo(0xFFA9B2D6, 0xFF555E7A)));
     final List<Widget> actions = ok
         ? [
             CommChipBtn(key: ValueKey('fr_together_${f.uid}'), label: s.t('tg_btn_short'), color: G.green, icon: Icons.menu_book_rounded, onTap: () => startTogetherFlow(context, f)),
@@ -231,7 +231,7 @@ class FriendTile extends StatelessWidget {
                     }),
               ];
     final text = Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('@${f.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
+      Text('@${f.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
       const SizedBox(height: 1),
       Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: subColor, height: 1.15)),
     ]);
@@ -246,7 +246,7 @@ class FriendTile extends StatelessWidget {
           height: 58,
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 10, both: false),
-            gradient: LinearGradient(colors: [G.deep(edge, isLive ? .50 : .38), const Color(0xE6101428)], stops: const [0, .62]),
+            gradient: LinearGradient(colors: [G.deep(edge, isLive ? .50 : .38), const Duo(0xE6101428, 0xE6FFFDF6)], stops: const [0, .62]),
           ),
           child: Stack(fit: StackFit.passthrough, children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: edge)),
@@ -383,7 +383,7 @@ class TogetherInviteBanner extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.f('tg_inv_title', {'u': i.name}), maxLines: 2, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.2)),
+                    Text(s.f('tg_inv_title', {'u': i.name}), maxLines: 2, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.2)),
                     Text(s.f('tg_inv_body', {'t': i.topic}), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: G.muted, height: 1.25)),
                   ]),
                 ),

@@ -523,7 +523,7 @@ class StudyGamesStrip extends StatelessWidget {
     final st = AppScope.of(context);
     final s = ArcadeStrings(st.lang);
     return Container(
-      color: const Color(0xFF0E131C),
+      color: const Duo(0xFF0E131C, 0xFFFFFDF6),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'duo.dart';
+
 /// ड्रॉप-डाउन / खुलने वाली पंक्ति का तीर: लूप में हल्का उछलता और चमकता है,
 /// ताकि बच्चे का ध्यान जाए कि "यहाँ छूना है"। पूरे ऐप में हर ड्रॉप-डाउन तीर यही हो।
 ///
@@ -58,7 +60,7 @@ class _DropArrowState extends State<DropArrow> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final still = !widget.animate || MediaQuery.maybeOf(context)?.disableAnimations == true;
     final icon = widget.icon ?? (widget.open ? Icons.expand_less_rounded : Icons.expand_more_rounded);
-    final color = widget.color ?? IconTheme.of(context).color ?? const Color(0xFFFFFFFF);
+    final color = widget.color ?? IconTheme.of(context).color ?? const Duo(0xFFFFFFFF, 0xFF14192E);
     final dir = widget.open ? -1.0 : 1.0;
     // चित्र एक बार बनता है; हर फ़्रेम केवल उसकी जगह बदलती है (पहले चमक का blur और अक्षर हर फ़्रेम दोबारा बनते थे: स्क्रोल अटकता था)
     final arrow = Icon(icon, size: widget.size, color: color, shadows: [Shadow(color: color.withValues(alpha: .45), blurRadius: 6)]);

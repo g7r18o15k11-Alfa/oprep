@@ -123,7 +123,7 @@ class AajExamBar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
             decoration: const ShapeDecoration(
               shape: shape,
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF26346B), Color(0xFF141C3D)]),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFCDBF95), Duo(0xFF141C3D, 0xFFF4EBD3)]),
             ),
             child: Row(
               children: [
@@ -295,7 +295,7 @@ Future<void> pickExam(BuildContext context) async {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF121722),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
     builder: (c) => ExamSwitchSheet(
       onDone: (msg) {
         Navigator.pop(c);
@@ -427,7 +427,7 @@ class LangPill extends StatelessWidget {
                 alignment: Alignment.center,
                 // ओवल-प्रतिबंध: गोल नहीं, कटे कोने वाला खाना
                 decoration: const ShapeDecoration(
-                  color: Color(0xFF151C2A),
+                  color: Duo(0xFF151C2A, 0xFFFFFDF6),
                   shape: ChamferShape(cut: 8, side: BorderSide(color: C.line)),
                 ),
                 child: Text(
@@ -478,7 +478,7 @@ class LangDropChip extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             label,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi),
           ),
         ],
       )),
@@ -646,7 +646,7 @@ class StudyBar extends StatelessWidget {
   final int hours;
   final double height;
 
-  static const colors = [Color(0xFFEFFAD0), Color(0xFFC9F24D), Color(0xFF8FD14F), Color(0xFF4CAF50), Color(0xFF2E7D32)];
+  static const colors = [Duo(0xFFEFFAD0, 0xFF4E650B), Duo(0xFFC9F24D, 0xFF4D6407), Duo(0xFF8FD14F, 0xFF42691B), Duo(0xFF4CAF50, 0xFF2E6B31), Color(0xFF2E7D32)];
   static const stops = [0.0, 0.25, 0.5, 0.75, 1.0];
 
   /// पट्टी पर किसी जगह का रंग (प्रतिशत के अंक भी इसी रंग में)।

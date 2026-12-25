@@ -142,10 +142,10 @@ class _VacancyCardState extends State<VacancyCard> {
                   fontFamily: 'Mukta',
                   fontWeight: FontWeight.w900,
                   fontSize: 17,
-                  color: Colors.white,
+                  color: C.hi,
                   height: 1.15,
                   letterSpacing: .6,
-                  shadows: [Shadow(color: Color(0x88000000), offset: Offset(0, 1.5), blurRadius: 2)],
+                  shadows: [Shadow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1.5), blurRadius: 2)],
                 ),
               ),
             ),
@@ -171,7 +171,7 @@ class _VacancyCardState extends State<VacancyCard> {
     Widget card = GameCard(
       pad: EdgeInsets.zero,
       cut: 12,
-      fill: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF161B36), Color(0xFF0B0F20)]),
+      fill: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF161B36, 0xFFF4EBD3), Duo(0xFF0B0F20, 0xFFFFFDF6)]),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -303,15 +303,15 @@ class _NavBtn extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
                   shape: SlantBorder(slant: 8, side: BorderSide(color: color, width: 1.3)),
-                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF222A4D), G.s2]),
-                  shadows: const [BoxShadow(color: Color(0xFF0B0F22), offset: Offset(0, 3))],
+                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2]),
+                  shadows: const [BoxShadow(color: Duo(0xFF0B0F22, 0xFFFFFDF6), offset: Offset(0, 3))],
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
                     maxLines: 1,
-                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Color(0xFFDFE5FF), height: 1.1),
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFFDFE5FF, 0xFF3A425E), height: 1.1),
                   ),
                 ),
               ),
@@ -334,7 +334,7 @@ class _VacancyBody extends StatelessWidget {
     final s = st.s;
     final left = job.daysLeft(st.now);
     BoxDecoration box() => BoxDecoration(
-      color: const Color(0xFF0E1330),
+      color: const Duo(0xFF0E1330, 0xFFFFFDF6),
       border: Border.all(color: G.line),
       borderRadius: BorderRadius.circular(6),
     );
@@ -356,7 +356,7 @@ class _VacancyBody extends StatelessWidget {
         ],
       ),
     );
-    const val = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13.5, color: Colors.white, height: 1.3);
+    const val = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13.5, color: C.hi, height: 1.3);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -372,7 +372,7 @@ class _VacancyBody extends StatelessWidget {
                 key: const ValueKey('vac_title'),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16.5, color: Colors.white, height: 1.25),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16.5, color: C.hi, height: 1.25),
               ),
               if (job.org.isNotEmpty)
                 Text(

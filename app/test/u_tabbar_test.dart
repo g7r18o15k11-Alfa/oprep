@@ -219,10 +219,10 @@ void main() {
       expect(t.takeException(), isNull);
       // SegToggle: चुना सुनहरी ढाल
       final segBoxes = t.widgetList<AnimatedContainer>(find.descendant(of: _k('seg'), matching: find.byType(AnimatedContainer))).toList();
-      expect((segBoxes[0].decoration! as ShapeDecoration).gradient?.colors, contains(G.gold1));
+      expect((segBoxes[0].decoration! as ShapeDecoration).gradient?.colors, contains(isSameColorAs(G.gold1)));
       expect((segBoxes[1].decoration! as ShapeDecoration).gradient, isNull);
       // MCQ भाषा: चुना सुनहरा (पहले नीला)
-      final mcq = t.widgetList<Container>(find.descendant(of: _k('mcq_lang'), matching: find.byType(Container))).where((c) => c.decoration is ShapeDecoration && (c.decoration! as ShapeDecoration).color == G.gold2);
+      final mcq = t.widgetList<Container>(find.descendant(of: _k('mcq_lang'), matching: find.byType(Container))).where((c) => c.decoration is ShapeDecoration && (c.decoration! as ShapeDecoration).color?.toARGB32() == G.gold2.toARGB32());
       expect(mcq, hasLength(1));
       // नोट्स-स्रोत: NCERT चुना = सुनहरी ढाल (पहले हरी)
       final ncert = t.widget<AnimatedContainer>(find.descendant(of: _k('note_src_ncert'), matching: find.byType(AnimatedContainer)));

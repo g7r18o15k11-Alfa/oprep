@@ -121,7 +121,7 @@ class GamePractice {
         mistakesMode: spec.kind == 'mistakes',
         scope: mcqScopeButtons(st, spec),
         resumeKey: resumeKey,
-        marking: McqMarking(spec.perCorrect, spec.perWrong),
+        marking: McqMarking(spec.perCorrect, spec.perWrong, markingUnsure(spec.exam, spec.kind) ? st.s.t('mk_unsure') : null),
         resumeStore: resumeKey == null ? null : PracticeResumeStore(McqResumeBank.of(st), originals),
       );
 
@@ -159,6 +159,11 @@ class GamePractice {
 /// `rules.written`, practice.json; test/mcq_marks_test.dart दोनों से मिलाता है)। छोड़ने पर कहीं कटौती नहीं।
 /// मास्टर बैंक/NCERT और करंट अफ़ेयर्स किसी एक परीक्षा के नहीं → सही 1, कटौती 0।
 const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0)};
+
+/// अग्निवीर: कटौती 0 (निदेशक, 25 दिसं; सेना की ई-बुक पैरा 27.3), पर 2027 की अधिसूचना में ज़िक्र नहीं, इसलिए साथ में "आधिकारिक अधिसूचना से मिलाएँ"।
+/// पक्का नियम मिलते ही: tools/content_pack/agniveer_practice.py का NEG, ऊपर का मान, और यहाँ से नाम हटाएँ।
+const kUnsureMarking = {'agniveer'};
+bool markingUnsure(String exam, String kind) => kUnsureMarking.contains(exam) && !kind.startsWith('master') && kind != 'ca_quiz';
 (double, double) mcqMarking(String exam, String kind) =>
     kind.startsWith('master') || kind == 'ca_quiz' ? (1, 0) : (kCommissionMarking[exam] ?? (1, 0));
 
@@ -257,7 +262,7 @@ class _LiveOffer extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: Material(
           key: const ValueKey('ch_after_game'),
-          color: const Color(0xF2151A23),
+          color: const Duo(0xF2151A23, 0xF2FFFDF6),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.gold, width: 1.5)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),

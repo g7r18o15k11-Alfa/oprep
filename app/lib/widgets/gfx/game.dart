@@ -32,7 +32,7 @@ class GameCard extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: cut, side: BorderSide(color: border, width: 1.5)),
-        gradient: fill ?? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF151A33), Color(0xFF0D1122)]),
+        gradient: fill ?? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF4EBD3), Duo(0xFF0D1122, 0xFFFFFDF6)]),
         shadows: [BoxShadow(color: border.withValues(alpha: .18), blurRadius: 12)],
       ),
       child: Padding(padding: pad, child: child),
@@ -122,10 +122,10 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
         fg = Colors.white;
         lip = Color.lerp(c, Colors.black, .55)!;
       case GameBtnKind.dark:
-        grad = const [Color(0xFF222A4D), G.s2];
-        fg = const Color(0xFFDFE5FF);
-        lip = const Color(0xFF0B0F22);
-        edge = w.color ?? const Color(0xFF3A4677);
+        grad = const [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2];
+        fg = const Duo(0xFFDFE5FF, 0xFF3A425E);
+        lip = const Duo(0xFF0B0F22, 0xFFCDBF95);
+        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95);
       case GameBtnKind.light:
         grad = const [Colors.white, Color(0xFFF4EBD3)];
         fg = const Color(0xFF14192E);
@@ -150,7 +150,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
           Flexible(
             child: GoLabel(w.label,
                 style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: w.fontSize, color: fg, height: 1.1,
-                    shadows: w.kind == GameBtnKind.gold || w.kind == GameBtnKind.light ? null : const [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 2)])),
+                    shadows: w.kind == GameBtnKind.gold || w.kind == GameBtnKind.light ? null : const [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
           ),
           if (w.trailing != null) ...[const SizedBox(width: 6), w.trailing!],
         ],
@@ -240,9 +240,9 @@ class GameStrip extends StatelessWidget {
       if (lead != null) ...[lead!, const SizedBox(width: 8)],
       Expanded(
         child: Column(mainAxisSize: titleLines > 1 ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1)),
+          Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.hi, height: 1.1)),
           if (sub != null)
-            Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: Color.lerp(k, Colors.white, .25), height: 1.15)),
+            Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: G.lift(k, .25), height: 1.15)),
         ]),
       ),
       if (trailing != null) ...[const SizedBox(width: 6), trailing!],
@@ -253,7 +253,7 @@ class GameStrip extends StatelessWidget {
       constraints: multi ? BoxConstraints(minHeight: height) : null,
       decoration: ShapeDecoration(
         shape: const SlantBorder(slant: 10, both: false),
-        gradient: LinearGradient(colors: [G.deep(k, .55), const Color(0xFF121730)], stops: const [0, .55]),
+        gradient: LinearGradient(colors: [G.deep(k, .55), const Duo(0xFF121730, 0xFFFFFDF6)], stops: const [0, .55]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: k)),
@@ -272,7 +272,7 @@ class GameStrip extends StatelessWidget {
             child: ClipRect(
               child: Container(
                 height: 3,
-                color: Colors.white.withValues(alpha: .10),
+                color: G.hi.withValues(alpha: .10),
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
                   widthFactor: progress!.clamp(0, 1).toDouble(),
@@ -313,8 +313,8 @@ class StripGo extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: color),
         child: done
-            ? const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06101F))
-            : GoLabel(label ?? '', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11.5, color: Color(0xFF06101F), height: 1.2)),
+            ? const Icon(Icons.check_rounded, size: 15, color: Duo(0xFF06101F, 0xFFFFFFFF))
+            : GoLabel(label ?? '', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11.5, color: Duo(0xFF06101F, 0xFFFFFFFF), height: 1.2)),
       );
 }
 
@@ -391,7 +391,7 @@ class GoldCoin extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle, // oval-ok: सिक्का
-          gradient: const RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFFFFF6C2), G.gold2, Color(0xFFA35A00)], stops: [0, .45, 1]),
+          gradient: const RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFFFFF6C2), G.goldB, Color(0xFFA35A00)], stops: [0, .45, 1]),
           boxShadow: [BoxShadow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
         ),
         alignment: Alignment.center,
@@ -413,7 +413,7 @@ class CoinShine extends StatelessWidget {
     Widget chip = Container(
       height: h,
       padding: const EdgeInsets.fromLTRB(5, 0, 11, 0),
-      decoration: ShapeDecoration(shape: shape, gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A2A00), Color(0xFF1D1500)])),
+      decoration: ShapeDecoration(shape: shape, gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6), Duo(0xFF1D1500, 0xFFFBF0D2)])),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         GoldCoin(size: h - 9),
         const SizedBox(width: 5),
@@ -435,7 +435,7 @@ class CoinShine extends StatelessWidget {
 
 /// छोटा तिरछा सुनहरा टैग (ID, लेवल, "इस हफ़्ते")
 class GoldTag extends StatelessWidget {
-  const GoldTag(this.text, {super.key, this.size = 11, this.colors = const [G.gold1, G.gold2]});
+  const GoldTag(this.text, {super.key, this.size = 11, this.colors = const [G.goldA, G.goldB]});
   final String text;
   final double size;
   final List<Color> colors;
@@ -443,7 +443,7 @@ class GoldTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
         decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), gradient: LinearGradient(colors: colors)),
-        child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w700, fontSize: size, color: G.onGold, height: 1.25)),
+        child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w700, fontSize: size, color: colors.first.computeLuminance() + colors.last.computeLuminance() > .5 ? G.onGold : Colors.white, height: 1.25)),
       );
 }
 
@@ -457,7 +457,7 @@ class GoldDivider extends StatelessWidget {
         child: Container(
           height: 2,
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [G.gold2.withValues(alpha: 0), G.gold2, G.gold1, G.gold2, G.gold2.withValues(alpha: 0)]),
+            gradient: LinearGradient(colors: [G.gold2.withValues(alpha: 0), G.goldB, G.goldA, G.goldB, G.gold2.withValues(alpha: 0)]),
             boxShadow: [BoxShadow(color: G.gold2.withValues(alpha: .6), blurRadius: 6)],
           ),
         ),
@@ -524,9 +524,9 @@ class GameTitle extends StatelessWidget {
   final String? icon;
   @override
   Widget build(BuildContext context) => ShaderMask(
-        shaderCallback: (r) => const LinearGradient(colors: [Colors.white, G.gold1]).createShader(r),
+        shaderCallback: (r) => const LinearGradient(colors: [G.hi, G.gold1]).createShader(r),
         child: Text(icon == null ? text : '$icon $text',
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: Colors.white, height: 1.15, letterSpacing: .3)),
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi, height: 1.15, letterSpacing: .3)),
       );
 }
 
@@ -541,7 +541,7 @@ class StepHead extends StatelessWidget {
         child: Row(children: [
           GoldTag(step, size: 10.5),
           const SizedBox(width: 7),
-          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)))),
+          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.hi, height: 1.1)))),
           if (hint != null && MediaQuery.sizeOf(context).width >= 350) ...[
             const SizedBox(width: 6),
             Flexible(child: Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.1))),

@@ -104,7 +104,7 @@ class EligCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: const ChamferShape(cut: 9),
-          color: Color.alphaBlend(edge.withValues(alpha: .07), const Color(0xFF111628)),
+          color: Color.alphaBlend(edge.withValues(alpha: .07), const Duo(0xFF111628, 0xFFFFFDF6)),
         ),
         child: Stack(children: [
           Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 3, color: edge)),

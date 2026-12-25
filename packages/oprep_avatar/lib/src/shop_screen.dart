@@ -115,7 +115,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(c),
-              style: FilledButton.styleFrom(backgroundColor: G.gold2, foregroundColor: G.onGold, minimumSize: const Size(96, 48), shape: const SlantBorder(slant: 8)),
+              style: FilledButton.styleFrom(backgroundColor: G.goldB, foregroundColor: G.onGold, minimumSize: const Size(96, 48), shape: const SlantBorder(slant: 8)),
               child: Text(s.t('nc_ok'), style: AvatarText.t(16, weight: FontWeight.w800, color: G.onGold)),
             ),
           ],
@@ -143,7 +143,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             FilledButton(
               onPressed: () => Navigator.pop(c, true),
               style: FilledButton.styleFrom(
-                backgroundColor: G.gold2,
+                backgroundColor: G.goldB,
                 foregroundColor: G.onGold,
                 minimumSize: const Size(64, 48),
                 shape: const SlantBorder(slant: 8),
@@ -272,7 +272,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          _ProgressBar(fraction: prog.fraction, from: info.color, to: prog.nextInfo?.color ?? AvatarColors.gold),
+          _ProgressBar(fraction: prog.fraction, from: info.bright, to: prog.nextInfo?.bright ?? AvatarColors.gold),
         ],
       ),
     );
@@ -420,7 +420,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     return [
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Color(0xFF4A3B12))), color: const Color(0xFF211B0A)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF8F2E2))), color: const Duo(0xFF211B0A, 0xFFF7F2E4)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

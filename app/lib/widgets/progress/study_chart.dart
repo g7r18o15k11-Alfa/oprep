@@ -137,13 +137,13 @@ class StudyBarsPainter extends CustomPainter {
 
     // आधार-रेखाएँ
     final grid = Paint()
-      ..color = Colors.white.withValues(alpha: .06)
+      ..color = C.hi.withValues(alpha: .06)
       ..strokeWidth = 1;
     for (var k = 1; k <= 3; k++) {
       final gy = top + h * k / 4;
       canvas.drawLine(Offset(left, gy), Offset(s.width, gy), grid);
     }
-    canvas.drawLine(Offset(left, top + h), Offset(s.width, top + h), Paint()..color = Colors.white.withValues(alpha: .16));
+    canvas.drawLine(Offset(left, top + h), Offset(s.width, top + h), Paint()..color = C.hi.withValues(alpha: .16));
 
     // लक्ष्य की रेखा (टूटी, सुनहरी)
     final gy = y(goalSec);
@@ -158,7 +158,7 @@ class StudyBarsPainter extends CustomPainter {
       final gl = _tp(goalLabel, 10.5, PX.gold);
       // बाईं ओर — दाईं ओर आज का स्तंभ और उसका मान-बुलबुला रहता है
       final glr = RRect.fromRectAndRadius(Rect.fromLTWH(left + 2, gy - gl.height - 6, gl.width + 8, gl.height + 4), const Radius.circular(6));
-      canvas.drawRRect(glr, Paint()..color = const Color(0xE60B0E14));
+      canvas.drawRRect(glr, Paint()..color = const Duo(0xE60B0E14, 0xE6FFFDF6));
       gl.paint(canvas, Offset(glr.left + 4, glr.top + 2));
     }
 
@@ -170,7 +170,7 @@ class StudyBarsPainter extends CustomPainter {
       final reached = seconds[i] >= goalSec;
       // ख़ाली खाँचा (स्तंभ कहाँ उठेगा)
       final slot = RRect.fromRectAndCorners(Rect.fromLTRB(cx - barW / 2, top, cx + barW / 2, top + h), topLeft: const Radius.circular(8), topRight: const Radius.circular(8));
-      canvas.drawRRect(slot, Paint()..color = Colors.white.withValues(alpha: isHi ? .05 : .025));
+      canvas.drawRRect(slot, Paint()..color = C.hi.withValues(alpha: isHi ? .05 : .025));
       // दौर 2 (निदेशक): ख़ाली (या अधूरे) स्तंभ की पूरी आउटलाइन — कहाँ तक भरना है साफ़ दिखे
       canvas.drawRRect(
           slot.deflate(.6),
@@ -191,11 +191,11 @@ class StudyBarsPainter extends CustomPainter {
         // बीच की चमकती पट्टी (काँच)
         canvas.drawRRect(
             RRect.fromRectAndCorners(Rect.fromLTWH(rect.left + barW * .18, rect.top + 3, barW * .16, math.max(0, rect.height - 6)), topLeft: const Radius.circular(3), topRight: const Radius.circular(3)),
-            Paint()..color = Colors.white.withValues(alpha: .18));
+            Paint()..color = C.hi.withValues(alpha: .18));
         // ऊपर की चमकती टोपी
         canvas.drawRRect(
             RRect.fromRectAndCorners(Rect.fromLTWH(rect.left, rect.top, barW, math.min(4, rect.height)), topLeft: const Radius.circular(8), topRight: const Radius.circular(8)),
-            Paint()..color = Colors.white.withValues(alpha: isHi ? .75 : .45));
+            Paint()..color = C.hi.withValues(alpha: isHi ? .75 : .45));
         if (reached && t >= 1) {
           // लक्ष्य पूरा — छोटा तारा
           drawStar(canvas, Offset(cx, rect.top - 8), 6, PX.gold);
@@ -215,7 +215,7 @@ class StudyBarsPainter extends CustomPainter {
       final cx = left + colW * (sel + .5);
       final v = seconds[sel] * barT(sel);
       final by = seconds[sel] == 0 ? top + h - 3 : math.min(y(v), top + h - 3);
-      final tp = _tp(selText!, 12.5, C.bg, w: FontWeight.w800);
+      final tp = _tp(selText!, 12.5, C.onAccent, w: FontWeight.w800);
       final bw = tp.width + 14, bh = tp.height + 8;
       final bx = (cx - bw / 2).clamp(0.0, s.width - bw);
       final byy = math.max(0.0, by - bh - (seconds[sel] >= goalSec ? 16 : 8));
@@ -228,7 +228,7 @@ class StudyBarsPainter extends CustomPainter {
         ..lineTo(cx, byy + bh + 5)
         ..close();
       canvas.drawPath(tri, Paint()..color = col.withValues(alpha: a));
-      canvas.saveLayer(null, Paint()..color = Colors.white.withValues(alpha: a));
+      canvas.saveLayer(null, Paint()..color = C.hi.withValues(alpha: a));
       tp.paint(canvas, Offset(bx + 7, byy + 4));
       canvas.restore();
     }
@@ -256,7 +256,7 @@ class GhostBarsPainter extends CustomPainter {
       final cx = colW * (i + .5);
       final bh = h * heights[i % heights.length];
       final r = RRect.fromRectAndCorners(Rect.fromLTRB(cx - barW / 2, top + h - bh, cx + barW / 2, top + h), topLeft: const Radius.circular(8), topRight: const Radius.circular(8));
-      canvas.drawRRect(r, Paint()..color = Colors.white.withValues(alpha: .045));
+      canvas.drawRRect(r, Paint()..color = C.hi.withValues(alpha: .045));
       canvas.drawRRect(
           r,
           Paint()
@@ -269,7 +269,7 @@ class GhostBarsPainter extends CustomPainter {
         ..layout();
       tp.paint(canvas, Offset(cx - tp.width / 2, top + h + 6));
     }
-    canvas.drawLine(Offset(0, top + h), Offset(s.width, top + h), Paint()..color = Colors.white.withValues(alpha: .12));
+    canvas.drawLine(Offset(0, top + h), Offset(s.width, top + h), Paint()..color = C.hi.withValues(alpha: .12));
   }
 
   @override

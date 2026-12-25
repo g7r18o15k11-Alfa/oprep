@@ -342,8 +342,8 @@ class _MathGridScreenState extends State<MathGridScreen> {
                                 : sel
                                 ? _gColor.withValues(alpha: 0.28)
                                 : (i ~/ n == _sel ~/ n || i % n == _sel % n)
-                                ? const Color(0xFF18202B)
-                                : (same ? const Color(0xFF16302C) : AC.card),
+                                ? const Duo(0xFF18202B, 0xFFF4EBD3)
+                                : (same ? const Duo(0xFF16302C, 0xFFE7F4F2) : AC.card),
                             child: Stack(
                               children: [
                                 if (_p.isLabelCell(i))

@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 /// प्रगति के साथ रंग बदलने वाली पट्टी (निदेशक, 19 दिसं):
 /// लाल → नारंगी → पीला → हरा → आसमानी नीला (पूरा)।
 /// रंग धीरे-धीरे "गर्म से ठंडा" होता है, ताकि बच्चे को आगे बढ़ना दिखे।
 abstract final class ProgressHue {
   static const red = Color(0xFFE53935);
-  static const orange = Color(0xFFFB8C00);
-  static const yellow = Color(0xFFFDD835);
+  static const orange = Duo(0xFFFB8C00, 0xFF8B4F04);
+  static const yellow = Duo(0xFFFDD835, 0xFF6D5A03);
   static const green = Color(0xFF43A047);
-  static const sky = Color(0xFF29B6F6);
+  static const sky = Duo(0xFF29B6F6, 0xFF06638E);
 
   static const _stops = <double>[0, .25, .5, .75, 1];
   static const _colors = <Color>[red, orange, yellow, green, sky];

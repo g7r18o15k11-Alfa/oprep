@@ -33,8 +33,8 @@ class PX {
   static const gold = C.gold;
   static const goldLight = C.goldLight;
   static const goldDeep = C.goldDeep;
-  static const glass1 = Color(0xFF1A2130);
-  static const glass2 = Color(0xFF111620);
+  static const glass1 = Duo(0xFF1A2130, 0xFFF4EBD3);
+  static const glass2 = Duo(0xFF111620, 0xFFFFFDF6);
 
   /// इस टैब की aurora (बैंगनी, गुलाबी, नीला)
   static const progressHues = [violet, pink, blue];
@@ -360,7 +360,7 @@ class HudBarPainter extends CustomPainter {
         ..lineTo(x + w - 3, s.height)
         ..lineTo(x, s.height)
         ..close();
-      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: .08));
+      canvas.drawPath(path, Paint()..color = C.hi.withValues(alpha: .08));
       final f = (filled - i).clamp(0.0, 1.0);
       if (f > 0) {
         final col = Color.lerp(c1, c2, i / math.max(1, n - 1))!;
@@ -379,7 +379,7 @@ class HudBarPainter extends CustomPainter {
           s.height * 1.6,
           Paint()
             ..shader = ui.Gradient.radial(c, s.height * 1.6,
-                [Colors.white.withValues(alpha: .85 * edgeGlow), c2.withValues(alpha: .45 * edgeGlow), c2.withValues(alpha: 0)], [0, .35, 1]));
+                [C.hi.withValues(alpha: .85 * edgeGlow), c2.withValues(alpha: .45 * edgeGlow), c2.withValues(alpha: 0)], [0, .35, 1]));
     }
   }
 

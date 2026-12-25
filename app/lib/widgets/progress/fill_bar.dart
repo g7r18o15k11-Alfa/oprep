@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import '../fx/fx.dart';
 import '../fx/reveal.dart';
@@ -109,13 +110,13 @@ class FillBarPainter extends CustomPainter {
     final top = (s.height - barH) / 2;
     final r = Radius.circular(barH / 2);
     final track = RRect.fromLTRBR(0, top, s.width, top + barH, r);
-    canvas.drawRRect(track, Paint()..color = Colors.white.withValues(alpha: .07));
+    canvas.drawRRect(track, Paint()..color = G.hi.withValues(alpha: .07));
     canvas.drawRRect(
         track,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = Colors.white.withValues(alpha: .06));
+          ..color = G.hi.withValues(alpha: .06));
     final w = s.width * value;
     if (w > .5) {
       final fill = RRect.fromLTRBR(0, top, math.max(w, barH), top + barH, r);
@@ -130,10 +131,10 @@ class FillBarPainter extends CustomPainter {
           Rect.fromLTWH(0, top, w, barH * .45),
           Paint()
             ..shader = ui.Gradient.linear(
-                Offset(0, top), Offset(0, top + barH * .45), [Colors.white.withValues(alpha: .38), Colors.white.withValues(alpha: 0)]));
+                Offset(0, top), Offset(0, top + barH * .45), [G.hi.withValues(alpha: .38), G.hi.withValues(alpha: 0)]));
       // HUD खाँचे
       if (segments > 0) {
-        final gap = Paint()..color = const Color(0xFF0B0E14).withValues(alpha: .55);
+        final gap = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6).withValues(alpha: .55);
         for (var i = 1; i < segments; i++) {
           final x = s.width * i / segments;
           if (x > w) break;
@@ -150,7 +151,7 @@ class FillBarPainter extends CustomPainter {
           glowR,
           Paint()
             ..shader = ui.Gradient.radial(
-                tip, glowR, [Colors.white.withValues(alpha: a), c2.withValues(alpha: a * .5), c2.withValues(alpha: 0)], [0, .35, 1]));
+                tip, glowR, [G.hi.withValues(alpha: a), c2.withValues(alpha: a * .5), c2.withValues(alpha: 0)], [0, .35, 1]));
     }
     if (burst > 0 && burst < 1 && w > 0) {
       final tip = Offset(w, top + barH / 2);

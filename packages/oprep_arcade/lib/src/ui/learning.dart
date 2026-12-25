@@ -141,7 +141,7 @@ class _NodeView extends StatelessWidget {
             ),
             gradient: node.locked
                 ? null
-                : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, 0.3)!, c, Color.lerp(c, AC.bg, 0.4)!]),
+                : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, Duo.light ? 0.1 : 0.3)!, c, Color.lerp(c, Duo.light ? Colors.black : AC.bg, Duo.light ? 0.15 : 0.4)!]),
             color: node.locked ? AC.card : null,
             shadows: [
               BoxShadow(color: Color.lerp(c, AC.bg, 0.55)!, offset: const Offset(0, 5)),

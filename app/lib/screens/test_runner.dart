@@ -646,7 +646,7 @@ class TestScreenState extends State<TestScreen> {
                             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7BE495), G.green]),
                             shadows: [BoxShadow(color: Color(0xFF0E5A2C), offset: Offset(0, 2.5))],
                           ),
-                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Color(0xFF052611), height: 1.1)),
+                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE0FBE9), height: 1.1)),
                         ),
                       ),
                     ),
@@ -782,7 +782,7 @@ class _PrevQBtn extends StatelessWidget {
           height: 46,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: ShapeDecoration(
-            color: on ? const Color(0xFF16233A) : C.card,
+            color: on ? const Duo(0xFF16233A, 0xFFF4EBD3) : C.card,
             shape: SlantBorder(slant: 10, side: BorderSide(color: on ? C.mcq.withValues(alpha: .8) : C.line, width: 1.4)),
           ),
           child: FittedBox(
@@ -814,12 +814,12 @@ class ComboBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 7, corners: const [true, true, true, true], gradient: neonEdge(hot), width: 1.3),
-          gradient: LinearGradient(colors: [C.tint(hot, .45), C.tint(hot, .18)]),
+          gradient: LinearGradient(colors: [C.tint(hot, Duo.light ? .2 : .45), C.tint(hot, Duo.light ? .08 : .18)]),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.local_fire_department_rounded, size: 18, color: hot),
+          Icon(Icons.local_fire_department_rounded, size: 18, color: G.readable(hot)),
           const SizedBox(width: 2),
-          Text('$streak', style: numStyle(15, color: Colors.white)),
+          Text('$streak', style: numStyle(15, color: C.hi)),
         ]),
       ),
     );
@@ -844,7 +844,7 @@ class QTicks extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(3),
-                color: switch (state[i]) { 1 => C.easy, 2 => C.hard, 3 => C.mcq, _ => i == index ? C.mcq.withValues(alpha: .55) : Colors.white.withValues(alpha: .10) },
+                color: switch (state[i]) { 1 => C.easy, 2 => C.hard, 3 => C.mcq, _ => i == index ? C.mcq.withValues(alpha: .55) : C.hi.withValues(alpha: .10) },
               ),
             ),
           ),
@@ -878,7 +878,7 @@ class McqLangToggle extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               // समीक्षा 12 🟠8(क): ओवल कैप्सूल नहीं — तिरछा आयताकार
               // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
-              decoration: ShapeDecoration(color: sel ? G.gold2 : Colors.transparent, shape: const SlantBorder(slant: 6)),
+              decoration: ShapeDecoration(color: sel ? G.goldB : Colors.transparent, shape: const SlantBorder(slant: 6)),
               child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sel ? G.onGold : C.muted)),
             ),
           ),
@@ -1026,7 +1026,7 @@ class ComboBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 14, gradient: neonEdge(hot), width: 1.5),
-          gradient: LinearGradient(colors: [C.tint(hot, .30), const Color(0xFF1A140C)]),
+          gradient: LinearGradient(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFF4EEE7)]),
         ),
         child: Row(children: [
           Breathe(child: Icon(Icons.local_fire_department_rounded, size: 30 + (streak >= 5 ? 6 : 0) + (streak >= 10 ? 6 : 0), color: hot)),
@@ -1211,7 +1211,7 @@ class _OptionRowState extends State<OptionRow> {
   Widget build(BuildContext context) {
     final w = widget;
     final (bg, border, fg, edge) = switch (w.state) {
-      OptState.idle => (const Color(0xE6151A23), C.line, C.text, const Color(0xFF0A0D13)),
+      OptState.idle => (const Duo(0xE6151A23, 0xE6FFFDF6), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFDF6)),
       OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, Color.lerp(C.mcq, Colors.black, .55)!),
       OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, Color.lerp(C.easy, Colors.black, .6)!),
       OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, Color.lerp(C.hard, Colors.black, .6)!),
@@ -1220,11 +1220,11 @@ class _OptionRowState extends State<OptionRow> {
     final pressed = _down && w.onTap != null;
     final mark = switch (w.state) {
       OptState.correct => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.easy), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.easy), child: const Icon(Icons.check_rounded, size: 18, color: C.onAccent)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.wrong => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.hard), child: const Icon(Icons.close_rounded, size: 18, color: C.bg)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.hard), child: const Icon(Icons.close_rounded, size: 18, color: C.onAccent)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.selected => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.mcq), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.mcq), child: const Icon(Icons.check_rounded, size: 18, color: C.onAccent)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.idle => Container(
           width: 26,
           height: 26,
@@ -1569,7 +1569,7 @@ class ExamSectionBar extends StatelessWidget {
                 child: Container(
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Color(0x22FFB300)),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x227C5803)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.grid_view_rounded, size: 16, color: G.gold1),
                     const SizedBox(width: 4),
@@ -1617,7 +1617,7 @@ class SectionDropBtn extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(name, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
+                      Text(name, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
                       const SizedBox(width: 6),
                       Text(count, maxLines: 1, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13.5, color: G.gold1, height: 1.1)),
                     ]),
@@ -1662,7 +1662,7 @@ class SectionRow extends StatelessWidget {
             Row(children: [
               if (selected) ...[const Icon(Icons.check_rounded, size: 16, color: G.gold1), const SizedBox(width: 4)],
               Expanded(
-                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, height: 1.1)),
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
               ),
               Text('$done/$total', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: done == total && total > 0 ? G.green : G.gold1, height: 1.1)),
             ]),
@@ -1670,7 +1670,7 @@ class SectionRow extends StatelessWidget {
             ClipRect(
               child: Container(
                 height: 3,
-                color: Colors.white.withValues(alpha: .10),
+                color: C.hi.withValues(alpha: .10),
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(widthFactor: v.clamp(0.0, 1.0), child: const ColoredBox(color: G.gold2, child: SizedBox.expand())),
               ),
@@ -1847,7 +1847,7 @@ class _ExamBtnState extends State<_ExamBtn> {
     final on = w.onTap != null;
     // समीक्षा 12 🟠10: चालू "पिछला प्रश्न" फीका गहरा-नीला नहीं — पक्का भरा नीला + सफ़ेद अक्षर (केवल पहले प्रश्न पर बंद/धुँधला)
     final fg = w.filled ? G.onGold : (on ? Colors.white : G.faint);
-    final lip = w.filled ? G.goldLip : (on ? const Color(0xFF14205C) : Colors.transparent);
+    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF4EBD3) : Colors.transparent);
     final shape = SlantBorder(slant: 9, side: w.filled || on ? BorderSide.none : const BorderSide(color: G.line, width: 1.3));
     final icon = Icon(w.icon, size: 19, color: fg);
     return Semantics(
@@ -1901,7 +1901,7 @@ class PaletteDot extends StatelessWidget {
   final bool current;
   final double size;
   final VoidCallback? onTap;
-  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Color(0xFF3A4253) };
+  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFCDBF95) };
   @override
   Widget build(BuildContext context) {
     final c = colorOf(state);
@@ -1924,7 +1924,7 @@ class PaletteDot extends StatelessWidget {
               color: state == 0 ? G.s2 : C.tint(c, .85),
               shadows: current ? [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
             ),
-            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : Colors.white)),
+            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : G.onFill(C.tint(c, .85), C.hi))),
           ),
           if (state == 3)
             Positioned(
