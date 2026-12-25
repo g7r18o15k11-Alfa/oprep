@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/content/feeds.dart';
 import 'package:oprep/content/label_en.dart';
 
 dynamic gz(String p) => jsonDecode(utf8.decode(gzip.decode(File(p).readAsBytesSync())));
@@ -121,7 +122,8 @@ void main() {
         if (i >= 0 && _dev.hasMatch(paperTagEn(x.substring(i + 1).trim()))) left.add(x.substring(i));
       }
     }
-    final feed = jsonDecode(File('assets/feeds/jobs.json').readAsStringSync());
+    final dict = parseFeedDict(jsonDecode(File('assets/feeds/en.json').readAsStringSync()));
+    final feed = feedToEnglish(jsonDecode(File('assets/feeds/jobs.json').readAsStringSync()), dict).json;
     for (final j in feed is List ? feed : (feed as Map).values.whereType<List>().first) {
       final q = j['qual'] as String?;
       if (q != null && _dev.hasMatch(jobQualEn(q))) left.add(q);

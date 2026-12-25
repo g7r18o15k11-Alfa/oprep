@@ -12,31 +12,65 @@ DateTime? _date(Object? v) {
   return DateTime.tryParse(s);
 }
 
-/// feed में हर चीज़ के अंदर वैकल्पिक `en` (केवल अनुवाद वाले खाने)। उसे हिंदी खानों के ऊपर रखकर वही JSON लौटाता है;
-/// जो खाना `en` में नहीं या जिसकी सूची की लंबाई अलग है, वह हिंदी में ही रहता है। कोई `en` न हो तो null।
-Object? feedInEnglish(Object? json) {
-  if (json is! Map) return null;
-  var found = false;
-  Map merge(Map x) {
-    final en = x['en'];
-    final out = {...x}..remove('en');
-    if (en is! Map) return out;
-    en.forEach((k, v) {
-      final hi = x[k];
-      final ok = hi is List ? v is List && v.length == hi.length : _str(v) != null;
-      if (hi != null && ok) {
-        out[k] = v;
-        found = true;
-      }
-    });
-    return out;
+// ------------------------------------------------------------------ English (वेबसाइट का शब्दकोश)
+final _dev = RegExp('[\u0900-\u097F]');
+final _ws = RegExp(r'\s+');
+
+/// वेबसाइट (js/lang.js `hk`) वाला ही hash: ख़ाली जगह समेटा पाठ, UTF-16 इकाइयों पर FNV-1a 32-bit, base36
+String feedHash(String s) {
+  var h = 0x811c9dc5;
+  for (final u in s.replaceAll(_ws, ' ').trim().codeUnits) {
+    h = ((h ^ u) * 16777619) & 0xFFFFFFFF;
+  }
+  return h.toRadixString(36);
+}
+
+/// शब्दकोश JSON ({k: "fnv", t: {hash: English}}) का `t`; ढाँचा अलग हो तो ख़ाली
+Map<String, String> parseFeedDict(Object? json) => json is Map && json['k'] == 'fnv' && json['t'] is Map
+    ? {for (final e in (json['t'] as Map).entries) if (_str(e.value) != null) '${e.key}': _str(e.value)!}
+    : const {};
+
+/// feed का English रूप शब्दकोश से। `used` = काम आई पंक्तियाँ (cache में बस यही रखनी हैं), `share` = हिंदी पाठ का कितना हिस्सा बदला।
+/// जो पाठ न मिले वह हिंदी में ही रहता है; `tag` हमेशा हिंदी (फ़िल्टर उसी से, नाम caTagLabel बदलता है)।
+({Object? json, Map<String, String> used, double share}) feedToEnglish(Object? json, Map<String, String> dict) {
+  final used = <String, String>{};
+  var total = 0, hit = 0;
+  String? look(String s) {
+    final h = feedHash(s), v = dict[h];
+    if (v != null) used[h] = v;
+    return v;
   }
 
-  final out = merge(json);
-  for (final k in const ['items', 'jobs', 'cards']) {
-    if (out[k] is List) out[k] = [for (final x in out[k] as List) x is Map ? merge(x) : x];
+  String text(String s) {
+    if (!_dev.hasMatch(s)) return s;
+    total++;
+    var r = look(s);
+    final k = s.trim();
+    if (r == null && k.endsWith('।')) {
+      final cut = k.substring(0, k.length - 1).trim();
+      r = _dev.hasMatch(cut) ? look(cut) : cut;
+      if (r != null && !RegExp(r'[.?!]$').hasMatch(r)) r = '$r.';
+    }
+    if (r == null) return s;
+    hit++;
+    return r;
   }
-  return found ? out : null;
+
+  Object? walk(Object? v) => switch (v) {
+        String s => text(s),
+        List l => [for (final x in l) walk(x)],
+        Map m => {for (final e in m.entries) e.key: e.key == 'tag' || e.key == 'en' ? e.value : walk(e.value)},
+        _ => v,
+      };
+  // अभ्यास की पंक्तियाँ सूची हैं: ol = [q, a, tag], mcq = [q, विकल्प, उत्तर, व्याख्या, tag]
+  List rows(Object? l, int tag) => [
+        for (final r in l is List ? l : const [])
+          r is List ? [for (final (i, x) in r.indexed) i == tag ? x : walk(x)] : r,
+      ];
+  final out = json is Map && (json['ol'] is List || json['mcq'] is List)
+      ? {...json, 'ol': rows(json['ol'], 2), 'mcq': rows(json['mcq'], 4)}
+      : walk(json);
+  return (json: out, used: used, share: total == 0 ? 0 : hit / total);
 }
 
 // ------------------------------------------------------------------ करंट अफ़ेयर्स
@@ -133,7 +167,7 @@ CaPractice? parseCaPractice(Object? json) {
 class CaBundle {
   CaBundle(this.issue, this.cards, this.practice, {required this.live, this.fetchedAt, this.english = false});
 
-  /// कार्ड English में हैं (feed में `en` था)
+  /// कार्ड English में हैं (वेबसाइट के शब्दकोश से)
   final bool english;
   final CaIssue issue;
   final List<CaCard> cards;
@@ -193,7 +227,7 @@ class Job {
 class JobsFeed {
   JobsFeed(this.updated, this.items, {required this.live, this.fetchedAt, this.english = false});
 
-  /// सूचनाएँ English में हैं (feed में `en` था)
+  /// सूचनाएँ English में हैं (वेबसाइट के शब्दकोश से)
   final bool english;
   final DateTime? updated;
   final List<Job> items;

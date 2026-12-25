@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oprep/content/feeds.dart';
+import 'package:oprep/content/label_en.dart';
 import 'package:oprep/core/feed_service.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,15 +24,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('CA parsers', () {
-    test('valid bundled issue parses: 1 issue, 50 cards, 75 one-liners, 80 MCQ', () {
+    test('valid bundled issue parses: 1 issue, 10 cards, 47 one-liners, 31 MCQ', () {
       final issues = parseCaIndex(asset('ca-index.json'))!;
-      expect(issues.single.ank, 11);
-      expect(issues.single.label, 'अंक 11 · 16–22 नवंबर 2026');
-      expect(issues.single.cards, '/data/ca-cards/2026-11-22.json');
-      expect(parseCaCards(asset('ca-cards.json'))!.length, 50);
+      expect(issues.single.ank, 15);
+      expect(issues.single.label, 'अंक 15 · 14–20 दिसंबर 2026');
+      expect(issues.single.cards, '/data/ca-cards/2026-12-20.json');
+      expect(parseCaCards(asset('ca-cards.json'))!.length, 10);
       final p = parseCaPractice(asset('ca-practice.json'))!;
-      expect(p.oneLiners.length, 75);
-      expect(p.mcq.length, 80);
+      expect(p.oneLiners.length, 47);
+      expect(p.mcq.length, 31);
       expect(p.mcq.every((m) => m.options.length == 4 && m.answer >= 0 && m.answer < 4), true);
     });
 
@@ -64,15 +65,16 @@ void main() {
   });
 
   group('jobs parser + fit', () {
-    test('valid bundled feed: 15 items, ranges parsed, updated date', () {
+    test('valid bundled feed: 25 items, ranges parsed, updated date', () {
       final f = parseJobs(asset('jobs.json'), live: false)!;
-      expect(f.items.length, 15);
-      expect(f.updated, DateTime(2026, 11, 28));
+      expect(f.items.length, 25);
+      expect(f.updated, DateTime(2026, 12, 25));
       final jsa = f.items.firstWhere((j) => j.id == 'bihar-vidhansabha-jsa-01-2026');
       expect(jsa.ageMax, 42);
       expect(jsa.ageMaxText, '37–42');
       expect(jsa.lastDate, DateTime(2026, 12, 6));
-      expect(jsa.openOn(DateTime(2026, 12, 2)), true);
+      expect(jsa.openOn(DateTime(2026, 12, 2)), false); // stage = exam: आवेदन बंद
+      expect(f.items.any((j) => j.openOn(DateTime(2026, 12, 25))), true);
       expect(jsa.daysLeft(DateTime(2026, 12, 2, 18)), 4);
       expect(jsa.detailUrl, 'https://www.alfaacademy.in/job.html?id=bihar-vidhansabha-jsa-01-2026');
     });
@@ -123,7 +125,7 @@ void main() {
       final (f, _, _) = await svc({});
       await f.load();
       expect(f.ca!.live, false);
-      expect(f.ca!.issue.ank, 11);
+      expect(f.ca!.issue.ank, 15);
       expect(f.jobs!.live, false);
       await f.refresh();
       expect(f.ca!.live, false); // नेटवर्क विफल → वही प्रति
@@ -166,13 +168,27 @@ void main() {
       expect(f.jobs!.items.single.id, 'j');
     });
 
-    test('English मोड: `en` खाना हो तो वही, अधूरा/ग़लत लंबाई वाला खाना हिंदी में; `en` न हो तो सब हिंदी', () async {
-      final idx = {'issues': [{'id': 'i', 'ank': 12, 'from': '2026-11-23', 'to': '2026-11-29', 'label': 'अंक 12', 'cards': '/data/c.json', 'practice': 'https://a.usrfiles.com/ugd/p.json'}]};
+    test('hash वेबसाइट जैसा: 12 असली जोड़े', () {
+      final l = jsonDecode(File('test/fixtures/feed_hash.json').readAsStringSync()) as List;
+      expect(l.length, 12);
+      for (final x in l) {
+        expect(feedHash(x['hi'] as String), x['hash']);
+      }
+    });
+
+    test('English मोड: वेबसाइट के शब्दकोश से; न मिले तो हिंदी; शब्दकोश cache में रहता है', () async {
+      const site = 'https://www.alfaacademy.in', wix = 'https://a.usrfiles.com/ugd';
+      String dict(Map<String, String> m, [Map? extra]) => jsonEncode({'v': 1, 'k': 'fnv', 't': {for (final e in m.entries) feedHash(e.key): e.value}, ...?extra});
       final web = <String, String?>{
-        'https://www.alfaacademy.in/data/ca-cards/index.json': jsonEncode(idx),
-        'https://www.alfaacademy.in/data/c.json': jsonEncode({'id': 'i', 'cards': [{'id': 'c1', 'tag': 'बिहार', 't': 'शीर्षक', 'p': ['एक', 'दो'], 'gk': ['तीन'], 'en': {'t': 'Title', 'p': ['one'], 'gk': ['three']}}]}),
-        'https://a.usrfiles.com/ugd/p.json': jsonEncode({'ol': [['प्र', 'उ']], 'mcq': [['प्र', ['क', 'ख', 'ग', 'घ'], 1, 'व्या']], 'en': {'ol': [['q', 'a']], 'mcq': [['q', ['a', 'b', 'c', 'd'], 1, 'x']]}}),
-        'https://www.alfaacademy.in/data/jobs.json': jsonEncode({'items': [{'id': 'j', 'title': 'भर्ती', 'org': 'आयोग', 'fee': [{'k': 'सामान्य', 'v': '₹100'}], 'en': {'title': 'Recruitment', 'fee': [{'k': 'General', 'v': '₹100'}]}}]}),
+        '$site/data/ca-cards/index.json': jsonEncode({'issues': [{'id': 'i', 'ank': 12, 'from': '2026-11-23', 'to': '2026-11-29', 'label': 'अंक 12', 'cards': '/data/ca-cards/i.json', 'practice': '$wix/p.json'}]}),
+        '$site/data/ca-cards/i.json': jsonEncode({'id': 'i', 'cards': [{'id': 'c1', 'tag': 'बिहार', 't': 'शीर्षक', 'p': ['एक  दो', 'दो', '6.17%।', 'तीन।'], 'gk': ['तीन']}]}),
+        '$wix/p.json': jsonEncode({'ol': [['प्र', 'उ', 'बिहार']], 'mcq': [['प्र', ['क', 'ख', 'ग', 'घ'], 1, 'व्या', 'बिहार']]}),
+        '$site/data/jobs.json': jsonEncode({'items': [{'id': 'j', 'title': 'भर्ती', 'org': 'आयोग', 'fee': [{'k': 'सामान्य', 'v': '₹100'}]}]}),
+        '$site/data/i18n/en.json': dict({'भर्ती': 'base', 'बिहार': 'Bihar'}, {'m': {'/data/i18n/d/jobs.json': '$wix/old.json'}}),
+        '$wix/old.json': dict({'भर्ती': 'old', 'सामान्य': 'General'}),
+        '$site/data/i18n/d/jobs.json': dict({'भर्ती': 'Recruitment'}),
+        '$site/data/i18n/d/ca-cards/i.json': dict({'शीर्षक': 'Title', 'एक दो': 'one two', 'तीन': 'three'}),
+        '$site/data/i18n/u/p.json': dict({'प्र': 'q', 'उ': 'a', 'क': 'A', 'ख': 'B', 'ग': 'C', 'घ': 'D', 'व्या': 'x'}),
       };
       final (f, prefs, clock) = await svc(web);
       var lang = 'hi';
@@ -183,19 +199,37 @@ void main() {
       expect(f.jobs!.english, false);
       lang = 'en';
       final c = f.ca!.cards.single;
-      expect([c.title, c.points.length, c.points.first, c.gk.single, c.tag], ['Title', 2, 'एक', 'three', 'बिहार']);
-      expect(f.ca!.practice!.mcq.single.q, 'q');
-      expect(f.ca!.english, true);
+      expect(c.title, 'Title');
+      expect(c.points, ['one two', 'दो', '6.17%.', 'three.']); // दूसरा शब्दकोश में नहीं → हिंदी
+      expect(c.tag, 'बिहार'); // फ़िल्टर की चाबी नहीं बदलती
+      final m = f.ca!.practice!.mcq.single;
+      expect([m.q, ...m.options, m.answer, f.ca!.practice!.oneLiners.single.$2], ['q', 'A', 'B', 'C', 'D', 1, 'a']);
       final j = f.jobs!.items.single;
       expect([j.title, j.org, j.fee.single.k], ['Recruitment', 'आयोग', 'General']);
+      expect(f.jobs!.english, false); // तीन में से दो ही English
       final f2 = FeedService(prefs, clock, http: (_) async => null)..lang = () => 'en';
-      await f2.load(); // cache से भी English
-      expect(f2.jobs!.items.single.title, 'Recruitment');
-      final (g, _, _) = await svc({});
-      g.lang = () => 'en';
-      await g.load(); // APK की पुरानी प्रति में `en` नहीं
-      expect(g.ca!.english, false);
-      expect(g.jobs!.items, isNotEmpty);
+      await f2.load();
+      expect([f2.jobs!.items.single.title, f2.ca!.cards.single.title], ['Recruitment', 'Title']);
+      // अगली बार शब्दकोश न उतरे तो पहले वाली English बनी रहे
+      web.removeWhere((k, _) => k.contains('i18n') || k.endsWith('old.json'));
+      clock.advance(const Duration(hours: 7));
+      await f.refresh();
+      expect(f.jobs!.items.single.title, 'Recruitment');
+    });
+
+    test('APK की प्रति: 25 नौकरियाँ और अंक 15 English मोड में पूरे English', () async {
+      final (f, _, _) = await svc({});
+      f.lang = () => 'en';
+      await f.load();
+      final dev = RegExp('[\u0900-\u097F]');
+      expect([f.ca!.english, f.jobs!.english], [true, true]);
+      final left = <String>[
+        for (final c in f.ca!.cards) ...[c.title, ...c.points, ...c.gk, caTagLabel(c.tag, 'en')],
+        for (final o in f.ca!.practice!.oneLiners) ...[o.$1, o.$2],
+        for (final m in f.ca!.practice!.mcq) ...[m.q, ...m.options, m.exp ?? ''],
+        for (final j in f.jobs!.items) ...[j.title, j.org, j.qual ?? '', j.summary ?? '', j.ageNote ?? '', ...j.fee.expand((x) => [x.k, x.v]), ...j.datesMore.expand((x) => [x.k, x.v])],
+      ].where(dev.hasMatch).toList();
+      expect(left, isEmpty);
     });
 
     test('only alfaacademy.in and usrfiles practice URLs are allowed', () {

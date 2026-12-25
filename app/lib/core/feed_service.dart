@@ -37,7 +37,7 @@ Future<String?> defaultHttpGet(Uri uri) async {
 }
 
 /// alfaacademy.in की feeds: करंट अफ़ेयर्स (PRAHAR साप्ताहिक) और नौकरी सूचना।
-/// - ऑफ़लाइन पहले जैसा: APK में 2026-11-22 का अंक और jobs की प्रति; आख़िरी सफल प्रति फ़ोन में (cache)।
+/// - ऑफ़लाइन पहले जैसा: APK में अंक 15 (2026-12-20), jobs और उनका English शब्दकोश; आख़िरी सफल प्रति फ़ोन में (cache)।
 /// - नेटवर्क: 6 घंटे में अधिकतम एक बार, सिर्फ़ www.alfaacademy.in (और index.json में दिया usrfiles अभ्यास-URL)।
 /// - हर JSON की सख़्त जाँच; कोई भी गड़बड़ी → cache/APK प्रति।
 class FeedService extends ChangeNotifier {
@@ -62,7 +62,7 @@ class FeedService extends ChangeNotifier {
   (CaBundle, CaBundle?)? _ca;
   (JobsFeed, JobsFeed?)? _jobs;
 
-  /// English मोड में feed का `en` रूप (हो तो), वरना हिंदी
+  /// English मोड में वेबसाइट के शब्दकोश से बना रूप (हो तो), वरना हिंदी
   CaBundle? get ca => (lang() == 'en' ? _ca?.$2 : null) ?? _ca?.$1;
   JobsFeed? get jobs => (lang() == 'en' ? _jobs?.$2 : null) ?? _jobs?.$1;
   bool _refreshing = false;
@@ -85,7 +85,7 @@ class FeedService extends ChangeNotifier {
       final raw = _prefs.getString(keyCa);
       if (raw == null) return null;
       final j = jsonDecode(raw) as Map<String, dynamic>;
-      return _assembleCa(j['index'], j['cards'], j['practice'], live: true, at: DateTime.tryParse('${j['at']}'));
+      return _assembleCa(j['index'], j['cards'], j['practice'], _dict(j['dict']), live: true, at: DateTime.tryParse('${j['at']}'));
     } catch (_) {
       return null;
     }
@@ -96,7 +96,7 @@ class FeedService extends ChangeNotifier {
       final raw = _prefs.getString(keyJobs);
       if (raw == null) return null;
       final j = jsonDecode(raw) as Map<String, dynamic>;
-      return _assembleJobs(j['feed'], live: true, at: DateTime.tryParse('${j['at']}'));
+      return _assembleJobs(j['feed'], _dict(j['dict']), live: true, at: DateTime.tryParse('${j['at']}'));
     } catch (_) {
       return null;
     }
@@ -111,12 +111,12 @@ class FeedService extends ChangeNotifier {
   }
 
   Future<(CaBundle, CaBundle?)?> _caFromBundle() async =>
-      _assembleCa(await _asset('ca-index.json'), await _asset('ca-cards.json'), await _asset('ca-practice.json'), live: false);
+      _assembleCa(await _asset('ca-index.json'), await _asset('ca-cards.json'), await _asset('ca-practice.json'), parseFeedDict(await _asset('en.json')), live: false);
 
-  Future<(JobsFeed, JobsFeed?)?> _jobsFromBundle() async => _assembleJobs(await _asset('jobs.json'), live: false);
+  Future<(JobsFeed, JobsFeed?)?> _jobsFromBundle() async => _assembleJobs(await _asset('jobs.json'), parseFeedDict(await _asset('en.json')), live: false);
 
   /// index की सबसे नई प्रविष्टि + उसके cards (+ अभ्यास)। cards ग़लत हों तो null।
-  static (CaBundle, CaBundle?)? _assembleCa(Object? index, Object? cards, Object? practice, {required bool live, DateTime? at}) {
+  static (CaBundle, CaBundle?)? _assembleCa(Object? index, Object? cards, Object? practice, Map<String, String> dict, {required bool live, DateTime? at}) {
     final issues = parseCaIndex(index);
     final c = parseCaCards(cards);
     if (issues == null || c == null) return null;
@@ -124,18 +124,30 @@ class FeedService extends ChangeNotifier {
     final issue = issues.firstWhere((i) => i.id == id, orElse: () => issues.first);
     final p = parseCaPractice(practice);
     final hi = CaBundle(issue, c, p, live: live, fetchedAt: at);
-    final ce = parseCaCards(feedInEnglish(cards)), pe = parseCaPractice(feedInEnglish(practice));
-    // अभ्यास का English रूप तभी, जब गिनती और उत्तर हिंदी वाले ही हों
-    final pOk = pe != null && p != null && pe.mcq.length == p.mcq.length && [for (final m in pe.mcq) m.answer].join() == [for (final m in p.mcq) m.answer].join() && pe.oneLiners.length == p.oneLiners.length;
-    if (ce == null && !pOk) return (hi, null);
-    return (hi, CaBundle(issue, ce ?? c, pOk ? pe : p, live: live, fetchedAt: at, english: ce != null));
+    final ce = feedToEnglish(cards, dict), pe = feedToEnglish(practice, dict);
+    if (ce.used.isEmpty && pe.used.isEmpty) return (hi, null);
+    return (hi, CaBundle(issue, parseCaCards(ce.json) ?? c, parseCaPractice(pe.json), live: live, fetchedAt: at, english: ce.share >= _mostly));
   }
 
-  static (JobsFeed, JobsFeed?)? _assembleJobs(Object? feed, {required bool live, DateTime? at}) {
+  static (JobsFeed, JobsFeed?)? _assembleJobs(Object? feed, Map<String, String> dict, {required bool live, DateTime? at}) {
     final hi = parseJobs(feed, live: live, fetchedAt: at);
     if (hi == null || hi.items.isEmpty) return null;
-    final en = feedInEnglish(feed);
-    return (hi, en == null ? null : parseJobs(en, live: live, fetchedAt: at, english: true));
+    final en = feedToEnglish(feed, dict);
+    return (hi, en.used.isEmpty ? null : parseJobs(en.json, live: live, fetchedAt: at, english: en.share >= _mostly));
+  }
+
+  /// इतना हिस्सा English में हो तो "केवल हिंदी" का निशान नहीं
+  static const _mostly = .9;
+
+  static Map<String, String> _dict(Object? v) => v is Map ? {for (final e in v.entries) '${e.key}': '${e.value}'} : const {};
+
+  /// पिछली बार के शब्दकोश की काम वाली पंक्तियाँ (इस बार शब्दकोश न उतरे तो English न जाए)
+  Map<String, String> _savedDict(String key) {
+    try {
+      return _dict((jsonDecode(_prefs.getString(key) ?? '{}') as Map)['dict']);
+    } catch (_) {
+      return const {};
+    }
   }
 
   // ---------------------------------------------------------------- network
@@ -161,13 +173,31 @@ class FeedService extends ChangeNotifier {
     _refreshing = true;
     await _prefs.setInt(keyMeta, _clock.now().millisecondsSinceEpoch);
     try {
-      await Future.wait([_refreshCa(), _refreshJobs()]);
+      final main = _getJson(Uri.parse('$base/data/i18n/en.json'));
+      await Future.wait([_refreshCa(main), _refreshJobs(main)]);
     } finally {
       _refreshing = false;
     }
   }
 
-  Future<void> _refreshCa() async {
+  /// वेबसाइट की डेटा-फ़ाइल का शब्दकोश: /data/x.json → /data/i18n/d/x.json, usrfiles …/ugd/f.json → /data/i18n/u/f.json
+  static String dictPath(Uri u) => u.host == host ? u.path.replaceFirst('/data/', '/data/i18n/d/') : '/data/i18n/u/${u.pathSegments.last}';
+
+  /// [paths] के शब्दकोश। [main] = en.json: उसका `t` सबसे नीचे, `m` = किस शब्दकोश का पुराना हिस्सा Wix media में है।
+  Future<Map<String, String>> _dicts(Object? main, List<String> paths) async {
+    final m = main is Map && main['m'] is Map ? main['m'] as Map : const {};
+    final out = {...parseFeedDict(main)};
+    for (final p in paths) {
+      final old = m[p];
+      for (final u in [if (old is String) old else if (old is List) ...old, '$base$p']) {
+        final uri = Uri.tryParse('$u'.startsWith('/') ? '$base$u' : '$u');
+        if (uri != null) out.addAll(parseFeedDict(await _getJson(uri)));
+      }
+    }
+    return out;
+  }
+
+  Future<void> _refreshCa(Future<Object?> main) async {
     final index = await _getJson(Uri.parse('$base/data/ca-cards/index.json'));
     final issues = parseCaIndex(index);
     if (issues == null) return;
@@ -182,19 +212,26 @@ class FeedService extends ChangeNotifier {
     }
     // नया अंक: अभ्यास न मिले तो पुराने अंक का अभ्यास नहीं जोड़ते (ग़लत मेल से बचने को)
     final at = _clock.now();
-    final b = _assembleCa(index, cards, practice, live: true, at: at);
+    final dict = {
+      ..._savedDict(keyCa),
+      ...await _dicts(await main, [dictPath(Uri.parse('$base${latest.cards}')), if (practice != null) dictPath(pu!)]),
+    };
+    final b = _assembleCa(index, cards, practice, dict, live: true, at: at);
     if (b == null) return;
-    await _prefs.setString(keyCa, jsonEncode({'index': index, 'cards': cards, 'practice': practice, 'at': at.toIso8601String()}));
+    final used = {...feedToEnglish(cards, dict).used, ...feedToEnglish(practice, dict).used};
+    await _prefs.setString(keyCa, jsonEncode({'index': index, 'cards': cards, 'practice': practice, 'dict': used, 'at': at.toIso8601String()}));
     _ca = b;
     notifyListeners();
   }
 
-  Future<void> _refreshJobs() async {
+  Future<void> _refreshJobs(Future<Object?> main) async {
     final feed = await _getJson(Uri.parse('$base/data/jobs.json'));
+    if (parseJobs(feed, live: true)?.items.isEmpty ?? true) return;
     final at = _clock.now();
-    final f = _assembleJobs(feed, live: true, at: at);
+    final dict = {..._savedDict(keyJobs), ...await _dicts(await main, const ['/data/i18n/d/jobs.json'])};
+    final f = _assembleJobs(feed, dict, live: true, at: at);
     if (f == null) return;
-    await _prefs.setString(keyJobs, jsonEncode({'feed': feed, 'at': at.toIso8601String()}));
+    await _prefs.setString(keyJobs, jsonEncode({'feed': feed, 'dict': feedToEnglish(feed, dict).used, 'at': at.toIso8601String()}));
     _jobs = f;
     notifyListeners();
   }

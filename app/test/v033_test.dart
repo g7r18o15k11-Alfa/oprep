@@ -402,9 +402,9 @@ void main() {
   // ================================================================ CA विषय-टैग
   group('करंट अफ़ेयर्स विषय-टैग', () {
     CaBundle bundle() {
-      final j = jsonDecode(File('assets/feeds/ca-cards.json').readAsStringSync()) as Map<String, dynamic>;
+      final j = jsonDecode(File('test/fixtures/ca11-cards.json').readAsStringSync()) as Map<String, dynamic>;
       final cards = parseCaCards(j)!;
-      final prac = parseCaPractice(jsonDecode(File('assets/feeds/ca-practice.json').readAsStringSync()));
+      final prac = parseCaPractice(jsonDecode(File('test/fixtures/ca11-practice.json').readAsStringSync()));
       final issue = CaIssue(id: '${j['id']}', ank: j['ank'] as int, from: DateTime.parse('${j['from']}'), to: DateTime.parse('${j['to']}'), label: '${j['title']}', cards: 'ca-cards.json');
       return CaBundle(issue, cards, prac, live: false);
     }
