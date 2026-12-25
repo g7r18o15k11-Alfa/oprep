@@ -12,7 +12,7 @@ import '../widgets/common.dart';
 import '../widgets/community_ui.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/question_body.dart';
-import '../widgets/photo_avatar.dart' show FriendPhotoOr;
+import '../widgets/photo_avatar.dart' show FriendPhotoOr, PersonPhotoOr;
 import '../widgets/top_banner.dart' show errorToast;
 import 'package:share_plus/share_plus.dart';
 import '../core/flavor.dart';
@@ -172,7 +172,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
                   child: CommCard(
                     color: gold,
                     child: Row(children: [
-                      HexAvatar(size: 38, ring: gold, child: LetterFace(i.name, color: commColorFor(i.name))),
+                      HexAvatar(size: 38, ring: gold, child: PersonPhotoOr(uid: i.from, size: 60, fallback: LetterFace(i.name, color: commColorFor(i.name)))),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -737,7 +737,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     final k = r.size == 4 ? (_teamColor[p.team] ?? G.cyan) : (p.uid == svc.me ? CommPalette.of().strips[0] : CommPalette.of().strips[1]);
     final mineSwap = r.size == 4 && p.uid == svc.me;
     final body = Column(mainAxisSize: MainAxisSize.min, children: [
-      HexAvatar(size: sz, ring: k, child: LetterFace(p.name, color: commColorFor(p.name))),
+      HexAvatar(size: sz, ring: k, child: PersonPhotoOr(uid: p.uid, size: 60, fallback: LetterFace(p.name, color: commColorFor(p.name)))),
       _seatLabel(p.uid == svc.me ? s.t('cx_lt_you') : '@${p.name}',
           CommTag(s.t(p.ready ? 'lt_is_ready' : 'lt_waiting'), icon: p.ready ? Icons.check_rounded : Icons.hourglass_empty_rounded, color: p.ready ? G.green : G.muted, solid: p.ready)),
     ]);
@@ -1173,7 +1173,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               color: _teamColor[svc.players[u]?.team ?? 'A'] ?? G.cyan,
               hot: u == svc.me,
               height: 46,
-              lead: HexAvatar(size: 32, ring: _teamColor[svc.players[u]?.team ?? 'A'], child: LetterFace(_name(u), color: commColorFor(_name(u)))),
+              lead: HexAvatar(size: 32, ring: _teamColor[svc.players[u]?.team ?? 'A'], child: PersonPhotoOr(uid: u, size: 60, fallback: LetterFace(_name(u), color: commColorFor(_name(u))))),
               title: name,
               sub: s.f('lt_got', {'g': got}),
               trailing: Text(_sign(d), style: numStyle(17, color: Color.lerp(c, Colors.white, .2)!)),

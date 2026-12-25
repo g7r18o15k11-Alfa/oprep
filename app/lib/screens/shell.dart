@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../cloud/photo_service.dart';
 import '../core/tts.dart' show Speaker;
 import '../core/voice_guide.dart';
 
@@ -137,7 +138,10 @@ class HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     current = this;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _streakCheck());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _streakCheck();
+      if (mounted) PhotoService.of(AppScope.read(context).cloud).syncMine().ignore();
+    });
     _tabIntro(afterCurrent: true);
   }
 

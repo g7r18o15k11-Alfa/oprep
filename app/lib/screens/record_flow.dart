@@ -4,6 +4,7 @@
 //  सहेजना → शेयर-स्क्रीन (WhatsApp / Instagram / YouTube Shorts / और ऐप्स, कैप्शन copy)।
 //  ऐप-वीडियो ("वीडियो बनाएँ"): वही sheet (ऐप वाला रूप) → intro → कहीं भी घूमें (खिसकाने लायक controller, स्पर्श-घेरे)
 //  → "बंद करें" → CTA outro → शेयर-स्क्रीन। promo सिर्फ़ allowlist वाले खाते पर।
+import '../cloud/photo_service.dart' show PhotoPolicy;
 import '../core/safe_notifier.dart';
 import 'dart:async';
 
@@ -521,6 +522,8 @@ RecIntroData _introData(AppState st, RecMode mode, ArcadePlayInfo? info) {
     line: p.line(s, st.exam),
     level: st.coins.levelIndex,
     equipped: st.coins.equippedSet.toList(),
+    // वीडियो बाहर जाता है: फ़ोटो केवल 18+ की, और तभी जब पहचान दिखाना चुना हो
+    photo: PhotoPolicy.adult(st) && mode != RecMode.promo && (!game || p.showName),
   );
 }
 

@@ -985,7 +985,9 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   Future<List<FriendRow>> friends() async {
     if (!signedIn) return const [];
     final r = await _safe(() => store!.query(Q(_p('friends', uid!, 'list'), limit: 100)));
-    return [for (final d in r ?? const <Doc>[]) friendRowOf(d)];
+    final rows = [for (final d in r ?? const <Doc>[]) friendRowOf(d)];
+    if (r != null && signedIn) PhotoService.of(this).noteMutual([for (final f in rows) if (f.status == 'ok') f.uid]);
+    return rows;
   }
 
   static FriendRow friendRowOf(Doc d) =>

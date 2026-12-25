@@ -1,10 +1,9 @@
-// v0.3.7 दोस्तों वाली प्रोफ़ाइल फ़ोटो (cloud/photo_service.dart) — सिर्फ़ ख़ुद को और आपसी मित्रों को। बाकी हर जगह कार्टून-अवतार।
-// खंड G (फ़ोन-जाँच 3, 20 दिसं): अपनी फ़ोटो अब "MY PROFILE" से, केवल इसी फ़ोन में (core/profile_look.dart)। जब तक
-// नाबालिगों के लिए सुरक्षित रास्ता (moderation/अभिभावक-सहमति) तय न हो, फ़ोटो किसी दूसरे को नहीं दिखती:
-// [PhotoPolicy.friendShare] = false → न upload, न दोस्तों की फ़ोटो दिखाना। पुरानी upload हो तो "दोस्तों से हटाएँ"।
+// प्रोफ़ाइल फ़ोटो: अपनी फ़ोटो लगाई हो तो वही, वरना कार्टून-अवतार, अपने हर पन्ने पर एक जैसा (निदेशक, 25 दिसं)।
+// 18+ छात्र की फ़ोटो उसके आपसी मित्रों को भी ([PhotoPolicy], cloud/photo_service.dart); अनजान छात्रों को हमेशा कार्टून।
+// जिसने 18+ नहीं चुना उसकी फ़ोटो केवल उसके अपने फ़ोन में (core/profile_look.dart)।
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, listEquals;
 import 'package:image_picker/image_picker.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -16,20 +15,7 @@ import '../core/profile_look.dart';
 import 'gfx/game.dart' show ChamferShape, GameBtn, GameBtnKind;
 import 'common.dart';
 
-/// फ़ोटो कौन देखे — एक जगह का फ़ैसला
-class PhotoPolicy {
-  /// false (अभी): अपनी फ़ोटो केवल इसी फ़ोन पर, अपने पन्नों पर। दोस्तों को भी दिखाना हो तो true — तब भी केवल
-  /// [friendShareMinAge]+ वर्ष के छात्र, अपनी मर्ज़ी से (बटन), और केवल आपसी मित्रों को (firestore.rules: photo/{uid})।
-  static bool friendShare = false;
-  static const friendShareMinAge = 18;
-
-  /// इस छात्र के लिए दोस्तों को फ़ोटो भेजना खुला है? (जन्मतिथि न हो = नाबालिग माना)
-  static bool canShare(AppState st) {
-    if (!friendShare || !st.cloud.signedIn) return false;
-    final a = st.profile.ageOn(st.now);
-    return a != null && a >= friendShareMinAge;
-  }
-}
+export '../cloud/photo_service.dart' show PhotoPolicy;
 
 /// मेरी फ़ोटो (हो तो) — नहीं तो [fallback]। केवल अपने पन्नों पर लगाएँ।
 class MyPhotoOr extends StatelessWidget {
@@ -48,6 +34,26 @@ class MyPhotoOr extends StatelessWidget {
         final b = look.photo ?? ps?.mine;
         return b == null ? fallback : Image.memory(b, key: const ValueKey('my_photo'), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true);
       },
+    );
+  }
+}
+
+/// किसी भी छात्र के लिए (लीडरबोर्ड, ग्रुप, कमरा, उत्तर): अपना = [MyPhotoOr], आपसी मित्र = उसकी फ़ोटो, अनजान = [fallback]
+class PersonPhotoOr extends StatelessWidget {
+  const PersonPhotoOr({super.key, required this.uid, required this.size, required this.fallback});
+  final String? uid;
+  final double size;
+  final Widget fallback;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final u = uid;
+    if (u == null || !st.cloud.signedIn) return fallback;
+    if (u == st.cloud.uid) return MyPhotoOr(size: size, fallback: fallback);
+    final ps = PhotoService.of(st.cloud);
+    return ListenableBuilder(
+      listenable: ps,
+      builder: (context, _) => ps.mutual.contains(u) ? FriendPhotoOr(uid: u, size: size, fallback: fallback) : fallback,
     );
   }
 }
@@ -86,8 +92,44 @@ class _FriendPhotoOrState extends State<FriendPhotoOr> {
   }
 }
 
-/// "मेरी फ़ोटो" (साथी पन्ना / अपना प्रोफ़ाइल): फ़ोटो चुनें (काटें) / हटाएँ — केवल इसी फ़ोन में ([PhotoPolicy])।
-/// पुरानी v0.3.7 upload हो तो "दोस्तों से हटाएँ"; नीति खुली हो और 18+ हों तभी "दोस्तों को भी दिखाएँ"।
+/// अपनी फ़ोटो की हालत
+class MyPhotoState {
+  MyPhotoState._(this.has, this.shared, this.canShare);
+  factory MyPhotoState.of(AppState st) {
+    final local = ProfileLook.of(st).photo;
+    final up = st.cloud.signedIn ? PhotoService.of(st.cloud).mine : null;
+    return MyPhotoState._(local != null || up != null, up != null && (local == null || listEquals(local, up)), PhotoPolicy.canShare(st));
+  }
+
+  /// फ़ोटो लगी है · वही फ़ोटो दोस्तों को दिख रही है · दोस्तों को दिखाने की छूट है
+  final bool has, shared, canShare;
+
+  /// फ़ोटो किसे दिखती है, एक पंक्ति (l10n key)
+  String get noteKey => shared
+      ? 'gp_ph_note_shared'
+      : canShare
+          ? (has ? 'gp_ph_note_notyet' : 'gp_ph_note_adult')
+          : 'gp_ph_local';
+}
+
+/// इसी फ़ोन की फ़ोटो दोस्तों को भी (18+)। null = ठीक; वरना l10n key
+Future<String?> shareMyPhoto(AppState st) async {
+  final b = ProfileLook.of(st).photo;
+  if (b == null || !PhotoPolicy.canShare(st)) return 'cl_not_signed';
+  return PhotoService.of(st.cloud).setMine(b);
+}
+
+/// फ़ोटो हटाकर हर जगह कार्टून। दोस्तों को दिख रही हो तो पहले वहाँ से हटे (नेट न हो तो कुछ न बदले, ताकि "हटी" झूठ न हो)।
+Future<void> removeMyPhoto(BuildContext context) async {
+  final st = AppScope.read(context);
+  final look = ProfileLook.of(st);
+  final ps = st.cloud.signedIn ? PhotoService.of(st.cloud) : null;
+  final e = ps?.mine != null ? await ps!.removeMine() : null;
+  if (e == null) look.removePhoto();
+  if (context.mounted) toast(context, st.s.t(e ?? 'gp_ph_now_cartoon'));
+}
+
+/// "मेरी फ़ोटो" (साथी पन्ना / अपना प्रोफ़ाइल): फ़ोटो चुनें (काटें) / हटाएँ, और 18+ हों तो दोस्तों को दिखाना/हटाना।
 class MyPhotoBox extends StatefulWidget {
   const MyPhotoBox({super.key, required this.fallback, this.pick});
   final Widget fallback;
@@ -119,9 +161,8 @@ class _MyPhotoBoxState extends State<MyPhotoBox> {
     return ListenableBuilder(
       listenable: Listenable.merge([look, ?ps]),
       builder: (context, _) {
-        final has = look.photo != null;
-        final shared = ps?.mine != null;
-        final canShare = PhotoPolicy.canShare(st);
+        final ph = MyPhotoState.of(st);
+        final has = ph.has, shared = ph.shared, canShare = ph.canShare;
         return InfoBox(
           key: const ValueKey('my_photo_box'),
           tone: C.ol,
@@ -131,7 +172,7 @@ class _MyPhotoBoxState extends State<MyPhotoBox> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.t('s7_ph_title'), style: ts(14.5, w: FontWeight.w800)),
-                Text(s.t(shared ? 'gp_ph_sub_shared' : 'gp_ph_sub_local'), key: const ValueKey('ph_privacy'), style: ts(12.5, c: C.muted, h: 1.25)),
+                Text(s.t(ph.noteKey), key: const ValueKey('ph_privacy'), style: ts(12.5, c: C.muted, h: 1.25)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   GameBtn(
@@ -139,18 +180,15 @@ class _MyPhotoBoxState extends State<MyPhotoBox> {
                       icon: Icons.add_a_photo_rounded, expand: false, height: 38, fontSize: 13,
                       onTap: busy ? null : () => _run(() => pickAndSetMyPhoto(context, pick: widget.pick))),
                   if (has)
-                    GameBtn(key: const ValueKey('ph_remove'), label: s.t('s7_ph_remove'), kind: GameBtnKind.dark, color: C.red, icon: Icons.delete_outline_rounded, expand: false, height: 38, fontSize: 13, onTap: () {
-                      look.removePhoto();
-                      toast(context, s.t('s7_ph_removed'));
-                    }),
-                  if (canShare && has && !shared)
+                    GameBtn(key: const ValueKey('ph_remove'), label: s.t('s7_ph_remove'), kind: GameBtnKind.dark, color: C.red, icon: Icons.delete_outline_rounded, expand: false, height: 38, fontSize: 13, onTap: busy ? null : () => _run(() => removeMyPhoto(context))),
+                  if (canShare && look.photo != null && !shared)
                     GameBtn(key: const ValueKey('ph_share'), label: s.t('gp_ph_share'), kind: GameBtnKind.dark, color: C.ol, icon: Icons.group_rounded, expand: false, height: 38, fontSize: 13,
                         onTap: busy ? null : () => _run(() async {
-                              final e = await ps!.setMine(look.photo!);
+                              final e = await shareMyPhoto(st);
                               if (context.mounted) toast(context, s.t(e ?? 's7_ph_saved'));
                             })),
-                  // पुरानी upload (या नीति अभी बंद) — दोस्तों से हटाने का रास्ता हमेशा
-                  if (shared)
+                  // फ़ोटो केवल अपने फ़ोन पर रखनी हो: दोस्तों से हटाने का रास्ता हमेशा
+                  if (shared && look.photo != null)
                     GameBtn(key: const ValueKey('ph_unshare'), label: s.t('gp_ph_unshare'), kind: GameBtnKind.danger, icon: Icons.cloud_off_rounded, expand: false, height: 38, fontSize: 13,
                         onTap: busy ? null : () => _run(() async {
                               final e = await ps!.removeMine();
@@ -198,7 +236,13 @@ Future<bool> pickAndSetMyPhoto(BuildContext context, {Future<Uint8List?> Functio
     return false;
   }
   ProfileLook.of(st).setPhoto(jpg);
-  toast(context, s.t('gp_ph_saved'));
+  // 18+: वही फ़ोटो दोस्तों को भी (काटने के पन्ने पर यह लिखा था)
+  if (!PhotoPolicy.canShare(st)) {
+    toast(context, s.t('gp_ph_saved'));
+    return true;
+  }
+  final e = await shareMyPhoto(st);
+  if (context.mounted) toast(context, s.t(e == null ? 's7_ph_saved' : 'gp_ph_saved_wait'));
   return true;
 }
 
@@ -254,6 +298,9 @@ class _PhotoCropDialogState extends State<PhotoCropDialog> {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(s.t('gp_crop_t'), style: ts(17, w: FontWeight.w800, c: const Color(0xFFFFD45C))),
+          const SizedBox(height: 2),
+          Text(s.t(PhotoPolicy.canShare(AppScope.of(context)) ? 'gp_ph_note_adult' : 'gp_ph_local'),
+              key: const ValueKey('crop_who'), textAlign: TextAlign.center, style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.2)),
           const SizedBox(height: 2),
           Text(s.t('gp_crop_s'), textAlign: TextAlign.center, style: ts(12.5, c: C.muted, h: 1.2)),
           const SizedBox(height: 10),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:oprep_avatar/oprep_avatar.dart' show ShopCatalog;
 
+import '../widgets/photo_avatar.dart' show MyPhotoOr;
 import '../content/essentials.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart';
@@ -13,7 +14,7 @@ import 'essentials.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
-import '../widgets/player/player.dart' show PageTitle;
+import '../widgets/player/player.dart' show PageTitle, PlayerHexClip;
 import 'placeholder.dart';
 import '../widgets/progress/powerups.dart' show showPowerUps;
 
@@ -130,7 +131,7 @@ class CoinsHubScreen extends StatelessWidget {
           pad: const EdgeInsets.fromLTRB(10, 8, 12, 8),
           fill: const LinearGradient(colors: [Color(0xFF3A2A00), Color(0xFF1A1405), Color(0xFF0D1122)], stops: [0, .4, 1]),
           child: Row(children: [
-            Integrations.avatar(level: c.levelIndex, size: 46, equipped: c.equippedSet),
+            ClipPath(clipper: const PlayerHexClip(), child: MyPhotoOr(size: 46, fallback: Integrations.avatar(level: c.levelIndex, size: 46, equipped: c.equippedSet))),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

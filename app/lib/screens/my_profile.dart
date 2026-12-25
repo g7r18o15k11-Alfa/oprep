@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
+import '../cloud/photo_service.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart' show Levels;
 import '../core/l10n.dart' show S;
@@ -279,9 +280,10 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
     final s = st.s;
     final look = ProfileLook.of(st);
     return ListenableBuilder(
-      listenable: look,
+      listenable: Listenable.merge([look, if (st.cloud.signedIn) PhotoService.of(st.cloud)]),
       builder: (context, _) {
-        final has = look.photo != null;
+        final ph = MyPhotoState.of(st);
+        final has = ph.has;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Expanded(
@@ -324,10 +326,7 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
                 icon: Icons.delete_outline_rounded,
                 color: G.danger1,
                 label: s.t('gp_ph_remove'),
-                onTap: () {
-                  look.removePhoto();
-                  toast(context, s.t('s7_ph_removed'));
-                },
+                onTap: () => removeMyPhoto(context),
               ),
             ],
           ]),
@@ -335,7 +334,30 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
           Row(children: [
             const Icon(Icons.lock_rounded, size: 15, color: C.greenText),
             const SizedBox(width: 6),
-            Expanded(child: Text(s.t('gp_ph_local'), key: const ValueKey('gp_photo_privacy'), style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.25))),
+            Expanded(child: Text(s.t(ph.noteKey), key: const ValueKey('gp_photo_privacy'), style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.25))),
+            // 0.5.7 में "केवल इसी फ़ोन पर" कहकर लगी फ़ोटो अपने-आप नहीं जाती: छात्र ख़ुद दबाए
+            if (ph.canShare && look.photo != null && !ph.shared) ...[
+              const SizedBox(width: 8),
+              GameBtn(
+                key: const ValueKey('gp_photo_share'),
+                label: s.t('gp_ph_share_s'),
+                kind: GameBtnKind.accent,
+                color: const Color(0xFF16835A),
+                icon: Icons.group_rounded,
+                expand: false,
+                height: 38,
+                fontSize: 13,
+                onTap: _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        final e = await shareMyPhoto(st);
+                        if (!mounted) return;
+                        setState(() => _busy = false);
+                        if (context.mounted) toast(context, s.t(e ?? 's7_ph_saved'));
+                      },
+              ),
+            ],
           ]),
         ]);
       },
@@ -637,7 +659,7 @@ class _OptionTile extends StatelessWidget {
             height: 32,
             padding: const EdgeInsets.all(3),
             decoration: ShapeDecoration(shape: const PlayerHexShape(), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: c)),
-            child: ClipPath(clipper: const PlayerHexClip(), child: Container(color: G.s1, child: Integrations.avatar(level: st.coins.levelIndex, size: 24, equipped: st.coins.equippedSet, animate: false))),
+            child: ClipPath(clipper: const PlayerHexClip(), child: Container(color: G.s1, child: MyPhotoOr(size: 24, fallback: Integrations.avatar(level: st.coins.levelIndex, size: 24, equipped: st.coins.equippedSet, animate: false)))),
           ),
         );
       case LookGroup.hexStyle:

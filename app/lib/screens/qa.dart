@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
+import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../widgets/coach_marks.dart';
 
 import '../cloud/cloud_service.dart';
@@ -698,7 +699,7 @@ class _AnswerTile extends StatelessWidget {
         color: k,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            HexAvatar(size: 28, ring: k, child: LetterFace(a.name, color: commColorFor(a.name))),
+            HexAvatar(size: 28, ring: k, child: PersonPhotoOr(uid: a.uid, size: 60, fallback: LetterFace(a.name, color: commColorFor(a.name)))),
             const SizedBox(width: 7),
             Expanded(child: Text(a.deletedUser ? s.t('ch_deleted_user') : '@${a.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: a.deletedUser ? G.faint : Color.lerp(k, Colors.white, .3)))),
             if (a.ok) CommTag(s.t('qa_verified'), color: G.green, icon: Icons.verified_rounded, solid: true),

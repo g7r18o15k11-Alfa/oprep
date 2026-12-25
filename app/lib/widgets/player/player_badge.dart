@@ -13,7 +13,7 @@ import '../../integrations.dart';
 import '../../screens/person_sheet.dart' show PublicProfile;
 import '../common.dart';
 import '../gfx/game.dart';
-import '../photo_avatar.dart' show MyPhotoOr, FriendPhotoOr;
+import '../photo_avatar.dart' show MyPhotoOr, FriendPhotoOr, PersonPhotoOr;
 import '../sensitive.dart';
 
 /// बैज का आकार — large: साइड पैनल/प्रोफ़ाइल पन्ना (षट्कोण 62 dp) · medium: PlayerBar/ऊपरी कार्ड (44 dp) ·
@@ -263,7 +263,7 @@ class PlayerHexAvatar extends StatelessWidget {
     final fallback = data.photo ?? Integrations.avatar(level: data.levelIndex, size: inner, equipped: data.equipped, animate: false);
     final pic = data.isMe
         ? MyPhotoOr(size: inner, fallback: fallback)
-        : (data.friendPhoto && data.uid != null ? FriendPhotoOr(uid: data.uid!, size: inner, fallback: fallback) : fallback);
+        : (data.friendPhoto && data.uid != null ? FriendPhotoOr(uid: data.uid!, size: inner, fallback: fallback) : PersonPhotoOr(uid: data.uid, size: inner, fallback: fallback));
     final tagText = size == PlayerBadgeSize.small ? s.f('ga_lv', {'n': data.levelNo}) : s.f('plb_level', {'n': data.levelNo});
     final tagSize = switch (size) { PlayerBadgeSize.large => 10.5, PlayerBadgeSize.medium => 8.5, PlayerBadgeSize.small => 7.5 };
     // large: टैग षट्कोण के नीचे (अलग जगह); medium/small: षट्कोण के निचले किनारे पर चढ़ा (पट्टी पतली रहे)

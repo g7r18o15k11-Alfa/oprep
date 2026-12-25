@@ -193,7 +193,11 @@ class RecIntroData {
     this.line = '',
     this.level = 0,
     this.equipped = const [],
+    this.photo = false,
   });
+
+  /// अपनी फ़ोटो दिखाएँ? (18+ और पहचान दिखाना चुना हो; वरना कार्टून)
+  final bool photo;
   final RecMode mode;
   final RecTheme theme;
 
@@ -278,7 +282,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
                 shape: BoxShape.circle, border: Border.all(color: st.accent, width: 3), boxShadow: [BoxShadow(color: st.accent.withValues(alpha: .55), blurRadius: 26)]), // oval-ok: गोल अवतार (वीडियो-परिचय)
-            child: friendAvatar(d.level, d.equipped, 140),
+            child: friendAvatar(d.level, d.equipped, 140, mine: d.photo),
           ),
         ),
         const SizedBox(height: 14),

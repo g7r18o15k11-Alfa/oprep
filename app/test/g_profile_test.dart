@@ -1,6 +1,6 @@
-// खंड G (फ़ोन-जाँच 3, निदेशक 20 दिसं) — MY PROFILE: बीच में बड़ा "MY PROFILE", अपनी फ़ोटो (काटकर, केवल इसी फ़ोन में),
+// खंड G (फ़ोन-जाँच 3, निदेशक 20 दिसं) — MY PROFILE: बीच में बड़ा "MY PROFILE", अपनी फ़ोटो (काटकर, 18+ हों तो दोस्तों को भी),
 // सज्जा (फ़्रेम/षट्कोण-शैली/बैनर/कार्ड-रंग/उपाधि/पसंदीदा विषय/परीक्षा) जो लेवल या सिक्कों से खुले, पूर्णता-मीटर,
-// साझा प्रोफ़ाइल पन्ने (person_sheet) में भी वही। निजता: फ़ोटो/सज्जा कभी server पर नहीं, दूसरों की फ़ोटो भी नहीं दिखती।
+// साझा प्रोफ़ाइल पन्ने (person_sheet) में भी वही। निजता: सज्जा कभी server पर नहीं; फ़ोटो केवल 18+ की और केवल आपसी दोस्तों को।
 // चलाएँ: flutter test test/g_profile_test.dart   (goldens: --update-goldens → test/goldens/g_profile/, gitignored)
 import 'dart:io';
 
@@ -10,6 +10,7 @@ import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
+import 'package:oprep/cloud/photo_service.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/profile_look.dart';
 import 'package:oprep/screens/onboarding.dart' show ProfileEditScreen;
@@ -119,7 +120,7 @@ void main() {
   });
   tearDown(() {
     debugPhotoPicker = null;
-    PhotoPolicy.friendShare = false;
+    PhotoPolicy.friendShare = true;
   });
 
   group('सज्जा का नियम', () {
@@ -190,44 +191,98 @@ void main() {
   });
 
   group('निजता / नाबालिग-सुरक्षा', () {
-    testWidgets('अपनी फ़ोटो बिना खाते के भी, केवल इसी फ़ोन में; दोस्तों की फ़ोटो नहीं दिखती; 18+ नियम', (t) async {
+    testWidgets('18+ न चुना हो: फ़ोटो केवल इसी फ़ोन में, server पर नहीं; साझा करने का बटन नहीं', (t) async {
       _phone(t);
       final (st, db) = await _signed(t);
-      final look = ProfileLook.of(st);
-      final jpg = cropAvatarSquare(CropJob(prepareForCrop(_photo())!.$1))!;
-      look.setPhoto(jpg);
-      // server पर कुछ नहीं
-      expect(db.docs.keys.where((k) => k.startsWith('photo/')), isEmpty);
-      expect(db.docs['users/u_me']?.keys, isNot(contains('look')));
-      // दोस्त की पुरानी upload मौजूद हो तब भी नहीं दिखती (नीति बंद)
-      db.docs['photo/u_b'] = {'b': jpg, 'at': DateTime(2026)};
-      await t.pumpWidget(app(
-        st,
-        Scaffold(
-          body: Column(children: [
-            const MyPhotoOr(size: 60, fallback: SizedBox(key: ValueKey('fb_me'))),
-            const FriendPhotoOr(uid: 'u_b', size: 60, fallback: SizedBox(key: ValueKey('fb_friend'))),
-            const FriendPhotoActions(uid: 'u_b', username: 'priya'),
-            MyPhotoBox(fallback: const SizedBox()),
-          ]),
-        ),
-      ));
+      ProfileLook.of(st).setPhoto(cropAvatarSquare(CropJob(prepareForCrop(_photo())!.$1))!);
+      Future<void> no(String why) async {
+        expect(PhotoPolicy.canShare(st), isFalse, reason: why);
+        expect(await shareMyPhoto(st), isNotNull, reason: why);
+        expect(db.docs.keys.where((k) => k.startsWith('photo/')), isEmpty, reason: why);
+      }
+
+      st.adult = null;
+      await no('पूछा ही नहीं');
+      st.answerAdult(false);
+      await no('"18 से कम" चुना');
+      st.answerAdult(true);
+      st.profile.dob = '2010-01-01';
+      await no('जन्मतिथि 18 से कम');
+      await t.pumpWidget(app(st, Scaffold(body: MyPhotoBox(fallback: const SizedBox()))));
       await settle(t);
       expect(_k('my_photo'), findsWidgets);
-      expect(_k('fb_friend'), findsOneWidget);
-      expect(_k('ph_report'), findsNothing);
-      expect(_k('ph_share'), findsNothing, reason: 'नीति बंद: "दोस्तों को भी दिखाएँ" नहीं');
-      expect(find.text(st.s.t('gp_ph_sub_local')), findsOneWidget);
-      // नीति खुले तब भी: 18 से कम (या जन्मतिथि नहीं) = नहीं
-      PhotoPolicy.friendShare = true;
-      st.profile.dob = '2010-01-01';
-      expect(PhotoPolicy.canShare(st), isFalse);
+      expect(_k('ph_share'), findsNothing);
+      expect(find.text(st.s.t('gp_ph_local')), findsOneWidget);
       st.profile.dob = null;
-      expect(PhotoPolicy.canShare(st), isFalse);
-      st.profile.dob = '2000-01-01';
       expect(PhotoPolicy.canShare(st), isTrue);
       PhotoPolicy.friendShare = false;
       expect(PhotoPolicy.canShare(st), isFalse);
+      await teardown(t);
+    });
+
+    testWidgets('18+: दोस्तों को फ़ोटो, अनजान का कार्टून; हटाएँ तो सब जगह से; 18 से कम हुए तो server से भी हटे', (t) async {
+      _phone(t);
+      final (st, db) = await _signed(t);
+      st.answerAdult(true);
+      final look = ProfileLook.of(st);
+      final jpg = cropAvatarSquare(CropJob(prepareForCrop(_photo())!.$1))!;
+      look.setPhoto(jpg);
+      final ps = PhotoService.of(st.cloud);
+      expect(MyPhotoState.of(st).shared, isFalse, reason: 'पहले से लगी फ़ोटो अपने-आप नहीं जाती');
+      expect(await shareMyPhoto(st), isNull);
+      expect(db.docs.containsKey('photo/u_me'), isTrue);
+      expect(MyPhotoState.of(st).shared, isTrue);
+      // u_b = आपसी मित्र, u_x = अनजान (दोनों की फ़ोटो server पर है)
+      db.docs['photo/u_b'] = {'b': jpg, 'at': DateTime(2026)};
+      db.docs['photo/u_x'] = {'b': jpg, 'at': DateTime(2026)};
+      db.docs['friends/u_me/list/u_b'] = {'status': 'ok', 'username': 'priya', 'at': DateTime(2026)};
+      db.docs['friends/u_me/list/u_x'] = {'status': 'out', 'username': 'xyz', 'at': DateTime(2026)};
+      await t.runAsync(() => st.cloud.friends());
+      expect(ps.mutual, {'u_b'});
+      Widget all() => app(
+            st,
+            const Scaffold(
+              body: Column(children: [
+                PersonPhotoOr(uid: 'u_me', size: 60, fallback: SizedBox(key: ValueKey('fb_me'))),
+                PersonPhotoOr(uid: 'u_b', size: 60, fallback: SizedBox(key: ValueKey('fb_friend'))),
+                PersonPhotoOr(uid: 'u_x', size: 60, fallback: SizedBox(key: ValueKey('fb_x'))),
+                FriendPhotoActions(uid: 'u_b', username: 'priya'),
+              ]),
+            ),
+          );
+      await t.pumpWidget(all());
+      await settle(t);
+      expect(_k('my_photo'), findsOneWidget);
+      expect(_k('fb_friend'), findsNothing);
+      expect(_k('fb_x'), findsOneWidget, reason: 'अनजान = कार्टून');
+      expect(_k('ph_report'), findsOneWidget, reason: 'शिकायत का रास्ता बना रहे');
+      // हटाएँ
+      await removeMyPhoto(t.element(_k('fb_x')));
+      await settle(t);
+      expect(db.docs.containsKey('photo/u_me'), isFalse);
+      expect(_k('fb_me'), findsOneWidget);
+      expect(MyPhotoState.of(st).has, isFalse);
+      await t.pump(const Duration(seconds: 4));
+      // दोबारा भेजी, फिर जन्मतिथि से 18 से कम: अगली बार ऐप खुलते ही server से हटे, अपने फ़ोन में रहे
+      look.setPhoto(jpg);
+      expect(await shareMyPhoto(st), isNull);
+      st.profile.dob = '2010-01-01';
+      await ps.syncMine();
+      expect(db.docs.containsKey('photo/u_me'), isFalse);
+      expect(look.photo, isNotNull);
+      await teardown(t);
+    });
+
+    testWidgets('नया फ़ोन: अपनी भेजी फ़ोटो वापस आए (एक ही बार पूछकर)', (t) async {
+      final (st, db) = await _signed(t);
+      st.answerAdult(true);
+      final jpg = cropAvatarSquare(CropJob(prepareForCrop(_photo())!.$1))!;
+      db.docs['photo/u_me'] = {'b': jpg, 'at': DateTime(2026)};
+      final ps = PhotoService.of(st.cloud);
+      expect(ps.mine, isNull);
+      await ps.syncMine();
+      expect(ps.mine, jpg);
+      expect(MyPhotoState.of(st).shared, isTrue);
       await teardown(t);
     });
 
@@ -272,7 +327,17 @@ void main() {
       await _waitUntil(t, () => look.photo != null);
       await settle(t);
       expect(_k('my_photo'), findsWidgets);
-      expect(db.docs.keys.where((k) => k.startsWith('photo/')), isEmpty, reason: 'फ़ोटो कहीं upload नहीं');
+      expect(db.docs.keys.where((k) => k.startsWith('photo/')), isEmpty, reason: '18+ नहीं चुना: फ़ोटो कहीं upload नहीं');
+      // 18+ चुना: बटन आए, दबाने पर दोस्तों को भी, और पंक्ति यही कहे
+      st.answerAdult(true);
+      await settle(t);
+      await t.pump(const Duration(seconds: 4));
+      await t.tap(_k('gp_photo_share'));
+      await settle(t);
+      expect(db.docs.containsKey('photo/u_me'), isTrue);
+      expect(find.text(st.s.t('gp_ph_note_shared')), findsOneWidget);
+      expect(_k('gp_photo_share'), findsNothing);
+      await t.pump(const Duration(seconds: 4));
       expect(_k('gp_photo_remove'), findsOneWidget);
       // पट्टियाँ: एक समय एक
       await _tap(t, _k('gp_sec_frame'));
@@ -342,6 +407,7 @@ void main() {
     testWidgets('$tag MY PROFILE — goldens', (t) async {
       _phone(t, w: w);
       final (st, _) = await _signed(t, lang: lang);
+      st.answerAdult(true);
       st.coins.earn('study5', 2400, popup: false);
       final look = ProfileLook.of(st);
       await t.runAsync(() async => look.setPhoto(cropAvatarSquare(CropJob(prepareForCrop(_photo())!.$1, left: 150, top: 0, side: 600))!));

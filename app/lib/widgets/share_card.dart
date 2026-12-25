@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../cloud/photo_service.dart' show PhotoPolicy;
 import '../core/l10n.dart';
 import '../screens/friends.dart' show friendAvatar;
 import 'common.dart';
@@ -46,7 +47,10 @@ const sharePixelRatio = 3.0;
 
 /// कार्ड का चित्र (ऐप की अपनी डिज़ाइन-भाषा: गहरा पृष्ठ, सुनहरी चमक, अर्थ-रंग)
 class ShareCard extends StatelessWidget {
-  const ShareCard({super.key, required this.ach, required this.size, required this.username, required this.level, required this.equipped});
+  const ShareCard({super.key, required this.ach, required this.size, required this.username, required this.level, required this.equipped, this.photo = false});
+
+  /// अपनी फ़ोटो दिखाएँ? यह चित्र फ़ोन से बाहर जाता है, इसलिए केवल 18+ (वरना कार्टून)
+  final bool photo;
   final ShareAch ach;
   final ShareSize size;
   final String username;
@@ -99,7 +103,7 @@ class ShareCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [BoxShadow(color: c.withValues(alpha: .5), blurRadius: 28)]), // oval-ok: गोल अवतार (शेयर-चित्र)
-                    child: friendAvatar(level, equipped, story ? 120 : 100),
+                    child: friendAvatar(level, equipped, story ? 120 : 100, mine: photo),
                   ),
                   Positioned(
                     right: -10,
@@ -236,6 +240,7 @@ class ShareCardScreenState extends State<ShareCardScreen> {
                       username: st.cloud.username ?? '',
                       level: st.coins.levelIndex,
                       equipped: st.coins.equippedSet.toList(),
+                      photo: PhotoPolicy.adult(st),
                     ),
                   ),
                 ),

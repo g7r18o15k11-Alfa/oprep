@@ -50,10 +50,15 @@ String agoText(AppState st, Duration d) {
   return s.f('ago_d', {'n': d.inDays});
 }
 
-Widget friendAvatar(int level, List<String> equipped, double size) => Container(
+/// [mine] = अपना अवतार: फ़ोटो लगाई हो तो वही, वरना कार्टून
+Widget friendAvatar(int level, List<String> equipped, double size, {bool mine = false}) => Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: levelRing(level), width: 2)),
-      child: ClipOval(child: Integrations.avatar(level: level, size: size, equipped: equipped.toSet(), animate: false)),
+      child: ClipOval(
+        child: mine
+            ? MyPhotoOr(size: size, fallback: Integrations.avatar(level: level, size: size, equipped: equipped.toSet(), animate: false))
+            : Integrations.avatar(level: level, size: size, equipped: equipped.toSet(), animate: false),
+      ),
     );
 
 // ------------------------------------------------------------ सूची
@@ -374,7 +379,7 @@ class TogetherInviteBanner extends StatelessWidget {
             color: G.green,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                HexAvatar(size: 36, ring: G.green, online: true, child: LetterFace(i.name, color: commColorFor(i.name))),
+                HexAvatar(size: 36, ring: G.green, online: true, child: PersonPhotoOr(uid: i.from, size: 60, fallback: LetterFace(i.name, color: commColorFor(i.name)))),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cloud/photo_service.dart';
 import '../cloud/sync_logic.dart' show minAppAge;
 import '../core/app_state.dart';
 import '../core/flavor.dart';
@@ -946,6 +947,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final districtChanged = draft.district != st.profile.district;
     st.updateProfile(draft);
     if (cloud.signedIn && districtChanged) cloud.syncNow(force: true).ignore();
+    PhotoService.of(cloud).syncMine().ignore(); // जन्मतिथि बदलकर 18 से कम हुई: दोस्तों को दिखती फ़ोटो हटे
     if (!mounted) return;
     Navigator.pop(context);
     toast(context, s.t('prof_saved'));

@@ -186,7 +186,7 @@ class PersonSheetState extends State<PersonSheet> {
       // खंड G: अपनी फ़ोटो/सज्जा MY PROFILE में — केवल इसी फ़ोन पर (दूसरों को यह पन्ना कार्टून-अवतार और रैंक-रंग में दिखता है)
       _InfoStrip(key: const ValueKey('ps_me'), color: G.green, icon: Icons.verified_user_rounded, text: s.t('ps_this_is_you')),
       const SizedBox(height: 6),
-      _InfoStrip(key: const ValueKey('ps_photo_local'), color: G.cyan, icon: Icons.lock_rounded, text: s.t('gp_ph_local_s')),
+      _InfoStrip(key: const ValueKey('ps_photo_local'), color: G.cyan, icon: Icons.lock_rounded, text: s.t(MyPhotoState.of(st).shared ? 'gp_ph_note_shared' : 'gp_ph_local_s')),
       const SizedBox(height: 8),
       GameBtn(
         key: const ValueKey('ps_edit_profile'),
@@ -195,7 +195,7 @@ class PersonSheetState extends State<PersonSheet> {
         icon: Icons.brush_rounded,
         onTap: () => Navigator.push(context, page(const ProfileEditScreen())),
       ),
-      // पुरानी (v0.3.7) दोस्तों वाली upload हो तो उसे हटाने का रास्ता यहीं
+      // फ़ोटो दोस्तों को दिख रही हो तो हटाने का रास्ता यहीं
       if (st.cloud.signedIn && PhotoService.of(st.cloud).mine != null) ...[
         const SizedBox(height: 6),
         MyPhotoBox(fallback: friendAvatar(d.profile.level, d.profile.equipped, 48)),

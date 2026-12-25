@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 
+import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../cloud/cloud_service.dart';
 import '../cloud/live_logic.dart';
 import '../cloud/live_service.dart';
@@ -432,7 +433,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
               color: commColorFor(f.username),
               hot: friend?.uid == f.uid,
               height: 46,
-              lead: HexAvatar(size: 30, ring: commColorFor(f.username), glow: false, child: LetterFace(f.username, color: commColorFor(f.username))),
+              lead: HexAvatar(size: 30, ring: commColorFor(f.username), glow: false, child: PersonPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username)))),
               title: '@${f.username}',
               trailing: StripGo(color: commColorFor(f.username)),
               onTap: () => setState(() {
@@ -684,7 +685,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
   @override
   Widget build(BuildContext context) {
     final l = look;
-    if (l == null) return LetterAvatar(name: widget.name, size: widget.size);
+    if (l == null) return PersonPhotoOr(uid: widget.uid, size: widget.size, fallback: LetterAvatar(name: widget.name, size: widget.size));
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
@@ -692,7 +693,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
         border: Border.all(color: levelRing(l.$1), width: 2),
       ),
       child: ClipOval(
-        child: Integrations.avatar(level: l.$1, size: widget.size - 6, equipped: l.$2.toSet(), animate: false),
+        child: PersonPhotoOr(uid: widget.uid, size: widget.size - 6, fallback: Integrations.avatar(level: l.$1, size: widget.size - 6, equipped: l.$2.toSet(), animate: false)),
       ),
     );
   }

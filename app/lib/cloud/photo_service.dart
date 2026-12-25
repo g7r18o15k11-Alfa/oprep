@@ -15,6 +15,19 @@ import '../core/app_state.dart';
 import 'cloud_service.dart';
 import 'doc_store.dart';
 
+/// फ़ोटो कौन देखे: एक जगह का फ़ैसला
+class PhotoPolicy {
+  /// true (निदेशक, 25 दिसं: "अपनी फ़ोटो या कार्टून, जो चुनें वही हर जगह"): 18+ छात्र की फ़ोटो उसके आपसी मित्रों को भी दिखती है
+  /// (firestore.rules: photo/{uid})। अनजान छात्रों को हमेशा कार्टून। false = फ़ोटो केवल इसी फ़ोन पर।
+  static bool friendShare = true;
+
+  /// जिसने "18+" ख़ुद चुना और जन्मतिथि भी उससे न टकराए। बाकी सबकी फ़ोटो केवल उनके अपने फ़ोन पर।
+  static bool adult(AppState st) => st.adult == true && !st.isMinor;
+
+  /// इस छात्र की फ़ोटो दोस्तों तक जा सकती है?
+  static bool canShare(AppState st) => friendShare && st.cloud.signedIn && adult(st);
+}
+
 class PhotoRules {
   static const px = 256;
   static const maxBytes = 61440;
@@ -61,6 +74,35 @@ class PhotoService extends ChangeNotifier with SafeNotifier {
   Set<String> get hidden => {for (final x in (_local['hide'] as List? ?? const [])) '$x'};
 
   final Map<String, Future<Uint8List?>> _cache = {};
+
+  /// आपसी मित्र (पिछली मित्र-सूची से): लीडरबोर्ड, ग्रुप, उत्तर आदि में केवल इन्हीं की फ़ोटो माँगी जाती है, अनजान की कभी नहीं
+  Set<String> get mutual => {for (final x in (_local['mut'] as List? ?? const [])) '$x'};
+
+  void noteMutual(Iterable<String> uids) {
+    final n = uids.toSet(), old = mutual;
+    if (n.length == old.length && n.containsAll(old)) return;
+    _cache.removeWhere((k, _) => !n.contains(k));
+    _save({..._local, 'mut': n.toList()});
+    notifyListeners();
+  }
+
+  /// ऐप खुलने और प्रोफ़ाइल सहेजने पर: (1) नया फ़ोन हो तो अपनी भेजी फ़ोटो एक बार वापस लाएँ,
+  /// (2) छात्र 18+ न रहा (या चुना ही नहीं) तो भेजी हुई फ़ोटो server से हटे।
+  Future<void> syncMine() async {
+    final db = cloud.store, u = me;
+    if (db == null || u == null || !cloud.signedIn) return;
+    if (mine == null && _local['chk'] != true) {
+      try {
+        final b = (await db.get('photo/$u'))?['b'];
+        if (me != u) return; // बीच में खाता बदल गया
+        _save({..._local, 'chk': true, if (b is List<int>) 'me': base64Encode(b)});
+        if (b is List<int>) notifyListeners();
+      } on CloudError {
+        return; // अगली बार
+      }
+    }
+    if (mine != null && !PhotoPolicy.canShare(st)) await removeMine();
+  }
 
   /// null = ठीक; वरना l10n key
   Future<String?> setMine(Uint8List jpg) async {

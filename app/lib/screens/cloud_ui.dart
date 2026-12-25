@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../widgets/share_card.dart';
 
 import '../cloud/cloud_service.dart';
@@ -391,7 +392,7 @@ Color levelRing(int level) => switch (level) {
 Widget _ringAvatar(BoardRow r, double size) => Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: levelRing(r.level), width: 2)),
-      child: ClipOval(child: Integrations.avatar(level: r.level, size: size, equipped: r.equipped.toSet(), animate: false)),
+      child: ClipOval(child: PersonPhotoOr(uid: r.uid, size: size, fallback: Integrations.avatar(level: r.level, size: size, equipped: r.equipped.toSet(), animate: false))),
     );
 
 /// Home / साथी टैब का झलक-कार्ड: छोटा चबूतरा + "तुम #14 ▲3" + XP-पट्टी + "पूरा बोर्ड ›"
@@ -1394,7 +1395,7 @@ class _MembersSheetState extends State<MembersSheet> {
                     color: m.online ? G.green : commColorFor(m.username),
                     height: 50,
                     hot: m.online,
-                    lead: HexAvatar(size: 32, ring: levelRing(m.level), online: m.online, glow: false, child: Integrations.avatar(level: m.level, size: 60, animate: false)),
+                    lead: HexAvatar(size: 32, ring: levelRing(m.level), online: m.online, glow: false, child: PersonPhotoOr(uid: m.uid, size: 60, fallback: Integrations.avatar(level: m.level, size: 60, animate: false))),
                     title: '@${m.username}',
                     sub: [s.t(m.online ? 'gr_online' : 'gr_offline'), if (m.todayMin > 0) s.f('cx_today_min', {'m': m.todayMin})].join(' · '),
                     trailing: host && m.uid != st.cloud.uid
