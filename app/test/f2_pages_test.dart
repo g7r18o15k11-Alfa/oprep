@@ -231,7 +231,8 @@ void main() {
       expect((rec.center.dy - bar.center.dy).abs(), lessThan(3), reason: 'उसी पंक्ति में');
       expect(rec.right, lessThanOrEqualTo(w), reason: 'स्क्रीन के अंदर');
       expect(rec.height, lessThanOrEqualTo(44), reason: 'कॉम्पैक्ट');
-      expect(find.descendant(of: _k('aaj_rec_share'), matching: find.text(st.s.t('f2_rec_share'))), findsOneWidget);
+      final recText = find.descendant(of: _k('aaj_rec_share'), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data ?? '').join(' ');
+      expect(recText.replaceAll(RegExp(r'\s+'), ' ').trim(), st.s.t('f2_rec_share'), reason: 'पूरा नाम, चाहे दो पंक्ति में टूटे');
       // परीक्षा का नाम अब भी पूरा दिखे (कटे नहीं — FittedBox)
       expect(find.byKey(const ValueKey('aaj_exam_name')), findsOneWidget);
       await t.tap(_k('aaj_rec_share'));
