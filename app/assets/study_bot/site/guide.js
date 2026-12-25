@@ -289,7 +289,7 @@ function pFindTopic(body, want, orig, noAnswer) {
     if (r.subject && r.q.length <= 2 && (!top || top.nameScore <= r.subject.score + 0.05)) return pSubject({ s: r.subject.s, want: want });
     if (r.chapter && (!top || top.nameScore < r.chapter.score)) return pChapter({ s: r.chapter.s, c: r.chapter.c, want: want });
     // one clear topic: the only one, a strong name match, or the only one whose NAME matches at all (the others only mention the words)
-    if (top && (tp.length === 1 || (top.nameScore >= 0.6 && tp[1].nameScore < top.nameScore - 0.1) || (top.nameScore >= 0.2 && tp.slice(1).every(function (o) { return o.nameScore < 0.1; })))) return pTopic({ t: top.t, want: want, term: top.nameScore < 0.2 ? body : '' });
+    if (top && (tp.length === 1 || (top.nameScore >= 0.95 && tp[1].nameScore < top.nameScore) || (top.nameScore >= 0.6 && tp[1].nameScore < top.nameScore - 0.1) || (top.nameScore >= 0.2 && tp.slice(1).every(function (o) { return o.nameScore < 0.1; })))) return pTopic({ t: top.t, want: want, term: top.nameScore < 0.2 ? body : '' });
     if (tp.length > 1) {
       var items = tp.map(function (o) { var x = PK.top[o.t]; return { label: tn(x) + ' · ' + shortName(nm(x.S)) + (pLocked(x) ? ' 🔒' : ''), act: 'pT', arg: { t: o.t, want: want || '', term: o.nameScore < 0.2 ? body : '' } }; });
       items.push(MENU_CHIP());
@@ -303,15 +303,26 @@ function pNotFound(text) {
   QUEUE.push({ text: String(text).slice(0, 200), time: Date.now(), lang: ST.lang, status: 'pending' }); if (QUEUE.length > 100) QUEUE = QUEUE.slice(-100); LS.set('sb_extra_queue', QUEUE);
   return say({ k: 'chips', d: { text: T('यह अभी ' + pExamName() + ' की हमारी जाँची हुई सामग्री में नहीं मिला। मैं अंदाज़े से जवाब नहीं देता।\nवर्तनी बदलकर या टॉपिक का नाम लिखकर देखिए, या विषय चुनिए:', 'I could not find this in our checked ' + pExamName() + ' content, and I do not answer by guessing.\nTry another spelling or the topic name, or choose a subject:'), items: pSubjChips().slice(0, 8).concat([MENU_CHIP()]) } });
 }
+// roman Hindi ("bihar ki rajdhani kya hai") is Hindi: it is searched in the Hindi lines, never in the English ones
+var P_ROMAN_HI = /(^|[^a-z])(ka|ki|ke|ko|mein|hai|hain|tha|thi|kya|kaun|kab|kahan|kaha|kis|kisne|kise|kisko|kitne|kitni|kitna|kaise|kyon|kyu|kyun|hua|hui|hue|aur|nahi|nahin|wala|wale|wali|batao|bataiye|kisliye|konsa|kaunsa)(?![a-z])/i;
+// A typed question. The index searched is the language the student TYPED in (Devanagari, roman Hindi or English);
+// the answer is always shown in the language they CHOSE, and only when that row has clean text in it.
 function pAnswer(text) {
-  var L = ST.lang;
-  return pcall('findQ', PK.exam, text, L).then(function (g) {
-    if (g) return pShowAns({ q: g.q, text: g.ans, fact: g.fact, label: g.pyq ? (g.label || (g.year ? T('पिछला पेपर ', 'Previous-year paper ') + g.year : '')) : '', key: g.key, topic: g.topic, sup: [] });
-    return pcall('find', PK.exam, text, L).then(function (f) {
-      if (f) return pShowAns({ q: '', text: f.text, fact: '', label: '', key: 'P:' + PK.exam + ':ol:' + f.id, topic: f.topic, sup: f.sup || [], sname: f.topic ? '' : (L === 'en' ? f.sen : f.shi) });
-      if (L === 'en') return false;                 // the big Hindi bank answers only in Hindi
-      return pBank(text);
+  var L = ST.lang, dev = /[\u0900-\u097F]/.test(text), idx = [dev || P_ROMAN_HI.test(text) ? 'hi' : 'en'];
+  function tryIdx(k) {
+    if (k >= idx.length) return Promise.resolve(null);
+    return pcall('findQ', PK.exam, text, idx[k], L).then(function (g) {
+      if (g) return { q: g.q, text: g.ans, fact: g.fact, label: g.pyq ? (g.label || (g.year ? T('पिछला पेपर ', 'Previous-year paper ') + g.year : '')) : '', key: g.key, topic: g.topic, sup: [] };
+      return pcall('find', PK.exam, text, idx[k], L).then(function (f) {
+        if (f) return { q: '', text: f.text, fact: '', label: '', key: 'P:' + PK.exam + ':ol:' + f.id, topic: f.topic, sup: f.sup || [], sname: f.topic ? '' : (L === 'en' ? f.sen : f.shi) };
+        return tryIdx(k + 1);
+      });
     });
+  }
+  return tryIdx(0).then(function (a) {
+    if (a) return pShowAns(a);
+    if (L === 'en' || !dev) return false;          // the big Hindi bank is asked only Hindi questions written in Devanagari
+    return pBank(text);
   }).catch(function () { return false; });
 }
 function pShowAns(a) {
@@ -346,9 +357,20 @@ var P_BANK_TOLD = false;
 function pBank(text) {
   if (!P_BANK_TOLD) { P_BANK_TOLD = true; if (!READY) say({ k: 'text', d: { text: 'ALFA का बड़ा अध्ययन-बैंक खोल रहा हूँ (एक बार, कुछ पल)…' } }, true); }
   return call('ask', text, examCode()).then(function (r) {
-    if (!r || r.type !== 'answer' || !r.main) return false;
+    if (!r || r.type !== 'answer' || !r.main || !pBankFits(text, r)) return false;
     r.lang = 'hi'; showAnswer(r); goalTick(); addPts(2, 'ask'); return true;
   }).catch(function () { return false; });
+}
+// second look at a big-bank answer: every content word of the question (by its first letters) must be in the answer shown; otherwise it is not an answer
+var P_STOPQ = {};
+('का की के को में से पर ने और या है हैं था थे थी हो हुआ हुई हुए होता होती होते गया गई गए किया कि यह वह इस उस एक भी तो ही तक लिए साथ द्वारा कौन क्या कब कहाँ कहां किस किसे किसने किसको किन कितने कितना कितनी कैसे क्यों सा सी से बताओ बताइए नाम थीं').split(' ').forEach(function (w) { P_STOPQ[w] = 1; });
+function pBankFits(text, r) {
+  var ans = ' ' + [r.main.text].concat((r.support || []).map(function (s) { return s.text; })).join(' ').replace(/\u093C/g, '') + ' ';
+  var words = String(text).replace(/\u093C/g, '').replace(/[^\u0900-\u097F0-9A-Za-z]+/g, ' ').trim().split(' ').filter(function (w) { return w.length > 1 && !P_STOPQ[w]; });
+  if (!words.length) return false;
+  var miss = 0;
+  for (var i = 0; i < words.length; i++) { var w = words[i], stem = /^[0-9]+$/.test(w) ? w : w.slice(0, Math.max(3, w.length - 2)); if (ans.indexOf(stem) < 0) miss++; }
+  return miss === 0;
 }
 var P_EXAM_RX = /(दरोगा|दारोगा|सिपाही|कांस्टेबल|ssc|एसएससी|cgl|chsl|mts|ntpc|एनटीपीसी|group ?d|ग्रुप ?डी|cpo|upsc|uppsc|bpsc|bssc|rpf|up ?si|यूपी पुलिस|रेलवे|railway|rrb|daroga|sipahi)/i;
 

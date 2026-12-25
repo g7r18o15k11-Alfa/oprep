@@ -29,8 +29,8 @@ function stemEn(t) {
 }
 function stem(t) { return /[\u0900-\u097F]/.test(t) ? stemHi(t) : stemEn(t); }
 var STOP = {};
-('का की के को में से पर ने और या है हैं था थे थी हो हुआ हुई हुए होता होती होते गया गई गए किया कि यह वह इस उस ये वे एक भी तो ही तक लिए साथ द्वारा कौन क्या कब कहाँ कहां किस किसे किसने किसको कितने कितना कितनी कैसे क्यों बारे बताओ बताइए बताएं बताना दो दीजिए दे चाहिए मुझे मुझको हमें मेरा मेरे अपना कुछ सब सभी कोई वाला वाले वाली नाम ' +
- 'the a an of in on at to for from by with and or is are was were be been it this that these those what which who whom whose when where why how many much does do did has have had about tell me please give show i we you my our your can could would will shall ' +
+('का की के को में से पर ने और या है हैं था थे थी हो हुआ हुई हुए होता होती होते गया गई गए किया कि यह वह इस उस ये वे एक भी तो ही तक लिए साथ द्वारा कौन क्या कब कहाँ कहां किस किसे किसने किसको कितने कितना कितनी कैसे क्यों बारे बताओ बताइए बताएं बताना दो दीजिए दे चाहिए मुझे मुझको हमें मेरा मेरे अपना कुछ सब सभी कोई वाला वाले वाली नाम निम्नलिखित निम्न निम्नांकित सा सी ' +
+ 'the a an of in on at to for from by with and or is are was were be been it this that these those what which who whom whose when where why how many much does do did has have had about tell me please give show i we you my our your can could would will shall following ' +
  'ka ki ke ko me mein se par ne aur ya hai hain tha the thi hua hui hue kya kaun kab kahan kis kisne kitne kaise kyon kyu batao bataiye do dijiye chahiye mujhe hume mera').split(' ').forEach(function (w) { STOP[w] = 1; });
 function toks(s) { return norm(s).split(' ').filter(Boolean).map(stem); }
 function ctoks(s) { return toks(s).filter(function (t) { return !STOP[t] && t.length > 1; }); }
@@ -291,6 +291,13 @@ var MUST = {}, SUPER = {};
   .split(' ').forEach(function (w) { MUST[stem(norm(w))] = 1; });
 ('largest smallest biggest longest shortest highest lowest tallest deepest oldest newest youngest fastest slowest hardest lightest heaviest most least first last सबसे प्रथम पहला पहली अंतिम')
   .split(' ').forEach(function (w) { SUPER[stem(norm(w))] = 1; });
+// words that change which thing a line is about: when the line has one and the question does not, it is a different fact
+// ("who administers the oath to the President" must not be answered by a line about the Vice-President; "president of India" not by "first president")
+var QUAL = {};
+('first second third fourth fifth sixth seventh eighth ninth tenth last largest smallest biggest longest shortest highest lowest tallest deepest oldest youngest fastest slowest vice deputy acting former interim ' +
+ 'प्रथम द्वितीय तृतीय चतुर्थ पंचम दूसरा दूसरी तीसरा तीसरी चौथा चौथी अंतिम सबसे उप कार्यवाहक अंतरिम पूर्व अस्थायी')
+  .split(' ').forEach(function (w) { QUAL[stem(norm(w))] = 1; });
+function qualOk(q, doc) { var qs = {}; q.forEach(function (t) { qs[t] = 1; }); for (var i = 0; i < doc.length; i++) if (QUAL[doc[i]] && !qs[doc[i]]) return false; return true; }
 // "vitamin C" must not be answered by a line about vitamin B1: single letters and digits typed in the question are mandatory
 function singlesOk(text, docText) {
   var a = norm(text).split(' ').filter(function (w) { return /^[b-hj-z0-9]$/.test(w); });
@@ -299,15 +306,31 @@ function singlesOk(text, docText) {
   for (var i = 0; i < a.length; i++) if (d.indexOf(' ' + a[i] + ' ') < 0) return false;
   return true;
 }
+var SUPER_HI = stem(norm('सबसे'));
 function mustHave(q, has) { for (var i = 0; i < q.length; i++) if ((MUST[q[i]] || /^[0-9]+$/.test(q[i])) && !has[q[i]]) return false; return true; }
 // "largest gland" must not be answered by a line about the "largest endocrine gland"
 function superOk(q, doc) {
   for (var i = 0; i < q.length - 1; i++) {
     if (!SUPER[q[i]]) continue;
-    var ok = false; for (var j = 0; j < doc.length - 1; j++) if (doc[j] === q[i] && doc[j + 1] === q[i + 1]) { ok = true; break; }
+    var three = q[i] === SUPER_HI && i + 2 < q.length;                       // "सबसे बड़ी ग्रंथि": the noun must follow too, not "सबसे बड़ी अंतःस्रावी ग्रंथि"
+    var ok = false; for (var j = 0; j < doc.length - 1; j++) if (doc[j] === q[i] && doc[j + 1] === q[i + 1] && (!three || doc[j + 2] === q[i + 2])) { ok = true; break; }
     if (!ok) return false;
   }
   return true;
+}
+// how tightly the asked words sit together in a line: asked words found / shortest run of the line that holds them all.
+// "संविधान सभा … अध्यक्ष" inside "संविधान सभा की प्रारूप समिति के अध्यक्ष" is a different thing (0.6)
+function density(q, dt) {
+  var need = {}, k = 0, i; q.forEach(function (t) { need[t] = 0; });
+  var pos = []; for (i = 0; i < dt.length; i++) if (need[dt[i]] !== undefined) pos.push(i);
+  var seen = {}; pos.forEach(function (p) { if (!seen[dt[p]]) { seen[dt[p]] = 1; k++; } });
+  density.start = 0; if (k < 2) return 1;
+  var cnt = {}, have = 0, best = Infinity, l = 0;
+  for (var r = 0; r < pos.length; r++) {
+    var t = dt[pos[r]]; cnt[t] = (cnt[t] || 0) + 1; if (cnt[t] === 1) have++;
+    while (have === k) { if (pos[r] - pos[l] + 1 < best) { best = pos[r] - pos[l] + 1; density.start = pos[l]; } var tl = dt[pos[l]]; cnt[tl]--; if (!cnt[tl]) have--; l++; }
+  }
+  return k / best;
 }
 // a "when / how many" question needs a number in the line that answers it
 function formOk(text, line) {
@@ -321,13 +344,14 @@ function hingl(exam, text, ol) {
   var E = EX[exam], raw = rawToks(text);
   if (!raw.some(function (t) { return /^[a-z]+$/.test(t); })) return raw.map(stem);
   if (!E.rmap) {
-    var cnt = {}, enw = {};
-    for (var i = 0; i < ol.length; i++) { var tk = olTokens(ol[i]); for (var w in tk) { if (hasDev(w)) cnt[w] = (cnt[w] || 0) + 1; else enw[w] = 1; } }
+    // from the HINDI lines only: every Devanagari word by its roman form, and the Latin words Hindi lines really use (DNA, RBC…)
+    var cnt = {}, lat = {};
+    for (var i = 0; i < ol.length; i++) toks(ol[i].x).forEach(function (w) { if (hasDev(w)) cnt[w] = (cnt[w] || 0) + 1; else lat[w] = 1; });
     var best = {};
     Object.keys(cnt).forEach(function (w) { var r = romDev(w); if (r.length < 2) return; if (!best[r] || cnt[w] > cnt[best[r]]) best[r] = w; });
-    E.rmap = best; E.enw = enw;
+    E.rmap = best; E.latHi = lat;
   }
-  return raw.map(function (w) { var t = stem(w); if (!/^[a-z]+$/.test(w) || E.enw[t] || w.length < 3) return t; return E.rmap[romLat(w)] || t; });
+  return raw.map(function (w) { var t = stem(w); if (!/^[a-z]+$/.test(w) || E.latHi[t] || w.length < 3) return t; return E.rmap[romLat(w)] || t; });
 }
 function whClass(text) {
   var t = ' ' + norm(text) + ' ';
@@ -351,8 +375,9 @@ function buildIdx(exam, lang, ol) {
   var avg = len.reduce(function (s, x) { return s + x; }, 0) / (len.length || 1);
   return { post: post, len: len, docs: docs, avg: avg, N: docs.length };
 }
-function find(exam, text, lang) {
-  lang = lang === 'en' ? 'en' : 'hi';
+// lang = the language whose index is searched (the language the student typed in); out = the language the answer is shown in
+function find(exam, text, lang, out) {
+  lang = lang === 'en' ? 'en' : 'hi'; out = out === 'en' ? 'en' : out === 'hi' ? 'hi' : lang;
   return open(null, exam).then(function () { return allOl(exam); }).then(function (ol) {
     var E = EX[exam], I = E.idx[lang] || (E.idx[lang] = buildIdx(exam, lang, ol));
     var q = lang === 'hi' ? hingl(exam, text, ol) : ctoks(text);
@@ -369,18 +394,30 @@ function find(exam, text, lang) {
         cover[d] = (cover[d] || 0) + idf[t];
       }
     });
-    var best = -1, bs = 0, second = 0;
-    Object.keys(score).forEach(function (d) { var s = score[d] * (cover[d] / sum); if (s > bs) { second = bs; bs = s; best = +d; } else if (s > second) second = s; });
-    if (best < 0 || cover[best] / sum < 0.8) return null;      // the best line must hold (almost) every content word asked
-    var r = I.docs[best], v = olView(r, lang); if (!v) return null;
-    var dt = ctoks(v.text), has = {}; dt.forEach(function (t) { has[t] = 1; });
-    if (!mustHave(q, has) || !superOk(q, dt) || !formOk(text, v.text) || !singlesOk(text, v.text)) return null;
-    var out = { text: v.text, sup: v.sup, id: r.id, s: r.s, c: r.c || '', t: r.t || '', topic: r.t ? topicOut(exam, r.t) : null };
-    if (!out.topic) { var S = E.subj[r.s]; out.shi = S ? S.hi : ''; out.sen = S ? S.en : ''; }
-    return out;
+    // the best lines that hold (almost) every content word asked; the first one that passes every honesty guard answers.
+    // A long line that merely contains the words (a different fact about the same things) is not an answer: it must be about as short as the question allows.
+    var cand = [];
+    Object.keys(score).forEach(function (d) { if (cover[d] / sum >= 0.8) cand.push([score[d] * (cover[d] / sum), +d]); });
+    cand.sort(function (x, y) { return y[0] - x[0]; });
+    var r = null, v = null, hasSuper = q.some(function (t) { return SUPER[t] && !MUST[t]; });
+    for (var ci = 0; ci < cand.length && ci < 8; ci++) {
+      var r2 = I.docs[cand[ci][1]], v2 = olView(r2, lang); if (!v2) continue;
+      var dt = ctoks(v2.text), has = {}; dt.forEach(function (t) { has[t] = 1; });
+      var dn = density(q, dt); if (dt.length > q.length * 3 + 2 || dn < 0.66) continue;
+      // a superlative is only true of exactly the thing named: "India's longest river" is not "peninsular India's longest river"
+      if (hasSuper && (dn < 1 || density.start > 0)) continue;
+      if (!mustHave(q, has) || !superOk(q, dt) || !qualOk(q, dt) || !formOk(text, v2.text) || !singlesOk(text, v2.text)) continue;
+      r = r2; v = v2; break;
+    }
+    if (!r) return null;
+    if (out !== lang) { v = olView(r, out); if (!v) return null; }      // typed in one language, shown in the chosen one; no clean text there = no answer
+    var res = { text: v.text, sup: v.sup, id: r.id, s: r.s, c: r.c || '', t: r.t || '', topic: r.t ? topicOut(exam, r.t) : null };
+    if (!res.topic) { var S = E.subj[r.s]; res.shi = S ? S.hi : ''; res.sen = S ? S.en : ''; }
+    return res;
   });
 }
 
+var ANS_VAGUE = /(उपर्युक्त|उपरोक्त|इनमें से|सभी|दोनों|कोई नहीं|none of|all of|both|above|neither|either|only [ivx0-9]|केवल [ivx0-9]|[0-9] और [0-9]|[a-d] (and|और) [a-d])/i;
 /* a typed question that matches a question of the pack: answer = its keyed option + explanation + paper label */
 function allQ(exam) {
   var E = EX[exam];
@@ -391,36 +428,47 @@ function allQ(exam) {
   }
   return E.allQ;
 }
-function findQ(exam, text, lang) {
-  lang = lang === 'en' ? 'en' : 'hi';
+function findQ(exam, text, lang, out) {
+  lang = lang === 'en' ? 'en' : 'hi'; out = out === 'en' ? 'en' : out === 'hi' ? 'hi' : lang;
   return open(null, exam).then(function () { return allQ(exam); }).then(function (rows) {
     var E = EX[exam], key = 'q' + lang, I = E.idx[key];
     if (!I) {
-      var post = new Map(), docs = [], len = [];
+      var post = new Map(), docs = [], len = [], raw = [];
       rows.forEach(function (r) {
         if (r.qt || r.ty || r.img) return;                    // statement / match / picture questions do not read as a one-line answer
         var v = qView(exam, r, lang); if (!v) return;
-        var tk = ctoks(v.q), d = docs.length, seen = {}; docs.push(v); len.push(tk.length || 1);
+        var tk = ctoks(v.q), d = docs.length, seen = {}; docs.push(v); raw.push(r); len.push(tk.length || 1);
         tk.forEach(function (t) { seen[t] = 1; });
         Object.keys(seen).forEach(function (t) { var a = post.get(t); if (!a) post.set(t, a = []); a.push(d); });
       });
-      I = E.idx[key] = { post: post, docs: docs, len: len, N: docs.length };
+      I = E.idx[key] = { post: post, docs: docs, raw: raw, len: len, N: docs.length };
     }
     var q = ctoks(text); if (q.length < 2 || !I.N) return null;
     var wh = whClass(text), idf = {}, sum = 0, cover = {};
     q.forEach(function (t) { var a = I.post.get(t), df = a ? a.length : 0; idf[t] = Math.log(1 + (I.N - df + 0.5) / (df + 0.5)); sum += idf[t]; if (a) for (var i = 0; i < a.length; i++) cover[a[i]] = (cover[a[i]] || 0) + idf[t]; });
-    var best = -1, bs = 0;
+    // every question that holds what was typed, best first; the first one that passes every honesty guard answers
+    var cand = [];
     Object.keys(cover).forEach(function (d) {
       var c = cover[d] / sum; if (c < 0.85) return;
-      var s = c * 2 - Math.abs(I.len[d] - q.length) / (I.len[d] + q.length) + (I.docs[d].pyq ? 0.15 : 0);   // every word asked is there, and the question is about as long
-      if (s > bs) { bs = s; best = +d; }
+      cand.push([c * 2 - Math.abs(I.len[d] - q.length) / (I.len[d] + q.length) + (I.docs[d].pyq ? 0.15 : 0), +d]);   // every word asked is there, and the question is about as long
     });
-    if (best < 0 || Math.abs(I.len[best] - q.length) > Math.max(3, q.length)) return null;
-    var v = I.docs[best], qt = ctoks(v.q), has = {}; qt.forEach(function (t) { has[t] = 1; });
-    if (!mustHave(q, has) || !superOk(q, qt) || !singlesOk(text, v.q)) return null;
-    var qs = {}, extra = 0; q.forEach(function (t) { qs[t] = 1; }); qt.forEach(function (t) { if (!qs[t]) extra++; });
-    if (extra > Math.max(1, Math.floor(q.length / 2))) return null;          // the pack question asks about more than the student typed
-    var wd = whClass(v.q); if (wh && wd && wh !== wd) return null;            // "when" must not be answered by a "who won" question
+    cand.sort(function (x, y) { return y[0] - x[0]; });
+    var qs = {}; q.forEach(function (t) { qs[t] = 1; });
+    var best = -1, v = null, qSuper = q.some(function (t) { return SUPER[t] && !MUST[t]; });
+    for (var ci = 0; ci < cand.length && ci < 8; ci++) {
+      var d2 = cand[ci][1], v2 = I.docs[d2];
+      if (Math.abs(I.len[d2] - q.length) > Math.max(3, q.length)) continue;
+      var qt = ctoks(v2.q), has = {}, extra = 0, bad = false; qt.forEach(function (t) { has[t] = 1; });
+      if (!mustHave(q, has) || !superOk(q, qt) || !qualOk(q, qt) || !singlesOk(text, v2.q)) continue;
+      qt.forEach(function (t) { if (!qs[t]) { extra++; if (MUST[t] || SUPER[t] || /^[0-9]+$/.test(t)) bad = true; } });
+      if (bad) continue;                                                       // "first / second / largest / not / 1857" in the pack question but not in what was typed: a different question
+      if (extra > (qSuper ? 0 : Math.max(1, Math.floor(q.length / 2)))) continue;             // the pack question asks about more than the student typed
+      var wd = whClass(v2.q); if (wh && wd && wh !== wd) continue;             // "when" must not be answered by a "who won" question
+      if (ANS_VAGUE.test(String(v2.opts[v2.ans]))) continue;                   // "all of the above" is not an answer outside its options
+      best = d2; v = v2; break;
+    }
+    if (best < 0) return null;
+    if (out !== lang) { v = qView(exam, I.raw[best], out); if (!v) return null; }   // typed in one language, shown in the chosen one
     return { q: v.q, ans: v.opts[v.ans], fact: v.fact, label: v.label, pyq: v.pyq, year: v.year, key: v.key, s: v.s, t: v.t, topic: v.t ? topicOut(exam, v.t) : null };
   });
 }

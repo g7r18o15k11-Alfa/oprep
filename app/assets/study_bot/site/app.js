@@ -390,6 +390,7 @@ R.summary = function (m) {
   var src = m.d.src || {}, items = src.keys ? [] : [{ label: TM(m, 'एक और दौर', 'One more round'), act: 'mcq', arg: m.d.src, cls: 'gold' }];
   if (m.d.wrong && m.d.wrong.length) items.push({ label: TM(m, 'ग़लत वाले फिर से', 'Wrong ones again'), act: 'mcqKeys', arg: m.d.wrong });
   if (src.p && src.p.t) { items.push({ label: TM(m, '🗂️ इसी टॉपिक के पिछले प्रश्न', '🗂️ Previous-year questions of this topic'), act: 'pNeed', arg: { what: 'pyq', s: src.p.s, t: src.p.t } }); items.push({ label: TM(m, '📝 वन-लाइनर', '📝 One-liners'), act: 'pNeed', arg: { what: 'one', s: src.p.s, t: src.p.t } }); }
+  if (src.p && src.p.t && PK.top[src.p.t]) { var nx = pNextTopic(PK.top[src.p.t]); if (nx) items.push({ label: TM(m, '▶ अगला टॉपिक: ', '▶ Next topic: ') + tn(nx, m) + (pLocked(nx) ? ' 🔒' : ''), act: 'pT', arg: { t: nx.T.id } }); }
   items.push(MENU_CHIP(m));
   items.push({ label: TM(m, 'बस', 'Stop'), act: 'stop', cls: 'ghost' });
   frag.appendChild(chipRow(items, m)); return frag;
@@ -1009,8 +1010,8 @@ function toggleBm(m) {
   var idx = BMS.findIndex(function (b) { return b.key === key; });
   if (idx >= 0) { BMS.splice(idx, 1); m.d.bm = false; }
   else {
-    BMS.unshift({ key: key, t: Date.now(), text: en ? a.main.en : a.main.text, crumb: a.main.subj + ' › ' + a.main.topic + ' › ' + a.main.subtopic,
-      support: (a.support || []).map(function (s) { return en ? s.en : s.text; }), status: a.main.status });
+    BMS.unshift({ key: key, t: Date.now(), text: (a.q ? a.q + '\n✅ ' : '') + (en ? a.main.en : a.main.text), crumb: [a.main.subj, a.main.topic, a.main.subtopic].filter(Boolean).join(' › '),
+      support: (a.fact ? ['💡 ' + a.fact] : []).concat((a.support || []).map(function (s) { return en ? s.en : s.text; }), a.label ? ['📝 ' + a.label] : []), status: a.main.status });
     m.d.bm = true;
     if (!ST.firstBm) { ST.firstBm = true; saveState(); addPts(5); }
   }
@@ -1067,8 +1068,8 @@ function paintDrawer() {
       var c = el('div', 'card'); c.appendChild(el('div', 's', x.crumb));
       var t = el('div', 't', x.text); c.appendChild(t);
       var full = el('div'); full.style.display = 'none';
-      (x.support || []).forEach(function (s) { full.appendChild(el('div', 's', '• ' + s)); });
-      full.appendChild(el('div', 's', (T(STATUS_HI[x.status], STATUS_EN[x.status]) || '') + ' · ' + dLabel(x.t)));
+      (x.support || []).forEach(function (s) { full.appendChild(el('div', 's', (/^(💡|📝)/.test(s) ? '' : '• ') + s)); });
+      full.appendChild(el('div', 's', [T(STATUS_HI[x.status], STATUS_EN[x.status]), dLabel(x.t)].filter(Boolean).join(' · ')));
       c.appendChild(full);
       var ac = el('div', 'acts'), op = el('button', 'sbtn', T('पूरा देखें', 'Show full')), rm = el('button', 'sbtn red', T('हटाएँ', 'Remove'));
       op.onclick = function () { var o = full.style.display === 'none'; full.style.display = o ? 'block' : 'none'; op.textContent = o ? T('छोटा करें', 'Collapse') : T('पूरा देखें', 'Show full'); };
