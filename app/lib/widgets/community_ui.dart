@@ -111,7 +111,7 @@ class _CommBackdropState extends State<CommBackdrop> with SingleTickerProviderSt
     super.initState();
     _c.addListener(() {
       final ms = DateTime.now().millisecondsSinceEpoch;
-      if (ms - _last < 66) return; // ~15 fps
+      if (ScrollQuiet.on || ms - _last < 66) return; // ~15 fps
       _last = ms;
       _tick.value = _c.value;
     });

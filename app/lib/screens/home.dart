@@ -254,7 +254,7 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
         key: const ValueKey('aaj_rec_share'),
         behavior: HitTestBehavior.opaque,
         onTap: () => (RecordShareButton.debugStart ?? startAppRecording)(context),
-        child: AnimatedBuilder(
+        child: RepaintBoundary(child: AnimatedBuilder(
           animation: _c,
           builder: (context, child) => Container(
             height: 42,
@@ -276,7 +276,7 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
                   style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: narrow ? 11.5 : 12.5, color: Colors.white, height: 1.05)),
             ),
           ]),
-        ),
+        )),
       ),
     );
   }
@@ -618,7 +618,7 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedBuilder(
+          RepaintBoundary(child: AnimatedBuilder(
             animation: _c,
             builder: (context, child) {
               final v = Curves.easeInOut.transform(_c.value);
@@ -628,7 +628,7 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
               );
             },
             child: const Icon(Icons.local_fire_department_rounded, color: C.physical, size: 18),
-          ),
+          )),
           Text(
             ' ${s.f('n_days', {'n': widget.streak})}',
             style: ts(13, w: FontWeight.w700, c: C.text),

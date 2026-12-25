@@ -385,7 +385,7 @@ class _HexFrameState extends State<_HexFrame> with SingleTickerProviderStateMixi
   Widget build(BuildContext context) {
     final c = _c;
     if (c == null) return _frame(widget.hexStyle == 'hx_glow' ? .5 : 0);
-    return AnimatedBuilder(animation: c, builder: (_, _) => _frame(c.value));
+    return RepaintBoundary(child: AnimatedBuilder(animation: c, builder: (_, _) => _frame(c.value)));
   }
 }
 

@@ -262,7 +262,7 @@ class OPrepApp extends StatelessWidget {
         child: AttentionHost(
           navigatorKey: navigatorKey,
           gate: () => st.onboarded,
-          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: child ?? const SizedBox()))),
+          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: ScrollQuiet.listen(child ?? const SizedBox())))),
         ),
       ),
       home: st.onboarded ? const HomeShell() : const OnboardingFlow(),

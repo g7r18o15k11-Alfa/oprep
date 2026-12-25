@@ -316,10 +316,15 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       child: RevealScope(
         controller: _reveal,
         // पूरे पन्ने के पीछे धीमा लूप-प्रभाव: aurora + तैरते रोशनी-कण (still/lite में स्थिर)
-        child: Aurora(
-          colors: Hues.progress,
-          particles: true,
+        // (shell.dart वाला; यहाँ दूसरा नहीं, वह हर स्क्रोल-फ़्रेम में दोहरा बोझ था)। शेयर वाली तस्वीर के समय ही अपना।
+        child: SizedBox.expand(
           child: Stack(children: [
+            Positioned.fill(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: ShotMask.active,
+                builder: (_, on, _) => on ? const Aurora(colors: Hues.progress, phase: .15, particles: true) : const SizedBox.shrink(),
+              ),
+            ),
             NotificationListener<ScrollNotification>(
               onNotification: (n) {
                 _reveal.scheduleCheck();

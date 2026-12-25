@@ -9,6 +9,7 @@
 //  • छिपे टैब में animation रुका (TickerMode — shell हर छिपे टैब को TickerMode(false) में रखता है)।
 //  • blur (BackdropFilter) एक स्क्रीन पर ज़्यादा-से-ज़्यादा 2 जगह: मेनू और टिकी पट्टी।
 import 'dart:math' as math;
+import 'dart:typed_data' show Uint8List;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -49,6 +50,25 @@ class Hues {
 
 /// धीमी चलती रोशनी (3 रंगीन बादल) + बहुत हल्की HUD-जाली। ~15 fps, सिर्फ़ repaint (rebuild नहीं),
 /// RepaintBoundary में, TickerMode से छिपे टैब में रुका, lite में स्थिर। [phase] = स्थिर फ़्रेम (screenshots)।
+/// उँगली या झटके से स्क्रोल चल रहा है? तब पूरी स्क्रीन के पीछे वाले दृश्य रुकते हैं, ताकि हर फ़्रेम स्क्रोल को मिले।
+/// main.dart का builder [listen] से जोड़ता है।
+class ScrollQuiet {
+  ScrollQuiet._();
+  static final _w = Stopwatch()..start();
+  static int _at = -1000;
+
+  /// समय से, "ख़त्म" की सूचना से नहीं: पन्ना स्क्रोल के बीच बंद हो तो वह सूचना आती ही नहीं
+  static bool get on => _w.elapsedMilliseconds - _at < 180;
+
+  static Widget listen(Widget child) => NotificationListener<ScrollUpdateNotification>(
+        onNotification: (_) {
+          _at = _w.elapsedMilliseconds;
+          return false;
+        },
+        child: child,
+      );
+}
+
 class Aurora extends StatefulWidget {
   const Aurora({super.key, required this.colors, this.phase, this.child, this.particles = false});
   final List<Color> colors;
@@ -86,7 +106,7 @@ class _AuroraState extends State<Aurora> with SingleTickerProviderStateMixin {
     if (run) {
       final t = _ticker ??= createTicker((e) {
         // 15 fps काफ़ी — 40 सेकंड का चक्र
-        if (e - _last < const Duration(milliseconds: 66)) return;
+        if (ScrollQuiet.on || e - _last < const Duration(milliseconds: 66)) return;
         _last = e;
         _p.value = (_from + e.inMilliseconds / _period.inMilliseconds) % 1;
       });
@@ -120,35 +140,79 @@ class _AuroraState extends State<Aurora> with SingleTickerProviderStateMixin {
 }
 
 class AuroraPainter extends CustomPainter {
-  AuroraPainter(this.colors, this.phase, {this.particles = false}) : super(repaint: phase);
+  AuroraPainter(this.colors, this.phase, {this.particles = false}) : super(repaint: Listenable.merge([phase, _ready]));
   final List<Color> colors;
   final ValueListenable<double> phase;
   final bool particles;
 
-  static final _grid = Paint()
-    ..color = Colors.white.withValues(alpha: .022)
-    ..strokeWidth = 1;
+  /// पीछे का रंगीन दृश्य एक बार छोटी तस्वीर बनकर रहता है। पहले स्क्रीन जितने बड़े तीन radial gradient और रेखाएँ स्क्रोल के हर
+  /// फ़्रेम में दोबारा भरती थीं (25 दिसं 2026, निदेशक: "स्क्रोल अटकता है")। चलने का एहसास कणों से।
+  /// पिक्सेल ख़ुद बनाए हैं (toImageSync नहीं): GPU वाली तस्वीर ऐप पीछे जाने पर खो सकती है।
+  static const _k = 4.0;
+  static const _a = .15 * 2 * math.pi;
+  static final _made = <(int, int, int), ui.Image?>{};
+  static final _ready = ValueNotifier<int>(0);
+
+  static List<(Offset, double, Color, double)> _blobs(List<Color> colors, Size s) {
+    final h = math.min(s.height, s.width * 2.4);
+    return [
+      (Offset(s.width * (.85 + .08 * math.sin(_a)), h * (.04 + .03 * math.cos(_a))), s.width * .95, colors[0], .30),
+      (Offset(s.width * (.05 + .10 * math.cos(_a * .7)), h * (.36 + .05 * math.sin(_a))), s.width * .80, colors[1], .13),
+      (Offset(s.width * (.70 + .10 * math.sin(_a * .5)), h * (.90 + .03 * math.cos(_a))), s.width * .90, colors[2 % colors.length], .11),
+    ];
+  }
+
+  /// बनी तस्वीर; पहली बार null (तब सीधे gradient), बनते ही दोबारा पेंट
+  static ui.Image? _back(List<Color> colors, Size s) {
+    final key = (Object.hashAll(colors), s.width.round(), s.height.round());
+    if (_made.containsKey(key)) return _made[key];
+    if (_made.length >= 10) _made.remove(_made.keys.first)?.dispose();
+    _made[key] = null;
+    final w = math.max(1, (s.width / _k).ceil()), h = math.max(1, (s.height / _k).ceil());
+    final px = Uint8List(w * h * 4);
+    final blobs = _blobs(colors, s);
+    for (var y = 0, o = 0; y < h; y++) {
+      for (var x = 0; x < w; x++, o += 4) {
+        var r = C.bg.r, g = C.bg.g, b = C.bg.b;
+        for (final (c, rad, col, al) in blobs) {
+          final d = (Offset((x + .5) * _k, (y + .5) * _k) - c).distance / rad;
+          if (d >= 1) continue;
+          final t = al * (d < .45 ? 1 - .65 * d / .45 : .35 * (1 - d) / .55);
+          r += (col.r - r) * t;
+          g += (col.g - g) * t;
+          b += (col.b - b) * t;
+        }
+        // हल्का बिखराव: 8-bit में रंग की पट्टियाँ न दिखें
+        final n = ((x * 7 + y * 13) % 16) / 16;
+        px[o] = (r * 255 + n).floor().clamp(0, 255);
+        px[o + 1] = (g * 255 + n).floor().clamp(0, 255);
+        px[o + 2] = (b * 255 + n).floor().clamp(0, 255);
+        px[o + 3] = 255;
+      }
+    }
+    ui.decodeImageFromPixels(px, w, h, ui.PixelFormat.rgba8888, (im) {
+      if (!_made.containsKey(key)) return im.dispose();
+      _made[key] = im;
+      _ready.value++;
+    });
+    return null;
+  }
 
   @override
   void paint(Canvas canvas, Size s) {
-    canvas.drawRect(Offset.zero & s, Paint()..color = C.bg);
-    final a = phase.value * 2 * math.pi;
-    final h = math.min(s.height, s.width * 2.4);
-    final blobs = [
-      (Offset(s.width * (.85 + .08 * math.sin(a)), h * (.04 + .03 * math.cos(a))), s.width * .95, colors[0], .30),
-      (Offset(s.width * (.05 + .10 * math.cos(a * .7)), h * (.36 + .05 * math.sin(a))), s.width * .80, colors[1], .13),
-      (Offset(s.width * (.70 + .10 * math.sin(a * .5)), h * (.90 + .03 * math.cos(a))), s.width * .90, colors[2 % colors.length], .11),
-    ];
-    for (final (c, r, col, alpha) in blobs) {
-      canvas.drawCircle(
-          c,
-          r,
-          Paint()
-            ..shader = ui.Gradient.radial(
-                c, r, [col.withValues(alpha: alpha), col.withValues(alpha: alpha * .35), col.withValues(alpha: 0)], const [0, .45, 1]));
-    }
-    for (double y = 0; y < s.height; y += 28) {
-      canvas.drawLine(Offset(0, y), Offset(s.width, y), _grid);
+    final im = _back(colors, s);
+    if (im != null) {
+      canvas.drawImageRect(im, Offset.zero & Size(im.width * 1.0, im.height * 1.0), Offset.zero & s, Paint()..filterQuality = FilterQuality.low);
+    } else {
+      canvas.drawRect(Offset.zero & s, Paint()..color = C.bg);
+      for (final (c, r, col, alpha) in _blobs(colors, s)) {
+        canvas.drawCircle(
+            c,
+            r,
+            Paint()
+              ..shader = ui.Gradient.radial(
+                  c, r, [col.withValues(alpha: alpha), col.withValues(alpha: alpha * .35), col.withValues(alpha: 0)], const [0, .45, 1]));
+      }
     }
     if (particles) {
       // धीमे ऊपर तैरते कण: हर कण की अपनी गति, चक्र में लौटते हुए
@@ -868,5 +932,5 @@ class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => ScaleTransition(scale: Tween(begin: 1.0, end: 1.06).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)), child: widget.child);
+  Widget build(BuildContext context) => RepaintBoundary(child: ScaleTransition(scale: Tween(begin: 1.0, end: 1.06).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)), child: RepaintBoundary(child: widget.child)));
 }

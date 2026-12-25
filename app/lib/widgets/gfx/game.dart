@@ -152,14 +152,14 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
     );
     if (w.loop) body = ShimmerSweep(period: const Duration(milliseconds: 2600), strength: .45, shape: shape, child: body);
     if (_p != null && w.pulse) {
-      body = AnimatedBuilder(
+      body = RepaintBoundary(child: AnimatedBuilder(
         animation: _p!,
         builder: (_, c) => DecoratedBox(
           decoration: ShapeDecoration(shape: shape, shadows: [BoxShadow(color: grad[1].withValues(alpha: .25 + .45 * _p!.value), blurRadius: 6 + 12 * _p!.value)]),
           child: c,
         ),
-        child: body,
-      );
+        child: RepaintBoundary(child: body),
+      ));
     }
     return Semantics(
       button: true,

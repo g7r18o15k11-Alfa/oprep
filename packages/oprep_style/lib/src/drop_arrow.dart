@@ -32,7 +32,11 @@ class _DropArrowState extends State<DropArrow> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
-    _tick = createTicker((_) => _t.value = (SchedulerBinding.instance.currentFrameTimeStamp.inMilliseconds % _periodMs) / _periodMs);
+    // पहले 40% में दो छोटी उछाल, फिर विराम (ध्यान खींचे पर थकाए नहीं); विराम में मान वही 0 = कोई काम नहीं
+    _tick = createTicker((_) {
+      final b = (SchedulerBinding.instance.currentFrameTimeStamp.inMilliseconds % _periodMs) / _periodMs / .4;
+      _t.value = b >= 1 ? 0 : (b < .5 ? b * 2 : (1 - b) * 2);
+    });
     if (widget.animate) _tick.start();
   }
 
@@ -56,24 +60,16 @@ class _DropArrowState extends State<DropArrow> with SingleTickerProviderStateMix
     final icon = widget.icon ?? (widget.open ? Icons.expand_less_rounded : Icons.expand_more_rounded);
     final color = widget.color ?? IconTheme.of(context).color ?? const Color(0xFFFFFFFF);
     final dir = widget.open ? -1.0 : 1.0;
-    Widget build(double t) {
-      // पहले 40% में दो छोटी उछाल, फिर विराम (ध्यान खींचे पर थकाए नहीं)
-      final b = t < .4 ? (t / .4) : 0.0;
-      final bob = b == 0 ? 0.0 : (b < .5 ? b * 2 : (1 - b) * 2) * (widget.size * .22);
-      final glow = b == 0 ? 0.0 : (b < .5 ? b * 2 : (1 - b) * 2);
-      return Transform.translate(
-        offset: Offset(0, dir * bob),
-        child: Icon(
-          icon,
-          size: widget.size,
-          color: color,
-          shadows: [Shadow(color: color.withValues(alpha: .15 + .6 * glow), blurRadius: 4 + 8 * glow)],
-        ),
-      );
-    }
-
-    if (still) return build(0);
-    return RepaintBoundary(child: ValueListenableBuilder<double>(valueListenable: _t, builder: (_, t, _) => build(t)));
+    // चित्र एक बार बनता है; हर फ़्रेम केवल उसकी जगह बदलती है (पहले चमक का blur और अक्षर हर फ़्रेम दोबारा बनते थे: स्क्रोल अटकता था)
+    final arrow = Icon(icon, size: widget.size, color: color, shadows: [Shadow(color: color.withValues(alpha: .45), blurRadius: 6)]);
+    if (still) return arrow;
+    return RepaintBoundary(
+      child: ValueListenableBuilder<double>(
+        valueListenable: _t,
+        builder: (_, v, child) => Transform.translate(offset: Offset(0, dir * v * widget.size * .22), child: child),
+        child: RepaintBoundary(child: arrow),
+      ),
+    );
   }
 }
 
