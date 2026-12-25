@@ -356,7 +356,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
           ),
         if (_msg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_msg!, style: small)),
         for (var ci = 0; ci < chapters.length; ci++) ...[
-          MbSecHead(chapters[ci].hi, top: 12, trailing: p.forChapter(chapters[ci]).freq > 0 ? _fire(m, p.forChapter(chapters[ci]).freq) : null),
+          MbSecHead(chapters[ci].name(st.lang), top: 12, trailing: p.forChapter(chapters[ci]).freq > 0 ? _fire(m, p.forChapter(chapters[ci]).freq) : null),
           for (final (i, t) in [for (final t in chapters[ci].topics) if (p.forTopic(t).q + p.forTopic(t).facts > 0) t].indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
@@ -364,7 +364,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
                 key: ValueKey('master_topic_${t.code}'),
                 color: G.strip(ci),
                 lead: MbIndex('${i + 1}', color: G.strip(ci)),
-                title: t.hi,
+                title: t.name(st.lang),
                 titleSize: 14.5,
                 stats: [
                   mbStat(m.f('mb_n_sub', {'n': t.subs.where((s) => p.has(s.code)).length})),
@@ -374,7 +374,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
                 // खंड H: बंद टॉपिक सूची में दिखे (🔒 PRO), छिपे नहीं
                 trailing: ProAccess.masterTopicOpen(widget.subject.topicRank(t)) ? _FileBadge(path: t.file) : const ProLockTag(),
                 onTap: () async {
-                  if (!ProAccess.masterTopicOpen(widget.subject.topicRank(t)) && !await ensurePremium(context, what: (_) => t.hi)) return;
+                  if (!ProAccess.masterTopicOpen(widget.subject.topicRank(t)) && !await ensurePremium(context, what: (l) => t.name(l))) return;
                   if (context.mounted) Navigator.push(context, page(MasterTopicScreen(exam: widget.exam, profile: p, topic: t)));
                 },
               ),
@@ -419,11 +419,11 @@ class MasterTopicScreen extends StatelessWidget {
     final m = st.s;
     final subs = [for (final s in topic.subs) if (profile.has(s.code)) s];
     return Scaffold(
-      appBar: AppBar(title: Text(topic.hi, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: Text(topic.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
-        _Crumb('${topic.chapter.subject.name(st.lang)} › ${topic.chapter.hi}'),
+        _Crumb('${topic.chapter.subject.name(st.lang)} › ${topic.chapter.name(st.lang)}'),
         const SizedBox(height: 2),
-        GameTitle(topic.hi, size: 19),
+        GameTitle(topic.name(st.lang), size: 19),
         const SizedBox(height: 10),
         for (final (i, s) in subs.indexed)
           Padding(
@@ -432,7 +432,7 @@ class MasterTopicScreen extends StatelessWidget {
               key: ValueKey('master_sub_${s.code}'),
               color: G.cyan,
               lead: MbIndex('${i + 1}', color: const Color(0xFF1C8FB5)),
-              title: s.hi,
+              title: s.name(st.lang),
               titleSize: 14.5,
               stats: [
                 if (profile.nodes[s.code]!.q > 0) mbStat(m.f('mb_n_q', {'n': _fmt(profile.nodes[s.code]!.q)}), fg: G.text),
@@ -504,7 +504,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
         kind: 'master_practice',
         exam: st.exam,
         title: title,
-        subtitle: '${widget.sub.topic.chapter.subject.name(st.lang)} · ${widget.sub.topic.hi}',
+        subtitle: '${widget.sub.topic.chapter.subject.name(st.lang)} · ${widget.sub.topic.name(st.lang)}',
         questions: _questions(qs, m),
         track: false,
       ),
@@ -523,7 +523,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
     }
     List<NoteRef> notesOf(String k) => notes.where((x) => x.kind == k).toList();
     return Scaffold(
-      appBar: AppBar(title: Text(s.hi, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: Text(s.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: FutureBuilder<TopicPack>(
         future: _pack,
         builder: (context, snap) {
@@ -534,9 +534,9 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
           final own = [for (final q in qs) if (q.ownIn(widget.exam.id)) q];
           final facts = pack.factsFor(s.code, widget.profile);
           return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
-            _Crumb('${s.topic.chapter.subject.name(st.lang)} › ${s.topic.chapter.hi} › ${s.topic.hi}'),
+            _Crumb('${s.topic.chapter.subject.name(st.lang)} › ${s.topic.chapter.name(st.lang)} › ${s.topic.name(st.lang)}'),
             const SizedBox(height: 2),
-            GameTitle(s.hi, size: 19),
+            GameTitle(s.name(st.lang), size: 19),
             const SizedBox(height: 6),
             Wrap(spacing: 5, runSpacing: 5, children: [
               if (n.freq > 0) mbFire(m.f('mb_fire_long', {'n': n.freq})) else mbStat(m.t('mb_never_asked')),
@@ -558,7 +558,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                 if (qs.isNotEmpty)
                   Expanded(
                     // गिनती नीचे "MCQ" शीर्षक पर है — 320 पर दोनों बटन पूरे पढ़े जाएँ
-                    child: OpBtn(label: m.t('mbE_mcq_btn'), key: const ValueKey('master_practice'), icon: Icons.play_arrow_rounded, height: 44, fontSize: 14.5, onTap: () => _practice(qs, s.hi)),
+                    child: OpBtn(label: m.t('mbE_mcq_btn'), key: const ValueKey('master_practice'), icon: Icons.play_arrow_rounded, height: 44, fontSize: 14.5, onTap: () => _practice(qs, s.name(st.lang))),
                   ),
                 if (qs.isNotEmpty && facts.isNotEmpty) const SizedBox(width: 8),
                 if (facts.isNotEmpty)
@@ -585,7 +585,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                     icon: Icons.history_edu_rounded,
                     height: 40,
                     fontSize: 14,
-                    onTap: () => _practice(own, s.hi)),
+                    onTap: () => _practice(own, s.name(st.lang))),
             ] else
               EmptyNote(m.t('mb_no_lang')),
             // वन-लाइनर: बंद (केवल ऊपर का बटन); खुलने पर शीर्षक (छूकर फिर बंद) + सूची
@@ -663,7 +663,7 @@ class _NoteSlot extends StatelessWidget {
                   Navigator.pop(ctx);
                   Navigator.push(context, page(MasterNoteScreen(ref: n)));
                 },
-                child: Text(n.title, style: ts(14.5, w: FontWeight.w700, h: 1.3)),
+                child: Text(n.name(AppScope.read(context).lang), style: ts(14.5, w: FontWeight.w700, h: 1.3)),
               ),
             ),
         ]),
@@ -688,7 +688,7 @@ class _NoteSlot extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: has ? Colors.white : G.muted, height: 1.15)),
-            Text(has ? (notes.length == 1 ? notes.first.title : m.f('mb_notes_n', {'n': notes.length})) : m.t('mb_notes_soon'),
+            Text(has ? (notes.length == 1 ? notes.first.name(AppScope.read(context).lang) : m.f('mb_notes_n', {'n': notes.length})) : m.t('mb_notes_soon'),
                 style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.2), maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
         ),
@@ -838,13 +838,13 @@ class MasterPapersScreen extends StatelessWidget {
       return TestSpec(
         kind: 'master_paper',
         exam: st.exam,
-        title: p.title,
+        title: p.title(st.lang),
         questions: [for (final q in qs) q.toQuestion(exam.id, shiftWord: m.t('mb_shift'), otherExam: m.t('mb_other_exam'))],
         examMode: true,
         durationSec: p.durationMin == null ? null : p.durationMin! * 60,
         perCorrect: (mk?['correct'] as num?)?.toDouble() ?? 1,
         perWrong: (mk?['wrong'] as num?)?.toDouble().abs() ?? 0,
-        markingNote: mk?['note'] as String?,
+        markingNote: p.markingNote(st.lang),
         track: false,
       );
     });
@@ -873,7 +873,7 @@ class MasterPapersScreen extends StatelessWidget {
                   key: ValueKey('master_paper_${p.id}'),
                   color: G.red,
                   lead: MbIndex('${i + 1}', color: G.danger2),
-                  title: p.title,
+                  title: p.title(st.lang),
                   titleSize: 14.5,
                   stats: [
                     mbStat(m.f('mb_paper_n', {'n': p.n, 't': p.totalQ}), fg: G.text),

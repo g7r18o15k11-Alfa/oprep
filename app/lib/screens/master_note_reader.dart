@@ -97,13 +97,13 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
               if (has(sb.notes)) {
                 take(sb.notes);
                 take(tp.notes);
-                p = [sj.name(st.lang), c.hi, tp.hi, sb.hi].join(' › ');
+                p = [sj.name(st.lang), c.name(st.lang), tp.name(st.lang), sb.name(st.lang)].join(' › ');
                 break outer;
               }
             }
             if (has(tp.notes)) {
               take(tp.notes);
-              p = [sj.name(st.lang), c.hi, tp.hi].join(' › ');
+              p = [sj.name(st.lang), c.name(st.lang), tp.name(st.lang)].join(' › ');
               break outer;
             }
           }
@@ -172,7 +172,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
               banner: !full,
               child: Column(children: [
           if (!full) ...[
-            _PathBar(text: path ?? ref.title),
+            _PathBar(text: path ?? ref.name(st.lang)),
             NoteSourceToggle(
               value: ref.kind == 'ncert' ? 'ncert' : 'alfa',
               alfaOk: sib == null ? ref.kind == 'alfa' : sib.containsKey('alfa'),

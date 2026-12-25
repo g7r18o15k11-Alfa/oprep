@@ -250,8 +250,11 @@ String _rules(List<String> r) => r.join('\n• ').replaceFirst('', '• ');
 
 /// एक मॉक/पेपर की पंक्ति: नाम, प्रश्न और समय, मुफ़्त/Pro निशान, सबसे अच्छा नतीजा, PDF
 class _MockRow extends StatelessWidget {
-  const _MockRow({super.key, required this.id, required this.testRef, required this.index, required this.icon, required this.color, required this.title, required this.sub, required this.onTap, this.onPdf});
+  const _MockRow({super.key, required this.id, required this.testRef, required this.index, required this.icon, required this.color, required this.title, required this.sub, required this.onTap, this.onPdf, this.download});
   final String id, testRef, title, sub;
+
+  /// डेटा उतर रहा हो: (कितना, कुल), प्रगति इसी पंक्ति में दिखती है
+  final (int, int)? download;
   final int index;
   final IconData icon;
   final Color color;
@@ -273,7 +276,7 @@ class _MockRow extends StatelessWidget {
       subLines: 2,
       onTap: onTap,
       trailing: onPdf == null ? null : _PdfButton(id: id, onTap: onPdf!),
-      below: Row(children: [
+      below: download != null ? _DownloadLine(download!) : Row(children: [
         Flexible(
           child: free
               ? OpTag(s.t('paper_free'), key: ValueKey('paper_free_$id'), fg: C.greenText, icon: Icons.lock_open_rounded, size: 11.5)
@@ -282,6 +285,21 @@ class _MockRow extends StatelessWidget {
         if (best != null) Padding(padding: const EdgeInsets.only(left: 8), child: Text(s.f('mt_done_best', {'p': best.round()}), style: numStyle(12, color: C.mock))),
       ]),
     );
+  }
+}
+
+/// निदेशक, 25 दिसं: "डेटा उतर रहा है" की पट्टी शुरू वाले बटन को ढक देती थी। अब वही सूचना उसी मॉक की पंक्ति के भीतर।
+class _DownloadLine extends StatelessWidget {
+  const _DownloadLine(this.p);
+  final (int, int) p;
+  @override
+  Widget build(BuildContext context) {
+    final (d, t) = p;
+    return Column(key: const ValueKey('mt_download_line'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(AppScope.of(context).s.f('mt_downloading', {'d': d, 't': t}), style: ts(12.5, w: FontWeight.w600, c: C.gold, h: 1.3)),
+      const SizedBox(height: 5),
+      LinearProgressIndicator(value: t == 0 ? null : d / t, minHeight: 4, color: C.gold, backgroundColor: const Color(0x33FFFFFF)),
+    ]);
   }
 }
 
@@ -397,13 +415,20 @@ class _GenTile extends StatelessWidget {
   final PgSeries series;
   final int n, index;
 
+  /// अभी कौन-सा मॉक उतर रहा है और कितना (एक समय में एक ही मॉक खुलता है)
+  static final ValueNotifier<(String, int, int)?> _dl = ValueNotifier(null);
+  String get _ref => pgRef(series.gen, n);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: _dl, builder: (context, dl, _) => _row(context, dl != null && dl.$1 == _ref ? (dl.$2, dl.$3) : null));
+
+  Widget _row(BuildContext context, (int, int)? download) {
     final st = AppScope.of(context);
     return _MockRow(
+      download: download,
       key: ValueKey('mt_paper_$n'),
       id: 'online_$n',
-      testRef: pgRef(series.gen, n),
+      testRef: _ref,
       index: index,
       icon: Icons.cloud_download_outlined,
       color: C.mock,
@@ -426,17 +451,13 @@ class _GenTile extends StatelessWidget {
       [s.t('mt_rule_basis'), s.t('paper_rule_auto')].join('\n• ').replaceFirst('', '• '),
       button: s.t('start_paper'),
       onButton: () {
-        final messenger = ScaffoldMessenger.maybeOf(context);
         _run(context, index, () async {
           try {
             return await svc.specFor(exam, n, onProgress: (d, t) {
-              if (t > 0 && d < t) {
-                messenger?.hideCurrentSnackBar();
-                messenger?.showSnackBar(SnackBar(duration: const Duration(minutes: 2), content: Text(s.f('mt_downloading', {'d': d, 't': t}))));
-              }
+              if (t > 0 && d < t) _dl.value = (_ref, d, t);
             });
           } finally {
-            messenger?.hideCurrentSnackBar();
+            _dl.value = null;
           }
         });
       },

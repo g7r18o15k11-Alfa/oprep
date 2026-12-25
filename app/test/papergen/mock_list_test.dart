@@ -1,5 +1,6 @@
 // "पूरे पेपर": बने-बनाए मॉक + "+" से नया अभ्यास मॉक + हर मॉक की ऐप के अंदर वाली PDF (निदेशक, 25 दिसं)।
 //   flutter test test/papergen/mock_list_test.dart            (SHOTS=/tmp/x हो तो तस्वीरें और PDF वहाँ)
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -11,6 +12,7 @@ import 'package:oprep/content/models.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/secure_screen.dart';
 import 'package:oprep/engine/paper_access.dart';
+import 'package:oprep/engine/papergen/pg_service.dart';
 import 'package:oprep/engine/papergen/practice_mocks.dart';
 import 'package:oprep/pdf/mock_pdf.dart';
 import 'package:oprep/pdf/pdf_file.dart';
@@ -55,6 +57,18 @@ Future<void> until(WidgetTester t, bool Function() ok, [int n = 600]) async {
   for (var i = 0; i < n && !ok(); i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
+  }
+}
+
+/// डेटा उतरने में अटकी सेवा: 3/12 पर रुकती है, छूटने पर "नहीं मिला"
+class _SlowService extends PapergenService {
+  _SlowService(super.st);
+  final gate = Completer<void>();
+  @override
+  Future<TestSpec?> specFor(String exam, int n, {void Function(int, int)? onProgress}) async {
+    onProgress?.call(3, 12);
+    await gate.future;
+    return null;
   }
 }
 
@@ -127,6 +141,30 @@ void main() {
     expect(find.text(st.s.t('pm_out_t')), findsOneWidget);
     await shot(t, 'list_exhausted');
     expect(PracticeMocks.of(st).made('agniveer').length, n);
+    await teardown(t);
+  });
+
+  // निदेशक, 25 दिसं: "Downloading paper data" की पट्टी शुरू वाले बटन को ढक रही थी
+  testWidgets('डेटा उतरना उसी मॉक की पंक्ति में दिखता है, बटन ढकने वाली पट्टी नहीं', (t) async {
+    phone(t);
+    final st = await seeded(t, lang: 'en');
+    st.store.write(PapergenService.storeKey, {pgSeriesFor('ntpc')!.gen: {'1': {'b': <String>[], 'l': 'en'}}});
+    final slow = _SlowService(st);
+    PapergenService.install(st, slow);
+    await openList(t, st, 'ntpc');
+    final tile = find.byKey(const ValueKey('mt_paper_1'));
+    await t.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).last);
+    await t.tap(tile);
+    await pumpN(t, 6);
+    await t.tap(find.text(st.s.t('start_paper')));
+    await pumpN(t, 8);
+    expect(find.byKey(const ValueKey('mt_download_line')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.byKey(const ValueKey('mt_download_line'))), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    await shot(t, 'download_line');
+    slow.gate.complete();
+    await pumpN(t, 4);
+    expect(find.byKey(const ValueKey('mt_download_line')), findsNothing);
     await teardown(t);
   });
 

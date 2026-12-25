@@ -112,6 +112,7 @@ class MasterRepo {
       _bundledCatalog = MasterCatalog.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       final st = jsonDecode(await _b.loadString('$assetRoot/starter.json', cache: false)) as Map<String, dynamic>;
       _starter = {for (final p in (st['files'] as List)) '$p'};
+      MasterNames.en = (jsonDecode(await _b.loadString('$assetRoot/names_en.json', cache: false)) as Map).cast<String, String>();
     } catch (_) {/* starter नहीं — सिर्फ़ इंटरनेट */}
     _catalog = _bundledCatalog;
     // पहले उतरा नया catalog (जाँचा हुआ) फ़ोन में हो तो वही

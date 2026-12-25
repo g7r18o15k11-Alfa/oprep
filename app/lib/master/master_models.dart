@@ -1,6 +1,7 @@
 /// मास्टर-पैक (ALFA मास्टर बैंक v1.2 → tools/master_pack/build.py) के ढाँचे। पूरा विवरण: tools/master_pack/SCHEMA.md
 library;
 
+import '../content/label_en.dart';
 import '../content/models.dart';
 
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -69,11 +70,27 @@ class MasterRegistry {
       );
 }
 
+/// मास्टर बैंक के नाम (अध्याय, टॉपिक, उप-टॉपिक, नोट-शीर्षक) की English: assets/master/names_en.json, कुंजी = हिंदी नाम।
+/// अलग फ़ाइल इसलिए कि Hosting वाले पुराने/नए दोनों tree.json पर एक ही तालिका चले। नाम न मिले तो हिंदी।
+abstract final class MasterNames {
+  static Map<String, String> en = const {};
+  static final _no = RegExp(r'^[\d.]+\s*');
+  static String of(String hi, String lang) {
+    if (lang != 'en') return hi;
+    final whole = en[hi];
+    if (whole != null) return whole;
+    final no = _no.firstMatch(hi)?.group(0) ?? '';
+    final t = en[hi.substring(no.length)];
+    return t == null ? hi : '$no$t';
+  }
+}
+
 /// नोट्स-स्लॉट: k = alfa (ALFA स्टडी नोट्स) | ncert (NCERT आधारित स्टडी नोट्स)
 class NoteRef {
   NoteRef(this.kind, this.id, this.title, this.lang);
   final String kind, id, title, lang;
   String get path => 'notes/$kind/$id.json.gz';
+  String name(String l) => MasterNames.of(title, l);
   static List<NoteRef> list(Object? v) =>
       [for (final n in (v as List? ?? const [])) NoteRef('${n['k']}', '${n['id']}', '${n['title'] ?? ''}', '${n['l'] ?? 'hi'}')];
 }
@@ -89,6 +106,7 @@ class MSub {
   final int q, f;
   final List<NoteRef> notes;
   final MTopic topic;
+  String name(String lang) => MasterNames.of(hi, lang);
 }
 
 class MTopic {
@@ -98,6 +116,7 @@ class MTopic {
   final List<NoteRef> notes;
   final MChapter chapter;
   final List<MSub> subs = [];
+  String name(String lang) => MasterNames.of(hi, lang);
 }
 
 class MChapter {
@@ -105,6 +124,7 @@ class MChapter {
   final String code, hi;
   final MSubject subject;
   final List<MTopic> topics = [];
+  String name(String lang) => MasterNames.of(hi, lang);
 }
 
 class MSubject {
@@ -338,7 +358,20 @@ class MasterPaperMeta {
   MasterPaperMeta(this.raw);
   final Map<String, dynamic> raw;
   String get id => raw['id'] as String;
-  String get title => raw['hi'] as String;
+  /// बैंक की आंतरिक टिप्पणी ("अस्पष्ट, पुस्तक में केवल परीक्षा") छात्र को नहीं दिखती
+  String title(String lang) {
+    final t = (raw['hi'] as String).replaceAll(' · अस्पष्ट (पुस्तक में केवल "परीक्षा")', '');
+    return lang == 'en' ? pyqLabelEn(t) : t;
+  }
+
+  String? markingNote(String lang) {
+    final n = marking?['note'] as String?;
+    if (n == null || lang != 'en') return n;
+    final cut = RegExp(r'^हर गलत उत्तर पर ([\d./]+) अंक कटेगा$').firstMatch(n)?.group(1);
+    if (cut != null) return '$cut mark is deducted for every wrong answer';
+    return n == 'विज्ञापन में negative marking का उल्लेख नहीं' ? 'The advertisement does not mention negative marking' : n;
+  }
+
   int? get year => (raw['year'] as num?)?.toInt();
   int get n => _i(raw['n']);
   int get totalQ => _i(raw['total_q']);

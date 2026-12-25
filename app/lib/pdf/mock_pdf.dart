@@ -36,7 +36,7 @@ class MockPdfDoc {
   }
 }
 
-const _layoutVersion = 1;
+const _layoutVersion = 3;
 const _navy = Color(0xFF1F3A70), _red = Color(0xFFB3152A), _ink = Color(0xFF16181D), _grey = Color(0xFF5D6470), _blue = Color(0xFF1F4E9E), _line = Color(0xFFC9CED8);
 const _w = 595.28, _h = 841.89, _m = 26.0, _gap = 16.0, _top = 50.0, _bottom = _h - 34;
 const _col = (_w - 2 * _m - _gap) / 2;
@@ -57,11 +57,15 @@ class _Block {
   double get h => atoms.fold(0.0, (a, x) => a + x.h);
 }
 
+/// न टूटने वाला हाइफ़न (U+2011) Mukta में नहीं: वही रूप सादे हाइफ़न से
+InlineSpan _plain(InlineSpan s) => s is! TextSpan ? s : TextSpan(text: s.text?.replaceAll('\u2011', '-'), style: s.style, children: s.children == null ? null : [for (final c in s.children!) _plain(c)]);
+
 TextPainter _tp(InlineSpan s, double w, {TextAlign align = TextAlign.left, int? lines}) =>
-    TextPainter(text: s, textDirection: TextDirection.ltr, textAlign: align, maxLines: lines, ellipsis: lines == null ? null : '…')..layout(maxWidth: w);
+    TextPainter(text: _plain(s), textDirection: TextDirection.ltr, textAlign: align, maxLines: lines, ellipsis: lines == null ? null : '…')..layout(maxWidth: w);
 
 /// अंक और रोमन भी Mukta में; जो चिह्न उसमें नहीं (√, ∠, ⁻) वह फ़ोन के अपने फ़ॉन्ट से
-TextStyle _s(double size, {FontWeight w = FontWeight.w400, Color c = _ink, double h = 1.32}) => TextStyle(fontFamily: 'Mukta', fontSize: size, fontWeight: w, color: c, height: h);
+double _k = 1;
+TextStyle _s(double size, {FontWeight w = FontWeight.w400, Color c = _ink, double h = 1.32}) => TextStyle(fontFamily: 'Mukta', fontSize: size * _k, fontWeight: w, color: c, height: h);
 
 _Atom _text(InlineSpan s, double w, {double left = 0, double after = 0}) {
   final p = _tp(s, w - left);
@@ -72,6 +76,9 @@ class _Page {
   final List<void Function(Canvas c)> ops = [];
   bool twoColumns = true;
   double columnsFrom = _top;
+
+  /// दोनों स्तंभ मिलाकर कितना भरा (0..1)
+  double fill = 1;
 }
 
 class MockPdf {
@@ -265,12 +272,14 @@ class MockPdf {
     }
 
     final all = pack(blocks, from, _bottom, 1 << 20);
-    // आख़िरी पन्ने पर आई इकाइयाँ: सबसे कम ऊँचाई जिसमें दोनों स्तंभ समा जाएँ
+    // आख़िरी पन्ने पर शुरू हुई इकाइयाँ ही बराबर बाँटी जाती हैं; पहले वाले पन्ने पूरे भरे रहते हैं
     var fit = 0;
-    for (var i = blocks.length - 1; i >= 0; i--) {
-      final t = pack(blocks.sublist(i), all.length == 1 ? from : _top, _bottom, 1);
-      if (t.length > 1) break;
-      fit = blocks.length - i;
+    if (all.length == 1) {
+      fit = blocks.length;
+    } else {
+      while (fit < blocks.length && pack(blocks.sublist(0, blocks.length - fit), from, _bottom, 1 << 20).length == all.length) {
+        fit++;
+      }
     }
     final lastStart = all.length == 1 ? from : _top;
     final tailBlocks = all.last.fold<int>(0, (a, c) => a + c.length) == 0 ? 0 : fit;
@@ -279,7 +288,8 @@ class MockPdf {
       final hp = head.isEmpty ? <List<List<_Atom>>>[] : pack(head, from, _bottom, 1 << 20);
       if (hp.length == all.length - 1) {
         final tail = blocks.sublist(blocks.length - tailBlocks);
-        for (var lim = lastStart + 40; lim <= _bottom + 8; lim += 8) {
+        // सबसे लंबे प्रश्न से छोटी सीमा नहीं, वरना वह बीच से टूटता
+        for (var lim = lastStart + tail.map((b) => b.h).fold(40.0, math.max); lim <= _bottom + 8; lim += 8) {
           final t = pack(tail, lastStart, math.min(lim, _bottom), 1);
           if (t.length == 1) {
             all
@@ -296,6 +306,7 @@ class MockPdf {
       final p = i == 0 ? first : _Page();
       final y0 = i == 0 ? from : _top;
       p.columnsFrom = y0;
+      p.fill = all[i].expand((c) => c).fold(0.0, (a, x) => a + x.h) / (2 * (_bottom - y0));
       for (var c = 0; c < 2; c++) {
         var y = y0;
         final x = _m + c * (_col + _gap);
@@ -308,6 +319,22 @@ class MockPdf {
       out.add(p);
     }
     return out;
+  }
+
+  /// आख़िरी पन्ना 45% से कम भरे तो अक्षर थोड़े (अधिकतम 9%) छोटे करके वह पन्ना बचाना; न बचे तो पूरे आकार में ही
+  static List<_Page> _fit(List<_Block> Function() blocks, {required _Page Function() first, required double from}) {
+    final full = _flow(blocks(), first: first(), from: from);
+    if (full.length < 2 || full.last.fill >= .45) return full;
+    try {
+      for (final k in const [.98, .96, .94, .91]) {
+        _k = k;
+        final t = _flow(blocks(), first: first(), from: from);
+        if (t.length < full.length) return t;
+      }
+    } finally {
+      _k = 1;
+    }
+    return full;
   }
 
   static List<_Page> _layout(MockPdfDoc d) {
@@ -372,15 +399,19 @@ class MockPdf {
       rules.paint(c, Offset(_m + 11, ry + 4.5));
     });
     y += rules.height + 17;
-    final blocks = <_Block>[];
-    String? sub0;
-    for (var i = 0; i < qs.length; i++) {
-      final sn = d.subjectName(qs[i].subject);
-      if (sn != sub0 && sn.isNotEmpty) blocks.add(_Block([_band(sn)], gap: 1, keepNext: true));
-      sub0 = sn;
-      blocks.add(_Block(_question(i + 1, qs[i], qs[i].showLang(d.lang))));
+    List<_Block> questions() {
+      final blocks = <_Block>[];
+      String? sub0;
+      for (var i = 0; i < qs.length; i++) {
+        final sn = d.subjectName(qs[i].subject);
+        if (sn != sub0 && sn.isNotEmpty) blocks.add(_Block([_band(sn)], gap: 1, keepNext: true));
+        sub0 = sn;
+        blocks.add(_Block(_question(i + 1, qs[i], qs[i].showLang(d.lang))));
+      }
+      return blocks;
     }
-    final pages = _flow(blocks, first: first, from: y);
+
+    final pages = _fit(questions, first: () => _Page()..ops.addAll(first.ops), from: y);
 
     // ---- उत्तर-कुंजी + व्याख्या: हमेशा नए पन्ने से
     final key = _Page();
@@ -416,12 +447,11 @@ class MockPdf {
       ky += 34;
     }
     ky += 4;
-    final ex = <_Block>[];
-    for (var i = 0; i < qs.length; i++) {
+    _Block answer(int i) {
       final q = qs[i], l = q.showLang(d.lang);
       // बहुत-सी व्याख्याएँ "(d) …" से शुरू होती हैं; अक्षर ऊपर लिखा ही है
       final x = q.hasExplanation(l) ? q.explanation(l)!.trim().replaceFirst(RegExp('^\\(${'abcdefgh'[q.answer]}\\)\\s*', caseSensitive: false), '') : null;
-      ex.add(_Block([
+      return _Block([
         _text(
             TextSpan(children: [
               TextSpan(text: '${i + 1}. (${'abcdefgh'[q.answer]}) ', style: _s(9.6, w: FontWeight.w800, c: _red)),
@@ -429,9 +459,10 @@ class MockPdf {
               if (x != null) TextSpan(text: '\n$x', style: _s(9.2)),
             ]),
             _col),
-      ], gap: 4.5));
+      ], gap: 4.5);
     }
-    return [...pages, ..._flow(ex, first: key, from: ky)];
+
+    return [...pages, ..._fit(() => [for (var i = 0; i < qs.length; i++) answer(i)], first: () => _Page()..ops.addAll(key.ops), from: ky)];
   }
 
   @visibleForTesting
