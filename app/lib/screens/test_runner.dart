@@ -13,12 +13,14 @@ import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
 import '../core/mcq_resume.dart';
+import '../core/storage.dart' show dayKey;
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
 import '../engine/paper.dart';
 import '../engine/progress.dart';
 import '../engine/shuffle.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import '../widgets/gfx/game.dart' show ChamferShape, G, SlantBorder;
 import '../widgets/mcq_result_box.dart';
 import '../widgets/question_body.dart';
@@ -144,6 +146,16 @@ Future<void> startTest(BuildContext context, Future<TestSpec?> Function() build,
     launchFailNote(context, missing: error != null, retry: () => startTest(context, build, tag: tag));
     return;
   }
+  // महीना ख़त्म और PRO नहीं (स्विच बंद = कभी नहीं): बॉस, बंद टॉपिक, रोज़ की गिनती, छूटा मॉक — सारे रास्ते यहीं से गुज़रते हैं
+  if (ProAccess.strict) {
+    final g = await freeGate(AppScope.read(context), spec);
+    if (!context.mounted) return;
+    if (g.block != null) {
+      if (!await ensurePremium(context, what: g.block) || !context.mounted) return;
+    } else {
+      spec = g.spec;
+    }
+  }
   // अभ्यास = खेल (प्रश्न-बारिश); परीक्षा-मोड (रोज़ का पूरा पेपर, साप्ताहिक मॉक, पूरा पेपर, बॉस) = असली परीक्षा जैसा runner
   if (opensAsGame(spec)) {
     await openGamePractice(context, spec);
@@ -172,6 +184,35 @@ Future<void> startTest(BuildContext context, Future<TestSpec?> Function() build,
   if (!context.mounted) return;
   await Navigator.push(
       context, page(TestScreen(spec: resume == null ? spec : spec.displayed(spec.questions, resume.extra['att'] as String), resume: resume)));
+}
+
+/// महीने के बाद मुफ़्त छात्र के लिए यह टेस्ट: block != null = ताले-पन्ना (नाम), वरना खेलने लायक spec।
+/// • बॉस = जिस भाग के सारे टॉपिक खुले हों • टॉपिक = खुला हो • कमज़ोर टॉपिक बंद हो तो केवल अपनी ग़लतियाँ
+/// • रोज़ की क्विज़: दिन में मिशन जितने (20) प्रश्न • रोज़ का पेपर: दिन में 1 • छूटे रविवार के मॉक PRO (आज वाला खुला)
+/// ग़लतियाँ, करंट अफ़ेयर्स और पेपर-सूची (अपना ताला PaperAccess) यहाँ नहीं रुकते।
+Future<({String Function(String)? block, TestSpec spec})> freeGate(AppState st, TestSpec spec) async {
+  String name(String _) => spec.title;
+  final today = [for (final r in st.progress.tests) if (r.exam == spec.exam && r.kind == spec.kind && dayKey(DateTime.fromMillisecondsSinceEpoch(r.ts)) == dayKey(st.now)) r];
+  switch (spec.kind) {
+    case 'daily_quiz' when today.fold<int>(0, (a, r) => a + r.n) >= Launch.missionQuizTarget:
+    case 'daily_paper' when today.isNotEmpty:
+      return (block: (_) => st.s.f('tri_again', {'t': spec.title}), spec: spec);
+    case 'weekly_mock' when spec.late:
+      return (block: name, spec: spec);
+    case 'boss':
+      final c = (await st.repo.manifest(spec.exam)).chapterById[spec.ref];
+      return (block: c == null || ProAccess.chapterOpen(c) ? null : name, spec: spec);
+    case 'topic' || 'weak':
+      final t = (await st.repo.manifest(spec.exam)).topicById[spec.ref];
+      if (t == null || ProAccess.topicOpen(t)) return (block: null, spec: spec);
+      if (spec.kind == 'topic') return (block: t.name, spec: spec);
+      final own = {for (final m in st.progress.openMistakes(spec.exam)) m.qid};
+      final qs = [for (final q in spec.questions) if (own.contains(q.id)) q];
+      return qs.isEmpty
+          ? (block: t.name, spec: spec)
+          : (block: null, spec: TestSpec(kind: 'weak', exam: spec.exam, title: spec.title, questions: qs, ref: spec.ref));
+  }
+  return (block: null, spec: spec);
 }
 
 /// परीक्षा-runner के अधूरे MCQ की पहचान

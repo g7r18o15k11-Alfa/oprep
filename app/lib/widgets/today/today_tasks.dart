@@ -10,6 +10,7 @@ import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
 import '../../core/app_state.dart';
 import '../../core/coins.dart';
+import '../../core/pro_access.dart';
 import '../../core/storage.dart' show dayKey;
 import '../../core/study_time.dart';
 import '../../engine/mission.dart';
@@ -400,12 +401,23 @@ Future<void> openNextNotes(BuildContext context, String exam) async {
   }
   if (!context.mounted) return;
   // सब पढ़ लिए हों तो पहला नोट्स वाला टॉपिक (दोहराने को); परीक्षा में नोट्स ही न हों (NTPC, SSC GD…) तो "जल्द आ रहे हैं"
-  final t = nextUnreadTopic(st, exam, m) ?? firstNotesTopic(m);
+  final t = nextUnreadTopic(st, exam, m) ?? (ProAccess.strict ? freeNotesToday(st, exam, m) : null) ?? firstNotesTopic(m);
   if (t == null) {
     await openAlfaSoon(context, exam, 0);
     return;
   }
   await Navigator.push(context, page(NotesScreen(exam: exam, topic: t)));
+}
+
+/// महीने के बाद खुले टॉपिक सब पढ़ लिए हों: जो आज नहीं दोहराया, वही (मिशन के 2 नोट्स रोज़ पूरे हो सकें)
+Topic? freeNotesToday(AppState st, String exam, Manifest m) {
+  final today = st.progress.readOn(dayKey(st.now));
+  for (final sub in m.subjects) {
+    for (final t in sub.topics) {
+      if (t.hasNotes && ProAccess.topicOpen(t) && !today.contains('$exam|${t.id}')) return t;
+    }
+  }
+  return null;
 }
 
 /// परीक्षा का पहला नोट्स वाला टॉपिक (null = इस परीक्षा में नोट्स नहीं)
@@ -440,7 +452,8 @@ Future<void> openDailyOneLiners(BuildContext context, String exam) async {
 
 /// अगला न-पढ़ा टॉपिक (नोट्स वाला)
 Topic? nextUnreadTopic(AppState st, String exam, Manifest m) {
-  bool unread(Topic t) => t.hasNotes && !st.progress.noteRead(exam, t.id);
+  // महीना ख़त्म: मिशन खुले टॉपिक से ही (ताले पर नहीं पटकना)
+  bool unread(Topic t) => t.hasNotes && !st.progress.noteRead(exam, t.id) && (!ProAccess.strict || ProAccess.topicOpen(t));
   final sel = FinderSel.fromJson(st.studyFinder[exam]);
   if (!sel.isCa) {
     final p = sel.resolve(m);

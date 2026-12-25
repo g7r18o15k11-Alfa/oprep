@@ -4,6 +4,7 @@ import '../media/topic_media.dart';
 import '../content/models.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import 'launchers.dart';
 import 'notes.dart';
 import 'oneliners.dart';
@@ -112,7 +113,10 @@ class _TopicScreenState extends State<TopicScreen> {
                 icon: Icons.play_circle_rounded,
                 title: s.t('tm_mcq_video'),
                 sub: s.t('tm_video'),
-                onTap: () => openLink(context, TopicMedia.instance.fileUri(v).toString()),
+                onTap: () async {
+                  if (ProAccess.strict && !ProAccess.topicOpen(t) && !await ensurePremium(context, what: t.name)) return;
+                  if (context.mounted) await openLink(context, TopicMedia.instance.fileUri(v).toString());
+                },
               ),
             );
           },
@@ -123,7 +127,10 @@ class _TopicScreenState extends State<TopicScreen> {
           title: s.t('topic_pyq'),
           sub: s.t('topic_pyq_s'),
           enabled: t.q > 0,
-          onTap: () => startFiltered(context,
+          // महीने के बाद भी मुफ़्त टॉपिक के अपने PYQ खुले (साझा PYQ-सेटअप पूरे बैंक का है, इसलिए वहाँ ताला)
+          onTap: () => ProAccess.strict && ProAccess.topicOpen(t)
+              ? startTest(context, () => Launch.pyqPractice(st, exam, topic: t.id, title: 'PYQ · ${t.name(st.lang)}'))
+              : startFiltered(context,
               exam: exam, counts: Future.value(t.pyc), kind: 'pyq_practice', title: 'PYQ · ${t.name(st.lang)}', topics: [t.id], pyqOnly: true),
         ),
       ]),

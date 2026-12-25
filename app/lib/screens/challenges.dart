@@ -19,6 +19,7 @@ import '../core/app_state.dart';
 import '../integrations.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import '../widgets/top_banner.dart' show errorToast;
 import '../widgets/community_ui.dart';
 import '../widgets/gfx/game.dart';
@@ -85,7 +86,12 @@ LiveMatch _draft({
 
 /// MCQ: विषय (या उसका एक टॉपिक) के प्रश्नों में से seed से [n]
 Future<LiveMatch?> mcqLiveDraft(AppState st, String exam, Subject sub, Topic? t, int n, int seed) async {
-  final qs = t == null ? await st.repo.subjectQuestions(exam, sub) : await st.repo.topicQuestions(exam, t);
+  // महीने के बाद (ProAccess.strict) पूरे विषय का चैलेंज केवल उसके खुले टॉपिक से; बंद टॉपिक का रास्ता ensureLiveOpen रोकता है
+  final qs = t != null
+      ? await st.repo.topicQuestions(exam, t)
+      : ProAccess.strict && !ProAccess.subjectOpen(sub)
+          ? [for (final x in sub.topics.where(ProAccess.topicOpen)) ...await st.repo.topicQuestions(exam, x)]
+          : await st.repo.subjectQuestions(exam, sub);
   final ok = [
     for (final q in qs)
       if (q.options(st.mcqLangFor(exam)).length >= 2 && q.answer >= 0) '${q.subject}|${q.id}',
@@ -164,12 +170,21 @@ Future<void> _sendAndWait(BuildContext context, LiveSendPick pick) async {
     await Navigator.push(context, page(LiveMatchScreen(matchId: liveId(st.cloud.uid ?? '', pick.friend.uid))));
   } else if (go == 'again') {
     // फिर से भेजें — वही पसंद, नया सेट
+    if (!await ensureLiveOpen(context, st, pick.choice)) return;
     final d = await buildLiveDraft(st, pick.choice, svc.seed());
     if (d != null && context.mounted) await _sendAndWait(context, LiveSendPick(pick.friend, d, pick.choice));
   } else {
     await svc.close();
   }
   if (context.mounted) await askNotifyPermission(context);
+}
+
+/// महीने के बाद बंद टॉपिक का चैलेंज भेजना = ताले-पन्ना (आया हुआ चैलेंज हमेशा खेल सकते हैं)
+Future<bool> ensureLiveOpen(BuildContext context, AppState st, LiveChoice c) async {
+  if (!ProAccess.strict || c.kind != LiveKind.mcq || c.topic == null) return true;
+  final t = (await st.repo.manifest(st.exam)).topicById[c.topic];
+  if (t == null || ProAccess.topicOpen(t)) return true;
+  return context.mounted && await ensurePremium(context, what: t.name);
 }
 
 /// पसंद → सेट (null = पूरे प्रश्न नहीं)
@@ -313,6 +328,10 @@ class LiveSendSheetState extends State<LiveSendSheet> {
     if (f == null || busy) return;
     setState(() => busy = true);
     final c = LiveChoice(kind: kind, subject: subject, topic: topic, level: level, n: n, friend: f.uid, friendName: f.username);
+    if (!await ensureLiveOpen(context, st, c)) {
+      if (mounted) setState(() => busy = false);
+      return;
+    }
     final d = await buildLiveDraft(st, c, LiveService.of(st.cloud).seed());
     if (!mounted) return;
     setState(() => busy = false);

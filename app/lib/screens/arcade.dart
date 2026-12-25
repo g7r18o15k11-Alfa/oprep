@@ -596,7 +596,12 @@ class WeakTopicSource implements ArcadeQuestionSource {
     final man = await st.repo.manifest(exam);
     final rnd = Random(st.now.millisecondsSinceEpoch);
     final pool = <Question>[];
-    for (final w in st.progress.weakTopics(exam: exam).take(4)) {
+    // महीना ख़त्म (ProAccess.strict): Monster Battle में केवल खुले टॉपिक के प्रश्न
+    final weak = [
+      for (final w in st.progress.weakTopics(exam: exam))
+        if (!ProAccess.strict || (man.topicById[w.$2] != null && ProAccess.topicOpen(man.topicById[w.$2]!))) w,
+    ];
+    for (final w in weak.take(4)) {
       final t = man.topicById[w.$2];
       if (t != null) pool.addAll(await st.repo.topicQuestions(exam, t));
     }

@@ -3,6 +3,8 @@
 /// (exams[] से छाँटा; बिना exam-टैग वाले डेक सब परीक्षाओं में)।
 library;
 
+import '../core/pro_access.dart';
+
 /// किट-क्रम (निदेशक): Maths, Reasoning, English, हिंदी, Science, Polity, History, Bihar GK, Computer, GK, Geography
 enum KitId { maths, reasoning, english, hindi, science, polity, history, bihar, computer, gk, geography }
 
@@ -21,7 +23,8 @@ class KitPrices {
   };
 
   /// ट्रायल संस्करण: सब मुफ़्त, पर कीमत दिखती है ("200 · अभी मुफ़्त")
-  static const trialAllFree = true;
+  /// 25 दिसं: महीना ख़त्म होने पर (ProAccess.strict) बीच/एडवांस स्तर सिक्कों से या PRO में
+  static bool get trialAllFree => !ProAccess.strict;
 
   /// हर कार्ड जो "पक्का" बने
   static const cardPakka = 1;

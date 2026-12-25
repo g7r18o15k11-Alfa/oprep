@@ -6,6 +6,7 @@ import '../core/coins.dart';
 import '../engine/schedule.dart';
 import 'essentials.dart';
 import '../content/essentials.dart';
+import '../core/pro_access.dart';
 import '../widgets/common.dart';
 import 'launchers.dart';
 import 'oneliners.dart';
@@ -74,7 +75,7 @@ List<StudySuggestion> studySuggestions(AppState st) {
   Topic? next;
   if (man != null) {
     for (final t in man.subjects.expand((x) => x.topics)) {
-      if (t.hasNotes && !st.progress.noteRead(exam, t.id)) {
+      if (t.hasNotes && !st.progress.noteRead(exam, t.id) && (!ProAccess.strict || ProAccess.topicOpen(t))) {
         next = t;
         break;
       }
