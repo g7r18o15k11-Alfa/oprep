@@ -882,16 +882,16 @@ class NoteSourceToggle extends StatelessWidget {
         // निदेशक (20 दिसं): चुना = सुनहरा (ALFA हो या NCERT), बाक़ी = डिम
         seg('ncert', s.t('ns_ncert'), G.goldGrad, G.onGold, ncertOk ?? true, flex: 4),
         if (scrollToggle != null) ...[const SizedBox(width: 4), scrollToggle!],
-        if (onFullscreen != null) ...[SizedBox(width: scrollToggle != null ? 2 : 6), Expanded(flex: 4, child: _FullBtn(onTap: onFullscreen!))],
+        if (onFullscreen != null) ...[SizedBox(width: scrollToggle != null ? 2 : 6), Expanded(flex: 4, child: ReaderFullBtn(onTap: onFullscreen!))],
         if (trailing != null) ...[const SizedBox(width: 4), trailing!],
       ]),
     );
   }
 }
 
-/// "फुल स्क्रीन" — नीला भराव (पढ़ाई टैब के "विषय" वाले नीले जैसा), सफ़ेद अक्षर, 36 ऊँचा (छूने की जगह 40)
-class _FullBtn extends StatelessWidget {
-  const _FullBtn({required this.onTap});
+/// "फुल स्क्रीन" — (नोट्स और वन-लाइनर दोनों में) नीला भराव, सफ़ेद अक्षर, 36 ऊँचा (छूने की जगह 40)
+class ReaderFullBtn extends StatelessWidget {
+  const ReaderFullBtn({super.key = const ValueKey('note_src_full'), required this.onTap});
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -901,7 +901,6 @@ class _FullBtn extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: GestureDetector(
-        key: const ValueKey('note_src_full'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(

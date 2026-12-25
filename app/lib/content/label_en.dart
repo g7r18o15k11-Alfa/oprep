@@ -6,6 +6,15 @@ final _dev = RegExp(r'[\u0900-\u097F]');
 
 const _exam = <(String, String)>[
   // लंबे वाक्यांश पहले
+  ('दरोगा मुख्य परीक्षा पेपर-2 (सामान्य अध्ययन) मॉक', 'Daroga Mains Paper-2 (General Studies) Mock'),
+  ('दरोगा प्रारंभिक परीक्षा मॉक', 'Daroga Prelims Mock'),
+  ('मद्य निषेध प्रारंभिक परीक्षा', 'Excise Prelims'),
+  ('मद्य निषेध मुख्य परीक्षा', 'Excise Mains'),
+  ('(हिंदी माध्यम)', '(Hindi medium)'),
+  ('(भाग-D: अंग्रेज़ी)', '(Part D: English)'),
+  ('(भाग-D: हिंदी)', '(Part D: Hindi)'),
+  ('(हिंदी)', '(Hindi)'),
+  ('मॉक', 'Mock'),
   ('सहायक उत्पाद अवर निरीक्षक', 'Assistant Excise SI'),
   ('बिहार अवर निरीक्षक उत्पाद', 'Bihar Excise SI'),
   ('उत्पाद दारोगा (उत्पाद अवर निरीक्षक)', 'Excise SI'),

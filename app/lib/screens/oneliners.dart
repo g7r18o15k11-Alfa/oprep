@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../content/label_en.dart';
 import '../content/models.dart';
 import '../core/coins.dart';
+import '../core/l10n.dart' show S;
 import '../core/secure_screen.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
@@ -134,6 +135,16 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   int _gen = 0;
   final _lineKey = GlobalKey();
   bool get listening => _playing;
+
+  /// पूरी स्क्रीन (निदेशक, 25 दिसं 2026: नोट्स जैसी): ऊपर एक पतली पंक्ति (बाहर · गिनती · ऑडियो · भाषा · अक्षर),
+  /// नीचे वही "पिछले/अगले"। फ़ोन का बैक पहले पूरी स्क्रीन बंद करता है।
+  bool fullscreen = false;
+  void setFullscreen(bool v) {
+    if (v == fullscreen || !mounted) return;
+    setState(() => fullscreen = v);
+    applyReaderSystemUi(v);
+  }
+
   int? get listenLine => _line;
 
   Future<void> toggleListen() async {
@@ -347,6 +358,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       KeepAwake.set(false);
       unawaited(Speaker.instance.stop());
     }
+    if (fullscreen) applyReaderSystemUi(false);
     _scroll.dispose();
     super.dispose();
   }
@@ -386,10 +398,16 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     final enMissing = widget.items.every((it) => it.oneLiner != null && it.oneLiner!.en == null);
     final hasRecorded = _media?.audio != null;
     final narrow = MediaQuery.sizeOf(context).width < 360; // छोटा फ़ोन: पतले A−/A+ ताकि शीर्षक न कटे
+    final full = fullscreen;
     return EnMissing(
       missing: enMissing,
+      child: PopScope(
+      canPop: !full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fullscreen) setFullscreen(false);
+      },
       child: Scaffold(
-      appBar: AppBar(
+      appBar: full ? null : AppBar(
         titleSpacing: narrow ? 0 : null,
         title: FittedBox(
           fit: BoxFit.scaleDown,
@@ -403,8 +421,9 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         topic: widget.topic == null ? null : '${widget.exam}|${widget.topic!.id}',
         child: Column(
           children: [
-            if (widget.topic != null) TopicReaderHeader(exam: widget.exam, topic: widget.topic!, tab: 1),
-            Padding(
+            if (full) _fullBar(s, '$done/${widget.items.length}', listen: !hasRecorded),
+            if (!full && widget.topic != null) TopicReaderHeader(exam: widget.exam, topic: widget.topic!, tab: 1),
+            if (!full) Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 6, 2),
               child: Row(
                 children: [
@@ -418,22 +437,16 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
                 ],
               ),
             ),
-            if (_media != null) TopicMediaBar(entry: _media!, topicRef: widget.topic == null ? null : '${widget.exam}|${widget.topic!.id}'),
-            // एक ही सुनने का बटन: रिकॉर्ड ऑडियो हो तो वह (ऊपर), नहीं तो फ़ोन की आवाज़
-            if (!hasRecorded)
+            if (_media != null && (!full || hasRecorded)) TopicMediaBar(entry: _media!, topicRef: widget.topic == null ? null : '${widget.exam}|${widget.topic!.id}'),
+            // एक ही सुनने का बटन: रिकॉर्ड ऑडियो हो तो वह (ऊपर), नहीं तो फ़ोन की आवाज़; दाएँ पूरी स्क्रीन
+            if (!full)
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-                child: GameBtn(
-                  key: const ValueKey('ol_listen'),
-                  label: _playing || (_line != null && _line! ~/ pageSize == _page)
-                      ? s.f(_playing ? 'ola_playing' : 'ola_resume', {'i': (_line ?? _page * pageSize) + 1, 'n': widget.items.length})
-                      : s.t('ola_listen'),
-                  icon: _playing ? Icons.pause_rounded : Icons.headphones_rounded,
-                  kind: GameBtnKind.accent,
-                  color: G.cyan,
-                  height: 40,
-                  onTap: toggleListen,
-                ),
+                padding: const EdgeInsets.fromLTRB(10, 2, 10, 2),
+                child: Row(children: [
+                  if (hasRecorded) const Spacer(flex: 5) else Expanded(flex: 5, child: _listenBtn(s)),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 4, child: ReaderFullBtn(key: const ValueKey('ol_full'), onTap: () => setFullscreen(true))),
+                ]),
               ),
             Expanded(
               child: MediaQuery(
@@ -491,8 +504,51 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         ),
       ),
       ),
+      ),
     );
   }
+
+  Widget _listenBtn(S s, {double height = 40}) => GameBtn(
+        key: const ValueKey('ol_listen'),
+        label: _playing || (_line != null && _line! ~/ pageSize == _page)
+            ? s.f(_playing ? 'ola_playing' : 'ola_resume', {'i': (_line ?? _page * pageSize) + 1, 'n': widget.items.length})
+            : s.t('ola_listen'),
+        icon: _playing ? Icons.pause_rounded : Icons.headphones_rounded,
+        kind: GameBtnKind.accent,
+        color: G.cyan,
+        height: height,
+        onTap: toggleListen,
+      );
+
+  /// पूरी स्क्रीन की ऊपर वाली पतली पंक्ति
+  Widget _fullBar(S s, String count, {required bool listen}) => Container(
+        key: const ValueKey('ol_full_bar'),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xF0101524),
+          border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2)),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Row(children: [
+            Semantics(
+              button: true,
+              label: s.t('ns2_full_exit'),
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const ValueKey('ol_full_exit'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setFullscreen(false),
+                child: const SizedBox(width: 48, height: 48, child: Icon(Icons.fullscreen_exit_rounded, size: 26, color: Colors.white)),
+              ),
+            ),
+            if (MediaQuery.sizeOf(context).width >= 350) ...[Text(count, style: numStyle(13, color: C.ol)), const SizedBox(width: 6)],
+            if (listen) Expanded(child: _listenBtn(s, height: 36)) else const Spacer(),
+            const OlLangChip(),
+            const ReadSizeButtons(compact: true),
+          ]),
+        ),
+      );
 
   /// छूने पर: जुड़े तथ्य + "नोट्स में पढ़ें"। न तथ्य हों न नोट्स — तो कुछ नहीं।
   void _openFacts(OneLinerItem item) {

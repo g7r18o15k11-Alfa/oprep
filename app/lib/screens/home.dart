@@ -7,6 +7,7 @@ import '../core/l10n.dart' show S;
 import '../engine/qfilter.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/fx.dart' show ShimmerSweep;
 import '../widgets/gfx/game.dart';
 import 'about.dart';
 import 'record_flow.dart' show startAppRecording;
@@ -79,12 +80,10 @@ class _TodayTabState extends State<TodayTab> {
   }
 }
 
-/// आज पन्ने के ऊपर की पतली परीक्षा-पट्टी: 🛡 परीक्षा: <नाम> · [बदलें ▾] (नीला) — दबाने पर वही "अपनी परीक्षा बदलें" शीट
+/// आज पन्ने के ऊपर का परीक्षा-बटन: छोटा नाम बड़े अक्षरों में + मोटा उछलता तीर — दबाने पर "अपनी परीक्षा बदलें" शीट
+/// (निदेशक, 25 दिसं 2026: "परीक्षा:" और "बदलें" न लिखें, नाम को जगह दें)
 class AajExamBar extends StatelessWidget {
   const AajExamBar({super.key});
-
-  /// "बदलें" का नीला (पढ़ाई टैब के "विषय" चयन जैसा) — सफ़ेद अक्षर ≥ 4.5:1
-  static const changeBg = Color(0xFF1D4ED8);
 
   @override
   Widget build(BuildContext context) {
@@ -102,77 +101,107 @@ class AajExamBar extends StatelessWidget {
   }
 
   Widget _bar(BuildContext context, AppState st, S s) {
+    const shape = SlantBorder(slant: 9, side: BorderSide(color: G.gold2, width: 1.4));
     return Semantics(
-        button: true,
-        label: '${s.t('exam_sheet_title')}: ${st.examName(st.exam)}',
-        excludeSemantics: true,
-        child: GestureDetector(
-          key: const ValueKey('aaj_exam_bar'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => pickExam(context),
+      button: true,
+      label: '${s.t('exam_sheet_title')}: ${st.examName(st.exam)}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('aaj_exam_bar'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => pickExam(context),
+        child: ShimmerSweep(
+          period: const Duration(milliseconds: 3600),
+          strength: .28,
+          shape: shape,
           child: Container(
             constraints: const BoxConstraints(minHeight: 42),
-            padding: const EdgeInsets.fromLTRB(12, 3, 5, 3),
+            padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
             decoration: const ShapeDecoration(
-              shape: SlantBorder(slant: 9, side: BorderSide(color: G.line, width: 1.2)),
-              color: Color(0xFF111833),
+              shape: shape,
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF26346B), Color(0xFF141C3D)]),
             ),
             child: Row(
               children: [
-                const Icon(Icons.shield_rounded, color: G.gold2, size: 18),
-                const SizedBox(width: 7),
-                // "परीक्षा: <नाम>" एक साथ — लंबा नाम / बड़े अक्षर हों तो थोड़ा छोटा, कटे नहीं
+                // केवल छोटा नाम, बड़े अक्षरों में ("परीक्षा:" और "बदलें" नहीं) — कटे नहीं, ज़रूरत पर थोड़ा सिकुड़े
                 Expanded(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Row(
-                      children: [
-                        // छोटे फ़ोन पर "परीक्षा:" नहीं — नाम पढ़ने लायक़ बड़ा रहे
-                        if (MediaQuery.sizeOf(context).width >= 360) ...[
-                          Text(
-                            '${s.t('aaj2_exam')}:',
-                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13, color: G.muted, height: 1.1),
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        Text(
-                          st.examName(st.exam),
-                          key: const ValueKey('aaj_exam_name'),
-                          maxLines: 1,
-                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1, height: 1.1),
-                        ),
-                      ],
+                    child: Text(
+                      s.t('exam_short_${st.exam}'),
+                      key: const ValueKey('aaj_exam_name'),
+                      maxLines: 1,
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 21, color: G.gold1, height: 1.15),
                     ),
                   ),
                 ),
                 const SizedBox(width: 6),
-                Container(
-                  key: const ValueKey('aaj_exam_change'),
-                  height: 32,
-                  constraints: const BoxConstraints(maxWidth: 110),
-                  padding: const EdgeInsets.only(left: 12, right: 6),
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7), color: changeBg),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          s.t('aaj2_exam_change'),
-                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.1),
-                        ),
-                        DropArrow(icon: Icons.arrow_drop_down_rounded, color: Colors.white, size: 22),
-                      ],
-                    ),
-                  ),
-                ),
+                const _ExamArrow(key: ValueKey('aaj_exam_change')),
               ],
             ),
           ),
         ),
-      );
+      ),
+    );
   }
+}
+
+/// परीक्षा-बटन का मोटा तीर: लगातार हल्का उछाल और सुनहरी चमक, ताकि दिखे कि यहाँ से परीक्षा बदलती है।
+/// lite/कम-एनिमेशन में स्थिर।
+class _ExamArrow extends StatefulWidget {
+  const _ExamArrow({super.key});
+  @override
+  State<_ExamArrow> createState() => _ExamArrowState();
+}
+
+class _ExamArrowState extends State<_ExamArrow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (GfxScope.still(context) || !TickerMode.valuesOf(context).enabled) {
+      _c.stop();
+      _c.value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(child: CustomPaint(size: const Size(24, 26), painter: _ExamArrowPainter(_c)));
+}
+
+class _ExamArrowPainter extends CustomPainter {
+  _ExamArrowPainter(this.t) : super(repaint: t);
+  final Animation<double> t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = Curves.easeInOut.transform(t.value);
+    final dy = 5 * k;
+    final path = Path()
+      ..moveTo(3, 6 + dy)
+      ..lineTo(size.width / 2, 15 + dy)
+      ..lineTo(size.width - 3, 6 + dy);
+    Paint line(Color c, double w) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = w
+      ..color = c;
+    canvas.drawPath(path, line(G.gold2.withValues(alpha: .18 + .3 * k), 10));
+    canvas.drawPath(path, line(G.gold1, 5.5));
+  }
+
+  @override
+  bool shouldRepaint(_ExamArrowPainter o) => false;
 }
 
 /// लाल, कॉम्पैक्ट "रिकॉर्ड और शेयर" बटन (42 dp ऊँचा, तिरछे किनारे) — छूते ही record_flow का वही रास्ता

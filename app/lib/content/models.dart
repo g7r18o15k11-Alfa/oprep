@@ -1,6 +1,8 @@
 /// सामग्री के ढाँचे — tools/content_pack/build.py के gzip JSON से।
 library;
 
+import 'label_en.dart';
+
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
 
 /// प्रकार × स्तर गिनती: {"statement": [l1, l2, l3], …} (build.py)
@@ -386,7 +388,7 @@ class MockMeta {
   final Marking marking;
   final bool complete;
   bool get isPyq => kind == 'pyq_paper';
-  String title(String lang) => lang == 'en' && en != null ? en! : hi;
+  String title(String lang) => lang == 'en' ? (en ?? pyqLabelEn(hi)) : hi;
   static MockMeta fromJson(Map<String, dynamic> j) => MockMeta(
         j['id'] as String,
         j['kind'] as String,

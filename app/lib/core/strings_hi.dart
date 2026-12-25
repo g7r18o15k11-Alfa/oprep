@@ -522,6 +522,12 @@ const Map<String, String> stringsHi = {
   'today_n': 'आज {n}',
 
   // परीक्षाएँ
+  // परीक्षा-बटन का छोटा नाम
+  'exam_short_sipahi': 'बिहार सिपाही',
+  'exam_short_daroga': 'बिहार दरोगा',
+  'exam_short_ntpc': 'RRB NTPC',
+  'exam_short_sscgd': 'SSC GD',
+  'exam_short_agniveer': 'अग्निवीर GD',
   'exam_sipahi': 'बिहार पुलिस सिपाही',
   'exam_sipahi_sub': 'CSBC · लिखित + PET',
   'exam_daroga': 'बिहार दरोगा (SI)',
@@ -531,7 +537,7 @@ const Map<String, String> stringsHi = {
   'exam_sscgd': 'SSC GD कांस्टेबल',
   'exam_sscgd_sub': 'CAPF · CBE + PET',
   'exam_agniveer': 'सेना अग्निवीर (GD)',
-  'exam_agniveer_sub': 'CEE + रैली · सामग्री जल्द',
+  'exam_agniveer_sub': 'CEE + रैली',
   'exam_no_content': 'इस परीक्षा की पढ़ाई-सामग्री अभी नहीं है — जल्द आएगी। तब तक परीक्षा की पूरी जानकारी और योग्यता देख सकते हैं।',
 
   // शुरुआत
@@ -2981,8 +2987,6 @@ const Map<String, String> stringsHi = {
   'aaj2_m_pet': 'PET टेस्ट दो, अंक लिखो',
   'aaj2_m_mock': 'साप्ताहिक मॉक टेस्ट दो',
   'aaj2_progress_t': 'आज की पढ़ाई का प्रगति चार्ट',
-  'aaj2_exam': 'परीक्षा',
-  'aaj2_exam_change': 'बदलें',
   'aaj2_make_username': 'यूज़र नेम बनाएँ',
   'aaj2_missions': 'आज के मिशन',
   'aaj2_mock_sun': 'रविवार को खुलेगा · रात 11 बजे तक',

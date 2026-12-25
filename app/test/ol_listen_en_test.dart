@@ -200,4 +200,41 @@ void main() {
     expect(AppScope.read(t.element(find.byType(OneLinerPager))).lang, 'en');
     await teardown(t);
   });
+
+  for (final (w, lang) in [(320.0, 'hi'), (360.0, 'hi'), (360.0, 'en')]) {
+    testWidgets('पूरी स्क्रीन $w $lang: पिछले/अगले नीचे, ऑडियो ऊपर, बटन और फ़ोन का बैक दोनों से बाहर', (t) async {
+      await open(t, [for (var i = 1; i <= 25; i++) _o(i, en: true)], lang: lang, w: w);
+      Finder k(String x) => find.byKey(ValueKey(x));
+      double listH() => t.getSize(find.byType(ListView)).height;
+      final before = listH();
+      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/ol_listen/normal_${lang}_${w.toInt()}.png'));
+      await t.tap(k('ol_full'));
+      await tick(t);
+      expect(find.byType(AppBar), findsNothing);
+      for (final b in ['ol_full_exit', 'ol_listen', 'ol_prev', 'ol_next', 'ol_lang']) {
+        expect(k(b).hitTestable(), findsOneWidget, reason: b);
+      }
+      expect(listH(), greaterThan(before + 60));
+      // ignore: avoid_print
+      print('सूची की ऊँचाई $lang $w: $before → ${listH()}');
+      await t.tap(k('ol_next'));
+      await tick(t);
+      expect(pager(t).pageIndex, 1);
+      expect(pager(t).fullscreen, isTrue);
+      await t.pump(const Duration(seconds: 3));
+      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/ol_listen/full_${lang}_${w.toInt()}.png'));
+      await t.binding.handlePopRoute(); // फ़ोन का बैक
+      await tick(t);
+      expect(find.byType(OneLinerPager), findsOneWidget);
+      expect(pager(t).fullscreen, isFalse);
+      await t.tap(k('ol_full'));
+      await tick(t);
+      await t.tap(k('ol_full_exit'));
+      await tick(t);
+      expect(pager(t).fullscreen, isFalse);
+      expect(pager(t).pageIndex, 1);
+      expect(t.takeException(), isNull);
+      await teardown(t);
+    });
+  }
 }

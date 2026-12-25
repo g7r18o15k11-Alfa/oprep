@@ -85,7 +85,6 @@ void main() {
     // सातों मुख्य मिशन के अलग-अलग रंग
     expect({for (final id in ids.take(7)) aajStripColor(id).toARGB32()}.length, 7);
     expect(contrastRatio(aajGoBg, aajGoText), greaterThanOrEqualTo(4.5), reason: '"चलो ▶"');
-    expect(contrastRatio(AajExamBar.changeBg, Colors.white), greaterThanOrEqualTo(4.5), reason: '"बदलें"');
     expect(contrastRatio(G.green, const Color(0xFF04140A)), greaterThanOrEqualTo(4.5), reason: '✓');
     // पूरी हुई पट्टी (गहरा ठोस रूप) पर भी सफ़ेद शीर्षक साफ़; ✓ बटन पट्टी से अलग दिखे
     for (final id in ids) {
@@ -101,7 +100,7 @@ void main() {
       print('contrast $id: title ${contrastRatio(bg, aajStripText).toStringAsFixed(2)} · sub ${contrastRatio(bg, aajStripSub(bg)).toStringAsFixed(2)} · go-vs-strip ${contrastRatio(bg, aajGoBg).toStringAsFixed(2)}');
     }
     // ignore: avoid_print
-    print('contrast GO ${contrastRatio(aajGoBg, aajGoText).toStringAsFixed(2)} · change ${contrastRatio(AajExamBar.changeBg, Colors.white).toStringAsFixed(2)} · done ${contrastRatio(G.green, const Color(0xFF04140A)).toStringAsFixed(2)}');
+    print('contrast GO ${contrastRatio(aajGoBg, aajGoText).toStringAsFixed(2)} · done ${contrastRatio(G.green, const Color(0xFF04140A)).toStringAsFixed(2)}');
   });
 
   for (final (lang, w) in _sizes) {
@@ -116,7 +115,7 @@ void main() {
       final bar = find.byKey(const ValueKey('aaj_exam_bar'));
       expect(bar, findsOneWidget);
       expect(t.getRect(bar).bottom, lessThan(230));
-      expect(find.descendant(of: bar, matching: find.text(st.examName('daroga'))), findsOneWidget);
+      expect(find.descendant(of: bar, matching: find.text(st.s.t('exam_short_daroga'))), findsOneWidget);
       expect(find.text(st.s.t('aaj2_progress_t')), findsOneWidget);
       // शेल का शीर्षक "आज की पढ़ाई" (PageTitle) — पन्ना अपना दूसरा शीर्षक/हेडर नहीं लगाता
       expect(find.byKey(const ValueKey('page_title')), findsOneWidget);
@@ -247,7 +246,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('exam_pick_sipahi')));
     await settle(t);
     expect(st.exam, 'sipahi');
-    expect(find.descendant(of: find.byKey(const ValueKey('aaj_exam_bar')), matching: find.text(st.examName('sipahi'))), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('aaj_exam_bar')), matching: find.text(st.s.t('exam_short_sipahi'))), findsOneWidget);
     await teardown(t);
   });
 
