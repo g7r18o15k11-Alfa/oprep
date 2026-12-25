@@ -25,7 +25,7 @@ const kPayUrlFile = 'https://drive.google.com/uc?export=download&id=1hsnUbQasA7e
 /// जाँच के लिए सीधा पता (`--dart-define=PAY_RELAY_BASE=https://…/pay`); ख़ाली = Drive वाली फ़ाइल
 const kPayRelayBase = String.fromEnvironment('PAY_RELAY_BASE');
 
-/// प्रो योजना (दाम निदेशक के तय: ₹50/माह, ₹250/6 माह, ₹500/साल, ₹1000 लाइफ़टाइम)
+/// प्रो योजना (दाम निदेशक के तय: ₹50/माह, ₹250/6 माह, ₹400/साल (25 दिसं 2026 से, पहले ₹500), ₹1000 लाइफ़टाइम)
 class ProPlan {
   const ProPlan(this.id, this.rupees, this.months);
   final String id;
@@ -40,7 +40,7 @@ class ProPlan {
   int? get perMonth => lifetime ? null : (rupees / months).round();
 }
 
-const kProPlans = [ProPlan('m1', 50, 1), ProPlan('m6', 250, 6), ProPlan('y1', 500, 12), ProPlan('life', 1000, 0)];
+const kProPlans = [ProPlan('m1', 50, 1), ProPlan('m6', 250, 6), ProPlan('y1', 400, 12), ProPlan('life', 1000, 0)];
 
 /// सुझाई योजना (कार्ड पर "सुझाव"; "सबसे ज़्यादा लिया जाता है" जैसा नकली दावा नहीं)
 const kSuggestedPlan = 'y1';
@@ -54,6 +54,7 @@ class DoubtPack {
 
 const kDoubtPacks = [DoubtPack(10, 25), DoubtPack(20, 50), DoubtPack(100, 300)];
 bool _isPack(String id) => id.startsWith('d');
+int _rupees(String id) => _isPack(id) ? kDoubtPacks.firstWhere((p) => p.id == id).rupees : kProPlans.firstWhere((p) => p.id == id).rupees;
 
 /// एक भुगतान-प्रदाता
 abstract class PaymentProvider {
@@ -323,6 +324,8 @@ class RazorpayPay {
       final oid = '${o['order_id'] ?? ''}';
       // 503 = रिले/AI-रिले बंद · 502 = Razorpay बंद · 429 = बहुत जल्दी-जल्दी · 400 = पैक न जानने वाली पुरानी रिले
       if (st != 200 || !oid.startsWith('order_')) return RzpResult(RzpOutcome.relayDown, plan: plan);
+      // स्क्रीन पर लिखी और कटने वाली रकम हमेशा एक: रिले का दाम अलग हो तो checkout खुलता ही नहीं
+      if (o['amount'] != _rupees(plan) * 100) return RzpResult(RzpOutcome.relayDown, plan: plan);
       // order उसी खाते का है जिसकी key से रिले ने बनाया — अलग हो तो रिले वाली (दोनों सार्वजनिक key-id)
       final sk = '${o['key_id'] ?? ''}';
       final key = sk.startsWith('rzp_') ? sk : kRazorpayKeyId;

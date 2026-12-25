@@ -87,9 +87,14 @@ Future<void> _scrollTo(WidgetTester t, String id) async {
   }
   final sc = t.state<ScrollableState>(_list());
   final top = t.getRect(find.byType(ProgressTab)).top;
-  final r = t.getRect(f);
-  sc.position.jumpTo((sc.position.pixels + r.top - top - 4).clamp(0.0, sc.position.maxScrollExtent));
-  await settle(t);
+  // ऊपर के खंड बनते ही उनकी असली ऊँचाई से जगह खिसकती है: ठीक जगह आने तक
+  for (var i = 0; i < 4; i++) {
+    if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 200, scrollable: _list());
+    final to = (sc.position.pixels + t.getRect(f).top - top - 4).clamp(0.0, sc.position.maxScrollExtent);
+    if ((to - sc.position.pixels).abs() < 1) break;
+    sc.position.jumpTo(to);
+    await settle(t);
+  }
 }
 
 Future<void> _open(WidgetTester t, String id) async {

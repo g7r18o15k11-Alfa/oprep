@@ -2,11 +2,13 @@
 // (2) English न हो तो EN बटन धुंधला + "English उपलब्ध नहीं"। चलाएँ: flutter test test/ol_listen_en_test.dart --update-goldens
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/content/models.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/listen_bridge.dart';
 import 'package:oprep/core/tts.dart';
 import 'package:oprep/engine/builder.dart';
 import 'package:oprep/screens/oneliners.dart';
@@ -40,11 +42,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadAppFonts);
   late _Manual sp;
-  final awake = <String>[];
+  final awake = <String>[], bridge = <String>[];
   setUp(() {
     sp = _Manual();
     Speaker.instance = sp;
     awake.clear();
+    bridge.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(ListenBridge.channel, (c) async {
+      bridge.add(c.method);
+      return true;
+    });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('oprep/secure'), (c) async {
       awake.add(c.method);
       return true;
@@ -61,6 +68,20 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
     await t.pump(const Duration(milliseconds: 300));
+  }
+
+  /// सूचना/ब्लूटूथ का बटन (Kotlin → Dart)
+  Future<void> cmd(WidgetTester t, String c) async {
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage('oprep/listen', const StandardMethodCodec().encodeMethodCall(MethodCall('cmd', c)), (_) {});
+    await t.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> pick(WidgetTester t, String lang) async {
+    await t.tap(find.byKey(const ValueKey('ol_lang')));
+    await tick(t);
+    await t.tap(find.byKey(ValueKey('lang_opt_$lang')).last);
+    await tick(t);
   }
 
   Future<AppState> open(WidgetTester t, List<OneLinerItem> items, {String lang = 'hi', double w = 360}) async {
@@ -96,7 +117,7 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('रोकें → उसी पंक्ति से आगे; अगला पन्ना दबाने पर वहाँ से; ऐप पीछे जाए या पन्ना बंद हो तो चुप', (t) async {
+  testWidgets('रोकें → उसी पंक्ति से आगे; अगला पन्ना दबाने पर वहाँ से; स्क्रीन बंद/ऐप पीछे हो तो भी चलता रहे, पन्ना बंद हो तो चुप', (t) async {
     await open(t, [for (var i = 1; i <= 25; i++) _o(i)]);
     final b = find.byKey(const ValueKey('ol_listen'));
     await t.tap(b);
@@ -116,12 +137,31 @@ void main() {
     expect(sp.said.last.$1, startsWith('प्रश्न 11 '));
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tick(t);
+    expect(pager(t).listening, isTrue, reason: 'निदेशक, 25 दिसं: ब्लूटूथ पर स्क्रीन बंद करके भी सुने');
+    var n = sp.said.length;
+    sp.finish();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(sp.said.length, n + 1, reason: 'बंद स्क्रीन पर अगली पंक्ति ख़ुद');
+    // सूचना के बटन: रोकें → चलाएँ (वही पंक्ति) → अगली → बंद
+    n = sp.said.length;
+    final line = sp.said.last.$1;
+    await cmd(t, 'pause');
     expect(pager(t).listening, isFalse);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(bridge.last, 'update', reason: 'रुकने पर सूचना बनी रहे, ताकि "चलाएँ" दबाया जा सके');
+    await cmd(t, 'play');
+    expect(sp.said.last.$1, line);
+    await cmd(t, 'next');
+    expect(sp.said.last.$1, startsWith('प्रश्न 13 '));
+    await cmd(t, 'stop');
+    expect(pager(t).listening, isFalse);
+    expect(bridge.last, 'stop');
+    for (final x in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(x);
+    }
     await tick(t);
-    final n = sp.said.length;
+    n = sp.said.length;
     await t.tap(b);
     await tick(t);
     expect(sp.said.length, n + 1);
@@ -147,6 +187,36 @@ void main() {
     await sp.stop();
     await tick(t);
     expect(sp.said.length, 2);
+    await teardown(t);
+  });
+
+  testWidgets('A−/A+: पंक्तियों का अक्षर सच में छोटा-बड़ा हो (सुनते समय भी, पूरी स्क्रीन में भी)', (t) async {
+    final st = await open(t, [for (var i = 1; i <= 12; i++) _o(i)]);
+    double size() {
+      final p = t.renderObject<RenderParagraph>(find.descendant(of: find.byKey(const ValueKey('ol_1')), matching: find.byType(RichText)).first);
+      return p.textScaler.scale(16);
+    }
+
+    for (final full in [false, true]) {
+      if (full) {
+        pager(t).setFullscreen(true);
+        await tick(t);
+        await t.tap(find.byKey(const ValueKey('ol_listen')));
+        await tick(t);
+      }
+      final a = size();
+      await t.tap(find.byKey(const ValueKey('read_bigger')));
+      await tick(t);
+      expect(size(), greaterThan(a), reason: 'A+ पूरी स्क्रीन $full');
+      await t.tap(find.byKey(const ValueKey('read_smaller')));
+      await tick(t);
+      expect(size(), a);
+      await t.tap(find.byKey(const ValueKey('read_smaller')));
+      await tick(t);
+      expect(size(), lessThan(a), reason: 'A−');
+      st.stepReadSize(1);
+      await tick(t);
+    }
     await teardown(t);
   });
 
@@ -180,12 +250,10 @@ void main() {
     testWidgets('English नहीं ($lang UI): EN धुंधला, हिंदी में दबाने पर संदेश और भाषा वही', (t) async {
       final st = await open(t, [_o(1), _o(2)], lang: lang, w: 320);
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/ol_listen/no_english_${lang}_320.png'));
-      final en = t.widget<Text>(find.descendant(of: find.byKey(const ValueKey('ol_lang')), matching: find.text('EN')));
-      expect(en.style!.color!.a, lessThan(.5));
-      await t.tap(find.byKey(const ValueKey('ol_lang')));
-      await tick(t);
-      expect(st.lang, 'hi');
-      if (lang == 'hi') expect(find.text('English उपलब्ध नहीं'), findsOneWidget);
+      await pick(t, 'en');
+      // English नहीं है: भाषा हिंदी ही रहे और वजह बताई जाए
+      expect(st.lang, lang);
+      expect(find.textContaining(st.s.t('en_missing')), findsWidgets);
       await t.pump(const Duration(seconds: 5));
       await teardown(t);
     });
@@ -193,8 +261,7 @@ void main() {
 
   testWidgets('English है: दबाने पर English, बटन धुंधला नहीं', (t) async {
     final st = await open(t, [_o(1, en: true)]);
-    await t.tap(find.byKey(const ValueKey('ol_lang')));
-    await tick(t);
+    await pick(t, 'en');
     expect(st.lang, 'en');
     expect(find.text('What is 1?'), findsOneWidget);
     expect(AppScope.read(t.element(find.byType(OneLinerPager))).lang, 'en');

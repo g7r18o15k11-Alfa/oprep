@@ -36,6 +36,9 @@ class FakeRelay {
   /// /status का जवाब; null = पुरानी रिले (404)
   Map<String, Object?>? status;
   bool packs = true;
+
+  /// रिले अभी पुराना दाम (1 साल ₹500) दे रही है
+  bool oldPrice = false;
   final calls = <(String, String, Map?)>[];
 
   Future<AitResp> call(String method, Uri uri, Map<String, String> headers, String? body, Duration timeout) async {
@@ -45,7 +48,8 @@ class FakeRelay {
     if (uri.path.endsWith('/health')) return healthTest == null ? const AitResp(0, '') : AitResp(200, jsonEncode({'ok': true, 'configured': true, 'test': healthTest, 'ai_packs': packs}));
     if (uri.path.endsWith('/order')) {
       if (orderStatus != 200) return AitResp(orderStatus, orderStatus == 0 ? '' : '{"ok":false,"error":"x"}');
-      final amt = {'m1': 5000, 'm6': 25000, 'y1': 50000, 'life': 100000, 'd10': 1000, 'd20': 2000, 'd100': 10000}[j!['plan']];
+      final amt = {'m1': 5000, 'm6': 25000, 'y1': 40000, 'life': 100000, 'd10': 1000, 'd20': 2000, 'd100': 10000}[j!['plan']];
+      if (j['plan'] == 'y1' && oldPrice) return AitResp(200, jsonEncode({'ok': true, 'order_id': 'order_F1', 'amount': 50000, 'currency': 'INR', 'key_id': key}));
       return AitResp(200, jsonEncode({'ok': true, 'order_id': 'order_F1', 'amount': amt, 'currency': 'INR', 'key_id': key, 'test': key.startsWith('rzp_test_')}));
     }
     if (uri.path.endsWith('/verify')) {
@@ -150,6 +154,14 @@ void main() {
           return (ok: redeemOk, expired: false);
         });
 
+    test('रिले का दाम स्क्रीन से अलग हो तो checkout नहीं खुलता, कोई भुगतान अटका नहीं दिखता', () async {
+      final r = FakeRelay()..oldPrice = true, c = FakeCheckout(RzpCheckoutStatus.success);
+      final res = await mk(r, c).buy(kProPlans[2]);
+      expect(res.outcome, RzpOutcome.relayDown);
+      expect(c.opened, isEmpty);
+      expect(prefs.getString(RazorpayPay.kPending), isNull);
+    });
+
     test('सफल: order → checkout (बिना निजी डेटा) → verify → कोड लगा', () async {
       final r = FakeRelay(), c = FakeCheckout(RzpCheckoutStatus.success);
       final res = await mk(r, c).buy(kProPlans[2]);
@@ -158,7 +170,7 @@ void main() {
       expect(redeemed, ['271220-GJGJ-5NQZ'], reason: 'Premium.unlock वाले रास्ते से');
       final o = c.opened.single;
       expect(o['order_id'], 'order_F1');
-      expect(o['amount'], 50000, reason: 'रकम रिले की');
+      expect(o['amount'], 40000, reason: 'रकम रिले की');
       expect(o['key'], 'rzp_test_UEHc5uh0elMbaL');
       expect(o.containsKey('prefill'), isFalse, reason: 'नाम/फ़ोन/ईमेल नहीं');
       expect(o['notes'], {'app_id': 'ABCDEFGH', 'plan': 'y1'});
@@ -369,7 +381,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('rzp_pay')));
       await _wait(t);
       expect(c.opened, hasLength(1));
-      expect(c.opened.single['amount'], 50000, reason: 'सुझाई योजना 1 साल');
+      expect(c.opened.single['amount'], 40000, reason: 'सुझाई योजना 1 साल');
       expect(find.byKey(const ValueKey('rzp_success')), findsOneWidget);
       expect(find.textContaining('GJGJ'), findsNothing);
       expect(find.textContaining('20-12-2027'), findsOneWidget);

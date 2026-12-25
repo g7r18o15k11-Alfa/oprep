@@ -138,7 +138,7 @@ void main() {
       Flavor.debugOverride = Flavor.direct;
       expect(PaymentProviders.available.map((p) => p.id), ['razorpay']);
       expect(const RazorpayProvider().available, isTrue, reason: 'Direct + Test key-id = Razorpay चालू (निदेशक 20 दिसं)');
-      expect([for (final p in kProPlans) p.rupees], [50, 250, 500, 1000]);
+      expect([for (final p in kProPlans) p.rupees], [50, 250, 400, 1000]);
     });
   });
 

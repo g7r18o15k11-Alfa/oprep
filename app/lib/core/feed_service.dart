@@ -96,7 +96,9 @@ class FeedService extends ChangeNotifier with SafeNotifier {
   /// एक पिछला अंक: याद में → APK में → फ़ोन की प्रति → वेबसाइट (एक-एक करके, फिर फ़ोन में रखा जाता है)। false = नहीं मिला।
   Future<bool> loadIssue(String id) {
     if (caIssue(id) != null) return Future.value(true);
-    return _oldBusy[id] ??= _loadIssue(id).whenComplete(() => _oldBusy.remove(id));
+    return _oldBusy[id] ??= _loadIssue(id).whenComplete(() {
+      _oldBusy.remove(id); // ब्लॉक ज़रूरी: => ख़ुद यही Future लौटाता और इंतज़ार कभी ख़त्म न होता
+    });
   }
 
   Future<bool> _loadIssue(String id) async {

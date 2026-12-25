@@ -1,6 +1,8 @@
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../content/feeds.dart';
@@ -15,29 +17,70 @@ import 'test_runner.dart';
 
 String fmtD(DateTime d) => '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
 
-/// करंट अफ़ेयर्स — ALFA PRAHAR साप्ताहिक (alfaacademy.in; बिना इंटरनेट APK की प्रति)
-class CurrentAffairsScreen extends StatelessWidget {
+/// करंट अफ़ेयर्स — ALFA PRAHAR साप्ताहिक (alfaacademy.in; बिना इंटरनेट APK की प्रति)।
+/// निदेशक, 25 दिसं 2026: अंक वाली पट्टी = ड्रॉप-डाउन, कोई भी पिछला अंक चुनो; तथ्य और वन-लाइनर का स्क्रोल अंक ख़त्म होने पर
+/// रुकता नहीं — बीच में "PRAHAR अंक 14 · तारीख़" की पट्टी और फिर पिछला अंक (एक बार में एक ही उतरता है)।
+class CurrentAffairsScreen extends StatefulWidget {
   const CurrentAffairsScreen({super.key, this.initialTab = 0});
 
   /// 0 = तथ्य-कार्ड · 1 = वन-लाइनर · 2 = MCQ (पढ़ाई टैब के "करंट अफ़ेयर्स" विषय से)
   final int initialTab;
 
   @override
+  State<CurrentAffairsScreen> createState() => _CurrentAffairsScreenState();
+}
+
+class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 3, initialIndex: widget.initialTab.clamp(0, 2), vsync: this)
+    ..addListener(() {
+      if (mounted) setState(() {});
+    });
+
+  /// चुना अंक (null = सबसे नया)
+  String? _id;
+  bool _failed = false;
+
+  /// तथ्य और वन-लाइनर में अभी स्क्रीन पर कौन-सा अंक है (ऊपर की पट्टी वही दिखाती है)
+  final _seen = [ValueNotifier<String?>(null), ValueNotifier<String?>(null), ValueNotifier<String?>(null)];
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    for (final n in _seen) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pick(String id) async {
+    final feeds = AppScope.read(context).feeds;
+    for (final n in _seen) {
+      n.value = null;
+    }
+    setState(() {
+      _id = id == feeds.ca?.issue.id ? null : id;
+      _failed = false;
+    });
+    if (feeds.caIssue(id) != null) return;
+    final ok = await feeds.loadIssue(id);
+    if (mounted && _id == id) setState(() => _failed = !ok);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final b = st.feeds.ca;
-    if (b == null) {
+    final newest = st.feeds.ca;
+    if (newest == null) {
       return Scaffold(
         appBar: AppBar(title: Text(s.t('ca_title'))),
         body: Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('ca_none'))),
       );
     }
-    final p = b.practice;
-    return DefaultTabController(
-      length: 3,
-      initialIndex: initialTab.clamp(0, 2),
-      child: Scaffold(
+    final want = _id ?? newest.issue.id;
+    final b = st.feeds.caIssue(want);
+    final p = b?.practice;
+    return Scaffold(
         appBar: AppBar(
           title: Text(s.t('ca_title')),
           // गेम-रूप (19 दिसं 2026, निदेशक: "करंट अफ़ेयर्स अब भी पुराने मॉडल पर"): पतली तिरछी segmented पट्टी (40dp),
@@ -51,6 +94,7 @@ class CurrentAffairsScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(2),
                   child: TabBar(
+                    controller: _tabs,
                     indicator: ShapeDecoration(
                       gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(C.ca, Colors.white, .15)!, C.ca]),
                       shape: const SlantBorder(slant: 8),
@@ -65,7 +109,7 @@ class CurrentAffairsScreen extends StatelessWidget {
                     labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5),
                     unselectedLabelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14.5),
                     tabs: [
-                      _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: b.cards.length),
+                      _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: b?.cards.length ?? 0),
                       _CaTab(key: const ValueKey('ca_tab_1'), label: s.t('ca_tab_ol_t'), n: p?.oneLiners.length ?? 0),
                       _CaTab(key: const ValueKey('ca_tab_2'), label: s.t('ca_tab_mcq_t'), n: p?.mcq.length ?? 0),
                     ],
@@ -79,27 +123,199 @@ class CurrentAffairsScreen extends StatelessWidget {
           kind: 'notes',
           child: Column(
             children: [
-              CaHeader(bundle: b),
+              ValueListenableBuilder<String?>(
+                valueListenable: _seen[_tabs.index],
+                builder: (context, seen, _) {
+                  final id = seen ?? want;
+                  return CaHeader(
+                    issue: st.feeds.caIssues.where((i) => i.id == id).firstOrNull ?? newest.issue,
+                    bundle: st.feeds.caIssue(id),
+                    onPick: _pick,
+                  );
+                },
+              ),
               // v0.3.2 (निदेशक): विषय का dropdown — कार्ड, वन-लाइनर और प्रश्न तीनों पर (याद रहता है)
-              CaTagPicker(bundle: b),
+              if (b != null) CaTagPicker(bundle: b),
               Expanded(
-                child: TabBarView(
-                  children: [
-                    _CardsTab(
-                      cards: [
-                        for (final c in b.cards)
-                          if (caTagOk(st.caTag, c.tag, b)) c,
-                      ],
-                    ),
-                    _OneLinersTab(bundle: b),
-                    _McqTab(bundle: b),
-                  ],
-                ),
+                child: b == null
+                    ? Align(
+                        alignment: Alignment.topCenter,
+                        child: Padding(padding: const EdgeInsets.fromLTRB(12, 16, 12, 0), child: _IssueWait(failed: _failed, onRetry: () => _pick(want))),
+                      )
+                    : TabBarView(
+                        controller: _tabs,
+                        children: [
+                          _CardsTab(key: ValueKey('cards_$want'), first: b, seen: _seen[0]),
+                          _OneLinersTab(key: ValueKey('ol_$want'), first: b, seen: _seen[1]),
+                          _McqTab(bundle: b),
+                        ],
+                      ),
               ),
             ],
           ),
         ),
-      ),
+    );
+  }
+}
+
+/// पिछला अंक उतर रहा है / नहीं मिला (फिर कोशिश)
+class _IssueWait extends StatelessWidget {
+  const _IssueWait({required this.failed, required this.onRetry});
+  final bool failed;
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    if (!failed) {
+      return Row(key: const ValueKey('ca_issue_wait'), mainAxisAlignment: MainAxisAlignment.center, children: [
+        const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.ca)),
+        const SizedBox(width: 10),
+        Flexible(child: Text(s.t('ca_issue_wait'), style: small)),
+      ]);
+    }
+    return Column(key: const ValueKey('ca_issue_fail'), mainAxisSize: MainAxisSize.min, children: [
+      Text(s.t('ca_issue_fail'), style: small, textAlign: TextAlign.center),
+      const SizedBox(height: 8),
+      GameBtn(key: const ValueKey('ca_issue_retry'), kind: GameBtnKind.dark, color: C.ca, height: 40, icon: Icons.refresh_rounded, label: s.t('lg_retry'), onTap: onRetry),
+    ]);
+  }
+}
+
+/// दो अंकों के बीच की पट्टी: "PRAHAR अंक 14 · 7–13 दिसंबर 2026"
+class CaIssueDivider extends StatelessWidget {
+  const CaIssueDivider({super.key, required this.bundle});
+  final CaBundle bundle;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    Widget line() => Expanded(child: Container(height: 1.5, color: G.gold2.withValues(alpha: .55)));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
+      child: Column(children: [
+        Row(children: [
+          line(),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 64),
+            decoration: ShapeDecoration(
+              shape: const SlantBorder(slant: 8, side: BorderSide(color: G.gold2, width: 1.3)),
+              gradient: LinearGradient(colors: [G.deep(C.ca, .5), G.s1]),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('PRAHAR ${caIssueLabel(bundle.issue.label, st.lang)}',
+                  maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.gold1, height: 1.2)),
+            ),
+          ),
+          line(),
+        ]),
+        if (st.lang == 'en' && !bundle.english) const Padding(padding: EdgeInsets.only(top: 6), child: HindiOnlyTag()),
+      ]),
+    );
+  }
+}
+
+/// लगातार स्क्रोल: चुना अंक → पट्टी → उससे पिछला → … सूची का सिरा दिखते ही अगला (पुराना) अंक उतरता है।
+class _IssueScroll extends StatefulWidget {
+  const _IssueScroll({required this.first, required this.seen, required this.rows, this.lines = false, this.head});
+  final CaBundle first;
+  final ValueNotifier<String?> seen;
+
+  /// एक अंक की पंक्तियाँ (चुने विषय के हिसाब से)
+  final List<Widget Function(BuildContext)> Function(CaBundle b) rows;
+
+  /// वन-लाइनर वाली सूची (अभ्यास-सामग्री), तथ्य-कार्ड नहीं
+  final bool lines;
+
+  /// केवल पहले अंक के ऊपर
+  final Widget? head;
+  @override
+  State<_IssueScroll> createState() => _IssueScrollState();
+}
+
+class _IssueScrollState extends State<_IssueScroll> with AutomaticKeepAliveClientMixin {
+  /// चुने अंक के बाद जुड़े पिछले अंक
+  final _more = <String>[];
+  final _marks = <String, GlobalKey>{};
+  bool _busy = false, _failed = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  CaIssue? _next() {
+    final last = _more.lastOrNull ?? widget.first.issue.id;
+    final all = AppScope.read(context).feeds.caIssues;
+    final i = all.indexWhere((x) => x.id == last);
+    return i < 0 || i + 1 >= all.length ? null : all[i + 1];
+  }
+
+  Future<void> _load() async {
+    final n = _next();
+    if (_busy || n == null) return;
+    _busy = true;
+    if (_failed) setState(() => _failed = false);
+    final ok = await AppScope.read(context).feeds.loadIssue(n.id);
+    _busy = false;
+    if (!mounted) return;
+    setState(() => ok ? _more.add(n.id) : _failed = true);
+  }
+
+  /// जिस अंक की पट्टी ऊपर तक आ चुकी, वही चालू है
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    String? cur;
+    for (final id in _more) {
+      final o = _marks[id]?.currentContext?.findRenderObject();
+      if (o != null && RenderAbstractViewport.of(o).getOffsetToReveal(o, 0).offset <= n.metrics.pixels + 60) cur = id;
+    }
+    widget.seen.value = cur;
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final st = AppScope.of(context);
+    final s = st.s;
+    Widget rows(CaBundle b) {
+      final r = widget.rows(b);
+      return SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        sliver: r.isEmpty
+            ? SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: EmptyNote(s.t(widget.lines && b.practice == null ? 'ca_practice_none' : 'ca_issue_no_tag'))))
+            : SliverList.builder(itemCount: r.length, itemBuilder: (c, i) => r[i](c)),
+      );
+    }
+
+    final more = [for (final id in _more) ?st.feeds.caIssue(id)];
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: CustomScrollView(slivers: [
+        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: widget.head)),
+        rows(widget.first),
+        for (final b in more) ...[
+          SliverToBoxAdapter(
+            key: _marks.putIfAbsent(b.issue.id, GlobalKey.new),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: CaIssueDivider(key: ValueKey('ca_div_${b.issue.id}'), bundle: b)),
+          ),
+          rows(b),
+        ],
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+          // SliverList/ToBoxAdapter दूर रहते भी बनते हैं; अगला अंक तभी उतरे जब सूची का सिरा पास आए
+          sliver: SliverLayoutBuilder(
+            builder: (context, box) {
+              if (box.remainingCacheExtent <= 0) return const SliverToBoxAdapter(child: SizedBox(height: 40));
+              if (_next() == null) {
+                return SliverToBoxAdapter(child: Text(s.t('ca_all_done'), key: const ValueKey('ca_all_done'), style: small, textAlign: TextAlign.center));
+              }
+              if (!_failed && !_busy) scheduleMicrotask(() => mounted ? _load() : null);
+              return SliverToBoxAdapter(child: _IssueWait(failed: _failed, onRetry: _load));
+            },
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -107,23 +323,78 @@ class CurrentAffairsScreen extends StatelessWidget {
 /// "PRAHAR अंक 11 · 16–22 नवंबर 2026" + ताज़गी — एक पतली तिरछी पट्टी (गेम-रूप, 19 दिसं 2026): बाएँ आसमानी
 /// किनार, 📰, अंक का नाम एक पंक्ति में; नीचे छोटी पंक्ति में ☁ ऑनलाइन/ऑफ़लाइन (+ English में "Hindi only")।
 class CaHeader extends StatelessWidget {
-  const CaHeader({super.key, required this.bundle});
-  final CaBundle bundle;
+  const CaHeader({super.key, required this.issue, required this.bundle, required this.onPick});
+  final CaIssue issue;
+
+  /// null = यह अंक अभी उतरा नहीं
+  final CaBundle? bundle;
+  final ValueChanged<String> onPick;
+
+  Future<void> _menu(BuildContext context) async {
+    final st = AppScope.read(context);
+    final box = context.findRenderObject()! as RenderBox;
+    final over = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final at = box.localToGlobal(Offset(0, box.size.height), ancestor: over) & Size(box.size.width, 0);
+    final all = st.feeds.caIssues;
+    final v = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(at, Offset.zero & over.size),
+      constraints: BoxConstraints(minWidth: box.size.width, maxWidth: box.size.width, maxHeight: over.size.height * .6),
+      color: G.s1,
+      shape: const ChamferShape(cut: 8, side: BorderSide(color: G.gold2, width: 1.2)),
+      items: [
+        for (final (n, i) in all.indexed)
+          PopupMenuItem<String>(
+            key: ValueKey('ca_issue_${i.id}'),
+            value: i.id,
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(children: [
+              Icon(i.id == issue.id ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 18, color: G.gold2),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('PRAHAR ${caIssueLabel(i.label, st.lang)}',
+                      maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: i.id == issue.id ? G.gold1 : Colors.white)),
+                ),
+              ),
+              if (n == 0) ...[const SizedBox(width: 6), Tag(st.s.t('dr_new'), color: C.ca, bg: C.ca.withValues(alpha: .16))],
+            ]),
+          ),
+      ],
+    );
+    if (v != null) onPick(v);
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final i = bundle.issue;
-    final live = bundle.live;
+    final i = issue;
+    final b = bundle;
+    final newest = st.feeds.ca?.issue.id == i.id;
+    final live = b?.live ?? false;
     // समीक्षा 12 🟡: English UI में "PRAHAR अंक 11" नहीं, "PRAHAR Issue 11 · 16–22 November 2026"
     final label = caIssueLabel(i.label, st.lang);
-    final status = live ? s.f('feed_live', {'d': bundle.fetchedAt == null ? '' : fmtD(bundle.fetchedAt!)}) : s.t('feed_offline');
+    final status = !newest
+        ? s.t('ca_old_issue')
+        : live
+            ? s.f('feed_live', {'d': b?.fetchedAt == null ? '' : fmtD(b!.fetchedAt!)})
+            : s.t('feed_offline');
+    final tone = newest && !live ? C.yellowText : C.greenText;
     return Padding(
       key: const ValueKey('ca_header'),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Semantics(
-        label: 'PRAHAR $label, ${s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)})}',
-        child: Container(
+        button: true,
+        label: 'PRAHAR $label, ${s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)})}, ${s.t('ca_pick_issue')}',
+        child: Builder(builder: (context) => GestureDetector(
+          key: const ValueKey('ca_issue_dd'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => unawaited(_menu(context)),
+          child: Container(
           constraints: const BoxConstraints(minHeight: 46),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 9, both: false),
@@ -145,28 +416,32 @@ class CaHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 1),
                     Row(children: [
-                      Icon(live ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, size: 13, color: live ? C.greenText : C.yellowText),
+                      Icon(!newest ? Icons.history_rounded : live ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, size: 13, color: tone),
                       const SizedBox(width: 4),
                       Expanded(
                         // समीक्षा 12 🟠5: "Offline copy (refreshes when …" न कटे — दो पंक्ति तक
-                        child: Text(status, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: live ? C.greenText : C.yellowText, height: 1.15)),
+                        child: Text(status, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: tone, height: 1.15)),
                       ),
                     ]),
                   ]),
                 ),
-                if (st.lang == 'en' && !bundle.english) ...[const SizedBox(width: 6), const HindiOnlyTag()],
+                if (st.lang == 'en' && b != null && !b.english) ...[const SizedBox(width: 6), const HindiOnlyTag()],
+                const SizedBox(width: 6),
+                const DropArrow(icon: Icons.arrow_drop_down_rounded, color: G.gold2, size: 30),
               ]),
             ),
           ]),
         ),
+        )),
       ),
     );
   }
 }
 
 class _CardsTab extends StatefulWidget {
-  const _CardsTab({required this.cards});
-  final List<CaCard> cards;
+  const _CardsTab({super.key, required this.first, required this.seen});
+  final CaBundle first;
+  final ValueNotifier<String?> seen;
   @override
   State<_CardsTab> createState() => _CardsTabState();
 }
@@ -176,8 +451,8 @@ class _CardsTabState extends State<_CardsTab> {
   static const readTarget = 10;
   bool _marked = false;
 
-  void _seen(int i) {
-    if (_marked || i < (widget.cards.length < readTarget ? widget.cards.length - 1 : readTarget - 1)) return;
+  void _seen(int i, int n) {
+    if (_marked || i < min(readTarget, n) - 1) return;
     _marked = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) AppScope.read(context).progress.markTask('ca');
@@ -186,16 +461,22 @@ class _CardsTabState extends State<_CardsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final list = widget.cards;
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-      itemCount: list.length,
-      itemBuilder: (context, i) {
-        _seen(i);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: CaCardView(card: list[i]),
-        );
+    final tag = caTagFor(AppScope.of(context).caTag, widget.first);
+    return _IssueScroll(
+      first: widget.first,
+      seen: widget.seen,
+      rows: (b) {
+        final list = [
+          for (final c in b.cards)
+            if (tag == null || c.tag == tag) c,
+        ];
+        return [
+          for (final (i, c) in list.indexed)
+            (_) {
+              _seen(i, list.length);
+              return Padding(padding: const EdgeInsets.only(bottom: 8), child: CaCardView(card: c));
+            },
+        ];
       },
     );
   }
@@ -215,6 +496,9 @@ bool caTagOk(String? chosen, String? tag, CaBundle b) {
   if (chosen == null || !caTags(b).any((t) => t.$1 == chosen)) return true;
   return tag == chosen;
 }
+
+/// चुना विषय (इस अंक में न हो तो null = सभी)
+String? caTagFor(String? chosen, CaBundle b) => caTags(b).any((t) => t.$1 == chosen) ? chosen : null;
 
 /// विषय का ड्रॉप-डाउन (गेम-रूप): एक पतला तिरछा बटन "🏷 विषय: सभी विषय (50) ▾" — छूने पर सूची (सभी विषय · बिहार (17) · …)।
 /// कार्ड, वन-लाइनर और प्रश्न तीनों पर लगता है (याद रहता है)।
@@ -366,37 +650,46 @@ class CaCardView extends StatelessWidget {
 }
 
 class _OneLinersTab extends StatelessWidget {
-  const _OneLinersTab({required this.bundle});
-  final CaBundle bundle;
+  const _OneLinersTab({super.key, required this.first, required this.seen});
+  final CaBundle first;
+  final ValueNotifier<String?> seen;
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final ol = caOneLiners(bundle, st.caTag);
-    if (ol.isEmpty) return Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('ca_practice_none')));
-    final items = [
-      for (final (i, (q, a)) in ol.indexed) OneLinerItem.ol(OneLiner('ca-${bundle.issue.id}-ol-$i', 'current_affairs', null, null, '$q → $a', null, 0)),
-    ];
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
-      children: [
-        GameBtn(
-          key: const ValueKey('ca_ol_go'),
-          icon: Icons.bolt_rounded,
-          height: 44,
-          label: s.f('ca_ol_start', {'n': ol.length}),
-          onTap: () => Navigator.push(context, page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${s.t('oneliners')}', items: items))),
-        ),
-        const SizedBox(height: 10),
-        for (final (i, (q, a)) in ol.take(5).indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: CaLine(n: i + 1, q: q, a: a),
-          ),
-        if (ol.length > 5) Text(s.f('ca_more', {'n': ol.length - 5}), style: small, textAlign: TextAlign.center),
+    final tag = caTagFor(st.caTag, first);
+    final ol = caOneLiners(first, tag);
+    return _IssueScroll(
+      first: first,
+      seen: seen,
+      lines: true,
+      head: ol.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GameBtn(
+                key: const ValueKey('ca_ol_go'),
+                icon: Icons.bolt_rounded,
+                height: 44,
+                label: s.f('ca_ol_start', {'n': ol.length}),
+                onTap: () => Navigator.push(
+                  context,
+                  page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${s.t('oneliners')}', items: [
+                    for (final (i, (q, a)) in ol.indexed) OneLinerItem.ol(OneLiner('ca-${first.issue.id}-ol-$i', 'current_affairs', null, null, '$q → $a', null, 0)),
+                  ])),
+                ),
+              ),
+            ),
+      rows: (b) => [
+        for (final (i, (q, a)) in _lines(b, tag).indexed)
+          (_) => Padding(padding: const EdgeInsets.only(bottom: 6), child: CaLine(n: i + 1, q: q, a: a)),
       ],
     );
   }
+
+  /// पिछले अंक में यह विषय न हो तो उसकी सारी पंक्तियाँ नहीं, ख़ाली (साफ़ सूचना के साथ)
+  static List<(String, String)> _lines(CaBundle b, String? tag) =>
+      tag != null && caPracticeTagged(b) && !caTags(b).any((t) => t.$1 == tag) ? const [] : caOneLiners(b, tag);
 }
 
 /// वन-लाइनर की एक पंक्ति: क्रमांक · प्रश्न · उत्तर (आसमानी, मोटा) — कटे-कोने वाला पतला डिब्बा
@@ -414,7 +707,7 @@ class CaLine extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
-              width: 20,
+              width: 26,
               child: Text('$n', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 14, color: C.ca, height: 1.5)),
             ),
             Expanded(
@@ -463,9 +756,9 @@ List<Question> caQuestions(CaBundle b, {String? tag}) => [
       Question(id: 'ca-${b.issue.id}-$i', subject: 'current_affairs', qHi: m.q, oHi: m.options, answer: m.answer, xHi: m.exp, origin: 'ca'),
 ];
 
-Future<void> startCaQuiz(BuildContext context, {int? n}) {
+Future<void> startCaQuiz(BuildContext context, {int? n, CaBundle? issue}) {
   final st = AppScope.read(context);
-  final b = st.feeds.ca;
+  final b = issue ?? st.feeds.ca;
   return startTest(context, () async {
     if (b == null) return null;
     final qs = caQuestions(b, tag: st.caTag);
@@ -518,9 +811,9 @@ class _McqTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        GameBtn(key: const ValueKey('ca_quiz_20'), icon: Icons.play_arrow_rounded, height: 44, label: s.f('ca_quiz_n', {'n': min(20, n)}), onTap: () => startCaQuiz(context, n: 20)),
+        GameBtn(key: const ValueKey('ca_quiz_20'), icon: Icons.play_arrow_rounded, height: 44, label: s.f('ca_quiz_n', {'n': min(20, n)}), onTap: () => startCaQuiz(context, n: 20, issue: bundle)),
         const SizedBox(height: 10),
-        GameBtn(key: const ValueKey('ca_quiz_all'), kind: GameBtnKind.dark, color: C.ca, height: 44, label: s.f('ca_quiz_all', {'n': n}), onTap: () => startCaQuiz(context)),
+        GameBtn(key: const ValueKey('ca_quiz_all'), kind: GameBtnKind.dark, color: C.ca, height: 44, label: s.f('ca_quiz_all', {'n': n}), onTap: () => startCaQuiz(context, issue: bundle)),
       ],
     );
   }

@@ -81,10 +81,10 @@ void main() {
           expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
         }
         expect(find.byType(CampusCard), findsNothing);
-        // क्रम: नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़…; करंट अफ़ेयर्स का काम मौजूद (अंक है)
+        // क्रम (निदेशक, 25 दिसं): ग़लतियाँ सबसे ऊपर → नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़…; करंट अफ़ेयर्स का काम मौजूद (अंक है)
         expect(st.feeds.ca, isNotNull);
         final order = missionOrder(t);
-        expect(order.first, 'notes');
+        expect(order.take(2), ['fix', 'notes']);
         expect(order.indexOf('ol'), lessThan(order.indexOf('ca')));
         expect(order, contains('ca'));
         // v0.3.8: सारे काम हमेशा दिखते हैं (पूरा हुआ क्विज़ भी), कोई तह नहीं
