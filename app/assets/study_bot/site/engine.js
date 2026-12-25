@@ -167,12 +167,13 @@ function build() {
       HI.add(id, tokHi(row[1]));
       if (row[5]) EN.add(id, tokEn(row[5]));
       (FACTS_BY_SUB[row[0]] = FACTS_BY_SUB[row[0]] || []).push([S, r]);
+      if (Array.isArray(row[7]) && row[7].length) PYQ_BY_FACT[S + ':' + r] = row[7].slice();
       id++;
     }
     var P = PYQ[S] || [];
     for (var i = 0; i < P.length; i++) {
       var q = P[i];
-      if (q[1] >= 0) (PYQ_BY_FACT[S + ':' + q[1]] = PYQ_BY_FACT[S + ':' + q[1]] || []).push(i);
+      if (q[1] >= 0 && !Array.isArray(F[q[1]] && F[q[1]][7])) (PYQ_BY_FACT[S + ':' + q[1]] = PYQ_BY_FACT[S + ':' + q[1]] || []).push(i);
       (PYQ_BY_SUB[q[0]] = PYQ_BY_SUB[q[0]] || []).push([S, i]);
     }
   });
@@ -323,12 +324,14 @@ function gate(R, best) {
   return null;
 }
 
+// students never see book citations ("पाठ्यपुस्तक के अनुसार", "NCERT में") — director's rule
+function cleanBook(t) { var o = String(t).replace(/(पाठ्यपुस्तक|पुस्तक|किताब|NCERT)\s*(के अनुसार|में बताया गया है कि|में लिखा है कि|में)\s*[,:]?\s*/g, ''); o = o.charAt(0) === ' ' ? o.trim() : o; return o || t; }
 function factOut(S, r, lang) {
   var row = FACTS[S][r], s = META.subs[row[0]];
   return {
-    key: S + ':' + r, S: S, sub: row[0], text: row[1], en: row[5] || '', asked: row[2], exams: row[3], status: row[4], book: row[6] || '',
+    key: S + ':' + r, S: S, sub: row[0], text: cleanBook(row[1]), en: row[5] || '', asked: row[2], exams: row[3], status: row[4], book: row[6] || '',
     subj: META.subjects[s[1]], topic: s[2], subtopic: s[3],
-    pyqCount: (PYQ_BY_FACT[S + ':' + r] || []).length
+    pyqCount: (PYQ_BY_FACT[S + ':' + r] || []).length, tags: tagsOut(row[8])
   };
 }
 function trendOut(sub, exam) {
@@ -422,11 +425,13 @@ function pyqOut(S, i) {
   var q = PYQ[S][i];
   var label = q[7] ? q[7] : [q[5] ? q[5].split(' | ')[0] : '', q[6] || ''].filter(Boolean).join(' · ');
   var f = q[1] >= 0 ? FACTS[S][q[1]] : null;
-  return { key: S + ':' + i, sub: q[0], q: q[2], opts: q[3], ans: q[4], label: label, dar: !!q[7], en: q[8] || null, fact: q[9] || (f ? f[1] : ''), factEn: f && f[5] && !q[9] ? f[5] : '' };  // the PYQ's own fact sentence first: never another fact's explanation
+  var ex = tagsOut(q[10]); if (ex.length) label = ex[0].full;
+  return { key: S + ':' + i, sub: q[0], q: q[2], opts: q[3], ans: q[4], ol: !(q[3] && q[3].length), exams: ex, label: label, dar: !!q[7], en: q[8] || null, fact: q[9] || (f ? f[1] : ''), factEn: f && f[5] && !q[9] ? f[5] : '' };  // the PYQ's own fact sentence first: never another fact's explanation
 }
 var EXAM_WORDS = { DAR: null, SIP: ['सिपाही', 'कांस्टेबल'], GD: ['GD'], CGL1: ['CGL'], NT1: ['NTPC'], CH: ['CHSL', 'MTS'], MTS: ['MTS'], CPO: ['CPO'], GRD: ['Group'], BSSC: ['BSSC'] };
 function examMatch(S, i, exam) {
   var q = PYQ[S][i];
+  if (Array.isArray(q[10]) && q[10].length && EXG[exam]) return q[10].some(function (e) { return famIs(e[0], exam); });
   if (exam === 'DAR') return !!q[7];
   var w = EXAM_WORDS[exam]; if (!w) return false;
   return w.some(function (x) { return (q[5] || '').indexOf(x) >= 0; });
@@ -463,7 +468,7 @@ function mcqRound(opt) {
   opt = opt || {}; var n = opt.n || 5, pool = [];
   var subs = opt.sub != null ? many(opt.sub) : topSubs(opt.exam || 'DAR', 12).map(function (x) { return x.sub; });
   subs.forEach(function (s) { (PYQ_BY_SUB[s] || []).forEach(function (x) { pool.push(x); }); });
-  pool = pool.filter(function (x) { return !SEEN_MCQ[x[0] + ':' + x[1]]; });
+  pool = pool.filter(function (x) { var q = PYQ[x[0]][x[1]]; return !SEEN_MCQ[x[0] + ':' + x[1]] && q[3] && q[3].length === 4; });
   if (opt.exam && opt.sub != null) {
     var pref = pool.filter(function (x) { return examMatch(x[0], x[1], opt.exam); });
     if (pref.length >= n) pool = pref.concat([]);
@@ -557,10 +562,10 @@ var NOTLIVE = [
   ['भूगोल', 'Geography', /(भूगोल|bhugol|bhoogol|bhugoal|geography|ज्वालामुखी|महासागर|अक्षांश|देशांतर|मानसून)/i],
   ['गणित', 'Maths', /(गणित|मैथ्स|ganit|maths?\b|mathematics|प्रतिशत|लाभ और हानि|ब्याज|क्षेत्रफल)/i],
   ['अर्थशास्त्र', 'Economics', /(अर्थशास्त्र|अर्थव्यवस्था|arthshastra|arthashastra|arthvyavastha|economics|economy|जीडीपी|gdp)/i],
-  ['रीज़निंग', 'Reasoning', /(रीजनिंग|reasoning|तर्कशक्ति|tarkshakti)/i],
+  ['रीज़निंग', 'Reasoning', /(रीजनिंग|रीज़निंग|reasoning|तर्कशक्ति|tarkshakti)/i],
   ['समसामयिकी (करंट अफेयर्स)', 'Current affairs', /(करंट अफेयर्स|करेंट अफेयर्स|समसामयिकी|current affairs?|samsamayiki|\bca\b)/i],
   ['कंप्यूटर', 'Computer', /(कंप्यूटर|computer)/i],
-  ['हिंदी / अंग्रेज़ी भाषा', 'Hindi / English language', /(grammar|व्याकरण|vyakaran|vocab|synonyms?|antonyms?|पर्यायवाची|विलोम|मुहावरे|muhavare|idioms?)/i]
+  ['हिंदी / अंग्रेज़ी भाषा', 'Hindi / English language', /(grammar|व्याकरण|अंग्रेज़ी भाषा|अंग्रेजी भाषा|हिंदी भाषा|हिंदी \/ अंग्रेज़ी भाषा|vyakaran|vocab|synonyms?|antonyms?|पर्यायवाची|विलोम|मुहावरे|muhavare|idioms?)/i]
 ];
 // a lock applies only when, besides the locked subject's name, the text holds just intent words ("bhugol ke notes do").
 // any other content word (kautilya, vitamin, koshika, lekhak) -> search the open bank first; notFound then shows the lock.
@@ -664,8 +669,8 @@ function intent(text, exam) {
   var m = matchName(t), subjHit = null;
   for (var S in SUBJ_EN_RX) if (SUBJ.indexOf(S) >= 0 && SUBJ_EN_RX[S].test(t)) { subjHit = S; break; }
   var rest = strip(t).split(' ').filter(function (w) { return w.length > 2 || /^[0-9]+$/.test(w); }).join(' ');
-  if (/\s(और|aur|and|तथा|एवं|,)\s/i.test(t)) {
-    var parts = t.split(/\s(?:और|aur|and|तथा|एवं|,)\s/i), tops = [], seenT = {}, labs = [];
+  if (/\s\+\s/.test(t) || /\s(और|aur|and|तथा|एवं|,)\s/i.test(t)) {
+    var parts = /\s\+\s/.test(t) ? t.split(/\s\+\s/) : t.split(/\s(?:और|aur|and|तथा|एवं|,)\s/i), tops = [], seenT = {}, labs = [];
     parts.forEach(function (pp) { pp = strip(pp).replace(/(^|\s)(ke|ki|ka|notes?|नोट्स|के|की|का)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim() || pp; var mm = matchName(/[a-z]/i.test(pp) ? (hinglish(gloss(pp), true) || gloss(pp)) : pp); if (mm && mm.n.level !== 'chapter' && (mm.hit === mm.n.toks.length || mm.n.level === 'topic' && mm.hit >= 1 && nn(pp).split(' ').length <= 2)) { var tp = mm.n.level === 'topic' ? mm.n.name : mm.n.topic;
       if (mm.n.level === 'topic' && mm.hit < mm.n.toks.length) { // bare head word ("संविधान"): every topic of that subject starting with it
         var hw = mm.n.toks[0], lab = [];
@@ -713,6 +718,173 @@ var API = {
   _rank: rank, _gate: gate, _norm: norm, _qtok: qTokHi
 };
 
+/* ---------------- v4: PYQ exam tags (exam / stage / date / shift) + exam-wise topic mode ---------------- */
+var EXG = {
+  UPSI: { l: 'UP SI', u: /((up|यूपी|उत्तर प्रदेश)\s*(si|एसआई|दरोगा|दारोगा|सब.?इंस्पेक्टर))/i, f: /UPPRPB.*SI/ },
+  UPC: { l: 'UP पुलिस कांस्टेबल', u: /((up|यूपी|उत्तर प्रदेश)\s*(पुलिस|police|कांस्टेबल|constable|सिपाही))/i, f: /UPPRPB.*कांस्टेबल/ },
+  DAR: { l: 'बिहार दरोगा', u: /(दरोगा|दारोगा|daroga|darogha|sub.?inspector|सब.?इंस्पेक्टर|अवर निरीक्षक|bpssc)/i, f: /बिहार पुलिस दरोगा/ },
+  GD: { l: 'SSC GD', u: /((^|\s)gd(\s|$)|जीडी)/i, f: /SSC GD/ },
+  CPO: { l: 'SSC CPO', u: /((^|\s)cpo(\s|$)|सीपीओ)/i, f: /SSC CPO/ },
+  CGL1: { l: 'SSC CGL', u: /(cgl|सीजीएल)/i, f: /SSC CGL/ },
+  CHSL: { l: 'SSC CHSL', u: /(chsl|सीएचएसएल)/i, f: /SSC CHSL/ },
+  MTS: { l: 'SSC MTS', u: /((^|\s)mts(\s|$)|एमटीएस)/i, f: /SSC MTS/ },
+  CH: { l: 'SSC CHSL/MTS', u: null, f: /SSC (CHSL|MTS)/ },
+  NT1: { l: 'RRB NTPC', u: /(ntpc|एनटीपीसी)/i, f: /RRB NTPC/ },
+  GRD: { l: 'RRB Group-D', u: /(group.?d(\s|$)|ग्रुप.?डी|ग्रुप.?d)/i, f: /RRB Group-D/ },
+  RPF: { l: 'RPF', u: /((^|\s)rpf(\s|$)|आरपीएफ)/i, f: /RPF/ },
+  UPSC: { l: 'UPSC', u: /((^|\s)upsc|यूपीएससी|सिविल सेवा|(^|\s)ias(\s|$)|आईएएस)/i, f: /^UPSC/ },
+  UPPSC: { l: 'UPPSC', u: /(uppsc|uppcs|यूपीपीएससी|यूपीपीसीएस)/i, f: /^UPPSC/ },
+  BPSC: { l: 'BPSC', u: /(bpsc|बीपीएससी)/i, f: /^BPSC (विविध|प्राथमिक)/ },
+  BSSC: { l: 'BSSC', u: /(bssc|बीएसएससी)/i, f: /^BSSC/ },
+  SIP: { l: 'बिहार सिपाही', u: /(सिपाही|sipahi|siphai|sipai|csbc|बिहार पुलिस|bihar police|constable|कांस्टेबल)/i, f: /बिहार पुलिस सिपाही/ }
+};
+var EXG_ORDER = ['UPSI', 'UPC', 'DAR', 'GD', 'CPO', 'CGL1', 'CHSL', 'MTS', 'NT1', 'GRD', 'RPF', 'UPSC', 'UPPSC', 'BPSC', 'BSSC', 'SIP'];
+var FAMC = {};
+var TRC = { CHSL: 'CH' };  // trend-file code for an exam code
+function famIs(fi, code) {
+  var g = EXG[code]; if (!g || !META.fam || !META.fam[fi]) return false;
+  var k = code + ':' + fi; if (FAMC[k] === undefined) FAMC[k] = g.f.test(META.fam[fi][0]); return FAMC[k];
+}
+function parseExam(t) {
+  t = String(t || '');
+  for (var i = 0; i < EXG_ORDER.length; i++) { var g = EXG[EXG_ORDER[i]]; if (g.u && g.u.test(t)) return EXG_ORDER[i]; }
+  return null;
+}
+function tagsOut(arr, exam) {
+  if (!Array.isArray(arr) || !META.fam) return [];
+  var out = arr.map(function (e) {
+    var f = META.fam[e[0]] || ['', ''], n = f[1];
+    var full = n + (e[1] ? ' (' + e[1] + ')' : '') + (e[2] ? ' · ' + e[2] : (e[4] ? ' · ' + e[4] : '')) + (e[3] ? ' · पाली ' + e[3] : '');
+    return { fi: e[0], n: n, y: e[4] || '', st: e[1] || '', d: e[2] || '', sh: e[3] || '', full: full, chip: n + (e[4] ? ' ' + e[4] : '') };
+  });
+  return exam ? sortMine(out, exam) : out;
+}
+function sortMine(tags, exam) {
+  var a = [], b = [];
+  tags.forEach(function (t) { (famIs(t.fi, exam) ? a : b).push(t); });
+  return a.concat(b);
+}
+function pyqSortKey(S, i) {
+  var q = PYQ[S][i], e = (q[10] || [])[0]; if (!e) return (q[6] || '0000') + '0000';
+  var d = (e[2] || '').split('.'); return (e[4] || '0000') + (d.length === 3 ? d[1] + d[0] : '0000');
+}
+function isMine(S, i, exam) { var q = PYQ[S][i]; return !!exam && Array.isArray(q[10]) && q[10].some(function (e) { return famIs(e[0], exam); }); }
+function pyqsForFacts(keys, exam, n) {
+  var seen = {}, all = [];
+  keys.forEach(function (key) {
+    var S = key.split(':')[0];
+    (PYQ_BY_FACT[key] || []).forEach(function (i) { var k = S + ':' + i; if (!seen[k]) { seen[k] = 1; all.push([S, i]); } });
+  });
+  all.sort(function (a, b) {
+    var ma = isMine(a[0], a[1], exam) ? 1 : 0, mb = isMine(b[0], b[1], exam) ? 1 : 0;
+    if (ma !== mb) return mb - ma;
+    var oa = PYQ[a[0]][a[1]][3].length ? 1 : 0, ob = PYQ[b[0]][b[1]][3].length ? 1 : 0;
+    if (oa !== ob) return ob - oa;
+    return pyqSortKey(b[0], b[1]) < pyqSortKey(a[0], a[1]) ? -1 : 1;
+  });
+  return { total: all.length, list: all.slice(0, n || 12).map(function (x) { var o = pyqOut(x[0], x[1]); o.exams = sortMine(o.exams, exam); o.mine = isMine(x[0], x[1], exam); return o; }) };
+}
+var EXAM_FILL = /(^|\s)(परीक्षा|परिक्षा|exam|पेपर|paper|में|me|mein|mai|से|se|पर|par|के|ke|की|ki|का|ka|को|ko|क्या|kya|kia|पूछा|पूछे|पूछी|पूछे गए|puchha|pucha|puche|puchhe|गया|गए|गई|gaya|gaye|gye|प्रश्न|प्रश्नों|सवाल|सवालों|sawal|swal|question|questions|prashn|prashna|prasn|prashno|pyq|पीवाईक्यू|पिछले|पिछली|pichhle|सारे|सभी|सब|sab|sare|दिखाओ|दिखाइए|दिखाएँ|दिखा|बताओ|बताइए|बताएँ|batao|bataiye|dikhao|dikhaiye|आया|आए|आये|आयी|aaya|aaye|aya|aye|कौन|कौन-कौन|kaun|वाले|wale|बिहार|bihar|पुलिस|police|ssc|rrb|एसएससी|आरआरबी|कितने|kitne|कितनी|अब|तक|tak|hai|है|हैं|थे|था|और|aur|चाहिए|chahiye|मुझे|mujhe|विषय|टॉपिक|topic|से संबंधित|संबंधित|related|ने|ne|बार|bar)(?=\s|$)/gi;
+function examTopic(text, myExam) {
+  var ex = parseExam(text);
+  if (!ex && /(railway|रेलवे|(^|\s)rrb(\s|$)|आरआरबी)/i.test(text) && /(प्रश्न|सवाल|पूछ|pyq|question|sawal|prashn|तैयारी|taiyari|tayari)/i.test(text))
+    return { kind: 'choose', text: text, options: [['RRB NTPC', 'NTPC'], ['RRB Group-D', 'Group D']] };
+  if (!ex) return null;
+  var ASKW = /(प्रश्न|सवाल|पूछ|pyq|question|sawal|swal|puch|prashn|prasn|पेपर|paper|mcq|एमसीक्यू)/i;
+  var STUDYW = /(तैयारी|तयारी|त्यारी|नोट्स|पढ़|पढा|पढ़ा|padh|notes|taiyari|tayari|taiyaari|tyari|teyari|tayyari|taiyyari|tiyari|शुरू|shuru|start)/i;
+  if (!ASKW.test(text) && STUDYW.test(text)) {
+    // "दरोगा की तैयारी": the exam alone, no topic -> this exam's most-asked topics (not a random topic)
+    var r0 = String(text).replace(EXG[ex].u, ' ').replace(new RegExp(STUDYW.source, 'gi'), ' ').replace(/[?!.,।:;'"()\-]/g, ' ');
+    for (var k0 = 0; k0 < 3; k0++) r0 = r0.replace(EXAM_FILL, ' ');
+    r0 = r0.replace(/(^|\s)(करनी|करना|karni|karna|kar|करो|karo|कराओ|karao|लिए|liye|lie|wali|वाली|hai|है|हैं|chahiye|चाहिए|do|दो|dijiye|दीजिए|कैसे|kaise|kese|kaisa|kaise|kayse|करूँ|करूं|करू|karu|karun|karoon|kru|krun|kre|kren|krna|krni|karne|करें|करे|kare|karen|कहाँ|कहां|kahan|kaha|से|se|शुरू|shuru|suru|start|बताओ|बताइए|batao|bataiye|अपनी|अपना|apni|apna|मैं|main|mai|कौन|kaun|सा|sa|सी|si|किस|kis|तरह|tarah|अच्छी|achhi|acchi|best)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!r0) {
+      var tc = TRC[ex] || ex, tops = [];
+      SUBJ.forEach(function (S) { topicsOf(S, tc).forEach(function (t) { if (t.q > 0) tops.push({ S: S, sn: META.subjects[S], topic: t.topic, q: t.q }); }); });
+      tops.sort(function (a, b) { return b.q - a.q; });
+      return { kind: 'examPrep', code: ex, exam: EXG[ex].l, topics: tops.slice(0, 8) };
+    }
+  }
+  if (!ASKW.test(text) && /(कहाँ|कहां|कब(?![\u0900-\u097F])|किसने|कौन|क्या है|क्या था|कितन|किस |किसक|kahan|kahaan|(^|\s)kab(\s|$)|kisne|kaun|kitne|\?|तैयारी|नोट्स|पढ़|पढा|padh|notes|taiyari|tayari|वन-लाइनर|oneliner|one-liner|भर्ती|vacancy|सिलेबस|syllabus|फॉर्म|form)/i.test(text)) return null;
+  var rest = String(text).replace(EXG[ex].u, ' ').replace(/[?!.,।:;'"()\-]/g, ' ');
+  for (var k = 0; k < 3; k++) rest = rest.replace(EXAM_FILL, ' ');
+  rest = rest.replace(/\s+/g, ' ').trim();
+  if (!rest) return ASKW.test(text) ? { kind: 'examOnly', code: ex, exam: EXG[ex].l } : null;
+  var tx = rest;
+  if (isLatinQuery(rest)) {
+    var g = gloss(rest);
+    tx = hinglish(g, true) || hinglish(g) || g;
+    // still roman? read word by word (known words first), never show a raw roman word as the topic
+    if (/[a-z]{3,}/i.test(tx)) tx = tx.split(' ').map(function (w) { return /^[a-z]+$/i.test(w) ? (HG_FN[w.toLowerCase()] || hinglish(w) || hinglish(w, true) || w) : w; }).join(' ');
+  }
+  if (!NAMES) buildNames();
+  tx = tx.replace(/(^|\s)([a-z]{2,4})(?=\s|$)/g, function (m0, a, w) { return KEEP_LATIN.test(w) ? a + w.toUpperCase() : m0; });
+  var mm = matchName(tx), subs = [], label = '';
+  var lk = notLive0(isLatinQuery(rest) ? rest : tx) || notLive0(tx);
+  if (lk && !(mm && mm.hit >= 2)) return { kind: 'locked', code: ex, exam: EXG[ex].l, subj: lk };
+  if (mm && (mm.hit >= 2 || mm.hit === mm.n.toks.length)) {
+    var n = mm.n; label = n.name;
+    META.subs.forEach(function (s, i) {
+      if (s[1] !== n.S) return;
+      if (n.level === 'sub' ? i === n.sub : n.level === 'topic' ? s[2] === n.name : META.chap[i] === n.name) subs.push(i);
+    });
+  }
+  var pool = [];
+  if (subs.length) subs.forEach(function (s) { (PYQ_BY_SUB[s] || []).forEach(function (x) { pool.push(x); }); });
+  else {
+    // free term (e.g. "बुद्ध"): every question of the bank whose text or fact sentence holds all the words
+    var qt = tokHi(tx).filter(function (t) { return t.length > 1; }); if (!qt.length) return { kind: 'examOnly', code: ex, exam: EXG[ex].l };
+    label = tx;
+    SUBJ.forEach(function (S) {
+      (PYQ[S] || []).forEach(function (q, i) {
+        var hay = ' ' + tokHi(q[2] + ' ' + q[9] + ' ' + (q[3] || []).join(' ') + ' ' + (typeof q[4] === 'string' ? q[4] : '')).join(' ') + ' ';
+        if (qt.every(function (t) { return hay.indexOf(' ' + t) >= 0; })) pool.push([S, i]);
+      });
+    });
+    var cnt = {}; pool.forEach(function (x) { var s = PYQ[x[0]][x[1]][0]; cnt[s] = (cnt[s] || 0) + 1; });
+    subs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 3).map(Number);
+  }
+  var mine = pool.filter(function (x) { return isMine(x[0], x[1], ex); });
+  mine.sort(function (a, b) { return pyqSortKey(b[0], b[1]) < pyqSortKey(a[0], a[1]) ? -1 : 1; });
+  var years = {};
+  mine.forEach(function (x) { PYQ[x[0]][x[1]][10].forEach(function (e) { if (famIs(e[0], ex) && e[4]) years[e[4]] = (years[e[4]] || 0) + 1; }); });
+  return {
+    kind: 'examTopic', code: ex, exam: EXG[ex].l, topic: label, subs: subs, total: mine.length, others: pool.length - mine.length, years: years,
+    trend: subs.length ? trendOut(subs[0], ex) : null,
+    list: mine.slice(0, 40).map(function (x) { var o = pyqOut(x[0], x[1]); o.exams = sortMine(o.exams, ex); return o; })
+  };
+}
+// "आगामी परीक्षा के संभावित प्रश्न": analysis of the bank, not a guess by AI —
+// facts of these sub-topics asked again and again in other exams but not yet in this one, then the ones this exam repeats
+function likely(subs, ex, n) {
+  var cand = [];
+  many(subs).forEach(function (s) {
+    (FACTS_BY_SUB[s] || []).forEach(function (x) {
+      var row = FACTS[x[0]][x[1]], tg = row[8] || []; if (!tg.length) return;
+      var inEx = tg.filter(function (e) { return famIs(e[0], ex); }).length, other = tg.length - inEx;
+      var score = inEx ? 1 + inEx * 0.5 + other * 0.2 : other >= 2 ? 3 + other : 0;
+      if (score) cand.push({ S: x[0], r: x[1], score: score, inEx: inEx, other: other });
+    });
+  });
+  cand.sort(function (a, b) { return b.score - a.score; });
+  var sig = {}, kept = [];
+  cand = cand.filter(function (c) {
+    var t = FACTS[c.S][c.r][8].map(function (e) { return e.join(','); }).join('|'); if (sig[t]) return false;
+    var tk = {}; tokHi(FACTS[c.S][c.r][1]).forEach(function (w) { tk[w] = 1; });
+    var dup = kept.some(function (o) { var a = 0, n = 0; for (var w in tk) { n++; if (o[w]) a++; } var u = n + Object.keys(o).length - a; return u && a / u >= 0.5; });
+    if (dup) return false; sig[t] = 1; kept.push(tk); return true;
+  });
+  var ol = cand.slice(0, n || 8).map(function (c) { var f = factOut(c.S, c.r); f.tags = sortMine(f.tags, ex); f.inEx = c.inEx; f.other = c.other; return f; });
+  var mcq = [], seen = {};
+  cand.forEach(function (c) {
+    if (mcq.length >= 5) return;
+    (PYQ_BY_FACT[c.S + ':' + c.r] || []).some(function (i) {
+      var q = PYQ[c.S][i]; if (!q[3] || q[3].length !== 4 || seen[c.S + ':' + i]) return false;
+      seen[c.S + ':' + i] = 1; mcq.push(pyqOut(c.S, i)); return true;
+    });
+  });
+  return { exam: EXG[ex] ? EXG[ex].l : ex, oneliners: ol, mcq: mcq, nCand: cand.length };
+}
+
 /* ---------------- loading ---------------- */
 function setData(meta, facts, pyq) { META = meta; FACTS = facts; PYQ = pyq; build(); }
 
@@ -755,7 +927,7 @@ function loadAll(base, onProgress) {
 var GLOSS = [
   [/\bindus valley( civili[sz]ation)?\b/g, 'सिंधु घाटी सभ्यता'], [/\bharappan?( civili[sz]ation)?\b/g, 'हड़प्पा सभ्यता'], [/\bmughal empire\b/g, 'मुगल साम्राज्य'], [/\bmaurya(n)? empire\b/g, 'मौर्य साम्राज्य'], [/\bgupta (empire|period|age)\b/g, 'गुप्त साम्राज्य'],
   [/\bfundamental rights?\b/g, 'मौलिक अधिकार'], [/\bfundamental duties\b/g, 'मौलिक कर्तव्य'], [/\bdirective principles?\b/g, 'नीति-निदेशक तत्व'], [/\bpreamble\b/g, 'प्रस्तावना'], [/\bconstitution\b/g, 'संविधान'], [/\bparliament\b/g, 'संसद'], [/\bpresident\b/g, 'राष्ट्रपति'], [/\bprime minister\b/g, 'प्रधानमंत्री'], [/\bgovernor\b/g, 'राज्यपाल'], [/\bsupreme court\b/g, 'सर्वोच्च न्यायालय'], [/\bhigh court\b/g, 'उच्च न्यायालय'], [/\bpanchayat(i raj)?\b/g, 'पंचायती राज'], [/\bemergency\b/g, 'आपातकाल'],
-  [/\bfingerprinting\b/g, 'फिंगरप्रिंटिंग'], [/\bblood groups?\b/g, 'रक्त समूह'], [/\bblood\b/g, 'रक्त'], [/\bheart\b/g, 'हृदय'], [/\btaj ?mahal\b/g, 'ताजमहल'], [/\bakbar-?nama\b/g, 'अकबरनामा'], [/\bbabur-?nama\b/g, 'बाबरनामा'], [/\bhumayun-?nama\b/g, 'हुमायूँनामा'], [/\barticles?\b/g, 'अनुच्छेद'], [/\banuchhed\b/g, 'अनुच्छेद'], [/\banuched\b/g, 'अनुच्छेद'], [/ताज महल/g, 'ताजमहल'], [/\bcells?\b/g, 'कोशिका'], [/\bphotosynthesis\b/g, 'प्रकाश संश्लेषण'], [/\bdigestive system\b/g, 'पाचन तंत्र'], [/\bdigestion\b/g, 'पाचन'], [/\bvitamins?\b/g, 'विटामिन'], [/\bproteins?\b/g, 'प्रोटीन'], [/\bkidneys?\b/g, 'वृक्क'], [/\bbrain\b/g, 'मस्तिष्क'], [/\bhormones?\b/g, 'हार्मोन'], [/\bdiseases?\b/g, 'रोग'], [/\bgenetics\b/g, 'आनुवंशिकी'], [/\bhuman body\b/g, 'मानव शरीर'], [/\bnervous system\b/g, 'तंत्रिका तंत्र'], [/\brespiration\b/g, 'श्वसन'],
+  [/\bfingerprinting\b/g, 'फिंगरप्रिंटिंग'], [/\bblood groups?\b/g, 'रक्त समूह'], [/\bblood\b/g, 'रक्त'], [/\bheart\b/g, 'हृदय'], [/\btaj ?mahal\b/g, 'ताजमहल'], [/\bakbar-?nama\b/g, 'अकबरनामा'], [/\bdin-?[ei]-?ilahi\b/g, 'दीन-ए-इलाही'], [/\bain-?[ei]-?akbari\b/g, 'आइन-ए-अकबरी'], [/\bbabur-?nama\b/g, 'बाबरनामा'], [/\bhumayun-?nama\b/g, 'हुमायूँनामा'], [/\barticles?\b/g, 'अनुच्छेद'], [/\bparts?\b/g, 'भाग'], [/\bschedules?\b/g, 'अनुसूची'], [/\banuchhed\b/g, 'अनुच्छेद'], [/\banuched\b/g, 'अनुच्छेद'], [/ताज महल/g, 'ताजमहल'], [/\bcells?\b/g, 'कोशिका'], [/\bphotosynthesis\b/g, 'प्रकाश संश्लेषण'], [/\bdigestive system\b/g, 'पाचन तंत्र'], [/\bdigestion\b/g, 'पाचन'], [/\bvitamins?\b/g, 'विटामिन'], [/\bproteins?\b/g, 'प्रोटीन'], [/\bkidneys?\b/g, 'वृक्क'], [/\bbrain\b/g, 'मस्तिष्क'], [/\bhormones?\b/g, 'हार्मोन'], [/\bdiseases?\b/g, 'रोग'], [/\bgenetics\b/g, 'आनुवंशिकी'], [/\bhuman body\b/g, 'मानव शरीर'], [/\bnervous system\b/g, 'तंत्रिका तंत्र'], [/\brespiration\b/g, 'श्वसन'],
   [/\bancient india\b/g, 'प्राचीन भारत'], [/\bmedieval india\b/g, 'मध्यकालीन भारत'], [/\bmodern india\b/g, 'आधुनिक भारत'], [/\bfreedom (struggle|movement)\b/g, 'राष्ट्रीय आंदोलन'], [/\bnational movement\b/g, 'राष्ट्रीय आंदोलन'], [/\bworld history\b/g, 'विश्व इतिहास'], [/\bbuddhism\b/g, 'बौद्ध धर्म'], [/\bjainism\b/g, 'जैन धर्म'], [/\brevolt of 1857\b/g, '1857 का विद्रोह'],
   [/\bhistory\b/g, 'इतिहास'], [/\bpolity\b/g, 'राजव्यवस्था'], [/\bbiology\b/g, 'जीव विज्ञान'], [/\bgeography\b/g, 'भूगोल'], [/\bphysics\b/g, 'भौतिक'], [/\bchemistry\b/g, 'रसायन'], [/\bmaths?\b/g, 'गणित'], [/\beconomics\b/g, 'अर्थशास्त्र'],
   [/\b(give me|i want|i need|please|teach me|explain|tell me about|study|prepare|learn)\b/g, ' तैयारी ']
@@ -873,6 +1045,8 @@ function hgWrap(fn, useGloss) { return function () { var a = Array.prototype.sli
       a: /(बनवा|निर्माण|निर्मित|बनाया|बनाई)/, alt: ['का निर्माण किसने करवाया', 'किसने बनवाया', 'का निर्माण किसने किया'] },
     { q: new RegExp('(किसने|किसके द्वारा)?\\s*(स्थापना|स्थापित|संस्थापक|नींव)' + NB + '(\\s+(की|किया|रखी|डाली|था|थी|गई|कौन|थे)' + NB + ')*', 'g'),
       a: /(स्थाप|संस्थापक|नींव)/, alt: ['की स्थापना किसने की', 'के संस्थापक कौन', 'की नींव किसने रखी'] },
+    { q: new RegExp('(किसने|किसके द्वारा)?\\s*(चलाया|चलाई|चलाए|शुरू|शुरुआत|प्रारंभ|आरंभ|प्रवर्तन|प्रवर्तित)' + NB + '(\\s+(की|किया|करवाया|था|थी|गया|गई)' + NB + ')*', 'g'),
+      a: /(शुरुआत|शुरू|चलाया|चलाई|प्रारंभ|आरंभ|प्रवर्तन|प्रवर्तक|प्रवर्तित|स्थापना|संस्थापक)/, alt: ['की शुरुआत किसने की', 'किसने चलाया', 'का प्रवर्तन किसने किया'] },
     { q: new RegExp('(की\\s+)?(खोजी|खोजा|खोजे|खोज|आविष्कार|अविष्कार)' + NB + '(\\s+(की|किया|किये|किए|थी|था)' + NB + ')*', 'g'),
       a: /(खोज|आविष्कार|विकसित|प्रतिपादित)/, alt: ['विकसित', 'प्रतिपादित', 'आविष्कार', 'खोज'], needNe: true }
   ];
@@ -900,14 +1074,17 @@ function hgWrap(fn, useGloss) { return function () { var a = Array.prototype.sli
     }
     var nn0 = nouns(h, fam);
     if (/[a-z]{3}/i.test(nn0.join(' ')) && !/^(dna|rna|atp)$/i.test(nn0.join(' '))) { if (r.type === 'answer' && okFact(r, fam, nn0.filter(function (w) { return !/[a-z]/i.test(w); }))) return r; }
-    else if (okFact(r, fam, nn0)) return r;
+    var cands = []; if (okFact(r, fam, nn0)) cands.push(r);
+    // several facts may fit ("वज्रयान बौद्ध धर्म की स्थापना पद्मसंभव ने" vs "बौद्ध धर्म के संस्थापक गौतम बुद्ध"): prefer the one that is ABOUT the asked thing (it comes first), then the shorter
+    function pick() { var p0 = nn0[0] || ''; cands.sort(function (a, b) { var ia = norm(a.main.text).indexOf(p0), ib = norm(b.main.text).indexOf(p0); ia = ia < 0 ? 999 : ia; ib = ib < 0 ? 999 : ib; return ia - ib || a.main.text.length - b.main.text.length; }); var w = cands[0]; w.hinglish = w.hinglish || (h !== t ? h : undefined); return w; }
     var hs = [h]; GENERIC.lastIndex = 0; if (GENERIC.test(h)) { GENERIC.lastIndex = 0; hs.push(h.replace(GENERIC, ' ')); }
     for (var i = 0; i < fam.alt.length * hs.length; i++) {
       var hh = hs[Math.floor(i / fam.alt.length)]; fam.q.lastIndex = 0;
       var t2 = hh.replace(fam.q, ' ' + fam.alt[i % fam.alt.length] + ' ').replace(/\s+/g, ' ').trim();
       var r2 = ak2(t2, ex);
-      if (okFact(r2, fam, nn0)) { r2.hinglish = r2.hinglish || (h !== t ? h : undefined); return r2; }
+      if (okFact(r2, fam, nn0) && !cands.some(function (c) { return c.main.key === r2.main.key; })) cands.push(r2);
     }
+    if (cands.length) return pick();
     // last try: scan the facts that carry the key nouns for one that states the act with its agent
     if (nn0.length && !/[a-z]/i.test(nn0.join(''))) {
       var R = rank(nn0.join(' '), 'hi'), L = R.list.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 60);
@@ -920,6 +1097,38 @@ function hgWrap(fn, useGloss) { return function () { var a = Array.prototype.sli
     }
     if (r.type === 'answer') return { type: 'notFound', lang: r.lang, why: 'form', sugg: [], looksReal: true };
     return r;
+  };
+})();
+// the question's form must be met by the fact: कब -> a year/date, किस भाग/अनुच्छेद/अनुसूची -> that word, कितने -> a number.
+// Otherwise try the best fact that does meet it; none -> honest notFound (with the topic as a suggestion).
+(function () { var ak5 = API.ask;
+  var FORMS = [
+    { q: /(^|\s)कब(?![\u0900-\u097F])|किस (वर्ष|साल|सन|तिथि|तारीख)/, a: /[0-9०-९]{3,4}|ई\.?\s?पू|शताब्दी|सदी/ },
+    { q: /किस (भाग|अनुच्छेद|अनुसूची)/, a: /(भाग|अनुच्छेद|अनुसूची)\s*[0-9IVXLC०-९]/ },
+    { q: /(कितने|कितनी|कितना)(?![\u0900-\u097F])/, a: /[0-9०-९]|एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस|बारह|सौ|हज़ार|हजार/ }
+  ];
+  var QW = { 'का': 1, 'की': 1, 'के': 1, 'में': 1, 'से': 1, 'है': 1, 'हैं': 1, 'था': 1, 'थी': 1, 'थे': 1, 'हुआ': 1, 'हुई': 1, 'कब': 1, 'किस': 1, 'कितने': 1, 'कितनी': 1, 'कितना': 1, 'भाग': 1, 'अनुच्छेद': 1, 'अनुसूची': 1, 'वर्ष': 1, 'साल': 1, 'सन': 1, 'को': 1, 'ने': 1, 'और': 1, 'होते': 1, 'होती': 1, 'होता': 1, 'गया': 1, 'गई': 1, 'संविधान': 0 };
+  function keyNouns(h) { return norm(h).split(' ').filter(function (w) { return w.length >= 2 && !QW[w] && !/^[a-z]+$/.test(w) || /^[0-9]+$/.test(w); }); }
+  function fits(r, f, nn0) { if (!(r && r.type === 'answer' && r.main)) return false; var tx = norm(r.main.text); if (!f.a.test(r.main.text)) return false;
+    // the year / part / number must sit in a clause that is about the asked thing
+    var need = Math.ceil(nn0.length / 2); if (nn0.length && !r.main.text.split(/[:;।]|,\s/).some(function (c) { var cn = norm(c); return f.a.test(c) && nn0.filter(function (w) { return cn.indexOf(w) >= 0 || (w.length > 3 && cn.indexOf(w.slice(0, -1)) >= 0); }).length >= need; })) return false; return nn0.every(function (w) { return tx.indexOf(w) >= 0 || (w.length > 3 && tx.indexOf(w.slice(0, -1)) >= 0); }); }
+  API.ask = function (t, ex) {
+    var r = ak5.apply(null, arguments);
+    if (!r || r.type !== 'answer') return r;
+    var h = String(r.hinglish || (isLatinQuery(t) ? (hinglish(gloss(t), true) || gloss(t)) : t));
+    var f = null; for (var i = 0; i < FORMS.length; i++) if (FORMS[i].q.test(h)) { f = FORMS[i]; break; }
+    if (!f) return r;
+    var nn0 = keyNouns(h);
+    if (fits(r, f, nn0)) return r;
+    if (nn0.length) {
+      var R = rank(nn0.join(' '), 'hi'), L = R.list.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 60);
+      for (var q = 0; q < L.length; q++) {
+        var ftxt = FACTS[L[q].S][L[q].r][1];
+        if (!fits({ type: 'answer', main: { text: ftxt } }, f, nn0)) continue;
+        var r5 = ak5(ftxt, ex); if (fits(r5, f, nn0)) { r5.hinglish = r5.hinglish || r.hinglish; return r5; }
+      }
+    }
+    return { type: 'notFound', lang: r.lang, why: 'form', sugg: r.subInfo ? [r.subInfo] : [], looksReal: true };
   };
 })();
 // "संविधान किसने लिखा": the bank's literal answer is the calligrapher; students usually mean the drafting committee -> show both
@@ -936,9 +1145,28 @@ function hgWrap(fn, useGloss) { return function () { var a = Array.prototype.sli
 })();
 // small talk is judged on the text as typed, before any roman→Hindi reading ("ok thik hai", "nahi chahiye")
 (function () { var ak3 = API.ask, it3 = API.intent;
-  API.ask = function (t) { var st = typeof t === 'string' && smallTalk(t); if (st) return { type: 'small', kind: st }; return ak3.apply(null, arguments); };
-  API.intent = function (t) { if (typeof t === 'string' && smallTalk(t)) return null; return it3.apply(null, arguments); };
+  // everyday words -> the bank's textbook words
+  var SYN = [[/(पैदा|paida|peda|paidaa)\s*(हुए|हुआ|हुई|हुये|hue|hua|hui|huye)/gi, 'जन्म हुआ'], [/(^|\s)(पैदा|paida)(?=\s|$)/gi, '$1जन्म'], [/लड़ाई|लडाई/g, 'युद्ध'], [/(^|\s)खून(?=\s|$)/g, '$1रक्त'], [/(^|\s)दिल(?=\s|$)/g, '$1हृदय'], [/(^|\s)ladai(?=\s|$)/gi, '$1yudh'], [/(^|\s)khoon(?=\s|$)/gi, '$1रक्त']];
+  function syn(t) { if (typeof t !== 'string') return t; SYN.forEach(function (x) { t = t.replace(x[0], x[1]); }); return t; }
+  API.ask = function (t, ex) { var st = typeof t === 'string' && smallTalk(t); if (st) return { type: 'small', kind: st }; return ak3(syn(t), ex); };
+  API.intent = function (t, ex) { if (typeof t === 'string' && smallTalk(t)) return null; return it3(syn(t), ex); };
 })();
+  API.examTopic = examTopic; API.likely = likely; API.pyqsForFacts = pyqsForFacts; API.parseExam = parseExam;
+  (function () { var ak4 = API.ask; API.ask = function (t, ex) {
+    var r = ak4.apply(null, arguments);
+    // "दरोगा में प्लासी का युद्ध कब हुआ": the exam name is not part of the question; drop it, keep it for tag order
+    var pe = typeof t === 'string' && parseExam(t);
+    if (r && r.type === 'notFound' && pe) {
+      var t2 = t.replace(EXG[pe].u, ' ').replace(/(^|\s)(परीक्षा|परिक्षा|exam|में|me|mein|के लिए|ke liye|पूछा गया|पूछा जाता है)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+      if (t2 && t2 !== t) { var r2 = ak4(t2, pe); if (r2 && r2.type === 'answer') { r = r2; ex = pe; } }
+    }
+    if (pe) ex = pe;
+    if (r && r.type === 'answer') {
+      var keys = [r.main.key].concat((r.support || []).map(function (f) { return f.key; }));
+      var p = pyqsForFacts(keys, ex, 12); r.pyqs = p.list; r.pyqTotal = p.total;
+      r.main.tags = sortMine(r.main.tags || [], ex); (r.support || []).forEach(function (f) { f.tags = sortMine(f.tags || [], ex); });
+    }
+    return r; }; })();
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { API: API, setData: setData, isLatinQuery: isLatinQuery };
 } else if (typeof self !== 'undefined') {

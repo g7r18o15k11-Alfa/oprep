@@ -224,7 +224,8 @@ R.answer = function (m) {
   }
   var tg = el('div', 'tags'); tg.appendChild(el('span', STATUS_CLS[mf.status] || 'tag', (ui ? STATUS_EN : STATUS_HI)[mf.status] || STATUS_HI[0]));
   if (mf.book) tg.insertBefore(el('span', 'tag bk', '📘 ' + mf.book), tg.firstChild);
-  if (mf.asked > 0 && mf.exams) {
+  if (mf.tags && mf.tags.length) { x.b.appendChild(tg); tg = examTags(mf.tags, m, 'main', ui); }
+  else if (mf.asked > 0 && mf.exams) {
     var exl = mf.exams.split('|').map(function (t) { return t.trim().replace(/^(BPSSC|BPSC|CSBC) बिहार/, 'बिहार').replace(/\s*\((\d+)\)$/, ' ×$1'); }).filter(Boolean);
     exl.sort(function (p, q) { return (/दरोगा|सिपाही/.test(q) ? 1 : 0) - (/दरोगा|सिपाही/.test(p) ? 1 : 0); });
     exl.slice(0, 2).forEach(function (t) { tg.appendChild(el('span', 'tag o', '📝 ' + t)); });
@@ -238,6 +239,20 @@ R.answer = function (m) {
   var bm = el('button', 'bm' + (m.d.bm ? ' on' : ''), m.d.bm ? '★' : '☆'); bm.setAttribute('aria-label', ui ? 'Bookmark' : 'बुकमार्क');
   bm.onclick = function () { if (!RO) toggleBm(m); };
   x.b.appendChild(bm); x.b.appendChild(metaLine(m)); frag.appendChild(x.row);
+  if (a.pyqs) {
+    var pb = bubbleRow(m, 'wide pyqb'), PL = a.pyqs, all = !!m.d.allPyq;
+    if (PL.length) {
+      pb.b.appendChild(el('div', 'main', (ui ? '📝 Same point in previous exams: ' : '📝 पिछली परीक्षाओं में यही बिंदु: ') + a.pyqTotal + (ui ? ' questions' : ' प्रश्न')));
+      pb.b.appendChild(el('div', 'note', ui ? 'Your exam first, then the latest. Tap +N to see every exam, date and shift.' : 'आपकी परीक्षा पहले, फिर नई से पुरानी। +N छूकर हर परीक्षा, तारीख़ और पाली देखिए।'));
+      PL.slice(0, all ? PL.length : 3).forEach(function (q, i) { pb.b.appendChild(renderPq(q, m, 'a' + i, ui)); });
+      if (!all && PL.length > 3) { var mb = el('button', 'reveal wide', (ui ? 'Show ' : 'और ') + (PL.length - 3) + (ui ? ' more ▾' : ' प्रश्न दिखाएँ ▾')); mb.onclick = function () { if (RO) return; m.d.allPyq = true; saveChat(); rerender(m); }; pb.b.appendChild(mb); }
+      if (all && a.pyqTotal > PL.length) pb.b.appendChild(el('div', 'note', (ui ? 'More in MCQ practice: ' : 'बाकी ') + (a.pyqTotal - PL.length) + (ui ? '' : ' प्रश्न MCQ अभ्यास में मिलेंगे।')));
+    } else {
+      pb.b.appendChild(el('div', 'note', ui ? 'This point has not been asked directly in previous exams in our bank (it comes from NCERT).' : 'यह बिंदु हमारे बैंक के अनुसार पिछली परीक्षाओं में सीधे नहीं पूछा गया (यह NCERT से है)।'));
+    }
+    pb.b.appendChild(metaLine(m)); frag.appendChild(pb.row);
+    return frag;
+  }
   // hint strip (not a modal): how is it asked
   var h = el('div', 'hint');
   var hb = el('button', 'hintBtn', (m.d.howOpen ? '▾ ' : '🎯 ') + (ui ? 'Want to see how this is asked in exams?' : 'जानना है कि यह परीक्षाओं में कैसे पूछा जाता है?'));
@@ -266,15 +281,41 @@ function renderHow(m) {
   }
   return box;
 }
+var EXAM_WORD = { DAR: 'दरोगा', SIP: 'सिपाही', GD: 'SSC GD', CGL1: 'CGL', NT1: 'NTPC', CH: 'CHSL', MTS: 'MTS' };
+// exam tags: first 2 as chips, then "+N ▾" opens every exam with stage, date and shift
+function examTags(tags, m, key, ui) {
+  var w = el('div', 'xt');
+  if (!tags || !tags.length) return w;
+  m.d.xo = m.d.xo || {};
+  var open = !!m.d.xo[key], mineFi = {};
+  // the first two always show exam + stage + date + shift; the rest open from "+N ▾"
+  tags.slice(0, 2).forEach(function (t) { w.appendChild(el('span', 'tag o', '📝 ' + t.full)); });
+  if (tags.length > 2) {
+    var more = tags.length - 2;
+    var b = el('button', 'xmore', open ? (ui ? '▴ less' : '▴ कम') : '+' + more + ' ▾');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.onclick = function () { if (RO) return; m.d.xo[key] = !open; saveChat(); rerender(m); };
+    w.appendChild(b);
+  }
+  if (open) {
+    var l = el('ul', 'xlist');
+    tags.slice(2).forEach(function (t) { l.appendChild(el('li', '', t.full)); });
+    w.appendChild(l);
+  }
+  return w;
+}
 function renderPq(q, m, rk, en) {
   m.d.revealed = m.d.revealed || {};
-  var shown = !!m.d.revealed[rk], useEn = en && q.en;
-  var d = el('div', 'pq');
+  var shown = !!m.d.revealed[rk], useEn = en && q.en && !q.ol;
+  var d = el('div', 'pq' + (q.mine ? ' mine' : ''));
   d.appendChild(el('div', 'q', useEn ? q.en[0] : q.q));
-  var ol = el('ol');
-  (useEn ? q.en[1] : q.opts).forEach(function (o, i) { ol.appendChild(el('li', shown && i === q.ans ? 'ok' : '', 'ABCD'[i] + ') ' + o + (shown && i === q.ans ? '  ✓' : ''))); });
-  d.appendChild(ol);
-  d.appendChild(el('div', 'lbl', '📝 ' + q.label));
+  if (q.ol) { if (shown) d.appendChild(el('div', 'olans', (en ? 'Answer: ' : 'उत्तर: ') + q.ans + '  ✓')); }
+  else {
+    var ol = el('ol');
+    (useEn ? q.en[1] : q.opts).forEach(function (o, i) { ol.appendChild(el('li', shown && i === q.ans ? 'ok' : '', 'ABCD'[i] + ') ' + o + (shown && i === q.ans ? '  ✓' : ''))); });
+    d.appendChild(ol);
+  }
+  if (q.exams && q.exams.length) d.appendChild(examTags(q.exams, m, 'q' + rk, en)); else d.appendChild(el('div', 'lbl', '📝 ' + q.label));
   if (!shown) {
     var b = el('button', 'reveal', en ? 'Show answer' : 'उत्तर देखें');
     b.onclick = function () { if (RO) return; m.d.revealed[rk] = true; saveChat(); rerender(m); };
@@ -384,6 +425,41 @@ R.anl = function (m) {
   });
   x.b.appendChild(metaLine(m)); return x.row;
 };
+R.extopic = function (m) {
+  var E = m.d.E, ui = m.L === 'en', x = bubbleRow(m, 'wide extopic'), all = !!m.d.all;
+  x.b.appendChild(el('div', 'crumb fl', '🗂️ ' + E.exam + ' › ' + E.topic));
+  x.b.appendChild(el('div', 'main', E.total ? (ui ? E.exam + ' has asked ' + E.total + ' questions on ' + E.topic + ' so far' : E.exam + ' ने “' + E.topic + '” पर अब तक ' + E.total + ' प्रश्न पूछे हैं')
+    : (ui ? 'No question tagged ' + E.exam + ' on ' + E.topic + ' was found in this trial bank (History, Polity, Biology).' : 'इस ट्रायल-बैंक (इतिहास, राजव्यवस्था, जीव विज्ञान) में “' + E.topic + '” पर ' + E.exam + ' के टैग वाला प्रश्न नहीं मिला।')));
+  var ys = Object.keys(E.years).sort().reverse();
+  if (ys.length) { var yw = el('div', 'years'); ys.forEach(function (y) { var c = el('span', 'yr'); c.appendChild(el('b', '', y)); c.appendChild(el('small', '', '× ' + E.years[y])); yw.appendChild(c); }); x.b.appendChild(yw);  var ysum = ys.reduce(function (s, y) { return s + E.years[y]; }, 0); if (ysum > E.total) x.b.appendChild(el('div', 'note', ui ? 'Year counts are appearances: one question repeated in several shifts is counted each time (' + ysum + ' appearances).' : 'वर्ष-गिनती = कितनी बार आया: एक प्रश्न कई पालियों में दोहराया गया हो तो हर बार गिना (कुल ' + ysum + ' बार)।')); }
+  if (E.trend) x.b.appendChild(el('div', 'trend', '📈 ' + E.exam + ': ' + E.trend.word + ', ' + (ui ? 'avg ' + E.trend.q + ' Q/paper, trend ' + E.trend.trend : 'औसत ' + E.trend.q + ' प्रश्न हर पेपर, रुझान ' + E.trend.trend)));
+  E.list.slice(0, all ? E.list.length : 5).forEach(function (q, i) { x.b.appendChild(renderPq(q, m, 'e' + i, ui)); });
+  if (!all && E.list.length > 5) { var mb = el('button', 'reveal wide', (ui ? 'Show ' : 'बाकी ') + (E.list.length - 5) + (ui ? ' more ▾' : ' प्रश्न दिखाएँ ▾')); mb.onclick = function () { if (RO) return; m.d.all = true; saveChat(); rerender(m); }; x.b.appendChild(mb); }
+  if (E.total > E.list.length && all) x.b.appendChild(el('div', 'note', (ui ? 'Showing the latest ' : 'सबसे नए ') + E.list.length + (ui ? ' of ' : ' दिखाए, कुल ') + E.total));
+  if (E.others) x.b.appendChild(el('div', 'note', ui ? 'Other exams have ' + E.others + ' more questions on the same topic.' : 'इसी टॉपिक पर दूसरी परीक्षाओं के ' + E.others + ' प्रश्न और हैं।'));
+  x.b.appendChild(metaLine(m)); return x.row;
+};
+R.likely = function (m) {
+  var L = m.d.L, ui = m.L === 'en', x = bubbleRow(m, 'wide list likely');
+  x.b.appendChild(el('div', 'main', (ui ? '🔮 Likely in the next ' : '🔮 आगामी ') + L.exam + (ui ? ' exam' : ' परीक्षा के संभावित बिंदु') + (m.d.topic ? ' · ' + m.d.topic : '')));
+  x.b.appendChild(el('div', 'note', ui ? 'From our analysis of previous papers, not a guess: points asked again and again in other exams but not yet in this one come first, then points this exam keeps repeating.' : 'यह अंदाज़ा नहीं, पिछले पेपरों का विश्लेषण है: पहले वे बिंदु जो दूसरी परीक्षाओं में बार-बार पूछे गए पर इस परीक्षा में अभी तक नहीं, फिर वे जिन्हें यही परीक्षा दोहराती है।'));
+  if (!L.oneliners.length) x.b.appendChild(el('div', 'note', ui ? 'Not enough data for this topic.' : 'इस टॉपिक पर विश्लेषण के लिए पर्याप्त डेटा नहीं है।'));
+  L.oneliners.forEach(function (f, i) {
+    var p = el('p'); p.appendChild(el('b', '', (i + 1) + '.')); p.appendChild(document.createTextNode(f.text + ' '));
+    p.appendChild(el('em', '', f.inEx ? (ui ? '(asked in this exam ' + f.inEx + '×)' : '(इसी परीक्षा में ' + f.inEx + ' बार)') : (ui ? '(other exams ' + f.other + '×, not yet here)' : '(दूसरी परीक्षाओं में ' + f.other + ' बार, यहाँ अभी नहीं)')));
+    x.b.appendChild(p); x.b.appendChild(examTags(f.tags, m, 'l' + i, ui));
+  });
+  x.b.appendChild(metaLine(m)); return x.row;
+};
+function showExamTopic(E) {
+  if (E.subs && E.subs.length) AI.ctx = E.exam + ' › ' + E.topic;
+  say({ k: 'extopic', d: { E: E } });
+  var items = [];
+  if (E.subs && E.subs.length) items.push({ label: T('🔮 आगामी परीक्षा के संभावित प्रश्न बताऊँ?', '🔮 Show likely questions for the next exam?'), act: 'likely', arg: { subs: E.subs, code: E.code, topic: E.topic }, cls: 'gold' });
+  if (E.subs && E.subs.length) items.push({ label: T('🎯 इस टॉपिक के MCQ', '🎯 MCQs of this topic'), act: 'mcq', arg: { sub: E.subs } });
+  items.push(MENU_CHIP());
+  return say({ k: 'chips', d: { items: items } });
+}
 function renderMsg(m) {
   var f = (R[m.k] || R.text)(m);
   var wrap = el('div'); wrap.dataset.id = m.id; wrap.appendChild(f);
@@ -597,9 +673,12 @@ function act(a, arg, label) {
     case 'free': $('inp').focus(); return;
     case 'fact': me(label); return call('factByKey', arg).then(function (f) {
       if (!f) return;
-      call('subOut', f.sub, examCode()).then(function (si) { showAnswer({ type: 'answer', lang: 'hi', main: f, support: [], subInfo: si, curiosity: null }, true); });
+      Promise.all([call('subOut', f.sub, examCode()), call('pyqsForFacts', [f.key], examCode(), 12)]).then(function (v) { showAnswer({ type: 'answer', lang: 'hi', main: f, support: [], subInfo: v[0], curiosity: null, pyqs: v[1].list, pyqTotal: v[1].total }, true); });
     });
     case 'examPyq': me(label); return showPyqs(arg, true);
+    case 'retype': me(label); return routeText(arg, null);
+    case 'examTopicSub': me(label); return call('examTopic', (arg.word || EXAM_WORD[arg.code] || 'दरोगा') + ' में ' + arg.sub + ' के प्रश्न', examCode()).then(function (E) { if (E && E.kind === 'examTopic') showExamTopic(E); });
+    case 'likely': me(label); return call('likely', arg.subs, arg.code, 8).then(function (L) { say({ k: 'likely', d: { L: L, topic: arg.topic } }); var keys = L.mcq.map(function (q) { return q.key; }); say({ k: 'chips', d: { items: (keys.length ? [{ label: T('🎯 इन बिंदुओं पर ' + keys.length + ' MCQ अभ्यास', '🎯 Practise ' + keys.length + ' MCQs on these'), act: 'mcqKeys', arg: keys, cls: 'gold' }] : []).concat([MENU_CHIP()]) } }); });
     case 'simPyq': me(label); return showPyqs(arg, false);
     case 'morePyq': me(label); return showPyqs(arg.subs, !!arg.ex, arg.crumb);
     case 'retry': me(label); return call('mcqByKeys', ST.wrong.map(function (w) { return w.k; }).slice(0, 5)).then(function (qs) { runRound(qs, { exam: examCode() }); });
@@ -654,6 +733,67 @@ var SMALL = {
   who: function () { return T('मैं OPrep Study Bot हूँ, ALFA Academy का अध्ययन-साथी। मैं केवल ALFA के जाँचे हुए अध्ययन-बैंक से जवाब देता हूँ, इंटरनेट से नहीं।', 'I am OPrep Study Bot, ALFA Academy\'s study companion. I answer only from ALFA\'s verified study bank, not from the internet.'); },
   ok: function () { return T('👍 अगला प्रश्न पूछिए।', '👍 Ask the next question.'); }
 };
+/* ---- AI इरादा-परत ----
+   Claude (in this trial; Gemini flash-lite through the VM relay in the app) only reads what the student means and
+   rewrites it as ONE plain command the bank engine already understands. It never answers: every fact still comes from the bank.
+   No AI (not granted, offline, slow) -> the old rule engine handles the raw text. */
+var AI = { ns: undefined, cat: null, off: false, hist: [], ctx: '' };
+function aiReady() {
+  if (AI.ns === undefined) { AI.ns = null; try { if (window.claude && window.claude.use) window.claude.use('sample').then(function (x) { AI.ns = x; }).catch(function () { }); } catch (e) { } }
+  return AI.off ? null : AI.ns;
+}
+aiReady();
+function aiCatalog() {
+  if (AI.cat) return Promise.resolve(AI.cat);
+  return fetch('data/meta.json').then(function (r) { return r.json(); }).then(function (m) {
+    var o = {}, order = [];
+    m.subs.forEach(function (x, i) { var S = m.subjects[x[1]], c = (m.chap || [])[i] || ''; if (!o[S]) { o[S] = {}; order.push(S); } (o[S][c] = o[S][c] || []).indexOf(x[2]) < 0 && o[S][c].push(x[2]); });
+    AI.cat = order.map(function (S) { return S + ':\n' + Object.keys(o[S]).map(function (c) { return '  ' + c + ': ' + o[S][c].join(' | '); }).join('\n'); }).join('\n');
+    return AI.cat;
+  });
+}
+var AI_RULES = [
+  'You read ONE chat message a student typed to an exam-prep study bot (Bihar police / SSC level). It may be Hindi, English, Hinglish in roman script, or have voice-typing mistakes.',
+  'Do NOT answer it. Rewrite it as ONE canonical command that the bot\'s search engine understands, and return only JSON: {"kind": "study|mcq|pyq|oneliner|question|catalog|locked|small", "cmd": "...", "small": "greet|thanks|ok|who|offtopic|null"}.',
+  'The bank is open only for these subjects, chapters and topics (use these exact names, Devanagari):',
+  '{CAT}',
+  'Locked (not in this trial): भूगोल, भौतिक विज्ञान, रसायन विज्ञान, गणित, अर्थशास्त्र, रीज़निंग, समसामयिकी (करंट अफेयर्स), कंप्यूटर, हिंदी / अंग्रेज़ी भाषा.',
+  'cmd formats:',
+  '- wants to study / read / prepare / notes of a topic: "<topic> की तैयारी"; of a chapter: "<chapter> की तैयारी"; of a whole open subject: "<subject> की तैयारी"; two or more topics: "<topic A> + <topic B> की तैयारी" (join with " + ", because some topic names contain और). If the asked thing is a sub-part of a topic (e.g. Ashoka -> मौर्य साम्राज्य, Akbar -> मुगल साम्राज्य: शासक), use that topic. kind=study.',
+  '- MCQ / quiz / practice questions: "<topic> के MCQ" (no topic named: "MCQ"). Always one exact topic name, never a chapter name; if the student named something that several topics share (e.g. संसद), write that shared word as it appears in the topic names: "संसद के MCQ". kind=mcq. Previous-year questions: "<topic> के PYQ" (or "PYQ"). kind=pyq. One-liners: "<topic> के वन-लाइनर" (or "वन-लाइनर"). kind=oneliner.',
+  '- names an EXAM (दरोगा, सिपाही, SSC GD, CGL, CHSL, MTS, NTPC, Group D, CPO, UPSC, UPPSC, BPSC, BSSC, RPF, UP SI, UP पुलिस) and wants that exam\'s questions on a topic or thing ("daroga me buddh se kya pucha gaya", "CGL ke polity questions", "सिपाही में मौर्य के प्रश्न"): "<exam> में <topic or thing> के प्रश्न", keeping the exam word as the student wrote it in Devanagari or Latin (e.g. "दरोगा में बौद्ध धर्म के प्रश्न", "CGL में मौलिक अधिकार के प्रश्न"). kind=pyq. A factual question that only mentions an exam is still a factual question.',
+  '- wants everything / does not know where to start: "सब कुछ पढ़ना है". kind=catalog.\n- wants notes / to study but names no subject or topic ("ek taraf se notes deejiye", "notes do", "shuru se padhao"): "नोट्स". kind=study.',
+  '- only a locked subject: "<locked subject> के नोट्स". kind=locked; write the locked subject\'s name exactly as listed. A locked and an open subject together: "<locked subject> और <open subject> पढ़ना है". kind=locked.',
+  '- a factual question: rewrite as one clear, complete Hindi question in the words a Hindi textbook would use, e.g. "मौलिक अधिकार संविधान के किस भाग में हैं", "इंडिका की रचना किसने की", "प्लासी का युद्ध कब हुआ" (युद्ध, not लड़ाई; रक्त, not खून; हृदय, not दिल; सर्वदाता, not सार्वभौमिक रक्तदाता). Use the short Hindi term competitive-exam books use; never add English words or brackets. Keep every name, number, year and article number exactly; do not add facts. Write it even if it belongs to a locked subject. kind=question.',
+  '- greeting, thanks, ok / yes / no / not needed, who are you, or chit-chat not about studies: kind=small with small=greet|thanks|ok|who|offtopic and cmd = the message as typed.',
+  '- "X nahi, Y padhna hai" (not X, Y): use only Y.',
+  '- unsure: kind=question, cmd = faithful Hindi translation of the message.',
+  '- Follow-ups: use the conversation below to resolve words like iske / iska / uska / is topic / aur batao / aur / next / dusra / same / pichhla, or a bare question that continues the open topic (e.g. after मौर्य साम्राज्य, "iske MCQ do" -> "मौर्य साम्राज्य के MCQ", "sansthapak kaun tha" -> "मौर्य साम्राज्य के संस्थापक कौन थे"). When the bot\'s last answer named a person or thing, write that name instead of a pronoun or role (answer "मौर्य साम्राज्य के संस्थापक चंद्रगुप्त मौर्य थे", then "uske guru kaun the" -> "चंद्रगुप्त मौर्य के गुरु कौन थे"). If the new message stands on its own, ignore the conversation.',
+  'Conversation so far (oldest first):',
+  '{HIST}',
+  'Topic open on the screen now: {CTX}',
+  'New message: {MSG}'
+].join('\n');
+function thinking() {
+  var t = el('div', 'row bot typing'), b = el('div', 'bub'), d = el('div', 'dots');
+  d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i')); b.appendChild(d); t.appendChild(b);
+  chatEl.appendChild(t); scrollEnd(); return t;
+}
+function aiRewrite(text) {
+  var smp = aiReady(); if (!smp || text.length > 300) return Promise.resolve(null);
+  return aiCatalog().then(function (cat) {
+    var hist = AI.hist.slice(-6).map(function (h) { return '- student: ' + h.u + (h.c ? '  -> understood: ' + h.c : '') + (h.a ? '  -> bot answered: ' + h.a : ''); }).join('\n') || '(none)';
+    var job = smp.json(AI_RULES.replace('{CAT}', cat).replace('{HIST}', hist).replace('{CTX}', AI.ctx || '(none)').replace('{MSG}', text), { modelTier: 'default' });
+    var late = new Promise(function (res) { setTimeout(function () { res(null); }, 9000); });
+    return Promise.race([job, late]);
+  }).then(function (v) {
+    if (!v || typeof v !== 'object') return null;
+    var cmd = typeof v.cmd === 'string' ? v.cmd.replace(/[<>{}]/g, '').trim().slice(0, 200) : '';
+    if (!cmd && v.kind !== 'small') return null;
+    AI.hist.push({ u: text.slice(0, 160), c: v.kind === 'small' ? '' : cmd }); if (AI.hist.length > 12) AI.hist.shift();
+    return { kind: String(v.kind || ''), cmd: cmd, small: v.small && v.small !== 'null' ? String(v.small) : null };
+  }).catch(function (e) { if (e && (e.code === 'not_granted')) AI.off = true; return null; });
+}
 function handleText(text) {
   text = text.trim(); if (!text) return;
   if (!ST.lang) {
@@ -667,8 +807,35 @@ function handleText(text) {
   if (s && s.f === 'name') { var nm = text.replace(/[<>{}\[\]]/g, '').slice(0, 30).trim(); me(nm); return onbAnswer('name', nm, true); }
   me(text);
   if (!READY) say({ k: 'text', d: { text: T('बैंक खुल रहा है, एक पल…', 'Opening the bank, one moment…') } }, true);
+  var dots = aiReady() ? thinking() : null;
+  aiRewrite(text).then(function (res) {
+    if (dots) dots.remove();
+    if (!res) return routeText(text, null);
+    if (res.kind === 'small' && SMALL[res.small]) return say({ k: 'text', d: { text: SMALL[res.small]() } });
+    if (res.cmd && res.cmd !== text) say({ k: 'text', d: { text: '🧭 ' + T('समझा: ', 'Understood: ') + res.cmd } }, true);
+    return routeText(res.cmd || text, res.cmd && res.cmd !== text ? text : null);
+  });
+}
+function routeText(text, orig) {
+  call('examTopic', text, examCode()).then(function (E) {
+    if (!E && orig) return call('examTopic', orig, examCode());
+    return E;
+  }).then(function (E) {
+    if (E && E.kind === 'examTopic') return showExamTopic(E);
+    if (E && E.kind === 'locked') return notLiveMsg(E.subj);
+    if (E && E.kind === 'choose') return say({ k: 'chips', d: { text: T('🚆 रेलवे की कौन-सी परीक्षा?', '🚆 Which railway exam?'), items: E.options.map(function (o) { return { label: o[0], act: 'retype', arg: E.text.replace(/(railway|रेलवे|rrb|आरआरबी)/i, o[1]), cls: 'gold' }; }).concat([MENU_CHIP()]) } });
+    if (E && E.kind === 'examPrep') {
+      if (!E.topics.length) return say({ k: 'chips', d: { text: T('🗂️ ' + E.exam + ' का टॉपिक-वार रुझान-विश्लेषण इस ट्रायल में नहीं है। किसी टॉपिक के ' + E.exam + ' प्रश्न देखने के लिए लिखिए, जैसे “' + E.exam + ' में गुप्त साम्राज्य के प्रश्न”।', '🗂️ Topic-wise trend analysis for ' + E.exam + ' is not in this trial. Type a topic, e.g. “' + E.exam + ' Gupta empire questions”.'), items: [{ label: T('📖 विषय और टॉपिक', '📖 Subjects & topics'), act: 'fCatalog', cls: 'gold' }, MENU_CHIP()] } });
+      return say({ k: 'chips', d: { crumb: '🗂️ ' + E.exam, text: T('🗂️ ' + E.exam + ' की तैयारी: पिछले पेपरों के विश्लेषण से सबसे ज़्यादा पूछे जाने वाले टॉपिक (इतिहास, राजव्यवस्था, जीव विज्ञान)। छूकर उस टॉपिक के ' + E.exam + ' प्रश्न देखिए:', '🗂️ ' + E.exam + ' preparation: most-asked topics from past papers. Tap one to see its ' + E.exam + ' questions:'),
+        items: E.topics.map(function (t) { return { label: t.topic + ' · ' + t.q + T(' प्रश्न/पेपर', ' Q/paper'), act: 'examTopicSub', arg: { sub: t.topic, code: E.code, word: E.exam } }; }).concat([MENU_CHIP()]) } });
+    }
+    if (E && E.kind === 'examOnly') return say({ k: 'chips', d: { text: T('🗂️ ' + E.exam + ' के किस टॉपिक के पिछले प्रश्न देखने हैं? टॉपिक लिखिए, जैसे “' + E.exam + ' में बौद्ध धर्म के प्रश्न” या “' + E.exam + ' में मौलिक अधिकार”।', '🗂️ Which topic\'s previous ' + E.exam + ' questions? Type a topic, e.g. “' + E.exam + ' Buddhism questions”.'), items: [MENU_CHIP()] } });
+    return routeText0(text, orig);
+  });
+}
+function routeText0(text, orig) {
   call('parseCommand', text).then(function (c) {
-    if (!c) return askBank(text);
+    if (!c) return askBank(text, orig);
     // no topic -> ask step by step; subject only -> its topic list; clear topic -> deliver directly
     if (!c.rest) return askSubject({ what: c.cmd });
     var so = subjOnly(c.rest);
@@ -685,10 +852,14 @@ function handleText(text) {
     });
   });
 }
-function askBank(text) {
+function askBank(text, orig) {
   return call('intent', text, examCode()).then(function (I) {
     if (I) return showIntent(I);
     return call('ask', text, examCode()).then(function (r) {
+      // the AI's rewrite found nothing: try the student's own words once
+      if (r && r.type === 'notFound' && orig) return call('ask', orig, examCode()).then(function (r2) { return r2 && r2.type === 'answer' ? r2 : r; });
+      return r;
+    }).then(function (r) {
       if (r && r.lang === 'en' && ST.lang === 'hi') r.lang = 'hi'; // reply language = the student's choice, never the script of the query
       if (r.type === 'small') return say({ k: 'text', d: { text: SMALL[r.kind]() } });
       if (r.type === 'notFound') {
@@ -714,6 +885,7 @@ function notLiveMsg(n) {
     items: [{ label: T('📖 विषय और टॉपिक', '📖 Subjects & topics'), act: 'fCatalog', cls: 'gold' }, MENU_CHIP()] } });
 }
 function topicEntry(I) {
+  AI.ctx = I.sn + ' › ' + I.topic;
   var ex = examName() || I.exam, crumb = crumbOf([subjLabel(I.sn), I.chap, I.topic]);
   var line = T('📘 ' + I.topic + ': ' + I.subs.length + ' उप-टॉपिक, ' + fmt(I.nFacts) + ' तथ्य' + (I.q ? ', ' + ex + ' में औसत ' + I.q + ' प्रश्न/पेपर' : ''),
     '📘 ' + I.topic + ': ' + I.subs.length + ' subtopics, ' + fmt(I.nFacts) + ' facts' + (I.q ? ', avg ' + I.q + ' questions per paper in ' + ex : ''));
@@ -728,6 +900,7 @@ function topicEntry(I) {
     { label: ex ? T('🗂️ ' + ex + ' के पुराने प्रश्न', '🗂️ Previous ' + ex + ' questions') : WHAT('pyq'), act: 'deliver', arg: Object.assign({ what: 'pyq' }, base) }, MENU_CHIP()] } });
 }
 function chapEntry(I) {
+  AI.ctx = I.sn + ' › ' + I.chap;
   var ex = examName();
   var items = I.topics.map(function (t) { return { label: t.topic, act: 'fTopicE', arg: { S: I.S, sn: I.sn, topic: t.topic } }; });
   items.push({ label: T('↩ ' + I.sn + ' के सभी अध्याय', '↩ All chapters of ' + subjLabel(I.sn)), act: 'fSubjE', arg: { S: I.S, sn: I.sn }, cls: 'ghost' });
@@ -752,12 +925,12 @@ function catalogFetch() {
   return Promise.all(SUBJ_CODE.map(function (c) { return call('chapsOf', c[0], examCode()).then(function (ch) { return { S: c[0], sn: c[1], chaps: ch }; }); })).then(catalog);
 }
 function showAnswer(r, noCur) {
+  if (r && r.main) { AI.ctx = r.main.subj + ' › ' + r.main.topic + ' › ' + r.main.subtopic; var lh = AI.hist[AI.hist.length - 1]; if (lh && !lh.a) lh.a = String(r.main.text).slice(0, 160); }
   ST.nAns++; saveState();
   var ex = examName(), sub = r.main.sub, en = r.lang === 'en';
   say({ k: 'answer', d: { res: r, ex: ex, bm: BMS.some(function (b) { return b.key === r.main.key; }), howOpen: false } });
   var items = [
-    { label: ex ? T(ex + ' में पूछे गए प्रश्न दिखाऊँ?', 'Show questions asked in ' + ex + '?') : T('पूछे गए प्रश्न दिखाऊँ?', 'Show asked questions?'), act: 'examPyq', arg: sub },
-    { label: T('मिलते-जुलते PYQ', 'Similar PYQs'), act: 'simPyq', arg: sub },
+    { label: T('🗂️ ' + (ex || 'बिहार दरोगा') + ' में इस उप-टॉपिक के सारे प्रश्न', '🗂️ All ' + (ex || 'Bihar Daroga') + ' questions of this subtopic'), act: 'examTopicSub', arg: { sub: r.main.subtopic, code: examCode() } },
     { label: T('MCQ अभ्यास कराऊँ?', 'Practise MCQs?'), act: 'mcq', arg: { sub: sub }, cls: 'gold' },
     { label: T('इस टॉपिक के वन-लाइनर', 'One-liners of this topic'), act: 'one', arg: sub }];
   say({ k: 'chips', d: { items: items } });
