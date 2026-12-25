@@ -7,6 +7,7 @@ import '../core/voice_guide.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/legal_notice.dart';
 import '../widgets/coach_marks.dart';
 
 import '../widgets/app_drawer.dart';
@@ -151,7 +152,10 @@ class HomeShellState extends State<HomeShell> {
     final st = AppScope.read(context);
     final n = st.streak;
     final hit = streakMilestones.where((m) => m <= n && m > st.streakCelebrated).fold<int>(0, (a, b) => b > a ? b : a);
-    if (hit == 0) return;
+    if (hit == 0) {
+      maybeShowLegalNotice(context).ignore(); // जश्न हो तो सूचना अगली बार
+      return;
+    }
     st.markStreakCelebrated(hit);
     showStreakCelebration(context, hit);
   }

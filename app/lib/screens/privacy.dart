@@ -22,6 +22,7 @@ class PrivacyScreen extends StatelessWidget {
     (Icons.notifications_rounded, G.blue),
     (Icons.videocam_rounded, G.red),
     (Icons.blur_on_rounded, G.cyan),
+    (Icons.account_circle_rounded, G.blue),
     (Icons.share_rounded, G.amber),
     (Icons.delete_forever_rounded, G.red),
   ];

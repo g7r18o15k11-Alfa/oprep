@@ -146,8 +146,6 @@ class Premium {
     if (r.expired && exp == r.exp) return (ok: false, expired: true);
     // चालू PRO इससे आगे तक का है (रिले वही पुराना कोड दोबारा लौटाए): तारीख़ कभी पीछे न जाए
     if (_exp.compareTo(exp) >= 0) return (ok: true, expired: false);
-    // पुराने भुगतान का कोड दोबारा आए (अटके भुगतान की जाँच) तो आगे बढ़ा हुआ PRO पीछे न जाए
-    if (_exp.isNotEmpty && active(now) && exp.compareTo(_exp) < 0) return (ok: true, expired: false);
     _exp = exp;
     await _prefs?.setString(_kExp, _exp);
     return (ok: true, expired: false);

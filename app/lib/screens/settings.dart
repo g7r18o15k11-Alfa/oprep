@@ -7,6 +7,7 @@ import '../core/flavor.dart';
 import 'cloud_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
+import '../widgets/old_code_row.dart';
 import '../widgets/page_kit.dart';
 import 'about.dart';
 import 'onboarding.dart';
@@ -131,6 +132,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen()))),
         const SizedBox(height: 10),
         Center(child: Text('OPrep $appVersionLabel · ${Flavor.packageId}', key: const ValueKey('settings_version'), style: tiny)),
+        const OldCodeRow(),
       ]),
     );
   }

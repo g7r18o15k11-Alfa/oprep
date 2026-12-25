@@ -19,6 +19,7 @@ import 'screens/login_gate.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
+import 'widgets/no_copy.dart';
 import 'widgets/common.dart';
 import 'widgets/coach_marks.dart';
 import 'widgets/premium_gate.dart' show proPageGuard;
@@ -262,7 +263,7 @@ class OPrepApp extends StatelessWidget {
         child: AttentionHost(
           navigatorKey: navigatorKey,
           gate: () => st.onboarded,
-          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: ScrollQuiet.listen(child ?? const SizedBox())))),
+          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: NoCopyHint(child: ScrollQuiet.listen(child ?? const SizedBox()))))),
         ),
       ),
       home: st.onboarded ? const HomeShell() : const OnboardingFlow(),
