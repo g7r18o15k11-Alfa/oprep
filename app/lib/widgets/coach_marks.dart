@@ -72,6 +72,9 @@ Future<void> restartTour(BuildContext context) async {
 
 OverlayEntry? _current;
 
+/// अभी मार्गदर्शन दिख रहा है? (तब दूसरे popup नहीं)
+bool get tourShowing => _current != null;
+
 /// पहली बार हो तो दिखाएँ। [root] = जहाँ लक्ष्य ढूँढना है (टैब का subtree); null = पूरी स्क्रीन।
 void maybeShowTour(BuildContext context, String id, {BuildContext? root}) {
   final st = AppScope.read(context);

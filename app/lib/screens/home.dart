@@ -7,7 +7,6 @@ import '../core/l10n.dart' show S;
 import '../engine/qfilter.dart';
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
-import '../widgets/gfx/fx.dart' show ShimmerSweep;
 import '../widgets/gfx/game.dart';
 import 'about.dart';
 import 'record_flow.dart' show startAppRecording;

@@ -31,7 +31,9 @@ import 'screens/record_flow.dart' show RecordSession;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
 import 'screens/invite_popups.dart' show FriendInviteBridge;
+import 'core/study_nudge.dart';
 import 'widgets/attention_popup.dart' show AttentionHost;
+import 'widgets/study_nudge_popup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -133,8 +135,21 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       final l = await device.invokeMethod<Map<Object?, Object?>>('takeLaunch');
       if (l != null) _launch(l.cast<String, Object?>());
     } catch (_) {/* पुराना Android / टेस्ट */}
+    unawaited(StudyNudge(st).sync());
+    _nudgeTimer = Timer.periodic(const Duration(seconds: 15), (_) => _nudge(st));
     // alfaacademy.in feeds — पीछे से, 6 घंटे में एक बार; असफल हो तो कुछ नहीं बदलता
     unawaited(st.feeds.refresh());
+  }
+
+  Timer? _nudgeTimer;
+
+  /// "सूचनाएँ चालू करें" / "ऐप बंद न हो" की याद: मुख्य पन्ने पर हों, कोई मार्गदर्शन/दूसरी स्क्रीन/रिकॉर्डिंग न हो; एक बार खुलने में एक ही
+  Future<void> _nudge(AppState st) async {
+    final shell = HomeShellState.current;
+    if (!mounted || shell == null || !shell.mounted || shell.menuOpen || tourShowing || RecordingController.instance.busy) return;
+    if (!(ModalRoute.of(shell.context)?.isCurrent ?? false)) return;
+    _nudgeTimer?.cancel();
+    await showStudyNudge(StudyNudge(st));
   }
 
   /// सूचना का इशारा: {live: matchId, accept: bool} या {open: 'loot'}
@@ -159,6 +174,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) _st?.store.flush();
     if (state == AppLifecycleState.paused) {
       unawaited(_st?.cloud.onPause());
+      if (_st case final st?) unawaited(StudyNudge(st).sync());
       // v0.3.3: ऐप पीछे गया → रिकॉर्डिंग रुके (दूसरे ऐप/सूचनाएँ वीडियो में न आएँ)
       RecordingController.instance.onAppPaused();
       // v0.3.4: खेल-संगीत भी रुके
@@ -175,6 +191,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _nudgeTimer?.cancel();
     super.dispose();
   }
 

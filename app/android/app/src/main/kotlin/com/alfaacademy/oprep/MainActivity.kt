@@ -15,6 +15,8 @@ import android.media.MediaMetadataRetriever
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.WindowManager
 import java.io.ByteArrayOutputStream
 import android.telephony.TelephonyManager
@@ -143,6 +145,22 @@ class MainActivity : FlutterActivity() {
         return if (Regex("^[A-Z0-9]{4,8}$").matches(code)) code else null
     }
 
+    private fun openPhoneSettings(page: String?): Boolean {
+        val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        val first = if (page == "notif" && Build.VERSION.SDK_INT >= 26) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else info
+        for (i in listOf(first, info)) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return true
+            } catch (_: Exception) {
+                // इस फ़ोन में वह पन्ना नहीं → अगला
+            }
+        }
+        return false
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -207,6 +225,24 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("live"), call.argument<String>("accept"), call.argument<Int>("timeout"),
                         call.argument<String>("open"),
                         OPEN_ARGS.mapNotNull { k -> call.argument<String>(k)?.let { k to it } }.toMap()))
+                    // रोज़ की पढ़ाई की याद (StudyReminder.kt): on=false → बंद
+                    "studyReminder" -> {
+                        if (call.argument<Boolean>("on") == true) {
+                            StudyReminder.set(this, call.argument<Int>("h") ?: 19, call.argument<Int>("m") ?: 0,
+                                call.argument<String>("title") ?: "OPrep", call.argument<String>("body") ?: "",
+                                call.argument<Boolean>("skipToday") ?: false)
+                        } else {
+                            StudyReminder.cancel(this)
+                        }
+                        result.success(true)
+                    }
+                    // बैटरी-छूट पहले से है? (केवल पढ़ना — सीधे छूट माँगने वाली अनुमति Play नीति के कारण नहीं)
+                    "batteryFree" -> {
+                        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                        result.success(pm?.isIgnoringBatteryOptimizations(packageName) ?: true)
+                    }
+                    // फ़ोन की सेटिंग: "notif" = इस ऐप की सूचनाएँ, नहीं तो "ऐप की जानकारी" (वहीं "बैटरी" की पंक्ति)
+                    "openSettings" -> result.success(openPhoneSettings(call.argument<String>("page")))
                     "takeLaunch" -> { result.success(pendingLaunch); pendingLaunch = null }
                     else -> result.notImplemented()
                 }

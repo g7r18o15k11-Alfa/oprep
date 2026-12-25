@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Android 13+: दौड़ चलने की सूचना (foreground service notification); पहली बार फ़िज़िकल खोलने पर पूछा जाता है -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- रोज़ की पढ़ाई की याद: फ़ोन दोबारा चालू होने पर अलार्म फिर लगाना (StudyReminder.kt)। अपने-आप मिलने वाली अनुमति। -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- v0.2.1: alfaacademy.in से करंट अफ़ेयर्स और नौकरी सूचना (6 घंटे में अधिकतम एक बार; बिना इंटरनेट भी ऐप पूरा चलता है) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Google sign-in / Firebase की libraries ये दोनों जोड़ देती हैं; OPrep में fingerprint/biometric लॉगिन नहीं है — इसलिए हटाए।
@@ -101,6 +103,15 @@
             android:permission="com.google.android.c2dm.permission.SEND">
             <intent-filter>
                 <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- रोज़ की पढ़ाई की याद (StudyReminder.kt) -->
+        <receiver
+            android:name=".StudyReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
         <!-- v0.3.3 FCM: token सिर्फ़ login के बाद (PushService.register) — अपने-आप नहीं; Analytics बंद -->

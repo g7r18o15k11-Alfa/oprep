@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/study_nudge.dart';
 import '../core/version.dart';
 
 import '../core/flavor.dart';
@@ -113,6 +114,8 @@ class SettingsScreen extends StatelessWidget {
           startAppRecording(navigatorKey.currentContext ?? context);
         }),
         // (2026-11 रिलीज़) सूचनाएँ: हर प्रकार का switch + (Android 13+) अनुमति
+        KitHead(s.t('rem_head')),
+        const ReminderSettings(),
         KitHead(s.t('nt_section')),
         const NotifySettings(),
         // (2026-11 रिलीज़) पहली बार वाला मार्गदर्शन
@@ -128,6 +131,83 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen()))),
         const SizedBox(height: 10),
         Center(child: Text('OPrep $appVersionLabel · ${Flavor.packageId}', key: const ValueKey('settings_version'), style: tiny)),
+      ]),
+    );
+  }
+}
+
+/// रोज़ की पढ़ाई की याद (चालू/बंद, समय) + "ऐप को बंद होने से रोकें"
+class ReminderSettings extends StatefulWidget {
+  const ReminderSettings({super.key});
+  @override
+  State<ReminderSettings> createState() => _ReminderSettingsState();
+}
+
+class _ReminderSettingsState extends State<ReminderSettings> with WidgetsBindingObserver {
+  bool? free;
+  void _load() => StudyNudge.port.batteryFree().then((v) {
+        if (mounted) setState(() => free = v);
+      });
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  // फ़ोन की सेटिंग से लौटे → ताज़ी हालत
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final n = StudyNudge(st);
+    return KitPanel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SwitchRow(
+          key: const ValueKey('set_rem'),
+          icon: Icons.alarm_rounded,
+          color: G.gold2,
+          title: s.t('rem_row'),
+          sub: s.f('rem_row_s', {'t': n.timeText}),
+          value: n.reminderOn,
+          onChanged: (v) {
+            n.setReminder(on: v);
+            setState(() {});
+          },
+        ),
+        if (n.reminderOn)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: TonalBtn(s.f('rem_time', {'t': n.timeText}), key: const ValueKey('set_rem_time'), color: G.gold2, icon: Icons.schedule_rounded, onPressed: () async {
+              final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: n.hour, minute: n.minute));
+              if (t == null) return;
+              await n.setReminder(h: t.hour, m: t.minute);
+              if (mounted) setState(() {});
+            }),
+          ),
+        if (free != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: free!
+                ? Text(s.t('nud_bt_ok'), key: const ValueKey('set_bt_ok'), style: ts(13, c: G.green, h: 1.35))
+                : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    TonalBtn(s.t('nud_bt_row'), key: const ValueKey('set_bt'), color: C.ol, icon: Icons.battery_saver_rounded, onPressed: () => StudyNudge.port.openSettings('app')),
+                    const SizedBox(height: 2),
+                    Text(s.t('nud_bt_row_s'), textAlign: TextAlign.center, style: ts(12, c: C.muted, h: 1.3)),
+                  ]),
+          ),
       ]),
     );
   }
@@ -175,7 +255,7 @@ class _NotifySettingsState extends State<NotifySettings> {
                         final p = await NotifyService.port.permission();
                         if (mounted) setState(() => perm = p);
                       }
-                    : null),
+                    : () => StudyNudge.port.openSettings('notif')),
           ),
         for (final t in notifyTypes)
           SwitchRow(
