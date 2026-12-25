@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
+import '../core/ai_teacher_api.dart' show AitApi, AitQuota;
 import '../core/flavor.dart';
 import '../core/l10n.dart' show S;
 import '../core/payment.dart';
@@ -17,11 +18,13 @@ import '../core/pro_access.dart';
 import '../core/razorpay_checkout.dart';
 import '../core/trial.dart';
 import '../engine/study_pick.dart';
+import '../screens/ai_teacher_recharge.dart' show AitRechargeScreen, aitPacks;
 import '../screens/home.dart' show whatsappUrl;
 import '../screens/notes.dart' show NotesScreen;
 import '../screens/oneliners.dart' show OneLinersScreen;
 import 'common.dart';
 import 'gfx/game.dart';
+import 'player/page_title.dart';
 
 export '../core/pro_access.dart' show ProAccess;
 
@@ -156,6 +159,16 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
   ProPlan get _p => kProPlans.firstWhere((p) => p.id == _plan);
 
+  /// UPI + कोड (बैकअप) खुला? Razorpay चलता हो तो बंद पट्टी; रिले चुप हो या भुगतान अटके तो अपने-आप खुला
+  bool _upiOpen = false;
+
+  /// योजना [p] अभी लेने पर कब तक (फ़्री महीने में: महीना ख़त्म होने के बाद से)
+  String _until(ProPlan p) {
+    if (p.lifetime) return kLifetimeExp;
+    final tr = Trial.instance;
+    return yymmdd(addMonths(ProAccess.inTrial ? tr.lastDay : tr.today, p.months));
+  }
+
   RazorpayPay? _pay;
   bool _rzpBusy = false;
   RzpResult? _rzpRes;
@@ -170,7 +183,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _rzp.probe();
-      if (mounted) setState(() {});
+      if (mounted) setState(() => _upiOpen = _upiOpen || _rzp.testMode == null);
     });
   }
 
@@ -182,11 +195,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
       _rzpBusy = true;
       _rzpRes = null;
     });
-    final r = await _rzp.buy(_p, description: 'OPrep PRO · ${s.t('prl_plan_${_p.id}')}');
+    final r = await _rzp.buy(_p, description: 'OPrep PRO · ${s.t('prl_plan_${_p.id}')}', freeUntil: ProAccess.inTrial ? yymmdd(Trial.instance.lastDay) : null);
     if (!mounted) return;
     setState(() {
       _rzpBusy = false;
       _rzpRes = r;
+      if (r.outcome != RzpOutcome.ok) _upiOpen = true;
     });
   }
 
@@ -209,11 +223,18 @@ class _PremiumScreenState extends State<PremiumScreen> {
     final r = await Premium.instance.unlock(_c.text);
     if (!mounted) return;
     if (r.ok) {
-      toast(context, s.f('prl_ok', {'d': Premium.instance.expText}));
+      toast(context, s.f('prl_ok', {'d': proExpText(Premium.instance.exp, AppScope.read(context).lang)}));
       _done();
     } else {
       setState(() => _err = s.t(r.expired ? 'prl_err_old' : 'prl_err_bad'));
     }
+  }
+
+  Future<void> _recharge() async {
+    final st = AppScope.read(context);
+    final id = Premium.instance.appId;
+    final n = await Navigator.push<int>(context, page(AitRechargeScreen(api: AitApi(prefs: st.store.prefs, appId: id), appId: id)));
+    if (mounted && n != null && n > 0) toast(context, st.s.f('ait_added', {'n': n}));
   }
 
   void _copy(String v) {
@@ -247,10 +268,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ]),
         );
 
-    // प्रो का वादा "पूरा अनुभव" (भाग 10 घ): खेल → AI टीचर → ऑडियो/वीडियो → पेपर → नोट्स सबसे अंत में
+    // AI टीचर यहाँ नहीं: PRO में उसका एक भी डाउट ज़्यादा नहीं मिलता, उसका रिचार्ज अलग है (नीचे)
     final perks = [
       (Icons.sports_esports_rounded, G.violet, 'prl_perk_games'),
-      (Icons.psychology_rounded, G.cyan, 'prl_perk_ai'),
       (Icons.headphones_rounded, const Color(0xFFFF5FA2), 'prl_perk_media'),
       (Icons.description_rounded, G.orange, 'prl_perk_papers'),
       (Icons.menu_book_rounded, G.blue, 'prl_perk_topics'),
@@ -282,7 +302,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
               const SizedBox(height: 10),
               Text(s.t('rzp_ok_h'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
               const SizedBox(height: 4),
-              Text(s.f('prl_ok', {'d': proExpText(res.exp, st.lang)}), textAlign: TextAlign.center, style: head),
+              Text(s.f('prl_ok', {'d': proExpText(Premium.instance.exp.compareTo(res.exp) > 0 ? Premium.instance.exp : res.exp, st.lang)}), textAlign: TextAlign.center, style: head),
             ]),
           ),
           const SizedBox(height: 10),
@@ -293,138 +313,230 @@ class _PremiumScreenState extends State<PremiumScreen> {
       );
     }
 
+    final paid = ProAccess.enforced && ProAccess.paid;
+    final buying = canBuy && !paid;
+    final codeField = [
+      TextField(
+        key: const ValueKey('premium_code'),
+        controller: _c,
+        textCapitalization: TextCapitalization.characters,
+        style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.text),
+        decoration: InputDecoration(hintText: s.t('prl_code_hint'), hintStyle: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk', 'OPrepSymbols'], fontSize: 15, color: G.muted), errorText: _err, errorMaxLines: 2),
+        onSubmitted: (_) => _go(),
+      ),
+      const SizedBox(height: 6),
+      GameBtn(key: const ValueKey('premium_unlock'), label: s.t('prl_unlock'), icon: Icons.lock_open_rounded, height: 44, onTap: _go),
+    ];
+
     return Scaffold(
       key: const ValueKey('pro_lock_screen'),
       backgroundColor: G.bg,
-      appBar: GoldTitleBar(title: s.t('prl_title')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
-        children: [
-          // ऊपर: चमकता ताला + किस पर ताला (स्क्रीन का एक ही लूप)
-          GameCard(
-            key: const ValueKey('prl_hero'),
-            pad: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+      body: SafeArea(
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 4, 10, 4),
             child: Row(children: [
-              ShimmerSweep(
-                period: const Duration(milliseconds: 2600),
-                strength: .5,
-                shape: const ChamferShape(cut: 10),
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: ShapeDecoration(
-                    shape: const ChamferShape(cut: 10, side: BorderSide(color: Color(0xFFFFE9A6), width: 1.2)),
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
-                    shadows: [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 14)],
-                  ),
-                  child: Icon(trial ? Icons.lock_open_rounded : Icons.lock_rounded, size: 30, color: G.onGold),
-                ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(Icons.arrow_back_rounded, color: G.gold1),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(what == null ? (trial ? s.f('tri_hero', {'d': trialDate(s)}) : s.t('prl_hero_any')) : s.f('prl_hero_t', {'t': what}),
-                      key: const ValueKey('prl_what'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Mukta', fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
-                  const SizedBox(height: 3),
-                  Text(trial ? s.t('tri_hero_s') : s.f('prl_hero_s', {'n': kFreeTopicsPerSubject}), maxLines: 2, overflow: TextOverflow.ellipsis, style: body),
-                  if (ProAccess.strict) ...[
-                    const SizedBox(height: 3),
-                    Text(s.t('tri_safe'), key: const ValueKey('tri_safe'), style: body.copyWith(color: G.green)),
-                  ],
-                ]),
-              ),
+              Expanded(child: PageTitle(s.t(canBuy ? 'pr_title' : 'prl_title'))),
             ]),
           ),
-          const SizedBox(height: 12),
-          Text(s.t('prl_perks_h'), style: head),
-          const SizedBox(height: 6),
-          for (final (ic, c, k) in perks)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: GameStrip(key: ValueKey(k), color: c, height: 38, lead: Icon(ic, size: 19, color: Color.lerp(c, Colors.white, .35)), title: s.t(k)),
-            ),
-          // Play: दाम/योजना भी नहीं (ऐप के बाहर भुगतान की ओर इशारा न लगे) — केवल जानकारी
-          if (canBuy) ...[
-          const SizedBox(height: 8),
-          Text(s.t('prl_plans_h'), style: head),
-          const SizedBox(height: 6),
-          // 4 योजना, 2×2 — चुनी = सुनहरी किनार
-          for (var r = 0; r < 2; r++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(children: [
-                for (var i = 0; i < 2; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(child: _PlanCard(plan: kProPlans[r * 2 + i], selected: kProPlans[r * 2 + i].id == _plan, onTap: () => setState(() => _plan = kProPlans[r * 2 + i].id))),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(12, 2, 12, 20),
+              children: [
+                // ऊपर: चमकता ताला + किस पर ताला (स्क्रीन का एक ही लूप)
+                GameCard(
+                  key: const ValueKey('prl_hero'),
+                  border: trial || paid ? G.green : G.gold2,
+                  pad: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                  child: Row(children: [
+                    ShimmerSweep(
+                      period: const Duration(milliseconds: 2600),
+                      strength: .5,
+                      shape: const ChamferShape(cut: 10),
+                      child: Container(
+                        width: 46,
+                        height: 46,
+                        decoration: ShapeDecoration(
+                          shape: const ChamferShape(cut: 10, side: BorderSide(color: Color(0xFFFFE9A6), width: 1.2)),
+                          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: G.goldGrad),
+                          shadows: [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 14)],
+                        ),
+                        child: Icon(paid ? Icons.verified_rounded : (trial ? Icons.lock_open_rounded : Icons.lock_rounded), size: 26, color: G.onGold),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text(
+                          paid
+                              ? s.t('pr_on')
+                              : trial
+                              ? s.f('tri_hero', {'d': trialDate(s)})
+                              : (what == null ? s.t('prl_hero_any') : s.f('prl_hero_t', {'t': what})),
+                          key: const ValueKey('prl_what'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: 'Mukta', fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          paid
+                              ? s.f('pr_on_s', {'d': proExpText(Premium.instance.exp, st.lang)})
+                              : trial
+                              ? s.f(canBuy ? 'pr_free_safe' : 'tri_until', {'d': trialDate(s)})
+                              : s.f('prl_hero_s', {'n': kFreeTopicsPerSubject}),
+                          key: const ValueKey('prl_what_s'),
+                          style: body,
+                        ),
+                        if (ProAccess.strict) ...[
+                          const SizedBox(height: 2),
+                          Text(s.t('tri_safe'), key: const ValueKey('tri_safe'), style: body.copyWith(color: G.green)),
+                        ],
+                      ]),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                Text(s.t(trial ? 'pr_perks_after' : 'prl_perks_h'), style: head),
+                const SizedBox(height: 4),
+                Wrap(spacing: 12, runSpacing: 3, children: [
+                  for (final (ic, c, k) in perks)
+                    Row(key: ValueKey(k), mainAxisSize: MainAxisSize.min, children: [
+                      Icon(ic, size: 17, color: Color.lerp(c, Colors.white, .35)),
+                      const SizedBox(width: 5),
+                      Flexible(child: Text(s.t(k), style: body.copyWith(color: G.text))),
+                    ]),
+                ]),
+                const SizedBox(height: 8),
+                // Play: दाम/योजना भी नहीं (ऐप के बाहर भुगतान की ओर इशारा न लगे) — केवल जानकारी
+                if (buying) ...[
+                  // 4 योजना, 2×2 — चुनी = सुनहरी किनार
+                  for (var r = 0; r < 2; r++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(children: [
+                        for (var i = 0; i < 2; i++) ...[
+                          if (i > 0) const SizedBox(width: 4),
+                          Expanded(
+                            child: _PlanCard(
+                              plan: kProPlans[r * 2 + i],
+                              until: _until(kProPlans[r * 2 + i]),
+                              selected: kProPlans[r * 2 + i].id == _plan,
+                              onTap: () => setState(() => _plan = kProPlans[r * 2 + i].id),
+                            ),
+                          ),
+                        ],
+                      ]),
+                    ),
+                  const SizedBox(height: 4),
+                  if (rzpOn) ...[
+                    _rzpSection(s, appId),
+                    const SizedBox(height: 6),
+                    GameStrip(
+                      key: const ValueKey('rzp_or'),
+                      color: const Color(0xFF34406E),
+                      height: 44,
+                      lead: const Icon(Icons.currency_rupee_rounded, size: 18, color: G.gold1),
+                      title: s.t('rzp_or'),
+                      trailing: Icon(_upiOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: G.gold1),
+                      onTap: () => setState(() => _upiOpen = !_upiOpen),
+                    ),
+                  ],
+                  if (_upiOpen || !rzpOn) ...[
+                    StepHead(step: '1', title: s.f('prl_step1', {'r': _p.rupees})),
+                    GameBtn(
+                      key: const ValueKey('prl_upi'),
+                      label: s.f('prl_upi_btn', {'r': _p.rupees}),
+                      icon: Icons.currency_rupee_rounded,
+                      loop: false,
+                      height: 44,
+                      onTap: () {
+                        final u = upi.startUri(_p, appId);
+                        if (u != null) openLink(context, u.toString());
+                      },
+                    ),
+                    const SizedBox(height: 4),
+                    copyRow('prl_upi_id', 'UPI', kProUpiId),
+                    StepHead(step: '2', title: s.t('prl_step2')),
+                    copyRow('prl_appid', s.t('prl_appid'), appId),
+                    const SizedBox(height: 4),
+                    GameBtn(
+                      key: const ValueKey('prl_wa'),
+                      label: s.t('prl_wa_btn'),
+                      icon: Icons.chat_rounded,
+                      kind: GameBtnKind.accent,
+                      color: const Color(0xFF1FA855),
+                      height: 44,
+                      onTap: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.f('prl_wa_text', {'id': appId, 'r': _p.rupees, 'p': s.t('prl_plan_${_p.id}')}))}'),
+                    ),
+                    StepHead(step: '3', title: s.t('prl_step3')),
+                    ...codeField,
+                  ],
                 ],
-              ]),
+                if (canBuy) ...[
+                  const SizedBox(height: 8),
+                  _aiCard(s),
+                  if (paid) ...[const SizedBox(height: 10), Text(s.t('pr_renew'), style: head), const SizedBox(height: 4), ...codeField],
+                ] else
+                  // Play (या कोई और build): केवल जानकारी — कोई ख़रीद-बटन नहीं
+                  GameCard(
+                    key: const ValueKey('prl_play_info'),
+                    border: G.line,
+                    child: Text(s.t(Flavor.isDirect ? 'prl_direct_off' : 'prl_play_info'), style: body.copyWith(color: G.text)),
+                  ),
+              ],
             ),
-          ],
-          const SizedBox(height: 8),
-          if (rzpOn) ...[
-            _rzpSection(s, appId),
-            const SizedBox(height: 10),
-            Row(children: [
-              const Expanded(child: Divider(color: G.line)),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(s.t('rzp_or'), key: const ValueKey('rzp_or'), style: body)),
-              const Expanded(child: Divider(color: G.line)),
-            ]),
-          ],
-          if (canBuy) ...[
-            StepHead(step: '1', title: s.f('prl_step1', {'r': _p.rupees})),
-            GameBtn(
-              key: const ValueKey('prl_upi'),
-              label: s.f('prl_upi_btn', {'r': _p.rupees}),
-              icon: Icons.currency_rupee_rounded,
-              loop: false,
-              height: 44,
-              onTap: () {
-                final u = upi.startUri(_p, appId);
-                if (u != null) openLink(context, u.toString());
-              },
-            ),
-            const SizedBox(height: 4),
-            copyRow('prl_upi_id', 'UPI', kProUpiId),
-            StepHead(step: '2', title: s.t('prl_step2')),
-            copyRow('prl_appid', s.t('prl_appid'), appId),
-            const SizedBox(height: 4),
-            GameBtn(
-              key: const ValueKey('prl_wa'),
-              label: s.t('prl_wa_btn'),
-              icon: Icons.chat_rounded,
-              kind: GameBtnKind.accent,
-              color: const Color(0xFF1FA855),
-              height: 44,
-              onTap: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.f('prl_wa_text', {'id': appId, 'r': _p.rupees, 'p': s.t('prl_plan_${_p.id}')}))}'),
-            ),
-            StepHead(step: '3', title: s.t('prl_step3')),
-            TextField(
-              key: const ValueKey('premium_code'),
-              controller: _c,
-              textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.text),
-              decoration: InputDecoration(hintText: s.t('prl_code_hint'), hintStyle: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk', 'OPrepSymbols'], fontSize: 15, color: G.muted), errorText: _err, errorMaxLines: 2),
-              onSubmitted: (_) => _go(),
-            ),
-            const SizedBox(height: 6),
-            GameBtn(key: const ValueKey('premium_unlock'), label: s.t('prl_unlock'), icon: Icons.lock_open_rounded, height: 44, onTap: _go),
-          ] else
-            // Play (या कोई और build): केवल जानकारी — कोई ख़रीद-बटन नहीं
-            GameCard(
-              key: const ValueKey('prl_play_info'),
-              border: G.line,
-              child: Text(s.t(Flavor.isDirect ? 'prl_direct_off' : 'prl_play_info'), style: body.copyWith(color: G.text)),
-            ),
-        ],
+          ),
+        ]),
       ),
     );
   }
 }
 
 extension on _PremiumScreenState {
+  /// AI टीचर का रिचार्ज: PRO से अलग हिस्सा। रोज़ की मुफ़्त सीमा फ़्री महीने और PRO दोनों में वही (गिनती रिले पर)।
+  Widget _aiCard(S s) => GestureDetector(
+        key: const ValueKey('pr_ai'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _recharge,
+        child: GameCard(
+          border: G.cyan,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const Icon(Icons.psychology_rounded, size: 20, color: G.cyan),
+              const SizedBox(width: 6),
+              Expanded(child: Text(s.t('pr_ai_h'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w800, color: G.cyan, height: 1.25))),
+              const Icon(Icons.chevron_right_rounded, size: 22, color: G.cyan),
+            ]),
+            Text(s.f('pr_ai_s', {'n': AitQuota.freePerDay}), key: const ValueKey('pr_ai_s'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w600, color: G.muted, height: 1.3)),
+            const SizedBox(height: 5),
+            Row(children: [
+              for (final (i, (rs, n)) in aitPacks.indexed) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    decoration: const ShapeDecoration(shape: ChamferShape(cut: 7, side: BorderSide(color: Color(0xFF34406E))), color: Color(0xFF10152B)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text.rich(TextSpan(children: [
+                        TextSpan(text: '₹$rs ', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w700, color: G.gold1)),
+                        TextSpan(text: s.f('ait_rc_pack', {'n': n}), style: const TextStyle(fontFamily: 'Mukta', fontSize: 13, fontWeight: FontWeight.w700, color: G.text)),
+                      ])),
+                    ),
+                  ),
+                ),
+              ],
+            ]),
+          ]),
+        ),
+      );
+
   /// Razorpay पट्टी (तिरछी, 44dp, TEST बैज) + नतीजे का संदेश
   Widget _rzpSection(S s, String appIdShown) {
     const msgStyle = TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w700, color: G.text, height: 1.3);
@@ -490,8 +602,11 @@ extension on _PremiumScreenState {
 }
 
 class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.plan, required this.selected, required this.onTap});
+  const _PlanCard({required this.plan, required this.until, required this.selected, required this.onTap});
   final ProPlan plan;
+
+  /// अभी लेने पर अंतिम तारीख़ (YYMMDD)
+  final String until;
   final bool selected;
   final VoidCallback onTap;
   @override
@@ -507,12 +622,12 @@ class _PlanCard extends StatelessWidget {
         onTap: onTap,
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 150),
-          opacity: selected ? 1 : .72,
+          opacity: selected ? 1 : .9,
           child: GameCard(
             border: selected ? G.gold2 : const Color(0xFF34406E),
-            pad: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+            pad: const EdgeInsets.fromLTRB(6, 3, 6, 3),
             child: SizedBox(
-              height: 52,
+              height: MediaQuery.textScalerOf(context).scale(60),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 // बड़े अक्षर + 320 चौड़ाई पर "Suggested" बाहर न निकले
                 FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -520,11 +635,21 @@ class _PlanCard extends StatelessWidget {
                   if (plan.id == kSuggestedPlan) ...[const SizedBox(width: 6), OpTag(s.t('prl_suggest'), fg: G.gold1, size: 10)],
                 ])),
                 const SizedBox(height: 2),
-                Text(
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
                   pm == null || plan.months == 1 ? s.t('prl_plan_${plan.id}') : '${s.t('prl_plan_${plan.id}')} · ${s.f('prl_per_month', {'r': pm})}',
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, fontWeight: FontWeight.w700, color: G.muted, height: 1.2),
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    plan.lifetime ? s.t('pr_forever') : s.f('pr_until', {'d': proExpText(until)}),
+                    key: ValueKey('pr_until_${plan.id}'),
+                    style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, fontWeight: FontWeight.w700, color: selected ? G.green : G.muted, height: 1.2),
+                  ),
                 ),
               ]),
             ),

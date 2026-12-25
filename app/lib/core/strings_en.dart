@@ -3236,14 +3236,13 @@ const Map<String, String> stringsEn = {
   'nud_bt_ok': 'All set: the phone will not close OPrep to save battery.',
   'nud_bt_row_s': 'Phone Settings → Battery → Unrestricted',
   // 25 दिसं 2026: पहला महीना सब फ़्री (trial.dart)
-  'tri_lg': 'Everything is free for the first {n} days. After that some parts are in PRO',
+  'tri_lg': 'Everything is free for the first {n} days (AI Teacher: 5 doubts a day). After that some parts are in PRO',
   'tri_left': 'Everything free · {n} days left',
   'tri_last': 'Everything free · last day today',
   'tri_until': 'Until {d} · then PRO',
   'tri_over': 'Your free month is over',
   'tri_over_s': 'Your progress is safe',
   'tri_hero': 'Everything is free right now (until {d})',
-  'tri_hero_s': 'If you buy PRO now, its days count from today',
   'tri_again': '{t} · again today',
   'tri_safe': 'Your progress, coins and mistake diary are safe',
   // 25 दिसं: पन्नों की जगह और बटन
@@ -3251,4 +3250,16 @@ const Map<String, String> stringsEn = {
   'lay_add_friend': 'Add friend',
   'lay_half_ait': 'AI Study\nTeacher',
   'lay_half_bot': 'ALFA\nStudy Bot',
+  // क़ीमत वाला पन्ना (pr_), 25 दिसं 2026
+  'pr_title': 'PRO & AI recharge',
+  'pr_free_safe': 'Buy PRO now and you still keep every free day. PRO days start after {d}.',
+  'pr_perks_after': 'All free now, in PRO after your free month:',
+  'pr_until': 'Till {d}',
+  'pr_forever': 'Forever',
+  'pr_on': 'PRO is on',
+  'pr_on_s': 'Valid till: {d}',
+  'pr_renew': 'Got a new PRO code?',
+  'pr_ai_h': 'AI Teacher recharge (not part of PRO)',
+  'pr_ai_s': '{n} doubts free every day, the same in your free month. To ask more, take a 30-day pack:',
+  'pr_dr': 'PRO · plans & prices',
 };

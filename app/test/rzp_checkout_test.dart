@@ -265,6 +265,12 @@ void main() {
         final box = t.getSize(find.byKey(const ValueKey('rzp_pay')));
         expect(box.height, inInclusiveRange(44, 48), reason: '44dp पट्टी (+3D होंठ)');
         await _shot(t, 'pay_$tag');
+        // Razorpay चलता हो तो UPI-बैकअप बंद पट्टी में (25 दिसं: एक स्क्रीन वाला पन्ना); छूने पर खुले
+        expect(find.byKey(const ValueKey('prl_upi')), findsNothing);
+        await t.scrollUntilVisible(find.byKey(const ValueKey('rzp_or')), 150, scrollable: find.byType(Scrollable).first);
+        await settle(t);
+        await t.tap(find.byKey(const ValueKey('rzp_or')));
+        await settle(t);
         await t.scrollUntilVisible(find.byKey(const ValueKey('premium_unlock')), 150, scrollable: find.byType(Scrollable).first);
         for (final k in ['rzp_or', 'prl_upi', 'prl_wa', 'premium_code', 'premium_unlock']) {
           expect(find.byKey(ValueKey(k)), findsOneWidget, reason: 'UPI-बैकअप: $k');

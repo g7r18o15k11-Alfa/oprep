@@ -151,6 +151,10 @@ class Trial extends ChangeNotifier {
     return s.isBefore(epoch) ? epoch : s;
   }
 
+  /// महीने का पहला दिन और आज (भारत के दिन, [lastDay] जैसे ही रूप में)
+  DateTime get startDay => _day(start);
+  DateTime get today => _day(now());
+
   /// आख़िरी मुफ़्त दिन (उस दिन रात 12 बजे तक सब खुला)
   DateTime get lastDay => _day(start).add(const Duration(days: kTrialDays));
 

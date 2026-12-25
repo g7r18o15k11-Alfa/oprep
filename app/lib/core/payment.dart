@@ -261,9 +261,11 @@ class RazorpayPay {
     }
   }
 
-  Future<RzpResult> buy(ProPlan plan, {String description = 'OPrep PRO'}) async {
+  /// [freeUntil] = आख़िरी फ़्री दिन (YYMMDD): रिले प्लान उसके बाद से गिनती है। पुरानी रिले इसे अनदेखा करे तो वही हिसाब
+  /// कोड लगते समय फ़ोन में होता है ([creditFreeDays])।
+  Future<RzpResult> buy(ProPlan plan, {String description = 'OPrep PRO', String? freeUntil}) async {
     if (hasPending) return resumePending();
-    final (st, o) = await _post('/order', {'plan': plan.id, 'app_id': _app});
+    final (st, o) = await _post('/order', {'plan': plan.id, 'app_id': _app, 'free_until': ?(plan.lifetime ? null : freeUntil)});
     if (st == -1 || st == 503) return const RzpResult(RzpOutcome.relayDown);
     if (st == 0) return const RzpResult(RzpOutcome.network);
     final oid = '${o['order_id'] ?? ''}';

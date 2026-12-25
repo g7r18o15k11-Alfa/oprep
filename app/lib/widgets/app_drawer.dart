@@ -41,7 +41,11 @@ import '../core/record_prefs.dart' show alfaLine;
 import '../screens/record_flow.dart' show startAppRecording;
 import '../screens/mind_map.dart' show MindMapScreen;
 import '../screens/study_bot.dart' show StudyBotScreen;
+import '../core/payment.dart' show PaymentProviders, proExpText;
+import '../core/premium.dart' show Premium;
 import '../core/pro_access.dart';
+import '../core/trial.dart';
+import 'premium_gate.dart' show PremiumScreen, trialDate;
 
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeGames, ArcadeStrings;
 
@@ -273,6 +277,25 @@ class AppDrawer extends StatelessWidget {
                     Expanded(child: AiHalfBtn.bot(key: const ValueKey('dr_studybot'), onTap: () => go(const StudyBotScreen()))),
                   ]),
                 ),
+                // 25 दिसं (निदेशक): क़ीमत वाला पन्ना फ़्री महीने में भी खुले। केवल Direct (Play में ऐप के अंदर ख़रीद नहीं)
+                if (ProAccess.enforced && PaymentProviders.canBuyInApp)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 5, 2, 1),
+                    child: GameStrip(
+                      key: const ValueKey('dr_pro'),
+                      color: G.gold2,
+                      height: 44,
+                      lead: const Icon(Icons.workspace_premium_rounded, size: 20, color: G.gold1),
+                      title: s.t('pr_dr'),
+                      sub: ProAccess.paid
+                          ? s.f('pr_on_s', {'d': proExpText(Premium.instance.exp, st.lang)})
+                          : ProAccess.inTrial
+                          ? (Trial.instance.daysLeft == 0 ? s.t('tri_last') : s.f('tri_until', {'d': trialDate(s)}))
+                          : null,
+                      trailing: const StripGo(color: G.gold2),
+                      onTap: () => go(const PremiumScreen()),
+                    ),
+                  ),
                 _Section(id: 'material', icon: Icons.auto_stories_rounded, title: s.t('dr_g_material'), color: G.green, children: material),
                 if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
                 _Section(id: 'jobs', icon: Icons.work_rounded, title: s.t('dr_g_jobs'), color: G.orange, children: jobs),
