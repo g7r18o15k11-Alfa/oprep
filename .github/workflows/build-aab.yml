@@ -73,7 +73,12 @@ jobs:
           if [ "${{ inputs.flavor }}" = "direct" ] && [ -z "$UNLOCK" ]; then echo "OPREP_UNLOCK_SECRET Secret नहीं जुड़ा"; exit 1; fi
           # अनलॉक-चाबी केवल direct build में जाती है; Play वाले build में UPI/कोड का तंत्र बंद है
           [ "${{ inputs.flavor }}" = "direct" ] || UNLOCK=""
-          flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK"
+          # केवल direct: 1 महीना फ़्री और Razorpay का सार्वजनिक key-id (secret नहीं)। EPOCH हर अगले बिल्ड में यही रहे।
+          DEFS=()
+          if [ "${{ inputs.flavor }}" = "direct" ]; then
+            DEFS=(--dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=rzp_live_UGDluCF5NC8WKn)
+          fi
+          flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK" "${DEFS[@]}"
       - name: AAB की जाँच (पैकेज, version)
         working-directory: app
         run: |
