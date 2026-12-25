@@ -80,4 +80,4 @@ f = req('PATCH', f'{API}/{vn}?update_mask=status', {'status': 'FINALIZED'})
 n_old, n_new = len(live), len(list_files(vn))
 print('final:', f['status'], n_new, '(पहले', n_old, ')')
 assert n_new >= n_old + len(base) - 1, 'फ़ाइलें कम — release नहीं किया'
-print('release:', req('POST', f'{API}/sites/{SITE}/releases?versionName={vn}', {'message': f'मास्टर पैक {NEW}: सिपाही ALFA स्टडी नोट्स कड़ियाँ'})['name'])
+print('release:', req('POST', f'{API}/sites/{SITE}/releases?versionName={vn}', {'message': f'मास्टर पैक {NEW}'})['name'])
