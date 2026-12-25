@@ -121,6 +121,7 @@ var LBL = [['सहायक उत्पाद अवर निरीक्ष�
   ['मद्य निषेध', 'Excise'], ['(प्रथम पाली)', '(Shift 1)'], ['(द्वितीय पाली)', '(Shift 2)'], ['(प्रा.) परीक्षा', 'Prelims'], ['प्रारंभिक परीक्षा', 'Prelims'], ['मुख्य परीक्षा', 'Mains'],
   ['स्नातक-पूर्व (UG)', 'Undergraduate'], ['स्नातक', 'Graduate'], ['कांस्टेबल', 'Constable'], ['सिपाही', 'Constable'], ['दरोगा', 'SI'], ['दारोगा', 'SI'], ['परीक्षा', 'Exam'], ['प्रश्न', 'question'], ['पाली', 'Shift']];
 function labelEn(l) { var o = String(l); LBL.forEach(function (p) { o = o.split(p[0]).join(p[1]); }); return hasDev(o) ? null : o; }
+var STALE = /(वर्तमान|मौजूदा|\bcurrent(ly)?\b|\bpresent(ly)?\b|\bat present\b|\bincumbent\b)/i;
 function qView(exam, r, lang) {
   if (r.img || !r.o || r.o.length < 2 || typeof r.a !== 'number' || r.a < 0 || r.a >= r.o.length) return null;
   var out = { key: 'P:' + exam + ':' + r.s + ':' + r.id, id: r.id, ans: r.a, pyq: r.or === 'pyq', year: r.y || 0, t: r.t || '', s: r.s };
@@ -135,6 +136,8 @@ function qView(exam, r, lang) {
     if (!r.q) return null;
     out.q = r.q; out.opts = r.o; out.fact = r.x || ''; out.label = r.pl || '';
   }
+  // "who is the present Governor" asked in an old paper: the key is the holder on the exam day, and the student is told so
+  if (STALE.test(out.q) && out.label) { out.stale = true; out.label += lang === 'en' ? ' · ⚠ answer as on the exam date' : ' · ⚠ उत्तर परीक्षा की तारीख़ के अनुसार'; }
   return out;
 }
 
@@ -294,8 +297,8 @@ var MUST = {}, SUPER = {};
 // words that change which thing a line is about: when the line has one and the question does not, it is a different fact
 // ("who administers the oath to the President" must not be answered by a line about the Vice-President; "president of India" not by "first president")
 var QUAL = {};
-('first second third fourth fifth sixth seventh eighth ninth tenth last largest smallest biggest longest shortest highest lowest tallest deepest oldest youngest fastest slowest vice deputy acting former interim ' +
- 'प्रथम द्वितीय तृतीय चतुर्थ पंचम दूसरा दूसरी तीसरा तीसरी चौथा चौथी अंतिम सबसे उप कार्यवाहक अंतरिम पूर्व अस्थायी')
+('first second third fourth fifth sixth seventh eighth ninth tenth last largest smallest biggest longest shortest highest lowest tallest deepest oldest youngest fastest slowest vice deputy acting former interim original woman female current currently presently ' +
+ 'प्रथम द्वितीय तृतीय चतुर्थ पंचम दूसरा दूसरी तीसरा तीसरी चौथा चौथी अंतिम सबसे उप कार्यवाहक अंतरिम पूर्व अस्थायी मूल महिला वर्तमान')
   .split(' ').forEach(function (w) { QUAL[stem(norm(w))] = 1; });
 function qualOk(q, doc) { var qs = {}; q.forEach(function (t) { qs[t] = 1; }); for (var i = 0; i < doc.length; i++) if (QUAL[doc[i]] && !qs[doc[i]]) return false; return true; }
 // "vitamin C" must not be answered by a line about vitamin B1: single letters and digits typed in the question are mandatory
@@ -307,7 +310,9 @@ function singlesOk(text, docText) {
   return true;
 }
 var SUPER_HI = stem(norm('सबसे'));
-function mustHave(q, has) { for (var i = 0; i < q.length; i++) if ((MUST[q[i]] || /^[0-9]+$/.test(q[i])) && !has[q[i]]) return false; return true; }
+// a place named in the question must be in the answer line: "president of India" is not answered by a line about Namibia
+var PLACE = {}; 'india indian bihar भारत भारतीय बिहार'.split(' ').forEach(function (w) { PLACE[stem(norm(w))] = 1; });
+function mustHave(q, has) { for (var i = 0; i < q.length; i++) if ((MUST[q[i]] || PLACE[q[i]] || /^[0-9]+$/.test(q[i])) && !has[q[i]]) return false; return true; }
 // "largest gland" must not be answered by a line about the "largest endocrine gland"
 function superOk(q, doc) {
   for (var i = 0; i < q.length - 1; i++) {
@@ -464,7 +469,7 @@ function findQ(exam, text, lang, out) {
       if (bad) continue;                                                       // "first / second / largest / not / 1857" in the pack question but not in what was typed: a different question
       if (extra > (qSuper ? 0 : Math.max(1, Math.floor(q.length / 2)))) continue;             // the pack question asks about more than the student typed
       var wd = whClass(v2.q); if (wh && wd && wh !== wd) continue;             // "when" must not be answered by a "who won" question
-      if (ANS_VAGUE.test(String(v2.opts[v2.ans]))) continue;                   // "all of the above" is not an answer outside its options
+      if (ANS_VAGUE.test(String(v2.opts[v2.ans])) || v2.stale || STALE.test(v2.q)) continue;   // a holder of an office on some past exam day is not today's answer                   // "all of the above" is not an answer outside its options
       best = d2; v = v2; break;
     }
     if (best < 0) return null;

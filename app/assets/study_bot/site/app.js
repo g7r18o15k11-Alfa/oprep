@@ -1275,7 +1275,7 @@ function paintStatic() {
   var en = ST.lang === 'en';
   document.documentElement.lang = en ? 'en' : 'hi';
   $('ttlSub').textContent = CFG ? (en ? 'ALFA-checked content' : 'ALFA की जाँची सामग्री') : en ? 'Only from ALFA bank' : 'केवल ALFA बैंक से';
-  if (!curStep() || curStep().f !== 'name') $('inp').placeholder = CFG ? (en ? 'Type a topic or a question…' : 'टॉपिक या सवाल लिखिए…') : en ? 'Ask anything…' : 'कुछ भी पूछिए…';
+  if (!curStep() || curStep().f !== 'name') $('inp').placeholder = CFG ? (en ? 'Topic or question…' : 'टॉपिक या सवाल…') : en ? 'Ask anything…' : 'कुछ भी पूछिए…';
   $('send').setAttribute('aria-label', en ? 'Send' : 'भेजें'); $('mic').setAttribute('aria-label', en ? 'Ask by voice' : 'बोलकर पूछें');
   $('navBtn').setAttribute('aria-label', en ? 'Menu' : 'मेन्यू'); $('navBtn').title = en ? 'Menu' : 'मेन्यू';
   $('langBtn').setAttribute('aria-label', en ? 'Change language (now English)' : 'भाषा बदलें (अभी हिंदी)');

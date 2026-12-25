@@ -264,6 +264,8 @@ function pCommand(text) {
     if (topW && !subjW && c.s) return function () { return c.c ? pChapter({ s: c.s, c: c.c }) : pSubject({ s: c.s }); };
     return function () { return pHome(); };
   }
+  var mo = t.trim().match(/^(open|show|start|go to|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao)\s+(.+)$/i) || t.trim().match(/^(.+?)\s+(open|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao|khol do|खोल दो)$/i);
+  if (mo) { var body = pStrip(/^(open|show|start|go to|खोलो|खोलिए|दिखाओ|दिखाइए|kholo|dikhao)$/i.test(mo[1]) ? mo[2] : mo[1]); if (body && !pIsQuestion(body) && !pNeedWord(text)) return function () { return pFindTopic(body, '', text); }; }
   return null;
 }
 var P_SMALL = [
@@ -284,13 +286,16 @@ function pRoute(text) {
 }
 // which subject / part / topic does the text name?
 function pFindTopic(body, want, orig, noAnswer) {
-  return pcall('search', PK.exam, body, ST.lang).then(function (r) {
-    var tp = r.topics || [], top = tp[0];
+  // "… of India" is in half the topic names: the country alone must not choose the topic
+  var sb = body.split(/\s+/).filter(function (w) { return !/^(india|indian|india's|indias|bharat|भारत|भारतीय|भारत के|of|the|in)$/i.test(w); }).join(' ') || body;
+  return pcall('search', PK.exam, sb, ST.lang).then(function (r) {
+    var tp = (r.topics || []).filter(function (o) { return o.nameScore >= 0.2 || o.hits >= 5; }), top = tp[0];   // a topic that only mentions a word once or twice is not a suggestion
     if (r.subject && r.q.length <= 2 && (!top || top.nameScore <= r.subject.score + 0.05)) return pSubject({ s: r.subject.s, want: want });
     if (r.chapter && (!top || top.nameScore < r.chapter.score)) return pChapter({ s: r.chapter.s, c: r.chapter.c, want: want });
     // one clear topic: the only one, a strong name match, or the only one whose NAME matches at all (the others only mention the words)
-    if (top && (tp.length === 1 || (top.nameScore >= 0.95 && tp[1].nameScore < top.nameScore) || (top.nameScore >= 0.6 && tp[1].nameScore < top.nameScore - 0.1) || (top.nameScore >= 0.2 && tp.slice(1).every(function (o) { return o.nameScore < 0.1; })))) return pTopic({ t: top.t, want: want, term: top.nameScore < 0.2 ? body : '' });
-    if (tp.length > 1) {
+    var autoOk = !pIsQuestion(orig || body) || (top && top.nameScore >= 0.6);   // a question opens a topic by itself only when the topic's NAME is what was asked
+    if (top && autoOk && ((tp.length === 1 && top.nameScore >= 0.2) || (top.nameScore >= 0.95 && tp.length > 1 && tp[1].nameScore < top.nameScore) || (top.nameScore >= 0.6 && tp.length > 1 && tp[1].nameScore < top.nameScore - 0.1) || (top.nameScore >= 0.2 && tp.slice(1).every(function (o) { return o.nameScore < 0.1; })))) return pTopic({ t: top.t, want: want, term: top.nameScore < 0.2 ? body : '' });
+    if (tp.length) {
       var items = tp.map(function (o) { var x = PK.top[o.t]; return { label: tn(x) + ' · ' + shortName(nm(x.S)) + (pLocked(x) ? ' 🔒' : ''), act: 'pT', arg: { t: o.t, want: want || '', term: o.nameScore < 0.2 ? body : '' } }; });
       items.push(MENU_CHIP());
       return say({ k: 'chips', d: { text: (noAnswer ? T('इसका सीधा जवाब हमारी जाँची हुई सामग्री में नहीं मिला, और मैं अंदाज़े से जवाब नहीं देता। ', 'I could not find a direct answer in our checked content, and I do not answer by guessing. ') : '') + T('“' + body + '” इन टॉपिक में मिला। कौन-सा खोलूँ?', '“' + body + '” appears in these topics. Which one shall I open?'), items: items } });
@@ -307,7 +312,16 @@ function pNotFound(text) {
 var P_ROMAN_HI = /(^|[^a-z])(ka|ki|ke|ko|mein|hai|hain|tha|thi|kya|kaun|kab|kahan|kaha|kis|kisne|kise|kisko|kitne|kitni|kitna|kaise|kyon|kyu|kyun|hua|hui|hue|aur|nahi|nahin|wala|wale|wali|batao|bataiye|kisliye|konsa|kaunsa)(?![a-z])/i;
 // A typed question. The index searched is the language the student TYPED in (Devanagari, roman Hindi or English);
 // the answer is always shown in the language they CHOSE, and only when that row has clean text in it.
+var P_OFFICE = /(president|prime minister|chief minister|governor|chief justice|speaker|chairman|chairperson|chief of|cji|\bcm\b|\bpm\b|minister|commissioner|secretary general|director general|captain|राष्ट्रपति|प्रधानमंत्री|प्रधान मंत्री|मुख्यमंत्री|मुख्य मंत्री|राज्यपाल|न्यायाधीश|अध्यक्ष|सभापति|मंत्री|आयुक्त|महासचिव|कप्तान|rashtrapati|pradhan ?mantri|mukhya ?mantri|rajyapal|adhyaksh|mantri)/i;
+var P_NOW = /(\bwho is\b|\bwho's\b|\bwho are\b|कौन है|कौन हैं|kaun hai|\bcurrent(ly)?\b|\bpresent(ly)?\b|\bat present\b|\bnow\b|\btoday\b|वर्तमान|मौजूदा|अभी|आजकल|vartaman|abhi)/i;
+var P_PAST = /(\bfirst\b|\bwas\b|\bwere\b|प्रथम|पहले|पहला|पहली|(^|\s)(थे|था|थी)(?=\s|$|[?।])|pratham|pehle|pahle|(kaun|kon)\s+(the|tha|thi)\b)/i;
+// "who is the Chief Minister of Bihar": the holder of an office changes, and old papers carry old names. Without a dated list of holders the bot does not answer.
+function pIsHolderNow(text) { return P_NOW.test(text) && (/(\bcurrent(ly)?\b|\bpresent(ly)?\b|\bat present\b|वर्तमान|मौजूदा|vartaman)/i.test(text) || (P_OFFICE.test(text) && !P_PAST.test(text))); }
 function pAnswer(text) {
+  if (pIsHolderNow(text)) {
+    say({ k: 'chips', d: { text: T('पद पर बैठे व्यक्ति बदलते रहते हैं, और पुराने पेपरों में पुराने नाम हैं। ग़लत नाम न जाए, इसलिए “अभी कौन है” वाले सवाल का जवाब मैं नहीं देता।\nताज़ा नाम के लिए ऐप का समसामयिकी (Current Affairs) भाग देखिए।', 'People in office change, and old papers carry old names. So that a wrong name never reaches you, I do not answer “who is … now” questions.\nFor the latest name, see Current Affairs in the app.'), items: [MENU_CHIP()] } });
+    return Promise.resolve(true);
+  }
   var L = ST.lang, dev = /[\u0900-\u097F]/.test(text), idx = [dev || P_ROMAN_HI.test(text) ? 'hi' : 'en'];
   function tryIdx(k) {
     if (k >= idx.length) return Promise.resolve(null);
