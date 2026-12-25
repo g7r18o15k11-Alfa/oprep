@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../media/topic_media.dart';
 import '../content/models.dart';
+import '../engine/qfilter.dart' show countFor;
 import 'qfilter_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
@@ -126,12 +127,12 @@ class _TopicScreenState extends State<TopicScreen> {
           icon: Icons.history_rounded,
           title: s.t('topic_pyq'),
           sub: s.t('topic_pyq_s'),
-          enabled: t.q > 0,
-          // महीने के बाद भी मुफ़्त टॉपिक के अपने PYQ खुले (साझा PYQ-सेटअप पूरे बैंक का है, इसलिए वहाँ ताला)
-          onTap: () => ProAccess.strict && ProAccess.topicOpen(t)
-              ? startTest(context, () => Launch.pyqPractice(st, exam, topic: t.id, title: 'PYQ · ${t.name(st.lang)}'))
-              : startFiltered(context,
-              exam: exam, counts: Future.value(t.pyc), kind: 'pyq_practice', title: 'PYQ · ${t.name(st.lang)}', topics: [t.id], pyqOnly: true),
+          enabled: countFor(t.pyc) > 0,
+          // सीधे इसी टॉपिक के PYQ। (साझा PYQ-सेटअप पूरे बैंक का है; वह यहाँ खुलता था तो दूसरे टॉपिक के प्रश्न आते थे)
+          onTap: () async {
+            if (ProAccess.strict && !ProAccess.topicOpen(t) && !await ensurePremium(context, what: t.name)) return;
+            if (context.mounted) await startTest(context, () => Launch.pyqPractice(st, exam, topic: t.id, title: 'PYQ · ${t.name(st.lang)}'));
+          },
         ),
       ]),
     );
