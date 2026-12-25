@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """दोषपूर्ण प्रश्न छिपाता है, मिटाता नहीं।
 
-सूची: content/fixes/hidden_questions.json (प्रश्न-ID)। सूची से ID हटाकर दोबारा चलाएँ तो प्रश्न ठीक उसी जगह लौट आता है।
+सूची: content/fixes/hidden_questions.json (प्रश्न-ID)। verdicts_*.json में act = P वाले केवल अभ्यास और बने मॉक से हटते हैं, असली पेपर में रहते हैं। सूची से ID हटाकर दोबारा चलाएँ तो प्रश्न ठीक उसी जगह लौट आता है।
 छिपी पंक्तियाँ और मॉक का पुराना हिसाब: content/fixes/hidden_rows.json.gz
 हर बार पहले सब लौटाता है, फिर सूची वाले हटाता है; इसलिए दोहराना सुरक्षित है। अभ्यास (q/), पेपर (mocks/), मॉक-सूची और
 manifest की गिनती साथ बदलती है। सुधार-स्क्रिप्टों (apply_fixes, apply_english) से पहले --restore, उनके बाद बिना झंडे के।
@@ -11,6 +11,7 @@ import glob, json, math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_from_books import PACK, ROOT, read, write  # noqa: E402
+from apply_verdicts import paper_only  # noqa: E402
 
 LIST = os.path.join(ROOT, 'content', 'fixes', 'hidden_questions.json')
 STORE = os.path.join(ROOT, 'content', 'fixes', 'hidden_rows.json.gz')
@@ -38,26 +39,31 @@ def restore(store):
     return back
 
 
-def hide(ids):
+def hide(ids, only_paper=frozenset()):
+    """ids = हर जगह से; only_paper = अभ्यास और बने मॉक से, असली पेपर (pyq_paper) में रहे"""
+    kind = {f'{e}/mocks/{m["id"]}.json.gz': m['kind'] for e in os.listdir(PACK) if os.path.exists(f'{PACK}/{e}/mocks/index.json.gz')
+            for m in read(f'{PACK}/{e}/mocks/index.json.gz')}
     store, seen = {'rows': {}, 'mocks': {}}, set()
     for p in sorted(glob.glob(f'{PACK}/*/q/*/*.json.gz') + glob.glob(f'{PACK}/*/mocks/*.json.gz')):
         if p.endswith('index.json.gz'):
             continue
         d, f = read(p), os.path.relpath(p, PACK)
         qs = rows_of(d)
-        out = [(i, q) for i, q in enumerate(qs) if q['id'] in ids]
+        gone = ids if kind.get(f) == 'pyq_paper' else ids | only_paper
+        seen |= only_paper & {q['id'] for q in qs}
+        out = [(i, q) for i, q in enumerate(qs) if q['id'] in gone]
         if not out:
             continue
         store['rows'][f] = out
         seen |= {q['id'] for _, q in out}
-        qs[:] = [q for q in qs if q['id'] not in ids]
+        qs[:] = [q for q in qs if q['id'] not in gone]
         if '/mocks/' in f:  # पेपर छोटा हुआ: प्रश्न, समय और "अधूरा" निशान build.py के नियम से
             store['mocks'][f] = {k: d[k] for k in META}
             d.update(n=len(qs), dropped=d['total_q'] - len(qs), complete=False,
                      duration_min=math.ceil(d['orig_duration_min'] * len(qs) / d['total_q']))
         write(p, d)
-    if ids - seen:
-        sys.exit(f'सूची के ये प्रश्न पैक में नहीं मिले: {sorted(ids - seen)}')
+    if (ids | only_paper) - seen:
+        sys.exit(f'सूची के ये प्रश्न पैक में नहीं मिले: {sorted((ids | only_paper) - seen)}')
     return store
 
 
@@ -112,10 +118,11 @@ def main():
     back = restore(old)
     with open(LIST, encoding='utf-8') as f:
         ids = set() if '--restore' in sys.argv else set(json.load(f))
-    store = hide(ids)
+    paper = set() if '--restore' in sys.argv else paper_only()
+    store = hide(ids, paper)
     write(STORE, store)
     refresh({'rows': back}, store)
-    print(f'लौटे: {sum(map(len, back.values()))} पंक्ति | छिपे: {len(ids)} प्रश्न, '
+    print(f'लौटे: {sum(map(len, back.values()))} पंक्ति | छिपे: {len(ids)} प्रश्न, केवल असली पेपर में: {len(paper)}, '
           f'{sum(map(len, store["rows"].values()))} पंक्ति, {len(store["mocks"])} पेपर')
     for f, was in store['mocks'].items():
         d = read(os.path.join(PACK, f))

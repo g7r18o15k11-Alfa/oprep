@@ -8,12 +8,40 @@ dynamic gz(String p) => jsonDecode(utf8.decode(gzip.decode(File(p).readAsBytesSy
 
 void main() {
   final hidden = (jsonDecode(File('../content/fixes/hidden_questions.json').readAsStringSync()) as List).cast<String>().toSet();
+  final paperOnly = {
+    for (final r in jsonDecode(File('../content/fixes/verdicts_2026-12-25.json').readAsStringSync()) as List)
+      if (r['act'] == 'P') r['id'] as String
+  };
   final store = gz('../content/fixes/hidden_rows.json.gz') as Map;
   final exams = Directory('assets/content').listSync().whereType<Directory>().where((d) => File('${d.path}/manifest.json.gz').existsSync());
 
   test('सूची का हर प्रश्न बैकअप में है, इसलिए ID हटाते ही लौट सकता है', () {
     final kept = {for (final rows in (store['rows'] as Map).values) for (final r in rows as List) (r as List)[1]['id'] as String};
-    expect(kept, hidden);
+    expect(kept, {...hidden, ...paperOnly});
+  });
+
+  test('शक वाले "केवल असली पेपर" प्रश्न: अभ्यास और बने मॉक में नहीं, पुराने असली पेपर में टिप्पणी के साथ', () {
+    var inPaper = 0;
+    for (final d in exams) {
+      final m = gz('${d.path}/manifest.json.gz') as Map;
+      for (final s in m['subjects'] as List) {
+        for (var i = 0; i < (s['parts'] as int); i++) {
+          for (final q in gz('${d.path}/q/${s['id']}/$i.json.gz') as List) {
+            expect(paperOnly, isNot(contains(q['id'])));
+          }
+        }
+      }
+      for (final m in gz('${d.path}/mocks/index.json.gz') as List) {
+        final p = gz('${d.path}/mocks/${m['id']}.json.gz') as Map;
+        for (final q in p['questions'] as List) {
+          if (!paperOnly.contains(q['id'])) continue;
+          expect(m['kind'], 'pyq_paper', reason: '${m['id']} ${q['id']}');
+          expect('${q['x']}'.length, greaterThan(20), reason: '${q['id']}');
+          inPaper++;
+        }
+      }
+    }
+    expect(inPaper, greaterThan(0));
   });
 
   test('अभ्यास और पेपर में छिपा प्रश्न नहीं; manifest की गिनती असली प्रश्नों के बराबर', () {

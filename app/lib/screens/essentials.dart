@@ -411,8 +411,8 @@ class DeckInfoLine extends StatelessWidget {
       // समीक्षा 12 🔴1: डेवलपर-पंक्ति ("tools/build_maths.py…") छात्र को कभी नहीं; अपनी जाँच = छोटा बैज
       if (d.alfaChecked)
         OpTag(s.t('f12_alfa_checked'), key: const ValueKey('ess_alfa_checked'), fg: C.green, icon: Icons.verified_rounded)
-      else if (d.studentSrc != null)
-        Text(s.f('ess_source', {'s': d.studentSrc!}), style: tiny),
+      else if (d.studentSrcIn(s.lang) case final src?)
+        Text(s.f('ess_source', {'s': src}), style: tiny),
       if (d.checkedOn != null) Text(s.f('ess_checked', {'d': d.checkedOn!}), style: tiny),
       if (d.hasChangeable) Tag(s.t('ess_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
     ]);

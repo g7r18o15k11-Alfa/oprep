@@ -98,10 +98,11 @@ class EssDeck {
     this.whyEn,
     this.priority = 3,
     this.src,
+    this.srcEn,
     required this.cards,
   });
   final String id, kit, hi, mode;
-  final String? en, why, whyEn, src;
+  final String? en, why, whyEn, src, srcEn;
   final KitLevel level;
   final int priority;
   final List<EssCard> cards;
@@ -115,6 +116,7 @@ class EssDeck {
   /// छात्र को दिखने लायक स्रोत (समीक्षा 12 🔴1): डेवलपर-पंक्ति ("गणना: Python (tools/build_maths.py), VALIDATE.py…")
   /// कभी न दिखे → null; किताब/संस्था वाले स्रोत से URL हटाकर केवल नाम।
   String? get studentSrc => studentSource(src);
+  String? studentSrcIn(String lang) => lang == 'en' && srcEn != null ? studentSource(srcEn) : studentSrc;
 
   /// स्रोत हमारी अपनी गणना/जाँच है (डेवलपर-पंक्ति) → छात्र को केवल "✔ ALFA द्वारा जाँचा गया"
   bool get alfaChecked => src != null && isDevSource(src!);
@@ -138,6 +140,7 @@ class EssDeck {
         whyEn: _s(j['why_en']),
         priority: (j['priority'] as num?)?.toInt() ?? 3,
         src: _s(j['src']),
+        srcEn: _s(j['src_en']),
         cards: [for (final c in (j['cards'] as List? ?? const [])) EssCard.fromJson((c as Map).cast<String, dynamic>())],
       );
 }

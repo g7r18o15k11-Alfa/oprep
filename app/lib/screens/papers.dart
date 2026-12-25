@@ -276,13 +276,12 @@ class _MockRow extends StatelessWidget {
       subLines: 2,
       onTap: onTap,
       trailing: onPdf == null ? null : _PdfButton(id: id, onTap: onPdf!),
-      below: download != null ? _DownloadLine(download!) : Row(children: [
-        Flexible(
-          child: free
-              ? OpTag(s.t('paper_free'), key: ValueKey('paper_free_$id'), fg: C.greenText, icon: Icons.lock_open_rounded, size: 11.5)
-              : OpTag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_$id'), fg: C.gold, icon: Icons.workspace_premium_rounded, size: 11.5),
-        ),
-        if (best != null) Padding(padding: const EdgeInsets.only(left: 8), child: Text(s.f('mt_done_best', {'p': best.round()}), style: numStyle(12, color: C.mock))),
+      // Wrap: PDF बटन के बाद जगह कम बचती है; छोटे फ़ोन पर "सबसे अच्छा %" अगली पंक्ति में
+      below: download != null ? _DownloadLine(download!) : Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        free
+            ? OpTag(s.t('paper_free'), key: ValueKey('paper_free_$id'), fg: C.greenText, icon: Icons.lock_open_rounded, size: 11.5)
+            : OpTag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_$id'), fg: C.gold, icon: Icons.workspace_premium_rounded, size: 11.5),
+        if (best != null) Text(s.f('mt_done_best', {'p': best.round()}), style: numStyle(12, color: C.mock)),
       ]),
     );
   }
