@@ -17,7 +17,7 @@ BOX = os.path.join(ROOT, 'content', 'new_topics')
 TITLES = {'bio-1-30': ('शृंखलाबंधन', 'Catenation and Concatenation')}  # पुराना नाम: "जीव-नक्षत्र?"
 EN_LINE = {'ca-1-48': ('\nThe organization conducted **public hearings**', '\n- The Mazdoor Kisan Shakti Sangathan (MKSS) conducted **public hearings**')}
 DEV = re.compile('[ऀ-ॿ]')
-LANG = re.compile('hindi-|(mb-)?eng-')  # भाषा के विषय: उदाहरण के हिंदी शब्द English नोट में भी; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
+LANG = re.compile('hindi-|mb-hin-|(mb-)?eng-')  # भाषा के विषय: उदाहरण के हिंदी शब्द English नोट में भी; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
 
 
 def same(s):
@@ -41,7 +41,7 @@ def bring(src, ols):
     for name in ols:
         with open(os.path.join(src, name), encoding='utf-8') as f:
             for i, rows in json.load(f).items():
-                if i not in ids or any(r['t'] != i or not r.get('xe') or DEV.search(r['xe']) for r in rows):
+                if i not in ids or any(r['t'] != i or not LANG.match(i) and (not r.get('xe') or DEV.search(r['xe'])) for r in rows):
                     raise SystemExit(f'{i}: PASS सूची में नहीं, या वन-लाइनर अधूरा')
                 box['ol'][i] = rows
     os.makedirs(BOX, exist_ok=True)
