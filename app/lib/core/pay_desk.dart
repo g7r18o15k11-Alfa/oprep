@@ -83,6 +83,7 @@ class PayDesk extends ChangeNotifier {
   Future<void> refresh() async {
     items ??= pay.history.isEmpty && !pay.hasPending ? null : _local();
     await pay.probe();
+    if (_dead) return; // पन्ना बंद हो चुका
     _tell();
     await Future.wait([_loadItems(), _loadQuota()]);
   }
@@ -108,13 +109,15 @@ class PayDesk extends ChangeNotifier {
 
   static PayItem? _item(Map<String, Object?> x) {
     final at = DateTime.tryParse('${x['at']}'), plan = '${x['plan']}';
-    if (at == null) return null;
+    // created/none: order बना पर किसी ने पैसा नहीं भेजा
+    final state = const {'paid': PayState.paid, 'wait': PayState.pending, 'open': PayState.failed}['${x['state']}'];
+    if (at == null || state == null || !_known(plan)) return null;
     return PayItem(
       orderId: '${x['order_id'] ?? ''}',
       at: at,
       plan: plan,
       rupees: ((x['amount'] as num?) ?? 0) ~/ 100,
-      state: switch (x['state']) { 'paid' => PayState.paid, 'open' => PayState.failed, _ => PayState.pending },
+      state: state,
       paymentId: '${x['payment_id'] ?? ''}',
       exp: '${x['exp'] ?? ''}',
       added: (x['added'] as num?)?.toInt() ?? 0,
@@ -227,7 +230,7 @@ class PayDesk extends ChangeNotifier {
   static const kTickets = 'pay_tickets';
 
   /// शिकायत का नंबर: महीना-दिन + 3 अंक (0116-482); फ़ोन में ही बनता है
-  static String newNo(DateTime at) => '${'${at.month}'.padLeft(2, '0')}${'${at.day}'.padLeft(2, '0')}-${100 + Random().nextInt(900)}';
+  static String newNo(DateTime at) => '${'${at.month}'.padLeft(2, '0')}${'${at.day}'.padLeft(2, '0')}-${100 + Random(at.millisecondsSinceEpoch).nextInt(900)}';
 
   /// इस फ़ोन की शिकायतें, नई पहले
   List<PayTicket> get tickets {

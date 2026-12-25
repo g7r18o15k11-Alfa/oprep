@@ -1971,8 +1971,6 @@ const Map<String, String> stringsEn = {
   // Section H: PRO locks (prl_)
   'prl_title': 'PRO',
   'prl_hero_t': '"{t}" is in PRO',
-  'prl_hero_any': 'This part is in PRO',
-  'prl_hero_s': 'First {n} topics of every subject are free · the rest are PRO',
   'prl_perks_h': 'The full experience with PRO',
   'prl_perk_games': 'All games',
   'prl_perk_ai': 'AI Teacher',
@@ -2669,8 +2667,6 @@ const Map<String, String> stringsEn = {
   'ait_free_done': "Today's free doubts are used up. Ask again tomorrow.",
   'ait_refill_line': "Today's free doubts are used up — recharge",
   'ait_added': '{n} doubts added',
-  'ait_rc_t': 'Recharge',
-  'ait_rc_s': '5 doubts free every day. For more, buy a pack.',
   'ait_rc_pack': '{n} doubts',
   'ait_rc_days': '30 days',
   // AI teacher v1.2 — gate "Got it / Explain again" (L_ai_gate, 20 Dec)
@@ -3163,8 +3159,6 @@ const Map<String, String> stringsEn = {
   'kcov_no_pyq_model': 'Previous papers of this exam are not public — model-paper questions are in MCQ',
   'kcov_no_ol_subject': 'This subject has no one-liners — practise with MCQs',
   // Razorpay checkout (rzp_) — Direct only
-  'rzp_h': 'Instant PRO: Razorpay (UPI · card · netbanking)',
-  'rzp_btn': 'Pay ₹{r} with Razorpay',
   'rzp_busy': 'Opening payment…',
   'rzp_retry': 'Check again',
   'rzp_test_note': 'TEST mode: no real money is charged',
@@ -3179,10 +3173,8 @@ const Map<String, String> stringsEn = {
   'rzp_none': 'No stuck payment found',
   'rzp_back_ok': 'Payment received · PRO on · till {d}',
   'rzp_back_ai': 'Payment received · {n} AI Teacher doubts added',
-  'ait_rc_h': 'Pay with Razorpay (UPI · card · netbanking)',
   'rzp_pending': 'Payment received, PRO is about to open. Keep the internet on and it will open by itself. Do not pay again. Payment ID: {id}',
   'rzp_verify_fail': 'We could not confirm the payment. Tap "Check payment status" after some time. Payment ID: {id}',
-  'rzp_ok_h': 'Payment successful · PRO on',
   'rzp_continue': 'Continue',
   // Director (24 Dec 2026): say plainly when there is no English; one audio button for the whole topic (phone voice)
   'en_missing': 'English not available',
@@ -3264,13 +3256,10 @@ const Map<String, String> stringsEn = {
   'lay_half_ait': 'AI Study\nTeacher',
   'lay_half_bot': 'ALFA\nStudy Bot',
   // क़ीमत वाला पन्ना (pr_), 25 दिसं 2026
-  'pr_title': 'PRO & AI recharge',
-  'pr_free_safe': 'Buy PRO now and you still keep every free day. PRO days start after {d}.',
   'pr_until': 'Till {d}',
   'pr_forever': 'Forever',
   'pr_on': 'PRO is on',
   'pr_on_s': 'Valid till: {d}',
-  'pr_ai_h': 'AI Teacher recharge (not part of PRO)',
   'pr_ai_s': '{n} doubts free every day, the same in your free month. To ask more, take a 30-day pack:',
   'pr_dr': 'Payments · plans, receipts, help',
   // एक मानक भुगतान पन्ना (screens/pay_screen.dart)
@@ -3330,6 +3319,7 @@ const Map<String, String> stringsEn = {
   'pay_m_paid': 'Payment: {d} ({t})',
   'pay_m_app': 'App ID: {a} · OPrep {v}',
   'pay_m_at': 'Complaint: {d}',
+  'prl_copied': 'Copied',
   'pay_receipt': 'Receipt',
   'pay_check': 'Check status',
   'pay_help': 'Complain',

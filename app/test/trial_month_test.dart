@@ -120,7 +120,11 @@ void main() {
       await t.pumpWidget(app(st, const PremiumScreen()));
       await settle(t);
       expect(find.byKey(const ValueKey('tri_safe')), findsNothing);
-      expect(find.text(st.s.t('prl_hero_any')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pay_box_pro')), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(seconds: 20));
+      } // असली नेट-पूछताछ की समय-सीमा
     });
   });
 

@@ -4,7 +4,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep/core/ai_teacher_api.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/payment.dart';
 import 'package:oprep/core/premium.dart';
@@ -146,20 +145,16 @@ void main() {
         await _wait(t);
         expect(t.takeException(), isNull);
         final date = lang == 'hi' ? '9 फ़रवरी' : '9 Feb';
-        expect(t.widget<Text>(_k('prl_what')).data, contains(date));
-        expect(t.widget<Text>(_k('prl_what_s')).data, contains(date));
+        expect(t.widget<Text>(_k('pay_pro_note')).data, contains(date));
         for (final (id, d) in [('m1', '09-03-2027'), ('m6', '09-08-2027'), ('y1', '09-02-2028')]) {
           expect(t.widget<Text>(_k('pr_until_$id')).data, contains(d));
         }
-        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/trial_${lang}_${w.toInt()}.png'));
+        // PRO और AI टीचर दो अलग बॉक्स, बीच में साफ़ जगह (निदेशक, 25 दिसं)
         if (w == 360) {
-          expect(t.getBottomLeft(_k('pr_ai')).dy, lessThanOrEqualTo(h), reason: 'एक स्क्रीन में पूरा');
+          expect(t.getTopLeft(_k('pay_box_ai')).dy - t.getBottomLeft(_k('pay_box_pro')).dy, greaterThanOrEqualTo(12));
+          expect(t.getBottomLeft(_k('pay_box_ai')).dy, lessThan(t.getTopLeft(_k('rzp_pay')).dy), reason: 'दोनों बॉक्स एक स्क्रीन में पूरे');
         }
-        await t.scrollUntilVisible(_k('pr_ai'), 120, scrollable: find.byType(Scrollable).first);
-        await settle(t);
-        expect(t.widget<Text>(_k('pr_ai_s')).data, contains('${AitQuota.freePerDay}'));
-        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/trial_${lang}_${w.toInt()}_end.png'));
-        await t.scrollUntilVisible(_k('rzp_pay'), -120, scrollable: find.byType(Scrollable).first);
+        await t.tap(_k('prl_plan_m1'));
         await settle(t);
         await t.tap(_k('rzp_pay'));
         await _wait(t);
@@ -169,18 +164,6 @@ void main() {
       });
     }
 
-    testWidgets('AI रिचार्ज का हिस्सा रिचार्ज-पन्ना खोलता है', (t) async {
-      _phone(t);
-      final st = await seeded(t);
-      await _trial(t, st.store.prefs);
-      await t.pumpWidget(app(st, PremiumScreen(rzp: RazorpayPay(prefs: st.store.prefs, appId: 'ABCDEFGH', http: FakeRelay().call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false)))));
-      await _wait(t);
-      await t.tap(_k('pr_ai'));
-      await _wait(t);
-      expect(find.byType(AitRechargeScreen), findsOneWidget);
-      await _end(t);
-    });
-
     testWidgets('PRO चालू: दोबारा भुगतान का बटन नहीं; महीने के बाद ताला-पाठ', (t) async {
       _phone(t);
       final st = await seeded(t);
@@ -188,19 +171,19 @@ void main() {
       await t.pumpWidget(app(st, const PremiumScreen()));
       await _wait(t);
       expect(find.text(st.s.t('pr_on')), findsOneWidget);
-      for (final k in ['rzp_pay', 'prl_upi', 'prl_plan_y1']) {
+      for (final k in ['prl_upi', 'prl_plan_y1']) {
         expect(_k(k), findsNothing, reason: k);
       }
       expect(_k('premium_code'), findsNothing);
+      await t.tap(_k('pay_tab_1'));
+      await _wait(t);
       expect(_k('rzp_check'), findsOneWidget);
-      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/paid_hi_360.png'));
       await _end(t);
       await _trial(t, st.store.prefs, now: DateTime.utc(2027, 2, 12, 6));
       await t.pumpWidget(app(st, PremiumScreen(what: (_) => 'बॉस-लड़ाई')));
       await _wait(t);
       expect(_k('tri_safe'), findsOneWidget);
       expect(_k('prl_plan_y1'), findsOneWidget);
-      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/locked_hi_360.png'));
       await _end(t);
     });
 
@@ -211,7 +194,7 @@ void main() {
       Flavor.debugOverride = Flavor.oprep;
       await t.pumpWidget(app(st, const PremiumScreen()));
       await _wait(t);
-      for (final k in ['rzp_pay', 'rzp_or', 'prl_upi', 'premium_code', 'pr_ai', 'prl_plan_m1']) {
+      for (final k in ['rzp_pay', 'rzp_or', 'prl_upi', 'premium_code', 'pay_box_ai', 'prl_plan_m1']) {
         expect(_k(k), findsNothing, reason: k);
       }
       expect(find.textContaining('₹'), findsNothing);

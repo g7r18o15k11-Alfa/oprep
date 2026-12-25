@@ -1989,8 +1989,6 @@ const Map<String, String> stringsHi = {
   // खंड H: प्रो-ताले (prl_)
   'prl_title': 'PRO',
   'prl_hero_t': '"{t}" PRO में है',
-  'prl_hero_any': 'यह हिस्सा PRO में है',
-  'prl_hero_s': 'हर विषय के पहले {n} टॉपिक मुफ़्त · बाकी PRO में',
   'prl_perks_h': 'PRO में पूरा अनुभव',
   'prl_perk_games': 'सारे खेल',
   'prl_perk_ai': 'AI टीचर',
@@ -2687,8 +2685,6 @@ const Map<String, String> stringsHi = {
   'ait_free_done': 'आज के मुफ़्त डाउट पूरे हुए। कल फिर पूछिए।',
   'ait_refill_line': 'आज के मुफ़्त डाउट पूरे, रिचार्ज कीजिए',
   'ait_added': '{n} डाउट जुड़ गए',
-  'ait_rc_t': 'रिचार्ज कीजिए',
-  'ait_rc_s': 'रोज़ 5 डाउट मुफ़्त। ज़्यादा पूछने के लिए पैक लीजिए।',
   'ait_rc_pack': '{n} डाउट',
   'ait_rc_days': '30 दिन',
   // AI टीचर v1.2 — गेट "समझ आया / फिर से समझाओ" (खंड L_ai_gate, 20 दिसं)
@@ -3181,8 +3177,6 @@ const Map<String, String> stringsHi = {
   'kcov_no_pyq_model': 'इस परीक्षा के असली पिछले पेपर सार्वजनिक नहीं — मॉडल पेपर के प्रश्न MCQ में हैं',
   'kcov_no_ol_subject': 'इस विषय के वन-लाइनर नहीं होते — MCQ से अभ्यास करें',
   // Razorpay checkout (rzp_) — केवल Direct
-  'rzp_h': 'तुरंत PRO: Razorpay (UPI · कार्ड · नेटबैंकिंग)',
-  'rzp_btn': 'Razorpay से ₹{r} भुगतान',
   'rzp_busy': 'भुगतान खुल रहा है…',
   'rzp_retry': 'फिर जाँचें',
   'rzp_test_note': 'TEST मोड: असली पैसा नहीं कटेगा',
@@ -3197,10 +3191,8 @@ const Map<String, String> stringsHi = {
   'rzp_none': 'कोई अटका भुगतान नहीं मिला',
   'rzp_back_ok': 'भुगतान मिल गया · PRO चालू · {d} तक',
   'rzp_back_ai': 'भुगतान मिल गया · AI टीचर के {n} डाउट जुड़े',
-  'ait_rc_h': 'भुगतान: Razorpay (UPI · कार्ड · नेटबैंकिंग)',
   'rzp_pending': 'भुगतान मिल गया, PRO खुलना बाकी है। इंटरनेट चालू रखें, यह अपने-आप खुल जाएगा। दोबारा पैसा न दें। भुगतान-ID: {id}',
   'rzp_verify_fail': 'भुगतान की पुष्टि नहीं हो पाई। थोड़ी देर बाद "भुगतान की स्थिति जाँचें" दबाएँ। भुगतान-ID: {id}',
-  'rzp_ok_h': 'भुगतान सफल · PRO चालू',
   'rzp_continue': 'आगे बढ़ें',
   // निदेशक (24 दिसं 2026): English न हो तो साफ़ बात; टॉपिक के वन-लाइनर का एक ही "ऑडियो सुनिए" बटन (फ़ोन की आवाज़)
   'en_missing': 'English उपलब्ध नहीं',
@@ -3282,13 +3274,10 @@ const Map<String, String> stringsHi = {
   'lay_half_ait': 'AI स्टडी\nटीचर',
   'lay_half_bot': 'ALFA\nStudy Bot',
   // क़ीमत वाला पन्ना (pr_), 25 दिसं 2026
-  'pr_title': 'PRO और AI रिचार्ज',
-  'pr_free_safe': 'अभी PRO लें तो भी फ़्री दिन नहीं कटेंगे। PRO के दिन {d} के बाद से गिने जाएँगे।',
   'pr_until': '{d} तक',
   'pr_forever': 'हमेशा के लिए',
   'pr_on': 'PRO चालू है',
   'pr_on_s': 'अंतिम तारीख़: {d}',
-  'pr_ai_h': 'AI टीचर रिचार्ज (PRO से अलग)',
   'pr_ai_s': 'रोज़ {n} डाउट फ़्री, फ़्री महीने में भी इतने ही। ज़्यादा पूछने हों तो 30 दिन का पैक:',
   'pr_dr': 'भुगतान · प्लान, रसीद, मदद',
   // एक मानक भुगतान पन्ना (screens/pay_screen.dart)
@@ -3348,6 +3337,7 @@ const Map<String, String> stringsHi = {
   'pay_m_paid': 'भुगतान: {d} ({t})',
   'pay_m_app': 'ऐप-ID: {a} · OPrep {v}',
   'pay_m_at': 'शिकायत: {d}',
+  'prl_copied': 'कॉपी हो गया',
   'pay_receipt': 'रसीद',
   'pay_check': 'स्थिति जाँचें',
   'pay_help': 'शिकायत',

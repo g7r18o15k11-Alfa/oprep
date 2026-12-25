@@ -81,6 +81,7 @@ final _items = <Map<String, Object?>>[
   {'order_id': 'order_TkP9aWx1', 'at': '2027-01-16T10:42:00+05:30', 'plan': 'd20', 'amount': 2000, 'state': 'wait', 'payment_id': 'pay_TkP9d3Lm0Qz7Yb'},
   {'order_id': 'order_TjM2kRf8', 'at': '2027-01-14T19:17:00+05:30', 'plan': 'm6', 'amount': 25000, 'state': 'paid', 'payment_id': 'pay_TjM2p8Xc5Ns1Hv', 'exp': '270809'},
   {'order_id': 'order_TjL7bQe4', 'at': '2027-01-14T19:10:00+05:30', 'plan': 'm6', 'amount': 25000, 'state': 'open'},
+  {'order_id': 'order_NOPAY', 'at': '2027-01-14T19:00:00+05:30', 'plan': 'm1', 'amount': 5000, 'state': 'created'},
 ];
 
 Future<void> _wait(WidgetTester t) async {
@@ -173,6 +174,7 @@ void main() {
       await shot(t, '1_plan_$tag');
       await tap(t, 'pay_tab_1');
       await shot(t, '2_payments_$tag');
+      expect(_k('pay_item_order_NOPAY'), findsNothing, reason: 'जिस पर पैसा भेजा ही नहीं, वह "जाँच में" न दिखे');
       await tap(t, 'pay_receipt_order_TjM2kRf8');
       await shot(t, '2_receipt_$tag');
       await tap(t, 'pay_rc_close');

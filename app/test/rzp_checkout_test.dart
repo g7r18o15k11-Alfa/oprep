@@ -1,5 +1,5 @@
 // Razorpay checkout (निदेशक 20 दिसं): Direct में "Razorpay से भुगतान (TEST)" → पे-रिले से order → checkout → /verify →
-// कोड अपने-आप Premium.unlock वाले रास्ते से → सफल-पन्ना; रद्द/विफल/नेटवर्क पर साफ़ संदेश, UPI + कोड नीचे बना रहे।
+// कोड अपने-आप Premium.unlock वाले रास्ते से → सफल-पन्ना; रद्द/विफल/नेटवर्क पर साफ़ संदेश। पन्ने का रूप pay_screen_test में।
 // Play/constable पर Razorpay का बटन/कॉल बिल्कुल नहीं।
 // पुराने कोड पर fail: RazorpayProvider.available हमेशा false था, RazorpayPay/rzp_pay बटन नहीं थे।
 // PNG: flutter test --update-goldens test/rzp_checkout_test.dart → test/goldens/rzp/
@@ -350,8 +350,12 @@ void main() {
       return (r, c);
     }
 
-    Future<void> toPay(WidgetTester t) async {
-      await t.scrollUntilVisible(find.byKey(const ValueKey('rzp_pay')), 150, scrollable: find.byType(Scrollable).first);
+    /// पहले से कुछ चुना नहीं होता: छात्र प्लान चुनता है, तब भुगतान
+    Future<void> toPay(WidgetTester t, [String plan = 'prl_plan_y1']) async {
+      await _wait(t);
+      await t.ensureVisible(find.byKey(ValueKey(plan)));
+      await settle(t);
+      await t.tap(find.byKey(ValueKey(plan)));
       await settle(t);
     }
 
@@ -364,8 +368,9 @@ void main() {
         final box = t.getSize(find.byKey(const ValueKey('rzp_pay')));
         expect(box.height, inInclusiveRange(44, 48), reason: '44dp पट्टी (+3D होंठ)');
         await _shot(t, 'pay_$tag');
-        await t.scrollUntilVisible(find.byKey(const ValueKey('rzp_check')), 150, scrollable: find.byType(Scrollable).first);
-        await settle(t);
+        await t.tap(find.byKey(const ValueKey('pay_tab_1')));
+        await _wait(t);
+        expect(find.byKey(const ValueKey('rzp_check')), findsOneWidget);
         for (final k in ['rzp_or', 'prl_upi', 'prl_wa', 'prl_appid', 'premium_code', 'premium_unlock', 'rzp_wa']) {
           expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
         }
@@ -381,10 +386,10 @@ void main() {
       await t.tap(find.byKey(const ValueKey('rzp_pay')));
       await _wait(t);
       expect(c.opened, hasLength(1));
-      expect(c.opened.single['amount'], 40000, reason: 'सुझाई योजना 1 साल');
+      expect(c.opened.single['amount'], 40000, reason: 'चुनी योजना 1 साल');
       expect(find.byKey(const ValueKey('rzp_success')), findsOneWidget);
       expect(find.textContaining('GJGJ'), findsNothing);
-      expect(find.textContaining('20-12-2027'), findsOneWidget);
+      expect(t.widget<Text>(find.byKey(const ValueKey('pay_ok_s'))).data, contains('20-12-2027'));
       await _shot(t, 'success_hi360');
       await t.tap(find.byKey(const ValueKey('rzp_continue')));
       await _wait(t);
@@ -466,7 +471,7 @@ void main() {
       final r = FakeRelay()..packs = false, c = FakeCheckout(RzpCheckoutStatus.success);
       final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
       await t.pumpWidget(app(s, AitRechargeScreen(api: AitApi(prefs: s.store.prefs, appId: 'ABCDEFGH'), appId: 'ABCDEFGH', rzp: pay)));
-      await _wait(t);
+      await toPay(t, 'ait_pack_20');
       await t.tap(find.byKey(const ValueKey('rzp_pay')));
       await _wait(t);
       expect(find.byKey(const ValueKey('rzp_msg_relayDown')), findsOneWidget);

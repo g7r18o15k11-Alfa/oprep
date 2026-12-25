@@ -156,10 +156,9 @@ String proExpText(String exp, [String lang = 'hi']) =>
 
 /// Razorpay से PRO: रिले से order → checkout → रिले से जाँच + कोड → मौजूदा अनलॉक-रास्ते (Premium.unlock) से लागू।
 class RazorpayPay {
-  RazorpayPay({required this.prefs, required this.appId, required this.checkout, required this.redeem, AitHttp? http, String? viewKey, String? Function()? have})
+  RazorpayPay({required this.prefs, required this.appId, required this.checkout, required this.redeem, AitHttp? http, String? viewKey, this._have})
       : _http = http ?? defaultAitHttp,
-        _key = viewKey,
-        _have = have;
+        _key = viewKey;
   final SharedPreferences prefs;
 
   /// 8 अक्षर का ऐप-ID (बिना "-")

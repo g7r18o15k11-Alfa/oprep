@@ -184,22 +184,17 @@ void main() {
         _direct();
         await t.pumpWidget(app(st, PremiumScreen(what: (l) => l == 'en' ? 'Revolt of 1857' : '1857 का विद्रोह')));
         await settle(t);
-        expect(find.byKey(const ValueKey('prl_hero')), findsOneWidget);
+        expect(find.byKey(const ValueKey('prl_what')), findsOneWidget);
         expect(find.byKey(const ValueKey('prl_plan_y1')), findsOneWidget);
         await _shot(t, 'lock_direct_$tag');
-        final list = find.byType(Scrollable).first;
-        await t.scrollUntilVisible(find.byKey(const ValueKey('rzp_check')), 150, scrollable: list);
-        await settle(t);
         for (final k in ['prl_upi', 'prl_wa', 'premium_code', 'premium_unlock', 'prl_appid']) {
           expect(find.byKey(ValueKey(k)), findsNothing, reason: 'भुगतान केवल Razorpay (25 दिसं): $k');
         }
         expect(find.textContaining(Premium.instance.appIdShown), findsNothing);
-        await _shot(t, 'lock_direct_${tag}_bottom');
         // योजना बदलें → भुगतान-बटन की रकम बदले
-        await t.scrollUntilVisible(find.byKey(const ValueKey('prl_plan_m1')), -150, scrollable: list);
         await t.tap(find.byKey(const ValueKey('prl_plan_m1')));
         await settle(t);
-        expect(find.textContaining('₹50'), findsWidgets);
+        expect(find.descendant(of: find.byKey(const ValueKey('rzp_pay')), matching: find.textContaining('₹50')), findsOneWidget);
         expect(t.takeException(), isNull, reason: 'overflow नहीं');
         await _end(t);
       });
