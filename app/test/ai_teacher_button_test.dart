@@ -166,7 +166,7 @@ void main() {
         // पट्टी के शब्द पूरे (… से कटे नहीं)
         for (final e in find.descendant(of: ai, matching: find.byType(RichText)).evaluate()) {
           final rt = e.widget as RichText;
-          final tp = TextPainter(text: rt.text, textDirection: TextDirection.ltr, maxLines: 1, textScaler: rt.textScaler)
+          final tp = TextPainter(text: rt.text, textDirection: TextDirection.ltr, maxLines: rt.maxLines, textScaler: rt.textScaler)
             ..layout(maxWidth: (e.renderObject! as RenderBox).size.width + .5);
           expect(tp.didExceedMaxLines, isFalse, reason: 'कटा: ${rt.text.toPlainText()}');
         }

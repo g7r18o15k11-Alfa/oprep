@@ -139,7 +139,13 @@ void main() {
       expect(ys, [...ys]..sort());
       // नियॉन स्क्वॉड (20 दिसं): पट्टी पर केवल छोटा शीर्षक; आख़िर में "दोस्त को ALFA में बुलाओ"
       expect(find.text(st.s.t('cx_loot')), findsOneWidget);
-      expect(t.getTopLeft(find.byKey(const ValueKey('cm_invite'))).dy, greaterThan(ys.last));
+      expect(t.getTopLeft(find.byKey(const ValueKey('cm_invite'))).dy, ys.last);
+      // 25 दिसं: एक पंक्ति में दो बटन — तीन पंक्तियाँ, सब बराबर चौड़े, छहों पहली स्क्रीन में
+      expect(ys.toSet(), hasLength(3));
+      final rs = [for (final k in ['cm_friends', 'cm_challenges', 'cm_groups', 'cm_loot', 'cm_qa', 'cm_invite']) t.getRect(find.byKey(ValueKey(k)))];
+      expect(rs.map((r) => r.width).toSet(), hasLength(1));
+      expect(rs.last.bottom, lessThan(640));
+      expect(rs[1].right, t.getRect(find.byKey(const ValueKey('lb_card'))).right, reason: 'दायाँ किनारा ऊपर के डिब्बे की सीध में');
       expect(find.byIcon(Icons.casino_rounded), findsNothing);
       await shot(t, n(60, 'community'));
       await t.drag(find.byType(Scrollable).first, const Offset(0, -900));
