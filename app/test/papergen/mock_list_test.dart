@@ -16,6 +16,7 @@ import 'package:oprep/engine/papergen/pg_service.dart';
 import 'package:oprep/engine/papergen/practice_mocks.dart';
 import 'package:oprep/pdf/mock_pdf.dart';
 import 'package:oprep/pdf/pdf_file.dart';
+import 'package:oprep/pdf/pdf_source.dart';
 import 'package:oprep/screens/mock_pdf.dart';
 import 'package:oprep/screens/papers.dart';
 import 'package:oprep/screens/test_runner.dart';
@@ -201,13 +202,13 @@ void main() {
       for (final i in [Icons.share_rounded, Icons.share, Icons.print, Icons.print_rounded, Icons.download_rounded, Icons.save_alt_rounded, Icons.open_in_new_rounded]) {
         expect(find.byIcon(i), findsNothing);
       }
-      final f = v.pdf!.file;
+      final f = (v.pdf! as MockPdfSource).pages.file;
       // ignore: avoid_print
       print('PDF $exam ${v.pdf!.count} पन्ने ${f.lengthSync() ~/ 1024} KB');
       if (shots != null) f.copySync('$shots/$exam.pdf');
       await t.tap(find.byKey(const ValueKey('mpdf_next')));
       await pumpN(t, 4, 100);
-      expect(v.page, 1);
+      expect(find.byKey(const ValueKey('mpdf_page_1')), findsOneWidget);
       Navigator.pop(t.element(find.byType(MockPdfScreen)));
       await pumpN(t, 8, 100);
       expect(secure.last, 'off');

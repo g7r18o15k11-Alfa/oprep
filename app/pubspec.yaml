@@ -67,6 +67,8 @@ flutter:
     # AI टीचर (दौर 8): सर/मैम के चेहरे (128² PNG) + हाय/बोलना/सुनना के चलते WebP (128², कुल ~485 KB)
     - assets/ai_teacher/
     - assets/info/
+    # स्टडी नोट्स की PDF की सूची (Drive पते); इंटरनेट से नई सूची आती है (lib/pdf/notes_pdf_repo.dart)
+    - assets/notes_pdf/
     # गुरुजी चरण 1: सिपाही का ट्रेंड (tools/guru/gen_sipahi_trend.py से; ~240 KB)
     - assets/guru/
     # आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई आवाज़; tools/voice/) — दोनों ऐप-रूपों में, ~3.7 MB

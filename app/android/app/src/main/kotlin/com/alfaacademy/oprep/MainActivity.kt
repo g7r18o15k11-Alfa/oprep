@@ -34,6 +34,7 @@ class MainActivity : FlutterActivity() {
     private var pendingMax = 180
     private var music: MusicTrack? = null
     private var musicCh: MethodChannel? = null
+    private var notesPdf: NotesPdf? = null
     private var pendingPerms: MethodChannel.Result? = null
     private var pendingPermNames: Array<String> = arrayOf()
 
@@ -183,6 +184,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         launchOf(intent)?.let { pendingLaunch = it }
         pay.attach(flutterEngine.dartExecutor.binaryMessenger)
+        notesPdf = NotesPdf(flutterEngine.dartExecutor.binaryMessenger)
         (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.let { ensureChannels(it) }
         // देश की पहचान SIM से (कोई permission नहीं चाहिए)
         device = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/device").also { ch ->
@@ -353,6 +355,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         try { music?.stop() } catch (_: Exception) {}
+        notesPdf?.dispose()
         super.onDestroy()
     }
 
