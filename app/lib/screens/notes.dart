@@ -9,6 +9,7 @@ import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
 import '../master/master_models.dart' show NoteRef, noteMdForReading;
+import '../pdf/notes_pdf_repo.dart';
 import '../widgets/common.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
@@ -18,6 +19,7 @@ import '../widgets/rewards.dart';
 import '../widgets/study_zone.dart';
 import '../widgets/topic_picker.dart';
 import 'launchers.dart';
+import 'notes_pdf.dart';
 import 'oneliners.dart';
 import 'test_runner.dart';
 import '../widgets/voice_button.dart';
@@ -299,6 +301,12 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                     onPick: pickSource,
                     onFullscreen: () => setFullscreen(true),
                     scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
+                    pdf: NotesPdfButton(pdfs: [
+                      if (src == 'ncert')
+                        for (final r in ncertRefs ?? const <NoteRef>[]) (key: NotesPdfRepo.ncertKey(r.id), title: r.name(st.lang))
+                      else
+                        (key: NotesPdfRepo.examKey(widget.exam, t.id), title: t.name(st.lang)),
+                    ]),
                     trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
                   ),
                   // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
@@ -795,8 +803,11 @@ class _EndCard extends StatelessWidget {
 /// v0.4 (निदेशक): नोट्स-पाठक के ऊपर दो बड़े, कम ऊँचाई वाले बटन — [ALFA स्टडी नोट्स] [NCERT नोट्स]।
 /// चुना = चमकीला सुनहरा भरा (20 दिसं: NCERT भी सुनहरा, पहले हरा), दूसरा धुँधला; जो इस टॉपिक का न हो वह धुँधला + "उपलब्ध नहीं"।
 class NoteSourceToggle extends StatelessWidget {
-  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing, this.onFullscreen, this.scrollToggle});
+  const NoteSourceToggle({super.key, required this.value, required this.alfaOk, required this.ncertOk, required this.onPick, this.trailing, this.onFullscreen, this.scrollToggle, this.pdf});
   final String value;
+
+  /// इसी नोट की PDF (NotesPdfButton; PDF न हो तो कुछ नहीं दिखता)
+  final Widget? pdf;
 
   /// F1: पूरी-स्क्रीन बटन के ठीक बाएँ — पढ़ने की दिशा ([ReaderScrollToggle])
   final Widget? scrollToggle;
@@ -881,9 +892,11 @@ class NoteSourceToggle extends StatelessWidget {
         const SizedBox(width: 6),
         // निदेशक (20 दिसं): चुना = सुनहरा (ALFA हो या NCERT), बाक़ी = डिम
         seg('ncert', s.t('ns_ncert'), G.goldGrad, G.onGold, ncertOk ?? true, flex: 4),
+        ?pdf,
         if (scrollToggle != null) ...[const SizedBox(width: 4), scrollToggle!],
         if (onFullscreen != null) ...[SizedBox(width: scrollToggle != null ? 2 : 6), Expanded(flex: 4, child: ReaderFullBtn(onTap: onFullscreen!))],
-        if (trailing != null) ...[const SizedBox(width: 4), trailing!],
+        // बहुत छोटा फ़ोन (320): PDF बटन की जगह बने, इसलिए आवाज़ का छोटा बटन नहीं
+        if (trailing != null && (pdf == null || MediaQuery.sizeOf(context).width >= 350)) ...[const SizedBox(width: 4), trailing!],
       ]),
     );
   }

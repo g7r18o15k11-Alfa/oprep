@@ -6,6 +6,7 @@ import '../core/app_state.dart';
 import '../engine/study_pick.dart' show notesComplete, wordCount;
 import '../master/master_models.dart';
 import '../master/master_ui.dart' show MbLoading, MbOffline;
+import '../pdf/notes_pdf_repo.dart';
 import '../widgets/common.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
@@ -14,6 +15,7 @@ import '../widgets/paged_reader.dart';
 import '../widgets/rewards.dart' show EmptyState;
 import '../widgets/study_zone.dart';
 import 'notes.dart';
+import 'notes_pdf.dart';
 
 /// मास्टर बैंक › उप-टॉपिक के ALFA / NCERT नोट्स — दौर 3 (निदेशक, 20 दिसं, बिंदु 14): वही साझा e-book रीडर जो पढ़ाई टैब के
 /// नोट्स में है (notes.dart): ऊपर ← · घड़ी · फ़ॉन्ट · A−/A+ · थीम · रोशनी, नीली टॉपिक-पट्टी, [ALFA] [NCERT] [फुल स्क्रीन],
@@ -180,6 +182,9 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
               onPick: pickSource,
               onFullscreen: () => setFullscreen(true),
               scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
+              pdf: NotesPdfButton(pdfs: [
+                if (NotesPdfRepo.masterKey(ref.kind, ref.id) case final k?) (key: k, title: ref.name(st.lang)),
+              ]),
             ),
             ReaderProgressLine(value: scrolled),
           ],
