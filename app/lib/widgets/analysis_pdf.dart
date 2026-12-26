@@ -1,0 +1,106 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../content/models.dart';
+import '../engine/study_pick.dart';
+import '../pdf/notes_pdf_repo.dart';
+import '../screens/notes_pdf.dart';
+import 'common.dart';
+import 'gfx/game.dart';
+import 'page_kit.dart';
+import 'premium_gate.dart';
+
+/// परीक्षा × विषय की एक विश्लेषण PDF (निदेशक, 26 दिसंबर 2026): विषय के हर टॉपिक का विश्लेषण और उसी के नीचे वन-लाइनर।
+/// सूची की चाबी 'analysis/<परीक्षा>/<विषय-कोड>'; उस विषय की PDF सूची में न हो तो बटन नहीं दिखता।
+class AnalysisPdfs {
+  AnalysisPdfs._();
+
+  /// जिस टॉपिक का मास्टर-कोड नहीं (दरोगा, सिपाही), उसका विषय
+  static const _subject = {
+    'history': 'HIS', 'geography': 'GEO', 'polity': 'POL', 'economy': 'ECO', 'physics': 'PHY', 'chemistry': 'CHE', 'bio': 'BIO', 'general_science': 'STC', //
+    'bihar_gk': 'BHR', 'current_affairs': 'CA', 'maths': 'MAT', 'reasoning': 'REA', 'hindi': 'HIN', 'english': 'ENG', 'misc': 'SGK',
+  };
+
+  /// इनकी अलग PDF न हो तो ये स्थैतिक GK वाली में हैं
+  static const _inGk = {'ART', 'ENV', 'STC', 'LAW'};
+
+  static String _code(Topic t) => t.mt == null ? _subject[t.chapter.subject.id] ?? '' : t.mt!.split('-').first;
+
+  /// चुनाव के कोड, ज़्यादा टॉपिक वाला पहले
+  static List<String> codes(StudyPick p) {
+    final n = <String, int>{};
+    for (final t in p.topic != null ? [p.topic!] : [for (final c in p.chapter == null ? p.subject.chapters : [p.chapter!]) ...c.topics]) {
+      final c = _code(t);
+      if (c.isNotEmpty) n[c] = (n[c] ?? 0) + 1;
+    }
+    return n.keys.toList()..sort((a, b) => n[b]!.compareTo(n[a]!));
+  }
+
+  static String key(String exam, String code) => 'analysis/$exam/$code';
+
+  static Future<List<String>> find(NotesPdfRepo repo, String exam, StudyPick p) async {
+    final out = <String>{};
+    for (final c in codes(p)) {
+      if (await repo.find(key(exam, c), 'hi') != null) {
+        out.add(c);
+      } else if (_inGk.contains(c) && await repo.find(key(exam, 'SGK'), 'hi') != null) {
+        out.add('SGK');
+      }
+    }
+    return out.toList();
+  }
+}
+
+class AnalysisPdfButtons extends StatefulWidget {
+  const AnalysisPdfButtons({super.key, required this.exam, required this.pick, this.repo});
+  final String exam;
+  final StudyPick pick;
+  final NotesPdfRepo? repo;
+  @override
+  State<AnalysisPdfButtons> createState() => _AnalysisPdfButtonsState();
+}
+
+class _AnalysisPdfButtonsState extends State<AnalysisPdfButtons> {
+  List<String> _codes = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(() async {
+      final l = await AnalysisPdfs.find(widget.repo ?? NotesPdfRepo.instance, widget.exam, widget.pick);
+      if (mounted && l.isNotEmpty) setState(() => _codes = l);
+    }());
+  }
+
+  Future<void> _open(String code) async {
+    final st = AppScope.read(context);
+    String title(String l) => st.s.f('tt_pdf_of', {'s': st.s.t('tt_pdf_$code')});
+    // पूरे विषय की PDF: मुफ़्त महीने के बाद PRO में
+    if (!ProAccess.unlocked && !await ensurePremium(context, what: title) || !mounted) return;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => NotesPdfScreen(pdf: (key: AnalysisPdfs.key(widget.exam, code), title: title(st.lang)), lang: 'hi', repo: widget.repo)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_codes.isEmpty) return const SizedBox.shrink();
+    final s = AppScope.of(context).s;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(children: [
+        for (final c in _codes)
+          GameBtn(
+            key: ValueKey('tt_pdf_$c'),
+            label: s.f('tt_pdf', {'s': s.t('tt_pdf_$c')}),
+            icon: Icons.picture_as_pdf_rounded,
+            kind: GameBtnKind.danger,
+            onTap: () => _open(c),
+          ),
+        KitNote(s.t('tt_pdf_s')),
+      ]),
+    );
+  }
+}

@@ -1,13 +1,22 @@
 // "एग्ज़ाम ट्रेंड एंड एनालिसिस" (निदेशक, 26 दिसंबर 2026): स्टडी नोट के ऊपर बटन; हर टॉपिक का विश्लेषण।
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/content/models.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/strings_en.dart';
+import 'package:oprep/core/strings_hi.dart';
 import 'package:oprep/core/topic_trend.dart';
 import 'package:oprep/engine/study_pick.dart';
+import 'package:oprep/master/master_repo.dart';
+import 'package:oprep/pdf/notes_pdf_repo.dart';
+import 'package:oprep/screens/notes_pdf.dart';
 import 'package:oprep/screens/topic_trend.dart';
+import 'package:oprep/widgets/analysis_pdf.dart';
+import 'package:oprep/widgets/premium_gate.dart';
 import 'package:oprep/widgets/topic_picker.dart';
 
 import 'aaj_feedback_test.dart' show fonts;
@@ -66,7 +75,7 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       final st = await seeded(t, lang: lang);
-      for (final (exam, id) in const [('sipahi', 'history-1-1'), ('sscgd', 'mb-bio-gen-02'), ('agniveer', 'mb-his-anc-01')]) {
+      for (final (exam, id) in const [('sipahi', 'history-1-1'), ('sscgd', 'mb-bio-gen-02'), ('agniveer', 'mb-his-anc-01'), ('bssc', 'mb-his-anc-01')]) {
         final m = (await t.runAsync(() => st.repo.manifest(exam)))!;
         final pick = _pick(m, id);
         await t.pumpWidget(app(st, Scaffold(body: SingleChildScrollView(child: StudyActions(exam: exam, pick: pick)))));
@@ -96,4 +105,63 @@ void main() {
       await teardown(t);
     });
   }
+
+  testWidgets('विषय की विश्लेषण PDF: विषय का कोड, GK में मिले कोड, सूची में न हो तो बटन नहीं; महीने बाद ताला', (t) async {
+    final st = await seeded(t);
+    final repo = NotesPdfRepo(bundle: _Index({for (final k in ['bssc/HIS', 'bssc/SGK', 'daroga/GEO', 'daroga/ENV', 'ntpc/HIS']) 'analysis/$k': {'hi': {'d': 'x', 's': 'a' * 64, 'n': 900000}}}), fetcher: _Off(), dir: Directory.systemTemp.createTempSync('apdf'));
+    Future<List<String>> codes(String exam, StudyPick p) async => (await t.runAsync(() => AnalysisPdfs.find(repo, exam, p)))!;
+    final b = (await t.runAsync(() => st.repo.manifest('bssc')))!, d = (await t.runAsync(() => st.repo.manifest('daroga')))!, n = (await t.runAsync(() => st.repo.manifest('ntpc')))!;
+    StudyPick whole(Manifest m, String id) => StudyPick(subject: m.subjects.firstWhere((x) => x.id == id), scope: PickScope.subject, tab: 0);
+    expect(await codes('bssc', whole(b, 'history')), ['HIS']);
+    expect(await codes('bssc', whole(b, 'misc')), ['SGK']); // कला वाले टॉपिक भी इसी में, दो बार नहीं
+    expect(await codes('bssc', whole(b, 'maths')), isEmpty);
+    expect((await codes('daroga', whole(d, 'geography'))).toSet(), {'GEO', 'ENV'}); // बिना मास्टर-कोड वाले टॉपिक विषय से
+    expect(await codes('ntpc', whole(n, 'general_awareness')), ['HIS']);
+    // हर कोड का नाम दोनों भाषाओं में
+    for (final e in allExams) {
+      for (final x in (await t.runAsync(() => st.repo.manifest(e)))!.subjects) {
+        for (final c in AnalysisPdfs.codes(StudyPick(subject: x, scope: PickScope.subject, tab: 0))) {
+          if (c == 'LAW') continue;
+          expect(stringsHi['tt_pdf_$c'], isNotNull, reason: '$e $c');
+          expect(stringsEn['tt_pdf_$c'], isNotNull, reason: '$e $c');
+        }
+      }
+    }
+    final was = NotesPdfRepo.instance;
+    NotesPdfRepo.instance = repo;
+    addTearDown(() => NotesPdfRepo.instance = was);
+    t.view.physicalSize = const Size(360, 1500);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(app(st, TopicTrendScreen(exam: 'bssc', pick: _pick(b, 'mb-his-mod-01'))));
+    await _settle(t);
+    await loadImages(t);
+    await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/topic_trend/hi_360_bssc_pdf.png'));
+    await t.pumpWidget(const SizedBox());
+    addTearDown(() => ProAccess.debugEnforce = ProAccess.debugPaid = ProAccess.debugTrial = null);
+    for (final locked in [false, true]) {
+      ProAccess.debugEnforce = locked;
+      ProAccess.debugPaid = ProAccess.debugTrial = false;
+      await t.pumpWidget(app(st, Scaffold(body: AnalysisPdfButtons(key: UniqueKey(), exam: 'bssc', pick: whole(b, 'history'), repo: repo))));
+      await _settle(t);
+      await t.tap(find.byKey(const ValueKey('tt_pdf_HIS')));
+      await _settle(t);
+      expect(find.byType(NotesPdfScreen), locked ? findsNothing : findsOneWidget);
+      expect(find.byType(PremiumScreen), locked ? findsOneWidget : findsNothing);
+      await t.pumpWidget(const SizedBox());
+    }
+    await teardown(t);
+  });
+}
+
+class _Index extends CachingAssetBundle {
+  _Index(this.files);
+  final Map<String, Object> files;
+  @override
+  Future<ByteData> load(String key) async => ByteData.sublistView(utf8.encode(jsonEncode({'v': 1, 'files': files})));
+}
+
+class _Off implements MasterFetcher {
+  @override
+  Future<Uint8List> get(Uri url) async => throw const SocketException('बंद');
 }

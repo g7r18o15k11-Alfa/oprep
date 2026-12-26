@@ -64,6 +64,7 @@ class _NotesPdfScreenState extends State<NotesPdfScreen> {
   /// पढ़ाई का समय उसी खाते में जिसमें text नोट का (NCERT: 'master|ncert-…')
   String get studyTopic {
     final k = widget.pdf.key;
+    if (k.startsWith('analysis/')) return k.substring(9).replaceFirst('/', '|analysis-');
     return k.startsWith('ncert/') ? 'master|ncert-${k.substring(6)}' : k.replaceFirst('/', '|');
   }
 

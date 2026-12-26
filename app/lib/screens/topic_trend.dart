@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../content/models.dart';
 import '../core/topic_trend.dart';
 import '../engine/study_pick.dart';
+import '../widgets/analysis_pdf.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
@@ -32,6 +33,7 @@ class TopicTrendScreen extends StatelessWidget {
                 textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: G.gold1, h: 1.2)),
             Text([st.examName(exam), pick.subject.name(st.lang)].join(' · '), textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.35)),
             const SizedBox(height: 8),
+            AnalysisPdfButtons(exam: exam, pick: pick),
             if (d != null) ..._topic(context, t!, d) else ..._list(context, all!),
           ]);
         },
