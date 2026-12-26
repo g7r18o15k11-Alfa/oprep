@@ -14,7 +14,10 @@ def say(*a):
     log.flush()
 
 
-def adb(*a): return subprocess.run(['adb', *a], capture_output=True, text=True).stdout.strip()
+def adb(*a):
+    try: return subprocess.run(['adb', *a], capture_output=True, text=True, errors='replace', timeout=45).stdout.strip()
+    except subprocess.TimeoutExpired: say('  (adb अटका:', ' '.join(a)[:90], ')'); return ''
+
 def sh(c): return adb('shell', c)
 def emu(*a): return adb('emu', *a)
 def rx(do, *kv): return sh(f"am broadcast -n {PKG}/.TestRx --es do {do} " + ' '.join(kv))
@@ -33,7 +36,7 @@ def nodes(x): return [(m[1], m[2], tuple(int(m[i]) for i in (3, 4, 5, 6))) for m
 def texts(): return ' | '.join(t or d for t, d, _ in nodes(ui()) if t or d)
 
 
-def shot(n): subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True)
+def shot(n): subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True, timeout=60)
 
 
 def tap(label, exact=True):
@@ -158,7 +161,8 @@ def main():
     check('म्यूट', 'isMuted: true' in a, a[:200])
     shot('03_mute'); tap('आवाज़ बंद')
     a0 = audio(); tap('स्पीकर'); time.sleep(1.5); a = audio(); shot('04_speaker'); say('  पहले', a0[:160]); say('  बाद', a[:160])
-    r = lambda x: re.search(r'route: (\w+)', x); check('स्पीकर बदला', r(a0) and r(a) and r(a0)[1] != r(a)[1] or 'supportedRouteMask: SPEAKER' in a0, a[:160])
+    if 'supportedRouteMask: SPEAKER,' in a0: say('INFO emulator में केवल स्पीकर है, कान वाला रास्ता फ़ोन पर जाँचना है')
+    else: r = lambda x: re.search(r'route: (\w+)', x); check('स्पीकर बदला', r(a0) and r(a) and r(a0)[1] != r(a)[1], a[:160])
     tap('स्पीकर')
     tap('रोकें'); check('होल्ड', wait(lambda: 'held' in gsm() or 'होल्ड पर' in texts()), gsm()); tap('रोकें'); wait(lambda: 'active' in gsm())
     tap('कीपैड'); shot('05_pad'); tap('5'); check('कीपैड का अंक', '5' in texts()); tap('कीपैड छिपाएँ')
@@ -235,10 +239,6 @@ def main():
     # 7) ब्लॉक
     say(js(f"nb('block','{D}',true).then(JSON.stringify)")); emu('gsm', 'call', D); time.sleep(4); check('ब्लॉक नंबर नहीं बजा', 'CallActivity' not in top() and 'उठाएँ' not in texts()); emu('gsm', 'cancel', D); js(f"nb('block','{D}',false).then(JSON.stringify)")
 
-    # 8) आपातकालीन कॉल (emulator में नक़ली नेटवर्क)
-    rx('place', '--es num', '112', '--ei sim 0'); time.sleep(5); shot('27_emergency'); say('112:', gsm(), top())
-    check('आपातकालीन कॉल लगी', 'outbound' in gsm() or '112' in sh('dumpsys telecom')[-20000:], gsm()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
-
     # 9) कॉल-सूची
     say('कॉल-सूची', str(js("nb('calls',30,'0').then(JSON.stringify)"))[:600])
 
@@ -247,7 +247,13 @@ def main():
     for n, e in [('40_recent', "ALFA.set({st:[],setup:0,tab:'r'})"), ('41_list', "ALFA.set({tab:'c'})"), ('42_pad', "ALFA.set({tab:'k',dial:'52'})"), ('43_aca', "ALFA.set({tab:'a'})"), ('44_person', f"ALFA.go('s',{{p:ALFA.D.who('{A}'),num:'{A}'}})"), ('45_side', "ALFA.go('side')"), ('46_setup', "ALFA.set({st:[],setup:1})")]:
         js(f'({e},1)'); time.sleep(1.5); shot(n)
     check('असली पन्ना: कॉन्टैक्ट और कॉल-सूची', js("ALFA.G.phone.length>0 && ALFA.G.calls.length>0") is True, str(js("JSON.stringify([ALFA.G.phone.length,ALFA.G.calls.length,ALFA.G.info])"))[:300])
-    js("(ALFA.set({st:[],setup:0,tab:'k',dial:''}),1)"); sh('input keyevent BACK'); time.sleep(1); check('पीछे वाला बटन: कीपैड से हाल की', js("ALFA.S.tab") == 'r')
+    js("(ALFA.set({st:[],setup:0,tab:'k',dial:''}),1)"); time.sleep(1)
+    z = json.loads(js("JSON.stringify([...document.querySelectorAll('.num')].filter(e=>/^[0-9]$/.test(e.textContent)).map(e=>{const r=e.getBoundingClientRect(),d=devicePixelRatio;return [e.textContent,(r.x+r.width/2)*d,(r.y+r.height/2)*d]}))"))
+    m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); off = int(m[2]) if m else 0
+    p = {k: (int(x), int(y) + off) for k, x, y in z}
+    sh(f"input swipe {p['0'][0]} {p['0'][1]} {p['0'][0]} {p['0'][1]} 900"); time.sleep(1); sh(f"input tap {p['9'][0]} {p['9'][1]}"); time.sleep(.6)
+    check('0 दबाए रखने पर +', js('ALFA.S.dial') == '+9', str(js('ALFA.S.dial'))); js("(ALFA.set({dial:''}),1)"); time.sleep(.5)
+    sh('input keyevent BACK'); time.sleep(1); check('पीछे वाला बटन: कीपैड से हाल की', js("ALFA.S.tab") == 'r')
     sh('input keyevent HOME'); sh(f"am start -a android.intent.action.DIAL -d tel:{B} -n {PKG}/.MainActivity"); time.sleep(2); check('दूसरे ऐप से नंबर आया', js("ALFA.S.dial") == B, str(js("ALFA.S.dial"))); shot('47_dial')
     js("(ALFA.set({dial:''}),1)")
 
@@ -261,6 +267,12 @@ def main():
     emu('gsm', 'call', B); time.sleep(8); shot('28_fallback'); t = texts(); say('मूल डायलर:', top(), t[:400])
     check('दो बार गिरने पर मूल डायलर', 'dialer/com.android.incallui' in sh('dumpsys activity services | grep -i incall') + sh('dumpsys telecom | grep -i incall') or 'com.google.android.dialer' in sh('dumpsys telecom'), '')
     emu('gsm', 'cancel', B); time.sleep(2)
+    # 8) आपातकालीन कॉल (emulator में नक़ली नेटवर्क)
+    sh(f'run-as {PKG} rm -f files/safe files/crash1'); rx('note', '--es num', B, '--es txt', 'xyz')
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); time.sleep(1); check('सुरक्षित मोड हटाने पर अपना पर्दा लौटा', 'active' in gsm(), gsm()); tap('कॉल काटें'); time.sleep(2)
+    rx('place', '--es num', '112', '--ei sim 0'); time.sleep(5); shot('27_emergency'); check('आपातकालीन पर पॉपअप सिमटा', 'यह कौन है' not in texts() and 'नोट लिखें' not in texts()); say('112:', gsm(), top())
+    check('आपातकालीन कॉल लगी', 'outbound' in gsm() or '112' in sh('dumpsys telecom')[-20000:], gsm()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
+
     say(sh(f'run-as {PKG} cat files/crash_log.txt')[:300])
     say('logcat', adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'alfa:E')[-3000:])
     open(f'{OUT}/telecom.txt', 'w').write(sh('dumpsys telecom')); open(f'{OUT}/logcat.txt', 'w').write(adb('logcat', '-d')[-400000:])

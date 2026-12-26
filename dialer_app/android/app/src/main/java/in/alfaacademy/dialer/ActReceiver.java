@@ -13,6 +13,7 @@ public class ActReceiver extends BroadcastReceiver {
         String a = String.valueOf(i.getAction());
         if (a.equals("end")) { Call r = Calls.ringing(); Calls.end(r != null ? r : Calls.main()); }
         else if (a.equals("poke")) { PopService.noteStamp++; PopService.poke(c); }
+        else if (a.equals("mini")) { PopService.mini = true; PopService.remMini = true; PopService.poke(c); }   // आपातकालीन कॉल: कुछ न ढके
         else if (a.equals("classoff")) { Db.kvSet(c, "cls", "0"); classNote(c); }
     }
 

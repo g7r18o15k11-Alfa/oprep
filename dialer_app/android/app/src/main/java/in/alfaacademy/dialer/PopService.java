@@ -108,7 +108,7 @@ public class PopService extends Service implements Calls.Watch {
             drop(callV);
             callV = null;
             clock = null;
-            if (show) { callV = box(this, true, () -> { callSig = ""; render(); }); clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false)); time(clock); }
+            if (show) { callV = box(this, true, () -> { callSig = null; render(); }); clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false)); time(clock); }
         }
         boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible);
         String r = rs ? remNum + remMini + remAt + noteStamp : "";
@@ -116,7 +116,7 @@ public class PopService extends Service implements Calls.Watch {
             remSig = r;
             drop(remV);
             remV = null;
-            if (rs) { remV = remMini ? remPill() : remBox(this, () -> { remSig = ""; render(); }); wm.addView(remV, lp(remMini ? Gravity.TOP : Gravity.CENTER, remMini ? -2 : -1, !remMini)); }
+            if (rs) { remV = remMini ? remPill() : remBox(this, () -> { remSig = null; render(); }); wm.addView(remV, lp(remMini ? Gravity.TOP : Gravity.CENTER, remMini ? -2 : -1, !remMini)); }
         }
     }
 
@@ -259,7 +259,7 @@ public class PopService extends Service implements Calls.Watch {
         r.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
         r.addView(Ui.line(this, L.t("शेड्यूल: ", "Scheduled: ") + remName, 17, Ui.ink, true), Ui.lp(0, -2, 1));
         r.addView(Ui.line(this, L.t("खोलें", "Open"), 15, Ui.ac, true));
-        Ui.press(r, v -> { remMini = false; remSig = ""; render(); });
+        Ui.press(r, v -> { remMini = false; remSig = null; render(); });
         f.addView(r, Ui.fl(-1, -2, Gravity.TOP));
         return f;
     }

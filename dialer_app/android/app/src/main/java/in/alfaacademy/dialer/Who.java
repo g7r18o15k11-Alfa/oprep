@@ -85,7 +85,7 @@ final class Who {
 
     static String pretty(String n) {
         String k = Db.key(n);
-        return k.matches("\\d{10}") ? k.substring(0, 5) + " " + k.substring(5) : n == null ? "" : n;
+        return k.matches("[2-9]\\d{9}") ? k.substring(0, 5) + " " + k.substring(5) : n == null ? "" : n;
     }
 
     String title() { return known ? name : net.isEmpty() ? (key.isEmpty() ? name : L.t("अनजान नंबर", "Unknown number")) : net; }

@@ -58,7 +58,8 @@ final class Tel {
         if (c.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED && !(emergency(c, number.trim()) && !isDefault(c))) {
             try {
                 Bundle b = new Bundle();
-                if (!emergency(c, number.trim())) {
+                if (emergency(c, number.trim())) c.sendBroadcast(new Intent(c, ActReceiver.class).setAction("mini"));
+                else {
                     List<PhoneAccountHandle> l = sims(c);
                     if (sim >= 1 && sim <= l.size() && l.size() > 1) b.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, l.get(sim - 1));
                 }
