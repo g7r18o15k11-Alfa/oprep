@@ -104,6 +104,7 @@ kotlin {
 androidComponents {
     onVariants(selector().withFlavor("app" to "direct")) {
         it.packaging.jniLibs.useLegacyPackaging.set(true)
+        it.packaging.jniLibs.excludes.add("lib/x86_64/**") // plugin की छोटी .so भी नहीं: नहीं तो emulator पर इंस्टॉल होकर खुलता नहीं
     }
 }
 
