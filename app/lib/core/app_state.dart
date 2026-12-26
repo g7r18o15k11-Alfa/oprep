@@ -31,8 +31,8 @@ import 'room.dart';
 import 'storage.dart';
 import 'study_time.dart';
 
-/// चालू परीक्षाएँ (निदेशक, 26 नवंबर 2026) — अग्निवीर की सामग्री अभी नहीं ("जल्द")।
-const allExams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer'];
+/// चालू परीक्षाएँ, बिहार की पहले (निदेशक, 26 दिसंबर 2026)। नई परीक्षा: exam_shelf.dart में ready के साथ यहाँ भी।
+const allExams = ['sipahi', 'daroga', 'bssc', 'ntpc', 'sscgd', 'agniveer'];
 
 /// इस ऐप-रूप की परीक्षाएँ: मुख्य ऐप में सब, सिपाही-ऐप (flavor constable) में सिर्फ़ 'sipahi' (core/flavor.dart)।
 /// परीक्षा चुनने/दिखाने वाली हर सूची यही पढ़े।

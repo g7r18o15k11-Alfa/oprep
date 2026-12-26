@@ -83,3 +83,19 @@ class InfoPartView extends StatelessWidget {
         if (part.src != null) SourceLine(part.src!, key: ValueKey('src_${part.id}_${part.src.hashCode}')),
       ]);
 }
+
+/// छात्र की परीक्षा की आधिकारिक सूचना हमने जाँची नहीं: साफ़ कहो, नीचे दिख रही दूसरी परीक्षा को उसकी न समझे
+class NotCheckedNote extends StatelessWidget {
+  const NotCheckedNote({super.key, required this.exam, required this.showing});
+  final String exam, showing;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return SectionBox(
+      key: const ValueKey('info_not_checked'),
+      margin: const EdgeInsets.only(bottom: Bx.gap),
+      tone: C.jobs,
+      child: Text(s.f('c8_not_checked', {'exam': s.t('exam_short_$exam'), 'shown': showing}), style: const TextStyle(fontSize: 14.5, height: 1.4)),
+    );
+  }
+}

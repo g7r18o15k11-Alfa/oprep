@@ -54,6 +54,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
               items: [for (final e in d.syllabus) (e.id, e.name.of(lang))],
               onChanged: (v) => setState(() => _id = v),
             ),
+            if (locked == null && _id == null && widget.examId == null && !d.hasSyllabus(st.exam))
+              Padding(padding: const EdgeInsets.only(top: Bx.gap), child: NotCheckedNote(exam: st.exam, showing: syl.name.of(lang))),
             SectionBox(
               key: const ValueKey('sy_basis'),
               title: s.t('c8_sy_basis'),

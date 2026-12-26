@@ -17,10 +17,11 @@ from add_study_notes import write  # noqa: E402
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from practice_pool import DOUBT, FIGURE, LANG, LINED, NOW, OFFICE, stale  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc']
 # किस परीक्षा का स्तर और ढंग सबसे पास है
 NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 'ntpc', 'sscgd', 'agniveer'],
-        'sscgd': ['agniveer', 'sipahi', 'ntpc', 'daroga'], 'agniveer': ['sscgd', 'sipahi', 'ntpc', 'daroga'], 'ntpc': ['sscgd', 'sipahi', 'agniveer', 'daroga']}
+        'sscgd': ['agniveer', 'sipahi', 'ntpc', 'daroga'], 'agniveer': ['sscgd', 'sipahi', 'ntpc', 'daroga'], 'ntpc': ['sscgd', 'sipahi', 'agniveer', 'daroga'],
+        'bssc': ['ntpc', 'sipahi', 'daroga', 'sscgd', 'agniveer']}
 LOW, CAP, MIN = 10, 20, 5
 DEV = re.compile('[ऀ-ॿ]')
 PAPER = re.compile(r'(?i)BPSC|CSBC|दारोगा|दरोगा|सिपाही|NTPC|SSC|UPSC|प्रश्न-पत्र|आयोग|उत्तर-कुंजी|विलोपित')

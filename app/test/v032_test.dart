@@ -376,7 +376,7 @@ void main() {
       Future<void> openAndPick(String exam) async {
         expect(find.text(s.t('exam_sheet_title')), findsOneWidget);
         expect(find.byKey(const ValueKey('exam_sheet_note')), findsOneWidget);
-        for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']) {
+        for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
           expect(find.byKey(ValueKey('exam_pick_$e')), findsOneWidget, reason: e);
         }
         await t.ensureVisible(find.byKey(ValueKey('exam_pick_$exam')));

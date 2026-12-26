@@ -295,6 +295,7 @@ const Map<String, String> stringsHi = {
   'dr_hub_s': 'पावर-अप भी यहीं',
   // ---- v0.3.8 (c8): मेनू का नया क्रम, नौकरी की पूरी जानकारी, सिलेबस, सारे खेल मेनू में
   'c8_dr_ess_s': 'शुरुआती छात्र सबसे पहले इसे करें',
+  'c8_not_checked': '{exam} की आधिकारिक सूचना हम अभी जाँच नहीं पाए, इसलिए यहाँ नहीं दी है। नीचे {shown} की जानकारी है।',
   'c8_dr_jobs': 'नौकरी की सूचना',
   'c8_dr_jobinfo': 'नौकरी की पूरी जानकारी',
   'c8_dr_jobinfo_s': 'पद, योग्यता, पैटर्न और शुल्क — आधिकारिक सूचना से',
@@ -525,6 +526,7 @@ const Map<String, String> stringsHi = {
   // परीक्षा-बटन का छोटा नाम
   'exam_short_sipahi': 'बिहार सिपाही',
   'exam_short_daroga': 'बिहार दरोगा',
+  'exam_short_bssc': 'BSSC LDC',
   'exam_short_ntpc': 'RRB NTPC',
   'exam_short_sscgd': 'SSC GD',
   'exam_short_agniveer': 'अग्निवीर GD',
@@ -532,6 +534,8 @@ const Map<String, String> stringsHi = {
   'exam_sipahi_sub': 'CSBC · लिखित + PET',
   'exam_daroga': 'बिहार दरोगा (SI)',
   'exam_daroga_sub': 'BPSSC · प्रारंभिक + मुख्य + PET',
+  'exam_bssc': 'BSSC: LDC और सचिवालय सहायक',
+  'exam_bssc_sub': 'इंटर + स्नातक स्तर · प्रारंभिक + मुख्य',
   'exam_ntpc': 'रेलवे RRB NTPC',
   'exam_ntpc_sub': 'स्नातक व 12वीं स्तर · CBT',
   'exam_sscgd': 'SSC GD कांस्टेबल',

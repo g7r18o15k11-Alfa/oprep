@@ -128,12 +128,15 @@ def main():
            'daroga': {'size': 100, **build(bank(['BPSSC', 'BPSC'], 'बिहार पुलिस दरोगा (SI)', 2021), {'ALL': 100}, names)},
            'ntpc': {'size': 100, **build(passed('NT1'), CFG['NT1']['size'], names)},
            'sscgd': {'size': 80, **build(passed('SGD'), CFG['SGD']['size'], names)},
-           'agniveer': {'size': 50, **build(agniveer(), {'ALL': 50}, names)}}
+           'agniveer': {'size': 50, **build(agniveer(), {'ALL': 50}, names)},
+           'bssc': {'size': 150, **build(passed('BSC'), CFG['BSC']['size'], names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
     assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
     out['sscgd']['note'] = ['अंग्रेज़ी और हिंदी में से एक ही भाषा देनी होती है। हिंदी के आँकड़े 2025 (पहले: 2024) के हैं, 2026 के हिंदी प्रश्न अभी हमारे पास नहीं।',
                             'You take either English or Hindi. The Hindi figures are for 2025 (before: 2024); we do not have the 2026 Hindi questions yet.']
+    out['bssc']['note'] = ['प्रारंभिक परीक्षा के असली प्रश्न। 24 दिसंबर 2022 के प्रश्नों पर पाली दर्ज नहीं; संख्या दो पालियों जितनी है, इसलिए उन्हें 2 पेपर गिना गया है। 2022 के बाद का असली पेपर अभी हमारे पास नहीं।',
+                           'Real preliminary-exam questions. The shift is not recorded for the 24 December 2022 questions; there are enough for two shifts, so they are counted as 2 papers. We do not have a real paper after 2022 yet.']
     p = f'{ROOT}/app/assets/guru/exam_analysis.json'
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

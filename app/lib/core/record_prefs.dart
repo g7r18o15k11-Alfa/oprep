@@ -170,6 +170,7 @@ String praiseKey(double accuracy) {
 List<String> examHashtags(String exam) => switch (exam) {
       'sipahi' => const ['#OPrep', '#BiharPolice', '#पढ़ाईचैलेंज'],
       'daroga' => const ['#OPrep', '#BiharDaroga', '#पढ़ाईचैलेंज'],
+      'bssc' => const ['#OPrep', '#BSSC', '#पढ़ाईचैलेंज'],
       'ntpc' => const ['#OPrep', '#RRBNTPC', '#पढ़ाईचैलेंज'],
       'sscgd' => const ['#OPrep', '#SSCGD', '#पढ़ाईचैलेंज'],
       'agniveer' => const ['#OPrep', '#Agniveer', '#पढ़ाईचैलेंज'],

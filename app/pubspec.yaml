@@ -122,6 +122,42 @@ flutter:
       flavors: [oprep, direct]
     - path: assets/content/agniveer/q/reasoning/
       flavors: [oprep, direct]
+    - path: assets/content/bssc/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/bihar_gk/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/hindi/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/reasoning/
+      flavors: [oprep, direct]
     - path: assets/content/daroga/
       flavors: [oprep, direct]
     - path: assets/content/daroga/mocks/

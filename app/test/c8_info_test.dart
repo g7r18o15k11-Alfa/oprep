@@ -12,6 +12,8 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/strings_en.dart';
 import 'package:oprep/core/strings_hi.dart';
 import 'package:oprep/data/job_info_data.dart';
+import 'package:oprep/screens/eligibility.dart';
+import 'package:oprep/screens/exam_info.dart';
 import 'package:oprep/screens/job_info.dart';
 import 'package:oprep/screens/syllabus.dart';
 import 'package:oprep/widgets/app_drawer.dart';
@@ -91,7 +93,11 @@ void main() {
         expect(allExams, contains(e));
       }
       // हर परीक्षा की नौकरी मिलती है (मेनू से खोलने पर छात्र की परीक्षा पहले से चुनी)
+      // BSSC की आधिकारिक सूचना यहाँ से नहीं खुली: कार्ड नहीं, पन्ने पर साफ़ सूचना (NotCheckedNote)
       for (final e in allExams) {
+        expect(d.hasJob(e), e != 'bssc', reason: e);
+        expect(d.hasSyllabus(e), e != 'bssc', reason: e);
+        if (e == 'bssc') continue;
         expect(d.job(d.jobFor(e)).exam, e);
         expect(d.syl(d.syllabusFor(e)).exam, e);
       }
@@ -227,6 +233,24 @@ void main() {
           await teardown(t);
         });
       }
+    }
+
+    for (final lang in ['hi', 'en']) {
+      testWidgets('$lang BSSC: आधिकारिक सूचना न जाँची हो तो साफ़ लिखा; योग्यता जाँच भी सिपाही के नियम न दिखाए', (t) async {
+        phone(t);
+        final st = await seeded(t, lang: lang);
+        await _load(t);
+        st.setExam('bssc');
+        await t.runAsync(() => st.repo.manifest('bssc'));
+        for (final (name, page) in [('job', const JobInfoScreen()), ('syllabus', const SyllabusScreen()), ('elig', const EligibilityScreen()), ('exam', const ExamInfoScreen(exam: 'bssc'))]) {
+          await t.pumpWidget(app(st, page));
+          await settle(t);
+          if (name == 'job' || name == 'syllabus') expect(find.byKey(const ValueKey('info_not_checked')), findsOneWidget, reason: name);
+          await shot(t, '${lang}_360_bssc_$name');
+          await t.pumpWidget(const SizedBox());
+        }
+        await teardown(t);
+      });
     }
 
     testWidgets('मेनू से "नौकरी की पूरी जानकारी" और "सिलेबस" खुलते हैं', (t) async {

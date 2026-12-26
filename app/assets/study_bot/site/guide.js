@@ -9,8 +9,14 @@ var CFG = window.OPREP && typeof window.OPREP === 'object' ? window.OPREP : null
 var PK = { on: false, exam: '', tree: null, top: {}, chap: {}, subj: {}, W: null, pend: {}, seq: 0, lock: false, free: 2, ready: null };
 var EXAM_PACKS = {
   daroga: ['बिहार दरोगा', 'Bihar Daroga (SI)', 'बिहार दरोगा'], sipahi: ['बिहार सिपाही', 'Bihar Constable', 'बिहार सिपाही'],
-  ntpc: ['RRB NTPC', 'RRB NTPC', 'RRB NTPC'], sscgd: ['SSC GD', 'SSC GD', 'SSC GD'], agniveer: ['अग्निवीर', 'Agniveer', 'अन्य']
+  ntpc: ['RRB NTPC', 'RRB NTPC', 'RRB NTPC'], sscgd: ['SSC GD', 'SSC GD', 'SSC GD'], agniveer: ['अग्निवीर', 'Agniveer', 'अन्य'],
+  bssc: ['BSSC LDC', 'BSSC LDC', 'BSSC'],
+  ssc_chsl: ['SSC CHSL', 'SSC CHSL', 'SSC CHSL/MTS'], ssc_cgl: ['SSC CGL', 'SSC CGL', 'SSC CGL'], capf: ['CAPF', 'CAPF', 'अन्य'], rpf: ['RPF', 'RPF', 'अन्य'], alp: ['RRB ALP', 'RRB ALP', 'अन्य']
 };
+// A new exam needs no change here: every id the app sends in OPREP.exams is offered. Its name comes from OPREP.examNames ({id: [hi, en]}) when the app sends it,
+// else from the table above, else the id itself in capitals ("ssc_je" -> "SSC JE").
+function pExamOk(id) { return !!id && /^[a-z0-9_]+$/.test(id) && (!!EXAM_PACKS[id] || (CFG && (CFG.exams || []).indexOf(id) >= 0)); }
+function pExamTag(id) { return (EXAM_PACKS[id] || [])[2] || 'अन्य'; }
 var SUBJ_ICONS = { history: '📜', geography: '🌍', polity: '⚖️', economy: '💰', physics: '⚛️', chemistry: '🧪', bio: '🧬', general_science: '🔬', bihar_gk: '🏛️',
   current_affairs: '📰', maths: '➗', reasoning: '🧩', hindi: 'अ', english: 'A', misc: '🗂️', general_awareness: '🌐', art_culture: '🎭', environment: '🌳' };
 
@@ -32,7 +38,10 @@ function pPost(o) { try { if (window.OPrepStudyBot && window.OPrepStudyBot.postM
 function nm(x) { return x ? (ST.lang === 'en' ? x.en : x.hi) : ''; }
 function nmL(x, m) { return x ? (m && m.L === 'en' ? x.en : x.hi) : ''; }
 function shortName(s) { return String(s).replace(/\s*\([^)]*\)/g, '').trim(); }
-function pExamName(id) { var e = EXAM_PACKS[id || PK.exam]; return e ? T(e[0], e[1]) : (id || PK.exam); }
+function pExamName(id) {
+  id = id || PK.exam; var n = CFG && CFG.examNames && CFG.examNames[id], e = (Array.isArray(n) && n[0] ? n : null) || EXAM_PACKS[id];
+  return e ? T(e[0], e[1] || e[0]) : String(id).replace(/_/g, ' ').toUpperCase();
+}
 // topic name without a "Subject: " prefix that only repeats the subject ("Biology: Blood" under Biology -> "Blood")
 function tn(x, m) {
   var en = m ? m.L === 'en' : ST.lang === 'en', t = en ? x.T.en : x.T.hi, s = shortName(en ? x.S.en : x.S.hi);
@@ -407,7 +416,7 @@ function pBankFits(text, r) {
   for (var i = 0; i < words.length; i++) { var w = words[i], stem = /^[0-9]+$/.test(w) ? w : w.slice(0, Math.max(3, w.length - 2)); if (ans.indexOf(stem) < 0) miss++; }
   return miss === 0;
 }
-var P_EXAM_RX = /(दरोगा|दारोगा|सिपाही|कांस्टेबल|ssc|एसएससी|cgl|chsl|mts|ntpc|एनटीपीसी|group ?d|ग्रुप ?डी|cpo|upsc|uppsc|bpsc|bssc|rpf|up ?si|यूपी पुलिस|रेलवे|railway|rrb|daroga|sipahi)/i;
+var P_EXAM_RX = /(दरोगा|दारोगा|सिपाही|कांस्टेबल|ssc|एसएससी|cgl|chsl|mts|ntpc|एनटीपीसी|group ?d|ग्रुप ?डी|cpo|upsc|uppsc|bpsc|bssc|बीएसएससी|ldc|एलडीसी|सचिवालय सहायक|rpf|up ?si|यूपी पुलिस|रेलवे|railway|rrb|daroga|sipahi)/i;
 
 /* ---------------- language and exam ---------------- */
 function pSetLang(l) {
@@ -427,7 +436,7 @@ function pSetExam(id) {
   if (id === PK.exam) { closeDrawer(); return; }
   closeDrawer();
   return pOpen(id).then(function () {
-    ST.pexam = id; ST.px = {}; ST.round = null; ST.profile.exam = (EXAM_PACKS[id] || [])[2] || 'अन्य'; saveState(); paintStatic(); pPaintCtx();
+    ST.pexam = id; ST.px = {}; ST.round = null; ST.profile.exam = pExamTag(id); saveState(); paintStatic(); pPaintCtx();
     say({ k: 'text', d: { text: T('🎯 परीक्षा: ' + pExamName() + '। अब विषय, प्रश्न और पिछले वर्षों के पेपर इसी परीक्षा के हैं। (यह बदलाव केवल Study Bot में है।)', '🎯 Exam: ' + pExamName() + '. Subjects, questions and previous-year papers now follow this exam. (This change applies inside Study Bot only.)') } }, true);
     return pHome();
   }).catch(function () { say({ k: 'text', d: { text: T('इस परीक्षा की सामग्री नहीं खुल पाई।', 'The content of this exam could not be opened.') } }); });
@@ -480,7 +489,7 @@ function pSheet(b) {
   if (TAB === 'exam') {
     $('dTitle').textContent = '🎯 ' + T('परीक्षा चुनिए', 'Choose the exam');
     bk.onclick = function () { TAB = 'home'; paintDrawer(); }; b.appendChild(bk);
-    (CFG.exams || Object.keys(EXAM_PACKS)).filter(function (id) { return EXAM_PACKS[id]; }).forEach(function (id) {
+    (CFG.exams || Object.keys(EXAM_PACKS)).filter(pExamOk).forEach(function (id) {
       pRow(b, id === PK.exam ? '✓' : '🎯', pExamName(id), '', function () { if (!RO) pSetExam(id); }, id === PK.exam ? 'sel' : '');
     });
     b.appendChild(el('div', 'note', T('परीक्षा बदलने पर विषय, प्रश्न और पिछले वर्षों के पेपर उसी परीक्षा के हो जाते हैं।', 'Subjects, questions and previous-year papers follow the exam you choose.')));
@@ -522,14 +531,15 @@ var PA = {
 /* ---------------- start ---------------- */
 function pBoot() {
   PK.lock = CFG.pro === false; PK.free = typeof CFG.free === 'number' ? CFG.free : 2;
-  var appLang = CFG.lang === 'en' ? 'en' : 'hi', appExam = EXAM_PACKS[CFG.exam] ? CFG.exam : 'daroga';
+  var appLang = CFG.lang === 'en' ? 'en' : 'hi', appExam = pExamOk(CFG.exam) ? CFG.exam : 'daroga';
   // the bot follows the app's language and exam; a change made inside the bot lasts until the app's own setting changes
   var langMoved = !ST.lang || ST.appLang !== appLang, examMoved = !ST.pexam || ST.appExam !== appExam, fresh = ST.v !== 5;
   if (langMoved) ST.lang = appLang;
   if (examMoved) { ST.pexam = appExam; ST.px = {}; ST.round = null; }
   if (fresh) { CHAT = []; saveChat(); ST.round = null; ST.wrong = ST.wrong.filter(function (w) { return String(w.k).indexOf('P:') === 0; }); }
   ST.appLang = appLang; ST.appExam = appExam; ST.v = 5; if (ST.onb !== 'done') ST.onb = 'later';
-  ST.profile.exam = (EXAM_PACKS[ST.pexam] || [])[2] || 'अन्य'; saveState();
+  if (!pExamOk(ST.pexam)) ST.pexam = appExam;
+  ST.profile.exam = pExamTag(ST.pexam); saveState();
   $('app').classList.add('pk');
   paintHeader(); paintWatermark(); initVoice(); paintStatic();
   try {

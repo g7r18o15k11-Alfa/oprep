@@ -1461,7 +1461,7 @@ def update_pubspec():
     # (बिना --flavor के build/test = पूरा ऐप)।
     def entry(d):
         parts = d.split('/')  # assets/content/<exam>/...
-        if len(parts) > 3 and parts[2] in EXAMS and parts[2] != CONSTABLE_EXAM:
+        if len(parts) > 3 and parts[2] in [*EXAMS, 'bssc'] and parts[2] != CONSTABLE_EXAM:
             return f'    - path: {d}\n      flavors: [{", ".join(FULL_FLAVORS)}]\n'
         return f'    - {d}\n'
     block = '    # BEGIN content assets (tools/content_pack/build.py लिखता है)\n' + ''.join(entry(d) for d in dirs) + '    # END content assets\n'

@@ -65,7 +65,7 @@ class TopicTrends {
   final Map<String, TopicTrend> topics;
 
   /// जिन परीक्षाओं का टॉपिक-वार विश्लेषण ऐप में है (test/topic_trend_test.dart फ़ाइलों से मिलाता है)
-  static const exams = {'sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer'};
+  static const exams = {'sipahi', 'daroga', 'bssc', 'ntpc', 'sscgd', 'agniveer'};
   static bool has(String exam) => exams.contains(exam);
   static final _cache = <String, TopicTrends>{};
 

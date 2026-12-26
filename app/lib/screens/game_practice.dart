@@ -158,11 +158,12 @@ class GamePractice {
 /// (सही, ग़लत पर कटौती) = उस परीक्षा का आयोग जितना देता/काटता है (निदेशक, 25 दिसं 2026)। स्रोत: परीक्षा-पैक (info.json
 /// `rules.written`, practice.json; test/mcq_marks_test.dart दोनों से मिलाता है)। छोड़ने पर कहीं कटौती नहीं।
 /// मास्टर बैंक/NCERT और करंट अफ़ेयर्स किसी एक परीक्षा के नहीं → सही 1, कटौती 0।
-const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0)};
+const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0), 'bssc': (4, 1)};
 
 /// अग्निवीर: कटौती 0 (निदेशक, 25 दिसं; सेना की ई-बुक पैरा 27.3), पर 2027 की अधिसूचना में ज़िक्र नहीं, इसलिए साथ में "आधिकारिक अधिसूचना से मिलाएँ"।
+/// BSSC: 4 और 1 कई स्रोतों में एक-सा है, पर आयोग की अपनी वेबसाइट से मिलान बाकी (26 दिसं 2026)।
 /// पक्का नियम मिलते ही: tools/content_pack/agniveer_practice.py का NEG, ऊपर का मान, और यहाँ से नाम हटाएँ।
-const kUnsureMarking = {'agniveer'};
+const kUnsureMarking = {'agniveer', 'bssc'};
 bool markingUnsure(String exam, String kind) => kUnsureMarking.contains(exam) && !kind.startsWith('master') && kind != 'ca_quiz';
 (double, double) mcqMarking(String exam, String kind) =>
     kind.startsWith('master') || kind == 'ca_quiz' ? (1, 0) : (kCommissionMarking[exam] ?? (1, 0));

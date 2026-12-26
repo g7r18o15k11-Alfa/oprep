@@ -163,5 +163,5 @@ def make(exam, doubt):
 
 if __name__ == '__main__':
     doubt = set(json.load(open(DOUBT, encoding='utf-8')))
-    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer'):
+    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc'):
         make(e, doubt)

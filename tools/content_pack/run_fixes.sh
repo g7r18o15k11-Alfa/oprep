@@ -26,6 +26,7 @@ python3 -I $T/fill_oneliners.py ${FILL_REPORT:+--report "$FILL_REPORT"}  # छ�
 python3 -I $T/apply_rates.py || [ $? = 1 ]
 python3 -I $T/agniveer_practice.py --mocks
 python3 -I $T/fill_mcq.py ${MCQ_REPORT:+--report "$MCQ_REPORT"}  # छिपे प्रश्नों और मॉक के बाद, "+" वाले मॉक की सूची से पहले
+python3 -I $T/fix_flat_math.py
 python3 -I $T/practice_pool.py
 python3 -I $T/apply_essentials_en.py
 python3 -I $T/tidy_powers.py

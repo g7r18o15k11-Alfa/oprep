@@ -8,7 +8,7 @@ import 'package:oprep/engine/papergen/practice_mocks.dart';
 import '../screens_test.dart' show seeded;
 
 /// नए छात्र के लिए कम-से-कम इतने नए मॉक (25 दिसं 2026 की सामग्री पर गिने हुए से थोड़ा कम)
-const least = {'sipahi': 1, 'daroga': 1, 'ntpc': 1, 'sscgd': 1, 'agniveer': 1};
+const least = {'sipahi': 1, 'daroga': 1, 'ntpc': 1, 'sscgd': 1, 'agniveer': 1, 'bssc': 1};
 
 String norm(String s) => s.replaceAll(RegExp(r'[^\w\u0900-\u097f]+'), '');
 

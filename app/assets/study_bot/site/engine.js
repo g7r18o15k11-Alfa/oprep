@@ -736,7 +736,7 @@ var EXG = {
   UPSC: { l: 'UPSC', u: /((^|\s)upsc|यूपीएससी|सिविल सेवा|(^|\s)ias(\s|$)|आईएएस)/i, f: /^UPSC/ },
   UPPSC: { l: 'UPPSC', u: /(uppsc|uppcs|यूपीपीएससी|यूपीपीसीएस)/i, f: /^UPPSC/ },
   BPSC: { l: 'BPSC', u: /(bpsc|बीपीएससी)/i, f: /^BPSC (विविध|प्राथमिक)/ },
-  BSSC: { l: 'BSSC', u: /(bssc|बीएसएससी)/i, f: /^BSSC/ },
+  BSSC: { l: 'BSSC', u: /(bssc|बीएसएससी|\bldc\b|एलडीसी|सचिवालय सहायक)/i, f: /^BSSC/ },
   SIP: { l: 'बिहार सिपाही', u: /(सिपाही|sipahi|siphai|sipai|csbc|बिहार पुलिस|bihar police|constable|कांस्टेबल)/i, f: /बिहार पुलिस सिपाही/ }
 };
 var EXG_ORDER = ['UPSI', 'UPC', 'DAR', 'GD', 'CPO', 'CGL1', 'CHSL', 'MTS', 'NT1', 'GRD', 'RPF', 'UPSC', 'UPPSC', 'BPSC', 'BSSC', 'SIP'];

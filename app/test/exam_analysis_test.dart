@@ -12,7 +12,7 @@ import 'package:oprep/screens/study.dart';
 
 import 'screens_test.dart' show seeded, app, teardown;
 
-const exams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer'];
+const exams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc'];
 final _dev = RegExp('[\u0900-\u097F]');
 
 dynamic _gz(String p) => jsonDecode(utf8.decode(gzip.decode(File('assets/content/$p.json.gz').readAsBytesSync())));

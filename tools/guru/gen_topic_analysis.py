@@ -40,20 +40,27 @@ def sec_of(code, ex):
     return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
+AB = {'ntpc': 'NT1', 'sscgd': 'SGD', 'bssc': 'BSC'}
+
+
 def rows_master(ex):
     """(खंड, मास्टर टॉपिक, उप-टॉपिक, पेपर, ताज़ा?, वर्ष, प्रकार)"""
     if ex == 'agniveer':
         d = json.load(open(MNT + 'exam_packs/remaining/AGV2/agv_pyq_questions.json', encoding='utf-8'))
         return [('ALL', q['code'][:10], (q.get('sid') or '') if len(q.get('sid') or '') > 10 else '', q['paper'], q['year'] == 2026, q['year'], q['f'] if q['f'] in FORMS else None)
                 for q in (d if isinstance(d, list) else d['questions'])]
-    k, out = CFG[{'ntpc': 'NT1', 'sscgd': 'SGD'}[ex]], []
-    for q in load({'ntpc': 'NT1', 'sscgd': 'SGD'}[ex]):  # gen_exam_analysis.passed() वाली ही छँटाई
+    k, out = CFG[AB[ex]], []
+    for q in load(AB[ex]):  # gen_exam_analysis.passed() वाली ही छँटाई
         g, un = k['group'](q), q['un'] or 'UNK' in q['code']
         sec = q['s'] if q['s'] in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
         old, new = k.get('secbase', {}).get(sec, (k['old'], k['new']))
         if un and not k['un_in'] or g not in old + new or sec not in k['secs']:
             continue
         out.append((sec, None if un else q['code'][:10], '' if un else q.get('sid') or '', q['paper'], g in new, q['year'], form(q)))
+    if ex == 'bssc':  # हिंदी मुख्य परीक्षा का अलग प्रश्न-पत्र: 2013, 2016 बनाम 2020
+        d = json.load(open(MNT + 'exam_packs/subject_books/BSC_COMMON/bsc_pyq_hin.json', encoding='utf-8'))
+        out += [('HIN', q['code'][:10], q.get('sid') or '', q['paper'], q['year'] >= 2020, q['year'], form({'T': q['hq'], 'O': q['ho'], 's': 'HIN'}))
+                for q in (d if isinstance(d, list) else d['questions']) if q['code'].startswith('HIN')]
     return out
 
 
@@ -101,7 +108,7 @@ def topics(man):
 
 def books(ex):
     out = {}
-    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'sscgd': 'SGD', 'agniveer': 'AGV', 'ntpc': 'NT1'}.get(ex, '-') + '_*/data/notes.json')):
+    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', **AB}.get(ex, '-') + '_*/data/notes.json')):
         for k, v in json.load(open(p, encoding='utf-8')).items():
             if re.match(r'\w+-\w+-\d+$', k) and isinstance(v, str):
                 out[k] = student(v)
@@ -109,7 +116,7 @@ def books(ex):
 
 
 def student(s):
-    for a, b in (('पढ़ाएँ', 'पढ़ें'), ('बनवाएँ', 'बनाएँ'), ('रटवाएँ', 'रट लें'), ('लिखवाएँ', 'लिखकर दोहराएँ'), ('दिखाएँ', 'देखें'), ('पढ़ाएं', 'पढ़ें'), ('सिखाएँ', 'सीखें'), ('याद कराएँ', 'याद करें'), ('करवाएँ', 'करें'), ('कराएँ', 'करें'), ('बताएँ', 'याद रखें'), ('पढ़ाइए', 'पढ़ें'), ('समझाएँ', 'समझें')):
+    for a, b in (('पढ़ाएँ', 'पढ़ें'), ('बनवाएँ', 'बनाएँ'), ('रटवाएँ', 'रट लें'), ('लिखवाएँ', 'लिखकर दोहराएँ'), ('दिखाएँ', 'देखें'), ('पढ़ाएं', 'पढ़ें'), ('सिखाएँ', 'सीखें'), ('याद कराएँ', 'याद करें'), ('करवाएँ', 'करें'), ('कराएँ', 'करें'), ('बताएँ', 'याद रखें'), ('पढ़ाइए', 'पढ़ें'), ('समझाएँ', 'समझें'), ('लगवाएँ', 'लगाकर देखें'), ('डलवाएँ', 'डालें'), ('बुलवाएँ', 'बोलकर देखें')):
         s = s.replace(a, b)
     # गिनती और रुझान पन्ना ख़ुद दिखाता है (असली पंक्तियों से); यहाँ केवल "क्या पूछा"
     s = re.sub(r'\([^()]*(?:बैंक|पाली|पेपर|PYQ)[^()]*\)', '', s.replace('पढ़ाने का क्रम', 'पढ़ने का क्रम'))
@@ -197,5 +204,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']:
         build(x)

@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from add_study_notes import write  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc']
 BOX = os.path.join(ROOT, 'content', 'fill_oneliners')
 LOW, CAP, ASKED = 5, 40, 20
 SKILL = {'maths', 'reasoning'}
@@ -155,7 +155,7 @@ def main():
             s['ol'] = len(rows)
         man[ex]['counts']['ol'] = sum(s['ol'] for s in man[ex]['subjects'])
         for sid, rows in ols[ex].items():
-            if rows:
+            if rows or os.path.exists(f'{PACK}/{ex}/ol/{sid}.json.gz'):
                 write(f'{PACK}/{ex}/ol/{sid}.json.gz', rows)
         write(f'{PACK}/{ex}/manifest.json.gz', man[ex])
         print(ex, 'साफ़' if clear else dict(done))

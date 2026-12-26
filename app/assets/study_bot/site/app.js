@@ -74,7 +74,7 @@ var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'
 function scrollEnd() { requestAnimationFrame(function () { chatEl.scrollTop = chatEl.scrollHeight; }); }
 
 var EXAMS = ['बिहार दरोगा', 'बिहार सिपाही', 'SSC GD', 'SSC CGL', 'RRB NTPC', 'SSC CHSL/MTS', 'अन्य'];
-var EXAM_CODE = { 'बिहार दरोगा': 'DAR', 'बिहार सिपाही': 'SIP', 'SSC GD': 'GD', 'SSC CGL': 'CGL1', 'RRB NTPC': 'NT1', 'SSC CHSL/MTS': 'CH', 'अन्य': 'DAR' };
+var EXAM_CODE = { 'बिहार दरोगा': 'DAR', 'बिहार सिपाही': 'SIP', 'SSC GD': 'GD', 'SSC CGL': 'CGL1', 'RRB NTPC': 'NT1', 'SSC CHSL/MTS': 'CH', 'BSSC': 'BSSC', 'अन्य': 'DAR' };
 var EXAM_EN = { 'बिहार दरोगा': 'Bihar Daroga (SI)', 'बिहार सिपाही': 'Bihar Constable', 'अन्य': 'Other' };
 function examCode() { return EXAM_CODE[ST.profile.exam] || 'DAR'; }
 function examName() { var e = ST.profile.exam; return e && e !== 'अन्य' ? T(e, EXAM_EN[e] || e) : ''; }

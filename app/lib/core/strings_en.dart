@@ -295,6 +295,7 @@ const Map<String, String> stringsEn = {
   'dr_hub_s': 'Power-ups are here too',
   // ---- v0.3.8 (c8): मेनू का नया क्रम, नौकरी की पूरी जानकारी, सिलेबस, सारे खेल मेनू में
   'c8_dr_ess_s': 'Beginners: start here first',
+  'c8_not_checked': 'We could not check the official {exam} notice yet, so it is not given here. Below is the information for {shown}.',
   'c8_dr_jobs': 'Job notifications',
   'c8_dr_jobinfo': 'Full job information',
   'c8_dr_jobinfo_s': 'Posts, eligibility, pattern and fee — from the official notice',
@@ -522,6 +523,7 @@ const Map<String, String> stringsEn = {
 
   'exam_short_sipahi': 'Bihar Sipahi',
   'exam_short_daroga': 'Bihar Daroga',
+  'exam_short_bssc': 'BSSC LDC',
   'exam_short_ntpc': 'RRB NTPC',
   'exam_short_sscgd': 'SSC GD',
   'exam_short_agniveer': 'Agniveer GD',
@@ -529,6 +531,8 @@ const Map<String, String> stringsEn = {
   'exam_sipahi_sub': 'CSBC · Written + PET',
   'exam_daroga': 'Bihar Daroga (SI)',
   'exam_daroga_sub': 'BPSSC · Prelims + Mains + PET',
+  'exam_bssc': 'BSSC: LDC & Secretariat Assistant',
+  'exam_bssc_sub': 'Inter + Graduate level · Prelims + Mains',
   'exam_ntpc': 'Railway RRB NTPC',
   'exam_ntpc_sub': 'Graduate & 12th level · CBT',
   'exam_sscgd': 'SSC GD Constable',
