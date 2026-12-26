@@ -1,0 +1,66 @@
+[
+ {
+  "q": "Agriculture insurance schemes include\n(a) Pradhan Mantri Fasal Bima Yojana\n(b) Restructured Weather Based Crop Insurance Scheme (RWBCIS, 2016)",
+  "new": "कृषि बीमा योजनाओं में शामिल हैं:\n(a) प्रधानमंत्री फसल बीमा योजना\n(b) पुनर्गठित मौसम आधारित फसल बीमा योजना (RWBCIS, 2016)",
+  "set": {
+   "o": [
+    "प्रधानमंत्री फसल बीमा योजना",
+    "पुनर्गठित मौसम आधारित फसल बीमा योजना (RWBCIS, 2016)",
+    "(a) और (b) दोनों",
+    "उपर्युक्त में से कोई नहीं"
+   ],
+   "qe": "Agriculture insurance schemes include:\n(a) Pradhan Mantri Fasal Bima Yojana\n(b) Restructured Weather Based Crop Insurance Scheme (RWBCIS, 2016)",
+   "oe": [
+    "Pradhan Mantri Fasal Bima Yojana",
+    "Restructured Weather Based Crop Insurance Scheme (RWBCIS, 2016)",
+    "Both (a) and (b)",
+    "None of the above"
+   ]
+  }
+ },
+ {
+  "q": "भारत में सबसे अधिक खारे पानी की झील कौन है?",
+  "new": "भारत की सबसे बड़ी अंतर्देशीय खारे पानी की झील कौन-सी है?",
+  "set": {
+   "qe": "Which is the largest inland saltwater lake of India?"
+  }
+ },
+ {
+  "q": "भारत में कुल सिल्क वस्त्रों का लगभग 50 प्रतिशत उत्पादन करने वाला राज्य कौन है?",
+  "new": "भारत का सबसे बड़ा रेशम उत्पादक राज्य कौन-सा है?",
+  "o": [
+   [
+    "पश्चिम बगाल",
+    "पश्चिम बंगाल"
+   ]
+  ],
+  "set": {
+   "qe": "Which is the largest silk-producing state of India?"
+  }
+ },
+ {
+  "q": "Who among the following is known as the land of red river and blue hills?",
+  "new": "निम्नलिखित में से किसे लाल नदी और नीली पहाड़ियों की भूमि के रूप में जाना जाता है?",
+  "set": {
+   "o": [
+    "डेनमार्क",
+    "फ़िनलैंड",
+    "असम",
+    "राजस्थान"
+   ],
+   "qe": "Which of the following is known as the land of the red river and blue hills?",
+   "oe": [
+    "Denmark",
+    "Finland",
+    "Assam",
+    "Rajasthan"
+   ]
+  }
+ },
+ {
+  "q": "निम्नलिखित में से किसे लाल नदी और नीली पहाड़ियों की भूमि के रूप में जाना जाता है?",
+  "set": {
+   "qe": "Which of the following is known as the land of the red river and blue hills?"
+  }
+ }
+]

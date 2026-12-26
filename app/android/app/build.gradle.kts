@@ -99,6 +99,14 @@ kotlin {
     }
 }
 
+// Direct APK छात्र सीधे डाउनलोड करते हैं: .so फ़ाइलें दबाकर (56 से लगभग 25 MB), फ़ोन इंस्टॉल के समय खोल लेता है।
+// Play का AAB जैसा था वैसा ही (वहाँ Play ख़ुद हर फ़ोन के लिए छोटा करता है)।
+androidComponents {
+    onVariants(selector().withFlavor("app" to "direct")) {
+        it.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+}
+
 flutter {
     source = "../.."
 }

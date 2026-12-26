@@ -14,6 +14,7 @@ python3 -I $T/hide_questions.py --restore | head -1
 python3 -I $T/fill_oneliners.py --clear
 python3 -I $T/add_study_notes.py "$NOTES/2026-12-24" "$NOTES/2026-12-25_सुधार" "$OL_EN_DIR/study_notes_en"
 python3 -I $T/add_new_topics.py
+python3 -I $T/add_pack_english.py  # apply_rates.py से पहले, ताकि तथ्य-सुधार English पर भी लगे
 python3 -I $T/pack_sipahi_notes.py
 fix
 python3 -I $T/fix_oneliners.py
@@ -36,4 +37,5 @@ python3 -I $T/apply_essentials_en.py
 python3 -I $T/tidy_powers.py
 python3 -I $T/fix_print_marks.py  # दूसरी परीक्षा या बैंक से अभी जुड़े प्रश्नों पर भी
 python3 -I $T/fix_qa_text.py
+python3 -I $T/add_pack_english.py  # अभी भरे वन-लाइनर और प्रश्नों पर
 python3 -I $T/match_layout.py

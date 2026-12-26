@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """QA से पास हिंदी सुधार प्रश्न और विकल्पों में: छपाई की भूल, चिपका अध्याय-शीर्षक, टूटा शब्द।
 
-content/fixes/qa_text_*.json: [{q: प्रश्न का पुराना पाठ, new?: नया पाठ, o?: [[पुराना विकल्प, नया], …], qe?, qe_new?}]
+content/fixes/qa_text_*.json: [{q: प्रश्न का पुराना पाठ, new?: नया पाठ, o?: [[पुराना विकल्प, नया], …], qe?, qe_new?, set?: {खाना: नया मान}}]
 मिलान पूरे पाठ से, ID से नहीं, इसलिए वही प्रश्न किसी और परीक्षा या मॉक में हो तो वहाँ भी सुधरता है।
 उत्तर की कुंजी (a) कभी नहीं छूता। दोबारा चलाने पर 0 बदलाव।
 python3 -I tools/content_pack/fix_qa_text.py
@@ -35,6 +35,7 @@ def main():
                 assert len(set(q['o'])) == len(q['o']), (q['id'], q['o'])
             if r.get('qe') and q.get('qe') == r['qe']:
                 q['qe'] = r['qe_new']
+            q.update(r.get('set', {}))
             hit += json.dumps(q, ensure_ascii=False) != was
         if hit:
             write(p, d)

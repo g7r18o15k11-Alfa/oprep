@@ -25,6 +25,12 @@ class AnalysisPdfs {
   /// इनकी अलग PDF न हो तो ये स्थैतिक GK वाली में हैं
   static const _inGk = {'ART', 'ENV', 'STC', 'LAW'};
 
+  /// जिन परीक्षाओं में कई विषयों की एक ही PDF है (गिनती PDF के पहले पन्ने से मिलाई, 26 दिसंबर 2026)
+  static const _joint = {
+    'capf': {'PHY': 'SCI', 'CHE': 'SCI', 'BIO': 'SCI', 'ENV': 'SCI', 'STC': 'SCI', 'MAT': 'GMA', 'REA': 'GMA', 'ART': 'HIS'},
+    'alp': {'ENV': 'BIO', 'HIS': 'GAS', 'GEO': 'GAS', 'POL': 'GAS', 'ECO': 'GAS', 'SGK': 'GAS', 'ART': 'GAS', 'STC': 'GAS'},
+  };
+
   static String _code(Topic t) => t.mt == null ? _subject[t.chapter.subject.id] ?? '' : t.mt!.split('-').first;
 
   /// चुनाव के कोड, ज़्यादा टॉपिक वाला पहले
@@ -42,10 +48,10 @@ class AnalysisPdfs {
   static Future<List<String>> find(NotesPdfRepo repo, String exam, StudyPick p) async {
     final out = <String>{};
     for (final c in codes(p)) {
-      if (await repo.find(key(exam, c), 'hi') != null) {
-        out.add(c);
-      } else if (_inGk.contains(c) && await repo.find(key(exam, 'SGK'), 'hi') != null) {
-        out.add('SGK');
+      for (final k in [c, ?_joint[exam]?[c], if (_inGk.contains(c)) 'SGK']) {
+        if (await repo.find(key(exam, k), 'hi') == null) continue;
+        out.add(k);
+        break;
       }
     }
     return out.toList();

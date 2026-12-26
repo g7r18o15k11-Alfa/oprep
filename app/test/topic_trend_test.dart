@@ -127,6 +127,21 @@ void main() {
         }
       }
     }
+    // APK की असली सूची: सूची की हर विश्लेषण PDF किसी विषय के बटन से खुलती है
+    final real = NotesPdfRepo(fetcher: _Off(), dir: Directory.systemTemp.createTempSync('apdf2'));
+    final keys = (jsonDecode(File('assets/notes_pdf/index.json').readAsStringSync())['files'] as Map).keys.cast<String>().where((k) => k.startsWith('analysis/')).toSet();
+    final reach = <String>{};
+    for (final e in allExams) {
+      for (final x in (await t.runAsync(() => st.repo.manifest(e)))!.subjects) {
+        final c = (await t.runAsync(() => AnalysisPdfs.find(real, e, StudyPick(subject: x, scope: PickScope.subject, tab: 0))))!;
+        reach.addAll([for (final k in c) AnalysisPdfs.key(e, k)]);
+        for (final k in c) {
+          expect(stringsHi['tt_pdf_$k'], isNotNull, reason: '$e $k');
+          expect(stringsEn['tt_pdf_$k'], isNotNull, reason: '$e $k');
+        }
+      }
+    }
+    expect(keys.difference(reach), isEmpty);
     final was = NotesPdfRepo.instance;
     NotesPdfRepo.instance = repo;
     addTearDown(() => NotesPdfRepo.instance = was);

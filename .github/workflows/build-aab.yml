@@ -78,6 +78,8 @@ jobs:
           if [ "${{ inputs.flavor }}" = "direct" ]; then
             DEFS=(--dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=rzp_live_UGDluCF5NC8WKn)
           fi
+          # Direct APK में केवल फ़ोन वाले ABI; x86_64 (emulator, 30 MB) नहीं
+          if [ "${{ inputs.flavor }}-${{ inputs.kind }}" = "direct-apk" ]; then DEFS+=(--target-platform android-arm,android-arm64); fi
           flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK" "${DEFS[@]}"
       - name: AAB की जाँच (पैकेज, version)
         working-directory: app
