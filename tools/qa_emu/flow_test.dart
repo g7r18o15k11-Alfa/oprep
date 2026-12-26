@@ -19,6 +19,7 @@ import 'package:oprep/screens/oneliners.dart';
 import 'package:oprep/screens/papers.dart';
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/test_runner.dart';
+import 'package:oprep/widgets/attention_popup.dart';
 import 'package:oprep/widgets/common.dart' show AppScope, navigatorKey;
 import 'package:oprep/widgets/pdf_pager.dart';
 import 'package:path_provider/path_provider.dart';
@@ -101,7 +102,15 @@ void main() {
 
     await app.main();
     await until(t, 'home', () => find.byType(HomeShell).evaluate().isNotEmpty, sec: 120);
-    await wait(t, 6000);
+    // D10: अपने-आप आने वाला popup फ़ोन के असली बैक बटन से बंद हो, मुख्य पन्ना बचे
+    for (var i = 0; i < 2; i++) {
+      if (!await until(t, 'popup ${i + 1} आया', () => find.byType(AttentionPopup).evaluate().isNotEmpty, sec: i == 0 ? 60 : 20)) break;
+      await shot(t, '00_popup_$i');
+      say('KEY BACK');
+      await until(t, 'popup ${i + 1} बैक से बंद', () => find.byType(AttentionPopup).evaluate().isEmpty, sec: 30);
+      await wait(t, 1500);
+      say('${find.byType(HomeShell).evaluate().isNotEmpty ? 'OK' : 'FAIL'} बैक के बाद मुख्य पन्ना');
+    }
     await shot(t, '00_home');
 
     for (final (exam, tid) in [('sipahi', null), ('bpsc_ldc', 'mb-bhr-geo-01')]) {
@@ -195,6 +204,7 @@ void main() {
       await until(t, '$exam result', () => find.byKey(const ValueKey('res_score')).evaluate().isNotEmpty);
       await wait(t, 4000);
       say('$exam result: ${texts(30)}');
+      say('${find.text('00:00').evaluate().isEmpty ? 'OK' : 'FAIL'} $exam नतीजे का समय');
       await shot(t, '${exam}_6_result');
       await back();
     }

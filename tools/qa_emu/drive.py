@@ -54,6 +54,8 @@ with open(f"{OUT}/logcat.txt", "w", encoding="utf-8") as log:
             screen(name)
             if path.startswith("/"):
                 adb("pull", f"{path}/{name}.png", f"{OUT}/{name}.app.png")
+        if "QA KEY BACK" in line:
+            adb("shell", "input", "keyevent", "4")
         if "QA DONE" in line:
             break
         if time.time() - last > 200:
