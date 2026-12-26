@@ -46,6 +46,8 @@
   "subjects/POL/POL-AMD-01.json.gz",
   "subjects/REA/REA-VER-03.json.gz",
   "subjects/SGK/SGK-BOK-01.json.gz",
-  "subjects/STC/STC-COM-04.json.gz"
+  "subjects/STC/STC-COM-04.json.gz",
+  "exams/alp.json.gz",
+  "exams/rpf.json.gz"
  ]
 }

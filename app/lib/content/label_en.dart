@@ -62,6 +62,7 @@ const _exam = <(String, String)>[
   ('साइंटिफिक असिस्टेंट', 'Scientific Assistant'),
   ('असिस्टेंट', 'Assistant'),
   ('एवं इंटेलिजेंस ऑफिसर', '& Intelligence Officer'),
+  ('सब-इंस्पेक्टर', 'Sub-Inspector'),
   ('सेक्शन ऑफिसर', 'Section Officer'),
   ('कमर्शियल ऑडिट', 'Commercial Audit'),
   ('ऑडिट', 'Audit'),

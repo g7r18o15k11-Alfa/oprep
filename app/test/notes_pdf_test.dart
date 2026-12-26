@@ -129,7 +129,7 @@ void main() {
     final f = j['files'] as Map;
     final shas = <String, String>{}; // साझा नोट वाले टॉपिक एक ही फ़ाइल पर जाते हैं, पर फ़ाइल और sha हमेशा एक जोड़ी
     for (final e in f.entries) {
-      expect('${e.key}', matches(RegExp(r'^(sipahi|daroga|ntpc|sscgd|agniveer|bssc|ssc_chsl|ssc_cgl|capf|ncert)/[A-Za-z0-9_-]+$')));
+      expect('${e.key}', matches(RegExp(r'^(sipahi|daroga|ntpc|sscgd|agniveer|bssc|ssc_chsl|ssc_cgl|capf|rpf|alp|ncert)/[A-Za-z0-9_-]+$')));
       final m = e.value as Map;
       expect(m.containsKey('hi') || m.containsKey('en'), isTrue);
       for (final x in m.values) {

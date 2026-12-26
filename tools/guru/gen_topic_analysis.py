@@ -15,7 +15,7 @@ import collections, glob, gzip, io, json, os, re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_exam_analysis import CFG, MNT, ROOT, cgl, load, second, trend  # noqa: E402
+from gen_exam_analysis import CFG, MNT, ROOT, cgl, load, mean, own, post, second, trend  # noqa: E402
 from forms import form  # noqa: E402  (exam_packs/exam_analysis/tools)
 from load import TAX  # noqa: E402
 
@@ -37,7 +37,7 @@ def gz(p):
 
 def sec_of(code, ex):
     s = code.split('-')[0]
-    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf', 'alp') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
 FORM = {'कई कथन / संयोजन': 'कथन वाले', 'कितने सही (कितने कथन/युग्म)': 'कथन वाले', 'दो कथन (I, II)': 'कथन वाले', 'सुमेलन': 'सुमेलन (जोड़ी)', 'गणना / तर्क-हल': 'गणना'}  # CAPF के लेबल
@@ -52,6 +52,8 @@ def rows_master(ex):
                 for q in (d if isinstance(d, list) else d['questions'])]
     if ex == 'ssc_cgl':
         return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], q['year'] == 2023, q['year'], form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for q, sec in cgl()]
+    if ex in ('rpf', 'alp'):
+        return [(sec, code, q.get('sid') if code and (q.get('sid') or '')[:10] == code and len(q['sid']) > 10 else '', p, new, y, form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for sec, _, code, p, new, y, q in own(ex.upper())]
     k, out, skip = CFG[AB[ex]], [], second() if ex == 'bssc' else ()
     for q in load(AB[ex]):  # gen_exam_analysis.passed() वाली ही छँटाई
         if q.get('qbank_id') in skip:
@@ -113,7 +115,7 @@ def topics(man):
 
 def books(ex):
     out = {}
-    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', 'ssc_cgl': 'CGL1', **AB}.get(ex, '-') + '_*/data/notes.json')):
+    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', 'ssc_cgl': 'CGL1', 'rpf': 'RPF', 'alp': 'ALP', **AB}.get(ex, '-') + '_*/data/notes.json')):
         for k, v in json.load(open(p, encoding='utf-8')).items():
             if re.match(r'\w+-\w+-\d+$', k) and isinstance(v, str):
                 out[k] = student(v)
@@ -121,7 +123,7 @@ def books(ex):
 
 
 def student(s):
-    for a, b in (('पढ़ाएँ', 'पढ़ें'), ('बनवाएँ', 'बनाएँ'), ('रटवाएँ', 'रट लें'), ('लिखवाएँ', 'लिखकर दोहराएँ'), ('दिखाएँ', 'देखें'), ('पढ़ाएं', 'पढ़ें'), ('सिखाएँ', 'सीखें'), ('याद कराएँ', 'याद करें'), ('करवाएँ', 'करें'), ('कराएँ', 'करें'), ('बताएँ', 'याद रखें'), ('पढ़ाइए', 'पढ़ें'), ('समझाएँ', 'समझें'), ('लगवाएँ', 'लगाकर देखें'), ('डलवाएँ', 'डालें'), ('बुलवाएँ', 'बोलकर देखें')):
+    for a, b in (('नोट पढ़वाएँ कि', 'ध्यान रखें कि'), ('पढ़वाएँ', 'पढ़ें'), ('पढ़ाएँ', 'पढ़ें'), ('बनवाएँ', 'बनाएँ'), ('रटवाएँ', 'रट लें'), ('लिखवाएँ', 'लिखकर दोहराएँ'), ('दिखाएँ', 'देखें'), ('पढ़ाएं', 'पढ़ें'), ('सिखाएँ', 'सीखें'), ('याद कराएँ', 'याद करें'), ('करवाएँ', 'करें'), ('कराएँ', 'करें'), ('बताएँ', 'याद रखें'), ('पढ़ाइए', 'पढ़ें'), ('समझाएँ', 'समझें'), ('लगवाएँ', 'लगाकर देखें'), ('डलवाएँ', 'डालें'), ('बुलवाएँ', 'बोलकर देखें')):
         s = s.replace(a, b)
     # गिनती और रुझान पन्ना ख़ुद दिखाता है (असली पंक्तियों से); यहाँ केवल "क्या पूछा"
     s = re.sub(r'\([^()]*(?:बैंक|पाली|पेपर|PYQ)[^()]*\)', '', s.replace('पढ़ाने का क्रम', 'पढ़ने का क्रम'))
@@ -183,7 +185,12 @@ def build(ex):
             d['sub'] = [[*pair(k), *v] for k, v in sorted(c.items(), key=lambda x: (-sum(x[1]), -x[1][1], x[0]))]
             old, new = len(papers[sec, False]), len(papers[sec, True])
             # ताज़ा पेपर 3 से कम (BSSC, CAPF): एक-दो प्रश्न से क्रम न पलटे, इसलिए सब पेपरों का सीधा औसत
-            weight[t['id']] = (a + b) / (old + new) if new < 3 else (a / old + b / new) / 2
+            if ex == 'rpf':
+                weight[t['id']] = sum(mean(pp[key], papers[sec, n], post) for n in (False, True)) / 2
+                da, db = (100 * mean(pp[key], papers[sec, n], post) / {'GK': 50}.get(sec, 35) for n in (False, True))
+                d['t'] = trend(da, db, a, b, den[sec, False], den[sec, True], *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
+            else:
+                weight[t['id']] = (a + b) / (old + new) if new < 3 else (a / old + b / new) / 2
         # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
         if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
             d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in {r[2] for r in rs}]
@@ -211,5 +218,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf']:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']:
         build(x)

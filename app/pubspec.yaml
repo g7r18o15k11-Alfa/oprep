@@ -122,6 +122,38 @@ flutter:
       flavors: [oprep, direct]
     - path: assets/content/agniveer/q/reasoning/
       flavors: [oprep, direct]
+    - path: assets/content/alp/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/reasoning/
+      flavors: [oprep, direct]
     - path: assets/content/bssc/
       flavors: [oprep, direct]
     - path: assets/content/bssc/mocks/
@@ -242,6 +274,38 @@ flutter:
     - path: assets/content/ntpc/q/maths/
       flavors: [oprep, direct]
     - path: assets/content/ntpc/q/reasoning/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/reasoning/
       flavors: [oprep, direct]
     - assets/content/sipahi/
     - assets/content/sipahi/mocks/

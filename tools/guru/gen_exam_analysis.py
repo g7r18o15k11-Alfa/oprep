@@ -9,14 +9,16 @@
 लक्ष्य: app/assets/guru/exam_analysis.json
 चलाना: python3 tools/guru/gen_exam_analysis.py   (मिलान न बैठे तो असफल)
 """
-import collections, glob, gzip, json, math, os, sys
+import collections, glob, gzip, json, math, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 MNT = '/mnt/project-files/'
 sys.dont_write_bytecode = True
+sys.path.insert(0, f'{ROOT}/tools/content_pack')
 sys.path.insert(0, MNT + 'exam_packs/exam_analysis/tools')
 from cfg import CFG  # noqa: E402
 from load import load  # noqa: E402
+from own_codes import own_codes  # noqa: E402
 
 NAMES = {'HIS': ('इतिहास', 'History'), 'GEO': ('भूगोल', 'Geography'), 'POL': ('राजव्यवस्था', 'Polity'), 'ECO': ('अर्थव्यवस्था', 'Economy'),
          'PHY': ('भौतिकी', 'Physics'), 'CHE': ('रसायन विज्ञान', 'Chemistry'), 'BIO': ('जीव विज्ञान', 'Biology'),
@@ -96,6 +98,32 @@ def cgl():
     return out
 
 
+def own(ex):
+    """RPF, RRB ALP CBT-1: अपनी रिस्पॉन्स-शीट वाली पालियाँ; ग़लत टॉपिक की सुधार-सूची लगी हुई। ताज़ा: RPF 2024–25, ALP नवंबर 2026"""
+    fix = own_codes(ex)
+    out = []
+    for q in json.load(open(MNT + f'exam_packs/subject_books/{ex}_COMMON/{ex.lower()}_pyq_questions.json', encoding='utf-8'))['questions']:
+        sid = fix.get(q['id'], q.get('sid') or q['code'])
+        code = sid[:10]
+        s = 'CA' if code.startswith('CA') else code[:3]
+        code = code if re.fullmatch(r'\w+-\w+-\d\d', code) else None
+        out.append(({'MAT': 'MAT', 'REA': 'REA'}.get(s, 'GK') if ex == 'RPF' else 'ALL', s, code, q['paper'], q['year'] >= (2024 if ex == 'RPF' else 2026), q['year'], {**q, 'sid': sid}))
+    return out
+
+
+def post(paper):
+    """RPF: सब-इंस्पेक्टर और सिपाही का भार बराबर, चाहे पालियाँ कम-ज़्यादा हों (पास हुई पुस्तिकाओं का नियम)"""
+    return paper[4:7]
+
+
+def mean(cnt, papers, of=None):
+    """प्रति पेपर औसत; of हो तो पहले हर पद का औसत, फिर उनका औसत"""
+    g = collections.defaultdict(list)
+    for p in papers:
+        g[of(p) if of else ''].append(cnt[p])
+    return sum(sum(x) / len(x) for x in g.values()) / len(g)
+
+
 def trend(a, b, na, nb, da, db, pa, pb):
     """exam_an.py का verdict + steady: 1 बढ़ा, -1 घटा, 0 लगभग वही"""
     if not da or not db or max(na, nb) < 4 or b > a and nb < 4:
@@ -114,12 +142,13 @@ def trend(a, b, na, nb, da, db, pa, pb):
     return 1 if d > 0 else -1
 
 
-def build(rows, sizes, names):
+def build(rows, sizes, names, of=None):
     den, cnt, papers, pc = collections.Counter(), collections.Counter(), collections.defaultdict(set), collections.defaultdict(collections.Counter)
-    sec_of = {}
+    sec_of, size = {}, collections.Counter()
     for sec, s, code, paper, new, _ in rows:
         den[sec, new] += 1
         papers[sec, new].add(paper)
+        size[sec, paper] += 1
         for k in {s, code} - {None}:
             assert sec_of.setdefault(k, sec) == sec, k
             cnt[k, new] += 1
@@ -129,6 +158,8 @@ def build(rows, sizes, names):
         sec = sec_of[k]
         na, nb, da, db = cnt[k, False], cnt[k, True], den[sec, False], den[sec, True]
         a, b = 100 * na / da if da else 0, 100 * nb / db if db else 0
+        if of:
+            a, b = (100 * mean(pc[k], papers[sec, n], of) / mean({p: size[sec, p] for p in papers[sec, n]}, papers[sec, n], of) for n in (False, True))
         t = trend(a, b, na, nb, da, db, *([pc[k][p] for p in papers[sec, n]] for n in (False, True)))
         return [round(b * sizes[sec] / 100, 2), round(a * sizes[sec] / 100, 2), t]
     subs = sorted((k for k in sec_of if '-' not in k), key=lambda k: -line(k)[0])
@@ -155,6 +186,8 @@ def main():
            'bssc': {'size': 150, **build(passed('BSC'), CFG['BSC']['size'], names)},
            'ssc_chsl': {'size': 100, **build(passed('CHL'), CFG['CHL']['size'], names)},
            'ssc_cgl': {'size': 100, **build([(sec, q['s'], q['code'], q['paper'], q['year'] == 2023, q['year']) for q, sec in cgl()], CFG['CHL']['size'], names)},
+           'rpf': {'size': 120, **build([r[:6] for r in own('RPF')], {'GK': 50, 'MAT': 35, 'REA': 35}, names, post)},
+           'alp': {'size': 75, **build([r[:6] for r in own('ALP')], {'ALL': 75}, names)},
            'capf': {'size': 125, **build(capf(), {'ALL': 125}, names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
@@ -163,6 +196,10 @@ def main():
                             'You take either English or Hindi. The Hindi figures are for 2025 (before: 2024); we do not have the 2026 Hindi questions yet.']
     out['capf']['note'] = ['पेपर-1 के असली प्रश्न। ताज़ा = 2025 का एक पेपर, इसलिए बढ़ा या घटा केवल संकेत है। 2021 और 2026 का प्रश्न-पत्र अभी हमारे पास नहीं।',
                            'Real Paper I questions. Latest = the single 2025 paper, so a rise or fall is only a hint. We do not have the 2021 and 2026 papers yet.']
+    out['rpf']['note'] = ['सब-इंस्पेक्टर और सिपाही के 90 असली पेपर; दोनों पदों का भार बराबर रखा है। समसामयिकी बहुत बढ़ी है, इसलिए बाक़ी सामान्य ज्ञान कम दिखता है। अगली भर्ती SSC करा सकता है, तब पैटर्न बदल सकता है।',
+                          'From 90 real Sub-Inspector and Constable papers, with equal weight for both posts. Current affairs has grown a lot, so the rest of general awareness looks smaller. SSC may hold the next recruitment, and the pattern may then change.']
+    out['alp']['note'] = ['CBT-1 के 45 असली पेपर। ताज़ा = नवंबर 2026 की 9 पालियाँ, जिनमें तर्क बहुत बढ़ा और विज्ञान, राजव्यवस्था घटे। RRB खंडों की संख्या पहले से नहीं बताता।',
+                          'From 45 real CBT-1 papers. Latest = the 9 shifts of November 2026, where reasoning grew a lot while science and polity shrank. RRB does not announce section sizes in advance.']
     out['ssc_cgl']['note'] = ['टियर-1 के असली प्रश्न। हर खंड में केवल वे पालियाँ गिनी हैं जिनके उस खंड के लगभग सारे प्रश्न मिले। ताज़ा = 2023। 2024 से 2026 के पेपर अभी हमारे पास नहीं; अंग्रेज़ी में 2023 की केवल 2 पालियाँ हैं।',
                               'Real Tier-1 questions. For each section we count only the shifts where nearly all of its questions were found. Latest = 2023. We do not have the 2024 to 2026 papers yet; for English there are only 2 shifts from 2023.']
     out['bssc']['note'] = ['प्रारंभिक परीक्षा के असली प्रश्न। 24 दिसंबर 2022 के प्रश्नों पर पाली दर्ज नहीं; संख्या दो पालियों जितनी है, इसलिए उन्हें 2 पेपर गिना गया है। 2022 के बाद का असली पेपर अभी हमारे पास नहीं।',

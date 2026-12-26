@@ -16,6 +16,8 @@ from fill_mcq import PAPER, plain  # noqa: E402
 from fix_print_marks import fix  # noqa: E402
 
 SRC = MNT + 'missing_topics_26dec/'
+# जिस टॉपिक का अकेला प्रश्न रोक सूची में गया, उसके लिए हाथ से चुने (नोट के तथ्यों पर ही)
+EXTRA = {'daroga': {'misc-art-9': ['MQ-001484', 'MQ-130993', 'MQ-012486', 'MQ-111721']}}
 OLD = ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer')
 
 
@@ -24,9 +26,9 @@ def main(master):
     block = [r for r in csv.DictReader(open(SRC + 'MCQ_रोक_सूची.tsv', encoding='utf-8'), delimiter='\t') if r['kind'] == 'दोष']
     keys = {plain(t) for r in block for t in (r['question'], (M.get(r['id']) or {}).get('q'), (M.get(r['id']) or {}).get('qe')) if len(plain(t)) > 12}
     out, stat = {}, collections.Counter()
-    for ex in (*OLD, 'capf'):
+    for ex in (*OLD, 'capf', 'ssc_cgl', 'rpf', 'alp'):
         out[ex] = {}
-        for tid, ids in sorted(json.load(open(f'{SRC}{ex}/mcq_QA_बाकी.json', encoding='utf-8')).items()):
+        for tid, ids in sorted({**EXTRA.get(ex, {}), **json.load(open(f'{SRC}{ {'ssc_cgl': 'cgl1'}.get(ex, ex)}/mcq_QA_बाकी.json', encoding='utf-8'))}.items()):
             for i in ids:
                 m = M.get(i)
                 if m and m['t'][:3] == 'ENG' and m.get('qe') and len(m.get('oe') or []) == 4 and not DEV.search(m['qe'] + ' '.join(m['oe'])) and plain(m['qe']) not in keys:

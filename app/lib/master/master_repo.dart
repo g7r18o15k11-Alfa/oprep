@@ -249,7 +249,19 @@ class MasterRepo {
   MasterTree? _tree;
   final Map<String, ExamProfile> _profiles = {};
 
-  Future<MasterRegistry> registry() async => _registry ??= MasterRegistry.fromJson(await json('registry.json.gz') as Map<String, dynamic>);
+  Future<MasterRegistry> registry() async => _registry ??= await _loadRegistry();
+
+  /// सर्वर का पुराना पैक ऐप में नई जुड़ी परीक्षा (RPF, ALP) को न छिपाए: जो केवल APK वाली सूची में है, वह भी जोड़ें
+  Future<MasterRegistry> _loadRegistry() async {
+    const path = 'registry.json.gz';
+    final j = {...await json(path) as Map<String, dynamic>};
+    final b = await _bundled(path);
+    final own = b == null ? null : await _decode(b) as Map<String, dynamic>?;
+    final list = [...(j['exams'] as List? ?? const [])], have = {for (final e in list) (e as Map)['id']};
+    j['exams'] = [...list, for (final e in (own?['exams'] as List? ?? const [])) if (!have.contains((e as Map)['id'])) e];
+    return MasterRegistry.fromJson(j);
+  }
+
   MasterRegistry? get registryIfLoaded => _registry;
   Future<MasterTree> tree() async => _tree ??= MasterTree.fromJson(await json('tree.json.gz') as Map<String, dynamic>);
   Future<ExamProfile> profile(String exam) async =>

@@ -85,7 +85,10 @@ def ready(exam, nodes, trend):
             md = re.sub(r'^> \*\*[^*\n]+सीधे नहीं पूछा गया।\*\*[^\n]*\n\n?', '', md, flags=re.M)
         new = {'topic': tid, 'title': nodes[tid]['hi'], 'kind': 'alfa', 'source': SRC_READY, 'md': md}
         if n.get('md_en'):
-            new.update(md_en=n['md_en'], title_en=nodes[tid]['en'])
+            en = n['md_en']
+            if sum(trend[tid]['n']):
+                en = re.sub(r'^> \*\*Not asked directly[^*\n]*\*\*[^\n]*\n\n?', '', en, flags=re.M)
+            new.update(md_en=en, title_en=nodes[tid]['en'])
         c['तैयार नोट'] += 1
         c['बदले'] += write(out, new)
         nodes[tid]['notes'] = True

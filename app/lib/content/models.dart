@@ -147,6 +147,9 @@ class Manifest {
 
 final _dev = RegExp(r'[ऀ-ॿ]');
 
+/// पेपर के नाम में 2025-03-02 आए तो छात्र को 02-03-2025 दिखे
+final _iso = RegExp(r'\b(\d{4})-(\d\d)-(\d\d)\b');
+
 class Question {
   Question({
     required this.id,
@@ -305,7 +308,7 @@ class Question {
         xEn: _s(j['xe']),
         origin: (j['or'] as String?) ?? 'bank',
         year: (j['y'] as num?)?.toInt(),
-        pyqLabel: _s(j['pl']),
+        pyqLabel: _s(j['pl'])?.replaceAllMapped(_iso, (m) => '${m[3]}-${m[2]}-${m[1]}'),
         difficulty: _s(j['d']),
         facts: _ls(j['f']) ?? const [],
         factsEn: j['fe'] is List ? [for (final x in j['fe'] as List) _s(x)] : const [],
