@@ -4,6 +4,7 @@ import '../content/models.dart';
 import '../core/app_state.dart' show AppState;
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
+import '../engine/paper.dart' show noCutSubjects;
 import '../engine/paper_access.dart';
 import '../engine/papergen/pg_service.dart';
 import '../engine/papergen/practice_mocks.dart';
@@ -329,7 +330,7 @@ class _MadeTile extends StatelessWidget {
       sub: s.f('pm_sub', {'n': m.ids.length, 'm': p?.min ?? ''}),
       onPdf: p == null
           ? null
-          : () => _openPdf(context, index, exam, title, ref, () async => (qs: await pm.questions(m), min: p.min, mark: p.mark, neg: p.neg, note: s.t('pm_note'))),
+          : () => _openPdf(context, index, exam, title, ref, () async => (qs: await pm.questions(m), min: p.min, mark: p.mark, neg: p.neg, note: noCutSubjects.containsKey(exam) ? '${s.t('pm_note')} ${s.t('mk_session')}' : s.t('pm_note'))),
       onTap: () {
         if (!PaperAccess.canOpen(index, isPro: ProAccess.paid)) {
           showPaperLocked(context);

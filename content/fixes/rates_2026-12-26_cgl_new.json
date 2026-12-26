@@ -1,0 +1,31 @@
+{
+ "स्रोत": "परीक्षा-सामग्री थ्रेड, QA दौर 1 (26 दिसं 2026): \"laughter / latter\" समध्वनि नहीं; CGL ब्याज-सूत्र की छूटी पंक्ति; BPSC के English नोट में बचा \"समूह (group)\"",
+ "pyq": false,
+ "lines": [
+  {
+   "old": "aloud / allowed; laughter / latter.",
+   "new": "aloud / allowed."
+  },
+  {
+   "old": "2 वर्ष = P(R/100)², 3 वर्ष = P(R/100)²(3 + R/100)।",
+   "new": "2 वर्ष = P(R/100)², 3 वर्ष = P(R/100)²(3 + R/100)। 2 वर्ष का SI और CI दिया हो: R = 2(CI − SI)/SI × 100।"
+  },
+  {
+   "old": "2 years = P(R/100)², 3 years = P(R/100)²(3 + R/100).",
+   "new": "2 years = P(R/100)², 3 years = P(R/100)²(3 + R/100). If SI and CI for 2 years are given: R = 2(CI − SI)/SI × 100."
+  },
+  {
+   "old": "| समूह (group) | Body |",
+   "new": "| Group | Body |"
+  },
+  {
+   "old": "| समूह (group) | Main point about membership |",
+   "new": "| Group | Main point about membership |"
+  },
+  {
+   "old": "Pseudomonas. समूह (group) **Fungi**",
+   "new": "Pseudomonas. **Fungi**"
+  }
+ ],
+ "questions": []
+}

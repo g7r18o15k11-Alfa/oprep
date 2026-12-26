@@ -20,7 +20,7 @@ import '../core/coins.dart';
 import '../core/mcq_resume.dart';
 import '../core/recorder.dart';
 import '../core/feedback.dart' show ComboCounter;
-import '../engine/paper.dart' show ScoreResult;
+import '../engine/paper.dart' show ScoreResult, noCutSubjects;
 import '../engine/progress.dart' show TestRecord;
 import '../engine/shuffle.dart';
 import '../widgets/common.dart';
@@ -121,7 +121,16 @@ class GamePractice {
         mistakesMode: spec.kind == 'mistakes',
         scope: mcqScopeButtons(st, spec),
         resumeKey: resumeKey,
-        marking: McqMarking(spec.perCorrect, spec.perWrong, markingUnsure(spec.exam, spec.kind) ? st.s.t('mk_unsure') : null),
+        marking: McqMarking(
+          spec.perCorrect,
+          spec.perWrong,
+          markingUnsure(spec.exam, spec.kind)
+              ? st.s.t('mk_unsure')
+              : spec.perWrong > 0 && noCutSubjects.containsKey(spec.exam)
+              ? st.s.t('mk_session')
+              : null,
+          {for (final q in spec.questions) if (noCutSubjects[spec.exam]?.contains(q.subject) ?? false) q.id},
+        ),
         resumeStore: resumeKey == null ? null : PracticeResumeStore(McqResumeBank.of(st), originals),
       );
 
@@ -158,7 +167,7 @@ class GamePractice {
 /// (सही, ग़लत पर कटौती) = उस परीक्षा का आयोग जितना देता/काटता है (निदेशक, 25 दिसं 2026)। स्रोत: परीक्षा-पैक (info.json
 /// `rules.written`, practice.json; test/mcq_marks_test.dart दोनों से मिलाता है)। छोड़ने पर कहीं कटौती नहीं।
 /// मास्टर बैंक/NCERT और करंट अफ़ेयर्स किसी एक परीक्षा के नहीं → सही 1, कटौती 0।
-const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0), 'bssc': (4, 1), 'ssc_chsl': (2, .5), 'ssc_cgl': (2, .5), 'capf': (2, 2 / 3), 'rpf': (1, 1 / 3), 'alp': (1, 1 / 3)};
+const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0), 'bssc': (4, 1), 'ssc_chsl': (2, .5), 'ssc_cgl': (2, .5), 'capf': (2, 2 / 3), 'rpf': (1, 1 / 3), 'alp': (1, 1 / 3), 'rrb_groupd': (1, 1 / 3), 'ntpc_cbt2': (1, 1 / 3), 'ssc_mts': (3, 1), 'ssc_cpo': (1, .25), 'bpsc': (1, 1 / 3)};
 
 /// अग्निवीर: कटौती 0 (निदेशक, 25 दिसं; सेना की ई-बुक पैरा 27.3), पर 2027 की अधिसूचना में ज़िक्र नहीं, इसलिए साथ में "आधिकारिक अधिसूचना से मिलाएँ"।
 /// BSSC: 4 और 1 कई स्रोतों में एक-सा है, पर आयोग की अपनी वेबसाइट से मिलान बाकी (26 दिसं 2026)।
@@ -179,7 +188,9 @@ Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {Ar
     final saved = McqResumeBank.of(st).read(mcqResumeKey(spec0.exam, spec0.kind, spec0.ref, spec0.title));
     base = [...base, ...savedQuestions(saved, {for (final q in base) q.id})];
   }
-  final mk = mcqMarking(spec0.exam, spec0.kind);
+  var mk = mcqMarking(spec0.exam, spec0.kind);
+  final free = noCutSubjects[spec0.exam];
+  if (free != null && base.isNotEmpty && base.every((q) => free.contains(q.subject))) mk = (mk.$1, 0); // केवल बिना कटौती वाले विषय
   final spec = spec0.displayed(displayPaper(base, attemptId), attemptId, marks: mk);
   try {
     await st.repo.info(spec.exam); // परीक्षा-गति (info.json)

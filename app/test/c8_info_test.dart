@@ -84,7 +84,7 @@ void main() {
   });
 
   // ================================================================== डेटा
-  const noCard = {'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp'};
+  const noCard = {'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc'};
   group('assets/info: हर नौकरी के खंड, स्रोत, दूसरा स्रोत', () {
     test('सारी परीक्षाएँ — सिपाही, दरोगा, NTPC (स्नातक + 12वीं), SSC GD, अग्निवीर', () {
       final d = _data();

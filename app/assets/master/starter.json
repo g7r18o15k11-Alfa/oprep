@@ -48,6 +48,7 @@
   "subjects/SGK/SGK-BOK-01.json.gz",
   "subjects/STC/STC-COM-04.json.gz",
   "exams/alp.json.gz",
-  "exams/rpf.json.gz"
+  "exams/rpf.json.gz",
+  "exams/ntpc_cbt2.json.gz"
  ]
 }

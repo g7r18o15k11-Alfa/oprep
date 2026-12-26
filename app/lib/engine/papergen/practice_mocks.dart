@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../content/models.dart';
 import '../../core/app_state.dart';
+import '../paper.dart' show noCutSubjects;
 import '../../core/storage.dart' show dayKey;
 import '../../screens/test_runner.dart' show TestSpec;
 import 'pg_engine.dart';
@@ -225,7 +226,7 @@ class PracticeMocks {
       perCorrect: p.mark,
       perWrong: p.neg,
       ref: refOf(exam, m.n),
-      markingNote: exam == 'agniveer' || exam == 'bssc' ? '${s.t('pm_note')}\n${s.t('mk_unsure')}' : s.t('pm_note'),
+      markingNote: exam == 'agniveer' || exam == 'bssc' ? '${s.t('pm_note')}\n${s.t('mk_unsure')}' : noCutSubjects.containsKey(exam) ? '${s.t('pm_note')}\n${s.t('mk_session')}' : s.t('pm_note'),
     );
   }
 

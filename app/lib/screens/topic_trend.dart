@@ -95,10 +95,10 @@ class TopicTrendScreen extends StatelessWidget {
         ),
       ],
       KitHead(s.t('tt_go')),
-      KitNote(s.t('tt_basis'), icon: Icons.verified_rounded, color: G.gold2),
+      if (!d.noPapers) KitNote(s.t('tt_basis'), icon: Icons.verified_rounded, color: G.gold2),
       StudyActions(exam: exam, pick: pick, heading: false, trend: false),
       const SizedBox(height: 6),
-      KitNote(s.t('tt_how')),
+      if (!d.noPapers) KitNote(s.t('tt_how')),
     ];
   }
 
@@ -128,9 +128,11 @@ class TopicTrendScreen extends StatelessWidget {
       });
     if (topics.isEmpty) return [EmptyNote(s.t('ean_title'))];
     final top = topics.fold(1, (m, x) => x.$3.total > m ? x.$3.total : m);
+    final none = topics.every((x) => x.$3.noPapers); // पूरे विषय का असली पेपर नहीं: कोई गिनती या क्रम नहीं
     return [
-      KitHead(s.t('tt_part')),
-      KitNote(s.t('tt_part_s'), icon: Icons.touch_app_rounded, color: G.gold2),
+      if (none) _Level(topics.first.$3),
+      KitHead(s.t(none ? 'tt_part0' : 'tt_part')),
+      KitNote(s.t(none ? 'tt_part0_s' : 'tt_part_s'), icon: Icons.touch_app_rounded, color: G.gold2),
       for (final (c, t, d) in topics)
         GestureDetector(
           key: ValueKey('tt_topic_${t.id}'),
@@ -143,13 +145,17 @@ class TopicTrendScreen extends StatelessWidget {
             pad: const EdgeInsets.fromLTRB(10, 7, 10, 3),
             edge: _levelColor(d.level).withValues(alpha: .7),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _Bar(t.name(st.lang), d.total, top, _levelColor(d.level)),
-              Text(s.t('tt_k${d.level}'), style: ts(11.5, w: FontWeight.w700, c: _levelColor(d.level), h: 1.2)),
+              if (none)
+                Text(t.name(st.lang), style: ts(14, w: FontWeight.w700, c: C.text, h: 1.25))
+              else ...[
+                _Bar(t.name(st.lang), d.total, top, _levelColor(d.level)),
+                Text(s.t(d.noPapers ? 'tt_nodata' : 'tt_k${d.level}'), style: ts(11.5, w: FontWeight.w700, c: _levelColor(d.level), h: 1.2)),
+              ],
               const SizedBox(height: 3),
             ]),
           ),
         ),
-      KitNote(s.t('tt_how')),
+      if (!none) KitNote(s.t('tt_how')),
     ];
   }
 }
@@ -177,8 +183,8 @@ class _Level extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.t('tt_k${d.level}'), style: ts(18, w: FontWeight.w900, c: G.lift(c, .3), h: 1.2)),
-            Text(d.level == 0 ? s.f('tt_none', {'p': d.papers, 'y': d.allYears}) : s.f('tt_rank', {'r': d.rank, 'of': d.of}), style: ts(12.5, w: FontWeight.w600, c: C.text, h: 1.3)),
+            Text(s.t(d.noPapers ? 'tt_nodata' : 'tt_k${d.level}'), style: ts(18, w: FontWeight.w900, c: G.lift(c, .3), h: 1.2)),
+            Text(d.noPapers ? s.t('tt_nodata_s') : d.level == 0 ? s.f('tt_none', {'p': d.papers, 'y': d.allYears}) : s.f('tt_rank', {'r': d.rank, 'of': d.of}), style: ts(12.5, w: FontWeight.w600, c: C.text, h: 1.3)),
           ]),
         ),
       ]),

@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from add_study_notes import write  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc']
 BOX = os.path.join(ROOT, 'content', 'fill_oneliners')
 LOW, CAP, ASKED = 5, 40, 20
 SKILL = {'maths', 'reasoning'}
@@ -105,12 +105,12 @@ def main():
                         continue
                     seen, new, count = [set(norm(r['x']).split()) for r in mine], [], collections.Counter()
 
-                    def add(h, e, why, tier):
+                    def add(h, e, why, tier, whole=False):  # whole: QA से पास पूरी सूची, न सीमा, न मिलती-जुलती की छँटाई
                         if why in ('परीक्षा', 'नक्शा'):
                             h, e = STAR.sub('', h), STAR.sub('', e) if e else e
                         e = e if s['id'] not in LANG or e and not DEV.search(e) else None
                         w = set(norm(h).split())
-                        if len(new) + len(mine) >= CAP or EXTRA.search(h) or EXTRA.search(e or '') or near(w, seen):
+                        if w in seen if whole else EXTRA.search(h) or EXTRA.search(e or '') or len(new) + len(mine) >= CAP or near(w, seen):
                             return
                         if s['id'] not in LANG and (not e or DEV.search(e)):
                             return
@@ -120,8 +120,9 @@ def main():
                         new.append({'id': f"{ex}-olf-{t['id']}-{i}", 's': s['id'], 'c': c['id'], 't': t['id'], 'x': h, 'tier': tier, **({'xe': e} if e and s['id'] != 'hindi' else {})})
 
                     mt = t.get('mt')
-                    for h, e, layer in own_rows:
-                        add(h, e, 'विश्लेषण', layer)
+                    for h, e, layer, *whole in own_rows:
+                        if not whole:
+                            add(h, e, 'विश्लेषण', layer)
                     if len(mine) >= BOOK:
                         mt = '-'
                     for h, e, layer, _ in books.get(ex, {}).get(mt, []):
@@ -143,6 +144,9 @@ def main():
                             add(h, e, 'नक्शा', 2)
                     for h, e, _ in bank.get(mt, []):
                         add(h, e, 'बैंक', 3)
+                    for h, e, layer, *whole in own_rows:
+                        if whole:
+                            add(h, e, 'पूरी सूची', layer, True)
                     rows += new
                     if new or not mine:
                         done['भरे' if new else 'ख़ाली'] += 1

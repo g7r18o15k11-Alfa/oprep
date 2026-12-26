@@ -98,6 +98,51 @@ def cgl():
     return out
 
 
+X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': ()}
+
+
+def x5(ex):
+    """Group-D, NTPC CBT-2, MTS: हर खंड की वही पूरी पालियाँ जो छात्र-PDF में (दोहरे हटे हुए)। [(प्रश्न, खंड, ताज़ा?)]"""
+    if ex == 'bpsc':
+        return bpsc()
+    ab, parts, new = X5[ex]
+    out = cpo_maths() if ex == 'ssc_cpo' else []
+    for s in parts:
+        d = json.load(open(MNT + f'exam_packs/subject_books/X5_COMMON/{ab}_{s}_pyq.json', encoding='utf-8'))
+        out += [(q, q['sec'], int(q['year']) in new) for q in (d if isinstance(d, list) else d['questions'])]
+    return out
+
+
+def bpsc():
+    """BPSC प्रारंभिक: 60–62वीं से 71वीं तक के 11 असली पेपर, आयोग की अंतिम कुंजी; ताज़ा = 68वीं से (पुस्तिका वाली ही सीमा)"""
+    out = []
+    for f in ('bpsc/mcq.json', 'bpsc_economy_polity/mcq.json', 'bpsc_geography/mcq.json', 'bpsc_science_ca_maths/mcq.json', 'bpsc_जोड़/mcq_जोड़.json'):
+        for r in json.load(open(MNT + 'exam_packs/missing_topics_26dec/' + f, encoding='utf-8')):
+            if r['pyq']:
+                code, y = r['t'][3:].upper(), int(r['y'])
+                assert (y >= 2023) == (r['id'].split('-')[2] >= '68'), r['id']
+                out.append(({'s': code.split('-')[0], 'code': code, 'paper': r['id'].split('-')[2], 'year': y, 'hq': r['q'], 'ho': r['o']}, 'ALL', y >= 2023))
+    return out
+
+
+def cpo_maths():
+    """SSC CPO गणित: पूरी पाली केवल 2 मिलीं, इसलिए बैंक के सभी असली गणित-प्रश्न (आंशिक पालियाँ भी, दोहरी प्रतियाँ हटाकर); ताज़ा = 2019 से"""
+    skip, out = json.load(open(f'{ROOT}/content/fixes/bank_marks.json', encoding='utf-8')), []
+    skip = {*skip['copies'], *skip['cut']}
+    for fn in sorted(glob.glob(MNT + 'प्रश्न-बैंक_v1.3/ऐप-डेटा/MAT*.jsonl.gz')):
+        for line in gzip.open(fn, 'rt', encoding='utf-8'):
+            j = json.loads(line)
+            for e in j.get('exams') or []:
+                if e.get('संस्था') == 'SSC' and (e.get('परीक्षा') or '').startswith('CPO') and j['Q_ID'] not in skip and str(e.get('वर्ष')).isdigit():
+                    y, sid = int(e['वर्ष']), j['उप-टॉपिक कोड']
+                    out.append(({'s': 'MAT', 'code': sid[:10], 'sid': sid, 'paper': f"MAT-{y}-{e.get('तिथि')}-{e.get('पाली')}", 'year': y, 'hq': j['प्रश्न'], 'ho': [o['text'] or '' for o in j['options']]}, 'MAT', y >= 2019))
+    return out
+
+
+def x5_rows(ex):
+    return [(sec, None if q['s'] in ('HIN', 'BHR') and ex != 'bpsc' else q['s'], q['code'][:10] if re.fullmatch(r'\w+-\w+-\d\d', q['code'][:10]) and (q['s'] not in ('HIN', 'BHR') or ex == 'bpsc') else None, q['paper'], new, int(q['year'])) for q, sec, new in x5(ex)]
+
+
 def own(ex):
     """RPF, RRB ALP CBT-1: अपनी रिस्पॉन्स-शीट वाली पालियाँ; ग़लत टॉपिक की सुधार-सूची लगी हुई। ताज़ा: RPF 2024–25, ALP नवंबर 2026"""
     fix = own_codes(ex)
@@ -105,7 +150,7 @@ def own(ex):
     for q in json.load(open(MNT + f'exam_packs/subject_books/{ex}_COMMON/{ex.lower()}_pyq_questions.json', encoding='utf-8'))['questions']:
         sid = fix.get(q['id'], q.get('sid') or q['code'])
         code = sid[:10]
-        s = 'CA' if code.startswith('CA') else code[:3]
+        s = 'CA' if code.startswith('CA') else None if sid == 'OUT' else code[:3]  # OUT = पाठ टूटा: कुल में गिनो, किसी विषय में नहीं
         code = code if re.fullmatch(r'\w+-\w+-\d\d', code) else None
         out.append(({'MAT': 'MAT', 'REA': 'REA'}.get(s, 'GK') if ex == 'RPF' else 'ALL', s, code, q['paper'], q['year'] >= (2024 if ex == 'RPF' else 2026), q['year'], {**q, 'sid': sid}))
     return out
@@ -188,7 +233,12 @@ def main():
            'ssc_cgl': {'size': 100, **build([(sec, q['s'], q['code'], q['paper'], q['year'] == 2023, q['year']) for q, sec in cgl()], CFG['CHL']['size'], names)},
            'rpf': {'size': 120, **build([r[:6] for r in own('RPF')], {'GK': 50, 'MAT': 35, 'REA': 35}, names, post)},
            'alp': {'size': 75, **build([r[:6] for r in own('ALP')], {'ALL': 75}, names)},
-           'capf': {'size': 125, **build(capf(), {'ALL': 125}, names)}}
+           'capf': {'size': 125, **build(capf(), {'ALL': 125}, names)},
+           'rrb_groupd': {'size': 100, **build(x5_rows('rrb_groupd'), {'GK': 45, 'MAT': 25, 'REA': 30}, names)},
+           'ntpc_cbt2': {'size': 120, **build(x5_rows('ntpc_cbt2'), {'GK': 50, 'MAT': 35, 'REA': 35}, names)},
+           'ssc_mts': {'size': 90, **build(x5_rows('ssc_mts'), {'GK': 25, 'MAT': 20, 'REA': 20, 'ENG': 25}, names)},
+           'ssc_cpo': {'size': 100, **build(x5_rows('ssc_cpo'), {'GK': 25, 'MAT': 25, 'ENG': 25}, names)},
+           'bpsc': {'size': 150, **build(x5_rows('bpsc'), {'ALL': 150}, names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
     assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
@@ -204,6 +254,19 @@ def main():
                               'Real Tier-1 questions. For each section we count only the shifts where nearly all of its questions were found. Latest = 2023. We do not have the 2024 to 2026 papers yet; for English there are only 2 shifts from 2023.']
     out['bssc']['note'] = ['प्रारंभिक परीक्षा के असली प्रश्न। 24 दिसंबर 2022 के प्रश्नों पर पाली दर्ज नहीं; संख्या दो पालियों जितनी है, इसलिए उन्हें 2 पेपर गिना गया है। 2022 के बाद का असली पेपर अभी हमारे पास नहीं।',
                            'Real preliminary-exam questions. The shift is not recorded for the 24 December 2022 questions; there are enough for two shifts, so they are counted as 2 papers. We do not have a real paper after 2022 yet.']
+    only = 'हर खंड में केवल वे पालियाँ गिनी हैं जिनके उस खंड के लगभग सारे प्रश्न मिले।', 'For each section we count only the shifts where nearly all of its questions were found.'
+    out['rrb_groupd']['note'] = [f'असली पालियों के प्रश्न, 2018 और 2022। {only[0]} ताज़ा = 2022 की 7 पालियाँ; उसके बाद के Group-D पेपर अभी हमारे पास नहीं।',
+                                 f'Questions from real shifts of 2018 and 2022. {only[1]} Latest = 7 shifts of 2022; we do not have the later Group-D papers yet.']
+    out['ntpc_cbt2']['note'] = ['CBT-2 के 31 असली पेपर: 2017 (8), 2022 (18) और 2025–26 (5)। ताज़ा = 2025–26 की केवल 5 पालियाँ, इसलिए बढ़ा या घटा को संकेत मानें।',
+                                'From 31 real CBT-2 papers: 2017 (8), 2022 (18) and 2025-26 (5). Latest = only 5 shifts of 2025-26, so treat a rise or fall as a hint.']
+    out['ssc_mts']['note'] = [f'असली पालियों के प्रश्न, 2013 से 2023। {only[0]} ताज़ा = 2023। 2024 और 2025 के पेपर अभी हमारे पास नहीं।',
+                              f'Questions from real shifts, 2013 to 2023. {only[1]} Latest = 2023. We do not have the 2024 and 2025 papers yet.']
+    out['ssc_cpo']['subjects'].insert(0, [*NAMES['REA'], 25, 25, 0])  # पैटर्न से तय; असली तर्क-पेपर नहीं
+    out['ssc_cpo']['subjects'].sort(key=lambda r: -r[2])
+    out['ssc_cpo']['note'] = ['अंक 2026 के नए पैटर्न (पेपर-1, 100 प्रश्न) पर हैं। सामान्य जागरूकता की 23 पालियाँ 2003 से 2017 की हैं; गणित के प्रश्न अधूरी पालियों से भी हैं। तर्क के असली पेपर हमारे पास नहीं, इसलिए उसके 25 प्रश्न पैटर्न से लिखे हैं और उसका कोई टॉपिक इस सूची में नहीं।',
+                              'Figures are on the new 2026 pattern (Paper 1, 100 questions). The 23 General Awareness shifts are from 2003 to 2017; maths questions also come from incomplete shifts. We do not have real reasoning papers, so its 25 questions come from the pattern and none of its topics are in this list.']
+    out['bpsc']['note'] = ['60–62वीं से 71वीं तक के 11 असली पेपर, आयोग की अंतिम कुंजी से। ताज़ा = 68वीं से 71वीं के 5 पेपर, इसलिए बढ़ा या घटा को संकेत मानें।',
+                           'From 11 real papers, 60-62nd to 71st, with the final answer keys of the Commission. Latest = the 5 papers from 68th to 71st, so treat a rise or fall as a hint.']
     p = f'{ROOT}/app/assets/guru/exam_analysis.json'
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

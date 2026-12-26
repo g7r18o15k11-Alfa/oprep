@@ -58,7 +58,7 @@ class NotesPdfRepo {
   /// मास्टर रीडर: NCERT नोट, या 'alfa-<परीक्षा>-<टॉपिक>' वाला ALFA नोट। null = इस ढंग की PDF नहीं
   static String? masterKey(String kind, String id) {
     if (kind == 'ncert') return ncertKey(id);
-    final m = RegExp(r'^alfa-(sipahi|daroga|ntpc|sscgd|agniveer|bssc|ssc_chsl|ssc_cgl|capf|rpf|alp)-(.+)$').firstMatch(id);
+    final m = RegExp(r'^alfa-(sipahi|daroga|ntpc|sscgd|agniveer|bssc|ssc_chsl|ssc_cgl|capf|rpf|alp|rrb_groupd|ntpc_cbt2|ssc_mts|ssc_cpo|bpsc)-(.+)$').firstMatch(id);
     return m == null ? null : examKey(m[1]!, m[2]!);
   }
 

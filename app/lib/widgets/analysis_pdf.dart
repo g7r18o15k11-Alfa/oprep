@@ -54,6 +54,9 @@ class AnalysisPdfs {
         break;
       }
     }
+    // पूरा विषय चुना हो तो विषय के अपने नाम वाली PDF भी (Group-D: कंप्यूटर का कोई अलग टॉपिक नहीं, पर PDF है)
+    final own = _subject[p.subject.id];
+    if (p.topic == null && p.chapter == null && own != null && await repo.find(key(exam, own), 'hi') != null) out.add(own);
     return out.toList();
   }
 }

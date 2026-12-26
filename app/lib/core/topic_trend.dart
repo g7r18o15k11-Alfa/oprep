@@ -47,6 +47,9 @@ class TopicTrend {
   final String? what;
   int get total => old + now;
   int get papers => before.papers + recent.papers;
+
+  /// इस खंड का कोई असली पेपर हमारे पास नहीं (CPO तर्क): "नहीं पूछा गया" कहना ग़लत होगा
+  bool get noPapers => papers == 0;
   String get allYears => TrendWindow.span(before.from, recent.to);
 }
 
@@ -65,7 +68,7 @@ class TopicTrends {
   final Map<String, TopicTrend> topics;
 
   /// जिन परीक्षाओं का टॉपिक-वार विश्लेषण ऐप में है (test/topic_trend_test.dart फ़ाइलों से मिलाता है)
-  static const exams = {'sipahi', 'daroga', 'bssc', 'ntpc', 'sscgd', 'agniveer', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp'};
+  static const exams = {'sipahi', 'daroga', 'bssc', 'ntpc', 'sscgd', 'agniveer', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc'};
   static bool has(String exam) => exams.contains(exam);
   static final _cache = <String, TopicTrends>{};
 

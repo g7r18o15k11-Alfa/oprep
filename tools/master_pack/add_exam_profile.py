@@ -1,4 +1,4 @@
-"""मास्टर बैंक की APK वाली सूची में नई परीक्षा (RPF, ALP): पैक दोबारा बनाए बिना registry, exams/<id> और catalog के sha।
+"""मास्टर बैंक की APK वाली सूची में नई परीक्षा (NTPC CBT-2, RPF, ALP): पैक दोबारा बनाए बिना registry, exams/<id> और catalog के sha।
 
 चलाना: python3 tools/master_pack/add_exam_profile.py   (दोबारा चलाने पर वही फ़ाइलें)
 अगला पूरा पैक registry.py से बनेगा, तब यह अपने-आप उसमें होगा।
@@ -11,7 +11,7 @@ sys.path.insert(0, HERE)
 from registry import EXAMS  # noqa: E402
 
 A = os.path.join(HERE, '..', '..', 'app', 'assets', 'master')
-NEW = ('rpf', 'alp')
+NEW = ('ntpc_cbt2', 'rpf', 'alp')
 
 
 def read(p):

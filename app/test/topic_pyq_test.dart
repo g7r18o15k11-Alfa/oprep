@@ -10,7 +10,7 @@ import 'package:oprep/screens/topic.dart';
 import 'screens_test.dart' show app, seeded, settle, teardown;
 
 void main() {
-  for (final exam in const ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']) {
+  for (final exam in const ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc']) {
     testWidgets('$exam: हर टॉपिक की PYQ-गिनती असली प्रश्नों से मिलती है; अभ्यास में केवल उसी टॉपिक के', (t) async {
       final st = await seeded(t);
       final bad = <String>[];

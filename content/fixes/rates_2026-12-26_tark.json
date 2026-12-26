@@ -1,0 +1,47 @@
+{
+ "स्रोत": "QA (26 दिसं 2026): तर्क के नोटों में असली कैलेंडर और बैठक-क्रम (तर्क_नोट_सुधार.tsv), सोहो फ़ाउंड्री 1775 (सोहो_1775_सुधार.tsv)",
+ "pyq": false,
+ "lines": [
+  {
+   "old": "> - **प्रश्न:** 1 जनवरी 2017 को गुरुवार मानें तो 31 मार्च को? **कदम:** जनवरी के बचे 30 + 28 + 31 = 89 दिन; 89 ÷ 7 शेष 5; गुरुवार + 5। **उत्तर: मंगलवार**",
+   "new": "> - **प्रश्न:** 1 जनवरी 2017 को रविवार था, तो 31 मार्च को? **कदम:** जनवरी के बचे 30 + 28 + 31 = 89 दिन; 89 ÷ 7 शेष 5; रविवार + 5। **उत्तर: शुक्रवार**"
+  },
+  {
+   "old": "> - **Question:** Taking 1 January 2017 as Thursday, what is 31 March? **Steps:** The remaining 30 of January + 28 + 31 = 89 days; 89 ÷ 7 leaves 5; Thursday + 5. **Answer: Tuesday**",
+   "new": "> - **Question:** 1 January 2017 was a Sunday. What day was 31 March? **Steps:** The remaining 30 of January + 28 + 31 = 89 days; 89 ÷ 7 leaves 5; Sunday + 5. **Answer: Friday**"
+  },
+  {
+   "old": "> - **प्रश्न:** 5 अगस्त 1994 को बुधवार मानें तो 2 सितंबर 1995 को? **कदम:** 5 अगस्त 1995 तक 365 दिन (+1), आगे 28 दिन (+0)। **उत्तर: गुरुवार**",
+   "new": "> - **प्रश्न:** 5 अगस्त 1994 को शुक्रवार था, तो 2 सितंबर 1995 को? **कदम:** 5 अगस्त 1995 तक 365 दिन (+1), आगे 28 दिन (+0)। **उत्तर: शनिवार**"
+  },
+  {
+   "old": "> - **Question:** Taking 5 August 1994 as Wednesday, what is 2 September 1995? **Steps:** 365 days up to 5 August 1995 (+1), then 28 days (+0). **Answer: Thursday**",
+   "new": "> - **Question:** 5 August 1994 was a Friday. What day was 2 September 1995? **Steps:** 365 days up to 5 August 1995 (+1), then 28 days (+0). **Answer: Saturday**"
+  },
+  {
+   "old": "- **केंद्र की ओर पीठ:** भानु के बाएँ डेविड और दाएँ मिंटो; निसान भानु से दाएँ तीसरा; जॉन डेविड के ठीक बाएँ नहीं। इसलिए डेविड के ठीक बाएँ क्रिटा है, और भानु से बाएँ दूसरा **क्रिटा**। (2022)",
+   "new": "- **केंद्र की ओर पीठ:** 6 लोग; भानु के बाएँ डेविड और दाएँ मिंटो; निसान भानु से दाएँ तीसरा; जॉन डेविड के ठीक बाएँ नहीं। इसलिए डेविड के ठीक बाएँ क्रिटा है, और भानु से बाएँ दूसरा **क्रिटा**। (2022)"
+  },
+  {
+   "old": "- **Backs to the centre:** David is left and Minto right of Bhanu; Nisan is third to the right of Bhanu; John is not just left of David. So Krita is just left of David, and second to the left of Bhanu is **Krita**. (2022)",
+   "new": "- **Backs to the centre:** 6 people; David is left and Minto right of Bhanu; Nisan is third to the right of Bhanu; John is not just left of David. So Krita is just left of David, and second to the left of Bhanu is **Krita**. (2022)"
+  },
+  {
+   "old": "| भाप इंजन का सुधार | जेम्स वाट | 1769 (सोहो फ़ाउंड्री 1775) |",
+   "new": "| भाप इंजन का सुधार | जेम्स वाट | 1769 (बॉल्टन के साथ साझेदारी 1775) |"
+  },
+  {
+   "old": "| Improvement of the steam engine | James Watt | 1769 (Soho Foundry 1775) |",
+   "new": "| Improvement of the steam engine | James Watt | 1769 (partnership with Boulton 1775) |"
+  },
+  {
+   "old": "| 1775 | सोहो फ़ाउंड्री, बर्मिंघम |",
+   "new": "| 1775 | जेम्स वाट और मैथ्यू बॉल्टन की साझेदारी, बर्मिंघम |"
+  },
+  {
+   "old": "| 1775 | Soho Foundry, Birmingham |",
+   "new": "| 1775 | Partnership of James Watt and Matthew Boulton, Birmingham |"
+  }
+ ],
+ "questions": []
+}

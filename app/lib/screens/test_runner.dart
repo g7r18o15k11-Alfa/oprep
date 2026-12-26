@@ -251,7 +251,7 @@ void launchFailNote(BuildContext context, {required bool missing, VoidCallback? 
 /// (अभ्यास/खेल) — तब यहाँ दोबारा नहीं (महारत/ग़लती-डायरी एक ही बार)। पढ़ाई-समय यहाँ नहीं जुड़ता (StudyZone गिनता है)।
 ({ScoreResult result, TestRecord record}) recordRun(AppState st, TestSpec spec, List<Question> qs, Map<int, int> answers,
     {required int durationSec, int comboBonus = 0, required String attemptId, required bool answeredLive}) {
-  final res = scoreTest(qs, answers, perCorrect: spec.perCorrect, perWrong: spec.perWrong);
+  final res = scoreTest(qs, answers, perCorrect: spec.perCorrect, perWrong: spec.perWrong, noCut: noCutSubjects[spec.exam] ?? const {});
   if (!answeredLive && spec.track) {
     for (final e in answers.entries) {
       st.progress.answer(spec.exam, qs[e.key], e.value == qs[e.key].answer, save: false);

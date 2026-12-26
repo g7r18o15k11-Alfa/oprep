@@ -31,6 +31,9 @@ final _allNone = <RegExp>[
   RegExp(r'^(all|none)\s+of\s+(the\s+)?(above|these|them)(\s*\(.*\))?$'),
   RegExp(r'^(all|none)\s+(the\s+)?above$'),
   RegExp(r'^more than one of the above$'),
+  // BPSC का पाँचवाँ विकल्प (60वीं–68वीं)
+  RegExp(r'^(उपर्युक्त|उपरोक्त|इनमें|इन)( में)? से कोई नहीं\s*/\s*((उपर्युक्त|उपरोक्त|इनमें|इन)( में)? से )?एक से अधिक$'),
+  RegExp(r'^none of (the above|these)\s*/\s*more than one( of (the above|these))?$'),
   RegExp(r'^(none|all)$'),
 ];
 

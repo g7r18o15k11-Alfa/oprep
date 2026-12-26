@@ -398,14 +398,17 @@ class DrillRun {
 
 /// आयोग वाली मार्किंग (निदेशक, 25 दिसं 2026): सही पर [right], ग़लत पर [wrong] कटे; छोड़ने पर 0। कुल माइनस में भी जा सकता है।
 class McqMarking {
-  const McqMarking(this.right, [this.wrong = 0, this.note]);
+  const McqMarking(this.right, [this.wrong = 0, this.note, this.noCut = const {}]);
   final double right, wrong;
+
+  /// जिन प्रश्नों पर आयोग कटौती नहीं करता (SSC MTS का सत्र 1): उनकी ID
+  final Set<String> noCut;
 
   /// नियम पक्का न हो तो छोटी पंक्ति (जैसे "आधिकारिक अधिसूचना से मिलाएँ")
   final String? note;
 
   double gained(DrillRun r) => r.correct * right;
-  double cut(DrillRun r) => r.wrongAnswered * wrong;
+  double cut(DrillRun r) => (r.wrongAnswered - (noCut.isEmpty ? 0 : r.results.where((x) => !x.correct && (x.chosenIndex != null || x.matchPairsTotal != null) && noCut.contains(x.ref ?? x.itemId)).length)) * wrong;
   double total(DrillRun r) => gained(r) - cut(r);
 
   /// 14 · 11.2 · 2.33 · −0.5

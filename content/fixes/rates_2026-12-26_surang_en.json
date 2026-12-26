@@ -1,0 +1,15 @@
+{
+ "स्रोत": "नोट-PDF थ्रेड की जाँच (26 दिसं 2026): हिंदी में \"चालू सुरंगों में\", English में छूटा",
+ "pyq": true,
+ "lines": [
+  {
+   "old": "India's **longest road tunnel** |",
+   "new": "India's **longest road tunnel in use** |"
+  },
+  {
+   "old": "India's longest road tunnel is the **Dr. Syama Prasad**",
+   "new": "India's longest road tunnel in use is the **Dr. Syama Prasad**"
+  }
+ ],
+ "questions": []
+}

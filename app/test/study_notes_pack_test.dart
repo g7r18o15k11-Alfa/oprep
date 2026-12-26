@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276, 'ssc_cgl': 200, 'capf': 238, 'rpf': 280, 'alp': 200};
+    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276, 'ssc_cgl': 200, 'capf': 238, 'rpf': 280, 'alp': 200, 'rrb_groupd': 188, 'ntpc_cbt2': 203, 'ssc_mts': 203, 'ssc_cpo': 200, 'bpsc': 200};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -43,21 +43,23 @@ void main() {
 
   test('English नोट: हिंदी वाले जैसा ही ढाँचा (खंड, तालिका, बिंदु) और देवनागरी नहीं', () {
     var n = 0;
-    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']) {
+    final bad = <String>[]; // सब कमियाँ एक साथ दिखें
+    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc']) {
       for (final f in Directory('assets/content/$exam/notes').listSync().whereType<File>()) {
         final d = _gz(f) as Map;
         final en = d['md_en'] as String?;
         if (en == null) continue;
         n++;
         String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
-        expect(shape(en), shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', '')), reason: f.path);
+        if (shape(en) != shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', ''))) bad.add('ढाँचा ${f.path}');
         // भाषा के विषय: उदाहरण के हिंदी शब्द; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
         if (!RegExp('^(hindi-|mb-hin-|(mb-)?eng-|english-)').hasMatch('${d['topic']}')) {
-          expect(RegExp('[\u0904-\u0963]').hasMatch(en.replaceAll(RegExp(r"'[^'\n]*'"), '')), isFalse, reason: f.path);
+          if (RegExp('[\u0904-\u0963]').hasMatch(en.replaceAll(RegExp(r"'[^'\n]*'"), ''))) bad.add('देवनागरी ${f.path}');
         }
         if (!'${d['md']}'.contains('पूरी सूची में')) expect(en, isNot(contains('in the full list')), reason: f.path);
       }
     }
+    expect(bad, isEmpty);
     expect(n, greaterThan(450));
   });
 

@@ -102,7 +102,13 @@ String _swap(String s, List<(String, String)> pairs) {
 }
 
 /// "CSBC मद्य निषेध सिपाही 2024-08-07" → "CSBC Excise Constable 2024-08-07"
-String pyqLabelEn(String label) => _swap(label, _exam);
+/// "BPSC 60–62वीं प्रारंभिक, 2017" → "BPSC 60th–62nd Prelims, 2017"
+String pyqLabelEn(String label) => _swap(label.replaceAllMapped(RegExp(r'(\d+)(?:–(\d+))?वीं'), (m) => m[2] == null ? _nth(m[1]!) : '${_nth(m[1]!)}–${_nth(m[2]!)}'), _exam);
+
+String _nth(String n) {
+  final v = int.parse(n), d = v % 100 ~/ 10 == 1 ? 0 : v % 10;
+  return '$v${d == 1 ? 'st' : d == 2 ? 'nd' : d == 3 ? 'rd' : 'th'}';
+}
 
 /// वन-लाइनर के "★ 2016, मद्य 2022" वाले हिस्से का रूप: "2016, Excise 2022"
 String paperTagEn(String tag) => _swap(tag, const [

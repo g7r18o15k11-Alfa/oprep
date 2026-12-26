@@ -15,7 +15,7 @@ import collections, glob, gzip, io, json, os, re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_exam_analysis import CFG, MNT, ROOT, cgl, load, mean, own, post, second, trend  # noqa: E402
+from gen_exam_analysis import CFG, MNT, ROOT, X5, cgl, load, mean, own, post, second, trend, x5  # noqa: E402
 from forms import form  # noqa: E402  (exam_packs/exam_analysis/tools)
 from load import TAX  # noqa: E402
 
@@ -37,7 +37,7 @@ def gz(p):
 
 def sec_of(code, ex):
     s = code.split('-')[0]
-    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf', 'alp') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf', 'alp', 'bpsc') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
 FORM = {'कई कथन / संयोजन': 'कथन वाले', 'कितने सही (कितने कथन/युग्म)': 'कथन वाले', 'दो कथन (I, II)': 'कथन वाले', 'सुमेलन': 'सुमेलन (जोड़ी)', 'गणना / तर्क-हल': 'गणना'}  # CAPF के लेबल
@@ -52,6 +52,8 @@ def rows_master(ex):
                 for q in (d if isinstance(d, list) else d['questions'])]
     if ex == 'ssc_cgl':
         return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], q['year'] == 2023, q['year'], form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for q, sec in cgl()]
+    if ex in X5:
+        return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], new, int(q['year']), form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q.get('eo') or q.get('o_raw'), 's': q['s']})) for q, sec, new in x5(ex)]
     if ex in ('rpf', 'alp'):
         return [(sec, code, q.get('sid') if code and (q.get('sid') or '')[:10] == code and len(q['sid']) > 10 else '', p, new, y, form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for sec, _, code, p, new, y, q in own(ex.upper())]
     k, out, skip = CFG[AB[ex]], [], second() if ex == 'bssc' else ()
@@ -115,10 +117,19 @@ def topics(man):
 
 def books(ex):
     out = {}
-    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', 'ssc_cgl': 'CGL1', 'rpf': 'RPF', 'alp': 'ALP', **AB}.get(ex, '-') + '_*/data/notes.json')):
+    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', 'ssc_cgl': 'CGL1', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'GRD', 'ntpc_cbt2': 'NT2', 'ssc_mts': 'MTS', **AB}.get(ex, '-') + '_*/data/notes.json')):
         for k, v in json.load(open(p, encoding='utf-8')).items():
             if re.match(r'\w+-\w+-\d+$', k) and isinstance(v, str):
                 out[k] = student(v)
+    return out
+
+
+def bpsc_book():
+    """BPSC की पास हुई विश्लेषण-पुस्तिका: टॉपिक → उप-टॉपिक की गिनती, और "क्या पूछा" """
+    out = {}
+    for p in sorted(glob.glob(MNT + 'exam_packs/bpsc_analysis/*/data/*_analysis.json')):
+        for t in json.load(open(p, encoding='utf-8'))['topics']:
+            out[t['topic']] = ({x['id']: (x['old'], x['recent']) for x in t['subtopics'] if x['id'] in TAX}, student(' '.join(filter(None, [t.get('asks'), t.get('study')]))))
     return out
 
 
@@ -160,7 +171,11 @@ def build(ex):
             ys = [r[5] for r in rows if r[0] == sec and r[4] == new]
             w.append([min(ys), max(ys), len(papers[sec, new])])
         win[sec] = w
+    if ex == 'ssc_cpo':  # तर्क के असली पेपर नहीं: ऐप "गिनती अभी नहीं" दिखाता है
+        win['REA'] = [[0, 0, 0], [0, 0, 0]]
     note, out, weight = books(ex), {}, {}
+    extra = bpsc_book() if ex == 'bpsc' else {}
+    note.update({k: v[1] for k, v in extra.items()})
     used = set()
     for sub, t in topics(man):
         key = t['id'] if bank else t['mt']
@@ -182,18 +197,23 @@ def build(ex):
             for r in rs:
                 if r[2] in TAX:
                     c[r[2]][r[4]] += 1
+            for k, v in extra.get(key, ({},))[0].items():
+                if sum(v):
+                    c[k] = list(v)
+            if sum(map(sum, c.values())) > a + b:  # प्रश्न का टॉपिक बाद में बदला: बँटवारा भरोसे का नहीं
+                c = {}
             d['sub'] = [[*pair(k), *v] for k, v in sorted(c.items(), key=lambda x: (-sum(x[1]), -x[1][1], x[0]))]
             old, new = len(papers[sec, False]), len(papers[sec, True])
-            # ताज़ा पेपर 3 से कम (BSSC, CAPF): एक-दो प्रश्न से क्रम न पलटे, इसलिए सब पेपरों का सीधा औसत
+            # ताज़ा पेपर 3 से कम (BSSC, CAPF): एक-दो प्रश्न से क्रम न पलटे, इसलिए सब पेपरों का सीधा औसत; X5 में छात्र-PDF भी यही भार लेती है
             if ex == 'rpf':
                 weight[t['id']] = sum(mean(pp[key], papers[sec, n], post) for n in (False, True)) / 2
                 da, db = (100 * mean(pp[key], papers[sec, n], post) / {'GK': 50}.get(sec, 35) for n in (False, True))
                 d['t'] = trend(da, db, a, b, den[sec, False], den[sec, True], *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
             else:
-                weight[t['id']] = (a + b) / (old + new) if new < 3 else (a / old + b / new) / 2
+                weight[t['id']] = (a + b) / (old + new) if new < 3 or ex in X5 and ex != 'bpsc' else (a / old + b / new) / 2
         # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
         if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
-            d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in {r[2] for r in rs}]
+            d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in ({r[2] for r in rs} | {x for x, v in extra.get(key, ({},))[0].items() if sum(v)})]
         if not bank and len(note.get(t['mt'], '')) > 25 and rs:
             d['w'] = note[t['mt']]
         out[t['id']] = d
@@ -218,5 +238,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', *X5]:
         build(x)

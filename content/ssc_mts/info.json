@@ -1,0 +1,91 @@
+{
+ "exam": "ssc_mts",
+ "name_hi": "SSC MTS और हवलदार",
+ "name_en": "SSC MTS and Havaldar",
+ "checked": "2026-12-26",
+ "basis": "SSC MTS का दो सत्रों वाला पैटर्न, दूसरे स्रोतों से। असली प्रश्न: 2013 से 2023।",
+ "source": "https://www.oliveboard.in/ssc-mts-exam-pattern/",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "कक्षा 10 (मैट्रिक) पास।",
+    "source_url": "https://www.careerpower.in/ssc-mts.html",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "MTS: 18 से 25 वर्ष; हवलदार और कुछ MTS पद: 18 से 27 वर्ष। आरक्षित वर्गों को सरकारी नियम से छूट (OBC 3 वर्ष, SC/ST 5 वर्ष)।",
+    "source_url": "https://www.careerpower.in/ssc-mts.html",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "MTS में नहीं। हवलदार में: पुरुष 1,600 मीटर 15 मिनट में, महिला 1 किलोमीटर 20 मिनट में पैदल; साथ में शारीरिक मापदंड।",
+   "source_url": "https://www.oliveboard.in/ssc-mts-exam-pattern/",
+   "secondary": true,
+   "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 90,
+     "marks": 270,
+     "duration_min": 90,
+     "sections": {
+      "सत्र 1: गणित": 20,
+      "सत्र 1: तर्क": 20,
+      "सत्र 2: सामान्य जागरूकता": 25,
+      "सत्र 2: अंग्रेज़ी": 25
+     }
+    },
+    "source_url": "https://www.oliveboard.in/ssc-mts-exam-pattern/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "हर सही उत्तर पर 3 अंक। सत्र 1 (गणित, तर्क) में कटौती नहीं; सत्र 2 (सामान्य जागरूकता, अंग्रेज़ी) में ग़लत उत्तर पर 1 अंक कटता है।",
+    "source_url": "https://www.oliveboard.in/ssc-mts-exam-pattern/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "2026 की सूचना कैलेंडर में 30 जून 2026 को आनी थी, पर टल गई। हमारी जाँच (26 दिसंबर 2026) में नई सूचना या परीक्षा की पक्की तारीख़ नहीं मिली।",
+    "source_url": "https://www.kollegeapply.com/exams/ssc-mts-dates",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "2025 के चक्र में 7,948 पद। 2026 की संख्या अभी नहीं आई।",
+    "source_url": "https://testbook.com/news/ssc-new-exam-calendar-2026-27-out/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://ssc.gov.in",
+   "source_url": "https://ssc.gov.in"
+  }
+ },
+ "conflicts": [
+  "2026 की सूचना और परीक्षा की तारीख़ पर स्रोत अलग-अलग लिखते हैं; ssc.gov.in देखें।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 90,
+   "marks_per_q": 3,
+   "duration_min": 90,
+   "negative": 1,
+   "stage_hi": "CBE (सत्र 1 + 2)",
+   "stage_en": "CBE (Sessions 1 + 2)",
+   "negative_note_hi": "गणित और तर्क (सत्र 1) में कटौती नहीं; सामान्य जागरूकता और अंग्रेज़ी (सत्र 2) में हर ग़लत उत्तर पर 1 अंक कटेगा। असली परीक्षा में हर सत्र 45 मिनट का है",
+   "negative_note_en": "No negative marking in Maths and Reasoning (Session 1); 1 mark deducted per wrong answer in General Awareness and English (Session 2). In the real exam each session is 45 minutes",
+   "source_url": "https://www.oliveboard.in/ssc-mts-exam-pattern/",
+   "negative_source_url": "https://www.oliveboard.in/ssc-mts-exam-pattern/",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

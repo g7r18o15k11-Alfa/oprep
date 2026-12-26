@@ -2166,11 +2166,37 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   /// MCQ-अभ्यास में लंबा/सजा (कथन-सूची, सुमेलन-तालिका) प्रश्न — नीचे का हिस्सा थोड़ा बड़ा और खिसकने वाला
   bool get _longRainQ => cfg.rainOnly && _pad == null && (_it!.prompt.length > 110 || _it!.match != null || _it!.options.length > 4);
 
+  /// लंबे या पाँच विकल्प: पूरे पढ़े जाएँ, "…" पर न कटें, इसलिए विकल्पों को ज़्यादा जगह और उसी हिसाब से पंक्तियाँ
+  bool get _tallOpts {
+    final it = _it!;
+    final longest = it.options.fold<int>(0, (a, o) => math.max(a, o.length));
+    return cfg.rainOnly && _pad == null && longest > 14 && (longest > 44 || it.options.length > 4);
+  }
+
+  /// सबसे बड़ा अक्षर (16 से 10) जिसमें हर विकल्प अपनी पट्टी में पूरा आए
+  double _fitFont(List<String> options, double w, double h) {
+    final scaler = MediaQuery.textScalerOf(context);
+    for (var f = 16.0; f > 10; f -= .5) {
+      final ok = options.every((o) {
+        final p = TextPainter(
+          text: TextSpan(text: o, style: DefaultTextStyle.of(context).style.merge(body.copyWith(fontSize: f, fontWeight: FontWeight.w800, height: 1.25))),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+        )..layout(maxWidth: w);
+        final fits = p.height <= h;
+        p.dispose();
+        return fits;
+      });
+      if (ok) return f;
+    }
+    return 10;
+  }
+
   Widget _rain() {
     return Column(
       children: [
         Expanded(
-          flex: 3,
+          flex: _pad == null && _tallOpts ? (_it!.options.any((o) => o.length > 90) ? 7 : 5) : 3,
           child: LayoutBuilder(
             builder: (_, c) => Stack(
               key: const ValueKey('rain_area'),
@@ -2213,7 +2239,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     const gap = 8.0;
     // पट्टी की ऊँचाई: जगह के हिसाब से (60 तक; बहुत तंग हो तो 40 से कम नहीं)
     final fit = (area.height - 16 - gap * (rows - 1)) / rows;
-    final chipH = wide ? fit.clamp(40.0, 54.0) : fit.clamp(44.0, 60.0);
+    final tall = _tallOpts;
+    final chipH = tall ? fit.clamp(40.0, longest > 44 ? 92.0 : 54.0) : (wide ? fit.clamp(40.0, 54.0) : fit.clamp(44.0, 60.0));
+    final font = !wide ? 0.0 : (tall ? _fitFont(it.options, laneW - 74, chipH - 15) : (longest > 40 ? 14.5 : 16.0));
     final landY = area.height - chipH - 10;
     return [
       for (var i = 0; i < n; i++)
@@ -2241,13 +2269,13 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             key: ValueKey('fall_opt_$i'),
             child: _optionButton(
               i,
-              fontSize: wide ? (longest > 40 ? 14.5 : 16) : (it.options[i].length > 14 ? 17 : 22),
+              fontSize: wide ? font : (it.options[i].length > 14 ? 17 : 22),
               glow: true,
               tint: _laneColors[i % _laneColors.length],
               radius: cfg.rainOnly ? 6 : 28,
               slant: cfg.rainOnly ? 10 : 0,
               letter: wide,
-              maxLines: wide ? 2 : null,
+              maxLines: tall ? math.max(1, (chipH - 14) ~/ (font * 1.25)) : (wide ? 2 : null),
             ),
           ),
         ),
@@ -2569,7 +2597,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final custom = builder?.call(context, it, _itLang);
     final chip = _timeChip();
     return _liveBackdrop(
-      child: Column(
+      // पाँच लंबे विकल्प (BPSC) छोटे फ़ोन पर प्रश्न को न ढँकें: विकल्प ज़्यादा से ज़्यादा 62% जगह लें, उससे लंबे हों तो खिसकें
+      child: LayoutBuilder(
+        builder: (_, box) => Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
@@ -2597,7 +2627,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
               ),
             ),
           ),
-          Padding(
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * .62),
+            child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2617,8 +2649,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   ),
               ],
             ),
+            ),
           ),
         ],
+      ),
       ),
     );
   }

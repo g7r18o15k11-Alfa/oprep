@@ -70,10 +70,10 @@ void main() {
       }
     });
 
-    test('हिंदी विषय के वन-लाइनर में English नहीं (व्याकरण का अनुवाद अर्थहीन) — EN में भी हिंदी', () async {
+    test('हिंदी विषय के वन-लाइनर: English मोड में English व्याख्या (26 दिसं से), हिंदी मोड में हिंदी', () async {
       final ols = await repo.oneliners('daroga', 'hindi');
       expect(ols, isNotEmpty);
-      expect(ols.every((o) => o.en == null && o.text('en') == o.hi), isTrue);
+      expect([for (final o in ols) if (o.en == null || !RegExp('[A-Za-z]{3}').hasMatch(o.text('en')) || o.text('hi') != o.hi) o.id], isEmpty);
     });
 
     test('प्रश्न: ज़्यादातर में English पाठ + विकल्प; उत्तर-index दोनों भाषाओं में एक', () async {
