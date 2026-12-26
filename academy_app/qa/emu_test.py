@@ -55,6 +55,11 @@ def js(e):
             return 'JS-ERR ' + json.dumps(r['exceptionDetails'], ensure_ascii=False)[:500] if 'exceptionDetails' in r else r.get('result', {}).get('value')
 
 
+def why():
+    """प्रक्रिया क्यों गई: Android का अपना लिखा कारण"""
+    return sh(f'dumpsys activity exit-info {PKG} | head -40') + '\n' + sh('ls -la /data/tombstones; cat /proc/meminfo | head -3') + '\n' + sh("logcat -d -b all -t 6000 | grep -E 'am_kill|am_proc_died|am_crash|lmkd|lowmemory|Fatal signal|Killing|has died' | tail -25")
+
+
 def crashed(): return re.findall(r'FATAL EXCEPTION[\s\S]{0,700}', adb('logcat', '-d', '-s', 'AndroidRuntime:E'))
 
 
@@ -62,7 +67,7 @@ def main():
     adb('root'); time.sleep(3); adb('wait-for-device')
     sh('settings put global auto_time 0; settings put global auto_time_zone 0; settings put system screen_off_timeout 1800000; setprop persist.sys.timezone Asia/Kolkata; wm dismiss-keyguard')
     sh('date 010805502027.00; am broadcast -a android.intent.action.TIME_SET'); say('sdk', sh('getprop ro.build.version.sdk'), sh('date'))
-    adb('logcat', '-c')
+    adb('logcat', '-c'); sh('settings put global hide_error_dialogs 1')   # emulator के अपने लॉन्चर का "isn't responding" डिब्बा वापस बटन न खाए
     check('ऐप खुला, साइन-इन पन्ना', web()); shot('01_login')
     i = json.loads(js('Android.info()')); say('info', i); check('खोल की जानकारी', i.get('bridge') == 1 and i.get('version'), i)
     check('इंटरनेट की ख़बर', js('Android.isOnline()') is True)
@@ -110,11 +115,19 @@ def main():
     g = js('JSON.stringify({G:F.G,D:F.D})'); js("F.online=false;1"); js("(async()=>{S.stack=[];await A.take('STUKEY1002');S.f.amt='321';await A.takeOk();commit();return 1})()"); time.sleep(.5); sh(f'am force-stop {PKG}'); time.sleep(1); check('ज़बरदस्ती बंद के बाद खुला', web())
     check('बिना नेट ली फ़ीस बची', js("D.pays.filter(p=>p.amt===321).length") == 1, js("D.pays.length")); shot('07_after')
     js('window.EMUG=' + g + ';1'); js(PAGE); r = js('emuStart(0)'); check('नेट लौटने पर शीट में एक बार', r == '||' and js("F.G['फ़ीस'].filter(x=>String(x[4])==='321').length") == 1, r)
-    js("S.stack=[];S.tab='home';draw(2);1"); back(); till(lambda: PKG not in top()); t = top(); check('वापस बटन से ऐप पीछे गया, बंद नहीं', PKG not in t and sh(f'pidof {PKG}'), t)
+    js("S.stack=[];S.tab='home';draw(2);1"); back(); till(lambda: PKG not in top()); t = top(); ok = check('वापस बटन से ऐप पीछे गया, बंद नहीं', PKG not in t and sh(f'pidof {PKG}'), t)
+    if not ok: say(why()[:6000]); web()
+    # यही 25 बार: पीछे जाना और लौटना, प्रक्रिया वही रहे
+    p0, bad = sh(f'pidof {PKG}'), 0
+    for i in range(25):
+        sh('input keyevent BACK'); time.sleep(2); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(1.5); p1 = sh(f'pidof {PKG}')
+        if p1 != p0: bad += 1; say('  प्रक्रिया बदली', i, p0, p1); say(why()[:6000]); p0 = p1
+    check('25 बार पीछे जाकर लौटा, प्रक्रिया वही', not bad, bad)
+    if bad: web()
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); js("S.dark=S.dark?0:1;draw(2);1"); shot('08_theme')
     sh('settings put system font_scale 1.3'); time.sleep(2); shot('09_bigfont'); sh('settings put system font_scale 1.0')
     c = crashed(); check('कोई क्रैश नहीं', not c, c)
 
 
 try: main()
-except Exception as e: import traceback; say('FAIL रुका', traceback.format_exc()); say(crashed()[:2]); say(sh(f"logcat -d -t 4000 | grep -iE '{PKG}|lowmemory|am_kill|am_crash|chromium' | grep -v gralloc | tail -60")); shot('99_stop')
+except Exception as e: import traceback; say('FAIL रुका', traceback.format_exc()); say(crashed()[:2]); say(why()[:6000]); say(sh(f"logcat -d -t 4000 | grep -iE '{PKG}|lowmemory|am_kill|am_crash|chromium' | grep -v gralloc | tail -60")); shot('99_stop')
