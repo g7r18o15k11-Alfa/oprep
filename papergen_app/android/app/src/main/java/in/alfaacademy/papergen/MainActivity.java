@@ -8,7 +8,9 @@ import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -79,7 +81,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#F3F5FA"));
+        applyLook(look());                    // v2.5: पिछली चुनी थीम खुलते ही, सफ़ेद झपक के बिना
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -137,13 +139,33 @@ public class MainActivity extends Activity {
                     String[] at = p == null ? null : p.getAcceptTypes();
                     if (at != null) for (String t : at) if (t != null && t.startsWith("image/")) img = true;
                     i.setType(img ? "image/*" : "*/*");
-                    startActivityForResult(Intent.createChooser(i, img ? "फ़ोटो चुनें" : "फ़ाइल चुनें"), RC_FILE);
+                    startActivityForResult(Intent.createChooser(i, img ? tr("फ़ोटो चुनें", "Choose photo") : tr("फ़ाइल चुनें", "Choose file")), RC_FILE);
                 } catch (Exception e) { fileCb = null; return false; }
                 return true;
             }
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl(BASE + "index.html");
+    }
+
+    // ---------- v2.5: ऐप की थीम और भाषा (चुनाव JS में, ui/look.js; यहाँ केवल पट्टियाँ, पृष्ठभूमि और सूचनाएँ) ----------
+    private volatile boolean en;                                                 // सूचनाएँ English में
+    private String tr(String hi, String eng) { return en ? eng : hi; }
+    private SharedPreferences look() { return getSharedPreferences("look", MODE_PRIVATE); }
+    private static int col(SharedPreferences p, String k, String def) {
+        try { return Color.parseColor(p.getString(k, def)); } catch (Exception e) { return Color.parseColor(def); }
+    }
+    private void applyLook(SharedPreferences p) {
+        en = "en".equals(p.getString("lang", "hi"));
+        int bg = col(p, "bg", "#F2F4F9"); boolean dark = p.getBoolean("dark", false);
+        Window w = getWindow();
+        w.setBackgroundDrawable(new ColorDrawable(bg));
+        web.setBackgroundColor(bg);
+        w.setStatusBarColor(col(p, "bar", "#0A1F4B"));
+        w.setNavigationBarColor(col(p, "nav", "#FFFFFF"));
+        View d = w.getDecorView();                                               // ऊपर की पट्टी हर थीम में गहरी; नीचे के निशान लाइट में गहरे
+        int f = d.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        d.setSystemUiVisibility(dark ? (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
     }
 
     /**
@@ -427,7 +449,7 @@ public class MainActivity extends Activity {
             PermissionRequest r = pendingCamReq;
             pendingCamReq = null;
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-            else { r.deny(); Toast.makeText(this, "कैमरे की अनुमति के बिना यह काम नहीं होगा", Toast.LENGTH_LONG).show(); }
+            else { r.deny(); Toast.makeText(this, tr("कैमरे की अनुमति के बिना यह काम नहीं होगा", "This needs camera permission"), Toast.LENGTH_LONG).show(); }
         }
     }
 
@@ -450,7 +472,7 @@ public class MainActivity extends Activity {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "यह खोलने वाला ऐप नहीं मिला", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, tr("यह खोलने वाला ऐप नहीं मिला", "No app found to open this"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -486,7 +508,7 @@ public class MainActivity extends Activity {
         });
         printWeb = pw;
         root.addView(pw, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        if (pdfCb == null) Toast.makeText(this, "PDF तैयार हो रही है…", Toast.LENGTH_SHORT).show();
+        if (pdfCb == null) Toast.makeText(this, tr("PDF तैयार हो रही है…", "Preparing the PDF…"), Toast.LENGTH_SHORT).show();
         pw.loadDataWithBaseURL(BASE, html, "text/html", "UTF-8", null);
         pw.postDelayed(go, 8000);   // onPageFinished न आए तो भी 8 सेकंड में Print खुले
     }
@@ -619,7 +641,7 @@ public class MainActivity extends Activity {
                     } catch (Exception e) { cb.onWriteFailed(e.getMessage()); }
                 }
             }, a4());
-        } catch (Exception e) { Toast.makeText(this, "प्रिंट नहीं खुला: " + e.getMessage(), Toast.LENGTH_LONG).show(); }
+        } catch (Exception e) { Toast.makeText(this, tr("प्रिंट नहीं खुला: ", "Print did not open: ") + e.getMessage(), Toast.LENGTH_LONG).show(); }
     }
 
     private void openPrint(WebView pw, String job) {
@@ -631,7 +653,7 @@ public class MainActivity extends Activity {
                     .build();
             pm.print(job, pw.createPrintDocumentAdapter(job), a);
         } catch (Exception e) {
-            Toast.makeText(this, "प्रिंट नहीं खुला: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, tr("प्रिंट नहीं खुला: ", "Print did not open: ") + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -703,15 +725,15 @@ public class MainActivity extends Activity {
         public void pdfAction(String path, String action) {
             runOnUiThread(() -> {
                 File f = pdfFile(path);
-                if (f == null) { Toast.makeText(MainActivity.this, "PDF नहीं मिली — दोबारा बनाएँ", Toast.LENGTH_LONG).show(); return; }
+                if (f == null) { Toast.makeText(MainActivity.this, tr("PDF नहीं मिली — दोबारा बनाएँ", "PDF not found. Please make it again"), Toast.LENGTH_LONG).show(); return; }
                 if ("print".equals(action)) { printPdfFile(f); return; }
                 Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                 if ("share".equals(action)) { shareUri(u, "application/pdf"); return; }
                 Intent i = new Intent(Intent.ACTION_VIEW);
                 i.setDataAndType(u, "application/pdf");
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                try { startActivity(Intent.createChooser(i, "PDF खोलें")); }
-                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "PDF खोलने वाला ऐप नहीं मिला — “प्रिंट” से खोलें", Toast.LENGTH_LONG).show(); printPdfFile(f); }
+                try { startActivity(Intent.createChooser(i, tr("PDF खोलें", "Open PDF"))); }
+                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, tr("PDF खोलने वाला ऐप नहीं मिला — “प्रिंट” से खोलें", "No app found to open PDFs. Open it with “Print”"), Toast.LENGTH_LONG).show(); printPdfFile(f); }
             });
         }
 
@@ -891,11 +913,11 @@ public class MainActivity extends Activity {
         public void fileAction(String path, String action, String mime) {
             runOnUiThread(() -> {
                 File f = cacheFile(path, "share", "pdf");
-                if (f == null) { Toast.makeText(MainActivity.this, "फ़ाइल नहीं मिली, दोबारा बनाएँ", Toast.LENGTH_LONG).show(); return; }
+                if (f == null) { Toast.makeText(MainActivity.this, tr("फ़ाइल नहीं मिली, दोबारा बनाएँ", "File not found. Please make it again"), Toast.LENGTH_LONG).show(); return; }
                 String mt = mimeOf(f.getName(), mime);
                 if ("print".equals(action)) {
                     if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) printPdfFile(f);
-                    else Toast.makeText(MainActivity.this, "प्रिंट केवल PDF का होता है", Toast.LENGTH_LONG).show();
+                    else Toast.makeText(MainActivity.this, tr("प्रिंट केवल PDF का होता है", "Only a PDF can be printed"), Toast.LENGTH_LONG).show();
                     return;
                 }
                 Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
@@ -905,7 +927,7 @@ public class MainActivity extends Activity {
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(i); }   // chooser नहीं: ऐप न होने पर तभी ActivityNotFoundException मिलता है
                 catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this, "यह फ़ाइल खोलने वाला ऐप नहीं मिला, किसी ऐप में भेजिए", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, tr("यह फ़ाइल खोलने वाला ऐप नहीं मिला, किसी ऐप में भेजिए", "No app found to open this file. Share it to an app"), Toast.LENGTH_LONG).show();
                     shareUri(u, mt);
                 }
             });
@@ -927,7 +949,7 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
                 i.putExtra(Intent.EXTRA_TEXT, text);
-                startActivity(Intent.createChooser(i, "भेजें"));
+                startActivity(Intent.createChooser(i, tr("भेजें", "Share")));
             });
         }
 
@@ -942,6 +964,15 @@ public class MainActivity extends Activity {
                 o.put("sdk", Build.VERSION.SDK_INT);
                 return o.toString();
             } catch (Exception e) { return "{}"; }
+        }
+
+        /** v2.5: थीम के रंग (#RRGGBB) और भाषा (hi/en); याद रहते हैं, अगली बार खुलते ही लगते हैं */
+        @JavascriptInterface
+        public void setLook(String bar, String nav, String bg, boolean dark, String lang) {
+            for (String c : new String[]{bar, nav, bg}) if (c == null || !c.matches("#[0-9A-Fa-f]{6}")) return;
+            final SharedPreferences p = look();
+            p.edit().putString("bar", bar).putString("nav", nav).putString("bg", bg).putBoolean("dark", dark).putString("lang", "en".equals(lang) ? "en" : "hi").apply();
+            runOnUiThread(() -> applyLook(p));
         }
 
         @JavascriptInterface
@@ -962,6 +993,6 @@ public class MainActivity extends Activity {
         i.setType(mime);
         i.putExtra(Intent.EXTRA_STREAM, u);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(i, "फ़ाइल भेजें"));
+        startActivity(Intent.createChooser(i, tr("फ़ाइल भेजें", "Share file")));
     }
 }
