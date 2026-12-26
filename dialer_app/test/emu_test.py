@@ -257,7 +257,7 @@ def main():
     # 4ख) नेपाल और लैंडलाइन का शेड्यूल: कॉल पूरे नंबर पर
     for i, n in enumerate(['+9779812345678', '06456222333']):
         sh('input keyevent HOME'); rx('sch', '--es num', n, '--es name', "'जाँच दूर'", '--ei sec 5'); time.sleep(8); shot(f'21_far{i}'); tap('कॉल')
-        check('शेड्यूल से पूरा नंबर ' + n, wait(lambda: 'outbound:' + n in gsm() or 'active:' + n in gsm()), gsm()); screen(); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
+        check('शेड्यूल से पूरा नंबर ' + n, wait(lambda: 'outbound:' + n in gsm() or 'active:' + n in gsm() or f'number={n}' in sh('content query --uri content://call_log/calls --projection number')), gsm())    # emulator का नेटवर्क कभी तुरंत काट देता है, तब कॉल-सूची; screen(); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
 
     # 5) दूसरी SIM और SIM पूछना
     rx('place', '--es num', D, '--ei sim 2'); time.sleep(5); shot('22_sim2'); x = sh('dumpsys telecom')
