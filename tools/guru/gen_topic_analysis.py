@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""पढ़ाई पन्ने का "एग्ज़ाम ट्रेंड एंड एनालिसिस" बटन: हर परीक्षा के हर टॉपिक का विश्लेषण (निदेशक, 26 दिसंबर 2026)।
+
+केवल असली पेपरों की गिनती, कोई अनुमान/AI नहीं। वही पंक्तियाँ और वही ताज़ा/पहले की सीमा जो gen_exam_analysis.py में (गिनती का मिलान होता है)।
+सिपाही, दरोगा: प्रश्न-बैंक के असली प्रश्न ऐप के टॉपिक से जुड़ते हैं: 1) उसी प्रश्न के पाठ से, 2) उप-टॉपिक के बहुमत से, 3) मास्टर टॉपिक-कोड से।
+"क्या पूछा" वाक्य: विषय-पुस्तिकाओं (exam_packs/subject_books/<EX>_*/data/notes.json) के, QA से पास; छात्र-भाषा में।
+
+लक्ष्य: app/assets/guru/topics/<परीक्षा>.json.gz
+ {win: {खंड: [[से, तक, पेपर], [से, तक, पेपर]]}      पहले, ताज़ा
+  topics: {पैक-टॉपिक: {s: खंड, n: [पहले, ताज़ा], y: {वर्ष: गिनती}, p: कितने पेपरों में, t: रुझान 1/0/-1, r: विषय में क्रम, of: विषय के पूछे टॉपिक,
+           k: 1 पहले पढ़ें / 2 फिर / 3 समय बचे तो / 0 नहीं पूछा, sub: [[हिंदी, English, पहले, ताज़ा]], no: [[हिंदी, English]], f: {प्रकार: गिनती}, w: "क्या पूछा"}}}
+चलाना: python3 tools/guru/gen_topic_analysis.py [परीक्षा …]
+"""
+import collections, glob, gzip, io, json, os, re, sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gen_exam_analysis import CFG, MNT, ROOT, load, trend  # noqa: E402
+from forms import form  # noqa: E402  (exam_packs/exam_analysis/tools)
+from load import TAX  # noqa: E402
+
+FORMS = ['सीधा तथ्य', 'रिक्त-स्थान', 'नकारात्मक (कौन नहीं)', 'कथन वाले', 'सुमेलन (जोड़ी)', 'क्रम / कालक्रम', 'अभिकथन-कारण', 'गणना']
+EN = json.load(open(f'{ROOT}/app/assets/master/names_en.json', encoding='utf-8'))
+MORE_EN = {'मौसम और जलवायु: परिभाषा और अंतर': 'Weather and Climate: Meaning and Difference', "भारत के नाम और 'हिंदू' शब्द की व्युत्पत्ति": "Names of India and Origin of the Word 'Hindu'",
+           'दास-व्यापार, विद्रोह और उन्मूलन': 'Slave Trade, Revolts and Abolition', 'सार्वजनिक स्वास्थ्य व्यवस्था': 'Public Health System',
+           'कंपनी की सेना (सिपॉय आर्मी)': "The Company's Army (Sepoy Army)", 'प्राचीन काल में यात्रा और आवागमन': 'Travel and Movement in Ancient Times'}
+nz = lambda s: re.sub(r'[^\u0904-\u0939\u0958-\u0961a-z0-9]', '', (s or '').lower())  # noqa: E731
+
+
+COUNT = re.compile(r'\d+(?: में)? ?(?:असली )?(?:प्रश्न|PYQ|पाली|पालियों|पेपर)|सबसे भारी|हर पाली|पालियों में|प्रति पेपर|गिने गए|कट से बाहर|◆|Excel|परत|टॉपिक अज्ञात|किसी टॉपिक में नहीं|\(पहले \d|[▲▼★●]|\d(?:\.\d+)? → \d\.|20\d\d(?:[–-]\d+)? (?:में|के) (?:बढ़ा|घटा|नया|\d|कम|ज़्यादा|शून्य|एक बार|दो बार|तीन बार)|भार\b|बैंक में|हर पेपर|पुराने पेपर|छपे (?:पेपर|दो|\d)')
+
+
+def gz(p):
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        return json.load(f)
+
+
+def sec_of(code, ex):
+    s = code.split('-')[0]
+    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+
+
+def rows_master(ex):
+    """(खंड, मास्टर टॉपिक, उप-टॉपिक, पेपर, ताज़ा?, वर्ष, प्रकार)"""
+    if ex == 'agniveer':
+        d = json.load(open(MNT + 'exam_packs/remaining/AGV2/agv_pyq_questions.json', encoding='utf-8'))
+        return [('ALL', q['code'][:10], (q.get('sid') or '') if len(q.get('sid') or '') > 10 else '', q['paper'], q['year'] == 2026, q['year'], q['f'] if q['f'] in FORMS else None)
+                for q in (d if isinstance(d, list) else d['questions'])]
+    k, out = CFG[{'ntpc': 'NT1', 'sscgd': 'SGD'}[ex]], []
+    for q in load({'ntpc': 'NT1', 'sscgd': 'SGD'}[ex]):  # gen_exam_analysis.passed() वाली ही छँटाई
+        g, un = k['group'](q), q['un'] or 'UNK' in q['code']
+        sec = q['s'] if q['s'] in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+        old, new = k.get('secbase', {}).get(sec, (k['old'], k['new']))
+        if un and not k['un_in'] or g not in old + new or sec not in k['secs']:
+            continue
+        out.append((sec, None if un else q['code'][:10], '' if un else q.get('sid') or '', q['paper'], g in new, q['year'], form(q)))
+    return out
+
+
+def rows_bank(ex, man):
+    bodies, name, since, want = {'sipahi': (['CSBC'], 'बिहार पुलिस सिपाही', 2024, (1500, 3091)), 'daroga': (['BPSSC', 'BPSC'], 'बिहार पुलिस दरोगा (SI)', 2021, (1100, 2240))}[ex]
+    text, mt = {}, collections.defaultdict(list)
+    for p in sorted(glob.glob(f'{ROOT}/app/assets/content/{ex}/q/**/*.gz', recursive=True)):
+        j = gz(p)
+        for q in j if isinstance(j, list) else j.get('q') or j.get('questions'):
+            if q.get('t'):
+                for x in (q.get('q'), q.get('qe')):
+                    if isinstance(x, str) and len(nz(x)) > 8:
+                        text.setdefault(nz(x), q['t'])
+    for t in topics(man):
+        if t[1].get('mt'):
+            mt[t[1]['mt']].append(t[1]['id'])
+    vote, raw = collections.defaultdict(collections.Counter), []
+    for fn in sorted(glob.glob(MNT + 'प्रश्न-बैंक_v1.3/ऐप-डेटा/*.jsonl.gz')):
+        for line in gzip.open(fn, 'rt', encoding='utf-8'):
+            j = json.loads(line)
+            code = j['उप-टॉपिक कोड']
+            t = text.get(nz(j['प्रश्न'])) or text.get(nz(j.get('Question (English)')))
+            if t:
+                vote[code][t] += 1
+            for e in j.get('exams') or []:
+                if e.get('संस्था') in bodies and e.get('परीक्षा') == name:
+                    y = int(e['वर्ष'])
+                    q = {'T': ' '.join(filter(None, [j.get('निर्देश/गद्यांश'), j['प्रश्न']])), 'O': [o['text'] or '' for o in j['options']], 's': code[:3]}
+                    raw.append((code, t, (y, e.get('तिथि'), e.get('पाली'), e.get('पद/स्तर')), y >= since, y, form(q)))
+    assert (sum(r[3] for r in raw), sum(not r[3] for r in raw)) == want, (ex, sum(r[3] for r in raw), len(raw))
+    out, lost = [], 0
+    for code, t, paper, new, y, f in raw:
+        if not t:
+            top = vote[code].most_common(1)
+            t = top[0][0] if top and top[0][1] / sum(vote[code].values()) >= .6 else mt[code[:10]][0] if len(mt[code[:10]]) == 1 else None
+        lost += not t
+        out.append(('ALL', t, code if len(code) > 10 else '', paper, new, y, f))
+    print(f'  {ex}: {len(raw)} में से {lost} प्रश्न किसी एक टॉपिक में साफ़ नहीं बैठे (किसी टॉपिक में नहीं गिने)')
+    return out
+
+
+def topics(man):
+    return [(s['id'], t) for s in man['subjects'] for c in s['chapters'] for t in c['topics']]
+
+
+def books(ex):
+    out = {}
+    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'sscgd': 'SGD', 'agniveer': 'AGV', 'ntpc': 'NT1'}.get(ex, '-') + '_*/data/notes.json')):
+        for k, v in json.load(open(p, encoding='utf-8')).items():
+            if re.match(r'\w+-\w+-\d+$', k) and isinstance(v, str):
+                out[k] = student(v)
+    return out
+
+
+def student(s):
+    for a, b in (('पढ़ाएँ', 'पढ़ें'), ('बनवाएँ', 'बनाएँ'), ('रटवाएँ', 'रट लें'), ('लिखवाएँ', 'लिखकर दोहराएँ'), ('दिखाएँ', 'देखें'), ('पढ़ाएं', 'पढ़ें'), ('सिखाएँ', 'सीखें'), ('याद कराएँ', 'याद करें'), ('करवाएँ', 'करें'), ('कराएँ', 'करें'), ('बताएँ', 'याद रखें'), ('पढ़ाइए', 'पढ़ें'), ('समझाएँ', 'समझें')):
+        s = s.replace(a, b)
+    # गिनती और रुझान पन्ना ख़ुद दिखाता है (असली पंक्तियों से); यहाँ केवल "क्या पूछा"
+    s = re.sub(r'\([^()]*(?:बैंक|पाली|पेपर|PYQ)[^()]*\)', '', s.replace('पढ़ाने का क्रम', 'पढ़ने का क्रम'))
+    s = re.sub(r'\s*\(\d+ बार\)', '', re.sub(r'^सबसे (?:बड़ा|भरोसेमंद) टॉपिक:\s*', '', s)).replace('दिखा दें', 'देख लें')
+    m = re.match(r'[^:।;]{0,110}:\s', s)
+    if m and COUNT.search(m[0]):
+        s = s[m.end():]
+    s = '। '.join(x.strip() for x in s.split('।') if x.strip() and not COUNT.search(x))
+    s = re.sub(r'\s+([,;:।])', r'\1', re.sub(r'\s+', ' ', s)).strip()
+    return s + '।' if s and s[-1] not in '।.?!)' else s
+
+
+def pair(code):
+    hi = TAX[code]
+    return [hi, EN.get(hi) or MORE_EN[hi]]
+
+
+def build(ex):
+    man = gz(f'{ROOT}/app/assets/content/{ex}/manifest.json.gz')
+    bank = ex in ('sipahi', 'daroga')
+    rows = rows_bank(ex, man) if bank else rows_master(ex)
+    papers, den, win = collections.defaultdict(set), collections.Counter(), {}
+    pp = collections.defaultdict(collections.Counter)
+    by = collections.defaultdict(list)
+    for r in rows:
+        papers[r[0], r[4]].add(r[3])
+        den[r[0], r[4]] += 1
+        if r[1]:
+            by[r[1]].append(r)
+            pp[r[1]][r[3]] += 1
+    for sec in {r[0] for r in rows}:
+        w = []
+        for new in (False, True):
+            ys = [r[5] for r in rows if r[0] == sec and r[4] == new]
+            w.append([min(ys), max(ys), len(papers[sec, new])])
+        win[sec] = w
+    note, out, weight = books(ex), {}, {}
+    used = set()
+    for sub, t in topics(man):
+        key = t['id'] if bank else t['mt']
+        used.add(key)
+        rs = by.get(key, [])
+        sec = rs[0][0] if rs else sec_of(t.get('mt') or 'X', ex)
+        if sec not in win:
+            sec = 'GK'
+        a, b = sum(not r[4] for r in rs), sum(r[4] for r in rs)
+        d = {'s': sec, 'n': [a, b]}
+        if rs:
+            da, db = den[sec, False], den[sec, True]
+            d['y'] = {str(y): n for y, n in sorted(collections.Counter(r[5] for r in rs).items())}
+            d['p'] = len({r[3] for r in rs})
+            d['t'] = trend(100 * a / da if da else 0, 100 * b / db if db else 0, a, b, da, db, *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
+            f = collections.Counter(r[6] for r in rs if r[6])
+            d['f'] = {str(FORMS.index(k)): n for k, n in f.most_common()}
+            c = collections.defaultdict(lambda: [0, 0])
+            for r in rs:
+                if r[2] in TAX:
+                    c[r[2]][r[4]] += 1
+            d['sub'] = [[*pair(k), *v] for k, v in sorted(c.items(), key=lambda x: (-sum(x[1]), -x[1][1], x[0]))]
+            weight[t['id']] = (a / len(papers[sec, False]) + b / len(papers[sec, True])) / 2
+        # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
+        if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
+            d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in {r[2] for r in rs}]
+        if not bank and len(note.get(t['mt'], '')) > 25 and rs:
+            d['w'] = note[t['mt']]
+        out[t['id']] = d
+    # विषय के भीतर क्रम और "पहले पढ़ें": प्रति पेपर औसत (पहले और ताज़ा बराबर भार); 60% भार तक पहले, 85% तक फिर
+    for sub in {s for s, _ in topics(man)}:
+        ids = sorted((t['id'] for s, t in topics(man) if s == sub and t['id'] in weight), key=lambda i: (-weight[i], i))
+        tot, cum = sum(weight[i] for i in ids), 0
+        for r, i in enumerate(ids, 1):
+            out[i].update(r=r, of=len(ids), k=1 if cum < .6 * tot else 2 if cum < .85 * tot else 3)
+            cum += weight[i]
+    for d in out.values():
+        d.setdefault('k', 0)
+    miss = sum(len(v) for k, v in by.items() if k not in used)
+    buf = io.BytesIO()
+    with gzip.GzipFile(filename='', fileobj=buf, mode='wb', compresslevel=9, mtime=0) as g:
+        g.write(json.dumps({'win': win, 'topics': out}, ensure_ascii=False, separators=(',', ':')).encode())
+    p = f'{ROOT}/app/assets/guru/topics/{ex}.json.gz'
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'wb').write(buf.getvalue())
+    print(ex, win, 'टॉपिक', len(out), 'पूछे गए', len(weight), '"क्या पूछा"', sum('w' in d for d in out.values()), 'स्तर', dict(collections.Counter(d['k'] for d in out.values())),
+          'ऐप में टॉपिक नहीं:', miss, sorted((k for k in by if k not in used), key=lambda k: -len(by[k]))[:6], len(buf.getvalue()))
+
+
+if __name__ == '__main__':
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']:
+        build(x)

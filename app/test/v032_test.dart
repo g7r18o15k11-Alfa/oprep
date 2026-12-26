@@ -271,7 +271,7 @@ void main() {
   });
 
   group('N — करंट अफ़ेयर्स विषय-filter (feed का अपना tag)', () {
-    testWidgets('गिनती, filter, "सभी विषय"; बिना tag वाले अभ्यास-प्रश्न हमेशा', (t) async {
+    testWidgets('गिनती, filter, "सभी विषय"; हर वन-लाइनर/MCQ ठीक एक विषय में', (t) async {
       final st = await seeded(t);
       final b = st.feeds.ca;
       expect(b, isNotNull);
@@ -282,12 +282,11 @@ void main() {
         expect(tags[i - 1].$2, greaterThanOrEqualTo(tags[i].$2));
       }
       final (top, n) = tags.first;
-      expect(b.cards.where((c) => caTagOk(top, c.tag, b)).length, n);
-      expect(b.cards.where((c) => caTagOk(null, c.tag, b)).length, b.cards.length);
-      expect(caTagOk('पुराने अंक का विषय', 'x', b), isTrue, reason: 'जो विषय इस अंक में नहीं = सभी');
-      final untaggedMcq = (b.practice?.mcq ?? const []).where((m) => m.tag == null).length;
-      expect(caQuestions(b, tag: top).length, greaterThanOrEqualTo(untaggedMcq));
-      expect(caOneLiners(b, top).length, caOneLiners(b, null).length - (b.practice!.olTags.where((x) => x != null && x != top).length));
+      expect(caCounts(b, top).cards, n);
+      expect(caCounts(b, null).cards, b.cards.length);
+      // हर पंक्ति ठीक एक विषय में
+      expect(caAllTags(st).fold(0, (a, x) => a + caOneLiners(b, x).length), caOneLiners(b, null).length);
+      expect(caAllTags(st).fold(0, (a, x) => a + caQuestions(b, tag: x).length), caQuestions(b).length);
     });
   });
 

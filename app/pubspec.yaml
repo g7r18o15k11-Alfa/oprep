@@ -72,6 +72,7 @@ flutter:
     - assets/notes_pdf/
     # गुरुजी चरण 1: सिपाही का ट्रेंड (tools/guru/gen_sipahi_trend.py से; ~240 KB)
     - assets/guru/
+    - assets/guru/topics/
     # आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई आवाज़; tools/voice/) — दोनों ऐप-रूपों में, ~3.7 MB
     - assets/voice/hi/
     - assets/voice/en/

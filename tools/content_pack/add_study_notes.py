@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QA से पास स्टडी नोट्स (exam_packs/study_notes) को ऐप के उन टॉपिकों में text नोट बनाकर रखता है जिनमें कोई नोट नहीं।
+"""QA से पास स्टडी नोट्स (exam_packs/study_notes) को ऐप के टॉपिकों में text नोट बनाकर रखता है। जहाँ NCERT नोट है वहाँ भी (छात्र को दोनों बटन मिलते हैं)।
 
 content/fixes/study_notes_map.json  {exam: {पैक-टॉपिक: [[json-पथ, टॉपिक-कोड], …]}}   (कई कोड = एक नोट के भाग)
 चलाना: python3 -I tools/content_pack/add_study_notes.py <study_notes/2026-12-24> [<2026-12-25_सुधार> [<study_notes_en>]]   (दोबारा चलाने पर 0 बदलाव)
@@ -103,7 +103,7 @@ def main(src, fixed='', english=''):
         for tid, parts in tops.items():
             t = nodes[tid]
             p = os.path.join(CONTENT, exam, 'notes', f'{tid}.json.gz')
-            if (os.path.exists(p) and read(p).get('source') != SRC) or t.get('nk'):
+            if os.path.exists(p) and read(p).get('source') != SRC:
                 raise SystemExit(f'{exam}/{tid}: नोट पहले से है')
             new = {'topic': tid, 'title': t['hi'], 'kind': 'alfa', 'source': SRC, 'md': build(t['hi'], parts)}
             if english and all(topic(*x, True) for x in parts):

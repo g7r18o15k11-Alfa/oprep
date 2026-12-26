@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../content/ca_tagger.dart';
 import '../content/feeds.dart';
 import 'storage.dart';
 
@@ -155,6 +156,8 @@ class FeedService extends ChangeNotifier with SafeNotifier {
 
   /// cache (अगर ठीक है) वरना APK की प्रति
   Future<void> load() async {
+    final t = await _asset('ca-tags.json');
+    _tags = t is Map ? _dict(t) : const {};
     _ca = _caFromCache() ?? await _caFromBundle();
     Object? cached;
     try {
@@ -201,13 +204,17 @@ class FeedService extends ChangeNotifier with SafeNotifier {
 
   Future<(JobsFeed, JobsFeed?)?> _jobsFromBundle() async => _assembleJobs(await _asset('jobs.json'), parseFeedDict(await _asset('en.json')), live: false);
 
+  /// वन-लाइनर/MCQ के हाथ से जाँचे विषय (ca_tagger.dart)
+  Map<String, String> _tags = const {};
+
   /// index की सबसे नई प्रविष्टि + उसके cards (+ अभ्यास)। cards ग़लत हों तो null।
-  static (CaBundle, CaBundle?)? _assembleCa(Object? index, Object? cards, Object? practice, Map<String, String> dict, {required bool live, DateTime? at}) {
+  (CaBundle, CaBundle?)? _assembleCa(Object? index, Object? cards, Object? rawPractice, Map<String, String> dict, {required bool live, DateTime? at}) {
     final issues = parseCaIndex(index);
     final c = parseCaCards(cards);
     if (issues == null || c == null) return null;
     final id = cards is Map ? '${cards['id']}' : null;
     final issue = issues.firstWhere((i) => i.id == id, orElse: () => issues.first);
+    final practice = withCaTags(rawPractice, c, _tags);
     final p = parseCaPractice(practice);
     final hi = CaBundle(issue, c, p, live: live, fetchedAt: at);
     final ce = feedToEnglish(cards, dict), pe = feedToEnglish(practice, dict);

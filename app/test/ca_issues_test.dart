@@ -1,6 +1,11 @@
 // करंट अफ़ेयर्स (निदेशक, 25 दिसं 2026): अंक का ड्रॉप-डाउन + पिछले अंकों तक लगातार स्क्रोल।
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/content/ca_tagger.dart';
+import 'package:oprep/content/feeds.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/screens/current_affairs.dart';
 
@@ -109,6 +114,67 @@ void main() {
     st.setLang('en');
     await _tick(t);
     expect(t.widget<CaHeader>(find.byType(CaHeader)).issue.id, all[1].id);
+    expect(t.takeException(), isNull);
+    await teardown(t);
+  });
+
+  test('APK के हर अंक की हर अभ्यास-पंक्ति का विषय हाथ से जाँची सूची में है', () {
+    final known = (jsonDecode(File('assets/feeds/ca-tags.json').readAsStringSync()) as Map).cast<String, String>();
+    expect(known.values.toSet().difference(caTagOrder.toSet()), isEmpty);
+    final practice = [
+      jsonDecode(File('assets/feeds/ca-practice.json').readAsStringSync()) as Map,
+      for (final f in Directory('assets/feeds/old').listSync().whereType<File>()) (jsonDecode(utf8.decode(gzip.decode(f.readAsBytesSync()))) as Map)['practice'] as Map,
+    ];
+    for (final p in practice) {
+      for (final r in [...p['ol'] as List, ...p['mcq'] as List]) {
+        expect(known, contains(feedHash((r as List).first as String)), reason: '${r.first}: tools/content_pack/ca_tags.py --write चलाएँ');
+      }
+    }
+  });
+
+  for (final (lang, w) in const [('hi', 320.0), ('hi', 360.0), ('en', 360.0)]) {
+    testWidgets('$lang ${w.toInt()}: "बिहार" चुनें → वन-लाइनर, दोहराने का बटन और MCQ केवल बिहार के; स्क्रोल पर पुराने अंकों का बिहार', (t) async {
+      final st = await _open(t, lang: lang, w: w);
+      st.setCaTag('बिहार');
+      await _tick(t);
+      await _tick(t);
+      final all = st.feeds.caIssues;
+      final b0 = st.feeds.caIssue(all.first.id)!;
+      final ol = [for (final i in all.take(caPoolIssues)) ...caOneLiners(st.feeds.caIssue(i.id)!, 'बिहार')];
+      expect(ol.length, greaterThan(caOneLiners(b0, 'बिहार').length));
+      final bihar = lang == 'en' ? 'Bihar' : 'बिहार';
+      expect(find.text(st.s.f('ca_ol_start_tag', {'t': bihar, 'n': ol.length})), findsOneWidget);
+      await _shot(t, '${lang}_${w.toInt()}_bihar_ol');
+      // सूची में जो भी पंक्ति दिखे, बिहार की ही हो; अंत तक सब अंक
+      final ok = {for (final (q, _) in ol) q}, seen = <String>{};
+      for (var i = 0; i < 200 && _k('ca_all_done').evaluate().isEmpty; i++) {
+        seen.addAll([for (final x in t.widgetList<CaLine>(find.byType(CaLine))) x.q]);
+        await t.drag(find.byType(CustomScrollView), const Offset(0, -400));
+        await _tick(t);
+      }
+      seen.addAll([for (final x in t.widgetList<CaLine>(find.byType(CaLine))) x.q]);
+      expect(seen, ok);
+      await t.tap(_k('ca_tab_2'));
+      await _tick(t);
+      final mcq = [for (final i in all.take(caPoolIssues)) caQuestions(st.feeds.caIssue(i.id)!, tag: 'बिहार').length];
+      expect(find.text(st.s.f('ca_quiz_all', {'n': mcq.reduce((a, b) => a + b)})), findsOneWidget);
+      expect(find.text(st.s.f('ca_quiz_issue', {'n': mcq[1]})), findsWidgets);
+      await _shot(t, '${lang}_${w.toInt()}_bihar_mcq');
+      expect(t.takeException(), isNull);
+      await teardown(t);
+    });
+  }
+
+  testWidgets('इस अंक में विषय न हो (विज्ञान): साफ़ सूचना, बटन और पंक्तियाँ पुराने अंकों से', (t) async {
+    final st = await _open(t);
+    st.setCaTag('विज्ञान');
+    await _tick(t);
+    await _tick(t);
+    expect(caOneLiners(st.feeds.ca!, 'विज्ञान'), isEmpty);
+    expect(find.text(st.s.t('ca_issue_no_tag')), findsWidgets);
+    expect(_k('ca_ol_go'), findsOneWidget);
+    expect(find.byType(CaLine), findsWidgets);
+    await _shot(t, 'hi_360_science');
     expect(t.takeException(), isNull);
     await teardown(t);
   });

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/topic_trend.dart';
 import '../engine/qfilter.dart';
 import '../engine/study_pick.dart';
 import '../content/feeds.dart';
@@ -17,6 +18,7 @@ import '../screens/alfa_soon.dart';
 import '../screens/study_finder.dart' show FinderSel;
 import '../screens/shell.dart' show HomeShell, HomeShellState;
 import '../screens/test_runner.dart';
+import '../screens/topic_trend.dart';
 import 'common.dart';
 import 'gfx/game.dart';
 import 'premium_gate.dart' show ProLockStrip, ProLockTag, pickName, pickOpen, topicShowsLock;
@@ -131,7 +133,10 @@ class SubStrip extends StatelessWidget {
 /// v0.3.7 (निदेशक): तीन सीधे बटन — नोट्स पढ़ें · वन-लाइनर याद करें · MCQ से परखें।
 /// अगला क़दम (जो अभी बाकी है) भरा और चमकता; बाकी दो रंगीन किनारे वाले। सामग्री न हो = धुँधला + कारण।
 class StudyActions extends StatelessWidget {
-  const StudyActions({super.key, required this.exam, required this.pick, this.onOpened, this.heading = true, this.notice, this.divider = true});
+  const StudyActions({super.key, required this.exam, required this.pick, this.onOpened, this.heading = true, this.notice, this.divider = true, this.trend = true});
+
+  /// सबसे ऊपर "एग्ज़ाम ट्रेंड एंड एनालिसिस" (निदेशक, 26 दिसं 2026): छात्र पहले देखे कि इस टॉपिक से क्या और कितना पूछा गया। उसी पन्ने के अंदर false।
+  final bool trend;
 
   /// STEP 2 शीर्षक के ऊपर सुनहरी रेखा (पढ़ाई टैब के डिब्बे में false — डिब्बे की बॉर्डर ही काफ़ी)
   final bool divider;
@@ -180,6 +185,19 @@ class StudyActions extends StatelessWidget {
       if (notice != null) AlfaSoonStrip(notice!),
       // खंड H: Direct APK — बंद टॉपिक/भाग पर ताला दिखे (छूने पर वही एक ताले-पन्ना)
       if (locked) Padding(padding: const EdgeInsets.only(bottom: 6), child: ProLockStrip(what: pickName(pick))),
+      // विश्लेषण सबके लिए खुला (ताला नहीं): इसी पर नोट, वन-लाइनर और MCQ बने हैं
+      if (trend && TopicTrends.has(exam))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: ActionStrip(
+            key: const ValueKey('study_go_trend'),
+            icon: Icons.insights_rounded,
+            color: G.violet,
+            label: s.t('tt_title'),
+            semantic: s.t('tt_btn_s'),
+            onTap: () => Navigator.push(context, page(TopicTrendScreen(exam: exam, pick: pick))),
+          ),
+        ),
       for (var i = 0; i < 3; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 2),
@@ -1095,13 +1113,6 @@ const caSubjectId = '_ca';
 /// अंक पिछले 8 दिनों में ख़त्म हुआ = "नया अंक"
 bool caIssueIsNew(AppState st, CaBundle b) => st.now.difference(b.issue.to).inDays <= 8;
 
-/// चुने विषय (tag) के हिसाब से तीनों गिनती: तथ्य-कार्ड · वन-लाइनर · MCQ
-({int cards, int ol, int mcq}) caCounts(CaBundle b, String? tag) => (
-      cards: b.cards.where((c) => caTagOk(tag, c.tag, b)).length,
-      ol: caOneLiners(b, tag).length,
-      mcq: caQuestions(b, tag: tag).length,
-    );
-
 /// करंट अफ़ेयर्स स्क्रीन खोलें — [tab] 0 = तथ्य-कार्ड, 1 = वन-लाइनर, 2 = MCQ (अभ्यास-खेल)
 Future<void> openCa(BuildContext context, int tab) => Navigator.push(context, page(CurrentAffairsScreen(initialTab: tab)));
 
@@ -1130,8 +1141,7 @@ class CaFinder extends StatelessWidget {
     if (b == null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [subject, const SizedBox(height: 10), EmptyNote(s.t('ca_none'))]);
     }
-    final tags = caTags(b);
-    final tag = tags.any((t) => t.$1 == st.caTag) ? st.caTag : null;
+    final tag = caTagIn(st);
     final n = caCounts(b, tag);
     final tab = const {'notes': 0, 'ol': 1, 'mcq': 2}[sel.kind] ?? 0;
     final counts = [n.cards, n.ol, n.mcq];
@@ -1165,7 +1175,7 @@ class CaFinder extends StatelessWidget {
       DropField(
         key: const ValueKey('finder_topic'),
         label: '3. ${s.t('pk_ca_tag_l')}',
-        value: tag == null ? s.f('ca_all_subjects', {'n': b.cards.length}) : '$tag (${n.cards})',
+        value: tag == null ? s.f('ca_all_subjects', {'n': b.cards.length}) : '${caTagLabel(tag, st.lang)} (${n.cards})',
         accent: C.ca,
         onTap: () => _sheet(context, s.t('pk_ca_tag_l'), (c) => [
               _SheetRow(
@@ -1177,10 +1187,10 @@ class CaFinder extends StatelessWidget {
                   st.setCaTag(null);
                 },
               ),
-              for (final (t, k) in tags)
+              for (final t in caAllTags(st))
                 _SheetRow(
                   key: ValueKey('ca_tag_$t'),
-                  title: '${caTagLabel(t, st.lang)} ($k)',
+                  title: '${caTagLabel(t, st.lang)} (${caCounts(b, t).cards})',
                   selected: tag == t,
                   onTap: () {
                     Navigator.pop(c);
@@ -1209,9 +1219,10 @@ class CaFinder extends StatelessWidget {
                   count: '${counts[i]}',
                   semantic: s.f(const ['t7_n_cards', 't7_n_ol', 't7_n_q'][i], {'n': counts[i]}),
                   main: i == tab,
-                  enabled: counts[i] > 0,
+                  // विषय चुना हो तो इस अंक में 0 होने पर भी पुराने अंकों में मिलता है
+                  enabled: counts[i] > 0 || tag != null,
                   onTap: () {
-                    if (counts[i] == 0) return;
+                    if (counts[i] == 0 && tag == null) return;
                     onChanged(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i]));
                     openCa(context, i);
                   },
@@ -1239,7 +1250,7 @@ class CaFinder extends StatelessWidget {
             labels: [s.t('ca_k_cards'), s.t('pk_tab_ol'), s.t('pk_tab_mcq')],
             counts: ['${counts[0]}', '${counts[1]}', '${counts[2]}'],
             subs: [s.t('ca_k_cards_s'), s.t('pk_tab_ol_s'), s.t('ca_k_mcq_s')],
-            disabled: {for (var i = 0; i < 3; i++) if (counts[i] == 0) i},
+            disabled: {for (var i = 0; i < 3; i++) if (counts[i] == 0 && tag == null) i},
             onTap: (i) => onChanged(sel.copyWith(kind: const ['notes', 'ol', 'mcq'][i])),
           ),
           if (!compact) ...[
@@ -1251,7 +1262,7 @@ class CaFinder extends StatelessWidget {
                 key: const ValueKey('ca_go'),
                 icon: Icons.play_arrow_rounded,
                 color: C.ca,
-                onPressed: counts[tab] == 0 ? null : () => openCa(context, tab),
+                onPressed: counts[tab] == 0 && tag == null ? null : () => openCa(context, tab),
               ),
             ),
           ],

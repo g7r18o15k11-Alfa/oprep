@@ -22,6 +22,7 @@ import 'essentials_store.dart';
 import 'guru_store.dart';
 import 'feedback.dart';
 import 'feed_service.dart';
+import 'exam_shelf.dart';
 import 'flavor.dart';
 import 'l10n.dart';
 import 'physical_store.dart';
@@ -480,11 +481,11 @@ class AppState extends ChangeNotifier with SafeNotifier {
   }
 
   /// मास्टर बैंक की परीक्षा: सिपाही-ऐप में हमेशा सिपाही; वरना चुनी हुई, नहीं तो पुरानी परीक्षा (ID एक जैसी)
-  String get masterExam => Flavor.lockedExam ?? masterExamId ?? exam;
+  String get masterExam => Flavor.lockedExam ?? (masterExamId != null && examShown(masterExamId!) ? masterExamId! : exam);
 
   /// मास्टर बैंक में परीक्षा चुनना। पुराने पैक वाली परीक्षा (सिपाही, दरोगा, NTPC, SSC GD, अग्निवीर) हो तो पूरा ऐप उसी पर।
   void setMasterExam(String id) {
-    if (Flavor.lockedExam != null) return;
+    if (Flavor.lockedExam != null || !examShown(id)) return;
     masterExamId = id;
     if (appExams.contains(id) && id != exam) {
       if (!profile.exams.contains(id)) profile.exams = [...profile.exams, id];

@@ -5,9 +5,11 @@ import 'dart:math';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
+import '../content/ca_tagger.dart' show caTagOrder;
 import '../content/feeds.dart';
 import '../content/label_en.dart';
 import '../content/models.dart';
+import '../core/app_state.dart' show AppState;
 import '../engine/builder.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show ChamferShape, G, GameBtn, GameBtnKind, SlantBorder;
@@ -79,7 +81,8 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
     }
     final want = _id ?? newest.issue.id;
     final b = st.feeds.caIssue(want);
-    final p = b?.practice;
+    // गिनती: चुने विषय की, चुने अंक में
+    final n = b == null ? null : caCounts(b, caTagIn(st));
     return Scaffold(
         appBar: AppBar(
           title: Text(s.t('ca_title')),
@@ -109,9 +112,9 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
                     labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5),
                     unselectedLabelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14.5),
                     tabs: [
-                      _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: b?.cards.length ?? 0),
-                      _CaTab(key: const ValueKey('ca_tab_1'), label: s.t('ca_tab_ol_t'), n: p?.oneLiners.length ?? 0),
-                      _CaTab(key: const ValueKey('ca_tab_2'), label: s.t('ca_tab_mcq_t'), n: p?.mcq.length ?? 0),
+                      _CaTab(key: const ValueKey('ca_tab_0'), label: s.t('ca_tab_cards_t'), n: n?.cards ?? 0),
+                      _CaTab(key: const ValueKey('ca_tab_1'), label: s.t('ca_tab_ol_t'), n: n?.ol ?? 0),
+                      _CaTab(key: const ValueKey('ca_tab_2'), label: s.t('ca_tab_mcq_t'), n: n?.mcq ?? 0),
                     ],
                   ),
                 ),
@@ -135,7 +138,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
                 },
               ),
               // v0.3.2 (निदेशक): विषय का dropdown — कार्ड, वन-लाइनर और प्रश्न तीनों पर (याद रहता है)
-              if (b != null) CaTagPicker(bundle: b),
+              if (b != null) CaTagPicker(bundle: b, tab: _tabs.index),
               Expanded(
                 child: b == null
                     ? Align(
@@ -147,7 +150,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
                         children: [
                           _CardsTab(key: ValueKey('cards_$want'), first: b, seen: _seen[0]),
                           _OneLinersTab(key: ValueKey('ol_$want'), first: b, seen: _seen[1]),
-                          _McqTab(bundle: b),
+                          _McqTab(key: ValueKey('mcq_$want'), first: b, seen: _seen[2]),
                         ],
                       ),
               ),
@@ -461,7 +464,7 @@ class _CardsTabState extends State<_CardsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final tag = caTagFor(AppScope.of(context).caTag, widget.first);
+    final tag = caTagIn(AppScope.of(context));
     return _IssueScroll(
       first: widget.first,
       seen: widget.seen,
@@ -491,28 +494,62 @@ List<(String, int)> caTags(CaBundle b) {
   return [for (final e in c.entries) (e.key, e.value)]..sort((a, b) => b.$2.compareTo(a.$2));
 }
 
-/// चुना विषय इस अंक में हो तभी लगे (पुराने अंक का विषय नए में न हो = सभी)
-bool caTagOk(String? chosen, String? tag, CaBundle b) {
-  if (chosen == null || !caTags(b).any((t) => t.$1 == chosen)) return true;
-  return tag == chosen;
+/// चुनने लायक़ विषय: तय छह, फिर उतरे अंकों का कोई नया विषय। हर अंक में वही सूची, ताकि "बिहार" चुना रहे।
+List<String> caAllTags(AppState st) {
+  final out = [...caTagOrder];
+  for (final i in st.feeds.caIssues) {
+    for (final (t, _) in st.feeds.caIssue(i.id) == null ? const <(String, int)>[] : caTags(st.feeds.caIssue(i.id)!)) {
+      if (!out.contains(t)) out.add(t);
+    }
+  }
+  return out;
 }
 
-/// चुना विषय (इस अंक में न हो तो null = सभी)
-String? caTagFor(String? chosen, CaBundle b) => caTags(b).any((t) => t.$1 == chosen) ? chosen : null;
+/// अभी चुना विषय (null = सभी)
+String? caTagIn(AppState st) => caAllTags(st).contains(st.caTag) ? st.caTag : null;
+
+/// एक अंक में चुने विषय की तीनों गिनती: तथ्य-कार्ड · वन-लाइनर · MCQ
+({int cards, int ol, int mcq}) caCounts(CaBundle b, String? tag) => (
+      cards: b.cards.where((c) => tag == null || c.tag == tag).length,
+      ol: caOneLiners(b, tag).length,
+      mcq: caQuestions(b, tag: tag).length,
+    );
+
+/// विषय चुना हो तो अभ्यास इतने अंकों का साथ में (चुना अंक + उससे पुराने), वरना केवल चुना अंक
+const caPoolIssues = 5;
+
+/// [first] और उससे पुराने अंक (विषय चुना हो तो); जो अभी नहीं उतरे वे एक-एक करके उतरते हैं, न मिले तो छोड़ दिए जाते हैं।
+Future<List<CaBundle>> caPool(AppState st, CaBundle first, String? tag) async {
+  if (tag == null) return [first];
+  final all = st.feeds.caIssues;
+  final at = all.indexWhere((x) => x.id == first.issue.id);
+  if (at < 0) return [first];
+  final out = <CaBundle>[];
+  for (final i in all.skip(at).take(caPoolIssues)) {
+    if (st.feeds.caIssue(i.id) == null) await st.feeds.loadIssue(i.id);
+    if (st.feeds.caIssue(i.id) case final b?) out.add(b);
+  }
+  return out;
+}
 
 /// विषय का ड्रॉप-डाउन (गेम-रूप): एक पतला तिरछा बटन "🏷 विषय: सभी विषय (50) ▾" — छूने पर सूची (सभी विषय · बिहार (17) · …)।
 /// कार्ड, वन-लाइनर और प्रश्न तीनों पर लगता है (याद रहता है)।
 class CaTagPicker extends StatelessWidget {
-  const CaTagPicker({super.key, required this.bundle});
+  const CaTagPicker({super.key, required this.bundle, required this.tab});
   final CaBundle bundle;
+
+  /// 0 = तथ्य-कार्ड · 1 = वन-लाइनर · 2 = MCQ (गिनती उसी की)
+  final int tab;
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final tags = caTags(bundle);
-    if (tags.isEmpty) return const SizedBox.shrink();
-    final cur = tags.any((t) => t.$1 == st.caTag) ? st.caTag : null;
-    final practiceTagged = caPracticeTagged(bundle);
+    final cur = caTagIn(st);
+    int n(String? t) {
+      final c = caCounts(bundle, t);
+      return [c.cards, c.ol, c.mcq][tab];
+    }
+
     TextStyle item(bool on) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: on ? C.ca : C.hi, height: 1.15);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
@@ -544,8 +581,8 @@ class CaTagPicker extends StatelessWidget {
                     icon: DropArrow(icon: Icons.arrow_drop_down_rounded, color: C.ca, size: 26),
                     style: item(false),
                     items: [
-                      DropdownMenuItem<String?>(value: null, child: Text(s.f('ca_all_subjects', {'n': bundle.cards.length}), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      for (final (t, n) in tags) DropdownMenuItem<String?>(value: t, child: Text('${caTagLabel(t, st.lang)} ($n)', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      DropdownMenuItem<String?>(value: null, child: Text(s.f('ca_all_subjects', {'n': n(null)}), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      for (final t in caAllTags(st)) DropdownMenuItem<String?>(value: t, child: Text('${caTagLabel(t, st.lang)} (${n(t)})', maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ],
                     onChanged: st.setCaTag,
                   ),
@@ -554,11 +591,6 @@ class CaTagPicker extends StatelessWidget {
             ]),
           ),
         ),
-        if (cur != null && !practiceTagged)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(s.t('ca_practice_untagged'), style: tiny),
-          ),
       ]),
     );
   }
@@ -649,6 +681,64 @@ class CaCardView extends StatelessWidget {
   }
 }
 
+/// अभ्यास के बटनों की सामग्री: विषय चुना हो तो पुराने अंक भी पीछे-पीछे उतरकर गिनती में जुड़ते हैं
+class _CaPooled extends StatefulWidget {
+  const _CaPooled({required this.first, required this.tag, required this.builder});
+  final CaBundle first;
+  final String? tag;
+  final Widget Function(BuildContext context, List<CaBundle> pool, bool loading) builder;
+  @override
+  State<_CaPooled> createState() => _CaPooledState();
+}
+
+class _CaPooledState extends State<_CaPooled> {
+  bool _busy = false;
+  String? _for;
+
+  Future<void> _load() async {
+    final key = '${widget.first.issue.id}|${widget.tag}';
+    if (_for == key) return;
+    _for = key;
+    _busy = widget.tag != null;
+    if (widget.tag == null) return;
+    await caPool(AppScope.read(context), widget.first, widget.tag);
+    if (mounted && _for == key) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final feeds = AppScope.of(context).feeds;
+    if (_for != '${widget.first.issue.id}|${widget.tag}') scheduleMicrotask(() => mounted ? _load() : null);
+    final all = feeds.caIssues;
+    final at = all.indexWhere((x) => x.id == widget.first.issue.id);
+    final pool = widget.tag == null || at < 0
+        ? [widget.first]
+        : [for (final i in all.skip(at).take(caPoolIssues)) ?feeds.caIssue(i.id)];
+    return widget.builder(context, pool, _busy);
+  }
+}
+
+/// "बिहार · इस अंक और 4 पिछले अंकों से"
+class _PoolNote extends StatelessWidget {
+  const _PoolNote({required this.tag, required this.older, required this.loading});
+  final String tag;
+  final int older;
+  final bool loading;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Text(
+        loading ? st.s.t('ca_issue_wait') : st.s.f('ca_pool_note', {'t': caTagLabel(tag, st.lang), 'k': older}),
+        key: const ValueKey('ca_pool_note'),
+        style: tiny,
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
 class _OneLinersTab extends StatelessWidget {
   const _OneLinersTab({super.key, required this.first, required this.seen});
   final CaBundle first;
@@ -657,39 +747,44 @@ class _OneLinersTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final tag = caTagFor(st.caTag, first);
-    final ol = caOneLiners(first, tag);
+    final tag = caTagIn(st);
     return _IssueScroll(
       first: first,
       seen: seen,
       lines: true,
-      head: ol.isEmpty
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: GameBtn(
+      head: _CaPooled(
+        first: first,
+        tag: tag,
+        builder: (context, pool, loading) {
+          final items = [
+            for (final b in pool)
+              for (final (i, (q, a)) in caOneLiners(b, tag).indexed) OneLinerItem.ol(OneLiner('ca-${b.issue.id}-ol-${tag == null ? '' : '$tag-'}$i', 'current_affairs', null, null, '$q → $a', null, 0)),
+          ];
+          if (items.isEmpty) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              GameBtn(
                 key: const ValueKey('ca_ol_go'),
                 icon: Icons.bolt_rounded,
                 height: 44,
-                label: s.f('ca_ol_start', {'n': ol.length}),
+                label: tag == null ? s.f('ca_ol_start', {'n': items.length}) : s.f('ca_ol_start_tag', {'t': caTagLabel(tag, st.lang), 'n': items.length}),
                 onTap: () => Navigator.push(
                   context,
-                  page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${s.t('oneliners')}', items: [
-                    for (final (i, (q, a)) in ol.indexed) OneLinerItem.ol(OneLiner('ca-${first.issue.id}-ol-$i', 'current_affairs', null, null, '$q → $a', null, 0)),
-                  ])),
+                  page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${tag == null ? s.t('oneliners') : caTagLabel(tag, st.lang)}', items: items)),
                 ),
               ),
-            ),
+              if (tag != null) _PoolNote(tag: tag, older: pool.length - 1, loading: loading),
+            ]),
+          );
+        },
+      ),
       rows: (b) => [
-        for (final (i, (q, a)) in _lines(b, tag).indexed)
+        for (final (i, (q, a)) in caOneLiners(b, tag).indexed)
           (_) => Padding(padding: const EdgeInsets.only(bottom: 6), child: CaLine(n: i + 1, q: q, a: a)),
       ],
     );
   }
-
-  /// पिछले अंक में यह विषय न हो तो उसकी सारी पंक्तियाँ नहीं, ख़ाली (साफ़ सूचना के साथ)
-  static List<(String, String)> _lines(CaBundle b, String? tag) =>
-      tag != null && caPracticeTagged(b) && !caTags(b).any((t) => t.$1 == tag) ? const [] : caOneLiners(b, tag);
 }
 
 /// वन-लाइनर की एक पंक्ति: क्रमांक · प्रश्न · उत्तर (आसमानी, मोटा) — कटे-कोने वाला पतला डिब्बा
@@ -724,97 +819,108 @@ class CaLine extends StatelessWidget {
       );
 }
 
-/// अभ्यास-सामग्री (वन-लाइनर/MCQ) पर विषय-टैग हैं? (v0.3.3: बंडल वाला अंक tools/content_pack/ca_tags.py से टैग होता है;
-/// वेबसाइट से आया नया अंक बिना टैग हो सकता है)
-bool caPracticeTagged(CaBundle b) {
-  final p = b.practice;
-  return p != null && (p.olTags.any((t) => t != null) || p.mcq.any((m) => m.tag != null));
-}
-
-/// एक अभ्यास-पंक्ति चुने विषय में दिखे? टैग वाले अंक में: चुना विषय = सिर्फ़ उसी विषय की पंक्तियाँ, बिना टैग वाली
-/// पंक्ति सिर्फ़ "सभी विषय" में। बिना टैग वाले अंक में सब दिखती हैं (साथ में "अभी विषय-वार नहीं बँटे" वाली पंक्ति)।
-bool caItemShown(String? chosen, String? itemTag, CaBundle b) {
-  if (chosen == null || !caTags(b).any((t) => t.$1 == chosen)) return true;
-  if (!caPracticeTagged(b)) return true;
-  return itemTag == chosen;
-}
-
-/// चुने विषय के वन-लाइनर
+/// चुने विषय के वन-लाइनर (null = सभी)। हर पंक्ति का विषय पहले से तय है (ca_tagger.dart), इसलिए फ़िल्टर हमेशा पक्का।
 List<(String, String)> caOneLiners(CaBundle b, String? tag) {
   final p = b.practice;
   if (p == null) return const [];
   return [
     for (var i = 0; i < p.oneLiners.length; i++)
-      if (caItemShown(tag, i < p.olTags.length ? p.olTags[i] : null, b)) p.oneLiners[i],
+      if (tag == null || (i < p.olTags.length && p.olTags[i] == tag)) p.oneLiners[i],
   ];
 }
 
 /// CA MCQ → प्रश्न (मौजूदा test runner के लिए)
 List<Question> caQuestions(CaBundle b, {String? tag}) => [
   for (final (i, m) in (b.practice?.mcq ?? const <CaMcq>[]).indexed)
-    if (caItemShown(tag, m.tag, b))
+    if (tag == null || m.tag == tag)
       Question(id: 'ca-${b.issue.id}-$i', subject: 'current_affairs', qHi: m.q, oHi: m.options, answer: m.answer, xHi: m.exp, origin: 'ca'),
 ];
 
-Future<void> startCaQuiz(BuildContext context, {int? n, CaBundle? issue}) {
+/// चुने विषय का क्विज़। विषय चुना हो तो पिछले अंकों के प्रश्न भी ([oneIssue] = केवल [issue] के)।
+Future<void> startCaQuiz(BuildContext context, {int? n, CaBundle? issue, bool oneIssue = false}) {
   final st = AppScope.read(context);
   final b = issue ?? st.feeds.ca;
   return startTest(context, () async {
     if (b == null) return null;
-    final qs = caQuestions(b, tag: st.caTag);
+    final tag = caTagIn(st);
+    final pool = oneIssue ? [b] : await caPool(st, b, tag);
+    final qs = [for (final x in pool) ...caQuestions(x, tag: tag)];
     if (n != null && n < qs.length) {
       qs.shuffle(Random(st.now.millisecondsSinceEpoch));
       qs.removeRange(n, qs.length);
     }
+    final label = tag == null || oneIssue ? caIssueLabel(b.issue.label, st.lang) : caTagLabel(tag, st.lang);
     // track: false — ये प्रश्न सामग्री-पैक में नहीं, इसलिए ग़लती-डायरी/महारत में नहीं; सिक्के और पढ़ाई-समय हाँ
-    return TestSpec(kind: 'ca_quiz', exam: st.exam, title: 'PRAHAR ${caIssueLabel(b.issue.label, st.lang)}', questions: qs, track: false);
+    return TestSpec(kind: 'ca_quiz', exam: st.exam, title: 'PRAHAR $label', questions: qs, track: false);
   });
 }
 
+/// MCQ: ऊपर सूचना + क्विज़ के बटन; नीचे स्क्रोल पर हर पुराने अंक का अपना बटन (चुने विषय की गिनती के साथ)
 class _McqTab extends StatelessWidget {
-  const _McqTab({required this.bundle});
-  final CaBundle bundle;
+  const _McqTab({super.key, required this.first, required this.seen});
+  final CaBundle first;
+  final ValueNotifier<String?> seen;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    final n = bundle.practice?.mcq.length ?? 0;
-    if (n == 0) return Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('ca_practice_none')));
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
-      children: [
-        // पतला सूचना-डिब्बा: ❓ · "80 MCQ — इस सप्ताह की घटनाएँ" · छोटी पंक्ति
-        DecoratedBox(
-          key: const ValueKey('ca_mcq_info'),
-          decoration: ShapeDecoration(
-            shape: const ChamferShape(cut: 10, side: BorderSide(color: G.line)),
-            gradient: LinearGradient(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFDF6)]),
+    final st = AppScope.of(context);
+    final s = st.s;
+    final tag = caTagIn(st);
+    return _IssueScroll(
+      first: first,
+      seen: seen,
+      lines: true,
+      head: _CaPooled(first: first, tag: tag, builder: (context, pool, loading) {
+        final n = pool.fold(0, (a, b) => a + caQuestions(b, tag: tag).length);
+        if (n == 0) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // पतला सूचना-डिब्बा: ❓ · "80 MCQ — इस सप्ताह की घटनाएँ" · छोटी पंक्ति
+          DecoratedBox(
+            key: const ValueKey('ca_mcq_info'),
+            decoration: ShapeDecoration(
+              shape: const ChamferShape(cut: 10, side: BorderSide(color: G.line)),
+              gradient: LinearGradient(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFDF6)]),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: Row(children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: const ShapeDecoration(shape: ChamferShape(cut: 7), color: G.mcq),
+                  child: const Icon(Icons.quiz_rounded, color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tag == null ? s.f('ca_mcq_t', {'n': n}) : s.f('ca_mcq_t_tag', {'t': caTagLabel(tag, st.lang), 'n': n}),
+                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.2)),
+                    const SizedBox(height: 2),
+                    Text(s.t('ca_mcq_s'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.3)),
+                  ]),
+                ),
+              ]),
+            ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: Row(children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: const ShapeDecoration(shape: ChamferShape(cut: 7), color: G.mcq),
-                child: const Icon(Icons.quiz_rounded, color: Colors.white, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.f('ca_mcq_t', {'n': n}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.2)),
-                  const SizedBox(height: 2),
-                  Text(s.t('ca_mcq_s'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.3)),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 10),
-        GameBtn(key: const ValueKey('ca_quiz_20'), icon: Icons.play_arrow_rounded, height: 44, label: s.f('ca_quiz_n', {'n': min(20, n)}), onTap: () => startCaQuiz(context, n: 20, issue: bundle)),
-        const SizedBox(height: 10),
-        GameBtn(key: const ValueKey('ca_quiz_all'), kind: GameBtnKind.dark, color: C.ca, height: 44, label: s.f('ca_quiz_all', {'n': n}), onTap: () => startCaQuiz(context, issue: bundle)),
-      ],
+          const SizedBox(height: 10),
+          if (n > 20) ...[
+            GameBtn(key: const ValueKey('ca_quiz_20'), icon: Icons.play_arrow_rounded, height: 44, label: s.f('ca_quiz_n', {'n': 20}), onTap: () => startCaQuiz(context, n: 20, issue: first)),
+            const SizedBox(height: 10),
+          ],
+          GameBtn(key: const ValueKey('ca_quiz_all'), kind: n > 20 ? GameBtnKind.dark : GameBtnKind.gold, color: C.ca, height: 44, label: s.f('ca_quiz_all', {'n': n}), onTap: () => startCaQuiz(context, issue: first)),
+          if (tag != null) _PoolNote(tag: tag, older: pool.length - 1, loading: loading),
+          const SizedBox(height: 10),
+        ]);
+      }),
+      rows: (b) {
+        final n = caQuestions(b, tag: tag).length;
+        if (n == 0) return const [];
+        // बिना विषय के चुने अंक का यही बटन ऊपर है
+        if (tag == null && b.issue.id == first.issue.id) return [(_) => const SizedBox.shrink()];
+        return [
+          (c) => GameBtn(key: ValueKey('ca_quiz_${b.issue.id}'), kind: GameBtnKind.dark, color: C.ca, height: 44, icon: Icons.quiz_rounded, label: s.f('ca_quiz_issue', {'n': n}), onTap: () => startCaQuiz(c, issue: b, oneIssue: true)),
+        ];
+      },
     );
   }
 }

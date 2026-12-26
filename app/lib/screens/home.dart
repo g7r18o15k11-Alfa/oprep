@@ -382,7 +382,7 @@ class ExamSwitchSheet extends StatelessWidget {
                 const SizedBox(height: 8),
                 for (final e in others) row(e),
               ],
-              // v0.4.0: सारी परीक्षाएँ (मास्टर बैंक) — SSC, रेलवे, UP, रक्षा, PSC …
+              // v0.4.0: मास्टर बैंक: केवल वे परीक्षाएँ जो core/exam_shelf.dart में खुली हैं
               const SizedBox(height: 8),
               TonalBtn(
                 st.s.t('mb_all_exams_btn'),

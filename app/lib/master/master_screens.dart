@@ -4,6 +4,7 @@ import '../widgets/premium_gate.dart';
 import '../content/label_en.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/exam_shelf.dart';
 import '../core/flavor.dart';
 import '../screens/master_note_reader.dart';
 import '../screens/test_runner.dart';
@@ -119,7 +120,7 @@ class _MasterHomeScreenState extends State<MasterHomeScreen> {
           if (snap.hasError) return _Unavailable(onRetry: _retry);
           if (!snap.hasData) return const MbLoading();
           final (reg, tree) = snap.data!;
-          final exam = reg.exam(st.masterExam) ?? reg.exams.first;
+          final exam = reg.exam(st.masterExam) ?? reg.exams.firstWhere((e) => examShown(e.id));
           return FutureBuilder<ExamProfile>(
             key: ValueKey(exam.id),
             future: _profile(st.master, exam.id),
@@ -265,9 +266,9 @@ class MasterExamPicker extends StatelessWidget {
           final current = st.masterExam;
           return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
             Text(m.t('mb_pick_sub'), style: small),
-            for (final g in reg.groups) ...[
+            for (final g in reg.groups.where((g) => reg.exams.any((e) => e.group == g.id && examShown(e.id)))) ...[
               MbSecHead(g.name(st.lang)),
-              for (final e in reg.exams.where((e) => e.group == g.id))
+              for (final e in reg.exams.where((e) => e.group == g.id && examShown(e.id)))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: MbStrip(
