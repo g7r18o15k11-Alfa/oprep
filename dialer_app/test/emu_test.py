@@ -234,6 +234,8 @@ def main():
     emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); second(); wait(lambda: 'inbound' in gsm()); screen(); tap('रोककर उठाएँ'); time.sleep(3)
     say('  दो', gsm()); emu('gsm', 'cancel', A); time.sleep(3); shot('13b_held_gone'); left('होल्ड वाला सामने से कटा')
     screen(); tap('कॉल काटें'); wait(idle); hang(); tap('हटाएँ')
+    # 1ग) कीपैड खुला हो और सामने वाला काट दे: कॉल के बाद पॉपअप पूरा लौटे
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); tap('कीपैड'); check('कीपैड पर छोटा', 'नोट लिखें' not in texts()); emu('gsm', 'cancel', A); wait(idle); time.sleep(2); shot('13c_pad_end'); check('कीपैड खुला और कॉल कटी: पॉपअप पूरा', 'नोट लिखें' in texts(), texts()[:200]); tap('हटाएँ')
 
     # 2) काटना
     emu('gsm', 'call', B); wait(lambda: 'काटें' in texts()); time.sleep(1)
@@ -257,7 +259,8 @@ def main():
     # 4ख) नेपाल और लैंडलाइन का शेड्यूल: कॉल पूरे नंबर पर
     for i, n in enumerate(['+9779812345678', '06456222333']):
         sh('input keyevent HOME'); rx('sch', '--es num', n, '--es name', "'जाँच दूर'", '--ei sec 5'); time.sleep(8); shot(f'21_far{i}'); tap('कॉल')
-        check('शेड्यूल से पूरा नंबर ' + n, wait(lambda: 'outbound:' + n in gsm() or 'active:' + n in gsm() or f'number={n}' in sh('content query --uri content://call_log/calls --projection number')), gsm())    # emulator का नेटवर्क कभी तुरंत काट देता है, तब कॉल-सूची; screen(); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
+        check('शेड्यूल से पूरा नंबर ' + n, wait(lambda: 'outbound:' + n in gsm() or 'active:' + n in gsm() or f'number={n}' in sh('content query --uri content://call_log/calls --projection number')), gsm())    # emulator का नेटवर्क कभी तुरंत काट देता है, तब कॉल-सूची
+        screen(); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
 
     # 5) दूसरी SIM और SIM पूछना
     rx('place', '--es num', D, '--ei sim 2'); time.sleep(5); shot('22_sim2'); x = sh('dumpsys telecom')

@@ -3,7 +3,7 @@
 name: Dialer signed APK
 on:
   push:
-    paths: ['dialer_app/test/signed_test.py', '.github/workflows/dialer-signed.yml']
+    paths: ['dialer_app/android/**', 'dialer_app/web/**', 'dialer_app/test/signed_test.py', '.github/workflows/dialer-signed.yml']
   workflow_dispatch:
 permissions:
   contents: write

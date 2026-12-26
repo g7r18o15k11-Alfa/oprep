@@ -54,8 +54,27 @@ function stuCard(x, en) { return [[active(x) ? en ? 'Student' : 'छात्र
 export const COL = { 'छात्र': '#7a1f5c', 'अभिभावक': '#17586f', 'सप्लायर': '#8a4b08', 'निजी': '#3d4a8a', 'नया छात्र': '#0f6b45' };
 /** हाथ से "निजी" चुना नंबर: अकादमी की शीट में कभी नहीं, और यही पहचान सबसे ऊपर */
 export const priv = p => p.nums.some(n => (G.db.meta[key(n)] || {}).kind === 'निजी');
-/** नोट से 12 अंक का आधार हटाना, बाकी पंक्तियाँ वैसी ही */
-export function noteClean(s) { const f = window.ALFASync.no12, a = String(s || '').split('\n').map(f).join('\n'); return f(a); }
+/** फ़ोन के अपने नोट और नंबरों के लिए हल्की छलनी: केवल वही 12 अंक हटें जो आधार हों। पास में "आधार/Aadhaar/UID" लिखा हो, या जाँच-संख्या (vh) बैठे।
+    रक़म, UTR, साल और विदेशी फ़ोन नंबर बचें; अंक कभी दो पंक्तियों के बीच न जुड़ें। शीट में जाने से पहले इसके ऊपर no12 की कड़ी छलनी अलग से चलती है */
+const AD = '(?:आधार|aadha?a?r|adhaa?r|uid(?:ai)?)', AD1 = new RegExp(AD + '([^\\d]{0,24})$', 'i'), AD2 = new RegExp('^[^\\d\\n]{0,10}' + AD, 'i');
+const MONEY = /फ़ीस|फीस|₹|रु|रुपय|रकम|रक़म|जमा|बाकी|किस्त|किश्त|utr|upi|rrn|ref|txn|trans|खाता|a\/c|fee|paid|due|फ़ोन|फोन|मोबाइल|नंबर दूसर|whatsapp|phone|mobile/i, PAYID = /(?:utr|upi|rrn|ref|txn|trans|लेनदेन|a\/c|खाता|account)[^\d\n]{0,14}$/i;
+const SP = '[ \\t\\u00a0\\u200b-\\u200d\\ufeff.\\-\\u2010-\\u2015_/:|()*]', G12 = new RegExp('^(?:\\d{12}|\\d{4}' + SP + '{1,3}\\d{4}' + SP + '{1,3}\\d{4})(?!\\d)'), G1 = new RegExp('^\\d(?:' + SP + '{0,3}\\d){11}(?!\\d)');
+const GULF = /^(?:971|966|974|965|968|973|977|880)/, GULF12 = /^9(?:71|66)5/;
+export function noteClean(s, tel) {
+  s = String(s || ''); const a = s.replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966), { vh } = window.ALFASync; let o = '', i = 0;
+  while (i < a.length) {
+    const c = a[i]; if (c < '0' || c > '9' || (i && /\d/.test(a[i - 1]))) { o += s[i++]; continue; }
+    const r = a.slice(i), m = (G12.exec(r) || G1.exec(r) || [''])[0], d = m.replace(/\D/g, ''); let cut = false;
+    if (d) {
+      const q = d.match(/\d{4}/g), split = m.length > 12 && /^\d{4}\D+\d{4}\D+\d{4}$/.test(m), b = a.slice(0, i), l = AD1.exec(b), ok = /^[2-9]/.test(d) && vh(d);
+      const named = (l && !MONEY.test(l[1])) || AD2.test(a.slice(i + m.length)), whole = split || m.length === 12;
+      const sums = split && (q.every(x => /(?:00|50)$/.test(x)) || q.every(x => /^(?:19|20)/.test(x))), phone = !split && (GULF12.test(d) || (tel && GULF.test(d)) || /^91[6-9]/.test(d) && !vh(d) || /^[6-9]\d{4}[ \-]?\d{5}(?!\d)/.test(m));
+      cut = !sums && !(phone && !(named && ok)) && (named ? whole || ok : whole && ok && !PAYID.test(b) && a[i - 1] !== '+');
+    }
+    if (cut) { o += tel ? '' : T('[12 अंक हटाए]', '[12 digits removed]'); i += m.length; } else o += s[i++];
+  }
+  return o;
+}
 const KE = { 'छात्र': 'Student', 'नया छात्र': 'Enquiry', 'अभिभावक': 'Guardian', 'सप्लायर': 'Supplier', 'निजी': 'Personal' };
 export const kindT = k => LG.en ? KE[k] || k : k;
 
@@ -247,7 +266,7 @@ async function diary() {
 
 // ================= बैकअप (केवल अपनी Drive) =================
 const BN = 'ALFA फ़ोन बैकअप ';
-export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : window.ALFASync.no12(n)).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim'].map(k => [k, A.kvGet(k)])) });
+export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim'].map(k => [k, A.kvGet(k)])) });
 export async function backup(force) {
   readDb(); const b = G.back; if (!b.on || !linked()) return; if (!force && b.at && iso(new Date(b.at)) === iso()) return;
   if (!G.phone.length && !Object.keys(G.db.note).length) return;             // ख़ाली ऐप कभी पुराने बैकअप की जगह न ले

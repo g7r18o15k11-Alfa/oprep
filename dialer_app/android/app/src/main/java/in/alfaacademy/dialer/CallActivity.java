@@ -98,6 +98,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         Call r = Calls.ringing(), m = Calls.main();
         near(r == null && m != null && Calls.audio != null && Calls.audio.getRoute() == CallAudioState.ROUTE_EARPIECE && !pad);
         if (r == null && m == null) {
+            if (shrunk) { shrunk = false; PopService.mini = false; PopService.poke(this); }      // कीपैड खुला था और कॉल कट गई: पॉपअप पूरा लौटे
             if (!PopService.overlay(this) && Calls.last != null && !PopService.dismissed && !Ui.locked(this)) { after(); return; }
             finishAndRemoveTask();
             return;

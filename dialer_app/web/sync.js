@@ -331,6 +331,6 @@
     Y.photoUrl = id => DRV + '/' + enc(id) + '?alt=media';
     return Y;
   }
-  G.ALFASync = Object.assign(make, { COLS, TEL, MTEL, match, tel, no12, rollOf, rollN, nameKey, newKey, ist, GONE });
+  G.ALFASync = Object.assign(make, { COLS, TEL, MTEL, match, tel, no12, vh, rollOf, rollN, nameKey, newKey, ist, GONE });
   if (typeof module !== 'undefined') module.exports = G.ALFASync;
 })(typeof window !== 'undefined' ? window : globalThis);
