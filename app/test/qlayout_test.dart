@@ -187,8 +187,9 @@ void main() {
       expect(parseMatch('सूची-I को सूची-II से सुमेलित कीजिए।\nA. ऐल्केन; B. ऐल्कीन; C. ऐल्काइन; D. बेंजीन', ['A-3, B-4, C-1, D-2', 'A-4, B-3, C-1, D-2']).status, ParseStatus.failed);
     });
     test('व्यक्ति के नाम में लेबल-अक्षर ("D. C. Khanduri") = दो तरह से पढ़ा जा सकता है', () {
-      final r = rec('sipahi-q-009658');
-      final p = parseMatch(r['qe'] as String, _ls(r['o']));
+      // पैक में यह नाम अब "BC Khanduri" है; नियम पुराने पाठ पर परखें
+      final p = parseMatch('Match List-I (Person) with List-II (Date of death):\nList-I\nA. Asha Bhosle\nB. Dharmendra\nC. Ajit Pawar\nD. C. Khanduri\nList-II\n1. 28 January 2026\n2. 19 May 2026\n3. 12 April 2026\n4. 24 November 2025',
+          ['A-3, B-1, C-4, D-2', 'A-4, B-3, C-1, D-2', 'A-3, B-4, C-2, D-1', 'A-3, B-4, C-1, D-2']);
       expect(p.status, ParseStatus.ambiguous);
       expect(p.layout, isNull);
     });

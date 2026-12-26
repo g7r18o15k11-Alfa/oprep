@@ -73,6 +73,12 @@ def agniveer():
     return [('ALL', q['s'], q['code'], q['paper'], q['year'] == 2026, q['year']) for q in (d if isinstance(d, list) else d['questions'])]
 
 
+def capf():
+    """UPSC CAPF (AC) पेपर-1: 2017–20 और 2022–24 के 7 पेपर बनाम 2025 (पास हुई विषय-पुस्तिकाओं वाली ही सीमा)"""
+    d = json.load(open(MNT + 'exam_packs/subject_books/CAP_COMMON/cap_pyq_questions.json', encoding='utf-8'))
+    return [('ALL', q['s'], q['code'][:10], q['paper'], q['year'] == 2025, q['year']) for q in (d if isinstance(d, list) else d['questions'])]
+
+
 def trend(a, b, na, nb, da, db, pa, pb):
     """exam_an.py का verdict + steady: 1 बढ़ा, -1 घटा, 0 लगभग वही"""
     if not da or not db or max(na, nb) < 4 or b > a and nb < 4:
@@ -130,12 +136,15 @@ def main():
            'sscgd': {'size': 80, **build(passed('SGD'), CFG['SGD']['size'], names)},
            'agniveer': {'size': 50, **build(agniveer(), {'ALL': 50}, names)},
            'bssc': {'size': 150, **build(passed('BSC'), CFG['BSC']['size'], names)},
-           'ssc_chsl': {'size': 100, **build(passed('CHL'), CFG['CHL']['size'], names)}}
+           'ssc_chsl': {'size': 100, **build(passed('CHL'), CFG['CHL']['size'], names)},
+           'capf': {'size': 125, **build(capf(), {'ALL': 125}, names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
     assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
     out['sscgd']['note'] = ['अंग्रेज़ी और हिंदी में से एक ही भाषा देनी होती है। हिंदी के आँकड़े 2025 (पहले: 2024) के हैं, 2026 के हिंदी प्रश्न अभी हमारे पास नहीं।',
                             'You take either English or Hindi. The Hindi figures are for 2025 (before: 2024); we do not have the 2026 Hindi questions yet.']
+    out['capf']['note'] = ['पेपर-1 के असली प्रश्न। ताज़ा = 2025 का एक पेपर, इसलिए बढ़ा या घटा केवल संकेत है। 2021 और 2026 का प्रश्न-पत्र अभी हमारे पास नहीं।',
+                           'Real Paper I questions. Latest = the single 2025 paper, so a rise or fall is only a hint. We do not have the 2021 and 2026 papers yet.']
     out['bssc']['note'] = ['प्रारंभिक परीक्षा के असली प्रश्न। 24 दिसंबर 2022 के प्रश्नों पर पाली दर्ज नहीं; संख्या दो पालियों जितनी है, इसलिए उन्हें 2 पेपर गिना गया है। 2022 के बाद का असली पेपर अभी हमारे पास नहीं।',
                            'Real preliminary-exam questions. The shift is not recorded for the 24 December 2022 questions; there are enough for two shifts, so they are counted as 2 papers. We do not have a real paper after 2022 yet.']
     p = f'{ROOT}/app/assets/guru/exam_analysis.json'

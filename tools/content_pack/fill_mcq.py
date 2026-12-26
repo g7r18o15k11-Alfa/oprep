@@ -3,6 +3,7 @@
 
 निदेशक, 26 दिसं 2026: ऐप में दिखने वाली हर परीक्षा के हर टॉपिक में नोट, वन-लाइनर और MCQ हों।
 स्रोत, इसी क्रम में:
+  0. content/fill_mcq/lists.json.gz: QA से पास टॉपिक-वार सूचियाँ (build_mcq_lists.py); इनमें गिनती की सीमा नहीं, English न हो तो भी
   1. उसी मास्टर-टॉपिक के प्रश्न ऐप की दूसरी परीक्षाओं से (हिंदी + English + व्याख्या वाले)
   2. फिर भी 5 से कम हों तो content/fill_mcq/bank.json.gz: प्रश्न-पत्र जनरेटर (v2.3, QA पास) के प्रश्न, English हो या न हो
 दूसरी परीक्षा का साल और पेपर का नाम हट जाता है: वह इस परीक्षा में पूछे जाने का दावा न बने ("or" = bank)।
@@ -17,11 +18,12 @@ from add_study_notes import write  # noqa: E402
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from practice_pool import DOUBT, FIGURE, LANG, LINED, NOW, OFFICE, stale  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'capf']
 # किस परीक्षा का स्तर और ढंग सबसे पास है
 NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 'ntpc', 'sscgd', 'agniveer'],
         'sscgd': ['agniveer', 'sipahi', 'ntpc', 'daroga'], 'agniveer': ['sscgd', 'sipahi', 'ntpc', 'daroga'], 'ntpc': ['sscgd', 'sipahi', 'agniveer', 'daroga'],
-        'bssc': ['ntpc', 'sipahi', 'daroga', 'sscgd', 'agniveer'], 'ssc_chsl': ['ntpc', 'sscgd', 'daroga', 'bssc', 'agniveer', 'sipahi']}
+        'bssc': ['ntpc', 'sipahi', 'daroga', 'sscgd', 'agniveer'], 'ssc_chsl': ['ntpc', 'sscgd', 'daroga', 'bssc', 'agniveer', 'sipahi'],
+        'capf': ['ntpc', 'daroga', 'ssc_chsl', 'bssc', 'sscgd', 'agniveer', 'sipahi']}
 LOW, CAP, MIN = 10, 20, 5
 DEV = re.compile('[ऀ-ॿ]')
 PAPER = re.compile(r'(?i)BPSC|CSBC|दारोगा|दरोगा|सिपाही|NTPC|SSC|UPSC|प्रश्न-पत्र|आयोग|उत्तर-कुंजी|विलोपित')
@@ -31,6 +33,10 @@ BOX = os.path.join(ROOT, 'content', 'fill_mcq')
 
 def key(q):
     return re.sub(r'[^\wऀ-ॿ]+', '', (q.get('q') or q.get('qe') or '') + '|' + str(q['o'][q['a']] if q.get('o') else ''))
+
+
+def plain(s):
+    return re.sub(r'[^\wऀ-ॿ]+', '', s or '')
 
 
 def words(q):
@@ -68,6 +74,8 @@ def main():
             if t2mt.get(q.get('t')) and q['id'] not in doubt:
                 by_mt[t2mt[q['t']]][ex].append(q)
     bank = {} if clear else read(f'{BOX}/bank.json.gz')
+    lists = {} if clear else read(f'{BOX}/lists.json.gz')
+    block = set(json.load(open(os.path.join(ROOT, 'content', 'fixes', 'mcq_block.json'), encoding='utf-8')))
     report = []
     for ex in EXAMS:
         done, seen = collections.Counter(), {key(q) for q in qs[ex]}
@@ -79,20 +87,23 @@ def main():
             for c in s['chapters']:
                 for t in c['topics']:
                     mine = have[t['id']]
-                    if len(mine) >= LOW:
+                    given = lists.get(ex, {}).get(t['id'], [])
+                    if len(mine) >= LOW and not given:
                         continue
                     near, got = [words(q) for q in mine], []
 
-                    def add(q, src):
+                    def add(q, src, cap=CAP):
                         w, k = words(q), key(q)
-                        if len(mine) + len(got) >= CAP or k in seen or any(len(w & b) >= .75 * min(len(w), len(b)) for b in near):
+                        if len(mine) + len(got) >= cap or plain(q.get('q')) in block or plain(q.get('qe')) in block or k in seen or any(len(w & b) >= .75 * min(len(w), len(b)) for b in near):
                             return
                         seen.add(k)
                         near.append(w)
                         got.append({'id': f"{ex}-mqf-{q['id']}", 's': s['id'], 'c': c['id'], 't': t['id'], **{x: q[x] for x in KEEP if q.get(x) is not None}, 'or': 'bank'})
                         done[src] += 1
 
-                    for other in NEAR[ex]:
+                    for q in given:
+                        add(q, 'पास सूची', 10 ** 6)
+                    for other in NEAR[ex] if len(mine) + len(got) < LOW else ():
                         for q in sorted(by_mt[t.get('mt')][other] if t.get('mt') else [], key=lambda q: (q.get('or') != 'pyq', q.get('df', 1), q['id'])):
                             if good(q, s['id']):
                                 add(q, other)
@@ -115,7 +126,7 @@ def main():
     if '--report' in sys.argv:
         with open(sys.argv[sys.argv.index('--report') + 1], 'w', encoding='utf-8') as f:
             for ex, i, hi, m, got in report:
-                f.write(f'## {ex} {i} {hi}: {m} + {len(got)}\n' + ''.join(f"  {q['id']} {q['q']} → {q['o'][q['a']]} ‖ {q.get('qe', '-')}\n" for q in got))
+                f.write(f'## {ex} {i} {hi}: {m} + {len(got)}\n' + ''.join(f"  {q['id']} {q.get('q') or q['qe']} → {(q.get('o') or q['oe'])[q['a']]} ‖ {q.get('qe', '-')}\n" for q in got))
 
 
 def bump(man, s, rows, part, step):

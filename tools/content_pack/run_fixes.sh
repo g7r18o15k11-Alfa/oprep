@@ -31,3 +31,4 @@ python3 -I $T/fix_flat_math.py
 python3 -I $T/practice_pool.py
 python3 -I $T/apply_essentials_en.py
 python3 -I $T/tidy_powers.py
+python3 -I $T/match_layout.py

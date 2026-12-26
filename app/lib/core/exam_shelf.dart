@@ -26,7 +26,7 @@ const examShelf = <String, ShelfExam>{
   'bssc': ShelfExam('BR', ready: true),
   'ssc_chsl': ShelfExam('IN', ready: true),
   'ssc_cgl': ShelfExam('IN'),
-  'capf': ShelfExam('IN'),
+  'capf': ShelfExam('IN', ready: true),
   'ssc_mts': ShelfExam('IN'),
   'ssc_cpo': ShelfExam('IN'),
   'rrb_groupd': ShelfExam('IN'),

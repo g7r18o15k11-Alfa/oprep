@@ -37,17 +37,18 @@ def gz(p):
 
 def sec_of(code, ex):
     s = code.split('-')[0]
-    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
+FORM = {'कई कथन / संयोजन': 'कथन वाले', 'कितने सही (कितने कथन/युग्म)': 'कथन वाले', 'दो कथन (I, II)': 'कथन वाले', 'सुमेलन': 'सुमेलन (जोड़ी)', 'गणना / तर्क-हल': 'गणना'}  # CAPF के लेबल
 AB = {'ntpc': 'NT1', 'sscgd': 'SGD', 'bssc': 'BSC', 'ssc_chsl': 'CHL'}
 
 
 def rows_master(ex):
     """(खंड, मास्टर टॉपिक, उप-टॉपिक, पेपर, ताज़ा?, वर्ष, प्रकार)"""
-    if ex == 'agniveer':
-        d = json.load(open(MNT + 'exam_packs/remaining/AGV2/agv_pyq_questions.json', encoding='utf-8'))
-        return [('ALL', q['code'][:10], (q.get('sid') or '') if len(q.get('sid') or '') > 10 else '', q['paper'], q['year'] == 2026, q['year'], q['f'] if q['f'] in FORMS else None)
+    if ex in ('agniveer', 'capf'):
+        d = json.load(open(MNT + 'exam_packs/' + ('remaining/AGV2/agv_pyq_questions.json' if ex == 'agniveer' else 'subject_books/CAP_COMMON/cap_pyq_questions.json'), encoding='utf-8'))
+        return [('ALL', q['code'][:10], (q.get('sid') or '') if len(q.get('sid') or '') > 10 else '', q['paper'], q['year'] == (2026 if ex == 'agniveer' else 2025), q['year'], FORM.get(q['f'], q['f'] if q['f'] in FORMS else None))
                 for q in (d if isinstance(d, list) else d['questions'])]
     k, out = CFG[AB[ex]], []
     for q in load(AB[ex]):  # gen_exam_analysis.passed() वाली ही छँटाई
@@ -108,7 +109,7 @@ def topics(man):
 
 def books(ex):
     out = {}
-    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', **AB}.get(ex, '-') + '_*/data/notes.json')):
+    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', **AB}.get(ex, '-') + '_*/data/notes.json')):
         for k, v in json.load(open(p, encoding='utf-8')).items():
             if re.match(r'\w+-\w+-\d+$', k) and isinstance(v, str):
                 out[k] = student(v)
@@ -176,14 +177,16 @@ def build(ex):
                 if r[2] in TAX:
                     c[r[2]][r[4]] += 1
             d['sub'] = [[*pair(k), *v] for k, v in sorted(c.items(), key=lambda x: (-sum(x[1]), -x[1][1], x[0]))]
-            weight[t['id']] = (a / len(papers[sec, False]) + b / len(papers[sec, True])) / 2
+            old, new = len(papers[sec, False]), len(papers[sec, True])
+            # ताज़ा पेपर 3 से कम (BSSC, CAPF): एक-दो प्रश्न से क्रम न पलटे, इसलिए सब पेपरों का सीधा औसत
+            weight[t['id']] = (a + b) / (old + new) if new < 3 else (a / old + b / new) / 2
         # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
         if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
             d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in {r[2] for r in rs}]
         if not bank and len(note.get(t['mt'], '')) > 25 and rs:
             d['w'] = note[t['mt']]
         out[t['id']] = d
-    # विषय के भीतर क्रम और "पहले पढ़ें": प्रति पेपर औसत (पहले और ताज़ा बराबर भार); 60% भार तक पहले, 85% तक फिर
+    # विषय के भीतर क्रम और "पहले पढ़ें": प्रति पेपर औसत (पहले और ताज़ा बराबर भार; ताज़ा पेपर 3 से कम हों तो सीधा औसत); 60% भार तक पहले, 85% तक फिर
     for sub in {s for s, _ in topics(man)}:
         ids = sorted((t['id'] for s, t in topics(man) if s == sub and t['id'] in weight), key=lambda i: (-weight[i], i))
         tot, cum = sum(weight[i] for i in ids), 0
@@ -204,5 +207,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'capf']:
         build(x)

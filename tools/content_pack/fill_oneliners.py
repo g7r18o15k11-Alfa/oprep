@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from add_study_notes import write  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'capf']
 BOX = os.path.join(ROOT, 'content', 'fill_oneliners')
 LOW, CAP, ASKED = 5, 40, 20
 SKILL = {'maths', 'reasoning'}
@@ -117,7 +117,7 @@ def main():
                         seen.append(w)
                         count[why] += 1
                         i = hashlib.md5(h.encode()).hexdigest()[:8]
-                        new.append({'id': f"{ex}-olf-{t['id']}-{i}", 's': s['id'], 'c': c['id'], 't': t['id'], 'x': h, 'tier': tier, **({'xe': e} if e else {})})
+                        new.append({'id': f"{ex}-olf-{t['id']}-{i}", 's': s['id'], 'c': c['id'], 't': t['id'], 'x': h, 'tier': tier, **({'xe': e} if e and s['id'] != 'hindi' else {})})
 
                     mt = t.get('mt')
                     for h, e, layer in own_rows:

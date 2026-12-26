@@ -1,0 +1,91 @@
+{
+ "exam": "capf",
+ "name_hi": "UPSC CAPF: असिस्टेंट कमांडेंट",
+ "name_en": "UPSC CAPF: Assistant Commandant",
+ "checked": "2026-12-26",
+ "basis": "CAPF (AC) 2026 का पेपर-1 पैटर्न, दूसरे स्रोतों से। असली प्रश्न: 2009 से 2025।",
+ "source": "https://competition.careers360.com/articles/capf-syllabus",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "किसी भी विषय में स्नातक। अंतिम वर्ष के छात्र भी आवेदन कर सकते हैं।",
+    "source_url": "https://www.adda247.com/exams/upsc/upsc-capf-notification-2026",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "20 से 25 वर्ष। आरक्षित वर्गों को सरकारी नियम से छूट।",
+    "source_url": "https://www.adda247.com/exams/upsc/upsc-capf-notification-2026",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "केवल पास करना होता है, अंक नहीं जुड़ते। पुरुष: 100 मीटर 16 सेकंड, 800 मीटर 3 मिनट 45 सेकंड, लंबी कूद 3.5 मीटर, गोला (7.26 किलो) 4.5 मीटर। महिला: 100 मीटर 18 सेकंड, 800 मीटर 4 मिनट 45 सेकंड, लंबी कूद 3.0 मीटर; गोला नहीं।",
+   "source_url": "https://www.pw.live/defence/exams/upsc-capf-selection-process",
+   "secondary": true,
+   "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "paper1": {
+    "value": {
+     "questions": 125,
+     "marks": 250,
+     "duration_min": 120
+    },
+    "source_url": "https://competition.careers360.com/articles/capf-syllabus",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   },
+   "paper2": {
+    "value": "वर्णनात्मक पेपर (निबंध, सार-लेखन और बोध): 200 अंक, 3 घंटे। यह ऐप केवल पेपर-1 के लिए है।",
+    "source_url": "https://competition.careers360.com/articles/capf-syllabus",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 2 अंक, ग़लत उत्तर पर उसका एक-तिहाई (लगभग 0.67) कटता है।",
+    "source_url": "https://competition.careers360.com/articles/capf-syllabus",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "exam_2026": {
+    "value": "2026 की लिखित परीक्षा 19 जुलाई 2026 को हो चुकी; पद 349।",
+    "source_url": "https://www.adda247.com/exams/upsc/upsc-capf-notification-2026",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   },
+   "exam_2027": {
+    "value": "UPSC के 2027 कैलेंडर के अनुसार सूचना 17 फ़रवरी 2027 और लिखित परीक्षा 4 जुलाई 2027 (बदल सकती है)।",
+    "source_url": "https://competition.careers360.com/articles/upsc-capf-2027",
+    "secondary": true,
+    "note": "upsc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले UPSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://upsc.gov.in",
+   "source_url": "https://upsc.gov.in"
+  }
+ },
+ "conflicts": [
+  "महिलाओं की 800 मीटर दौड़: ज़्यादातर स्रोत 4 मिनट 45 सेकंड लिखते हैं, एक स्रोत 4 मिनट।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 125,
+   "marks_per_q": 2,
+   "duration_min": 120,
+   "negative": 0.6666666666666666,
+   "stage_hi": "पेपर-1 (सामान्य योग्यता और बुद्धिमत्ता)",
+   "stage_en": "Paper I (General Ability and Intelligence)",
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.67 अंक (एक-तिहाई) कटेगा",
+   "negative_note_en": "0.67 mark (one-third) deducted per wrong answer",
+   "source_url": "https://competition.careers360.com/articles/capf-syllabus",
+   "negative_source_url": "https://competition.careers360.com/articles/capf-syllabus",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}
