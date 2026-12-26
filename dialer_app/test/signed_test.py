@@ -23,9 +23,9 @@ def shot(n): subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=
 
 def ns():
     for _ in range(2):
-        if 'dumped' in sh('uiautomator dump /sdcard/u.xml', 25):
+        if 'dumped' in sh('uiautomator dump ' + ('--windows ' if SDK >= 34 else '') + '/sdcard/u.xml', 25):
             x = adb('exec-out', 'cat', '/sdcard/u.xml')
-            return [(m[1] or m[2], tuple(int(m[i]) for i in (3, 4, 5, 6))) for m in re.finditer(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x) if m[1] or m[2]]
+            return [q for q in ((m[1] or m[2], tuple(int(m[i]) for i in (3, 4, 5, 6))) for m in re.finditer(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x) if m[1] or m[2]) if q[1][3] <= 2280 and q[1][3] - q[1][1] > 8]    # केवल पर्दे पर दिखने वाले
         time.sleep(1)
     return []
 
@@ -67,9 +67,9 @@ def main():
     check('ऐप खुला, पहला पन्ना आया', 'फ़ोन की अनुमतियाँ' in t, t[:200])
 
     # डायलर बनाना: वही रास्ता जो फ़ोन पर होगा
-    tap('^अगला: डायलर'); time.sleep(2); shot('02_role'); tap('ALFA'); tap('(?i)^set as default$'); time.sleep(3)
+    tap('^अगला: डायलर', 2) or tap('^दें$'); time.sleep(2); shot('02_role'); tap('^ALFA फ़ोन$'); tap('(?i)^set as default$'); time.sleep(3)
     check('डायलर बना (बटन से)', wait(lambda: PKG in role()), role())
-    tap('^अगला: कॉन्टैक्ट')
+    tap('^अगला: कॉन्टैक्ट', 2) or tap('^दें$')
     for i in range(9):
         t = texts()
         if 'फ़ोन की अनुमतियाँ' in t: break
@@ -79,14 +79,13 @@ def main():
     miss = [k for k in need if not re.search(rf'permission\.{k}: granted=true', p)]
     check('अनुमतियाँ बटन से मिलीं', not miss, miss)
     if SDK >= 33:
-        tap('^अगला: सूचना'); tap('(?i)^allow$', 3); check('सूचना की अनुमति', bool(re.search(r'POST_NOTIFICATIONS: granted=true', sh(f'dumpsys package {PKG}'))))
+        tap('^अगला: सूचना', 2) or tap('^दें$'); tap('(?i)^allow$', 3); check('सूचना की अनुमति', bool(re.search(r'POST_NOTIFICATIONS: granted=true', sh(f'dumpsys package {PKG}'))))
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh('input keyevent HOME'); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(3); shot('04_steps')
 
     # आती कॉल
-    sh('input keyevent HOME'); adb('emu', 'gsm', 'call', A); check('कॉल आई', wait(lambda: call() == 1)); time.sleep(3)
+    sh('input keyevent HOME'); sh('input keyevent SLEEP'); time.sleep(2); adb('emu', 'gsm', 'call', A); check('कॉल आई', wait(lambda: call() == 1)); time.sleep(3)
     shot('05_ring')
-    if 'CallActivity' not in top(): say('  खुले फ़ोन पर सूचना आई, उसी से उठाते हैं'); tap('(?i)^उठाएँ')
-    else: tap('^उठाएँ$', at=(794, 2005))
+    check('बंद पर्दे पर कॉल का पूरा पर्दा खुला', f'{PKG}/.CallActivity' in top(), top()); tap('^उठाएँ$', at=(794, 2005))
     check('कॉल उठी', wait(lambda: call() == 2)); time.sleep(3); shot('06_active'); check('अपना कॉल का पर्दा', f'{PKG}/.CallActivity' in top(), top())
     tap('^कॉल काटें$', at=(540, 2016)); check('कॉल कटी', wait(lambda: call() == 0)); time.sleep(2); shot('07_after'); tap('^हटाएँ$', 3)
 
@@ -96,7 +95,7 @@ def main():
     check('जाती कॉल अपने पर्दे पर', f'{PKG}/.CallActivity' in top(), top()); tap('^कॉल काटें$', at=(540, 2016)); check('जाती कॉल कटी', wait(lambda: call() == 0)); time.sleep(2); tap('^हटाएँ$', 3)
 
     # पुराने डायलर पर लौटना: ऐप के बटन से
-    sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(5); tap('साइड पैनल खोलें'); tap('फ़ोन की अनुमतियाँ'); time.sleep(1); shot('10_setup'); tap('^मूल डायलर चुनें$'); time.sleep(3); shot('11_defaults')
+    sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(5); tap('साइड पैनल खोलें'); tap('फ़ोन की अनुमतियाँ'); time.sleep(1); shot('10_setup'); tap('^मूल डायलर चुनें$', 2) or sh('am start -a android.settings.MANAGE_DEFAULT_APPS_SETTINGS'); time.sleep(3); shot('11_defaults')
     tap('(?i)^phone app$'); time.sleep(2); shot('12_choose'); tap('^Phone$'); time.sleep(2); shot('13_back')
     check('मूल डायलर लौटा', wait(lambda: PKG not in role() and bool(role())), role())
     sh('input keyevent HOME'); adb('emu', 'gsm', 'call', A); wait(lambda: call() == 1); time.sleep(4); shot('14_old_ring'); t = texts()

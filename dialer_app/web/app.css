@@ -18,8 +18,8 @@ svg{display:block;flex:none}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .ic{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .scroll{flex:1;min-height:0;overflow-y:auto;background:var(--sf);scrollbar-width:none}
-.shade{position:absolute;inset:0;background:rgba(30,8,24,.6);display:flex;align-items:flex-end;z-index:5}
-.shade>.x{position:absolute;inset:0}
+.shade{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(30,8,24,.6);display:flex;align-items:flex-end;z-index:5}
+.shade>.x{position:absolute;top:0;right:0;bottom:0;left:0}
 .sheet{position:relative;width:100%;max-height:94%;overflow-y:auto;background:var(--sf);border-top:3px solid var(--hi);animation:up .2s ease-out;padding:14px;box-sizing:border-box;scrollbar-width:none}
 .sheet.fix{display:flex;flex-direction:column;overflow:hidden}.sheet.tall{height:98%;max-height:98%}
 .sheet.fix>.sc{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
@@ -36,7 +36,7 @@ svg{display:block;flex:none}
 .box{padding:10px 12px;border-radius:12px;font-size:16px;line-height:1.45}.box.ok{background:var(--ok);color:var(--oki)}.box.no{background:var(--bad);color:var(--badi)}.box.in{background:var(--sf2)}
 .kv{background:var(--sf2);border-radius:12px;padding:4px 12px}.kv div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:16.5px;line-height:1.4}.kv dt{flex:none;color:var(--mut)}.kv dd{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
 .no{padding:26px 20px;font-size:17px;line-height:1.5;text-align:center}
-.full{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;background:var(--sf)}
+.full{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:flex;flex-direction:column;background:var(--sf)}
 .lnk{min-height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--ac);text-decoration:underline}
 .num,h1,h2.r{font-family:Rajdhani,'Anek Devanagari',sans-serif;font-weight:700}
 .toast{position:absolute;left:12px;right:12px;bottom:70px;z-index:9;pointer-events:none;display:flex;justify-content:center}.toast span{background:var(--ink);color:var(--sf);padding:11px 16px;border-radius:12px;font-size:16px;line-height:1.35;animation:up .15s ease-out}
