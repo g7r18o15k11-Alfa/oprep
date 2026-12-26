@@ -6,8 +6,8 @@ android {
         applicationId 'in.alfaacademy.papergen'
         minSdk 26                                   // Android 8+
         targetSdk 34
-        versionCode 12
-        versionName "2.1.0"
+        versionCode 15
+        versionName "2.4.0"
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -18,4 +18,5 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'   // साझा छात्र-शीट: फ़ोन के Google खाते से token
 }

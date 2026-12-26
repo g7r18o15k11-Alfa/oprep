@@ -1,6 +1,7 @@
 package in.alfaacademy.papergen;
 
 import android.Manifest;
+import android.accounts.AccountManager;
 import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.content.ActivityNotFoundException;
@@ -39,6 +40,9 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
+import com.google.android.gms.auth.GoogleAuthException;
+import com.google.android.gms.auth.UserRecoverableAuthException;
+
 import org.json.JSONObject;
 
 import java.io.File;
@@ -58,7 +62,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String BASE = "https://" + HOST + "/assets/www/";
     private static final String DIR = "ALFA प्रश्न-पत्र";
-    private static final int RC_FILE = 24, RP_CAM = 14;
+    private static final int RC_FILE = 24, RC_AUTH = 21, RC_PICK = 22, RP_CAM = 14;
     private PermissionRequest pendingCamReq;
 
     private WebView web;
@@ -67,6 +71,8 @@ public class MainActivity extends Activity {
     private WebViewAssetLoader loader;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private ValueCallback<Uri[]> fileCb;
+    private final ExecutorService authIo = Executors.newSingleThreadExecutor();   // token अलग धागे पर, ताकि PDF/वीडियो का लंबा काम उसे न रोके
+    private String pendingPickCb, pendingAuthCb, pendingAuthEmail;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -127,8 +133,11 @@ public class MainActivity extends Activity {
                 try {
                     Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("*/*");
-                    startActivityForResult(Intent.createChooser(i, "बैकअप फ़ाइल चुनें"), RC_FILE);
+                    boolean img = false;                                   // <input accept="image/*"> → गैलरी
+                    String[] at = p == null ? null : p.getAcceptTypes();
+                    if (at != null) for (String t : at) if (t != null && t.startsWith("image/")) img = true;
+                    i.setType(img ? "image/*" : "*/*");
+                    startActivityForResult(Intent.createChooser(i, img ? "फ़ोटो चुनें" : "फ़ाइल चुनें"), RC_FILE);
                 } catch (Exception e) { fileCb = null; return false; }
                 return true;
             }
@@ -374,7 +383,41 @@ public class MainActivity extends Activity {
             Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
             fileCb.onReceiveValue(u != null ? new Uri[]{u} : null);
             fileCb = null;
+        } else if (req == RC_AUTH) {
+            String c = pendingAuthCb, e = pendingAuthEmail;
+            pendingAuthCb = null;
+            if (res == RESULT_OK && c != null) fetchToken(c, e, false);
+            else cb(c, err("CANCELLED", "अनुमति नहीं दी गई"));
+        } else if (req == RC_PICK) {
+            String c = pendingPickCb;
+            pendingPickCb = null;
+            String name = (res == RESULT_OK && data != null) ? data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) : null;
+            if (name == null) { cb(c, err("CANCELLED", "खाता नहीं चुना")); return; }
+            try { JSONObject o = ok(); o.put("email", name); cb(c, o); } catch (Exception ignored) {}
         }
+    }
+
+    // ---------- v2.4: Google खाता (साझा छात्र-शीट) ----------
+    private void fetchToken(final String cbId, final String email, final boolean interactive) {
+        authIo.execute(() -> {
+            try {
+                String t = Auth.token(this, email);
+                JSONObject o = ok(); o.put("token", t); o.put("email", email);
+                cb(cbId, o);
+            } catch (UserRecoverableAuthException ure) {
+                Intent i = ure.getIntent();
+                if (interactive && i != null) {
+                    pendingAuthCb = cbId; pendingAuthEmail = email;
+                    runOnUiThread(() -> startActivityForResult(i, RC_AUTH));
+                } else cb(cbId, err("NEED_CONSENT", "अनुमति देनी है"));
+            } catch (GoogleAuthException gae) {
+                cb(cbId, err("AUTH", String.valueOf(gae.getMessage())));
+            } catch (java.io.IOException ioe) {
+                cb(cbId, err("OFFLINE", String.valueOf(ioe.getMessage())));
+            } catch (Exception e) {
+                cb(cbId, err("ERROR", String.valueOf(e.getMessage())));
+            }
+        });
     }
 
     @Override
@@ -384,7 +427,7 @@ public class MainActivity extends Activity {
             PermissionRequest r = pendingCamReq;
             pendingCamReq = null;
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-            else { r.deny(); Toast.makeText(this, "कैमरे की अनुमति के बिना OMR स्कैन नहीं होगा", Toast.LENGTH_LONG).show(); }
+            else { r.deny(); Toast.makeText(this, "कैमरे की अनुमति के बिना यह काम नहीं होगा", Toast.LENGTH_LONG).show(); }
         }
     }
 
@@ -594,6 +637,32 @@ public class MainActivity extends Activity {
 
     // ---------- JS पुल ----------
     private class Bridge {
+        /** v2.4: फ़ोन के Google खातों में से एक चुनना → {ok,email} */
+        @JavascriptInterface
+        public void pickAccount(String cbId) {
+            runOnUiThread(() -> {
+                try {
+                    pendingPickCb = cbId;
+                    startActivityForResult(AccountManager.newChooseAccountIntent(null, null, new String[]{"com.google"}, null, null, null, null), RC_PICK);
+                } catch (Exception e) { pendingPickCb = null; cb(cbId, err("ERROR", e.getMessage())); }
+            });
+        }
+
+        @JavascriptInterface
+        public void getToken(String cbId, String email, boolean interactive) { fetchToken(cbId, email, interactive); }
+
+        @JavascriptInterface
+        public void clearToken(String token) { authIo.execute(() -> Auth.clear(MainActivity.this, token)); }
+
+        @JavascriptInterface
+        public boolean isOnline() {
+            try {
+                android.net.ConnectivityManager m = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                android.net.NetworkCapabilities n = m.getNetworkCapabilities(m.getActiveNetwork());
+                return n != null && n.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            } catch (Exception e) { return true; }
+        }
+
         /** मुख्य रास्ता: सीधे PDF बनाना (Print-स्क्रीन पर निर्भर नहीं) */
         @JavascriptInterface
         public void makePdf(String cbId, String html, String job) {
