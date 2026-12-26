@@ -1,5 +1,5 @@
 # OPrep की स्वतंत्र जाँच, नक़ली फ़ोन (Android emulator) पर। ऐप का कोड नहीं बदलता, कोई APK नहीं बाँटता।
-#   real: बनी हुई arm APK 0.6.0 → 0.6.1 (draft release से; अस्थायी key से दोबारा sign) इंस्टॉल, खुलना, अपडेट
+#   real: बनी हुई arm APK 0.6.0 → 0.6.2 (draft release से; अस्थायी key से दोबारा sign) इंस्टॉल, खुलना, अपडेट
 #   flow: उसी commit का x86_64 परख-रूप (login का पर्दा केवल यहाँ हटा) → नोट, PDF, वन-लाइनर, मॉक, नतीजा
 name: OPrep QA emulator
 on:
@@ -10,7 +10,7 @@ permissions:
   contents: write # draft release पढ़ना और नतीजे draft release में रखना
 env:
   OLD_ASSET: '946781547' # OPrep-v0.6.0+30-direct.apk
-  NEW_ASSET: '948061613' # OPrep-v0.6.1+31-direct.apk
+  NEW_ASSET: '948433161' # OPrep-v0.6.2+32-direct.apk
 jobs:
   real:
     runs-on: ubuntu-latest

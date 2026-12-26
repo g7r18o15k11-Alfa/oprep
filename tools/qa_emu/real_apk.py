@@ -1,4 +1,4 @@
-"""असली arm APK (0.6.0 → 0.6.1) emulator पर: इंस्टॉल, ऐप खुलना, ऊपर से अपडेट, डेटा बचना, crash।
+"""असली arm APK (0.6.0 → 0.6.2) emulator पर: इंस्टॉल, ऐप खुलना, ऊपर से अपडेट, डेटा बचना, crash।
 दोनों APK एक ही अस्थायी key से sign हैं (असली key यहाँ नहीं आती)।"""
 import re
 import subprocess
@@ -69,7 +69,7 @@ if tap(ns, "हाँ", "Yes", "18+"):
     time.sleep(6)
 ns = shot("a2_old_after_age")
 adb("shell", "am", "force-stop", PKG)
-say("install -r 0.6.1:", adb("install", "-r", "--abi", "arm64-v8a", NEW, t=600))
+say("install -r 0.6.2:", adb("install", "-r", "--abi", "arm64-v8a", NEW, t=600))
 version()
 ns = launch("b1_new_open")
 say("आयु का सवाल दोबारा पूछा:", any("18+" in n[0] for n in ns))
@@ -81,9 +81,9 @@ with open(f"{OUT}/logcat.txt", "w", encoding="utf-8") as f:
     f.write(adb("logcat", "-d"))
 c = open(f"{OUT}/crash.txt", encoding="utf-8").read()
 say("crash lines for app:", c.count(PKG))
-# नए सिरे से 0.6.1 (पुराना ऐप न हो)
+# नए सिरे से 0.6.2 (पुराना ऐप न हो)
 say("uninstall", adb("uninstall", PKG))
-say("fresh install 0.6.1:", adb("install", NEW, t=600))
+say("fresh install 0.6.2:", adb("install", NEW, t=600))
 ns = launch("c1_fresh_open")
 tap(ns, "हिं")
 time.sleep(4)
