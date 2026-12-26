@@ -27,7 +27,7 @@ public class TestSt extends BroadcastReceiver {
 
     private static void walk(android.view.View v, StringBuilder s) {
         if (v.getVisibility() != android.view.View.VISIBLE) return;
-        String t = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getText().toString() : "", d = v.getContentDescription() == null ? "" : v.getContentDescription().toString();
+        String t = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getText().toString() : "", d = v.getContentDescription() == null ? "" : v.getContentDescription().toString().replace('\n', ' ').replace('\t', ' ');
         int[] p = new int[2];
         v.getLocationOnScreen(p);
         if (!(t + d).isEmpty()) s.append(t.replace('\n', ' ').replace('\t', ' ')).append('\t').append(d).append('\t').append(p[0]).append(' ').append(p[1]).append(' ').append(p[0] + v.getWidth()).append(' ').append(p[1] + v.getHeight()).append('\n');

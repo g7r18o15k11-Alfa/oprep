@@ -131,7 +131,7 @@ def main():
     sh('wm dismiss-keyguard')
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow')
     sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}')
-    check('डायलर बना', PKG in sh('cmd role get-role-holders android.app.role.DIALER') or PKG in sh('dumpsys role'))
+    check('डायलर बना', wait(lambda: PKG in sh('cmd role get-role-holders android.app.role.DIALER') or PKG in sh('dumpsys role')))
     rx('reg')
     time.sleep(1)
     comp = f'{PKG}/{PKG}.TestConn'
@@ -282,7 +282,7 @@ def main():
     sh(f'run-as {PKG} rm -f files/safe files/crash1'); rx('note', '--es num', B, '--es txt', 'xyz')
     emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); time.sleep(1); check('सुरक्षित मोड हटाने पर अपना पर्दा लौटा', 'active' in gsm(), gsm()); tap('कॉल काटें'); time.sleep(2)
     rx('place', '--es num', '112', '--ei sim 0'); time.sleep(5); shot('27_emergency'); check('आपातकालीन पर पॉपअप सिमटा', 'यह कौन है' not in texts() and 'नोट लिखें' not in texts()); say('112:', gsm(), top())
-    check('आपातकालीन कॉल लगी', 'outbound' in gsm() or '112' in sh('dumpsys telecom')[-20000:], gsm()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
+    check('आपातकालीन कॉल मूल डायलर के पर्दे से लगी', 'incallui' in top() and PKG not in top(), top()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
 
     say(sh(f'run-as {PKG} cat files/crash_log.txt')[:300])
     say('logcat', adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'alfa:E')[-3000:])
