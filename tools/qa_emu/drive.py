@@ -1,5 +1,5 @@
 """flow_test.dart वाला APK चलाना और हर "QA SHOT" पर दो तस्वीरें लेना: फ़ोन की स्क्रीन (adb) और ऐप के अंदर वाली।
-चलाना: drive.py <नतीजे का फ़ोल्डर> <apk> <सीमा सेकंड>"""
+चलाना: drive.py <नतीजे का फ़ोल्डर> <apk> <सीमा सेकंड> [am start के और विकल्प]"""
 import queue
 import subprocess
 import sys
@@ -31,7 +31,7 @@ adb("logcat", "-c")
 lc = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
 q = queue.Queue()
 threading.Thread(target=lambda: [q.put(x) for x in lc.stdout] + [q.put(None)], daemon=True).start()
-print(adb("shell", "am", "start", "-W", "-n", f"{PKG}/com.alfaacademy.oprep.MainActivity"), flush=True)
+print(adb("shell", "am", "start", "-W", "-n", f"{PKG}/com.alfaacademy.oprep.MainActivity", *sys.argv[4:]), flush=True)
 end = time.time() + LIMIT
 last = time.time()
 with open(f"{OUT}/logcat.txt", "w", encoding="utf-8") as log:
