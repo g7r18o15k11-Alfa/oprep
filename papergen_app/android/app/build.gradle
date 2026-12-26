@@ -16,6 +16,7 @@ android {
     androidResources { noCompress += ['woff2', 'png'] }
 }
 dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')   // play-services और androidx के kotlin-stdlib संस्करण बराबर
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.13.1'
     implementation 'com.google.android.gms:play-services-auth:21.2.0'   // साझा छात्र-शीट: फ़ोन के Google खाते से token
