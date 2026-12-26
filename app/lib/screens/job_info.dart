@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
+import '../core/app_state.dart' show allExams;
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/info_ui.dart';
@@ -22,6 +23,24 @@ class JobInfoScreen extends StatefulWidget {
 class _JobInfoScreenState extends State<JobInfoScreen> {
   String? _id;
   late final Future<InfoData> _data = InfoData.load();
+
+  /// छात्र की परीक्षा का अलग कार्ड यहाँ न हो तो उसी परीक्षा का जानकारी-पन्ना खुले, सिपाही का नहीं (जाँच, 26 दिसंबर 2026)
+  bool _other = false;
+  Set<String>? _known;
+
+  void _learn(InfoData d) => _known = {for (final e in allExams) if (d.hasJob(e)) e};
+
+  @override
+  void initState() {
+    super.initState();
+    if (InfoData.cached case final d?) {
+      _learn(d);
+    } else {
+      _data.then((d) {
+        if (mounted) setState(() => _learn(d));
+      });
+    }
+  }
 
   /// निदेशक का क्रम: पद → संस्था → योग्यता → चयन → लिखित → PET → तिथियाँ → शुल्क → आवेदन
   static const order = ['posts', 'body', 'age', 'education', 'domicile', 'physical', 'selection', 'written', 'pet', 'status', 'fee', 'apply'];
@@ -46,6 +65,10 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     final lang = st.lang;
+    if (!_other && _id == null && widget.jobId == null && Flavor.lockedExam == null && !(_known ?? const {}).contains(st.exam)) {
+      if (_known == null) return const Scaffold(body: Loading());
+      return ExamInfoScreen(exam: st.exam, onOther: () => setState(() => _other = true));
+    }
     return Scaffold(
       appBar: AppBar(title: Text(s.t('c8_dr_jobinfo'))),
       body: FutureBuilder<InfoData>(

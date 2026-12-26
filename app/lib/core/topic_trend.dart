@@ -15,6 +15,7 @@ class TopicTrend {
         rank = j['r'] as int? ?? 0,
         of = j['of'] as int? ?? 0,
         level = j['k'] as int,
+        inApp = j['q'] as int? ?? 0,
         subs = [for (final r in ((j['sub'] as List?) ?? const []).cast<List>()) (hi: r[0] as String, en: r[1] as String, old: r[2] as int, now: r[3] as int)],
         never = [for (final r in ((j['no'] as List?) ?? const []).cast<List>()) (hi: r[0] as String, en: r[1] as String)],
         forms = [for (final e in ((j['f'] as Map?) ?? const {}).entries) (int.parse('${e.key}'), e.value as int)],
@@ -37,6 +38,10 @@ class TopicTrend {
 
   /// 1 पहले पढ़ें · 2 इसके बाद · 3 समय बचे तब · 0 अब तक नहीं पूछा
   final int level;
+
+  /// गिनती में नहीं आया, पर ऐप में इस टॉपिक के इतने असली प्रश्न हैं (दूसरे पेपर, या विश्लेषण में पास के टॉपिक में गिने)
+  final int inApp;
+  String get levelKey => noPapers ? 'tt_nodata' : level == 0 && inApp > 0 ? 'tt_k0q' : 'tt_k$level';
   final List<({String hi, String en, int old, int now})> subs;
   final List<({String hi, String en})> never;
 
@@ -68,7 +73,7 @@ class TopicTrends {
   final Map<String, TopicTrend> topics;
 
   /// जिन परीक्षाओं का टॉपिक-वार विश्लेषण ऐप में है (test/topic_trend_test.dart फ़ाइलों से मिलाता है)
-  static const exams = {'sipahi', 'daroga', 'bssc', 'ntpc', 'sscgd', 'agniveer', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc'};
+  static const exams = {'sipahi', 'daroga', 'bssc', 'ntpc', 'sscgd', 'agniveer', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc'};
   static bool has(String exam) => exams.contains(exam);
   static final _cache = <String, TopicTrends>{};
 

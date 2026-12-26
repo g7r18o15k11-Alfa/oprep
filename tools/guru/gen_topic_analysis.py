@@ -8,7 +8,7 @@
 लक्ष्य: app/assets/guru/topics/<परीक्षा>.json.gz
  {win: {खंड: [[से, तक, पेपर], [से, तक, पेपर]]}      पहले, ताज़ा
   topics: {पैक-टॉपिक: {s: खंड, n: [पहले, ताज़ा], y: {वर्ष: गिनती}, p: कितने पेपरों में, t: रुझान 1/0/-1, r: विषय में क्रम, of: विषय के पूछे टॉपिक,
-           k: 1 पहले पढ़ें / 2 फिर / 3 समय बचे तो / 0 नहीं पूछा, sub: [[हिंदी, English, पहले, ताज़ा]], no: [[हिंदी, English]], f: {प्रकार: गिनती}, w: "क्या पूछा"}}}
+           k: 1 पहले पढ़ें / 2 फिर / 3 समय बचे तो / 0 नहीं पूछा, q: k = 0 पर भी ऐप में इस टॉपिक के असली प्रश्न, sub: [[हिंदी, English, पहले, ताज़ा]], no: [[हिंदी, English]], f: {प्रकार: गिनती}, w: "क्या पूछा"}}}
 चलाना: python3 tools/guru/gen_topic_analysis.py [परीक्षा …]
 """
 import collections, glob, gzip, io, json, os, re, sys
@@ -37,7 +37,7 @@ def gz(p):
 
 def sec_of(code, ex):
     s = code.split('-')[0]
-    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf', 'alp', 'bpsc') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+    return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf', 'alp', 'bpsc', 'bpsc_ldc') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
 FORM = {'कई कथन / संयोजन': 'कथन वाले', 'कितने सही (कितने कथन/युग्म)': 'कथन वाले', 'दो कथन (I, II)': 'कथन वाले', 'सुमेलन': 'सुमेलन (जोड़ी)', 'गणना / तर्क-हल': 'गणना'}  # CAPF के लेबल
@@ -124,12 +124,12 @@ def books(ex):
     return out
 
 
-def bpsc_book():
+def bpsc_book(box):
     """BPSC की पास हुई विश्लेषण-पुस्तिका: टॉपिक → उप-टॉपिक की गिनती, और "क्या पूछा" """
     out = {}
-    for p in sorted(glob.glob(MNT + 'exam_packs/bpsc_analysis/*/data/*_analysis.json')):
+    for p in sorted(glob.glob(MNT + f'exam_packs/{box}/*/data/*_analysis.json')):
         for t in json.load(open(p, encoding='utf-8'))['topics']:
-            out[t['topic']] = ({x['id']: (x['old'], x['recent']) for x in t['subtopics'] if x['id'] in TAX}, student(' '.join(filter(None, [t.get('asks'), t.get('study')]))))
+            out[t['topic'].strip('-')] = ({x['id']: (x['old'], x['recent']) for x in t['subtopics'] if x['id'] in TAX}, student(' '.join(filter(None, [t.get('asks'), t.get('study')]))))
     return out
 
 
@@ -174,7 +174,7 @@ def build(ex):
     if ex == 'ssc_cpo':  # तर्क के असली पेपर नहीं: ऐप "गिनती अभी नहीं" दिखाता है
         win['REA'] = [[0, 0, 0], [0, 0, 0]]
     note, out, weight = books(ex), {}, {}
-    extra = bpsc_book() if ex == 'bpsc' else {}
+    extra = bpsc_book({'bpsc': 'bpsc_analysis', 'bpsc_ldc': 'bpsc_ldc_aso_analysis'}[ex]) if ex in ('bpsc', 'bpsc_ldc') else {}
     note.update({k: v[1] for k, v in extra.items()})
     used = set()
     for sub, t in topics(man):
@@ -210,7 +210,7 @@ def build(ex):
                 da, db = (100 * mean(pp[key], papers[sec, n], post) / {'GK': 50}.get(sec, 35) for n in (False, True))
                 d['t'] = trend(da, db, a, b, den[sec, False], den[sec, True], *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
             else:
-                weight[t['id']] = (a + b) / (old + new) if new < 3 or ex in X5 and ex != 'bpsc' else (a / old + b / new) / 2
+                weight[t['id']] = (a + b) / (old + new) if new < 3 or ex in X5 and ex not in ('bpsc', 'bpsc_ldc') else (a / old + b / new) / 2
         # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
         if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
             d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in ({r[2] for r in rs} | {x for x, v in extra.get(key, ({},))[0].items() if sum(v)})]
@@ -224,8 +224,11 @@ def build(ex):
         for r, i in enumerate(ids, 1):
             out[i].update(r=r, of=len(ids), k=1 if cum < .6 * tot else 2 if cum < .85 * tot else 3)
             cum += weight[i]
-    for d in out.values():
+    asked = collections.Counter(q['t'] for p in glob.glob(f'{ROOT}/app/assets/content/{ex}/q/*/*.json.gz') for q in gz(p) if q.get('or') == 'pyq' and q.get('t'))
+    for i, d in out.items():
         d.setdefault('k', 0)
+        if not d['k'] and asked[i]:  # गिनती वाले पेपरों के बाहर का, या विश्लेषण में दूसरे टॉपिक में गिना प्रश्न: "नहीं पूछा गया" ग़लत होगा
+            d['q'] = asked[i]
     miss = sum(len(v) for k, v in by.items() if k not in used)
     buf = io.BytesIO()
     with gzip.GzipFile(filename='', fileobj=buf, mode='wb', compresslevel=9, mtime=0) as g:

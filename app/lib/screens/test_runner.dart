@@ -407,6 +407,7 @@ class TestScreenState extends State<TestScreen> {
     final st = AppScope.read(context);
     _bank = McqResumeBank.of(st);
     if (widget.resume != null) _restore(widget.resume!);
+    if (spec.examMode && allExams.contains(spec.exam)) unawaited(st.repo.manifest(spec.exam).then((_) {}, onError: (_) {})); // नतीजे में विषय का नाम दिखे, भीतरी कोड नहीं
     if (spec.examMode) maybeShowTour(context, 'test'); // v0.3.3 पहली बार का मार्गदर्शन (परीक्षा-runner)
     _wasMistake = {for (final q in qs) if (spec.track && st.progress.isMistake(q.id)) q.id};
     if (spec.notice != null) {
@@ -1332,7 +1333,7 @@ class ResultScreen extends StatelessWidget {
                 stroke: 11,
                 color: ringColor,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(fmtNum((v * 4).round() / 4), style: numStyle(34)),
+                  Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(34)),
                   Text('/ ${fmtNum(result.max)}', style: numStyle(15, color: C.muted)),
                 ]),
               ),

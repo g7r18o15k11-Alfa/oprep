@@ -1,7 +1,7 @@
 name: oprep
 description: "OPrep — exam preparation app by ALFA Academy."
 publish_to: 'none'
-version: 0.6.0+30
+version: 0.6.1+31
 
 environment:
   sdk: ^3.14.0
@@ -187,6 +187,40 @@ flutter:
     - path: assets/content/bpsc/q/polity/
       flavors: [oprep, direct]
     - path: assets/content/bpsc/q/reasoning/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/bihar_gk/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/bpsc_ldc/q/reasoning/
       flavors: [oprep, direct]
     - path: assets/content/bssc/
       flavors: [oprep, direct]

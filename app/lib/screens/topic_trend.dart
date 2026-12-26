@@ -149,7 +149,7 @@ class TopicTrendScreen extends StatelessWidget {
                 Text(t.name(st.lang), style: ts(14, w: FontWeight.w700, c: C.text, h: 1.25))
               else ...[
                 _Bar(t.name(st.lang), d.total, top, _levelColor(d.level)),
-                Text(s.t(d.noPapers ? 'tt_nodata' : 'tt_k${d.level}'), style: ts(11.5, w: FontWeight.w700, c: _levelColor(d.level), h: 1.2)),
+                Text(s.t(d.levelKey), style: ts(11.5, w: FontWeight.w700, c: _levelColor(d.level), h: 1.2)),
               ],
               const SizedBox(height: 3),
             ]),
@@ -183,8 +183,8 @@ class _Level extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.t(d.noPapers ? 'tt_nodata' : 'tt_k${d.level}'), style: ts(18, w: FontWeight.w900, c: G.lift(c, .3), h: 1.2)),
-            Text(d.noPapers ? s.t('tt_nodata_s') : d.level == 0 ? s.f('tt_none', {'p': d.papers, 'y': d.allYears}) : s.f('tt_rank', {'r': d.rank, 'of': d.of}), style: ts(12.5, w: FontWeight.w600, c: C.text, h: 1.3)),
+            Text(s.t(d.levelKey), style: ts(18, w: FontWeight.w900, c: G.lift(c, .3), h: 1.2)),
+            Text(d.noPapers ? s.t('tt_nodata_s') : d.level == 0 && d.inApp > 0 ? s.f('tt_k0q_s', {'n': d.inApp}) : d.level == 0 ? s.f('tt_none', {'p': d.papers, 'y': d.allYears}) : s.f('tt_rank', {'r': d.rank, 'of': d.of}), style: ts(12.5, w: FontWeight.w600, c: C.text, h: 1.3)),
           ]),
         ),
       ]),

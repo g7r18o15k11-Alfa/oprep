@@ -10,8 +10,14 @@ import '../widgets/page_kit.dart';
 /// नौकरी की पूरी जानकारी: हर भाग खुलने-बंद होने वाला (info.json से, हर तथ्य के स्रोत के साथ);
 /// 🔊 सुनें — फ़ोन की अपनी आवाज़ (text-to-speech), कोई बाहरी आवाज़-फ़ाइल नहीं।
 class ExamInfoScreen extends StatefulWidget {
-  const ExamInfoScreen({super.key, required this.exam});
+  const ExamInfoScreen({super.key, required this.exam, this.syllabus = false, this.onOther});
   final String exam;
+
+  /// "सिलेबस" से खुला: विषय और अध्याय सबसे ऊपर
+  final bool syllabus;
+
+  /// "दूसरी नौकरियाँ / दूसरे सिलेबस" बटन (मेनू से खुले पन्ने पर)
+  final VoidCallback? onOther;
   @override
   State<ExamInfoScreen> createState() => _ExamInfoScreenState();
 }
@@ -65,12 +71,27 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
       // दौर 2 (जाँच-रिपोर्ट #2): पहले `!hasData → Loading()` बिना त्रुटि-शाखा (info.json न खुले तो अनंत चक्र) → AsyncBody
       body: AsyncBody<ExamInfo>(
         id: 'exam_info',
-        load: () => st.repo.info(widget.exam),
+        load: () async {
+          await st.repo.manifest(widget.exam);
+          return st.repo.info(widget.exam);
+        },
         isEmpty: (info) => info.sections.isEmpty && info.conflicts.isEmpty,
         emptyText: s.t('pz_info_empty'),
         builder: (context, info) {
-          final secs = info.sections;
-          final keys = [...order.where(secs.containsKey), ...secs.keys.where((k) => !order.contains(k))];
+          final man = st.repo.manifestIfLoaded(widget.exam);
+          final secs = {
+            ...info.sections,
+            if (!info.sections.containsKey('syllabus') && man != null)
+              'syllabus': {
+                'value': {for (final x in man.subjects) x.name(st.lang): [for (final c in x.chapters) c.name(st.lang)]},
+                'note': s.t('info_syl_note'),
+              },
+          };
+          final keys = [
+            if (widget.syllabus) 'syllabus',
+            for (final k in [...order.where(secs.containsKey), ...secs.keys.where((k) => !order.contains(k))])
+              if (!widget.syllabus || k != 'syllabus') k,
+          ];
           return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
             // परिचय: पतला कटे-कोने वाला डिब्बा (पहले बड़ा InfoBox)
             OpCard(
@@ -87,9 +108,14 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
               ]),
             ),
             const SizedBox(height: 8),
+            if (widget.onOther != null) ...[
+              GameBtn(key: const ValueKey('exam_info_other'), label: s.t(widget.syllabus ? 'info_other_syl' : 'info_other_job'), icon: Icons.swap_horiz_rounded, kind: GameBtnKind.dark, color: G.cyan, height: 40, onTap: widget.onOther),
+              const SizedBox(height: 8),
+            ],
             for (final k in keys)
               _Section(
                 id: k,
+                startOpen: widget.syllabus && k == 'syllabus',
                 title: s.has('sec_$k') ? s.t('sec_$k') : _human(k),
                 node: secs[k],
                 speaking: _speaking == k,
@@ -125,7 +151,8 @@ String flatten(Object? n, S s) {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.id, required this.title, required this.node, required this.speaking, required this.onSpeak});
+  const _Section({this.startOpen = false, required this.id, required this.title, required this.node, required this.speaking, required this.onSpeak});
+  final bool startOpen;
   final String id, title;
   final Object? node;
   final bool speaking;
@@ -146,6 +173,7 @@ class _Section extends StatelessWidget {
           child: OpenBuilder(
            builder: (context, open, setOpen) => ExpansionTile(
             onExpansionChanged: setOpen,
+            initiallyExpanded: startOpen,
             trailing: DropArrow(open: open, color: open ? C.notes : C.muted),
             key: PageStorageKey(id),
             tilePadding: const EdgeInsets.only(left: 12, right: 8),

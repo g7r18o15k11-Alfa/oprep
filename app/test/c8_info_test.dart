@@ -84,7 +84,7 @@ void main() {
   });
 
   // ================================================================== डेटा
-  const noCard = {'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc'};
+  const noCard = {'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc'};
   group('assets/info: हर नौकरी के खंड, स्रोत, दूसरा स्रोत', () {
     test('सारी परीक्षाएँ — सिपाही, दरोगा, NTPC (स्नातक + 12वीं), SSC GD, अग्निवीर', () {
       final d = _data();
@@ -246,7 +246,15 @@ void main() {
         for (final (name, page) in [('job', const JobInfoScreen()), ('syllabus', const SyllabusScreen()), ('elig', const EligibilityScreen()), ('exam', const ExamInfoScreen(exam: 'bssc'))]) {
           await t.pumpWidget(app(st, page));
           await settle(t);
-          if (name == 'job' || name == 'syllabus') expect(find.byKey(const ValueKey('info_not_checked')), findsOneWidget, reason: name);
+          if (name == 'job' || name == 'syllabus') {
+            // पहले उसी परीक्षा का पन्ना, सिपाही का नहीं; दूसरी नौकरी बटन से, तब ऊपर साफ़ सूचना
+            expect(find.byKey(const ValueKey('exam_info_head')), findsOneWidget, reason: name);
+            expect(find.byKey(const ValueKey('info_not_checked')), findsNothing, reason: name);
+            await shot(t, '${lang}_360_bssc_${name}_own');
+            await t.tap(find.byKey(const ValueKey('exam_info_other')));
+            await settle(t);
+            expect(find.byKey(const ValueKey('info_not_checked')), findsOneWidget, reason: name);
+          }
           await shot(t, '${lang}_360_bssc_$name');
           await t.pumpWidget(const SizedBox());
         }

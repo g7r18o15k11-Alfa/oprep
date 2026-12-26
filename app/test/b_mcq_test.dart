@@ -229,6 +229,21 @@ void main() {
     expect(McqResumeBank.of(st).read(testResumeKey(spec)), isNull);
   });
 
+  testWidgets('1/3 कटौती: बड़ा अंक असली अंक दिखाता है, चौथाई में गोल नहीं', (t) async {
+    _phone(t);
+    final st = await seeded(t);
+    final spec = _spec(n: 6, exam: true);
+    final answers = {0: spec.questions[0].answer, 1: spec.questions[1].answer, 2: spec.questions[2].answer, 3: (spec.questions[3].answer + 1) % 4};
+    final res = scoreTest(spec.questions, answers, perCorrect: 1, perWrong: 1 / 3);
+    expect((res.correct, res.wrong), (3, 1));
+    final rec = TestRecord(id: 'r', kind: 'full_paper', exam: 'sipahi', title: spec.title, ts: testNow.millisecondsSinceEpoch, n: 6, correct: res.correct,
+        wrong: res.wrong, score: res.score, max: res.max, durationSec: 312, bySubject: bySubject(spec.questions, answers));
+    await t.pumpWidget(app(st, ResultScreen(spec: spec, result: res, answers: answers, record: rec)));
+    await settle(t);
+    expect(t.widget<Text>(find.byKey(const ValueKey('res_score'))).data, '2.67');
+    await teardown(t);
+  });
+
   for (final (tag, lang, w) in [('hi360', 'hi', 360.0), ('hi320', 'hi', 320.0), ('en360', 'en', 360.0)]) {
     testWidgets('नतीजा-बॉक्स $tag', (t) async {
       _phone(t, w: w);

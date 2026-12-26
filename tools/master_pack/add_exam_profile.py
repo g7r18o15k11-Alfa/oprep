@@ -1,4 +1,4 @@
-"""मास्टर बैंक की APK वाली सूची में नई परीक्षा (NTPC CBT-2, RPF, ALP): पैक दोबारा बनाए बिना registry, exams/<id> और catalog के sha।
+"""मास्टर बैंक की APK वाली सूची में नई परीक्षा (BPSC LDC, NTPC CBT-2, RPF, ALP): पैक दोबारा बनाए बिना registry, exams/<id> और catalog के sha।
 
 चलाना: python3 tools/master_pack/add_exam_profile.py   (दोबारा चलाने पर वही फ़ाइलें)
 अगला पूरा पैक registry.py से बनेगा, तब यह अपने-आप उसमें होगा।
@@ -11,7 +11,8 @@ sys.path.insert(0, HERE)
 from registry import EXAMS  # noqa: E402
 
 A = os.path.join(HERE, '..', '..', 'app', 'assets', 'master')
-NEW = ('ntpc_cbt2', 'rpf', 'alp')
+NEW = ('bpsc_ldc', 'ntpc_cbt2', 'rpf', 'alp')
+AFTER = {'bpsc_ldc': 'bpsc', 'ntpc_cbt2': 'ntpc', 'rpf': 'ntpc_cbt2', 'alp': 'rpf'}
 
 
 def read(p):
@@ -42,8 +43,8 @@ for x in NEW:
     tot = {s: [sum(v[i] for c, v in u.items() if c.startswith(s + '-')) for i in range(4)] for s in e['subjects']}
     sha[f'exams/{x}.json.gz'] = write(f'exams/{x}.json.gz', {'id': x, 'v': reg['v'], 'langs': ['hi', 'en'], 'basis': 'syllabus', 'subjects': e['subjects'], 'sum': tot, 'u': u,
                                                               'lang': {}, 'pyq_total': 0, 'recent_from': 2022, 'papers': 0})
-    at = next(i for i, y in enumerate(reg['exams']) if y['id'] == 'ntpc') + 1
-    reg['exams'].insert(at + NEW.index(x), {'id': x, 'hi': e['hi'], 'en': e['en'], 'group': e['group'], 'langs': ['hi', 'en'], 'subjects': e['subjects'],
+    at = next(i for i, y in enumerate(reg['exams']) if y['id'] == AFTER[x]) + 1
+    reg['exams'].insert(at, {'id': x, 'hi': e['hi'], 'en': e['en'], 'group': e['group'], 'langs': ['hi', 'en'], 'subjects': e['subjects'],
                                             'counts': {'q': sum(v[0] for v in tot.values()), 'own': 0, 'f': sum(v[2] for v in tot.values()), 'sub': len(u), 'pyq_freq': 0, 'papers': 0}, 'note_hi': e['note_hi']})
 sha['registry.json.gz'] = write('registry.json.gz', reg)
 for name in ('catalog.json', 'starter.json'):
@@ -56,4 +57,4 @@ for name in ('catalog.json', 'starter.json'):
         j['files'] += [p for p in sorted(sha) if p not in j['files']]
     with open(f'{A}/{name}', 'w', encoding='utf-8') as f:
         json.dump(j, f, ensure_ascii=False, **({'indent': 1} if raw.startswith('{\n') else {'separators': (',', ':')}))
-print({e['id']: e['counts'] for e in reg['exams'] if e['id'] in (*NEW, 'ntpc', 'agniveer')})
+print({e['id']: e['counts'] for e in reg['exams'] if e['id'] in (*NEW, 'bpsc', 'ntpc', 'agniveer')})

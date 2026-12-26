@@ -1,0 +1,43 @@
+{
+ "drop_years": {
+  "ssc_cpo|mb-stc-com-01": [
+   2020,
+   2022,
+   2023
+  ],
+  "ssc_cpo|mb-stc-com-02": [
+   2020,
+   2022,
+   2023
+  ],
+  "ssc_cpo|mb-stc-com-03": [
+   2020,
+   2022,
+   2023
+  ],
+  "ssc_cpo|mb-stc-com-04": [
+   2020,
+   2022,
+   2023
+  ],
+  "ssc_cgl|mb-stc-com-04": [
+   2024,
+   2025
+  ],
+  "ssc_cgl|mb-eco-sec-03": [
+   2024
+  ],
+  "ssc_cgl|mb-his-nat-05": [
+   2024,
+   2025
+  ],
+  "ssc_cgl|mb-bio-hum-07": [
+   2024,
+   2025
+  ],
+  "ssc_cgl|mb-env-eco-02": [
+   2024,
+   2025
+  ]
+ }
+}

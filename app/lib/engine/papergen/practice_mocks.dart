@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../content/models.dart';
 import '../../core/app_state.dart';
+import '../../core/l10n.dart' show S;
 import '../paper.dart' show noCutSubjects;
 import '../../core/storage.dart' show dayKey;
 import '../../screens/test_runner.dart' show TestSpec;
@@ -27,6 +28,14 @@ class PracticeExhausted implements Exception {
   @override
   String toString() => 'PracticeExhausted($sections)';
 }
+
+/// मॉक के शुरू-पन्ने, PDF और नतीजे पर उस परीक्षा का ख़ास नियम (null = कुछ अलग नहीं)
+String? mockRuleNote(String exam, S s) => switch (exam) {
+  'agniveer' || 'bssc' => s.t('mk_unsure'),
+  'bpsc' || 'bpsc_ldc' => s.t('mk_opt_e'),
+  'ssc_cpo' => s.t('mk_timer15'),
+  _ => noCutSubjects.containsKey(exam) ? s.t('mk_session') : null,
+};
 
 typedef PracticeShape = ({int n, int min, double mark, double neg});
 
@@ -226,7 +235,7 @@ class PracticeMocks {
       perCorrect: p.mark,
       perWrong: p.neg,
       ref: refOf(exam, m.n),
-      markingNote: exam == 'agniveer' || exam == 'bssc' ? '${s.t('pm_note')}\n${s.t('mk_unsure')}' : noCutSubjects.containsKey(exam) ? '${s.t('pm_note')}\n${s.t('mk_session')}' : s.t('pm_note'),
+      markingNote: [s.t('pm_note'), ?mockRuleNote(exam, s)].join('\n'),
     );
   }
 

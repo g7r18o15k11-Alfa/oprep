@@ -3,10 +3,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
+import '../core/app_state.dart' show allExams;
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/info_ui.dart';
 import '../widgets/social_ui.dart' show DropChoice;
+import 'exam_info.dart';
 
 class SyllabusScreen extends StatefulWidget {
   const SyllabusScreen({super.key, this.examId});
@@ -21,6 +23,24 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   String? _id;
   late final Future<InfoData> _data = InfoData.load();
 
+  /// छात्र की परीक्षा का अलग कार्ड यहाँ न हो तो उसी परीक्षा का जानकारी-पन्ना खुले, सिपाही का नहीं (जाँच, 26 दिसंबर 2026)
+  bool _other = false;
+  Set<String>? _known;
+
+  void _learn(InfoData d) => _known = {for (final e in allExams) if (d.hasSyllabus(e)) e};
+
+  @override
+  void initState() {
+    super.initState();
+    if (InfoData.cached case final d?) {
+      _learn(d);
+    } else {
+      _data.then((d) {
+        if (mounted) setState(() => _learn(d));
+      });
+    }
+  }
+
   static const _tones = [C.notes, C.ol, C.mcq, C.ca, C.kit, C.games, C.jobs, C.mock, C.physical];
 
   @override
@@ -28,6 +48,10 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     final lang = st.lang;
+    if (!_other && _id == null && widget.examId == null && Flavor.lockedExam == null && !(_known ?? const {}).contains(st.exam)) {
+      if (_known == null) return const Scaffold(body: Loading());
+      return ExamInfoScreen(exam: st.exam, syllabus: true, onOther: () => setState(() => _other = true));
+    }
     return Scaffold(
       appBar: AppBar(title: Text(s.t('c8_dr_syllabus'))),
       body: FutureBuilder<InfoData>(

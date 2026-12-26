@@ -18,7 +18,7 @@ from add_study_notes import write  # noqa: E402
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from practice_pool import DOUBT, FIGURE, LANG, LINED, NOW, OFFICE, stale  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc']
 # किस परीक्षा का स्तर और ढंग सबसे पास है
 NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 'ntpc', 'sscgd', 'agniveer'],
         'sscgd': ['agniveer', 'sipahi', 'ntpc', 'daroga'], 'agniveer': ['sscgd', 'sipahi', 'ntpc', 'daroga'], 'ntpc': ['sscgd', 'sipahi', 'agniveer', 'daroga'],
@@ -29,6 +29,7 @@ NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 
         'ntpc_cbt2': ['ntpc', 'rpf', 'alp', 'sscgd', 'ssc_chsl', 'ssc_cgl', 'agniveer', 'sipahi', 'daroga', 'bssc'],
         'ssc_cpo': ['ssc_cgl', 'ssc_chsl', 'sscgd', 'ntpc', 'capf', 'daroga', 'bssc', 'sipahi'],
         'bpsc': ['bssc', 'daroga', 'sipahi', 'ssc_cgl', 'capf', 'ssc_chsl', 'ntpc', 'agniveer'],
+        'bpsc_ldc': ['bpsc', 'bssc', 'daroga', 'sipahi', 'ssc_cgl', 'ssc_chsl', 'ntpc', 'agniveer'],
         'ssc_mts': ['ssc_chsl', 'sscgd', 'ntpc', 'ssc_cgl', 'agniveer', 'sipahi', 'daroga', 'bssc'],
         'ssc_cgl': ['ssc_chsl', 'ntpc', 'sscgd', 'daroga', 'bssc', 'agniveer', 'sipahi'],
         'capf': ['ntpc', 'daroga', 'ssc_chsl', 'bssc', 'sscgd', 'agniveer', 'sipahi']}
@@ -83,6 +84,7 @@ def main():
                 by_mt[t2mt[q['t']]][ex].append(q)
     bank = {} if clear else read(f'{BOX}/bank.json.gz')
     lists = {} if clear else read(f'{BOX}/lists.json.gz')
+    thin = {} if clear else read(f'{BOX}/thin.json.gz')  # 26 दिसं: 15 से कम प्रश्न वाले टॉपिक के लिए QA-पास जोड़
     block = set(json.load(open(os.path.join(ROOT, 'content', 'fixes', 'mcq_block.json'), encoding='utf-8')))
     report = []
     for ex in EXAMS:
@@ -95,14 +97,14 @@ def main():
             for c in s['chapters']:
                 for t in c['topics']:
                     mine = have[t['id']]
-                    given = lists.get(ex, {}).get(t['id'], [])
-                    if len(mine) >= LOW and not given:
+                    given, more = lists.get(ex, {}).get(t['id'], []), thin.get(ex, {}).get(t['id'], [])
+                    if len(mine) >= LOW and not given and not more:
                         continue
                     near, got = [words(q) for q in mine], []
 
-                    def add(q, src, cap=CAP):
+                    def add(q, src, cap=CAP, whole=False):
                         w, k = words(q), key(q)
-                        if len(mine) + len(got) >= cap or plain(q.get('q')) in block or plain(q.get('qe')) in block or k in seen or any(len(w & b) >= .75 * min(len(w), len(b)) for b in near):
+                        if len(mine) + len(got) >= cap or plain(q.get('q')) in block or plain(q.get('qe')) in block or k in seen or not whole and any(len(w & b) >= .75 * min(len(w), len(b)) for b in near):
                             return
                         seen.add(k)
                         near.append(w)
@@ -118,6 +120,8 @@ def main():
                     if len(mine) + len(got) < MIN:
                         for q in bank.get(t.get('mt') or f"{ex}:{t['id']}", []):
                             add(q, 'जनरेटर')
+                    for q in more:
+                        add(q, 'पतले टॉपिक', 10 ** 6, True)
                     new += got
                     if not mine:
                         done['ख़ाली थे'] += 1

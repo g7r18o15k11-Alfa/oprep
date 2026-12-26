@@ -34,6 +34,7 @@ const examShelf = <String, ShelfExam>{
   'rrb_groupd': ShelfExam('IN', ready: true),
   'ntpc_cbt2': ShelfExam('IN', ready: true),
   'bpsc': ShelfExam('BR', ready: true),
+  'bpsc_ldc': ShelfExam('BR', ready: true), // LDC, ASO और अंकेक्षक (सामान्य अध्ययन)
   'upsc_cse': ShelfExam('IN'),
   'nda': ShelfExam('IN'),
   'cds': ShelfExam('IN'),

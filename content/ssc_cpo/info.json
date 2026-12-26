@@ -3,8 +3,8 @@
  "name_hi": "SSC CPO (दिल्ली पुलिस और CAPF SI)",
  "name_en": "SSC CPO (SI in Delhi Police and CAPFs)",
  "checked": "2026-12-26",
- "basis": "2026 की सूचना का पेपर-1, दूसरे स्रोतों से। असली प्रश्न: 2003 से 2022।",
- "source": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
+ "basis": "SSC की 10 सितंबर 2026 की आधिकारिक सूचना का पेपर-1। असली प्रश्न: 2003 से 2022।",
+ "source": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
  "sections": {
   "eligibility": {
    "education": {
@@ -15,9 +15,8 @@
    },
    "age": {
     "value": "20 से 25 वर्ष, 1 अगस्त 2026 के अनुसार; CISF के SI (फ़ायर) के लिए 18 से 30 वर्ष। आरक्षित वर्गों को सरकारी नियम से छूट।",
-    "source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-    "secondary": true,
-    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+    "checked": "2026-12-26"
    }
   },
   "pet": {
@@ -39,29 +38,30 @@
       "अंग्रेज़ी": 25
      }
     },
-    "source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-    "secondary": true,
-    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+    "checked": "2026-12-26"
    },
    "negative_marking": {
     "value": "सही उत्तर पर 1 अंक, ग़लत उत्तर पर 0.25 अंक कटता है।",
-    "source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-    "secondary": true,
-    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+    "checked": "2026-12-26"
+   },
+   "timer": {
+    "value": "हर खंड का अपना 15 मिनट का समय है: एक खंड का बचा समय दूसरे में नहीं जुड़ता।",
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+    "checked": "2026-12-26"
    }
   },
   "current_status": {
    "tier1": {
-    "value": "2026 की सूचना 10 सितंबर 2026 को आई; आवेदन 30 सितंबर 2026 तक चले। पेपर-1 की तारीख़ पर स्रोत अलग-अलग लिखते हैं (नवंबर 2026 के आख़िरी सप्ताह)। नतीजा ssc.gov.in पर देखें।",
-    "source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-    "secondary": true,
-    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+    "value": "2026 की सूचना 10 सितंबर 2026 को आई; आवेदन 30 सितंबर 2026 तक चले। पेपर-1 की तारीख़ 23 से 28 नवंबर 2026 तय हुई थी (आयोग की 26 अक्टूबर 2026 की सूचना)। नतीजा ssc.gov.in पर देखें।",
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+    "checked": "2026-12-26"
    },
    "posts": {
     "value": "1,871 पद (अनंतिम): दिल्ली पुलिस 317, CAPF 1,320, CISF फ़ायर 234।",
-    "source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-    "secondary": true,
-    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+    "checked": "2026-12-26"
    }
   },
   "official_website": {
@@ -70,7 +70,6 @@
   }
  },
  "conflicts": [
-  "पद: एक स्रोत 1,871 और एक 2,018 लिखता है।",
   "2026 से पहले पेपर-1 में 200 प्रश्न, 200 अंक और 120 मिनट होते थे; पुरानी किताबों में वही पैटर्न मिलेगा।"
  ],
  "rules": {
@@ -81,11 +80,10 @@
    "negative": 0.25,
    "stage_hi": "पेपर-1 (CBE)",
    "stage_en": "Paper 1 (CBE)",
-   "negative_note_hi": "हर ग़लत उत्तर पर 0.25 अंक कटेगा",
-   "negative_note_en": "0.25 mark deducted per wrong answer",
-   "source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-   "negative_source_url": "https://news.careers360.com/ssc-cpo-notification-2026-out-ssc-gov-in-application-vacancy-syllabus-exam-pattern-delhi-police-capf-si-recruitment",
-   "secondary": true
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.25 अंक कटेगा। असली परीक्षा में हर खंड का अलग 15 मिनट का समय है",
+   "negative_note_en": "0.25 mark deducted per wrong answer. In the real exam each section has its own 15-minute limit",
+   "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf",
+   "negative_source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_capf_2026.pdf"
   },
   "eligibility": []
  }

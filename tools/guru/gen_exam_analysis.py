@@ -98,13 +98,15 @@ def cgl():
     return out
 
 
-X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': ()}
+X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': (), 'bpsc_ldc': ()}
 
 
 def x5(ex):
     """Group-D, NTPC CBT-2, MTS: हर खंड की वही पूरी पालियाँ जो छात्र-PDF में (दोहरे हटे हुए)। [(प्रश्न, खंड, ताज़ा?)]"""
     if ex == 'bpsc':
         return bpsc()
+    if ex == 'bpsc_ldc':
+        return bpsc_ldc()
     ab, parts, new = X5[ex]
     out = cpo_maths() if ex == 'ssc_cpo' else []
     for s in parts:
@@ -125,6 +127,26 @@ def bpsc():
     return out
 
 
+def bpsc_ldc():
+    """BPSC LDC, ASO, अंकेक्षक: 8 असली पेपर, 1,200 प्रश्न; ताज़ा = 2025–26 के 4 (पुस्तिका वाली ही सीमा)। ऐप में चित्र वाले प्रश्न नहीं, पर पुस्तिका की गिनती में हैं: वे केवल टॉपिक से"""
+    out, left = [], collections.Counter()
+    for p in glob.glob(MNT + 'exam_packs/bpsc_ldc_aso_analysis/*/data/*_analysis.json'):
+        for t in json.load(open(p, encoding='utf-8'))['topics']:
+            for paper, n in t['per_paper'].items():
+                left[t['topic'].strip('-'), paper] += n
+    row = lambda code, paper, y, r: ({'s': code.split('-')[0], 'code': code, 'paper': paper, 'year': y, 'hq': r.get('q') or '-', 'ho': r.get('o') or ['-'] * 4}, 'ALL', y >= 2025)
+    for r in json.load(open(MNT + 'exam_packs/missing_topics_26dec/bpsc_ldc_aso/mcq.json', encoding='utf-8')):
+        if r['pyq']:
+            code = r['t'][3:].upper()
+            left[code, r['paper']] -= 1
+            out.append(row(code, r['paper'], int(r['y']), r))
+    assert min(left.values()) >= 0, [k for k, n in left.items() if n < 0]
+    for (code, paper), n in sorted(left.items()):
+        out += [row(code, paper, int(paper.split()[-1]), {})] * n
+    assert len(out) == 1200, len(out)
+    return out
+
+
 def cpo_maths():
     """SSC CPO गणित: पूरी पाली केवल 2 मिलीं, इसलिए बैंक के सभी असली गणित-प्रश्न (आंशिक पालियाँ भी, दोहरी प्रतियाँ हटाकर); ताज़ा = 2019 से"""
     skip, out = json.load(open(f'{ROOT}/content/fixes/bank_marks.json', encoding='utf-8')), []
@@ -140,7 +162,7 @@ def cpo_maths():
 
 
 def x5_rows(ex):
-    return [(sec, None if q['s'] in ('HIN', 'BHR') and ex != 'bpsc' else q['s'], q['code'][:10] if re.fullmatch(r'\w+-\w+-\d\d', q['code'][:10]) and (q['s'] not in ('HIN', 'BHR') or ex == 'bpsc') else None, q['paper'], new, int(q['year'])) for q, sec, new in x5(ex)]
+    return [(sec, None if q['s'] in ('HIN', 'BHR') and ex not in ('bpsc', 'bpsc_ldc') else q['s'], q['code'][:10] if re.fullmatch(r'\w+-\w+-\d\d', q['code'][:10]) and (q['s'] not in ('HIN', 'BHR') or ex in ('bpsc', 'bpsc_ldc')) else None, q['paper'], new, int(q['year'])) for q, sec, new in x5(ex)]
 
 
 def own(ex):
@@ -238,7 +260,8 @@ def main():
            'ntpc_cbt2': {'size': 120, **build(x5_rows('ntpc_cbt2'), {'GK': 50, 'MAT': 35, 'REA': 35}, names)},
            'ssc_mts': {'size': 90, **build(x5_rows('ssc_mts'), {'GK': 25, 'MAT': 20, 'REA': 20, 'ENG': 25}, names)},
            'ssc_cpo': {'size': 100, **build(x5_rows('ssc_cpo'), {'GK': 25, 'MAT': 25, 'ENG': 25}, names)},
-           'bpsc': {'size': 150, **build(x5_rows('bpsc'), {'ALL': 150}, names)}}
+           'bpsc': {'size': 150, **build(x5_rows('bpsc'), {'ALL': 150}, names)},
+           'bpsc_ldc': {'size': 150, **build(x5_rows('bpsc_ldc'), {'ALL': 150}, names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
     assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
@@ -267,6 +290,8 @@ def main():
                               'Figures are on the new 2026 pattern (Paper 1, 100 questions). The 23 General Awareness shifts are from 2003 to 2017; maths questions also come from incomplete shifts. We do not have real reasoning papers, so its 25 questions come from the pattern and none of its topics are in this list.']
     out['bpsc']['note'] = ['60–62वीं से 71वीं तक के 11 असली पेपर, आयोग की अंतिम कुंजी से। ताज़ा = 68वीं से 71वीं के 5 पेपर, इसलिए बढ़ा या घटा को संकेत मानें।',
                            'From 11 real papers, 60-62nd to 71st, with the final answer keys of the Commission. Latest = the 5 papers from 68th to 71st, so treat a rise or fall as a hint.']
+    out['bpsc_ldc']['note'] = ['LDC, ASO और अंकेक्षक के सामान्य ज्ञान के 8 असली पेपर (2021–2026), आयोग की कुंजी से। ताज़ा = 2025–26 के 4 पेपर, इसलिए बढ़ा या घटा को संकेत मानें। हिंदी का अलग प्रश्न-पत्र इस गिनती में नहीं।',
+                               'From 8 real General Knowledge papers of LDC, ASO and Auditor (2021-2026), with the answer keys of the Commission. Latest = the 4 papers of 2025-26, so treat a rise or fall as a hint. The separate Hindi paper is not counted here.']
     p = f'{ROOT}/app/assets/guru/exam_analysis.json'
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

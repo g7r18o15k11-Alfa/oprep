@@ -28,8 +28,12 @@ class AnalysisPdfs {
   /// जिन परीक्षाओं में कई विषयों की एक ही PDF है (गिनती PDF के पहले पन्ने से मिलाई, 26 दिसंबर 2026)
   static const _joint = {
     'capf': {'PHY': 'SCI', 'CHE': 'SCI', 'BIO': 'SCI', 'ENV': 'SCI', 'STC': 'SCI', 'MAT': 'GMA', 'REA': 'GMA', 'ART': 'HIS'},
+    'bpsc': _bpsc,
+    'bpsc_ldc': _bpsc,
     'alp': {'ENV': 'BIO', 'HIS': 'GAS', 'GEO': 'GAS', 'POL': 'GAS', 'ECO': 'GAS', 'SGK': 'GAS', 'ART': 'GAS', 'STC': 'GAS'},
   };
+
+  static const _bpsc = {'PHY': 'SCI', 'CHE': 'SCI', 'BIO': 'SCI', 'STC': 'SCI', 'ENV': 'GEO', 'MAT': 'GMA', 'REA': 'GMA', 'SGK': 'CA', 'ART': 'CA'};
 
   static String _code(Topic t) => t.mt == null ? _subject[t.chapter.subject.id] ?? '' : t.mt!.split('-').first;
 

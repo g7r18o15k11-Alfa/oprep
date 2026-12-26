@@ -144,6 +144,18 @@ CFG['bpsc'] = {
               '71': ('2025-09-13', '71वीं', '71st')},
     'papers': {}, 'label': {}, 'drop': set(), 'ca': 'agniveer', 'kit': 'daroga',
     'basis': 'एक पेपर, 150 प्रश्न; विषयों का अनुपात 68वीं से 71वीं तक के 5 असली पेपरों (2023–2025) से'}
+CFG['bpsc_ldc'] = {
+    # BPSC की तीन लिपिक/लेखा परीक्षाएँ एक साथ (निदेशक, 26 दिसं): 8 असली पेपर, आयोग की कुंजी। अंक LDC 2025 के छपे पर्चे से (150 प्रश्न, 600 अंक, 2 घंटे 15 मिनट, ग़लत पर 1 अंक);
+    # अंकेक्षक के पर्चे पर 150 अंक, 2 घंटे, ग़लत पर 1/3: उन दो पेपरों पर वही
+    'ab': 'BPA', 'src': (), 'name': 'BPSC LDC', 'missing': (B26 + 'bpsc_ldc_aso',), 'ca_keep': True, 'sets': (B26 + 'bpsc_ldc_aso/mcq.json',), 'pre': 'bpa',
+    'recent': 2025, 'updated': '2026-12-26', 'n': 150, 'min': 135, 'mark': 4, 'neg': 1,
+    'sections': [(150, [*GK, 'BHR', 'MAT', 'REA'])],
+    'dates': {'aud21': ('2021-08-29', 'अंकेक्षक प्रारंभिक', 'Auditor Prelims'), 'ldc22': ('2022-02-26', 'LDC प्रारंभिक', 'LDC Prelims'), 'ldc22m': ('2022-11-20', 'LDC मुख्य', 'LDC Mains'),
+              'aso23': ('2023-04-28', 'ASO प्रारंभिक', 'ASO Prelims'), 'ldc25': ('2025-09-20', 'LDC', 'LDC'), 'aso25': ('2025-09-10', 'ASO प्रारंभिक', 'ASO Prelims'),
+              'aso26m': ('2026-02-27', 'ASO मुख्य', 'ASO Mains'), 'aud26': ('2026-07-05', 'अंकेक्षक प्रारंभिक', 'Auditor Prelims')},
+    'own_marks': {'aud21': (1, 1 / 3, 120), 'aud26': (1, 1 / 3, 120)},
+    'papers': {}, 'label': {}, 'drop': set(), 'ca': 'agniveer', 'kit': 'daroga',
+    'basis': 'सामान्य ज्ञान का पेपर, 150 प्रश्न; विषयों का अनुपात 2025–26 के 4 असली पेपरों (LDC, ASO, अंकेक्षक) से'}
 TOP = 40  # हर टॉपिक में कम से कम इतने प्रश्न, जहाँ तक बैंक में हिंदी + English + व्याख्या वाले हों
 DEV = re.compile('[ऀ-ॿ]')
 JUNK = re.compile(r'\d{1,3}\s*\.\s*(?=\S.*(?:\(\s*1\s*\)|\?))')  # विकल्प में घुसा अगला प्रश्न: "स्वामी अग्निवेश134.1860 में…(1)…"
@@ -481,17 +493,21 @@ def given(k, exam, sub_of, codes, stat, real, papers, fresh):
         s = code.split('-')[0]
         q = clean_marks(fields(r['q'], r['o'], r['a'], (r.get('qe'), r.get('oe') or r['o']), r.get('x'), r.get('xe'), s, 2))
         if not r['pyq']:
-            bank.append((code, 'sh-' + r['id'][len(exam) + 1:], q))
+            bank.append((code, 'sh-' + r['id'][len(k.get('pre', exam)) + 1:], q))
             continue
         _, _, p, no = r['id'].split('-')
         day, hi, en = k['dates'][p]
-        q = {'id': r['id'], 's': sub_of[s], **q, 'or': 'pyq', 'y': int(day[:4]), 'pl': f'BPSC {hi} प्रारंभिक, {day[:4]}'}
+        i = f"{exam}-{r['id'].split('-', 1)[1]}"
+        q = {'id': i, 's': sub_of[s], **q, 'or': 'pyq', 'y': int(day[:4]), 'pl': f'BPSC {hi}, {day[:4]}' if k.get('pre') else f'BPSC {hi} प्रारंभिक, {day[:4]}'}
         if code in codes:  # 63-90 का टॉपिक (एक ही प्रश्न) सूची में नहीं: वह केवल असली पेपर में
             q.update(c=r['t'][:-3], t=r['t'])
-        assert r['id'] not in real, r['id']
-        real[r['id']] = q
+        assert i not in real, i
+        real[i] = q
         stat['असली'] += 1
         papers[f'BPSC-{day}-{p}'].append((int(no), q))
+        if k.get('pre'):
+            k['papers'][f'BPSC-{day}-{p}'] = (f'BPSC {hi}, {day[8:]}.{day[5:7]}.{day[:4]}', f'BPSC {en}, {day[8:]}.{day[5:7]}.{day[:4]}', k['n'], k.get('own_marks', {}).get(p, (0, 0, k['min']))[2])
+            continue
         k['papers'][f'BPSC-{day}-{p}'] = (f'BPSC {hi} प्रारंभिक परीक्षा, {day[8:]}.{day[5:7]}.{day[:4]}', f'BPSC {en} Prelims, {day[8:]}.{day[5:7]}.{day[:4]}', k['n'], k['min'])
     for p in papers:
         papers[p] = [q for _, q in sorted(papers[p], key=lambda x: x[0])]
@@ -706,7 +722,8 @@ def main(exam, master):
 
     # ---- वन-लाइनर: परीक्षा की पुस्तिका (hi + en) और छूटे टॉपिक; भराई fill_oneliners.py में
     ol = collections.defaultdict(list)
-    for p in sorted(glob.glob(f"{MNT}subject_books/{k['ab']}_*/{ab}_*_oneliners.json")):
+    # Group-D, CBT-2, MTS (share): इनकी QA-पास वन-लाइनर सूची 'missing' में है; पुस्तिका की कच्ची फ़ाइलें (26 दिसं शाम से) उसी पर दोबारा न जुड़ें
+    for p in sorted(glob.glob(f"{MNT}subject_books/{k['ab']}_*/{ab}_*_oneliners.json")) if not k.get('share') else ():
         for st in json.load(open(p, encoding='utf-8'))['subtopics']:
             for it in st['items']:
                 if it.get('head') == ['पूरा मुहावरा', 'रिक्त में आया शब्द']:  # छपी सूची का रूप; अकेली पंक्ति में अर्थ नहीं बनता
@@ -798,9 +815,10 @@ def main(exam, master):
         assert len(qs) >= .75 * total, (pid, len(qs))
         day = re.search(r'\d{4}-\d\d-\d\d', pid)[0]
         y = int(day[:4])
+        mark, neg, _ = k.get('own_marks', {}).get(pid.rsplit('-', 1)[-1], (k['mark'], k['neg'], 0))
         meta = {'id': f'{exam}-mock-pyq-' + (pid if k.get('own') else pid[5:]).lower(), 'kind': 'pyq_paper', 'hi': hi + ' (PYQ)', 'en': en + ' (PYQ)', 'year': y, 'date': day, 'n': len(qs), 'total_q': total, 'dropped': total - len(qs),
                 'duration_min': math.ceil(mins * len(qs) / total), 'orig_duration_min': mins,
-                'marking': {'correct': k['mark'], 'wrong': k['neg'], 'basis': 'info_json', 'note': f"हर ग़लत उत्तर पर {round(k['neg'], 2)} अंक कटेगा"}, 'complete': False, 'source': f"असली रिस्पॉन्स-शीट ({k['name']})" if k.get('own') else 'BPSC का पर्चा और अंतिम कुंजी' if k.get('sets') else 'ALFA प्रश्न-बैंक v1.3 (BSSC)'}
+                'marking': {'correct': mark, 'wrong': neg, 'basis': 'info_json', 'note': f"हर ग़लत उत्तर पर {round(neg, 2)} अंक कटेगा"}, 'complete': False, 'source': f"असली रिस्पॉन्स-शीट ({k['name']})" if k.get('own') else 'BPSC का पर्चा और अंतिम कुंजी' if k.get('sets') else 'ALFA प्रश्न-बैंक v1.3 (BSSC)'}
         index.append(meta)
         write(f"{base}/mocks/{meta['id']}.json.gz", {**meta, 'questions': qs})
     index.sort(key=lambda m: (-m['year'], m['id']))

@@ -13,7 +13,7 @@ var EXAM_PACKS = {
   bssc: ['BSSC LDC', 'BSSC LDC', 'BSSC'],
   ssc_chsl: ['SSC CHSL', 'SSC CHSL', 'SSC CHSL/MTS'], ssc_cgl: ['SSC CGL', 'SSC CGL', 'SSC CGL'], capf: ['CAPF', 'CAPF', 'अन्य'], rpf: ['RPF', 'RPF', 'अन्य'], alp: ['RRB ALP', 'RRB ALP', 'अन्य'],
   rrb_groupd: ['RRB Group-D', 'RRB Group D', 'अन्य'], ntpc_cbt2: ['RRB NTPC CBT-2', 'RRB NTPC CBT-2', 'RRB NTPC'], ssc_mts: ['SSC MTS', 'SSC MTS', 'SSC CHSL/MTS'],
-  ssc_cpo: ['SSC CPO', 'SSC CPO', 'अन्य'], bpsc: ['BPSC', 'BPSC', 'अन्य']
+  ssc_cpo: ['SSC CPO', 'SSC CPO', 'अन्य'], bpsc: ['BPSC', 'BPSC', 'अन्य'], bpsc_ldc: ['BPSC LDC', 'BPSC LDC', 'अन्य']
 };
 // A new exam needs no change here: every id the app sends in OPREP.exams is offered. Its name comes from OPREP.examNames ({id: [hi, en]}) when the app sends it,
 // else from the table above, else the id itself in capitals ("ssc_je" -> "SSC JE").

@@ -75,7 +75,7 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       final st = await seeded(t, lang: lang);
-      for (final (exam, id) in const [('sipahi', 'history-1-1'), ('sscgd', 'mb-bio-gen-02'), ('agniveer', 'mb-his-anc-01'), ('bssc', 'mb-his-anc-01'), ('ssc_chsl', 'mb-his-anc-01'), ('ssc_cgl', 'mb-his-anc-04'), ('capf', 'mb-his-anc-01'), ('rpf', 'mb-his-anc-01'), ('alp', 'mb-phy-mec-01'), ('ssc_cpo', 'mb-rea-nvr-01'), ('bpsc', 'mb-his-anc-01'), ('ssc_mts', 'mb-his-anc-06')]) {
+      for (final (exam, id) in const [('sipahi', 'history-1-1'), ('sscgd', 'mb-bio-gen-02'), ('agniveer', 'mb-his-anc-01'), ('bssc', 'mb-his-anc-01'), ('ssc_chsl', 'mb-his-anc-01'), ('ssc_cgl', 'mb-his-anc-04'), ('capf', 'mb-his-anc-01'), ('rpf', 'mb-his-anc-01'), ('alp', 'mb-phy-mec-01'), ('ssc_cpo', 'mb-rea-nvr-01'), ('bpsc', 'mb-his-anc-01'), ('bpsc_ldc', 'mb-his-anc-04'), ('ssc_mts', 'mb-his-anc-06')]) {
         final m = (await t.runAsync(() => st.repo.manifest(exam)))!;
         final pick = _pick(m, id);
         await t.pumpWidget(app(st, Scaffold(body: SingleChildScrollView(child: StudyActions(exam: exam, pick: pick)))));
