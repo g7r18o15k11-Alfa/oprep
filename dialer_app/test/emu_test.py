@@ -309,7 +309,9 @@ def main():
         x = [(t, d, b) for t, d, b in nodes(ui()) if re.search('(?i)hang up|end call|^end$', t + ' ' + d)]
         if not x: sh('cmd statusbar expand-notifications'); time.sleep(2); shot('29b_shade'); x = [(t, d, b) for t, d, b in nodes(ui()) if re.search('(?i)hang up|end call|^end$', t + ' ' + d)]
         say('  काटने का बटन', x[:2])
-        if x: q = x[0][2]; sh(f'input tap {(q[0] + q[2]) // 2} {(q[1] + q[3]) // 2}')
+        q = x[0][2] if x else (100, 760, 160, 830) if SDK < 34 else (230, 920, 290, 990)      # घड़ी चलने से uiautomator अटके तो चित्र से देखी हुई जगह (Hang up)
+        sh(f'input tap {(q[0] + q[2]) // 2} {(q[1] + q[3]) // 2}')
+        check('गिरने पर अपनी बासी सूचना नहीं', not re.search(rf'pkg={PKG} \S+ id=1 ', sh("dumpsys notification --noredact | grep 'NotificationRecord('")))
     check('गिरने के बाद कॉल काटी जा सकी', wait(lambda: state() == 0), state()); sh('cmd statusbar collapse'); emu('gsm', 'cancel', A); time.sleep(2); tap('हटाएँ'); sh(f'run-as {PKG} rm -f files/safe files/crash1')
 
     # 11) कॉल वाला हिस्सा दो बार गिरे: मूल डायलर संभाले

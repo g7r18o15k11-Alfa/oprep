@@ -123,12 +123,14 @@ export async function reload(...k) {
 }
 
 // ================= फ़ोटो (असली छवि यहाँ, छोटी प्रति कॉल वाले हिस्से के लिए) =================
+const PM = {};     // key → { up, mt: Drive पर कब बदली, fid: Drive की फ़ाइल }, ताकि हर मिलान पर पूरी तस्वीरें न पढ़नी पड़ें
+const meta = v => ({ up: v.up || 0, mt: v.mt || '', fid: v.fid || '' });
 const IDB = {
   open() { return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open('alfa_dialer', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => ok(r.result); r.onerror = () => { this.db = null; no(r.error); }; })); },
   async tx(m, f) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction('ph', m), q = f(t.objectStore('ph')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); },
-  get(k) { return this.tx('readonly', s => s.get(k)); }, put(k, v) { return this.tx('readwrite', s => s.put(v, k)); }, keys() { return this.tx('readonly', s => s.getAllKeys()); }, del(k) { return this.tx('readwrite', s => s.delete(k)); },
+  get(k) { return this.tx('readonly', s => s.get(k)); }, put(k, v) { PM[k] = meta(v); return this.tx('readwrite', s => s.put(v, k)); }, keys() { return this.tx('readonly', s => s.getAllKeys()); }, del(k) { delete PM[k]; return this.tx('readwrite', s => s.delete(k)); },
 };
-export async function photoPut(k, src, up) { await IDB.put(k, { src, up, at: Date.now() }); A.photoPut(k, src.split(',')[1]); G.ph[k] = Date.now(); if (up) soon(2500); build(); G.redraw(); }
+export async function photoPut(k, src, up, more) { await IDB.put(k, Object.assign({ src, up, at: Date.now() }, more)); A.photoPut(k, src.split(',')[1]); G.ph[k] = Date.now(); if (up) soon(2500); build(); G.redraw(); }
 export const photoUrl = x => x && G.ph[x.key] ? 'https://appassets.androidplatform.net/photo/' + x.key + '.jpg?v=' + G.ph[x.key] : '';
 export async function thumb(p) { if (!p.ph || !p.cid || p.cid in G.thumbs) return; G.thumbs[p.cid] = ''; const r = await nb('thumb', String(p.cid)); if (r.ok && r.v) { G.thumbs[p.cid] = r.v; G.redraw(); } }
 
@@ -175,11 +177,18 @@ export async function sync(need) {
   if (!err || err.code !== 'OFFLINE') { for (const f of [pullPhotos, fees, leadsPull, diary, backup]) try { await f(); } catch (e) { console.warn(f.name, e.code || '', e.message); } build(); G.redraw(); }
   if (err) throw err; return r;
 }
+/** नई और बदली हुई फ़ोटो। बदलने पर Drive की फ़ाइल वही रहती है, इसलिए उसका समय मिलाते हैं; अपनी चढ़ने को बाकी फ़ोटो नहीं छूते */
 async function pullPhotos() {
-  for (const x of Y.list.slice()) {
-    if (!x.photo || G.ph[x.key]) continue;
-    const r = await fetch(Y.photoUrl(x.photo), { headers: { Authorization: 'Bearer ' + await gTok(false) } }); if (!r.ok) continue;
-    const b = await r.blob(), src = await new Promise(k => { const f = new FileReader(); f.onload = () => k(f.result); f.readAsDataURL(b); }); await photoPut(x.key, src, 0);
+  const l = Y.list.filter(x => x.photo); if (!l.length) return;
+  let mt = {}; try { mt = await Y.photoTimes(); } catch (e) { console.warn('photoTimes', e.code || '', e.message); }
+  for (const x of l) {
+    const id = x.photo, m = mt[id] || '';
+    if (G.ph[x.key] && !PM[x.key]) { const o = await IDB.get(x.key); if (o && !PM[x.key]) PM[x.key] = meta(o); }
+    const p = PM[x.key]; if (p && (p.up || (m ? p.mt === m : !p.fid || p.fid === id))) continue;
+    const r = await fetch(Y.photoUrl(id), { cache: 'no-store', headers: { Authorization: 'Bearer ' + await gTok(false) } }); if (!r.ok) continue;
+    const b = await r.blob(), src = await new Promise(k => { const f = new FileReader(); f.onload = () => k(f.result); f.readAsDataURL(b); });
+    if (PM[x.key] !== p || !Y.list.some(y => y.key === x.key)) continue;      // उतरते-उतरते यहीं नई खींची गई, या छात्र की key बदली
+    await photoPut(x.key, src, 0, { mt: m, fid: id });
   }
 }
 async function tabs(id) { return ((await Y.http(API + encodeURIComponent(id) + '?fields=sheets.properties')).sheets || []).map(s => s.properties.title); }

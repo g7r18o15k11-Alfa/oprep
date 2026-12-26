@@ -11,7 +11,7 @@ exports.env = async (o = {}) => {
   p.on('pageerror', e => errs.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) errs.push(m.text().slice(0, 400)); });
   const cs = exports.COLS || (exports.COLS = await (async () => { const q = await b.newPage(); await q.setContent('<p>'); await q.addScriptTag({ path: DIST + '/sync.js' }); const c = await q.evaluate(() => window.ALFASync.COLS); await q.close(); return c; })());
   const F = o.F || require(FAKE)(cs.slice());
-  if (!F.up) { F.up = 1; const base = F.http; F.tabsOff = []; F.media = {};
+  if (!F.up) { F.up = 1; const base = F.http; F.tabsOff = []; F.media = {}; F.mt = {};
     F.G['App_Actions'] = [['Key', 'Number', 'Naam', 'Pariksha', 'Zila', 'Source', 'PehliTareekh', 'UpdatedAt', 'AppStatus', 'LastCalled'],
       ['L1', '9000000301', 'Karan Lal', 'Bihar Police SI', 'Kishanganj', 'Instagram', '24/12/2026 10:00', '', 'Naya', ''], ['L2', '9000000302', 'Shabnam', 'बिहार होमगार्ड', 'Araria', 'Website', '20/12/2026 11:00', '', 'Call kiya', '20/12/2026 12:00'], ['L3', '9000000303', 'Purana', 'SSC GD', '', 'Poster', '01/11/2026', '', 'Joined', '']];
     F.http = async (url, opt = {}) => {
@@ -22,7 +22,9 @@ exports.env = async (o = {}) => {
       m = /drive\/v3\/files\/([^/]+)$/.exec(P); if (m && u.searchParams.get('alt') === 'media') return F.D[m[1]] ? { status: 200, json: JSON.parse(F.D[m[1]].b) } : { status: 404, json: {} };
       if (/drive\/v3\/files$/.test(P) && /contains/.test(u.searchParams.get('q') || '')) return { status: 200, json: { files: Object.keys(F.D).filter(k => !F.D[k].dir && /बैकअप \d/.test(F.D[k].name)).map(k => ({ id: k, name: F.D[k].name })).sort((a, b) => b.name.localeCompare(a.name)) } };
       if (/upload\/drive/.test(P) && /alfa_bk/.test(opt.headers['Content-Type'] || opt.headers['content-type'] || '')) { const q = /files\/([^/]+)$/.exec(P), x = opt.body.split('--alfa_bk'), g = s => s.slice(s.indexOf('\r\n\r\n') + 4).trim(), k = q ? q[1] : 'b' + Object.keys(F.D).length; F.D[k] = { name: q ? F.D[k].name : JSON.parse(g(x[1])).name, b: g(x[2]) }; return { status: 200, json: { id: k } }; }
-      return base(url, opt);
+      const pq = /^'([^']+)' in parents/.exec(u.searchParams.get('q') || ''); if (/drive\/v3\/files$/.test(P) && pq) return { status: 200, json: { files: Object.keys(F.D).filter(k => (F.D[k].parents || []).includes(pq[1])).map(k => ({ id: k, modifiedTime: F.mt[k] || '1' })) } };
+      const res = await base(url, opt); if (/upload\/drive/.test(P) && res.json && res.json.id) { const k = res.json.id; F.mt[k] = String(+(F.mt[k] || 0) + 1); res.json.modifiedTime = F.mt[k]; }
+      return res;
     }; }
   await p.route('**/*', async r => {
     const q = r.request(), u = new URL(q.url());

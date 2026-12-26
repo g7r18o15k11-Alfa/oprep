@@ -15,8 +15,11 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         if (getProcessName().endsWith(":call")) {
+            final NotificationManager nm = getSystemService(NotificationManager.class);
+            nm.cancel(CallService.NID);            // पिछली बार बीच कॉल में गिरा हो तो "कॉल चालू है" वाली बासी सूचना हटे; कॉल हो तो CallService फिर लगाता है
             final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
             Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+                try { nm.cancel(CallService.NID); } catch (Throwable ignored) {}
                 try { noteCrash(this, android.util.Log.getStackTraceString(e)); } catch (Throwable ignored) {}
                 if (old != null) old.uncaughtException(t, e);
             });

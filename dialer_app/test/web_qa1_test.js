@@ -27,6 +27,14 @@ const ok = (c, n, x) => { if (c) good++; else { bad++; console.log('FAIL', n, x 
     await S(() => ALFA.set({ st: [], tab: 'a', seg: 't' })); await p.locator('.scroll .line').nth(i).locator('button.row').click(); await v.tap('WhatsApp', { exact: true }); await S(() => 0); const w = await S(() => __log.filter(x => x[0] === 'wa').pop()); ok(w && w[1].replace(/\D/g, '') === dg, 'WhatsApp पूरे नंबर पर ' + n, w);
   }
   await S(() => { ALFA.set({ st: [], setup: 1 }); window.alfaIntent({ act: 'dial', num: '9876500001' }); }); await p.waitForTimeout(80); ok(await S(() => !ALFA.S.setup && ALFA.S.tab === 'k'), 'बाहर से नंबर आए तो अनुमति वाला पन्ना हटे');
+  // बदली हुई फ़ोटो (Drive की फ़ाइल वही, समय नया)
+  { const F = v.F, K = 'k000000002', J = s => 'data:image/jpeg;base64,' + Buffer.from(s).toString('base64'), get = () => S(k => window.__ph[k] && atob(window.__ph[k]), K);
+    let dl = 0; await p.route('**/drive/v3/files/*?alt=media*', r => { const id = decodeURIComponent(new URL(r.request().url()).pathname.split('/').pop()); if (!F.D[id] || !F.D[id].ph) return r.fallback(); dl++; r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'image/jpeg', body: F.D[id].ph }); });
+    const sy = () => S(() => ALFA.D.sync(true).then(() => '', e => String(e.message || e)));
+    await S(([k, s]) => ALFA.D.photoPut(k, s, 1), [K, J('apni')]); let e = await sy(); const id = await S(k => ALFA.D.Y.list.find(x => x.key === k).photo, K);
+    ok(id && F.D[id] && !e, 'अपनी फ़ोटो Drive पर चढ़ी', e); F.D[id].ph = 'apni'; dl = 0; await sy(); ok(dl === 0 && await get() === 'apni', 'अपनी चढ़ाई हुई फ़ोटो दोबारा नहीं उतरी', dl);
+    F.D[id].ph = 'nayi'; F.mt[id] = '77'; await sy(); ok(await get() === 'nayi' && dl === 1, 'दूसरे ऐप की बदली फ़ोटो उतरी', dl + await get()); await sy(); ok(dl === 1, 'वही फ़ोटो बार-बार नहीं उतरती', dl);
+    F.D[id].ph = 'unki'; F.mt[id] = '78'; F.online = false; await S(([k, s]) => ALFA.D.photoPut(k, s, 1), [K, J('meri2')]); await sy(); F.online = true; await sy(); ok(await get() === 'meri2', 'चढ़ने को बाकी अपनी फ़ोटो नहीं मिटी', await get()); }
   ok(!v.errs.filter(x => !/ERR_FAILED/.test(x)).length, 'console', v.errs); await v.ctx.close();
   // 320 चौड़ाई, बड़े अक्षर
   for (const lang of ['hi', 'en']) for (const [w, h, z] of [[320, 568, 2], [320, 640, 1], [360, 640, 2]]) {
