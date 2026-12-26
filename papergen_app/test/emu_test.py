@@ -48,6 +48,13 @@ def ev(js):
 
 P('bridge', ev("Object.keys(window.Android||{}).join(',') + ' | ' + Android.info()"))
 shot('00_start')
+# 0) v2.5: थीम और भाषा का पुल, फिर ऐप बंद करके खोलने पर वही रूप
+ev("Android.setLook('#1F1148','#151622','#0A0B11',true,'en'),1"); time.sleep(2); shot('00b_look_dark')
+P('look-prefs', adb('shell', 'run-as', PKG, 'cat', f'/data/data/{PKG}/shared_prefs/look.xml'))
+ev("Android.setLook('red','x',null,true,'en'),1"); time.sleep(1)
+P('after-bad-look', adb('shell', 'pidof', PKG) == pid)
+ev("Android.setLook('#004D40','#FFFFFF','#DDEAE8',false,'hi'),1"); time.sleep(2); shot('00c_look_light')
+ev("Android.setLook('#1F1148','#151622','#0A0B11',true,'en'),1"); time.sleep(2)
 # 1) makePdf
 t0 = time.time()
 r = ev("sample().then(h => nb('makePdf', h, 'ALFA - सिपाही - मध्यम - 100 प्रश्न - TEST')).then(r => JSON.stringify(r))")
@@ -80,4 +87,9 @@ adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(3)
 r2 = ev("nb('makePdf', '<html><body><h1>एक पन्ना</h1></body></html>', 'one-page').then(r => JSON.stringify(r))")
 P('MAKEPDF-SMALL', r2)
 P('RESULT', 'makePdf', res.get('ok'), res.get('kb'), 'small', r2)
+# 6) बंद करके दोबारा: applyLook onCreate में
+ws.close(); adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(8); shot('05_relaunch_dark')
+P('RELAUNCH pid', adb('shell', 'pidof', PKG) or 'नहीं चला')
 subprocess.run(f'adb logcat -d > {OUT}/logcat.txt', shell=True)
+P('FATAL', open(f'{OUT}/logcat.txt', encoding='utf-8', errors='replace').read().count('FATAL EXCEPTION'))
