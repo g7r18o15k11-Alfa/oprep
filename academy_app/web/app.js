@@ -25,7 +25,7 @@ const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s ?
 /* ---------- थीम (डायलर वाली) ---------- */
 const TH = [['ऑरोरा', 'Aurora', '#5b2bd9', '#b9a2ff', '#00d0b4'], ['नियॉन', 'Neon', '#0063b0', '#4fd8ff', '#ff5fa8'], ['सूर्य', 'Sun', '#a83600', '#ffa366', '#ffcb1f'], ['पन्ना', 'Emerald', '#00604f', '#3fe3ba', '#c4ee4b'], ['गुलाब', 'Rose', '#a81059', '#ff8fc0', '#a594ff'], ['ALFA', 'ALFA', '#7a1f5c', '#f2a5d8', '#eeb31b']];
 function theme() {
-  const [, , l, k, h] = TH[S.th], mx = (a, p, b) => `color-mix(in srgb,${a} ${p}%,${b})`, z = [.92, 1, 1.12][S.sz];
+  const [, , l, k, h] = TH[S.th], rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mx = (a, p, b) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((n, i) => Math.round((n * p + y[i] * (100 - p)) / 100)).join()})`; }, z = [.92, 1, 1.12][S.sz];
   const v = S.dark ? { ac: k, aci: '#0b0d14', sf: mx(k, 6, '#0b0d14'), sf2: mx(k, 15, '#10131c'), ln: mx(k, 20, '#171b26'), ink: '#f3f4fa', mut: mx(k, 22, '#b9bdcb'), ch: mx(k, 10, '#05060a'), nt: '#3d3208', nti: '#ffe99b', ok: '#0d3a25', oki: '#6ce8a4', bad: '#46151a', badi: '#ff9d97', page: '#05060a', sd: '#ffc857', cs: 'dark' }
     : { ac: l, aci: '#ffffff', sf: '#ffffff', sf2: mx(l, 8, '#ffffff'), ln: mx(l, 16, '#ffffff'), ink: '#12131c', mut: '#555866', ch: mx(l, 82, '#05060a'), nt: '#fff1c2', nti: '#3f2e00', ok: '#def5e7', oki: '#0a6332', bad: '#fde6e4', badi: '#a01b14', page: mx(l, 20, '#ffffff'), sd: '#8a5a00', cs: 'light' };
   for (const [a, b] of Object.entries({ ...v, hi: h, z })) document.documentElement.style.setProperty('--' + a, b);

@@ -111,4 +111,4 @@ def main():
 
 
 try: main()
-except Exception as e: import traceback; say('FAIL रुका', traceback.format_exc()); say(crashed()[:2]); shot('99_stop')
+except Exception as e: import traceback; say('FAIL रुका', traceback.format_exc()); say(crashed()[:2]); say(sh(f"logcat -d -t 4000 | grep -iE '{PKG}|lowmemory|am_kill|am_crash|chromium' | grep -v gralloc | tail -60")); shot('99_stop')

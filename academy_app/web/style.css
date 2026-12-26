@@ -99,5 +99,5 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 .lgn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}.lgn img{width:132px;padding:14px;background:#fff;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}.lgn h1{font-size:36px}
 
 /* पुराना WebView (Chrome 84 से पहले): flex में gap नहीं चलता, इसलिए वही दूरी margin से */
-.ng header>*+*,.ng .find>*+*,.ng .chip>*+*,.ng .tick>*+*,.ng .btn>*+*,.ng .row>*+*,.ng .sh>*+*,.ng .syb>*+*,.ng .h>*+*,.ng .kv>*+*,.ng .ch>*+*,.ng .ph>*+*,.ng .hit2>*+*,.ng .th b>*+*,.ng .lg span>*+*,.ng [style*="display:flex"]>*+*{margin-left:9px}
+.ng header>*+*,.ng .find>*+*,.ng .chip>*+*,.ng .tick>*+*,.ng .btn>*+*,.ng .row>*+*,.ng .sh>*+*,.ng .syb>*+*,.ng .h>*+*,.ng .kv>*+*,.ng .ch>*+*,.ng .ph>*+*,.ng .hit2>*+*,.ng .th b>*+*,.ng .lg span>*+*,.ng [style*="display:flex"]:not([style*="column"])>*+*{margin-left:9px}
 .ng .fl>*,.ng .tags>*,.ng .lg>*{margin:0 7px 5px 0}.ng .lgn>*+*{margin-top:14px}.ng .th>*+*,.ng .hit>*+*,.ng .pl button>*+*{margin-top:6px}
