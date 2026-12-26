@@ -1,3 +1,4 @@
+import 'dart:convert';
 // v0.3.1 UI/UX redesign: तर्क के unit tests + 360×800 (और 320) goldens, हिंदी और English।
 // चलाएँ: flutter test --update-goldens test/ui_v031_test.dart
 import 'dart:io';
@@ -123,9 +124,15 @@ void main() {
       final p = resolvePick(m, sub: 'history', chapter: 'history-1', topic: t.id, kind: 'ol');
       expect(enabledTabs(p), {0, 1, 2});
       expect(p.tab, 1);
-      // सिपाही के हर टॉपिक में अब नोट है; बिना नोट वाला टॉपिक दरोगा से
-      final noNotes = daroga.subjects.expand((s) => s.topics).firstWhere((x) => !x.hasNotes && x.q > 0);
-      final p2 = resolvePick(daroga, sub: noNotes.chapter.subject.id, chapter: noNotes.chapter.id, topic: noNotes.id, kind: 'notes');
+      // 26 दिसं से हर परीक्षा के हर टॉपिक में नोट है; इसलिए दरोगा के पहले टॉपिक से नोट हटाकर जाँच
+      final j = jsonDecode(utf8.decode(gzip.decode(File('assets/content/daroga/manifest.json.gz').readAsBytesSync()))) as Map<String, dynamic>;
+      ((((j['subjects'] as List).first as Map)['chapters'] as List).first as Map)['topics'][0]
+        ..['notes'] = false
+        ..remove('nk');
+      final bare = Manifest.fromJson(j);
+      final noNotes = bare.subjects.first.topics.first;
+      expect(noNotes.hasNotes, isFalse);
+      final p2 = resolvePick(bare, sub: noNotes.chapter.subject.id, chapter: noNotes.chapter.id, topic: noNotes.id, kind: 'notes');
       expect(enabledTabs(p2).contains(0), isFalse);
       // v0.3.2 (H): बिना नोट्स वाले टॉपिक का नोट्स-टैब खुलता है तभी जब पास के टॉपिक के नोट्स हों
       // ("इस टॉपिक के नोट्स अभी नहीं" + उसका लिंक) — नहीं तो बंद

@@ -666,6 +666,8 @@ def main(exam, master):
                         T['pyq5'] += q['y'] >= k['recent']
                 C['topics'].append(T)
             S['chapters'].append(C)
+        for f in glob.glob(f'{base}/q/{sid}/*.json.gz'):  # पिछली बार हिस्से ज़्यादा थे तो फ़ालतू फ़ाइल न बचे
+            os.remove(f)
         for n in range(0, len(flat), 600):
             write(f'{base}/q/{sid}/{n // 600}.json.gz', flat[n:n + 600])
         S['parts'] = math.ceil(len(flat) / 600)

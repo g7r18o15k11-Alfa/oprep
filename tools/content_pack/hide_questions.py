@@ -44,7 +44,7 @@ def hide(ids, only_paper=frozenset()):
     """ids = हर जगह से; only_paper = अभ्यास और बने मॉक से, असली पेपर (pyq_paper) में रहे"""
     kind = {f'{e}/mocks/{m["id"]}.json.gz': m['kind'] for e in os.listdir(PACK) if os.path.exists(f'{PACK}/{e}/mocks/index.json.gz')
             for m in read(f'{PACK}/{e}/mocks/index.json.gz')}
-    store, seen = {'rows': {}, 'mocks': {}}, set()
+    store, seen, todo = {'rows': {}, 'mocks': {}}, set(), []
     for p in sorted(glob.glob(f'{PACK}/*/q/*/*.json.gz') + glob.glob(f'{PACK}/*/mocks/*.json.gz')):
         if p.endswith('index.json.gz'):
             continue
@@ -62,9 +62,11 @@ def hide(ids, only_paper=frozenset()):
             store['mocks'][f] = {k: d[k] for k in META}
             d.update(n=len(qs), dropped=d['total_q'] - len(qs), complete=False,
                      duration_min=math.ceil(d['orig_duration_min'] * len(qs) / d['total_q']))
-        write(p, d)
-    if (ids | only_paper) - seen:
+        todo.append((p, d))
+    if (ids | only_paper) - seen:  # लिखने से पहले, ताकि ग़लत सूची पर पैक आधा न बदले
         sys.exit(f'सूची के ये प्रश्न पैक में नहीं मिले: {sorted((ids | only_paper) - seen)}')
+    for p, d in todo:
+        write(p, d)
     return store
 
 
