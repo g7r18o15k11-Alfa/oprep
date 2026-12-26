@@ -32,7 +32,7 @@ import 'storage.dart';
 import 'study_time.dart';
 
 /// चालू परीक्षाएँ, बिहार की पहले (निदेशक, 26 दिसंबर 2026)। नई परीक्षा: exam_shelf.dart में ready के साथ यहाँ भी।
-const allExams = ['sipahi', 'daroga', 'bssc', 'ntpc', 'ssc_chsl', 'sscgd', 'agniveer', 'capf'];
+const allExams = ['sipahi', 'daroga', 'bssc', 'ntpc', 'ssc_cgl', 'ssc_chsl', 'sscgd', 'agniveer', 'capf'];
 
 /// इस ऐप-रूप की परीक्षाएँ: मुख्य ऐप में सब, सिपाही-ऐप (flavor constable) में सिर्फ़ 'sipahi' (core/flavor.dart)।
 /// परीक्षा चुनने/दिखाने वाली हर सूची यही पढ़े।

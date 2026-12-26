@@ -1,0 +1,23 @@
+{
+ "स्रोत": "वही (core9); केवल हमारे अभ्यास-प्रश्न, असली पेपर का प्रश्न नहीं छूता",
+ "pyq": false,
+ "lines": [
+  {
+   "old": "सरकार औद्योगिक गतिविधि की निगरानी के लिए आठ प्रमुख (कोर) उद्योगों के प्रदर्शन पर नज़र रखती है। औद्योगिक उत्पादन सूचकांक (IIP) में प्रमुख उद्योगों का अनुमानित भार कितना है?",
+   "new": "पुरानी शृंखला (आधार 2011-12) में आठ प्रमुख (कोर) उद्योग थे। उस शृंखला के औद्योगिक उत्पादन सूचकांक (IIP) में इनका अनुमानित भार कितना था?"
+  },
+  {
+   "old": "The government tracks the performance of eight core industries to monitor industrial activity. What is the approximate weight of the core industries in the Index of Industrial Production (IIP)?",
+   "new": "The old series (base 2011-12) had eight core industries. What was their approximate weight in the Index of Industrial Production (IIP) of that series?"
+  },
+  {
+   "old": "निम्नलिखित में से कौन-सा भारत के आठ प्रमुख उद्योगों में से एक नहीं है?",
+   "new": "निम्नलिखित में से कौन-सा भारत के प्रमुख (कोर) उद्योगों में से एक नहीं है?"
+  },
+  {
+   "old": "Which of the following is NOT one of the eight core industries of India?",
+   "new": "Which of the following is NOT one of the core industries of India?"
+  }
+ ],
+ "questions": []
+}

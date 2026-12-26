@@ -6910,5 +6910,121 @@
 "STC-COM-04"
 ]
 ]
+},
+"ssc_cgl": {
+"mb-bio-hum-07": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_General-Science_Study-Notes_2026-12-24.json",
+"BIO-HUM-07"
+]
+],
+"mb-eco-sec-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-env-eco-02": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-ECO-02"
+]
+],
+"mb-env-pol-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"mb-geo-inr-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-03"
+]
+],
+"mb-his-anc-09": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-09"
+]
+],
+"mb-his-anc-16": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-16"
+]
+],
+"mb-his-med-06": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-MED-06"
+]
+],
+"mb-his-nat-05": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-05"
+]
+],
+"mb-mat-dat-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Mathematical-Abilities_Study-Notes_2026-12-24.json",
+"MAT-DAT-03"
+]
+],
+"mb-phy-ele-01": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_General-Science_Study-Notes_2026-12-24.json",
+"PHY-ELE-01"
+]
+],
+"mb-pol-jud-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-03"
+]
+],
+"mb-pol-uni-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-07": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"mb-rea-nvr-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-03"
+]
+],
+"mb-rea-ver-07": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"mb-rea-ver-13": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-rea-ver-14": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-14"
+]
+],
+"mb-stc-com-04": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Computer-Knowledge_Study-Notes_2026-12-24.json",
+"STC-COM-04"
+]
+]
 }
 }

@@ -18,11 +18,12 @@ from add_study_notes import write  # noqa: E402
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from practice_pool import DOUBT, FIGURE, LANG, LINED, NOW, OFFICE, stale  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'capf']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf']
 # किस परीक्षा का स्तर और ढंग सबसे पास है
 NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 'ntpc', 'sscgd', 'agniveer'],
         'sscgd': ['agniveer', 'sipahi', 'ntpc', 'daroga'], 'agniveer': ['sscgd', 'sipahi', 'ntpc', 'daroga'], 'ntpc': ['sscgd', 'sipahi', 'agniveer', 'daroga'],
         'bssc': ['ntpc', 'sipahi', 'daroga', 'sscgd', 'agniveer'], 'ssc_chsl': ['ntpc', 'sscgd', 'daroga', 'bssc', 'agniveer', 'sipahi'],
+        'ssc_cgl': ['ssc_chsl', 'ntpc', 'sscgd', 'daroga', 'bssc', 'agniveer', 'sipahi'],
         'capf': ['ntpc', 'daroga', 'ssc_chsl', 'bssc', 'sscgd', 'agniveer', 'sipahi']}
 LOW, CAP, MIN = 10, 20, 5
 DEV = re.compile('[ऀ-ॿ]')

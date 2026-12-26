@@ -75,6 +75,16 @@ CFG = {
         'papers': {}, 'label': {}, 'drop': {'MQ-079007', 'MQ-072065', 'MQ-078022', 'MQ-069182', 'MQ-007620', 'MQ-022704', 'MQ-095347', 'MQ-020597'}, 'ca': 'agniveer', 'kit': 'daroga',
         'basis': 'पेपर-1 के 125 प्रश्न; विषयों का अनुपात 2017–2020 और 2022–2025 के 8 असली पेपरों (1,000 प्रश्न) से'},
 }
+X5 = 'subject_books/X5_COMMON/'
+CFG['ssc_cgl'] = {
+    # पूरा असली पेपर नहीं: दोहराव, कटे पाठ और बिना चित्र वाले हटाकर किसी पाली के 59 से ज़्यादा प्रश्न साफ़ नहीं बचते
+    # विश्लेषण और विषय-अनुपात: टियर-1 की पूरी पालियाँ (X5_COMMON, वही गिनती जो छात्र-PDF में); नोट: टियर-1 वाले, न हों तो टियर-2 वाले
+    # drop: वही प्रश्न बैंक में दो अलग उत्तरों के साथ (आँख में प्रकाश: आईरिस/पुतली; समुद्र की हल्की ढलान: मग्नतट/कगार); कुंजी तय होने तक बाहर
+    'ab': 'CG2', 'src': (), 'count': tuple(f'{X5}cgl1_{s}_pyq.json' for s in ('gk', 'mat', 'rea', 'eng')), 'oc': 'ssc_cgl', 'name': 'SSC CGL', 'missing': ('missing_topics_25dec/cgl1', 'missing_topics_26dec/cgl1'), 'newer': True,
+    'recent': 2022, 'updated': '2026-12-26', 'n': 100, 'min': 60, 'mark': 2, 'neg': .5,
+    'sections': [(25, ['ENG']), (25, ['REA']), (25, ['MAT']), (25, ['HIS', 'GEO', 'POL', 'ECO', 'PHY', 'CHE', 'BIO', 'ENV', 'STC', 'SGK', 'ART', 'CA'])],
+    'papers': {}, 'label': {}, 'drop': {'MQ-008403', 'MQ-008404', 'MQ-008446', 'MQ-046511', 'MQ-046535', 'MQ-130446', 'MQ-044408', 'MQ-001553'}, 'ca': 'agniveer', 'kit': 'sscgd',
+    'basis': 'खंड: अंग्रेज़ी 25, तर्क 25, गणित 25, सामान्य जागरूकता 25; सामान्य जागरूकता के भीतर 2015–2023 की 75 असली पालियों का अनुपात'}
 TOP = 40  # हर टॉपिक में कम से कम इतने प्रश्न, जहाँ तक बैंक में हिंदी + English + व्याख्या वाले हों
 DEV = re.compile('[ऀ-ॿ]')
 JUNK = re.compile(r'\d{1,3}\s*\.\s*(?=\S.*(?:\(\s*1\s*\)|\?))')  # विकल्प में घुसा अगला प्रश्न: "स्वामी अग्निवेश134.1860 में…(1)…"
@@ -178,6 +188,10 @@ def fixed(s):  # CAPF के स्कैन की पक्की छपाई
     return s
 
 
+STALE = re.compile(r'हाल ही|नवीनतम (?:पुस्तक|ऑपरेटिंग)|वर्तमान सरकार|इस समय भारत')  # पुराने पेपर की "ताज़ा" बात अब ग़लत हो सकती है
+DEGREE = re.compile(r'(?:कोण|∠ ?[A-Z]{1,3} ?=|\b(?:sin|cos|tan|cot|sec|cosec) ?)[^।?\d]{0,25}(?:[2-9]\d|1[2358]|18)0(?![\d.,°º])(?! ?(?:मी|सेमी|km|cm|m\b))|\)[23](?![\d.])')  # मिटा अंश-चिह्न (60° → 600) या घात
+
+
 def halves(x):
     """UPSC के द्विभाषी विकल्प "Rubber / रबर" या "Rubber रबर" → (हिंदी, English); साफ़ न बँटे तो None"""
     x = re.sub(r'\s+', ' ', x).strip(' /')
@@ -216,7 +230,7 @@ def real_more(k, exam, M, book, sub_of, codes, stat):
     """असली प्रश्न जो पूरे पेपर के रूप में नहीं: मास्टर बैंक में इस परीक्षा के नाम वाले, और पुस्तिका के द्विभाषी (हिंदी अनुवाद वाले)।"""
     def flat(q, s):
         t = ' | '.join([q.get('q') or q['qe'], *(q.get('o') or q['oe'])])
-        return s in ('MAT', 'REA', 'PHY', 'CHE') and FLAT.search(t) or s == 'MAT' and CAPS.search(t) or FIG.search(t)
+        return s in ('MAT', 'REA', 'PHY', 'CHE') and FLAT.search(t) or s == 'MAT' and DEGREE.search(t) or s not in ('MAT', 'REA', 'ENG') and STALE.search(t) or s == 'MAT' and CAPS.search(t) or FIG.search(t)
 
     def english(qe, oe, a, xe, d):
         return {'qe': re.sub(r' +([.,?])(?= |$)', r'\1', clean(qe)).strip(), 'oe': [clean(x).strip() for x in oe], 'a': a, 'df': d, **({'xe': xe} if xe and not DEV.search(xe) else {})}
@@ -224,7 +238,7 @@ def real_more(k, exam, M, book, sub_of, codes, stat):
     def ask(m):
         """पेपर में निर्देश ऊपर अलग से छपा था, बैंक में केवल शब्द/वाक्य है: निर्देश उप-टॉपिक से (हर प्रश्न के तथ्य से मिलाया हुआ)।"""
         q, u, o = m['qe'].strip(), m['u'][4:], [x.strip() for x in m['oe']]
-        if ENG_ASK.search(q):
+        if ENG_ASK.search(q) and (u != 'VOC-02-01' or re.search('one[- ]word|substitut|select|choose|identify|express', q, re.I)):
             return q
         blank, last = '__' in q or '…' in q, o[-1].lower().rstrip('.')
         if any(x.lower().startswith('no error') for x in o):
@@ -299,7 +313,8 @@ def real_more(k, exam, M, book, sub_of, codes, stat):
             continue
         when = '-'.join(reversed(o[3].split('.'))) if o[3] and re.fullmatch(r'\d\d\.\d\d\.\d{4}', o[3]) else str(o[2])
         stat['असली (बैंक)'] += 1
-        yield f'{exam}-q-{i[3:]}', {'id': f'{exam}-q-{i[3:]}', 's': sub_of[s.split('-')[0]], **q, 'or': 'pyq', 'y': o[2], 'pl': f"{k['name']} {when}" + (f', पाली {o[4]}' if o[4] else ''), 'c': 'mb-' + code[:7].lower(), 't': 'mb-' + code.lower()}
+        tier = '' if k['ab'] != 'CG2' else ' Tier-2' if re.search(r'Tier-II|मुख्य', o[1]) else ' Tier-1' if re.search(r'Tier-I|प्रारंभिक', o[1]) else ''
+        yield f'{exam}-q-{i[3:]}', {'id': f'{exam}-q-{i[3:]}', 's': sub_of[s.split('-')[0]], **q, 'or': 'pyq', 'y': o[2], 'pl': f"{k['name']}{tier} {when}" + (f', पाली {o[4]}' if o[4] else ''), 'c': 'mb-' + code[:7].lower(), 't': 'mb-' + code.lower()}
     for i, m in sorted(book.items()):
         code, h, e = m['sid'][:10], m.get('hi') or {}, m.get('en') or {}
         w = re.match(r'[A-Z]+-(\d{4}-\d\d-\d\d)-S(\d)-(\d+)$', m['mq'].split(':')[-1]) or re.match(r'CAP-(\d{4})()-\d+$', m['mq'].split(':')[-1])
@@ -318,12 +333,14 @@ def real_more(k, exam, M, book, sub_of, codes, stat):
             continue
         stat['असली (पुस्तिका)'] += 1
         j = f"{exam}-q-{m['mq'].split(':')[-1].lower()}"
-        yield j, {'id': j, 's': sub_of[s], **q, 'or': 'pyq', 'y': int(w[1][:4]), 'pl': f"{k['name']} {w[1]}" + (f', पाली {w[2]}' if w[2] else ''), 'c': 'mb-' + code[:7].lower(), 't': 'mb-' + code.lower()}
+        yield j, {'id': j, 's': sub_of[s], **q, 'or': 'pyq', 'y': int(w[1][:4]), 'pl': f"{k['name']}{' Tier-2' if k['ab'] == 'CG2' else ''} {w[1]}" + (f', पाली {w[2]}' if w[2] else ''), 'c': 'mb-' + code[:7].lower(), 't': 'mb-' + code.lower()}
 
 
 def main(exam, master):
     k, base = CFG[exam], os.path.join(PACK, exam)
     # एक ही पाली का वही प्रश्न बैंक में दो बार (पेपर दो किताबों से आया; QA, 26 दिसं 2026): जोड़े का पहला ही
+    if k.get('oc'):
+        k['drop'] = k['drop'].union(*json.load(open(f'{ROOT}/content/fixes/cut_text.json', encoding='utf-8')).values())  # पंक्ति के अंत में कटा हिंदी पाठ (find_cut_text.py)
     k['drop'] = k['drop'] | {b for _, b in json.load(open(f'{ROOT}/content/fixes/duplicate_pyq.json', encoding='utf-8')).get(exam, [])}
     names_en = json.load(open(f'{ROOT}/app/assets/master/names_en.json', encoding='utf-8'))
     tree = read(f'{ROOT}/app/assets/master/tree.json.gz')
@@ -353,6 +370,7 @@ def main(exam, master):
         ex2, tid = k['ca_more']
         md = read(f'{PACK}/{ex2}/notes/{tid}.json.gz')['md']
         ready[tid] = {'md': re.sub(r' \(202\d(?:, 202\d)*\)', '', re.sub(r'^> \*\*[^\n]*वर्ष वाली[^\n]*\n\n|^> वर्ष वाली[^\n]*\n\n', '', md, flags=re.M))}
+    note_map = {t: v for t, v in note_map.items() if t[3:6].upper() != 'LAW' and not (k.get('newer') and t in ready)}  # दोनों हों तो नया (टियर-1 वाला)
     assert not set(note_map) & set(ready), set(note_map) & set(ready)
     codes = {i[3:].upper() for i in (*note_map, *ready)}
 
@@ -488,8 +506,9 @@ def main(exam, master):
     def tally(acc, q):
         acc.setdefault(q.get('qt', 'simple'), [0, 0, 0])[q['df'] - 1] += 1
 
-    real_w = json.load(open(MNT + (k.get('count') or k['src'][0]), encoding='utf-8'))
-    real_w = collections.Counter(r['s'] for r in (real_w if isinstance(real_w, list) else real_w['questions']) if 'like' not in k or r['level'] == k['like'] and r['stage'] == 'prelim')
+    count = k.get('count') or k['src'][0]
+    real_w = [r for p in ([count] if isinstance(count, str) else count) for d in [json.load(open(MNT + p, encoding='utf-8'))] for r in (d if isinstance(d, list) else d['questions'])]
+    real_w = collections.Counter(r['s'] for r in real_w if 'like' not in k or r['level'] == k['like'] and r['stage'] == 'prelim')
     bp = collections.Counter()
     for n, ss in k['sections']:  # खंड के भीतर बड़े शेष से पूर्णांक
         tot = sum(real_w[s] for s in ss)

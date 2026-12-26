@@ -15,7 +15,7 @@ import collections, glob, gzip, io, json, os, re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_exam_analysis import CFG, MNT, ROOT, load, trend  # noqa: E402
+from gen_exam_analysis import CFG, MNT, ROOT, cgl, load, second, trend  # noqa: E402
 from forms import form  # noqa: E402  (exam_packs/exam_analysis/tools)
 from load import TAX  # noqa: E402
 
@@ -50,8 +50,12 @@ def rows_master(ex):
         d = json.load(open(MNT + 'exam_packs/' + ('remaining/AGV2/agv_pyq_questions.json' if ex == 'agniveer' else 'subject_books/CAP_COMMON/cap_pyq_questions.json'), encoding='utf-8'))
         return [('ALL', q['code'][:10], (q.get('sid') or '') if len(q.get('sid') or '') > 10 else '', q['paper'], q['year'] == (2026 if ex == 'agniveer' else 2025), q['year'], FORM.get(q['f'], q['f'] if q['f'] in FORMS else None))
                 for q in (d if isinstance(d, list) else d['questions'])]
-    k, out = CFG[AB[ex]], []
+    if ex == 'ssc_cgl':
+        return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], q['year'] == 2023, q['year'], form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for q, sec in cgl()]
+    k, out, skip = CFG[AB[ex]], [], second() if ex == 'bssc' else ()
     for q in load(AB[ex]):  # gen_exam_analysis.passed() वाली ही छँटाई
+        if q.get('qbank_id') in skip:
+            continue
         g, un = k['group'](q), q['un'] or 'UNK' in q['code']
         sec = q['s'] if q['s'] in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
         old, new = k.get('secbase', {}).get(sec, (k['old'], k['new']))
@@ -109,7 +113,7 @@ def topics(man):
 
 def books(ex):
     out = {}
-    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', **AB}.get(ex, '-') + '_*/data/notes.json')):
+    for p in sorted(glob.glob(MNT + 'exam_packs/subject_books/' + {'agniveer': 'AGV', 'capf': 'CAP', 'ssc_cgl': 'CGL1', **AB}.get(ex, '-') + '_*/data/notes.json')):
         for k, v in json.load(open(p, encoding='utf-8')).items():
             if re.match(r'\w+-\w+-\d+$', k) and isinstance(v, str):
                 out[k] = student(v)
@@ -148,7 +152,7 @@ def build(ex):
         if r[1]:
             by[r[1]].append(r)
             pp[r[1]][r[3]] += 1
-    for sec in {r[0] for r in rows}:
+    for sec in sorted({r[0] for r in rows}):
         w = []
         for new in (False, True):
             ys = [r[5] for r in rows if r[0] == sec and r[4] == new]
@@ -207,5 +211,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'capf']:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf']:
         build(x)

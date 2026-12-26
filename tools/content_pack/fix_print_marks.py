@@ -9,18 +9,39 @@ import glob, gzip, io, json, os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 MAP = json.load(open(f'{ROOT}/content/fixes/print_marks.json', encoding='utf-8'))['hyphen']
 CODE = re.compile(r'\s*\b(?:SMH|SGAH|SEH)\s?[–-]\s?\d+(?:\s+RORS)?(?:\s*(?:गए प्रश्न )?उपलब्ध है)?')
+TAG = re.compile(r'\s*\b(?:SSC|RRB) [A-Za-z -]{2,20}\(?Tier[ -]*I{1,3}\)?[ ,–-]*\d[\d ./-]*\s*$')  # प्रश्न के अंत में छपा परीक्षा का नाम
+PHRASE = json.load(open(f'{ROOT}/content/fixes/phrases.json', encoding='utf-8'))  # कटे शब्द, हाथ से पढ़कर (26 दिसं 2026)
 HEAD = re.compile(r'^[\d.]*\d{4}[^)]{0,45}\)+ ?\d+\. ')
+WORD = re.compile('(?<![ऀ-ॿ])(' + '|'.join(sorted(map(re.escape, PHRASE['word']), key=lambda w: (-len(w), w))) + ')(?![ऀ-ॿ])')
 CUT = re.compile(r"(?<![A-Za-z])([A-Za-z]+- [a-z]+)")
 
 
 def one(s):
     if not isinstance(s, str):
         return s
-    s = HEAD.sub('', CODE.sub('', s))
+    s = TAG.sub('', HEAD.sub('', CODE.sub('', s)))
+    for a, b in PHRASE['phrase'].items():
+        s = s.replace(a, b)
+    s = PHRASE['whole'].get(s, s)
     return CUT.sub(lambda m: MAP.get(m[1], m[1]), s)
 
 
+def deep(v, hindi):
+    if isinstance(v, str):
+        return one(v if hindi else WORD.sub(lambda m: PHRASE['word'][m[1]], v))
+    return [deep(x, hindi) for x in v] if isinstance(v, list) else {k: deep(x, hindi) for k, x in v.items()} if isinstance(v, dict) else v
+
+
 def fix(q):
+    for k in ('ml', 'mle'):  # सुमेलन की दो सूचियाँ: वही पाठ, इसलिए वही सुधार
+        if q.get(k):
+            q[k] = deep(q[k], q.get('s') == 'hindi')
+    if q.get('s') != 'hindi':  # हिंदी की शुद्ध-अशुद्ध वर्तनी में ग़लत रूप विकल्प होता है
+        for k in ('q', 'x'):
+            if q.get(k):
+                q[k] = WORD.sub(lambda m: PHRASE['word'][m[1]], q[k])
+        if q.get('o'):
+            q['o'] = [WORD.sub(lambda m: PHRASE['word'][m[1]], x) for x in q['o']]
     for k in ('q', 'qe', 'x', 'xe'):
         if q.get(k):
             q[k] = one(q[k])

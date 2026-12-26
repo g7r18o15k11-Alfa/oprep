@@ -1,0 +1,43 @@
+{
+ "स्रोत": "DPIIT के आर्थिक सलाहकार कार्यालय का प्रेस नोट, 20 जुलाई 2026: eaindustry.nic.in/eight_core_infra/Press_Release_ICI_20260720.pdf; QA दौर 1, 26 दिसं 2026",
+ "pyq": true,
+ "lines": [
+  {
+   "old": "आठ कोर उद्योगों का औद्योगिक उत्पादन सूचकांक (IIP) में भार लगभग 40% है।",
+   "new": "कोर उद्योग अब नौ हैं (लौह अयस्क नया); IIP में भार 32.88% है (आधार 2022-23, जुलाई 2026 से)। पुरानी शृंखला (2011-12) में आठ उद्योग और भार 40.27% था।"
+  },
+  {
+   "old": "The weight of the eight core industries in the Index of Industrial Production (IIP) is approximately 40%.",
+   "new": "There are now nine core industries (iron ore is new); their weight in the IIP is 32.88% (base 2022-23, from July 2026). In the old series (2011-12) there were eight, with a weight of 40.27%."
+  },
+  {
+   "old": "कोयला और कच्चा तेल दोनों भारत के आठ प्रमुख (कोर) उद्योगों में शामिल हैं।",
+   "new": "कोयला और कच्चा तेल दोनों भारत के कोर उद्योगों में शामिल हैं (पहले आठ उद्योग थे, जुलाई 2026 से नौ)।"
+  },
+  {
+   "old": "Both coal and crude oil are included in India's eight core industries.",
+   "new": "Both coal and crude oil are among India's core industries (eight earlier, nine from July 2026)."
+  },
+  {
+   "old": "- **आठ कोर उद्योगों** का IIP में भार लगभग **40%** है; **कोयला** और **कच्चा तेल** इन आठ में शामिल हैं।",
+   "new": "- **कोर उद्योग** अब **नौ** हैं (**लौह अयस्क** नया जुड़ा) और IIP में भार **32.88%** है (आधार 2022-23, जुलाई 2026 से); पुरानी शृंखला में **आठ** थे और भार **40.27%** था। **कोयला** और **कच्चा तेल** दोनों शृंखलाओं में हैं।"
+  },
+  {
+   "old": "- The weight of the **eight core industries** in the IIP is about **40%**; **coal** and **crude oil** are among these eight.",
+   "new": "- There are now **nine core industries** (**iron ore** is new) with a weight of **32.88%** in the IIP (base 2022-23, from July 2026); the old series had **eight**, with a weight of **40.27%**. **Coal** and **crude oil** are in both series."
+  },
+  {
+   "old": "केवल आठ कोर उद्योगों का। कोर उद्योगों का IIP में भार ~40% है",
+   "new": "केवल नौ कोर उद्योगों का (पहले आठ)। कोर उद्योगों का IIP में भार 32.88% है (पहले 40.27%)"
+  },
+  {
+   "old": "दूरसंचार आठ मुख्य उद्योगों के सूचकांक में शामिल नहीं है।",
+   "new": "दूरसंचार कोर उद्योगों के सूचकांक में नहीं है (परीक्षा के समय इसमें आठ उद्योग थे, जुलाई 2026 से लौह अयस्क सहित नौ)।"
+  },
+  {
+   "old": "Telecommunication is not included in the Index of Eight Core Industries.",
+   "new": "Telecommunication is not in the Index of Core Industries (it had eight industries at the time of the exam; nine from July 2026, with iron ore)."
+  }
+ ],
+ "questions": []
+}
