@@ -48,7 +48,10 @@ void main() {
       for (final f in Directory('assets/content/$exam/notes').listSync().whereType<File>()) {
         final d = _gz(f) as Map;
         final en = d['md_en'] as String?;
-        if (en == null) continue;
+        if (en == null) {
+          bad.add('English नहीं ${f.path}'); // 0.6.0 से हर नोट दोनों भाषाओं में
+          continue;
+        }
         n++;
         String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
         if (shape(en) != shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', ''))) bad.add('ढाँचा ${f.path}');

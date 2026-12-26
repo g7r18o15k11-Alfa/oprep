@@ -187,6 +187,7 @@ def main():
     notes, ol, mcq = (read(f'{SRC}/{n}.json.gz') for n in ('notes', 'oneliners', 'mcq'))
     math, why, new, ol_new = (read(f'{SRC}/{n}.json.gz') for n in ('mcq_math', 'explanations', 'notes_new', 'oneliners_new'))
     c, left, pool = collections.Counter(), [], None
+    rate = rules()[0]
     hand = {tight(k): v for k, v in json.load(open(f'{SRC}/lines_more.json', encoding='utf-8')).items()}
     for ex, by in [*sorted(notes.items()), *sorted(new.items())]:
         for t, s in sorted(by.items()):
@@ -197,6 +198,7 @@ def main():
             n = read(p)
             if n.get('md_en') and by is not new.get(ex):
                 continue
+            s = {**s, 'md': rate(s['md']), 'md_en': rate(s['md_en'])}  # rates_*.json बाद में बदली हो तो भी पंक्तियाँ मिलें
             en, bad = note_en(n['md'], s, lambda x: None)
             if bad:
                 pool = pool or line_pool()
