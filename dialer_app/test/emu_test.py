@@ -215,7 +215,7 @@ def main():
     tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active')
     check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
     # लॉक पर शेड्यूल
-    rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); sh('input keyevent SLEEP'); time.sleep(11); shot('17_locked_rem'); t = texts()
+    rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); sh('input keyevent SLEEP'); time.sleep(11); shot('17_locked_rem'); t = ' | '.join(a or b for a, b, _ in nodes(ui()))  # बाहर से: ऐप अपनी ढकी खिड़की भी गिनता है
     check('लॉक पर शेड्यूल: नाम छिपा', 'जाँच कुमार' not in t and 'शेड्यूल' in t, t[:300])
     sh('input keyevent WAKEUP'); sh('wm dismiss-keyguard'); time.sleep(1); sh('input text 1234'); sh('input keyevent ENTER'); time.sleep(2)
     sh('locksettings clear --old 1234'); time.sleep(1); shot('18_unlocked')
