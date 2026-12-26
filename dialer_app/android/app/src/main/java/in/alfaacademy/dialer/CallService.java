@@ -1,0 +1,173 @@
+package in.alfaacademy.dialer;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Person;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.telecom.Call;
+import android.telecom.CallAudioState;
+import android.telecom.DisconnectCause;
+import android.telecom.InCallService;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * फ़ोन की कॉलें यहीं आती हैं। नियम: सबसे पहले सूचना (उठाएँ/काटें), फिर पर्दा; नाम-नोट पीछे से आते हैं,
+ * ताकि भंडार अटके तब भी कॉल उठाई और काटी जा सके।
+ */
+@SuppressWarnings("deprecation")
+public class CallService extends InCallService {
+    static final int NID = 1;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private static final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Set<Call> quiet = new HashSet<>(), wasRing = new HashSet<>(), answered = new HashSet<>(), mine = new HashSet<>();
+
+    @Override
+    public IBinder onBind(Intent i) {
+        if (App.safe(this)) return null;           // दो बार गिर चुका: फ़ोन का मूल डायलर संभाले
+        Calls.svc = this;
+        return super.onBind(i);
+    }
+
+    @Override
+    public boolean onUnbind(Intent i) {
+        Calls.svc = null;
+        Calls.list.clear();
+        Calls.who.clear();
+        cancel();
+        Calls.changed();
+        return super.onUnbind(i);
+    }
+
+    private final Call.Callback cb = new Call.Callback() {
+        @Override public void onStateChanged(Call c, int s) {
+            if (s == Call.STATE_ACTIVE) { answered.add(c); pop(c); }
+            if (s == Call.STATE_DIALING) pop(c);
+            if (s == Call.STATE_DISCONNECTED) remember(c);
+            refresh();
+        }
+        @Override public void onDetailsChanged(Call c, Call.Details d) {
+            Who w = Calls.who.get(c);
+            if (w != null && (!Db.key(Calls.num(c)).equals(w.key) || !Calls.net(c).equals(w.net))) look(c);
+            refresh();
+        }
+        @Override public void onParentChanged(Call c, Call p) { refresh(); }
+        @Override public void onChildrenChanged(Call c, java.util.List<Call> l) { refresh(); }
+        @Override public void onPostDialWait(Call c, String rest) { c.postDialContinue(true); }
+    };
+
+    @Override
+    public void onCallAdded(Call c) {
+        Calls.svc = this;
+        Calls.list.add(c);
+        c.registerCallback(cb);
+        boolean ring = Calls.st(c) == Call.STATE_RINGING;
+        if (ring) wasRing.add(c); else mine.add(c);
+        try { Ui.load(this); } catch (Exception ignored) {}
+        if (ring) try { if (ScreenService.hush(this, Calls.num(c))) quiet.add(c); } catch (Exception ignored) {}
+        refresh();
+        if (!quiet.contains(c)) show();
+        if (Calls.st(c) == Call.STATE_DIALING || Calls.st(c) == Call.STATE_ACTIVE) pop(c);
+        look(c);
+    }
+
+    @Override
+    public void onCallRemoved(Call c) {
+        c.unregisterCallback(cb);
+        remember(c);
+        Calls.list.remove(c);
+        Calls.who.remove(c);
+        if (quiet.remove(c) && !answered.contains(c)) { DisconnectCause d = c.getDetails().getDisconnectCause(); if (d != null && d.getCode() == DisconnectCause.MISSED) Tel.autoSms(getApplicationContext(), Calls.num(c)); }
+        wasRing.remove(c); answered.remove(c); mine.remove(c);
+        refresh();
+    }
+
+    private void remember(Call c) {
+        if (c.getParent() != null || !(answered.contains(c) || mine.contains(c))) return;
+        Calls.last = Calls.who(c);
+        Calls.lastStart = Calls.started(c);
+        if (Calls.st(c) == Call.STATE_DISCONNECTED && Calls.lastMs == 0) {
+            Calls.lastMs = Calls.lastStart > 0 ? System.currentTimeMillis() - Calls.lastStart : -1;
+            DisconnectCause d = c.getDetails().getDisconnectCause();
+            Calls.lastWhy = d == null || Calls.lastStart > 0 ? "" : d.getCode() == DisconnectCause.BUSY ? L.t("लाइन व्यस्त है", "Line busy") : d.getCode() == DisconnectCause.ERROR && d.getLabel() != null ? d.getLabel().toString() : "";
+        }
+    }
+
+    private void look(Call c) {
+        final String n = Calls.num(c), net = Calls.net(c);
+        final Context a = getApplicationContext();
+        io.execute(() -> {
+            Who w;
+            try { w = Who.find(a, n, net); } catch (Throwable e) { return; }
+            final Who x = w;
+            h.post(() -> { if (Calls.list.contains(c)) { Calls.who.put(c, x); if (Calls.last != null && Calls.last.key.equals(x.key)) Calls.last = x; refresh(); } });
+        });
+    }
+
+    private void pop(Call c) {
+        if (c.getParent() != null) return;
+        Calls.last = Calls.who(c);
+        Calls.lastMs = 0;
+        Calls.lastWhy = "";
+        PopService.call(getApplicationContext());
+    }
+
+    private void show() {
+        try { startActivity(new Intent(this, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)); } catch (Exception ignored) {}
+    }
+
+    @Override public void onBringToForeground(boolean pad) { show(); }
+    @Override public void onCallAudioStateChanged(CallAudioState s) { Calls.audio = s; Calls.changed(); }
+
+    void route(int r) { try { setAudioRoute(r); } catch (Exception ignored) {} }
+    void mute(boolean m) { try { setMuted(m); } catch (Exception ignored) {} }
+
+    private void refresh() {
+        try { note(); } catch (Exception e) { android.util.Log.e("alfa", "note", e); }
+        Calls.changed();
+    }
+
+    private void cancel() { try { getSystemService(NotificationManager.class).cancel(NID); } catch (Exception ignored) {} }
+
+    private String shown = "";
+
+    private void note() {
+        Call r = Calls.ringing(), m = Calls.main(), c = r != null ? r : m;
+        if (c == null) { shown = ""; cancel(); return; }
+        Who w = Calls.who(c);
+        boolean q = quiet.contains(c);
+        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + Calls.started(c);
+        if (sig.equals(shown)) return;
+        shown = sig;
+        PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent no = act("end", 2), yes = PendingIntent.getActivity(this, 3, new Intent(this, CallActivity.class).setAction("answer").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = new Notification.Builder(this, r != null && !q ? App.CH_RING : App.CH_CALL).setSmallIcon(R.drawable.ic_call).setOngoing(true).setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
+        String t = w.title();
+        if (r != null) {
+            b.setContentTitle(t).setContentText(q ? L.t("क्लास मोड: घंटी बंद है", "Class mode: silent") : L.t("कॉल आ रही है", "Incoming call"));
+            if (!q) b.setFullScreenIntent(open, true);
+            if (Build.VERSION.SDK_INT >= 31 && !q) b.setStyle(Notification.CallStyle.forIncomingCall(new Person.Builder().setName(t).setImportant(true).build(), no, yes));
+            else {
+                b.addAction(new Notification.Action.Builder(null, L.t("काटें", "Decline"), no).build());
+                b.addAction(new Notification.Action.Builder(null, L.t("उठाएँ", "Answer"), yes).build());
+            }
+        } else {
+            long s = Calls.started(c);
+            b.setContentTitle(t).setContentText(s > 0 ? L.t("कॉल चालू है", "On call") : L.t("कॉल लग रही है", "Calling"));
+            if (s > 0) b.setWhen(s).setUsesChronometer(true).setShowWhen(true);
+            b.addAction(new Notification.Action.Builder(null, L.t("कॉल काटें", "End call"), no).build());
+        }
+        getSystemService(NotificationManager.class).notify(NID, b.build());
+    }
+
+    private PendingIntent act(String a, int rc) { return PendingIntent.getBroadcast(this, rc, new Intent(this, ActReceiver.class).setAction(a), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT); }
+}

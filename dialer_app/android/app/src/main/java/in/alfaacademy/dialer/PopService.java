@@ -1,0 +1,276 @@
+package in.alfaacademy.dialer;
+
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.PixelFormat;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.provider.Settings;
+import android.telecom.Call;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * दूसरे ऐप के ऊपर टिका बॉक्स: (1) कॉल का पॉपअप, पूरी कॉल में और उसके बाद "हटाएँ" तक; (2) शेड्यूल की हुई कॉल का बॉक्स।
+ * सारी स्थिति static है; यह service केवल प्रक्रिया को ज़िंदा और खिड़की को ऊपर रखती है।
+ */
+public class PopService extends Service implements Calls.Watch {
+    static boolean dismissed = true, mini;
+    static long noteStamp;
+    static String remNum = "", remName = "";
+    static long remAt;
+    static boolean remMini;
+    private static PopService me;
+    private WindowManager wm;
+    private View callV, remV;
+    private String callSig = "", remSig = "";
+    private TextView clock;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private final Runnable tick = new Runnable() { @Override public void run() { time(clock); h.postDelayed(this, 500); } };
+
+    static boolean overlay(Context c) { return Settings.canDrawOverlays(c); }
+    static String mode() { return dismissed + "" + mini; }
+
+    /** कॉल शुरू: पॉपअप ऊपर */
+    static void call(Context c) { dismissed = false; mini = false; if (overlay(c)) go(c); }
+    static void poke(Context c) { if (me != null) me.render(); }
+    static void rem(Context c, String num, String name, long at) { remNum = num; remName = name; remAt = at; remMini = false; if (overlay(c)) go(c); }
+
+    private static void go(Context c) {
+        if (me != null) { me.render(); return; }
+        try { c.startForegroundService(new Intent(c, PopService.class)); } catch (Exception e) { android.util.Log.e("alfa", "pop", e); }
+    }
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        me = this;
+        wm = getSystemService(WindowManager.class);
+        Calls.watch.add(this);
+        h.post(tick);
+    }
+
+    @Override
+    public int onStartCommand(Intent i, int f, int id) {
+        Notification n = new Notification.Builder(this, App.CH_CALL).setSmallIcon(R.drawable.ic_call).setContentTitle(L.t("कॉल का बॉक्स खुला है", "Call box is open"))
+                .setContentIntent(PendingIntent.getActivity(this, 4, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE)).build();
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(2, n);
+        } catch (Exception e) { android.util.Log.e("alfa", "fgs", e); }
+        render();
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        me = null;
+        Calls.watch.remove(this);
+        h.removeCallbacks(tick);
+        drop(callV);
+        drop(remV);
+        super.onDestroy();
+    }
+
+    private void drop(View v) { if (v != null) try { wm.removeViewImmediate(v); } catch (Exception ignored) {} }
+
+    @Override public void onCalls() { render(); }
+
+    private void render() {
+        try { draw(); } catch (Exception e) { android.util.Log.e("alfa", "draw", e); }
+        if (dismissed && remNum.isEmpty()) stopSelf();
+    }
+
+    private void draw() {
+        if (!overlay(this)) return;
+        Ui.load(this);
+        // कॉल का पॉपअप: घंटी के समय छिपे, ताकि उठाएँ/काटें कभी न ढके
+        boolean show = !dismissed && Calls.last != null && Calls.ringing() == null;
+        String s = show ? mini + "|" + live() + "|" + Calls.last.title() + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
+        if (!s.equals(callSig)) {
+            callSig = s;
+            drop(callV);
+            callV = null;
+            clock = null;
+            if (show) { callV = box(this, true, () -> { callSig = ""; render(); }); clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false)); time(clock); }
+        }
+        boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible);
+        String r = rs ? remNum + remMini + remAt + noteStamp : "";
+        if (!r.equals(remSig)) {
+            remSig = r;
+            drop(remV);
+            remV = null;
+            if (rs) { remV = remMini ? remPill() : remBox(this, () -> { remSig = ""; render(); }); wm.addView(remV, lp(remMini ? Gravity.TOP : Gravity.CENTER, remMini ? -2 : -1, !remMini)); }
+        }
+    }
+
+    private WindowManager.LayoutParams lp(int g, int hh, boolean dim) {
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, hh, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
+        p.gravity = g;
+        p.setTitle(dim ? "ALFA-rem" : "ALFA-call");
+        return p;
+    }
+
+    static boolean live() { return Calls.main() != null; }
+
+    private static void time(TextView t) {
+        if (t == null) return;
+        Call m = Calls.main();
+        if (m != null) { long s = Calls.started(m); t.setText(s > 0 ? L.clock(System.currentTimeMillis() - s) : L.t("लग रही है", "Calling")); }
+        else t.setText(Calls.lastMs > 0 ? L.t("बात हुई ", "Talked ") + L.clock(Calls.lastMs) : Calls.lastWhy.isEmpty() ? L.t("बात नहीं हुई", "No answer") : Calls.lastWhy);
+    }
+
+    // ================= कॉल का पॉपअप =================
+    static View box(Context c, boolean top, Runnable redraw) {
+        Who w = Calls.last;
+        boolean live = live();
+        FrameLayout f = new FrameLayout(c);
+        f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 12));
+        LinearLayout p = Ui.col(c);
+        p.setBackground(Ui.round(Ui.sf, Ui.dp(c, 16)));
+        p.setElevation(Ui.dp(c, 8));
+        p.setPadding(Ui.dp(c, 10), Ui.dp(c, 3), Ui.dp(c, 10), Ui.dp(c, mini ? 3 : 10));
+        LinearLayout head = Ui.row(c);
+        head.setMinimumHeight(Ui.dp(c, 46));
+        if (w.photo != null) { Ui.Hex x = new Ui.Hex(c, false); x.set(w, true); LinearLayout.LayoutParams q = Ui.lp(Ui.dp(c, mini ? 36 : 44), Ui.dp(c, mini ? 36 : 44), 0); q.rightMargin = Ui.dp(c, 8); head.addView(x, q); }
+        head.addView(Ui.line(c, w.title(), 20, Ui.ink, true), Ui.lp(0, -2, 1));
+        TextView ck = Ui.line(c, "", 17, live ? Ui.oki : Ui.mut, true);
+        ck.setTag("clock");
+        time(ck);
+        LinearLayout.LayoutParams q = Ui.lp(-2, -2, 0);
+        q.leftMargin = q.rightMargin = Ui.dp(c, 8);
+        head.addView(ck, q);
+        TextView tg = Ui.line(c, mini ? L.t("खोलें", "Open") : L.t("छोटा करें", "Shrink"), 15, Ui.ac, true);
+        tg.setPaintFlags(tg.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        if (top) head.addView(tg);
+        Ui.press(head, v -> { if (top) { mini = !mini; redraw.run(); Calls.changed(); } });
+        p.addView(head, Ui.lp(-1, -2, 0));
+        f.addView(p, Ui.fl(-1, -2, Gravity.TOP));
+        if (mini && top) return f;
+        Runnable small = () -> { if (top) { mini = true; redraw.run(); } };
+        float dph = c.getResources().getDisplayMetrics().heightPixels / (c.getResources().getDisplayMetrics().density * Ui.z);
+        Ui.add(p, Ui.note(c, Db.note(c, w.num), dph < 620 ? 70 : 112, () -> { small.run(); NoteActivity.open(c, w.num, w.title()); }), 0);
+        String[][] t = {{"WhatsApp", "", "w"}, {"SMS", "", "s"}, {"Telegram", "", "t"}, {L.t("बधाई भेजें", "Greeting"), Db.kv(c, "tpl_bday", BDAY), "w"}, {L.t("फ़ीस भेजें", "Fees"), Db.kv(c, "tpl_fee", FEE), "w"}, {L.t("पता भेजें", "Address"), Db.kv(c, "tpl_addr", ADDR), "w"}, {L.t("शेड्यूल", "Schedule"), "", "r"}, {L.t("नोट लिखें", "Write note"), "", "n"}};
+        int[] bg = {Ui.WA, Ui.SMS, Ui.TG, 0xff7a1f5c, Ui.BLUE, Ui.BLUE, Ui.GOLD, Ui.GOLD};
+        List<View> b = new ArrayList<>();
+        for (int i = 0; i < t.length; i++) {
+            String[] x = t[i];
+            b.add(Ui.chip(c, x[0], bg[i], 0xffffffff, 15, 46, v -> {
+                small.run();
+                if (x[2].equals("w")) miss(c, Tel.whatsapp(c, w.num, x[1]));
+                else if (x[2].equals("s")) miss(c, Tel.sms(c, w.num, ""));
+                else if (x[2].equals("t")) miss(c, Tel.telegram(c, w.num));
+                else if (x[2].equals("r")) Tel.start(c, Ui.main(c, "rem", w.num));
+                else NoteActivity.open(c, w.num, w.title());
+            }));
+        }
+        Ui.add(p, Ui.grid(c, 4, 6, b.toArray(new View[0])), 8);
+        if (!live) {
+            if (!w.kind.equals("छात्र")) {
+                Ui.add(p, Ui.text(c, L.t("यह कौन है", "Who is this"), 15, Ui.ac, true), 7);
+                List<View> k = new ArrayList<>();
+                for (String n : new String[]{"नया छात्र", "अभिभावक", "सप्लायर", "निजी"}) {
+                    boolean on = n.equals(w.kind);
+                    k.add(Ui.chip(c, Who.kindT(n), on ? Ui.ac : Ui.sf2, on ? Ui.aci : Ui.ink, 15, 46, v -> { w.kind = n; Db.meta(c, w.num, "kind", n); redraw.run(); }));
+                }
+                Ui.add(p, Ui.grid(c, 4, 6, k.toArray(new View[0])), 2);
+            }
+            if (!w.known && !w.key.isEmpty()) Ui.add(p, Ui.chip(c, L.t("नाम सहेजें", "Save name"), Ui.sf2, Ui.ink, 16, 46, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }), 7);
+            Ui.add(p, Ui.chip(c, L.t("हटाएँ", "Dismiss"), Ui.ink, Ui.sf, 18, 50, v -> { dismissed = true; redraw.run(); if (me != null) me.render(); }), 9);
+        }
+        return f;
+    }
+
+    private static void miss(Context c, boolean ok) { if (!ok) Toast.makeText(c, L.t("यह ऐप फ़ोन में नहीं मिला", "App not found"), Toast.LENGTH_SHORT).show(); }
+
+    static final String BDAY = "जन्मदिन की हार्दिक शुभकामनाएँ! आपका चयन जल्द हो, यही कामना है। ALFA Academy";
+    static final String FEE = "नमस्ते, इस महीने की फ़ीस बाकी है। कृपया जल्द जमा करें। ALFA Academy";
+    static final String ADDR = "ALFA Academy, इंसान स्कूल कैंपस, किशनगंज, बिहार\nhttps://maps.app.goo.gl/XVSvKPErbnoGsCCP9";
+
+    // ================= शेड्यूल का बॉक्स =================
+    static View remBox(Context c, Runnable redraw) {
+        final String num = remNum;
+        Who w = Who.find(c, num, "");
+        if (!w.known && !remName.isEmpty()) { w.known = true; w.name = remName; }
+        FrameLayout f = new FrameLayout(c);
+        f.setBackgroundColor(0x991e0818);
+        f.setPadding(Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 10));
+        f.setClickable(true);
+        ScrollView sc = new ScrollView(c);
+        LinearLayout p = Ui.col(c);
+        p.setBackgroundColor(Ui.sf);
+        View bar = new View(c);
+        bar.setBackgroundColor(Ui.hi);
+        p.addView(bar, Ui.lp(-1, Ui.dp(c, 4), 0));
+        LinearLayout in = Ui.col(c);
+        in.setPadding(Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 12), Ui.dp(c, 12));
+        p.addView(in);
+        LinearLayout head = Ui.row(c);
+        Ui.Hex x = new Ui.Hex(c, false);
+        x.set(w, true);
+        head.addView(x, Ui.lp(Ui.dp(c, 54), Ui.dp(c, 54), 0));
+        LinearLayout tx = Ui.col(c);
+        tx.addView(Ui.line(c, L.t("शेड्यूल कॉल, ", "Scheduled call, ") + L.when(remAt), 15, Ui.ac, true));
+        tx.addView(Ui.line(c, w.title(), 23, Ui.ink, true));
+        tx.addView(Ui.line(c, w.known && !w.info.isEmpty() ? w.info : Who.pretty(num), 14, Ui.mut, false));
+        LinearLayout.LayoutParams q = Ui.lp(0, -2, 1);
+        q.leftMargin = Ui.dp(c, 12);
+        head.addView(tx, q);
+        in.addView(head);
+        Runnable small = () -> { remMini = true; redraw.run(); };
+        Ui.add(in, Ui.note(c, Db.note(c, num), 136, () -> { small.run(); NoteActivity.open(c, num, w.title()); }), 9);
+        Ui.add(in, Ui.grid(c, 3, 7,
+                Ui.chip(c, L.t("कॉल", "Call"), Ui.GREEN, 0xffffffff, 19, 60, v -> { finish(c, num, true); redraw.run(); Tel.place(c, num, sim(c)); }),
+                Ui.chip(c, "SMS", Ui.SMS, 0xffffffff, 19, 60, v -> { small.run(); miss(c, Tel.sms(c, num, "")); }),
+                Ui.chip(c, "WhatsApp", Ui.WA, 0xffffffff, 16, 60, v -> { small.run(); miss(c, Tel.whatsapp(c, num, "")); })), 10);
+        Ui.add(in, Ui.grid(c, 3, 7,
+                Ui.chip(c, L.t("10 मिनट बाद", "In 10 min"), Ui.sf2, Ui.ink, 15, 46, v -> { Db.schSet(c, num, w.title(), System.currentTimeMillis() + 600_000L); finish(c, num, false); redraw.run(); Toast.makeText(c, L.t("10 मिनट बाद फिर याद दिलाएगा", "Will remind in 10 minutes"), Toast.LENGTH_SHORT).show(); }),
+                Ui.chip(c, L.t("समय बदलें", "Change time"), Ui.sf2, Ui.ink, 15, 46, v -> { Db.schSet(c, num, w.title(), System.currentTimeMillis() + 600_000L); finish(c, num, false); redraw.run(); Tel.start(c, Ui.main(c, "rem", num)); }),
+                Ui.chip(c, L.t("हो गया", "Done"), Ui.ink, Ui.sf, 15, 46, v -> { finish(c, num, true); redraw.run(); })), 7);
+        sc.addView(p);
+        f.addView(sc, Ui.fl(Math.min(c.getResources().getDisplayMetrics().widthPixels - Ui.dp(c, 20), Ui.dp(c, 400)), -2, Gravity.CENTER));
+        return f;
+    }
+
+    private View remPill() {
+        FrameLayout f = new FrameLayout(this);
+        f.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 10));
+        LinearLayout r = Ui.row(this);
+        r.setBackground(Ui.round(Ui.sf, Ui.dp(this, 14)));
+        r.setElevation(Ui.dp(this, 8));
+        r.setMinimumHeight(Ui.dp(this, 48));
+        r.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
+        r.addView(Ui.line(this, L.t("शेड्यूल: ", "Scheduled: ") + remName, 17, Ui.ink, true), Ui.lp(0, -2, 1));
+        r.addView(Ui.line(this, L.t("खोलें", "Open"), 15, Ui.ac, true));
+        Ui.press(r, v -> { remMini = false; remSig = ""; render(); });
+        f.addView(r, Ui.fl(-1, -2, Gravity.TOP));
+        return f;
+    }
+
+    static int sim(Context c) { try { return Integer.parseInt(Db.kv(c, "sim", "1")); } catch (Exception e) { return 1; } }
+
+    static void finish(Context c, String num, boolean done) {
+        if (done) { Db.schDel(c, num); Db.doneSet(c, num, Db.today(), true); }
+        remNum = "";
+        c.getSystemService(android.app.NotificationManager.class).cancel(RemReceiver.NID);
+        RemReceiver.plan(c);
+        RemReceiver.next(c);
+    }
+}

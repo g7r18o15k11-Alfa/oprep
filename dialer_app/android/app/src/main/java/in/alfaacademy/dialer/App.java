@@ -1,0 +1,53 @@
+package in.alfaacademy.dialer;
+
+import android.app.Application;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+
+import java.io.File;
+
+/** कॉल वाली प्रक्रिया (:call) 10 मिनट में दो बार गिरे तो CallService हट जाता है और फ़ोन का मूल डायलर कॉल संभालता है। */
+public class App extends Application {
+    static final String CH_RING = "ring", CH_CALL = "call", CH_REM = "rem", CH_INFO = "info";
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (getProcessName().endsWith(":call")) {
+            final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+                try { noteCrash(this, android.util.Log.getStackTraceString(e)); } catch (Throwable ignored) {}
+                if (old != null) old.uncaughtException(t, e);
+            });
+        }
+        channels(this);
+    }
+
+    static void channels(Context c) {
+        L.load(c);
+        NotificationManager n = c.getSystemService(NotificationManager.class);
+        NotificationChannel r = new NotificationChannel(CH_RING, L.t("आती हुई कॉल", "Incoming call"), NotificationManager.IMPORTANCE_HIGH);
+        r.setSound(null, null);            // घंटी फ़ोन ख़ुद बजाता है
+        r.enableVibration(false);
+        r.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+        n.createNotificationChannel(r);
+        n.createNotificationChannel(new NotificationChannel(CH_CALL, L.t("चालू कॉल और पॉपअप", "Ongoing call and popup"), NotificationManager.IMPORTANCE_LOW));
+        n.createNotificationChannel(new NotificationChannel(CH_REM, L.t("शेड्यूल की हुई कॉल", "Scheduled calls"), NotificationManager.IMPORTANCE_HIGH));
+        n.createNotificationChannel(new NotificationChannel(CH_INFO, L.t("जन्मदिन और क्लास मोड", "Birthdays and class mode"), NotificationManager.IMPORTANCE_DEFAULT));
+    }
+
+    // ---------- सुरक्षा: गिरने की गिनती ----------
+    private static File f(Context c, String n) { return new File(c.getFilesDir(), n); }
+
+    private static void noteCrash(Context c, String trace) throws Exception {
+        long now = System.currentTimeMillis(), last = f(c, "crash1").lastModified();
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(f(c, "crash_log.txt"))) { o.write(trace.getBytes("UTF-8")); }
+        if (last > 0 && now - last < 600_000L) f(c, "safe").createNewFile();
+        f(c, "crash1").delete();
+        f(c, "crash1").createNewFile();
+    }
+
+    static boolean safe(Context c) { return f(c, "safe").exists(); }
+    static void unsafe(Context c) { f(c, "safe").delete(); f(c, "crash1").delete(); }
+}
