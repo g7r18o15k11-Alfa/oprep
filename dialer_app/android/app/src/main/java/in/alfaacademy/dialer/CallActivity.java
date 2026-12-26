@@ -30,7 +30,7 @@ public class CallActivity extends Activity implements Calls.Watch {
     private FrameLayout root;
     private TextView clock;
     private Ui.Hex hex;
-    private boolean pad;
+    private boolean pad, shrunk;
     private String typed = "", sig = "";
     private PowerManager.WakeLock near;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -72,8 +72,19 @@ public class CallActivity extends Activity implements Calls.Watch {
 
     @Override
     public void onBackPressed() {
-        if (pad) { pad = false; sig = ""; onCalls(); return; }
+        if (pad) { pad(false); return; }
         if (Calls.ringing() == null) moveTaskToBack(true);       // घंटी के समय पीछे वाला बटन कॉल नहीं छिपाता
+    }
+
+    /** कीपैड खुले तो पॉपअप छोटा हो जाए, ताकि छोटे पर्दे पर अंक न ढकें; बंद हो तो पहले जैसा */
+    private void pad(boolean on) {
+        pad = on;
+        typed = "";
+        if (on) { shrunk = !PopService.mini; PopService.mini = true; }
+        else if (shrunk) { shrunk = false; PopService.mini = false; }
+        sig = "";
+        PopService.poke(this);
+        onCalls();
     }
 
     private void near(boolean on) {
@@ -239,14 +250,14 @@ public class CallActivity extends Activity implements Calls.Watch {
                 k.add(v);
             }
             Ui.add(p, Ui.grid(this, 3, 8, k.toArray(new View[0])), 8);
-            Ui.add(p, Ui.chip(this, L.t("कीपैड छिपाएँ", "Hide keypad"), Ui.hi, Ui.hii, 16, 46, v -> { pad = false; typed = ""; sig = ""; onCalls(); }), 10);
+            Ui.add(p, Ui.chip(this, L.t("कीपैड छिपाएँ", "Hide keypad"), Ui.hi, Ui.hii, 16, 46, v -> pad(false)), 10);
         } else {
             boolean hold = Calls.st(c) == Call.STATE_HOLDING;
             Ui.add(p, Ui.grid(this, 3, 10,
                     ctl(L.t("आवाज़ बंद", "Mute"), Calls.muted(), v -> { if (s != null) s.mute(!Calls.muted()); }),
                     ctl(audioName(), Calls.audio != null && Calls.audio.getRoute() != CallAudioState.ROUTE_EARPIECE && Calls.audio.getRoute() != CallAudioState.ROUTE_WIRED_HEADSET, v -> audio()),
-                    ctl(L.t("कीपैड", "Keypad"), false, v -> { pad = true; sig = ""; onCalls(); }),
-                    ctl(L.t("रोकें", "Hold"), hold, v -> { if (hold) c.unhold(); else c.hold(); }),
+                    ctl(L.t("कीपैड", "Keypad"), false, v -> pad(true)),
+                    ctl(hold ? L.t("फिर चालू करें", "Resume") : L.t("रोकें", "Hold"), hold, v -> { if (hold) c.unhold(); else c.hold(); }),
                     ctl(L.t("कॉल जोड़ें", "Add call"), false, v -> Tel.start(this, Ui.main(this, "pad", ""))),
                     ctl(L.t("वीडियो", "Video"), false, v -> Tel.start(this, Ui.main(this, "vid", w.num)))), 8);
         }

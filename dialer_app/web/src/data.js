@@ -1,5 +1,5 @@
 /* डेटा: फ़ोन के कॉन्टैक्ट + साझा छात्र-सूची + पूछताछ + नोट/शेड्यूल; Google से मिलान; बैकअप। पर्दा ui.js में। */
-import { A, nb, kv, kvs, T, LG, key, tel, prep, pretty, nameKey, iso, dhi, when, clk, day, rollN } from './lib.js';
+import { A, nb, kv, kvs, T, LG, key, dig, tel, prep, pretty, nameKey, iso, dhi, when, clk, day, rollN } from './lib.js';
 
 const CFG = window.ALFA_CFG || {}, API = 'https://sheets.googleapis.com/v4/spreadsheets/', DRV = 'https://www.googleapis.com/drive/v3/files', UPL = 'https://www.googleapis.com/upload/drive/v3/files';
 export const G = {                                                       // पूरी स्थिति, एक जगह
@@ -7,6 +7,7 @@ export const G = {                                                       // प�
   people: [], by: new Map(), ph: {}, thumbs: {}, loaded: 0, leadErr: '', leadAt: 0, back: kv('back', { on: 1, at: 0, err: '' }), redraw() { },
 };
 export let Y = null;
+const U10 = s => dig(s).length;
 const jget = (n, d) => { const s = A.storeGet(n); if (!s) return d; try { return JSON.parse(s); } catch (e) { return d; } };
 
 // ================= तैयार संदेश =================
@@ -51,13 +52,17 @@ function stuInfo(x, en = LG.en) { const b = val(batchOf(x), en), s = active(x) ?
 function stuCard(x, en) { return [[active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र', val(batchOf(x), en) || (en ? 'Batch not entered' : 'बैच दर्ज नहीं')], [en ? 'Roll number' : 'रोल नंबर', rollT(x, en)], [en ? 'Fees' : 'फ़ीस', feeT(x, en)]]; }
 
 export const COL = { 'छात्र': '#7a1f5c', 'अभिभावक': '#17586f', 'सप्लायर': '#8a4b08', 'निजी': '#3d4a8a', 'नया छात्र': '#0f6b45' };
+/** हाथ से "निजी" चुना नंबर: अकादमी की शीट में कभी नहीं, और यही पहचान सबसे ऊपर */
+export const priv = p => p.nums.some(n => (G.db.meta[key(n)] || {}).kind === 'निजी');
+/** नोट से 12 अंक का आधार हटाना, बाकी पंक्तियाँ वैसी ही */
+export function noteClean(s) { const f = window.ALFASync.no12, a = String(s || '').split('\n').map(f).join('\n'); return f(a); }
 const KE = { 'छात्र': 'Student', 'नया छात्र': 'Enquiry', 'अभिभावक': 'Guardian', 'सप्लायर': 'Supplier', 'निजी': 'Personal' };
 export const kindT = k => LG.en ? KE[k] || k : k;
 
 // ================= सबको एक सूची में जोड़ना =================
 /** व्यक्ति: { id, name, nums, kind, info, x: छात्र, of: किसका अभिभावक, lead, cid, s: खोज-रूप } */
 export function build() {
-  const by = new Map(), out = [], idx = [], add = (p, nums) => { p.nums = nums; p.id = key(nums[0]); p.s = prep(p.name); out.push(p); nums.forEach(n => { const k = key(n); if (k && !by.has(k)) by.set(k, p); }); return p; };
+  const by = new Map(), out = [], idx = [], add = (p, nums) => { p.nums = nums; if (priv(p)) { p.kind = 'निजी'; p.info = kindT(p.kind); } p.id = key(nums[0]); p.s = prep(p.name); out.push(p); nums.forEach(n => { const k = key(n); if (k && !by.has(k)) by.set(k, p); }); return p; };
   const list = (Y ? Y.list : []).slice().sort((a, b) => active(b) - active(a) || rollN(b.roll) - rollN(a.roll));
   for (const x of list) {
     const n = stuNum(x); if (!n) continue;
@@ -85,6 +90,7 @@ export function build() {
     const m = c.nums.map(n => G.db.meta[key(n)]).find(z => z && z.kind) || {};
     add({ name: c.name || pretty(c.nums[0]), kind: m.kind || '', info: kindT(m.kind) || pretty(c.nums[0]), cid: c.id, ph: c.ph }, c.nums.slice());
   }
+  for (const o of idx) if ((G.db.meta[o.num] || {}).kind === 'निजी') Object.assign(o, { kind: 'निजी', info: 'निजी', info_en: 'Personal', card: '[]', card_en: '[]' });
   G.by = by;
   const cl = new Intl.Collator('hi'); G.people = out.sort((a, b) => cl.compare(a.name, b.name));
   const j = JSON.stringify(idx); if (j !== build.last) { build.last = j; nb('idxPut', j); }
@@ -95,12 +101,19 @@ export function who(num) {
   return { id: k, name: m.name || (c && c.c) || (k ? pretty(num) : T('छिपा हुआ नंबर', 'Hidden number')), nums: num ? [num] : [], kind: m.kind || '', info: kindT(m.kind) || T('सहेजा हुआ नहीं', 'Not saved'), unk: 1, s: prep(m.name || '') };
 }
 export const noteOf = p => { for (const n of p.nums) { const t = G.db.note[key(n)]; if (t) return t.txt; } return ''; };
+/** 10 अंक की पहचान से कॉल लायक पूरा नंबर (+977…, 06456…) */
+export function full(num) {
+  const k = key(num); if (U10(num) > 10) return String(num);
+  const p = G.by.get(k), l = [...(p ? p.nums : []), (G.db.sch[k] || {}).tel, (G.calls.find(c => key(c.n) === k) || {}).n].filter(n => n && key(n) === k);
+  return l.sort((a, b) => U10(b) - U10(a))[0] || String(num);
+}
 export const favOf = p => p.nums.some(n => (G.db.meta[key(n)] || {}).fav);
 export const schOf = p => { for (const n of p.nums) { const t = G.db.sch[key(n)]; if (t) return t.at; } return 0; };
 
 export function readDb() {
   const d = JSON.parse(A.db()); if (d.err) return; const m = l => Object.fromEntries((l || []).map(r => [r.num, r]));
   G.db = { note: m(d.note), meta: m(d.meta), sch: m(d.sch), done: m(d.done) };
+  for (const k in G.db.note) { const r = G.db.note[k], t = noteClean(r.txt); if (t !== r.txt) { A.noteSet(k, t); if (t) r.txt = t; else delete G.db.note[k]; } }    // कॉल के पॉपअप में लिखा नोट भी यहीं छनता है
 }
 export async function readPhone() { const r = await nb('contacts'); if (r.ok) G.phone = r.v; }
 export async function readCalls() { const r = await nb('calls', 1500, String(Date.now() - 60 * 864e5)); if (r.ok) G.calls = r.v; }
@@ -198,22 +211,24 @@ export function leadList() {
   const st = kv('leadst', {}), nums = new Set(); for (const x of Y ? Y.list : []) { nums.add(stuNum(x)); nums.add(tel(x.wa)); }
   const out = G.leads.filter(l => !l.shut && !nums.has(l.num)).map(l => Object.assign({}, l, st[l.num])), has = new Set(G.leads.map(l => l.num));
   for (const k in G.db.meta) { const m = G.db.meta[k]; if (m.kind === 'नया छात्र' && !has.has(k) && !nums.has(k) && /^[6-9]\d{9}$/.test(k)) out.push(Object.assign({ num: k, name: m.name || '', exam: '', zila: '', src: '', first: m.at || 0, called: 0, step: 1, own: 1 }, st[k])); }
-  return out.filter(l => !l.off).sort((a, b) => b.first - a.first);
+  return out.filter(l => !l.off && !priv({ nums: [l.num] })).sort((a, b) => b.first - a.first);
 }
 export function leadSet(num, o) { const s = kv('leadst', {}); s[num] = Object.assign({}, s[num], o); kvs('leadst', s); build(); G.redraw(); }
 
 // ================= रोजनामचा (नियम §9): केवल छात्र, अभिभावक और पूछताछ की कॉल =================
 async function diary() {
   if (!(fees.t || []).includes('रोजनामचा')) return;                       // टैब अकादमी ऐप बनाता है; न हो तो चुप
+  readDb();                                                             // पॉपअप में अभी चुना "निजी" और अभी लिखा नोट
   const from = kv('diary0', 0) || (kvs('diary0', Date.now()), Date.now()), sent = new Set(kv('diaryS', [])), ist = window.ALFASync.ist, C = ['id', 'समय', 'ऐप', 'प्रकार', 'key', 'नंबर', 'नाम', 'विवरण', 'रकम', 'अवधि', 'नोट', 'बदला'], ev = [];
   for (const c of G.calls) {
-    const k = key(c.n), p = G.by.get(k); if (c.at < from || !p || !(p.x || p.of || p.lead)) continue;
+    const k = key(c.n), p = G.by.get(k); if (c.at < from || !p || !(p.x || p.of || p.lead) || priv(p) || priv({ nums: [k] })) continue;
     if (Date.now() - c.at < 120e3) continue;                             // कॉल के बाद का नोट लिखने का समय
     const id = 'call:' + k + ':' + Math.floor(c.at / 1000); if (sent.has(id)) continue;
-    const s = p.x || (p.of && p.of[0]), nt = noteOf(p).split('\n')[0];
-    ev.push({ id, 'समय': ist(c.at), 'ऐप': 'डायलर', 'प्रकार': c.t === 2 ? 'कॉल की' : c.t === 1 ? 'कॉल आई' : 'छूटी कॉल', key: s ? s.key : '', 'नंबर': k, 'नाम': p.name, 'विवरण': p.x ? 'छात्र' : p.of ? 'अभिभावक, ' + s.name : 'पूछताछ', 'अवधि': String(c.d || 0), 'नोट': nt });
+    const s = p.x || (p.of && p.of[0]), nt = noteOf(p).split('\n')[0], nm = p.x ? p.x.name : p.of ? s.name + ' के अभिभावक' : p.lead.name;    // फ़ोन में रखा अपना नाम शीट में नहीं
+    ev.push({ id, 'समय': ist(c.at), 'ऐप': 'डायलर', 'प्रकार': c.t === 2 ? 'कॉल की' : c.t === 1 ? 'कॉल आई' : 'छूटी कॉल', key: s ? s.key : '', 'नंबर': k, 'नाम': nm, 'विवरण': p.x ? 'छात्र' : p.of ? 'अभिभावक, ' + s.name : 'पूछताछ', 'अवधि': String(c.d || 0), 'नोट': nt });
   }
-  for (const l of leadList()) { const id = 'lead:' + l.num; if (l.first < from || sent.has(id)) continue; ev.push({ id, 'समय': ist(l.first), 'ऐप': 'डायलर', 'प्रकार': 'नई पूछताछ', 'नंबर': l.num, 'नाम': (G.by.get(l.num) || l).name, 'विवरण': [l.exam, l.src].filter(Boolean).join(', ') }); }
+  for (const l of leadList()) { const id = 'lead:' + l.num; if (l.first < from || sent.has(id)) continue; ev.push({ id, 'समय': ist(l.first), 'ऐप': 'डायलर', 'प्रकार': 'नई पूछताछ', 'नंबर': l.num, 'नाम': l.name, 'विवरण': [l.exam, l.src].filter(Boolean).join(', ') }); }
+  for (const e of ev) for (const c of ['नाम', 'विवरण', 'नोट']) e[c] = window.ALFASync.no12(e[c]);
   if (!ev.length) return;
   const [a] = await Y.read(["'रोजनामचा'!A1:Z"]), h = (a[0] || []).map(s => s.trim()); if (C.some(c => !h.includes(c))) return;
   const have = new Set(a.slice(1).map(r => r[h.indexOf('id')])), go = ev.filter(e => !have.has(e.id)).sort((x, y) => x['समय'] < y['समय'] ? -1 : 1);
@@ -223,9 +238,9 @@ async function diary() {
 
 // ================= बैकअप (केवल अपनी Drive) =================
 const BN = 'ALFA फ़ोन बैकअप ';
-export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: c.name, nums: c.nums })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim'].map(k => [k, A.kvGet(k)])) });
+export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : window.ALFASync.no12(n)).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim'].map(k => [k, A.kvGet(k)])) });
 export async function backup(force) {
-  const b = G.back; if (!b.on || !linked()) return; if (!force && b.at && iso(new Date(b.at)) === iso()) return;
+  readDb(); const b = G.back; if (!b.on || !linked()) return; if (!force && b.at && iso(new Date(b.at)) === iso()) return;
   if (!G.phone.length && !Object.keys(G.db.note).length) return;             // ख़ाली ऐप कभी पुराने बैकअप की जगह न ले
   try {
     const nm = BN + iso() + '.json', body = backData(), l = await backups(), old = l.find(f => f.name === nm);
@@ -244,7 +259,7 @@ export async function restore(id) {
   if (add.length) { const r = await nb('saveContacts', JSON.stringify(add), Y.st.email || ''); if (!r.ok) throw er(r); o.c = add.length; }
   for (const r of j.note || []) if (!G.db.note[r.num]) { A.noteSet(r.num, r.txt); o.n++; }
   for (const r of j.meta || []) if (!G.db.meta[r.num]) { if (r.kind) A.metaSet(r.num, 'kind', r.kind); if (r.name) A.metaSet(r.num, 'name', r.name); if (r.fav) A.metaSet(r.num, 'fav', '1'); }
-  for (const r of j.sch || []) if (!G.db.sch[r.num] && r.at > Date.now()) A.schSet(r.num, r.name, String(r.at));
+  for (const r of j.sch || []) if (!G.db.sch[r.num] && r.at > Date.now()) A.schSet(r.tel || r.num, r.name, String(r.at));
   for (const k in j.kv || {}) if (j.kv[k] && !A.kvGet(k)) A.kvSet(k, j.kv[k]);
   tplPush(); await reload('phone', 'db'); return o;
 }
@@ -307,10 +322,10 @@ export function xlDo(P) {
 
 // ================= आज किसे फ़ोन करना है =================
 export function today() {
-  const m = new Map(), now = Date.now(), t0 = +new Date(iso() + 'T00:00'), put = (num, why, o) => { const k = key(num); if (k && !m.has(k)) m.set(k, Object.assign({ p: who(k), why, k }, o)); };
-  Object.values(G.db.sch).filter(s => s.at < t0 + 864e5).sort((a, b) => a.at - b.at).forEach(s => put(s.num, T('शेड्यूल: ', 'Scheduled: ') + when(s.at)));
+  const m = new Map(), now = Date.now(), t0 = +new Date(iso() + 'T00:00'), put = (num, why, o) => { const k = key(num), n = full(num); if (k && !m.has(k)) m.set(k, Object.assign({ p: who(n), why, k, n }, o)); };
+  Object.values(G.db.sch).filter(s => s.at < t0 + 864e5).sort((a, b) => a.at - b.at).forEach(s => put(s.tel || s.num, T('शेड्यूल: ', 'Scheduled: ') + when(s.at)));
   const seen = new Set(), out = G.calls.filter(c => c.at >= t0);
-  for (const c of out) { const k = key(c.n); if (!k || seen.has(k)) continue; seen.add(k); const p = G.by.get(k); if ((c.t === 3 || c.t === 5) && p && (p.x || p.of || p.lead)) put(k, T('आज छूटी कॉल, ', 'Missed today, ') + clk(c.at)); }
+  for (const c of out) { const k = key(c.n); if (!k || seen.has(k)) continue; seen.add(k); const p = G.by.get(k); if ((c.t === 3 || c.t === 5) && p && (p.x || p.of || p.lead)) put(c.n, T('आज छूटी कॉल, ', 'Missed today, ') + clk(c.at)); }
   for (const x of Y ? Y.list : []) { const f = G.fees[x.key]; if (active(x) && f && f.due > 0 && f.next && f.next <= iso() && stuNum(x)) put(guards(x)[0] || stuNum(x), T('फ़ीस की याद: ', 'Fee due: ') + x.name + ', ₹' + f.due.toLocaleString('en-IN')); }
   for (const l of leadList()) { if (now - l.first > 21 * 864e5) continue; const lc = lastTalk(l.num, l.called); if (!lc) put(l.num, T('नई पूछताछ, अभी बात नहीं हुई', 'New enquiry, not called yet')); else if (now - lc > 3 * 864e5 && l.step < 2) put(l.num, Math.floor((now - lc) / 864e5) + T(' दिन से बात नहीं हुई', ' days since last talk')); }
   for (const k in G.db.done) if (!m.has(k)) put(k, T('आज बात हो गई', 'Talked today'));

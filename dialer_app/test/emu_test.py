@@ -140,6 +140,20 @@ def locked():
     sh('locksettings clear --old 1234'); time.sleep(1); shot('18_unlocked')
 
 
+def second():
+    say('  दूसरी', emu('gsm', 'call', B)); time.sleep(5)
+    if 'inbound' not in gsm(): say('  emulator ने दूसरी कॉल नहीं दी, नक़ली SIM 2 से'); rx('in', '--es num', B)
+
+
+def left(name):
+    """एक कॉल कटने के बाद: पॉपअप का नाम बची हुई कॉल का हो (A = जाँच कुमार, B = अनजान)"""
+    g, t = gsm(), texts(); a, b = A in g, B in g
+    check(name + ': पॉपअप बची कॉल का', a != b and ('नोट लिखें' in t) and ('जाँच कुमार' in t) == a and ('अनजान नंबर' in t) == b, g + ' | ' + t[:300])
+
+
+def state(): return max([int(x) for x in re.findall(r'mCallState=(\d)', sh('dumpsys telephony.registry'))] or [0])    # फ़ोन की नज़र से: 0 ख़ाली, 1 घंटी, 2 चालू
+
+
 def main():
     say('sdk', sh('getprop ro.build.version.sdk'), 'पुराना डायलर', sh('cmd role get-role-holders android.app.role.DIALER'))
     sh('settings put system screen_off_timeout 1800000')
@@ -190,8 +204,8 @@ def main():
     if 'supportedRouteMask: SPEAKER,' in a0: say('INFO emulator में केवल स्पीकर है, कान वाला रास्ता फ़ोन पर जाँचना है')
     else: r = lambda x: re.search(r'route: (\w+)', x); check('स्पीकर बदला', r(a0) and r(a) and r(a0)[1] != r(a)[1], a[:160])
     tap('स्पीकर')
-    tap('रोकें'); check('होल्ड', wait(lambda: 'held' in gsm() or 'होल्ड पर' in texts()), gsm()); tap('रोकें'); wait(lambda: 'active' in gsm())
-    tap('कीपैड'); shot('05_pad'); tap('5'); check('कीपैड का अंक', '5' in texts()); tap('कीपैड छिपाएँ')
+    tap('रोकें'); check('होल्ड', wait(lambda: 'held' in gsm() or 'होल्ड पर' in texts()), gsm()); check('होल्ड पर बटन: फिर चालू करें', 'फिर चालू करें' in texts()); tap('फिर चालू करें'); check('होल्ड से वापस', wait(lambda: 'active' in gsm()), gsm())
+    tap('कीपैड'); shot('05_pad'); check('कीपैड पर पॉपअप छोटा', 'नोट लिखें' not in texts()); tap('5'); check('कीपैड का अंक', '5' in texts()); tap('कीपैड छिपाएँ'); time.sleep(.5); check('कीपैड बंद, पॉपअप पहले जैसा', 'नोट लिखें' in texts())
     # पॉपअप दूसरे ऐप के ऊपर
     sh('input keyevent HOME'); time.sleep(2); shot('06_home_popup')
     check('होम पर भी पॉपअप टिका', 'नोट लिखें' in texts())
@@ -201,21 +215,25 @@ def main():
     tap('खोलें'); time.sleep(1); shot('08_after_note')
     check('नोट सहेजा, पुराना नोट बचा', 'ABCD' in texts() and 'पहली पंक्ति' in texts(), texts()[:300])
     # दूसरी कॉल बीच में
-    say('  दूसरी', emu('gsm', 'call', B)); time.sleep(5)
-    if 'inbound' not in gsm(): say('  emulator ने दूसरी कॉल नहीं दी, नक़ली SIM 2 से'); rx('in', '--es num', B)
+    second()
     ok = wait(lambda: 'रोककर उठाएँ' in texts()); time.sleep(2); shot('09_second')
     t = texts(); check('बीच में दूसरी कॉल', ok, t[:300]); check('घंटी पर पॉपअप छिपा', 'नोट लिखें' not in t)
     if 'CallActivity' not in top(): screen()
     tap('रोककर उठाएँ'); time.sleep(3); shot('10_two'); say(gsm())
     check('दोनों कॉलें चालू/होल्ड', 'active' in gsm() and 'held' in gsm(), gsm())
     check('बदलें और मिलाएँ दिखे', 'बदलें' in texts() and 'मिलाएँ' in texts())
-    tap('कॉल काटें'); time.sleep(2); say(gsm()); shot('11_one_left')
+    tap('कॉल काटें'); time.sleep(2); say(gsm()); shot('11_one_left'); left('चालू वाली काटी')
     if not idle(): screen(); tap('कॉल काटें')
     check('काटने पर कॉलें कटीं', wait(idle), gsm())
     time.sleep(2); shot('12_after'); t = texts()
     check('कॉल के बाद पॉपअप: हटाएँ, यह कौन है', 'हटाएँ' in t and 'यह कौन है' in t, t[:400])
     tap('अभिभावक'); tap('हटाएँ'); time.sleep(1)
     check('हटाएँ से पॉपअप गया', 'नोट लिखें' not in texts()); shot('13_dismissed')
+
+    # 1ख) दो कॉल, और होल्ड वाला सामने से काट दे: पॉपअप चालू कॉल का ही रहे
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); second(); wait(lambda: 'inbound' in gsm()); screen(); tap('रोककर उठाएँ'); time.sleep(3)
+    say('  दो', gsm()); emu('gsm', 'cancel', A); time.sleep(3); shot('13b_held_gone'); left('होल्ड वाला सामने से कटा')
+    screen(); tap('कॉल काटें'); wait(idle); hang(); tap('हटाएँ')
 
     # 2) काटना
     emu('gsm', 'call', B); wait(lambda: 'काटें' in texts()); time.sleep(1)
@@ -235,6 +253,11 @@ def main():
     rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 5'); time.sleep(8)
     tap('कॉल'); check('शेड्यूल से कॉल लगी', wait(lambda: 'outbound' in gsm()), gsm()); time.sleep(2); shot('20_from_rem')
     emu('gsm', 'accept', A); time.sleep(3); shot('21_out_active'); screen(); tap('कॉल काटें'); check('जाती कॉल कटी', wait(idle), gsm()); tap('हटाएँ')
+
+    # 4ख) नेपाल और लैंडलाइन का शेड्यूल: कॉल पूरे नंबर पर
+    for i, n in enumerate(['+9779812345678', '06456222333']):
+        sh('input keyevent HOME'); rx('sch', '--es num', n, '--es name', "'जाँच दूर'", '--ei sec 5'); time.sleep(8); shot(f'21_far{i}'); tap('कॉल')
+        check('शेड्यूल से पूरा नंबर ' + n, wait(lambda: 'outbound:' + n in gsm() or 'active:' + n in gsm()), gsm()); screen(); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
 
     # 5) दूसरी SIM और SIM पूछना
     rx('place', '--es num', D, '--ei sim 2'); time.sleep(5); shot('22_sim2'); x = sh('dumpsys telecom')
@@ -276,6 +299,18 @@ def main():
     # 10) UI प्रक्रिया मार दी जाए तब भी कॉल चले
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(1); p = sh(f'pidof {PKG}'); sh(f'run-as {PKG} kill -9 {p}'); emu('gsm', 'call', A)
     check('ऐप बंद हो तब भी कॉल का पर्दा', wait(lambda: 'उठाएँ' in texts())); emu('gsm', 'cancel', A); time.sleep(2)
+
+    # 10ख) कॉल चलते समय कॉल वाला हिस्सा गिरे: कॉल न टूटे और काटी जा सके
+    sh(f'run-as {PKG} rm -f files/safe files/crash1'); emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(2)
+    sh(f'am broadcast -n {PKG}/.TestCrash'); time.sleep(7); shot('29_mid_crash'); check('बीच में गिरने पर कॉल चलती रही', state() == 2, state())
+    g = gsm(); say('  अब किसके पास:', g or 'मूल डायलर', st().split('|')[-1], top())
+    if 'active' in g: screen(); shot('29b_back'); tap('कॉल काटें')
+    else:
+        x = [(t, d, b) for t, d, b in nodes(ui()) if re.search('(?i)hang up|end call|^end$', t + ' ' + d)]
+        if not x: sh('cmd statusbar expand-notifications'); time.sleep(2); shot('29b_shade'); x = [(t, d, b) for t, d, b in nodes(ui()) if re.search('(?i)hang up|end call|^end$', t + ' ' + d)]
+        say('  काटने का बटन', x[:2])
+        if x: q = x[0][2]; sh(f'input tap {(q[0] + q[2]) // 2} {(q[1] + q[3]) // 2}')
+    check('गिरने के बाद कॉल काटी जा सकी', wait(lambda: state() == 0), state()); sh('cmd statusbar collapse'); emu('gsm', 'cancel', A); time.sleep(2); tap('हटाएँ'); sh(f'run-as {PKG} rm -f files/safe files/crash1')
 
     # 11) कॉल वाला हिस्सा दो बार गिरे: मूल डायलर संभाले
     for i in range(2): sh(f'am broadcast -n {PKG}/.TestCrash'); time.sleep(4)

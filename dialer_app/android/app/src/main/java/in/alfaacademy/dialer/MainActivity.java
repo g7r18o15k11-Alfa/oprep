@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject();
                 o.put("note", Db.rows(MainActivity.this, "SELECT num,txt,at FROM note"));
                 o.put("meta", Db.rows(MainActivity.this, "SELECT num,kind,fav,name,at FROM meta"));
-                o.put("sch", Db.rows(MainActivity.this, "SELECT num,name,at FROM sch"));
+                o.put("sch", Db.rows(MainActivity.this, "SELECT num,COALESCE(tel,num) tel,name,at FROM sch"));
                 o.put("done", Db.rows(MainActivity.this, "SELECT num FROM done WHERE day=?", Db.today()));
                 return o.toString();
             } catch (Exception e) { return "{\"err\":" + JSONObject.quote(String.valueOf(e)) + "}"; }

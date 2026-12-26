@@ -17,7 +17,7 @@ import java.io.InputStream;
 /** नंबर से व्यक्ति: पहले अकादमी की सूची, फिर फ़ोन के कॉन्टैक्ट। */
 final class Who {
     String num = "", key = "", name = "", kind = "", info = "", photoKey = "", net = "";
-    boolean known;
+    boolean known, sheet;               // sheet: कॉल अकादमी के रोजनामचा में जाती है
     String[][] card = new String[0][];
     Bitmap photo;
 
@@ -61,7 +61,9 @@ final class Who {
             } catch (Exception ignored) {}
         }
         if (!w.known && !metaName.isEmpty()) { w.known = true; w.name = metaName; }
-        if (w.kind.isEmpty()) w.kind = metaKind;
+        w.sheet = !w.kind.isEmpty() && !metaKind.equals("निजी");
+        if (metaKind.equals("निजी")) { w.kind = metaKind; w.info = ""; w.card = new String[0][]; }     // हाथ से चुना "निजी" सबसे ऊपर
+        else if (w.kind.isEmpty()) w.kind = metaKind;
         if (w.info.isEmpty()) w.info = w.known ? kindT(w.kind) : L.t("सहेजा हुआ नहीं", "Not saved");
         if (w.card.length == 0 && !w.known) {
             w.card = w.net.isEmpty() ? new String[][]{{L.t("हमारी सूची में", "In our list"), L.t("नहीं है", "No")}}
@@ -84,7 +86,8 @@ final class Who {
     }
 
     static String pretty(String n) {
-        String k = Db.key(n);
+        String k = Db.key(n), d = n == null ? "" : n.replaceAll("\\D", "");
+        if (d.length() > 10 && !d.matches("(0?91|0091)[6-9]\\d{9}|0[7-9]\\d{9}")) return n.trim();      // विदेशी या लैंडलाइन: पूरा जैसा है वैसा
         return k.matches("[2-9]\\d{9}") ? k.substring(0, 5) + " " + k.substring(5) : n == null ? "" : n;
     }
 

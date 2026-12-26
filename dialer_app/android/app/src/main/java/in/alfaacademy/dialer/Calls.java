@@ -61,7 +61,7 @@ final class Calls {
 
     static Who who(Call c) {
         Who w = who.get(c);
-        if (w == null) { w = new Who(); w.num = num(c); w.key = Db.key(w.num); w.net = net(c); w.name = w.key.isEmpty() ? L.t("छिपा हुआ नंबर", "Hidden number") : Who.pretty(w.num); }
+        if (w == null) { w = new Who(); w.num = num(c); w.key = Db.key(w.num); w.net = net(c); w.name = c.getDetails().hasProperty(Call.Details.PROPERTY_CONFERENCE) ? L.t("कॉन्फ़्रेंस कॉल", "Conference call") : w.key.isEmpty() ? L.t("छिपा हुआ नंबर", "Hidden number") : Who.pretty(w.num); }
         return w;
     }
 

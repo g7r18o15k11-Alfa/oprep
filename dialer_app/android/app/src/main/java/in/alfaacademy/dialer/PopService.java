@@ -102,7 +102,7 @@ public class PopService extends Service implements Calls.Watch {
         Ui.load(this);
         // कॉल का पॉपअप: घंटी के समय छिपे, ताकि उठाएँ/काटें कभी न ढके
         boolean show = !dismissed && Calls.last != null && Calls.ringing() == null;
-        String s = show ? mini + "|" + live() + "|" + Calls.last.title() + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
+        String s = show ? mini + "|" + live() + "|" + Calls.last.key + Calls.last.title() + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
         if (!s.equals(callSig)) {
             callSig = s;
             drop(callV);

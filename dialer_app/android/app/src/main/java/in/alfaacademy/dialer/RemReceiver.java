@@ -51,7 +51,7 @@ public class RemReceiver extends BroadcastReceiver {
     /** जिनका समय हो चुका, उनमें सबसे पहला बॉक्स */
     static void next(Context c) {
         if (!PopService.remNum.isEmpty()) return;
-        try (Cursor q = Db.db(c).rawQuery("SELECT num,name,at FROM sch WHERE at<=? ORDER BY at LIMIT 1", new String[]{"" + (System.currentTimeMillis() + 1500)})) { if (q.moveToFirst()) show(c, q.getString(0), q.getString(1), q.getLong(2)); }
+        try (Cursor q = Db.db(c).rawQuery("SELECT COALESCE(tel,num),name,at FROM sch WHERE at<=? ORDER BY at LIMIT 1", new String[]{"" + (System.currentTimeMillis() + 1500)})) { if (q.moveToFirst()) show(c, q.getString(0), q.getString(1), q.getLong(2)); }
     }
 
     private static void show(Context c, String num, String name, long at) {

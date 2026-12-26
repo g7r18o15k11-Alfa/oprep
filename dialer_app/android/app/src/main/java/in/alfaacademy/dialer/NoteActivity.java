@@ -53,6 +53,7 @@ public class NoteActivity extends Activity {
         e.setText(b != null ? old : pre + (old.isEmpty() ? "" : "\n" + old));
         if (b == null) e.setSelection(pre.length());
         p.addView(e, Ui.lp(-1, 0, 1));
+        if (Who.find(this, num, "").sheet) Ui.add(p, Ui.text(this, L.t("कॉल के बाद नोट की पहली पंक्ति अकादमी के रोजनामचा में भी जाती है।", "After a call, the first line of this note also goes to the academy diary."), 14, Ui.mut, false), 6);
         View say = Ui.chip(this, L.t("बोलकर लिखें", "Speak"), Ui.sf2, Ui.ink, 16, 52, v -> speak()), save = Ui.chip(this, L.t("सहेजें", "Save"), Ui.ac, Ui.aci, 18, 52, v -> { save(); Toast.makeText(this, L.t("नोट सहेजा", "Note saved"), Toast.LENGTH_SHORT).show(); finish(); });
         Ui.add(p, Ui.grid(this, 2, 8, say, save), 10);
         setContentView(p);

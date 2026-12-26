@@ -93,6 +93,14 @@ public class CallService extends InCallService {
 
     private void remember(Call c) {
         if (c.getParent() != null || !(answered.contains(c) || mine.contains(c))) return;
+        Call m = Calls.main();
+        if (m != null && m != c) {                    // दूसरी कॉल अभी चालू या होल्ड है: पॉपअप, नोट और संदेश उसी के रहें
+            Calls.last = Calls.who(m);
+            Calls.lastStart = Calls.started(m);
+            Calls.lastMs = 0;
+            Calls.lastWhy = "";
+            return;
+        }
         Calls.last = Calls.who(c);
         Calls.lastStart = Calls.started(c);
         if (Calls.st(c) == Call.STATE_DISCONNECTED && Calls.lastMs == 0) {
@@ -105,6 +113,7 @@ public class CallService extends InCallService {
     private void look(Call c) {
         final String n = Calls.num(c), net = Calls.net(c);
         final Context a = getApplicationContext();
+        if (c.getDetails().hasProperty(Call.Details.PROPERTY_CONFERENCE)) return;     // कॉन्फ़्रेंस का कोई एक नंबर नहीं
         io.execute(() -> {
             Who w;
             try { w = Who.find(a, n, net); } catch (Throwable e) { return; }

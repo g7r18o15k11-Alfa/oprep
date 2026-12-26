@@ -14,7 +14,9 @@ const D = s => String(s == null ? '' : s).replace(/[०-९]/g, c => c.charCodeA
 export const dig = s => D(s).replace(/\D/g, '');
 /** Db.key जैसा ही: 10 अंक की पहचान */
 export const key = s => { const x = D(s).replace(/[^\d*#]/g, ''); return x.length >= 10 && !/[*#]/.test(x) ? x.slice(-10) : x; };
-export const pretty = s => { const k = key(s); return /^[2-9]\d{9}$/.test(k) ? k.slice(0, 5) + ' ' + k.slice(5) : String(s || ''); };
+const mob = d => /^0[7-9]/.test(d);                                    // 0 के बाद 6 से शुरू: बिहार के लैंडलाइन (06456…) भी ऐसे ही हैं
+/** भारतीय नंबर 5-5 में; विदेशी और 0 वाला लैंडलाइन जैसा है वैसा, ताकि पहचान में धोखा न हो */
+export const pretty = s => { const k = key(s), d = dig(s), t = String(s || '').trim(); if (d.length > 10 && !/^(0?91|0091)[6-9]\d{9}$/.test(d) && !mob(d)) return t; return /^[2-9]\d{9}$/.test(k) ? k.slice(0, 5) + ' ' + k.slice(5) : String(s || ''); };
 
 // ---------- तारीख़ ----------
 const MH = 'जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर'.split(' '), ME = 'January February March April May June July August September October November December'.split(' ');

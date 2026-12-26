@@ -43,3 +43,5 @@ svg{display:block;flex:none}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ln);border-top-color:var(--ac);animation:sp .8s linear infinite;box-sizing:border-box}
 @keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{transform:translateY(40px)}}@keyframes side{from{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* बहुत कम चौड़ाई या बड़े अक्षर */
+.nar .four>button{gap:6px!important;padding:0 8px!important;font-size:16px!important}.nar .four svg{width:22px;height:22px}.nar .g4.nr{grid-template-columns:repeat(2,minmax(0,1fr))}

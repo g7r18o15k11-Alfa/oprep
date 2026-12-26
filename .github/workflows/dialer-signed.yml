@@ -20,10 +20,12 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: साइन की हुई APK
-        env: { GH_TOKEN: '${{ github.token }}', SHELL_NAME: 'Dialer shell 6' }
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           set -e
-          id=$(gh api "repos/${{ github.repository }}/releases?per_page=50" --jq "[.[]|select(.name==\"$SHELL_NAME\")][0].assets[0].id")
+          get() { gh api "repos/${{ github.repository }}/releases?per_page=50" --jq "[.[]|select((.name|test(\"^Dialer shell [0-9]\")) and ($1))][0]|.name+\" \"+(.assets[0].id|tostring)"; }
+          for i in $(seq 1 25); do r=$(get ".target_commitish==\"${{ github.sha }}\"" || true); case "$r" in Dialer*[0-9]) break;; esac; r=; sleep 20; done     # इसी commit का खोल बन रहा हो तो रुकें
+          [ -n "$r" ] || r=$(get true); echo "खोल: $r"; id=${r##* }
           gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/$id" > shell.apk
           bt=$(ls -d $ANDROID_HOME/build-tools/3[4-6]* | sort -V | tail -1); mkdir -p sd/lib; cp -r $bt/lib64 sd/; cp $bt/zipalign sd/; cp $bt/lib/apksigner.jar sd/lib/
           printf test1234 > sd/pass.txt
