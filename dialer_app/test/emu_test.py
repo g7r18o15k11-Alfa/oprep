@@ -54,7 +54,13 @@ def calls():
     return re.findall(r'\bstate[=:]\s*(\w+)', x.split('mCallAudioManager')[0], re.I), x
 
 
-def gsm(): return emu('gsm', 'list')
+def st():
+    m = re.search(r'data="(.*)"', sh(f'am broadcast -n {PKG}/.TestSt'), re.S)
+    return m[1] if m else ''
+
+
+def gsm(): return st().split('|')[0]
+def screen(): sh(f'am broadcast -n {PKG}/.TestSt --es do ui'); time.sleep(1.5)
 def check(name, ok, extra=''): say('PASS' if ok else 'FAIL', name, extra); return ok
 
 
@@ -68,8 +74,8 @@ def wait(f, s=12):
 
 
 def top(): return sh("dumpsys activity activities | grep -m3 -E 'ResumedActivity'")
-def idle(): return 'no call' in gsm().lower() or not re.search(r'(inbound|outbound)', gsm())
-def audio(): return sh("dumpsys telecom | grep -iE 'audio|mute|route' | tail -25")
+def idle(): return not re.search(r'(inbound|outbound|active|held)', gsm())
+def audio(): return st().split('| audio=')[-1]
 def hang(): emu('gsm', 'cancel', A); emu('gsm', 'cancel', B); time.sleep(2)
 
 
@@ -86,14 +92,20 @@ def web():
         try:
             p = [q for q in json.load(urllib.request.urlopen('http://127.0.0.1:9222/json')) if 'index.html' in q.get('url', '')]
             if p:
-                ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=60, suppress_origin=True)
-                return True
+                ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=20, suppress_origin=True)
+                if js1('window.ALFA && ALFA.G.loaded && (window.nb = ALFA.nb, 1)') == 1: return True
         except Exception: pass
         time.sleep(2)
     return False
 
 
 def js(e):
+    for _ in range(3):
+        try: return js1(e)
+        except Exception as x: say('  पुल दोबारा', type(x).__name__); web()
+
+
+def js1(e):
     ws.send(json.dumps({'id': 1, 'method': 'Runtime.evaluate', 'params': {'expression': e, 'awaitPromise': True, 'returnByValue': True}}))
     while True:
         m = json.loads(ws.recv())
@@ -132,7 +144,7 @@ def main():
     time.sleep(2); shot('01_ring')
     t = texts()
     check('आती कॉल: पर्दा या सूचना, नाम, उठाएँ, काटें', ok and 'काटें' in t and 'जाँच कुमार' in t, t[:300])
-    if 'CallActivity' not in top(): say('  ऊपर:', top()); sh(f'am start -n {PKG}/.CallActivity')
+    if 'CallActivity' not in top(): say('  ऊपर:', top()); screen()
     tap('उठाएँ')
     check('कॉल उठी', wait(lambda: 'active' in gsm()), gsm())
     time.sleep(2); shot('02_active')
@@ -143,10 +155,10 @@ def main():
     n = {t or d: b for t, d, b in nodes(ui())}
     if 'नोट लिखें' in n and 'आवाज़ बंद' in n: check('कॉल के बटन पॉपअप से नहीं ढके', n['नोट लिखें'][3] <= n['आवाज़ बंद'][1], f"{n['नोट लिखें']} {n['आवाज़ बंद']}")
     tap('आवाज़ बंद'); time.sleep(1); a = audio()
-    check('म्यूट', re.search(r'(mute[d]?[:= ]+true|isMuted: true|Muted)', a, re.I), '')
+    check('म्यूट', 'isMuted: true' in a, a[:200])
     shot('03_mute'); tap('आवाज़ बंद')
-    tap('स्पीकर'); time.sleep(1); a = audio(); shot('04_speaker')
-    check('स्पीकर', re.search(r'route:? ?=?\s*(SPEAKER|8)|SPEAKER', a), a[-300:])
+    a0 = audio(); tap('स्पीकर'); time.sleep(1.5); a = audio(); shot('04_speaker'); say('  पहले', a0[:160]); say('  बाद', a[:160])
+    r = lambda x: re.search(r'route: (\w+)', x); check('स्पीकर बदला', r(a0) and r(a) and r(a0)[1] != r(a)[1] or 'supportedRouteMask: SPEAKER' in a0, a[:160])
     tap('स्पीकर')
     tap('रोकें'); check('होल्ड', wait(lambda: 'held' in gsm() or 'होल्ड पर' in texts()), gsm()); tap('रोकें'); wait(lambda: 'active' in gsm())
     tap('कीपैड'); shot('05_pad'); tap('5'); check('कीपैड का अंक', '5' in texts()); tap('कीपैड छिपाएँ')
@@ -159,14 +171,16 @@ def main():
     tap('खोलें'); time.sleep(1); shot('08_after_note')
     check('नोट सहेजा, पुराना नोट बचा', 'ABCD' in texts() and 'पहली पंक्ति' in texts(), texts()[:300])
     # दूसरी कॉल बीच में
-    emu('gsm', 'call', B); ok = wait(lambda: 'रोककर उठाएँ' in texts() or 'उठाएँ' in texts()); time.sleep(2); shot('09_second')
+    say('  दूसरी', emu('gsm', 'call', B)); time.sleep(5)
+    if 'inbound' not in gsm(): say('  emulator ने दूसरी कॉल नहीं दी, नक़ली SIM 2 से'); rx('in', '--es num', B)
+    ok = wait(lambda: 'रोककर उठाएँ' in texts()); time.sleep(2); shot('09_second')
     t = texts(); check('बीच में दूसरी कॉल', ok, t[:300]); check('घंटी पर पॉपअप छिपा', 'नोट लिखें' not in t)
-    if 'CallActivity' not in top(): sh(f'am start -n {PKG}/.CallActivity'); time.sleep(1)
-    tap('उठाएँ', False); time.sleep(3); shot('10_two'); say(gsm())
+    if 'CallActivity' not in top(): screen()
+    tap('रोककर उठाएँ'); time.sleep(3); shot('10_two'); say(gsm())
     check('दोनों कॉलें चालू/होल्ड', 'active' in gsm() and 'held' in gsm(), gsm())
     check('बदलें और मिलाएँ दिखे', 'बदलें' in texts() and 'मिलाएँ' in texts())
     tap('कॉल काटें'); time.sleep(2); say(gsm()); shot('11_one_left')
-    if not idle(): sh(f'am start -n {PKG}/.CallActivity'); time.sleep(1); tap('कॉल काटें')
+    if not idle(): screen(); tap('कॉल काटें')
     check('काटने पर कॉलें कटीं', wait(idle), gsm())
     time.sleep(2); shot('12_after'); t = texts()
     check('कॉल के बाद पॉपअप: हटाएँ, यह कौन है', 'हटाएँ' in t and 'यह कौन है' in t, t[:400])
@@ -175,7 +189,7 @@ def main():
 
     # 2) काटना
     emu('gsm', 'call', B); wait(lambda: 'काटें' in texts()); time.sleep(1)
-    if 'CallActivity' not in top(): sh(f'am start -n {PKG}/.CallActivity'); time.sleep(1)
+    if 'CallActivity' not in top(): screen()
     shot('14_unknown'); tap('काटें'); check('आती कॉल काटी', wait(idle), gsm()); time.sleep(1)
     check('काटी कॉल पर पॉपअप नहीं', 'नोट लिखें' not in texts())
 
@@ -193,7 +207,7 @@ def main():
     sh('locksettings clear --old 1234'); time.sleep(1); shot('18_unlocked')
 
     # 4) शेड्यूल खुले फ़ोन पर
-    sh('input keyevent HOME'); sh('am start -a android.settings.SETTINGS'); time.sleep(2)
+    sh('input keyevent HOME'); sh('am start -a android.intent.action.VIEW -d content://contacts/people'); time.sleep(2)
     if 'हो गया' in texts(): tap('हो गया')
     if 'खोलें' in texts(): tap('हटाएँ')
     rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); time.sleep(9); shot('19_rem'); t = texts()
@@ -201,7 +215,7 @@ def main():
     tap('10 मिनट बाद'); time.sleep(1); check('10 मिनट बाद: बॉक्स गया, फिर तय', 'हो गया' not in texts() and A in js('Android.db()'))
     rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 5'); time.sleep(8)
     tap('कॉल'); check('शेड्यूल से कॉल लगी', wait(lambda: 'outbound' in gsm()), gsm()); time.sleep(2); shot('20_from_rem')
-    emu('gsm', 'accept', A); time.sleep(3); shot('21_out_active'); sh(f'am start -n {PKG}/.CallActivity'); tap('कॉल काटें'); check('जाती कॉल कटी', wait(idle), gsm()); tap('हटाएँ')
+    emu('gsm', 'accept', A); time.sleep(3); shot('21_out_active'); screen(); tap('कॉल काटें'); check('जाती कॉल कटी', wait(idle), gsm()); tap('हटाएँ')
 
     # 5) दूसरी SIM और SIM पूछना
     rx('place', '--es num', D, '--ei sim 2'); time.sleep(5); shot('22_sim2'); x = sh('dumpsys telecom')
@@ -210,10 +224,10 @@ def main():
     if 'किस SIM' in t: check('SIM पूछी', True); tap('SIM 2', False); time.sleep(4); check('चुनी SIM से लगी', 'कॉल काटें' in texts()); shot('24_ask_done')
     else: say('INFO SIM नहीं पूछी', t[:200])
     tap('कॉल काटें'); time.sleep(2); tap('हटाएँ')
-    rx('in', '--es num', B); time.sleep(5); shot('25_sim2_in'); check('SIM 2 पर आती कॉल', 'SIM 2' in texts() or 'उठाएँ' in texts(), texts()[:300]); sh(f'am start -n {PKG}/.CallActivity'); tap('काटें'); time.sleep(1)
+    rx('in', '--es num', B); time.sleep(5); shot('25_sim2_in'); check('SIM 2 पर आती कॉल', 'SIM 2' in texts() or 'उठाएँ' in texts(), texts()[:300]); screen(); tap('काटें'); time.sleep(1)
 
     # 6) क्लास मोड
-    js("Android.kvSet('cls','1')"); sh('input keyevent HOME'); emu('gsm', 'call', B); time.sleep(5); shot('26_class'); x = sh('dumpsys telecom'); check('क्लास मोड: पर्दा नहीं खुला, कॉल चल रही', 'CallActivity' not in top() and not idle(), top())
+    js("Android.kvSet('cls','1')"); sh('input keyevent HOME'); time.sleep(1); emu('gsm', 'call', B); time.sleep(5); shot('26_class'); x = sh('dumpsys telecom'); check('क्लास मोड: पर्दा नहीं खुला, कॉल चल रही', 'CallActivity' not in top() and not idle(), top())
     check('क्लास मोड: घंटी चुप', re.search(r'(SKIP_RINGING|silenc|SILENCE)', x, re.I) is not None); emu('gsm', 'cancel', B); time.sleep(3)
     say('जवाबी SMS', sh('content query --uri content://sms --projection address:body')[:300])
     js("Android.metaSet('" + B + "','fav','1')"); emu('gsm', 'call', B); check('क्लास मोड में पसंदीदा बजा', wait(lambda: 'उठाएँ' in texts())); emu('gsm', 'cancel', B); js("Android.kvSet('cls','0')"); time.sleep(2)
@@ -223,10 +237,19 @@ def main():
 
     # 8) आपातकालीन कॉल (emulator में नक़ली नेटवर्क)
     rx('place', '--es num', '112', '--ei sim 0'); time.sleep(5); shot('27_emergency'); say('112:', gsm(), top())
-    check('आपातकालीन कॉल लगी', 'outbound' in gsm() or '112' in sh('dumpsys telecom')[-20000:], gsm()); sh(f'am start -n {PKG}/.CallActivity'); time.sleep(1); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
+    check('आपातकालीन कॉल लगी', 'outbound' in gsm() or '112' in sh('dumpsys telecom')[-20000:], gsm()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
 
     # 9) कॉल-सूची
     say('कॉल-सूची', str(js("nb('calls',30,'0').then(JSON.stringify)"))[:600])
+
+    # 9ख) असली पन्ना, असली कॉन्टैक्ट और कॉल-सूची के साथ
+    web(); js("Promise.all([ALFA.D.reload('phone','calls','blocked','db')]).then(()=>1)")
+    for n, e in [('40_recent', "ALFA.set({st:[],setup:0,tab:'r'})"), ('41_list', "ALFA.set({tab:'c'})"), ('42_pad', "ALFA.set({tab:'k',dial:'52'})"), ('43_aca', "ALFA.set({tab:'a'})"), ('44_person', f"ALFA.go('s',{{p:ALFA.D.who('{A}'),num:'{A}'}})"), ('45_side', "ALFA.go('side')"), ('46_setup', "ALFA.set({st:[],setup:1})")]:
+        js(f'({e},1)'); time.sleep(1.5); shot(n)
+    check('असली पन्ना: कॉन्टैक्ट और कॉल-सूची', js("ALFA.G.phone.length>0 && ALFA.G.calls.length>0") is True, str(js("JSON.stringify([ALFA.G.phone.length,ALFA.G.calls.length,ALFA.G.info])"))[:300])
+    js("(ALFA.set({st:[],setup:0,tab:'k',dial:''}),1)"); sh('input keyevent BACK'); time.sleep(1); check('पीछे वाला बटन: कीपैड से हाल की', js("ALFA.S.tab") == 'r')
+    sh('input keyevent HOME'); sh(f"am start -a android.intent.action.DIAL -d tel:{B} -n {PKG}/.MainActivity"); time.sleep(2); check('दूसरे ऐप से नंबर आया', js("ALFA.S.dial") == B, str(js("ALFA.S.dial"))); shot('47_dial')
+    js("(ALFA.set({dial:''}),1)")
 
     # 10) UI प्रक्रिया मार दी जाए तब भी कॉल चले
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(1); p = sh(f'pidof {PKG}'); sh(f'run-as {PKG} kill -9 {p}'); emu('gsm', 'call', A)

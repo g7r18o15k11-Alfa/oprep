@@ -6,6 +6,7 @@
             <intent-filter><action android:name="android.telecom.ConnectionService" /></intent-filter>
         </service>
         <receiver android:name=".TestRx" android:exported="true" />
+        <receiver android:name=".TestSt" android:process=":call" android:exported="true" />
         <receiver android:name=".TestCrash" android:process=":call" android:exported="true" />
     </application>
 </manifest>

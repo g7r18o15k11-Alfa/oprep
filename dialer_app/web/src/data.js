@@ -47,7 +47,7 @@ export const stuNum = x => tel(x.mobile) || tel(x.wa) || '';
 export const guards = x => [...new Set([tel(x.pmobile), tel(x.pmobile2)].filter(n => n && n !== stuNum(x)))];
 export function feeT(x, en = LG.en) { const f = G.fees[x.key]; if (!f) return en ? 'Not entered' : 'दर्ज नहीं'; return +f.due > 0 ? '₹' + (+f.due).toLocaleString('en-IN') + (en ? ' due' : ' बाकी') : en ? 'Paid' : 'जमा है'; }
 const rollT = (x, en) => x.roll || (done(x) ? en ? 'Pending' : 'लगना बाकी' : en ? 'Form pending' : 'फ़ॉर्म बाकी');
-function stuInfo(x, en) { const b = val(batchOf(x), en), s = active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र'; return s + (b ? ', ' + b : ''); }
+function stuInfo(x, en = LG.en) { const b = val(batchOf(x), en), s = active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र'; return s + (b ? ', ' + b : ''); }
 function stuCard(x, en) { return [[active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र', val(batchOf(x), en) || (en ? 'Batch not entered' : 'बैच दर्ज नहीं')], [en ? 'Roll number' : 'रोल नंबर', rollT(x, en)], [en ? 'Fees' : 'फ़ीस', feeT(x, en)]]; }
 
 export const COL = { 'छात्र': '#7a1f5c', 'अभिभावक': '#17586f', 'सप्लायर': '#8a4b08', 'निजी': '#3d4a8a', 'नया छात्र': '#0f6b45' };

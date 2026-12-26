@@ -60,8 +60,8 @@ public class CallActivity extends Activity implements Calls.Watch {
 
     private void intent(Intent i) { if (i != null && "answer".equals(i.getAction())) { i.setAction(null); Calls.answer(Calls.ringing()); } }
 
-    @Override protected void onStart() { super.onStart(); visible = true; h.post(tick); sig = ""; onCalls(); PopService.poke(this); }
-    @Override protected void onStop() { visible = false; h.removeCallbacks(tick); PopService.poke(this); super.onStop(); }
+    @Override protected void onStart() { super.onStart(); visible = true; if (Calls.svc != null) Calls.svc.renote(); h.post(tick); sig = ""; onCalls(); PopService.poke(this); }
+    @Override protected void onStop() { visible = false; if (Calls.svc != null) Calls.svc.renote(); h.removeCallbacks(tick); PopService.poke(this); super.onStop(); }
 
     @Override
     protected void onDestroy() {

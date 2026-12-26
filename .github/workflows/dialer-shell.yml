@@ -4,7 +4,7 @@
 name: Dialer shell
 on:
   push:
-    paths: ['dialer_app/android/**', 'dialer_app/test/**', '.github/workflows/dialer-shell.yml']
+    paths: ['dialer_app/android/**', 'dialer_app/test/emu_test.py', 'dialer_app/web/**', '.github/workflows/dialer-shell.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -44,7 +44,8 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Debug APK
         run: |
-          mkdir -p dialer_app/android/app/src/main/assets/www && cp -r dialer_app/test/www/. dialer_app/android/app/src/main/assets/www/
+          (cd dialer_app/web && npm ci --no-audit --no-fund && NODE_MODULES=$PWD/node_modules bash build.sh)
+          mkdir -p dialer_app/android/app/src/main/assets/www && cp -r dialer_app/web/dist/. dialer_app/android/app/src/main/assets/www/
           cd dialer_app/android && gradle --no-daemon assembleDebug
       - name: KVM
         run: |

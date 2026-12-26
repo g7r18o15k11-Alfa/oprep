@@ -131,6 +131,9 @@ public class CallService extends InCallService {
     void route(int r) { try { setAudioRoute(r); } catch (Exception ignored) {} }
     void mute(boolean m) { try { setMuted(m); } catch (Exception ignored) {} }
 
+    /** कॉल का पर्दा सामने आया या हटा: सामने हो तो ऊपर वाली उछलती सूचना न दिखे */
+    void renote() { try { note(); } catch (Exception e) { android.util.Log.e("alfa", "note", e); } }
+
     private void refresh() {
         try { note(); } catch (Exception e) { android.util.Log.e("alfa", "note", e); }
         Calls.changed();
@@ -144,18 +147,19 @@ public class CallService extends InCallService {
         Call r = Calls.ringing(), m = Calls.main(), c = r != null ? r : m;
         if (c == null) { shown = ""; cancel(); return; }
         Who w = Calls.who(c);
-        boolean q = quiet.contains(c);
-        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + Calls.started(c);
+        boolean q = quiet.contains(c), pop = r != null && !q && !CallActivity.visible;
+        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + pop + Calls.started(c);
         if (sig.equals(shown)) return;
+        if (r != null && !shown.isEmpty()) cancel();       // चैनल बदले तो नई सूचना बने
         shown = sig;
         PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent no = act("end", 2), yes = PendingIntent.getActivity(this, 3, new Intent(this, CallActivity.class).setAction("answer").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder b = new Notification.Builder(this, r != null && !q ? App.CH_RING : App.CH_CALL).setSmallIcon(R.drawable.ic_call).setOngoing(true).setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
+        Notification.Builder b = new Notification.Builder(this, pop ? App.CH_RING : App.CH_CALL).setSmallIcon(R.drawable.ic_call).setOngoing(true).setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
         String t = w.title();
         if (r != null) {
             b.setContentTitle(t).setContentText(q ? L.t("क्लास मोड: घंटी बंद है", "Class mode: silent") : L.t("कॉल आ रही है", "Incoming call"));
-            if (!q) b.setFullScreenIntent(open, true);
-            if (Build.VERSION.SDK_INT >= 31 && !q) b.setStyle(Notification.CallStyle.forIncomingCall(new Person.Builder().setName(t).setImportant(true).build(), no, yes));
+            if (pop) b.setFullScreenIntent(open, true);
+            if (Build.VERSION.SDK_INT >= 31 && pop) b.setStyle(Notification.CallStyle.forIncomingCall(new Person.Builder().setName(t).setImportant(true).build(), no, yes));
             else {
                 b.addAction(new Notification.Action.Builder(null, L.t("काटें", "Decline"), no).build());
                 b.addAction(new Notification.Action.Builder(null, L.t("उठाएँ", "Answer"), yes).build());

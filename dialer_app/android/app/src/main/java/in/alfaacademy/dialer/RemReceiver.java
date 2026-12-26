@@ -59,7 +59,7 @@ public class RemReceiver extends BroadcastReceiver {
         PendingIntent open = PendingIntent.getActivity(c, 34, new Intent(c, BoxActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification pub = new Notification.Builder(c, App.CH_REM).setSmallIcon(R.drawable.ic_call).setContentTitle(L.t("शेड्यूल की हुई कॉल का समय हुआ", "Time for a scheduled call")).build();
         Notification.Builder b = new Notification.Builder(c, App.CH_REM).setSmallIcon(R.drawable.ic_call).setCategory(Notification.CATEGORY_REMINDER).setContentIntent(open).setAutoCancel(true)
-                .setContentTitle(L.t("कॉल करनी है: ", "Call now: ") + name).setContentText(L.when(at)).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub);
+                .setContentTitle(Ui.locked(c) ? L.t("शेड्यूल की हुई कॉल का समय हुआ", "Time for a scheduled call") : L.t("कॉल करनी है: ", "Call now: ") + name).setContentText(L.when(at)).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub);
         if (Ui.locked(c) || !PopService.overlay(c)) b.setFullScreenIntent(open, true);
         c.getSystemService(NotificationManager.class).notify(NID, b.build());
     }
