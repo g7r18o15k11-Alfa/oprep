@@ -40,7 +40,7 @@ void main() {
       if (a != null) {
         seen.add(q['id'] as String);
         expect(q['a'], a['a'], reason: q['id'] as String);
-        expect(q['x'], startsWith('(${'abcde'[a['a'] as int]})'), reason: q['id'] as String);
+        expect(q['x'], anyOf(startsWith('(${'abcde'[a['a'] as int]})'), startsWith('सही उत्तर: ')), reason: q['id'] as String); // विकल्प खेल में बदलते हैं, इसलिए अक्षर की जगह पाठ भी ठीक
       }
       if (o != null) {
         seen.add(q['id'] as String);

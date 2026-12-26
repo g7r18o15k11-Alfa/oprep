@@ -12,6 +12,7 @@ const _exam = <(String, String)>[
   ('तृतीय स्नातक स्तरीय', '3rd Graduate Level'),
   ('संयुक्त स्नातक स्तरीय', 'Combined Graduate Level'),
   ('(पुनर्परीक्षा)', '(re-exam)'),
+  ('अंकेक्षक', 'Auditor'),
   ('मद्य निषेध (उत्पाद) अवर निरीक्षक', 'Excise SI'),
   ('दरोगा मुख्य परीक्षा पेपर-2 (सामान्य अध्ययन) मॉक', 'Daroga Mains Paper-2 (General Studies) Mock'),
   ('दरोगा प्रारंभिक परीक्षा मॉक', 'Daroga Prelims Mock'),

@@ -21,7 +21,10 @@ from apply_fixes import PACK, ROOT, read, write  # noqa: E402
 
 
 HEAD = [('md', re.compile(r'^> \*\*(.+?) (?:में अब तक|के हमारे जाँचे पेपरों में): \d+ प्रश्न\*\* \(', re.M), r'> **\1 में पूछे जाने के वर्ष:** ('),
-        ('md_en', re.compile(r'^> \*\*(?:Asked in (.+?) so far|In the (.+?) papers we checked): \d+ questions?\*\* \(', re.M), lambda m: f'> **Years asked in {m[1] or m[2]}:** (')]
+        ('md_en', re.compile(r'^> \*\*(?:Asked in (.+?) so far|In the (.+?) papers we checked): \d+ questions?\*\* \(', re.M), lambda m: f'> **Years asked in {m[1] or m[2]}:** ('),
+        # "वर्ष:** (2018, 2019)" की जगह "वर्ष:** 2018, 2019"
+        ('md', re.compile(r'^(> \*\*.+? में पूछे जाने के वर्ष:\*\*) \(([^()\n]+)\)।?', re.M), r'\1 \2।'),
+        ('md_en', re.compile(r'^(> \*\*Years asked in .+?:\*\*) \(([^()\n]+)\)\.?', re.M), r'\1 \2.')]
 ASKED = {'md': 'पिछले प्रश्नों से निकले तथ्य', 'md_en': 'Facts from past questions'}
 
 
@@ -105,7 +108,7 @@ def main():
                 c['गिनती हटी'] += m
         for y in gone.get(f"{t[-3]}|{t[-1][:-8]}", ()):
             for k in ('md', 'md_en'):
-                n[k] = re.sub(rf' \({y}\)|(?<=\d\d\d\d), {y}(?=[,)])|(?<=\(){y}, ', '', n[k])
+                n[k] = re.sub(rf' \({y}\)|(?<=\d\d\d\d), {y}(?=[,)।.])|(?<=\(){y}, ', '', n[k])
         for x, k in enumerate(('md', 'md_en')):
             add = more.get(f"{t[-3]}|{t[-1][:-8]}")
             if add and n.get(k):  # पूरे खंड (पूछे तथ्य + और ज़रूरी तथ्य); ऊपर वाला "पूछे तथ्य" इन्हीं में है
