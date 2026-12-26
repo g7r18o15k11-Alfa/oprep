@@ -1,0 +1,12 @@
+const C = require('../www/cash.js'), A = require('assert'); let n = 0; const t = (x, a, b) => { A.deepStrictEqual(a, b, x); n++; };
+const e = (id, date, amt, to, o) => ({ id, date, dir: 'out', amt, acc: 'cash', head: 'ख़र्च', to, ...o }), how = (r, l) => { const m = C.match(r, l); return m && m.how + ':' + m.e.id; };
+const L = [e('a', '2027-01-06', 1850, 'बिजली विभाग', { utr: '7001', acc: 'bank' }), e('b', '2027-01-07', 1200, 'मोहन प्रिंटर्स'), e('c', '2027-01-04', 1200, 'राशन दुकान')];
+t('UTR से', how({ amt: 1, date: '2026-01-01', utr: '7001' }, L), 'utr:a'); t('नाम से', how({ amt: 1200, date: '2027-01-08', to: 'MOHAN / मोहन प्रिंटर्स', utr: '99' }, L), 'name:b');
+t('केवल रक़म', how({ amt: 1200, date: '2027-01-08', to: 'XYZ' }, L), 'amt:b'); t('3 दिन दूर नहीं', how({ amt: 1200, date: '2027-01-10', to: 'मोहन' }, L), null); t('दोनों के UTR अलग तो नहीं', how({ amt: 1850, date: '2027-01-06', to: 'बिजली', utr: '8888' }, L), null);
+t('जुड़ी हुई दोबारा नहीं', how({ amt: 1200, date: '2027-01-07', to: 'मोहन' }, [{ ...L[1], rec: 'f' }]), null); t('आया-गया नहीं मिलते', how({ amt: 1200, date: '2027-01-07', to: 'मोहन', dir: 'in' }, L), null);
+t('सुधारी एंट्री से नहीं मिले', how({ amt: 1200, date: '2027-01-07', to: 'मोहन' }, [L[1], e('b2', '2027-01-07', 1300, 'मोहन', { fix: 'b' })]), null);
+const F = C.fees([{ no: 'R-1', key: 'k', date: '2027-01-08', amt: 1200, mode: 'नकद' }, { no: 'R-2', key: 'k', date: '2027-01-08', amt: 500, mode: 'UPI', void: 1 }], () => 'x');
+t('फ़ीस अपने-आप, रद्द नहीं', F.map(x => [x.amt, x.acc]), [[1200, 'cash']]);
+t('बाकी', C.balance({ cash: 5000, bank: 9000 }, L.concat(F), '2027-01-08'), { cash: 5000 - 2400 + 1200, bank: 9000 - 1850 }); t('पिछले दिन का', C.balance({ cash: 5000, bank: 0 }, L, '2027-01-04'), { cash: 3800, bank: 0 });
+t('सुधार एक ही बार गिने', C.balance({ cash: 0, bank: 0 }, [L[1], e('b2', '2027-01-07', 1300, 'मोहन', { fix: 'b' })], '2027-01-08').cash, -1300); t('दो फ़ोल्डर', C.seen({ file: 'x', utr: '1' }, [{ file: 'y', utr: '1' }]), true);
+console.log('PASS', n);

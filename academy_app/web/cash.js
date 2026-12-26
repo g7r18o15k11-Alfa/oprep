@@ -1,0 +1,28 @@
+/* ALFA अकादमी ऐप: कैश बुक और रसीद-मिलान। DOM नहीं छूता (जाँच: ../qa/cash_test.js)।
+ * एंट्री: { id, date, time, dir:'in'|'out', amt, acc:'cash'|'bank', head, to, note?, utr?, src, rec?, fix? }   fix = जिस पुरानी एंट्री को इसने सुधारा
+ * फ़ीस की रसीदें यहाँ दोबारा नहीं लिखी जातीं: fees() उन्हीं से पंक्ति बनाता है, इसलिए फ़ीस दो बार नहीं गिनती
+ */
+(function (G) {
+  'use strict';
+  const accOf = m => m === 'नकद' ? 'cash' : 'bank', day = d => Math.round(Date.parse(d + 'T00:00Z') / 864e5);
+  const fees = (pays, name) => pays.filter(p => p.amt && !p.void).map(p => ({ id: 'fee:' + p.no, date: p.date, time: p.time || '', dir: 'in', amt: p.amt, acc: accOf(p.mode), head: 'फ़ीस', to: name(p.key), utr: p.utr, src: 'fee', no: p.no, key: p.key }));
+  const live = list => { const old = new Set(list.map(e => e.fix).filter(Boolean)); return list.filter(e => !old.has(e.id) && !e.del); };   // सुधारी गई पुरानी एंट्री गिनती से बाहर, पर दिखती रहती है
+  const sum = (l, dir, acc) => l.reduce((a, e) => a + (e.dir === dir && (!acc || e.acc === acc) ? e.amt : 0), 0);
+  /** किसी दिन के अंत का बाकी: शुरुआती रक़म + आया − गया */
+  const balance = (open, list, till) => { const l = live(list).filter(e => e.date <= till); return { cash: open.cash + sum(l, 'in', 'cash') - sum(l, 'out', 'cash'), bank: open.bank + sum(l, 'in', 'bank') - sum(l, 'out', 'bank') }; };
+  const words = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w.length > 2);
+  const same = (a, b) => { const x = words(a), y = words(b); return x.some(w => y.includes(w)); };
+  const utr = u => String(u || '').replace(/\W/g, '').toUpperCase();
+  /** रसीद की तस्वीर किसी मौजूदा एंट्री की है? → { e, how:'utr'|'name'|'amt' } या null। utr = पक्का, name = लगभग पक्का, amt = पूछना है */
+  function match(r, list) {
+    const l = live(list).filter(e => !e.rec && e.dir === (r.dir || 'out')), u = utr(r.utr);
+    if (u) { const e = l.find(x => utr(x.utr) === u); if (e) return { e, how: 'utr' }; }
+    const near = l.filter(e => e.amt === r.amt && Math.abs(day(e.date) - day(r.date)) <= 2 && !(u && utr(e.utr))).sort((a, b) => Math.abs(day(a.date) - day(r.date)) - Math.abs(day(b.date) - day(r.date)));
+    const n = near.find(e => same(e.to + ' ' + e.head + ' ' + (e.note || ''), r.to)); if (n) return { e: n, how: 'name' };
+    return near[0] ? { e: near[0], how: 'amt' } : null;
+  }
+  /** वही रसीद दोबारा आई (दो फ़ोल्डरों से)? */
+  const seen = (r, list) => list.some(x => x.file !== r.file && (utr(r.utr) && utr(x.utr) === utr(r.utr)));
+  G.CASH = { fees, live, sum, balance, match, seen, accOf };
+  if (typeof module !== 'undefined') module.exports = G.CASH;
+})(typeof window !== 'undefined' ? window : globalThis);

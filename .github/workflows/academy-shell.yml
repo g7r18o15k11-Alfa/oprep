@@ -1,11 +1,11 @@
 # ALFA अकादमी (एडमिशन, फ़ीस, हाज़िरी, कैश बुक) का Android "खोल" APK बनाना।
-# UI (HTML/JS) और config (शीट-ID) repo में नहीं — खोल बनने के बाद
+# निजी config (असली शीट-ID, फ़ोल्डर, ग्रुप-लिंक) और चेहरे वाला मॉडल repo में नहीं; खोल बनने के बाद UI के साथ
 # academy_app/tools/inject_sign.py से जोड़े और निजी चाबी से साइन किए जाते हैं।
 # नतीजा: draft release "aca-shell-<run>" (केवल repo मालिक देख सकते हैं) में unsigned APK + zipalign/apksigner।
 name: Academy shell APK
 on:
   push:
-    paths: ['academy_app/android/**', '.github/workflows/academy-shell.yml']
+    paths: ['academy_app/android/**', 'academy_app/web/**', 'academy_app/qa/emu*', '.github/workflows/academy-shell.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,3 +34,46 @@ jobs:
       - name: Draft release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create "aca-shell-${{ github.run_number }}" out/* --draft --target "${{ github.sha }}" --title "Academy shell ${{ github.run_number }}" --notes "ALFA अकादमी Android खोल (बिना UI/config)।"
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { api: ['30', '34'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'academy_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Debug APK (नकली config, नकली छात्र)
+        run: |
+          rm -rf academy_app/android/app/src/main/assets/www && mkdir -p academy_app/android/app/src/main/assets && cp -r academy_app/web academy_app/android/app/src/main/assets/www
+          cd academy_app/android && gradle --no-daemon assembleDebug
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client && mkdir -p out
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          script: |
+            adb install -r academy_app/android/app/build/outputs/apk/debug/app-debug.apk
+            timeout 1200 python3 academy_app/qa/emu_test.py out academy_app/qa/emu_page.js || true
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          test -f out/log.txt || exit 1
+          tar czf aca-emu-${{ matrix.api }}.tar.gz out
+          gh release create "aca-emu-${{ matrix.api }}-${{ github.run_number }}" aca-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Academy emulator api ${{ matrix.api }} run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे।"
+          ! grep -q '^FAIL' out/log.txt

@@ -1,0 +1,15 @@
+const S = require('../www/sync.js'), Bk = require('../www/book.js'), Fake = require('./fake.js'); let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('✗', m); } };
+const mk = (F, day) => { const st = {}, seen = {}, c = { sheetId: 'x', load: (k, d) => st[k] ? JSON.parse(st[k]) : d, save: (k, v) => { st[k] = JSON.stringify(v); } }; const Y = S({ ...c, http: F.http, wait: () => new Promise(r => setTimeout(r, 1)), photo: { keys: async () => [] } }); const o = { ...c, http: Y.http, day: () => day.d, on: (t, rows, reset) => { if (reset) seen[t] = new Map(); (seen[t] = seen[t] || new Map()); rows.forEach(r => seen[t].set(r[0], r)); } }; const B = Bk(o); B.seen = seen; B.again = () => { const q = Bk(o); q.seen = seen; return q; }; return B; };
+(async () => {
+  const F = Fake(S.COLS), day = { d: '2027-01-08' }, a = mk(F, day), b = mk(F, day), rec = i => ['h' + i, '2027-01-08', 'm', 'K' + i, 'ALFA-001', 'न', '05:40', 'QR', 'अ', 't'];
+  await Promise.all([a.run(), b.run()]); ok(Object.keys(Bk.TABS).every(t => F.G[t] && F.G[t][0].join() === Bk.TABS[t].join()), 'टैब और शीर्षक');
+  for (let i = 0; i < 30; i++) { a.add('हाज़िरी', rec('a' + i)); b.add('हाज़िरी', rec('b' + i)); } await Promise.all([a.run(), b.run()]); await a.run(); await b.run();
+  ok(F.G['हाज़िरी'].length === 61, 'दो फ़ोन साथ: 60 पंक्ति ' + F.G['हाज़िरी'].length); ok(a.seen['हाज़िरी'].size === 60 && b.seen['हाज़िरी'].size === 60, 'दोनों ने सब देखा'); ok(!a.pending() && !b.pending(), 'भेजना बाकी 0');
+  a.add('फ़ीस', ['p1', 'R-1505', 't', 'K1', 1000, 0, '', 'UPI', '', 'अ', '']); F.lose = 1; try { await a.run(); } catch (e) { } await a.run(); await a.run(); ok(F.G['फ़ीस'].filter(r => r[0] === 'p1').length === 1, 'जवाब खोया: एक ही बार जुड़ा'); ok(!a.pending(), 'फिर बाकी 0'); ok(typeof F.G['फ़ीस'][1][4] === 'number', 'रक़म संख्या में');
+  F.online = false; a.add('कैश', ['c1', ...Array(16).fill('')]); let er = ''; try { await a.run(); } catch (e) { er = e.code; } ok(er === 'OFFLINE' && a.pending() === 1, 'बिना नेट बचा रहा'); const a2 = a.again(); ok(a2.pending() === 1, 'ऐप बंद-चालू पर बचा'); F.online = true; await a2.run(); ok(F.G['कैश'].length === 2, 'बाद में गया');
+  await b.run(); F.G['हाज़िरी'].splice(5, 1); F.G['हाज़िरी'].splice(1, 0, F.G['हाज़िरी'].pop()); b.add('हाज़िरी', rec('z')); await b.run(); ok(b.seen['हाज़िरी'].size === 60, 'छँटने या मिटने पर पूरा दोबारा पढ़ा ' + b.seen['हाज़िरी'].size);
+  const c0 = F.writes; await b.run(); ok(F.writes === c0, 'कुछ नया नहीं तो कुछ नहीं लिखता');
+  await b.summary([['K1', 500, ''], ['K2', '', '']], 'T1'); const w1 = F.writes; await b.summary([['K1', 500, ''], ['K2', '', '']], 'T2'); ok(F.writes === w1, 'सार वही तो दोबारा नहीं'); await b.summary([['K2', 0, '']], 'T3'); ok(F.G['फ़ीस_सार'][1][0] === 'K2' && F.G['फ़ीस_सार'][2][0] === '', 'सार घटने पर पुरानी पंक्ति ख़ाली');
+  F.G['कैश'][0][3] = 'x'; er = ''; day.d = '2027-01-09'; try { await b.run(); } catch (e) { er = e.code; } ok(er === 'HEAD', 'शीर्षक बदला तो रुका'); 
+  console.log(`${n - bad}/${n} PASS`); process.exit(bad ? 1 : 0);
+})();

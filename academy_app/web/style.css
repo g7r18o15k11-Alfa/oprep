@@ -1,0 +1,99 @@
+/* रंग और आकार डायलर ऐप के पास नमूने से (तीनों ऐप एक परिवार) */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:500 16px/1.45 "Anek Devanagari","Noto Sans Devanagari",sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.7}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e2a100;outline-offset:-3px}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:Rajdhani,"Anek Devanagari",sans-serif;font-weight:700}
+#ph{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--sf);overflow:hidden;zoom:var(--z)}
+@supports(height:100dvh){#ph{height:calc(100dvh / var(--z))}}
+.demo{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 10px;background:var(--hi);color:#0b0d14;font-size:14px;font-weight:600;white-space:nowrap}
+.demo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.demo button{min-height:44px;padding:0 9px}.demo .on{background:#0b0d14;color:#fff}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--ch);color:#eceaf8}
+.ic{flex:none;width:44px;height:46px;display:flex;align-items:center;justify-content:center}.ic svg{width:25px;height:25px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px;flex:none}
+.cut{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.find{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;background:var(--sf);color:var(--ink)}.find svg{color:var(--mut)}
+.find input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px}
+main{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;background:var(--sf)}
+nav{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--ch);padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;color:#c6c3d8;font-size:14px;font-weight:600}nav .on{background:var(--ac);color:var(--aci)}
+.chip{min-height:46px;padding:4px 8px;font-size:16px;font-weight:600;line-height:1.25;text-align:center;background:var(--sf2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.chip.on,.chip.pri{background:var(--ac);color:var(--aci)}.chip.go{background:#0b7a3e;color:#fff}.chip.wa{background:#0f6b5c;color:#fff}.chip.sms{background:#a34a08;color:#fff}.chip.bad{background:var(--bad);color:var(--badi)}.chip.big{min-height:54px;font-size:18px}
+.chip[disabled]{opacity:.5;cursor:default}
+.g2,.g3,.g4{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fl{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--sf2);scrollbar-width:none}.fl .chip{flex:none;min-height:44px;padding:4px 14px;font-size:15px;background:var(--sf)}.fl .chip.on{background:var(--ac)}
+.row{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:7px 12px;border-bottom:1px solid var(--ln)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}.nm{font-size:17.500px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wrap{white-space:normal}
+.av{flex:none;width:46px;height:46px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:var(--ac);display:block}.av svg{width:100%;height:100%;display:block}.av img{width:100%;height:100%;object-fit:cover}
+.av.no{display:flex;align-items:center;justify-content:center;color:var(--aci);font-weight:700;font-size:19px}
+.amt{flex:none;font:700 21px/1.1 Rajdhani,sans-serif;text-align:right}.amt small{display:block;font:500 14px/1.4 "Anek Devanagari",sans-serif;color:var(--mut)}
+.r{color:var(--badi)}.gn{color:var(--oki)}.mut{color:var(--mut)}.ac{color:var(--ac)}
+.h{font-size:15px;font-weight:600;color:var(--ac);padding:13px 12px 4px;display:flex;justify-content:space-between;gap:10px}
+.pad{padding:10px 12px}.nt{background:var(--nt);color:var(--nti);padding:9px 12px;font-size:15px}
+/* आज */
+.hero{background:var(--ch);color:#fff;padding:4px 14px 14px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
+.ring{position:relative;width:132px;height:132px}.ring svg{width:100%;height:100%}.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}.ring b{font:700 40px/1 Rajdhani,sans-serif}.ring span{font-size:14px;color:#cfcbe4;margin-top:3px}
+.hero h1{font-size:34px;line-height:1.1}.hero p{font-size:15px;color:#cfcbe4}.hero .pay{display:block;width:100%;min-height:44px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;height:118px;padding:6px 12px 10px}.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;font-weight:600}.bars i{display:block;width:100%;background:var(--ac);min-height:3px;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}.bars .t i{background:var(--hi)}.bars small{font-size:14px;font-weight:500;color:var(--mut)}
+/* हाज़िरी का निशान */
+.tick{flex:none;min-width:92px;min-height:46px;padding:0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;border:2px solid var(--ln);background:var(--sf)}.tick.on{background:var(--ok);color:var(--oki);border-color:transparent}
+.pbar{height:7px;background:var(--ln)}.pbar i{display:block;height:100%;background:var(--ac)}
+/* शीट */
+.shade{position:absolute;inset:0;z-index:5;background:rgba(10,6,24,.62);display:flex;align-items:flex-end}.shade.mid{align-items:center;padding:12px}
+.bk{position:absolute;inset:0;width:100%}
+.sheet{position:relative;width:100%;max-height:95%;display:flex;flex-direction:column;background:var(--sf);border-top:3px solid var(--hi);animation:up .2s ease-out}.sheet.full{height:100%;max-height:100%;border:0}
+.sh{flex:none;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;background:var(--ch);color:#fff;min-height:52px}.sh h2{flex:1;min-width:0;font-size:23px;line-height:1.25}
+.sb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.sf{flex:none;padding:9px 12px calc(10px + env(safe-area-inset-bottom));background:var(--sf);border-top:1px solid var(--ln);display:grid;gap:8px}
+.side{position:relative;width:86%;max-width:340px;height:100%;overflow-y:auto;scrollbar-width:none;background:var(--sf);border-right:3px solid var(--hi);animation:side .2s ease-out}
+@keyframes up{from{transform:translateY(60px)}}@keyframes side{from{transform:translateX(-100%)}}@keyframes scan{from{top:6%}to{top:92%}}
+.toast{position:absolute;left:12px;right:12px;top:58px;pointer-events:none;z-index:9;background:#12131c;color:#fff;border-left:4px solid var(--hi);padding:12px 14px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+/* फ़ॉर्म */
+.f{display:block;font-size:14px;color:var(--mut)}.f.er{color:var(--badi);font-weight:600}
+.fi{display:block;width:100%;min-height:46px;padding:6px 10px;border:2px solid var(--ln);border-radius:3px;background:var(--sf2);color:var(--ink);font:500 16px "Anek Devanagari",sans-serif;color-scheme:var(--cs)}.fi:focus{outline:0;border-color:var(--ac)}textarea.fi{min-height:70px;resize:vertical}.er .fi{border-color:var(--badi)}
+.bigamt{width:100%;border:0;border-bottom:3px solid var(--ac);background:none;font:700 46px/1.1 Rajdhani,sans-serif;text-align:center;padding:2px 0;outline:0}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:7px 12px;border-bottom:1px solid var(--ln)}.kv span:first-child{color:var(--mut);flex:none}.kv span:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.ph{display:flex;gap:13px;align-items:center;background:var(--ch);color:#fff;padding:4px 14px 14px}.ph .av{width:88px;height:88px}.ph h1{font-size:29px;line-height:1.12}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px 12px 10px}.cal span{min-height:38px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;background:var(--sf2)}.cal .p{background:var(--ok);color:var(--oki)}.cal .h2{background:var(--nt);color:var(--nti)}.cal .a{background:var(--bad);color:var(--badi)}.cal .w{background:none;color:var(--mut);font-weight:500;min-height:24px}.cal .x{background:none;color:var(--mut)}.cal .n{outline:2px solid var(--hi);outline-offset:-2px}
+/* हॉस्टल */
+.rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.room{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ln)}.room b{font:700 25px/1 Rajdhani,sans-serif}.room b small{display:block;font:500 14px/1.3 "Anek Devanagari",sans-serif;color:var(--mut)}
+.beds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bed{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:14px;font-weight:600;overflow:hidden}.bed .av{width:38px;height:38px}.bed span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bed.e{border:2px dashed var(--ac);color:var(--ac)}.bed.e svg{width:20px;height:20px}
+/* स्कैन */
+.cam{position:relative;flex:1;min-height:0;background:linear-gradient(180deg,#141a24,#05060a);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
+.vf{position:relative;width:min(230px,62vw);aspect-ratio:1;background:#fff;padding:14px}.vf canvas,.vf img{width:100%;height:100%;display:block;image-rendering:pixelated}.vf::after{content:"";position:absolute;left:-14px;right:-14px;height:3px;background:var(--hi);box-shadow:0 0 18px 4px var(--hi);animation:scan 1.5s ease-in-out infinite alternate}
+.cr{position:absolute;width:34px;height:34px;border:4px solid var(--hi)}
+.hit{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center}.hit .av{width:150px;height:150px}.hit h1{font-size:36px;line-height:1.1}.hit .ok{background:#0b7a3e;padding:7px 20px;font-size:20px;font-weight:600}
+.shot{display:block;width:100%;max-width:400px;margin:0 auto;box-shadow:0 4px 22px rgba(0,0,0,.25)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* संदेश, लिंक, बैच */
+.cb{flex:none;width:28px;height:28px;border:2px solid var(--ac);display:inline-flex;align-items:center;justify-content:center;border-radius:3px}.cb.on{background:var(--ac);color:var(--aci)}
+.bub{margin:10px 12px;padding:10px 14px;background:var(--ok);color:var(--ink);white-space:pre-line;font-size:16px;overflow-wrap:anywhere;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px))}
+.tags{display:flex;flex-wrap:wrap;gap:7px}.tags .chip{padding:4px 14px}
+.tag{flex:none;width:86px;padding:3px 0;text-align:center;font-size:14px;font-weight:600;color:#fff;background:#0f6b5c}.tag.sms{background:#a34a08}
+.th{display:flex;flex-direction:column;gap:7px;padding:7px;border:2px solid var(--ln);background:var(--sf2)}.th.on{border-color:var(--ac)}.th>span{display:block;height:130px;overflow:hidden;background:#fff}.th b{display:flex;align-items:center;gap:8px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.two .g2{gap:4px}.two .chip{font-size:14px;padding:4px 3px}
+/* "+" बटन, सूची, चार्ट */
+.ic.plus{background:var(--hi);color:#0b0d14;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.pl button{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--sf2);font-weight:600;font-size:15px;text-align:center;line-height:1.25}
+.el{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--ln)}.cnt .chip{min-height:44px;font-size:15px;padding:4px 14px}
+.mk{flex:none;width:96px;font:700 21px Rajdhani,sans-serif;text-align:center}
+.cc{padding:12px 12px 14px;border-bottom:1px solid var(--ln)}.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ch b{display:block;font-size:17px;font-weight:600}.ch small{font-size:14px;color:var(--mut)}.ch .num{font-size:33px;line-height:1.1;flex:none}
+.ct{display:block;width:100%;height:auto;overflow:visible}.ct text{font:600 13px "Anek Devanagari",sans-serif;fill:var(--mut)}.ct .cv{font:700 17px Rajdhani,sans-serif;fill:var(--ink)}
+.cx{stroke:var(--ln);stroke-width:1}.cm{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round}.ca{fill:none;stroke:var(--mut);stroke-width:1.5;opacity:.75}.cs{stroke:var(--sd);stroke-width:1.5;stroke-dasharray:6 4}.cp{fill:var(--ac);stroke:var(--sf);stroke-width:2}
+.lg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px}.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{width:20px;border-top:3px solid var(--ac)}.lg .l2{border-top:2px solid var(--mut)}.lg .l3{border-top:2px dashed var(--sd)}
+.row .fwd{flex:none}.f.er .tags,.f.er .g2{outline:2px solid var(--badi);outline-offset:4px}.pg{background:#fff}
+
+/* असली ऐप: मिलान की पट्टी, महीना बदलना, कैमरा, शुरुआत का पन्ना */
+.syb{flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 12px;background:var(--nt);color:var(--nti);font-size:14px;font-weight:600}.syb .el{flex:1}.syb b{flex:none;text-decoration:underline}.syb.bad{background:var(--bad);color:var(--badi)}
+.mn{display:flex;align-items:center;justify-content:space-between;background:var(--sf2)}.mn b{font-size:17px;font-weight:600}
+.rimg{display:block;max-width:100%;max-height:46vh;margin:10px auto;min-height:60px}
+.lay{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden}.lay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lt,.lb,.ln{position:absolute;left:0;right:0}.lt{top:0;display:flex;align-items:center;justify-content:space-between;padding:6px;background:rgba(5,6,10,.72)}.lt b{flex:1;font-size:18px;font-weight:600;padding:0 8px}
+.lb{bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:rgba(5,6,10,.72)}.lb .chip{color:var(--ink);background:var(--sf2)}.lb .chip.pri{background:var(--ac);color:var(--aci)}
+.ln{bottom:112px;text-align:center;font-size:17px;font-weight:600;padding:8px 16px;text-shadow:0 1px 6px #000}.ln small{font-size:14px;font-weight:500}
+.sq{position:absolute;left:50%;top:44%;width:min(66vw,290px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--hi);clip-path:polygon(0 0,24% 0,24% 4px,76% 4px,76% 0,100% 0,100% 24%,calc(100% - 4px) 24%,calc(100% - 4px) 76%,100% 76%,100% 100%,76% 100%,76% calc(100% - 4px),24% calc(100% - 4px),24% 100%,0 100%,0 76%,4px 76%,4px 24%,0 24%)}
+.fb{position:absolute;border:3px solid}.fb b{position:absolute;left:-3px;bottom:100%;padding:2px 9px;font-size:15px;white-space:nowrap}
+.hit2{position:absolute;left:10px;right:10px;bottom:96px;z-index:2;display:flex;align-items:center;gap:12px;padding:12px;background:#0b7a3e;color:#fff}.hit2.no{background:#a01b14}.hit2[hidden]{display:none}.hit2 .av{width:96px;height:96px}.hit2 b{font-size:24px;line-height:1.25;font-weight:700}.hit2 .st{font-size:17px;font-weight:600}.hit2 .chip{flex:none}
+.lgn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}.lgn img{width:132px}.lgn h1{font-size:36px}

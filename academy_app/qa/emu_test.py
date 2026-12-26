@@ -1,0 +1,112 @@
+"""असली Android emulator पर अकादमी ऐप: खोल का हर पुल (भंडार, PDF, फ़ाइल, SMS, कैमरा, अलर्ट) और पूरा रास्ता। छात्र और Google दोनों नकली।"""
+import json, re, subprocess, sys, time, urllib.request
+import websocket
+
+PKG, OUT, PAGE = 'in.alfaacademy.academy', sys.argv[1], open(sys.argv[2], encoding='utf8').read()
+log = open(f'{OUT}/log.txt', 'w')
+ws = None
+
+
+def say(*a):
+    s = ' '.join(str(x) for x in a)
+    print(s, flush=True); log.write(s + '\n'); log.flush()
+
+
+def adb(*a, t=60):
+    try: r = subprocess.run(['adb', *a], capture_output=True, text=True, errors='replace', timeout=t); return (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired: say('  (adb अटका:', ' '.join(a)[:90], ')'); return ''
+
+
+def sh(c): return adb('shell', c)
+def shot(n): time.sleep(.8); subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True, timeout=60)
+def check(n, ok, x=''): say('PASS' if ok else 'FAIL', n, '' if ok else str(x)[:600]); return ok
+def top(): return sh("dumpsys activity activities | grep -m2 -E 'ResumedActivity'")
+def back(): sh('input keyevent BACK'); time.sleep(1.2)
+
+
+def web():
+    """ऐप खोलकर उसके पन्ने से जुड़ना"""
+    global ws
+    sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
+    for _ in range(40):
+        try:
+            adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + sh(f'pidof {PKG}'))
+            p = [q for q in json.load(urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=5)) if 'index.html' in q.get('url', '')]
+            if p:
+                ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=90, suppress_origin=True)
+                if js("typeof A !== 'undefined' && !!document.querySelector('.lgn,main')") is True: return True
+        except Exception as e: last = e
+        time.sleep(1.5)
+    say('  नहीं जुड़ा', last); return False
+
+
+def js(e):
+    ws.send(json.dumps({'id': 1, 'method': 'Runtime.evaluate', 'params': {'expression': e, 'awaitPromise': True, 'returnByValue': True, 'userGesture': True}}))
+    while True:
+        m = json.loads(ws.recv())
+        if m.get('id') == 1:
+            r = m.get('result', {})
+            return 'JS-ERR ' + json.dumps(r['exceptionDetails'], ensure_ascii=False)[:500] if 'exceptionDetails' in r else r.get('result', {}).get('value')
+
+
+def crashed(): return re.findall(r'FATAL EXCEPTION[\s\S]{0,700}', adb('logcat', '-d', '-s', 'AndroidRuntime:E'))
+
+
+def main():
+    adb('root'); time.sleep(3); adb('wait-for-device')
+    sh('settings put global auto_time 0; settings put global auto_time_zone 0; settings put system screen_off_timeout 1800000; setprop persist.sys.timezone Asia/Kolkata; wm dismiss-keyguard')
+    sh('date 010805502027.00; am broadcast -a android.intent.action.TIME_SET'); say('sdk', sh('getprop ro.build.version.sdk'), sh('date'))
+    adb('logcat', '-c')
+    check('ऐप खुला, साइन-इन पन्ना', web()); shot('01_login')
+    i = json.loads(js('Android.info()')); say('info', i); check('खोल की जानकारी', i.get('bridge') == 1 and i.get('version'), i)
+    check('इंटरनेट की ख़बर', js('Android.isOnline()') is True)
+    # भंडार: हिंदी, 3 MB, हटाना, कुंजियाँ
+    check('भंडार: लिखा वही पढ़ा', js("(()=>{const s='छात्र ₹ '.repeat(3e5);Android.storePut('zz_1',s);const r=Android.storeGet('zz_1')===s&&Android.storeKeys('zz_')==='zz_1';Android.storePut('zz_1',null);return r&&Android.storeGet('zz_1')==null&&!Android.storeKeys('zz_')})()") is True)
+    js(PAGE); r = js('emuStart(1)'); check('नकली Google से मिलान, छात्र, फ़ीस', r == '||', r); shot('02_home')
+    for t in ['att', 'stu', 'money', 'log']:
+        r = js(f"(()=>{{S.stack=[];S.tab='{t}';draw(2);return document.querySelector('main').innerText.length}})()"); say('  पन्ना', t, r)
+        shot('03_' + t)
+    # काग़ज़: PDF और तस्वीर, असली WebView से
+    names = js("(async()=>{const o={};for(const t of Object.keys(OUT)){S.stack=[];try{const k=t==='rcpt'?D.pays[0].no:D.pays[0].key;const d=OUT[t]?OUT[t]({t,k}):null;if(!d)continue;o[t]=[(await papers([[d[0],d[1]]],'जाँच',true)||[])[0],(await papers([[d[0],d[1]]],'जाँच',false)||[])[0]]}catch(e){o[t]=String(e)}}return JSON.stringify(o)})()")
+    say('  काग़ज़', names, '| OUT', js('Object.keys(OUT).join()'))
+    files = json.loads(names) if str(names).startswith('{') else {}
+    for t, v in files.items():
+        ok = isinstance(v, list) and all(v)
+        check('काग़ज़ बना: ' + t, ok, v)
+        if ok:
+            for p in v: adb('pull', p, f'{OUT}/{t}{p[p.rfind("."):]}')
+    v = [x for x in files.values() if isinstance(x, list) and all(x)]
+    if v:
+        r = json.loads(js(f"Promise.all([N.ask('saveFile',{json.dumps(v[0][0])}),N.ask('saveFile',{json.dumps(v[0][1])})]).then(JSON.stringify)"))
+        check('फ़ोन में सहेजा: Download और Pictures', all(x.get('ok') for x in r) or int(i['sdk']) < 29, r); say('  ', r, sh('ls -la "/sdcard/Download/ALFA अकादमी" "/sdcard/Pictures/ALFA अकादमी"'))
+        r = js(f"N.ask('shareFiles',{json.dumps(json.dumps(v[0]))},'','संदेश','').then(JSON.stringify)"); time.sleep(3); t = top(); check('भेजने का डिब्बा खुला', '"ok":true' in str(r) and PKG + '/.MainActivity' not in t, [r, t]); shot('04_share'); back()
+        js(f"Android.printFile({json.dumps(v[0][0])})"); time.sleep(5); t = top(); check('छापने का पन्ना खुला', 'printspooler' in t, t); shot('05_print'); back(); time.sleep(1)
+        r = js("N.ask('shareFiles','[\"/data/data/x\"]','','','').then(JSON.stringify)"); check('बाहर की फ़ाइल नहीं जाती', 'NOFILE' in str(r), r)
+    if PKG not in top(): sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
+    # SMS: पहले बिना अनुमति, फिर अनुमति के साथ असली भेजना (emulator का नकली नेटवर्क)
+    r = js("N.ask('sendSms','9000000001','x').then(JSON.stringify)"); check('अनुमति बिना SMS नहीं', 'PERM' in str(r), r)
+    sh(f'pm grant {PKG} android.permission.SEND_SMS')
+    if not web(): return
+    js(PAGE); r = js('emuStart(0)'); check('बंद-चालू पर डेटा वही, मिलान साफ़', r == '||' and js('D.pays.length') and js('D.S.length') == 14, [r, js('D.pays.length'), js('D.S.length')])
+    r = js("N.ask('sendSms','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। '.repeat(4)).then(JSON.stringify)"); check('लंबा हिंदी SMS गया', '"ok":true' in str(r), r)
+    # कैमरा
+    sh(f'pm grant {PKG} android.permission.CAMERA'); js("A.scan();1"); time.sleep(6); r = js("(()=>{const v=document.querySelector('video');return v?v.videoWidth+'x'+v.readyState:'नहीं'})()"); check('कैमरा चला', re.match(r'[1-9]\d+x[34]', str(r)), r); shot('06_scan'); back()
+    check('वापस बटन से स्कैन बंद', js("!document.querySelector('video')") is True)
+    # अलर्ट
+    sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS'); js("Android.setAlerts(JSON.stringify([{id:'t1',at:Date.now()-1000,title:'ALFA अकादमी',text:'जाँच की सूचना'}]))"); time.sleep(2)
+    r = sh(f'dumpsys jobscheduler | grep -c {PKG}'); check('अलर्ट का काम तय हुआ', re.match(r'[1-9]', r or ''), r)
+    # OCR (Play services का मॉडल न हो तो ऐप को साफ़ जवाब मिले)
+    r = js("(()=>{const c=document.createElement('canvas');c.width=700;c.height=300;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,700,300);g.fillStyle='#000';g.font='48px sans-serif';g.fillText('Paid to Sharma Stores',20,80);g.fillText('Rs 2345',20,180);return Promise.race([N.ask('ocr',c.toDataURL('image/jpeg').split(',')[1]),new Promise(r=>setTimeout(()=>r({late:1}),60000))]).then(JSON.stringify)})()")
+    say('  OCR', r); check('OCR से जवाब आया', '"ok"' in str(r), r)
+    js("Android.beep(true);Android.keepOn(true);Android.keepOn(false);Android.setBars('#1b1430',false);1")
+    # बिना नेट, बाहर जाना-लौटना, ज़बरदस्ती बंद
+    js("F.online=false;1"); js("(async()=>{S.stack=[];await A.take('STUKEY1002');S.f.amt='321';await A.takeOk();commit();return 1})()"); time.sleep(.5); sh(f'am force-stop {PKG}'); time.sleep(1); check('ज़बरदस्ती बंद के बाद खुला', web())
+    check('बिना नेट ली फ़ीस बची', js("D.pays.filter(p=>p.amt===321).length") == 1, js("D.pays.length")); shot('07_after')
+    js("S.stack=[];S.tab='home';draw(2);1"); back(); t = top(); check('वापस बटन से ऐप पीछे गया, बंद नहीं', PKG not in t and sh(f'pidof {PKG}'), t)
+    sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); js("S.dark=S.dark?0:1;draw(2);1"); shot('08_theme')
+    sh('settings put system font_scale 1.3'); time.sleep(2); shot('09_bigfont'); sh('settings put system font_scale 1.0')
+    c = crashed(); check('कोई क्रैश नहीं', not c, c)
+
+
+try: main()
+except Exception as e: import traceback; say('FAIL रुका', traceback.format_exc()); say(crashed()[:2]); shot('99_stop')
