@@ -74,7 +74,7 @@ jobs:
           sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
           git diff --stat
           mkdir -p android/app/src/direct integration_test
-          cp ../tools/qa_emu/google-services.fake.json android/app/src/direct/google-services.json
+          cp ../tools/qa_emu/fake_firebase.json android/app/src/direct/google-services.json
           cp ../tools/qa_emu/flow_test.dart integration_test/flow_test.dart
           flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
           flutter build apk --debug --flavor direct --target-platform android-x64 --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=OPREP_UNLOCK_SECRET=qa-only -t integration_test/flow_test.dart
