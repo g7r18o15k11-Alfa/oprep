@@ -134,11 +134,14 @@ async function sync(full) {
 }
 
 /* ---------- फ़ोटो और रसीद की तस्वीरें ---------- */
-async function phPull() {
-  const want = Y.list.filter(x => x.photo && (!PH.has(x.key) || !PH.m.get(x.key).up)); if (!want.length) return; const mt = {};
-  if (!Y.st.dir) try { const f = ((await Y.http('https://www.googleapis.com/drive/v3/files?orderBy=createdTime&fields=files(id)&q=' + encodeURIComponent("name='ALFA छात्र फ़ोटो' and mimeType='application/vnd.google-apps.folder' and trashed=false"))).files || [])[0]; if (f) { Y.st.dir = f.id; Y.saveSt(); } } catch (e) { }
-  if (Y.st.dir) try { let pg = ''; do { const r = await Y.http(`https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=nextPageToken,files(id,modifiedTime)&q=${encodeURIComponent(`'${Y.st.dir}' in parents and trashed=false`)}${pg && '&pageToken=' + pg}`); (r.files || []).forEach(f => { mt[f.id] = f.modifiedTime; }); pg = r.nextPageToken || ''; } while (pg); } catch (e) { }
-  let n = 0; for (const x of want) { const p = PH.m.get(x.key), m = mt[x.photo] || ''; if (p && (!m || p.mt === m || (!p.mt && Date.parse(m) - p.at < 6e5))) { if (m && !p.mt) p.mt = m; continue; } const src = await gFile(x.photo); if (!src) continue; PH.put(x.key, { src, at: Date.now(), up: 0, mt: m }); if (++n % 10 === 0) calm(); } if (n) { calm(); FACE.todo(); }
+async function phPull() {                                              // बदली हुई फ़ोटो का Drive-ID वही रहता है, इसलिए समय मिलाते हैं
+  const l = Y.list.filter(x => x.photo); if (!l.length) return; let mt = {}, n = 0; try { mt = await Y.photoTimes(); } catch (e) { }
+  for (const x of l) {
+    const id = x.photo, p = PH.m.get(x.key), m = mt[id] || ''; if (p && (p.up || (m ? p.mt === m : !p.fid || p.fid === id))) continue;
+    const src = await gFile(id); if (!src || PH.m.get(x.key) !== p) continue;      // उतरते-उतरते यहीं नई खींच ली गई: वही रहे
+    PH.put(x.key, { src, at: Date.now(), up: 0, mt: m, fid: id }); if (++n % 10 === 0) calm();
+  }
+  if (n) { calm(); FACE.todo(); }
 }
 const DIRR = 'ALFA अकादमी रसीदें';
 const PIC = (() => {

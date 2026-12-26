@@ -62,6 +62,7 @@ def main():
     check('इंटरनेट की ख़बर', js('Android.isOnline()') is True)
     # भंडार: हिंदी, 3 MB, हटाना, कुंजियाँ
     check('भंडार: लिखा वही पढ़ा', js("(()=>{const s='छात्र ₹ '.repeat(3e5);Android.storePut('zz_1',s);const r=Android.storeGet('zz_1')===s&&Android.storeKeys('zz_')==='zz_1';Android.storePut('zz_1',null);return r&&Android.storeGet('zz_1')==null&&!Android.storeKeys('zz_')})()") is True)
+    if int(i['sdk']) >= 33: sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
     js(PAGE); r = js('emuStart(1)'); check('नकली Google से मिलान, छात्र, फ़ीस', r == '||', r); shot('02_home')
     for t in ['att', 'stu', 'money', 'log']:
         r = js(f"(()=>{{S.stack=[];S.tab='{t}';draw(2);return document.querySelector('main').innerText.length}})()"); say('  पन्ना', t, r)
@@ -85,9 +86,9 @@ def main():
     if PKG not in top(): sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
     # SMS: पहले बिना अनुमति, फिर अनुमति के साथ असली भेजना (emulator का नकली नेटवर्क)
     r = js("N.ask('sendSms','9000000001','x').then(JSON.stringify)"); check('अनुमति बिना SMS नहीं', 'PERM' in str(r), r)
-    sh(f'pm grant {PKG} android.permission.SEND_SMS')
+    sh(f'pm grant {PKG} android.permission.SEND_SMS'); g = js('JSON.stringify({G:F.G,D:F.D})'); sh(f'am force-stop {PKG}'); time.sleep(1)
     if not web(): return
-    js(PAGE); r = js('emuStart(0)'); check('बंद-चालू पर डेटा वही, मिलान साफ़', r == '||' and js('D.pays.length') and js('D.S.length') == 14, [r, js('D.pays.length'), js('D.S.length')])
+    js('window.EMUG=' + g + ';1'); js(PAGE); r = js('emuStart(0)'); check('बंद-चालू पर डेटा वही, मिलान साफ़', r == '||' and js('D.pays.length') and js('D.S.length') == 14, [r, js('D.pays.length'), js('D.S.length')])
     r = js("N.ask('sendSms','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। '.repeat(4)).then(JSON.stringify)"); check('लंबा हिंदी SMS गया', '"ok":true' in str(r), r)
     # कैमरा
     sh(f'pm grant {PKG} android.permission.CAMERA'); js("A.scan();1"); time.sleep(6); r = js("(()=>{const v=document.querySelector('video');return v?v.videoWidth+'x'+v.readyState:'नहीं'})()"); check('कैमरा चला', re.match(r'[1-9]\d+x[34]', str(r)), r); shot('06_scan'); back()
@@ -100,8 +101,9 @@ def main():
     say('  OCR', r); check('OCR से जवाब आया', '"ok"' in str(r), r)
     js("Android.beep(true);Android.keepOn(true);Android.keepOn(false);Android.setBars('#1b1430',false);1")
     # बिना नेट, बाहर जाना-लौटना, ज़बरदस्ती बंद
-    js("F.online=false;1"); js("(async()=>{S.stack=[];await A.take('STUKEY1002');S.f.amt='321';await A.takeOk();commit();return 1})()"); time.sleep(.5); sh(f'am force-stop {PKG}'); time.sleep(1); check('ज़बरदस्ती बंद के बाद खुला', web())
+    g = js('JSON.stringify({G:F.G,D:F.D})'); js("F.online=false;1"); js("(async()=>{S.stack=[];await A.take('STUKEY1002');S.f.amt='321';await A.takeOk();commit();return 1})()"); time.sleep(.5); sh(f'am force-stop {PKG}'); time.sleep(1); check('ज़बरदस्ती बंद के बाद खुला', web())
     check('बिना नेट ली फ़ीस बची', js("D.pays.filter(p=>p.amt===321).length") == 1, js("D.pays.length")); shot('07_after')
+    js('window.EMUG=' + g + ';1'); js(PAGE); r = js('emuStart(0)'); check('नेट लौटने पर शीट में एक बार', r == '||' and js("F.G['फ़ीस'].filter(x=>String(x[4])==='321').length") == 1, r)
     js("S.stack=[];S.tab='home';draw(2);1"); back(); t = top(); check('वापस बटन से ऐप पीछे गया, बंद नहीं', PKG not in t and sh(f'pidof {PKG}'), t)
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); js("S.dark=S.dark?0:1;draw(2);1"); shot('08_theme')
     sh('settings put system font_scale 1.3'); time.sleep(2); shot('09_bigfont'); sh('settings put system font_scale 1.0')

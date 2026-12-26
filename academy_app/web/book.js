@@ -40,7 +40,11 @@
       if (put.length) await o.http(U('/values:batchUpdate'), J({ valueInputOption: 'RAW', data: put }));
       B.st.made = '1'; save();
     }
-    const read = async ranges => ((await o.http(U('/values:batchGet?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE&' + ranges.map(r => 'ranges=' + enc(r)).join('&')))).valueRanges || []).map(v => str(v.values || []));
+    const read = async ranges => {
+      let r; try { r = await o.http(U('/values:batchGet?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE&' + ranges.map(r => 'ranges=' + enc(r)).join('&'))); }
+      catch (e) { const m = e.code === 'HTTP400' && /parse range: '?([^'!]+)/i.exec(e.message || ''); throw m || /parse range/i.test(e.message || '') ? E('GONE', m ? m[1] : 'हिसाब वाले') : e; }      // टैब किसी ने हटाया या उसका नाम बदला: नया ख़ाली टैब नहीं बनाना
+      return (r.valueRanges || []).map(v => str(v.values || []));
+    };
 
     /** नई पंक्तियाँ पढ़ना। आख़िरी पढ़ी पंक्ति अपनी जगह न मिले (किसी ने छाँटा या मिटाया) या नया दिन हो तो पूरा टैब दोबारा */
     async function pull(full) {
@@ -51,8 +55,10 @@
       save();
     }
     function take(t, rows, all) {
-      const c = cur(t), w = TABS[t]; if (all) { if (!rows.length || rows[0][0] !== w[0] || w.some((x, j) => (rows[0][j] || '') !== x)) { B.st.made = ''; throw E('HEAD', `"${t}" टैब का शीर्षक नहीं मिला`); } }
+      const c = cur(t), w = TABS[t]; if (all) { if (!rows.length && c.m) throw E('GONE', t); if (!rows.length || rows[0][0] !== w[0] || w.some((x, j) => (rows[0][j] || '') !== x)) { B.st.made = ''; throw E('HEAD', `"${t}" टैब का शीर्षक नहीं मिला`); } }
       const nw = rows.slice(1).filter(r => r[0]), ids = new Set(nw.map(r => r[0]));
+      if (all && c.m && (!nw.length || c.m - nw.length > 5)) throw E('GONE', t);      // शीट से बहुत पंक्तियाँ ग़ायब: फ़ोन वाली प्रति बची रहे
+      c.m = all ? nw.length : (c.m || 0) + nw.length;
       if (ids.size) B.st.out[t] = out(t).filter(r => !ids.has(String(r[0])));
       if (all || nw.length) { o.on(t, nw.map(r => w.map((_, i) => r[i] === undefined ? '' : r[i])), all); if (out(t).length) o.on(t, out(t).map(r => r.map(String)), false); }
       const base = all ? 1 : c.n; c.n = base + rows.length - 1; c.last = rows[rows.length - 1][0] || ''; c.day = o.day();

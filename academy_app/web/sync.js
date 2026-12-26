@@ -239,20 +239,26 @@
       let n = 0; const by = new Map(Y.list.map(x => [x.key, x]));
       for (const k of await o.photo.keys()) {
         const p = await o.photo.get(k), x = by.get(k); if (!p || !p.up || !x || x._hold || x._loc || x._new) continue;
-        const b64 = p.src.split(',')[1]; let id = x.photo || '';
-        if (id) { try { await http(UPL + '/' + enc(id) + '?uploadType=multipart&fields=id', Object.assign({ method: 'PATCH' }, mp({}, b64))); } catch (e) { if (e.code !== 'HTTP404') throw e; id = ''; } }
+        const b64 = p.src.split(',')[1]; let id = x.photo || '', f;
+        if (id) { try { f = await http(UPL + '/' + enc(id) + '?uploadType=multipart&fields=id,modifiedTime', Object.assign({ method: 'PATCH' }, mp({}, b64))); } catch (e) { if (e.code !== 'HTTP404') throw e; id = ''; } }
         if (!id) {
           const dir = await folder(), q = `name='${k}.jpg' and '${dir}' in parents and trashed=false`; let old;
           try { old = ((await http(DRV + '?spaces=drive&fields=files(id)&q=' + enc(q))).files || [])[0]; } catch (e) { if (e.code === 'HTTP404') { Y.st.dir = ''; saveSt(); } throw e; }
-          id = old ? (await http(UPL + '/' + enc(old.id) + '?uploadType=multipart&fields=id', Object.assign({ method: 'PATCH' }, mp({}, b64))), old.id)
-            : (await http(UPL + '?uploadType=multipart&fields=id', Object.assign({ method: 'POST', once: 1 }, mp({ name: k + '.jpg', parents: [dir] }, b64)))).id;
+          f = old ? await http(UPL + '/' + enc(old.id) + '?uploadType=multipart&fields=id,modifiedTime', Object.assign({ method: 'PATCH' }, mp({}, b64)))
+            : await http(UPL + '?uploadType=multipart&fields=id,modifiedTime', Object.assign({ method: 'POST', once: 1 }, mp({ name: k + '.jpg', parents: [dir] }, b64)));
+          id = old ? old.id : f.id;
           if (x.photo !== id) { (x._d = x._d || {}).photo = { o: x.photo || '', t: ist(now()) }; x.photo = id; }
         }
-        const cur = await o.photo.get(k); if (cur && cur.at === p.at) await o.photo.put(k, Object.assign({}, cur, { up: 0 }));
+        const cur = await o.photo.get(k); if (cur && cur.at === p.at) await o.photo.put(k, Object.assign({}, cur, { up: 0, mt: (f && f.modifiedTime) || '', fid: id }));
         n++; put();
       }
       return n;
     }
+    Y.photoTimes = async () => {                                       // Drive की हर फ़ोटो कब बदली: { id: समय }। फ़ोल्डर न हो तो बनाता नहीं
+      const out = {}, dirs = (await http(DRV + '?spaces=drive&orderBy=createdTime&fields=files(id)&q=' + enc(`name='${DIR}' and mimeType='application/vnd.google-apps.folder' and trashed=false`))).files || [];
+      for (const d of dirs) { let pg = ''; do { const r = await http(DRV + '?spaces=drive&pageSize=1000&fields=nextPageToken,files(id,modifiedTime)&q=' + enc(`'${d.id}' in parents and trashed=false`) + (pg && '&pageToken=' + enc(pg))); (r.files || []).forEach(f => { out[f.id] = f.modifiedTime; }); pg = r.nextPageToken || ''; } while (pg); }
+      return out;
+    };
 
     /* ---------- पूरा चक्र ---------- */
     async function cycle() {

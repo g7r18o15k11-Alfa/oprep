@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCb;
     private ToneGenerator tone;
     private TextRecognizer ocr;
+    private int smsReq = (int) (System.currentTimeMillis() & 0xFFFFFFF);   // हर टुकड़े का अलग PendingIntent (data नहीं: IntentFilter में data न होने से जवाब नहीं पहुँचता)
     private final Map<String, int[]> smsLeft = new HashMap<>();   // cbId → {बाकी टुकड़े, गड़बड़}
 
     private final BroadcastReceiver smsRx = new BroadcastReceiver() {
@@ -471,8 +472,8 @@ public class MainActivity extends Activity {
                     ArrayList<String> parts = m.divideMessage(text);
                     ArrayList<PendingIntent> pi = new ArrayList<>();
                     smsLeft.put(cbId, new int[]{parts.size(), 0});
-                    for (int i = 0; i < parts.size(); i++) pi.add(PendingIntent.getBroadcast(MainActivity.this, (cbId + "#" + i).hashCode(),
-                            new Intent(ACT_SMS).setPackage(getPackageName()).setData(Uri.parse("alfa:" + cbId + "/" + i)).putExtra("cb", cbId), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT));
+                    for (int i = 0; i < parts.size(); i++) pi.add(PendingIntent.getBroadcast(MainActivity.this, ++smsReq,
+                            new Intent(ACT_SMS).setPackage(getPackageName()).putExtra("cb", cbId), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT));
                     m.sendMultipartTextMessage(number, null, parts, pi, null);
                 } catch (Exception e) { smsLeft.remove(cbId); cb(cbId, err("SEND", e.getMessage())); }
             });

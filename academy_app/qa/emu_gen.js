@@ -5,7 +5,7 @@ console.log(`window.emuStart = async full => {
 ${rd('fake.js')}
   const Q = { COLS: ALFASync.COLS };
 ${l.slice(a, b).join('\n')}
-  const F = window.F = module.exports(ALFASync.COLS); mk(F); const S0 = window.fetch.bind(window), ask0 = N.ask;
+  const F = window.F = module.exports(ALFASync.COLS); if (window.EMUG) { Object.assign(F.G, EMUG.G); Object.assign(F.D, EMUG.D); } else mk(F); const S0 = window.fetch.bind(window), ask0 = N.ask;
   window.fetch = async (u, o = {}) => { if (!String(u).startsWith('https://') || String(u).startsWith(location.origin)) return S0(u, o); const r = await F.http(String(u), o); if (!r.status) throw new Error('net'); return r.bin ? new Response(Uint8Array.from(atob(r.bin.b64), c => c.charCodeAt(0)), { status: 200 }) : new Response(JSON.stringify(r.json || {}), { status: r.status }); };
   N.ask = (m, ...x) => m === 'getToken' ? Promise.resolve({ ok: true, token: 'T' }) : m === 'pickAccount' ? Promise.resolve({ ok: true, email: 'test@example.com' }) : ask0(m, ...x);
   const ph = { ev: async f => f(), a: async (n, v) => { await A[n](v); commit(); } };

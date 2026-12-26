@@ -20,7 +20,7 @@ const N = (() => {
 /* ---------- फ़ोटो: फ़ोन में एन्क्रिप्टेड, पर्दे पर छोटा पता (blob) ---------- */
 const PH = (() => {
   const m = new Map(), blob = src => { const [h, b] = src.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: (/data:([^;]+)/.exec(h) || [])[1] || 'image/jpeg' })); };
-  const set = (k, r) => { const o = m.get(k); if (o) URL.revokeObjectURL(o.url); m.set(k, { ...r, url: blob(r.src) }); }, io = r => ({ src: r.src, at: r.at, up: r.up || 0, mt: r.mt || '' });
+  const set = (k, r) => { const o = m.get(k); if (o) URL.revokeObjectURL(o.url); m.set(k, { ...r, url: blob(r.src) }); }, io = r => ({ src: r.src, at: r.at, up: r.up || 0, mt: r.mt || '', fid: r.fid || '' });
   const P = { m, has: k => m.has(k), url: k => (m.get(k) || {}).url || '', src: k => (m.get(k) || {}).src || '',
     put(k, r) { set(k, r); N.put('ph_' + k, io(r)); }, add(k, src) { P.put(k, { src, at: Date.now(), up: 1 }); },
     ready: null, load() { return P.ready || (P.ready = (async () => { const l = N.keys('ph_'); for (let i = 0; i < l.length; i++) { const r = N.get(l[i], null); if (r && r.src && !m.has(l[i].slice(3))) set(l[i].slice(3), r); if (i % 12 === 11) await new Promise(r => setTimeout(r, 0)); } })()); },
@@ -54,9 +54,13 @@ function why(e) {
   if (c === 'CANCELLED') return H('खाता नहीं चुना गया या अनुमति नहीं दी गई।', 'No account chosen, or permission was not given.');
   if (c === 'HTTP403' || c === 'HTTP404') return /disabled|has not been used/i.test(m) ? H('Google Cloud में Sheets या Drive API चालू नहीं है।', 'The Sheets or Drive API is off in Google Cloud.') : H('इस खाते को छात्र-शीट खोलने की अनुमति नहीं है।', 'This account cannot open the student sheet.');
   if (c === 'LEDGER') return H('नए रोल नंबर रुके हैं: ', 'New roll numbers are on hold: ') + m;
+  if (c === 'GONE') return H(`शीट के "${m}" टैब से पुरानी पंक्तियाँ ग़ायब हैं। फ़ोन की प्रति सुरक्षित है। Google Sheets में File › Version history से पुराना रूप लौटाइए।`, `Old rows are missing from the "${m}" tab. The copy on this phone is safe. In Google Sheets, use File › Version history to restore it.`);
   if (c === 'NOAPP') return H('यह काम केवल फ़ोन वाले ऐप में होता है।', 'This works only in the phone app.');
   return m || H('शीट से नहीं मिल पाया। थोड़ी देर बाद फिर दबाइए।', 'Could not reach the sheet. Try again shortly.');
 }
 const Y = ALFASync({ sheetId: CFG.sheetId, app: 'अकादमी', http: gHttp, load: N.get, save: N.put, photo: PH.api, moved: (a, b) => window.onMoved && onMoved(a, b) });
 Y.list = N.get('adms', []);
 window.DEMO = DEMO;
+
+/* पुराने WebView में flex का gap है या नहीं */
+(() => { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute'; d.innerHTML = '<i></i><i></i>'; document.documentElement.appendChild(d); if (!d.scrollHeight) document.documentElement.classList.add('ng'); d.remove(); })();

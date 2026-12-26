@@ -34,15 +34,15 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 .pad{padding:10px 12px}.nt{background:var(--nt);color:var(--nti);padding:9px 12px;font-size:15px}
 /* आज */
 .hero{background:var(--ch);color:#fff;padding:4px 14px 14px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
-.ring{position:relative;width:132px;height:132px}.ring svg{width:100%;height:100%}.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}.ring b{font:700 40px/1 Rajdhani,sans-serif}.ring span{font-size:14px;color:#cfcbe4;margin-top:3px}
+.ring{position:relative;width:132px;height:132px}.ring svg{width:100%;height:100%}.ring div{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}.ring b{font:700 40px/1 Rajdhani,sans-serif}.ring span{font-size:14px;color:#cfcbe4;margin-top:3px}
 .hero h1{font-size:34px;line-height:1.1}.hero p{font-size:15px;color:#cfcbe4}.hero .pay{display:block;width:100%;min-height:44px}
 .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;height:118px;padding:6px 12px 10px}.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;font-weight:600}.bars i{display:block;width:100%;background:var(--ac);min-height:3px;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}.bars .t i{background:var(--hi)}.bars small{font-size:14px;font-weight:500;color:var(--mut)}
 /* हाज़िरी का निशान */
 .tick{flex:none;min-width:92px;min-height:46px;padding:0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;border:2px solid var(--ln);background:var(--sf)}.tick.on{background:var(--ok);color:var(--oki);border-color:transparent}
 .pbar{height:7px;background:var(--ln)}.pbar i{display:block;height:100%;background:var(--ac)}
 /* शीट */
-.shade{position:absolute;inset:0;z-index:5;background:rgba(10,6,24,.62);display:flex;align-items:flex-end}.shade.mid{align-items:center;padding:12px}
-.bk{position:absolute;inset:0;width:100%}
+.shade{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;background:rgba(10,6,24,.62);display:flex;align-items:flex-end}.shade.mid{align-items:center;padding:12px}
+.bk{position:absolute;top:0;right:0;bottom:0;left:0;width:100%}
 .sheet{position:relative;width:100%;max-height:95%;display:flex;flex-direction:column;background:var(--sf);border-top:3px solid var(--hi);animation:up .2s ease-out}.sheet.full{height:100%;max-height:100%;border:0}
 .sh{flex:none;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;background:var(--ch);color:#fff;min-height:52px}.sh h2{flex:1;min-width:0;font-size:23px;line-height:1.25}
 .sb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.sf{flex:none;padding:9px 12px calc(10px + env(safe-area-inset-bottom));background:var(--sf);border-top:1px solid var(--ln);display:grid;gap:8px}
@@ -61,7 +61,7 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 .beds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bed{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:14px;font-weight:600;overflow:hidden}.bed .av{width:38px;height:38px}.bed span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bed.e{border:2px dashed var(--ac);color:var(--ac)}.bed.e svg{width:20px;height:20px}
 /* स्कैन */
 .cam{position:relative;flex:1;min-height:0;background:linear-gradient(180deg,#141a24,#05060a);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
-.vf{position:relative;width:min(230px,62vw);aspect-ratio:1;background:#fff;padding:14px}.vf canvas,.vf img{width:100%;height:100%;display:block;image-rendering:pixelated}.vf::after{content:"";position:absolute;left:-14px;right:-14px;height:3px;background:var(--hi);box-shadow:0 0 18px 4px var(--hi);animation:scan 1.5s ease-in-out infinite alternate}
+.vf{position:relative;width:min(230px,62vw);height:min(230px,62vw);background:#fff;padding:14px}.vf canvas,.vf img{width:100%;height:100%;display:block;image-rendering:pixelated}.vf::after{content:"";position:absolute;left:-14px;right:-14px;height:3px;background:var(--hi);box-shadow:0 0 18px 4px var(--hi);animation:scan 1.5s ease-in-out infinite alternate}
 .cr{position:absolute;width:34px;height:34px;border:4px solid var(--hi)}
 .hit{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center}.hit .av{width:150px;height:150px}.hit h1{font-size:36px;line-height:1.1}.hit .ok{background:#0b7a3e;padding:7px 20px;font-size:20px;font-weight:600}
 .shot{display:block;width:100%;max-width:400px;margin:0 auto;box-shadow:0 4px 22px rgba(0,0,0,.25)}
@@ -89,11 +89,15 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 .syb{flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 12px;background:var(--nt);color:var(--nti);font-size:14px;font-weight:600}.syb .el{flex:1}.syb b{flex:none;text-decoration:underline}.syb.bad{background:var(--bad);color:var(--badi)}
 .mn{display:flex;align-items:center;justify-content:space-between;background:var(--sf2)}.mn b{font-size:17px;font-weight:600}
 .rimg{display:block;max-width:100%;max-height:46vh;margin:10px auto;min-height:60px}
-.lay{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden}.lay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:#000;color:#fff;overflow:hidden}.lay video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
 .lt,.lb,.ln{position:absolute;left:0;right:0}.lt{top:0;display:flex;align-items:center;justify-content:space-between;padding:6px;background:rgba(5,6,10,.72)}.lt b{flex:1;font-size:18px;font-weight:600;padding:0 8px}
 .lb{bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:rgba(5,6,10,.72)}.lb .chip{color:var(--ink);background:var(--sf2)}.lb .chip.pri{background:var(--ac);color:var(--aci)}
 .ln{bottom:112px;text-align:center;font-size:17px;font-weight:600;padding:8px 16px;text-shadow:0 1px 6px #000}.ln small{font-size:14px;font-weight:500}
-.sq{position:absolute;left:50%;top:44%;width:min(66vw,290px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--hi);clip-path:polygon(0 0,24% 0,24% 4px,76% 4px,76% 0,100% 0,100% 24%,calc(100% - 4px) 24%,calc(100% - 4px) 76%,100% 76%,100% 100%,76% 100%,76% calc(100% - 4px),24% calc(100% - 4px),24% 100%,0 100%,0 76%,4px 76%,4px 24%,0 24%)}
+.sq{position:absolute;left:50%;top:44%;width:min(66vw,290px);height:min(66vw,290px);transform:translate(-50%,-50%);border:3px solid var(--hi);clip-path:polygon(0 0,24% 0,24% 4px,76% 4px,76% 0,100% 0,100% 24%,calc(100% - 4px) 24%,calc(100% - 4px) 76%,100% 76%,100% 100%,76% 100%,76% calc(100% - 4px),24% calc(100% - 4px),24% 100%,0 100%,0 76%,4px 76%,4px 24%,0 24%)}
 .fb{position:absolute;border:3px solid}.fb b{position:absolute;left:-3px;bottom:100%;padding:2px 9px;font-size:15px;white-space:nowrap}
 .hit2{position:absolute;left:10px;right:10px;bottom:96px;z-index:2;display:flex;align-items:center;gap:12px;padding:12px;background:#0b7a3e;color:#fff}.hit2.no{background:#a01b14}.hit2[hidden]{display:none}.hit2 .av{width:96px;height:96px}.hit2 b{font-size:24px;line-height:1.25;font-weight:700}.hit2 .st{font-size:17px;font-weight:600}.hit2 .chip{flex:none}
-.lgn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}.lgn img{width:132px}.lgn h1{font-size:36px}
+.lgn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}.lgn img{width:132px;padding:14px;background:#fff;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}.lgn h1{font-size:36px}
+
+/* पुराना WebView (Chrome 84 से पहले): flex में gap नहीं चलता, इसलिए वही दूरी margin से */
+.ng header>*+*,.ng .find>*+*,.ng .chip>*+*,.ng .tick>*+*,.ng .btn>*+*,.ng .row>*+*,.ng .sh>*+*,.ng .syb>*+*,.ng .h>*+*,.ng .kv>*+*,.ng .ch>*+*,.ng .ph>*+*,.ng .hit2>*+*,.ng .th b>*+*,.ng .lg span>*+*,.ng [style*="display:flex"]>*+*{margin-left:9px}
+.ng .fl>*,.ng .tags>*,.ng .lg>*{margin:0 7px 5px 0}.ng .lgn>*+*{margin-top:14px}.ng .th>*+*,.ng .hit>*+*,.ng .pl button>*+*{margin-top:6px}
