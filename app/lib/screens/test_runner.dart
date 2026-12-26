@@ -327,7 +327,7 @@ class TestScreen extends StatefulWidget {
 class TestScreenState extends State<TestScreen> {
   final Map<int, int> answers = {};
   int index = 0;
-  late final DateTime _start = AppScope.read(context).now;
+  late final DateTime _start;
   Timer? _timer;
   int _left = 0;
   bool _submitted = false;
@@ -405,6 +405,7 @@ class TestScreenState extends State<TestScreen> {
   void initState() {
     super.initState();
     final st = AppScope.read(context);
+    _start = st.now; // पहले late था और पहली बार जमा करते समय बनता था, इसलिए समय हमेशा 00:00 आता था
     _bank = McqResumeBank.of(st);
     if (widget.resume != null) _restore(widget.resume!);
     if (spec.examMode && allExams.contains(spec.exam)) unawaited(st.repo.manifest(spec.exam).then((_) {}, onError: (_) {})); // नतीजे में विषय का नाम दिखे, भीतरी कोड नहीं
@@ -473,6 +474,11 @@ class TestScreenState extends State<TestScreen> {
     if (ok) submit();
   }
 
+  /// लगा समय: घड़ी वाले टेस्ट में घड़ी से (अधूरा छोड़कर दोबारा खोला हो तो पहले का भी), बाकी में खोलने से अब तक
+  int get _spentSec => spec.examMode && spec.durationSec != null
+      ? (spec.durationSec! - _left).clamp(0, spec.durationSec!)
+      : AppScope.read(context).now.difference(_start).inSeconds;
+
   /// जमा — अंक (negative marking सहित), प्रगति, सिक्के, रिकॉर्ड (recordRun — खेल-मोड भी यही बुलाता है)
   void submit({bool auto = false}) {
     if (_submitted) return;
@@ -481,7 +487,7 @@ class TestScreenState extends State<TestScreen> {
     _bank.clear(_rkey);
     final st = AppScope.read(context);
     final run = recordRun(st, spec, qs, answers,
-        durationSec: st.now.difference(_start).inSeconds, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
+        durationSec: _spentSec, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
     Navigator.pushReplacement(
         context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto)));
   }

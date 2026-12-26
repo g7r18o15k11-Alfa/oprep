@@ -982,6 +982,31 @@ void main() {
         await t.pump(const Duration(seconds: 1));
       });
 
+      testWidgets('$lang इंतज़ार-शीट बंद होते समय सूचना आए तो नीचे का पन्ना न हटे', (t) async {
+        _phone(t);
+        final (st, svc) = await me(t, lang);
+        const f = FriendRow(uid: _a, username: 'aarav_kne', status: 'ok');
+        await t.runAsync(() async => expect(await svc.send(f: f, draft: _mathDraft()), isNull));
+        await t.pumpWidget(_app(st, const Scaffold(body: Text('home'))));
+        navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: LiveWaitSheet(friend: f))));
+        await _settle(t, 6);
+        expect(find.byType(LiveWaitSheet), findsOneWidget);
+        navigatorKey.currentState!.pop();
+        await t.pump(const Duration(milliseconds: 20));
+        expect(find.byType(LiveWaitSheet), findsOneWidget);
+        await t.runAsync(() async {
+          await svc.cancel();
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        expect(svc.cur?.state, 'cancelled');
+        await _settle(t, 10);
+        expect(find.byType(LiveWaitSheet), findsNothing);
+        expect(find.text('home'), findsOneWidget);
+        await t.runAsync(svc.close);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 1));
+      });
+
       for (final w in lang == 'hi' ? [360.0, 320.0] : [360.0]) {
         testWidgets('$lang ${w.toInt()} मैच-रूम: कमरा → 3-2-1 → प्रश्न (दोस्त ✓) → सही उत्तर → नतीजा', (t) async {
           _phone(t, w: w);

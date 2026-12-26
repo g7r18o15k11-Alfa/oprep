@@ -229,7 +229,7 @@ class _AttentionPopupState extends State<AttentionPopup> {
   void _close(String r) {
     if (_done || !mounted) return;
     _done = true;
-    Navigator.of(context).pop(r);
+    closeOwnPage(context, r);
   }
 
   @override

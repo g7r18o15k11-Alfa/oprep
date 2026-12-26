@@ -730,10 +730,10 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
     if (!mounted || _left || m == null) return;
     if (m.state == 'accepted' || m.state == 'live') {
       _left = true;
-      Navigator.pop(context, 'go');
+      closeOwnPage(context, 'go');
     } else if (m.state == 'cancelled') {
       _left = true;
-      Navigator.pop(context, 'close');
+      closeOwnPage(context, 'close');
     } else {
       setState(() {});
     }
@@ -801,7 +801,7 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
                   await svc.cancel();
                   if (context.mounted && !_left) {
                     _left = true;
-                    Navigator.pop(context, 'close');
+                    closeOwnPage(context, 'close');
                   }
                 },
               ),
