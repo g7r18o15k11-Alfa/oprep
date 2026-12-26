@@ -446,6 +446,14 @@ Route<T> page<T>(Widget w) {
   return MaterialPageRoute<T>(builder: (_) => g);
 }
 
+/// अपने-आप (सूचना, घड़ी, service) बंद होने वाला popup/शीट: केवल अपना पन्ना हटाओ। फ़ोन के बैक बटन से पहले ही बंद हो चुका हो
+/// तो कुछ नहीं; नहीं तो दूसरा pop नीचे का मुख्य पन्ना हटा देता था (स्वतंत्र जाँच, 27 दिसं 2026)। ऊपर कोई और पन्ना खुला हो तो वह बचा रहता है।
+void closeOwnPage<T extends Object?>(BuildContext context, [T? result]) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isActive) return;
+  route.isCurrent ? Navigator.of(context).pop(result) : Navigator.of(context).removeRoute(route, result);
+}
+
 String fmtHM(AppState st, int seconds) {
   final m = seconds ~/ 60;
   final h = m ~/ 60, mm = m % 60;
