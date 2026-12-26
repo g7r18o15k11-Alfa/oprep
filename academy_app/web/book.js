@@ -1,6 +1,7 @@
 /* शीट के नीचे-जुड़ने-वाले टैब (फ़ीस, कैश, रोजनामचा, हाज़िरी...)। DOM नहीं छूता; जाँच: ../qa/book_test.js
- *   const B = ALFABook({ sheetId, http (sync.js वाला, गड़बड़ पर throw), load(k,d), save(k,v), day() → 'YYYY-MM-DD', on(tab, rows, reset) })
+ *   const B = ALFABook({ sheetId, http (sync.js वाला, गड़बड़ पर throw), load(k,d), save(k,v), day() → 'YYYY-MM-DD', on(tab, rows, reset), have(tab) → फ़ोन की पंक्तियाँ })
  * नियम: पंक्ति का पहला खाना id है। कुछ नहीं मिटता, कुछ नहीं बदलता। हर बार पहले पढ़ना, फिर भेजना, फिर पढ़कर पक्का करना;
+ * पैसे वाले टैब (STRICT) में फ़ोन की एक भी पंक्ति शीट में न मिले या उसकी रक़म बदली हो तो फ़ोन की प्रति वही रहती है और B.lost() बताता है; B.back() उसे शीट में लौटाता है।
  * पंक्ति "भेजनी बाकी" से तभी हटती है जब वह शीट से वापस पढ़ ली जाए, इसलिए जवाब खोने पर न छूटती है, न दो बार जुड़ती है। */
 (function (G) {
   'use strict';
@@ -13,6 +14,8 @@
     'हाज़िरी': ['id', 'तारीख़', 'सत्र', 'key', 'रोल', 'नाम', 'समय', 'कैसे', 'ऐप', 'लिखा_कब'],
     'ऐप_डेटा': ['id', 'समय', 'ऐप', 'प्रकार', 'key', 'डेटा'],
   };
+  /** पैसे वाले टैब: कौन-से खाने हाथ से बदलें तो बताना है, और कौन-से खाने संख्या हैं */
+  const STRICT = { 'फ़ीस': [1, 3, 4, 5, 7, 10], 'कैश': [1, 3, 4, 5, 12], 'स्टाफ़': [1, 4, 6] }, NUM = { 'फ़ीस': [4, 5], 'कैश': [4], 'स्टाफ़': [4] };
   const SUM = 'फ़ीस_सार', SUMC = ['key', 'बाकी', 'अगली तारीख़', 'हिसाब_कब'], API = 'https://sheets.googleapis.com/v4/spreadsheets/';
   const colA = n => { let s = ''; for (; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
   const E = (code, msg) => { const e = new Error(msg || code); e.code = code; return e; };
@@ -57,12 +60,30 @@
     function take(t, rows, all) {
       const c = cur(t), w = TABS[t]; if (all) { if (!rows.length && c.m) throw E('GONE', t); if (!rows.length || rows[0][0] !== w[0] || w.some((x, j) => (rows[0][j] || '') !== x)) { B.st.made = ''; throw E('HEAD', `"${t}" टैब का शीर्षक नहीं मिला`); } }
       const nw = rows.slice(1).filter(r => r[0]), ids = new Set(nw.map(r => r[0]));
-      if (all && c.m && (!nw.length || c.m - nw.length > 5)) throw E('GONE', t);      // शीट से बहुत पंक्तियाँ ग़ायब: फ़ोन वाली प्रति बची रहे
+      if (STRICT[t]) check(t, rows, all, ids);
+      else if (all && c.m && (!nw.length || c.m - nw.length > 5)) throw E('GONE', t);      // शीट से बहुत पंक्तियाँ ग़ायब: फ़ोन वाली प्रति बची रहे
       c.m = all ? nw.length : (c.m || 0) + nw.length;
       if (ids.size) B.st.out[t] = out(t).filter(r => !ids.has(String(r[0])));
-      if (all || nw.length) { o.on(t, nw.map(r => w.map((_, i) => r[i] === undefined ? '' : r[i])), all); if (out(t).length) o.on(t, out(t).map(r => r.map(String)), false); }
+      if (all || nw.length) { o.on(t, nw.map(r => w.map((_, i) => r[i] === undefined ? '' : r[i])), all && !bad(t)); if (out(t).length) o.on(t, out(t).map(r => r.map(String)), false); }
       const base = all ? 1 : c.n; c.n = base + rows.length - 1; c.last = rows[rows.length - 1][0] || ''; c.day = o.day();
       if (!c.last && rows.length > 1) c.n = 0;                             // बीच में ख़ाली id: अगली बार पूरा पढ़ो
+    }
+    /** पैसे वाला टैब: फ़ोन की कौन-सी पंक्ति शीट में नहीं, किसकी रक़म बदली हुई है */
+    const bad = t => { const g = (B.st.lost || {})[t]; return !!g && !!(g.miss.length || g.chg.length); };
+    function check(t, rows, all, ids) {
+      const L = B.st.lost = B.st.lost || {}; if (!all) { if (L[t]) L[t].miss = L[t].miss.filter(i => !ids.has(i)); return; }
+      const mine = new Set(out(t).map(r => String(r[0]))), at = new Map(); rows.forEach((r, i) => { if (i && r[0] && !at.has(r[0])) at.set(r[0], i); });
+      const g = L[t] = { miss: [], chg: [] }; for (const r of o.have ? o.have(t) : []) { const id = String(r[0]); if (mine.has(id)) continue; const i = at.get(id); if (i == null) g.miss.push(id); else if (STRICT[t].some(j => String(rows[i][j] == null ? '' : rows[i][j]) !== String(r[j] == null ? '' : r[j]))) g.chg.push({ id, n: i + 1, now: rows[i][NUM[t][0]] || '' }); }
+    }
+    /** [{ t, id, now? }]: now = शीट में हाथ से लिखी रक़म; न हो तो पंक्ति ही ग़ायब */
+    B.lost = () => Object.entries(B.st.lost || {}).flatMap(([t, g]) => g.miss.map(id => ({ t, id })).concat(g.chg.map(c => ({ t, id: c.id, now: c.now }))));
+    /** फ़ोन वाली सही पंक्तियाँ शीट में लौटाना: ग़ायब वाली उसी id से जुड़ती हैं, बदली हुई अपनी जगह ठीक होती है। अगले मिलान में होता है */
+    B.back = () => { const l = B.lost(); for (const { t, id, now } of l) if (now === undefined && !out(t).some(r => String(r[0]) === id)) out(t).push(numb(t, o.have(t).find(r => r[0] === id))); for (const { t } of l) cur(t).n = 0; if (l.some(x => x.now !== undefined)) B.st.fix = 1; save(); return l.length; };
+    const numb = (t, r) => r.map((v, i) => NUM[t].includes(i) && /^\d+$/.test(v) ? +v : v);
+    /** अभी-अभी पढ़ी जगह पर ही लिखना: ठीक पहले pull पूरा टैब पढ़ चुका होता है */
+    async function mend() {
+      const put = []; for (const [t, g] of Object.entries(B.st.lost || {})) for (const c of g.chg) { const r = o.have(t).find(x => x[0] === c.id); if (r) put.push({ range: `'${t}'!A${c.n}`, values: [numb(t, r)] }); cur(t).n = 0; }
+      if (put.length) await o.http(U('/values:batchUpdate'), J({ valueInputOption: 'RAW', data: put })); delete B.st.fix; save();
     }
     async function push() {
       let n = 0;
@@ -74,12 +95,12 @@
       const h = JSON.stringify(rows); if (h === B.st.sum) return 0; const n = Math.max(rows.length, B.st.sumN || 0), v = [...Array(n)].map((_, i) => rows[i] ? rows[i].concat(at) : ['', '', '', '']);
       if (n) await o.http(U('/values:batchUpdate'), J({ valueInputOption: 'RAW', data: [{ range: `'${SUM}'!A2:D${n + 1}`, values: v }] })); B.st.sum = h; B.st.sumN = rows.length; save(); return rows.length;
     };
-    async function cycle(full) { await ensure(); await pull(full); let n = 0; if (B.pending()) { n = await push(); await pull(); } return { sent: n, left: B.pending() }; }
+    async function cycle(full) { await ensure(); await pull(full); let n = 0; if (B.st.fix) { await mend(); await pull(); } if (B.pending()) { n = await push(); await pull(); } return { sent: n, left: B.pending() }; }
     /** जवाब खोया (5xx या नेट) तो शुरू से: पहले पढ़ना */
     B.run = full => B.busy || (B.busy = (async () => { for (let k = 0; ; k++) try { return await cycle(full); } catch (e) { if (!e.once || k > 2) throw e; } })().finally(() => { B.busy = null; }));
     B.reset = () => { B.st.tabs = {}; B.st.made = ''; save(); };
     return B;
   }
-  G.ALFABook = Object.assign(make, { TABS, SUM, SUMC });
+  G.ALFABook = Object.assign(make, { TABS, SUM, SUMC, STRICT });
   if (typeof module !== 'undefined') module.exports = G.ALFABook;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,7 +6,7 @@
  */
 (function (G) {
   'use strict';
-  const RULES = { adm: 1000, single: 1000, combo: 1200, hostel: 5000, hg: 5000, mode: 'cal', last: 5, grace: 10 };
+  const RULES = { adm: 1000, single: 1000, combo: 1200, hostel: 5000, hg: 5000, mode: 'cal', last: 5, grace: 10, hfrom: '2027-01' };   // hfrom: हॉस्टल पैकेज इससे पहले के किसी महीने में नहीं
   const pad = n => String(n).padStart(2, '0');
   const dim = (y, m) => new Date(y, m, 0).getDate();                     // महीने के दिन (m = 1..12)
   const addM = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return y + '-' + pad(m); };
@@ -26,13 +26,14 @@
     for (let i = 0; i < 600; i++) {
       const ym = addM(f.from.slice(0, 7), i), cal = R.mode === 'cal', d = i === 0 ? f.from : cal ? ym + '-01' : onDay(ym, day);
       if (d > end) break;
-      const p = planAt(f, cal ? onDay(ym, 31) : d);                      // महीने के बीच बदला प्लान उसी महीने से
+      let p = planAt(f, cal ? onDay(ym, 31) : d);                        // महीने के बीच बदला प्लान उसी महीने से
+      if (p.type === 'hostel' && ym < R.hfrom) { p = f.plans.filter(q => q.type !== 'hostel' && q.from <= onDay(ym, 31)).pop(); if (!p) continue; }   // हॉस्टल शुरू होने से पहले: पुराना प्लान हो तो वही, वरना कुछ नहीं
       if (p.type === 'hg') { if (!hg.has(p.from)) { hg.add(p.from); out.push({ k: 'hg', d: p.from, due: p.from, amt: p.amt != null ? p.amt : rate(R, 'hg', p.from.slice(0, 7)) }); } continue; }
       const w = waived(f, ym);
       out.push({ k: ym, d, due: i === 0 ? d : cal ? ym + '-' + pad(R.last) : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym), w: w ? w.why : '' });
     }
     for (const x of f.extra || []) for (let i = 0; i < (x.every === 'month' ? 600 : 1); i++) {      // अलग फ़ीस-श्रेणी: एक बार या हर महीने
-      const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; out.push({ k: 'x', ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: d, name: x.name, amt: x.amt });
+      const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; out.push({ k: 'x', ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: d, name: x.name, amt: x.amt, h: x.h, less: x.less });
     }
     return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
   }
@@ -44,8 +45,12 @@
     const late = ch.filter(c => c.left && c.due < today);
     return { ch, paid, disc, total, bal: Math.max(0, total - paid - disc), adv: left, late: late.reduce((a, c) => a + c.left, 0), since: late.length ? late[0].due : '' };
   }
+  /** जमा के बाद अगला वह महीना जिसका पैसा अभी नहीं मिला (after के बाद का): { k, d, due } या null */
+  function nextDue(f, pays, after, R) {
+    const l = ledger(f, pays, addM(after.slice(0, 7), 60) + '-28', R).ch; return l.find(c => c.type && c.d > after && c.left) || null;
+  }
   /** फ़ॉर्म से फ़ीस का प्लान */
   const suggest = a => a.hostel === 'हाँ' ? 'hostel' : a.batch === 'दोनों' ? 'combo' : 'single';
-  G.FEE = { RULES, planAt, charges, ledger, suggest, addM, addD };
+  G.FEE = { RULES, planAt, charges, ledger, nextDue, suggest, addM, addD, onDay, rate };
   if (typeof module !== 'undefined') module.exports = G.FEE;
 })(typeof window !== 'undefined' ? window : globalThis);

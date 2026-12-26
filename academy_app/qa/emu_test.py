@@ -22,6 +22,12 @@ def shot(n): time.sleep(.8); subprocess.run(f'adb exec-out screencap -p > {OUT}/
 def check(n, ok, x=''): say('PASS' if ok else 'FAIL', n, '' if ok else str(x)[:600]); return ok
 def top(): return sh("dumpsys activity activities | grep -m2 -E 'ResumedActivity'")
 def back(): sh('input keyevent BACK'); time.sleep(1.2)
+def till(f, n=10):
+    """धीमी मशीन पर असर आने तक 10 सेकंड तक देखना"""
+    for _ in range(n):
+        if f(): return True
+        time.sleep(1)
+    return False
 
 
 def web():
@@ -92,7 +98,7 @@ def main():
     r = js("N.ask('sendSms','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। '.repeat(4)).then(JSON.stringify)"); check('लंबा हिंदी SMS गया', '"ok":true' in str(r), r)
     # कैमरा
     sh(f'pm grant {PKG} android.permission.CAMERA'); js("A.scan();1"); time.sleep(6); r = js("(()=>{const v=document.querySelector('video');return v?v.videoWidth+'x'+v.readyState:'नहीं'})()"); check('कैमरा चला', re.match(r'[1-9]\d+x[34]', str(r)), r); shot('06_scan'); back()
-    check('वापस बटन से स्कैन बंद', js("!document.querySelector('video')") is True)
+    check('वापस बटन से स्कैन बंद', till(lambda: js("!document.querySelector('video')") is True))
     # अलर्ट
     sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS'); js("Android.setAlerts(JSON.stringify([{id:'t1',at:Date.now()-1000,title:'ALFA अकादमी',text:'जाँच की सूचना'}]))"); time.sleep(2)
     r = sh(f'dumpsys jobscheduler | grep -c {PKG}'); check('अलर्ट का काम तय हुआ', re.match(r'[1-9]', r or ''), r)
@@ -104,7 +110,7 @@ def main():
     g = js('JSON.stringify({G:F.G,D:F.D})'); js("F.online=false;1"); js("(async()=>{S.stack=[];await A.take('STUKEY1002');S.f.amt='321';await A.takeOk();commit();return 1})()"); time.sleep(.5); sh(f'am force-stop {PKG}'); time.sleep(1); check('ज़बरदस्ती बंद के बाद खुला', web())
     check('बिना नेट ली फ़ीस बची', js("D.pays.filter(p=>p.amt===321).length") == 1, js("D.pays.length")); shot('07_after')
     js('window.EMUG=' + g + ';1'); js(PAGE); r = js('emuStart(0)'); check('नेट लौटने पर शीट में एक बार', r == '||' and js("F.G['फ़ीस'].filter(x=>String(x[4])==='321').length") == 1, r)
-    js("S.stack=[];S.tab='home';draw(2);1"); back(); t = top(); check('वापस बटन से ऐप पीछे गया, बंद नहीं', PKG not in t and sh(f'pidof {PKG}'), t)
+    js("S.stack=[];S.tab='home';draw(2);1"); back(); till(lambda: PKG not in top()); t = top(); check('वापस बटन से ऐप पीछे गया, बंद नहीं', PKG not in t and sh(f'pidof {PKG}'), t)
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); js("S.dark=S.dark?0:1;draw(2);1"); shot('08_theme')
     sh('settings put system font_scale 1.3'); time.sleep(2); shot('09_bigfont'); sh('settings put system font_scale 1.0')
     c = crashed(); check('कोई क्रैश नहीं', not c, c)

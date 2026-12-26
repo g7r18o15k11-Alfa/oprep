@@ -111,7 +111,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           script: |
             adb install -r academy_app/android/app/build/outputs/apk/release/rel.apk
-            timeout 1200 python3 academy_app/qa/emu_rel.py out || true
+            timeout 1700 python3 academy_app/qa/emu_rel.py out || true
       - name: नतीजे
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }

@@ -39,6 +39,7 @@ import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.telephony.SmsManager;
 import android.util.Base64;
+import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
@@ -46,6 +47,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -97,6 +99,8 @@ public class MainActivity extends Activity {
     private boolean authRead;
     private PermissionRequest camReq;
     private ValueCallback<Uri[]> fileCb;
+    private static long goneAt;      // पन्ना पिछली बार कब गिरा, और एक मिनट में कितनी बार
+    private static int goneN;
     private ToneGenerator tone;
     private TextRecognizer ocr;
     private int smsReq = (int) (System.currentTimeMillis() & 0xFFFFFFF);   // हर टुकड़े का अलग PendingIntent (data नहीं: IntentFilter में data न होने से जवाब नहीं पहुँचता)
@@ -147,6 +151,19 @@ public class MainActivity extends Activity {
                 openExternal(r.getUrl().toString(), null);
                 return true;
             }
+            /** पन्ना चलाने वाली प्रक्रिया सिस्टम ने मारी (कम मेमोरी) या गिरी: न सँभालें तो Android पूरा ऐप चुपचाप बंद कर देता है। पन्ना नए सिरे से खोलते हैं; हर काम फ़ोन में पहले ही सहेजा होता है */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                Log.w("ALFA", "पन्ना फिर से खोल रहे हैं, crash=" + d.didCrash());
+                root.removeView(v);
+                v.destroy();
+                web = null;
+                long now = System.currentTimeMillis();
+                goneN = now - goneAt < 60000 ? goneN + 1 : 1;
+                goneAt = now;
+                if (goneN > 3) { toast("पन्ना नहीं खुल रहा। फ़ोन के दूसरे ऐप बंद करके फिर खोलिए"); finish(); } else recreate();
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             /** getUserMedia: पहले Android की CAMERA अनुमति, फिर WebView को। */
@@ -189,6 +206,7 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (web == null) return;
         web.evaluateJavascript("(window.__back&&window.__back())?'1':'0'", v -> {
             if (v == null || !v.contains("1")) moveTaskToBack(true);   // ऐप बंद नहीं, पीछे: अधूरा काम बचा रहे
         });
@@ -203,7 +221,7 @@ public class MainActivity extends Activity {
     }
 
     // ---------- JS कॉलबैक ----------
-    private void js(String s) { if (web != null) runOnUiThread(() -> web.evaluateJavascript(s, null)); }
+    private void js(String s) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(s, null); }); }
 
     private void cb(String id, JSONObject o) { if (id != null) js("window.__nb&&window.__nb(" + JSONObject.quote(id) + "," + JSONObject.quote(o.toString()) + ")"); }
 
@@ -583,7 +601,7 @@ public class MainActivity extends Activity {
                 if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90);
                 if (good) tone.startTone(ToneGenerator.TONE_PROP_BEEP, 120); else tone.startTone(ToneGenerator.TONE_SUP_ERROR, 350);
             } catch (Exception ignored) {}
-            runOnUiThread(() -> web.performHapticFeedback(good ? HapticFeedbackConstants.VIRTUAL_KEY : HapticFeedbackConstants.LONG_PRESS));
+            runOnUiThread(() -> { if (web != null) web.performHapticFeedback(good ? HapticFeedbackConstants.VIRTUAL_KEY : HapticFeedbackConstants.LONG_PRESS); });
         }
 
         @JavascriptInterface

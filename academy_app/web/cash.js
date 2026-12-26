@@ -6,7 +6,7 @@
   'use strict';
   const accOf = m => m === 'नकद' ? 'cash' : 'bank', day = d => Math.round(Date.parse(d + 'T00:00Z') / 864e5);
   const fees = (pays, name) => pays.filter(p => p.amt && !p.void).map(p => ({ id: 'fee:' + p.no, date: p.date, time: p.time || '', dir: 'in', amt: p.amt, acc: accOf(p.mode), head: 'फ़ीस', to: name(p.key), utr: p.utr, src: 'fee', no: p.no, key: p.key }));
-  const live = list => { const old = new Set(list.map(e => e.fix).filter(Boolean)); return list.filter(e => !old.has(e.id) && !e.del); };   // सुधारी गई पुरानी एंट्री गिनती से बाहर, पर दिखती रहती है
+  const live = list => { const old = new Set(list.map(e => e.fix).filter(Boolean)); return list.filter(e => !old.has(e.id) && !e.del); };   // सुधारी या रद्द की गई पुरानी एंट्री गिनती से बाहर, पर दिखती रहती है; del = रद्द करने वाली ₹0 की पंक्ति
   const sum = (l, dir, acc) => l.reduce((a, e) => a + (e.dir === dir && (!acc || e.acc === acc) ? e.amt : 0), 0);
   /** किसी दिन के अंत का बाकी: शुरुआती रक़म + आया − गया */
   const balance = (open, list, till) => { const l = live(list).filter(e => e.date <= till); return { cash: open.cash + sum(l, 'in', 'cash') - sum(l, 'out', 'cash'), bank: open.bank + sum(l, 'in', 'bank') - sum(l, 'out', 'bank') }; };
