@@ -25,7 +25,7 @@ def rules():
             for n, r in enumerate(lines):
                 if pyq and not r['pyq']:
                     continue
-                if r['new'] in v:
+                if r['new'] in v and (r['old'] in r['new'] or r['old'] not in v):  # नया पाठ पुराने का टुकड़ा हो तो भी बदले
                     used[n] += 1
                 elif r['old'] in v:
                     v = v.replace(r['old'], r['new'])

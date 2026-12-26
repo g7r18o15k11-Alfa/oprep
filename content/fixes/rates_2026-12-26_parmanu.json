@@ -1,0 +1,23 @@
+{
+ "स्रोत": "missing_topics_26dec/English_26dec/परमाणु_ऊर्जा_सुधार.tsv (QA PASS, 26 दिसं 2026)",
+ "pyq": true,
+ "lines": [
+  {
+   "old": "आज केवल **दो** क्षेत्र सार्वजनिक क्षेत्र के लिए आरक्षित हैं: **परमाणु ऊर्जा** और **रेल परिचालन**।",
+   "new": "बाद में केवल **दो** क्षेत्र आरक्षित रह गए: **परमाणु ऊर्जा** और **रेल परिचालन**। **SHANTI अधिनियम 2025** (24 दिसंबर 2026 से लागू) में भारतीय निजी कंपनियों को भी लाइसेंस लेकर परमाणु बिजलीघर लगाने की छूट का प्रावधान है; निजी भागीदारी नियम अधिसूचित होने पर ही शुरू होगी।"
+  },
+  {
+   "old": "Today, only **two** sectors are reserved for the public sector: **atomic energy** and **railway operations**.",
+   "new": "Later only **two** sectors remained reserved: **atomic energy** and **railway operations**. The **SHANTI Act 2025** (in force from 24 December 2026) provides for Indian private companies also to set up nuclear power plants with a licence; private participation will begin only after the rules are notified."
+  },
+  {
+   "old": "1991 के सुधारों के बाद भी परमाणु ऊर्जा सार्वजनिक क्षेत्र के लिए आरक्षित रही।",
+   "new": "1991 के सुधारों के बाद भी परमाणु ऊर्जा सार्वजनिक क्षेत्र के लिए आरक्षित रही। SHANTI अधिनियम 2025 (24 दिसंबर 2026 से लागू) में भारतीय निजी कंपनियों को भी लाइसेंस लेकर परमाणु बिजलीघर लगाने की छूट का प्रावधान है; निजी भागीदारी नियम अधिसूचित होने पर ही शुरू होगी।"
+  },
+  {
+   "old": "Even after the reforms of 1991, atomic energy remained reserved for the public sector.",
+   "new": "Even after the reforms of 1991, atomic energy remained reserved for the public sector. The SHANTI Act 2025 (in force from 24 December 2026) provides for Indian private companies also to set up nuclear power plants with a licence; private participation will begin only after the rules are notified."
+  }
+ ],
+ "questions": []
+}

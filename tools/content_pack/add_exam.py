@@ -578,6 +578,8 @@ def main(exam, master):
             more = [q for p in sorted(glob.glob(f'{PACK}/{ex}/q/{sid}/*.json.gz')) for q in read(p) if '-mqf-' not in q['id'] and (q.get('t') or '')[3:].upper() in codes]
             for q in sorted(more, key=lambda q: hashlib.md5(q['id'].encode()).hexdigest()):
                 code = q['t'][3:].upper()
+                if '-mq-' in q['id'] and f"{exam}-q-{q['id'].rsplit('-', 1)[-1]}" in real:  # वही बैंक-प्रश्न इस परीक्षा का अपना है; पाठ सुधरने से चाबी अलग हो सकती है
+                    continue
                 if sum(bool(x.get('x')) for x in rows[q['t']]) < SKILL and q.get('xe') and good(q, sid) and not broken(q) and not FLAT.search(' | '.join([q['q'], *q['o']])):
                     add(code, 'sk-' + q['id'], {x: q[x] for x in SKEEP if q.get(x) is not None}, 'गणित-तर्क')
     by = collections.defaultdict(list)

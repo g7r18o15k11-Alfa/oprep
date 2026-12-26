@@ -1,0 +1,31 @@
+{
+ "स्रोत": "missing_topics_26dec/English_26dec/तथ्य_सुधार_3_और.tsv (26 दिसं 2026)",
+ "pyq": true,
+ "lines": [
+  {
+   "old": "भारत में चाय की खेती **रॉबर्ट फ़ॉर्च्यून** के प्रयासों से संभव हुई।",
+   "new": "**रॉबर्ट फ़ॉर्च्यून** 1848 से 1851 के बीच चीन से चाय के पौधे भारत लाए।"
+  },
+  {
+   "old": "**जोहानेस गुटेनबर्ग** (1400-58)",
+   "new": "**जोहानेस गुटेनबर्ग** (लगभग 1400-1468; NCERT में 1458)"
+  },
+  {
+   "old": "बहादुर शाह ने पुर्तगालियों को दीव सौंपा",
+   "new": "बहादुर शाह ने पुर्तगालियों को दीव में क़िला बनाने दिया"
+  },
+  {
+   "old": "Tea cultivation in India became possible through the efforts of **Robert Fortune**.",
+   "new": "**Robert Fortune** brought tea plants from China to India between 1848 and 1851."
+  },
+  {
+   "old": "**Johannes Gutenberg** (1400-58)",
+   "new": "**Johannes Gutenberg** (about 1400-1468; NCERT gives 1458)"
+  },
+  {
+   "old": "Bahadur Shah handed Diu over to the Portuguese",
+   "new": "Bahadur Shah let the Portuguese build a fort at Diu"
+  }
+ ],
+ "questions": []
+}
