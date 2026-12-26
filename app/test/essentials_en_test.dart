@@ -8,7 +8,7 @@ import 'package:oprep/content/essentials.dart';
 
 void main() {
   final dev = RegExp('[ऀ-ॿ]');
-  for (final exam in const ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
+  for (final exam in const ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']) {
     test('$exam: Essential Kit English में पूरी English', () {
       final j = jsonDecode(utf8.decode(gzip.decode(File('assets/content/$exam/essentials.json.gz').readAsBytesSync())));
       final cat = EssentialsCatalog.fromJson(j);

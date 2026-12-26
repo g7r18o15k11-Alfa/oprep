@@ -95,9 +95,9 @@ void main() {
       // हर परीक्षा की नौकरी मिलती है (मेनू से खोलने पर छात्र की परीक्षा पहले से चुनी)
       // BSSC की आधिकारिक सूचना यहाँ से नहीं खुली: कार्ड नहीं, पन्ने पर साफ़ सूचना (NotCheckedNote)
       for (final e in allExams) {
-        expect(d.hasJob(e), e != 'bssc', reason: e);
-        expect(d.hasSyllabus(e), e != 'bssc', reason: e);
-        if (e == 'bssc') continue;
+        expect(d.hasJob(e), e != 'bssc' && e != 'ssc_chsl', reason: e);
+        expect(d.hasSyllabus(e), e != 'bssc' && e != 'ssc_chsl', reason: e);
+        if (e == 'bssc' || e == 'ssc_chsl') continue;
         expect(d.job(d.jobFor(e)).exam, e);
         expect(d.syl(d.syllabusFor(e)).exam, e);
       }

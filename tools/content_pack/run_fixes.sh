@@ -7,6 +7,7 @@ export PYTHONDONTWRITEBYTECODE=1 OL_EN_DIR="${OL_EN_DIR:-/mnt/project-files/exam
 NOTES="${NOTES:-/mnt/project-files/exam_packs/study_notes}"
 T=tools/content_pack
 fix() { python3 -I $T/apply_fixes.py || [ $? = 1 ]; }  # 1 = कोई पुराना पाठ नहीं मिला (नीचे सूची छपती है)
+python3 -I $T/fix_print_marks.py
 python3 -I $T/fill_mcq.py --clear
 python3 -I $T/hide_questions.py --restore | head -1
 python3 -I $T/fill_oneliners.py --clear

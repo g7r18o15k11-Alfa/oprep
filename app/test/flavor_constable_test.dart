@@ -110,7 +110,7 @@ void main() {
     expect(st.profile.exams, ['sipahi']);
     expect(st.currentExam, 'sipahi');
     expect(st.examAvailable('sipahi'), isTrue);
-    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
+    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']) {
       expect(st.examAvailable(e), isFalse, reason: e);
     }
     // मुख्य-ऐप वाले मित्र का दरोगा MCQ मैच: "प्रश्न इस फ़ोन में नहीं" (कोई crash नहीं)
@@ -144,7 +144,7 @@ void main() {
       expect(find.byKey(const ValueKey('ob_brand_lang')), findsOneWidget);
       expect(find.byKey(const ValueKey('ob_locked_exam')), findsOneWidget);
       expect(find.text(s.t('exam_sipahi')), findsOneWidget);
-      for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
+      for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']) {
         expect(find.text(s.t('exam_$e')), findsNothing);
       }
       // पहले चरण पर पीछे जाने का तीर नहीं (परीक्षा-चरण है ही नहीं)
@@ -250,7 +250,7 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const ValueKey('settings_version')), 400, scrollable: list);
     await settle(t);
     expect(find.text(s.t('my_exams'), skipOffstage: false), findsNothing);
-    for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
+    for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']) {
       expect(find.text(s.t('exam_$e'), skipOffstage: false), findsNothing, reason: e);
     }
     expect(find.textContaining('in.oprep.constable'), findsOneWidget);
@@ -265,7 +265,7 @@ void main() {
     navigatorKey.currentState!.push(page(const ProfileEditScreen()));
     await settle(t);
     expect(find.text(st.s.t('fq_exams'), skipOffstage: false), findsNothing);
-    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
+    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']) {
       expect(find.text(st.s.t('exam_$e'), skipOffstage: false), findsNothing, reason: e);
     }
     await t.tap(find.byKey(const ValueKey('prof_save')));

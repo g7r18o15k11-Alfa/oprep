@@ -129,7 +129,8 @@ def main():
            'ntpc': {'size': 100, **build(passed('NT1'), CFG['NT1']['size'], names)},
            'sscgd': {'size': 80, **build(passed('SGD'), CFG['SGD']['size'], names)},
            'agniveer': {'size': 50, **build(agniveer(), {'ALL': 50}, names)},
-           'bssc': {'size': 150, **build(passed('BSC'), CFG['BSC']['size'], names)}}
+           'bssc': {'size': 150, **build(passed('BSC'), CFG['BSC']['size'], names)},
+           'ssc_chsl': {'size': 100, **build(passed('CHL'), CFG['CHL']['size'], names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
     assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)

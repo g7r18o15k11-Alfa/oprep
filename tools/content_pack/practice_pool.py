@@ -100,8 +100,9 @@ def make(exam, doubt):
             news = sub == 'current_affairs' or 'समसामयिक' in topics.get(q.get('t'), ('',))[0]
             text = f"{q.get('q')} {q.get('qe')}"
             key = canon(q.get('q') or q.get('qe')) + '|' + canon(o[q['a']])
+            # अंग्रेज़ी व्याकरण के असली प्रश्न बिना व्याख्या भी (कुंजी आयोग की): नहीं तो असली पेपर का चौथाई हिस्सा मॉक से छूट जाता
             why = ('बने मॉक में' if q['id'] in built or key in built else 'शक वाली कुंजी' if q['id'] in doubt else
-                   'बिना व्याख्या' if not q.get('x') else 'पुरानी अग्निवीर ख़बर' if q['id'] in OLD_CA | NOT_IN_MOCKS or exam == 'agniveer' and news and not q['id'].startswith('agniveer-ca-') else
+                   'बिना व्याख्या' if not (q.get('x') or sub == 'english' and (q.get('xe') or q.get('or') == 'pyq')) else 'पुरानी अग्निवीर ख़बर' if q['id'] in OLD_CA | NOT_IN_MOCKS or exam == 'agniveer' and news and not q['id'].startswith('agniveer-ca-') else
                    'पुरानी ख़बर' if sub not in ('maths', 'reasoning', 'hindi', 'english') and stale(q, news) else
                    'रेखा नहीं' if LINED.search(text) and not re.search('[_“‘"\'<(]', text) else
                    'चित्र नहीं' if FIGURE.search(text) and 'बोधांश' not in text and '|' not in text else
@@ -163,5 +164,5 @@ def make(exam, doubt):
 
 if __name__ == '__main__':
     doubt = set(json.load(open(DOUBT, encoding='utf-8')))
-    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc'):
+    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl'):
         make(e, doubt)

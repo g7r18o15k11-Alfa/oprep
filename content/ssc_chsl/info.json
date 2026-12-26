@@ -1,0 +1,91 @@
+{
+ "exam": "ssc_chsl",
+ "name_hi": "SSC CHSL (10+2): LDC, JSA और DEO",
+ "name_en": "SSC CHSL (10+2): LDC, JSA & DEO",
+ "checked": "2026-12-26",
+ "basis": "CHSL 2026 की सूचना (7 सितंबर 2026) का टियर-1 पैटर्न, दूसरे स्रोतों से। असली प्रश्न: 2008 से 2024।",
+ "source": "https://successfied.in/exams/ssc-chsl",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "12वीं पास या समकक्ष। कुछ विभागों के DEO पद के लिए 12वीं में विज्ञान और गणित ज़रूरी।",
+    "source_url": "https://guidely.in/exams/ssc/ssc-chsl",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "18 से 27 वर्ष, 1 अगस्त 2026 के अनुसार (जन्म 2 अगस्त 1999 से 1 अगस्त 2008 के बीच)। आरक्षित वर्गों को सरकारी नियम से छूट।",
+    "source_url": "https://iceacademy.in/resources/ssc-chsl/syllabus",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "कोई PET नहीं। टियर-2 में कौशल-परीक्षा या टाइपिंग होती है।",
+   "source_url": "https://guidely.in/exams/ssc/ssc-chsl",
+   "secondary": true,
+   "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 100,
+     "marks": 200,
+     "duration_min": 60,
+     "sections": {
+      "अंग्रेज़ी": 25,
+      "सामान्य बुद्धि (तर्क)": 25,
+      "गणित": 25,
+      "सामान्य जागरूकता": 25
+     }
+    },
+    "source_url": "https://successfied.in/exams/ssc-chsl",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 2 अंक, ग़लत उत्तर पर 0.50 अंक कटता है।",
+    "source_url": "https://successfied.in/exams/ssc-chsl",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "टियर-1 दिसंबर 2026 में चल रही है। कोई स्रोत 3 से 31 दिसंबर लिखता है, कोई 30 नवंबर से 31 दिसंबर। अपनी तारीख़ प्रवेश-पत्र से देखें।",
+    "source_url": "https://www.karmasandhan.com/ssc-chsl-recruitment-2026/",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "लगभग 2,536 पद (अस्थायी संख्या)।",
+    "source_url": "https://guidely.in/exams/ssc/ssc-chsl",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://ssc.gov.in",
+   "source_url": "https://ssc.gov.in"
+  }
+ },
+ "conflicts": [
+  "टियर-1 की तारीख़: कुछ स्रोत 3 से 31 दिसंबर 2026, कुछ 30 नवंबर से 31 दिसंबर 2026 लिखते हैं।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 2,
+   "duration_min": 60,
+   "negative": 0.5,
+   "stage_hi": "टियर-1",
+   "stage_en": "Tier-1",
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.50 अंक कटेगा",
+   "negative_note_en": "0.50 mark deducted per wrong answer",
+   "source_url": "https://successfied.in/exams/ssc-chsl",
+   "negative_source_url": "https://successfied.in/exams/ssc-chsl",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

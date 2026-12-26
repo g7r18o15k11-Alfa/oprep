@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279};
+    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -43,7 +43,7 @@ void main() {
 
   test('English नोट: हिंदी वाले जैसा ही ढाँचा (खंड, तालिका, बिंदु) और देवनागरी नहीं', () {
     var n = 0;
-    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']) {
+    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']) {
       for (final f in Directory('assets/content/$exam/notes').listSync().whereType<File>()) {
         final d = _gz(f) as Map;
         final en = d['md_en'] as String?;

@@ -40,7 +40,7 @@ def sec_of(code, ex):
     return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
-AB = {'ntpc': 'NT1', 'sscgd': 'SGD', 'bssc': 'BSC'}
+AB = {'ntpc': 'NT1', 'sscgd': 'SGD', 'bssc': 'BSC', 'ssc_chsl': 'CHL'}
 
 
 def rows_master(ex):
@@ -204,5 +204,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc']:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl']:
         build(x)

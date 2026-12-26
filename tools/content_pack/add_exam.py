@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from add_study_notes import write  # noqa: E402
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from clean_text import clean  # noqa: E402
-from fill_mcq import good, key, words  # noqa: E402
+from fix_print_marks import fix as clean_marks  # noqa: E402
+from fill_mcq import good, key as hkey, words  # noqa: E402
 
 MNT = '/mnt/project-files/exam_packs/'
 sys.path.append(MNT + 'exam_analysis/tools')
@@ -28,13 +29,14 @@ SUBJECTS = [  # पैक का विषय, हिंदी, English, मा�
     ('chemistry', 'रसायन विज्ञान', 'Chemistry', ['CHE']), ('bio', 'जीव विज्ञान', 'Biology', ['BIO']),
     ('general_science', 'पर्यावरण, कंप्यूटर और विज्ञान-तकनीक', 'Environment, Computer & Sci-Tech', ['ENV', 'STC']),
     ('misc', 'स्थिर सामान्य ज्ञान और कला-संस्कृति', 'Static GK, Art & Culture', ['SGK', 'ART']), ('current_affairs', 'समसामयिकी', 'Current Affairs', ['CA']),
-    ('maths', 'गणित', 'Mathematics', ['MAT']), ('reasoning', 'तर्कशक्ति (मानसिक क्षमता)', 'Reasoning (Mental Ability)', ['REA']), ('hindi', 'हिंदी', 'Hindi', ['HIN'])]
+    ('maths', 'गणित', 'Mathematics', ['MAT']), ('reasoning', 'तर्कशक्ति (मानसिक क्षमता)', 'Reasoning (Mental Ability)', ['REA']), ('hindi', 'हिंदी', 'Hindi', ['HIN']),
+    ('english', 'अंग्रेज़ी', 'English', ['ENG'])]
 QT = {'नकारात्मक (कौन नहीं)': 'negative', 'कथन वाले': 'statement', 'सुमेलन (जोड़ी)': 'match', 'क्रम / कालक्रम': 'sequence', 'अभिकथन-कारण': 'assertion', 'गणना': 'numeric'}
 CHAPTER_EN = {'STC-COM': 'Computer and Information Technology'}
 TOPIC_EN = {}
 CFG = {
     'bssc': {
-        'ab': 'BSC', 'src': ('subject_books/BSC_COMMON/bsc_pyq_questions.json', 'subject_books/BSC_COMMON/bsc_pyq_hin.json'), 'missing': 'missing_topics_25dec/bssc',
+        'ab': 'BSC', 'src': ('subject_books/BSC_COMMON/bsc_pyq_questions.json', 'subject_books/BSC_COMMON/bsc_pyq_hin.json'), 'missing': ('missing_topics_25dec/bssc',),
         'recent': 2020, 'updated': '2026-12-26', 'n': 150, 'min': 135, 'mark': 4, 'neg': 1,
         'sections': [(50, ['HIS', 'GEO', 'POL', 'ECO', 'BHR', 'SGK', 'ART', 'CA']), (50, ['PHY', 'CHE', 'BIO', 'ENV', 'STC', 'MAT']), (50, ['REA'])],
         'like': 'inter',  # विषय-अनुपात इंटर स्तर की प्रारंभिक पालियों से
@@ -55,7 +57,15 @@ CFG = {
                   '2020-12-25': 'BSSC प्रथम इंटर स्तरीय मुख्य परीक्षा', '2022-12-24': 'BSSC तृतीय स्नातक स्तरीय प्रारंभिक परीक्षा'},
         # बिना चित्र के हल न होने वाले या मिटे/ग़लत छपे प्रश्न
         'drop': {'MQ-097042', 'MQ-097041', 'MQ-107460', 'MQ-091025'},
+        'basis': 'खंड: सामान्य अध्ययन 50, सामान्य विज्ञान और गणित 50, मानसिक क्षमता 50; खंड के भीतर इंटर स्तर की असली प्रारंभिक पालियों (2017–18) का अनुपात',
         'ca': 'agniveer', 'ca_more': ('ntpc', 'mb-ca-bhr-01')},
+    'ssc_chsl': {
+        # 2024–25 के पूरे पेपर केवल अंग्रेज़ी में मिले, इसलिए पूरा असली पेपर नहीं; असली प्रश्न: मास्टर बैंक (हिंदी वाले) और पुस्तिका के द्विभाषी
+        'ab': 'CHL', 'src': (), 'count': 'subject_books/CHL_COMMON/chl_pyq_questions.json', 'oc': 'ssc_chsl', 'name': 'SSC CHSL', 'missing': ('missing_topics_25dec/chsl', 'missing_topics_26dec/chsl'),
+        'recent': 2022, 'updated': '2026-12-26', 'n': 100, 'min': 60, 'mark': 2, 'neg': .5,
+        'sections': [(25, ['ENG']), (25, ['REA']), (25, ['MAT']), (25, ['HIS', 'GEO', 'POL', 'ECO', 'PHY', 'CHE', 'BIO', 'ENV', 'STC', 'SGK', 'ART', 'CA'])],
+        'papers': {}, 'label': {}, 'drop': set(), 'ca': 'agniveer', 'kit': 'sscgd',
+        'basis': 'खंड: अंग्रेज़ी 25, तर्क 25, गणित 25, सामान्य जागरूकता 25; सामान्य जागरूकता के भीतर 2024–25 की असली पालियों का अनुपात'},
 }
 TOP = 40  # हर टॉपिक में कम से कम इतने प्रश्न, जहाँ तक बैंक में हिंदी + English + व्याख्या वाले हों
 DEV = re.compile('[ऀ-ॿ]')
@@ -64,6 +74,10 @@ OLD = [('पेफ', 'फे'), ('पुफ', 'फु'), ('पैफ', 'फै')
 
 LIST = re.compile(r'(?<=[ऀ-ॿ:])([1-9])\.(?=[ऀ-ॿA-Z])')  # "करें:1.गरीबी2.जनसंख्या" की पंक्तियाँ अलग
 GLUE = re.compile(r'(?<=\d)(?=[अ-ह])(?!(?:वें|वीं|वाँ|वां|वी|वा|रा|री|ला|ली|था|थी|ठा|ठी)(?![ऀ-ॿ]))|(?<![A-Za-z])(?<=[A-Z])(?=[क-ह])')  # "50रुपए", "Bखोल"
+
+
+def key(q):
+    return hkey(q) if q.get('o') else re.sub(r'\W+', '', q['qe'] + '|'.join(q['oe']))  # "Choose the correct spelling" वाले कई प्रश्न
 
 
 def tidy(s):
@@ -86,6 +100,17 @@ def word_row(it):
     if h in ('विशेषण', 'स्त्रीलिंग'):
         return f'{w} → {a} ({h})'
     return f'शुद्ध रूप: {w} (अशुद्ध: {a})' if it['head'][0] == 'शुद्ध' else f'{w}: {a}'
+
+
+def ol_row(it):
+    lay = int(it.get('layer') or 2)
+    if not it.get('hi') and it.get('title') and it.get('en'):  # अंग्रेज़ी विषय: नियम अंग्रेज़ी में ही
+        t = f"{it['title']}: {it['en']}"
+        return [t, t, lay]
+    if it.get('type') == 'word' and not DEV.search(' '.join(it['head'])):
+        t = f"{it['word']}: {it['answer']} ({it['head'][1].replace(' (key)', '')})"
+        return [t, t, lay]
+    return [tidy(it.get('hi') or word_row(it)), it.get('en') or '', lay]
 
 
 def texts(x):
@@ -116,6 +141,98 @@ def fields(hq, ho, a, en, x, xe, s, d):
     return q
 
 
+FLAT = re.compile(r'(?<![\d.,/:])\d{1,3} \d{1,3}(?![\d,.:])|(?<![\d,])\d{8,}|√ ?(?:$|[^\d(a-zA-Z{])|\bcm ?[23]\b|[a-z]\d(?!\d)')  # मिटी भिन्न, घात या मूल
+FIG = re.compile(r'चित्र|आकृति|आरेख|ग्राफ|तालिका|सारणी|\b(figure|diagram|graph|table|pie chart|histogram)s?\b', re.I)
+
+
+CAPS = re.compile(r'(?:(?<![\w])[A-Z] ){2,}[A-Z]\b')  # चित्र के बिखरे अक्षर
+UNDER, MARKED = re.compile(r'underlin|\bbold\b|bracketed|रेखांकित|मोटे अक्षर', re.I), re.compile(r'[‘\'“"(\[]')
+SKILL, SKEEP = 60, ('q', 'o', 'a', 'df', 'x', 'qe', 'oe', 'xe', 'qt')
+CLOZE = re.compile(r'blank (?:no\.?|number)|passage|गद्यांश', re.I)
+ENG_ASK = re.compile(r'\b(select|choose|identify|rearrange|spelt|spelling|synonym|antonym|opposite)\b|^(find|pick|which|the following|given|out of|read)\b', re.I)
+
+
+def real_more(k, exam, M, book, sub_of, codes, stat):
+    """असली प्रश्न जो पूरे पेपर के रूप में नहीं: मास्टर बैंक में इस परीक्षा के नाम वाले, और पुस्तिका के द्विभाषी (हिंदी अनुवाद वाले)।"""
+    def flat(q, s):
+        t = ' | '.join([q.get('q') or q['qe'], *(q.get('o') or q['oe'])])
+        return s in ('MAT', 'REA', 'PHY', 'CHE') and FLAT.search(t) or s == 'MAT' and CAPS.search(t) or FIG.search(t)
+
+    def english(qe, oe, a, xe, d):
+        return {'qe': re.sub(r' +([.,?])(?= |$)', r'\1', clean(qe)).strip(), 'oe': [clean(x).strip() for x in oe], 'a': a, 'df': d, **({'xe': xe} if xe and not DEV.search(xe) else {})}
+
+    def ask(m):
+        """पेपर में निर्देश ऊपर अलग से छपा था, बैंक में केवल शब्द/वाक्य है: निर्देश उप-टॉपिक से (हर प्रश्न के तथ्य से मिलाया हुआ)।"""
+        q, u, o = m['qe'].strip(), m['u'][4:], [x.strip() for x in m['oe']]
+        if ENG_ASK.search(q):
+            return q
+        blank, last = '__' in q or '…' in q, o[-1].lower().rstrip('.')
+        if any(x.lower().startswith('no error') for x in o):
+            t = 'Find the part that has an error. If there is none, choose “No error”.'
+        elif last.startswith('no improvement'):
+            t = 'Choose the best improvement for the sentence. If none is needed, choose “No improvement”.'
+        elif blank:
+            t = 'Fill in the blank.'
+        elif all(re.fullmatch('[A-S]{3,6}', x) for x in o):
+            t = 'Arrange the parts in the right order.'
+        elif u == 'VOC-01-01' or u == 'VOC-01-02':
+            t = 'Select the ' + ('synonym' if u[-1] == '1' else 'antonym') + (' of the given word.' if len(q.split()) < 4 else ' of the highlighted word.')
+            if len(q.split()) >= 4 and '(' not in q and '‘' not in q and '"' not in q and '“' not in q:
+                return None  # कौन-सा शब्द रेखांकित था, पता नहीं
+        else:
+            t = {'VOC-02-01': 'Select the one word for the given meaning.', 'VOC-03-01': 'Choose the meaning of the idiom' + (' used in the sentence.' if len(q.split()) > 6 else '.'),
+                 'GRM-02-02': 'Change the voice (active/passive).', 'GRM-02-03': 'Change the narration (direct/indirect speech).'}.get(u)
+        return t and t + '\n' + q
+
+    for i, m in sorted(M.items()):
+        o = max((x for x in m.get('oc') or [] if x[0] == k['oc'] and x[2]), key=lambda x: x[2], default=None)
+        code = m['t']
+        if m['or'] != 'pyq' or not o or code not in codes or code.startswith('CA-') or i in k['drop']:
+            continue
+        s = code[:3]
+        if s == 'ENG':
+            if not m.get('qe') or len(m.get('oe') or []) != 4 or DEV.search(m['qe'] + ' '.join(m['oe'])):
+                continue
+            text = ask(m)
+            if not text:
+                stat['निर्देश नहीं मिला'] += 1
+                continue
+            q = english(text, m['oe'], m['a'], m.get('xe'), m.get('df') or 2)
+            x = tidy(' '.join(m.get('f') or []))
+            if len(x) > 8:
+                q['x'] = x
+        elif m.get('q') and len(m.get('o') or []) == 4:
+            x = m.get('x') or (m.get('f') or [None])[0]
+            q = fields(m['q'], m['o'], m['a'], (m.get('qe'), m.get('oe') or m['o']), x if x and len(x) > 8 else None, m.get('xe'), s, m.get('df') or 2)
+        else:
+            continue
+        if flat(q, s) or s != 'ENG' and broken(q) or s == 'ENG' and len(set(q['oe'])) < 4:
+            stat['टूटा पाठ या बिना चित्र'] += 1
+            continue
+        when = '-'.join(reversed(o[3].split('.'))) if o[3] and re.fullmatch(r'\d\d\.\d\d\.\d{4}', o[3]) else str(o[2])
+        stat['असली (बैंक)'] += 1
+        yield f'{exam}-q-{i[3:]}', {'id': f'{exam}-q-{i[3:]}', 's': sub_of[s.split('-')[0]], **q, 'or': 'pyq', 'y': o[2], 'pl': f"{k['name']} {when}" + (f', पाली {o[4]}' if o[4] else ''), 'c': 'mb-' + code[:7].lower(), 't': 'mb-' + code.lower()}
+    for i, m in sorted(book.items()):
+        code, h, e = m['sid'][:10], m.get('hi') or {}, m.get('en') or {}
+        w = re.match(r'[A-Z]+-(\d{4}-\d\d-\d\d)-S(\d)-(\d+)$', m['mq'].split(':')[-1])
+        if not w or m.get('exam') != k['ab'] or 'असली' not in m['kind'] or code not in codes or code.startswith('CA-') or 'संदिग्ध' in str(m.get('verified')):
+            continue
+        s = code[:3]
+        if s == 'ENG' and len(texts(e)) == 4 and e.get('answer'):
+            q = english('\n'.join(filter(None, [e.get('passage'), e['q']])), texts(e), 'abcd'.index(e['answer']), e.get('explanation') or e.get('solution'), 2)
+        elif len(texts(h)) == 4:
+            q = fields('\n'.join(filter(None, [h.get('passage'), h['q']])), texts(h), 'abcd'.index(h['answer']), ('\n'.join(filter(None, [e.get('passage'), e.get('q')])), texts(e)) if e else None,
+                       h.get('solution') or h.get('fact'), e.get('solution') or e.get('fact'), s, 2)
+        else:
+            continue
+        if FIG.search(q.get('qe') or q['q']) or s != 'ENG' and broken(q) or s == 'ENG' and len(set(q['oe'])) < 4:
+            stat['टूटा पाठ या बिना चित्र'] += 1
+            continue
+        stat['असली (पुस्तिका)'] += 1
+        j = f"{exam}-q-{m['mq'].split(':')[-1].lower()}"
+        yield j, {'id': j, 's': sub_of[s], **q, 'or': 'pyq', 'y': int(w[1][:4]), 'pl': f"{k['name']} {w[1]}, पाली {w[2]}", 'c': 'mb-' + code[:7].lower(), 't': 'mb-' + code.lower()}
+
+
 def main(exam, master):
     k, base = CFG[exam], os.path.join(PACK, exam)
     names_en = json.load(open(f'{ROOT}/app/assets/master/names_en.json', encoding='utf-8'))
@@ -135,16 +252,17 @@ def main(exam, master):
         for b in json.load(open(p, encoding='utf-8'))['blocks']:
             for t in b.get('topics') or []:
                 note_map.setdefault('mb-' + t['key'].lower(), []).append([f"{k['ab']}/json/{os.path.basename(p)}", t['key']])
-    for i in open(f"{MNT}{k['missing']}/PASS_सूची.txt", encoding='utf-8').read().split():
-        n = json.load(open(f"{MNT}{k['missing']}/notes/{i}.json", encoding='utf-8'))
+    for d, i in ((d, i) for d in k['missing'] for i in open(f'{MNT}{d}/PASS_सूची.txt', encoding='utf-8').read().split()):
+        n = json.load(open(f'{MNT}{d}/notes/{i}.json', encoding='utf-8'))
         ready[i] = {'md': n['md'], **({'md_en': n['md_en']} if n.get('md_en') else {})}
     # समसामयिकी: वही ताज़ा नोट, जिनमें किसी दूसरी परीक्षा में पूछे जाने का दावा नहीं
     for p in sorted(glob.glob(f"{PACK}/{k['ca']}/notes/mb-ca-*.json.gz")):
         n = read(p)
         ready[n['topic']] = {f: n[f] for f in ('md', 'md_en') if n.get(f)}
-    ex2, tid = k['ca_more']
-    md = read(f'{PACK}/{ex2}/notes/{tid}.json.gz')['md']
-    ready[tid] = {'md': re.sub(r' \(202\d(?:, 202\d)*\)', '', re.sub(r'^> \*\*[^\n]*वर्ष वाली[^\n]*\n\n|^> वर्ष वाली[^\n]*\n\n', '', md, flags=re.M))}
+    if k.get('ca_more'):
+        ex2, tid = k['ca_more']
+        md = read(f'{PACK}/{ex2}/notes/{tid}.json.gz')['md']
+        ready[tid] = {'md': re.sub(r' \(202\d(?:, 202\d)*\)', '', re.sub(r'^> \*\*[^\n]*वर्ष वाली[^\n]*\n\n|^> वर्ष वाली[^\n]*\n\n', '', md, flags=re.M))}
     assert not set(note_map) & set(ready), set(note_map) & set(ready)
     codes = {i[3:].upper() for i in (*note_map, *ready)}
 
@@ -173,7 +291,7 @@ def main(exam, master):
                 continue
             hq, ho, a, x, en, xe = m['q'], m['o'], m['a'], m.get('x') or r.get('fact'), (m.get('qe'), m.get('oe') or m['o']), m.get('xe')
             if b:
-                h, e = b['hi'], b.get('en')
+                h, e = b.get('hi') or {}, b.get('en')
                 opts = texts(h)
                 if len(opts) == 4 and 'abcd'.index(h['answer']) == a:  # पुस्तिका का साफ़ किया पाठ
                     hq, ho = '\n'.join(filter(None, [h.get('passage'), h['q']])), opts
@@ -193,6 +311,16 @@ def main(exam, master):
                 real[q['id']] = q
                 stat['असली'] += 1
             papers[r['paper']].append(real[q['id']])
+    if k.get('oc'):
+        for i, q in real_more(k, exam, M, book, sub_of, codes, stat):
+            t = (q.get('q') or '') + (q.get('qe') or '')
+            if CLOZE.search(t) and len(t) < 200:  # गद्यांश साथ नहीं
+                stat['गद्यांश छूटा'] += 1
+                continue
+            if UNDER.search(t) and not MARKED.search(t):  # कौन-सा शब्द रेखांकित था, पता नहीं
+                stat['रेखांकन छूटा'] += 1
+                continue
+            real.setdefault(i, clean_marks(q))
     rows = collections.defaultdict(list)
     seen = set()
     for q in real.values():
@@ -212,14 +340,22 @@ def main(exam, master):
         stat[src] += 1
 
     for i, m in sorted(book.items()):  # पुस्तिका के बाकी MCQ (दूसरी परीक्षाओं के, नाम हटाकर)
-        code, h, e = m['sid'][:10], m['hi'], m.get('en')
-        if f'{exam}-q-{i[3:]}' in real or code not in codes or len(texts(h)) != 4 or 'BSSC' in m['kind'] or m['mq'].startswith('MQ:BSSC'):
+        code, h, e = m['sid'][:10], m.get('hi') or {}, m.get('en')
+        if f'{exam}-q-{i[3:]}' in real or code not in codes or len(texts(h)) != 4 or 'BSSC' in m['kind'] or m['mq'].startswith('MQ:'):
             continue
         q = fields('\n'.join(filter(None, [h.get('passage'), h['q']])), texts(h), 'abcd'.index(h['answer']),
                    ('\n'.join(filter(None, [e.get('passage'), e['q']])), texts(e)) if e else None,
                    h.get('solution') or h.get('fact'), (e or {}).get('solution') or (e or {}).get('fact') or (M.get(i) or {}).get('xe'), code[:3], (M.get(i) or {}).get('df') or 2)
         if not broken(q):
             add(code, 'bk-' + i[3:], q, 'पुस्तिका')
+    # गणित और तर्क हर परीक्षा में एक-से: NTPC/GD के व्याख्या और English वाले जाँचे प्रश्न, उस परीक्षा का नाम हटाकर ("+" वाले मॉक के लिए)
+    for ex in ('ntpc', 'sscgd'):
+        for sid in ('maths', 'reasoning'):
+            more = [q for p in sorted(glob.glob(f'{PACK}/{ex}/q/{sid}/*.json.gz')) for q in read(p) if '-mqf-' not in q['id'] and (q.get('t') or '')[3:].upper() in codes]
+            for q in sorted(more, key=lambda q: hashlib.md5(q['id'].encode()).hexdigest()):
+                code = q['t'][3:].upper()
+                if sum(bool(x.get('x')) for x in rows[q['t']]) < SKILL and q.get('xe') and good(q, sid) and not broken(q) and not FLAT.search(' | '.join([q['q'], *q['o']])):
+                    add(code, 'sk-' + q['id'], {x: q[x] for x in SKEEP if q.get(x) is not None}, 'गणित-तर्क')
     by = collections.defaultdict(list)
     for i, m in M.items():
         if m['or'] == 'alfa' and m['t'] in codes and not m['t'].startswith('CA-') and m.get('x') and m.get('xe') and len(m.get('o') or []) == 4:
@@ -245,8 +381,8 @@ def main(exam, master):
             for it in st['items']:
                 if it.get('head') == ['पूरा मुहावरा', 'रिक्त में आया शब्द']:  # छपी सूची का रूप; अकेली पंक्ति में अर्थ नहीं बनता
                     continue
-                ol['mb-' + st['id'][:10].lower()].append([tidy(it.get('hi') or word_row(it)), it.get('en') or '', int(it.get('layer') or 2)])
-    for t, v in json.load(open(f"{MNT}{k['missing']}/ol.json", encoding='utf-8')).items():
+                ol['mb-' + st['id'][:10].lower()].append(ol_row(it))
+    for t, v in (x for d in k['missing'] for x in json.load(open(f'{MNT}{d}/ol.json', encoding='utf-8')).items()):
         ol[t] += [[tidy(r['x']), r.get('xe') or '', r['tier']] for r in v]
     for r in read(f"{PACK}/{k['ca']}/ol/current_affairs.json.gz"):
         if r.get('t') in ready:
@@ -260,7 +396,8 @@ def main(exam, master):
     def tally(acc, q):
         acc.setdefault(q.get('qt', 'simple'), [0, 0, 0])[q['df'] - 1] += 1
 
-    real_w = collections.Counter(r['s'] for r in json.load(open(MNT + k['src'][0], encoding='utf-8'))['questions'] if r['level'] == k['like'] and r['stage'] == 'prelim')
+    real_w = json.load(open(MNT + (k.get('count') or k['src'][0]), encoding='utf-8'))
+    real_w = collections.Counter(r['s'] for r in (real_w if isinstance(real_w, list) else real_w['questions']) if 'like' not in k or r['level'] == k['like'] and r['stage'] == 'prelim')
     bp = collections.Counter()
     for n, ss in k['sections']:  # खंड के भीतर बड़े शेष से पूर्णांक
         tot = sum(real_w[s] for s in ss)
@@ -271,6 +408,8 @@ def main(exam, master):
         for s, v in got.items():
             bp[sub_of[s]] += v
     for sid, hi, en, cs in SUBJECTS:
+        if not any(t.startswith(x + '-') for x in cs for t in codes):  # इस परीक्षा में यह विषय नहीं
+            continue
         S = {'id': sid, 'hi': hi, 'en': en, 'q': 0, 'ol': 0, 'parts': 0, 'loose': 0, 'chapters': [], 'qtc': {}, 'pyc': {}, 'rec_basis': 'none'}
         flat = []
         for c in (c for x in cs for c in sorted(chap) if c.startswith(x + '-') and any(t.startswith(c + '-') for t in codes)):
@@ -309,7 +448,7 @@ def main(exam, master):
         y = int(pid.split('-')[1])
         meta = {'id': f'{exam}-mock-pyq-' + pid[5:].lower(), 'kind': 'pyq_paper', 'hi': hi + ' (PYQ)', 'en': en + ' (PYQ)', 'year': y, 'date': pid[5:15], 'n': len(qs), 'total_q': total, 'dropped': total - len(qs),
                 'duration_min': math.ceil(mins * len(qs) / total), 'orig_duration_min': mins,
-                'marking': {'correct': k['mark'], 'wrong': k['neg'], 'basis': 'info_json', 'note': 'हर ग़लत उत्तर पर 1 अंक कटेगा'}, 'complete': False, 'source': 'ALFA प्रश्न-बैंक v1.3 (BSSC)'}
+                'marking': {'correct': k['mark'], 'wrong': k['neg'], 'basis': 'info_json', 'note': f"हर ग़लत उत्तर पर {k['neg']} अंक कटेगा"}, 'complete': False, 'source': 'ALFA प्रश्न-बैंक v1.3 (BSSC)'}
         index.append(meta)
         write(f"{base}/mocks/{meta['id']}.json.gz", {**meta, 'questions': qs})
     index.sort(key=lambda m: (-m['year'], m['id']))
@@ -320,7 +459,7 @@ def main(exam, master):
     info = json.load(open(f'{ROOT}/content/{exam}/info.json', encoding='utf-8'))
     write(f'{base}/info.json.gz', info)
     write(f'{base}/blueprint.json.gz', {'exam': exam, 'total_q': k['n'], 'duration_min': k['min'], 'marks_per_q': k['mark'], 'negative': k['neg'], 'weights': {s: float(v) for s, v in counts.items()}, 'counts': counts,
-                                        'basis': 'खंड: सामान्य अध्ययन 50, सामान्य विज्ञान और गणित 50, मानसिक क्षमता 50; खंड के भीतर इंटर स्तर की असली प्रारंभिक पालियों (2017–18) का अनुपात', 'source': info.get('source'), 'part_d': None})
+                                        'basis': k['basis'], 'source': info.get('source'), 'part_d': None})
     write(f'{base}/essentials.json.gz', read(f"{PACK}/{k.get('kit', 'daroga')}/essentials.json.gz"))
     # ---- कड़ी के इनपुट
     p = f'{ROOT}/content/fixes/study_notes_map.json'
@@ -329,6 +468,9 @@ def main(exam, master):
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(plan, f, ensure_ascii=False, indent=0)
     write(f'{ROOT}/content/exam_notes/{exam}.json.gz', dict(sorted(ready.items())))
+    for tid, extra in json.load(open(f'{ROOT}/content/fill_oneliners/extra_rows.json', encoding='utf-8')).items():  # उसी टॉपिक के पास हुए नोट से
+        if tid in ready or tid in note_map:
+            ol[tid] = ol.get(tid) or extra
     p = f'{ROOT}/content/fill_oneliners/exam_rows.json.gz'
     write(p, {**read(p), exam: ol})
     p = f'{PACK}/index.json.gz'

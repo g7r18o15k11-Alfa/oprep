@@ -150,7 +150,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
   }
 }
 
-String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC'}[e] ?? e;
+String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL'}[e] ?? e;
 
 /// ताज़ा बनाम पहले: 1 से ज़्यादा का अंतर हो तभी तीर (छोटे अंतर पर शोर नहीं)
 String _arrow(num now, num before) => before <= 0 ? '' : (now - before >= 1 ? ' ▲' : (before - now >= 1 ? ' ▼' : ''));

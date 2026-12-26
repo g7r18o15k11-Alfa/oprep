@@ -230,6 +230,40 @@ flutter:
     - assets/content/sipahi/q/physics/
     - assets/content/sipahi/q/polity/
     - assets/content/sipahi/q/reasoning/
+    - path: assets/content/ssc_chsl/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/english/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/reasoning/
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/
       flavors: [oprep, direct]
     - path: assets/content/sscgd/mocks/
