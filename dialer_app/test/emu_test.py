@@ -125,6 +125,21 @@ def js1(e):
         if m.get('id') == 1: return m.get('result', {}).get('result', {}).get('value', m)
 
 
+def locked():
+    # 3) लॉक स्क्रीन
+    sh('locksettings set-pin 1234'); sh('input keyevent SLEEP'); time.sleep(3)
+    emu('gsm', 'call', A); wait(lambda: 'उठाएँ' in texts()); time.sleep(3); shot('15_locked'); t = texts()
+    check('लॉक पर कॉल का पर्दा', 'उठाएँ' in t and 'काटें' in t, t[:300] + top())
+    check('लॉक पर नोट छिपा', 'पहली पंक्ति' not in t)
+    tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active')
+    check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
+    # लॉक पर शेड्यूल
+    rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); sh('input keyevent SLEEP'); time.sleep(11); shot('17_locked_rem'); t = ' | '.join(a or b for a, b, _ in nodes(ui()))  # बाहर से: ऐप अपनी ढकी खिड़की भी गिनता है
+    check('लॉक पर शेड्यूल: नाम छिपा', 'जाँच कुमार' not in t and 'शेड्यूल' in t, t[:300])
+    sh('input keyevent WAKEUP'); sh('wm dismiss-keyguard'); time.sleep(1); sh('input text 1234'); sh('input keyevent ENTER'); time.sleep(2)
+    sh('locksettings clear --old 1234'); time.sleep(1); shot('18_unlocked')
+
+
 def main():
     say('sdk', sh('getprop ro.build.version.sdk'), 'पुराना डायलर', sh('cmd role get-role-holders android.app.role.DIALER'))
     sh('settings put system screen_off_timeout 1800000')
@@ -138,6 +153,7 @@ def main():
     user = '0'
     say('SIM 2', sh(f'telecom set-phone-account-enabled {comp} sim2 {user}'))
     rx('note', '--es num', A, '--es txt', "'जाँच का नोट, पहली पंक्ति'")
+    if sys.argv[2:] == ['lock']: return locked()    # केवल लॉक वाला हिस्सा
     check('पन्ना और पुल', web())
     info = json.loads(js('Android.info()'))
     say('info', info)
@@ -207,18 +223,7 @@ def main():
     shot('14_unknown'); tap('काटें'); check('आती कॉल काटी', wait(idle), gsm()); time.sleep(1)
     check('काटी कॉल पर पॉपअप नहीं', 'नोट लिखें' not in texts())
 
-    # 3) लॉक स्क्रीन
-    sh('locksettings set-pin 1234'); sh('input keyevent SLEEP'); time.sleep(3)
-    emu('gsm', 'call', A); wait(lambda: 'उठाएँ' in texts()); time.sleep(3); shot('15_locked'); t = texts()
-    check('लॉक पर कॉल का पर्दा', 'उठाएँ' in t and 'काटें' in t, t[:300] + top())
-    check('लॉक पर नोट छिपा', 'पहली पंक्ति' not in t)
-    tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active')
-    check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
-    # लॉक पर शेड्यूल
-    rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); sh('input keyevent SLEEP'); time.sleep(11); shot('17_locked_rem'); t = ' | '.join(a or b for a, b, _ in nodes(ui()))  # बाहर से: ऐप अपनी ढकी खिड़की भी गिनता है
-    check('लॉक पर शेड्यूल: नाम छिपा', 'जाँच कुमार' not in t and 'शेड्यूल' in t, t[:300])
-    sh('input keyevent WAKEUP'); sh('wm dismiss-keyguard'); time.sleep(1); sh('input text 1234'); sh('input keyevent ENTER'); time.sleep(2)
-    sh('locksettings clear --old 1234'); time.sleep(1); shot('18_unlocked')
+    locked()
 
     # 4) शेड्यूल खुले फ़ोन पर
     sh('input keyevent HOME'); sh('am start -a android.intent.action.VIEW -d content://contacts/people'); time.sleep(2)
