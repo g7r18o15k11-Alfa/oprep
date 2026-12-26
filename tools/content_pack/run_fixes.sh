@@ -7,6 +7,7 @@ export PYTHONDONTWRITEBYTECODE=1 OL_EN_DIR="${OL_EN_DIR:-/mnt/project-files/exam
 NOTES="${NOTES:-/mnt/project-files/exam_packs/study_notes}"
 T=tools/content_pack
 fix() { python3 -I $T/apply_fixes.py || [ $? = 1 ]; }  # 1 = कोई पुराना पाठ नहीं मिला (नीचे सूची छपती है)
+python3 -I $T/fill_mcq.py --clear
 python3 -I $T/hide_questions.py --restore | head -1
 python3 -I $T/fill_oneliners.py --clear
 python3 -I $T/add_study_notes.py "$NOTES/2026-12-24" "$NOTES/2026-12-25_सुधार" "$OL_EN_DIR/study_notes_en"
@@ -24,6 +25,7 @@ python3 -I $T/hide_questions.py | head -1
 python3 -I $T/fill_oneliners.py ${FILL_REPORT:+--report "$FILL_REPORT"}  # छिपे प्रश्नों के बाद, ताकि रोका हुआ प्रश्न वन-लाइनर न बने
 python3 -I $T/apply_rates.py || [ $? = 1 ]
 python3 -I $T/agniveer_practice.py --mocks
+python3 -I $T/fill_mcq.py ${MCQ_REPORT:+--report "$MCQ_REPORT"}  # छिपे प्रश्नों और मॉक के बाद, "+" वाले मॉक की सूची से पहले
 python3 -I $T/practice_pool.py
 python3 -I $T/apply_essentials_en.py
 python3 -I $T/tidy_powers.py

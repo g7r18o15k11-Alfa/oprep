@@ -11,11 +11,11 @@ import 'package:oprep/master/master_models.dart';
 
 /// पहले से चालू पाँच परीक्षाओं की बची कमी (सामग्री बन रही है)। यह संख्या केवल घटे। नई परीक्षा यहाँ कभी न जोड़ें: उसमें कमी 0 हो।
 const known = <String, ({int alfa, int ol, int mcq})>{
-  'sipahi': (alfa: 3, ol: 0, mcq: 2),
-  'daroga': (alfa: 186, ol: 38, mcq: 4),
-  'ntpc': (alfa: 124, ol: 0, mcq: 12),
-  'sscgd': (alfa: 139, ol: 1, mcq: 57),
-  'agniveer': (alfa: 151, ol: 1, mcq: 63),
+  'sipahi': (alfa: 3, ol: 0, mcq: 0),
+  'daroga': (alfa: 197, ol: 38, mcq: 1), // MCQ: "आकृति वर्गीकरण" को चित्र चाहिए
+  'ntpc': (alfa: 0, ol: 0, mcq: 0),
+  'sscgd': (alfa: 0, ol: 1, mcq: 0),
+  'agniveer': (alfa: 1, ol: 1, mcq: 0),
 };
 
 void main() {

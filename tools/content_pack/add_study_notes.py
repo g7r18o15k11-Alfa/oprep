@@ -15,6 +15,7 @@ from clean_text import clean  # noqa: E402
 
 CONTENT = os.path.join(ROOT, 'app', 'assets', 'content')
 SRC = 'ALFA स्टडी नोट्स 2026-12-24'
+SRC_READY = 'ALFA स्टडी नोट्स 2026-12-25'
 
 
 def read(p):
@@ -71,6 +72,26 @@ def md_of(topic, level='##', first=1):
     return '\n'.join(out).strip() + '\n', n
 
 
+def ready(exam, nodes, trend):
+    """content/exam_notes/<exam>.json.gz = {टॉपिक: {md, [md_en]}}: हिंदी QA से पास, बने-बनाए नोट (26 दिसं 2026 से)।
+    पहली पंक्ति की गिनती "एग्ज़ाम ट्रेंड एंड एनालिसिस" पन्ने से मिले: गिनती वहीं दिखती है, इसलिए यहाँ से हटती है।"""
+    p, c = os.path.join(ROOT, 'content', 'exam_notes', f'{exam}.json.gz'), collections.Counter()
+    for tid, n in (read(p) if os.path.exists(p) else {}).items():
+        out = os.path.join(CONTENT, exam, 'notes', f'{tid}.json.gz')
+        if os.path.exists(out) and read(out).get('source') != SRC_READY:
+            raise SystemExit(f'{exam}/{tid}: नोट पहले से है')
+        md = re.sub(r'^> \*\*[^*\n]+ में अब तक: \d+ प्रश्न\*\* \([^)]*\)। (वर्ष वाली)', r'> \1', n['md'], flags=re.M)
+        if sum(trend[tid]['n']):
+            md = re.sub(r'^> \*\*[^*\n]+सीधे नहीं पूछा गया।\*\*[^\n]*\n\n?', '', md, flags=re.M)
+        new = {'topic': tid, 'title': nodes[tid]['hi'], 'kind': 'alfa', 'source': SRC_READY, 'md': md}
+        if n.get('md_en'):
+            new.update(md_en=n['md_en'], title_en=nodes[tid]['en'])
+        c['तैयार नोट'] += 1
+        c['बदले'] += write(out, new)
+        nodes[tid]['notes'] = True
+    return c
+
+
 def main(src, fixed='', english=''):
     plan = json.load(open(os.path.join(ROOT, 'content', 'fixes', 'study_notes_map.json'), encoding='utf-8'))
     cache = {}
@@ -112,6 +133,13 @@ def main(src, fixed='', english=''):
             c['नोट'] += 1
             c['बदले'] += write(p, new)
             t['notes'] = True
+        for tid, t in nodes.items():  # नक़्शे से हटाया गया नोट (दूसरे टॉपिक का पाठ) पैक से भी हटे
+            p = os.path.join(CONTENT, exam, 'notes', f'{tid}.json.gz')
+            if tid not in tops and os.path.exists(p) and read(p).get('source') == SRC:
+                os.remove(p)
+                t['notes'] = False
+                c['हटे'] += 1
+        c += ready(exam, nodes, read(os.path.join(ROOT, 'app', 'assets', 'guru', 'topics', f'{exam}.json.gz'))['topics'])
         man['counts']['notes'] = sum(1 for t in nodes.values() if t.get('notes'))
         c['manifest'] = write(mp, man)
         print(exam, dict(c), man['counts'])

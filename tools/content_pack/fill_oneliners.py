@@ -3,6 +3,7 @@
 
 निदेशक, 26 दिसं 2026: "RRB NTPC चुनने पर वन-लाइनर नहीं है… बाकी एग्ज़ाम में भी चेक कर लीजिएगा।"
 स्रोत, इसी क्रम में:
+  0क. उसी परीक्षा के विश्लेषण से बने QA-पास वन-लाइनर (exam_rows.json.gz, 26 दिसं 2026); पहले से भरे टॉपिक में भी. जिनकी English नहीं, वे English आने पर जुड़ेंगे
   0. उसी परीक्षा की QA-पास विषय-पुस्तिका के वन-लाइनर (books.json.gz); 15 से कम वाले टॉपिक में भी
   1. उसी टॉपिक के असली प्रश्न: "प्रश्न → उत्तर" (केवल सीधे, एक उत्तर वाले; "निम्न में से", नकारात्मक, गणना, बदलते तथ्य नहीं)
   2. उसी टॉपिक के प्रश्नों का जाँचा तथ्य (f / fe)
@@ -72,7 +73,7 @@ def main():
                     if t2mt.get(r['t']):
                         by_mt[t2mt[r['t']]].append((r['x'], r.get('xe'), r['s']))
     table = json.load(open(f'{BOX}/map.json', encoding='utf-8'))
-    bank, books = read(f'{BOX}/bank.json.gz'), read(f'{BOX}/books.json.gz')
+    bank, books, fresh = (read(f'{BOX}/{f}.json.gz') for f in ('bank', 'books', 'exam_rows'))
 
     def mapped(key):
         for src in table.get(key, []):
@@ -99,7 +100,8 @@ def main():
             for c in s['chapters']:
                 for t in c['topics']:
                     mine = have[t['id']]
-                    if clear or len(mine) >= BOOK:
+                    own_rows = fresh.get(ex, {}).get(t['id'], [])
+                    if clear or len(mine) >= BOOK and not own_rows:
                         continue
                     seen, new, count = [set(norm(r['x']).split()) for r in mine], [], collections.Counter()
 
@@ -118,6 +120,10 @@ def main():
                         new.append({'id': f"{ex}-olf-{t['id']}-{i}", 's': s['id'], 'c': c['id'], 't': t['id'], 'x': h, 'tier': tier, **({'xe': e} if e else {})})
 
                     mt = t.get('mt')
+                    for h, e, layer in own_rows:
+                        add(h, e, 'विश्लेषण', layer)
+                    if len(mine) >= BOOK:
+                        mt = '-'
                     for h, e, layer, _ in books.get(ex, {}).get(mt, []):
                         add(h, e, 'पुस्तिका', layer)
                     if len(mine) + len(new) >= LOW and mine:

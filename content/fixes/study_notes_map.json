@@ -21,7 +21,7 @@
 "geo-env-16": [
 [
 "DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
-"ENV-POL-01"
+"ENV-INS-01"
 ]
 ],
 "geo-env-8": [
@@ -580,12 +580,6 @@
 "CHE-GEN-03"
 ]
 ],
-"chemistry-1-48": [
-[
-"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
-"CHE-GEN-02"
-]
-],
 "chemistry-1-50": [
 [
 "DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
@@ -686,12 +680,6 @@
 [
 "DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
 "BHR-GEO-03"
-]
-],
-"bihar-1-17": [
-[
-"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
-"BHR-GEO-05"
 ]
 ],
 "bihar-1-22": [
@@ -868,19 +856,7 @@
 "BHR-GEO-03"
 ]
 ],
-"bihar-1-9": [
-[
-"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
-"BHR-GEO-05"
-]
-],
 "bihar-1-10": [
-[
-"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
-"BHR-GEO-05"
-]
-],
-"bihar-1-18": [
 [
 "DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
 "BHR-GEO-05"
@@ -1036,12 +1012,6 @@
 "CHE-GEN-06"
 ]
 ],
-"chemistry-1-21": [
-[
-"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
-"CHE-GEN-06"
-]
-],
 "chemistry-1-31": [
 [
 "DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
@@ -1094,12 +1064,6 @@
 [
 "DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
 "CHE-INO-03"
-]
-],
-"gs-1-8": [
-[
-"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
-"CHE-ORG-04"
 ]
 ],
 "economy-1-3": [
@@ -1259,12 +1223,6 @@
 ]
 ],
 "misc-sports-5": [
-[
-"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
-"SGK-SPT-01"
-]
-],
-"misc-sports-8": [
 [
 "DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
 "SGK-SPT-01"
@@ -1462,12 +1420,6 @@
 "GEO-WLD-01"
 ]
 ],
-"geo-world-8": [
-[
-"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
-"GEO-WLD-02"
-]
-],
 "geo-world-9": [
 [
 "DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
@@ -1510,12 +1462,6 @@
 "HIS-ANC-05"
 ]
 ],
-"history-med-13": [
-[
-"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
-"HIS-ANC-05"
-]
-],
 "history-anc-2": [
 [
 "DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
@@ -1535,12 +1481,6 @@
 ]
 ],
 "history-anc-5": [
-[
-"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
-"HIS-ANC-09"
-]
-],
-"history-med-6": [
 [
 "DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
 "HIS-ANC-09"
@@ -1655,12 +1595,6 @@
 ]
 ],
 "history-world-9": [
-[
-"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
-"HIS-WLD-01"
-]
-],
-"history-world-19": [
 [
 "DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
 "HIS-WLD-01"
@@ -3980,12 +3914,6 @@
 [
 "AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
 "GEO-WLD-01"
-]
-],
-"mb-geo-wld-02": [
-[
-"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
-"GEO-WLD-02"
 ]
 ],
 "mb-his-anc-03": [
