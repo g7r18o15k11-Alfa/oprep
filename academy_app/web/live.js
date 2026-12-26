@@ -69,9 +69,33 @@ const sJ = s => ({ f: J({ fee: s.fee, chk: s.chk ? 1 : 0 }), s: J({ bed: s.bed, 
 function snap() {
   SN = { pay: new Map(D.pays.map(p => [p.id, p.void || ''])), cash: new Map(D.cash.map(e => [e.id, J(e)])), staff: Object.fromEntries(D.staff.map(s => [s.key, J([s.name, s.work, s.pay, s.from, s.on])])), rec: Object.fromEntries(D.recs.map(r => [r.file, r.done || ''])), note: new Set(D.notes.map(n => n.id)), lead: Object.fromEntries(D.leads.map(l => [l.id, lead0(l)])), set: Object.fromEntries(SETS.map(k => [k, J(S[k])])), rem: Object.fromEntries(Object.entries(S.rem).map(([k, v]) => [k, J(v)])), told: clone(S.told), stu: new Map(Y.list.map(s => [s.key, sJ(s)])), day: T, att: clone(ATT.day(T)) };
 }
+/* डायलर की जाँची हुई छलनी (dialer_app/web/src/data.js, e8fd178), वही कोड: केवल वही 12 अंक हटें जो आधार हों, यानी पास में "आधार/Aadhaar/UID" लिखा हो या जाँच-संख्या बैठे।
+   रक़म, UTR, खाता, साल और फ़ोन नंबर बचें; अंक दो पंक्तियों के बीच न जुड़ें। छात्र के अपने खाने (नाम, पता) sync.js की कड़ी छलनी से अलग गुज़रते हैं */
+(function (G) {
+const AD = '(?:आधार|aadha?a?r|adhaa?r|uid(?:ai)?)', AD1 = new RegExp(AD + '([^\\d]{0,24})$', 'i'), AD2 = new RegExp('^[^\\d\\n]{0,10}' + AD, 'i');
+const MONEY = /फ़ीस|फीस|₹|रु|रुपय|रकम|रक़म|जमा|बाकी|किस्त|किश्त|utr|upi|rrn|ref|txn|trans|खाता|a\/c|fee|paid|due|फ़ोन|फोन|मोबाइल|नंबर दूसर|whatsapp|phone|mobile/i, PAYID = /(?:utr|upi|rrn|ref|txn|trans|लेनदेन|a\/c|खाता|account)[^\d\n]{0,14}$/i;
+const SP = '[ \\t\\u00a0\\u200b-\\u200d\\ufeff.\\-\\u2010-\\u2015_/:|()*]', G12 = new RegExp('^(?:\\d{12}|\\d{4}' + SP + '{1,3}\\d{4}' + SP + '{1,3}\\d{4})(?!\\d)'), G1 = new RegExp('^\\d(?:' + SP + '{0,3}\\d){11}(?!\\d)');
+const GULF = /^(?:971|966|974|965|968|973|977|880)/, GULF12 = /^9(?:71|66)5/;
+function noteClean(s, tel) {
+  s = String(s || ''); const a = s.replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966), { vh } = ALFASync; let o = '', i = 0;
+  while (i < a.length) {
+    const c = a[i]; if (c < '0' || c > '9' || (i && /\d/.test(a[i - 1]))) { o += s[i++]; continue; }
+    const r = a.slice(i), m = (G12.exec(r) || G1.exec(r) || [''])[0], d = m.replace(/\D/g, ''); let cut = false;
+    if (d) {
+      const q = d.match(/\d{4}/g), split = m.length > 12 && /^\d{4}\D+\d{4}\D+\d{4}$/.test(m), b = a.slice(0, i), l = AD1.exec(b), ok = /^[2-9]/.test(d) && vh(d);
+      const named = (l && !MONEY.test(l[1])) || AD2.test(a.slice(i + m.length)), whole = split || m.length === 12;
+      const sums = split && (q.every(x => /(?:00|50)$/.test(x)) || q.every(x => /^(?:19|20)/.test(x))), phone = !split && (GULF12.test(d) || (tel && GULF.test(d)) || /^91[6-9]/.test(d) && !vh(d) || /^[6-9]\d{4}[ \-]?\d{5}(?!\d)/.test(m));
+      cut = !sums && !(phone && !(named && ok)) && (named ? whole || ok : whole && ok && !PAYID.test(b) && a[i - 1] !== '+');
+    }
+    if (cut) { o += tel ? '' : L('[12 अंक हटाए]', '[12 digits removed]'); i += m.length; } else o += s[i++];
+  }
+  return o;
+}
+G.noteClean = noteClean;
+})(window);
 /** शीट में जाने से पहले हर लिखे हुए खाने से 12 अंक का आधार हटाना। UTR, id, लिंक और फ़ाइल के पते नहीं छूते */
 const FREE = { 'रोजनामचा': [6, 7, 10], 'फ़ीस': [6], 'कैश': [6, 7, 8], 'स्टाफ़': [2, 3], 'रसीद_सुझाव': [4], 'हाज़िरी': [5] }, KEEP = new Set(['id', 'key', 'utr', 'u', 'num', 'rec', 'file', 'pic', 'c']);
-const wash = v => typeof v === 'string' ? (/^(pic:|https:\/\/|\d{4}-\d\d-\d\d)/.test(v) && !/\s/.test(v) ? v : ALFASync.no12(v)) : Array.isArray(v) ? v.map(wash) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, KEEP.has(k) ? x : wash(x)])) : v;
+const wash = v => typeof v === 'string' ? (/^(pic:|https:\/\/|\d{4}-\d\d-\d\d)/.test(v) && !/\s/.test(v) ? v : noteClean(v)) : Array.isArray(v) ? v.map(wash) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, KEEP.has(k) ? x : wash(x)])) : v;
 const clean = O => { for (const [t, r] of O) if (t === 'ऐप_डेटा') r[5] = J(wash(JSON.parse(r[5]))); else for (const i of FREE[t] || []) r[i] = wash(r[i]); };
 const numS = k => { const s = by(k); return s ? s.mobile || '' : ''; };
 /** पर्दे पर जो बदला, उसकी पंक्तियाँ। लौटाता है: कितनी बनीं */
