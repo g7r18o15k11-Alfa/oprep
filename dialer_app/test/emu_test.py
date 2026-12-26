@@ -29,7 +29,7 @@ def ui():
     return ''
 
 
-def nodes(x): return [(m[1], m[2], tuple(map(int, m[3:7]))) for m in re.finditer(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)]
+def nodes(x): return [(m[1], m[2], tuple(int(m[i]) for i in (3, 4, 5, 6))) for m in re.finditer(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)]
 def texts(): return ' | '.join(t or d for t, d, _ in nodes(ui()) if t or d)
 
 
