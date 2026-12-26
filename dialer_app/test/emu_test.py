@@ -1,5 +1,5 @@
 """असली Android emulator पर कॉल की जाँच। सब नंबर नक़ली। हर जाँच PASS/FAIL, चित्र और लॉग out/ में।"""
-import json, re, subprocess, sys, time, urllib.request
+import base64, json, re, subprocess, sys, time, urllib.request
 import websocket
 
 PKG, OUT = 'in.alfaacademy.dialer', sys.argv[1]
@@ -33,7 +33,17 @@ def ui():
 
 
 def nodes(x): return [(m[1], m[2], tuple(int(m[i]) for i in (3, 4, 5, 6))) for m in re.finditer(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)]
-def texts(): return ' | '.join(t or d for t, d, _ in nodes(ui()) if t or d)
+SDK = int(sh('getprop ro.build.version.sdk') or 0)
+
+
+def ns():
+    """पर्दे के अक्षर: Android 14 पर बाहर से (uiautomator), पुराने पर ऐप की अपनी खिड़कियों से"""
+    if SDK >= 34: return nodes(ui())
+    m = re.search(r'data="([^"]*)"', sh(f'am broadcast -n {PKG}/.TestSt --es do win'))
+    return [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in base64.b64decode(m[1]).decode().split('\n') if x)] if m else []
+
+
+def texts(): return ' | '.join(t or d for t, d, _ in ns() if t or d)
 
 
 def shot(n): subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True, timeout=60)
@@ -41,7 +51,7 @@ def shot(n): subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=
 
 def tap(label, exact=True):
     for _ in range(4):
-        for t, d, (a, b, c, e) in nodes(ui()):
+        for t, d, (a, b, c, e) in ns():
             if (t == label or d == label) if exact else (label in t or label in d):
                 sh(f'input tap {(a + c) // 2} {(b + e) // 2}')
                 time.sleep(1.2)
@@ -155,7 +165,7 @@ def main():
     check('चालू कॉल: बटन और पॉपअप', all(x in t for x in ['आवाज़ बंद', 'स्पीकर', 'कॉल काटें', 'WhatsApp', 'नोट लिखें', 'छोटा करें']), t[:500])
     check('पॉपअप में नोट', 'पहली पंक्ति' in t)
     # बटन पॉपअप से ढके तो नहीं
-    n = {t or d: b for t, d, b in nodes(ui())}
+    n = {t or d: b for t, d, b in ns()}
     if 'नोट लिखें' in n and 'आवाज़ बंद' in n: check('कॉल के बटन पॉपअप से नहीं ढके', n['नोट लिखें'][3] <= n['आवाज़ बंद'][1], f"{n['नोट लिखें']} {n['आवाज़ बंद']}")
     tap('आवाज़ बंद'); time.sleep(1); a = audio()
     check('म्यूट', 'isMuted: true' in a, a[:200])
@@ -248,11 +258,12 @@ def main():
         js(f'({e},1)'); time.sleep(1.5); shot(n)
     check('असली पन्ना: कॉन्टैक्ट और कॉल-सूची', js("ALFA.G.phone.length>0 && ALFA.G.calls.length>0") is True, str(js("JSON.stringify([ALFA.G.phone.length,ALFA.G.calls.length,ALFA.G.info])"))[:300])
     js("(ALFA.set({st:[],setup:0,tab:'k',dial:''}),1)"); time.sleep(1)
-    z = json.loads(js("JSON.stringify([...document.querySelectorAll('.num')].filter(e=>/^[0-9]$/.test(e.textContent)).map(e=>{const r=e.getBoundingClientRect(),d=devicePixelRatio;return [e.textContent,(r.x+r.width/2)*d,(r.y+r.height/2)*d]}))"))
-    m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); off = int(m[2]) if m else 0
-    p = {k: (int(x), int(y) + off) for k, x, y in z}
-    sh(f"input swipe {p['0'][0]} {p['0'][1]} {p['0'][0]} {p['0'][1]} 900"); time.sleep(1); sh(f"input tap {p['9'][0]} {p['9'][1]}"); time.sleep(.6)
-    check('0 दबाए रखने पर +', js('ALFA.S.dial') == '+9', str(js('ALFA.S.dial'))); js("(ALFA.set({dial:''}),1)"); time.sleep(.5)
+    if SDK >= 34:
+        z = json.loads(js("JSON.stringify([...document.querySelectorAll('.num')].filter(e=>/^[0-9]$/.test(e.textContent)).map(e=>{const r=e.getBoundingClientRect(),d=devicePixelRatio;return [e.textContent,(r.x+r.width/2)*d,(r.y+r.height/2)*d]}))"))
+        m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); off = int(m[2]) if m else 0
+        p = {k: (int(x), int(y) + off) for k, x, y in z}
+        sh(f"input swipe {p['0'][0]} {p['0'][1]} {p['0'][0]} {p['0'][1]} 900"); time.sleep(1); sh(f"input tap {p['9'][0]} {p['9'][1]}"); time.sleep(.6)
+        check('0 दबाए रखने पर +', js('ALFA.S.dial') == '+9', str(js('ALFA.S.dial'))); js("(ALFA.set({dial:''}),1)"); time.sleep(.5)
     sh('input keyevent BACK'); time.sleep(1); check('पीछे वाला बटन: कीपैड से हाल की', js("ALFA.S.tab") == 'r')
     sh('input keyevent HOME'); sh(f"am start -a android.intent.action.DIAL -d tel:{B} -n {PKG}/.MainActivity"); time.sleep(2); check('दूसरे ऐप से नंबर आया', js("ALFA.S.dial") == B, str(js("ALFA.S.dial"))); shot('47_dial')
     js("(ALFA.set({dial:''}),1)")

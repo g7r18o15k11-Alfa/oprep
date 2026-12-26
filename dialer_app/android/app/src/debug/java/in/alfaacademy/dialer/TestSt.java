@@ -10,9 +10,27 @@ public class TestSt extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         if ("ui".equals(i.getStringExtra("do"))) c.startActivity(new Intent(c, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        if ("win".equals(i.getStringExtra("do"))) { setResultData(android.util.Base64.encodeToString(win().getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP)); return; }
         StringBuilder s = new StringBuilder("calls=");
         for (Call x : Calls.list) { int t = Calls.st(x); s.append(t == Call.STATE_RINGING ? "inbound" : t == Call.STATE_ACTIVE ? "active" : t == Call.STATE_HOLDING ? "held" : t == Call.STATE_DISCONNECTED || t == Call.STATE_DISCONNECTING ? "gone" : "outbound").append(':').append(Calls.num(x)).append(' '); }
         s.append("| audio=").append(Calls.audio).append(" | visible=").append(CallActivity.visible).append(" | svc=").append(Calls.svc != null);
         setResultData(s.toString());
+    }
+
+    /** इस प्रक्रिया की खुली खिड़कियों के अक्षर और जगह (पुराने Android पर uiautomator चलती घड़ी से अटकता है) */
+    private static String win() {
+        StringBuilder s = new StringBuilder();
+        java.util.List<android.view.View> l = android.view.inspector.WindowInspector.getGlobalWindowViews();
+        for (int i = l.size() - 1; i >= 0; i--) if (l.get(i).getWindowVisibility() == android.view.View.VISIBLE) walk(l.get(i), s);
+        return s.toString();
+    }
+
+    private static void walk(android.view.View v, StringBuilder s) {
+        if (v.getVisibility() != android.view.View.VISIBLE) return;
+        String t = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getText().toString() : "", d = v.getContentDescription() == null ? "" : v.getContentDescription().toString();
+        int[] p = new int[2];
+        v.getLocationOnScreen(p);
+        if (!(t + d).isEmpty()) s.append(t.replace('\n', ' ').replace('\t', ' ')).append('\t').append(d).append('\t').append(p[0]).append(' ').append(p[1]).append(' ').append(p[0] + v.getWidth()).append(' ').append(p[1] + v.getHeight()).append('\n');
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) walk(((android.view.ViewGroup) v).getChildAt(i), s);
     }
 }
