@@ -7,6 +7,7 @@
 //  • बजते समय खेल-संगीत रुकता है, क्लिप ख़त्म होते ही फिर चलता है।
 //  • टेस्ट: [VoicePlayer] की जगह [FakeVoicePlayer]; flutter test में अपने-आप बोलना ([autoPlay]) बंद रहता है।
 // क्लिप बनाने/बदलने का तरीक़ा: tools/voice/ (scripts.json, process.py, verify.py) और HANDOVER.md।
+import 'safe_notifier.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -116,7 +117,7 @@ class FakeVoicePlayer implements VoicePlayer {
   }
 }
 
-class VoiceGuide extends ChangeNotifier with WidgetsBindingObserver {
+class VoiceGuide extends ChangeNotifier with SafeNotifier, WidgetsBindingObserver {
   VoiceGuide({VoicePlayer? player}) : player = player ?? defaultPlayer();
 
   /// पूरे ऐप का एक (टेस्ट में नया बनाकर बदलें)

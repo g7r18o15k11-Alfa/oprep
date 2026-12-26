@@ -1,0 +1,92 @@
+{
+ "exam": "ssc_cgl",
+ "name_hi": "SSC CGL (स्नातक स्तर)",
+ "name_en": "SSC CGL (Graduate Level)",
+ "checked": "2026-12-26",
+ "basis": "CGL 2026 की सूचना (21 मई 2026) का टियर-1 पैटर्न, दूसरे स्रोतों से। असली प्रश्न: 1999 से 2023।",
+ "source": "https://www.oliveboard.in/blog/ssc-cgl-exam-pattern/",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "किसी भी विषय में स्नातक। कुछ पदों (जैसे JSO, सांख्यिकी अन्वेषक) के लिए अलग शर्त।",
+    "source_url": "https://news.careers360.com/ssc-cgl-2026-notification-out-group-b-c-posts-govt-job-sarkari-naukri-eligibility-selection-criteria-ssc-gov-in",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "पद के अनुसार 18 से 27, 18 से 30, 20 से 30 या 18 से 32 वर्ष, 1 अगस्त 2026 के अनुसार। आरक्षित वर्गों को सरकारी नियम से छूट (OBC 3 वर्ष, SC/ST 5 वर्ष)।",
+    "source_url": "https://www.adda247.com/exams/ssc/ssc-cgl-notification-2026-out-for-12256-group-b-and-c-posts/",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "ज़्यादातर पदों में नहीं। इंस्पेक्टर और सब-इंस्पेक्टर जैसे कुछ पदों में शारीरिक मापदंड होते हैं।",
+   "source_url": "https://www.adda247.com/exams/ssc/ssc-cgl-notification-2026-out-for-12256-group-b-and-c-posts/",
+   "secondary": true,
+   "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 100,
+     "marks": 200,
+     "duration_min": 60,
+     "sections": {
+      "सामान्य बुद्धि और तर्क": 25,
+      "सामान्य जागरूकता": 25,
+      "गणित": 25,
+      "अंग्रेज़ी": 25
+     }
+    },
+    "source_url": "https://www.oliveboard.in/blog/ssc-cgl-exam-pattern/",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 2 अंक, ग़लत उत्तर पर 0.50 अंक कटता है।",
+    "source_url": "https://www.oliveboard.in/blog/ssc-cgl-exam-pattern/",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "CGL 2026 का टियर-1 30 सितंबर से अक्टूबर 2026 के अंत तक हुआ; उत्तर-कुंजी 4 नवंबर को आई। दिसंबर के तीसरे हफ़्ते तक टियर-1 का रिज़ल्ट और टियर-2 की तारीख़ नहीं आई थी।",
+    "source_url": "https://formsarthi.com/blog/ssc-cgl-2026-tier-1-result-final-answer-key-awaited",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "लगभग 12,256 पद (अस्थायी संख्या)।",
+    "source_url": "https://www.adda247.com/exams/ssc/ssc-cgl-notification-2026-out-for-12256-group-b-and-c-posts/",
+    "secondary": true,
+    "note": "ssc.gov.in का पेज इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले SSC की आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://ssc.gov.in",
+   "source_url": "https://ssc.gov.in"
+  }
+ },
+ "conflicts": [
+  "समय: कई स्रोत हर खंड के लिए अलग 15 मिनट लिखते हैं, कुछ केवल कुल 60 मिनट। अपनी सूचना और प्रवेश-पत्र से मिलाएँ।",
+  "टियर-1 का आख़िरी दिन: कोई स्रोत 28 अक्टूबर, कोई 30 अक्टूबर 2026 लिखता है।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 2,
+   "duration_min": 60,
+   "negative": 0.5,
+   "stage_hi": "टियर-1",
+   "stage_en": "Tier-1",
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.50 अंक कटेगा",
+   "negative_note_en": "0.50 mark deducted per wrong answer",
+   "source_url": "https://www.oliveboard.in/blog/ssc-cgl-exam-pattern/",
+   "negative_source_url": "https://www.oliveboard.in/blog/ssc-cgl-exam-pattern/",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

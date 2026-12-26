@@ -23,7 +23,7 @@ In the hundred years from 1757 to 1857, the East India Company transformed from 
 | **Doctrine of Lapse** | 1848–56 | State annexed into British territory if no male heir | Satara, Sambalpur, Udaipur, Nagpur, Jhansi |
 | **Allegation of Misgovernance** | 1856 | Annexation on the pretext of the Nawab's 'misgovernance' | Awadh |
 
-## 2. Bengal: Company vs the Nawab
+## 2. Bengal: Company vs the Nawab (1700s–1756)
 
 The first foundation of British rule in India was laid in Bengal. Its groundwork was set in the early eighteenth century.
 
@@ -44,7 +44,7 @@ The first foundation of British rule in India was laid in Bengal. Its groundwork
 | **Banker** | **Jagat Seth** | Famous Seth (banker) of Bengal (UPSC 1993) |
 | **Traitorous Commander** | **Mir Jafar** | Remained with the Nawab's army at Plassey but colluded with the British (CGL 2014, UPSC 2004) |
 
-## 3. The Battle of Plassey
+## 3. The Battle of Plassey (23 June 1757)
 
 Plassey marks the beginning of British political power in Bengal. These facts are the most frequently asked.
 
@@ -70,7 +70,7 @@ Plassey marks the beginning of British political power in Bengal. These facts ar
 > **⚠ Plassey or Buxar: Which was decisive?**
 > - Standard answer: **Plassey (1757)** was the Company's **first major victory** in India and the foundation of British rule. In some exams, **Buxar (1764)** is also cited as the 'most decisive battle that established British dominance'; if the question asks for 'decisive/dominance', choose Buxar, if it asks for 'first victory/foundation', choose Plassey.
 
-## 4. Mir Jafar, Mir Qasim and Buxar
+## 4. Mir Jafar, Mir Qasim and Buxar (1760–65)
 
 When the Company's relationship with the puppet Nawabs soured, it fought a decisive battle at Buxar.
 
@@ -88,7 +88,7 @@ When the Company's relationship with the puppet Nawabs soured, it fought a decis
 - Result: Buxar made the Company the **actual master** of Bengal and it is counted as the **first decisive military success** in India; **Plassey and Buxar** together established British rule in Bengal. (CDS 2014, MPPSC 2008, SSC Tax Assistant 2004)
 - After Buxar, the Company stationed **Residents** in the princely states and the **Treaty of Allahabad** was signed in **1765**. (BPSC 2023)
 
-## 5. Treaty of Allahabad, Diwani and Dual Government
+## 5. Treaty of Allahabad, Diwani and Dual Government (1765–72)
 
 In 1765, the Company was no longer just a trader: it gained the right to collect revenue.
 
@@ -119,7 +119,7 @@ Victory changed the Company's financial accounts and the map of cities as well.
 - In the eighteenth century, old trading cities like **Surat, Machilipatnam, and Dhaka** declined; the change accelerated after the expansion of British power following Plassey.
 - In **Murshidabad**, the British first placed **Mir Jafar** and then **Mir Qasim** on the throne; the miniature painters there learned European styles, and later 'Company paintings' were created.
 
-## 7. The Anglo-Mysore Wars
+## 7. The Anglo-Mysore Wars (1767–1799)
 
 In the south, Mysore was the Company's most powerful opponent. Remember the four wars, their British leaders, and treaties in sequence.
 
@@ -144,7 +144,7 @@ In the south, Mysore was the Company's most powerful opponent. Remember the four
 > **💡 Mysore: Remember by numbers**
 > - Four wars, four leaders: **Smith (67), Hastings (80), Cornwallis (90), Wellesley (99)**. Treaties: 1769 **Madras**, 1784 **Mangalore**, 1792 **Seringapatam**; no treaty in the fourth, **Subsidiary Alliance** imposed on Mysore.
 
-## 8. The Anglo-Maratha Wars
+## 8. The Anglo-Maratha Wars (1775–1819)
 
 Three wars, three decisive treaties. In the end, the post of Peshwa was abolished.
 
@@ -164,7 +164,7 @@ Three wars, three decisive treaties. In the end, the post of Peshwa was abolishe
 - **Darjeeling** was taken from the kings of Sikkim in **1835**; such hill stations were used for stationing troops and guarding the frontier.
 - The British took Delhi in **1803**, but since the capital was Calcutta, the Mughal Emperor remained in the Red Fort; **New Delhi** construction began in **1911**.
 
-## 9. Residents and the Subsidiary Alliance
+## 9. Residents and the Subsidiary Alliance (Wellesley, 1798)
 
 The Subsidiary Alliance was the most effective tool for subjugating princely states without major wars.
 
@@ -189,7 +189,7 @@ The Subsidiary Alliance was the most effective tool for subjugating princely sta
 > **💡 Subsidiary Alliance: Trick for order**
 > - **H-M-A-Pe**: **H**yderabad (1798), **M**ysore (1799), **A**wadh (1801), **Pe**shwa (1802). After Hyderabad, the second state was Mysore.
 
-## 10. The Anglo-Sikh Wars
+## 10. The Anglo-Sikh Wars (1845–49)
 
 Punjab was the last major independent state to come under the Company.
 

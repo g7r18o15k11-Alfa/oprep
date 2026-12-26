@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/premium.dart';
 import '../widgets/premium_gate.dart';
+import '../content/label_en.dart';
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/exam_shelf.dart';
 import '../core/flavor.dart';
+import '../screens/master_note_reader.dart';
 import '../screens/test_runner.dart';
 import '../widgets/common.dart';
-import '../widgets/markdown.dart';
+import '../widgets/question_body.dart';
+import '../screens/oneliners.dart' show OlEnglishSoon;
 import 'master_models.dart';
 import 'master_repo.dart';
+import 'master_ui.dart';
 import '../core/l10n.dart';
+import '../widgets/gfx/game.dart';
 
 /// मास्टर बैंक: परीक्षा → विषय › अध्याय/भाग › टॉपिक › उप-टॉपिक (वन-लाइनर, MCQ, 🔥 PYQ-आवृत्ति, दो तरह के नोट्स)।
 /// डेटा: lib/master/master_repo.dart (APK का starter + Firebase से डाउनलोड + फ़ोन में सहेजना)।
@@ -33,13 +38,15 @@ String _fmt(int n) {
 }
 
 /// PYQ-आवृत्ति (🔥 N बार) — आग का चिह्न Icon से (हर फ़ोन पर एक जैसा)
-Widget _fire(S m, int n) =>
-    Tag(m.f('mb_fire', {'n': _fmt(n)}), color: const Color(0xFFFFB36B), bg: const Color(0x33FF7A1A), icon: Icons.local_fire_department_rounded);
+Widget _fire(S m, int n) => mbFire(m.f('mb_fire', {'n': _fmt(n)}));
 
+/// निदेशक-फ़ीडबैक 19 दिसं: ख़राब नेट पर "यह भाग अभी नहीं खुल सका" के साथ अब "दोबारा कोशिश" — पहले पन्ना
+/// बंद करके फिर खोलना ही रास्ता था (future एक बार बनकर अटका रहता था)।
 class _Unavailable extends StatelessWidget {
-  const _Unavailable();
+  const _Unavailable({this.onRetry});
+  final VoidCallback? onRetry;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.all(20), child: EmptyNote(_ms(context).t('mb_unavailable'), icon: Icons.cloud_off_rounded));
+  Widget build(BuildContext context) => MbOffline(onRetry: onRetry);
 }
 
 /// Study-टैब/साइड-मेनू में मास्टर बैंक का दरवाज़ा
@@ -48,21 +55,13 @@ class MasterEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = _ms(context);
-    return Box(
+    return MbStrip(
       key: const ValueKey('master_entry'),
-      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      color: G.gold2,
+      lead: const MbIndex('', color: G.gold3, icon: Icons.account_tree_rounded),
+      title: m.t('mb_entry_title'),
+      stats: [FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.t('mb_entry_short'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2)))],
       onTap: () => Navigator.push(context, page(const MasterHomeScreen())),
-      child: Row(children: [
-        const Icon(Icons.account_tree_rounded, color: C.gold, size: 24),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(m.t('mb_entry_title'), style: ts(15, w: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(m.t('mb_entry_short'), style: small, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ]),
-        ),
-        const Icon(Icons.chevron_right_rounded, color: C.muted),
-      ]),
     );
   }
 }
@@ -76,6 +75,25 @@ class MasterHomeScreen extends StatefulWidget {
 
 class _MasterHomeScreenState extends State<MasterHomeScreen> {
   late Future<(MasterRegistry, MasterTree)> _base;
+  Future<ExamProfile>? _prof;
+  String? _profExam;
+
+  Future<ExamProfile> _profile(MasterRepo r, String exam) {
+    if (_prof == null || _profExam != exam) {
+      _profExam = exam;
+      _prof = r.profile(exam);
+    }
+    return _prof!;
+  }
+
+  void _retry() {
+    final st = AppScope.read(context);
+    setState(() {
+      _base = _load(st.master);
+      _prof = null;
+    });
+    st.master.refreshCatalog();
+  }
 
   @override
   void initState() {
@@ -99,16 +117,16 @@ class _MasterHomeScreenState extends State<MasterHomeScreen> {
       body: FutureBuilder<(MasterRegistry, MasterTree)>(
         future: _base,
         builder: (context, snap) {
-          if (snap.hasError) return const _Unavailable();
-          if (!snap.hasData) return const Loading();
+          if (snap.hasError) return _Unavailable(onRetry: _retry);
+          if (!snap.hasData) return const MbLoading();
           final (reg, tree) = snap.data!;
-          final exam = reg.exam(st.masterExam) ?? reg.exams.first;
+          final exam = reg.exam(st.masterExam) ?? reg.exams.firstWhere((e) => examShown(e.id));
           return FutureBuilder<ExamProfile>(
             key: ValueKey(exam.id),
-            future: st.master.profile(exam.id),
+            future: _profile(st.master, exam.id),
             builder: (context, ps) {
-              if (ps.hasError) return const _Unavailable();
-              if (!ps.hasData) return const Loading();
+              if (ps.hasError) return _Unavailable(onRetry: _retry);
+              if (!ps.hasData) return const MbLoading();
               return _HomeBody(exam: exam, profile: ps.data!, tree: tree, onPick: () async {
                 await Navigator.push(context, page(const MasterExamPicker()));
                 if (mounted) setState(() {});
@@ -133,102 +151,99 @@ class _HomeBody extends StatelessWidget {
     final st = AppScope.of(context);
     final m = st.s;
     final subjects = [for (final c in profile.subjects) ?tree.subject(c)];
-    final cat = st.master.catalog;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-      Box(
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 28), children: [
+      OpCard(
         key: const ValueKey('master_exam_card'),
+        edge: G.gold2,
+        glow: true,
+        pad: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(exam.name(st.lang), style: ts(20, w: FontWeight.w800, c: C.gold)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            Tag(m.f('mb_n_q', {'n': _fmt(exam.count('q'))})),
-            if (exam.count('own') > 0) Tag(m.f('mb_n_own', {'n': _fmt(exam.count('own'))}), color: C.gold, bg: C.tint(C.gold, .16)),
-            Tag(m.f('mb_n_facts', {'n': _fmt(exam.count('f'))})),
-            if (exam.hindiOnly) Tag(m.t('mb_hindi_only'), color: C.notes, bg: C.tint(C.notes, .16)),
+          Row(children: [
+            const MbIndex('', color: G.gold3, icon: Icons.military_tech_rounded),
+            const SizedBox(width: 9),
+            Expanded(
+                child: Text(exam.name(st.lang),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: G.gold1, height: 1.2))),
           ]),
           const SizedBox(height: 8),
-          Text(
-              m.f('mb_lang_cov', {
-                'hi': _fmt(profile.lang['hi'] ?? 0),
-                'en': _fmt((profile.lang['en_only'] ?? 0) + (profile.lang['both'] ?? 0)),
-                'both': _fmt(profile.lang['both'] ?? 0),
-              }),
-              style: small),
+          Wrap(spacing: 5, runSpacing: 5, children: [
+            mbStat(m.f('mb_n_q', {'n': _fmt(exam.count('q'))}), fg: G.text),
+            if (exam.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(exam.count('own'))}), fg: G.gold1),
+            mbStat(m.f('mb_n_facts', {'n': _fmt(exam.count('f'))}), fg: G.text),
+            if (exam.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
+          ]),
           if (exam.id == 'agniveer') ...[const SizedBox(height: 6), Text(m.t('mb_pick_note_agni'), style: small)],
           if (exam.syllabus != null) ...[
             const SizedBox(height: 10),
-            Text(m.t('mb_syllabus'), style: ts(14, w: FontWeight.w800)),
+            Text(m.t('mb_syllabus'), style: ts(14, w: FontWeight.w800, c: G.gold1)),
             const SizedBox(height: 2),
             Text('${exam.syllabus![st.lang == 'en' ? 'en' : 'hi']}', style: ts(14, h: 1.4)),
             for (final u in (exam.syllabus!['sources'] as List? ?? const []))
               InkWell(onTap: () => openLink(context, '$u'), child: Text('${m.t('mb_source')}: $u', style: tiny)),
           ],
           if (!Flavor.isConstable) ...[
-            const SizedBox(height: 12),
-            TonalBtn(m.t('mb_change_exam'), key: const ValueKey('master_change_exam'), color: C.gold, icon: Icons.swap_horiz_rounded, onPressed: onPick),
+            const SizedBox(height: 8),
+            OpBtn(
+                key: const ValueKey('master_change_exam'),
+                label: m.t('mb_change_exam'),
+                kind: OpBtnKind.dark,
+                color: G.gold3,
+                icon: Icons.swap_horiz_rounded,
+                height: 40,
+                fontSize: 14,
+                onTap: onPick),
           ],
         ]),
       ),
       if (profile.papers > 0) ...[
         const SizedBox(height: 12),
-        Box(
+        MbPapersBand(
           key: const ValueKey('master_papers'),
+          title: m.t('mb_papers'),
+          count: m.f('mb_n_papers', {'n': profile.papers}),
           onTap: () async {
-            if (Premium.instance.enabled && !await ensurePremium(context)) return;
+            if (!await ensurePremium(context, what: (_) => m.t('mb_papers'))) return; // खंड H: ProAccess (स्विच/flavor सहित)
             if (context.mounted) Navigator.push(context, page(MasterPapersScreen(exam: exam)));
           },
-          child: Row(children: [
-            const Icon(Icons.description_rounded, color: C.mock),
-            const SizedBox(width: 12),
-            Expanded(child: Text(m.t('mb_papers'), style: ts(15, w: FontWeight.w800))),
-            Tag(m.f('mb_n_papers', {'n': profile.papers})),
-          ]),
         ),
       ],
-      const SizedBox(height: 16),
-      Text(m.t('mb_subjects'), style: h2),
-      const SizedBox(height: 8),
-      for (final s in subjects) ...[
-        _SubjectTile(subject: s, exam: exam, profile: profile),
-        const SizedBox(height: 8),
+      MbSecHead(m.t('mb_subjects'), top: 16, trailing: Text('${subjects.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 16, color: G.muted))),
+      for (var i = 0; i < subjects.length; i++) ...[
+        _SubjectTile(subject: subjects[i], exam: exam, profile: profile, index: i),
+        const SizedBox(height: 7),
       ],
-      if (cat != null) ...[
-        const SizedBox(height: 8),
-        Text(m.f('mb_data_version', {'v': cat.version, 'b': cat.bank}), style: tiny, textAlign: TextAlign.center),
-      ],
+      // सामग्री-संस्करण की तकनीकी पंक्ति छात्रों से हटाई — अब "ALFA Academy के बारे में" में
     ]);
   }
 }
 
 class _SubjectTile extends StatelessWidget {
-  const _SubjectTile({required this.subject, required this.exam, required this.profile});
+  const _SubjectTile({required this.subject, required this.exam, required this.profile, required this.index});
   final MSubject subject;
   final MasterExam exam;
   final ExamProfile profile;
+  final int index;
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final m = st.s;
     final n = profile.forSubject(subject);
-    return Box(
+    final k = G.strip(index);
+    return MbStrip(
       key: ValueKey('master_subject_${subject.code}'),
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      color: k,
+      lead: MbIndex('${index + 1}', color: k),
+      title: subject.name(st.lang),
+      titleSize: 15.5,
+      stats: [
+        mbStat(m.f('mb_n_q', {'n': _fmt(n.q)}), fg: G.text),
+        // पतली पट्टी: एक ही पंक्ति — "इसी परीक्षा के" और वन-लाइनर गिनती विषय के अंदर
+        if (n.own > 0) mbStat(m.f('mbd_n_pyq', {'n': _fmt(n.own)}), fg: G.gold1),
+        if (n.freq > 0) _fire(m, n.freq),
+      ],
       onTap: () => Navigator.push(context, page(MasterSubjectScreen(exam: exam, profile: profile, subject: subject))),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(subject.name(st.lang), style: ts(16, w: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Wrap(spacing: 6, runSpacing: 4, children: [
-              Tag(m.f('mb_n_q', {'n': _fmt(n.q)})),
-              if (n.own > 0) Tag(m.f('mb_n_own', {'n': _fmt(n.own)}), color: C.gold, bg: C.tint(C.gold, .16)),
-              if (n.facts > 0) Tag(m.f('mb_n_facts', {'n': _fmt(n.facts)})),
-              if (n.freq > 0) _fire(m, n.freq),
-            ]),
-          ]),
-        ),
-        const Icon(Icons.chevron_right_rounded, color: C.muted),
-      ]),
     );
   }
 }
@@ -242,33 +257,32 @@ class MasterExamPicker extends StatelessWidget {
     final m = st.s;
     return Scaffold(
       appBar: AppBar(title: Text(m.t('mb_pick_title'))),
-      body: FutureBuilder<MasterRegistry>(
+      body: StatefulBuilder(builder: (context, again) => FutureBuilder<MasterRegistry>(
         future: st.master.registry(),
         builder: (context, snap) {
-          if (snap.hasError) return const _Unavailable();
-          if (!snap.hasData) return const Loading();
+          if (snap.hasError) return _Unavailable(onRetry: () => again(() {}));
+          if (!snap.hasData) return const MbLoading();
           final reg = snap.data!;
           final current = st.masterExam;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
             Text(m.t('mb_pick_sub'), style: small),
-            for (final g in reg.groups) ...[
-              const SizedBox(height: 14),
-              Text(g.name(st.lang), style: ts(15, w: FontWeight.w800, c: C.gold)),
-              const SizedBox(height: 6),
-              for (final e in reg.exams.where((e) => e.group == g.id))
+            for (final g in reg.groups.where((g) => reg.exams.any((e) => e.group == g.id && examShown(e.id)))) ...[
+              MbSecHead(g.name(st.lang)),
+              for (final e in reg.exams.where((e) => e.group == g.id && examShown(e.id)))
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: RadioRow(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: MbStrip(
                     key: ValueKey('master_pick_${e.id}'),
+                    color: e.id == current ? G.gold2 : G.blue,
+                    lead: e.id == current ? const MbIndex('', color: G.gold3, icon: Icons.check_rounded) : null,
                     title: e.name(st.lang),
-                    sub: [
-                      m.f('mb_n_q', {'n': _fmt(e.count('q'))}),
-                      if (e.count('own') > 0) m.f('mb_n_own', {'n': _fmt(e.count('own'))}),
-                      if (e.count('papers') > 0) m.f('mb_n_papers', {'n': e.count('papers')}),
-                      if (e.hindiOnly) m.t('mb_hindi_only'),
-                    ].join(' · '),
-                    selected: e.id == current,
-                    color: C.gold,
+                    stats: [
+                      mbStat(m.f('mb_n_q', {'n': _fmt(e.count('q'))}), fg: G.text),
+                      if (e.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(e.count('own'))}), fg: G.gold1),
+                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFFBD0505)),
+                      if (e.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
+                    ],
+                    trailing: e.id == current ? const SizedBox.shrink() : null,
                     onTap: Flavor.isConstable
                         ? null
                         : () {
@@ -280,7 +294,7 @@ class MasterExamPicker extends StatelessWidget {
             ],
           ]);
         },
-      ),
+      )),
     );
   }
 }
@@ -323,52 +337,49 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
     final chapters = [for (final c in widget.subject.chapters) if (p.forChapter(c).q + p.forChapter(c).facts > 0) c];
     return Scaffold(
       appBar: AppBar(title: Text(widget.subject.name(st.lang))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-        Text(widget.exam.name(st.lang), style: small),
-        const SizedBox(height: 10),
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 28), children: [
+        // समीक्षा 09: English में भी अध्याय/टॉपिक हिंदी में — वही "Hindi only" टैग
+        Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(widget.exam.name(st.lang), style: small),
+          const HindiOnlyTag(),
+        ]),
+        const SizedBox(height: 6),
         if (bytes > 0)
-          TonalBtn(
-            _progress != null ? m.f('mb_downloading', {'d': _progress!.$1, 't': _progress!.$2}) : m.f('mb_download_subject', {'mb': (bytes / 1e6).toStringAsFixed(1)}),
+          OpBtn(
             key: const ValueKey('master_download'),
-            color: C.notes,
+            label: _progress != null ? m.f('mb_downloading', {'d': _progress!.$1, 't': _progress!.$2}) : m.f('mb_download_subject', {'mb': (bytes / 1e6).toStringAsFixed(1)}),
+            kind: OpBtnKind.dark,
+            color: G.notes,
             icon: Icons.download_rounded,
-            onPressed: _progress != null ? null : _download,
+            height: 40,
+            fontSize: 14,
+            onTap: _progress != null ? null : _download,
           ),
         if (_msg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_msg!, style: small)),
-        for (final c in chapters) ...[
-          const SizedBox(height: 16),
-          Row(children: [
-            Expanded(child: Text(c.hi, style: ts(17, w: FontWeight.w800, c: C.gold))),
-            if (p.forChapter(c).freq > 0) _fire(m, p.forChapter(c).freq),
-          ]),
-          const SizedBox(height: 6),
-          for (final t in c.topics)
-            if (p.forTopic(t).q + p.forTopic(t).facts > 0)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Box(
-                  key: ValueKey('master_topic_${t.code}'),
-                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-                  onTap: () async {
-                    if (Premium.instance.topicLocked(widget.subject.topicRank(t)) && !await ensurePremium(context)) return;
-                    if (context.mounted) Navigator.push(context, page(MasterTopicScreen(exam: widget.exam, profile: p, topic: t)));
-                  },
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(t.hi, style: ts(15, w: FontWeight.w700)),
-                        const SizedBox(height: 4),
-                        Wrap(spacing: 6, runSpacing: 4, children: [
-                          Tag(m.f('mb_n_sub', {'n': t.subs.where((s) => p.has(s.code)).length})),
-                          Tag(m.f('mb_n_q', {'n': _fmt(p.forTopic(t).q)})),
-                          if (p.forTopic(t).freq > 0) _fire(m, p.forTopic(t).freq),
-                        ]),
-                      ]),
-                    ),
-                    _FileBadge(path: t.file),
-                  ]),
-                ),
+        for (var ci = 0; ci < chapters.length; ci++) ...[
+          MbSecHead(chapters[ci].name(st.lang), top: 12, trailing: p.forChapter(chapters[ci]).freq > 0 ? _fire(m, p.forChapter(chapters[ci]).freq) : null),
+          for (final (i, t) in [for (final t in chapters[ci].topics) if (p.forTopic(t).q + p.forTopic(t).facts > 0) t].indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: MbStrip(
+                key: ValueKey('master_topic_${t.code}'),
+                color: G.strip(ci),
+                lead: MbIndex('${i + 1}', color: G.strip(ci)),
+                title: t.name(st.lang),
+                titleSize: 14.5,
+                stats: [
+                  mbStat(m.f('mb_n_sub', {'n': t.subs.where((s) => p.has(s.code)).length})),
+                  mbStat(m.f('mb_n_q', {'n': _fmt(p.forTopic(t).q)}), fg: G.text),
+                  if (p.forTopic(t).freq > 0) _fire(m, p.forTopic(t).freq),
+                ],
+                // खंड H: बंद टॉपिक सूची में दिखे (🔒 PRO), छिपे नहीं
+                trailing: ProAccess.masterTopicOpen(widget.subject.topicRank(t)) ? _FileBadge(path: t.file) : const ProLockTag(),
+                onTap: () async {
+                  if (!ProAccess.masterTopicOpen(widget.subject.topicRank(t)) && !await ensurePremium(context, what: (l) => t.name(l))) return;
+                  if (context.mounted) Navigator.push(context, page(MasterTopicScreen(exam: widget.exam, profile: p, topic: t)));
+                },
               ),
+            ),
         ],
       ]),
     );
@@ -387,11 +398,11 @@ class _FileBadge extends StatelessWidget {
     return FutureBuilder<FileState>(
       future: st.master.state(path!),
       builder: (context, s) {
-        if (!s.hasData) return const SizedBox(width: 24);
+        if (!s.hasData) return const SizedBox(width: 20);
         final local = s.data != FileState.remote;
         return Tooltip(
           message: local ? m.t('mb_offline_ok') : m.t('mb_needs_net'),
-          child: Icon(local ? Icons.offline_pin_rounded : Icons.cloud_download_outlined, color: local ? C.greenText : C.muted, size: 22),
+          child: Icon(local ? Icons.offline_pin_rounded : Icons.cloud_download_outlined, color: local ? const Duo(0xFF6EE7A0, 0xFF126D38) : G.faint, size: 19),
         );
       },
     );
@@ -409,39 +420,44 @@ class MasterTopicScreen extends StatelessWidget {
     final m = st.s;
     final subs = [for (final s in topic.subs) if (profile.has(s.code)) s];
     return Scaffold(
-      appBar: AppBar(title: Text(topic.hi, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-        Text('${topic.chapter.subject.name(st.lang)} › ${topic.chapter.hi}', style: small),
-        const SizedBox(height: 4),
-        Text(topic.hi, style: h1),
-        const SizedBox(height: 12),
-        for (final s in subs)
+      appBar: AppBar(title: Text(topic.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
+        _Crumb('${topic.chapter.subject.name(st.lang)} › ${topic.chapter.name(st.lang)}'),
+        const SizedBox(height: 2),
+        GameTitle(topic.name(st.lang), size: 19),
+        const SizedBox(height: 10),
+        for (final (i, s) in subs.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Box(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: MbStrip(
               key: ValueKey('master_sub_${s.code}'),
-              padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+              color: G.cyan,
+              lead: MbIndex('${i + 1}', color: const Color(0xFF1C8FB5)),
+              title: s.name(st.lang),
+              titleSize: 14.5,
+              stats: [
+                if (profile.nodes[s.code]!.q > 0) mbStat(m.f('mb_n_q', {'n': _fmt(profile.nodes[s.code]!.q)}), fg: G.text),
+                if (profile.nodes[s.code]!.facts > 0) mbStat(m.f('mb_n_facts', {'n': _fmt(profile.nodes[s.code]!.facts)})),
+                if (profile.nodes[s.code]!.freq > 0) _fire(m, profile.nodes[s.code]!.freq),
+                // नोट्स = छोटा हरा चिह्न (पट्टी एक ही पंक्ति में रहे)
+                if ([...s.notes, ...topic.notes].isNotEmpty)
+                  Semantics(label: m.t('mb_notes_alfa'), child: const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.chrome_reader_mode_rounded, size: 17, color: Duo(0xFF6EE7A0, 0xFF126D38)))),
+              ],
               onTap: () => Navigator.push(context, page(MasterSubtopicScreen(exam: exam, profile: profile, sub: s))),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.hi, style: ts(15, w: FontWeight.w700)),
-                    const SizedBox(height: 4),
-                    Wrap(spacing: 6, runSpacing: 4, children: [
-                      if (profile.nodes[s.code]!.q > 0) Tag(m.f('mb_n_q', {'n': _fmt(profile.nodes[s.code]!.q)})),
-                      if (profile.nodes[s.code]!.facts > 0) Tag(m.f('mb_n_facts', {'n': _fmt(profile.nodes[s.code]!.facts)})),
-                      if (profile.nodes[s.code]!.freq > 0) _fire(m, profile.nodes[s.code]!.freq),
-                      if ([...s.notes, ...topic.notes].isNotEmpty) Tag(m.t('mb_notes_alfa'), color: C.notes, bg: C.tint(C.notes, .16)),
-                    ]),
-                  ]),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: C.muted),
-              ]),
             ),
           ),
       ]),
     );
   }
+}
+
+/// ऊपर की छोटी पथ-पंक्ति (विषय › अध्याय)
+class _Crumb extends StatelessWidget {
+  const _Crumb(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Text(text,
+      maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25));
 }
 
 // ======================================================================= उप-टॉपिक
@@ -455,9 +471,27 @@ class MasterSubtopicScreen extends StatefulWidget {
 }
 
 class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
-  late final Future<TopicPack> _pack = AppScope.read(context).master.topic(widget.sub.topic);
+  late Future<TopicPack> _pack = AppScope.read(context).master.topic(widget.sub.topic);
+
+  void _retry() => setState(() => _pack = AppScope.read(context).master.topic(widget.sub.topic));
   int _factsShown = 15, _qShown = 10;
-  final Set<String> _open = {};
+
+  /// फ़ोन-जाँच 20 दिसं (#11): पहला MCQ अपने-आप खुला — यहाँ वे MCQ जिनकी खुली/बंद हालत छात्र ने बदली (पहले का उलटा)
+  final Set<String> _toggled = {};
+  bool _isOpen(int i, String id) => (i == 0) != _toggled.contains(id);
+
+  /// फ़ोन-जाँच 20 दिसं (#15): वन-लाइनर की सूची बंद रहती है, "वन-लाइनर" बटन (या शीर्षक) से खुलती है
+  bool _factsOpen = false;
+  final _factsKey = GlobalKey();
+
+  void _toggleFacts() {
+    setState(() => _factsOpen = !_factsOpen);
+    if (!_factsOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _factsKey.currentContext;
+      if (c != null && c.mounted) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+    });
+  }
 
   List<Question> _questions(List<MQuestion> qs, S m) =>
       [for (final q in qs) q.toQuestion(widget.exam.id, shiftWord: m.t('mb_shift'), otherExam: m.t('mb_other_exam'))];
@@ -471,7 +505,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
         kind: 'master_practice',
         exam: st.exam,
         title: title,
-        subtitle: '${widget.sub.topic.chapter.subject.name(st.lang)} · ${widget.sub.topic.hi}',
+        subtitle: '${widget.sub.topic.chapter.subject.name(st.lang)} · ${widget.sub.topic.name(st.lang)}',
         questions: _questions(qs, m),
         track: false,
       ),
@@ -484,63 +518,114 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
     final m = st.s;
     final s = widget.sub;
     final n = widget.profile.nodes[s.code] ?? NodeCount.zero;
-    final notes = [...s.notes, ...s.topic.notes];
-    NoteRef? noteOf(String k) => notes.where((x) => x.kind == k).firstOrNull;
+    final notes = <NoteRef>[];
+    for (final x in [...s.notes, ...s.topic.notes]) {
+      if (!notes.any((y) => y.id == x.id)) notes.add(x);
+    }
+    List<NoteRef> notesOf(String k) => notes.where((x) => x.kind == k).toList();
     return Scaffold(
-      appBar: AppBar(title: Text(s.hi, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: Text(s.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: FutureBuilder<TopicPack>(
         future: _pack,
         builder: (context, snap) {
-          if (snap.hasError) return const _Unavailable();
-          if (!snap.hasData) return const Loading();
+          if (snap.hasError) return _Unavailable(onRetry: _retry);
+          if (!snap.hasData) return const MbLoading();
           final pack = snap.data!;
           final qs = pack.questionsFor(s.code, widget.profile);
           final own = [for (final q in qs) if (q.ownIn(widget.exam.id)) q];
           final facts = pack.factsFor(s.code, widget.profile);
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-            Text('${s.topic.chapter.subject.name(st.lang)} › ${s.topic.chapter.hi} › ${s.topic.hi}', style: small),
-            const SizedBox(height: 4),
-            Text(s.hi, style: h1),
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
+            _Crumb('${s.topic.chapter.subject.name(st.lang)} › ${s.topic.chapter.name(st.lang)} › ${s.topic.name(st.lang)}'),
+            const SizedBox(height: 2),
+            GameTitle(s.name(st.lang), size: 19),
+            const SizedBox(height: 6),
+            Wrap(spacing: 5, runSpacing: 5, children: [
+              if (n.freq > 0) mbFire(m.f('mb_fire_long', {'n': n.freq})) else mbStat(m.t('mb_never_asked')),
+              if (n.freq5 > 0) mbStat(m.f('mb_fire5', {'n': n.freq5}), fg: G.text),
+              if (n.lastYear > 0) mbStat(m.f('mb_last_year', {'y': n.lastYear}), fg: G.text),
+            ]),
+            const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: _NoteSlot(kind: 'alfa', title: m.t('mb_notes_alfa'), notes: notesOf('alfa'))),
+                const SizedBox(width: 7),
+                Expanded(child: _NoteSlot(kind: 'ncert', title: m.t('mb_notes_ncert'), notes: notesOf('ncert'))),
+              ]),
+            ),
             const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              if (n.freq > 0)
-                Tag(m.f('mb_fire_long', {'n': n.freq}), color: const Color(0xFFFFB36B), bg: const Color(0x33FF7A1A), icon: Icons.local_fire_department_rounded)
-              else Tag(m.t('mb_never_asked')),
-              if (n.freq5 > 0) Tag(m.f('mb_fire5', {'n': n.freq5})),
-              if (n.lastYear > 0) Tag(m.f('mb_last_year', {'y': n.lastYear})),
-            ]),
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: _NoteSlot(kind: 'alfa', title: m.t('mb_notes_alfa'), note: noteOf('alfa'))),
-              const SizedBox(width: 8),
-              Expanded(child: _NoteSlot(kind: 'ncert', title: m.t('mb_notes_ncert'), note: noteOf('ncert'))),
-            ]),
-            const SizedBox(height: 14),
+            // फ़ोन-जाँच 20 दिसं (#15): सुनहरे "MCQ अभ्यास" के बग़ल में "वन-लाइनर" — छात्र चुने: नोट्स, वन-लाइनर या MCQ
+            if (qs.isNotEmpty || facts.isNotEmpty)
+              Row(children: [
+                if (qs.isNotEmpty)
+                  Expanded(
+                    // गिनती नीचे "MCQ" शीर्षक पर है — 320 पर दोनों बटन पूरे पढ़े जाएँ
+                    child: OpBtn(label: m.t('mbE_mcq_btn'), key: const ValueKey('master_practice'), icon: Icons.play_arrow_rounded, height: 44, fontSize: 14.5, onTap: () => _practice(qs, s.name(st.lang))),
+                  ),
+                if (qs.isNotEmpty && facts.isNotEmpty) const SizedBox(width: 8),
+                if (facts.isNotEmpty)
+                  Expanded(
+                    child: OpBtn(
+                      key: const ValueKey('master_ol_btn'),
+                      label: m.t('mbE_ol_btn'),
+                      kind: OpBtnKind.dark,
+                      color: _factsOpen ? G.gold2 : C.ol,
+                      height: 44,
+                      fontSize: 14.5,
+                      trailing: DropArrow(open: _factsOpen, color: _factsOpen ? G.gold1 : C.ol, size: 20),
+                      onTap: _toggleFacts,
+                    ),
+                  ),
+              ]),
             if (qs.isNotEmpty) ...[
-              PrimaryButton(label: m.f('mb_practice_all', {'n': qs.length}), key: const ValueKey('master_practice'), icon: Icons.play_arrow_rounded, onPressed: () => _practice(qs, s.hi)),
-              if (own.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                TonalBtn(m.f('mb_practice_own', {'n': own.length}),
-                    key: const ValueKey('master_practice_own'), color: C.gold, icon: Icons.history_edu_rounded, onPressed: () => _practice(own, s.hi)),
-              ],
+              if (own.isNotEmpty)
+                OpBtn(
+                    label: m.f('mb_practice_own', {'n': own.length}),
+                    key: const ValueKey('master_practice_own'),
+                    kind: OpBtnKind.dark,
+                    color: G.gold3,
+                    icon: Icons.history_edu_rounded,
+                    height: 40,
+                    fontSize: 14,
+                    onTap: () => _practice(own, s.name(st.lang))),
             ] else
               EmptyNote(m.t('mb_no_lang')),
-            const SizedBox(height: 18),
-            Text(m.t('mb_oneliners'), style: h2),
-            const SizedBox(height: 8),
-            if (facts.isEmpty) EmptyNote(m.t('mb_oneliners_none')),
-            for (final f in facts.take(_factsShown)) _FactTile(fact: f, exam: widget.exam.id),
-            if (facts.length > _factsShown)
-              TextButton(onPressed: () => setState(() => _factsShown += 30), child: Text(m.f('mb_show_more', {'n': facts.length - _factsShown}))),
+            // वन-लाइनर: बंद (केवल ऊपर का बटन); खुलने पर शीर्षक (छूकर फिर बंद) + सूची
+            if (facts.isNotEmpty && _factsOpen) ...[
+              GestureDetector(
+                key: _factsKey,
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleFacts,
+                child: MbSecHead(m.t('mb_oneliners'),
+                    top: 12,
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${facts.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted)),
+                      const SizedBox(width: 2),
+                      const DropArrow(open: true, color: G.gold1, size: 22),
+                    ])),
+              ),
+              const Padding(padding: EdgeInsets.only(bottom: 6), child: OlEnglishSoon(textKey: 'mbE_facts_en_soon')),
+              for (final f in facts.take(_factsShown)) _FactTile(fact: f, exam: widget.exam.id),
+              if (facts.length > _factsShown)
+                OpBtn(label: m.f('mb_show_more', {'n': facts.length - _factsShown}), kind: OpBtnKind.dark, height: 38, fontSize: 13.5, icon: Icons.expand_more_rounded, onTap: () => setState(() => _factsShown += 30)),
+            ],
             if (qs.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              Text(m.t('mb_mcq'), style: h2),
-              const SizedBox(height: 8),
-              for (final q in qs.take(_qShown)) _QTile(q: q, exam: widget.exam.id, open: _open.contains(q.id), onTap: () {
-                setState(() => _open.contains(q.id) ? _open.remove(q.id) : _open.add(q.id));
-              }),
+              MbSecHead(m.t('mb_mcq'), top: 12, trailing: Text('${qs.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted))),
+              // #11: ऊपर निर्देश, और पहला MCQ पहले से खुला (उदाहरण)
+              Padding(
+                key: const ValueKey('master_q_hint'),
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.touch_app_rounded, size: 17, color: G.cyan)),
+                  const SizedBox(width: 5),
+                  Expanded(child: Text(m.t('mbE_q_hint'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: G.text, height: 1.3))),
+                ]),
+              ),
+              for (final (i, q) in qs.take(_qShown).indexed)
+                _QTile(q: q, exam: widget.exam.id, open: _isOpen(i, q.id), onTap: () {
+                  setState(() => _toggled.contains(q.id) ? _toggled.remove(q.id) : _toggled.add(q.id));
+                }),
               if (qs.length > _qShown)
-                TextButton(onPressed: () => setState(() => _qShown += 20), child: Text(m.f('mb_show_more', {'n': qs.length - _qShown}))),
+                OpBtn(label: m.f('mb_show_more', {'n': qs.length - _qShown}), kind: OpBtnKind.dark, height: 38, fontSize: 13.5, icon: Icons.expand_more_rounded, onTap: () => setState(() => _qShown += 20)),
             ],
           ]);
         },
@@ -550,23 +635,64 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
 }
 
 class _NoteSlot extends StatelessWidget {
-  const _NoteSlot({required this.kind, required this.title, required this.note});
+  const _NoteSlot({required this.kind, required this.title, required this.notes});
   final String kind, title;
-  final NoteRef? note;
+  final List<NoteRef> notes;
+
+  void _open(BuildContext context) {
+    if (notes.length == 1) {
+      Navigator.push(context, page(MasterNoteScreen(ref: notes.first)));
+      return;
+    }
+    // एक टॉपिक पर कई नोट्स (जैसे सिपाही के दो अध्याय): छोटी सूची से चुनें
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Duo(0xFF111630, 0xFFFFFDF6),
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), children: [
+          Text(title, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi)),
+          const SizedBox(height: 8),
+          for (final n in notes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: OpCard(
+                key: ValueKey('master_note_pick_${n.id}'),
+                edge: G.green.withValues(alpha: .8),
+                cut: 8,
+                pad: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context, page(MasterNoteScreen(ref: n)));
+                },
+                child: Text(n.name(AppScope.read(context).lang), style: ts(14.5, w: FontWeight.w700, h: 1.3)),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = _ms(context);
-    final has = note != null;
-    return Box(
+    final has = notes.isNotEmpty;
+    final k = has ? G.green : G.line;
+    return OpCard(
       key: ValueKey('master_note_$kind'),
-      padding: const EdgeInsets.all(12),
-      onTap: has ? () => Navigator.push(context, page(MasterNoteScreen(ref: note!))) : null,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? C.notes : C.muted),
-        const SizedBox(height: 6),
-        Text(title, style: ts(14, w: FontWeight.w800, c: has ? C.text : C.muted)),
-        const SizedBox(height: 2),
-        Text(has ? note!.title : m.t('mb_notes_soon'), style: small, maxLines: 2, overflow: TextOverflow.ellipsis),
+      edge: has ? G.green.withValues(alpha: .8) : G.line,
+      fill: LinearGradient(colors: [G.deep(k, has ? .45 : .2), const Duo(0xFF111630, 0xFFFFFDF6)]),
+      pad: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+      onTap: has ? () => _open(context) : null,
+      child: Row(children: [
+        Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? const Duo(0xFF6EE7A0, 0xFF126D38) : G.faint, size: 22),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: has ? C.hi : G.muted, height: 1.15)),
+            Text(has ? (notes.length == 1 ? notes.first.name(AppScope.read(context).lang) : m.f('mb_notes_n', {'n': notes.length})) : m.t('mb_notes_soon'),
+                style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.2), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
       ]),
     );
   }
@@ -581,23 +707,52 @@ class _FactTile extends StatelessWidget {
     final m = _ms(context);
     final here = fact.askedIn(exam);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Box(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: OpCard(
+        edge: here > 0 ? G.gold2.withValues(alpha: .6) : G.line,
+        cut: 8,
+        pad: const EdgeInsets.fromLTRB(11, 7, 11, 7),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(fact.text, style: ts(15, h: 1.45)),
+          Text(fact.text, style: ts(14.5, h: 1.4)),
           if (here > 0 || fact.asked > 0 || fact.timeSensitive) ...[
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, runSpacing: 4, children: [
-              if (here > 0) Tag(m.f('mb_asked_here', {'n': here}), color: C.gold, bg: C.tint(C.gold, .16)),
-              if (fact.asked > 0) Tag(m.f('mb_asked_n', {'n': fact.asked})),
-              if (fact.timeSensitive) Tag(m.t('mb_changeable'), color: C.yellowText, bg: C.yellowBg),
+            const SizedBox(height: 4),
+            Wrap(spacing: 5, runSpacing: 4, children: [
+              if (here > 0) mbStat(m.f('mb_asked_here', {'n': here}), fg: G.gold1),
+              // फ़ोन-जाँच 20 दिसं (#13): "कुल N बार पूछा" = बारंबारता → नारंगी डिब्बा (किनार, हल्की भराई, नारंगी पाठ), धूसर नहीं
+              if (fact.asked > 0) _AskedBox(m.f('mb_asked_n', {'n': fact.asked})),
+              if (fact.timeSensitive) mbStat(m.t('mb_changeable'), fg: G.amber),
             ]),
           ],
         ]),
       ),
     );
   }
+}
+
+/// "कुल N बार पूछा" — नारंगी (बारंबारता) तिरछा डिब्बा; गहरे कार्ड पर पढ़ने लायक़ (नारंगी पाठ ≈ 8:1)
+class _AskedBox extends StatelessWidget {
+  const _AskedBox(this.text);
+  final String text;
+  static const fg = Duo(0xFFFFB25C, 0xFF904E04);
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('master_asked_n'),
+        padding: const EdgeInsets.fromLTRB(7, 2, 9, 2),
+        decoration: const ShapeDecoration(
+          color: Duo(0x40FF8A1A, 0x40954B04),
+          shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFF864F03), width: 1.3)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.repeat_rounded, size: 13, color: fg),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'Mukta', fontFamilyFallback: ['SpaceGrotesk', 'OPrepSymbols'], fontSize: 12, fontWeight: FontWeight.w800, color: fg, height: 1.25)),
+          ),
+        ]),
+      );
 }
 
 class _QTile extends StatelessWidget {
@@ -613,22 +768,46 @@ class _QTile extends StatelessWidget {
     final qq = q.toQuestion(exam, shiftWord: m.t('mb_shift'), otherExam: m.t('mb_other_exam'));
     final lang = qq.showLang(st.lang);
     final opts = qq.options(lang);
+    // फ़ोन-जाँच 20 दिसं (#12): पहले सादा Text — सुमेलन की दोनों सूचियाँ एक के नीचे एक बहती थीं। अब वही साझा QuestionBody
+    // जो टेस्ट में है: सुमेलन = आमने-सामने दो स्तंभ (MatchTable), कथन = अलग पंक्तियाँ; कूट-विकल्प बराबर खानों में।
+    final codes = open ? codeOptions(qq, lang) : null;
+    final cellW = codes == null ? (left: 0.0, right: 0.0) : codeCellWidth(codes);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Box(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: OpCard(
         key: ValueKey('master_q_${q.id}'),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        edge: open ? G.blue : G.line,
+        cut: 8,
+        pad: const EdgeInsets.fromLTRB(11, 7, 11, 8),
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Tag(qq.pyqLabel != null ? '${m.t('mb_pyq')} · ${qq.pyqLabel}' : m.t('mb_alfa_q'),
-              color: q.ownIn(exam) ? C.gold : C.muted, bg: q.ownIn(exam) ? C.tint(C.gold, .16) : C.line),
-          const SizedBox(height: 6),
-          Text(qq.text(lang), style: ts(15, h: 1.45)),
+          mbStat(qq.pyqLabel != null ? '${m.t('mb_pyq')} · ${lang == 'en' ? pyqLabelEn(qq.pyqLabel!) : qq.pyqLabel}' : m.t('mb_alfa_q'), fg: q.ownIn(exam) ? G.gold1 : G.muted),
+          const SizedBox(height: 4),
+          // सूची में प्रश्न थोड़ा छोटा (टेस्ट का 17.5 → ≈15), बनावट वही
+          MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * .86)),
+            child: QuestionBody(key: ValueKey('master_qbody_${q.id}'), q: qq, lang: lang),
+          ),
           if (open) ...[
             const SizedBox(height: 6),
             for (var i = 0; i < opts.length; i++)
-              Text('(${String.fromCharCode(97 + i)}) ${opts[i]}',
-                  style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('(${String.fromCharCode(97 + i)}) ',
+                      style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
+                  Expanded(
+                    child: codes != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: CodeOptionView(code: codes[i], cellWidth: cellW, color: i == qq.answer ? C.greenText : C.text, arrows: qq.qt == 'sequence'),
+                          )
+                        : Text(opts[i], style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
+                  ),
+                ]),
+              ),
+            // सुमेलन: सही जोड़ियाँ शब्दों में ("A क्षय रोग → 4 …")
+            if (codes != null) ...[const SizedBox(height: 4), MatchAnswerWords(q: qq, lang: lang)],
             if (qq.explanation(lang) != null) ...[const SizedBox(height: 6), Text(qq.explanation(lang)!, style: small)],
           ],
         ]),
@@ -638,49 +817,12 @@ class _QTile extends StatelessWidget {
 }
 
 // ======================================================================= नोट्स
-class MasterNoteScreen extends StatefulWidget {
+/// बिंदु 14 (निदेशक, 20 दिसं): मास्टर-बैंक के ALFA/NCERT नोट्स भी वही साझा e-book रीडर (screens/master_note_reader.dart)
+class MasterNoteScreen extends StatelessWidget {
   const MasterNoteScreen({super.key, required this.ref});
   final NoteRef ref;
   @override
-  State<MasterNoteScreen> createState() => _MasterNoteScreenState();
-}
-
-class _MasterNoteScreenState extends State<MasterNoteScreen> {
-  bool? _en; // null = ऐप की भाषा के हिसाब से
-
-  @override
-  Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    final m = st.s;
-    final ref = widget.ref;
-    return Scaffold(
-      appBar: AppBar(title: Text(ref.kind == 'ncert' ? m.t('mb_notes_ncert') : m.t('mb_notes_alfa'))),
-      body: FutureBuilder<MasterNote>(
-        future: st.master.note(ref),
-        builder: (context, snap) {
-          if (snap.hasError) return const _Unavailable();
-          if (!snap.hasData) return const Loading();
-          final n = snap.data!;
-          final hasEn = n.mdEn != null;
-          final en = hasEn && (_en ?? st.lang == 'en');
-          final blocks = parseMarkdown(en ? n.mdEn! : n.md);
-          return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
-            if (hasEn)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Wrap(spacing: 8, children: [
-                  ChoiceChip(key: const ValueKey('note_hi'), label: const Text('हिंदी'), selected: !en, onSelected: (_) => setState(() => _en = false)),
-                  ChoiceChip(key: const ValueKey('note_en'), label: const Text('English'), selected: en, onSelected: (_) => setState(() => _en = true)),
-                ]),
-              )
-            else if (st.lang == 'en')
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(m.t('mb_notes_hindi'), style: small)),
-            for (final b in blocks) MdBlockView(b),
-          ]);
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MasterBookReader(ref: ref);
 }
 
 // ======================================================================= पेपर
@@ -697,13 +839,13 @@ class MasterPapersScreen extends StatelessWidget {
       return TestSpec(
         kind: 'master_paper',
         exam: st.exam,
-        title: p.title,
+        title: p.title(st.lang),
         questions: [for (final q in qs) q.toQuestion(exam.id, shiftWord: m.t('mb_shift'), otherExam: m.t('mb_other_exam'))],
         examMode: true,
         durationSec: p.durationMin == null ? null : p.durationMin! * 60,
         perCorrect: (mk?['correct'] as num?)?.toDouble() ?? 1,
         perWrong: (mk?['wrong'] as num?)?.toDouble().abs() ?? 0,
-        markingNote: mk?['note'] as String?,
+        markingNote: p.markingNote(st.lang),
         track: false,
       );
     });
@@ -715,42 +857,36 @@ class MasterPapersScreen extends StatelessWidget {
     final m = st.s;
     return Scaffold(
       appBar: AppBar(title: Text(m.t('mb_papers'), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: FutureBuilder<List<MasterPaperMeta>>(
+      body: StatefulBuilder(builder: (context, again) => FutureBuilder<List<MasterPaperMeta>>(
         future: st.master.papers(exam.id),
         builder: (context, snap) {
-          if (snap.hasError) return const _Unavailable();
-          if (!snap.hasData) return const Loading();
+          if (snap.hasError) return _Unavailable(onRetry: () => again(() {}));
+          if (!snap.hasData) return const MbLoading();
           final ps = snap.data!;
           if (ps.isEmpty) return Padding(padding: const EdgeInsets.all(20), child: EmptyNote(m.t('mb_papers_none')));
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
             Text(exam.name(st.lang), style: small),
-            const SizedBox(height: 8),
-            for (final p in ps)
+            const SizedBox(height: 6),
+            for (final (i, p) in ps.indexed)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Box(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: MbStrip(
                   key: ValueKey('master_paper_${p.id}'),
-                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                  color: G.red,
+                  lead: MbIndex('${i + 1}', color: G.danger2),
+                  title: p.title(st.lang),
+                  titleSize: 14.5,
+                  stats: [
+                    mbStat(m.f('mb_paper_n', {'n': p.n, 't': p.totalQ}), fg: G.text),
+                    if (!p.ordered) mbStat(m.t('mb_paper_order_unknown')),
+                    if (p.durationMin == null) mbStat(m.t('mb_paper_no_timer')),
+                  ],
                   onTap: () => _open(context, p),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(p.title, style: ts(15, w: FontWeight.w700)),
-                        const SizedBox(height: 4),
-                        Wrap(spacing: 6, runSpacing: 4, children: [
-                          Tag(m.f('mb_paper_n', {'n': p.n, 't': p.totalQ})),
-                          if (!p.ordered) Tag(m.t('mb_paper_order_unknown')),
-                          if (p.durationMin == null) Tag(m.t('mb_paper_no_timer')),
-                        ]),
-                      ]),
-                    ),
-                    const Icon(Icons.play_arrow_rounded, color: C.mock),
-                  ]),
                 ),
               ),
           ]);
         },
-      ),
+      )),
     );
   }
 }

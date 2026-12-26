@@ -146,6 +146,7 @@ void main() {
         ..exams = ['sipahi']
         ..district = 'Kishanganj';
       st.currentExam = 'sipahi';
+      st.onboarded = true; // चलता-फिरता छात्र (ख़ाली/नया फ़ोन onboarding से पहले अपनी फ़ाइलें खाते पर नहीं रखता)
       return st;
     }
 

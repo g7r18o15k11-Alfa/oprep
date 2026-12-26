@@ -1,6 +1,7 @@
 // v0.3.1 UI/UX redesign: तर्क के unit tests + 360×800 (और 320) goldens, हिंदी और English।
 // चलाएँ: flutter test --update-goldens test/ui_v031_test.dart
 import 'dart:io';
+import 'support/test_fonts.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -22,6 +23,7 @@ import 'package:oprep/core/tts.dart';
 import 'package:oprep/engine/study_pick.dart';
 import 'package:oprep/main.dart';
 import 'package:oprep/screens/cloud_ui.dart';
+import 'package:oprep/widgets/paged_reader.dart';
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/oneliners.dart';
 import 'package:oprep/screens/room.dart';
@@ -43,6 +45,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 /// 360×800 (DPR 3); [w] = 320 के spot-checks
@@ -108,7 +111,9 @@ void main() {
       final p = resolvePick(m, sub: 'history', chapter: 'history-1', topic: wholePart, kind: 'notes');
       expect(p.scope, PickScope.chapter);
       expect(enabledTabs(p), isNot(contains(0)));
-      expect(p.tab, isNot(0)); // बंद टैब से पहले खुले टैब पर
+      // खंड K: "पूरा भाग" पर नोट्स बटन धुँधला नहीं — भाग के पहले नोट्स वाले टॉपिक के नोट्स (fallbackTabs)
+      expect(fallbackTabs(p)[0]?.nearTopic?.chapter, p.chapter);
+      expect(p.tab, 0);
       expect(disabledReasonKey(p, 0), 'pk_no_notes_part');
       expect(p.chapter!.q, greaterThanOrEqualTo(p.chapter!.topics.fold<int>(0, (a, t) => a + t.q)));
     });
@@ -118,8 +123,9 @@ void main() {
       final p = resolvePick(m, sub: 'history', chapter: 'history-1', topic: t.id, kind: 'ol');
       expect(enabledTabs(p), {0, 1, 2});
       expect(p.tab, 1);
-      final noNotes = m.subjects.expand((s) => s.topics).firstWhere((x) => !x.notes && x.q > 0);
-      final p2 = resolvePick(m, sub: noNotes.chapter.subject.id, chapter: noNotes.chapter.id, topic: noNotes.id, kind: 'notes');
+      // सिपाही के हर टॉपिक में अब नोट है; बिना नोट वाला टॉपिक दरोगा से
+      final noNotes = daroga.subjects.expand((s) => s.topics).firstWhere((x) => !x.hasNotes && x.q > 0);
+      final p2 = resolvePick(daroga, sub: noNotes.chapter.subject.id, chapter: noNotes.chapter.id, topic: noNotes.id, kind: 'notes');
       expect(enabledTabs(p2).contains(0), isFalse);
       // v0.3.2 (H): बिना नोट्स वाले टॉपिक का नोट्स-टैब खुलता है तभी जब पास के टॉपिक के नोट्स हों
       // ("इस टॉपिक के नोट्स अभी नहीं" + उसका लिंक) — नहीं तो बंद
@@ -127,12 +133,16 @@ void main() {
       expect(disabledReasonKey(p2, 0), 'pk_no_notes');
     });
 
-    test('no chapters (NTPC): picker stops at subject, only MCQ', () {
+    // खंड K (20 दिसं): NTPC के विषयों में अब मास्टर-बैंक पेड़ से भाग/टॉपिक (exam_coverage.py) — पहले 0 अध्याय था और
+    // चुनाव विषय पर रुककर केवल MCQ खुलता था (निदेशक: "नोट्स/वन-लाइनर धुँधले")
+    test('NTPC: subject → part → topic filled from master tree; notes + one-liners open', () {
       final p = resolvePick(ntpc, kind: 'notes');
-      expect(p.noChapters, isTrue);
-      expect(p.scope, PickScope.subject);
-      expect(enabledTabs(p), {2});
-      expect(p.tab, 2);
+      expect(p.noChapters, isFalse);
+      expect(p.scope, PickScope.topic);
+      expect(p.topic!.mt, isNotNull);
+      expect(enabledTabs(p).contains(0), isTrue, reason: 'NCERT मास्टर नोट्स');
+      expect(enabledTabs(p).contains(1) || fallbackTabs(p).containsKey(1), isTrue);
+      expect(p.tab, 0);
     });
 
     test('single-part subjects hide the part dropdown (daroga)', () {
@@ -246,6 +256,7 @@ void main() {
       st.room.noteTopic('sipahi|history-1-1');
       st.tracker.totalSeconds += 10 * 60; // 10 असली मिनट
       st.coins.earn('study', 20, popup: false);
+      st.clock.advance(const Duration(minutes: 10)); // 19 दिसं 2026: सार के मिनट = कमरे की स्टॉप-वॉच (असली बीता समय)
       var sum = st.finishRoom(rnd: math.Random(1))!;
       expect(sum.studiedSec, 600);
       expect(sum.topics, ['sipahi|bio-1-1', 'sipahi|history-1-1']);
@@ -284,7 +295,7 @@ void main() {
     late FakeSpeaker fake;
     setUp(() => Speaker.instance = fake = FakeSpeaker());
 
-    testWidgets('🔊 on a one-liner speaks it in hi-IN; listen-all reads the page in order; no voice → help sheet', (t) async {
+    testWidgets('दौर 2: वन-लाइनर पर कोई 🔊/क्रम-संख्या/"सब सुनें" नहीं — कुछ भी मशीनी आवाज़ में नहीं बोला जाता', (t) async {
       phone(t);
       final st = await seeded(t);
       final m = _m(st);
@@ -292,25 +303,29 @@ void main() {
       await t.pumpWidget(app(st, OneLinersScreen(exam: 'sipahi', subject: m.subject('history')!, topic: m.topicById['history-1-1']!)));
       await settle(t);
       final first = find.byKey(const ValueKey('ol_0'));
-      await t.tap(find.descendant(of: first, matching: find.byIcon(Icons.volume_up_rounded)));
-      await t.pump();
-      expect(fake.said, hasLength(1));
-      expect(fake.said.single.$2, 'hi');
-      // सब सुनें
-      fake.said.clear();
-      final pager = t.state<OneLinerPagerState>(find.byType(OneLinerPager));
-      await t.runAsync(() => pager.listenAll());
-      expect(fake.said.length, pager.slice.length);
-      expect(fake.said.first.$1, pager.slice.first.text('hi'));
-      // आवाज़ नहीं
-      fake.result = SpeakResult.noVoice;
-      await t.tap(find.descendant(of: first, matching: find.byIcon(Icons.volume_up_rounded)));
+      expect(first, findsOneWidget);
+      expect(find.descendant(of: first, matching: find.byIcon(Icons.volume_up_rounded)), findsNothing);
+      expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+      expect(find.byKey(const ValueKey('ol_listen_all')), findsNothing);
+      // क्रम-संख्या "1" बॉक्स में नहीं
+      expect(find.descendant(of: first, matching: find.text('1')), findsNothing);
+      // प्रश्न और उत्तर: एक ही आकार/प्रकार/मोटाई, अलग रंग
+      final q = find.descendant(of: find.byKey(const ValueKey('ol_0')), matching: find.byKey(const ValueKey('ol_q')));
+      final a = find.descendant(of: find.byKey(const ValueKey('ol_0')), matching: find.byKey(const ValueKey('ol_a')));
+      if (q.evaluate().isNotEmpty) {
+        final qs = t.widget<Text>(q).style!, as = t.widget<Text>(a).style!;
+        expect(as.fontSize, qs.fontSize);
+        expect(as.fontFamily, qs.fontFamily);
+        expect(as.fontWeight, qs.fontWeight);
+        expect(as.color, isNot(qs.color));
+      }
+      await t.tap(first);
       await settle(t);
-      expect(find.text(st.s.t('tts_no_voice_t')), findsOneWidget);
+      expect(fake.said, isEmpty);
       await teardown(t);
     });
 
-    testWidgets('tapping a one-liner opens connected facts, each with 🔊, plus "read in notes"', (t) async {
+    testWidgets('tapping a one-liner opens connected facts (दौर 2: बिना 🔊), plus "read in notes"', (t) async {
       phone(t);
       final st = await seeded(t);
       final m = _m(st);
@@ -323,7 +338,10 @@ void main() {
       await t.tap(find.byKey(const ValueKey('ol_0')));
       await settle(t);
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(st.s.t('related_facts'))), findsOneWidget);
-      expect(find.byIcon(Icons.volume_up_rounded), findsNWidgets(1 + 1 + ols[withFacts].facts.length));
+      expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+      for (final f in ols[withFacts].facts) {
+        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(f)), findsOneWidget);
+      }
       expect(find.byKey(const ValueKey('facts_notes')), findsOneWidget);
       await teardown(t);
     });
@@ -376,7 +394,7 @@ void main() {
     expect(last.bottom, lessThanOrEqualTo(submit.top));
     expect(t.getRect(find.byKey(const ValueKey('opt_0'))).height, inInclusiveRange(44, 50)); // ~46 dp
     expect(t.getRect(find.byKey(const ValueKey('opt_1'))).top - t.getRect(find.byKey(const ValueKey('opt_0'))).bottom, closeTo(6, .5));
-    expect(submit.height, inInclusiveRange(48, 56)); // 48 + छूने की जगह
+    expect(submit.height, inInclusiveRange(44, 56)); // 25 दिसं (निदेशक): दिखता 41, छूने की जगह 44
     final sp = find.byKey(const ValueKey('q_scroll'));
     expect(t.state<ScrollableState>(find.descendant(of: sp, matching: find.byType(Scrollable)).first).position.maxScrollExtent, 0);
     await teardown(t);
@@ -436,8 +454,9 @@ void main() {
       await shot(t, n('04_notes'));
       final ns = t.state<NotesScreenState>(find.byType(NotesScreen));
       ns.activeSec = 10000;
-      // v0.3.8: छोटे अक्षरों में तालिका (आड़ा Scrollable) भी पहले पन्ने पर बनती है — नोट्स की सूची ही खिसकाएँ
-      await t.drag(find.descendant(of: find.byType(NotesScreen), matching: find.byType(ListView)).first, const Offset(0, -20000));
+      // किताब जैसे पन्ने: आख़िरी पन्ने पर जाएँ
+      final rd = t.state<PagedReaderState>(find.byType(PagedReader));
+      rd.goTo(rd.pages - 1, animate: false);
       await settle(t);
       ns.check();
       await settle(t);

@@ -4,6 +4,8 @@
 //  सहेजना → शेयर-स्क्रीन (WhatsApp / Instagram / YouTube Shorts / और ऐप्स, कैप्शन copy)।
 //  ऐप-वीडियो ("वीडियो बनाएँ"): वही sheet (ऐप वाला रूप) → intro → कहीं भी घूमें (खिसकाने लायक controller, स्पर्श-घेरे)
 //  → "बंद करें" → CTA outro → शेयर-स्क्रीन। promo सिर्फ़ allowlist वाले खाते पर।
+import '../cloud/photo_service.dart' show PhotoPolicy;
+import '../core/safe_notifier.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -19,6 +21,7 @@ import '../widgets/common.dart';
 import '../widgets/rec_visuals.dart';
 import '../widgets/record_layer.dart' show FaceCam;
 import '../widgets/share_card.dart' show shareFiles;
+import 'package:oprep_style/oprep_style.dart' show Duo, SlantBorder;
 
 // ============================================================ सहेजी हुई पसंद + popup-गिनती
 
@@ -42,7 +45,7 @@ class RecordStore {
 
 // ============================================================ सत्र (intro/outro/armed)
 
-class RecordSession extends ChangeNotifier {
+class RecordSession extends ChangeNotifier with SafeNotifier {
   static RecordSession instance = RecordSession();
 
   /// start-screen का बटन दबाकर sheet पूरी की = अगला खेल शुरू होते ही रिकॉर्डिंग
@@ -112,9 +115,9 @@ class RecordPopup extends StatelessWidget {
     final s = AppScope.of(context).s;
     return Dialog(
       key: const ValueKey('rec_popup'),
-      backgroundColor: const Color(0xFF121826),
+      backgroundColor: const Duo(0xFF121826, 0xFFFFFDF6),
       insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-      shape: const ChamferBorder(cut: 16, gradient: LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]), width: 1.8),
+      shape: const ChamferBorder(cut: 16, gradient: LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]), width: 1.8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -123,7 +126,7 @@ class RecordPopup extends StatelessWidget {
               key: const ValueKey('rec_popup_big'),
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight]), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3)]), borderRadius: BorderRadius.circular(10)),
               child: Row(children: [
                 const Icon(Icons.emoji_events_rounded, color: Color(0xFF1A1205)),
                 const SizedBox(width: 8),
@@ -185,13 +188,13 @@ class _PulseCamState extends State<_PulseCam> with SingleTickerProviderStateMixi
         builder: (c, child) => Container(
           padding: EdgeInsets.all(widget.size * .22),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            shape: BoxShape.circle, // oval-ok: स्पंदित कैमरा-चिह्न (बटन नहीं)
             color: _PulseCam.color.withValues(alpha: .14),
             boxShadow: [BoxShadow(color: _PulseCam.color.withValues(alpha: .15 + .35 * _a.value), blurRadius: 6 + 12 * _a.value, spreadRadius: 1 + 2 * _a.value)],
           ),
           child: child,
         ),
-        child: Icon(Icons.videocam_rounded, color: _PulseCam.color, size: widget.size),
+        child: Icon(Icons.videocam_rounded, color: Duo.light ? const Color(0xFFC62828) : _PulseCam.color, size: widget.size),
       );
 }
 
@@ -207,31 +210,49 @@ class RecordStartButton extends StatelessWidget {
       builder: (context, _) {
         if (_rc.busy) return const SizedBox.shrink();
         final armed = RecordSession.instance.armed;
+        // समीक्षा 08: सादा छोटा 🎥 (44×44, धूसर) — पन्ने का सबसे चमकीला बटन नहीं। लाल सिर्फ़ तब जब रिकॉर्डिंग
+        // तैयार/चालू हो ("रिकॉर्डिंग तैयार"); रंग-नियम में लाल = ग़लती/ख़तरा/रिकॉर्डिंग।
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Semantics(
             button: true,
             label: s.t(armed ? 'rec_armed' : 'rec_btn'),
             excludeSemantics: true,
-            child: InkWell(
-              key: const ValueKey('rec_start_btn'),
-              borderRadius: BorderRadius.circular(999),
-              onTap: () => armRecording(context, info: info),
-              // v0.3.7 (निदेशक): ठोस लाल भराव + साफ़ किनारा (पारदर्शी नहीं) — साफ़ उभरा हुआ बटन
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
-                padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: armed ? const [Color(0xFFB91C1C), Color(0xFF8E1212)] : const [Color(0xFFEF3B3B), Color(0xFFC81E1E)]),
-                  border: Border.all(color: const Color(0xFFFFD2D2), width: 1.6),
-                  boxShadow: const [BoxShadow(color: Color(0x66FF3B3B), blurRadius: 10, spreadRadius: -2), BoxShadow(color: Color(0xFF5A0A0A), offset: Offset(0, 2))],
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(armed ? Icons.check_circle_rounded : Icons.fiber_manual_record_rounded, color: Colors.white, size: 18),
-                  const SizedBox(width: 5),
-                  Text(s.t(armed ? 'rec_armed' : 'rec_btn'), style: ts(13.5, w: FontWeight.w800, c: Colors.white, h: 1.1)),
-                ]),
+            child: Tooltip(
+              message: s.t(armed ? 'rec_armed' : 'rec_btn'),
+              child: InkWell(
+                key: const ValueKey('rec_start_btn'),
+                customBorder: const SlantBorder(slant: 7),
+                onTap: () => armRecording(context, info: info),
+                child: armed
+                    ? Container(
+                        constraints: const BoxConstraints(minHeight: 40),
+                        padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
+                        decoration: const ShapeDecoration(
+                          color: Color(0xFFB91C1C),
+                          shape: SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFD2D2, 0xFFBD0505), width: 1.2)),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.fiber_manual_record_rounded, color: C.hi, size: 16),
+                          const SizedBox(width: 5),
+                          Text(s.t('rec_armed'), style: ts(13.5, w: FontWeight.w800, c: C.hi, h: 1.1)),
+                        ]),
+                      )
+                    : SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Center(
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: const ShapeDecoration(
+                              color: Duo(0x1AFFFFFF, 0x1A14192E),
+                              shape: SlantBorder(slant: 7, side: BorderSide(color: C.line, width: 1.2)),
+                            ),
+                            child: const Icon(Icons.videocam_outlined, color: C.muted, size: 21),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),
@@ -362,7 +383,8 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                       SwitchRow(key: const ValueKey('rs_name'), icon: Icons.alternate_email_rounded, color: C.ol, title: s.t('rs_strip'), sub: s.t('rs_strip_s'), value: p.strip, onChanged: (v) => setState(() => p.strip = v)),
                     if (showWho && (game || p.strip)) ...[
                       _sub(s.t('t7_rs_who'), icon: Icons.badge_rounded),
-                      Row(children: [
+                      // दोनों बटन बराबर (समीक्षा 06: एक दो पंक्ति, दूसरा एक)
+                      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Expanded(
                           child: _Choice(
                             key: const ValueKey('rs_who_user'),
@@ -382,7 +404,7 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                             onTap: () => setState(() => p.showRealName = true),
                           ),
                         ),
-                      ]),
+                      ])),
                       const SizedBox(height: 8),
                       InfoBox(
                         key: const ValueKey('rs_who_preview'),
@@ -461,7 +483,7 @@ class _Choice extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? C.gold : C.fieldFill,
+        color: selected ? const Color(0xFFFFB300) : C.fieldFill,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected ? C.goldLight : C.fieldLine, width: selected ? 2 : 1.4)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -500,6 +522,8 @@ RecIntroData _introData(AppState st, RecMode mode, ArcadePlayInfo? info) {
     line: p.line(s, st.exam),
     level: st.coins.levelIndex,
     equipped: st.coins.equippedSet.toList(),
+    // वीडियो बाहर जाता है: फ़ोटो केवल 18+ की, और तभी जब पहचान दिखाना चुना हो
+    photo: PhotoPolicy.adult(st) && mode != RecMode.promo && (!game || p.showName),
   );
 }
 
@@ -600,6 +624,9 @@ ArcadeRecordHooks gameRecordHooks(AppState st) => ArcadeRecordHooks(
       onGamePause: (p) => _rc.onGamePause(p),
     );
 
+/// जिन खेलों पर शुरू होने से पहले "रिकॉर्ड करके शेयर करें" popup नहीं आता
+const noRecordPopupGames = {'practice', 'fast_fire'};
+
 /// खेल शुरू होने से पहले: armed → सीधे अनुमति + intro; वरना popup (पहले 3 / उपलब्धि के बाद)
 Future<void> gameBeforePlay(BuildContext context, AppState st, ArcadePlayInfo info) async {
   final rc = _rc;
@@ -618,8 +645,9 @@ Future<void> gameBeforePlay(BuildContext context, AppState st, ArcadePlayInfo in
     await beginRecording(context, mode: RecMode.game, info: info);
     return;
   }
-  // v0.3.8: MCQ-खिड़की पर "रिकॉर्ड करके खेलें" पहले से है — वहाँ यह popup (तीसरी खिड़की) नहीं
-  final kind = info.gameId == 'practice' ? PopupKind.none : store.gate.next();
+  // v0.3.8: MCQ-खिड़की पर "रिकॉर्ड करके खेलें" पहले से है — वहाँ यह popup (तीसरी खिड़की) नहीं।
+  // समीक्षा 08: झटपट सवाल में डेक छूते ही खेल शुरू होता है और ऊपर 🎥 बटन पहले से है — डेक खोलते ही popup नहीं।
+  final kind = noRecordPopupGames.contains(info.gameId) ? PopupKind.none : store.gate.next();
   store.gate.noteStart(kind);
   store.save();
   if (kind == PopupKind.none || !context.mounted) return;
@@ -770,7 +798,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
                   Center(
                     child: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(color: Color(0xAA000000), shape: BoxShape.circle),
+                      decoration: const BoxDecoration(color: Color(0xAA000000), shape: BoxShape.circle), // oval-ok: वीडियो-थंबनेल पर ▶ चिह्न (पूरा कार्ड बटन है)
                       child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
                     ),
                   ),
@@ -799,7 +827,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
               ]),
             ),
           const SizedBox(height: 12),
-          big('wa', Icons.chat_rounded, const Color(0xFF25D366), s.t('rs_wa')),
+          big('wa', Icons.chat_rounded, const Duo(0xFF25D366, 0xFF136C34), s.t('rs_wa')),
           big('ig', Icons.camera_alt_rounded, const Color(0xFFE1306C), s.t('rs_ig')),
           big('yt', Icons.smart_display_rounded, const Color(0xFFFF4E45), s.t('rs_yt')),
           Padding(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 /// Firebase से जुड़े शुद्ध नियम (टेस्ट योग्य): IST सप्ताह, सिक्कों का धक्का (नियम-सीमाओं के भीतर),
@@ -28,7 +29,8 @@ class CloudBudget {
   static const chatPage = 30;
 
   /// backup: दिन में एक बार अपने-आप (बदलाव हो तो), chunk ≤ 300 KB
-  static const autoBackupEvery = Duration(hours: 20);
+  /// v0.5.2: लॉगिन अनिवार्य है और खाता ही "दूसरा फ़ोन/दूसरा बिल्ड" है, इसलिए backup अब हर 15 मिनट (केवल तब जब कुछ बदला हो)
+  static const autoBackupEvery = Duration(minutes: 15);
   static const chunkChars = 300000;
 
   /// संदेशों के बीच — v0.3.8 (निदेशक): कोई इंतज़ार नहीं; सिर्फ़ छिपी सुरक्षा (नियम: एक सदस्य के दो संदेशों में ≥ 1 s,
@@ -36,6 +38,10 @@ class CloudBudget {
   /// कभी "रुकें" नहीं दिखता।
   static const messageGap = Duration(seconds: 1);
 }
+
+/// 13 वर्ष से कम आयु का खाता नहीं बनता (निजता नीति)। 13–17: अभिभावक-सहमति (onboarding) और 18 से कम पर समुदाय की बातचीत/दोस्ती बंद
+/// (AppState.isMinor) — निदेशक, 20 दिसं: 18+ न होने पर रोकना नहीं, सिर्फ़ सामाजिक सुविधाएँ बंद।
+const minAppAge = 13;
 
 // ------------------------------------------------------------ IST सप्ताह
 const istOffset = Duration(hours: 5, minutes: 30);
@@ -170,7 +176,7 @@ BoardPush? planBoardPush({
   return BoardPush(coins, study);
 }
 
-// ------------------------------------------------------------ backup का विलय (हर key अलग: नया जीतता है)
+// ------------------------------------------------------------ backup का विलय (हर key अलग)
 
 enum KeyAction { upload, download, keep }
 
@@ -181,7 +187,56 @@ KeyAction decideKey({required int? localMtime, required int? remoteMtime, requir
   return localMtime >= remoteMtime ? KeyAction.upload : KeyAction.download;
 }
 
-/// सभी keys पर निर्णय
+/// "प्रगति का वज़न" — जो side ज़्यादा आगे है वही जीतती है, चाहे उसकी घड़ी पुरानी हो (v0.5.2)।
+/// सिर्फ़ बढ़ने वाली चीज़ें गिनी जाती हैं (कमाए सिक्के, पढ़ाई के सेकंड, उत्तर/पढ़े नोट्स…); null = इस key पर वज़न लागू नहीं
+/// (सेटिंग/प्रोफ़ाइल/स्टडी-रूम) — वहाँ सिर्फ़ बदलने का समय। सिक्के ख़र्च होने से "कमाए" नहीं घटते, इसलिए ख़र्च पर प्रगति नहीं गिरती।
+int? progressScore(String key, String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  Object? j;
+  try {
+    j = jsonDecode(raw);
+  } catch (_) {
+    return null;
+  }
+  if (j is! Map) return null;
+  int n(Object? v) => v is num ? v.toInt() : 0;
+  int len(Object? v) => v is Map ? v.length : (v is List ? v.length : 0);
+  switch (key) {
+    case 'oprep_coins_v2':
+      return n(j['earned']);
+    case 'oprep_study_v2':
+      final d = j['days'];
+      return d is Map ? d.values.fold<int>(0, (a, b) => a + n(b)) : 0;
+    case 'oprep_progress_v2':
+      return len(j['qa']) + len(j['nr']) + len(j['tests']) + len(j['qb']) + len(j['bb']);
+    case 'oprep_arcade_v1':
+      return len(j['unlocked']) + len(j['mst']) + len(j['rev']);
+    case 'oprep_essentials_v1':
+      return len(j['c']) + len(j['d']) + len(j['u']);
+  }
+  return null;
+}
+
+/// एक key का फ़ैसला। [fresh] = नया/ख़ाली फ़ोन (onboarding नहीं हुआ): खाते की हर key उतरे — नए फ़ोन की ताज़ा ख़ाली फ़ाइलें
+/// (जिनका "बदलने का समय" ज़्यादा नया होता है) खाते की असली प्रगति को कभी न दबाएँ। यही वह बग था जिसमें दूसरे बिल्ड पर
+/// login के बाद प्रगति "नई" बन जाती थी।
+KeyAction decideRestoreKey(
+  String key, {
+  required bool fresh,
+  required String? localRaw,
+  required int? localMtime,
+  required String? remoteRaw,
+  required int? remoteMtime,
+}) {
+  final localEmpty = localRaw == null;
+  if (remoteRaw == null) return localEmpty ? KeyAction.keep : KeyAction.upload;
+  if (fresh || localEmpty) return KeyAction.download;
+  final ls = progressScore(key, localRaw), rs = progressScore(key, remoteRaw);
+  if (ls != null && rs != null && ls != rs) return ls > rs ? KeyAction.upload : KeyAction.download;
+  return decideKey(localMtime: localMtime, remoteMtime: remoteMtime, localEmpty: false);
+}
+
+/// सभी keys पर निर्णय (पुराना रूप — सिर्फ़ समय से; टेस्ट/संगति के लिए)
 Map<String, KeyAction> mergePlan(Map<String, int?> local, Map<String, int> remote, {Set<String> emptyLocal = const {}}) {
   final keys = {...local.keys, ...remote.keys};
   return {

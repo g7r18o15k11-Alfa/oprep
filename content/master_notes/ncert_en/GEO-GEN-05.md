@@ -164,7 +164,7 @@ This is the most important table for exams: which current belongs to which ocean
 
 | Ocean | Warm currents | Cold currents |
 |---|---|---|
-| **Pacific** | **Kuroshio** (Kuro시오; known as **"Black Current"** due to its dark water), Alaska, El Nino (temporary) | **Humboldt (Peru)**, **Oyashio (Kuril)**, California (NTPC 2022, Bihar Police SI 2019, CPO 2015 +1) |
+| **Pacific** | **Kuroshio** (known as **"Black Current"** due to its dark water), Alaska, El Nino (temporary) | **Humboldt (Peru)**, **Oyashio (Kuril)**, California (NTPC 2022, Bihar Police SI 2019, CPO 2015 +1) |
 | **Atlantic** | **Gulf Stream** (from the Gulf of Mexico), **North Atlantic Drift**, **Brazil** (eastern extension: South Atlantic Drift) | **Labrador**, **Canary**, **Benguela**, Falkland (NTPC 2026, BSSC 2017, CPO 2017 +3) |
 | **Indian** | **Agulhas**, **Renele** | — (BSSC 2018) |
 

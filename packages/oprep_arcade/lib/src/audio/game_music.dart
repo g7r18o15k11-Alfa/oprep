@@ -72,11 +72,14 @@ class FakeMusicPort implements MusicPort {
 /// खेल का संगीत: शैली चुनें, intensity (0 शांत · 1 लड़ी · 2 चरम) से परतें, stinger पर duck।
 /// [enabled] = सेटिंग "खेल का संगीत" (बंद = कुछ नहीं बजता)। संगीत सजावट है: कोई गड़बड़ी खेल नहीं रोकती।
 class GameMusic {
-  GameMusic(this.port, {required this.enabled, this.volume = 0.55, Future<List<Uint8List>> Function(MusicStyle s)? renderer})
+  GameMusic(this.port, {required this.enabled, this.volume = 0.8, this.retryDelay = const Duration(milliseconds: 1500), Future<List<Uint8List>> Function(MusicStyle s)? renderer})
       : _render = renderer ?? ((s) => Isolate.run(() => MusicSynth.renderPcm(s)));
   final MusicPort port;
   final bool Function() enabled;
   final double volume;
+
+  /// v0.3.9: wait between tries when the native player answers "busy".
+  final Duration retryDelay;
   final Future<List<Uint8List>> Function(MusicStyle s) _render;
 
   MusicStyle? style;
@@ -86,8 +89,12 @@ class GameMusic {
   int _gen = 0;
 
   /// परतों के gain हर intensity पर
+  ///
+  /// v0.3.9 ROOT-CAUSE FIX (निदेशक: "MCQ में संगीत आता ही नहीं"): the base layer is kick + bass + pad at 45–250 Hz with only
+  /// faint ticks above — a phone speaker reproduces almost none of it, and level 1 needed 3 right in a row (or 70 % of a
+  /// 30 s timer). So in practice the student heard silence. Level 0 now always carries the bell melody (drive) softly.
   static List<double> gainsFor(int level) => switch (level.clamp(0, 2)) {
-        0 => const [1.0, 0.0, 0.0],
+        0 => const [1.0, 0.6, 0.0],
         1 => const [1.0, 1.0, 0.0],
         _ => const [1.0, 1.0, 1.0],
       };
@@ -99,11 +106,34 @@ class GameMusic {
     return 0;
   }
 
-  Future<void> start(MusicStyle s) async {
+  /// F1 (फ़ोन-जाँच 3, निदेशक: "MCQ में back पर संगीत बंद नहीं होता; रिकॉर्ड करके दोबारा खेलने पर आवाज़ बिगड़ती है")।
+  /// जड़-कारण: [start] का `port.play` उत्तर आने तक [playing] false रहता था। उसी बीच (फ़ोन का main thread रिकॉर्डिंग/कैमरा/
+  /// AudioTrack बनाने में व्यस्त — सैकड़ों ms) back/नतीजा/dispose का [stop] आता तो `if (!playing) return` से native तक
+  /// पहुँचता ही नहीं था, फिर उत्तर "ok" आते ही playing = true — खेल बंद, संगीत चालू (अगला खेल उसी पर दूसरा गाना लादता)।
+  /// इसी तरह बीच का [pause] (ऐप पीछे) खो जाता था। अब: start चलते समय stop/pause native तक जाते हैं (platform channel
+  /// क्रम से चलता है — play के बाद stop), और पुराना उत्तर किसी नए stop/start के बाद हालत नहीं बदलता।
+  int _starting = 0;
+
+  /// किसने चलाया (DrillPlay का State, पढ़ाई-पन्ना…) — `stop(owner: x)` केवल अपना संगीत रोके; पुराने पन्ने का देर से
+  /// आया dispose नए पन्ने का संगीत न काटे।
+  Object? owner;
+
+  /// ऐप पीछे गया / आवाज़-मार्गदर्शन की क्लिप — खेल के अपने [pause] से अलग: लौटने पर केवल यही हटे; खेल ख़ुद रुका हो तो
+  /// संगीत रुका ही रहे (पहले ऐप लौटते ही resume हो जाता था, खेल का pause-पर्दा खुला हो तब भी)।
+  final Set<String> _holds = {};
+  bool get held => _holds.isNotEmpty;
+
+  /// native अभी बजा रहा है (हमारी जानकारी में): चालू, न खेल ने रोका, न किसी hold ने
+  bool get audible => playing && !paused && _holds.isEmpty;
+
+  Future<void> start(MusicStyle s, {Object? owner}) async {
     if (!enabled()) return;
     final gen = ++_gen;
+    this.owner = owner;
     style = s;
     intensity = 0;
+    paused = false;
+    _starting++;
     try {
       final id = s.name;
       if (!await port.has(id)) {
@@ -112,11 +142,28 @@ class GameMusic {
         await port.load(id, layers);
       }
       if (gen != _gen || !enabled()) return;
-      final r = await port.play(id, gainsFor(0), volume);
+      // v0.3.9: native "busy" = AudioManager.isMusicActive — true also while OUR OWN effect/voice (a ding, the guide clip,
+      // TTS) is still sounding when the round starts. Before, one "busy" meant no music for the whole round. Try again a
+      // few times; the student's own song keeps it "busy", so it is still never interrupted.
+      var r = await port.play(id, gainsFor(0), volume);
+      for (var k = 0; r == 'busy' && k < 4; k++) {
+        await Future<void>.delayed(retryDelay);
+        if (gen != _gen || !enabled()) return;
+        r = await port.play(id, gainsFor(0), volume);
+      }
+      // बीच में stop / नया start हो चुका: उसका port.stop/play native पर इस play के बाद चला — यहाँ हालत न बदलें
+      if (gen != _gen) return;
       playing = r == 'ok';
-      paused = false;
+      // बीच में खेल रुका (pause) या ऐप पीछे गया (hold) — native को भी रोकें
+      if (!playing) {
+        paused = false;
+      } else if (paused || _holds.isNotEmpty) {
+        unawaited(_safe(port.pause));
+      }
     } catch (_) {
-      playing = false;
+      if (gen == _gen) playing = false;
+    } finally {
+      _starting--;
     }
   }
 
@@ -129,24 +176,46 @@ class GameMusic {
 
   /// सही/ग़लत/जीत की धुन के नीचे संगीत धीमा
   void duck([int ms = 750]) {
-    if (playing && !paused) unawaited(_safe(() => port.duck(ms)));
+    if (audible) unawaited(_safe(() => port.duck(ms)));
   }
 
-  void pause() {
-    if (!playing || paused) return;
+  /// खेल का अपना रुकना (pause-पर्दा)
+  /// start अभी चल रहा हो तब भी याद रहता है (उत्तर आते ही native रुके)
+  void pause({Object? owner}) {
+    if (owner != null && !identical(owner, this.owner)) return;
+    if (paused || (!playing && _starting == 0)) return;
     paused = true;
-    unawaited(_safe(port.pause));
+    if (playing && _holds.isEmpty) unawaited(_safe(port.pause));
   }
 
-  void resume() {
-    if (!playing || !paused) return;
+  void resume({Object? owner}) {
+    if (owner != null && !identical(owner, this.owner)) return;
+    if (!paused) return;
     paused = false;
-    unawaited(_safe(port.resume));
+    if (playing && _holds.isEmpty) unawaited(_safe(port.resume));
   }
 
-  void stop() {
+  /// [reason] ('app' = ऐप पीछे, 'voice' = मार्गदर्शन-क्लिप) से संगीत थामें — true = अभी सुनाई दे रहा था और थमा
+  bool hold(String reason) {
+    final wasAudible = audible;
+    if (!_holds.add(reason)) return false;
+    if (wasAudible) unawaited(_safe(port.pause));
+    return wasAudible;
+  }
+
+  /// [hold] हटाएँ; और कोई hold न हो, खेल ने ख़ुद न रोका हो और संगीत चालू हो तभी native फिर बजे
+  void release(String reason) {
+    if (!_holds.remove(reason)) return;
+    if (audible) unawaited(_safe(port.resume));
+  }
+
+  /// [owner] दिया हो और संगीत अब किसी और का हो (नए पन्ने ने start किया) → कुछ नहीं
+  void stop({Object? owner}) {
+    if (owner != null && !identical(owner, this.owner)) return;
     _gen++;
-    if (!playing) return;
+    this.owner = null;
+    final wasStarting = _starting > 0;
+    if (!playing && !wasStarting) return;
     playing = false;
     paused = false;
     unawaited(_safe(port.stop));

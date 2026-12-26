@@ -48,7 +48,7 @@ After the background of geography, tradition, and trade, the Opium Wars exposed 
 > **⚠ Until when was the first Opium War?**
 > - Standard answer: The first Opium War lasted from **1839 to 1842** and ended with the **Treaty of Nanking (1842)**. In the timeline, both Opium Wars are combined as **1839-60**, so 1839-60 is also found in some exams.
 
-## 3. From Reform to Republic
+## 3. From Reform to Republic: 1890 to 1911
 
 Qing reformers and Chinese students who went to Japan prepared the ground for the republic.
 
@@ -71,7 +71,7 @@ Qing reformers and Chinese students who went to Japan prepared the ground for th
 > **📌 A glance: Reform and 1905**
 > - First reforms from above (Kang-Liang), then students returned from Japan, examination system abolished in **1905**, republic in **1911**. This sequence appears in exams as cause-effect.
 
-## 4. Republic, Kuomintang and New Culture
+## 4. Republic, Kuomintang and New Culture: 1911 to 1937
 
 Sun Yat-sen gave the republic, but even Chiang Kai-shek's power could not give stability to the country.
 
@@ -111,7 +111,7 @@ Mao chose the path of a revolution based on peasants instead of urban workers, a
 | **Mao Zedong (1893-1976)** | Leader of CCP; peasant-based revolution; Chairman of China in 1949; party-head during the Cultural Revolution | Long March, Jiangxi, Yenan (Bihar Police Constable 2020, MTS 2013, SSC Matric 2000) |
 | **Comintern (1918-1943)** | Third International created by Lenin-Trotsky | Concept of urban worker-revolution |
 
-## 6. People's Republic of China
+## 6. People's Republic of China: 1949 to the present
 
 Remember the four turning points: New Democracy, Great Leap Forward, Cultural Revolution, and post-1978 market reforms.
 

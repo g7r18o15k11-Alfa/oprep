@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -17,7 +18,7 @@ import '../ui/theme.dart';
 
 const _glyph = {'add': '+', 'sub': '−', 'mul': '×', 'div': '÷', 'frac': '½', 'dec': '0.5', 'pct': '%', 'sqcube': 'x²', 'mixed': '( )', 'tricks': '×11'};
 
-Color trackColor(GymTrack t) => Color(t.color);
+Color trackColor(GymTrack t) => G.readable(Color(t.color));
 
 /// गणित-शाला / Math Gym: all operations as a structured curriculum.
 class MathGymScreen extends StatelessWidget {
@@ -149,16 +150,13 @@ class _WeakCard extends StatelessWidget {
     final s = env.s;
     return Material(
       color: AC.orangeBg,
-      borderRadius: BorderRadius.circular(18),
+      shape: const ChamferShape(cut: 10),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        customBorder: const ChamferShape(cut: 10),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AC.orange.withValues(alpha: 0.5)),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: 0.5))), ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -221,6 +219,26 @@ class _GymTrackPageState extends State<GymTrackPage> {
     if (mounted) setState(() {});
   }
 
+  /// v0.5.1: खुला लेवल छुएँ = तीनों काम का popup; बंद = छोटा संदेश (पहले सिर्फ़ चुनाव बदलता था)
+  void _tapStage(int i) {
+    env.sfx(Sfx.tap);
+    final tp = env.progress.peek(t.progressId) ?? TrackProgress();
+    if (i > tp.unlocked) {
+      showLockedStage(context, env);
+      return;
+    }
+    setState(() => _sel = i);
+    showModeSheet(
+      context,
+      env: env,
+      title: env.s.t('gym.lv.${t.id}.$i'),
+      color: trackColor(t),
+      stars: tp.starsAt(i),
+      targetText: env.s.f('gym.target', {'s': _fmt(t.levels[i].targetSec)}),
+      onMode: _mode,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = env.s;
@@ -249,55 +267,23 @@ class _GymTrackPageState extends State<GymTrackPage> {
                     stars: tp.starsAt(i),
                     locked: i > tp.unlocked,
                     current: i == _sel,
-                    onTap: () {
-                      env.sfx(Sfx.tap);
-                      setState(() => _sel = i);
-                    },
+                    onTap: () => _tapStage(i),
                   ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            decoration: BoxDecoration(
-              color: AC.card,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-              border: Border(top: BorderSide(color: c.withValues(alpha: 0.6), width: 2)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(8)),
-                      child: Text('L${_sel + 1}', style: numStyle(13, color: AC.bg)),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(s.t('gym.lv.${t.id}.$_sel'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-                    ),
-                    StarRow(tp.starsAt(_sel), size: 18),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (locked)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.lock_rounded, color: AC.muted, size: 18),
-                        const SizedBox(width: 6),
-                        Text(s.t('gym.locked'), style: body.copyWith(color: AC.muted)),
-                      ],
-                    ),
-                  )
-                else
-                  ModeButtons(env: env, onMode: _mode, targetText: s.f('gym.target', {'s': _fmt(level.targetSec)})),
-              ],
+          LevelDock(
+            env: env,
+            color: c,
+            title: s.t('gym.lv.${t.id}.$_sel'),
+            stars: tp.starsAt(_sel),
+            locked: locked,
+            onMode: _mode,
+            targetText: s.f('gym.target', {'s': _fmt(level.targetSec)}),
+            lead: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: ShapeDecoration(shape: const ChamferShape(cut: 6), color: c),
+              child: Text('L${_sel + 1}', style: numStyle(13, color: AC.bg)),
             ),
           ),
         ],
@@ -413,9 +399,9 @@ class _GymLearnPageState extends State<GymLearnPage> {
           final on = p == _page;
           return Material(
             color: on ? c : AC.card,
-            borderRadius: BorderRadius.circular(12),
+            shape: const ChamferShape(cut: 6),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              customBorder: const ChamferShape(cut: 6),
               onTap: () => _setPage(p),
               child: Container(
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -452,11 +438,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
           children: [
             for (final f in _facts)
               Container(
-                decoration: BoxDecoration(
-                  color: AC.card,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AC.line),
-                ),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.line)), color: AC.card),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 child: FittedBox(
@@ -612,7 +594,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
         children: [
           Text(s.t('gym.sayThen'), style: small.copyWith(color: c)),
           const SizedBox(height: 4),
-          Meter(value: _say / _facts.length, color: c, height: 6),
+          Meter(value: _say / _facts.length, color: c, height: 6, graded: true),
           const SizedBox(height: 10),
           Expanded(
             child: Panel(
@@ -663,11 +645,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card]),
-            border: Border.all(color: c.withValues(alpha: 0.7), width: 1.6),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.7), width: 1.6)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card])),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -726,11 +704,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 2),
               padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: colors[i].withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors[i]),
-              ),
+              decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: colors[i])), color: colors[i].withValues(alpha: 0.15)),
               child: Column(
                 children: [
                   Text(letters[i], style: numStyle(22, color: colors[i])),
@@ -758,20 +732,16 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: AC.card2,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AC.line),
-    ),
+    decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)), color: AC.card2),
     child: Row(
       children: [
         for (var i = 0; i < labels.length; i++)
           Expanded(
             child: Material(
               color: i == index ? color : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              shape: const ChamferShape(cut: 6),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                customBorder: const ChamferShape(cut: 6),
                 onTap: () => onTap(i),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 44),
@@ -997,7 +967,7 @@ class _GymWeakPageState extends State<GymWeakPage> {
                             Container(
                               width: 10,
                               height: 34,
-                              decoration: BoxDecoration(color: trackColor(t), borderRadius: BorderRadius.circular(6)),
+                              decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: trackColor(t)),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -1062,7 +1032,7 @@ class GymProgressPage extends StatelessWidget {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: c, shape: BoxShape.circle), // oval-ok: क्रमांक-गोला
                   child: FittedBox(
                     child: Padding(
                       padding: const EdgeInsets.all(6),
@@ -1084,7 +1054,7 @@ class GymProgressPage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Meter(value: tp.levelsDone() / t.levels.length, color: c, height: 6),
+                      Meter(value: tp.levelsDone() / t.levels.length, color: c, height: 6, graded: true),
                       const SizedBox(height: 4),
                       Text(
                         played

@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  # साझा गेम-रूप (रंग, तिरछे/कटे आकार, बटन/कार्ड)
+  oprep_style:
+    path: ../oprep_style
 
 dev_dependencies:
   flutter_test:

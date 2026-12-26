@@ -9,11 +9,13 @@
 //  • छिपे टैब में animation रुका (TickerMode — shell हर छिपे टैब को TickerMode(false) में रखता है)।
 //  • blur (BackdropFilter) एक स्क्रीन पर ज़्यादा-से-ज़्यादा 2 जगह: मेनू और टिकी पट्टी।
 import 'dart:math' as math;
+import 'dart:typed_data' show Uint8List;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show G;
 
 import '../../core/theme.dart';
 
@@ -49,13 +51,32 @@ class Hues {
 
 /// धीमी चलती रोशनी (3 रंगीन बादल) + बहुत हल्की HUD-जाली। ~15 fps, सिर्फ़ repaint (rebuild नहीं),
 /// RepaintBoundary में, TickerMode से छिपे टैब में रुका, lite में स्थिर। [phase] = स्थिर फ़्रेम (screenshots)।
+/// उँगली या झटके से स्क्रोल चल रहा है? तब पूरी स्क्रीन के पीछे वाले दृश्य रुकते हैं, ताकि हर फ़्रेम स्क्रोल को मिले।
+/// main.dart का builder [listen] से जोड़ता है।
+class ScrollQuiet {
+  ScrollQuiet._();
+  static final _w = Stopwatch()..start();
+  static int _at = -1000;
+
+  /// समय से, "ख़त्म" की सूचना से नहीं: पन्ना स्क्रोल के बीच बंद हो तो वह सूचना आती ही नहीं
+  static bool get on => _w.elapsedMilliseconds - _at < 180;
+
+  static Widget listen(Widget child) => NotificationListener<ScrollUpdateNotification>(
+        onNotification: (_) {
+          _at = _w.elapsedMilliseconds;
+          return false;
+        },
+        child: child,
+      );
+}
+
 class Aurora extends StatefulWidget {
   const Aurora({super.key, required this.colors, this.phase, this.child, this.particles = false});
   final List<Color> colors;
   final double? phase;
   final Widget? child;
 
-  /// धीमे तैरते रोशनी-कण (लीडरबोर्ड)
+  /// धीमे तैरते रोशनी-कण (रैंक, आज, पढ़ाई, प्रगति)
   final bool particles;
   @override
   State<Aurora> createState() => _AuroraState();
@@ -66,21 +87,37 @@ class _AuroraState extends State<Aurora> with SingleTickerProviderStateMixin {
   final _p = ValueNotifier<double>(.15);
   Ticker? _ticker;
   Duration _last = Duration.zero;
+  double _from = .15;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(Aurora old) {
+    super.didUpdateWidget(old);
+    if (old.phase != widget.phase) _sync();
+  }
+
+  /// चलना/रुकना: एक ही ticker, रुककर वहीं से आगे (SingleTickerProvider दूसरा ticker नहीं बनाने देता)
+  void _sync() {
     final run = widget.phase == null && !GfxScope.still(context);
-    if (run && _ticker == null) {
-      _ticker = createTicker((e) {
+    if (run) {
+      final t = _ticker ??= createTicker((e) {
         // 15 fps काफ़ी — 40 सेकंड का चक्र
-        if (e - _last < const Duration(milliseconds: 66)) return;
+        if (ScrollQuiet.on || e - _last < const Duration(milliseconds: 66)) return;
         _last = e;
-        _p.value = (.15 + e.inMilliseconds / _period.inMilliseconds) % 1;
-      })..start();
-    } else if (!run && _ticker != null) {
-      _ticker!.dispose();
-      _ticker = null;
+        _p.value = (_from + e.inMilliseconds / _period.inMilliseconds) % 1;
+      });
+      if (!t.isActive) {
+        _from = _p.value;
+        _last = Duration.zero;
+        t.start();
+      }
+    } else {
+      _ticker?.stop();
     }
     if (widget.phase != null) _p.value = widget.phase!;
   }
@@ -104,35 +141,79 @@ class _AuroraState extends State<Aurora> with SingleTickerProviderStateMixin {
 }
 
 class AuroraPainter extends CustomPainter {
-  AuroraPainter(this.colors, this.phase, {this.particles = false}) : super(repaint: phase);
+  AuroraPainter(this.colors, this.phase, {this.particles = false}) : super(repaint: Listenable.merge([phase, _ready]));
   final List<Color> colors;
   final ValueListenable<double> phase;
   final bool particles;
 
-  static final _grid = Paint()
-    ..color = Colors.white.withValues(alpha: .022)
-    ..strokeWidth = 1;
+  /// पीछे का रंगीन दृश्य एक बार छोटी तस्वीर बनकर रहता है। पहले स्क्रीन जितने बड़े तीन radial gradient और रेखाएँ स्क्रोल के हर
+  /// फ़्रेम में दोबारा भरती थीं (25 दिसं 2026, निदेशक: "स्क्रोल अटकता है")। चलने का एहसास कणों से।
+  /// पिक्सेल ख़ुद बनाए हैं (toImageSync नहीं): GPU वाली तस्वीर ऐप पीछे जाने पर खो सकती है।
+  static const _k = 4.0;
+  static const _a = .15 * 2 * math.pi;
+  static final _made = <(int, int, int), ui.Image?>{};
+  static final _ready = ValueNotifier<int>(0);
+
+  static List<(Offset, double, Color, double)> _blobs(List<Color> colors, Size s) {
+    final h = math.min(s.height, s.width * 2.4);
+    return [
+      (Offset(s.width * (.85 + .08 * math.sin(_a)), h * (.04 + .03 * math.cos(_a))), s.width * .95, colors[0], .30),
+      (Offset(s.width * (.05 + .10 * math.cos(_a * .7)), h * (.36 + .05 * math.sin(_a))), s.width * .80, colors[1], .13),
+      (Offset(s.width * (.70 + .10 * math.sin(_a * .5)), h * (.90 + .03 * math.cos(_a))), s.width * .90, colors[2 % colors.length], .11),
+    ];
+  }
+
+  /// बनी तस्वीर; पहली बार null (तब सीधे gradient), बनते ही दोबारा पेंट
+  static ui.Image? _back(List<Color> colors, Size s) {
+    final key = (Object.hashAll(colors), s.width.round(), s.height.round());
+    if (_made.containsKey(key)) return _made[key];
+    if (_made.length >= 10) _made.remove(_made.keys.first)?.dispose();
+    _made[key] = null;
+    final w = math.max(1, (s.width / _k).ceil()), h = math.max(1, (s.height / _k).ceil());
+    final px = Uint8List(w * h * 4);
+    final blobs = _blobs(colors, s);
+    for (var y = 0, o = 0; y < h; y++) {
+      for (var x = 0; x < w; x++, o += 4) {
+        var r = C.bg.r, g = C.bg.g, b = C.bg.b;
+        for (final (c, rad, col, al) in blobs) {
+          final d = (Offset((x + .5) * _k, (y + .5) * _k) - c).distance / rad;
+          if (d >= 1) continue;
+          final t = al * (d < .45 ? 1 - .65 * d / .45 : .35 * (1 - d) / .55);
+          r += (col.r - r) * t;
+          g += (col.g - g) * t;
+          b += (col.b - b) * t;
+        }
+        // हल्का बिखराव: 8-bit में रंग की पट्टियाँ न दिखें
+        final n = ((x * 7 + y * 13) % 16) / 16;
+        px[o] = (r * 255 + n).floor().clamp(0, 255);
+        px[o + 1] = (g * 255 + n).floor().clamp(0, 255);
+        px[o + 2] = (b * 255 + n).floor().clamp(0, 255);
+        px[o + 3] = 255;
+      }
+    }
+    ui.decodeImageFromPixels(px, w, h, ui.PixelFormat.rgba8888, (im) {
+      if (!_made.containsKey(key)) return im.dispose();
+      _made[key] = im;
+      _ready.value++;
+    });
+    return null;
+  }
 
   @override
   void paint(Canvas canvas, Size s) {
-    canvas.drawRect(Offset.zero & s, Paint()..color = C.bg);
-    final a = phase.value * 2 * math.pi;
-    final h = math.min(s.height, s.width * 2.4);
-    final blobs = [
-      (Offset(s.width * (.85 + .08 * math.sin(a)), h * (.04 + .03 * math.cos(a))), s.width * .95, colors[0], .30),
-      (Offset(s.width * (.05 + .10 * math.cos(a * .7)), h * (.36 + .05 * math.sin(a))), s.width * .80, colors[1], .13),
-      (Offset(s.width * (.70 + .10 * math.sin(a * .5)), h * (.90 + .03 * math.cos(a))), s.width * .90, colors[2 % colors.length], .11),
-    ];
-    for (final (c, r, col, alpha) in blobs) {
-      canvas.drawCircle(
-          c,
-          r,
-          Paint()
-            ..shader = ui.Gradient.radial(
-                c, r, [col.withValues(alpha: alpha), col.withValues(alpha: alpha * .35), col.withValues(alpha: 0)], const [0, .45, 1]));
-    }
-    for (double y = 0; y < s.height; y += 28) {
-      canvas.drawLine(Offset(0, y), Offset(s.width, y), _grid);
+    final im = _back(colors, s);
+    if (im != null) {
+      canvas.drawImageRect(im, Offset.zero & Size(im.width * 1.0, im.height * 1.0), Offset.zero & s, Paint()..filterQuality = FilterQuality.low);
+    } else {
+      canvas.drawRect(Offset.zero & s, Paint()..color = C.bg);
+      for (final (c, r, col, alpha) in _blobs(colors, s)) {
+        canvas.drawCircle(
+            c,
+            r,
+            Paint()
+              ..shader = ui.Gradient.radial(
+                  c, r, [col.withValues(alpha: alpha), col.withValues(alpha: alpha * .35), col.withValues(alpha: 0)], const [0, .45, 1]));
+      }
     }
     if (particles) {
       // धीमे ऊपर तैरते कण: हर कण की अपनी गति, चक्र में लौटते हुए
@@ -144,7 +225,7 @@ class AuroraPainter extends CustomPainter {
         final r = .8 + rnd.nextDouble() * 1.8;
         final col = colors[i % colors.length];
         canvas.drawCircle(Offset(x, y), r * 2.6, Paint()..color = col.withValues(alpha: .08));
-        canvas.drawCircle(Offset(x, y), r, Paint()..color = Color.lerp(col, Colors.white, .5)!.withValues(alpha: .45));
+        canvas.drawCircle(Offset(x, y), r, Paint()..color = G.lift(col, .5).withValues(alpha: .45));
       }
     }
   }
@@ -269,8 +350,8 @@ class Glass extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          (f ?? const Color(0xFF1A2130)).withValues(alpha: a1),
-          (fillEnd ?? (f == null ? const Color(0xFF111620) : Color.lerp(f, C.bg, .35)!)).withValues(alpha: a2),
+          (f ?? const Duo(0xFF1A2130, 0xFFF4EBD3)).withValues(alpha: a1),
+          (fillEnd ?? (f == null ? const Duo(0xFF111620, 0xFFFFFDF6) : Color.lerp(f, C.bg, .35)!)).withValues(alpha: a2),
         ],
       ),
       shadows: glow && !lite && accent != null ? [BoxShadow(color: accent!.withValues(alpha: .26), blurRadius: 20, spreadRadius: -4)] : null,
@@ -381,7 +462,7 @@ class _HexPainter extends CustomPainter {
             ..color = c.withValues(alpha: .30)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
     }
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width, s.height), [c.withValues(alpha: .40), const Color(0xFF0E1420)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width, s.height), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6)]));
     canvas.drawPath(
         p,
         Paint()
@@ -477,7 +558,7 @@ class _HudBarPainter extends CustomPainter {
         ..lineTo(x + w - slant, s.height)
         ..lineTo(x, s.height)
         ..close();
-      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: .08));
+      canvas.drawPath(path, Paint()..color = C.hi.withValues(alpha: .08));
       final f = (filled - i).clamp(0.0, 1.0);
       if (f > 0) {
         final col = Color.lerp(c1, c2, n == 1 ? 0 : i / (n - 1))!;
@@ -514,7 +595,7 @@ class NumCircle extends StatelessWidget {
         height: size,
         child: CustomPaint(
           painter: _NumPainter(fill, partial, current),
-          child: Center(child: Text('$n', style: numStyle(size * .36, color: fill != null ? C.bg : (current ? C.gold : C.text)))),
+          child: Center(child: Text('$n', style: numStyle(size * .36, color: fill != null ? C.onAccent : (current ? C.gold : C.text)))),
         ),
       );
 }
@@ -532,14 +613,14 @@ class _NumPainter extends CustomPainter {
     if (f != null) {
       canvas.drawCircle(c, r, Paint()..shader = ui.Gradient.radial(c.translate(-r * .3, -r * .3), r * 1.4, [Color.lerp(f, Colors.white, .35)!, f]));
     } else {
-      canvas.drawCircle(c, r, Paint()..color = const Color(0xFF121722));
+      canvas.drawCircle(c, r, Paint()..color = const Duo(0xFF121722, 0xFFFFFDF6));
       canvas.drawCircle(
           c,
           r,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = current ? 2 : 1.4
-            ..color = current ? C.gold : Colors.white.withValues(alpha: .22));
+            ..color = current ? C.gold : C.hi.withValues(alpha: .22));
       if (partial > 0) {
         canvas.drawArc(
             Rect.fromCircle(center: c, radius: r),
@@ -588,7 +669,7 @@ class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin
         builder: (context, _) => Container(
           width: widget.size,
           height: widget.size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color, boxShadow: [
+          decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color, boxShadow: [ // oval-ok: चमकता सूचक-बिंदु
             BoxShadow(color: widget.color.withValues(alpha: .35 + .35 * _c.value), blurRadius: 6 + 6 * _c.value, spreadRadius: 1),
           ]),
         ),
@@ -688,7 +769,7 @@ class _SparkPainter extends CustomPainter {
       final r = 1.2 + rnd.nextDouble() * 2.2;
       final fade = (1 - v * .7).clamp(0.0, 1.0);
       canvas.drawCircle(p, r * 2.2, Paint()..color = c.withValues(alpha: .22 * fade));
-      canvas.drawCircle(p, r, Paint()..color = Color.lerp(c, Colors.white, .4)!.withValues(alpha: fade));
+      canvas.drawCircle(p, r, Paint()..color = G.lift(c, .4).withValues(alpha: fade));
     }
   }
 
@@ -699,7 +780,7 @@ class _SparkPainter extends CustomPainter {
 /// एक धीमी चमक-लकीर जो बाएँ से दाएँ गुज़रती है (गेम-बार, सोने का चबूतरा)। [period] में एक बार,
 /// [offset] (0–1) से हर पंक्ति अलग समय पर — सब एक साथ न चमकें। lite/कम-एनिमेशन में कुछ नहीं।
 class ShimmerSweep extends StatefulWidget {
-  const ShimmerSweep({super.key, required this.child, this.period = const Duration(milliseconds: 4200), this.offset = 0, this.color = Colors.white, this.strength = .16, this.shape});
+  const ShimmerSweep({super.key, required this.child, this.period = const Duration(milliseconds: 4200), this.offset = 0, this.color = C.hi, this.strength = .16, this.shape});
   final Widget child;
   final Duration period;
   final double offset, strength;
@@ -735,7 +816,8 @@ class _ShimmerSweepState extends State<ShimmerSweep> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     if (!_run) return widget.child;
-    return Stack(children: [
+    // passthrough: बाहर की तय ऊँचाई अंदर तक जाए — वरना पट्टी का पाठ बीच में नहीं, ऊपर चिपकता था (केवल एनिमेशन चालू होने पर)
+    return Stack(fit: StackFit.passthrough, children: [
       widget.child,
       Positioned.fill(
         child: IgnorePointer(
@@ -851,5 +933,5 @@ class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => ScaleTransition(scale: Tween(begin: 1.0, end: 1.06).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)), child: widget.child);
+  Widget build(BuildContext context) => RepaintBoundary(child: ScaleTransition(scale: Tween(begin: 1.0, end: 1.06).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)), child: RepaintBoundary(child: widget.child)));
 }

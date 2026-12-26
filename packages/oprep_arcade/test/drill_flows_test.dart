@@ -91,7 +91,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
     expect(sound.played, contains(Sfx.afsos));
     expect(find.text('सही उत्तर: 5'), findsOneWidget);
-    expect(find.text('जोड़: 2 + 3 = 5'), findsOneWidget);
+    expect(find.textContaining('जोड़: 2 + 3 = 5', findRichText: true), findsOneWidget);
     expect(log.mistakes.single.chosen, '6');
     expect(log.mistakes.single.itemId, 'a');
     await t.pump(const Duration(milliseconds: 2000));
@@ -335,21 +335,25 @@ void main() {
     await t.tap(find.text('game'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
-    // v0.3.8: एक ही "MCQ टेस्ट" खिड़की — परीक्षा-गति/रफ़्तार नहीं; हर प्रश्न 30 सेकंड
+    // v0.3.8: एक ही "MCQ टेस्ट" खिड़की — परीक्षा-गति/रफ़्तार नहीं; दौर 2: "हर प्रश्न 30 सेकंड…" पंक्ति भी नहीं
     expect(find.text('MCQ टेस्ट'), findsOneWidget);
     expect(find.textContaining('72 सेकंड'), findsNothing);
-    expect(find.textContaining('हर प्रश्न के लिए 30 सेकंड'), findsOneWidget);
-    // v0.3.7: "कितने प्रश्न करने हैं?" — 1 ही उपलब्ध, इसलिए 1 (− बंद, + बंद)
-    expect(find.text('उपलब्ध: 1'), findsOneWidget);
+    expect(find.textContaining('हर प्रश्न के लिए 30 सेकंड'), findsNothing);
+    // v0.3.7: "कितने प्रश्न करने हैं?" — 1 ही उपलब्ध (दौर 2: "1 उपलब्ध" हेडिंग की पंक्ति में)
+    expect(find.text('1 उपलब्ध'), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('pr_start')));
-    await t.tap(find.text('1 प्रश्नों का खेल शुरू करें'));
+    await t.tap(find.text('स्टार्ट MCQ'));
+    await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('2 + 2 = ?'), findsOneWidget);
     await t.tap(opt('4'));
     await t.pump(const Duration(milliseconds: 1200));
     expect(find.text('राउंड पूरा!'), findsOneWidget);
-    await t.tap(find.text('आर्केड पर लौटें'));
+    await t.tap(find.text('बाहर जाएँ'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.byIcon(Icons.arrow_back_rounded));

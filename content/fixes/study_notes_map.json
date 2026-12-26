@@ -1,0 +1,8372 @@
+{
+"daroga": {
+"ca-1-24": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-PER-03"
+]
+],
+"geo-env-1": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-ECO-01"
+]
+],
+"geo-env-15": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-INS-01"
+]
+],
+"geo-env-16": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-INS-01"
+]
+],
+"geo-env-8": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"geo-env-7": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-02"
+]
+],
+"geo-env-17": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-03"
+]
+],
+"misc-static-4": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-MIS-03"
+]
+],
+"maths-1-4": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-01"
+]
+],
+"maths-1-16": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-02"
+]
+],
+"maths-1-11": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-03"
+]
+],
+"maths-1-1": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"maths-1-21": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"maths-1-3": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"maths-1-17": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"maths-1-10": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"maths-1-7": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"maths-1-14": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-09"
+]
+],
+"maths-1-15": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-DAT-03"
+]
+],
+"maths-1-6": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-01"
+]
+],
+"maths-1-2": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"maths-1-5": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-04"
+]
+],
+"reasoning-1-7": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-01"
+]
+],
+"reasoning-1-17": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-05"
+]
+],
+"reasoning-1-6": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"reasoning-1-5": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-02"
+]
+],
+"reasoning-1-2": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"reasoning-1-1": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"reasoning-1-4": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-05"
+]
+],
+"reasoning-1-9": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-06"
+]
+],
+"reasoning-1-22": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"reasoning-1-23": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-08"
+]
+],
+"reasoning-1-12": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"gs-1-7": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-AGR-01"
+]
+],
+"history-med-1": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-08"
+],
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"history-med-17": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"history-med-11": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-12"
+]
+],
+"history-anc-11": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-02"
+]
+],
+"history-anc-17": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-02"
+]
+],
+"history-anc-22": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-01"
+]
+],
+"history-anc-18": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-01"
+]
+],
+"history-mod-12": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"history-mod-16": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-08"
+],
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-10"
+]
+],
+"history-mod-17": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"history-mod-20": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-07"
+]
+],
+"history-world-12": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-04"
+]
+],
+"polity-const-15": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-05"
+]
+],
+"polity-const-16": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-01"
+]
+],
+"polity-union-1": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-01"
+],
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"polity-union-2": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+],
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+],
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"polity-union-5": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"polity-union-8": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"polity-state-2": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-01"
+],
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-02"
+]
+],
+"polity-state-7": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"polity-bodies-5": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-01"
+]
+],
+"physics-1-2": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-02"
+]
+],
+"physics-1-8": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-01"
+]
+],
+"physics-1-21": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-02"
+]
+],
+"physics-1-31": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"physics-1-23": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"physics-1-33": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"physics-1-39": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"physics-1-41": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"physics-1-43": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"geo-env-3": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-02"
+],
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"geo-env-5": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-INS-01"
+]
+],
+"geo-env-9": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-POL-01"
+]
+],
+"geo-env-10": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-POL-01"
+]
+],
+"geo-env-20": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-POL-01"
+]
+],
+"geo-env-11": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"geo-env-12": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-INS-01"
+]
+],
+"geo-env-26": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"geo-env-31": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-02"
+]
+],
+"geo-phy-5": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-01"
+]
+],
+"geo-phy-8": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-07"
+]
+],
+"geo-india-49": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"geo-india-34": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"geo-world-19": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"geo-world-4": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"economy-1-13": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"economy-1-20": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"economy-1-38": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"economy-1-21": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-02"
+]
+],
+"economy-1-35": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-02"
+]
+],
+"economy-1-23": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-01"
+]
+],
+"economy-1-31": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"economy-1-37": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"economy-1-40": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"chemistry-1-6": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"chemistry-1-13": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"chemistry-1-45": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"chemistry-1-46": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"chemistry-1-50": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"chemistry-1-43": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"bio-1-1": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-02"
+],
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+],
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-05"
+]
+],
+"bio-1-18": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-04"
+]
+],
+"bio-1-23": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-03"
+]
+],
+"bio-1-27": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"bio-1-32": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-04"
+]
+],
+"bio-1-35": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"gs-1-6": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-MIS-01"
+]
+],
+"gs-1-10": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-MIS-01"
+]
+],
+"gs-1-15": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-ORG-04"
+]
+],
+"bihar-1-1": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-HIS-03"
+],
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-HIS-04"
+]
+],
+"bihar-1-16": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-01"
+]
+],
+"bihar-1-23": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-01"
+]
+],
+"bihar-1-20": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-03"
+]
+],
+"bihar-1-22": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-POL-01"
+]
+],
+"maths-1-8": [
+[
+"DAR/json/ALFA_Daroga_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"reasoning-1-8": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-08"
+]
+],
+"reasoning-1-11": [
+[
+"DAR/json/ALFA_Daroga_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"ca-1-50": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-DAY-01"
+]
+],
+"ca-1-56": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-03"
+]
+],
+"misc-static-17": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-MIS-01"
+]
+],
+"misc-static-25": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"misc-static-34": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-PER-03"
+]
+],
+"misc-static-30": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-SOC-02"
+]
+],
+"misc-sports-20": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+],
+"misc-sports-23": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+],
+"misc-sports-24": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+],
+"misc-art-6": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-VIS-02"
+]
+],
+"misc-art-11": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-VIS-02"
+]
+],
+"misc-art-7": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"misc-art-10": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-SOC-02"
+]
+],
+"misc-art-15": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-SOC-02"
+]
+],
+"misc-art-12": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-PER-03"
+]
+],
+"misc-art-17": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-PER-03"
+]
+],
+"misc-art-18": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-06"
+]
+],
+"misc-computer-8": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"misc-computer-9": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"misc-art-3": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"misc-art-2": [
+[
+"DAR/json/ALFA_Daroga_Art-Culture_Study-Notes_2026-12-24.json",
+"ART-SOC-01"
+]
+],
+"bihar-1-15": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-CUL-02"
+]
+],
+"bihar-1-5": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-01"
+]
+],
+"bihar-1-6": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-03"
+]
+],
+"bihar-1-11": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-03"
+]
+],
+"bihar-1-10": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-05"
+]
+],
+"bihar-1-13": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-07"
+]
+],
+"bihar-1-7": [
+[
+"DAR/json/ALFA_Daroga_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-POL-01"
+]
+],
+"gs-1-5": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-02"
+]
+],
+"bio-1-5": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"bio-1-6": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-05"
+]
+],
+"gs-1-4": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-03"
+]
+],
+"bio-1-4": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-01"
+]
+],
+"bio-1-10": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"bio-1-11": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"bio-1-22": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"bio-1-9": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"bio-1-17": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"bio-1-8": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"bio-1-3": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"bio-1-2": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"bio-1-16": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-04"
+]
+],
+"bio-1-19": [
+[
+"DAR/json/ALFA_Daroga_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"physics-1-14": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"chemistry-1-20": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"chemistry-1-2": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"chemistry-1-5": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-04"
+]
+],
+"chemistry-1-12": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-04"
+]
+],
+"chemistry-1-9": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"chemistry-1-25": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"chemistry-1-17": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"chemistry-1-31": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"chemistry-1-1": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"chemistry-1-4": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"chemistry-1-26": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"chemistry-1-57": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"chemistry-1-3": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"chemistry-1-8": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-03"
+]
+],
+"chemistry-1-11": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-03"
+]
+],
+"chemistry-1-18": [
+[
+"DAR/json/ALFA_Daroga_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-03"
+]
+],
+"economy-1-3": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-01"
+]
+],
+"economy-1-28": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-01"
+]
+],
+"economy-1-14": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-02"
+]
+],
+"economy-1-4": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-04"
+]
+],
+"economy-1-7": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-02"
+]
+],
+"economy-1-22": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-02"
+]
+],
+"economy-1-5": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-03"
+]
+],
+"economy-1-9": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-01"
+]
+],
+"economy-1-17": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-01"
+]
+],
+"economy-1-1": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-03"
+]
+],
+"economy-1-12": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"economy-1-2": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-02"
+]
+],
+"economy-1-11": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"economy-1-36": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"economy-1-19": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"economy-1-6": [
+[
+"DAR/json/ALFA_Daroga_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"geo-env-2": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"geo-env-18": [
+[
+"DAR/json/ALFA_Daroga_Environment_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"misc-art-1": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"misc-static-1": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-DAY-01"
+]
+],
+"ca-1-14": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-MIS-01"
+]
+],
+"misc-static-6": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-MIS-04"
+]
+],
+"misc-static-3": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-NAT-01"
+]
+],
+"misc-static-2": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-ORG-01"
+]
+],
+"misc-static-8": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-ORG-04"
+]
+],
+"misc-sports-4": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"misc-sports-5": [
+[
+"DAR/json/ALFA_Daroga_General-Knowledge_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"physics-1-4": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-01"
+]
+],
+"geo-phy-4": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"geo-india-26": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"geo-world-2": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"geo-phy-3": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"geo-world-21": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"geo-india-13": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"geo-india-14": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"geo-india-17": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"geo-india-20": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"geo-india-22": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"geo-india-37": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-02"
+]
+],
+"geo-india-3": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-03"
+]
+],
+"geo-india-19": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-03"
+]
+],
+"geo-india-2": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"geo-india-29": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"geo-india-12": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-05"
+]
+],
+"geo-india-18": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-05"
+]
+],
+"geo-india-11": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-06"
+]
+],
+"geo-india-9": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-07"
+]
+],
+"geo-india-5": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"geo-india-8": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"geo-india-24": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"geo-india-25": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"geo-india-1": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-03"
+]
+],
+"geo-india-10": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"geo-india-6": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-05"
+]
+],
+"geo-india-7": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"geo-india-16": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"geo-india-30": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"geo-india-4": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"geo-world-1": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"geo-world-9": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-02"
+]
+],
+"geo-world-14": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-02"
+]
+],
+"geo-world-20": [
+[
+"DAR/json/ALFA_Daroga_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-02"
+]
+],
+"history-anc-14": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-01"
+]
+],
+"history-anc-3": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"history-anc-7": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-05"
+]
+],
+"history-anc-8": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-05"
+]
+],
+"history-anc-2": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-06"
+]
+],
+"history-anc-6": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-07"
+]
+],
+"history-anc-1": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"history-anc-5": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-09"
+]
+],
+"history-anc-4": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-11"
+]
+],
+"history-anc-13": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-14"
+]
+],
+"history-med-2": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-02"
+]
+],
+"history-med-4": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-11"
+]
+],
+"history-mod-14": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MED-12"
+]
+],
+"history-mod-6": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-01"
+]
+],
+"history-mod-7": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-02"
+]
+],
+"history-mod-13": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-02"
+]
+],
+"history-mod-5": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-03"
+]
+],
+"history-mod-8": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-04"
+]
+],
+"history-mod-9": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-05"
+]
+],
+"history-mod-18": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"history-mod-4": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"history-mod-3": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"history-mod-15": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"history-mod-11": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"history-mod-2": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"history-world-5": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-01"
+]
+],
+"history-world-9": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-01"
+]
+],
+"history-world-1": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-04"
+]
+],
+"history-world-2": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-08"
+]
+],
+"polity-misc-2": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-12"
+]
+],
+"polity-misc-4": [
+[
+"DAR/json/ALFA_Daroga_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-12"
+]
+],
+"physics-1-1": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"physics-1-13": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"physics-1-9": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"physics-1-3": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"physics-1-11": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"physics-1-20": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"physics-1-5": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-02"
+]
+],
+"physics-1-10": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"physics-1-6": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-06"
+]
+],
+"physics-1-18": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"physics-1-25": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"physics-1-27": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"physics-1-7": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"physics-1-16": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"physics-1-26": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"gs-1-9": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"physics-1-15": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-02"
+]
+],
+"physics-1-28": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-03"
+]
+],
+"physics-1-32": [
+[
+"DAR/json/ALFA_Daroga_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-03"
+]
+],
+"polity-const-4": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"polity-misc-1": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-02"
+]
+],
+"polity-misc-3": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-03"
+]
+],
+"polity-misc-5": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-03"
+]
+],
+"polity-bodies-1": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-01"
+]
+],
+"polity-const-6": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-02"
+]
+],
+"polity-const-9": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"polity-const-14": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"polity-const-3": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"polity-const-12": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"polity-union-3": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"polity-const-5": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-01"
+]
+],
+"polity-const-2": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-02"
+]
+],
+"polity-const-1": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"polity-state-3": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-03"
+]
+],
+"polity-state-1": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"polity-union-4": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"polity-bodies-2": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"polity-bodies-4": [
+[
+"DAR/json/ALFA_Daroga_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"misc-computer-2": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"misc-computer-4": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"misc-computer-1": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-COM-02"
+]
+],
+"gs-1-2": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-SPC-01"
+]
+],
+"gs-1-3": [
+[
+"DAR/json/ALFA_Daroga_Science-Tech-Computer_Study-Notes_2026-12-24.json",
+"STC-SPC-02"
+]
+]
+},
+"ntpc": {
+"mb-stc-com-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Computer_Study-Notes_2026-12-24.json",
+"STC-COM-04"
+]
+],
+"mb-mat-alg-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-02"
+]
+],
+"mb-mat-ari-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-02"
+]
+],
+"mb-mat-ari-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-10": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-geo-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-mat-geo-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"mb-rea-ver-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-02"
+]
+],
+"mb-rea-ver-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-05"
+]
+],
+"mb-rea-ver-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-06"
+]
+],
+"mb-rea-ver-09": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-rea-ver-11": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-11"
+]
+],
+"mb-rea-ver-12": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-12"
+]
+],
+"mb-rea-ver-13": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-art-per-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-02"
+]
+],
+"mb-art-per-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-03"
+]
+],
+"mb-art-soc-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-SOC-02"
+]
+],
+"mb-art-vis-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-VIS-01"
+]
+],
+"mb-env-ins-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-INS-01"
+]
+],
+"mb-env-pol-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-02"
+]
+],
+"mb-env-pol-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"mb-bio-gen-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-03"
+]
+],
+"mb-bio-gev-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-01"
+]
+],
+"mb-bio-hum-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-01"
+]
+],
+"mb-bio-hum-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-02"
+]
+],
+"mb-bio-hum-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-hum-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"mb-bio-hum-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-07"
+]
+],
+"mb-bio-nut-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"mb-bio-nut-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-02"
+]
+],
+"mb-bio-nut-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"mb-bio-nut-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-04"
+]
+],
+"mb-bio-pla-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-02"
+]
+],
+"mb-bio-pla-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-che-gen-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"mb-che-gen-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"mb-che-gen-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-04"
+]
+],
+"mb-che-gen-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"mb-che-gen-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-ino-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"mb-che-org-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-stc-com-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Computer_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"mb-eco-fin-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-02"
+]
+],
+"mb-eco-fin-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"mb-eco-sec-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-01"
+]
+],
+"mb-eco-sec-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-02"
+]
+],
+"mb-eco-sec-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-eco-sec-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"mb-eco-sec-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"mb-eco-sec-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-06"
+]
+],
+"mb-geo-gen-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"mb-geo-gen-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-inp-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"mb-geo-inp-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-02"
+]
+],
+"mb-geo-inp-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-03"
+]
+],
+"mb-geo-inp-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inp-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-06"
+]
+],
+"mb-geo-inp-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-07"
+]
+],
+"mb-geo-inp-08": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-08"
+]
+],
+"mb-geo-inr-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"mb-geo-inr-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"mb-geo-inr-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-05"
+]
+],
+"mb-geo-inr-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"mb-geo-inr-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-geo-wld-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-02"
+]
+],
+"mb-geo-wld-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-06"
+]
+],
+"mb-his-anc-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-02"
+]
+],
+"mb-his-anc-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-04"
+]
+],
+"mb-his-anc-08": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"mb-his-anc-09": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-09"
+]
+],
+"mb-his-anc-10": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-10"
+]
+],
+"mb-his-anc-11": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-11"
+]
+],
+"mb-his-anc-12": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-12"
+]
+],
+"mb-his-anc-13": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-13"
+]
+],
+"mb-his-anc-14": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-14"
+]
+],
+"mb-his-anc-16": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-16"
+]
+],
+"mb-his-med-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-02"
+]
+],
+"mb-his-med-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-03"
+]
+],
+"mb-his-med-09": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"mb-his-mod-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-01"
+]
+],
+"mb-his-mod-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-04"
+]
+],
+"mb-his-mod-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-05"
+]
+],
+"mb-his-mod-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"mb-his-mod-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-08": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-08"
+]
+],
+"mb-his-mod-09": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-01"
+]
+],
+"mb-his-nat-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-03"
+]
+],
+"mb-his-nat-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"mb-his-nat-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-08": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-phy-ele-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-03"
+]
+],
+"mb-phy-hea-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-01"
+]
+],
+"mb-phy-hea-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-02"
+]
+],
+"mb-phy-hea-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"mb-phy-mec-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-02"
+]
+],
+"mb-phy-mec-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"mb-phy-mec-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-06"
+]
+],
+"mb-phy-mec-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"mb-phy-opt-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-01"
+]
+],
+"mb-phy-opt-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-02"
+]
+],
+"mb-phy-opt-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-04"
+]
+],
+"mb-pol-amd-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-amd-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-03"
+]
+],
+"mb-pol-bod-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-02"
+]
+],
+"mb-pol-con-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-04"
+]
+],
+"mb-pol-con-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"mb-pol-con-07": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-07"
+]
+],
+"mb-pol-jud-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-jud-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-02"
+]
+],
+"mb-pol-rel-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-01"
+]
+],
+"mb-pol-rel-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-02"
+]
+],
+"mb-pol-rig-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-rig-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"mb-pol-sta-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-05"
+]
+],
+"mb-pol-sta-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-06"
+]
+],
+"mb-pol-uni-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-01"
+]
+],
+"mb-pol-uni-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-04": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-pol-uni-05": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+]
+],
+"mb-pol-uni-06": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-art-per-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"mb-art-soc-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-SOC-01"
+]
+],
+"mb-art-vis-02": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-VIS-02"
+]
+],
+"mb-sgk-bok-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"mb-sgk-day-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-DAY-01"
+]
+],
+"mb-sgk-org-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-03"
+]
+],
+"mb-sgk-spt-01": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"mb-sgk-spt-03": [
+[
+"NT1/json/ALFA_RRB-NTPC-CBT1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+]
+},
+"sscgd": {
+"mb-eng-grm-02": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-GRM-02"
+]
+],
+"mb-eng-grm-03": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-GRM-03"
+]
+],
+"mb-eng-grm-04": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-GRM-04"
+]
+],
+"mb-eng-voc-01": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-01"
+]
+],
+"mb-eng-voc-02": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-02"
+]
+],
+"mb-eng-voc-03": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-03"
+]
+],
+"mb-eng-voc-04": [
+[
+"SGD/json/ALFA_SSC-GD_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-04"
+]
+],
+"mb-hin-grm-02": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-GRM-02"
+]
+],
+"mb-hin-use-01": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-01"
+]
+],
+"mb-hin-use-03": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-03"
+]
+],
+"mb-hin-use-04": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-04"
+]
+],
+"mb-hin-use-05": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-05"
+]
+],
+"mb-hin-voc-01": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-VOC-01"
+]
+],
+"mb-hin-voc-02": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-VOC-02"
+]
+],
+"mb-hin-voc-03": [
+[
+"SGD/json/ALFA_SSC-GD_Hindi_Study-Notes_2026-12-24.json",
+"HIN-VOC-03"
+]
+],
+"mb-mat-ari-02": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-02"
+]
+],
+"mb-mat-ari-03": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-10": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-geo-02": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-mat-geo-03": [
+[
+"SGD/json/ALFA_SSC-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"mb-rea-ver-01": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-03": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-08": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-08"
+]
+],
+"mb-rea-ver-09": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-rea-ver-11": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-11"
+]
+],
+"mb-rea-ver-12": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-12"
+]
+],
+"mb-rea-ver-13": [
+[
+"SGD/json/ALFA_SSC-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-art-per-02": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-02"
+]
+],
+"mb-env-pol-01": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-01"
+]
+],
+"mb-bio-ani-01": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-01"
+]
+],
+"mb-bio-gen-02": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-03": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-03"
+]
+],
+"mb-bio-gev-01": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-01"
+]
+],
+"mb-bio-hum-02": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-02"
+]
+],
+"mb-bio-hum-05": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"mb-bio-hum-06": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"mb-bio-hum-07": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-07"
+]
+],
+"mb-bio-hum-08": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-08"
+]
+],
+"mb-bio-nut-01": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"mb-bio-nut-03": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"mb-bio-pla-02": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-02"
+]
+],
+"mb-bio-pla-03": [
+[
+"SGD/json/ALFA_SSC-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-che-gen-01": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-02": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"mb-che-gen-04": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-04"
+]
+],
+"mb-che-gen-06": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-org-01": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-01"
+]
+],
+"mb-che-org-04": [
+[
+"SGD/json/ALFA_SSC-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-eco-bas-04": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-04"
+]
+],
+"mb-eco-ext-01": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-01"
+]
+],
+"mb-eco-ext-03": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-03"
+]
+],
+"mb-eco-fin-05": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"mb-eco-sec-01": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-01"
+]
+],
+"mb-eco-sec-02": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-02"
+]
+],
+"mb-eco-sec-03": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-eco-sec-04": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"mb-eco-sec-05": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"mb-eco-sec-06": [
+[
+"SGD/json/ALFA_SSC-GD_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-06"
+]
+],
+"mb-geo-gen-01": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-01"
+]
+],
+"mb-geo-gen-02": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-02"
+]
+],
+"mb-geo-gen-03": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"mb-geo-gen-04": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-gen-05": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-05"
+]
+],
+"mb-geo-inp-01": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"mb-geo-inp-02": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-02"
+]
+],
+"mb-geo-inp-03": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-03"
+]
+],
+"mb-geo-inp-04": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inp-06": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-06"
+]
+],
+"mb-geo-inr-01": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-05": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-05"
+]
+],
+"mb-geo-inr-07": [
+[
+"SGD/json/ALFA_SSC-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-his-anc-02": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-02"
+]
+],
+"mb-his-anc-03": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-04": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-04"
+]
+],
+"mb-his-anc-05": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-05"
+]
+],
+"mb-his-anc-08": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"mb-his-anc-09": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-09"
+]
+],
+"mb-his-anc-10": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-10"
+]
+],
+"mb-his-anc-12": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-12"
+]
+],
+"mb-his-anc-14": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-14"
+]
+],
+"mb-his-anc-15": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-15"
+]
+],
+"mb-his-med-05": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MED-05"
+]
+],
+"mb-his-med-12": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MED-12"
+]
+],
+"mb-his-mod-02": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-02"
+]
+],
+"mb-his-mod-05": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-05"
+]
+],
+"mb-his-mod-06": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"mb-his-mod-07": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-09": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-02": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-02"
+]
+],
+"mb-his-nat-03": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-03"
+]
+],
+"mb-his-nat-04": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"mb-his-nat-06": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-07": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-07"
+]
+],
+"mb-his-nat-08": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-his-nat-09": [
+[
+"SGD/json/ALFA_SSC-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-09"
+]
+],
+"mb-phy-ele-02": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-03": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-03"
+]
+],
+"mb-phy-ele-04": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-03": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-01": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"mb-phy-mec-03": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"mb-phy-mec-04": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-04"
+]
+],
+"mb-phy-mec-05": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-05"
+]
+],
+"mb-phy-mec-06": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-06"
+]
+],
+"mb-phy-mec-07": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"mb-phy-opt-01": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-01"
+]
+],
+"mb-phy-opt-04": [
+[
+"SGD/json/ALFA_SSC-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-04"
+]
+],
+"mb-pol-amd-01": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-bod-02": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-02"
+]
+],
+"mb-pol-con-05": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"mb-pol-con-06": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-06"
+]
+],
+"mb-pol-jud-01": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-rel-01": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-01"
+]
+],
+"mb-pol-rel-02": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-02"
+]
+],
+"mb-pol-rig-01": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-02": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-rig-03": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-01": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-01"
+]
+],
+"mb-pol-sta-02": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-02"
+]
+],
+"mb-pol-sta-04": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"mb-pol-uni-03": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-04": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-pol-uni-05": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+]
+],
+"mb-pol-uni-06": [
+[
+"SGD/json/ALFA_SSC-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-art-per-01": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"mb-art-soc-01": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"ART-SOC-01"
+]
+],
+"mb-sgk-bok-01": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"mb-sgk-bok-02": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-02"
+]
+],
+"mb-sgk-spt-01": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"mb-sgk-spt-02": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-02"
+]
+],
+"mb-sgk-spt-03": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+],
+"mb-stc-spc-01": [
+[
+"SGD/json/ALFA_SSC-GD_Static-GK_Study-Notes_2026-12-24.json",
+"STC-SPC-01"
+]
+]
+},
+"agniveer": {
+"mb-mat-alg-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-02"
+]
+],
+"mb-mat-ari-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-02"
+]
+],
+"mb-mat-ari-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-10": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-geo-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-mat-geo-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"mb-rea-ver-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-07": [
+[
+"AGV/json/ALFA_Agniveer-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"mb-rea-ver-09": [
+[
+"AGV/json/ALFA_Agniveer-GD_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-bio-gen-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-05": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-05"
+]
+],
+"mb-bio-hum-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-01"
+]
+],
+"mb-bio-hum-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-02"
+]
+],
+"mb-bio-hum-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-hum-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-04"
+]
+],
+"mb-bio-hum-05": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"mb-bio-hum-06": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"mb-bio-nut-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"mb-bio-nut-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-02"
+]
+],
+"mb-bio-nut-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"mb-bio-nut-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-04"
+]
+],
+"mb-bio-pla-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-bio-pla-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-04"
+]
+],
+"mb-che-gen-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"mb-che-gen-06": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-ino-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"mb-che-ino-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-03"
+]
+],
+"mb-che-org-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-geo-gen-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-02"
+]
+],
+"mb-geo-gen-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-inp-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"mb-geo-inp-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-02"
+]
+],
+"mb-geo-inp-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inp-05": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-05"
+]
+],
+"mb-geo-inp-07": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-07"
+]
+],
+"mb-geo-inp-08": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-08"
+]
+],
+"mb-geo-inr-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"mb-geo-inr-07": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-geo-wld-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"mb-his-anc-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-06": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-06"
+]
+],
+"mb-his-mod-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-01"
+]
+],
+"mb-his-mod-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-03"
+]
+],
+"mb-his-mod-07": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-08": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-08"
+]
+],
+"mb-his-mod-09": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-06": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-08": [
+[
+"AGV/json/ALFA_Agniveer-GD_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-phy-ele-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-03"
+]
+],
+"mb-phy-ele-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-01"
+]
+],
+"mb-phy-hea-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"mb-phy-mec-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-02"
+]
+],
+"mb-phy-mec-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"mb-phy-mec-05": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-05"
+]
+],
+"mb-phy-opt-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-01"
+]
+],
+"mb-phy-opt-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-03"
+]
+],
+"mb-pol-amd-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-con-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-04"
+]
+],
+"mb-pol-rel-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-02"
+]
+],
+"mb-pol-rig-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"mb-pol-uni-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-sgk-bok-02": [
+[
+"AGV/json/ALFA_Agniveer-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-02"
+]
+],
+"mb-sgk-day-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-DAY-01"
+]
+],
+"mb-sgk-mis-04": [
+[
+"AGV/json/ALFA_Agniveer-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-MIS-04"
+]
+],
+"mb-sgk-org-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-03"
+]
+],
+"mb-sgk-spt-01": [
+[
+"AGV/json/ALFA_Agniveer-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"mb-sgk-spt-03": [
+[
+"AGV/json/ALFA_Agniveer-GD_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+]
+},
+"bssc": {
+"mb-art-per-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"mb-art-per-02": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-02"
+]
+],
+"mb-art-per-03": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-03"
+]
+],
+"mb-bhr-cul-01": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-CUL-01"
+]
+],
+"mb-bhr-cul-02": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-CUL-02"
+]
+],
+"mb-bhr-geo-01": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-01"
+]
+],
+"mb-bhr-geo-03": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-03"
+]
+],
+"mb-bhr-geo-05": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-GEO-05"
+]
+],
+"mb-bhr-his-04": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-HIS-04"
+]
+],
+"mb-bhr-pol-01": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-POL-01"
+]
+],
+"mb-bhr-pol-02": [
+[
+"BSC/json/ALFA_BSSC_Bihar-GK_Study-Notes_2026-12-24.json",
+"BHR-POL-02"
+]
+],
+"mb-bio-ani-01": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-01"
+]
+],
+"mb-bio-ani-02": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-02"
+]
+],
+"mb-bio-gen-02": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-05": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-05"
+]
+],
+"mb-bio-gev-01": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-01"
+]
+],
+"mb-bio-hum-01": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-01"
+]
+],
+"mb-bio-hum-03": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-hum-06": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"mb-bio-nut-01": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"mb-bio-nut-02": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-02"
+]
+],
+"mb-bio-nut-03": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"mb-bio-pla-02": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-02"
+]
+],
+"mb-bio-pla-03": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-bio-pla-05": [
+[
+"BSC/json/ALFA_BSSC_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-05"
+]
+],
+"mb-che-gen-01": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-03": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"mb-che-gen-05": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"mb-che-gen-06": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-ino-01": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"mb-che-ino-03": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-03"
+]
+],
+"mb-che-org-01": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-01"
+]
+],
+"mb-che-org-03": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-03"
+]
+],
+"mb-che-org-04": [
+[
+"BSC/json/ALFA_BSSC_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-eco-fin-02": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-02"
+]
+],
+"mb-eco-fin-03": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-03"
+]
+],
+"mb-eco-fin-04": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-04"
+]
+],
+"mb-eco-fin-05": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"mb-eco-sec-02": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-02"
+]
+],
+"mb-eco-sec-03": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-eco-sec-04": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"mb-eco-sec-05": [
+[
+"BSC/json/ALFA_BSSC_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"mb-env-pol-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-01"
+]
+],
+"mb-env-pol-03": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"mb-env-pro-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"mb-env-pro-02": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-PRO-02"
+]
+],
+"mb-geo-gen-01": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-01"
+]
+],
+"mb-geo-gen-02": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-02"
+]
+],
+"mb-geo-gen-03": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"mb-geo-gen-04": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-inp-01": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"mb-geo-inp-03": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-03"
+]
+],
+"mb-geo-inp-04": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inr-01": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-02": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"mb-geo-inr-03": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-03"
+]
+],
+"mb-geo-inr-04": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"mb-geo-inr-06": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"mb-geo-inr-07": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-geo-inr-08": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-08"
+]
+],
+"mb-geo-inr-09": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-09"
+]
+],
+"mb-geo-wld-01": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"mb-geo-wld-02": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-02"
+]
+],
+"mb-geo-wld-04": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-04"
+]
+],
+"mb-geo-wld-05": [
+[
+"BSC/json/ALFA_BSSC_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-05"
+]
+],
+"mb-hin-grm-02": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-GRM-02"
+]
+],
+"mb-hin-grm-05": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-GRM-05"
+]
+],
+"mb-hin-grm-08": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-GRM-08"
+]
+],
+"mb-hin-grm-09": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-GRM-09"
+]
+],
+"mb-hin-use-01": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-01"
+]
+],
+"mb-hin-use-02": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-02"
+]
+],
+"mb-hin-use-03": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-03"
+]
+],
+"mb-hin-use-04": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-USE-04"
+]
+],
+"mb-hin-voc-01": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-VOC-01"
+]
+],
+"mb-hin-voc-02": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-VOC-02"
+]
+],
+"mb-hin-voc-04": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-VOC-04"
+]
+],
+"mb-hin-wrd-01": [
+[
+"BSC/json/ALFA_BSSC_Hindi_Study-Notes_2026-12-24.json",
+"HIN-WRD-01"
+]
+],
+"mb-his-anc-01": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-01"
+]
+],
+"mb-his-anc-03": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-06": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-06"
+]
+],
+"mb-his-anc-07": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-07"
+]
+],
+"mb-his-anc-08": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"mb-his-anc-12": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-12"
+]
+],
+"mb-his-anc-15": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-15"
+]
+],
+"mb-his-med-08": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-08"
+]
+],
+"mb-his-med-09": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"mb-his-med-10": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-10"
+]
+],
+"mb-his-mod-03": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-03"
+]
+],
+"mb-his-mod-07": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-08": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-08"
+]
+],
+"mb-his-mod-09": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-01": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-01"
+]
+],
+"mb-his-nat-02": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-02"
+]
+],
+"mb-his-nat-04": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"mb-his-nat-06": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-07": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-07"
+]
+],
+"mb-his-nat-08": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-his-nat-09": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-09"
+]
+],
+"mb-his-wld-01": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-01"
+]
+],
+"mb-his-wld-10": [
+[
+"BSC/json/ALFA_BSSC_History_Study-Notes_2026-12-24.json",
+"HIS-WLD-10"
+]
+],
+"mb-mat-alg-02": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-02"
+]
+],
+"mb-mat-ari-01": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-02": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-02"
+]
+],
+"mb-mat-ari-03": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-09": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-09"
+]
+],
+"mb-mat-ari-10": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"BSC/json/ALFA_BSSC_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-phy-ele-02": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-04": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-01": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-01"
+]
+],
+"mb-phy-hea-03": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-01": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"mb-phy-mec-05": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-05"
+]
+],
+"mb-phy-mec-07": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"mb-phy-mod-01": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"mb-phy-mod-03": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-03"
+]
+],
+"mb-phy-opt-01": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-01"
+]
+],
+"mb-phy-opt-02": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-02"
+]
+],
+"mb-phy-opt-03": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-03"
+]
+],
+"mb-phy-opt-04": [
+[
+"BSC/json/ALFA_BSSC_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-04"
+]
+],
+"mb-pol-amd-01": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-bod-01": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-01"
+]
+],
+"mb-pol-bod-03": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-03"
+]
+],
+"mb-pol-con-02": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-02"
+]
+],
+"mb-pol-con-03": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"mb-pol-con-05": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"mb-pol-con-06": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-06"
+]
+],
+"mb-pol-jud-01": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-jud-02": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-02"
+]
+],
+"mb-pol-jud-04": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-04"
+]
+],
+"mb-pol-rig-02": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-rig-03": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-03": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-03"
+]
+],
+"mb-pol-sta-04": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"mb-pol-uni-01": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-01"
+]
+],
+"mb-pol-uni-04": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-pol-uni-05": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+]
+],
+"mb-pol-uni-06": [
+[
+"BSC/json/ALFA_BSSC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-rea-nvr-01": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-01"
+]
+],
+"mb-rea-nvr-04": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-04"
+]
+],
+"mb-rea-ver-01": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-02": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-02"
+]
+],
+"mb-rea-ver-03": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-05": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-05"
+]
+],
+"mb-rea-ver-06": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-06"
+]
+],
+"mb-rea-ver-07": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"mb-rea-ver-09": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-rea-ver-11": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-11"
+]
+],
+"mb-rea-ver-13": [
+[
+"BSC/json/ALFA_BSSC_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-sgk-bok-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"mb-sgk-bok-02": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-02"
+]
+],
+"mb-sgk-day-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-DAY-01"
+]
+],
+"mb-sgk-mis-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-MIS-01"
+]
+],
+"mb-sgk-mis-02": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-MIS-02"
+]
+],
+"mb-sgk-mis-04": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-MIS-04"
+]
+],
+"mb-sgk-nat-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-NAT-01"
+]
+],
+"mb-sgk-nat-02": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-NAT-02"
+]
+],
+"mb-sgk-org-02": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-02"
+]
+],
+"mb-sgk-org-03": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-03"
+]
+],
+"mb-sgk-spt-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"mb-sgk-spt-03": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+],
+"mb-stc-agr-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"STC-AGR-01"
+]
+],
+"mb-stc-spc-01": [
+[
+"BSC/json/ALFA_BSSC_Static-GK_Study-Notes_2026-12-24.json",
+"STC-SPC-01"
+]
+]
+},
+"ssc_chsl": {
+"mb-art-per-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"mb-art-per-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-02"
+]
+],
+"mb-art-soc-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-SOC-01"
+]
+],
+"mb-art-vis-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"ART-VIS-02"
+]
+],
+"mb-bio-ani-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-01"
+]
+],
+"mb-bio-gen-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-01"
+]
+],
+"mb-bio-gen-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-03"
+]
+],
+"mb-bio-gev-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-01"
+]
+],
+"mb-bio-hum-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-01"
+]
+],
+"mb-bio-hum-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-02"
+]
+],
+"mb-bio-hum-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-hum-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"mb-bio-hum-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"mb-bio-nut-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"mb-bio-pla-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-02"
+]
+],
+"mb-bio-pla-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-che-gen-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"mb-che-gen-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-04"
+]
+],
+"mb-che-gen-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"mb-che-gen-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-org-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-eco-bas-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-02"
+]
+],
+"mb-eco-bas-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-04"
+]
+],
+"mb-eco-ext-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-01"
+]
+],
+"mb-eco-fin-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-02"
+]
+],
+"mb-eco-fin-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-03"
+]
+],
+"mb-eco-fin-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"mb-eco-sec-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-01"
+]
+],
+"mb-eco-sec-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-02"
+]
+],
+"mb-eco-sec-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-eco-sec-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"mb-eco-sec-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"mb-eco-sec-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-06"
+]
+],
+"mb-eng-cmp-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-CMP-01"
+]
+],
+"mb-eng-grm-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-GRM-02"
+]
+],
+"mb-eng-grm-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-GRM-03"
+]
+],
+"mb-eng-grm-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-GRM-04"
+]
+],
+"mb-eng-voc-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-01"
+]
+],
+"mb-eng-voc-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-02"
+]
+],
+"mb-eng-voc-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-03"
+]
+],
+"mb-eng-voc-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_English_Study-Notes_2026-12-24.json",
+"ENG-VOC-04"
+]
+],
+"mb-geo-gen-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-01"
+]
+],
+"mb-geo-gen-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-inp-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"mb-geo-inp-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-02"
+]
+],
+"mb-geo-inp-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inp-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-06"
+]
+],
+"mb-geo-inr-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"mb-geo-inr-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-03"
+]
+],
+"mb-geo-inr-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"mb-geo-inr-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"mb-geo-inr-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-his-anc-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-04"
+]
+],
+"mb-his-anc-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-05"
+]
+],
+"mb-his-anc-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-06"
+]
+],
+"mb-his-anc-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-07"
+]
+],
+"mb-his-anc-08": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"mb-his-anc-13": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-13"
+]
+],
+"mb-his-anc-14": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-14"
+]
+],
+"mb-his-anc-15": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-15"
+]
+],
+"mb-his-anc-16": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-16"
+]
+],
+"mb-his-med-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-02"
+]
+],
+"mb-his-med-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-03"
+]
+],
+"mb-his-med-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-05"
+]
+],
+"mb-his-med-08": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-08"
+]
+],
+"mb-his-med-09": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"mb-his-med-10": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-10"
+]
+],
+"mb-his-med-11": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-11"
+]
+],
+"mb-his-med-12": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MED-12"
+]
+],
+"mb-his-mod-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-02"
+]
+],
+"mb-his-mod-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-04"
+]
+],
+"mb-his-mod-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"mb-his-mod-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-09": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"mb-his-nat-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-08": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-mat-alg-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ALG-01"
+]
+],
+"mb-mat-ari-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-10": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-geo-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-01"
+]
+],
+"mb-mat-geo-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-mat-geo-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"mb-mat-geo-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-04"
+]
+],
+"mb-phy-ele-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-02"
+]
+],
+"mb-phy-mec-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"mb-phy-mec-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-02"
+]
+],
+"mb-phy-mec-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"mb-phy-mec-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-04"
+]
+],
+"mb-phy-mec-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-05"
+]
+],
+"mb-phy-mec-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-06"
+]
+],
+"mb-phy-mec-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"mb-phy-mod-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"mb-phy-mod-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-03"
+]
+],
+"mb-pol-amd-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-con-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-02"
+]
+],
+"mb-pol-con-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"mb-pol-con-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-04"
+]
+],
+"mb-pol-con-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"mb-pol-con-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-07"
+]
+],
+"mb-pol-jud-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-jud-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-03"
+]
+],
+"mb-pol-rel-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-01"
+]
+],
+"mb-pol-rig-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-rig-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-03"
+]
+],
+"mb-pol-uni-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-01"
+]
+],
+"mb-pol-uni-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-pol-uni-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+]
+],
+"mb-pol-uni-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-rea-nvr-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-02"
+]
+],
+"mb-rea-nvr-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-04"
+]
+],
+"mb-rea-ver-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-02"
+]
+],
+"mb-rea-ver-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-05": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-05"
+]
+],
+"mb-rea-ver-06": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-06"
+]
+],
+"mb-rea-ver-07": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"mb-rea-ver-08": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-08"
+]
+],
+"mb-rea-ver-09": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-rea-ver-11": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-11"
+]
+],
+"mb-rea-ver-12": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-12"
+]
+],
+"mb-sgk-bok-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"mb-sgk-bok-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-02"
+]
+],
+"mb-sgk-org-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-02"
+]
+],
+"mb-sgk-spt-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"mb-sgk-spt-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-02"
+]
+],
+"mb-sgk-spt-03": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+],
+"mb-stc-com-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"mb-stc-com-02": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"STC-COM-02"
+]
+],
+"mb-stc-com-04": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"STC-COM-04"
+]
+],
+"mb-stc-spc-01": [
+[
+"CHL/json/ALFA_SSC-CHSL-Tier-1_Static-GK_Study-Notes_2026-12-24.json",
+"STC-SPC-01"
+]
+]
+},
+"capf": {
+"mb-art-per-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"mb-art-per-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"ART-PER-02"
+]
+],
+"mb-art-soc-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"ART-SOC-02"
+]
+],
+"mb-art-vis-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"ART-VIS-01"
+]
+],
+"mb-art-vis-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"ART-VIS-02"
+]
+],
+"mb-bio-ani-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"BIO-ANI-01"
+]
+],
+"mb-bio-gen-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"BIO-GEN-03"
+]
+],
+"mb-bio-hum-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-nut-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"mb-bio-pla-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-che-gen-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-gen-08": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-GEN-08"
+]
+],
+"mb-che-ino-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"mb-che-ino-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-INO-02"
+]
+],
+"mb-che-ino-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-INO-03"
+]
+],
+"mb-che-org-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-ORG-01"
+]
+],
+"mb-che-org-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-ORG-02"
+]
+],
+"mb-che-org-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-ORG-03"
+]
+],
+"mb-che-org-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-eco-bas-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-01"
+]
+],
+"mb-eco-bas-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-02"
+]
+],
+"mb-eco-bas-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-04"
+]
+],
+"mb-eco-bas-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-05"
+]
+],
+"mb-eco-ext-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-01"
+]
+],
+"mb-eco-ext-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-EXT-03"
+]
+],
+"mb-eco-fin-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-01"
+]
+],
+"mb-eco-fin-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-03"
+]
+],
+"mb-eco-fin-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-04"
+]
+],
+"mb-eco-fin-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"mb-eco-sec-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-eco-sec-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"mb-env-eco-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-ECO-01"
+]
+],
+"mb-env-eco-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-ECO-02"
+]
+],
+"mb-env-ins-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-INS-01"
+]
+],
+"mb-env-pol-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-POL-01"
+]
+],
+"mb-env-pol-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-POL-02"
+]
+],
+"mb-env-pol-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"mb-env-pro-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"mb-env-pro-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-PRO-02"
+]
+],
+"mb-env-pro-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"ENV-PRO-03"
+]
+],
+"mb-geo-gen-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-02"
+]
+],
+"mb-geo-gen-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"mb-geo-gen-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-gen-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-05"
+]
+],
+"mb-geo-gen-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-06"
+]
+],
+"mb-geo-inp-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inr-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"mb-geo-inr-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"mb-geo-inr-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-geo-wld-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"mb-geo-wld-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-05"
+]
+],
+"mb-his-anc-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-01"
+]
+],
+"mb-his-anc-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-04"
+]
+],
+"mb-his-anc-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-05"
+]
+],
+"mb-his-anc-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-06"
+]
+],
+"mb-his-anc-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-07"
+]
+],
+"mb-his-anc-08": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"mb-his-anc-09": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-09"
+]
+],
+"mb-his-anc-10": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-10"
+]
+],
+"mb-his-anc-11": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-11"
+]
+],
+"mb-his-anc-12": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-12"
+]
+],
+"mb-his-anc-13": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-13"
+]
+],
+"mb-his-anc-14": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-14"
+]
+],
+"mb-his-anc-15": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-15"
+]
+],
+"mb-his-anc-16": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-16"
+]
+],
+"mb-his-anc-17": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-17"
+]
+],
+"mb-his-med-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-02"
+]
+],
+"mb-his-med-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-03"
+]
+],
+"mb-his-med-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-04"
+]
+],
+"mb-his-med-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-05"
+]
+],
+"mb-his-med-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-07"
+]
+],
+"mb-his-med-08": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-08"
+]
+],
+"mb-his-med-09": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"mb-his-mod-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-04"
+]
+],
+"mb-his-mod-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-05"
+]
+],
+"mb-his-mod-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"mb-his-mod-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-09": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-01"
+]
+],
+"mb-his-nat-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"mb-his-nat-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-05"
+]
+],
+"mb-his-nat-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-07"
+]
+],
+"mb-his-nat-08": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-his-nat-10": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-10"
+]
+],
+"mb-his-nat-11": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-11"
+]
+],
+"mb-mat-alg-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ALG-01"
+]
+],
+"mb-mat-alg-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ALG-02"
+]
+],
+"mb-mat-alg-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ALG-04"
+]
+],
+"mb-mat-ari-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-02"
+]
+],
+"mb-mat-ari-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-09": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-09"
+]
+],
+"mb-mat-ari-10": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-dat-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-DAT-02"
+]
+],
+"mb-mat-geo-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-GEO-01"
+]
+],
+"mb-mat-geo-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-phy-ele-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-HEA-01"
+]
+],
+"mb-phy-hea-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-HEA-02"
+]
+],
+"mb-phy-hea-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"mb-phy-mod-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"mb-phy-mod-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-MOD-02"
+]
+],
+"mb-phy-mod-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-MOD-03"
+]
+],
+"mb-phy-mod-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-MOD-04"
+]
+],
+"mb-phy-opt-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-OPT-02"
+]
+],
+"mb-phy-opt-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-OPT-03"
+]
+],
+"mb-phy-opt-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"PHY-OPT-04"
+]
+],
+"mb-pol-amd-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-amd-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-02"
+]
+],
+"mb-pol-amd-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-03"
+]
+],
+"mb-pol-bod-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-01"
+]
+],
+"mb-pol-bod-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-02"
+]
+],
+"mb-pol-bod-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-03"
+]
+],
+"mb-pol-con-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-02"
+]
+],
+"mb-pol-con-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"mb-pol-con-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-04"
+]
+],
+"mb-pol-jud-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-jud-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-02"
+]
+],
+"mb-pol-jud-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-03"
+]
+],
+"mb-pol-jud-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-04"
+]
+],
+"mb-pol-rig-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-rig-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-04"
+]
+],
+"mb-pol-uni-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-01"
+]
+],
+"mb-pol-uni-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-02"
+]
+],
+"mb-pol-uni-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-pol-uni-05": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+]
+],
+"mb-pol-uni-06": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-pol-uni-07": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"mb-rea-ver-08": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Mental-Ability_Study-Notes_2026-12-24.json",
+"REA-VER-08"
+]
+],
+"mb-stc-com-01": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"STC-COM-01"
+]
+],
+"mb-stc-com-02": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"STC-COM-02"
+]
+],
+"mb-stc-com-03": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"STC-COM-03"
+]
+],
+"mb-stc-com-04": [
+[
+"CAP/json/ALFA_UPSC-CAPF-AC_General-Science_Study-Notes_2026-12-24.json",
+"STC-COM-04"
+]
+]
+},
+"ssc_cgl": {
+"mb-bio-hum-07": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_General-Science_Study-Notes_2026-12-24.json",
+"BIO-HUM-07"
+]
+],
+"mb-eco-sec-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-env-eco-02": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-ECO-02"
+]
+],
+"mb-env-pol-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-POL-03"
+]
+],
+"mb-geo-inr-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-03"
+]
+],
+"mb-his-anc-09": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-09"
+]
+],
+"mb-his-anc-16": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-16"
+]
+],
+"mb-his-med-06": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-MED-06"
+]
+],
+"mb-his-nat-05": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-05"
+]
+],
+"mb-mat-dat-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Mathematical-Abilities_Study-Notes_2026-12-24.json",
+"MAT-DAT-03"
+]
+],
+"mb-phy-ele-01": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_General-Science_Study-Notes_2026-12-24.json",
+"PHY-ELE-01"
+]
+],
+"mb-pol-jud-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-03"
+]
+],
+"mb-pol-uni-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-07": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"mb-rea-nvr-03": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-03"
+]
+],
+"mb-rea-ver-07": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-07"
+]
+],
+"mb-rea-ver-13": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-rea-ver-14": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-14"
+]
+],
+"mb-stc-com-04": [
+[
+"CG2/json/ALFA_SSC-CGL-Tier-2_Computer-Knowledge_Study-Notes_2026-12-24.json",
+"STC-COM-04"
+]
+]
+},
+"alp": {
+"mb-bio-gen-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gen-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-03"
+]
+],
+"mb-bio-gen-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-04"
+]
+],
+"mb-bio-gev-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-01"
+]
+],
+"mb-bio-hum-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-02"
+]
+],
+"mb-bio-hum-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-hum-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-04"
+]
+],
+"mb-bio-hum-05": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-05"
+]
+],
+"mb-bio-hum-06": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"mb-bio-hum-08": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-08"
+]
+],
+"mb-bio-pla-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-bio-pla-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-04"
+]
+],
+"mb-che-gen-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"mb-che-gen-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"mb-che-gen-05": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"mb-che-gen-06": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-ino-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-INO-01"
+]
+],
+"mb-che-org-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-01"
+]
+],
+"mb-env-eco-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Biology_Study-Notes_2026-12-24.json",
+"ENV-ECO-01"
+]
+],
+"mb-his-wld-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"HIS-WLD-04"
+]
+],
+"mb-mat-ari-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-09": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-09"
+]
+],
+"mb-mat-ari-10": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-geo-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-01"
+]
+],
+"mb-mat-geo-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-mat-geo-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"mb-mat-geo-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-04"
+]
+],
+"mb-phy-ele-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-02"
+]
+],
+"mb-phy-hea-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-02"
+]
+],
+"mb-phy-mec-05": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-05"
+]
+],
+"mb-phy-mec-06": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-06"
+]
+],
+"mb-phy-opt-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-01"
+]
+],
+"mb-phy-opt-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-02"
+]
+],
+"mb-pol-amd-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-amd-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-AMD-02"
+]
+],
+"mb-pol-con-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"mb-pol-con-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-CON-04"
+]
+],
+"mb-pol-con-05": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"mb-pol-jud-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-rig-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-sta-05": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-STA-05"
+]
+],
+"mb-pol-uni-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-06": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-pol-uni-07": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"mb-rea-ver-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-02"
+]
+],
+"mb-rea-ver-03": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-06": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-06"
+]
+],
+"mb-rea-ver-09": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-rea-ver-11": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-11"
+]
+],
+"mb-rea-ver-12": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-12"
+]
+],
+"mb-rea-ver-13": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-sgk-nat-02": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"SGK-NAT-02"
+]
+],
+"mb-stc-agr-01": [
+[
+"ALP/json/ALFA_RRB-ALP-CBT1_General-Awareness-Static_Study-Notes_2026-12-24.json",
+"STC-AGR-01"
+]
+]
+},
+"rpf": {
+"mb-art-per-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-01"
+]
+],
+"mb-art-per-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ART-PER-02"
+]
+],
+"mb-art-soc-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ART-SOC-01"
+]
+],
+"mb-art-soc-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ART-SOC-02"
+]
+],
+"mb-art-vis-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ART-VIS-01"
+]
+],
+"mb-art-vis-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ART-VIS-02"
+]
+],
+"mb-bio-ani-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-01"
+]
+],
+"mb-bio-ani-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-ANI-02"
+]
+],
+"mb-bio-gen-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-01"
+]
+],
+"mb-bio-gen-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEN-02"
+]
+],
+"mb-bio-gev-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-GEV-01"
+]
+],
+"mb-bio-hum-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-01"
+]
+],
+"mb-bio-hum-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-03"
+]
+],
+"mb-bio-hum-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-04"
+]
+],
+"mb-bio-hum-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-HUM-06"
+]
+],
+"mb-bio-nut-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-01"
+]
+],
+"mb-bio-nut-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-02"
+]
+],
+"mb-bio-nut-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-03"
+]
+],
+"mb-bio-nut-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-NUT-04"
+]
+],
+"mb-bio-pla-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-02"
+]
+],
+"mb-bio-pla-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Biology_Study-Notes_2026-12-24.json",
+"BIO-PLA-03"
+]
+],
+"mb-che-gen-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-01"
+]
+],
+"mb-che-gen-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-02"
+]
+],
+"mb-che-gen-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-03"
+]
+],
+"mb-che-gen-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-04"
+]
+],
+"mb-che-gen-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-05"
+]
+],
+"mb-che-gen-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-06"
+]
+],
+"mb-che-gen-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-GEN-07"
+]
+],
+"mb-che-org-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-01"
+]
+],
+"mb-che-org-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Chemistry_Study-Notes_2026-12-24.json",
+"CHE-ORG-04"
+]
+],
+"mb-eco-bas-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-BAS-02"
+]
+],
+"mb-eco-fin-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-02"
+]
+],
+"mb-eco-fin-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-03"
+]
+],
+"mb-eco-fin-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-04"
+]
+],
+"mb-eco-fin-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-FIN-05"
+]
+],
+"mb-eco-sec-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-01"
+]
+],
+"mb-eco-sec-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-02"
+]
+],
+"mb-eco-sec-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-03"
+]
+],
+"mb-eco-sec-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-04"
+]
+],
+"mb-eco-sec-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-05"
+]
+],
+"mb-eco-sec-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Economy_Study-Notes_2026-12-24.json",
+"ECO-SEC-06"
+]
+],
+"mb-env-pro-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-PRO-01"
+]
+],
+"mb-env-pro-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"ENV-PRO-02"
+]
+],
+"mb-geo-gen-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-01"
+]
+],
+"mb-geo-gen-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-03"
+]
+],
+"mb-geo-gen-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-GEN-04"
+]
+],
+"mb-geo-inp-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-01"
+]
+],
+"mb-geo-inp-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-02"
+]
+],
+"mb-geo-inp-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-03"
+]
+],
+"mb-geo-inp-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-04"
+]
+],
+"mb-geo-inp-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-06"
+]
+],
+"mb-geo-inp-08": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INP-08"
+]
+],
+"mb-geo-inr-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-01"
+]
+],
+"mb-geo-inr-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-02"
+]
+],
+"mb-geo-inr-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-04"
+]
+],
+"mb-geo-inr-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-06"
+]
+],
+"mb-geo-inr-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-INR-07"
+]
+],
+"mb-geo-wld-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-01"
+]
+],
+"mb-geo-wld-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Geography_Study-Notes_2026-12-24.json",
+"GEO-WLD-02"
+]
+],
+"mb-his-anc-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-02"
+]
+],
+"mb-his-anc-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-03"
+]
+],
+"mb-his-anc-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-04"
+]
+],
+"mb-his-anc-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-06"
+]
+],
+"mb-his-anc-08": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-08"
+]
+],
+"mb-his-anc-11": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-11"
+]
+],
+"mb-his-anc-13": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-13"
+]
+],
+"mb-his-anc-14": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-14"
+]
+],
+"mb-his-anc-15": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-15"
+]
+],
+"mb-his-anc-16": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-ANC-16"
+]
+],
+"mb-his-med-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MED-02"
+]
+],
+"mb-his-med-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MED-03"
+]
+],
+"mb-his-med-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MED-04"
+]
+],
+"mb-his-med-08": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MED-08"
+]
+],
+"mb-his-med-09": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MED-09"
+]
+],
+"mb-his-mod-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-01"
+]
+],
+"mb-his-mod-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-02"
+]
+],
+"mb-his-mod-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-03"
+]
+],
+"mb-his-mod-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-04"
+]
+],
+"mb-his-mod-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-05"
+]
+],
+"mb-his-mod-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-06"
+]
+],
+"mb-his-mod-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-07"
+]
+],
+"mb-his-mod-08": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-08"
+]
+],
+"mb-his-mod-09": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-MOD-09"
+]
+],
+"mb-his-nat-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-02"
+]
+],
+"mb-his-nat-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-03"
+]
+],
+"mb-his-nat-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-04"
+]
+],
+"mb-his-nat-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-06"
+]
+],
+"mb-his-nat-08": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_History_Study-Notes_2026-12-24.json",
+"HIS-NAT-08"
+]
+],
+"mb-mat-ari-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-01"
+]
+],
+"mb-mat-ari-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-03"
+]
+],
+"mb-mat-ari-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-04"
+]
+],
+"mb-mat-ari-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-05"
+]
+],
+"mb-mat-ari-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-06"
+]
+],
+"mb-mat-ari-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-07"
+]
+],
+"mb-mat-ari-08": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-08"
+]
+],
+"mb-mat-ari-10": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-10"
+]
+],
+"mb-mat-ari-11": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-ARI-11"
+]
+],
+"mb-mat-geo-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-02"
+]
+],
+"mb-mat-geo-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Mathematics_Study-Notes_2026-12-24.json",
+"MAT-GEO-03"
+]
+],
+"mb-phy-ele-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-02"
+]
+],
+"mb-phy-ele-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-ELE-04"
+]
+],
+"mb-phy-hea-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-01"
+]
+],
+"mb-phy-hea-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-HEA-03"
+]
+],
+"mb-phy-mec-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-01"
+]
+],
+"mb-phy-mec-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-02"
+]
+],
+"mb-phy-mec-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-03"
+]
+],
+"mb-phy-mec-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-05"
+]
+],
+"mb-phy-mec-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-06"
+]
+],
+"mb-phy-mec-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MEC-07"
+]
+],
+"mb-phy-mod-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-MOD-01"
+]
+],
+"mb-phy-opt-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-01"
+]
+],
+"mb-phy-opt-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Physics_Study-Notes_2026-12-24.json",
+"PHY-OPT-02"
+]
+],
+"mb-pol-amd-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-AMD-01"
+]
+],
+"mb-pol-bod-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-01"
+]
+],
+"mb-pol-bod-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-02"
+]
+],
+"mb-pol-bod-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-BOD-03"
+]
+],
+"mb-pol-con-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-02"
+]
+],
+"mb-pol-con-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-03"
+]
+],
+"mb-pol-con-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-05"
+]
+],
+"mb-pol-con-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-06"
+]
+],
+"mb-pol-con-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-CON-07"
+]
+],
+"mb-pol-jud-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-01"
+]
+],
+"mb-pol-jud-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-JUD-02"
+]
+],
+"mb-pol-rel-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-REL-01"
+]
+],
+"mb-pol-rig-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-01"
+]
+],
+"mb-pol-rig-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-02"
+]
+],
+"mb-pol-rig-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-RIG-03"
+]
+],
+"mb-pol-sta-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-STA-06"
+]
+],
+"mb-pol-uni-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-01"
+]
+],
+"mb-pol-uni-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-03"
+]
+],
+"mb-pol-uni-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-04"
+]
+],
+"mb-pol-uni-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-05"
+]
+],
+"mb-pol-uni-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-06"
+]
+],
+"mb-pol-uni-07": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Polity_Study-Notes_2026-12-24.json",
+"POL-UNI-07"
+]
+],
+"mb-rea-nvr-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-01"
+]
+],
+"mb-rea-nvr-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-NVR-02"
+]
+],
+"mb-rea-ver-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-01"
+]
+],
+"mb-rea-ver-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-02"
+]
+],
+"mb-rea-ver-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-03"
+]
+],
+"mb-rea-ver-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-04"
+]
+],
+"mb-rea-ver-05": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-05"
+]
+],
+"mb-rea-ver-06": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-06"
+]
+],
+"mb-rea-ver-09": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-09"
+]
+],
+"mb-rea-ver-11": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-11"
+]
+],
+"mb-rea-ver-12": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-12"
+]
+],
+"mb-rea-ver-13": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Reasoning_Study-Notes_2026-12-24.json",
+"REA-VER-13"
+]
+],
+"mb-sgk-bok-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-01"
+]
+],
+"mb-sgk-bok-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-BOK-02"
+]
+],
+"mb-sgk-mis-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-MIS-02"
+]
+],
+"mb-sgk-mis-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-MIS-04"
+]
+],
+"mb-sgk-org-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-03"
+]
+],
+"mb-sgk-org-04": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-ORG-04"
+]
+],
+"mb-sgk-spt-01": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-01"
+]
+],
+"mb-sgk-spt-02": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-02"
+]
+],
+"mb-sgk-spt-03": [
+[
+"RPF/json/ALFA_RPF-SI-Constable_Static-GK_Study-Notes_2026-12-24.json",
+"SGK-SPT-03"
+]
+]
+}
+}

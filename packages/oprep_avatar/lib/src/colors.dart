@@ -1,22 +1,24 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
-/// OPrep theme colours (same values as the host app's `C` class in `lib/ui.dart`).
+/// OPrep गेम-रूप के रंग (दौर 2, 19 दिसं 2026; साझा package oprep_style का G)।
+/// पुराना नाम `lime` = अब मुख्य सुनहरा।
 class AvatarColors {
   AvatarColors._();
-  static const bg = Color(0xFF0B0E14);
-  static const card = Color(0xFF151A23);
-  static const card2 = Color(0xFF0F131A);
-  static const line = Color(0xFF2A3140);
-  static const lime = Color(0xFFC9F24D);
-  static const limeDark = Color(0xFF1C2410);
-  static const text = Color(0xFFF2F4F7);
-  static const muted = Color(0xFFA7AFBC);
-  static const faint = Color(0xFF7F8796);
-  static const gold = Color(0xFFF5C542);
-  static const goldDeep = Color(0xFFB8860B);
-  static const yellowText = Color(0xFFF5D06B);
-  static const red = Color(0xFFF87171);
-  static const orange = Color(0xFFFFB36B);
+  static const bg = G.bg;
+  static const card = G.s1;
+  static const card2 = Duo(0xFF0D1122, 0xFFFBF5E6);
+  static const line = G.line;
+  static const lime = G.gold1;
+  static const limeDark = Duo(0xFF2A1F05, 0xFFFFF2C9);
+  static const text = G.text;
+  static const muted = G.muted;
+  static const faint = G.faint;
+  static const gold = Duo(0xFFF5C542, 0xFF875800);
+  static const goldDeep = Duo(0xFFB8860B, 0xFF875800);
+  static const yellowText = Duo(0xFFF5D06B, 0xFF7A5200);
+  static const red = Duo(0xFFF87171, 0xFFC62828);
+  static const orange = Duo(0xFFFFB36B, 0xFFA84B00);
 
   /// Font families supplied by the host app (Mukta for text, SpaceGrotesk for numbers).
   static const textFont = 'Mukta';

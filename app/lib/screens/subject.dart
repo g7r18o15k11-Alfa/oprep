@@ -8,6 +8,9 @@ import 'launchers.dart';
 import 'oneliners.dart';
 import 'test_runner.dart';
 import 'topic.dart';
+import '../master/master_ui.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/premium_gate.dart' show ProLockTag, topicShowsLock;
 
 /// विषय का level-map: अध्याय → टॉपिक-पड़ाव (⭐ 1/2/3), सारे टॉपिक खुले; अध्याय के अंत में बॉस चैलेंज
 class SubjectScreen extends StatelessWidget {
@@ -21,29 +24,33 @@ class SubjectScreen extends StatelessWidget {
     final s = st.s;
     return Scaffold(
       appBar: AppBar(title: Text(subject.name(st.lang))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-        InfoBox(child: Text(s.t('stars_rule'), style: small)), // v0.3.6: अपने डिब्बे में
-        const SizedBox(height: 10),
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
+        // निदेशक-फ़ीडबैक 19 दिसं (घ): गोल पड़ाव/बड़े डिब्बे → तिरछी गेम-पट्टियाँ, पतले बटन
+        OpCard(pad: const EdgeInsets.fromLTRB(11, 7, 11, 7), child: Text(s.t('stars_rule'), style: small)),
+        const SizedBox(height: 6),
         Row(children: [
           if (subject.q > 0)
             Expanded(
-              child: PrimaryButton(
-                compact: true,
+              child: OpBtn(
                 icon: Icons.quiz_rounded,
                 label: s.t('subject_quiz'),
-                onPressed: () => startFiltered(context,
+                height: 40,
+                fontSize: 14,
+                onTap: () => startFiltered(context,
                     exam: exam, counts: Future.value(subject.qtc), kind: 'subject', title: subject.name(st.lang), subject: subject.id),
               ),
             ),
-          if (subject.q > 0 && subject.ol > 0) const SizedBox(width: 10),
+          if (subject.q > 0 && subject.ol > 0) const SizedBox(width: 8),
           if (subject.ol > 0)
             Expanded(
-              child: PrimaryButton(
-                compact: true,
-                outline: true,
+              child: OpBtn(
+                kind: OpBtnKind.dark,
+                color: G.orange,
                 icon: Icons.bolt_rounded,
                 label: s.t('oneliners'),
-                onPressed: () => Navigator.push(context, page(OneLinersScreen(exam: exam, subject: subject))),
+                height: 40,
+                fontSize: 14,
+                onTap: () => Navigator.push(context, page(OneLinersScreen(exam: exam, subject: subject))),
               ),
             ),
         ]),
@@ -51,16 +58,17 @@ class SubjectScreen extends StatelessWidget {
           const SizedBox(height: 16),
           EmptyNote(s.t('no_chapters_yet'), icon: Icons.info_outline_rounded),
         ],
-        for (final c in subject.chapters) _ChapterMap(exam: exam, chapter: c),
+        for (final (i, c) in subject.chapters.indexed) _ChapterMap(exam: exam, chapter: c, index: i),
       ]),
     );
   }
 }
 
 class _ChapterMap extends StatelessWidget {
-  const _ChapterMap({required this.exam, required this.chapter});
+  const _ChapterMap({required this.exam, required this.chapter, required this.index});
   final String exam;
   final Chapter chapter;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -70,55 +78,35 @@ class _ChapterMap extends StatelessWidget {
     final boss = st.progress.bossBest['$exam|${chapter.id}'];
     final topics = chapter.topics;
     final allStars = topics.isNotEmpty && topics.every((t) => st.progress.stars(exam, t) >= t.maxStars);
-    return Padding(
-      padding: const EdgeInsets.only(top: 22),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(chapter.name(st.lang), style: h2),
-              const SizedBox(height: 4),
-              Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                if (chapter.pro) const ProTag() else Tag(s.t('free'), color: C.greenText, bg: C.greenBg),
-                if (m != null) Text(s.f('mastery_p', {'p': (m * 100).round()}), style: small),
-              ]),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: 10),
-        for (var i = 0; i < topics.length; i++) _TopicNode(exam: exam, topic: topics[i], index: i, last: i == topics.length - 1),
-        if (chapter.q >= 5)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Box(
-              color: allStars ? const Color(0xFF2A1420) : C.card,
-              border: allStars ? const Color(0xFFFF7A9A) : C.line,
-              onTap: () => startTest(context, () => Launch.boss(st, exam, chapter)),
-              child: Row(children: [
-                Icon(Icons.local_fire_department_rounded, color: allStars ? const Color(0xFFFF7A9A) : C.muted, size: 30),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.t('boss'), style: h3),
-                    Text(boss == null ? s.t('boss_s') : s.f('boss_best', {'p': boss}), style: small),
-                  ]),
-                ),
-                if (boss != null && boss >= 80) const Icon(Icons.emoji_events_rounded, color: C.gold),
-              ]),
-            ),
-          ),
-      ]),
-    );
+    final k = G.strip(index);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      MbSecHead(chapter.name(st.lang),
+          top: 14,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (m != null) ...[Text(s.f('mastery_p', {'p': (m * 100).round()}), style: small), const SizedBox(width: 6)],
+            if (chapter.pro) const ProTag() else mbStat(s.t('free'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
+          ])),
+      for (var i = 0; i < topics.length; i++) _TopicNode(exam: exam, topic: topics[i], index: i, color: k),
+      if (chapter.q >= 5)
+        MbStrip(
+          color: allStars ? const Color(0xFFFF4D8D) : G.red,
+          lead: MbIndex('', color: allStars ? const Color(0xFFE0306F) : G.danger2, icon: Icons.local_fire_department_rounded),
+          title: s.t('boss'),
+          stats: [mbStat(boss == null ? s.t('boss_s') : s.f('boss_best', {'p': boss}), fg: G.text)],
+          trailing: boss != null && boss >= 80 ? const Icon(Icons.emoji_events_rounded, color: G.gold1) : null,
+          onTap: () => startTest(context, () => Launch.boss(st, exam, chapter)),
+        ),
+    ]);
   }
 }
 
-/// level-map का एक पड़ाव (टेढ़ा-मेढ़ा रास्ता)
+/// एक टॉपिक-पड़ाव: तिरछा क्रमांक (पूरा = ✓ हरा), सितारे, कमज़ोर = पीला चिह्न
 class _TopicNode extends StatelessWidget {
-  const _TopicNode({required this.exam, required this.topic, required this.index, required this.last});
+  const _TopicNode({required this.exam, required this.topic, required this.index, required this.color});
   final String exam;
   final Topic topic;
   final int index;
-  final bool last;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -126,54 +114,20 @@ class _TopicNode extends StatelessWidget {
     final got = st.progress.stars(exam, topic);
     final weak = st.progress.isWeak(exam, topic.id);
     final done = got >= topic.maxStars && topic.maxStars > 0;
-    final shift = [0.0, 28.0, 56.0, 28.0][index % 4];
-    return IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(width: shift),
-        SizedBox(
-          width: 40,
-          child: Column(children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? C.lime : (got > 0 ? C.limeDark : C.card),
-                border: Border.all(color: weak ? C.yellow : (got > 0 ? C.lime : C.line), width: 2),
-              ),
-              child: done
-                  ? const Icon(Icons.check_rounded, color: C.bg)
-                  : Text('${index + 1}', style: numStyle(15, color: got > 0 ? C.lime : C.muted)),
-            ),
-            if (!last) Expanded(child: Container(width: 2, color: C.line)),
-          ]),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => Navigator.push(context, page(TopicScreen(exam: exam, topic: topic))),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(topic.name(st.lang), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.3)),
-                  const SizedBox(height: 3),
-                  Row(children: [
-                    Stars(got: got, max: topic.maxStars, size: 15),
-                    if (weak) ...[
-                      const SizedBox(width: 6),
-                      const Icon(Icons.warning_amber_rounded, size: 15, color: C.yellow),
-                    ],
-                  ]),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      ]),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: MbStrip(
+        color: done ? G.green : color,
+        lead: MbIndex('${index + 1}', color: done ? G.notes : (got > 0 ? color : const Duo(0xFF2A3360, 0xFFCDBF95)), icon: done ? Icons.check_rounded : null),
+        title: topic.name(st.lang),
+        titleSize: 14.5,
+        stats: [
+          Stars(got: got, max: topic.maxStars, size: 14),
+          if (weak) const Icon(Icons.warning_amber_rounded, size: 15, color: G.amber),
+        ],
+        trailing: topicShowsLock(topic) ? const ProLockTag() : null, // खंड H
+        onTap: () => Navigator.push(context, page(TopicScreen(exam: exam, topic: topic))),
+      ),
     );
   }
 }

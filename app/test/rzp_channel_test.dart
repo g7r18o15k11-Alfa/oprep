@@ -1,0 +1,111 @@
+// RZP2_flavor_isolation: Razorpay अब pub plugin नहीं, अपना MethodChannel "oprep/razorpay" (android/app/src/direct/
+// PayBridge.kt)। यहाँ नक़ली native handler से Dart-पक्ष का प्रोटोकॉल जाँचा जाता है; Play/constable पर channel कभी न बुले।
+// पुराने कोड पर fail: openRazorpayCheckout razorpay_flutter का Razorpay() बनाता था, यह channel/`direct`/
+// rzpResultFromChannel थे ही नहीं।
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/core/flavor.dart';
+import 'package:oprep/core/payment.dart';
+import 'package:oprep/core/razorpay_checkout.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  late List<MethodCall> calls;
+  void fake(Object? Function(MethodCall c) reply) {
+    calls = [];
+    messenger.setMockMethodCallHandler(kRazorpayChannel, (c) async {
+      calls.add(c);
+      return reply(c);
+    });
+  }
+
+  tearDown(() {
+    messenger.setMockMethodCallHandler(kRazorpayChannel, null);
+    Flavor.debugOverride = null;
+  });
+
+  const opts = <String, dynamic>{
+    'key': 'rzp_test_x',
+    'amount': 9900,
+    'currency': 'INR',
+    'order_id': 'order_ABC',
+    'notes': {'app_id': 'ABCDEFGH', 'plan': 'm1'},
+    'retry': {'enabled': true, 'max_count': 2},
+  };
+
+  test('Direct: open → success में payment/order/signature लौटते हैं; options जस के तस native तक', () async {
+    fake((_) => {'type': 'success', 'payment_id': 'pay_1', 'order_id': 'order_ABC', 'signature': 'sig'});
+    final r = await openRazorpayCheckout(opts, direct: true);
+    expect(r.status, RzpCheckoutStatus.success);
+    expect([r.paymentId, r.orderId, r.signature], ['pay_1', 'order_ABC', 'sig']);
+    expect(calls.single.method, 'open');
+    expect(calls.single.arguments, opts);
+  });
+
+  test('Direct: त्रुटि-कोड → स्थिति (रद्द / नेटवर्क / TLS / अन्य / wallet / busy)', () async {
+    for (final (reply, st) in [
+      ({'type': 'error', 'code': 'cancelled', 'message': 'x'}, RzpCheckoutStatus.cancelled),
+      ({'type': 'error', 'code': 'network'}, RzpCheckoutStatus.network),
+      ({'type': 'error', 'code': 'tls'}, RzpCheckoutStatus.network),
+      ({'type': 'error', 'code': 'invalid'}, RzpCheckoutStatus.failure),
+      ({'type': 'error', 'code': 'busy'}, RzpCheckoutStatus.failure),
+      ({'type': 'wallet', 'wallet': 'paytm'}, RzpCheckoutStatus.failure),
+      ({'type': 'unavailable'}, RzpCheckoutStatus.failure),
+      (<String, Object>{}, RzpCheckoutStatus.failure),
+    ]) {
+      fake((_) => reply);
+      expect((await openRazorpayCheckout(opts, direct: true)).status, st, reason: '$reply');
+    }
+    fake((_) => {'type': 'error', 'code': 'failure', 'message': 'Card declined'});
+    expect((await openRazorpayCheckout(opts, direct: true)).message, 'Card declined');
+  });
+
+  test('Direct: native त्रुटि / पुल न हो / null → विफल (future अटकता नहीं)', () async {
+    fake((_) => throw PlatformException(code: 'boom', message: 'bad'));
+    expect((await openRazorpayCheckout(opts, direct: true)).status, RzpCheckoutStatus.failure);
+    messenger.setMockMethodCallHandler(kRazorpayChannel, null); // MissingPluginException
+    expect((await openRazorpayCheckout(opts, direct: true)).message, 'unavailable');
+    fake((_) => null);
+    expect((await openRazorpayCheckout(opts, direct: true)).status, RzpCheckoutStatus.failure);
+  });
+
+  test('Play / constable: channel कभी नहीं बुलाया जाता', () async {
+    for (final f in [Flavor.oprep, Flavor.constable]) {
+      Flavor.debugOverride = f;
+      fake((_) => {'type': 'success', 'payment_id': 'pay_1'});
+      final r = await openRazorpayCheckout(opts);
+      expect(r.status, RzpCheckoutStatus.failure, reason: f);
+      expect(calls, isEmpty, reason: f);
+    }
+    Flavor.debugOverride = Flavor.direct;
+    fake((_) => {'type': 'success', 'payment_id': 'pay_1'});
+    expect((await openRazorpayCheckout(opts)).status, RzpCheckoutStatus.success);
+  });
+
+  test('बिल्ड-ढाँचा: SDK केवल directImplementation; plugin नहीं; NFC-हटाई direct manifest में; तीनों flavor में PayBridge', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    expect(gradle, contains('"directImplementation"("com.razorpay:checkout:'));
+    expect(RegExp(r'^\s*implementation\(.*razorpay', multiLine: true).hasMatch(gradle), isFalse);
+    expect(File('pubspec.yaml').readAsStringSync(), isNot(contains('razorpay_flutter')));
+    expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), isNot(contains('android.permission.NFC')));
+    expect(File('android/app/src/direct/AndroidManifest.xml').readAsStringSync(), contains('android.permission.NFC" tools:node="remove"'));
+    const k = 'kotlin/com/alfaacademy/oprep/PayBridge.kt';
+    final real = File('android/app/src/direct/$k').readAsStringSync();
+    expect(real, contains('import com.razorpay.Checkout'));
+    for (final f in ['oprep', 'constable']) {
+      final stub = File('android/app/src/$f/$k').readAsStringSync();
+      expect(stub, isNot(contains('com.razorpay')), reason: f);
+      expect(stub, contains('"oprep/razorpay"'), reason: f);
+      expect(stub, contains('"unavailable"'), reason: f);
+    }
+    expect(File('android/app/src/main/$k').existsSync(), isFalse, reason: 'main में हो तो flavor वाली से टकराएगी');
+    final main = File('android/app/src/main/kotlin/com/alfaacademy/oprep/MainActivity.kt').readAsStringSync();
+    expect(main, contains('pay.attach('));
+    expect(main, contains('pay.onActivityResult('));
+    expect(main, isNot(contains('com.razorpay')));
+  });
+}

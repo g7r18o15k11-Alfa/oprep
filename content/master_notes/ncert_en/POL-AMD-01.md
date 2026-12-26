@@ -2,7 +2,7 @@
 
 > This is a **Master Note**: A compilation of the essence of **NCERT Class 6 to 12** books and facts asked in **previous competitive exams** (from 10th-level to graduate-level — Constable, Sub-Inspector, SSC, Railways, BPSC, UPSC) on this topic. Where sources differ, **NCERT** is considered the standard. Facts that change over time, such as the total number of amendments or the duration of reservation, are marked separately as they will be verified by the reviewer.
 
-The Constitution is neither set in stone nor so loose that any government can change it at its whim. In this topic, you will see how changes are made under Article 368, what types of majorities are required, what the limits of the basic structure are, and the subjects of amendments from the 1st to the 106th. Questions linking amendment numbers to subjects appear in almost every exam, so memorize the tables carefully.
+The Constitution is neither set in stone nor so loose that any government can change it at its whim. In this topic, you will see how changes are made under Article 368, what types of majorities are required, what the limits of the basic structure are, and the subjects of amendments from the 1st to the 107th. Questions linking amendment numbers to subjects appear in almost every exam, so memorize the tables carefully.
 
 ## 1. Why amend, and where is it provided
 
@@ -106,7 +106,7 @@ The number increases over time, so choose the answer based on the year given in 
 | Up to 2013 | **98** |
 | Up to May 2015 | **100** |
 | Up to December 2020 | **104** (GD 2021) |
-| 2023 (with the 106th) | **106** Amendment Acts; 106th is the latest |
+| 2026 (with the 107th) | **107** Amendment Acts; 107th is the latest (December 2026) |
 
 - The highest number of amendments (29) occurred during the tenure of **Indira Gandhi** (status as of January 2026).
 - How rapidly amendments occurred: 10 in the three years 1974-76 (Congress had 352 members in Lok Sabha then) and 10 in the three years 2001-03 (era of coalition); the fewest in the first decade.
@@ -123,7 +123,7 @@ The number increases over time, so choose the answer based on the year given in 
 > - The amendment increasing judges' salaries is considered the **54th (1986)** in exams; the same amendment gives Parliament the power to change salaries through ordinary law. The **55th** is related to special provisions for the statehood of Arunachal Pradesh. In some study material, the 55th has been written as an example of salary increase; do not get confused there.
 > - The original text mentions the SC/ST reservation period as "until 2020"; the standard answer for the extension is **2030** (104th Amendment).
 
-## 7. Early amendments (1st to 19th)
+## 7. Early amendments (1st to 19th) (1951–1966)
 
 The first amendment was born out of a judicial challenge to land reforms; subsequent amendments brought minor reforms to states, languages, and the judiciary.
 
@@ -241,7 +241,7 @@ These amendments from the Indira Gandhi era explain the background of the confli
 > **Three amendments related to Emergency**
 > - In the backdrop of the June 1975 declaration, the **38th, 39th, 42nd** amendments were introduced; after the Allahabad High Court verdict, the election of the Prime Minister, President and Vice-President was removed from judicial challenge. These were later largely reversed by the 43rd and 44th amendments.
 
-## 11. 42nd Amendment: the "Mini Constitution"
+## 11. 42nd Amendment: the "Mini Constitution" (1976)
 
 The most frequently asked amendment. Every point in the list has become a separate question.
 
@@ -271,7 +271,7 @@ The most frequently asked amendment. Every point in the list has become a separa
 > **Trick: Major amendments and their subjects together**
 > - **42 → Duties and "Socialist-Secular"**, **44 → Right to property removed**, **52 → Anti-defection law**, **61 → Voting age 18**, **73 → Panchayat**, **74 → Municipality**, **86 → Right to education**, **91 → Council of Ministers 15%**, **97 → Cooperative societies**, **101 → GST**, **103 → EWS 10%**.
 
-## 12. The 43rd to 68th amendments
+## 12. The 43rd to 68th amendments (1977–1991)
 
 This period covers amendments related to reservation periods, President's rule in Punjab, northeastern states, and anti-defection.
 
@@ -305,7 +305,7 @@ This period covers amendments related to reservation periods, President's rule i
 > **President's Rule in Punjab and Amendments**
 > - 48th (beyond one year), 59th (up to three years), 63rd (repealed 59th), 64th (three and a half years), 67th (four years), 68th (five years): The series of repeated extensions of President's rule in Punjab.
 
-## 13. The 69th to 99th amendments
+## 13. The 69th to 99th amendments (1992–2015)
 
 This section brings together amendments related to local governance, reservation, languages, education, cooperative societies, and judicial appointments.
 
@@ -326,7 +326,7 @@ This section brings together amendments related to local governance, reservation
 | 81st | 2000 | **Carrying forward** of unfilled reserved vacancies as a separate class in subsequent years |
 | 82nd | 2000 | **Relaxation** in qualifying marks for SC/ST in promotion |
 | 83rd | 2000 | **SC** reservation not required in Panchayats of Arunachal Pradesh |
-| 84th | 2001 | Freeze on readjustment of seats until the **first census after 2026**; allowed delimitation based on 1991 census (Bihar Police Constable 2024, BSSC 2018) |
+| 84th | 2001 | Freeze on readjustment of seats until the **first census after 2026** (new delimitation possible after the 107th Amendment, 2026); allowed delimitation based on 1991 census (Bihar Police Constable 2024, BSSC 2018) |
 | 85th | 2001 | **Consequential seniority** to SC/ST in promotion |
 | **86th** | 2002 | **Article 21A**: **Free and compulsory education** for children aged 6-14 as a fundamental right; early childhood care for children below 6 years (Article **45**) (NTPC 2025, CGL 2023, CPO 2016 +1) |
 | 87th | 2003 | Delimitation based on **2001** census |
@@ -349,7 +349,7 @@ This section brings together amendments related to local governance, reservation
 > **Trick: 94, 95, 96, 103**
 > - **94 → Article 164** (Tribal Welfare Minister), **95 → Article 334** (reservation-duration), **96 → Eighth Schedule** (Odia), **103 → Article 15** (EWS).
 
-## 14. 100th to 106th amendments
+## 14. 100th to 107th amendments
 
 The most frequently asked amendments in recent exams. Remember these along with the subject, year, and article.
 
@@ -361,7 +361,8 @@ The most frequently asked amendments in recent exams. Remember these along with 
 | **103rd** | 2019 | **10%** reservation for Economically Weaker Sections (**EWS**) in education and jobs; Articles **15(6)** and **16(6)**; this was the **124th** Amendment Bill; upheld by Supreme Court 3-2 in November 2022 (NTPC 2026, NTPC 2025) |
 | **104th** | 2019 (effective 25 January 2020) | Article **334**: SC/ST reservation in Lok Sabha and Legislative Assemblies extended by **10 years** until **2030**; **Anglo-Indian** nomination ended; this was the **126th** Amendment Bill (NTPC 2026, NTPC 2025, GD 2021) |
 | **105th** | 2021 | **Restored** the power of states and union territories to prepare their own list of socially and educationally backward classes; brought after the Maratha Reservation case (2021) (NTPC 2025) |
-| **106th** | 2023 | **Nari Shakti Vandan Adhiniyam**: **One-third** seats for women in Lok Sabha, Legislative Assemblies, and Delhi Assembly; Articles **330A, 332A**; amendment to Article **239AA**; this was the **128th** Amendment Bill; initially for **15 years**; effective after census and delimitation (NTPC 2026, NTPC 2025, GD 2024 +2) |
+| **106th** | 2023 | **Nari Shakti Vandan Adhiniyam**: **One-third** seats for women in Lok Sabha, Legislative Assemblies, and Delhi Assembly; Articles **330A, 332A**; amendment to Article **239AA**; this was the **128th** Amendment Bill; initially for **15 years**; at that time to take effect after census and delimitation (now see the 107th) (NTPC 2026, NTPC 2025, GD 2024 +2) |
+| **107th** | 2026 (in force from 12 December 2026) | Maximum strength of the Lok Sabha from 550 to **850** (States **815**, Union Territories **35**), of State Assemblies from 500 to **650**; women's reservation now takes effect after the first delimitation; this was the **132nd** Amendment Bill |
 
 - These four in a row: **99th** = NJAC, **100th** = India-Bangladesh Land Boundary Agreement, **101st** = GST, **102nd** = Constitutional status to National Commission for Backward Classes, **103rd** = 10% EWS reservation.
 - Two amendments with Article 334: **95th (2009)** extended it until 2020 and **104th (2019)** until 2030; every time a **10-year** extension is made via amendment. (NTPC 2025)
@@ -369,7 +370,7 @@ The most frequently asked amendments in recent exams. Remember these along with 
 - The Women's Reservation Bill passed by Rajya Sabha in 2010 was for 33% in Lok Sabha and Legislative Assemblies; that reservation was realized through the 106th Amendment of 2023. Amendment proposals were brought to the Lok Sabha many times before, but could not be passed.
 
 > **Common confusion: "Bill Number" vs "Amendment Number"**
-> - The Bill number and Act number are different: 124th Bill = **103rd** Amendment; 126th Bill = **104th**; 128th Bill = **106th**. If the question mentions "Bill", catch this difference.
+> - The Bill number and Act number are different: 124th Bill = **103rd** Amendment; 126th Bill = **104th**; 128th Bill = **106th**; 132nd Bill = **107th**. If the question mentions "Bill", catch this difference.
 > - EWS reservation eligibility: Gross annual family income for central government jobs must be **less than 8 lakh rupees** until December 2026.
 
 ## 15. Reservation-related amendments in one place
@@ -402,7 +403,7 @@ Amendments regarding Lok Sabha-Vidhan Sabha seats are asked in a series.
 | 42nd (1976) | Seats based on 1971 census frozen until **2001** |
 | 84th (2001) | Freeze on delimitation until the **first census after 2026** (Bihar Police Constable 2024, BSSC 2018) |
 | 87th (2003) | Delimitation based on **2001** census |
-| 106th (2023) | Women's reservation effective after census and delimitation (NTPC 2026) |
+| 106th (2023) | Women's reservation; under the **107th Amendment** it will now take effect after the first delimitation (NTPC 2026) |
 
 - The figure of **545** used in the example is found in textbook examples as the total membership of the House; verify separately for the current number of elected members.
 
@@ -430,6 +431,6 @@ For final revision before the exam.
 | 106 | Women's reservation (NTPC 2026, NTPC 2025, GD 2024 +2) |
 
 > **Remember**
-> - The amendment process began in 1951 due to legal challenges against land reforms; the 106th amendment is considered the latest implemented amendment so far in 2023 (as of 2026).
+> - The amendment process began in 1951 due to legal challenges against land reforms; the 106th came in 2023, and on 12 December 2026 the **107th** Amendment Act was made, which is the latest.
 > - Parliament's amending power is not unlimited; the limit is the Basic Structure, and the final decision rests with the Court.
 > - Article 368 = The only article in Part XX; three methods; no joint sitting; President is bound.

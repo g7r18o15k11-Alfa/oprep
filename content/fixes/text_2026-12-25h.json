@@ -1,0 +1,864 @@
+[
+{
+"id": "daroga-q-000717",
+"field": "xe",
+"old": "'In name only' (केवल नाम का) का अर्थ Nominal है।",
+"new": "'In name only' means Nominal."
+},
+{
+"id": "daroga-q-000719",
+"field": "xe",
+"old": "'Ironing out' का अर्थ Resolving (समस्याएँ सुलझाना) है।",
+"new": "'Ironing out' means Resolving (settling problems)."
+},
+{
+"id": "daroga-q-000815",
+"field": "xe",
+"old": "'Add fuel to the fire' का अर्थ है झगड़े या मुसीबत को और बढ़ाना (aggravate trouble)।",
+"new": "'Add fuel to the fire' means to aggravate a quarrel or trouble."
+},
+{
+"id": "daroga-q-000818",
+"field": "xe",
+"old": "'Strain every nerve' का अर्थ है कड़ी मेहनत करना/पूरा प्रयास करना।",
+"new": "'Strain every nerve' means to work very hard or make every possible effort."
+},
+{
+"id": "daroga-q-000716",
+"field": "xe",
+"old": "जो खाने योग्य हो, उसे Edible कहते हैं।",
+"new": "Something that is fit to be eaten is called Edible."
+},
+{
+"id": "daroga-q-000816",
+"field": "xe",
+"old": "दूर की वस्तुओं को देखने वाले यंत्र को Telescope (दूरबीन) कहते हैं।",
+"new": "An instrument used for seeing distant objects is called a Telescope."
+},
+{
+"id": "daroga-q-002641",
+"field": "xe",
+"old": "\"Everyone calls him a peacemaker\" में object \"him\" passive में \"He\" बनता है: He is called a peacemaker. सामान्य कर्ता \"by everyone\" अक्सर छोड़ दिया जाता है।",
+"new": "In \"Everyone calls him a peacemaker\" the object \"him\" becomes \"He\" in the passive: He is called a peacemaker. The general subject \"by everyone\" is usually left out."
+},
+{
+"id": "daroga-q-002810",
+"field": "xe",
+"old": "\"I eat\" Simple Present है, इसलिए passive में is + V3: A banana is eaten by me everyday.",
+"new": "\"I eat\" is Simple Present, so the passive takes is + V3: A banana is eaten by me everyday."
+},
+{
+"id": "daroga-q-002858",
+"field": "xe",
+"old": "\"have seen\" Present Perfect है, इसलिए passive में have been + V3: Wolves have been seen in the streets by people.",
+"new": "\"have seen\" is Present Perfect, so the passive takes have been + V3: Wolves have been seen in the streets by people."
+},
+{
+"id": "daroga-q-000715",
+"field": "xe",
+"old": "Insane (पागल) का विलोम Sane (स्वस्थ-चित्त) है।",
+"new": "The antonym of Insane (mad) is Sane (of sound mind)."
+},
+{
+"id": "daroga-q-000820",
+"field": "xe",
+"old": "Implicate (फँसाना) का विलोम Exonerate (दोषमुक्त करना) है।",
+"new": "The antonym of Implicate (to involve in guilt) is Exonerate (to free from blame)."
+},
+{
+"id": "daroga-q-000718",
+"field": "xe",
+"old": "Guarantee का अर्थ है गारंटी या पक्का आश्वासन देना: \"mere laws guaranteeing equal rights\" यानी समान अधिकार का भरोसा देने वाले क़ानून मात्र।",
+"new": "Guarantee means to give a firm assurance: \"mere laws guaranteeing equal rights\" means mere laws that promise equal rights."
+},
+{
+"id": "daroga-q-000814",
+"field": "xe",
+"old": "कम वर्षा के लिए \"scanty\" आता है और पानी की कमी होने पर आपूर्ति उपलब्ध करानी पड़ती है: provide water supply.",
+"new": "\"Scanty\" is used for low rainfall, and when water is short a supply has to be arranged: provide water supply."
+},
+{
+"id": "daroga-q-002834",
+"field": "xe",
+"old": "Indirect में \"has drawn\" बदलकर \"had drawn\", \"my cousin\" से \"his cousin\" और \"this\" से \"that\" होता है।",
+"new": "In indirect speech \"has drawn\" becomes \"had drawn\", \"my cousin\" becomes \"his cousin\" and \"this\" becomes \"that\"."
+},
+{
+"id": "daroga-q-000714",
+"field": "xe",
+"old": "Antagonist का पर्यायवाची Opponent है (अर्थ: विरोधी)।",
+"new": "The synonym of Antagonist is Opponent (one who opposes)."
+},
+{
+"id": "daroga-q-000819",
+"field": "xe",
+"old": "Malice का पर्यायवाची Ill-will है (अर्थ: द्वेष)।",
+"new": "The synonym of Malice is Ill-will (the wish to harm others)."
+},
+{
+"id": "daroga-q-002649",
+"field": "xe",
+"old": "\"would have reached\" third conditional बताता है; \"If they had left early\" का उलटा रूप \"Had they left early\" होता है।",
+"new": "\"would have reached\" shows the third conditional; the inverted form of \"If they had left early\" is \"Had they left early\"."
+},
+{
+"id": "daroga-q-002635",
+"field": "xe",
+"old": "\"succeeded\" Simple Past है, इसलिए कारण वाला भाग भी past में होगा: because he worked hard.",
+"new": "\"succeeded\" is Simple Past, so the clause giving the reason is also in the past: because he worked hard."
+},
+{
+"id": "daroga-q-002628",
+"field": "xe",
+"old": "\"प्रारम्भ किया\" के लिए \"started\" सही है और आन्दोलन के लिए \"movement\"। \"begun\" helping verb के बिना नहीं आता।",
+"new": "\"Started\" is the correct verb for beginning something and \"movement\" is the word for a mass campaign. \"Begun\" cannot be used without a helping verb."
+},
+{
+"id": "sipahi-mx-mq-036685",
+"field": "xe",
+"old": "Break down का अर्थ है गाड़ी या मशीन का ख़राब हो जाना। Break up का अर्थ अलग होना है।",
+"new": "Break down means that a vehicle or machine stops working. Break up means to separate."
+},
+{
+"id": "sipahi-mx-mq-036686",
+"field": "xe",
+"old": "\"Care\" uncountable noun है; \"A little care\" (थोड़ी-सी सावधानी) से अर्थ बनता है कि थोड़ा ध्यान रखते तो दुर्घटना टल जाती। \"Less\" से अर्थ उलटा हो जाता।",
+"new": "\"Care\" is an uncountable noun; \"A little care\" gives the sense that some care would have prevented the accident. \"Less\" would reverse the meaning."
+},
+{
+"id": "sipahi-mx-mq-038488",
+"field": "xe",
+"old": "Praise का पर्यायवाची Admire है (अर्थ: प्रशंसा करना)।",
+"new": "The synonym of Praise is Admire."
+},
+{
+"id": "sipahi-mx-mq-030689",
+"field": "xe",
+"old": "Speck का अर्थ है बहुत छोटा धब्बा या कण (a very small spot)।",
+"new": "Speck means a very small spot or particle."
+},
+{
+"id": "sipahi-mx-mq-030690",
+"field": "xe",
+"old": "लेखक के अनुसार जीवन का अमृत हमारे पास ही है और वह सबसे आम तरल \"plain water\" है; नील नदी का पानी इसका उदाहरण है।",
+"new": "According to the author the nectar of life is within our reach and it is the commonest liquid, \"plain water\"; the water of the Nile is the example given."
+},
+{
+"id": "sipahi-mx-mq-030691",
+"field": "xe",
+"old": "Billowing का अर्थ है लहराता या उफनता हुआ (surging)।",
+"new": "Billowing means surging or swelling like waves."
+},
+{
+"id": "sipahi-mx-mq-040692",
+"field": "xe",
+"old": "बैठक में निपटाए जाने वाले विषयों की सूची को Agenda (कार्यसूची) कहते हैं।",
+"new": "The list of matters to be dealt with at a meeting is called the Agenda."
+},
+{
+"id": "sipahi-mx-mq-032088",
+"field": "xe",
+"old": "Use में '-ful' प्रत्यय जोड़ने से विशेषण Useful बनता है।",
+"new": "Adding the suffix '-ful' to Use makes the adjective Useful."
+},
+{
+"id": "sipahi-q-001996",
+"field": "xe",
+"old": "Neither…nor में verb पास वाले subject से मेल खाती है। \"the teacher\" singular है और \"present\" वर्तमान की बात है, इसलिए \"is\"।",
+"new": "With Neither…nor the verb agrees with the nearer subject. \"the teacher\" is singular and \"present\" refers to the present time, so \"is\" is used."
+},
+{
+"id": "sipahi-q-002001",
+"field": "xe",
+"old": "Second conditional में \"If + Simple Past, would + V1\" होता है, इसलिए \"came\": If he came, we would go.",
+"new": "The second conditional is \"If + Simple Past, would + V1\", so \"came\" is used: If he came, we would go."
+},
+{
+"id": "sipahi-q-002002",
+"field": "xe",
+"old": "Protest का अर्थ 'to object' (आपत्ति करना/विरोध करना) है।",
+"new": "Protest means 'to object'."
+},
+{
+"id": "sipahi-q-002015",
+"field": "xe",
+"old": "Applicable के साथ हमेशा \"to\" आता है: Is the rule applicable to all of us? इसका अर्थ है \"हम सब पर लागू\"।",
+"new": "Applicable is always followed by \"to\": Is the rule applicable to all of us?"
+},
+{
+"id": "sipahi-q-002019",
+"field": "xe",
+"old": "\"speaks\" Simple Present है, इसलिए \"Hindi is spoken\"; by के बाद objective case \"him\" आता है, \"he\" नहीं।",
+"new": "\"speaks\" is Simple Present, so the passive is \"Hindi is spoken\"; after by the objective case \"him\" is used, not \"he\"."
+},
+{
+"id": "sipahi-q-002027",
+"field": "xe",
+"old": "रस्किन बॉन्ड की कहानी 'The Eyes Are Not Here' में लड़की सहारनपुर स्टेशन पर उतरती है।",
+"new": "In Ruskin Bond's story 'The Eyes Are Not Here' the girl gets off at Saharanpur station."
+},
+{
+"id": "sipahi-q-002061",
+"field": "xe",
+"old": "टॉल्सटॉय की कहानी 'Little Girls Wiser than Men' में ईस्टर (Easter) पर्व का उल्लेख है।",
+"new": "Tolstoy's story 'Little Girls Wiser than Men' mentions the festival of Easter."
+},
+{
+"id": "sipahi-q-002080",
+"field": "xe",
+"old": "\"सोता हुआ पाया\" के लिए find + object + V-ing आता है: He found me sleeping. Sleeping का अर्थ है सोता हुआ।",
+"new": "To say that someone was found in the act of doing something, use find + object + V-ing: He found me sleeping."
+},
+{
+"id": "sipahi-q-002328",
+"field": "xe",
+"old": "Reporting verb \"says\" present में है, इसलिए tense नहीं बदलता; केवल \"I am\" बदलकर \"she is\" होता है: She says that she is going to school.",
+"new": "The reporting verb \"says\" is in the present, so the tense does not change; only \"I am\" becomes \"she is\": She says that she is going to school."
+},
+{
+"id": "sipahi-q-002332",
+"field": "xe",
+"old": "\"Fifty miles\" यहाँ एक पूरी दूरी (एक इकाई) है, इसलिए singular verb \"is\" आएगा।",
+"new": "\"Fifty miles\" is one whole distance (a single unit) here, so the singular verb \"is\" is used."
+},
+{
+"id": "sipahi-q-002334",
+"field": "xe",
+"old": "यह ट्रेन का चालू नियम है, इसलिए Simple Present passive \"are not allowed\" आएगा। \"Passengers\" plural होने से \"was\" नहीं लग सकता।",
+"new": "This is a standing rule of the train, so the Simple Present passive \"are not allowed\" is used. \"Passengers\" is plural, so \"was\" is not possible."
+},
+{
+"id": "sipahi-q-002368",
+"field": "xe",
+"old": "Strong का पर्यायवाची Sturdy है (अर्थ: मज़बूत)।",
+"new": "The synonym of Strong is Sturdy."
+},
+{
+"id": "sipahi-q-002373",
+"field": "xe",
+"old": "\"was taken\" Simple Past passive है, इसलिए active में V2 \"took\" लगेगा: I took the decision.",
+"new": "\"was taken\" is Simple Past passive, so the active takes V2 \"took\": I took the decision."
+},
+{
+"id": "sipahi-q-002384",
+"field": "xe",
+"old": "6 O'clock समय का निश्चित आरंभ-बिंदु है, इसलिए has been waiting के साथ \"since\" लगेगा। \"for\" अवधि के लिए होता है।",
+"new": "6 O'clock is a definite starting point of time, so \"since\" is used with has been waiting. \"for\" is used for a period of time."
+},
+{
+"id": "sipahi-q-002388",
+"field": "xe",
+"old": "वर्तमान की क्षमता (ability) बताने के लिए \"can\" आता है: She can speak several languages. \"May\" अनुमति या संभावना बताता है।",
+"new": "\"can\" is used to show present ability: She can speak several languages. \"May\" shows permission or possibility."
+},
+{
+"id": "sipahi-q-002732",
+"field": "xe",
+"old": "'I am leaving tonight' Present Continuous Tense का वाक्य है।",
+"new": "'I am leaving tonight' is a sentence in the Present Continuous Tense."
+},
+{
+"id": "sipahi-q-002740",
+"field": "xe",
+"old": "Drone नर मधुमक्खी (Bee) को कहा जाता है।",
+"new": "A Drone is a male bee."
+},
+{
+"id": "sipahi-q-002745",
+"field": "xe",
+"old": "सही मुहावरा 'to let the cat out of the bag' है (अर्थ: रहस्य खोल देना)।",
+"new": "The correct idiom is 'to let the cat out of the bag' (to reveal a secret)."
+},
+{
+"id": "sipahi-q-002750",
+"field": "xe",
+"old": "Sister (बहन) से संबंधित विशेषण Sororal है।",
+"new": "The adjective related to Sister is Sororal."
+},
+{
+"id": "sipahi-q-002886",
+"field": "xe",
+"old": "सही मुहावरा 'to take the bull by the horns' है (अर्थ: कठिनाई का साहस से सामना करना)।",
+"new": "The correct idiom is 'to take the bull by the horns' (to face a difficulty boldly)."
+},
+{
+"id": "sipahi-q-002887",
+"field": "xe",
+"old": "'Secrate' गलत वर्तनी है; सही वर्तनी 'secret' (रहस्य) है।",
+"new": "'Secrate' is a wrong spelling; the correct spelling is 'secret'."
+},
+{
+"id": "sipahi-q-002888",
+"field": "xe",
+"old": "Ability (योग्यता) एक संज्ञा (Noun) है।",
+"new": "Ability is a Noun."
+},
+{
+"id": "sipahi-q-002889",
+"field": "xe",
+"old": "Sheep का एकवचन और बहुवचन रूप एक समान (Sheep) होता है।",
+"new": "The singular and plural forms of Sheep are the same (Sheep)."
+},
+{
+"id": "sipahi-q-003280",
+"field": "xe",
+"old": "Look के \"दिखाई देना\" अर्थ में इसके बाद adjective आता है, इसलिए \"looked quickly\" नहीं, \"looked quick\" होगा।",
+"new": "When Look means \"to appear\", it is followed by an adjective, so \"looked quick\" is correct, not \"looked quickly\"."
+},
+{
+"id": "sipahi-q-003281",
+"field": "xe",
+"old": "\"Give me the book\" में एक ही verb है, अर्थ वही रहता है और वाक्य 'book' पर समाप्त होता है। \"Give the book\" में \"me\" का भाव छूट जाता है।",
+"new": "\"Give me the book\" has one verb, keeps the meaning and ends with 'book'. \"Give the book\" leaves out the sense of \"me\"."
+},
+{
+"id": "sipahi-q-003282",
+"field": "xe",
+"old": "Comply with एक निश्चित प्रयोग है, जिसका अर्थ है (माँग या नियम) मानना: He could not comply with my demand.",
+"new": "Comply with is a fixed expression meaning to obey or agree to (a demand or rule): He could not comply with my demand."
+},
+{
+"id": "sipahi-q-003283",
+"field": "xe",
+"old": "Reporting verb \"asked\" past में है, इसलिए \"did you see\" बदलकर \"he had seen\" होगा और प्रश्न का क्रम साधारण वाक्य जैसा रहेगा। Wh-प्रश्न में if नहीं लगता।",
+"new": "The reporting verb \"asked\" is in the past, so \"did you see\" becomes \"he had seen\" and the question takes the order of a statement. \"if\" is not used with a Wh-question."
+},
+{
+"id": "sipahi-q-003284",
+"field": "xe",
+"old": "Vituperate का पर्यायवाची Abuse है (अर्थ: गाली देना/कटु निंदा करना)।",
+"new": "The synonym of Vituperate is Abuse (to blame or insult harshly)."
+},
+{
+"id": "sipahi-q-003285",
+"field": "xe",
+"old": "Controversy (विवाद) का विलोम Agreement (सहमति) है।",
+"new": "The antonym of Controversy is Agreement."
+},
+{
+"id": "sipahi-q-003378",
+"field": "xe",
+"old": "As soon as का अर्थ है \"जैसे ही\": जैसे ही उसने अमीर महिला से विवाह किया, उसने नौकरी छोड़ दी। Though से विरोध का भाव आता, जो यहाँ नहीं बनता।",
+"new": "As soon as means \"at the very moment\": he left the job as soon as he married the rich lady. Though would show contrast, which does not fit here."
+},
+{
+"id": "sipahi-q-003379",
+"field": "xe",
+"old": "Indirect के \"told Rakesh to call her\" को direct में \"Call me\" कहा जाएगा, और \"when he reached there\" Simple Present \"when you reach there\" बनेगा।",
+"new": "The indirect \"told Rakesh to call her\" becomes \"Call me\" in direct speech, and \"when he reached there\" becomes the Simple Present \"when you reach there\"."
+},
+{
+"id": "sipahi-q-003383",
+"field": "xe",
+"old": "Humility (विनम्रता) का विलोम Pride (घमंड) है।",
+"new": "The antonym of Humility is Pride."
+},
+{
+"id": "sipahi-q-003478",
+"field": "xe",
+"old": "\"inspected\" Simple Past है और \"drains\" plural है, इसलिए passive में were inspected आएगा। Inspect का अर्थ है निरीक्षण करना।",
+"new": "\"inspected\" is Simple Past and \"drains\" is plural, so the passive takes were inspected. Inspect means to examine carefully."
+},
+{
+"id": "sipahi-q-003479",
+"field": "xe",
+"old": "Direct speech में \"He says\" के बाद comma लगाकर कथन inverted commas में लिखा जाता है और that नहीं लगता। tense \"will come\" ही रहेगा।",
+"new": "In direct speech a comma follows \"He says\" and the statement is put in inverted commas without that. The tense \"will come\" stays the same."
+},
+{
+"id": "sipahi-q-003480",
+"field": "xe",
+"old": "Neither…nor में verb पास वाले subject के अनुसार लगती है। \"our friends\" plural है, इसलिए \"knows\" की जगह \"know\" होगा।",
+"new": "With Neither…nor the verb agrees with the nearer subject. \"our friends\" is plural, so \"know\" is used instead of \"knows\"."
+},
+{
+"id": "sipahi-q-003484",
+"field": "xe",
+"old": "'To read between the lines' का अर्थ है छिपे हुए अर्थ को समझना।",
+"new": "'To read between the lines' means to understand the hidden meaning."
+},
+{
+"id": "sipahi-q-003576",
+"field": "xe",
+"old": "Instigate का पर्यायवाची Provoke है (अर्थ: उकसाना)।",
+"new": "The synonym of Instigate is Provoke (to urge someone to act)."
+},
+{
+"id": "sipahi-q-003577",
+"field": "xe",
+"old": "Terrible (भयानक) का विलोम Tranquilizing (शांत करने वाला) है।",
+"new": "The antonym of Terrible is Tranquilizing (calming)."
+},
+{
+"id": "sipahi-q-003578",
+"field": "xe",
+"old": "'Zip your lip' का अर्थ है बोलना बंद करना/चुप रहना।",
+"new": "'Zip your lip' means to stop talking or keep quiet."
+},
+{
+"id": "sipahi-q-003579",
+"field": "xe",
+"old": "आदतन चुप रहने या कम बोलने वाले व्यक्ति को Taciturn (अल्पभाषी) कहते हैं।",
+"new": "A person who is habitually silent or speaks very little is called Taciturn."
+},
+{
+"id": "sipahi-q-003581",
+"field": "xe",
+"old": "बीते समय में जो काम हो सकता था पर किया नहीं, उसके लिए could have + V3 आता है: You could have stayed with your friend (तुम ठहर सकते थे)।",
+"new": "could have + V3 is used for something that was possible in the past but was not done: You could have stayed with your friend."
+},
+{
+"id": "sipahi-q-003582",
+"field": "xe",
+"old": "Honesty is the best policy एक सार्वभौमिक कथन (universal truth) है, इसलिए is ही रहेगा; reporting verb \"said\" नहीं बदलता और that हट जाता है।",
+"new": "Honesty is the best policy is a universal truth, so \"is\" stays; the reporting verb \"said\" does not change and that is dropped."
+},
+{
+"id": "sipahi-q-003583",
+"field": "xe",
+"old": "\"Are we visiting\" Present Continuous प्रश्न है; passive में Is + object + being + V3 होता है: Is the museum being visited by us in the evening?",
+"new": "\"Are we visiting\" is a Present Continuous question; the passive is Is + object + being + V3: Is the museum being visited by us in the evening?"
+},
+{
+"id": "sipahi-q-003775",
+"field": "xe",
+"old": "\"I lost my watch\" Simple Past में है, इसलिए passive में was + V3 (lost) लगेगा: My watch was lost in the rural fair.",
+"new": "\"I lost my watch\" is in the Simple Past, so the passive takes was + V3 (lost): My watch was lost in the rural fair."
+},
+{
+"id": "sipahi-q-003776",
+"field": "xe",
+"old": "Unless का अर्थ है \"जब तक नहीं\"। वाक्य का भाव है कि याद दिलाए बिना उसे guitar class याद नहीं रहेगी।",
+"new": "Unless means \"if not\". The sentence means that without a reminder the guitar class will be forgotten."
+},
+{
+"id": "sipahi-q-003872",
+"field": "xe",
+"old": "पहली बात (मौसम अच्छा था) के साथ अगली बात (घूमने का निश्चय) को \"and\" (और) सहज रूप से जोड़ता है। but विरोध बताता है और because से कारण-परिणाम उलट जाता है।",
+"new": "\"and\" naturally joins the first idea (the weather was good) to the next (the decision to go out). \"but\" shows contrast and \"because\" would reverse cause and result."
+},
+{
+"id": "sipahi-q-003873",
+"field": "xe",
+"old": "Error \"Previously went unnoticed\" में है: had के बाद V3 आता है, इसलिए had previously gone unnoticed होगा। Unnoticed का अर्थ है जिस पर ध्यान न गया हो।",
+"new": "The error is in \"Previously went unnoticed\": had is followed by V3, so it should be had previously gone unnoticed. Unnoticed means not seen by anyone."
+},
+{
+"id": "sipahi-q-003876",
+"field": "xe",
+"old": "\"has written\" Present Perfect है; passive में has been + V3 होता है: The essay has been written by her. Written का अर्थ है लिखा गया।",
+"new": "\"has written\" is Present Perfect; the passive takes has been + V3: The essay has been written by her."
+},
+{
+"id": "sipahi-q-003972",
+"field": "xe",
+"old": "\"exclaimed that it was a great feast\" का direct रूप विस्मय-वाक्य है: \"What a great feast it is!\"",
+"new": "The direct form of \"exclaimed that it was a great feast\" is an exclamatory sentence: \"What a great feast it is!\""
+},
+{
+"id": "sipahi-q-003973",
+"field": "xe",
+"old": "'Bring to book' का अर्थ है किसी को दंडित करना/जवाबदेह ठहराना।",
+"new": "'Bring to book' means to punish someone or hold them accountable."
+},
+{
+"id": "sipahi-q-003974",
+"field": "xe",
+"old": "Part A में \"give up\" (छोड़ देना) ग़लत है। दरवाज़ा खोलने के अर्थ में \"open up\" आना चाहिए: The hard work of today will open up the door…",
+"new": "In Part A \"give up\" (to abandon) is wrong. In the sense of opening a door \"open up\" is needed: The hard work of today will open up the door…"
+},
+{
+"id": "sipahi-q-003975",
+"field": "xe",
+"old": "\"every day\" रोज़ की नियमित घटना बताता है, इसलिए Simple Present \"leaves\" (निकलती है) आएगा। \"lefted\" कोई शब्द-रूप नहीं है।",
+"new": "\"every day\" shows a regular daily event, so the Simple Present \"leaves\" is used. \"lefted\" is not a word form."
+},
+{
+"id": "sipahi-q-004050",
+"field": "xe",
+"old": "तुलना में \"as + positive degree + as\" आता है, इसलिए \"as better as\" ग़लत है; सही रूप \"as good as, if not better than\" है।",
+"new": "A comparison uses \"as + positive degree + as\", so \"as better as\" is wrong; the correct form is \"as good as, if not better than\"."
+},
+{
+"id": "sscgd-q-000063",
+"field": "xe",
+"old": "(c) Cowardly: VALIANT = brave, bold, courageous. Antonym = Cowardly (डरपोक, कायर).",
+"new": "VALIANT means brave, bold or courageous, so its antonym is Cowardly."
+},
+{
+"id": "sscgd-q-000064",
+"field": "xe",
+"old": "(c) Obscure: LUCID = clear, easy to understand. Antonym = Obscure (अस्पष्ट, धुंधला).",
+"new": "LUCID means clear and easy to understand, so its antonym is Obscure."
+},
+{
+"id": "sscgd-q-000065",
+"field": "xe",
+"old": "(b) Watchful: VIGILANT = alert and watchful. Synonym = Watchful (सतर्क, चौकस).",
+"new": "VIGILANT means alert and careful, so its synonym is Watchful."
+},
+{
+"id": "sscgd-q-000066",
+"field": "xe",
+"old": "(c) Dangerous: PERILOUS = full of danger or risk. Synonym = Dangerous (खतरनाक).",
+"new": "PERILOUS means full of danger or risk, so its synonym is Dangerous."
+},
+{
+"id": "sscgd-q-000071",
+"field": "xe",
+"old": "(b) Ambidextrous: One who can use both hands equally = Ambidextrous (उभयहस्त).",
+"new": "One who can use both hands equally well is called Ambidextrous."
+},
+{
+"id": "sscgd-q-000069",
+"field": "xe",
+"old": "(b) Something good that seemed bad at first: \"A blessing in disguise\" = जो पहले बुरा लगा पर बाद में अच्छा निकला. e.g., losing a job and then finding a better one.",
+"new": "\"A blessing in disguise\" is something good that seemed bad at first, for example losing a job and then finding a better one."
+},
+{
+"id": "sscgd-q-000073",
+"field": "xe",
+"old": "(b) transformed: Technology has transformed (बदल दिया) every aspect of life. Most appropriate word showing complete change.",
+"new": "\"transformed\" fits because it shows complete change: Technology has transformed every aspect of life."
+},
+{
+"id": "sscgd-q-000074",
+"field": "xe",
+"old": "(c) convenient: Modern innovations made life more convenient (सुविधाजनक). Fits the positive context of technology benefits.",
+"new": "\"convenient\" fits because the passage speaks of the benefits of technology: modern innovations made life more convenient."
+},
+{
+"id": "sscgd-q-000076",
+"field": "xe",
+"old": "(b) responsibly: \"Use technology responsibly\" (जिम्मेदारी से). Fits the advisory tone of the passage.",
+"new": "\"responsibly\" fits the advisory tone of the passage: use technology responsibly."
+},
+{
+"id": "sscgd-q-000077",
+"field": "xe",
+"old": "(c) interactions: \"Balance between digital world and real-life interactions\" (वास्तविक जीवन के संपर्क/संवाद). Most logical completion.",
+"new": "\"interactions\" completes the sense: a balance between the digital world and real-life interactions."
+},
+{
+"id": "daroga-mq-124939",
+"field": "x",
+"old": "C, E का भाई; E, G की पुत्री; G, I का पति; I, J की बहन।\nअतः C, G और I का पुत्र है।\nI, J की बहन है, इसलिए C, J की बहन का पुत्र है।\nअतः उत्तर: Sister's son",
+"new": "C, E का भाई; E, G की पुत्री; G, I का पति; I, J की बहन।\nअतः C, G और I का पुत्र है।\nI, J की बहन है, इसलिए C, J की बहन का पुत्र है।\nअतः उत्तर: बहन का पुत्र"
+},
+{
+"id": "daroga-mq-125353",
+"field": "x",
+"old": "A से क्रमशः: C दक्षिण, D पूर्व, E दक्षिण, F पूर्व में है।\nकुल मिलाकर F, A से दक्षिण और पूर्व दोनों ओर है।\nदक्षिण + पूर्व = दक्षिण-पूर्व दिशा\nअतः उत्तर: Southeast",
+"new": "A से क्रमशः: C दक्षिण, D पूर्व, E दक्षिण, F पूर्व में है।\nकुल मिलाकर F, A से दक्षिण और पूर्व दोनों ओर है।\nदक्षिण + पूर्व = दक्षिण-पूर्व दिशा\nअतः उत्तर: दक्षिण-पूर्व"
+},
+{
+"id": "ntpc-q-016559",
+"field": "x",
+"old": "नीचे से: W = 2, T = 3; U-W के बीच तीन → U = 6\nR, S और T के बीच तथा V किनारे पर नहीं है।\nक्रम (नीचे से): X, W, T, V, R, U, S\nX(1) और T(3) के बीच एक\nअतः उत्तर: ONE",
+"new": "नीचे से: W = 2, T = 3; U-W के बीच तीन → U = 6\nR, S और T के बीच तथा V किनारे पर नहीं है।\nक्रम (नीचे से): X, W, T, V, R, U, S\nX(1) और T(3) के बीच एक\nअतः उत्तर: एक"
+},
+{
+"id": "ntpc-q-012890",
+"field": "x",
+"old": "C, E का भाई; E, G की पुत्री; G, I का पति; I, J की बहन।\nअतः C, G और I का पुत्र है।\nI, J की बहन है, इसलिए C, J की बहन का पुत्र है।\nअतः उत्तर: Sister's son",
+"new": "C, E का भाई; E, G की पुत्री; G, I का पति; I, J की बहन।\nअतः C, G और I का पुत्र है।\nI, J की बहन है, इसलिए C, J की बहन का पुत्र है।\nअतः उत्तर: बहन का बेटा"
+},
+{
+"id": "ntpc-q-015457",
+"field": "x",
+"old": "घोड़े बिल्लियों के अंदर हैं और शेर से अलग।\nशेर और बाकी बिल्लियों का संबंध तय नहीं, इसलिए I पक्का नहीं।\nघोड़े वाली बिल्लियाँ शेर नहीं, अतः II गलत।\nअतः उत्तर: Neither conclusion (I) nor (II) follows.",
+"new": "घोड़े बिल्लियों के अंदर हैं और शेर से अलग।\nशेर और बाकी बिल्लियों का संबंध तय नहीं, इसलिए I पक्का नहीं।\nघोड़े वाली बिल्लियाँ शेर नहीं, अतः II गलत।\nअतः उत्तर: न तो निष्कर्ष (I) और न ही (II) अनुसरण करता है।"
+},
+{
+"id": "ntpc-q-015480",
+"field": "x",
+"old": "जो जार केतली हैं वे कप भी हैं → कुछ कप केतली हैं (I सही)।\n\"कुछ जार केतली\" पलटने पर \"कुछ केतली जार\" (II सही)।\nअतः उत्तर: Both conclusions (I) and (II) follow.",
+"new": "जो जार केतली हैं वे कप भी हैं → कुछ कप केतली हैं (I सही)।\n\"कुछ जार केतली\" पलटने पर \"कुछ केतली जार\" (II सही)।\nअतः उत्तर: निष्कर्ष (I) और (II) दोनों अनुसरण करते हैं।"
+},
+{
+"id": "ntpc-q-015467",
+"field": "x",
+"old": "नीचे से 1–7: E के ऊपर केवल V ⇒ V = 7, E = 6।\nE और U के बीच केवल W ⇒ W = 5, U = 4।\nX के नीचे केवल F ⇒ F = 1, X = 2; बचा G = 3।\nG(3) और F(1) के बीच 1 बक्सा है।\nअतः उत्तर: One",
+"new": "नीचे से 1–7: E के ऊपर केवल V ⇒ V = 7, E = 6।\nE और U के बीच केवल W ⇒ W = 5, U = 4।\nX के नीचे केवल F ⇒ F = 1, X = 2; बचा G = 3।\nG(3) और F(1) के बीच 1 बक्सा है।\nअतः उत्तर: एक"
+},
+{
+"id": "ntpc-q-015477",
+"field": "x",
+"old": "Q से दाईं ओर: H पाँचवें बाद। S, J के ठीक दाएँ; J, P से 3 बाएँ; S, R से 3 आगे; I, J से दूर।\nक्रम: Q J S I P H R\nI के दाईं ओर Q से पहले P, H, R हैं।\nअतः उत्तर: Three",
+"new": "Q से दाईं ओर: H पाँचवें बाद। S, J के ठीक दाएँ; J, P से 3 बाएँ; S, R से 3 आगे; I, J से दूर।\nक्रम: Q J S I P H R\nI के दाईं ओर Q से पहले P, H, R हैं।\nअतः उत्तर: तीन"
+},
+{
+"id": "ntpc-q-015481",
+"field": "x",
+"old": "A से क्रमशः: C दक्षिण, D पूर्व, E दक्षिण, F पूर्व में है।\nकुल मिलाकर F, A से दक्षिण और पूर्व दोनों ओर है।\nदक्षिण + पूर्व = दक्षिण-पूर्व दिशा\nअतः उत्तर: Southeast",
+"new": "A से क्रमशः: C दक्षिण, D पूर्व, E दक्षिण, F पूर्व में है।\nकुल मिलाकर F, A से दक्षिण और पूर्व दोनों ओर है।\nदक्षिण + पूर्व = दक्षिण-पूर्व दिशा\nअतः उत्तर: दक्षिण-पूर्व"
+},
+{
+"id": "sscgd-mx-mq-124939",
+"field": "x",
+"old": "C, E का भाई; E, G की पुत्री; G, I का पति; I, J की बहन।\nअतः C, G और I का पुत्र है।\nI, J की बहन है, इसलिए C, J की बहन का पुत्र है।\nअतः उत्तर: Sister's son",
+"new": "C, E का भाई; E, G की पुत्री; G, I का पति; I, J की बहन।\nअतः C, G और I का पुत्र है।\nI, J की बहन है, इसलिए C, J की बहन का पुत्र है।\nअतः उत्तर: बहन का बेटा"
+},
+{
+"id": "sscgd-mx-mq-126991",
+"field": "x",
+"old": "घोड़े बिल्लियों के अंदर हैं और शेर से अलग।\nशेर और बाकी बिल्लियों का संबंध तय नहीं, इसलिए I पक्का नहीं।\nघोड़े वाली बिल्लियाँ शेर नहीं, अतः II गलत।\nअतः उत्तर: Neither conclusion (I) nor (II) follows.",
+"new": "घोड़े बिल्लियों के अंदर हैं और शेर से अलग।\nशेर और बाकी बिल्लियों का संबंध तय नहीं, इसलिए I पक्का नहीं।\nघोड़े वाली बिल्लियाँ शेर नहीं, अतः II गलत।\nअतः उत्तर: न तो निष्कर्ष (I) और न ही (II) अनुसरण करता है।"
+},
+{
+"id": "sscgd-mx-mq-126992",
+"field": "x",
+"old": "जो जार केतली हैं वे कप भी हैं → कुछ कप केतली हैं (I सही)।\n\"कुछ जार केतली\" पलटने पर \"कुछ केतली जार\" (II सही)।\nअतः उत्तर: Both conclusions (I) and (II) follow.",
+"new": "जो जार केतली हैं वे कप भी हैं → कुछ कप केतली हैं (I सही)।\n\"कुछ जार केतली\" पलटने पर \"कुछ केतली जार\" (II सही)।\nअतः उत्तर: निष्कर्ष (I) और (II) दोनों अनुसरण करते हैं।"
+},
+{
+"id": "sscgd-mx-mq-127901",
+"field": "x",
+"old": "Q से दाईं ओर: H पाँचवें बाद। S, J के ठीक दाएँ; J, P से 3 बाएँ; S, R से 3 आगे; I, J से दूर।\nक्रम: Q J S I P H R\nI के दाईं ओर Q से पहले P, H, R हैं।\nअतः उत्तर: Three",
+"new": "Q से दाईं ओर: H पाँचवें बाद। S, J के ठीक दाएँ; J, P से 3 बाएँ; S, R से 3 आगे; I, J से दूर।\nक्रम: Q J S I P H R\nI के दाईं ओर Q से पहले P, H, R हैं।\nअतः उत्तर: तीन"
+},
+{
+"id": "agniveer-mx-agv-gd-mp09-q33",
+"field": "q",
+"old": "दिए गए व्यंजक को सरल कीजिए:\n$$\\frac{35 - 1 + 15}{3 \\times 2 + 1}$$",
+"new": "दिए गए व्यंजक को सरल कीजिए:\n(35 − 1 + 15) ÷ (3 × 2 + 1)"
+},
+{
+"id": "agniveer-mx-agv-gd-mp09-q33",
+"field": "qe",
+"old": "Simplify the given expression.\n$$\\frac{35 - 1 + 15}{3 \\times 2 + 1}$$",
+"new": "Simplify the given expression.\n(35 − 1 + 15) ÷ (3 × 2 + 1)"
+},
+{
+"id": "agniveer-mx-agv-gd-mp09-q40",
+"field": "q",
+"old": "$$\\frac{1}{8} + \\frac{2}{8}$$ का सरलीकृत मान कितना होगा?",
+"new": "1/8 + 2/8 का सरलीकृत मान कितना होगा?"
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q31",
+"field": "q",
+"old": "$\\frac{3}{5} - \\frac{2}{7} + \\frac{1}{3}$ का मान ज्ञात करें।",
+"new": "3/5 − 2/7 + 1/3 का मान ज्ञात करें।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q36",
+"field": "q",
+"old": "$\\frac{35}{40}$ को प्रतिशत में बदलें।",
+"new": "35/40 को प्रतिशत में बदलें।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q39",
+"field": "q",
+"old": "₹2,25,000 पर 4% वार्षिक साधारण ब्याज की दर से $2\\frac{1}{2}$ वर्ष का साधारण ब्याज ज्ञात करें।",
+"new": "₹2,25,000 पर 4% वार्षिक साधारण ब्याज की दर से 2½ वर्ष का साधारण ब्याज ज्ञात करें।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q41",
+"field": "q",
+"old": "यदि $(a - b) = 8$ और $a² - b² = 96$ है, तो $(a + b)$ का मान ज्ञात करें।",
+"new": "यदि (a - b) = 8 और a² - b² = 96 है, तो (a + b) का मान ज्ञात करें।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp09-q40",
+"field": "qe",
+"old": "The simplified value of $$\\frac{1}{8} + \\frac{2}{8}$$ is:",
+"new": "The simplified value of 1/8 + 2/8 is:"
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q31",
+"field": "qe",
+"old": "Simplify $\\frac{3}{5} - \\frac{2}{7} + \\frac{1}{3}$.",
+"new": "Simplify 3/5 − 2/7 + 1/3."
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q36",
+"field": "qe",
+"old": "Convert $\\frac{35}{40}$ to percentage.",
+"new": "Convert 35/40 to percentage."
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q39",
+"field": "qe",
+"old": "Find the simple interest on ₹2,25,000 at 4% simple interest per annum for $2\\frac{1}{2}$ years.",
+"new": "Find the simple interest on ₹2,25,000 at 4% simple interest per annum for 2½ years."
+},
+{
+"id": "agniveer-mx-agv-gd-mp26-q41",
+"field": "qe",
+"old": "If $(a - b) = 8$ and $a² - b² = 96$, find the value of $(a + b)$.",
+"new": "If (a - b) = 8 and a² - b² = 96, find the value of (a + b)."
+},
+{
+"id": "agniveer-mx-agv-gd-mp24-q02",
+"field": "x",
+"old": "भारत के उपराष्ट्रपति जगदीप धनखड़ हैं।",
+"new": "28 फरवरी 2024 को जगदीप धनखड़ उपराष्ट्रपति थे; 12 सितंबर 2025 से सी.पी. राधाकृष्णन भारत के उपराष्ट्रपति हैं।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp24-q02",
+"field": "xe",
+"old": "",
+"new": "On 28 February 2024 Jagdeep Dhankhar was the Vice President; since 12 September 2025 C.P. Radhakrishnan has been the Vice President of India."
+},
+{
+"id": "agniveer-mx-agv-gd-mp09-q09",
+"field": "x",
+"old": "भारत के उपराष्ट्रपति (जगदीप धनखड़) राज्यसभा के पदेन सभापति होते हैं।",
+"new": "उपराष्ट्रपति ही राज्यसभा के पदेन सभापति होते हैं। 28 फरवरी 2024 को यह पद जगदीप धनखड़ के पास था; 12 सितंबर 2025 से सी.पी. राधाकृष्णन हैं।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp09-q09",
+"field": "xe",
+"old": "",
+"new": "The Vice President is the ex-officio Chairman of the Rajya Sabha. On 28 February 2024 it was Jagdeep Dhankhar; since 12 September 2025 it has been C.P. Radhakrishnan."
+},
+{
+"id": "sipahi-q-009517",
+"field": "q",
+"old": "भारत के विदेश सचिव कौन हैं?",
+"new": "25 दिसंबर 2026 की स्थिति के अनुसार भारत के विदेश सचिव कौन हैं?"
+},
+{
+"id": "sipahi-q-009517",
+"field": "qe",
+"old": "Who is India's Foreign Secretary?",
+"new": "Who is India's Foreign Secretary as on 25 December 2026?"
+},
+{
+"id": "sipahi-q-009517",
+"field": "x",
+"old": "(c) विक्रम मिस्री विदेश सचिव हैं; जुलाई 2026 में उनका कार्यकाल 14 जुलाई 2027 तक बढ़ाया गया। उनसे पहले विनय मोहन क्वात्रा विदेश सचिव थे। एस. जयशंकर विदेश मंत्री हैं, सचिव नहीं।",
+"new": "(c) 25 दिसंबर 2026 को विक्रम मिस्री विदेश सचिव हैं; 30 दिसंबर 2026 से पवन कपूर यह पद सँभालेंगे। मिस्री से पहले विनय मोहन क्वात्रा विदेश सचिव थे। एस. जयशंकर विदेश मंत्री हैं, सचिव नहीं।"
+},
+{
+"id": "sipahi-q-009517",
+"field": "xe",
+"old": "Vikram Misri is Foreign Secretary; in July 2026 his tenure was extended till 14 July 2027. Before him Vinay Mohan Kwatra was Foreign Secretary. S. Jaishankar is External Affairs Minister, not Secretary.",
+"new": "As on 25 December 2026 Vikram Misri is Foreign Secretary; Pavan Kapoor is to take over on 30 December 2026. Before Misri, Vinay Mohan Kwatra was Foreign Secretary. S. Jaishankar is External Affairs Minister, not Secretary."
+},
+{
+"id": "agniveer-mx-agv-gd-mp12-q13",
+"field": "q",
+"old": "भारत के उच्चतम न्यायालय की अधिकतम स्वीकृत न्यायाधीश की संख्या (भारत के मुख्य न्यायाधीश सहित) _____ है।",
+"new": "2019 के संशोधन के अनुसार भारत के उच्चतम न्यायालय में न्यायाधीशों की अधिकतम स्वीकृत संख्या (भारत के मुख्य न्यायाधीश सहित) _____ थी।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp12-q13",
+"field": "qe",
+"old": "The maximum sanctioned judge strength (including Chief Justice of India) of the Supreme Court of India is _____.",
+"new": "As per the 2019 amendment, the maximum sanctioned judge strength (including the Chief Justice of India) of the Supreme Court of India was _____."
+},
+{
+"id": "agniveer-mx-agv-gd-mp12-q13",
+"field": "x",
+"old": "भारत के सर्वोच्च न्यायालय में मुख्य न्यायाधीश सहित न्यायाधीशों की अधिकतम स्वीकृत संख्या 34 है।",
+"new": "2019 के संशोधन से सर्वोच्च न्यायालय में मुख्य न्यायाधीश सहित 34 न्यायाधीश स्वीकृत हुए; 2026 के संशोधन से अब यह संख्या 38 है।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp12-q13",
+"field": "xe",
+"old": "",
+"new": "The 2019 amendment fixed the strength of the Supreme Court at 34 judges including the Chief Justice; after the 2026 amendment it is now 38."
+},
+{
+"id": "agniveer-mx-agv-gd-mp20-q13",
+"field": "x",
+"old": "भारत के सर्वोच्च न्यायालय में मुख्य न्यायाधीश सहित कुल 34 न्यायाधीशों की स्वीकृत संख्या है।",
+"new": "2019 के संशोधन से सर्वोच्च न्यायालय में मुख्य न्यायाधीश सहित 34 न्यायाधीश स्वीकृत हुए; 2026 के संशोधन से अब यह संख्या 38 है।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp20-q13",
+"field": "xe",
+"old": "",
+"new": "The 2019 amendment fixed the strength of the Supreme Court at 34 judges including the Chief Justice; after the 2026 amendment it is now 38."
+},
+{
+"id": "daroga-q-004187",
+"field": "q",
+"old": "भारत के मुख्य न्यायाधीश (CJI) तथा सर्वोच्च न्यायालय के संदर्भ में कथनों पर विचार कीजिए:\n1. भारत के 50वें मुख्य न्यायाधीश न्यायमूर्ति डी.वाई. चंद्रचूड़ थे तथा उनके पश्चात नए सीजेआई की नियुक्ति हुई।\n2. सर्वोच्च न्यायालय में न्यायाधीशों की स्वीकृत कुल संख्या (CJI सहित) 34 है।\n3. सर्वोच्च न्यायालय के न्यायाधीशों की सेवानिवृत्ति की आयु 65 वर्ष है।\nउपरोक्त में से कौन-से कथन सत्य हैं?",
+"new": "भारत के मुख्य न्यायाधीश (CJI) तथा सर्वोच्च न्यायालय के संदर्भ में कथनों पर विचार कीजिए:\n1. भारत के 50वें मुख्य न्यायाधीश न्यायमूर्ति डी.वाई. चंद्रचूड़ थे तथा उनके पश्चात नए सीजेआई की नियुक्ति हुई।\n2. 2019 के संशोधन से सर्वोच्च न्यायालय में न्यायाधीशों की स्वीकृत कुल संख्या (CJI सहित) 34 हुई।\n3. सर्वोच्च न्यायालय के न्यायाधीशों की सेवानिवृत्ति की आयु 65 वर्ष है।\nउपरोक्त में से कौन-से कथन सत्य हैं?"
+},
+{
+"id": "daroga-q-004187",
+"field": "qe",
+"old": "Consider the statements with reference to the Chief Justice of India (CJI) and the Supreme Court:\n1. The 50th Chief Justice of India was Justice D.Y. Chandrachud, and after him a new CJI was appointed.\n2. The total sanctioned number of judges in the Supreme Court (including the CJI) is 34.\n3. The retirement age of Supreme Court judges is 65 years.\nWhich of the above statements are true?",
+"new": "Consider the statements with reference to the Chief Justice of India (CJI) and the Supreme Court:\n1. The 50th Chief Justice of India was Justice D.Y. Chandrachud, and after him a new CJI was appointed.\n2. By the 2019 amendment, the total sanctioned number of judges in the Supreme Court (including the CJI) became 34.\n3. The retirement age of Supreme Court judges is 65 years.\nWhich of the above statements are true?"
+},
+{
+"id": "daroga-q-004187",
+"field": "x",
+"old": "न्यायमूर्ति डी.वाई. चंद्रचूड़ भारत के 50वें मुख्य न्यायाधीश थे; सर्वोच्च न्यायालय में CJI सहित 34 न्यायाधीश स्वीकृत हैं और सेवानिवृत्ति आयु 65 वर्ष है।",
+"new": "न्यायमूर्ति डी.वाई. चंद्रचूड़ 50वें मुख्य न्यायाधीश थे और सेवानिवृत्ति आयु 65 वर्ष है। 2019 के संशोधन से सर्वोच्च न्यायालय में मुख्य न्यायाधीश सहित 34 न्यायाधीश स्वीकृत हुए; 2026 के संशोधन से अब यह संख्या 38 है।"
+},
+{
+"id": "daroga-q-004187",
+"field": "xe",
+"old": "",
+"new": "Justice D.Y. Chandrachud was the 50th Chief Justice of India and the retirement age is 65 years. The 2019 amendment fixed the strength of the Supreme Court at 34 judges including the Chief Justice; after the 2026 amendment it is now 38."
+},
+{
+"id": "daroga-mq-020911",
+"field": "x",
+"old": "मानव रक्त का pH लगभग 7.4 होता है। अम्लीय वर्षा का pH 5.6 से कम होता है।",
+"new": "शुद्ध जल उदासीन होता है, इसलिए 25°C पर इसका pH 7 है।"
+},
+{
+"id": "daroga-mq-020911",
+"field": "xe",
+"old": "The pH of human blood is about 7.4. The pH of acid rain is less than 5.6.",
+"new": "Pure water is neutral, so its pH is 7 at 25°C."
+},
+{
+"id": "sipahi-q-009519",
+"field": "x",
+"old": "(d) DRDO अध्यक्ष समीर वी. कामत के सेवानिवृत्त होने पर मई 2026 में रक्षा सचिव राजेश कुमार सिंह को अतिरिक्त प्रभार मिला। जी. सतीश रेड्डी कामत से पहले DRDO अध्यक्ष थे। DRDO 1958 में बना।",
+"new": "(d) DRDO अध्यक्ष समीर वी. कामत के सेवानिवृत्त होने पर मई 2026 में रक्षा सचिव राजेश कुमार सिंह को अतिरिक्त प्रभार मिला। जी. सतीश रेड्डी कामत से पहले DRDO अध्यक्ष थे। DRDO 1958 में बना। दिसंबर 2026 में जगन्नाथ नायक DRDO के अध्यक्ष नियुक्त हुए।"
+},
+{
+"id": "sipahi-q-009519",
+"field": "xe",
+"old": "When DRDO Chairman Samir V. Kamat retired in May 2026, Defence Secretary Rajesh Kumar Singh got the additional charge. G. Satheesh Reddy was DRDO Chairman before Kamat. DRDO was set up in 1958.",
+"new": "When DRDO Chairman Samir V. Kamat retired in May 2026, Defence Secretary Rajesh Kumar Singh got the additional charge. G. Satheesh Reddy was DRDO Chairman before Kamat. DRDO was set up in 1958. In December 2026 Jagannath Nayak was appointed DRDO Chairman."
+},
+{
+"id": "agniveer-mx-agv-gd-mp24-q09",
+"field": "x",
+"old": "भारत सरकार के केंद्रीय सहकारिता मंत्री अमित शाह हैं।",
+"new": "28 फरवरी 2024 को भारत सरकार के केंद्रीय सहकारिता मंत्री अमित शाह थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp24-q09",
+"field": "xe",
+"old": "",
+"new": "On 28 February 2024 Amit Shah was the Union Minister of Cooperation."
+},
+{
+"id": "agniveer-mx-agv-gd-mp10-q18",
+"field": "o",
+"i": 0,
+"old": "1. विद्युत शक्ति, उपभोग की गई विद्युत ऊर्जा प्रति इकाई समय के बराबर होती है।",
+"new": "विद्युत शक्ति, उपभोग की गई विद्युत ऊर्जा प्रति इकाई समय के बराबर होती है।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp10-q18",
+"field": "o",
+"i": 1,
+"old": "2. विद्युत शक्ति, प्रतिरोध प्रति इकाई समय के बराबर होती है।",
+"new": "विद्युत शक्ति, प्रतिरोध प्रति इकाई समय के बराबर होती है।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp10-q18",
+"field": "o",
+"i": 2,
+"old": "3. विद्युत शक्ति, विद्युत ऊर्जा और समय का गुणनफल होती है।",
+"new": "विद्युत शक्ति, विद्युत ऊर्जा और समय का गुणनफल होती है।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp10-q18",
+"field": "o",
+"i": 3,
+"old": "4. विद्युत शक्ति, प्रवाहित धारा प्रति इकाई समय के बराबर होती है।",
+"new": "विद्युत शक्ति, प्रवाहित धारा प्रति इकाई समय के बराबर होती है।"
+}
+]

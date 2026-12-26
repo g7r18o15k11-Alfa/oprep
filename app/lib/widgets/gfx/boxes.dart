@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import 'ds.dart' show ts;
 import 'fx.dart';
+import 'game.dart' show ChamferShape;
 
 /// डिब्बों के एक जैसे नाप (हर स्क्रीन पर वही)
 class Bx {
@@ -52,7 +53,7 @@ class GoldStrip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: const LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight, C.gold], stops: [0, .35, .7, 1]),
+            gradient: const LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3), Color(0xFFF5C451)], stops: [0, .35, .7, 1]),
             shadows: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .22), blurRadius: 10, spreadRadius: -3)],
           ),
           // बहुत कम जगह हो (320 dp + बड़े अक्षर + trailing) तो आइकन छोड़ें — कभी overflow नहीं
@@ -138,7 +139,8 @@ class SectionBox extends StatelessWidget {
       padding: margin,
       child: Material(
         color: Bx.fill(tone),
-        shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: Bx.edge(tone), width: Bx.edgeWidth)),
+        // गेम-रूप (19 दिसं): कटे कोने (बाएँ-ऊपर, दाएँ-नीचे)
+        shape: ChamferShape(cut: 12, side: BorderSide(color: Bx.edge(tone), width: Bx.edgeWidth)),
         clipBehavior: Clip.antiAlias,
         shadowColor: Colors.transparent,
         child: DecoratedBox(
@@ -165,12 +167,11 @@ class InfoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tone;
-    final r = BorderRadius.circular(Bx.radius - 2);
     return Padding(
       padding: margin,
       child: Material(
         color: t == null ? C.boxFill : Bx.fill(t),
-        shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: t == null ? C.fieldLine : Bx.edge(t), width: 1.2)),
+        shape: ChamferShape(cut: 9, side: BorderSide(color: t == null ? C.fieldLine : Bx.edge(t), width: 1.2)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
@@ -204,7 +205,7 @@ class GoldPanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Bx.radius + 2),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2B0B), Color(0xFF241B09), Color(0xFF33270C)]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF241B09, 0xFFF8F1E2), Duo(0xFF33270C, 0xFFF8F1E2)]),
         border: Border.all(color: Bx.edge(C.gold), width: 1.5),
         boxShadow: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .18), blurRadius: 16, spreadRadius: -6)],
       ),

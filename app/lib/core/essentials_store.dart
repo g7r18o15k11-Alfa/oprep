@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/essentials.dart';
@@ -7,7 +8,7 @@ import 'storage.dart';
 
 /// OP Essentials की प्रगति (इसी फ़ोन में): कार्ड-वार Leitner स्थिति, पूरे पक्के डेक, सिक्कों से खुले स्तर,
 /// और रोज़ कितने कार्ड दोहराए (शुरुआत-स्तर के मिशन-सुझाव "आज के 20 Essential कार्ड" के लिए)।
-class EssentialsStore extends ChangeNotifier {
+class EssentialsStore extends ChangeNotifier with SafeNotifier {
   EssentialsStore(this._store, this._clock, this._coins);
   final Store _store;
   final Clock _clock;
@@ -18,6 +19,38 @@ class EssentialsStore extends ChangeNotifier {
   final Set<String> decksDone = {};
   final Set<String> unlocked = {}; // 'kit|level'
   final Map<String, int> reviewedByDay = {};
+
+  /// डेक के 3 काम (निदेशक 20 दिसं): कितने हुए। bit: सीखें=1, फ़्लैश कार्ड=2, तेज़ परीक्षा=4। तीनों हों → डेक "पूरा" (हरा)।
+  /// यह "पक्का" (लगातार 2 सही) से अलग है — पहली बार करते ही प्रगति दिखे।
+  static const stepLearn = 1, stepFlash = 2, stepTest = 4, stepAll = 7;
+  final Map<String, int> stepMask = {};
+
+  int stepsDone(String deckId) {
+    final m = stepMask[deckId] ?? 0;
+    return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1);
+  }
+
+  bool hasStep(String deckId, int step) => ((stepMask[deckId] ?? 0) & step) != 0;
+
+  /// तीनों काम हो चुके (या पुराना पूरा-पक्का डेक)
+  bool deckComplete(String deckId) => (stepMask[deckId] ?? 0) == stepAll || decksDone.contains(deckId);
+
+  /// डेक की प्रगति 0–1 = कितने काम हुए / 3 (पूरा-पक्का हो तो 1)
+  double deckProgress(String deckId) => decksDone.contains(deckId) ? 1 : stepsDone(deckId) / 3;
+
+  /// किट की प्रगति = सब डेकों के कामों का औसत
+  double kitProgress(Iterable<EssDeck> decks) {
+    final l = decks.toList();
+    if (l.isEmpty) return 0;
+    return l.fold<double>(0, (a, d) => a + deckProgress(d.id)) / l.length;
+  }
+
+  void markStep(String deckId, int step) {
+    final before = stepMask[deckId] ?? 0;
+    if (before & step != 0) return;
+    stepMask[deckId] = before | step;
+    _save();
+  }
 
   int get today => dayNum(_clock.now());
   CardState? state(String id) => cards[id];
@@ -31,6 +64,7 @@ class EssentialsStore extends ChangeNotifier {
     decksDone.addAll(List<String>.from(j['d'] as List? ?? const []));
     unlocked.addAll(List<String>.from(j['u'] as List? ?? const []));
     (j['r'] as Map? ?? const {}).forEach((k, v) => reviewedByDay['$k'] = (v as num).toInt());
+    (j['p'] as Map? ?? const {}).forEach((k, v) => stepMask['$k'] = (v as num).toInt());
   }
 
   void _save() {
@@ -41,6 +75,7 @@ class EssentialsStore extends ChangeNotifier {
           'd': decksDone.toList(),
           'u': unlocked.toList(),
           'r': reviewedByDay,
+          'p': stepMask,
         });
     notifyListeners();
   }
@@ -89,6 +124,7 @@ class EssentialsStore extends ChangeNotifier {
     decksDone.clear();
     unlocked.clear();
     reviewedByDay.clear();
+    stepMask.clear();
     notifyListeners();
   }
 }

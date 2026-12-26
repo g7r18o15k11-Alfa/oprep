@@ -1,79 +1,328 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
-import '../widgets/common.dart';
+import '../core/flavor.dart';
+
+import '../cloud/cloud_service.dart';
 import '../cloud/live_service.dart';
+import '../cloud/together_service.dart';
+import '../widgets/common.dart';
+import '../widgets/attract.dart' show LoopBtn;
+import '../widgets/community_ui.dart';
+import '../widgets/gfx/game.dart' show FitTwoLines, G, SlantBorder;
+import '../widgets/photo_avatar.dart';
 import 'challenges.dart';
 import 'cloud_ui.dart';
 import 'coinloot.dart';
+import 'friends.dart';
 import 'qa.dart';
-import 'shell.dart' show TabHeader;
 
-/// समुदाय (ऊपर से नीचे): खाता/"अभी पढ़ रहे" → छोटा लीडरबोर्ड → दोस्त → दोस्तों के साथ खेलें → स्टडी ग्रुप → Coin Loot → सवाल-जवाब।
-/// हर कार्ड पर करने वाला काम (क्रिया) + एक पंक्ति "यह क्या है, क्यों छुएँ"। कोई नक़ली पोस्ट/छात्र/गिनती नहीं।
+/// कम्युनिटी (निदेशक, 20 दिसं: "आते ही ख़ुशी आए"): [PlayerBar] → बड़ा "कम्युनिटी" → 🔊🔔भाषा (बाएँ "अभी N पढ़ रहे") →
+/// "आपके साथी" (षट्कोण अवतार, ऑनलाइन धड़कन) → छोटा लीडरबोर्ड → पाँच पट्टियाँ, हर एक पर केवल शीर्षक।
+/// विवरण/निर्देश उस पट्टी के अंदर वाले पन्ने पर। कोई नक़ली पोस्ट/छात्र/गिनती नहीं।
 class CommunityTab extends StatelessWidget {
-  const CommunityTab({super.key});
+  const CommunityTab({super.key, this.phase, this.squad, this.backdrop = true});
+
+  /// शेल अपना पूरी-स्क्रीन दृश्य लगाता है (वहाँ false); अकेले पन्ने/टेस्ट में यहीं
+  final bool backdrop;
+
+  /// screenshot: पीछे के दृश्य का स्थिर फ़्रेम
+  final double? phase;
+
+  /// टेस्ट/golden: नेटवर्क की जगह तय साथी
+  final List<(FriendRow, FriendStatus?)>? squad;
 
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
     final signed = st.cloud.signedIn;
-    Widget tile(Key key, IconData icon, Color color, String t, String b, void Function() open, {int badge = 0}) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Glass(
-            key: key,
-            accent: signed ? color.withValues(alpha: .55) : null,
-            fill: signed ? C.tint(color, .08) : null,
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-            onTap: signed ? open : () => googleLogin(context),
-            child: Row(children: [
-              Badge(
-                  isLabelVisible: badge > 0,
-                  label: Text('$badge'),
-                  backgroundColor: C.mock,
-                  child: HexIcon(icon, color: signed ? color : C.faint, size: 44)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t(t), style: h3),
-                  const SizedBox(height: 2),
-                  Text(s.f(b, {'n': badge}), style: small),
-                  if (!signed) ...[
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      const Icon(Icons.lock_outline_rounded, size: 14, color: C.yellowText),
-                      const SizedBox(width: 4),
-                      Flexible(child: Text(s.t('cl_needs_login'), style: const TextStyle(fontSize: 12, color: C.yellowText, fontWeight: FontWeight.w700))),
-                    ]),
-                  ],
-                ]),
-              ),
-              const SizedBox(width: 6),
-              Icon(Icons.chevron_right_rounded, color: signed ? color : C.muted),
+    final minor = st.cloud.isMinor; // 18 से कम: सामाजिक पट्टियाँ बंद (लीडरबोर्ड खुला)
+    CommTile tile(String key, IconData icon, CommTone tone, String t, void Function() open, {int badge = 0, bool minorOk = false, bool guestOk = false}) {
+      final minorLock = minor && !minorOk;
+      final locked = !guestOk && (!signed || minorLock);
+      return CommTile(
+        key: ValueKey(key),
+        icon: icon,
+        tone: tone,
+        title: s.t(t),
+        badge: badge,
+        locked: locked,
+        onTap: guestOk
+            ? open
+            : minorLock
+                ? () => toast(context, s.t('cl_minor'))
+                : signed
+                    ? open
+                    : () => googleLogin(context),
+      );
+    }
+
+    // 25 दिसं (निदेशक): एक पट्टी पर दो बटन → छहों एक स्क्रीन में; पूरा ठोस रंग (पारदर्शी नहीं), हर काम का अपना रंग,
+    // किनारे ऊपर के डिब्बों की सीध में (झुकाव नहीं)
+    Widget pair(Widget a, Widget b) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]),
+        );
+
+    final list = ListView(padding: const EdgeInsets.fromLTRB(12, 2, 12, 16), children: [
+      // PlayerBar → "कम्युनिटी" → औज़ार-पंक्ति अब HomeShell लगाता है (साझा, हर टैब पर) — यहाँ केवल "अभी N पढ़ रहे"
+      const Align(alignment: Alignment.centerLeft, child: StudyingNowChip()),
+      if (!signed) const AccountCard() else CommSquad(initial: squad),
+      const SizedBox(height: 8),
+      const LeaderboardCard(compact: true),
+      const SizedBox(height: 2),
+      pair(
+        tile('cm_friends', Icons.people_alt_rounded, CommTone.friends, 'cx_friends', () => Navigator.push(context, page(const FriendsScreen())), minorOk: true),
+        ListenableBuilder(
+          listenable: LiveService.of(st.cloud),
+          builder: (c, _) => tile('cm_challenges', Icons.sports_kabaddi_rounded, CommTone.play, 'cx_play', () => openChallenges(context), badge: signed ? LiveService.of(st.cloud).badge : 0),
+        ),
+      ),
+      pair(
+        tile('cm_groups', Icons.groups_rounded, CommTone.groups, 'cx_groups', () => Navigator.push(context, page(const GroupsScreen()))),
+        tile('cm_loot', Icons.bolt_rounded, CommTone.loot, 'cx_loot', () => openCoinLoot(context)),
+      ),
+      pair(
+        tile('cm_qa', Icons.question_answer_rounded, CommTone.qa, 'cx_qa', () => openQa(context)),
+        // दोस्त को ALFA में बुलाओ (निदेशक-हाँ, 20 दिसं) — फ़ोन की share sheet पर बुलावा + अपना ID; बिना लॉग-इन भी
+        tile('cm_invite', Icons.share_rounded, CommTone.invite, 'lay_invite', () => inviteToAlfa(context), guestOk: true),
+      ),
+    ]);
+    return backdrop ? CommBackdrop(phase: phase, child: list) : list;
+  }
+}
+
+/// कम्युनिटी के छह बटनों के रंग (ऊपर → नीचे, ठोस) — रंग = काम; लाल नहीं (लाल = ग़लती)
+enum CommTone {
+  friends([Duo(0xFF3E9BFF, 0xFF055BB8), Color(0xFF1561D6)], Duo(0xFF0B3478, 0xFFCDBF95)),
+  play([Duo(0xFFFF5FA8, 0xFFB80557), Color(0xFFCB1F72)], Duo(0xFF6D0D3B, 0xFFF6C1DA)),
+  groups([Duo(0xFF22B573, 0xFF146B44), Color(0xFF0B7A49)], Duo(0xFF05432A, 0xFFE0FBF0)),
+  loot([Color(0xFFFFD95A), Color(0xFFF2A100)], Color(0xFF8F5600), ink: Color(0xFF2A1700)),
+  qa([Color(0xFF9B6BFF), Color(0xFF6532DB)], Duo(0xFF351578, 0xFFD2C2F4)),
+  invite([Duo(0xFF12B5C9, 0xFF0A6570), Color(0xFF087789)], Duo(0xFF05424D, 0xFFE0F6FB));
+
+  const CommTone(this.fill, this.lip, {this.ink = Colors.white});
+  final List<Color> fill;
+  final Color lip, ink;
+}
+
+/// आधी चौड़ाई का ठोस तिरछा बटन (46 + 3 का होंठ): आइकन + नाम (दो पंक्ति तक, कटे नहीं)। लॉग-इन बाक़ी = वही रंग + छोटा ताला।
+class CommTile extends StatelessWidget {
+  const CommTile({super.key, required this.icon, required this.tone, required this.title, required this.onTap, this.badge = 0, this.locked = false});
+  final IconData icon;
+  final CommTone tone;
+  final String title;
+  final VoidCallback onTap;
+  final int badge;
+  final bool locked;
+  static const double height = 46;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = tone.ink;
+    final light = ink == Colors.white;
+    return Semantics(
+      button: true,
+      label: badge > 0 ? '$title, $badge' : title,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: height,
+          margin: const EdgeInsets.only(bottom: 3),
+          padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 9, side: BorderSide(color: G.lift(tone.fill.first, .45), width: 1.2)),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: tone.fill),
+            shadows: [BoxShadow(color: tone.lip, offset: const Offset(0, 3))],
+          ),
+          child: Row(children: [
+            Icon(icon, size: 22, color: ink),
+            const SizedBox(width: 7),
+            Expanded(
+              child: FitTwoLines(title,
+                  style: TextStyle(
+                      fontFamily: 'Mukta',
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      color: ink,
+                      height: 1.12,
+                      shadows: light ? const [Shadow(color: Duo(0x73000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)] : null)),
+            ),
+            if (badge > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 4, side: BorderSide(color: Colors.white, width: 1)), color: G.danger2),
+                child: Text('$badge', style: numStyle(12.5, color: Colors.white)),
+              )
+            else if (locked)
+              Icon(Icons.lock_rounded, size: 15, color: ink.withValues(alpha: .85)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "आपके साथी": दोस्तों के षट्कोण अवतार एक क्षैतिज पंक्ति में — पढ़ रहे पहले (हरी धड़कन), आख़िर में "+ जोड़ें"।
+/// छूने पर उस दोस्त का पत्रक। दोस्त न हों तो एक छोटी स्वागत-पट्टी।
+class CommSquad extends StatefulWidget {
+  const CommSquad({super.key, this.initial});
+  final List<(FriendRow, FriendStatus?)>? initial;
+  @override
+  State<CommSquad> createState() => _CommSquadState();
+}
+
+class _CommSquadState extends State<CommSquad> {
+  late Future<List<(FriendRow, FriendStatus?)>> _f = _load();
+
+  Future<List<(FriendRow, FriendStatus?)>> _load() async {
+    if (widget.initial != null) return widget.initial!;
+    final st = AppScope.read(context);
+    final tg = TogetherService.of(st.cloud);
+    final l = [for (final f in await st.cloud.friends()) if (f.status == 'ok' && !tg.blocked.contains(f.uid)) f];
+    final stat = await tg.statuses(l);
+    return [for (final f in l) (f, stat[f.uid])];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final pal = CommPalette.of();
+    return FutureBuilder<List<(FriendRow, FriendStatus?)>>(
+      future: _f,
+      builder: (context, snap) {
+        final l = [...?snap.data];
+        final now = st.now;
+        l.sort((a, b) => (b.$2?.liveAt(now) ?? false ? 1 : 0).compareTo(a.$2?.liveAt(now) ?? false ? 1 : 0));
+        final live = l.where((e) => e.$2?.liveAt(now) ?? false).length;
+        void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() => _f = _load()));
+        final addHex = GestureDetector(
+          key: const ValueKey('cx_squad_add'),
+          behavior: HitTestBehavior.opaque,
+          onTap: add,
+          child: SizedBox(
+            width: 52,
+            child: Column(children: [
+              HexAvatar(size: 40, ring: pal.accent2, glow: false, child: Container(width: 60, height: 60, color: G.deep(pal.accent2, .4), child: Icon(Icons.person_add_alt_1_rounded, size: 30, color: G.lift(pal.accent2, .5)))),
+              const SizedBox(height: 3),
+              Text(s.t('cx_add'), maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11, color: G.lift(pal.accent2, .4), height: 1.1)),
             ]),
           ),
         );
-    // v0.3.6 (ux_simplify/PLAN.md §4): लीडरबोर्ड छोटा (पूरा पोडियम "पूरा बोर्ड" में) · क्रम: दोस्त → दोस्तों के साथ खेलें →
-    // ग्रुप → Coin Loot → सवाल-जवाब · Telegram मेनू के "मदद और ALFA" में (वही link)।
-    return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
-      TabHeader(title: s.t('comm_title'), sub: s.t('comm_sub'), voiceId: 'community'),
-      const SizedBox(height: 10),
-      if (!signed) ...[const AccountCard(), const SizedBox(height: 12)] else const StudyingNowChip(),
-      const LeaderboardCard(compact: true),
-      const SizedBox(height: 12),
-      tile(const ValueKey('cm_friends'), Icons.people_alt_rounded, C.notes, 'cm_friends_t', 'cm_friends_s', () => Navigator.push(context, page(const FriendsScreen()))),
-      // v0.3.6 दोस्तों के साथ खेलें (अलग पन्ना) — गिनती का बिल्ला
-      ListenableBuilder(
-        listenable: LiveService.of(st.cloud),
-        builder: (c, _) => tile(const ValueKey('cm_challenges'), Icons.sports_kabaddi_rounded, C.mock, 'cm_ch_t',
-            signed && LiveService.of(st.cloud).badge > 0 ? 'cm_ch_s_n' : 'cm_ch_s', () => openChallenges(context),
-            badge: signed ? LiveService.of(st.cloud).badge : 0),
-      ),
-      tile(const ValueKey('cm_groups'), Icons.groups_rounded, C.ol, 'cm_groups_t', 'cm_groups_s', () => Navigator.push(context, page(const GroupsScreen()))),
-      tile(const ValueKey('cm_loot'), Icons.bolt_rounded, C.gold, 'cm_loot_t', 'cm_loot_s', () => openCoinLoot(context)),
-      tile(const ValueKey('cm_qa'), Icons.question_answer_rounded, C.physical, 'cm_qa_t', 'cm_qa_s', () => openQa(context)),
-      const SizedBox(height: 4),
-      InfoBox(child: Text(s.t('cm_real'), style: tiny, textAlign: TextAlign.center)),
-    ]);
+        return CommCard(
+          key: const ValueKey('cx_squad'),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (commLook == CommLook.utsav) const Padding(padding: EdgeInsets.only(bottom: 4), child: CommGarland()),
+            Row(children: [
+              Expanded(
+                child: Text(s.f('cx_hello', {'n': firstName(st.profile.name)}),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Duo.light ? G.readable(pal.accent) : Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [Shadow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
+              ),
+              // 25 दिसं (निदेशक): लंबा वाक्य नहीं — दोस्त न हों तो नमस्ते की ही पंक्ति में छोटा, लूप में पॉप होता बटन
+              if (l.isEmpty && snap.hasData)
+                LoopBtn(
+                  key: const ValueKey('cx_squad_add'),
+                  label: s.t('lay_add_friend'),
+                  icon: Icons.person_add_alt_1_rounded,
+                  height: 34,
+                  fontSize: 13.5,
+                  expand: false,
+                  arrow: false,
+                  onTap: add,
+                ),
+              if (live > 0) ...[
+                const PulseDot(color: G.green, size: 8),
+                const SizedBox(width: 5),
+                Text(s.f('cx_squad_live', {'n': live}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFF7CF5B0, 0xFF086D34))),
+              ],
+            ]),
+            if (!(l.isEmpty && snap.hasData)) const SizedBox(height: 6),
+            if (!(l.isEmpty && snap.hasData))
+              SizedBox(
+                height: 66,
+                child: Stack(children: [
+                  if (commLook == CommLook.tara) Positioned.fill(child: CustomPaint(painter: _LinkPainter(n: l.length + 1, color: pal.accent))),
+                  ListView(scrollDirection: Axis.horizontal, children: [
+                  for (final (f, p) in l)
+                    GestureDetector(
+                      key: ValueKey('cx_squad_${f.uid}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => showFriendSheet(context, f, status: p),
+                      child: SizedBox(
+                        width: 56,
+                        child: Column(children: [
+                          HexAvatar(
+                            size: 40,
+                            ring: commColorFor(f.username),
+                            online: p?.liveAt(now) ?? false,
+                            child: FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username))),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(f.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Duo(0xFFDCE2FF, 0xFF3A425E), height: 1.1)),
+                        ]),
+                      ),
+                    ),
+                  addHex,
+                  // नियॉन: स्क्वॉड के ख़ाली खाने (5 तक) — "और साथी जोड़ें" का न्योता
+                  if (commLook == CommLook.neon)
+                    for (var i = l.length + 1; i < 5; i++)
+                      SizedBox(width: 52, child: Column(children: [HexAvatar(size: 40, ring: pal.accent.withValues(alpha: .35), glow: false, child: Container(width: 60, height: 60, color: const Duo(0xFF0B1030, 0xFFFFFDF6))), const SizedBox(height: 3), const Text('—', style: TextStyle(color: Color(0x667A84A8), fontSize: 11, height: 1.1))])),
+                ]),
+                ]),
+              ),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+/// पहला नाम ("आरव कुमार" → "आरव")
+String firstName(String n) {
+  final p = n.trim().split(RegExp(r'\s+'));
+  return p.isEmpty || p.first.isEmpty ? 'साथी' : p.first;
+}
+
+/// तारामंडल-रूप: साथियों के अवतारों को जोड़ती रेखा (बिंदुदार) — "हम सब जुड़े हैं"
+class _LinkPainter extends CustomPainter {
+  _LinkPainter({required this.n, required this.color});
+  final int n;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()
+      ..color = color.withValues(alpha: .45)
+      ..strokeWidth = 1.2;
+    for (var i = 0; i < n - 1; i++) {
+      final a = Offset(28.0 + i * 56, 22), b = Offset(28.0 + (i + 1) * 56, 22);
+      for (var x = a.dx + 22; x < b.dx - 22; x += 6) {
+        canvas.drawLine(Offset(x, a.dy), Offset(x + 3, a.dy), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinkPainter o) => o.n != n || o.color != color;
+}
+
+/// बुलावे का लिंक: Play-संस्करण → Play Store; direct/सिपाही → ALFA की वेबसाइट (APK वहीं/WhatsApp से)
+String alfaInviteLink() => Flavor.isDirect ? 'https://www.alfaacademy.in' : 'https://play.google.com/store/apps/details?id=${Flavor.packageId}';
+
+/// दोस्त को ALFA (OPrep) में बुलाओ — बुलावे का पाठ + अपना ID, फ़ोन की share sheet से
+Future<void> inviteToAlfa(BuildContext context) async {
+  final st = AppScope.read(context);
+  final s = st.s;
+  final u = st.cloud.signedIn ? st.cloud.username : null;
+  final text = s.f(u == null ? 'cx_invite_msg0' : 'cx_invite_msg', {'u': u ?? '', 'l': alfaInviteLink()});
+  try {
+    await SharePlus.instance.share(ShareParams(text: text));
+  } catch (_) {
+    if (context.mounted) toast(context, s.t('cx_invite_fail'));
   }
 }

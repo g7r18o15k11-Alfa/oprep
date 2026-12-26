@@ -230,7 +230,7 @@ class RecFrame extends StatelessWidget {
         decoration: BoxDecoration(border: Border.all(color: C.gold, width: recFrameWidth)),
         child: Padding(
           padding: const EdgeInsets.all(recFrameWidth),
-          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Color(0x99241B09), width: 1))),
+          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Duo(0x99241B09, 0x99F8F1E2), width: 1))),
         ),
       );
 }

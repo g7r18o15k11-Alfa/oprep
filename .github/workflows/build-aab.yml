@@ -12,7 +12,7 @@ on:
         description: 'apk (सीधा) या appbundle (Play)'
         default: 'apk'
 permissions:
-  contents: read
+  contents: write  # केवल बनी फ़ाइल को draft release (सार्वजनिक नहीं, कोई tag नहीं) में रखने के लिए
 jobs:
   aab:
     runs-on: ubuntu-latest
@@ -32,12 +32,38 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
           FLAVOR: ${{ inputs.flavor }}
+          KIND: ${{ inputs.kind }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
-          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+          case "$FLAVOR" in oprep|direct|constable) ;; *) echo "::error::flavor केवल oprep, direct या constable"; exit 1;; esac
+          case "$KIND" in apk|appbundle) ;; *) echo "::error::kind केवल apk या appbundle"; exit 1;; esac
+          # Firebase फ़ाइल: Secret को decode करके जाँचो कि इस flavor का package उसमें है।
+          [ -n "$GSJ" ] || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 Secret ख़ाली है"; exit 1; }
+          printf '%s' "$GSJ" | tr -d ' \r\n' | base64 -d > android/app/google-services.json \
+            || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 सही base64 नहीं है"; exit 1; }
+          # package-वार certificate_hash छापना (कुंजी नहीं) — login के लिए सही SHA-1 जुड़ा है या नहीं
+          python3 -c "import json;[print('GSJ', c['client_info']['android_client_info']['package_name'], sorted({o['android_info']['certificate_hash'] for o in c['oauth_client'] if o.get('android_info')})) for c in json.load(open('android/app/google-services.json'))['client']]" || echo '::warning::google-services.json JSON के रूप में नहीं पढ़ी गई'
+          python3 -c "import json;d=json.load(open('android/app/google-services.json'));print('GSJ-project', d['project_info'].get('project_id'), d['project_info'].get('project_number'));[print('GSJ-app', c['client_info']['mobilesdk_app_id'], [o.get('client_type') for o in c.get('oauth_client',[])]) for c in d['client']]" || true
+          case "$FLAVOR" in oprep) pkg=in.oprep.app;; direct) pkg=in.alfaacademy.oprep.direct;; constable) pkg=in.oprep.constable;; esac
+          python3 ../tools/ci/gsj_add_flavor.py android/app/google-services.json "$pkg"
+          grep -q "\"package_name\": *\"$pkg\"" android/app/google-services.json \
+            || { echo "::error::google-services.json में $pkg नहीं है (Secret पुराना है)"; exit 1; }
           mkdir -p "android/app/src/$FLAVOR"
-          echo "$GSJ" | base64 -d > android/app/google-services.json
           cp android/app/google-services.json "android/app/src/$FLAVOR/google-services.json"
+          # Signing: चारों Secrets भरे हों तभी upload key। अधूरे हों तो APK/AAB debug key से बनता है:
+          # वह सिर्फ़ बीच की फ़ाइल है — बाँटने या Play पर चढ़ाने से पहले असली upload key से दोबारा sign करना ज़रूरी है
+          # (Play debug key वाला AAB लेता ही नहीं)।
+          miss=""
+          for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
+            [ -n "${!n}" ] || miss="$miss $n"
+          done
+          if [ -z "$miss" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > android/app/upload.jks
+            printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+            echo "signing: upload key"
+          else
+            rm -f android/key.properties
+            echo "::warning::signing Secrets अधूरे ($miss) — debug key से sign होगा; upload key से दोबारा sign किए बिना न बाँटें, न Play पर चढ़ाएँ"
+          fi
       - name: Build
         working-directory: app
         env:
@@ -45,7 +71,14 @@ jobs:
         run: |
           flutter pub get
           if [ "${{ inputs.flavor }}" = "direct" ] && [ -z "$UNLOCK" ]; then echo "OPREP_UNLOCK_SECRET Secret नहीं जुड़ा"; exit 1; fi
-          flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK"
+          # अनलॉक-चाबी केवल direct build में जाती है; Play वाले build में UPI/कोड का तंत्र बंद है
+          [ "${{ inputs.flavor }}" = "direct" ] || UNLOCK=""
+          # केवल direct: 1 महीना फ़्री और Razorpay का सार्वजनिक key-id (secret नहीं)। EPOCH हर अगले बिल्ड में यही रहे।
+          DEFS=()
+          if [ "${{ inputs.flavor }}" = "direct" ]; then
+            DEFS=(--dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=rzp_live_UGDluCF5NC8WKn)
+          fi
+          flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK" "${DEFS[@]}"
       - name: AAB की जाँच (पैकेज, version)
         working-directory: app
         run: |
@@ -59,3 +92,23 @@ jobs:
             app/build/app/outputs/bundle/*Release/*.aab
             app/build/app/outputs/flutter-apk/*.apk
           retention-days: 7
+          if-no-files-found: error
+      # artifact की zip हर जगह से नहीं उतरती, इसलिए बनी फ़ाइल एक draft release में भी रखी जाती है
+      # (draft release सिर्फ़ repo-मालिक को दिखता है, public repo में भी)।
+      - name: APK/AAB को draft release में रखना
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLAVOR: ${{ inputs.flavor }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          v=$(grep -m1 "^version:" pubspec.yaml | awk '{print $2}')
+          if [ "$KIND" = apk ]; then
+            src="build/app/outputs/flutter-apk/app-$FLAVOR-release.apk"; out="OPrep-v$v-$FLAVOR.apk"
+          else
+            src=$(ls build/app/outputs/bundle/*Release/*.aab | head -1); out="OPrep-v$v-$FLAVOR.aab"
+          fi
+          cp "$src" "$out"
+          gh release create "$KIND-$FLAVOR-${{ github.run_number }}" "$out" \
+            --repo "${{ github.repository }}" --draft --title "OPrep v$v $FLAVOR $KIND (run ${{ github.run_number }})" \
+            --notes "बीच की फ़ाइल; बाँटने से पहले signing जाँचें।"

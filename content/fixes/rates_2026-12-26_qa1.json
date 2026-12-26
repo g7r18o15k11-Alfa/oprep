@@ -1,0 +1,27 @@
+{
+ "स्रोत": "QA दौर 1, 26 दिसं 2026: साइबेरियाई सारस 2002 के बाद भारत में नहीं दिखे; 2025 शांति एवं विश्वास वर्ष भी था (UN), इसलिए वह विकल्प बदला",
+ "pyq": false,
+ "lines": [],
+ "questions": [
+  {
+   "id": "daroga-mq-044408",
+   "mb": "MQ-044408",
+   "a": 3,
+   "set": {
+    "q": "साइबेरियाई सारस 2002 तक सर्दियों में भारत के किस अभयारण्य में आते थे?",
+    "qe": "Until 2002, in which Indian sanctuary did Siberian cranes spend the winter?",
+    "x": "साइबेरियाई सारस राजस्थान के केवलादेव घाना पक्षी अभयारण्य (भरतपुर) में आते थे; 2002 के बाद वे भारत में नहीं दिखे।",
+    "xe": "Siberian cranes used to winter at Keoladeo Ghana Bird Sanctuary (Bharatpur), Rajasthan; they have not been seen in India since 2002."
+   }
+  },
+  {
+   "id": "daroga-q-004200",
+   "mb": "MQ-130446",
+   "a": 0,
+   "sub": {
+    "अंतर्राष्ट्रीय शांति एवं विश्वास वर्ष": "अंतर्राष्ट्रीय प्रकाश वर्ष",
+    "International Year of Peace and Trust": "International Year of Light"
+   }
+  }
+ ]
+}

@@ -15,6 +15,9 @@ import android.media.MediaMetadataRetriever
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.WindowManager
 import java.io.ByteArrayOutputStream
 import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterActivity
@@ -31,8 +34,12 @@ class MainActivity : FlutterActivity() {
     private var pendingMax = 180
     private var music: MusicTrack? = null
     private var musicCh: MethodChannel? = null
+    private var notesPdf: NotesPdf? = null
     private var pendingPerms: MethodChannel.Result? = null
     private var pendingPermNames: Array<String> = arrayOf()
+
+    /** भुगतान-पुल: Direct में Razorpay (src/direct), Play/constable में खाली (src/oprep, src/constable) — एक ही नाम */
+    private val pay = PayBridge(this)
 
     /** v0.3.6: सूचना से खुला ("स्वीकार करें" → मैच-रूम) — Dart पहली बार "takeLaunch" से लेता है */
     private var pendingLaunch: Map<String, Any>? = null
@@ -50,7 +57,7 @@ class MainActivity : FlutterActivity() {
             "friend" to "दोस्त / Friends",
             "together" to "साथ पढ़ाई / Study together",
             "group" to "स्टडी ग्रुप / Study groups",
-            "loot" to "Coin Loot",
+            "loot" to "सिक्का लूट / Coin Loot",
         )
 
         /** v0.3.7 सूचना छूने पर खुलने वाले पन्ने (Dart: inbox.dart openInboxTarget) */
@@ -103,6 +110,10 @@ class MainActivity : FlutterActivity() {
     /** सूचना का इशारा: लाइव चैलेंज (mid, स्वीकार?) या Coin Loot का न्योता (FCM data "open": "loot") */
     private fun launchOf(i: Intent?): Map<String, Any>? {
         if (i == null) return null
+        lootCodeOf(i)?.let { code ->
+            i.data = null
+            return mapOf("open" to "loot", "code" to code, "link" to "1")
+        }
         val ex = i.extras ?: return null
         val mid = ex.getString(LiveNotify.EXTRA_LIVE)
         if (mid != null) {
@@ -120,6 +131,35 @@ class MainActivity : FlutterActivity() {
             return m
         }
         return null
+    }
+
+    /** v0.6 न्योता-लिंक: https://oprep-packs.web.app/j/?c=K7Q2ZP या oprep://loot/K7Q2ZP → कमरे का कोड (6 अक्षर/अंक) */
+    private fun lootCodeOf(i: Intent): String? {
+        if (i.action != Intent.ACTION_VIEW) return null
+        val d = i.data ?: return null
+        val raw = when {
+            d.scheme == "oprep" && d.host == "loot" -> d.lastPathSegment ?: d.getQueryParameter("c")
+            d.scheme == "https" && d.host == "oprep-packs.web.app" && (d.path ?: "").startsWith("/j") -> d.getQueryParameter("c")
+            else -> null
+        } ?: return null
+        val code = raw.trim().uppercase()
+        return if (Regex("^[A-Z0-9]{4,8}$").matches(code)) code else null
+    }
+
+    private fun openPhoneSettings(page: String?): Boolean {
+        val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        val first = if (page == "notif" && Build.VERSION.SDK_INT >= 26) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else info
+        for (i in listOf(first, info)) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return true
+            } catch (_: Exception) {
+                // इस फ़ोन में वह पन्ना नहीं → अगला
+            }
+        }
+        return false
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -143,6 +183,9 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         launchOf(intent)?.let { pendingLaunch = it }
+        pay.attach(flutterEngine.dartExecutor.binaryMessenger)
+        notesPdf = NotesPdf(flutterEngine.dartExecutor.binaryMessenger)
+        ListenService.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.let { ensureChannels(it) }
         // देश की पहचान SIM से (कोई permission नहीं चाहिए)
         device = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/device").also { ch ->
@@ -185,9 +228,39 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("live"), call.argument<String>("accept"), call.argument<Int>("timeout"),
                         call.argument<String>("open"),
                         OPEN_ARGS.mapNotNull { k -> call.argument<String>(k)?.let { k to it } }.toMap()))
+                    // रोज़ की पढ़ाई की याद (StudyReminder.kt): on=false → बंद
+                    "studyReminder" -> {
+                        if (call.argument<Boolean>("on") == true) {
+                            StudyReminder.set(this, call.argument<Int>("h") ?: 19, call.argument<Int>("m") ?: 0,
+                                call.argument<String>("title") ?: "OPrep", call.argument<String>("body") ?: "",
+                                call.argument<Boolean>("skipToday") ?: false)
+                        } else {
+                            StudyReminder.cancel(this)
+                        }
+                        result.success(true)
+                    }
+                    // बैटरी-छूट पहले से है? (केवल पढ़ना — सीधे छूट माँगने वाली अनुमति Play नीति के कारण नहीं)
+                    "batteryFree" -> {
+                        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                        result.success(pm?.isIgnoringBatteryOptimizations(packageName) ?: true)
+                    }
+                    // फ़ोन की सेटिंग: "notif" = इस ऐप की सूचनाएँ, नहीं तो "ऐप की जानकारी" (वहीं "बैटरी" की पंक्ति)
+                    "openSettings" -> result.success(openPhoneSettings(call.argument<String>("page")))
                     "takeLaunch" -> { result.success(pendingLaunch); pendingLaunch = null }
                     else -> result.notImplemented()
                 }
+            }
+        }
+        // खंड SB2_voice: OPrep Study Bot पन्ने पर स्क्रीनशॉट/स्क्रीन-रिकॉर्ड बंद (FLAG_SECURE), पन्ना छोड़ते ही हटे।
+        // गिनती Dart में (core/secure_screen.dart); यहाँ केवल चालू/बंद — सब flavors में समान, कोई तीसरे-पक्ष पैकेज नहीं।
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/secure").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "on" -> { window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
+                "off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
+                // वन-लाइनर ऑडियो सुनते समय स्क्रीन जागी रहे
+                "awake_on" -> { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true) }
+                "awake_off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true) }
+                else -> result.notImplemented()
             }
         }
         // v0.3.3 खेल-रिकॉर्डिंग (RecordService)
@@ -283,6 +356,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         try { music?.stop() } catch (_: Exception) {}
+        notesPdf?.dispose()
+        ListenService.detach(this)
         super.onDestroy()
     }
 
@@ -349,6 +424,7 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (pay.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode != REQ_PROJECTION) return
         val r = pendingStart ?: return
         pendingStart = null

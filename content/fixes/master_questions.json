@@ -1,0 +1,495 @@
+{
+ "note": "ऐप के पैक में किए फ़ैसले मास्टर बैंक (mb13) के उन्हीं प्रश्नों पर: fix = बदले क्षेत्र, drop = पूरे हटे, paper_only = अभ्यास से हटे, असली पेपर में रहे। make_mb13.py पढ़ता है।",
+ "fix": {
+  "MQ-021065": {
+   "x": "कृत्रिम वर्षा में सबसे अधिक सिल्वर आयोडाइड का प्रयोग होता है। सूखी बर्फ और सोडियम क्लोराइड भी काम में लिए जाते हैं।",
+   "xe": "Silver iodide is the most used chemical for artificial rain. Dry ice and sodium chloride are also used."
+  },
+  "MQ-023620": {
+   "x": "आयोग की कुंजी सोडियम कार्बोनेट है, जो डिटर्जेंट पाउडर में बड़ी मात्रा में मिलाया जाता है। मैल हटाने वाला सक्रिय रसायन सोडियम एल्काइल सल्फेट या सल्फोनेट होता है।",
+   "xe": "The commission's key is sodium carbonate, which is added to detergent powder in large quantity. The active cleaning agent is sodium alkyl sulphate or sulphonate."
+  },
+  "MQ-025898": {
+   "x": "पेपर का उत्तर WTO है, क्योंकि GI की अंतरराष्ट्रीय व्यवस्था उसके TRIPS समझौते में है। भारत में GI टैग चेन्नई स्थित भौगोलिक संकेतक रजिस्ट्री देती है।",
+   "xe": "The paper's answer is WTO, because the international framework for GI is in its TRIPS agreement. In India the GI tag is given by the Geographical Indications Registry in Chennai."
+  },
+  "MQ-026136": {
+   "q": ".................. मुद्रा आपूर्ति की सबसे अधिक प्रयोग की जाने वाली माप है।",
+   "x": "M3 मुद्रा आपूर्ति की सबसे अधिक प्रयोग होने वाली माप है; इसे समग्र मौद्रिक संसाधन भी कहते हैं। सबसे संकीर्ण माप M1 है।",
+   "xe": "M3 is the most commonly used measure of money supply; it is also called aggregate monetary resources. The narrowest measure is M1."
+  },
+  "MQ-026381": {
+   "x": "पेपर का उत्तर (b) है। असल में उपकरण पट्टा और निवेश कंपनियाँ भी गैर-बैंकिंग वित्तीय कंपनियाँ हैं, जिनका विनियमन RBI करता है।",
+   "xe": "The paper's answer is (b). In fact, equipment leasing and investment companies are also non-banking financial companies, which RBI regulates."
+  },
+  "MQ-027731": {
+   "x": "2016-17 में दिए गए विकल्पों में केंद्रीय उत्पाद (आबकारी) शुल्क, लगभग ₹3.82 लाख करोड़, सबसे बड़ा था; सभी करों में निगम कर आगे था।",
+   "xe": "In 2016-17, among the given options, central excise duty (about ₹3.82 lakh crore) was the largest; corporation tax was ahead among all taxes."
+  },
+  "MQ-027908": {
+   "q": "माल या सेवाओं की राज्य के भीतर (intra-State) आपूर्ति पर कर लगाने और संग्रह करने का प्रावधान करने के लिए अधिनियम _________ था।",
+   "x": "केंद्रीय वस्तु एवं सेवा कर (CGST) अधिनियम, 2017 एक ही राज्य के भीतर की आपूर्ति पर लगता है। दो राज्यों के बीच की आपूर्ति पर एकीकृत कर (IGST) लगता है।",
+   "xe": "The Central Goods and Services Tax (CGST) Act, 2017 applies to supply within one state. The Integrated GST (IGST) applies to supply between two states."
+  },
+  "MQ-042832": {
+   "x": "परीक्षा-उत्तर अपघटक है, क्योंकि जीवाणु-कवक जैसे सूक्ष्म जीव संख्या में सबसे अधिक होते हैं; केवल पोषण-स्तरों की तुलना में उत्पादक सबसे अधिक होते हैं।",
+   "xe": "The exam answer is decomposers, because microorganisms such as bacteria and fungi are the most numerous; if only trophic levels are compared, producers are the most numerous."
+  },
+  "MQ-043321": {
+   "x": "कुंजी सल्फर डाइऑक्साइड है, जो कोयला और तेल जलने से निकलती है। ध्यान दें: मात्रा के हिसाब से कार्बन मोनोक्साइड सबसे अधिक निकलने वाले प्रदूषकों में है।",
+   "xe": "The key is sulphur dioxide, which comes from burning coal and oil. Note: by quantity, carbon monoxide is among the most emitted pollutants."
+  },
+  "MQ-051285": {
+   "a": 2,
+   "x": "2020 में पवन ऊर्जा में तमिलनाडु प्रथम था; 30 जून 2026 तक स्थापित क्षमता व उत्पादन दोनों में गुजरात प्रथम है।",
+   "xe": "In 2020 Tamil Nadu was first in wind energy; as of 30 June 2026 Gujarat is first in both installed capacity and generation."
+  },
+  "MQ-053471": {
+   "x": "दिए विकल्पों में गोबी सबसे बड़ा है। पूरे एशिया में सबसे बड़ा मरुस्थल अरब का मरुस्थल है।",
+   "xe": "Among the given options Gobi is the largest. The largest desert in the whole of Asia is the Arabian Desert."
+  },
+  "MQ-054233": {
+   "x": "दिए विकल्पों में गेहूँ ही खाद्यान्न है। वज़न के हिसाब से गन्ने का उत्पादन गेहूँ से अधिक है, पर गन्ना नकदी फसल गिना जाता है।",
+   "xe": "Wheat is the only food grain among the options. By weight, sugarcane production is higher than wheat, but sugarcane is counted as a cash crop."
+  },
+  "MQ-054234": {
+   "x": "दिए विकल्पों में गेहूँ ही खाद्यान्न है। वज़न के हिसाब से गन्ने का उत्पादन गेहूँ से अधिक है, पर गन्ना नकदी फसल गिना जाता है।",
+   "xe": "Wheat is the only food grain among the options. By weight, sugarcane production is higher than wheat, but sugarcane is counted as a cash crop."
+  },
+  "MQ-055853": {
+   "x": "कुंजी (d) है। ध्यान दें: \"भर\", \"ही\" और \"तो\" तीनों ऐसे अव्यय हैं, और (d) में भी \"तो\" आया है, इसलिए प्रश्न स्पष्ट नहीं है।"
+  },
+  "MQ-056702": {
+   "x": "कुंजी (d) है, क्योंकि \"से ... नहीं खाया जाता\" असमर्थता बताने वाला रूप है। ध्यान दें: \"खाना खाना\" सकर्मक क्रिया है, इसलिए नियम से इसका कर्मवाच्य बनता है: \"सुनैना से खाना खाया जा रहा है\"।"
+  },
+  "MQ-058409": {
+   "x": "कुंजी \"बेकार जीवन बिताना\" है। ध्यान दें: आम बोलचाल और अधिकांश किताबों में \"पापड़ बेलना\" का अर्थ बहुत मेहनत करना या कष्ट उठाना है।"
+  },
+  "MQ-058418": {
+   "x": "\"आँखें दिखाना\" का सही अर्थ क्रोध से देखना या धमकाना है। यह विकल्पों में नहीं है; कुंजी \"रूखापन\" सबसे निकट मानी गई है।"
+  },
+  "MQ-059467": {
+   "x": "\"प्रगति\" का समानार्थी \"उन्नति\" है, इसलिए कुंजी यही है। बोलचाल में \"शारीरिक विकास\" भी चलता है।"
+  },
+  "MQ-059550": {
+   "x": "त्रुटि भाग 2 में है: \"प्रयोग करो\" के साथ \"का\" आता है, \"को\" नहीं। शुद्ध रूप: \"महापुरुषों के उपदेशों का अपने जीवन में प्रयोग करो।\""
+  },
+  "MQ-059588": {
+   "x": "कुंजी (b) है: \"दिवस\" पुल्लिंग है, इसलिए \"मनाया जाता है\" होगा। ध्यान दें: पहले भाग में \"दिवस को कुछ न कुछ विषय के\" भी अशुद्ध है।"
+  },
+  "MQ-059603": {
+   "x": "कुंजी \"कितना बजा है\" है, क्योंकि \"कै\" का अर्थ \"कितने\" है। समय पूछने का प्रचलित रूप \"क्या बजा है\" या \"कितने बजे हैं\" है।"
+  },
+  "MQ-059611": {
+   "x": "कुंजी (c) है: \"हो गया हो\" की जगह \"हो गया है\" और \"अभाव को\" की जगह \"अभाव में\" होगा। \"अनेको\" भी अशुद्ध है (शुद्ध: अनेक), पर मुख्य त्रुटि (c) में है।"
+  },
+  "MQ-060842": {
+   "x": "\"विद्या\" का विलोम \"अविद्या\" है। \"अज्ञान\" तो \"ज्ञान\" का विलोम है।"
+  },
+  "MQ-080106": {
+   "x": "2012 की कुंजी \"कोई सीमा नहीं\" है; तब केंद्र की सूची में कार की कोई अधिकतम सीमा नहीं थी। 2018 से सीमा तय है: एक्सप्रेस-वे पर 120, चार या अधिक लेन वाली सड़क पर 100 और दूसरी सड़कों पर 70 किमी/घंटा।",
+   "xe": "The 2012 key is \"no limit\"; the central list then had no maximum speed for cars. Since 2018 the limit is fixed: 120 km/h on expressways, 100 on roads with four or more lanes and 70 on other roads."
+  },
+  "MQ-089537": {
+   "x": "(1 + r/100)² = 1.44, इसलिए r = 20% प्रति छमाही। यही कुंजी है। ध्यान दें: अर्धवार्षिक संयोजन की वार्षिक दर 40% होगी, जो विकल्पों में नहीं है।",
+   "xe": "(1 + r/100)² = 1.44, so r = 20% per half-year. This is the key. Note: the yearly rate for half-yearly compounding is 40%, which is not in the options."
+  },
+  "MQ-093384": {
+   "x": "कुंजी 14 का हल: 8 घंटे में 8/24 = 1/3 काम; दूसरी दर से पूरा काम 9 घंटे का मानें, तो शेष 2/3 काम 6 घंटे में; कुल 8 + 6 = 14। ध्यान दें: प्रश्न में छपे \"शेष कार्य 9 घंटे में\" को मानें तो 17 घंटे आते हैं।",
+   "xe": "Solution of the key 14: in 8 hours, 8/24 = 1/3 of the work; if the second rate finishes the whole work in 9 hours, the remaining 2/3 takes 6 hours; total 8 + 6 = 14. Note: taking the printed \"remaining work in 9 hours\" gives 17 hours."
+  },
+  "MQ-099322": {
+   "x": "अनुपात से: 88 × 5/8 = 55 सेमी। ध्यान दें: 5 : 2 : 1 की भुजाओं से त्रिभुज बन ही नहीं सकता, क्योंकि दो भुजाओं का योग तीसरी से बड़ा होना चाहिए।",
+   "xe": "By the ratio: 88 × 5/8 = 55 cm. Note: sides in the ratio 5 : 2 : 1 cannot form a triangle, because the sum of two sides must be greater than the third."
+  },
+  "MQ-099785": {
+   "x": "24000 − 3904 = 20096 = 3.14 × r², इसलिए r = 80 मीटर और परिधि = 2 × 3.14 × 80 = 502.4 मीटर। ध्यान दें: 80 मीटर त्रिज्या का लॉन 100 मीटर चौड़े पार्क में समा नहीं सकता।",
+   "xe": "24000 − 3904 = 20096 = 3.14 × r², so r = 80 m and circumference = 2 × 3.14 × 80 = 502.4 m. Note: a lawn of radius 80 m cannot fit in a park 100 m wide."
+  },
+  "MQ-125071": {
+   "x": "कुंजी (d) है: A की संतान C, और C, D की माता है, इसलिए A नानी है। ध्यान दें: (b) से भी A, D की दादी निकलती है, इसलिए इस प्रश्न में दो विकल्प सही बैठते हैं।",
+   "xe": "The key is (d): C is the child of A, and C is the mother of D, so A is the grandmother (nani). Note: (b) also makes A the grandmother (dadi) of D, so two options fit this question."
+  },
+  "MQ-125647": {
+   "a": 2,
+   "x": "(c) सही उत्तर: 23। न्यूनतम संख्या तब होती है जब दोनों के स्थान एक-दूसरे को पार करते हैं: 14 + 16 − 5 − 2 = 23।",
+   "xe": "(c) Correct answer: 23. The number is minimum when the positions of the two cross each other: 14 + 16 − 5 − 2 = 23."
+  },
+  "MQ-125784": {
+   "a": 2,
+   "x": "(c) सही उत्तर: 10 अगस्त, 2016। 2 फरवरी 2015 में 555 दिन जोड़ने पर 10 अगस्त 2016 आता है (2016 लीप वर्ष है)।",
+   "xe": "(c) Correct answer: 10 August, 2016. Adding 555 days to 2 February 2015 gives 10 August 2016 (2016 is a leap year)."
+  },
+  "MQ-126577": {
+   "x": "पेपर की कुंजी 4, 1, 3, 2, 5 है। आम समझ से निदान (रोग की पहचान) उपचार से पहले आता है, यानी 4, 1, 3, 5, 2।",
+   "xe": "The paper's key is 4, 1, 3, 2, 5. In common sense, diagnosis comes before treatment, that is 4, 1, 3, 5, 2."
+  },
+  "MQ-132595": {
+   "x": "पेपर की कुंजी \"b और c दोनों\" है। ध्यान दें: \"टाई-ब्रेक\" टेनिस का भी प्रसिद्ध शब्द है, जो 6-6 की बराबरी पर सेट का फ़ैसला करता है।",
+   "xe": "The paper's key is \"both b and c\". Note: \"tie-break\" is also a well-known term of tennis, where it decides a set at 6-6."
+  },
+  "MQ-134720": {
+   "x": "NIC (नेटवर्क इंटरफ़ेस कार्ड) कंप्यूटर को नेटवर्क से जोड़ता है, जिससे कई PC आपस में जुड़ते हैं। इंटरनेट से जोड़ना मॉडेम और राउटर का काम है।",
+   "xe": "A NIC (Network Interface Card) connects a computer to a network, which links several PCs together. Connecting to the internet is the job of a modem and router."
+  },
+  "MQ-046298": {
+   "o": [
+    "फ्रांस",
+    "ईरान",
+    "स्पेन",
+    "स्विट्जरलैंड"
+   ],
+   "oe": [
+    "France",
+    "Iran",
+    "Spain",
+    "Switzerland"
+   ]
+  },
+  "MQ-049765": {
+   "o": [
+    "35°C से अधिक तापमान",
+    "छायादार वृक्षों के नीचे रोपण",
+    "150-300 cm के बीच वर्षा",
+    "गर्म और आर्द्र जलवायु"
+   ]
+  },
+  "MQ-067065": {
+   "x": "राजराज प्रथम ने उत्तरी श्रीलंका जीता और राजेन्द्र प्रथम ने पूरे श्रीलंका की विजय पूरी की, इसलिए परीक्षा-उत्तर राजेन्द्र है।",
+   "xe": "Rajaraja I conquered northern Sri Lanka and Rajendra I completed the conquest of the whole island, so the exam answer is Rajendra."
+  },
+  "MQ-067163": {
+   "x": "राष्ट्रकूटों की प्रारंभिक राजधानी एलोरा क्षेत्र में मानी जाती है; बाद में राजधानी मान्यखेत बनी।",
+   "xe": "The early capital of the Rashtrakutas is placed in the Ellora region; the capital later moved to Manyakheta."
+  },
+  "MQ-067568": {
+   "x": "शून्य का आविष्कार किसी अज्ञात भारतीय ने किया; ब्रह्मगुप्त (7वीं सदी) ने इसे संख्या मानकर इसके गणित-नियम दिए।",
+   "xe": "Zero was invented by an unidentified Indian; Brahmagupta (7th century) treated it as a number and gave rules for its arithmetic."
+  },
+  "MQ-067662": {
+   "x": "दिए गए विकल्पों में नालन्दा सबसे पुराना है; प्राचीन भारत का सबसे पुराना शिक्षा-केंद्र तक्षशिला माना जाता है।",
+   "xe": "Among the given options Nalanda is the oldest; Takshashila is regarded as the oldest centre of learning in ancient India."
+  },
+  "MQ-063655": {
+   "x": "दिए गए विकल्पों में कालीबंगा अपने मृद्भांडों के लिए जाना जाता है; इसकी सबसे प्रसिद्ध पहचान जुते हुए खेत के प्रमाण हैं।",
+   "xe": "Among the given options Kalibangan is known for its pottery; it is best known for the evidence of a ploughed field."
+  },
+  "MQ-069011": {
+   "x": "विजयनगर के देवराय प्रथम ने तुर्की धनुषधारियों को नियुक्त किया; मुसलमान सैनिकों की बड़े पैमाने पर भर्ती का श्रेय प्रायः देवराय द्वितीय को मिलता है।",
+   "xe": "Devaraya I of Vijayanagara employed Turkish archers; large-scale recruitment of Muslim soldiers is usually credited to Devaraya II."
+  },
+  "MQ-063268": {
+   "x": "इस परीक्षा-प्रश्न के अनुसार मध्यकाल 8वीं से 16वीं शताब्दी तक माना गया है; कई पुस्तकें इसे 18वीं शताब्दी तक मानती हैं।",
+   "xe": "This exam question takes the medieval period as the 8th to the 16th century; many books extend it to the 18th century."
+  },
+  "MQ-068477": {
+   "x": "मुहम्मद बिन तुगलक का दीवान-ए-अमीर-कोही खेती बढ़ाने हेतु किसानों को कृषि-ऋण देने से जुड़ा विभाग था।",
+   "xe": "Muhammad bin Tughlaq's Diwan-i-Amir-Kohi was the department that gave agricultural loans to farmers to expand cultivation."
+  },
+  "MQ-004866": {
+   "x": "रेशम का धागा लार्वा स्रावित करता है, पर व्यापारिक रेशम प्यूपा-अवस्था वाले कोकून से प्राप्त होता है।",
+   "xe": "The silk thread is secreted by the larva, but commercial silk is obtained from the cocoon of the pupal stage."
+  },
+  "MQ-004878": {
+   "x": "रेशम का धागा लार्वा स्रावित करता है, पर व्यापारिक रेशम प्यूपा-अवस्था वाले कोकून से प्राप्त होता है।",
+   "xe": "The silk thread is secreted by the larva, but commercial silk is obtained from the cocoon of the pupal stage."
+  },
+  "MQ-006417": {
+   "x": "एस्परजिलस कवक का उपयोग साके जैसी मदिरा, सोया सॉस और सिट्रिक अम्ल बनाने में होता है।",
+   "xe": "The fungus Aspergillus is used in making alcoholic drinks such as sake, soy sauce and citric acid."
+  },
+  "MQ-009892": {
+   "x": "यकृत में कैरोटीन से विटामिन A का संश्लेषण होता है; विटामिन K आंत के जीवाणु बनाते हैं।",
+   "xe": "The liver synthesises vitamin A from carotene; vitamin K is made by intestinal bacteria."
+  },
+  "MQ-009900": {
+   "x": "विटामिन A (रेटिनॉल) को संक्रमण-रोधी विटामिन कहा जाता है।",
+   "xe": "Vitamin A (retinol) is called the anti-infection vitamin."
+  },
+  "MQ-006798": {
+   "x": "मिलर-यूरे प्रयोग (1953) में मीथेन, अमोनिया, हाइड्रोजन और जलवाष्प ली गईं; 1958 के प्रयोग में हाइड्रोजन सल्फ़ाइड भी मिलाई गई।",
+   "xe": "The Miller-Urey experiment (1953) used methane, ammonia, hydrogen and water vapour; a 1958 experiment also included hydrogen sulphide."
+  },
+  "MQ-011312": {
+   "x": "दिए विकल्पों में सल्फा ड्रग (1932) सबसे पुराना है; प्राकृतिक प्रतिजैविक पेनिसिलिन की खोज 1928 में हुई थी।",
+   "xe": "Among the given options, sulpha drug (1932) is the oldest; the natural antibiotic penicillin was discovered in 1928."
+  },
+  "MQ-006012": {
+   "x": "जैववर्गिकी (बायोसिस्टमैटिक्स) की मूल इकाई इकोटाइप मानी जाती है, जबकि सामान्य वर्गीकरण (टैक्सोनॉमी) की मूल इकाई जाति (स्पीशीज़) है।",
+   "xe": "The basic unit of biosystematics is considered to be the ecotype, whereas the basic unit of general taxonomy is the species."
+  },
+  "MQ-028611": {
+   "x": "2018 में राजीव कुमार नीति आयोग के उपाध्यक्ष थे (2017–2022); उनके बाद सुमन बेरी (मई 2022 से) और अब अशोक कुमार लाहिड़ी (नियुक्ति 24 अप्रैल 2026) उपाध्यक्ष हैं।",
+   "xe": "In 2018 Rajiv Kumar was the Vice-Chairman of NITI Aayog (2017–2022); Suman Bery followed (from May 2022), and now Ashok Kumar Lahiri (appointed 24 April 2026) is the Vice-Chairman.",
+   "f": [
+    "2018 में राजीव कुमार नीति आयोग के उपाध्यक्ष थे; मई 2022 से सुमन बेरी और 8 मई 2026 से अशोक कुमार लाहिड़ी इस पद पर आए।"
+   ]
+  },
+  "MQ-027042": {
+   "x": "बैंकिंग में ADF का पूर्ण रूप ऑटोमेटेड डेटा फ्लो है।",
+   "xe": "In banking, ADF stands for Automated Data Flow."
+  },
+  "MQ-027045": {
+   "x": "बैंकिंग में ADF का पूर्ण रूप ऑटोमेटेड डेटा फ्लो है।",
+   "xe": "In banking, ADF stands for Automated Data Flow."
+  },
+  "MQ-027555": {
+   "x": "सरकार का व्यय उसके राजस्व से अधिक होने की स्थिति वित्त की कमी (घाटा) कहलाती है।",
+   "xe": "A situation in which government expenditure exceeds its revenue is called a deficit."
+  },
+  "MQ-130782": {
+   "x": "फ़िनलैंड की एकसदनीय संसद को ‘एडुस्कुंटा’ कहते हैं।",
+   "xe": "Finland's unicameral parliament is called the 'Eduskunta'."
+  },
+  "MQ-024174": {
+   "x": "धुआँरहित (डबल-बेस) बारूद नाइट्रोसेलुलोस और नाइट्रोग्लिसरीन से बनता है; काला बारूद शोरा, गंधक और चारकोल का मिश्रण है।",
+   "xe": "Smokeless (double-base) powder is made from nitrocellulose and nitroglycerine; black powder is a mixture of saltpetre, sulphur and charcoal."
+  },
+  "MQ-022471": {
+   "x": "ट्यूबलाइट में कम दाब पर आर्गन या नियॉन जैसी अक्रिय गैस के साथ पारे की वाष्प भरी होती है।",
+   "xe": "A tube light contains mercury vapour with an inert gas such as argon or neon at low pressure."
+  },
+  "MQ-021729": {
+   "x": "कैल्शियम, जस्ता, लोहा और ताँबे में कैल्शियम सबसे अधिक अभिक्रियाशील धातु है।",
+   "xe": "Among calcium, zinc, iron and copper, calcium is the most reactive metal."
+  },
+  "MQ-023847": {
+   "x": "ऑयल गैस में हाइड्रोजन, मीथेन, एथिलीन व कार्बन मोनोऑक्साइड होते हैं, अर्थात संतृप्त व असंतृप्त दोनों हाइड्रोकार्बन।",
+   "xe": "Oil gas contains hydrogen, methane, ethylene and carbon monoxide, that is, both saturated and unsaturated hydrocarbons."
+  },
+  "MQ-004092": {
+   "x": "बिहार लोक सेवाओं का अधिकार अधिनियम 25 जुलाई 2011 को बना और 15 अगस्त 2011 से लागू हुआ।",
+   "xe": "The Bihar Right to Public Services Act was enacted on 25 July 2011 and came into force on 15 August 2011."
+  },
+  "MQ-003745": {
+   "x": "1 अप्रैल 1936 को उड़ीसा के अलग होने से बिहार स्वतंत्र प्रांत बना; पटना 1912 से राजधानी थी।",
+   "xe": "On 1 April 1936 Bihar became a separate province when Orissa was carved out; Patna had been the capital since 1912."
+  },
+  "MQ-044100": {
+   "x": "अपने नागरिकों पर कार्बन कर का प्रस्ताव करने वाला पहला देश न्यूज़ीलैंड माना गया; कार्बन कर सबसे पहले फ़िनलैंड ने 1990 में लागू किया।",
+   "xe": "New Zealand is regarded as the first country to propose a carbon tax on its people; Finland was the first to actually impose one, in 1990."
+  },
+  "MQ-044116": {
+   "x": "कार्बन कर सबसे पहले फ़िनलैंड (1990) ने लगाया, फिर स्वीडन और नॉर्वे (1991) ने।",
+   "xe": "Finland was the first to levy a carbon tax (1990), followed by Sweden and Norway (1991)."
+  },
+  "MQ-102596": {
+   "x": "1993 में Hg-Ba-Ca-Cu-O यौगिक में लगभग 133 K पर अतिचालकता मिली; 2013 तक सामान्य दाब पर यही (~133–135 K) उच्चतम था।",
+   "xe": "In 1993 an Hg-Ba-Ca-Cu-O compound showed superconductivity at about 133 K; until 2013 this (about 133–135 K) was the highest at ordinary pressure."
+  },
+  "MQ-106038": {
+   "x": "द्रव की मात्रा वही रहे और तली का क्षेत्रफल आधा हो, तो द्रव की ऊँचाई दुगुनी हो जाती है; दाब ऊँचाई पर निर्भर है (P = hρg), इसलिए दाब भी दुगुना होगा।",
+   "xe": "If the amount of liquid stays the same and the base area is halved, the height of the liquid doubles; pressure depends on height (P = hρg), so the pressure also doubles."
+  },
+  "MQ-133882": {
+   "x": "कंप्यूटर के संसाधनों का प्रबंधन ऑपरेटिंग सिस्टम करता है, जो एक सिस्टम प्रोग्राम है।",
+   "xe": "Computer resources are managed by the operating system, which is a system program."
+  },
+  "MQ-051551": {
+   "x": "भारत का पहला उर्वरक कारखाना 1906 में रानीपेट (तमिलनाडु) में लगा; सिंदरी (1951) पहला बड़ा सार्वजनिक क्षेत्र संयंत्र था।",
+   "xe": "India's first fertiliser factory was set up at Ranipet (Tamil Nadu) in 1906; Sindri (1951) was the first large public sector plant."
+  },
+  "MQ-051555": {
+   "x": "भारत की पहली जूट मिल 1855 में कलकत्ता के पास रिशरा (प. बंगाल) में स्थापित हुई।",
+   "xe": "India's first jute mill was set up in 1855 at Rishra near Calcutta (West Bengal)."
+  },
+  "MQ-053355": {
+   "x": "पृथ्वी की सबसे लंबी पर्वतमाला जलमग्न मध्य-महासागरीय कटक (जिसका भाग मध्य-अटलांटिक कटक है) है; स्थल पर एंडीज़ सबसे लंबी है।",
+   "xe": "The longest mountain range on Earth is the submerged mid-ocean ridge (of which the Mid-Atlantic Ridge is a part); on land the Andes are the longest."
+  },
+  "MQ-053369": {
+   "x": "पृथ्वी की सबसे लंबी पर्वतमाला जलमग्न मध्य-महासागरीय कटक (जिसका भाग मध्य-अटलांटिक कटक है) है; स्थल पर एंडीज़ सबसे लंबी है।",
+   "xe": "The longest mountain range on Earth is the submerged mid-ocean ridge (of which the Mid-Atlantic Ridge is a part); on land the Andes are the longest."
+  },
+  "MQ-049368": {
+   "x": "लैटेराइट मिट्टी पश्चिम बंगाल, आंध्र प्रदेश, ओडिशा, केरल, कर्नाटक और तमिलनाडु के भागों में मिलती है।",
+   "xe": "Laterite soil is found in parts of West Bengal, Andhra Pradesh, Odisha, Kerala, Karnataka and Tamil Nadu."
+  },
+  "MQ-051751": {
+   "x": "दिए गए विकल्पों में उत्तर प्रदेश सही है; 2000 के दशक की शुरुआत में कुल सड़क-लंबाई में महाराष्ट्र प्रथम और उत्तर प्रदेश दूसरे स्थान पर था।",
+   "xe": "Among the given options Uttar Pradesh is correct; in the early 2000s Maharashtra was first and Uttar Pradesh second in total road length."
+  },
+  "MQ-051833": {
+   "x": "मई 2025 में पत्तन मंत्रालय के अनुसार न्हावा शेवा (जवाहरलाल नेहरू बंदरगाह) भारत का सबसे बड़ा कंटेनर बंदरगाह था। 2025-26 में यह सरकारी प्रमुख बंदरगाहों में सबसे बड़ा है, पर कुल कंटेनर मात्रा में निजी मुंद्रा बंदरगाह आगे है।",
+   "xe": "In May 2025, according to the Ministry of Ports, Nhava Sheva (Jawaharlal Nehru Port) was India's largest container port. In 2025-26 it is the largest among the government's major ports, but the private Mundra port is ahead in total container volume."
+  },
+  "MQ-052017": {
+   "x": "2012 में बिहार का महात्मा गांधी सेतु नदी पर बना सबसे लंबा पुल था; बाद में असम का भूपेन हजारिका सेतु (9.15 किमी) और अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+   "xe": "In 2012 the Mahatma Gandhi Setu in Bihar was the longest river bridge; later Assam's Bhupen Hazarika Setu (9.15 km), and now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+  },
+  "MQ-052018": {
+   "x": "2012 में बिहार का महात्मा गांधी सेतु नदी पर बना सबसे लंबा पुल था; बाद में असम का भूपेन हजारिका सेतु (9.15 किमी) और अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+   "xe": "In 2012 the Mahatma Gandhi Setu in Bihar was the longest river bridge; later Assam's Bhupen Hazarika Setu (9.15 km), and now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+  },
+  "MQ-052021": {
+   "x": "2024 में असम का भूपेन हजारिका (धोला–सदिया) सेतु (9.15 किमी) नदी पर बना सबसे लंबा पुल था; अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+   "xe": "In 2024 Assam's Bhupen Hazarika (Dhola–Sadiya) Setu (9.15 km) was the longest river bridge; now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest.",
+   "f": [
+    "2024 तक असम का भूपेन हजारिका (ढोला-सदिया) सेतु (9.15 किमी) नदी पर बना भारत का सबसे लंबा पुल था; बिहार में गंगा पर बना नीतीश सेतु (कच्ची दरगाह-बिदुपुर, लगभग 9.76 किमी, 21 नवंबर 2026) अब इससे लंबा है।"
+   ]
+  },
+  "MQ-054372": {
+   "x": "ट्रांस-साइबेरियन विश्व का सबसे लंबा रेलमार्ग है; मुख्य लाइन मॉस्को से व्लादिवोस्तोक तक, NCERT इसे सेंट पीटर्सबर्ग से व्लादिवोस्तोक बताता है।",
+   "xe": "The Trans-Siberian is the world's longest railway; its main line runs from Moscow to Vladivostok, while NCERT describes it as St. Petersburg to Vladivostok."
+  },
+  "MQ-050928": {
+   "x": "2002 में कोयला उत्पादन में झारखंड प्रथम था; 2024-25 में ओडिशा सबसे बड़ा उत्पादक है।",
+   "xe": "In 2002 Jharkhand was first in coal production; in 2024-25 Odisha is the largest producer."
+  },
+  "MQ-052117": {
+   "x": "जनगणना 2011 के अनुसार नगरों की सूची में कपूरथला (पंजाब) की आबादी (98,916) सबसे कम थी।",
+   "xe": "Among the listed cities, Kapurthala (Punjab) had the smallest population (98,916) in Census 2011."
+  },
+  "MQ-045751": {
+   "x": "दिए विकल्पों में कोटोपैक्सी (इक्वाडोर) सबसे ऊँचा ज्वालामुखी है; विश्व का सबसे ऊँचा ज्वालामुखी ओजोस डेल सालाडो (चिली-अर्जेंटीना) माना जाता है।",
+   "xe": "Among the given options, Cotopaxi (Ecuador) is the highest volcano; the world's highest volcano is considered to be Ojos del Salado (Chile-Argentina)."
+  },
+  "MQ-049827": {
+   "x": "2002 के आसपास दिए विकल्पों में गन्ने की प्रति हेक्टेयर उपज महाराष्ट्र में सर्वाधिक थी; सभी राज्यों में तमिलनाडु आगे था।",
+   "xe": "Around 2002, among the given options, Maharashtra had the highest sugarcane yield per hectare; among all states Tamil Nadu was ahead."
+  },
+  "MQ-050011": {
+   "x": "कैच (आपातकालीन) फसलें वे हैं जो नियमित फसल विफल होने पर उसके स्थान पर बोई जाती हैं।",
+   "xe": "Catch (contingency) crops are sown in place of a regular crop when it fails."
+  },
+  "MQ-050562": {
+   "x": "शुद्ध सिंचित क्षेत्र में नहरों के हिस्से के आधार पर (2016-17) बिहार, उत्तर प्रदेश, पंजाब और आंध्र प्रदेश में आंध्र प्रदेश नहर सिंचाई पर सर्वाधिक आश्रित है।",
+   "xe": "By the share of canals in net irrigated area (2016-17), Andhra Pradesh depends most on canal irrigation among Bihar, Uttar Pradesh, Punjab and Andhra Pradesh."
+  },
+  "MQ-116653": {
+   "x": "दिए गए विकल्पों में पद्मजा नायडू (पश्चिम बंगाल, 1956–1967) सबसे लंबे समय तक राज्यपाल रहीं; एक ही राज्य में सबसे लंबे समय तक राज्यपाल एम.एम. जैकब (मेघालय, 1995–2007) रहे।",
+   "xe": "Among the given options Padmaja Naidu (West Bengal, 1956–1967) was the longest-serving Governor; the longest-serving Governor of a single state was M.M. Jacob (Meghalaya, 1995–2007)."
+  },
+  "MQ-116657": {
+   "x": "दिए गए विकल्पों में पद्मजा नायडू (पश्चिम बंगाल, 1956–1967) सबसे लंबे समय तक राज्यपाल रहीं; एक ही राज्य में सबसे लंबे समय तक राज्यपाल एम.एम. जैकब (मेघालय, 1995–2007) रहे।",
+   "xe": "Among the given options Padmaja Naidu (West Bengal, 1956–1967) was the longest-serving Governor; the longest-serving Governor of a single state was M.M. Jacob (Meghalaya, 1995–2007)."
+  },
+  "MQ-111515": {
+   "x": "दिए गए विकल्पों में स्वराज पार्टी (1934) सही है; व्यक्ति के रूप में संविधान सभा का विचार सबसे पहले 1934 में एम.एन. रॉय ने रखा।",
+   "xe": "Among the given options the Swaraj Party (1934) is correct; as an individual, M.N. Roy first put forward the idea of a Constituent Assembly in 1934."
+  },
+  "MQ-115810": {
+   "x": "अनुच्छेद 21 प्राण और दैहिक स्वतंत्रता दोनों का संरक्षण देता है।",
+   "xe": "Article 21 protects both life and personal liberty."
+  },
+  "MQ-017038": {
+   "x": "सोनमर्ग (Z-मोड़) सुरंग का उद्घाटन प्रधानमंत्री ने 13 जनवरी 2025 को किया, जिससे श्रीनगर-सोनमर्ग में वर्ष-भर आवागमन संभव हुआ; प्रश्न में जनवरी 2026 छपा है।",
+   "xe": "The Prime Minister inaugurated the Sonamarg (Z-Morh) tunnel on 13 January 2025, allowing year-round travel between Srinagar and Sonamarg; the question prints January 2026."
+  },
+  "MQ-013492": {
+   "x": "नंदकिशोर यादव फ़रवरी 2024 से नवंबर 2025 तक बिहार विधानसभा अध्यक्ष रहे; 2 दिसंबर 2025 से डॉ. प्रेम कुमार अध्यक्ष हैं।",
+   "xe": "Nand Kishore Yadav was Speaker of the Bihar Legislative Assembly from February 2024 to November 2025; Dr. Prem Kumar has been Speaker since 2 December 2025."
+  },
+  "MQ-012979": {
+   "x": "अक्टूबर 2022 तक नवीनतम गांधी शांति पुरस्कार (2020) बांग्लादेश के शेख मुजीबुर रहमान को था; 2021 का पुरस्कार गीता प्रेस (भारत) को जून 2023 में घोषित हुआ।",
+   "xe": "As of October 2022 the latest Gandhi Peace Prize (2020) was that of Sheikh Mujibur Rahman of Bangladesh; the 2021 prize for Gita Press (India) was announced in June 2023."
+  },
+  "MQ-014806": {
+   "x": "2016 में सीरिया के राष्ट्रपति बशर अल-असद थे; दिसंबर 2024 में उनका शासन समाप्त हुआ और जनवरी 2025 से अहमद अल-शरा (अंतरिम) राष्ट्रपति हैं।",
+   "xe": "In 2016 Bashar al-Assad was the President of Syria; his rule ended in December 2024 and Ahmed al-Sharaa has been the (interim) President since January 2025."
+  },
+  "MQ-015546": {
+   "x": "2008 में प्रतिभा पाटिल राष्ट्रपति थीं (2007–2012); 25 जुलाई 2022 से द्रौपदी मुर्मू राष्ट्रपति हैं।",
+   "xe": "In 2008 Pratibha Patil was President (2007–2012); Droupadi Murmu has been President since 25 July 2022."
+  },
+  "MQ-015547": {
+   "x": "2008 में के.जी. बालकृष्णन CJI थे (जनवरी 2007–मई 2010); दिसंबर 2026 तक CJI सूर्य कांत हैं।",
+   "xe": "In 2008 K.G. Balakrishnan was the CJI (January 2007–May 2010); as of December 2026 the CJI is Surya Kant."
+  },
+  "MQ-015550": {
+   "x": "2021 में रामनाथ कोविंद राष्ट्रपति थे (2017–2022); 25 जुलाई 2022 से द्रौपदी मुर्मू राष्ट्रपति हैं।",
+   "xe": "In 2021 Ram Nath Kovind was President (2017–2022); Droupadi Murmu has been President since 25 July 2022."
+  },
+  "MQ-015551": {
+   "x": "अगस्त 2024 में डी.वाई. चंद्रचूड़ CJI थे (नवंबर 2022–नवंबर 2024); 24 नवंबर 2025 से सूर्य कांत CJI हैं।",
+   "xe": "In August 2024 D.Y. Chandrachud was the CJI (November 2022–November 2024); Surya Kant has been the CJI since 24 November 2025."
+  },
+  "MQ-015650": {
+   "x": "2017 में नीति आयोग के CEO अमिताभ कांत थे (2016–2022); 17 अगस्त 2026 से अनुराग जैन CEO हैं।",
+   "xe": "In 2017 Amitabh Kant was the CEO of NITI Aayog (2016–2022); Anurag Jain has been the CEO since 17 August 2026."
+  },
+  "MQ-015722": {
+   "x": "अगस्त 2024 में SEBI की अध्यक्ष माधबी पुरी बुच थीं; 1 मार्च 2025 से तुहिन कांत पांडेय SEBI अध्यक्ष हैं।",
+   "xe": "In August 2024 Madhabi Puri Buch was the SEBI Chairperson; Tuhin Kanta Pandey has been the SEBI Chairman since 1 March 2025."
+  },
+  "MQ-015723": {
+   "x": "2024 में बी.वी.आर. सुब्रह्मण्यम नीति आयोग के CEO थे (फ़रवरी 2023 से फ़रवरी 2026); 17 अगस्त 2026 से अनुराग जैन CEO हैं।",
+   "xe": "In 2024 B.V.R. Subrahmanyam was the CEO of NITI Aayog (February 2023 to February 2026); Anurag Jain has been the CEO since 17 August 2026."
+  },
+  "MQ-015724": {
+   "x": "अगस्त 2024 तक SBI अध्यक्ष दिनेश खारा थे; 28 अगस्त 2024 से सी.एस. सेट्टी SBI अध्यक्ष हैं।",
+   "xe": "Dinesh Khara was the SBI Chairman until August 2024; C.S. Setty has been the Chairman since 28 August 2024."
+  },
+  "MQ-015725": {
+   "x": "2024 में बी.वी.आर. सुब्रह्मण्यम नीति आयोग के CEO थे (फ़रवरी 2023 से फ़रवरी 2026); 17 अगस्त 2026 से अनुराग जैन CEO हैं।",
+   "xe": "In 2024 B.V.R. Subrahmanyam was the CEO of NITI Aayog (February 2023 to February 2026); Anurag Jain has been the CEO since 17 August 2026."
+  },
+  "MQ-015729": {
+   "x": "2022 में RBI गवर्नर शक्तिकांत दास थे; 11 दिसंबर 2024 से संजय मल्होत्रा RBI गवर्नर हैं।",
+   "xe": "In 2022 Shaktikanta Das was the RBI Governor; Sanjay Malhotra has been the Governor since 11 December 2024."
+  },
+  "MQ-015730": {
+   "x": "2022 में सुमन बेरी नीति आयोग के उपाध्यक्ष थे (1 मई 2022 से); अब अशोक कुमार लाहिड़ी (नियुक्ति 24 अप्रैल 2026) उपाध्यक्ष हैं।",
+   "xe": "In 2022 Suman Bery was the Vice-Chairman of NITI Aayog (from 1 May 2022); now Ashok Kumar Lahiri (appointed 24 April 2026) is the Vice-Chairman."
+  },
+  "MQ-015839": {
+   "q": "25 दिसंबर 2026 की स्थिति के अनुसार भारत के विदेश सचिव कौन हैं?",
+   "qe": "Who is India's Foreign Secretary as on 25 December 2026?",
+   "x": "(c) 25 दिसंबर 2026 को विक्रम मिस्री विदेश सचिव हैं; 30 दिसंबर 2026 से पवन कपूर यह पद सँभालेंगे। मिस्री से पहले विनय मोहन क्वात्रा विदेश सचिव थे। एस. जयशंकर विदेश मंत्री हैं, सचिव नहीं।",
+   "xe": "As on 25 December 2026 Vikram Misri is Foreign Secretary; Pavan Kapoor is to take over on 30 December 2026. Before Misri, Vinay Mohan Kwatra was Foreign Secretary. S. Jaishankar is External Affairs Minister, not Secretary.",
+   "f": [
+    "15 जुलाई 2024 से विक्रम मिस्री भारत के विदेश सचिव हैं; 30 दिसंबर 2026 से पवन कपूर यह पद सँभालेंगे।"
+   ]
+  },
+  "MQ-027351": {
+   "a": 0,
+   "x": "(a) वित्त मंत्री यशवंत सिन्हा ने 27 फ़रवरी 1999 को पहली बार बजट शाम 5 बजे की जगह सुबह 11 बजे पेश किया। शाम 5 बजे का समय अंग्रेज़ों के ज़माने से चला आ रहा था।",
+   "xe": "Finance Minister Yashwant Sinha presented the Budget at 11 am instead of 5 pm for the first time on 27 February 1999. The 5 pm timing dated from the British era.",
+   "f": [
+    "केंद्रीय बजट सुबह 11 बजे पेश करने की परंपरा 1999 में शुरू हुई।"
+   ]
+  }
+ },
+ "drop": [
+  "MQ-021269",
+  "MQ-042595",
+  "MQ-042995",
+  "MQ-051547",
+  "MQ-065816",
+  "MQ-082675",
+  "MQ-082919",
+  "MQ-085719",
+  "MQ-086989",
+  "MQ-091431",
+  "MQ-092150",
+  "MQ-101972",
+  "MQ-104870",
+  "MQ-105233",
+  "MQ-105881",
+  "MQ-105932",
+  "MQ-105936",
+  "MQ-108185",
+  "MQ-125070",
+  "MQ-126500",
+  "MQ-129727"
+ ],
+ "paper_only": [
+  "MQ-025898",
+  "MQ-026381",
+  "MQ-027731",
+  "MQ-043321",
+  "MQ-055853",
+  "MQ-056702",
+  "MQ-058409",
+  "MQ-058418",
+  "MQ-059588",
+  "MQ-059603",
+  "MQ-080106",
+  "MQ-093384",
+  "MQ-099322",
+  "MQ-099785",
+  "MQ-125071",
+  "MQ-126577",
+  "MQ-132595"
+ ]
+}

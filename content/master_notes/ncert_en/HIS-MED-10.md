@@ -81,7 +81,7 @@ In the seventeenth century, Sikhs were no longer just a religious sect but began
 - **Guru Tegh Bahadur** was executed in **1675** on the orders of **Aurangzeb**. (SSC Section Officer (Commercial Audit) 2001)
 - The **far-reaching consequence** of this politicization was the formation of the **Khalsa** in **1699**.
 
-## 6. Guru Gobind Singh and the Khalsa
+## 6. Guru Gobind Singh and the Khalsa (1699)
 
 Guru Gobind Singh transformed the Sikhs into a disciplined military-religious organization. This is the most frequently asked part of this topic.
 

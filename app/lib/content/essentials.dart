@@ -3,6 +3,8 @@
 /// (exams[] से छाँटा; बिना exam-टैग वाले डेक सब परीक्षाओं में)।
 library;
 
+import '../core/pro_access.dart';
+
 /// किट-क्रम (निदेशक): Maths, Reasoning, English, हिंदी, Science, Polity, History, Bihar GK, Computer, GK, Geography
 enum KitId { maths, reasoning, english, hindi, science, polity, history, bihar, computer, gk, geography }
 
@@ -21,7 +23,8 @@ class KitPrices {
   };
 
   /// ट्रायल संस्करण: सब मुफ़्त, पर कीमत दिखती है ("200 · अभी मुफ़्त")
-  static const trialAllFree = true;
+  /// 25 दिसं: महीना ख़त्म होने पर (ProAccess.strict) बीच/एडवांस स्तर सिक्कों से या PRO में
+  static bool get trialAllFree => !ProAccess.strict;
 
   /// हर कार्ड जो "पक्का" बने
   static const cardPakka = 1;
@@ -98,10 +101,11 @@ class EssDeck {
     this.whyEn,
     this.priority = 3,
     this.src,
+    this.srcEn,
     required this.cards,
   });
   final String id, kit, hi, mode;
-  final String? en, why, whyEn, src;
+  final String? en, why, whyEn, src, srcEn;
   final KitLevel level;
   final int priority;
   final List<EssCard> cards;
@@ -111,6 +115,14 @@ class EssDeck {
 
   /// कार्ड का स्रोत (कार्ड पर अलग न हो तो डेक का)
   String? sourceOf(EssCard c) => c.src ?? src;
+
+  /// छात्र को दिखने लायक स्रोत (समीक्षा 12 🔴1): डेवलपर-पंक्ति ("गणना: Python (tools/build_maths.py), VALIDATE.py…")
+  /// कभी न दिखे → null; किताब/संस्था वाले स्रोत से URL हटाकर केवल नाम।
+  String? get studentSrc => studentSource(src);
+  String? studentSrcIn(String lang) => lang == 'en' && srcEn != null ? studentSource(srcEn) : studentSrc;
+
+  /// स्रोत हमारी अपनी गणना/जाँच है (डेवलपर-पंक्ति) → छात्र को केवल "✔ ALFA द्वारा जाँचा गया"
+  bool get alfaChecked => src != null && isDevSource(src!);
 
   /// सबसे नई जाँच-तारीख़ (बदलने वाले तथ्यों के लिए)
   String? get checkedOn {
@@ -131,6 +143,7 @@ class EssDeck {
         whyEn: _s(j['why_en']),
         priority: (j['priority'] as num?)?.toInt() ?? 3,
         src: _s(j['src']),
+        srcEn: _s(j['src_en']),
         cards: [for (final c in (j['cards'] as List? ?? const [])) EssCard.fromJson((c as Map).cast<String, dynamic>())],
       );
 }
@@ -200,4 +213,17 @@ class EssentialsCatalog {
     ];
     return EssentialsCatalog(kits, decks, plan: plan);
   }
+}
+
+/// डेवलपर/पाइपलाइन वाले चिह्न — ये छात्र-दृश्य पाठ में कभी नहीं जाने चाहिए
+final RegExp _devMarks = RegExp(r'\.py\b|tools/|VALIDATE|Python|python|\bpackage\b|पैकेज|\bAPI\b');
+
+bool isDevSource(String s) => _devMarks.hasMatch(s);
+
+/// स्रोत को छात्र-दृश्य रूप में: डेवलपर-पंक्ति → null; " — https://…" / खुला URL हटाया
+String? studentSource(String? s) {
+  if (s == null || s.trim().isEmpty || isDevSource(s)) return null;
+  var t = s.replaceAll(RegExp(r'\s*[—–-]?\s*https?://\S+'), '').trim();
+  t = t.replaceAll(RegExp(r'[\s;,:—–-]+$'), '').trim();
+  return t.isEmpty ? null : t;
 }

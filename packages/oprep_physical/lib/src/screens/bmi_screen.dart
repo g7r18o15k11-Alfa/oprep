@@ -127,8 +127,8 @@ class _BmiScreenState extends State<BmiScreen> {
             LengthLimitingTextInputFormatter(maxLen),
           ],
           textAlign: TextAlign.center,
-          style: numStyle(20),
-          decoration: InputDecoration(labelText: label),
+          style: numStyle(18),
+          decoration: InputDecoration(labelText: label, isDense: true),
           onEditingComplete: () {
             FocusScope.of(context).unfocus();
             _saveProfile();
@@ -140,11 +140,12 @@ class _BmiScreenState extends State<BmiScreen> {
   Widget build(BuildContext context) {
     return themed(Scaffold(
       appBar: AppBar(title: Text(s.t('bmi_title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      // दौर 2 (जाँच-रिपोर्ट #19): कॉम्पैक्ट — कम खाली जगह, छोटे अंक, कटे-कोने खाने (theme)
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [_field(_h, s.t('height_cm')), const SizedBox(width: 10), _field(_w, s.t('weight_kg'))]),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(children: [
               _field(_ay, s.t('age_y'), decimal: false, maxLen: 2),
               const SizedBox(width: 10),
@@ -152,11 +153,11 @@ class _BmiScreenState extends State<BmiScreen> {
             ]),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _result(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _examStandards(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _weightCard(),
       ]),
     ));
@@ -189,7 +190,7 @@ class _BmiScreenState extends State<BmiScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(s.t('your_bmi'), style: pSmall),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(fmtNum(r.bmi), style: numStyle(44, color: color)),
+          Text(fmtNum(r.bmi), style: numStyle(34, color: color)),
           const SizedBox(width: 10),
           Padding(padding: const EdgeInsets.only(bottom: 6), child: PTag(_catLabel(r.category), fg: PC.bg, bg: color)),
         ]),
@@ -281,9 +282,9 @@ class _BmiScreenState extends State<BmiScreen> {
                   Text(s.t(r.groupKey), style: pBody.copyWith(fontSize: 15)),
                   Text(
                     [
-                      if (r.heightCm != null) '${s.t('std_height')} ${_fmt(r.heightCm)} cm',
-                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmt(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmt(r.chestExpandedCm)}' : ''} cm',
-                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmt(r.minWeightKg)} kg',
+                      if (r.heightCm != null) '${s.t('std_height')} ${_fmt(r.heightCm)} ${s.t('u_cm')}',
+                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmt(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmt(r.chestExpandedCm)}' : ''} ${s.t('u_cm')}',
+                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmt(r.minWeightKg)} ${s.t('u_kg')}',
                     ].join(' · '),
                     style: pSmall,
                   ),
@@ -295,7 +296,9 @@ class _BmiScreenState extends State<BmiScreen> {
         const SizedBox(height: 4),
         for (final k in std.noteKeys) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(k), style: pSmall)),
         const SizedBox(height: 4),
-        Text('${s.t('source')}: ${std.source}', style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
+        // पूरा लंबा पता नहीं — सिर्फ़ साइट का नाम (समीक्षा दौर 3)
+        Text('${s.t('source')}: ${Uri.tryParse(std.source)?.host.isNotEmpty == true ? Uri.parse(std.source).host : std.source}',
+            style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
       ]),
     );
   }

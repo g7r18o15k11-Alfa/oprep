@@ -5,14 +5,15 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'flavor.dart';
+import 'trial.dart';
 
 const kUnlockSecret = String.fromEnvironment('OPREP_UNLOCK_SECRET');
 const kFreeTopicsPerSubject = 2;
+const kLifetimeExp = '991231';
 const _b32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 String _code8(String secret, String id, String exp) {
@@ -27,8 +28,7 @@ String _code8(String secret, String id, String exp) {
   return out.toString();
 }
 
-/// कोड बनाना (secret वाली जगह की जाँच/परीक्षण के लिए; असली कोड unlocker_app से बनते हैं)
-@visibleForTesting
+/// कोड बनाना ([Premium.proof] और परीक्षण के लिए; असली कोड पे-रिले/unlocker_app से बनते हैं)
 String codeFor(String secret, String id, String exp) {
   final h = _code8(secret, id, exp);
   return '$exp-${h.substring(0, 4)}-${h.substring(4)}';
@@ -54,6 +54,35 @@ String premiumAppId(String deviceId) {
   return (exp: exp, expired: int.parse(exp) < t);
 }
 
+/// [m] महीने आगे (31 जन + 1 माह = 28/29 फ़र; अनलॉकर और पे-रिले जैसा ही)
+DateTime addMonths(DateTime d, int m) {
+  final last = DateTime.utc(d.year, d.month + m + 1, 0).day;
+  return DateTime.utc(d.year, d.month + m, d.day < last ? d.day : last);
+}
+
+String yymmdd(DateTime d) => [d.year % 100, d.month, d.day].map((x) => '$x'.padLeft(2, '0')).join();
+
+/// फ़्री महीने में लिए प्लान के बचे फ़्री दिन न कटें: प्लान [lastFree] (आख़िरी फ़्री दिन) के बाद से गिना जाए।
+///
+/// अनलॉकर और पुरानी पे-रिले कोड में "भुगतान का दिन + महीने" लिखते हैं। वही महीने [lastFree] से गिनकर असली अंतिम तारीख़
+/// यहीं बनती है। नई रिले दिन पहले से जोड़ देती है; उसकी तारीख़ आगे के दिन से मेल खाती है, इसलिए दोबारा कुछ नहीं जुड़ता।
+/// [from] = फ़्री महीने का पहला दिन, [today] = आज (सब UTC-आधी रात वाले भारत के दिन)।
+String creditFreeDays(String exp, {required DateTime from, required DateTime lastFree, required DateTime today}) {
+  if (exp == kLifetimeExp || today.difference(lastFree).inDays > 90) return exp; // देर से आए कोड में "किस दिन का" पक्का नहीं
+  const plans = [1, 6, 12];
+  for (final m in plans) {
+    if (yymmdd(addMonths(lastFree, m)) == exp) return exp;
+  }
+  final end = today.isBefore(lastFree) ? today : lastFree;
+  final first = from.isAfter(end) ? end : from; // रिलीज़ के दिन (epoch) से पहले की जाँच-ख़रीद
+  for (var d = end; !d.isBefore(first); d = d.subtract(const Duration(days: 1))) {
+    for (final m in plans) {
+      if (yymmdd(addMonths(d, m)) == exp) return yymmdd(addMonths(lastFree, m));
+    }
+  }
+  return exp;
+}
+
 class Premium {
   Premium._();
   static final Premium instance = Premium._();
@@ -61,6 +90,13 @@ class Premium {
   static const _kExp = 'premium_exp';
   SharedPreferences? _prefs;
   String appId = '';
+
+  /// पे-रिले पर "मेरे भुगतान" की चाबी (64 hex): फ़ोन के Android ID से, इसलिए ऐप दोबारा डालने पर वही; ऐप-ID
+  /// (जो रसीद पर छपी है) से निकाली नहीं जा सकती। न दिखाएँ, न log करें।
+  String payKey = '';
+
+  /// चालू PRO का हस्ताक्षर वाला कोड; PRO न हो तो null
+  String? get proof => kUnlockSecret.isEmpty || _exp.isEmpty || !active() ? null : codeFor(kUnlockSecret, appId, _exp);
   String _exp = '';
 
   /// तंत्र चालू? (केवल direct flavor, और secret दिया गया हो)
@@ -84,6 +120,7 @@ class Premium {
       }
     }
     appId = premiumAppId(dv);
+    payKey = crypto.sha256.convert(utf8.encode('oprep-pay|$dv')).toString();
   }
 
   String get appIdShown => appId.length == 8 ? '${appId.substring(0, 4)}-${appId.substring(4)}' : appId;
@@ -95,14 +132,21 @@ class Premium {
     return int.parse(_exp) >= (d.year % 100) * 10000 + d.month * 100 + d.day;
   }
 
+  /// अंतिम तारीख़ YYMMDD (फ़्री दिन जुड़कर); '' = PRO नहीं
+  String get exp => _exp;
+
   String get expText => _exp == '991231' ? 'लाइफ़टाइम' : (_exp.length == 6 ? '${_exp.substring(4, 6)}-${_exp.substring(2, 4)}-20${_exp.substring(0, 2)}' : '');
 
   /// सही कोड हो तो सहेजकर true; (false, expired?) — expired true = कोड सही पर तारीख़ निकल चुकी
   Future<({bool ok, bool expired})> unlock(String raw, {DateTime? now}) async {
     final r = checkUnlockCode(raw, secret: kUnlockSecret, appId: appId, today: now ?? DateTime.now());
     if (r == null) return (ok: false, expired: false);
-    if (r.expired) return (ok: false, expired: true);
-    _exp = r.exp;
+    final tr = Trial.instance;
+    final exp = tr.on ? creditFreeDays(r.exp, from: tr.startDay, lastFree: tr.lastDay, today: tr.today) : r.exp;
+    if (r.expired && exp == r.exp) return (ok: false, expired: true);
+    // चालू PRO इससे आगे तक का है (रिले वही पुराना कोड दोबारा लौटाए): तारीख़ कभी पीछे न जाए
+    if (_exp.compareTo(exp) >= 0) return (ok: true, expired: false);
+    _exp = exp;
     await _prefs?.setString(_kExp, _exp);
     return (ok: true, expired: false);
   }

@@ -1,38 +1,53 @@
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show MusicStyle, ProgressHue;
 import 'package:oprep_avatar/oprep_avatar.dart' show kLevelTable, LevelSystem;
+import 'package:oprep_style/oprep_style.dart' show G;
 
 import '../cloud/sync_logic.dart' show boardWeekly, weekKeyIST;
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../engine/progress.dart' show TestRecord;
 import 'package:oprep_physical/oprep_physical.dart' show PetEngine;
 
-import '../core/coins.dart';
 import '../core/l10n.dart';
 import '../core/storage.dart';
 import '../core/study_time.dart';
 import '../integrations.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart' show AppScope, page, fmtHM, CoinChip, Tag, GfxScope, TonalBtn, PrimaryBtn;
-import '../widgets/gfx/boxes.dart' show SectionBox, BoxRows, GoldStrip;
+import '../widgets/shot_share.dart';
+import '../widgets/common.dart' show AppScope, page, fmtHM, GfxScope;
+import '../widgets/gfx/game.dart' show GameStrip, StripGo, GameBtn, GameBtnKind;
+import '../widgets/player/player.dart' show PlayerBadgeData;
 import '../widgets/today/today_tasks.dart' show TodayTask, buildTodayTasks;
 import '../widgets/fx/fx.dart';
 import '../widgets/fx/reveal.dart';
 import '../widgets/progress/achievements.dart';
 import '../widgets/progress/badges.dart';
+import '../widgets/progress/compact.dart';
+import '../widgets/progress/sheet.dart';
 import '../widgets/progress/fill_bar.dart';
 import '../widgets/progress/hero.dart';
 import '../widgets/progress/sections.dart';
 import '../widgets/progress/stats.dart';
 import '../widgets/progress/study_chart.dart';
+import 'arcade.dart' show appGameMusic;
+import 'coins_hub.dart';
+import 'launchers.dart';
+import 'onboarding.dart' show ProfileEditScreen;
 import 'papers.dart';
+import 'qfilter_sheet.dart';
 import 'shell.dart';
 import 'subject.dart';
+import 'test_runner.dart' show startTest;
 import 'topic.dart';
 
-/// मेरी प्रगति / My Progress (शब्द-सूची REPORT §9): "पढ़ाई भी गेम जितनी मज़ेदार"।
-/// ऊपर लेवल/XP हीरो; फिर आज/हफ़्ता, पढ़ाई-ग्राफ़, विषय-वार तैयारी, मॉक रुझान, PET, बिल्ले, कमज़ोर टॉपिक।
+/// प्रोग्रेस रिपोर्ट (निदेशक, दूसरा फ़ीडबैक भाग 2: पूरा "गेमिंग मोड" — प्लेयर-स्टैट्स / कैरेक्टर-शीट)।
+/// ऊपर का PlayerBar/PageTitle/ToolsRow शेल का है; यहाँ: (सुझाव-पट्टी) → छात्र-कार्ड (साझा PlayerBadge large, XP, आग)
+/// → ढहने वाले खंड (साइड पैनल जैसे): आज/इस हफ़्ते (खुला, 3D पट्टियों की टेबल) · स्टडी टाइम · विषय-प्रोग्रेस · मॉक · PET ·
+/// कमज़ोर टॉपिक (लाल) — बाक़ी सब बंद। खुलते ही क्रमवार उभरना + गिनती चढ़ती; पीछे aurora लूप; हल्का संगीत (🎵 से बंद)।
 /// हर आँकड़ा असली (इसी फ़ोन का डेटा) — कोई नक़ली संख्या नहीं; डेटा न हो तो प्रोत्साहन वाली ख़ाली अवस्था।
 /// हलचल: टैब खुलते ही पट्टियाँ 0 से भरती हैं (एक बार), सूचनाएँ ज़्यादा-से-ज़्यादा 2 प्रति visit।
 class ProgressTab extends StatefulWidget {
@@ -46,12 +61,19 @@ class ProgressTab extends StatefulWidget {
   /// "हल्के इफ़ेक्ट" — छात्र का चुनाव (null = फ़ोन देखकर अपने-आप)
   static const fxKey = 'oprep_fx_v1';
 
-  /// v0.3.7: सुझाव-popup कब (टैब खुलने के बाद); टेस्ट 0 कर सकते हैं · false = कभी नहीं
-  static Duration tipDelay = const Duration(milliseconds: 700);
+  /// दौर 7 (निदेशक): सुझाव अब popup नहीं — पन्ने के ऊपर एक छोटी तिरछी पट्टी · false = पट्टी नहीं (टेस्ट)
   static bool tipsEnabled = true;
 
-  /// हर सुझाव दिन में एक बार (इसी फ़ोन में याद)
-  static const tipKey = 'oprep_pg_tips_v1';
+  /// हल्के संगीत की पसंद (छात्र का 🎵 बटन) — store की key; सेटिंग "खेल का संगीत"/फ़ोन silent अलग से माने जाते हैं
+  static const musicKey = 'oprep_pg_music_v1';
+
+  /// test/proof: सब खंड शुरू से खुले (पूरे पन्ने की तस्वीर); ऐप में false = केवल "आज/इस हफ़्ते" खुला
+  @visibleForTesting
+  static bool debugOpenAll = false;
+
+  /// test: आख़िरी बार किस खाने को छूकर कौन-सा रास्ता खुला (tile_today → 'study' …)
+  @visibleForTesting
+  static String? lastRoute;
 
   @override
   State<ProgressTab> createState() => ProgressTabState();
@@ -65,6 +87,18 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   bool _loadedPrefs = false;
   int _chartMode = 0; // 0 = 7 दिन, 1 = हफ़्ते
   bool _showAllSubjects = false;
+
+  /// कौन-से खंड खुले — केवल "आज/इस हफ़्ते" शुरू में खुला (याद नहीं रखा जाता)
+  final Map<String, bool> _open = {};
+
+  /// हल्का संगीत: छात्र की पसंद, और क्या इसी पन्ने ने चलाया
+  bool _musicOn = true;
+  bool _musicStarted = false;
+
+  /// test: संगीत इस पन्ने ने चलाया हुआ है?
+  @visibleForTesting
+  bool get musicStarted => _musicStarted;
+  final GlobalKey _chartKey = GlobalKey();
   BadgeBook? _book;
 
   // सूचनाएँ
@@ -90,6 +124,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     if (!_loadedPrefs) {
       _loadedPrefs = true;
       _book = BadgeBook(st.store)..load();
+      _musicOn = st.store.read(ProgressTab.musicKey)?['on'] != false;
     }
     _reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _appLite = context.dependOnInheritedWidgetOfExactType<GfxScope>()?.liteMode ?? false;
@@ -104,6 +139,30 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     } else if (vis) {
       _syncClock();
     }
+    // संगीत: पन्ना दिखे और उसके ऊपर कोई दूसरा पन्ना न हो (ModalRoute.isCurrent) — वरना बंद
+    final top = ModalRoute.of(context)?.isCurrent ?? true;
+    (vis && top) ? _startMusic() : _stopMusic();
+  }
+
+  // ------------------------------------------------------------ हल्का संगीत (मौजूदा GameMusic, शांत "focus" शैली)
+  void _startMusic() {
+    if (!_musicOn || _musicStarted) return;
+    _musicStarted = true;
+    unawaited(appGameMusic(AppScope.read(context)).start(MusicStyle.focus, owner: this));
+  }
+
+  void _stopMusic() {
+    if (!_musicStarted) return;
+    _musicStarted = false;
+    // किसी दूसरे पन्ने ने अपना संगीत शुरू कर दिया हो तो उसे न रोकें (F1: शैली नहीं, मालिक से पहचान)
+    appGameMusic(AppScope.read(context)).stop(owner: this);
+  }
+
+  void _toggleMusic() {
+    final st = AppScope.read(context);
+    setState(() => _musicOn = !_musicOn);
+    st.store.write(ProgressTab.musicKey, {'on': _musicOn});
+    _musicOn ? _startMusic() : _stopMusic();
   }
 
   void _syncClock() {
@@ -122,43 +181,34 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _visible) _prepareFacts();
     });
-    if (ProgressTab.tipsEnabled) {
-      _timers.add(Timer(ProgressTab.tipDelay, () {
-        if (mounted && _visible) _maybeTip();
-      }));
-    }
   }
 
-  // ------------------------------------------------------------ v0.3.7 सुझाव-popup (निदेशक)
-  /// छात्र को कुछ बताना/मदद करनी हो (सोमवार का PET टेस्ट, छूटा मॉक, कमज़ोर टॉपिक/ग़लतियाँ) — एक बार में एक,
-  /// छोटा, बंद करने लायक; हर सुझाव दिन में एक ही बार।
-  void _maybeTip() {
-    final st = AppScope.read(context);
+  // ------------------------------------------------------------ सुझाव-पट्टी (दौर 7, निदेशक: popup हटा)
+  /// छात्र को कुछ बताना/मदद करनी हो (सोमवार का PET टेस्ट, छूटा मॉक, ग़लतियाँ) — पन्ने के ऊपर एक ही पट्टी,
+  /// popup नहीं, कुछ रोकती नहीं। छूते ही वही काम खुलता है।
+  TodayTask? _tip(BuildContext context, AppState st) {
+    if (!ProgressTab.tipsEnabled) return null;
     final exam = st.exam;
-    final avail = st.examAvailable(exam);
-    final seen = Map<String, dynamic>.from(st.store.read(ProgressTab.tipKey) ?? const {});
-    final today = st.today;
-    final tasks = buildTodayTasks(context, st, exam, st.mission(exam), avail);
-    final tip = tasks.where((t) => const {'pet', 'missed', 'fix'}.contains(t.id) && !t.done && t.enabled && seen[t.id] != today).firstOrNull;
-    if (tip == null) return;
-    seen[tip.id] = today;
-    st.store.write(ProgressTab.tipKey, seen);
-    if (_toast != null) setState(() => _toast = null);
-    _tipOpen = true;
-    showDialog<void>(
-      context: context,
-      barrierColor: const Color(0x66000000),
-      builder: (c) => ProgressTipPopup(task: tip, onGo: () {
-        Navigator.pop(c);
-        tip.onTap();
-      }),
-    ).whenComplete(() => _tipOpen = false);
+    final tasks = buildTodayTasks(context, st, exam, st.mission(exam), st.examAvailable(exam));
+    return tasks.where((t) => const {'pet', 'missed'}.contains(t.id) && !t.done && t.enabled).firstOrNull;
   }
 
-  /// सुझाव खुला हो तो ऊपर की सूचना नहीं (एक बार में एक ही बात)
-  bool _tipOpen = false;
+  Widget _tipStrip(AppState st, TodayTask tip) => KeyedSubtree(
+        key: const ValueKey('pg_tip'),
+        // दौर 2 (निदेशक): "Fix Mistakes" पट्टी थोड़ी छोटी — 40 dp, केवल शीर्षक (निर्देश अगले पन्ने पर)
+        child: GameStrip(
+          color: tip.color,
+          height: 40,
+          lead: Icon(tip.icon, color: tip.color, size: 20),
+          title: tip.title,
+          titleLines: 2, // 320 / English में "…" नहीं
+          trailing: const StripGo(color: G.gold2),
+          onTap: tip.onTap,
+        ),
+      );
 
   void _leave() {
+    _stopMusic();
     _reveal.pause();
     _clock.stop();
     for (final t in _timers) {
@@ -167,6 +217,12 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     _timers.clear();
     _queue.clear();
     if (_toast != null) setState(() => _toast = null);
+  }
+
+  @override
+  void deactivate() {
+    _stopMusic();
+    super.deactivate();
   }
 
   @override
@@ -210,6 +266,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         newBadges: const [],
       )),
     ];
+    // दौर 9 (समीक्षा 11): स्ट्रीक की पट्टी सिर पर नहीं — वह प्रोफ़ाइल-कार्ड के "दिन स्ट्रीक" खाने में पहले से है
+    facts.removeWhere((f) => f.kind == 'streak');
     // नए बिल्ले एक साथ एक सूचना में (बहुत हों तो)
     final nbFacts = facts.where((f) => f.kind == 'newbadge').toList();
     if (nbFacts.length > 1) {
@@ -230,7 +288,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   }
 
   void _showToast(Fact f) {
-    if (!mounted || !_visible || _toastsThisVisit >= 2 || _tipOpen) return;
+    if (!mounted || !_visible || _toastsThisVisit >= 2) return;
     _toastsThisVisit++;
     final seq = ++_toastSeq;
     setState(() => _toast = f);
@@ -257,9 +315,16 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       clock: _clock,
       child: RevealScope(
         controller: _reveal,
-        child: Aurora(
-          colors: Hues.progress,
+        // पूरे पन्ने के पीछे धीमा लूप-प्रभाव: aurora + तैरते रोशनी-कण (still/lite में स्थिर)
+        // (shell.dart वाला; यहाँ दूसरा नहीं, वह हर स्क्रोल-फ़्रेम में दोहरा बोझ था)। शेयर वाली तस्वीर के समय ही अपना।
+        child: SizedBox.expand(
           child: Stack(children: [
+            Positioned.fill(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: ShotMask.active,
+                builder: (_, on, _) => on ? const Aurora(colors: Hues.progress, phase: .15, particles: true) : const SizedBox.shrink(),
+              ),
+            ),
             NotificationListener<ScrollNotification>(
               onNotification: (n) {
                 _reveal.scheduleCheck();
@@ -268,15 +333,16 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
               child: KeyedSubtree(
                 key: _reveal.viewportKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
-                  children: _sections(context, st),
+                  // शेल का PlayerBar/PageTitle/ToolsRow ऊपर है — यहाँ ऊपर ज़्यादा जगह नहीं
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
+                  children: [for (final (i, w) in _sections(context, st).indexed) PgIntro(index: i, child: w)],
                 ),
               ),
             ),
             Positioned(
               left: 12,
               right: 12,
-              top: 8,
+              top: 6,
               child: _ToastSlot(
                 fact: _toast,
                 text: _toast == null ? '' : _factText(st, _toast!),
@@ -290,130 +356,260 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     );
     // डेटा बदला (जैसे सिक्के) — दिखने वाले हिस्सों की फिर जाँच
     _reveal.scheduleCheck();
-    return Semantics(label: s.t('tab_progress'), container: true, child: fx);
+    // F2.5: ऊपर "स्क्रीनशॉट लेकर शेयर करें" — पूरा दिखता पन्ना (शेल की PlayerBar के बिना) + नाम-पट्टी + ALFA वॉटरमार्क
+    return Semantics(label: s.t('plb_t_progress'), container: true, child: ShotFrame(title: '${s.t('plb_t_progress')} · ${st.examName(st.exam)}', fileTag: 'progress', child: fx));
   }
+
+  bool _isOpen(String id) => _open[id] ?? (id == 'today' || id == 'weak' || ProgressTab.debugOpenAll);
+  void _toggle(String id) => setState(() => _open[id] = !_isOpen(id));
 
   List<Widget> _sections(BuildContext context, AppState st) {
     final s = st.s;
-    final input = AchInput.fromApp(st);
-    final badges = evaluateBadges(input, dates: _book?.dates ?? const {});
-    final earnedN = badges.where((b) => b.earned).length;
     final prog = LevelSystem.progress(st.coins.rankEarned);
     final lv = kLevelTable[st.coins.levelIndex];
     final board = st.cloud.cachedBoard(boardWeekly(st.exam, weekKeyIST(st.now)));
     final hero = HeroData(
-      name: st.profile.name.isEmpty ? s.t('tab_progress') : st.profile.name,
-      levelName: lv.name(st.lang),
       levelColor: lv.color,
-      levelColorDark: lv.colorDark,
       fraction: prog.fraction,
       coinsToNext: prog.isMax ? null : prog.coinsToNext,
       nextLevelName: prog.nextInfo?.name(st.lang),
-      earned: st.coins.rankEarned,
       wallet: st.coins.balance,
       streak: st.streak,
-      badgesEarned: earnedN,
-      badgesTotal: badges.length,
       rank: board?.myRank,
-      next: null,
       levelUpPlay: _levelUpPlay,
     );
     final m = st.repo.manifestIfLoaded(st.exam);
+    final tip = _tip(context, st);
+    final exam = st.exam;
+    final t = st.tracker;
+    final mocks = _mockList(st);
+    final open = st.progress.openMistakes(exam).length;
+    final weakN = st.progress.weakTopics(exam: exam).length;
     return [
-      _header(context, st),
-      const SizedBox(height: 8),
-      HeroCard(
-        d: hero,
-        s: s,
-        avatar: Integrations.avatar(level: st.coins.levelIndex, size: 80, equipped: st.coins.equippedSet, animate: !_reduce && !lite),
-        onCoins: () => _coinRules(context),
-        onNext: null,
-        onRank: () => HomeShell.goTab(context, 5), // v0.3.7: नया लीडरबोर्ड टैब
+      // 25 दिसं: सुझाव-पट्टी और शेयर एक ही पंक्ति में (पहले शेयर के बाईं ओर पूरी पंक्ति ख़ाली थी)
+      Row(key: const ValueKey('pg_shot_row'), children: [
+        if (tip != null) ...[Expanded(child: _tipStrip(st, tip)), const SizedBox(width: 6)] else const Spacer(),
+        ShotShareButton(iconOnly: tip != null),
+      ]),
+      // 25 दिसं (निदेशक): ग़लतियाँ और कमज़ोर टॉपिक सबसे ऊपर, शुरू से खुला
+      // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
+      PgSection(
+        id: 'weak',
+        icon: Icons.healing_rounded,
+        title: s.t('pg_h_weak'),
+        color: G.danger2,
+        titleColor: const Duo(0xFFFF8A8A, 0xFFBD0505),
+        open: _isOpen('weak'),
+        onToggle: () => _toggle('weak'),
+        summary: open > 0 ? '$open' : (weakN > 0 ? '$weakN' : null),
+        summaryColor: G.danger1,
+        child: _weak(context, st, m),
       ),
-      // v0.3.6: अवतार दुकान और पावर-अप "सिक्के कहाँ लगाएँ" (मेनू) में
-      GoldHeading(s.t('pg_h_today'), icon: Icons.bolt_rounded, offset: 0),
-      _todayTiles(st),
-      GoldHeading(
-        s.t('study_time'),
+      Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: HeroCard(
+          d: hero,
+          s: s,
+          badge: PlayerBadgeData.me(st),
+          music: MusicToggle(key: const ValueKey('pg_music'), on: _musicOn, label: s.t('pgr_music'), onTap: _toggleMusic),
+          onProfile: () => _go('profile', () => Navigator.push(context, page(const ProfileEditScreen()))),
+          onCoins: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
+          onRank: () => _go('rank', () => HomeShell.goTab(context, 5)), // लीडरबोर्ड टैब
+          onStreak: () => _go('room', () => HomeShell.goTab(context, 2)), // स्ट्रीक = रोज़ की पढ़ाई (स्टडी रूम)
+        ),
+      ),
+      PgSection(
+        id: 'today',
+        icon: Icons.bolt_rounded,
+        title: s.t('pg_h_today'),
+        color: PX.violet,
+        open: _isOpen('today'),
+        onToggle: () => _toggle('today'),
+        summary: fmtHM(st, t.todaySeconds),
+        child: _todayTiles(context, st),
+      ),
+      PgSection(
+        key: _chartKey,
+        id: 'study',
         icon: Icons.bar_chart_rounded,
-        offset: 1.2,
-        trailing: SegToggle(labels: [s.t('pg_7days'), s.t('pg_weeks')], index: _chartMode, onChanged: (i) => setState(() => _chartMode = i)),
+        title: s.t('pgr_s_study'),
+        color: PX.blue,
+        open: _isOpen('study'),
+        onToggle: () => _toggle('study'),
+        summary: fmtHM(st, t.weekSeconds),
+        child: _studyChart(st),
       ),
-      _studyChart(st),
-      GoldHeading(s.t('pg_h_subjects'), icon: Icons.auto_graph_rounded, offset: 2.4),
-      m != null
-          ? _subjects(context, st, m)
-          : FutureBuilder<Manifest>(
-              future: st.examAvailable(st.exam) ? st.repo.manifest(st.exam) : null,
-              builder: (context, snap) => snap.data == null
-                  ? GlassCard(child: EmptyHint(icon: Icons.menu_book_rounded, text: s.t('pg_empty_subjects')))
-                  : _subjects(context, st, snap.data!),
-            ),
-      GoldHeading(s.t('mock_trend'), icon: Icons.show_chart_rounded, offset: 3.6),
-      _mocks(context, st),
-      if (st.anyPetExam) ...[
-        GoldHeading(s.t('pg_h_pet'), icon: Icons.directions_run_rounded, offset: 4.2),
-        _pet(context, st),
-      ],
-      // v0.3.8 (निदेशक): बिल्लों का पूरा हिस्सा इस पन्ने से हटा (डेटा-कोड बाकी जगहों के लिए रहता है)
-      GoldHeading(s.t('pg_h_weak'), icon: Icons.healing_rounded, offset: 5.4),
-      m != null ? _weak(context, st, m) : _weak(context, st, null),
+      PgSection(
+        id: 'subjects',
+        icon: Icons.auto_graph_rounded,
+        title: s.t('pg_h_subjects'),
+        color: PX.teal,
+        open: _isOpen('subjects'),
+        onToggle: () => _toggle('subjects'),
+        summary: m == null ? null : '${(_overall(st, m) * 100).round()}%',
+        summaryColor: m == null ? null : ProgressHue.at(_overall(st, m)),
+        child: m != null
+            ? _subjects(context, st, m)
+            : FutureBuilder<Manifest>(
+                future: st.examAvailable(st.exam) ? st.repo.manifest(st.exam) : null,
+                builder: (context, snap) => snap.data == null
+                    ? GlassCard(padding: const EdgeInsets.all(12), child: EmptyHint(icon: Icons.menu_book_rounded, text: s.t('pg_empty_subjects')))
+                    : _subjects(context, st, snap.data!),
+              ),
+      ),
+      PgSection(
+        id: 'mock',
+        icon: Icons.show_chart_rounded,
+        title: s.t('pgr_s_mock'),
+        color: PX.pink,
+        open: _isOpen('mock'),
+        onToggle: () => _toggle('mock'),
+        summary: mocks.isEmpty ? null : '${mocks.last.pct.clamp(0, 100).round()}%',
+        child: _mocks(context, st, mocks),
+      ),
+      if (st.anyPetExam)
+        PgSection(
+          id: 'pet',
+          icon: Icons.directions_run_rounded,
+          title: s.t('pg_h_pet'),
+          color: PX.orange,
+          open: _isOpen('pet'),
+          onToggle: () => _toggle('pet'),
+          child: _pet(context, st),
+        ),
     ];
   }
 
-  /// हेडर: ☰ + "मेरी प्रगति" (हर टैब जैसा; सेटिंग और "हल्के इफ़ेक्ट" साइड मेनू/सेटिंग में)
-  Widget _header(BuildContext context, AppState st) => TabHeader(title: st.s.t('tab_progress'), voiceId: 'progress');
+  /// सब विषयों का औसत (सार-मान)
+  double _overall(AppState st, Manifest m) {
+    final cov = subjectCoverage(st, m);
+    if (cov.isEmpty) return 0;
+    return cov.fold(0.0, (a, c) => a + c.fraction) / cov.length;
+  }
 
-  /// v0.3.7 (निदेशक): आज / इस हफ़्ते — खानों की जगह एक डिब्बे में सूची (आइकन · पाठ · मान, बीच में पतली रेखा)
-  Widget _todayTiles(AppState st) {
+  List<TestRecord> _mockList(AppState st) => st.progress.tests
+      .where((t) => t.exam == st.exam && (t.kind == 'weekly_mock' || t.kind == 'full_paper' || t.kind == 'daily_paper'))
+      .take(12)
+      .toList()
+      .reversed
+      .toList();
+
+  /// हर खाने का छूना एक जगह से (test के लिए [ProgressTab.lastRoute]); दूसरा पन्ना खुलने से पहले संगीत बंद
+  void _go(String route, VoidCallback open) {
+    ProgressTab.lastRoute = route;
+    _stopMusic();
+    open();
+  }
+
+  /// "इस हफ़्ते" → इसी पन्ने का हफ़्ते-वार ग्राफ़ (स्टडी-टाइम खंड खुलकर, अलग साप्ताहिक पन्ना ऐप में नहीं)
+  void _openWeekly() {
+    setState(() {
+      _chartMode = 1;
+      _open['study'] = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _chartKey.currentContext;
+      if (c != null && c.mounted) Scrollable.ensureVisible(c, duration: _reduce ? Duration.zero : const Duration(milliseconds: 350), curve: Curves.easeOut);
+    });
+  }
+
+  /// निदेशक (दौर 2): "आज और इस हफ़्ते" — तिरछी 3D चमकती पट्टियों की टेबल (बायाँ कॉलम नाम, दायाँ मान, गिनती चढ़ती)।
+  /// हर पंक्ति छूने पर उसका पन्ना: पढ़ाई टैब · हफ़्ते का ग्राफ़ · आज का क्विज़ · सिक्का-हब · ग़लती-डायरी · पेपर।
+  Widget _todayTiles(BuildContext context, AppState st) {
     final s = st.s;
     final t = st.tracker;
+    final exam = st.exam;
     final df = st.progress.dfByDay[st.today];
     final qn = df == null ? 0 : df[0] + df[2] + df[4];
     final qc = df == null ? 0 : df[1] + df[3] + df[5];
-    final weekDays = st.now.weekday; // सोमवार से आज तक
-    return SectionBox(
+    final pct = qn == 0 ? 0 : (qc * 100 / qn).round();
+    final open = st.progress.openMistakes(exam).length;
+    final tests = st.progress.tests.where((x) => x.exam == exam).length;
+    String hm(double v) => fmtHM(st, v.round());
+    String n(double v) => '${v.round()}';
+    return KeyedSubtree(
       key: const ValueKey('pg_today_list'),
-      tone: PX.violet,
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-      margin: const EdgeInsets.only(top: 8),
-      child: BoxRows(indent: 46, children: [
-        _TodayRow(
+      child: StatTable(rows: [
+        StatRow(
           key: const ValueKey('tile_today'),
+          id: 'today',
+          index: 0,
           icon: Icons.timer_rounded,
           color: PX.violet,
-          label: s.t('pg_today_study'),
-          sub: s.f('pg_goal_pct', {'p': (t.todaySeconds * 100 / StudyTracker.dailyTargetSec).floor()}),
-          value: fmtHM(st, t.todaySeconds),
+          label: s.t('pgx_today'),
+          value: t.todaySeconds.toDouble(),
+          format: hm,
+          progress: t.todaySeconds / StudyTracker.dailyTargetSec,
+          onTap: () => _go('study', () => HomeShell.goTab(context, 1)),
         ),
-        _TodayRow(
+        StatRow(
           key: const ValueKey('tile_week'),
+          id: 'week',
+          index: 1,
           icon: Icons.date_range_rounded,
           color: PX.blue,
-          label: s.t('pg_week_study'),
-          sub: s.f('pg_avg_day', {'t': fmtHM(st, t.weekSeconds ~/ weekDays)}),
-          value: fmtHM(st, t.weekSeconds),
+          label: s.t('pgx_week'),
+          value: t.weekSeconds.toDouble(),
+          format: hm,
+          progress: t.weekSeconds / (StudyTracker.dailyTargetSec * 7),
+          onTap: () => _go('weekly', _openWeekly),
         ),
-        _TodayRow(
+        StatRow(
           key: const ValueKey('tile_q'),
+          id: 'q',
+          index: 2,
           icon: Icons.task_alt_rounded,
           color: PX.teal,
-          label: s.t('pg_today_q'),
-          sub: qn == 0 ? s.t('pg_none_yet') : s.f('pg_correct_pct', {'p': (qc * 100 / qn).round()}),
-          value: '$qn',
+          label: s.t('pgx_q'),
+          value: qn.toDouble(),
+          format: (v) => qn == 0 ? '0' : '${v.round()} · $pct%',
+          progress: qn == 0 ? null : qc / qn,
+          onTap: () => _go(
+              'quiz',
+              () => st.examAvailable(exam)
+                  ? startTest(context, () => Launch.dailyQuiz(st, exam), tag: 'mission_quiz')
+                  : HomeShell.goTab(context, 1)),
         ),
-        _TodayRow(
+        StatRow(
           key: const ValueKey('tile_coins'),
+          id: 'coins',
+          index: 3,
           icon: Icons.monetization_on_rounded,
-          color: PX.gold,
-          label: s.t('pg_today_coins'),
-          sub: s.f('pg_all_time_t', {'t': fmtHM(st, t.allSeconds)}),
-          value: '${st.coins.earnedOn(st.today)}',
+          color: const Color(0xFFB8860B),
+          valueColor: G.gold1,
+          label: s.t('pgx_coins'),
+          value: st.coins.earnedOn(st.today).toDouble(),
+          format: n,
+          onTap: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
+        ),
+        StatRow(
+          key: const ValueKey('tile_mistakes'),
+          id: 'mistakes',
+          index: 4,
+          icon: Icons.replay_rounded,
+          color: G.danger2,
+          valueColor: open > 0 ? const Duo(0xFFFFB3B3, 0xFFBD0505) : C.hi,
+          label: s.t('pgx_mistakes'),
+          value: open.toDouble(),
+          format: n,
+          onTap: () => _go('mistakes', () => startMistakes(context, exam)),
+        ),
+        StatRow(
+          key: const ValueKey('tile_tests'),
+          id: 'tests',
+          index: 5,
+          icon: Icons.assignment_turned_in_rounded,
+          color: PX.pink,
+          label: s.t('pgx_tests'),
+          value: tests.toDouble(),
+          format: n,
+          onTap: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
         ),
       ]),
     );
   }
 
+  /// स्टडी टाइम: ऊपर बड़ा "लक्ष्य 4 घंटे" + 7 दिन | हफ़्ते; स्तंभ (ख़ाली की भी आउटलाइन); नीचे रंगीन आँकड़ा-खाने
   Widget _studyChart(AppState st) {
     final s = st.s;
     final t = st.tracker;
@@ -432,151 +628,122 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final total = secs.fold(0, (a, b) => a + b);
     final goal = weeks ? StudyTracker.dailyTargetSec * 7 : StudyTracker.dailyTargetSec;
     final allEmpty = t.secondsByDay.values.every((v) => v == 0);
-    if (allEmpty) {
-      return GlassCard(
-        accent: PX.violet,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-            height: 150,
-            child: Stack(children: [
-              Positioned.fill(child: CustomPaint(painter: GhostBarsPainter(labels, labels.length - 1))),
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(color: const Color(0xE60B0E14), borderRadius: BorderRadius.circular(12), border: Border.all(color: PX.violet.withValues(alpha: .5))),
-                  child: Text(s.t('pg_empty_chart'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.35)),
-                ),
-              ),
-            ]),
-          ),
-        ]),
-      );
-    }
     final days = weeks ? secs.length : 7;
-    final metGoal = weeks ? secs.where((x) => x >= goal).length : secs.where((x) => x >= goal).length;
+    final metGoal = secs.where((x) => x >= goal).length;
     return GlassCard(
-      accent: PX.violet,
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+      accent: PX.blue,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.flag_rounded, color: PX.gold, size: 22),
+          const SizedBox(width: 4),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(s.f(weeks ? 'pgr_goal_w' : 'pgr_goal', {'h': goal ~/ 3600}),
+                  key: const ValueKey('pg_goal_big'),
+                  maxLines: 1,
+                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 21, fontWeight: FontWeight.w800, color: PX.gold, height: 1.1)),
+            ),
+          ),
+          const SizedBox(width: 6),
+          SegToggle(labels: [s.t('pg_7days'), s.t('pg_weeks')], index: _chartMode, onChanged: (i) => setState(() => _chartMode = i)),
+        ]),
+        const SizedBox(height: 6),
         StudyBarsChart(
           id: weeks ? 'chart_w' : 'chart_d',
           seconds: secs,
           labels: labels,
           goalSec: goal,
-          goalLabel: s.f('pg_goal_line', {'t': s.f('pg_hours', {'h': goal ~/ 3600})}),
+          goalLabel: '',
           fmt: (x) => fmtHM(st, x),
           highlight: secs.length - 1,
+          height: 140,
         ),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: MiniStat(value: fmtHM(st, total), label: s.t(weeks ? 'pg_total_6w' : 'pg_total_7d'))),
-          Expanded(child: MiniStat(value: fmtHM(st, total ~/ days), label: s.t(weeks ? 'pg_avg_week' : 'pg_avg_day_l'))),
-          Expanded(child: MiniStat(value: '$metGoal', label: s.t(weeks ? 'pg_goal_weeks' : 'pg_goal_days'), color: metGoal > 0 ? PX.easy : C.text)),
-        ]),
-        // v0.3.6: स्टडी रूम वाले आँकड़े (महीना, अब तक) यहीं
-        const SizedBox(height: 8),
-        Text(s.f('pg_month_all', {'a': fmtHM(st, t.monthSeconds), 'b': fmtHM(st, t.allSeconds)}),
-            key: const ValueKey('pg_month_all'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700)),
+        if (allEmpty) ...[
+          const SizedBox(height: 4),
+          Text(s.t('pg_empty_chart'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: C.muted, fontWeight: FontWeight.w700, height: 1.3)),
+        ] else ...[
+          const SizedBox(height: 8),
+          StatCells(cells: [
+            StatCell(value: fmtHM(st, total), label: s.t(weeks ? 'pg_total_6w' : 'pg_total_7d'), color: PX.blue),
+            StatCell(value: fmtHM(st, total ~/ days), label: s.t(weeks ? 'pg_avg_week' : 'pg_avg_day_l'), color: PX.violet),
+            StatCell(value: '$metGoal', label: s.t(weeks ? 'pg_goal_weeks' : 'pg_goal_days'), color: metGoal > 0 ? PX.easy : PX.teal),
+          ]),
+        ],
+        // v0.3.6: स्टडी रूम वाले आँकड़े (महीना, अब तक) यहीं — अब रंगीन खानों में
+        const SizedBox(height: 6),
+        Semantics(
+          label: s.f('pg_month_all', {'a': fmtHM(st, t.monthSeconds), 'b': fmtHM(st, t.allSeconds)}),
+          child: StatCells(key: const ValueKey('pg_month_all'), cells: [
+            StatCell(value: fmtHM(st, t.monthSeconds), label: s.t('pgr_month'), color: PX.orange),
+            StatCell(value: fmtHM(st, t.allSeconds), label: s.t('pgr_all'), color: PX.gold),
+          ]),
+        ),
         if (t.selfAll > 0) ...[
           const SizedBox(height: 4),
           Text(s.f('self_total', {'m': t.selfAll}), style: tiny),
         ],
-        const SizedBox(height: 4),
-        Text(s.t('pg_chart_tap'), style: const TextStyle(fontSize: 11.5, color: C.faint)),
       ]),
     );
   }
 
+  /// विषय-वार प्रगति: 2 कॉलम के सघन खाने (52 dp), रंग ProgressHue; छूते ही वह विषय। पहले 6, बाकी "और"।
   Widget _subjects(BuildContext context, AppState st, Manifest m) {
     final s = st.s;
     final cov = subjectCoverage(st, m);
-    final allActive = cov.where((c) => c.active).toList()..sort((a, b) => b.fraction.compareTo(a.fraction) != 0 ? b.fraction.compareTo(a.fraction) : b.attempted.compareTo(a.attempted));
-    // साफ़ पन्ना: सबसे आगे वाले 4 विषय; बाकी "और" में
-    const top = 4;
-    final active = allActive.take(top).toList();
-    final rest = [...allActive.skip(top), ...cov.where((c) => !c.active)];
-    final hiddenActive = allActive.length > top ? allActive.length - top : 0;
-    final hue = {for (final (i, c) in cov.indexed) c.subject.id: subjectHues[i % subjectHues.length]};
-    Widget row(SubjectCoverage c, int i) => SubjectPrepRow(
-          cov: c,
-          name: c.subject.name(st.lang),
-          color: hue[c.subject.id]!,
-          s: s,
-          delay: Duration(milliseconds: 70 * (i % 6)),
-          onTap: () => Navigator.push(context, page(SubjectScreen(exam: m.exam, subject: c.subject))),
-        );
-    return GlassCard(
-      accent: PX.blue,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (active.isEmpty) ...[
-          const SizedBox(height: 6),
-          EmptyHint(icon: Icons.menu_book_rounded, color: PX.blue, text: s.t('pg_empty_subjects')),
-          const SizedBox(height: 6),
-        ],
-        for (final (i, c) in active.indexed) ...[
-          if (i > 0) Divider(height: 8, color: Colors.white.withValues(alpha: .06)),
-          row(c, i),
-        ],
-        if (rest.isNotEmpty) ...[
-          if (_showAllSubjects)
-            for (final (i, c) in rest.indexed) ...[
-              Divider(height: 8, color: Colors.white.withValues(alpha: .06)),
-              row(c, i),
-            ],
-          TextButton.icon(
-            onPressed: () => setState(() => _showAllSubjects = !_showAllSubjects),
-            icon: Icon(_showAllSubjects ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: PX.blue),
-            label: Text(_showAllSubjects ? s.t('pg_less') : s.f(hiddenActive > 0 ? 'pg_more_all' : 'pg_more_subjects', {'n': rest.length}),
-                style: const TextStyle(color: PX.blue, fontWeight: FontWeight.w800, fontSize: 14)),
-          ),
-        ],
+    final active = cov.where((c) => c.active).toList()
+      ..sort((a, b) => b.fraction.compareTo(a.fraction) != 0 ? b.fraction.compareTo(a.fraction) : b.attempted.compareTo(a.attempted));
+    final ordered = [...active, ...cov.where((c) => !c.active)];
+    const top = 6;
+    final shown = _showAllSubjects ? ordered : ordered.take(top).toList();
+    final rest = ordered.length - top;
+    return Column(key: const ValueKey('pg_subjects'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (active.isEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 4),
-          child: Wrap(spacing: 12, runSpacing: 4, children: [
-            _legend(PX.blue, 2, s.t('pg_dot_done')),
-            _legend(PX.blue, 1, s.t('pg_dot_some')),
-            _legend(PX.blue, 0, s.t('pg_dot_none')),
-            _legendIcon(Icons.menu_book_rounded, PX.blue, s.t('pg_tr_notes')),
-            _legendIcon(Icons.bolt_rounded, PX.teal, s.t('pg_tr_ol')),
-            _legendIcon(Icons.task_alt_rounded, PX.violet, s.t('pg_tr_mcq')),
-          ]),
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(s.t('pg_empty_subjects'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600, height: 1.3)),
         ),
+      ChipGrid(cols: 2, children: [
+        for (final (i, c) in shown.indexed)
+          SubjectTile(
+            key: ValueKey('pg_sub_${c.subject.id}'),
+            cov: c,
+            name: c.subject.name(st.lang),
+            pctLabel: '${(c.fraction * 100).round()}%',
+            delay: Duration(milliseconds: 60 * (i % 6)),
+            onTap: () => _go('subject', () => Navigator.push(context, page(SubjectScreen(exam: m.exam, subject: c.subject)))),
+          ),
       ]),
-    );
+      if (rest > 0)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const ValueKey('pg_sub_more'),
+            style: TextButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 6)),
+            onPressed: () => setState(() => _showAllSubjects = !_showAllSubjects),
+            icon: DropArrow(open: _showAllSubjects, color: PX.teal, size: 20),
+            label: Text(_showAllSubjects ? s.t('pg_less') : s.f('pgx_more', {'n': rest}),
+                style: const TextStyle(color: PX.teal, fontWeight: FontWeight.w800, fontSize: 13.5)),
+          ),
+        ),
+    ]);
   }
 
-  Widget _legend(Color c, int state, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(width: 11, height: 12, child: TopicDots(states: [state], color: c)),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 11.5, color: C.faint)),
-      ]);
-
-  Widget _legendIcon(IconData i, Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(i, size: 13, color: c),
-        const SizedBox(width: 3),
-        Text(label, style: const TextStyle(fontSize: 11.5, color: C.faint)),
-      ]);
-
-  Widget _mocks(BuildContext context, AppState st) {
+  Widget _mocks(BuildContext context, AppState st, List<TestRecord> mocks) {
     final s = st.s;
     final exam = st.exam;
-    final mocks = st.progress.tests
-        .where((t) => t.exam == exam && (t.kind == 'weekly_mock' || t.kind == 'full_paper' || t.kind == 'daily_paper'))
-        .take(12)
-        .toList()
-        .reversed
-        .toList();
     if (mocks.isEmpty) {
       return GlassCard(
         accent: PX.pink,
+        padding: const EdgeInsets.all(12),
         child: EmptyHint(
           icon: Icons.show_chart_rounded,
           color: PX.pink,
           text: s.t('pg_empty_mock'),
           action: s.t('pg_give_paper'),
-          onAction: () => Navigator.push(context, page(PapersScreen(exam: exam))),
+          onAction: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
         ),
       );
     }
@@ -587,24 +754,23 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final recent = st.progress.tests.where((t) => t.exam == exam && t.correct + t.wrong > 0).take(8).toList();
     final speed = recent.isEmpty ? null : recent.fold(0.0, (a, t) => a + t.secPerQ) / recent.length;
     return GlassCard(
+      key: const ValueKey('pg_mocks'),
       accent: PX.pink,
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      onTap: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: MiniStat(value: '${last.round()}%', label: s.t('pg_last'), color: PX.pink)),
-          Expanded(child: MiniStat(value: '${best.round()}%', label: s.t('pg_best'), color: PX.gold)),
-          Expanded(
-            child: MiniStat(
-              icon: delta == null ? null : (delta >= 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded),
-              value: delta == null ? '—' : '${delta.abs().round()}',
-              label: s.t('pg_change'),
-              color: delta == null ? C.muted : (delta >= 0 ? PX.easy : PX.hard),
-            ),
+        StatCells(gap: 5, cells: [
+          StatCell(value: '${last.round()}%', label: s.t('pg_last'), color: PX.pink),
+          StatCell(value: '${best.round()}%', label: s.t('pg_best'), color: const Color(0xFFB8860B)),
+          StatCell(
+            value: delta == null ? '—' : '${delta >= 0 ? '↑' : '↓'}${delta.abs().round()}',
+            label: s.t('pg_change'),
+            color: delta == null ? PX.violet : (delta >= 0 ? PX.easy : PX.hard),
           ),
-          if (speed != null) Expanded(child: MiniStat(value: '${speed.round()} ${s.t('sec_short')}', label: s.t('pg_speed'), color: PX.teal)),
+          if (speed != null) StatCell(value: '${speed.round()} ${s.t('sec_short')}', label: s.t('pg_speed'), color: PX.teal),
         ]),
-        const SizedBox(height: 12),
-        NeonLineChart(id: 'mock_line', values: vals, labels: [for (final t in mocks) _dm(t.ts)]),
+        const SizedBox(height: 8),
+        NeonLineChart(id: 'mock_line', values: vals, labels: [for (final t in mocks) _dm(t.ts)], height: 120),
       ]),
     );
   }
@@ -617,14 +783,15 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   Widget _pet(BuildContext context, AppState st) {
     final s = st.s;
     final p = st.physical;
-    void open() => Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender)));
+    void open() => _go('pet', () => Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender))));
     if (p.pet.isEmpty) {
       return GlassCard(
         accent: PX.orange,
+        padding: const EdgeInsets.all(12),
         child: EmptyHint(
           icon: Icons.directions_run_rounded,
           color: PX.orange,
-          text: s.t(p.runs.isEmpty ? 'pg_empty_pet' : 'pg_empty_pet_runs').replaceAll('{n}', '${p.runs.length}'),
+          text: p.runs.isEmpty ? s.t('pg_empty_pet') : s.f('pg_empty_pet_runs', {'n': p.runs.length}), // एकवचन-नियम S.f से (समीक्षा 13)
           action: s.t('pg_open'),
           onAction: open,
         ),
@@ -636,12 +803,14 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final passed = sc.events.where((x) => x.passed).length;
     final ok = sc.qualified;
     return GlassCard(
+      key: const ValueKey('pg_pet'),
       accent: PX.orange,
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       onTap: open,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          HexBadgeIcon(icon: ok ? Icons.verified_rounded : Icons.directions_run_rounded, color: ok ? PX.easy : PX.orange, size: 40),
-          const SizedBox(width: 12),
+          HexBadgeIcon(icon: ok ? Icons.verified_rounded : Icons.directions_run_rounded, color: ok ? PX.easy : PX.orange, size: 36),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.f('pg_pet_last', {'d': shortDate(s, dayKey(e.date))}), style: const TextStyle(fontSize: 12.5, color: C.faint, fontWeight: FontWeight.w700)),
@@ -650,21 +819,22 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           ),
           const Icon(Icons.chevron_right_rounded, color: C.muted),
         ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          if (sc.scored) Expanded(child: MiniStat(value: '${sc.total}/${sc.maxTotal}', label: s.t('pg_pet_marks'), color: PX.gold)),
-          Expanded(child: MiniStat(value: '$passed/${sc.events.length}', label: s.t('pg_pet_pass'), color: passed == sc.events.length ? PX.easy : C.text)),
-          Expanded(child: MiniStat(value: '$entered', label: s.t('pg_pet_entered'))),
-          Expanded(child: MiniStat(value: '${p.runs.length}', label: s.t('pg_runs'), color: PX.teal)),
+        const SizedBox(height: 8),
+        StatCells(gap: 5, cells: [
+          if (sc.scored) StatCell(value: '${sc.total}/${sc.maxTotal}', label: s.t('pg_pet_marks'), color: const Color(0xFFB8860B)),
+          StatCell(value: '$passed/${sc.events.length}', label: s.t('pg_pet_pass'), color: passed == sc.events.length ? PX.easy : PX.orange),
+          StatCell(value: '$entered', label: s.t('pg_pet_entered'), color: PX.violet),
+          StatCell(value: '${p.runs.length}', label: s.t('pg_runs'), color: PX.teal),
         ]),
         if (sc.scored && sc.maxTotal > 0) ...[
           const SizedBox(height: 10),
-          RevealFillBar(id: 'pet_marks', value: sc.total / sc.maxTotal, color: PX.orange, color2: PX.gold, segments: 10),
+          RevealFillBar(id: 'pet_marks', value: sc.total / sc.maxTotal, graded: true, segments: 10),
         ],
       ]),
     );
   }
 
+  /// कमज़ोर टॉपिक — लाल थीम (छूते ही वह टॉपिक) + लाल "ग़लतियाँ सुधारें" (ग़लती-डायरी) + पक्के
   Widget _weak(BuildContext context, AppState st, Manifest? m) {
     final s = st.s;
     final exam = st.exam;
@@ -672,79 +842,52 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final attempted = st.progress.qa.isNotEmpty;
     final open = st.progress.openMistakes(exam).length;
     final pakka = st.progress.pakkaCount;
-    final counters = Row(children: [
-      Expanded(child: MiniStat(value: '$open', label: s.t('mistakes_open'), color: open > 0 ? PX.medium : C.text)),
-      Expanded(child: MiniStat(value: '$pakka', label: s.t('mistakes_pakka'), color: PX.easy)),
-      Expanded(child: MiniStat(value: '${st.progress.tests.length}', label: s.t('tests_done'), color: PX.violet)),
-    ]);
+    void topic(String id) {
+      final t = m?.topicById[id];
+      if (t != null) _go('topic', () => Navigator.push(context, page(TopicScreen(exam: exam, topic: t))));
+    }
+
     return GlassCard(
-      accent: weak.isEmpty ? PX.easy : PX.hard,
+      key: const ValueKey('pg_weak'),
+      accent: G.danger2,
+      fill: Color.lerp(PX.glass1, G.danger2, .10),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (weak.isEmpty)
-          EmptyHint(icon: attempted ? Icons.verified_rounded : Icons.quiz_rounded, color: attempted ? PX.easy : PX.violet, text: s.t(attempted ? 'pg_no_weak' : 'pg_empty_weak'))
-        else ...[
-          for (final (i, w) in weak.indexed) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: InkWell(
-                onTap: m?.topicById[w.$2] == null ? null : () => Navigator.push(context, page(TopicScreen(exam: exam, topic: m!.topicById[w.$2]!))),
-                child: _WeakRow(
-                  id: 'weak_${w.$2}',
-                  name: m?.topicById[w.$2]?.name(st.lang) ?? w.$2,
-                  value: w.$3,
-                  s: s,
-                  delay: Duration(milliseconds: 80 * i),
-                ),
+          EmptyHint(icon: attempted ? Icons.verified_rounded : Icons.quiz_rounded, color: attempted ? PX.easy : G.danger2, text: s.t(attempted ? 'pg_no_weak' : 'pg_empty_weak'))
+        else
+          for (final (i, w) in weak.indexed)
+            InkWell(
+              key: ValueKey('pg_weak_${w.$2}'),
+              onTap: m?.topicById[w.$2] == null ? null : () => topic(w.$2),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: _WeakRow(id: 'weak_${w.$2}', name: m?.topicById[w.$2]?.name(st.lang) ?? w.$2, value: w.$3, s: s, delay: Duration(milliseconds: 80 * i)),
               ),
             ),
-          ],
+        // ख़ाली हालत में बंद (फीका) लाल बटन नहीं — कुछ सुधारने को हो तभी
+        if (weak.isNotEmpty || open > 0) ...[
           const SizedBox(height: 8),
-          NeonButton(
-            label: s.t('pg_fix_now'),
-            icon: Icons.healing_rounded,
-            color: PX.rose,
-            onTap: m?.topicById[weak.first.$2] == null ? null : () => Navigator.push(context, page(TopicScreen(exam: exam, topic: m!.topicById[weak.first.$2]!))),
-          ),
-        ],
-        const SizedBox(height: 14),
-        counters,
-      ]),
-    );
-  }
-
-  // ------------------------------------------------------------ शीट
-  void _coinRules(BuildContext context) {
-    final st = AppScope.read(context);
-    final s = st.s;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (c) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.t('how_coins'), style: h2),
-            const SizedBox(height: 6),
-            Text(s.t('coins_policy'), style: small),
-            const SizedBox(height: 12),
-            for (final (k, v) in CoinRules.table)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(children: [
-                  Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 15, height: 1.3))),
-                  CoinChip(v),
-                ]),
+          Row(children: [
+            Expanded(
+              flex: 3,
+              child: GameBtn(
+                key: const ValueKey('pg_fix'),
+                label: open > 0 ? s.f('pgx_fix', {'n': open}) : s.t('pg_fix_now'),
+                icon: Icons.healing_rounded,
+                kind: GameBtnKind.danger,
+                height: 40,
+                fontSize: 13.5,
+                onTap: open > 0
+                    ? () => _go('mistakes', () => startMistakes(context, exam))
+                    : (weak.isNotEmpty && m?.topicById[weak.first.$2] != null ? () => topic(weak.first.$2) : null),
               ),
-            const SizedBox(height: 10),
-            Text(s.t('levels_rule'), style: small),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (var i = 0; i < kLevelTable.length; i++) Tag('${kLevelTable[i].name(st.lang)} · ${kLevelTable[i].minTotalEarned}', color: kLevelTable[i].color, bg: C.card2),
-            ]),
+            ),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: StatCell(value: '$pakka', label: s.t('mistakes_pakka'), color: PX.easy)),
           ]),
-        ),
-      ),
+        ],
+      ]),
     );
   }
 }
@@ -761,9 +904,8 @@ class _WeakRow extends StatelessWidget {
         id: id,
         value: value,
         delay: delay,
-        color: PX.hard,
-        color2: PX.medium,
-        leading: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        graded: true,
+        leading: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         label: (f) => Text(s.f('pg_correct_pct', {'p': (f * 100).round()}), style: numStyle(13, color: PX.medium)),
       );
 }
@@ -793,97 +935,6 @@ class _ToastSlot extends StatelessWidget {
         child: SlideTransition(position: Tween(begin: const Offset(0, -.4), end: Offset.zero).animate(a), child: ScaleTransition(scale: Tween(begin: .92, end: 1.0).animate(a), child: c)),
       ),
       child: child,
-    );
-  }
-}
-
-/// आज / हफ़्ते की सूची की एक पंक्ति: (आइकन) नाम + छोटी पंक्ति · दाईं ओर बड़ा मान
-class _TodayRow extends StatelessWidget {
-  const _TodayRow({super.key, required this.icon, required this.color, required this.label, required this.sub, required this.value});
-  final IconData icon;
-  final Color color;
-  final String label, sub, value;
-  @override
-  Widget build(BuildContext context) => Semantics(
-        label: '$label: $value. $sub',
-        excludeSemantics: true,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .18), border: Border.all(color: color.withValues(alpha: .7))),
-                child: Icon(icon, color: color, size: 19),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, maxLines: 2, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.text, height: 1.25)),
-                  Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: C.muted, height: 1.3)),
-                ]),
-              ),
-              const SizedBox(width: 8),
-              Text(value, style: numStyle(20, color: color)),
-            ]),
-          ),
-        ),
-      );
-}
-
-/// v0.3.7: छोटा सुझाव-popup (एक बार में एक) — "आपके लिए एक सुझाव" · काम · [बाद में] [करें]
-class ProgressTipPopup extends StatelessWidget {
-  const ProgressTipPopup({super.key, required this.task, required this.onGo});
-  final TodayTask task;
-  final VoidCallback onGo;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    return Dialog(
-      key: const ValueKey('pg_tip'),
-      backgroundColor: const Color(0xFF151A23),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.gold, width: 1.5)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 10),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: GoldStrip(s.t('t7_tip_h'), icon: Icons.lightbulb_rounded, size: 14.5))),
-            IconButton(
-              key: const ValueKey('pg_tip_close'),
-              tooltip: s.t('close'),
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close_rounded, color: C.text),
-            ),
-          ]),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(task.icon, color: task.color, size: 26),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(task.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: C.text, height: 1.3)),
-                  const SizedBox(height: 2),
-                  Text(task.sub, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.muted, height: 1.35)),
-                ]),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              PrimaryBtn(task.action, key: const ValueKey('pg_tip_go'), color: task.color, onPressed: onGo),
-              const SizedBox(height: 6),
-              TonalBtn(s.t('t7_tip_later'), key: const ValueKey('pg_tip_later'), color: C.muted, onPressed: () => Navigator.pop(context)),
-            ]),
-          ),
-        ]),
-      ),
     );
   }
 }

@@ -1,0 +1,1169 @@
+[
+ {
+  "id": "sipahi-mx-mq-125071",
+  "act": "P",
+  "o": [
+   "A + B ÷ C − D",
+   "A − B + C ÷ D",
+   "A × B ÷ C + D",
+   "A × B ÷ C − D"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "कुंजी (d) है: A की संतान C, और C, D की माता है, इसलिए A नानी है। ध्यान दें: (b) से भी A, D की दादी निकलती है, इसलिए इस प्रश्न में दो विकल्प सही बैठते हैं।",
+  "xe": "The key is (d): C is the child of A, and C is the mother of D, so A is the grandmother (nani). Note: (b) also makes A the grandmother (dadi) of D, so two options fit this question."
+ },
+ {
+  "id": "daroga-mq-021065",
+  "act": "K",
+  "o": [
+   "सिल्वर आयोडाइड (AgI)",
+   "सोडियम क्लोराइड (NaCl)",
+   "सूखी बर्फ ( ठोस CO ) 2",
+   "उपर्युक्त सभी"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "कृत्रिम वर्षा में सबसे अधिक सिल्वर आयोडाइड का प्रयोग होता है। सूखी बर्फ और सोडियम क्लोराइड भी काम में लिए जाते हैं।",
+  "xe": "Silver iodide is the most used chemical for artificial rain. Dry ice and sodium chloride are also used."
+ },
+ {
+  "id": "daroga-mq-023620",
+  "act": "K",
+  "o": [
+   "हाइड्रोक्लोरिक एसिड",
+   "सोडियम कार्बोनेट",
+   "कैल्शियम कार्बोनेट",
+   "सोडियम एल्काइल सल्फेट"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "आयोग की कुंजी सोडियम कार्बोनेट है, जो डिटर्जेंट पाउडर में बड़ी मात्रा में मिलाया जाता है। मैल हटाने वाला सक्रिय रसायन सोडियम एल्काइल सल्फेट या सल्फोनेट होता है।",
+  "xe": "The commission's key is sodium carbonate, which is added to detergent powder in large quantity. The active cleaning agent is sodium alkyl sulphate or sulphonate."
+ },
+ {
+  "id": "daroga-mq-053471",
+  "act": "K",
+  "o": [
+   "थार",
+   "गोबी",
+   "टकला मकान",
+   "काराकुम"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "दिए विकल्पों में गोबी सबसे बड़ा है। पूरे एशिया में सबसे बड़ा मरुस्थल अरब का मरुस्थल है।",
+  "xe": "Among the given options Gobi is the largest. The largest desert in the whole of Asia is the Arabian Desert."
+ },
+ {
+  "id": "daroga-q-000061",
+  "act": "P",
+  "o": [
+   "उद्योगों में",
+   "हस्तकला में",
+   "खनिजों में",
+   "तकनीकी में"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "पेपर की कुंजी \"खनिजों में\" है, जो अविभाजित बिहार के हिसाब से है। नवंबर 2000 में झारखंड बनने के बाद अधिकांश खनिज क्षेत्र झारखंड में चले गए।",
+  "xe": "The paper's key is \"in minerals\", which refers to undivided Bihar. After Jharkhand was formed in November 2000, most mineral areas went to Jharkhand."
+ },
+ {
+  "id": "daroga-q-000140",
+  "act": "P",
+  "o": [
+   "SO2",
+   "HCF",
+   "फ्रिऑन्स",
+   "समुद्रों का सल्फर फ्लक्स"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "पेपर की कुंजी \"फ्रिऑन्स\" है। ध्यान दें: फ्रिऑन मनुष्य के बनाए रसायन हैं, जो ओज़ोन को नष्ट करते हैं; इन्हें \"प्राकृतिक\" कहना ठीक नहीं है।",
+  "xe": "The paper's key is \"Freons\". Note: Freons are man-made chemicals that destroy ozone; calling them \"natural\" is not correct."
+ },
+ {
+  "id": "daroga-q-000161",
+  "act": "P",
+  "o": [
+   "I, II, IV, III",
+   "IV, I, III, II",
+   "I, IV, II, III",
+   "IV, III, I, II"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "पेपर की कुंजी (c) है। असल क्रम सुमेरियन, मिस्र, सिन्धु घाटी, यूनानी (IV, I, II, III) माना जाता है, जो किसी विकल्प में नहीं है।",
+  "xe": "The paper's key is (c). The accepted order is Sumerian, Egypt, Indus Valley, Greek (IV, I, II, III), which is not in any option."
+ },
+ {
+  "id": "daroga-q-000285",
+  "act": "P",
+  "o": [
+   "वाट/सेकंड",
+   "वाट",
+   "वोल्ट/ऐम्पियर",
+   "जूल/सेकण्ड"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "वाट/सेकंड शक्ति की इकाई नहीं है। ध्यान दें: वोल्ट/ऐम्पियर भी शक्ति की नहीं, प्रतिरोध (ओम) की इकाई है, इसलिए दो विकल्प सही बैठते हैं।",
+  "xe": "Watt/second is not a unit of power. Note: volt/ampere is also not a unit of power but of resistance (ohm), so two options fit."
+ },
+ {
+  "id": "daroga-q-000309",
+  "act": "P",
+  "o": [
+   "टेनिस",
+   "फुटबॉल",
+   "हॉकी",
+   "'b' और 'c' दोनों"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "पेपर की कुंजी \"b और c दोनों\" है। ध्यान दें: \"टाई-ब्रेक\" टेनिस का भी प्रसिद्ध शब्द है, जो 6-6 की बराबरी पर सेट का फ़ैसला करता है।",
+  "xe": "The paper's key is \"both b and c\". Note: \"tie-break\" is also a well-known term of tennis, where it decides a set at 6-6."
+ },
+ {
+  "id": "daroga-q-000391",
+  "act": "K",
+  "o": [
+   "कॉफी",
+   "चाय",
+   "गेहूँ",
+   "गन्ना"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "दिए विकल्पों में गेहूँ ही खाद्यान्न है। वज़न के हिसाब से गन्ने का उत्पादन गेहूँ से अधिक है, पर गन्ना नकदी फसल गिना जाता है।",
+  "xe": "Wheat is the only food grain among the options. By weight, sugarcane production is higher than wheat, but sugarcane is counted as a cash crop."
+ },
+ {
+  "id": "daroga-q-000511",
+  "act": "P",
+  "o": [
+   "60 किमी./घंटा",
+   "55 किमी./घंटा",
+   "80 किमी./घंटा",
+   "कोई सीमा नहीं"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "2012 की कुंजी \"कोई सीमा नहीं\" है; तब केंद्र की सूची में कार की कोई अधिकतम सीमा नहीं थी। 2018 से सीमा तय है: एक्सप्रेस-वे पर 120, चार या अधिक लेन वाली सड़क पर 100 और दूसरी सड़कों पर 70 किमी/घंटा।",
+  "xe": "The 2012 key is \"no limit\"; the central list then had no maximum speed for cars. Since 2018 the limit is fixed: 120 km/h on expressways, 100 on roads with four or more lanes and 70 on other roads."
+ },
+ {
+  "id": "daroga-q-000567",
+  "act": "P",
+  "o": [
+   "गाड़ी के स्वामी का कोई दायित्व नहीं है",
+   "बिना किसी न्याय निर्णय के 50,000 रु. तक मुआवजा देने का दायित्व होता है",
+   "असीमित दायित्व है",
+   "न्यायालय के अन्तिम निर्णय पर निर्भर है"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "2012 की कुंजी 50,000 रु है (तब की धारा 140)। अब मोटर वाहन (संशोधन) अधिनियम, 2019 की धारा 164 में बिना दोष साबित किए मृत्यु पर 5 लाख रु का मुआवज़ा है।",
+  "xe": "The 2012 key is Rs 50,000 (Section 140 of that time). Now Section 164 of the Motor Vehicles (Amendment) Act, 2019 gives Rs 5 lakh for death without proving fault."
+ },
+ {
+  "id": "daroga-q-000596",
+  "act": "F",
+  "o": [
+   "एक वीडियो कार्ड है",
+   "PCs को जोड़ता है",
+   "एक मैमोरी चिप है",
+   "इंटरनेट को कम्प्यूटर से जोड़ता है"
+  ],
+  "a_old": 3,
+  "a": 1,
+  "x": "NIC (नेटवर्क इंटरफ़ेस कार्ड) कंप्यूटर को नेटवर्क से जोड़ता है, जिससे कई PC आपस में जुड़ते हैं। इंटरनेट से जोड़ना मॉडेम और राउटर का काम है।",
+  "xe": "A NIC (Network Interface Card) connects a computer to a network, which links several PCs together. Connecting to the internet is the job of a modem and router."
+ },
+ {
+  "id": "daroga-q-000871",
+  "act": "P",
+  "o": [
+   "1 के बराबर",
+   "1 से कम",
+   "1 से अधिक",
+   "1 के बराबर या उससे अधिक"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "पेपर की कुंजी \"1 के बराबर या उससे अधिक\" है। असल में चढ़ाई पर निचला गियर लगता है, जिसका अनुपात 1 से अधिक होता है।",
+  "xe": "The paper's key is \"equal to 1 or more\". In practice a low gear is used while climbing, and its ratio is more than 1."
+ },
+ {
+  "id": "daroga-q-000988",
+  "act": "P",
+  "o": [
+   "आयकर से",
+   "इस्टेट कर से",
+   "बिक्री कर से",
+   "आबकारी कर से"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "2017 की कुंजी आबकारी (उत्पाद) कर है: 2016-17 में उत्पाद शुल्क से 3.81 लाख करोड़ और व्यक्तिगत आयकर से 3.41 लाख करोड़ रु मिले। अब आयकर से कहीं अधिक राजस्व मिलता है।",
+  "xe": "The 2017 key is excise duty: in 2016-17, Rs 3.81 lakh crore came from excise duty and Rs 3.41 lakh crore from personal income tax. Now income tax brings far more revenue."
+ },
+ {
+  "id": "daroga-q-001114",
+  "act": "P",
+  "o": [
+   "BPCL",
+   "HAL",
+   "GAIL",
+   "HPCL"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "मार्च 2018 के पेपर की कुंजी HAL है। तब HPCL भी महारत्न नहीं थी। HPCL को 2019 में और HAL को 2024 में यह दर्जा मिला, इसलिए अब चारों महारत्न हैं।",
+  "xe": "The key of the March 2018 paper is HAL. HPCL was also not a Maharatna then. HPCL got this status in 2019 and HAL in 2024, so now all four are Maharatnas."
+ },
+ {
+  "id": "daroga-q-001250",
+  "act": "P",
+  "o": [
+   "वित्त आयोग संवैधानिक निकाय है",
+   "वित्त आयोग को संसद नियुक्त करती है",
+   "वित्त आयोग में पाँच सदस्य होते हैं",
+   "हर छः वर्ष बाद वित्त आयोग अपनी रिपोर्ट पेश करती है"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "वित्त आयोग अनुच्छेद 280 के तहत संवैधानिक निकाय है। ध्यान दें: इसमें अध्यक्ष और चार सदस्य, कुल पाँच होते हैं, इसलिए कथन (c) भी सही बैठता है।",
+  "xe": "The Finance Commission is a constitutional body under Article 280. Note: it has a chairman and four members, five in all, so statement (c) also fits."
+ },
+ {
+  "id": "daroga-q-001261",
+  "act": "P",
+  "o": [
+   "भांजा",
+   "पिता",
+   "माता",
+   "दादा"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "पेपर की कुंजी \"भांजा\" है, यानी मोहन नवीन का भांजा है। प्रश्न के शब्दों के अनुसार नवीन मोहन का मामा है, जो विकल्पों में नहीं है।",
+  "xe": "The paper's key is \"sister's son\", that is, Mohan is Naveen's sister's son. By the wording of the question, Naveen is Mohan's maternal uncle, which is not in the options."
+ },
+ {
+  "id": "daroga-q-001296",
+  "act": "P",
+  "o": [
+   "जनवरी–अक्टूबर",
+   "मार्च–सितम्बर",
+   "जनवरी–जुलाई",
+   "मार्च– अक्टूबर"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "पेपर की कुंजी मार्च–सितम्बर है। लीप वर्ष में इन जोड़ों में केवल जनवरी–जुलाई का कैलेंडर समान होता है, इसलिए (a), (b) और (d) तीनों के कैलेंडर अलग हैं।",
+  "xe": "The paper's key is March–September. In a leap year only the pair January–July has the same calendar here, so the calendars of (a), (b) and (d) all differ."
+ },
+ {
+  "id": "daroga-q-001304",
+  "act": "P",
+  "o": [
+   "5",
+   "8",
+   "7",
+   "9"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "कुंजी का नियम: हर जोड़े के स्वर का स्थान (E = 5, I = 9)। ध्यान दें: दूसरे अक्षर का स्थान लें तो G = 7 आता है, इसलिए दो उत्तर बन सकते हैं।",
+  "xe": "Rule of the key: the position of the vowel in each pair (E = 5, I = 9). Note: by the position of the other letter, G = 7, so two answers are possible."
+ },
+ {
+  "id": "daroga-q-001574",
+  "act": "P",
+  "o": [
+   "भारत परिषद् अधिनियम (1892) – प्रतिनिधि सरकार की स्थापना",
+   "मार्ले–मिंटो सुधार (1909) – केन्द्र में द्वैध शासन",
+   "भारत शासन अधिनियम (1935) – प्रांतों में द्वैध शासन",
+   "मांटेग्यू चेम्सफोर्ड सुधार (1919) – साम्प्रदायिक प्रतिनिधित्व"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "पेपर की कुंजी (a) है: 1892 के अधिनियम को प्रतिनिधि सरकार की ओर पहला कदम माना जाता है। 1919 के सुधारों ने भी साम्प्रदायिक प्रतिनिधित्व को सिखों आदि तक बढ़ाया था, इसलिए (d) भी सही ठहर सकता है।",
+  "xe": "The paper's key is (a): the Act of 1892 is seen as the first step towards representative government. The reforms of 1919 also extended communal representation to Sikhs and others, so (d) can also be right."
+ },
+ {
+  "id": "daroga-q-002211",
+  "act": "K",
+  "o": [
+   "उत्पादक",
+   "प्राथमिक उपभोक्ता",
+   "द्वितीयक उपभोक्ता",
+   "अपघटक"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "पेपर का उत्तर अपघटक है, क्योंकि जीवाणु और कवक की संख्या सबसे अधिक होती है। उत्पादक और उपभोक्ता के बीच तुलना हो, तो संख्या के पिरामिड में प्रायः उत्पादक सबसे अधिक होते हैं।",
+  "xe": "The paper's answer is decomposers, because bacteria and fungi are the most numerous. When only producers and consumers are compared, producers are usually the most in the pyramid of numbers."
+ },
+ {
+  "id": "daroga-q-002509",
+  "act": "P",
+  "o": [
+   "4, 1, 3, 5, 2",
+   "4, 1, 3, 2, 5",
+   "1, 3, 4, 5, 2",
+   "4, 1, 5, 3, 2"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "पेपर की कुंजी 4, 1, 3, 2, 5 है। आम समझ से निदान (रोग की पहचान) उपचार से पहले आता है, यानी 4, 1, 3, 5, 2।",
+  "xe": "The paper's key is 4, 1, 3, 2, 5. In common sense, diagnosis comes before treatment, that is 4, 1, 3, 5, 2."
+ },
+ {
+  "id": "daroga-q-002549",
+  "act": "P",
+  "o": [
+   "A-i, B-iii, C-ii, D-iv",
+   "A-iii, B-ii, C-iv, D-i",
+   "A-i, B-iv, C-iii, D-ii",
+   "A-ii, B-iii, C-i, D-iv"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "पेपर की कुंजी (b) है, पर सही मिलान A-iii, B-iv, C-ii, D-i है, जो किसी विकल्प में नहीं है। 101वाँ: GST; 102वाँ: राष्ट्रीय पिछड़ा वर्ग आयोग; 103वाँ: EWS आरक्षण; 104वाँ: आंग्ल-भारतीय सीटें समाप्त।",
+  "xe": "The paper's key is (b), but the correct match is A-iii, B-iv, C-ii, D-i, which is not in any option. 101st: GST; 102nd: National Commission for Backward Classes; 103rd: EWS reservation; 104th: Anglo-Indian seats ended."
+ },
+ {
+  "id": "daroga-q-002805",
+  "act": "P",
+  "o": [
+   "आवास एवं वित्त बैंक",
+   "उपकरण एवं निवेश संबंधी संस्था",
+   "गैर-बैंकिंग वित्तीय कंपनियाँ",
+   "इनमें से कोई नहीं"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "पेपर का उत्तर (b) है। असल में उपकरण पट्टा और निवेश कंपनियाँ भी गैर-बैंकिंग वित्तीय कंपनियाँ हैं, जिनका विनियमन RBI करता है।",
+  "xe": "The paper's answer is (b). In fact, equipment leasing and investment companies are also non-banking financial companies, which RBI regulates."
+ },
+ {
+  "id": "daroga-q-002942",
+  "act": "K",
+  "o": [
+   "अमेरिगो",
+   "वास्को-डि-गामा",
+   "मार्कोपोलो",
+   "कोलम्बस"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "दिए नामों में पुर्तगाली नाविक केवल वास्को-डि-गामा हैं। वे 1498 में समुद्री रास्ते से भारत पहुँचे थे; पूर्वी द्वीप समूह तक बाद के पुर्तगाली नाविक पहुँचे।",
+  "xe": "Vasco da Gama is the only Portuguese navigator among the given names. He reached India by sea in 1498; later Portuguese navigators reached the East Indies."
+ },
+ {
+  "id": "daroga-q-002984",
+  "act": "P",
+  "o": [
+   "1/13",
+   "3/52",
+   "7/13",
+   "6/13"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "कुंजी 6/13 \"न लाल पत्ता, न रानी\" के लिए है: 24/52 = 6/13। केवल \"लाल रानी न हो\" पूछें तो उत्तर 50/52 = 25/26 होगा, जो विकल्पों में नहीं है।",
+  "xe": "The key 6/13 is for \"neither a red card nor a queen\": 24/52 = 6/13. If only \"not a red queen\" is asked, the answer is 50/52 = 25/26, which is not in the options."
+ },
+ {
+  "id": "daroga-q-002993",
+  "act": "P",
+  "o": [
+   "ब्रिक्स",
+   "WTO",
+   "वर्ल्ड बैंक",
+   "UNESCO"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "पेपर का उत्तर WTO है, क्योंकि GI की अंतरराष्ट्रीय व्यवस्था उसके TRIPS समझौते में है। भारत में GI टैग चेन्नई स्थित भौगोलिक संकेतक रजिस्ट्री देती है।",
+  "xe": "The paper's answer is WTO, because the international framework for GI is in its TRIPS agreement. In India the GI tag is given by the Geographical Indications Registry in Chennai."
+ },
+ {
+  "id": "sscgd-mx-mq-082919",
+  "act": "P",
+  "o": [
+   "40",
+   "20",
+   "16",
+   "15"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "120 की 16 से पूरी-पूरी भाग नहीं होता, इसलिए 16 महत्तम समापवर्तक नहीं हो सकता। ध्यान दें: तीन अलग संख्याएँ हों, तो 40 भी संभव नहीं है।",
+  "xe": "120 is not exactly divisible by 16, so 16 cannot be the HCF. Note: if the three numbers are different, 40 is also not possible."
+ },
+ {
+  "id": "ntpc-q-000022",
+  "act": "F",
+  "o": [
+   "9 राज्य और 5 केंद्र शासित प्रदेश",
+   "12 राज्य और 3 केंद्र शासित प्रदेश",
+   "7 राज्य और 5 केंद्र शासित प्रदेश",
+   "5 राज्य और 3 केंद्र शासित प्रदेश"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "भारत की तटरेखा 9 राज्यों और 4 केंद्र शासित प्रदेशों से लगती है: अंडमान-निकोबार, लक्षद्वीप, पुदुचेरी, और दादरा-नगर हवेली एवं दमन-दीव।",
+  "xe": "India's coastline touches 9 states and 4 union territories: Andaman & Nicobar, Lakshadweep, Puducherry, and Dadra & Nagar Haveli and Daman & Diu.",
+  "opt": {
+   "0": [
+    "9 राज्य और 4 केंद्र शासित प्रदेश",
+    "9 States and 4 Union Territories"
+   ]
+  }
+ },
+ {
+  "id": "ntpc-q-000070",
+  "act": "P",
+  "o": [
+   "33",
+   "34",
+   "35",
+   "29"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "सूत्र से: म.स.प. = गुणनफल ÷ ल.स.प. = 3026 ÷ 89 = 34। ध्यान दें: म.स.प. हमेशा ल.स.प. को पूरा भाग देता है, पर 34 से 89 नहीं कटता, इसलिए ऐसी दो संख्याएँ असल में संभव नहीं हैं।",
+  "xe": "By the formula: HCF = product ÷ LCM = 3026 ÷ 89 = 34. Note: the HCF always divides the LCM exactly, but 34 does not divide 89, so two such numbers cannot actually exist."
+ },
+ {
+  "id": "ntpc-q-000601",
+  "act": "P",
+  "o": [
+   "34",
+   "36",
+   "64",
+   "35"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "सूत्र से: म.स.प. = गुणनफल ÷ ल.स.प. = 2664 ÷ 74 = 36। ध्यान दें: म.स.प. हमेशा ल.स.प. को पूरा भाग देता है, पर 36 से 74 नहीं कटता, इसलिए ऐसी दो संख्याएँ असल में संभव नहीं हैं।",
+  "xe": "By the formula: HCF = product ÷ LCM = 2664 ÷ 74 = 36. Note: the HCF always divides the LCM exactly, but 36 does not divide 74, so two such numbers cannot actually exist."
+ },
+ {
+  "id": "ntpc-q-000892",
+  "act": "P",
+  "o": [
+   "35",
+   "33",
+   "34",
+   "29"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "सूत्र से: म.स.प. = गुणनफल ÷ ल.स.प. = 3360 ÷ 96 = 35। ध्यान दें: म.स.प. हमेशा ल.स.प. को पूरा भाग देता है, पर 35 से 96 नहीं कटता, इसलिए ऐसी दो संख्याएँ असल में संभव नहीं हैं।",
+  "xe": "By the formula: HCF = product ÷ LCM = 3360 ÷ 96 = 35. Note: the HCF always divides the LCM exactly, but 35 does not divide 96, so two such numbers cannot actually exist."
+ },
+ {
+  "id": "ntpc-q-003132",
+  "act": "P",
+  "o": [
+   "सुबेरिन-रहित अंतस्त्वचा कोशिकाएँ",
+   "वायवीय अंगों पर बाधित रंध्र-तंत्र",
+   "बाह्यत्वचा की विकृति के कारण मूलरोमों का अभाव",
+   "रिक्तिका-रहित उत्परिवर्तित मूलीय त्वचा (एपिब्लेमा) कोशिकाएँ"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "आयोग का उत्तर (b) है: रंध्र बिगड़ें तो गैस-विनिमय रुकता है, जल-अवशोषण पर सीधा असर कम पड़ता है। ध्यान दें: रंध्र पत्ती और तने पर होते हैं, जड़ में नहीं।",
+  "xe": "The commission's answer is (b): if the stomata fail, gas exchange stops, while water absorption is less directly affected. Note: stomata are on leaves and stems, not in the root."
+ },
+ {
+  "id": "ntpc-q-003803",
+  "act": "P",
+  "o": [
+   "6.022 × 10²³",
+   "1.2044 × 10²⁴",
+   "3.011 × 10²³",
+   "12.044 × 10²³"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "2 × 6.022 × 10²³ = 1.2044 × 10²⁴ अणु। ध्यान दें: विकल्प (d) 12.044 × 10²³ भी यही संख्या है, इसलिए दो विकल्प सही हैं।",
+  "xe": "2 × 6.022 × 10²³ = 1.2044 × 10²⁴ molecules. Note: option (d), 12.044 × 10²³, is the same number, so two options are right."
+ },
+ {
+  "id": "ntpc-q-003859",
+  "act": "P",
+  "o": [
+   "पूर्व-निर्धारित थीम रंग",
+   "कम से कम एक स्लाइड",
+   "सामग्री के लिए प्लेसहोल्डर",
+   "एक डिफ़ॉल्ट स्लाइड लेआउट"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "आयोग का उत्तर (a) है। ध्यान दें: ब्लैंक प्रेज़ेंटेशन में भी Office की डिफ़ॉल्ट थीम के रंग पहले से रहते हैं।",
+  "xe": "The commission's answer is (a). Note: even a blank presentation already carries the colours of the default Office theme."
+ },
+ {
+  "id": "ntpc-q-004050",
+  "act": "P",
+  "o": [
+   "14 मिनट",
+   "5 मिनट",
+   "8 मिनट",
+   "17 मिनट"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "सूत्र से: 1/6 − (1/35 + 1/15) = 1/6 − 2/21 = 1/14, इसलिए कुंजी 14 मिनट है। ध्यान दें: दो पाइप मिलकर 10.5 मिनट में भरते हैं, इसलिए निकासी खुली हो तो 6 मिनट में भरना असंभव है।",
+  "xe": "By the formula: 1/6 − (1/35 + 1/15) = 1/6 − 2/21 = 1/14, so the key is 14 minutes. Note: the two pipes together fill it in 10.5 minutes, so filling it in 6 minutes with the outlet open is impossible."
+ },
+ {
+  "id": "ntpc-q-004900",
+  "act": "P",
+  "o": [
+   "क्लोरीन और फ्लोरीन",
+   "हाइड्रोजन और नाइट्रोजन",
+   "गैलियम और जर्मेनियम",
+   "रेडॉन और पोलोनियम"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "आयोग का उत्तर रेडॉन और पोलोनियम है (दोनों 1898 से 1900 के बीच मिले)। ध्यान दें: 1869 में गैलियम (1875) और जर्मेनियम (1886) भी नहीं मिले थे; मेंडलीफ ने इनके लिए सारणी में जगह छोड़ी थी।",
+  "xe": "The commission's answer is radon and polonium (both found between 1898 and 1900). Note: in 1869 gallium (1875) and germanium (1886) were also unknown; Mendeleev left gaps for them in his table."
+ },
+ {
+  "id": "ntpc-q-005024",
+  "act": "P",
+  "o": [
+   "जेम्स क्लर्क मैक्सवेल",
+   "अर्न्स्ट माख",
+   "गैलीलियो गैलिली",
+   "अल्बर्ट आइंस्टीन"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "आयोग का उत्तर अल्बर्ट आइंस्टीन है। ध्यान दें: न्यूटन की यांत्रिकी की नींव की प्रसिद्ध आलोचना अर्न्स्ट माख ने भी की थी, जिसका असर आइंस्टीन पर पड़ा।",
+  "xe": "The commission's answer is Albert Einstein. Note: Ernst Mach also gave a famous critique of the foundations of Newtonian mechanics, which influenced Einstein."
+ },
+ {
+  "id": "ntpc-q-005672",
+  "act": "K",
+  "o": [
+   "पंजाब से सिक्किम",
+   "बिहार से पश्चिम बंगाल",
+   "जम्मू और कश्मीर से उत्तराखंड",
+   "अरुणाचल प्रदेश से मणिपुर"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "दिए विकल्पों में सही जम्मू-कश्मीर से उत्तराखंड है। शिवालिक की पहाड़ियाँ इससे आगे पूर्व में अरुणाचल प्रदेश तक जाती हैं।",
+  "xe": "Among the options, Jammu & Kashmir to Uttarakhand is right. The Shivalik Hills go further east, up to Arunachal Pradesh."
+ },
+ {
+  "id": "ntpc-q-006641",
+  "act": "P",
+  "o": [
+   "1895 पूना",
+   "1885 बंबई",
+   "1888 इलाहाबाद",
+   "1887 मद्रास"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "आयोग का उत्तर 1885 बंबई है। ध्यान दें: शस्त्र अधिनियम पर कांग्रेस का प्रस्ताव 1887 के मद्रास अधिवेशन का माना जाता है, और वर्नाक्युलर प्रेस अधिनियम कांग्रेस बनने से पहले ही रद्द हो चुका था।",
+  "xe": "The commission's answer is Bombay 1885. Note: the Congress resolution on the Arms Act is usually dated to the Madras session of 1887, and the Vernacular Press Act had been repealed before the Congress was founded."
+ },
+ {
+  "id": "ntpc-q-007182",
+  "act": "P",
+  "o": [
+   "गुजरात और एक निजी कंपनी के बीच वाणिज्यिक अनुबंध विवाद",
+   "जल बँटवारे को लेकर कर्नाटक और तमिलनाडु के बीच विवाद",
+   "क्षेत्रीय सीमाओं को लेकर पंजाब और हरियाणा के बीच असहमति",
+   "एक संवैधानिक कानून के मुद्दे पर महाराष्ट्र और केंद्र के बीच विवाद"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "आयोग का उत्तर (b) है: अंतरराज्यीय नदी-जल विवाद अनुच्छेद 262 के तहत अलग रखे गए हैं। ध्यान दें: राज्य और निजी कंपनी का विवाद भी अनुच्छेद 131 में नहीं आता।",
+  "xe": "The commission's answer is (b): inter-state river water disputes are kept apart under Article 262. Note: a dispute between a state and a private company is also not covered by Article 131."
+ },
+ {
+  "id": "ntpc-q-007417",
+  "act": "K",
+  "o": [
+   "MS Excel त्रुटि दिखाएगा और फ़ाइल खोलने से मना कर देगा।",
+   "फ़ाइल सभी सुविधाओं के साथ सामान्य रूप से खुलेगी।",
+   "फ़ाइल सीमित कार्यक्षमता के साथ कम्पैटिबिलिटी मोड में खुलेगी।",
+   "फ़ाइल स्वतः PDF में परिवर्तित हो जाएगी।"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "आयोग का उत्तर (c) है: फ़ाइल पुराने संस्करण में खुल जाती है, पर नई सुविधाएँ नहीं चलतीं। \"Compatibility Mode\" नाम तब दिखता है जब पुराने प्रारूप (.xls) की फ़ाइल नए संस्करण में खोली जाए।",
+  "xe": "The commission's answer is (c): the file opens in the older version, but the new features do not work. The name \"Compatibility Mode\" appears when a file in the old format (.xls) is opened in a newer version."
+ },
+ {
+  "id": "ntpc-q-007668",
+  "act": "K",
+  "o": [
+   "HDFC बैंक",
+   "इंडसइंड बैंक",
+   "एक्सिस बैंक",
+   "ICICI बैंक"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "1994 में RBI की सैद्धांतिक मंज़ूरी सबसे पहले पाने वालों में HDFC बैंक था, इसलिए आयोग का उत्तर यही है। कामकाज इंडसइंड और UTI (अब एक्सिस) बैंक ने भी 1994 में शुरू किया था।",
+  "xe": "HDFC Bank was among the first to get RBI's in-principle approval in 1994, so this is the commission's answer. IndusInd and UTI (now Axis) Bank also started working in 1994."
+ },
+ {
+  "id": "ntpc-q-007889",
+  "act": "P",
+  "o": [
+   "पुर्तगाली",
+   "अमेरिकी",
+   "फ़्रांसीसी",
+   "डच"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "कुंजी पुर्तगाली है, जो सबसे बाद में गए (1961)। ध्यान दें: पुर्तगाली सबसे पहले आए थे (1498); सबसे बाद में आने वाली यूरोपीय शक्ति फ़्रांसीसी थे।",
+  "xe": "The key is the Portuguese, who left last (1961). Note: the Portuguese came first (1498); the last European power to arrive was the French."
+ },
+ {
+  "id": "ntpc-q-012279",
+  "act": "P",
+  "o": [
+   "44",
+   "22",
+   "32",
+   "54"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "आयोग की कुंजी 54 है। बताए गए बदलाव से 9 ÷ 5 + 130 × 10 − 22 = 1279.8 आता है, जो विकल्पों में नहीं है। 54 तब आता है जब + और ×, तथा − और ÷ बदले जाएँ: 9 × 5 − 130 ÷ 10 + 22 = 54।",
+  "xe": "The commission's key is 54. The stated changes give 9 ÷ 5 + 130 × 10 − 22 = 1279.8, which is not in the options. 54 comes when + and ×, and − and ÷ are interchanged: 9 × 5 − 130 ÷ 10 + 22 = 54."
+ },
+ {
+  "id": "ntpc-q-013828",
+  "act": "K",
+  "o": [
+   "सभ्यता पर निरंकुश पुरोहित-राजाओं का शासन था",
+   "भौतिक वस्तुओं तक सभी की समान पहुँच थी",
+   "सशक्त सामाजिक स्तरीकरण था",
+   "केवल अभिजात वर्ग की विलासिता की वस्तुओं तक पहुँच थी।"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "आयोग का उत्तर \"सशक्त सामाजिक स्तरीकरण\" है। इतिहासकार यह निष्कर्ष प्रायः इस बात से निकालते हैं कि बहुमूल्य वस्तुएँ बड़े नगरों में अधिक मिली हैं।",
+  "xe": "The commission's answer is \"strong social stratification\". Historians usually draw this conclusion from the fact that precious objects are found more in the large cities."
+ },
+ {
+  "id": "ntpc-q-013931",
+  "act": "P",
+  "o": [
+   "जब राज्यसभा एक प्रस्ताव पारित करती है।",
+   "अनुच्छेद 352 के अंतर्गत घोषित राष्ट्रीय आपातकाल के दौरान।",
+   "यदि राष्ट्रपति संसद की भागीदारी के बिना किसी उद्घोषणा पर हस्ताक्षर करते हैं।",
+   "यदि राज्य में वित्तीय आपातकाल के कारण राज्यपाल इसका अनुरोध करते हैं।"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "आयोग का उत्तर (a) है: अनुच्छेद 249 में राज्यसभा का प्रस्ताव। ध्यान दें: अनुच्छेद 250 के तहत राष्ट्रीय आपातकाल में भी संसद राज्य सूची पर कानून बना सकती है, इसलिए (b) भी सही है।",
+  "xe": "The commission's answer is (a): a resolution of the Rajya Sabha under Article 249. Note: under Article 250, Parliament can also legislate on the State List during a National Emergency, so (b) is also right."
+ },
+ {
+  "id": "ntpc-q-015487",
+  "act": "P",
+  "o": [
+   "उत्तराध्ययन सूत्र",
+   "कल्पसूत्र",
+   "आचारांग सूत्र",
+   "भगवती सूत्र"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "आयोग का उत्तर आचारांग सूत्र है, जो भिक्षुओं के आचरण का ग्रंथ है। ध्यान दें: पद्य और काव्यमय उपदेशों के लिए उत्तराध्ययन सूत्र अधिक प्रसिद्ध है।",
+  "xe": "The commission's answer is the Acharanga Sutra, a text on the conduct of monks. Note: the Uttaradhyayana Sutra is better known for its verses and poetic teachings."
+ },
+ {
+  "id": "ntpc-q-015498",
+  "act": "P",
+  "o": [
+   "GST की शुरुआत",
+   "संशोधित मूल्य वर्धित कर (Modified Value Added Tax) की शुरुआत",
+   "संपत्ति कर का उन्मूलन",
+   "FRBM अधिनियम का कार्यान्वयन"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "आयोग का उत्तर (b) MODVAT है। ध्यान दें: MODVAT 1986 में ही आ गया था; FRBM अधिनियम 2003 का, संपत्ति कर की समाप्ति 2015 की और GST 2017 का है।",
+  "xe": "The commission's answer is (b) MODVAT. Note: MODVAT had already come in 1986; the FRBM Act is of 2003, wealth tax was abolished in 2015 and GST came in 2017."
+ },
+ {
+  "id": "ntpc-q-015955",
+  "act": "P",
+  "o": [
+   "44वाँ संशोधन",
+   "42वाँ संशोधन",
+   "74वाँ संशोधन",
+   "84वाँ संशोधन"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "आयोग का उत्तर 44वाँ संशोधन है। ध्यान दें: 42वें संशोधन से मिली निदेशक तत्वों की प्रधानता को असल में सर्वोच्च न्यायालय ने मिनर्वा मिल्स मामले (1980) में हटाया था।",
+  "xe": "The commission's answer is the 44th Amendment. Note: the primacy given to Directive Principles by the 42nd Amendment was in fact struck down by the Supreme Court in the Minerva Mills case (1980)."
+ },
+ {
+  "id": "ntpc-q-016341",
+  "act": "P",
+  "o": [
+   "दस्तावेज़ को बंद करता है",
+   "वर्तमान विंडो को अधिकतम (मैक्सिमाइज़) करता है",
+   "Help मेनू खोलता है",
+   "Ribbon पर सक्रिय टैब का चयन करता है और एक्सेस कुंजियाँ दिखाता है"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "आयोग का उत्तर (d) है। ध्यान दें: रिबन का सक्रिय टैब और एक्सेस कुंजियाँ केवल Alt या F10 दबाने से दिखती हैं; Alt + F10 Word की विंडो को अधिकतम करता है।",
+  "xe": "The commission's answer is (d). Note: the active tab of the ribbon and the access keys appear on pressing only Alt or F10; Alt + F10 maximises the Word window."
+ },
+ {
+  "id": "ntpc-q-016495",
+  "act": "P",
+  "o": [
+   "30 डिग्री",
+   "45 डिग्री",
+   "90 डिग्री",
+   "60 डिग्री"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "कुंजी 45° है, जो विकर्ण और भुजा के बीच का कोण है। ध्यान दें: बढ़ाए गए भाग और उसी शीर्ष की भुजा के बीच का कोण 180° − 45° = 135° होता है।",
+  "xe": "The key is 45°, the angle between the diagonal and a side. Note: the angle between the extended part and the side at that vertex is 180° − 45° = 135°."
+ },
+ {
+  "id": "ntpc-q-016799",
+  "act": "P",
+  "o": [
+   "16",
+   "8",
+   "32",
+   "24"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "कुंजी का हल: अष्टभुज = 32 + 32√2; बीच का आयत 4 × (4 + 4√2) = 16 + 16√2; दो आयत 2 × 8√2 = 16√2; शेष = 16। ध्यान दें: सबसे बड़ा आयत असल में एकांतर शीर्षों वाला वर्ग (लगभग 54.6) है।",
+  "xe": "Solution of the key: octagon = 32 + 32√2; middle rectangle 4 × (4 + 4√2) = 16 + 16√2; two rectangles 2 × 8√2 = 16√2; remaining = 16. Note: the largest rectangle is in fact the square on alternate vertices (about 54.6)."
+ },
+ {
+  "id": "ntpc-q-017037",
+  "act": "K",
+  "o": [
+   "चित्रित धूसर मृद्भांड और उत्तरी काले पॉलिशदार मृद्भांड",
+   "चित्रित धूसर मृद्भांड और काले-लाल मृद्भांड",
+   "गेरुए रंग के मृद्भांड और काले लेपित मृद्भांड",
+   "उत्तरी काले पॉलिशदार मृद्भांड और लाल मृद्भांड"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "आयोग का उत्तर (a) है। आरंभिक लौह युग मुख्य रूप से चित्रित धूसर मृद्भांड से जुड़ा है; उत्तरी काले पॉलिशदार मृद्भांड उसके बाद के चरण के हैं।",
+  "xe": "The commission's answer is (a). The early Iron Age is mainly linked with Painted Grey Ware; Northern Black Polished Ware belongs to a later phase."
+ },
+ {
+  "id": "sscgd-mx-mq-026136",
+  "act": "F",
+  "o": [
+   "M1",
+   "M3",
+   "M2",
+   "M4"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "M3 मुद्रा आपूर्ति की सबसे अधिक प्रयोग होने वाली माप है; इसे समग्र मौद्रिक संसाधन भी कहते हैं। सबसे संकीर्ण माप M1 है।",
+  "xe": "M3 is the most commonly used measure of money supply; it is also called aggregate monetary resources. The narrowest measure is M1.",
+  "q_old": ".................. मुद्रा आपूर्ति की माप का सबसे साधारण रूप है।",
+  "q": ".................. मुद्रा आपूर्ति की सबसे अधिक प्रयोग की जाने वाली माप है।"
+ },
+ {
+  "id": "sscgd-mx-mq-027908",
+  "act": "F",
+  "o": [
+   "केंद्रीय माल और सुरक्षित कर अधिनियम",
+   "वस्तु एंव सेवा कर अधिनियम की लागत",
+   "केंद्रीय उपहार और सेवा कर अधिनियम",
+   "केंद्रीय वस्तु एवं सेवा कर अधिनियम"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "केंद्रीय वस्तु एवं सेवा कर (CGST) अधिनियम, 2017 एक ही राज्य के भीतर की आपूर्ति पर लगता है। दो राज्यों के बीच की आपूर्ति पर एकीकृत कर (IGST) लगता है।",
+  "xe": "The Central Goods and Services Tax (CGST) Act, 2017 applies to supply within one state. The Integrated GST (IGST) applies to supply between two states.",
+  "q_old": "माल या सेवाएँ की अंतर-राज्य आपूर्ति पर कर लगाने और संग्रह करने का प्रावधान करने के लिए अधिनियिम _________ था।",
+  "q": "माल या सेवाओं की राज्य के भीतर (intra-State) आपूर्ति पर कर लगाने और संग्रह करने का प्रावधान करने के लिए अधिनियम _________ था।"
+ },
+ {
+  "id": "sscgd-mx-mq-043321",
+  "act": "P",
+  "o": [
+   "कार्बन डाइआक्ॅसाइड",
+   "कार्बन मोनोक्साइड",
+   "सल्फर डाइआक्ॅसाइड",
+   "धुआँ"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "कुंजी सल्फर डाइऑक्साइड है, जो कोयला और तेल जलने से निकलती है। ध्यान दें: मात्रा के हिसाब से कार्बन मोनोक्साइड सबसे अधिक निकलने वाले प्रदूषकों में है।",
+  "xe": "The key is sulphur dioxide, which comes from burning coal and oil. Note: by quantity, carbon monoxide is among the most emitted pollutants."
+ },
+ {
+  "id": "sscgd-mx-mq-055853",
+  "act": "P",
+  "o": [
+   "मैंने उसे देखा भर था।",
+   "कल वह गया ही नहीं।",
+   "सीता गा तो सकती है।",
+   "यह कार्य तो किसी ने कर दिया।"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "कुंजी (d) है। ध्यान दें: \"भर\", \"ही\" और \"तो\" तीनों ऐसे अव्यय हैं, और (d) में भी \"तो\" आया है, इसलिए प्रश्न स्पष्ट नहीं है।"
+ },
+ {
+  "id": "sscgd-mx-mq-056702",
+  "act": "P",
+  "o": [
+   "सुनैना खाना खा रही थी।",
+   "सुनैना खाना नहीं खा रही है।",
+   "सुनैना खाना खा रही होगी।",
+   "सुनैना से खाना नहीं खाया जाता।"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "कुंजी (d) है, क्योंकि \"से ... नहीं खाया जाता\" असमर्थता बताने वाला रूप है। ध्यान दें: \"खाना खाना\" सकर्मक क्रिया है, इसलिए नियम से इसका कर्मवाच्य बनता है: \"सुनैना से खाना खाया जा रहा है\"।"
+ },
+ {
+  "id": "sscgd-mx-mq-058409",
+  "act": "P",
+  "o": [
+   "पीछे पड़ना",
+   "बेकार जीवन बिताना",
+   "बहुत श्रम करना",
+   "कठिन काम करना"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "कुंजी \"बेकार जीवन बिताना\" है। ध्यान दें: आम बोलचाल और अधिकांश किताबों में \"पापड़ बेलना\" का अर्थ बहुत मेहनत करना या कष्ट उठाना है।"
+ },
+ {
+  "id": "sscgd-mx-mq-058418",
+  "act": "P",
+  "o": [
+   "रूखापन",
+   "आँखों में रोग होना",
+   "शर्म करना",
+   "बहुत गौर से देखना"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "\"आँखें दिखाना\" का सही अर्थ क्रोध से देखना या धमकाना है। यह विकल्पों में नहीं है; कुंजी \"रूखापन\" सबसे निकट मानी गई है।"
+ },
+ {
+  "id": "sscgd-mx-mq-059467",
+  "act": "K",
+  "o": [
+   "उन्नति",
+   "विकास",
+   "अवनति",
+   "सुंदरता"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "\"प्रगति\" का समानार्थी \"उन्नति\" है, इसलिए कुंजी यही है। बोलचाल में \"शारीरिक विकास\" भी चलता है।"
+ },
+ {
+  "id": "sscgd-mx-mq-059550",
+  "act": "K",
+  "o": [
+   "4",
+   "2",
+   "3",
+   "1"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "त्रुटि भाग 2 में है: \"प्रयोग करो\" के साथ \"का\" आता है, \"को\" नहीं। शुद्ध रूप: \"महापुरुषों के उपदेशों का अपने जीवन में प्रयोग करो।\""
+ },
+ {
+  "id": "sscgd-mx-mq-059588",
+  "act": "P",
+  "o": [
+   "कोई त्रुटि नहीं है",
+   "साथ मनाई जाती है, और यह विषय विशेष रूप से पर्यावरण पर",
+   "हर साल के विश्व पर्यावरण दिवस को कुछ न कुछ विषय के",
+   "किसी एक चिंता पर ध्यान आकर्षित करने के लिए होता है।"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "कुंजी (b) है: \"दिवस\" पुल्लिंग है, इसलिए \"मनाया जाता है\" होगा। ध्यान दें: पहले भाग में \"दिवस को कुछ न कुछ विषय के\" भी अशुद्ध है।"
+ },
+ {
+  "id": "sscgd-mx-mq-059603",
+  "act": "P",
+  "o": [
+   "तुम्हारी घड़ी में कैसा बजा है।",
+   "तुम्हारी घड़ी में कितना बजा है।",
+   "तुम्हारी घड़ी में क्या बजा है।",
+   "परिवर्तन की आवश्यकता नहीं है।"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "कुंजी \"कितना बजा है\" है, क्योंकि \"कै\" का अर्थ \"कितने\" है। समय पूछने का प्रचलित रूप \"क्या बजा है\" या \"कितने बजे हैं\" है।"
+ },
+ {
+  "id": "sscgd-mx-mq-059611",
+  "act": "K",
+  "o": [
+   "मोबाइल फ़ोन हमारे जीवन का अभिन्न अंग",
+   "अनेको महत्वपूर्ण काम रुक जाते हैं",
+   "हो गया हो, इसके अभाव को हमारे",
+   "कोई त्रुटि नहीं है"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "कुंजी (c) है: \"हो गया हो\" की जगह \"हो गया है\" और \"अभाव को\" की जगह \"अभाव में\" होगा। \"अनेको\" भी अशुद्ध है (शुद्ध: अनेक), पर मुख्य त्रुटि (c) में है।"
+ },
+ {
+  "id": "sscgd-mx-mq-089537",
+  "act": "K",
+  "o": [
+   "20 प्रतिशत",
+   "18 प्रतिशत",
+   "24 प्रतिशत",
+   "22 प्रतिशत"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "(1 + r/100)² = 1.44, इसलिए r = 20% प्रति छमाही। यही कुंजी है। ध्यान दें: अर्धवार्षिक संयोजन की वार्षिक दर 40% होगी, जो विकल्पों में नहीं है।",
+  "xe": "(1 + r/100)² = 1.44, so r = 20% per half-year. This is the key. Note: the yearly rate for half-yearly compounding is 40%, which is not in the options."
+ },
+ {
+  "id": "sscgd-mx-mq-093384",
+  "act": "P",
+  "o": [
+   "14",
+   "10",
+   "12",
+   "16"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "कुंजी 14 का हल: 8 घंटे में 8/24 = 1/3 काम; दूसरी दर से पूरा काम 9 घंटे का मानें, तो शेष 2/3 काम 6 घंटे में; कुल 8 + 6 = 14। ध्यान दें: प्रश्न में छपे \"शेष कार्य 9 घंटे में\" को मानें तो 17 घंटे आते हैं।",
+  "xe": "Solution of the key 14: in 8 hours, 8/24 = 1/3 of the work; if the second rate finishes the whole work in 9 hours, the remaining 2/3 takes 6 hours; total 8 + 6 = 14. Note: taking the printed \"remaining work in 9 hours\" gives 17 hours."
+ },
+ {
+  "id": "sscgd-mx-mq-099322",
+  "act": "P",
+  "o": [
+   "38 सेमी.",
+   "44 सेमी.",
+   "40 सेमी.",
+   "55 सेमी."
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "अनुपात से: 88 × 5/8 = 55 सेमी। ध्यान दें: 5 : 2 : 1 की भुजाओं से त्रिभुज बन ही नहीं सकता, क्योंकि दो भुजाओं का योग तीसरी से बड़ा होना चाहिए।",
+  "xe": "By the ratio: 88 × 5/8 = 55 cm. Note: sides in the ratio 5 : 2 : 1 cannot form a triangle, because the sum of two sides must be greater than the third."
+ },
+ {
+  "id": "sscgd-mx-mq-099785",
+  "act": "P",
+  "o": [
+   "502.4",
+   "512.8",
+   "516.2",
+   "508.6"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "24000 − 3904 = 20096 = 3.14 × r², इसलिए r = 80 मीटर और परिधि = 2 × 3.14 × 80 = 502.4 मीटर। ध्यान दें: 80 मीटर त्रिज्या का लॉन 100 मीटर चौड़े पार्क में समा नहीं सकता।",
+  "xe": "24000 − 3904 = 20096 = 3.14 × r², so r = 80 m and circumference = 2 × 3.14 × 80 = 502.4 m. Note: a lawn of radius 80 m cannot fit in a park 100 m wide."
+ },
+ {
+  "id": "sscgd-mx-mq-136811",
+  "act": "F",
+  "o": [
+   "दुर्लभ्य",
+   "अलभ्य",
+   "दुष्प्राप्य",
+   "दुष्कर"
+  ],
+  "a_old": 2,
+  "a": 1,
+  "x": "जिसे प्राप्त न किया जा सके, वह \"अलभ्य\" है। जिसे कठिनाई से प्राप्त किया जाए, वह \"दुष्प्राप्य\" है।"
+ },
+ {
+  "id": "sscgd-mx-mq-136820",
+  "act": "F",
+  "o": [
+   "औजार",
+   "सहारा",
+   "माध्यम",
+   "उद्देश्य"
+  ],
+  "a_old": 2,
+  "a": 3,
+  "x": "\"शिक्षा का एकमात्र उद्देश्य\": गद्यांश आगे भी \"शिक्षा का उद्देश्य\" की बात करता है।"
+ },
+ {
+  "id": "sscgd-mx-mq-136896",
+  "act": "F",
+  "o": [
+   "स्त्री",
+   "पत्नी",
+   "महिला",
+   "सौभाग्यवती"
+  ],
+  "a_old": 2,
+  "a": 1,
+  "x": "जीवनसंगिनी के लिए \"पत्नी\" शब्द आता है। \"महिला\" और \"स्त्री\" सामान्य शब्द हैं।"
+ },
+ {
+  "id": "sscgd-q-000167",
+  "act": "F",
+  "o": [
+   "अज्ञान",
+   "अविद्या",
+   "मूर्खता",
+   "अंधकार"
+  ],
+  "a_old": 0,
+  "a": 1,
+  "x": "\"विद्या\" का विलोम \"अविद्या\" है। \"अज्ञान\" तो \"ज्ञान\" का विलोम है।"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp02-q48",
+  "act": "F",
+  "o": [
+   "एक की भी नहीं",
+   "एक",
+   "दो",
+   "तीन"
+  ],
+  "a_old": 1,
+  "a": 3,
+  "x": "मूल: A B S O L V I N G। क्रम में: A B G I L N O S V। अपनी जगह पर A (1), B (2) और L (5) रहते हैं, इसलिए तीन।",
+  "xe": "Original: A B S O L V I N G. In order: A B G I L N O S V. A (1), B (2) and L (5) stay in place, so three."
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp08-q23",
+  "act": "F",
+  "o": [
+   "लोहे की कीलें",
+   "चॉक का टुकड़ा",
+   "रबर",
+   "आइस क्यूब"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "दिए पदार्थों में लोहे के कण सबसे अधिक बल से बँधे रहते हैं।",
+  "xe": "Among the given substances, the particles of iron are held together with the maximum force.",
+  "q_old": "निम्नलिखित में से किस पदार्थ में कण न्यूनतम बल के साथ एक साथ बंधे रहते हैं?",
+  "q": "निम्नलिखित में से किस पदार्थ में कण सबसे अधिक बल के साथ एक साथ बंधे रहते हैं?"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp12-q48",
+  "act": "F",
+  "o": [
+   "एक की भी नहीं",
+   "एक",
+   "दो",
+   "तीन"
+  ],
+  "a_old": 1,
+  "a": 2,
+  "x": "मूल: C O M P A N I E S। क्रम में: A C E I M N O P S। अपनी जगह पर N (6) और S (9) रहते हैं, इसलिए दो।",
+  "xe": "Original: C O M P A N I E S. In order: A C E I M N O P S. N (6) and S (9) stay in place, so two."
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp14-q46",
+  "act": "F",
+  "o": [
+   "4, 2, 3, 1",
+   "4, 2, 1, 3",
+   "2, 4, 1, 3",
+   "4, 1, 2, 3"
+  ],
+  "a_old": 2,
+  "a": 1,
+  "x": "पहले अक्षर का क्रम D, E, P, S है: Dome (4), East (2), Part (1), Seat (3)।",
+  "xe": "The order of the first letters is D, E, P, S: Dome (4), East (2), Part (1), Seat (3)."
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp22-q04",
+  "act": "F",
+  "o": [
+   "वी.एस. नायपॉल",
+   "चेतन भगत",
+   "अरुंधति रॉय",
+   "किरण देसाई"
+  ],
+  "a_old": 2,
+  "a": 2,
+  "x": "अरुंधति रॉय ने 1997 में \"द गॉड ऑफ स्मॉल थिंग्स\" के लिए बुकर पुरस्कार जीता।",
+  "xe": "Arundhati Roy won the Booker Prize in 1997 for \"The God of Small Things\".",
+  "q_old": "निम्नलिखित में से किस लेखक ने अभी तक बुकर पुरस्कार नहीं जीता है?",
+  "q": "\"द गॉड ऑफ स्मॉल थिंग्स\" के लिए बुकर पुरस्कार निम्नलिखित में से किसने जीता?"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp28-q32",
+  "act": "F",
+  "o": [
+   "6",
+   "7",
+   "8",
+   "5"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "7 + 3 − (5 + 3) का 0.5 = 10 − 8 × 0.5 = 10 − 4 = 6।",
+  "xe": "7 + 3 − (5 + 3) of 0.5 = 10 − 8 × 0.5 = 10 − 4 = 6.",
+  "q_old": "0.5 का 7 + 3 - (5 + 3) का मान ज्ञात करें।",
+  "q": "सरल कीजिए: 7 + 3 − (5 + 3) का 0.5"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp36-q12",
+  "act": "F",
+  "o": [
+   "लुइस अल्माग्रो (Luis Almagro)",
+   "अल्बर्ट रामदीन (Albert Ramdin)",
+   "लौरा गिल (Laura Gil)",
+   "नेस्टर मेंडेज़ (Nestor Mendez)"
+  ],
+  "a_old": 3,
+  "a": 1,
+  "x": "सूरीनाम के अल्बर्ट रामदीन 10 मार्च 2025 को OAS के महासचिव चुने गए। वे इस पद पर पहुँचने वाले कैरिबियाई समुदाय (CARICOM) के पहले व्यक्ति हैं।",
+  "xe": "Albert Ramdin of Suriname was elected Secretary General of the OAS on 10 March 2025. He is the first person from the Caribbean Community (CARICOM) in this post."
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp44-q35",
+  "act": "F",
+  "o": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "2 और 4 दोनों को पूरा भाग देने वाली सबसे बड़ी संख्या 2 है, यानी इनका म.स.प.।",
+  "xe": "The largest number that divides both 2 and 4 exactly is 2, that is, their HCF.",
+  "q_old": "निम्नलिखित में से कौन-सी, वह सबसे बड़ी संख्या है जिसे 2 और 4 दोनों से विभाजित करने पर कोई शेषफल नहीं बचता?",
+  "q": "निम्नलिखित में से वह सबसे बड़ी संख्या कौन-सी है, जो 2 और 4 दोनों को बिना शेषफल के भाग देती है?"
+ }
+]

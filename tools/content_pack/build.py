@@ -45,13 +45,17 @@ import qlayout  # noqa: E402
 import topic_links  # noqa: E402
 from collections import Counter, OrderedDict, defaultdict
 
-ROOT = '/home/claude/oprep'
+# OPREP_ROOT: worktree से बनाना हो तो (डिफ़ॉल्ट मुख्य checkout)
+ROOT = os.environ.get('OPREP_ROOT', '/home/claude/oprep')
 SRC = f'{ROOT}/content'
 DST = f'{ROOT}/app/assets/content'
 OUT = f'{ROOT}/tools/content_pack/out'
 EXAMS = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer']
 # Android flavors (app/android/app/build.gradle.kts, app/lib/core/flavor.dart)
 MAIN_FLAVOR = 'oprep'
+# सारी परीक्षाओं वाले रूप: Play (oprep) और सीधा APK (direct, in.alfaacademy.oprep.direct)। 19 दिसं 2026: direct यहाँ
+# नहीं था, इसलिए सीधे APK में दरोगा/NTPC/SSC GD की सामग्री ही नहीं थी (मिशन ख़ाली, "अभी यहाँ प्रश्न नहीं मिले।")।
+FULL_FLAVORS = [MAIN_FLAVOR, 'direct']
 CONSTABLE_EXAM = 'sipahi'
 PART_SIZE = 600
 FREE_CHAPTERS = 2
@@ -214,7 +218,9 @@ OLD_TYPE = {'mcq': 'simple', 'statement': 'statement', 'match': 'match', 'numeri
 def load_tags(exam: str) -> dict:
     """content/tags/<exam>.jsonl (टैगिंग agent): {id: {qtype, difficulty, signals, confidence}}"""
     p = f'{TAGS}/{exam}.jsonl'
-    return {r['id']: r for r in read_jsonl(p)} if os.path.exists(p) else {}
+    tags = {r['id']: r for r in read_jsonl(p)} if os.path.exists(p) else {}
+    tags.update({r['id']: r for r in read_bank_import(f'{SRC}/{exam}', 'tags')})  # dar_import.py (वही tagger.py)
+    return tags
 
 
 def tag_for(q: dict, tags: dict) -> tuple[str, int, bool]:
@@ -515,8 +521,34 @@ def strip_pdf_footer(s):
     return PDF_FOOTER.sub('', s).rstrip() if isinstance(s, str) else s
 
 
+# बैंक से जुड़ी सामग्री (दरोगा: tools/content_pack/dar_import.py) — content/<exam>/_bank_import/*.jsonl.gz
+BANK_IMPORT = '_bank_import'
+
+
+def read_bank_import(src, name):
+    p = f'{src}/{BANK_IMPORT}/{name}.jsonl.gz'
+    if not os.path.exists(p):
+        return []
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def apply_bank_en(qs: list, patch: list, rep: dict) -> None:
+    """पैक के प्रश्न पर बैंक का English (q_en/options_en) — dar_import.py ने विकल्प+उत्तर मिलाकर ही दिया है।
+    यहाँ फिर जाँच: विकल्पों की गिनती वही और प्रश्न में English पहले से न हो।"""
+    by_id = {q['id']: q for q in qs}
+    n = 0
+    for r in patch:
+        q = by_id.get(r['id'])
+        if not q or q.get('q_en') or len(r.get('options_en') or []) != len(q.get('options_hi') or []):
+            continue
+        q['q_en'], q['options_en'] = r['q_en'], r['options_en']
+        n += 1
+    rep['bank_en_patched'] = n
+
+
 def read_oneliners(src):
-    rows = read_jsonl(f'{src}/oneliners.jsonl')
+    rows = read_jsonl(f'{src}/oneliners.jsonl') + read_bank_import(src, 'oneliners')
     for o in rows:
         for k in ('text_hi', 'text_en'):
             if o.get(k):
@@ -718,7 +750,7 @@ def eligibility_rules(exam: str, info: dict) -> list:
                         height={'M': {c: 169 for c in CATS}}, chest_m={c: 77 for c in CATS},
                         weight_min={'M': 50},
                         notes_hi=['10वीं में कुल 45% और हर विषय में 33% ज़रूरी — यह ऐप अंक नहीं जाँचता।', 'केवल अविवाहित पुरुष।',
-                                  'बिहार (Eastern Plains) की ऊँचाई 169 से.मी. — secondary स्रोत, बिहार ARO अधिसूचना से पुष्टि बाकी।'],
+                                  'बिहार (पूर्वी मैदानी क्षेत्र) की ऊँचाई 169 से.मी. — यह आँकड़ा दूसरे स्रोत से है; बिहार की सेना-भर्ती अधिसूचना से पुष्टि करें।'],
                         notes_en=['10th with 45% aggregate and 33% in each subject — the app does not check marks.', 'Unmarried men only.',
                                   'Bihar (Eastern Plains) height 169 cm — secondary source, not confirmed from a Bihar ARO notice.'],
                         sources=dict(education=E['education_gd']['source_url'], age=E['age']['source_url'], physical=bh['source_url']),
@@ -938,6 +970,10 @@ def build_exam(exam: str, report: dict):
     # ---- questions
     ov = load_overrides()
     qs_raw = read_jsonl(f'{src}/questions.jsonl')
+    apply_bank_en(qs_raw, read_bank_import(src, 'en_patch'), rep)
+    bank_q = read_bank_import(src, 'questions')
+    qs_raw = qs_raw + bank_q
+    rep['bank_questions_in'] = len(bank_q)
     apply_enrich(exam, qs_raw, (ov.get('web_import') or {}).get('enrich_patch'), rep)
     override_ex = {x['id']: x['reason'] for x in ov.get('exclude', []) if x.get('exam') == exam}
     mf_clear, mf_exclude, mf_ts = apply_match_fix(exam, qs_raw, rep)
@@ -1212,7 +1248,11 @@ def build_exam(exam: str, report: dict):
         else:
             marking = dict(correct=w.get('marks_per_q', 1), wrong=round(w.get('negative', 0), 4),
                            basis='info_json', note=w.get('negative_note_hi'))
-        orig_total = m.get('total_q') or len(ids)
+        # असली पेपर का आकार: स्रोत का total_q अधूरे स्रोत में छोटा हो सकता है (CSBC 09-12-2012: 14) — परीक्षा-नियम का आकार भी देखें
+        orig_total = max(m.get('total_q') or len(ids), int(w.get('questions') or 0))
+        if len(recs) < 0.8 * orig_total:  # 80% से कम बचे तो "पूरा पेपर" नहीं (ऐप भी यही नियम लगाता है)
+            mock_drop['mocks_skipped'] += 1
+            continue
         orig_dur = m.get('duration_min') or (w.get('duration_min') if w else None) or 120
         dur = max(1, -(-orig_dur * len(recs) // max(orig_total, 1)))  # ceil, prorated to kept questions
         meta = dict(id=m['id'], kind=kind, hi=m.get('title_hi') or m['id'], en=m.get('title_en'),
@@ -1421,8 +1461,8 @@ def update_pubspec():
     # (बिना --flavor के build/test = पूरा ऐप)।
     def entry(d):
         parts = d.split('/')  # assets/content/<exam>/...
-        if len(parts) > 3 and parts[2] in EXAMS and parts[2] != CONSTABLE_EXAM:
-            return f'    - path: {d}\n      flavors: [{MAIN_FLAVOR}]\n'
+        if len(parts) > 3 and parts[2] in [*EXAMS, 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp'] and parts[2] != CONSTABLE_EXAM:
+            return f'    - path: {d}\n      flavors: [{", ".join(FULL_FLAVORS)}]\n'
         return f'    - {d}\n'
     block = '    # BEGIN content assets (tools/content_pack/build.py लिखता है)\n' + ''.join(entry(d) for d in dirs) + '    # END content assets\n'
     if '# BEGIN content assets' in s:

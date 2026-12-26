@@ -3,6 +3,7 @@
 // संख्या हमेशा 1…उपलब्ध के बीच रहती है। ऐप (lib/widgets/count_stepper.dart) भी यही widget लेता है।
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'theme.dart';
 
@@ -23,7 +24,11 @@ class CountStepper extends StatefulWidget {
     this.showTitle = true,
     this.decrementLabel = '−',
     this.incrementLabel = '+',
+    this.showFooter = true,
   });
+
+  /// नीचे की "उपलब्ध: N · संकेत" पंक्ति (दौर 2: MCQ-खिड़की पर नहीं — "N उपलब्ध" हेडिंग की पंक्ति में)
+  final bool showFooter;
 
   final int value, min, max;
   final ValueChanged<int> onChanged;
@@ -136,7 +141,7 @@ class _CountStepperState extends State<CountStepper> {
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xFF1A2130),
+                    fillColor: const Duo(0xFF1A2130, 0xFFF4EBD3),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                     suffixIcon: Icon(Icons.edit_rounded, size: 18, color: a.withValues(alpha: .9)),
                     suffixIconConstraints: const BoxConstraints(minWidth: 34),
@@ -164,7 +169,8 @@ class _CountStepperState extends State<CountStepper> {
             btn(Icons.add_rounded, widget.incrementLabel, canUp, () => _set(widget.value + 1), const ValueKey('count_plus')),
           ],
         ),
-        const SizedBox(height: 6),
+        if (widget.showFooter) const SizedBox(height: 6),
+        if (widget.showFooter)
         Row(
           children: [
             Text(widget.availableLabel, key: const ValueKey('count_avail'), style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700)),

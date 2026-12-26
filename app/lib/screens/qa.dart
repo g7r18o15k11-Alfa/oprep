@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
+import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../widgets/coach_marks.dart';
 
 import '../cloud/cloud_service.dart';
@@ -16,8 +17,8 @@ import '../content/models.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/sensitive.dart';
-import '../widgets/social_ui.dart';
-import '../widgets/voice_button.dart';
+import '../widgets/community_ui.dart';
+import '../widgets/gfx/game.dart';
 
 /// सवाल-जवाब: कोई भी (login) पूछे; 60%+ सही उत्तर वाले जवाब दें; 3 योग्य छात्र या पूछने वाला "सही" कहे तो ✅ सत्यापित।
 /// कोई सीधा संदेश (DM) नहीं। फ़ोन नंबर/लिंक/गाली अपने-आप छिपते हैं। हर पोस्ट/जवाब पर शिकायत; 3 पर अपने-आप छिपे।
@@ -46,39 +47,23 @@ class QaGateNote extends StatelessWidget {
     final qa = QaService.of(st.cloud);
     final g = qa.gate;
     final stats = qa.stats;
-    if (g == QaGate.ok) {
-      return Row(children: [
-        const Icon(Icons.verified_rounded, color: C.green, size: 18),
-        const SizedBox(width: 6),
-        Expanded(child: Text(s.f('qa_can_answer', {'p': stats.pct}), style: const TextStyle(color: C.greenText, fontWeight: FontWeight.w700, fontSize: 13.5))),
-      ]);
-    }
-    return Box(
-      color: C.yellowBg,
-      border: const Color(0xFF4A3F12),
-      padding: const EdgeInsets.all(12),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.lock_clock_rounded, color: C.yellowText),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.t('qa_gate'), style: const TextStyle(color: C.yellowText, fontWeight: FontWeight.w700, height: 1.4)),
-            const SizedBox(height: 4),
-            Text(
-              g == QaGate.fewCoins
-                  ? s.f('qa_gate_coins', {'n': QaRules.minEarned})
-                  : s.f('qa_gate_now', {'p': stats.pct, 'n': stats.attempted, 'm': QaRules.minAttempts}),
-              style: small,
-            ),
-          ]),
-        ),
-      ]),
-    );
+    if (g == QaGate.ok) return CommHint(s.f('qa_can_answer', {'p': stats.pct}), icon: Icons.verified_rounded, color: G.green);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      CommHint(s.t('qa_gate'), icon: Icons.lock_clock_rounded, color: G.amber),
+      CommHint(
+        g == QaGate.fewCoins ? s.f('qa_gate_coins', {'n': QaRules.minEarned}) : s.f('qa_gate_now', {'p': stats.pct, 'n': stats.attempted, 'm': QaRules.minAttempts}),
+        icon: Icons.insights_rounded,
+        color: G.amber,
+      ),
+    ]);
   }
 }
 
 class QaScreen extends StatefulWidget {
-  const QaScreen({super.key, this.initial, this.exam});
+  const QaScreen({super.key, this.initial, this.exam, this.phase});
+
+  /// screenshot-टेस्ट: पृष्ठभूमि की गति रोकें
+  final double? phase;
 
   /// घंटी/सूचना से: यही परीक्षा
   final String? exam;
@@ -129,60 +114,62 @@ class QaScreenState extends State<QaScreen> {
     final s = st.s;
     final man = st.repo.manifestIfLoaded(exam);
     final exams = [...st.profile.exams.where(st.examAvailable), if (!st.profile.exams.contains(exam)) exam];
-    Widget chipRow(List<Widget> kids) => SizedBox(
-          height: 44,
-          child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: kids.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (_, i) => kids[i]),
-        );
-    // v0.3.7 (निदेशक): एक ही पन्ना — ऊपर सीधा पूछने का डिब्बा (परीक्षा ⌄ · विषय ⌄ · लिखें · फ़ोटो · भेजें), नीचे सवाल।
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('qa_title')), actions: [
-        const VoiceReplayButton('qa', intro: true),
-        IconButton(tooltip: s.t('refresh'), onPressed: () => setState(() => _load(refresh: true)), icon: const Icon(Icons.refresh_rounded)),
-      ]),
-      body: RefreshIndicator(
-        onRefresh: () async => setState(() => _load(refresh: true)),
-        child: ListView(padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
-          QaComposer(
-            key: ValueKey('qa_composer_$exam'),
-            exam: exam,
-            exams: exams,
-            subj: subj == 'all' ? null : subj,
-            onExam: (e) => setState(() {
-              exam = e;
-              subj = 'all';
-              _load();
-            }),
-            onPosted: () => setState(() => _load(refresh: true)),
-          ),
-          const SizedBox(height: 12),
-          const QaGateNote(),
-          SectionBox(
-            title: s.f('s7_qa_list_t', {'e': st.examName(exam)}),
-            icon: Icons.forum_rounded,
-            tone: C.physical,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              chipRow([
-                for (final id in ['all', for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x.id])
-                  Choice(label: subjectName(context, exam, id), selected: id == subj, pill: true, onTap: () => setState(() {
-                        subj = id;
-                        _load();
-                      })),
-              ]),
-              const SizedBox(height: 10),
-              FutureBuilder<List<QaQuestion>?>(
-                future: _f,
-                builder: (context, snap) {
-                  if (snap.connectionState != ConnectionState.done) return const Loading();
-                  final l = snap.data;
-                  if (l == null) return EmptyNote(s.t(qaOf(context).lastListError ?? 'cl_offline'), icon: Icons.cloud_off_rounded);
-                  if (l.isEmpty) return EmptyNote(s.t('qa_none'), icon: Icons.help_outline_rounded);
-                  return Column(children: [for (final q in l) QaQuestionTile(q: q, onChanged: () => setState(() => _load(refresh: true)))]);
-                },
+    final pal = CommPalette.of();
+    // v0.3.7 (निदेशक): एक ही पन्ना — ऊपर सीधा पूछने का डिब्बा, नीचे सवाल। नियॉन स्क्वॉड (20 दिसं): PlayerBar → शीर्षक → औज़ार।
+    return CommPage(
+      title: s.t('qa_title'),
+      icon: Icons.forum_rounded,
+      voiceId: 'qa',
+      voiceIntro: true,
+      phase: widget.phase,
+      toolsLeft: CommChipBtn(key: const ValueKey('qa_refresh'), label: s.t('refresh'), icon: Icons.refresh_rounded, color: pal.accent, filled: false, onTap: () => setState(() => _load(refresh: true))),
+      children: [
+        QaComposer(
+          key: ValueKey('qa_composer_$exam'),
+          exam: exam,
+          exams: exams,
+          subj: subj == 'all' ? null : subj,
+          onExam: (e) => setState(() {
+            exam = e;
+            subj = 'all';
+            _load();
+          }),
+          onPosted: () => setState(() => _load(refresh: true)),
+        ),
+        const SizedBox(height: 8),
+        const QaGateNote(),
+        CommSection(s.f('s7_qa_list_t', {'e': st.examName(exam)}), color: pal.strips[4]),
+        SizedBox(
+          height: 40,
+          child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final id in ['all', for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x.id])
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: CommPick(
+                  key: ValueKey('qa_f_$id'),
+                  label: subjectName(context, exam, id),
+                  selected: id == subj,
+                  color: pal.strips[4],
+                  onTap: () => setState(() {
+                    subj = id;
+                    _load();
+                  }),
+                ),
               ),
-            ]),
-          ),
-        ]),
-      ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        FutureBuilder<List<QaQuestion>?>(
+          future: _f,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(20), child: Loading());
+            final l = snap.data;
+            if (l == null) return CommHint(s.t(qaOf(context).lastListError ?? 'cl_offline'), icon: Icons.cloud_off_rounded, color: G.muted);
+            if (l.isEmpty) return CommHint(s.t('qa_none'), icon: Icons.help_outline_rounded, color: G.muted);
+            return Column(children: [for (final q in l) QaQuestionTile(q: q, onChanged: () => setState(() => _load(refresh: true)))]);
+          },
+        ),
+      ],
     );
   }
 }
@@ -194,33 +181,39 @@ class QaQuestionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    final pal = CommPalette.of();
+    final k = q.ok ? G.green : pal.strips[4];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Box(
-        onTap: () async {
-          await Navigator.push(context, page(QaQuestionScreen(q: q)));
-          onChanged?.call();
-        },
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Tag(subjectName(context, q.exam, q.subj), color: C.notes, bg: C.notesBg),
-            if (q.ok) ...[const SizedBox(width: 6), Tag(s.t('qa_verified'), color: C.greenText, bg: C.greenBg, icon: Icons.verified_rounded)],
-            const Spacer(),
-            if (q.img) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.photo_rounded, size: 18, color: C.muted)),
-            Text(_ago(context, q.at), style: tiny),
-          ]),
-          const SizedBox(height: 8),
-          Text(q.text, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.4)),
-          const SizedBox(height: 8),
-          Row(children: [
-            Text(q.deletedUser ? s.t('ch_deleted_user') : '@${q.name}', style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w700)),
-            const Spacer(),
-            const Icon(Icons.forum_outlined, size: 16, color: C.muted),
-            const SizedBox(width: 4),
-            Text(q.ans == 1 ? s.t('qa_n_answer1') : s.f('qa_n_answers', {'n': q.ans}), style: small),
-          ]),
-        ]),
-      ),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GestureDetector(
+          key: ValueKey('qa_q_${q.id}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () async {
+            await Navigator.push(context, page(QaQuestionScreen(q: q)));
+            onChanged?.call();
+          },
+          child: CommCard(
+            color: k,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: CommTag(subjectName(context, q.exam, q.subj), color: pal.strips[2])),
+                if (q.ok) ...[const SizedBox(width: 5), CommTag(s.t('qa_verified'), color: G.green, icon: Icons.verified_rounded, solid: true)],
+                const Spacer(),
+                if (q.img) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.photo_rounded, size: 16, color: G.muted)),
+                Text(_ago(context, q.at), style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.faint)),
+              ]),
+              const SizedBox(height: 6),
+              Text(q.text, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w700, color: C.hi, height: 1.35)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(child: Text(q.deletedUser ? s.t('ch_deleted_user') : '@${q.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: G.lift(pal.accent, .3), fontWeight: FontWeight.w800))),
+                Icon(Icons.forum_rounded, size: 15, color: G.lift(k, .3)),
+                const SizedBox(width: 4),
+                Text(q.ans == 1 ? s.t('qa_n_answer1') : s.f('qa_n_answers', {'n': q.ans}), style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, fontWeight: FontWeight.w700, color: G.lift(k, .3))),
+              ]),
+            ]),
+          ),
+        ),
     );
   }
 }
@@ -239,12 +232,9 @@ class QaAskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('qa_ask'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
-        QaComposer(exam: exam, subj: subj, initialText: initialText, initialPhoto: initialPhoto, onPosted: () => Navigator.pop(context, true)),
-      ]),
-    );
+    return CommPage(title: s.t('qa_ask'), icon: Icons.edit_note_rounded, children: [
+      QaComposer(exam: exam, subj: subj, initialText: initialText, initialPhoto: initialPhoto, onPosted: () => Navigator.pop(context, true)),
+    ]);
   }
 }
 
@@ -341,36 +331,38 @@ class QaComposerState extends State<QaComposer> {
     final man = st.repo.manifestIfLoaded(widget.exam);
     final subjects = [for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x];
     final exams = widget.exams.isEmpty ? [widget.exam] : widget.exams;
-    return SectionBox(
+    final pal = CommPalette.of();
+    final k = pal.accent;
+    final ready = !busy && !compressing && subj != null && text.text.trim().length >= QaRules.questionMin;
+    Widget label(String t) => Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 5, left: 2),
+          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.lift(k, .45), height: 1.1)),
+        );
+    Widget picks(Key key, List<Widget> kids) => SizedBox(height: 38, child: ListView(key: key, scrollDirection: Axis.horizontal, children: [for (final w in kids) Padding(padding: const EdgeInsets.only(right: 6), child: w)]));
+    return CommCard(
       key: const ValueKey('qa_composer'),
-      title: s.t('s7_qa_ask_t'),
-      icon: Icons.edit_note_rounded,
-      tone: C.notes,
+      color: k,
+      pad: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // पूरी चौड़ाई के दो dropdown (320 dp पर भी परीक्षा/विषय का पूरा नाम)
-        // सिपाही-ऐप: परीक्षा तय है — परीक्षा का dropdown नहीं
-        if (!Flavor.isConstable) ...[
-          DropChoice<String>(
-            key: const ValueKey('qa_exam'),
-            label: s.t('s7_qa_exam_l'),
-            value: widget.exam,
-            icon: Icons.school_rounded,
-            accent: C.notes,
-            items: [for (final e in exams) (e, st.examName(e))],
-            onChanged: (e) => widget.onExam?.call(e),
-          ),
-          const SizedBox(height: 8),
+        Row(children: [
+          CommHexIcon(Icons.edit_note_rounded, color: k, size: 26),
+          const SizedBox(width: 8),
+          Expanded(child: Text(s.t('s7_qa_ask_t'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.1))),
+        ]),
+        const SizedBox(height: 8),
+        // सिपाही-ऐप: परीक्षा तय है — परीक्षा का चुनाव नहीं
+        if (!Flavor.isConstable && exams.length > 1) ...[
+          label(s.t('s7_qa_exam_l')),
+          picks(const ValueKey('qa_exam'), [
+            for (final e in exams) CommPick(key: ValueKey('qa_exam_$e'), label: st.examName(e), icon: Icons.school_rounded, selected: e == widget.exam, color: pal.strips[3], onTap: e == widget.exam ? null : () => widget.onExam?.call(e)),
+          ]),
+          const SizedBox(height: 6),
         ],
-        DropChoice<String>(
-          key: const ValueKey('qa_subj'),
-          label: s.t('s7_qa_subj_l'),
-          value: subj ?? '',
-          icon: Icons.menu_book_rounded,
-          accent: C.notes,
-          items: [if (subj == null) ('', s.t('s7_qa_subj_pick')), for (final x in subjects) (x.id, x.name(st.lang))],
-          onChanged: (v) => setState(() => subj = v.isEmpty ? null : v),
-        ),
-        const SizedBox(height: 10),
+        label(s.t('s7_qa_subj_l')),
+        picks(const ValueKey('qa_subj'), [
+          for (final x in subjects) CommPick(key: ValueKey('qa_subj_${x.id}'), label: x.name(st.lang), selected: subj == x.id, color: pal.strips[2], onTap: () => setState(() => subj = x.id)),
+        ]),
+        const SizedBox(height: 8),
         TextField(
           key: const ValueKey('qa_text'),
           controller: text,
@@ -378,39 +370,35 @@ class QaComposerState extends State<QaComposer> {
           maxLines: 8,
           maxLength: QaRules.questionMax,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(hintText: s.t('s7_qa_write'), alignLabelWithHint: true),
+          style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi, height: 1.35),
+          decoration: commInputDeco(s.t('s7_qa_write'), color: k),
         ),
         if (photo != null)
-          InfoBox(
-            padding: const EdgeInsets.all(8),
+          CommCard(
+            color: G.green,
+            pad: const EdgeInsets.fromLTRB(6, 6, 4, 6),
             child: Row(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(photo!, width: 64, height: 64, fit: BoxFit.cover, gaplessPlayback: true)),
+              ClipPath(clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 6)), child: Image.memory(photo!, width: 52, height: 52, fit: BoxFit.cover, gaplessPlayback: true)),
               const SizedBox(width: 10),
-              Expanded(child: Text(s.f('qa_photo_ready', {'kb': (photo!.length / 1024).ceil()}), style: small)),
-              IconButton(tooltip: s.t('delete'), onPressed: () => setState(() => photo = null), icon: const Icon(Icons.close_rounded, color: C.muted)),
+              Expanded(child: Text(s.f('qa_photo_ready', {'kb': (photo!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFF7CF5B0, 0xFF086D34)))),
+              CommChipBtn(label: '', tooltip: s.t('delete'), icon: Icons.close_rounded, color: G.muted, filled: false, onTap: () => setState(() => photo = null)),
             ]),
           )
         else
-          LayoutBuilder(builder: (context, box) {
-            final g = TonalBtn(s.t('qa_gallery'),
-                key: const ValueKey('qa_gallery'), color: C.ol, icon: Icons.photo_library_rounded, onPressed: compressing ? null : () => _pick(ImageSource.gallery));
-            final c = TonalBtn(s.t('qa_camera'),
-                key: const ValueKey('qa_camera'), color: C.mcq, icon: Icons.photo_camera_rounded, onPressed: compressing ? null : () => _pick(ImageSource.camera));
-            // पूरे वाक्य वाले लेबल: तंग जगह पर एक के नीचे एक
-            if (box.maxWidth < 380) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [g, c]);
-            return Row(children: [Expanded(child: g), const SizedBox(width: 8), Expanded(child: c)]);
-          }),
-        if (compressing) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('qa_photo_making'), style: small)),
-        const SizedBox(height: 6),
-        Text(s.t('qa_rule_mask'), style: tiny),
+          Row(children: [
+            Expanded(child: GameBtn(key: const ValueKey('qa_gallery'), label: s.t('cx_qa_gallery'), icon: Icons.photo_library_rounded, kind: GameBtnKind.dark, color: pal.strips[2], height: 40, onTap: compressing ? null : () => _pick(ImageSource.gallery))),
+            const SizedBox(width: 8),
+            Expanded(child: GameBtn(key: const ValueKey('qa_camera'), label: s.t('cx_qa_camera'), icon: Icons.photo_camera_rounded, kind: GameBtnKind.dark, color: pal.strips[4], height: 40, onTap: compressing ? null : () => _pick(ImageSource.camera))),
+          ]),
+        if (compressing) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('qa_photo_making'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted))),
         const SizedBox(height: 8),
-        PrimaryBtn(
-          s.t('qa_send'),
-          key: const ValueKey('qa_send'),
-          icon: Icons.send_rounded,
-          disabledReason: subj == null ? s.t('s7_qa_need_subj') : null,
-          onPressed: busy || compressing || subj == null || text.text.trim().length < QaRules.questionMin ? null : _send,
-        ),
+        CommHint(s.t('qa_rule_mask'), icon: Icons.shield_rounded, color: G.green),
+        GameBtn(key: const ValueKey('qa_send'), label: s.t('qa_send'), icon: Icons.send_rounded, height: 42, loop: ready, onTap: ready ? _send : null),
+        if (subj == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(s.t('s7_qa_need_subj'), key: const ValueKey('qa_send_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: Duo(0xFFFFD27A, 0xFF815703))),
+          ),
       ]),
     );
   }
@@ -452,18 +440,85 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
     setState(() => _f = qaOf(context).answers(widget.q.id));
   }
 
+  /// ब्लॉक / रिपोर्ट — दो विकल्प (कम्युनिटी में हर जगह एक जैसा)
+  Future<void> _mod(String uid, {QaAnswer? a}) async {
+    final r = await showCommSheet<String>(
+      context,
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            CommSheetTitle('@${a?.name ?? widget.q.name}', icon: Icons.shield_rounded, color: G.red),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: CommStrip(
+                key: const ValueKey('qa_mod_block'),
+                color: G.red,
+                height: 50,
+                lead: const CommHexIcon(Icons.block_rounded, color: G.red, size: 30),
+                title: s.t('rb_block_t'),
+                sub: s.t('cx_qa_block_s'),
+                trailing: const StripGo(color: G.red),
+                onTap: () => Navigator.pop(c, 'b'),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: CommStrip(
+                key: const ValueKey('qa_mod_report'),
+                color: G.orange,
+                height: 50,
+                lead: const CommHexIcon(Icons.flag_rounded, color: G.orange, size: 30),
+                title: s.t(a == null ? 'cx_qa_rep_q' : 'cx_qa_rep_a'),
+                sub: s.t('cx_qa_rep_s'),
+                trailing: const StripGo(color: G.orange),
+                onTap: () => Navigator.pop(c, 'r'),
+              ),
+            ),
+          ]),
+        ),
+      );
+    },
+    );
+    if (r == null || !mounted) return;
+    if (r == 'b') {
+      await _block(uid);
+    } else {
+      await _report(a: a);
+    }
+  }
+
+  /// रिपोर्ट: कारण ज़रूरी + लाल चेतावनी। सबूत = वही प्रश्न/उत्तर का पाठ, जो रिपोर्ट के साथ अपने-आप जाता है
+  /// (qa_service: reports/{id}.text), इसलिए यहाँ अलग स्क्रीनशॉट नहीं।
   Future<void> _report({QaAnswer? a}) async {
     final s = AppScope.read(context).s;
-    final why = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(s.t(a == null ? 'qa_report_q' : 'qa_report_a'), style: h2)),
-          for (final r in QaService.reportReasons) ListTile(title: Text(s.t('qa_why_$r')), onTap: () => Navigator.pop(c, r)),
-          const SizedBox(height: 8),
-        ]),
-      ),
+    final why = await showCommSheet<String>(
+      context,
+      builder: (c) {
+      final s = AppScope.of(c).s;
+        String? pick;
+        return StatefulBuilder(
+          builder: (c, set) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                CommSheetTitle(s.t(a == null ? 'cx_qa_rep_q' : 'cx_qa_rep_a'), icon: Icons.flag_rounded, color: G.red),
+                const QaFalseReportWarning(),
+                CommSection(s.t('rb_s1'), color: G.orange),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final r in QaService.reportReasons) CommPick(key: ValueKey('qa_why_$r'), label: s.t('qa_why_$r'), selected: pick == r, color: G.orange, onTap: () => set(() => pick = r)),
+                ]),
+                const SizedBox(height: 8),
+                CommHint(s.t('cx_qa_rep_proof'), icon: Icons.verified_user_rounded, color: G.muted),
+                const SizedBox(height: 4),
+                GameBtn(key: const ValueKey('qa_rep_send'), label: s.t('rb_send'), icon: Icons.flag_rounded, kind: GameBtnKind.danger, height: 42, onTap: pick == null ? null : () => Navigator.pop(c, pick)),
+              ]),
+            ),
+          ),
+        );
+      },
     );
     if (why == null || !mounted) return;
     final e = await qaOf(context).report(q: widget.q, a: a, why: why);
@@ -474,8 +529,6 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
 
   Future<void> _block(String uid) async {
     final s = AppScope.read(context).s;
-    final ok = await confirm(context, s.t('qa_block_q'), s.t('qa_block_b'), s.t('qa_block'));
-    if (!ok || !mounted) return;
     await qaOf(context).block(uid);
     if (!mounted) return;
     toast(context, s.t('qa_blocked'));
@@ -513,120 +566,98 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
     final q = widget.q;
     final qa = QaService.of(st.cloud);
     final mine = q.uid == st.cloud.uid;
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('qa_title')), actions: [
-        if (!mine && !q.deletedUser)
-          PopupMenuButton<String>(
-            onSelected: (v) => v == 'r' ? _report() : _block(q.uid),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'r', child: Text(s.t('qa_report'))),
-              PopupMenuItem(value: 'b', child: Text(s.t('qa_block'))),
+    final pal = CommPalette.of();
+    final canSend = !busy && text.text.trim().length >= QaRules.answerMin;
+    return CommPage(
+      title: s.t('qa_title'),
+      icon: Icons.forum_rounded,
+      toolsLeft: !mine && !q.deletedUser
+          ? CommChipBtn(key: const ValueKey('qa_mod_q'), label: s.t('fs_block'), icon: Icons.shield_rounded, color: G.red, filled: false, onTap: () => _mod(q.uid))
+          : null,
+      bottom: qa.eligible
+          ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('qa_answer_field'),
+                  controller: text,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: QaRules.answerMax,
+                  onChanged: (_) => setState(() {}),
+                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi),
+                  decoration: commInputDeco(s.t('qa_answer_hint'), color: G.green, counter: ''),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(width: 92, child: GameBtn(key: const ValueKey('qa_answer_send'), label: s.t('cx_qa_answer_go'), icon: Icons.send_rounded, kind: GameBtnKind.accent, color: G.green, height: 42, onTap: canSend ? _answer : null)),
+            ])
+          : CommHint(s.t('cx_qa_locked'), icon: Icons.lock_rounded, color: G.amber),
+      children: [
+        // v0.3.7 (निदेशक): जवाब का बटन बंद क्यों — सबसे ऊपर साफ़ चेतावनी
+        if (!qa.eligible) ...[const QaAnswerRuleBox(), const SizedBox(height: 4)],
+        CommCard(
+          key: const ValueKey('qa_q_card'),
+          color: pal.strips[4],
+          pad: const EdgeInsets.fromLTRB(12, 9, 12, 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // 320 dp / लंबे परीक्षा-नाम पर भी (पंक्ति टूटे, कटे नहीं)
+            Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              CommTag(subjectName(context, q.exam, q.subj), color: pal.strips[2]),
+              CommTag(st.examName(q.exam), color: G.muted),
+              Text(_ago(context, q.at), style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.faint)),
+            ]),
+            const SizedBox(height: 8),
+            Text(q.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 16.5, fontWeight: FontWeight.w700, color: C.hi, height: 1.4)),
+            if (q.img) ...[
+              const SizedBox(height: 8),
+              _photoBox(),
             ],
-          ),
-      ]),
-      body: Column(children: [
-        Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
-            // v0.3.7 (निदेशक): जवाब का बटन बंद क्यों — सबसे ऊपर साफ़ चेतावनी
-            if (!qa.eligible) ...[const QaAnswerRuleBox(), const SizedBox(height: 10)],
-            Box(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // 320 dp / लंबे परीक्षा-नाम पर भी (पंक्ति टूटे, कटे नहीं)
-                Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Tag(subjectName(context, q.exam, q.subj), color: C.notes, bg: C.notesBg),
-                  Tag(st.examName(q.exam), color: C.muted, bg: C.card2),
-                  Text(_ago(context, q.at), style: tiny),
-                ]),
-                const SizedBox(height: 10),
-                Text(q.text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.45)),
-                if (q.img) ...[
-                  const SizedBox(height: 10),
-                  _photoBox(),
-                ],
-                const SizedBox(height: 10),
-                Text(q.deletedUser ? s.t('ch_deleted_user') : s.f('qa_asked_by', {'u': q.name}), style: small),
-              ]),
-            ),
-            SectionTitle(s.t('qa_answers')),
-            FutureBuilder<List<QaAnswer>>(
-              future: _f,
-              builder: (context, snap) {
-                if (!snap.hasData) return const Loading();
-                final l = snap.data!;
-                if (l.isEmpty) return EmptyNote(s.t('qa_no_answers'), icon: Icons.forum_outlined);
-                return Column(children: [
-                  for (final a in l)
-                    _AnswerTile(
-                      a: a,
-                      q: q,
-                      voted: qa.voted.contains('${q.id}/${a.uid}'),
-                      onVote: () async {
-                        final e = await qa.vote(q, a);
-                        if (!context.mounted) return;
-                        toast(context, s.t(e ?? 'qa_voted_ok'));
-                        _reload();
-                      },
-                      onMark: () async {
-                        final e = await qa.markCorrect(q, a);
-                        if (!context.mounted) return;
-                        toast(context, s.t(e ?? 'qa_marked'));
-                        _reload();
-                      },
-                      onReport: () => _report(a: a),
-                      onBlock: () => _block(a.uid),
-                    ),
-                ]);
-              },
-            ),
+            const SizedBox(height: 8),
+            Text(q.deletedUser ? s.t('ch_deleted_user') : s.f('qa_asked_by', {'u': q.name}), style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, fontWeight: FontWeight.w700, color: G.lift(pal.accent, .3))),
           ]),
         ),
-        SafeArea(
-          top: false,
-          child: Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(color: C.card2, border: Border(top: BorderSide(color: C.line))),
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-            child: qa.eligible
-                ? Row(children: [
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey('qa_answer_field'),
-                        controller: text,
-                        minLines: 1,
-                        maxLines: 4,
-                        maxLength: QaRules.answerMax,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(counterText: '', hintText: s.t('qa_answer_hint'), isDense: true),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    IconButton.filled(
-                      key: const ValueKey('qa_answer_send'),
-                      style: IconButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg, minimumSize: const Size(48, 48)),
-                      onPressed: busy || text.text.trim().length < QaRules.answerMin ? null : _answer,
-                      icon: const Icon(Icons.send_rounded),
-                    ),
-                  ])
-                : Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(s.t('s7_qa_locked'), style: const TextStyle(color: C.yellowText, fontSize: 13.5, height: 1.4))),
-          ),
+        CommSection(s.t('qa_answers'), color: G.green),
+        FutureBuilder<List<QaAnswer>>(
+          future: _f,
+          builder: (context, snap) {
+            if (!snap.hasData) return const Padding(padding: EdgeInsets.all(20), child: Loading());
+            final l = snap.data!;
+            if (l.isEmpty) return CommHint(s.t('qa_no_answers'), icon: Icons.forum_outlined, color: G.muted);
+            return Column(children: [
+              for (final a in l)
+                _AnswerTile(
+                  a: a,
+                  q: q,
+                  voted: qa.voted.contains('${q.id}/${a.uid}'),
+                  onVote: () async {
+                    final e = await qa.vote(q, a);
+                    if (!context.mounted) return;
+                    toast(context, s.t(e ?? 'qa_voted_ok'));
+                    _reload();
+                  },
+                  onMark: () async {
+                    final e = await qa.markCorrect(q, a);
+                    if (!context.mounted) return;
+                    toast(context, s.t(e ?? 'qa_marked'));
+                    _reload();
+                  },
+                  onMod: () => _mod(a.uid, a: a),
+                ),
+            ]);
+          },
         ),
-      ]),
+      ],
     );
   }
 
   Widget _photoBox() {
     final s = AppScope.of(context).s;
     if (_photo == null) {
-      return Box(
+      return GestureDetector(
         key: const ValueKey('qa_photo_tap'),
-        color: C.card2,
+        behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _photo = qaOf(context).photo(widget.q.id)),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-        child: Row(children: [
-          const Icon(Icons.image_rounded, color: C.notes),
-          const SizedBox(width: 10),
-          Expanded(child: Text(s.t('qa_photo_tap'), style: const TextStyle(fontWeight: FontWeight.w700))),
-        ]),
+        child: CommHint(s.t('qa_photo_tap'), icon: Icons.image_rounded, color: CommPalette.of().strips[2]),
       );
     }
     return FutureBuilder<Uint8List?>(
@@ -634,9 +665,9 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 120, child: Loading());
         final b = snap.data;
-        if (b == null) return Text(s.t('qa_photo_gone'), style: small);
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+        if (b == null) return CommHint(s.t('qa_photo_gone'), icon: Icons.image_not_supported_rounded, color: G.muted);
+        return ClipPath(
+          clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 10)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 420),
             child: InteractiveViewer(maxScale: 4, child: Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true)),
@@ -648,11 +679,11 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
 }
 
 class _AnswerTile extends StatelessWidget {
-  const _AnswerTile({required this.a, required this.q, required this.voted, required this.onVote, required this.onMark, required this.onReport, required this.onBlock});
+  const _AnswerTile({required this.a, required this.q, required this.voted, required this.onVote, required this.onMark, required this.onMod});
   final QaAnswer a;
   final QaQuestion q;
   final bool voted;
-  final VoidCallback onVote, onMark, onReport, onBlock;
+  final VoidCallback onVote, onMark, onMod;
 
   @override
   Widget build(BuildContext context) {
@@ -662,48 +693,34 @@ class _AnswerTile extends StatelessWidget {
     final qa = QaService.of(st.cloud);
     final own = a.uid == me;
     final asker = q.uid == me;
+    final pal = CommPalette.of();
+    final k = a.ok ? G.green : pal.accent;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Box(
-        color: a.ok ? C.greenBg : C.card,
-        border: a.ok ? const Color(0xFF1F3A28) : C.line,
+      padding: const EdgeInsets.only(bottom: 8),
+      child: CommCard(
+        key: ValueKey('qa_ans_${a.uid}'),
+        color: k,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text(a.deletedUser ? s.t('ch_deleted_user') : '@${a.name}', style: TextStyle(fontWeight: FontWeight.w800, color: a.deletedUser ? C.faint : C.ol)),
-            const SizedBox(width: 8),
-            Text(_ago(context, a.at), style: tiny),
-            const Spacer(),
-            if (a.ok) Tag(s.t('qa_verified'), color: C.greenText, bg: const Color(0xFF16301F), icon: Icons.verified_rounded),
-            if (!own && !a.deletedUser)
-              SizedBox(
-                width: 36,
-                height: 36,
-                child: PopupMenuButton<String>(
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_vert_rounded, size: 18, color: C.muted),
-                  onSelected: (v) => v == 'r' ? onReport() : onBlock(),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'r', child: Text(s.t('qa_report'))),
-                    PopupMenuItem(value: 'b', child: Text(s.t('qa_block'))),
-                  ],
-                ),
-              ),
+            HexAvatar(size: 28, ring: k, child: PersonPhotoOr(uid: a.uid, size: 60, fallback: LetterFace(a.name, color: commColorFor(a.name)))),
+            const SizedBox(width: 7),
+            Expanded(child: Text(a.deletedUser ? s.t('ch_deleted_user') : '@${a.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: a.deletedUser ? G.faint : G.lift(k, .3)))),
+            if (a.ok) CommTag(s.t('qa_verified'), color: G.green, icon: Icons.verified_rounded, solid: true),
+            if (!own && !a.deletedUser) CommChipBtn(key: ValueKey('qa_mod_${a.uid}'), label: '', tooltip: s.t('fs_block'), icon: Icons.flag_rounded, color: G.red, filled: false, onTap: onMod),
           ]),
-          const SizedBox(height: 6),
-          Text(a.text, style: const TextStyle(fontSize: 15.5, height: 1.5)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
+          Text(a.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Duo(0xFFE9ECFF, 0xFF3A425E), height: 1.45)),
+          const SizedBox(height: 4),
           Row(children: [
             Expanded(
               child: Text(
-                a.byAsker ? s.t('qa_by_asker') : s.f('qa_votes', {'n': a.votes, 'm': QaRules.verifyVotes}),
-                style: TextStyle(fontSize: 12.5, color: a.ok ? C.greenText : C.muted),
+                '${a.byAsker ? s.t('qa_by_asker') : s.f('qa_votes', {'n': a.votes, 'm': QaRules.verifyVotes})} · ${_ago(context, a.at)}',
+                style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: a.ok ? const Duo(0xFF7CF5B0, 0xFF086D34) : G.muted),
               ),
             ),
-            if (asker && !own && !a.ok)
-              TextButton.icon(onPressed: onMark, icon: const Icon(Icons.task_alt_rounded, size: 18), label: Text(s.t('qa_mark'))),
-            if (!asker && !own && qa.eligible && !voted && !a.ok)
-              TextButton.icon(onPressed: onVote, icon: const Icon(Icons.thumb_up_alt_outlined, size: 18), label: Text(s.t('qa_vote'))),
-            if (voted) Padding(padding: const EdgeInsets.only(left: 6), child: Text(s.t('qa_you_voted'), style: tiny)),
+            if (asker && !own && !a.ok) CommChipBtn(label: s.t('qa_mark'), icon: Icons.task_alt_rounded, color: G.green, onTap: onMark),
+            if (!asker && !own && qa.eligible && !voted && !a.ok) CommChipBtn(label: s.t('qa_vote'), icon: Icons.thumb_up_alt_rounded, color: pal.accent, filled: false, onTap: onVote),
+            if (voted) Padding(padding: const EdgeInsets.only(left: 6), child: CommTag(s.t('qa_you_voted'), color: pal.accent, icon: Icons.check_rounded)),
           ]),
         ]),
       ),
@@ -721,22 +738,19 @@ class QaAnswerRuleBox extends StatelessWidget {
     final qa = QaService.of(st.cloud);
     final stats = qa.stats;
     final g = qa.gate;
-    return InfoBox(
-      key: const ValueKey('qa_rule60'),
-      tone: C.yellow,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.warning_amber_rounded, color: C.yellowText, size: 26),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.f('s7_qa_rule60', {'p': stats.pct}), style: ts(15, w: FontWeight.w800, c: C.yellowText, h: 1.35)),
-            if (g == QaGate.fewAttempts) Text(s.f('qa_gate_now', {'p': stats.pct, 'n': stats.attempted, 'm': QaRules.minAttempts}), style: small),
-            if (g == QaGate.fewCoins) Text(s.f('qa_gate_coins', {'n': QaRules.minEarned}), style: small),
-          ]),
-        ),
-      ]),
-    );
+    return Column(key: const ValueKey('qa_rule60'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      CommHint(s.f('s7_qa_rule60', {'p': stats.pct}), icon: Icons.warning_amber_rounded, color: G.amber),
+      if (g == QaGate.fewAttempts) CommHint(s.f('qa_gate_now', {'p': stats.pct, 'n': stats.attempted, 'm': QaRules.minAttempts}), icon: Icons.insights_rounded, color: G.amber),
+      if (g == QaGate.fewCoins) CommHint(s.f('qa_gate_coins', {'n': QaRules.minEarned}), icon: Icons.toll_rounded, color: G.amber),
+    ]);
   }
+}
+
+/// लाल चेतावनी — झूठी रिपोर्ट पर ख़ुद ब्लॉक (निदेशक, 20 दिसं)
+class QaFalseReportWarning extends StatelessWidget {
+  const QaFalseReportWarning({super.key});
+  @override
+  Widget build(BuildContext context) => CommRedWarning(AppScope.of(context).s.t('rb_warn'), key: const ValueKey('qa_rep_warn'));
 }
 
 /// समुदाय-कार्ड से

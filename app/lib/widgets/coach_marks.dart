@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_state.dart';
 import '../core/voice_guide.dart';
 import 'common.dart';
+import 'gfx/game.dart' show OpBtn, OpBtnKind, G, ChamferShape, SlantBorder;
 
 /// एक क़दम: [target] = उस widget की ValueKey का मान (null = बिना रोशनी, बीच में)
 class TourStep {
@@ -29,7 +30,7 @@ const tours = <String, List<TourStep>>{
     TourStep('t7_tour_study_2', target: 'study_actions'),
   ],
   'room': [
-    TourStep('t7_tour_room_1', target: 'room_step1'),
+    TourStep('rmL_tour_1', target: 'room_step1'),
     TourStep('t7_tour_room_2', target: 'room_start'),
   ],
 };
@@ -70,6 +71,9 @@ Future<void> restartTour(BuildContext context) async {
 }
 
 OverlayEntry? _current;
+
+/// अभी मार्गदर्शन दिख रहा है? (तब दूसरे popup नहीं)
+bool get tourShowing => _current != null;
 
 /// पहली बार हो तो दिखाएँ। [root] = जहाँ लक्ष्य ढूँढना है (टैब का subtree); null = पूरी स्क्रीन।
 void maybeShowTour(BuildContext context, String id, {BuildContext? root}) {
@@ -179,6 +183,8 @@ class TourOverlayState extends State<TourOverlay> {
     final last = i == widget.steps.length - 1;
     // छोटा बुलबुला: लक्ष्य नीचे के आधे में हो तो उसके ऊपर, वरना नीचे; बिना लक्ष्य = बीच में
     final below = r == null || r.center.dy < mq.size.height * .55;
+    // निदेशक-फ़ीडबैक 19 दिसं (घ): सादा डिब्बा नहीं — अलर्ट-जैसा गेम-बुलबुला: सुनहरी शीर्षक-पट्टी (क़दम i/n),
+    // बड़ा हेडिंग, सुनहरा "आगे" मुख्य बटन और "छोड़ें" दूसरा दर्जा (गहरा)।
     final bubble = Material(
       color: Colors.transparent,
       child: Center(
@@ -187,39 +193,55 @@ class TourOverlayState extends State<TourOverlay> {
           child: Container(
             key: const ValueKey('tour_bubble'),
             margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.fromLTRB(12, 9, 6, 4),
-            decoration: BoxDecoration(
-              color: const Color(0xF2151A23),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: C.gold, width: 1.5),
-              boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 12)],
+            decoration: ShapeDecoration(
+              shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: 1.6)),
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFA1A2042, 0xFAF4EBD3), Duo(0xFA0D1122, 0xFAFFFDF6)]),
+              shadows: [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 16), const BoxShadow(color: Color(0x88000000), blurRadius: 12)],
             ),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(s.t(widget.steps[i].text), key: const ValueKey('tour_text'), style: ts(14.5, w: FontWeight.w700, h: 1.4)),
-              const SizedBox(height: 2),
-              Row(children: [
-                Text(s.f('tour_step', {'i': i + 1, 'n': widget.steps.length}), style: ts(12, w: FontWeight.w800, c: C.gold)),
-                const Spacer(),
-                TextButton(
-                  key: const ValueKey('tour_skip'),
-                  onPressed: widget.onDone,
-                  style: TextButton.styleFrom(foregroundColor: C.text, minimumSize: const Size(56, 40), padding: const EdgeInsets.symmetric(horizontal: 10)),
-                  child: Text(s.t('tour_skip'), style: ts(13.5, w: FontWeight.w700, c: C.text)),
-                ),
-                const SizedBox(width: 4),
-                FilledButton(
-                  key: const ValueKey('tour_next'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: C.gold,
-                    foregroundColor: const Color(0xFF1A1205),
-                    minimumSize: const Size(72, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    textStyle: ts(13.5, w: FontWeight.w800),
+              Container(
+                height: 28,
+                margin: const EdgeInsets.fromLTRB(10, 0, 60, 0),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: LinearGradient(colors: G.goldGrad)),
+                child: Row(children: [
+                  const Icon(Icons.lightbulb_rounded, size: 16, color: G.onGold),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(s.f('tour_step', {'i': i + 1, 'n': widget.steps.length}),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.onGold, height: 1.1)),
                   ),
-                  onPressed: next,
-                  child: Text(s.t(last ? 'tour_done' : 'tour_next')),
-                ),
-              ]),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+                child: Text(s.t(widget.steps[i].text),
+                    key: const ValueKey('tour_text'),
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17.5, color: C.hi, height: 1.3)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
+                child: Row(children: [
+                  Expanded(
+                    flex: 2,
+                    child: OpBtn(key: const ValueKey('tour_skip'), label: s.t('tour_skip'), kind: OpBtnKind.dark, height: 38, fontSize: 14, onTap: widget.onDone),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 3,
+                    child: OpBtn(
+                        key: const ValueKey('tour_next'),
+                        label: s.t(last ? 'tour_done' : 'tour_next'),
+                        icon: last ? Icons.check_rounded : null,
+                        trailing: last ? null : const Icon(Icons.arrow_forward_rounded, size: 18, color: G.onGold),
+                        height: 40,
+                        fontSize: 15,
+                        onTap: next),
+                  ),
+                ]),
+              ),
             ]),
           ),
         ),
@@ -244,11 +266,11 @@ class TourOverlayState extends State<TourOverlay> {
   }
 }
 
-/// v0.3.7: हल्का परदा (पीछे का पन्ना साफ़ दिखे) + लक्ष्य के चारों ओर नरम सुनहरा घेरा
+/// निदेशक 20 दिसं: गहरा परदा — सिर्फ़ जिसकी बात हो रही है वही रोशन, बाकी पूरी स्क्रीन डिम + सुनहरा घेरा
 class SpotlightPainter extends CustomPainter {
   SpotlightPainter(this.hole);
   final Rect? hole;
-  static const dimColor = Color(0x1F000000);
+  static const dimColor = Color(0xC7000000);
   @override
   void paint(Canvas canvas, Size size) {
     final dim = Paint()..color = dimColor;

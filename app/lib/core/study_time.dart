@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ import 'storage.dart';
 /// (निदेशक का फ़ैसला)। 3 मिनट तक स्क्रीन न छुई तो गिनती रुक जाती है (idle stop)।
 /// ब्रेक ज़ोन/खेल का समय नहीं जुड़ता। अपनी किताब वाली self-study अलग रखी जाती है
 /// (रिपोर्ट में दिखती है; सिक्के/लीडरबोर्ड में नहीं)।
-class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
+class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObserver {
   StudyTracker(this._store, this._clock, this._coins);
   final Store _store;
   final Clock _clock;
@@ -28,13 +29,63 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
 
   int _zones = 0;
   final List<String> _kinds = [];
+
+  /// _kinds के साथ-साथ: हर खुली study screen का टॉपिक ('exam|topicId') या null — गुरुजी का टॉपिक-वार समय
+  final List<String?> _topics = [];
+
+  /// हर जुड़ी अवधि पर (टॉपिक, प्रकार, सेकंड); AppState इसे GuruStore से जोड़ता है
+  void Function(String? topic, String kind, int sec)? onSeconds;
   DateTime? _lastTouch;
   bool _resumed = true;
   Timer? _timer;
   int _lastNotifiedMinute = -1;
 
+  /// दौर 2 (निदेशक: "नोट्स की स्टॉप-वॉच चलती ही नहीं, मिली-सेकंड तक चले"): गिनती अब असली बीते समय (wall-clock) से।
+  /// पहले हर `Timer.periodic` की धड़कन पर +1 सेकंड जुड़ता था — फ़ोन पर timer देर से/छूटकर चले तो घड़ी रुकती-अटकती थी,
+  /// और मिली-सेकंड तो थे ही नहीं (घड़ी अंदाज़े से सौवाँ हिस्सा बनाती थी)। अब [_markFrom] = जहाँ तक समय गिना जा चुका;
+  /// हर tick/पढ़ाई-स्क्रीन बंद/ऐप पीछे जाने पर `min(अभी, आख़िरी टच + idle सीमा) − _markFrom` जुड़ता है।
+  /// [_carryMs] = पूरे सेकंड से बचा हिस्सा (सेकंड/सिक्कों की पुरानी इकाई वही रहती है)।
+  DateTime? _markFrom;
+  int _carryMs = 0;
+
   bool get counting => _zones > 0 && _resumed && _lastTouch != null && _clock.now().difference(_lastTouch!) <= idleLimit;
   bool get inZone => _zones > 0;
+
+  /// गिनती का आख़िरी पल: अभी, या (idle हो चुके तो) आख़िरी टच + 3 मिनट
+  DateTime _countEnd(DateTime now) {
+    final cap = _lastTouch!.add(idleLimit);
+    return now.isAfter(cap) ? cap : now;
+  }
+
+  /// अभी तक बिना जुड़ा (चालू हिस्सा) — मिली-सेकंड
+  int get _pendingMs {
+    final from = _markFrom;
+    if (from == null || _zones == 0 || !_resumed || _lastTouch == null) return 0;
+    final d = _countEnd(_clock.now()).difference(from).inMilliseconds;
+    return d > 0 ? d : 0;
+  }
+
+  /// आज की असली पढ़ाई, मिली-सेकंड तक (घड़ी इसी को दिखाती है; हर फ़्रेम पढ़ सकते हैं — कुछ लिखता नहीं)
+  int get todayMs => todaySeconds * 1000 + _carryMs + _pendingMs;
+
+  /// कुल असली पढ़ाई, मिली-सेकंड तक (स्टडी रूम का "पढ़ा हुआ" हिस्सा)
+  int get totalMs => totalSeconds * 1000 + _carryMs + _pendingMs;
+
+  /// [_markFrom] से [now] (idle-सीमा तक) का समय जोड़ें
+  void _accrue(DateTime now) {
+    final from = _markFrom;
+    if (from == null || _zones == 0 || !_resumed || _lastTouch == null) return;
+    final end = _countEnd(now);
+    final d = end.difference(from).inMilliseconds;
+    if (d <= 0) return;
+    _markFrom = end;
+    _carryMs += d;
+    final sec = _carryMs ~/ 1000;
+    if (sec > 0) {
+      _carryMs -= sec * 1000;
+      _addSeconds(sec, now);
+    }
+  }
 
   void load() {
     final j = _store.read(_key);
@@ -63,22 +114,46 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
 
   /// ऐप की जड़ में Listener हर टच पर इसे बुलाता है।
   void touch() {
-    _lastTouch = _clock.now();
+    final now = _clock.now();
+    // idle के बाद पहला टच: पिछला हिस्सा (idle-सीमा तक) जोड़ें, नई गिनती अभी से — बीच का idle समय नहीं जुड़ता
+    if (_lastTouch == null || now.difference(_lastTouch!) > idleLimit) {
+      if (_lastTouch != null) _accrue(now);
+      if (_zones > 0 && _resumed) _markFrom = now;
+    }
+    _lastTouch = now;
   }
 
   /// study screen खुली (StudyZone mount)
-  void enter(String kind) {
+  void enter(String kind, {String? topic}) {
+    final now = _clock.now();
+    if (_zones > 0) _accrue(now);
     _zones++;
     _kinds.add(kind);
-    _lastTouch ??= _clock.now();
+    _topics.add(topic);
+    _lastTouch ??= now;
     touch();
+    if (_zones == 1 || _markFrom == null) _markFrom = now;
     _timer ??= Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
+  /// उसी पढ़ाई-क्षेत्र में टॉपिक बदला (जैसे मास्टर रीडर में ALFA → NCERT नोट): अब तक का समय पुराने टॉपिक में, आगे का नए में
+  void retopic(String kind, String? topic) {
+    final ki = _kinds.lastIndexOf(kind);
+    if (ki < 0 || _topics[ki] == topic) return;
+    if (_zones > 0) _accrue(_clock.now());
+    _topics[ki] = topic;
+  }
+
   void exit(String kind) {
+    _accrue(_clock.now());
     _zones = (_zones - 1).clamp(0, 1 << 20);
-    _kinds.remove(kind);
+    final ki = _kinds.lastIndexOf(kind);
+    if (ki >= 0) {
+      _kinds.removeAt(ki);
+      _topics.removeAt(ki);
+    }
     if (_zones == 0) {
+      _markFrom = null;
       _timer?.cancel();
       _timer = null;
       _save();
@@ -91,16 +166,34 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _resumed = state == AppLifecycleState.resumed;
-    if (_resumed) touch();
-    if (!_resumed) _save();
+    final now = _clock.now();
+    final resumed = state == AppLifecycleState.resumed;
+    if (resumed == _resumed) return;
+    if (!resumed) {
+      // पीछे जाते ही तब तक का समय जोड़ें; बाहर का समय नहीं गिनता
+      _accrue(now);
+      _resumed = false;
+      _markFrom = null;
+      _save();
+      return;
+    }
+    _resumed = true;
+    _lastTouch = now;
+    if (_zones > 0) _markFrom = now;
   }
 
-  /// हर सेकंड (टेस्ट में सीधे बुलाएँ)। गिनती तभी जब study screen खुली, ऐप सामने, और
-  /// आख़िरी टच 3 मिनट के भीतर।
-  void tick([int seconds = 1]) {
-    if (!counting) return;
-    final now = _clock.now();
+  /// हर सेकंड (टेस्ट में सीधे बुलाएँ): तब तक का असली बीता समय जोड़ता है (धड़कन देर से आए तो भी सही)।
+  /// गिनती तभी जब study screen खुली, ऐप सामने, और आख़िरी टच 3 मिनट के भीतर (उसके बाद का समय नहीं)।
+  void tick() {
+    _accrue(_clock.now());
+    final minute = totalSeconds ~/ 60;
+    if (minute != _lastNotifiedMinute) {
+      _lastNotifiedMinute = minute;
+      notifyListeners();
+    }
+  }
+
+  void _addSeconds(int seconds, DateTime now) {
     final d = dayKey(now);
     secondsByDay[d] = (secondsByDay[d] ?? 0) + seconds;
     final kind = _kinds.isEmpty ? 'other' : _kinds.last;
@@ -112,12 +205,8 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
       blockSec -= coinBlock;
       _coins.earn('study', CoinRules.studyPerMin);
     }
+    onSeconds?.call(_topics.isEmpty ? null : _topics.last, kind, seconds);
     _save();
-    final minute = totalSeconds ~/ 60;
-    if (minute != _lastNotifiedMinute) {
-      _lastNotifiedMinute = minute;
-      notifyListeners();
-    }
   }
 
   /// ऐप के बाहर गिना पढ़ाई-समय (जैसे OP आर्केड के सीखने वाले खेल: ArcadeResult.countsAsStudy) —
@@ -194,6 +283,8 @@ class StudyTracker extends ChangeNotifier with WidgetsBindingObserver {
     selfStudy.clear();
     blockSec = 0;
     totalSeconds = 0;
+    _carryMs = 0;
+    if (_markFrom != null) _markFrom = _clock.now();
     notifyListeners();
   }
 

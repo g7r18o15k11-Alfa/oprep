@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -10,6 +11,9 @@ import '../ui/confetti.dart';
 import '../ui/env.dart';
 import '../ui/learning.dart';
 import '../ui/shell.dart';
+import '../ui/study_music.dart';
+import '../audio/music_synth.dart';
+import '../strings.dart';
 import '../ui/theme.dart';
 import '../vocab/vocab.dart';
 
@@ -85,44 +89,55 @@ class _VbHomeState extends State<VbHome> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: AC.card2,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AC.line),
-            ),
-            child: Row(
-              children: [
-                for (final l in ['en', 'hi'])
-                  Expanded(
-                    child: Material(
-                      color: _lang == l ? _vbColor : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => setState(() => _lang = l),
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 46),
-                          alignment: Alignment.center,
-                          child: Text(l == 'en' ? 'English' : 'हिंदी', style: h3.copyWith(color: _lang == l ? AC.bg : AC.text)),
-                        ),
-                      ),
-                    ),
+          // v0.5.1: भाषा-टैब = ऐप के तिरछे chip (चुना सुनहरा), बराबर दो हिस्से
+          Row(
+            children: [
+              for (final l in ['en', 'hi']) ...[
+                if (l == 'hi') const SizedBox(width: 8),
+                Expanded(
+                  child: OpChip(
+                    key: ValueKey('vb_tab_$l'),
+                    label: s.t(l == 'en' ? 'f.english' : 'f.hindi'),
+                    icon: l == 'en' ? Icons.abc_rounded : Icons.translate_rounded,
+                    selected: _lang == l,
+                    expand: true,
+                    fontSize: 15,
+                    onTap: () => setState(() => _lang = l),
                   ),
+                ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(height: 8),
-          if (!kVocabReviewed) Chip2(s.t('vb.unreviewed'), color: AC.yellow, icon: Icons.info_outline_rounded),
           const SizedBox(height: 8),
           for (final t in tracks)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: _TrackCard(env: env, track: t, onTap: () => _open(t)),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// नाम टैब की भाषा में; दूसरी भाषा का नाम हो तो बगल में छोटा और फीका (निदेशक)
+class VbTrackName extends StatelessWidget {
+  const VbTrackName({super.key, required this.track, required this.uiLang, this.style});
+  final VocabTrack track;
+  final String uiLang;
+  final TextStyle? style;
+  @override
+  Widget build(BuildContext context) {
+    final alt = track.altName(uiLang);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: track.name, style: style ?? h3),
+          if (alt != null) TextSpan(text: '  $alt', style: tiny.copyWith(color: AC.faint, fontWeight: FontWeight.w600)),
+        ],
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }
@@ -136,77 +151,80 @@ class _TrackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(track.progressId) ?? TrackProgress();
-    final c = Color(track.color);
+    final c = G.readable(Color(track.color));
     final weak = env.progress.weak('voc:${track.id}_').length;
     final mission = env.missionTask?.trackId == track.id;
-    return Material(
-      color: AC.card,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: mission ? AC.lime : c.withValues(alpha: 0.45), width: mission ? 2 : 1.3),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(center: const Alignment(-0.3, -0.4), colors: [Color.lerp(c, Colors.white, 0.25)!, c]),
-                  boxShadow: [BoxShadow(color: Color.lerp(c, AC.bg, 0.6)!, offset: const Offset(0, 4))],
-                ),
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(9),
-                    child: Text(
-                      _glyphs[track.id]!,
-                      style: numStyle(22, color: AC.bg, weight: FontWeight.w800),
-                    ),
-                  ),
-                ),
+    // v0.5.1: कम ऊँचा (≈64dp) — छोटा कटे-कोने वाला चिह्न, एक पंक्ति नाम, एक पंक्ति गिनती + पतली पट्टी
+    return OpCard(
+      key: ValueKey('vb_track_${track.id}'),
+      onTap: onTap,
+      edge: mission ? AC.lime : c.withValues(alpha: 0.5),
+      edgeWidth: mission ? 2 : 1.3,
+      pad: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              shape: const ChamferShape(cut: 9),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, Duo.light ? 0.08 : 0.25)!, c]),
+              shadows: [BoxShadow(color: Color.lerp(c, AC.bg, 0.6)!, offset: const Offset(0, 3))],
+            ),
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(7),
+                child: Text(_glyphs[track.id]!, style: numStyle(20, color: AC.bg, weight: FontWeight.w800)),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
                   children: [
-                    if (mission) Chip2(s.t('mission.chip'), color: AC.lime),
-                    Text(track.title(env.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${s.f('vb.items', {'n': track.items.length})} · ${s.t('gym.levelsDone')} ${tp.levelsDone()}/${track.levelCount}${weak > 0 ? ' · ${s.t('gym.weak')} $weak' : ''}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tiny.copyWith(color: AC.muted),
-                    ),
-                    const SizedBox(height: 5),
-                    Meter(value: tp.levelsDone() / track.levelCount, color: c, height: 6),
+                    Flexible(child: VbTrackName(track: track, uiLang: env.lang)),
+                    if (mission) ...[const SizedBox(width: 6), Chip2(s.t('mission.chip'), color: AC.lime)],
                   ],
                 ),
-              ),
-              const SizedBox(width: 6),
-              Column(
-                children: [
-                  const Icon(Icons.star_rounded, color: AC.gold, size: 18),
-                  Text('${tp.totalStars}', style: numStyle(13, color: AC.gold)),
-                ],
-              ),
-            ],
+                Text(
+                  '${s.f('vb.items', {'n': track.items.length})} · ${s.t('gym.levelsDone')} ${tp.levelsDone()}/${track.levelCount}${weak > 0 ? ' · ${s.t('gym.weak')} $weak' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tiny.copyWith(color: AC.muted),
+                ),
+                const SizedBox(height: 4),
+                Meter(value: tp.levelsDone() / track.levelCount, color: c, height: 5),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          OpTag('${tp.totalStars}', fg: AC.gold, icon: Icons.star_rounded, size: 13),
+        ],
       ),
     );
   }
 }
 
 // ======================= track: sets ladder =======================
+
+/// v0.5.1 (निदेशक): असली गतिविधि के नाम — सीखें = फ़्लैश कार्ड्स, अभ्यास = मैचिंग (वाक्य/वर्तनी वाले खेलों में
+/// अभ्यास MCQ, क्योंकि वहाँ जोड़ी नहीं), परीक्षा = MCQ
+List<String> vbModeLabels(ArcadeStrings s, VocabTrack t) => [
+  s.t('vbx.flash'),
+  s.t(t.style == VocabStyle.pairs ? 'vbx.match' : 'vbx.practiceMcq'),
+  s.t('vbx.mcq'),
+];
+
+List<IconData> vbModeIcons(VocabTrack t) => [
+  Icons.style_rounded,
+  t.style == VocabStyle.pairs ? Icons.extension_rounded : Icons.edit_note_rounded,
+  Icons.bolt_rounded,
+];
 
 class VbTrackPage extends StatefulWidget {
   const VbTrackPage({super.key, required this.env, required this.track});
@@ -236,6 +254,30 @@ class _VbTrackPageState extends State<VbTrackPage> {
     if (mounted) setState(() {});
   }
 
+  /// ROOT CAUSE (निदेशक: "1 को टच करने पर कुछ भी पॉपअप नहीं होता"): स्टेज छूने पर सिर्फ़ `_sel` बदलता था — जो पहले से
+  /// चुना था (स्टेज 1), उस पर कुछ नहीं बदलता था, और काम के बटन नीचे की पट्टी में छिपे थे। अब: खुला स्टेज = तीनों काम
+  /// वाला popup; बंद स्टेज = छोटा संदेश।
+  void _tapStage(int i) {
+    env.sfx(Sfx.tap);
+    final tp = env.progress.peek(t.progressId) ?? TrackProgress();
+    if (i > tp.unlocked) {
+      showLockedStage(context, env);
+      return;
+    }
+    setState(() => _sel = i);
+    showModeSheet(
+      context,
+      env: env,
+      title: env.s.f('vb.set', {'n': i + 1}),
+      color: G.readable(Color(t.color)),
+      stars: tp.starsAt(i),
+      labels: vbModeLabels(env.s, t),
+      icons: vbModeIcons(t),
+      targetText: env.s.f('gym.target', {'s': t.targetSec.toStringAsFixed(0)}),
+      onMode: _mode,
+    );
+  }
+
   Future<void> _review() async {
     final ok = await env.charge(ArcadePlayMode.practice);
     if (!ok || !mounted) return;
@@ -253,24 +295,30 @@ class _VbTrackPageState extends State<VbTrackPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(t.progressId) ?? TrackProgress();
-    final c = Color(t.color);
+    final c = G.readable(Color(t.color));
     final weak = env.progress.weak('voc:${t.id}_');
     final locked = _sel > tp.unlocked;
     return ArcadeScaffold(
-      title: t.title(env.lang),
+      title: t.name,
       subtitle: '${s.t('gym.levelsDone')} ${tp.levelsDone()}/${t.levelCount}${tp.questions == 0 ? '' : ' · ${s.t('gym.acc')} ${(tp.accuracy * 100).round()}%'}',
       accent: c,
       body: Column(
         children: [
           Expanded(
             child: WindingPath(
-              rowHeight: 84,
-              header: weak.isEmpty
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
-                      child: GhostButton(label: '${s.t('vb.review')} · ${weak.length}', icon: Icons.replay_rounded, color: AC.orange, onTap: _review),
-                    ),
+              rowHeight: 80,
+              header: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
+                child: weak.isEmpty
+                    ? Row(
+                        children: [
+                          Icon(Icons.touch_app_rounded, size: 16, color: c),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text(s.t('lad.tapStage'), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700))),
+                        ],
+                      )
+                    : GhostButton(label: '${s.t('vb.review')} · ${weak.length}', icon: Icons.replay_rounded, color: AC.orange, onTap: _review),
+              ),
               nodes: [
                 for (var i = 0; i < t.levelCount; i++)
                   PathNode(
@@ -286,45 +334,21 @@ class _VbTrackPageState extends State<VbTrackPage> {
                     stars: tp.starsAt(i),
                     locked: i > tp.unlocked,
                     current: i == _sel,
-                    onTap: () {
-                      env.sfx(Sfx.tap);
-                      setState(() => _sel = i);
-                    },
+                    onTap: () => _tapStage(i),
                   ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            decoration: BoxDecoration(
-              color: AC.card,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-              border: Border(top: BorderSide(color: c, width: 2)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(s.f('vb.set', {'n': _sel + 1}), style: h3)),
-                    StarRow(tp.starsAt(_sel)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (locked)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      s.t('gym.locked'),
-                      textAlign: TextAlign.center,
-                      style: body.copyWith(color: AC.muted),
-                    ),
-                  )
-                else
-                  ModeButtons(env: env, onMode: _mode, targetText: s.f('gym.target', {'s': t.targetSec.toStringAsFixed(0)})),
-              ],
-            ),
+          LevelDock(
+            env: env,
+            color: c,
+            title: s.f('vb.set', {'n': _sel + 1}),
+            stars: tp.starsAt(_sel),
+            locked: locked,
+            onMode: _mode,
+            labels: vbModeLabels(s, t),
+            icons: vbModeIcons(t),
+            targetText: s.f('gym.target', {'s': t.targetSec.toStringAsFixed(0)}),
           ),
         ],
       ),
@@ -338,26 +362,63 @@ extension on VocabItem {
 
 // ======================= learn: flip cards =======================
 
+/// v0.5.1 (निदेशक: "फ़्लैश कार्ड एकदम बेकार-सा, कोई इफ़ेक्ट नहीं, कोई म्यूज़िक नहीं"): असली 3D पलट (perspective),
+/// "याद है" पर हरी / "फिर से" पर नारंगी चमक, रंग बदलती प्रगति-रेखा, "लगातार n" लड़ी, और शांत एकाग्रता-संगीत
+/// (पन्ना खुलते ही, छोड़ते ही बंद; 🎵 बटन)।
 class VbLearnPage extends StatefulWidget {
-  const VbLearnPage({super.key, required this.env, required this.track, required this.level, this.debugFlipped = false});
+  const VbLearnPage({super.key, required this.env, required this.track, required this.level, this.debugFlipped = false, this.debugStreak = 0});
   final ArcadeEnv env;
   final VocabTrack track;
   final int level;
   final bool debugFlipped;
+  final int debugStreak;
   @override
   State<VbLearnPage> createState() => _VbLearnPageState();
 }
 
-class _VbLearnPageState extends State<VbLearnPage> {
+class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin {
   ArcadeEnv get env => widget.env;
   late final List<VocabItem> _items = widget.track.level(widget.level);
   int _i = 0;
-  late bool _flip = widget.debugFlipped;
+  late int _streak = widget.debugStreak;
+  int _known = 0;
+  late final StudyMusic _music = StudyMusic(env, MusicStyle.focus);
+  late final AnimationController _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 420), value: widget.debugFlipped ? 1 : 0);
+  late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+  Color _glowColor = AC.green;
+
+  bool get _flipped => _flip.value >= 0.5;
+
+  @override
+  void initState() {
+    super.initState();
+    _music.start();
+  }
+
+  @override
+  void dispose() {
+    _music.stop();
+    _flip.dispose();
+    _glow.dispose();
+    super.dispose();
+  }
+
+  void _toggleFlip() {
+    env.sfx(Sfx.tap);
+    if (env.reduceMotion) {
+      _flip.value = _flipped ? 0 : 1;
+      setState(() {});
+    } else {
+      _flipped ? _flip.reverse() : _flip.forward();
+    }
+  }
 
   void _next(bool known) {
     final it = _items[_i];
     if (!known) env.progress.reviewWrong('voc:${it.id}');
     env.sfx(known ? Sfx.correct : Sfx.tap);
+    _glowColor = known ? AC.green : AC.orange;
+    if (!env.reduceMotion) _glow.forward(from: 0);
     if (_i + 1 >= _items.length) {
       env.activities.add({'mode': 'learn', 'track': widget.track.id, 'level': widget.level});
       env.commit();
@@ -366,7 +427,13 @@ class _VbLearnPageState extends State<VbLearnPage> {
     }
     setState(() {
       _i++;
-      _flip = false;
+      if (known) {
+        _known++;
+        _streak++;
+      } else {
+        _streak = 0;
+      }
+      _flip.value = 0;
     });
   }
 
@@ -374,111 +441,159 @@ class _VbLearnPageState extends State<VbLearnPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = Color(t.color);
+    final c = G.readable(Color(t.color));
     final it = _items[_i];
     final spelling = t.style == VocabStyle.spelling;
     final front = spelling ? it.answer : it.prompt;
     return ArcadeScaffold(
-      title: '${s.t('vb.learn')} · ${s.f('vb.set', {'n': widget.level + 1})}',
-      subtitle: t.title(env.lang),
+      title: '${s.t('vbx.flash')} · ${s.f('vb.set', {'n': widget.level + 1})}',
+      subtitle: t.name,
       accent: c,
+      actions: [if (_music.available) MusicToggle(music: _music, onChanged: () => setState(() {}))],
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Text('${_i + 1} / ${_items.length}', style: small.copyWith(fontWeight: FontWeight.w700)),
-                const Spacer(),
-                Text(s.t('vb.flipHint'), style: tiny),
+                Flexible(
+                  flex: 3,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: QuestionBand(s.f('vbx.card', {'a': _i + 1, 'b': _items.length}), key: const ValueKey('flash_band'), size: 15, icon: Icons.style_rounded, still: true),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                if (_streak >= 2) ...[
+                  Flexible(flex: 2, child: Chip2(s.f('vbx.streak', {'n': _streak}), color: AC.orange, icon: Icons.local_fire_department_rounded)),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(flex: 2, child: Chip2(s.f('vbx.known', {'n': _known}), color: AC.green, icon: Icons.check_rounded)),
               ],
             ),
-            const SizedBox(height: 6),
-            Meter(value: (_i + 1) / _items.length, color: c, height: 6),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            Meter(value: (_i + (_flipped ? 1 : 0.5)) / _items.length, height: 7, graded: true),
+            const SizedBox(height: 10),
             Expanded(
               child: GestureDetector(
-                onTap: () {
-                  env.sfx(Sfx.tap);
-                  setState(() => _flip = !_flip);
-                },
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 280),
-                  transitionBuilder: (child, a) => AnimatedBuilder(
-                    animation: a,
-                    child: child,
-                    builder: (_, ch) => Transform(alignment: Alignment.center, transform: Matrix4.identity()..rotateY((1 - a.value) * math.pi / 2), child: ch),
-                  ),
-                  child: Container(
-                    key: ValueKey('$_i$_flip'),
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: _flip ? [Color.lerp(c, AC.bg, 0.25)!, Color.lerp(c, AC.bg, 0.6)!] : [AC.card, AC.card2],
-                      ),
-                      border: Border.all(color: c, width: 2),
-                      boxShadow: [BoxShadow(color: Color.lerp(c, AC.bg, 0.7)!, offset: const Offset(0, 8))],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (!_flip) ...[
-                          Text(
-                            t.title(env.lang),
-                            style: small.copyWith(color: c, fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            front,
-                            textAlign: TextAlign.center,
-                            style: h1.copyWith(fontSize: front.length > 30 ? 22 : 32),
-                          ),
-                          const SizedBox(height: 18),
-                          Icon(Icons.touch_app_rounded, color: c.withValues(alpha: 0.7), size: 30),
-                        ] else ...[
-                          if (!spelling)
-                            Text(
-                              it.prompt,
-                              textAlign: TextAlign.center,
-                              style: body.copyWith(color: AC.bg.withValues(alpha: 0.8)),
-                            ),
-                          const SizedBox(height: 8),
-                          Text(
-                            it.answer,
-                            textAlign: TextAlign.center,
-                            style: h1.copyWith(color: AC.bg, fontSize: it.answer.length > 26 ? 22 : 32),
-                          ),
-                          const SizedBox(height: 14),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(color: AC.bg.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(16)),
-                            child: Text(it.note, textAlign: TextAlign.center, style: body),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                key: const ValueKey('vb_flashcard'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleFlip,
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_flip, _glow]),
+                  builder: (_, _) {
+                    final a = Curves.easeInOutCubic.transform(_flip.value) * math.pi;
+                    final back = a > math.pi / 2;
+                    final g = _glow.isAnimating ? (1 - _glow.value) : 0.0;
+                    return Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0012)
+                        ..rotateY(back ? a - math.pi : a),
+                      child: _face(context, back: back, c: c, front: front, it: it, spelling: spelling, glow: g),
+                    );
+                  },
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: PillButton(label: s.t('vb.again'), icon: Icons.replay_rounded, color: AC.orange, dense: true, onTap: () => _next(false)),
+                  child: PillButton(key: const ValueKey('vb_again'), label: s.t('vb.again'), icon: Icons.replay_rounded, color: AC.orange, dense: true, onTap: () => _next(false)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: PillButton(label: s.t('vb.known'), icon: Icons.check_rounded, color: AC.green, dense: true, onTap: () => _next(true)),
+                  child: PillButton(key: const ValueKey('vb_known'), label: s.t('vb.known'), icon: Icons.check_rounded, color: AC.green, dense: true, onTap: () => _next(true)),
                 ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _face(BuildContext context, {required bool back, required Color c, required String front, required VocabItem it, required bool spelling, required double glow}) {
+    final s = env.s;
+    final t = widget.track;
+    final edge = glow > 0 ? Color.lerp(c, _glowColor, glow)! : c;
+    return Container(
+      key: ValueKey('vb_face_${back ? 'back' : 'front'}'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      decoration: ShapeDecoration(
+        shape: ChamferShape(cut: 18, side: BorderSide(color: edge, width: 2 + glow * 2)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF4EBD3), AC.card2],
+        ),
+        shadows: [
+          BoxShadow(color: Color.lerp(c, AC.bg, 0.72)!, offset: const Offset(0, 7)),
+          if (glow > 0) BoxShadow(color: _glowColor.withValues(alpha: 0.55 * glow), blurRadius: 26, spreadRadius: 3),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // हल्का बड़ा चिह्न (कार्ड का "चेहरा")
+          Positioned(
+            right: -4,
+            bottom: -18,
+            child: Text(_glyphs[t.id] ?? '', style: numStyle(120, color: c.withValues(alpha: 0.07))),
+          ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!back) ...[
+                Center(child: OpTag(t.name, fg: c)),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 300),
+                        child: Text(front, textAlign: TextAlign.center, style: h1.copyWith(fontSize: front.length > 30 ? 22 : 32)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.touch_app_rounded, color: c.withValues(alpha: 0.8), size: 18),
+                    const SizedBox(width: 6),
+                    Text(s.t('vb.flipHint'), style: tiny.copyWith(color: AC.muted)),
+                  ],
+                ),
+              ] else ...[
+                if (!spelling) Text(it.prompt, textAlign: TextAlign.center, style: body.copyWith(color: AC.muted)),
+                const SizedBox(height: 6),
+                Flexible(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 300),
+                        child: Text(it.answer, textAlign: TextAlign.center, style: h1.copyWith(color: c, fontSize: it.answer.length > 26 ? 22 : 32)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: ShapeDecoration(shape: ChamferShape(cut: 8, side: BorderSide(color: c.withValues(alpha: 0.4))), color: AC.bg.withValues(alpha: 0.7)),
+                  child: Text(it.note, textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: body),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -591,15 +706,15 @@ class _VbPracticePageState extends State<VbPracticePage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = Color(t.color);
+    final c = G.readable(Color(t.color));
     if (t.style != VocabStyle.pairs) {
       // blank / spelling categories practise as untimed MCQs with the explanation
       return VbTestPage(env: env, track: t, level: widget.level, practice: true);
     }
     final board = _boards[_b];
     return ArcadeScaffold(
-      title: '${s.t('vb.match')} · ${s.f('vb.set', {'n': widget.level + 1})}',
-      subtitle: t.title(env.lang),
+      title: '${s.t('vbx.match')} · ${s.f('vb.set', {'n': widget.level + 1})}',
+      subtitle: t.name,
       accent: c,
       body: _done
           ? LevelResultView(
@@ -617,8 +732,19 @@ class _VbPracticePageState extends State<VbPracticePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(s.t('vb.matchHint'), textAlign: TextAlign.center, style: small),
-                      const SizedBox(height: 6),
+                      // v0.5.1: बाकी MCQ जैसी सुनहरी पट्टी "बोर्ड 1 / 3", रंगीन खंड-पट्टी
+                      Row(
+                        children: [
+                          Flexible(
+                            child: QuestionBand(s.f('vbx.board', {'a': _b + 1, 'b': _boards.length}), key: const ValueKey('match_band'), size: 15, icon: Icons.extension_rounded, still: true),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(s.t('vb.matchHint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: AC.muted)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
                           for (var k = 0; k < _boards.length; k++)
@@ -626,9 +752,9 @@ class _VbPracticePageState extends State<VbPracticePage> {
                               child: Container(
                                 height: 6,
                                 margin: const EdgeInsets.symmetric(horizontal: 2),
-                                decoration: BoxDecoration(
-                                  color: k < _b ? c : (k == _b ? c.withValues(alpha: 0.5) : AC.line),
-                                  borderRadius: BorderRadius.circular(4),
+                                decoration: ShapeDecoration(
+                                  shape: const SlantBorder(slant: 3),
+                                  color: k < _b ? AC.green : (k == _b ? c : AC.line),
                                 ),
                               ),
                             ),
@@ -636,14 +762,29 @@ class _VbPracticePageState extends State<VbPracticePage> {
                       ),
                       const SizedBox(height: 10),
                       Expanded(
-                        child: Row(
+                        // निदेशक: "मैचिंग के लिए पेपर-बोर्ड जैसा" — गहरे बोर्ड पर दो कॉलम
+                        // v0.5.1: खाने कम ऊँचे (≤ 74dp) — पूरा बोर्ड ऊपर, बेवजह लंबे खाने नहीं
+                        child: LayoutBuilder(
+                          builder: (context, bc) {
+                            final th = ((bc.maxHeight - 14) / board.length).clamp(52.0, 74.0);
+                            return Align(
+                              alignment: Alignment.topCenter,
+                              child: OpCard(
+                          key: const ValueKey('match_board'),
+                          edge: c.withValues(alpha: 0.45),
+                          cut: 14,
+                          pad: const EdgeInsets.fromLTRB(10, 10, 10, 2),
+                          fill: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF4EBD3), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFDF6)]),
+                          child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   for (var i = 0; i < board.length; i++)
-                                    Expanded(
+                                    SizedBox(
+                                      height: th,
                                       child: Padding(
                                         padding: const EdgeInsets.only(bottom: 8),
                                         child: _pairTile(
@@ -664,9 +805,11 @@ class _VbPracticePageState extends State<VbPracticePage> {
                               child: Shake(
                                 trigger: _shake,
                                 child: Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     for (final j in _right)
-                                      Expanded(
+                                      SizedBox(
+                                        height: th,
                                         child: Padding(
                                           padding: const EdgeInsets.only(bottom: 8),
                                           child: _pairTile(board[j].answer, matched: _matched.contains(j), bad: _bad == j, color: c, onTap: () => _tapRight(j)),
@@ -677,6 +820,10 @@ class _VbPracticePageState extends State<VbPracticePage> {
                               ),
                             ),
                           ],
+                        ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -706,24 +853,20 @@ class _VbPracticePageState extends State<VbPracticePage> {
         : left
         ? (Color.lerp(AC.card, color, 0.12)!, color.withValues(alpha: 0.55), AC.text)
         : (AC.card, AC.line, AC.text);
+    // v0.5.1: एक ही कटे-कोने का आकार (पहले गोल किनार + कटा भराव मिला-जुला), नीचे पतला रंगीन होंठ
     return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(16),
+      type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        customBorder: const ChamferShape(cut: 9),
         onTap: matched ? null : onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border(
-              top: BorderSide(color: edge, width: 1.5),
-              left: BorderSide(color: edge, width: 1.5),
-              right: BorderSide(color: edge, width: 1.5),
-              bottom: BorderSide(color: edge, width: 4),
-            ),
+          decoration: ShapeDecoration(
+            shape: ChamferShape(cut: 9, side: BorderSide(color: edge, width: selected || bad || matched ? 2 : 1.3)),
+            color: bg,
+            shadows: [BoxShadow(color: Color.lerp(edge, Colors.black, 0.55)!, offset: const Offset(0, 3))],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -768,6 +911,22 @@ class VbTestPage extends StatefulWidget {
 
 class _VbTestPageState extends State<VbTestPage> {
   ArcadeEnv get env => widget.env;
+
+  /// v0.5.1: MCQ-परीक्षा में तेज़ लूप, आराम-अभ्यास में शांत (पन्ना छोड़ते ही बंद)
+  late final StudyMusic _music = StudyMusic(env, widget.practice ? MusicStyle.focus : MusicStyle.race);
+
+  @override
+  void initState() {
+    super.initState();
+    _music.start();
+  }
+
+  @override
+  void dispose() {
+    _music.stop();
+    super.dispose();
+  }
+
   late final List<McqItem> _items = _build();
   McqStats? _stats;
   LevelOutcome? _outcome;
@@ -818,12 +977,15 @@ class _VbTestPageState extends State<VbTestPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = Color(t.color);
+    final c = G.readable(Color(t.color));
     return ArcadeScaffold(
-      title: '${s.t(widget.practice ? 'vb.practice' : 'vb.test')}${widget.level >= 0 ? ' · ${s.f('vb.set', {'n': widget.level + 1})}' : ''}',
-      subtitle: t.title(env.lang),
+      title: '${s.t(widget.practice ? 'vbx.practiceMcq' : 'vbx.mcq')}${widget.level >= 0 ? ' · ${s.f('vb.set', {'n': widget.level + 1})}' : ''}',
+      subtitle: t.name,
       accent: c,
-      actions: [SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off'))],
+      actions: [
+        if (_music.available) MusicToggle(music: _music, onChanged: () => setState(() {})),
+        SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
+      ],
       body: _stats == null
           ? McqRunner(
               env: env,

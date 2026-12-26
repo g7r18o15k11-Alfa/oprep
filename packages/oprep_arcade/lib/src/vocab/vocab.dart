@@ -53,6 +53,17 @@ class VocabTrack {
   final double targetSec;
 
   String title(String uiLang) => uiLang == 'en' ? titleEn : titleHi;
+
+  /// v0.5.1 (निदेशक): नाम टैब की भाषा में — अंग्रेज़ी टैब पर केवल "Synonyms" (पहले "समानार्थी (Synonyms)"),
+  /// हिंदी टैब पर "पर्यायवाची"। UI की भाषा से नहीं, सामग्री की भाषा से।
+  String get name => lang == 'en' ? titleEn : titleHi;
+
+  /// दूसरी भाषा का छोटा नाम, dim दिखाने के लिए (UI और टैब की भाषा अलग हों तभी); null = कुछ नहीं
+  String? altName(String uiLang) {
+    if (uiLang == lang) return null;
+    final a = (lang == 'en' ? titleHi : titleEn).replaceAll(RegExp(r'\s*\(.*\)\s*'), '').trim();
+    return a.isEmpty || a == name ? null : a;
+  }
   String ask(String uiLang) => uiLang == 'en' ? askEn : askHi;
   String get progressId => 'voc.$id';
 

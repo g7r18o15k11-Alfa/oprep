@@ -60,7 +60,7 @@ List<SubjectCoverage> subjectCoverage(AppState st, Manifest m) {
     final done = [0, 0, 0], total = [0, 0, 0];
     for (final t in sub.topics) {
       final st = p.starSteps(exam, t);
-      final can = [t.notes, t.ol > 0, t.q > 0];
+      final can = [t.hasNotes, t.ol > 0, t.q > 0];
       for (var i = 0; i < 3; i++) {
         if (can[i]) total[i]++;
         if (st[i]) done[i]++;

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -234,16 +235,13 @@ class _MathGridScreenState extends State<MathGridScreen> {
     Widget card(int n, String label, Color c) => Expanded(
       child: Material(
         color: AC.card,
-        borderRadius: BorderRadius.circular(20),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          customBorder: const ChamferShape(cut: 10),
           onTap: () => _start(n),
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: c, width: 1.6),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c, width: 1.6)), ),
             child: Column(
               children: [
                 AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _MiniGrid(n, c))),
@@ -270,11 +268,34 @@ class _MathGridScreenState extends State<MathGridScreen> {
               child: Chip2(s.t('grid.suggest6'), color: AC.lime, icon: Icons.trending_up_rounded),
             ),
           const SizedBox(height: 16),
-          for (var i = 1; i <= 3; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('$i. ${s.t('how.math_grid.$i')}', style: small),
-            ),
+          // नियम अपने डिब्बे में, पढ़ने लायक अक्षर (समीक्षा 06: बहुत छोटे अक्षर, आधा पन्ना ख़ाली)
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+            decoration: ShapeDecoration(color: AC.card, shape: ChamferShape(cut: 10, side: BorderSide(color: _gColor.withValues(alpha: .5)))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.lightbulb_rounded, size: 18, color: _gColor),
+                const SizedBox(width: 6),
+                Text(s.t('how.title'), style: h3.copyWith(color: _gColor)),
+              ]),
+              const SizedBox(height: 8),
+              for (var i = 1; i <= 3; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(color: _gColor.withValues(alpha: .18), shape: const ChamferShape(cut: 5)),
+                      child: Text('$i', style: small.copyWith(color: _gColor, fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(s.t('how.math_grid.$i'), style: body.copyWith(fontSize: 15.5, height: 1.35))),
+                  ]),
+                ),
+            ]),
+          ),
         ],
       ),
     );
@@ -321,8 +342,8 @@ class _MathGridScreenState extends State<MathGridScreen> {
                                 : sel
                                 ? _gColor.withValues(alpha: 0.28)
                                 : (i ~/ n == _sel ~/ n || i % n == _sel % n)
-                                ? const Color(0xFF18202B)
-                                : (same ? const Color(0xFF16302C) : AC.card),
+                                ? const Duo(0xFF18202B, 0xFFF4EBD3)
+                                : (same ? const Duo(0xFF16302C, 0xFFE7F4F2) : AC.card),
                             child: Stack(
                               children: [
                                 if (_p.isLabelCell(i))
@@ -393,9 +414,9 @@ class _MathGridScreenState extends State<MathGridScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Material(
                           color: _notesMode ? AC.yellowBg : AC.card,
-                          borderRadius: BorderRadius.circular(14),
+                          shape: const ChamferShape(cut: 10),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                            customBorder: const ChamferShape(cut: 10),
                             onTap: () => _input(d),
                             child: Container(
                               height: 54,

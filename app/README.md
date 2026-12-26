@@ -7,6 +7,25 @@ Version: one source — `pubspec.yaml` `version: 0.3.4+13` → `python3 -I ../to
 (`appVersionLabel`, shown in About and Settings; `test/arcade_integration_test.dart` fails if they drift).
 versionCodes: universal 13; `--split-per-abi` adds the ABI offset ×1000: armeabi-v7a 1013 · arm64-v8a 2013 · x86_64 4013.
 
+## दो संस्करण: Play और Direct (एक ही कोड)
+
+OPrep हमेशा दो रूपों में बनता है। कोई "OPrep बिल्ड" माँगे तो पहले तय करो कौन-सा।
+
+| | Play संस्करण | Direct संस्करण |
+|---|---|---|
+| किसके लिए | Google Play Store | सीधा APK (sideload) |
+| flavor | `oprep` | `direct` |
+| applicationId | `in.oprep.app` | `in.alfaacademy.oprep.direct` |
+| बिल्ड | `flutter build appbundle --release --flavor oprep` | `flutter build apk --release --flavor direct --dart-define=OPREP_UNLOCK_SECRET=…` |
+| भुगतान | Play Billing | UPI + अनलॉक-कोड (`lib/core/premium.dart`) |
+| signing | upload key, `android/key.properties` पूरा होना ज़रूरी | upload key; CI में Secrets अधूरे हों तो debug key से बनता है और बाँटने से पहले upload key से दोबारा sign होता है |
+
+- दोनों का नाम "OPrep", एक ही upload key, एक ही Firebase project; `google-services.json` में दोनों package होने चाहिए।
+- package अलग हैं, इसलिए दोनों एक फ़ोन में साथ-साथ इंस्टॉल होते हैं और एक का डेटा दूसरे में नहीं जाता।
+- संस्करण-नंबर (`pubspec.yaml`) दोनों में एक ही रहता है।
+- GitHub पर: Actions → "Build signed AAB/APK" (`.github/workflows/build-aab.yml`), inputs `flavor` और `kind`।
+- तीसरा flavor `constable` (`in.oprep.constable`) कोड में है, पर इन दो में नहीं गिना जाता।
+
 ## Build
 ```
 export PATH=/home/claude/flutter/bin:$PATH
@@ -32,7 +51,7 @@ Tests: `flutter test` here and in each of `../packages/*`; Firestore rules: `cd 
 - `lib/engine/` progress (mastery, spaced repetition 1/3/7 days, पक्का after 2 correct), paper (scoring with negative
   marking, blueprint composition), builder (daily quiz/paper/one-liners using weak topics + mistakes), mission,
   schedule (Sunday mock till 23:00, Monday PET, Monday 18:00 leaderboard), eligibility (info.json rules).
-- `lib/integrations.dart` — `oprep_physical`, `oprep_avatar`, `oprep_breakzone` packages.
+- `lib/integrations.dart` — `oprep_physical`, `oprep_avatar` packages.
 
 ## Android permissions (each one and why)
 | Permission | Why | Feature |
@@ -45,13 +64,15 @@ Tests: `flutter test` here and in each of `../packages/*`; Firestore rules: `cd 
 | `ACCESS_NETWORK_STATE`, `com.google.android.providers.gsf.permission.READ_GSERVICES` | added by the Firebase / Google sign-in libraries (connectivity, Play services) | cloud |
 | `in.oprep.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | app-private signature permission AndroidX generates for non-exported runtime receivers (Android 13+) | AndroidX core |
 | `CAMERA` (v0.3.3) | front camera for the optional face bubble — asked only when the student taps "Record" and leaves "show my face" on | game recording |
-| `RECORD_AUDIO` (v0.3.3) | optional voice commentary — asked only when recording with "record my voice" on; v0.3.4: also needed by Android for capturing OPrep's own game sounds into the video (AudioPlaybackCapture, Android 10+), even with the mic off | game / app recording |
+| `RECORD_AUDIO` (v0.3.3) | optional voice commentary — asked only when recording with "record my voice" on; v0.3.4: also needed by Android for capturing OPrep's own game sounds into the video (AudioPlaybackCapture, Android 10+), even with the mic off. SB2_voice: also used by Study Bot's 🎙 ask-by-voice (the phone's own speech recognizer via speech_to_text; asked on the first mic tap; audio goes to the phone's recognition service, never to OPrep servers) | game / app recording; Study Bot voice question |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` (v0.3.3) | Android 14+ type for the screen-recording service (`RecordService`, type `mediaProjection`; Android asks consent every session) | game recording |
 | `WRITE_EXTERNAL_STORAGE` maxSdk 28 (v0.3.3) | Android 7–9 only: put the finished video in the gallery (Movies/OPrep); Android 10+ uses MediaStore with no permission | game recording |
+| `RECEIVE_BOOT_COMPLETED` (Dec 2026) | set the daily study reminder again after the phone restarts (`StudyReminder.kt`; inexact alarm, so no exact-alarm permission) | study reminder |
 | `com.google.android.c2dm.permission.RECEIVE` (v0.3.3) | added by firebase_messaging — receive FCM push when the app is closed | notifications |
 
 Final release list (v0.3.3 and unchanged in v0.3.4, `aapt2 dump permissions`): the 15 entries above — nothing else. `AD_ID` explicitly removed.
 v0.3.4 adds **no** permission and **no** new foreground-service type: the MediaCodec pipeline mixes the mic and OPrep's own playback inside the existing `mediaProjection` service; recording runs only while OPrep is on screen (it stops on background), so the mic is always used by the foreground app and the `microphone` FGS type is not required. `android:allowAudioPlaybackCapture="true"` (no permission) and `<queries>` for WhatsApp / Instagram / YouTube + `SEND`/`VIEW video/*` (package visibility for the share buttons) were added.
+Dec 2026 adds `RECEIVE_BOOT_COMPLETED` (16 entries). `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is deliberately **not** used: Google Play allows a direct exemption request only when the app's core function breaks without it, so OPrep only opens its App info page.
 **Removed with `tools:node="remove"`:** `USE_BIOMETRIC`, `USE_FINGERPRINT`, and (v0.3.1) `READ_EXTERNAL_STORAGE`,
 `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`, `com.google.android.gms.permission.AD_ID` (v0.3.3: `CAMERA` is now declared for recording).
 Q&A photo: `qa.dart` `usePhotoPicker()` sets `ImagePickerAndroid.useAndroidPhotoPicker = true` → the system Photo Picker

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#040A1C">
+<title>NCERT बेस्ड माइंड मैप नोट्स</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ───── होम ───── -->
+<section id="home" class="screen on">
+  <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <header class="topbar">
+    <button class="ibtn" data-act="menu" aria-label="विषय-पैनल"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <img class="logo" src="img/alfa-white.png" data-light="img/alfa-navy.png" alt="">
+    <div class="brand"><b>ALFA ACADEMY</b><span data-hi="माइंड मैप · पढ़ो, सुनो, देखो, परखो" data-en="Mind map · read, listen, watch, test">माइंड मैप · पढ़ो, सुनो, देखो, परखो</span></div>
+    <button class="ibtn lng" data-act="lang" aria-label="भाषा"><b>EN</b></button>
+    <button class="ibtn" data-act="welcome" aria-label="मदद">❓</button>
+  </header>
+  <div class="scroll" id="homeScroll"></div>
+  <footer class="footer"><b>ALFA Academy</b> · <span data-hi="इंसान स्कूल कैंपस, किशनगंज" data-en="Insan School Campus, Kishanganj">इंसान स्कूल कैंपस, किशनगंज</span> · 📞 9955150786</footer>
+</section>
+
+<!-- ───── माइंड मैप ───── -->
+<section id="map" class="screen">
+  <header class="topbar">
+    <button class="ibtn" data-act="home" aria-label="वापस"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="brand"><b id="mapTitle">ALFA ACADEMY</b><span id="mapSub"></span></div>
+    <button class="trkchip" id="trkChip" data-act="trkMap" aria-label="नोट्स बदलें" style="display:none"></button>
+    <button class="ibtn" data-act="search" aria-label="खोजें"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <button class="ibtn" data-act="welcome" aria-label="मदद">❓</button>
+    <button class="ibtn" data-act="theme" aria-label="थीम">🌙</button>
+  </header>
+  <div class="stage" id="stage">
+    <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+    <div id="world"><svg id="links"></svg></div>
+    <div class="hint" id="hint">👆 शाखा छुएँ · ✌️ दो उँगलियों से ज़ूम</div>
+    <div class="toolbar">
+      <button data-act="zout" aria-label="छोटा"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button data-act="zin" aria-label="बड़ा"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <span class="sep"></span>
+      <button data-act="fit" aria-label="पूरा मैप"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button data-act="all" id="allBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M15 12h6M3 12h6M18 7l3 0M18 17h3M3 7h3M3 17h3"/></svg><span>सब खोलें</span></button>
+    </div>
+  </div>
+  <footer class="footer"><b>ALFA Academy</b> · <span data-hi="इंसान स्कूल कैंपस, किशनगंज" data-en="Insan School Campus, Kishanganj">इंसान स्कूल कैंपस, किशनगंज</span> · 📞 9955150786</footer>
+</section>
+
+<!-- ───── खोज ───── -->
+<div id="search">
+  <div class="bar">
+    <button class="ibtn" data-act="closeSearch" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <input id="sq" type="search" placeholder="खोजें: जैसे हीमोग्लोबिन, नेफ्रॉन, इंसुलिन…" autocomplete="off">
+  </div>
+  <div id="sres"></div>
+</div>
+
+<!-- ───── नोट शीट ───── -->
+<div id="shade" data-act="closeSheet"></div>
+<div id="sheet">
+  <div class="sh-head">
+    <div class="sh-grip"></div>
+    <div class="sh-row">
+      <div class="sh-ic" id="shIc"></div>
+      <div class="sh-t"><small id="shNum"></small><b id="shTitle"></b><span id="shEn"></span></div>
+      <button class="ibtn" data-act="closeSheet" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="toc" id="shToc"></div>
+  </div>
+  <div class="sh-body" id="shBody"></div>
+</div>
+
+<!-- ───── चित्र ───── -->
+<div id="imgv"><button class="ibtn x" data-act="closeImg"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img id="imgvImg" alt=""></div>
+
+<!-- ───── टेस्ट ───── -->
+<div id="quiz">
+  <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="qz-head">
+    <button class="ibtn" data-act="closeQuiz" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="brand"><b id="qzTitle"></b><span data-hi="ALFA ACADEMY · MCQ टेस्ट" data-en="ALFA ACADEMY · MCQ test">ALFA ACADEMY · MCQ टेस्ट</span></div>
+  </div>
+  <div class="qprog"><i id="qbar"></i></div>
+  <div class="qz-body" id="qzBody"></div>
+</div>
+
+<!-- ───── फ़्लैशकार्ड ───── -->
+<div id="fc" class="ovl">
+  <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="qz-head">
+    <button class="ibtn" data-act="closeFc" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="brand"><b id="fcTitle"></b><span data-hi="ALFA ACADEMY · फ़्लैशकार्ड" data-en="ALFA ACADEMY · Flashcards">ALFA ACADEMY · फ़्लैशकार्ड</span></div>
+  </div>
+  <div class="qprog"><i id="fcBar"></i></div>
+  <div class="qz-body" id="fcBody"></div>
+</div>
+
+<!-- ───── सूची (पसंदीदा / दोबारा) ───── -->
+<div id="lst" class="ovl">
+  <div class="qz-head">
+    <button class="ibtn" data-act="closeList" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="brand"><b id="lstTitle"></b><span data-hi="मेरी पढ़ाई · ALFA ACADEMY" data-en="My study · ALFA ACADEMY">मेरी पढ़ाई · ALFA ACADEMY</span></div>
+  </div>
+  <div class="qz-body" id="lstBody"></div>
+</div>
+
+<!-- ───── About ───── -->
+<div id="about" class="ovl">
+  <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="qz-head">
+    <button class="ibtn" data-act="closeAbout" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="brand"><b data-hi="हमारे बारे में" data-en="About us">हमारे बारे में</b><span>ALFA ACADEMY</span></div>
+  </div>
+  <div class="qz-body" id="aboutBody"></div>
+</div>
+
+<!-- ───── अनलॉक ───── -->
+<div id="unl" class="ovl">
+  <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="qz-head">
+    <button class="ibtn" data-act="closeUnlock" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="brand"><b data-hi="👑 प्रीमियम" data-en="👑 Premium">👑 प्रीमियम</b><span>ALFA ACADEMY</span></div>
+  </div>
+  <div class="qz-body" id="unlBody"></div>
+</div>
+
+<!-- ───── परीक्षा चुनें ───── -->
+<div id="exam" class="ovl">
+  <div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="qz-head">
+    <button class="ibtn ex-x" data-act="closeExam" aria-label="बंद"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="brand"><b data-hi="🎯 मेरी परीक्षा" data-en="🎯 My exam">🎯 मेरी परीक्षा</b><span>ALFA ACADEMY</span></div>
+  </div>
+  <div class="qz-body" id="examBody"></div>
+</div>
+
+<!-- ───── नोट-प्रकार चुनें ───── -->
+<div id="trk"></div>
+
+<!-- ───── बायाँ पैनल ───── -->
+<div id="drShade" data-act="closeDrawer"></div>
+<aside id="drawer"></aside>
+
+<div id="coach"></div>
+
+<!-- ───── स्वागत ───── -->
+<div id="welcome"></div>
+
+<div class="toast" id="toast"></div>
+<div id="wm"><div class="w"><span class="tl">NCERT 6–12 आधारित नोट्स</span><b>ALFA</b><i>ACADEMY</i><span class="tl">UPSC · BPSC · SSC · NTPC</span><span class="tl s">बिहार पुलिस सिपाही · दरोगा के लिए</span></div></div>
+
+<script src="data.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>

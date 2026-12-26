@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""ऐप के "+" बटन वाले नए अभ्यास मॉक का कच्चा माल: हर परीक्षा का practice.json.gz (app/assets/content/<exam>/)।
+
+इसमें प्रश्न नहीं, केवल छँटी हुई सूची है: [id, खंड, टॉपिक, कठिनाई, दोहराव-समूह, वर्ष, निशान, भाषा, विषय, हिस्सा, स्रोत-परीक्षा?]।
+मॉक फ़ोन पर ही बनता है (lib/engine/papergen/practice_mocks.dart, प्रश्न-पत्र जनरेटर वाला ही इंजन)।
+मॉक में न आने वाले: बने-बनाए मॉक के प्रश्न, शक वाली कुंजी, बिना व्याख्या, पुरानी तारीख़ की ख़बर, "रेखांकित" पर बिना रेखा,
+चित्र माँगने वाले पर बिना चित्र, दो एक-जैसे विकल्प। एक ही सवाल थोड़े बदले शब्दों में हो तो दोनों का समूह एक, इसलिए दोनों
+कभी साथ या आगे-पीछे नहीं आते। run_fixes.sh की आख़िरी कड़ी; हर बार वही नतीजा।
+"""
+import collections, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agniveer_practice import NEG, NOT_IN_MOCKS, OLD_CA, SECTIONS, WEIGHTS  # noqa: E402
+from apply_english import canon  # noqa: E402
+from apply_fixes import PACK, ROOT, read, write  # noqa: E402
+
+DOUBT = os.path.join(ROOT, 'content', 'fixes', 'doubt_keys.json')
+AGN = {'GK': ('history', 'geography', 'polity', 'misc', 'art_culture', 'environment', 'current_affairs'),
+       'SCI': ('physics', 'chemistry', 'bio'), 'MAT': ('maths',), 'REA': ('reasoning',)}
+DEV = re.compile('[\u0900-\u097f]')
+LANG = {'hindi', 'english'}
+STMT = {'statement', 'match', 'assertion', 'sequence'}
+FIGURE = re.compile(r'(दिए गए|दी गई|दिये गये|निम्न(?:लिखित|ांकित)?|नीचे(?: दिए गए| दी गई)?|उपरोक्त|इस) (?:चित्र|आकृति|आरेख|ग्राफ|रेखाचित्र|मानचित्र|प्रश्न आकृति)|(?:चित्र|आकृति) में (?:दिखाए|दिखाई|दिया|दी)|'
+                    r'(?:the|given|following) (?:figure|diagram|graph|picture|image|map)\b', re.I)
+LINED = re.compile(r'रेखांकित|underlined', re.I)
+NOW = re.compile(r'वर्तमान|हाल ही|अभी हाल|मौजूदा|फिलहाल|इस समय|currently|recently|at present|present (?:chief|governor|president|prime)', re.I)
+OFFICE = re.compile(r'(मंत्री|राज्यपाल|अध्यक्ष|निदेशक|सचिव|प्रमुख|न्यायाधीश|राष्ट्रपति|सेनापति|गवर्नर|कुलपति|सीईओ|राजदूत|आयुक्त|कप्तान|कोच)[^।?]*कौन (?:है|हैं)(?![ा-ू])|who is (?:the )?(?:current |present )?[^?]*(?:minister|governor|chairman|chairperson|director|secretary|chief|president|captain|coach|commissioner|ceo)', re.I)
+LAW = re.compile(r'अधिनियम|संहिता|संशोधन|संविधान|जनगणना|\bAct\b|Census', re.I)
+YEAR = re.compile(r'(?<!\d)20[0-2]\d(?!\d)')
+
+
+def years(*s):
+    return [int(y) for x in s for y in YEAR.findall(str(x or ''))]
+
+
+def stale(q, news):
+    """पुरानी ख़बर: समसामयिकी में 2025 या बाद का कोई प्रमाण चाहिए; बाकी सामान्य ज्ञान में 2010–24 की ख़बर या "वर्तमान" नहीं"""
+    asked, y = years(q.get('q'), q.get('qe')), q.get('y') or 0
+    if news:
+        if asked:
+            return max(asked) < 2025
+        return max([y, *years(*(q.get('o') or ()), q.get('x'))]) < 2025
+    text = f"{q.get('q')} {q.get('qe')}"
+    if NOW.search(text) or OFFICE.search(text):
+        return True
+    return bool(asked) and max(asked) >= 2010 and max(asked) < 2025 and not LAW.search(text)
+
+
+def alike(a, b, much):
+    """वही सवाल थोड़े बदले शब्दों में: उत्तर एक और आधे से ज़्यादा शब्द साझा (भाषा में .8: "रिक्त स्थान भरिए" जैसे निर्देश हर प्रश्न में)"""
+    return a[0] == b[0] and len(a[1] & b[1]) >= much * len(a[1] | b[1])
+
+
+def usable(q, lang, subject):
+    """यह प्रश्न इस भाषा के पेपर में पूरा दिखेगा?"""
+    if subject in LANG:
+        return True
+    t, o = (q.get('qe') or q.get('q'), q.get('oe') or q.get('o')) if lang == 'en' else (q.get('q'), q.get('o'))
+    if not t or not o:
+        return False
+    if lang == 'en':
+        return not DEV.search(t + ''.join(o))
+    return bool(DEV.search(t))
+
+
+def rows_of(exam, subject, parts):
+    for n in range(parts):
+        for q in read(os.path.join(PACK, exam, 'q', subject, f'{n}.json.gz')):
+            yield n, q
+
+
+def pattern(exam):
+    """खंड → (प्रश्न, विषय); असली परीक्षा का ढाँचा blueprint से, अग्निवीर का 12 असली पालियों से"""
+    if exam == 'agniveer':
+        return {'n': 50, 'min': 60, 'mark': 2, 'neg': NEG, 'sec': {k: n for k, n in SECTIONS}}, {s: k for k, v in AGN.items() for s in v}
+    b = read(os.path.join(PACK, exam, 'blueprint.json.gz'))
+    p = {'n': b['total_q'], 'min': b['duration_min'], 'mark': b['marks_per_q'], 'neg': b['negative'], 'sec': {k: v for k, v in b['counts'].items() if v}}
+    if b.get('part_d'):  # SSC GD भाग-D: हिंदी या अंग्रेज़ी
+        p['sec_en'] = {('english' if k == 'hindi' else k): v for k, v in p['sec'].items()}
+    return p, {k: k for k in {**p['sec'], **p.get('sec_en', {})}}
+
+
+def make(exam, doubt):
+    man = read(os.path.join(PACK, exam, 'manifest.json.gz'))
+    pat, section = pattern(exam)
+    topics = {t['id']: (c['hi'], t.get('pyq') or 0, t.get('pyq5') or 0) for s in man['subjects'] for c in s['chapters'] for t in c['topics']}
+    built, out = set(), collections.Counter()
+    for m in read(os.path.join(PACK, exam, 'mocks', 'index.json.gz')):
+        if m['kind'] != 'pyq_paper':
+            for q in read(os.path.join(PACK, exam, 'mocks', m['id'] + '.json.gz'))['questions']:
+                built |= {q['id'], canon(q.get('q') or q.get('qe')) + '|' + canon((q.get('o') or q.get('oe'))[q['a']])}
+    src = [(exam, s['id'], s['parts']) for s in man['subjects'] if s['id'] in section]
+    if exam == 'sscgd':  # अपने 20 ही अंग्रेज़ी प्रश्न हैं: बाकी सिपाही की अंग्रेज़ी से (वही स्तर: 10वीं/12वीं)
+        src += [('sipahi', 'english', next(s['parts'] for s in read(os.path.join(PACK, 'sipahi', 'manifest.json.gz'))['subjects'] if s['id'] == 'english'))]
+    items = []
+    for home, sub, parts in src:
+        for n, q in rows_of(home, sub, parts):
+            o, oe = q.get('o') or q.get('oe'), q.get('oe') or q.get('o')
+            t = q.get('t') or f"{q.get('c') or sub}#{len(items) % 8}"  # टॉपिक न जुड़ा हो: आठ हिस्से, ताकि एक पेपर में दो से ज़्यादा भी आ सकें
+            news = sub == 'current_affairs' or 'समसामयिक' in topics.get(q.get('t'), ('',))[0]
+            text = f"{q.get('q')} {q.get('qe')}"
+            key = canon(q.get('q') or q.get('qe')) + '|' + canon(o[q['a']])
+            # अंग्रेज़ी व्याकरण के असली प्रश्न बिना व्याख्या भी (कुंजी आयोग की): नहीं तो असली पेपर का चौथाई हिस्सा मॉक से छूट जाता
+            why = ('बने मॉक में' if q['id'] in built or key in built else 'शक वाली कुंजी' if q['id'] in doubt else
+                   'बिना व्याख्या' if not (q.get('x') or sub == 'english' and (q.get('xe') or q.get('or') == 'pyq')) else 'पुरानी अग्निवीर ख़बर' if q['id'] in OLD_CA | NOT_IN_MOCKS or exam == 'agniveer' and news and not q['id'].startswith('agniveer-ca-') else
+                   'पुरानी ख़बर' if sub not in ('maths', 'reasoning', 'hindi', 'english') and stale(q, news) else
+                   'रेखा नहीं' if LINED.search(text) and not re.search('[_“‘"\'<(]', text) else
+                   'चित्र नहीं' if FIGURE.search(text) and 'बोधांश' not in text and '|' not in text else
+                   'एक-जैसे विकल्प' if len(o) != 4 or len({re.sub(r'\s', '', x) for x in o}) < 4 or len({re.sub(r'\s', '', x) for x in oe}) < 4 else '')
+            langs = ''.join(l[0] for l in ('hi', 'en') if usable(q, l, sub))
+            if 'e' in langs and sub not in LANG and (not q.get('xe') or DEV.search(q['xe'])):
+                langs = langs.replace('e', 'x')  # प्रश्न English में है, व्याख्या अभी नहीं: ऐसे प्रश्न बाद में चुने जाएँ
+            if not why and not langs:
+                why = 'भाषा अधूरी'
+            out[why or 'ठीक'] += 1
+            if why:
+                continue
+            flag = (1 if q.get('qt') in STMT or q.get('ty') in STMT else 0) + (4 if news else 0) + (8 if q.get('or') == 'pyq' else 0)
+            items.append((home, sub, n, q, t, flag, langs, key))
+    # दोहराव-समूह: एक ही पाठ+उत्तर कहीं भी, या उसी टॉपिक में एक-जैसा सवाल
+    par = list(range(len(items)))
+
+    def root(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    first, bucket = {}, collections.defaultdict(list)
+    for i, it in enumerate(items):
+        q = it[3]
+        en = canon(q.get('qe')) + '|' + canon((q.get('oe') or q.get('o'))[q['a']]) if q.get('qe') else it[7]
+        for k in {it[7], en}:
+            if k in first:
+                par[root(i)] = root(first[k])
+            first.setdefault(k, i)
+        if it[1] not in ('maths', 'reasoning'):  # गणित/तर्क में एक-जैसे शब्द, अलग संख्या = अलग सवाल
+            a = canon((q.get('o') or q.get('oe'))[q['a']])
+            w = set(re.findall('[\\w\u0900-\u097f]+', q.get('q') or q.get('qe')))
+            for j, b in bucket[a]:
+                if alike((a, w), b, .8 if it[1] in LANG else .5):
+                    par[root(i)] = root(j)
+            bucket[a].append((i, (a, w)))
+    names, rows, seen = {}, [], {}
+    for i, (home, sub, n, q, t, flag, langs, _) in enumerate(items):
+        g = seen.setdefault(root(i), len(seen))
+        r = [q['id'], section[sub], names.setdefault(t, len(names)), min(max(q.get('df') or 2, 1), 3), g, q.get('y') or 0, flag, langs, sub, n]
+        rows.append(r + ([home] if home != exam else []))
+    if exam == 'agniveer':
+        w = json.load(open(WEIGHTS, encoding='utf-8'))
+        real = {t.lower(): v for sec in w.values() for s in sec.values() for t, v in s.items()}
+        weight = {t: real.get(t[3:].lower(), 0) for t in names}
+    else:  # पिछले पेपर: हाल के 5 साल दोगुने
+        weight = {t: topics.get(t, ('', 0, 0))[1] + topics.get(t, ('', 0, 0))[2] for t in names}
+        for _, _, _, q, t, *_ in items:
+            if '#' in t and q.get('y'):
+                weight[t] += 2 if q['y'] >= 2021 else 1
+    data = {'v': 1, **pat, 'topics': [[t, weight[t]] for t in names], 'q': rows}
+    path = os.path.join(PACK, exam, 'practice.json.gz')
+    new = not os.path.exists(path) or read(path) != data
+    if new:
+        write(path, data)
+    print(exam, 'बदला' if new else 'वही', dict(out), 'समूह', len(seen), 'हिंदी', sum('h' in r[7] for r in rows), 'English', sum('e' in r[7] or 'x' in r[7] for r in rows), 'English व्याख्या सहित', sum('e' in r[7] for r in rows), os.path.getsize(path) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    doubt = set(json.load(open(DOUBT, encoding='utf-8')))
+    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp'):
+        make(e, doubt)

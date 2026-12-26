@@ -4,6 +4,7 @@
 // promo-hash जाँच (असली ईमेल repo में नहीं): OPREP_PROMO_EMAILS="a@x,b@y" flutter test test/v034_test.dart
 import 'dart:async';
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Widget _app(AppState st, Widget home, {bool layer = false}) => AppScope(
@@ -100,7 +102,7 @@ Future<void> _settle(WidgetTester t, [int n = 8]) async {
 
 const _summary = ArcadePlaySummary(
   // (v0.3.8: 'practice' की MCQ-खिड़की पर popup नहीं — popup वाले टेस्ट दूसरे खेल से)
-  info: ArcadePlayInfo(gameId: 'fast_fire', titleHi: 'प्रश्न-बारिश', titleEn: 'Question Rain'),
+  info: ArcadePlayInfo(gameId: 'math_rain', titleHi: 'गणित-बारिश', titleEn: 'Math Rain'),
   points: 1840,
   correct: 9,
   answered: 10,
@@ -127,6 +129,8 @@ Future<void> _end(WidgetTester t) async {
 }
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   final clip = <String>[];
   setUpAll(() {
@@ -429,8 +433,8 @@ void main() {
         await _settle(t, 4);
         await t.scrollUntilVisible(find.byKey(const ValueKey('set_music')), 150, scrollable: find.byType(Scrollable).first);
         await t.pump();
-        expect(find.text(st.s.t('set_music')), findsOneWidget);
-        expect(find.text(st.s.t('set_sound')), findsOneWidget);
+        expect(find.text(st.s.t('set2_music')), findsOneWidget);
+        expect(find.text(st.s.t('set2_sound')), findsOneWidget);
         await t.tap(find.byKey(const ValueKey('set_music')));
         await t.pump();
         expect(st.musicOn, isFalse);
@@ -556,6 +560,21 @@ void main() {
         await _end(t);
       });
     }
+
+    testWidgets('झटपट सवाल: डेक खोलते ही popup नहीं (समीक्षा 08 — ऊपर 🎥 बटन ही काफ़ी)', (t) async {
+      _phone(t);
+      await t.runAsync(_fonts);
+      late AppState st;
+      await t.runAsync(() async => st = await _user());
+      RecordingController.instance = RecordingController(port: FakeRecorderPort(), now: () => _now);
+      final hooks = gameRecordHooks(st);
+      await t.pumpWidget(_app(st, const Scaffold(body: Center(child: Text('game'))), layer: true));
+      final f = hooks.beforePlay!(navigatorKey.currentContext!, const ArcadePlayInfo(gameId: 'fast_fire', titleHi: 'झटपट सवाल', titleEn: 'Fast Fire'));
+      await _settle(t, 4);
+      expect(find.byKey(const ValueKey('rec_popup')), findsNothing);
+      await f;
+      await _end(t);
+    });
 
     testWidgets('खेल: popup → (पहली बार) समझाना → sheet → Android अनुमति → intro → खेल → outro → रुककर शेयर-स्क्रीन', (t) async {
       _phone(t);

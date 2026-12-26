@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../widgets/share_card.dart';
 
 import '../cloud/cloud_service.dart';
@@ -13,6 +14,10 @@ import '../core/coins.dart';
 import '../engine/schedule.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/community_ui.dart';
+import '../widgets/player/player.dart' show PageTitle;
+import 'report_block.dart' show showReportSheet;
 import '../widgets/sensitive.dart';
 import '../widgets/rewards.dart';
 import 'shell.dart';
@@ -71,53 +76,112 @@ class AccountCard extends StatelessWidget {
                 final r = await c.restore();
                 if (context.mounted) toast(context, s.f('cl_restore_done', {'n': r.down}));
               }),
-              _Act(icon: Icons.logout_rounded, label: s.t('cl_signout'), onTap: () => c.signOut()),
+              _Act(icon: Icons.logout_rounded, label: s.t('cl_signout'), onTap: () async {
+                // login अनिवार्य: बाहर निकलते ही इस फ़ोन का डेटा हटता है (दूसरा खाता यहाँ पुराना डेटा न मिलाए) — पहले backup
+                if (c.requireLogin) {
+                  if (!await confirm(context, s.t('cl_signout_q'), s.t('cl_signout_b'), s.t('cl_signout'))) return;
+                  final e = await c.signOut(wipe: true);
+                  if (e != null && context.mounted) toast(context, s.t(e));
+                } else {
+                  await c.signOut();
+                }
+              }),
             ]),
           ],
         ]),
       );
     }
     final needsName = c.status == CloudStatus.needsUsername;
-    return Box(
+    // फ़ोन-जाँच 3, F2.1 (निदेशक, 20 दिसं): बॉर्डर और चमकीला (Google-नीली चमक + धीमी चमक-लकीर); "वैकल्पिक…" अपनी पट्टी में;
+    // फ़ायदे पंक्तियों में (हर दो पंक्ति के बीच divider); डेटा-disclaimer 3D पट्टी-बॉक्स के अंदर। कोई ओवल नहीं।
+    const edge = accountEdge;
+    final lite = GfxScope.lite(context);
+    const shape = ChamferShape(cut: 12, side: BorderSide(color: edge, width: 2));
+    final why = [
+      ('cl_why_board', Icons.emoji_events_rounded, G.gold2),
+      ('cl_why_groups', Icons.groups_rounded, G.cyan),
+      ('cl_why_backup', Icons.cloud_done_rounded, G.green),
+    ];
+    final card = Container(
       key: const ValueKey('account_login'),
-      color: const Color(0xFF101A2A),
-      border: const Color(0xFF26406A),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: ShapeDecoration(
+        shape: shape,
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF14295A, 0xFFF4EBD3), Duo(0xFF0C1430, 0xFFFFFDF6), Duo(0xFF0A0F22, 0xFFFFFDF6)], stops: [0, .55, 1]),
+        shadows: lite ? null : [BoxShadow(color: edge.withValues(alpha: .55), blurRadius: 18), BoxShadow(color: edge.withValues(alpha: .25), blurRadius: 4, spreadRadius: 1)],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
+          // Google का "G" — सफ़ेद कटे-कोने का खाना (गोल नहीं)
           Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            width: 42,
+            height: 42,
+            decoration: ShapeDecoration(
+              shape: const ChamferShape(cut: 8),
+              color: Colors.white,
+              shadows: lite ? null : [BoxShadow(color: edge.withValues(alpha: .7), blurRadius: 10)],
+            ),
             alignment: Alignment.center,
-            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4285F4), fontFamily: 'SpaceGrotesk')),
+            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4285F4), fontFamily: 'SpaceGrotesk', height: 1.1)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t(needsName ? 'cl_pick_name' : 'cl_join_t'), style: h3),
-              Text(s.t('cl_optional'), style: small),
-            ]),
+            child: Text(s.t(needsName ? 'cl_pick_name' : 'cl_join_t'),
+                key: const ValueKey('acct_title'),
+                maxLines: 2,
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: C.hi, height: 1.15, shadows: lite || Duo.light ? null : [Shadow(color: edge.withValues(alpha: .9), blurRadius: 10)])),
           ),
         ]),
-        if (!compact) ...[
-          const SizedBox(height: 10),
-          for (final k in ['cl_why_board', 'cl_why_groups', 'cl_why_backup'])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(children: [
-                const Icon(Icons.check_rounded, size: 16, color: C.notes),
-                const SizedBox(width: 6),
-                Expanded(child: Text(s.t(k), style: const TextStyle(fontSize: 14, height: 1.35))),
-              ]),
-            ),
-          const SizedBox(height: 6),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.lock_rounded, size: 15, color: C.greenText),
+        // "वैकल्पिक — बिना लॉग-इन भी पूरा ऐप चलता है" — हरी तिरछी पट्टी; login अनिवार्य (PR 12) हो तो यह वाक्य झूठा, इसलिए नहीं
+        if (!c.requireLogin) const SizedBox(height: 8),
+        if (!c.requireLogin) Container(
+          key: const ValueKey('acct_optional'),
+          constraints: const BoxConstraints(minHeight: 30),
+          padding: const EdgeInsets.fromLTRB(10, 4, 14, 4),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 8, side: BorderSide(color: G.green.withValues(alpha: .8), width: 1.2)),
+            gradient: LinearGradient(colors: [G.deep(G.green, .45), const Duo(0xFF0D1A1A, 0xFFE7F3F3)]),
+          ),
+          child: Row(children: [
+            const Icon(Icons.check_circle_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF086D34)),
             const SizedBox(width: 6),
-            Expanded(child: Text(s.t('cl_privacy_line'), style: const TextStyle(fontSize: 12.5, color: C.greenText, height: 1.4))),
+            Expanded(child: Text(s.t('cl_optional'), style: ts(12.5, w: FontWeight.w700, c: const Duo(0xFFD5FFE8, 0xFF036D33), h: 1.25))),
           ]),
+        ),
+        if (!compact) ...[
+          const SizedBox(height: 8),
+          // फ़ायदे: एक-एक पंक्ति (रंगीन आइकन-खाना + पाठ), हर दो पंक्ति के बीच पतली रेखा
+          Container(
+            key: const ValueKey('acct_why'),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: ShapeDecoration(
+              shape: ChamferShape(cut: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
+              color: const Duo(0x66050914, 0x66F3ECDA),
+            ),
+            child: Column(children: [
+              for (final (i, (k, icon, col)) in why.indexed) ...[
+                if (i > 0) Divider(key: ValueKey('acct_div_$i'), height: 1, thickness: 1, color: edge.withValues(alpha: .28)),
+                Padding(
+                  key: ValueKey('acct_why_$k'),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: col.withValues(alpha: .8))), color: G.deep(col, .45)),
+                      child: Icon(icon, size: 16, color: G.lift(col, .25)),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(child: Text(s.t(k), style: ts(14, w: FontWeight.w700, c: G.text, h: 1.25))),
+                  ]),
+                ),
+              ],
+            ]),
+          ),
+          const SizedBox(height: 8),
+          const _PrivacyStrip(),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         PrimaryButton(
           key: const ValueKey('google_login'),
           label: s.t(needsName ? 'cl_pick_name' : 'cl_join'),
@@ -126,9 +190,54 @@ class AccountCard extends StatelessWidget {
         ),
       ]),
     );
+    // किनार पर धीमी चमक-लकीर (गति-बजट: एक ही लूप; lite/कम-एनिमेशन में स्थिर)
+    return ShimmerSweep(period: const Duration(milliseconds: 5200), strength: .12, shape: shape, child: card);
   }
 
+  /// "Google से जुड़ें" कार्ड की चमकीली किनार (Google-नीला)
+  static const accountEdge = Duo(0xFF4FA3FF, 0xFF055DBD);
+
   static String _fmt(DateTime t) => '${t.day}/${t.month} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+}
+
+/// डेटा-disclaimer की 3D पट्टी-बॉक्स: ऊपर हल्की चमक-धार, नीचे गहरा होंठ (उभरा हुआ), बाएँ हरी 🔒 पट्टी
+class _PrivacyStrip extends StatelessWidget {
+  const _PrivacyStrip();
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    const k = G.green;
+    const shape = SlantBorder(slant: 8, both: false);
+    return Container(
+      key: const ValueKey('acct_privacy'),
+      decoration: ShapeDecoration(
+        shape: shape,
+        color: const Duo(0xFF06231A, 0xFFE1FAF2),
+        // 3D: नीचे गहरा होंठ
+        shadows: [BoxShadow(color: G.deep(k, .25), offset: const Offset(0, 3)), const BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 4))],
+      ),
+      child: Container(
+        decoration: ShapeDecoration(
+          shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: k.withValues(alpha: .55))),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(G.deep(k, .5), Colors.white, .08)!, G.deep(k, .30)]),
+        ),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 5, color: k),
+            const SizedBox(width: 8),
+            const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.lock_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF086D34))),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 7, 14, 8),
+                child: Text(s.t('cl_privacy_line'), style: ts(12.5, w: FontWeight.w600, c: const Duo(0xFFCFF7E2, 0xFF126D3D), h: 1.4)),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class _Act extends StatelessWidget {
@@ -162,7 +271,9 @@ Future<void> googleLogin(BuildContext context) async {
 }
 
 class UsernameSheet extends StatefulWidget {
-  const UsernameSheet({super.key});
+  /// [inline] = LoginGate के भीतर (पन्ना है, sheet नहीं): सहेजने पर बंद नहीं करना, गेट ख़ुद खुल जाता है
+  const UsernameSheet({super.key, this.inline = false});
+  final bool inline;
   @override
   State<UsernameSheet> createState() => UsernameSheetState();
 }
@@ -205,8 +316,8 @@ class UsernameSheetState extends State<UsernameSheet> {
       setState(() => err = e);
       return;
     }
-    Navigator.pop(context);
-    toast(context, st.s.f('cl_welcome', {'u': st.cloud.username ?? ''}));
+    if (!widget.inline) Navigator.pop(context);
+    if (mounted) toast(context, st.s.f('cl_welcome', {'u': st.cloud.username ?? ''}));
   }
 
   @override
@@ -216,7 +327,7 @@ class UsernameSheetState extends State<UsernameSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('un_title'), style: h2),
+        Text(s.t(widget.inline ? 'lg_name_t' : 'un_title'), style: h2),
         const SizedBox(height: 4),
         Text(s.t('un_help'), style: small),
         const SizedBox(height: 10),
@@ -268,20 +379,20 @@ int boardGapMinutes(int gapCoins) => gapCoins <= 0 ? 1 : (gapCoins / CoinRules.s
 
 /// लेवल के हिसाब से अवतार-घेरे का रंग (§13)
 Color levelRing(int level) => switch (level) {
-      0 => const Color(0xFFD98E4A),
-      1 => const Color(0xFFC9D1DC),
-      2 => const Color(0xFFF5C451),
-      3 => const Color(0xFF9BE7FF),
-      4 => const Color(0xFF7AB8FF),
-      5 => const Color(0xFFA78BFA),
-      6 => const Color(0xFFE879F9),
-      _ => const Color(0xFFFF6B8A),
+      0 => const Duo(0xFFD98E4A, 0xFF874F1C),
+      1 => const Duo(0xFFC9D1DC, 0xFF3A425E),
+      2 => const Duo(0xFFF5C451, 0xFF795707),
+      3 => const Duo(0xFF9BE7FF, 0xFF036786),
+      4 => const Duo(0xFF7AB8FF, 0xFF055BBD),
+      5 => const Duo(0xFFA78BFA, 0xFF555E7A),
+      6 => const Duo(0xFFE879F9, 0xFFA208B9),
+      _ => const Duo(0xFFFF6B8A, 0xFFBD052B),
     };
 
 Widget _ringAvatar(BoardRow r, double size) => Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: levelRing(r.level), width: 2)),
-      child: ClipOval(child: Integrations.avatar(level: r.level, size: size, equipped: r.equipped.toSet(), animate: false)),
+      child: ClipOval(child: PersonPhotoOr(uid: r.uid, size: size, fallback: Integrations.avatar(level: r.level, size: size, equipped: r.equipped.toSet(), animate: false))),
     );
 
 /// Home / साथी टैब का झलक-कार्ड: छोटा चबूतरा + "तुम #14 ▲3" + XP-पट्टी + "पूरा बोर्ड ›"
@@ -303,20 +414,25 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
     final st = AppScope.of(context);
     final s = st.s;
     final c = st.cloud;
-    Widget shell(Widget child) => Glass(
-          key: const ValueKey('lb_card'),
-          chamfer: true,
-          accent: C.mock,
-          padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
-          // v0.3.7: लीडरबोर्ड अब अपना टैब (index 5)
+    // v0.5.1 (निदेशक): कम ऊँचा गेम-कार्ड — सुनहरी किनार, एक पतली शीर्ष-पंक्ति ("इस हफ़्ते के टॉप" · "पूरा बोर्ड ›")
+    Widget shell(Widget child) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: c.signedIn ? () => HomeShell.goTab(context, 5) : null,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GoldHeading(s.t('lb_top_week'),
-                size: 18,
-                padding: const EdgeInsets.only(top: 10, bottom: 6),
-                trailing: c.signedIn ? Text(s.t('lb_full'), style: ts(14, w: FontWeight.w800, c: C.mock)) : null),
-            child,
-          ]),
+          child: GameCard(
+            key: const ValueKey('lb_card'),
+            border: G.gold2,
+            pad: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                const Icon(Icons.emoji_events_rounded, color: G.gold1, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(s.t('lb_top_week'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w900, c: G.gold1, h: 1.15))),
+                if (c.signedIn) Text(s.t('lb_full'), style: ts(13, w: FontWeight.w800, c: G.gold2, h: 1.15)),
+              ]),
+              const SizedBox(height: 8),
+              child,
+            ]),
+          ),
         );
     if (!c.signedIn) {
       return shell(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -340,16 +456,31 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
         final above = me == null ? null : b.rows.where((r) => r.rank == me - 1).firstOrNull;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (widget.compact)
-            Wrap(key: const ValueKey('lb_compact'), spacing: 6, runSpacing: 6, children: [
-              for (final r in top)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                      color: C.tint(r.rank == 1 ? C.gold : C.mock, .16),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Bx.edge(r.rank == 1 ? C.gold : C.mock))),
-                  child: Text('#${r.rank} @${r.username}', style: ts(13, w: FontWeight.w800, c: r.uid == c.uid ? C.gold : C.text)),
+            Row(key: const ValueKey('lb_compact'), children: [
+              for (final (i, r) in top.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Builder(builder: (context) {
+                    final pal = [const Color(0xFFF5B700), const Color(0xFFB8C2D0), const Color(0xFFCD7F32)][(r.rank - 1).clamp(0, 2)];
+                    final mine = r.uid == c.uid;
+                    // छोटा फ़ोन: # और @ हटाकर वही जगह नाम को (नहीं तो केवल "@…" बचता था)
+                    final tight = MediaQuery.sizeOf(context).width < 350;
+                    return Container(
+                      height: 34,
+                      padding: EdgeInsets.fromLTRB(tight ? 6 : 8, 0, tight ? 8 : 12, 0),
+                      decoration: ShapeDecoration(
+                        shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : pal, width: 1.4)),
+                        gradient: LinearGradient(colors: [G.deep(pal, .55), const Duo(0xFF121730, 0xFFFFFDF6)]),
+                      ),
+                      child: Row(children: [
+                        Text(tight ? '${r.rank}' : '#${r.rank}', style: numStyle(14, color: G.readable(pal))),
+                        SizedBox(width: tight ? 4 : 5),
+                        Expanded(child: Text(tight ? r.username : '@${r.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: mine ? G.gold1 : G.text, h: 1.1))),
+                      ]),
+                    );
+                  }),
                 ),
+              ],
             ])
           else
             Podium(rows: top, compact: true, meUid: c.uid, board: b),
@@ -439,12 +570,12 @@ class Podium extends StatelessWidget {
         alignment: Alignment.topCenter,
         padding: EdgeInsets.only(top: compact ? 6 : 10),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('#$rank', style: numStyle(compact ? 20 : 30, color: Colors.white).copyWith(shadows: const [Shadow(color: Color(0x88000000), blurRadius: 4)])),
+          Text('#$rank', style: numStyle(compact ? 20 : 30, color: C.hi).copyWith(shadows: const [Shadow(color: Duo(0x88000000, 0x00000000), blurRadius: 4)])),
           if (!compact)
             Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.toll_rounded, size: 16, color: Colors.white),
+              const Icon(Icons.toll_rounded, size: 16, color: C.hi),
               const SizedBox(width: 3),
-              Text('${r.coins}', style: numStyle(16, color: Colors.white)),
+              Text('${r.coins}', style: numStyle(16, color: C.hi)),
             ]),
         ]),
       );
@@ -519,13 +650,13 @@ class _RankBarPainter extends CustomPainter {
         p,
         Paint()
           ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
-            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Color(0xFF1B2232)),
-            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Color(0xFF121722)),
-            Color.alphaBlend(c.withValues(alpha: .06), const Color(0xFF0C1018)),
+            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Duo(0xFF1B2232, 0xFFF4EBD3)),
+            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Duo(0xFF121722, 0xFFFFFDF6)),
+            Color.alphaBlend(c.withValues(alpha: .06), const Duo(0xFF0C1018, 0xFFFFFDF6)),
           ], stops: const [0, .55, 1]).createShader(r));
     // ऊपर की रोशनी-किनार
     canvas.drawLine(Offset(slant + 2, 1.2), Offset(s.width - 2, 1.2), Paint()
-      ..color = Color.lerp(c, Colors.white, .55)!.withValues(alpha: .65)
+      ..color = G.lift(c, .55).withValues(alpha: .65)
       ..strokeWidth = 1.4);
     // नीचे की छाया-किनार
     canvas.drawLine(Offset(2, s.height - 1.5), Offset(s.width - slant - 2, s.height - 1.5), Paint()
@@ -591,7 +722,7 @@ class BoardRowTile extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 5),
       child: GestureDetector(
         key: ValueKey('board_row_${r.uid}'),
         behavior: HitTestBehavior.opaque,
@@ -800,7 +931,7 @@ class _MyRow extends StatelessWidget {
     final gap = above == null ? null : above.coins - v.myCoins;
     return Container(
       key: const ValueKey('lb_me'),
-      decoration: BoxDecoration(color: const Color(0xF50C1018), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
+      decoration: BoxDecoration(color: const Duo(0xF50C1018, 0xF5FFFDF6), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -838,7 +969,7 @@ class GameTabs extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 48,
         padding: const EdgeInsets.all(3),
-        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Color(0xCC121722)),
+        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Duo(0xCC121722, 0xCCFFFDF6)),
         child: Row(children: [
           for (var i = 0; i < labels.length; i++)
             Expanded(
@@ -857,7 +988,7 @@ class GameTabs extends StatelessWidget {
                             gradient: LinearGradient(colors: [color, Color.lerp(color, C.physical, .5)!]),
                           )
                         : null,
-                    child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: i == index ? C.bg : C.muted, h: 1.1)),
+                    child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w800, c: i == index ? C.onAccent : C.muted, h: 1.1)),
                   ),
                 ),
               ),
@@ -903,11 +1034,13 @@ class _StudyingNowChipState extends State<StudyingNowChip> {
 // ------------------------------------------------------------ ग्रुप
 
 class GroupsScreen extends StatefulWidget {
-  const GroupsScreen({super.key});
+  const GroupsScreen({super.key, this.phase});
+  final double? phase;
   @override
   State<GroupsScreen> createState() => _GroupsScreenState();
 }
 
+/// स्टडी ग्रुप (निदेशक, 20 दिसं): [PlayerBar] → "स्टडी ग्रुप" → 2 छोटे नियम → [नया ग्रुप][कोड से जुड़ें] → ग्रुपों की पट्टियाँ
 class _GroupsScreenState extends State<GroupsScreen> {
   @override
   void initState() {
@@ -918,43 +1051,19 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Future<void> _create() async {
     final st = AppScope.read(context);
     final s = st.s;
-    final name = TextEditingController(), topic = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.t('gr_create')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, maxLength: 40, decoration: InputDecoration(labelText: s.t('gr_name'))),
-          TextField(controller: topic, maxLength: 60, decoration: InputDecoration(labelText: s.t('gr_topic'))),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('gr_create'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final e = await st.cloud.createGroup(name.text, topic: topic.text);
+    final r = await showCommInput(context,
+        title: s.t('gr_create'), icon: Icons.group_add_rounded, fields: [CommField(s.t('gr_name'), maxLength: 40), CommField(s.t('gr_topic'), maxLength: 60)], button: s.t('cx_gr_make'), buttonIcon: Icons.add_rounded);
+    if (r == null || r.first.trim().isEmpty) return;
+    final e = await st.cloud.createGroup(r[0], topic: r[1]);
     if (mounted && e != null) toast(context, s.t(e));
   }
 
   Future<void> _join() async {
     final st = AppScope.read(context);
     final s = st.s;
-    final code = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.t('gr_join')),
-        content: TextField(controller: code, maxLength: 6, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: s.t('gr_code'))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('gr_join'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final e = await st.cloud.joinByCode(code.text);
+    final r = await showCommInput(context, title: s.t('gr_join'), icon: Icons.vpn_key_rounded, fields: [CommField(s.t('gr_code'), maxLength: 6, caps: true)], button: s.t('cx_gr_join_btn'), buttonIcon: Icons.login_rounded);
+    if (r == null || r.first.trim().isEmpty) return;
+    final e = await st.cloud.joinByCode(r.first);
     if (mounted) toast(context, s.t(e ?? 'gr_joined'));
   }
 
@@ -962,48 +1071,61 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    final pal = CommPalette.of();
     final gs = st.cloud.groups;
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('groups_t'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-        Text(s.t('s8_gr_rules'), style: small),
-        const SizedBox(height: 12),
+    return CommPage(
+      title: s.t('cx_groups'),
+      icon: Icons.groups_rounded,
+      phase: widget.phase,
+      toolsLeft: gs.isEmpty ? null : Text(s.f('cx_gr_count', {'n': gs.length}), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo.light ? G.readable(pal.strips[2]) : Color.lerp(pal.strips[2], Colors.white, .3))),
+      children: [
+        CommHint(s.t('cx_gr_h1'), icon: Icons.groups_rounded, color: pal.strips[2]),
+        CommHint(s.t('cx_gr_h2'), icon: Icons.shield_rounded, color: G.orange),
+        const SizedBox(height: 4),
         Row(children: [
-          Expanded(child: PrimaryButton(label: s.t('gr_create'), icon: Icons.add_rounded, compact: true, onPressed: _create)),
-          const SizedBox(width: 10),
-          Expanded(child: PrimaryButton(label: s.t('gr_join'), icon: Icons.vpn_key_rounded, compact: true, outline: true, onPressed: _join)),
+          Expanded(child: GameBtn(key: const ValueKey('gr_create_btn'), label: s.t('cx_gr_new'), icon: Icons.add_rounded, height: 42, loop: gs.isEmpty, onTap: _create)),
+          const SizedBox(width: 8),
+          Expanded(child: GameBtn(key: const ValueKey('gr_join_btn'), label: s.t('cx_gr_code'), icon: Icons.vpn_key_rounded, kind: GameBtnKind.dark, color: pal.accent, height: 42, onTap: _join)),
         ]),
-        const SizedBox(height: 14),
-        for (final g in gs) ...[
-          Box(
-            onTap: () => Navigator.push(context, page(GroupChatScreen(group: g))),
-            child: Row(children: [
-              const Icon(Icons.groups_rounded, color: C.notes, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(g.name, style: h3),
-                  Text([s.f('gr_members_n', {'n': g.members.length}), if (g.topic.isNotEmpty) g.topic].join(' · '), style: small),
-                ]),
-              ),
-              if (g.host == st.cloud.uid) Tag(s.t('gr_host'), color: C.gold, bg: const Color(0xFF2A2210)),
-              const Icon(Icons.chevron_right_rounded, color: C.muted),
-            ]),
+        if (gs.isNotEmpty) CommSection(s.t('cx_gr_mine'), color: pal.strips[2], count: gs.length),
+        for (final g in gs)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: CommStrip(
+              key: ValueKey('gr_row_${g.id}'),
+              color: pal.strips[2],
+              height: 52,
+              lead: CommHexIcon(Icons.groups_rounded, color: pal.strips[2], size: 30),
+              title: g.name,
+              sub: [s.f('gr_members_n', {'n': g.members.length}), if (g.topic.isNotEmpty) g.topic].join(' · '),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (g.host == st.cloud.uid) ...[GoldTag(s.t('gr_host'), size: 10), const SizedBox(width: 6)],
+                StripGo(color: pal.strips[2]),
+              ]),
+              onTap: () => Navigator.push(context, page(GroupChatScreen(group: g))),
+            ),
           ),
+        if (gs.isEmpty) ...[
+          const SizedBox(height: 22),
+          Center(child: CommHexIcon(Icons.group_add_rounded, color: pal.strips[2], size: 56)),
           const SizedBox(height: 8),
+          Text(s.t('cx_gr_none'), key: const ValueKey('gr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi)),
         ],
-        if (gs.isEmpty) EmptyNote(s.t('gr_none'), icon: Icons.group_add_rounded),
-      ]),
+      ],
     );
   }
 }
 
 class GroupChatScreen extends StatefulWidget {
-  const GroupChatScreen({super.key, required this.group, this.initial});
+  const GroupChatScreen({super.key, required this.group, this.initial, this.initialMembers, this.phase});
   final GroupInfo group;
 
   /// टेस्ट/golden: listener की जगह तय संदेश
   final List<ChatMsg>? initial;
+
+  /// टेस्ट/golden: "आज की आग" के लिए तय सदस्य
+  final List<MemberRow>? initialMembers;
+  final double? phase;
   @override
   State<GroupChatScreen> createState() => GroupChatScreenState();
 }
@@ -1011,6 +1133,7 @@ class GroupChatScreen extends StatefulWidget {
 class GroupChatScreenState extends State<GroupChatScreen> {
   final text = TextEditingController();
   late final Stream<List<ChatMsg>> _stream = widget.initial != null ? Stream.value(widget.initial!) : AppScope.read(context).cloud.messages(widget.group);
+  late final Future<List<MemberRow>> _mem = widget.initialMembers != null ? Future.value(widget.initialMembers!) : AppScope.read(context).cloud.members(widget.group);
 
   @override
   void initState() {
@@ -1049,18 +1172,12 @@ class GroupChatScreenState extends State<GroupChatScreen> {
   Future<void> _report(ChatMsg m) async {
     final st = AppScope.read(context);
     final s = st.s;
-    final ok = await confirm(context, s.t('ch_report_q'), '“${m.text}”', s.t('ch_report'));
-    if (!ok) return;
-    final r = await st.cloud.report(kind: 'message', target: m.uid, gid: widget.group.id, mid: m.id, text: m.text);
-    if (mounted) toast(context, s.t(r ? 'ch_reported' : (st.cloud.lastError ?? 'cl_offline')));
+    // रिपोर्ट = कारण + सबूत (निदेशक, 20 दिसं) — संदेश का पाठ अपने-आप सबूत में
+    final ok = await showReportSheet(context, targetName: m.name, kind: 'message', target: m.uid, gid: widget.group.id, mid: m.id, quoted: m.text);
+    if (ok && mounted) toast(context, s.t('ch_reported'));
   }
 
-  void _members() => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (_) => MembersSheet(group: widget.group),
-      );
+  void _members() => showCommSheet<void>(context, builder: (_) => MembersSheet(group: widget.group));
 
   /// v0.3.4: दूसरों के संदेश — रिकॉर्डिंग शुरू होने पर एक बार सूचना
   @override
@@ -1069,69 +1186,120 @@ class GroupChatScreenState extends State<GroupChatScreen> {
   Widget _buildScreen(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    final pal = CommPalette.of();
     return Scaffold(
-      appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.group.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(s.f('gr_members_n', {'n': widget.group.members.length}), style: tiny),
-        ]),
-        actions: [IconButton(tooltip: s.t('gr_members'), onPressed: _members, icon: const Icon(Icons.people_alt_rounded))],
-      ),
-      body: Column(children: [
-        Container(
-          width: double.infinity,
-          color: C.card2,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(s.t('s8_ch_rule'), style: tiny),
-        ),
-        Expanded(
-          child: StreamBuilder<List<ChatMsg>>(
-            stream: _stream,
-            builder: (context, snap) {
-              final ms = snap.data;
-              if (ms == null) return snap.hasError ? EmptyNote(s.t(snap.error is CloudError ? cloudErrorKey(snap.error! as CloudError) : 'cl_offline'), icon: Icons.cloud_off_rounded) : const Loading();
-              if (ms.isEmpty) return EmptyNote(s.t('ch_empty_room'), icon: Icons.forum_outlined);
-              return ListView.builder(
-                reverse: true,
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                itemCount: ms.length,
-                itemBuilder: (context, i) => _Bubble(m: ms[i], mine: ms[i].uid == st.cloud.uid, onReport: () => _report(ms[i])),
-              );
-            },
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-            child: Row(children: [
-              Tooltip(
-                message: s.t('ch_voice_soon'),
-                child: IconButton(onPressed: null, icon: const Icon(Icons.mic_none_rounded, color: C.faint), tooltip: s.t('ch_voice_soon')),
+      backgroundColor: G.bg,
+      body: CommBackdrop(
+        phase: widget.phase,
+        child: SafeArea(
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 12, 0),
+              child: Column(children: [
+                const CommTopBar(),
+                PageTitle(widget.group.name),
+                // आज की आग + सदस्य-बटन (कम ऊँचाई; नियम एक पंक्ति में नीचे)
+                FutureBuilder<List<MemberRow>>(
+                  future: _mem,
+                  builder: (context, snap) {
+                    final ms = snap.data ?? const <MemberRow>[];
+                    final done = ms.where((m) => m.todayMin > 0).length;
+                    final n = ms.isEmpty ? widget.group.members.length : ms.length;
+                    return Row(children: [
+                      Expanded(child: GroupFire(done: done, total: n)),
+                      const SizedBox(width: 8),
+                      CommChipBtn(key: const ValueKey('gr_members_btn'), label: s.f('gr_members_n', {'n': widget.group.members.length}), color: pal.accent, filled: false, icon: Icons.people_alt_rounded, onTap: _members),
+                    ]);
+                  },
+                ),
+                CommHint(s.t('cx_chat_rule'), icon: Icons.shield_rounded, color: G.orange),
+              ]),
+            ),
+            Expanded(
+              child: StreamBuilder<List<ChatMsg>>(
+                stream: _stream,
+                builder: (context, snap) {
+                  final ms = snap.data;
+                  if (ms == null) return snap.hasError ? EmptyNote(s.t(snap.error is CloudError ? cloudErrorKey(snap.error! as CloudError) : 'cl_offline'), icon: Icons.cloud_off_rounded) : const Loading();
+                  if (ms.isEmpty) return EmptyNote(s.t('ch_empty_room'), icon: Icons.forum_outlined);
+                  return ListView.builder(
+                    reverse: true,
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                    itemCount: ms.length,
+                    itemBuilder: (context, i) => _Bubble(m: ms[i], mine: ms[i].uid == st.cloud.uid, onReport: () => _report(ms[i])),
+                  );
+                },
               ),
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('chat_field'),
-                  controller: text,
-                  maxLength: 300,
-                  minLines: 1,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    counterText: '',
-                    hintText: s.t('ch_hint'),
-                    isDense: true,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('chat_field'),
+                    controller: text,
+                    maxLength: 300,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      hintText: s.t('ch_hint'),
+                      hintStyle: const TextStyle(color: Color(0xFF7A84A8)),
+                      isDense: true,
+                      filled: true,
+                      fillColor: const Duo(0xE6111633, 0xE6F4EBD3),
+                      border: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .4))),
+                      enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .4))),
+                      focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent, width: 1.5)),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              IconButton.filled(
-                key: const ValueKey('chat_send'),
-                style: IconButton.styleFrom(backgroundColor: C.lime, foregroundColor: C.bg, minimumSize: const Size(48, 48)),
-                onPressed: _send,
-                icon: const Icon(Icons.send_rounded),
-              ),
-            ]),
-          ),
+                const SizedBox(width: 6),
+                SizedBox(width: 52, child: GameBtn(key: const ValueKey('chat_send'), label: '', icon: Icons.send_rounded, height: 42, onTap: _send)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "ग्रुप की आज की आग": आज कितने सदस्य पढ़ चुके (presence से) — सब पढ़ें तो आग पूरी सुनहरी।
+/// (कई दिन की लगातार गिनती के लिए सर्वर पर रोज़ का निशान चाहिए — अभी केवल आज, कुछ गढ़ा नहीं।)
+class GroupFire extends StatelessWidget {
+  const GroupFire({super.key, required this.done, required this.total});
+  final int done, total;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final v = total == 0 ? 0.0 : done / total;
+    final full = total > 0 && done >= total;
+    final k = full ? G.gold2 : G.orange;
+    return Container(
+      key: const ValueKey('gr_fire'),
+      height: 36,
+      padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
+      decoration: ShapeDecoration(
+        shape: SlantBorder(slant: 8, side: BorderSide(color: k.withValues(alpha: .8), width: 1.2)),
+        gradient: LinearGradient(colors: [G.deep(k, .45), const Duo(0xE60E1226, 0xE6FFFDF6)]),
+        shadows: full ? [BoxShadow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
+      ),
+      child: Row(children: [
+        Icon(Icons.local_fire_department_rounded, size: 20, color: k),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(s.f(full ? 'cx_fire_full' : 'cx_fire', {'a': done, 'b': total}), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.lift(k, .35), height: 1.1)),
+            const SizedBox(height: 3),
+            Container(
+              height: 4,
+              color: C.hi.withValues(alpha: .10),
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(widthFactor: v.clamp(0, 1), child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [G.orange, k]), boxShadow: [BoxShadow(color: k, blurRadius: 4)]))),
+            ),
+          ]),
         ),
       ]),
     );
@@ -1146,27 +1314,28 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    final pal = CommPalette.of();
     final name = m.deletedUser ? s.t('ch_deleted_user') : '@${m.name}';
+    final k = mine ? pal.accent : commColorFor(m.name);
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
         onLongPress: mine || m.deletedUser ? null : onReport,
         child: Container(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          decoration: BoxDecoration(
-            color: mine ? C.notesBg : C.card,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: mine ? const Color(0xFF34421A) : C.line),
+          margin: const EdgeInsets.only(bottom: 7),
+          padding: const EdgeInsets.fromLTRB(11, 6, 11, 6),
+          decoration: ShapeDecoration(
+            shape: ChamferShape(cut: 8, side: BorderSide(color: k.withValues(alpha: .55), width: 1)),
+            gradient: LinearGradient(colors: mine ? [G.deep(k, .45), G.deep(k, .30)] : [const Duo(0xF0151A36, 0xF0F4EBD3), const Duo(0xF0101428, 0xF0FFFDF6)]),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (!mine) Text(name, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : C.notes)),
-            Text(m.text, style: const TextStyle(fontSize: 15, height: 1.4)),
+            if (!mine) Text(name, style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : G.lift(k, .2), height: 1.2)),
+            Text(m.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi, height: 1.35)),
             if (m.at != null)
               Align(
                 alignment: Alignment.centerRight,
-                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: tiny),
+                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 10.5, color: Duo(0xFF8A94B8, 0xFF515C85))),
               ),
           ]),
         ),
@@ -1188,20 +1357,9 @@ class _MembersSheetState extends State<MembersSheet> {
   Future<void> _invite() async {
     final st = AppScope.read(context);
     final s = st.s;
-    final u = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.t('gr_invite')),
-        content: TextField(controller: u, decoration: InputDecoration(prefixText: '@', labelText: s.t('un_label'))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('gr_invite'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final e = await st.cloud.inviteByUsername(widget.group, u.text);
+    final r = await showCommInput(context, title: s.t('gr_invite'), icon: Icons.person_add_alt_1_rounded, fields: [CommField(s.t('un_label'), prefix: '@ ')], button: s.t('gr_invite'), buttonIcon: Icons.send_rounded);
+    if (r == null || r.first.trim().isEmpty) return;
+    final e = await st.cloud.inviteByUsername(widget.group, r.first);
     if (mounted) toast(context, s.t(e ?? 'gr_invited'));
   }
 
@@ -1209,50 +1367,61 @@ class _MembersSheetState extends State<MembersSheet> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    final pal = CommPalette.of();
     final host = widget.group.host == st.cloud.uid;
     return SafeArea(
-      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
-        Text(s.t('gr_members'), style: h2),
-        const SizedBox(height: 6),
+      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 14), children: [
+        CommSheetTitle(s.t('gr_members'), icon: Icons.people_alt_rounded),
         Row(children: [
-          Expanded(child: Text(s.f('gr_code_line', {'c': widget.group.code}), style: const TextStyle(fontWeight: FontWeight.w800, color: C.notes))),
-          if (host) TextButton.icon(onPressed: _invite, icon: const Icon(Icons.person_add_alt_1_rounded), label: Text(s.t('gr_invite'))),
+          Expanded(
+            child: Row(children: [
+              Text(s.t('gr_code'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Duo(0xFFA9B2D6, 0xFF555E7A))),
+              const SizedBox(width: 6),
+              GoldTag(widget.group.code, size: 14),
+            ]),
+          ),
+          if (host) CommChipBtn(label: s.t('gr_invite'), color: pal.accent, icon: Icons.person_add_alt_1_rounded, onTap: _invite),
         ]),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         FutureBuilder<List<MemberRow>>(
           future: _f,
           builder: (context, snap) {
-            if (!snap.hasData) return const Loading();
+            if (!snap.hasData) return const SizedBox(height: 120, child: Loading());
             return Column(children: [
               for (final m in snap.data!)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Stack(children: [
-                    Integrations.avatar(level: m.level, size: 40, animate: false),
-                    Positioned(right: 0, bottom: 0, child: StatusDot(m.online ? C.green : C.faint, size: 11)),
-                  ]),
-                  title: Text('@${m.username}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(s.t(m.online ? 'gr_online' : 'gr_offline'), style: tiny),
-                  trailing: host && m.uid != st.cloud.uid
-                      ? IconButton(
-                          tooltip: s.t('gr_remove'),
-                          icon: const Icon(Icons.person_remove_rounded, color: C.red),
-                          onPressed: () async {
-                            await st.cloud.removeMember(widget.group, m.uid);
-                            setState(() => _f = st.cloud.members(widget.group));
-                          },
-                        )
-                      : null,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: CommStrip(
+                    color: m.online ? G.green : commColorFor(m.username),
+                    height: 50,
+                    hot: m.online,
+                    lead: HexAvatar(size: 32, ring: levelRing(m.level), online: m.online, glow: false, child: PersonPhotoOr(uid: m.uid, size: 60, fallback: Integrations.avatar(level: m.level, size: 60, animate: false))),
+                    title: '@${m.username}',
+                    sub: [s.t(m.online ? 'gr_online' : 'gr_offline'), if (m.todayMin > 0) s.f('cx_today_min', {'m': m.todayMin})].join(' · '),
+                    trailing: host && m.uid != st.cloud.uid
+                        ? CommChipBtn(
+                            label: s.t('gr_remove'),
+                            color: G.red,
+                            filled: false,
+                            icon: Icons.person_remove_rounded,
+                            onTap: () async {
+                              await st.cloud.removeMember(widget.group, m.uid);
+                              setState(() => _f = st.cloud.members(widget.group));
+                            },
+                          )
+                        : null,
+                  ),
                 ),
             ]);
           },
         ),
-        const SizedBox(height: 8),
-        PrimaryButton(
+        const SizedBox(height: 6),
+        GameBtn(
           label: s.t('gr_leave'),
-          outline: true,
+          kind: GameBtnKind.danger,
           icon: Icons.logout_rounded,
-          onPressed: () async {
+          height: 40,
+          onTap: () async {
             final ok = await confirm(context, s.t('gr_leave_q'), s.t(host ? 'gr_leave_host_b' : 'gr_leave_b'), s.t('gr_leave'));
             if (!ok) return;
             await st.cloud.leaveGroup(widget.group);
@@ -1310,11 +1479,25 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('del_title'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        // F2.3 (निदेशक, 20 दिसं): ऊपर साफ़ "⚠ खतरा" चेतावनी (लाल तिरछी पट्टी)
+        Container(
+          key: const ValueKey('del_danger'),
+          height: 40,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: const ShapeDecoration(
+            shape: SlantBorder(slant: 10, side: BorderSide(color: G.dangerLip)),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2]),
+          ),
+          child: Row(children: [
+            Expanded(child: Text(s.t('f2_al_danger'), maxLines: 1, style: ts(17, w: FontWeight.w900, c: Colors.white, h: 1.1))),
+          ]),
+        ),
         Text(s.t(online ? 'del_intro_cloud' : 'del_intro_local'), style: body),
         const SizedBox(height: 12),
         Box(
           color: C.redBg,
-          border: const Color(0xFF3A1F22),
+          border: const Duo(0xFF3A1F22, 0xFFF3E8E9),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('del_what'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.redText)),
             const SizedBox(height: 6),

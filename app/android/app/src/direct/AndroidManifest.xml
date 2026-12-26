@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- केवल Direct flavor (in.alfaacademy.oprep.direct) — main manifest में जुड़ता है।
+         Razorpay SDK (build.gradle.kts: directImplementation) NFC जोड़ता है — कार्ड-टैप नहीं चाहिए, इसलिए हटाया।
+         SDK के अपने <queries> (UPI ऐप आदि) और CheckoutActivity उसकी library manifest से आते हैं, केवल इसी flavor में। -->
+    <uses-permission android:name="android.permission.NFC" tools:node="remove" />
+</manifest>

@@ -1,3 +1,4 @@
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -122,7 +123,7 @@ class LootResult {
 
 final _inst = Expando<CoinLootService>();
 
-class CoinLootService extends ChangeNotifier {
+class CoinLootService extends ChangeNotifier with SafeNotifier {
   CoinLootService._(this.cloud);
 
   /// हर CloudService के साथ एक (AppState नहीं बदलना पड़ता)
@@ -157,6 +158,10 @@ class CoinLootService extends ChangeNotifier {
     }
     st.store.write(localKey, {...l, 'rooms': rooms});
   }
+
+  /// पिछली बार चुनी सेटिंग (मोड/खिलाड़ी/विषय/सिक्के/प्रश्न) — अगला चैलेंज एक टैप में (निदेशक: "कम से कम इनपुट")
+  Map<String, dynamic> get lastSetup => ((_local['last'] as Map?) ?? const {}).cast<String, dynamic>();
+  void saveSetup(Map<String, Object?> m) => st.store.write(localKey, {..._local, 'last': m});
 
   int gamesToday() => _local['day'] == st.today ? (_local['n'] as num? ?? 0).toInt() : 0;
 
@@ -203,6 +208,7 @@ class CoinLootService extends ChangeNotifier {
 
   // ------------------------------------------------------------ कमरा बनाना / जुड़ना / छोड़ना
   Future<String?> create({required LootMode mode, required int size, required int entry, required int nq, required String subj, required String sname}) async {
+    if (cloud.isMinor) return 'cl_minor';
     final pre = precheck(entry);
     if (pre != null) return pre;
     for (var attempt = 0; attempt < 3; attempt++) {
@@ -257,6 +263,7 @@ class CoinLootService extends ChangeNotifier {
   String? peekError;
 
   Future<String?> joinByCode(String raw) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn) return 'cl_not_signed';
     final code = raw.trim().toUpperCase();
     if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(code)) return 'lt_code_bad';
@@ -266,6 +273,7 @@ class CoinLootService extends ChangeNotifier {
   }
 
   Future<String?> joinRoom(LootRoom r) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (r.players.contains(me)) {
       await open(r.id);
       return null;
@@ -404,6 +412,7 @@ class CoinLootService extends ChangeNotifier {
 
   // ------------------------------------------------------------ न्योता
   Future<String?> invite(String uid, {String? name, bool again = false}) async {
+    if (cloud.isMinor) return 'cl_minor';
     final r = room;
     if (r == null || r.host != me) return 'lt_host_only';
     try {

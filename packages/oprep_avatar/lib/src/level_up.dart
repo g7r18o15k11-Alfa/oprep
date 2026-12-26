@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import 'catalog.dart';
 import 'colors.dart';
@@ -116,7 +117,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CustomPaint(painter: _RaysPainter(color: info.color, turn: loop, intro: seg(0, 0.5, Curves.easeOut))),
+          CustomPaint(painter: _RaysPainter(color: info.bright, turn: loop, intro: seg(0, 0.5, Curves.easeOut))),
           CustomPaint(painter: _ConfettiPainter(t: loop, intro: intro)),
           SafeArea(
             child: Center(
@@ -136,7 +137,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
                           child: Text(
                             s.t('level_up'),
                             textAlign: TextAlign.center,
-                            style: AvatarText.num(44, color: Colors.white).copyWith(letterSpacing: 1.5),
+                            style: AvatarText.num(44, color: G.hi).copyWith(letterSpacing: 1.5),
                           ),
                         ),
                       ),
@@ -225,11 +226,7 @@ class _UnlockChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
-        decoration: BoxDecoration(
-          color: AvatarColors.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AvatarColors.line),
-        ),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -279,7 +276,7 @@ class _ConfettiPainter extends CustomPainter {
   final double t;
   final double intro;
 
-  static const _colors = [Color(0xFFC9F24D), Color(0xFFF5C542), Color(0xFF6CB6FF), Color(0xFFFF7A7A), Color(0xFFB394FF), Colors.white];
+  static const _colors = [Color(0xFFC9F24D), Color(0xFFF5C542), Color(0xFF6CB6FF), Color(0xFFFF7A7A), Color(0xFFB394FF), G.hi];
 
   @override
   void paint(Canvas c, Size s) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import '../format.dart';
 import '../models.dart';
@@ -219,7 +220,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           content: Text(s.t('stop_body'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: PC.muted)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('stop'))),
+            FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: G.hi),
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(s.t('stop'))),
           ],
         )),
       );
@@ -470,7 +474,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           if (paused) Center(child: PTag(s.t('paused'), fg: PC.yellowText, bg: PC.yellowBg)),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी
             child: LinearProgressIndicator(value: t.progress, minHeight: 10, backgroundColor: PC.line, color: PC.lime),
           ),
           const SizedBox(height: 12),

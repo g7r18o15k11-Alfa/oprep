@@ -335,7 +335,7 @@ class CodeOptionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = codeTextStyle(color);
-    final arrow = Icon(Icons.arrow_forward_rounded, size: 13, color: color.withValues(alpha: .65));
+    final arrow = Icon(Icons.arrow_forward_rounded, size: 13, color: color.withValues(alpha: Duo.light ? .9 : .65));
     final cells = <Widget>[
       if (code.pairs != null && pairChips)
         for (final (i, (a, b)) in code.pairs!.indexed)
@@ -344,7 +344,7 @@ class CodeOptionView extends StatelessWidget {
             decoration: BoxDecoration(color: C.tint(pairColor(a, i), .24), borderRadius: BorderRadius.circular(8)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(width: cellWidth.left, child: Text(a, style: codeTextStyle(pairColor(a, i)), textAlign: TextAlign.right)),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Icon(Icons.arrow_forward_rounded, size: 13, color: pairColor(a, i).withValues(alpha: .8))),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Icon(Icons.arrow_forward_rounded, size: 13, color: pairColor(a, i).withValues(alpha: Duo.light ? 1 : .8))),
               SizedBox(width: cellWidth.right, child: Text(b, style: codeTextStyle(pairColor(a, i)))),
             ]),
           )

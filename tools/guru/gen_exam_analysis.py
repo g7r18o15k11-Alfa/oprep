@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""ऐप का "परीक्षा विश्लेषण" पन्ना: पाँचों परीक्षाओं में किस विषय और टॉपिक से एक पेपर में औसत कितने प्रश्न, ताज़ा बनाम पहले।
+
+केवल असली पेपरों की गिनती, कोई अनुमान/AI नहीं। स्रोत (सब जाँच में पास):
+  सिपाही, दरोगा   प्रश्न-बैंक_v1.3/ऐप-डेटा/*.jsonl.gz; ताज़ा 2024–26 और 2021–26 (analysis/परीक्षा-ट्रेंड_v2 वाली ही सीमा)
+  NTPC, SSC GD   exam_packs/exam_analysis/tools/load.py: पास हुई पूरी-परीक्षा विश्लेषण PDF का ही डेटा, समूह और खंड (cfg.py)
+  अग्निवीर GD      exam_packs/remaining/AGV2/agv_pyq_questions.json; 2026 बनाम 2023–25
+प्रति पेपर = खंड के प्रश्नों में हिस्सा × खंड के प्रश्न। बढ़ा/घटा वही जाँच जो exam_an.py में: संयोग से बड़ा फ़र्क, पेपर-दर-पेपर उतार-चढ़ाव गिनकर भी।
+लक्ष्य: app/assets/guru/exam_analysis.json
+चलाना: python3 tools/guru/gen_exam_analysis.py   (मिलान न बैठे तो असफल)
+"""
+import collections, glob, gzip, json, math, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+MNT = '/mnt/project-files/'
+sys.dont_write_bytecode = True
+sys.path.insert(0, f'{ROOT}/tools/content_pack')
+sys.path.insert(0, MNT + 'exam_packs/exam_analysis/tools')
+from cfg import CFG  # noqa: E402
+from load import load  # noqa: E402
+from own_codes import own_codes  # noqa: E402
+
+NAMES = {'HIS': ('इतिहास', 'History'), 'GEO': ('भूगोल', 'Geography'), 'POL': ('राजव्यवस्था', 'Polity'), 'ECO': ('अर्थव्यवस्था', 'Economy'),
+         'PHY': ('भौतिकी', 'Physics'), 'CHE': ('रसायन विज्ञान', 'Chemistry'), 'BIO': ('जीव विज्ञान', 'Biology'),
+         'STC': ('विज्ञान-तकनीक और कंप्यूटर', 'Sci-Tech & Computer'), 'ENV': ('पर्यावरण', 'Environment'), 'BHR': ('बिहार विशेष', 'Bihar Special'),
+         'ART': ('कला और संस्कृति', 'Art & Culture'), 'SGK': ('स्थिर GK और खेल', 'Static GK & Sports'), 'CA': ('समसामयिकी', 'Current Affairs'),
+         'MAT': ('गणित', 'Maths'), 'REA': ('तर्कशक्ति', 'Reasoning'), 'ENG': ('अंग्रेज़ी', 'English'), 'HIN': ('हिंदी', 'Hindi'),
+         'LAW': ('कानून और पुलिस', 'Law & Police')}
+TOP = 15
+# ऐप की किसी सूची में जिनका अंग्रेज़ी नाम नहीं
+MORE = {'BHR-GEO-04': ('बिहार के वन और वन्यजीव', 'Forests and Wildlife of Bihar'), 'HIN-LIT-03': ('रचनाएँ और रचनाकार', 'Hindi Works and Authors'),
+        'BHR-GEO-05': ('बिहार की कृषि, खनिज और उद्योग', 'Agriculture, Minerals and Industry of Bihar'),
+        'SGK-MIS-03': ('समाजशास्त्र की मूल अवधारणाएँ', 'Basic Concepts of Sociology')}
+
+
+def english():
+    """टॉपिक-कोड → (हिंदी, English) नाम, ऐप के अपने manifest से"""
+    out = dict(MORE)
+    for p in sorted(glob.glob(f'{ROOT}/app/assets/content/*/manifest.json.gz')):
+        m = json.load(gzip.open(p))
+        for t in (t for s in m['subjects'] for c in s['chapters'] for t in c['topics']):
+            if t.get('mt') and t.get('en') and t['id'] == 'mb-' + t['mt'].lower():
+                out.setdefault(t['mt'], (t['hi'], t['en']))
+    return out
+
+
+def bank(bodies, exam, since):
+    """प्रश्न-बैंक: हर असली उपस्थिति एक गिनती → (खंड, विषय, टॉपिक, पेपर, ताज़ा?)"""
+    rows = []
+    for fn in sorted(glob.glob(MNT + 'प्रश्न-बैंक_v1.3/ऐप-डेटा/*.jsonl.gz')):
+        for line in gzip.open(fn, 'rt', encoding='utf-8'):
+            j = json.loads(line)
+            for e in j.get('exams') or []:
+                if e.get('संस्था') in bodies and e.get('परीक्षा') == exam:
+                    code = '-'.join(j['उप-टॉपिक कोड'].split('-')[:3])
+                    y = int(e['वर्ष'])
+                    rows.append(('ALL', code.split('-')[0], code, (y, e.get('तिथि'), e.get('पाली'), e.get('पद/स्तर')), y >= since, y))
+    return rows
+
+
+def passed(ex):
+    k, rows = CFG[ex], []
+    skip = second() if ex == 'BSC' else ()
+    for q in load(ex):
+        if q.get('qbank_id') in skip:
+            continue
+        g, un = k['group'](q), q['un'] or 'UNK' in q['code']
+        sec = q['s'] if q['s'] in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+        old, new = k.get('secbase', {}).get(sec, (k['old'], k['new']))
+        if un and not k['un_in'] or g not in old + new or sec not in k['secs']:
+            continue
+        rows.append((sec, None if un else q['s'], None if un else q['code'], q['paper'], g in new, q['year']))
+    return rows
+
+
+def agniveer():
+    d = json.load(open(MNT + 'exam_packs/remaining/AGV2/agv_pyq_questions.json', encoding='utf-8'))
+    return [('ALL', q['s'], q['code'], q['paper'], q['year'] == 2026, q['year']) for q in (d if isinstance(d, list) else d['questions'])]
+
+
+def capf():
+    """UPSC CAPF (AC) पेपर-1: 2017–20 और 2022–24 के 7 पेपर बनाम 2025 (पास हुई विषय-पुस्तिकाओं वाली ही सीमा)"""
+    d = json.load(open(MNT + 'exam_packs/subject_books/CAP_COMMON/cap_pyq_questions.json', encoding='utf-8'))
+    return [('ALL', q['s'], q['code'][:10], q['paper'], q['year'] == 2025, q['year']) for q in (d if isinstance(d, list) else d['questions'])]
+
+
+def second():
+    """BSSC: एक ही पाली का वही प्रश्न बैंक में दो बार; जोड़े का दूसरा नहीं गिना जाता (QA, 26 दिसं 2026)"""
+    return {b for _, b in json.load(open(f'{ROOT}/content/fixes/duplicate_pyq.json', encoding='utf-8'))['bssc']}
+
+
+def cgl():
+    """SSC CGL टियर-1: छात्र-PDF वाली ही पूरी पालियाँ (दोहरे हटे हुए); ताज़ा = 2023"""
+    out = []
+    for s in ('gk', 'mat', 'rea', 'eng'):
+        for q in json.load(open(MNT + f'exam_packs/subject_books/X5_COMMON/cgl1_{s}_pyq.json', encoding='utf-8'))['questions']:
+            out.append((q, q['sec']))
+    return out
+
+
+def own(ex):
+    """RPF, RRB ALP CBT-1: अपनी रिस्पॉन्स-शीट वाली पालियाँ; ग़लत टॉपिक की सुधार-सूची लगी हुई। ताज़ा: RPF 2024–25, ALP नवंबर 2026"""
+    fix = own_codes(ex)
+    out = []
+    for q in json.load(open(MNT + f'exam_packs/subject_books/{ex}_COMMON/{ex.lower()}_pyq_questions.json', encoding='utf-8'))['questions']:
+        sid = fix.get(q['id'], q.get('sid') or q['code'])
+        code = sid[:10]
+        s = 'CA' if code.startswith('CA') else code[:3]
+        code = code if re.fullmatch(r'\w+-\w+-\d\d', code) else None
+        out.append(({'MAT': 'MAT', 'REA': 'REA'}.get(s, 'GK') if ex == 'RPF' else 'ALL', s, code, q['paper'], q['year'] >= (2024 if ex == 'RPF' else 2026), q['year'], {**q, 'sid': sid}))
+    return out
+
+
+def post(paper):
+    """RPF: सब-इंस्पेक्टर और सिपाही का भार बराबर, चाहे पालियाँ कम-ज़्यादा हों (पास हुई पुस्तिकाओं का नियम)"""
+    return paper[4:7]
+
+
+def mean(cnt, papers, of=None):
+    """प्रति पेपर औसत; of हो तो पहले हर पद का औसत, फिर उनका औसत"""
+    g = collections.defaultdict(list)
+    for p in papers:
+        g[of(p) if of else ''].append(cnt[p])
+    return sum(sum(x) / len(x) for x in g.values()) / len(g)
+
+
+def trend(a, b, na, nb, da, db, pa, pb):
+    """exam_an.py का verdict + steady: 1 बढ़ा, -1 घटा, 0 लगभग वही"""
+    if not da or not db or max(na, nb) < 4 or b > a and nb < 4:
+        return 0
+    p, d = (na + nb) / (da + db), b - a
+    z = abs(d) / 100 / math.sqrt(max(p * (1 - p), 1e-9) * (1 / da + 1 / db))
+    big = na == 0 and b >= .5 or nb == 0 and a >= .8 or abs(d) >= 2 or abs(d) >= .7 and (b >= 2 * a or b <= a / 2)
+    if z <= 1.96 or not big:
+        return 0
+    if min(len(pa), len(pb)) >= 4:
+        m = lambda x: sum(x) / len(x)
+        v = lambda x: sum((y - m(x)) ** 2 for y in x) / (len(x) - 1) / len(x)
+        se = math.sqrt(v(pa) + v(pb))
+        if se and abs(m(pa) - m(pb)) / se <= 1.96:
+            return 0
+    return 1 if d > 0 else -1
+
+
+def build(rows, sizes, names, of=None):
+    den, cnt, papers, pc = collections.Counter(), collections.Counter(), collections.defaultdict(set), collections.defaultdict(collections.Counter)
+    sec_of, size = {}, collections.Counter()
+    for sec, s, code, paper, new, _ in rows:
+        den[sec, new] += 1
+        papers[sec, new].add(paper)
+        size[sec, paper] += 1
+        for k in {s, code} - {None}:
+            assert sec_of.setdefault(k, sec) == sec, k
+            cnt[k, new] += 1
+            pc[k][paper] += 1
+
+    def line(k):
+        sec = sec_of[k]
+        na, nb, da, db = cnt[k, False], cnt[k, True], den[sec, False], den[sec, True]
+        a, b = 100 * na / da if da else 0, 100 * nb / db if db else 0
+        if of:
+            a, b = (100 * mean(pc[k], papers[sec, n], of) / mean({p: size[sec, p] for p in papers[sec, n]}, papers[sec, n], of) for n in (False, True))
+        t = trend(a, b, na, nb, da, db, *([pc[k][p] for p in papers[sec, n]] for n in (False, True)))
+        return [round(b * sizes[sec] / 100, 2), round(a * sizes[sec] / 100, 2), t]
+    subs = sorted((k for k in sec_of if '-' not in k), key=lambda k: -line(k)[0])
+    tops = sorted((k for k in sec_of if '-' in k and k in names), key=lambda k: (-line(k)[0], k))[:TOP]
+    lost = [k for k in sec_of if '-' in k and k not in names and line(k)[0] >= line(tops[-1])[0]]
+    assert not lost, f'बड़े टॉपिक का नाम नहीं: {lost}'
+    main_ = [r for r in rows if r[0] != 'HIN']  # SSC GD की हिंदी के वर्ष अलग हैं (नीचे note)
+
+    def win(new):
+        x = [r for r in main_ if r[4] == new]
+        return {'from': min(r[5] for r in x), 'to': max(r[5] for r in x), 'papers': len({r[3] for r in x}), 'questions': len(x)}
+    return {'recent': win(True), 'before': win(False),
+            'subjects': [[*NAMES[k], *line(k)] for k in subs if line(k)[0] >= .05 or line(k)[2] < 0],
+            'topics': [[*names[k], *NAMES[k.split('-')[0]], *line(k)] for k in tops]}
+
+
+def main():
+    names = english()
+    out = {'sipahi': {'size': 100, **build(bank(['CSBC'], 'बिहार पुलिस सिपाही', 2024), {'ALL': 100}, names)},
+           'daroga': {'size': 100, **build(bank(['BPSSC', 'BPSC'], 'बिहार पुलिस दरोगा (SI)', 2021), {'ALL': 100}, names)},
+           'ntpc': {'size': 100, **build(passed('NT1'), CFG['NT1']['size'], names)},
+           'sscgd': {'size': 80, **build(passed('SGD'), CFG['SGD']['size'], names)},
+           'agniveer': {'size': 50, **build(agniveer(), {'ALL': 50}, names)},
+           'bssc': {'size': 150, **build(passed('BSC'), CFG['BSC']['size'], names)},
+           'ssc_chsl': {'size': 100, **build(passed('CHL'), CFG['CHL']['size'], names)},
+           'ssc_cgl': {'size': 100, **build([(sec, q['s'], q['code'], q['paper'], q['year'] == 2023, q['year']) for q, sec in cgl()], CFG['CHL']['size'], names)},
+           'rpf': {'size': 120, **build([r[:6] for r in own('RPF')], {'GK': 50, 'MAT': 35, 'REA': 35}, names, post)},
+           'alp': {'size': 75, **build([r[:6] for r in own('ALP')], {'ALL': 75}, names)},
+           'capf': {'size': 125, **build(capf(), {'ALL': 125}, names)}}
+    # पास हुई गिनतियों से मिलान
+    assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
+    assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
+    out['sscgd']['note'] = ['अंग्रेज़ी और हिंदी में से एक ही भाषा देनी होती है। हिंदी के आँकड़े 2025 (पहले: 2024) के हैं, 2026 के हिंदी प्रश्न अभी हमारे पास नहीं।',
+                            'You take either English or Hindi. The Hindi figures are for 2025 (before: 2024); we do not have the 2026 Hindi questions yet.']
+    out['capf']['note'] = ['पेपर-1 के असली प्रश्न। ताज़ा = 2025 का एक पेपर, इसलिए बढ़ा या घटा केवल संकेत है। 2021 और 2026 का प्रश्न-पत्र अभी हमारे पास नहीं।',
+                           'Real Paper I questions. Latest = the single 2025 paper, so a rise or fall is only a hint. We do not have the 2021 and 2026 papers yet.']
+    out['rpf']['note'] = ['सब-इंस्पेक्टर और सिपाही के 90 असली पेपर; दोनों पदों का भार बराबर रखा है। समसामयिकी बहुत बढ़ी है, इसलिए बाक़ी सामान्य ज्ञान कम दिखता है। अगली भर्ती SSC करा सकता है, तब पैटर्न बदल सकता है।',
+                          'From 90 real Sub-Inspector and Constable papers, with equal weight for both posts. Current affairs has grown a lot, so the rest of general awareness looks smaller. SSC may hold the next recruitment, and the pattern may then change.']
+    out['alp']['note'] = ['CBT-1 के 45 असली पेपर। ताज़ा = नवंबर 2026 की 9 पालियाँ, जिनमें तर्क बहुत बढ़ा और विज्ञान, राजव्यवस्था घटे। RRB खंडों की संख्या पहले से नहीं बताता।',
+                          'From 45 real CBT-1 papers. Latest = the 9 shifts of November 2026, where reasoning grew a lot while science and polity shrank. RRB does not announce section sizes in advance.']
+    out['ssc_cgl']['note'] = ['टियर-1 के असली प्रश्न। हर खंड में केवल वे पालियाँ गिनी हैं जिनके उस खंड के लगभग सारे प्रश्न मिले। ताज़ा = 2023। 2024 से 2026 के पेपर अभी हमारे पास नहीं; अंग्रेज़ी में 2023 की केवल 2 पालियाँ हैं।',
+                              'Real Tier-1 questions. For each section we count only the shifts where nearly all of its questions were found. Latest = 2023. We do not have the 2024 to 2026 papers yet; for English there are only 2 shifts from 2023.']
+    out['bssc']['note'] = ['प्रारंभिक परीक्षा के असली प्रश्न। 24 दिसंबर 2022 के प्रश्नों पर पाली दर्ज नहीं; संख्या दो पालियों जितनी है, इसलिए उन्हें 2 पेपर गिना गया है। 2022 के बाद का असली पेपर अभी हमारे पास नहीं।',
+                           'Real preliminary-exam questions. The shift is not recorded for the 24 December 2022 questions; there are enough for two shifts, so they are counted as 2 papers. We do not have a real paper after 2022 yet.']
+    p = f'{ROOT}/app/assets/guru/exam_analysis.json'
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    for e, x in out.items():
+        print(e, x['recent'], x['before'], 'जोड़', round(sum(s[2] for s in x['subjects']), 1))
+
+
+if __name__ == '__main__':
+    main()

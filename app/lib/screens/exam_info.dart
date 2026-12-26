@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../content/models.dart';
 import '../core/l10n.dart';
 import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/page_kit.dart';
 
 /// नौकरी की पूरी जानकारी: हर भाग खुलने-बंद होने वाला (info.json से, हर तथ्य के स्रोत के साथ);
 /// 🔊 सुनें — फ़ोन की अपनी आवाज़ (text-to-speech), कोई बाहरी आवाज़-फ़ाइल नहीं।
@@ -59,29 +61,32 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     return Scaffold(
-      appBar: AppBar(title: Text(st.examName(widget.exam))),
-      body: FutureBuilder<ExamInfo>(
-        future: st.repo.info(widget.exam),
-        builder: (context, snap) {
-          if (!snap.hasData) return const Loading();
-          final info = snap.data!;
+      appBar: GoldTitleBar(title: st.examName(widget.exam)),
+      // दौर 2 (जाँच-रिपोर्ट #2): पहले `!hasData → Loading()` बिना त्रुटि-शाखा (info.json न खुले तो अनंत चक्र) → AsyncBody
+      body: AsyncBody<ExamInfo>(
+        id: 'exam_info',
+        load: () => st.repo.info(widget.exam),
+        isEmpty: (info) => info.sections.isEmpty && info.conflicts.isEmpty,
+        emptyText: s.t('pz_info_empty'),
+        builder: (context, info) {
           final secs = info.sections;
           final keys = [...order.where(secs.containsKey), ...secs.keys.where((k) => !order.contains(k))];
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-            // v0.3.6: परिचय अपने डिब्बे में
-            InfoBox(
-              tone: C.notes,
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+            // परिचय: पतला कटे-कोने वाला डिब्बा (पहले बड़ा InfoBox)
+            OpCard(
+              key: const ValueKey('exam_info_head'),
+              edge: C.notes.withValues(alpha: .7),
+              pad: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(info.name('hi'), style: h2),
-                if (st.lang == 'en') Text(info.name('en'), style: small),
-                const SizedBox(height: 6),
-                if (info.basis != null) Text(info.basis!, style: small),
-                const SizedBox(height: 6),
+                Text(info.name('hi'), style: ts(16, w: FontWeight.w800, h: 1.25)),
+                if (st.lang == 'en') Text(info.name('en'), style: ts(12.5, c: C.muted)),
+                if (info.basis != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(info.basis!, style: ts(12.5, c: C.muted, h: 1.35))),
+                const SizedBox(height: 3),
                 Text(s.f('info_checked', {'d': info.checked}), style: tiny),
-                if (st.lang == 'en') ...[const SizedBox(height: 4), Text(s.t('info_hindi_only'), style: tiny)],
+                if (st.lang == 'en') ...[const SizedBox(height: 2), Text(s.t('info_hindi_only'), style: tiny)],
               ]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             for (final k in keys)
               _Section(
                 id: k,
@@ -129,24 +134,36 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    // दौर 2: गोल (16) बड़ा कार्ड → कटे कोने की पतली एक-रंग पट्टी, बाएँ हरी किनार
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: C.card,
+        color: Color.alphaBlend(C.notes.withValues(alpha: .08), const Duo(0xFF111628, 0xFFFFFDF6)),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: C.line)),
+        shape: const ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95))),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
+          child: OpenBuilder(
+           builder: (context, open, setOpen) => ExpansionTile(
+            onExpansionChanged: setOpen,
+            trailing: DropArrow(open: open, color: open ? C.notes : C.muted),
             key: PageStorageKey(id),
-            tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            tilePadding: const EdgeInsets.only(left: 12, right: 8),
+            minTileHeight: 44,
+            dense: true,
+            visualDensity: VisualDensity.compact,
+            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             iconColor: C.notes,
             collapsedIconColor: C.muted,
             title: Row(children: [
-              Expanded(child: Text(title, style: h3)),
+              Container(width: 3, height: 18, color: C.notes),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: ts(14.5, w: FontWeight.w800, h: 1.2))),
               if (onSpeak != null)
                 IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 40, height: 40),
                   tooltip: s.t('listen'),
                   onPressed: onSpeak,
                   icon: Icon(speaking ? Icons.stop_circle_rounded : Icons.volume_up_rounded, color: speaking ? C.yellow : C.notes),
@@ -154,6 +171,7 @@ class _Section extends StatelessWidget {
             ]),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [_NodeView(node: node, depth: 0)],
+          ),
           ),
         ),
       ),
@@ -184,7 +202,7 @@ class _NodeView extends StatelessWidget {
                 ? Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.line)),
+                    decoration: const ShapeDecoration(color: C.card2, shape: ChamferShape(cut: 6, side: BorderSide(color: C.line))),
                     child: _NodeView(node: e, depth: depth + 1),
                   )
                 : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

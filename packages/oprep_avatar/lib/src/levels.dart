@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 /// The 8 warrior levels, lowest first.
 enum WarriorLevel { bronze, silver, gold, platinum, diamond, master, grandmaster, opLegend }
@@ -25,6 +26,9 @@ class LevelInfo {
   final Color color;
   final Color colorDark;
 
+  /// भराव, बिल्ला, बेल्ट, चमक: हर थीम में वही चमकीला रंग ([color] लाइट थीम में अक्षर के लिए गहरा हो जाता है)
+  Color get bright => switch (color) { final Duo d => Color(d.dark), final c => c };
+
   String name(String lang) => lang == 'en' ? nameEn : nameHi;
 
   /// Approximate hours of in-app study needed, at [LevelSystem.coinsPerStudyHour].
@@ -38,21 +42,21 @@ class LevelInfo {
 /// "study hours" column suggests.
 const List<LevelInfo> kLevelTable = [
   LevelInfo(level: WarriorLevel.bronze, minTotalEarned: 0, nameHi: 'ब्रॉन्ज़', nameEn: 'Bronze',
-      color: Color(0xFFD08A4E), colorDark: Color(0xFF7A4A22)),
+      color: Duo(0xFFD08A4E, 0xFF855023), colorDark: Color(0xFF7A4A22)),
   LevelInfo(level: WarriorLevel.silver, minTotalEarned: 600, nameHi: 'सिल्वर', nameEn: 'Silver',
-      color: Color(0xFFC9D1DC), colorDark: Color(0xFF6B7585)),
+      color: Duo(0xFFC9D1DC, 0xFF3A425E), colorDark: Color(0xFF6B7585)),
   LevelInfo(level: WarriorLevel.gold, minTotalEarned: 1800, nameHi: 'गोल्ड', nameEn: 'Gold',
-      color: Color(0xFFF5C542), colorDark: Color(0xFF9A6F0A)),
+      color: Duo(0xFFF5C542, 0xFF795A06), colorDark: Color(0xFF9A6F0A)),
   LevelInfo(level: WarriorLevel.platinum, minTotalEarned: 4200, nameHi: 'प्लैटिनम', nameEn: 'Platinum',
-      color: Color(0xFF7EE3D8), colorDark: Color(0xFF237A72)),
+      color: Duo(0xFF7EE3D8, 0xFF176960), colorDark: Color(0xFF237A72)),
   LevelInfo(level: WarriorLevel.diamond, minTotalEarned: 8400, nameHi: 'डायमंड', nameEn: 'Diamond',
-      color: Color(0xFF6CB6FF), colorDark: Color(0xFF1D4E9E)),
+      color: Duo(0xFF6CB6FF, 0xFF055CB3), colorDark: Color(0xFF1D4E9E)),
   LevelInfo(level: WarriorLevel.master, minTotalEarned: 15000, nameHi: 'मास्टर', nameEn: 'Master',
-      color: Color(0xFFB394FF), colorDark: Color(0xFF5631B8)),
+      color: Duo(0xFFB394FF, 0xFF555E7A), colorDark: Color(0xFF5631B8)),
   LevelInfo(level: WarriorLevel.grandmaster, minTotalEarned: 24000, nameHi: 'ग्रैंडमास्टर', nameEn: 'Grandmaster',
-      color: Color(0xFFFF7A7A), colorDark: Color(0xFFA3222B)),
+      color: Duo(0xFFFF7A7A, 0xFFBD0505), colorDark: Color(0xFFA3222B)),
   LevelInfo(level: WarriorLevel.opLegend, minTotalEarned: 36000, nameHi: 'OP लीजेंड', nameEn: 'OP Legend',
-      color: Color(0xFFC9F24D), colorDark: Color(0xFF5E7A12)),
+      color: Duo(0xFFC9F24D, 0xFF4D6407), colorDark: Color(0xFF5E7A12)),
 ];
 
 /// Progress of a student inside the level table.

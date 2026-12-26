@@ -1,6 +1,9 @@
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings, McqResume, McqResumeEntry, showMcqResumeDialog;
+import '../content/label_en.dart';
 import '../widgets/coach_marks.dart';
 
 import '../content/models.dart';
@@ -9,17 +12,25 @@ import '../content/repo.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
+import '../core/mcq_resume.dart';
+import '../core/storage.dart' show dayKey;
+import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
 import '../engine/paper.dart';
 import '../engine/progress.dart';
 import '../engine/shuffle.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
+import '../widgets/gfx/game.dart' show ChamferShape, G, SlantBorder;
+import '../widgets/mcq_result_box.dart';
 import '../widgets/question_body.dart';
 import '../widgets/study_zone.dart';
 import 'game_practice.dart';
 import 'launchers.dart';
+import 'mcq_setup.dart' show McqSetup;
 import 'notes.dart';
 import 'oneliners.dart';
+import 'shell.dart' show HomeShell;
 import '../widgets/voice_button.dart';
 
 /// एक टेस्ट/क्विज़ की पूरी जानकारी
@@ -44,7 +55,19 @@ class TestSpec {
     this.minCount,
     this.subtitle,
     this.level,
+    this.pageTitle,
+    this.setup,
+    this.mixCount,
   });
+
+  /// दौर 2 (निदेशक, 20 दिसं): साझा MCQ-सेटअप का चुनाव (शुरू-पन्ने के विषय/टॉपिक बटन इसी से); null = पुराने रास्ते
+  final McqSetup? setup;
+
+  /// साझा सेटअप: [questions] के पहले इतने = "सब मिक्स"; बाकी हर प्रकार के बचे प्रश्न (null = सब मिक्स)
+  final int? mixCount;
+
+  /// MCQ-खिड़की का शीर्षक = जिस मेनू-पंक्ति से खुली उसका नाम (समीक्षा 08); null = "MCQ टेस्ट"
+  final String? pageTitle;
 
   /// v0.3.8: MCQ-खिड़की के टॉपिक-डिब्बे की दूसरी पंक्ति ("इतिहास · प्राचीन भारत")
   final String? subtitle;
@@ -61,13 +84,14 @@ class TestSpec {
   TestSpec withCount(int? n) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level,
+        track: track, attemptId: attemptId, notice: notice, count: n, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
-  TestSpec withStart({String? subtitle, int? level}) => TestSpec(
+  TestSpec withStart({String? subtitle, int? level, String? pageTitle}) => TestSpec(
         kind: kind, exam: exam, title: title, questions: questions, examMode: examMode, durationSec: durationSec,
         perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
         track: track, attemptId: attemptId, notice: notice, count: count, minCount: minCount, subtitle: subtitle ?? this.subtitle, level: level ?? this.level,
+        pageTitle: pageTitle ?? this.pageTitle, setup: setup, mixCount: mixCount,
       );
 
   /// शुरू होते ही छोटा संदेश (जैसे "कठिन कथन-आधारित कम हैं — मध्यम भी जोड़े")
@@ -77,10 +101,10 @@ class TestSpec {
   final String? attemptId;
 
   /// इसी spec की प्रति, दिखने वाले (क्रम बदले) प्रश्नों के साथ — परिणाम/समीक्षा उसी क्रम में
-  TestSpec displayed(List<Question> qs, String id) => TestSpec(
+  TestSpec displayed(List<Question> qs, String id, {(double, double)? marks}) => TestSpec(
         kind: kind, exam: exam, title: title, questions: qs, examMode: examMode, durationSec: durationSec,
-        perCorrect: perCorrect, perWrong: perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
-        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level,
+        perCorrect: marks?.$1 ?? perCorrect, perWrong: marks?.$2 ?? perWrong, ref: ref, weekKey: weekKey, late: late, markingNote: markingNote,
+        track: track, attemptId: id, notice: notice, count: count, minCount: minCount, subtitle: subtitle, level: level, pageTitle: pageTitle, setup: setup, mixCount: mixCount,
       );
 
   /// false = प्रश्न सामग्री-पैक के बाहर (जैसे करंट अफ़ेयर्स feed) — ग़लती-डायरी/महारत में नहीं
@@ -103,28 +127,122 @@ final launching = ValueNotifier<Object?>(null);
 
 /// सामग्री लोड करके टेस्ट/खेल खोलें। [tag] = दबाया गया बटन ([launching] से उस पर busy-चिह्न)। दोहरा दबाना = कुछ नहीं।
 Future<void> startTest(BuildContext context, Future<TestSpec?> Function() build, {Object? tag}) async {
-  final st = AppScope.read(context);
   if (launching.value != null) return;
   launching.value = tag ?? true;
   TestSpec? spec;
+  Object? error;
   try {
     spec = await build();
-  } catch (_) {
+  } catch (e) {
+    // 19 दिसं 2026: पहले यह चुपचाप "प्रश्न नहीं मिले" बनता था — असली कारण (सीधे APK में दरोगा की सामग्री ही नहीं) छिपा रहा
+    debugPrint('startTest: $e');
+    error = e;
     spec = null;
   } finally {
     launching.value = null;
   }
   if (!context.mounted) return;
   if (spec == null || spec.questions.isEmpty) {
-    toast(context, st.s.t('no_questions'));
+    launchFailNote(context, missing: error != null, retry: () => startTest(context, build, tag: tag));
     return;
+  }
+  // महीना ख़त्म और PRO नहीं (स्विच बंद = कभी नहीं): बॉस, बंद टॉपिक, रोज़ की गिनती, छूटा मॉक — सारे रास्ते यहीं से गुज़रते हैं
+  if (ProAccess.strict) {
+    final g = await freeGate(AppScope.read(context), spec);
+    if (!context.mounted) return;
+    if (g.block != null) {
+      if (!await ensurePremium(context, what: g.block) || !context.mounted) return;
+    } else {
+      spec = g.spec;
+    }
   }
   // अभ्यास = खेल (प्रश्न-बारिश); परीक्षा-मोड (रोज़ का पूरा पेपर, साप्ताहिक मॉक, पूरा पेपर, बॉस) = असली परीक्षा जैसा runner
   if (opensAsGame(spec)) {
     await openGamePractice(context, spec);
     return;
   }
-  await Navigator.push(context, page(TestScreen(spec: spec)));
+  // फ़ोन-जाँच 3, खंड B: अधूरा छोड़ा MCQ (वही प्रश्न) → "आप प्रश्न 5 तक कर चुके हैं, प्रश्न 6 से आगे करें"
+  final st = AppScope.read(context);
+  final bank = McqResumeBank.of(st);
+  final rkey = testResumeKey(spec);
+  final rec = bank.read(rkey);
+  McqResume? resume;
+  if (rec != null) {
+    final same = rec.ids.length == spec.questions.length && [for (var i = 0; i < rec.ids.length; i++) rec.ids[i] == spec.questions[i].id].every((x) => x);
+    if (!same || !rec.resumable || rec.extra['att'] is! String) {
+      bank.clear(rkey);
+    } else {
+      final go = await showMcqResumeDialog(context, ArcadeStrings(st.lang), done: rec.done);
+      if (!context.mounted || go == null) return;
+      if (go) {
+        resume = rec;
+      } else {
+        bank.clear(rkey);
+      }
+    }
+  }
+  if (!context.mounted) return;
+  await Navigator.push(
+      context, page(TestScreen(spec: resume == null ? spec : spec.displayed(spec.questions, resume.extra['att'] as String), resume: resume)));
+}
+
+/// महीने के बाद मुफ़्त छात्र के लिए यह टेस्ट: block != null = ताले-पन्ना (नाम), वरना खेलने लायक spec।
+/// • बॉस = जिस भाग के सारे टॉपिक खुले हों • टॉपिक = खुला हो • कमज़ोर टॉपिक बंद हो तो केवल अपनी ग़लतियाँ
+/// • रोज़ की क्विज़: दिन में मिशन जितने (20) प्रश्न • रोज़ का पेपर: दिन में 1 • छूटे रविवार के मॉक PRO (आज वाला खुला)
+/// ग़लतियाँ, करंट अफ़ेयर्स और पेपर-सूची (अपना ताला PaperAccess) यहाँ नहीं रुकते।
+Future<({String Function(String)? block, TestSpec spec})> freeGate(AppState st, TestSpec spec) async {
+  String name(String _) => spec.title;
+  final today = [for (final r in st.progress.tests) if (r.exam == spec.exam && r.kind == spec.kind && dayKey(DateTime.fromMillisecondsSinceEpoch(r.ts)) == dayKey(st.now)) r];
+  switch (spec.kind) {
+    case 'daily_quiz' when today.fold<int>(0, (a, r) => a + r.n) >= Launch.missionQuizTarget:
+    case 'daily_paper' when today.isNotEmpty:
+      return (block: (_) => st.s.f('tri_again', {'t': spec.title}), spec: spec);
+    case 'weekly_mock' when spec.late:
+      return (block: name, spec: spec);
+    case 'boss':
+      final c = (await st.repo.manifest(spec.exam)).chapterById[spec.ref];
+      return (block: c == null || ProAccess.chapterOpen(c) ? null : name, spec: spec);
+    case 'topic' || 'weak':
+      final t = (await st.repo.manifest(spec.exam)).topicById[spec.ref];
+      if (t == null || ProAccess.topicOpen(t)) return (block: null, spec: spec);
+      if (spec.kind == 'topic') return (block: t.name, spec: spec);
+      final own = {for (final m in st.progress.openMistakes(spec.exam)) m.qid};
+      final qs = [for (final q in spec.questions) if (own.contains(q.id)) q];
+      return qs.isEmpty
+          ? (block: t.name, spec: spec)
+          : (block: null, spec: TestSpec(kind: 'weak', exam: spec.exam, title: spec.title, questions: qs, ref: spec.ref));
+  }
+  return (block: null, spec: spec);
+}
+
+/// परीक्षा-runner के अधूरे MCQ की पहचान
+String testResumeKey(TestSpec spec) => mcqResumeKey(spec.exam, spec.kind, spec.ref ?? spec.weekKey, spec.title);
+
+/// प्रश्न न मिलने पर साफ़ संदेश + एक काम का बटन (19 दिसं 2026, निदेशक: "अभी यहाँ प्रश्न नहीं मिले।" अकेला बेकार था)।
+/// [missing] = सामग्री खुली ही नहीं (फ़ाइल नहीं/टूटी) → "फ़ोन में सामग्री नहीं मिली" + दोबारा कोशिश;
+/// वरना सच में प्रश्न नहीं → "पढ़ाई टैब से दूसरा टॉपिक चुनें" + पढ़ाई टैब।
+void launchFailNote(BuildContext context, {required bool missing, VoidCallback? retry}) {
+  final s = AppScope.read(context).s;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        key: ValueKey(missing ? 'aaj_fail_missing' : 'aaj_fail_empty'),
+        content: Text(s.t(missing ? 'aaj_content_missing' : 'aaj_no_q')),
+        duration: const Duration(seconds: 6),
+        action: missing
+            ? (retry == null ? null : SnackBarAction(label: s.t('aaj_retry'), textColor: G.gold1, onPressed: retry))
+            : SnackBarAction(
+                label: s.t('aaj_study_tab'),
+                textColor: G.gold1,
+                onPressed: () {
+                  if (!context.mounted) return;
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                  HomeShell.goTab(context, 1);
+                },
+              ),
+      ),
+    );
 }
 
 /// एक attempt का पूरा हिसाब — **एक ही जगह** (TestScreen का जमा और खेल-मोड का अंत, दोनों यही बुलाते हैं):
@@ -197,8 +315,11 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
 }
 
 class TestScreen extends StatefulWidget {
-  const TestScreen({super.key, required this.spec});
+  const TestScreen({super.key, required this.spec, this.resume});
   final TestSpec spec;
+
+  /// फ़ोन-जाँच 3, खंड B: "आगे करें" — पिछले उत्तर, सूचकांक, "बाद में देखें", बचा समय (spec.attemptId रिकॉर्ड वाला)
+  final McqResume? resume;
   @override
   State<TestScreen> createState() => TestScreenState();
 }
@@ -238,10 +359,54 @@ class TestScreenState extends State<TestScreen> {
   late final List<Question> _shown = displayPaper(spec.questions, attemptId);
   List<Question> get qs => _shown;
 
+  // ---- फ़ोन-जाँच 3, खंड B: अधूरा MCQ — हर उत्तर/हटने पर रिकॉर्ड, जमा होने पर मिटे
+  late final McqResumeBank _bank;
+  late final String _rkey = testResumeKey(spec);
+
+  void _restore(McqResume r) {
+    final ans = r.extra['ans'];
+    if (ans is Map) {
+      for (final e in ans.entries) {
+        final i = int.tryParse('${e.key}'), o = e.value;
+        if (i != null && i >= 0 && i < qs.length && o is num) answers[i] = o.toInt();
+      }
+    }
+    if (r.extra['rev'] case final List rev) {
+      review.addAll([for (final x in rev) if (x is num && x >= 0 && x < qs.length) x.toInt()]);
+    }
+    // पहला बिना-उत्तर प्रश्न (अभ्यास: उत्तर दिए के ठीक बाद वाला)
+    var at = 0;
+    while (at < qs.length - 1 && answers.containsKey(at)) {
+      at++;
+    }
+    index = spec.examMode && r.extra['idx'] is num ? (r.extra['idx'] as num).toInt().clamp(0, qs.length - 1) : at;
+    if (spec.examMode && answers.containsKey(index)) index = at;
+  }
+
+  void _saveResume() {
+    if (_submitted || answers.isEmpty) return;
+    final keys = answers.keys.toList()..sort();
+    _bank.write(McqResume(
+      key: _rkey,
+      ids: [for (final q in spec.questions) q.id],
+      answers: [for (final i in keys) McqResumeEntry(id: qs[i].id, ok: answers[i] == qs[i].answer)],
+      ts: 0,
+      extra: {
+        'att': attemptId,
+        'ans': {for (final i in keys) '$i': answers[i]},
+        'idx': index,
+        if (spec.examMode && spec.durationSec != null) 'left': _left,
+        if (review.isNotEmpty) 'rev': review.toList(),
+      },
+    ));
+  }
+
   @override
   void initState() {
     super.initState();
     final st = AppScope.read(context);
+    _bank = McqResumeBank.of(st);
+    if (widget.resume != null) _restore(widget.resume!);
     if (spec.examMode) maybeShowTour(context, 'test'); // v0.3.3 पहली बार का मार्गदर्शन (परीक्षा-runner)
     _wasMistake = {for (final q in qs) if (spec.track && st.progress.isMistake(q.id)) q.id};
     if (spec.notice != null) {
@@ -250,7 +415,8 @@ class TestScreenState extends State<TestScreen> {
       });
     }
     if (spec.examMode && spec.durationSec != null) {
-      _left = spec.durationSec!;
+      final left = widget.resume?.extra['left'];
+      _left = left is num && left > 0 ? left.toInt() : spec.durationSec!;
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
         setState(() => _left--);
@@ -262,6 +428,7 @@ class TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _saveResume();
     super.dispose();
   }
 
@@ -282,11 +449,18 @@ class TestScreenState extends State<TestScreen> {
     if (spec.examMode) {
       // परीक्षा-मोड: सही/ग़लत नहीं बताते — बस हल्का click
       if (st.hapticOn) Haptics.click();
+      _saveResume();
       return;
     }
-    right ? st.fb.correct() : st.fb.wrong();
+    // v0.3.9 (निदेशक): सही = ऊँची होती "डिंग" (लगातार सही के साथ एक-एक सुर); 5 और 10 लगातार पर शाबाशी की आवाज़
+    right ? st.fb.correct(streak: combo.streak) : st.fb.wrong();
+    if (right && st.soundOn && (combo.streak == 5 || combo.streak == 10)) {
+      final line = st.s.t(combo.streak == 10 ? 'streak_say10' : 'streak_say5');
+      Future<void>.delayed(const Duration(milliseconds: 450), () => Speaker.instance.speak(line, st.lang));
+    }
     if ((comboAt[index]?.$2 ?? 0) > 0) Future<void>.delayed(const Duration(milliseconds: 220), st.fb.combo);
     if (spec.track) st.progress.answer(spec.exam, qs[index], right, save: false);
+    _saveResume();
   }
 
   /// "टेस्ट जमा करें" — कभी भी; पहले सार: "उत्तर दिए: 62 · बिना उत्तर: 38 · बाद में देखें: 4"
@@ -303,6 +477,7 @@ class TestScreenState extends State<TestScreen> {
     if (_submitted) return;
     _submitted = true;
     _timer?.cancel();
+    _bank.clear(_rkey);
     final st = AppScope.read(context);
     final run = recordRun(st, spec, qs, answers,
         durationSec: st.now.difference(_start).inSeconds, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
@@ -328,8 +503,8 @@ class TestScreenState extends State<TestScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Wrap(spacing: 8, children: [
-        if (fifty > 0) ActionChip(avatar: const Icon(Icons.filter_2_rounded, size: 16, color: C.mcq), label: Text('50-50 ×$fifty'), onPressed: () => remove(2, 'pu_fifty_fifty')),
-        if (hint > 0) ActionChip(avatar: const Icon(Icons.lightbulb_rounded, size: 16, color: C.gold), label: Text('${st.s.t('hint')} ×$hint'), onPressed: () => remove(1, 'pu_hint')),
+        if (fifty > 0) ActionChip(avatar: const Icon(Icons.filter_2_rounded, size: 16, color: C.mcq), label: Text('50-50 ×$fifty'), onPressed: () => remove(2, 'pu_fifty_fifty')), // oval-ok: chip का आकार थीम (chipTheme) से तिरछा
+        if (hint > 0) ActionChip(avatar: const Icon(Icons.lightbulb_rounded, size: 16, color: C.gold), label: Text('${st.s.t('hint')} ×$hint'), onPressed: () => remove(1, 'pu_hint')), // oval-ok: chip का आकार थीम (chipTheme) से तिरछा
       ]),
     );
   }
@@ -339,12 +514,13 @@ class TestScreenState extends State<TestScreen> {
 
   void _palette() {
     final st = AppScope.read(context);
-    final s = st.s;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (c) => SafeArea(
+      builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
           child: SingleChildScrollView(
@@ -377,7 +553,8 @@ class TestScreenState extends State<TestScreen> {
             ]),
           ),
         ),
-      ),
+      );
+    },
     );
   }
 
@@ -405,7 +582,7 @@ class TestScreenState extends State<TestScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final ok = await confirm(context, s.t('leave_test_q'), s.t('leave_test_b'), s.t('leave'));
+        final ok = await confirm(context, s.t('leave_test_q'), s.t(answers.isEmpty ? 'leave_test_b0' : 'leave_test_b'), s.t('leave'));
         if (ok && context.mounted) {
           st.progress.commit();
           Navigator.pop(context);
@@ -430,10 +607,9 @@ class TestScreenState extends State<TestScreen> {
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: _left < 300 ? C.redBg : C.tint(C.mock, .14),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: _left < 300 ? C.red : C.mock.withValues(alpha: .6)),
+                      shape: SlantBorder(slant: 6, side: BorderSide(color: _left < 300 ? C.red : C.mock.withValues(alpha: .6))),
                     ),
                     child: Row(children: [
                       // 320 dp: घड़ी का आइकन छोड़ें — "12/100" और "टेस्ट जमा करें" पूरे दिखें
@@ -450,18 +626,35 @@ class TestScreenState extends State<TestScreen> {
               // कभी भी जमा (सिर्फ़ आख़िरी प्रश्न पर नहीं) — पहले सार दिखता है
               Padding(
                 padding: const EdgeInsets.only(left: 4, right: 8),
-                child: FilledButton(
-                  key: const ValueKey('exam_submit'),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: C.lime, foregroundColor: C.bg, minimumSize: const Size(48, 40), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: ts(13.5, w: FontWeight.w800)),
-                  onPressed: confirmSubmit,
-                  child: Text(s.t('submit')),
+                child: Semantics(
+                  button: true,
+                  label: s.t('submit'),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    key: const ValueKey('exam_submit'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: confirmSubmit,
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: Container(
+                          height: 34,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          alignment: Alignment.center,
+                          decoration: const ShapeDecoration(
+                            shape: SlantBorder(slant: 7),
+                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7BE495), G.green]),
+                            shadows: [BoxShadow(color: Color(0xFF0E5A2C), offset: Offset(0, 2.5))],
+                          ),
+                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE0FBE9), height: 1.1)),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               )
-            else ...[
-              McqLangToggle(value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l)),
+            else
               IconButton(icon: const Icon(Icons.grid_view_rounded), tooltip: s.t('palette'), onPressed: _palette),
-            ],
           ],
         ),
         body: StudyZone(
@@ -479,6 +672,14 @@ class TestScreenState extends State<TestScreen> {
             ),
             Expanded(
               child: ListView(key: const ValueKey('q_scroll'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 16), children: [
+                // v0.4 (निदेशक): नए बच्चे को साफ़ दिखे कि प्रश्न यहाँ है — बड़ी सुनहरी तिरछी पट्टी
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: QuestionBand(s.f('q_band', {'i': index + 1, 'n': qs.length}), key: const ValueKey('q_band')),
+                  ),
+                ),
                 if (spec.examMode) ExamQuestionTop(state: this),
                 if (!spec.examMode && !answered) _powerUps(context, q),
                 QuestionView(
@@ -491,6 +692,14 @@ class TestScreenState extends State<TestScreen> {
                   hidden: _hidden[index] ?? const {},
                   showTags: !spec.examMode && spec.track,
                   combo: reveal && (comboAt[index]?.$2 ?? 0) > 0 ? comboAt[index] : null,
+                ),
+                // फ़ोन-जाँच 3, खंड B: प्रश्न के नीचे की ख़ाली जगह में हिं|EN — प्रश्न+विकल्प तुरंत, उत्तर/प्रगति वही
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: McqLangToggle(key: const ValueKey('mcq_lang_below'), value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l)),
+                  ),
                 ),
               ]),
             ),
@@ -506,8 +715,24 @@ class TestScreenState extends State<TestScreen> {
                   child: TonalBtn('', color: C.muted, icon: Icons.chevron_left_rounded, onPressed: index == 0 ? null : () => setState(() => index--)),
                 ),
                 const SizedBox(width: 8),
+              ] else ...[
+                // फ़ोन-जाँच 3, खंड B: अभ्यास में पीछे जाना (पहले का उत्तर व्याख्या सहित दिखता है)
+                Expanded(
+                  flex: 2,
+                  child: _PrevQBtn(key: const ValueKey('q_prev'), label: s.t('mrv_prev'), onTap: index == 0 ? null : () => setState(() => index--)),
+                ),
+                const SizedBox(width: 6),
+                // 25 दिसं (निदेशक): बीच में ही नतीजा देखना
+                if (!last) ...[
+                  Expanded(
+                    flex: 2,
+                    child: _PrevQBtn(key: const ValueKey('q_finish'), label: s.t('mcq_finish_early'), icon: Icons.flag_rounded, onTap: answers.isEmpty ? null : confirmSubmit),
+                  ),
+                  const SizedBox(width: 6),
+                ],
               ],
               Expanded(
+                flex: 3,
                 child: spec.examMode && !answered && !last
                     // परीक्षा-मोड, उत्तर से पहले: दूसरे दर्जे का "अगला (बिना उत्तर)" — "छोड़ें" नहीं (REPORT E2)
                     ? TonalBtn(s.t('next_unanswered'), key: const ValueKey('q_next'), color: C.muted, icon: Icons.arrow_forward_rounded, onPressed: () => setState(() => index++))
@@ -535,6 +760,45 @@ class TestScreenState extends State<TestScreen> {
   }
 }
 
+/// फ़ोन-जाँच 3, खंड B: अभ्यास का "‹ पिछला प्रश्न" — तिरछा आयत (ओवल नहीं), नीली रेखा; पहले प्रश्न पर फीका
+class _PrevQBtn extends StatelessWidget {
+  const _PrevQBtn({super.key, required this.label, this.icon = Icons.chevron_left_rounded, this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    final fg = on ? C.text : C.faint;
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: ShapeDecoration(
+            color: on ? const Duo(0xFF16233A, 0xFFF4EBD3) : C.card,
+            shape: SlantBorder(slant: 10, side: BorderSide(color: on ? C.mcq.withValues(alpha: .8) : C.line, width: 1.4)),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 22, color: fg),
+              const SizedBox(width: 2),
+              Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: fg, height: 1.1)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// "🔥 5" — लगातार सही का बिल्ला (ऊपर-दाएँ); पड़ाव जितना बड़ा, चमक उतनी
 class ComboBadge extends StatelessWidget {
   const ComboBadge({super.key, required this.streak});
@@ -550,12 +814,12 @@ class ComboBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 7, corners: const [true, true, true, true], gradient: neonEdge(hot), width: 1.3),
-          gradient: LinearGradient(colors: [C.tint(hot, .45), C.tint(hot, .18)]),
+          gradient: LinearGradient(colors: [C.tint(hot, Duo.light ? .2 : .45), C.tint(hot, Duo.light ? .08 : .18)]),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.local_fire_department_rounded, size: 18, color: hot),
+          Icon(Icons.local_fire_department_rounded, size: 18, color: G.readable(hot)),
           const SizedBox(width: 2),
-          Text('$streak', style: numStyle(15, color: Colors.white)),
+          Text('$streak', style: numStyle(15, color: C.hi)),
         ]),
       ),
     );
@@ -580,7 +844,7 @@ class QTicks extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(3),
-                color: switch (state[i]) { 1 => C.easy, 2 => C.hard, 3 => C.mcq, _ => i == index ? C.mcq.withValues(alpha: .55) : Colors.white.withValues(alpha: .10) },
+                color: switch (state[i]) { 1 => C.easy, 2 => C.hard, 3 => C.mcq, _ => i == index ? C.mcq.withValues(alpha: .55) : C.hi.withValues(alpha: .10) },
               ),
             ),
           ),
@@ -605,15 +869,17 @@ class McqLangToggle extends StatelessWidget {
         selected: sel,
         label: s.t('mcq_lang_label'),
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          customBorder: const SlantBorder(slant: 6),
           onTap: sel ? null : () => onChanged(code),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44, minHeight: 36),
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(color: sel ? C.mcq : Colors.transparent, borderRadius: BorderRadius.circular(999)),
-              child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sel ? C.bg : C.muted)),
+              // समीक्षा 12 🟠8(क): ओवल कैप्सूल नहीं — तिरछा आयताकार
+              // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
+              decoration: ShapeDecoration(color: sel ? G.goldB : Colors.transparent, shape: const SlantBorder(slant: 6)),
+              child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: sel ? G.onGold : C.muted)),
             ),
           ),
         ),
@@ -622,7 +888,7 @@ class McqLangToggle extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(999), border: Border.all(color: C.line)),
+      decoration: const ShapeDecoration(color: C.card, shape: SlantBorder(slant: 8, side: BorderSide(color: C.line))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
     );
   }
@@ -666,7 +932,7 @@ class QuestionView extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 6, runSpacing: 6, children: [
         if (wasMistake) Tag(s.t('not_done_before'), color: C.medium, bg: C.tint(C.medium, .16), icon: Icons.history_rounded),
-        if (q.origin == 'pyq' && q.pyqLabel != null) Tag('PYQ · ${q.pyqLabel!}', color: C.notes, bg: C.tint(C.notes, .16)),
+        if (q.origin == 'pyq' && q.pyqLabel != null) Tag('PYQ · ${AppScope.of(context).lang == 'en' ? pyqLabelEn(q.pyqLabel!) : q.pyqLabel!}', color: C.notes, bg: C.tint(C.notes, .16)),
         if (fallback) Tag(s.t(lang == 'en' ? 'en_not_available' : 'hi_not_available'), color: C.muted, bg: C.card2, icon: Icons.translate_rounded),
         if (q.timeSensitive) Tag(s.t('ts_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
         if (showTags && q.qt != 'simple') Tag(s.t('qt_${q.qt}'), color: C.mcq, bg: C.tint(C.mcq, .18), icon: q.qt == 'match' ? Icons.compare_arrows_rounded : null),
@@ -760,7 +1026,7 @@ class ComboBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 14, gradient: neonEdge(hot), width: 1.5),
-          gradient: LinearGradient(colors: [C.tint(hot, .30), const Color(0xFF1A140C)]),
+          gradient: LinearGradient(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFF4EEE7)]),
         ),
         child: Row(children: [
           Breathe(child: Icon(Icons.local_fire_department_rounded, size: 30 + (streak >= 5 ? 6 : 0) + (streak >= 10 ? 6 : 0), color: hot)),
@@ -793,14 +1059,14 @@ class DiffDots extends StatelessWidget {
       label: s.t('df_$df'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(999)),
+        decoration: const ShapeDecoration(color: C.card2, shape: SlantBorder(slant: 6)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 1; i <= 3; i++)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               width: 7,
               height: 7,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: i <= df ? c : C.line),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: i <= df ? c : C.line), // oval-ok: कठिनाई-बिंदु
             ),
           const SizedBox(width: 5),
           Text(s.t('df_$df'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c)),
@@ -831,7 +1097,7 @@ class _FactsListState extends State<FactsList> {
         Padding(
           padding: const EdgeInsets.only(bottom: 5),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(margin: const EdgeInsets.only(top: 8, right: 8), width: 6, height: 6, decoration: const BoxDecoration(color: C.ol, shape: BoxShape.circle)),
+            Container(margin: const EdgeInsets.only(top: 8, right: 8), width: 6, height: 6, decoration: const BoxDecoration(color: C.ol, shape: BoxShape.circle)), // oval-ok: सूचक-बिंदु
             Expanded(child: _factText(f)),
           ]),
         ),
@@ -945,7 +1211,7 @@ class _OptionRowState extends State<OptionRow> {
   Widget build(BuildContext context) {
     final w = widget;
     final (bg, border, fg, edge) = switch (w.state) {
-      OptState.idle => (const Color(0xE6151A23), C.line, C.text, const Color(0xFF0A0D13)),
+      OptState.idle => (const Duo(0xE6151A23, 0xE6FFFDF6), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFDF6)),
       OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, Color.lerp(C.mcq, Colors.black, .55)!),
       OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, Color.lerp(C.easy, Colors.black, .6)!),
       OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, Color.lerp(C.hard, Colors.black, .6)!),
@@ -954,16 +1220,16 @@ class _OptionRowState extends State<OptionRow> {
     final pressed = _down && w.onTap != null;
     final mark = switch (w.state) {
       OptState.correct => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.easy), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)),
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.easy), child: const Icon(Icons.check_rounded, size: 18, color: C.onAccent)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.wrong => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.hard), child: const Icon(Icons.close_rounded, size: 18, color: C.bg)),
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.hard), child: const Icon(Icons.close_rounded, size: 18, color: C.onAccent)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.selected => Container(
-          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.mcq), child: const Icon(Icons.check_rounded, size: 18, color: C.bg)),
+          width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.mcq), child: const Icon(Icons.check_rounded, size: 18, color: C.onAccent)), // oval-ok: सही/ग़लत चिह्न (radio जैसा)
       OptState.idle => Container(
           width: 26,
           height: 26,
           alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.faint, width: 1.6)),
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.faint, width: 1.6)), // oval-ok: radio-गोला
           // कूट-विकल्प में अक्षर नहीं (सूची-I के A–D से टकराव — REPORT E1)
           child: code == null ? Text(w.letter, style: numStyle(13, color: C.muted)) : null,
         ),
@@ -996,14 +1262,14 @@ class _OptionRowState extends State<OptionRow> {
           duration: const Duration(milliseconds: 100),
           margin: EdgeInsets.only(top: pressed ? 3 : 0),
           padding: EdgeInsets.only(bottom: pressed ? 1 : 4),
-          decoration: BoxDecoration(color: edge, borderRadius: BorderRadius.circular(14)),
+          // समीक्षा 12 🟠8: विकल्प-डिब्बे भी कटे-कोने वाले (गोल कोने नहीं), बाक़ी गेम-रूप जैसे
+          decoration: ShapeDecoration(color: edge, shape: const ChamferShape(cut: 10)),
           child: Container(
           constraints: const BoxConstraints(minHeight: 42),
           padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: Color.alphaBlend(bg, C.bg),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: border, width: w.state == OptState.idle ? 1 : 1.6),
+            shape: ChamferShape(cut: 10, side: BorderSide(color: border, width: w.state == OptState.idle ? 1 : 1.6)),
           ),
           child: Row(children: [
             mark,
@@ -1123,6 +1389,10 @@ class ResultScreen extends StatelessWidget {
         if (wrong.isNotEmpty && next != null)
           TonalBtn(s.f('rw_next_topic_n', {'t': next.name(st.lang)}), color: C.notes, icon: Icons.arrow_forward_rounded, onPressed: () => _nextTopic(context, next)),
         if (wrong.isNotEmpty || next != null) Center(child: LinkBtn(s.t('close'), color: C.muted, chevron: false, onPressed: () => Navigator.pop(context))),
+        // फ़ोन-जाँच 3, खंड B: हर प्रश्न का नतीजा — scroll होने वाला डिब्बा (प्रश्न, सही उत्तर, आपका उत्तर, सही/ग़लत, व्याख्या)।
+        // बटनों के बाद: 100 प्रश्नों वाला डिब्बा भी किसी बटन को अपने नीचे "फँसा" न सके
+        const SizedBox(height: 14),
+        McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam)),
       ]),
     );
   }
@@ -1180,8 +1450,8 @@ class ReviewScreen extends StatelessWidget {
         itemBuilder: (context, k) {
           final i = idx[k];
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.f('q_no', {'n': i + 1}), style: numStyle(13, color: C.muted)),
-            const SizedBox(height: 6),
+            QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15),
+            const SizedBox(height: 8),
             if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],
             QuestionView(q: spec.questions[i], lang: st.mcqLangFor(spec.exam), selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
           ]);
@@ -1214,48 +1484,200 @@ String sectionName(AppState st, String subject) {
   return subject;
 }
 
-/// खंड-टैब ("गणित 12/30") + "सभी प्रश्न" बटन
+/// खंड (विषय) का ड्रॉप-डाउन + "सभी प्रश्न" बटन। निदेशक (19 दिसं 2026): विषयों की स्लाइड-पट्टी की जगह ड्रॉप-डाउन —
+/// तिरछा बटन अभी वाला विषय और उसकी गिनती दिखाता है ("इतिहास 1/13 ▾"); छूने पर नीचे से विषय-सूची।
 class ExamSectionBar extends StatelessWidget {
   const ExamSectionBar({super.key, required this.state});
   final TestScreenState state;
+
+  void _pick(BuildContext context) {
+    final st = AppScope.read(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: G.s1,
+      builder: (c) {
+      final s = AppScope.of(c).s;
+        final secs = state.sections;
+        final cur = secs.indexWhere((x) => x.$2.contains(state.index));
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .75),
+            child: SingleChildScrollView(
+              key: const ValueKey('sec_sheet'),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                Text(s.t('aaj_pick_section'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1, height: 1.2)),
+                const SizedBox(height: 8),
+                for (var i = 0; i < secs.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: SectionRow(
+                      key: ValueKey('sec_$i'),
+                      name: sectionName(st, secs[i].$1),
+                      done: secs[i].$2.where(state.answers.containsKey).length,
+                      total: secs[i].$2.length,
+                      selected: i == cur,
+                      onTap: () {
+                        Navigator.pop(c);
+                        state.goSection(i);
+                      },
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
     final secs = state.sections;
-    final cur = secs.indexWhere((x) => x.$2.contains(state.index));
+    final cur = secs.indexWhere((x) => x.$2.contains(state.index)).clamp(0, secs.length - 1);
+    final sec = secs[cur];
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(10, 5, 6, 5),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
       child: Row(children: [
         Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(children: [
-              for (var i = 0; i < secs.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                ChipX(
-                  '${sectionName(st, secs[i].$1)} ${secs[i].$2.where(state.answers.containsKey).length}/${secs[i].$2.length}',
-                  key: ValueKey('sec_$i'),
-                  color: C.mock,
-                  selected: i == cur,
-                  onTap: () => state.goSection(i),
-                ),
-              ],
-            ]),
+          child: SectionDropBtn(
+            key: const ValueKey('sec_dd'),
+            name: sectionName(st, sec.$1),
+            count: '${sec.$2.where(state.answers.containsKey).length}/${sec.$2.length}',
+            onTap: () => _pick(context),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 4),
         // आवाज़ से मार्गदर्शन — घड़ी वाले परीक्षा-टेस्ट पर पहली बार एक बार; 🔊 फिर सुनें (app bar में घड़ी + "जमा करें" की जगह रहे)
-        if (state.spec.durationSec != null) const VoiceReplayButton('mock', intro: true, size: 32, minHeight: 40),
-        TextButton.icon(
-          key: const ValueKey('palette_btn'),
-          style: TextButton.styleFrom(foregroundColor: C.gold, minimumSize: const Size(48, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),
-          onPressed: state._palette,
-          icon: const Icon(Icons.assignment_rounded, size: 18),
-          label: Text(s.t('palette'), style: ts(13.5, w: FontWeight.w800, c: C.gold)),
+        if (state.spec.durationSec != null) const VoiceReplayButton('mock', intro: true, size: 30, minWidth: 40, minHeight: 40),
+        Semantics(
+          button: true,
+          label: s.t('palette'),
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const ValueKey('palette_btn'),
+            behavior: HitTestBehavior.opaque,
+            onTap: state._palette,
+            child: SizedBox(
+              height: 44,
+              child: Center(
+                child: Container(
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x227C5803)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.grid_view_rounded, size: 16, color: G.gold1),
+                    const SizedBox(width: 4),
+                    Text(s.t('palette'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1, height: 1.1)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
         ),
       ]),
+    );
+  }
+}
+
+/// तिरछा ड्रॉप-डाउन बटन: 📖 विषय-नाम · गिनती · ▾ — 40dp, छूने का क्षेत्र 44dp
+class SectionDropBtn extends StatelessWidget {
+  const SectionDropBtn({super.key, required this.name, required this.count, required this.onTap});
+  final String name, count;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '$name $count',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.fromLTRB(10, 0, 6, 0),
+              decoration: ShapeDecoration(
+                shape: const SlantBorder(slant: 8, side: BorderSide(color: G.gold2, width: 1.3)),
+                gradient: LinearGradient(colors: [G.deep(G.gold2, .32), G.s1]),
+              ),
+              child: Row(children: [
+                const Icon(Icons.menu_book_rounded, size: 17, color: G.gold1),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(name, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
+                      const SizedBox(width: 6),
+                      Text(count, maxLines: 1, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13.5, color: G.gold1, height: 1.1)),
+                    ]),
+                  ),
+                ),
+                DropArrow(icon: Icons.arrow_drop_down_rounded, size: 24, color: G.gold1),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// विषय-सूची की एक पंक्ति (44dp): नाम · "3/13" · पतली प्रगति-रेखा; अभी वाला = सुनहरी किनार + ✓
+class SectionRow extends StatelessWidget {
+  const SectionRow({super.key, required this.name, required this.done, required this.total, required this.selected, required this.onTap});
+  final String name;
+  final int done, total;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final v = total == 0 ? 0.0 : done / total;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$name $done/$total',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold2 : G.line, width: selected ? 1.6 : 1)),
+            gradient: LinearGradient(colors: [selected ? G.deep(G.gold2, .35) : G.s2, G.s1]),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Row(children: [
+              if (selected) ...[const Icon(Icons.check_rounded, size: 16, color: G.gold1), const SizedBox(width: 4)],
+              Expanded(
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
+              ),
+              Text('$done/$total', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: done == total && total > 0 ? G.green : G.gold1, height: 1.1)),
+            ]),
+            const SizedBox(height: 4),
+            ClipRect(
+              child: Container(
+                height: 3,
+                color: C.hi.withValues(alpha: .10),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: v.clamp(0.0, 1.0), child: const ColoredBox(color: G.gold2, child: SizedBox.expand())),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -1275,18 +1697,40 @@ class ExamQuestionTop extends StatelessWidget {
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
-            child: FilterChip(
-            key: const ValueKey('mark_review'),
-            selected: on,
-            showCheckmark: false,
-            avatar: Icon(on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, size: 18, color: on ? C.bg : C.mcq),
-            label: Text(s.t(on ? 'mark_review_on' : 'mark_review'), maxLines: 1, overflow: TextOverflow.ellipsis),
-            labelStyle: ts(13.5, w: FontWeight.w800, c: on ? C.bg : C.mcq),
-            selectedColor: C.mcq,
-            backgroundColor: C.tint(C.mcq, .12),
-            side: BorderSide(color: C.mcq.withValues(alpha: .7)),
-            onSelected: (_) => state.toggleReview(),
-          ),
+            // गेम-रूप: तिरछा chip (बैंगनी = "बाद में देखें" का अर्थ-रंग)
+            child: Semantics(
+              button: true,
+              selected: on,
+              label: s.t(on ? 'mark_review_on' : 'mark_review'),
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const ValueKey('mark_review'),
+                behavior: HitTestBehavior.opaque,
+                onTap: state.toggleReview,
+                child: SizedBox(
+                  height: 44,
+                  child: Center(
+                    widthFactor: 1,
+                    child: Container(
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: ShapeDecoration(
+                        shape: SlantBorder(slant: 7, side: BorderSide(color: C.mcq.withValues(alpha: .8), width: 1.2)),
+                        color: on ? C.mcq : C.tint(C.mcq, .12),
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, size: 17, color: on ? Colors.white : C.mcq),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(s.t(on ? 'mark_review_on' : 'mark_review'), maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: on ? Colors.white : C.mcq, height: 1.1)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -1348,13 +1792,13 @@ class _ExamBottomState extends State<ExamBottom> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
           child: Row(children: [
             Expanded(
               flex: 4,
               child: _ExamBtn(
                 key: const ValueKey('q_prev'),
-                label: s.t('prev_q'),
+                label: s.t('aaj_prev_q'),
                 icon: Icons.chevron_left_rounded,
                 filled: false,
                 onTap: i == 0 ? null : () => ts0.goTo(i - 1),
@@ -1366,8 +1810,9 @@ class _ExamBottomState extends State<ExamBottom> {
               child: _ExamBtn(
                 key: const ValueKey('q_next'),
                 label: last ? s.t('submit') : s.t(answered ? 'save_next' : 'next_unanswered'),
-                icon: last ? Icons.flag_rounded : Icons.arrow_forward_rounded,
+                icon: last ? Icons.flag_rounded : Icons.chevron_right_rounded,
                 filled: answered || last,
+                iconAfter: !last,
                 onTap: last ? ts0.confirmSubmit : () => ts0.goTo(i + 1),
               ),
             ),
@@ -1378,35 +1823,68 @@ class _ExamBottomState extends State<ExamBottom> {
   }
 }
 
-class _ExamBtn extends StatelessWidget {
-  const _ExamBtn({super.key, required this.label, required this.icon, required this.filled, this.onTap});
+/// नीचे के "पिछला / अगला प्रश्न" बटन (निदेशक 19 दिसं 2026: "अच्छी क्वालिटी के नहीं"): 44dp, तिरछे, नीचे 3D होंठ।
+/// [filled] = सुनहरा भराव (उत्तर देकर अगला / जमा); बाकी चालू = पक्का भरा नीला + सफ़ेद अक्षर; बंद = फीका।
+class _ExamBtn extends StatefulWidget {
+  const _ExamBtn({super.key, required this.label, required this.icon, required this.filled, this.onTap, this.iconAfter = false});
   final String label;
   final IconData icon;
-  final bool filled;
+  final bool filled, iconAfter;
   final VoidCallback? onTap;
   @override
+  State<_ExamBtn> createState() => _ExamBtnState();
+}
+
+class _ExamBtnState extends State<_ExamBtn> {
+  bool _down = false;
+  void _set(bool v) {
+    if (_down != v && mounted) setState(() => _down = v);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final on = onTap != null;
-    final fg = filled ? C.bg : (on ? C.text : C.faint);
+    final w = widget;
+    final on = w.onTap != null;
+    // समीक्षा 12 🟠10: चालू "पिछला प्रश्न" फीका गहरा-नीला नहीं — पक्का भरा नीला + सफ़ेद अक्षर (केवल पहले प्रश्न पर बंद/धुँधला)
+    final fg = w.filled ? G.onGold : (on ? Colors.white : G.faint);
+    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF4EBD3) : Colors.transparent);
+    final shape = SlantBorder(slant: 9, side: w.filled || on ? BorderSide.none : const BorderSide(color: G.line, width: 1.3));
+    final icon = Icon(w.icon, size: 19, color: fg);
     return Semantics(
       button: true,
       enabled: on,
-      label: label,
+      label: w.label,
       excludeSemantics: true,
-      child: Material(
-        color: filled ? C.lime : C.card2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: filled ? C.lime : C.line)),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: on ? (_) => _set(true) : null,
+        onTapUp: on ? (_) => _set(false) : null,
+        onTapCancel: () => _set(false),
+        onTap: w.onTap,
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 90),
+              height: 44,
+              transform: Matrix4.translationValues(0, _down ? 2 : 0, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: ShapeDecoration(
+                shape: shape,
+                gradient: w.filled
+                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Color(0xFF5B7CF0), Color(0xFF2F4BC4)] : const [G.s1, G.s1]),
+                shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
+              ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 20, color: fg),
-                const SizedBox(width: 4),
-                Flexible(child: Text(label, maxLines: 2, textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w800, c: fg, h: 1.2))),
+                if (!w.iconAfter) ...[icon, const SizedBox(width: 4)],
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(w.label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: fg, height: 1.1)),
+                  ),
+                ),
+                if (w.iconAfter) ...[const SizedBox(width: 4), icon],
               ]),
             ),
           ),
@@ -1423,7 +1901,7 @@ class PaletteDot extends StatelessWidget {
   final bool current;
   final double size;
   final VoidCallback? onTap;
-  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Color(0xFF3A4253) };
+  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFCDBF95) };
   @override
   Widget build(BuildContext context) {
     final c = colorOf(state);
@@ -1431,27 +1909,28 @@ class PaletteDot extends StatelessWidget {
       button: true,
       selected: current,
       label: '$n',
+      // गेम-रूप (19 दिसं 2026): गोले की जगह कटे-कोने वाला खाना; अभी वाला = सुनहरी मोटी किनार
       child: InkWell(
         key: ValueKey('pd_$n'),
-        customBorder: const CircleBorder(),
+        customBorder: ChamferShape(cut: size * .22),
         onTap: onTap,
         child: Stack(clipBehavior: Clip.none, children: [
           Container(
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: state == 0 ? C.card2 : C.tint(c, .85),
-              border: Border.all(color: current ? C.gold : c, width: current ? 2.6 : 1.4),
+            decoration: ShapeDecoration(
+              shape: ChamferShape(cut: size * .22, side: BorderSide(color: current ? G.gold2 : c, width: current ? 2.4 : 1.3)),
+              color: state == 0 ? G.s2 : C.tint(c, .85),
+              shadows: current ? [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
             ),
-            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : Colors.white)),
+            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : G.onFill(C.tint(c, .85), C.hi))),
           ),
           if (state == 3)
             Positioned(
               right: -1,
               bottom: -1,
-              child: Container(width: 11, height: 11, decoration: BoxDecoration(color: C.easy, shape: BoxShape.circle, border: Border.all(color: C.bg, width: 1.5))),
+              child: Container(width: 10, height: 10, decoration: ShapeDecoration(color: C.easy, shape: ChamferShape(cut: 3, side: const BorderSide(color: C.bg, width: 1.5)))),
             ),
         ]),
       ),
@@ -1475,5 +1954,59 @@ class PaletteLegend extends StatelessWidget {
       item(2, 'pl_review'),
       item(3, 'pl_answered_review'),
     ]);
+  }
+}
+
+/// v0.4 (निदेशक): "प्रश्न 2 / 12" — सुनहरी तिरछी पट्टी, गहरे अक्षर। [live] हो तो सिर्फ़ इसी पर लगातार चमक
+/// (GfxScope.still में बंद) और हर नए प्रश्न पर एक बार ~300 ms प्रवेश (slide + scale)।
+class QuestionBand extends StatelessWidget {
+  const QuestionBand(this.text, {super.key, this.live = true, this.size = 18});
+  final String text;
+  final bool live;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    const shape = SlantBorder(slant: 12, both: false);
+    Widget band = Container(
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: const EdgeInsets.fromLTRB(10, 4, 24, 4),
+      decoration: const ShapeDecoration(
+        shape: shape,
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
+        shadows: [BoxShadow(color: Color(0x55FFB300), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.help_center_rounded, size: size + 1, color: G.onGold),
+        const SizedBox(width: 6),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(text, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w900, fontSize: size, color: G.onGold, height: 1.15)),
+          ),
+        ),
+      ]),
+    );
+    final still = GfxScope.still(context);
+    if (!live || still) return Semantics(header: true, child: band);
+    band = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .55, shape: shape, child: band);
+    return Semantics(
+      header: true,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(text),
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutBack,
+        child: band,
+        builder: (_, t, child) => Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(-18 * (1 - t), 0),
+            child: Transform.scale(scale: .82 + .18 * t, alignment: Alignment.centerLeft, child: child),
+          ),
+        ),
+      ),
+    );
   }
 }

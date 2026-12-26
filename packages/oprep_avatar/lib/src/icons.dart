@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import 'catalog.dart';
 import 'colors.dart';
@@ -143,7 +144,7 @@ class LevelBadgePainter extends CustomPainter {
     if (i >= 5) {
       c.drawCircle(p(0.5, 0.5), w * 0.42,
           Paint()
-            ..color = info.color.withValues(alpha: 0.35)
+            ..color = info.bright.withValues(alpha: 0.35)
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.12));
     }
     // Wings (Master and above) — shield shrinks a little to make room.
@@ -161,7 +162,7 @@ class LevelBadgePainter extends CustomPainter {
             ..quadraticBezierTo(w * 0.14, h * (rootY - 0.12), tip.dx, tip.dy)
             ..quadraticBezierTo(w * 0.12, h * (rootY + 0.06), w * 0.3, h * (rootY + 0.05))
             ..close();
-          c.drawPath(wing, Paint()..color = Color.lerp(info.color, Colors.white, 0.35 - k * 0.12)!);
+          c.drawPath(wing, Paint()..color = Color.lerp(info.bright, Colors.white, 0.35 - k * 0.12)!);
           c.drawPath(wing, Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = math.max(0.8, w * 0.022)
@@ -188,8 +189,8 @@ class LevelBadgePainter extends CustomPainter {
       shield,
       Paint()
         ..shader = ui.Gradient.linear(p(0.3, 0.05), p(0.7, 0.96), [
-          Color.lerp(info.color, Colors.white, 0.45)!,
-          info.color,
+          G.lift(info.bright, 0.45),
+          info.bright,
           info.colorDark,
         ], const [
           0,
@@ -207,14 +208,14 @@ class LevelBadgePainter extends CustomPainter {
     c.drawPath(inner, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.03
-      ..color = Colors.white.withValues(alpha: 0.45));
+      ..color = G.hi.withValues(alpha: 0.45));
     c.drawPath(shield, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.0, w * 0.045)
       ..strokeJoin = StrokeJoin.round
       ..color = _ink);
     // Emblem.
-    final emblem = Colors.white;
+    final emblem = G.hi;
     final ew = math.max(1.2, w * 0.075);
     void chevron(double y, double half) {
       final path = Path()
@@ -338,7 +339,7 @@ class PowerUpIconPainter extends CustomPainter {
     c.drawRRect(tile.deflate(w * 0.015), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.03
-      ..color = Colors.white.withValues(alpha: 0.1));
+      ..color = G.hi.withValues(alpha: 0.1));
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.045
@@ -424,7 +425,7 @@ class PowerUpIconPainter extends CustomPainter {
         final ice = Paint()
           ..strokeWidth = w * 0.025
           ..strokeCap = StrokeCap.round
-          ..color = Colors.white;
+          ..color = G.hi;
         for (var k = 0; k < 3; k++) {
           final a = k * math.pi / 3;
           c.drawLine(Offset(w * 0.78 + math.cos(a) * w * 0.07, h * 0.28 + math.sin(a) * w * 0.07), Offset(w * 0.78 - math.cos(a) * w * 0.07, h * 0.28 - math.sin(a) * w * 0.07), ice);

@@ -214,11 +214,11 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         else
           PetScoreCard(score: lastScore, s: s, header: s.f('last_test', {'d': fmtDate(s, last!.date)})),
         const SizedBox(height: 10),
-        PButton(
-          label: widget.petTestOpen ? s.t('log_test') : s.t('test_closed'),
-          icon: Icons.edit_note,
-          onPressed: widget.petTestOpen ? _openEntry : null,
-        ),
+        // टेस्ट-दिवस नहीं: बड़ा धुँधला "बंद" बटन नहीं, बस एक छोटी ताले वाली पंक्ति
+        if (widget.petTestOpen)
+          PButton(label: s.t('log_test'), icon: Icons.edit_note, onPressed: _openEntry)
+        else
+          PNote(s.t('test_closed'), icon: Icons.lock_clock_outlined),
         const SizedBox(height: 14),
         if (mine.isNotEmpty) ...[_trendCard(mine), const SizedBox(height: 12)],
         if (r.run != null) ...[_runCard(r.run!), const SizedBox(height: 12)],

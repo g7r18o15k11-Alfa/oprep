@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../strings.dart';
 import '../ui/common.dart';
@@ -58,7 +59,7 @@ class RoleLegend extends StatelessWidget {
         Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(color: roleColor(role), shape: BoxShape.circle),
+          decoration: BoxDecoration(color: roleColor(role), shape: BoxShape.circle), // oval-ok: सूचक-बिंदु
         ),
         const SizedBox(width: 4),
         Text(
@@ -93,7 +94,7 @@ class LessonCard extends StatelessWidget {
                   width: 30,
                   height: 30,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.2), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.2), shape: BoxShape.circle), // oval-ok: क्रमांक-गोला
                   child: Text('${index! + 1}', style: numStyle(15, color: color)),
                 ),
                 const SizedBox(width: 8),
@@ -143,7 +144,7 @@ class LessonCard extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: AC.card2, borderRadius: BorderRadius.circular(10)),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: AC.card2),
                 child: LessonExample(e),
               ),
             ),

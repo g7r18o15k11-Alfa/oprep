@@ -190,7 +190,7 @@ After independence, several movements took place over questions of land, forest,
 > **💡 Trick: Movement-Name Pair**
 > - **Vi**noba → **Bhoo**dan; **JP** → **Sampoorna Kranti**; **Bahu**guna → **Chipko**; **Patkar** → **Narmada**; **Charu Majumdar** → **Naxalbari** (1967).
 
-## 7. Emergency and After
+## 7. From the Emergency to the 1990s
 
 The inflation, strikes, and conflict with the judiciary in the 1970s led to the Emergency; the politics that followed saw many new turns.
 
@@ -328,7 +328,7 @@ Nehru dreamt of a major role in Asian affairs, considering India's size and posi
 - India strongly opposed South Africa's **Apartheid-policy**; **anti-racism** is still a principle of foreign policy.
 - The **Bandung Conference** (1955) was the peak of India's Asian-African contacts; the foundation of the Non-Aligned Movement was laid there and the first summit was held in **1961 (Belgrade)**.
 
-## 13. Panchsheel
+## 13. Panchsheel (1954)
 
 Panchsheel is the most famous sign of Indo-China friendship, but options opposite to its principles often appear in exams.
 

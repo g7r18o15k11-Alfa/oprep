@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'core/pay_watch.dart';
+import 'core/theme_mode.dart';
+import 'core/payment.dart' show proExpText;
 import 'core/premium.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,23 +16,30 @@ import 'cloud/firebase_store.dart';
 import 'core/app_state.dart';
 import 'core/flavor.dart';
 import 'screens/coins_hub.dart';
+import 'screens/login_gate.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
+import 'widgets/no_copy.dart';
 import 'widgets/common.dart';
 import 'widgets/coach_marks.dart';
+import 'widgets/premium_gate.dart' show proPageGuard;
 import 'widgets/record_layer.dart';
 import 'widgets/study_zone.dart';
 import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
+import 'core/listen_bridge.dart';
 import 'core/voice_guide.dart';
 import 'core/feedback.dart' show PhoneSound;
-import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeGameMusic;
+import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
 import 'screens/record_flow.dart' show RecordSession;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
 import 'screens/invite_popups.dart' show FriendInviteBridge;
+import 'core/study_nudge.dart';
+import 'core/trial.dart';
 import 'widgets/attention_popup.dart' show AttentionHost;
+import 'widgets/study_nudge_popup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,9 +67,11 @@ Future<CloudService> startCloud() async {
     return CloudService(
       store: FirebaseDocStore(),
       auth: FirebaseAuthPort(serverClientId: webClientId),
+      requireLogin: true,
     );
   } catch (_) {
-    return CloudService();
+    // Firebase शुरू ही न हो सका: login अनिवार्य है इसलिए ऐप खुलेगा नहीं, गेट संदेश दिखाएगा (lg_unavailable)
+    return CloudService(requireLogin: true);
   }
 }
 
@@ -89,6 +101,20 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     try {
       await Premium.instance.init(st.store.prefs);
     } catch (_) {}
+    // पहला महीना सब फ़्री (trial.dart; स्विच बंद = बेअसर)
+    Trial.instance.init(st.store.prefs);
+    void syncTrial() => unawaited(Trial.instance.sync(cloud.auth));
+    cloud.addListener(syncTrial);
+    syncTrial();
+    // कटा हुआ पैसा कभी न अटके: खुलते ही और हर बार लौटने पर ख़ुद जाँच (Play में बेअसर)
+    _payWatch = PayWatch(st.store.prefs, onPaid: (r) {
+      st.payChanged();
+      final d = proExpText(Premium.instance.exp, st.lang);
+      _tell(r.added > 0 ? st.s.f('rzp_back_ai', {'n': r.added}) : st.s.f('rzp_back_ok', {'d': d}));
+    });
+    unawaited(_payWatch!.check());
+    // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
+    pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
     try {
       st.autoLite = await const MethodChannel('oprep/device').invokeMethod<bool>('lowRam') ?? false;
@@ -127,8 +153,31 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       final l = await device.invokeMethod<Map<Object?, Object?>>('takeLaunch');
       if (l != null) _launch(l.cast<String, Object?>());
     } catch (_) {/* पुराना Android / टेस्ट */}
+    unawaited(StudyNudge(st).sync());
+    _nudgeTimer = Timer.periodic(const Duration(seconds: 15), (_) => _nudge(st));
     // alfaacademy.in feeds — पीछे से, 6 घंटे में एक बार; असफल हो तो कुछ नहीं बदलता
     unawaited(st.feeds.refresh());
+  }
+
+  Timer? _nudgeTimer;
+  PayWatch? _payWatch;
+
+  /// ऊपर कोई पन्ना न खुला हो (ऐप अभी खुल रहा है) तो थोड़ा रुककर
+  Future<void> _tell(String msg) async {
+    for (var i = 0; i < 20; i++) {
+      final c = navigatorKey.currentContext;
+      if (c != null && c.mounted) return toast(c, msg);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
+  /// "सूचनाएँ चालू करें" / "ऐप बंद न हो" की याद: मुख्य पन्ने पर हों, कोई मार्गदर्शन/दूसरी स्क्रीन/रिकॉर्डिंग न हो; एक बार खुलने में एक ही
+  Future<void> _nudge(AppState st) async {
+    final shell = HomeShellState.current;
+    if (!mounted || shell == null || !shell.mounted || shell.menuOpen || tourShowing || RecordingController.instance.busy) return;
+    if (!(ModalRoute.of(shell.context)?.isCurrent ?? false)) return;
+    _nudgeTimer?.cancel();
+    await showStudyNudge(StudyNudge(st));
   }
 
   /// सूचना का इशारा: {live: matchId, accept: bool} या {open: 'loot'}
@@ -151,24 +200,30 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) _st?.store.flush();
+    if (state == AppLifecycleState.paused) Trial.instance.touch();
+    if (state == AppLifecycleState.resumed) unawaited(Trial.instance.sync(_st?.cloud.auth));
     if (state == AppLifecycleState.paused) {
       unawaited(_st?.cloud.onPause());
+      if (_st case final st?) unawaited(StudyNudge(st).sync());
       // v0.3.3: ऐप पीछे गया → रिकॉर्डिंग रुके (दूसरे ऐप/सूचनाएँ वीडियो में न आएँ)
       RecordingController.instance.onAppPaused();
       // v0.3.4: खेल-संगीत भी रुके
       pauseGameMusic();
-      // बोलती आवाज़ (वन-लाइनर / प्रश्न सुनें) भी रुके
-      unawaited(Speaker.instance.stop());
+      // बोलती आवाज़ (प्रश्न सुनें आदि) भी रुके; वन-लाइनर का "ऑडियो सुनिए" स्क्रीन बंद होने पर भी चलता है (ListenBridge)
+      if (!ListenBridge.active) unawaited(Speaker.instance.stop());
     }
     if (state == AppLifecycleState.resumed) {
       unawaited(PhoneSound.refresh());
-      resumeGameMusic();
+      unawaited(_payWatch?.check());
+      resumeAppMusic();
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _nudgeTimer?.cancel();
+    _payWatch?.dispose();
     super.dispose();
   }
 
@@ -176,7 +231,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final st = _st;
     if (st == null) return const Directionality(textDirection: TextDirection.ltr, child: SplashView());
-    return AppScope(notifier: st, child: const OPrepApp());
+    return AppScope(notifier: st, child: LookScope(st: st, child: const OPrepApp()));
   }
 }
 
@@ -198,17 +253,23 @@ class OPrepApp extends StatelessWidget {
       navigatorObservers: [speechStopObserver, voiceStopObserver],
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      themeAnimationDuration: Duration.zero, // थीम (डार्क/लाइट) तुरंत बदले
       // GfxScope: "हल्के इफ़ेक्ट" (सेटिंग/low-RAM) — blur, glow, चलती रोशनी बंद; "कम एनिमेशन" भी माना जाता है
       // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
-      builder: (context, child) => GfxScope(
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: lookOverlay(),
+        child: !st.cloud.gateOpen
+          // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट (अपनी Overlay में, ताकि TextField चले)
+          ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
+          : GfxScope(
         liteMode: st.liteEffects,
         // v0.3.6 ध्यान-popup (दोस्तों के न्योते आदि) — onboarding पूरा होने के बाद, हर पन्ने के ऊपर, एक समय पर एक
         child: AttentionHost(
           navigatorKey: navigatorKey,
           gate: () => st.onboarded,
-          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: child ?? const SizedBox()))),
+          child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: NoCopyHint(child: ScrollQuiet.listen(child ?? const SizedBox()))))),
         ),
-      ),
+      )),
       home: st.onboarded ? const HomeShell() : const OnboardingFlow(),
     );
   }

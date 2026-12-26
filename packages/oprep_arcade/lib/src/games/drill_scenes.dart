@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import '../ui/theme.dart';
 
@@ -21,11 +22,11 @@ class RainSkyPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF16223F), Color(0xFF101828), Color(0xFF0B0E14)],
+          colors: [Duo(0xFF16223F, 0xFFF4EBD3), Duo(0xFF101828, 0xFFFFFDF6), Duo(0xFF0B0E14, 0xFFFFFDF6)],
         ).createShader(r),
     );
     // soft clouds
-    final cloud = Paint()..color = const Color(0x1FB8C7FF);
+    final cloud = Paint()..color = const Duo(0x1FB8C7FF, 0x1F3A425E);
     for (final (x, y, w) in const [(0.12, 0.05, 120.0), (0.55, 0.02, 150.0), (0.9, 0.08, 110.0)]) {
       final c = Offset(size.width * x, size.height * y);
       canvas.drawOval(Rect.fromCenter(center: c, width: w, height: w * 0.34), cloud);
@@ -34,7 +35,7 @@ class RainSkyPainter extends CustomPainter {
     if (!lite) {
       final rnd = math.Random(5);
       final p = Paint()
-        ..color = const Color(0x22B8D4FF)
+        ..color = const Duo(0x22B8D4FF, 0x223A425E)
         ..strokeWidth = 1.4
         ..strokeCap = StrokeCap.round;
       for (var i = 0; i < 26; i++) {
@@ -45,8 +46,8 @@ class RainSkyPainter extends CustomPainter {
       }
     }
     // moon
-    canvas.drawCircle(Offset(size.width * 0.84, size.height * 0.16), 16, Paint()..color = const Color(0x33FFF1B8));
-    canvas.drawCircle(Offset(size.width * 0.84, size.height * 0.16), 11, Paint()..color = const Color(0x88FFF1B8));
+    canvas.drawCircle(Offset(size.width * 0.84, size.height * 0.16), 16, Paint()..color = const Duo(0x33FFF1B8, 0x33725C03));
+    canvas.drawCircle(Offset(size.width * 0.84, size.height * 0.16), 11, Paint()..color = const Duo(0x88FFF1B8, 0x88725C03));
     // town skyline the words fall onto
     final sky = Path()..moveTo(0, size.height);
     final rnd2 = math.Random(17);
@@ -62,8 +63,8 @@ class RainSkyPainter extends CustomPainter {
     sky
       ..lineTo(size.width, size.height)
       ..close();
-    canvas.drawPath(sky, Paint()..color = const Color(0xFF141C2E));
-    final win = Paint()..color = const Color(0x55F5C451);
+    canvas.drawPath(sky, Paint()..color = const Duo(0xFF141C2E, 0xFFFFFDF6));
+    final win = Paint()..color = const Duo(0x55F5C451, 0x55795707);
     final rnd3 = math.Random(4);
     for (var i = 0; i < 14; i++) {
       canvas.drawRect(Rect.fromLTWH(rnd3.nextDouble() * size.width, size.height - 6 - rnd3.nextDouble() * 22, 3, 4), win);
@@ -91,10 +92,10 @@ class WaveGroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
-    final top = Color.lerp(const Color(0xFF1B2440), const Color(0xFF3A1E2E), danger * 0.7)!;
+    final top = Color.lerp(const Duo(0xFF1B2440, 0xFFF4EBD3), const Duo(0xFF3A1E2E, 0xFFF3E7EE), danger * 0.7)!;
     canvas.drawRect(
       r,
-      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, const Color(0xFF0F1420)]).createShader(r),
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, const Duo(0xFF0F1420, 0xFFFFFDF6)]).createShader(r),
     );
     // distant hills
     final hills = Path()..moveTo(0, size.height * 0.62);
@@ -105,15 +106,15 @@ class WaveGroundPainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(hills, Paint()..color = const Color(0xFF17203A));
+    canvas.drawPath(hills, Paint()..color = const Duo(0xFF17203A, 0xFFF4EBD3));
     // ground + path
     final g = Rect.fromLTWH(0, size.height * 0.78, size.width, size.height * 0.22);
-    canvas.drawRect(g, Paint()..color = const Color(0xFF141C2B));
+    canvas.drawRect(g, Paint()..color = const Duo(0xFF141C2B, 0xFFFFFDF6));
     canvas.drawLine(
       Offset(size.width * 0.22, size.height * 0.84),
       Offset(size.width, size.height * 0.84),
       Paint()
-        ..color = const Color(0x33C9F24D)
+        ..color = const Duo(0x33C9F24D, 0x334D6407)
         ..strokeWidth = 3,
     );
     // a few stars
@@ -122,7 +123,7 @@ class WaveGroundPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(rnd.nextDouble() * size.width, rnd.nextDouble() * size.height * 0.45),
         rnd.nextDouble() * 1.2 + 0.4,
-        Paint()..color = const Color(0x66FFFFFF),
+        Paint()..color = const Duo(0x66FFFFFF, 0x6614192E),
       );
     }
   }
@@ -148,7 +149,7 @@ class OrbPainter extends CustomPainter {
     }
     canvas.drawCircle(p, 16, Paint()..color = AC.lime.withValues(alpha: 0.25));
     canvas.drawCircle(p, 10, Paint()..color = AC.lime);
-    canvas.drawCircle(p + const Offset(-3, -3), 3.5, Paint()..color = Colors.white);
+    canvas.drawCircle(p + const Offset(-3, -3), 3.5, Paint()..color = G.hi);
   }
 
   @override
@@ -174,8 +175,8 @@ class RocketScenePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
     final k = (km / _spaceKm).clamp(0.0, 1.0);
-    final top = Color.lerp(const Color(0xFF2B6CB0), const Color(0xFF05060F), k)!;
-    final bottom = Color.lerp(const Color(0xFF7FB6E8), const Color(0xFF1B1440), k)!;
+    final top = Color.lerp(const Color(0xFF2B6CB0), const Duo(0xFF05060F, 0xFFF3ECDA), k)!;
+    final bottom = Color.lerp(const Duo(0xFF7FB6E8, 0xFF1D61A0), const Duo(0xFF1B1440, 0xFFF4EBD3), k)!;
     canvas.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]).createShader(r));
     // stars fade in with altitude
     if (k > 0.3) {
@@ -185,13 +186,13 @@ class RocketScenePainter extends CustomPainter {
         canvas.drawCircle(
           Offset(rnd.nextDouble() * size.width, y),
           rnd.nextDouble() * 1.4 + 0.3,
-          Paint()..color = Colors.white.withValues(alpha: (k - 0.3) * 1.2 * rnd.nextDouble()),
+          Paint()..color = G.hi.withValues(alpha: (k - 0.3) * 1.2 * rnd.nextDouble()),
         );
       }
     }
     // clouds below 60 km, scrolling down as we climb
     if (k < 0.7) {
-      final cp = Paint()..color = Colors.white.withValues(alpha: 0.55 * (1 - k / 0.7));
+      final cp = Paint()..color = G.hi.withValues(alpha: 0.55 * (1 - k / 0.7));
       for (var i = 0; i < (lite ? 3 : 5); i++) {
         final y = ((i * 0.27 + km * 0.045) % 1.2 - 0.1) * size.height;
         final x = size.width * ((i * 0.37) % 1.0);
@@ -201,7 +202,7 @@ class RocketScenePainter extends CustomPainter {
     }
     // planet glow near space
     if (k > 0.6) {
-      canvas.drawCircle(Offset(size.width * 0.82, size.height * 0.18), 26, Paint()..color = const Color(0xFFF5C451).withValues(alpha: (k - 0.6) * 2));
+      canvas.drawCircle(Offset(size.width * 0.82, size.height * 0.18), 26, Paint()..color = const Duo(0xFFF5C451, 0xFF795707).withValues(alpha: (k - 0.6) * 2));
     }
     _rocket(canvas, Offset(size.width / 2 + wobble * 14, size.height * 0.56), math.min(size.width, size.height) / 260);
   }
@@ -227,7 +228,7 @@ class RocketScenePainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
-      ..color = const Color(0xFF141821);
+      ..color = const Duo(0xFF141821, 0xFFFFFDF6);
     // fins
     final fin = Path()
       ..moveTo(-20, 18)
@@ -250,7 +251,7 @@ class RocketScenePainter extends CustomPainter {
       ..lineTo(-18, 48)
       ..cubicTo(-24, 20, -26, -40, 0, -62)
       ..close();
-    c.drawPath(body, Paint()..color = const Color(0xFFF2F4F7));
+    c.drawPath(body, Paint()..color = const Duo(0xFFF2F4F7, 0xFF3A425E));
     c.drawPath(body, ink);
     // nose band
     final nose = Path()
@@ -262,9 +263,9 @@ class RocketScenePainter extends CustomPainter {
     c.drawPath(nose, Paint()..color = AC.lime);
     c.drawPath(nose, ink);
     // window
-    c.drawCircle(const Offset(0, -6), 11, Paint()..color = const Color(0xFF5EEAD4));
+    c.drawCircle(const Offset(0, -6), 11, Paint()..color = const Duo(0xFF5EEAD4, 0xFF0E685A));
     c.drawCircle(const Offset(0, -6), 11, ink);
-    c.drawCircle(const Offset(-3, -9), 3.5, Paint()..color = Colors.white.withValues(alpha: 0.8));
+    c.drawCircle(const Offset(-3, -9), 3.5, Paint()..color = G.hi.withValues(alpha: 0.8));
     c.restore();
   }
 
@@ -285,7 +286,7 @@ class LiveBackdropPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const RadialGradient(center: Alignment(0, -0.6), radius: 1.2, colors: [Color(0xFF1A2442), AC.bg]).createShader(rect),
+        ..shader = const RadialGradient(center: Alignment(0, -0.6), radius: 1.2, colors: [Duo(0xFF1A2442, 0xFFF4EBD3), AC.bg]).createShader(rect),
     );
     final a = t * 2 * math.pi;
     final orbs = [
@@ -294,7 +295,30 @@ class LiveBackdropPainter extends CustomPainter {
       (Offset(size.width * (0.45 + 0.12 * math.sin(a + 2)), size.height * (0.88 + 0.05 * math.cos(a))), size.shortestSide * 0.45, AC.gold),
     ];
     for (final (c, r, col) in orbs) {
-      canvas.drawCircle(c, r, Paint()..shader = RadialGradient(colors: [col.withValues(alpha: 0.13), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)));
+      canvas.drawCircle(c, r, Paint()..shader = RadialGradient(colors: [col.withValues(alpha: 0.22), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)));
+    }
+    // v0.3.9 (निदेशक: "पृष्ठभूमि चलती दिखे"): तिरछी रफ़्तार-रेखाएँ ऊपर-दाएँ से नीचे-बाएँ बहती हैं + ऊपर उठते छोटे कण।
+    // t = 0 पर (स्थिर/हल्का मोड) भी एक जमा हुआ फ्रेम दिखता है — हलचल सिर्फ़ चलते controller से।
+    final line = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6;
+    for (var k = 0; k < 9; k++) {
+      final speed = 1 + (k % 3);
+      final p = (t * speed + k * 0.137) % 1.0;
+      final x = size.width * (1.15 - 1.3 * p) + (k * 47 % 90) - 45;
+      final y = size.height * ((k * 0.113 + 0.05) % 1.0) + size.height * 0.35 * p;
+      final len = 26.0 + 14 * (k % 4);
+      final col = k.isEven ? accent : AC.gold;
+      line.color = col.withValues(alpha: 0.16 + 0.06 * (k % 3));
+      canvas.drawLine(Offset(x, y), Offset(x + len * 0.94, y - len * 0.34), line);
+    }
+    final dot = Paint();
+    for (var k = 0; k < 14; k++) {
+      final p = (t * (1.5 + (k % 4) * 0.5) + k * 0.071) % 1.0;
+      final x = size.width * ((k * 0.173 + 0.04) % 1.0) + 10 * math.sin(a * 2 + k);
+      final y = size.height * (1.02 - 1.05 * p);
+      dot.color = (k % 3 == 0 ? AC.gold : accent).withValues(alpha: 0.28 * math.sin(math.pi * p));
+      canvas.drawCircle(Offset(x, y), 1.4 + (k % 3) * 0.7, dot);
     }
   }
 

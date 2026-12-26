@@ -5,6 +5,7 @@
 // • अधिकतम: खेल 3 मिनट (2:45 पर चेतावनी), ऐप-वीडियो 10 मिनट (9:30 पर)। रुका समय नहीं गिनता।
 // • ऐप पीछे जाए → रिकॉर्डिंग रुककर सहेजी जाती है (दूसरे ऐप/सूचनाएँ कभी रिकॉर्ड न हों)।
 // • वीडियो सिर्फ़ फ़ोन की गैलरी (Movies/OPrep) में; ऐप कभी upload नहीं करता।
+import 'safe_notifier.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -203,7 +204,7 @@ enum RecState { idle, starting, recording, saving, saved, failed }
 enum RecPhase { none, intro, live, outro }
 
 /// पूरे ऐप का एक (RecordLayer, Sensitive और खेल इसे सुनते हैं)
-class RecordingController extends ChangeNotifier {
+class RecordingController extends ChangeNotifier with SafeNotifier {
   RecordingController({RecorderPort? port, DateTime Function()? now}) : _now = now ?? DateTime.now {
     this.port = port ?? ChannelRecorderPort();
   }

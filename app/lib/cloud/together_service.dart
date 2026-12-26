@@ -8,6 +8,7 @@
 //   मित्र को न्योता togetherInv/{uid}/list/{gid} (Coin Loot के lootInv जैसा; सिर्फ़ आपसी मित्र भेज सकें)।
 //   दोनों Study Room में एक-दूसरे का टाइमर देखते हैं (मित्र के friendStatus से; बीच का समय अनुमान से बढ़ता),
 //   चैट = ग्रुप की मौजूदा चैट (2 मिनट में 1 संदेश)।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -105,7 +106,7 @@ class TogetherSummary {
 
 final _inst = Expando<TogetherService>();
 
-class TogetherService extends ChangeNotifier {
+class TogetherService extends ChangeNotifier with SafeNotifier {
   TogetherService._(this.cloud);
   static TogetherService of(CloudService c) => _inst[c] ??= TogetherService._(c);
   final CloudService cloud;
@@ -276,6 +277,7 @@ class TogetherService extends ChangeNotifier {
 
   /// null = न्योता भेजा, सत्र शुरू; वरना l10n key
   Future<String?> start(FriendRow f, {required String topic, required String topicId, required String exam}) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'cl_not_signed';
     if (f.status != 'ok') return 'tg_need_friend';
     final (gid, e) = await _groupWith(f);
@@ -394,6 +396,7 @@ class TogetherService extends ChangeNotifier {
 
   /// न्योता स्वीकार: सत्र चालू, उसी टॉपिक पर
   Future<String?> accept(TogetherInvite i) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'cl_not_signed';
     try {
       await db.commit([

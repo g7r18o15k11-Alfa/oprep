@@ -67,7 +67,7 @@ void main() {
     await openPractice(t, PracticeRequest(id: 'x', titleHi: 'अभ्यास', questions: [for (var i = 1; i <= 25; i++) q(i)]));
     expect(find.byKey(const ValueKey('count_stepper')), findsOneWidget);
     expect(find.text('कितने प्रश्न करने हैं?'), findsOneWidget);
-    expect(find.text('उपलब्ध: 25'), findsOneWidget);
+    expect(find.text('25 उपलब्ध'), findsOneWidget); // दौर 2: हेडिंग की पंक्ति में
     expect(fieldValue(t), 10);
     await t.tap(find.byKey(const ValueKey('count_plus')));
     await t.pump();
@@ -89,8 +89,14 @@ void main() {
     await t.enterText(find.byKey(const ValueKey('count_field')), '3');
     await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pump();
-    expect(find.text('3 प्रश्नों का खेल शुरू करें'), findsOneWidget);
+    // दौर 2: बटन पर गिनती नहीं — केवल "स्टार्ट MCQ"
+    expect(find.text('स्टार्ट MCQ'), findsOneWidget);
+    expect(fieldValue(t), 3);
     await t.tap(find.byKey(const ValueKey('pr_start')));
+    await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     // "प्रश्न 1 / 3" सुनहरी पट्टी · आड़ी समय-पट्टी (गोल घड़ी नहीं)
@@ -131,6 +137,10 @@ void main() {
     await openPractice(t, PracticeRequest(id: 'x', titleHi: 'अभ्यास', questions: [for (var i = 1; i <= 3; i++) q(i)]));
     await t.tap(find.byKey(const ValueKey('pr_start')));
     await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('प्रश्न संख्या 1'), findsOneWidget);
     expect(find.byKey(const ValueKey('dq_lang')), findsOneWidget);
@@ -158,6 +168,10 @@ void main() {
       },
     );
     await t.tap(find.byKey(const ValueKey('pr_start')));
+    await t.pump();
+    await t.pump();
+    await t.pump(McqCountdown.total); // दौर 2: पूरी स्क्रीन 3-2-1
+    await t.pump(const Duration(milliseconds: 100));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(seen?.maxCount, 25);

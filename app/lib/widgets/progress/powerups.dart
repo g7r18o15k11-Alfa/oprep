@@ -37,7 +37,7 @@ class PowerUpPanel extends StatelessWidget {
       if (active || n2x > 0) ...[
         const SizedBox(height: 12),
         active
-            ? Tag(s.f('pu_2x_active', {'m': left}), color: C.gold, bg: const Color(0xFF2A2210), icon: Icons.bolt_rounded)
+            ? Tag(s.f('pu_2x_active', {'m': left}), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF5F0E5), icon: Icons.bolt_rounded)
             : PrimaryButton(compact: true, outline: true, icon: Icons.bolt_rounded, label: s.t('pu_2x_activate'), onPressed: () => c.usePowerUp('pu_coins_2x_30m')),
       ],
     ]);

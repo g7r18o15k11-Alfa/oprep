@@ -138,7 +138,7 @@ class ActionBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = onPressed != null;
-    final fg = filled ? (on ? C.bg : C.muted) : (on ? color : C.muted);
+    final fg = filled ? (on ? C.onAccent : C.muted) : (on ? color : C.muted);
     return Semantics(
       button: true,
       enabled: on,
@@ -207,11 +207,11 @@ class GameModeCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
                     gradient: RadialGradient(colors: [color, Color.lerp(color, C.bg, .45)!]),
                     border: Border.all(color: C.goldLight.withValues(alpha: selected ? .9 : .3), width: 2),
                   ),
-                  child: Icon(icon, color: C.bg, size: 28),
+                  child: Icon(icon, color: C.onAccent, size: 28),
                 ),
                 if (selected) const Positioned(right: -8, top: -6, child: Icon(Icons.check_circle_rounded, color: C.gold, size: 22)),
               ]),

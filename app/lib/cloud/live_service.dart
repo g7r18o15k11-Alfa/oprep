@@ -7,6 +7,7 @@
 // शुरुआत का समय (startAt) Cloud Function `duelWritten` लिखता है (सर्वर-समय + 4 s); Function न हो/देर करे तो फ़ोन ख़ुद
 // लिखता है और नियम जाँचते हैं कि वह सर्वर-समय के +2…8 s के बीच हो।
 // निजता: सिर्फ़ आपसी मित्र; सिर्फ़ खेल के अंक (इसी फ़ोन में), मॉक/टेस्ट के अंक कभी नहीं। कोई सिक्का दाँव पर नहीं।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -72,7 +73,7 @@ class LiveChoice {
       : const LiveChoice();
 }
 
-class LiveService extends ChangeNotifier {
+class LiveService extends ChangeNotifier with SafeNotifier {
   LiveService._(this.cloud);
   static LiveService of(CloudService c) => _inst[c] ??= LiveService._(c);
   final CloudService cloud;
@@ -436,6 +437,7 @@ class LiveService extends ChangeNotifier {
   // ------------------------------------------------------------ भेजना (a)
   /// null = भेजा (cur = यह मैच, "मैं हूँ" चालू); वरना l10n key
   Future<String?> send({required FriendRow f, required LiveMatch draft}) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'lv_need_login';
     if (f.uid == me) return 'fr_self';
     if (f.status != 'ok') return 'lv_friends_only';
@@ -508,6 +510,7 @@ class LiveService extends ChangeNotifier {
 
   // ------------------------------------------------------------ पाने वाला (b): एक छुअन
   Future<String?> accept(LiveMatch m) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'lv_need_login';
     lastErrorDetail = null;
     await clock.ensure(samples: 3);
@@ -534,6 +537,7 @@ class LiveService extends ChangeNotifier {
 
   /// id से (सूचना के "स्वीकार करें" से — ऐप अभी खुला)
   Future<String?> acceptById(String id) async {
+    if (cloud.isMinor) return 'cl_minor';
     if (!cloud.signedIn || me == null) return 'lv_need_login';
     lastErrorDetail = null;
     try {

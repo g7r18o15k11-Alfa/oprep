@@ -142,7 +142,7 @@ Articles of institutions are asked most frequently. They are grouped below so yo
 > - Chief Justice **124**, High Court Judge **217**, Chairman of State Public Service Commission **316**, Chief Election Commissioner **324**.
 > - Formation of new states **Art. 3**; Administrative Tribunals **323A**; Citizenship **Part 2**; Fundamental Rights **Part 3**.
 
-## 6. Services and special classes
+## 6. Services and special classes: Articles 308–342A
 
 | Article | Subject |
 |---|---|
@@ -157,7 +157,7 @@ Articles of institutions are asked most frequently. They are grouped below so yo
 
 - Scope of Part 16 (Art. 330–342): Scheduled Castes, Tribes, Anglo-Indian community and backward classes. (NTPC 2025)
 
-## 7. Property, contracts and trade
+## 7. Property, contracts and trade: Articles 294–307
 
 The property-contract sections of Part 12 and the trade-commerce group of Part 13 are both frequently asked together in different articles.
 
@@ -180,7 +180,7 @@ The property-contract sections of Part 12 and the trade-commerce group of Part 1
 
 - Provisions related to trade, commerce and intercourse are in **Articles 301 to 307** and these fall under **Part 13**.
 
-## 8. Immunities, treaties, transitional and final Articles
+## 8. Immunities, treaties, transitional and final Articles: 33–34, 361–395
 
 | Article | Subject |
 |---|---|
@@ -208,7 +208,7 @@ The property-contract sections of Part 12 and the trade-commerce group of Part 1
 | **394A** | Authoritative text in the Hindi language |
 | **395** | Repeal of Government of India Act, 1935 and Indian Independence Act, 1947; final article (GD 2023) |
 
-## 9. Official Language: Part XVII
+## 9. Official Language: Part XVII (Articles 343–351)
 
 No language has been termed as the national language in the Constitution; Hindi is the official language of the Union. Official language refers to the language of government work. Below are the articles, followed by the chronology.
 

@@ -35,11 +35,21 @@ class Store {
     'oprep_arcade_v1', 'oprep_essentials_v1', mtimeKey, 'oprep_cloud_v1', 'oprep_loot_v1', 'oprep_qa_v1',
     // आवाज़ से मार्गदर्शन (चालू/बंद, सुनी गई स्क्रीनें) — "सारा डेटा मिटाएँ" पर नए जैसा
     'oprep_voice_v1',
+    // मॉक टेस्ट (प्रश्न-पत्र जनरेटर): कौन-से पेपर नंबर खुले और उनके प्रश्न-ID
+    'oprep_papergen_v1',
+    // अधूरे MCQ (फ़ोन-जाँच 3, खंड B): "आप प्रश्न 5 तक कर चुके हैं…"
+    'oprep_mcq_resume_v1',
+    // खंड G: MY PROFILE की सज्जा और अपनी फ़ोटो (केवल इसी फ़ोन में; backup में नहीं)
+    'oprep_profile_look_v1', 'oprep_my_photo_v1',
+    // गुरुजी की नींव (चरण 1): टॉपिक-वार समय, नोट-पूरा, ऑडियो/वीडियो, फ़ीचर-छुअन, परीक्षा-तारीख़
+    'oprep_guru_v1',
+    // इस फ़ोन पर चुनी भाषा (AppState.langPickKey)
+    'oprep_lang_pick_v1',
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)
   static const backupKeys = [
-    'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_arcade_v1', 'oprep_essentials_v1',
+    'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_arcade_v1', 'oprep_essentials_v1', 'oprep_guru_v1',
   ];
 
   /// हर key कब बदली (ms) — backup के विलय में "नया जीतता है"
@@ -49,7 +59,10 @@ class Store {
   void _touch(Iterable<String> ks) {
     if (ks.isEmpty) return;
     final m = mtimes;
-    final now = DateTime.now().millisecondsSinceEpoch;
+    // हमेशा पिछले से आगे: उसी मिलीसेकंड में हुआ बदलाव भी "बदला" गिना जाए (वरना अपने-आप backup उसे छोड़ देता)
+    final last = m.values.fold<int>(0, (a, b) => b > a ? b : a);
+    final wall = DateTime.now().millisecondsSinceEpoch;
+    final now = wall > last ? wall : last + 1;
     for (final k in ks) {
       if (k != mtimeKey) m[k] = now;
     }

@@ -1,0 +1,939 @@
+// एक मानक भुगतान पन्ना (निदेशक, 25 दिसं 2026: "एक जैसा स्टैंडर्ड एक पेमेंट पेज… प्लान स्टूडेंट्स चूज कर सकें और पेमेंट से रिलेटेड
+// जितनी भी चीज़ें… इंक्लूडिंग कोई फीडबैक है या कंप्लेन है")।
+//
+// ऊपर मेरी स्थिति (PRO/फ़्री + AI डाउट), नीचे तीन टैब:
+//   1. प्लान लें: PRO के 4 प्लान + AI टीचर के 3 पैक, सबमें से एक चुनो (पहले से कुछ चुना नहीं); एक ही भुगतान बटन, नीचे चिपका (छोटे फ़ोन पर भी सदा दिखे)
+//   2. मेरे भुगतान: तारीख़, रकम, हालत, Payment ID, रसीद, "स्थिति जाँचें"
+//   3. मदद: कारण चुनो → अकादमी के WhatsApp पर भरा हुआ संदेश (Payment ID, प्लान, तारीख़ अपने-आप); रिफ़ंड के नियम और लिंक
+//
+// UPI-ID, स्क्रीनशॉट वाली रसीद और कोड का कोई खाना यहाँ नहीं। केवल Direct build ([PaymentProviders.canBuyInApp]); Play में
+// न दाम, न बटन, न रिले को कोई कॉल।
+// रूप: रसीद वाली लाइट थीम, हर खंड अपने बॉक्स में (pay_ui.dart)। पन्ना केवल [PayDesk] जानता है; असली रिले/checkout उसी के पीछे।
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/ai_teacher_api.dart' show AitQuota;
+import '../core/l10n.dart' show S;
+import '../core/flavor.dart';
+import '../core/pay_desk.dart';
+import '../core/payment.dart';
+import '../core/premium.dart';
+import '../core/pro_access.dart';
+import '../core/trial.dart';
+import '../core/version.dart' show appVersion;
+import '../widgets/common.dart';
+import '../widgets/gfx/game.dart';
+import '../widgets/pay_ui.dart';
+import '../widgets/player/page_title.dart';
+import 'pay_receipt.dart';
+
+export '../core/pay_desk.dart';
+
+const refundUrl = 'https://www.alfaacademy.in/refund-policy.html';
+const contactUrl = 'https://www.alfaacademy.in/contact-us.html';
+
+const _t = payText, _n = payNum;
+
+String payPlanName(S s, String plan, {int added = 0}) {
+  if (!isDoubtPack(plan)) return 'PRO · ${s.t('prl_plan_$plan')}';
+  final n = added > 0 ? added : kDoubtPacks.where((p) => p.id == plan).firstOrNull?.doubts ?? 0;
+  return s.f('pay_pack', {'n': n});
+}
+
+/// साल वाला प्लान 6 माह वाले से सचमुच सस्ता पड़ता है? तभी "सुझाव" का बिल्ला (25 दिसं: दोनों ₹42/माह, इसलिए नहीं)
+bool get yearSaves {
+  final y = kProPlans.firstWhere((p) => p.id == 'y1'), h = kProPlans.firstWhere((p) => p.id == 'm6');
+  return y.rupees * h.months < h.rupees * y.months;
+}
+
+String payDate(S s, DateTime at, {bool time = true}) {
+  final d = at.toUtc().add(const Duration(hours: 5, minutes: 30));
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final day = '${d.day} ${s.t('mo_${d.month}')} ${d.year}';
+  return time ? '$day · $h:${'${d.minute}'.padLeft(2, '0')} ${d.hour < 12 ? 'AM' : 'PM'}' : day;
+}
+
+class PayScreen extends StatefulWidget {
+  const PayScreen({super.key, required this.desk, this.tab = 0, this.packsFirst = false, this.what, this.onPro, this.onPack});
+  final PayDesk desk;
+
+  /// 0 प्लान · 1 मेरे भुगतान · 2 मदद
+  final int tab;
+
+  /// AI टीचर से आए: डाउट के पैक ऊपर
+  final bool packsFirst;
+
+  /// किस चीज़ के ताले से आए (टॉपिक/खेल का नाम)
+  final String Function(String lang)? what;
+
+  /// PRO चालू होने के बाद "आगे बढ़ें"; null = pop(true)
+  final VoidCallback? onPro;
+
+  /// डाउट जुड़ते ही (AI टीचर पर तुरंत लौटना); null = सफल-पन्ना, फिर यहीं
+  final void Function(int added)? onPack;
+  @override
+  State<PayScreen> createState() => _PayScreenState();
+}
+
+class _PayScreenState extends State<PayScreen> {
+  late int _tab = widget.tab;
+
+  /// '' = अभी कुछ नहीं चुना
+  String _plan = '';
+  RzpResult? _done;
+  String _why = '';
+  PayItem? _about;
+  final _text = TextEditingController();
+  final _scroll = ScrollController();
+  bool _sending = false;
+
+  /// WhatsApp में खुली शिकायत का नंबर; [_noWa] = इस फ़ोन में WhatsApp नहीं मिला
+  String _sentNo = '';
+  bool _noWa = false;
+
+  PayDesk get d => widget.desk;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!PaymentProviders.canBuyInApp) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => d.refresh());
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool get _isPack => isDoubtPack(_plan);
+
+  /// पैसा कट चुका, पुष्टि बाकी (चुनी चीज़ की क़िस्म में; कुछ न चुना हो तो कोई भी)
+  bool get _pending => _plan.isEmpty ? d.pay.hasPending : d.pay.pendingFor(pack: _isPack);
+
+  void _pick(String plan) => setState(() {
+        _plan = plan;
+        if (!d.busy) d.result = null;
+      });
+
+  Future<void> _pay() async {
+    if (_pending) return _check();
+    if (_plan.isEmpty) {
+      if (_scroll.hasClients) await _scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      return;
+    }
+    final s = AppScope.read(context).s;
+    _finish(await d.buy(_plan, 'OPrep ${payPlanName(s, _plan)}'));
+  }
+
+  Future<void> _check() async {
+    final s = AppScope.read(context).s;
+    final r = await d.check();
+    if (!mounted) return;
+    if (r == null) return toast(context, s.t(d.pay.reached ? 'rzp_none' : 'rzp_net'));
+    _finish(r);
+  }
+
+  void _finish(RzpResult? r) {
+    if (!mounted || r == null || r.outcome != RzpOutcome.ok) return;
+    AppScope.read(context).payChanged();
+    if (r.added > 0 && widget.onPack != null) return widget.onPack!(r.added);
+    setState(() => _done = r);
+  }
+
+  /// सफल-पन्ने से आगे: डाउट के बाद यहीं (ताला डाउट से नहीं खुलता), PRO के बाद जहाँ से आए थे
+  void _next(RzpResult r) {
+    if (r.added > 0) {
+      setState(() {
+        _done = null;
+        _plan = '';
+      });
+    } else if (widget.onPro != null) {
+      widget.onPro!();
+    } else {
+      Navigator.pop(context, true);
+    }
+  }
+
+  /// भुगतान की पंक्ति से शिकायत: कारण और Payment ID पहले से भरे
+  void _complainFor(PayItem it) => setState(() {
+        _tab = 2;
+        _about = it;
+        _sentNo = '';
+        // सफल भुगतान पर कारण छात्र ख़ुद चुने; अटके/असफल पर वही कारण पहले से
+        _why = it.state == PayState.paid ? '' : (it.isPack ? 'no_doubt' : 'no_pro');
+      });
+
+  void _copy(String v) {
+    Clipboard.setData(ClipboardData(text: v));
+    toast(context, AppScope.read(context).s.t('prl_copied'));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: d, builder: (context, _) => _page(context));
+
+  Widget _page(BuildContext context) {
+    final s = AppScope.of(context).s;
+    if (!PaymentProviders.canBuyInApp) {
+      return _shell(s, s.t('prl_title'), [
+        Expanded(
+          child: ListView(padding: const EdgeInsets.all(12), children: [
+            PayCard(key: const ValueKey('prl_play_info'), child: Text(s.t(Flavor.isDirect ? 'prl_direct_off' : 'prl_play_info'), style: _t(14, w: FontWeight.w600))),
+          ]),
+        ),
+      ]);
+    }
+    if (_done case final r?) return _success(s, r);
+    return _shell(s, s.t('pay_title'), [
+      Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: _status(s)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+        child: Row(children: [
+          for (final (i, ic) in const [Icons.workspace_premium_rounded, Icons.receipt_long_rounded, Icons.support_agent_rounded].indexed) ...[
+            if (i > 0) const SizedBox(width: 2),
+            Expanded(child: _Tab(key: ValueKey('pay_tab_$i'), icon: ic, label: s.t('pay_tab_$i'), on: _tab == i, onTap: () => setState(() => _tab = i))),
+          ],
+        ]),
+      ),
+      Expanded(
+        child: ListView(
+          key: ValueKey('pay_list_$_tab'),
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+          children: switch (_tab) { 0 => _plans(s), 1 => _payments(s), _ => _help(s) },
+        ),
+      ),
+      if (_tab == 0) _bar(s),
+    ]);
+  }
+
+  Widget _shell(S s, String title, List<Widget> body) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: PayInk.overlay,
+      child: Scaffold(
+        key: const ValueKey('pay_screen'),
+        backgroundColor: PayInk.bg,
+        body: SafeArea(
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 4, 10, 2),
+              child: Row(children: [
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back_rounded, color: PayInk.ink),
+                ),
+                Expanded(child: PageTitle(title)),
+              ]),
+            ),
+            ...body,
+          ]),
+        ),
+      ));
+
+  // ------------------------------------------------------------------------------------------ मेरी स्थिति
+
+  Widget _status(S s) {
+    final tr = Trial.instance, paid = ProAccess.paid, trial = !paid && ProAccess.inTrial;
+    final c = paid ? PayInk.goldInk : (trial ? PayInk.green : PayInk.red);
+    final q = d.quota;
+    final last = '${tr.lastDay.day} ${s.t('mo_${tr.lastDay.month}')}';
+    final (head, sub) = paid
+        ? (s.t('pr_on'), Premium.instance.exp == kLifetimeExp ? s.t('pr_forever') : s.f('pay_till', {'d': proExpText(Premium.instance.exp, AppScope.of(context).lang)}))
+        : trial
+            ? (s.t('pay_st_free'), s.f('pay_st_free_s', {'d': last, 'n': tr.daysLeft}))
+            : (s.t('pay_st_over'), s.f('pay_st_over_s', {'n': kFreeTopicsPerSubject}));
+    Widget cell(String k, IconData ic, Color c, String a, Widget b) => Row(key: ValueKey(k), children: [
+          Icon(ic, size: 24, color: c),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(a, maxLines: 1, style: _t(14.5, w: FontWeight.w800))),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: b),
+            ]),
+          ),
+        ]);
+    return PayCard(
+      key: const ValueKey('pay_status'),
+      border: c,
+      pad: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      child: IntrinsicHeight(
+        child: Row(children: [
+          Expanded(flex: 11, child: cell('pay_st_pro', paid ? Icons.verified_rounded : (trial ? Icons.lock_open_rounded : Icons.lock_rounded), c, head, Text(sub, maxLines: 1, style: _t(12.5, color: c)))),
+          Container(width: 1, margin: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), color: PayInk.line),
+          Expanded(
+            flex: 9,
+            child: cell(
+              'pay_st_ai',
+              Icons.psychology_rounded,
+              PayInk.teal,
+              s.t('pay_ai'),
+              Text(
+                q == null ? s.f('pay_ai_daily', {'n': AitQuota.freePerDay}) : (q.paidLeft > 0 ? s.f('pay_ai_left2', {'n': q.freeLeft, 'p': q.paidLeft}) : s.f('pay_ai_left', {'n': q.freeLeft, 't': AitQuota.freePerDay})),
+                maxLines: 1,
+                style: _t(12.5, color: PayInk.teal),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------------------------------ 1. प्लान लें
+
+  Widget _note(String text, String key, {Color color = PayInk.soft}) =>
+      Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text(text, key: ValueKey(key), textAlign: TextAlign.center, style: _t(12.5, color: color, w: FontWeight.w600)));
+
+  /// PRO और AI टीचर दो अलग चीज़ें हैं: दो बॉक्स, बीच में खुली जगह; तीसरे बॉक्स में चुने हुए की सुविधाएँ
+  List<Widget> _plans(S s) {
+    final st = AppScope.of(context), paid = ProAccess.paid, trial = !paid && ProAccess.inTrial, extend = d.canExtend;
+    final what = widget.what?.call(st.lang);
+    final last = '${Trial.instance.lastDay.day} ${s.t('mo_${Trial.instance.lastDay.month}')}';
+    final pro = PayBox(
+      key: const ValueKey('pay_box_pro'),
+      band: PayBand.gold,
+      icon: Icons.workspace_premium_rounded,
+      title: s.t(extend ? 'pay_extend_h' : 'pay_pro_h'),
+      children: [
+        for (var r = 0; r < 2; r++) ...[
+          if (r > 0) const SizedBox(height: 6),
+          Row(children: [
+            for (var i = 0; i < 2; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(child: _proCard(s, kProPlans[r * 2 + i])),
+            ],
+          ]),
+        ],
+        _note(
+          extend ? s.f('pay_extend_s', {'d': proExpText(Premium.instance.exp, st.lang)}) : (trial ? s.f('pay_free_safe', {'d': last}) : s.t('pay_pro_what')),
+          'pay_pro_note',
+          color: extend || trial ? PayInk.green : PayInk.soft,
+        ),
+      ],
+    );
+    final packs = PayBox(
+      key: const ValueKey('pay_box_ai'),
+      band: PayBand.teal,
+      icon: Icons.psychology_rounded,
+      title: s.t('pay_ai_h'),
+      children: [
+        Row(children: [
+          for (final (i, p) in kDoubtPacks.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: _Pick(
+                key: ValueKey('ait_pack_${p.rupees}'),
+                on: _plan == p.id,
+                onTap: () => _pick(p.id),
+                height: 50,
+                lines: [
+                  Text('₹${p.rupees}', style: _n(20)),
+                  Text(s.f('ait_rc_pack', {'n': p.doubts}), style: _t(13, color: _plan == p.id ? PayInk.ink : PayInk.soft)),
+                ],
+              ),
+            ),
+          ],
+        ]),
+        _note(s.f('pay_ai_note', {'n': AitQuota.freePerDay}), 'pr_ai_s'),
+      ],
+    );
+    const gap = SizedBox(height: 14);
+    return [
+      if (what != null && !paid && !trial)
+        Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 4), child: Text(s.f('prl_hero_t', {'t': what}), key: const ValueKey('prl_what'), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: _t(15, w: FontWeight.w800))),
+      if (ProAccess.strict) Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 6), child: Text(s.t('tri_safe'), key: const ValueKey('tri_safe'), textAlign: TextAlign.center, style: _t(12.5, color: PayInk.green, w: FontWeight.w600))),
+      if (widget.packsFirst) ...[packs, gap],
+      if (!paid || extend) ...[pro, gap],
+      if (!widget.packsFirst) ...[packs, gap],
+      _features(s, paid),
+    ];
+  }
+
+  /// चुने हुए की सुविधाएँ: पैक चुना हो तो पैक की, वरना PRO की (चारों प्लान में एक जैसी)
+  Widget _features(S s, bool paid) {
+    final n = _isPack ? kDoubtPacks.firstWhere((p) => p.id == _plan).doubts : 0;
+    final rows = _isPack
+        ? [
+            (Icons.psychology_rounded, PayInk.teal, 'pay_fp_1', s.f('pay_fp_1', {'n': n, 'f': AitQuota.freePerDay})),
+            (Icons.event_available_rounded, PayInk.green, 'pay_fp_2', s.t('pay_fp_2')),
+            (Icons.bolt_rounded, PayInk.amber, 'pay_fp_3', s.t('pay_fp_3')),
+          ]
+        : [
+            for (final (ic, c, k) in const [
+              (Icons.menu_book_rounded, Color(0xFF1F55B5), 'prl_perk_topics'),
+              (Icons.description_rounded, Color(0xFFB45309), 'prl_perk_papers'),
+              (Icons.sports_esports_rounded, Color(0xFF6D35C9), 'prl_perk_games'),
+              (Icons.headphones_rounded, Color(0xFFB8256B), 'prl_perk_media'),
+            ])
+              (ic, c, k, s.t(k)),
+          ];
+    return PayBox(
+      key: const ValueKey('pay_features'),
+      icon: Icons.auto_awesome_rounded,
+      title: s.t(_isPack ? 'pay_feat_pack' : (_plan.isEmpty ? 'pay_feat_pro' : 'pay_feat_plan')),
+      pad: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      children: [
+        Text(s.t(_isPack ? 'pay_fp_h' : (paid ? 'pay_perks_on' : 'prl_perks_h')), textAlign: TextAlign.center, style: _t(15, color: _isPack ? PayInk.teal : PayInk.goldInk, w: FontWeight.w800)),
+        const SizedBox(height: 3),
+        for (final (ic, c, k, text) in rows)
+          Padding(
+            key: ValueKey(k),
+            padding: const EdgeInsets.symmetric(vertical: 2.5),
+            child: Row(children: [
+              Icon(ic, size: 19, color: c),
+              const SizedBox(width: 9),
+              Expanded(child: Text(text, style: _t(14))),
+              const Icon(Icons.check_rounded, size: 19, color: PayInk.green),
+            ]),
+          ),
+        if (_isPack || !paid || d.canExtend) _note(s.t(_isPack ? 'pay_fp_no' : 'pay_feat_same'), 'pay_feat_note'),
+      ],
+    );
+  }
+
+  Widget _proCard(S s, ProPlan p) {
+    final on = _plan == p.id, pm = p.perMonth;
+    return _Pick(
+      key: ValueKey('prl_plan_${p.id}'),
+      on: on,
+      onTap: () => _pick(p.id),
+      height: 66,
+      lines: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(s.t('prl_plan_${p.id}'), style: _t(14, w: FontWeight.w800, h: 1.2)),
+          if (p.id == kSuggestedPlan && yearSaves) ...[const SizedBox(width: 6), PayTag(s.t('prl_suggest'), color: PayInk.goldInk, size: 10)],
+        ]),
+        Text.rich(TextSpan(children: [
+          TextSpan(text: '₹${p.rupees}', style: _n(21)),
+          if (pm != null && p.months > 1) TextSpan(text: '  ${s.f('prl_per_month', {'r': pm})}', style: _t(12, color: PayInk.soft)),
+        ])),
+        Text(p.lifetime ? s.t('pr_forever') : s.f('pr_until', {'d': proExpText(d.until(p))}), key: ValueKey('pr_until_${p.id}'), style: _t(12, color: on ? PayInk.green : PayInk.soft, h: 1.2)),
+      ],
+    );
+  }
+
+  /// नतीजे की पंक्ति: (नाम, पाठ, चेतावनी?)। पैसा कट चुका हो तो सबसे पहले वही: दोबारा न दें।
+  (String, String, bool)? _notice(S s) {
+    if (d.busy) return null;
+    final p = d.pay, r = d.result;
+    if (_pending || r?.outcome == RzpOutcome.pending) {
+      final pack = _plan.isEmpty ? !p.pendingFor(pack: false) : _isPack;
+      return ('pending', s.f(pack ? 'rzp_pending_ai' : 'rzp_pending', {'id': r?.paymentId.isNotEmpty == true ? r!.paymentId : p.pendingPaymentId}), false);
+    }
+    if (r == null) {
+      if (p.up == false) return p.netOk ? ('relayDown', s.t('rzp_down'), false) : ('network', s.t('rzp_net'), true);
+      return _isPack && p.up == true && !p.packsUp ? ('relayDown', s.t('rzp_down'), false) : null;
+    }
+    return switch (r.outcome) {
+      RzpOutcome.cancelled => ('cancelled', s.t('rzp_cancel'), true),
+      RzpOutcome.failed => ('failed', s.t('rzp_fail'), true),
+      RzpOutcome.network => ('network', s.t('rzp_net'), true),
+      RzpOutcome.relayDown => ('relayDown', s.t('rzp_down'), false),
+      RzpOutcome.verifyFailed => ('verifyFailed', s.f('rzp_verify_fail', {'id': r.paymentId}), true),
+      RzpOutcome.codeRejected => ('codeRejected', s.f('rzp_not_applied', {'id': r.paymentId}), true),
+      RzpOutcome.nowLive => ('nowLive', s.f('rzp_now_live', {'r': _plan.isEmpty ? 0 : planRupees(_plan)}), true),
+      _ => null,
+    };
+  }
+
+  /// नीचे चिपकी पट्टी: क्या चुना + एक ही भुगतान बटन
+  Widget _bar(S s) {
+    final msg = _notice(s), pend = msg?.$1 == 'pending', none = _plan.isEmpty;
+    final pro = none || _isPack ? null : kProPlans.firstWhere((p) => p.id == _plan);
+    final sub = pro == null ? s.t('ait_rc_days') : (pro.lifetime ? s.t('pr_forever') : s.f('pr_until', {'d': proExpText(d.until(pro))}));
+    return Container(
+      key: const ValueKey('pay_bar'),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      decoration: const BoxDecoration(
+        color: PayInk.paper,
+        border: Border(top: BorderSide(color: PayInk.gold, width: 1.4)),
+        boxShadow: [BoxShadow(color: Color(0x265B4410), blurRadius: 8, offset: Offset(0, -2))],
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (msg != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(key: ValueKey('rzp_msg_${msg.$1}'), children: [
+              Icon(msg.$1 == 'network' ? Icons.wifi_off_rounded : (pend ? Icons.hourglass_top_rounded : Icons.error_outline_rounded), size: 18, color: msg.$3 ? PayInk.red : PayInk.amber),
+              const SizedBox(width: 7),
+              Expanded(child: Text(msg.$2, style: _t(13, h: 1.25))),
+            ]),
+          ),
+        if (!none || d.pay.testMode == true)
+          Row(children: [
+            Expanded(
+              child: none
+                  ? const SizedBox()
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: payPlanName(s, _plan), style: _t(14, w: FontWeight.w800)),
+                          TextSpan(text: '  ·  $sub', style: _t(13, color: PayInk.green)),
+                        ]),
+                        key: const ValueKey('pay_pick'),
+                        maxLines: 1,
+                      ),
+                    ),
+            ),
+            if (d.pay.testMode == true) const PayTag('TEST', key: ValueKey('rzp_test_badge'), color: PayInk.amber, size: 11),
+          ]),
+        const SizedBox(height: 1),
+        GameBtn(
+          key: const ValueKey('rzp_pay'),
+          kind: none && !pend ? GameBtnKind.light : GameBtnKind.gold,
+          color: none && !pend ? PayInk.gold : null,
+          label: d.busy ? s.t('rzp_busy') : (pend ? s.t('rzp_retry') : (none ? s.t('pay_choose') : s.f('pay_btn', {'r': planRupees(_plan)}))),
+          icon: pend ? Icons.refresh_rounded : (none ? Icons.touch_app_rounded : Icons.lock_rounded),
+          fontSize: 16,
+          onTap: d.busy ? null : _pay,
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: d.pay.testMode == true
+              ? Text(s.t('rzp_test_note'), key: const ValueKey('rzp_test_note'), maxLines: 1, style: _t(11.5, color: PayInk.amber, w: FontWeight.w600))
+              : Text(s.t('pay_ways'), maxLines: 1, style: _t(11.5, color: PayInk.soft, w: FontWeight.w600)),
+        ),
+      ]),
+    );
+  }
+
+  Widget _success(S s, RzpResult r) {
+    final it = d.items?.where((i) => i.state == PayState.paid && i.paymentId == r.paymentId && r.paymentId.isNotEmpty).firstOrNull;
+    final e = Premium.instance.exp;
+    return _shell(s, s.t('pay_title'), [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 16), children: [
+          PayCard(
+            key: const ValueKey('rzp_success'),
+            border: PayInk.green,
+            pad: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+            child: Column(children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: ShapeDecoration(
+                  shape: const ChamferShape(cut: 12, side: BorderSide(color: Color(0xFFB8F5CF), width: 1.2)),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(G.green, Colors.white, .25)!, G.green, const Color(0xFF168A4A)]),
+                  shadows: [BoxShadow(color: G.green.withValues(alpha: .4), blurRadius: 14)],
+                ),
+                child: const Icon(Icons.check_rounded, size: 36, color: Colors.white),
+              ),
+              const SizedBox(height: 8),
+              Text(s.t('pay_ok_h'), textAlign: TextAlign.center, style: _t(20, w: FontWeight.w800)),
+              Text(
+                r.added > 0 ? s.f('ait_added', {'n': r.added}) : s.f('prl_ok', {'d': proExpText(e.compareTo(r.exp) > 0 ? e : r.exp, AppScope.of(context).lang)}),
+                key: const ValueKey('pay_ok_s'),
+                textAlign: TextAlign.center,
+                style: _t(15, color: PayInk.green),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          GameBtn(key: const ValueKey('rzp_continue'), label: s.t('rzp_continue'), icon: Icons.arrow_forward_rounded, onTap: () => _next(r)),
+          if (it != null) ...[const SizedBox(height: 8), _item(s, it, help: false)],
+        ]),
+      ),
+    ]);
+  }
+
+  // ------------------------------------------------------------------------------------------ 2. मेरे भुगतान
+
+  List<Widget> _payments(S s) {
+    final list = d.items;
+    // ऐप दोबारा डाला हो तो यहाँ कोई पंक्ति नहीं होगी, फिर भी चुकाया हुआ यहीं से लौटे
+    final check = PayCard(
+      pad: const EdgeInsets.fromLTRB(10, 0, 4, 0),
+      child: Row(children: [
+        const Icon(Icons.manage_search_rounded, size: 20, color: PayInk.navy),
+        const SizedBox(width: 7),
+        Expanded(child: Text(s.t('pay_missing'), style: _t(13.5))),
+        GameBtn(key: const ValueKey('rzp_check'), kind: GameBtnKind.light, color: PayInk.gold, expand: false, height: 32, fontSize: 13, label: s.t('pay_check_go'), onTap: d.busy ? null : _check),
+      ]),
+    );
+    if (list == null && d.pay.up != false) return const [SizedBox(height: 40), Center(child: CircularProgressIndicator(color: PayInk.gold))];
+    if (list == null || list.isEmpty) {
+      final off = d.pay.up == false && !d.pay.netOk;
+      return [
+        const SizedBox(height: 40),
+        off ? _empty(Icons.wifi_off_rounded, s.t('rzp_net'), s.t('pay_again'), d.refresh) : _empty(Icons.receipt_long_rounded, s.t('pay_none'), s.t('pay_tab_0'), () => setState(() => _tab = 0)),
+        const SizedBox(height: 24),
+        check,
+      ];
+    }
+    return [
+      PayBox(icon: Icons.receipt_long_rounded, title: s.f('pay_list_h', {'n': list.length}), children: [
+        for (final (i, it) in list.indexed) ...[if (i > 0) const SizedBox(height: 8), _item(s, it)],
+      ]),
+      const SizedBox(height: 10),
+      check,
+    ];
+  }
+
+  Widget _empty(IconData ic, String text, String btn, VoidCallback go) => Column(children: [
+        Icon(ic, size: 46, color: PayInk.soft),
+        const SizedBox(height: 8),
+        Text(text, textAlign: TextAlign.center, style: _t(15, color: PayInk.soft)),
+        const SizedBox(height: 8),
+        GameBtn(key: const ValueKey('pay_empty_go'), label: btn, expand: false, onTap: go),
+      ]);
+
+  Widget _item(S s, PayItem it, {bool help = true}) {
+    final (c, ic) = switch (it.state) { PayState.paid => (PayInk.green, Icons.check_circle_rounded), PayState.pending => (PayInk.amber, Icons.hourglass_top_rounded), PayState.failed => (PayInk.red, Icons.cancel_rounded) };
+    final note = switch (it.state) {
+      PayState.pending => s.t('pay_note_pending'),
+      PayState.failed => s.t('pay_note_failed'),
+      PayState.paid => it.added == 0 && it.exp.isEmpty ? s.t('pay_ok_h') : it.isPack ? s.f('ait_added', {'n': it.added}) : (it.exp == kLifetimeExp ? s.t('pr_forever') : s.f('pay_till', {'d': proExpText(it.exp)})),
+    };
+    return PayCard(
+      key: ValueKey('pay_item_${it.id}'),
+      border: c.withValues(alpha: .75),
+      pad: const EdgeInsets.fromLTRB(10, 7, 10, 5),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(payPlanName(s, it.plan, added: it.added), maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(15, w: FontWeight.w800))),
+          Text('₹${it.rupees}', style: _n(18)),
+        ]),
+        const SizedBox(height: 2),
+        Row(children: [
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(payDate(s, it.at), maxLines: 1, style: _t(12.5, color: PayInk.soft, w: FontWeight.w600)))),
+          const SizedBox(width: 6),
+          PayTag(s.t('pay_s_${it.state.name}'), color: c, icon: ic, size: 12),
+        ]),
+        const SizedBox(height: 2),
+        Text(note, style: _t(12.5, color: it.state == PayState.paid ? PayInk.green : PayInk.ink, w: FontWeight.w600)),
+        if (it.paymentId.isNotEmpty) _copyRow(it.paymentId),
+        const SizedBox(height: 2),
+        Row(children: [
+          if (it.state == PayState.paid)
+            Expanded(child: GameBtn(key: ValueKey('pay_receipt_${it.id}'), kind: GameBtnKind.light, color: PayInk.gold, height: 34, fontSize: 13, icon: Icons.receipt_long_rounded, label: s.t('pay_receipt'), onTap: () => showPayReceipt(context, it)))
+          else
+            Expanded(child: GameBtn(key: ValueKey('rzp_check_${it.id}'), kind: it.state == PayState.pending ? GameBtnKind.gold : GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.sync_rounded, label: s.t('pay_check'), onTap: d.busy ? null : _check)),
+          if (help) ...[
+            const SizedBox(width: 4),
+            Expanded(child: GameBtn(key: ValueKey('pay_help_${it.id}'), kind: GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.support_agent_rounded, label: s.t('pay_help'), onTap: () => _complainFor(it))),
+          ],
+        ]),
+      ]),
+    );
+  }
+
+  Widget _copyRow(String pid) => Semantics(
+        button: true,
+        child: GestureDetector(
+          key: ValueKey('pay_copy_$pid'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _copy(pid),
+          child: SizedBox(
+            height: 34,
+            child: Row(children: [
+              Text('Payment ID  ', style: _t(12, color: PayInk.soft, w: FontWeight.w600)),
+              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(pid, maxLines: 1, style: _n(13)))),
+              const SizedBox(width: 6),
+              const Icon(Icons.copy_rounded, size: 17, color: PayInk.teal),
+            ]),
+          ),
+        ),
+      );
+
+  // ------------------------------------------------------------------------------------------ 3. मदद और शिकायत
+
+  static const _whyIcon = {
+    'no_pro': Icons.lock_rounded,
+    'no_doubt': Icons.psychology_rounded,
+    'refund': Icons.currency_rupee_rounded,
+    'idea': Icons.lightbulb_rounded,
+    'other': Icons.more_horiz_rounded,
+  };
+
+  /// निदेशक को कुछ और पूछना न पड़े: नंबर, कारण, भुगतान, ऐप-ID, तारीख़ और छात्र की बात एक ही संदेश में
+  String _message(S s, String no, DateTime at, PayItem? a) {
+    final text = _text.text.trim();
+    return [
+      s.f('pay_m_head', {'n': no}),
+      s.f('pay_m_why', {'t': s.t('pay_why_$_why')}),
+      if (a != null) ...[
+        s.f('pay_m_plan', {'t': payPlanName(s, a.plan, added: a.added), 'r': a.rupees}),
+        s.f('pay_m_paid', {'d': payDate(s, a.at), 't': s.t('pay_s_${a.state.name}')}),
+        if (a.paymentId.isNotEmpty) 'Payment ID: ${a.paymentId}',
+        if (a.orderId.isNotEmpty) 'Order ID: ${a.orderId}',
+      ],
+      s.f('pay_m_app', {'a': Premium.instance.appIdShown, 'v': appVersion}),
+      s.f('pay_m_at', {'d': payDate(s, at)}),
+      if (text.isNotEmpty) '\n$text',
+    ].join('\n');
+  }
+
+  Future<void> _send(PayItem? about, {bool mail = false}) async {
+    final s = AppScope.read(context).s, at = Trial.instance.now(), no = PayDesk.newNo(at.toUtc().add(const Duration(hours: 5, minutes: 30)));
+    final t = PayTicket(no: no, at: at, why: _why, text: _message(s, no, at, about), paymentId: about?.paymentId ?? '');
+    setState(() => _sending = true);
+    final ok = await d.sendMessage(t.text, subject: s.f('pay_m_head', {'n': no}), mail: mail);
+    if (ok) await d.keepTicket(t);
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      _noWa = !ok && !mail;
+      if (ok) {
+        _sentNo = no;
+        _why = '';
+        _about = null;
+        _text.clear();
+      }
+    });
+    if (ok && _scroll.hasClients) _scroll.jumpTo(0);
+    if (!ok && mail) toast(context, s.t('pay_no_mail'));
+  }
+
+  List<Widget> _help(S s) {
+    final money = kMoneyWhy.contains(_why);
+    // कारण के हिसाब से सबसे ताज़ा भुगतान अपने-आप (PRO की बात में पैक नहीं जुड़ता)
+    final last = d.items?.where((i) => (_why == 'refund' ? i.state != PayState.failed : i.isPack == (_why == 'no_doubt'))).firstOrNull;
+    final about = _about ?? (money ? last : null);
+    final ready = _why.isNotEmpty && (money || _text.text.trim().length >= 5);
+    return [
+      if (_sentNo.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: PayCard(
+            key: const ValueKey('pay_sent'),
+            border: PayInk.green,
+            child: Row(children: [
+              const Icon(Icons.check_circle_rounded, color: PayInk.green, size: 24),
+              const SizedBox(width: 8),
+              Expanded(child: Text(s.f('pay_sent', {'n': _sentNo}), style: _t(14, w: FontWeight.w700))),
+            ]),
+          ),
+        ),
+      PayBox(icon: Icons.support_agent_rounded, title: s.t('pay_why_h'), children: [
+      for (final w in kTicketWhy)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 3),
+          child: _WhyRow(key: ValueKey('pay_why_$w'), icon: _whyIcon[w]!, label: s.t('pay_why_$w'), on: _why == w, onTap: () => setState(() {
+                _why = w;
+                _sentNo = '';
+                _noWa = false;
+                _about = null;
+              })),
+        ),
+      if (_why.isNotEmpty) ...[
+        const SizedBox(height: 3),
+        if (about != null)
+          Container(
+            key: const ValueKey('pay_about'),
+            padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
+            decoration: const ShapeDecoration(shape: ChamferShape(cut: 8, side: BorderSide(color: PayInk.line)), color: Color(0xFFF8F1DF)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('${payPlanName(s, about.plan, added: about.added)} · ₹${about.rupees} · ${payDate(s, about.at, time: false)}', style: _t(13)),
+              if (about.paymentId.isNotEmpty) Text('Payment ID ${about.paymentId}', style: _t(12, color: PayInk.soft, w: FontWeight.w600)),
+            ]),
+          ),
+        const SizedBox(height: 4),
+        TextField(
+          key: const ValueKey('pay_text'),
+          controller: _text,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 500,
+          cursorColor: PayInk.gold,
+          onChanged: (_) => setState(() {}),
+          style: _t(14.5, w: FontWeight.w600),
+          decoration: InputDecoration(
+            hintText: s.t(money ? 'pay_text_opt' : 'pay_text_must'),
+            hintStyle: _t(14, color: PayInk.soft, w: FontWeight.w600),
+            counterText: '',
+            isDense: true,
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: PayInk.line, width: 1.2)),
+            focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: PayInk.gold, width: 1.8)),
+            contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          ),
+        ),
+        const SizedBox(height: 2),
+        GameBtn(key: const ValueKey('pay_send'), label: s.t('pay_send'), icon: Icons.chat_rounded, onTap: ready && !_sending ? () => _send(about) : null),
+        if (_noWa) ...[
+          _note(s.t('pay_no_wa'), 'pay_no_wa', color: PayInk.red),
+          GameBtn(key: const ValueKey('pay_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _sending ? null : () => _send(about, mail: true)),
+        ] else
+          _note(s.t('pay_wa_note'), 'pay_wa_note'),
+      ],
+      ]),
+      if (d.tickets.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        PayBox(icon: Icons.confirmation_number_rounded, title: s.t('pay_mine_h'), children: [
+          for (final (i, t) in d.tickets.indexed) ...[if (i > 0) const SizedBox(height: 6), _ticket(s, t)],
+        ]),
+      ],
+      const SizedBox(height: 14),
+      PayBox(icon: Icons.policy_rounded, title: s.t('pay_refund_h'), children: [
+      for (final k in const ['pay_refund_1', 'pay_refund_2', 'pay_refund_3'])
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 0, 2, 2),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(padding: EdgeInsets.only(top: 5, right: 7), child: Icon(Icons.square_rounded, size: 7, color: PayInk.gold)),
+            Expanded(child: Text(s.t(k), style: _t(13, w: FontWeight.w600, h: 1.3))),
+          ]),
+        ),
+      const SizedBox(height: 4),
+      for (final pair in [
+        [('pay_l_refund', refundUrl), ('pay_l_terms', termsUrl)],
+        [('pay_l_contact', contactUrl), ('pay_l_privacy', privacyUrl)],
+      ])
+        Row(children: [
+          for (final (i, (k, url)) in pair.indexed) ...[
+            if (i > 0) const SizedBox(width: 4),
+            Expanded(child: GameBtn(key: ValueKey(k), kind: GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.open_in_new_rounded, label: s.t(k), onTap: () => openLink(context, url))),
+          ],
+        ]),
+      ]),
+    ];
+  }
+
+  Widget _ticket(S s, PayTicket t) => PayCard(
+        key: ValueKey('pay_ticket_${t.no}'),
+        pad: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t('pay_why_${t.why}'), style: _t(13.5)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: '#${t.no}', style: _n(12.5, color: PayInk.goldInk)),
+                  TextSpan(text: '  ·  ${payDate(s, t.at, time: false)}', style: _t(12, color: PayInk.soft, w: FontWeight.w600)),
+                ])),
+              ),
+            ]),
+          ),
+          GameBtn(
+            key: ValueKey('pay_again_${t.no}'),
+            kind: GameBtnKind.light,
+            expand: false,
+            height: 32,
+            fontSize: 12.5,
+            label: s.t('pay_resend'),
+            onTap: () async {
+              if (!await d.sendMessage(t.text) && mounted) toast(context, s.t('pay_no_wa'));
+            },
+          ),
+        ]),
+      );
+}
+
+/// टैब: चुना = सुनहरा, बाकी सफ़ेद (44dp छूने को, 38 दिखे)
+class _Tab extends StatelessWidget {
+  const _Tab({super.key, required this.icon, required this.label, required this.on, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: Container(
+                height: 36,
+                width: double.infinity,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                decoration: ShapeDecoration(
+                  shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.goldLip : PayInk.line, width: 1.2)),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? G.goldGrad : const [Colors.white, Color(0xFFF4EBD3)]),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(children: [
+                    Icon(icon, size: 17, color: on ? G.onGold : PayInk.soft),
+                    const SizedBox(width: 5),
+                    Text(label, style: _t(14, color: on ? G.onGold : PayInk.ink, w: FontWeight.w800, h: 1.15)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// चुनने वाला कार्ड (प्लान और पैक दोनों का एक रूप): चुना = सुनहरी किनार + हल्का सुनहरा भराव + ✓; बाकी = हल्की किनार + ख़ाली गोला।
+class _Pick extends StatelessWidget {
+  const _Pick({super.key, required this.on, required this.onTap, required this.height, required this.lines});
+  final bool on;
+  final VoidCallback onTap;
+  final double height;
+  final List<Widget> lines;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        inMutuallyExclusiveGroup: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: PayCard(
+            border: on ? PayInk.gold : PayInk.line,
+            width: on ? 2.2 : 1.3,
+            color: on ? PayInk.pick : Colors.white,
+            pad: const EdgeInsets.fromLTRB(9, 4, 7, 4),
+            child: SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(height),
+              child: Row(children: [
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    for (final l in lines) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: l),
+                  ]),
+                ),
+                const SizedBox(width: 3),
+                Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? PayInk.goldInk : const Color(0xFF8A8264)),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+class _WhyRow extends StatelessWidget {
+  const _WhyRow({super.key, required this.icon, required this.label, required this.on, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+            decoration: ShapeDecoration(
+              shape: SlantBorder(slant: 8, side: BorderSide(color: on ? PayInk.gold : PayInk.line, width: on ? 2 : 1.2)),
+              gradient: LinearGradient(colors: on ? const [PayInk.pick, PayInk.pick] : const [Colors.white, Color(0xFFFBF6E8)]),
+            ),
+            child: Row(children: [
+              Icon(icon, size: 18, color: on ? PayInk.goldInk : PayInk.soft),
+              const SizedBox(width: 9),
+              Expanded(child: Text(label, style: _t(14, h: 1.2))),
+              Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 19, color: on ? PayInk.goldInk : const Color(0xFF8A8264)),
+            ]),
+          ),
+        ),
+      );
+}

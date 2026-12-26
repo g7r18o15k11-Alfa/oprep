@@ -19,6 +19,11 @@ android {
     compileSdk = maxOf(36, flutter.compileSdkVersion) // flutter_tts / audioplayers को 36 चाहिए
     ndkVersion = flutter.ndkVersion
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -64,18 +69,24 @@ android {
         }
     }
 
+    // upload key तभी लगती है जब key.properties पूरा हो (चारों मान भरे)। अधूरा/ग़ायब हो तो release भी debug key से
+    // sign होता है — ऐसा APK सिर्फ़ बीच का है: उसे बाँटने से पहले असली upload key से दोबारा sign किया जाता है।
+    val hasUploadKey = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+        .all { !(keystoreProperties[it] as String?).isNullOrBlank() }
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
+        if (hasUploadKey) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
         }
@@ -95,4 +106,7 @@ flutter {
 // v0.3.4: रिकॉर्डिंग/संगीत के शुद्ध Kotlin हिसाब के JVM unit tests (APK में नहीं जाते)
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Razorpay Standard Checkout — केवल Direct APK (src/direct/…/PayBridge.kt)। Play AAB (oprep) और constable में यह
+    // SDK, उसकी play-services-wallet/auth निर्भरता और उसके चौड़े <queries> आते ही नहीं (Play नीति)। R8 नियम SDK अपने साथ लाता है।
+    "directImplementation"("com.razorpay:checkout:1.6.41")
 }

@@ -12,7 +12,7 @@ Before 1919, Gandhiji was a leader of local struggles; the Rowlatt Act gave him 
 - During the **First World War (1914-18)**, prices in India nearly **doubled**; the British wanted to continue the wartime press restrictions and the exemption from trial for imprisonment even after the war — this became the **Rowlatt Act**.
 - Disappointed by the 1919 reforms (Montagu-Chelmsford Reforms), the Congress chose the path of movement for Swaraj under **Gandhiji's leadership**; its first link was the **Rowlatt Satyagraha**, followed by **Khilafat** and **Non-Cooperation**.
 
-## 2. The Rowlatt Act and Satyagraha
+## 2. The Rowlatt Act and Satyagraha (1919)
 
 This law, which allowed the government to send people to jail without trial, became Gandhiji's first all-India movement.
 
@@ -34,7 +34,7 @@ This law, which allowed the government to send people to jail without trial, bec
 - **Gandhiji's Understanding of Satyagraha:** Satyagraha is not 'passive resistance', it is **soul force** — it requires intense activity; it does not seek to harm or destroy the enemy, there is no place for malice, **non-violence is the supreme dharma**.
 - **Summary:** The Rowlatt Satyagraha was against detention without trial and press censorship; public anger grew so much that it reached its peak at the Jallianwala Bagh massacre. For the Congress, this was a phase before Non-Cooperation. (BPSC 2018, NDA 2013, UPPSC 2012 +1)
 
-## 3. Jallianwala Bagh Massacre
+## 3. Jallianwala Bagh Massacre (13 April 1919)
 
 The biggest massacre that took place in Amritsar during the Rowlatt Satyagraha.
 
@@ -59,7 +59,7 @@ The biggest massacre that took place in Amritsar during the Rowlatt Satyagraha.
 > - **Michael O'Dwyer** = Lieutenant Governor of Punjab (whom Udham Singh killed in 1940); **General Dyer** = the military officer who ordered the firing. Do not confuse the two.
 > - Standard answer: Gandhiji returned the 'Kaiser-i-Hind' medal at the **start of the Non-Cooperation Movement in 1920**. In some exams, it is also written as being returned in protest against the Jallianwala Bagh massacre.
 
-## 4. The Khilafat Movement
+## 4. The Khilafat Movement (1919–1920)
 
 This movement of Indian Muslims was in support of the Caliph of Turkey; Gandhiji considered it an opportunity for Hindu-Muslim unity.
 
@@ -153,7 +153,7 @@ Gandhiji stopped the movement due to a violent incident.
 - **Gandhiji's argument:** Non-violence was mandatory for him; no provocation could justify the heinous murder of unarmed people. (NTPC 2025, SSC JE 2018)
 - **Evaluation:** Non-cooperation was **negative** in form (boycott) but **positive** in impact. Its real achievement was **removing the fear of the British from the minds of the people**; the main outcome is considered to be **Hindu-Muslim unity** and the mass base of the Congress. (CDS 2010, UPPSC 2005, UPSC 1996 +1)
 
-## 9. The Swaraj Party
+## 9. The Swaraj Party (1923)
 
 After the withdrawal of non-cooperation, a section thought why not stop the government by entering the legislative councils.
 
@@ -177,7 +177,7 @@ After the withdrawal of non-cooperation, a section thought why not stop the gove
 > **💡 Swaraj Party: Trick to remember names and factions**
 > - **Das + Motilal = 1923 Swaraj Party** (both 'Pro-Changers'); **Rajaji, Ansari, Iyengar = No-Changers**. Vithalbhai Patel = Swarajist, first Indian President in 1925; Sardar Patel was **not** in the Swaraj Party — do not get confused by the similarity in names.
 
-## 10. Quit India: Background, Resolution and Launch
+## 10. Quit India: Background, Resolution and Launch (1942)
 
 After the failure of the Cripps Mission, Gandhiji's third major movement — 'Do or Die'.
 
@@ -268,7 +268,7 @@ The end of the war and the change of government in Britain opened the path to in
 > - Rowlatt Act-Jallianwala-Satyagraha sequence: **Act (March 1919) → Jallianwala (April 1919) → Amritsar Session (December 1919) → Tilak's death (1920)**; after all these, the Khilafat movement gained momentum.
 > - Jallianwala (1919), Communal Award (1932), and the Act of 1935 — three separate events; provincial autonomy is linked to the Act of 1935.
 
-## 14. Simon Commission and the Boycott
+## 14. Simon Commission and the Boycott (1927–30)
 
 The commission sent by Britain in the name of reviewing the 1919 reforms did not include a single Indian. This lapse became the spark for a new phase of the national movement.
 
@@ -329,7 +329,7 @@ The Indian response to the stubbornness of the Simon Commission was: let all par
 > **⚠ Names and dates of the Nehru Report**
 > - The president of the All-Party Conference was Ansari, and the chairman of the committee was Motilal Nehru. Aurobindo Ghosh was not in the committee. The report was for Dominion Status, not complete independence; therefore, Nehru and Bose opposed it.
 
-## 16. Irwin's Declaration and the Lahore Congress
+## 16. 1929–30: Irwin's Declaration and Purna Swaraj at Lahore
 
 The government wanted to pacify the stir created by the Simon-opposition with a loose declaration; in response, the Congress made 'Purna Swaraj' its goal.
 
@@ -342,7 +342,7 @@ The government wanted to pacify the stir created by the Simon-opposition with a 
 
 - **📌 Chain of Purna Swaraj:** Simon Commission (1927–28) → Nehru Report (1928) → Irwin's Declaration (31 October 1929) → Lahore: Complete Independence Resolution (31 December 1929) → 26 January 1930 Independence Day → Dandi (12 March 1930). (UPPSC 2016, UKPSC 2002)
 
-## 17. Salt Satyagraha and the Dandi March
+## 17. Salt Satyagraha and the Dandi March (March–April 1930)
 
 The Civil Disobedience Movement began with the Dandi March. Gandhiji made a shared necessity like salt the symbol of the struggle.
 
@@ -416,7 +416,7 @@ In Civil Disobedience, every class took its own meaning of 'Swaraj'. This is why
 - **'Vanar Sena'** (Monkey Army) and **'Manjari Sena'** (Cat Army) are associated with the Civil Disobedience movement (groups of children and adolescents).
 - **Revolutionary stream:** The **Hindustan Socialist Republican Army (HSRA)** was formed at a meeting in 1928 at Ferozeshah Kotla ground, Delhi; **Bhagat Singh, Jatin Das, Ajoy Ghosh** were its leaders. **Bhagat Singh** and **Batukeshwar Dutt** threw a bomb in the Legislative Assembly in **1929**; an attempt was also made to blow up Irwin's train that same year. Bhagat Singh was only **23 years old** at the time of his hanging; in his court statement of 6 June 1929, he said that he was not a worshiper of bombs and pistols, but a supporter of revolution in society.
 
-## 20. Repression and the Gandhi-Irwin Pact
+## 20. Repression and the Gandhi-Irwin Pact (5 March 1931)
 
 After the clash between repression and people's power, the government had to talk. The Gandhi-Irwin Pact emerged from this dialogue.
 
@@ -443,7 +443,7 @@ After the clash between repression and people's power, the government had to tal
 > - Key points: Movement suspended, Congress participation in Round Table, withdrawal of ordinances, release of non-violent prisoners. Not gained: Inquiry into police excesses, all confiscated lands, pardon for Bhagat Singh's execution.
 > - Arrest figures: About 1 lakh in the context of repression; about 60,000 in the context of the Salt Satyagraha. Both are different contexts; check the context of the question.
 
-## 21. The Round Table Conferences
+## 21. The Round Table Conferences (1930–32)
 
 The three Round Table Conferences in London were called to discuss the future constitutional administration of India. The Congress participated only in the second one.
 
@@ -466,7 +466,7 @@ The three Round Table Conferences in London were called to discuss the future co
 > **💡 Trick: Three Round Tables**
 > - First = Congress out; Second = Gandhi alone (after Irwin-Pact); Third = out again. Ambedkar and Sapru in all three. Sequence for Gandhi and Karachi: Pact → Execution → Karachi → Second.
 
-## 22. Communal Award and the Poona Pact
+## 22. Communal Award and the Poona Pact (1932)
 
 After the failure of the second conference, Britain imposed its own decision, and this created the most delicate turn in the Gandhi-Ambedkar conflict.
 
@@ -499,7 +499,7 @@ After the Gandhi-Irwin Pact, the movement was resumed, but this time the governm
 - **During the Civil Disobedience movement**, Gandhiji was sent to **Yerwada Jail**; he undertook a fast unto death against the Communal Award, and in the **1939 crisis**, he called the defeat of Pattabhi his own defeat.
 - **Act of 1935:** Assurance of limited representative government was received; in the 1937 elections held on limited franchise, the Congress achieved massive success and Congress ministries were formed in 8 out of 11 provinces (under the supervision of the British Governor).
 
-## 24. Individual Satyagraha
+## 24. Individual Satyagraha (1940–41)
 
 Against the backdrop of the Second World War, Gandhiji chose the path of individual satyagraha instead of a mass movement.
 

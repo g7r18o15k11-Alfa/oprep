@@ -1,3 +1,4 @@
+import 'safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart';
 
@@ -12,6 +13,13 @@ class CoinRules {
   static const studyPerMin = 2;
   static const noteRead = 10; // एक टॉपिक के नोट्स पढ़ने पर (उसी टॉपिक पर दिन में एक बार)
   static const oneliners25 = 5; // हर 25 वन-लाइनर दोहराने पर
+  /// v0.3.9 (निदेशक: "इनाम सिर्फ़ असली पढ़ाई पर"): वन-लाइनर का पन्ना तभी गिना जाता है (और ऊपर के सिक्के) जब उस पर हर
+  /// पंक्ति के लिए कम-से-कम इतने सेकंड रुके — 10 पंक्ति ≈ 25 से, 20 ≈ 50 से। दर वही: 10 का पन्ना ≈ 2, 20 का ≈ 4 सिक्के।
+  static const olReadSecPerLine = 2.5;
+  /// 20 दिसं 2026 (निदेशक, फ़ोन-जाँच: "50 वन-लाइनर दोहराए, पुष्टि आई, पर आज पर ✔ नहीं आया"): आज के मिशन की गिनती का
+  /// अपना हल्का नियम — हर पंक्ति पर कम-से-कम इतने सेकंड (10 का पन्ना ≈ 10 s)। पहले मिशन-गिनती भी ऊपर के 2.5 s वाले
+  /// सिक्का-नियम से बँधी थी, इसलिए सामान्य गति से पढ़ने पर भी गिनती 0 रहती थी। सिक्के अब भी केवल [olReadSecPerLine] पर।
+  static const olCountSecPerLine = 1.0;
   static const quizCorrect = 2; // क्विज़/टेस्ट में हर सही उत्तर
   static const dailyPaperDone = 50; // रोज़ का पूरा पेपर जमा करने पर (सही उत्तरों के अलावा)
   static const mockDone = 100; // साप्ताहिक मॉक / पूरा PYQ पेपर जमा करने पर
@@ -86,7 +94,7 @@ class CoinEntry {
 }
 
 /// सिक्कों का खाता — हर प्रविष्टि का कारण साथ में।
-class CoinLedger extends ChangeNotifier {
+class CoinLedger extends ChangeNotifier with SafeNotifier {
   CoinLedger(this._store, this._clock);
   final Store _store;
   final Clock _clock;

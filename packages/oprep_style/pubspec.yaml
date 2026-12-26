@@ -1,0 +1,21 @@
+name: oprep_style
+description: "OPrep game-look shared primitives (ALFA Academy): colours, slanted/chamfered shapes, slim buttons, cards and chips. Used by the app and every OPrep package."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# No assets, no fonts: the host app provides Mukta + SpaceGrotesk.
+flutter:

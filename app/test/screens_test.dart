@@ -1,6 +1,7 @@
 // हर मुख्य स्क्रीन का screenshot (golden), हिंदी और English दोनों में।
 // चलाएँ: flutter test --update-goldens test/screens_test.dart
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +26,6 @@ import 'package:oprep/screens/cloud_ui.dart';
 import 'package:oprep/screens/community.dart';
 import 'package:oprep/screens/about.dart';
 import 'package:oprep/screens/arcade.dart';
-import 'package:oprep/screens/qfilter_sheet.dart';
 import 'package:oprep/screens/study_finder.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show SilentArcadeSound;
 import 'package:oprep/screens/coins_hub.dart';
@@ -35,6 +35,7 @@ import 'package:oprep/screens/jobs.dart';
 import 'package:oprep/screens/eligibility.dart';
 import 'package:oprep/screens/exam_info.dart';
 import 'package:oprep/screens/launchers.dart';
+import 'package:oprep/widgets/paged_reader.dart';
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/onboarding.dart';
 import 'package:oprep/screens/oneliners.dart';
@@ -61,6 +62,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 /// बुधवार 2 दिसंबर 2026, सुबह 10 बजे (रविवार/सोमवार वाले कार्ड नहीं)
@@ -289,7 +291,9 @@ void main() {
       final m = st.repo.manifestIfLoaded('sipahi')!;
       await t.pumpWidget(app(st, NotesScreen(exam: 'sipahi', topic: m.topicById['bio-1-1']!)));
       await shot(t, n(14, 'notes'));
-      await t.drag(find.byType(Scrollable).first, const Offset(0, -1600));
+      // किताब जैसे पन्ने: तालिका वाला पन्ना
+      final rd = t.state<PagedReaderState>(find.byType(PagedReader));
+      rd.goTo(1, animate: false);
       await shot(t, n(14, 'notes_table'));
       await teardown(t);
     });
@@ -485,26 +489,7 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('$lang filter sheet', (t) async {
-      _phone(t);
-      final st = await seeded(t, lang: lang);
-      final m = st.repo.manifestIfLoaded('sipahi')!;
-      await t.pumpWidget(app(
-          st,
-          Scaffold(
-              body: Builder(
-                  builder: (c) => Center(
-                      child: FilledButton(
-                          onPressed: () => showQFilterSheet(c,
-                              exam: 'sipahi', counts: Future.value(m.subject('history')!.qtc), initial: const QFilter(level: 3, types: {'sequence'})),
-                          child: const Text('go')))))));
-      await settle(t);
-      await t.tap(find.text('go'));
-      await shot(t, n(35, 'filter_sheet'));
-      // 0 वाले chips बंद (इतिहास में कथन-कारण नहीं)
-      expect(countFor(m.subject('history')!.qtc, types: {'assertion'}), 0);
-      await teardown(t);
-    });
+    // (35 filter_sheet: पुराना PyqChooser हटा — खंड C, 20 दिसं: PYQ सीधे साझा MCQ-सेटअप; जाँच k_study_mcq_test में)
 
     testWidgets('$lang onboarding level step', (t) async {
       _phone(t);

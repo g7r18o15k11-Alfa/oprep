@@ -51,6 +51,23 @@ void main() {
       await t.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/shop_gear_${lang}_full.png'));
     });
+    testWidgets('shop: कम सिक्कों पर "ख़रीदें" की जगह छूने पर पॉपअप $lang', (t) async {
+      _phone(t, h: 3900);
+      final bought = <String>[];
+      await t.pumpWidget(_app(_shop(lang, onBuy: (id, _) => bought.add(id))));
+      await t.pumpAndSettle();
+      final pill = find.textContaining(lang == 'hi' ? 'सिक्के और!' : 'more coins!').first;
+      await t.ensureVisible(pill);
+      await t.tap(pill);
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shop_no_coins_dialog')), findsOneWidget);
+      expect(find.text(lang == 'hi' ? 'सिक्के कम हैं' : 'Not enough coins'), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/shop_no_coins_$lang.png'));
+      await t.tap(find.text(lang == 'hi' ? 'ठीक है' : 'OK'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shop_no_coins_dialog')), findsNothing);
+      expect(bought, isEmpty);
+    });
     testWidgets('shop power-ups $lang', (t) async {
       _phone(t, h: 1100);
       await t.pumpWidget(_app(_shop(lang, tab: 1)));

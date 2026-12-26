@@ -33,7 +33,7 @@ The Communist Party of India (CPI) has two 'births': the first abroad (Tashkent,
 - The **Dutt-Bradley Thesis** is a theoretical document associated with the communist movement in India. (UPSC 2010)
 - Some names that appear together in exams: **Tej Bahadur Sapru** (President of the All India Liberal Federation), **K. C. Neogy** (Member of the Constituent Assembly), **P. C. Joshi** (General Secretary of the Communist Party of India). (UPSC 2019)
 
-## 3. Kanpur and Meerut conspiracy cases
+## 3. Kanpur (1924) and Meerut (1929) conspiracy cases
 
 The colonial government conducted two major trials to crush the communists. A comparison of both at a glance:
 
@@ -82,7 +82,7 @@ Read the story of the labor movement in three phases: first, factory laws and ea
 > - **First Factory Act** = 1881; **First Trade Union Act** = 1926; **First modern labour union** = Madras Labour Union (1918, Wadia); **First nationwide organization / oldest federation** = AITUC (1920).
 > - **Negative options:** V. V. Giri (later President) was not associated with the founding of AITUC; **Sarala Devi Chaudhurani** was not a female leader organizing workers in the strikes of the 1920s; the 1881 Act was not for wages or unions.
 
-## 5. Peasant movements before the Kisan Sabha
+## 5. Peasant movements before the Kisan Sabha (1917–1930s)
 
 Remember peasant movements in pairs of region, leader, and demand. Awadh, Bardoli, and tribal rebellions are the most frequently asked.
 
@@ -111,7 +111,7 @@ Remember peasant movements in pairs of region, leader, and demand. Awadh, Bardol
 > - Standard answer: Leader of Bardoli (1928) was **Sardar Vallabhbhai Patel**; Gandhiji did not lead it. In some exams, the option 'follower of Gandhiji' has also been written; that is for Patel only.
 > - The title 'Sardar' was given by the women of Bardoli, seeing his organizational ability after/during the movement.
 
-## 6. All India Kisan Sabha and later peasant struggles
+## 6. All India Kisan Sabha (1936) and later peasant struggles
 
 In 1936, the first nationwide organization of peasants was formed. Remember its leaders, place, and year firmly.
 

@@ -2,9 +2,11 @@
 //   • हर सवाल: पूरा वाक्य वाला लेबल **खाने के ऊपर** · साफ़ भरा हुआ खाना (theme: C.fieldFill + 1.5 px C.fieldLine) ·
 //     focus पर सुनहरी चमक · "यह क्यों पूछा? ▾" छोटा और बाद में · ग़लती उसी खाने पर लाल।
 //   • खंड SectionBox में (सुनहरी पट्टी वाली हेडिंग) — boxes.dart।
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder, ChamferShape;
 
 /// एक सवाल: लेबल (+ वैकल्पिक) · खाना · क्यों पूछा (तह) · ग़लती
 class FieldBlock extends StatefulWidget {
@@ -33,12 +35,12 @@ class _FieldBlockState extends State<FieldBlock> {
       padding: const EdgeInsets.only(top: 6, bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text(widget.label, style: ts(15.5, w: FontWeight.w800, h: 1.3))),
+          Expanded(child: Text(widget.label, style: ts(14.5, w: FontWeight.w800, h: 1.3))),
           if (widget.optional) ...[
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: C.fieldLine)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 5, side: BorderSide(color: C.fieldLine))),
               child: Text(s.t('optional_short'), style: ts(12.5, c: C.muted, w: FontWeight.w700)),
             ),
           ],
@@ -69,7 +71,7 @@ class _FieldBlockState extends State<FieldBlock> {
                     const Icon(Icons.help_outline_rounded, size: 16, color: C.muted),
                     const SizedBox(width: 4),
                     Text(s.t('ob_why'), style: ts(12.5, c: C.muted, w: FontWeight.w700)),
-                    Icon(_why ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: C.muted),
+                    DropArrow(open: _why, size: 18, color: C.muted),
                   ]),
                 ),
               ),
@@ -104,9 +106,10 @@ class _GlowFocusState extends State<GlowFocus> {
       onFocusChange: (v) => setState(() => _on = v),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: _on && !still ? [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 14, spreadRadius: -2)] : null,
+        // दौर 2: चमक भी खाने जैसे कटे कोनों में (पहले गोल 14)
+        decoration: ShapeDecoration(
+          shape: const ChamferShape(cut: 8),
+          shadows: _on && !still ? [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 14, spreadRadius: -2)] : const [],
         ),
         child: widget.child,
       ),
@@ -114,9 +117,8 @@ class _GlowFocusState extends State<GlowFocus> {
   }
 }
 
-/// dropdown का डिब्बा — TextField जैसा ही (भराव + किनारा)
-BoxDecoration fieldBox({bool error = false}) => BoxDecoration(
+/// dropdown का डिब्बा — TextField जैसा ही (भराव + किनारा, कटे कोने — दौर 2, पहले गोल 14)
+ShapeDecoration fieldBox({bool error = false}) => ShapeDecoration(
       color: C.fieldFill,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: error ? C.hard : C.fieldLine, width: error ? 2 : 1.5),
+      shape: ChamferShape(cut: 8, side: BorderSide(color: error ? C.hard : C.fieldLine, width: error ? 2 : 1.5)),
     );

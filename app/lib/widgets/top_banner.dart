@@ -2,6 +2,7 @@
 // • पत्ता: ऊपर से खिसककर आता है, ~3 s रुककर ऊपर चला जाता है; आधा-पारदर्शी; छूने पर सही पन्ना। एक समय पर एक, बाकी
 //   कतार में (अधिकतम 4)। सिर्फ़ उस छात्र से जुड़ी घटनाएँ — दूसरे छात्रों की गतिविधि नाम से सबको कभी नहीं (doc 06)।
 // • "+N सिक्के": सिक्के बढ़ते ही हेडर के सिक्का-pill से उठता सुनहरा "+N" (खेल जैसा) — ऐप में कहीं भी।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
@@ -10,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 class TopBanner {
   TopBanner({required this.text, this.sub, this.icon = Icons.notifications_active_rounded, this.color = C.gold, this.onTap, this.group});
@@ -26,7 +28,7 @@ class TopBanner {
 }
 
 /// पत्तों की कतार (पूरे ऐप में एक)
-class TopBanners extends ChangeNotifier {
+class TopBanners extends ChangeNotifier with SafeNotifier {
   TopBanners._();
   static final instance = TopBanners._();
 
@@ -176,7 +178,7 @@ class _BannerCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
                 decoration: BoxDecoration(
-                  color: const Color(0xE6141A25),
+                  color: const Duo(0xE6141A25, 0xE6FFFDF6),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: b.color.withValues(alpha: .8), width: 1.4),
                   boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 4))],
@@ -185,7 +187,7 @@ class _BannerCard extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(b.color, .3), border: Border.all(color: b.color)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(b.color, .3), border: Border.all(color: b.color)), // oval-ok: सूचना-आइकन का गोला (बटन नहीं)
                     child: Icon(b.icon, color: b.color, size: 20),
                   ),
                   const SizedBox(width: 10),
@@ -307,11 +309,10 @@ class _CoinGainLayerState extends State<CoinGainLayer> with TickerProviderStateM
               child: Container(
                 key: ValueKey('coin_gain_${g.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: const Color(0xFFFFF3C4), width: 1.2),
-                  boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 12, spreadRadius: -2)],
+                decoration: ShapeDecoration(
+                  gradient: const LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
+                  shape: const SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFF3C4, 0xFF725C03), width: 1.2)),
+                  shadows: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 12, spreadRadius: -2)],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.toll_rounded, size: 16, color: C.onGold),
@@ -339,7 +340,7 @@ void errorToast(BuildContext context, String msg, {String? detail}) {
         Text(msg),
         if (detail != null) ...[
           const SizedBox(height: 4),
-          Text(detail, key: const ValueKey('err_detail'), style: const TextStyle(fontSize: 11.5, color: Color(0xFFB8BFCC), fontFamily: 'monospace', height: 1.25)),
+          Text(detail, key: const ValueKey('err_detail'), style: const TextStyle(fontSize: 11.5, color: Duo(0xFFB8BFCC, 0xFF555E7A), fontFamily: 'monospace', height: 1.25)),
         ],
       ]),
     ));

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorAvatar;
 
 import '../audio/game_music.dart';
@@ -13,6 +15,7 @@ import '../drill/engine.dart';
 import '../drill/match.dart';
 import '../drill/numpad.dart';
 import '../drill/pace.dart';
+import '../drill/resume.dart';
 import '../ui/common.dart';
 import '../ui/confetti.dart';
 import '../ui/env.dart';
@@ -62,7 +65,39 @@ class DrillPlayConfig {
     this.play,
     this.musicStyle,
     this.fixedSeconds,
+    this.streakCoins,
+    this.rainOnly = false,
+    this.questionLang,
+    this.mcqTools = false,
+    this.marking,
+    this.resumeFrom = const [],
+    this.onAnswers,
   });
+
+  /// खंड C (निदेशक, 20 दिसं): MCQ-सेटअप पर चुनी प्रश्न-भाषा ('hi' / 'en'); खेल की हिं/EN भाषा-स्थिति ([_qLang]) इसी से शुरू
+  /// होती है — चलते MCQ का भाषा-बटन वही स्थिति बदलता है। null = ऐप की भाषा।
+  final String? questionLang;
+
+  /// फ़ोन-जाँच 3 (निदेशक, 20 दिसं), खंड B — MCQ-अभ्यास के औज़ार: नतीजे में हर प्रश्न का scroll-बॉक्स (प्रश्न, सही उत्तर,
+  /// आपका उत्तर, सही/ग़लत, व्याख्या) · प्रश्न के नीचे [पिछला प्रश्न] [हिं|EN] [अगला प्रश्न]।
+  final bool mcqTools;
+
+  /// आयोग वाली मार्किंग; null = खेल वाले अंक (रफ़्तार + लड़ी)
+  final McqMarking? marking;
+
+  /// अधूरा MCQ फिर से: पहले हल हो चुके प्रश्न (गिनती/नतीजे में जुड़ते हैं; ऐप को दोबारा नहीं भेजे जाते)
+  final List<(DrillItem, McqResumeEntry)> resumeFrom;
+
+  /// हर उत्तर के बाद (पहला राउंड, "ग़लतियाँ सुधारें" नहीं) अब तक के उत्तर; [done] = राउंड पूरा (रिकॉर्ड मिटाएँ)
+  final void Function(List<McqResumeEntry> answers, bool done)? onAnswers;
+
+  /// दौर 2 (निदेशक, 20 दिसं): MCQ-अभ्यास में **हर बार एक ही लेआउट** — प्रश्न नीचे, विकल्प ऊपर से गिरते (रेन)।
+  /// true = लंबे/कथन/सुमेलन वाले प्रश्न भी "स्थिर मैदान" या "जोड़ी-बोर्ड" में नहीं जाते (वाक्य-क्रम/नंबर-पैड वैसे ही)।
+  final bool rainOnly;
+
+  /// v0.3.9: coins the host pays for the n-th right answer in a row — shown on the 5/10-streak banner ("बोनस +10 ₵").
+  /// null = the banner shows the game's streak points.
+  final int Function(int streak)? streakCoins;
 
   /// v0.3.8 (निदेशक): हर प्रश्न का तय समय (MCQ-अभ्यास = 30 s) — परीक्षा-गति/रफ़्तार-स्तर नहीं। null = पुराना नियम।
   final double? fixedSeconds;
@@ -196,10 +231,21 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   final Set<int> _hidden = {};
   bool _frozen = false;
   bool _paused = false;
+
+  /// 25 दिसं (निदेशक): MCQ के बीच का सवाल — 'leave' (वापस जाना) या 'finish' (जल्दी समाप्त करें); तब खेल रुका रहता है
+  String? _ask;
   bool _ruleBook = false;
   String? _banner;
   String? _praise;
   int _bannerTier = 0;
+
+  /// v0.3.9: 0 none · 1 "🔥 5 STREAK!" · 2 "⚡ 10 STREAK!" (big banner + voice; 10 adds confetti)
+  int _big = 0;
+  String _bigSub = '';
+  int _confetti = 0;
+
+  /// v0.3.9: bumps on every judged answer — a late timer of an old answer never advances a newer one
+  int _seq = 0;
   int _wrongShake = 0;
   StageOutcome _stage = StageOutcome.stay;
   bool _levelUp = false;
@@ -229,6 +275,18 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   bool _fetching = false;
   bool _exhausted = false;
 
+  // ---- फ़ोन-जाँच 3, खंड B: हर हल किए प्रश्न का लेखा (पहला राउंड) — नतीजा-बॉक्स, "पिछला प्रश्न", अधूरा-MCQ रिकॉर्ड
+  final List<_Logged> _log = [];
+
+  /// "पिछला प्रश्न" से देखा जा रहा प्रश्न ([_log] का सूचकांक); null = खेल चल रहा है
+  int? _peek;
+  bool _seeded = false;
+
+  /// राउंड पूरा होने के बाद ("फिर खेलें") रिकॉर्ड नहीं
+  bool _logOff = false;
+  final ScrollController _reviewScroll = ScrollController();
+  final ScrollController _peekScroll = ScrollController();
+
   // sentence-builder (type b)
   List<String> _bTiles = const [];
   final List<int> _bPlaced = [];
@@ -247,7 +305,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   late final AnimationController _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   /// v0.3.8 (निदेशक): MCQ के पीछे हल्की चलती पृष्ठभूमि (हल्के-इफ़ेक्ट / कम-हलचल में स्थिर)
-  late final AnimationController _bg = AnimationController(vsync: this, duration: const Duration(seconds: 16));
+  late final AnimationController _bg = AnimationController(vsync: this, duration: const Duration(seconds: 12));
   late final FxController _fxc = FxController(lite: env.hooks.liteEffects);
   final _stackKey = GlobalKey();
 
@@ -378,7 +436,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         if (box == null || !mounted) return;
         final p = d.fxAt!.alongSize(box.size);
         _fxc.burst(p, AC.lime, big: true, seed: 4);
-        _fxc.pop(p + const Offset(0, -30), '+${DrillRules.points(elapsedSec: 2, limitSec: _limit) + DrillRules.streakBonus(_run.streak)}', AC.yellow);
+        _fxc.pop(p + const Offset(0, -30), '+${cfg.marking != null ? McqMarking.fmt(cfg.marking!.right) : DrillRules.points(elapsedSec: 2, limitSec: _limit) + DrillRules.streakBonus(_run.streak)}', AC.yellow);
         _fxc.frozen = const Duration(milliseconds: 270);
         _fxc.now = _fxc.frozen!;
         setState(() {});
@@ -389,7 +447,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   @override
   void dispose() {
     env.hooks.record.pauseRequests?.removeListener(_hostPause);
-    env.hooks.music?.stop();
+    // F1: केवल अपना संगीत (देर से आया dispose नए खेल का संगीत न काटे); start चल रहा हो तब भी native तक जाता है
+    env.hooks.music?.stop(owner: this);
     unawaited(env.hush());
     if (widget.debug == null) env.hooks.record.onPlayLeave?.call();
     _next?.cancel();
@@ -402,6 +461,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _autoNext?.cancel();
     _hintAnim.dispose();
     _fxc.dispose();
+    _reviewScroll.dispose();
+    _peekScroll.dispose();
     super.dispose();
   }
 
@@ -423,7 +484,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     if (want != null && max != null && max > 0 && !_rocketish && !_redeeming && _run.answered == 0) {
       _run = DrillRun(roundSize: want.clamp(1, max), shields: cfg.shields);
     }
-    unawaited(env.hooks.music?.start(_style));
+    _seedResume();
+    unawaited(env.hooks.music?.start(_style, owner: this));
     _musicLevel = 0;
     // the host may have paused while the intro ran
     if (env.hooks.record.pauseRequests?.value == true && !_paused) _pause(fromHost: true);
@@ -493,7 +555,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   // ------------------------------------------------------------------ v0.3.7 question language (हिं / EN)
 
   /// The language the student switched to in this game (null = the app's language).
-  String? _qLang;
+  late String? _qLang = widget.config.questionLang;
 
   DrillItem _inLang(DrillItem it) {
     final want = _qLang;
@@ -523,7 +585,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final it = _inLang(item);
     _it = it;
     if (it.deckId != null) _decks.add(it.deckId!);
-    _skin = cfg.numpad ? cfg.skin : DrillRules.skinFor(it, cfg.skin, matchBoard: cfg.matchBoard);
+    _skin = cfg.numpad ? cfg.skin : DrillRules.skinFor(it, cfg.skin, matchBoard: cfg.matchBoard, rainOnly: cfg.rainOnly);
     if (_skin == DrillSkin.match && cfg.skin != DrillSkin.rain && cfg.skin != DrillSkin.arena) _skin = DrillSkin.match;
     _limit = _limitFor(it);
     _picked = null;
@@ -632,8 +694,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _clock.stop();
     final ms = _ms;
     final ok = k != null && k == it.correctIndex;
-    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, chosenIndex: k == null || k < 0 ? null : k, skinUsed: _skin);
+    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, chosenIndex: k == null || k < 0 ? null : k, skinUsed: _skin, attempted: typed != null);
     _report(it, ok, ms, chosen: typed ?? (k == null || k < 0 ? null : it.options[k]));
+    _logAnswer(it, k == null || k < 0 ? null : k, typed, ok);
     if (cfg.timer == DrillTimerMode.fall) _fall.record(ok);
     if (ok && _speedChip && _rainSpeed == RainSpeed.fast) _run.score += FallRules.fastBonus;
     setState(() {
@@ -665,8 +728,17 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   void _reward(DrillAnswer a, Offset? at) {
     final tier = DrillRules.effectTier(a.streak);
-    env.thump(tier, milestone: a.milestone);
+    final seq = ++_seq;
+    // v0.3.9 (निदेशक): सही = चमकीली "डिंग", हर लगातार सही पर एक सुर ऊँची (+7 तक); पड़ाव पर ऊपर से बड़ी धुन
+    _ding(a.streak, a.milestone);
     if (DrillRules.claps(a.streak)) env.sfx(Sfx.clap);
+    _big = a.streak == 10 ? 2 : (a.streak == 5 ? 1 : 0);
+    if (_big > 0) {
+      final coins = cfg.streakCoins?.call(a.streak) ?? 0;
+      final b = coins > 0 ? '$coins ${env.s.t('ff.coinUnit')}' : (cfg.marking != null ? null : '${a.bonus} ${env.s.t('ff.ptUnit')}');
+      _bigSub = b == null ? env.s.t(_big == 2 ? 'ff.big10Sub0' : 'ff.big5Sub0') : env.s.f(_big == 2 ? 'ff.big10Sub' : 'ff.big5Sub', {'b': b});
+      if (_big == 2) _confetti++;
+    }
     if (_wave) env.sfx(Sfx.orb);
     if (_rocket) {
       env.sfx(Sfx.boost);
@@ -676,13 +748,20 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final size = box?.size ?? const Size(360, 640);
     final p = at ?? Offset(size.width / 2, size.height * (_wave ? 0.32 : 0.42));
     _fxc.burst(p, const [AC.lime, AC.yellow, AC.orange, AC.pink, AC.purple][tier], big: a.milestone, seed: _run.answered);
-    _fxc.pop(p + const Offset(0, -26), '+${a.total}', AC.yellow);
+    _fxc.pop(p + const Offset(0, -26), '+${cfg.marking != null ? McqMarking.fmt(cfg.marking!.right) : a.total}', AC.yellow);
     _praise = env.s.t(DrillRules.praiseKey(a.streak));
-    _banner = a.streak >= 2 ? env.s.f('ff.streak', {'n': a.streak, 'b': a.bonus}) : null;
+    _banner = a.streak >= 2 ? (cfg.marking != null ? env.s.f('ff.streakN', {'n': a.streak}) : env.s.f('ff.streak', {'n': a.streak, 'b': a.bonus})) : null;
     _bannerTier = tier;
     _fx.forward(from: 0);
-    final waits = <Future<void>>[Future<void>.delayed(FeelTimings.nextAfterCorrect)];
     final it = _it!;
+    // v0.3.9: व्याख्या हो तो हरे डिब्बे में पढ़ने का समय; 5/10 की लड़ी पर बैनर + आवाज़ का समय ("अगला सवाल ▶" से तुरंत आगे)
+    final hasWhy = (it.explanation ?? '').trim().isNotEmpty;
+    final wait = _big == 2 ? 2200 : (_big == 1 ? 1600 : (hasWhy ? 1900 : FeelTimings.nextAfterCorrect.inMilliseconds));
+    final waits = <Future<void>>[Future<void>.delayed(Duration(milliseconds: wait))];
+    if (_big > 0) {
+      final line = env.s.t(_big == 2 ? 'ff.big10Say' : 'ff.big5Say');
+      waits.add(env.say(line, speechLang(env.lang)).timeout(const Duration(seconds: 4), onTimeout: () {}));
+    }
     if (cfg.speakOnCorrect && it.speak != null && env.hooks.speak != null && env.soundOn) {
       waits.add(
         () async {
@@ -693,12 +772,36 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       );
     }
     Future.wait(waits).then((_) {
-      if (!mounted || _phase != _Phase.right) return;
+      if (!mounted || _phase != _Phase.right || seq != _seq) return;
       _goNext();
     });
   }
 
+  /// v0.3.9: right-answer sound — bright ding, +1 semitone per answer in a row (cap +7); milestone adds the big jingle
+  /// a moment later (effects no longer take audio focus, so both are heard). Heavy haptic on milestones.
+  void _ding(int streak, bool milestone) {
+    if (env.soundOn) env.hooks.music?.duck(450);
+    env.sfx(dingFor(streak));
+    if (milestone) {
+      Future<void>.delayed(const Duration(milliseconds: 170), () {
+        if (mounted) env.sfx(Sfx.jingleBig);
+      });
+    }
+    if (env.haptics) milestone ? HapticFeedback.heavyImpact() : HapticFeedback.mediumImpact();
+  }
+
+  /// v0.3.9: "अगला सवाल ▶" — व्याख्या पढ़ ली, तुरंत आगे
+  void _nextNow() {
+    if (!_answered || _paused) return;
+    _next?.cancel();
+    _seq++;
+    unawaited(env.hush());
+    _goNext();
+  }
+
   void _miss(DrillAnswer a) {
+    _seq++;
+    _big = 0;
     env.buzz();
     _musicFor(0);
     _banner = null;
@@ -710,8 +813,95 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   void _goNext() {
-    if (!mounted || _paused) return;
+    if (!mounted || _paused || _peek != null) return;
     _advance();
+  }
+
+  // ------------------------------------------------------------------ फ़ोन-जाँच 3, खंड B: लेखा · पिछला/अगला · अधूरा MCQ
+
+  /// अधूरा MCQ "आगे करें": पहले के उत्तर गिनती/नतीजे में (एक ही बार; अंक/लड़ी नए सिरे से — पुराने उत्तर पर अंक नहीं)
+  void _seedResume() {
+    if (_seeded || cfg.resumeFrom.isEmpty || _redeeming || _run.answered > 0) return;
+    _seeded = true;
+    for (final (it, e) in cfg.resumeFrom) {
+      final k = e.chosen == null ? null : _indexOfText(it, e.chosen!);
+      _run.submit(item: it, isCorrect: e.ok, ms: 0, allottedSec: _limitFor(it), chosenIndex: k, attempted: e.chosen != null);
+      _log.add(_Logged(it, k, k == null ? e.chosen : null, e.ok));
+    }
+    _run
+      ..score = 0
+      ..streak = 0
+      ..bestStreak = 0
+      ..totalMs = 0
+      ..examAnswered = 0
+      ..examMs = 0
+      ..examAllottedSec = 0;
+  }
+
+  int? _indexOfText(DrillItem it, String text) {
+    var k = it.options.indexOf(text);
+    if (k < 0) k = it.alt?.call()?.options.indexOf(text) ?? -1;
+    return k < 0 ? null : k;
+  }
+
+  void _logAnswer(DrillItem it, int? chosen, String? typed, bool ok) {
+    if (_redeeming || _logOff) return;
+    _log.add(_Logged(it, chosen, typed, ok));
+    _emitLog(done: false);
+  }
+
+  void _emitLog({required bool done}) {
+    final f = cfg.onAnswers;
+    if (f == null || widget.debug != null) return;
+    f([
+      for (final l in _log)
+        McqResumeEntry(id: l.item.id, chosen: l.typed ?? (l.chosen == null || l.chosen! >= l.item.options.length ? null : l.item.options[l.chosen!]), ok: l.ok),
+    ], done);
+  }
+
+  /// "अगला प्रश्न": उत्तर हो चुका = तुरंत आगे; अभी उत्तर नहीं = छोड़ें (समय-ख़त्म जैसा, नतीजे में "छोड़ा") और आगे
+  void _navNext() {
+    if (_paused || _phase == _Phase.over || _hintOn || _it == null || _peek != null) return;
+    if (_phase == _Phase.ask) {
+      if (_skin == DrillSkin.match) {
+        _checkMatch(timedOut: true);
+      } else {
+        _judge(null);
+      }
+    }
+    _nextNow();
+  }
+
+  /// "पिछला प्रश्न": खेल रुकता है (घड़ी, अपने-आप आगे जाना), पिछला हल किया प्रश्न अपने उत्तर और सही उत्तर के साथ
+  void _openPeek(int k) {
+    if (_log.isEmpty || _phase == _Phase.over || _paused) return;
+    _clock.stop();
+    _next?.cancel();
+    _hintTimer?.cancel();
+    unawaited(env.hush());
+    setState(() => _peek = k.clamp(0, _log.length - 1));
+    if (_peekScroll.hasClients) _peekScroll.jumpTo(0);
+  }
+
+  void _peekTo(int k) {
+    if (k >= _log.length) {
+      _closePeek();
+      return;
+    }
+    setState(() => _peek = math.max(0, k));
+    if (_peekScroll.hasClients) _peekScroll.jumpTo(0);
+  }
+
+  /// खेल पर लौटें: बिना उत्तर वाला प्रश्न = घड़ी वहीं से चले; उत्तर हो चुका = "अगला प्रश्न" दबाने तक वहीं
+  void _closePeek() {
+    if (_peek == null) return;
+    setState(() => _peek = null);
+    if (_paused) return;
+    if (_hintOn) {
+      _hintTimer = Timer(const Duration(milliseconds: 900), _endHint);
+    } else if (_phase == _Phase.ask && !_frozen) {
+      _clock.forward();
+    }
   }
 
   // ------------------------------------------------------------------ match
@@ -744,8 +934,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final res = _board!.check();
     final right = res.where((r) => r).length;
     final ok = !timedOut && right == res.length;
-    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, matchRight: right, matchTotal: res.length, skinUsed: DrillSkin.match);
+    final a = _run.submit(item: it, isCorrect: ok, ms: ms, allottedSec: _limit, matchRight: right, matchTotal: res.length, skinUsed: DrillSkin.match, attempted: !timedOut);
     _report(it, ok, ms, chosen: timedOut ? null : '$right/${res.length}', pairsRight: right, pairsTotal: res.length);
+    _logAnswer(it, null, timedOut ? null : '$right/${res.length}', ok);
     env.sfx(Sfx.snap);
     setState(() {
       _matchResults = res;
@@ -804,14 +995,19 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _clock.stop();
     _next?.cancel();
     _rocketTimer?.cancel();
-    env.hooks.music?.stop();
-    final hadBest = (env.progress.best[DrillRecords.scoreKey(cfg.recordKey)] ?? 0) > 0;
+    env.hooks.music?.stop(owner: this);
+    final hadBest = (env.progress.best[cfg.marking != null ? DrillRecords.percentKey(cfg.recordKey) : DrillRecords.scoreKey(cfg.recordKey)] ?? 0) > 0;
     if (!_redeeming) {
-      _records = DrillRecords.save(env.progress, cfg.recordKey, _run);
+      if (cfg.marking case final m?) _run.score = m.total(_run).round();
+      _records = DrillRecords.save(env.progress, cfg.recordKey, _run, percent: cfg.marking != null);
       env.score = math.max(env.score, _run.score);
       env.commit();
       widget.onRoundEnd?.call(_run);
       _mainRun = _run;
+      if (!_logOff) {
+        _emitLog(done: true);
+        _logOff = true;
+      }
       // "पहले ये याद कर लें" — weak round from an Essential Kit deck (or a maths generator with a matching deck)
       final q = StudyFirstQuery(sourceId: widget.source.id, deckIds: {..._decks}, accuracy: _run.accuracy, timeouts: _run.timeouts, answered: _run.answered);
       env.hooks.onRoundEnd?.call(q);
@@ -875,7 +1071,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _clock.stop();
     _hintTimer?.cancel();
     env.clock.pause();
-    env.hooks.music?.pause();
+    env.hooks.music?.pause(owner: this);
     unawaited(env.hush());
     setState(() => _paused = true);
     if (!fromHost) env.hooks.record.onGamePause?.call(true);
@@ -884,7 +1080,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   void _resume({bool fromHost = false}) {
     if (!_paused) return;
     env.clock.start();
-    env.hooks.music?.resume();
+    env.hooks.music?.resume(owner: this);
     if (!fromHost) env.hooks.record.onGamePause?.call(false);
     if (!_beforePlayDone) {
       setState(() {
@@ -908,12 +1104,89 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     }
   }
 
+  void _onBack() {
+    if (_ask != null) return _askNo();
+    if (_ruleBook) return setState(() => _ruleBook = false);
+    if (_peek != null) return _closePeek();
+    _askFor('leave');
+  }
+
+  void _askFor(String what) {
+    if (_phase == _Phase.over || _ask != null || (what == 'finish' && _log.isEmpty)) return;
+    _pause();
+    setState(() => _ask = what);
+  }
+
+  void _askNo() {
+    setState(() => _ask = null);
+    _resume();
+  }
+
+  void _askYes() {
+    final leave = _ask == 'leave';
+    _ask = null;
+    if (leave) {
+      Navigator.of(context).pop(); // उत्तर हर प्रश्न पर लिखे जा चुके हैं (_emitLog); अगली बार "आगे करें"
+    } else {
+      _resume();
+      _endRound(); // अब तक के उत्तरों का नतीजा; बाकी प्रश्न ग़लत नहीं गिने जाते
+    }
+  }
+
+  Widget _askCard() {
+    final s = env.s;
+    final leave = _ask == 'leave';
+    final n = _log.length;
+    final total = _run.roundSize;
+    final left = total > n ? total - n : 0;
+    final body = leave
+        ? (n == 0 ? s.t('mrb.leaveB0') : (cfg.onAnswers != null ? s.f('mrb.leaveB', {'n': n}) : s.t('mrb.leaveBx')))
+        : s.f('mrb.finishB', {'n': n, 'm': left});
+    return ColoredBox(
+      key: ValueKey('mcq_ask_$_ask'),
+      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Panel(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Icon(leave ? Icons.help_rounded : Icons.flag_rounded, color: AC.gold, size: 44),
+                const SizedBox(height: 6),
+                Text(s.t(leave ? 'mrb.leaveT' : 'mrb.finishT'), textAlign: TextAlign.center, style: h2),
+                const SizedBox(height: 6),
+                Text(body, textAlign: TextAlign.center, style: small.copyWith(color: AC.text, fontSize: 14.5, height: 1.4)),
+                const SizedBox(height: 14),
+                PillButton(key: const ValueKey('mcq_ask_no'), label: s.t('mrb.stay'), icon: Icons.play_arrow_rounded, onTap: _askNo),
+                const SizedBox(height: 8),
+                GhostButton(
+                  key: const ValueKey('mcq_ask_yes'),
+                  label: s.t(leave ? 'mrb.leaveYes' : 'mrb.finishYes'),
+                  icon: leave ? Icons.logout_rounded : Icons.flag_rounded,
+                  color: leave ? AC.red : AC.green,
+                  onTap: _askYes,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   // ------------------------------------------------------------------ build
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      // MCQ के बीच से सीधे बाहर नहीं: पहले पूछें (उत्तर न खोएँ)
+      canPop: !cfg.mcqTools || _phase == _Phase.over || widget.debug != null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
       child: Scaffold(
         backgroundColor: AC.bg,
         body: SafeArea(
@@ -932,7 +1205,16 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
               Positioned.fill(
                 child: IgnorePointer(child: CustomPaint(painter: FxPainter(_fxc))),
               ),
-              if (_banner != null && _phase == _Phase.right)
+              if (_big > 0 && _phase == _Phase.right)
+                Positioned(
+                  top: 120,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(child: Center(child: BigStreakBanner(key: ValueKey('big_streak_$_big'), title: env.s.t(_big == 2 ? 'ff.big10' : 'ff.big5'), sub: _bigSub, big: _big == 2, still: _reduce))),
+                ),
+              if (_big == 2 && _phase == _Phase.right && !_reduce)
+                Positioned.fill(child: IgnorePointer(child: ConfettiBurst(key: ValueKey('streak_confetti_$_confetti'), trigger: _confetti, autoPlay: true, origin: const Alignment(0, -0.4)))),
+              if (_banner != null && _phase == _Phase.right && _big == 0)
                 Positioned(
                   top: 88,
                   left: 0,
@@ -943,7 +1225,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     ),
                   ),
                 ),
-              if (_paused) Positioned.fill(child: _pauseCard()),
+              if (_peek != null && _phase != _Phase.over) Positioned.fill(child: _peekView()),
+              if (_paused) Positioned.fill(child: _ask == null ? _pauseCard() : _askCard()),
               if (_phase == _Phase.over) Positioned.fill(child: _result()),
             ],
           ),
@@ -958,7 +1241,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
       child: Row(
         children: [
-          RoundIcon(icon: Icons.close_rounded, label: s.t('btn.exit'), bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
+          RoundIcon(icon: Icons.close_rounded, label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -974,13 +1257,22 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
               ],
             ),
           ),
+          if (cfg.marking case final m?)
+            // आयोग वाले अंक: "14/20" (मिले, कटौती घटाकर / पूरे राउंड के)
+            Text(
+              _run.roundSize > 0 ? '${McqMarking.fmt(m.total(_run))}/${McqMarking.fmt(_run.roundSize * m.right)}' : McqMarking.fmt(m.total(_run)),
+              key: const ValueKey('mcq_marks'),
+              semanticsLabel: '${s.t('ff.res.points')} ${McqMarking.fmt(m.total(_run))}',
+              style: numStyle(18, color: AC.yellow),
+            )
+          else
           TweenAnimationBuilder<double>(
             tween: Tween(end: _run.score.toDouble()),
             duration: const Duration(milliseconds: 260),
             builder: (_, v, _) => Text('${v.round()}', style: numStyle(20, color: AC.yellow)),
           ),
           if (_speedChip) ...[const SizedBox(width: 4), _speedPill()],
-          if (_it?.alt != null) ...[const SizedBox(width: 4), _langPill()],
+          if (_it?.alt != null && !_navShown) ...[const SizedBox(width: 4), _langPill()],
           SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
           RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, onTap: _pause),
         ],
@@ -995,7 +1287,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final on = cur == code;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(color: on ? AC.gold : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        decoration: ShapeDecoration(color: on ? const Color(0xFFF5C451) : Colors.transparent, shape: const SlantBorder(slant: 5)),
         child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF1A1205) : AC.text, height: 1.1)),
       );
     }
@@ -1010,10 +1302,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         child: Container(
           constraints: const BoxConstraints(minHeight: 34),
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A2130),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AC.gold.withValues(alpha: 0.8), width: 1.3),
+          decoration: ShapeDecoration(
+            color: const Duo(0xFF1A2130, 0xFFF4EBD3),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.8), width: 1.3)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
         ),
@@ -1035,10 +1326,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         child: Container(
           constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: c.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: c.withValues(alpha: 0.7)),
+            shape: SlantBorder(slant: 7, side: BorderSide(color: c.withValues(alpha: 0.7))),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1161,11 +1451,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final s = env.s;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: AC.blueBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AC.blue.withValues(alpha: 0.5)),
-      ),
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.blue.withValues(alpha: 0.5))), color: AC.blueBg),
       child: Text(
         '${s.t('qt.${it.qtype}')}: ${DrillTiming.format(_limit, env.lang)}',
         style: tiny.copyWith(color: AC.blue, fontWeight: FontWeight.w800),
@@ -1199,7 +1485,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final total = _run.roundSize;
     if (total <= 0 || _rocket) return null;
     final n = (_answered || _phase == _Phase.over ? _run.answered : _run.answered + 1).clamp(1, total);
-    return GoldRibbon(env.s.f('dq.n', {'a': n, 'b': total}), key: const ValueKey('dq_strip'), icon: Icons.help_center_rounded, size: 16);
+    // v0.4: बड़ी तिरछी सुनहरी पट्टी + सिर्फ़ इसी पर चमक; हर नए प्रश्न पर एक बार प्रवेश
+    return QuestionBand(env.s.f('dq.n', {'a': n, 'b': total}), key: const ValueKey('dq_strip'), still: _reduce || env.hooks.liteEffects);
   }
 
   /// Feedback line under the question (rule / explanation on a wrong answer; redemption shows the rule first).
@@ -1209,39 +1496,66 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     if (_phase == _Phase.wrong) {
       final timeout = _picked == null && _pad == null && _matchResults == null && !(_skin == DrillSkin.builder && _bPlaced.length == _bTiles.length);
       final rule = it.rule ?? it.explanation;
+      // v0.3.9 (निदेशक): व्याख्या अपने अलग डिब्बे में — ग़लत पर लाल पट्टी + सही उत्तर, नीचे हरा "व्याख्या ▸"
       return Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Column(
-          children: [
-            Text(
-              '${timeout ? '${s.t('ff.timeout')} · ' : ''}${s.f('ff.rightAnswer', {'a': it.answer})}',
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: small.copyWith(color: AC.green, fontWeight: FontWeight.w800),
-            ),
-            if (rule != null)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: AC.orangeBg, borderRadius: BorderRadius.circular(10)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.lightbulb_rounded, size: 16, color: AC.orange),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        rule,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700),
-                      ),
+        padding: const EdgeInsets.only(top: 8),
+        child: Container(
+          key: const ValueKey('dq_explain_wrong'),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.red.withValues(alpha: 0.55))), color: const Duo(0xFF1A1012, 0xFFF1E9EB)),
+          clipBehavior: Clip.antiAlias,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: AC.red),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(9, 6, 6, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // सही उत्तर + "अगला सवाल ▶" एक ही पंक्ति में (छोटे फ़ोन 320×640 पर भी जगह बचे)
+                        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                          Expanded(
+                            child: Text(
+                              '${timeout ? '${s.t('ff.timeout')} · ' : ''}${s.f('ff.rightAnswer', {'a': it.answer})}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: small.copyWith(color: AC.green, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          if (!_navShown) ...[const SizedBox(width: 6), _nextBtn()],
+                        ]),
+                        if (rule != null) ...[
+                          const SizedBox(height: 2),
+                          _whyText(rule, AC.green, lines: MediaQuery.sizeOf(context).height < 700 ? 2 : 4),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-          ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    if (_phase == _Phase.right && (it.explanation ?? '').trim().isNotEmpty && !cfg.speakOnCorrect) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Container(
+          key: const ValueKey('dq_explain'),
+          padding: const EdgeInsets.fromLTRB(9, 6, 6, 6),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.green, width: 1.6)), color: AC.greenBg,
+            
+            
+            shadows: [BoxShadow(color: AC.green.withValues(alpha: 0.18), blurRadius: 10, spreadRadius: -2)]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [_whyText(it.explanation!, AC.green), if (!_navShown) _nextBtn()],
+          ),
         ),
       );
     }
@@ -1276,6 +1590,354 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     return const SizedBox.shrink();
   }
 
+  /// "व्याख्या ▸ …"
+  Widget _whyText(String text, Color c, {int lines = 4}) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: '${env.s.t('ff.explain')} ▸ ', style: small.copyWith(color: c, fontWeight: FontWeight.w900)),
+        TextSpan(text: text, style: small.copyWith(color: AC.text, fontWeight: FontWeight.w600, height: 1.35)),
+      ],
+    ),
+    maxLines: lines,
+    overflow: TextOverflow.ellipsis,
+  );
+
+  /// छोटा "अगला सवाल ▶" (48 का tap-क्षेत्र, दिखने में पतला)
+  Widget _nextBtn() => Align(
+    alignment: Alignment.centerRight,
+    child: Semantics(
+      button: true,
+      label: env.s.t('ff.nextQ'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('dq_next'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _nextNow,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 6), gradient: const LinearGradient(colors: [Color(0xFFFFE08A), AC.gold])),
+            // ▶ आइकन से (अक्षर कई फ़ोन पर इमोजी बन जाता है)
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: Text(env.s.t('ff.nextQ'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: const Color(0xFF1A1205), fontWeight: FontWeight.w900, height: 1.1))),
+                const Icon(Icons.play_arrow_rounded, size: 17, color: Color(0xFF1A1205)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // ---------------- फ़ोन-जाँच 3, खंड B: [पिछला प्रश्न] [हिं|EN] [अगला प्रश्न] · पिछला प्रश्न देखना · नतीजा-बॉक्स ----------------
+
+  /// प्रश्न के नीचे की पंक्ति (MCQ-अभ्यास, रेन, नंबर-पैड नहीं)
+  bool get _navShown => cfg.mcqTools && _skin == DrillSkin.rain && _pad == null;
+
+  Widget _navRow() {
+    final s = env.s;
+    return Padding(
+      key: const ValueKey('mcq_nav'),
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 10,
+            child: _navBtn(
+              const ValueKey('mcq_prev'),
+              s.t('mrb.prevS'),
+              Icons.chevron_left_rounded,
+              lead: true,
+              onTap: _log.isEmpty || _paused ? null : () => _openPeek(_log.length - 1),
+            ),
+          ),
+          if (_it?.alt != null) ...[const SizedBox(width: 4), _langPill()],
+          const SizedBox(width: 4),
+          Expanded(
+            flex: 16,
+            child: _navBtn(const ValueKey('mcq_finish'), s.t('mrb.finish'), Icons.flag_rounded,
+                lead: true, tone: AC.green, onTap: _log.isEmpty || _paused || _phase == _Phase.over ? null : () => _askFor('finish')),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            flex: 10,
+            child: _navBtn(const ValueKey('mcq_next'), s.t('mrb.nextS'), Icons.chevron_right_rounded, gold: true, onTap: _phase == _Phase.over ? null : _navNext),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// पतला तिरछा बटन (दिखने में 34, छूने का क्षेत्र 40); [gold] = मुख्य (अगला), बाक़ी नीली रेखा
+  Widget _navBtn(Key key, String label, IconData icon, {bool lead = false, bool gold = false, Color tone = AC.blue, VoidCallback? onTap}) {
+    final on = onTap != null;
+    final fg = gold ? const Color(0xFF1A1205) : (on ? AC.text : AC.muted);
+    final ic = Icon(icon, size: 18, color: fg);
+    final txt = Text(label, maxLines: 1, style: small.copyWith(fontSize: 13, fontWeight: FontWeight.w900, color: fg, height: 1.1));
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: 40,
+          child: Center(
+            child: Opacity(
+              opacity: on ? 1 : 0.45,
+              child: Container(
+                height: 34,
+                padding: EdgeInsets.only(left: lead ? 4 : 10, right: lead ? 10 : 4),
+                decoration: ShapeDecoration(
+                  gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), AC.gold]) : null,
+                  color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
+                  shape: SlantBorder(slant: 8, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: 0.7), width: 1.3)),
+                  shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 2.5))] : null,
+                ),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: lead ? [ic, const SizedBox(width: 2), txt] : [txt, const SizedBox(width: 2), ic])),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "पिछला प्रश्न" का पन्ना: प्रश्न · विकल्प (सही हरा, आपका ग़लत लाल) · व्याख्या · [पिछला] [अगला / खेल पर लौटें]
+  Widget _peekView() {
+    final s = env.s;
+    final k = _peek!.clamp(0, _log.length - 1);
+    final l = _log[k];
+    final it = _inLang(l.item);
+    final total = _run.roundSize > 0 ? _run.roundSize : _log.length;
+    final last = k >= _log.length - 1;
+    return Material(
+      key: const ValueKey('mcq_peek'),
+      color: AC.bg,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 2, 10, 0),
+            child: Row(
+              children: [
+                RoundIcon(icon: Icons.close_rounded, label: s.t('mrb.back'), bg: Colors.transparent, onTap: _closePeek),
+                Expanded(child: QuestionBand(s.f('mrb.peek', {'a': k + 1, 'b': total}), still: true)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: _peekScroll,
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  env.hooks.questionBuilder?.call(context, it, it.lang ?? env.lang) ??
+                      Text(it.hasBlank ? it.displayPrompt : it.prompt, style: h3.copyWith(fontSize: 17, height: 1.42)),
+                  const SizedBox(height: 10),
+                  for (var i = 0; i < it.options.length; i++) _peekOption(it, i, l),
+                  if (l.typed != null && l.chosen == null) ...[
+                    const SizedBox(height: 4),
+                    Text('${s.t('mrb.yours')}: ${l.typed}', style: small.copyWith(color: l.ok ? AC.green : AC.red, fontWeight: FontWeight.w800)),
+                  ],
+                  if (l.chosen == null && l.typed == null) ...[
+                    const SizedBox(height: 4),
+                    Text('${s.t('mrb.yours')}: ${s.t('mrb.none')}', style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800)),
+                  ],
+                  if ((it.explanation ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.green.withValues(alpha: 0.7))), color: AC.greenBg),
+                      child: _whyText(it.explanation!, AC.green, lines: 40),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _navBtn(const ValueKey('peek_prev'), s.t('mrb.prev'), Icons.chevron_left_rounded, lead: true, onTap: k == 0 ? null : () => _peekTo(k - 1)),
+                    ),
+                  ),
+                  if (l.item.alt != null) ...[const SizedBox(width: 6), _langPill(), const SizedBox(width: 6)],
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: _navBtn(
+                        const ValueKey('peek_next'),
+                        last ? s.t('mrb.back') : s.t('mrb.next'),
+                        Icons.chevron_right_rounded,
+                        gold: true,
+                        onTap: () => _peekTo(k + 1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _peekOption(DrillItem it, int i, _Logged l) {
+    final right = i == it.correctIndex;
+    final mine = l.chosen == i;
+    final c = right ? AC.green : (mine ? AC.red : AC.line);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 7, 10, 7),
+        decoration: ShapeDecoration(
+          color: right ? const Duo(0xFF14532D, 0xFFC5F1D7) : (mine ? const Duo(0xFF5B1E24, 0xFFEDC9CD) : const Duo(0xFF161B26, 0xFFFFFDF6)),
+          shape: SlantBorder(slant: 8, side: BorderSide(color: c, width: right || mine ? 1.6 : 1)),
+        ),
+        child: Row(
+          children: [
+            Text('${String.fromCharCode(65 + i)}.', style: numStyle(13, color: right ? AC.green : (mine ? AC.red : AC.muted))),
+            const SizedBox(width: 8),
+            Expanded(child: Text(it.options[i], style: body.copyWith(fontSize: 15, fontWeight: FontWeight.w700, height: 1.3))),
+            if (right) const Icon(Icons.check_rounded, size: 18, color: AC.green) else if (mine) const Icon(Icons.close_rounded, size: 18, color: AC.red),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// नतीजे में "हर प्रश्न का नतीजा": scroll होने वाला डिब्बा — प्रश्न, सही उत्तर, आपका उत्तर, सही/ग़लत, व्याख्या
+  Widget _reviewBox() {
+    final s = env.s;
+    final h = (MediaQuery.sizeOf(context).height * 0.36).clamp(190.0, 340.0);
+    final c = _log.where((l) => l.ok).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.fact_check_rounded, color: AC.gold, size: 18),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(s.t('mrb.title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3.copyWith(fontSize: 15.5, color: AC.gold)),
+            ),
+            Text(s.f('mrb.sum', {'c': c, 'w': _log.length - c}), style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w800)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Container(
+          key: const ValueKey('mcq_review_box'),
+          height: h,
+          decoration: ShapeDecoration(
+            color: const Duo(0xFF0E131D, 0xFFFFFDF6),
+            shape: ChamferShape(cut: 8, side: BorderSide(color: AC.gold.withValues(alpha: 0.5))),
+          ),
+          child: Scrollbar(
+            controller: _reviewScroll,
+            thumbVisibility: true,
+            // डिब्बे का अंत/शुरुआत आने पर उँगली का खिसकना नतीजे के पूरे पन्ने को खिसकाए (बटन तक पहुँच बनी रहे)
+            child: Builder(
+              builder: (bc) => NotificationListener<OverscrollNotification>(
+                onNotification: (n) {
+                  if (n.dragDetails == null) return false;
+                  final outer = Scrollable.maybeOf(bc)?.position;
+                  if (outer == null || !outer.hasContentDimensions) return false;
+                  final to = (outer.pixels + n.overscroll).clamp(outer.minScrollExtent, outer.maxScrollExtent);
+                  if (to != outer.pixels) outer.jumpTo(to);
+                  return true;
+                },
+                child: ListView.separated(
+                  physics: const ClampingScrollPhysics(),
+                  controller: _reviewScroll,
+                  padding: const EdgeInsets.fromLTRB(7, 7, 10, 7),
+                  itemCount: _log.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 6),
+                  itemBuilder: (_, i) => _reviewRow(i),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _reviewRow(int i) {
+    final s = env.s;
+    final l = _log[i];
+    final it = _inLang(l.item);
+    final skipped = l.chosen == null && l.typed == null;
+    final col = l.ok ? AC.green : (skipped ? AC.muted : AC.red);
+    final yours = l.typed ?? (l.chosen != null && l.chosen! < it.options.length ? it.options[l.chosen!] : null);
+    final exp = (it.explanation ?? '').trim();
+    Widget kv(String k, String v, Color c) => Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$k: ', style: tiny.copyWith(color: AC.muted, fontWeight: FontWeight.w800)),
+            TextSpan(text: v, style: small.copyWith(color: c, fontWeight: FontWeight.w800, height: 1.3)),
+          ],
+        ),
+      ),
+    );
+    return Container(
+      key: ValueKey('mcq_review_$i'),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 7),
+      decoration: ShapeDecoration(
+        color: col.withValues(alpha: 0.07),
+        shape: ChamferShape(cut: 6, side: BorderSide(color: col.withValues(alpha: 0.55))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(s.f('mrb.q', {'n': i + 1}), style: tiny.copyWith(color: AC.gold, fontWeight: FontWeight.w900)),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: ShapeDecoration(color: col.withValues(alpha: 0.2), shape: SlantBorder(slant: 5, side: BorderSide(color: col))),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(l.ok ? Icons.check_rounded : (skipped ? Icons.remove_rounded : Icons.close_rounded), size: 13, color: col),
+                    const SizedBox(width: 2),
+                    Text(s.t(l.ok ? 'mrb.right' : (skipped ? 'mrb.skip' : 'mrb.wrong')), style: tiny.copyWith(color: col, fontWeight: FontWeight.w900, height: 1.1)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            it.hasBlank ? it.displayPrompt : it.prompt,
+            maxLines: 8,
+            overflow: TextOverflow.ellipsis,
+            style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700, height: 1.35),
+          ),
+          kv(s.t('mrb.correct'), it.answer, AC.green),
+          kv(s.t('mrb.yours'), yours ?? s.t('mrb.none'), l.ok ? AC.green : (skipped ? AC.muted : AC.red)),
+          if (exp.isNotEmpty) ...[const SizedBox(height: 3), _whyText(exp, AC.green, lines: 12)],
+        ],
+      ),
+    );
+  }
+
   String? get _fill {
     final it = _it!;
     if (_phase == _Phase.right || _phase == _Phase.wrong) return it.answer;
@@ -1290,17 +1952,25 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final style = it.numericAnswer != null && len < 16
         ? numStyle(compact ? 28 : 38)
         : (len < 45
-              ? h1.copyWith(fontSize: compact ? 20 : 25, height: 1.4)
+              ? h1.copyWith(fontSize: compact ? 21 : 26, height: 1.38, fontWeight: FontWeight.w900)
               : len < 90
-              ? h1.copyWith(fontSize: compact ? 18 : 21, height: 1.4)
-              : h2.copyWith(height: 1.4));
+              ? h1.copyWith(fontSize: compact ? 18.5 : 22, height: 1.38, fontWeight: FontWeight.w900)
+              : h2.copyWith(fontSize: 18.5, height: 1.38, fontWeight: FontWeight.w900));
+    // v0.4 (निदेशक): प्रश्न-पैनल साफ़ दिखे — सुनहरा 1.5 px किनारा + ऊपर हल्की चमक
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
         color: AC.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-        border: Border(top: BorderSide(color: cfg.accent, width: 2)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+        border: Border.all(color: AC.gold.withValues(alpha: 0.75), width: 1.5),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(AC.card, AC.gold, 0.10)!, AC.card],
+          stops: const [0, 0.35],
+        ),
+        boxShadow: [BoxShadow(color: AC.gold.withValues(alpha: 0.22), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, -3))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1308,7 +1978,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           // v0.3.7: एक ही पंक्ति — [प्रश्न 3 / 10] [⏱ आड़ी पट्टी] [🔊] (पट्टी हो तो समय-chip नहीं; सेकंड पट्टी में दिखते हैं)
           Row(
             children: [
-              ?(strip ?? chip),
+              // 320 चौड़े फ़ोन पर पट्टी जगह से बड़ी न हो (Flexible → अक्षर छोटे होकर समा जाएँ)
+              if (strip ?? chip case final lead?) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 170), child: lead),
               const SizedBox(width: 10),
               Expanded(child: _timer()),
               _speakBtn(),
@@ -1317,6 +1988,31 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           if (strip == null && chip == null && _skin == DrillSkin.rain && _pad == null)
             Text(env.s.t('ff.tapRight'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
           const SizedBox(height: 4),
+          if (fill && cfg.rainOnly && _pad == null)
+            // दौर 2 (MCQ-अभ्यास, हमेशा रेन): पूरा प्रश्न — कथन-सूची/तालिका ऐप के अपने ढाँचे में, लंबा हो तो खिसकाएँ (कटे नहीं)
+            Expanded(
+              child: SingleChildScrollView(
+                key: const ValueKey('rain_q_scroll'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Shake(
+                      trigger: _wrongShake,
+                      child: env.hooks.questionBuilder?.call(context, it, _itLang) ??
+                          BlankText(
+                            text: it.hasBlank ? it.displayPrompt : it.prompt,
+                            fill: it.hasBlank ? _fill : null,
+                            style: _longRainQ ? h3.copyWith(fontSize: 17, height: 1.42) : style,
+                            align: _longRainQ ? TextAlign.start : TextAlign.center,
+                          ),
+                    ),
+                    _feedback(),
+                  ],
+                ),
+              ),
+            ),
+          if (fill && cfg.rainOnly && _pad == null && _navShown) _navRow(),
+          if (!(fill && cfg.rainOnly && _pad == null)) ...[
           if (fill) const Spacer(),
           if (!(_skin == DrillSkin.rain && _pad != null))
             Shake(
@@ -1326,6 +2022,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           if (_pad != null) _padDisplay(),
           _feedback(),
           if (fill) const Spacer(),
+          ],
         ],
       ),
     );
@@ -1342,11 +2039,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       margin: const EdgeInsets.only(top: 6),
       constraints: const BoxConstraints(minWidth: 120),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: AC.card2,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c, width: 2),
-      ),
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: c, width: 2)), color: AC.card2),
       child: Text(
         p.typed.isEmpty ? ' ' : p.typed,
         textAlign: TextAlign.center,
@@ -1356,10 +2049,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   Color _optColor(int k, [Color? tint]) {
-    if (!_answered) return tint == null ? const Color(0xFF1F2A3F) : Color.lerp(tint, const Color(0xFF101626), 0.74)!;
-    if (k == _it!.correctIndex) return const Color(0xFF14532D);
-    if (k == _picked) return const Color(0xFF5B1E24);
-    return const Color(0xFF161B26);
+    if (!_answered) return tint == null ? const Duo(0xFF1F2A3F, 0xFFF4EBD3) : Color.lerp(tint, const Duo(0xFF101626, 0xFFFFFDF6), 0.74)!;
+    if (k == _it!.correctIndex) return const Duo(0xFF14532D, 0xFFC5F1D7);
+    if (k == _picked) return const Duo(0xFF5B1E24, 0xFFEDC9CD);
+    return const Duo(0xFF161B26, 0xFFFFFDF6);
   }
 
   Color? _optBorder(int k, [Color? tint]) {
@@ -1378,6 +2071,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     Color? tint,
     double radius = 16,
     bool letter = false,
+    double slant = 0,
+    int? maxLines,
   }) {
     final it = _it!;
     final text = it.options[k];
@@ -1393,33 +2088,39 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         color: _optColor(k, tint),
         border: _optBorder(k, tint),
         radius: radius,
+        slant: slant,
         glow: glow && !_answered ? (tint ?? cfg.accent) : (_answered && k == it.correctIndex ? AC.green : null),
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: letter ? 13 : 10),
+        padding: maxLines != null
+            ? EdgeInsets.symmetric(horizontal: slant > 0 ? 14 : 10, vertical: 4)
+            : EdgeInsets.symmetric(horizontal: slant > 0 ? 14 : 10, vertical: letter ? 13 : 10),
         semanticsLabel: text,
         child: () {
           final label = Text(
             text,
             textAlign: center ? TextAlign.center : TextAlign.start,
-            maxLines: letter ? 4 : 3,
+            maxLines: maxLines ?? (letter ? 4 : 3),
             overflow: TextOverflow.ellipsis,
             style: numeric ? numStyle(fontSize + 4) : body.copyWith(fontSize: fontSize, fontWeight: FontWeight.w800, height: 1.25),
           );
           if (!letter) return label;
           final c = _optBorder(k, tint) ?? cfg.accent;
+          final dot = maxLines != null ? 24.0 : 32.0;
           return Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: dot,
+                height: dot,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: c.withValues(alpha: 0.2),
-                  border: Border.all(color: c, width: 1.5),
-                ),
-                child: Text(String.fromCharCode(65 + k), style: numStyle(15, color: c)),
+                decoration: slant > 0
+                    ? ShapeDecoration(shape: ChamferShape(cut: 5, side: BorderSide(color: c, width: 1.5)), color: c.withValues(alpha: Duo.light ? .1 : 0.2))
+                    : BoxDecoration(
+                        shape: BoxShape.circle, // oval-ok: क्रमांक-गोला
+                        color: c.withValues(alpha: Duo.light ? .1 : 0.2),
+                        border: Border.all(color: c, width: 1.5),
+                      ),
+                child: Text(String.fromCharCode(65 + k), style: numStyle(maxLines != null ? 12.5 : 15, color: c)),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: maxLines != null ? 8 : 10),
               Expanded(child: label),
             ],
           );
@@ -1462,6 +2163,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   // ---------------- rain ----------------
 
+  /// MCQ-अभ्यास में लंबा/सजा (कथन-सूची, सुमेलन-तालिका) प्रश्न — नीचे का हिस्सा थोड़ा बड़ा और खिसकने वाला
+  bool get _longRainQ => cfg.rainOnly && _pad == null && (_it!.prompt.length > 110 || _it!.match != null || _it!.options.length > 4);
+
   Widget _rain() {
     return Column(
       children: [
@@ -1489,7 +2193,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           _questionPanel(compact: true),
           ColoredBox(color: AC.card, child: _input()),
         ] else
-          Expanded(flex: 2, child: _questionPanel(fill: true)),
+          // दौर 2: लंबा प्रश्न (कथन/सुमेलन) नीचे के आधे हिस्से में पूरा दिखे (खिसकाकर), विकल्प ऊपर गिरते रहें
+          Expanded(flex: _longRainQ ? 3 : 2, child: _questionPanel(fill: true)),
       ],
     );
   }
@@ -1497,11 +2202,18 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   List<Widget> _fallingOptions(Size area) {
     final it = _it!;
     final n = it.options.length;
-    final lanes = n <= 3 ? n : (n == 4 ? 2 : 3);
+    // दौर 2 (निदेशक, 20 दिसं): लंबे विकल्प (कथन/सुमेलन वाले) पूरी चौड़ाई की एक-एक पट्टी में गिरते हैं — पढ़ने लायक़;
+    // छोटे विकल्प पहले की तरह 2–3 कतारों (lanes) में।
+    final longest = it.options.fold<int>(0, (a, o) => math.max(a, o.length));
+    final wide = longest > 14 && cfg.rainOnly;
+    final lanes = wide ? 1 : (n <= 3 ? n : (n == 4 ? 2 : 3));
     final rows = (n + lanes - 1) ~/ lanes;
     const pad = 8.0;
     final laneW = (area.width - pad * (lanes + 1)) / lanes;
-    const chipH = 60.0;
+    const gap = 8.0;
+    // पट्टी की ऊँचाई: जगह के हिसाब से (60 तक; बहुत तंग हो तो 40 से कम नहीं)
+    final fit = (area.height - 16 - gap * (rows - 1)) / rows;
+    final chipH = wide ? fit.clamp(40.0, 54.0) : fit.clamp(44.0, 60.0);
     final landY = area.height - chipH - 10;
     return [
       for (var i = 0; i < n; i++)
@@ -1513,21 +2225,30 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             double y;
             if (_reduce) {
               // reduced motion: options rest in a grid; the ring shows the time
-              final top = (area.height - rows * (chipH + 12)) / 2;
-              y = top + row * (chipH + 12);
+              final top = math.max(4.0, (area.height - rows * (chipH + gap)) / 2);
+              y = top + row * (chipH + gap);
             } else {
               // director (v0.3.2): all options are fully visible at the top from the very first frame,
               // then fall together; every option reaches the ground exactly when the time is up.
               const top = 8.0;
-              final startY = top + row * (chipH + 10) + (lane.isOdd ? 6.0 : 0.0);
-              final land = landY - (rows - 1 - row) * (chipH + 10) - (lane.isOdd ? 0.0 : 6.0);
+              final startY = top + row * (chipH + gap) + (lane.isOdd ? 6.0 : 0.0);
+              final land = math.max(startY, landY - (rows - 1 - row) * (chipH + gap) - (lane.isOdd ? 0.0 : 6.0));
               y = startY + (land - startY) * _clock.value;
             }
             return Positioned(left: x, top: y, width: laneW, height: chipH, child: child!);
           },
           child: KeyedSubtree(
             key: ValueKey('fall_opt_$i'),
-            child: _optionButton(i, fontSize: it.options[i].length > 14 ? 17 : 22, glow: true, tint: _laneColors[i % _laneColors.length], radius: 28),
+            child: _optionButton(
+              i,
+              fontSize: wide ? (longest > 40 ? 14.5 : 16) : (it.options[i].length > 14 ? 17 : 22),
+              glow: true,
+              tint: _laneColors[i % _laneColors.length],
+              radius: cfg.rainOnly ? 6 : 28,
+              slant: cfg.rainOnly ? 10 : 0,
+              letter: wide,
+              maxLines: wide ? 2 : null,
+            ),
           ),
         ),
     ];
@@ -1548,8 +2269,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFF233054),
-          borderRadius: BorderRadius.circular(32),
+          color: const Duo(0xFF233054, 0xFFCDBF95),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: _phase == _Phase.right ? AC.green : (_phase == _Phase.wrong ? AC.red : cfg.accent), width: 2.5),
           boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
         ),
@@ -1582,11 +2303,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final child = Container(
         constraints: const BoxConstraints(minWidth: 46),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: filled ? Color.lerp(c, AC.bg, 0.7) : const Color(0x22FFFFFF),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: filled ? c : const Color(0x66C9F24D), width: 1.6),
-        ),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: filled ? c : const Duo(0x66C9F24D, 0x664D6407), width: 1.6)), color: filled ? Color.lerp(c, AC.bg, 0.7) : const Duo(0x22FFFFFF, 0x2214192E)),
         child: Text(
           filled ? (i == 0 ? words[i][0].toUpperCase() + words[i].substring(1) : words[i]) : ' ',
           textAlign: TextAlign.center,
@@ -1623,12 +2340,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                       },
                       child: Container(
                         padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC111827),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6),
-                          boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.25), blurRadius: 16)],
-                        ),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6)), color: const Duo(0xCC111827, 0xCCFFFDF6),
+                          
+                          
+                          shadows: [BoxShadow(color: cfg.accent.withValues(alpha: 0.25), blurRadius: 16)]),
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -1676,7 +2391,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
                 decoration: BoxDecoration(
                   color: AC.card,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                   border: Border(top: BorderSide(color: cfg.accent, width: 2)),
                 ),
                 child: Column(
@@ -1748,7 +2463,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final s = env.s;
     const demo = ['I', 'am', 'here'];
     return ColoredBox(
-      color: const Color(0xE60B0E14),
+      color: const Duo(0xE60B0E14, 0xE6FFFDF6),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(22),
@@ -1790,11 +2505,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                               width: bw,
                               height: bh,
                               child: Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0x22FFFFFF),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: const Color(0x66C9F24D), width: 1.4),
-                                ),
+                                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Duo(0x66C9F24D, 0x664D6407), width: 1.4)), color: const Duo(0x22FFFFFF, 0x2214192E)),
                               ),
                             ),
                           );
@@ -1812,11 +2523,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                               height: bh,
                               child: Container(
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: Color.lerp(_laneColors[k], AC.bg, 0.7),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: p >= 1 ? AC.green : _laneColors[k], width: 1.6),
-                                ),
+                                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: p >= 1 ? AC.green : _laneColors[k], width: 1.6)), color: Color.lerp(_laneColors[k], AC.bg, 0.7)),
                                 child: Text(demo[k], style: body.copyWith(fontWeight: FontWeight.w800)),
                               ),
                             ),
@@ -1869,11 +2576,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
               padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
               child: Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AC.card,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: cfg.accent.withValues(alpha: 0.45)),
-                ),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: cfg.accent.withValues(alpha: 0.45))), color: AC.card),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -2091,14 +2794,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                           width: 140,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF4D6),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFF8A6A2A), width: 2),
-                            ),
+                            decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Color(0xFF8A6A2A), width: 2)), color: const Color(0xFFFFF4D6)),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: AC.bg)),
+                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: const Color(0xFF14192E))),
                             ),
                           ),
                         ),
@@ -2123,11 +2822,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                           top: 8,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AC.redBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AC.red),
-                            ),
+                            decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.red)), color: AC.redBg),
                             child: Text(
                               s.t('wave.escaped'),
                               style: small.copyWith(color: AC.redText, fontWeight: FontWeight.w800),
@@ -2171,11 +2866,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     top: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xCC0B0E14),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AC.teal),
-                      ),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.teal)), color: const Duo(0xCC0B0E14, 0xCCFFFDF6)),
                       child: Text(
                         _km >= 100 ? '${s.f('rocket.km', {'n': _km.round()})} · ${s.t('rocket.space')}' : s.f('rocket.km', {'n': _km.round()}),
                         style: numStyle(16, color: AC.teal),
@@ -2204,7 +2895,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       );
     }
     return ColoredBox(
-      color: const Color(0xD90B0E14),
+      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -2234,7 +2925,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   GhostButton(label: s.t('wr.ruleBook'), icon: Icons.menu_book_rounded, color: AC.blue, onTap: () => setState(() => _ruleBook = true)),
                 ],
                 const SizedBox(height: 8),
-                GhostButton(label: s.t('btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+                GhostButton(label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
               ],
             ),
           ),
@@ -2266,7 +2957,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final win = r.accuracy >= 0.8 || (_redeeming && redeemLeft == 0);
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: Color(0xEB0B0E14))),
+        const Positioned.fill(child: ColoredBox(color: Duo(0xEB0B0E14, 0xEBFFFDF6))),
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -2285,7 +2976,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     children: [
                       _stat(s.t('ff.res.accuracy'), '$acc%', acc >= 80 ? AC.green : AC.orange),
                       const SizedBox(width: 6),
-                      _stat(s.t('ff.res.points'), '${r.score}', AC.yellow),
+                      _stat(s.t('ff.res.points'), cfg.marking == null ? '${r.score}' : '${McqMarking.fmt(cfg.marking!.total(r))}/${McqMarking.fmt(r.answered * cfg.marking!.right)}', AC.yellow),
                       const SizedBox(width: 6),
                       _stat(s.t('ff.res.bestStreak'), '${r.bestStreak}', AC.orange),
                     ],
@@ -2298,6 +2989,20 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                       _stat(s.t('ff.res.avg'), s.f('ff.res.avgSec', {'n': r.avgSeconds.toStringAsFixed(1)}), AC.teal),
                     ],
                   ),
+                  if (cfg.marking case final m? when !_redeeming) ...[
+                    const SizedBox(height: 6),
+                    // सही के अंक · कटे अंक · कुल, अलग-अलग
+                    Row(
+                      key: const ValueKey('mcq_marks_split'),
+                      children: [
+                        _stat(s.t('mk.res.gain'), '+${McqMarking.fmt(m.gained(r))}', AC.green),
+                        const SizedBox(width: 6),
+                        _stat(s.t('mk.res.cut'), m.cut(r) > 0 ? McqMarking.fmt(-m.cut(r)) : '0', AC.red),
+                        const SizedBox(width: 6),
+                        _stat(s.t('mk.res.total'), McqMarking.fmt(m.total(r)), AC.yellow),
+                      ],
+                    ),
+                  ],
                   if (paceLine != null) ...[
                     const SizedBox(height: 8),
                     Row(
@@ -2338,11 +3043,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                         key: const ValueKey('stage_levelup'),
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: AC.lime.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AC.lime),
-                        ),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.lime)), color: AC.lime.withValues(alpha: 0.16)),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -2374,7 +3075,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   ] else
                     PillButton(label: s.t('ff.again'), icon: Icons.replay_rounded, onTap: _replay),
                   const SizedBox(height: 8),
-                  GhostButton(label: s.t('btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+                  GhostButton(label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), icon: Icons.logout_rounded, color: AC.muted, onTap: () => Navigator.of(context).maybePop()),
+                  // फ़ोन-जाँच 3, खंड B: हर प्रश्न का नतीजा (बटनों के बाद — लंबा डिब्बा किसी बटन को नीचे न दबाए)
+                  if (cfg.mcqTools && _log.isNotEmpty) ...[const SizedBox(height: 14), _reviewBox()],
                 ],
               ),
             ),
@@ -2388,11 +3091,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   Widget _stat(String label, String value, Color c) => Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      decoration: BoxDecoration(
-        color: AC.card2,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AC.line),
-      ),
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.line)), color: AC.card2),
       child: Column(
         children: [
           FittedBox(
@@ -2439,11 +3138,7 @@ class SpeedChoice extends StatelessWidget {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                decoration: BoxDecoration(
-                  color: sp == value ? speedColor(sp).withValues(alpha: 0.28) : AC.card2,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: sp == value ? speedColor(sp) : AC.line, width: sp == value ? 1.6 : 1),
-                ),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: sp == value ? speedColor(sp) : AC.line, width: sp == value ? 1.6 : 1)), color: sp == value ? speedColor(sp).withValues(alpha: 0.28) : AC.card2),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -2485,15 +3180,11 @@ class StudyFirstCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         key: const ValueKey('study_first'),
-        borderRadius: BorderRadius.circular(14),
+        customBorder: const ChamferShape(cut: 10),
         onTap: sf.open,
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AC.teal.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AC.teal.withValues(alpha: 0.7)),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.teal.withValues(alpha: 0.7))), color: AC.teal.withValues(alpha: 0.12)),
           child: Row(
             children: [
               const Icon(Icons.menu_book_rounded, color: AC.teal, size: 26),
@@ -2523,4 +3214,13 @@ class StudyFirstCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// एक हल किया प्रश्न (नतीजा-बॉक्स / "पिछला प्रश्न"): [chosen] = विकल्प-सूचकांक, [typed] = नंबर-पैड/वाक्य/जोड़ी का उत्तर-पाठ
+class _Logged {
+  const _Logged(this.item, this.chosen, this.typed, this.ok);
+  final DrillItem item;
+  final int? chosen;
+  final String? typed;
+  final bool ok;
 }

@@ -35954,7 +35954,7 @@
     {
      "id": "polity-amendments-015",
      "front_hi": "106वाँ संविधान संशोधन — वर्ष और मुख्य बदलाव",
-     "back_hi": "2023 — 1 मई 2024 के संस्करण तक का अंतिम संशोधन (लोकसभा/विधानसभा में महिलाओं के लिए आरक्षण)",
+     "back_hi": "2023 — नारी शक्ति वंदन अधिनियम: लोकसभा/विधानसभा में महिलाओं के लिए एक-तिहाई आरक्षण (107वें संशोधन के अनुसार पहले परिसीमन के बाद प्रभावी)",
      "front_en": null,
      "back_en": null,
      "tags": [
@@ -35964,6 +35964,20 @@
      "changeable": false,
      "checked_on": null,
      "evidence": "One Hundred and Sixth Amendment) Act, 2023"
+    },
+    {
+     "id": "polity-amendments-016",
+     "front_hi": "107वाँ संविधान संशोधन — वर्ष और मुख्य बदलाव",
+     "back_hi": "2026 — लोकसभा की अधिकतम सीमा 850 (815 + 35), विधानसभा की 650; 12 दिसंबर 2026 से लागू",
+     "front_en": null,
+     "back_en": null,
+     "tags": [
+      "संशोधन"
+     ],
+     "source": "संविधान (107वाँ संशोधन) अधिनियम, 2026 — PIB, विधि एवं न्याय मंत्रालय: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349050 और FAQ https://www.pib.gov.in/PressNoteDetails.aspx?NoteId=161090&ModuleId=4&reg=3&lang=1",
+     "changeable": true,
+     "checked_on": "2026-12-22",
+     "evidence": "The Act was also brought into force on 12 December 2026"
     }
    ]
   },
@@ -36103,30 +36117,30 @@
     {
      "id": "polity-numbers-009",
      "front_hi": "लोकसभा में राज्यों से अधिकतम सदस्य (अनु. 81)",
-     "back_hi": "530",
+     "back_hi": "815 (12 दिसंबर 2026 से, 107वाँ संशोधन; पहले 530)",
      "front_en": null,
      "back_en": null,
      "tags": [
       "संख्या"
      ],
-     "source": "भारत का संविधान (1 मई 2024 तक अद्यतन), विधायी विभाग, विधि एवं न्याय मंत्रालय — https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2024/07/20240716890312078.pdf",
+     "source": "संविधान (107वाँ संशोधन) अधिनियम, 2026 — PIB, विधि एवं न्याय मंत्रालय: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349050 और FAQ https://www.pib.gov.in/PressNoteDetails.aspx?NoteId=161090&ModuleId=4&reg=3&lang=1",
      "changeable": true,
-     "checked_on": "2026-11-29",
-     "evidence": "five hundred and thirty members"
+     "checked_on": "2026-12-22",
+     "evidence": "Up to 815 members will come from States"
     },
     {
      "id": "polity-numbers-010",
      "front_hi": "लोकसभा में संघ राज्यक्षेत्रों से अधिकतम सदस्य (अनु. 81)",
-     "back_hi": "20",
+     "back_hi": "35 (12 दिसंबर 2026 से, 107वाँ संशोधन; पहले 20)",
      "front_en": null,
      "back_en": null,
      "tags": [
       "संख्या"
      ],
-     "source": "भारत का संविधान (1 मई 2024 तक अद्यतन), विधायी विभाग, विधि एवं न्याय मंत्रालय — https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2024/07/20240716890312078.pdf",
+     "source": "संविधान (107वाँ संशोधन) अधिनियम, 2026 — PIB, विधि एवं न्याय मंत्रालय: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349050 और FAQ https://www.pib.gov.in/PressNoteDetails.aspx?NoteId=161090&ModuleId=4&reg=3&lang=1",
      "changeable": true,
-     "checked_on": "2026-11-29",
-     "evidence": "twenty members] to represent the Union territories"
+     "checked_on": "2026-12-22",
+     "evidence": "up to 35 from Union Territories"
     },
     {
      "id": "polity-numbers-011",

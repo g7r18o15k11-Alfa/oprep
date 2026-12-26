@@ -75,6 +75,7 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
                 onChanged: (v) => setState(() => _id = v),
               ),
               const SizedBox(height: Bx.gap),
+              if (_id == null && widget.jobId == null && !d.hasJob(st.exam)) NotCheckedNote(exam: st.exam, showing: job.name.of(lang)),
             ],
             _Header(job: job, lang: lang),
             for (final (gid, parts) in groups)

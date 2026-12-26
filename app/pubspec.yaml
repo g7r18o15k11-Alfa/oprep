@@ -1,7 +1,7 @@
 name: oprep
 description: "OPrep — exam preparation app by ALFA Academy."
 publish_to: 'none'
-version: 0.4.0+18
+version: 0.5.8+28
 
 environment:
   sdk: ^3.14.0
@@ -21,8 +21,8 @@ dependencies:
     path: ../packages/oprep_avatar
   oprep_arcade:
     path: ../packages/oprep_arcade
-  oprep_breakzone:
-    path: ../packages/oprep_breakzone
+  oprep_style:
+    path: ../packages/oprep_style
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
@@ -44,6 +44,10 @@ dependencies:
   path_provider: ^2.1.6
   # v0.3.4 वीडियो के outro में oprep.in का QR (शुद्ध Dart, BSD-3; चित्र हम ख़ुद बनाते हैं — कोई native नहीं)
   qr: ^4.0.1
+  webview_flutter: ^4.14.1
+  # माइंड मैप: textZoom 100 (मूल Java खोल जैसा) के लिए AndroidWebViewController
+  webview_flutter_android: ^4.14.1
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:
@@ -52,71 +56,257 @@ dev_dependencies:
 
 flutter:
   # दो Android ऐप (build.gradle.kts productFlavors): oprep = in.oprep.app (सब परीक्षाएँ), constable = in.oprep.constable
-  # (सिर्फ़ सिपाही)। बिना --flavor के build/test = oprep। दूसरी परीक्षाओं की सामग्री नीचे `flavors: [oprep]` से सिर्फ़ मुख्य ऐप में।
+  # (सिर्फ़ सिपाही)। बिना --flavor के build/test = oprep। दूसरी परीक्षाओं की सामग्री नीचे `flavors: [oprep, direct]` से सिर्फ़ मुख्य ऐप और सीधे APK में (सिपाही-ऐप में नहीं)।
   default-flavor: oprep
   uses-material-design: true
   assets:
-    # alfaacademy.in feeds की ऑफ़लाइन प्रति (करंट अफ़ेयर्स 2026-11-22, नौकरी सूचना 2026-11-28)
+    # alfaacademy.in feeds की ऑफ़लाइन प्रति (करंट अफ़ेयर्स अंक 15, नौकरी सूचना 2026-12-25, en.json = English शब्दकोश)
     - assets/feeds/
+    - assets/feeds/old/
     # v0.3.1 चित्र (असली जैसा 3D ख़ज़ाना-बक्सा, निदेशक-स्वीकृत) — 384² WebP, कुल ~290 KB
     - assets/illustrations/
+    # AI टीचर (दौर 8): सर/मैम के चेहरे (128² PNG) + हाय/बोलना/सुनना के चलते WebP (128², कुल ~485 KB)
+    - assets/ai_teacher/
     - assets/info/
+    # स्टडी नोट्स की PDF की सूची (Drive पते); इंटरनेट से नई सूची आती है (lib/pdf/notes_pdf_repo.dart)
+    - assets/notes_pdf/
+    # गुरुजी चरण 1: सिपाही का ट्रेंड (tools/guru/gen_sipahi_trend.py से; ~240 KB)
+    - assets/guru/
+    - assets/guru/topics/
     # आवाज़ से मार्गदर्शन (AI Awaaz की रिकॉर्ड की गई आवाज़; tools/voice/) — दोनों ऐप-रूपों में, ~3.7 MB
     - assets/voice/hi/
     - assets/voice/en/
+    # माइंड मैप (NCERT बेस्ड माइंड मैप नोट्स; mindmap_app/oprep_pkg/www की हूबहू प्रति, ~5.7 MB) — WebView में स्थानीय खुलता है
+    - assets/mindmap/www/
+    - assets/mindmap/www/fonts/
+    - assets/mindmap/www/img/
+    # AI टीचर पाठ v2.5 (निदेशक-मंज़ूर "प्रतिशत" पाठ; ai_tutor/v2.5/site की हूबहू प्रति, ~4.4 MB) — WebView में स्थानीय खुलता है
+    - assets/ai_lesson/site/
+    - assets/ai_lesson/site/audio/
+    - assets/ai_lesson/site/real/
+    # OPrep Study Bot 🤖 (चैट ट्रायल; /mnt/project-files/study_bot/site की हूबहू प्रति, ~17 MB, ज़्यादातर data/*.json) —
+    # WebView में ऐप के अपने लोकल सर्वर (127.0.0.1) से खुलता है। पैकेज में नया उप-फ़ोल्डर आए तो यहाँ जोड़ें (assets/study_bot/README.md)
+    - assets/study_bot/site/
+    - assets/study_bot/site/data/
     # BEGIN content assets (tools/content_pack/build.py लिखता है)
     - assets/content/
     - path: assets/content/agniveer/
-      flavors: [oprep]
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/art_culture/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/environment/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/agniveer/q/reasoning/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/alp/q/reasoning/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/bihar_gk/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/hindi/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/bssc/q/reasoning/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/capf/q/reasoning/
+      flavors: [oprep, direct]
     - path: assets/content/daroga/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/mocks/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/notes/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/ol/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/bihar_gk/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/bio/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/chemistry/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/current_affairs/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/economy/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/english/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/general_science/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/geography/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/hindi/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/history/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/maths/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/misc/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/physics/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/polity/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/daroga/q/reasoning/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - assets/content/diagrams/
     - path: assets/content/ntpc/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/ntpc/mocks/
-      flavors: [oprep]
+      flavors: [oprep, direct]
+    - path: assets/content/ntpc/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/ntpc/ol/
+      flavors: [oprep, direct]
     - path: assets/content/ntpc/q/general_awareness/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/ntpc/q/maths/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/ntpc/q/reasoning/
-      flavors: [oprep]
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/rpf/q/reasoning/
+      flavors: [oprep, direct]
     - assets/content/sipahi/
     - assets/content/sipahi/mocks/
     - assets/content/sipahi/notes/
@@ -136,20 +326,92 @@ flutter:
     - assets/content/sipahi/q/physics/
     - assets/content/sipahi/q/polity/
     - assets/content/sipahi/q/reasoning/
+    - path: assets/content/ssc_cgl/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/english/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_cgl/q/reasoning/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/mocks/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/ol/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/bio/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/chemistry/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/current_affairs/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/economy/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/english/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/general_science/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/geography/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/history/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/maths/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/misc/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/physics/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/polity/
+      flavors: [oprep, direct]
+    - path: assets/content/ssc_chsl/q/reasoning/
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/mocks/
-      flavors: [oprep]
+      flavors: [oprep, direct]
+    - path: assets/content/sscgd/notes/
+      flavors: [oprep, direct]
+    - path: assets/content/sscgd/ol/
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/q/english/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/q/general_awareness/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/q/hindi/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/q/maths/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     - path: assets/content/sscgd/q/reasoning/
-      flavors: [oprep]
+      flavors: [oprep, direct]
     # END content assets
     # BEGIN master assets (tools/master_pack/build.py लिखता है)
     - assets/master/
@@ -183,3 +445,33 @@ flutter:
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk-Variable.ttf
+    # नोट्स-पाठक के फ़ॉन्ट (OFL, google/fonts) — सिर्फ़ Regular + Bold (APK छोटा रखने को)
+    - family: Hind
+      fonts:
+        - asset: assets/fonts/Hind-Regular.ttf
+        - asset: assets/fonts/Hind-Bold.ttf
+          weight: 700
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+    - family: Martel
+      fonts:
+        - asset: assets/fonts/Martel-Regular.ttf
+        - asset: assets/fonts/Martel-Bold.ttf
+          weight: 700
+    - family: TiroDevanagariHindi
+      fonts:
+        - asset: assets/fonts/TiroDevanagariHindi-Regular.ttf
+    # AI टीचर के बोर्ड की लिखावट (OFL, google/fonts; subset: देवनागरी + Latin) — हिंदी Kalam, अंक/चिह्न Patrick Hand
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/Kalam-Regular.ttf
+    - family: PatrickHand
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf
+    # विज्ञान/गणित के चिह्न (⁻ ⁺ θ α ∠ ⇒ ₙ ∛ …) जो ऊपर के फ़ॉन्टों में नहीं — ताकि किसी फ़ोन पर ख़ाली डिब्बा न दिखे (DejaVu Sans का छोटा हिस्सा)
+    - family: OPrepSymbols
+      fonts:
+        - asset: assets/fonts/OPrepSymbols.ttf

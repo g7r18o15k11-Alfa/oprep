@@ -5,12 +5,14 @@
 कोई नया विषय नहीं गढ़ा जाता। हर अभ्यास-पंक्ति को:
   1. उसी अंक के सबसे मिलते कार्ड से (शब्दों का IDF-भार वाला मेल) उसका tag;
   2. मेल कमज़ोर हो तो keyword-नियम;
-  3. फिर हाथ से जाँचे गए सुधार `ca_tag_overrides.json` ({"ol": {"12": "बिहार"}, "mcq": {...}}) — अंतिम शब्द इन्हीं का।
-तथ्य-पाठ (प्रश्न, उत्तर, विकल्प, व्याख्या) कभी नहीं बदलता: सिर्फ़ हर पंक्ति के अंत में tag जुड़ता है
-(ol: [q, a, tag], mcq: [q, opts, ans, exp, tag]) — ऐप का parser (lib/content/feeds.dart) यही पढ़ता है।
+  3. फिर हाथ से जाँचे गए सुधार `ca_tag_overrides.json` (अंक-वार); अंतिम शब्द इन्हीं का।
+नतीजा `app/assets/feeds/ca-tags.json` = {feedHash(प्रश्न): विषय}। feed की फ़ाइलें नहीं बदलतीं, इसलिए वही अंक वेबसाइट
+से आए तब भी विषय मिलता है। वेबसाइट के नए अंक पर यही नियम ऐप ख़ुद चलाता है (lib/content/ca_tagger.dart);
+नया अंक APK में जोड़ो तो यहाँ जाँचकर --write करो।
 
 चलाएँ:  python3 -I tools/content_pack/ca_tags.py [--write] [--report]
 """
+import gzip
 import json
 import math
 import re
@@ -94,33 +96,57 @@ def tag_all(cards, practice, ovr):
     return out
 
 
-def main():
-    cards_j = json.loads((FEEDS / 'ca-cards.json').read_text('utf-8'))
-    prac = json.loads((FEEDS / 'ca-practice.json').read_text('utf-8'))
-    if cards_j.get('id') != prac.get('id'):
+def feed_hash(s):
+    """app/lib/content/feeds.dart feedHash जैसा ही: FNV-1a 32-bit, UTF-16, base36"""
+    b = ' '.join(s.split()).encode('utf-16-le')
+    h = 0x811c9dc5
+    for i in range(0, len(b), 2):
+        h = ((h ^ (b[i] | b[i + 1] << 8)) * 16777619) & 0xFFFFFFFF
+    out = ''
+    while h:
+        h, r = divmod(h, 36)
+        out = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + out
+    return out or '0'
+
+
+def issues():
+    """APK में रखे सब अंक: (id, cards JSON, practice JSON)"""
+    c = json.loads((FEEDS / 'ca-cards.json').read_text('utf-8'))
+    p = json.loads((FEEDS / 'ca-practice.json').read_text('utf-8'))
+    if c.get('id') != p.get('id'):
         sys.exit('cards और practice अलग अंक के हैं')
-    cards = cards_j['cards']
-    known = {c['tag'] for c in cards}
-    ovr = json.loads(OVR.read_text('utf-8')) if OVR.exists() else {}
-    for kind in ('ol', 'mcq'):
-        for k, v in ovr.get(kind, {}).items():
-            if v and v not in known:
-                sys.exit(f'override {kind}[{k}] = {v}: यह विषय इस अंक में नहीं')
-    tags = tag_all(cards, prac, ovr)
-    if '--report' in sys.argv:
+    yield c['id'], c, p
+    for f in sorted((FEEDS / 'old').glob('*.json.gz'), reverse=True):
+        j = json.loads(gzip.decompress(f.read_bytes()))
+        yield f.name[:-8], j['cards'], j['practice']
+
+
+def main():
+    ovr = json.loads(OVR.read_text('utf-8'))
+    out, hand, total = {}, 0, 0
+    for iid, c, prac in issues():
+        o = ovr.get(iid, {})
         for kind in ('ol', 'mcq'):
-            for i, (r, (tag, why, cid)) in enumerate(zip(prac[kind], tags[kind])):
-                print(f'{kind}[{i}] {tag} <- {why} :: {r[0][:90]} | {(r[1] if kind == "ol" else r[1][r[2]])[:40]}')
+            for k, v in o.get(kind, {}).items():
+                if v not in TAGS_ORDER or int(k) >= len(prac[kind]):
+                    sys.exit(f'{iid} {kind}[{k}] = {v}: ग़लत सुधार')
+        auto, tags = tag_all(c['cards'], prac, {}), tag_all(c['cards'], prac, o)
         for kind in ('ol', 'mcq'):
-            print(kind, Counter(t for t, _, _ in tags[kind]))
+            for i, (r, (t, why, _)) in enumerate(zip(prac[kind], tags[kind])):
+                if t not in TAGS_ORDER:
+                    sys.exit(f'{iid} {kind}[{i}] बिना विषय: {r[0]}')
+                h = feed_hash(r[0])
+                if out.get(h, t) != t:
+                    sys.exit(f'एक ही प्रश्न के दो विषय: {r[0]} ({out[h]} / {t})')
+                out[h] = t
+                total += 1
+                hand += auto[kind][i][0] != t
+                if '--report' in sys.argv:
+                    print(f'{iid} {kind}[{i}] {t} <- {why} :: {r[0][:90]}')
+        print(iid, {k: dict(Counter(t for t, _, _ in tags[k])) for k in tags})
+    print(f'{total} पंक्तियाँ, {len(out)} अलग प्रश्न, हाथ से बदले {hand}')
     if '--write' in sys.argv:
-        before = json.dumps([[r[:2] for r in prac['ol']], [r[:4] for r in prac['mcq']]], ensure_ascii=False)
-        prac['ol'] = [r[:2] + ([t] if t else []) for r, (t, _, _) in zip(prac['ol'], tags['ol'])]
-        prac['mcq'] = [r[:4] + ([t] if t else []) for r, (t, _, _) in zip(prac['mcq'], tags['mcq'])]
-        after = json.dumps([[r[:2] for r in prac['ol']], [r[:4] for r in prac['mcq']]], ensure_ascii=False)
-        assert before == after, 'तथ्य-पाठ बदल गया — रुकें'
-        (FEEDS / 'ca-practice.json').write_text(json.dumps(prac, ensure_ascii=False, separators=(',', ':')), 'utf-8')
-        print('लिखा:', FEEDS / 'ca-practice.json')
+        (FEEDS / 'ca-tags.json').write_text(json.dumps(dict(sorted(out.items())), ensure_ascii=False, separators=(',', ':')), 'utf-8')
 
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@
 // आर्केड hub)।
 // चलाएँ: flutter test test/arcade_integration_test.dart   (goldens: --update-goldens)
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
@@ -78,6 +79,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Future<List<Question>> _qs(WidgetTester t, AppState st, int n) async {
@@ -185,6 +187,9 @@ void main() {
       final (req, cfg) = game.calls.single;
       expect(req.questions.length, 10);
       expect(req.questions.every((q) => q.recall), isTrue);
+      // साझा MCQ-सेटअप का "किस तरह के प्रश्न?" खंड (पहले typeIds null → खंड ग़ायब)
+      expect(req.typeIds, kCommissionQTypes);
+      expect(req.hideEmptyTypes, isTrue, reason: 'Essential Kit: जो प्रश्न-रूप लागू नहीं (कथन/सुमेलन…) वे "जल्द" के साथ नहीं दिखते');
       expect(req.questions.first.toDrillItem('hi')!.kind, DrillKind.fact);
       expect(game.zoneWasOpen, isTrue, reason: 'पढ़ाई-समय StudyZone जैसा गिना जाए');
       expect(st.tracker.inZone, isFalse);
@@ -487,7 +492,6 @@ void main() {
       final m = RegExp(r'^version:\s*(\S+)\+(\d+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync())!;
       expect(appVersion, m.group(1));
       expect(appBuild, int.parse(m.group(2)!));
-      expect((appVersion, appBuild), ('0.4.0', 18));
       for (final f in ['lib/screens/about.dart', 'lib/screens/settings.dart']) {
         final src = File(f).readAsStringSync();
         expect(src.contains('appVersionLabel'), isTrue, reason: f);

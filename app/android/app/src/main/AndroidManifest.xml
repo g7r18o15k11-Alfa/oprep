@@ -8,10 +8,14 @@
     <!-- दौड़ के दौरान स्क्रीन बंद हो तो भी दूरी नापने के लिए location-type foreground service (Android 14+ पर दोनों ज़रूरी) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- वन-लाइनर "ऑडियो सुनिए" स्क्रीन बंद होने पर भी (ListenService.kt); केवल सुनते समय -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- स्क्रीन बंद होने पर GPS updates न रुकें -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Android 13+: दौड़ चलने की सूचना (foreground service notification); पहली बार फ़िज़िकल खोलने पर पूछा जाता है -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- रोज़ की पढ़ाई की याद: फ़ोन दोबारा चालू होने पर अलार्म फिर लगाना (StudyReminder.kt)। अपने-आप मिलने वाली अनुमति। -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- v0.2.1: alfaacademy.in से करंट अफ़ेयर्स और नौकरी सूचना (6 घंटे में अधिकतम एक बार; बिना इंटरनेट भी ऐप पूरा चलता है) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Google sign-in / Firebase की libraries ये दोनों जोड़ देती हैं; OPrep में fingerprint/biometric लॉगिन नहीं है — इसलिए हटाए।
@@ -39,14 +43,17 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- निजता नीति: कोई विज्ञापन-पहचान नहीं (कोई library जोड़ दे तो भी हटे) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <!-- Razorpay (केवल Direct): SDK, उसकी NFC-हटाई और उसके <queries> अब src/direct/AndroidManifest.xml में -->
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:allowAudioPlaybackCapture="true">
+        android:allowAudioPlaybackCapture="true"
+        android:networkSecurityConfig="@xml/network_security_config">
         <!-- v0.3.4: allowAudioPlaybackCapture = छात्र के अपने खेल-वीडियो में OPrep की अपनी आवाज़ें/संगीत आ सकें (Android 10+;
-             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं। -->
+             सिर्फ़ OPrep की रिकॉर्डिंग अपने UID की आवाज़ लेती है)। कोई नई अनुमति नहीं।
+             खंड SB: networkSecurityConfig = केवल 127.0.0.1/localhost पर cleartext (Study Bot का लोकल सर्वर); बाक़ी डिफ़ॉल्ट। -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -68,12 +75,31 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- v0.6 सिक्का लूट का न्योता-लिंक (WhatsApp आदि): https://oprep-packs.web.app/j/?c=CODE → सीधे कमरे में।
+                 autoVerify: Hosting पर /.well-known/assetlinks.json में signing-fingerprint जुड़ते ही लिंक सीधा ऐप खोलेगा;
+                 तब तक लिंक वेब-पन्ना खोलता है, जो oprep://loot/CODE से ऐप खोलता है (ऐप न हो तो इंस्टॉल वाला पन्ना)। -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="oprep-packs.web.app" android:pathPrefix="/j"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="oprep" android:host="loot"/>
+            </intent-filter>
         </activity>
         <!-- v0.3.3 खेल-रिकॉर्डिंग: Android की स्क्रीन-रिकॉर्ड अनुमति के बाद ही चलती service (RecordService.kt) -->
         <service
             android:name=".RecordService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <service
+            android:name=".ListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <!-- v0.3.6 लाइव चैलेंज: data-only FCM संदेश से "स्वीकार करें" बटन वाली सूचना (LiveInvite.kt)। वही c2dm broadcast जो
              Firebase के अपने receivers को मिलता है; android:permission = सिर्फ़ Google Play services भेज सकें (यह
              uses-permission नहीं — ऐप की अनुमतियाँ वही 15)। -->
@@ -83,6 +109,15 @@
             android:permission="com.google.android.c2dm.permission.SEND">
             <intent-filter>
                 <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- रोज़ की पढ़ाई की याद (StudyReminder.kt) -->
+        <receiver
+            android:name=".StudyReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
         <!-- v0.3.3 FCM: token सिर्फ़ login के बाद (PushService.register) — अपने-आप नहीं; Analytics बंद -->
@@ -125,6 +160,11 @@
         <!-- flutter_tts (परीक्षा-जानकारी 🔊, रनिंग घड़ी की आवाज़): Android 11+ package visibility -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- खंड SB2_voice: Study Bot में 🎙 बोलकर पूछना (speech_to_text → फ़ोन की अपनी बोली-पहचान सेवा): Android 11+
+             package visibility। कोई नई अनुमति नहीं — RECORD_AUDIO ऊपर पहले से (खेल-रिकॉर्डिंग), पहली बार माइक छूने पर पूछी जाती है। -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
         <!-- v0.3.4 वीडियो-शेयर: सीधे WhatsApp / Instagram / YouTube (ऐप न हो तो फ़ोन की share sheet), गैलरी में देखना -->
         <package android:name="com.whatsapp"/>

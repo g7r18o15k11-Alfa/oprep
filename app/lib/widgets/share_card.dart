@@ -11,9 +11,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../cloud/photo_service.dart' show PhotoPolicy;
 import '../core/l10n.dart';
 import '../screens/friends.dart' show friendAvatar;
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 enum ShareKind { gameWin, levelUp, badge, streak, rank }
 
@@ -45,7 +47,10 @@ const sharePixelRatio = 3.0;
 
 /// कार्ड का चित्र (ऐप की अपनी डिज़ाइन-भाषा: गहरा पृष्ठ, सुनहरी चमक, अर्थ-रंग)
 class ShareCard extends StatelessWidget {
-  const ShareCard({super.key, required this.ach, required this.size, required this.username, required this.level, required this.equipped});
+  const ShareCard({super.key, required this.ach, required this.size, required this.username, required this.level, required this.equipped, this.photo = false});
+
+  /// अपनी फ़ोटो दिखाएँ? यह चित्र फ़ोन से बाहर जाता है, इसलिए केवल 18+ (वरना कार्टून)
+  final bool photo;
   final ShareAch ach;
   final ShareSize size;
   final String username;
@@ -66,7 +71,7 @@ class ShareCard extends StatelessWidget {
       height: sz.height,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF141B2A), Color(0xFF0B0E14), Color(0xFF07090D)]),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141B2A, 0xFFFFFDF6), Duo(0xFF0B0E14, 0xFFFFFDF6), Duo(0xFF07090D, 0xFFF3ECDA)]),
         ),
         child: Stack(children: [
           // अर्थ-रंग की रोशनी
@@ -88,7 +93,7 @@ class ShareCard extends StatelessWidget {
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: c.withValues(alpha: .8)), color: c.withValues(alpha: .14)),
+                  decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: c.withValues(alpha: .8))), color: c.withValues(alpha: .14)),
                   child: Text(ach.head(s), style: ts(12.5, w: FontWeight.w800, c: c)),
                 ),
               ]),
@@ -97,15 +102,15 @@ class ShareCard extends StatelessWidget {
                 child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
                   Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [BoxShadow(color: c.withValues(alpha: .5), blurRadius: 28)]),
-                    child: friendAvatar(level, equipped, story ? 120 : 100),
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [BoxShadow(color: c.withValues(alpha: .5), blurRadius: 28)]), // oval-ok: गोल अवतार (शेयर-चित्र)
+                    child: friendAvatar(level, equipped, story ? 120 : 100, mine: photo),
                   ),
                   Positioned(
                     right: -10,
                     bottom: -6,
                     child: Container(
                       padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B0E14), border: Border.all(color: c, width: 2)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Duo(0xFF0B0E14, 0xFFFFFDF6), border: Border.all(color: c, width: 2)), // oval-ok: गोल अवतार (शेयर-चित्र)
                       child: Icon(ach.icon, color: c, size: 26),
                     ),
                   ),
@@ -115,8 +120,8 @@ class ShareCard extends StatelessWidget {
               Text(username.isEmpty ? 'OPrep' : '@$username', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, w: FontWeight.w800)),
               SizedBox(height: story ? 26 : 14),
               ShaderMask(
-                shaderCallback: (r) => const LinearGradient(colors: [C.goldLight, C.gold, C.goldDeep]).createShader(r),
-                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: Colors.white, h: 1.15)),
+                shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]).createShader(r),
+                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: C.hi, h: 1.15)),
               ),
               const SizedBox(height: 8),
               Text(ach.line(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(15, c: C.text, h: 1.35)),
@@ -235,6 +240,7 @@ class ShareCardScreenState extends State<ShareCardScreen> {
                       username: st.cloud.username ?? '',
                       level: st.coins.levelIndex,
                       equipped: st.coins.equippedSet.toList(),
+                      photo: PhotoPolicy.adult(st),
                     ),
                   ),
                 ),

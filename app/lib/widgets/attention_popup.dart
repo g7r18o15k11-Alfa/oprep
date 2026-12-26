@@ -10,6 +10,7 @@
 // बटन: बड़ा primary, छोटा secondary, ऊपर × (बंद = बाद में; कुछ मिटता नहीं), नीचे एक वैकल्पिक link ("और 2 चैलेंज")।
 // वैकल्पिक countdown: [remainingMs] 0 होते ही popup अपने-आप बंद ([onExpire])। हर callback popup बंद होने के *बाद* चलता है
 // (navigator का साफ़ context मिलता है — नया पन्ना खोलना सुरक्षित)।
+import '../core/safe_notifier.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -39,6 +40,7 @@ class AttentionItem {
     this.priority = 0,
     this.accent = C.green,
     this.closeTooltip,
+    this.content,
   }) : order = _seq++;
   static int _seq = 0;
 
@@ -65,10 +67,14 @@ class AttentionItem {
 
   /// जोड़ने का क्रम (बराबर priority में नया पहले)
   final int order;
+
+  /// अपना पूरा रूप (जैसे गेम-रूप वाला वैकेंसी कार्ड) — दिया हो तो सामान्य Glass-रूप की जगह यही दिखता है।
+  /// [close] को 'primary' / 'secondary' / 'link' / 'close' देकर बंद करें (वही callbacks चलते हैं)।
+  final Widget Function(BuildContext context, void Function(String result) close)? content;
 }
 
 /// popups की कतार (पूरे ऐप में एक)
-class AttentionQueue extends ChangeNotifier {
+class AttentionQueue extends ChangeNotifier with SafeNotifier {
   AttentionQueue();
   static AttentionQueue instance = AttentionQueue();
 
@@ -236,6 +242,20 @@ class _AttentionPopupState extends State<AttentionPopup> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    if (it.content != null) {
+      return SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Material(
+              key: ValueKey('attn_${it.id}'),
+              type: MaterialType.transparency,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: SingleChildScrollView(child: it.content!(context, _close))),
+            ),
+          ),
+        ),
+      );
+    }
     final left = it.remainingMs?.call();
     final secs = left == null ? 0 : (left / 1000).ceil().clamp(0, 99999);
     return SafeArea(
@@ -298,7 +318,7 @@ class _AttentionPopupState extends State<AttentionPopup> {
                         height: 56,
                         child: FilledButton.icon(
                           key: const ValueKey('attn_primary'),
-                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.bg, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.onAccent, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           onPressed: () => _close('primary'),
                           icon: Icon(it.primaryIcon ?? Icons.check_rounded),
                           label: Text(it.primaryLabel),

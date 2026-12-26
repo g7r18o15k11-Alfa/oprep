@@ -93,7 +93,7 @@ Set<int> enabledTabs(StudyPick p) {
   switch (p.scope) {
     case PickScope.topic:
       final t = p.topic!;
-      return {if (t.notes) 0, if (t.ol > 0) 1, if (t.q > 0) 2};
+      return {if (t.hasNotes) 0, if (t.ol > 0) 1, if (t.q > 0) 2};
     case PickScope.chapter:
       final c = p.chapter!;
       final ol = c.topics.fold<int>(0, (a, t) => a + t.ol);
@@ -105,36 +105,89 @@ Set<int> enabledTabs(StudyPick p) {
 
 /// v0.3.2 (निदेशक): टॉपिक में अपनी सामग्री न हो तो ख़ाली टैब नहीं — पूरे भाग की सामग्री का रास्ता।
 /// 0 नोट्स → उसी भाग का सबसे पास का टॉपिक जिसके नोट्स हैं; 2 MCQ → पूरे भाग के प्रश्न (≥ [minFallbackQ])।
+/// खंड K (निदेशक, 20 दिसं: "कोई बटन ख़ाली/धुँधला न रहे"): भाग में भी न हों तो पूरे विषय के प्रश्न; वन-लाइनर भी
+/// टॉपिक → भाग → विषय; "पूरा भाग / पूरा विषय" चुना हो तो नोट्स = उसके पहले नोट्स वाले टॉपिक के।
 /// कुछ गढ़ा नहीं जाता — सिर्फ़ मौजूदा सामग्री की तरफ़ इशारा।
 const minFallbackQ = 10;
 
 class TabFallback {
-  const TabFallback.notes(Topic this.nearTopic) : chapterQ = 0;
-  const TabFallback.mcq(this.chapterQ) : nearTopic = null;
+  const TabFallback.notes(Topic this.nearTopic)
+      : chapterQ = 0,
+        olCount = 0,
+        wider = null;
+
+  /// MCQ: [wider] = खोलने वाला बड़ा चुनाव (भाग या विषय); [chapterQ] = उसके प्रश्न (नाम पुराना, अर्थ "बड़े चुनाव के प्रश्न")
+  const TabFallback.mcq(this.chapterQ, {this.wider})
+      : nearTopic = null,
+        olCount = 0;
+
+  /// वन-लाइनर: भाग या विषय के
+  const TabFallback.ol(StudyPick this.wider, this.olCount)
+      : nearTopic = null,
+        chapterQ = 0;
   final Topic? nearTopic;
-  final int chapterQ;
+  final int chapterQ, olCount;
+  final StudyPick? wider;
 }
 
+StudyPick _widerPick(StudyPick p, PickScope scope, int tab) => scope == PickScope.chapter
+    ? StudyPick(subject: p.subject, chapter: p.chapter ?? p.topic?.chapter, scope: PickScope.chapter, tab: tab, lvl: p.lvl)
+    : StudyPick(subject: p.subject, scope: PickScope.subject, tab: tab, lvl: p.lvl);
+
 Map<int, TabFallback> fallbackTabs(StudyPick p) {
-  if (p.scope != PickScope.topic || p.topic == null) return const {};
-  final t = p.topic!;
-  final ch = t.chapter;
   final out = <int, TabFallback>{};
-  if (!t.notes) {
-    final i = ch.topics.indexOf(t);
-    Topic? best;
-    var d = 1 << 30;
-    for (var k = 0; k < ch.topics.length; k++) {
-      final x = ch.topics[k];
-      if (x == t || !x.notes) continue;
-      if ((k - i).abs() < d) {
-        d = (k - i).abs();
-        best = x;
-      }
+  final s = p.subject;
+  final open = enabledTabs(p);
+  Topic? firstWithNotes(Iterable<Topic> ts) {
+    for (final t in ts) {
+      if (t.hasNotes) return t;
     }
-    if (best != null) out[0] = TabFallback.notes(best);
+    return null;
   }
-  if (t.q == 0 && ch.q >= minFallbackQ) out[2] = TabFallback.mcq(ch.q);
+
+  switch (p.scope) {
+    case PickScope.topic:
+      final t = p.topic!;
+      final ch = t.chapter;
+      if (!t.hasNotes) {
+        final i = ch.topics.indexOf(t);
+        Topic? best;
+        var d = 1 << 30;
+        for (var k = 0; k < ch.topics.length; k++) {
+          final x = ch.topics[k];
+          if (x == t || !x.hasNotes) continue;
+          if ((k - i).abs() < d) {
+            d = (k - i).abs();
+            best = x;
+          }
+        }
+        if (best != null) out[0] = TabFallback.notes(best);
+      }
+      if (t.ol == 0) {
+        final chOl = ch.topics.fold<int>(0, (a, x) => a + x.ol);
+        if (chOl > 0) {
+          out[1] = TabFallback.ol(_widerPick(p, PickScope.chapter, 1), chOl);
+        } else if (s.ol > 0) {
+          out[1] = TabFallback.ol(_widerPick(p, PickScope.subject, 1), s.ol);
+        }
+      }
+      if (t.q == 0) {
+        if (ch.q >= minFallbackQ) {
+          out[2] = TabFallback.mcq(ch.q, wider: _widerPick(p, PickScope.chapter, 2));
+        } else if (s.q > 0) {
+          out[2] = TabFallback.mcq(s.q, wider: _widerPick(p, PickScope.subject, 2));
+        }
+      }
+    case PickScope.chapter:
+      final near = firstWithNotes(p.chapter!.topics);
+      if (near != null) out[0] = TabFallback.notes(near);
+      if (!open.contains(1) && s.ol > 0) out[1] = TabFallback.ol(_widerPick(p, PickScope.subject, 1), s.ol);
+      if (!open.contains(2) && s.q > 0) out[2] = TabFallback.mcq(s.q, wider: _widerPick(p, PickScope.subject, 2));
+    case PickScope.subject:
+      final near = firstWithNotes(s.topics);
+      if (near != null) out[0] = TabFallback.notes(near);
+      if (!open.contains(1) && s.ol > 0) out[1] = TabFallback.ol(_widerPick(p, PickScope.subject, 1), s.ol);
+  }
   return out;
 }
 
@@ -176,7 +229,7 @@ Chapter? nextChapter(Chapter c) {
 
 /// भाग में पढ़े टॉपिक (नोट्स) — "प्राचीन भारत 2/7"
 (int done, int total) chapterNotesProgress(Progress pr, String exam, Chapter c) {
-  final withNotes = c.topics.where((t) => t.notes).toList();
+  final withNotes = c.topics.where((t) => t.hasNotes).toList();
   return (withNotes.where((t) => pr.noteRead(exam, t.id)).length, withNotes.length);
 }
 

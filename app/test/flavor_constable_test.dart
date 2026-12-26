@@ -3,6 +3,7 @@
 // बिल्ला दबाने लायक़ नहीं, "अपनी परीक्षा बदलें" नहीं, सेटिंग/प्रोफ़ाइल में परीक्षाएँ नहीं, नौकरी-जानकारी/सिलेबस में सिर्फ़ सिपाही।
 // (Flavor.debugOverride से; बाकी सारे tests मुख्य ऐप "oprep" पर चलते हैं।)
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void _phone(WidgetTester t, {double w = 360, double h = 800}) {
@@ -73,6 +75,8 @@ Profile _adult() => Profile()
   ..createdAt = '2026-11-28';
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -106,7 +110,7 @@ void main() {
     expect(st.profile.exams, ['sipahi']);
     expect(st.currentExam, 'sipahi');
     expect(st.examAvailable('sipahi'), isTrue);
-    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer']) {
+    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']) {
       expect(st.examAvailable(e), isFalse, reason: e);
     }
     // मुख्य-ऐप वाले मित्र का दरोगा MCQ मैच: "प्रश्न इस फ़ोन में नहीं" (कोई crash नहीं)
@@ -140,7 +144,7 @@ void main() {
       expect(find.byKey(const ValueKey('ob_brand_lang')), findsOneWidget);
       expect(find.byKey(const ValueKey('ob_locked_exam')), findsOneWidget);
       expect(find.text(s.t('exam_sipahi')), findsOneWidget);
-      for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer']) {
+      for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']) {
         expect(find.text(s.t('exam_$e')), findsNothing);
       }
       // पहले चरण पर पीछे जाने का तीर नहीं (परीक्षा-चरण है ही नहीं)
@@ -205,7 +209,7 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const ValueKey('dr_settings')), 200, scrollable: drawerScroll);
     expect(find.byKey(const ValueKey('dr_change_exam'), skipOffstage: false), findsNothing);
     expect(find.text(s.t('dr_change_exam'), skipOffstage: false), findsNothing);
-    expect(find.byKey(const ValueKey('dr_profile')), findsOneWidget);
+    expect(find.byKey(const ValueKey('dr_profile'), skipOffstage: false), findsNothing); // प्रोफ़ाइल सिर्फ़ ऊपर नाम-पट्टी से
     await t.scrollUntilVisible(find.byKey(const ValueKey('drawer_exam')), -300, scrollable: drawerScroll);
     expect(find.descendant(of: find.byKey(const ValueKey('drawer_exam')), matching: find.text(s.t('exam_sipahi'))), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('drawer_exam')), matching: find.text(s.t('exam_change_hint'))), findsNothing);
@@ -235,7 +239,7 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('सेटिंग: "मेरी परीक्षाएँ" नहीं; परीक्षा-जानकारी में सिर्फ़ सिपाही; पहचान in.oprep.constable', (t) async {
+  testWidgets('सेटिंग: "मेरी परीक्षाएँ" नहीं; कोई परीक्षा-सूची नहीं (समीक्षा 06: सेटिंग से हटी); पहचान in.oprep.constable', (t) async {
     _phone(t, h: 3000);
     final st = await seeded(t);
     st.updateProfile(st.profile);
@@ -246,8 +250,7 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const ValueKey('settings_version')), 400, scrollable: list);
     await settle(t);
     expect(find.text(s.t('my_exams'), skipOffstage: false), findsNothing);
-    expect(find.text(st.examName('sipahi'), skipOffstage: false), findsOneWidget);
-    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer']) {
+    for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']) {
       expect(find.text(s.t('exam_$e'), skipOffstage: false), findsNothing, reason: e);
     }
     expect(find.textContaining('in.oprep.constable'), findsOneWidget);
@@ -262,7 +265,7 @@ void main() {
     navigatorKey.currentState!.push(page(const ProfileEditScreen()));
     await settle(t);
     expect(find.text(st.s.t('fq_exams'), skipOffstage: false), findsNothing);
-    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer']) {
+    for (final e in ['daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp']) {
       expect(find.text(st.s.t('exam_$e'), skipOffstage: false), findsNothing, reason: e);
     }
     await t.tap(find.byKey(const ValueKey('prof_save')));

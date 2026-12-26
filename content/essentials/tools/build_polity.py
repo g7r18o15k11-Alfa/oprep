@@ -5,6 +5,7 @@ import json, os
 from build_common import Deck, ALL
 
 COI = 'भारत का संविधान (1 मई 2024 तक अद्यतन), विधायी विभाग, विधि एवं न्याय मंत्रालय — https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2024/07/20240716890312078.pdf'
+PIB107 = 'संविधान (107वाँ संशोधन) अधिनियम, 2026 — PIB, विधि एवं न्याय मंत्रालय: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349050 और FAQ https://www.pib.gov.in/PressNoteDetails.aspx?NoteId=161090&ModuleId=4&reg=3&lang=1'
 NIOS16 = 'NIOS सामाजिक विज्ञान (213), पाठ 16 — https://digital.nios.ac.in/content/213en/Lesson-16.pdf'
 
 ARTS = [  # (article, hindi gist, official English heading (evidence), level)
@@ -153,9 +154,10 @@ def build():
         ('97वाँ', '2011', 'सहकारी समितियाँ — भाग IXB', 'Ninety-seventh Amendment) Act, 2011'),
         ('101वाँ', '2016', 'वस्तु एवं सेवा कर (GST)', 'One Hundred and First Amendment) Act, 2016'),
         ('103वाँ', '2019', 'आर्थिक रूप से कमज़ोर वर्गों (EWS) के लिए आरक्षण का प्रावधान', 'One Hundred and Third Amendment) Act, 2019'),
-        ('106वाँ', '2023', '1 मई 2024 के संस्करण तक का अंतिम संशोधन (लोकसभा/विधानसभा में महिलाओं के लिए आरक्षण)', 'One Hundred and Sixth Amendment) Act, 2023'),
+        ('106वाँ', '2023', 'नारी शक्ति वंदन अधिनियम: लोकसभा/विधानसभा में महिलाओं के लिए एक-तिहाई आरक्षण (107वें संशोधन के अनुसार पहले परिसीमन के बाद प्रभावी)', 'One Hundred and Sixth Amendment) Act, 2023'),
     ]:
         d.card(f'{n} संविधान संशोधन — वर्ष और मुख्य बदलाव', f'{yr} — {hi}', tags=['संशोधन'], evidence=ev)
+    d.card('107वाँ संविधान संशोधन — वर्ष और मुख्य बदलाव', '2026 — लोकसभा की अधिकतम सीमा 850 (815 + 35), विधानसभा की 650; 12 दिसंबर 2026 से लागू', tags=['संशोधन'], source=PIB107, changeable=True, checked_on='2026-12-22', evidence='The Act was also brought into force on 12 December 2026')
     decks.append(d)
 
     d = Deck('polity-numbers', 'polity', 'संविधान की ज़रूरी संख्याएँ (आयु, कार्यकाल, सदस्य)', 'Key constitutional numbers', 'beginner', ALL,
@@ -169,8 +171,8 @@ def build():
         ('उच्च न्यायालय के न्यायाधीश की सेवानिवृत्ति आयु (अनु. 217)', '62 वर्ष', 'sixty-two years', False),
         ('राष्ट्रपति द्वारा राज्यसभा में मनोनीत सदस्य (अनु. 80)', '12', 'twelve members to be nominated by the President', True),
         ('राज्यसभा में राज्यों/संघ राज्यक्षेत्रों के अधिकतम प्रतिनिधि (अनु. 80)', '238', 'not more than two hundred and thirty-eight representatives', True),
-        ('लोकसभा में राज्यों से अधिकतम सदस्य (अनु. 81)', '530', 'five hundred and thirty members', True),
-        ('लोकसभा में संघ राज्यक्षेत्रों से अधिकतम सदस्य (अनु. 81)', '20', 'twenty members] to represent the Union territories', True),
+        ('लोकसभा में राज्यों से अधिकतम सदस्य (अनु. 81)', '815 (12 दिसंबर 2026 से, 107वाँ संशोधन; पहले 530)', 'Up to 815 members will come from States', True),
+        ('लोकसभा में संघ राज्यक्षेत्रों से अधिकतम सदस्य (अनु. 81)', '35 (12 दिसंबर 2026 से, 107वाँ संशोधन; पहले 20)', 'up to 35 from Union Territories', True),
         ('मतदान की न्यूनतम आयु (अनु. 326)', '18 वर्ष', 'not less than 2[eighteen years]', False),
         ('धन विधेयक राज्यसभा कितने दिन में लौटाएगी? (अनु. 109)', '14 दिन', 'within a period of fourteen days', False),
         ('वित्त आयोग का गठन (अनु. 280)', 'हर पाँचवें वर्ष (या पहले, यदि राष्ट्रपति आवश्यक समझें); अध्यक्ष + 4 सदस्य', 'at the expiration of every fifth year', False),
@@ -178,6 +180,7 @@ def build():
         ('मंत्रिपरिषद का अधिकतम आकार (अनु. 75(1A))', 'लोकसभा की कुल सदस्य-संख्या का 15%', 'shall not exceed fifteen per cent', False),
         ('संविधान सभा ने संविधान किस तिथि को अंगीकृत किया? (उद्देशिका)', '26 नवंबर 1949', 'twenty-sixth day of November, 1949', False),
     ]:
-        d.card(fh, bh, tags=['संख्या'], evidence=ev, changeable=ch)
+        new = dict(source=PIB107, checked_on='2026-12-22') if '107वाँ' in bh else {}
+        d.card(fh, bh, tags=['संख्या'], evidence=ev, changeable=ch, **new)
     decks.append(d)
     return [x.out() for x in decks]

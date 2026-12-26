@@ -158,7 +158,7 @@ class NotifyService {
   /// login के बाद / ऐप खुलने पर (दोबारा बुलाना सुरक्षित)
   void start() {
     final me = cloud.uid;
-    if (!cloud.signedIn || me == null || cloud.store == null) {
+    if (!cloud.social || me == null || cloud.store == null) {
       stop();
       return;
     }

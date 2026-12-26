@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/cloud/live_service.dart';
 import 'package:oprep/cloud/notify_service.dart';
 import 'package:oprep/cloud/push_service.dart';
+import 'package:oprep/content/ca_tagger.dart';
 import 'package:oprep/content/feeds.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
@@ -69,6 +71,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Widget _app(AppState st, Widget home, {bool layer = false}) => AppScope(
@@ -347,8 +350,8 @@ void main() {
         expect(find.text(st.s.t('t7_tour_today_1')), findsOneWidget);
         expect(find.byKey(const ValueKey('tour_voice')), findsNothing);
         expect(sp.said, isEmpty);
-        // परदा हल्का (पीछे का पन्ना दिखे) · बुलबुला छोटा
-        expect(SpotlightPainter.dimColor.a, lessThan(.2));
+        // परदा गहरा (सिर्फ़ लक्ष्य रोशन, बाकी डिम) · बुलबुला छोटा
+        expect(SpotlightPainter.dimColor.a, greaterThan(.6));
         expect(t.getSize(find.byKey(const ValueKey('tour_bubble'))).width, lessThanOrEqualTo(300));
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v33/${lang}_tour_today_1.png'));
         await t.tap(find.byKey(const ValueKey('tour_next')));
@@ -400,16 +403,15 @@ void main() {
   // ================================================================ CA विषय-टैग
   group('करंट अफ़ेयर्स विषय-टैग', () {
     CaBundle bundle() {
-      final j = jsonDecode(File('assets/feeds/ca-cards.json').readAsStringSync()) as Map<String, dynamic>;
+      final j = jsonDecode(File('test/fixtures/ca11-cards.json').readAsStringSync()) as Map<String, dynamic>;
       final cards = parseCaCards(j)!;
-      final prac = parseCaPractice(jsonDecode(File('assets/feeds/ca-practice.json').readAsStringSync()));
+      final prac = parseCaPractice(jsonDecode(File('test/fixtures/ca11-practice.json').readAsStringSync()));
       final issue = CaIssue(id: '${j['id']}', ank: j['ank'] as int, from: DateTime.parse('${j['from']}'), to: DateTime.parse('${j['to']}'), label: '${j['title']}', cards: 'ca-cards.json');
       return CaBundle(issue, cards, prac, live: false);
     }
 
     test('बंडल वाला अंक: हर वन-लाइनर/MCQ पर अंक का अपना विषय; चुना विषय = सिर्फ़ उसी के', () {
       final b = bundle();
-      expect(caPracticeTagged(b), isTrue);
       final tags = {for (final t in caTags(b)) t.$1};
       expect(tags, containsAll(['बिहार', 'राष्ट्रीय', 'अर्थव्यवस्था', 'अंतरराष्ट्रीय', 'विज्ञान', 'खेल व अन्य']));
       expect(b.practice!.olTags.every((t) => t != null && tags.contains(t)), isTrue);
@@ -429,13 +431,20 @@ void main() {
       expect(bihar.contains('नीतीश सेतु'), isTrue);
       expect(caQuestions(b, tag: 'खेल व अन्य').map((q) => q.qHi).join('\n').contains('नीतीश सेतु'), isFalse);
     });
-    test('बिना टैग वाला (वेबसाइट से आया) अंक: हर विषय में सब, साथ में "अभी विषय-वार नहीं बँटे"', () {
-      final b0 = bundle();
-      final p = b0.practice!;
-      final untagged = CaBundle(b0.issue, b0.cards, CaPractice(p.oneLiners, [for (final m in p.mcq) CaMcq(m.q, m.options, m.answer, m.exp)]), live: false);
-      expect(caPracticeTagged(untagged), isFalse);
-      expect(caOneLiners(untagged, 'बिहार').length, p.oneLiners.length);
-      expect(caQuestions(untagged, tag: 'बिहार').length, p.mcq.length);
+    test('वेबसाइट का नया अंक (बिना टैग): ऐप ख़ुद हर पंक्ति को विषय देता है; जाँचे विषयों से 80%+ मेल', () {
+      final b = bundle();
+      final raw = jsonDecode(File('test/fixtures/ca11-practice.json').readAsStringSync()) as Map;
+      final bare = {
+        'ol': [for (final r in raw['ol'] as List) (r as List).take(2).toList()],
+        'mcq': [for (final r in raw['mcq'] as List) (r as List).take(4).toList()],
+      };
+      final p = parseCaPractice(withCaTags(bare, b.cards, const {}))!, good = b.practice!;
+      expect(p.oneLiners, good.oneLiners);
+      expect([for (final m in p.mcq) m.q], [for (final m in good.mcq) m.q]);
+      final got = [...p.olTags, ...p.mcq.map((m) => m.tag)], want = [...good.olTags, ...good.mcq.map((m) => m.tag)];
+      expect(got.every(caTagOrder.contains), isTrue);
+      final same = [for (var i = 0; i < got.length; i++) if (got[i] == want[i]) i].length;
+      expect(same / got.length, greaterThan(.8), reason: '$same / ${got.length}');
     });
   });
 

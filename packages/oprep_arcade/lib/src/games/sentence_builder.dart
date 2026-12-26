@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -69,6 +70,26 @@ class _SbHomeState extends State<SbHome> {
     if (mounted) setState(() {});
   }
 
+  /// v0.5.1: खुला लेवल छुएँ = तीनों काम का popup; बंद = छोटा संदेश
+  void _tapStage(int i) {
+    env.sfx(Sfx.tap);
+    final tp = env.progress.peek(_sentTrack) ?? TrackProgress();
+    if (i > tp.unlocked) {
+      showLockedStage(context, env);
+      return;
+    }
+    setState(() => _sel = i);
+    showModeSheet(
+      context,
+      env: env,
+      title: kGrammarTopics[i].title(env.lang),
+      color: _sbColor,
+      stars: tp.starsAt(i),
+      targetText: env.s.t('gym.targetAcc'),
+      onMode: _mode,
+    );
+  }
+
   Future<void> _review() async {
     final ok = await env.charge(ArcadePlayMode.practice);
     if (!ok || !mounted) return;
@@ -90,7 +111,7 @@ class _SbHomeState extends State<SbHome> {
     final locked = _sel > tp.unlocked;
     return ArcadeScaffold(
       title: s.t('g.sentence_builder'),
-      subtitle: en.t('sb.levels'),
+      subtitle: s.t('sb.levels'),
       accent: _sbColor,
       actions: [SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off'))],
       body: Column(
@@ -102,22 +123,19 @@ class _SbHomeState extends State<SbHome> {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
                 child: Material(
                   color: AC.orangeBg,
-                  borderRadius: BorderRadius.circular(16),
+                  shape: const ChamferShape(cut: 10),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    customBorder: const ChamferShape(cut: 10),
                     onTap: weak.isEmpty ? null : _review,
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 52),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AC.orange.withValues(alpha: 0.5)),
-                      ),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: 0.5))), ),
                       child: Row(
                         children: [
                           const Icon(Icons.replay_circle_filled_rounded, color: AC.orange),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(weak.isEmpty ? en.t('sb.reviewEmpty') : '${en.t('sb.review')} · ${weak.length}', style: body)),
+                          Expanded(child: Text(weak.isEmpty ? s.t('sb.reviewEmpty') : '${s.t('sb.review')} · ${weak.length}', style: body)),
                           if (weak.isNotEmpty) const Icon(Icons.chevron_right_rounded, color: AC.muted),
                         ],
                       ),
@@ -131,54 +149,28 @@ class _SbHomeState extends State<SbHome> {
                     color: [_sbColor, AC.teal, AC.purple, AC.lime, AC.yellow, AC.orange, AC.pink, AC.red, AC.green, AC.gold][i],
                     glyph: '${i + 1}',
                     title: kGrammarTopics[i].title(env.lang),
+                    // नाम अंग्रेज़ी में (निदेशक), नीचे हिंदी अर्थ — कोष्ठक के उदाहरण बिना, ताकि कटे नहीं
+                    // (समीक्षा 06: "Present Simple" दो बार और "Modals (can / should / …" कटा था)
                     subtitle: env.lang == 'en'
                         ? s.f('sb.count', {'n': kGrammarTopics[i].sentences.length})
-                        : '${kGrammarTopics[i].titleEn} · ${s.f('sb.count', {'n': kGrammarTopics[i].sentences.length})}',
+                        : '${kGrammarTopics[i].titleHi.replaceAll(RegExp(r'\s*\(.*\)\s*'), '').trim()} · ${s.f('sb.count', {'n': kGrammarTopics[i].sentences.length})}',
                     stars: tp.starsAt(i),
                     locked: i > tp.unlocked,
                     current: i == _sel,
                     badge: env.missionTask?.gameId == ArcadeGames.sentenceBuilder && env.missionTask!.level == i ? s.t('mission.chip') : null,
-                    onTap: () {
-                      env.sfx(Sfx.tap);
-                      setState(() => _sel = i);
-                    },
+                    onTap: () => _tapStage(i),
                   ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            decoration: const BoxDecoration(
-              color: AC.card,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-              border: Border(top: BorderSide(color: _sbColor, width: 2)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(kGrammarTopics[_sel].title(env.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-                    ),
-                    StarRow(tp.starsAt(_sel)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (locked)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      s.t('gym.locked'),
-                      textAlign: TextAlign.center,
-                      style: body.copyWith(color: AC.muted),
-                    ),
-                  )
-                else
-                  ModeButtons(env: env, onMode: _mode, targetText: s.t('gym.targetAcc')),
-              ],
-            ),
+          LevelDock(
+            env: env,
+            color: _sbColor,
+            title: kGrammarTopics[_sel].title(env.lang),
+            stars: tp.starsAt(_sel),
+            locked: locked,
+            onMode: _mode,
+            targetText: s.t('gym.targetAcc'),
           ),
         ],
       ),
@@ -206,7 +198,8 @@ class SbLearnPage extends StatelessWidget {
     final s = env.s;
     return ArcadeScaffold(
       title: '${en.t('sb.learn')} · ${topic.title(env.lang)}',
-      subtitle: topic.titleEn,
+      // समीक्षा 10: शीर्षक में अंग्रेज़ी नाम है ही — नीचे वही दोबारा ("Present Simple" दो बार) नहीं; हिंदी में उसका हिंदी नाम
+      subtitle: env.lang == 'en' ? null : topic.titleHi.replaceAll(RegExp(r'\s*\(.*\)\s*'), '').trim(),
       accent: _sbColor,
       body: Column(
         children: [
@@ -228,14 +221,10 @@ class SbLearnPage extends StatelessWidget {
                       if (i > 0) Text('+', style: numStyle(18, color: AC.faint)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Color(topic.parts[i].color).withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Color(topic.parts[i].color), width: 1.6),
-                        ),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: G.readable(Color(topic.parts[i].color)), width: 1.6)), color: G.readable(Color(topic.parts[i].color)).withValues(alpha: 0.16)),
                         child: Text(
                           topic.parts[i].en,
-                          style: small.copyWith(color: Color(topic.parts[i].color), fontWeight: FontWeight.w800),
+                          style: small.copyWith(color: G.readable(Color(topic.parts[i].color)), fontWeight: FontWeight.w800),
                         ),
                       ),
                     ],
@@ -288,11 +277,11 @@ class SbLearnPage extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                                   decoration: BoxDecoration(
-                                    color: p < 0 ? AC.card2 : Color(topic.parts[p].color).withValues(alpha: 0.2),
+                                    color: p < 0 ? AC.card2 : G.readable(Color(topic.parts[p].color)).withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(9),
-                                    border: Border(bottom: BorderSide(color: p < 0 ? AC.line : Color(topic.parts[p].color), width: 3)),
+                                    border: Border(bottom: BorderSide(color: p < 0 ? AC.line : G.readable(Color(topic.parts[p].color)), width: 3)),
                                   ),
-                                  child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : Color(topic.parts[p].color))),
+                                  child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : G.readable(Color(topic.parts[p].color)))),
                                 ),
                             ],
                           ),
@@ -650,7 +639,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
             builder: (_, _) => Meter(value: 1 - _clock.value, color: _clock.value < 0.7 ? _sbColor : AC.orange, height: 8),
           )
         else
-          Meter(value: _i / _items.length, color: _sbColor.withValues(alpha: 0.6), height: 8),
+          Meter(value: _i / _items.length, color: _sbColor.withValues(alpha: 0.6), height: 8, graded: true),
         const SizedBox(height: 8),
         if (_meaning && _fb != _Fb.correct)
           Padding(
@@ -667,18 +656,14 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
           child: Container(
             constraints: const BoxConstraints(minHeight: 120),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: _fb == _Fb.correct ? AC.greenBg : AC.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(
                 color: switch (_fb) {
                   _Fb.correct => AC.green,
                   _Fb.wrong || _Fb.reveal => AC.red,
                   _ => _sbColor.withValues(alpha: 0.5),
                 },
                 width: 2,
-              ),
-            ),
+              )), color: _fb == _Fb.correct ? AC.greenBg : AC.card),
             child: _answer.isEmpty
                 ? Center(
                     child: Text(en.t('sb.build'), style: small.copyWith(color: AC.faint)),
@@ -711,11 +696,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
         final alt = words.join(' ') != _p.tiles.join(' ');
         return Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AC.greenBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AC.green.withValues(alpha: 0.6)),
-          ),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AC.green.withValues(alpha: 0.6))), color: AC.greenBg),
           child: Column(
             children: [
               Row(

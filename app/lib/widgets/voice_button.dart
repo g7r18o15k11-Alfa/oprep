@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show ChamferShape;
 
 import '../core/voice_guide.dart';
 import 'common.dart';
@@ -82,7 +83,7 @@ class _VoiceReplayButtonState extends State<VoiceReplayButton> {
             label: label,
             excludeSemantics: true,
             child: InkWell(
-              customBorder: const CircleBorder(),
+              customBorder: const ChamferShape(cut: 8),
               onTap: () => unawaited(g.toggle(widget.id)),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: widget.minWidth, minHeight: widget.minHeight),
@@ -91,10 +92,13 @@ class _VoiceReplayButtonState extends State<VoiceReplayButton> {
                     duration: const Duration(milliseconds: 180),
                     width: widget.size,
                     height: widget.size,
-                    decoration: BoxDecoration(
-                      color: widget.onGold ? (on ? const Color(0x33000000) : const Color(0x14000000)) : (on ? C.tint(C.gold, .24) : const Color(0xFF151C2A)),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: widget.onGold ? C.onGold.withValues(alpha: .55) : (on ? C.gold : C.line)),
+                    // समीक्षा 12 🟠8(घ): गोला नहीं — बाक़ी बटनों जैसा कटे-कोने वाला चौकोर
+                    decoration: ShapeDecoration(
+                      color: widget.onGold ? (on ? const Color(0x33000000) : const Color(0x14000000)) : (on ? C.tint(C.gold, .24) : const Duo(0xFF151C2A, 0xFFFFFDF6)),
+                      shape: ChamferShape(
+                        cut: widget.size * .24,
+                        side: BorderSide(color: widget.onGold ? C.onGold.withValues(alpha: .55) : (on ? C.gold : C.line)),
+                      ),
                     ),
                     child: Icon(on ? Icons.stop_rounded : Icons.volume_up_rounded, color: ink, size: widget.size * .56),
                   ),

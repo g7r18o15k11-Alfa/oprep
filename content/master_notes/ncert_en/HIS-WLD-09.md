@@ -113,7 +113,7 @@ Fascism was the first major dictatorial ideology of the Interwar Period; German 
 > **⚠ Was Hitler the founder of the Nazi Party?**
 > - Standard answer: Hitler joined the **German Workers' Party** in **1919**, took control of it, and renamed it the **National Socialist Party**. In some exams, he is also written as the **founder of Nazism**.
 
-## 7. Destruction of Democracy
+## 7. Destruction of Democracy (1933)
 
 - **30 January 1933**: President **Hindenburg** invited Hitler to become **Chancellor** (**Hitler became the Chancellor of Germany in 1933**). This was the most powerful position in the cabinet. (SSC Matric 2000)
 - **Fire Decree of 28 February 1933**: After a mysterious fire in the parliament building, freedom of speech, press, and assembly were suspended **indefinitely**. Then **communists** were put into concentration camps; of the 6,808 files remaining in Düsseldorf, 1,440 were of communists. The Nazi regime targeted **52 types** of people.

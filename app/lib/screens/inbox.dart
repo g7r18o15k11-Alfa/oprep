@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show ChamferShape;
 
 import '../cloud/inbox_service.dart';
 import '../cloud/qa_logic.dart' show qaAgo;
@@ -12,7 +13,7 @@ import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import 'challenges.dart' show openChallenges;
 import 'cloud_ui.dart' show GroupChatScreen;
-import 'coinloot.dart' show joinLootDirect, openCoinLoot;
+import 'coinloot.dart' show CoinLootScreen, joinLootDirect, openCoinLoot;
 import 'friends.dart' show FriendsScreen, acceptTogether;
 import 'qa.dart' show QaQuestionScreen, QaScreen;
 
@@ -50,7 +51,7 @@ class NotifyBell extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               key: const ValueKey('notify_bell'),
-              customBorder: const CircleBorder(),
+              customBorder: const ChamferShape(cut: 8),
               onTap: () => showInbox(context),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
@@ -64,10 +65,10 @@ class NotifyBell extends StatelessWidget {
                     child: Container(
                       width: size,
                       height: size,
-                      decoration: BoxDecoration(
-                        color: n > 0 ? C.tint(C.gold, .22) : const Color(0xFF151C2A),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: n > 0 ? C.gold : C.line),
+                      // समीक्षा 12 🟠8(घ): गोला नहीं — कटे-कोने वाला चौकोर
+                      decoration: ShapeDecoration(
+                        color: n > 0 ? C.tint(C.gold, .22) : const Duo(0xFF151C2A, 0xFFFFFDF6),
+                        shape: ChamferShape(cut: size * .24, side: BorderSide(color: n > 0 ? C.gold : C.line)),
                       ),
                       child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: 22),
                     ),
@@ -109,7 +110,7 @@ class InboxPanel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
           child: Material(
-            color: const Color(0xFA121823),
+            color: const Duo(0xFA121823, 0xFAFFFDF6),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.goldDeep, width: 1.4)),
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
@@ -222,7 +223,10 @@ Future<void> openInboxTarget(BuildContext context, Map<String, String> go) async
       await openChallenges(context);
     case 'loot':
       final code = go['code'] ?? '';
-      if (code.isNotEmpty) {
+      if (code.isNotEmpty && go['link'] == '1') {
+        // v0.6 बाहर का न्योता-लिंक: एक बार प्रवेश-सिक्के दिखाकर हाँ (आगे भेजा गया लिंक बिना पूछे सिक्के न काटे)
+        await Navigator.push(context, page(CoinLootScreen(joinCode: code)));
+      } else if (code.isNotEmpty) {
         await joinLootDirect(context, code);
       } else {
         openCoinLoot(context);

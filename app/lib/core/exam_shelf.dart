@@ -1,0 +1,56 @@
+/// कौन-सी परीक्षा छात्र को दिखे। एक ही जगह का स्विच; सामग्री और मास्टर बैंक में कुछ नहीं मिटता।
+///
+/// निदेशक, 26 दिसंबर 2026:
+///  • जिस परीक्षा का नाम दिखे, उसका अपना विश्लेषण, ALFA नोट, वन-लाइनर और MCQ हों (सबमें एक ही NCERT नोट काफ़ी नहीं)।
+///  • अभी केवल केंद्र और बिहार। बाकी राज्य बाद में, जब छात्र अपना राज्य चुनेगा (बंगाल और UP पहले)।
+library;
+
+/// 'IN' = केंद्र; बाकी = राज्य-कोड। '*' = कई राज्यों का समूह
+class ShelfExam {
+  const ShelfExam(this.region, {this.ready = false});
+  final String region;
+
+  /// इस परीक्षा की अपनी सामग्री ऐप में पूरी जुड़ चुकी है। true करने से पहले test/exam_shelf_test.dart पास हो।
+  final bool ready;
+}
+
+/// अभी खुले क्षेत्र
+const openRegions = {'IN', 'BR'};
+
+const examShelf = <String, ShelfExam>{
+  'sipahi': ShelfExam('BR', ready: true),
+  'daroga': ShelfExam('BR', ready: true),
+  'ntpc': ShelfExam('IN', ready: true),
+  'sscgd': ShelfExam('IN', ready: true),
+  'agniveer': ShelfExam('IN', ready: true),
+  'bssc': ShelfExam('BR', ready: true),
+  'ssc_chsl': ShelfExam('IN', ready: true),
+  'ssc_cgl': ShelfExam('IN', ready: true),
+  'capf': ShelfExam('IN', ready: true),
+  'rpf': ShelfExam('IN', ready: true),
+  'alp': ShelfExam('IN', ready: true),
+  'ssc_mts': ShelfExam('IN'),
+  'ssc_cpo': ShelfExam('IN'),
+  'rrb_groupd': ShelfExam('IN'),
+  'bpsc': ShelfExam('BR'),
+  'upsc_cse': ShelfExam('IN'),
+  'nda': ShelfExam('IN'),
+  'cds': ShelfExam('IN'),
+  'je': ShelfExam('IN'), // तकनीकी परीक्षा: निदेशक, 26 दिसंबर 2026, कवर नहीं करते (ready कभी true नहीं)
+  'ssc_matric': ShelfExam('IN'),
+  'ssc_steno': ShelfExam('IN'),
+  'ssc_other': ShelfExam('IN'),
+  'up_constable': ShelfExam('UP'),
+  'up_si': ShelfExam('UP'),
+  'upsssc': ShelfExam('UP'),
+  'uppsc': ShelfExam('UP'),
+  'mppsc': ShelfExam('MP'),
+  'rpsc': ShelfExam('RJ'),
+  'state_psc': ShelfExam('*'),
+};
+
+/// सूची में न हो, तैयार न हो या उसका राज्य अभी बंद हो, तो नहीं दिखती
+bool examShown(String id) {
+  final e = examShelf[id];
+  return e != null && e.ready && openRegions.contains(e.region);
+}

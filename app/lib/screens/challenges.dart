@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 
+import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../cloud/cloud_service.dart';
 import '../cloud/live_logic.dart';
 import '../cloud/live_service.dart';
@@ -19,11 +20,14 @@ import '../core/app_state.dart';
 import '../integrations.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import '../widgets/top_banner.dart' show errorToast;
-import 'cloud_ui.dart' show levelRing;
+import '../widgets/community_ui.dart';
+import '../widgets/gfx/game.dart';
+import 'arcade.dart' show ArcadeScreen, openArcadeGame;
+import 'cloud_ui.dart' show AccountCard, levelRing;
 import 'game_practice.dart';
 import 'live_match.dart';
-import '../widgets/voice_button.dart';
 
 LiveService liveOf(BuildContext context) => LiveService.of(AppScope.read(context).cloud);
 
@@ -83,7 +87,12 @@ LiveMatch _draft({
 
 /// MCQ: विषय (या उसका एक टॉपिक) के प्रश्नों में से seed से [n]
 Future<LiveMatch?> mcqLiveDraft(AppState st, String exam, Subject sub, Topic? t, int n, int seed) async {
-  final qs = t == null ? await st.repo.subjectQuestions(exam, sub) : await st.repo.topicQuestions(exam, t);
+  // महीने के बाद (ProAccess.strict) पूरे विषय का चैलेंज केवल उसके खुले टॉपिक से; बंद टॉपिक का रास्ता ensureLiveOpen रोकता है
+  final qs = t != null
+      ? await st.repo.topicQuestions(exam, t)
+      : ProAccess.strict && !ProAccess.subjectOpen(sub)
+          ? [for (final x in sub.topics.where(ProAccess.topicOpen)) ...await st.repo.topicQuestions(exam, x)]
+          : await st.repo.subjectQuestions(exam, sub);
   final ok = [
     for (final q in qs)
       if (q.options(st.mcqLangFor(exam)).length >= 2 && q.answer >= 0) '${q.subject}|${q.id}',
@@ -133,10 +142,8 @@ Future<void> startLiveChallenge(BuildContext context, {FriendRow? friend, LiveCh
     return;
   }
   final svc = LiveService.of(st.cloud);
-  final pick = await showModalBottomSheet<LiveSendPick>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
+  final pick = await showCommSheet<LiveSendPick>(
+    context,
     builder: (c) => LiveSendSheet(friend: friend, initial: choice ?? svc.lastChoice),
   );
   if (pick == null || !context.mounted) return;
@@ -154,11 +161,9 @@ Future<void> _sendAndWait(BuildContext context, LiveSendPick pick) async {
     return;
   }
   svc.rememberChoice(pick.choice);
-  final go = await showModalBottomSheet<String>(
-    context: context,
-    isDismissible: false,
-    enableDrag: false,
-    isScrollControlled: true,
+  final go = await showCommSheet<String>(
+    context,
+    dismissible: false,
     builder: (c) => LiveWaitSheet(friend: pick.friend),
   );
   if (!context.mounted) return;
@@ -166,12 +171,21 @@ Future<void> _sendAndWait(BuildContext context, LiveSendPick pick) async {
     await Navigator.push(context, page(LiveMatchScreen(matchId: liveId(st.cloud.uid ?? '', pick.friend.uid))));
   } else if (go == 'again') {
     // फिर से भेजें — वही पसंद, नया सेट
+    if (!await ensureLiveOpen(context, st, pick.choice)) return;
     final d = await buildLiveDraft(st, pick.choice, svc.seed());
     if (d != null && context.mounted) await _sendAndWait(context, LiveSendPick(pick.friend, d, pick.choice));
   } else {
     await svc.close();
   }
   if (context.mounted) await askNotifyPermission(context);
+}
+
+/// महीने के बाद बंद टॉपिक का चैलेंज भेजना = ताले-पन्ना (आया हुआ चैलेंज हमेशा खेल सकते हैं)
+Future<bool> ensureLiveOpen(BuildContext context, AppState st, LiveChoice c) async {
+  if (!ProAccess.strict || c.kind != LiveKind.mcq || c.topic == null) return true;
+  final t = (await st.repo.manifest(st.exam)).topicById[c.topic];
+  if (t == null || ProAccess.topicOpen(t)) return true;
+  return context.mounted && await ensurePremium(context, what: t.name);
 }
 
 /// पसंद → सेट (null = पूरे प्रश्न नहीं)
@@ -192,18 +206,29 @@ Future<void> askNotifyPermission(BuildContext context) async {
   final st = AppScope.read(context);
   final n = NotifyService.of(st);
   if (!await n.shouldAsk() || !context.mounted) return;
-  final s = st.s;
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      key: const ValueKey('nt_ask'),
-      title: Text(s.t('nt_ask_t'), style: h2),
-      content: Text(s.t('nt_ask_b'), style: body),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('nt_ask_later'))),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('nt_ask_yes'))),
-      ],
-    ),
+  final yes = await showCommSheet<bool>(
+    context,
+    builder: (c) {
+      final s = AppScope.of(c).s;
+      return SafeArea(
+      child: Padding(
+        key: const ValueKey('nt_ask'),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CommSheetTitle(s.t('nt_ask_t'), icon: Icons.notifications_active_rounded, color: CommPalette.of().accent),
+          CommHint(s.t('cx_nt_1'), icon: Icons.sports_kabaddi_rounded),
+          CommHint(s.t('cx_nt_2'), icon: Icons.android_rounded, color: G.green),
+          CommHint(s.t('cx_nt_3'), icon: Icons.tune_rounded, color: G.muted),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(child: GameBtn(label: s.t('nt_ask_later'), kind: GameBtnKind.dark, color: G.muted, height: 42, onTap: () => Navigator.pop(c, false))),
+            const SizedBox(width: 8),
+            Expanded(child: GameBtn(key: const ValueKey('nt_ask_yes'), label: s.t('nt_ask_yes'), icon: Icons.notifications_rounded, height: 42, onTap: () => Navigator.pop(c, true))),
+          ]),
+        ]),
+      ),
+    );
+    },
   );
   if (yes == true) {
     await n.request();
@@ -306,6 +331,10 @@ class LiveSendSheetState extends State<LiveSendSheet> {
     if (f == null || busy) return;
     setState(() => busy = true);
     final c = LiveChoice(kind: kind, subject: subject, topic: topic, level: level, n: n, friend: f.uid, friendName: f.username);
+    if (!await ensureLiveOpen(context, st, c)) {
+      if (mounted) setState(() => busy = false);
+      return;
+    }
     final d = await buildLiveDraft(st, c, LiveService.of(st.cloud).seed());
     if (!mounted) return;
     setState(() => busy = false);
@@ -331,13 +360,9 @@ class LiveSendSheetState extends State<LiveSendSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: GoldStrip(s.t('lv_send_t'), icon: Icons.sports_kabaddi_rounded, size: 17),
-              ),
-              const SizedBox(height: 12),
+              CommSheetTitle(s.t('lv_send_t'), icon: Icons.sports_kabaddi_rounded),
               _crumbs(st),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Flexible(
                 child: switch (step) {
                   0 => _friends(st),
@@ -358,37 +383,12 @@ class LiveSendSheetState extends State<LiveSendSheet> {
     final s = st.s;
     Widget chip(int i, String label, IconData icon, Color color) {
       final active = step == i;
+      final can = i <= step || (i == 3 && _choiceComplete && friend != null);
       return Padding(
         padding: const EdgeInsets.only(right: 6, bottom: 6),
-        child: InkWell(
-          key: ValueKey('lv_crumb_$i'),
-          borderRadius: BorderRadius.circular(20),
-          onTap: i <= step || (i == 3 && _choiceComplete && friend != null) ? () => _go(i) : null,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 36),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: active ? C.tint(color, .22) : C.card2,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: active ? color : C.line),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: color),
-                const SizedBox(width: 5),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 140),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(13.5, w: FontWeight.w700),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: Opacity(
+          opacity: can || active ? 1 : .55,
+          child: CommPick(key: ValueKey('lv_crumb_$i'), label: label, icon: icon, color: color, selected: active, onTap: can ? () => _go(i) : null),
         ),
       );
     }
@@ -429,30 +429,19 @@ class LiveSendSheetState extends State<LiveSendSheet> {
       children: [
         for (final f in l)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Glass(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: CommStrip(
               key: ValueKey('lv_friend_${f.uid}'),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              accent: friend?.uid == f.uid ? C.notes : null,
+              color: commColorFor(f.username),
+              hot: friend?.uid == f.uid,
+              height: 46,
+              lead: HexAvatar(size: 30, ring: commColorFor(f.username), glow: false, child: PersonPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username)))),
+              title: '@${f.username}',
+              trailing: StripGo(color: commColorFor(f.username)),
               onTap: () => setState(() {
                 friend = f;
                 step = _choiceComplete ? 3 : 1;
               }),
-              child: Row(
-                children: [
-                  LetterAvatar(name: f.username, size: 38),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      '@${f.username}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ts(16, w: FontWeight.w800),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: C.notes),
-                ],
-              ),
             ),
           ),
       ],
@@ -462,12 +451,15 @@ class LiveSendSheetState extends State<LiveSendSheet> {
   Widget _kinds(AppState st) {
     final s = st.s;
     Widget tile(LiveKind k) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Glass(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: CommStrip(
         key: ValueKey('lv_kind_${k.name}'),
-        accent: liveKindColor(k),
-        fill: C.tint(liveKindColor(k), k == kind ? .16 : .07),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        color: liveKindColor(k),
+        hot: k == kind,
+        height: 48,
+        lead: CommHexIcon(liveKindIcon(k), color: liveKindColor(k), size: 30),
+        title: s.t('lv_kind_${k.name}'),
+        trailing: StripGo(color: liveKindColor(k)),
         onTap: () => setState(() {
           if (k != kind) {
             kind = k;
@@ -475,16 +467,6 @@ class LiveSendSheetState extends State<LiveSendSheet> {
           }
           step = 2;
         }),
-        child: Row(
-          children: [
-            Icon(liveKindIcon(k), color: liveKindColor(k), size: 30),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(s.t('lv_kind_${k.name}'), style: ts(16.5, w: FontWeight.w800)),
-            ),
-            Icon(Icons.chevron_right_rounded, color: liveKindColor(k)),
-          ],
-        ),
       ),
     );
     return ListView(shrinkWrap: true, children: [for (final k in LiveKind.values) tile(k)]);
@@ -494,27 +476,26 @@ class LiveSendSheetState extends State<LiveSendSheet> {
     final s = st.s;
     if (kind != LiveKind.mcq) {
       final levels = liveLevels(kind, st.lang);
-      return InfoBox(
-        tone: liveKindColor(kind),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final l in levels)
-              ListTile(
+      return ListView(
+        shrinkWrap: true,
+        children: [
+          for (final l in levels)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: CommStrip(
                 key: ValueKey('lv_level_${l.id}'),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                minTileHeight: 52,
-                selected: level == l.id,
-                title: Text(levelTitle(l, st.lang), style: ts(15.5, w: FontWeight.w700)),
-                trailing: Icon(Icons.chevron_right_rounded, color: liveKindColor(kind)),
+                color: liveKindColor(kind),
+                hot: level == l.id,
+                height: 42,
+                title: levelTitle(l, st.lang),
+                trailing: StripGo(color: liveKindColor(kind)),
                 onTap: () => setState(() {
                   level = l.id;
                   step = 3;
                 }),
               ),
-          ],
-        ),
+            ),
+        ],
       );
     }
     final m = man;
@@ -529,11 +510,11 @@ class LiveSendSheetState extends State<LiveSendSheet> {
           runSpacing: 6,
           children: [
             for (final x in subs)
-              Choice(
+              CommPick(
                 key: ValueKey('lv_subj_${x.id}'),
                 label: x.name(st.lang),
                 selected: x.id == subject,
-                pill: true,
+                color: G.cyan,
                 onTap: () => setState(() {
                   subject = x.id;
                   topic = null;
@@ -544,40 +525,37 @@ class LiveSendSheetState extends State<LiveSendSheet> {
         if (sb != null) ...[
           const SizedBox(height: 12),
           // पूरा विषय (डिफ़ॉल्ट) या एक टॉपिक (वैकल्पिक)
-          InfoBox(
-            tone: C.ol,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  key: const ValueKey('lv_whole_subject'),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                  minTileHeight: 50,
-                  leading: const Icon(Icons.select_all_rounded, color: C.ol),
-                  title: Text(s.f('lv_whole', {'s': sb.name(st.lang)}), style: ts(15.5, w: FontWeight.w800)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: C.ol),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: CommStrip(
+              key: const ValueKey('lv_whole_subject'),
+              color: G.green,
+              height: 44,
+              lead: const Icon(Icons.select_all_rounded, color: G.green, size: 20),
+              title: s.f('lv_whole', {'s': sb.name(st.lang)}),
+              trailing: const StripGo(color: G.green),
+              onTap: () => setState(() {
+                topic = null;
+                step = 3;
+              }),
+            ),
+          ),
+          for (final t in sb.topics)
+            if (t.q >= 10)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: CommStrip(
+                  key: ValueKey('lv_topic_${t.id}'),
+                  color: G.cyan,
+                  height: 40,
+                  title: t.name(st.lang),
+                  trailing: const StripGo(color: G.cyan),
                   onTap: () => setState(() {
-                    topic = null;
+                    topic = t.id;
                     step = 3;
                   }),
                 ),
-                for (final t in sb.topics)
-                  if (t.q >= 10)
-                    ListTile(
-                      key: ValueKey('lv_topic_${t.id}'),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                      minTileHeight: 48,
-                      title: Text(t.name(st.lang), style: ts(14.5, w: FontWeight.w600)),
-                      trailing: const Icon(Icons.chevron_right_rounded, color: C.faint),
-                      onTap: () => setState(() {
-                        topic = t.id;
-                        step = 3;
-                      }),
-                    ),
-              ],
-            ),
-          ),
+              ),
         ],
       ],
     );
@@ -607,13 +585,14 @@ class LiveSendSheetState extends State<LiveSendSheet> {
             ],
           ],
         ),
-        const SizedBox(height: 16),
-        PrimaryBtn(
-          s.t('lv_send_btn'),
+        const SizedBox(height: 12),
+        GameBtn(
           key: const ValueKey('lv_send'),
+          label: s.t('lv_send_btn'),
           icon: Icons.send_rounded,
-          color: C.lime,
-          onPressed: friend == null || !_choiceComplete || busy ? null : _send,
+          height: 42,
+          loop: true,
+          onTap: friend == null || !_choiceComplete || busy ? null : _send,
         ),
       ],
     );
@@ -627,26 +606,28 @@ class _CountBtn extends StatelessWidget {
   final VoidCallback onTap;
   final String label;
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: enabled ? 1 : .4,
-    child: Glass(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      accent: selected ? C.gold : null,
-      fill: selected ? C.tint(C.gold, .18) : null,
-      onTap: enabled ? onTap : null,
-      child: Column(
-        children: [
-          Text('$n', style: numStyle(26, color: selected ? C.gold : C.text)),
-          Text(
-            label.replaceAll('$n', '').trim(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: ts(12.5, c: C.muted),
+  Widget build(BuildContext context) {
+    final k = selected ? G.gold2 : G.cyan;
+    return Opacity(
+      opacity: enabled ? 1 : .4,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? onTap : null,
+        child: Container(
+          height: 50,
+          decoration: ShapeDecoration(
+            shape: SlantBorder(slant: 9, side: BorderSide(color: k.withValues(alpha: selected ? 1 : .5), width: 1.3)),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Duo(0xFF0B1030, 0xFFFFFDF6)]),
+            shadows: selected ? [BoxShadow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
           ),
-        ],
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('$n', style: numStyle(21, color: selected ? G.gold1 : C.hi)),
+            Text(label.replaceAll('$n', '').trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: Duo(0xFFA9B2D6, 0xFF555E7A), height: 1.1)),
+          ]),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// नाम के पहले अक्षर वाला गोला (मित्र-सूची जैसा; अवतार पढ़ने का ख़र्च नहीं)
@@ -706,7 +687,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
   @override
   Widget build(BuildContext context) {
     final l = look;
-    if (l == null) return LetterAvatar(name: widget.name, size: widget.size);
+    if (l == null) return PersonPhotoOr(uid: widget.uid, size: widget.size, fallback: LetterAvatar(name: widget.name, size: widget.size));
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
@@ -714,7 +695,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
         border: Border.all(color: levelRing(l.$1), width: 2),
       ),
       child: ClipOval(
-        child: Integrations.avatar(level: l.$1, size: widget.size - 6, equipped: l.$2.toSet(), animate: false),
+        child: PersonPhotoOr(uid: widget.uid, size: widget.size - 6, fallback: Integrations.avatar(level: l.$1, size: widget.size - 6, equipped: l.$2.toSet(), animate: false)),
       ),
     );
   }
@@ -774,77 +755,49 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
     final declined = m?.state == 'declined';
     final f = widget.friend;
     final secs = (left / 1000).ceil();
+    final bad = declined || expired;
+    final k = bad ? G.orange : CommPalette.of().accent;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
         child: Column(
           key: const ValueKey('lv_wait'),
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GoldStrip(s.t('lv_wait_t'), icon: Icons.send_rounded, size: 17),
-            ),
-            const SizedBox(height: 12),
-            InfoBox(
-              tone: declined || expired ? C.orange : C.gold,
-              padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: PlayerAvatar(uid: f.uid, name: f.username, size: 72),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    '@${f.username}',
-                    textAlign: TextAlign.center,
-                    style: ts(18, w: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 12),
-                  if (declined || expired)
-                    Text(
-                      s.t(declined ? 'lv_declined' : 'lv_unavailable'),
-                      key: const ValueKey('lv_wait_msg'),
-                      textAlign: TextAlign.center,
-                      style: ts(16, w: FontWeight.w700, h: 1.4),
-                    )
-                  else ...[
-                    Text(
-                      s.t('lv_waiting'),
-                      textAlign: TextAlign.center,
-                      style: ts(15, c: C.muted),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
-                      key: const ValueKey('lv_wait_clock'),
-                      textAlign: TextAlign.center,
-                      style: numStyle(48, color: C.gold),
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(value: (left / liveInviteMs).clamp(0, 1), minHeight: 6, color: C.gold, backgroundColor: C.card2),
-                    ),
-                  ],
+            CommSheetTitle(s.t('lv_wait_t'), icon: Icons.send_rounded),
+            CommCard(
+              color: k,
+              pad: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(child: HexAvatar(size: 64, ring: commColorFor(f.username), child: PlayerAvatar(uid: f.uid, name: f.username, size: 72))),
+                const SizedBox(height: 6),
+                Text('@${f.username}', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: C.hi, height: 1.1)),
+                const SizedBox(height: 8),
+                if (bad)
+                  Text(s.t(declined ? 'lv_declined' : 'lv_unavailable'),
+                      key: const ValueKey('lv_wait_msg'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: Duo(0xFFFFC48A, 0xFF904904), height: 1.3))
+                else ...[
+                  Text(s.t('lv_waiting'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, color: Duo(0xFFA9B2D6, 0xFF555E7A))),
+                  Text('${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
+                      key: const ValueKey('lv_wait_clock'), textAlign: TextAlign.center, style: numStyle(40, color: G.lift(k, .3))),
+                  CommTimeBar(value: left / liveInviteMs),
                 ],
-              ),
+              ]),
             ),
-            const SizedBox(height: 16),
-            if (declined || expired) ...[
-              PrimaryBtn(s.t('lv_again'), key: const ValueKey('lv_again'), icon: Icons.replay_rounded, onPressed: () => Navigator.pop(context, 'again')),
-              const SizedBox(height: 8),
-              TonalBtn(s.t('close'), color: C.muted, onPressed: () => Navigator.pop(context, 'close')),
-            ] else ...[
-              TonalBtn(
-                s.t('lv_cancel'),
+            const SizedBox(height: 10),
+            if (bad) ...[
+              GameBtn(key: const ValueKey('lv_again'), label: s.t('lv_again'), icon: Icons.replay_rounded, height: 42, onTap: () => Navigator.pop(context, 'again')),
+              const SizedBox(height: 6),
+              GameBtn(label: s.t('close'), kind: GameBtnKind.dark, height: 40, onTap: () => Navigator.pop(context, 'close')),
+            ] else
+              GameBtn(
                 key: const ValueKey('lv_cancel'),
-                color: C.muted,
+                label: s.t('lv_cancel'),
                 icon: Icons.close_rounded,
-                onPressed: () async {
+                kind: GameBtnKind.dark,
+                height: 40,
+                onTap: () async {
                   await svc.cancel();
                   if (context.mounted && !_left) {
                     _left = true;
@@ -852,7 +805,6 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
                   }
                 },
               ),
-            ],
           ],
         ),
       ),
@@ -890,99 +842,48 @@ class LiveInviteCard extends StatelessWidget {
     final svc = LiveService.of(st.cloud);
     final left = m.inviteLeft(svc.serverNow());
     final color = liveKindColor(m.kind);
-    return InfoBox(
+    return CommCard(
       key: ValueKey('lv_inv_${m.id}'),
-      tone: C.green,
-      padding: EdgeInsets.all(compact ? 12 : 12),
+      color: G.green,
+      pad: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox(
-                    width: compact ? 58 : 68,
-                    height: compact ? 58 : 68,
-                    child: CircularProgressIndicator(value: (left / liveInviteMs).clamp(0, 1), strokeWidth: 3, color: C.green, backgroundColor: C.card2),
-                  ),
-                  PlayerAvatar(uid: m.a, name: m.an, size: compact ? 48 : 58, look: look),
-                ],
-              ),
-              const SizedBox(width: 12),
+              HexAvatar(size: compact ? 44 : 50, ring: G.green, child: PlayerAvatar(uid: m.a, name: m.an, size: 60, look: look)),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      s.f('lv_inv_from', {'u': m.an}),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: ts(compact ? 15.5 : 16.5, w: FontWeight.w800, h: 1.25),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(liveKindIcon(m.kind), size: 16, color: color),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            m.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ts(14, w: FontWeight.w700, c: color),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      s.f('lv_inv_meta', {'k': s.t('lv_kind_${m.kind.name}'), 'n': m.n}),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ts(13, c: C.muted),
-                    ),
+                    Text(s.f('lv_inv_from', {'u': m.an}), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi, height: 1.2)),
+                    const SizedBox(height: 3),
+                    Row(children: [
+                      Icon(liveKindIcon(m.kind), size: 15, color: color),
+                      const SizedBox(width: 4),
+                      Flexible(child: Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.lift(color, .2), height: 1.15))),
+                    ]),
+                    Text(s.f('lv_inv_meta', {'k': s.t('lv_kind_${m.kind.name}'), 'n': m.n}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Duo(0xFFA9B2D6, 0xFF555E7A), height: 1.2)),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          CommTimeBar(value: left / liveInviteMs, label: fmtClock((left / 1000).ceil())),
+          const SizedBox(height: 4),
           Row(
             children: [
               Expanded(
                 flex: 3,
-                child: SizedBox(
-                  height: 52,
-                  child: FilledButton.icon(
-                    key: ValueKey('lv_accept_${m.id}'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: C.green,
-                      foregroundColor: C.bg,
-                      textStyle: ts(16.5, w: FontWeight.w800),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    onPressed: onAccept,
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(s.t('lv_accept')),
-                  ),
-                ),
+                child: GameBtn(key: ValueKey('lv_accept_${m.id}'), label: s.t('lv_accept'), icon: Icons.check_rounded, kind: GameBtnKind.accent, color: const Color(0xFF16A34A), height: 40, pulse: true, onTap: onAccept),
               ),
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
-                child: SizedBox(
-                  height: 52,
-                  child: TextButton(
-                    key: ValueKey('lv_later_${m.id}'),
-                    onPressed: onLater,
-                    child: Text(
-                      s.t('lv_later'),
-                      style: ts(14.5, w: FontWeight.w700, c: C.muted),
-                    ),
-                  ),
-                ),
+                child: GameBtn(key: ValueKey('lv_later_${m.id}'), label: s.t('lv_later'), kind: GameBtnKind.dark, height: 40, fontSize: 13.5, onTap: onLater),
               ),
             ],
           ),
@@ -1038,83 +939,90 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     final svc = LiveService.of(st.cloud);
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('ch_title')), actions: const [VoiceReplayButton('live', intro: true), SizedBox(width: 8)]),
-      body: !st.cloud.signedIn
-          ? Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('lv_need_login')))
-          : ListenableBuilder(
-              listenable: svc,
-              builder: (c, _) {
-                final inv = svc.invites;
-                final hist = svc.history;
-                return ListView(
-                  key: const ValueKey('ch_page'),
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                  children: [
-                    if (inv.isNotEmpty)
-                      SectionBox(
-                        title: s.t('lv_invites'),
-                        icon: Icons.mark_email_unread_rounded,
-                        tone: C.green,
-                        glow: true,
-                        child: Column(
-                          children: [
-                            for (final (k, m) in inv.indexed) ...[
-                              if (k > 0) const SizedBox(height: 10),
-                              LiveInviteCard(m: m, onAccept: () => acceptLive(context, m), onLater: () => svc.decline(m)),
-                            ],
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: Bx.gap),
-                    _BigSend(onTap: () => startLiveChallenge(context)),
-                    if (hist.isNotEmpty)
-                      SectionBox(
-                        title: s.t('lv_recent'),
-                        icon: Icons.history_rounded,
-                        padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
-                        child: BoxRows(children: [for (final h in hist.take(10)) _ResultRow(h: h)]),
-                      ),
-                  ],
-                );
-              },
-            ),
-    );
-  }
-}
-
-class _BigSend extends StatelessWidget {
-  const _BigSend({required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
-    return Glass(
-      key: const ValueKey('ch_new'),
-      accent: C.lime,
-      glow: true,
-      fill: C.tint(C.lime, .10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-      onTap: onTap,
-      child: Row(
+    final pal = CommPalette.of();
+    if (!st.cloud.signedIn) {
+      // बिना login: क्या मिलेगा (3 छोटी पट्टियाँ) + Google से जुड़ें (या "अभी बंद" एक पंक्ति) + तब तक OP आर्केड
+      return CommPage(
+        key: const ValueKey('ch_need_login'),
+        title: s.t('ch_title'),
+        icon: Icons.sports_kabaddi_rounded,
+        voiceId: 'live',
+        voiceIntro: true,
+        toolsLeft: !st.cloud.available ? OpTag(s.t('soon'), key: const ValueKey('ch_out_soon'), fg: G.special2) : null,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: C.lime),
-            child: const Icon(Icons.sports_kabaddi_rounded, color: C.bg, size: 30),
+          for (final (i, k) in ['ch_out_1', 'ch_out_2', 'ch_out_3'].indexed) CommHint(s.t(k), step: '${i + 1}', color: pal.strips[1]),
+          const SizedBox(height: 6),
+          if (st.cloud.available)
+            const AccountCard(compact: true)
+          else
+            CommHint(s.t('ch_out_off'), key: const ValueKey('ch_offline'), icon: Icons.cloud_off_rounded, color: G.muted),
+          const SizedBox(height: 10),
+          GameBtn(
+            key: const ValueKey('ch_out_arcade'),
+            label: s.t('ch_out_arcade'),
+            icon: Icons.sports_esports_rounded,
+            kind: GameBtnKind.dark,
+            color: G.violet,
+            height: 42,
+            onTap: () => Navigator.pushReplacement(context, page(const ArcadeScreen())),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(s.t('lv_send_big'), style: ts(19, w: FontWeight.w800, h: 1.25)),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: C.lime, size: 30),
+          CommSection(s.t('ch_out_try'), color: G.violet),
+          for (final (id, icon) in const [
+            (ArcadeGames.mathRain, Icons.calculate_rounded),
+            (ArcadeGames.fastFire, Icons.bolt_rounded),
+            (ArcadeGames.monsterBattle, Icons.shield_rounded),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: CommStrip(
+                key: ValueKey('ch_out_game_$id'),
+                color: G.violet,
+                height: 42,
+                lead: CommHexIcon(icon, color: G.violet, size: 26),
+                title: ArcadeStrings(st.lang == 'en' ? 'en' : 'hi').t('g.$id'),
+                trailing: const StripGo(color: G.violet),
+                onTap: () => openArcadeGame(context, id),
+              ),
+            ),
         ],
-      ),
+      );
+    }
+    return ListenableBuilder(
+      listenable: svc,
+      builder: (c, _) {
+        final inv = svc.invites;
+        final hist = svc.history;
+        return CommPage(
+          key: const ValueKey('ch_page'),
+          title: s.t('ch_title'),
+          icon: Icons.sports_kabaddi_rounded,
+          voiceId: 'live',
+        voiceIntro: true,
+          bottom: GameBtn(key: const ValueKey('ch_new'), label: s.t('lv_send_big'), icon: Icons.sports_kabaddi_rounded, height: 42, loop: true, onTap: () => startLiveChallenge(context)),
+          children: [
+            CommHint(s.t('cx_ch_h1'), icon: Icons.bolt_rounded, color: pal.strips[1]),
+            CommHint(s.t('cx_ch_h2'), icon: Icons.emoji_events_rounded, color: G.gold2),
+            if (inv.isNotEmpty) ...[
+              CommSection(s.t('lv_invites'), color: G.green, count: inv.length),
+              for (final m in inv) Padding(padding: const EdgeInsets.only(bottom: 8), child: LiveInviteCard(m: m, onAccept: () => acceptLive(context, m), onLater: () => svc.decline(m))),
+            ],
+            if (hist.isNotEmpty) ...[
+              CommSection(s.t('lv_recent'), color: pal.accent, count: hist.length > 10 ? 10 : hist.length),
+              for (final h in hist.take(10)) _ResultRow(h: h),
+            ] else if (inv.isEmpty) ...[
+              const SizedBox(height: 22),
+              Center(child: CommHexIcon(Icons.sports_kabaddi_rounded, color: pal.strips[1], size: 56)),
+              const SizedBox(height: 8),
+              Text(s.t('cx_ch_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: C.hi)),
+            ],
+          ],
+        );
+      },
     );
   }
 }
 
+/// हाल का एक मैच: तिरछी पट्टी, रंग = नतीजा (जीत सुनहरा, हार नारंगी, बराबर नीला) · @नाम · विषय · स्कोर। छूने पर दोबारा चैलेंज।
 class _ResultRow extends StatelessWidget {
   const _ResultRow({required this.h});
   final LiveHistory h;
@@ -1123,54 +1031,24 @@ class _ResultRow extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     final (icon, color, word) = switch (h.outcome) {
-      LiveOutcome.win => (Icons.emoji_events_rounded, C.gold, s.t('lv_res_win')),
-      LiveOutcome.lose => (Icons.trending_up_rounded, C.orange, s.t('lv_res_lose')),
-      LiveOutcome.tie => (Icons.handshake_rounded, C.ol, s.t('lv_res_tie')),
+      LiveOutcome.win => (Icons.emoji_events_rounded, G.gold2, s.t('lv_res_win')),
+      LiveOutcome.lose => (Icons.trending_up_rounded, G.orange, s.t('lv_res_lose')),
+      LiveOutcome.tie => (Icons.handshake_rounded, G.cyan, s.t('lv_res_tie')),
     };
-    return InkWell(
-      key: ValueKey('lv_hist_${h.id}'),
-      onTap: () => startLiveChallenge(
-        context,
-        friend: FriendRow(uid: h.other, username: h.otherName, status: 'ok'),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '@${h.otherName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(15, w: FontWeight.w800),
-                  ),
-                  Text(
-                    h.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(12.5, c: C.muted),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text('${h.mine} : ${h.theirs}', style: numStyle(17, color: color)),
-                Text(
-                  word,
-                  style: ts(12, w: FontWeight.w700, c: color),
-                ),
-              ],
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: CommStrip(
+        key: ValueKey('lv_hist_${h.id}'),
+        color: color,
+        height: 50,
+        lead: CommHexIcon(icon, color: color, size: 28),
+        title: '@${h.otherName}',
+        sub: h.title,
+        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text('${h.mine} : ${h.theirs}', style: numStyle(16, color: G.lift(color, .2))),
+          Text(word, style: TextStyle(fontFamily: 'Mukta', fontSize: 11.5, fontWeight: FontWeight.w800, color: color, height: 1.1)),
+        ]),
+        onTap: () => startLiveChallenge(context, friend: FriendRow(uid: h.other, username: h.otherName, status: 'ok')),
       ),
     );
   }

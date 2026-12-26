@@ -122,8 +122,10 @@ class DrillRules {
       : 'ff.praise1';
 
   /// Picks the skin for one item: readable first, fun second.
-  static DrillSkin skinFor(DrillItem item, DrillSkin preferred, {bool matchBoard = true}) {
+  static DrillSkin skinFor(DrillItem item, DrillSkin preferred, {bool matchBoard = true, bool rainOnly = false}) {
     if (item.order != null) return DrillSkin.builder;
+    // MCQ-अभ्यास (rainOnly): विकल्प वाला हर प्रश्न रेन में — प्रश्न नीचे, विकल्प ऊपर से (लंबे विकल्प पूरी चौड़ाई में)
+    if (rainOnly && item.options.length >= 2) return DrillSkin.rain;
     if (matchBoard && (item.match?.playable ?? false)) return DrillSkin.match;
     final heavy = heavyTypes.contains(item.qtype) || item.match != null || item.longestOption > fallMaxChars || item.prompt.length > 220;
     if (heavy) return DrillSkin.arena;
@@ -296,6 +298,9 @@ class DrillRun {
   int score = 0;
   int correct = 0;
   int wrong = 0;
+
+  /// ग़लत में से वे जिनमें उत्तर दिया गया था (समय ख़त्म/छोड़ा नहीं) — माइनस मार्किंग इन्हीं पर
+  int wrongAnswered = 0;
   int streak = 0;
   int bestStreak = 0;
   int totalMs = 0;
@@ -345,6 +350,7 @@ class DrillRun {
     int? matchRight,
     int? matchTotal,
     DrillSkin skinUsed = DrillSkin.rain,
+    bool attempted = false,
   }) {
     totalMs += ms;
     if (item.kind == DrillKind.exam) {
@@ -368,6 +374,7 @@ class DrillRun {
     tier.record(isCorrect);
     if (!isCorrect) {
       wrong++;
+      if (chosenIndex != null || attempted) wrongAnswered++;
       var shielded = false;
       if (comboShieldArmed && streak > 0) {
         comboShieldArmed = false;
@@ -389,6 +396,29 @@ class DrillRun {
   }
 }
 
+/// आयोग वाली मार्किंग (निदेशक, 25 दिसं 2026): सही पर [right], ग़लत पर [wrong] कटे; छोड़ने पर 0। कुल माइनस में भी जा सकता है।
+class McqMarking {
+  const McqMarking(this.right, [this.wrong = 0, this.note]);
+  final double right, wrong;
+
+  /// नियम पक्का न हो तो छोटी पंक्ति (जैसे "आधिकारिक अधिसूचना से मिलाएँ")
+  final String? note;
+
+  double gained(DrillRun r) => r.correct * right;
+  double cut(DrillRun r) => r.wrongAnswered * wrong;
+  double total(DrillRun r) => gained(r) - cut(r);
+
+  /// 14 · 11.2 · 2.33 · −0.5
+  static String fmt(double v) {
+    var t = v.abs().toStringAsFixed(2);
+    t = t.replaceFirst(RegExp(r'\.?0+$'), '');
+    return v < 0 && t != '0' ? '−$t' : t;
+  }
+
+  /// 1/3 को "1/3" ही लिखें
+  String get wrongText => (wrong - 1 / 3).abs() < 1e-6 ? '1/3' : fmt(wrong);
+}
+
 /// Best score and best speed per deck/skin/input, stored in [ArcadeProgress.best].
 class DrillRecords {
   DrillRecords._();
@@ -397,13 +427,19 @@ class DrillRecords {
   static const speedMinAnswers = 10;
 
   static String scoreKey(String key) => 'ff.$key';
+  /// MCQ (आयोग वाले अंक): सबसे अच्छा प्रतिशत — पुराने "1000 वाले" रिकॉर्ड से अलग key, इसलिए नए सिरे से
+  static String percentKey(String key) => 'ff.$key.pct';
+
+  /// इतने उत्तर से कम पर प्रतिशत का रिकॉर्ड नहीं (एक प्रश्न करके 100% नहीं)
+  static const percentMinAnswers = 5;
   static String speedKey(String key) => 'ff.$key.ms';
 
   /// Saves the run; returns (new best score?, new best speed?).
-  static (bool, bool) save(ArcadeProgress p, String key, DrillRun run) {
-    final sk = scoreKey(key), vk = speedKey(key);
-    final newScore = run.score > 0 && run.score > (p.best[sk] ?? 0);
-    if (newScore) p.best[sk] = run.score;
+  static (bool, bool) save(ArcadeProgress p, String key, DrillRun run, {bool percent = false}) {
+    final sk = percent ? percentKey(key) : scoreKey(key), vk = speedKey(key);
+    final val = !percent ? run.score : (run.answered < percentMinAnswers ? 0 : (run.accuracy * 100).round());
+    final newScore = val > 0 && val > (p.best[sk] ?? 0);
+    if (newScore) p.best[sk] = val;
     var newSpeed = false;
     if (run.answered >= speedMinAnswers && run.accuracy + 1e-9 >= 0.8) {
       final ms = (run.avgSeconds * 1000).round();
