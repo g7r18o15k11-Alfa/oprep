@@ -82,6 +82,7 @@ def prefs(name):
     return d
 
 
+
 def drive(mode, tag="-", limit=900, shots=True, stop_on=None):
     """एक बार ऐप चलाकर QA DONE तक; लौटाता है (पूरा हुआ, SNAP)"""
     say(f"\n===== {mode} {tag}")
@@ -192,15 +193,15 @@ adb("root")
 time.sleep(3)
 adb("wait-for-device")
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
-say("पुराना install:", adb("install", "-g", OLD, t=400).splitlines()[-1:])
+say("पुराना install:", adb("install", "--no-incremental", "-g", OLD, t=400).splitlines()[-1:])
 ver()
 ok, before = drive("seed")
 pb = prefs("before")
-up = adb("install", "-r", "-g", NEW, t=400).splitlines()[-1:]
-say("ऊपर से 0.6.3:", up)
-if up != ["Success"]:
-    sys.exit("FAIL अपडेट इंस्टॉल नहीं हुआ")
+up = adb("install", "--no-incremental", "-r", "-g", NEW, t=400)
+say("ऊपर से 0.6.3:", up.splitlines())
 ver()
+if "versionCode=33" not in adb("shell", "dumpsys", "package", PKG):
+    sys.exit("FAIL अपडेट इंस्टॉल नहीं हुआ")
 if "check" in PARTS:
     ok, after = drive("check")
     pa = prefs("after")
@@ -216,7 +217,7 @@ if "check" in PARTS:
         say("   ", x)
     drive("kill1")
     drive("kill2")
-    say("वही APK दोबारा ऊपर से:", adb("install", "-r", "-g", NEW, t=400).splitlines()[-1:])
+    say("वही APK दोबारा ऊपर से:", adb("install", "--no-incremental", "-r", "-g", NEW, t=400).splitlines()[-1:])
     drive("kill2", "again")
 if "rec" in PARTS:
     drive("rec", limit=900)

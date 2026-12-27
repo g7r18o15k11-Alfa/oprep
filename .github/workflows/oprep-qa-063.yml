@@ -59,7 +59,7 @@ jobs:
           # दोनों पर एक ही अस्थायी हस्ताक्षर (असली key यहाँ नहीं आती), वरना ऊपर से अपडेट नहीं होता
           keytool -genkeypair -keystore /tmp/t.jks -storepass qatest1 -keypass qatest1 -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=qa 2>/dev/null
           BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          for f in old new; do "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:qatest1 --min-sdk-version 24 /tmp/$f.apk; done
+          for f in old new; do "$BT/apksigner" sign --v4-signing-enabled false --ks /tmp/t.jks --ks-pass pass:qatest1 --min-sdk-version 24 /tmp/$f.apk; done
           ls -la /tmp/*.apk; df -h / | tail -1
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 75
