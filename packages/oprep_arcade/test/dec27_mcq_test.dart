@@ -215,6 +215,28 @@ void main() {
     await leave(t);
   });
 
+  testWidgets('फ़ोन की घंटी = खेल उसी क्षण रुके, समय न गिने; "आगे खेलें" से वहीं', (t) async {
+    final r = await open(t, [for (var i = 1; i <= 3; i++) pq(i)]);
+    await start(t);
+    await t.pump(const Duration(seconds: 5));
+    ArcadeCalls.on.value = true;
+    addTearDown(() => ArcadeCalls.on.value = false);
+    await t.pump(const Duration(milliseconds: 60));
+    expect(k('pause_go'), findsOneWidget);
+    expect(playing(r), isFalse);
+    expect(find.text('25'), findsWidgets);
+    await t.pump(const Duration(seconds: 90));
+    expect(find.text('25'), findsWidgets);
+    ArcadeCalls.on.value = false; // कॉल ख़त्म: अपने-आप नहीं चलता
+    await t.pump(const Duration(seconds: 2));
+    await tap(t, 'pause_go');
+    expect(k('pause_go'), findsNothing);
+    expect(playing(r), isTrue);
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('22'), findsWidgets);
+    await leave(t);
+  });
+
   testWidgets('मुक़ाबला: घड़ी नहीं बदलती, कैलकुलेटर नहीं, रिकॉर्डिंग बंद होने पर खेल चलता रहे', (t) async {
     final r = await open(t, [for (var i = 1; i <= 3; i++) pq(i)], round: 3);
     expect(k('mcq_time_30'), findsNothing);

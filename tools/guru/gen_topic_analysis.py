@@ -124,12 +124,15 @@ def books(ex):
     return out
 
 
+BOX = {'bpsc': 'bpsc_analysis', 'bpsc_ldc': 'bpsc_ldc_aso_analysis', 'bpsc_aedo': 'bpsc_aedo_analysis', 'bihar_civil_court': 'bihar_civil_court_analysis'}
+
+
 def bpsc_book(box):
     """BPSC की पास हुई विश्लेषण-पुस्तिका: टॉपिक → उप-टॉपिक की गिनती, और "क्या पूछा" """
     out = {}
     for p in sorted(glob.glob(MNT + f'exam_packs/{box}/*/data/*_analysis.json')):
         for t in json.load(open(p, encoding='utf-8'))['topics']:
-            out[t['topic'].strip('-')] = ({x['id']: (x['old'], x['recent']) for x in t['subtopics'] if x['id'] in TAX}, student(' '.join(filter(None, [t.get('asks'), t.get('study')]))))
+            out[t['topic'].strip('-')] = ({x['id']: (x.get('old', 0), x['recent']) for x in t['subtopics'] if x['id'] in TAX}, student(' '.join(filter(None, [t.get('asks'), t.get('study')]))))
     return out
 
 
@@ -168,13 +171,13 @@ def build(ex):
     for sec in sorted({r[0] for r in rows}):
         w = []
         for new in (False, True):
-            ys = [r[5] for r in rows if r[0] == sec and r[4] == new]
+            ys = [r[5] for r in rows if r[0] == sec and r[4] == new] or [min(r[5] for r in rows if r[0] == sec)]  # AEDO: पहले का कोई पेपर नहीं
             w.append([min(ys), max(ys), len(papers[sec, new])])
         win[sec] = w
     if ex == 'ssc_cpo':  # तर्क के असली पेपर नहीं: ऐप "गिनती अभी नहीं" दिखाता है
         win['REA'] = [[0, 0, 0], [0, 0, 0]]
     note, out, weight = books(ex), {}, {}
-    extra = bpsc_book({'bpsc': 'bpsc_analysis', 'bpsc_ldc': 'bpsc_ldc_aso_analysis'}[ex]) if ex in ('bpsc', 'bpsc_ldc') else {}
+    extra = bpsc_book(BOX[ex]) if ex in BOX else {}
     note.update({k: v[1] for k, v in extra.items()})
     used = set()
     for sub, t in topics(man):
@@ -210,7 +213,7 @@ def build(ex):
                 da, db = (100 * mean(pp[key], papers[sec, n], post) / {'GK': 50}.get(sec, 35) for n in (False, True))
                 d['t'] = trend(da, db, a, b, den[sec, False], den[sec, True], *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
             else:
-                weight[t['id']] = (a + b) / (old + new) if new < 3 or ex in X5 and ex not in ('bpsc', 'bpsc_ldc') else (a / old + b / new) / 2
+                weight[t['id']] = (a + b) / (old + new) if min(old, new) < 3 and ex in ('bpsc_aedo', 'bihar_civil_court') or new < 3 or ex in X5 and ex not in BOX else (a / old + b / new) / 2
         # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
         if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
             d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in ({r[2] for r in rs} | {x for x, v in extra.get(key, ({},))[0].items() if sum(v)})]

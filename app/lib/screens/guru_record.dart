@@ -151,7 +151,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
   }
 }
 
-String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL', 'ssc_cgl': 'CGL', 'capf': 'CAPF', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'Group-D', 'ntpc_cbt2': 'NTPC CBT-2', 'ssc_mts': 'MTS', 'ssc_cpo': 'CPO', 'bpsc': 'BPSC', 'bpsc_ldc': 'BPSC LDC'}[e] ?? e;
+String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL', 'ssc_cgl': 'CGL', 'capf': 'CAPF', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'Group-D', 'ntpc_cbt2': 'NTPC CBT-2', 'ssc_mts': 'MTS', 'ssc_cpo': 'CPO', 'bpsc': 'BPSC', 'bpsc_ldc': 'BPSC LDC', 'bpsc_aedo': 'BPSC AEDO', 'bihar_civil_court': 'सिविल कोर्ट'}[e] ?? e;
 
 /// ताज़ा बनाम पहले: 1 से ज़्यादा का अंतर हो तभी तीर (छोटे अंतर पर शोर नहीं)
 String _arrow(num now, num before) => before <= 0 ? '' : (now - before >= 1 ? ' ▲' : (before - now >= 1 ? ' ▼' : ''));

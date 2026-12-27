@@ -5,6 +5,7 @@ import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 /// नीचे से खुलने वाली चुनाव-सूची (dropdown) — सुनहरी पट्टी पर शीर्षक, हर विकल्प अपनी पंक्ति, चुना हुआ ✓
 Future<T?> pickFromList<T>(BuildContext context, {required String title, required List<(T, String)> items, T? current, IconData? icon}) =>
@@ -90,10 +91,10 @@ class ValueStepper extends StatelessWidget {
           label: key == 'minus' ? '−' : '+',
           child: Material(
             color: v == null ? C.card2 : C.tint(accent, .22),
-            shape: RoundedRectangleBorder(borderRadius: opRadius(12), side: BorderSide(color: v == null ? C.line : accent, width: 1.4)),
+            shape: SlantBorder(side: BorderSide(color: v == null ? C.line : accent, width: 1.4)),
             child: InkWell(
               key: ValueKey('${label.hashCode}_$key'),
-              borderRadius: opRadius(12),
+              customBorder: const SlantBorder(),
               onTap: v == null ? null : () => onChanged(v),
               child: SizedBox(width: 48, height: 44, child: Icon(ic, color: v == null ? C.faint : accent, size: 26)),
             ),
@@ -112,7 +113,7 @@ class ValueStepper extends StatelessWidget {
             height: Plain.h(44),
             margin: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: C.fieldFill, borderRadius: opRadius(12), border: Border.all(color: accent.withValues(alpha: .55))),
+            decoration: ShapeDecoration(color: C.fieldFill, shape: SlantBorder(side: BorderSide(color: accent.withValues(alpha: .55)))),
             child: LayoutBuilder(
               builder: (context, box) => Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null && box.maxWidth >= 64) ...[Icon(icon, size: 18, color: accent), const SizedBox(width: 4)],

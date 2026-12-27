@@ -70,7 +70,7 @@ void main() {
     expect(r.right, lessThanOrEqualTo(w), reason: id);
     if (r.height < view.height - 60) expect(r.top, greaterThanOrEqualTo(view.top - 1), reason: '$id: ऊपर से कटा');
     // चार्ट वाला डिब्बा अपनी पट्टी समेत स्क्रीन से लंबा हो तो पट्टी ऊपर दिखती रहे, नीचे का हिस्सा खिसकाकर
-    final head = const {'level', 'wallet', 'streak'}.contains(id) ? 190 : 60; // छात्र-कार्ड पट्टी से ऊँचा है
+    final head = const {'level', 'streak'}.contains(id) ? 190 : 60; // छात्र-कार्ड पट्टी से ऊँचा है
     if (r.height < view.height - head) expect(r.bottom, lessThanOrEqualTo(view.bottom + 1), reason: '$id: नीचे कटा');
     expect(find.descendant(of: _k('pgd_$id'), matching: find.byWidgetPredicate((x) => x.key == ValueKey('pgd_go_$id') || x.key == ValueKey('pgd_done_$id'))), findsWidgets, reason: '$id: न बटन, न "सब पूरा"');
   }
@@ -103,7 +103,7 @@ void main() {
         expect(find.text(st.s.t('pgd_start')), findsOneWidget);
       }
       // ऊपर का छात्र-कार्ड
-      for (final (k, id) in [('pg_badge', 'level'), ('pg_xp', 'wallet'), ('pg_streak', 'streak')]) {
+      for (final (k, id) in [('pg_badge', 'level'), ('pg_streak', 'streak')]) {
         await touch(t, _k(k));
         expect(find.byType(PgDetail), findsOneWidget, reason: k);
         expect(ProgressTab.lastRoute, isNull, reason: k);

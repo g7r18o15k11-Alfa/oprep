@@ -17,7 +17,6 @@ class HeroData {
     required this.fraction,
     required this.coinsToNext,
     required this.nextLevelName,
-    required this.wallet,
     required this.streak,
     required this.levelColor,
     this.rank,
@@ -27,7 +26,7 @@ class HeroData {
   final double fraction;
   final int? coinsToNext;
   final String? nextLevelName;
-  final int wallet, streak;
+  final int streak;
   final Color levelColor;
 
   /// इस सप्ताह की लीडरबोर्ड रैंक (सिर्फ़ जब पहले से आई हुई हो)
@@ -40,7 +39,7 @@ class HeroData {
 
 /// प्रोग्रेस रिपोर्ट का "छात्र-कार्ड" (कैरेक्टर-शीट का सिर): साझा [PlayerBadge] (large — षट्कोण अवतार, "लेवल N", नाम बड़ा,
 /// ID, रैंक) बीच में · दाएँ स्ट्रीक की आग + संगीत बटन · नीचे सुनहरी XP पट्टी (0 से भरती) + "अगले लेवल तक X" + बटुआ + रैंक।
-/// छूना: बैज → [onProfile], बटुआ/XP → [onCoins], रैंक → [onRank], आग → [onStreak]। ऊपरी नाम/सिक्के शेल की PlayerBar में
+/// छूना: बैज → [onProfile], रैंक → [onRank], आग → [onStreak]। ऊपरी नाम/सिक्के शेल की PlayerBar में
 /// भी हैं, पर यहाँ बड़ा बैज कार्ड का हिस्सा है (निदेशक: "प्रोग्रेस रिपोर्ट का ऊपरी कार्ड" = PlayerBadge large)।
 class HeroCard extends StatelessWidget {
   const HeroCard({
@@ -48,7 +47,6 @@ class HeroCard extends StatelessWidget {
     required this.d,
     required this.s,
     required this.badge,
-    this.onCoins,
     this.onRank,
     this.onStreak,
     this.onProfile,
@@ -56,7 +54,7 @@ class HeroCard extends StatelessWidget {
   final HeroData d;
   final S s;
   final PlayerBadgeData badge;
-  final VoidCallback? onCoins, onRank, onStreak, onProfile;
+  final VoidCallback? onRank, onStreak, onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +91,7 @@ class HeroCard extends StatelessWidget {
           OpGesture(
             key: const ValueKey('pg_xp'),
             behavior: HitTestBehavior.opaque,
-            onTap: onCoins,
+            onTap: onProfile,
             child: Reveal(
               id: 'hero_xp',
               value: d.fraction,
@@ -124,8 +122,10 @@ class HeroCard extends StatelessWidget {
                     ),
             ),
             const SizedBox(width: 6),
-            // कुल सिक्के ऊपर की छात्र-पट्टी में हैं, यहाँ दोबारा नहीं (निदेशक, 27 दिसं 2026)
-            if (d.rank != null) _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
+            if (d.rank != null) ...[
+              _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
+            ],
+            // कुल सिक्के यहाँ नहीं: वे ऊपर की पट्टी में हैं, आज के सिक्के नीचे अपनी पंक्ति में
           ]),
         ]),
       ),

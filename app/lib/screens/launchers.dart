@@ -136,7 +136,9 @@ class Launch {
   }
 
   static Future<TestSpec?> weeklyMock(AppState st, String exam, DateTime sunday, {bool late = false}) async {
-    final m = Schedule.weeklyMock(await st.repo.mocks(exam), sunday);
+    // एक ही मॉक के दो रूप (SSC GD का भाग-D: हिंदी या अंग्रेज़ी): छात्र की भाषा वाला ही
+    final other = st.lang == 'en' ? '-hi' : '-en';
+    final m = Schedule.weeklyMock([for (final x in await st.repo.mocks(exam)) if (!x.id.endsWith(other)) x], sunday);
     if (m == null) return null;
     return mock(st, exam, m, weekKey: Schedule.weekKey(sunday), late: late);
   }

@@ -18,7 +18,7 @@ from add_study_notes import write  # noqa: E402
 from apply_fixes import PACK, ROOT, read  # noqa: E402
 from practice_pool import DOUBT, FIGURE, LANG, LINED, NOW, OFFICE, stale  # noqa: E402
 
-EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc']
+EXAMS = ['sipahi', 'daroga', 'sscgd', 'agniveer', 'ntpc', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court']
 # किस परीक्षा का स्तर और ढंग सबसे पास है
 NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 'ntpc', 'sscgd', 'agniveer'],
         'sscgd': ['agniveer', 'sipahi', 'ntpc', 'daroga'], 'agniveer': ['sscgd', 'sipahi', 'ntpc', 'daroga'], 'ntpc': ['sscgd', 'sipahi', 'agniveer', 'daroga'],
@@ -30,6 +30,8 @@ NEAR = {'sipahi': ['agniveer', 'sscgd', 'ntpc', 'daroga'], 'daroga': ['sipahi', 
         'ssc_cpo': ['ssc_cgl', 'ssc_chsl', 'sscgd', 'ntpc', 'capf', 'daroga', 'bssc', 'sipahi'],
         'bpsc': ['bssc', 'daroga', 'sipahi', 'ssc_cgl', 'capf', 'ssc_chsl', 'ntpc', 'agniveer'],
         'bpsc_ldc': ['bpsc', 'bssc', 'daroga', 'sipahi', 'ssc_cgl', 'ssc_chsl', 'ntpc', 'agniveer'],
+        'bpsc_aedo': ['bpsc', 'bpsc_ldc', 'daroga', 'bssc', 'sipahi', 'ssc_cgl', 'ssc_chsl', 'ntpc', 'agniveer'],
+        'bihar_civil_court': ['bpsc_ldc', 'bpsc_aedo', 'bpsc', 'daroga', 'bssc', 'sipahi', 'ssc_chsl', 'ssc_cgl', 'ntpc', 'agniveer'],
         'ssc_mts': ['ssc_chsl', 'sscgd', 'ntpc', 'ssc_cgl', 'agniveer', 'sipahi', 'daroga', 'bssc'],
         'ssc_cgl': ['ssc_chsl', 'ntpc', 'sscgd', 'daroga', 'bssc', 'agniveer', 'sipahi'],
         'capf': ['ntpc', 'daroga', 'ssc_chsl', 'bssc', 'sscgd', 'agniveer', 'sipahi']}

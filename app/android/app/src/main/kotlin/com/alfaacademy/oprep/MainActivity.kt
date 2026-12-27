@@ -175,10 +175,27 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         foreground = true
+        callWatch.removeCallbacks(callTick)
+        callTick.run()
+    }
+
+    // फ़ोन की घंटी ऊपर की पट्टी में आए तो Android ऐप को "पीछे" नहीं भेजता; आवाज़ की हालत से पहचान, बिना किसी अनुमति के।
+    // केवल ऐप सामने हो तब, हर सेकंड एक हल्की पूछ
+    private val callWatch = android.os.Handler(android.os.Looper.getMainLooper())
+    private var inCall = false
+    private val callTick = object : Runnable {
+        override fun run() {
+            val mode = (getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.mode ?: AudioManager.MODE_NORMAL
+            val now = mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
+            if (now != inCall) musicCh?.invokeMethod("call", now)
+            inCall = now
+            callWatch.postDelayed(this, 1000)
+        }
     }
 
     override fun onPause() {
         foreground = false
+        callWatch.removeCallbacks(callTick)
         super.onPause()
     }
 

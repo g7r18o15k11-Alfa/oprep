@@ -1,0 +1,60 @@
+// APK 34 की तैयारी (27 दिसं 2026): फ़ोन आने पर खेल रुके, SSC GD का रविवार मॉक, दो नई बिहार परीक्षाएँ
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/exam_analysis.dart';
+import 'package:oprep/core/record_prefs.dart' show RecMode;
+import 'package:oprep/core/recorder.dart';
+import 'package:oprep/core/topic_trend.dart';
+import 'package:oprep/engine/schedule.dart';
+import 'package:oprep/screens/game_practice.dart';
+import 'package:oprep/screens/launchers.dart';
+
+import 'screens_test.dart' show seeded;
+
+void main() {
+  test('छोटा वीडियो हर जगह 3 मिनट', () {
+    for (final m in RecMode.values) {
+      expect(maxSecondsFor(m), 180);
+      expect(warnSecondsFor(m), 165);
+    }
+  });
+
+  testWidgets('SSC GD का रविवार मॉक: छात्र की भाषा वाला, कटौती 0.25', (t) async {
+    final st = await seeded(t);
+    await t.runAsync(() async {
+      for (final lang in ['hi', 'en']) {
+        st.setLang(lang);
+        for (var w = 0; w < 6; w++) {
+          final sp = (await Launch.weeklyMock(st, 'sscgd', Schedule.epochSunday.add(Duration(days: 7 * w))))!;
+          expect(sp.perWrong, .25, reason: sp.title);
+          expect(sp.ref, isNot(endsWith(lang == 'hi' ? '-en' : '-hi')));
+        }
+      }
+    });
+  });
+
+  testWidgets('BPSC AEDO और बिहार सिविल कोर्ट: हर टॉपिक में नोट, वन-लाइनर, MCQ; अंक पर्चे वाले', (t) async {
+    final st = await seeded(t);
+    await t.runAsync(() async {
+      for (final (exam, papers, mark, neg) in [('bpsc_aedo', 8, 1.0, 1 / 3), ('bihar_civil_court', 6, 1.0, 0.0)]) {
+        expect(allExams, contains(exam));
+        expect(kCommissionMarking[exam]!.$2, closeTo(neg, .001));
+        final m = await st.repo.manifest(exam);
+        for (final x in m.topicById.values) {
+          expect(x.hasNotes && x.ol > 0 && x.q > 0, isTrue, reason: '$exam ${x.id}: नोट ${x.hasNotes}, वन-लाइनर ${x.ol}, MCQ ${x.q}');
+        }
+        final mocks = await st.repo.mocks(exam);
+        expect(mocks, isNotEmpty);
+        expect(mocks.length, lessThanOrEqualTo(papers));
+        for (final k in mocks) {
+          expect(k.marking.correct, mark, reason: k.id);
+          expect(k.marking.wrong, closeTo(neg, .001), reason: k.id);
+        }
+        final a = (await ExamAnalysis.load(exam))!;
+        expect(a.recent.papers, greaterThan(0));
+        expect(TopicTrends.exams, contains(exam));
+      }
+      expect((await ExamAnalysis.load('bpsc_aedo'))!.before.papers, 0, reason: 'एक ही बार हुई परीक्षा: तुलना नहीं दिखती');
+    });
+  });
+}

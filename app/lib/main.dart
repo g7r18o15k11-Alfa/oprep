@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'core/pay_watch.dart';
 import 'core/theme_mode.dart';
-import 'core/payment.dart' show proExpText;
+import 'core/payment.dart' show ProSeat, proExpText;
 import 'core/premium.dart';
 import 'package:oprep_style/oprep_style.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +31,8 @@ import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
 import 'core/listen_bridge.dart';
 import 'core/voice_guide.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeCalls;
+
 import 'core/feedback.dart' show PhoneSound;
 import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
 import 'screens/record_flow.dart' show RecordSession, recoverLongRecording;
@@ -91,6 +93,15 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    PhoneSound.watchCalls((on) {
+      ArcadeCalls.on.value = on;
+      if (on) {
+        pauseGameMusic();
+        if (!ListenBridge.active) unawaited(Speaker.instance.stop());
+      } else {
+        resumeAppMusic();
+      }
+    });
     _init();
   }
 
@@ -103,6 +114,9 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     try {
       await Premium.instance.init(st.store.prefs);
     } catch (_) {}
+    // PRO खाते के साथ चलता है: login/logout पर उसी खाते की पर्ची
+    Premium.instance.idToken = cloud.auth?.idToken;
+    Premium.instance.setAccount(cloud.uid);
     // पहला महीना सब फ़्री (trial.dart; स्विच बंद = बेअसर)
     Trial.instance.init(st.store.prefs);
     void syncTrial() => unawaited(Trial.instance.sync(cloud.auth));
@@ -117,8 +131,21 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
           : !r.has(pack: false)
               ? st.s.f('rzp_back_ai', {'n': r.added})
               : st.s.f('rzp_back_ok', {'d': d}));
+    }, onSeat: (seat) {
+      if (seat == ProSeat.other) unawaited(cloud.moveAway());
+      if (seat == ProSeat.tooMany && !_toldMany) {
+        _toldMany = true;
+        _tell(st.s.t('mv_many'));
+      }
+      st.payChanged();
     });
     unawaited(_payWatch!.check());
+    // खाता बदला या इस फ़ोन ने अपनी जगह ली: PRO और ख़रीदे डाउट तुरंत यहाँ आएँ
+    cloud.onSeat = () => unawaited(_payWatch!.seat(now: true));
+    Premium.instance.refresh = () => _payWatch!.seat(now: true);
+    cloud.addListener(() {
+      if (Premium.instance.setAccount(cloud.uid)) st.payChanged();
+    });
     // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
     pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
@@ -170,6 +197,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
 
   Timer? _nudgeTimer;
   PayWatch? _payWatch;
+  bool _toldMany = false;
 
   /// ऊपर कोई पन्ना न खुला हो (ऐप अभी खुल रहा है) तो थोड़ा रुककर
   Future<void> _tell(String msg) async {

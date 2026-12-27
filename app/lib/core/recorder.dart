@@ -2,7 +2,7 @@
 // MediaMuxer; खेल की आवाज़ + माइक; रोकें/फिर शुरू), MainActivity.kt ("oprep/recorder")। टेस्ट: FakeRecorderPort।
 // • अनुमतियाँ सिर्फ़ बटन दबाने पर: पहले एक बार समझाने वाला पन्ना (+ सुरक्षा-सलाह), फिर कैमरा/माइक (वैकल्पिक),
 //   फिर Android की अपनी स्क्रीन-रिकॉर्ड अनुमति (हर बार)।
-// • अधिकतम: खेल 3 मिनट (2:45 पर चेतावनी), ऐप-वीडियो 10 मिनट (9:30 पर)। रुका समय नहीं गिनता।
+// • अधिकतम: छोटा वीडियो 3 मिनट (2:45 पर चेतावनी), खेल और पूरे ऐप, दोनों का (27 दिसं 2026)। रुका समय नहीं गिनता।
 // • ऐप पीछे जाए → रिकॉर्डिंग रुककर सहेजी जाती है (दूसरे ऐप/सूचनाएँ कभी रिकॉर्ड न हों)।
 // • लंबा वीडियो (27 दिसं 2026, निदेशक): समय-सीमा नहीं; samples सीधे फ़ोन की फ़ाइल में, बंद करने पर MP4। ऐप पीछे जाए (फ़ोन आए)
 //   तो रिकॉर्डिंग केवल रुकती है; ऐप बीच में बंद हो जाए तो अगली बार खुलते ही उतना वीडियो गैलरी में मिलता है।
@@ -20,12 +20,12 @@ import 'secure_screen.dart' show KeepAwake;
 const recordMaxSeconds = 180;
 
 /// ऐप-वीडियो / promo की अधिकतम लंबाई (निदेशक)
-const appRecordMaxSeconds = 600;
+const appRecordMaxSeconds = recordMaxSeconds;
 
 int maxSecondsFor(RecMode m) => m == RecMode.game ? recordMaxSeconds : appRecordMaxSeconds;
 
-/// चेतावनी: अंत से 15 s पहले (खेल 2:45) / 30 s पहले (ऐप 9:30)
-int warnSecondsFor(RecMode m) => m == RecMode.game ? recordMaxSeconds - 15 : appRecordMaxSeconds - 30;
+/// चेतावनी: अंत से 15 s पहले (2:45)
+int warnSecondsFor(RecMode m) => m == RecMode.game ? recordMaxSeconds - 15 : appRecordMaxSeconds - 15;
 
 /// रिकॉर्डिंग रुकने का नतीजा
 class RecordResult {
@@ -305,7 +305,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
   /// खेल इसे सुनता है: true = रिकॉर्डर-पट्टी ने रोका (खेल भी रुके), false = फिर शुरू
   final ValueNotifier<bool> pauseRequests = ValueNotifier(false);
 
-  /// चेतावनी एक बार (2:45 / 9:30)
+  /// चेतावनी एक बार (2:45)
   bool warned = false;
 
   /// खेल-स्क्रीन खुली है?

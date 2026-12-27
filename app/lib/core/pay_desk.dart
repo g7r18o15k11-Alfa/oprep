@@ -1,6 +1,7 @@
 // भुगतान पन्ने की सेवा: मेरी स्थिति, भुगतान, "मेरे भुगतान" की सूची, स्थिति-जाँच और शिकायत (अकादमी के WhatsApp पर भरा हुआ
 // संदेश; निदेशक, 25 दिसं 2026: "टेलीग्राम पर नहीं, व्हाट्सएप पे ही")। असली बहाव [RazorpayPay] का;
 // यहाँ केवल पन्ने के लिए एक जगह जोड़ना। केवल Direct (Play में पन्ना इसे कभी नहीं बुलाता)।
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -197,6 +198,7 @@ class PayDesk extends ChangeNotifier {
     _tell();
     try {
       result = await f();
+      if (result?.outcome == RzpOutcome.otherPhone) unawaited(Premium.instance.refresh?.call());
     } finally {
       busy = false;
       _tell();

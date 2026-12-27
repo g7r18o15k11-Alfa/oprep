@@ -196,6 +196,12 @@ class FavoriteHook {
   final bool Function(DrillItem item) toggle;
 }
 
+/// फ़ोन की घंटी या कॉल चल रही है (host बताता है): खेल उसी क्षण रुके। ऐप सामने ही रहे (घंटी ऊपर की पट्टी में) तब lifecycle नहीं बदलता।
+class ArcadeCalls {
+  ArcadeCalls._();
+  static final ValueNotifier<bool> on = ValueNotifier(false);
+}
+
 /// v0.3.4 recording hooks. All optional; without them games run exactly as before.
 class ArcadeRecordHooks {
   const ArcadeRecordHooks({this.button, this.beforePlay, this.onPlayEnd, this.onPlayLeave, this.pauseRequests, this.onGamePause, this.questionCount, this.prepare, this.freeze, this.tutor});

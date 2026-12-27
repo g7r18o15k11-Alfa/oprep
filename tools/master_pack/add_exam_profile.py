@@ -11,8 +11,8 @@ sys.path.insert(0, HERE)
 from registry import EXAMS  # noqa: E402
 
 A = os.path.join(HERE, '..', '..', 'app', 'assets', 'master')
-NEW = ('bpsc_ldc', 'ntpc_cbt2', 'rpf', 'alp')
-AFTER = {'bpsc_ldc': 'bpsc', 'ntpc_cbt2': 'ntpc', 'rpf': 'ntpc_cbt2', 'alp': 'rpf'}
+NEW = ('bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', 'ntpc_cbt2', 'rpf', 'alp')
+AFTER = {'bpsc_ldc': 'bpsc', 'bpsc_aedo': 'bpsc_ldc', 'bihar_civil_court': 'bpsc_aedo', 'ntpc_cbt2': 'ntpc', 'rpf': 'ntpc_cbt2', 'alp': 'rpf'}
 
 
 def read(p):

@@ -82,7 +82,22 @@ def words(n, key=''):
         yield n
 
 
+def gd_marking():
+    """SSC GD के PRAHAR मॉक पर पुरानी कटौती (0.50) छपी थी; अधिसूचना (info.json) में 0.25 है"""
+    wrong, n = read(f'{PACK}/sscgd/info.json.gz')['rules']['written']['negative'], 0
+    for p in sorted(glob.glob(f'{PACK}/sscgd/mocks/*.json.gz')):
+        d = read(p)
+        for m in d if isinstance(d, list) else [d]:
+            if m['id'].startswith('sscgd-mock-prahar') and m['marking']['wrong'] != wrong:
+                m['marking'] = {'correct': 2, 'wrong': wrong, 'basis': 'info_json', 'note': f'80 प्रश्न, 160 अंक, 60 मिनट, हर ग़लत उत्तर पर {wrong} अंक कटेगा (SSC की अधिसूचना)'}
+                n += 1
+        if n:
+            write(p, d)
+    print('SSC GD मॉक की कटौती:', n)
+
+
 def main():
+    gd_marking()
     c, left = 0, []
     for p in sorted(glob.glob(f'{PACK}/*/info.json.gz')):
         ex, d = p.split('/')[-2], read(p)

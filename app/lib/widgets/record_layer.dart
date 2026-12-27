@@ -160,7 +160,7 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
       }
     }
     if (now == RecState.recording && _was != RecState.recording) _warnedShown = false;
-    // 2:45 / 9:30 पर एक बार
+    // 2:45 पर एक बार
     if (rc.recording && rc.warned && !_warnedShown) {
       _warnedShown = true;
       final c = navigatorKey.currentContext;
