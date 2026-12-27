@@ -32,10 +32,20 @@ class FaceCam {
       final cams = await availableCameras();
       if (cams.isEmpty) return false;
       final front = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.front, orElse: () => cams.first);
-      final c = CameraController(front, ResolutionPreset.medium, enableAudio: false);
-      await c.initialize();
-      controller = c;
-      return true;
+      // छोटा खाना, लंबी रिकॉर्डिंग: 15 चित्र/सेकंड काफ़ी; 30 पर धीमे फ़ोन की याद घंटे भर में भर जाती थी
+      for (final fps in const [15, null]) {
+        final c = CameraController(front, ResolutionPreset.medium, enableAudio: false, fps: fps);
+        try {
+          await c.initialize();
+          controller = c;
+          return true;
+        } catch (_) {
+          try {
+            await c.dispose();
+          } catch (_) {}
+        }
+      }
+      return false;
     } catch (_) {
       await close();
       return false;
@@ -179,6 +189,7 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
         if (nav == null || st == null) return;
         if (now == RecState.saved && r != null) {
           if (r.reason == 'space') toast(nav.context, st.s.t('rec_space_stop'));
+          if (r.reason == 'memory') toast(nav.context, st.s.t('rec_mem_stop'));
           nav.push(page(RecordShareScreen(result: r, mode: mode, summary: mode == RecMode.game ? summary : null)));
         } else {
           toast(nav.context, st.s.t(rc.error ?? 'rec_err_empty'));

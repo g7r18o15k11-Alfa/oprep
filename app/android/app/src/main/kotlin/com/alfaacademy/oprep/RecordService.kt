@@ -346,7 +346,18 @@ class RecordService : Service() {
         val enc = venc ?: return
         val info = MediaCodec.BufferInfo()
         try {
+            var memAt = 0L
+            var low = false
             while (true) {
+                val t = System.currentTimeMillis()
+                if (t - memAt > 3000) {
+                    memAt = t
+                    // याद भरने से ऐप गिरे, उससे पहले यहाँ तक का वीडियो सहेज लें (main धीमा हो तब भी, इसलिए यहीं से)
+                    val rt = Runtime.getRuntime()
+                    val full = memoryLow(rt.totalMemory() - rt.freeMemory(), rt.maxMemory())
+                    if (full && !stopping) { if (low) finish("memory") else rt.gc() } // पहली बार केवल कचरा हटाएँ
+                    low = full
+                }
                 val idx = enc.dequeueOutputBuffer(info, 10_000)
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     mux?.addTrack(true, enc.outputFormat)
@@ -483,8 +494,10 @@ class RecordService : Service() {
     // ------------------------------------------------------------------ बंद
     /** रोकें → फ़ाइल पूरी करें → गैलरी में सहेजें → MainActivity को नतीजा (भारी काम अलग thread में) */
     fun finish(reason: String) {
-        if (stopping) return
-        stopping = true
+        synchronized(lock) {
+            if (stopping) return
+            stopping = true
+        }
         main.removeCallbacks(ticker)
         val secs = (activeUs() / 1_000_000L).toInt()
         Thread({

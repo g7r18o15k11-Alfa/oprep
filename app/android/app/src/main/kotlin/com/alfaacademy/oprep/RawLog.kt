@@ -252,3 +252,6 @@ class SyncFifo(private val rate: Int) {
         const val WINDOW_MS = 2000
     }
 }
+
+/** ऐप की याद भरने वाली है? (सामान्य रिकॉर्डिंग में 10% के आसपास रहती है) */
+fun memoryLow(used: Long, max: Long): Boolean = used > max * 85 / 100

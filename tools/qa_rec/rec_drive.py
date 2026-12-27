@@ -78,7 +78,7 @@ def run(name, scenario, limit):
     before = videos(); adb("logcat", "-c")
     lc = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(x) for x in lc.stdout] + [q.put(None)], daemon=True).start()
-    launch(); hs = threading.Event(); threading.Thread(target=heap, args=(name, hs), daemon=True).start() if JOB.startswith('leak') else None
+    launch(); hs = threading.Event(); threading.Thread(target=heap, args=(name, hs), daemon=True).start() if JOB != 'events' else None
     end = time.time() + limit; stop = live = False
     with open(f"{OUT}/{name}.logcat", "w", encoding="utf-8") as lf:
         while time.time() < end and not stop:

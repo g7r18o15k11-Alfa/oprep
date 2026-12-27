@@ -3694,4 +3694,5 @@ const Map<String, String> stringsEn = {
   // रिकॉर्डिंग 0.6.3
   'rec_share_after': 'Video saved. You can share it as soon as this is over.',
   'rec_err_later': 'The video could not be made just now, but your recording is safe. It will be made and placed in the gallery the next time you open the app.',
+  'rec_mem_stop': 'Your phone was running out of memory, so the video up to here was saved. Close other apps and start again.',
 };
