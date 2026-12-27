@@ -4,7 +4,8 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
-import 'package:oprep_physical/src/screens/home_widgets.dart' show EventTile, ProgressGraph, graphLine;
+import 'package:oprep_physical/src/screens/home_widgets.dart' show ProgressGraph, graphLine;
+import 'package:oprep_physical/src/screens/band_boxes.dart' show RunBandBox, runBands;
 import 'package:oprep_physical/src/widgets/celebration.dart' show CelebrationBurst;
 import 'package:oprep_physical/src/widgets/charts.dart' show BarChartView, LineChartView;
 import 'package:oprep_style/oprep_style.dart' show Duo;
@@ -42,11 +43,37 @@ void size(WidgetTester t, double w, double h) {
   addTearDown(t.view.reset);
 }
 
-Finder tile(PetEvent e, [PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_tile_${x.id}_${e.id}'));
+Finder strip(PetEvent e, [PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_striphead_${x.id}_${e.id}'));
+Finder totalStrip([PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_striphead_${x.id}_total'));
+String evText(WidgetTester t, PetEvent e, [PetExam x = PetExam.sipahi]) =>
+    t.widget<Text>(find.byKey(ValueKey('ph_evhead_${x.id}_${e.id}'))).textSpan!.toPlainText();
+String totalText(WidgetTester t, [PetExam x = PetExam.sipahi]) => t.widget<Text>(total(x)).textSpan!.toPlainText();
+Finder opened([PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_open_${x.id}'));
+
+/// पट्टी खोलना (पहले से खुली हो तो वैसी ही)
+Future<void> openStrip(WidgetTester t, Finder head) async {
+  final card = find.ancestor(of: head, matching: find.byWidgetPredicate((w) => w.key.toString().contains('ph_strip_')));
+  if (find.descendant(of: card, matching: find.byWidgetPredicate((w) => w.key.toString().contains('ph_open_'))).evaluate().isEmpty) {
+    await t.ensureVisible(head);
+    await t.tap(head);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+  }
+}
+
+/// स्पर्धा की पट्टी से नाप भरने की शीट
+Future<void> openEntry(WidgetTester t, PetEvent e, [PetExam x = PetExam.sipahi]) async {
+  await openStrip(t, strip(e, x));
+  final b = find.descendant(of: opened(x), matching: find.text(e == PetEvent.run ? 'समय लिखें' : 'नतीजा लिखें'));
+  await t.ensureVisible(b);
+  await t.pump();
+  await t.tap(b);
+}
 Finder box(PetExam x) => find.byKey(ValueKey('ph_exambox_${x.id}'));
 Finder header(PetExam x) => find.byKey(ValueKey('ph_box_${x.id}'));
 String headText(WidgetTester t, PetExam x) => t.widget<Text>(find.byKey(ValueKey('ph_head_${x.id}'))).textSpan!.toPlainText();
 final burst = find.byType(CelebrationBurst);
+String hiEn(String lang, String a, String b) => lang == 'hi' ? a : b;
 Finder within(Finder a, String text) => find.descendant(of: a, matching: find.textContaining(text));
 Finder total([PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_total_${x.id}'));
 
@@ -226,7 +253,7 @@ void main() {
             onExamChanged: picked.add,
           ));
       await t.pumpWidget(page());
-      expect(within(tile(PetEvent.highJump), '17/25'), findsOneWidget);
+      expect(evText(t, PetEvent.highJump), 'ऊँची कूद · 4 फ़ीट 4 इंच · 17/25');
       expect(box(PetExam.daroga), findsNothing); // बिना डेटा वाली परीक्षा का डिब्बा नहीं
       await t.tap(find.byKey(const ValueKey('ph_exam')));
       await t.pumpAndSettle();
@@ -234,14 +261,14 @@ void main() {
       await t.pumpAndSettle();
       expect(picked, [PetExam.daroga]);
       // सिपाही की कूद दारोगा में नहीं आती
-      expect(within(tile(PetEvent.highJump, PetExam.daroga), 'दर्ज करें'), findsOneWidget);
-      expect(tile(PetEvent.longJump, PetExam.daroga), findsOneWidget);
+      expect(evText(t, PetEvent.highJump, PetExam.daroga), 'ऊँची कूद · अभी दर्ज नहीं');
+      expect(strip(PetEvent.longJump, PetExam.daroga), findsOneWidget);
       // सिपाही का डिब्बा नीचे, बंद, पर उसका डेटा वहीं
       expect(t.getTopLeft(box(PetExam.daroga)).dy, lessThan(t.getTopLeft(box(PetExam.sipahi)).dy));
-      expect(tile(PetEvent.highJump), findsNothing);
+      expect(strip(PetEvent.highJump), findsNothing);
       expect(headText(t, PetExam.sipahi), 'बिहार पुलिस सिपाही · 16 नव · अधूरा');
       await t.pumpWidget(page());
-      expect(tile(PetEvent.longJump, PetExam.daroga), findsOneWidget);
+      expect(strip(PetEvent.longJump, PetExam.daroga), findsOneWidget);
     });
 
     testWidgets('टैब में: अंदर कोई "फ़िज़िकल" शीर्षक या पीछे-तीर नहीं; अलग पन्ने पर शीर्षक', (t) async {
@@ -281,30 +308,50 @@ void main() {
       expect(find.byKey(const ValueKey('ph_trend_sscgd_-1')), findsOneWidget);
       expect(find.byKey(const ValueKey('ph_trend_daroga_1')), findsNothing); // एक ही अभ्यास: तीर नहीं
       expect(t.getSize(header(PetExam.sscgd)).height, 44);
-      // केवल चुनी परीक्षा खुली
-      expect(find.byType(ProgressGraph), findsOneWidget);
+      // केवल चुनी परीक्षा खुली, उसकी सब पट्टियाँ बंद
+      expect(totalStrip(), findsOneWidget);
+      expect(find.byType(ProgressGraph), findsNothing);
       await t.tap(header(PetExam.sscgd));
       await t.pumpAndSettle();
       expect(picked, isEmpty);
-      expect(find.byType(ProgressGraph), findsNWidgets(2));
-      expect(within(tile(PetEvent.run, PetExam.sscgd), '24:20'), findsOneWidget);
-      expect(find.descendant(of: box(PetExam.sscgd), matching: find.textContaining('5:26')), findsNothing);
-      // दूसरी परीक्षा की टाइल केवल दिखाने के लिए
-      expect(t.widget<EventTile>(tile(PetEvent.run, PetExam.sscgd)).onTap, isNull);
-      expect(t.widget<EventTile>(tile(PetEvent.run)).onTap, isNotNull);
+      expect(evText(t, PetEvent.run, PetExam.sscgd), 'दौड़ · 23:50 · पास'); // सबसे अच्छी नाप
+      expect(find.descendant(of: box(PetExam.sscgd), matching: find.textContaining('5:26', findRichText: true)), findsNothing);
+      // दूसरी परीक्षा केवल देखने के लिए: ग्राफ़ और सूची हैं, दर्ज/सुधार नहीं
+      await openStrip(t, strip(PetEvent.run, PetExam.sscgd));
+      final other = opened(PetExam.sscgd);
+      expect(find.descendant(of: other, matching: find.byType(ProgressGraph)), findsOneWidget);
+      expect(find.descendant(of: other, matching: find.text('24:20')), findsWidgets);
+      for (final x in ['दौड़ शुरू करें', 'समय लिखें']) {
+        expect(find.descendant(of: other, matching: find.text(x)), findsNothing);
+      }
+      expect(find.descendant(of: other, matching: find.byTooltip('सुधारें')), findsNothing);
+      await openStrip(t, strip(PetEvent.run));
+      for (final x in ['दौड़ शुरू करें', 'समय लिखें']) {
+        expect(find.descendant(of: opened(), matching: find.text(x)), findsOneWidget);
+      }
+      expect(find.descendant(of: opened(), matching: find.byTooltip('सुधारें')), findsNWidgets(2));
+      await t.ensureVisible(header(PetExam.sipahi));
       await t.tap(header(PetExam.sipahi));
       await t.pumpAndSettle();
-      expect(tile(PetEvent.run), findsNothing);
+      expect(strip(PetEvent.run), findsNothing);
+      // दोबारा खोलने पर सब पट्टियाँ बंद
+      await t.tap(header(PetExam.sipahi));
+      await t.pumpAndSettle();
+      expect(strip(PetEvent.run), findsOneWidget);
+      expect(opened(), findsNothing);
       await t.tap(find.descendant(of: box(PetExam.sscgd), matching: find.text('इस परीक्षा की तैयारी चुनें')));
       await t.pumpAndSettle();
       expect(picked, [PetExam.sscgd]);
-      expect(t.widget<EventTile>(tile(PetEvent.run, PetExam.sscgd)).onTap, isNotNull);
+      expect(opened(PetExam.sscgd), findsNothing);
+      await openStrip(t, strip(PetEvent.run, PetExam.sscgd));
+      expect(find.descendant(of: opened(PetExam.sscgd), matching: find.text('समय लिखें')), findsOneWidget);
       expect(t.getTopLeft(box(PetExam.sscgd)).dy, lessThan(t.getTopLeft(box(PetExam.sipahi)).dy));
     });
 
     testWidgets('डंडी | रेखा: दोनों ग्राफ़ उसी परीक्षा की नापों से; हर अभ्यास की एक डंडी', (t) async {
       size(t, 360, 1800);
       await t.pumpWidget(app(PhysicalHome(exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, petHistory: sample(m))));
+      await openStrip(t, totalStrip());
       final bars = t.widget<BarChartView>(find.byType(BarChartView));
       final want = [for (final x in PhysicalLog(exam: PetExam.sipahi, gender: m, entries: sample(m)).totals) x.value.toDouble()];
       expect([for (final p in bars.points) p.y], want);
@@ -314,8 +361,7 @@ void main() {
       await t.pump();
       expect(find.byType(BarChartView), findsNothing);
       expect([for (final p in t.widget<LineChartView>(find.byType(LineChartView)).points) p.y], want);
-      await t.tap(find.descendant(of: find.byType(ProgressGraph), matching: find.text('दौड़')));
-      await t.pump();
+      await openStrip(t, strip(PetEvent.run));
       final line = t.widget<LineChartView>(find.byType(LineChartView));
       expect([for (final p in line.points) p.y], [352, 341, 333, 326]);
       expect(line.lowerIsBetter, isTrue);
@@ -331,11 +377,9 @@ void main() {
       Widget page(Key k, PetResults r) => app(PhysicalHome(
           key: k, exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, showAppBar: true, petHistory: [entry(16, PetExam.sipahi, m, r)]));
       await t.pumpWidget(page(const ValueKey(1), PetResults(runSeconds: 310, shotPutInches: ftIn(19))));
-      expect(within(total(), 'ऊँची कूद बाकी'), findsOneWidget);
-      expect(within(total(), '/100'), findsNothing);
+      expect(totalText(t), 'कुल · ऊँची कूद बाकी');
       await t.pumpWidget(page(const ValueKey(2), PetResults(runSeconds: 310, highJumpInches: 48, shotPutInches: ftIn(19))));
-      expect(within(total(), 'कुल 70/100'), findsOneWidget);
-      expect(within(total(), 'अनुमान'), findsOneWidget);
+      expect(totalText(t), 'कुल 70/100 · अभ्यास का अनुमान');
     });
 
     testWidgets('3 से कम अभ्यास: सच्ची सूचना, ग्राफ़ नहीं; 3 पर ग्राफ़', (t) async {
@@ -344,31 +388,40 @@ void main() {
           app(PhysicalHome(key: k, exam: PetExam.daroga, gender: m, lang: 'hi', now: now, showAppBar: true, petHistory: h));
       final h = [for (final d in [9, 16, 23]) entry(d, PetExam.daroga, m, PetResults(runSeconds: 400.0 - d))];
       await t.pumpWidget(page(const ValueKey(1), h.sublist(0, 2)));
+      await openStrip(t, strip(PetEvent.run, PetExam.daroga));
       expect(find.text('अभी डेटा कम है (2 अभ्यास) — 3 अभ्यास के बाद ग्राफ़ बनेगा'), findsOneWidget);
-      expect(find.text('6:31'), findsOneWidget); // अब तक की नापें दिखती हैं
+      expect(find.descendant(of: find.byType(ProgressGraph), matching: find.text('6:31')), findsOneWidget); // अब तक की नापें दिखती हैं
       expect(find.byKey(const ValueKey('ph_graph_line')), findsNothing);
       await t.pumpWidget(page(const ValueKey(2), h));
+      await openStrip(t, strip(PetEvent.run, PetExam.daroga));
       expect(find.byKey(const ValueKey('ph_graph_line')), findsOneWidget);
       await t.tap(find.text('पिछला हफ़्ता'));
       await t.pump();
       expect(find.textContaining('(1 अभ्यास)'), findsOneWidget);
     });
 
-    testWidgets('केवल-पास वाली परीक्षा: पास/फ़ेल, अंक नहीं, "कुल" चिप नहीं', (t) async {
+    testWidgets('केवल-पास वाली परीक्षा: पास/फ़ेल, अंक नहीं, "कुल" की पट्टी खुलती नहीं', (t) async {
       size(t, 360, 1600);
       Widget page(Key k, int lj) => app(PhysicalHome(
               key: k, exam: PetExam.daroga, gender: f, lang: 'hi', now: now, showAppBar: true, petHistory: [
             entry(16, PetExam.daroga, f, PetResults(runSeconds: 350, highJumpInches: 38, longJumpInches: lj, shotPutInches: ftIn(11)))
           ]));
       await t.pumpWidget(page(const ValueKey(1), 110));
-      expect(within(total(PetExam.daroga), 'पास'), findsOneWidget);
-      expect(find.textContaining('/100'), findsNothing);
-      expect(find.text('कुल'), findsNothing);
+      expect(totalText(t, PetExam.daroga), 'पास · अभ्यास का अनुमान');
+      expect(evText(t, PetEvent.run, PetExam.daroga), 'दौड़ · 5:50 · पास');
+      expect(evText(t, PetEvent.shotPut, PetExam.daroga), 'गोला फेंक · 11 फ़ीट · पास');
+      await t.tap(totalStrip(PetExam.daroga));
+      await t.pumpAndSettle();
+      expect(opened(PetExam.daroga), findsNothing);
+      for (final x in ['अंक', 'कुल', '/']) {
+        expect(find.descendant(of: box(PetExam.daroga), matching: find.textContaining(x, findRichText: true)), findsNothing);
+      }
       await t.pumpWidget(page(const ValueKey(2), 104));
-      expect(within(total(PetExam.daroga), 'फ़ेल: लंबी कूद 4 इंच और'), findsOneWidget);
+      expect(totalText(t, PetExam.daroga), 'फ़ेल: लंबी कूद 4 इंच और');
+      expect(evText(t, PetEvent.longJump, PetExam.daroga), 'लंबी कूद · 8 फ़ीट 8 इंच · फ़ेल');
     });
 
-    testWidgets('सूची: सुधारना और हटाना केवल उसी परीक्षा का दिन; हटाने से पहले पूछता है; 5 से ज़्यादा पर "सब देखें"', (t) async {
+    testWidgets('स्पर्धा की सूची: सुधारना और हटाना केवल उसी दिन की उसी स्पर्धा का; हटाने से पहले पूछता है; 5 से ज़्यादा पर "सब देखें"', (t) async {
       size(t, 360, 2400);
       final log = <String>[];
       String d(PetTestEntry e) => '${e.exam.id} ${e.date.day} ${e.results.toJson()}';
@@ -394,37 +447,30 @@ void main() {
         entry(18, PetExam.sipahi, m, const PetResults(highJumpInches: 52)),
         entry(18, PetExam.daroga, m, const PetResults(highJumpInches: 55)),
       ]));
-      expect(edit, findsNWidgets(2)); // GPS दौड़ नापी हुई है, सुधरती नहीं
-      expect(del, findsNWidgets(3));
-      expect(inList(find.textContaining('GPS दौड़ 5:30.0', findRichText: true)), findsWidgets);
-      // एक स्पर्धा वाली: शीट, भरी हुई
-      await t.tap(edit.first);
+      // ऊँची कूद: केवल कूद की, केवल सिपाही की नापें
+      await openStrip(t, strip(PetEvent.highJump));
+      expect((edit.evaluate().length, del.evaluate().length), (2, 2));
+      expect(inList(find.text('4 फ़ीट 4 इंच')), findsOneWidget);
+      expect(inList(find.text('17/25')), findsOneWidget);
+      expect(inList(find.text('4 फ़ीट 7 इंच')), findsNothing);
+      expect(inList(find.text('5:40')), findsNothing);
+      await t.tap(edit.last); // 16 नव, जिस दिन दौड़ भी है
       await t.pumpAndSettle();
-      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('4')), findsNWidgets(2)); // 4 फ़ीट 4 इंच
-      await t.enterText(find.byType(TextField).at(1), '5');
+      expect(find.text('बिहार पुलिस सिपाही · 16 नव'), findsOneWidget);
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('4')), findsOneWidget); // 4 फ़ीट 2 इंच
+      await t.enterText(find.byType(TextField).at(1), '9');
       await t.tap(find.text('सहेजें'));
       await t.pumpAndSettle();
-      expect(log, ['save sipahi 18 {hj_in: 53}']);
+      expect(log, ['save sipahi 16 {run_s: 340.0, hj_in: 57}']); // न सिक्का, न बोलना
       expect(burst, findsNothing);
-      expect(within(tile(PetEvent.highJump), '4 फ़ीट 5 इंच'), findsOneWidget);
+      expect(evText(t, PetEvent.highJump), 'ऊँची कूद · 4 फ़ीट 9 इंच · 21/25');
       await t.pump(const Duration(seconds: 5));
-      // कई स्पर्धाओं वाली: पूरा पन्ना; एक खाना ख़ाली करना भी सुधार है
-      log.clear();
-      await t.tap(edit.last);
-      await t.pumpAndSettle();
-      expect(find.byType(PetEntryScreen), findsOneWidget);
-      expect(find.text('तारीख़: 16 नव'), findsOneWidget);
-      await t.enterText(find.byType(TextField).at(2), '');
-      await t.enterText(find.byType(TextField).at(3), '');
-      await t.tap(find.text('सहेजें'));
-      await t.pumpAndSettle();
-      expect(log, ['del sipahi 16 {run_s: 340.0, hj_in: 50}', 'save sipahi 16 {run_s: 340.0}']);
-      await t.pump(const Duration(seconds: 5));
-      // हटाना: पहले "रहने दें", फिर सच में
+      // हटाना: पहले "रहने दें", फिर सच में; उसी दिन की दौड़ बची रहती है
       log.clear();
       await t.tap(del.last);
       await t.pumpAndSettle();
       expect(find.text('16 नव का अभ्यास हटाएँ?'), findsOneWidget);
+      expect(find.text('बिहार पुलिस सिपाही · ऊँची कूद 4 फ़ीट 9 इंच'), findsOneWidget);
       await t.tap(find.text('रहने दें'));
       await t.pumpAndSettle();
       expect(log, isEmpty);
@@ -432,24 +478,114 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('हटाएँ'));
       await t.pumpAndSettle();
+      expect(log, ['del sipahi 16 {run_s: 340.0, hj_in: 57}', 'save sipahi 16 {run_s: 340.0}']);
+      expect(del, findsOneWidget);
+      await t.pump(const Duration(seconds: 5));
+      // दौड़: हाथ से भरी + GPS (नापी हुई, सुधरती नहीं)
+      log.clear();
+      await openStrip(t, strip(PetEvent.run));
+      expect((edit.evaluate().length, del.evaluate().length), (1, 2));
+      expect(inList(find.text('GPS दौड़')), findsOneWidget);
+      expect(inList(find.text('5:30.0')), findsOneWidget);
+      await t.tap(del.last); // दिन की आख़िरी बची नाप: केवल हटाना, ख़ाली entry नहीं सहेजता
+      await t.pumpAndSettle();
+      await t.tap(find.text('हटाएँ'));
+      await t.pumpAndSettle();
       expect(log, ['del sipahi 16 {run_s: 340.0}']);
-      expect(del, findsNWidgets(2));
-      await t.tap(del.first); // 19 नव की GPS दौड़ सबसे ऊपर
+      await t.tap(del.first);
       await t.pumpAndSettle();
       await t.tap(find.text('हटाएँ'));
       await t.pumpAndSettle();
       expect(log.last, 'run 19');
-      expect(del, findsOneWidget);
+      expect(evText(t, PetEvent.run), 'दौड़ · अभी दर्ज नहीं');
+      expect(list, findsNothing);
       expect(headText(t, PetExam.daroga), contains('18 नव'));
       await t.pump(const Duration(seconds: 5));
 
       final many = [for (var i = 1; i <= 7; i++) entry(i, PetExam.sipahi, m, PetResults(highJumpInches: 48 + i))];
       await t.pumpWidget(page(many, deletable: false));
-      expect(edit, findsNWidgets(4)); // 5 पंक्तियाँ, एक GPS
+      await openStrip(t, strip(PetEvent.highJump));
+      expect(edit, findsNWidgets(5));
       expect(del, findsNothing);
-      await t.tap(find.text('सब देखें (8)'));
+      await t.tap(find.text('सब देखें (7)'));
       await t.pump();
       expect(edit, findsNWidgets(7));
+    });
+
+    testWidgets('एक बार में एक ही पट्टी खुली: कुल भी उन्हीं में; दोबारा छूने पर बंद', (t) async {
+      size(t, 360, 2400);
+      await t.pumpWidget(app(PhysicalHome(exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, petHistory: sample(m))));
+      expect(opened(), findsNothing);
+      expect(evText(t, PetEvent.run), 'दौड़ · 5:26 · 30/50');
+      expect(evText(t, PetEvent.highJump), 'ऊँची कूद · 4 फ़ीट 8 इंच · 21/25');
+      expect(find.byKey(const ValueKey('ph_evtrend_sipahi_run_1')), findsOneWidget);
+      ProgressGraph graph() => t.widget(find.byType(ProgressGraph));
+      double y(Finder x) => t.getTopLeft(x).dy;
+      expect([y(totalStrip()), y(strip(PetEvent.run)), y(strip(PetEvent.highJump)), y(strip(PetEvent.shotPut))], orderedEquals([
+        for (final (i, _) in [1, 2, 3, 4].indexed) y(totalStrip()) + i * 50,
+      ]));
+      await t.tap(totalStrip());
+      await t.pumpAndSettle();
+      expect(graph().metric, isNull);
+      expect(find.byKey(const ValueKey('ph_graph_line')), findsOneWidget);
+      for (final e in [PetEvent.run, PetEvent.shotPut, PetEvent.highJump]) {
+        await t.tap(strip(e));
+        await t.pumpAndSettle();
+        expect(opened(), findsOneWidget);
+        expect(graph().metric, e);
+        // अंक-तालिका ठीक उसी नियम की
+        final want = [for (final b in runBands(hi, PetEngine.rules(PetExam.sipahi, m).rule(e)!)) '${b.limitText} ${b.result}'];
+        expect([for (final b in t.widgetList<RunBandBox>(find.byType(RunBandBox))) '${b.band.limitText} ${b.band.result}'], want);
+      }
+      await t.tap(strip(PetEvent.highJump));
+      await t.pumpAndSettle();
+      expect(opened(), findsNothing);
+    });
+
+    testWidgets('लंबी पट्टी खुली हो और नीचे वाली छुएँ: छुई हुई पट्टी स्क्रीन पर रहती है', (t) async {
+      size(t, 360, 640);
+      for (final still in [true, false]) {
+        await t.pumpWidget(app(PhysicalHome(key: ValueKey(still), exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, petHistory: sample(m)), still: still));
+        Future<void> pumps() async {
+          for (var i = 0; i < 8; i++) {
+            await t.pump(const Duration(milliseconds: 100));
+          }
+        }
+
+        await t.ensureVisible(strip(PetEvent.run));
+        await pumps();
+        await t.tap(strip(PetEvent.run));
+        await pumps();
+        await t.ensureVisible(strip(PetEvent.highJump));
+        await pumps();
+        await t.tap(strip(PetEvent.highJump));
+        await pumps();
+        expect(t.getTopLeft(strip(PetEvent.highJump)).dy, inInclusiveRange(0, 600));
+        expect(evText(t, PetEvent.highJump), startsWith('ऊँची कूद'));
+        expect(t.takeException(), isNull);
+      }
+    });
+
+    testWidgets('पट्टी पर सबसे अच्छी नाप, कुल सबसे नई से: अलग हों तो कुल खोलने पर लिखा मिलता है', (t) async {
+      size(t, 360, 1800);
+      Widget page(double last) => app(PhysicalHome(key: ValueKey(last), exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, petHistory: [
+            entry(9, PetExam.sipahi, m, PetResults(runSeconds: 318, highJumpInches: 56, shotPutInches: ftIn(20))),
+            entry(16, PetExam.sipahi, m, PetResults(runSeconds: last)),
+          ]));
+      await t.pumpWidget(page(330));
+      expect(evText(t, PetEvent.run), 'दौड़ · 5:18 · 40/50');
+      expect(totalText(t), 'कुल 72/100 · अभ्यास का अनुमान');
+      expect(find.byKey(const ValueKey('ph_evtrend_sipahi_run_-1')), findsOneWidget);
+      await openStrip(t, totalStrip());
+      expect(find.text('कुल हर स्पर्धा की सबसे नई नाप से बनता है।'), findsOneWidget);
+      await t.pumpWidget(page(310));
+      await openStrip(t, totalStrip());
+      expect(find.text('कुल हर स्पर्धा की सबसे नई नाप से बनता है।'), findsNothing);
+      await openStrip(t, strip(PetEvent.run));
+      await t.tap(find.descendant(of: opened(), matching: find.text('दौड़ शुरू करें')));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byType(RunWatchScreen), findsOneWidget);
     });
 
     testWidgets('"क्या यह सही है?": सुधारें → नहीं सहेजता; ठीक है → सहेजता है (शीट और पूरा टेस्ट)', (t) async {
@@ -457,7 +593,7 @@ void main() {
       final saved = <PetTestEntry>[];
       await t.pumpWidget(app(PhysicalHome(exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, onPetTestSaved: saved.add)));
       final q = find.text('क्या यह सही है?');
-      await t.tap(tile(PetEvent.run));
+      await openEntry(t, PetEvent.run);
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextField).at(0), '3');
       await t.enterText(find.byType(TextField).at(1), '10');
@@ -521,7 +657,7 @@ void main() {
         }
 
         Future<void> save(String sec) async {
-          await t.tap(tile(PetEvent.run));
+          await openEntry(t, PetEvent.run);
           await pumps();
           await t.enterText(find.byType(TextField).at(0), '5');
           await t.enterText(find.byType(TextField).at(1), sec);
@@ -557,7 +693,8 @@ void main() {
           now: now,
           petHistory: [entry(16, PetExam.agniveer, m, const PetResults(runSeconds: 340, pullUps: 9))],
           onPetTestSaved: saved.add)));
-      expect(within(total(PetExam.agniveer), 'गड्ढा पार करना, ज़िग-ज़ैग संतुलन बाकी'), findsOneWidget);
+      expect(totalText(t, PetExam.agniveer), 'कुल · गड्ढा पार करना, ज़िग-ज़ैग संतुलन बाकी');
+      expect(strip(PetEvent.ditch, PetExam.agniveer), findsNothing); // पास/फ़ेल की पंक्ति, पट्टी नहीं
       Finder pick(PetEvent e, String l) => find.descendant(of: find.byKey(ValueKey('ph_bool_agniveer_${e.id}')), matching: find.text(l));
       await t.tap(pick(PetEvent.ditch, 'पास'));
       await t.pump(const Duration(seconds: 6));
@@ -568,10 +705,10 @@ void main() {
       await t.pump();
       expect(find.text('पूरा टेस्ट पास!'), findsOneWidget);
       await t.pump(const Duration(seconds: 6));
-      expect(within(total(PetExam.agniveer), 'कुल 81/100'), findsOneWidget);
+      expect(totalText(t, PetExam.agniveer), startsWith('कुल 81/100'));
       await t.tap(pick(PetEvent.zigzag, 'फ़ेल'));
       await t.pump(const Duration(seconds: 6));
-      expect(within(total(PetExam.agniveer), 'फ़ेल: ज़िग-ज़ैग संतुलन'), findsOneWidget);
+      expect(totalText(t, PetExam.agniveer), endsWith('फ़ेल: ज़िग-ज़ैग संतुलन'));
       expect(saved.last.results.toJson(), {'ditch': true, 'zigzag': false});
     });
 
@@ -603,7 +740,7 @@ void main() {
         onPetTestSaved: saved.add,
         onCoins: (c, r) => coins.add(r),
       )));
-      await t.tap(tile(PetEvent.highJump));
+      await openEntry(t, PetEvent.highJump);
       await t.pumpAndSettle();
       await t.tap(find.text('सहेजें')); // ख़ाली
       await t.pump();
@@ -618,7 +755,7 @@ void main() {
       final r = saved.single.results;
       expect((r.runSeconds, r.highJumpInches, r.shotPutInches), (330, 56, ftIn(18)));
       expect(coins, isEmpty);
-      expect(within(total(), 'कुल 64/100'), findsOneWidget);
+      expect(totalText(t), startsWith('कुल 64/100'));
       await t.pump(const Duration(seconds: 5));
     });
 
@@ -627,7 +764,7 @@ void main() {
       final coins = <String>[];
       await t.pumpWidget(app(PhysicalHome(exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, showAppBar: true, onCoins: (c, r) => coins.add(r))));
       for (final (ev, v) in [(PetEvent.highJump, '4'), (PetEvent.shotPut, '18')]) {
-        await t.tap(tile(ev));
+        await openEntry(t, ev);
         await t.pumpAndSettle();
         await t.enterText(find.byType(TextField).first, v);
         await t.tap(find.text('सहेजें'));
@@ -687,25 +824,43 @@ void main() {
               expect(t.takeException(), isNull);
             }
 
-            await walk();
-            if (k == 'empty') continue;
-            // दूसरी परीक्षा का डिब्बा भी खुला, दोनों रूप के ग्राफ़
-            final other = header(e == PetExam.daroga ? PetExam.sipahi : PetExam.daroga);
-            await t.scrollUntilVisible(other, -200, scrollable: find.byType(Scrollable).first);
-            await t.ensureVisible(other);
+            await walk(); // सब पट्टियाँ बंद
+            Future<void> bring(Finder x) async {
+              await t.drag(list, const Offset(0, 9000));
+              await t.pumpAndSettle();
+              await t.scrollUntilVisible(x, 200, scrollable: find.byType(Scrollable).first);
+              await t.ensureVisible(x);
+              await t.pumpAndSettle();
+            }
+
+            // हर पट्टी बारी-बारी से खुली, दोनों रूप के ग्राफ़
+            Future<void> eachStrip(PetExam x) async {
+              final rules = PetEngine.rules(x, g);
+              final heads = [if (rules.scored) totalStrip(x), for (final r in rules.events) if (!r.boolean) strip(r.event, x)];
+              for (final head in heads) {
+                await bring(head);
+                await t.tap(head);
+                await t.pumpAndSettle();
+                expect(opened(x), findsOneWidget);
+                await walk();
+                await bring(head);
+                final toggle = find.descendant(of: opened(x), matching: find.text(hiEn(lang, 'रेखा', 'Line')));
+                await t.ensureVisible(toggle);
+                await t.pumpAndSettle();
+                await t.tap(toggle);
+                await t.pumpAndSettle();
+                await walk();
+              }
+            }
+
+            if (PetEngine.rules(e, g).available) await eachStrip(e);
+            if (k != 'full') continue;
+            // दूसरी परीक्षा का डिब्बा भी खुला
+            final o = e == PetExam.daroga ? PetExam.sipahi : PetExam.daroga;
+            await bring(header(o));
+            await t.tap(header(o));
             await t.pumpAndSettle();
-            await t.tap(other);
-            await t.pumpAndSettle();
-            await walk();
-            await t.drag(list, const Offset(0, 9000));
-            await t.pumpAndSettle();
-            final line = find.text(lang == 'hi' ? 'रेखा' : 'Line');
-            await t.scrollUntilVisible(line, 200, scrollable: find.byType(Scrollable).first);
-            await t.ensureVisible(line.first);
-            await t.pumpAndSettle();
-            await t.tap(line.first);
-            await t.pump();
-            await walk();
+            await eachStrip(o);
           }
           // चुनने वाली शीट और झटपट entry (keyboard के साथ) भी
           await t.drag(find.byType(ListView), const Offset(0, 9000));
@@ -721,11 +876,9 @@ void main() {
   testWidgets('320×640 अक्षर 1.3: झटपट entry शीट और सवाल keyboard के ऊपर', (t) async {
     size(t, 320, 640);
     await t.pumpWidget(app(PhysicalHome(exam: PetExam.daroga, gender: f, lang: 'hi', now: now, petHistory: sample(f)), scale: 1.3));
-    final x = tile(PetEvent.longJump, PetExam.daroga);
+    final x = strip(PetEvent.longJump, PetExam.daroga);
     await t.scrollUntilVisible(x, 100, scrollable: find.byType(Scrollable).first);
-    await t.ensureVisible(x);
-    await t.pumpAndSettle();
-    await t.tap(x);
+    await openEntry(t, PetEvent.longJump, PetExam.daroga);
     t.view.viewInsets = const FakeViewPadding(bottom: 280 * 3);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '35');
@@ -766,58 +919,55 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  for (final (w, h, scale, n) in [(360.0, 800.0, 1.0, 'A_top_360'), (320.0, 640.0, 1.3, 'A_top_320')]) {
-    testWidgets('चित्र $n', (t) async {
-      size(t, w, h);
-      await t.pumpWidget(shotPage(scale: scale));
-      await t.pumpAndSettle();
-      await golden(find.byType(MaterialApp), n);
-      await t.drag(find.byType(ListView), const Offset(0, -9000));
-      await t.pumpAndSettle();
-      await golden(find.byType(MaterialApp), '${n}_bottom');
-      await show(t, find.byType(ProgressGraph), 70);
-      await golden(find.byType(MaterialApp), '${n}_graph');
-      expect(t.takeException(), isNull);
-    });
-  }
-
-  testWidgets('चित्र पूरा पन्ना', (t) async {
-    size(t, 360, 1630);
-    await t.pumpWidget(shotPage());
-    await t.pumpAndSettle();
-    await golden(find.byType(MaterialApp), 'A_full_page_360');
-  });
-
-  testWidgets('चित्र B C D F', (t) async {
+  testWidgets('चित्र 8', (t) async {
     size(t, 360, 800);
+    Future<void> shot(String n) => golden(find.byType(MaterialApp), n);
     await t.pumpWidget(shotPage());
     await t.pumpAndSettle();
-    await show(t, find.byType(ProgressGraph), 140);
-    await golden(find.byType(MaterialApp), 'B_bars_total');
-    await t.tap(find.text('रेखा'));
-    await t.tap(find.descendant(of: find.byType(ProgressGraph), matching: find.text('दौड़')));
+    await shot('physical_8a_event_band');
+    await t.tap(strip(PetEvent.run));
     await t.pumpAndSettle();
-    await golden(find.byType(MaterialApp), 'C_line_run');
-    await t.tap(find.text('डंडी'));
+    await show(t, header(PetExam.sipahi), 60);
+    await shot('physical_8b_daud_khula');
+    await t.drag(find.byType(ListView), const Offset(0, -420));
     await t.pumpAndSettle();
-    await golden(find.byType(MaterialApp), 'C2_bars_run');
-    await show(t, find.byKey(const ValueKey('ph_list_sipahi')), 90);
-    await golden(find.byType(MaterialApp), 'F_list');
-    await t.tap(find.byTooltip('हटाएँ').at(1));
-    await t.pumpAndSettle();
-    await golden(find.byType(MaterialApp), 'F2_delete');
-    await t.tap(find.text('रहने दें'));
-    await t.pumpAndSettle();
+    await shot('x_daud_neeche');
     await t.drag(find.byType(ListView), const Offset(0, 9000));
     await t.pumpAndSettle();
-    await t.tap(tile(PetEvent.run));
+    await t.tap(strip(PetEvent.run));
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField).at(0), '3');
-    await t.enterText(find.byType(TextField).at(1), '10');
-    await t.pump();
-    await t.tap(find.text('सहेजें'));
+    await t.tap(strip(PetEvent.highJump));
     await t.pumpAndSettle();
-    await golden(find.byType(MaterialApp), 'D_sanity');
+    await show(t, strip(PetEvent.highJump), 60);
+    await t.drag(find.byType(ListView), const Offset(0, -86));
+    await t.pumpAndSettle();
+    await shot('physical_8c_oonchi_kood_khula');
+    await t.drag(find.byType(ListView), const Offset(0, 9000));
+    await t.pumpAndSettle();
+    await t.tap(totalStrip());
+    await t.pumpAndSettle();
+    await show(t, header(PetExam.sipahi), 60);
+    await shot('physical_8d_kul_khula');
+  });
+
+  testWidgets('चित्र 8e', (t) async {
+    size(t, 320, 640);
+    Future<void> shot(String n) => golden(find.byType(MaterialApp), n);
+    await t.pumpWidget(shotPage(scale: 1.3));
+    await t.pumpAndSettle();
+    await shot('physical_8e_320');
+    await show(t, strip(PetEvent.run), 160);
+    await shot('x_320_b');
+    await t.tap(strip(PetEvent.run));
+    await t.pumpAndSettle();
+    await show(t, strip(PetEvent.run), 60);
+    await shot('x_320_c');
+    await t.drag(find.byType(ListView), const Offset(0, -480));
+    await t.pumpAndSettle();
+    await shot('x_320_d');
+    await t.tap(strip(PetEvent.highJump));
+    await t.pumpAndSettle();
+    await shot('x_320_e');
   });
 
   testWidgets('चित्र E', (t) async {
@@ -825,7 +975,7 @@ void main() {
     for (final still in [false, true]) {
       await t.pumpWidget(KeyedSubtree(key: ValueKey(still), child: shotPage(still: still)));
       await t.pump(const Duration(milliseconds: 400));
-      await t.tap(tile(PetEvent.run));
+      await openEntry(t, PetEvent.run);
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
       await t.enterText(find.byType(TextField).at(0), '5');

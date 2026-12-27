@@ -68,18 +68,24 @@ class PSlab extends StatelessWidget {
   final bool selected;
   final bool expand;
   final double height;
-  final VoidCallback onTap;
+
+  /// null = बंद (धुँधला)
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? G.onGold : G.text;
-    void tap() {
-      HapticFeedback.selectionClick();
-      onTap();
-    }
+    final onTap = this.onTap;
+    final fg = onTap == null ? G.faint : (selected ? G.onGold : G.text);
+    final tap = onTap == null
+        ? null
+        : () {
+            HapticFeedback.selectionClick();
+            onTap();
+          };
 
     return Semantics(
       button: true,
+      enabled: tap != null,
       selected: selected,
       label: label,
       excludeSemantics: true,
@@ -101,7 +107,7 @@ class PSlab extends StatelessWidget {
               ),
             ),
             child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (icon != null) ...[Icon(icon, size: 19, color: selected ? fg : G.gold1), const SizedBox(width: 6)],
+              if (icon != null) ...[Icon(icon, size: 19, color: selected || onTap == null ? fg : G.gold1), const SizedBox(width: 6)],
               Flexible(
                 child: PFit(
                   Text(label,
@@ -133,45 +139,18 @@ Future<T?> showPSheet<T>(BuildContext context, WidgetBuilder builder) => showMod
       )),
     );
 
-/// एक स्पर्धा: नाम, सबसे नई नाप, अंक या पास/फ़ेल। छूने पर नाप दर्ज ([onTap] null = केवल दिखाना)।
-class EventTile extends StatelessWidget {
-  const EventTile({super.key, required this.score, required this.s, this.onTap});
-  final EventScore score;
+/// "ब्लूटूथ ईयरफ़ोन लगा लें" वाली छोटी पंक्ति (पहला पन्ना और रनिंग घड़ी)।
+class EarphoneLine extends StatelessWidget {
+  const EarphoneLine(this.s, {super.key, this.center = false});
   final PStrings s;
-  final VoidCallback? onTap;
+  final bool center;
 
   @override
-  Widget build(BuildContext context) {
-    final e = score, color = gradeColor(score);
-    final String line;
-    if (!e.entered) {
-      line = s.t(onTap == null ? 'not_set' : 'h_enter');
-    } else if (e.passed && e.rule.scored) {
-      line = verdictText(s, e);
-    } else {
-      final d = e.tip!.delta;
-      final gap = d == 0 ? s.t('h_exact') : s.f(e.passed ? 'h_more' : 'h_less', {'d': fmtDelta(s, e.event, d, wholeFeet: e.rule.wholeFeet)});
-      line = '${verdictText(s, e)} · $gap';
-    }
-    return Semantics(
-      button: onTap != null,
-      child: PBox(
-        onTap: onTap,
-        border: e.entered ? color.withValues(alpha: .55) : PC.line,
-        padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Expanded(child: PFit(Text(eventName(s, e.event), style: pBody.copyWith(color: PC.muted, fontSize: 15)), lineHeight: 21)),
-            const SizedBox(width: 4),
-            if (onTap != null) Icon(e.entered ? Icons.edit_rounded : Icons.add_rounded, size: 16, color: PC.lime),
-          ]),
-          PFit(Text(e.entered ? fmtEventValue(s, e.event, e.value, wholeFeet: e.rule.wholeFeet) : '–', style: numStyle(24, color: e.entered ? PC.text : PC.faint)), lineHeight: 31),
-          const SizedBox(height: 2),
-          PFit(Text(line, style: pBody.copyWith(color: e.entered ? color : (onTap == null ? PC.faint : PC.lime), fontWeight: FontWeight.w800)), lineHeight: 22),
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Row(mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
+        const Icon(Icons.headset_rounded, size: 18, color: G.gold2),
+        const SizedBox(width: 6),
+        Flexible(child: Text(s.t('rw_earphone'), style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600))),
+      ]);
 }
 
 /// एक स्पर्धा की नाप भरने की शीट; Navigator से मान लौटाती है।
@@ -247,7 +226,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   }
 }
 
-/// प्रगति का ग्राफ़: कुल (अंक वाली परीक्षा) + हर स्पर्धा; ऊपर = हमेशा बेहतर।
+/// प्रगति का ग्राफ़: कुल अंक या एक स्पर्धा ([metric]); ऊपर = हमेशा बेहतर।
 class ProgressGraph extends StatelessWidget {
   const ProgressGraph({
     super.key,
@@ -257,7 +236,6 @@ class ProgressGraph extends StatelessWidget {
     required this.metric,
     required this.week,
     required this.bars,
-    required this.onMetric,
     required this.onWeek,
     required this.onBars,
   });
@@ -272,28 +250,20 @@ class ProgressGraph extends StatelessWidget {
 
   /// true = डंडी वाला ग्राफ़, false = रेखा वाला
   final bool bars;
-  final ValueChanged<PetEvent?> onMetric;
   final ValueChanged<bool> onWeek, onBars;
 
   static const minPoints = 3;
 
   @override
   Widget build(BuildContext context) {
-    final metrics = <PetEvent?>[
-      if (log.rules.scored) null,
-      for (final e in log.rules.events)
-        if (!e.boolean) e.event,
-    ];
-    final m = metrics.contains(metric) ? metric : metrics.first;
+    final m = metric;
     final rule = m == null ? null : log.rules.rule(m)!;
     final from = DateTime(today.year, today.month, today.day - 6);
     final pts = [
       for (final x in m == null ? log.totals : log.samples(m))
         if (!week || !x.day.isBefore(from)) PetSample(x.at, rule == null ? x.value : PetEngine.normalize(rule, x.value)),
     ];
-    return PBox(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(flex: 8, child: PSlab(label: s.t('g_week'), selected: week, expand: true, onTap: () => onWeek(true))),
           const SizedBox(width: 2),
@@ -303,14 +273,9 @@ class ProgressGraph extends StatelessWidget {
           const SizedBox(width: 2),
           Expanded(flex: 5, child: PSlab(label: s.t('g_line'), selected: !bars, expand: true, onTap: () => onBars(false))),
         ]),
-        Wrap(spacing: 6, children: [
-          for (final x in metrics)
-            PSlab(label: x == null ? s.t('g_total') : eventName(s, x), selected: x == m, onTap: () => onMetric(x)),
-        ]),
         const SizedBox(height: 6),
         if (pts.length < minPoints) ..._few(m, pts) else ..._chart(m, rule, pts),
-      ]),
-    );
+      ]);
   }
 
   String _value(PetEvent? m, num v) => m == null ? s.f('marks_d', {'d': v}) : fmtEventValue(s, m, v, wholeFeet: log.rules.rule(m)!.wholeFeet);

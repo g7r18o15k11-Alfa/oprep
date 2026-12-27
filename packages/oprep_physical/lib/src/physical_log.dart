@@ -84,6 +84,16 @@ class PhysicalLog {
     return best;
   }
 
+  /// इस स्पर्धा के आख़िरी दो अभ्यास: 1 बेहतर, -1 कमज़ोर, 0 बराबर; null = पिछला अभ्यास नहीं।
+  /// वही नापें जो स्क्रीन पर दिखती हैं: दौड़ पूरे सेकंड में, गोला (जहाँ नियम हो) पूरे फ़ीट में।
+  int? eventTrend(PetEvent e) {
+    final rule = rules.rule(e), l = samples(e);
+    if (rule == null || l.length < 2) return null;
+    num shown(num v) => e == PetEvent.run ? v.ceil() : PetEngine.normalize(rule, v);
+    final d = shown(l.last.value) - shown(l[l.length - 2].value);
+    return (rule.lowerIsBetter ? -d : d).sign.toInt();
+  }
+
   num? get bestRun => best(PetEvent.run);
 
   PetScore _score(num? Function(PetEvent) value) =>

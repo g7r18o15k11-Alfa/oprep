@@ -20,8 +20,8 @@ import 'run_history_screen.dart';
 import 'run_watch_screen.dart';
 import 'workouts_screen.dart';
 
-/// The physical tab: exam switch, run hero, one collapsible box per practised exam (tiles, total, graph, practice
-/// list), and links (rules, workouts, BMI, run history, full test).
+/// The physical tab: exam switch, run hero, one collapsible box per practised exam (total and one strip per event,
+/// each with its graph, marks table and practice list), and links (rules, workouts, BMI, run history, full test).
 ///
 /// Every exam's practice is separate: an entry or GPS run belongs to the exam it was recorded for ([PhysicalLog]).
 ///
@@ -89,8 +89,8 @@ class PhysicalHome extends StatefulWidget {
   /// Also called after a correction of an older day (the entry keeps its date).
   final ValueChanged<PetTestEntry>? onPetTestSaved;
 
-  /// Remove the stored entry with the same date, exam, gender and region. When a correction clears an event, this is
-  /// called first and [onPetTestSaved] right after it. null = no delete button.
+  /// Remove the stored entry with the same date, exam, gender and region. When one event of a day is deleted, this is
+  /// called first and [onPetTestSaved] right after it with the day's other events (if any). null = no delete button.
   final ValueChanged<PetTestEntry>? onPetTestDeleted;
 
   /// Remove the stored GPS run with the same start time. null = no delete button on GPS runs.
@@ -234,38 +234,32 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         sub: entered.length == 1 && why.first.index > Celebration.testPass.index ? eventName(s, entered.keys.first) : examName(s, after.exam));
   }
 
-  /// Replaces [old] with the corrected [e] (same day). No coins, records or burst: nothing new was achieved.
-  void _onEdited(PetTestEntry old, PetTestEntry e) {
-    final next = old.withResults(e.results);
-    final cleared = PetEvent.values.any((ev) => old.results.valueOf(ev) != null && next.results.valueOf(ev) == null);
-    setState(() {
-      _pet = mergePetEntry(removePetEntry(_pet, old), next).entries;
-      _rebuildLog();
+  /// The stored entry of [e]'s day; old data may hold several for one day.
+  PetTestEntry _dayOf(PetTestEntry e) => _pet.where((x) => samePetEntry(x, e)).reduce((a, b) => a.mergedWith(b));
+
+  /// Sets ([v]) or clears (null) one event of [day]; the day's other events stay.
+  /// No coins, records or burst: nothing new was achieved.
+  void _change(PetTestEntry day, PetEvent ev, num? v) {
+    final results = PetResults.fromValues({
+      for (final x in PetEvent.values) x: ?(x == ev ? v : day.results.valueOf(x)),
     });
-    if (cleared) widget.onPetTestDeleted?.call(old);
-    widget.onPetTestSaved?.call(next);
-    pToast(context, s.t('pl_edited'));
+    final empty = PetEvent.values.every((x) => results.valueOf(x) == null);
+    final next = day.withResults(results), rest = removePetEntry(_pet, day);
+    _pet = empty ? rest : mergePetEntry(rest, next).entries;
+    if (v == null) widget.onPetTestDeleted?.call(day);
+    if (!empty) widget.onPetTestSaved?.call(next);
   }
 
-  Future<void> _edit(PetTestEntry old) async {
-    final rules = _logs[old.exam]!.rules;
-    final filled = [for (final r in rules.events) if (old.results.valueOf(r.event) != null) r];
-    if (filled.length != 1 || filled.single.boolean) {
-      _push(PetEntryScreen(
-        exam: old.exam,
-        gender: old.gender,
-        region: old.region,
-        lang: widget.lang,
-        initial: old,
-        onSave: (e) => _onEdited(old, e),
-      ));
-      return;
-    }
-    final rule = filled.single;
-    final v = await showPSheet<num>(
-        context, (_) => QuickEntrySheet(rule: rule, s: s, initial: old.results.valueOf(rule.event), title: '${examName(s, old.exam)} · ${fmtDate(s, old.date)}'));
+  Future<void> _edit(PetTestEntry e, EventRule rule) async {
+    final day = _dayOf(e);
+    final v = await showPSheet<num>(context,
+        (_) => QuickEntrySheet(rule: rule, s: s, initial: day.results.valueOf(rule.event), title: '${examName(s, day.exam)} · ${fmtDate(s, day.date)}'));
     if (v == null || !mounted) return;
-    _onEdited(old, old.withResults(PetResults.fromValues({rule.event: v})));
+    setState(() {
+      _change(day, rule.event, v);
+      _rebuildLog();
+    });
+    pToast(context, s.t('pl_edited'));
   }
 
   Future<void> _confirmDelete(DateTime day, String what, VoidCallback delete) async {
@@ -297,18 +291,15 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     pToast(context, s.t('pl_deleted'));
   }
 
-  void _deleteEntry(PetTestEntry e) => _confirmDelete(
-        e.date,
-        [
-          examName(s, e.exam),
-          for (final ev in PetEvent.values)
-            if (e.results.valueOf(ev) case final v?) '${eventName(s, ev)} ${fmtEventValue(s, ev, v, wholeFeet: _logs[e.exam]!.rules.rule(ev)?.wholeFeet ?? true)}',
-        ].join(' · '),
-        () {
-          _pet = removePetEntry(_pet, e);
-          widget.onPetTestDeleted?.call(e);
-        },
-      );
+  /// Only this event of that day; the same day's other events stay.
+  void _deleteEntry(PetTestEntry e, EventRule rule) {
+    final day = _dayOf(e), ev = rule.event;
+    _confirmDelete(
+      day.date,
+      '${examName(s, day.exam)} · ${eventName(s, ev)} ${fmtEventValue(s, ev, day.results.valueOf(ev), wholeFeet: rule.wholeFeet)}',
+      () => _change(day, ev, null),
+    );
+  }
 
   void _deleteRun(RunSession r) => _confirmDelete(
         r.startedAt,
@@ -447,9 +438,9 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       onToggle: () => setState(() => _open.contains(e) ? _open.remove(e) : _open.add(e)),
       selected: selected,
       onChoose: selected || !_exams.contains(e) ? null : () => _setExam(e),
+      onRun: _openRun,
       onEvent: _quickEntry,
       onBool: _onBool,
-      onFullEntry: _openEntry,
       onEdit: _edit,
       onDelete: widget.onPetTestDeleted == null ? null : _deleteEntry,
       onDeleteRun: widget.onRunDeleted == null ? null : _deleteRun,
@@ -515,6 +506,10 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         PFit(Text(target, style: pBody.copyWith(fontSize: 14.5))),
         const SizedBox(height: 4),
         PButton(label: s.t('start_run'), icon: Icons.play_arrow_rounded, onPressed: _openRun),
+        const SizedBox(height: 4),
+        Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
+        EarphoneLine(s, center: true),
       ]),
     );
   }
