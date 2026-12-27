@@ -487,7 +487,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   /// उत्तर के बाद व्याख्या अपने-आप सामने (जगह हो तो पूरी, नहीं तो शुरू से)
   void _showFeedback() {
-    if (!cfg.rainOnly) return;
+    if (_skin != DrillSkin.rain) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final c = _fbKey.currentContext;
       if (!mounted || c == null || !_qScroll.hasClients) return;
@@ -1878,7 +1878,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                         if (pairs != null) ...[const SizedBox(height: 3), pairs],
                         if (rule != null) ...[
                           const SizedBox(height: 2),
-                          _whyText(rule, AC.green, lines: pairs != null || cfg.rainOnly ? null : (MediaQuery.sizeOf(context).height < 700 ? 2 : 4)),
+                          _whyText(rule, AC.green, lines: pairs != null || (_skin == DrillSkin.rain && _pad == null) ? null : (MediaQuery.sizeOf(context).height < 700 ? 2 : 4)),
                         ],
                       ],
                     ),
@@ -1902,7 +1902,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             mainAxisSize: MainAxisSize.min,
             children: [
               if (pairs != null) ...[pairs, const SizedBox(height: 4)],
-              if ((it.explanation ?? '').trim().isNotEmpty) _whyText(it.explanation!, AC.green, lines: pairs != null || cfg.rainOnly ? null : 4),
+              if ((it.explanation ?? '').trim().isNotEmpty) _whyText(it.explanation!, AC.green, lines: pairs != null || (_skin == DrillSkin.rain && _pad == null) ? null : 4),
               if (!_navShown) _nextBtn(),
             ],
           ),
@@ -2446,8 +2446,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           if (strip == null && chip == null && _skin == DrillSkin.rain && _pad == null)
             Text(env.s.t('ff.tapRight'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: AC.text)),
           const SizedBox(height: 4),
-          if (fill && cfg.rainOnly && _pad == null)
-            // दौर 2 (MCQ-अभ्यास, हमेशा रेन): पूरा प्रश्न — कथन-सूची/तालिका ऐप के अपने ढाँचे में, लंबा हो तो खिसकाएँ (कटे नहीं)
+          if (fill && _pad == null)
+            // दौर 2 (MCQ-अभ्यास, हमेशा रेन; 27 दिसं से शब्द-बारिश भी): पूरा प्रश्न — कथन-सूची/तालिका ऐप के अपने ढाँचे में, लंबा हो तो खिसकाएँ (कटे नहीं)
             Expanded(
               child: KeyedSubtree(
                 // नया प्रश्न (और मिलान-प्रश्न का उत्तर) हमेशा ऊपर से दिखे
@@ -2457,11 +2457,13 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 child: Scrollbar(
                 controller: _qScroll,
                 thumbVisibility: _answered,
-                child: SingleChildScrollView(
+                child: LayoutBuilder(builder: (_, room) => SingleChildScrollView(
                 key: const ValueKey('rain_q_scroll'),
                 controller: _qScroll,
-                child: Column(
+                // शब्द-बारिश का छोटा वाक्य बीच में, MCQ का प्रश्न ऊपर से
+                child: ConstrainedBox(constraints: BoxConstraints(minHeight: cfg.rainOnly ? 0 : room.maxHeight), child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (pairsFirst) ...[KeyedSubtree(key: _fbKey, child: _feedback()), const SizedBox(height: 10)],
                     Shake(
@@ -2476,15 +2478,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     ),
                     if (!pairsFirst) KeyedSubtree(key: _fbKey, child: _feedback()),
                   ],
-                ),
-              ),
+                )),
+              )),
               ),
               ),
               ),
             ),
-          if (fill && cfg.rainOnly && _pad == null && _navShown) _navRow(),
-          if (!(fill && cfg.rainOnly && _pad == null)) ...[
-          if (fill) const Spacer(),
+          if (fill && _pad == null && _navShown) _navRow(),
+          if (!(fill && _pad == null)) ...[
           if (!(_skin == DrillSkin.rain && _pad != null))
             Shake(
               trigger: _wrongShake,
@@ -2492,7 +2493,6 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             ),
           if (_pad != null) _padDisplay(),
           _feedback(),
-          if (fill) const Spacer(),
           ],
         ],
       ),
@@ -2668,10 +2668,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   Widget _rain() {
     // उत्तर आते ही व्याख्या को ज़्यादा जगह (विकल्प ऊपर छोटे क्षेत्र में दिखते रहें)
     final read = _answered && cfg.mcqTools && _pad == null && !_tallOpts && (_it!.explanation ?? '').trim().length > 60;
+    // शब्द-बारिश: छोटे फ़ोन या बड़े अक्षर पर उत्तर के बाद वाक्य, नियम और "अगला सवाल" को ज़्यादा जगह
+    final tight = _answered && !cfg.rainOnly && _pad == null && (MediaQuery.sizeOf(context).height < 700 || MediaQuery.textScalerOf(context).scale(10) > 11);
     return Column(
       children: [
         Expanded(
-          flex: read ? 2 : _pad == null && _tallOpts ? (_it!.options.any((o) => o.length > 90) ? 7 : 5) : 3,
+          flex: read || tight ? 2 : _pad == null && _tallOpts ? (_it!.options.any((o) => o.length > 90) ? 7 : 5) : 3,
           child: LayoutBuilder(
             key: _rainKey,
             builder: (_, c) => Stack(
@@ -2703,7 +2705,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         ] else
           // दौर 2: लंबा प्रश्न (कथन/सुमेलन) नीचे के आधे हिस्से में पूरा दिखे (खिसकाकर), विकल्प ऊपर गिरते रहें
           // मिलान-प्रश्न: विकल्प छोटे कूट हैं, इसलिए तालिका को ज़्यादा जगह
-          Expanded(flex: read ? 3 : _longRainQ ? (_it!.options.length <= 4 && _coded(_it!, 0, _itLang, AC.text, 16) != null ? 4 : 3) : 2, child: _questionPanel(fill: true)),
+          Expanded(flex: read || tight ? 3 : _longRainQ ? (_it!.options.length <= 4 && _coded(_it!, 0, _itLang, AC.text, 16) != null ? 4 : 3) : 2, child: _questionPanel(fill: true)),
       ],
     );
   }
@@ -2729,6 +2731,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final chipH = tall ? fit.clamp(40.0, longest > 44 ? 92.0 : 54.0) : (wide ? fit.clamp(40.0, MediaQuery.textScalerOf(context).scale(10) > 11 ? 62.0 : 54.0) : fit.clamp(44.0, 60.0));
     // अक्षर को मिली जगह = पट्टी − (किनारे 28 + डिब्बा 24 + 8 + रेखा 3 + नाप का अंतर 5) और ऊपर-नीचे 15
     final font = !wide ? 0.0 : _fitFont(it.options, laneW - (tall ? 74 : 68), chipH - 15, max: tall || longest <= 40 ? 16 : 14.5);
+    final digits = it.options.every((o) => RegExp(r'^[\d\s.,/%−-]+$').hasMatch(o)); // अंक 4 बड़े अक्षर में छपते हैं
+    final wordFont = lettered ? 0.0 : _fitFont(it.options, (laneW - 44) * (digits ? .8 : 1), chipH - 15, max: longest > 14 ? 17 : 22);
     final smallFont = wide || !lettered ? 0.0 : _fitFont(it.options, laneW - 68, chipH - 15, max: 21);
     final landY = area.height - chipH - 10;
     return [
@@ -2758,11 +2762,11 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             key: ValueKey('fall_opt_$i'),
             child: _optionButton(
               i,
-              fontSize: wide ? font : lettered ? smallFont : (it.options[i].length > 14 ? 17 : 22),
+              fontSize: wide ? font : lettered ? smallFont : wordFont,
               glow: true,
               tint: _laneColors[i % _laneColors.length],
-              radius: cfg.rainOnly ? 6 : 28,
-              slant: cfg.rainOnly ? 10 : 0,
+              radius: 6,
+              slant: 10,
               letter: lettered,
               maxLines: tall ? math.max(1, (chipH - 14) ~/ (font * 1.25)) : (wide ? 2 : (lettered ? math.max(1, (chipH - 9) ~/ (smallFont * 1.25)) : null)),
             ),

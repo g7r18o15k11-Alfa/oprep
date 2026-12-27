@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
+import 'package:oprep_arcade/src/games/course.dart';
 import 'package:oprep_arcade/src/ui/fx.dart';
 
 import 'helpers.dart';
@@ -182,4 +183,31 @@ void main() {
       await teardownWidget(t);
     });
   }
+
+  // E8 (27 दिसं): शब्द-बारिश में 320 चौड़ाई, अक्षर 1.3 पर समय ख़त्म होते ही नियम और "अगला सवाल" पैनल से बाहर जाते थे, "catches" की जगह "catch" दिखता था
+  testWidgets('शब्द-बारिश: छोटे फ़ोन पर हर स्तर का पहला प्रश्न, विकल्प और उत्तर के बाद "अगला सवाल" पूरे', (t) async {
+    phone(t, size: const Size(320, 640));
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final lang in ['en', 'hi']) {
+      final course = wordRainCourse(lang, 'hi');
+      for (var i = 0; i < course.levels.length; i++) {
+        await show(t, CourseLessonPage(env: makeEnv(ArcadeGames.wordRain, 'hi'), course: course, index: i));
+        await t.scrollUntilVisible(find.byKey(const ValueKey('course_play')), 200, scrollable: find.byType(Scrollable).first);
+        await t.tap(find.byKey(const ValueKey('course_play')));
+        for (var j = 0; j < 70; j++) {
+          await t.pump(const Duration(milliseconds: 250));
+        }
+        expect(t.takeException(), isNull, reason: course.levels[i].id);
+        for (final e in find.descendant(of: find.byKey(const ValueKey('rain_area')), matching: find.byType(RichText)).evaluate()) {
+          final para = e.renderObject! as RenderParagraph;
+          expect(para.didExceedMaxLines, isFalse, reason: para.text.toPlainText());
+          expect(para.getMinIntrinsicWidth(double.infinity), lessThanOrEqualTo(para.size.width + .5), reason: para.text.toPlainText());
+        }
+        final next = find.textContaining('अगला सवाल');
+        if (next.evaluate().isNotEmpty) expect(t.getRect(next.first).bottom, lessThan(640), reason: course.levels[i].id);
+        await teardownWidget(t);
+      }
+    }
+  });
 }
