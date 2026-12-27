@@ -1,0 +1,74 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../models.dart';
+import '../strings.dart';
+import '../theme.dart';
+
+/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = पूरे फ़ीट, पुल-अप = गिनती)।
+/// पूरे टेस्ट और एक-स्पर्धा वाली शीट, दोनों यही इस्तेमाल करते हैं।
+class EventFields {
+  EventFields(this.event, VoidCallback onChanged) {
+    _a.addListener(onChanged);
+    _b.addListener(onChanged);
+  }
+
+  final PetEvent event;
+  final _a = TextEditingController(), _b = TextEditingController();
+
+  void dispose() {
+    _a.dispose();
+    _b.dispose();
+  }
+
+  static int? _int(TextEditingController c) => int.tryParse(c.text.trim());
+
+  /// null = ख़ाली; ग़लत संख्या पर FormatException।
+  num? value() {
+    final a = _int(_a), b = _int(_b);
+    if (a == null && b == null) return null;
+    final x = a ?? 0, y = b ?? 0;
+    switch (event) {
+      case PetEvent.run:
+        if (y > 59 || x > 60 || x * 60 + y < 60) throw const FormatException();
+        return x * 60 + y;
+      case PetEvent.shotPut:
+        // Director: shot put is entered and counted in whole feet only.
+        if (x <= 0 || x > 30) throw const FormatException();
+        return x * 12;
+      case PetEvent.highJump || PetEvent.longJump:
+        if (y > 11 || x > (event == PetEvent.highJump ? 8 : 30) || x * 12 + y <= 0) throw const FormatException();
+        return x * 12 + y;
+      case PetEvent.pullUps:
+        if (x > 60) throw const FormatException();
+        return x;
+      case PetEvent.ditch || PetEvent.zigzag:
+        throw StateError('$event is yes/no');
+    }
+  }
+
+  Widget _num(TextEditingController c, String label, bool autofocus) => Expanded(
+        child: TextField(
+          controller: c,
+          autofocus: autofocus,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
+          textAlign: TextAlign.center,
+          style: numStyle(22),
+          decoration: InputDecoration(labelText: label),
+        ),
+      );
+
+  Widget row(PStrings s, {bool autofocus = false}) {
+    final (l1, l2) = switch (event) {
+      PetEvent.run => (s.t('minutes'), s.t('seconds')),
+      PetEvent.highJump || PetEvent.longJump => (s.t('feet'), s.t('inches')),
+      PetEvent.shotPut => (s.t('feet'), null),
+      _ => (s.t('count'), null),
+    };
+    return Row(children: [
+      _num(_a, l1, autofocus),
+      if (l2 != null) ...[const SizedBox(width: 12), _num(_b, l2, false)],
+    ]);
+  }
+}

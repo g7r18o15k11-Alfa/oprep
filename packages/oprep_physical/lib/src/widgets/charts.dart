@@ -12,6 +12,14 @@ class ChartPoint {
   final double y;
 }
 
+/// A labelled horizontal reference line (pass limit, full marks).
+class ChartRef {
+  const ChartRef(this.value, this.label, this.color);
+  final double value;
+  final String label;
+  final Color color;
+}
+
 /// Simple line chart (CustomPainter) — no chart package needed.
 class LineChartView extends StatelessWidget {
   const LineChartView({
@@ -22,6 +30,8 @@ class LineChartView extends StatelessWidget {
     this.color = PC.lime,
     this.lowerIsBetter = false,
     this.bands = const [],
+    this.refs = const [],
+    this.steps = const [],
   });
 
   final List<ChartPoint> points;
@@ -32,70 +42,103 @@ class LineChartView extends StatelessWidget {
   /// Run times: draw the axis upside-down so "better" is always up.
   final bool lowerIsBetter;
 
-  /// Horizontal reference lines (e.g. pass limit).
+  /// Horizontal reference lines without a label.
   final List<double> bands;
+
+  /// Horizontal reference lines with a label on the line.
+  final List<ChartRef> refs;
+
+  /// Allowed axis steps, ascending (e.g. 5/10/30/60 seconds): the axis then only shows round values.
+  /// Empty = four equal divisions.
+  final List<double> steps;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         height: height,
         width: double.infinity,
-        child: CustomPaint(painter: _LinePainter(List.of(points), yLabel, color, lowerIsBetter, bands)),
+        child: CustomPaint(
+          painter: _LinePainter(List.of(points), yLabel, color, lowerIsBetter, bands, refs, steps,
+              MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3)),
+        ),
       );
 }
 
 class _LinePainter extends CustomPainter {
-  _LinePainter(this.points, this.yLabel, this.color, this.invert, this.bands);
+  _LinePainter(this.points, this.yLabel, this.color, this.invert, this.bands, this.refs, this.steps, this.scaler);
   final List<ChartPoint> points;
   final String Function(double) yLabel;
   final Color color;
   final bool invert;
   final List<double> bands;
+  final List<ChartRef> refs;
+  final List<double> steps;
+  final TextScaler scaler;
 
   TextPainter _tp(String s, double size, Color c, {FontWeight w = FontWeight.w600}) => TextPainter(
         text: TextSpan(
             text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontSize: size, color: c, fontWeight: w)),
         textDirection: TextDirection.ltr,
+        textScaler: scaler,
       )..layout();
+
+  List<double> _ticks(double lo, double hi) {
+    if (steps.isEmpty) return [for (var k = 0; k <= 3; k++) lo + (hi - lo) * k / 3];
+    final step = steps.firstWhere((s) => (hi - lo) / s <= 5, orElse: () => steps.last * ((hi - lo) / steps.last / 5).ceil());
+    return [for (var k = (lo / step).ceil(); k * step <= hi + 1e-6; k++) k * step];
+  }
+
+  void _dashed(Canvas canvas, double y, double x0, double x1, Color c) {
+    final p = Paint()
+      ..color = c
+      ..strokeWidth = 1.4;
+    for (var x = x0; x < x1; x += 8) {
+      canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, x1), y), p);
+    }
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
-    final ys = [...points.map((p) => p.y), ...bands];
+    final ys = [...points.map((p) => p.y), ...bands, for (final r in refs) r.value];
     var lo = ys.reduce(math.min), hi = ys.reduce(math.max);
     if ((hi - lo).abs() < 1e-6) {
       lo -= 1;
       hi += 1;
     }
-    final pad = (hi - lo) * 0.12;
+    final pad = (hi - lo) * (refs.isEmpty ? 0.12 : 0.16);
+    final nonNegative = lo >= 0;
     lo -= pad;
     hi += pad;
-    const left = 46.0, right = 12.0, top = 14.0, bottom = 24.0;
-    final w = size.width - left - right, h = size.height - top - bottom;
+    if (nonNegative && lo < 0) lo = 0;
+    final ticks = _ticks(lo, hi);
+    final tickText = [for (final v in ticks) _tp(yLabel(v), 11, PC.faint)];
+    final left = math.max(30.0, tickText.fold(0.0, (m, t) => math.max(m, t.width)) + 8);
+    const right = 12.0, top = 14.0;
+    final bottom = 8 + _tp('0', 10.5, PC.muted).height;
+    final x1 = size.width - right;
+    final w = x1 - left, h = size.height - top - bottom;
     double yPos(double v) {
       final f = (v - lo) / (hi - lo);
       return top + (invert ? f : 1 - f) * h;
     }
 
-    double xPos(int i) => points.length == 1 ? left + w / 2 : left + w * i / (points.length - 1);
+    // points keep clear of the axis so the first dot is not on it
+    const inset = 8.0;
+    double xPos(int i) => points.length == 1 ? left + w / 2 : left + inset + (w - 2 * inset) * i / (points.length - 1);
 
     final grid = Paint()
-      ..color = PC.line
+      ..color = PC.line.withValues(alpha: .6)
       ..strokeWidth = 1;
-    for (var k = 0; k <= 3; k++) {
-      final v = lo + (hi - lo) * k / 3;
-      final y = yPos(v);
-      canvas.drawLine(Offset(left, y), Offset(size.width - right, y), grid);
-      final tp = _tp(yLabel(v), 11, PC.faint);
-      tp.paint(canvas, Offset(left - tp.width - 6, y - tp.height / 2));
+    for (var k = 0; k < ticks.length; k++) {
+      final y = yPos(ticks[k]);
+      canvas.drawLine(Offset(left, y), Offset(x1, y), grid);
+      tickText[k].paint(canvas, Offset(left - tickText[k].width - 6, y - tickText[k].height / 2));
     }
-    final bandPaint = Paint()
-      ..color = PC.orange.withValues(alpha: 0.7)
-      ..strokeWidth = 1.4;
     for (final b in bands) {
-      final y = yPos(b);
-      for (var x = left; x < size.width - right; x += 8) {
-        canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, size.width - right), y), bandPaint);
-      }
+      _dashed(canvas, yPos(b), left, x1, PC.orange.withValues(alpha: 0.7));
+    }
+    for (final r in refs) {
+      _dashed(canvas, yPos(r.value), left, x1, r.color);
     }
     final path = Path();
     for (var i = 0; i < points.length; i++) {
@@ -110,16 +153,59 @@ class _LinePainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round);
-    final step = math.max(1, (points.length / 6).ceil());
+    final dots = points.length <= 24;
     for (var i = 0; i < points.length; i++) {
+      if (!dots && i != points.length - 1) continue;
       final o = Offset(xPos(i), yPos(points[i].y));
       canvas.drawCircle(o, 4.5, Paint()..color = PC.bg);
       canvas.drawCircle(o, 3.5, Paint()..color = color);
-      if (i % step == 0 || i == points.length - 1) {
-        final tp = _tp(points[i].label, 10.5, PC.muted);
-        final x = (o.dx - tp.width / 2).clamp(0.0, size.width - tp.width);
-        tp.paint(canvas, Offset(x, size.height - bottom + 6));
+    }
+    // dates: newest first, skipping repeats and anything that would touch its neighbour
+    var limit = size.width;
+    String? prev;
+    for (var i = points.length - 1; i >= 0; i--) {
+      if (points[i].label == prev) continue;
+      final tp = _tp(points[i].label, 10.5, PC.muted);
+      final x = (xPos(i) - tp.width / 2).clamp(0.0, size.width - tp.width);
+      if (x + tp.width > limit) continue;
+      tp.paint(canvas, Offset(x, size.height - bottom + 6));
+      limit = x - 8;
+      prev = points[i].label;
+    }
+    _refLabels(canvas, size, yPos, xPos, left, x1, top, top + h);
+  }
+
+  /// Reference labels: at the end (left/right) and side (above/below) of their line that covers the data line least,
+  /// never over each other.
+  void _refLabels(Canvas canvas, Size size, double Function(double) yPos, double Function(int) xPos, double x0, double x1, double y0, double y1) {
+    final taken = <Rect>[];
+    double overlap(Rect r) {
+      var hits = 0.0;
+      for (var i = 0; i + 1 < points.length; i++) {
+        final a = Offset(xPos(i), yPos(points[i].y)), b = Offset(xPos(i + 1), yPos(points[i + 1].y));
+        for (var k = 0; k <= 10; k++) {
+          if (r.inflate(4).contains(Offset.lerp(a, b, k / 10)!)) hits++;
+        }
       }
+      for (final t in taken) {
+        if (t.overlaps(r)) hits += 1000;
+      }
+      if (r.top < 0 || r.bottom > y1 + 1) hits += 500;
+      return hits;
+    }
+
+    for (final ref in refs) {
+      final tp = _tp(ref.label, 11, ref.color, w: FontWeight.w700);
+      final y = yPos(ref.value);
+      final options = [
+        for (final top in [y - tp.height - 1, y + 2])
+          for (final x in [x0 + 4, x1 - tp.width]) Rect.fromLTWH(x, top, tp.width, tp.height),
+      ];
+      final costs = [for (final o in options) overlap(o)];
+      final best = options[costs.indexOf(costs.reduce(math.min))];
+      taken.add(best);
+      canvas.drawRect(best.inflate(1), Paint()..color = PC.card.withValues(alpha: .8));
+      tp.paint(canvas, best.topLeft);
     }
   }
 

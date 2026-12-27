@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart';
 import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 
+import 'core/app_state.dart' show appExams;
 import 'engine/schedule.dart';
 import 'screens/arcade.dart';
 import 'widgets/common.dart';
@@ -57,9 +58,9 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final p = st.physical;
-    final exam = Integrations.petExams.contains(st.exam)
-        ? st.exam
-        : st.profile.exams.firstWhere(Integrations.petExams.contains, orElse: () => 'ntpc');
+    // पन्ने पर चुनी परीक्षा → ऐप की परीक्षा → प्रोफ़ाइल की पहली PET परीक्षा → सिपाही (एक-परीक्षा वाले ऐप में केवल वही)
+    final exams = [for (final e in PetExam.values) if (Integrations.petExams.contains(e.id) && appExams.contains(e.id)) e.id];
+    final exam = [?p.petExam, st.exam, ...st.profile.exams].firstWhere(exams.contains, orElse: () => 'sipahi');
     final age = st.profile.ageOn(st.now);
     final dob = st.profile.dob;
     var months = 0;
@@ -70,13 +71,16 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
     final body = p.body ?? BodyProfile(heightCm: st.profile.heightCm, ageYears: age, ageMonths: months % 12);
     return PhysicalHome(
       exam: PetExam.fromId(exam),
+      exams: [for (final e in exams) PetExam.fromId(e)],
+      onExamChanged: (e) => p.setPetExam(e.id),
+      now: st.now,
       gender: PetGender.fromId(st.profile.gender == 'M' ? 'male' : 'female'),
       lang: st.lang,
       petHistory: p.pet,
       runHistory: p.runs,
       weightLog: p.weights,
       profile: body,
-      petTestOpen: Schedule.isPetDay(st.now), // सोमवार PET टेस्ट-दिवस (रविवार आराम)
+      petTestOpen: Schedule.isPetDay(st.now), // नाप हर दिन; 'pet_test' सिक्के केवल सोमवार (रविवार आराम)
       onPetTestSaved: (e) {
         p.addPet(e);
         if (Schedule.isPetDay(st.now)) st.progress.markTask('pet');

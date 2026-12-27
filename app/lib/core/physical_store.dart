@@ -18,6 +18,9 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
   BodyProfile? body;
   bool notifAsked = false;
 
+  /// फ़िज़िकल पन्ने पर चुनी परीक्षा (PetExam.id); ऐप की पढ़ाई वाली परीक्षा से अलग। null = अभी चुनी नहीं
+  String? petExam;
+
   void load() {
     final j = _store.read(key);
     if (j == null) return;
@@ -32,6 +35,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
       body = b is Map ? BodyProfile.fromJson(b.cast<String, dynamic>()) : null;
     } catch (_) {/* पुराना/ख़राब डेटा — ख़ाली से शुरू */}
     notifAsked = j['notif'] == true;
+    petExam = j['petExam'] as String?;
   }
 
   void _save() {
@@ -42,12 +46,14 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
       'records': [for (final e in records.take(200)) e.toJson()],
       'body': body?.toJson(),
       'notif': notifAsked,
+      if (petExam != null) 'petExam': petExam,
     });
     notifyListeners();
   }
 
+  /// उसी दिन + परीक्षा की entry हो तो उसी में मिले (दोहराव नहीं, दूसरी स्पर्धाएँ नहीं मिटतीं)
   void addPet(PetTestEntry e) {
-    pet.add(e);
+    pet = mergePetEntry(pet, e).entries;
     _save();
   }
 
@@ -71,6 +77,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  void setPetExam(String id) {
+    petExam = id;
+    _save();
+  }
+
   void markNotifAsked() {
     notifAsked = true;
     _save();
@@ -83,6 +94,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     records = [];
     body = null;
     notifAsked = false;
+    petExam = null;
     notifyListeners();
   }
 }

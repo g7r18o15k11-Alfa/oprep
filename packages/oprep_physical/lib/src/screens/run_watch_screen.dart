@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo, G;
+import 'package:oprep_style/oprep_style.dart' show G;
 
 import '../format.dart';
 import '../models.dart';
@@ -276,7 +276,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   void _openHistory() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, lang: widget.lang),
+      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, region: widget.region, lang: widget.lang),
     ));
   }
 
@@ -610,11 +610,12 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 }
 
-/// Best (lowest) time in ms at the exam distance among saved runs, or null.
+/// Best (lowest) time in ms at [targetMeters] (±1 m) among saved runs, or null.
+/// A run counts for every exam with the same distance, so [exam] no longer filters (kept for API compatibility).
 int? bestExamTimeMs(List<RunSession> runs, PetExam exam, PetGender gender, double targetMeters) {
   int? best;
   for (final r in runs) {
-    if (r.exam != exam || r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
+    if (r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
     if ((r.targetMeters - targetMeters).abs() > 1) continue;
     if (best == null || r.targetTimeMs! < best) best = r.targetTimeMs;
   }

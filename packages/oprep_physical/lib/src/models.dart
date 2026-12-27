@@ -76,6 +76,23 @@ class PetResults {
   final bool? ditchPassed;
   final bool? zigzagPassed;
 
+  /// Reverse of [valueOf]: event → value (bool events: ≥1 = passed).
+  factory PetResults.fromValues(Map<PetEvent, num> v) => PetResults(
+        runSeconds: v[PetEvent.run]?.toDouble(),
+        highJumpInches: v[PetEvent.highJump]?.toInt(),
+        longJumpInches: v[PetEvent.longJump]?.toInt(),
+        shotPutInches: v[PetEvent.shotPut]?.toInt(),
+        pullUps: v[PetEvent.pullUps]?.toInt(),
+        ditchPassed: v[PetEvent.ditch] == null ? null : v[PetEvent.ditch]! >= 1,
+        zigzagPassed: v[PetEvent.zigzag] == null ? null : v[PetEvent.zigzag]! >= 1,
+      );
+
+  /// [other]'s entered events win; everything else stays as it was.
+  PetResults merge(PetResults other) =>
+      PetResults.fromValues({for (final e in PetEvent.values) e: ?(other.valueOf(e) ?? valueOf(e))});
+
+  PetResults withoutRun() => PetResults.fromValues({for (final e in PetEvent.values) if (e != PetEvent.run) e: ?valueOf(e)});
+
   /// Numeric value of an event (bool events → 1/0), or null when not entered.
   num? valueOf(PetEvent e) => switch (e) {
         PetEvent.run => runSeconds,
@@ -117,6 +134,7 @@ class PetTestEntry {
     required this.gender,
     required this.results,
     this.region = PetRegion.general,
+    this.runAt,
   });
 
   final DateTime date;
@@ -125,12 +143,23 @@ class PetTestEntry {
   final PetRegion region;
   final PetResults results;
 
+  /// When the run time was entered (null in old entries) — orders it against GPS runs of the same day.
+  final DateTime? runAt;
+
+  PetTestEntry withResults(PetResults r, {DateTime? runAt}) =>
+      PetTestEntry(date: date, exam: exam, gender: gender, region: region, results: r, runAt: runAt ?? this.runAt);
+
+  /// Same day's entry with [other]'s measurements laid over this one's.
+  PetTestEntry mergedWith(PetTestEntry other) =>
+      withResults(results.merge(other.results), runAt: other.results.runSeconds == null ? null : other.runAt);
+
   Map<String, dynamic> toJson() => {
         'date': _day(date),
         'exam': exam.id,
         'gender': gender.id,
         if (region != PetRegion.general) 'region': region.id,
         'results': results.toJson(),
+        if (runAt != null) 'run_at': runAt!.toIso8601String(),
       };
 
   factory PetTestEntry.fromJson(Map<String, dynamic> j) => PetTestEntry(
@@ -139,6 +168,7 @@ class PetTestEntry {
         gender: PetGender.fromId(j['gender'] as String),
         region: PetRegion.fromId(j['region'] as String?),
         results: PetResults.fromJson((j['results'] as Map).cast<String, dynamic>()),
+        runAt: DateTime.tryParse('${j['run_at']}'),
       );
 }
 

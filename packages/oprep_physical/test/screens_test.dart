@@ -2,27 +2,13 @@
 // Run: flutter test --update-goldens test/screens_test.dart
 // The data below are TEST FIXTURES only (never shipped in the app).
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 
-const _fontDir = '/home/claude/oprep/app/assets/fonts';
-
-Future<void> _fonts() async {
-  Future<ByteData> file(String p) async => ByteData.sublistView(await File(p).readAsBytes());
-  await (FontLoader('Mukta')
-        ..addFont(file('$_fontDir/Mukta-Regular.ttf'))
-        ..addFont(file('$_fontDir/Mukta-SemiBold.ttf'))
-        ..addFont(file('$_fontDir/Mukta-ExtraBold.ttf')))
-      .load();
-  await (FontLoader('SpaceGrotesk')..addFont(file('$_fontDir/SpaceGrotesk-Variable.ttf'))).load();
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
-  await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
-}
+import 'support.dart';
 
 void _phone(WidgetTester t, {double h = 852}) {
   t.view.physicalSize = Size(393 * 3, h * 3);
@@ -30,7 +16,10 @@ void _phone(WidgetTester t, {double h = 852}) {
   addTearDown(t.view.reset);
 }
 
-Widget _app(Widget home) => MaterialApp(debugShowCheckedModeBanner: false, theme: physicalTheme(), home: home);
+Widget _app(Widget home) => MaterialApp(debugShowCheckedModeBanner: false, theme: physicalTheme(),
+    // पट्टी का तीर लगातार हिलता है — pumpAndSettle के लिए स्थिर
+    builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: w!),
+    home: home);
 
 Future<void> _shot(WidgetTester t, String name, {bool settle = true}) async {
   if (settle) {
@@ -38,7 +27,7 @@ Future<void> _shot(WidgetTester t, String name, {bool settle = true}) async {
   } else {
     await t.pump(const Duration(milliseconds: 50));
   }
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await golden(find.byType(MaterialApp), name);
 }
 
 class FakeSource implements RunLocationSource {
@@ -149,7 +138,7 @@ final _weights = [
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(_fonts);
+  setUpAll(loadFonts);
 
   for (final lang in ['hi', 'en']) {
     testWidgets('home sipahi male $lang', (t) async {
@@ -167,7 +156,7 @@ void main() {
         onCoins: (c, r) => coins.add(r),
       )));
       await _shot(t, 'home_sipahi_$lang');
-      expect(find.textContaining(lang == 'hi' ? 'कमज़ोर स्पर्धा' : 'Weakest event'), findsOneWidget);
+      expect(find.textContaining(lang == 'hi' ? 'कुल 60/100' : 'Total 60/100'), findsOneWidget); // 30 + 17 + 13
     });
   }
 

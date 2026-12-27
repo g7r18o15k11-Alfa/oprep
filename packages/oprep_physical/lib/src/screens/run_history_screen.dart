@@ -3,16 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
+import '../physical_log.dart';
 import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
 import 'run_watch_screen.dart' show bestExamTimeMs;
 
-/// Saved GPS runs with personal bests.
+/// Saved GPS runs (every exam, this gender) with personal bests.
+/// Marks/pass come from the CURRENT exam's rule and only for runs at its distance.
 class RunHistoryScreen extends StatelessWidget {
-  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang});
+  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang, this.region = PetRegion.general});
   final List<RunSession> runs;
+  final PetRegion region;
   final PetExam exam;
   final PetGender gender;
   final String lang;
@@ -20,8 +23,11 @@ class RunHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = PStrings(lang);
-    final mine = [for (final r in runs) if (r.exam == exam && r.gender == gender) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-    final target = PetEngine.rules(exam, gender).run?.distanceMeters;
+    final mine = [for (final r in runs) if (r.gender == gender) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final rule = PetEngine.rules(exam, gender, region: region).run;
+    final target = rule?.distanceMeters;
+    EventScore? verdict(RunSession r) =>
+        rule != null && r.reachedTarget && r.targetTimeMs != null && sameRunDistance(r.targetMeters, target) ? PetEngine.scoreEvent(rule, r.targetTimeMs! / 1000) : null;
     final best = target == null ? null : bestExamTimeMs(mine, exam, gender, target);
     double? longest;
     double? bestPace;
@@ -55,9 +61,9 @@ class RunHistoryScreen extends StatelessWidget {
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text(r.reachedTarget ? fmtFinish(r.targetTimeMs! / 1000) : fmtClock(r.elapsedMs / 1000), style: numStyle(20)),
-                      if (r.reachedTarget && r.passed != null)
-                        Text(r.passed! ? (r.marks != null ? s.f('marks_n', {'n': r.marks!}) : s.t('pass')) : s.t('fail'),
-                            style: pSmall.copyWith(color: r.passed! ? PC.lime : PC.redText)),
+                      if (verdict(r) case final v?)
+                        Text(v.passed ? (v.rule.scored ? s.f('marks_n', {'n': v.marks}) : s.t('pass')) : s.t('fail'),
+                            style: pSmall.copyWith(color: v.passed ? PC.lime : PC.redText)),
                     ]),
                   ]),
                 ),

@@ -24,7 +24,10 @@ PhysicalHome(
   runHistory: [...],               // List<RunSession>
   weightLog: [...],                // List<WeightEntry>
   profile: BodyProfile(heightCm: 168, ageYears: 19, ageMonths: 4),
-  petTestOpen: isMonday,           // host decides the test day (Monday); false → button disabled
+  exams: [...],                    // optional: selector list; default = every exam with a PET for this gender
+  onExamChanged: (PetExam e) {...}, // optional: persist the physical exam chosen on the page
+  now: DateTime.now(),             // optional: host clock
+  petTestOpen: isMonday,           // entry is open every day; this only allows the 'pet_test' coins
   onPetTestSaved: (PetTestEntry e) {...},
   onRunSaved: (RunSession r) {...},
   onWeightSaved: (WeightEntry w) {...},
@@ -35,12 +38,12 @@ PhysicalHome(
   showAppBar: false,               // true when pushed as its own route
 )
 ```
-दिखाता है: पिछले टेस्ट का स्कोर (सिपाही: कुल/100; दरोगा/SSC GD: पास/असफल), "कहाँ सुधार करें" tips,
-हफ़्ते-दर-हफ़्ते ग्राफ़ (कुल अंक या हर स्पर्धा), रनिंग घड़ी, कमज़ोर स्पर्धा → कसरत, BMI, PET नियम।
-NTPC (PET नहीं) और महिला अग्निवीर (विवरण नहीं मिला) पर साफ़ संदेश + केवल BMI।
+क्रम: परीक्षा चुनने की पट्टी → दौड़ का कार्ड → हर स्पर्धा की टाइल (छूकर नाप दर्ज) → कुल/पास-फ़ेल → ग्राफ़ → लिंक।
+नाप एक बार सहेजी जाती है, अंक चुनी परीक्षा के नियम से (`PhysicalLog(...).standing`)। दौड़ केवल उसी दूरी (±1 मी.) की गिनी जाती है।
+`onPetTestSaved` उस दिन की पूरी (मिली हुई) entry देता है: host उसी तारीख़+परीक्षा+लिंग+क्षेत्र की entry बदले (`mergePetEntry`), जोड़े नहीं।
 
-Coins (डिफ़ॉल्ट, host बदल सकता है): PET टेस्ट उसी दिन पहली बार सहेजने पर; GPS दौड़ परीक्षा-दूरी पूरी करने पर;
-personal best पर (हर टेस्ट/दौड़ पर एक बार); वज़न महीने में पहली बार।
+Coins (डिफ़ॉल्ट, host बदल सकता है): PET टेस्ट-दिवस की पहली नाप पर; GPS दौड़ परीक्षा-दूरी पूरी करने पर;
+personal best पर (उसी दिन की नाप सुधारने पर दोबारा नहीं); वज़न महीने में पहली बार।
 
 ### दूसरी स्क्रीनें (अलग से भी push कर सकते हैं)
 | Widget | काम |

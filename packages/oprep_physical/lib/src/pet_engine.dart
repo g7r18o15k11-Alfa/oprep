@@ -126,6 +126,12 @@ class PetEngine {
     return rule.lowerIsBetter ? b.limit - 1 : b.limit + 1;
   }
 
+  /// How much more is needed to reach [band] from [value] (seconds / inches / reps), rounded up.
+  static num gapTo(EventRule rule, num value, Band band) {
+    final v = normalize(rule, value), t = _target(rule, band);
+    return _clean(rule.lowerIsBetter ? v - t : t - v);
+  }
+
   static PetTip? _tip(EventRule rule, num value, int? idx, int marks) {
     if (rule.boolean) {
       return idx == null ? PetTip(event: rule.event, kind: TipKind.toPass, delta: 0, gainMarks: 0) : null;
