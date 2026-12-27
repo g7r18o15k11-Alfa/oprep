@@ -187,17 +187,24 @@ void main() {
         await walk(t, shot: shot);
         expect(find.text(s.t('exam_homeguard')), findsOneWidget);
         for (final (i, kind) in ['g_bars', 'g_line'].indexed) {
-          for (final e in PetEngine.rules(hg, g).events) {
-            for (final label in [s.t(kind), eventName(s, e.event)]) {
-              final b = find.descendant(of: find.byKey(const ValueKey('ph_graph_homeguard')), matching: find.text(label)).first;
+          for (final id in ['total', for (final e in PetEngine.rules(hg, g).events) e.event.id]) {
+            final head = find.byKey(ValueKey('ph_striphead_homeguard_$id'));
+            Future<void> tap(Finder b) async {
+              await t.drag(find.byType(ListView).first, const Offset(0, 9000));
+              await t.pumpAndSettle();
               await t.scrollUntilVisible(b, 150, scrollable: find.byType(Scrollable).first);
               await t.ensureVisible(b);
               await t.pumpAndSettle();
               await t.tap(b);
               await t.pumpAndSettle();
             }
-            expect(t.takeException(), isNull);
-            if (shot != null) await golden(find.byType(MaterialApp), 'hg_${shot}_graph_${i}_${e.event.id}');
+
+            await tap(head);
+            await tap(find.descendant(of: find.byKey(const ValueKey('ph_graph_homeguard')), matching: find.text(s.t(kind))));
+            await walk(t);
+            await t.scrollUntilVisible(head, 150, scrollable: find.byType(Scrollable).first);
+            await t.pumpAndSettle();
+            if (shot != null) await golden(find.byType(MaterialApp), 'hg_${shot}_graph_${i}_$id');
           }
         }
         await t.pumpWidget(app(PetRulesScreen(exam: hg, gender: g, lang: lang)));
@@ -215,11 +222,15 @@ void main() {
     small(t);
     final saved = <PetTestEntry>[];
     await t.pumpWidget(app(Scaffold(body: PhysicalHome(exam: hg, gender: m, lang: 'hi', now: now, onPetTestSaved: saved.add))));
-    final tile = find.byKey(const ValueKey('ph_tile_homeguard_shot_put'));
-    await t.scrollUntilVisible(tile, 150, scrollable: find.byType(Scrollable).first);
-    await t.ensureVisible(tile);
+    final strip = find.byKey(const ValueKey('ph_striphead_homeguard_shot_put'));
+    await t.scrollUntilVisible(strip, 150, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(strip);
     await t.pumpAndSettle();
-    await t.tap(tile);
+    await t.tap(strip);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('नतीजा लिखें'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('नतीजा लिखें'));
     await t.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2));
     await t.enterText(find.byType(TextField).at(0), '17');
@@ -229,7 +240,7 @@ void main() {
     await t.tap(find.text('सहेजें'));
     await t.pumpAndSettle();
     expect(saved.single.results.shotPutInches, ftIn(17, 1));
-    expect(find.text('17 फ़ीट 1 इंच'), findsOneWidget);
+    expect(find.textContaining('गोला फेंक · 17 फ़ीट 1 इंच · 2/5', findRichText: true), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
   });
 }

@@ -13,7 +13,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
 import 'band_boxes.dart';
-import 'home_widgets.dart' show PFit;
+import 'home_widgets.dart' show EarphoneLine, PFit, PSlab;
 import 'run_history_screen.dart';
 
 /// GPS running watch with the exam's distance, time limit and mark bands.
@@ -83,6 +83,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   RunTracker? _tracker;
   Timer? _ticker;
   bool _voiceOn = true;
+
+  /// What "आवाज़ परखें" last spoke (shown below the button).
+  String? _tested;
   String _voiceLang = 'hi';
   DateTime? _startedAt;
   bool _saved = false;
@@ -201,6 +204,54 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _lastSaidMs = _tracker?.elapsedMs ?? 0;
     if (_voiceOn) _voice.speak(text);
   }
+
+  /// A sample of what is spoken during the run: the first band whose limit time itself still counts ("5:20 तक").
+  String _sampleText(PStrings vs) {
+    final r = _run!;
+    final sec = r.bands.firstWhere((b) => b.inclusive, orElse: () => r.passBand).limit;
+    final args = {'t': spokenTime(vs, sec), 'm': PetEngine.scoreEvent(r, sec).marks};
+    return vs.f(r.scored ? 'v_test_marks' : 'v_test_pass', args);
+  }
+
+  Future<void> _testVoice() async {
+    var lang = widget.lang;
+    try {
+      // a phone without a working speech engine may never answer
+      lang = await _voice.init(widget.lang).timeout(const Duration(seconds: 3), onTimeout: () => widget.lang);
+    } catch (_) {}
+    if (!mounted || !_voiceOn || _phase != _Phase.ready) return;
+    final text = _sampleText(PStrings(lang));
+    setState(() => _tested = text);
+    try {
+      await _voice.speak(text);
+    } catch (_) {}
+  }
+
+  void _setVoice(bool on) {
+    setState(() {
+      _voiceOn = on;
+      _tested = null;
+    });
+    if (!on) _voice.stop().ignore();
+  }
+
+  Widget _voiceCard() => PBox(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.record_voice_over, color: PC.muted),
+            const SizedBox(width: 10),
+            Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
+            Switch(value: _voiceOn, onChanged: _setVoice),
+          ]),
+          const SizedBox(height: 4),
+          EarphoneLine(s),
+          Text(s.t('rw_one_ear'), style: pSmall),
+          const SizedBox(height: 2),
+          PSlab(key: const ValueKey('rw_voice_test'), label: s.t('rw_voice_test'), icon: Icons.volume_up_rounded, expand: true, onTap: _voiceOn ? _testVoice : null),
+          if (_tested case final x?) Text(x, key: const ValueKey('rw_voice_said'), style: pBody.copyWith(fontSize: 14.5)),
+        ]),
+      );
 
   bool get _voiceBusy => _tracker!.elapsedMs - _lastSaidMs < _voiceGapMs;
 
@@ -457,15 +508,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             ]),
           ),
           const SizedBox(height: 12),
-          PBox(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(children: [
-              const Icon(Icons.record_voice_over, color: PC.muted),
-              const SizedBox(width: 10),
-              Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
-              Switch(value: _voiceOn, onChanged: (v) => setState(() => _voiceOn = v)),
-            ]),
-          ),
+          _voiceCard(),
           const SizedBox(height: 12),
           PNote(s.t('screen_off_note'), icon: Icons.screen_lock_portrait),
           const SizedBox(height: 12),

@@ -38,8 +38,11 @@ class Runner implements RunVoice {
   /// (second, metres, text)
   final said = <(int, double, String)>[];
 
+  String? speaks;
+  bool broken = false;
+
   @override
-  Future<String> init(String lang) async => lang;
+  Future<String> init(String lang) async => broken ? throw StateError('no engine') : speaks ?? lang;
   @override
   Future<void> speak(String text) async => said.add((sec, meters, text));
   @override
@@ -263,17 +266,79 @@ void main() {
     expect(drops, greaterThan(0));
   });
 
+  test('band table of every event comes from its rule', () {
+    List<String> of(PetExam e, PetGender g, PetEvent ev) => [for (final b in runBands(hi, PetEngine.rules(e, g).rule(ev)!)) '${b.limitText} → ${b.result}'];
+    expect(of(PetExam.sipahi, m, PetEvent.highJump),
+        ['कम-से-कम 5 फ़ीट → 25 अंक', 'कम-से-कम 4 फ़ीट 8 इंच → 21 अंक', 'कम-से-कम 4 फ़ीट 4 इंच → 17 अंक', 'कम-से-कम 4 फ़ीट → 13 अंक', '4 फ़ीट से कम → फ़ेल']);
+    expect(of(PetExam.sipahi, m, PetEvent.shotPut),
+        ['21 फ़ीट या ज़्यादा → 25 अंक', '20 फ़ीट → 21 अंक', '19 फ़ीट → 17 अंक', '18 फ़ीट → 13 अंक', '16–17 फ़ीट → 9 अंक', '16 फ़ीट से कम → फ़ेल']);
+    expect(of(PetExam.daroga, f, PetEvent.longJump), ['कम-से-कम 9 फ़ीट → पास', '9 फ़ीट से कम → फ़ेल']);
+    expect(of(PetExam.agniveer, m, PetEvent.pullUps).last, '6 से कम → फ़ेल');
+    // no pass mark there: 0 marks, not a fail
+    expect(of(PetExam.homeguard, m, PetEvent.shotPut).last, '16 फ़ीट तक → 0 अंक');
+    expect(of(PetExam.homeguard, m, PetEvent.shotPut)[1], '19 फ़ीट से ज़्यादा, 20 फ़ीट तक → 4 अंक');
+  });
+
+  testWidgets('ready: earphone line and "आवाज़ परखें"; off with the switch; never throws', (t) async {
+    final button = find.byKey(const ValueKey('rw_voice_test'));
+    final said = find.byKey(const ValueKey('rw_voice_said'));
+    Future<Runner> open(PetExam e, PetGender g, {String lang = 'hi', String? speaks, bool broken = false}) async {
+      final r = Runner(t)
+        ..speaks = speaks
+        ..broken = broken;
+      await r.open(e, g, lang: lang, h: 1600);
+      expect(said, findsNothing);
+      await t.tap(button);
+      await t.pump();
+      await t.pump();
+      expect(t.widget<Text>(said).data, r.said.single.$3); // shown, so it is seen even when muted
+      expect(t.takeException(), isNull);
+      return r;
+    }
+
+    for (final (e, g, text) in [
+      (PetExam.sipahi, m, 'आवाज़ की जाँच। इसी रफ़्तार से 5 मिनट 20 सेकंड में पूरा, 40 अंक।'),
+      (PetExam.sipahi, f, 'आवाज़ की जाँच। इसी रफ़्तार से 4 मिनट 20 सेकंड में पूरा, 40 अंक।'),
+      (PetExam.agniveer, m, 'आवाज़ की जाँच। इसी रफ़्तार से 5 मिनट 30 सेकंड में पूरा, 60 अंक।'),
+      (PetExam.daroga, m, 'आवाज़ की जाँच। इसी रफ़्तार से 6 मिनट 30 सेकंड में पूरा, पास।'),
+    ]) {
+      expect((await open(e, g)).said.single.$3, text);
+    }
+    // no Hindi voice on the phone: the spoken and the shown line are both English
+    expect((await open(PetExam.sipahi, m, speaks: 'en')).said.single.$3, 'Voice check. At this pace you finish in 5 minutes 20 seconds, 40 marks.');
+    await open(PetExam.sipahi, m, broken: true);
+
+    final r = await open(PetExam.sipahi, m);
+    expect(find.text('आवाज़ सुनने के लिए ब्लूटूथ ईयरफ़ोन लगा लें'), findsOneWidget);
+    expect(find.text('सड़क पर दौड़ें तो एक कान खुला रखें'), findsOneWidget);
+    await t.tap(find.byType(Switch));
+    await t.pump();
+    await t.tap(button);
+    await t.pump();
+    expect(r.said.length, 1);
+    expect(said, findsNothing);
+    await t.tap(find.byType(Switch));
+    await t.pump();
+    await t.tap(button);
+    await t.pump();
+    expect(r.said.length, 2);
+  });
+
   testWidgets('home: the run card says that feedback is live', (t) async {
     t.view.physicalSize = const Size(320 * 3, 640 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
-    for (final (lang, line) in [('hi', 'आपकी परीक्षा के हिसाब से लाइव फ़ीडबैक मिलेगा'), ('en', "Live feedback by your exam's rules")]) {
+    for (final (lang, line, ear) in [
+      ('hi', 'आपकी परीक्षा के हिसाब से लाइव फ़ीडबैक मिलेगा', 'आवाज़ सुनने के लिए ब्लूटूथ ईयरफ़ोन लगा लें'),
+      ('en', "Live feedback by your exam's rules", 'Use Bluetooth earphones to hear the voice'),
+    ]) {
       await t.pumpWidget(MaterialApp(
         builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3), disableAnimations: true), child: x!),
         home: PhysicalHome(key: UniqueKey(), exam: PetExam.sipahi, gender: m, lang: lang, showAppBar: true),
       ));
       await t.pumpAndSettle();
       expect(find.text(line), findsOneWidget);
+      expect(find.text(ear), findsOneWidget);
       expect(t.takeException(), isNull);
     }
   });
@@ -285,6 +350,13 @@ void main() {
           final r = Runner(t);
           await r.open(e, g, lang: lang, w: 320, h: 640, scale: 1.3);
           await expectFits(t, 'ready');
+          final test = find.byKey(const ValueKey('rw_voice_test'));
+          await t.scrollUntilVisible(test, 150, scrollable: find.byType(Scrollable).first);
+          await t.ensureVisible(test);
+          await t.pump();
+          await t.tap(test);
+          await t.pump();
+          await expectFits(t, 'ready, voice tested');
           await r.start(PStrings(lang).t('start_run'));
           await expectFits(t, 'live, no projection');
           await r.run(300, 5.2);
@@ -321,6 +393,14 @@ void main() {
     var r = Runner(t);
     await r.open(PetExam.sipahi, m);
     await shot('physical_7a_ghadi_taiyar');
+    final test = find.byKey(const ValueKey('rw_voice_test'));
+    await t.ensureVisible(test);
+    await t.pump();
+    await t.tap(test);
+    await t.pump();
+    await t.drag(find.byType(ListView), const Offset(0, -130));
+    await t.pumpAndSettle();
+    await shot('physical_8f_awaaz_parkhen');
     await r.start();
     await r.run(930, 4.92);
     await shot('physical_7b_ghadi_live');

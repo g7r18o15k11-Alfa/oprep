@@ -25,11 +25,11 @@ TextSpan templateSpan(String template, Map<String, TextSpan> parts) {
   return TextSpan(children: out);
 }
 
-/// One result box: a time band of the exam's run, or everything slower than the last band ([fail]).
+/// One result box: a band of the exam's rule, or everything short of the last band ([fail]).
 class RunBand {
-  const RunBand({required this.template, required this.time, required this.result, this.fail = false});
+  const RunBand({required this.template, this.time = '', required this.result, this.fail = false});
 
-  /// "{v} से कम" / "{v} तक" / "{v} से ज़्यादा"
+  /// "{v} से कम" / "{v} तक" / "{v} से ज़्यादा"; jumps, throws and reps: the whole text ("कम-से-कम 4 फ़ीट 8 इंच").
   final String template;
   final String time;
 
@@ -40,8 +40,16 @@ class RunBand {
   String get limitText => template.replaceAll('{v}', time);
 }
 
-/// The boxes of a run [rule], best first, the fail box last. Numbers come only from the rule.
-List<RunBand> runBands(PStrings s, EventRule rule) => [
+/// The boxes of an event's [rule], best first; the last is the fail box (or 0 marks where the exam has no pass mark).
+/// Numbers come only from the rule.
+List<RunBand> runBands(PStrings s, EventRule rule) {
+  if (!rule.lowerIsBetter) {
+    return [
+      for (final b in rule.bands) RunBand(template: bandText(s, rule, b), result: rule.scored ? s.f('marks_n', {'n': b.marks}) : s.t('pass')),
+      RunBand(template: zeroBandText(s, rule), result: rule.zeroBelow ? s.f('marks_n', {'n': 0}) : s.t('h_fail'), fail: !rule.zeroBelow),
+    ];
+  }
+  return [
       for (final b in rule.bands)
         RunBand(
           template: s.t(b.inclusive ? 'band_le' : 'band_lt'),
@@ -55,6 +63,7 @@ List<RunBand> runBands(PStrings s, EventRule rule) => [
         fail: true,
       ),
     ];
+}
 
 /// Index in [runBands] of the box that [score] falls in.
 int runBandIndex(EventScore score) => score.bandIndex ?? score.rule.bands.length;
@@ -82,7 +91,8 @@ class RunBandBoxes extends StatelessWidget {
     if (strip) return row([for (var i = 0; i < bands.length; i++) box(i, _BoxLook.strip)], 5);
     return LayoutBuilder(builder: (context, c) {
       // छोटा फ़ोन या बड़े अक्षर: एक के नीचे एक
-      final narrow = c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 270;
+      // या लंबा लिखा ("कम-से-कम 4 फ़ीट 8 इंच")
+      final narrow = c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 270 || bands.any((b) => b.limitText.length > _longText);
       final step = narrow ? 1 : 2;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < bands.length; i += step) ...[
@@ -94,6 +104,9 @@ class RunBandBoxes extends StatelessWidget {
     });
   }
 }
+
+/// इससे लंबा लिखा आधी चौड़ाई के डिब्बे में छोटा पड़ जाता है
+const _longText = 19;
 
 enum _BoxLook { big, line, strip }
 
@@ -123,7 +136,11 @@ class RunBandBox extends StatelessWidget {
     // तय ऊँचाई: सब डिब्बों की पंक्तियाँ सीध में, और सिकुड़ने पर भी नाप पक्की
     Widget fit(Widget w, double height, [Alignment a = Alignment.center]) => PFit(w, lineHeight: height, alignment: a);
     Widget limit(double num, double word) => Text.rich(
-          templateSpan(band.template, {'v': TextSpan(text: band.time, style: numStyle(num, color: fg))}),
+          TextSpan(children: [
+            // अंक बड़े, शब्द छोटे
+            for (final m in RegExp(r'[\d:–]+|[^\d:–]+').allMatches(band.limitText))
+              TextSpan(text: m[0], style: RegExp(r'^\d').hasMatch(m[0]!) ? numStyle(num, color: fg) : null),
+          ]),
           style: words.copyWith(fontSize: word),
           maxLines: 1,
         );
@@ -135,7 +152,8 @@ class RunBandBox extends StatelessWidget {
         child = Column(mainAxisAlignment: MainAxisAlignment.center, children: [fit(limit(25, 16), 32), fit(result(27), 35)]);
       case _BoxLook.line:
         child = Row(children: [
-          Expanded(flex: 3, child: fit(limit(25, 16), 33, Alignment.centerLeft)),
+          // लंबे लिखे ("15 फ़ीट से ज़्यादा, 16 फ़ीट तक") को ज़्यादा जगह
+          Expanded(flex: band.limitText.length > _longText ? 5 : 3, child: fit(limit(25, 16), 33, Alignment.centerLeft)),
           const SizedBox(width: 8),
           Expanded(flex: 2, child: fit(result(25), 33, Alignment.centerRight)),
         ]);
