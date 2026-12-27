@@ -457,7 +457,7 @@ class _RankBadge extends StatelessWidget {
         shape: const ChamferShape(cut: 8, side: BorderSide(color: C.hi, width: 1.6)),
         gradient: OpRadial(colors: [Colors.white, p[1], p[2]], stops: const [0, .55, 1]),
       ),
-      child: Text('$rank', style: numStyle(16, color: const Duo(0xFF1A1205, 0xFFFFFFFF))),
+      child: Text('$rank', style: numStyle(16, color: Plain.on ? G.onFill(p[1]) : const Duo(0xFF1A1205, 0xFF17212F))),
     );
     return SizedBox(
       width: 32,

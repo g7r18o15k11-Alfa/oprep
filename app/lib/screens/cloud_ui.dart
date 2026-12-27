@@ -830,6 +830,9 @@ class LeaderboardScreenState extends State<LeaderboardScreen> {
       backgroundColor: C.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        foregroundColor: Plain.on ? Plain.blue : null,
+        iconTheme: Plain.on ? const IconThemeData(color: Plain.blue) : null,
+        actionsIconTheme: Plain.on ? const IconThemeData(color: Plain.blue) : null,
         title: GoldText(s.t('leaderboard'), size: 22),
         actions: [
           Container(

@@ -482,7 +482,7 @@ class _TierChip extends StatelessWidget {
         gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [m[0], m[1], m[2]]),
       ),
       alignment: Alignment.center,
-      child: Text(s.t(tierKey(tier)), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Duo(0xFF1B1405, 0xFFFFFFFF))),
+      child: Text(s.t(tierKey(tier)), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Plain.on ? G.onFill(m[1]) : const Duo(0xFF1B1405, 0xFF17212F))),
     );
   }
 }

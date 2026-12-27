@@ -398,7 +398,8 @@ class _FaceBoxState extends State<FaceBox> {
     final top = widget.docked
         ? mq.padding.top + 3
         : (at.dy * scr.height - box.height / 2).clamp(minTop, maxTop);
-    final ring = Color(ringColors[p.ring.clamp(0, ringColors.length - 1)]);
+    // लाइट में पहले से चुनी (सुनहरी) किनारी नीली; छात्र ने बदली हो तो उसी का रंग
+    final ring = Plain.on && p.ring == 0 ? Plain.blue : Color(ringColors[p.ring.clamp(0, ringColors.length - 1)]);
     final c = FaceCam.instance.controller;
     final Widget view = c != null && c.value.isInitialized
         ? FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: box.width, height: box.width * c.value.aspectRatio, child: CameraPreview(c)))
