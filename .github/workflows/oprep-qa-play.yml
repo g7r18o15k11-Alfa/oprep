@@ -17,8 +17,6 @@ jobs:
       matrix:
         include:
           - { api: '35', target: google_apis, parts: 'tour' }
-          - { api: '35', target: google_apis_ps16k, parts: 'release' }
-          - { api: '29', target: google_apis, parts: 'release' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }

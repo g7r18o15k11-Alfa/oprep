@@ -10,6 +10,7 @@ import 'package:oprep/core/ai_teacher_api.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/premium.dart';
+import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/pro_access.dart';
 import 'package:oprep/main.dart' as app;
 import 'package:oprep/screens/about.dart';
@@ -78,6 +79,36 @@ void main() {
   testWidgets('play', (tester) async {
     t = tester;
     catchErrors();
+    if (await prop('debug.qa.mode') == 'onb') {
+      await app.main();
+      await wait(t, 6000);
+      for (final f in [find.text('हिंदी'), find.textContaining('सिपाही'), find.textContaining('आगे'), find.textContaining('आगे')]) {
+        scan('onb');
+        say('नया छात्र: ${texts(40)}');
+        await shot(t, 'onb_${f.hashCode % 1000}');
+        if (has(f)) await tapF(t, f, then: 3000);
+      }
+      scan('onb');
+      await shot(t, 'onb_last');
+      return say('DONE onb errors=${errs.length} ${errs.toSet().take(6).join(' || ')}');
+    }
+    final seed = await AppState.create();
+    seed
+      ..lang = 'hi'
+      ..adult = true
+      ..onboarded = true
+      ..streakCelebrated = 1000
+      ..profile = (Profile()
+        ..name = 'परीक्षण'
+        ..dob = '2000-01-01'
+        ..gender = 'M'
+        ..education = '12'
+        ..exams = ['sipahi', 'daroga']
+        ..createdAt = '2026-12-01')
+      ..currentExam = 'sipahi'
+      ..save();
+    seed.store.flush();
+    await wait(t, 1000);
     await app.main();
     await until(t, 'home', () => has(find.byType(HomeShell)), sec: 150);
     await closePopups(t, shots: true, first: 30);

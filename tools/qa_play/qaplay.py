@@ -35,6 +35,8 @@ if "release" in PARTS:
 if "tour" in PARTS:
     adb("uninstall", PKG)
     say("install:", adb("install", "--no-incremental", "-g", NEW, t=400).splitlines()[-1:])
+    drive("onb", limit=300)
+    adb("shell", "pm", "clear", PKG)
     drive("play", limit=2400)
 say("crash buffer:", adb("logcat", "-d", "-b", "crash").count(PKG))
 open(f"{OUT}/crash.txt", "w").write(adb("logcat", "-d", "-b", "crash"))
