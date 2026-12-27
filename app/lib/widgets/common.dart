@@ -563,7 +563,7 @@ class BarTitle extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 42), // 56 की पट्टी में दो पंक्ति पर ऊपर की मात्राएँ न कटें
+        constraints: const BoxConstraints(maxHeight: 40), // 48 की पट्टी में दो पंक्ति पर ऊपर की मात्राएँ न कटें
         child: FitTwoLines(text, style: DefaultTextStyle.of(context).style.copyWith(height: 1.15)),
       );
 }
@@ -574,7 +574,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget> actions;
   @override
-  Size get preferredSize => const Size.fromHeight(58);
+  Size get preferredSize => const Size.fromHeight(48);
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF1A1205);
@@ -586,7 +586,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 58,
+          height: 48,
           child: Row(children: [
             IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -596,7 +596,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: FitTwoLines(title, style: ts(20, w: FontWeight.w800, c: ink, h: 1.12)),
+                child: FitTwoLines(title, style: ts(17, w: FontWeight.w800, c: ink, h: 1.12)),
               ),
             ),
             ...actions,

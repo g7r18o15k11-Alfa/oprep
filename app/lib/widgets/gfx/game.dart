@@ -56,7 +56,7 @@ class GameBtn extends StatefulWidget {
     this.height = 42,
     this.loop = false,
     this.pulse = false,
-    this.fontSize = 14.5,
+    this.fontSize = 14,
     this.trailing,
     this.expand = true,
   });
@@ -210,7 +210,7 @@ class GameStrip extends StatelessWidget {
     this.progress,
     this.done = false,
     this.onTap,
-    this.height = 46,
+    this.height = 42,
     // 25 दिसं: झुकाव से दायाँ किनारा डिब्बों की सीध से अंदर रह जाता था — अब डिफ़ॉल्ट सीधा
     this.tilt = false,
     this.titleLines = 1,
