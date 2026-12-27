@@ -123,6 +123,10 @@ class RunTracker extends ChangeNotifier {
   double distance = 0;
   final List<int> splitsMs = [];
   final List<List<double>> route = [];
+
+  /// [distance] at each point of [route] (same length). Not the length of the drawn line: that also has stretches
+  /// that do not count (moving while paused, GPS jumps).
+  final List<double> routeMeters = [];
   int? targetTimeMs;
   RunFix? lastFix;
 
@@ -333,12 +337,17 @@ class RunTracker extends ChangeNotifier {
   void _addRoutePoint(RunFix f) {
     final p = toLocalXY(f.lat, f.lon, _lat0!, _lon0!);
     route.add(p);
+    routeMeters.add(distance);
     if (route.length > 3000) {
       // keep memory bounded on long runs
       final kept = [for (var i = 0; i < route.length; i += 2) route[i]];
       route
         ..clear()
         ..addAll(kept);
+      final keptMeters = [for (var i = 0; i < routeMeters.length; i += 2) routeMeters[i]];
+      routeMeters
+        ..clear()
+        ..addAll(keptMeters);
     }
   }
 

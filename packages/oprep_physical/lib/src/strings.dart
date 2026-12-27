@@ -369,6 +369,12 @@ class PStrings {
     'how_often': 'कितनी बार',
     'safety': 'सावधानी',
     'for_event': '{event} के लिए',
+    // दौड़ के समय का नक़्शा (RouteMap, RunLiveView)
+    'rm_wait': 'GPS से रास्ता यहाँ बनेगा',
+    'rm_none': 'इस दौड़ में रास्ता नहीं बना',
+    'rm_north': 'उ',
+    'rm_label': 'दौड़ का रास्ता',
+    'rw_sun': 'धूप',
   };
 
   static const _en = <String, String>{
@@ -711,6 +717,12 @@ class PStrings {
     'how_often': 'How often',
     'safety': 'Safety',
     'for_event': 'For {event}',
+    // the route while running (RouteMap, RunLiveView)
+    'rm_wait': 'GPS will draw your route here',
+    'rm_none': 'No route was recorded in this run',
+    'rm_north': 'N',
+    'rm_label': 'Route of the run',
+    'rw_sun': 'Sun',
   };
 
   static const _monthsHi = ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
