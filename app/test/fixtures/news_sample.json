@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "on": false,
+ "preview": [],
+ "next_url": "",
+ "date": "2026-12-27",
+ "made_at": "2026-12-27T05:30:00+05:30",
+ "sample": true,
+ "title": {
+  "hi": "आज का समाचार",
+  "en": "Today's News"
+ },
+ "minutes": 2,
+ "items": [
+  {
+   "id": "2026-12-27-1",
+   "cat": "award",
+   "day": "2026-12-26",
+   "hi": {
+    "t": "22 बच्चों को प्रधानमंत्री राष्ट्रीय बाल पुरस्कार",
+    "p": "राष्ट्रपति द्रौपदी मुर्मु ने 26 दिसंबर को नई दिल्ली में 22 बच्चों को यह पुरस्कार दिया। ये बच्चे 16 राज्यों और केंद्र शासित प्रदेशों से हैं।"
+   },
+   "en": {
+    "t": "22 children receive Pradhan Mantri Rashtriya Bal Puraskar",
+    "p": "President Droupadi Murmu gave the award to 22 children in New Delhi on 26 December. They come from 16 states and union territories."
+   },
+   "src": [
+    {
+     "name": {
+      "hi": "PIB, भारत सरकार",
+      "en": "PIB, Govt. of India"
+     },
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2355484"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-27-2",
+   "cat": "bihar",
+   "day": "2026-12-26",
+   "hi": {
+    "t": "दरभंगा के रोहित कुमार को राष्ट्रीय बाल पुरस्कार",
+    "p": "इस साल पुरस्कार पाने वाले 22 बच्चों में बिहार के दरभंगा के रोहित कुमार भी हैं।"
+   },
+   "en": {
+    "t": "Rohit Kumar of Darbhanga gets the national children's award",
+    "p": "Rohit Kumar of Darbhanga, Bihar, is among the 22 children awarded this year."
+   },
+   "src": [
+    {
+     "name": {
+      "hi": "आकाशवाणी समाचार",
+      "en": "Akashvani News"
+     },
+     "url": "https://newsonair.gov.in/wp-content/uploads/2026/12/Patna-1930-6.pdf"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-27-3",
+   "cat": "sport",
+   "day": "2026-12-26",
+   "hi": {
+    "t": "महिला टी-20: भारत ने दक्षिण अफ्रीका को 5 विकेट से हराया",
+    "p": "तीन मैचों की टी-20 शृंखला के पहले मैच में भारत की महिला टीम जीती।"
+   },
+   "en": {
+    "t": "Women's T20I: India beat South Africa by 5 wickets",
+    "p": "India's women won the first match of the three-match T20I series."
+   },
+   "src": [
+    {
+     "name": {
+      "hi": "आकाशवाणी समाचार",
+      "en": "Akashvani News"
+     },
+     "url": "https://newsonair.gov.in/"
+    }
+   ]
+  }
+ ],
+ "mcq": [
+  {
+   "id": "2026-12-27-q1",
+   "item": "2026-12-27-1",
+   "a": 2,
+   "hi": {
+    "q": "26 दिसंबर 2026 को कितने बच्चों को प्रधानमंत्री राष्ट्रीय बाल पुरस्कार दिया गया?",
+    "o": [
+     "16",
+     "20",
+     "22",
+     "26"
+    ],
+    "x": "22 बच्चों को, जो 16 राज्यों और केंद्र शासित प्रदेशों से हैं।"
+   },
+   "en": {
+    "q": "How many children received the Pradhan Mantri Rashtriya Bal Puraskar on 26 December 2026?",
+    "o": [
+     "16",
+     "20",
+     "22",
+     "26"
+    ],
+    "x": "22 children, from 16 states and union territories."
+   }
+  },
+  {
+   "id": "2026-12-27-q2",
+   "item": "2026-12-27-2",
+   "a": 0,
+   "hi": {
+    "q": "राष्ट्रीय बाल पुरस्कार पाने वाले रोहित कुमार बिहार के किस ज़िले से हैं?",
+    "o": [
+     "दरभंगा",
+     "गया",
+     "पटना",
+     "लखीसराय"
+    ],
+    "x": "रोहित कुमार दरभंगा से हैं।"
+   },
+   "en": {
+    "q": "Rohit Kumar, who got the national children's award, is from which district of Bihar?",
+    "o": [
+     "Darbhanga",
+     "Gaya",
+     "Patna",
+     "Lakhisarai"
+    ],
+    "x": "Rohit Kumar is from Darbhanga."
+   }
+  },
+  {
+   "id": "2026-12-27-q3",
+   "item": "2026-12-27-3",
+   "a": 3,
+   "hi": {
+    "q": "शृंखला के पहले महिला टी-20 मैच में भारत ने किस देश को हराया?",
+    "o": [
+     "इंग्लैंड",
+     "ऑस्ट्रेलिया",
+     "न्यूज़ीलैंड",
+     "दक्षिण अफ्रीका"
+    ],
+    "x": "भारत ने दक्षिण अफ्रीका को 5 विकेट से हराया।"
+   },
+   "en": {
+    "q": "Which country did India beat in the first women's T20I of the series?",
+    "o": [
+     "England",
+     "Australia",
+     "New Zealand",
+     "South Africa"
+    ],
+    "x": "India beat South Africa by 5 wickets."
+   }
+  }
+ ],
+ "audio": {
+  "hi": null,
+  "en": null
+ },
+ "say": {
+  "hi": [
+   "आज का समाचार।",
+   "राष्ट्रपति द्रौपदी मुर्मु ने छब्बीस दिसंबर को नई दिल्ली में बाईस बच्चों को प्रधानमंत्री राष्ट्रीय बाल पुरस्कार दिया।"
+  ],
+  "en": [
+   "Today's news.",
+   "President Droupadi Murmu gave the national children's award to 22 children."
+  ]
+ }
+}

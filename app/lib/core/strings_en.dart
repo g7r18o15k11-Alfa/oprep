@@ -3767,4 +3767,7 @@ const Map<String, String> stringsEn = {
   'pgd_pet_go': 'Open the physical page',
   'pgd_q_more_one': '1 more MCQ than yesterday',
   'pgd_q_less_one': '1 fewer MCQ than yesterday',
+  // 27 दिसं: डायरी की चेतावनी
+  'dy_nospace': 'Your phone is out of space, so new writing is not being saved. Please free up some space.',
+  'dy_long': 'This page is full. Make a "New note" to write more.',
 };

@@ -47,7 +47,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       await Navigator.push<void>(context, page(NotesScreen(exam: f.exam, topic: topic)));
       return;
     }
-    final o = (await st.repo.oneliners(f.exam, f.subject)).where((x) => x.id == f.ref).firstOrNull;
+    OneLiner? o;
+    try {
+      o = (await st.repo.oneliners(f.exam, f.subject)).where((x) => x.id == f.ref).firstOrNull;
+    } catch (_) {}
     if (!mounted) return;
     if (o == null) return toast(context, st.s.t('fv_gone'));
     await showFactsSheet(context,
@@ -55,25 +58,34 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   }
 
   /// इन्हीं प्रश्नों से MCQ; बंद टॉपिक के प्रश्न ताले के बिना नहीं आते
+  /// (सारे ही बंद हों तो प्रीमियम पन्ना)। एक प्रश्न या परीक्षा न खुले तो बाकी न रुकें
   Future<void> _practice(List<Fav> l) async {
     if (_busy) return;
     final st = AppScope.read(context);
     setState(() => _busy = true);
     final qs = <Question>[];
-    try {
-      for (final f in l) {
+    Topic? locked;
+    for (final f in l) {
+      try {
         if (f.body != null) {
           qs.add(Question.fromJson(f.body!));
           continue;
         }
         final t = f.topic == null ? null : (await st.repo.manifest(f.exam)).topicById[f.topic];
-        if (t != null && !ProAccess.topicOpen(t)) continue;
+        if (t != null && !ProAccess.topicOpen(t)) {
+          locked ??= t;
+          continue;
+        }
         final q = await findQuestion(st.repo, exam: f.exam, subject: f.subject, topic: f.topic, id: f.ref);
         if (q != null) qs.add(q);
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() => _busy = false);
+    if (qs.isEmpty && locked != null) {
+      if (await ensurePremium(context, what: locked.name) && mounted) return _practice(l);
+      return;
+    }
     if (qs.isEmpty) return toast(context, st.s.t('fv_gone'));
     final exam = l.first.exam;
     await openGamePractice(context, TestSpec(kind: 'topic', exam: exam, title: st.s.t('fv_t'), pageTitle: st.s.t('fv_t'), questions: qs, count: qs.length));
@@ -131,7 +143,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       body: SafeArea(
         top: false,
         child: all.isEmpty
-            ? Center(child: Padding(padding: const EdgeInsets.all(24), child: EmptyState(illo: 'empty', text: s.t('fv_empty'))))
+            ? ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [EmptyState(illo: 'empty', text: s.t('fv_empty'))])
             : Column(children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
