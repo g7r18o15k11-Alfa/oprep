@@ -30,6 +30,8 @@ import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
 import 'core/listen_bridge.dart';
 import 'core/voice_guide.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeCalls;
+
 import 'core/feedback.dart' show PhoneSound;
 import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
 import 'screens/record_flow.dart' show RecordSession, recoverLongRecording;
@@ -90,6 +92,15 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    PhoneSound.watchCalls((on) {
+      ArcadeCalls.on.value = on;
+      if (on) {
+        pauseGameMusic();
+        if (!ListenBridge.active) unawaited(Speaker.instance.stop());
+      } else {
+        resumeAppMusic();
+      }
+    });
     _init();
   }
 

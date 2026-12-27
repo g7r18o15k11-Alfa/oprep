@@ -390,7 +390,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       _badSub = _badTopic = null;
       _badAll = false;
     });
-    if (_row != null) _reveal0(_secKeys[const {'level', 'wallet', 'rank', 'streak'}.contains(id) ? 'row_hero' : 'row_$id']);
+    if (_row != null) _reveal0(_secKeys[const {'level', 'rank', 'streak'}.contains(id) ? 'row_hero' : 'row_$id']);
   }
 
   GlobalKey _key(String id) => _secKeys.putIfAbsent(id, GlobalKey.new);
@@ -433,7 +433,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       fraction: prog.fraction,
       coinsToNext: prog.isMax ? null : prog.coinsToNext,
       nextLevelName: prog.nextInfo?.name(st.lang),
-      wallet: st.coins.balance,
       streak: st.streak,
       rank: board?.myRank,
       levelUpPlay: _levelUpPlay,
@@ -498,11 +497,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
             s: s,
             badge: PlayerBadgeData.me(st),
             onProfile: () => _toggleRow('level'),
-            onCoins: () => _toggleRow('wallet'),
             onRank: () => _toggleRow('rank'),
             onStreak: () => _toggleRow('streak'),
           ),
-          if (const {'level', 'wallet', 'rank', 'streak'}.contains(_row)) PgDetail(id: _row!, color: PX.gold, d: _heroDetail(context, st, _row!, hero)),
+          if (const {'level', 'rank', 'streak'}.contains(_row)) PgDetail(id: _row!, color: PX.gold, d: _heroDetail(context, st, _row!, hero)),
         ]),
       ),
       PgSection(
@@ -1297,8 +1295,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final s = st.s;
     final t = st.tracker;
     switch (id) {
-      case 'wallet':
-        return _coinsDetail(context, st);
       case 'streak':
         final days = st.activeDays;
         final on = days.contains(st.today);

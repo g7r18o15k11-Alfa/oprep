@@ -403,6 +403,11 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     _hold(rec: true);
   }
 
+  /// फ़ोन आया: वही नियम जो ऐप पीछे जाने पर
+  void _onCall() {
+    if (mounted && ArcadeCalls.on.value) didChangeAppLifecycleState(AppLifecycleState.paused);
+  }
+
   void _hold({bool rec = false}) {
     _held = true;
     _heldByRec = _heldByRec || rec;
@@ -551,6 +556,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     if (!env.reduceMotion && !env.hooks.liteEffects) _bg.repeat();
     env.hooks.record.pauseRequests?.addListener(_hostPause);
     env.hooks.record.freeze?.addListener(_onFreeze);
+    ArcadeCalls.on.addListener(_onCall);
     WidgetsBinding.instance.addObserver(this);
     _clock.addListener(_tickMusic);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
@@ -669,6 +675,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   void dispose() {
     env.hooks.record.pauseRequests?.removeListener(_hostPause);
     env.hooks.record.freeze?.removeListener(_onFreeze);
+    ArcadeCalls.on.removeListener(_onCall);
     WidgetsBinding.instance.removeObserver(this);
     env.hooks.gestureExclude?.call(null);
     _qScroll.dispose();

@@ -224,6 +224,12 @@ class ComboCounter {
 class PhoneSound {
   static bool silent = false;
   static const _ch = MethodChannel('oprep/music');
+
+  /// फ़ोन की घंटी/कॉल शुरू या ख़त्म (MainActivity.kt)
+  static void watchCalls(void Function(bool on) f) => _ch.setMethodCallHandler((c) async {
+        if (c.method == 'call') f(c.arguments == true);
+      });
+
   static Future<void> refresh() async {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
     try {

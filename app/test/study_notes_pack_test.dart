@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276, 'ssc_cgl': 200, 'capf': 238, 'rpf': 280, 'alp': 200, 'rrb_groupd': 188, 'ntpc_cbt2': 203, 'ssc_mts': 203, 'ssc_cpo': 200, 'bpsc': 200, 'bpsc_ldc': 200};
+    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276, 'ssc_cgl': 200, 'capf': 238, 'rpf': 280, 'alp': 200, 'rrb_groupd': 188, 'ntpc_cbt2': 203, 'ssc_mts': 203, 'ssc_cpo': 200, 'bpsc': 200, 'bpsc_ldc': 200, 'bpsc_aedo': 200, 'bihar_civil_court': 230};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -44,7 +44,7 @@ void main() {
   test('English नोट: हिंदी वाले जैसा ही ढाँचा (खंड, तालिका, बिंदु) और देवनागरी नहीं', () {
     var n = 0;
     final bad = <String>[]; // सब कमियाँ एक साथ दिखें
-    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc']) {
+    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court']) {
       for (final f in Directory('assets/content/$exam/notes').listSync().whereType<File>()) {
         final d = _gz(f) as Map;
         final en = d['md_en'] as String?;
