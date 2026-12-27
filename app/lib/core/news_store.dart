@@ -1,6 +1,6 @@
 // "आज का समाचार" (निदेशक, 27 दिसं 2026): रोज़ की छोटी ख़बरें Drive की एक स्थिर फ़ाइल से (करार: aaj_samachar/CONTRACT.md, v1)।
 // - ऐप खुलने पर और 30 मिनट बाद फिर पढ़ता है, ताकि ग़लत ख़बर हटे तो जल्दी हटे। नेट न हो / JSON टूटा / 3 से कम ख़बरें: चुपचाप कुछ नहीं।
-// - `on` छात्रों का स्विच; false हो तब केवल `preview` वाले ऐप-ID को दिखता है।
+// - `on` छात्रों का स्विच; false हो तब केवल `preview` में लिखी छाप वाले ऐप-ID को दिखता है।
 // - फ़ोन में पिछले 30 अंक (केवल पाठ, ~200 KB)। आवाज़ केवल "सुनिए" पर उतरती है।
 import 'dart:async';
 import 'dart:convert';
@@ -155,10 +155,12 @@ class NewsStore extends ChangeNotifier with SafeNotifier {
   /// इस फ़ोन का ऐप-ID (AppState देता है): on=false में केवल preview वाले देखते हैं
   String appId = '';
 
-  static String _norm(String id) => id.replaceAll('-', '').toUpperCase();
+  /// ऐप-ID की छाप: aaj.json सबके लिए खुली है, इसलिए उसमें असली ID नहीं, यही छाप आती है
+  static String previewMark(String id) =>
+      'h:${sha256.convert(utf8.encode('aaj|${id.replaceAll('-', '').toUpperCase()}')).toString().substring(0, 8)}';
 
   /// इस फ़ोन पर समाचार दिखे?
-  bool get visible => _issues.isNotEmpty && (_on || (appId.isNotEmpty && _preview.any((p) => _norm(p) == _norm(appId))));
+  bool get visible => _issues.isNotEmpty && (_on || (appId.isNotEmpty && _preview.contains(previewMark(appId))));
 
   /// भारत का आज (फ़ोन किसी भी समय-क्षेत्र में हो)
   String get todayIst => dayKey(_clock.now().toUtc().add(const Duration(hours: 5, minutes: 30)));

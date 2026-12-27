@@ -271,10 +271,15 @@ void main() {
     testWidgets('सख़्त जाँच: बंद, preview, नया ढाँचा, 3 से कम, टूटा JSON, एक छलाँग; सिक्के एक बार; 30 अंक', (t) async {
       final st = await seeded(t);
       st.clock.set(DateTime(2026, 12, 5, 10));
-      Object? body = _news('2026-12-05', on: false, preview: ['AB12-CD34']);
+      Object? body = _news('2026-12-05', on: false, preview: ['h:f9fc23a0']);
       final n = _store(st, (u) => body);
       await n.refresh();
       expect(n.visible, isFalse, reason: 'छात्रों को नहीं');
+      expect(NewsStore.previewMark('ABCD-1234'), 'h:13a87fd1', reason: 'server वाली छाप');
+      n.appId = 'ZZ99ZZ99';
+      expect(n.visible, isFalse, reason: 'छाप किसी और फ़ोन की');
+      n.appId = 'AB12-CD34';
+      expect(n.visible, isTrue, reason: 'डैश से फ़र्क़ नहीं');
       n.appId = 'AB12CD34';
       expect(n.visible, isTrue, reason: 'निदेशक का फ़ोन');
       expect(n.popupDue, isTrue);

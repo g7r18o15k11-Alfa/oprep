@@ -791,7 +791,7 @@ void main() {
     phone(t);
     final st = await seeded(t);
     final j = jsonDecode(File('test/fixtures/news_sample.json').readAsStringSync()) as Map;
-    NewsStore.defaultHttp = (m, u, h, b, to) async => AitResp(200, jsonEncode({...j, 'date': st.today, 'preview': ['AB12-CD34'], 'on': false}));
+    NewsStore.defaultHttp = (m, u, h, b, to) async => AitResp(200, jsonEncode({...j, 'date': st.today, 'preview': ['h:f9fc23a0'], 'on': false}));
     final sp = FakeSpeaker(), was = Speaker.instance;
     Speaker.instance = sp;
     addTearDown(() => Speaker.instance = was);
