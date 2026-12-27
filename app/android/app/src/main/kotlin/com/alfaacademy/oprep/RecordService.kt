@@ -435,11 +435,11 @@ class RecordService : Service() {
                 if (game != null) gameFifo.pop(a, due)
                 Mixer.mix(if (game != null) a else null, gGame, if (mic != null) b else null, gMic, out, due)
                 val pts = pacer.advance(due)
-                pacer.lost += due - queueAudio(enc, out, due, pts, bytes, false)
+                pacer.lost += due - queueAudio(enc, info, out, due, pts, bytes, false)
                 audioLostMs = pacer.lostMs
                 drainAudio(enc, info, false)
             }
-            queueAudio(enc, out, 0, pacer.advance(0), bytes, true)
+            queueAudio(enc, info, out, 0, pacer.advance(0), bytes, true)
             drainAudio(enc, info, true)
         } catch (e: Exception) {
             if (!stopFlag) main.post { finish("error") }
@@ -447,12 +447,12 @@ class RecordService : Service() {
     }
 
     /** encoder ने इसमें से कितने frames लिए */
-    private fun queueAudio(enc: MediaCodec, pcm: ShortArray, n: Int, pts: Long, bytes: ByteBuffer, eos: Boolean): Int {
-        val deadline = System.currentTimeMillis() + 200
+    private fun queueAudio(enc: MediaCodec, info: MediaCodec.BufferInfo, pcm: ShortArray, n: Int, pts: Long, bytes: ByteBuffer, eos: Boolean): Int {
+        val deadline = System.currentTimeMillis() + 1000
         var off = 0
         while (System.currentTimeMillis() < deadline) {
             val idx = enc.dequeueInputBuffer(5_000)
-            if (idx < 0) continue
+            if (idx < 0) { drainAudio(enc, info, false); continue } // बनी आवाज़ न उठाएँ तो encoder नई नहीं लेता
             val ib = enc.getInputBuffer(idx) ?: return off
             ib.clear()
             val m = minOf(n - off, ib.remaining() / 2) // encoder का डिब्बा छोटा हो तो बाकी अगले में
