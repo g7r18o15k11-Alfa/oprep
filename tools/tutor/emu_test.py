@@ -179,18 +179,8 @@ def main():
         shot('T', f'5_शिक्षक_{f}'); shot('S', f'5_छात्र_{f}')
     time.sleep(1.3); tap('T', 'face')
     check('चेहरा छिपा, कैमरा बंद', wait(lambda: state['S']['face'] == 'hidden' and state['S']['fps'] == 0, 15) is not None)
-    speaker(True)
-    for name, speed, delay in (('128 kbps, 400 ms', '128:128', '400'), ('64 kbps, 400 ms', '64:64', '400'), ('40 kbps, 600 ms', '40:40', '600')):
-        print(adb('S', 'emu', 'network', 'speed', speed).stdout, adb('S', 'emu', 'network', 'delay', delay).stdout)
-        time.sleep(8)
-        n = audio(20)
-        want = not state['T']['rough']
-        time.sleep(1); tap('T', 'rough')
-        s = wait(lambda: state['S']['rough'] == want, 20)
-        n['पन्ना पहुँचा (से.)'] = s
-        n['live'] = state['S'].get('live')
-        check('कमज़ोर नेट ' + name, n['pkts'] > 200 and n['energy'] > 0 and n['loss%'] < 10 and s is not None, n)
-    adb('S', 'emu', 'network', 'speed', 'full'); adb('S', 'emu', 'network', 'delay', 'none')
+    # कमज़ोर नेट यहाँ नहीं परखा जाता: `adb emu network` wifi पर असर नहीं करता (400 ms देरी माँगने पर भी पन्ना 50 ms में पहुँचा)।
+    # वह असली फ़ोन और 4G पर ही नापना है।
     time.sleep(4)
     cs.BOOK.run('UPDATE acct SET left=? WHERE uid=?', 5 - cs.GRACE, 'T')
     check('मिनट ख़त्म = क्लास अपने-आप बंद', wait(lambda: state['S']['ended'] and state['T']['ended'], 40))
