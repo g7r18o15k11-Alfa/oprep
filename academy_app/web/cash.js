@@ -16,9 +16,10 @@
   const words = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w.length > 2);
   const same = (a, b) => { const x = words(a), y = words(b); return x.some(w => y.includes(w)); };
   const utr = u => String(u || '').replace(/\W/g, '').toUpperCase();
-  /** रसीद की तस्वीर किसी मौजूदा एंट्री की है? → { e, how:'utr'|'name'|'amt' } या null। utr = पक्का, name = लगभग पक्का, amt = पूछना है */
+  /** (बिल की फ़ोटो ऐप में हाथ से लगी हो, rec = pic…, तो भी मिलान में रहे: उसी भुगतान की रसीद फ़ोन के फ़ोल्डर से भी आ सकती है)
+   *  रसीद की तस्वीर किसी मौजूदा एंट्री की है? → { e, how:'utr'|'name'|'amt' } या null। utr = पक्का, name = लगभग पक्का, amt = पूछना है */
   function match(r, list) {
-    const l = live(list).filter(e => !e.rec && e.dir === (r.dir || 'out')), u = utr(r.utr);
+    const l = live(list).filter(e => (!e.rec || /^pic/.test(e.rec)) && e.dir === (r.dir || 'out')), u = utr(r.utr);
     if (u) { const e = l.find(x => utr(x.utr) === u); if (e) return { e, how: 'utr' }; }
     const near = l.filter(e => e.amt === r.amt && Math.abs(day(e.date) - day(r.date)) <= 2 && !(u && utr(e.utr))).sort((a, b) => Math.abs(day(a.date) - day(r.date)) - Math.abs(day(b.date) - day(r.date)));
     const n = near.find(e => same(e.to + ' ' + e.head + ' ' + (e.note || ''), r.to)); if (n) return { e: n, how: 'name' };

@@ -1,0 +1,29 @@
+// हॉस्टल के कमरे/बेड (8 कमरे, हॉस्टल पन्ने से बदलना, दर्ज बेड न बिगड़ें) और "छूट दें" बटन (मद जोड़ें के पास)
+const Q = require('./phone.js'), { chromium } = require('playwright'), { mk } = require('./t2.js'); let ok = 0, no = 0; const t = (n, c, x) => { if (c) ok++; else { no++; console.log('✗', n, x === undefined ? '' : JSON.stringify(x).slice(0, 700)); } }, eq = (n, a, b) => t(n, JSON.stringify(a) === JSON.stringify(b), [a, b]);
+const OUT = '/tmp/t20'; require('fs').mkdirSync(OUT, { recursive: true });
+(async () => {
+  await Q.serve(); const br = await chromium.launch(), F = Q.fake(); mk(F); const o = { time: '2027-01-08T10:30:00+05:30', vp: { width: 360, height: 800 }, dsf: 2 }, a = await Q.phone(br, F, o); await a.login();
+  const shot = async n => { await a.p.waitForTimeout(2600); await a.p.screenshot({ path: `${OUT}/${n}.png` }); }, txt = () => a.ev(() => [...document.querySelectorAll('.sh')].pop().parentElement.innerText), toast = () => a.ev(() => S.toast), clr = () => a.ev(() => { S.stack = []; draw(); });
+  /* पुराना फ़ोन: शीट में 7 कमरे दर्ज हों तो वही मान्य; दर्ज न हों तो 8 */
+  eq('अपने-आप 8 × 5', await a.ev(() => S.seats), { r: 8, b: 5 });
+  await a.a('hostel'); t('8 कमरे दिखे', await a.p.locator('.room').count() === 8); t('कुल 40', (await txt()).includes('40'), await txt());
+  const k = await a.ev(() => act().find(s => s.gender !== 'महिला' && !s.bed && s.key !== 'STUKEY1003').key); await a.a('bedNew', '8-5'); await a.a('picked', k); await clr(); eq('8वें कमरे में बेड', await a.ev(k => by(k).bed, k), '8-5'); eq('मिलान', await a.sync(), '||');
+  await a.a('hostel'); const n = await a.ev(() => hostN()), tx = await txt(); t('ख़ाली = कुल − भरे', tx.includes(String(40 - n)), tx); await shot('1-hostel');
+  await a.p.locator('[data-a^="rooms"]').click(); await a.p.locator('#f_sr').fill('7'); await a.a('roomsOk'); eq('भरा कमरा नहीं हटता', await a.ev(() => S.seats.r), 8); t('कारण बताया', /छात्र हैं/.test(await toast()), await toast()); await shot('2-rooms');
+  await a.p.locator('#f_sr').fill('0'); await a.a('roomsOk'); eq('शून्य नहीं', await a.ev(() => S.seats.r), 8); await a.p.locator('#f_sr').fill('9'); await a.p.locator('#f_sb').fill('6'); await a.a('roomsOk'); eq('9 × 6', await a.ev(() => S.seats), { r: 9, b: 6 }); eq('दर्ज बेड वही', await a.ev(k => by(k).bed, k), '8-5'); t('9 कमरे', await a.p.locator('.room').count() === 9); await clr(); eq('मिलान', await a.sync(), '||');
+  const b = await Q.phone(br, F, o); await b.login(); eq('दूसरे फ़ोन पर वही', await b.ev(k => [S.seats, by(k).bed], k), [{ r: 9, b: 6 }, '8-5']);
+  await b.ev(() => { S.coach = 1; S.stack = []; A.hostel(); }); eq('कोच को "बदलें" नहीं', await b.p.locator('[data-a^="rooms"]').count(), 0); await b.ev(() => { A.rooms(); }); t('कोच से नहीं खुलता', await b.ev(() => tops().t === 'hostel')); await b.ev(() => { S.coach = 0; S.stack = []; });
+  /* छूट दें */
+  const K = 'STUKEY1003'; await a.ev(k => { const s = by(k); s.batch = 'फ़िज़िकल'; s.hostel = 'ना'; s.bed = ''; s.chk = 0; s.fee = { from: '2027-01-01', plans: [{ from: '2027-01-01', type: 'single' }], seen: paysOf(k).map(p => p.no) }; commit(); }, K); await a.a('take', K);
+  const foc = () => a.ev(() => { const e = document.activeElement; return e && e.dataset ? [e.dataset.h, e.dataset.g] : null; }), lines = () => a.ev(() => takeCalc(tops()).lines.map(l => [l.k, l.price, l.d, l.v]));
+  const box = await a.p.evaluate(() => [...document.querySelectorAll('.iva2 button')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.right, r.height, e.scrollWidth <= e.clientWidth + 1]; })); t('दोनों बटन एक पंक्ति में, कटे नहीं', box.length === 2 && box[0][0] === box[1][0] && box[1][1] <= 360 && box.every(b => b[3]), box);
+  const l0 = await lines(); await shot('3-fee'); 
+  if (l0.length > 1) { await a.p.locator('[data-a^="tkDc"]').click(); await shot('4-menu'); await a.p.locator('.mnu button', { hasText: 'महीने की फ़ीस' }).last().click(); await a.p.waitForTimeout(200); eq('चुनी मद के छूट वाले खाने में', await foc(), ['mon', 'd']); await a.ev(() => { TF().off = Object.fromEntries(takeCalc(tops()).lines.filter(l => l.k !== 'mon').map(l => [l.k, 1])); draw(); }); }
+  await a.p.locator('[data-a^="tkDc"]').click(); eq('एक मद: सीधे छूट वाले खाने में', await foc(), ['mon', 'd']); await a.p.keyboard.type('200'); eq('छूट लगी', (await lines()).find(l => l[0] === 'mon'), ['mon', 1000, 200, 800]); await shot('5-disc');
+  await a.p.keyboard.press('Control+A'); await a.p.keyboard.type('1500'); const n0 = await a.ev(() => D.pays.length); await a.a('takeOk'); eq('दाम से ज़्यादा छूट नहीं', await a.ev(() => D.pays.length), n0);
+  await a.p.locator('.iv[data-l="mon"] input[data-g="d"]').fill('200'); const c0 = await a.ev(() => bal(T).cash + bal(T).bank); await a.a('takeOk'); eq('रसीद: दिया 800, छूट 200', await a.ev(() => { const p = D.pays[D.pays.length - 1]; return [p.amt, p.disc]; }), [800, 200]); eq('कैश बुक में केवल 800', await a.ev(() => bal(T).cash + bal(T).bank) - c0, 800); await clr();
+  /* कुछ बाकी न हो: पहले मद चुनवाए */
+  await a.a('take', K); await a.ev(() => { TF().off = Object.fromEntries(takeCalc(tops()).lines.map(l => [l.k, 1])); draw(); }); await a.p.locator('[data-a^="tkDc"]').click(); t('मद न हो: सूची खुली और वाक्य', await a.p.locator('.mnu').count() > 0 && /पहले मद/.test(await toast()), await toast()); await a.ev(() => { S.mn = null; S.stack = []; draw(); });
+  await a.a('adm'); await a.a('admBt', 'पढ़ाई'); t('दाख़िले में भी बटन', await a.p.locator('.iva2 .dc').count() === 1); await a.ev(() => { S.stack = []; draw(); });
+  eq('मिलान', await a.sync(), '||'); t('गड़बड़ी नहीं', !a.errs.concat(b.errs).length, a.errs.concat(b.errs)); console.log(`t20: ${ok} PASS, ${no} FAIL`); await br.close(); Q.stop(); process.exit(no ? 1 : 0);
+})().catch(e => { console.log('रुका', ok, no, e.stack.slice(0, 900)); process.exit(1); });
