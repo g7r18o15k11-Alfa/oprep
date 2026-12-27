@@ -117,7 +117,10 @@ def check(name, vs, sync=True):
             r = ff(sys.executable, os.path.join(os.path.dirname(__file__), "sync.py"), p, f"{OUT}/{name}_{v}.sync.csv"); say("SYNC", r.stdout.strip(), r.stderr.strip()[-300:])
         if os.path.getsize(p) < 90_000_000: subprocess.run(["cp", p, OUT])
         os.remove(p)
-boot(); say("install", adb("install", "-g", APK, t=400)); say("sdk", sh("getprop ro.build.version.sdk"))
+boot()
+if JOB in ("mid", "midslow"): # Android 11 के emulator का kernel हर टुकड़े पर serial console पर चेतावनी छापता है; उसे चुप करें
+    say("root", adb("root")); time.sleep(5); adb("wait-for-device"); sh("dmesg -n 1"); say("printk", sh("cat /proc/sys/kernel/printk"))
+say("install", adb("install", "-g", APK, t=400)); say("sdk", sh("getprop ro.build.version.sdk"))
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW deny"); sh("cmd media_session volume --stream 3 --set 12")
 if JOB == "long60": check("long60", run("long60", "long 60 events", 5400))
 if JOB in ("barrier", "noguard"):
