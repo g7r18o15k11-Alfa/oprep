@@ -42,10 +42,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { job: long60, api: '34', apk: normal }
-          - { job: events, api: '34', apk: normal }
-          - { job: barrier, api: '34', apk: normal }
-          - { job: noguard, api: '34', apk: normal }
+          - { job: barrier, api: '30', apk: normal }
+          - { job: barrier, api: '33', apk: normal }
+          - { job: barrier, api: '35', apk: normal }
+          - { job: barrier, api: '36', apk: normal }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'tools/qa_rec' }
