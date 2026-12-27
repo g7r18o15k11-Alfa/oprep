@@ -116,7 +116,7 @@ class PageToolsRow extends StatelessWidget {
                 ],
                 const NotifyBell(size: 34),
                 const SizedBox(width: 2),
-                LangDropChip(compact: w < 360),
+                const LangDropChip(),
               ]),
             ),
           ),

@@ -1205,7 +1205,7 @@ void applyReaderSystemUi(bool immersive) {
   }
 }
 
-/// "हिं | EN" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
+/// "हिंदी | English" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
 class NoteLangButton extends StatelessWidget {
   const NoteLangButton({super.key, this.height = 30});
   final double height;
@@ -1230,7 +1230,7 @@ class NoteLangButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: noEn ? st.s.t('en_missing') : st.s.t('d3_lang'),
+      label: noEn ? st.s.t('en_missing') : 'हिंदी / English',
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('reader_lang'),
@@ -1248,7 +1248,7 @@ class NoteLangButton extends StatelessWidget {
                 color: const Duo(0xE6121830, 0xE6FFFDF6),
                 shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
             ),
           ),
         ),

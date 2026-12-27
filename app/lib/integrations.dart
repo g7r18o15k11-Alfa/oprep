@@ -32,7 +32,10 @@ class Integrations {
 
 /// फ़िज़िकल टैब (oprep_physical.PhysicalHome) — डेटा ऐप की storage में, सिक्के ऐप के खाते में।
 class PhysicalScreen extends StatefulWidget {
-  const PhysicalScreen({super.key});
+  const PhysicalScreen({super.key, this.showAppBar = true});
+
+  /// नीचे के "फ़िज़िकल" टैब में false (ऊपर शेल का शीर्षक है)
+  final bool showAppBar;
   @override
   State<PhysicalScreen> createState() => _PhysicalScreenState();
 }
@@ -90,7 +93,7 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       onProfileChanged: p.setBody,
       onCoins: (c, reason) => st.coins.earn('physical', c, ref: reason),
       onRecord: p.addRecord,
-      showAppBar: true,
+      showAppBar: widget.showAppBar,
       // आवाज़ से मार्गदर्शन: रनिंग घड़ी पर 🔊 (पहली बार एक बार अपने-आप)
       guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),
     );

@@ -8,6 +8,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
+import '../../screens/study.dart' show showPyqPicker;
+import '../../core/exam_shelf.dart' show noFullPaperExams, sampleExams;
 import '../../core/app_state.dart';
 import '../../core/coins.dart';
 import '../../core/storage.dart' show dayKey;
@@ -267,6 +269,8 @@ List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, b
     for (final i in st.weekItems(exam))
       () {
         final (IconData icon, VoidCallback tap) = switch (i.id) {
+          'pyq' when noFullPaperExams.contains(exam) => (Icons.history_edu_rounded, () => showPyqPicker(context, exam)),
+          'pyq' when sampleExams.contains(exam) => (Icons.history_edu_rounded, () => Navigator.push(context, page(PapersScreen(exam: exam, samples: true)))),
           'pyq' || 'mock' => (i.id == 'pyq' ? Icons.history_edu_rounded : Icons.emoji_events_rounded, () => Navigator.push(context, page(PapersScreen(exam: exam)))),
           'loot' => (Icons.flash_on_rounded, () => openCoinLoot(context)),
           'wtest' => (Icons.fact_check_rounded, () => openWeekTest(context, exam)),
@@ -275,12 +279,13 @@ List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, b
         };
         // साप्ताहिक टेस्ट शनि-रवि को खुलता है; पिछले हफ़्ते का अधूरा टेस्ट किसी भी दिन
         final locked = i.id == 'wtest' && !i.done && !Schedule.weekTestOpen(now) && Launch.weekUnfinished(st, exam) == null;
+        final word = i.id != 'pyq' ? i.id : (sampleExams.contains(exam) ? 'army' : (noFullPaperExams.contains(exam) ? 'pyqn' : 'pyq'));
         return TodayTask(
           id: 'w_${i.id}',
           icon: icon,
           color: C.mock,
-          title: s.t('wk_t_${i.id}'),
-          sub: s.t('wk_s_${i.id}'),
+          title: s.t('wk_t_$word'),
+          sub: s.t('wk_s_$word'),
           why: null,
           reward: null,
           rewardShort: '+${CoinRules.weekTask}',
@@ -762,6 +767,9 @@ const aajCalmStrip = Duo(0xFF171E3A, 0xFFF1E9D6);
 /// true = सब एक गहरे रंग में, रंग केवल बाएँ किनारे और क्रमांक-खाने पर
 bool aajCalm = true;
 
+/// पट्टियों के बीच की रेखा: true = मिशन की प्रगति से भरती है, false = सादी सुनहरी (निदेशक चुनेंगे)
+bool aajLineFills = true;
+
 // =====================================================================================
 // मिशन-पट्टी (निदेशक: "साइड पैनल की क्षैतिज पट्टियाँ पसंद हैं — सिंगल कलर में है और स्पष्ट है"): एक ठोस रंग,
 // बग़ल से तिरछे कटे किनारे (SlantBorder), न ग्रेडिएंट, न आगे गहरा होना, न पूरी पट्टी का झुकाव।
@@ -838,7 +846,7 @@ class AajMissionStrip extends StatelessWidget {
   final int slot, slots;
 
   /// निदेशक (27 दिसं): पट्टी और पतली; नीचे की ख़ाली जगह भी छूने लायक़ (कुल 40)
-  static const height = 36.0, gap = 4.0;
+  static const height = 35.0, gap = 5.0;
   static const shape = SlantBorder(slant: 10);
 
   double get progress => task.done ? 1 : task.fraction;
@@ -855,6 +863,9 @@ class AajMissionStrip extends StatelessWidget {
     final ink = aajCalm ? C.hi : aajStripText;
     final sub = aajCalm ? G.text : aajStripSub(bg);
     final count = countOf(t);
+    // तंग फ़ोन: गिनती "25/50" में लक्ष्य लिखा ही है, इसलिए नाम में वही "50" दोबारा नहीं; नाम बाकी पट्टियों जितना बड़ा रहे
+    final narrow = MediaQuery.sizeOf(context).width < 340;
+    final title = narrow && count != null ? t.title.replaceFirst('${count.split('/').last} ', '') : t.title;
     final content = Row(
       children: [
         // क्रमांक-खाना (गहरा तिरछा खाना, सफ़ेद अंक) — साइड पैनल की पट्टी के आइकन-खाने जैसा
@@ -878,12 +889,12 @@ class AajMissionStrip extends StatelessWidget {
           child: wrap
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: FitTwoLines(t.title, key: ValueKey('mtitle_${t.id}'), style: aajStripTitleStyle(fontIndex).copyWith(color: ink, fontSize: 14, height: 1.15)),
+                  child: FitTwoLines(title, key: ValueKey('mtitle_${t.id}'), style: aajStripTitleStyle(fontIndex).copyWith(color: ink, fontSize: 14, height: 1.15)),
                 )
               : FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(t.title, key: ValueKey('mtitle_${t.id}'), maxLines: 1, softWrap: false, style: aajStripTitleStyle(fontIndex).copyWith(color: ink)),
+                  child: Text(title, key: ValueKey('mtitle_${t.id}'), maxLines: 1, softWrap: false, style: aajStripTitleStyle(fontIndex).copyWith(color: ink)),
                 ),
         ),
         if (count != null) ...[
@@ -891,7 +902,8 @@ class AajMissionStrip extends StatelessWidget {
           Text(
             count,
             key: ValueKey('mcount_${t.id}'),
-            style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: sub, height: 1),
+            textScaler: narrow ? TextScaler.noScaling : null,
+            style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: narrow ? 11.5 : 13, color: sub, height: 1),
           ),
         ],
         const SizedBox(width: 6),
@@ -923,19 +935,6 @@ class AajMissionStrip extends StatelessWidget {
           else
             Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content),
           if (aajCalm) Positioned(left: 0, top: 0, bottom: 0, width: 14, child: CustomPaint(painter: _AajEdge(own))),
-          // प्रगति-रेखा (हल्की पटरी पर सुनहरा भराव) — केवल अधूरे, शुरू हो चुके काम पर
-          if (!t.done && progress > 0)
-            Positioned(
-              left: 49,
-              right: 78,
-              bottom: 3,
-              child: Container(
-                height: 2.5,
-                color: C.hi.withValues(alpha: .22),
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(widthFactor: progress.clamp(0.0, 1.0), child: const ColoredBox(color: G.goldA)),
-              ),
-            ),
           if (glow != null && !t.done && !t.locked)
             Positioned.fill(
               child: IgnorePointer(
@@ -950,9 +949,32 @@ class AajMissionStrip extends StatelessWidget {
       button: tappable,
       label: '${t.title}, ${t.sub}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: tappable ? t.onTap : null, child: Padding(padding: const EdgeInsets.only(bottom: gap), child: strip)),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: tappable ? t.onTap : null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        strip,
+        SizedBox(key: ValueKey('mline_${t.id}'), height: gap, child: CustomPaint(painter: _GoldLine(aajLineFills ? progress.clamp(0.0, 1.0) : null, const [G.gold2, G.goldA]))),
+      ])),
     );
   }
+}
+
+/// दो पट्टियों के बीच की सुनहरी रेखा (निदेशक, 27 दिसं 2026: "आइज़ को डिवाइड पसंद है"): ऊपर वाले मिशन की प्रगति जितनी चमकीली,
+/// बाकी मंद सुनहरी; [fill] null = सादी सुनहरी रेखा
+class _GoldLine extends CustomPainter {
+  const _GoldLine(this.fill, this.colors);
+  final double? fill;
+  final List<Color> colors;
+  static const thick = 2.0;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final top = (s.height - thick) / 2, w = s.width - AajMissionStrip.shape.slant;
+    // दोनों सिरे पट्टी जैसे तिरछे
+    Path bar(double a, double b) => Path()..addPolygon([Offset(a + 1, top), Offset(b + 1, top), Offset(b, top + thick), Offset(a, top + thick)], true);
+    canvas.drawPath(bar(0, w), Paint()..color = colors.first.withValues(alpha: fill == null ? .75 : (Duo.light ? .40 : .32)));
+    if ((fill ?? 0) > 0) canvas.drawPath(bar(0, w * fill!), Paint()..color = colors.last);
+  }
+
+  @override
+  bool shouldRepaint(_GoldLine o) => o.fill != fill;
 }
 
 /// शांत रूप में पट्टी का तिरछा रंगीन बायाँ किनारा (पट्टी के अपने कटाव के साथ)

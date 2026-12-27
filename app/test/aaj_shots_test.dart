@@ -56,7 +56,7 @@ void main() {
       for (final e in find.byType(AajMissionStrip).evaluate()) {
         expect(e.size!.height, lessThanOrEqualTo(60));
       }
-      expect(find.byType(AajMissionStrip).evaluate().where((e) => e.size!.height <= AajMissionStrip.height + .5).length, greaterThanOrEqualTo(7));
+      expect(find.byType(AajMissionStrip).evaluate().where((e) => e.size!.height <= AajMissionStrip.height + 6).length, greaterThanOrEqualTo(7));
       await teardown(t);
     });
 

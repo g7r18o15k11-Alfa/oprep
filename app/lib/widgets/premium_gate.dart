@@ -95,7 +95,10 @@ String trialDate(S s) => '${Trial.instance.lastDay.day} ${s.t('mo_${Trial.instan
 /// पहला महीना: "सब कुछ फ़्री · 24 दिन बाकी" — असली तारीख़ के साथ; आख़िरी 7 दिन नारंगी, आख़िरी 2 दिन लाल; ख़त्म होने के बाद
 /// 3 दिन "प्रगति सुरक्षित है", फिर ग़ायब। स्विच बंद / Play / PRO = कुछ नहीं (शून्य ऊँचाई)। अपने-आप कोई पॉपअप नहीं।
 class TrialStrip extends StatelessWidget {
-  const TrialStrip({super.key, this.padding = EdgeInsets.zero});
+  const TrialStrip({super.key, this.padding = EdgeInsets.zero, this.slim = false});
+
+  /// "आज" पन्ने पर एक ही पतली पंक्ति (तारीख़ PRO पन्ने पर)
+  final bool slim;
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -111,12 +114,12 @@ class TrialStrip extends StatelessWidget {
             child: GameStrip(
               key: const ValueKey('trial_strip'),
               color: color,
-              height: 48,
+              height: slim ? 34 : 48,
               tilt: false,
-              titleLines: 2,
+              titleLines: slim ? 1 : 2,
               lead: Icon(over ? Icons.verified_user_rounded : Icons.lock_open_rounded, size: 20, color: G.lift(color, .4)),
               title: over ? s.t('tri_over') : (left == 0 ? s.t('tri_last') : s.f('tri_left', {'n': left})),
-              sub: over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
+              sub: slim ? null : over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
               trailing: const StripGo(color: G.gold2, label: 'PRO ▶'),
               onTap: () => Navigator.push(context, MaterialPageRoute<bool>(builder: (_) => const PremiumScreen())),
             ),

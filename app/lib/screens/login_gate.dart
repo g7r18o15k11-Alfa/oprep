@@ -102,7 +102,7 @@ class LoginGateState extends State<LoginGate> {
                           color: st.lang == l ? C.lime : Colors.transparent,
                           border: Border.all(color: st.lang == l ? C.lime : C.line),
                         ),
-                        child: Text(l == 'hi' ? 'हिं' : 'EN', style: ts(13.5, w: FontWeight.w800, c: st.lang == l ? C.onAccent : C.muted)),
+                        child: Text(l == 'hi' ? 'हिंदी' : 'English', style: ts(13.5, w: FontWeight.w800, c: st.lang == l ? C.onAccent : C.muted)),
                       ),
                     ),
                   ),

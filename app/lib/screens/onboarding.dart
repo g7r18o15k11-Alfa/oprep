@@ -313,7 +313,7 @@ class _LangCard extends StatelessWidget {
                 shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
                 gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
               ),
-              child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
+              child: Text(lang == 'hi' ? 'अ' : 'A', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
             ),
             const SizedBox(width: 14),
             Expanded(

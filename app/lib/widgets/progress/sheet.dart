@@ -164,7 +164,11 @@ class StatRow extends StatelessWidget {
     this.onTap,
     this.index = 0,
     this.height = 38,
+    this.open,
   });
+
+  /// अपनी जगह पर खुलने वाली पट्टी: दाएँ तीर (null = तीर नहीं)
+  final bool? open;
   final String id;
   final IconData icon;
   final Color color;
@@ -232,6 +236,10 @@ class StatRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (open != null) ...[
+              const SizedBox(width: 4),
+              AnimatedRotation(turns: open! ? 0 : -.25, duration: const Duration(milliseconds: 200), child: DropArrow(icon: Icons.expand_more_rounded, color: C.hi, size: 20)),
+            ],
           ]),
         ),
         if (p != null)
@@ -254,6 +262,7 @@ class StatRow extends StatelessWidget {
     );
     return Semantics(
       button: onTap != null,
+      expanded: open,
       label: '$label: ${format(value)}',
       excludeSemantics: true,
       child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
@@ -313,7 +322,7 @@ class StatCell extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        height: 46,
+        height: 46 * (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1.0, 1.4), // बड़े अक्षर: खाना भी ऊँचा
         padding: const EdgeInsets.fromLTRB(9, 3, 7, 3),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 7, side: BorderSide(color: color.withValues(alpha: .55))),

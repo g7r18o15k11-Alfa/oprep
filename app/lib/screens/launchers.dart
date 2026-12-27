@@ -99,7 +99,7 @@ class Launch {
   static Future<TestSpec?> mock(AppState st, String exam, MockMeta m, {String? weekKey, bool late = false}) async {
     final mk = await st.repo.mock(exam, m.id);
     if (mk == null) return null;
-    if (m.isPyq) pyqRefs.add('$exam|${m.id}');
+    if (m.isPyq || m.isSample) pyqRefs.add('$exam|${m.id}');
     final note = m.marking.basis == 'mock_file'
         ? st.s.f('marking_mock', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)})
         : kUnsureMarking.contains(exam)

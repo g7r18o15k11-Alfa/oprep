@@ -239,7 +239,7 @@ class _Flame extends StatelessWidget {
             color: on ? null : Colors.black.withValues(alpha: .22),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 1), Text('$streak', style: numStyle(16, color: on ? C.hi : C.muted))]),
+            FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 1), Text('$streak', style: numStyle(16, color: on ? C.hi : C.muted))])),
             FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 10, color: C.muted, height: 1.1))),
           ]),
         ),

@@ -12,6 +12,7 @@ import 'voice_button.dart';
 
 
 import '../engine/schedule.dart';
+import '../core/exam_shelf.dart' show sampleExams;
 import '../core/flavor.dart';
 import '../integrations.dart';
 import '../screens/about.dart';
@@ -145,7 +146,10 @@ class AppDrawer extends StatelessWidget {
       if (avail) ...[
         _Item(Icons.description_rounded, G.pyq, s.t('dr_papers'),
             key: const ValueKey('dr_papers'), badge: missed > 0 ? '$missed' : null, onTap: () => go(PapersScreen(exam: exam))),
-        _Item(Icons.history_edu_rounded, G.pyq, s.t('pyq_practice'), key: const ValueKey('dr_pyq'), onTap: () => run((c) => showPyqPicker(c, exam))),
+        // असली पेपर न छपते हों (अग्निवीर) तो यही बटन सेना के नमूना पेपर खोले, ख़ाली सूची नहीं
+        sampleExams.contains(exam)
+            ? _Item(Icons.history_edu_rounded, G.pyq, s.t('army_papers'), key: const ValueKey('dr_pyq'), onTap: () => go(PapersScreen(exam: exam, samples: true)))
+            : _Item(Icons.history_edu_rounded, G.pyq, s.t('pyq_practice'), key: const ValueKey('dr_pyq'), onTap: () => run((c) => showPyqPicker(c, exam))),
       ],
     ];
     final jobs = <Widget>[

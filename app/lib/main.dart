@@ -111,7 +111,11 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     _payWatch = PayWatch(st.store.prefs, onPaid: (r) {
       st.payChanged();
       final d = proExpText(Premium.instance.exp, st.lang);
-      _tell(r.added > 0 ? st.s.f('rzp_back_ai', {'n': r.added}) : st.s.f('rzp_back_ok', {'d': d}));
+      _tell(r.both && !r.packWait
+          ? st.s.f('rzp_back_both', {'d': d, 'n': r.added})
+          : !r.has(pack: false)
+              ? st.s.f('rzp_back_ai', {'n': r.added})
+              : st.s.f('rzp_back_ok', {'d': d}));
     });
     unawaited(_payWatch!.check());
     // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
