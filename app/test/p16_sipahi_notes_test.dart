@@ -147,7 +147,7 @@ void main() {
 
       if (lang == 'hi') {
         // नीचे दाएँ हिं/EN: वही नोट English में
-        await t.tap(find.byKey(const ValueKey('reader_lang')).first);
+        await t.tap(find.descendant(of: find.byKey(const ValueKey('reader_lang')).first, matching: find.text('English')));
         await settle(t);
         expect(st.lang, 'en');
         expect(find.byKey(const ValueKey('notes_lang_soon')), findsNothing);

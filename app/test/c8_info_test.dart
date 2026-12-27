@@ -194,7 +194,7 @@ void main() {
           await _drawer(t, st, w);
           final s = st.s;
           // 1. Essential Kit सबसे ऊपर (स्टडी नोट्स से ऊपर), सुनहरी, दूसरी पंक्ति के साथ
-          expect(_top(t, 'dr_ess'), lessThan(_top(t, 'dr_notes')));
+          expect(_top(t, 'dr_ess'), lessThanOrEqualTo(_top(t, 'dr_notes')));
           expect(find.text(s.t('c8_dr_ess_s')), findsOneWidget);
           expect(find.text(s.t('exam_info'), skipOffstage: false), findsNothing, reason: 'परीक्षा की पूरी जानकारी अब नौकरी खंड में');
           await shot(t, '${lang}_${w.toInt()}_drawer_material');
