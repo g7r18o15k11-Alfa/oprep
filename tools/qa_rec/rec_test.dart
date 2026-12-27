@@ -1,8 +1,10 @@
 // QA (केवल runner पर): असली RecordService से रिकॉर्डिंग। परिदृश्य /data/local/tmp/qa_scenario में, काम "QA DO <x>" छापकर rec_drive.py से।
 import 'dart:async';
+import 'dart:developer' show Timeline;
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,12 +69,28 @@ Uint8List beep() {
 final flash = ValueNotifier(false);
 late AudioPlayer player;
 
+/// चमक बदलने से स्क्रीन पर बनने तक की देरी (emulator धीमा है): तालमेल के नाप से घटाने के लिए
+final frames = <FrameTiming>[];
+final lat = <int>[];
+
 Future<void> marker(WidgetTester t) async {
   await player.stop(); // SoundPool: बिना stop के दूसरी बार नहीं बजता
+  frames.clear();
+  final t0 = Timeline.now;
   flash.value = true;
   unawaited(player.resume());
   await wait(t, 500);
   flash.value = false;
+  unawaited(Future<void>.delayed(const Duration(seconds: 3), () {
+    final f = frames.where((x) => x.timestampInMicroseconds(FramePhase.buildStart) >= t0);
+    if (f.isEmpty) return;
+    lat.add((f.first.timestampInMicroseconds(FramePhase.rasterFinish) - t0) ~/ 1000);
+    if (lat.length >= 24) {
+      lat.sort();
+      say('LAT चमक बनने में देरी ms: ${lat[2]} / ${lat[12]} / ${lat[21]}');
+      lat.clear();
+    }
+  }));
 }
 
 /// खेल चलता रहे: विकल्प, अगला, दोबारा खेलें
@@ -145,6 +163,7 @@ Future<void> saved(WidgetTester t, {int sec = 120}) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   testWidgets('rec', (t) async {
+    WidgetsBinding.instance.addTimingsCallback(frames.addAll);
     final old = FlutterError.onError;
     FlutterError.onError = (d) => say('ERR ${d.exceptionAsString().split('\n').first}');
     final sc = File('/data/local/tmp/qa_scenario').readAsStringSync().trim().split(' ');

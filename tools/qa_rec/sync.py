@@ -23,7 +23,7 @@ bt = np.array([i for i in range(20, m) if on[i] and not on[i - 20:i].any()]) * b
 rows = []
 for f in ft:
     d = bt - f
-    d = d[(d > -.7) & (d < 1.2)]
+    d = d[(d > -4) & (d < 2)]
     if len(d): rows.append((f, d[np.argmin(abs(d))] * 1000))
 rows = np.array(rows)
 print(f"चमक={len(ft)} बीप={len(bt)} जोड़ी={len(rows)} सबसे लंबा frame-अंतर={np.diff(pts).max():.2f}s")
