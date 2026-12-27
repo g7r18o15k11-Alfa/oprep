@@ -48,7 +48,8 @@ void main() {
       expect(sum, inInclusiveRange(a.size * .95, e == 'sscgd' ? 100.5 : a.size * 1.005), reason: e);
       expect(a.topics.length, 15, reason: e);
       expect([for (final r in [...a.subjects, ...a.topics]) if (_dev.hasMatch('${r.name('en')}${r.subject('en') ?? ''}')) r.name('en')], isEmpty, reason: e);
-      expect(a.recent.from, greaterThan(a.before.from), reason: e);
+      // AEDO अब तक एक ही बार हुई: पुराना खाना ख़ाली
+      if (a.before.papers > 0) expect(a.recent.from, greaterThan(a.before.from), reason: e);
     }
     expect(await ExamAnalysis.load('koi_aur'), isNull);
   });
