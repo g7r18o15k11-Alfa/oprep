@@ -562,7 +562,10 @@ class BarTitle extends StatelessWidget {
   const BarTitle(this.text, {super.key});
   final String text;
   @override
-  Widget build(BuildContext context) => FitTwoLines(text, style: DefaultTextStyle.of(context).style.copyWith(height: 1.15));
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 42), // 56 की पट्टी में दो पंक्ति पर ऊपर की मात्राएँ न कटें
+        child: FitTwoLines(text, style: DefaultTextStyle.of(context).style.copyWith(height: 1.15)),
+      );
 }
 
 /// v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी शीर्ष-पट्टी (पाठक-स्क्रीन) — ← · शीर्षक (गहरे अक्षर) · दाईं ओर बटन
