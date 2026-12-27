@@ -266,7 +266,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(

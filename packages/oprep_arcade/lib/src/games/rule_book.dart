@@ -172,9 +172,9 @@ class RuleBookView extends StatelessWidget {
           child: Row(
             children: [
               RoundIcon(icon: Icons.arrow_back_rounded, label: s.t('btn.resume'), bg: Colors.transparent, onTap: onClose),
-              const Icon(Icons.menu_book_rounded, color: AC.blue),
+              Icon(Icons.menu_book_rounded, color: AC.blue.pg),
               const SizedBox(width: 8),
-              Expanded(child: Text(ArcadeStrings(lessons.isNotEmpty && lessons.first.content == 'en' ? 'en' : lang).t('wr.ruleBook'), style: h2)),
+              Expanded(child: Text(ArcadeStrings(lessons.isNotEmpty && lessons.first.content == 'en' ? 'en' : lang).t('wr.ruleBook'), style: h2.pg)),
             ],
           ),
         ),

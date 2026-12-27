@@ -27,6 +27,8 @@ class PlainBtnFace extends StatelessWidget {
   final int maxLines;
   @override
   Widget build(BuildContext context) {
+    // एकरंगा न लगे (निदेशक, 27 दिसं 2026): ▶ वाला बटन = चालू करना = हरा
+    final tone = this.tone == PlainTone.blue && icon == Icons.play_arrow_rounded ? PlainTone.green : this.tone;
     final fill = switch (tone) { PlainTone.blue => Plain.blue, PlainTone.green => Plain.green, PlainTone.red => Plain.red, PlainTone.line => Plain.white };
     final fg = tone == PlainTone.line ? Plain.ink : Plain.white;
     final f = fontSize.clamp(12.0, 14.5);
@@ -64,7 +66,7 @@ class _RenderTouchSlop extends RenderProxyBox {
   double min;
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (Duo.light && !size.contains(position) && size.height > 0 && position.dx >= 0 && position.dx < size.width) {
+    if (Plain.on && !size.contains(position) && size.height > 0 && position.dx >= 0 && position.dx < size.width) {
       final extra = (min - size.height) / 2;
       if (extra > 0 && position.dy >= -extra && position.dy < size.height + extra) {
         return super.hitTest(result, position: Offset(position.dx, position.dy < 0 ? 0 : size.height - .01));
@@ -194,10 +196,10 @@ class _OpBtnState extends State<OpBtn> {
         fg = const Color(0xFFFFFFFF);
         lip = opShade(c, Colors.black, .55);
       case OpBtnKind.dark:
-        grad = const [Duo(0xFF222A4D, 0xFFF3F6FA), G.s2];
-        fg = const Duo(0xFFDFE5FF, 0xFF56657A);
-        lip = const Duo(0xFF0B0F22, 0xFFFFFFFF);
-        edge = w.color ?? const Duo(0xFF3A4677, 0xFFD5DCE6);
+        grad = const [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2];
+        fg = const Duo(0xFFDFE5FF, 0xFF3A425E, 0xFF56657A);
+        lip = const Duo(0xFF0B0F22, 0xFFFFFDF6, 0xFFFFFFFF);
+        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6);
     }
     final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
     final body = Container(
@@ -330,11 +332,11 @@ class OpChip extends StatelessWidget {
       constraints: BoxConstraints(minHeight: Plain.on ? (expand ? Plain.strip : Plain.btn) : (expand ? 40 : 34)),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       decoration: ShapeDecoration(
-        shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : const BorderSide(color: Duo(0xFF2F3A66, 0xFFB9C4D3), width: 1.2)),
+        shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : const BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFB9C4D3), width: 1.2)),
         color: Plain.on ? (selected ? Plain.blue : Plain.white) : null,
         gradient: Plain.on ? null : selected
             ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c == null ? const [G.goldA, G.goldB] : [opShade(c, Colors.white, .1), c])
-            : const OpLinear(colors: [Duo(0xFF1B2242, 0xFFF3F6FA), G.s1]),
+            : const OpLinear(colors: [Duo(0xFF1B2242, 0xFFF4EBD3, 0xFFF3F6FA), G.s1]),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         if (icon != null) ...[Icon(icon, size: fontSize + 2, color: fg), const SizedBox(width: 5)],
@@ -378,7 +380,7 @@ class OpTag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 5, side: Plain.on ? BorderSide.none : BorderSide(color: fg.withValues(alpha: .45), width: 1)),
-          color: Plain.on ? (bg == null && (fg == G.muted || fg == G.text) ? Plain.grey : fg.withValues(alpha: .10)) : bg ?? fg.withValues(alpha: .12),
+          color: Plain.on ? (bg == null && (fg == G.muted || fg == G.text) ? Plain.grey : fg.withValues(alpha: .10)) : (Duo.golden && bg != null && bg!.a < 1 ? Color.alphaBlend(bg!, const Duo(0xFFFFFDF6, 0xFFFFFDF6, 0xFFFFFFFF)) : bg) ?? G.soft(fg, .12),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: size + 1, color: fg), const SizedBox(width: 3)],

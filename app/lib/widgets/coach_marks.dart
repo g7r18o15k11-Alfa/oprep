@@ -196,7 +196,7 @@ class TourOverlayState extends State<TourOverlay> {
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: 1.6)),
-              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFA1A2042, 0xFAF3F6FA), Duo(0xFA0D1122, 0xFAFFFFFF)]),
+              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFA1A2042, 0xFAF4EBD3, 0xFAF3F6FA), Duo(0xFA0D1122, 0xFAFFFDF6, 0xFAFFFFFF)]),
               shadows: [OpGlow(color: G.gold2.withValues(alpha: .35), blurRadius: 16), const OpGlow(color: Color(0x88000000), blurRadius: 12)],
             ),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

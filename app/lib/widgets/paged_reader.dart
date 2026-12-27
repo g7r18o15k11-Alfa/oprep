@@ -469,10 +469,7 @@ class _PageLine extends StatelessWidget {
   final String sub;
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey('reader_page_line'),
-      height: PagedReader.navHeight,
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+    final row = Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
         Text('${page + 1} / $pages',
             key: const ValueKey('reader_page_no'),
             style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: G.hi70, height: 1)),
@@ -483,10 +480,28 @@ class _PageLine extends StatelessWidget {
                 key: const ValueKey('reader_page_sub'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF157A3C), height: 1.1)),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF306944, 0xFF157A3C), height: 1.1)),
           ),
         ],
-      ]),
+      ]);
+    return SizedBox(
+      key: const ValueKey('reader_page_line'),
+      height: PagedReader.navHeight,
+      // सफ़ेद थीम: जितना पढ़ लिया उतनी हरी रेखा
+      child: !Plain.on || pages < 1
+          ? row
+          : Stack(fit: StackFit.expand, children: [
+              row,
+              Align(
+                alignment: Alignment.topLeft,
+                child: Container(
+                  height: 2,
+                  color: Plain.line,
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(widthFactor: (page + 1) / pages, child: const ColoredBox(color: Plain.green, child: SizedBox.expand())),
+                ),
+              ),
+            ]),
     );
   }
 }

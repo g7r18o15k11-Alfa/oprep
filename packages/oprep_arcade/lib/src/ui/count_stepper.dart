@@ -142,7 +142,7 @@ class _CountStepperState extends State<CountStepper> {
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: const Duo(0xFF1A2130, 0xFFF3F6FA),
+                    fillColor: const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
                     contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: Plain.on ? 6 : 10),
                     suffixIcon: Icon(Icons.edit_rounded, size: 18, color: a.withValues(alpha: .9)),
                     suffixIconConstraints: const BoxConstraints(minWidth: 34),
@@ -150,7 +150,7 @@ class _CountStepperState extends State<CountStepper> {
                     prefixIcon: const SizedBox(width: 34),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: opRadius(14),
-                      borderSide: BorderSide(color: const Duo(0xFF66718A, 0xFFB9C4D3), width: Plain.on ? 1 : 1.5),
+                      borderSide: BorderSide(color: const Duo(0xFF66718A, 0xFF66718A, 0xFFB9C4D3), width: Plain.on ? 1 : 1.5),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: opRadius(14),

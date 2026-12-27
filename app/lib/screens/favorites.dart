@@ -114,7 +114,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     decoration: ShapeDecoration(
                       shape: SlantBorder(slant: 6, side: BorderSide(color: on ? G.gold2 : G.line, width: 1.2)),
                       gradient: on ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
-                      color: on ? null : const Duo(0xFF151A33, 0xFFF3F6FA),
+                      color: on ? null : const Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA),
                     ),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: ts(13.5, w: FontWeight.w800, c: on ? G.onGold : C.text, h: 1.1))),
                   ),
@@ -184,7 +184,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 6),
                               child: Material(
-                                color: const Duo(0xFF0F1426, 0xFFFFFFFF),
+                                color: const Duo(0xFF0F1426, 0xFFFFFDF6, 0xFFFFFFFF),
                                 shape: ChamferShape(cut: 8, side: BorderSide(color: c.withValues(alpha: .6))),
                                 clipBehavior: Clip.antiAlias,
                                 child: InkWell(

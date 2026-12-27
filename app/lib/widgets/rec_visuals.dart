@@ -31,10 +31,10 @@ class RecStyle {
   final Color ink;
 
   static RecStyle of(RecTheme t) => switch (t) {
-        RecTheme.gold => const RecStyle(bg: [Duo(0xFF231A06, 0xFFFFFFFF), Duo(0xFF0B0E14, 0xFFFFFFFF)], accent: C.gold, accent2: C.goldLight, ink: Duo(0xFF1A1205, 0xFFFFFFFF)),
-        RecTheme.neon => const RecStyle(bg: [Duo(0xFF120A2E, 0xFFFFFFFF), Duo(0xFF05040F, 0xFFF3F6FA)], accent: Duo(0xFF22D3EE, 0xFF1457B8), accent2: Duo(0xFFE879F9, 0xFF1457B8), ink: Duo(0xFF041218, 0xFFE6EEFA)),
-        RecTheme.fire => const RecStyle(bg: [Duo(0xFF2E0E04, 0xFFFDEBEA), Duo(0xFF0C0503, 0xFFFDEBEA)], accent: Duo(0xFFFF7A1A, 0xFF1457B8), accent2: Duo(0xFFFFD166, 0xFF1457B8), ink: Duo(0xFF1F0A02, 0xFFE6EEFA)),
-        RecTheme.police => const RecStyle(bg: [Duo(0xFF08183A, 0xFFFFFFFF), Duo(0xFF030814, 0xFFF3F6FA)], accent: Duo(0xFF3B82F6, 0xFF1457B8), accent2: Duo(0xFFDCE8FF, 0xFF56657A), ink: Duo(0xFF030B1C, 0xFFFFFFFF)),
+        RecTheme.gold => const RecStyle(bg: [Duo(0xFF231A06, 0xFFFAF2E1, 0xFFFFFFFF), Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF)], accent: C.gold, accent2: C.goldLight, ink: Duo(0xFF1A1205, 0xFFFFFFFF)),
+        RecTheme.neon => const RecStyle(bg: [Duo(0xFF120A2E, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF05040F, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF22D3EE, 0xFF096876, 0xFF1457B8), accent2: Duo(0xFFE879F9, 0xFFA208B9, 0xFF1457B8), ink: Duo(0xFF041218, 0xFFE0F2FA, 0xFFE6EEFA)),
+        RecTheme.fire => const RecStyle(bg: [Duo(0xFF2E0E04, 0xFFFBE6E0, 0xFFFDEBEA), Duo(0xFF0C0503, 0xFFF8E7E2, 0xFFFDEBEA)], accent: Duo(0xFFFF7A1A, 0xFF9A4304, 0xFF1457B8), accent2: Duo(0xFFFFD166, 0xFF7C5803, 0xFF1457B8), ink: Duo(0xFF1F0A02, 0xFFFBE7E0, 0xFFE6EEFA)),
+        RecTheme.police => const RecStyle(bg: [Duo(0xFF08183A, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF030814, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF3B82F6, 0xFF3B82F6, 0xFF1457B8), accent2: Duo(0xFFDCE8FF, 0xFF3A425E, 0xFF56657A), ink: Duo(0xFF030B1C, 0xFFFFFDF6, 0xFFFFFFFF)),
       };
 
   LinearGradient get shine => OpLinear(colors: [accent, accent2, accent]);
@@ -172,7 +172,7 @@ class _QrPainter extends CustomPainter {
     final img = _cache[data] ??= QrImage(QrCode(payload: QrPayload.fromString(data), errorCorrectLevel: QrErrorCorrectLevel.medium));
     final n = img.moduleCount;
     final m = s.shortestSide / n;
-    final p = Paint()..color = const Duo(0xFF0B0E14, 0xFF17212F);
+    final p = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFF17212F);
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (img.isDark(r, c)) canvas.drawRect(Rect.fromLTWH(c * m, r * m, m + .3, m + .3), p);
@@ -461,7 +461,7 @@ class _ResultCard extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.all(4),
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
-            decoration: ShapeDecoration(color: const Duo(0xCC0B0E14, 0xCCFFFFFF), shape: ChamferBorder(cut: 8, gradient: neonEdge(c), width: 1.4)),
+            decoration: ShapeDecoration(color: const Duo(0xCC0B0E14, 0xFFFFFDF6, 0xCCFFFFFF), shape: ChamferBorder(cut: 8, gradient: neonEdge(c), width: 1.4)),
             child: Column(children: [
               Icon(icon, color: c, size: 28),
               const SizedBox(height: 2),
@@ -541,8 +541,8 @@ double recStripHeight(RecMode m) => m == RecMode.promo ? 40 : 38;
 const recFrameWidth = 3.0;
 
 /// सुनहरी पट्टी का भराव
-const recGold = OpLinear(colors: [Duo(0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]);
-const recInk = Duo(0xFF1A1205, 0xFFFFFFFF);
+const recGold = OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]);
+const recInk = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
 
 /// लाल बिंदु (icon, emoji नहीं) — धड़कता; रुकने पर पीला ⏸
 class RecDot extends StatefulWidget {
@@ -576,7 +576,7 @@ class _RecDotState extends State<RecDot> with SingleTickerProviderStateMixin {
       ? Icon(Icons.pause_circle_filled_rounded, color: C.yellow, size: widget.size + 2)
       : FadeTransition(
           opacity: Tween(begin: .45, end: 1.0).animate(_a),
-          child: Icon(Icons.fiber_manual_record_rounded, color: const Duo(0xFFFF3B3B, 0xFFC62828), size: widget.size),
+          child: Icon(Icons.fiber_manual_record_rounded, color: const Duo(0xFFFF3B3B, 0xFFFF3B3B, 0xFFC62828), size: widget.size),
         );
 }
 
@@ -596,7 +596,7 @@ class _Clock extends StatelessWidget {
             : rc.long
                 ? mmss(rc.elapsed)
                 : '${mmss(rc.elapsed)} / ${mmss(rc.maxSeconds)}';
-    return Text(txt, key: const ValueKey('rec_clock'), maxLines: 1, style: numStyle(size, color: rc.paused || warn ? const Duo(0xFF8A1010, 0xFFC02020) : recInk));
+    return Text(txt, key: const ValueKey('rec_clock'), maxLines: 1, style: numStyle(size, color: rc.paused || warn ? const Duo(0xFF8A1010, 0xFF8A1010, 0xFFC02020) : recInk));
   }
 }
 
@@ -617,8 +617,8 @@ class _BarBtn extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: fill ?? const Duo(0xFF1B1408, 0xFFF3F6FA),
-          shape: SlantBorder(slant: 6, side: BorderSide(color: fill == null ? recInk : const Duo(0xFF7A0E0E, 0xFFFDEBEA), width: 1.4)),
+          color: fill ?? const Duo(0xFF1B1408, 0xFFF7F0E3, 0xFFF3F6FA),
+          shape: SlantBorder(slant: 6, side: BorderSide(color: fill == null ? recInk : const Duo(0xFF7A0E0E, 0xFFF6C1C1, 0xFFFDEBEA), width: 1.4)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -670,7 +670,7 @@ class RecTopBar extends StatelessWidget {
         onTap: rc.paused ? rc.resume : rc.pause,
       ),
       const SizedBox(width: 6),
-      _BarBtn(key: const ValueKey('rec_stop'), icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Duo(0xFFD92B2B, 0xFFC62828), onTap: onStop),
+      _BarBtn(key: const ValueKey('rec_stop'), icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Duo(0xFFD92B2B, 0xFFD92B2B, 0xFFC62828), onTap: onStop),
     ];
     return Material(
       key: const ValueKey('rec_bar'),
@@ -679,7 +679,7 @@ class RecTopBar extends StatelessWidget {
         height: docked ? recTopBarDocked : recTopBarHeight,
         decoration: const BoxDecoration(
           gradient: recGold,
-          border: Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF1457B8), width: 1.4)),
+          border: Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF1457B8), width: 1.4)),
         ),
         padding: docked ? const EdgeInsets.fromLTRB(10, 5, recTopBarDocked + 6, 5) : const EdgeInsets.fromLTRB(10, 5, 8, 5),
         child: docked
@@ -705,7 +705,7 @@ class CamButton extends StatelessWidget {
       label: s.t('rec_cam_on'),
       excludeSemantics: true,
       child: Material(
-        color: const Duo(0xFF1B1408, 0xFFF3F6FA),
+        color: const Duo(0xFF1B1408, 0xFFF7F0E3, 0xFFF3F6FA),
         shape: const SlantBorder(slant: 6, side: BorderSide(color: recInk, width: 1.4)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -735,7 +735,7 @@ class RecFloatingBar extends StatelessWidget {
         key: const ValueKey('rec_float'),
         type: MaterialType.transparency,
         child: Container(
-          decoration: const ShapeDecoration(gradient: recGold, shape: SlantBorder(slant: 8, side: BorderSide(color: Duo(0xFF7A5A12, 0xFF1457B8), width: 1.4))),
+          decoration: const ShapeDecoration(gradient: recGold, shape: SlantBorder(slant: 8, side: BorderSide(color: Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF1457B8), width: 1.4))),
           padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.drag_indicator_rounded, color: recInk, size: 16),
@@ -758,7 +758,7 @@ class RecFloatingBar extends StatelessWidget {
                 onTap: rc.paused ? rc.resume : rc.pause,
               ),
               const SizedBox(width: 4),
-              _BarBtn(key: const ValueKey('rec_stop'), small: true, icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Duo(0xFFD92B2B, 0xFFC62828), onTap: onStop),
+              _BarBtn(key: const ValueKey('rec_stop'), small: true, icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Duo(0xFFD92B2B, 0xFFD92B2B, 0xFFC62828), onTap: onStop),
             ],
           ]),
         ),
@@ -784,13 +784,13 @@ class RecStrip extends StatelessWidget {
       return Container(
         key: const ValueKey('rec_strip_promo'),
         height: recStripHeight(mode),
-        color: const Duo(0xE60B0E14, 0xE6FFFFFF),
+        color: const Duo(0xE60B0E14, 0xFFFFFDF6, 0xE6FFFFFF),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8)]), borderRadius: opRadius(6)),
-            child: Text('OPrep', style: ts(13, w: FontWeight.w800, c: const Duo(0xFF1A1205, 0xFFFFFFFF), h: 1.1)),
+            decoration: BoxDecoration(gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8)]), borderRadius: opRadius(6)),
+            child: Text('OPrep', style: ts(13, w: FontWeight.w800, c: const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF), h: 1.1)),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -812,7 +812,7 @@ class RecStrip extends StatelessWidget {
     return Container(
       key: const ValueKey('rec_watermark'),
       height: recStripHeight(mode),
-      decoration: const BoxDecoration(color: Duo(0xE60B0E14, 0xE6FFFFFF), border: Border(top: BorderSide(color: Duo(0x99F5C451, 0x991457B8)))),
+      decoration: const BoxDecoration(color: Duo(0xE60B0E14, 0xFFFFFDF6, 0xE6FFFFFF), border: Border(top: BorderSide(color: Duo(0x99F5C451, 0x99795707, 0x991457B8)))),
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

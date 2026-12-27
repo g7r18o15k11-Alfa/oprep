@@ -60,7 +60,7 @@ class _GoldHeadingState extends State<GoldHeading> with SingleTickerProviderStat
   static Shader shader(Rect r, double p) {
     final x = (p / .4).clamp(0.0, 1.0) * 2.2 - 0.6;
     return OpLinear(
-      colors: const [Duo(0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)],
+      colors: const [Duo(0xFFD99A1E, 0xFF9A5C00, 0xFF1457B8), Duo(0xFFF5C451, 0xFF7F5200, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF5E3C00, 0xFF1457B8), Duo(0xFFF5C451, 0xFF7F5200, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF9A5C00, 0xFF1457B8)],
       stops: [0, (x - .18).clamp(0.0, 1.0), x.clamp(0.0, 1.0), (x + .18).clamp(0.0, 1.0), 1],
     ).createShader(r);
   }
@@ -111,8 +111,9 @@ class GoldText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ShaderMask(
         blendMode: BlendMode.srcIn,
-        shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)]).createShader(r),
-        child: Text(text, maxLines: maxLines, textAlign: align, overflow: TextOverflow.ellipsis, style: ts(size, w: FontWeight.w800, c: C.hi, h: 1.2)),
+        // लीडरबोर्ड का शीर्षक: लाइट थीम में भी पन्ना गहरा है, इसलिए वहाँ डार्क वाला सुनहरा
+        shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]).createShader(r),
+        child: Text(text, maxLines: maxLines, textAlign: align, overflow: TextOverflow.ellipsis, style: ts(size, w: FontWeight.w800, c: C.hi.pg, h: 1.2)),
       );
 }
 
@@ -137,7 +138,7 @@ class ExamBadge extends StatelessWidget {
       constraints: BoxConstraints(minHeight: h),
       padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: long ? 3 : 0),
       decoration: const ShapeDecoration(
-        gradient: OpLinear(colors: [Duo(0xFF13213D, 0xFFF3F6FA), Duo(0xFF1D2F55, 0xFFD5DCE6)]),
+        gradient: OpLinear(colors: [Duo(0xFF13213D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF1D2F55, 0xFFCDBF95, 0xFFD5DCE6)]),
         shape: SlantBorder(slant: 9, side: BorderSide(color: C.goldDeep, width: 1.3)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -225,8 +226,8 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
     // नींबू-हरा (पुराना default) अब सुनहरा; कोई और रंग दिया हो (जैसे रिकॉर्ड-लाल) तो वही रंग, वही आकार।
     final gold = c == C.lime;
     final grad = gold ? G.goldGrad : [opShade(c, Colors.white, .18), c, opShade(c, Colors.black, .22)];
-    final lip = gold ? const Duo(0xFFA85A00, 0xFF1457B8) : opShade(c, Colors.black, .55);
-    final onC = gold ? const Duo(0xFF2A1700, 0xFFFFFFFF) : (c.computeLuminance() > .45 ? const Duo(0xFF14100A, 0xFFFFFFFF) : Colors.white);
+    final lip = gold ? const Duo(0xFFA85A00, 0xFFA85A00, 0xFF1457B8) : opShade(c, Colors.black, .55);
+    final onC = gold ? const Duo(0xFF2A1700, 0xFF2A1700, 0xFFFFFFFF) : (c.computeLuminance() > .45 ? const Duo(0xFF14100A, 0xFF14100A, 0xFFFFFFFF) : Colors.white);
     final fg = on ? onC : C.muted;
     const shape = _SlantShape();
     final body = AnimatedScale(
@@ -239,7 +240,7 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: ShapeDecoration(
           shape: on ? shape : const _SlantShape(side: BorderSide(color: C.line)),
-          color: on ? null : const Duo(0xFF1E2532, 0xFFF3F6FA),
+          color: on ? null : const Duo(0xFF1E2532, 0xFFF4EBD3, 0xFFF3F6FA),
           gradient: on ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad) : null,
           shadows: on ? [OpGlow(color: lip, offset: Offset(0, _down ? 1 : 3)), if (!lite) OpGlow(color: grad[1].withValues(alpha: .28), blurRadius: 14, spreadRadius: -4, offset: const Offset(0, 5))] : null,
         ),
@@ -402,7 +403,7 @@ class ChipX extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: Plain.on ? 9 : 12),
       // गेम-रूप: तिरछा chip (गोल pill नहीं)
       decoration: ShapeDecoration(
-        color: Plain.on ? (selected ? Plain.blue : Plain.white) : (selected ? C.tint(color, .26) : const Duo(0xE6151A23, 0xE6FFFFFF)),
+        color: Plain.on ? (selected ? Plain.blue : Plain.white) : (selected ? C.tint(color, .26) : const Duo(0xE6151A23, 0xFFFFFDF6, 0xE6FFFFFF)),
         shape: SlantBorder(slant: 7, side: BorderSide(color: Plain.on ? (selected ? Plain.blue : Plain.edge) : (selected ? color : C.line), width: selected && !Plain.on ? 1.6 : 1)),
         shadows: selected && !lite ? [OpGlow(color: color.withValues(alpha: .28), blurRadius: 10, spreadRadius: -2)] : null,
       ),
@@ -455,7 +456,7 @@ class DropField extends StatelessWidget {
         excludeSemantics: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           // पूरा वाक्य ("2. उस विषय का भाग चुनें") — 320 dp / English में 2 पंक्ति तक
-          ConstrainedBox(constraints: const BoxConstraints(minHeight: 18), child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted, w: FontWeight.w700, h: 1.2))),
+          ConstrainedBox(constraints: const BoxConstraints(minHeight: 18), child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted.pg, w: FontWeight.w700, h: 1.2))),
           const SizedBox(height: 2),
           Material(
             type: MaterialType.transparency,
@@ -466,7 +467,7 @@ class DropField extends StatelessWidget {
                 height: Plain.h(40),
                 padding: const EdgeInsets.only(left: 12, right: 6),
                 decoration: BoxDecoration(
-                  gradient: const OpLinear(colors: [Duo(0xE61C2330, 0xE6F3F6FA), Duo(0xD9151A23, 0xD9FFFFFF)]),
+                  gradient: const OpLinear(colors: [Duo(0xE61C2330, 0xFFF4EBD3, 0xE6F3F6FA), Duo(0xD9151A23, 0xFFFFFDF6, 0xD9FFFFFF)]),
                   borderRadius: opRadius(12),
                   border: Border.all(color: accent.withValues(alpha: .45)),
                 ),
@@ -778,7 +779,7 @@ class RadioRow extends StatelessWidget {
                 decoration: ShapeDecoration(
                   gradient: selected
                       ? OpLinear(colors: [C.tint(color, .22), C.tint(color, .08)])
-                      : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFFFF)]),
+                      : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)]),
                   shape: ChamferShape(cut: 9, side: BorderSide(color: selected ? color : C.line, width: selected ? 1.6 : 1)),
                 ),
                 child: ConstrainedBox(
@@ -835,7 +836,7 @@ class MenuButton extends StatelessWidget {
                   height: Plain.h(42),
                   decoration: ShapeDecoration(
                     shape: ChamferBorder(cut: 9, gradient: neonEdge(C.gold), width: 1.2),
-                    gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1A2130, 0xFFF3F6FA), Duo(0xFF10141C, 0xFFFFFFFF)]),
+                    gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF10141C, 0xFFFFFDF6, 0xFFFFFFFF)]),
                   ),
                   child: const Icon(Icons.menu_rounded, color: C.gold, size: 24),
                 ),
@@ -894,7 +895,7 @@ class Illo extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: opRadius(radius),
         border: border ? Border.all(color: C.gold.withValues(alpha: .35)) : null,
-        color: const Duo(0xFF0B1426, 0xFFFFFFFF),
+        color: const Duo(0xFF0B1426, 0xFFFFFDF6, 0xFFFFFFFF),
       ),
       clipBehavior: Clip.antiAlias,
       child: Image.asset('assets/illustrations/$name.webp',
@@ -930,7 +931,7 @@ class FeatureCard extends StatelessWidget {
         chamfer: true,
         accent: color,
         glow: true,
-        fill: Color.lerp(const Duo(0xFF1A2130, 0xFFF3F6FA), color, .10),
+        fill: Color.lerp(const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA), color, .10),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

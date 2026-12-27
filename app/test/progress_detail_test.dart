@@ -103,7 +103,7 @@ void main() {
         expect(find.text(st.s.t('pgd_start')), findsOneWidget);
       }
       // ऊपर का छात्र-कार्ड
-      for (final (k, id) in [('pg_badge', 'level'), ('pg_wallet', 'wallet'), ('pg_streak', 'streak')]) {
+      for (final (k, id) in [('pg_badge', 'level'), ('pg_xp', 'wallet'), ('pg_streak', 'streak')]) {
         await touch(t, _k(k));
         expect(find.byType(PgDetail), findsOneWidget, reason: k);
         expect(ProgressTab.lastRoute, isNull, reason: k);

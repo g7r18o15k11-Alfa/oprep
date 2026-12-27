@@ -27,7 +27,7 @@ Future<T?> pickFromList<T>(BuildContext context, {required String title, require
                   onTap: () => Navigator.pop(c, v),
                   child: Row(children: [
                     Expanded(child: Text(label, style: ts(16, w: v == current ? FontWeight.w800 : FontWeight.w600, c: v == current ? C.goldLight : C.text))),
-                    if (v == current) const Icon(Icons.check_circle_rounded, color: C.gold, size: 22),
+                    if (v == current) const Icon(Icons.check_circle_rounded, color: C.tick, size: 22),
                   ]),
                 ),
               ),
@@ -214,7 +214,7 @@ class GameModeCard extends StatelessWidget {
                   ),
                   child: Icon(icon, color: C.onAccent, size: 28),
                 ),
-                if (selected) const Positioned(right: -8, top: -6, child: Icon(Icons.check_circle_rounded, color: C.gold, size: 22)),
+                if (selected) const Positioned(right: -8, top: -6, child: Icon(Icons.check_circle_rounded, color: C.tick, size: 22)),
               ]),
               const SizedBox(height: 6),
               Text(title, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: selected ? C.goldLight : C.text, h: 1.15)),

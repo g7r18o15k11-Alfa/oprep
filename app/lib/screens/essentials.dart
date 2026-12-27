@@ -124,9 +124,9 @@ class EssentialsScreen extends StatelessWidget {
           ),
         const SizedBox(height: 12),
         Row(children: [
-          const Icon(Icons.info_outline_rounded, size: 14, color: C.faint),
+          Icon(Icons.info_outline_rounded, size: 14, color: C.faint.pg),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.f('ess_coins_rule', {'c': KitPrices.cardPakka, 'd': KitPrices.deckPakka}), style: tiny)),
+          Expanded(child: Text(s.f('ess_coins_rule', {'c': KitPrices.cardPakka, 'd': KitPrices.deckPakka}), style: tiny.pg)),
         ]),
       ]),
     );
@@ -279,7 +279,7 @@ class _PlanChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: ShapeDecoration(
                 shape: shape,
-                gradient: OpLinear(colors: done ? [G.green.withValues(alpha: Duo.light ? .16 : .42), const Duo(0xFF0E2A1C, 0xFFE6F4EB)] : [G.green.withValues(alpha: .12), G.s1]),
+                gradient: OpLinear(colors: done ? [G.green.withValues(alpha: Duo.light ? .16 : .42), const Duo(0xFF0E2A1C, 0xFFE4F6ED, 0xFFE6F4EB)] : [G.green.withValues(alpha: .12), G.s1]),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 17, color: done ? G.green : C.faint),
@@ -366,7 +366,7 @@ class _DeckRow extends StatelessWidget {
       key: ValueKey('deck_${d.id}'),
       edge: complete ? G.green.withValues(alpha: .8) : C.kit.withValues(alpha: .35),
       fill: complete
-          ? OpLinear(colors: [G.green.withValues(alpha: Duo.light ? .14 : .34), const Duo(0xFF0E2A1C, 0xFFE6F4EB)])
+          ? OpLinear(colors: [G.green.withValues(alpha: Duo.light ? .14 : .34), const Duo(0xFF0E2A1C, 0xFFE4F6ED, 0xFFE6F4EB)])
           : OpLinear(colors: [G.green.withValues(alpha: .13), G.s1], stops: const [0, .7]),
       pad: const EdgeInsets.fromLTRB(10, 7, 8, 7),
       onTap: () async {
@@ -413,8 +413,8 @@ class DeckInfoLine extends StatelessWidget {
       if (d.alfaChecked)
         OpTag(s.t('f12_alfa_checked'), key: const ValueKey('ess_alfa_checked'), fg: C.green, icon: Icons.verified_rounded)
       else if (d.studentSrcIn(s.lang) case final src?)
-        Text(s.f('ess_source', {'s': src}), style: tiny),
-      if (d.checkedOn != null) Text(s.f('ess_checked', {'d': d.checkedOn!}), style: tiny),
+        Text(s.f('ess_source', {'s': src}), style: tiny.pg),
+      if (d.checkedOn != null) Text(s.f('ess_checked', {'d': d.checkedOn!}), style: tiny.pg),
       if (d.hasChangeable) Tag(s.t('ess_check_date'), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
     ]);
   }
@@ -795,7 +795,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
                       Expanded(child: _AnsBtn(key: const ValueKey('ess_remembered'), label: s.t('ess_remembered'), icon: Icons.check_rounded, danger: false, onTap: () => answer(true))),
                     ]),
                   const SizedBox(height: 10),
-                  Text(s.t('ess_leitner_help'), style: tiny, textAlign: TextAlign.center),
+                  Text(s.t('ess_leitner_help'), style: tiny.pg, textAlign: TextAlign.center),
                 ]),
               ),
       ),
@@ -844,7 +844,7 @@ class _CardFace extends StatelessWidget {
         gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: back ? [C.tint(C.kit, .28), const Duo(0xFF0B1418, 0xFFFFFFFF)] : const [Duo(0xFF1B2246, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFFFF)],
+          colors: back ? [C.tint(C.kit, .28), const Duo(0xFF0B1418, 0xFFFFFDF6, 0xFFFFFFFF)] : const [Duo(0xFF1B2246, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)],
         ),
         shadows: [
           OpGlow(color: opShade(c, Colors.black, .78), offset: const Offset(0, 7)),
@@ -889,7 +889,7 @@ class _AnsBtn extends StatelessWidget {
         label: label,
         icon: icon,
         kind: danger ? OpBtnKind.danger : OpBtnKind.accent,
-        color: danger ? null : const Duo(0xFF16A34A, 0xFF157A3C),
+        color: danger ? null : const Duo(0xFF16A34A, 0xFF16A34A, 0xFF157A3C),
         height: Plain.h(44),
         fontSize: 14.5,
         maxLines: 2,
@@ -1051,13 +1051,13 @@ class QuickTestScreenState extends State<QuickTestScreen> {
             ? _Summary(title: s.f('ess_score', {'n': right, 't': items.length}), line: s.f('ess_done_s', {'r': right, 't': items.length, 'n': newPakka, 'c': coins}), deckDone: st.ess.decksDone.contains(d.id))
             : ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
                 Row(children: [
-                  Text('${i + 1}/${items.length}', style: numStyle(15, color: C.kit)),
+                  Text('${i + 1}/${items.length}', style: numStyle(15, color: C.kit).pg),
                   const SizedBox(width: 12),
                   Expanded(child: Bar(value: (i + 1) / items.length, height: 6)),
                   const SizedBox(width: 12),
-                  Icon(Icons.timer_rounded, size: 18, color: left <= 5 ? C.red : C.muted),
+                  Icon(Icons.timer_rounded, size: 18, color: (left <= 5 ? C.red : C.muted).pg),
                   const SizedBox(width: 4),
-                  Text(s.f('ess_time', {'s': max(0, left)}), style: numStyle(14, color: left <= 5 ? C.red : C.text)),
+                  Text(s.f('ess_time', {'s': max(0, left)}), style: numStyle(14, color: (left <= 5 ? C.red : C.text).pg)),
                 ]),
                 const SizedBox(height: 18),
                 Box(

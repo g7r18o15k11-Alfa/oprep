@@ -212,7 +212,7 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
       Container(
         width: recTopBarHeight + 6,
         height: recTopBarHeight,
-        decoration: BoxDecoration(color: recGold.colors.last, border: const Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF1457B8), width: 1.4))),
+        decoration: BoxDecoration(color: recGold.colors.last, border: const Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF1457B8), width: 1.4))),
       ),
     ]);
   }
@@ -322,7 +322,7 @@ class RecFrame extends StatelessWidget {
         decoration: BoxDecoration(border: Border.all(color: C.gold, width: recFrameWidth)),
         child: Padding(
           padding: const EdgeInsets.all(recFrameWidth),
-          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Duo(0x99241B09, 0x99F3F6FA), width: 1))),
+          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Duo(0x99241B09, 0x99F8F1E2, 0x99F3F6FA), width: 1))),
         ),
       );
 }
@@ -476,7 +476,7 @@ class _FaceBoxState extends State<FaceBox> {
                     child: Container(
                       width: tiny ? 18 : 24,
                       height: tiny ? 18 : 24,
-                      decoration: const ShapeDecoration(color: Duo(0xFFD92B2B, 0xFFC62828), shape: SlantBorder(slant: 4, side: BorderSide(color: Colors.white, width: 1.4))),
+                      decoration: const ShapeDecoration(color: Duo(0xFFD92B2B, 0xFFD92B2B, 0xFFC62828), shape: SlantBorder(slant: 4, side: BorderSide(color: Colors.white, width: 1.4))),
                       child: Icon(Icons.close_rounded, size: tiny ? 13 : 17, color: Colors.white),
                     ),
                   ),

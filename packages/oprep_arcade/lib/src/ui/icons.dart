@@ -27,9 +27,9 @@ Color gameColor(String id) => switch (id) {
   ArcadeGames.vocabBuilder => AC.pink,
   ArcadeGames.mathDash => AC.orange,
   ArcadeGames.mathGrid => AC.teal,
-  ArcadeGames.wordRain => const Duo(0xFF7DD3FC, 0xFF1457B8),
+  ArcadeGames.wordRain => const Duo(0xFF7DD3FC, 0xFF046390, 0xFF1457B8),
   ArcadeGames.mathRain => AC.yellow,
-  ArcadeGames.fastFire => const Duo(0xFFFF7A59, 0xFFC02020),
+  ArcadeGames.fastFire => const Duo(0xFFFF7A59, 0xFFB32705, 0xFFC02020),
   _ => AC.purple,
 };
 
@@ -78,7 +78,7 @@ class GameIconPainter extends CustomPainter {
         _monster(canvas, c);
     }
     if (locked) {
-      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), Radius.circular(Plain.on ? 12 : 26)), Paint()..color = const Duo(0x990B0E14, 0x99FFFFFF));
+      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), Radius.circular(Plain.on ? 12 : 26)), Paint()..color = const Duo(0x990B0E14, 0x99FFFDF6, 0x99FFFFFF));
       final lp = Paint()..color = AC.text;
       canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(36, 48, 28, 22), const Radius.circular(5)), lp);
       canvas.drawArc(
@@ -164,7 +164,7 @@ class GameIconPainter extends CustomPainter {
       ..quadraticBezierTo(66, 72, 50, 80)
       ..close();
     canvas.drawPath(left, Paint()..color = AC.text);
-    canvas.drawPath(right, Paint()..color = const Duo(0xFFE3E7EE, 0xFF56657A));
+    canvas.drawPath(right, Paint()..color = const Duo(0xFFE3E7EE, 0xFF3A425E, 0xFF56657A));
     canvas.drawLine(
       const Offset(50, 32),
       const Offset(50, 80),
@@ -182,7 +182,7 @@ class GameIconPainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
-      ..color = const Duo(0xFF141821, 0xFFFFFFFF);
+      ..color = const Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF);
     for (var i = 0; i < 3; i++) {
       final x = 18.0 + i * 23, y = 14.0 + (i == 1 ? 16 : 4) + i * 3;
       final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, y, 26, 20), const Radius.circular(10)); // plain-ok: चिह्न की छोटी आकृति
@@ -191,7 +191,7 @@ class GameIconPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: words[i],
-          style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 9, fontWeight: FontWeight.w800, color: Duo(0xFF141821, 0xFFFFFFFF)),
+          style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 9, fontWeight: FontWeight.w800, color: Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF)),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -207,7 +207,7 @@ class GameIconPainter extends CustomPainter {
       );
     }
     // the sentence bar with a glowing gap
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(14, 66, 72, 18), const Radius.circular(6)), Paint()..color = const Duo(0xFF233054, 0xFFD5DCE6));
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(14, 66, 72, 18), const Radius.circular(6)), Paint()..color = const Duo(0xFF233054, 0xFFCDBF95, 0xFFD5DCE6));
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(38, 69, 24, 12), const Radius.circular(4)), Paint()..color = AC.lime.withValues(alpha: 0.85));
     canvas.drawLine(
       const Offset(20, 75),
@@ -255,7 +255,7 @@ class GameIconPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeJoin = StrokeJoin.round
-        ..color = const Duo(0xFF141821, 0xFFFFFFFF),
+        ..color = const Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF),
     );
   }
 

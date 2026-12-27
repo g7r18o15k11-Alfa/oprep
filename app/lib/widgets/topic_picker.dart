@@ -90,7 +90,7 @@ class GoldStepBox extends StatelessWidget {
         padding: Plain.on ? const EdgeInsets.fromLTRB(8, 0, 8, 2) : const EdgeInsets.fromLTRB(10, 2, 10, 4),
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: 12, side: Plain.on ? const BorderSide(color: Plain.edge) : const BorderSide(color: G.gold2, width: border)),
-          gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1E1A12, 0xFFFFFFFF), Duo(0xFF12152A, 0xFFFFFFFF)]),
+          gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1E1A12, 0xFFF2EFE9, 0xFFFFFFFF), Duo(0xFF12152A, 0xFFFFFDF6, 0xFFFFFFFF)]),
           shadows: [OpGlow(color: G.gold2.withValues(alpha: .38), blurRadius: 9)],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
@@ -110,7 +110,7 @@ class AlfaSoonStrip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: G.gold2.withValues(alpha: .75), width: 1.2)),
-            gradient: const OpLinear(colors: [Duo(0xFF3A2C0C, 0xFFF3F6FA), Duo(0xFF181A26, 0xFFFFFFFF)], stops: [0, .7]),
+            gradient: const OpLinear(colors: [Duo(0xFF3A2C0C, 0xFFF9F2E1, 0xFFF3F6FA), Duo(0xFF181A26, 0xFFFFFDF6, 0xFFFFFFFF)], stops: [0, .7]),
           ),
           child: Row(children: [
             const Icon(Icons.hourglass_top_rounded, size: 17, color: G.gold1),
@@ -281,7 +281,7 @@ class ActionStrip extends StatelessWidget {
     final c = color;
     final grad = main
         ? [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .2)]
-        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFFFF)];
+        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)];
     Widget body = Container(
       height: Plain.on ? 30 : 38,
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
@@ -447,7 +447,8 @@ class SlimPickField extends StatelessWidget {
               child: Container(
                 height: Plain.h(36),
                 decoration: ShapeDecoration(
-                  shape: const SlantBorder(slant: 8, both: false),
+                  // लाइट: हल्के डिब्बे के भीतर हल्की पट्टी, इसलिए गहरी रंगीन किनार
+                  shape: SlantBorder(slant: 8, both: false, side: Duo.golden ? BorderSide(color: color, width: 1.2) : BorderSide.none),
                   gradient: OpLinear(colors: [G.deep(color, .30), G.s1], stops: const [0, .5]),
                 ),
                 child: Row(children: [
@@ -560,7 +561,7 @@ Future<void> showTopicSheet(BuildContext context,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) => _TopicSheet(exam: exam, m: m, sel: sel, pick: pick, onPick: (v) {
       Navigator.pop(c);
       onPick(v);
@@ -770,7 +771,7 @@ void _sheet(BuildContext context, String title, List<Widget> Function(BuildConte
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) => ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
       child: SafeArea(
@@ -955,8 +956,8 @@ class TopicReaderHeader extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 10),
-                gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF1457B8), Duo(0xFF22C1E8, 0xFF1457B8)]),
-                shadows: [OpGlow(color: Duo(0x5522C1E8, 0x551457B8), blurRadius: 10)],
+                gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF2C5BFF, 0xFF1457B8), Duo(0xFF22C1E8, 0xFF0E86B4, 0xFF1457B8)]),
+                shadows: [OpGlow(color: Duo(0x5522C1E8, 0x5522C1E8, 0x551457B8), blurRadius: 10)],
               ),
               child: Row(children: [
                 Expanded(
@@ -974,12 +975,12 @@ class TopicReaderHeader extends StatelessWidget {
                   decoration: const ShapeDecoration(
                     shape: SlantBorder(slant: 6),
                     color: Colors.white,
-                    shadows: [OpGlow(color: Duo(0xFF1B3A99, 0xFF1457B8), offset: Offset(0, 2.5))],
+                    shadows: [OpGlow(color: Duo(0xFF1B3A99, 0xFF1B3A99, 0xFF1457B8), offset: Offset(0, 2.5))],
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.swap_horiz_rounded, size: 17, color: Duo(0xFF123A9C, 0xFF1457B8)),
+                    const Icon(Icons.swap_horiz_rounded, size: 17, color: Duo(0xFF123A9C, 0xFF123A9C, 0xFF1457B8)),
                     const SizedBox(width: 3),
-                    Text(s.t('pk_change'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Duo(0xFF123A9C, 0xFF1457B8), height: 1)),
+                    Text(s.t('pk_change'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Duo(0xFF123A9C, 0xFF123A9C, 0xFF1457B8), height: 1)),
                   ]),
                 ),
               ]),

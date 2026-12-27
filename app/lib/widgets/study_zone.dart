@@ -278,7 +278,7 @@ class _CoinPop extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: const Duo(0xFF2A2210, 0xFFF3F6FA),
+          color: const Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA),
           borderRadius: opRadius(999),
           border: Border.all(color: C.gold, width: 1.5),
           boxShadow: [OpGlow(color: C.gold.withValues(alpha: .35), blurRadius: 18)],
@@ -381,7 +381,8 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final ms = widget.millis().clamp(0, 1 << 52);
-    final color = widget.dim ? G.muted : G.gold1;
+    // लाइट: अंक हमेशा लाल (निदेशक, 27 दिसं 2026)
+    final color = Duo.golden ? const Duo(0xFFC81E1E, 0xFFC81E1E, 0xFFC62828) : (widget.dim ? G.muted : G.gold1);
     final big = TextStyle(
         fontFamily: 'SpaceGrotesk',
         fontWeight: FontWeight.w700,
@@ -389,7 +390,7 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
         height: 1,
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
-        shadows: widget.dim ? null : [OpTextGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 6)]);
+        shadows: widget.dim || Duo.golden ? null : [OpTextGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 6)]);
     final fracS = big.copyWith(fontSize: widget.size * .8);
     return Semantics(
       label: StudyClock.full(ms),

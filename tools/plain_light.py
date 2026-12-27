@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""लाइट का सादा रूप: कोड के रंग/ढाल/चमक/गोलाई को oprep_style/plain.dart के टुकड़ों में बदलता है।
+"""सफ़ेद थीम: कोड के रंग/ढाल/चमक/गोलाई को oprep_style/plain.dart के टुकड़ों में बदलता है।
 
-डार्क का कोई मान नहीं बदलता। बार-बार चलाना सुरक्षित है: दूसरी शाखा मिलाने के बाद फिर चलाएँ।
+Duo(डार्क, लाइट, सफ़ेद): डार्क और लाइट का कोई मान नहीं बदलता, केवल तीसरा (सफ़ेद) जुड़ता है। बार-बार चलाना सुरक्षित है: दूसरी शाखा मिलाने के बाद फिर चलाएँ।
     python3 tools/plain_light.py          बदलो
     python3 tools/plain_light.py --check  केवल गिनो (कुछ छूटा हो तो exit 1)
 """
@@ -30,7 +30,7 @@ def tone(h, l):
 
 
 def lite(v):
-    """पुराने क्रीम लाइट का मान → सादी सूची"""
+    """लाइट (क्रीम-सुनहरी) का मान → सफ़ेद थीम की सूची"""
     a, v = v & 0xFF000000, v & 0xFFFFFF
     if v in VALS:
         return a | v
@@ -54,7 +54,7 @@ def lite(v):
 
 
 def raw(v):
-    """दोनों रूपों में एक रहा अकेला रंग (गहरे पन्ने के लिए चुना हुआ) → लाइट का मान"""
+    """तीनों रूपों में एक रहा अकेला रंग (गहरे पन्ने के लिए चुना हुआ) → सफ़ेद का मान"""
     a, c = v & 0xFF000000, v & 0xFFFFFF
     if c in VALS or a == 0:
         return v
@@ -81,9 +81,12 @@ def convert(s, new_raw):
     def duo(m):
         # जिस पंक्ति पर plain-ok है (भुगतान पन्ना, पढ़ने के रंग) उसे न छुओ
         i, j = s0.rfind('\n', 0, m.start()) + 1, s0.find('\n', m.end())
-        return m[0] if 'plain-ok' in s0[i:j if j >= 0 else None] else 'Duo(0x%s, 0x%08X)' % (m[1], lite(int(m[2], 16)))
+        if 'plain-ok' in s0[i:j if j >= 0 else None]:
+            return m[0]
+        w = int(m[3] or m[2], 16)
+        return m[0] if lite(w) == w else 'Duo(0x%s, 0x%s, 0x%08X)' % (m[1], m[2], lite(w))
     s0 = s
-    s = re.sub(r'\bDuo\(' + HEX + r',\s*' + HEX + r'\)', duo, s)
+    s = re.sub(r'\bDuo\(\s*' + HEX + r',\s*' + HEX + r'(?:,\s*' + HEX + r')?\s*\)', duo, s)
 
     def rw(m):
         v = int(m[1], 16)
@@ -91,7 +94,7 @@ def convert(s, new_raw):
         if r == v:
             return m[0]
         new_raw.append(v)
-        return 'Duo(0x%s, 0x%08X)' % (m[1], r)
+        return 'Duo(0x%s, 0x%s, 0x%08X)' % (m[1], m[1], r)
     s = '\n'.join(l if 'plain-ok' in l else re.sub(r'(?<![\w.])Color\(' + HEX + r'\)', rw, l) for l in s.split('\n'))
     for a, b in SUBS:
         s = '\n'.join(l if 'plain-ok' in l else re.sub(a, b, l) for l in s.split('\n'))

@@ -274,7 +274,7 @@ void main() {
       await t.pumpWidget(host(st));
       await settle(t);
       expect(port.calls.where((c) => c.startsWith('play:$gameTune')), hasLength(1));
-      await t.tap(find.byKey(const ValueKey('pg_wallet')));
+      await t.tap(find.byKey(const ValueKey('pg_xp')));
       await settle(t);
       expect(port.calls.last, startsWith('play'), reason: 'पहले आँकड़े इसी पन्ने में खुलते हैं');
       await t.tap(find.byKey(const ValueKey('pgd_go_wallet')));

@@ -349,7 +349,7 @@ ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDe
       final l = q.showLang(lang);
       return QuestionBody(q: q, lang: l, dense: true, table: !MatchAnswerTable.canShow(q, l, options: item.options, answer: item.correctIndex));
     },
-    liteEffects: st.liteEffects || Duo.light,
+    liteEffects: st.liteEffects || Plain.on,
     // v0.3.4: रिकॉर्ड-बटन/popup/intro/outro + pause दोनों तरफ़; खेल-संगीत
     record: gameRecordHooks(st),
     music: appGameMusic(st),
@@ -566,7 +566,7 @@ class StudyGamesStrip extends StatelessWidget {
     final st = AppScope.of(context);
     final s = ArcadeStrings(st.lang);
     return Container(
-      color: const Duo(0xFF0E131C, 0xFFFFFFFF),
+      color: const Duo(0xFF0E131C, 0xFFFFFDF6, 0xFFFFFFFF),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

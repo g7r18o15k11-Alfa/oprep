@@ -31,7 +31,8 @@ class PageTitle extends StatelessWidget {
         Container(
           key: const ValueKey('page_title'),
           height: height,
-          color: Plain.blue,
+          // नीचे हरी किनार: कोई पन्ना केवल सफ़ेद-नीला न रहे (निदेशक, 27 दिसं 2026)
+          decoration: const BoxDecoration(color: Plain.blue, border: Border(bottom: BorderSide(color: Plain.green, width: 3))),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           child: Semantics(
@@ -134,7 +135,7 @@ class PageToolsRow extends StatelessWidget {
                     height: Plain.on ? 26 : 28,
                     padding: const EdgeInsets.symmetric(horizontal: 9),
                     decoration: ShapeDecoration(
-                      shape: const SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFFB9C4D3), width: 1.2)),
+                      shape: const SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFFB04F00, 0xFFB9C4D3), width: 1.2)),
                       gradient: OpLinear(colors: [G.deep(G.orange, .5), G.s1]),
                     ),
                     child: StreakFlame(streak: n, studiedToday: st.tracker.todaySeconds > 0, evening: st.now.hour >= 18),

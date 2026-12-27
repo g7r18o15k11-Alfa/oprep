@@ -35,7 +35,7 @@ class SlimBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = gold ? const Duo(0xFF1A1205, 0xFFFFFFFF) : C.text;
+    final fg = gold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : C.text;
     return Semantics(
       button: true,
       selected: icon == null ? gold : null,
@@ -52,10 +52,10 @@ class SlimBtn extends StatelessWidget {
               height: Plain.b(small ? 32 : 38),
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: ShapeDecoration(
-                gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFF1457B8)]) : null,
-                color: gold ? null : const Duo(0xFF16233A, 0xFFF3F6FA),
+                gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFFFFB300, 0xFF1457B8)]) : null,
+                color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFF3F6FA),
                 shape: SlantBorder(slant: 7, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: .75), width: 1.3)),
-                shadows: gold && !small ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
+                shadows: gold && !small ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
               ),
               child: Center(
                 widthFactor: small ? 1 : null,
@@ -155,7 +155,7 @@ class _McqResultBoxState extends State<McqResultBox> {
     final lead = _f == McqFilter.all ? widget.lead : null;
     return Container(
       key: const ValueKey('mcq_result_box'),
-      decoration: BoxDecoration(color: const Duo(0xFF0E131D, 0xFFFFFFFF), border: Border(top: BorderSide(color: C.gold.withValues(alpha: .5)))),
+      decoration: BoxDecoration(color: const Duo(0xFF0E131D, 0xFFFFFDF6, 0xFFFFFFFF), border: Border(top: BorderSide(color: C.gold.withValues(alpha: .5)))),
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),

@@ -36,8 +36,8 @@ Future<bool> maybeShowLegalNotice(BuildContext context) async {
           );
       return Dialog(
         key: const ValueKey('legal_notice'),
-        backgroundColor: const Duo(0xFF111631, 0xFFFFFFFF),
-        shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF1457B8), width: 1.4)),
+        backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6, 0xFFFFFFFF),
+        shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803, 0xFF1457B8), width: 1.4)),
         insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),

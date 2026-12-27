@@ -248,7 +248,7 @@ class VacancyDeadline extends StatelessWidget {
     } else {
       text = closed ? d : (left == 0 ? s.f('ga_vac_today', {'d': d}) : s.f('ga_vac_left', {'d': d, 'n': left!}));
     }
-    final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Duo(0xFFFF7A7A, 0xFFC02020));
+    final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Duo(0xFFFF7A7A, 0xFFBD0505, 0xFFC02020));
     return Row(
       children: [
         Text(Plain.words('⏳ '), style: TextStyle(fontSize: 13, color: c)),
@@ -285,9 +285,9 @@ class JobDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.t(key), style: h3.copyWith(color: C.jobs)),
+                Text(s.t(key), style: h3.copyWith(color: C.jobs.pg)),
                 const SizedBox(height: 6),
-                ...children,
+                OnPaper(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)),
               ],
             ),
           );
@@ -298,7 +298,7 @@ class JobDetailScreen extends StatelessWidget {
         children: [
           Expanded(
             flex: 5,
-            child: Text(k, style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
+            child: Text(k, style: TextStyle(fontSize: 14, color: C.muted, height: 1.35)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -327,9 +327,9 @@ class JobDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          Text(j.title, style: h2),
+          Text(j.title, style: h2.pg),
           const SizedBox(height: 2),
-          Text(j.org, style: small),
+          Text(j.org, style: small.pg),
           const SizedBox(height: 10),
           Wrap(
             spacing: 6,
@@ -340,7 +340,7 @@ class JobDetailScreen extends StatelessWidget {
               if (j.lastDate != null && (left ?? -1) >= 0) Tag(left == 0 ? s.t('last_day_today') : s.f('days_left', {'n': left!}), color: C.orange, bg: C.orangeBg, icon: Icons.event_rounded),
             ],
           ),
-          if (j.summary != null) ...[const SizedBox(height: 12), Text(j.summary!, style: const TextStyle(fontSize: 15.5, height: 1.5))],
+          if (j.summary != null) ...[const SizedBox(height: 12), OnPaper(child: Text(j.summary!, style: const TextStyle(fontSize: 15.5, height: 1.5)))],
           section('jobs_key', [
             if (j.posts != null) kv(s.t('j_posts'), j.posts!),
             if (j.postName != null) kv(s.t('j_post_name'), j.postName!),
@@ -366,7 +366,7 @@ class JobDetailScreen extends StatelessWidget {
           const SizedBox(height: 18),
           PrimaryButton(icon: Icons.open_in_new_rounded, label: s.t('jobs_full'), onPressed: () => openLink(context, j.detailUrl)),
           const SizedBox(height: 8),
-          Text(s.t('jobs_verify'), style: tiny, textAlign: TextAlign.center),
+          Text(s.t('jobs_verify'), style: tiny.pg, textAlign: TextAlign.center),
         ],
       ),
     );

@@ -84,7 +84,7 @@ class LoginGateState extends State<LoginGate> {
     }
     return Scaffold(
       key: const ValueKey('login_gate'),
-      backgroundColor: C.bg,
+      backgroundColor: C.page,
       body: SafeArea(
         child: Column(children: [
           Align(
@@ -103,7 +103,7 @@ class LoginGateState extends State<LoginGate> {
                           color: st.lang == l ? C.lime : Colors.transparent,
                           border: Border.all(color: st.lang == l ? C.lime : C.line),
                         ),
-                        child: Text(l == 'hi' ? 'हिंदी' : 'English', style: ts(13.5, w: FontWeight.w800, c: st.lang == l ? C.onAccent : C.muted)),
+                        child: Text(l == 'hi' ? 'हिंदी' : 'English', style: ts(13.5, w: FontWeight.w800, c: st.lang == l ? C.onAccent : C.muted.pg)),
                       ),
                     ),
                   ),
@@ -135,11 +135,11 @@ class _AgeView extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 16),
-      Text(s.t('lg_age_q'), textAlign: TextAlign.center, style: h1),
+      Text(s.t('lg_age_q'), textAlign: TextAlign.center, style: h1.pg),
       const SizedBox(height: 8),
-      Text(s.t('lg_age_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45)),
+      Text(s.t('lg_age_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
       const SizedBox(height: 18),
-      PrimaryButton(key: const ValueKey('lg_age_yes'), label: s.t('lg_age_yes'), icon: Icons.check_rounded, onPressed: onYes),
+      PrimaryBtn(s.t('lg_age_yes'), key: const ValueKey('lg_age_yes'), icon: Icons.check_rounded, color: Plain.on ? Plain.green : C.lime, onPressed: onYes),
       const SizedBox(height: 10),
       OpBtn(key: const ValueKey('lg_age_no'), label: s.t('lg_age_no'), kind: OpBtnKind.dark, height: 44, onTap: onNo),
     ]);
@@ -189,17 +189,17 @@ class _LoginView extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
-      Text(s.t('lg_title'), textAlign: TextAlign.center, style: h1),
+      Text(s.t('lg_title'), textAlign: TextAlign.center, style: h1.pg),
       const SizedBox(height: 8),
-      Text(s.t('lg_sub'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45)),
+      Text(s.t('lg_sub'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
       const SizedBox(height: 14),
       for (final k in ['lg_p1', 'lg_p2', 'lg_p3', if (ProAccess.enforced && Trial.instance.on) 'tri_lg'])
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.check_rounded, size: 17, color: C.notes),
+            Icon(Icons.check_rounded, size: 17, color: C.notes.pg),
             const SizedBox(width: 8),
-            Expanded(child: Text(s.f(k, {'n': kTrialDays}), style: ts(14, c: C.text, h: 1.35))),
+            Expanded(child: Text(s.f(k, {'n': kTrialDays}), style: ts(14, c: C.text, h: 1.35).pg)),
           ]),
         ),
       const SizedBox(height: 12),
@@ -211,8 +211,8 @@ class _LoginView extends StatelessWidget {
       ),
       if (err != null) ...[
         const SizedBox(height: 10),
-        Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4)),
-        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(loginHintKey(err!)), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny)),
+        Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4).pg),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(loginHintKey(err!)), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny.pg)),
       ],
     ]);
   }

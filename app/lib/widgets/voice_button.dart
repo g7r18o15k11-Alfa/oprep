@@ -95,7 +95,7 @@ class _VoiceReplayButtonState extends State<VoiceReplayButton> {
                     height: widget.size,
                     // समीक्षा 12 🟠8(घ): गोला नहीं — बाक़ी बटनों जैसा कटे-कोने वाला चौकोर
                     decoration: ShapeDecoration(
-                      color: widget.onGold ? (on ? const Color(0x33000000) : const Color(0x14000000)) : (on ? C.tint(C.gold, .24) : const Duo(0xFF151C2A, 0xFFFFFFFF)),
+                      color: widget.onGold ? (on ? const Color(0x33000000) : const Color(0x14000000)) : (on ? C.tint(C.gold, .24) : const Duo(0xFF151C2A, 0xFFFFFDF6, 0xFFFFFFFF)),
                       shape: ChamferShape(
                         cut: widget.size * .24,
                         side: BorderSide(color: widget.onGold ? C.onGold.withValues(alpha: .55) : (on ? C.gold : C.line)),

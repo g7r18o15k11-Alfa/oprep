@@ -493,25 +493,25 @@ class CourseLessonPageState extends State<CourseLessonPage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.water_drop_rounded, color: AC.blue, size: 18),
+              Icon(Icons.water_drop_rounded, color: AC.blue.pg, size: 18),
               const SizedBox(width: 6),
               // गणित-बारिश में "वाक्य/शब्द" वाली पंक्ति नहीं (content null = गणित)
-              Expanded(child: Text(s.t(course.content == null ? 'how.math_rain.2' : 'how.word_rain.2'), style: small)),
+              Expanded(child: Text(s.t(course.content == null ? 'how.math_rain.2' : 'how.word_rain.2'), style: small.pg)),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.shield_rounded, color: AC.teal, size: 18),
+              Icon(Icons.shield_rounded, color: AC.teal.pg, size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text('${s.f('ff.round', {'n': DrillRules.roundSize})} · ${s.t('wr.pass')}', style: small)),
+              Expanded(child: Text('${s.f('ff.round', {'n': DrillRules.roundSize})} · ${s.t('wr.pass')}', style: small.pg)),
             ],
           ),
           const SizedBox(height: 12),
           // 🐢 धीमी / सामान्य / ⚡ तेज़ — remembered per game, also in the pause menu / top bar
           Text(
             s.t('rs.title'),
-            style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+            style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800).pg,
           ),
           const SizedBox(height: 6),
           SpeedChoice(

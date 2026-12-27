@@ -421,11 +421,11 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       if (r.available) ...[
         _links(),
         gap,
-        Text(s.t('health_line'), style: pSmall, textAlign: TextAlign.center),
+        Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
       ],
     ];
     final list = ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(12, 10, 12, 24), children: children);
-    return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: PC.bg, child: list));
+    return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: Duo.golden ? Colors.transparent : PC.page, child: list));
   }
 
   Widget _box(PetExam e) {
@@ -516,18 +516,18 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   }
 
   Widget _links() {
-    PSlab link(IconData i, String key, VoidCallback f) => PSlab(icon: i, label: s.t(key), expand: true, onTap: f);
+    PSlab link(IconData i, String key, Color tone, VoidCallback f) => PSlab(icon: i, tone: tone, label: s.t(key), expand: true, onTap: f);
     return Column(children: [
       pPair(
-        link(Icons.rule_rounded, 'l_rules', () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
-        link(Icons.fitness_center_rounded, 'l_workout',
+        link(Icons.rule_rounded, 'l_rules', G.blue, () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
+        link(Icons.fitness_center_rounded, 'l_workout', G.orange,
             () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event]))),
       ),
       pPair(
-        link(Icons.monitor_weight_outlined, 'l_bmi', _openBmi),
-        link(Icons.history_rounded, 'l_history', _openHistory),
+        link(Icons.monitor_weight_outlined, 'l_bmi', G.cyan, _openBmi),
+        link(Icons.history_rounded, 'l_history', G.violet, _openHistory),
       ),
-      link(Icons.edit_note_rounded, 'l_full_test', _openEntry),
+      link(Icons.edit_note_rounded, 'l_full_test', G.green, _openEntry),
     ]);
   }
 

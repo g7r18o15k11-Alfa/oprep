@@ -811,7 +811,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
               builder: (_, i, _) => FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text('${i + 1}/${widget.items.length}', key: const ValueKey('ol_spot'), maxLines: 1, style: numStyle(16, color: C.ol)),
+                child: Text('${i + 1}/${widget.items.length}', key: const ValueKey('ol_spot'), maxLines: 1, style: numStyle(16, color: C.ol).pg),
               ),
             ),
           ),
@@ -847,7 +847,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         key: const ValueKey('ol_full_bar'),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
-          color: const Duo(0xF0101524, 0xF0FFFFFF),
+          color: const Duo(0xF0101524, 0xF0FFFDF6, 0xF0FFFFFF),
           border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2)),
         ),
         child: SafeArea(
@@ -1019,7 +1019,7 @@ class _SizeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: ShapeDecoration(
-        color: const Duo(0xFF1A2130, 0xFFF3F6FA),
+        color: const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
         shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
@@ -1107,7 +1107,7 @@ class OneLinerCard extends StatelessWidget {
     final fav = e == null ? null : (o != null ? favOfOneLiner(o, e, st.lang) : (q != null ? favOfQuestion(q, exam: e, lang: st.lang) : null));
     final edge = active ? G.cyan : back ? G.gold2 : item.isMistake ? C.medium : C.line;
     return Material(
-      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFFFF),
+      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xFFFFFDF6, 0xD9FFFFFF),
       borderRadius: opRadius(14),
       child: InkWell(
         borderRadius: opRadius(14),
@@ -1130,7 +1130,7 @@ class OneLinerCard extends StatelessWidget {
               if (arrow > 0) ...[
                 Text(text.substring(0, arrow).trimRight(), key: const ValueKey('ol_q'), style: base),
                 const SizedBox(height: 2),
-                Text(text.substring(arrow + 1).trim(), key: const ValueKey('ol_a'), style: base.copyWith(color: C.ol)),
+                Text(text.substring(arrow + 1).trim(), key: const ValueKey('ol_a'), style: base.copyWith(color: const Duo(0xFF2DD4BF, 0xFF0B746A, 0xFF157A3C))),
               ] else
                 Text(text, style: base),
               if ((pyqYears != null && pyqYears.isNotEmpty) || hasFacts) ...[
@@ -1159,7 +1159,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) {
       final s = AppScope.of(c).s;
       return ConstrainedBox(

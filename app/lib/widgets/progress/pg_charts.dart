@@ -34,11 +34,11 @@ abstract final class PgT {
 abstract final class PgC {
   static const right = PX.easy;
   static const wrong = Duo(0xFFD9363E, 0xFFC62828);
-  static const skip = Duo(0xFF7F8AA3, 0xFF66758A);
+  static const skip = Duo(0xFF7F8AA3, 0xFF7A8299, 0xFF66758A);
 
   /// स्रोतों के रंग, तय क्रम में (रंग-अंधता जाँच पास); इससे ज़्यादा हों तो "अन्य" [skip] रंग में
-  static const source = [Duo(0xFF3987E5, 0xFF1457B8), Duo(0xFFD95926, 0xFF7FA3DA), Duo(0xFF199E70, 0xFF17212F), Duo(0xFFC98500, 0xFFB9CDEB), Duo(0xFF9085E9, 0xFF4A7CCB)];
-  static const track = Duo(0x1FFFFFFF, 0x1F17212F);
+  static const source = [Duo(0xFF3987E5, 0xFF2A6FCB, 0xFF1457B8), Duo(0xFFD95926, 0xFFC2521B, 0xFF7FA3DA), Duo(0xFF199E70, 0xFF14815B, 0xFF17212F), Duo(0xFFC98500, 0xFF9A6700, 0xFFB9CDEB), Duo(0xFF9085E9, 0xFF7A5AD8, 0xFF4A7CCB)];
+  static const track = Duo(0x1FFFFFFF, 0x1F14192E, 0x1F17212F);
 }
 
 /// चार्ट का एक हिस्सा
@@ -331,7 +331,7 @@ class _PgColsState extends State<PgCols> {
               borderRadius: r,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 for (final (v, k) in c.parts!.reversed)
-                  if (v > 0) Container(width: bw, height: w.height * v / maxV * t, decoration: BoxDecoration(color: k, border: Border(bottom: BorderSide(color: const Duo(0xFF10162A, 0xFFFFFFFF), width: w.height * v / maxV > 4 ? 1 : 0)))),
+                  if (v > 0) Container(width: bw, height: w.height * v / maxV * t, decoration: BoxDecoration(color: k, border: Border(bottom: BorderSide(color: const Duo(0xFF10162A, 0xFFFFFDF6, 0xFFFFFFFF), width: w.height * v / maxV > 4 ? 1 : 0)))),
               ]),
             );
       return Container(
@@ -709,7 +709,7 @@ class _LinePainter extends CustomPainter {
             ..strokeJoin = StrokeJoin.round);
     }
     for (var i = 0; i < v.length; i++) {
-      canvas.drawCircle(pt(i), i == sel ? 6 : 4, Paint()..color = const Duo(0xFF10162A, 0xFFFFFFFF));
+      canvas.drawCircle(pt(i), i == sel ? 6 : 4, Paint()..color = const Duo(0xFF10162A, 0xFFFFFDF6, 0xFFFFFFFF));
       canvas.drawCircle(pt(i), i == sel ? 4.5 : 2.8, Paint()..color = i == sel ? C.hi : color);
     }
     canvas.restore();

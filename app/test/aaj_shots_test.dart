@@ -94,7 +94,7 @@ void main() {
       expect(ts.index, ts.sections[1].$2.first);
       expect(find.descendant(of: find.byKey(const ValueKey('sec_dd')), matching: find.textContaining(sectionName(st, ts.sections[1].$1))), findsOneWidget);
       // नीचे के बटन 44dp
-      expect(t.getSize(find.byKey(const ValueKey('q_prev'))).height, Duo.light ? 36 : 48);
+      expect(t.getSize(find.byKey(const ValueKey('q_prev'))).height, Duo.simple ? 36 : 48);
       await teardown(t);
     });
   }

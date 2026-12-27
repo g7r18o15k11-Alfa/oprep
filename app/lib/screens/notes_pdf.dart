@@ -235,8 +235,8 @@ class _NotesPdfButtonState extends State<NotesPdfButton> {
                 alignment: Alignment.center,
                 decoration: const ShapeDecoration(
                   shape: SlantBorder(slant: 7),
-                  gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFE53935, 0xFFC62828), Duo(0xFFB71C1C, 0xFFC02020)]),
-                  shadows: [OpGlow(color: Duo(0xFF7F1010, 0xFFFDEBEA), offset: Offset(0, 2.5))],
+                  gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFE53935, 0xFFE53935, 0xFFC62828), Duo(0xFFB71C1C, 0xFFB71C1C, 0xFFC02020)]),
+                  shadows: [OpGlow(color: Duo(0xFF7F1010, 0xFFF6C1C1, 0xFFFDEBEA), offset: Offset(0, 2.5))],
                 ),
                 child: const Text('PDF', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: Colors.white)),
               )),
@@ -321,7 +321,7 @@ class _PdfShineState extends State<PdfShine> with SingleTickerProviderStateMixin
               Positioned(
                 left: 24,
                 top: 18 - 7 * up,
-                child: const IgnorePointer(child: Icon(Icons.touch_app_rounded, key: ValueKey('pdf_hand'), size: 28, color: Duo(0xFFFFE6A3, 0xFF1457B8), shadows: [OpTextGlow(color: Color(0xCC000000), blurRadius: 5)])),
+                child: const IgnorePointer(child: Icon(Icons.touch_app_rounded, key: ValueKey('pdf_hand'), size: 28, color: Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), shadows: [OpTextGlow(color: Color(0xCC000000), blurRadius: 5)])),
               ),
           ]);
         },

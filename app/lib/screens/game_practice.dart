@@ -279,7 +279,7 @@ class _LiveOffer extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: Material(
           key: const ValueKey('ch_after_game'),
-          color: const Duo(0xF2151A23, 0xF2FFFFFF),
+          color: const Duo(0xF2151A23, 0xF2FFFDF6, 0xF2FFFFFF),
           shape: RoundedRectangleBorder(borderRadius: opRadius(18), side: const BorderSide(color: C.gold, width: 1.5)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),

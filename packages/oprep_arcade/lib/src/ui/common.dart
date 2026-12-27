@@ -35,11 +35,11 @@ class PillButton extends StatelessWidget {
     final enabled = onTap != null;
     final gold = color == AC.lime;
     final grad = !enabled
-        ? const [Duo(0xFF2A3256, 0xFFD5DCE6), Duo(0xFF1C2240, 0xFFF3F6FA)]
+        ? const [Duo(0xFF2A3256, 0xFFCDBF95, 0xFFD5DCE6), Duo(0xFF1C2240, 0xFFF4EBD3, 0xFFF3F6FA)]
         : gold
             ? G.goldGrad
             : [opShade(color, Colors.white, .12), color, opShade(color, Colors.black, .22)];
-    final lip = !enabled ? const Duo(0xFF0B0F22, 0xFFFFFFFF) : (gold ? G.goldLip : opShade(color, Colors.black, .55));
+    final lip = !enabled ? const Duo(0xFF0B0F22, 0xFFFFFDF6, 0xFFFFFFFF) : (gold ? G.goldLip : opShade(color, Colors.black, .55));
     final f = !enabled ? AC.muted : (gold ? G.onGold : fg);
     return Semantics(
       button: true,
@@ -113,8 +113,8 @@ class GhostButton extends StatelessWidget {
         constraints: BoxConstraints(minHeight: Plain.h(44)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: const ShapeDecoration(
-          shape: SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.3)),
-          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF3F6FA), G.s2]),
+          shape: SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.3)),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2]),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -138,7 +138,10 @@ class GhostButton extends StatelessWidget {
 
 /// 48 px round icon button.
 class RoundIcon extends StatelessWidget {
-  const RoundIcon({super.key, required this.icon, required this.onTap, required this.label, this.color = AC.text, this.bg = AC.card});
+  const RoundIcon({super.key, required this.icon, required this.onTap, required this.label, this.color = AC.text, this.bg = AC.card, this.onCard = false});
+
+  /// बिना भराव वाला बटन हल्के कार्ड पर है (वरना सीधे पन्ने पर माना जाता है)
+  final bool onCard;
   final IconData icon;
   final VoidCallback? onTap;
   final String label;
@@ -155,7 +158,7 @@ class RoundIcon extends StatelessWidget {
       child: InkWell(
         customBorder: const SlantBorder(slant: 8),
         onTap: onTap,
-        child: SizedBox(width: 46, height: 46, child: Icon(icon, color: color, size: 22)),
+        child: SizedBox(width: 46, height: 46, child: Icon(icon, color: bg.a == 0 && !onCard ? color.pg : color, size: 22)),
       ),
     ),
   );
@@ -177,11 +180,11 @@ class ArcadeScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AC.bg,
+      backgroundColor: AC.page,
       body: DecoratedBox(
         decoration: BoxDecoration(
           // मुख्य (सुनहरा) accent पर भूरा धब्बा नहीं — हल्का नीला; बाकी खेलों का अपना रंग
-          gradient: OpRadial(center: const Alignment(0.9, -1.1), radius: 1.3, colors: [(accent == AC.lime ? G.blue : accent).withValues(alpha: 0.07), AC.bg]),
+          gradient: OpRadial(center: const Alignment(0.9, -1.1), radius: 1.3, colors: [(accent == AC.lime ? G.blue : accent).withValues(alpha: 0.07), AC.page]),
         ),
         child: SafeArea(
           child: Column(
@@ -197,9 +200,9 @@ class ArcadeScaffold extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          titleWidget ?? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: h2)),
+                          titleWidget ?? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: h2.pg)),
                           if (subtitle != null)
-                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(subtitle!, maxLines: 1, style: tiny.copyWith(color: AC.muted))),
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(subtitle!, maxLines: 1, style: tiny.copyWith(color: AC.muted.pg))),
                         ],
                       ),
                     ),
@@ -207,6 +210,7 @@ class ArcadeScaffold extends StatelessWidget {
                   ],
                 ),
               ),
+              if (Plain.on) const SizedBox(width: double.infinity, height: 2, child: ColoredBox(color: Plain.green)),
               Expanded(child: body),
             ],
           ),
@@ -305,7 +309,7 @@ class StarRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (var i = 0; i < max; i++) Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < stars ? const Duo(0xFFF5C451, 0xFF1457B8) : AC.muted.withValues(alpha: .7)),
+      for (var i = 0; i < max; i++) Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < stars ? const Duo(0xFFF5C451, 0xFFC77700, 0xFF157A3C) : (Duo.golden ? const Duo(0xFF9A8F78, 0xFF9A8F78, 0xFFB9C4D3) : AC.muted.withValues(alpha: .7))),
     ],
   );
 }
@@ -320,7 +324,7 @@ class Chip2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: ShapeDecoration(color: bg ?? color.withValues(alpha: 0.13), shape: const SlantBorder(slant: 5)),
+    decoration: ShapeDecoration(color: bg ?? G.soft(color, 0.13), shape: const SlantBorder(slant: 5)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -438,10 +442,10 @@ class HowToCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const colors = [G.gold2, AC.blue, AC.pink];
+    final colors = Plain.on ? const [Plain.green, Plain.green, Plain.green] : const [G.gold2, AC.blue, AC.pink];
     // छोटा कार्ड नीचे की ओर: पीछे का खेल-पन्ना हल्का दिखता रहे, एक ही साफ़ बटन
     return ColoredBox(
-      color: const Duo(0x9907090F, 0x99F3F6FA),
+      color: const Duo(0x9907090F, 0x9907090F, 0x99F3F6FA),
       child: SafeArea(
         child: Align(
           alignment: Alignment.bottomCenter,
@@ -542,7 +546,7 @@ class GoldRibbon extends StatelessWidget {
   /// पट्टी के अंदर दाईं ओर (जैसे भाषा बदलने का बटन) — null = कुछ नहीं
   final Widget? trailing;
 
-  static const ink = Duo(0xFF1A1205, 0xFFFFFFFF);
+  static const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
   static ShapeBorder get shape => Plain.on
       ? RoundedRectangleBorder(borderRadius: opRadius(Plain.corner))
       : const BeveledRectangleBorder(
@@ -557,7 +561,7 @@ class GoldRibbon extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const OpLinear(colors: [Duo(0xFFC9962A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
+        gradient: const OpLinear(colors: [Duo(0xFFC9962A, 0xFFC9962A, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -583,7 +587,7 @@ class QuestionBand extends StatefulWidget {
   final double size;
   final IconData? icon;
 
-  static const ink = Duo(0xFF1A1205, 0xFFFFFFFF);
+  static const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
 
   @override
   State<QuestionBand> createState() => _QuestionBandState();
@@ -635,7 +639,7 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
             gradient: OpLinear(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Duo(0xFFFFE9A8, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFC9962A, 0xFF1457B8)],
+              colors: [Duo(0xFFFFE9A8, 0xFFFFE9A8, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFC9962A, 0xFFC9962A, 0xFF1457B8)],
               stops: [0, .55, 1],
             ),
           ),

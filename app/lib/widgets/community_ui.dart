@@ -52,39 +52,39 @@ class CommPalette {
   final Color top, bottom, accent, accent2, cardEdge;
   final List<Color> glows, titleGrad;
 
-  /// कम्युनिटी की 5 पट्टियों के रंग (दोस्त, खेल, ग्रुप, सिक्का लूट, सवाल-जवाब) — रंग = काम
+  /// कम्युनिटी की 5 पट्टियों के रंग (दोस्त, खेल, ग्रुप, Coin Loot, सवाल-जवाब) — रंग = काम
   final List<Color> strips;
 
   static CommPalette of([CommLook? l]) => switch (l ?? commLook) {
         CommLook.utsav => const CommPalette(
-            top: Duo(0xFF1E0F26, 0xFFE6EEFA),
-            bottom: Duo(0xFF0B0710, 0xFFE6EEFA),
-            glows: [Duo(0xFFFFB300, 0xFF1457B8), Duo(0xFFFF3DAE, 0xFF1457B8), Duo(0xFFFF6A1A, 0xFF1457B8)],
-            accent: Duo(0xFFFFB300, 0xFF1457B8),
-            accent2: Duo(0xFFFF4FA3, 0xFF1457B8),
-            titleGrad: [Duo(0xFFFFF3C4, 0xFF1457B8), Duo(0xFFFFC23D, 0xFF1457B8), Duo(0xFFFF8A3D, 0xFF1457B8)],
-            strips: [Duo(0xFF3DB8FF, 0xFF1457B8), Duo(0xFFFF4F7B, 0xFF1457B8), Duo(0xFF2FD08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFF1457B8), Duo(0xFFB86BFF, 0xFF1457B8)],
-            cardEdge: Duo(0xFFFFB300, 0xFF1457B8),
+            top: Duo(0xFF1E0F26, 0xFFF0E5F5, 0xFFE6EEFA),
+            bottom: Duo(0xFF0B0710, 0xFFECE6F4, 0xFFE6EEFA),
+            glows: [Duo(0xFFFFB300, 0xFF7C5803, 0xFF1457B8), Duo(0xFFFF3DAE, 0xFFFF3DAE, 0xFF1457B8), Duo(0xFFFF6A1A, 0xFFA43C04, 0xFF1457B8)],
+            accent: Duo(0xFFFFB300, 0xFF7C5803, 0xFF1457B8),
+            accent2: Duo(0xFFFF4FA3, 0xFFFF4FA3, 0xFF1457B8),
+            titleGrad: [Duo(0xFFFFF3C4, 0xFF725C03, 0xFF1457B8), Duo(0xFFFFC23D, 0xFF7C5603, 0xFF1457B8), Duo(0xFFFF8A3D, 0xFF9F4204, 0xFF1457B8)],
+            strips: [Duo(0xFF3DB8FF, 0xFF04639A, 0xFF1457B8), Duo(0xFFFF4F7B, 0xFFFF4F7B, 0xFF1457B8), Duo(0xFF2FD08A, 0xFF186C48, 0xFF1457B8), Duo(0xFFFFB300, 0xFF7C5803, 0xFF1457B8), Duo(0xFFB86BFF, 0xFFB86BFF, 0xFF1457B8)],
+            cardEdge: Duo(0xFFFFB300, 0xFF7C5803, 0xFF1457B8),
           ),
         CommLook.neon => const CommPalette(
-            top: Duo(0xFF060A1E, 0xFFFFFFFF),
-            bottom: Duo(0xFF0C0322, 0xFFFFFFFF),
-            glows: [Duo(0xFF22E1FF, 0xFF1457B8), Duo(0xFFB04DFF, 0xFF1457B8), Duo(0xFF3D6BFF, 0xFF1457B8)],
-            accent: Duo(0xFF22E1FF, 0xFF1457B8),
-            accent2: Duo(0xFFD14DFF, 0xFF1457B8),
-            titleGrad: [Duo(0xFFE6FDFF, 0xFF1457B8), Duo(0xFF5CF0FF, 0xFF1457B8), Duo(0xFFC77DFF, 0xFF1457B8)],
-            strips: [Duo(0xFF22E1FF, 0xFF1457B8), Duo(0xFFFF3D8B, 0xFF1457B8), Duo(0xFF3DFFB0, 0xFF1457B8), Duo(0xFFFFC933, 0xFF1457B8), Duo(0xFFB86BFF, 0xFF1457B8)],
-            cardEdge: Duo(0xFF22E1FF, 0xFF1457B8),
+            top: Duo(0xFF060A1E, 0xFFFFFDF6, 0xFFFFFFFF),
+            bottom: Duo(0xFF0C0322, 0xFFFFFDF6, 0xFFFFFFFF),
+            glows: [Duo(0xFF22E1FF, 0xFF036877, 0xFF1457B8), Duo(0xFFB04DFF, 0xFFB04DFF, 0xFF1457B8), Duo(0xFF3D6BFF, 0xFF3D6BFF, 0xFF1457B8)],
+            accent: Duo(0xFF22E1FF, 0xFF036877, 0xFF1457B8),
+            accent2: Duo(0xFFD14DFF, 0xFFD14DFF, 0xFF1457B8),
+            titleGrad: [Duo(0xFFE6FDFF, 0xFF036972, 0xFF1457B8), Duo(0xFF5CF0FF, 0xFF036872, 0xFF1457B8), Duo(0xFFC77DFF, 0xFF8206E0, 0xFF1457B8)],
+            strips: [Duo(0xFF22E1FF, 0xFF036877, 0xFF1457B8), Duo(0xFFFF3D8B, 0xFFFF3D8B, 0xFF1457B8), Duo(0xFF3DFFB0, 0xFF036D42, 0xFF1457B8), Duo(0xFFFFC933, 0xFF775903, 0xFF1457B8), Duo(0xFFB86BFF, 0xFFB86BFF, 0xFF1457B8)],
+            cardEdge: Duo(0xFF22E1FF, 0xFF036877, 0xFF1457B8),
           ),
         CommLook.tara => const CommPalette(
-            top: Duo(0xFF070A24, 0xFFFFFFFF),
-            bottom: Duo(0xFF0D0626, 0xFFFFFFFF),
-            glows: [Duo(0xFF8C5CFF, 0xFF1457B8), Duo(0xFFFF5CC8, 0xFF1457B8), Duo(0xFF3D8BFF, 0xFF1457B8)],
-            accent: Duo(0xFFB79CFF, 0xFF56657A),
-            accent2: Duo(0xFFFF7AD9, 0xFF1457B8),
-            titleGrad: [Duo(0xFFFFFFFF, 0xFF17212F), Duo(0xFFD9C9FF, 0xFF56657A), Duo(0xFFFF9BE3, 0xFF1457B8)],
-            strips: [Duo(0xFF6FA8FF, 0xFF1457B8), Duo(0xFFFF6FA8, 0xFF1457B8), Duo(0xFF4FE0C0, 0xFF1457B8), Duo(0xFFFFC94D, 0xFF1457B8), Duo(0xFFC08CFF, 0xFF1457B8)],
-            cardEdge: Duo(0xFFB79CFF, 0xFF56657A),
+            top: Duo(0xFF070A24, 0xFFFFFDF6, 0xFFFFFFFF),
+            bottom: Duo(0xFF0D0626, 0xFFFFFDF6, 0xFFFFFFFF),
+            glows: [Duo(0xFF8C5CFF, 0xFF8C5CFF, 0xFF1457B8), Duo(0xFFFF5CC8, 0xFFB30578, 0xFF1457B8), Duo(0xFF3D8BFF, 0xFF3D8BFF, 0xFF1457B8)],
+            accent: Duo(0xFFB79CFF, 0xFF3A425E, 0xFF56657A),
+            accent2: Duo(0xFFFF7AD9, 0xFFB30581, 0xFF1457B8),
+            titleGrad: [Duo(0xFFFFFFFF, 0xFF14192E, 0xFF17212F), Duo(0xFFD9C9FF, 0xFF3A425E, 0xFF56657A), Duo(0xFFFF9BE3, 0xFFB30582, 0xFF1457B8)],
+            strips: [Duo(0xFF6FA8FF, 0xFF0556D1, 0xFF1457B8), Duo(0xFFFF6FA8, 0xFFBD054E, 0xFF1457B8), Duo(0xFF4FE0C0, 0xFF126855, 0xFF1457B8), Duo(0xFFFFC94D, 0xFF7C5803, 0xFF1457B8), Duo(0xFFC08CFF, 0xFF6806E0, 0xFF1457B8)],
+            cardEdge: Duo(0xFFB79CFF, 0xFF3A425E, 0xFF56657A),
           ),
       };
 }
@@ -173,7 +173,7 @@ class _BackPainter extends CustomPainter {
     final tau = math.pi * 2;
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..shader = OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [pal.top, pal.bottom]).createShader(Offset.zero & size),
+      Paint()..shader = OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [pal.top.pg, pal.bottom.pg]).createShader(Offset.zero & size),
     );
     // तीन रंगीन रोशनी-बादल (धीरे खिसकते)
     void glow(Offset c, double r, Color col, double a) {
@@ -187,9 +187,9 @@ class _BackPainter extends CustomPainter {
     final s1 = math.sin(v * tau), c1 = math.cos(v * tau);
     switch (look) {
       case CommLook.utsav:
-        glow(Offset(w * (.12 + .05 * s1), h * (.10 + .03 * c1)), w * .75, pal.glows[0], .26);
-        glow(Offset(w * (.95 - .05 * c1), h * (.38 + .04 * s1)), w * .65, pal.glows[1], .20);
-        glow(Offset(w * (.30 + .06 * c1), h * (.88 - .03 * s1)), w * .70, pal.glows[2], .17);
+        glow(Offset(w * (.12 + .05 * s1), h * (.10 + .03 * c1)), w * .75, pal.glows[0].pg, .26);
+        glow(Offset(w * (.95 - .05 * c1), h * (.38 + .04 * s1)), w * .65, pal.glows[1].pg, .20);
+        glow(Offset(w * (.30 + .06 * c1), h * (.88 - .03 * s1)), w * .70, pal.glows[2].pg, .17);
         if (lite) break;
         // ऊपर उठती रोशनी की बूँदें (दीये की लौ/मेले की रोशनी)
         for (final q in _p.take(26)) {
@@ -197,7 +197,7 @@ class _BackPainter extends CustomPainter {
           final y = (q[1] - v * speed * 2) % 1.0;
           final x = q[0] + .015 * math.sin((v * 3 + q[3]) * tau);
           final r = 1.8 + q[4] * 6.5;
-          final col = pal.glows[(q[3] * 3).floor() % 3];
+          final col = pal.glows[(q[3] * 3).floor() % 3].pg;
           final a = (.10 + q[4] * .22) * (y < .12 ? y / .12 : 1);
           canvas.drawCircle(Offset(x * w, y * h), r * 2.4, Paint()..color = col.withValues(alpha: a * .25));
           canvas.drawCircle(Offset(x * w, y * h), r, Paint()..color = col.withValues(alpha: a));
@@ -205,16 +205,16 @@ class _BackPainter extends CustomPainter {
         // छोटे चमकते तारे
         for (final q in _p.skip(30).take(30)) {
           final a = .15 + .35 * (.5 + .5 * math.sin((v * 4 + q[2]) * tau));
-          canvas.drawCircle(Offset(q[0] * w, q[1] * h), .9 + q[3], Paint()..color = const Duo(0xFFFFF1C4, 0xFF1457B8).withValues(alpha: a));
+          canvas.drawCircle(Offset(q[0] * w, q[1] * h), .9 + q[3], Paint()..color = const Duo(0xFFFFF1C4, 0xFFFFF1C4, 0xFF1457B8).withValues(alpha: a));
         }
       case CommLook.neon:
-        glow(Offset(w * .5, h * .60), w * .95, pal.glows[1], .22);
-        glow(Offset(w * (.10 + .05 * s1), h * .12), w * .6, pal.glows[0], .16);
-        glow(Offset(w * (.92 - .04 * c1), h * .30), w * .5, pal.glows[2], .14);
+        glow(Offset(w * .5, h * .60), w * .95, pal.glows[1].pg, .22);
+        glow(Offset(w * (.10 + .05 * s1), h * .12), w * .6, pal.glows[0].pg, .16);
+        glow(Offset(w * (.92 - .04 * c1), h * .30), w * .5, pal.glows[2].pg, .14);
         // आगे सरकती रोशनी-ज़मीन (perspective जाली)
         final hz = h * .62;
         final line = Paint()
-          ..color = pal.glows[0].withValues(alpha: .22)
+          ..color = pal.glows[0].pg.withValues(alpha: .22)
           ..strokeWidth = 1;
         final vp = Offset(w * .5, hz);
         for (var i = -8; i <= 8; i++) {
@@ -223,10 +223,10 @@ class _BackPainter extends CustomPainter {
         for (var i = 0; i < 12; i++) {
           final k = ((i + (lite ? 0 : v * 6) % 1) / 12);
           final y = hz + (h - hz) * k * k;
-          canvas.drawLine(Offset(0, y), Offset(w, y), line..color = pal.glows[0].withValues(alpha: .08 + .22 * k));
+          canvas.drawLine(Offset(0, y), Offset(w, y), line..color = pal.glows[0].pg.withValues(alpha: .08 + .22 * k));
         }
         // क्षितिज की चमकती रेखा
-        canvas.drawRect(Rect.fromLTWH(0, hz - 1, w, 2), Paint()..color = pal.glows[1].withValues(alpha: .55));
+        canvas.drawRect(Rect.fromLTWH(0, hz - 1, w, 2), Paint()..color = pal.glows[1].pg.withValues(alpha: .55));
         if (lite) break;
         // तैरते षट्कोण-रूपरेखा
         final hp = Paint()
@@ -236,33 +236,33 @@ class _BackPainter extends CustomPainter {
           final y = (q[1] * .55 - v * (.3 + q[2] * .3)) % .58;
           final sz = 14 + q[4] * 22;
           final path = hexPath(Size(sz, sz * 1.1)).shift(Offset(q[0] * w, y * h));
-          canvas.drawPath(path, hp..color = pal.glows[(q[3] * 2).floor()].withValues(alpha: .16 + q[4] * .14));
+          canvas.drawPath(path, hp..color = pal.glows[(q[3] * 2).floor()].pg.withValues(alpha: .16 + q[4] * .14));
         }
       case CommLook.tara:
-        glow(Offset(w * (.85 + .04 * s1), h * .16), w * .7, pal.glows[0], .24);
-        glow(Offset(w * (.08 - .04 * c1), h * .58), w * .65, pal.glows[1], .15);
-        glow(Offset(w * .6, h * (.95 + .02 * s1)), w * .7, pal.glows[2], .18);
+        glow(Offset(w * (.85 + .04 * s1), h * .16), w * .7, pal.glows[0].pg, .24);
+        glow(Offset(w * (.08 - .04 * c1), h * .58), w * .65, pal.glows[1].pg, .15);
+        glow(Offset(w * .6, h * (.95 + .02 * s1)), w * .7, pal.glows[2].pg, .18);
         // टिमटिमाते तारे
         for (final q in _p) {
           final a = lite ? .5 : .18 + .6 * (.5 + .5 * math.sin((v * (3 + q[4] * 4) + q[2]) * tau));
           final r = .6 + q[3] * 1.4;
-          canvas.drawCircle(Offset(q[0] * w, q[1] * h), r, Paint()..color = C.hi.withValues(alpha: a));
+          canvas.drawCircle(Offset(q[0] * w, q[1] * h), r, Paint()..color = C.hi.pg.withValues(alpha: a));
         }
         // तारामंडल: कुछ तारों को जोड़ती रेखाएँ + उन पर चलती रोशनी
         final pts = [for (final q in _p.take(8)) Offset((.08 + q[0] * .84) * w, (.05 + q[1] * .9) * h)];
         final lp = Paint()
-          ..color = pal.accent.withValues(alpha: .16)
+          ..color = pal.accent.pg.withValues(alpha: .16)
           ..strokeWidth = 1;
         for (var i = 0; i < pts.length - 1; i++) {
           canvas.drawLine(pts[i], pts[i + 1], lp);
           if (!lite) {
             final f = (v * 4 + i * .17) % 1.0;
-            canvas.drawCircle(Offset.lerp(pts[i], pts[i + 1], f)!, 2.2, Paint()..color = pal.accent2.withValues(alpha: .55));
+            canvas.drawCircle(Offset.lerp(pts[i], pts[i + 1], f)!, 2.2, Paint()..color = pal.accent2.pg.withValues(alpha: .55));
           }
         }
         for (final p in pts) {
-          canvas.drawCircle(p, 2.6, Paint()..color = C.hi.withValues(alpha: .85));
-          canvas.drawCircle(p, 7, Paint()..color = pal.accent.withValues(alpha: .18));
+          canvas.drawCircle(p, 2.6, Paint()..color = C.hi.pg.withValues(alpha: .85));
+          canvas.drawCircle(p, 7, Paint()..color = pal.accent.pg.withValues(alpha: .18));
         }
     }
   }
@@ -365,7 +365,7 @@ class LetterFace extends StatelessWidget {
 
 /// नाम से स्थिर रंग (हर साथी का अपना)
 Color commColorFor(String name) {
-  const c = [Duo(0xFF3DB8FF, 0xFF1457B8), Duo(0xFFFF4F7B, 0xFF1457B8), Duo(0xFF2FD08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFF1457B8), Duo(0xFFB86BFF, 0xFF1457B8), Duo(0xFFFF7A1A, 0xFF1457B8), Duo(0xFF22E1FF, 0xFF1457B8)];
+  const c = [Duo(0xFF3DB8FF, 0xFF04639A, 0xFF1457B8), Duo(0xFFFF4F7B, 0xFFFF4F7B, 0xFF1457B8), Duo(0xFF2FD08A, 0xFF186C48, 0xFF1457B8), Duo(0xFFFFB300, 0xFF7C5803, 0xFF1457B8), Duo(0xFFB86BFF, 0xFFB86BFF, 0xFF1457B8), Duo(0xFFFF7A1A, 0xFF9A4304, 0xFF1457B8), Duo(0xFF22E1FF, 0xFF036877, 0xFF1457B8)];
   var h = 0;
   for (final u in name.codeUnits) {
     h = (h * 31 + u) & 0x7fffffff;
@@ -425,7 +425,7 @@ class CommBack extends StatelessWidget {
               height: 32,
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 6, side: BorderSide(color: pal.accent, width: 1.3)),
-                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(pal.accent, .45), const Duo(0xFF0E1226, 0xFFFFFFFF)]),
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(pal.accent, .45), const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF)]),
               ),
               child: Icon(Icons.arrow_back_rounded, size: 19, color: pal.titleGrad[1]),
             ),
@@ -461,7 +461,7 @@ class CommPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: G.bg,
+      backgroundColor: G.page,
       body: CommBackdrop(
         phase: phase,
         child: SafeArea(
@@ -503,7 +503,7 @@ class CommHint extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 5, 10, 5),
         decoration: ShapeDecoration(
           shape: const SlantBorder(slant: 8, both: false),
-          gradient: OpLinear(colors: [G.deep(k, .32), const Duo(0xCC0E1226, 0xCCFFFFFF)], stops: const [0, .5]),
+          gradient: OpLinear(colors: [G.deep(k, .32), const Duo(0xCC0E1226, 0xFFFFFDF6, 0xCCFFFFFF)], stops: const [0, .5]),
         ),
         child: Row(children: [
           Container(
@@ -516,7 +516,7 @@ class CommHint extends StatelessWidget {
                 ? Text(step!, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: G.readable(G.lift(k, .3)), height: 1))
                 : Icon(icon, size: 15, color: G.readable(G.lift(k, .3))),
           ),
-          Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13, color: Duo(0xFFE6EAFF, 0xFF56657A), height: 1.25))),
+          Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 13, color: Duo(0xFFE6EAFF, 0xFF3A425E, 0xFF56657A), height: 1.25))),
         ]),
       ),
     );
@@ -546,7 +546,7 @@ class CommSection extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(title,
                 maxLines: 1,
-                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Duo.light ? G.readable(k) : Color.lerp(k, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .5), blurRadius: 8)])),
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Plain.on ? G.readable(k) : Color.lerp(k, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .5), blurRadius: 8)])),
           ),
         ),
         if (count != null) ...[
@@ -554,7 +554,7 @@ class CommSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
             decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: k.withValues(alpha: .25)),
-            child: Text('$count', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12, color: G.readable(G.lift(k, .4)))),
+            child: Text('$count', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12, color: G.liftPg(k, .4))),
           ),
         ],
         const SizedBox(width: 8),
@@ -585,7 +585,7 @@ class CommChipBtn extends StatelessWidget {
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 6, side: filled ? BorderSide.none : BorderSide(color: color, width: 1.3)),
         gradient: filled ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [opShade(color, Colors.white, .25), color]) : null,
-        color: filled ? null : color.withValues(alpha: .14),
+        color: filled ? null : G.soft(color, .14),
         shadows: filled ? [OpGlow(color: opShade(color, Colors.black, .5), offset: const Offset(0, 2))] : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -669,7 +669,7 @@ Widget commAura(BuildContext context, Widget strip, Color k, {required double he
       if (!lite) layers.add(Positioned.fill(child: DecoratedBox(decoration: ShapeDecoration(shape: shape, shadows: [OpGlow(color: k.withValues(alpha: hot ? .45 : .28), blurRadius: hot ? 16 : 11, offset: const Offset(0, 2))]))));
       layers.add(strip);
       // ऊपर सुनहरी-गर्म धार
-      layers.add(Positioned(left: 5, right: 12, top: 0, child: IgnorePointer(child: Container(height: 1.3, decoration: BoxDecoration(gradient: OpLinear(colors: [const Duo(0xFFFFE7A0, 0xFF1457B8), k.withValues(alpha: .2)]))))));
+      layers.add(Positioned(left: 5, right: 12, top: 0, child: IgnorePointer(child: Container(height: 1.3, decoration: BoxDecoration(gradient: OpLinear(colors: [const Duo(0xFFFFE7A0, 0xFFFFE7A0, 0xFF1457B8), k.withValues(alpha: .2)]))))));
     case CommLook.neon:
       if (!lite) layers.add(Positioned.fill(child: DecoratedBox(decoration: ShapeDecoration(shape: shape, shadows: [OpGlow(color: k.withValues(alpha: hot ? .75 : .5), blurRadius: hot ? 14 : 9)]))));
       layers.add(strip);
@@ -735,13 +735,13 @@ class CommGarland extends StatelessWidget {
 class _GarlandPainter extends CustomPainter {
   _GarlandPainter({required this.lite});
   final bool lite;
-  static const _c = [Duo(0xFFFFD54A, 0xFF1457B8), Duo(0xFFFF4F7B, 0xFF1457B8), Duo(0xFF3DB8FF, 0xFF1457B8), Duo(0xFF2FD08A, 0xFF1457B8), Duo(0xFFFF8A3D, 0xFF1457B8), Duo(0xFFB86BFF, 0xFF1457B8)];
+  static const _c = [Duo(0xFFFFD54A, 0xFF725903, 0xFF1457B8), Duo(0xFFFF4F7B, 0xFFFF4F7B, 0xFF1457B8), Duo(0xFF3DB8FF, 0xFF04639A, 0xFF1457B8), Duo(0xFF2FD08A, 0xFF186C48, 0xFF1457B8), Duo(0xFFFF8A3D, 0xFF9F4204, 0xFF1457B8), Duo(0xFFB86BFF, 0xFFB86BFF, 0xFF1457B8)];
   @override
   void paint(Canvas canvas, Size s) {
     final n = (s.width / 26).floor();
     final seg = s.width / n;
     final wire = Paint()
-      ..color = const Duo(0x99FFE7A0, 0x991457B8)
+      ..color = const Duo(0x99FFE7A0, 0x99775A03, 0x991457B8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     for (var i = 0; i < n; i++) {
@@ -775,7 +775,7 @@ class CommCard extends StatelessWidget {
       padding: pad,
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: k.withValues(alpha: .75), width: 1.2)),
-        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .30).withValues(alpha: .80), const Duo(0xB30B0F1E, 0xB3FFFFFF)]),
+        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .30).withValues(alpha: Duo.golden ? 1 : .80), const Duo(0xB30B0F1E, 0xFFFFFDF6, 0xB3FFFFFF)]),
         shadows: [OpGlow(color: k.withValues(alpha: .15), blurRadius: 14)],
       ),
       child: child,
@@ -817,7 +817,7 @@ Future<T?> showCommSheet<T>(BuildContext context, {required WidgetBuilder builde
     isScrollControlled: scroll,
     isDismissible: dismissible,
     enableDrag: dismissible,
-    backgroundColor: const Duo(0xF20B1030, 0xF2FFFFFF),
+    backgroundColor: const Duo(0xF20B1030, 0xF2FFFDF6, 0xF2FFFFFF),
     shape: ChamferShape(cut: 16, side: BorderSide(color: pal.accent.withValues(alpha: .8), width: 1.3)),
     builder: (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Center(
@@ -850,7 +850,7 @@ class CommSheetTitle extends StatelessWidget {
         Flexible(
           child: ShaderMask(
             blendMode: BlendMode.srcIn,
-            shaderCallback: (r) => OpLinear(colors: pal.titleGrad).createShader(r),
+            shaderCallback: (r) => OpLinear(colors: [for (final c in pal.titleGrad) c.pg]).createShader(r),
             child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .6), blurRadius: 10)])),
           ),
         ),
@@ -870,7 +870,7 @@ class CommPick extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = color ?? CommPalette.of().accent;
-    final fg = selected ? G.onFill(k) : const Duo(0xFFDCE2FF, 0xFF56657A);
+    final fg = selected ? G.onFill(k) : const Duo(0xFFDCE2FF, 0xFF3A425E, 0xFF56657A);
     return Semantics(
       button: true,
       selected: selected,
@@ -885,7 +885,7 @@ class CommPick extends StatelessWidget {
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 7, side: BorderSide(color: selected ? k : k.withValues(alpha: .45), width: 1.2)),
             gradient: selected ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [opShade(k, Colors.white, .25), k]) : null,
-            color: selected ? null : const Duo(0xCC111633, 0xCCF3F6FA),
+            color: selected ? null : const Duo(0xCC111633, 0xFFF4EBD3, 0xCCF3F6FA),
             shadows: selected ? [OpGlow(color: k.withValues(alpha: .5), blurRadius: 8)] : null,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -956,11 +956,11 @@ class _CommInputSheetState extends State<_CommInputSheet> {
               prefixText: f.prefix,
               prefixStyle: TextStyle(fontWeight: FontWeight.w800, color: pal.accent, fontSize: 16),
               labelText: f.label,
-              labelStyle: const TextStyle(color: Duo(0xFFA9B2D6, 0xFF56657A)),
-              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 11),
+              labelStyle: const TextStyle(color: Duo(0xFFA9B2D6, 0xFF555E7A, 0xFF56657A)),
+              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), fontSize: 11),
               isDense: true,
               filled: true,
-              fillColor: const Duo(0xFF111633, 0xFFF3F6FA),
+              fillColor: const Duo(0xFF111633, 0xFFF4EBD3, 0xFFF3F6FA),
               border: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .35))),
               enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .35))),
               focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent, width: 1.5)),
@@ -1005,12 +1005,12 @@ InputDecoration commInputDeco(String hint, {Color? color, String? counter}) {
   OutlineInputBorder b(Color c, [double w = 1.2]) => OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: c, width: w));
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(fontFamily: 'Mukta', color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 14),
+    hintStyle: const TextStyle(fontFamily: 'Mukta', color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), fontSize: 14),
     counterText: counter,
-    counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 11),
+    counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), fontSize: 11),
     isDense: true,
     filled: true,
-    fillColor: const Duo(0xE6101532, 0xE6FFFFFF),
+    fillColor: const Duo(0xE6101532, 0xFFFFFDF6, 0xE6FFFFFF),
     contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     border: b(k.withValues(alpha: .45)),
     enabledBorder: b(k.withValues(alpha: .45)),
@@ -1027,11 +1027,11 @@ class CommRedWarning extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 8, side: BorderSide(color: G.red.withValues(alpha: .9), width: 1.3)),
-          gradient: OpLinear(colors: [G.deep(G.red, .55), const Duo(0xF0200A10, 0xF0E6EEFA)]),
+          gradient: OpLinear(colors: [G.deep(G.red, .55), const Duo(0xF0200A10, 0xF0F6E4E9, 0xF0E6EEFA)]),
           shadows: [OpGlow(color: G.red.withValues(alpha: .35), blurRadius: 10)],
         ),
         child: Row(children: [
-          const Icon(Icons.warning_amber_rounded, color: Duo(0xFFFFB4B4, 0xFFC02020), size: 20),
+          const Icon(Icons.warning_amber_rounded, color: Duo(0xFFFFB4B4, 0xFFBD0505, 0xFFC02020), size: 20),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: C.hi, height: 1.25))),
         ]),

@@ -27,10 +27,10 @@ class ExamAnalysisScreen extends StatelessWidget {
           return ListView(key: const ValueKey('exam_analysis'), padding: const EdgeInsets.fromLTRB(12, 4, 12, 28), children: [
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 2),
-              child: Text(st.examName(exam), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w900, c: G.gold1, h: 1.2)),
+              child: Text(st.examName(exam), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w900, c: G.gold1, h: 1.2).pg),
             ),
             Text(s.f('ean_basis', {'p': a.recent.papers + a.before.papers, 'n': grouped(a.recent.questions + a.before.questions)}),
-                textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.3)),
+                textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.3).pg),
             const SizedBox(height: 8),
             _Legend(recent: a.recent.years, before: a.before.years),
             KitHead(s.f('ean_subjects', {'n': a.size})),
@@ -66,7 +66,7 @@ class _Legend extends StatelessWidget {
     Widget item(Color c, String t, {double h = 8}) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 18, height: h, color: c),
           const SizedBox(width: 5),
-          Text(t, style: ts(12, w: FontWeight.w700, c: C.text, h: 1.2)),
+          Text(t, style: ts(12, w: FontWeight.w700, c: C.text, h: 1.2).pg),
         ]);
     return Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 5, children: [
       item(G.gold2, s.f('ean_now', {'y': recent})),

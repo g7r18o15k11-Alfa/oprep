@@ -409,17 +409,17 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
               Text(
                 s.f('lv_q_of', {'i': mo.i + 1, 'n': m.n}),
                 key: const ValueKey('lv_q_index'),
-                style: ts(14.5, w: FontWeight.w800),
+                style: ts(14.5, w: FontWeight.w800).pg,
               ),
               const Spacer(),
               if (!reveal) ...[
-                Icon(Icons.timer_rounded, size: 18, color: secs <= 5 ? C.red : C.muted),
+                Icon(Icons.timer_rounded, size: 18, color: (secs <= 5 ? C.red : C.muted).pg),
                 const SizedBox(width: 4),
-                Text('$secs', style: numStyle(17, color: secs <= 5 ? C.red : C.text)),
+                Text('$secs', style: numStyle(17, color: (secs <= 5 ? C.red : C.text).pg)),
               ] else
                 Text(
                   s.t('lv_answer_is'),
-                  style: ts(13.5, w: FontWeight.w800, c: C.greenText),
+                  style: ts(13.5, w: FontWeight.w800, c: C.greenText.pg),
                 ),
             ],
           ),

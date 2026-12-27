@@ -152,7 +152,7 @@ class _TrackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(track.progressId) ?? TrackProgress();
-    final c = Plain.id(Color(track.color));
+    final c = Plain.id(G.readable(Color(track.color)));
     final weak = env.progress.weak('voc:${track.id}_').length;
     final mission = env.missionTask?.trackId == track.id;
     // v0.5.1: कम ऊँचा (≈64dp) — छोटा कटे-कोने वाला चिह्न, एक पंक्ति नाम, एक पंक्ति गिनती + पतली पट्टी
@@ -270,7 +270,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
       context,
       env: env,
       title: env.s.f('vb.set', {'n': i + 1}),
-      color: Plain.id(Color(t.color)),
+      color: Plain.id(G.readable(Color(t.color))),
       stars: tp.starsAt(i),
       labels: vbModeLabels(env.s, t),
       icons: vbModeIcons(t),
@@ -296,7 +296,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(t.progressId) ?? TrackProgress();
-    final c = Plain.id(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     final weak = env.progress.weak('voc:${t.id}_');
     final locked = _sel > tp.unlocked;
     return ArcadeScaffold(
@@ -313,9 +313,9 @@ class _VbTrackPageState extends State<VbTrackPage> {
                 child: weak.isEmpty
                     ? Row(
                         children: [
-                          Icon(Icons.touch_app_rounded, size: 16, color: c),
+                          Icon(Icons.touch_app_rounded, size: 16, color: (Duo.golden ? G.liftPg(c, .4) : c)),
                           const SizedBox(width: 6),
-                          Expanded(child: Text(s.t('lad.tapStage'), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700))),
+                          Expanded(child: Text(s.t('lad.tapStage'), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700).pg)),
                         ],
                       )
                     : GhostButton(label: '${s.t('vb.review')} · ${weak.length}', icon: Icons.replay_rounded, color: AC.orange, onTap: _review),
@@ -442,7 +442,7 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = Plain.id(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     final it = _items[_i];
     final spelling = t.style == VocabStyle.spelling;
     final front = spelling ? it.answer : it.prompt;
@@ -529,7 +529,7 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
         gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF3F6FA), AC.card2],
+          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF4EBD3, 0xFFF3F6FA), AC.card2],
         ),
         shadows: [
           OpGlow(color: Color.lerp(c, AC.bg, 0.72)!, offset: const Offset(0, 7)),
@@ -707,7 +707,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = Plain.id(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     if (t.style != VocabStyle.pairs) {
       // blank / spelling categories practise as untimed MCQs with the explanation
       return VbTestPage(env: env, track: t, level: widget.level, practice: true);
@@ -741,7 +741,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(s.t('vb.matchHint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: AC.muted)),
+                            child: Text(s.t('vb.matchHint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: AC.muted).pg),
                           ),
                         ],
                       ),
@@ -775,7 +775,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
                           edge: c.withValues(alpha: 0.45),
                           cut: 14,
                           pad: const EdgeInsets.fromLTRB(10, 10, 10, 2),
-                          fill: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF3F6FA), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFFFF)]),
+                          fill: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFDF6, 0xFFFFFFFF)]),
                           child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -978,7 +978,7 @@ class _VbTestPageState extends State<VbTestPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = Plain.id(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     return ArcadeScaffold(
       title: '${s.t(widget.practice ? 'vbx.practiceMcq' : 'vbx.mcq')}${widget.level >= 0 ? ' · ${s.f('vb.set', {'n': widget.level + 1})}' : ''}',
       subtitle: t.name,

@@ -176,11 +176,11 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
         const SizedBox(height: 14),
         if (_tab == 0) ..._gear() else ..._powerUps(),
         const SizedBox(height: 18),
-        Text(s.t('coins_note'), textAlign: TextAlign.center, style: AvatarText.t(13, color: AvatarColors.faint)),
+        Text(s.t('coins_note'), textAlign: TextAlign.center, style: AvatarText.t(13, color: AvatarColors.faint).pg),
       ],
     );
     return Scaffold(
-      backgroundColor: AvatarColors.bg,
+      backgroundColor: AvatarColors.page,
       appBar: widget.showAppBar
           ? AppBar(
               backgroundColor: AvatarColors.bg,
@@ -313,7 +313,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
                   if (locked)
                     Text(
                       s.f('earn_more', {'level': info.name(lang), 'n': formatCoins(LevelSystem.coinsUntil(l, widget.totalEarned))}),
-                      style: AvatarText.t(13, color: AvatarColors.faint),
+                      style: AvatarText.t(13, color: AvatarColors.faint).pg,
                     ),
                 ],
               ),
@@ -421,7 +421,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     return [
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF3F6FA))), color: const Duo(0xFF211B0A, 0xFFFFFFFF)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF8F2E2, 0xFFF3F6FA))), color: const Duo(0xFF211B0A, 0xFFF7F2E4, 0xFFFFFFFF)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

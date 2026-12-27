@@ -276,7 +276,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
         if (!_paused) _startTicker();
       },
       child: Scaffold(
-        backgroundColor: AC.bg,
+        backgroundColor: AC.page,
         body: SafeArea(
           child: Stack(
             children: [
@@ -307,7 +307,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
                   child: IgnorePointer(
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                      decoration: ShapeDecoration(color: const Duo(0xCC161B26, 0xCCFFFFFF), shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: .6)))),
+                      decoration: ShapeDecoration(color: const Duo(0xCC161B26, 0xFFFFFDF6, 0xCCFFFFFF), shape: ChamferShape(cut: 10, side: BorderSide(color: AC.orange.withValues(alpha: .6)))),
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (var i = 1; i <= 3; i++)
                           Padding(
@@ -357,7 +357,7 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
       child: Row(
         children: [
-          RoundIcon(icon: Icons.arrow_back_rounded, label: 'back', bg: const Duo(0x660B0E14, 0x66FFFFFF), onTap: () => Navigator.of(context).maybePop()),
+          RoundIcon(icon: Icons.arrow_back_rounded, label: 'back', bg: const Duo(0x660B0E14, 0xFFFFFDF6, 0x66FFFFFF), onTap: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 6),
           Hearts(_hearts),
           const Spacer(),
@@ -366,17 +366,17 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
             builder: (_, _) => Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(s.f('dash.dist', {'n': _w.dist.round()}), style: numStyle(22, color: AC.text)),
+                Text(s.f('dash.dist', {'n': _w.dist.round()}), style: numStyle(22, color: AC.text).pg),
                 if (_streak >= 2)
                   Text(
                     s.f('dash.streak', {'n': _streak}),
-                    style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800),
+                    style: tiny.copyWith(color: AC.lime, fontWeight: FontWeight.w800).pg,
                   ),
               ],
             ),
           ),
           SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
-          RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: const Duo(0x660B0E14, 0x66FFFFFF), onTap: _pause),
+          RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: const Duo(0x660B0E14, 0xFFFFFDF6, 0x66FFFFFF), onTap: _pause),
         ],
       ),
     );
@@ -507,7 +507,7 @@ class DashPainter extends CustomPainter {
     final r = math.Random(8);
     return [for (var i = 0; i < 14; i++) (r.nextDouble() * 70 + 40, r.nextInt(4) + 3, r.nextInt(5))];
   }();
-  static const _bookColors = [Duo(0xFF243B6B, 0xFFD5DCE6), Duo(0xFF3A2F6B, 0xFFD5DCE6), Duo(0xFF1F4D57, 0xFFE6EEFA), Duo(0xFF4A3358, 0xFFE6EEFA), Duo(0xFF2E3F57, 0xFFD5DCE6)];
+  static const _bookColors = [Duo(0xFF243B6B, 0xFF243B6B, 0xFFD5DCE6), Duo(0xFF3A2F6B, 0xFF3A2F6B, 0xFFD5DCE6), Duo(0xFF1F4D57, 0xFF1F4D57, 0xFFE6EEFA), Duo(0xFF4A3358, 0xFF4A3358, 0xFFE6EEFA), Duo(0xFF2E3F57, 0xFF2E3F57, 0xFFD5DCE6)];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -520,7 +520,7 @@ class DashPainter extends CustomPainter {
         ..shader = const OpLinear(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Duo(0xFF0D1330, 0xFFFFFFFF), Duo(0xFF2A1F4A, 0xFFF3F6FA), Duo(0xFF3B2A4F, 0xFFE6EEFA)],
+          colors: [Duo(0xFF0D1330, 0xFF0D1330, 0xFFFFFFFF), Duo(0xFF2A1F4A, 0xFF2A1F4A, 0xFFF3F6FA), Duo(0xFF3B2A4F, 0xFF3B2A4F, 0xFFE6EEFA)],
         ).createShader(sky),
     );
     for (final (x, y, b) in _starPts) {
@@ -528,9 +528,9 @@ class DashPainter extends CustomPainter {
       canvas.drawCircle(Offset(x * W, y * gy), 1 + b, Paint()..color = G.hi.withValues(alpha: 0.35 * tw + 0.1));
     }
     final moon = Offset(W * 0.62, gy * 0.3);
-    canvas.drawCircle(moon, 34, Paint()..color = const Duo(0x22FFF1C4, 0x221457B8));
-    canvas.drawCircle(moon, 20, Paint()..color = const Duo(0xFFFFF1C4, 0xFF1457B8));
-    canvas.drawCircle(moon + const Offset(7, -5), 17, Paint()..color = const Duo(0xFF221B42, 0xFFF3F6FA));
+    canvas.drawCircle(moon, 34, Paint()..color = const Duo(0x22FFF1C4, 0x22FFF1C4, 0x221457B8));
+    canvas.drawCircle(moon, 20, Paint()..color = const Duo(0xFFFFF1C4, 0xFFFFF1C4, 0xFF1457B8));
+    canvas.drawCircle(moon + const Offset(7, -5), 17, Paint()..color = const Duo(0xFF221B42, 0xFF221B42, 0xFFF3F6FA));
 
     // far hills
     final off1 = (w.dist * ppm * 0.08) % W;
@@ -542,7 +542,7 @@ class DashPainter extends CustomPainter {
     hills
       ..lineTo(W, gy)
       ..close();
-    canvas.drawPath(hills, Paint()..color = const Duo(0xFF1E2A44, 0xFFF3F6FA));
+    canvas.drawPath(hills, Paint()..color = const Duo(0xFF1E2A44, 0xFF1E2A44, 0xFFF3F6FA));
 
     // mid layer: book-stack towers
     final off2 = w.dist * ppm * 0.3;
@@ -561,7 +561,7 @@ class DashPainter extends CustomPainter {
           Offset(r.left + 5, r.top + 3),
           Offset(r.left + 5, r.bottom - 3),
           Paint()
-            ..color = const Duo(0x33FFFFFF, 0x3317212F)
+            ..color = const Duo(0x33FFFFFF, 0x33FFFFFF, 0x3317212F)
             ..strokeWidth = 2,
         );
         y -= hh;
@@ -570,10 +570,10 @@ class DashPainter extends CustomPainter {
 
     // ground + track
     final ground = Rect.fromLTWH(0, gy, W, H - gy);
-    canvas.drawRect(ground, Paint()..color = const Duo(0xFF141A12, 0xFFE6F4EB));
+    canvas.drawRect(ground, Paint()..color = const Duo(0xFF141A12, 0xFF141A12, 0xFFE6F4EB));
     canvas.drawRect(Rect.fromLTWH(0, gy, W, 6), Paint()..color = AC.lime);
     final off3 = (w.dist * ppm) % 60;
-    final stripe = Paint()..color = const Duo(0x55C9F24D, 0x551457B8);
+    final stripe = Paint()..color = const Duo(0x55C9F24D, 0x55C9F24D, 0x551457B8);
     for (var x = -off3; x < W; x += 60) {
       canvas.drawRect(Rect.fromLTWH(x, gy + 22, 30, 4), stripe);
     }

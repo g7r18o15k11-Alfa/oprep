@@ -94,7 +94,7 @@ void main() {
       for (final r in parts) {
         expect(r.width, closeTo(parts.first.width, .5));
         expect(r.top, parts.first.top);
-        expect(r.height, Duo.light ? 30 : 44);
+        expect(r.height, Duo.simple ? 30 : 44);
       }
       await t.tapAt(Offset(w - 10, 300));
       await settle(t);

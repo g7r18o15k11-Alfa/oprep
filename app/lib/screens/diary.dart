@@ -173,8 +173,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           trailing: TextButton.icon(
                             key: const ValueKey('dy_new_f'),
                             onPressed: _folderName,
-                            icon: const Icon(Icons.create_new_folder_rounded, size: 18, color: C.gold),
-                            label: Text(s.t('dy_new_f'), style: ts(13, w: FontWeight.w800, c: C.gold)),
+                            icon: Icon(Icons.create_new_folder_rounded, size: 18, color: C.gold.pg),
+                            label: Text(s.t('dy_new_f'), style: ts(13, w: FontWeight.w800, c: C.gold).pg),
                           ),
                         ),
                         for (final f in d.folders)
@@ -224,9 +224,9 @@ class _Foot extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         GameBtn(key: const ValueKey('dy_new'), label: s.t('dy_new'), icon: Icons.edit_note_rounded, onTap: onNew),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.lock_rounded, size: 13, color: C.muted),
+          Icon(Icons.lock_rounded, size: 13, color: C.muted.pg),
           const SizedBox(width: 4),
-          Flexible(child: Text(s.t('dy_safe'), key: const ValueKey('dy_safe'), textAlign: TextAlign.center, style: tiny)),
+          Flexible(child: Text(s.t('dy_safe'), key: const ValueKey('dy_safe'), textAlign: TextAlign.center, style: tiny.pg)),
         ]),
       ]),
     );
@@ -440,7 +440,7 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
     final kb = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       appBar: GoldTitleBar(title: s.t('dy_t'), actions: [
-        IconButton(key: const ValueKey('dy_menu'), tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, color: Duo(0xFF1A1205, 0xFFFFFFFF)), onPressed: _menu),
+        IconButton(key: const ValueKey('dy_menu'), tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, color: Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF)), onPressed: _menu),
       ]),
       body: SafeArea(
         top: false,
@@ -456,8 +456,8 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
               onChanged: (v) => d.edit(n, (n) => n.title = v.trim()),
             ),
           ),
-          if (where.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 2, 16, 2), child: Text(where, maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny)),
-          if (!kb && n.about != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text(n.about!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small)),
+          if (where.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 2, 16, 2), child: Text(where, maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.pg)),
+          if (!kb && n.about != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text(n.about!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.pg)),
           if (!kb && canGo)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
@@ -481,7 +481,7 @@ Future<String?> _sheet(BuildContext context, List<(IconData, String, String, boo
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
       builder: (c) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .75),
         child: SafeArea(

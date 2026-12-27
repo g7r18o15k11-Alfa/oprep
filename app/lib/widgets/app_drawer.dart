@@ -232,7 +232,7 @@ class AppDrawer extends StatelessWidget {
           chamfer: true,
           cut: 0,
           accent: C.goldDeep,
-          fill: const Duo(0xFF0D1120, 0xFFFFFFFF),
+          fill: const Duo(0xFF0D1120, 0xFFFFFDF6, 0xFFFFFFFF),
           padding: EdgeInsets.zero,
           child: SafeArea(
             child: ListView(
@@ -314,7 +314,7 @@ class AppDrawer extends StatelessWidget {
                   tag: s.t('dr2_rec'),
                   onTap: () => run((c) => startAppRecording(navigatorKey.currentContext ?? c)),
                 ),
-                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Duo(0xFF64748B, 0xFF56657A), children: app),
+                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Duo(0xFF64748B, 0xFF64748B, 0xFF56657A), children: app),
                 _Section(id: 'help', icon: Icons.support_agent_rounded, title: s.t('dr_g_help'), color: G.cyan, children: help),
                 const SizedBox(height: 6),
                 // सबसे आख़िर में: "ALFA Academy के बारे में"
@@ -353,7 +353,7 @@ class _MasterSpot extends StatelessWidget {
             height: Plain.h(40),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 10, side: BorderSide(color: G.gold1, width: 1.6)),
-              gradient: const OpLinear(colors: [Duo(0xFF4A3508, 0xFFFFFFFF), Duo(0xFF1A1630, 0xFFFFFFFF)], stops: [0, .7]),
+              gradient: const OpLinear(colors: [Duo(0xFF4A3508, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF1A1630, 0xFFF4EBD3, 0xFFFFFFFF)], stops: [0, .7]),
               shadows: [OpGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 10)],
             ),
             child: ShimmerSweep(
@@ -486,7 +486,7 @@ class _Item extends StatelessWidget {
                 ? BoxDecoration(border: Border.all(color: Plain.line), borderRadius: opRadius(Plain.corner))
                 : BoxDecoration(
               gradient: OpLinear(
-                colors: gold ? const [Duo(0xFF3A2B0B, 0xFFFFFFFF), Duo(0xFF1E170A, 0xFFFFFFFF)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFFFF)],
+                colors: gold ? const [Duo(0xFF3A2B0B, 0xFFF9F2E1, 0xFFFFFFFF), Duo(0xFF1E170A, 0xFFF6F0E4, 0xFFFFFFFF)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF)],
               ),
               border: Border(left: BorderSide(color: edge, width: 3)),
               borderRadius: BorderRadius.horizontal(right: opCorner(8)),
@@ -580,12 +580,12 @@ class _SectionState extends State<_Section> {
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(widget.title,
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(Plain.on ? 14.5 : 15, w: FontWeight.w800, c: const Duo(0xFFFFFFFF, 0xFF123F86), h: 1.1)),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(Plain.on ? 14.5 : 15, w: FontWeight.w800, c: const Duo(0xFFFFFFFF, 0xFF14192E, 0xFF123F86), h: 1.1)),
                       ),
                       AnimatedRotation(
                         turns: open ? 0 : -.25,
                         duration: const Duration(milliseconds: 200),
-                        child: DropArrow(icon: Icons.expand_more_rounded, color: const Duo(0xFFFFFFFF, 0xFF1457B8), size: 22),
+                        child: DropArrow(icon: Icons.expand_more_rounded, color: const Duo(0xFFFFFFFF, 0xFF14192E, 0xFF1457B8), size: 22),
                       ),
                     ]),
                   ),
@@ -728,14 +728,14 @@ class _Strip extends StatelessWidget {
                       Container(
                         margin: const EdgeInsets.only(left: 4, right: 2),
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: const Duo(0xFFFFFFFF, 0xFFFDEBEA), borderRadius: opRadius(4)),
+                        decoration: BoxDecoration(color: const Duo(0xFFFFFFFF, 0xFFFFE3DD, 0xFFFDEBEA), borderRadius: opRadius(4)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle /* oval-ok: REC-बिंदु */)),
                           const SizedBox(width: 3),
-                          Text(tag!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
+                          Text(tag!, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
                         ]),
                       ),
-                    const Icon(Icons.chevron_right_rounded, color: C.hi, size: 22),
+                    Icon(Icons.chevron_right_rounded, color: C.hi, size: 22),
                   ]),
                 ),
               ),
@@ -817,7 +817,7 @@ class _EdgePainter extends CustomPainter {
           end: Alignment.bottomCenter,
           colors: [
             C.goldLight.withValues(alpha: .9 * k),
-            const Duo(0xFF22D3EE, 0xFF1457B8).withValues(alpha: .55 * k),
+            const Duo(0xFF22D3EE, 0xFF096876, 0xFF1457B8).withValues(alpha: .55 * k),
             C.gold.withValues(alpha: .9 * k),
           ],
         ).createShader(Offset.zero & s),
@@ -851,7 +851,7 @@ class _DrawerHeader extends StatelessWidget {
       key: const ValueKey('drawer_header'),
       decoration: const ShapeDecoration(
         shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.4)),
-        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1C2244, 0xFFF3F6FA), Duo(0xFF0E1226, 0xFFFFFFFF), Duo(0xFF231A06, 0xFFFFFFFF)]),
+        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1C2244, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF231A06, 0xFFFAF2E1, 0xFFFFFFFF)]),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -889,7 +889,7 @@ class _DrawerHeader extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   constraints: BoxConstraints(minWidth: 40, minHeight: Plain.h(40)),
                   padding: EdgeInsets.zero,
-                  onPressed: () => st.setLook(Duo.light ? 'dark' : 'light'),
+                  onPressed: () => st.setLook(Duo.light ? 'dark' : st.lightLook),
                   icon: Icon(Duo.light ? Icons.dark_mode_rounded : Icons.light_mode_rounded, color: G.gold1));
             }),
             const VoiceReplayButton('menu', intro: true, size: 32),
@@ -922,7 +922,7 @@ class _MakeUsernameBtn extends StatelessWidget {
               child: Container(
                 height: 26,
                 padding: const EdgeInsets.symmetric(horizontal: 9),
-                decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Duo(0xFF1D4ED8, 0xFF1457B8)),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.alternate_email_rounded, size: 15, color: Colors.white),
                   const SizedBox(width: 4),
@@ -945,7 +945,7 @@ class _AlfaCard extends StatelessWidget {
   const _AlfaCard({required this.title, required this.sub, required this.onTap});
   final String title, sub;
   final VoidCallback onTap;
-  static const shape = ChamferBorder(cut: 14, gradient: OpLinear(colors: [Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)]), width: 1.6);
+  static const shape = ChamferBorder(cut: 14, gradient: OpLinear(colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]), width: 1.6);
   @override
   Widget build(BuildContext context) {
     // "ALFA" सुनहरी ढाल में, बाक़ी सफ़ेद
@@ -961,7 +961,7 @@ class _AlfaCard extends StatelessWidget {
         onTap: onTap,
         child: Ink(
           decoration: const BoxDecoration(
-            gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF2A2210, 0xFFF3F6FA), Duo(0xFF121826, 0xFFFFFFFF), Duo(0xFF2A2210, 0xFFF3F6FA)]),
+            gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA), Duo(0xFF121826, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA)]),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
@@ -979,7 +979,7 @@ class _AlfaCard extends StatelessWidget {
                           baseline: TextBaseline.alphabetic,
                           child: ShaderMask(
                             blendMode: BlendMode.srcIn,
-                            shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)]).createShader(r),
+                            shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFF5E3C00, 0xFF1457B8), Duo(0xFFF5C451, 0xFF7F5200, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF9A5C00, 0xFF1457B8)]).createShader(r),
                             child: Text('ALFA', style: ts(16, w: FontWeight.w800, c: C.hi, h: 1.2)),
                           ),
                         ),

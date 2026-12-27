@@ -23,7 +23,10 @@ const _out = String.fromEnvironment('LOOK_OUT', defaultValue: '/tmp/light');
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (_look.isNotEmpty) {
-    setUpAll(() => Duo.light = _look == 'light');
+    setUpAll(() {
+      Duo.light = _look == 'light' || _look == 'white';
+      Duo.simple = _look == 'white';
+    });
     goldenFileComparator = _LookComparator();
   }
   await testMain();
@@ -46,7 +49,7 @@ class _LookComparator extends GoldenFileComparator {
     if (rows.isNotEmpty) {
       await File('$_out/contrast_${name.replaceAll('.png', '')}.tsv').writeAsString([for (final r in rows) '$name\t$r\n'].join());
     }
-    if (_look == 'light') {
+    if (_look == 'white') {
       final off = offPalette(px, img.width, img.height);
       final bad = [
         if (off != null) 'रंग\t${off.$1}\t#${off.$3}\t${off.$2.left.toInt()},${off.$2.top.toInt()},${off.$2.right.toInt()},${off.$2.bottom.toInt()}',
@@ -129,7 +132,7 @@ String _where(Element e) {
   return r.join(' < ');
 }
 
-List<String> lowContrast(ByteData px, int w, int h, {double min = 3.0, bool inkRule = _look == 'light'}) {
+List<String> lowContrast(ByteData px, int w, int h, {double min = 3.0, bool inkRule = _look == 'light' || _look == 'white'}) {
   final out = <String>[];
   final view = RendererBinding.instance.renderViews.first;
   final k = w / view.size.width;

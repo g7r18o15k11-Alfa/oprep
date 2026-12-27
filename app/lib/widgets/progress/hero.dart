@@ -89,8 +89,9 @@ class HeroCard extends StatelessWidget {
             ]),
           ]),
           const SizedBox(height: 6),
-          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक)
+          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक); छूने पर सिक्कों का हिसाब
           OpGesture(
+            key: const ValueKey('pg_xp'),
             behavior: HitTestBehavior.opaque,
             onTap: onCoins,
             child: Reveal(
@@ -123,11 +124,8 @@ class HeroCard extends StatelessWidget {
                     ),
             ),
             const SizedBox(width: 6),
-            if (d.rank != null) ...[
-              _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
-              const SizedBox(width: 5),
-            ],
-            _Pod(key: const ValueKey('pg_wallet'), icon: Icons.monetization_on_rounded, color: PX.gold, text: '${d.wallet}', onTap: onCoins, coin: true),
+            // कुल सिक्के ऊपर की छात्र-पट्टी में हैं, यहाँ दोबारा नहीं (निदेशक, 27 दिसं 2026)
+            if (d.rank != null) _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
           ]),
         ]),
       ),
@@ -163,7 +161,7 @@ class MusicToggle extends StatelessWidget {
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .9), width: 1.2)),
                 gradient: on ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(PX.violet, .7), G.deep(PX.violet, .35)]) : null,
-                color: on ? null : const Duo(0xFF1A2130, 0xFFF3F6FA),
+                color: on ? null : const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -182,11 +180,8 @@ class MusicToggle extends StatelessWidget {
 }
 
 class _Pod extends StatelessWidget {
-  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap, this.coin = false});
+  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap});
   final IconData icon;
-
-  /// आइकन की जगह ऐप वाला सुनहरा सिक्का (निदेशक, 27 दिसं)
-  final bool coin;
   final Color color;
   final String text;
   final VoidCallback? onTap;
@@ -197,9 +192,9 @@ class _Pod extends StatelessWidget {
         child: Container(
           height: 26,
           padding: const EdgeInsets.symmetric(horizontal: 9),
-          decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, .18)),
+          decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, Duo.golden ? .10 : .18)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (coin) const GoldCoin(size: 14) else Icon(icon, size: 15, color: color),
+            Icon(icon, size: 15, color: color),
             const SizedBox(width: 4),
             Text(text, style: numStyle(13, color: color)),
           ]),
@@ -215,9 +210,9 @@ class _Flame extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    const color = PX.orange;
+    final color = Plain.on ? Plain.green : PX.orange;
     final on = streak > 0;
-    final base = Icon(Icons.local_fire_department_rounded, size: 22, color: on ? color : C.faint);
+    final base = Icon(Icons.local_fire_department_rounded, size: 22, color: on ? color : (Duo.golden ? C.muted : C.faint));
     Widget ic = base;
     if (on) {
       ic = ClockBuilder<int>(
@@ -225,7 +220,7 @@ class _Flame extends StatelessWidget {
         still: 6,
         builder: (context, k) {
           final a = (k < 6 ? k : 12 - k) / 6;
-          return Transform.scale(scale: 1 + .08 * a, child: Icon(Icons.local_fire_department_rounded, size: 22, color: Color.lerp(color, G.gold1, .35 * a)));
+          return Transform.scale(scale: 1 + .08 * a, child: Icon(Icons.local_fire_department_rounded, size: 22, color: opShade(color, G.gold1, .35 * a)));
         },
       );
     }

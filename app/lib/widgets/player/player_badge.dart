@@ -328,7 +328,7 @@ class PlayerHexAvatar extends StatelessWidget {
               decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), gradient: OpLinear(colors: [tc[0], tc[1]])),
               child: Text(tagText,
                   maxLines: 1,
-                  style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: tagSize, color: const Duo(0xFF1B1405, 0xFFFFFFFF), height: 1.25)),
+                  style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: tagSize, color: const Duo(0xFF1B1405, 0xFF1B1405, 0xFFFFFFFF), height: 1.25)),
             ),
           ),
       ]),
@@ -471,7 +471,7 @@ class PlayerRankChip extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(text,
               maxLines: 1,
-              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: height * .58, color: const Duo(0xFF1B1405, 0xFFFFFFFF), height: 1.1)),
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: height * .58, color: const Duo(0xFF1B1405, 0xFF1B1405, 0xFFFFFFFF), height: 1.1)),
         ),
       ),
     );
@@ -527,7 +527,7 @@ class _FitName extends StatelessWidget {
         if (glow) return GoldHeading(text, size: f, bracket: false, padding: EdgeInsets.zero);
         return ShaderMask(
           blendMode: BlendMode.srcIn,
-          shaderCallback: (r) => const OpLinear(colors: [G.hi, Duo(0xFFFFE27A, 0xFF1457B8), Duo(0xFFFFB300, 0xFF1457B8)], stops: [0, .55, 1]).createShader(r),
+          shaderCallback: (r) => const OpLinear(colors: [G.hi, Duo(0xFFFFE27A, 0xFF6B4500, 0xFF1457B8), Duo(0xFFFFB300, 0xFF9A5C00, 0xFF1457B8)], stops: [0, .55, 1]).createShader(r),
           child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style(f)),
         );
       });

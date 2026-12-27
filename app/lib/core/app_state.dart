@@ -232,6 +232,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
         if (levelPromptDay != null) 'lpd': levelPromptDay,
         'fx': {'snd': soundOn, 'hap': hapticOn, if (!musicOn) 'mus': false, if (liteFx != null) 'lite': liteFx},
         if (look != 'dark') 'look': look,
+        if (lightLook == 'white') 'lightLook': lightLook,
         if (!boardVisible) 'bv': false,
         if (!shareStudying) 'shs': false,
         if (caTag != null) 'cat': caTag,
@@ -425,11 +426,15 @@ class AppState extends ChangeNotifier with SafeNotifier {
     arcade.progress.studyMusicOn = false;
   }
 
-  /// थीम: 'dark' (पहले से) · 'light' · 'system' (फ़ोन जैसा) — core/theme_mode.dart
+  /// थीम: 'dark' (पहले से) · 'light' (सुनहरा) · 'white' (सादा सफ़ेद) · 'system' (फ़ोन जैसा) — core/theme_mode.dart
   String look = 'dark';
+
+  /// साइड-पैनल का एक-टैप बटन डार्क से इसी उजली थीम पर लौटता है
+  String lightLook = 'light';
   void setLook(String v) {
     if (v == look) return;
     look = v;
+    if (v == 'light' || v == 'white') lightLook = v;
     readPick = null; // नोट्स भी नई थीम में खुलें
     save();
   }
@@ -635,7 +640,8 @@ class AppState extends ChangeNotifier with SafeNotifier {
       musicOn = fx['mus'] != false;
       liteFx = fx['lite'] as bool?;
     }
-    look = switch (j['look']) { 'light' => 'light', 'system' => 'system', _ => 'dark' };
+    look = switch (j['look']) { 'light' => 'light', 'white' => 'white', 'system' => 'system', _ => 'dark' };
+    lightLook = j['lightLook'] == 'white' || look == 'white' ? 'white' : 'light';
     boardVisible = j['bv'] != false;
     shareStudying = j['shs'] != false;
     caTag = j['cat'] as String?;

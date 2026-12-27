@@ -59,7 +59,7 @@ const _shot = ValueKey('cat_shot');
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(fonts);
-  tearDown(() => Duo.light = false);
+  tearDown(() => Duo.light = Duo.simple = false);
 
   late AppState st;
   late Manifest m;
@@ -174,7 +174,7 @@ void main() {
     };
     final bad = <String>[];
     Future<void> open(Widget w) async {
-      st.setLook('light');
+      st.setLook('white');
       await t.pumpWidget(const SizedBox());
       await t.pumpWidget(LookScope(st: st, child: RepaintBoundary(key: _shot, child: x.app(st, w))));
       await t.pump();

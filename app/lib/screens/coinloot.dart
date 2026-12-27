@@ -323,7 +323,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
 
     Widget label(String t) => Padding(
           padding: const EdgeInsets.only(top: 9, bottom: 5, left: 2),
-          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.lift(pal.accent, .45), height: 1.1)),
+          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.liftPg(pal.accent, .45), height: 1.1)),
         );
 
     return CommPage(
@@ -337,7 +337,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
             child: Text(s.f('lt_need_short', {'e': entry, 'b': st.coins.balance}),
-                key: const ValueKey('lt_create_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFFFFB4B4, 0xFFC02020), height: 1.2)),
+                key: const ValueKey('lt_create_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFFFFB4B4, 0xFFBD0505, 0xFFC02020), height: 1.2)),
           ),
         GameBtn(key: const ValueKey('lt_create_go'), label: s.f('lt_create_go', {'e': entry}), icon: Icons.bolt_rounded, height: 44, loop: canPay, onTap: busy || !canPay ? null : _go),
       ]),
@@ -373,7 +373,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
           child: Row(children: [
             const GoldCoin(size: 22),
             const SizedBox(width: 9),
-            Expanded(child: Text(s.f('s7_lt_pot_line', {'p': pot, 's': share}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Duo(0xFFFFE9A8, 0xFF1457B8), height: 1.25))),
+            Expanded(child: Text(s.f('s7_lt_pot_line', {'p': pot, 's': share}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Duo(0xFFFFE9A8, 0xFF775A03, 0xFF1457B8), height: 1.25))),
           ]),
         ),
       ],
@@ -451,7 +451,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         null => CommPage(title: s.t('lt_name'), icon: Icons.bolt_rounded, phase: widget.phase, children: const [SizedBox(height: 40), Loading()]),
         // लॉबी/नतीजा = पूरा पन्ना (PlayerBar → शीर्षक → पॉट); v0.3.7: लॉबी के नीचे छोड़ें (लाल) · चालू करें (हरा)
         'lobby' || 'done' => CommPage(
-            // शीर्षक "सिक्का लूट" (मोड का नाम "सवाल-जवाब" कम्युनिटी के सवाल-जवाब पन्ने से टकराता था) — मोड नीचे चिप में
+            // शीर्षक "Coin Loot" (मोड का नाम "सवाल-जवाब" कम्युनिटी के सवाल-जवाब पन्ने से टकराता था) — मोड नीचे चिप में
             title: s.t('lt_name'),
             icon: Icons.bolt_rounded,
             phase: widget.phase,
@@ -461,7 +461,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           ),
         // खेल: केवल पतला HUD (पढ़ाई-क्षेत्र शांत — पृष्ठभूमि स्थिर)
         _ => Scaffold(
-            backgroundColor: G.bg,
+            backgroundColor: G.page,
             body: CommBackdrop(
               phase: widget.phase ?? .35,
               child: SafeArea(
@@ -473,7 +473,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text('${s.t('lt_name')} · ${s.t(r!.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa')}',
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: C.hi, height: 1.1)),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: C.hi.pg, height: 1.1)),
                       ),
                       _PotChip(pot: svc.tally.pot),
                     ]),
@@ -558,7 +558,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
               decoration: ShapeDecoration(shape: SlantBorder(slant: 10, side: BorderSide(color: modeK.withValues(alpha: .8), width: 1.3)), color: modeK.withValues(alpha: .13)),
               child: Row(children: [
-                Icon(r.mode == LootMode.fff ? Icons.flash_on_rounded : Icons.forum_rounded, size: 18, color: G.lift(modeK, .35)),
+                Icon(r.mode == LootMode.fff ? Icons.flash_on_rounded : Icons.forum_rounded, size: 18, color: G.liftPg(modeK, .35)),
                 const SizedBox(width: 7),
                 Expanded(
                   child: FittedBox(
@@ -568,7 +568,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                       [s.t(r.mode == LootMode.fff ? 'lt_mode_fff' : 'lt_mode_qa'), s.f('lt_nq', {'n': r.nq}), r.sname].join('  ·  '),
                       key: const ValueKey('lt_room_line'),
                       maxLines: 1,
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: C.hi, height: 1.1),
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: C.hi.pg, height: 1.1),
                     ),
                   ),
                 ),
@@ -700,7 +700,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
       padding: const EdgeInsets.fromLTRB(8, 22, 8, 20),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 16, side: BorderSide(color: pal.accent.withValues(alpha: .7), width: 1.4)),
-        gradient: OpLinear(colors: [pal.strips[0].withValues(alpha: .16), const Duo(0xCC0A0820, 0xCCFFFFFF), pal.strips[1].withValues(alpha: .16)]),
+        gradient: OpLinear(colors: [pal.strips[0].withValues(alpha: .16), const Duo(0xCC0A0820, 0xFFFFFDF6, 0xCCFFFFFF), pal.strips[1].withValues(alpha: .16)]),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(child: side('A', a, two ? 1 : 2, sz)),
@@ -715,10 +715,10 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           Row(mainAxisSize: MainAxisSize.min, children: [
             const GoldCoin(size: 20),
             const SizedBox(width: 5),
-            Text('${r.pot}', style: numStyle(22, color: const Duo(0xFFFFE08A, 0xFF1457B8)).copyWith(height: 1)),
+            Text('${r.pot}', style: numStyle(22, color: const Duo(0xFFFFE08A, 0xFF775903, 0xFF1457B8)).copyWith(height: 1)),
           ]),
           const SizedBox(height: 2),
-          Text(AppScope.of(context).s.t('lt_pot'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFFFFE08A, 0xFF1457B8), height: 1.1)),
+          Text(AppScope.of(context).s.t('lt_pot'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFFFFE08A, 0xFF775903, 0xFF1457B8), height: 1.1)),
         ]),
         Expanded(child: side('B', b, two ? 1 : 2, sz)),
       ]),
@@ -807,7 +807,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
       label: '',
       tooltip: s.t(host ? 'lt_cancel' : 'lt_leave'),
       icon: Icons.close_rounded,
-      color: const Duo(0xFFF87171, 0xFFC02020),
+      color: const Duo(0xFFF87171, 0xFFBE0909, 0xFFC02020),
       filled: false,
       onTap: () async {
         final ok = await confirm(context, s.t(host ? 'lt_cancel_q' : 'lt_leave_q'), s.f('lt_refund_b', {'e': r.entry}), s.t(host ? 'lt_cancel' : 'lt_leave'));
@@ -935,10 +935,10 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         if (wait > Duration.zero) {
           final qq = _question(q!);
           body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            QuestionBody(q: qq, lang: qq.showLang(lang)),
+            OnPaper(child: QuestionBody(q: qq, lang: qq.showLang(lang))),
             const SizedBox(height: 24),
-            Center(child: Text('${(wait.inMilliseconds + 999) ~/ 1000}', style: numStyle(64, color: C.gold))),
-            Center(child: Text(s.t('lt_get_ready'), style: small)),
+            Center(child: Text('${(wait.inMilliseconds + 999) ~/ 1000}', style: numStyle(64, color: C.gold.pg))),
+            Center(child: Text(s.t('lt_get_ready'), style: small.pg)),
           ]);
         } else {
           body = QuestionView(
@@ -988,7 +988,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 10, side: BorderSide(color: CommPalette.of().accent.withValues(alpha: .55))),
-          gradient: const OpLinear(colors: [Duo(0xF0141A3A, 0xF0F3F6FA), Duo(0xF00B1022, 0xF0FFFFFF)]),
+          gradient: const OpLinear(colors: [Duo(0xF0141A3A, 0xF0F4EBD3, 0xF0F3F6FA), Duo(0xF00B1022, 0xF0FFFDF6, 0xF0FFFFFF)]),
         ),
         child: Column(children: [
           Row(children: [
@@ -1022,7 +1022,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 7, side: BorderSide(color: mine ? k : G.line, width: mine ? 1.5 : 1)),
-        gradient: OpLinear(colors: [G.deep(k, .4), const Duo(0xF00E1226, 0xF0FFFFFF)]),
+        gradient: OpLinear(colors: [G.deep(k, .4), const Duo(0xF00E1226, 0xF0FFFDF6, 0xF0FFFFFF)]),
       ),
       child: Row(children: [
         Expanded(
@@ -1052,7 +1052,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         child: Column(children: [
           CommHexIcon(icon, color: CommPalette.of().accent, size: 52),
           const SizedBox(height: 12),
-          const SizedBox(width: 120, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Duo(0x33FFFFFF, 0x3317212F))),
+          const SizedBox(width: 120, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Duo(0x33FFFFFF, 0x3314192E, 0x3317212F))),
           const SizedBox(height: 12),
           Text(AppScope.of(context).s.t(k), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted), textAlign: TextAlign.center),
         ]),
@@ -1105,7 +1105,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               const SizedBox(height: 8),
               Text(
                 s.f('lt_card_ans', {'a': String.fromCharCode(65 + c.q.answer), 't': optionLine(c.q, c.q.showLang(lang), c.q.answer)}),
-                style: const TextStyle(fontSize: 13.5, color: Duo(0xFF7CF5B0, 0xFF0F7036), fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: 13.5, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036), fontWeight: FontWeight.w700),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1152,7 +1152,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         CommCard(
           color: G.amber,
           child: Row(children: [
-            Expanded(child: Text(s.t('lt_mismatch'), style: const TextStyle(fontFamily: 'Mukta', color: Duo(0xFFFFE08A, 0xFF1457B8), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3))),
+            Expanded(child: Text(s.t('lt_mismatch'), style: const TextStyle(fontFamily: 'Mukta', color: Duo(0xFFFFE08A, 0xFF775903, 0xFF1457B8), fontWeight: FontWeight.w700, fontSize: 13, height: 1.3))),
             const SizedBox(width: 6),
             CommChipBtn(
               label: s.t('ch_report'),
@@ -1209,7 +1209,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
                     childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     iconColor: C.hi70,
                     collapsedIconColor: C.hi70,
-                    title: Text(s.f('lt_res_q', {'i': stp.i + 1}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: C.hi, height: 1.1)),
+                    title: Text(s.f('lt_res_q', {'i': stp.i + 1}), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: C.hi, height: 1.1)),
                     subtitle: Text(
                       switch (stp.event) {
                         LootEvent.none => s.t('lt_step_none'),
@@ -1244,9 +1244,9 @@ class _PotChip extends StatelessWidget {
       key: const ValueKey('lt_pot'),
       height: 30,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2.withValues(alpha: .8))), color: const Duo(0xCC2A1E06, 0xCCFFFFFF)),
+      decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2.withValues(alpha: .8))), color: const Duo(0xCC2A1E06, 0xFFFBF2E0, 0xCCFFFFFF)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(s.t('lt_pot'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Duo(0xFFFFE08A, 0xFF1457B8), fontWeight: FontWeight.w800)),
+        Text(s.t('lt_pot'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Duo(0xFFFFE08A, 0xFF775903, 0xFF1457B8), fontWeight: FontWeight.w800)),
         const SizedBox(width: 6),
         const GoldCoin(size: 16),
         const SizedBox(width: 4),

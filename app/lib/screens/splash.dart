@@ -11,30 +11,30 @@ class SplashView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: C.bg,
+      color: C.page,
       child: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const _Logo(),
           const SizedBox(height: 18),
-          const Text.rich(
+          Text.rich(
             TextSpan(children: [
-              TextSpan(text: 'O', style: TextStyle(color: C.lime)),
-              TextSpan(text: 'Prep', style: TextStyle(color: C.text)),
+              TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.lime.pg)),
+              TextSpan(text: 'Prep', style: TextStyle(color: C.text.pg)),
             ]),
             style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 52, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], letterSpacing: -1.5, decoration: TextDecoration.none),
           ),
           // सिपाही-ऐप (flavor constable): "OPrep · बिहार पुलिस सिपाही"
-          if (Flavor.isConstable) ...const [
+          if (Flavor.isConstable) ...[
             SizedBox(height: 2),
             Text('बिहार पुलिस सिपाही',
                 key: ValueKey('splash_flavor'),
-                style: TextStyle(fontFamily: 'Mukta', fontSize: 22, fontWeight: FontWeight.w800, color: C.gold, decoration: TextDecoration.none)),
+                style: TextStyle(fontFamily: 'Mukta', fontSize: 22, fontWeight: FontWeight.w800, color: C.gold, decoration: TextDecoration.none).pg),
           ],
           const SizedBox(height: 6),
-          const Text('Powered by ALFA Academy',
-              style: TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, color: C.muted, decoration: TextDecoration.none)),
+          Text('Powered by ALFA Academy',
+              style: TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, color: C.muted.pg, decoration: TextDecoration.none)),
           const SizedBox(height: 40),
-          const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: C.lime)),
+          SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: Plain.on ? Plain.green : C.lime.pg)),
         ]),
       ),
     );

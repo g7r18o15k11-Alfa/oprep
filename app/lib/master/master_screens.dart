@@ -173,7 +173,7 @@ class _HomeBody extends StatelessWidget {
             mbStat(m.f('mb_n_q', {'n': _fmt(exam.count('q'))}), fg: G.text),
             if (exam.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(exam.count('own'))}), fg: G.gold1),
             mbStat(m.f('mb_n_facts', {'n': _fmt(exam.count('f'))}), fg: G.text),
-            if (exam.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF0F7036)),
+            if (exam.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF126D38, 0xFF0F7036)),
           ]),
           if (exam.id == 'agniveer') ...[const SizedBox(height: 6), Text(m.t('mb_pick_note_agni'), style: small)],
           if (exam.syllabus != null) ...[
@@ -210,7 +210,7 @@ class _HomeBody extends StatelessWidget {
           },
         ),
       ],
-      MbSecHead(m.t('mb_subjects'), top: 16, trailing: Text('${subjects.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 16, color: G.muted))),
+      MbSecHead(m.t('mb_subjects'), top: 16, trailing: Text('${subjects.length}', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 16, color: G.muted.pg))),
       for (var i = 0; i < subjects.length; i++) ...[
         _SubjectTile(subject: subjects[i], exam: exam, profile: profile, index: i),
         const SizedBox(height: 7),
@@ -266,7 +266,7 @@ class MasterExamPicker extends StatelessWidget {
           final reg = snap.data!;
           final current = st.masterExam;
           return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
-            Text(m.t('mb_pick_sub'), style: small),
+            Text(m.t('mb_pick_sub'), style: small.pg),
             for (final g in reg.groups.where((g) => reg.exams.any((e) => e.group == g.id && examShown(e.id)))) ...[
               MbSecHead(g.name(st.lang)),
               for (final e in reg.exams.where((e) => e.group == g.id && examShown(e.id)))
@@ -280,8 +280,8 @@ class MasterExamPicker extends StatelessWidget {
                     stats: [
                       mbStat(m.f('mb_n_q', {'n': _fmt(e.count('q'))}), fg: G.text),
                       if (e.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(e.count('own'))}), fg: G.gold1),
-                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFF1457B8)),
-                      if (e.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF0F7036)),
+                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFFBD0505, 0xFF1457B8)),
+                      if (e.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF126D38, 0xFF0F7036)),
                     ],
                     trailing: e.id == current ? const SizedBox.shrink() : null,
                     onTap: Flavor.isConstable
@@ -341,7 +341,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 28), children: [
         // समीक्षा 09: English में भी अध्याय/टॉपिक हिंदी में — वही "Hindi only" टैग
         Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(widget.exam.name(st.lang), style: small),
+          Text(widget.exam.name(st.lang), style: small.pg),
           const HindiOnlyTag(),
         ]),
         const SizedBox(height: 6),
@@ -403,7 +403,7 @@ class _FileBadge extends StatelessWidget {
         final local = s.data != FileState.remote;
         return Tooltip(
           message: local ? m.t('mb_offline_ok') : m.t('mb_needs_net'),
-          child: Icon(local ? Icons.offline_pin_rounded : Icons.cloud_download_outlined, color: local ? const Duo(0xFF6EE7A0, 0xFF0F7036) : G.faint, size: 19),
+          child: Icon(local ? Icons.offline_pin_rounded : Icons.cloud_download_outlined, color: local ? const Duo(0xFF6EE7A0, 0xFF126D38, 0xFF0F7036) : G.faint, size: 19),
         );
       },
     );
@@ -433,7 +433,7 @@ class MasterTopicScreen extends StatelessWidget {
             child: MbStrip(
               key: ValueKey('master_sub_${s.code}'),
               color: G.cyan,
-              lead: MbIndex('${i + 1}', color: const Duo(0xFF1C8FB5, 0xFF1457B8)),
+              lead: MbIndex('${i + 1}', color: const Duo(0xFF1C8FB5, 0xFF1C8FB5, 0xFF1457B8)),
               title: s.name(st.lang),
               titleSize: 14.5,
               stats: [
@@ -442,7 +442,7 @@ class MasterTopicScreen extends StatelessWidget {
                 if (profile.nodes[s.code]!.freq > 0) _fire(m, profile.nodes[s.code]!.freq),
                 // नोट्स = छोटा हरा चिह्न (पट्टी एक ही पंक्ति में रहे)
                 if ([...s.notes, ...topic.notes].isNotEmpty)
-                  Semantics(label: m.t('mb_notes_alfa'), child: const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.chrome_reader_mode_rounded, size: 17, color: Duo(0xFF6EE7A0, 0xFF0F7036)))),
+                  Semantics(label: m.t('mb_notes_alfa'), child: const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.chrome_reader_mode_rounded, size: 17, color: Duo(0xFF6EE7A0, 0xFF126D38, 0xFF0F7036)))),
               ],
               onTap: () => Navigator.push(context, page(MasterSubtopicScreen(exam: exam, profile: profile, sub: s))),
             ),
@@ -458,7 +458,7 @@ class _Crumb extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Text(text,
-      maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25));
+      maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted.pg, height: 1.25));
 }
 
 // ======================================================================= उप-टॉपिक
@@ -610,15 +610,15 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                 OpBtn(label: m.f('mb_show_more', {'n': facts.length - _factsShown}), kind: OpBtnKind.dark, height: 38, fontSize: 13.5, icon: Icons.expand_more_rounded, onTap: () => setState(() => _factsShown += 30)),
             ],
             if (qs.isNotEmpty) ...[
-              MbSecHead(m.t('mb_mcq'), top: 12, trailing: Text('${qs.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted))),
+              MbSecHead(m.t('mb_mcq'), top: 12, trailing: Text('${qs.length}', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted.pg))),
               // #11: ऊपर निर्देश, और पहला MCQ पहले से खुला (उदाहरण)
               Padding(
                 key: const ValueKey('master_q_hint'),
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.touch_app_rounded, size: 17, color: G.cyan)),
+                  Padding(padding: const EdgeInsets.only(top: 1), child: Icon(Icons.touch_app_rounded, size: 17, color: G.cyan.pg)),
                   const SizedBox(width: 5),
-                  Expanded(child: Text(m.t('mbE_q_hint'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: G.text, height: 1.3))),
+                  Expanded(child: Text(m.t('mbE_q_hint'), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: G.text.pg, height: 1.3))),
                 ]),
               ),
               for (final (i, q) in qs.take(_qShown).indexed)
@@ -648,7 +648,7 @@ class _NoteSlot extends StatelessWidget {
     // एक टॉपिक पर कई नोट्स (जैसे सिपाही के दो अध्याय): छोटी सूची से चुनें
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Duo(0xFF111630, 0xFFFFFFFF),
+      backgroundColor: const Duo(0xFF111630, 0xFFFFFDF6, 0xFFFFFFFF),
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), children: [
           Text(title, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi)),
@@ -681,11 +681,11 @@ class _NoteSlot extends StatelessWidget {
     return OpCard(
       key: ValueKey('master_note_$kind'),
       edge: has ? G.green.withValues(alpha: .8) : G.line,
-      fill: OpLinear(colors: [G.deep(k, has ? .45 : .2), const Duo(0xFF111630, 0xFFFFFFFF)]),
+      fill: OpLinear(colors: [G.deep(k, has ? .45 : .2), const Duo(0xFF111630, 0xFFFFFDF6, 0xFFFFFFFF)]),
       pad: const EdgeInsets.fromLTRB(10, 8, 8, 8),
       onTap: has ? () => _open(context) : null,
       child: Row(children: [
-        Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? const Duo(0xFF6EE7A0, 0xFF0F7036) : G.faint, size: 22),
+        Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? const Duo(0xFF6EE7A0, 0xFF126D38, 0xFF0F7036) : G.faint, size: 22),
         const SizedBox(width: 7),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -734,14 +734,14 @@ class _FactTile extends StatelessWidget {
 class _AskedBox extends StatelessWidget {
   const _AskedBox(this.text);
   final String text;
-  static const fg = Duo(0xFFFFB25C, 0xFF1457B8);
+  static const fg = Duo(0xFFFFB25C, 0xFF904E04, 0xFF1457B8);
   @override
   Widget build(BuildContext context) => Container(
         key: const ValueKey('master_asked_n'),
         padding: const EdgeInsets.fromLTRB(7, 2, 9, 2),
         decoration: const ShapeDecoration(
-          color: Duo(0x40FF8A1A, 0x401457B8),
-          shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFF1457B8), width: 1.3)),
+          color: Duo(0x40FF8A1A, 0x40954B04, 0x401457B8),
+          shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFF864F03, 0xFF1457B8), width: 1.3)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.repeat_rounded, size: 13, color: fg),

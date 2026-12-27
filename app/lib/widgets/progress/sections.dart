@@ -125,7 +125,7 @@ class _HexPainter extends CustomPainter {
       ..lineTo(0, h * .25)
       ..close();
     if (!lite) canvas.drawPath(p, Paint()..color = c.withValues(alpha: .30)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFFFF)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6, 0xFFFFFFFF)]));
     canvas.drawPath(
         p,
         Paint()
@@ -346,7 +346,7 @@ class SegToggle extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         // समीक्षा 12 🟠8(ख): ओवल कैप्सूल नहीं — तिरछा आयताकार (बाक़ी बटनों जैसा)
         decoration: ShapeDecoration(
-          color: const Duo(0x4D000000, 0xCCFFFFFF),
+          color: const Duo(0x4D000000, 0xCCFFFDF6, 0xCCFFFFFF),
           shape: SlantBorder(slant: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [

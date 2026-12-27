@@ -80,7 +80,7 @@ class MbStrip extends StatelessWidget {
       constraints: BoxConstraints(minHeight: Plain.h(50)),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 9, side: BorderSide(color: Plain.on ? Plain.line : k.withValues(alpha: .55), width: 1.1)),
-        gradient: OpLinear(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFFFF)], stops: const [0, .6]),
+        gradient: OpLinear(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .6]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: Plain.on ? 0 : 9, bottom: 0, child: Container(width: Plain.on ? 3 : 4, color: k)),
@@ -121,7 +121,7 @@ class MbStrip extends StatelessWidget {
 Widget mbStat(String text, {Color fg = G.muted, IconData? icon}) => OpTag(text, fg: fg, icon: icon, size: 11);
 
 /// 🔥 PYQ-आवृत्ति टैग (आग = नारंगी)
-Widget mbFire(String text) => OpTag(text, fg: const Duo(0xFFFFB36B, 0xFF1457B8), bg: const Duo(0x33FF7A1A, 0x331457B8), icon: Icons.local_fire_department_rounded, size: 11);
+Widget mbFire(String text) => OpTag(text, fg: const Duo(0xFFFFB36B, 0xFF954B04, 0xFF1457B8), bg: const Duo(0x33FF7A1A, 0x339A4304, 0x331457B8), icon: Icons.local_fire_department_rounded, size: 11);
 
 /// "पिछले वर्षों के पूरे पेपर हर पाली में" — लाल चमकती पट्टी (निदेशक: बहुत ज़रूरी)। स्क्रीन का एक ही लूप
 /// (ShimmerSweep; GfxScope.still में स्थिर)।
@@ -160,11 +160,11 @@ class MbPapersBand extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 6, 14, 6),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: OpLinear(colors: [Duo(0xFFB0101E, 0xFFC02020), G.danger2, Duo(0xFFFF4D3D, 0xFFC62828)], stops: [0, .55, 1]),
-        shadows: [OpGlow(color: Duo(0x88FF2A2A, 0x88C62828), blurRadius: 14), OpGlow(color: G.dangerLip, offset: Offset(0, 3.5))],
+        gradient: OpLinear(colors: [Duo(0xFFB0101E, 0xFFB0101E, 0xFFC02020), G.danger2, Duo(0xFFFF4D3D, 0xFFFF4D3D, 0xFFC62828)], stops: [0, .55, 1]),
+        shadows: [OpGlow(color: Duo(0x88FF2A2A, 0x88FF2A2A, 0x88C62828), blurRadius: 14), OpGlow(color: G.dangerLip, offset: Offset(0, 3.5))],
       ),
       child: Row(children: [
-        const Icon(Icons.local_fire_department_rounded, color: Duo(0xFFFFE27A, 0xFF1457B8), size: 24),
+        const Icon(Icons.local_fire_department_rounded, color: Duo(0xFFFFE27A, 0xFFFFE27A, 0xFF1457B8), size: 24),
         const SizedBox(width: 8),
         Expanded(
           child: Text(title,

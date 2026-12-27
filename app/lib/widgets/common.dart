@@ -47,7 +47,7 @@ class Box extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = opRadius(radius);
     // v0.3.1: आम कार्ड "नकली काँच" — पीछे की aurora हल्की झलके (lite में ठोस)
-    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Duo(0xD9151A23, 0xD9FFFFFF)) : color;
+    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Duo(0xD9151A23, 0xFFFFFDF6, 0xD9FFFFFF)) : color;
     final border = Plain.on && this.border != null ? Plain.line : this.border;
     // गेम-रूप (19 दिसं): आम कार्ड (default गोलाई) के कोने कटे; छोटे/गोल (chip, pill) वैसे ही
     if (radius == 18) {
@@ -77,9 +77,12 @@ class Box extends StatelessWidget {
 
 /// चुनाव वाला बटन (भाषा, परीक्षा, फ़िल्टर…) — कम-से-कम 44 px ऊँचा
 class Choice extends StatelessWidget {
-  const Choice({super.key, required this.label, required this.selected, required this.onTap, this.pill = false, this.icon});
+  const Choice({super.key, required this.label, required this.selected, required this.onTap, this.pill = false, this.icon, this.many = false});
   final String label;
   final bool selected;
+
+  /// एक से ज़्यादा चुने जा सकते हैं: सफ़ेद थीम में चुना हुआ हरा (चालू)
+  final bool many;
   final bool pill;
   final IconData? icon;
   final VoidCallback? onTap;
@@ -97,8 +100,8 @@ class Choice extends StatelessWidget {
         // दौर 2 (जाँच-रिपोर्ट #18): पहले `Box(radius: pill ? 999 : 12)` — गोल-कोने/पूरा ओवल (pill) बटन, जो ओवल-जाँच (regex)
         // से भी छूट जाता था। अब हर Choice तिरछा आयत (SlantBorder); [pill] केवल थोड़ी चौड़ी भीतरी जगह।
         child: Material(
-          color: Plain.on ? (selected ? Plain.blue : Plain.white) : (selected ? C.tint(C.gold, .20) : C.fieldFill),
-          shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? C.gold : C.fieldLine, width: selected ? 1.6 : 1.2)),
+          color: Plain.on ? (selected ? (many ? Plain.green : Plain.blue) : Plain.white) : (selected ? C.tint(C.gold, .20) : C.fieldFill),
+          shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? (many ? C.tick : C.gold) : C.fieldLine, width: selected ? 1.6 : 1.2)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -139,7 +142,7 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!outline) return PrimaryBtn(label, icon: icon, onPressed: onPressed, disabledReason: disabledReason);
-    return TonalBtn(label, color: color ?? const Duo(0xFFD5DBE5, 0xFF56657A), icon: icon, onPressed: onPressed);
+    return TonalBtn(label, color: color ?? const Duo(0xFFD5DBE5, 0xFF3A425E, 0xFF56657A), icon: icon, onPressed: onPressed);
   }
 }
 
@@ -153,7 +156,7 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: ShapeDecoration(color: Duo.light && bg == C.line ? const Duo(0xFFEDE4CC, 0xFFE6EEFA) : bg, shape: const SlantBorder(slant: 5)),
+      decoration: ShapeDecoration(color: Duo.light && bg == C.line ? const Duo(0xFFEDE4CC, 0xFFEDE4CC, 0xFFE6EEFA) : bg, shape: const SlantBorder(slant: 5)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
         Flexible(child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color, height: 1.3))),
@@ -192,7 +195,7 @@ class ProTag extends StatelessWidget {
   const ProTag({super.key});
   @override
   Widget build(BuildContext context) =>
-      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF3F6FA), icon: Icons.workspace_premium_rounded);
+      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA), icon: Icons.workspace_premium_rounded);
 }
 
 class SecondaryTag extends StatelessWidget {
@@ -251,13 +254,16 @@ class Bar extends StatelessWidget {
 }
 
 class Stars extends StatelessWidget {
-  const Stars({super.key, required this.got, required this.max, this.size = 16});
+  const Stars({super.key, required this.got, required this.max, this.size = 16, this.onPage = false});
   final int got, max;
+
+  /// सीधे पन्ने की पृष्ठभूमि पर (लाइट थीम में वह गहरी है)
+  final bool onPage;
   final double size;
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < math.max(max, 1); i++)
-          Icon(i < got ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < got ? C.gold : (i < max ? C.faint : C.line)),
+          Icon(i < got ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: onPage ? (i < got ? C.gold.pg : C.faint.pg) : (i < got ? C.gold : (i < max ? C.faint : C.line))),
       ]);
 }
 
@@ -295,7 +301,7 @@ class CoinChip extends StatelessWidget {
     }
     final chip = Container(
       padding: EdgeInsets.symmetric(horizontal: big ? 12 : 10, vertical: big ? 7 : 5),
-      decoration: const ShapeDecoration(color: Duo(0xFF2A2210, 0xFFF3F6FA), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
+      decoration: const ShapeDecoration(color: Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.toll_rounded, color: C.gold, size: big ? 20 : 16),
         const SizedBox(width: 4),
@@ -515,8 +521,8 @@ class ReadSizeButtons extends StatelessWidget {
                       height: Plain.on ? 26 : 30,
                       alignment: Alignment.center,
                       decoration: ShapeDecoration(
-                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Duo(0xFF3A4677, 0xFFD5DCE6) : C.faint, width: 1.2)),
-                        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF3F6FA)]),
+                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6) : C.faint, width: 1.2)),
+                        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF4EBD3, 0xFFF3F6FA)]),
                       ),
                       child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontSize: d < 0 ? 12.5 : 14, fontWeight: FontWeight.w800, color: on ? C.hi : C.faint, height: 1)),
                     ),
@@ -537,7 +543,7 @@ class ReadSizeButtons extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Material(
-              color: on ? const Duo(0xFF1B1408, 0xFFF3F6FA) : const Duo(0x991B1408, 0x99F3F6FA),
+              color: on ? const Duo(0xFF1B1408, 0xFFF7F0E3, 0xFFF3F6FA) : const Duo(0x991B1408, 0x99F7F0E3, 0x99F3F6FA),
               shape: RoundedRectangleBorder(borderRadius: opRadius(10), side: Plain.on ? BorderSide.none : BorderSide(color: on ? C.goldLight : C.faint, width: 1.4)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -579,11 +585,11 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(48);
   @override
   Widget build(BuildContext context) {
-    const ink = Duo(0xFF1A1205, 0xFFFFFFFF);
+    const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
     return Container(
-      decoration: const BoxDecoration(
-        gradient: OpLinear(colors: [Duo(0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
-        border: Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF1457B8), width: 1.4)),
+      decoration: BoxDecoration(
+        gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
+        border: Border(bottom: BorderSide(color: const Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF157A3C), width: Plain.on ? 3 : 1.4)), // सफ़ेद में हरी रेखा, AppBar जैसी
       ),
       child: SafeArea(
         bottom: false,

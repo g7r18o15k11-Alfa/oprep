@@ -34,7 +34,7 @@ class GameCard extends StatelessWidget {
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: cut, side: Plain.on ? const BorderSide(color: Plain.line) : BorderSide(color: border, width: 1.5)),
         color: Plain.on ? Plain.white : null,
-        gradient: Plain.on ? null : fill ?? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFFFF)]),
+        gradient: Plain.on ? null : fill ?? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)]),
         shadows: [OpGlow(color: border.withValues(alpha: .18), blurRadius: 12)],
       ),
       child: Padding(padding: pad, child: child),
@@ -61,6 +61,7 @@ class GameBtn extends StatefulWidget {
     this.fontSize = 14,
     this.trailing,
     this.expand = true,
+    this.vivid = false,
     this.fixed = false,
   });
 
@@ -75,6 +76,9 @@ class GameBtn extends StatefulWidget {
   final VoidCallback? onTap;
   final IconData? icon;
   final GameBtnKind kind;
+
+  /// बंद हो तब भी पूरा रंग (छूने पर कुछ नहीं होता)
+  final bool vivid;
 
   /// kind = accent का रंग (या dark की किनार)
   final Color? color;
@@ -165,10 +169,12 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
         fg = Colors.white;
         lip = opShade(c, Colors.black, .55);
       case GameBtnKind.dark:
-        grad = const [Duo(0xFF222A4D, 0xFFF3F6FA), G.s2];
-        fg = const Duo(0xFFDFE5FF, 0xFF56657A);
-        lip = const Duo(0xFF0B0F22, 0xFFD5DCE6);
-        edge = w.color ?? const Duo(0xFF3A4677, 0xFFD5DCE6);
+        // लाइट: अपने रंग की हल्की ढाल और काले अक्षर (प्रगति पन्ने की पट्टियों जैसी)
+        final tint = Duo.golden && w.color != null;
+        grad = tint ? [G.deep(w.color!, .34), G.deep(w.color!, .60)] : const [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2];
+        fg = tint ? G.hi : const Duo(0xFFDFE5FF, 0xFF3A425E, 0xFF56657A);
+        lip = const Duo(0xFF0B0F22, 0xFFCDBF95, 0xFFD5DCE6);
+        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6);
       case GameBtnKind.light: // केवल भुगतान का पन्ना
         grad = const [Colors.white, Color(0xFFF4EBD3)]; // plain-ok
         fg = const Color(0xFF14192E); // plain-ok
@@ -216,7 +222,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
       label: w.label,
       excludeSemantics: true,
       child: Opacity(
-        opacity: enabled ? 1 : .45,
+        opacity: enabled || w.vivid ? 1 : .45,
         child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => setState(() => _down = true) : null,
@@ -298,7 +304,7 @@ class GameStrip extends StatelessWidget {
       decoration: ShapeDecoration(
         shape: Plain.on ? const SlantBorder(side: BorderSide(color: Plain.line)) : const SlantBorder(slant: 10, both: false),
         color: Plain.on ? Plain.white : null,
-        gradient: Plain.on ? null : OpLinear(colors: [G.deep(k, .55), const Duo(0xFF121730, 0xFFFFFFFF)], stops: const [0, .55]),
+        gradient: Plain.on ? null : OpLinear(colors: [G.deep(k, .55), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .55]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Plain.on ? Container(width: 3, decoration: BoxDecoration(color: done ? Plain.green : k, borderRadius: const BorderRadius.horizontal(left: Radius.circular(Plain.corner)))) : Container(width: 5, color: k)),
@@ -437,11 +443,11 @@ class GoldCoin extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle, // oval-ok: सिक्का
           color: Plain.on ? Plain.blue : null,
-          gradient: Plain.on ? null : const OpRadial(center: Alignment(-.3, -.4), colors: [Duo(0xFFFFF6C2, 0xFFFFFFFF), G.goldB, Duo(0xFFA35A00, 0xFF1457B8)], stops: [0, .45, 1]),
+          gradient: Plain.on ? null : const OpRadial(center: Alignment(-.3, -.4), colors: [Duo(0xFFFFF6C2, 0xFFFFF6C2, 0xFFFFFFFF), G.goldB, Duo(0xFFA35A00, 0xFFA35A00, 0xFF1457B8)], stops: [0, .45, 1]),
           boxShadow: [OpGlow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
         ),
         alignment: Alignment.center,
-        child: Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: const Duo(0xFF6B3A00, 0xFFFFFFFF), height: 1)),
+        child: Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: const Duo(0xFF6B3A00, 0xFF6B3A00, 0xFFFFFFFF), height: 1)),
       );
 }
 
@@ -459,7 +465,7 @@ class CoinShine extends StatelessWidget {
     Widget chip = Container(
       height: h,
       padding: const EdgeInsets.fromLTRB(5, 0, 11, 0),
-      decoration: ShapeDecoration(shape: shape, gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFFFF), Duo(0xFF1D1500, 0xFFF3F6FA)])),
+      decoration: ShapeDecoration(shape: shape, gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF1D1500, 0xFFFBF0D2, 0xFFF3F6FA)])),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         GoldCoin(size: h - 9),
         const SizedBox(width: 5),
@@ -575,7 +581,7 @@ class GameTitle extends StatelessWidget {
   final String? icon;
   @override
   Widget build(BuildContext context) => ShaderMask(
-        shaderCallback: (r) => const OpLinear(colors: [G.hi, G.gold1]).createShader(r),
+        shaderCallback: (r) => OpLinear(colors: [G.hi.pg, G.gold1.pg]).createShader(r),
         child: Text(icon == null ? text : '$icon $text',
             maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi, height: 1.15, letterSpacing: .3)),
       );

@@ -52,7 +52,8 @@ class MyProfileBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
     return Material(
-      color: C.bg,
+      color: C.page,
+      shape: Plain.on ? const Border(bottom: BorderSide(color: Plain.green, width: 2)) : null,
       child: SafeArea(
         bottom: false,
         child: SizedBox(
@@ -87,7 +88,7 @@ class _BackBtn extends StatelessWidget {
               child: Container(
                 width: 42,
                 height: Plain.h(36),
-                decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF3F6FA)),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF4EBD3, 0xFFF3F6FA)),
                 child: const Icon(Icons.arrow_back_rounded, color: G.gold1, size: 22),
               ),
             ),
@@ -99,12 +100,15 @@ class _BackBtn extends StatelessWidget {
 /// बैनर-थीम का gradient (अपनी प्रोफ़ाइल-पट्टी)
 LinearGradient lookBanner(ProfileLook look) {
   final c = look.bannerColors;
-  return OpLinear(colors: [...c, const Duo(0xFF0D1122, 0xFFFFFFFF)], stops: [for (var i = 0; i < c.length; i++) i * .6 / (c.length - 1 == 0 ? 1 : c.length - 1), 1]);
+  return OpLinear(colors: [...c, const Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)], stops: [for (var i = 0; i < c.length; i++) i * .6 / (c.length - 1 == 0 ? 1 : c.length - 1), 1]);
 }
 
 /// उपाधि + पसंदीदा विषय + लक्ष्य परीक्षा (अपनी प्रोफ़ाइल पर) — कुछ न हो तो खाली
 class MyLookChips extends StatelessWidget {
-  const MyLookChips({super.key, this.center = true});
+  const MyLookChips({super.key, this.center = true, this.onPage = false});
+
+  /// सीधे पन्ने पर (हल्के कार्ड पर नहीं)
+  final bool onPage;
   final bool center;
   @override
   Widget build(BuildContext context) {
@@ -126,7 +130,7 @@ class MyLookChips extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: center ? TextAlign.center : TextAlign.start,
-                  style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontStyle: FontStyle.italic, fontSize: 16, color: G.gold1, height: 1.2)),
+                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontStyle: FontStyle.italic, fontSize: 16, color: onPage ? G.gold1.pg : G.gold1, height: 1.2)),
             ),
           Wrap(alignment: center ? WrapAlignment.center : WrapAlignment.start, spacing: 6, runSpacing: 6, children: [
             if (subj != null) _Tag(key: const ValueKey('gp_subject_view'), icon: subj.icon ?? Icons.star_rounded, color: subj.colors.first, text: s.t(subj.nameKey)),
@@ -245,7 +249,7 @@ class _HueBar extends StatelessWidget {
     final v = value.clamp(0.0, 1.0);
     return Container(
       height: 7,
-      decoration: const ShapeDecoration(shape: SlantBorder(slant: 3), color: Duo(0x22FFFFFF, 0x2217212F)),
+      decoration: const ShapeDecoration(shape: SlantBorder(slant: 3), color: Duo(0x22FFFFFF, 0x2214192E, 0x2217212F)),
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: v == 0 ? .02 : v,
@@ -293,7 +297,7 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
                 label: s.t(has ? 'gp_ph_change' : 'gp_ph_pick'),
                 icon: Icons.add_a_photo_rounded,
                 kind: GameBtnKind.accent,
-                color: const Duo(0xFF0E86C7, 0xFF1457B8),
+                color: const Duo(0xFF0E86C7, 0xFF0E86C7, 0xFF1457B8),
                 fontSize: 13.5,
                 onTap: _busy
                     ? null
@@ -315,7 +319,7 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
                 // 320 dp पर पाठ पूरा दिखे (आइकन हटे)
                 icon: MediaQuery.sizeOf(context).width < 350 && has ? null : Icons.checkroom_rounded,
                 kind: GameBtnKind.dark,
-                color: const Duo(0xFFFFB300, 0xFF1457B8),
+                color: const Duo(0xFFFFB300, 0xFF7C5803, 0xFF1457B8),
                 fontSize: 13.5,
                 onTap: widget.onAvatar,
               ),
@@ -333,9 +337,9 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
           ]),
           const SizedBox(height: 2),
           Row(children: [
-            const Icon(Icons.lock_rounded, size: 15, color: C.greenText),
+            Icon(Icons.lock_rounded, size: 15, color: C.greenText.pg),
             const SizedBox(width: 6),
-            Expanded(child: Text(s.t(ph.noteKey), key: const ValueKey('gp_photo_privacy'), style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.25))),
+            Expanded(child: Text(s.t(ph.noteKey), key: const ValueKey('gp_photo_privacy'), style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.25).pg)),
             // 0.5.7 में "केवल इसी फ़ोन पर" कहकर लगी फ़ोटो अपने-आप नहीं जाती: छात्र ख़ुद दबाए
             if (ph.canShare && look.photo != null && !ph.shared) ...[
               const SizedBox(width: 8),
@@ -343,7 +347,7 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
                 key: const ValueKey('gp_photo_share'),
                 label: s.t('gp_ph_share_s'),
                 kind: GameBtnKind.accent,
-                color: const Duo(0xFF16835A, 0xFF157A3C),
+                color: const Duo(0xFF16835A, 0xFF16835A, 0xFF157A3C),
                 icon: Icons.group_rounded,
                 expand: false,
                 height: Plain.h(38),
@@ -413,7 +417,7 @@ class ProfileMeter extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 7, 14, 7),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 10, side: BorderSide(color: ProgressHue.at(v).withValues(alpha: .7), width: 1.2)),
-            gradient: OpLinear(colors: [G.deep(ProgressHue.at(v), .35), const Duo(0xFF10142A, 0xFFFFFFFF)], stops: const [0, .7]),
+            gradient: OpLinear(colors: [G.deep(ProgressHue.at(v), .35), const Duo(0xFF10142A, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .7]),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -477,13 +481,13 @@ class _LookCustomizerState extends State<LookCustomizer> {
   }
 
   static const _colors = {
-    _Sec.frame: Duo(0xFFFFC233, 0xFF1457B8),
-    _Sec.hexStyle: Duo(0xFF38BDF8, 0xFF1457B8),
-    _Sec.banner: Duo(0xFFF97316, 0xFF1457B8),
-    _Sec.card: Duo(0xFF14B8A6, 0xFF1457B8),
-    _Sec.tagline: Duo(0xFFE879F9, 0xFF1457B8),
-    _Sec.subject: Duo(0xFF22C55E, 0xFF1457B8),
-    _Sec.exam: Duo(0xFF8B5CF6, 0xFF1457B8),
+    _Sec.frame: Duo(0xFFFFC233, 0xFF7C5803, 0xFF1457B8),
+    _Sec.hexStyle: Duo(0xFF38BDF8, 0xFF05658F, 0xFF1457B8),
+    _Sec.banner: Duo(0xFFF97316, 0xFF9F4404, 0xFF1457B8),
+    _Sec.card: Duo(0xFF14B8A6, 0xFF0C6A5F, 0xFF1457B8),
+    _Sec.tagline: Duo(0xFFE879F9, 0xFFA208B9, 0xFF1457B8),
+    _Sec.subject: Duo(0xFF22C55E, 0xFF136D34, 0xFF1457B8),
+    _Sec.exam: Duo(0xFF8B5CF6, 0xFF8B5CF6, 0xFF1457B8),
   };
   static const _icons = {
     _Sec.frame: Icons.hexagon_rounded,
@@ -543,9 +547,9 @@ class _LookCustomizerState extends State<LookCustomizer> {
       listenable: look,
       builder: (context, _) => Column(key: const ValueKey('gp_custom'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.brush_rounded, size: 20, color: G.gold1),
+          Icon(Icons.brush_rounded, size: 20, color: G.gold1.pg),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.t('gp_custom_t'), style: ts(17, w: FontWeight.w800, c: G.gold1, h: 1.2))),
+          Expanded(child: Text(s.t('gp_custom_t'), style: ts(17, w: FontWeight.w800, c: G.gold1.pg, h: 1.2))),
           Semantics(
             button: true,
             label: s.t('gp_reset'),
@@ -557,11 +561,11 @@ class _LookCustomizerState extends State<LookCustomizer> {
                 _tag.text = '';
                 toast(context, s.t('gp_reset_done'));
               },
-              child: const SizedBox(width: 44, height: 44, child: Icon(Icons.restart_alt_rounded, color: G.muted, size: 22)),
+              child: SizedBox(width: 44, height: 44, child: Icon(Icons.restart_alt_rounded, color: G.muted.pg, size: 22)),
             ),
           ),
         ]),
-        Text(s.t('gp_private'), key: const ValueKey('gp_private'), style: ts(12, c: C.greenText, w: FontWeight.w600, h: 1.25)),
+        Text(s.t('gp_private'), key: const ValueKey('gp_private'), style: ts(12, c: C.greenText, w: FontWeight.w600, h: 1.25).pg),
         const SizedBox(height: 6),
         for (final x in _Sec.values) ...[
           KeyedSubtree(
@@ -681,8 +685,8 @@ class _OptionTile extends StatelessWidget {
       width: 74,
       height: Plain.h(44),
       decoration: ShapeDecoration(
-        shape: ChamferShape(cut: 7, side: BorderSide(color: active ? G.gold1 : const Duo(0x33FFFFFF, 0x3317212F), width: active ? 2.2 : 1.1)),
-        color: const Duo(0xFF121730, 0xFFFFFFFF),
+        shape: ChamferShape(cut: 7, side: BorderSide(color: active ? G.gold1 : const Duo(0x33FFFFFF, 0x3314192E, 0x3317212F), width: active ? 2.2 : 1.1)),
+        color: const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF),
         shadows: active ? [OpGlow(color: G.gold2.withValues(alpha: .5), blurRadius: 8)] : null,
       ),
       clipBehavior: Clip.antiAlias,
@@ -704,7 +708,7 @@ class _OptionTile extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             tile,
             const SizedBox(height: 2),
-            Text(s.t(o.nameKey), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: ts(11.5, w: FontWeight.w700, c: active ? G.gold1 : G.text, h: 1.15)),
+            Text(s.t(o.nameKey), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: ts(11.5, w: FontWeight.w700, c: (active ? G.gold1 : G.text).pg, h: 1.15)),
           ]),
         ),
       ),
@@ -722,7 +726,7 @@ class _Corner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 16,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xDD0B0F22, 0xDDFFFFFF)),
+        decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xDD0B0F22, 0xFFFFFDF6, 0xDDFFFFFF)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (coin) const GoldCoin(size: 11),
           if (icon != null) Icon(icon, size: 11, color: color),

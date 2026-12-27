@@ -38,7 +38,7 @@ const _kAndroidBase = 'file:///android_asset/flutter_assets/assets/ai_lesson/sit
 const kAiLessonChannel = 'OPrepLesson';
 
 /// पाठ का पृष्ठ-रंग (index.html body: #07090F के आसपास)
-const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3F6FA);
+const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3ECDA, 0xFFF3F6FA);
 
 @visibleForTesting
 String aiLessonUrl() => '${_kAndroidBase}index.html';

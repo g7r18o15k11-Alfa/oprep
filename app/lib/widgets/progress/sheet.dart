@@ -87,7 +87,7 @@ class PgSection extends StatelessWidget {
           ? BoxDecoration(color: Plain.pale(c), border: Border(left: BorderSide(color: Plain.snap(c), width: 3)))
           : ShapeDecoration(
         shape: shape,
-        gradient: OpLinear(colors: [opShade(c, Colors.white, .06), G.deep(c, .5), G.deep(c, .28)], stops: const [0, .62, 1]),
+        gradient: OpLinear(colors: [opShade(c, Colors.white, Duo.golden ? .34 : .06), G.deep(c, .5), G.deep(c, .28)], stops: const [0, .62, 1]),
         shadows: lite ? null : [OpGlow(color: c.withValues(alpha: .32), blurRadius: 10, spreadRadius: -3)],
       ),
       child: Row(children: [
@@ -97,7 +97,7 @@ class PgSection extends StatelessWidget {
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? Plain.navy : titleColor, height: 1.1, shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
+              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? (Plain.on ? Plain.navy : G.hi) : titleColor, height: 1.1, shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
         ),
         if (summary != null && !open) ...[
           const SizedBox(width: 6),
@@ -108,7 +108,7 @@ class PgSection extends StatelessWidget {
               height: 21,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
-              decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: const Duo(0x59000000, 0xCCFFFFFF)),
+              decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: const Duo(0x59000000, 0xCCFFFDF6, 0xCCFFFFFF)),
               child: Text(summary!, maxLines: 1, style: numStyle(12.5, color: summaryColor ?? C.hi)),
             ),
           ),
@@ -266,7 +266,7 @@ class StatRow extends StatelessWidget {
             bottom: 3,
             child: Container(
               height: 3,
-              color: const Duo(0x59000000, 0xFFE6EEFA),
+              color: const Duo(0x59000000, 0xCCFFFDF6, 0xFFE6EEFA),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: p,

@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'duo.dart';
+import 'plain.dart';
 
 /// लाइट के पतले बटन (28–36) छूने में [min] (44) के: पूरे ऐप के ऊपर एक बार (main.dart का builder)।
 ///
@@ -51,7 +51,7 @@ class _RenderTouchReach extends RenderProxyBox {
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final box = child;
     if (box == null) return false;
-    if (!Duo.light) return box.hitTest(result, position: position);
+    if (!Plain.on) return box.hitTest(result, position: position);
     final direct = BoxHitTestResult();
     final hit = box.hitTest(direct, position: position);
     final under = {for (final e in direct.path) e.target};

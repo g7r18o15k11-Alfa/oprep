@@ -19,7 +19,7 @@ class PauseOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     return ColoredBox(
-      color: const Duo(0xD90B0E14, 0xD9FFFFFF),
+      color: const Duo(0xD90B0E14, 0xD90B0E14, 0xD9FFFFFF),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -65,7 +65,7 @@ class FunResultOverlay extends StatelessWidget {
     final timeUp = env.timeUp;
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: Duo(0xE00B0E14, 0xE0FFFFFF))),
+        const Positioned.fill(child: ColoredBox(color: Duo(0xE00B0E14, 0xE00B0E14, 0xE0FFFFFF))),
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -137,6 +137,6 @@ class Hearts extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
-    children: [for (var i = 0; i < max; i++) Icon(i < n ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: i < n ? AC.red : AC.faint, size: 24)],
+    children: [for (var i = 0; i < max; i++) Icon(i < n ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: (i < n ? AC.red : AC.faint).pg, size: 24)],
   );
 }

@@ -73,7 +73,7 @@ String _cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
 
 /// ⭐ (भरा = पसंदीदा); छूने की जगह 44
 class FavStar extends StatelessWidget {
-  const FavStar(this.fav, {super.key, this.size = 22, this.onGold = false, this.width = 40, this.color});
+  const FavStar(this.fav, {super.key, this.size = 22, this.onGold = false, this.onPage = false, this.width = 40, this.color});
   final double width;
 
   /// रंगीन पट्टी पर: दोनों हाल में यही रंग
@@ -83,6 +83,9 @@ class FavStar extends StatelessWidget {
 
   /// सुनहरी पट्टी पर: गहरा चिह्न
   final bool onGold;
+
+  /// सीधे पन्ने की पृष्ठभूमि पर (लाइट थीम में वह गहरी है)
+  final bool onPage;
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
@@ -100,7 +103,7 @@ class FavStar extends StatelessWidget {
         child: SizedBox(
           width: width,
           height: Plain.h(44),
-          child: Icon(on ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: color ?? (onGold ? const Duo(0xFF1A1205, 0xFFFFFFFF) : null) ?? (on ? C.gold : C.muted)),
+          child: Icon(on ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: color ?? (onGold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : null) ?? (on ? (onPage ? C.gold.pg : C.gold) : (onPage ? C.muted.pg : C.muted))),
         ),
       ),
     );

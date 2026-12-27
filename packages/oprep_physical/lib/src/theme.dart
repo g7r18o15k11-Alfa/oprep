@@ -7,34 +7,35 @@ import 'package:oprep_style/oprep_style.dart';
 
 class PC {
   static const bg = G.bg;
+  static const page = G.page;
   static const card = G.s1;
-  static const card2 = Duo(0xFF0D1122, 0xFFF3F6FA);
+  static const card2 = Duo(0xFF0D1122, 0xFFFBF5E6, 0xFFF3F6FA);
   static const line = G.line;
 
   /// पुराना नाम "lime" — अब मुख्य सुनहरा (गेम-रूप: सुनहरा = मुख्य/अंक)
   static const lime = G.gold1;
-  static const limeDark = Duo(0xFF2A1F05, 0xFFE6EEFA);
+  static const limeDark = Duo(0xFF2A1F05, 0xFFFFF2C9, 0xFFE6EEFA);
   static const text = G.text;
   static const muted = G.muted;
   static const faint = G.faint;
-  static const green = Duo(0xFF4ADE80, 0xFF157A3C);
-  static const greenText = Duo(0xFF7EE2A0, 0xFF0F7036);
-  static const greenBg = Duo(0xFF0F1F15, 0xFFE6F4EB);
-  static const yellow = Duo(0xFFFACC15, 0xFF1457B8);
-  static const yellowText = Duo(0xFFF5D06B, 0xFF123F86);
-  static const yellowBg = Duo(0xFF211B0A, 0xFFE6EEFA);
+  static const green = Duo(0xFF4ADE80, 0xFF14753B, 0xFF157A3C);
+  static const greenText = Duo(0xFF7EE2A0, 0xFF14753B, 0xFF0F7036);
+  static const greenBg = Duo(0xFF0F1F15, 0xFFE1F3E5, 0xFFE6F4EB);
+  static const yellow = Duo(0xFFFACC15, 0xFF8A5E00, 0xFF1457B8);
+  static const yellowText = Duo(0xFFF5D06B, 0xFF7A5200, 0xFF123F86);
+  static const yellowBg = Duo(0xFF211B0A, 0xFFFFF2C9, 0xFFE6EEFA);
   static const red = Duo(0xFFF87171, 0xFFC62828);
-  static const redText = Duo(0xFFFF9A9A, 0xFFC02020);
-  static const redBg = Duo(0xFF220E10, 0xFFFDEBEA);
-  static const orange = Duo(0xFFFFB36B, 0xFF1457B8);
-  static const orangeBg = Duo(0xFF2A1A0C, 0xFFE6EEFA);
+  static const redText = Duo(0xFFFF9A9A, 0xFFB3261E, 0xFFC02020);
+  static const redBg = Duo(0xFF220E10, 0xFFFDE6E3, 0xFFFDEBEA);
+  static const orange = Duo(0xFFFFB36B, 0xFFA84B00, 0xFF1457B8);
+  static const orangeBg = Duo(0xFF2A1A0C, 0xFFFFE8D1, 0xFFE6EEFA);
 }
 
 ThemeData physicalTheme() => ThemeData(
       brightness: Brightness.dark,
       useMaterial3: true,
       fontFamily: 'Mukta',
-      scaffoldBackgroundColor: PC.bg,
+      scaffoldBackgroundColor: PC.page,
       colorScheme: const ColorScheme.dark(
         primary: G.gold2,
         onPrimary: G.onGold,
@@ -45,18 +46,18 @@ ThemeData physicalTheme() => ThemeData(
         error: PC.red,
       ),
       // host ऐप के गेम-रूप जैसा शीर्ष (19 दिसं 2026): गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Duo(0xFF0B0F1E, 0xFF1457B8),
-        foregroundColor: Duo(0xFFFFE27A, 0xFFFFFFFF),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Duo(0xFF0B0F1E, 0xFFFFFDF6, 0xFF1457B8),
+        foregroundColor: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 4,
         toolbarHeight: 54,
-        iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFFFFFFFF)),
-        actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFFFFFFFF)),
-        shape: Border(bottom: BorderSide(color: Duo(0x99FFB300, 0x001457B8), width: 1.2)),
-        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFFFFFFFF), letterSpacing: .2),
+        iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF)),
+        actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF)),
+        shape: Border(bottom: BorderSide(color: const Duo(0x99FFB300, 0x997C5803, 0xFF157A3C), width: Plain.on ? 3 : 1.2)),
+        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF), letterSpacing: .2),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: PC.card,
@@ -173,7 +174,7 @@ class PTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: ShapeDecoration(color: Duo.light && bg == PC.line ? Plain.grey : bg, shape: SlantBorder(slant: 6, side: BorderSide(color: Duo.light ? Plain.line : fg.withValues(alpha: .35)))),
+        decoration: ShapeDecoration(color: bg != PC.line || !Duo.light ? bg : (Plain.on ? Plain.grey : PC.card2), shape: SlantBorder(slant: 6, side: BorderSide(color: Plain.on ? Plain.line : fg.withValues(alpha: .35)))),
         child: Text(text, style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, fontWeight: FontWeight.w800, color: fg)),
       );
 }

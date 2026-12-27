@@ -140,7 +140,7 @@ class FillBarPainter extends CustomPainter {
                 Offset(0, top), Offset(0, top + barH * .45), [G.hi.withValues(alpha: .38), G.hi.withValues(alpha: 0)]));
       // HUD खाँचे
       if (segments > 0) {
-        final gap = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFFFF).withValues(alpha: .55);
+        final gap = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF).withValues(alpha: .55);
         for (var i = 1; i < segments; i++) {
           final x = s.width * i / segments;
           if (x > w) break;
@@ -157,7 +157,7 @@ class FillBarPainter extends CustomPainter {
           glowR,
           Paint()
             ..shader = ui.Gradient.radial(
-                tip, glowR, [G.hi.withValues(alpha: a), c2.withValues(alpha: a * .5), c2.withValues(alpha: 0)], [0, .35, 1]));
+                tip, glowR, [(Duo.golden ? const Color(0xFFFFFFFF) : G.hi).withValues(alpha: a), c2.withValues(alpha: a * .5), c2.withValues(alpha: 0)], [0, .35, 1]));
     }
     if (burst > 0 && burst < 1 && w > 0) {
       final tip = Offset(w, top + barH / 2);

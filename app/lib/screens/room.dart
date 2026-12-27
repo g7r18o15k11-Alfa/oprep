@@ -88,9 +88,9 @@ class RoomTabState extends State<RoomTab> {
       if (!r.active && r.endedRed) ...[
         const SizedBox(height: 5),
         Row(key: const ValueKey('room_red_ended'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.timer_off_rounded, color: C.medium, size: 18),
+          Icon(Icons.timer_off_rounded, color: C.medium.pg, size: 18),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.t('room_red_ended'), style: ts(12.5, w: FontWeight.w700, c: C.medium, h: 1.35))),
+          Expanded(child: Text(s.t('room_red_ended'), style: ts(12.5, w: FontWeight.w700, c: C.medium, h: 1.35).pg)),
         ]),
       ],
       const SizedBox(height: 6),
@@ -165,7 +165,7 @@ class RoomTabState extends State<RoomTab> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
       builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(
@@ -291,7 +291,7 @@ class _WhatTile extends StatelessWidget {
     final c = color;
     final grad = main
         ? [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .2)]
-        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFFFF)];
+        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)];
     return Semantics(
       button: true,
       enabled: enabled,
@@ -402,7 +402,7 @@ class _RewardCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: const OpLinear(colors: [Duo(0xFF4A3300, 0xFFFFFFFF), Duo(0xFF2A1D00, 0xFFFFFFFF), Duo(0xFF17110A, 0xFFF3F6FA)], stops: [0, .45, 1]),
+            gradient: const OpLinear(colors: [Duo(0xFF4A3300, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF2A1D00, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF17110A, 0xFFF4EEE6, 0xFFF3F6FA)], stops: [0, .45, 1]),
             shadows: [OpGlow(color: G.gold2.withValues(alpha: .25), blurRadius: 10)],
           ),
           child: Row(children: [
@@ -442,7 +442,7 @@ class RoomStopwatch extends StatelessWidget {
   final VoidCallback? onPickGoal;
 
   /// F1: "लक्ष्य … मिनट" पंक्ति का आसमानी रंग (गहरे पर 4.5:1 से ऊपर)
-  static const sky = Duo(0xFF7DD3FC, 0xFF1457B8);
+  static const sky = Duo(0xFF7DD3FC, 0xFF046390, 0xFF1457B8);
 
   @override
   Widget build(BuildContext context) {
@@ -464,7 +464,7 @@ class RoomStopwatch extends StatelessWidget {
     }
 
     Widget btn(String key, IconData icon, String label, GameBtnKind kind, Color? color, VoidCallback? onTap, {bool loop = false}) => Expanded(
-          child: GameBtn(key: ValueKey(key), icon: icon, label: label, kind: kind, color: color, height: 42, fontSize: 15, loop: loop, onTap: onTap),
+          child: GameBtn(key: ValueKey(key), icon: icon, label: label, kind: kind, color: color, height: 42, fontSize: 15, loop: loop, vivid: Duo.golden, onTap: onTap),
         );
 
     return Container(
@@ -472,7 +472,7 @@ class RoomStopwatch extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
       decoration: const ShapeDecoration(
         shape: ChamferShape(cut: 12),
-        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF15182C, 0xFFFFFFFF), Duo(0xFF0C0F1E, 0xFFFFFFFF)]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF15182C, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF0C0F1E, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         SizedBox(
@@ -671,7 +671,7 @@ class _GoldPick extends StatelessWidget {
                 shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.2)),
                 gradient: selected
                     ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2B2108, 0xFFF3F6FA), Duo(0xFF15110A, 0xFFF3F6FA)]),
+                    : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2B2108, 0xFFF9F2E1, 0xFFF3F6FA), Duo(0xFF15110A, 0xFFF3EFE7, 0xFFF3F6FA)]),
                 shadows: selected ? const [OpGlow(color: G.goldLip, offset: Offset(0, 2.5))] : null,
               ),
               alignment: Alignment.center,
@@ -702,7 +702,7 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
   st.fb.complete();
   return showDialog<void>(
     context: context,
-    barrierColor: const Duo(0xCC05070B, 0xCCF3F6FA),
+    barrierColor: const Duo(0xCC05070B, 0xCC05070B, 0xCCF3F6FA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(

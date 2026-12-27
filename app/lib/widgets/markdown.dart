@@ -118,7 +118,7 @@ List<InlineSpan> inlineSpans(String text, TextStyle base) {
   for (final m in re.allMatches(text)) {
     if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
     if (m.group(1) != null) {
-      spans.add(TextSpan(text: m.group(1), style: const TextStyle(fontWeight: FontWeight.w800, color: Duo(0xFF9CC3FF, 0xFF56657A))));
+      spans.add(TextSpan(text: m.group(1), style: const TextStyle(fontWeight: FontWeight.w800, color: Duo(0xFF9CC3FF, 0xFF3A425E, 0xFF56657A))));
     } else {
       spans.add(TextSpan(text: m.group(2), style: const TextStyle(fontStyle: FontStyle.italic, color: C.muted)));
     }
@@ -314,8 +314,8 @@ class _WideTableState extends State<WideTable> {
                         TextSpan(
                           children: inlineSpans(
                               k < rows[r].length ? rows[r][k] : '',
-                              TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF56657A) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
-                          style: TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF56657A) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500),
+                              TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF3A425E, 0xFF56657A) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
+                          style: TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF3A425E, 0xFF56657A) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500),
                         ),
                       ),
                     ),
@@ -345,7 +345,7 @@ class _WideTableState extends State<WideTable> {
                 gradient: OpLinear(
                   begin: right ? Alignment.centerRight : Alignment.centerLeft,
                   end: right ? Alignment.centerLeft : Alignment.centerRight,
-                  colors: [Duo.light ? const Duo(0x40876A2A, 0x401457B8) : Colors.black.withValues(alpha: .55), const Color(0x00000000)],
+                  colors: [Duo.light ? const Duo(0x40876A2A, 0x40876A2A, 0x401457B8) : Colors.black.withValues(alpha: .55), const Color(0x00000000)],
                 ),
               ),
             ),
@@ -362,7 +362,7 @@ class _WideTableState extends State<WideTable> {
               child: Container(
                 key: const ValueKey('md_table_hint'),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Duo(0xE61A2140, 0xE6F3F6FA), borderRadius: opRadius(6), border: Border.all(color: C.notes.withValues(alpha: .6))),
+                decoration: BoxDecoration(color: const Duo(0xE61A2140, 0xFFF4EBD3, 0xE6F3F6FA), borderRadius: opRadius(6), border: Border.all(color: C.notes.withValues(alpha: .6))),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.swipe_left_rounded, size: 13, color: C.notes),
                   const SizedBox(width: 3),

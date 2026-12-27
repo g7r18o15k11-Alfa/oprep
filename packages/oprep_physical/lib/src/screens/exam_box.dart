@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
@@ -153,12 +155,20 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
           PSlab(key: ValueKey('ph_share_${log.exam.id}'), label: s.t('b_share'), icon: Icons.share_rounded, expand: true, onTap: widget.onShare!),
       ]);
 
+  static Color _tone(String id) => id == 'total' ? G.gold2 : const [G.blue, G.violet, G.orange, G.cyan][math.max(0, PetEvent.values.indexWhere((e) => e.id == id)) % 4];
+
   /// एक पट्टी; [body] null = खुलती नहीं। खुली = सुनहरी किनार।
   Widget _stripCard({required String id, required Widget line, Color edge = PC.line, int? trend, List<Widget> Function()? body}) {
     final open = body != null && _strip == id;
     return DecoratedBox(
       key: ValueKey('ph_strip_${log.exam.id}_$id'),
-      decoration: ShapeDecoration(color: PC.card2, shape: ChamferShape(cut: 8, side: BorderSide(color: open ? G.gold2 : edge, width: 1.2))),
+      // लाइट: हर स्पर्धा की हल्की रंगीन ढाल और गहरी किनार, जैसे प्रगति पन्ने पर
+      decoration: Duo.golden && !open
+          ? ShapeDecoration(
+              gradient: OpLinear(colors: [G.deep(_tone(id), .50), G.deep(_tone(id), .16)]),
+              shape: ChamferShape(cut: 8, side: BorderSide(color: _tone(id), width: 1.2)),
+            )
+          : ShapeDecoration(color: PC.card2, shape: ChamferShape(cut: 8, side: BorderSide(color: open ? G.gold2 : edge, width: 1.2))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Builder(
           builder: (context) => _StripHeader(

@@ -19,7 +19,7 @@ import '../ui/theme.dart';
 
 const _glyph = {'add': '+', 'sub': '−', 'mul': '×', 'div': '÷', 'frac': '½', 'dec': '0.5', 'pct': '%', 'sqcube': 'x²', 'mixed': '( )', 'tricks': '×11'};
 
-Color trackColor(GymTrack t) => Plain.id(Color(t.color));
+Color trackColor(GymTrack t) => Plain.id(G.readable(Color(t.color)));
 
 /// गणित-शाला / Math Gym: all operations as a structured curriculum.
 class MathGymScreen extends StatelessWidget {
@@ -372,7 +372,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
-            child: PillButton(label: s.t('btn.done'), icon: Icons.check_rounded, onTap: _done),
+            child: PillButton(label: s.t('btn.done'), icon: Icons.check_rounded, color: Plain.on ? Plain.green : AC.lime, onTap: _done),
           ),
         ],
       ),
@@ -427,7 +427,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
       children: [
-        Text(title, style: h2.copyWith(color: c)),
+        Text(title, style: h2.copyWith(color: (Duo.golden ? G.liftPg(c, .4) : c))),
         const SizedBox(height: 8),
         GridView.count(
           shrinkWrap: true,
@@ -593,7 +593,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
       child: Column(
         children: [
-          Text(s.t('gym.sayThen'), style: small.copyWith(color: c)),
+          Text(s.t('gym.sayThen'), style: small.copyWith(color: (Duo.golden ? G.liftPg(c, .4) : c))),
           const SizedBox(height: 4),
           Meter(value: _say / _facts.length, color: c, height: 6, graded: true),
           const SizedBox(height: 10),
@@ -671,7 +671,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
         ),
         if (lv.sheet == GymSheet.bodmas) ...[const SizedBox(height: 12), _bodmas(c)],
         const SizedBox(height: 14),
-        Text(s.t('gym.examples'), style: h3),
+        Text(s.t('gym.examples'), style: h3.pg),
         const SizedBox(height: 8),
         for (final f in ex)
           Padding(

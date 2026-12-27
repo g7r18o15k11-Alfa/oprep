@@ -121,7 +121,7 @@ class AsyncStateCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 10, side: BorderSide(color: edge.withValues(alpha: .75), width: 1.4)),
-            color: error ? const Duo(0xFF1C1217, 0xFFE6EEFA) : const Duo(0xFF111628, 0xFFFFFFFF),
+            color: error ? const Duo(0xFF1C1217, 0xFFF1E9ED, 0xFFE6EEFA) : const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -156,7 +156,23 @@ class KitHead extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 5),
         child: Row(children: [
-          Container(width: 10, height: 14, decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: color)),
+          if (Duo.golden)
+            // लाइट: सुनहरी तिरछी पट्टी पर काला शीर्षक (गहरे पन्ने और हल्के डिब्बे, दोनों पर साफ़)
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(11, 2, 16, 2),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6), gradient: OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8)])),
+                  child: Semantics(
+                    header: true,
+                    child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: G.onGold, h: 1.15)),
+                  ),
+                ),
+              ),
+            )
+          else ...[
+          Container(width: 10, height: 14, decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: Plain.on ? Plain.green : color)),
           const SizedBox(width: 7),
           Expanded(
             child: Semantics(
@@ -164,6 +180,7 @@ class KitHead extends StatelessWidget {
               child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: G.lift(color, .35), h: 1.15)),
             ),
           ),
+          ],
           ?trailing,
         ]),
       );
@@ -227,7 +244,7 @@ class KitRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: Plain.h(42)),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 8),
-        color: Color.alphaBlend(edge.withValues(alpha: .10), const Duo(0xFF111628, 0xFFFFFFFF)),
+        color: Color.alphaBlend(edge.withValues(alpha: .10), const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF)),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 3, color: edge)),
@@ -271,7 +288,7 @@ class KitPanel extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: DecoratedBox(
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: edge, width: 1.1)), color: const Duo(0xFF0F1426, 0xFFFFFFFF)),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: edge, width: 1.1)), color: const Duo(0xFF0F1426, 0xFFFFFDF6, 0xFFFFFFFF)),
           child: Padding(padding: pad, child: child),
         ),
       );
@@ -287,9 +304,9 @@ class KitNote extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 6),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 16, color: color)),
+          Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 16, color: color.pg)),
           const SizedBox(width: 7),
-          Expanded(child: Text(text, style: ts(12.5, c: G.muted, h: 1.35))),
+          Expanded(child: Text(text, style: ts(12.5, c: G.muted.pg, h: 1.35))),
         ]),
       );
 }

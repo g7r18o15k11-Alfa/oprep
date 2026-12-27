@@ -277,7 +277,7 @@ class OPrepApp extends StatelessWidget {
           ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
           : GfxScope(
         liteMode: st.liteEffects,
-        plain: Duo.light,
+        plain: Plain.on,
         // v0.3.6 ध्यान-popup (दोस्तों के न्योते आदि) — onboarding पूरा होने के बाद, हर पन्ने के ऊपर, एक समय पर एक
         child: AttentionHost(
           navigatorKey: navigatorKey,

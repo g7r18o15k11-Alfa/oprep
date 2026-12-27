@@ -320,7 +320,7 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
         if (Launch.pyqRefs.contains('${spec.exam}|${spec.ref}')) {
           st.progress.markWeek('pyq', r.id);
         } else {
-          st.progress.markWeek('mock', spec.exam, target: weekMockTarget);
+          st.progress.markWeek('mock', r.id, target: weekMockTarget);
         }
       }
     case 'pyq_practice':
@@ -713,10 +713,10 @@ class TestScreenState extends State<TestScreen> {
                           alignment: Alignment.center,
                           decoration: const ShapeDecoration(
                             shape: SlantBorder(slant: 7),
-                            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF7BE495, 0xFF157A3C), G.green]),
-                            shadows: [OpGlow(color: Duo(0xFF0E5A2C, 0xFF0F7036), offset: Offset(0, 2.5))],
+                            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF7BE495, 0xFF7BE495, 0xFF157A3C), G.green]),
+                            shadows: [OpGlow(color: Duo(0xFF0E5A2C, 0xFF0E5A2C, 0xFF0F7036), offset: Offset(0, 2.5))],
                           ),
-                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE6F4EB), height: 1.1)),
+                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE0FBE9, 0xFFE6F4EB), height: 1.1)),
                         ),
                       ),
                     ),
@@ -864,7 +864,7 @@ class _PrevQBtn extends StatelessWidget {
           height: Plain.on ? Plain.btnWide : 46,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: ShapeDecoration(
-            color: on ? const Duo(0xFF16233A, 0xFFFFFFFF) : C.card,
+            color: on ? const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFFFFFFF) : C.card,
             shape: SlantBorder(slant: 10, side: BorderSide(color: on ? (Plain.on ? Plain.edge : C.mcq.withValues(alpha: .8)) : C.line, width: Plain.on ? 1 : 1.4)),
           ),
           child: FittedBox(
@@ -1022,7 +1022,7 @@ class QuestionView extends StatelessWidget {
         if (showTags) DiffDots(df: q.df),
       ]),
       if (wasMistake || q.origin == 'pyq' || fallback || showTags || q.timeSensitive) const SizedBox(height: 8),
-      QuestionBody(q: q, lang: show),
+      OnPaper(child: QuestionBody(q: q, lang: show)),
       const SizedBox(height: 12),
       for (var i = 0; i < opts.length; i++)
         if (!hidden.contains(i) || reveal) ...[
@@ -1109,7 +1109,7 @@ class ComboBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 14, gradient: neonEdge(hot), width: 1.5),
-          gradient: OpLinear(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFFFFFFF)]),
+          gradient: OpLinear(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFF4EEE7, 0xFFFFFFFF)]),
         ),
         child: Row(children: [
           Breathe(child: Icon(Icons.local_fire_department_rounded, size: 30 + (streak >= 5 ? 6 : 0) + (streak >= 10 ? 6 : 0), color: hot)),
@@ -1277,7 +1277,7 @@ class _OptionRowState extends State<OptionRow> {
   Widget build(BuildContext context) {
     final w = widget;
     final (bg, border, fg, edge) = switch (w.state) {
-      OptState.idle => (const Duo(0xE6151A23, 0xE6FFFFFF), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFFFF)),
+      OptState.idle => (const Duo(0xE6151A23, 0xFFFFFDF6, 0xE6FFFFFF), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFDF6, 0xFFFFFFFF)),
       OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, opShade(C.mcq, Colors.black, .55)),
       OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, opShade(C.easy, Colors.black, .6)),
       OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, opShade(C.hard, Colors.black, .6)),
@@ -1430,24 +1430,24 @@ class ResultScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Row(children: [
-                      const Icon(Icons.timer_off_rounded, size: 16, color: C.medium),
+                      Icon(Icons.timer_off_rounded, size: 16, color: C.medium.pg),
                       const SizedBox(width: 5),
-                      Expanded(child: Text(s.t('auto_submitted'), style: tiny.copyWith(color: C.text))),
+                      Expanded(child: Text(s.t('auto_submitted'), style: tiny.copyWith(color: C.text.pg))),
                     ]),
                   ),
                 Row(children: [
-                  Ring(value: pct / 100, size: 54, stroke: 6, color: ringColor, child: Text('${pct.round()}%', style: numStyle(14))),
+                  Ring(value: pct / 100, size: 54, stroke: 6, color: ringColor, child: Text('${pct.round()}%', style: numStyle(14).pg)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(spec.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(height: 1.25)),
+                      Text(spec.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(height: 1.25).pg),
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: result.score),
                         duration: GfxScope.still(context) ? Duration.zero : const Duration(milliseconds: 900),
                         curve: Curves.easeOutCubic,
                         builder: (context, v, _) => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                          Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(25).copyWith(height: 1.2)),
-                          Text(' / ${fmtNum(result.max)}', style: numStyle(15, color: C.muted)),
+                          Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(25).copyWith(height: 1.2).pg),
+                          Text(' / ${fmtNum(result.max)}', style: numStyle(15, color: C.muted.pg)),
                         ]),
                       ),
                     ]),
@@ -1467,9 +1467,9 @@ class ResultScreen extends StatelessWidget {
                 if (spec.perWrong > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(s.f('neg_applied', {'n': fmtNum(result.negativeApplied), 'w': fmtNum(spec.perWrong)}), style: tiny.copyWith(color: C.text), textAlign: TextAlign.center),
+                    child: Text(s.f('neg_applied', {'n': fmtNum(result.negativeApplied), 'w': fmtNum(spec.perWrong)}), style: tiny.copyWith(color: C.text.pg), textAlign: TextAlign.center),
                   ),
-                if (spec.markingNote != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(spec.markingNote!, style: tiny, textAlign: TextAlign.center)),
+                if (spec.markingNote != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(spec.markingNote!, style: tiny.pg, textAlign: TextAlign.center)),
               ]),
             ),
           ),
@@ -1696,11 +1696,11 @@ class ExamSectionBar extends StatelessWidget {
                 child: Container(
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x221457B8)),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x227C5803, 0x221457B8)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.grid_view_rounded, size: 16, color: G.gold1),
+                    Icon(Icons.grid_view_rounded, size: 16, color: G.gold1.pg),
                     const SizedBox(width: 4),
-                    Text(s.t('palette'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1, height: 1.1)),
+                    Text(s.t('palette'), maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1.pg, height: 1.1)),
                   ]),
                 ),
               ),
@@ -1974,7 +1974,7 @@ class _ExamBtnState extends State<_ExamBtn> {
     final on = w.onTap != null;
     // समीक्षा 12 🟠10: चालू "पिछला प्रश्न" फीका गहरा-नीला नहीं — पक्का भरा नीला + सफ़ेद अक्षर (केवल पहले प्रश्न पर बंद/धुँधला)
     final fg = w.filled ? G.onGold : (on ? Colors.white : G.faint);
-    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF3F6FA) : Colors.transparent);
+    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF4EBD3, 0xFFF3F6FA) : Colors.transparent);
     final shape = SlantBorder(slant: 9, side: w.filled || on ? BorderSide.none : const BorderSide(color: G.line, width: 1.3));
     final icon = Icon(w.icon, size: 19, color: fg);
     return Semantics(
@@ -2000,7 +2000,7 @@ class _ExamBtnState extends State<_ExamBtn> {
                 shape: shape,
                 gradient: w.filled
                     ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Duo(0xFF5B7CF0, 0xFF1457B8), Duo(0xFF2F4BC4, 0xFF1457B8)] : const [G.s1, G.s1]),
+                    : OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Duo(0xFF5B7CF0, 0xFF5B7CF0, 0xFF1457B8), Duo(0xFF2F4BC4, 0xFF2F4BC4, 0xFF1457B8)] : const [G.s1, G.s1]),
                 shadows: [OpGlow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -2028,7 +2028,7 @@ class PaletteDot extends StatelessWidget {
   final bool current;
   final double size;
   final VoidCallback? onTap;
-  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFD5DCE6) };
+  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFCDBF95, 0xFFD5DCE6) };
   @override
   Widget build(BuildContext context) {
     final c = colorOf(state);
@@ -2101,7 +2101,7 @@ class QuestionBand extends StatelessWidget {
       decoration: const ShapeDecoration(
         shape: shape,
         gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
-        shadows: [OpGlow(color: Duo(0x55FFB300, 0x551457B8), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
+        shadows: [OpGlow(color: Duo(0x55FFB300, 0x55FFB300, 0x551457B8), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.help_center_rounded, size: size + 1, color: G.onGold),

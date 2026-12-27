@@ -277,7 +277,7 @@ class _ConfettiPainter extends CustomPainter {
   final double t;
   final double intro;
 
-  static const _colors = [Duo(0xFFC9F24D, 0xFF1457B8), Duo(0xFFF5C542, 0xFF1457B8), Duo(0xFF6CB6FF, 0xFF1457B8), Duo(0xFFFF7A7A, 0xFFC62828), Duo(0xFFB394FF, 0xFF1457B8), G.hi];
+  static const _colors = [Duo(0xFFC9F24D, 0xFFC9F24D, 0xFF1457B8), Duo(0xFFF5C542, 0xFFF5C542, 0xFF1457B8), Duo(0xFF6CB6FF, 0xFF6CB6FF, 0xFF1457B8), Duo(0xFFFF7A7A, 0xFFFF7A7A, 0xFFC62828), Duo(0xFFB394FF, 0xFFB394FF, 0xFF1457B8), G.hi];
 
   @override
   void paint(Canvas c, Size s) {

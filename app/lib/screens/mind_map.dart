@@ -71,8 +71,8 @@ bool mindMapUrlIsExternal(String url) {
 bool mindMapBackHandled(Object? r) => r == true || r?.toString().trim().toLowerCase() == 'true';
 
 /// माइंड मैप के दो रंग (app.js setTheme: रात #040A1C, दिन #FFFDF6)
-const kMindMapNight = Duo(0xFF040A1C, 0xFFFFFFFF);
-const kMindMapDay = Duo(0xFFFFFDF6, 0xFFFFFFFF);
+const kMindMapNight = Duo(0xFF040A1C, 0xFF040A1C, 0xFFFFFFFF);
+const kMindMapDay = Duo(0xFFFFFDF6, 0xFFFFFDF6, 0xFFFFFFFF);
 
 /// अध्याय का JSON टुकड़ों में पन्ने को: एक साथ बहुत बड़ा evaluateJavascript हल्के फ़ोन पर अटकता है
 @visibleForTesting
@@ -120,7 +120,7 @@ String mindMapShimJs({required bool pro, bool light = false}) => '''
     }
   } catch (e) {}
   post({t:'bars', l:document.body.classList.contains('light')});
-  ${light ? plainWebJs(kPlainWebMap, true) : ''}
+  ${light && Plain.on ? plainWebJs(kPlainWebMap, true) : ''}
   ${pro ? '' : '''var unl = document.getElementById('unl');
   if (unl && window.MutationObserver) new MutationObserver(function(){
     if (unl.classList.contains('on')) { unl.classList.remove('on'); post({t:'unlock'}); }

@@ -13,7 +13,7 @@ import 'dart:math' as math;
 import 'dart:typed_data' show Uint8List;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G, SlantBorder;
@@ -143,7 +143,7 @@ class _AuroraState extends State<Aurora> with SingleTickerProviderStateMixin {
         if (!Plain.on)
         Positioned.fill(
           child: RepaintBoundary(
-            child: CustomPaint(painter: AuroraPainter(widget.colors, _p, particles: widget.particles)),
+            child: CustomPaint(painter: AuroraPainter([for (final c in widget.colors) c.pg], _p, particles: widget.particles)),
           ),
         ),
         ?widget.child,
@@ -184,7 +184,7 @@ class AuroraPainter extends CustomPainter {
     final blobs = _blobs(colors, s);
     for (var y = 0, o = 0; y < h; y++) {
       for (var x = 0; x < w; x++, o += 4) {
-        var r = C.bg.r, g = C.bg.g, b = C.bg.b;
+        var r = C.page.r, g = C.page.g, b = C.page.b;
         for (final (c, rad, col, al) in blobs) {
           final d = (Offset((x + .5) * _k, (y + .5) * _k) - c).distance / rad;
           if (d >= 1) continue;
@@ -215,7 +215,7 @@ class AuroraPainter extends CustomPainter {
     if (im != null) {
       canvas.drawImageRect(im, Offset.zero & Size(im.width * 1.0, im.height * 1.0), Offset.zero & s, Paint()..filterQuality = FilterQuality.low);
     } else {
-      canvas.drawRect(Offset.zero & s, Paint()..color = C.bg);
+      canvas.drawRect(Offset.zero & s, Paint()..color = C.page);
       for (final (c, r, col, alpha) in _blobs(colors, s)) {
         canvas.drawCircle(
             c,
@@ -235,13 +235,13 @@ class AuroraPainter extends CustomPainter {
         final r = .8 + rnd.nextDouble() * 1.8;
         final col = colors[i % colors.length];
         canvas.drawCircle(Offset(x, y), r * 2.6, Paint()..color = col.withValues(alpha: .08));
-        canvas.drawCircle(Offset(x, y), r, Paint()..color = G.lift(col, .5).withValues(alpha: .45));
+        canvas.drawCircle(Offset(x, y), r, Paint()..color = Color.lerp(col, Colors.white, .5)!.withValues(alpha: .45));
       }
     }
   }
 
   @override
-  bool shouldRepaint(AuroraPainter o) => o.colors != colors || o.particles != particles;
+  bool shouldRepaint(AuroraPainter o) => !listEquals(o.colors, colors) || o.particles != particles;
 }
 
 // ------------------------------------------------------------------ shapes
@@ -345,7 +345,7 @@ class Glass extends StatelessWidget {
     if (Plain.on) return SlantBorder(side: BorderSide(color: a == null || edgeWidth < 1.8 ? Plain.line : a, width: edgeWidth < 1.8 ? 1 : 1.5));
     final edge = a == null
         // v0.3.6: बिना रंग वाले डिब्बे का किनारा भी साफ़ दिखे (C.fieldLine, पन्ने पर 3.95:1)
-        ? const OpLinear(colors: [Duo(0xFF7A8499, 0xFFB9C4D3), C.fieldLine, Duo(0xFF727C92, 0xFFB9C4D3)])
+        ? const OpLinear(colors: [Duo(0xFF7A8499, 0xFF7A8499, 0xFFB9C4D3), C.fieldLine, Duo(0xFF727C92, 0xFF727C92, 0xFFB9C4D3)])
         : neonEdge(a);
     return chamfer ? ChamferBorder(cut: cut, gradient: edge, width: edgeWidth) : RoundGradBorder(radius, edge);
   }
@@ -355,6 +355,8 @@ class Glass extends StatelessWidget {
     final lite = GfxScope.lite(context);
     final shape = _shape();
     final f = fill;
+    // लाइट: गहरी पृष्ठभूमि पर आधा पारदर्शी हल्का कार्ड मटमैला दिखता है, इसलिए ठोस
+    final solid = this.solid || Duo.golden;
     final a1 = solid ? 1.0 : (lite ? .97 : .80), a2 = solid ? 1.0 : (lite ? .97 : .70);
     final deco = ShapeDecoration(
       shape: shape,
@@ -363,8 +365,8 @@ class Glass extends StatelessWidget {
         end: Alignment.bottomRight,
         colors: [
           if (Plain.on) ...[f == null ? Plain.white : Color.alphaBlend(f, Plain.white), f == null ? Plain.white : Color.alphaBlend(f, Plain.white)] else ...[
-          (f ?? const Duo(0xFF1A2130, 0xFFF3F6FA)).withValues(alpha: a1),
-          (fillEnd ?? (f == null ? const Duo(0xFF111620, 0xFFFFFFFF) : Color.lerp(f, C.bg, .35)!)).withValues(alpha: a2),
+          (f ?? const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA)).withValues(alpha: a1),
+          (fillEnd ?? (f == null ? const Duo(0xFF111620, 0xFFFFFDF6, 0xFFFFFFFF) : Color.lerp(f, C.bg, .35)!)).withValues(alpha: a2),
           ],
         ],
       ),
@@ -484,7 +486,7 @@ class _HexPainter extends CustomPainter {
             ..color = c.withValues(alpha: .30)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
     }
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width, s.height), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFFFF)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width, s.height), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6, 0xFFFFFFFF)]));
     canvas.drawPath(
         p,
         Paint()
@@ -498,10 +500,10 @@ class _HexPainter extends CustomPainter {
 }
 
 enum Metal {
-  gold([Duo(0xFFFFF1B8, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFB8860B, 0xFF1457B8), Duo(0xFFFFE08A, 0xFF1457B8)]),
-  silver([Color(0xFFFFFFFF), Duo(0xFFC9D1DC, 0xFFD5DCE6), Duo(0xFF8792A2, 0xFFB9C4D3), Duo(0xFFE6EBF2, 0xFFFFFFFF)]),
-  bronze([Duo(0xFFFFD9B0, 0xFF1457B8), Duo(0xFFD98E4A, 0xFF1457B8), Duo(0xFF8A4E1E, 0xFF1457B8), Duo(0xFFF0B27A, 0xFF1457B8)]),
-  steel([Duo(0xFF9FB4D6, 0xFF1457B8), Duo(0xFF4F6A93, 0xFF1457B8), Duo(0xFF26364F, 0xFF1457B8), Duo(0xFF6F8BB5, 0xFF1457B8)]);
+  gold([Duo(0xFFFFF1B8, 0xFFFFF1B8, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8)]),
+  silver([Color(0xFFFFFFFF), Duo(0xFFC9D1DC, 0xFFC9D1DC, 0xFFD5DCE6), Duo(0xFF8792A2, 0xFF8792A2, 0xFFB9C4D3), Duo(0xFFE6EBF2, 0xFFE6EBF2, 0xFFFFFFFF)]),
+  bronze([Duo(0xFFFFD9B0, 0xFFFFD9B0, 0xFF1457B8), Duo(0xFFD98E4A, 0xFFD98E4A, 0xFF1457B8), Duo(0xFF8A4E1E, 0xFF8A4E1E, 0xFF1457B8), Duo(0xFFF0B27A, 0xFFF0B27A, 0xFF1457B8)]),
+  steel([Duo(0xFF9FB4D6, 0xFF9FB4D6, 0xFF1457B8), Duo(0xFF4F6A93, 0xFF4F6A93, 0xFF1457B8), Duo(0xFF26364F, 0xFF26364F, 0xFF1457B8), Duo(0xFF6F8BB5, 0xFF6F8BB5, 0xFF1457B8)]);
 
   const Metal(this.stops);
   final List<Color> stops;
@@ -535,7 +537,7 @@ class MetalBadge extends StatelessWidget {
         child: Text(label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: small ? 12 : 13, fontWeight: FontWeight.w800, color: const Duo(0xFF1B1405, 0xFFFFFFFF), height: 1.1)),
+            style: TextStyle(fontSize: small ? 12 : 13, fontWeight: FontWeight.w800, color: const Duo(0xFF1B1405, 0xFF1B1405, 0xFFFFFFFF), height: 1.1)),
       );
 }
 
@@ -648,7 +650,7 @@ class _NumPainter extends CustomPainter {
     if (f != null) {
       canvas.drawCircle(c, r, Paint()..shader = ui.Gradient.radial(c.translate(-r * .3, -r * .3), r * 1.4, [opShade(f, Colors.white, .35), f]));
     } else {
-      canvas.drawCircle(c, r, Paint()..color = const Duo(0xFF121722, 0xFFFFFFFF));
+      canvas.drawCircle(c, r, Paint()..color = const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF));
       canvas.drawCircle(
           c,
           r,

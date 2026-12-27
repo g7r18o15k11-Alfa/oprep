@@ -155,7 +155,7 @@ class LevelCards extends StatelessWidget {
                 Text(s.t('lv_${l.name}_s'), style: small),
               ]),
             ),
-            if (value == l) const Icon(Icons.check_circle_rounded, color: C.mcq),
+            if (value == l) Icon(Icons.check_circle_rounded, color: Plain.on ? Plain.green : C.mcq),
           ]),
         ),
         const SizedBox(height: 10),

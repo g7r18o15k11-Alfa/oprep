@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
 void main() {
-  setUp(() => Duo.light = true);
-  tearDown(() => Duo.light = false);
+  setUp(() => Duo.light = Duo.simple = true);
+  tearDown(() => Duo.light = Duo.simple = false);
 
   final hits = <String>[];
   Widget btn(String n, {double h = 30, double w = 100}) =>

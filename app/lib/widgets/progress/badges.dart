@@ -14,18 +14,18 @@ import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 /// tier के धातु-रंग: [चमक, मुख्य, गहरा, किनार]
 List<Color> tierMetal(BadgeTier t) => switch (t) {
-      BadgeTier.bronze => const [Duo(0xFFFFD9B0, 0xFF1457B8), Duo(0xFFD98E4A, 0xFF1457B8), Duo(0xFF6E3A12, 0xFF1457B8), Duo(0xFFF0B27A, 0xFF1457B8)],
-      BadgeTier.silver => const [Color(0xFFFFFFFF), Duo(0xFFC9D1DC, 0xFFD5DCE6), Duo(0xFF5E6878, 0xFF56657A), Duo(0xFFE6EBF2, 0xFFFFFFFF)],
-      BadgeTier.gold => const [Duo(0xFFFFF1B8, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFF8A5A00, 0xFF1457B8), Duo(0xFFFFE08A, 0xFF1457B8)],
-      BadgeTier.diamond => const [Duo(0xFFE6FBFF, 0xFFFFFFFF), Duo(0xFF6CD4FF, 0xFF1457B8), Duo(0xFF1D4E9E, 0xFF1457B8), Duo(0xFFB8F0FF, 0xFF1457B8)],
+      BadgeTier.bronze => const [Duo(0xFFFFD9B0, 0xFFFFD9B0, 0xFF1457B8), Duo(0xFFD98E4A, 0xFFD98E4A, 0xFF1457B8), Duo(0xFF6E3A12, 0xFF6E3A12, 0xFF1457B8), Duo(0xFFF0B27A, 0xFFF0B27A, 0xFF1457B8)],
+      BadgeTier.silver => const [Color(0xFFFFFFFF), Duo(0xFFC9D1DC, 0xFFC9D1DC, 0xFFD5DCE6), Duo(0xFF5E6878, 0xFF5E6878, 0xFF56657A), Duo(0xFFE6EBF2, 0xFFE6EBF2, 0xFFFFFFFF)],
+      BadgeTier.gold => const [Duo(0xFFFFF1B8, 0xFFFFF1B8, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFF8A5A00, 0xFF8A5A00, 0xFF1457B8), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8)],
+      BadgeTier.diamond => const [Duo(0xFFE6FBFF, 0xFFE6FBFF, 0xFFFFFFFF), Duo(0xFF6CD4FF, 0xFF6CD4FF, 0xFF1457B8), Duo(0xFF1D4E9E, 0xFF1D4E9E, 0xFF1457B8), Duo(0xFFB8F0FF, 0xFFB8F0FF, 0xFF1457B8)],
     };
 
 /// tier का भीतरी रंग (रत्न)
 List<Color> tierCore(BadgeTier t) => switch (t) {
-      BadgeTier.bronze => const [Duo(0xFFB8682F, 0xFF1457B8), Duo(0xFF4A230A, 0xFFFFFFFF)],
-      BadgeTier.silver => const [Duo(0xFF7D8AA3, 0xFFB9C4D3), Duo(0xFF232A38, 0xFFFFFFFF)],
-      BadgeTier.gold => const [Duo(0xFFE0A21C, 0xFF1457B8), Duo(0xFF4F3200, 0xFFFFFFFF)],
-      BadgeTier.diamond => const [Duo(0xFF4F8CFF, 0xFF1457B8), Duo(0xFF1A1450, 0xFFFFFFFF)],
+      BadgeTier.bronze => const [Duo(0xFFB8682F, 0xFFB8682F, 0xFF1457B8), Duo(0xFF4A230A, 0xFF4A230A, 0xFFFFFFFF)],
+      BadgeTier.silver => const [Duo(0xFF7D8AA3, 0xFF7D8AA3, 0xFFB9C4D3), Duo(0xFF232A38, 0xFF232A38, 0xFFFFFFFF)],
+      BadgeTier.gold => const [Duo(0xFFE0A21C, 0xFFE0A21C, 0xFF1457B8), Duo(0xFF4F3200, 0xFF4F3200, 0xFFFFFFFF)],
+      BadgeTier.diamond => const [Duo(0xFF4F8CFF, 0xFF4F8CFF, 0xFF1457B8), Duo(0xFF1A1450, 0xFF1A1450, 0xFFFFFFFF)],
     };
 
 String tierKey(BadgeTier t) => 'pg_tier_${t.name}';
@@ -134,7 +134,7 @@ class BadgePainter extends CustomPainter {
     // 2) धातु की किनार
     if (locked) {
       // धुंधली छाया — पर किनार पर tier का हल्का रंग (क्या मिल सकता है, इसकी झलक)
-      canvas.drawPath(outerP, Paint()..shader = ui.Gradient.linear(outer.topCenter, outer.bottomCenter, [Color.lerp(const Duo(0xFF1B212C, 0xFFFFFFFF), metal[1], .16)!, const Duo(0xFF151A23, 0xFFFFFFFF)]));
+      canvas.drawPath(outerP, Paint()..shader = ui.Gradient.linear(outer.topCenter, outer.bottomCenter, [Color.lerp(const Duo(0xFF1B212C, 0xFF1B212C, 0xFFFFFFFF), metal[1], .16)!, const Duo(0xFF151A23, 0xFF151A23, 0xFFFFFFFF)]));
       canvas.drawPath(
           outerP,
           Paint()
@@ -142,7 +142,7 @@ class BadgePainter extends CustomPainter {
             ..strokeWidth = 1.3
             ..color = metal[1].withValues(alpha: .32));
     } else {
-      final cols = earned ? [metal[0], metal[1], metal[2], metal[3], metal[1]] : const [Duo(0xFF9AA3B2, 0xFFB9C4D3), Duo(0xFF5B6372, 0xFF56657A), Duo(0xFF2B313C, 0xFF56657A), Duo(0xFF7D8696, 0xFFB9C4D3), Duo(0xFF5B6372, 0xFF56657A)];
+      final cols = earned ? [metal[0], metal[1], metal[2], metal[3], metal[1]] : const [Duo(0xFF9AA3B2, 0xFF9AA3B2, 0xFFB9C4D3), Duo(0xFF5B6372, 0xFF5B6372, 0xFF56657A), Duo(0xFF2B313C, 0xFF2B313C, 0xFF56657A), Duo(0xFF7D8696, 0xFF7D8696, 0xFFB9C4D3), Duo(0xFF5B6372, 0xFF5B6372, 0xFF56657A)];
       canvas.drawPath(
           outerP,
           Paint()
@@ -157,10 +157,10 @@ class BadgePainter extends CustomPainter {
     }
     // 3) भीतर: रत्न
     if (locked) {
-      canvas.drawPath(innerP, Paint()..color = const Duo(0xFF10141B, 0xFFFFFFFF));
+      canvas.drawPath(innerP, Paint()..color = const Duo(0xFF10141B, 0xFF10141B, 0xFFFFFFFF));
     } else {
       // धूसर आधार
-      canvas.drawPath(innerP, Paint()..shader = ui.Gradient.radial(inner.center.translate(0, -inner.height * .2), inner.width * .8, const [Duo(0xFF4A5160, 0xFF56657A), Duo(0xFF1A1F28, 0xFFFFFFFF)]));
+      canvas.drawPath(innerP, Paint()..shader = ui.Gradient.radial(inner.center.translate(0, -inner.height * .2), inner.width * .8, const [Duo(0xFF4A5160, 0xFF4A5160, 0xFF56657A), Duo(0xFF1A1F28, 0xFF1A1F28, 0xFFFFFFFF)]));
       final f = earned ? 1.0 : fraction.clamp(0.0, 1.0);
       if (f > 0) {
         canvas.save();
@@ -215,7 +215,7 @@ class BadgePainter extends CustomPainter {
           fontFamily: def.icon.fontFamily,
           package: def.icon.fontPackage,
           fontSize: iconSize,
-          color: locked ? Colors.white.withValues(alpha: .16) : (earned ? Colors.white : const Duo(0xFFC6CCD6, 0xFFD5DCE6)),
+          color: locked ? Colors.white.withValues(alpha: .16) : (earned ? Colors.white : const Duo(0xFFC6CCD6, 0xFFC6CCD6, 0xFFD5DCE6)),
           shadows: earned ? [OpTextGlow(color: core[1], blurRadius: 4, offset: const Offset(0, 1.5))] : null,
         ),
       ),
@@ -241,7 +241,7 @@ class BadgePainter extends CustomPainter {
     if (locked) {
       final c = Offset(outer.right - s.width * .14, outer.bottom - s.height * .16);
       final r = s.width * .13;
-      canvas.drawCircle(c, r, Paint()..color = const Duo(0xFF2A3140, 0xFF56657A));
+      canvas.drawCircle(c, r, Paint()..color = const Duo(0xFF2A3140, 0xFF2A3140, 0xFF56657A));
       canvas.drawCircle(
           c,
           r,
@@ -252,7 +252,7 @@ class BadgePainter extends CustomPainter {
       final lk = TextPainter(
         text: TextSpan(
             text: String.fromCharCode(Icons.lock_rounded.codePoint),
-            style: TextStyle(fontFamily: Icons.lock_rounded.fontFamily, fontSize: r * 1.25, color: const Duo(0xFFA7AFBC, 0xFFB9C4D3))),
+            style: TextStyle(fontFamily: Icons.lock_rounded.fontFamily, fontSize: r * 1.25, color: const Duo(0xFFA7AFBC, 0xFFA7AFBC, 0xFFB9C4D3))),
         textDirection: TextDirection.ltr,
       )..layout();
       lk.paint(canvas, c - Offset(lk.width / 2, lk.height / 2));
@@ -482,7 +482,7 @@ class _TierChip extends StatelessWidget {
         gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [m[0], m[1], m[2]]),
       ),
       alignment: Alignment.center,
-      child: Text(s.t(tierKey(tier)), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Plain.on ? G.onFill(m[1]) : const Duo(0xFF1B1405, 0xFF17212F))),
+      child: Text(s.t(tierKey(tier)), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Plain.on ? G.onFill(m[1]) : const Duo(0xFF1B1405, 0xFF1B1405, 0xFF17212F))),
     );
   }
 }

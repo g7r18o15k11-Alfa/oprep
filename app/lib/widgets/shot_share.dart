@@ -106,7 +106,7 @@ class ShotFrameState extends State<ShotFrame> {
       child: Stack(children: [
         if (shooting)
           const Positioned.fill(
-            child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141A36, 0xFFF3F6FA), G.bg]))),
+            child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141A36, 0xFFF4EBD3, 0xFFF3F6FA), G.bg]))),
           ),
         Column(children: [
           Expanded(child: widget.child),
@@ -126,7 +126,7 @@ class _ShotHeader extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         key: const ValueKey('shot_header'),
         height: Plain.h(46),
-        color: G.bg,
+        color: G.page,
         padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
         child: Container(
           decoration: const ShapeDecoration(
@@ -151,11 +151,11 @@ class _WatermarkRow extends StatelessWidget {
         height: 30,
         width: double.infinity,
         decoration: const BoxDecoration(
-          gradient: OpLinear(colors: [Duo(0xFF1A1405, 0xFFFFFFFF), Duo(0xFF3A2A00, 0xFFFFFFFF), Duo(0xFF1A1405, 0xFFFFFFFF)]),
+          gradient: OpLinear(colors: [Duo(0xFF1A1405, 0xFF1A1405, 0xFFFFFFFF), Duo(0xFF3A2A00, 0xFF3A2A00, 0xFFFFFFFF), Duo(0xFF1A1405, 0xFF1A1405, 0xFFFFFFFF)]),
           border: Border(top: BorderSide(color: G.gold2, width: 1.2)),
         ),
         alignment: Alignment.center,
-        child: const Text(shotWatermark, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Duo(0xFFFFE27A, 0xFF1457B8), height: 1.1, letterSpacing: .6)),
+        child: const Text(shotWatermark, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Duo(0xFFFFE27A, 0xFFFFE27A, 0xFF1457B8), height: 1.1, letterSpacing: .6)),
       );
 }
 
@@ -173,7 +173,7 @@ class ShotShareButton extends StatelessWidget {
     final s = AppScope.of(context).s;
     final frame = ShotFrame.of(context);
     final iconOnly = this.iconOnly || shrinkNarrow && MediaQuery.sizeOf(context).width < 360;
-    const k = Duo(0xFF38BDF8, 0xFF1457B8);
+    const k = Duo(0xFF38BDF8, 0xFF05658F, 0xFF1457B8);
     return Semantics(
       button: true,
       label: s.t('f2_shot_btn'),

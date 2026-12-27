@@ -125,7 +125,8 @@ class _NodeView extends StatelessWidget {
     final left = x < width / 2 - 1;
     final center = (x - width / 2).abs() < 1;
     final textOnRight = left || center;
-    final c = node.locked ? AC.line : node.color;
+    // सफ़ेद: सितारा पा चुका पायदान हरा (पूरा), बाकी नीले
+    final c = node.locked ? AC.line : (Plain.on && node.stars > 0 ? Plain.green : node.color);
     final circle = Semantics(
       button: true,
       label: node.title,
@@ -188,7 +189,7 @@ class _NodeView extends StatelessWidget {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: textOnRight ? TextAlign.left : TextAlign.right,
-              style: body.copyWith(color: node.locked ? AC.faint : AC.text, fontWeight: FontWeight.w800, height: 1.2),
+              style: body.copyWith(color: node.locked ? AC.faint : AC.text, fontWeight: FontWeight.w800, height: 1.2).pg,
             ),
             // छोटा फ़ोन (320): कटने ("… 20 वा…") की जगह थोड़ा छोटा होकर पूरा दिखे
             if (node.subtitle != null)
@@ -198,7 +199,7 @@ class _NodeView extends StatelessWidget {
                 child: Text(
                   node.subtitle!,
                   maxLines: 1,
-                  style: tiny.copyWith(color: node.locked ? AC.faint : AC.muted),
+                  style: tiny.copyWith(color: node.locked ? AC.faint : AC.muted).pg,
                 ),
               ),
             if (node.maxStars > 0 && !node.locked) StarRow(node.stars, size: 15, max: node.maxStars),

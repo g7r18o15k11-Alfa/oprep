@@ -38,7 +38,7 @@ class MockPdfDoc {
 }
 
 const _layoutVersion = 4;
-const _navy = Duo(0xFF1F3A70, 0xFF1457B8), _red = Duo(0xFFB3152A, 0xFFC02020), _ink = Duo(0xFF16181D, 0xFFFFFFFF), _grey = Duo(0xFF5D6470, 0xFF56657A), _blue = Duo(0xFF1F4E9E, 0xFF1457B8), _line = Duo(0xFFC9CED8, 0xFFD5DCE6);
+const _navy = Duo(0xFF1F3A70, 0xFF1F3A70, 0xFF1457B8), _red = Duo(0xFFB3152A, 0xFFB3152A, 0xFFC02020), _ink = Duo(0xFF16181D, 0xFF16181D, 0xFFFFFFFF), _grey = Duo(0xFF5D6470, 0xFF5D6470, 0xFF56657A), _blue = Duo(0xFF1F4E9E, 0xFF1F4E9E, 0xFF1457B8), _line = Duo(0xFFC9CED8, 0xFFC9CED8, 0xFFD5DCE6);
 const _w = 595.28, _h = 841.89, _m = 26.0, _gap = 16.0, _top = 50.0, _bottom = _h - 34;
 const _col = (_w - 2 * _m - _gap) / 2;
 
@@ -395,8 +395,8 @@ class MockPdf {
     final ry = y;
     first.ops.add((c) {
       final r = Rect.fromLTWH(_m, ry, _w - 2 * _m, rules.height + 9);
-      c.drawRect(r, Paint()..color = const Duo(0xFFFFF6E0, 0xFFFFFFFF));
-      c.drawRect(Rect.fromLTWH(_m, ry, 3, r.height), Paint()..color = const Duo(0xFFE09A1A, 0xFF1457B8));
+      c.drawRect(r, Paint()..color = const Duo(0xFFFFF6E0, 0xFFFFF6E0, 0xFFFFFFFF));
+      c.drawRect(Rect.fromLTWH(_m, ry, 3, r.height), Paint()..color = const Duo(0xFFE09A1A, 0xFFE09A1A, 0xFF1457B8));
       rules.paint(c, Offset(_m + 11, ry + 4.5));
     });
     y += rules.height + 17;

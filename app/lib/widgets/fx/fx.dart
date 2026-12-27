@@ -22,7 +22,7 @@ export '../gfx/fx.dart' show Aurora, AuroraPainter, ChamferBorder, Glass, HudBra
 /// रंग — एक ही palette: theme.dart की C (v0.3.1 design system); यहाँ सिर्फ़ नाम
 class PX {
   static const violet = C.mcq;
-  static const violetDeep = Duo(0xFF6D4AE0, 0xFF1457B8);
+  static const violetDeep = Duo(0xFF6D4AE0, 0xFF6D4AE0, 0xFF1457B8);
   static const pink = C.games;
   static const blue = C.notes;
   static const teal = C.ol;
@@ -34,8 +34,8 @@ class PX {
   static const gold = C.gold;
   static const goldLight = C.goldLight;
   static const goldDeep = C.goldDeep;
-  static const glass1 = Duo(0xFF1A2130, 0xFFF3F6FA);
-  static const glass2 = Duo(0xFF111620, 0xFFFFFFFF);
+  static const glass1 = Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA);
+  static const glass2 = Duo(0xFF111620, 0xFFFFFDF6, 0xFFFFFFFF);
 
   /// इस टैब की aurora (बैंगनी, गुलाबी, नीला)
   static const progressHues = [violet, pink, blue];

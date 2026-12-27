@@ -179,7 +179,7 @@ class _BannerCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
                 decoration: BoxDecoration(
-                  color: const Duo(0xE6141A25, 0xE6FFFFFF),
+                  color: const Duo(0xE6141A25, 0xFFFFFDF6, 0xE6FFFFFF),
                   borderRadius: opRadius(16),
                   border: Border.all(color: b.color.withValues(alpha: .8), width: 1.4),
                   boxShadow: const [OpGlow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 4))],
@@ -311,8 +311,8 @@ class _CoinGainLayerState extends State<CoinGainLayer> with TickerProviderStateM
                 key: ValueKey('coin_gain_${g.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: ShapeDecoration(
-                  gradient: const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)]),
-                  shape: const SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFF3C4, 0xFF1457B8), width: 1.2)),
+                  gradient: const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]),
+                  shape: const SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFF3C4, 0xFF725C03, 0xFF1457B8), width: 1.2)),
                   shadows: [OpGlow(color: C.gold.withValues(alpha: .55), blurRadius: 12, spreadRadius: -2)],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -341,7 +341,7 @@ void errorToast(BuildContext context, String msg, {String? detail}) {
         Text(msg),
         if (detail != null) ...[
           const SizedBox(height: 4),
-          Text(detail, key: const ValueKey('err_detail'), style: const TextStyle(fontSize: 11.5, color: Duo(0xFFB8BFCC, 0xFF56657A), fontFamily: 'monospace', height: 1.25)),
+          Text(detail, key: const ValueKey('err_detail'), style: const TextStyle(fontSize: 11.5, color: Duo(0xFFB8BFCC, 0xFF555E7A, 0xFF56657A), fontFamily: 'monospace', height: 1.25)),
         ],
       ]),
     ));

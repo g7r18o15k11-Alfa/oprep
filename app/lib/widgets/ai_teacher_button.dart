@@ -68,7 +68,7 @@ class _AiTeacherButtonState extends State<AiTeacherButton> {
       padding: EdgeInsets.fromLTRB(4, 2, widget.label ? 9 : 5, 2),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.special1, Duo(0xFFC2369A, 0xFF1457B8), G.special2]),
+        gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.special1, Duo(0xFFC2369A, 0xFFC2369A, 0xFF1457B8), G.special2]),
         shadows: GfxScope.lite(context) ? null : [OpGlow(color: G.special2.withValues(alpha: .45), blurRadius: 9, spreadRadius: -2)],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -116,7 +116,7 @@ class AiPartBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final title = st.s.t(const ['lay_part_ait', 'lay_part_bot', 'lay_part_map'][part]);
-    final shape = SlantBorder(slant: 8, side: BorderSide(color: const [Duo(0xFFFF9BE3, 0xFF1457B8), Duo(0xFFFFF0B8, 0xFF1457B8), Duo(0xFF7FE3D4, 0xFF1457B8)][part], width: 1.1));
+    final shape = SlantBorder(slant: 8, side: BorderSide(color: const [Duo(0xFFFF9BE3, 0xFFB30582, 0xFF1457B8), Duo(0xFFFFF0B8, 0xFFFFF0B8, 0xFF1457B8), Duo(0xFF7FE3D4, 0xFF0A5A50, 0xFF1457B8)][part], width: 1.1));
     final ink = part == 1 ? G.onGold : Colors.white;
     Widget body = Container(
       height: height,
@@ -127,9 +127,9 @@ class AiPartBtn extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: const [
-            [Duo(0xFFB02A8E, 0xFF1457B8), Duo(0xFF8A1F78, 0xFF1457B8)],
+            [Duo(0xFFB02A8E, 0xFFB02A8E, 0xFF1457B8), Duo(0xFF8A1F78, 0xFF8A1F78, 0xFF1457B8)],
             G.goldGrad,
-            [Duo(0xFF0F766E, 0xFF1457B8), Duo(0xFF0A5A50, 0xFF1457B8)],
+            [Duo(0xFF0F766E, 0xFF0F766E, 0xFF1457B8), Duo(0xFF0A5A50, 0xFF0A5A50, 0xFF1457B8)],
           ][part],
         ),
       ),

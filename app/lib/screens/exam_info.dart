@@ -166,9 +166,9 @@ class _Section extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: Color.alphaBlend(C.notes.withValues(alpha: .08), const Duo(0xFF111628, 0xFFFFFFFF)),
+        color: Color.alphaBlend(C.notes.withValues(alpha: .08), const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF)),
         clipBehavior: Clip.antiAlias,
-        shape: const ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFD5DCE6))),
+        shape: const ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6))),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: OpenBuilder(

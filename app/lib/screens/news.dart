@@ -83,7 +83,7 @@ class _NewsPopup extends StatelessWidget {
       key: const ValueKey('news_popup'),
       height: h.clamp(200, 760).toDouble(),
       clipBehavior: Clip.antiAlias,
-      decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFFFF), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
+      decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
       child: Column(children: [
         Container(
           height: Plain.h(48),
@@ -362,9 +362,9 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
                 constraints: BoxConstraints(minHeight: Plain.h(40)),
                 alignment: Alignment.centerLeft,
                 child: Row(children: [
-                  Icon(Icons.link_rounded, size: 15, color: G.readable(G.cyan)),
+                  Icon(Plain.on ? Icons.verified_rounded : Icons.link_rounded, size: 15, color: Plain.on ? Plain.green : G.readable(G.cyan)),
                   const SizedBox(width: 4),
-                  Expanded(child: Text(st.s.f('nw_src', {'s': st.lang == 'en' ? q.en : q.hi}), style: ts(12, c: G.readable(G.cyan), w: FontWeight.w600, h: 1.25))),
+                  Expanded(child: Text(st.s.f('nw_src', {'s': st.lang == 'en' ? q.en : q.hi}), style: ts(12, c: Plain.on ? Plain.greenInk : G.readable(G.cyan), w: FontWeight.w600, h: 1.25))),
                 ]),
               ),
             ),

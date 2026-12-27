@@ -124,7 +124,7 @@ class AajExamBar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 1, 8, 1),
             decoration: const ShapeDecoration(
               shape: shape,
-              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFFFFFFF), Duo(0xFF141C3D, 0xFFFFFFFF)]),
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFCDBF95, 0xFFFFFFFF), Duo(0xFF141C3D, 0xFFF4EBD3, 0xFFFFFFFF)]),
             ),
             child: Row(
               children: [
@@ -263,7 +263,7 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
             padding: EdgeInsets.fromLTRB(narrow ? 6 : 9, 0, narrow ? 7 : 10, 0),
             decoration: ShapeDecoration(
               shape: shape,
-              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Duo(0xFFA5121D, 0xFFC02020)]),
+              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Duo(0xFFA5121D, 0xFFA5121D, 0xFFC02020)]),
               shadows: [const OpGlow(color: G.dangerLip, offset: Offset(0, 2)), OpGlow(color: G.danger2.withValues(alpha: .35 + .35 * _c.value), blurRadius: 6 + 8 * _c.value)],
             ),
             child: child,
@@ -296,7 +296,7 @@ Future<void> pickExam(BuildContext context) async {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) => ExamSwitchSheet(
       onDone: (msg) {
         Navigator.pop(c);
@@ -347,7 +347,7 @@ class ExamSwitchSheet extends StatelessWidget {
         selected: e == st.exam,
         color: C.gold,
         trailing: e == st.exam
-            ? const Icon(Icons.check_circle_rounded, color: C.gold)
+            ? const Icon(Icons.check_circle_rounded, color: C.tick)
             : mine.contains(e)
             ? null
             : const Icon(Icons.add_circle_outline_rounded, color: C.muted),
@@ -465,10 +465,10 @@ class LangPair extends StatelessWidget {
               decoration: inBar
                   ? ShapeDecoration(color: on ? Plain.white : Plain.blue, shape: const SlantBorder(side: BorderSide(color: Plain.white)))
                   : ShapeDecoration(
-                shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.1)),
+                shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.1)),
                 gradient: on
                     ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : const OpLinear(colors: [Duo(0xFF1C2342, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF3F6FA)]),
+                    : const OpLinear(colors: [Duo(0xFF1C2342, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA)]),
               ),
               child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: Plain.on ? 12 : 12.5, height: 1.1, color: inBar ? (on ? Plain.blue : Plain.white) : on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
             ),
@@ -566,7 +566,7 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
                 child: Transform.scale(scale: 1 + .05 * v, child: child),
               );
             },
-            child: const Icon(Icons.local_fire_department_rounded, color: C.physical, size: 18),
+            child: Icon(Icons.local_fire_department_rounded, color: Plain.on ? Plain.green : C.physical, size: 18),
           )),
           Text(
             ' ${s.f('n_days', {'n': widget.streak})}',
@@ -585,7 +585,7 @@ class StudyBar extends StatelessWidget {
   final int hours;
   final double height;
 
-  static const colors = [Duo(0xFFEFFAD0, 0xFF1457B8), Duo(0xFFC9F24D, 0xFF1457B8), Duo(0xFF8FD14F, 0xFF1457B8), Duo(0xFF4CAF50, 0xFF157A3C), Duo(0xFF2E7D32, 0xFF157A3C)];
+  static const colors = [Duo(0xFFEFFAD0, 0xFF4E650B, 0xFF1457B8), Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8), Duo(0xFF8FD14F, 0xFF42691B, 0xFF1457B8), Duo(0xFF4CAF50, 0xFF2E6B31, 0xFF157A3C), Duo(0xFF2E7D32, 0xFF2E7D32, 0xFF157A3C)];
   static const stops = [0.0, 0.25, 0.5, 0.75, 1.0];
 
   /// पट्टी पर किसी जगह का रंग (प्रतिशत के अंक भी इसी रंग में)।

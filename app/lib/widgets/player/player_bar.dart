@@ -53,7 +53,7 @@ class PlayerBar extends StatelessWidget {
         gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [const Duo(0xFF1C2244, 0xFFF3F6FA), const Duo(0xFF0E1226, 0xFFFFFFFF), Color.lerp(const Duo(0xFF0E1226, 0xFFFFFFFF), tier.colorDark, Duo.light ? .16 : .55)!],
+          colors: [const Duo(0xFF1C2244, 0xFFF4EBD3, 0xFFF3F6FA), const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF), Color.lerp(const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF), tier.colorDark, Duo.light ? .16 : .55)!],
         ),
         shadows: const [OpGlow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
       ),
@@ -117,7 +117,7 @@ class _MakeIdTag extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
-          decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Duo(0xFF1D4ED8, 0xFF1457B8)),
+          decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.alternate_email_rounded, size: 13, color: Colors.white),
             const SizedBox(width: 3),

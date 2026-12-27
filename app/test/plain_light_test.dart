@@ -1,4 +1,4 @@
-// लाइट का सादा रूप टूटे नहीं (निदेशक, 27 दिसं 2026: "इसी नॉर्मल व्हाइट बैकग्राउंड, ब्लू, रेड, ग्रीन, ब्लैक, बस")।
+// सफ़ेद थीम (सादा रूप) टूटे नहीं (निदेशक, 27 दिसं 2026: "इसी नॉर्मल व्हाइट बैकग्राउंड, ब्लू, रेड, ग्रीन, ब्लैक, बस")।
 // यहाँ कोड की जाँच; बने हुए पन्नों के पिक्सेल और आकार की जाँच look_switch_test.dart में (हर टैब, पन्ना, popup)।
 // नया रंग/चमक/कटा कोना जुड़े तो: python3 tools/plain_light.py, या oprep_style/plain.dart के टुकड़े।
 import 'dart:io';
@@ -38,9 +38,9 @@ void main() {
   String base(File f) => f.uri.pathSegments.last;
   int line(String s, int at) => '\n'.allMatches(s.substring(0, at)).length + 1;
 
-  test('कोड: लाइट का हर रंग मंज़ूर सूची से', () {
+  test('कोड: सफ़ेद थीम का हर रंग मंज़ूर सूची से', () {
     final bad = <String>[];
-    final duo = RegExp(r'\bDuo\(\s*0x[0-9A-Fa-f]{8},\s*0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})\s*\)');
+    final duo = RegExp(r'\bDuo\(\s*0x[0-9A-Fa-f]{8},(?:\s*0x[0-9A-Fa-f]{8},)?\s*0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6}),?\s*\)');
     for (final f in _sources()) {
       if (_fixed.contains(base(f)) || _own.contains(base(f))) continue;
       final s = f.readAsStringSync();
@@ -102,7 +102,7 @@ void main() {
   });
 
   testWidgets('आकार की नाप: कटा कोना, चमक, ढाल, बड़ी गोलाई पकड़े; सादा डिब्बा छोड़े', (t) async {
-    addTearDown(() => Duo.light = false);
+    addTearDown(() => Duo.light = Duo.simple = false);
     Widget box(Decoration d) => Directionality(textDirection: TextDirection.ltr, child: Center(child: DecoratedBox(decoration: d, child: const SizedBox(width: 100, height: 30))));
     Future<List<String>> faults(Decoration d) async {
       await t.pumpWidget(box(d));
@@ -114,10 +114,10 @@ void main() {
     expect(await faults(const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x55FFCC00), blurRadius: 8)])), isNotEmpty);
     expect(await faults(const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFF5C451), Color(0xFFB8860B)]))), isNotEmpty);
     // साझा आकार: डार्क में कटे, लाइट में सीधे
-    Duo.light = false;
+    Duo.light = Duo.simple = false;
     expect(await faults(const ShapeDecoration(shape: SlantBorder(), color: Color(0xFF1457B8))), isNotEmpty);
     await t.pumpWidget(const SizedBox());
-    Duo.light = true;
+    Duo.light = Duo.simple = true;
     expect(await faults(const ShapeDecoration(shape: SlantBorder(), color: Color(0xFF1457B8))), isEmpty);
     expect(await faults(ShapeDecoration(shape: ChamferShape(cut: 12), color: const Color(0xFFFFFFFF))), isEmpty);
   });

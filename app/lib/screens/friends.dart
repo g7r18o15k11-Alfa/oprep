@@ -135,7 +135,7 @@ class FriendsScreenState extends State<FriendsScreen> {
               ? null
               : Row(mainAxisSize: MainAxisSize.min, children: [
                   if (ok.any(live)) ...[const PulseDot(color: G.green, size: 8), const SizedBox(width: 6)],
-                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF0F7036))),
+                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036)).pg),
                 ]),
           bottom: GameBtn(key: const ValueKey('fr_add_btn'), label: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, height: 42, loop: true, onTap: _add),
           children: [
@@ -201,11 +201,11 @@ class FriendTile extends StatelessWidget {
       child: ok ? FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: pc)) : LetterFace(f.username, color: pc),
     );
     final sub = f.challenge && !ok ? s.t(f.status == 'in' ? 'cx_with_ch_in' : 'cx_with_ch_out') : line;
-    final subColor = f.challenge && !ok ? const Duo(0xFFFF8FB0, 0xFF1457B8) : (isLive ? const Duo(0xFF7CF5B0, 0xFF0F7036) : (dot == C.medium ? const Duo(0xFFFFD27A, 0xFF1457B8) : const Duo(0xFFA9B2D6, 0xFF56657A)));
+    final subColor = f.challenge && !ok ? const Duo(0xFFFF8FB0, 0xFFBD053B, 0xFF1457B8) : (isLive ? const Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036) : (dot == C.medium ? const Duo(0xFFFFD27A, 0xFF815703, 0xFF1457B8) : const Duo(0xFFA9B2D6, 0xFF555E7A, 0xFF56657A)));
     final List<Widget> actions = ok
         ? [
             CommChipBtn(key: ValueKey('fr_together_${f.uid}'), label: s.t('tg_btn_short'), color: G.green, icon: Icons.menu_book_rounded, onTap: () => startTogetherFlow(context, f)),
-            CommChipBtn(key: ValueKey('fr_challenge_${f.uid}'), label: s.t('cx_duel'), color: const Duo(0xFFFF4F7B, 0xFF1457B8), filled: false, icon: Icons.sports_kabaddi_rounded, onTap: () => startLiveChallenge(context, friend: f)),
+            CommChipBtn(key: ValueKey('fr_challenge_${f.uid}'), label: s.t('cx_duel'), color: const Duo(0xFFFF4F7B, 0xFFFF4F7B, 0xFF1457B8), filled: false, icon: Icons.sports_kabaddi_rounded, onTap: () => startLiveChallenge(context, friend: f)),
           ]
         : f.status == 'in'
             ? [
@@ -247,7 +247,7 @@ class FriendTile extends StatelessWidget {
           height: 58,
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 10, both: false),
-            gradient: OpLinear(colors: [G.deep(edge, isLive ? .50 : .38), const Duo(0xE6101428, 0xE6FFFFFF)], stops: const [0, .62]),
+            gradient: OpLinear(colors: [G.deep(edge, isLive ? .50 : .38), const Duo(0xE6101428, 0xFFFFFDF6, 0xE6FFFFFF)], stops: const [0, .62]),
           ),
           child: Stack(fit: StackFit.passthrough, children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: edge)),

@@ -62,7 +62,7 @@ class PgDetail extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(6, 0, 6, 4),
       padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
       decoration: BoxDecoration(
-        color: const Duo(0xFF10162A, 0xFFFFFFFF),
+        color: const Duo(0xFF10162A, 0xFFFFFDF6, 0xFFFFFFFF),
         border: Border(
           left: BorderSide(color: color, width: 2.5),
           right: BorderSide(color: color.withValues(alpha: .35)),

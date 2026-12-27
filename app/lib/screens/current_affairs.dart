@@ -94,7 +94,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: DecoratedBox(
-                decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFFFF), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
+                decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
                 child: Padding(
                   padding: const EdgeInsets.all(2),
                   child: TabBar(
@@ -107,7 +107,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
                     dividerColor: Colors.transparent,
                     splashFactory: NoSplash.splashFactory,
                     overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-                    labelColor: const Duo(0xFF04131C, 0xFFFFFFFF),
+                    labelColor: const Duo(0xFF04131C, 0xFFFFFDF6, 0xFFFFFFFF),
                     unselectedLabelColor: C.muted,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                     labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5),
@@ -402,7 +402,7 @@ class CaHeader extends StatelessWidget {
           constraints: BoxConstraints(minHeight: Plain.h(46)),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 9, both: false),
-            gradient: OpLinear(colors: [G.deep(C.ca, .45), const Duo(0xFF121730, 0xFFFFFFFF)], stops: const [0, .7]),
+            gradient: OpLinear(colors: [G.deep(C.ca, .45), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .7]),
           ),
           child: Stack(children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: C.ca)),
@@ -654,7 +654,7 @@ class CaCardView extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
                   decoration: ShapeDecoration(
                     shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2.withValues(alpha: .35))),
-                    color: const Duo(0xFF15130C, 0xFFF3F6FA),
+                    color: const Duo(0xFF15130C, 0xFFF2F0E8, 0xFFF3F6FA),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -733,7 +733,7 @@ class _PoolNote extends StatelessWidget {
       child: Text(
         loading ? st.s.t('ca_issue_wait') : st.s.f('ca_pool_note', {'t': caTagLabel(tag, st.lang), 'k': older}),
         key: const ValueKey('ca_pool_note'),
-        style: tiny,
+        style: tiny.pg,
         textAlign: TextAlign.center,
       ),
     );
@@ -879,7 +879,7 @@ class _McqTab extends StatelessWidget {
             key: const ValueKey('ca_mcq_info'),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 10, side: BorderSide(color: G.line)),
-              gradient: OpLinear(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFFFF)]),
+              gradient: OpLinear(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)]),
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),

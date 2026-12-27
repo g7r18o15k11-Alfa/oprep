@@ -274,7 +274,7 @@ class StreakBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
         decoration: BoxDecoration(
-          color: const Duo(0xE6141821, 0xE6FFFFFF),
+          color: const Duo(0xE6141821, 0xFFFFFDF6, 0xE6FFFFFF),
           borderRadius: opRadius(20),
           border: Border.all(color: c, width: 1.6),
           boxShadow: [OpGlow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
@@ -314,9 +314,9 @@ class BigStreakBanner extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: opRadius(6),
           gradient: OpLinear(
-            colors: big ? const [Duo(0xFF8B5CF6, 0xFF1457B8), Duo(0xFFEC4899, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8)] : const [Duo(0xFFFF7A18, 0xFF1457B8), Duo(0xFFFFB020, 0xFF1457B8), Duo(0xFFFFE08A, 0xFF1457B8)],
+            colors: big ? const [Duo(0xFF8B5CF6, 0xFF8B5CF6, 0xFF1457B8), Duo(0xFFEC4899, 0xFFEC4899, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)] : const [Duo(0xFFFF7A18, 0xFFFF7A18, 0xFF1457B8), Duo(0xFFFFB020, 0xFFFFB020, 0xFF1457B8), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8)],
           ),
-          border: Border.all(color: big ? const Duo(0xFFFFE08A, 0xFF1457B8) : const Duo(0xFFFFF1C2, 0xFF1457B8), width: 1.6),
+          border: Border.all(color: big ? const Duo(0xFFFFE08A, 0xFF775903, 0xFF1457B8) : const Duo(0xFFFFF1C2, 0xFF725903, 0xFF1457B8), width: 1.6),
           boxShadow: [OpGlow(color: (big ? AC.pink : AC.orange).withValues(alpha: 0.55), blurRadius: 22, spreadRadius: 1)],
         ),
         child: Transform(
@@ -344,7 +344,7 @@ class BigStreakBanner extends StatelessWidget {
         Container(
           constraints: BoxConstraints(maxWidth: w * 0.92),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: const Duo(0xE6141821, 0xE6FFFFFF), borderRadius: opRadius(8)),
+          decoration: BoxDecoration(color: const Duo(0xE6141821, 0xFFFFFDF6, 0xE6FFFFFF), borderRadius: opRadius(8)),
           child: Text(sub, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(fontSize: 14.5, color: AC.gold, height: 1.2)),
         ),
       ],
@@ -440,7 +440,7 @@ class RoundBar extends StatelessWidget {
       child: LayoutBuilder(
         builder: (_, c) => Stack(
           children: [
-            const Positioned.fill(child: ColoredBox(color: Duo(0xFF263040, 0xFFF3F6FA))),
+            const Positioned.fill(child: ColoredBox(color: Duo(0xFF263040, 0xFFF4EBD3, 0xFFF3F6FA))),
             Positioned(
               left: 0,
               top: 0,
@@ -467,7 +467,7 @@ class TimerBar extends StatelessWidget {
   final double height;
   final String? semanticsLabel;
 
-  static Color colorFor(double f) => f > 0.5 ? AC.lime : (f > 0.25 ? AC.yellow : AC.orange);
+  static Color colorFor(double f) => Plain.on ? (f > 0.25 ? Plain.green : Plain.red) : f > 0.5 ? AC.lime : (f > 0.25 ? AC.yellow : AC.orange);
 
   @override
   Widget build(BuildContext context) {
@@ -514,9 +514,9 @@ class TimerBar extends StatelessWidget {
                 child: Container(
                   height: height,
                   decoration: BoxDecoration(
-                    color: const Duo(0xFF242C3B, 0xFFF3F6FA),
+                    color: const Duo(0xFF242C3B, 0xFFF4EBD3, 0xFFF3F6FA),
                     borderRadius: opRadius(height),
-                    border: Border.all(color: const Duo(0xFF3A4458, 0xFFD5DCE6)),
+                    border: Border.all(color: const Duo(0xFF3A4458, 0xFFCDBF95, 0xFFD5DCE6)),
                   ),
                   child: Align(
                     alignment: Alignment.centerLeft,

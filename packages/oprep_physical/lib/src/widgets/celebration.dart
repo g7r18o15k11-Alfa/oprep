@@ -123,7 +123,7 @@ class _BurstPainter extends CustomPainter {
           speed: .35 + r.nextDouble() * .65,
           size: 5 + r.nextDouble() * 7,
           spin: (r.nextDouble() - .5) * 14,
-          color: const [G.goldA, G.goldB, Duo(0xFF22C1E8, 0xFF1457B8), Duo(0xFF2ECC71, 0xFF157A3C), Duo(0xFFFF4D4D, 0xFFC62828), Color(0xFFFFFFFF)][i % 6],
+          color: const [G.goldA, G.goldB, Duo(0xFF22C1E8, 0xFF22C1E8, 0xFF1457B8), Duo(0xFF2ECC71, 0xFF2ECC71, 0xFF157A3C), Duo(0xFFFF4D4D, 0xFFFF4D4D, 0xFFC62828), Color(0xFFFFFFFF)][i % 6],
         ),
     ];
   }();

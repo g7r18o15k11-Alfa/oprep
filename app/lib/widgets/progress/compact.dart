@@ -29,7 +29,7 @@ class StatChip extends StatelessWidget {
       height: height,
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: color.withValues(alpha: .45), width: 1)),
-        gradient: OpLinear(colors: [G.deep(color, .62), const Duo(0xFF111629, 0xFFFFFFFF)], stops: const [0, .8]),
+        gradient: OpLinear(colors: [G.deep(color, .62), const Duo(0xFF111629, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .8]),
       ),
       child: LayoutBuilder(
         // 320 dp पर (चिप ~94 dp) आइकन नहीं — समीक्षा 12 🟠6: पीछे का हल्का आइकन मान ("4 घं 20 मि") को छू रहा था;
@@ -134,7 +134,7 @@ class SubjectTile extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 3, 10, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 7, both: false, side: BorderSide(color: (active ? hue : C.faint).withValues(alpha: .35))),
-            color: const Duo(0xFF121829, 0xFFFFFFFF),
+            color: const Duo(0xFF121829, 0xFFFFFDF6, 0xFFFFFFFF),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(children: [

@@ -108,7 +108,7 @@ class AccountCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF14295A, 0xFFF3F6FA), Duo(0xFF0C1430, 0xFFFFFFFF), Duo(0xFF0A0F22, 0xFFFFFFFF)], stops: [0, .55, 1]),
+        gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF14295A, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0C1430, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF0A0F22, 0xFFFFFDF6, 0xFFFFFFFF)], stops: [0, .55, 1]),
         shadows: lite ? null : [OpGlow(color: edge.withValues(alpha: .55), blurRadius: 18), OpGlow(color: edge.withValues(alpha: .25), blurRadius: 4, spreadRadius: 1)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -123,7 +123,7 @@ class AccountCard extends StatelessWidget {
               shadows: lite ? null : [OpGlow(color: edge.withValues(alpha: .7), blurRadius: 10)],
             ),
             alignment: Alignment.center,
-            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Duo(0xFF4285F4, 0xFF1457B8), fontFamily: 'SpaceGrotesk', height: 1.1)),
+            child: const Text('G', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Duo(0xFF4285F4, 0xFF4285F4, 0xFF1457B8), fontFamily: 'SpaceGrotesk', height: 1.1)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -141,12 +141,12 @@ class AccountCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 4, 14, 4),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: G.green.withValues(alpha: .8), width: 1.2)),
-            gradient: OpLinear(colors: [G.deep(G.green, .45), const Duo(0xFF0D1A1A, 0xFFE6EEFA)]),
+            gradient: OpLinear(colors: [G.deep(G.green, .45), const Duo(0xFF0D1A1A, 0xFFE7F3F3, 0xFFE6EEFA)]),
           ),
           child: Row(children: [
-            const Icon(Icons.check_circle_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF0F7036)),
+            const Icon(Icons.check_circle_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036)),
             const SizedBox(width: 6),
-            Expanded(child: Text(s.t('cl_optional'), style: ts(12.5, w: FontWeight.w700, c: const Duo(0xFFD5FFE8, 0xFF0F7036), h: 1.25))),
+            Expanded(child: Text(s.t('cl_optional'), style: ts(12.5, w: FontWeight.w700, c: const Duo(0xFFD5FFE8, 0xFF036D33, 0xFF0F7036), h: 1.25))),
           ]),
         ),
         if (!compact) ...[
@@ -157,7 +157,7 @@ class AccountCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: ShapeDecoration(
               shape: ChamferShape(cut: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
-              color: const Duo(0x66050914, 0x66F3F6FA),
+              color: const Duo(0x66050914, 0x66F3ECDA, 0x66F3F6FA),
             ),
             child: Column(children: [
               for (final (i, (k, icon, col)) in why.indexed) ...[
@@ -196,7 +196,7 @@ class AccountCard extends StatelessWidget {
   }
 
   /// "Google से जुड़ें" कार्ड की चमकीली किनार (Google-नीला)
-  static const accountEdge = Duo(0xFF4FA3FF, 0xFF1457B8);
+  static const accountEdge = Duo(0xFF4FA3FF, 0xFF055DBD, 0xFF1457B8);
 
   static String _fmt(DateTime t) => '${t.day}/${t.month} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 }
@@ -213,7 +213,7 @@ class _PrivacyStrip extends StatelessWidget {
       key: const ValueKey('acct_privacy'),
       decoration: ShapeDecoration(
         shape: shape,
-        color: const Duo(0xFF06231A, 0xFFE6EEFA),
+        color: const Duo(0xFF06231A, 0xFFE1FAF2, 0xFFE6EEFA),
         // 3D: नीचे गहरा होंठ
         shadows: [OpGlow(color: G.deep(k, .25), offset: const Offset(0, 3)), const OpGlow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 4))],
       ),
@@ -226,12 +226,12 @@ class _PrivacyStrip extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(width: 5, color: k),
             const SizedBox(width: 8),
-            const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.lock_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF0F7036))),
+            const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.lock_rounded, size: 16, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036))),
             const SizedBox(width: 7),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, 7, 14, 8),
-                child: Text(s.t('cl_privacy_line'), style: ts(12.5, w: FontWeight.w600, c: const Duo(0xFFCFF7E2, 0xFF0F7036), h: 1.4)),
+                child: Text(s.t('cl_privacy_line'), style: ts(12.5, w: FontWeight.w600, c: const Duo(0xFFCFF7E2, 0xFF126D3D, 0xFF0F7036), h: 1.4)),
               ),
             ),
           ]),
@@ -328,9 +328,9 @@ class UsernameSheetState extends State<UsernameSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t(widget.inline ? 'lg_name_t' : 'un_title'), style: h2),
+        Text(s.t(widget.inline ? 'lg_name_t' : 'un_title'), style: h2.pg),
         const SizedBox(height: 4),
-        Text(s.t('un_help'), style: small),
+        Text(s.t('un_help'), style: small.pg),
         const SizedBox(height: 10),
         // v0.3.7 (निदेशक): असली पहचान छुपाने की साफ़ सलाह
         InfoBox(
@@ -359,7 +359,7 @@ class UsernameSheetState extends State<UsernameSheet> {
         const SizedBox(height: 8),
         TextField(controller: district, maxLength: 40, decoration: InputDecoration(labelText: s.t('un_district'), helperText: s.t('un_district_h'))),
         const SizedBox(height: 10),
-        Text(s.t('un_public'), style: tiny),
+        Text(s.t('un_public'), style: tiny.pg),
         const SizedBox(height: 12),
         PrimaryButton(label: s.t('un_save'), onPressed: st.cloud.busy || err != null || name.text.trim().isEmpty ? null : _go),
       ]),
@@ -380,14 +380,14 @@ int boardGapMinutes(int gapCoins) => gapCoins <= 0 ? 1 : (gapCoins / CoinRules.s
 
 /// लेवल के हिसाब से अवतार-घेरे का रंग (§13)
 Color levelRing(int level) => switch (level) {
-      0 => const Duo(0xFFD98E4A, 0xFF1457B8),
-      1 => const Duo(0xFFC9D1DC, 0xFF56657A),
-      2 => const Duo(0xFFF5C451, 0xFF1457B8),
-      3 => const Duo(0xFF9BE7FF, 0xFF1457B8),
-      4 => const Duo(0xFF7AB8FF, 0xFF1457B8),
-      5 => const Duo(0xFFA78BFA, 0xFF56657A),
-      6 => const Duo(0xFFE879F9, 0xFF1457B8),
-      _ => const Duo(0xFFFF6B8A, 0xFF1457B8),
+      0 => const Duo(0xFFD98E4A, 0xFF874F1C, 0xFF1457B8),
+      1 => const Duo(0xFFC9D1DC, 0xFF3A425E, 0xFF56657A),
+      2 => const Duo(0xFFF5C451, 0xFF795707, 0xFF1457B8),
+      3 => const Duo(0xFF9BE7FF, 0xFF036786, 0xFF1457B8),
+      4 => const Duo(0xFF7AB8FF, 0xFF055BBD, 0xFF1457B8),
+      5 => const Duo(0xFFA78BFA, 0xFF555E7A, 0xFF56657A),
+      6 => const Duo(0xFFE879F9, 0xFFA208B9, 0xFF1457B8),
+      _ => const Duo(0xFFFF6B8A, 0xFFBD052B, 0xFF1457B8),
     };
 
 Widget _ringAvatar(BoardRow r, double size) => Container(
@@ -462,7 +462,7 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
                 if (i > 0) const SizedBox(width: 6),
                 Expanded(
                   child: Builder(builder: (context) {
-                    final pal = [const Duo(0xFFF5B700, 0xFF1457B8), const Duo(0xFFB8C2D0, 0xFF1457B8), const Duo(0xFFCD7F32, 0xFF1457B8)][(r.rank - 1).clamp(0, 2)];
+                    final pal = [const Duo(0xFFF5B700, 0xFFF5B700, 0xFF1457B8), const Duo(0xFFB8C2D0, 0xFFB8C2D0, 0xFF1457B8), const Duo(0xFFCD7F32, 0xFFCD7F32, 0xFF1457B8)][(r.rank - 1).clamp(0, 2)];
                     final mine = r.uid == c.uid;
                     // छोटा फ़ोन: # और @ हटाकर वही जगह नाम को (नहीं तो केवल "@…" बचता था)
                     final tight = MediaQuery.sizeOf(context).width < 350;
@@ -471,7 +471,7 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
                       padding: EdgeInsets.fromLTRB(tight ? 6 : 8, 0, tight ? 8 : 12, 0),
                       decoration: ShapeDecoration(
                         shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : Plain.on ? Plain.line : pal, width: 1.4)),
-                        gradient: OpLinear(colors: [G.deep(pal, .55), const Duo(0xFF121730, 0xFFFFFFFF)]),
+                        gradient: OpLinear(colors: [G.deep(pal, .55), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)]),
                       ),
                       child: Row(children: [
                         Text(tight ? '${r.rank}' : '#${r.rank}', style: numStyle(14, color: G.readable(pal))),
@@ -585,15 +585,15 @@ class Podium extends StatelessWidget {
       );
       return Expanded(
         child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-          if (rank == 1) Breathe(child: Icon(Icons.emoji_events_rounded, color: C.gold, size: compact ? 26 : 36, shadows: const [OpTextGlow(color: Duo(0xAAF5C451, 0xAA1457B8), blurRadius: 16)])),
+          if (rank == 1) Breathe(child: Icon(Icons.emoji_events_rounded, color: C.gold, size: compact ? 26 : 36, shadows: const [OpTextGlow(color: Duo(0xAAF5C451, 0xAAF5C451, 0xAA1457B8), blurRadius: 16)])),
           // v0.3.2: छूते ही प्रोफ़ाइल-कार्ड
           OpGesture(key: ValueKey('podium_${r.rank}'), onTap: () => openBoardPerson(context, r, board: board), child: _ringAvatar(r, av)),
           const SizedBox(height: 4),
           OpGesture(
             onTap: () => openBoardPerson(context, r, board: board),
-            child: Text(r.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(compact ? 13 : 15, w: FontWeight.w800, c: r.uid == meUid ? C.ol : C.text, h: 1.15)),
+            child: Text(r.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(compact ? 13 : 15, w: FontWeight.w800, c: compact ? (r.uid == meUid ? C.ol : C.text) : (r.uid == meUid ? C.ol : C.text).pg, h: 1.15)),
           ),
-          if (!compact && (r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted, h: 1.2)),
+          if (!compact && (r.district ?? '').isNotEmpty) Text(r.district!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted.pg, h: 1.2)),
           const SizedBox(height: 4),
           rank == 1 ? ShimmerSweep(period: const Duration(seconds: 4), strength: .35, shape: ChamferBorder(cut: compact ? 8 : 12, corners: const [true, true, false, false]), child: block) : block,
         ]),
@@ -659,9 +659,9 @@ class _RankBarPainter extends CustomPainter {
         p,
         Paint()
           ..shader = OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
-            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Duo(0xFF1B2232, 0xFFF3F6FA)),
-            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Duo(0xFF121722, 0xFFFFFFFF)),
-            Color.alphaBlend(c.withValues(alpha: .06), const Duo(0xFF0C1018, 0xFFFFFFFF)),
+            Color.alphaBlend(c.withValues(alpha: me ? .30 : .26), const Duo(0xFF1B2232, 0xFFF4EBD3, 0xFFF3F6FA)),
+            Color.alphaBlend(c.withValues(alpha: me ? .14 : .10), const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF)),
+            Color.alphaBlend(c.withValues(alpha: .06), const Duo(0xFF0C1018, 0xFFFFFDF6, 0xFFFFFFFF)),
           ], stops: const [0, .55, 1]).createShader(r));
     // ऊपर की रोशनी-किनार
     canvas.drawLine(Offset(slant + 2, 1.2), Offset(s.width - 2, 1.2), Paint()
@@ -697,7 +697,7 @@ class BoardRowTile extends StatelessWidget {
   final int index;
 
   /// रैंक का रंग: 1 सोना · 2 चाँदी · 3 काँसा · बाकी स्टील-नीला; अपनी पंक्ति फ़िरोज़ी नियॉन
-  static Color colorFor(int rank, bool me) => Plain.on ? Plain.blue : me ? C.ol : (rank <= 3 ? Metal.forRank(rank).main : const Duo(0xFF6F8BB5, 0xFF1457B8));
+  static Color colorFor(int rank, bool me) => Plain.on ? Plain.blue : me ? C.ol : (rank <= 3 ? Metal.forRank(rank).main : const Duo(0xFF6F8BB5, 0xFF6F8BB5, 0xFF1457B8));
 
   @override
   Widget build(BuildContext context) {
@@ -827,7 +827,7 @@ class LeaderboardScreenState extends State<LeaderboardScreen> {
       if (groupUids.isNotEmpty) (3, s.t('lb_group')),
     ];
     return Scaffold(
-      backgroundColor: C.bg,
+      backgroundColor: C.page,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Plain.on ? Plain.blue : null,
@@ -846,7 +846,7 @@ class LeaderboardScreenState extends State<LeaderboardScreen> {
               Text(_countdown(st), style: ts(12.5, w: FontWeight.w800, c: C.ol, h: 1.1)),
             ]),
           ),
-          IconButton(tooltip: s.t('refresh'), onPressed: () => setState(() => _load(refresh: true)), icon: const Icon(Icons.refresh_rounded)),
+          IconButton(tooltip: s.t('refresh'), onPressed: () => setState(() => _load(refresh: true)), icon: Icon(Icons.refresh_rounded, color: Duo.golden ? G.gold1.pg : null)),
         ],
       ),
       body: Aurora(
@@ -886,7 +886,7 @@ class LeaderboardScreenState extends State<LeaderboardScreen> {
                 }),
               ),
               const SizedBox(height: 6),
-              Text(weekly ? s.t('lb_week_note2') : s.t('lb_all_note'), style: tiny),
+              Text(weekly ? s.t('lb_week_note2') : s.t('lb_all_note'), style: tiny.pg),
               if (tab >= 2) Text(s.t('lb_filter_note'), style: tiny),
               const StudyingNowChip(),
               if (loading) const Loading(),
@@ -943,7 +943,7 @@ class _MyRow extends StatelessWidget {
     final gap = above == null ? null : above.coins - v.myCoins;
     return Container(
       key: const ValueKey('lb_me'),
-      decoration: BoxDecoration(color: const Duo(0xF50C1018, 0xF5FFFFFF), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
+      decoration: BoxDecoration(color: const Duo(0xF50C1018, 0xF5FFFDF6, 0xF5FFFFFF), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .5)))),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -981,7 +981,7 @@ class GameTabs extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: Plain.h(48),
         padding: const EdgeInsets.all(3),
-        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Duo(0xCC121722, 0xCCFFFFFF)),
+        decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Duo(0xCC121722, 0xFFFFFDF6, 0xCCFFFFFF)),
         child: Row(children: [
           for (var i = 0; i < labels.length; i++)
             Expanded(
@@ -1035,7 +1035,7 @@ class _StudyingNowChipState extends State<StudyingNowChip> {
           child: Row(children: [
             const StatusDot(C.green, size: 10),
             const SizedBox(width: 8),
-            Text(s.f('now_studying', {'n': n}), style: const TextStyle(fontWeight: FontWeight.w700, color: C.greenText)),
+            Text(s.f('now_studying', {'n': n}), style: TextStyle(fontWeight: FontWeight.w700, color: C.greenText.pg)),
           ]),
         );
       },
@@ -1200,7 +1200,7 @@ class GroupChatScreenState extends State<GroupChatScreen> {
     final s = st.s;
     final pal = CommPalette.of();
     return Scaffold(
-      backgroundColor: G.bg,
+      backgroundColor: G.page,
       body: CommBackdrop(
         phase: widget.phase,
         child: SafeArea(
@@ -1257,10 +1257,10 @@ class GroupChatScreenState extends State<GroupChatScreen> {
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: s.t('ch_hint'),
-                      hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A)),
+                      hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A)),
                       isDense: true,
                       filled: true,
-                      fillColor: const Duo(0xE6111633, 0xE6F3F6FA),
+                      fillColor: const Duo(0xE6111633, 0xFFF4EBD3, 0xE6F3F6FA),
                       border: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .4))),
                       enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent.withValues(alpha: .4))),
                       focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: pal.accent, width: 1.5)),
@@ -1295,7 +1295,7 @@ class GroupFire extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: k.withValues(alpha: .8), width: 1.2)),
-        gradient: OpLinear(colors: [G.deep(k, .45), const Duo(0xE60E1226, 0xE6FFFFFF)]),
+        gradient: OpLinear(colors: [G.deep(k, .45), const Duo(0xE60E1226, 0xFFFFFDF6, 0xE6FFFFFF)]),
         shadows: full ? [OpGlow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
       ),
       child: Row(children: [
@@ -1339,7 +1339,7 @@ class _Bubble extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(11, 6, 11, 6),
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 8, side: BorderSide(color: k.withValues(alpha: .55), width: 1)),
-            gradient: OpLinear(colors: mine ? [G.deep(k, .45), G.deep(k, .30)] : [const Duo(0xF0151A36, 0xF0F3F6FA), const Duo(0xF0101428, 0xF0FFFFFF)]),
+            gradient: OpLinear(colors: mine ? [G.deep(k, .45), G.deep(k, .30)] : [const Duo(0xF0151A36, 0xF0F4EBD3, 0xF0F3F6FA), const Duo(0xF0101428, 0xF0FFFDF6, 0xF0FFFFFF)]),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (!mine) Text(name, style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : G.lift(k, .2), height: 1.2)),
@@ -1347,7 +1347,7 @@ class _Bubble extends StatelessWidget {
             if (m.at != null)
               Align(
                 alignment: Alignment.centerRight,
-                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 10.5, color: Duo(0xFF8A94B8, 0xFF56657A))),
+                child: Text('${m.at!.hour.toString().padLeft(2, '0')}:${m.at!.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 10.5, color: Duo(0xFF8A94B8, 0xFF515C85, 0xFF56657A))),
               ),
           ]),
         ),
@@ -1387,7 +1387,7 @@ class _MembersSheetState extends State<MembersSheet> {
         Row(children: [
           Expanded(
             child: Row(children: [
-              Text(s.t('gr_code'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Duo(0xFFA9B2D6, 0xFF56657A))),
+              Text(s.t('gr_code'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Duo(0xFFA9B2D6, 0xFF555E7A, 0xFF56657A))),
               const SizedBox(width: 6),
               GoldTag(widget.group.code, size: 14),
             ]),
@@ -1505,11 +1505,11 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
             Expanded(child: Text(s.t('f2_al_danger'), maxLines: 1, style: ts(17, w: FontWeight.w900, c: Colors.white, h: 1.1))),
           ]),
         ),
-        Text(s.t(online ? 'del_intro_cloud' : 'del_intro_local'), style: body),
+        Text(s.t(online ? 'del_intro_cloud' : 'del_intro_local'), style: body.pg),
         const SizedBox(height: 12),
         Box(
           color: C.redBg,
-          border: const Duo(0xFF3A1F22, 0xFFFDEBEA),
+          border: const Duo(0xFF3A1F22, 0xFFF3E8E9, 0xFFFDEBEA),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('del_what'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.redText)),
             const SizedBox(height: 6),
@@ -1525,9 +1525,9 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ]),
         ),
         const SizedBox(height: 10),
-        if (online) Text(s.t('del_messages'), style: small),
+        if (online) Text(s.t('del_messages'), style: small.pg),
         const SizedBox(height: 6),
-        Text(s.t('del_web'), style: tiny),
+        Text(s.t('del_web'), style: tiny.pg),
         const SizedBox(height: 14),
         CheckboxListTile(
           key: const ValueKey('del_understand'),
@@ -1535,19 +1535,20 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
           value: understood,
           onChanged: running ? null : (v) => setState(() => understood = v ?? false),
           controlAffinity: ListTileControlAffinity.leading,
-          title: Text(s.t('del_understand'), style: const TextStyle(fontSize: 14.5)),
+          side: Duo.golden ? BorderSide(color: C.text.pg, width: 2) : null,
+          title: Text(s.t('del_understand'), style: TextStyle(fontSize: 14.5, color: C.text.pg)),
         ),
-        if (error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t(error!), style: const TextStyle(color: C.redText))),
+        if (error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t(error!), style: TextStyle(color: C.redText.pg))),
         if (running)
           Row(children: [
             const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: C.red)),
             const SizedBox(width: 12),
-            Text(s.t('del_running'), style: small),
+            Text(s.t('del_running'), style: small.pg),
           ])
         else
           FilledButton.icon(
             key: const ValueKey('del_go'),
-            style: FilledButton.styleFrom(backgroundColor: C.red, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(52)),
+            style: FilledButton.styleFrom(backgroundColor: C.red, foregroundColor: Colors.white, disabledBackgroundColor: Duo.golden ? const Duo(0xFFD9C7C0, 0xFFD9C7C0, 0xFFD5DCE6) : null, disabledForegroundColor: Duo.golden ? C.text : null, minimumSize: const Size.fromHeight(52)),
             onPressed: understood ? run : null,
             icon: const Icon(Icons.delete_forever_rounded),
             label: Text(s.t('del_title')),

@@ -174,7 +174,7 @@ class _MathGridScreenState extends State<MathGridScreen> {
       env: env,
       onPause: _pause,
       child: Scaffold(
-        backgroundColor: AC.bg,
+        backgroundColor: AC.page,
         body: SafeArea(
           child: Stack(
             children: [
@@ -186,18 +186,19 @@ class _MathGridScreenState extends State<MathGridScreen> {
                       children: [
                         RoundIcon(icon: Icons.arrow_back_rounded, label: 'back', bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
                         Expanded(
-                          child: Text(s.t('g.math_grid'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
+                          child: Text(s.t('g.math_grid'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2.pg),
                         ),
                         if (_n != null) ...[
-                          const Icon(Icons.timer_outlined, color: AC.muted, size: 18),
+                          Icon(Icons.timer_outlined, color: AC.muted.pg, size: 18),
                           const SizedBox(width: 3),
-                          Text('${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', style: numStyle(17)),
+                          Text('${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', style: numStyle(17).pg),
                         ],
                         SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
                         if (_n != null) RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, onTap: _pause),
                       ],
                     ),
                   ),
+                  if (Plain.on) const SizedBox(width: double.infinity, height: 2, child: ColoredBox(color: Plain.green)),
                   Expanded(child: _n == null ? _picker() : _board()),
                 ],
               ),
@@ -260,7 +261,7 @@ class _MathGridScreenState extends State<MathGridScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(s.t('grid.pickSize'), style: h2),
+          Text(s.t('grid.pickSize'), style: h2.pg),
           const SizedBox(height: 12),
           Row(children: [card(4, s.t('grid.size4'), _gColor), const SizedBox(width: 12), card(6, s.t('grid.size6'), AC.purple)]),
           if (suggest6)
@@ -343,8 +344,8 @@ class _MathGridScreenState extends State<MathGridScreen> {
                                 : sel
                                 ? _gColor.withValues(alpha: 0.28)
                                 : (i ~/ n == _sel ~/ n || i % n == _sel % n)
-                                ? const Duo(0xFF18202B, 0xFFF3F6FA)
-                                : (same ? const Duo(0xFF16302C, 0xFFE6EEFA) : AC.card),
+                                ? const Duo(0xFF18202B, 0xFFF4EBD3, 0xFFF3F6FA)
+                                : (same ? const Duo(0xFF16302C, 0xFFE7F4F2, 0xFFE6EEFA) : AC.card),
                             child: Stack(
                               children: [
                                 if (_p.isLabelCell(i))

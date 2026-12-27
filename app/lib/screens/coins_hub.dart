@@ -112,7 +112,7 @@ class CoinsHubScreen extends StatelessWidget {
     // फ़ोन-जाँच 3, F2.2 (निदेशक, 20 दिसं): ऊपर सुनहरी पट्टी में "स्टोर रूम / परचेज़िंग रूम"; पन्ना नए गेम-रूप में —
     // पीछे धीमी सुनहरी-बैंगनी रोशनी, सुनहरी पट्टी के अंदर हेडिंग, "सिक्के कैसे कमाएँ" कम-ऊँचाई की तिरछी पट्टियों में।
     return Scaffold(
-      backgroundColor: G.bg,
+      backgroundColor: G.page,
       body: Aurora(
         colors: const [G.gold2, G.special1, G.cyan],
         child: SafeArea(
@@ -130,7 +130,7 @@ class CoinsHubScreen extends StatelessWidget {
           edge: G.gold2.withValues(alpha: .8),
           glow: true,
           pad: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-          fill: const OpLinear(colors: [Duo(0xFF3A2A00, 0xFFF3F6FA), Duo(0xFF1A1405, 0xFFFFFFFF), Duo(0xFF0D1122, 0xFFFFFFFF)], stops: [0, .4, 1]),
+          fill: const OpLinear(colors: [Duo(0xFF3A2A00, 0xFFFBE9B8, 0xFFF3F6FA), Duo(0xFF1A1405, 0xFFFFF8E4, 0xFFFFFFFF), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)], stops: [0, .4, 1]),
           child: Row(children: [
             ClipPath(clipper: const PlayerHexClip(), child: MyPhotoOr(size: 46, fallback: Integrations.avatar(level: c.levelIndex, size: 46, equipped: c.equippedSet))),
             const SizedBox(width: 10),
@@ -186,7 +186,7 @@ class CoinsHubScreen extends StatelessWidget {
         const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(s.t('hub_footer'), style: ts(12, w: FontWeight.w700, c: G.gold1.withValues(alpha: .8), h: 1.4), textAlign: TextAlign.center),
+          child: Text(s.t('hub_footer'), style: ts(12, w: FontWeight.w700, c: G.gold1.pg.withValues(alpha: .8), h: 1.4), textAlign: TextAlign.center),
         ),
           ]),
         ),
@@ -215,7 +215,7 @@ class _GoldBack extends StatelessWidget {
                 height: 32,
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.3)),
-                  gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(G.gold2, .45), const Duo(0xFF0E1226, 0xFFFFFFFF)]),
+                  gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(G.gold2, .45), const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF)]),
                 ),
                 child: const Icon(Icons.arrow_back_rounded, size: 19, color: G.gold1),
               ),
@@ -268,7 +268,7 @@ class _HubRow extends StatelessWidget {
       edge: k.withValues(alpha: .55),
       cut: 8,
       pad: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      fill: OpLinear(colors: [G.deep(k, .28), const Duo(0xFF10142A, 0xFFFFFFFF)], stops: const [0, .6]),
+      fill: OpLinear(colors: [G.deep(k, .28), const Duo(0xFF10142A, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .6]),
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         ConstrainedBox(
@@ -303,7 +303,7 @@ List<Widget> _forYou(BuildContext context, AppState st) {
   if (adv.isEmpty && decks.isEmpty) return const [];
   return [
     _HubHead(st.s.t('hub_for_you')),
-    Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 6), child: Text(st.s.t('hub_for_you_s'), style: ts(12.5, w: FontWeight.w600, c: C.muted, h: 1.35))),
+    Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 6), child: Text(st.s.t('hub_for_you_s'), style: ts(12.5, w: FontWeight.w600, c: C.muted.pg, h: 1.35))),
     // v0.3.2: फ़ास्ट-फ़ायर में किसी Essentials डेक के पिछले 2 राउंड 70% से कम — पहले वही डेक
     for (final d in decks) ...[StudyFirstTile(deck: d), const SizedBox(height: 6)],
     for (final a in adv) ...[AdviceCard(advice: a), const SizedBox(height: 6)],
@@ -381,7 +381,7 @@ class AdviceCard extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               // कमज़ोरी/ग़लती = लाल (रंग-अर्थ नियम)
-              Text(reason, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: shop ? C.muted : const Duo(0xFFFF8A8A, 0xFFC02020), fontWeight: FontWeight.w700, height: 1.3)),
+              Text(reason, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: shop ? C.muted : const Duo(0xFFFF8A8A, 0xFFBD0505, 0xFFC02020), fontWeight: FontWeight.w700, height: 1.3)),
               Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: C.text, h: 1.25)),
               if (a.games.isNotEmpty) ...[
                 const SizedBox(height: 4),
@@ -483,12 +483,12 @@ class _CoinTag extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(5, 0, 9, 0),
         decoration: const ShapeDecoration(
           shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)),
-          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFFFF), Duo(0xFF1D1500, 0xFFF3F6FA)]),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF1D1500, 0xFFFBF0D2, 0xFFF3F6FA)]),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const GoldCoin(size: 16),
           const SizedBox(width: 5),
-          Text('$amount', style: numStyle(14, color: G.gold1)),
+          Text(Plain.on ? '+$amount' : '$amount', style: numStyle(14, color: Plain.on ? Plain.green : G.gold1)),
         ]),
       );
 }
