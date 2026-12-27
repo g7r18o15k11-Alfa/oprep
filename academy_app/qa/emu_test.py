@@ -108,6 +108,7 @@ def main():
         sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); check('SMS ऐप से लौटने पर ऐप वही', js("S.tab") is not None and PKG in top())
         # बकाया की फ़ाइल: फ़ोन का असली फ़ाइल-चयन, और .xls इसी WebView में पढ़ी जाए
         here = os.path.dirname(os.path.abspath(__file__)); subprocess.run(['adb', 'push', here + '/due_fake.xls', '/sdcard/Download/due_fake.xls'], timeout=60)
+        sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/due_fake.xls'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(3)
         js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('फ़ाइल चुनने का पन्ना खुला', PKG + '/.MainActivity' not in t, t); shot('06_file')
         for _ in range(3):
             sh('uiautomator dump /sdcard/u.xml'); m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat /sdcard/u.xml'))
