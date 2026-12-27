@@ -14,11 +14,11 @@ const seed = (fn) => env.withSecurityRulesDisabled((c) => fn(c.firestore()));
 const day = 86400000, soon = () => Timestamp.fromMillis(Date.now() + day);
 const T = 'teach', T2 = 'teach2', B = 'b1';
 
-const mkBatch = async (u = T, bid = B, code = 'ABC123') => {
+const mkBatch = async (u = T, bid = B, code = 'ABC123', tname = 'राजेश सर') => {
   const f = db(u), w = writeBatch(f);
   if (!(await getDoc(doc(f, 'tutorSeats', u))).exists()) w.set(doc(f, 'tutorSeats', u), { n: 0, last: [] });
-  w.set(doc(f, 'batches', bid), { owner: u, tname: 'राजेश सर', name: 'शाम का बैच', exam: 'sipahi', code, ban: [], createdAt: serverTimestamp() });
-  w.set(doc(f, 'batchCodes', code), { bid, name: 'शाम का बैच', tname: 'राजेश सर', exam: 'sipahi' });
+  w.set(doc(f, 'batches', bid), { owner: u, tname, name: 'शाम का बैच', exam: 'sipahi', code, open: true, ban: [], createdAt: serverTimestamp() });
+  w.set(doc(f, 'batchCodes', code), { bid, name: 'शाम का बैच', tname, exam: 'sipahi' });
   return w.commit();
 };
 const join = (u, { bid = B, code = 'ABC123', owner = T, ok = true, count = true } = {}) => {
@@ -125,4 +125,14 @@ test('हटाना, दोबारा न आना, और शिकाय�
   await assertFails(join('s2'));
   await assertFails(task());
   await assertFails(mkBatch(T, 'b3', 'GHI789'));
+});
+
+test('दरवाज़ा बंद करने पर लिंक बेकार; ALFA/OPrep के नाम से शिक्षक नहीं', async () => {
+  await mkBatch();
+  await assertSucceeds(updateDoc(doc(db(T), 'batches', B), { open: false }));
+  await assertFails(join('s1'));
+  await assertSucceeds(updateDoc(doc(db(T), 'batches', B), { open: true }));
+  await assertSucceeds(join('s1'));
+  await assertFails(updateDoc(doc(db('s1'), 'batches', B), { open: false }));
+  await assertFails(mkBatch(T2, 'z', 'QQQ111', 'ALFA Academy Sir'));
 });

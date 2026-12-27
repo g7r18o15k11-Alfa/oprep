@@ -6,7 +6,8 @@
   POST /mic  {class, uid, who, on}     → शिक्षक ही; who='*' = सबका बंद
   POST /end  {class, uid}              → शिक्षक ही; कमरा बंद
   GET  /state?class=…                  → {left, used, live}
-मिनट तभी कटते हैं जब शिक्षक और कम से कम एक छात्र साथ हों। शेष ख़त्म = कमरा बंद।
+मिनट तभी कटते हैं जब शिक्षक और कम से कम एक छात्र साथ हों (शिक्षक का नेट कटे तो नहीं)।
+मुफ़्त मिनट ख़त्म = कमरा बंद। ख़रीदने वाले की क्लास बीच में नहीं कटती: GRACE तक चलती है और अगले रिचार्ज से घटती है।
 
 ⚠ नमूना: uid की पहचान (Firebase ID-token की जाँच) अभी नहीं जुड़ी, इसलिए इंटरनेट पर न चलाएँ।
 """
@@ -18,6 +19,7 @@ KEY = os.environ.get('LK_KEY', 'devkey')
 SECRET = os.environ.get('LK_SECRET', 'secret')
 API = os.environ.get('LK_API', 'http://127.0.0.1:7880')
 WS = os.environ.get('LK_WS', 'ws://10.0.2.2:7880')
+GRACE = float(os.environ.get('GRACE', '600'))
 TICK = float(os.environ.get('TICK', '5'))
 
 
@@ -55,7 +57,7 @@ class Book:
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.lock = threading.RLock()
         self.db.execute('CREATE TABLE IF NOT EXISTS cls(id TEXT PRIMARY KEY, owner TEXT, cap INT, live INT DEFAULT 0)')
-        self.db.execute('CREATE TABLE IF NOT EXISTS bal(uid TEXT PRIMARY KEY, left REAL, used REAL DEFAULT 0)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS bal(uid TEXT PRIMARY KEY, left REAL, used REAL DEFAULT 0, paid INT DEFAULT 0)')
 
     def one(self, q, *a):
         with self.lock:
@@ -81,8 +83,14 @@ class Book:
         return r[0] if r else 0.0
 
     def spend(self, uid, sec):
-        self.run('UPDATE bal SET used=used+MIN(left,?), left=MAX(0,left-?) WHERE uid=?', sec, sec, uid)
-        return self.left(uid)
+        """काटकर बताता है कि क्लास चलती रहे या नहीं"""
+        self.run('UPDATE bal SET used=used+?, left=MAX(CASE paid WHEN 1 THEN ? ELSE 0 END, left-?) WHERE uid=?', sec, -GRACE, sec, uid)
+        left, paid = self.one('SELECT left,paid FROM bal WHERE uid=?', uid)
+        return left > (-GRACE if paid else 0)
+
+    def recharge(self, uid, sec):
+        self.run('INSERT OR IGNORE INTO bal(uid,left) VALUES(?,0)', uid)
+        self.run('UPDATE bal SET left=left+?, paid=1 WHERE uid=?', sec, uid)
 
 
 BOOK = Book(os.environ.get('CLASS_DB', ':memory:'))
@@ -109,7 +117,7 @@ def meter(book=BOOK, once=False):
                 ids = [p['identity'] for p in people(cid)]
                 live = owner in ids and len(ids) > 1
                 book.run('UPDATE cls SET live=? WHERE id=?', int(live), cid)
-                if live and book.spend(owner, step) <= 0:
+                if live and not book.spend(owner, step):
                     lk('DeleteRoom', cid)
             except Exception as e:  # एक क्लास की गड़बड़ बाकी की गिनती न रोके
                 print('meter', cid, e, file=sys.stderr)

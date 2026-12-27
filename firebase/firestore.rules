@@ -859,7 +859,7 @@ service cloud.firestore {
     // tutors/{uid}            {cap, until, stop}   ख़रीदी सीटें: सिर्फ़ सर्वर/Console लिखता है (फ़ोन कभी नहीं)
     // tutorSeats/{uid}        {n, last}            सारे ग्रुप मिलाकर भरी सीटें; हर जुड़ने/छूटने पर ±1
     // batchCodes/{code}       {bid, name, tname, exam}   न्योता (सिर्फ़ get, सूची नहीं)
-    // batches/{bid}           {owner, tname, name, exam, code, ban, createdAt}
+    // batches/{bid}           {owner, tname, name, exam, code, open, ban, createdAt}
     //   /tasks/{tid}          {kind, title, exam, ref, n, due, at}
     //   /members/{uid}        {name, ok, code, at, r: {tid: {s, n, sec, w, at}}, last}
     // नतीजे छात्र के अपने सदस्य-दस्तावेज़ में हैं: ग्रुप छोड़ते ही वह मिटता है, इसलिए शिक्षक को दिखना उसी पल बंद।
@@ -918,14 +918,14 @@ service cloud.firestore {
       allow get: if owns() || inBatch();
       allow list: if owns();
       allow create: if signedIn() && data().owner == request.auth.uid
-        && data().keys().hasOnly(['owner', 'tname', 'name', 'exam', 'code', 'ban', 'createdAt'])
-        && nonEmptyStr(data().tname, 40) && nonEmptyStr(data().name, 40) && nonEmptyStr(data().exam, 16)
-        && data().code.matches('^[A-Z0-9]{6}$') && data().ban == [] && data().createdAt == request.time
+        && data().keys().hasOnly(['owner', 'tname', 'name', 'exam', 'code', 'open', 'ban', 'createdAt'])
+        && nonEmptyStr(data().tname, 40) && !data().tname.lower().matches('.*(alfa|oprep|अल्फ़ा|अल्फा).*') && nonEmptyStr(data().name, 40) && nonEmptyStr(data().exam, 16)
+        && data().code.matches('^[A-Z0-9]{6}$') && data().ban == [] && data().open == true && data().createdAt == request.time
         && adultFor(request.auth.uid) && !tutorStopped(request.auth.uid)
         && existsAfter(/databases/$(database)/documents/tutorSeats/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/batchCodes/$(data().code)).data.bid == bid;
-      // हटाया बच्चा उसी कोड से दोबारा न आए: ban
-      allow update: if owns() && onlyChanged(['ban']) && data().ban is list && data().ban.size() <= 100;
+      // open=false: लिंक किसी ग़लत ग्रुप में फैल जाए तो शिक्षक दरवाज़ा बंद कर दे; ban: हटाया बच्चा उसी कोड से दोबारा न आए
+      allow update: if owns() && onlyChanged(['ban', 'open']) && data().open is bool && data().ban is list && data().ban.size() <= 100;
       allow delete: if false; // बंद करना सर्वर से (सदस्यों के नतीजे साथ मिटें)
 
       match /tasks/{tid} {
@@ -953,7 +953,7 @@ service cloud.firestore {
         allow create: if isUser(uid) && !isOwner()
           && data().keys().hasOnly(['name', 'ok', 'code', 'at', 'r']) && nonEmptyStr(data().name, 40)
           && data().ok == true && data().code == batch().code && data().at == request.time && data().r == {}
-          && !(uid in batch().ban) && adultFor(uid) && !tutorStopped(batch().owner)
+          && batch().open == true && !(uid in batch().ban) && adultFor(uid) && !tutorStopped(batch().owner)
           && seatsAfter().n == seats().n + 1 && seatsAfter().last == [bid, uid] && seatsAfter().n <= tutorCap(batch().owner);
         // नतीजा: एक काम का एक ही बार, पुराना कभी नहीं बदलता
         allow update: if isUser(uid) && onlyChanged(['r', 'last']) && data().last is string

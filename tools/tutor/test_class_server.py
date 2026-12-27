@@ -64,6 +64,20 @@ class T(unittest.TestCase):
         cs.BOOK.add_class('c2', 'T')  # नया ग्रुप = दोबारा मुफ़्त मिनट नहीं
         self.assertEqual(cs.BOOK.left('T'), 0)
 
+    def test_paid_class_not_cut_midway(self):
+        cs.BOOK.recharge('T', -10)  # 20 → 10 सेकंड, अब ख़रीदार
+        self.room = ['T', 's1']
+        for _ in range(4):
+            cs.meter(cs.BOOK, once=True)
+        self.assertEqual(self.room, ['T', 's1'])  # शेष ख़त्म, क्लास चालू
+        self.assertEqual(cs.BOOK.left('T'), -10)
+        self.assertEqual(self.code('/join', uid='s2'), 'no_minutes')
+        cs.BOOK.recharge('T', 3600)
+        self.assertEqual(cs.BOOK.left('T'), 3590)
+        cs.BOOK.recharge('T', -3590 - cs.GRACE + 5)
+        cs.meter(cs.BOOK, once=True)
+        self.assertEqual(self.room, [])  # GRACE भी ख़त्म
+
 
 if __name__ == '__main__':
     unittest.main()
