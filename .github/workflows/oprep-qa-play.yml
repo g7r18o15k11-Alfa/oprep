@@ -1,0 +1,88 @@
+# Play वाले रूप (in.oprep.app) की स्वतंत्र जाँच, नक़ली फ़ोन पर। APK इसी runner पर बनती और मिटती है; बाहर केवल चित्र और लॉग।
+name: OPrep QA Play
+on:
+  push:
+    branches: ['claude/project-thread-7b7ts4']
+    paths: ['tools/qa_play/**', '.github/workflows/oprep-qa-play.yml']
+permissions:
+  contents: write # नतीजे draft release में रखना
+env:
+  NEW_SHA: 304b8029811766e0f12b28e945f0b4545093141e
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: '35', target: google_apis, parts: 'tour' }
+          - { api: '35', target: google_apis_ps16k, parts: 'release' }
+          - { api: '29', target: google_apis, parts: 'release' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - name: परख-रूप और manifest की जाँच (केवल इस runner पर)
+        run: |
+          cp -r tools/qa_emu /tmp/qa; cp tools/qa_play/* /tmp/qa/
+          git checkout -q -f "$NEW_SHA"
+          cd app
+          sed -i "s#^const aitBaseUrl = .*#const aitBaseUrl = 'https://qa.invalid/ait';#" lib/core/ai_teacher_api.dart
+          sed -i "s#^const kPayUrlFile = .*#const kPayUrlFile = 'https://qa.invalid/pay';#" lib/core/payment.dart
+          mkdir -p android/app/src/oprep
+          sed 's/in.alfaacademy.oprep.direct/in.oprep.app/' /tmp/qa/fake_firebase.json > android/app/src/oprep/google-services.json
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          mkdir -p "$GITHUB_WORKSPACE/out"; O="$GITHUB_WORKSPACE/out"
+          case "${{ matrix.parts }}" in
+          release)
+            flutter build apk --release --flavor oprep > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+            mv build/app/outputs/flutter-apk/app-oprep-release.apk /tmp/old.apk; touch /tmp/new.apk
+            "$BT/aapt2" dump badging /tmp/old.apk > "$O/badging.txt"
+            "$BT/aapt2" dump xmltree --file AndroidManifest.xml /tmp/old.apk > "$O/manifest.txt"
+            "$BT/zipalign" -c -P 16 -v 4 /tmp/old.apk | grep -v "OK" > "$O/zipalign.txt" || true
+            mkdir /tmp/x && cd /tmp/x && unzip -q /tmp/old.apk
+            for f in $(find lib -name '*.so'); do echo "$f $(readelf -lW $f | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done > "$O/elf.txt"
+            for w in razorpay com/razorpay upi://pay checkout.razorpay rzp_ alfaacademy.in/refund; do echo "$w dex=$(cat classes*.dex | grep -aoi "$w" | wc -l) libapp=$(grep -aoi "$w" lib/arm64-v8a/libapp.so | wc -l)"; done > "$O/words.txt"
+            cat "$O/words.txt" "$O/elf.txt"; cd - > /dev/null;;
+          tour)
+            sed -i 's/requireLogin: true/requireLogin: false/' lib/main.dart
+            mkdir -p integration_test
+            cp /tmp/qa/qa_common.dart /tmp/qa/play_test.dart integration_test/
+            flutter pub add 'dev:integration_test:{"sdk":"flutter"}' > /dev/null
+            flutter build apk --profile --flavor oprep --target-platform android-x64 -t integration_test/play_test.dart > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+            mv build/app/outputs/flutter-apk/app-oprep-profile.apk /tmp/new.apk; touch /tmp/old.apk;;
+          esac
+          rm -rf build; (cd android && ./gradlew --stop) > /dev/null 2>&1 || true
+          cd ..; ls -la /tmp/*.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 60
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disk-size: 6G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated
+          script: |
+            timeout -k 10 3300 python3 /tmp/qa/qaplay.py out /tmp/old.apk /tmp/new.apk ${{ matrix.parts }} || true
+      - name: नतीजे (चित्र और लॉग; APK नहीं)
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          rm -f /tmp/*.apk
+          ls out || exit 0
+          tar czf out.tar.gz out
+          N="oprep-qaplay-${{ matrix.api }}-${{ matrix.target }}-${{ github.run_number }}"
+          gh release create "$N" out.tar.gz --repo "$GITHUB_REPOSITORY" --draft --title "$N" --notes "जाँच के नतीजे"
