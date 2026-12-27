@@ -297,9 +297,11 @@ void main() {
     await _tap(t, 'aitg_again');
     expect(find.byType(AitRechargeScreen), findsNothing, reason: 'यह Play वाला build है');
     expect(find.text(st.s.t('ait_free_done')), findsWidgets);
-    expect(find.text('360 का 10% = 36'), findsOneWidget, reason: 'चल रहा हल वहीं रहता है');
     expect(_state(t).againDepth, 0);
     expect(_k('aitg_again'), findsOneWidget, reason: 'दोबारा दबा सकते हैं');
+    await t.drag(_k('ait_board_list'), const Offset(0, 900));
+    await _pump(t);
+    expect(find.text('360 का 10% = 36'), findsOneWidget, reason: 'चल रहा हल वहीं रहता है');
     await _tap(t, 'aitg_again');
     expect(find.text('100 का 15% = 15'), findsOneWidget);
     expect((r.askBodies[2]['follow'] as Map)['depth'], 1, reason: 'विफल पर depth नहीं बढ़ी');

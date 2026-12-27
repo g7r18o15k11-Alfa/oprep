@@ -676,13 +676,13 @@ flutter:
     - family: TiroDevanagariHindi
       fonts:
         - asset: assets/fonts/TiroDevanagariHindi-Regular.ttf
-    # AI टीचर के बोर्ड की लिखावट (OFL, google/fonts; subset: देवनागरी + Latin) — हिंदी Kalam, अंक/चिह्न Patrick Hand
+    # AI टीचर के बोर्ड की लिखावट (OFL, google/fonts; subset: देवनागरी + Latin) — हिंदी/अक्षर Kalam, अंक/चिह्न Caveat 600 (केवल अंक और चिह्न)
     - family: Kalam
       fonts:
         - asset: assets/fonts/Kalam-Regular.ttf
-    - family: PatrickHand
+    - family: CaveatDigits
       fonts:
-        - asset: assets/fonts/PatrickHand-Regular.ttf
+        - asset: assets/fonts/Caveat-Digits.ttf
     # विज्ञान/गणित के चिह्न (⁻ ⁺ θ α ∠ ⇒ ₙ ∛ …) जो ऊपर के फ़ॉन्टों में नहीं — ताकि किसी फ़ोन पर ख़ाली डिब्बा न दिखे (DejaVu Sans का छोटा हिस्सा)
     - family: OPrepSymbols
       fonts:
