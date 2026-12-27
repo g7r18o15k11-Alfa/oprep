@@ -32,9 +32,11 @@ const docV = (k, d) => DOC[k] ? DOC[k].v : d;
 /** छात्र का अपना डेटा (key); जुड़े हुए पुराने key का भी */
 function sDoc(kind, key) { if (DOC[kind + '|' + key]) return DOC[kind + '|' + key].v; for (const a in DOC) if (a.startsWith('alias|') && K(a.slice(6)) === key && DOC[kind + '|' + a.slice(6)]) return DOC[kind + '|' + a.slice(6)].v; }
 const clone = v => v == null ? v : JSON.parse(JSON.stringify(v));
+/** इस तारीख़ से जनरेटर या डायलर से आया नया छात्र: दाख़िला फ़ीस अपने-आप, महीने की फ़ीस 1 जनवरी से; पुराना रोल हो तो पुराना छात्र */
+const NEWF = '2026-12-27';
 function dress(x, mk) {
   const set = (k, v) => Object.defineProperty(x, k, { value: v, writable: true, configurable: true, enumerable: false }), f = clone(sDoc('f', x.key)), s = clone(sDoc('s', x.key)) || {};
-  if (f) { set('fee', f.fee); set('chk', f.chk ? 1 : 0); } else { const d = x.date || (x.form_at || '').slice(0, 10) || START, from = d > START ? d : START, b = S.bt.find(q => q.n === x.batch); set('fee', { from, plans: [{ from, type: x.hostel === 'हाँ' ? 'hostel' : b ? b.pl : FEE.suggest(x), ...(b && b.amt != null && x.hostel !== 'हाँ' ? { amt: b.amt, name: b.n } : {}) }], ...(d < START ? { noAdm: 1 } : {}) }); set('chk', 1); }
+  if (f) { set('fee', f.fee); set('chk', f.chk ? 1 : 0); } else { const d = x.date || (x.form_at || '').slice(0, 10) || START, neu = d >= NEWF && !x.old_roll, from = d > START ? d : START, b = S.bt.find(q => q.n === x.batch); if (neu) set('fee', { from: d, plans: admPlans({ batch: x.batch, hostel: x.hostel, target: x.target, date: d, ...(x.batch ? {} : { st: 'wait' }) }), ask: 1 }); else set('fee', { from, plans: [{ from, type: x.hostel === 'हाँ' ? 'hostel' : b ? b.pl : FEE.suggest(x), ...(b && b.amt != null && x.hostel !== 'हाँ' ? { amt: b.amt, name: b.n } : {}) }], ...(d < START ? { noAdm: 1 } : {}) }); set('chk', neu ? 0 : 1); }
   for (const k of ['bed', 'bedAt', 'vil', 'pan', 'blk']) set(k, s[k] || ''); set('vg', s.vg || 0); set('ses', s.ses || null); set('leave', s.leave || []); set('hist', s.hist || []); set('nt', clone(sDoc('n', x.key)) || []); set('del', clone(sDoc('del', x.key)) || null);
   const m = mk && mk[x.key] || { t: [], w: [] }; set('tests', m.t); set('wr', m.w); return x;
 }
@@ -46,10 +48,10 @@ function dressAll() {
 }
 let cAl = {};
 function fold() {
-  for (const k of SETS) S[k] = clone(docV('set|' + k, SET0[k]));
+  for (const k of SETS) S[k] = clone(docV('set|' + k, SET0[k])); S.links.forEach(l => { if (l.n === 'ALFA ऐप' && !l.u) l.n = 'OPrep ऐप'; });
   /* फ़ीस */
   const P = new Map(), vo = {}, use = new Set(); for (const r of RW['फ़ीस']) if (r[10]) vo[r[10]] = r[6] || L('रद्द', 'void'); else P.set(r[0], { id: r[0], no: r[1], date: r[2].slice(0, 10), time: r[2].slice(11, 16), at: r[2], key: K(r[3]), amt: +r[4] || 0, disc: +r[5] || 0, why: r[6], mode: r[7], utr: r[8] });
-  D.pays = [...P.values()].sort((a, b) => a.at + a.id < b.at + b.id ? -1 : 1); for (const p of D.pays) { if (vo[p.id]) p.void = vo[p.id]; const rc = docV('rc|' + p.id); if (rc && rc.it) p.it = rc.it; const no = p.no; for (let i = 2; use.has(p.no); i++) p.no = no + '/' + i; use.add(p.no); }
+  D.pays = [...P.values()].sort((a, b) => a.at + a.id < b.at + b.id ? -1 : 1); for (const p of D.pays) { if (vo[p.id]) p.void = vo[p.id]; const rc = docV('rc|' + p.id); if (rc && rc.it) p.it = rc.it; if (rc && rc.th) p.inv = 1; const no = p.no; for (let i = 2; use.has(p.no); i++) p.no = no + '/' + i; use.add(p.no); }
   /* कैश */
   const C = new Map(); cAl = {}; for (const r of RW['कैश']) { const e = { id: r[0], date: r[1], time: r[2], dir: r[3] === 'आया' ? 'in' : 'out', amt: +r[4] || 0, acc: r[5] === 'नकद' ? 'cash' : 'bank', head: r[6], to: r[7], note: r[8], utr: r[9], rec: r[10], src: r[11] === 'रसीद' ? 'rec' : r[11] === 'हाथ' ? 'hand' : 'hand+rec', fix: r[12], staff: r[13], kind: r[14], month: r[15] }; if (e.kind === 'रद्द') e.del = 1; let o = e.fix; while (cAl[o]) o = cAl[o]; e.fix = o || ''; if (e.src === 'hand+rec' && C.has(o)) { e.fix = C.get(o).fix; C.delete(o); cAl[o] = e.id; } C.set(e.id, e); }
   D.cash = [...C.values()];
@@ -161,7 +163,7 @@ async function sync(full) {
   try {
     if (!N.online()) throw Object.assign(new Error(), { code: 'OFFLINE' });
     await step(() => Y.run()); fold(); settle(); await step(() => B.run(full === true || N.bad.length > 0)); fold(); if (N.bad.length && !er) N.bad.length = 0;
-    if (!S.coach) await step(() => B.summary(act().map(s => { const b = led(s), n = b.ch.find(c => c.left); return [s.key, s.chk ? '' : b.bal, s.chk ? '' : n ? n.due : planNow(s).pk ? '' : FEE.addM(CUR, 1) + '-' + p2(S.R.last)]; }), nowT()));
+    if (!S.coach) await step(() => B.summary(act().map(s => { const b = led(s), n = b.ch.find(c => c.left); return [s.key, s.chk ? '' : b.bal, s.chk ? '' : n ? n.due : planNow(s).after || isWait(planNow(s)) ? (FEE.nextDue(s.fee, paysOf(s.key).filter(p => !seen(s, p)), T, S.R) || {}).due || '' : planNow(s).pk ? '' : FEE.addM(CUR, 1) + '-' + p2(S.R.last)]; }), nowT()));
     await step(PIC.push); await step(phPull); if (S.recOn && !S.coach) await step(recPull);
   } catch (e) { if (!er) er = e; }
   SY.busy = 0; if (er) { SY.err = why(er); SY.code = er.code || ''; if (er.photo) SY.err = L('फ़ोटो नहीं चढ़ी: ', 'Photo not uploaded: ') + SY.err; } SY.bad = audit().bad; setAl();

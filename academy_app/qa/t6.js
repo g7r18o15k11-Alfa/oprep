@@ -11,10 +11,10 @@ const pay = async (p, k, f) => { await p.a('take', k); await p.ev(f => Object.as
   /* 1. हॉस्टल 1 जनवरी 2027 से पहले नहीं */
   await part('हॉस्टल', async () => {
     F = Q.fake(); mk(F); a = await Q.phone(br, F, { time: '2026-12-27T10:30:00+05:30' }); await a.login();
-    const [h, tx] = await admit(a, { mobile: '9811111111', hostel: 'हाँ' }); t('1 फ़ॉर्म में दिसंबर का हॉस्टल नहीं, अभी ₹1,000', !/दिसंबर 2026 \(हॉस्टल\)/.test(tx) && /अभी देना है ₹1,000/.test(tx) && /1 जनवरी से ₹5,000/.test(tx), tx.slice(-200));
+    const [h, tx] = await admit(a, { mobile: '9811111111', hostel: 'हाँ' }); t('1 फ़ॉर्म में दिसंबर का हॉस्टल नहीं, अभी ₹1,000', !/दिसंबर 2026 \(हॉस्टल\)/.test(tx) && /दाख़िला और ₹1,000 की रसीद/.test(tx) && /महीने की फ़ीस ₹5,000 पहली फ़ीस 5 जनवरी तक/.test(tx), tx.slice(-200));
     eq('1 दिसंबर में कुल', (await at(a, h, '2026-12-31'))[0], 1000); eq('1 दो जनवरी को कुल', (await at(a, h, '2027-01-02'))[0], 6000); eq('1 दो फ़रवरी को कुल', (await at(a, h, '2027-02-02'))[0], 11000);
-    const [s] = await admit(a, { mobile: '9822222222', batch: 'पढ़ाई' }); await a.a('bedNew', '1-1'); await a.a('picked', s); eq('1 दिसंबर में बेड: दिसंबर की मासिक वही', (await at(a, s, '2026-12-31'))[0], 2000); eq('1 दिसंबर में बेड: जनवरी तक', (await at(a, s, '2027-01-02'))[0], 7000);
-    const [c] = await admit(a, { mobile: '9833333333' }); await a.a('planCh', c); await a.a('nb', 'hostel'); await a.a('planOk', c); eq('1 बैच बदलें, इसी महीने से: दिसंबर', (await at(a, c, '2026-12-31'))[0], 2200); eq('1 बैच बदलें: जनवरी तक', (await at(a, c, '2027-01-02'))[0], 7200);
+    const [s] = await admit(a, { mobile: '9822222222', batch: 'पढ़ाई', st: 'now' }); await a.a('bedNew', '1-1'); await a.a('picked', s); eq('1 दिसंबर में बेड: दिसंबर की मासिक वही', (await at(a, s, '2026-12-31'))[0], 2000); eq('1 दिसंबर में बेड: जनवरी तक', (await at(a, s, '2027-01-02'))[0], 7000);
+    const [c] = await admit(a, { mobile: '9833333333', st: 'now' }); await a.a('planCh', c); await a.a('nb', 'hostel'); await a.a('planOk', c); eq('1 बैच बदलें, इसी महीने से: दिसंबर', (await at(a, c, '2026-12-31'))[0], 2200); eq('1 बैच बदलें: जनवरी तक', (await at(a, c, '2027-01-02'))[0], 7200);
     r = await pay(a, h, { amt: '6000' }); eq('1 ₹6,000 की रसीद का बाकी', r.bal, ''); t('1 ₹6,000 के बाद अगली फ़ीस 5 फ़रवरी', /5 फ़रवरी/.test(r.next), r.next); await a.sync(); t('1 जाँच साफ़', (await a.ev(() => audit().bad)).length === 0);
   });
   F = Q.fake(); mk(F); const o = { time: '2027-01-08T10:30:00+05:30' }; a = await Q.phone(br, F, o); b = await Q.phone(br, F, o); await a.login(); await seed(a); await a.sync(); await b.login(); const both = async () => { for (const x of [a, b, a, b]) await x.sync(); };

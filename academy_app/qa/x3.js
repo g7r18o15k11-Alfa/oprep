@@ -1,6 +1,6 @@
 // तीनों ऐप का असली कोड एक ही नकली शीट पर: अकादमी (www) + डायलर (web/dist) + जनरेटर v2.4 और v2.5
 const Q = require('./phone.js'), { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const FK = path.join(__dirname, 'fake.js'); process.env.FAKE = FK; const E = require((process.env.DIAL || '/home/user/w/dial/dialer_app') + '/test/web_env.js'), PG = '/mnt/project-files/papergen_app/v1.9/';
+const FK = path.join(__dirname, 'fake.js'); process.env.FAKE = FK; const E = require((process.env.DIAL || '/home/user/w/dial2/dialer_app') + '/test/web_env.js'), PG = '/mnt/project-files/papergen_app/v1.9/';
 let ok = 0, no = 0; const rows = [], t = (g, n, c, x) => { rows.push([g, n, c ? 'PASS' : 'FAIL']); if (c) ok++; else { no++; console.log('✗', g, n, x === undefined ? '' : JSON.stringify(x).slice(0, 600)); } };
 const C = Q.COLS, ix = c => C.indexOf(c);
 const gen = async (br, F, dir, port) => {
