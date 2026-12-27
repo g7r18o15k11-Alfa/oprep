@@ -53,6 +53,7 @@ Future<AppState> _seed(WidgetTester t, String lang) async {
       master: repo(fetcher: FakeFetcher(_files)),
     );
     st.lang = lang;
+    st.store.write('oprep_note_view_v1', {'v': 'text', 'hands': 99}); // PDF/टेक्स्ट का पहला सवाल इस टेस्ट का विषय नहीं
     st.onboarded = true;
     st.profile = Profile()
       ..name = 'आरव'
