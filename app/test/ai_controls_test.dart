@@ -268,9 +268,10 @@ void main() {
       ..asks.add((200, _short()));
     await _open(t, r, mode: 'fast');
     await _ask(t, '360 का 15% कैसे?');
-    await _tap(t, 'ait_more');
-    expect(_k('ait_input'), findsOneWidget);
+    expect(_k('ait_input'), findsOneWidget, reason: 'बटन दबाए बिना ही लिख सकते हैं');
+    expect(_k('ait_more'), findsNothing);
     await _ask(t, 'क्यों?');
+    expect((r.askBodies.last['follow'] as Map)['q'], 'क्यों?', reason: 'हल के बीच लिखा सवाल इसी डाउट पर, नया डाउट नहीं');
     slow.finish();
     await _pump(t);
     expect(_k('ait_next'), findsOneWidget);

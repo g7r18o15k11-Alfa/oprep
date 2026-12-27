@@ -3,12 +3,13 @@
 
 --clear  कड़ी के शुरू में: याद वाले प्रश्न हटाओ, ताकि बाकी कदमों (मॉक, भराई, विश्लेषण) का नतीजा इनसे न बदले
 (बिना)   कड़ी के सबसे आख़िर में, agniveer_practice.py --mocks के बाद:
-  • sample_paper: सेना के अपने GD नमूना पेपर, पेपर-वार। पाठ, उत्तर और व्याख्या ऐप के जाँचे प्रश्नों से। जो प्रश्न ऐप में नहीं
-    (चित्र वाले, या जिनके उत्तर की जाँच बाकी) वे बाहर; तब नाम "अभ्यास सेट", पेपर नहीं।
+  • sample_paper: सेना के अपने 45 GD नमूना पेपर, पेपर-वार। पाठ, उत्तर और व्याख्या ऐप के जाँचे प्रश्नों से; जो 47 प्रश्न वहाँ नहीं
+    (12 चित्र वाले भी) वे sample_fill.json से, मूल PDF से मिलाकर और हल करके। ये केवल पेपर में रहते हैं, अभ्यास में नहीं।
+    LEFT के 5 प्रश्न पेपर से बाहर हैं और कारण पेपर पर लिखा है।
   • pyq_paper: 2023–26 की पालियाँ, परीक्षार्थियों की याद से (सेना प्रश्न-पत्र नहीं छापती)। चित्र वाले, संदिग्ध और बिना हिंदी वाले बाहर।
     कुंजी स्रोत की, ALFA ने हल करके मिलाई। व्याख्या केवल तब, जब वही प्रश्न नमूना पेपर में व्याख्या सहित हो।
 हर बार वही नतीजा।"""
-import collections, glob, json, os, re, sys
+import collections, glob, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agniveer_practice import BASE, MARKING  # noqa: E402
@@ -16,7 +17,15 @@ from apply_fixes import read, write  # noqa: E402
 from hide_questions import count  # noqa: E402
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'content', 'agniveer')
-PYQ, SAMPLE, FIX = (os.path.join(SRC, f) for f in ('pyq_memory.json', 'sample_papers.json', 'pyq_memory_fix.json'))
+PYQ, SAMPLE, FIX, FILL = (os.path.join(SRC, f) for f in ('pyq_memory.json', 'sample_papers.json', 'pyq_memory_fix.json', 'sample_fill.json'))
+DIA = os.path.join(BASE, '..', 'diagrams')
+LEFT = {  # पेपर -> (प्रश्न क्रमांक, कारण हिंदी, English)
+    'AGV-GD-MP03': (9, 'किसी विकल्प में सही उत्तर (सिक्किम) नहीं है', 'none of its options is correct (Sikkim)'),
+    'AGV-GD-MP12': (21, 'किसी विकल्प में सही उत्तर नहीं है', 'none of its options is correct'),
+    'AGV-GD-MP19': (50, 'सेना की फ़ाइल में इसका चित्र ख़ाली है', "its picture is blank in the Army's file"),
+    'AGV-GD-MP22': (16, 'इसका एक ही पक्का उत्तर नहीं है', 'it has no single definite answer'),
+    'AGV-GD-MP36': (27, 'इसका एक ही पक्का उत्तर नहीं है', 'it has no single definite answer'),
+}
 MP = os.path.join(BASE, 'manifest.json.gz')
 SUBJ = {'CA': 'current_affairs', 'MAT': 'maths', 'REA': 'reasoning', 'BIO': 'bio', 'PHY': 'physics', 'GEO': 'geography', 'CHE': 'chemistry', 'HIS': 'history', 'SGK': 'misc', 'STC': 'misc',
         'POL': 'polity', 'ART': 'art_culture', 'ENV': 'environment'}
@@ -97,6 +106,24 @@ def pyq_papers(topics, byid):
     return {k: v for k, v in papers.items() if len(v) >= 40}
 
 
+def fill(topics):
+    """छूटे प्रश्न (sample_fill.json); चित्र diagrams/ में एक ही बार"""
+    out, ip = {}, os.path.join(DIA, 'index.json.gz')
+    rows = json.load(open(FILL, encoding='utf-8'))
+    index = [d for d in read(ip) if not d['id'].startswith('agv-')]
+    for r in rows:
+        s, c = topics.get(r['t'], (None, None))
+        q = {'id': r['id'], 's': s or SUBJ.get(r['s'], r['s']), 'c': c, 't': r['t'] if s else None, **{k: r[k] for k in ('q', 'qe', 'o', 'oe', 'a')}, 'or': 'bank', 'df': 1, 'x': r['x'], 'xe': r['xe'], 'img': r.get('img')}
+        out[r['id']] = {k: v for k, v in q.items() if v is not None}
+        if r.get('img'):
+            f = r['img'] + '.webp'
+            shutil.copyfile(os.path.join(SRC, 'fig', f), os.path.join(DIA, f))
+            hi, en = r.get('cap') or ('प्रश्न का चित्र (छूकर बड़ा करें)', 'Picture for this question (tap to enlarge)')
+            index.append({'id': r['img'], 'file': f, 'caption_hi': hi, 'caption_en': en, 'source': 'भारतीय सेना का GD नमूना पेपर', 'use': 'question'})
+    write(ip, index)
+    return out
+
+
 def main():
     man, parts = pool()
     gone = clear(man, parts)
@@ -110,13 +137,18 @@ def main():
         if '-practice-' not in f:
             os.remove(f)
     index, files = [m for m in read(os.path.join(BASE, 'mocks', 'index.json.gz')) if m['kind'] == 'practice_mock'], []
-    ready = [(p, [byid[i] for i in ids if i in byid]) for p, ids in json.load(open(SAMPLE, encoding='utf-8')).items()]
-    n = collections.Counter()
-    for p, qs in sorted(ready, key=lambda x: (len(x[1]) < 50, x[0])):
-        full = len(qs) == 50
-        n[full] += 1
-        hi, en = (f'सेना नमूना पेपर {n[full]}: GD', f'Army Sample Paper {n[full]}: GD') if full else (f'सेना अभ्यास सेट {n[full]}: GD (नमूना पेपर से)', f'Army Practice Set {n[full]}: GD (from a sample paper)')
-        files.append((meta(f'agniveer-mock-sample-{p[-2:]}', 'sample_paper', hi, en, len(qs), SAMPLE_HI, SAMPLE_EN, 'भारतीय सेना का GD नमूना पेपर'), qs))
+    extra, short = fill(topics), 0
+    for k, (p, ids) in enumerate(sorted(json.load(open(SAMPLE, encoding='utf-8')).items()), 1):
+        qs = [byid.get(i) or extra.get(i) for i in ids]
+        qs = [q for q in qs if q]
+        no = LEFT.get(p)
+        assert len(qs) == (49 if no else 50), (p, len(qs))
+        short += bool(no)
+        hi, en = SAMPLE_HI, SAMPLE_EN
+        if no:
+            hi += f' मूल पेपर का प्रश्न {no[0]} नहीं रखा: {no[1]}।'
+            en += f' Question {no[0]} of the original paper is left out: {no[2]}.'
+        files.append((meta(f'agniveer-mock-sample-{p[-2:]}', 'sample_paper', f'सेना नमूना पेपर {k}: GD', f'Army Sample Paper {k}: GD', len(qs), hi, en, 'भारतीय सेना का GD नमूना पेपर'), qs))
     added = collections.Counter()
     for (date, shift), qs in sorted(pyq_papers(topics, byid).items(), reverse=True):
         y, m, d = date.split('-')
@@ -136,7 +168,7 @@ def main():
     man['counts']['mocks'] = len(index)
     write(os.path.join(BASE, 'mocks', 'index.json.gz'), index)
     save(man, parts)
-    print('नमूना पेपर:', n[True], 'अभ्यास सेट:', n[False], '| याद वाली पालियाँ:', sum(m['kind'] == 'pyq_paper' for m, _ in files), 'प्रश्न:', dict(added))
+    print('नमूना पेपर:', len(files) - sum(m['kind'] == 'pyq_paper' for m, _ in files), '(49 वाले:', short, ') | याद वाली पालियाँ:', sum(m['kind'] == 'pyq_paper' for m, _ in files), 'प्रश्न:', dict(added))
 
 
 if __name__ == '__main__':
