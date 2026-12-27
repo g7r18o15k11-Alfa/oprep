@@ -43,7 +43,9 @@ void main() {
     for (final f in _sources()) {
       if (_fixed.contains(base(f)) || _own.contains(base(f))) continue;
       final s = f.readAsStringSync();
+      final rows = s.split('\n');
       for (final m in duo.allMatches(s)) {
+        if (rows[line(s, m.start) - 1].contains('plain-ok')) continue; // भुगतान पन्ने और पढ़ने के चुने रंग
         if (!_palette.contains(m[1]!.toUpperCase())) bad.add('${f.path}:${line(s, m.start)} ${m[0]}');
       }
     }
