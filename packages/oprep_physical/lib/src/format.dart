@@ -11,6 +11,12 @@ String fmtClock(num seconds) {
   return '${h > 0 ? '$h:' : ''}$mm:${sec.toString().padLeft(2, '0')}';
 }
 
+/// ".250" — the milliseconds after [fmtClock].
+String fmtMillis(int ms) => '.${(ms % 1000).toString().padLeft(3, '0')}';
+
+/// m:ss.mmm — a measured run time (shown only; marks are still counted by the old rule).
+String fmtClockMs(int ms) => '${fmtClock(ms ~/ 1000)}${fmtMillis(ms)}';
+
 /// m:ss.t — for finish times (tenths, rounded up so a time is never shown faster than measured).
 String fmtFinish(num seconds) {
   final tenths = (seconds * 10 - 1e-6).ceil();

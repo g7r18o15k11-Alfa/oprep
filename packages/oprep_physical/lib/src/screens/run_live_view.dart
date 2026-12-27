@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show ChamferShape, Duo, G;
+import 'package:oprep_style/oprep_style.dart' show ChamferShape, Duo, G, OpBtn, OpBtnKind;
 
 import '../format.dart';
 import '../pet_engine.dart';
@@ -56,6 +57,12 @@ class _Look {
   late final Color soft = sun ? text : PC.muted;
   late final Color good = sun ? text : PC.lime;
   late final Color bad = sun ? G.danger2 : PC.redText;
+
+  /// The stopwatch: sky blue; ink in sunlight mode, where a light blue would vanish on white.
+  late final Color clock = sun ? text : G.cyan;
+
+  /// The three measured values: green; in sunlight mode the dark green of the light theme, which reads on white.
+  late final Color value = !sun ? PC.green : (Duo.light ? PC.green : Color(PC.green.lite));
 }
 
 /// What fits below the map, and how big.
@@ -143,13 +150,13 @@ class _RunLiveViewState extends State<RunLiveView> {
               Flexible(
                 flex: 3,
                 child: PFit(PTag('GPS ${acc == null ? '–' : '±${acc.round()}'} ${s.t('m')}',
-                    key: const ValueKey('rw_gps'), fg: good ? PC.greenText : PC.yellowText, bg: good ? PC.greenBg : PC.yellowBg)),
+                    key: const ValueKey('rw_gps'), fg: PC.bg, bg: good ? PC.green : PC.yellow)),
               ),
               const SizedBox(width: 6),
               Flexible(
                 flex: 5,
                 child: PFit(PTag('${fmtDistance(s, t.distance)} / ${fmtDistance(s, t.targetMeters)}',
-                    key: const ValueKey('rw_dist_total'), fg: PC.text, bg: PC.card)),
+                    key: const ValueKey('rw_dist_total'), fg: Colors.white, bg: G.blue)),
               ),
             ]),
           ),
@@ -157,9 +164,10 @@ class _RunLiveViewState extends State<RunLiveView> {
           PSlab(
             key: const ValueKey('rw_sun'),
             label: s.t('rw_sun'),
-            icon: Icons.wb_sunny_rounded,
+            // always gold, so it reads as a button; a tick shows that sunlight mode is on
+            icon: RunLiveView.sun ? Icons.check_circle_rounded : Icons.wb_sunny_rounded,
             height: 32,
-            selected: RunLiveView.sun,
+            selected: true,
             onTap: () => setState(() => RunLiveView.sun = !RunLiveView.sun),
           ),
         ]),
@@ -210,14 +218,7 @@ class _RunLiveViewState extends State<RunLiveView> {
             constraints: const BoxConstraints(maxHeight: 150),
             child: SizedBox.expand(
               child: FittedBox(
-                child: Text(
-                  fmtClock(t.elapsedMs / 1000),
-                  key: const ValueKey('rw_clock'),
-                  maxLines: 1,
-                  // digits of one width: the clock does not shake every second
-                  style: numStyle(100, color: paused ? look.soft : look.text)
-                      .copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()]),
-                ),
+                child: _LiveClock(tracker: t, color: paused ? look.soft : look.clock),
               ),
             ),
           ),
@@ -283,12 +284,12 @@ class _RunLiveViewState extends State<RunLiveView> {
             child: PFit(Text.rich(
               TextSpan(children: [
                 // big digits, small unit
-                TextSpan(text: value.split(' ').first, style: numStyle(24 * p.size, color: look.text)),
+                TextSpan(text: value.split(' ').first, style: numStyle(24 * p.size, color: look.value)),
                 if (value.contains(' ')) TextSpan(text: value.substring(value.indexOf(' '))),
               ]),
               key: ValueKey(key),
               maxLines: 1,
-              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: look.text),
+              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: look.value),
             )),
           ),
         ]),
@@ -297,16 +298,87 @@ class _RunLiveViewState extends State<RunLiveView> {
   Widget _buttons() {
     final paused = widget.tracker.state == RunState.paused;
     return Row(children: [
+      // filled colours, the same in every theme and in sunlight mode: blue = pause, green = go on, red = finish
       Expanded(
-        child: PButton(
+        child: OpBtn(
+          key: const ValueKey('rw_pause'),
           label: paused ? s.t('resume') : s.t('pause'),
           icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-          outline: !paused,
-          onPressed: widget.onPauseResume,
+          maxLines: 2,
+          fontSize: 16,
+          kind: OpBtnKind.accent,
+          color: paused ? Color(PC.green.lite) : G.blue,
+          onTap: widget.onPauseResume,
         ),
       ),
       const SizedBox(width: 12),
-      Expanded(child: PButton(label: s.t('stop'), icon: Icons.stop_rounded, outline: true, danger: true, onPressed: widget.onStop)),
+      Expanded(
+        child: OpBtn(
+            key: const ValueKey('rw_stop'),
+            label: s.t('stop'),
+            icon: Icons.stop_rounded,
+            maxLines: 2,
+            fontSize: 16,
+            kind: OpBtnKind.danger,
+            onTap: widget.onStop),
+      ),
     ]);
+  }
+}
+
+/// The stopwatch, m:ss.mmm. Only this small widget rebuilds on every frame while the run is on; the map and the rest of
+/// the page keep their own, slower pace. With animations switched off it follows the page (twice a second).
+class _LiveClock extends StatefulWidget {
+  const _LiveClock({required this.tracker, required this.color});
+  final RunTracker tracker;
+  final Color color;
+
+  @override
+  State<_LiveClock> createState() => _LiveClockState();
+}
+
+class _LiveClockState extends State<_LiveClock> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker((_) => setState(() {}));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_LiveClock old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final run = widget.tracker.state == RunState.running && !MediaQuery.disableAnimationsOf(context);
+    if (run && !_ticker.isActive) _ticker.start();
+    if (!run && _ticker.isActive) _ticker.stop();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ms = widget.tracker.elapsedMs;
+    // digits of one width: the clock does not shake as the milliseconds run
+    final style = numStyle(100, color: widget.color).copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()]);
+    return RepaintBoundary(
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: fmtClock(ms / 1000)),
+          TextSpan(text: fmtMillis(ms), style: const TextStyle(fontSize: 52)),
+        ]),
+        key: const ValueKey('rw_clock'),
+        maxLines: 1,
+        style: style,
+      ),
+    );
   }
 }

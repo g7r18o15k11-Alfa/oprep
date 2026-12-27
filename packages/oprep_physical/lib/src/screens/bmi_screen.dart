@@ -120,22 +120,30 @@ class _BmiScreenState extends State<BmiScreen> {
     pToast(context, s.t('weight_saved'));
   }
 
+  // the label sits above the box and shrinks to fit: a floating label was cut on a 320 dp phone with large text
   Widget _field(TextEditingController c, String label, {bool decimal = true, int maxLen = 5}) => Expanded(
-        child: TextField(
-          controller: c,
-          keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.,]' : r'[0-9]')),
-            LengthLimitingTextInputFormatter(maxLen),
-          ],
-          textAlign: TextAlign.center,
-          style: numStyle(18),
-          decoration: InputDecoration(labelText: label, isDense: true),
-          onEditingComplete: () {
-            FocusScope.of(context).unfocus();
-            _saveProfile();
-          },
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(label, maxLines: 1, style: pSmall.copyWith(color: PC.muted))),
+          const SizedBox(height: 4),
+          TextField(
+            controller: c,
+            keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.,]' : r'[0-9]')),
+              LengthLimitingTextInputFormatter(maxLen),
+            ],
+            textAlign: TextAlign.center,
+            style: numStyle(18),
+            decoration: const InputDecoration(isDense: true),
+            onEditingComplete: () {
+              FocusScope.of(context).unfocus();
+              _saveProfile();
+            },
+          ),
+        ]),
       );
 
   @override

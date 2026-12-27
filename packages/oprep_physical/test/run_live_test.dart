@@ -7,9 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/screens/run_live_view.dart';
-import 'package:oprep_physical/src/theme.dart' show PButton, PTag;
+import 'package:oprep_physical/src/screens/home_widgets.dart' show PSlab;
+import 'package:oprep_physical/src/theme.dart' show PC, PTag;
 import 'package:oprep_physical/src/widgets/route_map.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo;
+import 'package:oprep_style/oprep_style.dart' show Duo, G, OpBtn, OpBtnKind;
 
 import 'support.dart';
 
@@ -121,7 +122,7 @@ void _expectLive(WidgetTester t, String what, {required bool projected, bool pau
   expect(clock.height, greaterThanOrEqualTo(60), reason: what);
   if (projected) expect(clock.height, greaterThan(t.getRect(_key('rw_proj')).height), reason: what);
   for (final label in [hi.t(paused ? 'resume' : 'pause'), hi.t('stop')]) {
-    final b = t.getRect(find.widgetWithText(PButton, label));
+    final b = t.getRect(find.widgetWithText(OpBtn, label));
     expect(b.height, inInclusiveRange(40, 48), reason: '$what: $label');
     expect(b.top, greaterThan(clock.bottom));
     expect(b.bottom, lessThanOrEqualTo(screen.bottom));
@@ -322,6 +323,33 @@ void main() {
     // average pace and splits are for the result page
     expect(find.text('औसत रफ़्तार'), findsNothing);
     expect(find.text(hi.t('splits')), findsNothing);
+  });
+
+  testWidgets('निदेशक के रंग: आसमानी घड़ी मिलीसेकंड के साथ, हरे आँकड़े, भरे खाने, नीला/हरा/लाल बटन', (t) async {
+    for (final light in [false, true]) {
+      Duo.light = light;
+      RunLiveView.sun = false;
+      final r = _Run(t);
+      await r.open(PetExam.sipahi, PetGender.male);
+      await r.run(500, 4.7);
+      final clock = t.widget<Text>(_key('rw_clock'));
+      expect(clock.style!.color, G.cyan);
+      expect(clock.textSpan!.toPlainText(), matches(RegExp(r'^\d+:\d\d\.\d{3}$')));
+      for (final k in ['rw_stat_dist', 'rw_stat_left', 'rw_stat_pace']) {
+        expect(t.widget<Text>(_key(k)).style!.color, PC.green, reason: k);
+      }
+      expect(t.widget<PTag>(_key('rw_gps')).bg, PC.green);
+      expect(t.widget<PTag>(_key('rw_dist_total')).bg, G.blue);
+      expect(t.widget<PSlab>(_key('rw_sun')).selected, isTrue); // हमेशा सुनहरा
+      expect(t.widget<OpBtn>(_key('rw_pause')).color, G.blue);
+      expect(t.widget<OpBtn>(_key('rw_stop')).kind, OpBtnKind.danger);
+      await t.tap(_key('rw_pause'));
+      await t.pump();
+      expect(t.widget<OpBtn>(_key('rw_pause')).label, 'फिर चलाएँ');
+      expect(t.widget<OpBtn>(_key('rw_pause')).color, isNot(G.blue));
+      expect(t.takeException(), isNull);
+    }
+    Duo.light = false;
   });
 
   testWidgets('"धूप": bigger clock, strongest contrast, kept for the session', (t) async {

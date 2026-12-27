@@ -520,7 +520,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(s.t('run_history'), style: pBody),
-                  if (best != null) Text(s.f('best_time', {'t': fmtFinish(best / 1000)}), style: pSmall),
+                  if (best != null) Text(s.f('best_time', {'t': fmtClockMs(best.round())}), style: pSmall),
                 ]),
               ),
               const Icon(Icons.chevron_right, color: PC.muted),
@@ -608,7 +608,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               if (reached) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtFinish(t.targetTimeMs! / 1000), style: numStyle(48))))),
+                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(48))))),
                   const SizedBox(width: 8),
                   if (!sc!.passed)
                     PTag(s.t('fail'), fg: PC.redText, bg: PC.redBg)
@@ -624,7 +624,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               ] else
                 Row(children: [
                   _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime),
-                  _stat(s.t('time'), fmtClock(t.elapsedMs / 1000)),
+                  _stat(s.t('time'), fmtClockMs(t.elapsedMs)),
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),

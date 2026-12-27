@@ -798,14 +798,14 @@ void main() {
         run(DateTime(2026, 11, 20, 6), oneMileMeters, 350),
         run(DateTime(2026, 11, 21, 6), 1600, 325, exam: PetExam.agniveer),
       ])));
-      expect(find.text('5:50.0'), findsNWidgets(2)); // सबसे अच्छा + सूची
+      expect(find.text('5:50.000'), findsNWidgets(2)); // सबसे अच्छा + सूची
       expect(find.text('20 अंक'), findsOneWidget);
-      expect(find.text('5:25.0'), findsNothing);
+      expect(find.text('5:25.000'), findsNothing);
       await t.tap(find.text('अग्निवीर GD'));
       await t.pump();
-      expect(find.text('5:25.0'), findsNWidgets(2));
+      expect(find.text('5:25.000'), findsNWidgets(2));
       expect(find.text('60 अंक'), findsOneWidget);
-      expect(find.text('5:50.0'), findsNothing);
+      expect(find.text('5:50.000'), findsNothing);
     });
   });
 
