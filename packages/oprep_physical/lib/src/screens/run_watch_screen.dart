@@ -94,6 +94,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   RunFix? _lastFix;
   RunTracker? _tracker;
   Timer? _ticker;
+  Timer? _coolTimer;
   bool _voiceOn = true;
 
   /// What "आवाज़ परखें" last spoke (shown below the button).
@@ -123,6 +124,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   @override
   void dispose() {
+    _coolTimer?.cancel();
     _ticker?.cancel();
     _sub?.cancel();
     _voice.stop();
@@ -298,7 +300,14 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   void _onRunEvent(RunEvent e) {
     _coach!.onEvent(e);
     // let the tracker finish notifying first
-    if (e is FinishEvent) scheduleMicrotask(_finish);
+    if (e is FinishEvent) {
+      scheduleMicrotask(_finish);
+      // GPS has stopped at the line; after a walk of a minute and a half the coach reminds once to stretch
+      _coolTimer?.cancel();
+      _coolTimer = Timer(const Duration(seconds: 90), () {
+        if (mounted && _phase == _Phase.done && _voiceOn) _voice.speak(PStrings(_voiceLang).t('v_cool_stretch'));
+      });
+    }
   }
 
   void _finish() {
@@ -366,6 +375,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 
   void _reset() {
+    _coolTimer?.cancel();
     setState(() {
       _tracker = null;
       _coach = null;
@@ -644,6 +654,29 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
             ]),
           ),
+          if (reached) ...[
+            const SizedBox(height: 12),
+            PBox(
+              key: const ValueKey('rw_cool'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(s.t('cool_title'), style: pH2),
+                const SizedBox(height: 4),
+                Text(s.t('cool_walk'), style: pBody.copyWith(fontSize: 15)),
+                const SizedBox(height: 6),
+                Text(s.t('cool_then'), style: pSmall),
+                for (var i = 1; i <= 5; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('$i. ', style: pBody.copyWith(fontSize: 15, color: PC.green)),
+                      Expanded(child: Text(s.t('cool_$i'), style: pBody.copyWith(fontSize: 15))),
+                    ]),
+                  ),
+                const SizedBox(height: 6),
+                Text(s.t('cool_water'), style: pSmall),
+              ]),
+            ),
+          ],
           const SizedBox(height: 12),
           _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
           const SizedBox(height: 12),

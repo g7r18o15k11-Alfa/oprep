@@ -430,6 +430,10 @@ void main() {
     final lines = [for (final x in r.said) '${fmtClock(x.$1)} · ${math.min(x.$2, oneMileMeters).round()} m · ${x.$3}'];
     expect(lines, workedExample);
     expectGaps(r);
+    // कूल-डाउन: नतीजे के पन्ने पर सूची, डेढ़ मिनट बाद स्ट्रेचिंग की एक याद
+    expect(find.byKey(const ValueKey('rw_cool'), skipOffstage: false), findsOneWidget);
+    await t.pump(const Duration(seconds: 91));
+    expect(r.said.last.$3, 'अब अच्छी तरह स्ट्रेचिंग करें।');
   });
 
   for (final light in [false, true]) {
@@ -486,5 +490,5 @@ const workedExample = [
   '4:05 · 1203 m · 1200 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 4 सेकंड कम, तो 40 अंक।',
   '4:46 · 1405 m · 1400 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक।',
   '4:54 · 1444 m · मनोज, आख़िरी 200 मीटर, अब पूरा ज़ोर।',
-  '5:28 · 1609 m · शाबाश मनोज। दौड़ पूरी। समय 5 मिनट 28 सेकंड। 30 अंक।',
+  '5:28 · 1609 m · शाबाश मनोज। दौड़ पूरी। समय 5 मिनट 28 सेकंड। 30 अंक। अचानक न रुकें, धीरे-धीरे चलते रहें।',
 ];

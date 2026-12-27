@@ -297,6 +297,7 @@ class RunCoach {
     final line = !sc.passed
         ? _s.f('v_finish_fail', {'t': t})
         : (rule.scored ? _s.f('v_finish_marks', {'t': t, 'm': sc.marks}) : _s.f('v_finish_pass', {'t': t}));
-    return name == null ? line : _s.f('v_finish_name', {'n': name!, 'line': line});
+    // the cool-down goes in the same utterance: a second line right after the finish would cut the result off
+    return '${name == null ? line : _s.f('v_finish_name', {'n': name!, 'line': line})} ${_s.t('v_cool_now')}';
   }
 }
