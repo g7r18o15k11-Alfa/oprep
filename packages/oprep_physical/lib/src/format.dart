@@ -18,6 +18,9 @@ String fmtFinish(num seconds) {
   return '${fmtClock(whole)}.${tenths % 10}';
 }
 
+/// Run time: whole seconds as m:ss, GPS times with tenths (320.4 → 5:20.4, so it never looks like 5:20).
+String fmtRun(num seconds) => seconds == seconds.floor() ? fmtClock(seconds) : fmtFinish(seconds);
+
 String fmtFtIn(PStrings s, num inches) {
   final i = inches.round();
   final ft = i ~/ 12, inch = i % 12;
@@ -47,11 +50,19 @@ String fmtNum(double v, [int digits = 1]) => v.toStringAsFixed(digits);
 String examName(PStrings s, PetExam e) => s.t('exam_${e.id}');
 String eventName(PStrings s, PetEvent e) => s.t('ev_${e.id}');
 
+/// A difference in an event's unit: "14 सेकंड", "2 इंच", "1 फ़ीट", "3 पुल-अप".
+String fmtDelta(PStrings s, PetEvent e, num d) => switch (e) {
+      PetEvent.run => s.f('sec_n', {'d': d.round()}),
+      PetEvent.pullUps => s.en && d.round() == 1 ? '1 pull-up' : s.f('pull_n', {'d': d.round()}),
+      PetEvent.shotPut => fmtFeet(s, d),
+      _ => fmtInchesOrFeet(s, d),
+    };
+
 /// Value of an event in its natural unit.
 String fmtEventValue(PStrings s, PetEvent e, num? v) {
   if (v == null) return s.t('not_set');
   return switch (e) {
-    PetEvent.run => fmtClock(v),
+    PetEvent.run => fmtRun(v),
     PetEvent.shotPut => fmtFeet(s, v),
     PetEvent.highJump || PetEvent.longJump => fmtFtIn(s, v),
     PetEvent.pullUps => '${v.round()}',

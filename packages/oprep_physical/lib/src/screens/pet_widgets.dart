@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../models.dart';
 import '../pet_engine.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -99,4 +100,31 @@ class _EventRow extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// असंभव जैसी नाप पर सहेजने से पहले का सवाल: "क्या यह सही है?"
+class SanityQuestion extends StatelessWidget {
+  const SanityQuestion({super.key, required this.s, required this.values, required this.onYes, required this.onFix});
+  final PStrings s;
+  final List<(PetEvent, num)> values;
+  final VoidCallback onYes, onFix;
+
+  @override
+  Widget build(BuildContext context) => PBox(
+        key: const ValueKey('ph_sanity'),
+        border: PC.yellow,
+        color: PC.yellowBg,
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(s.t('q_right'), style: pH2.copyWith(color: PC.yellowText), textAlign: TextAlign.center),
+          for (final (e, v) in values)
+            Text('${eventName(s, e)} ${fmtEventValue(s, e, v)}', style: pBody.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Row(children: [
+            Expanded(child: PButton(label: s.t('q_fix'), outline: true, onPressed: onFix)),
+            const SizedBox(width: 10),
+            Expanded(child: PButton(label: s.t('done'), onPressed: onYes)),
+          ]),
+        ]),
+      );
 }
