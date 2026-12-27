@@ -221,7 +221,8 @@ class PlayerBadge extends StatelessWidget {
     Widget badge = Row(mainAxisSize: MainAxisSize.min, children: [
       avatar,
       SizedBox(width: size == PlayerBadgeSize.small ? 6 : 8),
-      Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: col)),
+      // पट्टी की ऊँचाई तय है: बहुत बड़े अक्षर (×1.3) पर नाम और ID की दो पंक्तियाँ इसी में रहें
+      Flexible(child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.2, child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: col))),
     ]);
     // षट्कोण की चौड़ाई से छोटी जगह न मिले (हर पंक्ति में अवतार पूरा दिखे)
     badge = ConstrainedBox(constraints: BoxConstraints(minWidth: hw), child: badge);
