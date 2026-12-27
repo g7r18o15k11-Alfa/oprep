@@ -573,7 +573,7 @@ class StudyGamesStrip extends StatelessWidget {
         children: [
           Text(
             st.s.t('arc_new_games'),
-            style: ts(13, w: FontWeight.w800, c: C.gold),
+            style: ts(13, w: FontWeight.w800, c: Plain.title(C.gold)),
           ),
           const SizedBox(height: 6),
           Row(

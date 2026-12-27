@@ -2100,7 +2100,7 @@ class QuestionBand extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 4, 24, 4),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad, stops: [0, .6, 1]),
         shadows: [OpGlow(color: Duo(0x55FFB300, 0x55FFB300, 0x551457B8), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [

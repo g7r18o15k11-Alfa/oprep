@@ -152,7 +152,7 @@ class AboutScreenState extends State<AboutScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('f2_al_dir_name'), key: const ValueKey('about_dir_name'), style: ts(17, w: FontWeight.w800, c: G.gold1, h: 1.2)),
+              Text(s.t('f2_al_dir_name'), key: const ValueKey('about_dir_name'), style: ts(17, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
               const SizedBox(height: 2),
               Text(s.t('f2_al_dir_role'), style: ts(13.5, w: FontWeight.w700, c: G.text, h: 1.3)),
               Text(s.t('f2_al_dir_bsf'), style: ts(13.5, w: FontWeight.w700, c: G.lift(color, .35), h: 1.3)),

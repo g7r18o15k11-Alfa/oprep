@@ -111,7 +111,7 @@ class _OldCodeDialogState extends State<_OldCodeDialog> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(s.t('oc_row'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: G.gold1, h: 1.2)),
+          Text(s.t('oc_row'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: Text(s.f('oc_id', {'id': p.appIdShown}), style: ts(14, w: FontWeight.w700, c: C.muted))),

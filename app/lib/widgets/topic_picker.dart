@@ -956,7 +956,7 @@ class TopicReaderHeader extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 10),
-                gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF2C5BFF, 0xFF1457B8), Duo(0xFF22C1E8, 0xFF0E86B4, 0xFF1457B8)]),
+                gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF2C5BFF, 0xFF157A3C), Duo(0xFF22C1E8, 0xFF0E86B4, 0xFF157A3C)]),
                 shadows: [OpGlow(color: Duo(0x5522C1E8, 0x5522C1E8, 0x551457B8), blurRadius: 10)],
               ),
               child: Row(children: [

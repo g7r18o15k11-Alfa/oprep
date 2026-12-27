@@ -221,7 +221,7 @@ class _McqResultBoxState extends State<McqResultBox> {
       decoration: ShapeDecoration(color: C.tint(col, .07), shape: ChamferShape(cut: 7, side: BorderSide(color: col.withValues(alpha: .55)))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(s.f('mrv_q', {'i': i + 1}), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: C.gold)),
+          Text(s.f('mrv_q', {'i': i + 1}), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Plain.title(C.gold))),
           if (sec != null && sec > 0) ...[const SizedBox(width: 10), QTimeTag(sec, key: ValueKey('mcq_sec_$i'))],
           const Spacer(),
           Container(

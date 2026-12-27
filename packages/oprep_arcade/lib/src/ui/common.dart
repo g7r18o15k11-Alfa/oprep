@@ -639,7 +639,7 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
             gradient: OpLinear(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Duo(0xFFFFE9A8, 0xFFFFE9A8, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFC9962A, 0xFFC9962A, 0xFF1457B8)],
+              colors: [Duo(0xFFFFE9A8, 0xFFFFE9A8, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFC9962A, 0xFFC9962A, 0xFF157A3C)],
               stops: [0, .55, 1],
             ),
           ),

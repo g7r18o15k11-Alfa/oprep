@@ -166,7 +166,7 @@ class _HomeBody extends StatelessWidget {
                 child: Text(exam.name(st.lang),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: G.gold1, height: 1.2))),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: Plain.title(G.gold1), height: 1.2))),
           ]),
           const SizedBox(height: 8),
           Wrap(spacing: 5, runSpacing: 5, children: [
