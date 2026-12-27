@@ -43,7 +43,8 @@
     fb: "", insta: "", yt: "", oprep: ""          // लिंक मिलते ही भरें; ख़ाली हो तो बटन नहीं दिखता
   };
   const FORM_FIELDS = null;  // Jotform prefill-नाम पक्के होने पर { app, subject, topic, fact }
-  const FREE_N = 2;          // हर विषय के पहले 2 टॉपिक मुफ़्त
+  // मुफ़्त टॉपिक: सूची ऐप देता है (?free=…), ठीक वही जिनका NCERT नोट ऐप में मुफ़्त खुलता है। मैप अपनी गिनती नहीं करता; सूची न मिले तो सब बंद।
+  const FREE = new Set((new URLSearchParams(location.search).get("free") || "").split(",").filter(Boolean));
   // प्रीमियम: सीधा UPI (Razorpay नहीं) → छात्र स्क्रीनशॉट + ऐप-ID WhatsApp पर → निदेशक "ALFA अनलॉकर" से कोड भेजते हैं
   const UPI = { pa: "8899582096@axl", pn: "ALFA Academy" };
   const PLANS = [
@@ -238,7 +239,14 @@
   const expTxt = e => e === "991231" ? T("लाइफ़टाइम", "Lifetime") : `${e.slice(4, 6)}-${e.slice(2, 4)}-20${e.slice(0, 2)}`;
   let premCache = null;
   function premium() { const _q = new URLSearchParams(location.search).get("pro"); if (_q === "1") return true; if (_q === "0") return false; if (premCache === null) { const p = store.get("prem", null); premCache = !!(p && p.exp && +p.exp >= todayNum() && checkCode(p.code)); } return premCache; }
-  const lockedIn = (c, ti) => !premium() && !(CH_INFO[c] && CH_INFO[c].first && ti < FREE_N);   // हर विषय के पहले अध्याय के पहले 2 टॉपिक मुफ़्त
+  const lockedIn = (c, ti) => { if (premium()) return false; const t = CH_INFO[c] && CH_INFO[c].ch.t[ti]; return !t || !FREE.has(t.k); };
+  const chFree = ch => ch.t.some(t => FREE.has(t.k));                       // इस अध्याय में कोई मुफ़्त टॉपिक?
+  const startCh = sb => (!premium() && sb.ch.find(chFree)) || sb.ch[0];       // विषय छूने पर: ताला हो तो वह अध्याय जिसमें मुफ़्त टॉपिक है
+  /* ───────── ऐप का MCQ अभ्यास (उसी टॉपिक का): गिनती ऐप भेजता है; प्रश्न न हों तो बटन छिपा रहता है ───────── */
+  let PQ = {};
+  const pqBtn = (ti, cls, inner) => { const k = CH_INFO[CID].ch.t[ti].k; return `<button class="${cls}" data-act="practice" data-pq="${k}"${PQ[k] ? "" : " hidden"}>${inner}</button>`; };
+  const practice = k => { if (window.Android && Android.practice) Android.practice(k); };
+  window.alfaPractice = m => { PQ = m || {}; $$("[data-pq]").forEach(e => { e.hidden = !PQ[e.dataset.pq]; }); };
   function isLocked(ti) { return lockedIn(CID, ti); }
 
   /* ───────── स्वागत पॉपअप (v4.1: छोटा; बटन हमेशा दिखे) ───────── */
@@ -261,7 +269,7 @@
   function openWelcome() { buildWelcome(); $("#welcome").classList.add("on"); }
   function closeWelcome() { const c = $("#wlNo"); if (c) store.set("noWelcome", c.checked); $("#welcome").classList.remove("on"); }
   /* ───────── होम ───────── */
-  let homeId = store.get("cur", FIRST); if (!CH_INFO[homeId]) homeId = FIRST;
+  let homeId = store.get("cur", null); if (!CH_INFO[homeId]) homeId = startCh(CH_INFO[FIRST].sub).id;
   function setHome(id) { homeId = id; store.set("cur", id); }
   function buildHome() {
     const h = $("#homeScroll"), prem = premium(), I = CH_INFO[homeId], sb = I.sub, ch = I.ch;
@@ -274,13 +282,13 @@
       <div class="pk-s"><span class="pk-n">1</span><b>${T("विषय चुनें", "Choose a subject")}</b></div>
       <div class="sbj">${CAT.subjects.map(x => `<button class="${x === sb ? "on" : ""}" data-act="subj" data-v="${x.id}"><i>${x.ic}</i><b>${nm(x)}</b></button>`).join("")}</div>
       <div class="pk-s"><span class="pk-n">2</span><b>${T("अध्याय चुनें", "Choose a chapter")}</b></div>
-      <div class="chs">${sb.ch.map(x => `<button class="${x === ch ? "on" : ""}" data-act="chap" data-v="${x.id}"><i>${x.ic}</i><b>${nm(x)}</b><small>${x.t.length}</small></button>`).join("")}</div>
+      <div class="chs">${sb.ch.map(x => `<button class="${x === ch ? "on" : ""}" data-act="chap" data-v="${x.id}"><i>${x.ic}</i><b>${nm(x)}</b>${!prem && chFree(x) ? `<small class="fr">${T("मुफ़्त", "Free")}</small>` : `<small>${x.t.length}</small>`}</button>`).join("")}</div>
       <div class="pk-s"><span class="pk-n">3</span><b>${T("टॉपिक छुएँ, माइंड मैप खुलेगा", "Tap a topic to open its mind map")}</b></div>
       <div class="tps">${ch.t.map((t, i) => { const lk = lockedIn(ch.id, i); return `<button class="${lk ? "lk" : ""}" style="--c:${t.c}" data-act="topicGo" data-c="${ch.id}" data-t="${i}"><i>${t.ic}</i><div><b>${t.num} ${nm(t)}</b><span>${t.s} ${T("उप-टॉपिक", "sub-topics")} · ${t.p} ${T("शाखाएँ", "branches")}<em data-prog="${i}"></em></span></div><u>${lk ? "🔒" : !prem ? T("मुफ़्त", "FREE") : "›"}</u></button>`; }).join("")}</div>
       <button class="cta" data-act="chapMap">🗺️ ${T("पूरे अध्याय का माइंड मैप", "Mind map of the whole chapter")} <span>➜</span></button>
     </div>
 `;
-    if (!prem) s += `<button class="prem-bn" data-act="unlock"><span>👑</span><div><b>${T("सभी टॉपिक खोलें", "Unlock all topics")}</b>${T(`हर विषय के पहले ${FREE_N} टॉपिक मुफ़्त · बाकी प्रीमियम में`, `First ${FREE_N} topics of every subject free · rest in Premium`)}</div><i>➜</i></button>`;
+    if (!prem) s += `<button class="prem-bn" data-act="unlock"><span>👑</span><div><b>${T("सभी टॉपिक खोलें", "Unlock all topics")}</b>${T(`${FREE.size} टॉपिक मुफ़्त · बाकी प्रीमियम में`, `${FREE.size} topics free · rest in Premium`)}</div><i>➜</i></button>`;
     else s += `<div class="prem-ok">👑 ${T("प्रीमियम चालू", "Premium active")} · ${store.get("prem") ? expTxt(store.get("prem").exp) + " " + T("तक", "till") : T("OPrep प्रो", "OPrep Pro")}</div>`;
     s += `<div class="hsec">📈 ${T("मेरी पढ़ाई", "My study")}</div>
     <div class="mine">
@@ -306,7 +314,7 @@
     h.innerHTML = s;
     refreshProgress();
     // चुना अध्याय पीछे चुपचाप चढ़ जाए, ताकि टॉपिक छूते ही मैप खुले और प्रगति दिखे
-    if (!CH[homeId] && !lockedIn(homeId, 0)) { const id = homeId; setTimeout(() => { if (id === homeId) loadChap(id, () => { if (id === homeId && $("#home").classList.contains("on") && !$(".ovl.on")) { bind(id); refreshProgress(); } }); }, 60); }
+    if (!CH[homeId] && (prem || chFree(ch))) { const id = homeId; setTimeout(() => { if (id === homeId) loadChap(id, () => { if (id === homeId && $("#home").classList.contains("on") && !$(".ovl.on")) { bind(id); refreshProgress(); } }); }, 60); }
   }
   function linkChips() {
     let s = `<button data-act="mail">✉️ ${T("ईमेल", "Email")}</button><button data-act="feedback">🚩 ${T("फ़ीडबैक", "Feedback")}</button><button data-act="web">🌐 ${T("वेबसाइट", "Website")}</button>`;
@@ -383,7 +391,7 @@
       <p class="un-p">${T("सभी विषयों के सब टॉपिक खुले हैं।", "All topics of all subjects are unlocked.")} ${p ? expTxt(p.exp) + " " + T("तक मान्य।", "valid till.") : T("OPrep प्रो से खुले हैं।", "Unlocked with OPrep Pro.")}</p>
       <div class="un-id">${T("आपका ऐप-ID", "Your app ID")}: <b>${appIdFmt()}</b></div>
       <button class="cta" data-act="closeUnlock">${T("ठीक है", "OK")}</button>` :
-      `<div class="un-hd"><span>🔒</span><div><b>${t ? `${t.icon} ${esc(tTitle(t))}` : T("प्रीमियम", "Premium")}</b><small>${T(`हर विषय के पहले ${FREE_N} टॉपिक मुफ़्त · प्रीमियम में सातों विषय पूरे`, `First ${FREE_N} topics of every subject free · Premium opens all seven subjects`)}</small></div></div>
+      `<div class="un-hd"><span>🔒</span><div><b>${t ? `${t.icon} ${esc(tTitle(t))}` : T("प्रीमियम", "Premium")}</b><small>${T(`${FREE.size} टॉपिक मुफ़्त · प्रीमियम में सातों विषय पूरे`, `${FREE.size} topics free · Premium opens all seven subjects`)}</small></div></div>
       <div class="un-st"><i>1</i>${T("प्लान चुनें", "Choose a plan")}</div>
       <div class="un-plans">${PLANS.map((pl, i) => `<button class="un-pl${i === planSel ? " on" : ""}" data-act="plan" data-i="${i}">${pl.tag ? `<em>${T(pl.tag, pl.k === "LT" ? "Best value" : "Popular")}</em>` : ""}<b>₹${pl.rs}</b><span>${T(pl.hi, pl.en)}</span></button>`).join("")}</div>
       <div class="un-st"><i>2</i>${T("UPI से भुगतान करें", "Pay by UPI")}</div>
@@ -434,6 +442,7 @@
     const L = t.links || {};
     let rb = `<button class="rb" style="--rc:#E8B64C" data-act="note" data-t="${i}"><i>📖</i>${T("पूरा नोट", "Full note")}</button>`;
     if (t.mcq.length) rb += `<button class="rb" style="--rc:#3DDC97" data-act="quiz" data-t="${i}"><i>📝</i>${T("MCQ टेस्ट", "MCQ test")}</button>`;
+    else rb += pqBtn(i, "rb", `<i>📝</i>${T("MCQ अभ्यास", "MCQ practice")}`);
     rb += `<button class="rb" style="--rc:#FF9EC7" data-act="fc" data-t="${i}"><i>🃏</i>${T("फ़्लैशकार्ड", "Flashcards")}</button>`;
     if (L.audio) rb += `<button class="rb" style="--rc:#4FC3F7" data-act="ext" data-u="${L.audio}" data-l="${T("ऑडियो", "Audio")}"><i>🎧</i>${T("ऑडियो", "Audio")}</button>`;
     if (L.pdf) rb += `<button class="rb" style="--rc:#B39DFF" data-act="ext" data-u="${L.pdf}" data-l="PDF"><i>📄</i>${"PDF"}</button>`;
@@ -461,7 +470,7 @@
       const tn = mkNode("topic", root, "", "topic" + (lk ? " locked" : ""), { t, ti: i, side });
       tn.box.style.setProperty("--c", t.color);
       tn.box.innerHTML = `<div class="ic">${t.icon}<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2.5"/><circle class="pr" cx="25" cy="25" r="23" fill="none" stroke="${t.color}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 999"/></svg></div>
-        <div class="tx"><small>${T("टॉपिक", "Topic")} ${t.num}${!lk && i < FREE_N && !premium() ? ` · <u>${T("मुफ़्त", "FREE")}</u>` : ""}</small><b${/\S{12,}/.test(T("", tTitle(t))) ? ` class="lw"` : ""}>${esc(tTitle(t))}</b><em></em></div><span class="tog">${lk ? "🔒" : "+"}</span>`;
+        <div class="tx"><small>${T("टॉपिक", "Topic")} ${t.num}${!lk && !premium() ? ` · <u>${T("मुफ़्त", "FREE")}</u>` : ""}</small><b${/\S{12,}/.test(T("", tTitle(t))) ? ` class="lw"` : ""}>${esc(tTitle(t))}</b><em></em></div><span class="tog">${lk ? "🔒" : "+"}</span>`;
       if (side < 0) tn.box.style.flexDirection = "row-reverse", tn.box.style.textAlign = "right", tn.box.style.padding = "9px 9px 9px 12px";
       tn.box.dataset.act = "toggle";
       updateTopicNode(tn);
@@ -762,6 +771,7 @@
     else if (act === "lFav") { const f = !lst(n.id).f; setLeafState(n.id, { f: f ? 1 : 0 }); toast(f ? T("⭐ पसंदीदा में जोड़ा", "⭐ Added to favourites") : T("☆ पसंदीदा से हटाया", "☆ Removed from favourites")); }
     if (/^l(Read|Rev|Fav)$/.test(act)) setTimeout(() => focusNode(n.parent, true), 60); // निशान से शाखा चौड़ी हो तो कार्ड कटे नहीं
     else if (act === "note") openFull(D.topics[+a.dataset.t]);
+    else if (act === "practice") practice(a.dataset.pq);
     else if (act === "quiz") openQuiz(D.topics[+a.dataset.t]);
     else if (act === "fc") startFc("topic", +a.dataset.t);
     else if (act === "ext") openExt(a.dataset.u, a.dataset.l);
@@ -919,7 +929,7 @@
     $("#fcBody").innerHTML = `<div class="qstart"><div class="big">🎉</div><h2>${T("शाबाश! डेक पूरा", "Well done! Deck complete")}</h2>
       <p>✅ ${T("याद", "Known")}: <b>${FC.know}</b> &nbsp; 🔁 ${T("दोहराए", "Repeated")}: <b>${FC.again}</b></p>
       <div class="qbtns"><button class="cta" data-act="fcRe">🔄 ${T("फिर से (नए कार्ड)", "Again (new cards)")}</button>
-      ${kind === "topic" && D.topics[arg].mcq.length ? `<button class="btn2" data-act="quizFc" data-t="${arg}">📝 ${T("अब MCQ टेस्ट दें", "Now take the MCQ test")}</button>` : ""}
+      ${kind === "topic" && D.topics[arg].mcq.length ? `<button class="btn2" data-act="quizFc" data-t="${arg}">📝 ${T("अब MCQ टेस्ट दें", "Now take the MCQ test")}</button>` : kind === "topic" ? pqBtn(arg, "btn2", `📝 ${T("अब MCQ अभ्यास करें", "Now practise MCQs")}`) : ""}
       <button class="btn2" data-act="closeFc">${T("बंद करें", "Close")}</button></div></div>`;
   }
 
@@ -963,7 +973,7 @@
   function endCard(t) {
     const ti = D.topics.indexOf(t);
     return `<div class="n-end"><b>${T("इस टॉपिक को दोहराएँ", "Revise this topic")}</b><div style="font-size:13px;color:var(--muted)">${t.mcq.length ? `${t.mcq.length} ${T("परीक्षा-प्रश्न", "exam questions")} · ` : ""}${topicDeck(t).length} ${T("फ़्लैशकार्ड", "flashcards")}</div>
-      <div class="end2">${t.mcq.length ? `<button class="cta" data-act="quiz" data-t="${ti}">📝 ${T("MCQ टेस्ट", "MCQ test")}</button>` : ""}<button class="cta pink" data-act="fcTopic" data-t="${ti}">🃏 ${T("फ़्लैशकार्ड", "Flashcards")}</button></div></div>
+      <div class="end2">${t.mcq.length ? `<button class="cta" data-act="quiz" data-t="${ti}">📝 ${T("MCQ टेस्ट", "MCQ test")}</button>` : pqBtn(ti, "cta", `📝 ${T("MCQ अभ्यास", "MCQ practice")}`)}<button class="cta pink" data-act="fcTopic" data-t="${ti}">🃏 ${T("फ़्लैशकार्ड", "Flashcards")}</button></div></div>
       <p class="n-brand">ALFA Academy · ${T("इंसान स्कूल कैंपस, किशनगंज", "Insan School Campus, Kishanganj")} · 📞 ${LINKS.phone}</p>`;
   }
   function decorateSheet() { $$("#shBody [data-lid]").forEach(e => applyLidClass(e, e.dataset.lid)); }
@@ -1170,10 +1180,10 @@ markLang();
       case "closeWelcome": closeWelcome(); break;
       case "menu": openDrawer(); break;
       case "closeDrawer": closeDrawer(); break;
-      case "subj": { const sb = CAT.subjects.find(x => x.id === a.dataset.v); if (!sb) break; const fromDr = !!a.closest("#drawer"); closeDrawer(); show("home"); if (CH_INFO[homeId].sub !== sb) setHome(sb.ch[0].id); const y = $("#homeScroll").scrollTop; buildHome(); $("#homeScroll").scrollTop = fromDr ? 0 : y; break; }
+      case "subj": { const sb = CAT.subjects.find(x => x.id === a.dataset.v); if (!sb) break; const fromDr = !!a.closest("#drawer"); closeDrawer(); show("home"); if (CH_INFO[homeId].sub !== sb) setHome(startCh(sb).id); const y = $("#homeScroll").scrollTop; buildHome(); $("#homeScroll").scrollTop = fromDr ? 0 : y; break; }
       case "chap": { setHome(a.dataset.v); const y = $("#homeScroll").scrollTop; buildHome(); $("#homeScroll").scrollTop = y; break; }
       case "topicGo": goTopic(a.dataset.c, +a.dataset.t); break;
-      case "chapMap": if (lockedIn(homeId, 0)) openUnlock(null); else goTopic(homeId, null); break;
+      case "chapMap": if (!premium() && !chFree(CH_INFO[homeId].ch)) openUnlock(null); else goTopic(homeId, null); break;
       case "fcChap": { const i = +a.dataset.t; if (lockedIn(homeId, i)) { const t = CH_INFO[homeId].ch.t[i]; openUnlock({ icon: t.ic, title: t.hi, title_en: t.en }); break; } withChap(homeId, () => startFc("topic", i)); break; }
       case "about": closeDrawer(); openAbout(); break;
       case "closeAbout": $("#about").classList.remove("on"); break;
@@ -1201,6 +1211,7 @@ markLang();
       case "jump": jumpTo(a.dataset.n); break;
       case "img": $("#imgvImg").src = a.dataset.src; $("#imgv").classList.remove("z"); $("#imgv").classList.add("on"); break;
       case "closeImg": $("#imgv").classList.remove("on"); break;
+      case "practice": practice(a.dataset.pq); break;
       case "quiz": closeSheet(); openQuiz(D.topics[+a.dataset.t]); break;
       case "note": $("#quiz").classList.remove("on"); openFull(D.topics[+a.dataset.t]); break;
       case "closeQuiz": $("#quiz").classList.remove("on"); break;

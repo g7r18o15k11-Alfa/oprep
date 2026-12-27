@@ -34,13 +34,26 @@ T('जीव में MCQ बटन',await p.evaluate(()=>[...document.querySel
 await p.close();
 // 2 ताला
 for(const s of cat.subjects)for(const[ci,c] of s.ch.entries());
-p=await mk('?pro=0');let free=0,lock=0,leak=0;for(const s of cat.subjects){await p.evaluate(v=>document.querySelector(`.sbj [data-v=${v}]`).click(),s.id);for(const[ci,c]of s.ch.entries()){await p.evaluate(v=>document.querySelector(`.chs [data-v="${v}"]`).click(),c.id);const l=await p.$$eval('.tps button',e=>e.map(x=>x.classList.contains('lk')));l.forEach((x,i)=>{x?lock++:free++;if(x==(ci==0&&i<2))leak++})}}
-T('ताला 14 मुफ़्त/195 बंद',free==14&&lock==195&&!leak,[free,lock,leak]);
+// खुले टॉपिक ऐप भेजता है (?free=); यहाँ तीन बिखरे हुए, जिनमें एक आख़िरी अध्याय का
+const FREE=['BIO-HUM-03','PHY-MEC-02','POL-AMD-01'];
+p=await mk('?pro=0&free='+FREE);let free=0,lock=0,leak=0;for(const s of cat.subjects){await p.evaluate(v=>document.querySelector(`.sbj [data-v=${v}]`).click(),s.id);const land=await p.evaluate(()=>document.querySelector('.chs .on').dataset.v),want=(s.ch.find(c=>c.t.some(t=>FREE.includes(t.k)))||s.ch[0]).id;T('विषय मुफ़्त टॉपिक वाले अध्याय पर '+s.id,land==want||s.id=='bio',land);for(const[ci,c]of s.ch.entries()){await p.evaluate(v=>document.querySelector(`.chs [data-v="${v}"]`).click(),c.id);const l=await p.$$eval('.tps button',e=>e.map(x=>x.classList.contains('lk')));l.forEach((x,i)=>{x?lock++:free++;if(x==FREE.includes(c.t[i].k))leak++})}}
+T('ताला ठीक ऐप की सूची जैसा',free==3&&lock==206&&!leak,[free,lock,leak]);
+T('बैनर में असली गिनती',(await p.textContent('.prem-bn')).includes('3 टॉपिक मुफ़्त'));
+{const q=await mk('?pro=0');T('सूची न मिले तो सब बंद',(await q.$$('.tps button:not(.lk)')).length==0);await q.close()}
+await p.evaluate(()=>{document.querySelector('.sbj [data-v=pol]').click();document.querySelector('.chs [data-v="pol-amd"]').click()});
 await p.evaluate(()=>document.querySelector('.tps .lk').click());await p.waitForTimeout(300);T('अनलॉक पन्ना',await p.evaluate(()=>document.querySelector('#unl').classList.contains('on')));await p.screenshot({path:'/tmp/mm_l3.png'});await p.evaluate(()=>alfaBack());
-await p.evaluate(()=>document.querySelector('.sbj [data-v=phy]').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('.tps button').click());await p.waitForTimeout(1000);
-await p.evaluate(()=>{__alfa.map.root.children[4].box.click();});T('मैप में बंद टॉपिक की शाखा नहीं',await p.evaluate(()=>__alfa.map.root.children.slice(2).every(n=>!n.make&&!n.children.length)));
+await p.evaluate(()=>document.querySelector('.sbj [data-v=phy]').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('.tps button:not(.lk)').click());await p.waitForTimeout(1000);
+await p.evaluate(()=>{__alfa.map.root.children[4].box.click();});T('मैप में बंद टॉपिक की शाखा नहीं',await p.evaluate(()=>__alfa.map.root.children.every((n,i)=>i==1?n.children.length>0:!n.make&&!n.children.length)));
 await p.evaluate(()=>{while(alfaBack());});await p.evaluate(()=>document.querySelector('#home [data-act=search]').click());await p.fill('#sq','ओम का नियम');await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#sres .sr').click());await p.waitForTimeout(500);T('खोज से ताला',await p.evaluate(()=>document.querySelector('#unl').classList.contains('on')&&!document.querySelector('#map').classList.contains('on')));
 await p.close();
+// 2ख MCQ अभ्यास ऐप में: गिनती आने तक और 0 पर बटन छिपा; छूने पर ऐप को सही टॉपिक
+p=await mk('?pro=1');await p.evaluate(()=>{window.Android={practice:k=>{window.__k=k}};document.querySelector('.sbj [data-v=his]').click()});await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('.tps button').click());await p.waitForTimeout(1000);
+const vis=()=>p.evaluate(()=>[...document.querySelectorAll('#map [data-pq]')].filter(e=>getComputedStyle(e).display!='none').map(e=>e.dataset.pq).join());
+T('गिनती से पहले बटन नहीं',(await p.$$('#map [data-pq]')).length>0&&(await vis())=='',await vis());await p.evaluate(()=>alfaPractice({'HIS-ANC-01':40}));T('गिनती आते ही बटन',(await vis())=='HIS-ANC-01',await vis());
+{const h=await p.$('#map [data-pq="HIS-ANC-01"]'),b=await h.boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(200)}T('ऐप को सही टॉपिक',await p.evaluate(()=>__k)=='HIS-ANC-01');
+await p.evaluate(()=>__alfa.openFull(__alfa.D.topics[0]));T('नोट के अंत में बटन',await p.evaluate(()=>getComputedStyle(document.querySelector('.n-end [data-pq]')).display!='none'));await p.evaluate(()=>__alfa.openFull(__alfa.D.topics[1]));T('0 प्रश्न वाले नोट में नहीं',await p.evaluate(()=>getComputedStyle(document.querySelector('.n-end [data-pq]')).display=='none'));
+await p.close();p=await mk('?pro=1');await p.evaluate(()=>{alfaPractice({'BIO-HUM-03':9});document.querySelector('.tps button').click()});await p.waitForTimeout(1000);T('अपने MCQ वाले टॉपिक में एक ही बटन',await p.evaluate(()=>document.querySelectorAll('#map .node:not(.hide) .rb[data-act=quiz]').length==1&&document.querySelectorAll('#map .node:not(.hide) [data-pq]').length==0));
+T('पन्ने पर कोई कोड नहीं',!(await p.evaluate(()=>/[A-Z]{3}-[A-Z]{3}-\d/.test(document.body.innerText))));await p.close();
 // 3 सुधार-पैकेज (Hosting) पुल
 p=await mk('?pro=1&lang=en');T('ऐप की भाषा',await p.evaluate(()=>document.querySelector('.sbj .on').textContent.includes('Biology')));
 const chap=fs.readFileSync('www/data/pol-con.js','utf8').slice(9,-3).replace('"title_en":"Constitution: Making','"title_en":"NEW Constitution: Making');

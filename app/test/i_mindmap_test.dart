@@ -39,7 +39,8 @@ void main() {
   group('खोल के नियम', () {
     test('URL: केवल स्थानीय असेट, ?pro= ऐप के प्रो-स्टेटस से', () {
       expect(mindMapUrl(pro: true), 'file:///android_asset/flutter_assets/assets/mindmap/www/index.html?pro=1&lang=hi');
-      expect(mindMapUrl(pro: false, lang: 'en'), endsWith('index.html?pro=0&lang=en'));
+      expect(mindMapUrl(pro: false, lang: 'en'), endsWith('index.html?pro=0&lang=en&free='));
+      expect(mindMapUrl(pro: false, free: const ['HIS-ANC-01', 'BIO-HUM-03']), endsWith('?pro=0&lang=hi&free=HIS-ANC-01,BIO-HUM-03'));
       expect(mindMapUrlIsLocal(mindMapUrl(pro: false)), isTrue);
       expect(mindMapUrlIsLocal('file:///android_asset/flutter_assets/assets/mindmap/www/index.html#x'), isTrue);
       expect(mindMapUrlIsLocal('about:blank'), isTrue);
@@ -90,6 +91,9 @@ void main() {
       // बाद में सुधरा अध्याय (Hosting से उतरा) पन्ना ऐप से माँगता है; नाम पक्के ढाँचे का ही
       expect(parseMindMapMessage('{"t":"chap","u":"his-anc"}'), (type: 'chap', url: 'his-anc', light: false));
       expect(parseMindMapMessage('{"t":"chap","u":"../x"}'), isNull);
+      // MCQ अभ्यास: टॉपिक की पहचान पक्के ढाँचे की ही
+      expect(parseMindMapMessage('{"t":"mcq","u":"HIS-ANC-01"}'), (type: 'mcq', url: 'HIS-ANC-01', light: false));
+      expect(parseMindMapMessage('{"t":"mcq","u":"x\');alert(1)"}'), isNull);
       expect(parseMindMapMessage('{"t":"url"}'), isNull);
       expect(parseMindMapMessage('nope'), isNull);
       expect(parseMindMapMessage('[1]'), isNull);

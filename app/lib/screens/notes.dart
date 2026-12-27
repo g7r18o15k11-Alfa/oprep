@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
+import '../content/mind_map_access.dart' show ncertRefsOf;
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
@@ -99,22 +100,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final refs = <NoteRef>[];
     try {
       final tree = await st.master.tree();
-      final id = 'alfa-${widget.exam}-${widget.topic.id}';
-      // खंड K (exam_coverage.py): टॉपिक सीधे मास्टर-टॉपिक से जुड़ा (NTPC/SSC GD/अग्निवीर का पेड़, दरोगा के सबूत-लिंक)
-      final direct = widget.topic.mt == null ? null : tree.topicByCode[widget.topic.mt!];
-      for (final n in direct?.notes ?? const <NoteRef>[]) {
-        if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-      }
-      for (final sj in tree.subjects) {
-        for (final c in sj.chapters) {
-          for (final tp in c.topics) {
-            if (!tp.notes.any((n) => n.kind == 'alfa' && n.id == id)) continue;
-            for (final n in tp.notes) {
-              if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-            }
-          }
-        }
-      }
+      refs.addAll(ncertRefsOf(tree, widget.exam, widget.topic)); // माइंड मैप का ताला भी इसी सूची से
     } catch (_) {}
     if (!mounted) return;
     setState(() => ncertRefs = refs);

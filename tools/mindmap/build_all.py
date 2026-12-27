@@ -155,6 +155,7 @@ def main():
             if uc=='BIO-HUM': # पहले से चल रहा क्रम (1.1 रक्त … 1.8 जनन) बना रहे, ताकि छात्रों के पुराने निशान सही जगह रहें
                 order=['03','02','07','05','06','01','04','08','09']; files=[next(f for f in files if f'-{x}.' in f) for x in order]
             C={'id':f'{sid}-{u.lower()}','subject':hi,'subject_en':enn,'num':str(ci),'title':nm[uc],'title_en':en[nm[uc]],'topics':[]}
+            KEYS=[]   # मास्टर नोट की पहचान, केवल सूची में: ताला और MCQ अभ्यास ऐप इसी से जोड़ता है; पन्ने पर कभी नहीं दिखती
             for ti,f in enumerate(files,1):
                 d=json.load(open(f)); k=d['key']; overlay(d,k); num=f'{ci}.{ti}'
                 sh=nm[k]; she=en[sh]; od=old.get(d['title']) if uc=='BIO-HUM' else None
@@ -166,13 +167,13 @@ def main():
                     bl=[block(b) for b in s['blocks']]
                     h=re.sub(r'^\d+\.\s*','',s['h']).strip(); he=re.sub(r'^\d+\.\s*','',s['h_en']).strip()
                     t['sections'].append({'n':f'{num}.{si}','h':tidy(h),'h_en':tidy(he),'intro':tidyp(s['intro']),'intro_en':tidyp(s['intro_en']),'blocks':bl,'img':(od['sections'][si-1]['img'] if od else []),'leaves':leaves(bl)})
-                C['topics'].append(t)
+                C['topics'].append(t); KEYS.append(k)
             js=json.dumps(C,ensure_ascii=False,separators=(',',':'))
             m=re.search(r'(BIO|HIS|GEO|POL|ECO|PHY|CHE)-[A-Z]{3}-\d|fact_id|web_sources|sipahi-q|daroga-q',js); assert not m,(C['id'],m)
             raw=js.encode(); sha=hashlib.sha256(raw).hexdigest(); gz=gzip.compress(raw,9,mtime=0)
             open(f'{OUT}/data/{C["id"]}.js','w').write('alfaChap('+js+');\n')
             fn=f'f/{C["id"]}.{sha[:12]}.json.gz'; open(f'{HOST}/{fn}','wb').write(gz)
-            tp=[{'num':t['num'],'hi':t['title'],'en':t['title_en'],'ic':t['icon'],'c':t['color'],'s':len(t['sections']),'p':sum(len(s['leaves']) for s in t['sections'])} for t in C['topics']]
+            tp=[{'num':t['num'],'k':key,'hi':t['title'],'en':t['title_en'],'ic':t['icon'],'c':t['color'],'s':len(t['sections']),'p':sum(len(s['leaves']) for s in t['sections'])} for t,key in zip(C['topics'],KEYS)]
             S['ch'].append({'id':C['id'],'num':C['num'],'hi':C['title'],'en':C['title_en'],'ic':ics[0],'f':fn,'sha':sha,'gz':hashlib.sha256(gz).hexdigest(),'n':len(gz),'t':tp})
             for ti,t in enumerate(C['topics']): search.append([C['id'],ti,[[s['h'],s['h_en']] for s in t['sections']]])
             ntot[0]+=len(tp);ntot[1]+=sum(x['s'] for x in tp);ntot[2]+=sum(x['p'] for x in tp)
