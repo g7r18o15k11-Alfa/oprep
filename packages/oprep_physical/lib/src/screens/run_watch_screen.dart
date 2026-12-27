@@ -83,6 +83,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   RunTracker? _tracker;
   Timer? _ticker;
   bool _voiceOn = true;
+  final ScrollController _liveScroll = ScrollController();
 
   /// What "आवाज़ परखें" last spoke (shown below the button).
   String? _tested;
@@ -116,6 +117,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _ticker?.cancel();
     _sub?.cancel();
     _voice.stop();
+    _liveScroll.dispose();
     super.dispose();
   }
 
@@ -585,13 +587,19 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final sc = proj == null ? null : _projScore(proj);
     final paused = t.state == RunState.paused;
     return Column(children: [
-      Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
+      // घड़ी और अनुमान हमेशा ऊपर स्थिर: नीचे की सूची स्क्रोल हो तो भी दौड़ते समय ये कभी न छिपें
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(child: PFit(Text(fmtClock(elapsed), style: numStyle(64, color: paused ? PC.muted : PC.text)))),
           if (paused) Center(child: PTag(s.t('paused'), fg: PC.yellowText, bg: PC.yellowBg)),
           const SizedBox(height: 6),
           _projCard(sc),
-          const SizedBox(height: 8),
+        ]),
+      ),
+      Expanded(
+        // अपना controller: तैयारी वाले पन्ने का स्क्रोल यहाँ न आए, दौड़ हमेशा ऊपर से शुरू दिखे
+        child: ListView(controller: _liveScroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
           RunBandBoxes(s: s, rule: r, strip: true, lit: sc == null ? null : runBandIndex(sc)),
           const SizedBox(height: 10),
           ClipRRect(
