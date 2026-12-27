@@ -124,4 +124,15 @@ class RawLogTest {
             if (i < parts.size - 1) assertTrue("भाग $i: $gap", gap in 0..500_000)
         }
     }
+
+    @Test fun `key-frame न आए तब भी समय पर लिखे - अचानक बंद होने पर सब मिले`() {
+        val d = tmp()
+        val w = RawLogWriter(d, flushMs = 0)
+        for (i in 0 until 40) w.sample(false, i * 1000L, 1, ByteArray(100), 100)
+        var n = 0 // close नहीं हुआ, जैसे ऐप मार दिया गया
+        RawLogReader(d).samples { _, _, _, _, _ -> n++; true }
+        assertEquals(40, n)
+        w.close()
+        d.deleteRecursively()
+    }
 }

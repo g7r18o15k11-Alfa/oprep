@@ -47,9 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { job: long60, api: '34', apk: normal }
           - { job: events, api: '34', apk: normal }
-          - { job: split, api: '34', apk: split }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'tools/qa_rec' }

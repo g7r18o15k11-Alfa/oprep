@@ -17,11 +17,12 @@ import java.io.FileOutputStream
  */
 class RawFormat(val mime: String, val ints: Map<String, Int>, val csd: List<ByteArray>)
 
-class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 1024 * 1024) {
+class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 1024 * 1024, private val flushMs: Long = 2_000) {
     private var out: DataOutputStream? = null
     private var file: FileOutputStream? = null
     private var closed = false
     private var syncedAt = System.nanoTime()
+    private var flushedAt = System.nanoTime()
     private var part = 0
     private var inPart = 0L
 
@@ -64,15 +65,18 @@ class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 10
         o.writeInt(n)
         o.write(data, 0, n)
         count(17 + n)
+        // ठहरी स्क्रीन पर key-frame 20 सेकंड तक नहीं आता; समय से भी लिखें
+        if ((System.nanoTime() - flushedAt) / 1_000_000 >= flushMs) flush()
     }
 
     /**
-     * हर key-frame पर: ऐप अचानक बंद हो तो नुक़सान कुछ सेकंड से ज़्यादा नहीं। हर [syncMs] पर chip तक भी पहुँचाएँ:
+     * हर key-frame और हर [flushMs] पर: ऐप अचानक बंद हो तो नुक़सान कुछ सेकंड से ज़्यादा नहीं। हर [syncMs] पर chip तक भी पहुँचाएँ:
      * फ़ोन ही बंद हो जाए (बैटरी) तो Android की याद में रुका हिस्सा मिट जाता है।
      */
     @Synchronized fun flush(syncMs: Long = 10_000) {
         out?.flush() ?: return
         val now = System.nanoTime()
+        flushedAt = now
         if ((now - syncedAt) / 1_000_000 < syncMs) return
         syncedAt = now
         try { file?.fd?.sync() } catch (_: java.io.IOException) {}
