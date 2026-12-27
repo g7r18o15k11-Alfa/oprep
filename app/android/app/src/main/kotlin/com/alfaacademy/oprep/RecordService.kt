@@ -70,6 +70,7 @@ class RecordService : Service() {
         private const val NOTE_ID = 7301
         private const val RATE = 44100
         private const val CHUNK = 1024
+        private const val BATCH = CHUNK * 4 // पीछे छूटने पर एक बार में इतना
 
         var onStarted: ((Boolean, String?, Map<String, Any?>) -> Unit)? = null
         var onStopped: ((Map<String, Any?>) -> Unit)? = null
@@ -322,7 +323,7 @@ class RecordService : Service() {
         val fmt = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, RATE, 1).apply {
             setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
             setInteger(MediaFormat.KEY_BIT_RATE, 96_000)
-            setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK * 2 * 4)
+            setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, BATCH * 2)
         }
         val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
         try {
@@ -394,11 +395,11 @@ class RecordService : Service() {
         val pacer = AudioPacer(RATE, startUs)
         val micFifo = SyncFifo(RATE)
         val gameFifo = SyncFifo(RATE)
-        val tmp = ShortArray(CHUNK * 4)
-        val a = ShortArray(CHUNK)
-        val b = ShortArray(CHUNK)
-        val out = ShortArray(CHUNK)
-        val bytes = ByteBuffer.allocate(CHUNK * 2).order(ByteOrder.LITTLE_ENDIAN)
+        val tmp = ShortArray(BATCH * 2)
+        val a = ShortArray(BATCH)
+        val b = ShortArray(BATCH)
+        val out = ShortArray(BATCH)
+        val bytes = ByteBuffer.allocate(BATCH * 2).order(ByteOrder.LITTLE_ENDIAN)
         val info = MediaCodec.BufferInfo()
         // माइक की आवाज़ ऊपर रहे; खेल की आवाज़ थोड़ी नीचे (दोनों हों तो)
         val gGame = if (mic != null) 0.7f else 1.0f
@@ -422,7 +423,7 @@ class RecordService : Service() {
                     continue
                 }
                 pacer.catchUp(now, pausedUs(now))
-                val due = pacer.due(now, pausedUs(now), CHUNK)
+                val due = pacer.due(now, pausedUs(now), CHUNK, BATCH)
                 if (due < CHUNK / 4) {
                     drainAudio(enc, info, false)
                     Thread.sleep(6)
@@ -444,17 +445,20 @@ class RecordService : Service() {
 
     private fun queueAudio(enc: MediaCodec, pcm: ShortArray, n: Int, pts: Long, bytes: ByteBuffer, eos: Boolean) {
         val deadline = System.currentTimeMillis() + 200
+        var off = 0
         while (System.currentTimeMillis() < deadline) {
             val idx = enc.dequeueInputBuffer(5_000)
             if (idx < 0) continue
             val ib = enc.getInputBuffer(idx) ?: return
             ib.clear()
+            val m = minOf(n - off, ib.remaining() / 2) // encoder का डिब्बा छोटा हो तो बाकी अगले में
             bytes.clear()
-            for (i in 0 until n) bytes.putShort(pcm[i])
+            for (i in off until off + m) bytes.putShort(pcm[i])
             bytes.flip()
             ib.put(bytes)
-            enc.queueInputBuffer(idx, 0, n * 2, pts, if (eos) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0)
-            return
+            enc.queueInputBuffer(idx, 0, m * 2, pts + off * 1_000_000L / RATE, if (eos) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0)
+            off += m
+            if (off >= n) return
         }
     }
 

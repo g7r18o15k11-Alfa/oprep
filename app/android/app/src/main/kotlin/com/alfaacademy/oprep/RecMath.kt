@@ -66,6 +66,12 @@ class AudioPacer(private val rate: Int, private val startUs: Long) {
     /** अभी कितने बनाएँ (अधिकतम [maxChunk]) */
     fun due(nowUs: Long, pausedUs: Long, maxChunk: Int): Int = (target(nowUs, pausedUs) - produced).coerceIn(0, maxChunk.toLong()).toInt()
 
+    /**
+     * समय पर हों तो [chunk]; पीछे हों तो एक बार में [batch] तक। कुछ फ़ोन पर encoder को हर बार देने में ही देर लगती है (Android 11 के
+     * emulator पर 23 ms की आवाज़ पर 43 ms), तब छोटे टुकड़ों से आधी आवाज़ छूट जाती थी।
+     */
+    fun due(nowUs: Long, pausedUs: Long, chunk: Int, batch: Int): Int = due(nowUs, pausedUs, if (target(nowUs, pausedUs) - produced > chunk * 2) batch else chunk)
+
     /** encoder [maxLateSec] से ज़्यादा पीछे छूटे तो बीच का हिस्सा छोड़ें: आवाज़ थोड़ी कटे, पर चित्र से पीछे न होती जाए */
     fun catchUp(nowUs: Long, pausedUs: Long, maxLateSec: Int = 2) {
         val t = target(nowUs, pausedUs)
