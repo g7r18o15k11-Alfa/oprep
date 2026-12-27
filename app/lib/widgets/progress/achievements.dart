@@ -39,6 +39,7 @@ class AchInput {
     this.mocks = 0,
     this.bossWins = 0,
     this.missionDays = 0,
+    this.weeksWon = 0,
     this.essDecks = 0,
     this.petTests = 0,
     this.petQualified = 0,
@@ -74,6 +75,9 @@ class AchInput {
 
   /// पूरा मिशन वाले दिन
   final int missionDays;
+
+  /// कितने हफ़्ते "इस हफ़्ते के काम" सारे पूरे
+  final int weeksWon;
 
   /// पक्के Essentials डेक
   final int essDecks;
@@ -113,6 +117,7 @@ class AchInput {
       mocks: p.tests.where((t) => t.kind == 'weekly_mock' || t.kind == 'full_paper').length,
       bossWins: p.bossBest.values.where((v) => v >= 80).length,
       missionDays: p.doneByDay.values.where((d) => d.contains('mission_all')).length,
+      weeksWon: p.weeksWon,
       essDecks: st.ess.decksDone.length,
       petTests: st.physical.pet.length,
       petQualified: petQ,
@@ -173,6 +178,8 @@ final List<BadgeDef> kBadges = [
   BadgeDef('mock_10', BadgeTier.gold, Icons.military_tech_rounded, 10, (i) => i.mocks),
   BadgeDef('boss', BadgeTier.gold, Icons.shield_rounded, 1, (i) => i.bossWins),
   BadgeDef('mission_1', BadgeTier.bronze, Icons.task_alt_rounded, 1, (i) => i.missionDays),
+  BadgeDef('week_1', BadgeTier.silver, Icons.date_range_rounded, 1, (i) => i.weeksWon),
+  BadgeDef('week_10', BadgeTier.diamond, Icons.workspace_premium_rounded, 10, (i) => i.weeksWon),
   // OP Essentials
   BadgeDef('ess_deck_1', BadgeTier.bronze, Icons.style_rounded, 1, (i) => i.essDecks),
   BadgeDef('ess_deck_10', BadgeTier.gold, Icons.workspace_premium_rounded, 10, (i) => i.essDecks),

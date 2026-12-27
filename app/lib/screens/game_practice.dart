@@ -32,10 +32,10 @@ import 'mcq_setup.dart' show mcqScopeButtons;
 import 'test_runner.dart';
 
 /// अभ्यास वाले kind जो खेल बनकर खुलते हैं (परीक्षा-मोड कभी नहीं)
-const gameKinds = {'topic', 'weak', 'subject', 'pyq_practice', 'daily_quiz', 'mistakes', 'ca_quiz'};
+const gameKinds = {'topic', 'weak', 'subject', 'pyq_practice', 'daily_quiz', 'mistakes', 'ca_quiz', 'week_fix', 'news_quiz'};
 
 /// असली परीक्षा जैसे runner में रहने वाले kind
-const examRunnerKinds = {'daily_paper', 'weekly_mock', 'full_paper', 'boss'};
+const examRunnerKinds = {'daily_paper', 'weekly_mock', 'full_paper', 'boss', 'week_test'};
 
 bool opensAsGame(TestSpec spec) => !spec.examMode && gameKinds.contains(spec.kind);
 
@@ -201,6 +201,8 @@ Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {Ar
   GamePractice.last = session;
   if (spec.kind == 'topic' && spec.ref != null) st.room.noteTopic('${spec.exam}|${spec.ref}');
   st.tracker.enter('test');
+  final hold = challenge; // दोस्त की चुनौती के बीच शेयर-पन्ना ऊपर न खुले
+  if (hold) RecordingController.instance.holdShare();
   RecordingController.instance.enterGame(); // 🔴 रिकॉर्ड करें (v0.3.3)
   PracticeOutcome? out;
   try {
@@ -211,7 +213,9 @@ Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {Ar
       openExamRunner: () => Navigator.push(context, page(TestScreen(spec: spec))),
     );
   } finally {
+    appGameMusic(st).stop(); // खेल किसी भी रास्ते से बंद हो, संगीत पीछे न बजे
     RecordingController.instance.exitGame();
+    if (hold) RecordingController.instance.releaseShare();
     st.tracker.exit('test');
     session.finish(out);
   }

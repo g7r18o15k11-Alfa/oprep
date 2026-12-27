@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../core/theme.dart';
-import 'gfx/game.dart' show ChamferShape, SlantBorder, G;
+import 'gfx/game.dart' show ChamferShape, FitTwoLines, SlantBorder, G;
 import 'gfx/coin_counter.dart' show CoinCounter;
 import 'gfx/gfx.dart';
 
@@ -585,7 +585,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(20, w: FontWeight.w800, c: ink, h: 1.2)),
+                child: FitTwoLines(title, style: ts(20, w: FontWeight.w800, c: ink, h: 1.12)),
               ),
             ),
             ...actions,

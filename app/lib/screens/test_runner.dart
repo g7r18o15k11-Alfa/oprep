@@ -1,19 +1,24 @@
-import 'package:oprep_style/oprep_style.dart' show DropArrow;
+import 'package:oprep_arcade/oprep_arcade.dart' show MemoryRoughStore;
+import 'package:oprep_style/oprep_style.dart' show DropArrow, codeText, isReasoning;
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings, McqResume, McqResumeEntry, showMcqResumeDialog;
 import '../content/label_en.dart';
+import '../widgets/diary_edge.dart';
+import '../widgets/q_tools.dart';
 import '../widgets/coach_marks.dart';
 
 import '../content/models.dart';
 import '../content/qlayout.dart' show CodeOption;
 import '../content/repo.dart';
+import '../core/recorder.dart' show RecordingController;
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
 import '../core/mcq_resume.dart';
+import '../engine/mission.dart' show weekMockTarget;
 import '../core/storage.dart' show dayKey;
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
@@ -286,13 +291,16 @@ void launchFailNote(BuildContext context, {required bool missing, VoidCallback? 
 bool missionQuizDone(TestSpec spec, int answered) => answered >= (spec.minCount ?? 0);
 
 void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> answers, ScoreResult res, TestRecord r, int comboBonus) {
+  // समाचार के प्रश्न रोज़ कितनी भी बार, सिक्के हर प्रश्न पर एक ही बार
+  final right = spec.kind == 'news_quiz' ? st.news.payOnce([for (final e in answers.entries) if (e.value == qs[e.key].answer) qs[e.key].id]) : res.correct;
+  if (spec.kind == 'news_quiz' && right == 0) comboBonus = 0;
   // combo के पड़ाव-बोनस (बोनस खाता — लेवल/रैंक में नहीं), सिर्फ़ अभ्यास + पैक के प्रश्न
   if (!spec.examMode && spec.track && comboBonus > 0) st.coins.earn(CoinLedger.bonusReason, comboBonus, ref: r.id, popup: false);
-  if (res.correct > 0) {
-    st.coins.earn('quiz', res.correct * CoinRules.quizCorrect, ref: r.id);
+  if (right > 0) {
+    st.coins.earn('quiz', right * CoinRules.quizCorrect, ref: r.id);
     // 2x पावर-अप: सिर्फ़ अभ्यास में (मॉक/PYQ/रोज़ का पेपर नहीं); बोनस अलग खाते में, रैंक में नहीं
     if (!spec.examMode && st.coins.boostActive(st.now)) {
-      st.coins.earn(CoinLedger.bonusReason, res.correct * CoinRules.quizCorrect, ref: r.id, popup: false);
+      st.coins.earn(CoinLedger.bonusReason, right * CoinRules.quizCorrect, ref: r.id, popup: false);
     }
   }
   final pct = res.max <= 0 ? 0 : (res.correct / qs.length * 100).round();
@@ -305,7 +313,22 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
     case 'daily_paper':
       if (st.progress.markTask('paper')) st.coins.earn('paper', CoinRules.dailyPaperDone, ref: r.id);
     case 'weekly_mock' || 'full_paper':
-      if (answers.length >= qs.length ~/ 2) st.coins.earn('mock', CoinRules.mockDone, ref: r.id);
+      if (answers.length >= qs.length ~/ 2) {
+        st.coins.earn('mock', CoinRules.mockDone, ref: r.id);
+        if (Launch.pyqRefs.contains('${spec.exam}|${spec.ref}')) {
+          st.progress.markWeek('pyq', r.id);
+        } else {
+          st.progress.markWeek('mock', spec.exam, target: weekMockTarget);
+        }
+      }
+    case 'master_paper':
+      if (answers.length >= qs.length ~/ 2) st.progress.markWeek('pyq', r.id);
+    case 'mistakes':
+      if (answers.length >= math.min(5, qs.length)) st.progress.markTask('fix');
+    case 'week_fix':
+      if (missionQuizDone(spec, answers.length)) st.progress.markWeek('wfix', r.id);
+    case 'week_test':
+      if (answers.length >= qs.length ~/ 2) st.progress.markWeek('wtest', r.id);
     case 'topic':
       final t = st.repo.manifestIfLoaded(spec.exam)?.topicById[spec.ref];
       if (t != null) st.progress.recordTopicQuiz(spec.exam, t, pct);
@@ -332,6 +355,14 @@ class TestScreenState extends State<TestScreen> {
   Timer? _timer;
   int _left = 0;
   bool _submitted = false;
+
+  /// हर प्रश्न पर लगे सेकंड (सूचकांक से); अधूरा छोड़कर लौटने पर भी जुड़ते हैं
+  final Map<int, int> times = {};
+  Timer? _qTimer;
+
+  /// मॉक में केवल ख़ाली रफ़ पन्ना (हर प्रश्न का अलग); टेस्ट के साथ मिट जाता है
+  final MemoryRoughStore _scratch = MemoryRoughStore();
+  final _edge = GlobalKey<DiaryEdgeState>();
   late final Set<String> _wasMistake;
   final Map<int, Set<int>> _hidden = {}; // पावर-अप से हटाए विकल्प
 
@@ -372,6 +403,12 @@ class TestScreenState extends State<TestScreen> {
         if (i != null && i >= 0 && i < qs.length && o is num) answers[i] = o.toInt();
       }
     }
+    if (r.extra['sec'] case final Map m) {
+      for (final e in m.entries) {
+        final i = int.tryParse('${e.key}');
+        if (i != null && i >= 0 && i < qs.length && e.value is num) times[i] = (e.value as num).toInt();
+      }
+    }
     if (r.extra['rev'] case final List rev) {
       review.addAll([for (final x in rev) if (x is num && x >= 0 && x < qs.length) x.toInt()]);
     }
@@ -398,6 +435,7 @@ class TestScreenState extends State<TestScreen> {
         'idx': index,
         if (spec.examMode && spec.durationSec != null) 'left': _left,
         if (review.isNotEmpty) 'rev': review.toList(),
+        if (times.isNotEmpty) 'sec': {for (final e in times.entries) '${e.key}': e.value},
       },
     ));
   }
@@ -417,6 +455,11 @@ class TestScreenState extends State<TestScreen> {
         if (mounted) toast(context, spec.notice!);
       });
     }
+    RecordingController.instance.holdShare(); // टेस्ट के बीच शेयर-पन्ना ऊपर न खुले
+    _qTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      // अभ्यास में उत्तर के बाद व्याख्या पढ़ने का समय प्रश्न का नहीं
+      if (mounted && !_submitted && (spec.examMode || !answers.containsKey(index))) times[index] = (times[index] ?? 0) + 1;
+    });
     if (spec.examMode && spec.durationSec != null) {
       final left = widget.resume?.extra['left'];
       _left = left is num && left > 0 ? left.toInt() : spec.durationSec!;
@@ -431,7 +474,9 @@ class TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _qTimer?.cancel();
     _saveResume();
+    RecordingController.instance.releaseShare();
     super.dispose();
   }
 
@@ -490,7 +535,7 @@ class TestScreenState extends State<TestScreen> {
     final run = recordRun(st, spec, qs, answers,
         durationSec: _spentSec, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
     Navigator.pushReplacement(
-        context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto)));
+        context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto, times: Map.of(times))));
   }
 
   /// पावर-अप (सिर्फ़ अभ्यास में — package का नियम: मॉक/PYQ में नहीं): 50-50 दो ग़लत विकल्प हटाता है,
@@ -590,13 +635,21 @@ class TestScreenState extends State<TestScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        if (_edge.currentState?.open ?? false) return _edge.currentState!.setOpen(false);
         final ok = await confirm(context, s.t('leave_test_q'), s.t(answers.isEmpty ? 'leave_test_b0' : 'leave_test_b'), s.t('leave'));
         if (ok && context.mounted) {
           st.progress.commit();
           Navigator.pop(context);
         }
       },
-      child: Scaffold(
+      child: DiaryEdge(
+        key: _edge,
+        ownsBack: false,
+        scratch: spec.examMode ? _scratch : null,
+        calculator: !spec.examMode,
+        target: spec.examMode ? DiaryTarget('scratch:${q.id}', const {}) : _diaryOf(st, q),
+        child: Scaffold(
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: s.t('leave'), onPressed: () => Navigator.maybePop(context)),
           titleSpacing: 0,
@@ -679,7 +732,7 @@ class TestScreenState extends State<TestScreen> {
               ]),
             ),
             Expanded(
-              child: ListView(key: const ValueKey('q_scroll'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 16), children: [
+              child: ListView(key: const ValueKey('q_scroll'), padding: const EdgeInsets.fromLTRB(16, 10, 24, 16), children: [
                 // v0.4 (निदेशक): नए बच्चे को साफ़ दिखे कि प्रश्न यहाँ है — बड़ी सुनहरी तिरछी पट्टी
                 Align(
                   alignment: Alignment.centerLeft,
@@ -764,7 +817,18 @@ class TestScreenState extends State<TestScreen> {
           ),
         ),
       ),
+      ),
     );
+  }
+
+  /// अभ्यास: इस प्रश्न का डायरी-पन्ना ("मेरी डायरी" में विषय और टॉपिक के साथ)
+  DiaryTarget _diaryOf(AppState st, Question q) {
+    final m = st.repo.manifestIfLoaded(spec.exam), t = q.topic == null ? null : m?.topicById[q.topic];
+    final about = questionHead(q, st.lang);
+    return DiaryTarget(q.id, {
+      'kind': 'q', 'exam': spec.exam, 'subject': q.subject, 'qid': q.id, 'topic': ?q.topic, //
+      'subjectName': ?m?.subject(q.subject)?.name(st.lang), 'topicName': ?t?.name(st.lang), 'about': about.length > 160 ? about.substring(0, 160) : about,
+    });
   }
 }
 
@@ -956,6 +1020,7 @@ class QuestionView extends StatelessWidget {
             text: opts[i],
             code: codes?[i],
             arrows: q.qt == 'sequence',
+            reasoning: isReasoning(q.subject),
             state: !reveal
                 ? (selected == i ? OptState.selected : OptState.idle)
                 : (i == q.answer ? OptState.correct : (selected == i ? OptState.wrong : OptState.idle)),
@@ -995,12 +1060,12 @@ class QuestionView extends StatelessWidget {
               const SizedBox(height: 8),
               Text(s.t('explanation'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.muted)),
               const SizedBox(height: 2),
-              Text(exp, style: const TextStyle(fontSize: 15, height: 1.5, color: C.text)),
+              codeText(exp, reasoning: isReasoning(q.subject), style: const TextStyle(fontSize: 15, height: 1.5, color: C.text)),
               if (expFallback) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t('exp_hi_only'), style: tiny)),
             ],
             if (facts.isNotEmpty) ...[
               const SizedBox(height: 10),
-              FactsList(facts: facts),
+              FactsList(facts: facts, reasoning: isReasoning(q.subject)),
             ],
             if (!skipped && selected != q.answer && onSelect != null) ...[
               const SizedBox(height: 6),
@@ -1084,7 +1149,8 @@ class DiffDots extends StatelessWidget {
 
 /// "जुड़े तथ्य" — नींबू-हरे बिंदु; 3 से ज़्यादा हों तो "और देखें"
 class FactsList extends StatefulWidget {
-  const FactsList({super.key, required this.facts});
+  const FactsList({super.key, required this.facts, this.reasoning = false});
+  final bool reasoning;
   final List<String> facts;
   @override
   State<FactsList> createState() => _FactsListState();
@@ -1123,7 +1189,7 @@ class _FactsListState extends State<FactsList> {
   Widget _factText(String f) {
     final m = RegExp(r'\s[→—]\s').firstMatch(f);
     const base = TextStyle(fontSize: 14.5, height: 1.45, color: C.text);
-    if (m == null) return Text(f, style: base);
+    if (m == null) return codeText(f, reasoning: widget.reasoning, style: base);
     return Text.rich(TextSpan(style: base, children: [
       TextSpan(text: f.substring(0, m.end)),
       TextSpan(text: f.substring(m.end), style: const TextStyle(color: C.ol, fontWeight: FontWeight.w700)),
@@ -1191,7 +1257,10 @@ enum OptState { idle, selected, correct, wrong }
 /// तो उत्तर दबाते ही (press-down) — तेज़ अहसास; स्क्रॉल हो सकता हो तो उँगली उठने पर (स्क्रॉल में ग़लती से उत्तर न लगे)।
 /// चुना = बैंगनी किनार + भरा गोला ✓ · सही = हरा भराव + ✓ · ग़लत = लाल भराव + ✕ (सिर्फ़ रंग नहीं)।
 class OptionRow extends StatefulWidget {
-  const OptionRow({super.key, required this.letter, required this.text, required this.state, this.onTap, this.code, this.arrows = false});
+  const OptionRow({super.key, required this.letter, required this.text, required this.state, this.onTap, this.code, this.arrows = false, this.reasoning = false});
+
+  /// तर्कशक्ति: "SOIL", "I", "0" जैसे कूट साफ़ फ़ॉन्ट में
+  final bool reasoning;
   final String letter, text;
   final OptState state;
   final VoidCallback? onTap;
@@ -1280,7 +1349,7 @@ class _OptionRowState extends State<OptionRow> {
             const SizedBox(width: 12),
             Expanded(
               child: code == null
-                  ? Text(w.text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg, height: 1.3))
+                  ? codeText(w.text, reasoning: w.reasoning, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg, height: 1.3))
                   : CodeOptionView(code: code, color: fg, arrows: w.arrows),
             ),
           ]),
@@ -1292,7 +1361,10 @@ class _OptionRowState extends State<OptionRow> {
 }
 
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key, required this.spec, required this.result, required this.answers, required this.record, this.auto = false});
+  const ResultScreen({super.key, required this.spec, required this.result, required this.answers, required this.record, this.auto = false, this.times = const {}});
+
+  /// हर प्रश्न पर लगे सेकंड
+  final Map<int, int> times;
   final TestSpec spec;
   final ScoreResult result;
   final Map<int, int> answers;
@@ -1315,7 +1387,7 @@ class ResultScreen extends StatelessWidget {
     final next = topic == null ? null : nextTopicInChapter(topic);
     final wrong = wrongQs;
     final ringColor = pct >= 80 ? C.easy : (pct >= 50 ? C.medium : C.mcq);
-    void review([McqFilter f = McqFilter.all]) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, filter: f)));
+    void review([McqFilter f = McqFilter.all]) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, times: times, filter: f)));
     // मुख्य काम पहले (सुनहरा), सब बटन एक पंक्ति में: ग़लतियाँ सुधारें · अगला टॉपिक/बॉस · बंद करें
     final buttons = <(Key, String, IconData, VoidCallback)>[
       if (wrong.isNotEmpty)
@@ -1332,7 +1404,9 @@ class ResultScreen extends StatelessWidget {
         (const ValueKey('res_boss'), s.t('pk_boss'), Icons.local_fire_department_rounded, () => startTest(context, () => Launch.boss(st, spec.exam, topic.chapter))),
       (const ValueKey('res_close'), s.t('close'), Icons.close_rounded, () => Navigator.pop(context)),
     ];
-    final subjects = record.bySubject.length < 2
+    final subjects = spec.kind == 'week_test'
+        ? WeekTopicsBox(spec: spec, answers: answers, record: record)
+        : record.bySubject.length < 2
         ? null
         : Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1419,7 +1493,8 @@ class ResultScreen extends StatelessWidget {
               ],
             ]),
           ),
-          Expanded(child: McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam), onExpand: review, lead: subjects)),
+          Expanded(child: McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam), onExpand: review, lead: subjects, leadFirst: spec.kind == 'week_test', times: times,
+              onOpen: (i) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, times: times, only: i))))),
         ]),
       ),
     );
@@ -1451,7 +1526,11 @@ class ResultScreen extends StatelessWidget {
 
 /// पूरे पन्ने में हर प्रश्न, सब विकल्पों और व्याख्या के साथ; ऊपर "सब / केवल ग़लत / छोड़े"। "पीछे" से नतीजे पर वापस।
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({super.key, required this.spec, required this.answers, this.filter = McqFilter.all});
+  const ReviewScreen({super.key, required this.spec, required this.answers, this.times = const {}, this.filter = McqFilter.all, this.only});
+
+  /// केवल यही प्रश्न (नतीजे की पंक्ति छूने पर)
+  final int? only;
+  final Map<int, int> times;
   final TestSpec spec;
   final Map<int, int> answers;
   final McqFilter filter;
@@ -1469,7 +1548,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final s = st.s;
     final spec = widget.spec;
     final answers = widget.answers;
-    final idx = mcqFilterIdx(spec.questions, answers, _f);
+    final idx = widget.only != null ? [widget.only!] : mcqFilterIdx(spec.questions, answers, _f);
+    final lang = st.mcqLangFor(spec.exam);
     return Scaffold(
       appBar: AppBar(title: Text(s.t('review')), actions: [
         Padding(
@@ -1478,7 +1558,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         ),
       ]),
       body: Column(children: [
-        Padding(
+        if (widget.only == null) Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: McqFilterBar(questions: spec.questions, answers: answers, value: _f, onChanged: (f) => setState(() => _f = f)),
         ),
@@ -1492,10 +1572,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (idx.isEmpty) return const McqNoWrong();
               final i = idx[k];
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15),
-                const SizedBox(height: 8),
+                Row(children: [
+                  Flexible(child: QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15)),
+                  if ((widget.times[i] ?? 0) > 0) ...[const SizedBox(width: 8), QTimeTag(widget.times[i]!)],
+                  const Spacer(),
+                  FavStar(favOfQuestion(spec.questions[i], exam: spec.exam, lang: st.lang, kind: spec.kind)),
+                ]),
+                const SizedBox(height: 4),
                 if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],
-                QuestionView(q: spec.questions[i], lang: st.mcqLangFor(spec.exam), selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
+                QuestionView(q: spec.questions[i], lang: lang, selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
+                QExtras(
+                  q: spec.questions[i],
+                  exam: spec.exam,
+                  lang: lang,
+                  facts: false, // ऊपर व्याख्या के साथ
+                  chosen: switch (answers[i]) { final a? when a >= 0 => spec.questions[i].options(spec.questions[i].showLang(lang)).elementAtOrNull(a), _ => null },
+                ),
               ]);
             },
           ),
@@ -2050,6 +2142,66 @@ class QuestionBand extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// साप्ताहिक टेस्ट का नतीजा टॉपिक-वार: कौन-सा पक्का, कौन-सा दोबारा पढ़ना है (सीधे नोट का बटन), और पिछले हफ़्ते से तुलना।
+/// हर छात्र के प्रश्न अलग होते हैं, इसलिए यहाँ रैंक नहीं।
+class WeekTopicsBox extends StatelessWidget {
+  const WeekTopicsBox({super.key, required this.spec, required this.answers, required this.record});
+  final TestSpec spec;
+  final Map<int, int> answers;
+  final TestRecord record;
+
+  /// इतने % या ज़्यादा = पक्का
+  static const strong = .7;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final man = st.repo.manifestIfLoaded(spec.exam);
+    final by = <String, List<int>>{};
+    for (var i = 0; i < spec.questions.length; i++) {
+      final q = spec.questions[i];
+      final v = by.putIfAbsent(q.topic ?? '', () => [0, 0]);
+      v[0]++;
+      if (answers[i] == q.answer) v[1]++;
+    }
+    final rows = [for (final e in by.entries) if (man?.topicById[e.key] case final t?) (t, e.value[1], e.value[0])]..sort((a, b) => (a.$2 / a.$3).compareTo(b.$2 / b.$3));
+    int pct(TestRecord r) => r.n == 0 ? 0 : (r.correct * 100 / r.n).round();
+    final last = st.progress.tests.where((r) => r.kind == 'week_test' && r.exam == spec.exam && (r.weekKey ?? '').compareTo(spec.weekKey ?? '') < 0).firstOrNull;
+    final d = last == null ? 0 : pct(record) - pct(last);
+    return Glass(
+      key: const ValueKey('week_topics'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          last == null ? s.t('wk_first') : (d > 0 ? s.f('wk_up', {'n': d}) : (d < 0 ? s.f('wk_down', {'n': -d}) : s.t('wk_same'))),
+          key: const ValueKey('week_vs_last'),
+          style: ts(14, w: FontWeight.w800, c: last == null || d == 0 ? C.gold : (d > 0 ? C.greenText : C.red), h: 1.3),
+        ),
+        for (final (t, c, n) in rows)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Icon(c / n >= strong ? Icons.check_circle_rounded : Icons.replay_circle_filled_rounded, size: 18, color: c / n >= strong ? C.easy : C.medium),
+              const SizedBox(width: 6),
+              Expanded(child: Text(t.name(st.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(13.5, w: FontWeight.w600, h: 1.25))),
+              const SizedBox(width: 6),
+              Text('$c/$n', style: numStyle(13.5, color: C.muted)),
+              const SizedBox(width: 6),
+              if (c / n < strong && t.hasNotes)
+                SizedBox(
+                  width: 92,
+                  child: SlimBtn(s.t('wk_reread'), key: ValueKey('wk_note_${t.id}'), icon: Icons.menu_book_rounded, gold: true, tone: C.notes,
+                      onTap: () => Navigator.push(context, page(NotesScreen(exam: spec.exam, topic: t)))),
+                )
+              else
+                SizedBox(width: 92, child: Text(s.t(c / n >= strong ? 'wk_strong' : 'wk_weak'), textAlign: TextAlign.center, style: ts(12.5, w: FontWeight.w700, c: c / n >= strong ? C.greenText : C.muted))),
+            ]),
+          ),
+      ]),
     );
   }
 }

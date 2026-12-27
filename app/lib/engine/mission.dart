@@ -4,31 +4,35 @@ import 'schedule.dart';
 
 class MissionItem {
   MissionItem(this.id, this.progress, this.target, {this.optional = false});
-  final String id; // notes | ol | quiz | paper | room | arcade | ca | ess | pet
+  final String id; // रोज़: news | ca | fix | ess | room | ol | quiz | paper | pet · हफ़्ता: pyq | mock | loot | wtest | rec | wfix
   final int progress, target;
   final bool optional; // पूरे-मिशन बोनस में नहीं गिना जाता
   bool get done => progress >= target;
 }
 
-/// आज का मिशन (निदेशक के फ़ैसले): रोज़ कम-से-कम 2 नोट्स · 50 वन-लाइनर · 40–50 प्रश्न मिक्स क्विज़ ·
-/// परीक्षा का पूरा पेपर (उलटी गिनती) · स्टडी रूम · PET दिवस (सोमवार) पर फ़िज़िकल।
-/// [essentialsToday] — शुरुआत-स्तर के छात्र के आज दोहराए Essential कार्ड (null = यह सुझाव नहीं)
 const essentialsDailyCards = 20;
 
-/// [caToday] — करंट अफ़ेयर्स का अंक मौजूद हो तो "आज के करंट अफ़ेयर्स पढ़ें" (निदेशक, 1 दिसंबर 2026: ज़रूरी काम,
-/// पूरे-मिशन बोनस में गिना; पूरा = 10 समाचार-कार्ड या CA-क्विज़ — current_affairs.dart / test_runner.dart)
-List<MissionItem> buildMission(DateTime now, Progress p, {required bool petExam, required bool physicalReady, int? essentialsToday, bool caToday = false}) {
+/// इतने टॉपिक के नोट्स पूरे पढ़े (कहीं से भी) = स्टडी रूम वाला मिशन भी पूरा (पहले यह अलग मिशन था)
+const roomNotes = 2;
+
+/// आज के मिशन, निदेशक के क्रम में (27 दिसंबर 2026): आज का समाचार → करंट अफ़ेयर्स → अपनी ग़लतियाँ → फ़्लैश कार्ड →
+/// स्टडी नोट्स (स्टडी रूम) → वन-लाइनर → MCQ → पूरा पेपर; सोमवार को PET परीक्षाओं में फ़िज़िकल। जो आज लागू नहीं
+/// (समाचार नहीं आया, कोई ग़लती नहीं) वह सूची में आता ही नहीं, इसलिए गिनती और बोनस दिखने वाले मिशनों पर ही चलते हैं।
+/// पूरा पेपर बोनस है: न करने पर भी दिन पूरा। साप्ताहिक टेस्ट अब [buildWeek] में।
+List<MissionItem> buildMission(DateTime now, Progress p,
+    {required bool petExam, required bool physicalReady, bool newsToday = false, bool caToday = false, bool hasMistakes = false, int? essentialsToday, bool essOptional = false}) {
   final t = p.tasksToday;
+  MissionItem one(String id, {bool optional = false, bool? done}) => MissionItem(id, (done ?? t.contains(id)) ? 1 : 0, 1, optional: optional);
   return [
-    MissionItem('notes', p.notesToday.clamp(0, 2), 2),
+    if (newsToday) one('news'),
+    if (caToday) one('ca'),
+    if (hasMistakes || t.contains('fix')) one('fix'),
+    if (essentialsToday != null) MissionItem('ess', essentialsToday.clamp(0, essentialsDailyCards), essentialsDailyCards, optional: essOptional),
+    one('room', done: t.contains('room') || p.notesToday >= roomNotes),
     MissionItem('ol', p.olToday.clamp(0, 50), 50),
-    MissionItem('quiz', t.contains('quiz') ? 1 : 0, 1),
-    MissionItem('paper', t.contains('paper') ? 1 : 0, 1),
-    MissionItem('room', t.contains('room') ? 1 : 0, 1),
-    MissionItem('arcade', t.contains('arcade') ? 1 : 0, 1), // आज एक सीखने वाला खेल (OP आर्केड, मुफ़्त)
-    if (caToday) MissionItem('ca', t.contains('ca') ? 1 : 0, 1),
-    if (essentialsToday != null) MissionItem('ess', essentialsToday.clamp(0, essentialsDailyCards), essentialsDailyCards, optional: true),
-    if (petExam && Schedule.isPetDay(now)) MissionItem('pet', t.contains('pet') ? 1 : 0, 1, optional: !physicalReady),
+    one('quiz'),
+    one('paper', optional: true),
+    if (petExam && Schedule.isPetDay(now)) one('pet', optional: !physicalReady),
   ];
 }
 
@@ -36,8 +40,34 @@ List<MissionItem> buildMission(DateTime now, Progress p, {required bool petExam,
 /// एक काम को एक ही बार गिनता है।
 void settleMission(List<MissionItem> items, Progress p) {
   for (final i in items) {
-    if (i.done && (i.id == 'notes' || i.id == 'ol')) p.markTask(i.id);
+    if (i.done && const {'ol', 'ess', 'room'}.contains(i.id)) p.markTask(i.id);
   }
   final required = items.where((i) => !i.optional);
   if (required.every((i) => i.done)) p.markTask('mission_all', coins: CoinRules.missionAll);
+}
+
+/// कितनी अलग परीक्षाओं के मॉक (हफ़्ते का काम)
+const weekMockTarget = 2;
+
+/// इस हफ़्ते के काम (सोम से रवि, हर हफ़्ते नए; निदेशक, 27 दिसंबर 2026)। नया काम = यहाँ एक पंक्ति + today_tasks में उसका बटन।
+/// एक टेस्ट दो जगह नहीं गिना जाता: असली पुराना पेपर केवल 'pyq', बना हुआ मॉक केवल 'mock' (test_runner.dart)।
+List<MissionItem> buildWeek(Progress p, {required bool loot, required bool hasMistakes}) {
+  MissionItem of(String id, [int target = 1]) => MissionItem(id, p.weekCount(id).clamp(0, target), target);
+  return [
+    of('pyq'),
+    of('mock', weekMockTarget),
+    if (loot || p.weekCount('loot') > 0) of('loot'),
+    of('wtest'),
+    of('rec'),
+    // हफ़्ता पूरा हो चुका हो तो नई ग़लती उसे दोबारा अधूरा न दिखाए
+    if (p.weekCount('wfix') > 0 || (hasMistakes && p.weekCount('all') == 0)) of('wfix'),
+  ];
+}
+
+/// हफ़्ते के सारे दिखने वाले काम पूरे → बड़ा इनाम और हफ़्ते का बैज (हफ़्ते में एक बार)
+void settleWeek(List<MissionItem> items, Progress p) {
+  if (items.isEmpty || !items.every((i) => i.done)) return;
+  if (p.weekCount('all') > 0) return;
+  p.weeksWon++;
+  p.markWeek('all', 'w', coins: CoinRules.weekAll);
 }

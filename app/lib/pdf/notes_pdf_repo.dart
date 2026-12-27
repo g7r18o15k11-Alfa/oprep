@@ -121,12 +121,33 @@ class NotesPdfRepo {
         _inflight.remove(f.sha256);
       });
 
+  /// रखी PDF की कुल सीमा: इससे ऊपर जाने पर सबसे पुरानी पढ़ी PDF हटती है (फिर खोलने पर दोबारा उतरेगी)
+  static int maxBytes = 300 * 1024 * 1024;
+  Future<void> _trim(Directory d, String keep) async {
+    try {
+      final l = <(File, FileStat)>[
+        await for (final e in d.list())
+          if (e is File && e.path.endsWith('.pdf')) (e, await e.stat()),
+      ]..sort((a, b) => a.$2.modified.compareTo(b.$2.modified));
+      var sum = l.fold(0, (n, e) => n + e.$2.size);
+      for (final (f, st) in l) {
+        if (sum <= maxBytes) return;
+        if (f.path == keep) continue;
+        await f.delete();
+        sum -= st.size;
+      }
+    } catch (_) {} // जगह की सफ़ाई न हो पाए तो भी PDF खुलती है
+  }
+
   Future<File> _load(String key, String lang, NotesPdfFile f) async {
     final d = await _disk();
     final stem = '${key.replaceAll('/', '_')}.$lang';
     final out = File('${d.path}/$stem.${f.sha256.substring(0, 12)}.pdf');
     if (await out.exists()) {
-      if (crypto.sha256.convert(await out.readAsBytes()).toString() == f.sha256) return out;
+      if (crypto.sha256.convert(await out.readAsBytes()).toString() == f.sha256) {
+        unawaited(out.setLastModified(DateTime.now()).then((_) {}, onError: (_) {})); // हाल में पढ़ी = आख़िर में हटे
+        return out;
+      }
     }
     Object? err;
     for (final u in f.urls) {
@@ -141,6 +162,7 @@ class NotesPdfRepo {
         await for (final e in d.list()) {
           if (e is File && e.path != out.path && e.uri.pathSegments.last.startsWith('$stem.')) await e.delete();
         }
+        await _trim(d, out.path);
         return out;
       } catch (e) {
         err = e;

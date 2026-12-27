@@ -20,6 +20,7 @@ import '../screens/shell.dart' show HomeShell, HomeShellState;
 import '../screens/test_runner.dart';
 import '../screens/topic_trend.dart';
 import 'common.dart';
+import 'q_tools.dart';
 import 'gfx/game.dart';
 import 'premium_gate.dart' show ProLockStrip, ProLockTag, pickName, pickOpen, topicShowsLock;
 
@@ -964,7 +965,7 @@ class TopicReaderHeader extends StatelessWidget {
                       style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
                           shadows: [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
                 ),
-                const SizedBox(width: 6),
+                if (tab == 0) FavStar(favOfTopic(exam, topic, st.lang), width: 34, color: Colors.white) else const SizedBox(width: 6),
                 Container(
                   key: const ValueKey('topic_change_btn'),
                   height: 28,

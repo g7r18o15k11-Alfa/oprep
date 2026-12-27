@@ -15,9 +15,7 @@ import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/recorder.dart';
-import 'package:oprep/engine/schedule.dart';
 import 'package:oprep/screens/alfa_soon.dart';
-import 'package:oprep/screens/notes.dart' show NotesScreen;
 import 'package:oprep/screens/oneliners.dart' show DailyOneLinersScreen;
 import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/shell.dart';
@@ -26,7 +24,7 @@ import 'package:oprep/widgets/gfx/game.dart' show G, SlantBorder;
 import 'package:oprep/widgets/today/today_tasks.dart';
 
 import 'aaj_feedback_test.dart' show fonts;
-import 'screens_test.dart' show seeded, app, settle, teardown, testNow;
+import 'screens_test.dart' show seeded, app, settle, teardown;
 
 void _phone(WidgetTester t, double w, double h) {
   t.view.physicalSize = Size(w * 3, h * 3);
@@ -71,7 +69,7 @@ void main() {
   setUp(() => RecordingController.instance = RecordingController(port: FakeRecorderPort()));
 
   test('कंट्रास्ट (WCAG AA ≥ 4.5:1): हर मिशन-रंग × सफ़ेद शीर्षक/उप-पंक्ति; "चलो ▶"; "बदलें"', () {
-    final ids = ['notes', 'ol', 'ca', 'quiz', 'arcade', 'paper', 'room', 'ess', 'pet', 'mock', 'missed', 'weak', 'levelup'];
+    final ids = ['news', 'ol', 'ca', 'quiz', 'fix', 'paper', 'room', 'ess', 'pet', 'w_pyq', 'w_mock', 'w_loot', 'w_wtest', 'w_rec', 'w_wfix', 'weak', 'levelup'];
     final seen = <int>{};
     for (final id in ids) {
       final bg = aajStripColor(id);
@@ -80,7 +78,7 @@ void main() {
       expect(contrastRatio(bg, aajStripSub(bg)), greaterThanOrEqualTo(4.5), reason: '$id उप-पंक्ति');
       // eslint: पट्टी पर सुनहरा बटन दिखे (गैर-पाठ UI ≥ 3:1)
       expect(contrastRatio(bg, aajGoBg), greaterThanOrEqualTo(3), reason: '$id: बटन बनाम पट्टी');
-      if (!['missed'].contains(id)) seen.add(bg.toARGB32());
+      seen.add(bg.toARGB32());
     }
     // सातों मुख्य मिशन के अलग-अलग रंग
     expect({for (final id in ids.take(7)) aajStripColor(id).toARGB32()}.length, 7);
@@ -127,16 +125,16 @@ void main() {
       final strips = [
         for (final e in find.descendant(of: find.byKey(const ValueKey('mission_list')), matching: find.byType(AajMissionStrip)).evaluate()) e.widget as AajMissionStrip,
       ];
-      expect(strips.length, 8);
-      expect(strips.map((s) => s.task.id).toList(), ['notes', 'ol', 'ca', 'quiz', 'arcade', 'paper', 'room', 'missed']);
+      expect(strips.map((s) => s.task.id).toList(), [for (final i in items) i.id]);
+      expect(items.map((i) => i.id), containsAllInOrder(['ca', 'room', 'ol', 'quiz', 'paper']));
       final done = strips.where((s) => s.task.done).length;
       expect(find.descendant(of: find.byKey(const ValueKey('home_mission_head')), matching: find.text(st.s.t('aaj2_missions'))), findsOneWidget);
-      expect(t.widget<Text>(find.byKey(const ValueKey('home_mission_count'))).data, '$done/8');
+      expect(t.widget<Text>(find.byKey(const ValueKey('home_mission_count'))).data, '$done/${items.length}');
       // क्रम: सुनहरी पट्टी → प्रगति-पट्टी → "हर मिशन +5 · सब पूरे +25" → पहली मिशन-पट्टी
       final head = t.getRect(find.byKey(const ValueKey('home_mission_head')));
       final hud = t.getRect(find.byKey(const ValueKey('home_mission_bar')));
       final coins = t.getRect(find.byKey(const ValueKey('home_mission_coins')));
-      final first = t.getRect(find.byKey(const ValueKey('mission_bar_notes')));
+      final first = t.getRect(find.byKey(ValueKey('mission_bar_${items.first.id}')));
       expect(head.bottom, lessThanOrEqualTo(hud.top));
       expect(hud.bottom, lessThanOrEqualTo(coins.top));
       expect(coins.bottom, lessThanOrEqualTo(first.top));
@@ -154,7 +152,7 @@ void main() {
         final title = find.byKey(ValueKey('mtitle_$id'));
         final p = t.renderObject<RenderParagraph>(title);
         expect(p.didExceedMaxLines, isFalse, reason: '$tag $id: "${(t.widget<Text>(title)).data}" एक पंक्ति में पूरा');
-        expect(t.getSize(f).height, lessThanOrEqualTo(46));
+        expect(t.getSize(f).height, inInclusiveRange(40, 42));
         // सपाट: कोई Transform (झुकाव/perspective) नहीं; पट्टी का भराव एक ठोस रंग, ग्रेडिएंट नहीं
         expect(find.descendant(of: f, matching: find.byType(Transform)), findsNothing, reason: '$id: झुकाव नहीं');
         final box = t.widget<Container>(find.descendant(of: f, matching: find.byType(Container)).first);
@@ -267,56 +265,24 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('मॉक-पंक्ति (रविवार / छूटा मॉक) = "साप्ताहिक मॉक टेस्ट दो"', (t) async {
-    _phone(t, 360, 1600);
-    final st = await _daroga(t, 'hi');
-    await t.pumpWidget(app(st, const Scaffold(body: SafeArea(child: TodayTab()))));
-    await settle(t);
-    // testNow बुधवार है; प्रोफ़ाइल 28 नवं से — 29 नवं का रविवार छूटा
-    expect(Schedule.mockWindowOpen(testNow), isFalse);
-    expect(find.descendant(of: find.byKey(const ValueKey('mission_bar_missed')), matching: find.text('साप्ताहिक मॉक टेस्ट दो')), findsOneWidget);
-    await teardown(t);
-  });
-
-  testWidgets('बिना छूटे मॉक के (सोम–शनि): आठवीं पट्टी "साप्ताहिक मॉक टेस्ट दो" 🔒 रवि — दबाने पर कुछ नहीं खुलता', (t) async {
-    _phone(t, 360, 1600);
-    final st = await _daroga(t, 'hi');
-    st.profile.createdAt = '2026-12-01'; // 29 नवं के बाद बना — कोई मॉक छूटा नहीं
-    await t.pumpWidget(app(st, const Scaffold(body: SafeArea(child: TodayTab()))));
-    await settle(t);
-    final f = find.byKey(const ValueKey('mission_bar_mock'));
-    expect(f, findsOneWidget);
-    expect(find.descendant(of: f, matching: find.text('साप्ताहिक मॉक टेस्ट दो')), findsOneWidget);
-    expect(find.descendant(of: f, matching: find.text('रवि')), findsOneWidget);
-    expect(t.widget<AajMissionStrip>(f).task.locked, isTrue);
-    expect(t.widget<Text>(find.byKey(const ValueKey('home_mission_count'))).data, endsWith('/8'));
-    await t.tap(f);
-    await settle(t);
-    expect(find.byType(TodayTab), findsOneWidget);
-    expect(find.byType(BottomSheet), findsNothing);
-    await teardown(t);
-  });
-
   // खंड K (20 दिसं): NTPC में अब NCERT मास्टर नोट्स + परीक्षा-वार वन-लाइनर (exam_coverage.py) — "ख़ाली परीक्षा" अब केवल
   // वह जिसकी सामग्री इस फ़ोन में ही नहीं (manifest नहीं → AlfaSoon); NTPC का मिशन सीधे नोट्स/वन-लाइनर खोलता है
-  for (final kind in ['notes', 'ol']) {
-    testWidgets('NTPC (नोट्स/वन-लाइनर अब हैं): मिशन "$kind" → सीधे पढ़ना, "जल्द आ रहे हैं" नहीं', (t) async {
-      _phone(t, 360, 1600);
-      final st = await seeded(t);
-      st.currentExam = 'ntpc';
-      await t.runAsync(() => st.repo.manifest('ntpc'));
-      await t.pumpWidget(app(st, const Scaffold(body: SafeArea(child: TodayTab()))));
+  testWidgets('NTPC (वन-लाइनर अब हैं): मिशन "ol" → सीधे पढ़ना, "जल्द आ रहे हैं" नहीं', (t) async {
+    _phone(t, 360, 1600);
+    final st = await seeded(t);
+    st.currentExam = 'ntpc';
+    await t.runAsync(() => st.repo.manifest('ntpc'));
+    await t.pumpWidget(app(st, const Scaffold(body: SafeArea(child: TodayTab()))));
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('mission_bar_ol')));
+    for (var i = 0; i < 4; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await settle(t);
-      await t.tap(find.byKey(ValueKey('mission_bar_$kind')));
-      for (var i = 0; i < 4; i++) {
-        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await settle(t);
-      }
-      expect(find.byType(AlfaSoonScreen), findsNothing);
-      expect(find.byType(kind == 'notes' ? NotesScreen : DailyOneLinersScreen), findsOneWidget);
-      await teardown(t);
-    });
-  }
+    }
+    expect(find.byType(AlfaSoonScreen), findsNothing);
+    expect(find.byType(DailyOneLinersScreen), findsOneWidget);
+    await teardown(t);
+  });
 
   testWidgets('लाइव चमक-रेखा: बारी-बारी (एक समय में एक पट्टी), ठोस रेखा', (t) async {
     // AajGlintLine.x: अपनी बारी के बाहर null; बारी में बाएँ से दाएँ

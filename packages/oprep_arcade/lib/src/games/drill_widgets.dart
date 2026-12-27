@@ -9,8 +9,9 @@ import '../ui/theme.dart';
 /// The question with its blank drawn as a visible "____" box; after an answer the blank is
 /// filled (green when right; the right answer in green after a wrong tap too).
 class BlankText extends StatelessWidget {
-  const BlankText({super.key, required this.text, this.fill, this.style, this.align = TextAlign.center, this.maxLines});
+  const BlankText({super.key, required this.text, this.reasoning = false, this.fill, this.style, this.align = TextAlign.center, this.maxLines});
   final String text;
+  final bool reasoning;
 
   /// Word to show inside the blank (null = empty blank).
   final String? fill;
@@ -24,7 +25,7 @@ class BlankText extends StatelessWidget {
     final parts = text.split('____');
     final spans = <InlineSpan>[];
     for (var i = 0; i < parts.length; i++) {
-      if (parts[i].isNotEmpty) spans.add(TextSpan(text: parts[i]));
+      if (parts[i].isNotEmpty) spans.addAll(codeSpans(parts[i], reasoning: reasoning) ?? [TextSpan(text: parts[i])]);
       if (i < parts.length - 1) {
         spans.add(
           WidgetSpan(

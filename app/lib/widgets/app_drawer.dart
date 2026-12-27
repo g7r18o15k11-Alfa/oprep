@@ -6,7 +6,7 @@ import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
 import '../screens/cloud_ui.dart' show googleLogin;
-import 'ai_teacher_button.dart' show AiHalfBtn;
+import 'ai_teacher_button.dart' show AiPartBtn;
 import 'coach_marks.dart';
 import 'voice_button.dart';
 
@@ -22,7 +22,9 @@ import 'player/player.dart' show PlayerBadge, PlayerBadgeData, PlayerBadgeSize;
 import '../screens/arcade.dart';
 import '../screens/coins_hub.dart';
 import '../screens/current_affairs.dart';
+import '../screens/diary.dart' show DiaryScreen;
 import '../screens/eligibility.dart';
+import '../screens/favorites.dart';
 import '../screens/essentials.dart';
 import '../screens/job_info.dart';
 import '../screens/syllabus.dart';
@@ -39,6 +41,7 @@ import 'topic_picker.dart' show openStudyKind;
 import 'common.dart';
 import '../core/record_prefs.dart' show alfaLine;
 import '../screens/record_flow.dart' show startAppRecording;
+import '../screens/news.dart' show NewsScreen;
 import '../screens/mind_map.dart' show MindMapScreen;
 import '../screens/study_bot.dart' show StudyBotScreen;
 import '../core/payment.dart' show PaymentProviders, proExpText;
@@ -124,11 +127,12 @@ class AppDrawer extends StatelessWidget {
     void study(int kind, {String? title}) => run((c) => openStudyKind(c, kind, pageTitle: title));
     // पढ़ाई का सामान — OP Essential Kit सबसे ऊपर, सुनहरा
     final material = <Widget>[
+      if (st.news.visible) _Item(Icons.campaign_rounded, G.gold2, s.t('nw_page'), key: const ValueKey('dr_news'), sub: s.t('nw_sub'), gold: true, onTap: () => go(const NewsScreen())),
       _Item(Icons.inventory_2_rounded, G.gold2, s.t('ess_title'),
           key: const ValueKey('dr_ess'), sub: s.t('c8_dr_ess_s'), gold: true, onTap: () => run((c) => openEssentials(c))),
-      _Item(Icons.hub_rounded, G.special2, s.t('mm_dr_title'),
-          key: const ValueKey('dr_mindmap'), sub: s.t(ProAccess.unlocked ? 'mm_dr_s' : 'mm_dr_s_free'), onTap: () => go(const MindMapScreen())),
       _Item(Icons.menu_book_rounded, G.notes, s.t('t7_dr_notes'), key: const ValueKey('dr_notes'), onTap: () => study(0)),
+      _Item(Icons.edit_note_rounded, G.gold2, s.t('dy_t'), key: const ValueKey('dr_diary'), sub: s.t('dy_s'), onTap: () => go(const DiaryScreen())),
+      _Item(Icons.star_rounded, G.gold2, s.t('fv_t'), key: const ValueKey('dr_fav'), sub: s.t('fv_s'), onTap: () => go(const FavoritesScreen())),
       _Item(Icons.bolt_rounded, G.oneLiner, s.t('t7_dr_ol'), key: const ValueKey('dr_ol'), onTap: () => study(1)),
       _Item(Icons.task_alt_rounded, G.mcq, s.t('t7_dr_mcq'), key: const ValueKey('dr_mcq'), onTap: () => study(2, title: s.t('t7_dr_mcq'))),
       // F1 (निदेशक, फ़ोन-जाँच 3: "बहुत इंपॉर्टेंट चीज़ है"): पढ़ाई टैब के MasterSpotlight जैसा — सुनहरा किनारा + चमक-लकीर +
@@ -216,6 +220,8 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.support_agent_rounded, G.cyan, s.t('dr_help'), key: const ValueKey('dr_help'), onTap: () => run((c) => openLink(c, telegramUrl))),
       _Item(Icons.tour_rounded, G.cyan, s.t('tour_again'), key: const ValueKey('dr_tour'), onTap: () => run((c) => restartTour(c))),
     ];
+    // दो पंक्ति वाली पट्टियाँ: बड़े अक्षरों पर थोड़ी ऊँची
+    final stripH = MediaQuery.textScalerOf(context).scale(40).clamp(40.0, 50.0);
     return _GlowEdge(
       child: ClipRRect(
         borderRadius: const BorderRadius.horizontal(right: Radius.circular(18)),
@@ -255,11 +261,11 @@ class AppDrawer extends StatelessWidget {
                 // निदेशक (19 दिसं): "ग़लतियाँ और सुधार" हमारा सबसे तगड़ा फ़ीचर — साइड पैनल में सबसे ऊपर, अलग से
                 if (avail)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 5),
+                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
                     child: GameStrip(
                       key: const ValueKey('dr_mistakes'),
                       color: G.red,
-                      height: 44,
+                      height: stripH,
                       title: s.t('dr_mistakes_top'),
                       sub: mistakes > 0 ? s.f('dr_mistakes_left', {'n': mistakes}) : s.t('mk_empty_t'),
                       lead: const Icon(Icons.gps_fixed_rounded, color: G.red, size: 22),
@@ -270,21 +276,23 @@ class AppDrawer extends StatelessWidget {
                 // निदेशक (19 दिसं): AI टीचर भी सबसे ऊपर, "ग़लतियाँ और सुधार" के ठीक नीचे — टीचर के असली चेहरे के साथ, स्पेशल रंग
                 // 25 दिसं (निदेशक): पट्टी बीच से आधी — बाएँ AI स्टडी टीचर, दाएँ ALFA Study Bot (नीचे सूची में दोहराव हटा)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 0, 2, 1),
+                  padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
                   child: Row(children: [
-                    Expanded(child: AiHalfBtn.teacher(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen()))),
-                    const SizedBox(width: 6),
-                    Expanded(child: AiHalfBtn.bot(key: const ValueKey('dr_studybot'), onTap: () => go(const StudyBotScreen()))),
+                    Expanded(child: AiPartBtn.teacher(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen()))),
+                    const SizedBox(width: 4),
+                    Expanded(child: AiPartBtn.bot(key: const ValueKey('dr_studybot'), onTap: () => go(const StudyBotScreen()))),
+                    const SizedBox(width: 4),
+                    Expanded(child: AiPartBtn.map(key: const ValueKey('dr_mindmap'), onTap: () => go(const MindMapScreen()))),
                   ]),
                 ),
                 // 25 दिसं (निदेशक): क़ीमत वाला पन्ना फ़्री महीने में भी खुले। केवल Direct (Play में ऐप के अंदर ख़रीद नहीं)
                 if (ProAccess.enforced && PaymentProviders.canBuyInApp)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(2, 5, 2, 1),
+                    padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
                     child: GameStrip(
                       key: const ValueKey('dr_pro'),
                       color: G.gold2,
-                      height: 44,
+                      height: stripH,
                       lead: const Icon(Icons.workspace_premium_rounded, size: 20, color: G.gold1),
                       title: s.t('pr_dr'),
                       sub: ProAccess.paid
@@ -312,7 +320,7 @@ class AppDrawer extends StatelessWidget {
                 ),
                 _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Color(0xFF64748B), children: app),
                 _Section(id: 'help', icon: Icons.support_agent_rounded, title: s.t('dr_g_help'), color: G.cyan, children: help),
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
                 // सबसे आख़िर में: "ALFA Academy के बारे में"
                 _AlfaCard(title: s.t('about'), sub: s.t('dr_about_s'), onTap: () => go(const AboutScreen())),
                 const SizedBox(height: 8),
@@ -339,14 +347,14 @@ class _MasterSpot extends StatelessWidget {
   Widget build(BuildContext context) {
     const inner = ChamferShape(cut: 9);
     return Padding(
-      padding: const EdgeInsets.only(top: 5, bottom: 2),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
           customBorder: inner,
           child: Container(
-            height: 44,
+            height: 40,
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 10, side: BorderSide(color: G.gold1, width: 1.6)),
               gradient: const LinearGradient(colors: [Duo(0xFF4A3508, 0xFFFBF2E0), Duo(0xFF1A1630, 0xFFF4EBD3)], stops: [0, .7]),
@@ -427,7 +435,22 @@ class _GlossTile extends StatelessWidget {
       );
 }
 
-/// खंड के अंदर की पतली पंक्ति: रंगीन बायाँ किनारा + चमकदार आइकन + नाम (+ छोटा अर्थ/दूसरी पंक्ति) + गिनती
+/// खंड की पंक्तियाँ दो-दो साथ (निदेशक, 27 दिसं 2026: "साइड पैनल के स्ट्रिप की हाइट कम … कॉम्पैक्ट"): छूने की जगह वही 44,
+/// पैनल की ऊँचाई लगभग आधी। उप-समूह और ख़ास पंक्तियाँ पूरी चौड़ाई में; अकेली बची पंक्ति भी।
+List<Widget> _twoUp(List<Widget> all) {
+  final out = <Widget>[];
+  for (var i = 0; i < all.length; i++) {
+    if (all[i] is _Item && i + 1 < all.length && all[i + 1] is _Item) {
+      out.add(Row(children: [Expanded(child: all[i]), const SizedBox(width: 4), Expanded(child: all[i + 1])]));
+      i++;
+    } else {
+      out.add(all[i]);
+    }
+  }
+  return out;
+}
+
+/// खंड के अंदर का बटन: रंगीन बायाँ किनारा + चमकदार आइकन + नाम (दो पंक्ति तक, कटता नहीं)। दिखने में 40, छूने में 44।
 class _Item extends StatelessWidget {
   const _Item(this.icon, this.color, this.title, {super.key, required this.onTap, this.badge, this.sub, this.meaning, this.gold = false});
   final IconData icon;
@@ -438,78 +461,51 @@ class _Item extends StatelessWidget {
   /// सुनहरी पंक्ति (OP Essential Kit — "शुरुआती छात्र सबसे पहले इसे करें")
   final bool gold;
 
-  /// छोटी दूसरी पंक्ति
+  /// एक पंक्ति का मतलब: TalkBack के लिए और देर तक दबाने पर (जगह बचाने को स्क्रीन पर नहीं)
   final String? sub;
 
-  /// नाम के साथ उसी पंक्ति में " — अर्थ" (खेलों के नाम: "Math Gym — गणित जिम")
+  /// English में खेल का छोटा अर्थ ("Math Gym — mental maths")
   final String? meaning;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final edge = gold ? G.gold2 : color;
-    final titleStyle = ts(14.5, w: FontWeight.w700, h: 1.15, c: gold ? G.gold1 : C.text);
-    final Widget name = meaning == null
-        ? Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: titleStyle)
-        : Text.rich(
-            TextSpan(children: [
-              TextSpan(text: title, style: titleStyle.copyWith(fontWeight: FontWeight.w800)),
-              TextSpan(text: ' — $meaning', style: ts(13, w: FontWeight.w600, c: G.muted, h: 1.15)),
-            ]),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          );
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            // दिखने में पतली (~36 dp), छूने का क्षेत्र 44 dp
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Center(
-              heightFactor: 1,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 38),
-                padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: gold ? const [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF1E170A, 0xFFF6F0E4)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFDF6)],
-                  ),
-                  border: Border(left: BorderSide(color: edge, width: 3)),
-                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
-                ),
-                child: Row(children: [
-                  _GlossTile(icon, edge),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: sub == null
-                        ? name
-                        : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            name,
-                            Text(sub!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ts(12, c: gold ? G.gold2 : G.muted, w: gold ? FontWeight.w700 : FontWeight.w600, h: 1.2)),
-                          ]),
-                  ),
-                  if (badge != null)
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 22),
-                      height: 20,
-                      margin: const EdgeInsets.only(left: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      alignment: Alignment.center,
-                      decoration: const ShapeDecoration(color: G.red, shape: SlantBorder(slant: 5)),
-                      child: Text(badge!, style: ts(11, w: FontWeight.w800, c: Colors.white, h: 1.1)),
-                    ),
-                ]),
+    final hint = sub ?? meaning;
+    final item = InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        height: 44,
+        child: Center(
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.fromLTRB(6, 2, 5, 2),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: gold ? const [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF1E170A, 0xFFF6F0E4)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFDF6)],
               ),
+              border: Border(left: BorderSide(color: edge, width: 3)),
+              borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
             ),
+            child: Row(children: [
+              _GlossTile(icon, edge, size: 24),
+              const SizedBox(width: 7),
+              Expanded(child: FitTwoLines(title, style: ts(14, w: FontWeight.w700, h: 1.12, c: gold ? G.gold1 : C.text))),
+              if (badge != null)
+                Container(
+                  constraints: const BoxConstraints(minWidth: 20),
+                  height: 18,
+                  margin: const EdgeInsets.only(left: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  alignment: Alignment.center,
+                  decoration: const ShapeDecoration(color: G.red, shape: SlantBorder(slant: 5)),
+                  child: Text(badge!, style: ts(11, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                ),
+            ]),
           ),
         ),
       ),
     );
+    return Material(type: MaterialType.transparency, child: hint == null ? item : Tooltip(message: hint, child: item));
   }
 }
 
@@ -549,7 +545,7 @@ class _SectionState extends State<_Section> {
     final c = widget.color;
     const shape = SlantBorder(slant: 10, both: false);
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: EdgeInsets.zero,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(
           header: true,
@@ -561,11 +557,11 @@ class _SectionState extends State<_Section> {
               key: ValueKey('dr_sec_${widget.id}'),
               onTap: _toggle,
               child: SizedBox(
-                height: 44,
+                height: 40,
                 child: Center(
                   child: Container(
                     key: ValueKey('dr_band_${widget.title}'),
-                    height: 40,
+                    height: 36,
                     padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
                     decoration: ShapeDecoration(
                       shape: shape,
@@ -573,7 +569,7 @@ class _SectionState extends State<_Section> {
                       shadows: GfxScope.lite(context) ? null : [BoxShadow(color: c.withValues(alpha: .3), blurRadius: 10, spreadRadius: -3)],
                     ),
                     child: Row(children: [
-                      _GlossTile(widget.icon, c, size: 26),
+                      _GlossTile(widget.icon, c, size: 24),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(widget.title,
@@ -599,8 +595,8 @@ class _SectionState extends State<_Section> {
             child: open
                 ? Padding(
                     key: ValueKey('dr_body_${widget.id}'),
-                    padding: const EdgeInsets.only(left: 10, bottom: 2),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: widget.children),
+                    padding: const EdgeInsets.only(left: 6, bottom: 2),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: _twoUp(widget.children)),
                   )
                 : const SizedBox(width: double.infinity),
           ),
@@ -640,7 +636,7 @@ class _SubGroupState extends State<_SubGroup> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 3),
+        padding: EdgeInsets.zero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Material(
             type: MaterialType.transparency,
@@ -648,7 +644,7 @@ class _SubGroupState extends State<_SubGroup> {
               key: ValueKey('dr_subsec_${widget.id}'),
               onTap: () => AppDrawer.setOpen(widget.id, !open),
               child: SizedBox(
-                height: 40,
+                height: 38,
                 child: Row(children: [
                   AnimatedRotation(
                     turns: open ? 0 : -.25,
@@ -673,8 +669,8 @@ class _SubGroupState extends State<_SubGroup> {
               alignment: Alignment.topCenter,
               child: open
                   ? Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: widget.children),
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: _twoUp(widget.children)),
                     )
                   : const SizedBox(width: double.infinity),
             ),
@@ -697,7 +693,7 @@ class _Strip extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = SlantBorder(slant: 10, both: false);
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: EdgeInsets.zero,
       child: Semantics(
         button: true,
         label: title,
@@ -707,10 +703,10 @@ class _Strip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
-              height: 44,
+              height: 40,
               child: Center(
                 child: Container(
-                  height: 40,
+                  height: 36,
                   padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
                   decoration: ShapeDecoration(
                     shape: shape,
@@ -718,7 +714,7 @@ class _Strip extends StatelessWidget {
                     shadows: GfxScope.lite(context) ? null : [BoxShadow(color: colors.last.withValues(alpha: .4), blurRadius: 12, spreadRadius: -3)],
                   ),
                   child: Row(children: [
-                    _GlossTile(icon, colors.last, size: 26),
+                    _GlossTile(icon, colors.last, size: 24),
                     const SizedBox(width: 9),
                     Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w800, c: C.hi, h: 1.1))),
                     if (tag != null)

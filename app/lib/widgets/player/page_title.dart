@@ -68,7 +68,7 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-/// शीर्षक के नीचे की साझा पंक्ति (44 dp — छूने का क्षेत्र): बाएँ 🔊 (आवाज़ से मार्गदर्शन) + AI टीचर · दाएँ 🔥 (लगातार दिन, [streak]) · 🔔 · भाषा।
+/// शीर्षक के नीचे की साझा पंक्ति (40 dp): बाएँ 🔊 (आवाज़ से मार्गदर्शन) + AI टीचर · दाएँ 🔥 (लगातार दिन, [streak]) · 🔔 · भाषा।
 class PageToolsRow extends StatelessWidget {
   const PageToolsRow({super.key, this.voiceId, this.streak = false, this.aiTeacher = true});
 
@@ -79,7 +79,7 @@ class PageToolsRow extends StatelessWidget {
   final bool streak;
   final bool aiTeacher;
 
-  static const double height = 44;
+  static const double height = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -92,8 +92,8 @@ class PageToolsRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
-          if (voiceId != null) VoiceReplayButton(voiceId!, size: 28, minWidth: 40, minHeight: 44),
-          if (aiTeacher) ...[const SizedBox(width: 2), AiTeacherButton(label: w >= 340, height: 32)],
+          if (voiceId != null) VoiceReplayButton(voiceId!, size: 28, minWidth: 40, minHeight: 40),
+          if (aiTeacher) ...[const SizedBox(width: 2), AiTeacherButton(label: w >= 340, height: 30)],
           const Spacer(),
           Flexible(
             flex: 20,

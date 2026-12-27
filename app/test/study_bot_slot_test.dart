@@ -227,7 +227,7 @@ void main() {
         await settle(t);
         final f = find.byKey(const ValueKey('dr_studybot'));
         expect(f.hitTestable(), findsOneWidget, reason: 'बिना स्क्रॉल के पहली स्क्रीन पर');
-        expect(find.descendant(of: f, matching: find.text(st.s.t('lay_half_bot'))), findsOneWidget);
+        expect(find.descendant(of: f, matching: find.text(st.s.t('lay_part_bot'))), findsOneWidget);
         expect(st.s.t('sb_title'), 'ALFA Study Bot 🤖', reason: 'हर भाषा/जगह एक ही नाम');
         // 25 दिसं (निदेशक): AI स्टडी टीचर | ALFA Study Bot एक ही पट्टी में, आधे-आधे
         final ai = t.getRect(find.byKey(const ValueKey('dr_ai_teacher'))), sb = t.getRect(f);

@@ -15,11 +15,9 @@ import 'package:oprep/engine/paper_access.dart';
 import 'package:oprep/engine/progress.dart';
 import 'package:oprep/screens/challenges.dart';
 import 'package:oprep/screens/launchers.dart';
-import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/premium_gate.dart';
-import 'package:oprep/widgets/today/today_tasks.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens_test.dart' show app, seeded, settle;
@@ -318,26 +316,6 @@ void main() {
         await t.pumpWidget(const SizedBox());
         await t.pump(const Duration(seconds: 10));
       }
-    });
-
-    testWidgets('मिशन के नोट्स खुले टॉपिक से; सब पढ़ लेने पर भी रोज़ 2 मिलते हैं', (t) async {
-      final st = await seeded(t);
-      final m = await _man(t, st);
-      _direct(month: false);
-      final free = [for (final s in m.subjects) for (final x in s.topics) if (x.hasNotes && ProAccess.topicOpen(x)) x];
-      expect(free, isNotEmpty);
-      for (final x in free) {
-        final n = nextUnreadTopic(st, 'daroga', m);
-        expect(n == null || ProAccess.topicOpen(n), isTrue);
-        if (x != free.last) st.progress.notesRead['daroga|${x.id}'] = '2026-11-01';
-      }
-      st.progress.notesRead['daroga|${free.last.id}'] = '2026-11-01';
-      expect(nextUnreadTopic(st, 'daroga', m), isNull);
-      final a = freeNotesToday(st, 'daroga', m)!;
-      st.progress.markNoteRead('daroga', a);
-      final b = freeNotesToday(st, 'daroga', m)!;
-      expect(b.id, isNot(a.id));
-      expect(proPageGuard(NotesScreen(exam: 'daroga', topic: b)), isNull);
     });
 
     testWidgets('चैलेंज: पूरा विषय = केवल खुले टॉपिक के प्रश्न; Essential बीच वाला स्तर सिक्कों से', (t) async {

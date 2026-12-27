@@ -10,7 +10,10 @@ import 'gfx/game.dart';
 
 /// PDF के पन्ने: आड़ा खिसकाना, ज़ूम, दो बार छूना, पीछे/आगे — मॉक और स्टडी नोट्स दोनों की PDF यही खोलती है।
 class PdfPager extends StatefulWidget {
-  const PdfPager({super.key, required this.source, this.hint, this.spot});
+  const PdfPager({super.key, required this.source, this.hint, this.spot, this.onPage});
+
+  /// अभी का पन्ना (0 से) और कुल: खुलते ही एक बार, फिर हर बदलाव पर
+  final void Function(int page, int count)? onPage;
 
   /// जहाँ छोड़ा था वहीं से: इस PDF की पहचान ([ReadSpots]); null = हमेशा पहले पन्ने से
   final String? spot;
@@ -30,6 +33,12 @@ class _PdfPagerState extends State<PdfPager> {
   };
   late final PageController _pc = PageController(initialPage: page);
   bool zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onPage?.call(page, widget.source.count);
+  }
 
   @override
   void dispose() {
@@ -59,6 +68,7 @@ class _PdfPagerState extends State<PdfPager> {
               page = i;
               zoomed = false;
             });
+            widget.onPage?.call(i, p.count);
           },
           itemBuilder: (_, i) => _PageView(key: ValueKey('mpdf_page_$i'), source: p, index: i, onZoom: (z) {
             if (z != zoomed) setState(() => zoomed = z);

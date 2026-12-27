@@ -159,14 +159,17 @@ void main() {
       final coins = CoinLedger(s, clock);
       final p = Progress(s, clock, coins);
       var items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
-      expect(items.map((i) => i.id), ['notes', 'ol', 'quiz', 'paper', 'room', 'arcade']);
-      for (final t in ['quiz', 'paper', 'room', 'arcade']) {
+      expect(items.map((i) => i.id), ['room', 'ol', 'quiz', 'paper']);
+      expect(buildMission(clock.now(), p, petExam: false, physicalReady: true, newsToday: true, caToday: true, hasMistakes: true, essentialsToday: 0).map((i) => i.id),
+          ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
+      for (final t in ['quiz']) {
         p.markTask(t);
       }
       p.readByDay['2026-12-02'] = ['sipahi|a', 'sipahi|b'];
       p.olByDay['2026-12-02'] = 50;
       items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
-      expect(items.every((i) => i.done), true);
+      expect(items.where((i) => !i.optional).every((i) => i.done), true, reason: '2 नोट्स = स्टडी रूम वाला मिशन पूरा');
+      expect(items.singleWhere((i) => i.id == 'paper').optional, true, reason: 'पूरा पेपर बोनस');
       settleMission(items, p);
       settleMission(items, p);
       expect(coins.byReason['mission'], CoinRules.missionAll);
@@ -381,7 +384,7 @@ void main() {
         for (var i = 1; i <= 3; i++) 'df_$i',
         for (final l in ['beginner', 'intermediate', 'advanced']) ...['lv_$l', 'lv_${l}_s', 'lv_${l}_short'],
         for (final k in ['exams', 'name', 'dob', 'gender', 'category', 'domicile', 'education', 'height', 'chest', 'weight']) ...['f_$k', 'why_$k'],
-        for (final r in ['study5', 'study', 'note', 'ol', 'quiz', 'paper', 'mock', 'mistake', 'task', 'mission', 'star', 'boss', 'bonus2x', 'physical', 'arcade_unlock', 'arcade_energy', 'ess_card', 'ess_deck', 'ess_unlock']) 'coin_r_$r',
+        for (final r in ['week_task', 'week', 'study5', 'study', 'note', 'ol', 'quiz', 'paper', 'mock', 'mistake', 'task', 'mission', 'star', 'boss', 'bonus2x', 'physical', 'arcade_unlock', 'arcade_energy', 'ess_card', 'ess_deck', 'ess_unlock']) 'coin_r_$r',
         for (final g in genders) 'g_$g',
         for (final c in categories) 'cat_$c',
         for (final d in domicileStates) 'st_$d',

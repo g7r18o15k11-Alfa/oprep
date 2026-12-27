@@ -1,0 +1,365 @@
+// "मेरी डायरी" का एक ही भंडार (निदेशक, 27 दिसं 2026): नोट्स, NCERT, वन-लाइनर, MCQ, नतीजा, PDF, हर जगह का रफ़/नोट यहीं।
+//
+// • हर पन्ने की पहचान: id, विषय, टॉपिक, प्रश्न-id, फ़ोल्डर, समय; सामग्री = टाइप किया पाठ + कलम की रेखाएँ ([RoughPage]; चित्र नहीं,
+//   इसलिए बहुत छोटी)।
+// • फ़ोन में अपनी अलग फ़ाइल (SharedPreferences में नहीं: वह पूरी हर बार लिखी जाती है)। लिखना: नई फ़ाइल बनाकर नाम बदलना, ताकि बीच
+//   में फ़ोन बंद हो तो पुरानी डायरी साबुत रहे।
+// • Google खाते में: users/{uid}/progress/dy* (वही जगह और वही नियम जो प्रगति के; केवल छात्र ख़ुद पढ़-लिख सकता है), दबाकर।
+//   दो फ़ोन: हर पन्ने का जो रूप बाद का हो वही।
+// • export कहीं नहीं (निदेशक): न शेयर, न PDF, न फ़ाइल।
+// • मिटाया पन्ना 30 दिन "हाल में मिटाए" में; फिर केवल मिटने का निशान (दूसरे फ़ोन से वापस न आ जाए)।
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show RoughPage, RoughStore;
+import 'package:path_provider/path_provider.dart' show getApplicationSupportDirectory;
+
+import 'safe_notifier.dart';
+import 'storage.dart' show Clock;
+
+class DiaryNote {
+  DiaryNote(this.id, {this.kind = 'free', this.exam, this.subject, this.subjectName, this.topic, this.topicName, this.qid, this.about, this.folder, this.title = '', this.data = '', this.at = 0, this.deleted});
+  final String id;
+
+  /// q प्रश्न · note नोट्स · ol वन-लाइनर · pdf · free अपना पन्ना
+  String kind;
+  String? exam, subject, subjectName, topic, topicName, qid;
+
+  /// प्रश्न की पहली पंक्ति (सूची में पहचान, खोज)
+  String? about;
+
+  /// अपना फ़ोल्डर (null = केवल विषय में)
+  String? folder;
+  String title;
+
+  /// [RoughPage] का JSON
+  String data;
+  int at;
+  int? deleted;
+
+  RoughPage get page => RoughPage.decode(data.isEmpty ? null : data);
+  String get text => page.text.trim();
+  int get size => data.length + title.length + 200;
+
+  Map<String, Object?> toJson() => {
+        'k': kind,
+        'e': ?exam,
+        's': ?subject,
+        'sn': ?subjectName,
+        't': ?topic,
+        'tn': ?topicName,
+        'q': ?qid,
+        'a': ?about,
+        'f': ?folder,
+        if (title.isNotEmpty) 'h': title,
+        if (data.isNotEmpty) 'd': data,
+        'at': at,
+        'x': ?deleted,
+      };
+
+  static DiaryNote? from(String id, Object? v) {
+    if (v is! Map) return null;
+    String? s(String k) => v[k] is String && (v[k] as String).isNotEmpty ? v[k] as String : null;
+    int? n(String k) => v[k] is num ? (v[k] as num).toInt() : null;
+    return DiaryNote(id,
+        kind: s('k') ?? 'free', exam: s('e'), subject: s('s'), subjectName: s('sn'), topic: s('t'), topicName: s('tn'), qid: s('q'), about: s('a'), folder: s('f'), title: s('h') ?? '', data: s('d') ?? '', at: n('at') ?? 0, deleted: n('x'));
+  }
+}
+
+class DiaryFolder {
+  DiaryFolder(this.id, this.name, this.at, [this.deleted = false]);
+  final String id;
+  String name;
+  int at;
+  bool deleted;
+}
+
+class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore {
+  DiaryStore(this._clock);
+  final Clock _clock;
+
+  /// एक छात्र की कुल सीमा (अक्षर, दबाने से पहले); दबकर खाते में लगभग एक चौथाई
+  static const maxChars = 3000000;
+  static const keepDeleted = Duration(days: 30), keepMark = Duration(days: 120);
+  static const fileName = 'diary_v1.json';
+
+  final Map<String, DiaryNote> _n = {};
+  final Map<String, DiaryFolder> _f = {};
+  int _chars = 0;
+  bool _loaded = false;
+  Timer? _timer;
+  File? _file;
+  Future<void> _writing = Future.value();
+
+  bool get loaded => _loaded;
+
+  /// सीमा भर गई: नया लिखा नहीं सहेजा जाएगा (पन्ना लाल पंक्ति में बताता है)
+  bool get full => _chars >= maxChars;
+
+  int get _now => _clock.now().millisecondsSinceEpoch;
+
+  /// फ़ोन की फ़ाइल पढ़ें; [dir] टेस्ट के लिए
+  Future<void> load({Directory? dir}) async {
+    try {
+      final d = dir ?? await getApplicationSupportDirectory();
+      _file = File('${d.path}/$fileName');
+      if (await _file!.exists()) _apply(jsonDecode(await _file!.readAsString()));
+    } catch (e) {
+      debugPrint('diary load: $e');
+      // बिगड़ी फ़ाइल: मिटाते नहीं, अलग नाम से रख देते हैं
+      try {
+        if (_file != null && await _file!.exists()) await _file!.copy('${_file!.path}.bad');
+      } catch (_) {}
+    }
+    _loaded = true;
+    _purge();
+    notifyListeners();
+  }
+
+  void _recount() => _chars = _n.values.fold(0, (a, n) => a + n.size);
+
+  /// मिलाना: हर पन्ने/फ़ोल्डर का बाद वाला रूप। कुछ बदला तो true
+  bool _apply(Object? j) {
+    if (j is! Map) return false;
+    var changed = false;
+    final n = j['n'];
+    if (n is Map) {
+      n.forEach((k, v) {
+        final r = DiaryNote.from('$k', v);
+        final o = _n['$k'];
+        if (r != null && (o == null || r.at > o.at)) {
+          _n['$k'] = r;
+          changed = true;
+        }
+      });
+    }
+    final f = j['f'];
+    if (f is Map) {
+      f.forEach((k, v) {
+        if (v is! Map) return;
+        final at = (v['at'] as num?)?.toInt() ?? 0;
+        final o = _f['$k'];
+        if (o == null || at > o.at) {
+          _f['$k'] = DiaryFolder('$k', '${v['h'] ?? ''}', at, v['x'] == true);
+          changed = true;
+        }
+      });
+    }
+    _recount();
+    return changed;
+  }
+
+  Map<String, Object?> toJson() => {
+        'v': 1,
+        'n': {for (final e in _n.values) e.id: e.toJson()},
+        'f': {for (final e in _f.values) e.id: {'h': e.name, 'at': e.at, if (e.deleted) 'x': true}},
+      };
+
+  void _purge() {
+    final now = _now;
+    _n.removeWhere((_, n) => n.deleted != null && now - n.deleted! > keepMark.inMilliseconds);
+    for (final n in _n.values) {
+      if (n.deleted != null && now - n.deleted! > keepDeleted.inMilliseconds) {
+        n
+          ..data = ''
+          ..title = ''
+          ..about = null;
+      }
+    }
+    _recount();
+  }
+
+  void _changed() {
+    _recount();
+    notifyListeners();
+    _timer?.cancel();
+    if (_file == null) return;
+    _timer = Timer(const Duration(milliseconds: 1200), () => unawaited(flush()));
+  }
+
+  /// फ़ाइल में लिखें (ऐप पीछे जाते ही भी; main.dart)
+  Future<void> flush() {
+    _timer?.cancel();
+    _timer = null;
+    final f = _file;
+    if (f == null || !_loaded) return Future.value();
+    return _writing = _writing.then((_) async {
+      try {
+        final t = File('${f.path}.new');
+        await t.writeAsString(jsonEncode(toJson()), flush: true);
+        await t.rename(f.path);
+      } catch (e) {
+        debugPrint('diary write: $e');
+      }
+    });
+  }
+
+  // ------------------------------------------------------------ पढ़ना
+  bool _live(DiaryNote n) => n.deleted == null && (n.data.isNotEmpty || n.title.isNotEmpty);
+  DiaryNote? note(String id) => _n[id]?.deleted == null ? _n[id] : null;
+  List<DiaryNote> _sorted(Iterable<DiaryNote> l) => l.toList()..sort((a, b) => b.at.compareTo(a.at));
+  List<DiaryNote> get all => _sorted(_n.values.where(_live));
+  List<DiaryNote> get trash => _sorted(_n.values.where((n) => n.deleted != null && (n.data.isNotEmpty || n.title.isNotEmpty)));
+  List<DiaryNote> inFolder(String id) => _sorted(_n.values.where((n) => _live(n) && n.folder == id));
+
+  /// विषय ('' = बिना विषय वाले)
+  List<DiaryNote> inSubject(String s) => _sorted(_n.values.where((n) => _live(n) && (n.subject ?? '') == s));
+
+  /// विषय → (नाम, गिनती), ज़्यादा पन्नों वाला पहले
+  List<({String id, String name, int count})> get subjects {
+    final c = <String, int>{}, names = <String, String>{};
+    for (final n in all) {
+      final s = n.subject ?? '';
+      c[s] = (c[s] ?? 0) + 1;
+      names.putIfAbsent(s, () => n.subjectName ?? '');
+    }
+    return [for (final e in c.entries) (id: e.key, name: names[e.key]!, count: e.value)]..sort((a, b) => b.count.compareTo(a.count));
+  }
+
+  List<DiaryFolder> get folders => _f.values.where((f) => !f.deleted).toList()..sort((a, b) => a.name.compareTo(b.name));
+  DiaryFolder? folder(String? id) => id == null || _f[id]?.deleted != false ? null : _f[id];
+
+  /// खोज: पाठ, शीर्षक, प्रश्न, विषय, टॉपिक, फ़ोल्डर
+  List<DiaryNote> search(String q) {
+    final words = q.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return all;
+    return [
+      for (final n in all)
+        if (() {
+          final hay = '${n.title} ${n.text} ${n.about ?? ''} ${n.subjectName ?? ''} ${n.topicName ?? ''} ${folder(n.folder)?.name ?? ''}'.toLowerCase();
+          return words.every(hay.contains);
+        }())
+          n,
+    ];
+  }
+
+  // ------------------------------------------------------------ RoughStore (हर पढ़ाई-पन्ने का हत्था)
+  @override
+  String? read(String id) {
+    final d = note(id)?.data;
+    return d == null || d.isEmpty ? null : d;
+  }
+
+  @override
+  void write(String id, String? data, {Map<String, String> meta = const {}}) {
+    var n = _n[id];
+    if (data == null) {
+      // पन्ना पूरा ख़ाली किया: हल्का निशान रहे, ताकि दूसरे फ़ोन की पुरानी प्रति वापस न आए
+      if (n == null || n.data.isEmpty) return;
+      n
+        ..data = ''
+        ..at = _now;
+      return _changed();
+    }
+    if (full && data.length > (n?.data.length ?? 0)) return;
+    if (n == null || n.deleted != null) {
+      n = _n[id] = DiaryNote(id,
+          kind: meta['kind'] ?? 'free', exam: meta['exam'], subject: meta['subject'], subjectName: meta['subjectName'], topic: meta['topic'], topicName: meta['topicName'], qid: meta['qid'], about: meta['about'], folder: meta['folder']);
+    }
+    n
+      ..data = data
+      ..at = _now;
+    _changed();
+  }
+
+  // ------------------------------------------------------------ बदलना
+  String _newId(String p) {
+    var t = _now;
+    while (_n.containsKey('$p$t') || _f.containsKey('$p$t')) {
+      t++;
+    }
+    return '$p$t';
+  }
+
+  DiaryNote create({String? folder, String? subject, String? subjectName}) {
+    final n = DiaryNote(_newId('f'), folder: folder, subject: subject, subjectName: subjectName, at: _now);
+    _n[n.id] = n;
+    return n;
+  }
+
+  void edit(DiaryNote n, void Function(DiaryNote n) f) {
+    f(n);
+    n.at = _now;
+    _changed();
+  }
+
+  void delete(DiaryNote n) => edit(n, (n) => n.deleted = _now);
+  void restore(DiaryNote n) => edit(n, (n) => n.deleted = null);
+  void deleteForever(DiaryNote n) => edit(n, (n) => n
+    ..data = ''
+    ..title = ''
+    ..about = null);
+
+  DiaryFolder addFolder(String name) {
+    final f = DiaryFolder(_newId('d'), name.trim(), _now);
+    _f[f.id] = f;
+    _changed();
+    return f;
+  }
+
+  void renameFolder(DiaryFolder f, String name) {
+    f
+      ..name = name.trim()
+      ..at = _now;
+    _changed();
+  }
+
+  /// फ़ोल्डर हटे, उसके पन्ने नहीं (वे अपने विषय में रहते हैं)
+  void deleteFolder(DiaryFolder f) {
+    f
+      ..deleted = true
+      ..at = _now;
+    for (final n in _n.values) {
+      if (n.folder == f.id) {
+        n
+          ..folder = null
+          ..at = _now;
+      }
+    }
+    _changed();
+  }
+
+  /// "सारा डेटा मिटाएँ" / खाता हटाया
+  Future<void> wipe() async {
+    _timer?.cancel();
+    _n.clear();
+    _f.clear();
+    _recount();
+    notifyListeners();
+    await flush();
+  }
+
+  // ------------------------------------------------------------ खाता
+  /// खाते में रखने लायक पाठ (दबाकर)
+  String pack() => base64Encode(gzip.encode(utf8.encode(jsonEncode(toJson()))));
+
+  /// खाते से आया रूप मिलाएँ; true = इस फ़ोन में कुछ ऐसा है जो खाते में नहीं (ऊपर भेजना है)। खाते का रूप पढ़ा न जाए तो true
+  bool merge(String packed) {
+    try {
+      final j = jsonDecode(utf8.decode(gzip.decode(base64Decode(packed)))) as Map;
+      final c = _apply(j);
+      int at(String part, String id) => switch ((j[part] as Map?)?[id]) { {'at': final num a} => a.toInt(), _ => -1 };
+      final more = _n.values.any((n) => n.at > at('n', n.id)) || _f.values.any((f) => f.at > at('f', f.id));
+      if (c) {
+        _purge();
+        notifyListeners();
+        unawaited(flush());
+      }
+      return more;
+    } catch (e) {
+      debugPrint('diary merge: $e');
+      return true;
+    }
+  }
+
+  /// बदलाव का अंक: खाते में रखे रूप से मिलाने के लिए (0 = डायरी कभी इस्तेमाल नहीं हुई)
+  int get revision => _n.values.fold(0, (a, n) => n.at > a ? n.at : a) + _f.values.fold(0, (a, f) => f.at > a ? f.at : a);
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+}

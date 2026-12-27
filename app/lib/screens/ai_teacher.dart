@@ -6,18 +6,21 @@
 // - आवाज़: फ़ोन TTS (सर = पुरुष hi-IN, मैम = महिला hi-IN); pitch/गति से छेड़छाड़ नहीं। तय वाक्य बोले नहीं जाते (वे AI Awaaz के होंगे)।
 //   उस लिंग की आवाज़ फ़ोन में न हो तो डिफ़ॉल्ट आवाज़ नहीं — टीचर की आवाज़ बंद और एक पंक्ति (दौर 9, समीक्षा 11)।
 // - v1.2 (L_ai_gate, नमूना v4_app.js): कदमों पर कलम के निशान (steps[].marks → PenLine), पूरा हल लिखने के बाद गेट
-//   "समझ आया" / "फिर से समझाओ"; "फिर से" = follow {again, depth 1..3, prev} → नया पन्ना, और सरल कदम (मुफ़्त)।
+//   "समझ आया" / "फिर से समझाओ"; "फिर से" = follow {again, depth 1..3, prev} → नया पन्ना, और सरल कदम।
 //   depth 3 के बाद "फिर से" नहीं — सीधे "और पूछें" वाली पंक्ति। पुराना रिले (v1.1) marks/again नहीं जानता: निशान नहीं,
 //   "फिर से" पर साफ़ पंक्ति (और उसका छोटा follow-जवाब बोर्ड पर)।
 // - 25 दिसं (निदेशक, v0.5.7 फ़ोन-जाँच): डाउट के जवाब में भी पाठ v2.5 वाले चार नियंत्रण (बोलने की गति − / +, "धीरे पढ़ाएँ" / "तेज़ पढ़ाएँ");
 //   "अगला" → "अगला स्टेप", एक बार में एक ही कदम; कलम हर फ़ोन पर चलती है (lite/बैटरी-सेवर में भी, लिखावट सजावट नहीं, पढ़ाई है);
-//   अभ्यास पर "स्किप करें" / "आप समझाइए"। ये सब follow/again से, इसलिए छात्र का डाउट नहीं कटता और रिले बदलना नहीं पड़ता।
+//   अभ्यास पर "स्किप करें" / "आप समझाइए"। ये सब follow/again से।
+// - 27 दिसं (निदेशक): AI से नया जवाब मँगाने वाला हर टैप = 1 डाउट (रिले v1.4, quota.per_tap)। ऐसे हर बटन पर ⚡ और ऊपर एक पंक्ति
+//   "⚡ = 1 डाउट · N बचे"; 0 बचे हों तो बटन रिचार्ज पर ले जाए, चल रहा हल वहीं रहे। अगला स्टेप, गति, सहेजा हल: कुछ नहीं कटता।
 // - गिनती केवल रिले पर (रोज़ 5 मुफ़्त); HUD "5 में से N बचे" /quota और हर उत्तर के quota से।
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../content/models.dart' show Question;
 import '../core/ai_teacher_api.dart';
 import '../core/flavor.dart';
 import '../core/l10n.dart';
@@ -104,8 +107,63 @@ class _Play {
   final String say;
 }
 
+/// "AI टीचर से समझें" (निदेशक, 27 दिसं): प्रश्न, विकल्प, सही उत्तर, छात्र का उत्तर और हमारी व्याख्या पहले से भरी।
+/// रिले `q` के पहले 600 अक्षर ही लेता है, इसलिए सबसे ज़रूरी बातें आगे; व्याख्या बची जगह में। कुंजी हमेशा हमारी।
+class AitQuestion {
+  const AitQuestion({required this.key, required this.ask, required this.right, required this.options, required this.answer});
+
+  /// पहला उत्तर इसी पर सहेजा: प्रश्न + चुना विकल्प + भाषा
+  final String key;
+  final String ask;
+
+  /// "C) 1857"
+  final String right;
+  final List<String> options;
+  final int answer;
+
+  static const maxAsk = 590;
+  static AitQuestion of(Question q, {required String lang, required List<String> options, required int answer, String? chosen}) {
+    String one(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+    String opt(int i) => '${String.fromCharCode(65 + i)}) ${one(options[i])}';
+    final right = answer < options.length ? opt(answer) : '';
+    final c = chosen == null ? -1 : options.indexOf(chosen);
+    final en = lang == 'en';
+    final head = en
+        ? 'MCQ. Correct answer: $right.${c >= 0 && c != answer ? ' I chose ${opt(c)}; first tell me why it is wrong.' : ''} Explain why the right one is right, step by step, and end with one line to remember. '
+        : 'MCQ। सही उत्तर: $right।${c >= 0 && c != answer ? ' मैंने ${opt(c)} चुना; पहले बताइए वह ग़लत क्यों है।' : ''} फिर सही उत्तर क्यों सही है, कदम-कदम समझाइए, और अंत में याद रखने की एक पंक्ति। ';
+    var body = '${en ? 'Question' : 'प्रश्न'}: ${one(q.text(lang))} ${[for (var i = 0; i < options.length; i++) opt(i)].join(' ')}';
+    final x = one(q.explanation(lang) ?? '');
+    if (x.isNotEmpty) body += ' ${en ? 'Our explanation' : 'हमारी व्याख्या'}: $x';
+    body += ' ';
+    final tag = '[${q.id}]';
+    final room = maxAsk - head.length - tag.length;
+    return AitQuestion(
+      key: '${q.id}|${c < 0 ? '-' : c}|$lang',
+      ask: '$head${body.length > room ? body.substring(0, room) : body}$tag',
+      right: right,
+      options: options,
+      answer: answer,
+    );
+  }
+
+  /// AI का अंतिम उत्तर साफ़-साफ़ किसी दूसरे विकल्प का है? (पक्का न हो तो false; शक पर छात्र को नहीं उलझाते)
+  bool differs(String ans) {
+    String n(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s.,;:।()\[\]]+'), ' ').trim();
+    final a = n(ans);
+    if (a.isEmpty || answer >= options.length) return false;
+    final m = RegExp(r'^(?:option |विकल्प )?([a-e])(?: |$)').firstMatch(a);
+    if (m != null) return m[1]!.codeUnitAt(0) - 97 != answer && m[1]!.codeUnitAt(0) - 97 < options.length;
+    final r = n(options[answer]);
+    if (r.isEmpty || a.contains(r) || r.contains(a)) return false;
+    return [for (var i = 0; i < options.length; i++) if (i != answer) n(options[i])].any((o) => o == a);
+  }
+}
+
 class AiTeacherScreen extends StatefulWidget {
-  const AiTeacherScreen({super.key, this.http, this.appId});
+  const AiTeacherScreen({super.key, this.http, this.appId, this.question});
+
+  /// भरा हुआ प्रश्न: पन्ना खुलते ही पूछा जाता है (पहला उत्तर फ़ोन में सहेजा हो तो वही, गिनती नहीं कटती)
+  final AitQuestion? question;
 
   /// टेस्ट: नक़ली HTTP परत
   final AitHttp? http;
@@ -189,9 +247,23 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   int _extras = 0;
   static const maxExtras = 8;
 
+  bool get _perTap => _quota?.perTap ?? false;
+
+  /// "फिर से" / "तेज़" / "आप समझाइए" से पहले: डाउट बचा है? 0 हो तो (ताज़ा गिनती देखकर) रिचार्ज; जुड़ गए तो वही काम आगे।
+  /// चल रहा हल छेड़ा नहीं जाता।
+  Future<bool> _afford() async {
+    if (!_perTap || _quota!.left > 0) return true;
+    final r = await _api.quota();
+    if (!mounted) return false;
+    if (r.ok) setState(() => _quota = AitQuota.from(r.json) ?? _quota);
+    if (_quota!.left > 0) return true;
+    await _handleError(AitResult(402, {'quota': r.json}));
+    return mounted && _quota!.left > 0;
+  }
+
   /// सीमा पूरी हो तो साफ़ वाक्य, और अनुरोध नहीं
   bool _overLimit() {
-    if (_extras < maxExtras) return false;
+    if (_extras < maxExtras || _perTap) return false;
     setState(() => _line = _s.t('aitx_max'));
     return true;
   }
@@ -257,7 +329,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _waveTimer = Timer.periodic(const Duration(seconds: 14), (_) => _wave());
       Timer(const Duration(milliseconds: 600), _wave);
     }
-    unawaited(_connect());
+    unawaited(_start());
     unawaited(_checkVoice());
   }
 
@@ -308,6 +380,47 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   // ------------------------------------------------------------------ जुड़ना
+
+  /// सहेजे पहले उत्तर: {कुंजी: रिले का JSON}, आख़िरी 60
+  static const cacheKey = 'oprep_ait_answers_v1';
+
+  Future<void> _start() async {
+    final q = widget.question;
+    if (q == null) return _connect();
+    final st = AppScope.read(context);
+    final hit = st.store.read(cacheKey)?[q.key];
+    if (hit is Map) {
+      mode ??= 'slow';
+      setState(() {
+        _phase = _Phase.ready;
+        _q = q.ask;
+      });
+      _newRun();
+      _startAnswer(AitReply(hit), _run);
+      await _api.resolveBase();
+      final r = await _api.quota();
+      if (mounted && r.ok) setState(() => _quota = AitQuota.from(r.json) ?? _quota);
+      return;
+    }
+    await _connect();
+    if (mounted && _phase == _Phase.ready) {
+      _ctx.clear();
+      _clarifies = 0;
+      await _ask(q.ask);
+    }
+  }
+
+  void _keep(Map j) {
+    final q = widget.question;
+    if (q == null || _q != q.ask) return;
+    final store = AppScope.read(context).store;
+    final m = Map<String, dynamic>.of(store.read(cacheKey) ?? const {})..remove(q.key);
+    while (m.length >= 60) {
+      m.remove(m.keys.first);
+    }
+    m[q.key] = {for (final e in j.entries) if (e.key != 'quota') '${e.key}': e.value};
+    store.write(cacheKey, m);
+  }
 
   Future<void> _connect() async {
     setState(() {
@@ -554,6 +667,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         _add(_Item(_K.msg, text: say));
         unawaited(_say(say, run));
       default:
+        if (rep.kind == 'answer') _keep(r.json);
         _startAnswer(rep, run);
     }
   }
@@ -572,6 +686,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _lastBoard = [for (final st in steps) ...st.board];
     _solving = stepPlays.isNotEmpty || ans.isNotEmpty;
     _ans = rep.answer.trim();
+    // प्रश्न से आए हों: हमारी कुंजी हमेशा बोर्ड पर; AI का उत्तर अलग निकले तो साफ़ बात
+    if (widget.question case final wq? when _q == wq.ask) {
+      ans.add(_Play(_Item(_K.msg, text: _s.f('ax_key', {'a': wq.right})), ''));
+      if (wq.differs(rep.answer)) ans.add(_Play(_Item(_K.msg, text: _s.t('ax_diff')), ''));
+    }
     _full = [...stepPlays, ...ans];
     _groups.clear();
     if (mode == 'slow') {
@@ -638,11 +757,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _toEnd(); // लिखने का खाना लौटने से बोर्ड छोटा हुआ: उत्तर छिपे नहीं
   }
 
-  /// गेट: "फिर से समझाओ" (relay v1.2: follow {again, depth, prev}) — मुफ़्त, गिनती नहीं कटती।
+  /// गेट: "फिर से समझाओ" (relay v1.2: follow {again, depth, prev}; v1.4 से 1 डाउट)।
   /// सफल → बोर्ड साफ़, "फिर से, आसान तरीके से" + नए कदम (कलम-निशान सहित) + उत्तर, फिर गेट (depth 3 के बाद नहीं)।
   Future<void> again() async {
     final id = _doubtId;
     if (id == null || _busy || _practicing || _depth >= 3 || _againOff || _overLimit()) return;
+    if (!await _afford()) return;
+    if (_busy || _doubtId != id) return;
     final s = _s;
     final depth = _depth + 1;
     final wasGate = _gate;
@@ -674,11 +795,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _line = line;
     });
     if (!r.ok) {
-      if (r.off || const {0, 429, 503}.contains(r.status)) {
+      if (r.off || const {0, 402, 429, 503}.contains(r.status)) {
         await _handleError(r);
         if (mounted && _phase == _Phase.ready) setState(() => _gate = wasGate);
       } else {
-        // 402/404/500…: "फिर से" मुफ़्त है — रिचार्ज पन्ना नहीं, साफ़ पंक्ति
+        // 404/500…: साफ़ पंक्ति
         back(s.t('aitg_fail'));
       }
       return;
@@ -756,7 +877,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     }
   }
 
-  /// "तेज़ पढ़ाएँ": इसी सवाल का सबसे छोटा तरीका (follow, मुफ़्त); एक डाउट-हल पर एक ही अनुरोध
+  /// "तेज़ पढ़ाएँ": इसी सवाल का सबसे छोटा तरीका (follow, 1 डाउट); एक डाउट-हल पर एक ही अनुरोध
   Future<void> teachFaster() async {
     final id = _doubtId;
     if (id == null || _busy) return;
@@ -774,7 +895,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _showPlays(had);
       return;
     }
-    if (_overLimit()) return;
+    if (_overLimit() || !await _afford()) return;
+    if (_busy || _doubtId != id) return;
     final wasGate = _gate;
     _hold();
     final run = _run;
@@ -786,17 +908,17 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _line = s.t('aitf_think');
     });
     _extras++;
-    final r = await _api.follow(doubtId: id, step: _stepShown, q: _shortAsk(), mode: 'fast', teacher: teacher, lang: _lang);
+    final r = await _api.follow(doubtId: id, step: _stepShown, q: _shortAsk(), mode: 'fast', teacher: teacher, lang: _lang, expect: _ans);
     if (!mounted || run != _run) return;
     setState(() => _busy = false);
     final rep = AitReply(r.json);
     final ok = r.ok && (rep.say.trim().isNotEmpty || rep.board.isNotEmpty) && _agrees(rep.board);
     if (!ok) {
-      if (r.off || const {0, 429, 503}.contains(r.status)) await _handleError(r);
+      if (r.off || const {0, 402, 429, 503}.contains(r.status)) await _handleError(r);
       if (!mounted || _phase != _Phase.ready) return;
       setState(() {
         _gate = wasGate;
-        if (r.ok || !const {0, 429, 503}.contains(r.status)) {
+        if (r.ok || !const {0, 402, 429, 503}.contains(r.status)) {
           _st = _St.you;
           _line = s.t('aitf_fail');
         }
@@ -827,6 +949,10 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   Future<void> _sendFollow(String q) async {
+    if (!await _afford() || _doubtId == null) {
+      if (mounted) _input.text = q; // लिखा सवाल न खोए
+      return;
+    }
     final wasGate = _gate;
     _hold();
     final run = _run;
@@ -889,7 +1015,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     final key = switch (r.status) {
       // रिले की छात्र-वार सीमा (relay_limits): 1 मिनट रुकने से नहीं खुलती, इसलिए अलग वाक्य
       429 => r.json['error'] == 'extra_limit' ? 'aitx_max' : 'ait_e429',
-      503 => 'ait_e503',
+      // मुफ़्त हिस्सा पूरा (सबका मिलाकर), ख़रीदे डाउट तब भी चलते हैं; Play वाले build में ख़रीद की बात नहीं
+      503 => r.json['error'] == 'busy' && _perTap && Flavor.isDirect && (AitQuota.from(r.json['quota'])?.paidLeft ?? 1) == 0 ? 'ait_free_busy' : 'ait_e503',
       0 => 'ait_enet',
       _ => 'ait_eother',
     };
@@ -952,11 +1079,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       'यह समझाइश समझ में आ गई थी; छात्र उसी तरह के इस अभ्यास सवाल पर अटका है: "$q"। नमूना उदाहरण नहीं, ठीक यही सवाल इन्हीं संख्याओं से '
       'शुरू से उत्तर तक हल करके समझाना है; "answer" में इसी सवाल का उत्तर।';
 
-  /// "आप समझाइए": टीचर यही अभ्यास-सवाल कदम-दर-कदम हल करें (again, मुफ़्त)। जवाब न मिले तो संकेत और उत्तर तो फ़ोन में ही हैं —
+  /// "आप समझाइए": टीचर यही अभ्यास-सवाल कदम-दर-कदम हल करें (again, 1 डाउट)। जवाब न मिले तो संकेत और उत्तर तो फ़ोन में ही हैं —
   /// छात्र कभी ख़ाली हाथ नहीं लौटता।
   Future<void> explainPractice() async {
     final p = _practice, id = _doubtId;
     if (p == null || id == null || !_practicing || _busy) return;
+    if (!await _afford()) return;
+    if (_busy || !_practicing || _doubtId != id) return;
     final s = _s;
     _newRun();
     final run = _run;
@@ -968,7 +1097,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _line = s.t('aitp_think_$teacher');
     });
     // सीमा पूरी हो तो अनुरोध नहीं: नीचे फ़ोन में रखा संकेत और उत्तर दिखता है
-    final r = _extras >= maxExtras ? const AitResult(429) : await _api.again(doubtId: id, depth: 1, prev: _solveAsk(p.q), q: '${s.t('aitp_req')}: ${p.q}', mode: mode ?? 'slow', teacher: teacher, lang: _lang);
+    final r = _extras >= maxExtras && !_perTap ? const AitResult(429) : await _api.again(doubtId: id, depth: 1, prev: _solveAsk(p.q), q: '${s.t('aitp_req')}: ${p.q}', mode: mode ?? 'slow', teacher: teacher, lang: _lang, expect: p.ans);
     if (!mounted || run != _run) return;
     _extras++;
     final rep = AitReply(r.json);
@@ -1279,10 +1408,10 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.bolt_rounded, size: 15, color: free <= 1 && q != null ? G.red : G.gold2),
+                      Icon(Icons.bolt_rounded, size: 15, color: q != null && q.left <= 1 ? G.red : G.gold2),
                       Flexible(
                         child: Text(
-                          q == null || !on ? '—' : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
+                          q == null || !on ? '—' : free == 0 && q.paidLeft > 0 ? s.f('ait_left_paid', {'n': q.paidLeft}) : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
                           key: const ValueKey('ait_left'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1306,7 +1435,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                           ),
                         ),
                       ],
-                      if (q != null && q.paidLeft > 0 && on) ...[
+                      if (q != null && q.paidLeft > 0 && free > 0 && on) ...[
                         const SizedBox(width: 4),
                         Text(
                           s.f('ait_paid', {'n': q.paidLeft}),
@@ -1877,14 +2006,16 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       // नमूने का dGate: पूरा हल लिखने के बाद केवल दो बटन
       acts.add((GameBtn(key: const ValueKey('aitg_ok'), label: s.t('aitg_ok'), icon: Icons.check_rounded, height: 44, onTap: _gateOk), 1));
       acts.add((
-        GameBtn(
-          key: const ValueKey('aitg_again'),
-          label: s.t('aitg_again'),
-          icon: Icons.lightbulb_outline_rounded,
-          kind: GameBtnKind.dark,
-          height: 44,
-          fontSize: 13.5,
-          onTap: _depth >= 3 || _againOff ? null : again,
+        _cost(
+          GameBtn(
+            key: const ValueKey('aitg_again'),
+            label: s.t('aitg_again'),
+            icon: Icons.lightbulb_outline_rounded,
+            kind: GameBtnKind.dark,
+            height: 44,
+            fontSize: 13.5,
+            onTap: _depth >= 3 || _againOff ? null : again,
+          ),
         ),
         1,
       ));
@@ -1910,7 +2041,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       }
       if (_doubtId != null) {
         acts.add((
-          GameBtn(
+          _cost(GameBtn(
             key: const ValueKey('ait_more'),
             label: s.t('ait_more'),
             icon: Icons.back_hand_rounded,
@@ -1923,7 +2054,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               setState(() => _follow = !_follow);
               if (_follow) _focus.requestFocus();
             },
-          ),
+          )),
           5,
         ));
       }
@@ -1960,6 +2091,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (ready && _perTap && !_busy && _doubtId != null && _items.isNotEmpty && !_typingNow) _costLine(s),
           if (acts.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -1976,6 +2108,44 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       ),
     );
   }
+
+  /// इस बटन से नया जवाब आएगा (1 डाउट): कोने में ⚡; अर्थ ऊपर की पंक्ति ([_costLine]) में
+  Widget _cost(Widget child, {bool on = true}) => !_perTap || !on
+      ? child
+      : Stack(
+          children: [
+            child,
+            const Positioned(top: 5, right: 7, child: ExcludeSemantics(child: Icon(Icons.bolt_rounded, key: ValueKey('ait_bolt'), size: 13, color: G.gold2))),
+          ],
+        );
+
+  Widget _costLine(S s) {
+    final n = _quota!.left;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.bolt_rounded, size: 15, color: n == 0 ? G.red : G.gold2),
+          const SizedBox(width: 2),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                s.f(n > 0 ? 'ait_tap_cost' : (Flavor.isDirect ? 'ait_tap_zero' : 'ait_tap_zero_p'), {'n': n}),
+                key: const ValueKey('ait_cost_line'),
+                maxLines: 1,
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: n == 0 ? G.red : G.text, height: 1.2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "धीरे" से नया जवाब बनेगा? (सहेजा पूरा हल लौटना या चलते हल को कदमों में करना मुफ़्त है)
+  bool get _slowerCosts => !(_shortOn && _full.isNotEmpty) && _depth < 3 && !_againOff && !(mode != 'slow' && _full.length > 2 && (_playing || _groups.isNotEmpty));
 
   /// चार नियंत्रण कब: कोई डाउट बोर्ड पर हो, और छात्र न लिख रहा हो, न अभ्यास कर रहा हो
   bool _levels(bool ready) => ready && !_practicing && !_follow && _doubtId != null && _items.isNotEmpty && !_typingNow;
@@ -2015,7 +2185,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: _PadKey(
+          child: _cost(on: _slowerCosts, _PadKey(
             key: const ValueKey('ait_slower'),
             label: '▼ ${s.t('aitc_slow')}',
             say: s.t('aitc_slow_say'),
@@ -2023,11 +2193,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             size: 14,
             on: mode == 'slow',
             onTap: _busy ? null : teachSlower,
-          ),
+          )),
         ),
         const SizedBox(width: 2),
         Expanded(
-          child: _PadKey(
+          child: _cost(on: !_shortOn && _short == null, _PadKey(
             key: const ValueKey('ait_faster'),
             label: '▲ ${s.t('aitc_fast')}',
             say: s.t('aitc_fast_say'),
@@ -2035,7 +2205,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             size: 14,
             on: mode == 'fast',
             onTap: _busy ? null : teachFaster,
-          ),
+          )),
         ),
       ],
     ),
@@ -2129,7 +2299,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           children: [
             Expanded(
               flex: 5,
-              child: GameBtn(
+              child: _cost(GameBtn(
                 key: const ValueKey('ait_explain'),
                 label: s.t('aitp_explain'),
                 icon: Icons.co_present_rounded,
@@ -2137,7 +2307,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 color: G.gold2,
                 height: 42,
                 onTap: explainPractice,
-              ),
+              )),
             ),
             const SizedBox(width: 6),
             Expanded(

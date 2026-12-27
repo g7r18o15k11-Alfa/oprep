@@ -68,7 +68,7 @@ class _TodayTabState extends State<TodayTab> {
       if (mounted) st.settle();
     });
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
       children: [
         // ऊपरी प्लेयर-पट्टी/शीर्षक/औज़ार अब HomeShell में (हर टैब पर एक जैसे) — यहाँ दोहराए नहीं
         // निदेशक (दूसरा फ़ीडबैक, 19 दिसं): आज पन्ने के ऊपर ही परीक्षा बदलने का विकल्प (वही परीक्षा-शीट)
@@ -119,8 +119,8 @@ class AajExamBar extends StatelessWidget {
           strength: .28,
           shape: shape,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 42),
-            padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.fromLTRB(12, 1, 8, 1),
             decoration: const ShapeDecoration(
               shape: shape,
               gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFCDBF95), Duo(0xFF141C3D, 0xFFF4EBD3)]),
@@ -136,7 +136,7 @@ class AajExamBar extends StatelessWidget {
                       s.t('exam_short_${st.exam}'),
                       key: const ValueKey('aaj_exam_name'),
                       maxLines: 1,
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 21, color: G.gold1, height: 1.15),
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: G.gold1, height: 1.15),
                     ),
                   ),
                 ),
@@ -257,7 +257,7 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
         child: RepaintBoundary(child: AnimatedBuilder(
           animation: _c,
           builder: (context, child) => Container(
-            height: 42,
+            height: 36,
             constraints: BoxConstraints(minWidth: narrow ? 74 : 98, maxWidth: narrow ? 82 : 116),
             padding: EdgeInsets.fromLTRB(narrow ? 6 : 9, 0, narrow ? 7 : 10, 0),
             decoration: ShapeDecoration(
@@ -501,7 +501,8 @@ class LangDropChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final hi = enMissing || st.lang == 'hi';
-    final label = compact ? (hi ? 'हिं' : 'EN') : st.s.t('ga_lang_chip');
+    if (!compact) return LangPair(hi: hi, onPick: (l) => l == 'en' && enMissing ? toast(context, st.s.t('en_missing')) : (l == st.lang ? null : st.setLang(l)));
+    final label = hi ? 'हिं' : 'EN';
     const shape = SlantBorder(slant: 6);
     return Semantics(
       button: true,
@@ -546,6 +547,49 @@ class LangDropChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "हिंदी | English" (निदेशक, 27 दिसं): सीधे दोनों नाम, चुना हुआ सुनहरा; एक छुअन में बदले
+class LangPair extends StatelessWidget {
+  const LangPair({super.key, required this.hi, required this.onPick});
+  final bool hi;
+  final ValueChanged<String> onPick;
+
+  Widget _seg(String id, String label) {
+    final on = hi == (id == 'hi');
+    return Semantics(
+      button: true,
+      selected: on,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: ValueKey('lang_seg_$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onPick(id),
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: 28,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              decoration: ShapeDecoration(
+                shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.1)),
+                gradient: on
+                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : const LinearGradient(colors: [Duo(0xFF1C2342, 0xFFF4EBD3), Duo(0xFF151A33, 0xFFF4EBD3)]),
+              ),
+              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, height: 1.1, color: on ? G.onGold : C.hi)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(key: const ValueKey('lang_chip'), mainAxisSize: MainAxisSize.min, children: [_seg('hi', 'हिंदी'), const SizedBox(width: 2), _seg('en', 'English')]);
 }
 
 /// षट्कोण आकार (अवतार का सुनहरा फ़्रेम)
@@ -667,12 +711,12 @@ class StudyBar extends StatelessWidget {
 
 /// मिशन के हर काम का आइकन, रंग, क्रिया
 (IconData, Color) missionLook(String id) => switch (id) {
-  'notes' => (Icons.menu_book_rounded, C.notes),
+  'news' => (Icons.campaign_rounded, C.notes),
+  'fix' => (Icons.replay_rounded, G.danger2),
   'ol' => (Icons.bolt_rounded, C.ol),
   'quiz' => (Icons.quiz_rounded, C.mcq),
   'paper' => (Icons.description_rounded, C.mock),
   'room' => (Icons.timer_rounded, C.ol),
-  'arcade' => (Icons.sports_esports_rounded, C.games),
   'ess' => (Icons.inventory_2_rounded, C.kit),
   'ca' => (Icons.newspaper_rounded, C.ca),
   _ => (Icons.directions_run_rounded, C.physical),

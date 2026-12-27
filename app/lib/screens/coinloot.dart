@@ -1123,6 +1123,8 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     if (res == null) return const [SizedBox(height: 40), Loading()];
     final lang = st.mcqLangFor(r.exam);
     final cancel = res.why == 'cancel';
+    // हफ़्ते का काम "दोस्त को चुनौती दो": दो या ज़्यादा खिलाड़ियों का पूरा हुआ मैच
+    if (!cancel && r.players.length > 1) WidgetsBinding.instance.addPostFrameCallback((_) => st.progress.markWeek('loot', r.id));
     final net = res.net;
     final k = cancel || net == 0 ? CommPalette.of().accent : (net > 0 ? G.green : G.red);
     return [

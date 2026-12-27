@@ -16,8 +16,8 @@ class PlayerBar extends StatelessWidget {
   /// खुले अंदर के पन्ने (कम्युनिटी आदि) false देते हैं।
   final bool coinTarget;
 
-  /// पट्टी की ऊँचाई (320×640 पर ऊपरी हिस्से का बजट: PlayerBar + PageTitle + PageToolsRow ≈ 148 dp)
-  static const double height = 56;
+  /// पट्टी की ऊँचाई (320×640 पर ऊपरी हिस्से का बजट: PlayerBar + PageTitle + PageToolsRow ≈ 138 dp)
+  static const double height = 50;
 
   /// ☰ — null = मेनू बटन नहीं (जैसे ऊपर कोई और route)
   final VoidCallback? onMenu;
@@ -45,7 +45,7 @@ class PlayerBar extends StatelessWidget {
     return Container(
       key: const ValueKey('home_header'),
       height: height,
-      margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      margin: const EdgeInsets.fromLTRB(8, 3, 8, 0),
       padding: const EdgeInsets.fromLTRB(4, 0, 8, 0),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: 1.3)),

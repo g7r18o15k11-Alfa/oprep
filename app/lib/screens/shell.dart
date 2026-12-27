@@ -5,6 +5,8 @@ import '../core/tts.dart' show Speaker;
 import '../core/voice_guide.dart';
 
 import 'package:flutter/services.dart';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/legal_notice.dart';
@@ -20,6 +22,7 @@ import '../widgets/today/job_alerts.dart';
 import 'community.dart';
 import 'home.dart';
 import 'leaderboard.dart';
+import 'news.dart' show maybeShowNews;
 import 'progress.dart';
 import 'room.dart';
 import 'study.dart';
@@ -130,6 +133,12 @@ class HomeShellState extends State<HomeShell> {
     super.didChangeDependencies();
     AppScope.of(context); // feed/दिन बदलने पर फिर चले
     _jobAlerts();
+    // आज का समाचार: घर वाला पन्ना सामने आते ही (खेल/टेस्ट से लौटने पर भी यहीं से), दिन में एक बार
+    if (ModalRoute.of(context)?.isCurrent ?? true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) maybeShowNews(context);
+      });
+    }
     final n = AppScope.read(context).roomCompleted;
     if (_roomDone != n) {
       _roomDone?.removeListener(_onRoomDone);
@@ -205,7 +214,7 @@ class HomeShellState extends State<HomeShell> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: C.bg,
-        drawer: SizedBox(width: w * .8 > 320 ? 320 : w * .8, child: const AppDrawer()),
+        drawer: SizedBox(width: math.min(w * .89, 380), child: const AppDrawer()),
         drawerScrimColor: const Color(0x99000000),
         // बाएँ किनारे से खींचना Android के back-gesture से टकराता है — सिर्फ़ 3-बटन navigation पर
         drawerEnableOpenDragGesture: MediaQuery.systemGestureInsetsOf(context).left == 0,
@@ -226,11 +235,15 @@ class HomeShellState extends State<HomeShell> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               PlayerBar(onMenu: openMenu),
               const SizedBox(height: 4),
-              PageTitle(
-                s.t(tabTitleKeys[_index]),
-                key: ValueKey('page_title_$_index'),
-                trailingRow: PageToolsRow(voiceId: VoiceGuide.tabIds[_index], streak: _index == 0),
-              ),
+              // "आज" की एक ही सुनहरी पट्टी "आज का मिशन 1/6" मिशन-सूची के ठीक ऊपर है (निदेशक, 27 दिसं: "डबल डबल" नहीं)
+              if (_index == 0)
+                const PageToolsRow(voiceId: 'today', streak: true)
+              else
+                PageTitle(
+                  s.t(tabTitleKeys[_index]),
+                  key: ValueKey('page_title_$_index'),
+                  trailingRow: PageToolsRow(voiceId: VoiceGuide.tabIds[_index]),
+                ),
               Expanded(
                 child: IndexedStack(
                   index: _index,

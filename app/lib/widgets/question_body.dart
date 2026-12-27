@@ -4,6 +4,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oprep_style/oprep_style.dart' show codeText, isReasoning;
+
 import '../content/models.dart';
 import '../content/qlayout.dart';
 import '../core/l10n.dart';
@@ -78,17 +80,17 @@ class QuestionBody extends StatelessWidget {
     return switch (lay) {
       MatchLayout m when !table => _stem([m.stem, m.tail].where((x) => x.isNotEmpty).join('\n'), dense),
       MatchLayout m => _MatchView(m: m, lang: lang, dense: dense),
-      ListLayout l => _ListView(l: l, dense: dense),
+      ListLayout l => _ListView(l: l, dense: dense, reasoning: isReasoning(q.subject)),
       AssertionLayout a => _AssertionView(a: a, dense: dense),
-      _ => _stem(breakLines(text), dense),
+      _ => _stem(breakLines(text), dense, isReasoning(q.subject)),
     };
   }
 }
 
-Widget _stem(String s, bool dense) => Text(s, style: dense ? questionStyle.copyWith(fontSize: 14.5) : questionStyle);
-Widget _tail(String s, bool dense) => Padding(
+Widget _stem(String s, bool dense, [bool r = false]) => codeText(s, reasoning: r, style: dense ? questionStyle.copyWith(fontSize: 14.5) : questionStyle);
+Widget _tail(String s, bool dense, [bool r = false]) => Padding(
       padding: EdgeInsets.only(top: dense ? 5 : 10),
-      child: Text(s, style: TextStyle(fontSize: dense ? 14.5 : 17, fontWeight: FontWeight.w700, height: 1.45, color: C.text)),
+      child: codeText(s, reasoning: r, style: TextStyle(fontSize: dense ? 14.5 : 17, fontWeight: FontWeight.w700, height: 1.45, color: C.text)),
     );
 
 // ---------------------------------------------------------------- सुमेलन
@@ -132,7 +134,7 @@ class MatchTable extends StatelessWidget {
                 : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _Label(it.label, width: labelW, narrow: narrow, color: color),
                     SizedBox(width: narrow ? 5 : 7),
-                    Expanded(child: Text(it.text, style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600, height: 1.35, color: C.text))),
+                    Expanded(child: codeText(it.text, style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600, height: 1.35, color: C.text))),
                   ]),
           );
       Widget head(String h) => Padding(
@@ -237,7 +239,7 @@ class MatchAnswerTable extends StatelessWidget {
             _Label(it.label, width: w, narrow: narrow, color: label),
             SizedBox(width: narrow ? 5 : 7),
             Expanded(
-              child: Text(it.text, style: TextStyle(fontSize: fs, fontWeight: weight, height: 1.35, color: text)),
+              child: codeText(it.text, style: TextStyle(fontSize: fs, fontWeight: weight, height: 1.35, color: text)),
             ),
           ]);
       Widget head(String h) => Padding(
@@ -291,15 +293,15 @@ class MatchAnswerTable extends StatelessWidget {
 // ---------------------------------------------------------------- कथन / क्रम
 
 class _ListView extends StatelessWidget {
-  const _ListView({required this.l, required this.dense});
-  final bool dense;
+  const _ListView({required this.l, required this.dense, this.reasoning = false});
+  final bool dense, reasoning;
   final ListLayout l;
   @override
   Widget build(BuildContext context) {
     final item = TextStyle(fontSize: dense ? 14 : 17, fontWeight: FontWeight.w600, height: dense ? 1.38 : 1.45, color: C.text);
     final gap = dense ? 4.0 : 8.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (l.stem.isNotEmpty) ...[_stem(l.stem, dense), SizedBox(height: dense ? 5 : 10)],
+      if (l.stem.isNotEmpty) ...[_stem(l.stem, dense, reasoning), SizedBox(height: dense ? 5 : 10)],
       // लटकता हाशिया: क्रमांक का स्तंभ, पाठ उसके दाएँ लिपटे
       Table(
         columnWidths: const {0: IntrinsicColumnWidth(), 1: FlexColumnWidth()},
@@ -310,11 +312,11 @@ class _ListView extends StatelessWidget {
                 padding: EdgeInsets.only(right: dense ? 7 : 10, bottom: gap),
                 child: Text(it.label, style: numStyle(dense ? 13.5 : 16, color: C.mcq).copyWith(height: dense ? 1.43 : 1.55, fontWeight: FontWeight.w700)),
               ),
-              Padding(padding: EdgeInsets.only(bottom: gap), child: Text(it.text, style: item)),
+              Padding(padding: EdgeInsets.only(bottom: gap), child: codeText(it.text, reasoning: reasoning, style: item)),
             ]),
         ],
       ),
-      if (l.tail.isNotEmpty) _tail(l.tail, dense),
+      if (l.tail.isNotEmpty) _tail(l.tail, dense, reasoning),
     ]);
   }
 }

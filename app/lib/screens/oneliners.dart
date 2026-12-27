@@ -13,6 +13,8 @@ import '../core/read_spots.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
+import '../widgets/q_tools.dart';
+import '../widgets/diary_edge.dart';
 import '../widgets/common.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/mcq_result_box.dart' show SlimBtn;
@@ -694,7 +696,12 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && fullscreen) setFullscreen(false);
       },
+      child: DiaryEdge(
+      target: widget.topic != null
+          ? DiaryTarget.topic(widget.exam, widget.topic!, st.lang)
+          : DiaryTarget('s:${widget.exam}|${widget.title}', {'kind': 'ol', 'exam': widget.exam, 'topicName': widget.title}),
       child: Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: full ? null : AppBar(
         titleSpacing: narrow ? 0 : null,
         title: FittedBox(
@@ -744,6 +751,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
                     final card = OneLinerCard(
                       key: ValueKey('ol_${from + i}'),
                       item: items[i],
+                      exam: widget.exam,
                       active: _playing && _line == from + i,
                       back: _back == from + i,
                       onOpen: () => _openFacts(items[i]),
@@ -785,6 +793,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
             ],
           ),
         ),
+      ),
       ),
       ),
       ),
@@ -1066,7 +1075,10 @@ class OlLangChip extends StatelessWidget {
 /// दौर 2 (निदेशक): क्रम-संख्या और 🔊 नहीं (बाएँ-दाएँ का हाशिया ख़त्म, पाठ पूरी चौड़ाई में); प्रश्न और उत्तर का फ़ॉन्ट-आकार,
 /// प्रकार और मोटाई एक ही — केवल रंग अलग (उत्तर वन-लाइनर के फ़िरोज़ी रंग में)।
 class OneLinerCard extends StatelessWidget {
-  const OneLinerCard({super.key, required this.item, this.onOpen, this.active = false, this.back = false});
+  const OneLinerCard({super.key, required this.item, this.exam, this.onOpen, this.active = false, this.back = false});
+
+  /// ⭐ के लिए; null = ⭐ नहीं
+  final String? exam;
 
   /// "यहीं छोड़ा था": खुलते ही जिस पंक्ति पर लौटे (हल्की सुनहरी किनार)
   final bool back;
@@ -1091,6 +1103,8 @@ class OneLinerCard extends StatelessWidget {
     final arrow = text.indexOf('→');
     final hasFacts = (item.oneLiner?.facts.isNotEmpty ?? false) || (item.question?.facts.isNotEmpty ?? false);
     const base = textStyle;
+    final e = exam, o = item.oneLiner, q = item.question;
+    final fav = e == null ? null : (o != null ? favOfOneLiner(o, e, st.lang) : (q != null ? favOfQuestion(q, exam: e, lang: st.lang) : null));
     final edge = active ? G.cyan : back ? G.gold2 : item.isMistake ? C.medium : C.line;
     return Material(
       color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFDF6),
@@ -1104,8 +1118,8 @@ class OneLinerCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: edge, width: active || back ? 2 : 1),
           ),
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-          child: Column(
+          padding: EdgeInsets.fromLTRB(10, 8, fav == null ? 10 : 8, 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (item.isMistake) ...[
@@ -1132,7 +1146,7 @@ class OneLinerCard extends StatelessWidget {
                 ),
               ],
             ],
-          ),
+          )), if (fav != null) Transform.translate(offset: const Offset(0, -10), child: FavStar(fav, width: 34, size: 21))]),
         ),
       ),
     );

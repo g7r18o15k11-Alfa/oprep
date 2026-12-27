@@ -1,5 +1,7 @@
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/mcq_resume.dart';
+import '../core/topic_trend.dart';
 import '../engine/qfilter.dart';
 import '../engine/schedule.dart';
 import 'game_practice.dart' show kUnsureMarking;
@@ -39,10 +41,65 @@ class Launch {
     );
   }
 
+  /// इस हफ़्ते का अपना टेस्ट। अधूरा हो (पिछले हफ़्ते का भी) तो वही प्रश्न लौटते हैं; startTest "आगे से करें" पूछता है।
+  static Future<TestSpec?> weekTest(AppState st, String exam, {bool resumeLast = false}) async {
+    final p = st.progress;
+    final week = resumeLast ? (weekUnfinished(st, exam) ?? p.week) : p.week;
+    var qs = <Question>[];
+    final saved = p.weekTests['$exam|$week'];
+    if (saved != null) qs = await st.builder.weekTestSaved(exam, saved);
+    if (qs.isEmpty && !resumeLast) {
+      final trend = await TopicTrends.load(exam);
+      qs = await st.builder.weekTest(exam, p.studiedTopics(exam, week), st.weekMistakes(exam), (t) {
+        final w = trend?.topics[t.id];
+        return w == null ? t.pyq5 : w.now;
+      });
+      if (qs.isEmpty) return null;
+      p.keepWeekTest(exam, week, [for (final q in qs) '${q.id}|${q.topic}']);
+    }
+    if (qs.isEmpty) return null;
+    final w = (await st.repo.info(exam)).written;
+    final total = (w?['questions'] as num?)?.toInt() ?? 100, min = (w?['duration_min'] as num?)?.toInt() ?? 90;
+    return TestSpec(
+      kind: 'week_test',
+      exam: exam,
+      title: st.s.t('wk_test_t'),
+      questions: qs,
+      examMode: true,
+      durationSec: (min * 60 * qs.length / total).round(),
+      perCorrect: (w?['marks_per_q'] as num?)?.toDouble() ?? 1,
+      perWrong: (w?['negative'] as num?)?.toDouble() ?? 0,
+      weekKey: week,
+    );
+  }
+
+  /// पिछले हफ़्ते का अधूरा साप्ताहिक टेस्ट (हफ़्ते की पहचान) — null = कोई नहीं
+  static String? weekUnfinished(AppState st, String exam) {
+    final bank = McqResumeBank.of(st);
+    for (final k in st.progress.weekTests.keys) {
+      final i = k.indexOf('|');
+      final week = k.substring(i + 1);
+      if (k.substring(0, i) != exam || week == st.progress.week) continue;
+      if (bank.read(mcqResumeKey(exam, 'week_test', week, ''))?.resumable ?? false) return week;
+    }
+    return null;
+  }
+
+  /// इस हफ़्ते की ग़लतियाँ (हफ़्ते का काम)
+  static Future<TestSpec?> weekMistakes(AppState st, String exam) async {
+    final qs = await st.builder.resolveMistakes(st.weekMistakes(exam).take(30).toList());
+    final n = qs.length < 10 ? qs.length : 10;
+    return TestSpec(kind: 'week_fix', exam: exam, title: st.s.t('wk_fix_t'), questions: qs, count: n, minCount: n);
+  }
+
+  /// इस बार खुले असली पुराने पेपर (हफ़्ते के काम में "पुराना पेपर" और "मॉक" अलग गिनने को)
+  static final Set<String> pyqRefs = {};
+
   /// पूरा पेपर (PYQ/PRAHAR मॉक) — परीक्षा-मोड, उलटी गिनती, अपने-आप जमा
   static Future<TestSpec?> mock(AppState st, String exam, MockMeta m, {String? weekKey, bool late = false}) async {
     final mk = await st.repo.mock(exam, m.id);
     if (mk == null) return null;
+    if (m.isPyq) pyqRefs.add('$exam|${m.id}');
     final note = m.marking.basis == 'mock_file'
         ? st.s.f('marking_mock', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)})
         : kUnsureMarking.contains(exam)

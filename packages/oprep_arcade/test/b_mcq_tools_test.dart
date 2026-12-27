@@ -119,7 +119,7 @@ void main() {
     expect(find.descendant(of: box, matching: find.byType(ListView)), findsOneWidget);
     Finder inRow(int i, String text) => find.descendant(of: find.byKey(ValueKey('mcq_review_$i')), matching: find.textContaining(text, findRichText: true));
     expect(inRow(0, 'सही'), findsWidgets);
-    expect(inRow(0, 'व्याख्या'), findsOneWidget);
+    expect(inRow(0, 'व्याख्या ▸'), findsOneWidget);
     await seeRow(t, 1);
     expect(inRow(1, 'ग़लत'), findsOneWidget);
     expect(inRow(1, 'नेहरू 2'), findsOneWidget, reason: 'आपका उत्तर');

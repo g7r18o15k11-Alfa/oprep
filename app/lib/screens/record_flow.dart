@@ -275,12 +275,13 @@ Future<bool> prepareRecording(BuildContext context, RecMode mode, {ArcadePlayInf
   final firstTime = !store.seen;
   final promo = mode != RecMode.game && await promoForCurrentUser(st);
   final sdk = await _rc.port.sdk();
+  final room = await _rc.port.longMinutes();
   if (!context.mounted) return false;
   final go = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (c) => RecordSetupSheet(prefs: store.prefs, mode: mode, promoAllowed: promo, sdk: sdk, firstTime: firstTime),
+    builder: (c) => RecordSetupSheet(prefs: store.prefs, mode: mode, promoAllowed: promo, sdk: sdk, firstTime: firstTime, room: room),
   );
   if (go != true) return false;
   store.seen = true;
@@ -295,7 +296,7 @@ Future<bool> prepareRecording(BuildContext context, RecMode mode, {ArcadePlayInf
 }
 
 class RecordSetupSheet extends StatefulWidget {
-  const RecordSetupSheet({super.key, required this.prefs, required this.mode, this.promoAllowed = false, this.sdk = 34, this.firstTime = false});
+  const RecordSetupSheet({super.key, required this.prefs, required this.mode, this.promoAllowed = false, this.sdk = 34, this.firstTime = false, this.room});
   final RecordPrefs prefs;
   final RecMode mode;
   final bool promoAllowed;
@@ -303,16 +304,23 @@ class RecordSetupSheet extends StatefulWidget {
 
   /// पहली बार: ऊपर छोटी सुरक्षा-सलाह (पहले अलग पन्ना था)
   final bool firstTime;
+
+  /// फ़ोन की जगह में लंबा वीडियो कितने मिनट का आएगा (null = पता नहीं)
+  final int? room;
   @override
   State<RecordSetupSheet> createState() => _RecordSetupSheetState();
 }
 
+/// 27 दिसं 2026 (निदेशक): सबसे ऊपर दो बड़े चुनाव, "छोटी रील" या "लंबा वीडियो" (YouTube पर समझाने के लिए, समय-सीमा नहीं);
+/// हर एक के नीचे केवल उसके काम के 3 चुनाव; पहचान, ज़िला, आवाज़ जैसी बाकी बातें "और सेटिंग" में।
 /// v0.3.8 (निदेशक): "वीडियो रिकॉर्डिंग की सेटिंग" — सुनहरी पट्टी; सिर्फ़ "वीडियो में क्या दिखे" (पहचान, ज़िला, चेहरा +
 /// उसका आकार, मेरी आवाज़) और आवाज़/संगीत। थीम, शुरू की पंक्ति, चेहरे के खाने का रंग/कोना और गिनती नहीं।
 /// "रिकॉर्डिंग शुरू करें" = रिकॉर्डिंग और खेल साथ-साथ (और कोई खिड़की नहीं)।
 class _RecordSetupSheetState extends State<RecordSetupSheet> {
   RecordPrefs get p => widget.prefs;
   bool get game => widget.mode == RecMode.game;
+  bool _more = false;
+  bool get _noRoom => p.long && widget.room != null && widget.room! < 2;
 
   @override
   void initState() {
@@ -373,11 +381,54 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                       onChanged: (v) => setState(() => p.promo = v),
                     ),
                   ),
-                // वीडियो में क्या दिखे
+                const SizedBox(height: 8),
+                IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final long in const [false, true]) ...[
+                      if (long) const SizedBox(width: 8),
+                      Expanded(
+                        child: _TypeCard(
+                          key: ValueKey(long ? 'rs_long' : 'rs_short'),
+                          icon: long ? Icons.smart_display_rounded : Icons.bolt_rounded,
+                          title: s.t(long ? 'rs_long' : (game ? 'rs_short' : 'rs_short_app')),
+                          sub: s.t(long ? 'rs_long_s' : (game ? 'rs_short_s' : 'rs_short_app_s')),
+                          selected: p.long == long,
+                          onTap: () => setState(() => p.long = long),
+                        ),
+                      ),
+                    ],
+                  ]),
+                ),
+                if (p.long && widget.room != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      widget.room! < 2 ? s.t('rs_room_no') : s.f('rs_room', {'m': widget.room! > 300 ? '300+' : widget.room!}),
+                      key: const ValueKey('rs_room'),
+                      textAlign: TextAlign.center,
+                      style: ts(13.5, w: FontWeight.w700, c: widget.room! < 10 ? C.redText : C.text, h: 1.35),
+                    ),
+                  ),
+                // केवल इस प्रकार के काम के चुनाव
                 SectionBox(
                   key: const ValueKey('rs_box_show'),
                   title: s.t('rs_show'),
                   icon: Icons.visibility_rounded,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    SwitchRow(key: const ValueKey('rs_face'), icon: Icons.face_rounded, color: C.ol, title: s.t('rec_cam'), sub: s.t('t8_rs_face_s'), value: p.face, onChanged: (v) => setState(() => p.face = v)),
+                    SwitchRow(key: const ValueKey('rs_mic'), icon: Icons.mic_rounded, color: C.ol, title: s.t('rec_mic'), sub: s.t('rec_mic_s'), value: p.mic, onChanged: (v) => setState(() => p.mic = v)),
+                    if (p.long)
+                      SwitchRow(key: const ValueKey('rs_clock'), icon: Icons.timer_rounded, color: C.ol, title: s.t('rs_clock'), sub: s.t('rs_clock_s'), value: p.longClock, onChanged: (v) => setState(() => p.longClock = v))
+                    else if (game)
+                      SwitchRow(key: const ValueKey('rs_music'), icon: Icons.music_note_rounded, color: C.ol, title: s.t('rs_music'), sub: s.t('rs_music_s'), value: p.music, onChanged: (v) => setState(() => p.music = v)),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                TonalBtn(s.t(_more ? 'rs_less' : 'rs_moreset'), key: const ValueKey('rs_moreset'), color: C.muted, icon: _more ? Icons.expand_less_rounded : Icons.tune_rounded, onPressed: () => setState(() => _more = !_more)),
+                if (_more) SectionBox(
+                  key: const ValueKey('rs_box_more'),
+                  title: s.t('rs_moreset'),
+                  icon: Icons.tune_rounded,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (!game && !p.promo)
                       SwitchRow(key: const ValueKey('rs_name'), icon: Icons.alternate_email_rounded, color: C.ol, title: s.t('rs_strip'), sub: s.t('rs_strip_s'), value: p.strip, onChanged: (v) => setState(() => p.strip = v)),
@@ -420,17 +471,6 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                     ],
                     if (game)
                       SwitchRow(key: const ValueKey('rs_district'), icon: Icons.place_rounded, color: C.ol, title: s.t('rs_district'), sub: s.t('rs_district_s'), value: p.showDistrict, onChanged: (v) => setState(() => p.showDistrict = v)),
-                    SwitchRow(key: const ValueKey('rs_face'), icon: Icons.face_rounded, color: C.ol, title: s.t('rec_cam'), sub: s.t('t8_rs_face_s'), value: p.face, onChanged: (v) => setState(() => p.face = v)),
-                    if (p.face) ...[
-                      _sub(s.t('t7_rs_face_h'), icon: Icons.crop_portrait_rounded),
-                      Row(children: [
-                        Expanded(child: _Choice(key: const ValueKey('rs_small'), label: s.t('t7_rs_small'), icon: Icons.crop_portrait_rounded, selected: !p.faceLarge, onTap: () => setState(() => p.faceLarge = false))),
-                        const SizedBox(width: 8),
-                        Expanded(child: _Choice(key: const ValueKey('rs_large'), label: s.t('t7_rs_large'), icon: Icons.portrait_rounded, selected: p.faceLarge, onTap: () => setState(() => p.faceLarge = true))),
-                      ]),
-                      const SizedBox(height: 6),
-                    ],
-                    SwitchRow(key: const ValueKey('rs_mic'), icon: Icons.mic_rounded, color: C.ol, title: s.t('rec_mic'), sub: s.t('rec_mic_s'), value: p.mic, onChanged: (v) => setState(() => p.mic = v)),
                     SwitchRow(
                       key: const ValueKey('rs_game_snd'),
                       icon: Icons.graphic_eq_rounded,
@@ -440,8 +480,6 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
                       value: p.gameSounds && !oldPhone,
                       onChanged: oldPhone ? null : (v) => setState(() => p.gameSounds = v),
                     ),
-                    if (game)
-                      SwitchRow(key: const ValueKey('rs_music'), icon: Icons.music_note_rounded, color: C.ol, title: s.t('rs_music'), sub: s.t('rs_music_s'), value: p.music, onChanged: (v) => setState(() => p.music = v)),
                     if (!game)
                       SwitchRow(key: const ValueKey('rs_touch'), icon: Icons.touch_app_rounded, color: C.ol, title: s.t('rs_touch'), sub: s.t('rs_touch_s'), value: p.touches, onChanged: (v) => setState(() => p.touches = v)),
                   ]),
@@ -459,9 +497,46 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-            child: PrimaryBtn(s.t('rec_go'), key: const ValueKey('rec_go'), icon: Icons.fiber_manual_record_rounded, color: const Color(0xFFFF5A5A), onPressed: () => Navigator.pop(context, true)),
+            child: PrimaryBtn(s.t('rec_go'), key: const ValueKey('rec_go'), icon: Icons.fiber_manual_record_rounded, color: const Color(0xFFFF5A5A), onPressed: _noRoom ? null : () => Navigator.pop(context, true)),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+/// रिकॉर्डिंग के प्रकार का बड़ा बटन: नाम + एक पंक्ति में किस काम का; चुना = सुनहरा
+class _TypeCard extends StatelessWidget {
+  const _TypeCard({super.key, required this.icon, required this.title, required this.sub, required this.selected, required this.onTap});
+  final IconData icon;
+  final String title, sub;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? const Color(0xFF1A1205) : C.text;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$title. $sub',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? const Color(0xFFFFB300) : C.fieldFill,
+        shape: SlantBorder(slant: 9, side: BorderSide(color: selected ? C.goldLight : C.fieldLine, width: selected ? 2 : 1.4)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(selected ? Icons.check_circle_rounded : icon, size: 24, color: selected ? fg : C.gold),
+              const SizedBox(height: 4),
+              Text(title, style: ts(16, w: FontWeight.w800, c: fg, h: 1.2)),
+              const SizedBox(height: 3),
+              Text(sub, style: ts(12.5, w: FontWeight.w600, c: selected ? fg : C.muted, h: 1.35)),
+            ]),
+          ),
+        ),
       ),
     );
   }
@@ -538,8 +613,9 @@ Future<bool> beginRecording(BuildContext context, {required RecMode mode, Arcade
     rc.cameraOn = false;
     if (context.mounted) toast(context, s.t('rec_cam_busy'));
   }
-  rc.placeBubble(p.corner);
-  final ok = await rc.start(mode: mode, gameAudio: p.gameSounds);
+  rc.bubble = p.facePos == null ? null : Offset(p.facePos!.$1, p.facePos!.$2);
+  RecordSession.instance.lastSummary = null;
+  final ok = await rc.start(mode: mode, gameAudio: p.gameSounds, long: p.long);
   if (!ok) {
     await FaceCam.instance.close();
     if (context.mounted && rc.error != null) toast(context, s.t(rc.error!));
@@ -560,6 +636,7 @@ Future<void> finishWithOutro({ArcadePlaySummary? summary}) async {
   final ses = RecordSession.instance;
   if (!rc.recording || ses.finishing) return;
   ses.finishing = true;
+  if (summary == null) rc.freeze.value++; // "बंद करें" छूते ही खेल रुके (outro चलते समय प्रश्न न भागे)
   try {
     if (rc.paused) await rc.resume();
     final d = RecOutroData(
@@ -618,10 +695,12 @@ ArcadeRecordHooks gameRecordHooks(AppState st) => ArcadeRecordHooks(
       onPlayLeave: () {
         RecordSession.questionCount.value = null;
         final rc = _rc;
-        if (rc.recording && rc.mode == RecMode.game && !RecordSession.instance.finishing) unawaited(rc.stop(reason: 'leave'));
+        if (rc.recording && rc.mode == RecMode.game && !rc.long && !RecordSession.instance.finishing) unawaited(rc.stop(reason: 'leave'));
       },
       pauseRequests: _rc.pauseRequests,
       onGamePause: (p) => _rc.onGamePause(p),
+      freeze: _rc.freeze,
+      tutor: _rc.tutor,
     );
 
 /// जिन खेलों पर शुरू होने से पहले "रिकॉर्ड करके शेयर करें" popup नहीं आता
@@ -665,6 +744,7 @@ Future<void> gameBeforePlay(BuildContext context, AppState st, ArcadePlayInfo in
 /// राउंड ख़त्म: रिकॉर्ड हो रहा था → outro → रोकें; नहीं हो रहा था और बड़ी उपलब्धि → अगले खेल पर popup
 Future<void> gameOnPlayEnd(AppState st, ArcadePlaySummary sum) async {
   final rc = _rc;
+  if (rc.recording && rc.long) return; // लंबा वीडियो "बंद करें" तक चलता है: अगला राउंड, दूसरा टॉपिक, नोट्स सब इसी में
   if (rc.recording && rc.mode == RecMode.game) {
     RecordSession.instance.lastSummary = sum;
     await finishWithOutro(summary: sum);
@@ -751,11 +831,11 @@ class RecordShareScreenState extends State<RecordShareScreen> {
     final uri = _uri;
     if (uri != null) {
       final r = await _rc.port.share(uri, pkg: key == null ? null : sharePackages[key], text: caption);
-      if (r == 'ok') return;
+      if (r == 'ok') return _shared();
       if (r == 'missing' && key != null && mounted) toast(context, s.f('rs_missing', {'a': s.t('rs_app_$key')}));
       if (key != null) {
         final r2 = await _rc.port.share(uri, text: caption);
-        if (r2 == 'ok') return;
+        if (r2 == 'ok') return _shared();
       }
     }
     // content:// पता नहीं (पुराना फ़ोन/गैलरी में नहीं) → ऐप की cache-प्रति से फ़ोन की share sheet
@@ -763,9 +843,15 @@ class RecordShareScreenState extends State<RecordShareScreen> {
     if (path == null) return;
     try {
       await shareFiles([XFile(path, mimeType: 'video/mp4')], caption);
+      _shared();
     } catch (_) {
       if (mounted) toast(context, s.t('sc_fail'));
     }
+  }
+
+  /// हफ़्ते का काम "एक गेम रिकॉर्ड करके डालो": शेयर खुलते ही पूरा (कहाँ डाला, यह फ़ोन नहीं बताता)
+  void _shared() {
+    if (mounted && widget.mode == RecMode.game) AppScope.read(context).progress.markWeek('rec', 'share');
   }
 
   @override
@@ -850,4 +936,13 @@ class RecordShareScreenState extends State<RecordShareScreen> {
       ),
     );
   }
+}
+
+/// पिछली बार लंबी रिकॉर्डिंग के बीच ऐप बंद हो गया था? बचा वीडियो गैलरी में रखकर एक पंक्ति में बताएँ (main.dart, शुरू में)
+Future<void> recoverLongRecording(AppState st) async {
+  if (_rc.busy) return;
+  final r = await _rc.port.recover();
+  final c = navigatorKey.currentContext;
+  if (r == null || !r.ok || c == null || !c.mounted) return;
+  toast(c, st.s.f('rec_recovered', {'t': mmss(r.seconds)}));
 }

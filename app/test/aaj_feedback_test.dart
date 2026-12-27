@@ -17,7 +17,6 @@ import 'package:oprep/widgets/common.dart' show AppScope;
 import 'package:oprep/screens/current_affairs.dart';
 import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/launchers.dart';
-import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/oneliners.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/widgets/today/job_alerts.dart';
@@ -101,6 +100,7 @@ Future<void> fonts() async {
   for (final (f, files) in [
     ('Hind', ['Hind-Regular.ttf', 'Hind-Bold.ttf']),
     ('Poppins', ['Poppins-Regular.ttf', 'Poppins-Bold.ttf']),
+    ('Martel', ['Martel-Regular.ttf', 'Martel-Bold.ttf']),
   ]) {
     final l = FontLoader(f);
     for (final x in files) {
@@ -154,26 +154,9 @@ void main() {
       expect(st.repo.missingIfKnown('daroga'), isTrue);
       // मिशन अब सिपाही (बंडल) पर, साफ़ वाक्य के साथ
       expect(find.byKey(const ValueKey('home_exam_fallback')), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('mission_bar_notes')));
+      await t.tap(find.byKey(const ValueKey('mission_bar_ol')));
       await _drain(t);
-      expect(find.byType(NotesScreen), findsOneWidget, reason: 'मिशन 1 छूने पर नोट्स खुलें');
-      expect(t.widget<NotesScreen>(find.byType(NotesScreen)).exam, 'sipahi');
-      await teardown(t);
-    });
-
-    testWidgets('openNextNotes: manifest न खुले तो चुप नहीं — संदेश + दोबारा कोशिश', (t) async {
-      _phone(t);
-      final st = await _state(t, exam: 'daroga', missing: {'daroga'});
-      final obs = _Obs();
-      late BuildContext ctx;
-      await t.pumpWidget(_app(st, Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox.expand();
-      }), obs));
-      openNextNotes(ctx, 'daroga');
-      await _drain(t);
-      expect(find.byKey(const ValueKey('aaj_fail_missing')), findsOneWidget);
-      expect(find.text(st.s.t('aaj_retry')), findsOneWidget);
+      expect(t.widget<DailyOneLinersScreen>(find.byType(DailyOneLinersScreen)).exam, 'sipahi');
       await teardown(t);
     });
 
@@ -223,7 +206,7 @@ void main() {
           await _drain(t);
           expect(find.byKey(const ValueKey('home_exam_fallback')), findsNothing);
           final ids = [for (final m in st.mission(exam)) m.id];
-          expect(ids, containsAll(['notes', 'ol', 'quiz', 'paper', 'room', 'arcade', 'ca']));
+          expect(ids, containsAll(['ol', 'quiz', 'paper', 'room', 'ca']));
           Future<void> tapMission(String id) async {
             obs.pushed.clear();
             await t.ensureVisible(find.byKey(ValueKey('mission_bar_$id')));
@@ -236,9 +219,6 @@ void main() {
             await _drain(t, 3);
           }
 
-          await tapMission('notes');
-          expect(find.byType(NotesScreen), findsOneWidget, reason: '$exam मिशन 1');
-          await back();
           await tapMission('ol');
           expect(find.byType(OneLinerPager), findsOneWidget, reason: '$exam वन-लाइनर');
           await back();

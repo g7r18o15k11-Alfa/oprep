@@ -213,7 +213,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
           body: SafeArea(
             child: Column(children: [
               // निदेशक (20 दिसं): माइंड मैप के हर पन्ने के ऊपर शीर्षक "NCERT बेस्ड माइंड मैप्स" — Flutter की ओर से, पैकेज अपरिवर्तित
-              Padding(padding: const EdgeInsets.only(top: 6, bottom: 6), child: PageTitle(AppScope.of(context).s.t('mm_title'), key: const ValueKey('mm_title'))),
+              Padding(padding: const EdgeInsets.only(top: 6, bottom: 6), child: PageTitle(AppScope.of(context).s.t('mm_title'), subtitle: AppScope.of(context).s.t('mm_now'), key: const ValueKey('mm_title'))),
               Expanded(
                 child: Stack(children: [
                   Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),

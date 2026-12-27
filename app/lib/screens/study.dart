@@ -5,6 +5,9 @@ import '../content/models.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../master/master_screens.dart';
+import 'diary.dart' show DiaryScreen;
+import 'favorites.dart' show FavoritesScreen;
+import 'news.dart' show openNews;
 import 'exam_analysis.dart';
 import 'exam_info.dart';
 import 'papers.dart';
@@ -214,6 +217,17 @@ class StudyLayout extends StatelessWidget {
                 : (manifestPyq(m) == 0 ? () => toast(context, s.t('kcov_no_pyq_model')) : () => showPyqPicker(context, exam)),
           ),
         ),
+      ]),
+      // मेरी डायरी · पसंदीदा · समाचार (निदेशक, 27 दिसं): हर पढ़ाई-पन्ने से एक छुअन पर
+      Row(children: [
+        for (final (i, (k, t, ic, c, f)) in [
+          ('study_mydiary', 'dy_t', Icons.edit_note_rounded, G.gold2, () => Navigator.push(context, page(const DiaryScreen()))),
+          ('study_fav', 'fv_t', Icons.star_rounded, G.gold2, () => Navigator.push(context, page(const FavoritesScreen()))),
+          if (st.news.visible) ('study_news', 'nw_page', Icons.campaign_rounded, G.ca, () => openNews(context)),
+        ].indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(child: GameBtn(key: ValueKey(k), label: s.t(t), icon: narrow ? null : ic, kind: GameBtnKind.dark, color: c, height: 40, fontSize: 12.5, onTap: f)),
+        ],
       ]),
       GameBtn(key: const ValueKey('study_analysis'), label: s.t('ean_title'), icon: Icons.insights_rounded, kind: GameBtnKind.dark, color: G.green, height: 40, onTap: () => Navigator.push(context, page(ExamAnalysisScreen(exam: exam)))),
       if (m == null) ...[

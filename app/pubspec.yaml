@@ -67,6 +67,7 @@ flutter:
     - assets/illustrations/
     # AI टीचर (दौर 8): सर/मैम के चेहरे (128² PNG) + हाय/बोलना/सुनना के चलते WebP (128², कुल ~485 KB)
     - assets/ai_teacher/
+    - assets/music/
     - assets/info/
     # स्टडी नोट्स की PDF की सूची (Drive पते); इंटरनेट से नई सूची आती है (lib/pdf/notes_pdf_repo.dart)
     - assets/notes_pdf/
@@ -664,6 +665,12 @@ flutter:
       fonts:
         - asset: assets/fonts/Martel-Regular.ttf
         - asset: assets/fonts/Martel-Bold.ttf
+          weight: 700
+    # कूट-भाषा के प्रश्न: I l 1, O 0 साफ़ अलग (OFL, Braille Institute)
+    - family: AtkinsonHyperlegible
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegible-Bold.ttf
           weight: 700
     - family: TiroDevanagariHindi
       fonts:

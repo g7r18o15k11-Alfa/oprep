@@ -100,46 +100,50 @@ class _AiTeacherButtonState extends State<AiTeacherButton> {
   }
 }
 
-/// साइड पैनल की आधी पट्टी (25 दिसं, निदेशक: "बीच से डिवाइड कर दें तो Study Bot भी साथ आ जाएगा") — 44dp, नाम दो पंक्ति तक
-/// पूरा दिखे (… नहीं)। बाएँ [AiHalfBtn.teacher] (असली चेहरा, बैंगनी-गुलाबी), दाएँ [AiHalfBtn.bot] (सुनहरा, चलती चमक)।
-class AiHalfBtn extends StatelessWidget {
-  const AiHalfBtn.teacher({super.key, required this.onTap}) : bot = false;
-  const AiHalfBtn.bot({super.key, required this.onTap}) : bot = true;
-  final bool bot;
+/// साइड पैनल की एक पट्टी के तीन बराबर हिस्से: AI टीचर · Study Bot · माइंड मैप (निदेशक, 27 दिसं 2026)।
+/// ऊपर निशान, नीचे छोटा नाम, ताकि 320 चौड़ाई पर भी पाठ पूरा आए।
+class AiPartBtn extends StatelessWidget {
+  const AiPartBtn.teacher({super.key, required this.onTap}) : part = 0;
+  const AiPartBtn.bot({super.key, required this.onTap}) : part = 1;
+  const AiPartBtn.map({super.key, required this.onTap}) : part = 2;
+  final int part;
   final VoidCallback onTap;
+
+  static const double height = 44;
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
-    final s = st.s;
-    final title = s.t(bot ? 'lay_half_bot' : 'lay_half_ait');
-    final shape = SlantBorder(slant: 8, side: BorderSide(color: bot ? const Color(0xFFFFF0B8) : const Duo(0xFFFF9BE3, 0xFFB30582), width: 1.1));
-    final ink = bot ? G.onGold : Colors.white;
+    final title = st.s.t(const ['lay_part_ait', 'lay_part_bot', 'lay_part_map'][part]);
+    final shape = SlantBorder(slant: 8, side: BorderSide(color: const [Duo(0xFFFF9BE3, 0xFFB30582), Color(0xFFFFF0B8), Duo(0xFF7FE3D4, 0xFF0A5A50)][part], width: 1.1));
+    final ink = part == 1 ? G.onGold : Colors.white;
     Widget body = Container(
-      height: 44,
-      padding: const EdgeInsets.fromLTRB(10, 0, 11, 0),
+      height: height,
+      padding: const EdgeInsets.fromLTRB(9, 2, 9, 2),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: bot
-            ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-            : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.special1, Color(0xFFB02A8E), Color(0xFF8A1F78)]),
-      ),
-      child: Row(children: [
-        if (bot) const Icon(Icons.smart_toy_rounded, size: 24, color: G.onGold) else AiTeacherFace(teacher: aiTeacherOf(st), size: 30),
-        const SizedBox(width: 6),
-        Expanded(
-          // तंग फ़ोन (320) पर थोड़ा छोटा, "…" नहीं
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(title, maxLines: 2, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: ink, height: 1.12)),
-          ),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const [
+            [Color(0xFFB02A8E), Color(0xFF8A1F78)],
+            G.goldGrad,
+            [Color(0xFF0F766E), Color(0xFF0A5A50)],
+          ][part],
         ),
-      ]),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (part == 0) AiTeacherFace(teacher: aiTeacherOf(st), size: 23) else Icon(part == 1 ? Icons.smart_toy_rounded : Icons.hub_rounded, size: 23, color: ink),
+          Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: ink, height: 1.15)),
+        ]),
+      ),
     );
-    if (bot) body = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .5, shape: shape, child: body);
+    if (part == 1) body = ShimmerSweep(period: const Duration(milliseconds: 2800), strength: .5, shape: shape, child: body);
     return Semantics(
       button: true,
-      label: title.replaceAll('\n', ' '),
+      label: title,
       excludeSemantics: true,
       child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
     );

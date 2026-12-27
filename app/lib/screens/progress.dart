@@ -186,7 +186,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     if (!ProgressTab.tipsEnabled) return null;
     final exam = st.exam;
     final tasks = buildTodayTasks(context, st, exam, st.mission(exam), st.examAvailable(exam));
-    return tasks.where((t) => const {'pet', 'missed'}.contains(t.id) && !t.done && t.enabled).firstOrNull;
+    return tasks.where((t) => t.id == 'pet' && !t.done && t.enabled).firstOrNull;
   }
 
   Widget _tipStrip(AppState st, TodayTask tip) => KeyedSubtree(

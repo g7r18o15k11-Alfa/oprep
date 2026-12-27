@@ -12,7 +12,9 @@ import '../drill/drill.dart';
 import '../drill/drill_sources.dart';
 import '../drill/engine.dart';
 import '../drill/resume.dart';
+import '../drill/mcq_prefs.dart';
 import '../ui/common.dart';
+import '../ui/mcq_options.dart';
 import '../ui/count_stepper.dart';
 import '../ui/env.dart';
 import '../ui/launcher.dart';
@@ -333,6 +335,54 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     _setTypes(next);
   }
 
+  // ---- 27 दिसं (निदेशक): हर MCQ से पहले संगीत और हर प्रश्न का समय; पिछली पसंद विषय के हिसाब से याद
+
+  Set<String> get _subjects => {for (final it in _items) it.subject};
+  bool get _mixed => _subjects.length > 1;
+  String get _timeKey => _mixed ? McqPrefs.mix : (_subjects.firstOrNull ?? '');
+
+  /// पूरा सेट गणित/तर्कशक्ति का = संगीत पहले से बंद (पसंद उसी विषय में याद)
+  String? get _quiet {
+    final all = _subjects;
+    return all.isNotEmpty && all.every(McqPrefs.calc) ? (all.toList()..sort()).join('+') : null;
+  }
+
+  /// null = विषय अनुसार (केवल मिले-जुले सेट में)
+  int? get _time => _mixed ? McqPrefs.saved(env.progress, _timeKey) : McqPrefs.secondsFor(env.progress, _timeKey);
+
+  bool get _musicOn => env.soundOn && McqPrefs.musicOn(env.progress, _quiet) && (env.hooks.music?.enabled() ?? false);
+
+  void _setMusic() {
+    final on = !_musicOn;
+    if (on && !env.soundOn) env.toggleSound();
+    McqPrefs.setMusic(env.progress, _quiet, on);
+    env.commit();
+    if (on) env.hooks.onMusicOn?.call();
+    setState(() {});
+  }
+
+  Widget _playOptions() {
+    final s = env.s;
+    final music = env.hooks.music == null ? null : MusicChip(s: s, on: _musicOn, onTap: _setMusic);
+    return Padding(
+      key: const ValueKey('mcq_play_options'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: _fixed
+          ? Align(alignment: Alignment.centerRight, child: music)
+          : TimeChoiceRow(
+              s: s,
+              value: _time,
+              bySubject: _mixed,
+              trailing: music,
+              onChanged: (v) {
+                McqPrefs.save(env.progress, _timeKey, v);
+                env.commit();
+                setState(() {});
+              },
+            ),
+    );
+  }
+
   void _start({McqResume? resume}) {
     var items = [for (final it in _items) _inLang(it)];
     if (items.isEmpty && resume == null) return;
@@ -387,6 +437,11 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       // v0.3.8 (निदेशक): MCQ में "जान/कवच" नहीं — राउंड चुनी गिनती पूरी होने पर ही ख़त्म होता है
       shields: null,
       fixedSeconds: widget.request.secondsPerQuestion,
+      timing: !_fixed,
+      timeMixed: _mixed,
+      timeChoice: _time,
+      quiet: _quiet,
+      fair: _fixed,
       accent: AC.blue,
       streakCoins: widget.request.streakCoins,
       musicStyle: widget.request.musicStyle,
@@ -502,6 +557,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (items.isNotEmpty) _playOptions(),
                   // खंड C: दोनों बटनों के ऊपर एक पंक्ति — रिकॉर्ड करें, दोस्तों को शेयर करें
                   if (env.hooks.record.prepare != null && items.isNotEmpty) ...[
                     Row(
@@ -683,10 +739,8 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
           Row(
             key: const ValueKey('mcq_lang_row'),
             children: [
-              Expanded(
-                child: Text(s.t('mcqc.lang'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: 8),
+              // निदेशक, 27 दिसं: "भाषा:" जैसा शब्द नहीं, सीधे "हिंदी" और "English"
+              const Spacer(),
               _LangToggle(
                 value: _lang,
                 hi: s.t('mcqc.lang_hi'),
