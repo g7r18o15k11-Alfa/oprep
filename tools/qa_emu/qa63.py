@@ -196,7 +196,10 @@ say("पुराना install:", adb("install", "-g", OLD, t=400).splitlines()
 ver()
 ok, before = drive("seed")
 pb = prefs("before")
-say("ऊपर से 0.6.3:", adb("install", "-r", "-g", NEW, t=400).splitlines()[-1:])
+up = adb("install", "-r", "-g", NEW, t=400).splitlines()[-1:]
+say("ऊपर से 0.6.3:", up)
+if up != ["Success"]:
+    sys.exit("FAIL अपडेट इंस्टॉल नहीं हुआ")
 ver()
 if "check" in PARTS:
     ok, after = drive("check")
