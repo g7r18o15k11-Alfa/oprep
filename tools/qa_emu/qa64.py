@@ -1,4 +1,4 @@
-"""0.6.3 की जाँच चलाना: पुराना (seed) → ऊपर से 0.6.3 → हिस्से। चलाना: qa63.py <out> <old.apk> <new.apk> <हिस्से,…>
+"""0.6.4 की जाँच चलाना: पुराना (seed) → ऊपर से 0.6.4 → हिस्से। चलाना: qa64.py <out> <old.apk> <new.apk> <हिस्से,…>
 ऐप "QA …" पंक्तियाँ छापता है; यहाँ उनके हिसाब से तस्वीर, बैक, कॉल, GPS। कोई APK बाहर नहीं जाता।"""
 import base64
 import gzip
@@ -52,6 +52,52 @@ def uitap(words):
                     return say("uitap", n[0])
         say("uitap नहीं मिला:", [n[0] for n in ns][:12])
         time.sleep(2)
+
+
+def nodes():
+    adb("shell", "uiautomator", "dump", "/sdcard/u.xml", t=40)
+    x = adb("shell", "cat", "/sdcard/u.xml")
+    r = []
+    for n in re.findall(r"<node [^>]*>", x):
+        g = lambda k: (re.search(k + r'="([^"]*)"', n) or [None, ""])[1]
+        b = [int(v) for v in re.findall(r"\d+", g("bounds"))]
+        if len(b) == 4:
+            r.append((g("text"), g("content-desc"), g("resource-id"), b))
+    return r
+
+
+def tapnode(pat, what, tries=5):
+    ns = []
+    for _ in range(tries):
+        ns = nodes()
+        for t, d, i, b in ns:
+            if re.search(pat, f"{t}|{d}|{i}", re.I):
+                adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+                say("दबाया", what, t or d or i)
+                return True
+        time.sleep(2)
+    say("नहीं मिला", what, [(t or d or i.split("/")[-1]) for t, d, i, _ in ns if t or d or i][:25])
+    return False
+
+
+def pickphoto(name):
+    """फ़ोन के अपने फ़ोटो-चयन में पहली फ़ोटो"""
+    screen(name)
+    if tapnode(r"^\|?(photo|image|media).*(taken|\d)|Photo taken|icon_thumbnail", "फ़ोटो"):
+        time.sleep(2)
+        screen(name + "_2")
+        if any(re.search(r"^(done|add|select)", t, re.I) for t, *_ in nodes()):
+            tapnode(r"^(done|add|select)", "जोड़ें", 2)
+
+
+def camera(name):
+    screen(name)
+    tapnode(r"^(next|allow|while using the app|got it|ok|continue)\|", "कैमरे की शुरुआती खिड़की", 1)
+    time.sleep(2)
+    if tapnode(r"shutter", "शटर", 3):
+        time.sleep(5)
+        screen(name + "_2")
+        tapnode(r"done|\bok\b|confirm", "ठीक", 3)
 
 
 running = threading.Event()
@@ -108,8 +154,8 @@ def drive(mode, tag="-", limit=900, shots=True, stop_on=None):
             if "FATAL EXCEPTION" in line or "Fatal signal" in line or f"ANR in {PKG}" in line:
                 say("CRASH", line.strip()[:300])
             if "QA " not in line or "flutter" not in line:
-                if time.time() - last > 240:
-                    say("240 सेकंड से ख़बर नहीं; pid", adb("shell", "pidof", PKG), "ऊपर:", adb("shell", "dumpsys activity activities | grep -m1 topResumed"))
+                if time.time() - last > 260:
+                    say("260 सेकंड से ख़बर नहीं; pid", adb("shell", "pidof", PKG), "ऊपर:", adb("shell", "dumpsys activity activities | grep -m1 topResumed"))
                     screen(f"stuck_{mode}{tag}")
                     break
                 continue
@@ -139,6 +185,15 @@ def drive(mode, tag="-", limit=900, shots=True, stop_on=None):
                 if "audio" in sh:
                     pid = adb("shell", "pidof", PKG)
                     say("  आवाज़:", [l.strip()[:150] for l in x.splitlines() if "AudioPlaybackConfiguration" in l and f"/{pid}" in l] or "कोई नहीं")
+            elif c.startswith("PICKPHOTO "):
+                pickphoto(c[10:].strip())
+            elif c.startswith("CAMERA "):
+                camera(c[7:].strip())
+            elif c == "PULLREPORT":
+                adb("root")
+                for x in adb("shell", f"find /data/data/{PKG}/cache -name 'ALFA_Physical*'").split():
+                    say("रिपोर्ट फ़ाइल", x, adb("shell", "stat", "-c", "%s", x))
+                    adb("pull", x, OUT)
             elif c.startswith("UITAP "):
                 uitap(c[6:].split("|"))
             elif c == "RUN start":
@@ -198,9 +253,9 @@ ver()
 ok, before = drive("seed")
 pb = prefs("before")
 up = adb("install", "--no-incremental", "-r", "-g", NEW, t=400)
-say("ऊपर से 0.6.3:", up.splitlines())
+say("ऊपर से 0.6.4:", up.splitlines())
 ver()
-if "versionCode=33" not in adb("shell", "dumpsys", "package", PKG):
+if "versionCode=34" not in adb("shell", "dumpsys", "package", PKG):
     sys.exit("FAIL अपडेट इंस्टॉल नहीं हुआ")
 if "check" in PARTS:
     ok, after = drive("check")
@@ -219,16 +274,33 @@ if "check" in PARTS:
     drive("kill2")
     say("वही APK दोबारा ऊपर से:", adb("install", "--no-incremental", "-r", "-g", NEW, t=400).splitlines()[-1:])
     drive("kill2", "again")
+if "looks" in PARTS:
+    drive("looks", "n_", limit=2700)
+if "exams" in PARTS:
+    drive("exams", limit=1500)
+if "phys" in PARTS:
+    adb("push", "/tmp/qa/kood.jpg", "/sdcard/Pictures/kood.jpg")
+    adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+    drive("phys", limit=1500)
 if "rec" in PARTS:
     drive("rec", limit=900)
 if "events" in PARTS:
     drive("events", limit=1500)
 if "screens" in PARTS:
     drive("screens", "n_", limit=1700)
+if "events" in PARTS:
+    adb("pull", "/sdcard/Movies/OPrep", OUT, t=120)
+if "fresh" in PARTS:
+    # डेटा साफ़, नेट बंद: बिल्कुल पहली बार
+    adb("shell", "pm", "clear", PKG)
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+    time.sleep(4)
+    drive("fresh", limit=240)
+    adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
 if "small" in PARTS:
     adb("shell", "wm", "size", "720x1280")
     adb("shell", "wm", "density", "320")
     adb("shell", "settings", "put", "system", "font_scale", "1.3")
-    drive("screens", "s_", limit=1700)
+    drive("looks", "s_", limit=2700)
 say("crash buffer:", adb("logcat", "-d", "-b", "crash").count(PKG))
 open(f"{OUT}/crash.txt", "w").write(adb("logcat", "-d", "-b", "crash"))

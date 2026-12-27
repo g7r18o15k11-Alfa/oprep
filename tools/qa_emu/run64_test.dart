@@ -1,10 +1,13 @@
-// 0.6.3 की जाँच। कौन-सा हिस्सा चले: setprop debug.qa.mode check|kill1|kill2|screens|events ; debug.qa.tag = चित्रों का आगे का नाम
+// 0.6.4 की जाँच। कौन-सा हिस्सा चले: setprop debug.qa.mode check|kill1|kill2|screens|events ; debug.qa.tag = चित्रों का आगे का नाम
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/cloud/cloud_service.dart';
+import 'package:oprep/cloud/doc_store.dart';
+import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/favorites.dart';
 import 'package:oprep/core/premium.dart';
@@ -15,12 +18,16 @@ import 'package:oprep/screens/ai_lesson.dart';
 import 'package:oprep/screens/ai_teacher.dart';
 import 'package:oprep/screens/current_affairs.dart';
 import 'package:oprep/screens/diary.dart';
+import 'package:oprep/screens/essentials.dart';
 import 'package:oprep/screens/favorites.dart';
 import 'package:oprep/screens/game_practice.dart';
+import 'package:oprep/integrations.dart' show PhysicalScreen;
 import 'package:oprep/screens/launchers.dart';
+import 'package:oprep/screens/login_gate.dart';
 import 'package:oprep/screens/mind_map.dart';
 import 'package:oprep/screens/news.dart';
 import 'package:oprep/screens/notes.dart';
+import 'package:oprep/screens/notes_pdf.dart';
 import 'package:oprep/screens/oneliners.dart';
 import 'package:oprep/screens/papers.dart';
 import 'package:oprep/screens/record_flow.dart';
@@ -390,7 +397,8 @@ Future<void> modeEvents() async {
     if (paused) await tapF(t, k('pause_go'), then: 3000);
     check('आगे चला', !paused);
     say('EMU gsm call 5551234');
-    await sleep(6000);
+    await wait(t, 5000);
+    check('घंटी पर खेल रुका', paused);
     say('SCREEN ev_call');
     say('SAVE audio_ring dumpsys audio');
     await sleep(2500);
@@ -401,10 +409,12 @@ Future<void> modeEvents() async {
     say('EMU gsm cancel 5551234');
     await sleep(4000);
     await front();
-    await wait(t, 2000);
-    check('कॉल के बाद खेल मौजूद', has(typeNamed('DrillPlayPage')), 'रुका=$paused');
+    await wait(t, 6000);
+    check('कॉल के बाद खेल मौजूद, अपने-आप नहीं चला', has(typeNamed('DrillPlayPage')) && paused, 'रुका=$paused');
+    say('SAVE audio_aftercall dumpsys audio');
     await shot(t, 'ev_after_call');
     if (paused) await tapF(t, k('pause_go'), then: 2500);
+    check('कॉल के बाद छात्र के दबाने पर चला', !paused);
     await cmd('input keyevent 26', ms: 5000);
     say('SAVE audio_off dumpsys audio');
     await sleep(3000);
@@ -516,15 +526,20 @@ Future<void> modeEvents() async {
     await back();
     check('समाचार से बैक', atRoot);
   });
-  await modeRec(0);
+  for (final l in ['light', 'white']) {
+    st.setLook(l);
+    await wait(t, 2500);
+    await modeRec(0, '_$l');
+  }
+  st.setLook('dark');
 }
 
-Future<void> modeRec(int min) async {
+Future<void> modeRec(int min, [String sfx = '']) async {
   // 5. रिकॉर्डिंग छोटी
-  await part('रिकॉर्डिंग', () async {
+  await part('रिकॉर्डिंग$sfx', () async {
     unawaited(startAppRecording(ctx));
     await wait(t, 3000);
-    await shot(t, 'ev_rec_setup');
+    await shot(t, 'ev_rec_setup$sfx');
     await tapF(t, k('rec_go'), then: 500);
     say('UITAP Start|START|Start now|शुरू करें|Share screen|Next|Record');
     for (var i = 0; i < 25 && !RecordingController.instance.recording; i++) {
@@ -534,7 +549,7 @@ Future<void> modeRec(int min) async {
     check('रिकॉर्डिंग शुरू', RecordingController.instance.recording, RecordingController.instance.error);
     if (!RecordingController.instance.recording) return;
     await wait(t, 6000);
-    await shot(t, 'ev_rec_live');
+    await shot(t, 'ev_rec_live$sfx');
     HomeShellState.current!.setTab(1);
     if (min > 0) {
       for (var i = 0; i < min * 3; i++) {
@@ -547,16 +562,273 @@ Future<void> modeRec(int min) async {
     await RecordingController.instance.stop();
     await until(t, 'सहेजी', () => RecordingController.instance.state == RecState.saved, sec: 40);
     await wait(t, 5000);
-    await shot(t, 'ev_rec_share');
+    await shot(t, 'ev_rec_share$sfx');
     say('SAVE movies ls -laR /sdcard/Movies /sdcard/DCIM');
     await wait(t, 3000);
     await back();
   });
 }
 
+
+/// तीनों थीम: हर टैब नीचे तक, मेन्यू, और बड़े पन्ने
+Future<void> modeLooks() async {
+  final small = tag.startsWith('s');
+  final m = await st.repo.manifest('sipahi');
+  final topic = m.subjects.first.topics.first;
+  // हर मोड़ पर बदलना: डार्क → लाइट → सफ़ेद → डार्क
+  for (final l in ['light', 'white', 'dark']) {
+    st.setLook(l);
+    await wait(t, 2500);
+    for (final i in [0, 1, 6, 4, 3, 2, 5]) {
+      await part('$l टैब $i', () async {
+        HomeShellState.current!.setTab(i);
+        await wait(t, 3500);
+        await shot(t, '$tag${l}_tab$i');
+        for (var j = 1; j <= (i == 4 || i == 6 ? 3 : i == 2 || i == 5 ? 1 : 2); j++) {
+          await scroll();
+          await shot(t, '$tag${l}_tab${i}_$j');
+        }
+        await scroll(3000);
+      });
+    }
+    HomeShellState.current!.setTab(0);
+    await part('$l मेन्यू', () async {
+      HomeShellState.current!.openMenu();
+      await wait(t, 2500);
+      await shot(t, '$tag${l}_menu');
+      await back();
+      check('$l मेन्यू बैक से बंद', !HomeShellState.current!.menuOpen);
+    });
+    await visit('${l}_note', NotesScreen(exam: 'sipahi', topic: topic), settle: 5000, maxBack: 2, inside: () async {
+      if (has(k('nv_text'))) {
+        await tapF(t, k('nv_text'), then: 3000);
+        await shot(t, '$tag${l}_note_text');
+      }
+    });
+    await visit('${l}_oneliner', OneLinersScreen(exam: 'sipahi', subject: topic.chapter.subject, topic: topic));
+    await visit('${l}_pay', const PremiumScreen(), settle: 5000, scrolls: 1);
+    await visit('${l}_settings', const SettingsScreen(), scrolls: 1);
+    await visit('${l}_ca', const CurrentAffairsScreen());
+    await visit('${l}_diary', const DiaryScreen());
+    await visit('${l}_ai', const AiTeacherScreen(), settle: 5000, maxBack: 2);
+    await visit('${l}_lesson', const AiLessonScreen(), settle: 10000, maxBack: 3);
+    await visit('${l}_mindmap', const MindMapScreen(), settle: 13000, maxBack: 3);
+    await part('$l खेल', () async {
+      final spec = await Launch.topicPractice(st, 'sipahi', topic);
+      unawaited(openGamePractice(ctx, spec!));
+      await wait(t, 3500);
+      if (has(k('mcq_resume_fresh'))) await tapF(t, k('mcq_resume_fresh'), then: 2000);
+      await shot(t, '$tag${l}_mcq_setup');
+      await tapF(t, k('pr_start'), then: 500);
+      await until(t, '$l खेल शुरू', () => has(k('fall_opt_0')), sec: 40);
+      await wait(t, 2500);
+      await shot(t, '$tag${l}_mcq_game');
+      if (has(k('fall_opt_0'))) await t.tap(k('fall_opt_0').first, warnIfMissed: false);
+      await wait(t, 2500);
+      await shot(t, '$tag${l}_mcq_answer');
+      await back();
+      await shot(t, '$tag${l}_mcq_leave');
+      if (has(k('mcq_ask_yes'))) await tapF(t, k('mcq_ask_yes'), then: 2500);
+    });
+    await part('$l परीक्षा', () async {
+      final qs = (await st.repo.topicQuestions('sipahi', topic)).take(5).toList();
+      nav.push<void>(page(TestScreen(spec: TestSpec(kind: 'full_paper', exam: 'sipahi', title: 'जाँच $l', questions: qs, examMode: true, durationSec: 600, ref: 'qa-$tag$l'))));
+      await wait(t, 3000);
+      if (has(find.byType(AttentionPopup))) await back(ms: 800);
+      await tapF(t, k('opt_0'), then: 500);
+      await shot(t, '$tag${l}_exam');
+      t.state<TestScreenState>(find.byType(TestScreen)).submit();
+      await until(t, 'नतीजा', () => has(k('res_score')));
+      await wait(t, 2500);
+      await shot(t, '$tag${l}_result');
+    });
+    await part('$l दूसरे फ़ोन पर login', () async {
+      final auth = MemoryAuth(nextUid: 'u_1');
+      final c = CloudService(store: MemoryDocStore(), auth: auth, requireLogin: true);
+      final s2 = await AppState.create(repo: ContentRepo(const AssetContentSource()), cloud: c);
+      say('login ${await c.signIn()} ${await c.createAccount('qa_test_1')}');
+      await c.moveAway();
+      check('बाहर हुआ', c.movedAway && !c.gateOpen);
+      nav.push<void>(page(AppScope(notifier: s2, child: const LoginGate())));
+      await wait(t, 2500);
+      check('"दूसरे फ़ोन पर खुला है" पन्ना', has(k('lg_moved')));
+      await shot(t, '$tag${l}_moved');
+      auth.nextUid = 'u_2';
+      await tapF(t, k('google_login'), then: 2500);
+      check('दूसरा खाता: पहले पूछा', has(k('lg_held')));
+      await shot(t, '$tag${l}_held');
+      nav.pop();
+      await wait(t, 800);
+      c.dispose();
+    });
+    if (small && l == 'white') continue;
+  }
+}
+
+/// नई परीक्षाएँ, सच में नेट से PDF
+Future<void> modeExams() async {
+  for (final e in ['bpsc_aedo', 'bihar_civil_court']) {
+    st.setExam(e);
+    await wait(t, 2500);
+    for (final i in [0, 1, 4]) {
+      await part('$e टैब $i', () async {
+        HomeShellState.current!.setTab(i);
+        await wait(t, 3500);
+        await shot(t, '${e}_tab$i');
+      });
+    }
+    final m = await st.repo.manifest(e);
+    final ts = m.subjects.expand((s) => s.topics).toList();
+    final topic = ts[ts.length ~/ 3];
+    say('$e विषय ${m.subjects.length} टॉपिक ${ts.length}; चुना ${topic.id}');
+    await visit('${e}_note_text', NotesScreen(exam: e, topic: topic), settle: 5000, maxBack: 2, inside: () async {
+      if (has(k('nv_text'))) await tapF(t, k('nv_text'), then: 3000);
+      await shot(t, '${e}_note');
+    });
+    for (final (n, lang) in [(0, 'hi'), (ts.length - 1, 'hi'), (ts.length ~/ 2, 'en')]) {
+      await part('$e PDF $n $lang', () async {
+        nav.push<void>(page(NotesPdfScreen(pdf: (key: '$e/${ts[n].id}', title: 'जाँच'), lang: lang)));
+        await until(t, 'PDF $e/${ts[n].id} $lang खुली', () => has(typeNamed('PdfPager')), sec: 90);
+        await wait(t, 3000);
+        await shot(t, '${e}_pdf_$n');
+        await back();
+        check('PDF से बैक', atRoot);
+      });
+    }
+    await visit('${e}_oneliner', OneLinersScreen(exam: e, subject: topic.chapter.subject, topic: topic));
+    await visit('${e}_papers', PapersScreen(exam: e), settle: 3500, scrolls: 1);
+    await visit('${e}_ess', EssentialsScreen(exam: e), settle: 3000, scrolls: 1);
+    await part('$e MCQ', () async {
+      final spec = await Launch.topicPractice(st, e, topic);
+      unawaited(openGamePractice(ctx, spec!));
+      await wait(t, 3000);
+      await tapF(t, k('pr_start'), then: 500);
+      await until(t, '$e खेल शुरू', () => has(k('fall_opt_0')), sec: 40);
+      await wait(t, 2500);
+      await t.tap(k('fall_opt_0').first, warnIfMissed: false);
+      await wait(t, 2500);
+      await shot(t, '${e}_mcq');
+      await back();
+      if (has(k('mcq_ask_yes'))) await tapF(t, k('mcq_ask_yes'), then: 2500);
+    });
+    await part('$e मॉक', () async {
+      final all = await st.repo.mocks(e);
+      final spec = await Launch.mock(st, e, all.first);
+      say('$e मॉक ${all.length}, पहला ${spec?.questions.length} प्रश्न ${spec?.durationSec} से. ${spec?.perCorrect}/${spec?.perWrong}');
+      nav.push<void>(page(TestScreen(spec: spec!)));
+      await wait(t, 3500);
+      if (has(find.byType(AttentionPopup))) await back();
+      await shot(t, '${e}_mock');
+      final x = t.state<TestScreenState>(find.byType(TestScreen));
+      x.goTo(x.qs.length - 1);
+      await shot(t, '${e}_mock_last');
+      await tapF(t, k('opt_1'));
+      x.submit();
+      await until(t, '$e नतीजा', () => has(k('res_score')));
+      await wait(t, 2000);
+      await shot(t, '${e}_mock_res');
+    });
+  }
+  st.setExam('sipahi');
+}
+
+/// फ़िज़िकल: रिपोर्ट PNG/PDF, कूद की फ़ोटो, दौड़
+Future<void> modePhys() async {
+  await part('रिपोर्ट', () async {
+    HomeShellState.current!.setTab(6);
+    await wait(t, 4000);
+    await shot(t, 'ph_home');
+    for (final f in ['png', 'pdf']) {
+      if (!has(k('ph_share_sipahi'))) await tapF(t, k('ph_head_sipahi'), then: 1500);
+      await tapF(t, k('ph_share_sipahi'), then: 1500);
+      check('रिपोर्ट का चुनाव', has(k('ph_share_sheet')));
+      if (f == 'png') await shot(t, 'ph_share_sheet');
+      await tapF(t, find.text(PStrings(st.lang).t('rp_$f')), then: 200);
+      await sleep(9000);
+      say('SCREEN ph_share_$f');
+      await sleep(3000);
+      say('SAVE ph_top_$f dumpsys activity activities');
+      await sleep(1500);
+      say('KEY BACK');
+      await sleep(2500);
+      await front();
+      await wait(t, 2000);
+    }
+    say('PULLREPORT');
+    await sleep(6000);
+  });
+  await part('फ़ोटो', () async {
+    HomeShellState.current!.setTab(6);
+    await wait(t, 3000);
+    Future<void> openStrip() async {
+      if (!has(k('ph_striphead_sipahi_highJump')) && !has(find.byWidgetPredicate((w) => '${w.key}'.contains('ph_striphead_sipahi_high')))) await tapF(t, k('ph_head_sipahi'), then: 1500);
+      if (!has(k('ph_add_photo'))) await tapF(t, find.byWidgetPredicate((w) => '${w.key}'.contains('ph_striphead_sipahi_high')), then: 1800);
+    }
+
+    await openStrip();
+    await tapF(t, k('ph_add_photo'), then: 1500);
+    check('फ़ोटो कहाँ से', has(k('ph_source')));
+    await shot(t, 'ph_source');
+    await tapF(t, find.text(PStrings(st.lang).t('ph_gallery')), then: 200);
+    await sleep(6000);
+    say('PICKPHOTO ph_picker');
+    for (var i = 0; i < 30 && st.physical.photos.isEmpty; i++) {
+      await sleep(1000);
+    }
+    await wait(t, 2500);
+    check('गैलरी की फ़ोटो जुड़ी', st.physical.photos.length == 1, st.physical.photos.length);
+    await openStrip();
+    if (has(k('ph_add_photo'))) await t.ensureVisible(k('ph_add_photo').first);
+    await shot(t, 'ph_photo_added');
+    await tapF(t, k('ph_add_photo'), then: 1500);
+    await tapF(t, find.text(PStrings(st.lang).t('ph_camera')), then: 200);
+    await sleep(9000);
+    say('CAMERA ph_camera');
+    for (var i = 0; i < 45 && st.physical.photos.length < 2; i++) {
+      await sleep(1000);
+    }
+    if (st.physical.photos.length < 2) {
+      await front();
+      say('KEY BACK');
+    }
+    await wait(t, 3000);
+    say('${st.physical.photos.length == 2 ? 'OK' : 'NOTE'} कैमरे की फ़ोटो [${st.physical.photos.length}]');
+    await shot(t, 'ph_photo_two');
+    final n = st.physical.photos.length;
+    if (n > 0) {
+      await tapF(t, find.byWidgetPredicate((w) => '${w.key}'.contains('ph_photo_physical_photos') || '${w.key}'.contains('/physical_photos/')).first, then: 2500);
+      await shot(t, 'ph_photo_view');
+      say('फ़ोटो पन्ना: ${texts(20)}');
+      await tapF(t, find.text(PStrings(st.lang).t('ph_delete')), then: 1500);
+      await shot(t, 'ph_photo_del_ask');
+      check('मिटाने से पहले पूछा', st.physical.photos.length == n);
+      await tapF(t, find.text(PStrings(st.lang).t('pl_delete')), then: 2500);
+      check('फ़ोटो मिटी', st.physical.photos.length == n - 1, st.physical.photos.length);
+      await shot(t, 'ph_photo_after');
+    }
+  });
+  await modeRun();
+}
+
+/// साफ़ नया फ़ोन: पहली बार खोलना (नेट बंद)
+Future<void> modeFresh() async {
+  await wait(t, 6000);
+  await shot(t, 'fresh_1');
+  say('पहला पन्ना: ${texts(30)}');
+  for (final l in ['हिंदी', 'English']) {
+    say('$l ${has(find.text(l))}');
+  }
+  say('KEY BACK');
+  await sleep(3000);
+  say('SCREEN fresh_back');
+  await front();
+  await wait(t, 2000);
+  await shot(t, 'fresh_2');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-  testWidgets('0.6.3', (tester) async {
+  testWidgets('0.6.4', (tester) async {
     t = tester;
     catchErrors();
     final mode = await prop('debug.qa.mode');
@@ -564,6 +836,10 @@ void main() {
     if (tag == '-') tag = '';
     say('MODE $mode $tag');
     await app.main();
+    if (mode == 'fresh') {
+      await modeFresh();
+      return say('DONE fresh errors=${errs.length} ${errs.toSet().take(6).join(' || ')}');
+    }
     await until(t, 'home', () => has(find.byType(HomeShell)), sec: 120);
     await closePopups(t, shots: mode == 'check', first: mode == 'check' ? 45 : 15);
     st = AppScope.read(ctx);
@@ -581,6 +857,12 @@ void main() {
         await modeRec(5);
       case 'events':
         await modeEvents();
+      case 'looks':
+        await modeLooks();
+      case 'exams':
+        await modeExams();
+      case 'phys':
+        await modePhys();
     }
     say('DONE $mode errors=${errs.length} ${errs.toSet().take(6).join(' || ')}');
   }, timeout: Timeout.none);

@@ -1,13 +1,13 @@
-# OPrep 0.6.3 की स्वतंत्र जाँच, नक़ली फ़ोन पर। APK इसी runner पर बनती और मिटती है; बाहर केवल चित्र और लॉग (draft release)।
-name: OPrep QA 0.6.3
+# OPrep 0.6.4 की स्वतंत्र जाँच, नक़ली फ़ोन पर। APK इसी runner पर बनती और मिटती है; बाहर केवल चित्र और लॉग (draft release)।
+name: OPrep QA 0.6.4
 on:
   push:
     branches: ['claude/project-thread-7b7ts4']
-    paths: ['tools/qa_emu/**', '.github/workflows/oprep-qa-063.yml']
+    paths: ['tools/qa_emu/**', '.github/workflows/oprep-qa-064.yml']
 permissions:
   contents: write # नतीजे draft release में रखना
 env:
-  NEW_SHA: 0c142195
+  NEW_SHA: 90ddf7c2
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -16,9 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: '34', old: '43dafcc2', parts: 'check,rec' }
-          - { api: '34', old: '43dafcc2', parts: 'check,events' }
-          - { api: '34', old: '43dafcc2', parts: 'check,screens' }
+          - { api: '34', old: '0c142195', parts: 'check,events,fresh' }
+          - { api: '34', old: '0c142195', parts: 'exams,phys' }
+          - { api: '34', old: '0c142195', parts: 'looks' }
+          - { api: '35', old: '0c142195', parts: 'check,small' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }
@@ -34,6 +35,8 @@ jobs:
       - name: दोनों परख-रूप (केवल इस runner पर)
         run: |
           cp -r tools/qa_emu /tmp/qa
+          sudo apt-get install -y -qq imagemagick xxd > /dev/null 2>&1 || true
+          convert -size 1200x1600 gradient:skyblue-green -fill white -draw 'rectangle 300,500 900,1100' /tmp/qa/kood.jpg || python3 -c "import base64"; ls -la /tmp/qa/kood.jpg
           build() { # commit, test फ़ाइल, नतीजे का नाम
             git checkout -q -f "$1"
             cd app
@@ -42,6 +45,8 @@ jobs:
             sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
             [ -f lib/core/ai_teacher_api.dart ] && sed -i "s#^const aitBaseUrl = .*#const aitBaseUrl = 'https://qa.invalid/ait';#" lib/core/ai_teacher_api.dart
             [ -f lib/core/payment.dart ] && sed -i "s#^const kPayUrlFile = .*#const kPayUrlFile = 'https://qa.invalid/pay';#" lib/core/payment.dart
+            # पे-रिले की असली चाबी अभी नहीं बनी: ताले चालू करने को यहीं बनी, फेंकी जाने वाली सार्वजनिक चाबी (repo में नहीं)
+            [ -f lib/core/pro_keys.dart ] && sed -i "s#^const kProRelayKey = '';#const kProRelayKey = '$(openssl genpkey -algorithm ed25519 | openssl pkey -pubout -outform DER | tail -c 32 | xxd -p -c 64)';#" lib/core/pro_keys.dart
             git diff --stat
             mkdir -p android/app/src/direct integration_test
             cp /tmp/qa/fake_firebase.json android/app/src/direct/google-services.json
@@ -54,7 +59,7 @@ jobs:
             git clean -fdq
           }
           build "${{ matrix.old }}" seed_test.dart old
-          build "$NEW_SHA" run63_test.dart new
+          build "$NEW_SHA" run64_test.dart new
           (cd app/android && ./gradlew --stop) > /dev/null 2>&1 || true
           # दोनों पर एक ही अस्थायी हस्ताक्षर (असली key यहाँ नहीं आती), वरना ऊपर से अपडेट नहीं होता
           keytool -genkeypair -keystore /tmp/t.jks -storepass qatest1 -keypass qatest1 -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=qa 2>/dev/null
@@ -73,9 +78,9 @@ jobs:
           disk-size: 6G
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated
-          # Impeller में मुख्य पन्ना बनते ही पूरा emulator (GPU की नक़ल) गिर जाता है, इसलिए qa63.py Skia चुनता है
+          # Impeller में मुख्य पन्ना बनते ही पूरा emulator (GPU की नक़ल) गिर जाता है, इसलिए qa64.py Skia चुनता है
           script: |
-            mkdir -p out && timeout -k 10 4200 python3 /tmp/qa/qa63.py out /tmp/old.apk /tmp/new.apk ${{ matrix.parts }} || true
+            mkdir -p out && timeout -k 10 4200 python3 /tmp/qa/qa64.py out /tmp/old.apk /tmp/new.apk ${{ matrix.parts }} || true
       - name: नतीजे (चित्र और लॉग; APK नहीं)
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -83,5 +88,5 @@ jobs:
           rm -f /tmp/*.apk
           ls out || exit 0
           tar czf out.tar.gz out
-          N="oprep-qa63-${{ matrix.api }}-${{ matrix.old }}-${{ strategy.job-index }}-${{ github.run_number }}"
+          N="oprep-qa64-${{ matrix.api }}-${{ matrix.old }}-${{ strategy.job-index }}-${{ github.run_number }}"
           gh release create "$N" out.tar.gz --repo "$GITHUB_REPOSITORY" --draft --title "$N" --notes "जाँच के नतीजे"

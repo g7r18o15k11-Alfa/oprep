@@ -64,6 +64,7 @@ void main() {
     st.setMcqLang('sipahi', 'en');
     st.stepReadSize(1);
     st.setSound(false);
+    st.setLook('light');
     final u = await Premium.instance.unlock(codeFor('qa-only', Premium.instance.appId, '270630'));
     check('PRO खुला', u.ok && Premium.instance.active());
 
@@ -108,7 +109,10 @@ void main() {
     final spec = await Launch.topicPractice(st, 'sipahi', tp[1]);
     openGamePractice(navigatorKey.currentContext!, spec!);
     await wait(t, 3000);
-    await tapF(t, k('pr_start'), then: 6000);
+    // लेवल-अप की सूचना स्टार्ट बटन के ऊपर आती है (6 सेकंड)
+    await wait(t, 9000);
+    await tapF(t, k('pr_start'), then: 500);
+    await until(t, 'खेल शुरू', () => has(k('fall_opt_0')), sec: 40);
     for (var i = 0; i < 3; i++) {
       await until(t, 'खेल का विकल्प', () => has(k('fall_opt_0')), sec: 20);
       await wait(t, 1500);

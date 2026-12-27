@@ -100,6 +100,7 @@ String snap(AppState st) {
   return jsonEncode({
     'exam': st.exam,
     'lang': st.lang,
+    'look': st.look,
     'name': st.profile.name,
     'sound': st.soundOn,
     'readSize': st.readSize,
