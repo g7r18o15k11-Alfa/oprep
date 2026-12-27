@@ -69,7 +69,7 @@ Future<void> visit(String name, Widget w, {int settle = 3500, int scrolls = 0, F
 /// रिले की नक़ल: पाँचों मुफ़्त डाउट ख़त्म
 Future<AitResp> empty(String m, Uri u, Map<String, String> h, String? b, Duration d) async {
   final quota = {'free_left': 0, 'paid_left': 0, 'paid_expires': null, 'per_tap': true};
-  if (u.host.contains('google')) return AitResp(200, jsonEncode({'base': 'https://qa.invalid', 'at': 'x'}));
+  if (u.host == 'drive.google.com' || (u.host == 'qa.invalid' && !u.path.endsWith('/quota') && !u.path.endsWith('/ask'))) return AitResp(200, jsonEncode({'base': 'https://relay.example/ait/v1', 'at': 'x'}));
   if (u.path.endsWith('/quota')) return AitResp(200, jsonEncode(quota));
   return AitResp(402, jsonEncode({'error': 'quota', 'quota': quota}));
 }

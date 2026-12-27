@@ -4,6 +4,7 @@ src = open("/tmp/qa/qa64.py", encoding="utf-8").read().split('\nsay("api"')[0].r
 exec(src)
 say("api", adb("shell", "getprop", "ro.build.version.sdk"), "page", adb("shell", "getconf", "PAGE_SIZE"))
 adb("root"); time.sleep(3); adb("wait-for-device")
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 
 
 def fresh(tag, apk):
@@ -36,7 +37,8 @@ if "tour" in PARTS:
     adb("uninstall", PKG)
     say("install:", adb("install", "--no-incremental", "-g", NEW, t=400).splitlines()[-1:])
     drive("onb", limit=300)
-    adb("shell", "pm", "clear", PKG)
+    adb("uninstall", PKG)
+    say("install:", adb("install", "--no-incremental", "-g", NEW, t=400).splitlines()[-1:])
     drive("play", limit=2400)
 say("crash buffer:", adb("logcat", "-d", "-b", "crash").count(PKG))
 open(f"{OUT}/crash.txt", "w").write(adb("logcat", "-d", "-b", "crash"))
