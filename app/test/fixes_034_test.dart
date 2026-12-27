@@ -1,18 +1,22 @@
 // APK 34 की तैयारी (27 दिसं 2026): फ़ोन आने पर खेल रुके, SSC GD का रविवार मॉक, दो नई बिहार परीक्षाएँ
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oprep/pdf/notes_pdf_repo.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/exam_analysis.dart';
 import 'package:oprep/core/record_prefs.dart' show RecMode;
 import 'package:oprep/core/recorder.dart';
+import 'package:oprep/core/theme.dart';
 import 'package:oprep/core/topic_trend.dart';
 import 'package:oprep/engine/schedule.dart';
 import 'package:oprep/engine/study_pick.dart';
 import 'package:oprep/screens/game_practice.dart';
 import 'package:oprep/screens/launchers.dart';
 import 'package:oprep/widgets/analysis_pdf.dart';
+import 'package:oprep/widgets/common.dart';
+import 'package:oprep/widgets/invite_snack.dart';
 
-import 'screens_test.dart' show seeded;
+import 'screens_test.dart' show seeded, teardown;
 
 void main() {
   test('छोटा वीडियो हर जगह 3 मिनट', () {
@@ -80,4 +84,28 @@ void main() {
       }
     });
   });
+
+  for (final look in ['dark', 'light', 'white']) {
+    testWidgets('न्योते की सूचना: "शेयर करें" पढ़ा जाए, नया पन्ना खुलते ही हटे ($look)', (t) async {
+      final st = await seeded(t);
+      st.setLook(look);
+      final nav = GlobalKey<NavigatorState>();
+      await t.pumpWidget(AppScope(
+        notifier: st,
+        child: Builder(builder: (_) => MaterialApp(theme: buildTheme(), navigatorKey: nav, navigatorObservers: [InviteSnack.observer], home: const Scaffold(body: SizedBox()))),
+      ));
+      InviteSnack.show(t.element(find.byType(SizedBox).first), SnackBar(duration: const Duration(seconds: 6), content: const Text('सिल्वर'), action: SnackBarAction(label: 'शेयर करें', onPressed: () {})));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      final c = DefaultTextStyle.of(t.element(find.text('शेयर करें'))).style.color!;
+      final bg = Theme.of(t.element(find.byType(SnackBar))).snackBarTheme.backgroundColor!;
+      final (a, b) = (Color(c.toARGB32()).computeLuminance(), Color(bg.toARGB32()).computeLuminance());
+      expect((a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05)), greaterThan(4.5));
+      nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('MCQ सेटअप'))));
+      await t.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      st.setLook('dark');
+      await teardown(t);
+    });
+  }
 }

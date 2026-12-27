@@ -138,7 +138,7 @@ ThemeData buildTheme() {
       backgroundColor: const Duo(0xFF11162A, 0xFFFFFDF6, 0xFFFFFFFF),
       behavior: SnackBarBehavior.floating,
       elevation: Plain.on ? 0 : null,
-      actionTextColor: Plain.on ? Plain.blue : null,
+      actionTextColor: const Duo(0xFFFFC233, 0xFF7C5803, 0xFF1457B8),
       shape: RoundedRectangleBorder(borderRadius: opRadius(10), side: const BorderSide(color: Duo(0x99FFB300, 0x997C5803, 0x991457B8))),
       contentTextStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: C.text),
     ),

@@ -10,6 +10,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 
+import '../widgets/invite_snack.dart';
 import '../widgets/photo_avatar.dart' show PersonPhotoOr;
 import '../cloud/cloud_service.dart';
 import '../cloud/live_logic.dart';
@@ -1068,8 +1069,8 @@ void offerChallengeAfterGame(BuildContext context, GamePractice session) {
   } else if (spec.questions.isNotEmpty) {
     subject = spec.questions.first.subject;
   }
-  final m = ScaffoldMessenger.maybeOf(context);
-  m?.showSnackBar(
+  InviteSnack.show(
+    context,
     SnackBar(
       key: const ValueKey('ch_after_game'),
       duration: const Duration(seconds: 7),

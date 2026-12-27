@@ -21,6 +21,7 @@ import 'screens/login_gate.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
+import 'widgets/invite_snack.dart';
 import 'widgets/no_copy.dart';
 import 'widgets/common.dart';
 import 'widgets/coach_marks.dart';
@@ -291,7 +292,7 @@ class OPrepApp extends StatelessWidget {
     return MaterialApp(
       title: Flavor.isConstable ? 'OPrep Constable' : 'OPrep',
       navigatorKey: navigatorKey,
-      navigatorObservers: [speechStopObserver, voiceStopObserver],
+      navigatorObservers: [speechStopObserver, voiceStopObserver, InviteSnack.observer],
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       themeAnimationDuration: Duration.zero, // थीम (डार्क/लाइट) तुरंत बदले

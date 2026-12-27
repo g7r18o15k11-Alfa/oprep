@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
+import 'invite_snack.dart';
 import 'share_card.dart';
 import 'gfx/game.dart';
 
@@ -216,7 +217,7 @@ class _AppOverlayState extends State<AppOverlay> with SingleTickerProviderStateM
       if (c2 == null || !mounted || !c2.mounted) return;
       final st = AppScope.read(context);
       final name = LevelSystem.info(LevelSystem.levelFor(l.rankEarned)).name(st.lang);
-      ScaffoldMessenger.maybeOf(c2)?.showSnackBar(SnackBar(
+      InviteSnack.show(c2, SnackBar(
         key: const ValueKey('levelup_share'),
         duration: const Duration(seconds: 6),
         content: Text(st.s.f('sc_levelup_snack', {'l': name})),
