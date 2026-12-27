@@ -201,7 +201,7 @@ class _PhotoTile extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(8, 18, 10, 6),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: LinearGradient( // plain-ok: फ़ोटो पर अक्षर पढ़ने की छाया
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       stops: const [0, .45, 1],

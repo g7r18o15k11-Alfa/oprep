@@ -279,7 +279,7 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
                 Breathe(child: Icon(Icons.local_fire_department_rounded, size: 120, color: C.physical.pg, shadows: const [OpTextGlow(color: Duo(0xAAFF9F43, 0xAAFF9F43, 0xAA1457B8), blurRadius: 30)])),
                 Positioned(bottom: 26, child: Text('$days', style: numStyle(40, color: C.hi.pg))),
               ]),
-              Text(s.f('streak_ms_t', {'n': days}), key: const ValueKey('streak_ms'), textAlign: TextAlign.center, style: ts(28, w: FontWeight.w800, c: C.gold.pg, h: 1.2)),
+              Text(s.f('streak_ms_t', {'n': days}), key: const ValueKey('streak_ms'), textAlign: TextAlign.center, style: ts(28, w: FontWeight.w800, c: Plain.title(C.gold.pg), h: 1.2)),
               const SizedBox(height: 8),
               Text(s.t('streak_ms_b'), textAlign: TextAlign.center, style: ts(16, c: C.text.pg, h: 1.45)),
               const SizedBox(height: 22),

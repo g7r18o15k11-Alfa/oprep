@@ -507,7 +507,7 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
                     head,
                     key: const ValueKey('lv_result_head'),
                     textAlign: TextAlign.center,
-                    style: ts(21, w: FontWeight.w800, c: color, h: 1.3),
+                    style: ts(21, w: FontWeight.w800, c: Plain.title(color, bad: r.outcome == LiveOutcome.lose), h: 1.3),
                   ),
                   if (r.forfeit) ...[
                     const SizedBox(height: 6),

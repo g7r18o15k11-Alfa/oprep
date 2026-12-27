@@ -23,18 +23,22 @@ import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 /// एक theme के रंग
 class RecStyle {
-  const RecStyle({required this.bg, required this.accent, required this.accent2, required this.ink});
+  const RecStyle({required this.bg, required this.accent, required this.accent2, required this.ink, this.redHead = false});
   final List<Color> bg;
   final Color accent, accent2;
 
   /// चमकीली पट्टी पर गहरा अक्षर
   final Color ink;
 
+  /// सफ़ेद थीम में शीर्षक हरा होता है (नीला कभी नहीं); "आग" वाले रूप में लाल
+  final bool redHead;
+  Color get head => Plain.title(accent, bad: redHead);
+
   static RecStyle of(RecTheme t) => switch (t) {
-        RecTheme.gold => const RecStyle(bg: [Duo(0xFF231A06, 0xFFFAF2E1, 0xFFFFFFFF), Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF)], accent: C.gold, accent2: C.goldLight, ink: Duo(0xFF1A1205, 0xFFFFFFFF)),
-        RecTheme.neon => const RecStyle(bg: [Duo(0xFF120A2E, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF05040F, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF22D3EE, 0xFF096876, 0xFF1457B8), accent2: Duo(0xFFE879F9, 0xFFA208B9, 0xFF1457B8), ink: Duo(0xFF041218, 0xFFE0F2FA, 0xFFE6EEFA)),
-        RecTheme.fire => const RecStyle(bg: [Duo(0xFF2E0E04, 0xFFFBE6E0, 0xFFFDEBEA), Duo(0xFF0C0503, 0xFFF8E7E2, 0xFFFDEBEA)], accent: Duo(0xFFFF7A1A, 0xFF9A4304, 0xFF1457B8), accent2: Duo(0xFFFFD166, 0xFF7C5803, 0xFF1457B8), ink: Duo(0xFF1F0A02, 0xFFFBE7E0, 0xFFE6EEFA)),
-        RecTheme.police => const RecStyle(bg: [Duo(0xFF08183A, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF030814, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF3B82F6, 0xFF3B82F6, 0xFF1457B8), accent2: Duo(0xFFDCE8FF, 0xFF3A425E, 0xFF56657A), ink: Duo(0xFF030B1C, 0xFFFFFDF6, 0xFFFFFFFF)),
+        RecTheme.gold => const RecStyle(bg: [Duo(0xFF231A06, 0xFFFAF2E1, 0xFFFFFFFF), Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF)], accent: Duo(0xFFF5C451, 0xFF875800, 0xFF157A3C), accent2: Duo(0xFFFFE6A3, 0xFF6B4500, 0xFF1457B8), ink: Duo(0xFF1A1205, 0xFFFFFFFF, 0xFFFFFFFF)),
+        RecTheme.neon => const RecStyle(bg: [Duo(0xFF120A2E, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF05040F, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF22D3EE, 0xFF096876, 0xFF1457B8), accent2: Duo(0xFFE879F9, 0xFFA208B9, 0xFF157A3C), ink: Duo(0xFF041218, 0xFFE0F2FA, 0xFFFFFFFF)),
+        RecTheme.fire => const RecStyle(bg: [Duo(0xFF2E0E04, 0xFFFBE6E0, 0xFFFDEBEA), Duo(0xFF0C0503, 0xFFF8E7E2, 0xFFFDEBEA)], accent: Duo(0xFFFF7A1A, 0xFF9A4304, 0xFFC62828), accent2: Duo(0xFFFFD166, 0xFF7C5803, 0xFF1457B8), ink: Duo(0xFF1F0A02, 0xFFFBE7E0, 0xFFFFFFFF), redHead: true),
+        RecTheme.police => const RecStyle(bg: [Duo(0xFF08183A, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF030814, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF3B82F6, 0xFF3B82F6, 0xFF123F86), accent2: Duo(0xFFDCE8FF, 0xFF3A425E, 0xFF157A3C), ink: Duo(0xFF030B1C, 0xFFFFFDF6, 0xFFFFFFFF)),
       };
 
   LinearGradient get shine => OpLinear(colors: [accent, accent2, accent]);
@@ -138,7 +142,7 @@ class ShineText extends StatelessWidget {
         shaderCallback: (r) {
           final x = (t * 1.6 - .3).clamp(0.0, 1.0);
           return OpLinear(
-            colors: [style.accent, style.accent, Duo.light ? style.accent : Colors.white, style.accent2, style.accent],
+            colors: [style.head, style.head, Duo.light ? style.head : Colors.white, Plain.on ? style.head : style.accent2, style.head],
             stops: [0, (x - .15).clamp(0.0, 1.0), x, (x + .15).clamp(0.0, 1.0), 1],
           ).createShader(r);
         },
@@ -172,7 +176,7 @@ class _QrPainter extends CustomPainter {
     final img = _cache[data] ??= QrImage(QrCode(payload: QrPayload.fromString(data), errorCorrectLevel: QrErrorCorrectLevel.medium));
     final n = img.moduleCount;
     final m = s.shortestSide / n;
-    final p = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFF17212F);
+    final p = Paint()..color = const Color(0xFF0B0E14);
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (img.isDark(r, c)) canvas.drawRect(Rect.fromLTWH(c * m, r * m, m + .3, m + .3), p);

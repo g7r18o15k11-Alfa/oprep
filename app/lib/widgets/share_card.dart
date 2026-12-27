@@ -90,7 +90,7 @@ class ShareCard extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(22, story ? 46 : 22, 22, story ? 40 : 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Text('OPrep', style: ts(22, w: FontWeight.w800, c: C.gold)),
+                Text('OPrep', style: ts(22, w: FontWeight.w800, c: Plain.title(C.gold))),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -121,8 +121,8 @@ class ShareCard extends StatelessWidget {
               Text(username.isEmpty ? 'OPrep' : '@$username', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, w: FontWeight.w800)),
               SizedBox(height: story ? 26 : 14),
               ShaderMask(
-                shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]).createShader(r),
-                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: C.hi, h: 1.15)),
+                shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF157A3C)]).createShader(r),
+                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: Plain.title(C.hi), h: 1.15)),
               ),
               const SizedBox(height: 8),
               Text(ach.line(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(15, c: C.text, h: 1.35)),

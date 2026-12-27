@@ -205,7 +205,7 @@ class _RunLiveViewState extends State<RunLiveView> {
         const SizedBox(height: _gap),
       ],
       ClipRRect(
-        borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी
+        borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी plain-ok
         child: LinearProgressIndicator(
             value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line.pg, color: look.good),
       ),

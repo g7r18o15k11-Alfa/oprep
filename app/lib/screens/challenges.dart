@@ -621,8 +621,9 @@ class _CountBtn extends StatelessWidget {
             gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Duo(0xFF0B1030, 0xFFFFFDF6, 0xFFFFFFFF)]),
             shadows: selected ? [OpGlow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
           ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Flex(direction: Plain.on ? Axis.horizontal : Axis.vertical, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('$n', style: numStyle(21, color: selected ? G.gold1 : C.hi)),
+            if (Plain.on) const SizedBox(width: 5),
             Text(label.replaceAll('$n', '').trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: Duo(0xFFA9B2D6, 0xFF555E7A, 0xFF56657A), height: 1.1)),
           ]),
         ),

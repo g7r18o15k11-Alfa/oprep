@@ -204,7 +204,7 @@ class TourOverlayState extends State<TourOverlay> {
                 height: 28,
                 margin: const EdgeInsets.fromLTRB(10, 0, 60, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: OpLinear(colors: G.goldGrad)),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: OpLinear(colors: G.headGrad)),
                 child: Row(children: [
                   const Icon(Icons.lightbulb_rounded, size: 16, color: G.onGold),
                   const SizedBox(width: 5),
