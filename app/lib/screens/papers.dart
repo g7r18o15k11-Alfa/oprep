@@ -496,7 +496,8 @@ class _PaperTile extends StatelessWidget {
     final meta = [
       s.f('paper_meta', {'n': m.n, 'm': m.durationMin}),
       if (m.dropped > 0) m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}),
-      ?m.note(st.lang),
+      // सेना के नमूना पेपर: "असली पेपर नहीं" हर पंक्ति में कटकर दोहराता था; वह सूची के नाम और शुरू करने वाले डिब्बे में है
+      if (!m.isSample) ?m.note(st.lang),
     ].join(' · ');
     return _MockRow(
       id: m.id,

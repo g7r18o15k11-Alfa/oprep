@@ -32,7 +32,8 @@ void main() {
     final bad = <String>[];
     for (final f in files) {
       for (final (i, l) in f.readAsLinesSync().indexed) {
-        if (l.trimLeft().startsWith('//')) continue;
+        // Study Bot की बातचीत का वाक्य ("आगे के संदेश हिंदी में"), बटन नहीं; उसके बटन पर केवल "हिंदी"/"English" है
+        if (l.trimLeft().startsWith('//') || l.contains('आगे के संदेश')) continue;
         for (final r in _old) {
           final m = r.firstMatch(l);
           if (m != null) bad.add('${f.path}:${i + 1}: ${m.group(0)}');
