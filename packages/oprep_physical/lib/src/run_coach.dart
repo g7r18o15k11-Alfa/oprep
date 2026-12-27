@@ -214,7 +214,7 @@ class RunCoach {
     return x <= maxStepSec ? x : null;
   }
 
-  /// [full] = the first one of a run, in whole sentences. [push] false = without the step to the next level.
+  /// [full] = the first one of a run: it says what the numbers are measured from, and nothing else. [push] false = without the step to the next level.
   static String pointText(EventRule rule, String lang, CheckpointEvent e, {required bool full, bool push = true}) {
     final s = PStrings(lang), p = full ? 'v_p1' : 'v_p2', k = everyMeters.round();
     final sc = projectedScore(rule, e.projectedSec), last = (e.lastMs / 1000).round();
@@ -222,12 +222,13 @@ class RunCoach {
     final status = !sc.passed
         ? s.f('${p}_late', {...args, 'x': _seconds(s, sc.tip!.delta)})
         : (rule.scored ? s.f('${p}_marks', {...args, 'm': sc.marks}) : s.f('${p}_pass', args));
-    if (!push) return status;
+    // the first line only explains where the numbers come from; the step to the next level starts at the next mark
+    if (!push || full) return status;
     if (sc.bandIndex == 0) return '$status ${s.t('v_keep')}';
     final x = _stepSec(rule, sc, rule.distanceMeters! - e.meters);
     if (x == null) return status;
     final step = {'k': k, 'x': _seconds(s, x)};
-    return '$status ${sc.passed ? s.f('${p}_step_marks', {...step, 'm': sc.marks + sc.tip!.gainMarks}) : s.f('${p}_step_pass', step)}';
+    return '$status ${sc.passed ? s.f('v_p2_step_marks', {...step, 'm': sc.marks + sc.tip!.gainMarks}) : s.f('v_p2_step_pass', step)}';
   }
 
   /// "आवाज़ परखें": the 400 m line of an even run that ends exactly on the first limit that still counts ("5:20 तक").
