@@ -887,7 +887,7 @@ class NoteSourceToggle extends StatelessWidget {
                     opacity: on ? 1 : (ok ? .62 : .42),
                     // पट्टी की ऊँचाई तय है: बड़े अक्षर (1.3) पर दूसरी पंक्ति बाहर न जाए
                     child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.15,
+                      maxScaleFactor: Plain.on ? 1.0 : 1.15,
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         LayoutBuilder(builder: (context, box) {
                           // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
@@ -897,7 +897,7 @@ class NoteSourceToggle extends StatelessWidget {
                             child: Text(two ? label.replaceFirst(' ', '\n') : label,
                                 maxLines: two ? 2 : 1,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
+                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? (Plain.on ? 1.08 : 1.15) : 1.1, color: on ? ink : C.hi)),
                           );
                         }),
                         if (!ok)

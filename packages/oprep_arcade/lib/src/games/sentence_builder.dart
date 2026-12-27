@@ -222,10 +222,10 @@ class SbLearnPage extends StatelessWidget {
                       if (i > 0) Text('+', style: numStyle(18, color: AC.faint)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: G.readable(Color(topic.parts[i].color)), width: 1.6)), color: G.readable(Color(topic.parts[i].color)).withValues(alpha: 0.16)),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: Plain.tone(i, Color(topic.parts[i].color)), width: 1.6)), color: Plain.tone(i, Color(topic.parts[i].color)).withValues(alpha: 0.16)),
                         child: Text(
                           topic.parts[i].en,
-                          style: small.copyWith(color: G.readable(Color(topic.parts[i].color)), fontWeight: FontWeight.w800),
+                          style: small.copyWith(color: Plain.tone(i, Color(topic.parts[i].color)), fontWeight: FontWeight.w800),
                         ),
                       ),
                     ],
@@ -278,11 +278,11 @@ class SbLearnPage extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                                   decoration: BoxDecoration(
-                                    color: p < 0 ? AC.card2 : G.readable(Color(topic.parts[p].color)).withValues(alpha: 0.2),
+                                    color: p < 0 ? AC.card2 : Plain.tone(p, Color(topic.parts[p].color)).withValues(alpha: 0.2),
                                     borderRadius: opRadius(9),
-                                    border: Border(bottom: BorderSide(color: p < 0 ? AC.line : G.readable(Color(topic.parts[p].color)), width: 3)),
+                                    border: Border(bottom: BorderSide(color: p < 0 ? AC.line : Plain.tone(p, Color(topic.parts[p].color)), width: 3)),
                                   ),
-                                  child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : G.readable(Color(topic.parts[p].color)))),
+                                  child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : Plain.tone(p, Color(topic.parts[p].color)))),
                                 ),
                             ],
                           ),

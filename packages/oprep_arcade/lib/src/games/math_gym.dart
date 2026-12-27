@@ -19,7 +19,7 @@ import '../ui/theme.dart';
 
 const _glyph = {'add': '+', 'sub': '−', 'mul': '×', 'div': '÷', 'frac': '½', 'dec': '0.5', 'pct': '%', 'sqcube': 'x²', 'mixed': '( )', 'tricks': '×11'};
 
-Color trackColor(GymTrack t) => G.readable(Color(t.color));
+Color trackColor(GymTrack t) => Plain.id(Color(t.color));
 
 /// गणित-शाला / Math Gym: all operations as a structured curriculum.
 class MathGymScreen extends StatelessWidget {

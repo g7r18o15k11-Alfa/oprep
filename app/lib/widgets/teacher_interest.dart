@@ -1,7 +1,6 @@
 // "क्या आप पढ़ाते हैं? शिक्षक मोड जल्द आ रहा है" (निदेशक, 27 दिसं 2026: "पेमेंट वाले पेज में ही जो एज ए टीचर ऐड होना चाहते हैं
 // उनके लिए ऑप्शन दीजिए")। शिक्षक मोड अभी बना नहीं: न दाम, न तारीख़, न "ऐप में सूचना मिलेगी" जैसा वादा। छूने पर खुलता है;
 // नाम, विषय, परीक्षा अकादमी के WhatsApp पर भरे संदेश में जाते हैं, ऐप या सर्वर में कहीं नहीं रखे जाते।
-import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
@@ -88,12 +87,12 @@ class _TeacherInterestState extends State<TeacherInterest> {
         Semantics(
           button: true,
           expanded: _open,
-          child: OpGesture(
+          child: GestureDetector(
             key: const ValueKey('ti_head'),
             behavior: HitTestBehavior.opaque,
             onTap: _toggle,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: Plain.h(46)),
+              constraints: const BoxConstraints(minHeight: 46),
               child: Row(children: [
                 const Icon(Icons.co_present_rounded, size: 22, color: PayInk.navy),
                 const SizedBox(width: 8),
@@ -118,11 +117,11 @@ class _TeacherInterestState extends State<TeacherInterest> {
           _field('ti_name', _name, s.t('ti_name')),
           _field('ti_subject', _subject, s.t('ti_subject')),
           _field('ti_exam', _exam, s.t('ti_exam')),
-          GameBtn(key: const ValueKey('ti_send'), label: s.t('ti_send'), icon: Icons.chat_rounded, height: 40, onTap: _busy ? null : _send),
+          GameBtn(fixed: true, key: const ValueKey('ti_send'), label: s.t('ti_send'), icon: Icons.chat_rounded, height: 40, onTap: _busy ? null : _send),
           if (_sent) Padding(padding: const EdgeInsets.only(top: 5), child: Text(s.t('ti_sent'), key: const ValueKey('ti_sent'), style: payText(13, color: PayInk.green))),
           if (_noWa) ...[
             Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(s.t('pay_no_wa'), key: const ValueKey('ti_no_wa'), style: payText(13, color: PayInk.red))),
-            GameBtn(key: const ValueKey('ti_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _busy ? null : () => _send(mail: true)),
+            GameBtn(fixed: true, key: const ValueKey('ti_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _busy ? null : () => _send(mail: true)),
           ],
           const SizedBox(height: 8),
         ],

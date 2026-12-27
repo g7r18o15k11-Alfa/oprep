@@ -349,7 +349,7 @@ ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDe
       final l = q.showLang(lang);
       return QuestionBody(q: q, lang: l, dense: true, table: !MatchAnswerTable.canShow(q, l, options: item.options, answer: item.correctIndex));
     },
-    liteEffects: st.liteEffects,
+    liteEffects: st.liteEffects || Duo.light,
     // v0.3.4: रिकॉर्ड-बटन/popup/intro/outro + pause दोनों तरफ़; खेल-संगीत
     record: gameRecordHooks(st),
     music: appGameMusic(st),

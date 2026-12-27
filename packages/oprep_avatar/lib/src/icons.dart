@@ -142,7 +142,7 @@ class LevelBadgePainter extends CustomPainter {
     Offset p(double x, double y) => Offset(x * w, y * h);
 
     // Glow for the top tiers.
-    if (i >= 5) {
+    if (i >= 5 && !Plain.on) {
       c.drawCircle(p(0.5, 0.5), w * 0.42,
           Paint()
             ..color = info.bright.withValues(alpha: 0.35)
@@ -351,7 +351,7 @@ class PowerUpIconPainter extends CustomPainter {
     switch (id) {
       case ShopCatalog.hint:
         // Light bulb.
-        c.drawCircle(p(0.5, 0.42), w * 0.3, Paint()
+        if (!Plain.on) c.drawCircle(p(0.5, 0.42), w * 0.3, Paint()
           ..color = const Duo(0xFFFFE066, 0xFF1457B8).withValues(alpha: 0.35)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.08));
         final bulb = Path()
@@ -412,7 +412,7 @@ class PowerUpIconPainter extends CustomPainter {
         c.drawPath(flame, stroke..strokeWidth = w * 0.03);
       case ShopCatalog.timeFreeze:
         // Stopwatch with an ice-blue face and a frozen hand.
-        c.drawCircle(p(0.5, 0.56), w * 0.3, Paint()
+        if (!Plain.on) c.drawCircle(p(0.5, 0.56), w * 0.3, Paint()
           ..color = const Duo(0xFF8FE3FF, 0xFF1457B8).withValues(alpha: 0.25)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.06));
         c.drawCircle(p(0.5, 0.56), w * 0.27, Paint()..shader = ui.Gradient.radial(p(0.42, 0.46), w * 0.32, const [Duo(0xFFE6FAFF, 0xFFFFFFFF), Duo(0xFF5BC0EB, 0xFF1457B8)]));

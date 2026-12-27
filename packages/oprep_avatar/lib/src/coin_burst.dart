@@ -203,7 +203,7 @@ class _BurstPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size size) {
     // Flash at origin.
-    if (p < 0.25) {
+    if (p < 0.25 && !Plain.on) {
       final a = 1 - p / 0.25;
       c.drawCircle(from, 20 + 60 * p, Paint()
         ..color = AvatarColors.gold.withValues(alpha: 0.45 * a)

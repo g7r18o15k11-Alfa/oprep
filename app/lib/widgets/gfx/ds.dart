@@ -853,8 +853,40 @@ class Illo extends StatelessWidget {
   final String name;
   final double size, radius;
   final bool border;
+  /// सादा रूप: गहरे चित्र की जगह हल्के नीले खाने में एक आइकन
+  static const _icons = {
+    'arcade': Icons.sports_esports_rounded,
+    'boss': Icons.shield_rounded,
+    'coins': Icons.toll_rounded,
+    'current_affairs': Icons.newspaper_rounded,
+    'empty': Icons.inbox_rounded,
+    'ess_kit': Icons.style_rounded,
+    'friends': Icons.group_rounded,
+    'jobs': Icons.work_rounded,
+    'locked': Icons.lock_rounded,
+    'mcq': Icons.task_alt_rounded,
+    'mock': Icons.description_rounded,
+    'notes': Icons.menu_book_rounded,
+    'oneliner': Icons.bolt_rounded,
+    'pet': Icons.directions_run_rounded,
+    'physical': Icons.directions_run_rounded,
+    'reward': Icons.card_giftcard_rounded,
+    'study_room': Icons.timer_rounded,
+    'surprise': Icons.redeem_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
+    if (Plain.on) {
+      final d = size * .7;
+      return Container(
+        width: d,
+        height: d,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: Plain.tint, borderRadius: opRadius(radius)),
+        child: Icon(_icons[name] ?? Icons.inbox_rounded, size: d * .55, color: Plain.blue),
+      );
+    }
     final px = (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(64, 384);
     return Container(
       width: size,

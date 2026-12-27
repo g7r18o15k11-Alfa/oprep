@@ -2511,6 +2511,9 @@ class _HudBox extends StatelessWidget {
 
   /// केवल चिह्न (वापस का तीर) — नाम सिर्फ़ TalkBack के लिए
   final bool iconOnly;
+  /// लाइट की पतली पट्टी में बड़े अक्षर (1.3) पर भी चिह्न + नाम पूरा समाए
+  static Widget _fit(Widget w) => Plain.on ? FittedBox(fit: BoxFit.scaleDown, child: w) : w;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
@@ -2530,8 +2533,9 @@ class _HudBox extends StatelessWidget {
               shape: SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFF34406E, 0xFFD5DCE6))),
               gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF3F6FA), Duo(0xFF151B36, 0xFFF3F6FA)]),
             ),
-            child: Column(
+            child: _fit(Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: Plain.on ? MainAxisSize.min : MainAxisSize.max,
               children: [
                 Icon(icon, size: iconOnly ? 24 : 18, color: dim ? G.faint : G.cyan),
                 if (!iconOnly)
@@ -2544,7 +2548,7 @@ class _HudBox extends StatelessWidget {
                     ),
                   ),
               ],
-            ),
+            )),
           ),
         ),
       ),

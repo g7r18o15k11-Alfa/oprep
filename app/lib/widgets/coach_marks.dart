@@ -280,9 +280,9 @@ class SpotlightPainter extends CustomPainter {
       canvas.drawPath(all, dim);
       return;
     }
-    final rr = RRect.fromRectAndRadius(hole!, const Radius.circular(14));
+    final rr = RRect.fromRectAndRadius(hole!, Radius.circular(Plain.on ? Plain.corner : 14));
     canvas.drawPath(Path.combine(PathOperation.difference, all, Path()..addRRect(rr)), dim);
-    canvas.drawRRect(
+    if (!Plain.on) canvas.drawRRect(
         rr.inflate(2),
         Paint()
           ..color = C.gold.withValues(alpha: .45)

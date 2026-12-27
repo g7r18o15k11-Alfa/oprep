@@ -13,7 +13,10 @@ import '../voice_button.dart';
 /// बड़ा बीच का शीर्षक — सुनहरी तिरछी पट्टी (ऊँचाई [height] ≈ 40 dp), नाम लंबा हो तो अक्षर 24 → 17 तक छोटे।
 /// [subtitle] = पट्टी के नीचे एक पतली पंक्ति (ज़रूरत हो तभी; निदेशक: कम शब्द)। [trailingRow] = उसके नीचे (जैसे [PageToolsRow])।
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.title, {super.key, this.subtitle, this.trailingRow, this.color});
+  const PageTitle(this.title, {super.key, this.subtitle, this.trailingRow, this.color, this.fixed = false});
+
+  /// भुगतान का पन्ना: दोनों थीम में वही पास हुआ सुनहरा रूप
+  final bool fixed;
   final String title;
   final String? subtitle;
   final Widget? trailingRow;
@@ -49,9 +52,9 @@ class PageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Plain.on) return _plain(context);
-    const shape = SlantBorder(slant: 14, side: BorderSide(color: G.goldLip, width: 1.2));
-    final edge = color ?? G.gold2;
+    if (Plain.on && !fixed) return _plain(context);
+    final shape = SlantBorder(fixed: fixed, slant: 14, side: const BorderSide(color: G.fixLip, width: 1.2));
+    final edge = color ?? (fixed ? G.fixGold : G.gold2);
     final strip = Container(
       key: const ValueKey('page_title'),
       height: height,
@@ -59,12 +62,12 @@ class PageTitle extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-        shadows: GfxScope.lite(context) ? null : [OpGlow(color: edge.withValues(alpha: .45), blurRadius: 10), const OpGlow(color: G.goldLip, offset: Offset(0, 2))],
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.fixGrad), // plain-ok
+        shadows: !fixed && GfxScope.lite(context) ? null : [BoxShadow(color: edge.withValues(alpha: .45), blurRadius: 10), const BoxShadow(color: G.fixLip, offset: Offset(0, 2))], // plain-ok
       ),
       alignment: Alignment.center,
       child: LayoutBuilder(builder: (context, box) {
-        TextStyle st(double f) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: f, color: G.onGold, height: 1.1, letterSpacing: .4);
+        TextStyle st(double f) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: f, color: G.fixInk, height: 1.1, letterSpacing: .4);
         var f = 19.0;
         while (f > 14) {
           final tp = TextPainter(text: TextSpan(text: title, style: st(f)), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context), maxLines: 1)

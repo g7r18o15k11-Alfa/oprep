@@ -891,7 +891,7 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..color = C.gold.withValues(alpha: .9 * a)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 3));
+        ..maskFilter = Plain.on ? null : const MaskFilter.blur(BlurStyle.solid, 3));
       canvas.drawCircle(p, 9 * (1 - k * .5), Paint()..color = C.hi.withValues(alpha: .35 * a));
     }
   }

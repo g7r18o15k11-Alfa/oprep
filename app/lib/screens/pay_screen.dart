@@ -258,7 +258,7 @@ class _PayScreenState extends State<PayScreen> {
                   onPressed: () => Navigator.maybePop(context),
                   icon: const Icon(Icons.arrow_back_rounded, color: PayInk.ink),
                 ),
-                Expanded(child: PageTitle(title)),
+                Expanded(child: PageTitle(title, fixed: true)),
               ]),
             ),
             ...body,

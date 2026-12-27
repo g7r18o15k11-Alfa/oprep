@@ -152,7 +152,7 @@ class _TrackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(track.progressId) ?? TrackProgress();
-    final c = G.readable(Color(track.color));
+    final c = Plain.id(Color(track.color));
     final weak = env.progress.weak('voc:${track.id}_').length;
     final mission = env.missionTask?.trackId == track.id;
     // v0.5.1: कम ऊँचा (≈64dp) — छोटा कटे-कोने वाला चिह्न, एक पंक्ति नाम, एक पंक्ति गिनती + पतली पट्टी
@@ -270,7 +270,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
       context,
       env: env,
       title: env.s.f('vb.set', {'n': i + 1}),
-      color: G.readable(Color(t.color)),
+      color: Plain.id(Color(t.color)),
       stars: tp.starsAt(i),
       labels: vbModeLabels(env.s, t),
       icons: vbModeIcons(t),
@@ -296,7 +296,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(t.progressId) ?? TrackProgress();
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(Color(t.color));
     final weak = env.progress.weak('voc:${t.id}_');
     final locked = _sel > tp.unlocked;
     return ArcadeScaffold(
@@ -442,7 +442,7 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(Color(t.color));
     final it = _items[_i];
     final spelling = t.style == VocabStyle.spelling;
     final front = spelling ? it.answer : it.prompt;
@@ -707,7 +707,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(Color(t.color));
     if (t.style != VocabStyle.pairs) {
       // blank / spelling categories practise as untimed MCQs with the explanation
       return VbTestPage(env: env, track: t, level: widget.level, practice: true);
@@ -978,7 +978,7 @@ class _VbTestPageState extends State<VbTestPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(Color(t.color));
     return ArcadeScaffold(
       title: '${s.t(widget.practice ? 'vbx.practiceMcq' : 'vbx.mcq')}${widget.level >= 0 ? ' · ${s.f('vb.set', {'n': widget.level + 1})}' : ''}',
       subtitle: t.name,

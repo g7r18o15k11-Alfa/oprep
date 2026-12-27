@@ -518,7 +518,13 @@ class MetalBadge extends StatelessWidget {
   final Metal metal;
   final bool small;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Plain.on
+      ? Container(
+          padding: EdgeInsets.symmetric(horizontal: small ? 8 : 10, vertical: 2),
+          decoration: BoxDecoration(color: Plain.tint, borderRadius: opRadius(6)),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: small ? 12 : 13, fontWeight: FontWeight.w700, color: Plain.navy, height: 1.2)),
+        )
+      : Container(
         height: small ? 22 : 26,
         padding: EdgeInsets.symmetric(horizontal: small ? 8 : 10),
         decoration: ShapeDecoration(

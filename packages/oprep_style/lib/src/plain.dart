@@ -53,6 +53,12 @@ abstract final class Plain {
     return s == red || s == redTint ? redTint : (s == green || s == greenTint ? greenTint : tint);
   }
 
+  /// केवल पहचान का रंग (खेल का ट्रैक, विषय): लाइट में सब नीले, क्योंकि हरा = सही और लाल = ग़लत
+  static Color id(Color c) => Duo.light ? blue.withValues(alpha: c.a) : c;
+
+  /// साथ-साथ दिखने वाले [i]-वें हिस्से का रंग (वाक्य के हिस्से, चार्ट की श्रेणियाँ): लाइट में नीला, काला, स्लेटी, गहरा नीला, हल्का नीला
+  static Color tone(int i, Color c) => Duo.light ? const [blue, ink, Color(0xFF7D8CA1), navy, Color(0xFF7FA3DA)][i % 5].withValues(alpha: c.a) : c;
+
   /// कोई भी रंग → सूची का उसी अर्थ वाला रंग (रैंक, विषय, छात्र का चुना रंग जो चलते समय बनता है)
   static Color snap(Color c) {
     if (!Duo.light) return c;

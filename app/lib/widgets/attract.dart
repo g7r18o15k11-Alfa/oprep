@@ -48,7 +48,7 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (GfxScope.still(context)) {
+    if (GfxScope.still(context) || Plain.on) {
       _c
         ..stop()
         ..value = 0;
@@ -69,6 +69,17 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final w = widget;
+    if (Plain.on) {
+      return Semantics(
+        button: true,
+        label: w.semantic ?? w.label,
+        excludeSemantics: true,
+        child: PlainTap(
+          onTap: w.onTap,
+          child: PlainBtnFace(label: w.label, icon: w.icon, expand: w.expand, fontSize: w.fontSize, tone: plainTone(w.colors[w.colors.length ~/ 2]), trailing: w.arrow ? const Icon(Icons.chevron_right_rounded, size: 18, color: Plain.white) : null),
+        ),
+      );
+    }
     const shape = SlantBorder(slant: 9);
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),

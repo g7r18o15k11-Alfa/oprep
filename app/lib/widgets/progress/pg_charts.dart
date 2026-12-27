@@ -37,7 +37,7 @@ abstract final class PgC {
   static const skip = Duo(0xFF7F8AA3, 0xFF66758A);
 
   /// स्रोतों के रंग, तय क्रम में (रंग-अंधता जाँच पास); इससे ज़्यादा हों तो "अन्य" [skip] रंग में
-  static const source = [Duo(0xFF3987E5, 0xFF1457B8), Duo(0xFFD95926, 0xFF1457B8), Duo(0xFF199E70, 0xFF0F7036), Duo(0xFFC98500, 0xFF1457B8), Duo(0xFF9085E9, 0xFF1457B8)];
+  static const source = [Duo(0xFF3987E5, 0xFF1457B8), Duo(0xFFD95926, 0xFF7FA3DA), Duo(0xFF199E70, 0xFF17212F), Duo(0xFFC98500, 0xFFB9CDEB), Duo(0xFF9085E9, 0xFF4A7CCB)];
   static const track = Duo(0x1FFFFFFF, 0x1F17212F);
 }
 

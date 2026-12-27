@@ -53,6 +53,7 @@ class _PayReceiptState extends State<PayReceipt> {
           ]),
         );
     return Dialog(
+      shape: const ChamferShape(fixed: true, cut: 14, side: BorderSide(color: Color(0xFF8A6A1E), width: 1.2)),
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
       child: SingleChildScrollView(

@@ -70,13 +70,7 @@ class G {
   /// बदलता रंग (रैंक, विषय, छात्र का चुना) जब *अक्षर* बने: लाइट के क्रीम पन्ने पर भी साफ़ पढ़ा जाए (कम से कम 4.8:1)
   static Color readable(Color c) {
     if (!Duo.light) return c;
-    const paper = Duo(0xFFF3ECDA, 0xFFFFFFFF);
-    final p = paper.computeLuminance() + .05;
-    var out = c;
-    for (var t = .1; t <= 1 && p / (out.computeLuminance() + .05) < 4.8; t += .1) {
-      out = Color.lerp(c, const Duo(0xFF14192E, 0xFF17212F), t)!;
-    }
-    return out;
+    return Plain.snap(c);
   }
 
   /// भरे हुए रंग [fill] पर अक्षर/आइकन: डार्क में [dark] जैसा था, लाइट में सफ़ेद या स्याही, जो ज़्यादा साफ़ हो

@@ -572,7 +572,7 @@ class _ClockAuraState extends State<_ClockAura> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.running || _still) return widget.child;
+    if (!widget.running || _still || Plain.on) return widget.child;
     return Stack(fit: StackFit.expand, children: [
       Positioned.fill(
         child: IgnorePointer(
