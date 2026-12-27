@@ -10,7 +10,7 @@ import 'package:oprep_physical/src/screens/run_live_view.dart';
 import 'package:oprep_physical/src/screens/home_widgets.dart' show PSlab;
 import 'package:oprep_physical/src/theme.dart' show PC, PTag;
 import 'package:oprep_physical/src/widgets/route_map.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo, G, OpBtn, OpBtnKind;
+import 'package:oprep_style/oprep_style.dart' show Duo, G, OpBtn, OpBtnKind, OnPage;
 
 import 'support.dart';
 
