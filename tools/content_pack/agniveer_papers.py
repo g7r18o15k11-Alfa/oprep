@@ -124,6 +124,18 @@ def fill(topics):
     return out
 
 
+def blueprint(papers):
+    """"रोज़ का पूरा पेपर" और मिली-जुली क्विज़ का विषय-अनुपात: सेना के 45 नमूना पेपरों का औसत, कुल 50 (सबसे बड़ा शेष पहले)"""
+    tally = collections.Counter(q['s'] for qs in papers for q in qs)
+    share = {k: 50 * v / sum(tally.values()) for k, v in tally.items()}
+    n = {k: int(v) for k, v in share.items()}
+    for k in sorted(share, key=lambda k: (n[k] - share[k], k))[:50 - sum(n.values())]:
+        n[k] += 1
+    write(os.path.join(BASE, 'blueprint.json.gz'), {
+        'exam': 'agniveer', 'total_q': 50, 'duration_min': 60, 'marks_per_q': MARKING['correct'], 'negative': MARKING['wrong'], 'weights': {k: round(share[k], 2) for k in sorted(share)}, 'counts': {k: n[k] for k in sorted(n)},
+        'basis': 'एक पेपर, 50 प्रश्न; विषयों का अनुपात सेना के 45 GD नमूना पेपरों से', 'source': None, 'part_d': None})
+
+
 def main():
     man, parts = pool()
     gone = clear(man, parts)
@@ -162,6 +174,7 @@ def main():
                 t = next(t for s in man['subjects'] for c in s['chapters'] for t in c['topics'] if t['id'] == q['t'])
                 t['parts'] = sorted({*t['parts'], 0})
             added[q['s']] += 1
+    blueprint([qs for m, qs in files if m['kind'] == 'sample_paper'])
     for m, qs in files:
         write(os.path.join(BASE, 'mocks', m['id'] + '.json.gz'), {**m, 'questions': qs})
         index.append(m)
