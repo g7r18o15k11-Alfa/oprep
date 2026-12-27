@@ -1,0 +1,15 @@
+"""केवल परख वाली APK: रिकॉर्डिंग के 60वें सेकंड पर main की क़तार पर एक छूटी हुई रोक (असली गड़बड़ी की नक़ल)।"""
+import sys
+d = sys.argv[1]
+def sub(f, a, b):
+    s = open(f"{d}/{f}", encoding="utf8").read(); assert s.count(a) == 1, a
+    open(f"{d}/{f}", "w", encoding="utf8").write(s.replace(a, b))
+sub("RecordService.kt", "            if (!running || stopping) return\n", """            if (!running || stopping) return
+            if (!qaDone && activeUs() > 60_000_000L && File("/data/local/tmp/qa_barrier").exists()) {
+                qaDone = true
+                val t = android.os.MessageQueue::class.java.getDeclaredMethod("postSyncBarrier").apply { isAccessible = true }.invoke(android.os.Looper.myQueue())
+                android.util.Log.w("OPrepRec", "QA barrier $t")
+            }
+""")
+sub("RecordService.kt", "    private var spaceAt = 0L\n", "    private var spaceAt = 0L\n    private var qaDone = false\n")
+sub("RecordService.kt", "if (isPaused || stopping) queue.rest()", 'if (isPaused || stopping || File("/data/local/tmp/qa_noguard").exists()) queue.rest()')
