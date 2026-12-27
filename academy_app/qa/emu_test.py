@@ -21,7 +21,18 @@ def sh(c): return adb('shell', c)
 def shot(n): time.sleep(.8); subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True, timeout=60)
 def check(n, ok, x=''): say('PASS' if ok else 'FAIL', n, '' if ok else str(x)[:600]); return ok
 def top(): return sh("dumpsys activity activities | grep -m2 -E 'ResumedActivity'")
-def back(): sh('input keyevent BACK'); time.sleep(1.2)
+def clear():
+    """दूसरे ऐप (जैसे emulator का लॉन्चर) का "isn't responding" डिब्बा सामने हो तो "Wait" दबाकर हटाना, वरना हर टैप और वापस बटन उसी में जाता है। हमारे ऐप का अटकना अंत में am_anr से पकड़ा जाता है"""
+    for _ in range(3):
+        sh('uiautomator dump /sdcard/u.xml'); u = sh('cat /sdcard/u.xml'); w = re.search(r"text=\"([^\"]*(?:isn.{1,6}t responding|keeps stopping))", u)
+        if not w: return u
+        m = next(filter(None, (re.search(r'text="' + b + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', u) for b in ('Wait', 'Close app'))), None); say('  डिब्बा हटाया:', w[1])
+        if not m: return u
+        x = [int(v) for v in m.groups()]; sh(f'input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); time.sleep(2)
+    return u
+
+
+def back(): clear(); sh('input keyevent BACK'); time.sleep(1.2)
 def till(f, n=10):
     """धीमी मशीन पर असर आने तक 10 सेकंड तक देखना"""
     for _ in range(n):
@@ -111,7 +122,7 @@ def main():
         sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/due_fake.xls'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(3)
         js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('फ़ाइल चुनने का पन्ना खुला', PKG + '/.MainActivity' not in t, t); shot('06_file')
         for _ in range(3):
-            sh('uiautomator dump /sdcard/u.xml'); m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat /sdcard/u.xml'))
+            m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', clear())
             if m: x = [int(v) for v in m.groups()]; X, Y = (x[0] + x[2]) // 2, (x[1] + x[3]) // 2; sh(f'input tap {X} {Y}'); time.sleep(4); 'PickActivity' in top() and (say('  पहला टैप नहीं लगा, पंक्ति पर दबाकर दोबारा'), sh(f'input swipe {X} {Y} {X} {Y} 90'), time.sleep(4)); 'PickActivity' in top() and (say('  फिर भी नहीं, कीबोर्ड से'), [(sh('input keyevent 61'), time.sleep(.4)) for _ in range(12) if not re.search(r'due_fake\.xls', (re.search(r'<node[^>]*focused="true".*', (sh('uiautomator dump /sdcard/u.xml'), sh('cat /sdcard/u.xml'))[1]) or [''])[0][:3000])], sh('input keyevent 66'), time.sleep(4)); shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x); break
             time.sleep(2)
         till(lambda: PKG + '/.MainActivity' in top()); time.sleep(3)
@@ -144,7 +155,7 @@ def main():
     if bad: web()
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); js("S.dark=S.dark?0:1;draw(2);1"); shot('08_theme')
     sh('settings put system font_scale 1.3'); time.sleep(2); shot('09_bigfont'); sh('settings put system font_scale 1.0')
-    c = crashed(); check('कोई क्रैश नहीं', not c, c)
+    c = crashed(); check('कोई क्रैश नहीं', not c, c); c = [l for l in adb('logcat', '-d', '-b', 'events', '-s', 'am_anr').splitlines() if PKG in l]; check('हमारा ऐप कभी अटका नहीं', not c, c)
 
 
 try: main()
