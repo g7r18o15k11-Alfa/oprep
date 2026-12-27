@@ -112,7 +112,7 @@ def main():
         js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('फ़ाइल चुनने का पन्ना खुला', PKG + '/.MainActivity' not in t, t); shot('06_file')
         for _ in range(3):
             sh('uiautomator dump /sdcard/u.xml'); m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat /sdcard/u.xml'))
-            if m: x = [int(v) for v in m.groups()]; sh('logcat -c'); sh(f'input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); time.sleep(3); shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x); say(sh('logcat -d -v brief | grep -iE "chromium|cr_|filechooser|documentsui|SecurityExc|alfaacademy|ActivityTaskManager" | tail -40')); break
+            if m: x = [int(v) for v in m.groups()]; X, Y = (x[0] + x[2]) // 2, (x[1] + x[3]) // 2; sh(f'input tap {X} {Y}'); time.sleep(4); 'PickActivity' in top() and (say('  पहला टैप नहीं लगा, पंक्ति पर दबाकर दोबारा'), sh(f'input swipe {X} {Y} {X} {Y} 90'), time.sleep(4)); shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x); break
             time.sleep(2)
         till(lambda: PKG + '/.MainActivity' in top()); time.sleep(3)
         if PKG + '/.MainActivity' not in top(): sh('input keyevent 4'); time.sleep(1); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
