@@ -515,6 +515,8 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         PFit(Text(target, style: pBody.copyWith(fontSize: 14.5))),
         const SizedBox(height: 4),
         PButton(label: s.t('start_run'), icon: Icons.play_arrow_rounded, onPressed: _openRun),
+        const SizedBox(height: 4),
+        Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
       ]),
     );
   }
