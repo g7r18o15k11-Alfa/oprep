@@ -462,7 +462,7 @@
     });
     svg.appendChild(defs);
     $("#mapTitle").textContent = T(D.title, D.title_en);
-    $("#mapSub").textContent = T(`${D.subject} · अध्याय ${D.num}`, `${D.subject_en} · Chapter ${D.num}`);
+    subLine();
     const root = mkNode("root", null, `<img src="img/alfa-white.png" alt=""><b>${esc(T(D.title, D.title_en))}</b><span>${T("अध्याय", "Chapter")} ${esc(D.num)}</span>`, "root");
     root.open = true; map.root = root;
     D.topics.forEach((t, i) => {
@@ -671,22 +671,30 @@
   }
   function fitBox(b, maxS, pad) {
     pad = pad || 26;
-    const W = stage.clientWidth, H = stage.clientHeight - 70;
+    const W = stage.clientWidth, H = stage.clientHeight - BAR;
     let s = Math.min((W - pad * 2) / (b.x1 - b.x0), (H - pad * 2) / (b.y1 - b.y0));
     s = Math.max(0.28, Math.min(maxS || 1.25, s));
     camTo(W / 2 - s * (b.x0 + b.x1) / 2, (H) / 2 + 4 - s * (b.y0 + b.y1) / 2, s);
   }
-  function fitAll() { fitBox(bbox(map.nodes.filter(n => n.want)), 1.1); }
+  // ऊपर की दूसरी पंक्ति: पूरा मैप हो तो विषय, किसी टॉपिक में हों तो उसी का नाम (पास से देखने पर टॉपिक की गाँठ स्क्रीन से बाहर रहती है)
+  function subLine(t) { $("#mapSub").textContent = t ? `${t.num} ${tTitle(t)}` : T(`${D.subject} · अध्याय ${D.num}`, `${D.subject_en} · Chapter ${D.num}`); }
+  let lastFocus = null; // फ़ोन घूमे या आकार बदले तो वहीं लौटो जहाँ छात्र पढ़ रहा था
+  function fitAll() { lastFocus = null; subLine(); fitBox(bbox(map.nodes.filter(n => n.want)), 1.1); }
+  const BAR = 70;       // नीचे ज़ूम-पट्टी की अपनी जगह (style.css .stage:after)
+  const READ = 1.08;    // पढ़ने लायक आकार: खुलते ही शाखा का नाम बिना ज़ूम पढ़ा जाए
   function focusNode(n, withKids) {
-    const list = [n].concat(withKids ? visibleChildren(n) : []);
-    const b = bbox(list);
-    const W = stage.clientWidth, H = stage.clientHeight - 70;
-    const sc = Math.min(1.1, Math.max(0.6, (W - 24) / (b.x1 - b.x0)));
-    const x = W / 2 - sc * (b.x0 + b.x1) / 2;
+    lastFocus = { n, withKids }; subLine(n.t);
+    const W = stage.clientWidth, H = stage.clientHeight - BAR, M = 10;
+    const kids = withKids ? visibleChildren(n) : [];
+    let b = bbox(kids.length ? kids : [n]);
+    const sc = Math.min(READ, Math.max(0.9, (W - 2 * M) / (b.x1 - b.x0)));
+    const u = bbox([n].concat(kids));
+    const both = (u.x1 - u.x0) * sc <= W - 2 * M;
+    if (both) b = u;
+    // दोनों समाएँ तो बीच में; नहीं तो शाखाएँ पूरी दिखें, पीछे वाली गाँठ का किनारा भर दिखे
+    const x = both || !kids.length ? W / 2 - sc * (b.x0 + b.x1) / 2 : n.side > 0 ? W - M - sc * b.x1 : M - sc * b.x0;
     const h = (b.y1 - b.y0) * sc;
-    let y;
-    if (h <= H - 30) y = H / 2 + 4 - sc * (b.y0 + b.y1) / 2;
-    else y = 14 - sc * b.y0; // लंबी सूची: ऊपर से दिखाओ ताकि संसाधन-बटन कटें नहीं
+    const y = h <= H - 24 ? H / 2 - sc * (b.y0 + b.y1) / 2 : 12 - sc * b.y0; // लंबी सूची: ऊपर से
     camTo(x, y, sc);
   }
   function zoomAt(f, px, py) {
@@ -1127,7 +1135,7 @@
     show("map");
     if (!map.ready || map.cid !== CID) { buildMap(); updateAllBtn(); }
     const was = firstMap;
-    if (firstMap) { firstMap = false; layout(); map.root.wrap.style.opacity = 1; map.cam = { x: stage.clientWidth / 2, y: stage.clientHeight / 2, s: 0.5 }; applyCam(); if (ti == null) setTimeout(fitAll, 30); $("#hint").style.opacity = 1; setTimeout(() => $("#hint").style.opacity = 0, 5000); }
+    if (firstMap) { firstMap = false; layout(); map.root.wrap.style.opacity = 1; map.cam = { x: stage.clientWidth / 2, y: stage.clientHeight / 2, s: 0.5 }; applyCam(); if (ti == null) setTimeout(fitAll, 30); $("#hint").style.opacity = 1; setTimeout(() => $("#hint").style.opacity = 0, 2500); }
     if (ti != null) setTimeout(() => { const tn = map.root.children[ti]; if (!tn.open) toggle(tn); else focusNode(tn, true); }, was ? 120 : 80);
   }
   const fontsUp = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -1254,7 +1262,7 @@ markLang();
   $("#imgvImg").addEventListener("click", () => $("#imgv").classList.toggle("z"));
   $("#sq").addEventListener("input", e => runSearch(e.target.value));
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ucode") tryUnlock(); });
-  window.addEventListener("resize", () => { if ($("#map").classList.contains("on")) fitAll(); });
+  window.addEventListener("resize", () => { if ($("#map").classList.contains("on")) lastFocus && lastFocus.n.want ? focusNode(lastFocus.n, lastFocus.withKids) : fitAll(); });
 
   /* Android का "वापस" बटन: सबसे ऊपर वाली परत बंद करो; होम पर हो तो ऐप बंद */
   window.alfaBack = function () {
