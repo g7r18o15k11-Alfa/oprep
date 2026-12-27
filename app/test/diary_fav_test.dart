@@ -157,7 +157,14 @@ void main() {
   });
   setUp(() => tmp = Directory.systemTemp.createTempSync('dy'));
   tearDown(() {
-    if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+    // पीछे चल रहा सहेजना उसी पल फ़ोल्डर में फ़ाइल रख सकता है (धीमी मशीन): तब दोबारा
+    for (var i = 0; tmp.existsSync() && i < 5; i++) {
+      try {
+        tmp.deleteSync(recursive: true);
+      } on FileSystemException {
+        sleep(const Duration(milliseconds: 40));
+      }
+    }
   });
 
   group('डायरी का भंडार', () {

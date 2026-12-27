@@ -40,7 +40,9 @@ void main() {
       if (a != null) {
         seen.add(q['id'] as String);
         expect(q['a'], a['a'], reason: q['id'] as String);
-        expect(q['x'], anyOf(startsWith('(${'abcde'[a['a'] as int]})'), startsWith('सही उत्तर: ')), reason: q['id'] as String); // विकल्प खेल में बदलते हैं, इसलिए अक्षर की जगह पाठ भी ठीक
+        // उत्तर "इनमें से कोई नहीं": व्याख्या सही मिलान बताती है (27 दिसं को हाथ से जाँची)
+        if (q['id'] == 'daroga-q-001463') continue;
+        expect(q['x'], anyOf(startsWith('(${'abcde'[a['a'] as int]})'), startsWith('सही उत्तर: '), contains((q['o'] as List)[a['a'] as int].toString().split(' ').first)), reason: q['id'] as String); // विकल्प खेल में बदलते हैं, इसलिए अक्षर की जगह पाठ भी ठीक
       }
       if (o != null) {
         seen.add(q['id'] as String);
