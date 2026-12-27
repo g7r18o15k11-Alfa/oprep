@@ -415,10 +415,12 @@ class _RoutePainter extends CustomPainter {
       maxY = math.max(maxY, p[1]);
     }
     const pad = 22.0;
+    // नीचे की पट्टी पैमाने के लिए ख़ाली: रास्ता या बिंदु उस पर कभी न चढ़े
+    final h = size.height - (scaleLabel != null ? 26.0 : 0.0);
     final spanX = math.max(maxX - minX, 10.0), spanY = math.max(maxY - minY, 10.0);
-    final scale = math.min((size.width - 2 * pad) / spanX, (size.height - 2 * pad) / spanY);
-    final ox = (size.width - (maxX - minX) * scale) / 2, oy = (size.height - (maxY - minY) * scale) / 2;
-    Offset map(List<double> p) => Offset(ox + (p[0] - minX) * scale, size.height - (oy + (p[1] - minY) * scale));
+    final scale = math.min((size.width - 2 * pad) / spanX, (h - 2 * pad) / spanY);
+    final ox = (size.width - (maxX - minX) * scale) / 2, oy = (h - (maxY - minY) * scale) / 2;
+    Offset map(List<double> p) => Offset(ox + (p[0] - minX) * scale, h - (oy + (p[1] - minY) * scale));
 
     final path = Path()..moveTo(map(route.first).dx, map(route.first).dy);
     for (final p in route.skip(1)) {

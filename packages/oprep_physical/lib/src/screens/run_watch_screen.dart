@@ -503,8 +503,6 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                   ),
                 ),
               ]),
-              const SizedBox(height: 8),
-              Text(s.t('gps_note'), style: pSmall),
             ]),
           ),
           const SizedBox(height: 12),
