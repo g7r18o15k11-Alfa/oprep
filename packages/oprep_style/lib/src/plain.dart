@@ -95,8 +95,10 @@ class OpLinear extends LinearGradient {
 
 class OpRadial extends RadialGradient {
   const OpRadial({super.center, super.radius, required super.colors, super.stops, super.tileMode, super.focal, super.focalRadius, super.transform});
+
+  /// किनारे तक मिटता गोल रंग = रोशनी/आभा: लाइट में बिल्कुल नहीं
   @override
-  List<Color> get colors => _flat(super.colors);
+  List<Color> get colors => Duo.light && super.colors.last.a < .06 ? List.filled(super.colors.length, _none) : _flat(super.colors);
 }
 
 class OpSweep extends SweepGradient {

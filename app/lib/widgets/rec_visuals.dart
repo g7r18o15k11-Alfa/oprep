@@ -63,7 +63,7 @@ class _BackdropPainter extends CustomPainter {
     switch (theme) {
       case RecTheme.gold:
         // धीमी घूमती सुनहरी किरणें
-        for (var i = 0; i < 12; i++) {
+        for (var i = 0; i < (Plain.on ? 0 : 12); i++) {
           final a = i * math.pi / 6 + t * .6;
           final r = s.longestSide;
           final p = Path()
@@ -113,7 +113,7 @@ class _BackdropPainter extends CustomPainter {
           canvas.drawPath(p, Paint()..color = col.withValues(alpha: .07));
         }
     }
-    canvas.drawCircle(c, s.shortestSide * .42, Paint()..shader = ui.Gradient.radial(c, s.shortestSide * .42, [st.accent.withValues(alpha: .22), st.accent.withValues(alpha: 0)]));
+    if (!Plain.on) canvas.drawCircle(c, s.shortestSide * .42, Paint()..shader = ui.Gradient.radial(c, s.shortestSide * .42, [st.accent.withValues(alpha: .22), st.accent.withValues(alpha: 0)]));
   }
 
   @override

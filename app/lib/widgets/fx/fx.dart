@@ -378,7 +378,7 @@ class HudBarPainter extends CustomPainter {
         canvas.restore();
       }
     }
-    if (edgeGlow > 0 && v > 0) {
+    if (edgeGlow > 0 && v > 0 && !Plain.on) {
       final ex = v * s.width;
       final c = Offset(ex, s.height / 2);
       canvas.drawCircle(

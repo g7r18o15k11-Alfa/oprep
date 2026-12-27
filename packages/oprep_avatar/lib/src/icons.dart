@@ -137,6 +137,8 @@ class LevelBadgePainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final info = LevelSystem.info(level);
+    // लाइट के सादे रूप में बिल्ला भी नीला/धूसर
+    final hue = Plain.on ? info.color : info.bright;
     final w = s.width, h = s.height;
     final i = level.index;
     Offset p(double x, double y) => Offset(x * w, y * h);
@@ -145,7 +147,7 @@ class LevelBadgePainter extends CustomPainter {
     if (i >= 5 && !Plain.on) {
       c.drawCircle(p(0.5, 0.5), w * 0.42,
           Paint()
-            ..color = info.bright.withValues(alpha: 0.35)
+            ..color = hue.withValues(alpha: 0.35)
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.12));
     }
     // Wings (Master and above) — shield shrinks a little to make room.
@@ -163,7 +165,7 @@ class LevelBadgePainter extends CustomPainter {
             ..quadraticBezierTo(w * 0.14, h * (rootY - 0.12), tip.dx, tip.dy)
             ..quadraticBezierTo(w * 0.12, h * (rootY + 0.06), w * 0.3, h * (rootY + 0.05))
             ..close();
-          c.drawPath(wing, Paint()..color = opShade(info.bright, Colors.white, 0.35 - k * 0.12));
+          c.drawPath(wing, Paint()..color = opShade(hue, Colors.white, 0.35 - k * 0.12));
           c.drawPath(wing, Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = math.max(0.8, w * 0.022)
@@ -190,8 +192,8 @@ class LevelBadgePainter extends CustomPainter {
       shield,
       Paint()
         ..shader = ui.Gradient.linear(p(0.3, 0.05), p(0.7, 0.96), [
-          G.lift(info.bright, 0.45),
-          info.bright,
+          G.lift(hue, 0.45),
+          hue,
           info.colorDark,
         ], const [
           0,

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -172,7 +173,7 @@ class _BmiScreenState extends State<BmiScreen> {
     if (h == null || w == null) return PNote(s.t('enter_hw'));
     final r = Bmi.classify(weightKg: w, heightCm: h, gender: widget.gender, ageMonths: _ageMonths);
     final color = switch (r.category) {
-      BmiCategory.normal => PC.lime,
+      BmiCategory.normal => Plain.on ? Plain.greenInk : PC.lime,
       BmiCategory.overweight || BmiCategory.underweight || BmiCategory.thinness => PC.yellowText,
       BmiCategory.obesity => PC.redText,
     };
@@ -185,7 +186,7 @@ class _BmiScreenState extends State<BmiScreen> {
     } else {
       cuts = const [18.5, 25, 30];
     }
-    colors = const [PC.yellow, PC.lime, PC.orange, PC.red];
+    colors = Plain.on ? const [Color(0xFF7FA3DA), Plain.green, Plain.edge, Plain.red] : const [PC.yellow, PC.lime, PC.orange, PC.red]; // plain-ok: कम / सामान्य / ज़्यादा / मोटापा अलग दिखें
     final am = _ageMonths;
     final sex = s.t(widget.gender == PetGender.male ? 'boys' : 'girls');
     return PBox(

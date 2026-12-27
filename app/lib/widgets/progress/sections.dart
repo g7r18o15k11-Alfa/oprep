@@ -108,6 +108,13 @@ class _HexPainter extends CustomPainter {
   final bool lite;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      final box = Plain.box(Offset.zero & s);
+      canvas
+        ..drawPath(box, Paint()..color = Plain.pale(c))
+        ..drawPath(box, Paint()..style = PaintingStyle.stroke..color = c);
+      return;
+    }
     final w = s.width, h = s.height;
     final p = Path()
       ..moveTo(w * .5, 0)
@@ -310,7 +317,7 @@ class NeonButton extends StatelessWidget {
         // दौर 2 (निदेशक): कहीं भी ओवल/पिल बटन नहीं — तिरछे किनारे वाला आयत
         customBorder: const SlantBorder(slant: 8),
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 40 : 44),
+          constraints: BoxConstraints(minHeight: Plain.b(compact ? 40 : 44)),
           padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 8),

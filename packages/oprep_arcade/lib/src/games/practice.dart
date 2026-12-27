@@ -1517,7 +1517,7 @@ Future<bool?> showMcqResumeDialog(BuildContext context, ArcadeStrings s, {requir
   barrierColor: const Color(0xB3000000),
   builder: (c) => Dialog(
     key: const ValueKey('mcq_resume'),
-    backgroundColor: Colors.transparent,
+    backgroundColor: Colors.transparent, shape: Plain.on ? const RoundedRectangleBorder() : null,
     elevation: 0,
     insetPadding: const EdgeInsets.symmetric(horizontal: 22),
     child: Container(

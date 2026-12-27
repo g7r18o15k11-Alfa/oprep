@@ -799,7 +799,7 @@ class _EdgePainter extends CustomPainter {
       ..arcToPoint(Offset(s.width - r, s.height - .75), radius: const Radius.circular(r))
       ..lineTo(s.width - r - 30, s.height - .75);
     final k = .45 + .55 * t.value;
-    canvas.drawPath(
+    if (!Plain.on) canvas.drawPath(
       p,
       Paint()
         ..style = PaintingStyle.stroke

@@ -133,7 +133,8 @@ void main() {
         }
         // लाइट का सादा रूप (निदेशक, 27 दिसं): केवल सफ़ेद, नीला, लाल, हरा, काला; कटे कोने, चमक, ढाल नहीं
         final off = offPalette(px, w, h);
-        if (off != null) bad.add('$name [$lang] मंज़ूर रंगों से बाहर: #${off.$3} ${off.$1} पिक्सेल, ${off.$2}');
+        // इस शीट के नमूने छात्र के चुनने वाले पढ़ने के रंग (सेपिया, रात…) हैं, ऐप का रंग नहीं
+        if (off != null && name != 'पढ़ने का रूप') bad.add('$name [$lang] मंज़ूर रंगों से बाहर: #${off.$3} ${off.$1} पिक्सेल, ${off.$2}');
         bad.addAll(plainShapeFaults(WidgetsBinding.instance.rootElement!).map((x) => '$name [$lang] $x'));
       }
     }

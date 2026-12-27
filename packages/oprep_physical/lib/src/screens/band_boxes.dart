@@ -181,7 +181,7 @@ class RunBandBox extends StatelessWidget {
             ? OpLinear(
                 begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fail ? const [G.danger2, Duo(0xFFB01722, 0xFFC02020)] : const [G.goldA, G.goldB])
             : null,
-        color: fail && !dim ? PC.redBg : null,
+        color: Plain.on && lit ? (fail ? Plain.red : Plain.blue) : fail && !dim ? PC.redBg : null,
         pad: switch (_look) {
           _BoxLook.big => const EdgeInsets.fromLTRB(8, 9, 8, 9),
           _BoxLook.line => const EdgeInsets.fromLTRB(14, 7, 14, 7),

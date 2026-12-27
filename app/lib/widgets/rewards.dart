@@ -112,7 +112,7 @@ class RewardPanel extends StatelessWidget {
         color: on ? const Duo(0xFFF5C451, 0xFF1457B8) : const Duo(0xFF6B5420, 0xFFB9C4D3),
         shadows: on && !GfxScope.lite(context) ? [const OpTextGlow(color: Duo(0xAAF5C451, 0xAA1457B8), blurRadius: 18)] : null);
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.transparent, shape: Plain.on ? const RoundedRectangleBorder() : null,
       insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
       child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
         Container(

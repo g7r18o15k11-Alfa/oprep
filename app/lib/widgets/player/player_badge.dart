@@ -113,7 +113,7 @@ class PlayerBadgeData {
 }
 
 /// रैंक के रंग: हल्का · मुख्य · गहरा (फ़्रेम, रैंक-पट्टी, चमक)
-List<Color> tierColors(LevelInfo t) => [opShade(t.bright, Colors.white, .55), t.bright, t.colorDark];
+List<Color> tierColors(LevelInfo t) => Plain.on ? const [Plain.blue, Plain.blue, Plain.blue] : [opShade(t.bright, Colors.white, .55), t.bright, t.colorDark];
 
 /// साझा प्लेयर-बैज। [onTap] = पूरा बैज छूने पर (जैसे प्रोफ़ाइल)। [showCoins] false = सिक्के बैज में नहीं
 /// (PlayerBar सिक्के अपनी चमकती पट्टी में अलग दिखाती है)। [idFallback] = यूज़र नेम न हो तो ID की जगह (जैसे "यूज़र नेम बनाएँ")।

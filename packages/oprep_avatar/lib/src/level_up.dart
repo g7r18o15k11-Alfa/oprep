@@ -34,7 +34,7 @@ Future<void> showLevelUp(
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: false,
-    barrierColor: Colors.black.withValues(alpha: 0.82),
+    barrierColor: Plain.on ? Plain.white : Colors.black.withValues(alpha: 0.82),
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (ctx, _, _) => LevelUpCelebration(
       level: level,
@@ -118,8 +118,8 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CustomPaint(painter: _RaysPainter(color: info.bright, turn: loop, intro: seg(0, 0.5, Curves.easeOut))),
-          CustomPaint(painter: _ConfettiPainter(t: loop, intro: intro)),
+          if (!Plain.on) CustomPaint(painter: _RaysPainter(color: info.bright, turn: loop, intro: seg(0, 0.5, Curves.easeOut))),
+          if (!Plain.on) CustomPaint(painter: _ConfettiPainter(t: loop, intro: intro)),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -133,7 +133,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
                         opacity: seg(0, 0.15, Curves.linear),
                         child: ShaderMask(
                           shaderCallback: (r) => OpLinear(
-                            colors: [Colors.white, info.color, AvatarColors.gold],
+                            colors: Plain.on ? const [Plain.blue, Plain.blue, Plain.blue] : [Colors.white, info.color, AvatarColors.gold],
                           ).createShader(r),
                           child: Text(
                             s.t('level_up'),
@@ -195,7 +195,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
                       opacity: seg(0.7, 1.0, Curves.linear),
                       child: SizedBox(
                         width: 240,
-                        height: 56,
+                        height: Plain.on ? 36 : 56,
                         child: FilledButton(
                           onPressed: widget.onClose,
                           style: FilledButton.styleFrom(

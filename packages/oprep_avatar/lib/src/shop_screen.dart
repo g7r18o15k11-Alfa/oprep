@@ -527,7 +527,7 @@ class _ProgressBar extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: opRadius(999), // oval-ok: प्रगति-पट्टी का भराव
-                gradient: OpLinear(colors: [from, to]),
+                gradient: OpLinear(colors: Plain.on ? const [Plain.blue, Plain.blue] : [from, to]),
                 boxShadow: [OpGlow(color: to.withValues(alpha: 0.45), blurRadius: 8)],
               ),
             ),

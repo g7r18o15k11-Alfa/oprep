@@ -1,0 +1,154 @@
+// लाइट का सादा रूप: वे popup, शीट, सूचना, ख़ाली और लोड वाली हालत जो किसी और चित्र-टेस्ट में नहीं आतीं।
+// निदेशक, 27 दिसं: "बार-बार बताना न पड़े कि यहाँ पर रह गया।" सूची: python3 tools/plain_inventory.py <चित्र-फ़ोल्डर>
+// हर एक पर वही कसौटी: मंज़ूर रंग, कटे कोने/चमक/ढाल नहीं, पाठ साफ़।
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oprep/cloud/cloud_service.dart';
+import 'package:oprep/cloud/doc_store.dart';
+import 'package:oprep/content/models.dart';
+import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/room.dart';
+import 'package:oprep/core/theme_mode.dart';
+import 'package:oprep/engine/study_pick.dart';
+import 'package:oprep/screens/placeholder.dart';
+import 'package:oprep/screens/oneliners.dart';
+import 'package:oprep/screens/qfilter_sheet.dart';
+import 'package:oprep/screens/room.dart';
+import 'package:oprep/screens/study_finder.dart';
+import 'package:oprep/screens/study_suggest.dart';
+import 'package:oprep/screens/test_runner.dart';
+import 'package:oprep/screens/topic_trend.dart';
+import 'package:oprep/widgets/common.dart';
+import 'package:oprep/widgets/old_code_row.dart';
+import 'package:oprep/widgets/progress/achievements.dart';
+import 'package:oprep/widgets/progress/badges.dart';
+import 'package:oprep/widgets/progress/sections.dart' show EmptyHint;
+import 'package:oprep/widgets/rewards.dart';
+import 'package:oprep/widgets/share_card.dart';
+import 'package:oprep/widgets/top_banner.dart';
+import 'package:oprep/widgets/topic_picker.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeNeed, ArcadeNeedReason, showArcadeNeedFallback;
+import 'package:oprep_avatar/oprep_avatar.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
+
+import 'aaj_feedback_test.dart' show fonts;
+import 'flutter_test_config.dart' show lowContrast;
+import 'plain_check.dart';
+import 'screens_test.dart' as x;
+
+const _out = String.fromEnvironment('LOOK_OUT');
+const _shot = ValueKey('cat_shot');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(fonts);
+  tearDown(() => Duo.light = false);
+
+  late AppState st;
+  late Manifest m;
+  Future<void> start(WidgetTester t) async {
+    addTearDown(t.view.reset);
+    t.view.physicalSize = const Size(720, 1600);
+    t.view.devicePixelRatio = 2;
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    st = await x.seeded(t, cloud: (c) => CloudService(store: MemoryDocStore(now: c.now), auth: MemoryAuth(nextUid: 'u_me')));
+    m = (await t.runAsync(() => st.repo.manifest('sipahi')))!;
+  }
+
+  Future<List<String>> look(WidgetTester t, String name) async {
+    for (var i = 0; i < 10; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    final bad = <String>[];
+    final (px, w, h) = (await t.runAsync(() async {
+      final img = await t.renderObject<RenderRepaintBoundary>(find.byKey(_shot)).toImage();
+      final r = ((await img.toByteData())!, img.width, img.height);
+      img.dispose();
+      return r;
+    }))!;
+    for (final r in lowContrast(px, w, h, min: 2.6, inkRule: false)) {
+      if (r.startsWith('BAD') && !r.contains('\t₹\t')) bad.add('$name धुंधला: ${r.replaceAll('\t', ' ')}');
+    }
+    final off = offPalette(px, w, h);
+    if (off != null) bad.add('$name मंज़ूर रंगों से बाहर: #${off.$3} ${off.$1} पिक्सेल, ${off.$2}');
+    bad.addAll(plainShapeFaults(WidgetsBinding.instance.rootElement!).map((e) => '$name $e'));
+    if (_out.isNotEmpty) await expectLater(find.byKey(_shot), matchesGoldenFile('goldens/catalog_$name.png'));
+    Object? e;
+    while ((e = t.takeException()) != null) {
+      bad.add('$name: ${'$e'.split('\n').first}');
+    }
+    return bad;
+  }
+
+  testWidgets('सूचना, शीट, popup, ख़ाली, लोड', (t) async {
+    await start(t);
+    final su = m.subjects.first, ch = su.chapters.first, tp = ch.topics.first;
+    final pick = StudyPick(subject: su, chapter: ch, topic: tp, scope: PickScope.topic, tab: 0);
+    final def = kBadges.first;
+    final pops = <String, void Function(BuildContext)>{
+      'पंक्ति_पर_जाएँ': (c) => showLineJump(c, total: 40, now: 12),
+      'रूम_सार': (c) => showRoomSummary(
+          c, RoomSummary(startMs: 0, endMs: 1, studiedSec: 3600, goalSec: 7200, topics: ['sipahi|${tp.id}'], reached: true, surprise: 20)),
+      'तथ्य_शीट': (c) => showFactsSheet(c, text: 'हड़प्पा सभ्यता कांस्य युग की थी', facts: const ['लोथल: गोदीबाड़ा', 'कालीबंगा: जुते खेत'], onNotes: () {}),
+      'मिस्टेक्स_ख़ाली': showMistakesEmpty,
+      'माइलस्टोन': (c) => showMilestone(c, '10 सही लगातार'),
+      'बिल्ला_मिला': (c) => showBadgePopup(c, BadgeStatus(def, def.target, def.target, true), st.s),
+      'बिल्ला_बाकी': (c) => showBadgePopup(c, BadgeStatus(def, 0, def.target, false), st.s),
+      'लगातार_दिन': (c) => showStreakCelebration(c, 7),
+      'पढ़ाई_सुझाव': (c) => showStudySuggestions(c),
+      'पढ़ाई_सुझाव_समय': (c) => showStudySuggestions(c, timeCap: true),
+      'टॉपिक_शीट': (c) => showTopicSheet(c, exam: 'sipahi', m: m, sel: const FinderSel(), pick: pick, onPick: (_) {}),
+      'ग़लती_सूचना': (c) => errorToast(c, 'इंटरनेट नहीं है। दोबारा कोशिश करें।'),
+      'टेस्ट_नहीं_खुला': (c) => launchFailNote(c, missing: false, retry: () {}),
+      'टेस्ट_फ़ाइल_नहीं': (c) => launchFailNote(c, missing: true),
+      'पक्का': (c) => confirm(c, 'बाहर निकलें?', 'अब तक के उत्तर सहेज लिए गए हैं।', 'हाँ, निकलें'),
+      'गेम_सिक्के_कम': (c) => showArcadeNeedFallback(c, const ArcadeNeed(reason: ArcadeNeedReason.coins, gameId: 'math_dash', coinsShort: 20),
+          lang: 'hi', showProOffer: true, onEarnCoins: () {}, onOpenPro: () {}),
+      'गेम_समय_पूरा': (c) => showArcadeNeedFallback(c, const ArcadeNeed(reason: ArcadeNeedReason.timeCap, gameId: 'math_dash'),
+          lang: 'hi', showProOffer: true, onEarnCoins: () {}, onOpenPro: () {}),
+      'लेवल_बढ़ा': (c) => showLevelUp(c, level: WarriorLevel.values[3], from: WarriorLevel.values[2]),
+      'लेवल_बढ़ा_ऊपर': (c) => showLevelUp(c, level: WarriorLevel.values.last, from: WarriorLevel.values[5]),
+    };
+    final pages = <String, Widget Function()>{
+      'लोड_और_ख़ाली': () => Scaffold(
+            body: ListView(padding: const EdgeInsets.all(12), children: [
+              const SizedBox(height: 90, child: Loading()),
+              const SizedBox(height: 150, child: EmptyNote('अभी कुछ नहीं')),
+              EmptyHint(icon: Icons.insights_rounded, text: 'पहला टेस्ट दें, फिर चार्ट यहाँ दिखेगा', action: 'टेस्ट दें', onAction: () {}),
+              const SizedBox(height: 260, child: EmptyState(text: 'यहाँ अभी कुछ नहीं')),
+              const OldCodeRow(),
+            ]),
+          ),
+      'जल्द_आ_रहा': () => const ComingSoonScreen(titleKey: 'tt_title', bodyKey: 's7_lt_room_gone', icon: Icons.schedule_rounded),
+      'टॉपिक_ट्रेंड': () => TopicTrendScreen(exam: 'sipahi', pick: pick),
+      'शेयर_बिल्ला': () => ShareCardScreen(ach: ShareAch.badge(name: 'पहला क़दम')),
+      'शेयर_लगातार': () => ShareCardScreen(ach: ShareAch.streak(days: 7)),
+      'शेयर_रैंक': () => ShareCardScreen(ach: ShareAch.rank(rank: 2, exam: 'बिहार पुलिस सिपाही')),
+    };
+    final bad = <String>[];
+    Future<void> open(Widget w) async {
+      st.setLook('light');
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(LookScope(st: st, child: RepaintBoundary(key: _shot, child: x.app(st, w))));
+      await t.pump();
+    }
+
+    for (final e in pages.entries) {
+      await open(e.value());
+      bad.addAll(await look(t, e.key));
+    }
+    for (final e in pops.entries) {
+      await open(const Scaffold(body: SizedBox.expand(key: ValueKey('host'))));
+      // यह पट्टी "कम एनिमेशन" में पलक झपकते चली जाती है
+      t.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: e.key != 'माइलस्टोन');
+      e.value(t.element(find.byKey(const ValueKey('host'))));
+      bad.addAll(await look(t, e.key));
+      await t.pump(const Duration(seconds: 12));
+    }
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 30));
+    expect(bad, isEmpty, reason: bad.join('\n'));
+  }, timeout: const Timeout(Duration(minutes: 6)));
+}

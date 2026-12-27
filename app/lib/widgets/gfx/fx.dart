@@ -925,6 +925,7 @@ class _RaysPainter extends CustomPainter {
   final int n;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) return;
     final o = Offset(s.width / 2, s.height * .42);
     final r = s.longestSide * .75;
     final spin = math.sin(t.value * 2 * math.pi) * .12;
