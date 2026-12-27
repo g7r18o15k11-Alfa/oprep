@@ -176,7 +176,7 @@ class _QrPainter extends CustomPainter {
     final img = _cache[data] ??= QrImage(QrCode(payload: QrPayload.fromString(data), errorCorrectLevel: QrErrorCorrectLevel.medium));
     final n = img.moduleCount;
     final m = s.shortestSide / n;
-    final p = Paint()..color = const Color(0xFF0B0E14);
+    final p = Paint()..color = const Color(0xFF0B0E14); // plain-ok: QR हमेशा काला, वरना स्कैन नहीं होता
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (img.isDark(r, c)) canvas.drawRect(Rect.fromLTWH(c * m, r * m, m + .3, m + .3), p);

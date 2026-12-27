@@ -270,7 +270,7 @@ class _HeldView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Column(key: const ValueKey('lg_held'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Icon(Icons.manage_accounts_rounded, size: 52, color: Plain.on ? Plain.red : C.gold.pg),
+      Icon(Icons.manage_accounts_rounded, size: 52, color: Plain.on ? Plain.red : (Duo.golden ? C.gold.pg : C.lime)),
       const SizedBox(height: 12),
       Text(s.t('hd_t'), textAlign: TextAlign.center, style: h1.pg),
       const SizedBox(height: 8),

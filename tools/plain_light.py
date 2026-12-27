@@ -9,7 +9,7 @@ import colorsys, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # भुगतान का पन्ना हमेशा अपने पास हुए रूप में; चित्रकार वाले पात्र/राक्षस widget-स्तर पर संभाले जाते हैं
-SKIP = ('pay_screen.dart', 'pay_receipt.dart', 'pay_ui.dart', 'pro_plan_detail.dart', 'teacher_interest.dart', 'warrior_painter.dart', 'monster_painter.dart',
+SKIP = ('report_paint.dart', 'pay_screen.dart', 'pay_receipt.dart', 'pay_ui.dart', 'pro_plan_detail.dart', 'teacher_interest.dart', 'warrior_painter.dart', 'monster_painter.dart',
         'packages/oprep_style/lib/src/plain.dart', 'packages/oprep_style/lib/src/duo.dart')
 PAL = dict(white=0xFFFFFF, grey=0xF3F6FA, line=0xD5DCE6, edge=0xB9C4D3, ink=0x17212F, muted=0x56657A, faint=0x66758A,
            blue=0x1457B8, navy=0x123F86, tint=0xE6EEFA, tint2=0xDBE7F8, green=0x157A3C, greenInk=0x0F7036, greenTint=0xE6F4EB,
