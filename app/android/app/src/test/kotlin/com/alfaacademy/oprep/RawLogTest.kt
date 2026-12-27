@@ -53,4 +53,54 @@ class RawLogTest {
         assertFalse(longMustStop(2L * 1024 * 1024 * 1024, 900L * 1024 * 1024))
         assertTrue(longMustStop(1000L * 1024 * 1024, 900L * 1024 * 1024))
     }
+
+    @Test fun `बंद होने के बाद आया sample नई फ़ाइल न खोले`() {
+        val d = tmp()
+        val w = RawLogWriter(d)
+        w.sample(true, 0, 1, ByteArray(10), 10)
+        w.flush(0)
+        w.close()
+        w.sample(true, 1, 0, ByteArray(10), 10)
+        w.flush(0)
+        assertEquals(1, RawLogReader(d).parts().size)
+        d.deleteRecursively()
+    }
+
+    /** 60 मिनट, माइक की घड़ी [ppm] तेज़/धीमी, [burstUs] के टुकड़ों में → (सबसे ज़्यादा देरी ms, आवाज़ में टूट) */
+    private fun hour(ppm: Int, burstUs: Long): Pair<Int, Int> {
+        val rate = 44100
+        val pacer = AudioPacer(rate, 0)
+        val f = SyncFifo(rate)
+        val src = ShortArray(4096) { 1 }
+        val out = ShortArray(1024)
+        val real = rate * (1 + ppm / 1e6)
+        var pushed = 0L
+        var worst = 0
+        var gaps = 0
+        var silent = true
+        var t = 0L
+        while (t < 3_600_000_000L) {
+            val avail = ((t / burstUs) * burstUs / 1e6 * real).toLong()
+            while (pushed < avail) { val n = minOf(4096L, avail - pushed).toInt(); f.push(src, n); pushed += n }
+            val due = pacer.due(t, 0, 1024)
+            if (due >= 256) {
+                f.pop(out, due)
+                pacer.advance(due)
+                val z = out[0] == 0.toShort()
+                if (z && !silent) gaps++
+                silent = z
+                if (t > 5_000_000) worst = maxOf(worst, f.size * 1000 / rate)
+            }
+            t += 6000
+        }
+        return Pair(worst, gaps)
+    }
+
+    @Test fun `घंटे भर की रिकॉर्डिंग में आवाज़ पीछे न छूटे, टिक-टिक न हो`() {
+        for (ppm in listOf(-200, -100, 0, 100, 200)) for (burst in listOf(20_000L, 60_000L)) {
+            val (late, gaps) = hour(ppm, burst)
+            assertTrue("ppm=$ppm burst=$burst देरी=$late ms", late <= 160)
+            assertTrue("ppm=$ppm burst=$burst टूट=$gaps", gaps <= 150)
+        }
+    }
 }

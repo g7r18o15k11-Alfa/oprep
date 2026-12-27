@@ -190,6 +190,21 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
     setState(() {});
   }
 
+  Widget _topBar(MediaQueryData mq, bool docked, VoidCallback onStop) {
+    final slim = docked && recDockSlim(mq);
+    final bar = RecTopBar(rc: rc, onStop: onStop, docked: docked && !slim, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true)));
+    if (!slim) return bar;
+    // छोटा फ़ोन: एक पंक्ति की पट्टी, दाएँ सिरे पर कैमरे की जगह
+    return Row(children: [
+      Expanded(child: MediaQuery.withNoTextScaling(child: bar)),
+      Container(
+        width: recTopBarHeight + 6,
+        height: recTopBarHeight,
+        decoration: BoxDecoration(color: recGold.colors.last, border: const Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4))),
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.maybeOf(context);
@@ -201,13 +216,15 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
     final cam = rc.cameraOn && rc.phase == RecPhase.live;
     // खाना अपनी शुरू की जगह (ऊपर की पट्टी के अंदर) हो तो प्रश्न, विकल्प या बटन कभी नहीं ढकता
     final docked = game && cam && rc.bubble == null;
-    final topH = live && game ? (docked ? recTopBarDocked : recTopBarHeight) : 0.0;
+    final topH = live && game ? (docked ? recDockHeight(mq) : recTopBarHeight) : 0.0;
     final botH = live ? stripH : 0.0;
     Widget content = widget.child;
     if (topH > 0 || botH > 0) {
       // ऐप की सामग्री पट्टियों के बीच — SafeArea वाले सब पन्ने अपने-आप खिसकते हैं
       content = MediaQuery(
         data: mq.copyWith(
+          // छोटा फ़ोन + बड़े अक्षर: पट्टियों से घटी जगह में विकल्प न कटें
+          textScaler: game && recDockSlim(mq) ? mq.textScaler.clamp(maxScaleFactor: 1.1) : null,
           padding: mq.padding.copyWith(top: mq.padding.top + topH, bottom: mq.padding.bottom + botH),
           viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + topH, bottom: mq.viewPadding.bottom + botH),
         ),
@@ -229,16 +246,17 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
             right: 0,
             bottom: mq.padding.bottom,
             child: IgnorePointer(
-              child: RecStrip(
+              // पट्टी की ऊँचाई पक्की है: फ़ोन के बड़े अक्षर में भी दोनों पंक्तियाँ पूरी दिखें (वीडियो में सबका एक-सा)
+              child: MediaQuery.withNoTextScaling(child: RecStrip(
                 mode: rc.mode,
                 username: rc.mode == RecMode.promo || (game ? !p.showName : !p.strip) ? '' : user,
                 name: rc.mode == RecMode.promo || (game && !p.showName) ? '' : realName,
                 district: game && p.showDistrict ? district : '',
-              ),
+              )),
             ),
           ),
           if (cam && !docked) FaceBox(key: const ValueKey('rec_face_box'), rc: rc, onClose: _closeCam), // पट्टी और तैरते बटन इसके ऊपर रहें; key: पट्टी से बाहर खींचते समय वही उँगली चलती रहे
-          if (game) Positioned(top: mq.padding.top, left: 0, right: 0, child: RecTopBar(rc: rc, onStop: stopNow, docked: docked, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true)))) else _Floating(key: const ValueKey('rec_float_box'), rc: rc, onStop: stopNow, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true))),
+          if (game) Positioned(top: mq.padding.top, left: 0, right: 0, child: _topBar(mq, docked, stopNow)) else _Floating(key: const ValueKey('rec_float_box'), rc: rc, onStop: stopNow, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true))),
           if (cam && docked) FaceBox(key: const ValueKey('rec_face_box'), rc: rc, docked: true, onClose: _closeCam),
           // v0.3.7 (निदेशक): पूरे रिकॉर्डिंग-पर्दे के चारों ओर सुनहरा किनारा (वीडियो में भी आता है)
           const Positioned.fill(child: IgnorePointer(child: RecFrame())),
@@ -297,6 +315,11 @@ class RecFrame extends StatelessWidget {
       );
 }
 
+/// कैमरा पट्टी में बैठा हो तब पट्टी की ऊँचाई: सामान्य फ़ोन पर दो पंक्ति, छोटे फ़ोन पर एक ही पंक्ति, ताकि प्रश्न और विकल्प
+/// को जगह मिले
+double recDockHeight(MediaQueryData mq) => recDockSlim(mq) ? recTopBarHeight : recTopBarDocked;
+bool recDockSlim(MediaQueryData mq) => mq.size.height - mq.padding.vertical < 680;
+
 /// चेहरे के खाने की नाप (27 दिसं 2026): गोल / चौकोर / 2:3 आयत, [scale] गुना; आधी चौड़ाई और 40% ऊँचाई से बड़ा कभी नहीं
 Size faceBoxSize(FaceShape shape, double scale, Size screen) {
   final b = shape == FaceShape.tall ? const Size(84, 126) : const Size(100, 100);
@@ -350,17 +373,18 @@ class _FaceBoxState extends State<FaceBox> {
     final scr = mq.size;
     final p = rc.prefs;
     final game = rc.mode == RecMode.game;
+    final dock = recDockHeight(mq);
     var box = faceBoxSize(p.faceShape, p.faceScale, scr);
-    if (widget.docked) box = box * ((recTopBarDocked - 8) / box.height);
+    if (widget.docked) box = box * ((dock - 6) / box.height);
     final at = rc.bubble ?? const Offset(.8, .2);
     // पट्टियाँ ("बंद करें" और नीचे पहचान) कभी न ढकें
     final minTop = mq.padding.top + (game ? recTopBarHeight : 0) + 6;
     final maxTop = (scr.height - mq.padding.bottom - recStripHeight(rc.mode) - box.height - 6).clamp(minTop, double.infinity);
     final left = widget.docked
-        ? scr.width - 8 - (recTopBarDocked - 8 + box.width) / 2
+        ? scr.width - 8 - (dock - 6 + box.width) / 2
         : (at.dx * scr.width - box.width / 2).clamp(6.0, (scr.width - box.width - 6).clamp(6.0, double.infinity));
     final top = widget.docked
-        ? mq.padding.top + 4
+        ? mq.padding.top + 3
         : (at.dy * scr.height - box.height / 2).clamp(minTop, maxTop);
     final ring = Color(ringColors[p.ring.clamp(0, ringColors.length - 1)]);
     final c = FaceCam.instance.controller;
@@ -370,7 +394,8 @@ class _FaceBoxState extends State<FaceBox> {
     final side = BorderSide(color: ring, width: 3);
     final ShapeBorder shape = p.faceShape == FaceShape.circle ? CircleBorder(side: side) : RoundedRectangleBorder(borderRadius: BorderRadius.circular(p.faceShape == FaceShape.square ? 12 : 14), side: side); // oval-ok: चेहरे का गोल खाना (निदेशक, 27 दिसं)
     // ✕: दिखने में छोटा, छूने की जगह 40; गोल खाने में गोले की किनारी पर
-    final off = p.faceShape == FaceShape.circle ? box.width * .146 - 14 : -6.0;
+    final tiny = widget.docked && recDockSlim(mq); // 40 का खाना: ✕ छोटा, ताकि बाकी खाना छूने पर कैमरा बंद न हो
+    final off = tiny ? -2.0 : (p.faceShape == FaceShape.circle ? box.width * .146 - 14 : -6.0);
     return Positioned(
       left: left - 12,
       top: top - 12,
@@ -409,7 +434,7 @@ class _FaceBoxState extends State<FaceBox> {
               },
               onScaleEnd: (_) {
                 final b = rc.bubble;
-                if (game && b != null && b.dy * scr.height < mq.padding.top + recTopBarDocked) rc.moveBubble(null);
+                if (game && b != null && b.dy * scr.height < mq.padding.top + dock) rc.moveBubble(null);
               },
               child: Container(
                 foregroundDecoration: ShapeDecoration(shape: shape),
@@ -432,14 +457,14 @@ class _FaceBoxState extends State<FaceBox> {
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onClose,
                 child: SizedBox(
-                  width: 40,
-                  height: 40,
+                  width: tiny ? 28 : 40,
+                  height: tiny ? 28 : 40,
                   child: Center(
                     child: Container(
-                      width: 24,
-                      height: 24,
+                      width: tiny ? 18 : 24,
+                      height: tiny ? 18 : 24,
                       decoration: const ShapeDecoration(color: Color(0xFFD92B2B), shape: SlantBorder(slant: 4, side: BorderSide(color: Colors.white, width: 1.4))),
-                      child: const Icon(Icons.close_rounded, size: 17, color: Colors.white),
+                      child: Icon(Icons.close_rounded, size: tiny ? 13 : 17, color: Colors.white),
                     ),
                   ),
                 ),
