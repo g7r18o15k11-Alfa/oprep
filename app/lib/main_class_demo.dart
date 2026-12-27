@@ -59,6 +59,7 @@ Future<void> main() async {
       uid: me['uid'] as String,
       name: me['name'] as String,
       board: ClassBoard(pages: pages.length),
+      dev: 'emulator-${me['uid']}'.padRight(20, '0'),
     );
     await link.join();
     if (link.teacher) await link.setMic(true);

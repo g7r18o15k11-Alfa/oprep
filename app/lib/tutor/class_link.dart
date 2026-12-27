@@ -8,7 +8,7 @@ import 'package:livekit_client/livekit_client.dart';
 import 'class_board.dart';
 import 'voice_consent.dart';
 
-/// सर्वर ने मना किया: no_minutes | wait_teacher | full | teacher_only …
+/// सर्वर ने मना किया: no_minutes | trial_closed | wait_teacher | full | seats_used | other_phone | other_class | removed | not_member …
 class ClassDenied implements Exception {
   const ClassDenied(this.code);
   final String code;
@@ -19,9 +19,13 @@ class ClassDenied implements Exception {
 /// लाइव क्लास की कड़ी: आवाज़ (WebRTC) + साझा पन्ना (उसी कड़ी का data-रास्ता, अलग Firestore ख़र्च नहीं)।
 /// शिक्षक का संदेश ही पन्ना बदलता है; छात्र केवल हाथ उठा सकता है।
 class ClassLink extends ChangeNotifier {
-  ClassLink({required this.server, required this.classId, required this.uid, required this.name, required this.board});
+  ClassLink({required this.server, required this.classId, required this.uid, required this.name, required this.board, required this.dev, this.idToken});
   final Uri server;
   final String classId, uid, name;
+
+  /// फ़ोन की पहचान (ऐप का साझा कोड देता है) और Firebase ID-token; सर्वर uid उसी token से निकालता है
+  final String dev;
+  final Future<String?> Function()? idToken;
   final ClassBoard board;
 
   late final Room room = Room(
@@ -52,7 +56,7 @@ class ClassLink extends ChangeNotifier {
     try {
       final q = await c.postUrl(server.resolve(path));
       q.headers.contentType = ContentType.json;
-      q.write(jsonEncode({'class': classId, 'uid': uid, 'name': name, ...body}));
+      q.write(jsonEncode({'class': classId, 'uid': uid, 'name': name, 'dev': dev, 'idt': await idToken?.call(), ...body}));
       final r = await q.close().timeout(const Duration(seconds: 15));
       final j = jsonDecode(await utf8.decodeStream(r)) as Map<String, dynamic>;
       if (r.statusCode != 200) throw ClassDenied('${j['err']}');

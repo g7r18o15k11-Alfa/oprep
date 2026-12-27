@@ -1,99 +1,243 @@
 import base64, json, unittest, urllib.error
 import class_server as cs
 
+DEV, DAY = 'd' * 32, 86400
+
 
 class T(unittest.TestCase):
     def setUp(self):
-        cs.BOOK = cs.Book()
-        cs.BOOK.add_class('c', 'T', cap=2, trial=20)
-        self.room, self.calls = [], []
+        cs.OPEN, cs.BOOK = True, cs.Book()
+        self.t = 1_800_000_000.0
+        cs.now = lambda: self.t
+        self.rooms, self.calls = {}, []
+        for c, o in (('c', 'T'), ('c2', 'T')):
+            cs.BOOK.add_class(c, o)
 
         def lk(method, room, **b):
             self.calls.append((method, b))
             if method == 'ListParticipants':
-                return {'participants': [{'identity': i} for i in self.room]}
+                return {'participants': [{'identity': i} for i in self.rooms.get(room, [])]}
             if method == 'DeleteRoom':
-                self.room = []
+                self.rooms[room] = []
             return {}
         cs.lk = lk
+
+    def buy(self, sec=20, seats=2, days=30, ref='r1', uid='T'):
+        return cs.BOOK.recharge(uid, ref, sec, seats, days)
+
+    def act(self, path, uid, **b):
+        return cs.act(path, {'class': 'c', 'uid': uid, 'dev': DEV, **b})
+
+    def err(self, path, uid, **b):
+        with self.assertRaises(cs.Bad) as e:
+            self.act(path, uid, **b)
+        return e.exception.args[1]
+
+    def tick(self, n=1):
+        for _ in range(n):
+            cs.meter(cs.BOOK, once=True)
 
     def claims(self, r):
         p = r['token'].split('.')[1]
         return json.loads(base64.urlsafe_b64decode(p + '=' * (-len(p) % 4)))
 
-    def code(self, path, **b):
-        with self.assertRaises(cs.Bad) as e:
-            cs.act(path, {'class': 'c', **b})
-        return e.exception.args[1]
-
-    def test_student_cannot_publish(self):
-        self.room = ['T']
-        v = self.claims(cs.act('/join', {'class': 'c', 'uid': 's1'}))['video']
-        self.assertFalse(v['canPublish'])
-        self.assertTrue(v['canSubscribe'])
-        self.assertNotIn('roomAdmin', v)
-        v = self.claims(cs.act('/join', {'class': 'c', 'uid': 'T'}))['video']
-        self.assertEqual(v['canPublishSources'], ['microphone', 'camera'])
+    # ---- अनुमति
+    def test_ticket(self):
+        self.buy()
+        self.rooms['c'] = ['T']
+        c = self.claims(self.act('/join', 's1'))
+        self.assertFalse(c['video']['canPublish'])
+        self.assertNotIn('roomAdmin', c['video'])
+        self.assertLessEqual(c['exp'] - self.t, 60)
+        self.assertEqual(self.claims(self.act('/join', 'T'))['video']['canPublishSources'], ['microphone', 'camera'])
 
     def test_gates(self):
-        self.assertEqual(self.code('/join', uid='s1'), 'wait_teacher')
-        self.room = ['T', 's1', 's2']
-        self.assertEqual(self.code('/join', uid='s3'), 'full')
-        cs.act('/join', {'class': 'c', 'uid': 's2'})  # नेट टूटकर लौटा बच्चा "भर गया" न देखे
-        self.assertEqual(self.code('/mic', uid='s1', who='s1', on=True), 'teacher_only')
-        self.assertEqual(self.code('/end', uid='s1'), 'teacher_only')
+        self.buy()
+        self.assertEqual(self.err('/join', 's1'), 'wait_teacher')
+        self.rooms['c'] = ['T', 's1', 's2']
+        self.assertEqual(self.err('/join', 's3'), 'full')
+        self.act('/join', 's2')  # नेट टूटकर लौटा बच्चा "भर गया" न देखे
+        for p in ('/mic', '/end', '/kick'):
+            self.assertEqual(self.err(p, 's1', who='s1', on=True), 'teacher_only')
+
+    def test_login_needed(self):
+        cs.OPEN = False
+        self.assertEqual(self.err('/join', 'T'), 'auth_off')  # भेजे हुए uid पर कभी भरोसा नहीं
+        cs.FB_KEY, cs.FB_PROJECT, old = 'k', 'p', cs.fetch
+        seen = []
+
+        def fetch(url, body=None, token=None):
+            seen.append(url)
+            if 'lookup' in url:
+                if body['idToken'] != 'ok':
+                    raise urllib.error.HTTPError(url, 400, '', {}, None)
+                return {'users': [{'localId': 'x'}]}
+            if url.endswith('/members/x'):
+                raise urllib.error.HTTPError(url, 403, '', {}, None)
+            return {'fields': {'owner': {'stringValue': 'T'}}}
+        cs.fetch = fetch
+        try:
+            self.assertEqual(self.err('/join', 'T', idt='bad'), 'login')
+            self.assertEqual(self.err('/join', 'T', idt='ok'), 'not_member')
+            n = len(seen)
+            self.assertEqual(self.err('/join', 'T', idt='ok', **{'class': '../users/T'}), 'class')
+            self.assertEqual(len(seen), n + 1)  # केवल login की जाँच, टेढ़ा पता Firestore तक नहीं
+        finally:
+            cs.fetch, cs.FB_KEY, cs.FB_PROJECT = old, '', ''
 
     def test_mic(self):
-        self.room = ['T', 's1', 's2']
-        cs.act('/mic', {'class': 'c', 'uid': 'T', 'who': 's1', 'on': True})
+        self.buy()
+        self.rooms['c'] = ['T', 's1', 's2']
+        self.act('/mic', 'T', who='s1', on=True)
         m, b = self.calls[-1]
         self.assertEqual((m, b['identity'], b['permission']['can_publish_sources']), ('UpdateParticipant', 's1', ['MICROPHONE']))
-        self.assertEqual(cs.act('/mic', {'class': 'c', 'uid': 'T', 'who': '*', 'on': False}), {'ok': 2})
+        self.assertEqual(self.act('/mic', 'T', who='*', on=False), {'ok': 2})
         self.assertFalse(self.calls[-1][1]['permission']['can_publish'])
 
-    def test_minutes(self):
-        self.room = ['T']
-        cs.meter(cs.BOOK, once=True)
-        self.assertEqual(cs.BOOK.left('T'), 20)  # अकेला शिक्षक: मिनट नहीं कटते
-        self.room = ['T', 's1']
-        for _ in range(4):
-            cs.meter(cs.BOOK, once=True)
-        self.assertEqual(cs.BOOK.left('T'), 0)
-        self.assertEqual(self.room, [])  # कमरा बंद
-        self.assertEqual(self.code('/join', uid='T'), 'no_minutes')
-        cs.BOOK.add_class('c2', 'T')  # नया ग्रुप = दोबारा मुफ़्त मिनट नहीं
-        self.assertEqual(cs.BOOK.left('T'), 0)
-
-    def test_paid_class_not_cut_midway(self):
-        cs.BOOK.recharge('T', -10)  # 20 → 10 सेकंड, अब ख़रीदार
-        self.room = ['T', 's1']
-        for _ in range(4):
-            cs.meter(cs.BOOK, once=True)
-        self.assertEqual(self.room, ['T', 's1'])  # शेष ख़त्म, क्लास चालू
-        self.assertEqual(cs.BOOK.left('T'), -10)
-        for u in ('s1', 'T'):
-            cs.act('/join', {'class': 'c', 'uid': u})  # नेट टूटा, लौट सके
-        self.room = []
-        self.assertEqual(self.code('/join', uid='T'), 'no_minutes')  # नई क्लास नहीं
-        self.room = ['T', 's1']
-        cs.BOOK.recharge('T', 3600)
-        self.assertEqual(cs.BOOK.left('T'), 3590)
-        cs.BOOK.recharge('T', -3590 - cs.GRACE + 5)
-        cs.meter(cs.BOOK, once=True)
-        self.assertEqual(self.room, [])  # GRACE भी ख़त्म
-
     def test_kick(self):
-        self.room = ['T', 's1', 's2']
-        self.assertEqual(self.code('/kick', uid='s2', who='s1'), 'teacher_only')
-        self.assertEqual(self.code('/kick', uid='T', who='T'), 'who')
-        cs.act('/kick', {'class': 'c', 'uid': 'T', 'who': 's1'})
-        self.assertEqual(self.code('/join', uid='s1'), 'removed')
+        self.buy()
+        self.rooms['c'] = ['T', 's1', 's2']
+        self.act('/kick', 'T', who='s1')
+        self.assertEqual(self.err('/join', 's1'), 'removed')
         self.calls.clear()
-        cs.meter(cs.BOOK, once=True)  # पुराने टिकट से लौटा
+        self.tick()  # पुराने टिकट से लौटा
         self.assertIn(('RemoveParticipant', {'identity': 's1'}), self.calls)
-        cs.act('/end', {'class': 'c', 'uid': 'T'})
-        self.room = ['T']
-        cs.act('/join', {'class': 'c', 'uid': 's1'})
+        self.act('/end', 'T')
+        self.rooms['c'] = ['T']
+        self.act('/join', 's1')
+
+    # ---- परख
+    def test_nothing_free_without_trial(self):
+        self.assertEqual(self.err('/join', 'T'), 'no_minutes')
+
+    def test_trial_once_per_phone_and_account(self):
+        self.act('/trial', 'T')
+        self.assertEqual(self.err('/trial', 'T'), 'trial_used')
+        self.assertEqual(self.err('/trial', 'T', dev='e' * 32), 'trial_used')  # वही खाता, नया फ़ोन
+        self.assertEqual(self.err('/trial', 'U'), 'trial_used')  # नया खाता, वही फ़ोन
+        self.assertEqual(self.err('/trial', 'V', dev=''), 'dev')
+        self.buy(uid='P')
+        self.assertEqual(self.err('/trial', 'P', dev='p' * 32), 'trial_used')
+
+    def test_trial_total_15_minutes(self):
+        self.act('/trial', 'T')
+        total = 0
+        for h in range(0, 24 * 6, 4):  # हर 4 घंटे पर कोशिश, 6 दिन तक
+            self.t = 1_800_000_000.0 + h * 3600
+            if cs.BOOK.left('T') <= 0:
+                self.assertEqual(self.err('/join', 'T'), 'no_minutes')
+                continue
+            self.act('/join', 'T')
+            self.rooms['c'] = ['T', 's1']
+            while len(self.rooms['c']) > 1:
+                self.tick()
+                total += cs.TICK
+        self.assertEqual(total, 900)
+
+    def test_trial_three_kids_ever(self):
+        self.act('/trial', 'T')
+        for s in ('s1', 's2', 's3'):
+            self.rooms['c'] = ['T']
+            self.act('/join', s)
+        self.assertEqual(self.err('/join', 's4'), 'seats_used')
+        self.act('/join', 's1')
+
+    def test_trial_pool_stops_only_trials(self):
+        self.act('/trial', 'T')
+        cs.BOOK.add_class('p', 'P')
+        self.buy(uid='P', sec=3600)
+        cs.BOOK.run('INSERT INTO pool VALUES(?,?)', int(self.t // DAY), cs.TRIAL_POOL)
+        self.assertEqual(self.err('/join', 'T'), 'trial_closed')
+        self.act('/join', 'P', **{'class': 'p'})
+        self.rooms.update(c=['T', 's1'], p=['P', 's1'])
+        self.tick()
+        self.assertEqual((self.rooms['c'], self.rooms['p']), ([], ['P', 's1']))
+
+    # ---- पैसा
+    def test_minutes_only_with_students(self):
+        self.buy()
+        self.rooms['c'] = ['T']
+        self.tick()
+        self.assertEqual(cs.BOOK.left('T'), 20)
+        self.rooms['c'] = ['T', 's1']
+        self.tick()
+        self.assertEqual(cs.BOOK.left('T'), 15)
+
+    def test_grace_is_debt(self):
+        self.buy(sec=10)
+        self.rooms['c'] = ['T', 's1']
+        self.tick(4)
+        self.assertEqual((self.rooms['c'], cs.BOOK.left('T')), (['T', 's1'], -10))
+        for u in ('s1', 'T'):
+            self.act('/join', u)  # नेट टूटा, लौट सके
+        self.rooms['c'] = []
+        self.assertEqual(self.err('/join', 'T'), 'no_minutes')  # बंद-चालू से दूसरी मोहलत नहीं
+        self.buy(sec=3600, ref='r2')
+        self.assertEqual(cs.BOOK.left('T'), 3590)
+        cs.BOOK.run('UPDATE acct SET left=?', 5 - cs.GRACE)
+        self.rooms['c'] = ['T', 's1']
+        self.tick()
+        self.assertEqual(self.rooms['c'], [])
+
+    def test_class_cannot_outlive_pack(self):
+        self.buy(sec=99999, days=1)
+        self.rooms['c'] = ['T', 's1']
+        self.t += DAY + cs.GRACE + 1
+        self.tick()
+        self.assertEqual(self.rooms['c'], [])
+
+    def test_payment_counted_once_and_refund(self):
+        self.assertTrue(self.buy(sec=100))
+        self.assertFalse(self.buy(sec=100))
+        self.assertEqual(cs.BOOK.left('T'), 100)
+        self.rooms['c'] = ['T', 's1']
+        self.tick(4)
+        cs.BOOK.revoke('r1')
+        cs.BOOK.revoke('r1')
+        self.rooms['c'] = []
+        self.assertEqual(self.err('/join', 'T'), 'no_minutes')
+        self.buy(sec=100, ref='r2')
+        self.assertEqual(cs.BOOK.left('T'), 80)  # इस्तेमाल किए 20 वसूल
+
+    def test_seats(self):
+        self.buy(sec=3600, seats=10)
+        for i in range(12):  # 10 सीट + महीने में 2 बदलाव
+            self.rooms['c'] = ['T']
+            self.act('/join', f's{i}')
+        self.assertEqual(self.err('/join', 'sX'), 'seats_used')
+        self.buy(sec=60, seats=10, days=1, ref='r2')  # छोटा पैक लेकर गिनती नई नहीं होती
+        self.assertEqual(self.err('/join', 'sX'), 'seats_used')
+        self.assertGreater(cs.BOOK.one('SELECT until FROM acct')[0], self.t + 29 * DAY)
+
+    def test_cheap_hours_not_upgraded(self):
+        self.buy(sec=3000, seats=10)
+        self.buy(sec=60, seats=30, days=1, ref='r2')
+        self.assertEqual(cs.BOOK.left('T'), 1060)
+
+    def test_one_class_one_phone(self):
+        self.buy(sec=3600)
+        self.act('/join', 'T')
+        self.rooms['c'] = ['T']
+        self.assertEqual(self.err('/join', 'T', **{'class': 'c2'}), 'other_class')
+        self.rooms['c'] = []
+        self.act('/join', 'T', dev='e' * 32)
+        self.act('/join', 'T', dev='f' * 32)
+        self.assertEqual(self.err('/join', 'T'), 'other_phone')
+        self.t += 31 * DAY
+        self.buy(ref='r2')
+        self.act('/join', 'T')
+
+    def test_no_student_call_without_teacher(self):
+        self.buy(sec=3600)
+        self.rooms['c'] = ['s1', 's2']
+        self.tick()
+        self.t += 31
+        self.calls.clear()
+        self.tick()
+        self.assertEqual([b['permission']['can_publish'] for m, b in self.calls if m == 'UpdateParticipant'], [False, False])
+        self.t += cs.GRACE
+        self.tick()
+        self.assertEqual(self.rooms['c'], [])
 
 
 if __name__ == '__main__':

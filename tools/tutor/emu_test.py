@@ -86,7 +86,9 @@ def audio(sec, who='S'):
 def main():
     threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 7071), H).serve_forever, daemon=True).start()
     cs.WS = f'ws://{IP}:7880'
-    cs.BOOK.add_class('demo', 'T', trial=100000)
+    cs.OPEN = True
+    cs.BOOK.add_class('demo', 'T')
+    cs.BOOK.recharge('T', 'demo', 100000, 30, 30)
     cs.TICK = 2
     threading.Thread(target=cs.meter, daemon=True).start()
     threading.Thread(target=cs.ThreadingHTTPServer(('0.0.0.0', 7070), cs.H).serve_forever, daemon=True).start()
@@ -168,7 +170,7 @@ def main():
         check('कमज़ोर नेट ' + name, n['pkts'] > 200 and n['loss%'] < 10 and s is not None, n)
     adb('S', 'emu', 'network', 'speed', 'full'); adb('S', 'emu', 'network', 'delay', 'none')
     time.sleep(4)
-    cs.BOOK.run('UPDATE bal SET left=5 WHERE uid=?', 'T')
+    cs.BOOK.run('UPDATE acct SET left=? WHERE uid=?', 5 - cs.GRACE, 'T')
     check('मिनट ख़त्म = क्लास अपने-आप बंद', wait(lambda: state['S']['ended'] and state['T']['ended'], 40))
     shot('S', '4_क्लास_पूरी')
 
