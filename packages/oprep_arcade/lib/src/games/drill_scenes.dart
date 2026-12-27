@@ -16,6 +16,7 @@ class RainSkyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size); // दृश्य अपने डिब्बे से बाहर न निकले (घड़ी, प्रश्न न ढकें)
     final r = Offset.zero & size;
     if (Plain.on) {
       // सादा: कोरा मैदान और नीचे एक रेखा (जहाँ शब्द गिरते हैं)
@@ -99,6 +100,7 @@ class WaveGroundPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size); // दृश्य अपने डिब्बे से बाहर न निकले (घड़ी, प्रश्न न ढकें)
     final r = Offset.zero & size;
     final top = Color.lerp(const Duo(0xFF1B2440, 0xFF1B2440, 0xFFF3F6FA), const Duo(0xFF3A1E2E, 0xFF3A1E2E, 0xFFE6EEFA), danger * 0.7)!;
     canvas.drawRect(
@@ -181,6 +183,7 @@ class RocketScenePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size); // दृश्य अपने डिब्बे से बाहर न निकले (घड़ी, प्रश्न न ढकें)
     final r = Offset.zero & size;
     final k = (km / _spaceKm).clamp(0.0, 1.0);
     final top = Color.lerp(const Duo(0xFF2B6CB0, 0xFF2B6CB0, 0xFF1457B8), const Duo(0xFF05060F, 0xFF05060F, 0xFFF3F6FA), k)!;
@@ -194,13 +197,13 @@ class RocketScenePainter extends CustomPainter {
         canvas.drawCircle(
           Offset(rnd.nextDouble() * size.width, y),
           rnd.nextDouble() * 1.4 + 0.3,
-          Paint()..color = G.hi.withValues(alpha: (k - 0.3) * 1.2 * rnd.nextDouble()),
+          Paint()..color = const Duo(0xFFFFFFFF, 0xFFFFFFFF, 0xFF17212F).withValues(alpha: (k - 0.3) * 1.2 * rnd.nextDouble()),
         );
       }
     }
     // clouds below 60 km, scrolling down as we climb
     if (k < 0.7) {
-      final cp = Paint()..color = G.hi.withValues(alpha: 0.55 * (1 - k / 0.7));
+      final cp = Paint()..color = const Duo(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF).withValues(alpha: 0.55 * (1 - k / 0.7));
       for (var i = 0; i < (lite ? 3 : 5); i++) {
         final y = ((i * 0.27 + km * 0.045) % 1.2 - 0.1) * size.height;
         final x = size.width * ((i * 0.37) % 1.0);
@@ -273,7 +276,7 @@ class RocketScenePainter extends CustomPainter {
     // window
     c.drawCircle(const Offset(0, -6), 11, Paint()..color = const Duo(0xFF5EEAD4, 0xFF5EEAD4, 0xFF1457B8));
     c.drawCircle(const Offset(0, -6), 11, ink);
-    c.drawCircle(const Offset(-3, -9), 3.5, Paint()..color = G.hi.withValues(alpha: 0.8));
+    c.drawCircle(const Offset(-3, -9), 3.5, Paint()..color = const Duo(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF).withValues(alpha: 0.8));
     c.restore();
   }
 
@@ -290,6 +293,7 @@ class LiveBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size); // दृश्य अपने डिब्बे से बाहर न निकले (घड़ी, प्रश्न न ढकें)
     final rect = Offset.zero & size;
     if (Plain.on) {
       canvas.drawRect(rect, Paint()..color = Plain.white);
