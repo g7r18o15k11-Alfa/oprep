@@ -8,7 +8,7 @@
   POST /mic   {idt, class, who, on}    → शिक्षक ही; who='*' = सबका
   POST /kick  {idt, class, who}        → शिक्षक ही; आज की क्लास से बाहर
   POST /end   {idt, class}             → शिक्षक ही
-  POST /say   {idt, class, t, ok}      → छात्र: हाथ (hand) या रिकॉर्डिंग की हाँ (voice); सर्वर केवल शिक्षक तक पहुँचाता है
+  POST /say   {idt, class, t, ok}      → छात्र: हाथ (hand), रिकॉर्डिंग की हाँ (voice), अब तक का पन्ना (need); सर्वर केवल शिक्षक तक पहुँचाता है
   POST /state {idt}                    → अपना शेष
 मिनट तब कटते हैं जब कमरे में छात्र हों और शिक्षक पिछले AWAY सेकंड में दिखा हो; उसके बाद माइक बंद और गिनती रुकी।
 LiveKit हमेशा room.auto_create=false पर चले, वरना /end के बाद बच्चे पुराने टिकट से कमरा फिर बना लेंगे।
@@ -363,16 +363,16 @@ SAID = {}
 
 
 def say(cid, uid, owner, b):
-    """छात्र के दो ही संदेश, और केवल शिक्षक तक। छात्र को सीधे data भेजने की अनुमति नहीं है।"""
-    if b.get('t') not in ('hand', 'voice'):
+    """छात्र के तीन ही संदेश (हाथ, आवाज़ की हाँ, "अब तक का पन्ना भेजिए"), और केवल शिक्षक तक। छात्र को सीधे data भेजने की अनुमति नहीं है।"""
+    if b.get('t') not in ('hand', 'voice', 'need'):
         raise Bad(400, 'what')
-    if now() - SAID.get(uid, 0) < 1:
+    if now() - SAID.get((uid, b['t']), 0) < 1:
         raise Bad(429, 'slow')
     if uid == owner or uid not in [p['identity'] for p in people(cid)]:
         raise Bad(403, 'not_in_class')
     if len(SAID) > 5000:
         SAID.clear()
-    SAID[uid] = now()
+    SAID[uid, b['t']] = now()
     m = json.dumps({'t': b['t'], 'ok': b.get('ok') is True, 'who': uid}).encode()
     lk('SendData', cid, data=base64.b64encode(m).decode(), kind='RELIABLE', destination_identities=[owner])
     return {'ok': 1}
@@ -397,7 +397,7 @@ def join(cid, uid, owner, b):
         BOOK.phone(uid, dev)
         BOOK.run('INSERT OR REPLACE INTO host VALUES(?,?)', uid, cid)
         BOOK.run('UPDATE cls SET seen=? WHERE id=?', now(), cid)
-        lk('CreateRoom', cid, name=cid, empty_timeout=60, max_participants=BOOK.seats(owner)[0] + 2)
+        lk('CreateRoom', cid, name=cid, empty_timeout=60, departure_timeout=120, max_participants=BOOK.seats(owner)[0] + 2)
     else:
         if owner not in ids:
             raise Bad(409, 'wait_teacher')

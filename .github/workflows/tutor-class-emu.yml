@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir -p out
           pulseaudio --start --exit-idle-time=-1 || true
+          pactl load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1; export PULSE_SERVER=tcp:127.0.0.1 # emulator अपने libpulse से runner का socket नहीं ढूँढ पाता
           pactl load-module module-null-sink sink_name=v; pactl set-default-sink v; pactl set-default-source v.monitor
           ls app/assets/voice | head -3
           f=$(find app/assets -name '*.mp3' -size +60k | head -1); echo "$f"
@@ -52,7 +53,7 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" # avdmanager अपने-आप ~/.config में लिखता है, emulator वहाँ नहीं देखता
           for i in 0 1; do
             echo no | "$ANDROID_HOME"/cmdline-tools/latest/bin/avdmanager create avd -n p$i -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
-            nohup "$ANDROID_HOME"/emulator/emulator -avd p$i -port $((5554+2*i)) -memory 2048 -cores 2 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -allow-host-audio > out/emu$i.log 2>&1 &
+            nohup "$ANDROID_HOME"/emulator/emulator -avd p$i -port $((5554+2*i)) -memory 2048 -cores 2 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -allow-host-audio -audio pa > out/emu$i.log 2>&1 &
           done
           for p in 5554 5556; do
             timeout 400 adb -s emulator-$p wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; settings put global window_animation_scale 0'

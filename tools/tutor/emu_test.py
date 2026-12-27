@@ -101,9 +101,10 @@ def main():
         r = adb(w, 'install', '-r', '-g', APK)
         adb(w, 'logcat', '-G', '8M')
         print(w, r.stdout[-200:], r.stderr[-200:], flush=True)
-    check('शिक्षक जुड़ा', start('T'))
-    check('छात्र जुड़ा', start('S'))
-    time.sleep(4)
+    check('शिक्षक जुड़ा', start('T') is not None)
+    check('छात्र जुड़ा', start('S') is not None)
+    time.sleep(12)  # नया emulator boot के बाद एक बार activity फिर बनाता है; उसके थमने पर ही नापो
+    wait(lambda: state['S'].get('live'), 30)
     check('छात्र का माइक पहले से बंद और अनुमति नहीं', state['S']['mic'] is False and state['S']['allowed'] is False)
     a = audio(20)
     check('आवाज़ छात्र तक', a['pkts'] > 200, a)
@@ -144,7 +145,7 @@ def main():
     tap('T', 'mute_all'); check('सबका माइक बंद', wait(lambda: state['S']['allowed'] is False and state['S']['mic'] is False, 10))
     adb('T', 'shell', 'input', 'keyevent', '4')
     # देर से / दोबारा आया बच्चा
-    check('बच्चा दोबारा जुड़ा', start('S'))
+    check('बच्चा दोबारा जुड़ा', start('S') is not None)
     check('दोबारा आने पर वही पन्ना और रेखा', wait(lambda: state['S']['rough'] and state['S']['pts'] == state['T']['pts'], 15))
     tap('T', 'pen'); time.sleep(1.2)  # कलम बंद, अब उँगली से सरके
     # चेहरा: चौथाई → आधा → पूरा → छिपा; हर बार आकार बच्चे तक और वीडियो सच में चले
@@ -188,7 +189,7 @@ except Exception as e:
 finally:
     json.dump({'res': res, 'events': events[-400:]}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False)
     for w in DEV:
-        open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-d', 'flutter:V', 'AndroidRuntime:V', 'ActivityManager:I', 'ActivityTaskManager:I', 'DEBUG:V', 'libc:V', 'FirebaseInitProvider:V', '*:S').stdout)
+        open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-b', 'all', '-d', 'wm_relaunch_activity:V', 'wm_relaunch_resume_activity:V', 'wm_destroy_activity:V', 'flutter:V', 'AndroidRuntime:V', 'ActivityManager:I', 'ActivityTaskManager:I', 'DEBUG:V', 'libc:V', 'FirebaseInitProvider:V', '*:S').stdout)
     print(sum(r['ok'] for r in res), '/', len(res))
     sys.stdout.flush()
 os._exit(0 if res and all(r['ok'] for r in res) else 1)

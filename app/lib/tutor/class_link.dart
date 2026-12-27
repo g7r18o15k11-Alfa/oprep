@@ -75,9 +75,7 @@ class ClassLink extends ChangeNotifier {
     left = (j['left'] as num).toDouble();
     _ev
       ..on<DataReceivedEvent>((e) => _onData(e.participant?.identity, ClassBoard.decode(e.data)))
-      ..on<ParticipantConnectedEvent>((e) {
-        if (teacher) _welcome(e.participant.identity);
-      })
+      ..on<RoomReconnectedEvent>((_) => _catchUp())
       ..on<ParticipantDisconnectedEvent>((e) {
         hands.remove(e.participant.identity);
         voice.answer(e.participant.identity, false); // लौटने पर फिर पूछा जाएगा
@@ -101,6 +99,22 @@ class ClassLink extends ChangeNotifier {
       ..on<RoomEvent>((_) => notifyListeners());
     await room.connect('${j['url']}', '${j['token']}');
     notifyListeners();
+    unawaited(_catchUp());
+  }
+
+  bool _caught = false;
+
+  /// बच्चा ख़ुद "अब तक का पन्ना" माँगे। शिक्षक के फ़ोन की "कोई जुड़ा" ख़बर पर भरोसा नहीं: जिसका नेट टूटकर
+  /// तुरंत लौटा, वह वहाँ पहले से जुड़ा ही दिखता है और पन्ना कभी नहीं आता।
+  Future<void> _catchUp() async {
+    if (teacher) return;
+    _caught = false;
+    for (var i = 0; i < 6 && !_caught && !ended; i++) {
+      try {
+        await _post('/say', {'t': 'need'});
+      } catch (_) {} // नेट अभी नहीं; अगली बार
+      await Future<void>.delayed(const Duration(seconds: 3));
+    }
   }
 
   bool _faceOff = false;
@@ -139,6 +153,10 @@ class ClassLink extends ChangeNotifier {
     if (m['t'] == 'hand' && who is String) {
       m['ok'] == true ? hands.add(who) : hands.remove(who);
       notifyListeners();
+    } else if (m['t'] == 'need' && who is String) {
+      unawaited(_welcome(who));
+    } else if (m['t'] == 'caught' && from == _teacherUid) {
+      _caught = true;
     } else if (m['t'] == 'voice' && who is String) {
       voice.answer(who, m['ok'] == true);
       notifyListeners();
@@ -160,6 +178,7 @@ class ClassLink extends ChangeNotifier {
       await _send(m, to: [who]);
     }
     if (voice.recording) await _send({'t': 'rec', 'on': true}, to: [who]);
+    await _send({'t': 'caught'}, to: [who]);
   }
 
   /// शिक्षक: रिकॉर्डिंग शुरू/बंद; सबके फ़ोन पर लाल निशान और आवाज़ वाला सवाल
