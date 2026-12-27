@@ -187,4 +187,11 @@ void main() {
       await teardown(t);
     });
   }
+
+  test('मैप के पैकेज में कोई चाबी, अनलॉक-कोड या भुगतान नहीं (APK और repo दोनों से पढ़ा जा सकता है)', () {
+    for (final f in ['app.js', 'index.html', 'data/catalog.js']) {
+      final s = File('assets/mindmap/www/$f').readAsStringSync();
+      expect(RegExp(r'secret|sha256|checkCode|codeHash|upi://', caseSensitive: false).firstMatch(s)?.group(0), isNull, reason: f);
+    }
+  });
 }
