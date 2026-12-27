@@ -353,7 +353,7 @@ class RecordService : Service() {
                 val t = System.currentTimeMillis()
                 if (t - queueAt > 1000) {
                     queueAt = t
-                    if (isPaused || stopping) queue.rest() else if (!queue.check()) finish("memory") // खुल नहीं रही: आगे याद भरेगी, अभी सहेजें
+                    if (isPaused || stopping) queue.rest() else if (!queue.check()) finish("memory") // क़तार चल नहीं रही: आगे याद भरेगी, अभी सहेजें
                 }
                 if (t - memAt > 3000) {
                     memAt = t
@@ -421,6 +421,7 @@ class RecordService : Service() {
                     Thread.sleep(10)
                     continue
                 }
+                pacer.catchUp(now, pausedUs(now))
                 val due = pacer.due(now, pausedUs(now), CHUNK)
                 if (due < CHUNK / 4) {
                     drainAudio(enc, info, false)
@@ -541,7 +542,7 @@ class RecordService : Service() {
                     result["galleryError"] = e.javaClass.simpleName
                 }
             }
-            main.post {
+            main.postAtFrontOfQueue { // क़तार में हज़ारों संदेश हों तब भी नतीजा पहुँचे
                 running = false
                 onStopped?.invoke(result)
                 stopSelfSafely()

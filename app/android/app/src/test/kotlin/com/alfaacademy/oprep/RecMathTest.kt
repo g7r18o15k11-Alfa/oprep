@@ -39,6 +39,18 @@ class RecMathTest {
         assertEquals(0, p.due(1_000_100, 0, 1024)) // अभी कुछ बकाया नहीं
     }
 
+    @Test fun slowEncoderStaysWithinTwoSeconds() {
+        val p = AudioPacer(44100, 0)
+        var worst = 0L
+        for (ms in 0L..600_000L step 43) { // आधी गति का encoder: हर 43 ms में 23 ms की आवाज़
+            val now = ms * 1000
+            p.catchUp(now, 0)
+            val n = p.due(now, 0, 1024)
+            worst = maxOf(worst, now - p.advance(n))
+        }
+        assertTrue("$worst", worst <= 2_050_000)
+    }
+
     @Test fun fifoDropsOldestAndPadsSilence() {
         val f = PcmFifo(4)
         f.push(shortArrayOf(1, 2, 3), 3)

@@ -66,6 +66,12 @@ class AudioPacer(private val rate: Int, private val startUs: Long) {
     /** अभी कितने बनाएँ (अधिकतम [maxChunk]) */
     fun due(nowUs: Long, pausedUs: Long, maxChunk: Int): Int = (target(nowUs, pausedUs) - produced).coerceIn(0, maxChunk.toLong()).toInt()
 
+    /** encoder [maxLateSec] से ज़्यादा पीछे छूटे तो बीच का हिस्सा छोड़ें: आवाज़ थोड़ी कटे, पर चित्र से पीछे न होती जाए */
+    fun catchUp(nowUs: Long, pausedUs: Long, maxLateSec: Int = 2) {
+        val t = target(nowUs, pausedUs)
+        if (t - produced > maxLateSec.toLong() * rate) produced = t
+    }
+
     /** [n] frames बने; लौटाता है इस टुकड़े का PTS (फ़ाइल-समय, शुरू = startUs) */
     fun advance(n: Int): Long {
         val pts = startUs + produced * 1_000_000L / rate

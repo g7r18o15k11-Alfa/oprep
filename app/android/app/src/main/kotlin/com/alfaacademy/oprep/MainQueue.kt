@@ -12,9 +12,10 @@ import android.view.Choreographer
 /**
  * क़तार अटकी है या केवल धीमी है, इसका फ़ैसला (कोई Android API नहीं, JVM test: MainQueueTest.kt)।
  * हर दौर में दो धड़कनें जाती हैं: साधारण और "async"। रोक (sync barrier) साधारण संदेश रोकती है, async को जाने देती है। इसलिए
- * async पहुँचे और साधारण [stuckMs] तक न पहुँचे = अटकी। दोनों न पहुँचें = main thread व्यस्त है, उसमें हाथ नहीं लगाते।
+ * async पहुँचे और साधारण [stuckMs] तक न पहुँचे = रोक छूट गई, हटाई जा सकती है। साधारण [deadMs] तक भी न पहुँचे = क़तार में संदेश
+ * निकलने से तेज़ जमा हो रहे हैं; वह ख़ुद नहीं सुधरती।
  */
-class QueueWatch(private val stuckMs: Long = 6_000, private val everyMs: Long = 2_000) {
+class QueueWatch(private val stuckMs: Long = 6_000, private val deadMs: Long = 20_000, private val everyMs: Long = 2_000) {
     private var round = 0
     private var sentAt = Long.MIN_VALUE
     private var syncOk = true
@@ -40,6 +41,8 @@ class QueueWatch(private val stuckMs: Long = 6_000, private val everyMs: Long = 
     /** async धड़कन इस दौर के आधे समय के बाद भी पहुँची, साधारण अब तक नहीं */
     @Synchronized fun stuck(now: Long): Boolean = !syncOk && now - sentAt >= stuckMs && asyncAt != Long.MIN_VALUE && asyncAt - sentAt >= stuckMs / 2
 
+    @Synchronized fun dead(now: Long): Boolean = !syncOk && now - sentAt >= deadMs
+
     @Synchronized fun reset() {
         round++
         sentAt = Long.MIN_VALUE
@@ -50,8 +53,8 @@ class QueueWatch(private val stuckMs: Long = 6_000, private val everyMs: Long = 
 
 /**
  * main thread की संदेश-क़तार का पहरा, रिकॉर्डिंग के दौरान (27 दिसं 2026)।
- * 60 मिनट की परख में क़तार पर रोक लगी रह गई थी: Flutter चलता दिखा, पर ऐप के पीछे जाने की ख़बर, आवाज़ और सहेजने का नतीजा नहीं
- * पहुँचा, और रुके संदेश जमा होते-होते 35 मिनट में ऐप की पूरी याद भर गई। [check] ऐसी रोक पहचानकर हटाता है।
+ * 60 मिनट की एक परख में main के Java संदेश पहुँचने बंद हो गए थे: Flutter चलता दिखा, पर ऐप के पीछे जाने की ख़बर, आवाज़ और सहेजने
+ * का नतीजा नहीं पहुँचा, और 35 मिनट में ऐप की पूरी याद भर गई। [check] छूटी रोक हटाता है; क़तार फिर भी न चले तो false, तब सहेज लें।
  */
 class MainQueue {
     companion object {
@@ -69,7 +72,7 @@ class MainQueue {
 
     private fun now() = SystemClock.uptimeMillis()
 
-    /** किसी भी thread से, हर ~1 सेकंड। false = क़तार अटकी है और खुल नहीं रही */
+    /** किसी भी thread से, हर ~1 सेकंड। false = क़तार चल नहीं रही */
     fun check(): Boolean {
         val t = now()
         val r = watch.next(t)
@@ -80,6 +83,7 @@ class MainQueue {
         }
         val p = watch.probe(t)
         if (p > 0) beat(p)
+        if (watch.dead(t)) return false
         if (!watch.stuck(t)) return true
         if (tries >= 3) return false
         tries++
