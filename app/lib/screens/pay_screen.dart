@@ -277,6 +277,8 @@ class _PayScreenState extends State<PayScreen> {
         ? (s.t('pr_on'), Premium.instance.exp == kLifetimeExp ? s.t('pr_forever') : s.f('pay_till', {'d': proExpText(Premium.instance.exp, AppScope.of(context).lang)}))
         : trial
             ? (s.t('pay_st_free'), s.f('pay_st_free_s', {'d': last, 'n': tr.daysLeft}))
+            : Premium.instance.needNet
+            ? (s.t('pro_net_s'), s.t('tri_net'))
             : (s.t('pay_st_over'), s.f('pay_st_over_s', {'n': kFreeTopicsPerSubject}));
     Widget cell(String k, IconData ic, Color c, String a, Widget b) => Row(key: ValueKey(k), children: [
           Icon(ic, size: 24, color: c),
@@ -469,6 +471,8 @@ class _PayScreenState extends State<PayScreen> {
       RzpOutcome.relayDown => ('relayDown', s.t('rzp_down'), false),
       RzpOutcome.verifyFailed => ('verifyFailed', s.f('rzp_verify_fail', {'id': r.paymentId}), true),
       RzpOutcome.codeRejected => ('codeRejected', s.f('rzp_not_applied', {'id': r.paymentId}), true),
+      RzpOutcome.otherPhone => ('otherPhone', s.t('mv_pay'), true),
+      RzpOutcome.tooMany => ('tooMany', s.t('mv_pay_many'), true),
       RzpOutcome.nowLive => ('nowLive', s.f('rzp_now_live', {'r': _sum}), true),
       _ => null,
     };

@@ -86,38 +86,9 @@ void main() {
     Trial.debugMono = null;
   });
 
-  group('फ़्री दिन नहीं कटते (creditFreeDays)', () {
-    String f(String exp, DateTime today, {DateTime? last}) => creditFreeDays(exp, from: _d(2027, 1, 10), lastFree: last ?? _d(2027, 2, 9), today: today);
-    test('अनलॉकर / पुरानी रिले का कोड (भुगतान के दिन से) → महीना ख़त्म होने के बाद से; कोड बाद में डालें तब भी', () {
-      expect(f('270216', _d(2027, 1, 16)), '270309', reason: '1 माह');
-      expect(f('270716', _d(2027, 1, 16)), '270809', reason: '6 माह');
-      expect(f('280116', _d(2027, 1, 16)), '280209', reason: '1 साल');
-      expect(f('270216', _d(2027, 1, 25)), '270309', reason: '9 दिन बाद डाला');
-      expect(f('270716', _d(2027, 3, 20)), '270809', reason: 'दोबारा इंस्टॉल');
-    });
-    test('नई रिले (free_until जुड़ा हुआ), लाइफ़टाइम, महीने के बाद की ख़रीद: दोबारा कुछ नहीं जुड़ता', () {
-      expect(f('270309', _d(2027, 1, 16)), '270309');
-      expect(f('280209', _d(2027, 1, 16)), '280209');
-      expect(f('991231', _d(2027, 1, 16)), '991231');
-      expect(f('270320', _d(2027, 2, 20)), '270320', reason: 'महीने के 11 दिन बाद लिया');
-      expect(f('270716', _d(2027, 6, 16)), '270716', reason: 'जून में लिया 1 माह, 6 माह वाला नहीं समझना');
-    });
-    test('महीने का छोटा होना: अनलॉकर जैसा (31 जन + 1 = 28 फ़र)', () {
-      expect(yymmdd(addMonths(_d(2027, 1, 31), 1)), '270228');
-      expect(yymmdd(addMonths(_d(2027, 12, 31), 2)), '280229');
-      expect(f('270108', _d(2026, 12, 8)), '270309', reason: 'रिलीज़ के दिन से पहले की जाँच-ख़रीद');
-      expect(f('270228', _d(2027, 1, 30), last: _d(2027, 1, 31)), '270228');
-    });
-    test('हर दिन × हर योजना: भुगतान किसी भी दिन हो, अंत = आख़िरी फ़्री दिन + योजना', () {
-      for (var i = 0; i <= 30; i++) {
-        final day = _d(2027, 1, 10 + i);
-        for (final m in [1, 6, 12]) {
-          final want = yymmdd(addMonths(_d(2027, 2, 9), m));
-          expect(f(yymmdd(addMonths(day, m)), day), want, reason: '$day +$m');
-          expect(f(want, day), want);
-        }
-      }
-    });
+  test('महीने का छोटा होना: अनलॉकर और रिले जैसा (31 जन + 1 = 28 फ़र)', () {
+    expect(yymmdd(addMonths(_d(2027, 1, 31), 1)), '270228');
+    expect(yymmdd(addMonths(_d(2027, 12, 31), 2)), '280229');
   });
 
   testWidgets('ऐप रिले को आख़िरी फ़्री दिन भेजता है; पुराने लाइफ़टाइम में नहीं', (t) async {
@@ -125,7 +96,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     for (final (plan, want) in [(kProPlans[0], '270209'), (kOldPlans.single, null)]) {
       final r = FakeRelay();
-      await RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false))
+      await RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, apply: (_) async => true, token: () async => 'tok')
           .buy(plan, freeUntil: '270209');
       expect(r.calls.firstWhere((x) => x.$2.endsWith('/order')).$3!['free_until'], want);
     }
@@ -144,7 +115,7 @@ void main() {
             ..healthTest = false
             ..key = 'rzp_live_X'; // असली भुगतान वाला रूप: TEST का पाठ नहीं
         }
-        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
         await t.pumpWidget(app(st, PremiumScreen(rzp: pay)));
         await _wait(t);
         expect(t.takeException(), isNull);
@@ -234,7 +205,7 @@ void main() {
         await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
         await _trial(t, st.store.prefs);
         final man = (await t.runAsync(() => st.repo.manifest(st.exam)))!;
-        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: (FakeRelay()..healthTest = false..key = 'rzp_live_X').call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false));
+        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: (FakeRelay()..healthTest = false..key = 'rzp_live_X').call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, apply: (_) async => true, token: () async => 'tok');
         await t.pumpWidget(app(st, PremiumScreen(rzp: pay)));
         await _wait(t);
         expect(_k('pay_detail'), findsNothing);

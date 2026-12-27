@@ -131,6 +131,12 @@ abstract class AuthPort {
   Future<String?> signInWithGoogle();
   Future<void> signOut();
 
+  /// ताज़ा पहचान-token (पे-रिले इसे जाँचती है); login या नेट न हो तो null
+  Future<String?> idToken();
+
+  /// इस फ़ोन पर Google login कब हुआ (सर्वर का समय, ms); नई मुहर तक वही रहता है। पता न चले तो null
+  Future<int?> loginAt();
+
   /// खाता मिटाने से पहले (Firebase "recent login" माँगता है)
   Future<bool> reauthenticate();
   Future<void> deleteUser();
@@ -148,6 +154,10 @@ class MemoryAuth implements AuthPort {
   @override
   String? displayName;
   bool deleted = false, cancel = false, reauthed = false;
+
+  /// टेस्ट: अगले login का समय
+  int nextLoginAt = 1000;
+  int? _loginAt;
   final _c = StreamController<String?>.broadcast();
   @override
   Stream<String?> get changes => _c.stream;
@@ -157,6 +167,7 @@ class MemoryAuth implements AuthPort {
     uid = nextUid;
     email = nextEmail;
     displayName = nextName;
+    _loginAt = nextLoginAt;
     _c.add(uid);
     return uid;
   }
@@ -167,6 +178,10 @@ class MemoryAuth implements AuthPort {
     _c.add(null);
   }
 
+  @override
+  Future<String?> idToken() async => uid == null ? null : 'token-$uid';
+  @override
+  Future<int?> loginAt() async => uid == null ? null : _loginAt ??= nextLoginAt;
   @override
   Future<bool> reauthenticate() async => reauthed = true;
   @override

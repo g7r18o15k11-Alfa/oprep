@@ -19,9 +19,12 @@ import 'package:oprep/widgets/premium_gate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens_test.dart' show seeded, app, settle;
+import 'support/pro_sign.dart';
 import 'support/test_fonts.dart';
 
 /// नक़ली पे-रिले: Drive की pay_url.json + /order + /verify
+const kLease = 'R.ABCDEFGH.271220.270103.sig';
+
 class FakeRelay {
   FakeRelay({this.base = 'https://pay.example.test/pay'});
   String base;
@@ -37,6 +40,13 @@ class FakeRelay {
   Map<String, Object?>? status;
   bool packs = true;
 
+  /// रिले खाते वाली (v7) है?
+  bool acct = true;
+
+  /// /me, /code का जवाब और /verify में खाते की गड़बड़ी
+  AitResp me = const AitResp(200, '{"ok":true}'), redeem = const AitResp(200, '{"ok":false,"reason":"bad"}');
+  String? loginErr;
+
   /// रिले अभी पुराना दाम (1 साल ₹500) दे रही है
   bool oldPrice = false;
   final calls = <(String, String, Map?)>[];
@@ -45,20 +55,23 @@ class FakeRelay {
     final j = body == null ? null : jsonDecode(body) as Map;
     calls.add((method, uri.toString(), j));
     if (uri.toString() == kPayUrlFile) return AitResp(200, jsonEncode({'base': base}));
-    if (uri.path.endsWith('/health')) return healthTest == null ? const AitResp(0, '') : AitResp(200, jsonEncode({'ok': true, 'configured': true, 'test': healthTest, 'ai_packs': packs}));
+    if (uri.path.endsWith('/health')) return healthTest == null ? const AitResp(0, '') : AitResp(200, jsonEncode({'ok': true, 'configured': true, 'acct': acct, 'test': healthTest, 'ai_packs': packs}));
     if (uri.path.endsWith('/order')) {
       if (orderStatus != 200) return AitResp(orderStatus, orderStatus == 0 ? '' : '{"ok":false,"error":"x"}');
       final amt = {'m1': 5000, 'm6': 25000, 'y1': 40000, 'life': 100000, 'd10': 1000, 'd20': 2000, 'd100': 10000}[j!['plan']];
       if (j['plan'] == 'y1' && oldPrice) return AitResp(200, jsonEncode({'ok': true, 'order_id': 'order_F1', 'amount': 50000, 'currency': 'INR', 'key_id': key}));
       return AitResp(200, jsonEncode({'ok': true, 'order_id': 'order_F1', 'amount': amt, 'currency': 'INR', 'key_id': key, 'test': key.startsWith('rzp_test_')}));
     }
+    if (uri.path.endsWith('/me')) return me;
+    if (uri.path.endsWith('/code')) return redeem;
     if (uri.path.endsWith('/verify')) {
+      if (loginErr != null) return AitResp(200, jsonEncode({'ok': true, 'exp': '271220', 'plan': j!['plan'], 'login': loginErr}));
       final st = verifyStatuses.length > 1 ? verifyStatuses.removeAt(0) : verifyStatuses.first;
       if (st == 0) return const AitResp(0, '');
       if (st != 200) return AitResp(st, '{"ok":false,"error":"signature"}');
       final pack = {'d10': 20, 'd20': 40, 'd100': 220}[j!['plan']];
       if (pack != null) return AitResp(200, jsonEncode({'ok': true, 'added': pack, 'plan': j['plan']}));
-      return AitResp(200, jsonEncode({'ok': true, 'code': '271220-GJGJ-5NQZ', 'exp': '271220', 'plan': j['plan'] ?? 'y1', if (repeat) 'repeat': true}));
+      return AitResp(200, jsonEncode({'ok': true, 'lease': kLease, 'exp': '271220', 'plan': j['plan'] ?? 'y1', if (repeat) 'repeat': true}));
     }
     if (uri.path.endsWith('/status') && status != null) return AitResp(200, jsonEncode({'ok': true, ...status!}));
     return const AitResp(404, '{}');
@@ -128,9 +141,7 @@ void main() {
       expect(PaymentProviders.available.map((p) => p.id), ['razorpay']);
     });
 
-    test('रिले का कोड-सूत्र = ऐप का अनलॉक-सूत्र (razorpay_relay/test_pay.py वाला ही नमूना)', () {
-      expect(codeFor('unit-test-unlock-secret', 'ABCDEFGH', '271220'), '271220-GJGJ-5NQZ');
-      expect(checkUnlockCode('271220-GJGJ-5NQZ', secret: 'unit-test-unlock-secret', appId: 'ABCDEFGH', today: DateTime(2026, 12, 20))?.exp, '271220');
+    test('तारीख़ का पाठ', () {
       expect(proExpText('271220'), '20-12-2027');
       expect(proExpText('991231'), 'लाइफ़टाइम');
     });
@@ -139,19 +150,22 @@ void main() {
   group('RazorpayPay बहाव (नक़ली रिले + checkout)', () {
     late SharedPreferences prefs;
     late List<String> redeemed;
+    String? token = 'tok';
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
       redeemed = [];
+      token = 'tok';
     });
     RazorpayPay mk(FakeRelay r, FakeCheckout c, {bool redeemOk = true}) => RazorpayPay(
         prefs: prefs,
         appId: 'ABCD-EFGH',
         http: r.call,
         checkout: c.call,
-        redeem: (code) async {
-          redeemed.add(code);
-          return (ok: redeemOk, expired: false);
+        token: () async => token,
+        apply: (lease) async {
+          redeemed.add(lease);
+          return redeemOk;
         });
 
     test('रिले का दाम स्क्रीन से अलग हो तो checkout नहीं खुलता, कोई भुगतान अटका नहीं दिखता', () async {
@@ -167,7 +181,7 @@ void main() {
       final res = await mk(r, c).buy(kProPlans[2]);
       expect(res.outcome, RzpOutcome.ok);
       expect(res.exp, '271220');
-      expect(redeemed, ['271220-GJGJ-5NQZ'], reason: 'Premium.unlock वाले रास्ते से');
+      expect(redeemed, [kLease], reason: 'Premium.apply वाले रास्ते से');
       final o = c.opened.single;
       expect(o['order_id'], 'order_F1');
       expect(o['amount'], 40000, reason: 'रकम रिले की');
@@ -175,9 +189,9 @@ void main() {
       expect(o.containsKey('prefill'), isFalse, reason: 'नाम/फ़ोन/ईमेल नहीं');
       expect(o['notes'], {'app_id': 'ABCDEFGH', 'plan': 'y1'});
       final order = r.calls.firstWhere((x) => x.$2.endsWith('/order')).$3!;
-      expect(order, {'plan': 'y1', 'app_id': 'ABCDEFGH'}, reason: 'ऐप रकम नहीं भेजता');
+      expect(order, {'plan': 'y1', 'app_id': 'ABCDEFGH', 'id_token': 'tok'}, reason: 'ऐप रकम नहीं भेजता');
       final v = r.calls.firstWhere((x) => x.$2.endsWith('/verify')).$3!;
-      expect(v, {'order_id': 'order_F1', 'payment_id': 'pay_F1', 'signature': 'sig', 'plan': 'y1', 'app_id': 'ABCDEFGH'});
+      expect(v, {'order_id': 'order_F1', 'payment_id': 'pay_F1', 'signature': 'sig', 'plan': 'y1', 'app_id': 'ABCDEFGH', 'id_token': 'tok'});
       expect(prefs.getString(RazorpayPay.kPending), isNull);
     });
 
@@ -256,7 +270,7 @@ void main() {
     test('भुगतान के बीच ऐप बंद: order पहले से फ़ोन में; अगली बार रिले से पूछकर PRO, checkout दोबारा नहीं', () async {
       final r = FakeRelay();
       // checkout कभी लौटा ही नहीं (ऐप मारा गया)
-      final dead = RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: r.call, checkout: (_) => Completer<RzpCheckoutResult>().future, redeem: (_) async => (ok: true, expired: false));
+      final dead = RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: r.call, checkout: (_) => Completer<RzpCheckoutResult>().future, apply: (_) async => true, token: () async => 'tok');
       unawaited(dead.buy(kProPlans[0]));
       await Future<void>.delayed(const Duration(milliseconds: 30));
       RazorpayPay.busy = false;
@@ -267,16 +281,16 @@ void main() {
       r.status = {'orders': {'order_F1': {'state': 'wait', 'plan': 'm1'}}};
       expect(await p.recover(), isEmpty);
       expect(p.hasOpen, isTrue, reason: 'Razorpay चुप: order न भूले');
-      r.status = {'orders': {'order_F1': {'state': 'paid', 'plan': 'm1'}}, 'code': '271220-GJGJ-5NQZ', 'exp': '271220', 'plan': 'm1'};
+      r.status = {'orders': {'order_F1': {'state': 'paid', 'plan': 'm1'}}, 'lease': kLease, 'exp': '271220', 'plan': 'm1'};
       final got = await p.recover();
       expect(got.single.outcome, RzpOutcome.ok);
-      expect(redeemed, ['271220-GJGJ-5NQZ']);
+      expect(redeemed, [kLease]);
       expect(p.hasOpen, isFalse);
       expect(c.opened, isEmpty);
     });
 
     test('रद्द दिखा पर पैसा कट चुका था (UPI): उसी समय पक्का होकर PRO', () async {
-      final r = FakeRelay()..status = {'orders': {'order_F1': {'state': 'paid', 'plan': 'm1'}}, 'code': '271220-GJGJ-5NQZ', 'exp': '271220', 'plan': 'm1'};
+      final r = FakeRelay()..status = {'orders': {'order_F1': {'state': 'paid', 'plan': 'm1'}}, 'lease': kLease, 'exp': '271220', 'plan': 'm1'};
       expect((await mk(r, FakeCheckout(RzpCheckoutStatus.cancelled)).buy(kProPlans[0])).outcome, RzpOutcome.ok);
       expect(redeemed, hasLength(1));
       // सचमुच रद्द: order साफ़, अगली बार बेवजह पूछताछ नहीं
@@ -295,16 +309,16 @@ void main() {
     });
 
     test('ऐप दोबारा डाला: फ़ोन में कुछ नहीं, रिले से चालू PRO लौटा; डाउट-पैक PRO को नहीं छूता; दोनों का इतिहास', () async {
-      final r = FakeRelay()..status = {'orders': {}, 'code': '271220-GJGJ-5NQZ', 'exp': '271220', 'plan': 'y1'};
+      final r = FakeRelay()..status = {'orders': {}, 'lease': kLease, 'exp': '271220', 'plan': 'y1'};
       final p = mk(r, FakeCheckout(RzpCheckoutStatus.success));
       expect(await p.recover(), isEmpty, reason: 'बिना वजह कोई कॉल नहीं');
       expect(r.calls, isEmpty);
       expect((await p.recover(always: true)).single.outcome, RzpOutcome.ok);
       expect(redeemed, hasLength(1));
       final x = await p.buyPack(kDoubtPacks[2]);
-      expect((x.outcome, x.added, x.code), (RzpOutcome.ok, 220, ''));
+      expect((x.outcome, x.added), (RzpOutcome.ok, 220));
       expect(redeemed, hasLength(1));
-      expect(r.calls.lastWhere((c) => c.$2.endsWith('/order')).$3, {'plan': 'd100', 'app_id': 'ABCDEFGH'});
+      expect(r.calls.lastWhere((c) => c.$2.endsWith('/order')).$3, {'plan': 'd100', 'app_id': 'ABCDEFGH', 'id_token': 'tok'});
       expect(p.history.single, allOf(containsPair('payment_id', 'pay_F1'), containsPair('added', 220)));
     });
 
@@ -328,10 +342,102 @@ void main() {
       expect(r2.calls, isEmpty);
     });
 
-    test('कोड मिला पर फ़ोन पर नहीं लगा → codeRejected (कोड दिखे)', () async {
+    test('खाता: token के बिना पैसा नहीं कटता; दूसरे फ़ोन पर खुला या बहुत बार बदला = checkout नहीं खुलता', () async {
+      final r = FakeRelay(), c = FakeCheckout(RzpCheckoutStatus.success);
+      token = null;
+      expect((await mk(r, c).buy(kProPlans[0])).outcome, RzpOutcome.network);
+      expect(r.count('/order'), 0);
+      token = 'tok';
+      for (final (e, want) in [('other_phone', RzpOutcome.otherPhone), ('too_many', RzpOutcome.tooMany)]) {
+        final p = RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', checkout: c.call, token: () async => 'tok', apply: (_) async => true,
+            http: (m, u, h, b, d) async => u.path.endsWith('/order') ? AitResp(409, '{"ok":false,"error":"$e"}') : r.call(m, u, h, b, d));
+        expect((await p.buy(kProPlans[0])).outcome, want);
+      }
+      expect(c.opened, isEmpty);
+      expect(prefs.getString(RazorpayPay.kPending), isNull);
+    });
+
+    test('पैसा कटा पर उसी पल खाते की पहचान नहीं हुई: अटका दिखे, अगली जाँच में PRO; दोबारा पैसा नहीं', () async {
+      final r = FakeRelay()..loginErr = 'login', c = FakeCheckout(RzpCheckoutStatus.success), p = mk(r, c);
+      expect((await p.buy(kProPlans[2])).outcome, RzpOutcome.pending);
+      expect(p.pendingFor(pack: false), isTrue);
+      r.loginErr = null;
+      expect((await p.buy(kProPlans[2])).outcome, RzpOutcome.ok);
+      expect(redeemed, [kLease]);
+      expect(c.opened, hasLength(1));
+    });
+
+    test('पुरानी रिले (खाता नहीं जानती) से ख़रीद शुरू नहीं होती', () async {
+      final p = mk(FakeRelay()..acct = false, FakeCheckout(RzpCheckoutStatus.success));
+      await p.probe();
+      expect(p.up, isFalse);
+    });
+
+    test('me और अकादमी का कोड: हर जवाब का मतलब', () async {
+      final r = FakeRelay(), p = mk(r, FakeCheckout(RzpCheckoutStatus.success));
+      expect(await p.me(), ProSeat.free);
+      expect(r.calls.last.$3, {'app_id': 'ABCDEFGH', 'id_token': 'tok'});
+      for (final (st, body, want) in [
+        (200, '{"ok":true,"lease":"$kLease"}', ProSeat.pro),
+        (409, '{"ok":false,"error":"other_phone"}', ProSeat.other),
+        (409, '{"ok":false,"error":"too_many"}', ProSeat.tooMany),
+        (401, '{"ok":false,"error":"login"}', ProSeat.unknown),
+        (404, '', ProSeat.unknown),
+        (500, '{}', ProSeat.unknown),
+        (0, '', ProSeat.unknown),
+      ]) {
+        r.me = AitResp(st, body);
+        expect(await p.me(), want, reason: '$st $body');
+      }
+      for (final (st, body, want) in [
+        (200, '{"ok":true,"lease":"$kLease"}', null),
+        (200, '{"ok":false,"reason":"used"}', 'used'),
+        (200, '{"ok":false,"reason":"expired"}', 'expired'),
+        (409, '{"ok":false,"error":"other_phone"}', 'other'),
+        (0, '', 'net'),
+      ]) {
+        r.redeem = AitResp(st, body);
+        expect(await p.redeemCode('PA-261227-1-ABCD-EFGH', freeUntil: '270125'), want, reason: body);
+      }
+      expect(r.calls.last.$3, {'app_id': 'ABCDEFGH', 'id_token': 'tok', 'code': 'PA-261227-1-ABCD-EFGH', 'free_until': '270125'});
+      token = null;
+      expect(await p.me(), ProSeat.unknown);
+      expect(await p.redeemCode('PA-261227-1-ABCD-EFGH'), 'net');
+    });
+
+    test('PayWatch.seat: PRO नहीं रहा तो पर्ची हटे; नेट नहीं तो पर्ची रहे; बार-बार नहीं पूछता; Play पर कभी नहीं', () async {
+      Flavor.debugOverride = Flavor.direct;
+      Premium.debugKeys = [testPub()];
+      final pro = Premium.instance;
+      await pro.init(prefs, deviceIdForTest: 'device-123');
+      pro.setAccount('u_1');
+      addTearDown(() {
+        pro.setAccount(null);
+        Premium.debugKeys = null;
+      });
+      expect(await pro.apply(testLease(pro.appId, 'u_1', '991231', '991231')), isTrue);
+      final r = FakeRelay()..me = const AitResp(0, ''), seen = <ProSeat>[];
+      final w = PayWatch(prefs, onPaid: (_) {}, onSeat: seen.add, pay: mk(r, FakeCheckout(RzpCheckoutStatus.success)));
+      await w.seat();
+      expect(pro.active(), isTrue, reason: 'नेट नहीं');
+      r.me = const AitResp(200, '{"ok":true}');
+      await w.seat();
+      expect(seen, [ProSeat.unknown], reason: '2 मिनट से पहले दोबारा नहीं');
+      await w.seat(now: true);
+      expect(pro.active(), isFalse);
+      r.me = const AitResp(409, '{"error":"other_phone"}');
+      await w.seat(now: true);
+      expect(seen, [ProSeat.unknown, ProSeat.free, ProSeat.other]);
+      Flavor.debugOverride = Flavor.oprep;
+      final n = r.calls.length;
+      await w.seat(now: true);
+      expect(r.calls.length, n);
+    });
+
+    test('पर्ची मिली पर फ़ोन पर नहीं लगी → codeRejected, भुगतान-ID दिखे', () async {
       final res = await mk(FakeRelay(), FakeCheckout(RzpCheckoutStatus.success), redeemOk: false).buy(kProPlans[0]);
       expect(res.outcome, RzpOutcome.codeRejected);
-      expect(res.code, '271220-GJGJ-5NQZ');
+      expect(res.paymentId, 'pay_F1');
     });
   });
 
@@ -344,7 +450,7 @@ void main() {
       ProAccess.debugEnforce = true;
       ProAccess.debugPaid = false;
       final r = FakeRelay(), c = FakeCheckout(st);
-      final pay = RazorpayPay(prefs: s.store.prefs, appId: Premium.instance.appId, http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+      final pay = RazorpayPay(prefs: s.store.prefs, appId: Premium.instance.appId, http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
       await t.pumpWidget(app(s, PremiumScreen(what: (l) => l == 'en' ? 'Revolt of 1857' : '1857 का विद्रोह', rzp: pay, then: then)));
       await settle(t);
       return (r, c);
@@ -416,7 +522,7 @@ void main() {
       ProAccess.debugEnforce = true;
       ProAccess.debugPaid = false;
       final r = FakeRelay()..healthTest = null, c = FakeCheckout(RzpCheckoutStatus.success);
-      final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+      final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
       await t.pumpWidget(app(s, PremiumScreen(rzp: pay)));
       await _wait(t);
       await toPay(t);
@@ -441,7 +547,7 @@ void main() {
           final s = await seeded(t, lang: lang);
           Flavor.debugOverride = Flavor.direct;
           final r = FakeRelay(), c = FakeCheckout(RzpCheckoutStatus.success);
-          final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+          final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
           int? got;
           await t.pumpWidget(app(s, Builder(builder: (x) => Center(child: TextButton(onPressed: () async => got = await Navigator.push<int>(x, MaterialPageRoute(builder: (_) => AitRechargeScreen(api: AitApi(prefs: s.store.prefs, appId: 'ABCDEFGH'), appId: 'ABCDEFGH', rzp: pay))), child: const Text('GO'))))));
           await settle(t);
@@ -469,7 +575,7 @@ void main() {
       final s = await seeded(t);
       Flavor.debugOverride = Flavor.direct;
       final r = FakeRelay()..packs = false, c = FakeCheckout(RzpCheckoutStatus.success);
-      final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+      final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
       await t.pumpWidget(app(s, AitRechargeScreen(api: AitApi(prefs: s.store.prefs, appId: 'ABCDEFGH'), appId: 'ABCDEFGH', rzp: pay)));
       await toPay(t, 'ait_pack_20');
       await t.tap(find.byKey(const ValueKey('rzp_pay')));
@@ -513,7 +619,7 @@ void main() {
         ProAccess.debugEnforce = true;
         ProAccess.debugPaid = false;
         final r = FakeRelay()..healthTest = h;
-        final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false));
+        final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, apply: (_) async => true, token: () async => 'tok');
         await t.pumpWidget(app(s, PremiumScreen(key: ValueKey('$h'), rzp: pay)));
         await settle(t);
         await toPay(t);
@@ -530,7 +636,7 @@ void main() {
       Flavor.debugOverride = Flavor.oprep;
       ProAccess.debugEnforce = true;
       final r = FakeRelay(), c = FakeCheckout(RzpCheckoutStatus.success);
-      final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+      final pay = RazorpayPay(prefs: s.store.prefs, appId: 'ABCDEFGH', http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
       await t.pumpWidget(app(s, PremiumScreen(rzp: pay)));
       await settle(t);
       await t.scrollUntilVisible(find.byKey(const ValueKey('prl_play_info')), 150, scrollable: find.byType(Scrollable).first);

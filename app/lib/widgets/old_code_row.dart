@@ -5,7 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/ai_teacher_api.dart';
+import '../core/payment.dart';
 import '../core/premium.dart';
+import '../core/pro_access.dart';
+import '../core/razorpay_checkout.dart';
+import '../core/trial.dart';
 import 'common.dart';
 import 'gfx/game.dart';
 
@@ -39,8 +43,12 @@ class _OldCodeDialogState extends State<_OldCodeDialog> {
   String? _err;
   bool _busy = false;
 
-  /// AI टीचर का रिचार्ज-कोड: T + पैक + तारीख़…; बाकी सब PRO के कोड
-  static final _doubtCode = RegExp(r'^\s*T[A-Z]\W*\d{6}', caseSensitive: false);
+  /// निदेशक का पूरा WhatsApp संदेश चिपकाया हो तब भी कोड उसी में से निकले: T… = AI टीचर के डाउट, P… = PRO
+  static final _doubt = RegExp(r'(?<![A-Z0-9])T[A-Z][ -]*\d{6}(?:[ -]*[A-Z0-9]){9}(?![A-Z0-9])', caseSensitive: false);
+  static final _pro = RegExp(r'(?<![A-Z0-9])P[ABCL][ -]*\d{6}(?:[ -]*[A-Z0-9]){9}(?![A-Z0-9])', caseSensitive: false);
+
+  /// 0.6.3 तक का PRO-कोड (270131-ABCD-EFGH): अब नहीं चलता
+  static final _old = RegExp(r'^\s*\d{6}[ -]*[A-Z2-9]{4}[ -]*[A-Z2-9]{4}\s*$', caseSensitive: false);
 
   @override
   void dispose() {
@@ -50,22 +58,34 @@ class _OldCodeDialogState extends State<_OldCodeDialog> {
 
   Future<void> _go() async {
     if (_busy) return;
-    if (_doubtCode.hasMatch(_c.text)) return _addDoubts();
-    final s = AppScope.read(context).s;
-    final r = await Premium.instance.unlock(_c.text);
+    final t = _c.text;
+    if (_doubt.firstMatch(t)?[0] case final c?) return _addDoubts(c);
+    if (_pro.firstMatch(t)?[0] case final c?) return _openPro(c);
+    setState(() => _err = AppScope.read(context).s.t(_old.hasMatch(t) ? 'oc_old' : 'oc_bad'));
+  }
+
+  Future<void> _openPro(String code) async {
+    final st = AppScope.read(context), s = st.s;
+    setState(() => _busy = true);
+    final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, checkout: openRazorpayCheckout, apply: Premium.instance.apply);
+    final e = await pay.redeemCode(code, freeUntil: ProAccess.inTrial ? yymmdd(Trial.instance.lastDay) : null);
     if (!mounted) return;
-    if (!r.ok) {
-      setState(() => _err = s.t(r.expired ? 'oc_expired' : 'oc_bad'));
+    if (e != null) {
+      setState(() {
+        _busy = false;
+        _err = s.t(const {'used': 'oc_used', 'expired': 'oc_expired', 'other': 'oc_other', 'many': 'mv_many', 'net': 'oc_net'}[e] ?? 'oc_bad');
+      });
       return;
     }
+    st.payChanged();
     Navigator.pop(context);
     toast(navigatorKey.currentContext ?? context, s.t('oc_ok'));
   }
 
-  Future<void> _addDoubts() async {
+  Future<void> _addDoubts(String code) async {
     final st = AppScope.read(context), s = st.s;
     setState(() => _busy = true);
-    final r = await AitApi(prefs: st.store.prefs, appId: Premium.instance.appId).redeem(_c.text);
+    final r = await AitApi(prefs: st.store.prefs, appId: Premium.instance.appId).redeem(code);
     if (!mounted) return;
     if (!r.ok || r.json['ok'] != true) {
       setState(() {
@@ -110,7 +130,7 @@ class _OldCodeDialogState extends State<_OldCodeDialog> {
             autocorrect: false,
             textCapitalization: TextCapitalization.characters,
             style: ts(16, w: FontWeight.w700),
-            decoration: InputDecoration(hintText: s.t('oc_hint'), errorText: _err, errorMaxLines: 2),
+            decoration: InputDecoration(hintText: s.t('oc_hint'), errorText: _err, errorMaxLines: 3),
             onChanged: (_) {
               if (_err != null) setState(() => _err = null);
             },

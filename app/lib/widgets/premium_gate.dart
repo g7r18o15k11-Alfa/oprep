@@ -105,6 +105,24 @@ class TrialStrip extends StatelessWidget {
         listenable: Trial.instance,
         builder: (context, _) {
           final tr = Trial.instance;
+          if (ProAccess.enforced && Premium.instance.needNet) {
+            final s = AppScope.of(context).s;
+            return Padding(
+              padding: padding,
+              child: GameStrip(
+                key: const ValueKey('pro_net'),
+                color: G.orange,
+                height: 48,
+                tilt: false,
+                titleLines: 2,
+                lead: Icon(Icons.wifi_rounded, size: 20, color: G.lift(G.orange, .4)),
+                title: s.t('pro_net'),
+                sub: s.t('pro_net_s'),
+                trailing: StripGo(color: G.gold2, label: s.t('tri_net_go')),
+                onTap: () => Premium.instance.refresh?.call(),
+              ),
+            );
+          }
           if (!tr.on || !ProAccess.enforced || ProAccess.paid || tr.daysLeft < -Trial.endedNoticeDays) return const SizedBox.shrink();
           final s = AppScope.of(context).s;
           final left = tr.daysLeft, over = left < 0;
@@ -189,7 +207,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 PayDesk openPayDesk(BuildContext context, {RazorpayPay? rzp, AitApi? ait}) {
   final prefs = AppScope.read(context).store.prefs, id = Premium.instance.appId;
   return PayDesk(
-    pay: rzp ?? RazorpayPay(prefs: prefs, appId: id, checkout: openRazorpayCheckout, redeem: (c) => Premium.instance.unlock(c)),
+    pay: rzp ?? RazorpayPay(prefs: prefs, appId: id, checkout: openRazorpayCheckout, apply: Premium.instance.apply),
     ait: ait ?? AitApi(prefs: prefs, appId: id),
   );
 }
