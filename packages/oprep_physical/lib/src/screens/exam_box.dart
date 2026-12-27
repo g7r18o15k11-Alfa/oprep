@@ -13,6 +13,7 @@ import '../strings.dart';
 import '../theme.dart';
 import 'band_boxes.dart';
 import 'home_widgets.dart';
+import 'photo_strip.dart';
 
 /// एक परीक्षा का अपना डिब्बा: बंद हो तो एक पंक्ति में पूरी कहानी, खुला हो तो "कुल" और हर स्पर्धा की
 /// अपनी खुलने वाली पट्टी (एक बार में एक ही खुली)।
@@ -34,6 +35,7 @@ class ExamBox extends StatefulWidget {
     this.onDeleteRun,
     required this.onOpenRun,
     this.onShare,
+    this.photos = const PhotoActions(),
   });
 
   final PhysicalLog log;
@@ -61,6 +63,9 @@ class ExamBox extends StatefulWidget {
   final ValueChanged<RunSession>? onDeleteRun;
   final ValueChanged<RunSession> onOpenRun;
   final VoidCallback? onShare;
+
+  /// कूद/गोले की फ़ोटो डायरी (केवल चुनी हुई परीक्षा में)
+  final PhotoActions photos;
 
   static const listMax = 5;
 
@@ -233,6 +238,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
         RunBandBoxes(key: ValueKey('ph_bands_${log.exam.id}'), s: s, rule: r),
         if (r.noteKey != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t(r.noteKey!), style: pSmall)),
         if (log.samples(ev).isNotEmpty) ...[const SizedBox(height: 8), _list(r)],
+        if (widget.selected && widget.photos.shows(ev)) ...[const SizedBox(height: 10), PhotoDiary(log: log, rule: r, s: s, actions: widget.photos)],
       ],
     );
   }

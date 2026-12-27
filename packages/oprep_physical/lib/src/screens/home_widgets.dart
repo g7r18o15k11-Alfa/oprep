@@ -296,11 +296,6 @@ class ProgressGraph extends StatelessWidget {
           ),
       ];
 
-  static String _ftIn(double v) {
-    final i = v.round();
-    return i % 12 == 0 ? "${i ~/ 12}'" : "${i ~/ 12}'${i % 12}\"";
-  }
-
   List<Widget> _chart(PetEvent? m, EventRule? rule, List<PetSample> pts) {
     final steps = switch (m) {
       PetEvent.run => const [5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0],
@@ -310,7 +305,7 @@ class ProgressGraph extends StatelessWidget {
     };
     String yl(double v) => switch (m) {
           PetEvent.run => fmtClock(v),
-          PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut => _ftIn(v),
+          PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut => fmtFtInShort(v),
           _ => '${v.round()}',
         };
     final refs = <ChartRef>[];
@@ -367,25 +362,35 @@ class ProgressGraph extends StatelessWidget {
 
 /// ग्राफ़ के नीचे का एक वाक्य: "2 हफ़्ते में 14 सेकंड तेज़; पूरे अंक के लिए 11 सेकंड और।"
 /// [pts] = उसी स्पर्धा (null = कुल) की नापें, पुरानी पहले।
-String graphLine(PStrings s, ExamPetRules rules, PetEvent? m, List<PetSample> pts) {
+String graphLine(PStrings s, ExamPetRules rules, PetEvent? m, List<PetSample> pts) => '${graphChange(s, rules, m, pts).$1}; ${graphGoal(s, rules, m, pts.last.value)}';
+
+String _graphDelta(PStrings s, ExamPetRules rules, PetEvent? m, num v) =>
+    m == null ? s.f('marks_d', {'d': v}) : fmtDelta(s, m, v, wholeFeet: rules.rule(m)!.wholeFeet);
+
+/// पहली से आख़िरी नाप का बदलाव ("13 दिन में 5 इंच ज़्यादा") और उसकी दिशा: 1 बेहतर, -1 कमज़ोर, 0 बराबर।
+/// [exactDays]: दो महीने तक हफ़्तों की जगह दिन गिने जाएँ (रिपोर्ट, फ़ोटो की तुलना)।
+(String, int) graphChange(PStrings s, ExamPetRules rules, PetEvent? m, List<PetSample> pts, {bool exactDays = false}) {
   final rule = m == null ? null : rules.rule(m)!;
   num shown(num v) => m == PetEvent.run ? v.round() : v;
-  String delta(num v) => m == null ? s.f('marks_d', {'d': v}) : fmtDelta(s, m, v, wholeFeet: rule!.wholeFeet);
-
   final days = DateTime.utc(pts.last.day.year, pts.last.day.month, pts.last.day.day)
       .difference(DateTime.utc(pts.first.day.year, pts.first.day.month, pts.first.day.day))
       .inDays;
-  final (key, n) = days == 0 ? ('g_tries', pts.length) : (days < 7 ? ('g_days', days) : ('g_weeks', (days / 7).round()));
+  final (key, n) = days == 0 ? ('g_tries', pts.length) : (days < (exactDays ? 61 : 7) ? ('g_days', days) : ('g_weeks', (days / 7).round()));
   final span = (n == 1 ? singularAfterCount(s.t(key), en: s.en) : s.t(key)).replaceAll('{n}', '$n');
 
   final d = shown(pts.last.value) - shown(pts.first.value);
   final up = rule?.lowerIsBetter == true ? d < 0 : d > 0;
   final change = d == 0
       ? s.f('g_same', {'span': span})
-      : s.f(m == PetEvent.run ? (up ? 'g_run_up' : 'g_run_down') : (up ? 'g_up' : 'g_down'), {'span': span, 'd': delta(d.abs())});
+      : s.f(m == PetEvent.run ? (up ? 'g_run_up' : 'g_run_down') : (up ? 'g_up' : 'g_down'), {'span': span, 'd': _graphDelta(s, rules, m, d.abs())});
+  return (change, d == 0 ? 0 : (up ? 1 : -1));
+}
 
+/// [last] के बाद कितना बाकी: "पूरे अंक के लिए 11 सेकंड और।"
+String graphGoal(PStrings s, ExamPetRules rules, PetEvent? m, num last) {
+  final rule = m == null ? null : rules.rule(m)!;
+  String delta(num v) => _graphDelta(s, rules, m, v);
   final String goal;
-  final last = pts.last.value;
   if (rule == null) {
     goal = last >= rules.maxTotal ? s.t('g_is_full') : s.f('g_to_full', {'d': delta(rules.maxTotal - last)});
   } else {
@@ -401,5 +406,5 @@ String graphLine(PStrings s, ExamPetRules rules, PetEvent? m, List<PetSample> pt
       goal = s.f('g_to_full', {'d': delta(t)});
     }
   }
-  return '$change; $goal';
+  return goal;
 }

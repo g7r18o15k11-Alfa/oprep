@@ -12,10 +12,11 @@ import '../run_tracker.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/charts.dart';
+import '../widgets/route_map.dart';
 import 'band_boxes.dart';
 import 'home_widgets.dart' show EarphoneLine, PFit, PSlab;
 import 'run_history_screen.dart';
+import 'run_live_view.dart';
 
 /// GPS running watch with the exam's distance, time limit and mark bands.
 ///
@@ -84,7 +85,6 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   RunTracker? _tracker;
   Timer? _ticker;
   bool _voiceOn = true;
-  final ScrollController _liveScroll = ScrollController();
 
   /// What "आवाज़ परखें" last spoke (shown below the button).
   String? _tested;
@@ -118,7 +118,6 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _ticker?.cancel();
     _sub?.cancel();
     _voice.stop();
-    _liveScroll.dispose();
     super.dispose();
   }
 
@@ -395,7 +394,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           automaticallyImplyLeading: _phase != _Phase.live,
           actions: [
             if (widget.guideAction != null && _phase != _Phase.live) widget.guideAction!,
-            if (_phase == _Phase.ready || _phase == _Phase.live) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
+            // while running it is on the map
+            if (_phase == _Phase.ready) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
           ],
         ),
         body: SafeArea(top: false, child: body),
@@ -521,7 +521,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(s.t('run_history'), style: pBody),
-                  if (best != null) Text(s.f('best_time', {'t': fmtFinish(best / 1000)}), style: pSmall),
+                  if (best != null) Text(s.f('best_time', {'t': fmtClockMs(best.round())}), style: pSmall),
                 ]),
               ),
               const Icon(Icons.chevron_right, color: PC.muted),
@@ -547,101 +547,18 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         ]),
       );
 
-  /// "9 सेकंड तेज़ = 40 अंक"; pass/fail runs: "12 सेकंड बचे" / "8 सेकंड देर". Null in the top band.
-  String? _gapText(EventScore sc) {
-    final tip = sc.tip;
-    if (tip == null) return null;
-    if (_run!.scored) return s.f('rw_gap_next', {'d': tip.delta, 'm': sc.marks + tip.gainMarks});
-    return s.f(sc.passed ? 'rw_gap_left' : 'rw_gap_late', {'d': tip.delta});
-  }
-
-  /// The main live line: projected finish time and its marks, big, then the gap to the next band.
-  Widget _projCard(EventScore? sc) {
-    final base = pBody.copyWith(fontSize: 17);
-    if (sc == null) {
-      return PBox(padding: const EdgeInsets.fromLTRB(14, 8, 14, 8), child: Text(s.t('rw_proj_wait'), style: base, textAlign: TextAlign.center));
-    }
-    final color = sc.passed ? PC.lime : PC.redText;
-    final res = !sc.passed ? s.t('h_fail') : (_run!.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass'));
-    final gap = _gapText(sc);
-    return PBox(
-      color: sc.passed ? PC.card : PC.redBg,
-      border: sc.passed ? G.gold2 : PC.red,
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-      child: Column(children: [
-        PFit(Text.rich(templateSpan(s.t('rw_proj'), {'t': TextSpan(text: fmtClock(sc.value!), style: numStyle(34, color: color))}),
-            key: const ValueKey('rw_proj'), style: base)),
-        PFit(Text.rich(templateSpan(s.t('rw_proj_res'), {'r': TextSpan(text: res, style: numStyle(30, color: color))}),
-            key: const ValueKey('rw_proj_res'), style: base)),
-        if (gap != null) PFit(Text(gap, key: const ValueKey('rw_gap'), style: pH2.copyWith(fontSize: 19))),
-      ]),
-    );
-  }
-
   Widget _live() {
     final t = _tracker!;
-    final r = _run!;
-    final elapsed = t.elapsedMs / 1000;
-    final limit = r.passBand.limit;
-    final left = limit - elapsed;
     final proj = t.projectedFinishSec;
-    final sc = proj == null ? null : _projScore(proj);
-    final paused = t.state == RunState.paused;
-    return Column(children: [
-      // घड़ी और अनुमान हमेशा ऊपर स्थिर: नीचे की सूची स्क्रोल हो तो भी दौड़ते समय ये कभी न छिपें
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: PFit(Text(fmtClock(elapsed), style: numStyle(64, color: paused ? PC.muted : PC.text)))),
-          if (paused) Center(child: PTag(s.t('paused'), fg: PC.yellowText, bg: PC.yellowBg)),
-          const SizedBox(height: 6),
-          _projCard(sc),
-        ]),
-      ),
-      Expanded(
-        // अपना controller: तैयारी वाले पन्ने का स्क्रोल यहाँ न आए, दौड़ हमेशा ऊपर से शुरू दिखे
-        child: ListView(controller: _liveScroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
-          RunBandBoxes(s: s, rule: r, strip: true, lit: sc == null ? null : runBandIndex(sc)),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: opRadius(99), // oval-ok: प्रगति-पट्टी
-            child: LinearProgressIndicator(value: t.progress, minHeight: 10, backgroundColor: PC.line, color: PC.lime),
-          ),
-          const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime, size: 22),
-            const SizedBox(width: 8),
-            _stat(s.t('remaining'), fmtDistance(s, t.remainingMeters), size: 22),
-            const SizedBox(width: 8),
-            _stat(s.t('time_left'), left >= 0 ? fmtClock(left) : s.t('over_limit'), color: left >= 0 ? PC.text : PC.redText, size: 22),
-          ]),
-          const SizedBox(height: 10),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _stat(s.t('pace_now'), fmtPace(s, t.currentPaceSecPerKm), size: 20),
-            _stat(s.t('pace_avg'), fmtPace(s, t.avgPaceSecPerKm), size: 20),
-          ]),
-          const SizedBox(height: 12),
-          _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
-          const SizedBox(height: 12),
-          RouteView(route: t.route, height: 150, scaleLabel: (m) => fmtDistance(s, m)),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Row(children: [
-          Expanded(
-            child: PButton(
-              label: paused ? s.t('resume') : s.t('pause'),
-              icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              outline: !paused,
-              onPressed: () => setState(() => paused ? t.resume() : t.pause()),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(child: PButton(label: s.t('stop'), icon: Icons.stop_rounded, outline: true, danger: true, onPressed: _confirmStop)),
-        ]),
-      ),
-    ]);
+    return RunLiveView(
+      s: s,
+      rule: _run!,
+      tracker: t,
+      score: proj == null ? null : _projScore(proj),
+      accuracy: _lastFix?.accuracy,
+      onPauseResume: () => setState(() => t.state == RunState.paused ? t.resume() : t.pause()),
+      onStop: _confirmStop,
+    );
   }
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {
@@ -692,7 +609,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               if (reached) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtFinish(t.targetTimeMs! / 1000), style: numStyle(48))))),
+                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(48))))),
                   const SizedBox(width: 8),
                   if (!sc!.passed)
                     PTag(s.t('fail'), fg: PC.redText, bg: PC.redBg)
@@ -708,7 +625,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               ] else
                 Row(children: [
                   _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime),
-                  _stat(s.t('time'), fmtClock(t.elapsedMs / 1000)),
+                  _stat(s.t('time'), fmtClockMs(t.elapsedMs)),
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
@@ -719,7 +636,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           const SizedBox(height: 12),
           Text(s.t('route'), style: pSmall),
           const SizedBox(height: 6),
-          RouteView(route: t.route, height: 220, scaleLabel: (m) => fmtDistance(s, m)),
+          SizedBox(height: 320, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
           const SizedBox(height: 8),
           Text(s.t('gps_note'), style: pSmall),
         ]),

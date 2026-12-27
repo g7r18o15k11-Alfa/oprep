@@ -721,15 +721,26 @@ void main() {
 
     testWidgets('शेयर: callback हो तभी बटन, उसी परीक्षा के साथ', (t) async {
       size(t, 360, 2400);
-      final shared = <PetExam>[];
-      Widget page(ValueChanged<PetExam>? f) =>
+      final shared = <(PetExam, ReportFormat)>[];
+      Widget page(void Function(PetExam, ReportFormat)? f) =>
           app(PhysicalHome(key: ValueKey(f == null), exam: PetExam.sipahi, gender: m, lang: 'hi', now: now, petHistory: sample(m), onShareReport: f));
       await t.pumpWidget(page(null));
       expect(find.text('शेयर'), findsNothing);
-      await t.pumpWidget(page(shared.add));
+      await t.pumpWidget(page((e, f) => shared.add((e, f))));
       await t.ensureVisible(find.text('शेयर'));
+      for (final label in ['चित्र (PNG)', 'PDF']) {
+        await t.tap(find.text('शेयर'));
+        await t.pumpAndSettle();
+        expect(find.byKey(const ValueKey('ph_share_sheet')), findsOneWidget);
+        await t.tap(find.text(label));
+        await t.pumpAndSettle();
+      }
+      expect(shared, [(PetExam.sipahi, ReportFormat.png), (PetExam.sipahi, ReportFormat.pdf)]);
       await t.tap(find.text('शेयर'));
-      expect(shared, [PetExam.sipahi]);
+      await t.pumpAndSettle();
+      await t.tapAt(const Offset(180, 20)); // बाहर छूना = कुछ नहीं भेजना
+      await t.pumpAndSettle();
+      expect(shared.length, 2);
     });
 
     testWidgets('झटपट entry: सोमवार न हो तब भी; आज की entry में मिलती है; सिक्का केवल टेस्ट-दिवस पर', (t) async {
@@ -787,14 +798,14 @@ void main() {
         run(DateTime(2026, 11, 20, 6), oneMileMeters, 350),
         run(DateTime(2026, 11, 21, 6), 1600, 325, exam: PetExam.agniveer),
       ])));
-      expect(find.text('5:50.0'), findsNWidgets(2)); // सबसे अच्छा + सूची
+      expect(find.text('5:50.000'), findsNWidgets(2)); // सबसे अच्छा + सूची
       expect(find.text('20 अंक'), findsOneWidget);
-      expect(find.text('5:25.0'), findsNothing);
+      expect(find.text('5:25.000'), findsNothing);
       await t.tap(find.text('अग्निवीर GD'));
       await t.pump();
-      expect(find.text('5:25.0'), findsNWidgets(2));
+      expect(find.text('5:25.000'), findsNWidgets(2));
       expect(find.text('60 अंक'), findsOneWidget);
-      expect(find.text('5:50.0'), findsNothing);
+      expect(find.text('5:50.000'), findsNothing);
     });
   });
 
@@ -814,7 +825,7 @@ void main() {
                     petHistory: h,
                     onPetTestDeleted: (_) {},
                     onRunDeleted: (_) {},
-                    onShareReport: (_) {},
+                    onShareReport: (_, _) {},
                     runHistory: k == 'full' ? [run(DateTime(2026, 11, 22, 6), PetEngine.rules(e, g).run?.distanceMeters ?? 1600, 320.4, exam: e, g: g)] : const []),
                 scale: 1.3));
             await t.pumpAndSettle();
@@ -917,7 +928,7 @@ void main() {
           runHistory: [run(DateTime(2026, 11, 22, 6), oneMileMeters, 318), run(DateTime(2026, 11, 19, 6), 5000, 1432, exam: PetExam.sscgd)],
           onPetTestDeleted: (_) {},
           onRunDeleted: (_) {},
-          onShareReport: (_) {},
+          onShareReport: (_, _) {},
         ),
       ));
   Future<void> show(WidgetTester t, Finder x, double dy) async {

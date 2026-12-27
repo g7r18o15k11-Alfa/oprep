@@ -9,6 +9,7 @@ import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../physical_log.dart';
 import '../practice_result.dart';
+import '../report/report_data.dart' show ReportFormat;
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/celebration.dart';
@@ -16,6 +17,7 @@ import 'bmi_screen.dart';
 import 'exam_box.dart';
 import 'pet_entry_screen.dart';
 import 'home_widgets.dart';
+import 'photo_strip.dart';
 import 'rules_screen.dart';
 import 'run_history_screen.dart';
 import 'run_watch_screen.dart';
@@ -45,6 +47,11 @@ class PhysicalHome extends StatefulWidget {
     this.onRunDeleted,
     this.onAnnounce,
     this.onShareReport,
+    this.photos = const [],
+    this.onAddPhoto,
+    this.onDeletePhoto,
+    this.onSharePhoto,
+    this.photoBuilder,
     this.onRunSaved,
     this.onWeightSaved,
     this.onProfileChanged,
@@ -100,8 +107,23 @@ class PhysicalHome extends StatefulWidget {
   /// A one-sentence result after a saved practice (also shown as the toast). The host decides whether to speak it.
   final ValueChanged<String>? onAnnounce;
 
-  /// "Share" in an exam's box. null = no button.
-  final ValueChanged<PetExam>? onShareReport;
+  /// "Share" in an exam's box, after the student picked picture or PDF. null = no button.
+  final void Function(PetExam exam, ReportFormat format)? onShareReport;
+
+  /// The student's own jump/throw photos (absolute paths). The host stores them; pass a new list after every change.
+  final List<PhotoRef> photos;
+
+  /// "Add photo" for an event of an exam; the host picks, stores and passes the new [photos]. null = no photo section.
+  final void Function(PetExam exam, PetEvent event)? onAddPhoto;
+
+  /// Remove a photo and its file (already confirmed). null = no delete button.
+  final ValueChanged<PhotoRef>? onDeletePhoto;
+
+  /// Hand the photo to the phone's share sheet (Drive is one of the choices there). null = no button.
+  final ValueChanged<PhotoRef>? onSharePhoto;
+
+  /// How a photo is drawn. Default: Image.file.
+  final PhotoBuilder? photoBuilder;
   final ValueChanged<RunSession>? onRunSaved;
   final ValueChanged<WeightEntry>? onWeightSaved;
   final ValueChanged<BodyProfile>? onProfileChanged;
@@ -351,6 +373,26 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     if (e != null && mounted) _setExam(e);
   }
 
+  /// चित्र या PDF? फिर host बनाकर भेजता है।
+  Future<void> _share(PetExam e) async {
+    final f = await showPSheet<ReportFormat>(
+      context,
+      (c) => Column(key: const ValueKey('ph_share_sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(s.t('rp_sheet'), style: pH2),
+        Text(examName(s, e), style: pSmall),
+        const SizedBox(height: 10),
+        for (final (f, icon, key) in const [
+          (ReportFormat.png, Icons.image_rounded, 'rp_png'),
+          (ReportFormat.pdf, Icons.picture_as_pdf_rounded, 'rp_pdf'),
+        ]) ...[
+          PButton(label: s.t(key), icon: icon, outline: f != ReportFormat.png, onPressed: () => Navigator.of(c).pop(f)),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text(s.t('${key}_sub'), textAlign: TextAlign.center, style: pSmall)),
+        ],
+      ]),
+    );
+    if (f != null && mounted) widget.onShareReport?.call(e, f);
+  }
+
   void _openRun() => _push(RunWatchScreen(
         exam: _exam,
         gender: widget.gender,
@@ -446,7 +488,14 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       onDelete: widget.onPetTestDeleted == null ? null : _deleteEntry,
       onDeleteRun: widget.onRunDeleted == null ? null : _deleteRun,
       onOpenRun: (r) => _push(RunDetailScreen(run: r, lang: widget.lang)),
-      onShare: widget.onShareReport == null ? null : () => widget.onShareReport!(e),
+      onShare: widget.onShareReport == null ? null : () => _share(e),
+      photos: PhotoActions(
+        photos: widget.photos,
+        onAdd: widget.onAddPhoto,
+        onDelete: widget.onDeletePhoto,
+        onShare: widget.onSharePhoto,
+        builder: widget.photoBuilder,
+      ),
     );
   }
 
