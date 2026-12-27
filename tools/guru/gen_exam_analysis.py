@@ -98,7 +98,7 @@ def cgl():
     return out
 
 
-X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': (), 'bpsc_ldc': ()}
+X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': (), 'bpsc_ldc': (), 'bpsc_aedo': (), 'bihar_civil_court': ()}
 
 
 def x5(ex):
@@ -107,6 +107,8 @@ def x5(ex):
         return bpsc()
     if ex == 'bpsc_ldc':
         return bpsc_ldc()
+    if ex in ('bpsc_aedo', 'bihar_civil_court'):
+        return set27(ex)
     ab, parts, new = X5[ex]
     out = cpo_maths() if ex == 'ssc_cpo' else []
     for s in parts:
@@ -147,6 +149,30 @@ def bpsc_ldc():
     return out
 
 
+def set27(ex):
+    """BPSC AEDO (अप्रैल 2026, 8 पेपर) और बिहार सिविल कोर्ट (2016–2026, 7 पेपर): QA PASS सेट के असली प्रश्न। खंड विषय से, क्योंकि पेपर अलग-अलग विषयों के हैं।
+    AEDO के जो 41 प्रश्न ऐप में नहीं (चित्र, मतभेद), वे पुस्तिका की गिनती से, केवल टॉपिक सहित"""
+    out, left = [], collections.Counter()
+    sec = lambda s: s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
+    kind = lambda s: {'ENG': 'l', 'HIN': 'l', 'MAT': 'a', 'REA': 'a'}.get(s, 'g') if ex == 'bpsc_aedo' else ''
+    row = lambda code, paper, y, r: ({'s': code.split('-')[0], 'code': code, 'paper': paper + kind(code.split('-')[0]), 'year': y, 'hq': r.get('q') or '-', 'ho': r.get('o') or ['-'] * 4}, sec(code.split('-')[0]), y >= 2024)
+    if ex == 'bpsc_aedo':
+        for p in glob.glob(MNT + 'exam_packs/bpsc_aedo_analysis/*/data/*_analysis.json'):
+            for t in json.load(open(p, encoding='utf-8'))['topics']:
+                for paper, n in t['per_paper'].items():
+                    left[t['topic'].strip('-'), paper] += n
+    for r in json.load(open(MNT + f'exam_packs/missing_topics_26dec/{ex}/mcq.json', encoding='utf-8')):
+        if r['pyq']:
+            code = r['t'][3:].upper()
+            left[code if (code, r['paper']) in left else code[:7], r['paper']] -= ex == 'bpsc_aedo'
+            out.append(row(code, r['paper'], int(r['y']), r))
+    assert min(left.values(), default=0) >= 0, [k for k, n in left.items() if n < 0]
+    for (code, paper), n in sorted(left.items()):
+        out += [row(code, paper, 2026, {})] * n
+    assert len(out) == {'bpsc_aedo': 800, 'bihar_civil_court': 600}[ex], len(out)
+    return out
+
+
 def cpo_maths():
     """SSC CPO गणित: पूरी पाली केवल 2 मिलीं, इसलिए बैंक के सभी असली गणित-प्रश्न (आंशिक पालियाँ भी, दोहरी प्रतियाँ हटाकर); ताज़ा = 2019 से"""
     skip, out = json.load(open(f'{ROOT}/content/fixes/bank_marks.json', encoding='utf-8')), []
@@ -161,8 +187,11 @@ def cpo_maths():
     return out
 
 
+BIHAR = ('bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court')
+
+
 def x5_rows(ex):
-    return [(sec, None if q['s'] in ('HIN', 'BHR') and ex not in ('bpsc', 'bpsc_ldc') else q['s'], q['code'][:10] if re.fullmatch(r'\w+-\w+-\d\d', q['code'][:10]) and (q['s'] not in ('HIN', 'BHR') or ex in ('bpsc', 'bpsc_ldc')) else None, q['paper'], new, int(q['year'])) for q, sec, new in x5(ex)]
+    return [(sec, None if q['s'] in ('HIN', 'BHR') and ex not in BIHAR else q['s'], q['code'][:10] if re.fullmatch(r'\w+-\w+-\d\d', q['code'][:10]) and (q['s'] not in ('HIN', 'BHR') or ex in BIHAR) else None, q['paper'], new, int(q['year'])) for q, sec, new in x5(ex)]
 
 
 def own(ex):
@@ -237,6 +266,9 @@ def build(rows, sizes, names, of=None):
 
     def win(new):
         x = [r for r in main_ if r[4] == new]
+        if not x:  # AEDO: एक ही दौर, पहले का कोई पेपर नहीं
+            y = min(r[5] for r in main_)
+            return {'from': y, 'to': y, 'papers': 0, 'questions': 0}
         return {'from': min(r[5] for r in x), 'to': max(r[5] for r in x), 'papers': len({r[3] for r in x}), 'questions': len(x)}
     return {'recent': win(True), 'before': win(False),
             'subjects': [[*NAMES[k], *line(k)] for k in subs if line(k)[0] >= .05 or line(k)[2] < 0],
@@ -261,7 +293,10 @@ def main():
            'ssc_mts': {'size': 90, **build(x5_rows('ssc_mts'), {'GK': 25, 'MAT': 20, 'REA': 20, 'ENG': 25}, names)},
            'ssc_cpo': {'size': 100, **build(x5_rows('ssc_cpo'), {'GK': 25, 'MAT': 25, 'ENG': 25}, names)},
            'bpsc': {'size': 150, **build(x5_rows('bpsc'), {'ALL': 150}, names)},
-           'bpsc_ldc': {'size': 150, **build(x5_rows('bpsc_ldc'), {'ALL': 150}, names)}}
+           'bpsc_ldc': {'size': 150, **build(x5_rows('bpsc_ldc'), {'ALL': 150}, names)},
+           'bpsc_aedo': {'size': 300, **build(x5_rows('bpsc_aedo'), {'HIN': 70, 'ENG': 30, 'GK': 100, 'MAT': 55, 'REA': 45}, names)},
+           # एक जैसे 4 लिपिक पेपर ही: परिचारी और मुख्य परीक्षा के विषय अलग हैं, मिलाने पर औसत बेमतलब होता
+           'bihar_civil_court': {'size': 90, **build([('ALL', *r[1:]) for r in x5_rows('bihar_civil_court') if r[3].startswith(('लिपिक जुलाई', 'लिपिक अगस्त', 'लिपिक प्रा.'))], {'ALL': 90}, names)}}
     # पास हुई गिनतियों से मिलान
     assert (out['sipahi']['recent']['questions'], out['sipahi']['before']['questions']) == (1500, 3091)
     assert (out['daroga']['recent']['questions'], out['daroga']['before']['questions']) == (1100, 2240)
@@ -292,6 +327,11 @@ def main():
                            'From 11 real papers, 60-62nd to 71st, with the final answer keys of the Commission. Latest = the 5 papers from 68th to 71st, so treat a rise or fall as a hint.']
     out['bpsc_ldc']['note'] = ['LDC, ASO और अंकेक्षक के सामान्य ज्ञान के 8 असली पेपर (2021–2026), आयोग की कुंजी से। ताज़ा = 2025–26 के 4 पेपर, इसलिए बढ़ा या घटा को संकेत मानें। हिंदी का अलग प्रश्न-पत्र इस गिनती में नहीं।',
                                'From 8 real General Knowledge papers of LDC, ASO and Auditor (2021-2026), with the answer keys of the Commission. Latest = the 4 papers of 2025-26, so treat a rise or fall as a hint. The separate Hindi paper is not counted here.']
+    out['bpsc_aedo']['recent']['questions'] = 800  # win() हिंदी नहीं गिनता
+    out['bpsc_aedo']['note'] = ['अप्रैल 2026 के 8 असली पेपर, 800 प्रश्न: सामान्य भाषा (3), सामान्य अध्ययन (3), सामान्य योग्यता (2)। हर पेपर 100 प्रश्न का, इसलिए तीनों का जोड़ 300। भाषा वाला पेपर केवल पास करना है। यह परीक्षा एक ही बार हुई है, इसलिए बढ़ा या घटा नहीं दिखाते। आयोग की कुंजी सार्वजनिक नहीं, उत्तर ALFA ने हल किए।',
+                                'From the 8 real papers of April 2026, 800 questions: General Language (3), General Studies (3), General Aptitude (2). Each paper has 100 questions, so the three add up to 300. The language paper is only qualifying. The exam has been held only once, so no rise or fall is shown. The official key is not public; ALFA solved the answers.']
+    out['bihar_civil_court']['note'] = ['लिपिक के 4 असली पेपर: 2016 के 2 और 2024 प्रारंभिक के 2। कंप्यूटर और तर्क 2024 में नए खंड बने, इसलिए बाकी विषय घटे दिखते हैं। लिपिक मुख्य 2025 और परिचारी 2026 के प्रश्न टॉपिक वाले विश्लेषण में गिने हैं, इस पन्ने पर नहीं।',
+                                        'From 4 real Clerk papers: 2 of 2016 and 2 of the 2024 prelims. Computer and reasoning became separate sections in 2024, so the other subjects look smaller. Questions of Clerk Mains 2025 and Peon 2026 are counted in the topic analysis, not on this page.']
     p = f'{ROOT}/app/assets/guru/exam_analysis.json'
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
