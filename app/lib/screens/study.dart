@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 
+import '../core/exam_shelf.dart' show sampleExams;
 import '../content/models.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
@@ -205,15 +206,17 @@ class StudyLayout extends StatelessWidget {
         Expanded(
           child: GameBtn(
             key: const ValueKey('study_pyq'),
-            label: s.t('st_pyq'),
+            label: s.t(sampleExams.contains(exam) ? 'army_papers' : 'st_pyq'),
             icon: narrow ? null : Icons.history_edu_rounded,
             kind: GameBtnKind.dark,
             color: G.pyq,
             height: 40,
             fontSize: 12.5,
-            // खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
+            // सेना के नमूना पेपर (अग्निवीर); वरना खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
             onTap: m == null
                 ? () => openAlfaSoon(context, exam, 2)
+                : sampleExams.contains(exam)
+                ? () => Navigator.push(context, page(PapersScreen(exam: exam, samples: true)))
                 : (manifestPyq(m) == 0 ? () => toast(context, s.t('kcov_no_pyq_model')) : () => showPyqPicker(context, exam)),
           ),
         ),

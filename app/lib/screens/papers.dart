@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/app_state.dart' show AppState;
+import '../core/exam_shelf.dart' show sampleExams;
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
 import '../engine/paper_access.dart';
@@ -22,8 +23,11 @@ import 'test_runner.dart';
 /// हर मॉक/पेपर पर "PDF": ऐप के अंदर बनती और खुलती है, बाहर नहीं जाती (screens/mock_pdf.dart)।
 /// पहले वाले ऑनलाइन पेपर (pg:…) अब नए नहीं बनते; जो छात्र खोल चुका, वे सूची में बने रहते हैं।
 class PapersScreen extends StatefulWidget {
-  const PapersScreen({super.key, required this.exam});
+  const PapersScreen({super.key, required this.exam, this.samples = false});
   final String exam;
+
+  /// "सेना के नमूना पेपर" की सूची पहले से खुली
+  final bool samples;
 
   @override
   State<PapersScreen> createState() => _PapersScreenState();
@@ -31,6 +35,7 @@ class PapersScreen extends StatefulWidget {
 
 class _PapersScreenState extends State<PapersScreen> {
   bool _mockOpen = false, _pyqOpen = false, _busy = false;
+  late bool _sampleOpen = widget.samples;
   int _made = 0; // अभी बना मॉक (−1 = नहीं बन सका); संदेश "+" के नीचे ही, ताकि कोई बटन न ढके
   List<String>? _out; // नए प्रश्न ख़त्म: किन विषयों के
   final ScrollController _list = ScrollController();
@@ -98,7 +103,8 @@ class _PapersScreenState extends State<PapersScreen> {
         emptyText: s.t('pz_papers_empty'),
         emptyIcon: Icons.description_outlined,
         builder: (context, all) {
-          final ready = all.$1.where((m) => !m.isPyq).toList();
+          final ready = all.$1.where((m) => !m.isPyq && !m.isSample).toList();
+          final sample = all.$1.where((m) => m.isSample).toList();
           final pyq = all.$1.where((m) => m.isPyq).toList();
           final shape = all.$2;
           final series = pgSeriesFor(exam);
@@ -107,6 +113,17 @@ class _PapersScreenState extends State<PapersScreen> {
           final count = ready.length + online.length + made.length;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
             InfoBox(child: Text(s.t('mt_help'), style: small)),
+            if (sample.isNotEmpty)
+              _DropRow(
+                key: const ValueKey('mt_sample_row'),
+                icon: Icons.military_tech_rounded,
+                color: C.gold,
+                title: s.t('army_papers'),
+                sub: s.f('army_papers_s', {'n': sample.length}),
+                open: _sampleOpen,
+                onTap: () => setState(() => _sampleOpen = !_sampleOpen),
+                children: [for (final (i, m) in sample.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],
+              ),
             if (count > 0 || shape != null)
               _DropRow(
                 key: const ValueKey('mt_mock_row'),
@@ -124,14 +141,14 @@ class _PapersScreenState extends State<PapersScreen> {
                   for (final (i, m) in made.indexed) _MadeTile(exam: exam, m: m, shape: shape, index: ready.length + online.length + i),
                 ],
               ),
-            if (count == 0 && shape == null && pyq.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(s.t('mt_soon'), style: small)),
+            if (count == 0 && shape == null && pyq.isEmpty && sample.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(s.t('mt_soon'), style: small)),
             if (pyq.isNotEmpty)
               _DropRow(
                 key: const ValueKey('mt_pyq_row'),
                 icon: Icons.history_edu_rounded,
                 color: C.blue,
-                title: s.t('pyq_papers'),
-                sub: s.f('mt_sub_pyq', {'n': pyq.length}),
+                title: s.t(sampleExams.contains(exam) ? 'army_recall' : 'pyq_papers'),
+                sub: s.f(sampleExams.contains(exam) ? 'army_recall_s' : 'mt_sub_pyq', {'n': pyq.length}),
                 open: _pyqOpen,
                 onTap: () => setState(() => _pyqOpen = !_pyqOpen),
                 children: [for (final (i, m) in pyq.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],
@@ -479,7 +496,8 @@ class _PaperTile extends StatelessWidget {
     final meta = [
       s.f('paper_meta', {'n': m.n, 'm': m.durationMin}),
       if (m.dropped > 0) m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}),
-      ?m.note(st.lang),
+      // सेना के नमूना पेपर: "असली पेपर नहीं" हर पंक्ति में कटकर दोहराता था; वह सूची के नाम और शुरू करने वाले डिब्बे में है
+      if (!m.isSample) ?m.note(st.lang),
     ].join(' · ');
     return _MockRow(
       id: m.id,

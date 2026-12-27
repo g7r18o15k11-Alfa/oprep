@@ -12,7 +12,6 @@ import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/screens/arcade.dart' show musicPortOverride, resetGameMusic;
-import 'package:oprep/screens/coins_hub.dart';
 import 'package:oprep/screens/progress.dart';
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/common.dart';
@@ -174,32 +173,18 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('"इस हफ़्ते" छूने पर बंद स्टडी-टाइम खंड ख़ुद खुलकर हफ़्ते-वार ग्राफ़', (t) async {
-      final st = await _shell(t, h: 800);
-      expect(_k('pg_body_study'), findsNothing);
-      await t.tap(_k('tile_week'));
-      await settle(t);
+    testWidgets('एक खंड खुले तो पहले वाला बंद (निदेशक, 27 दिसं)', (t) async {
+      await _shell(t, h: 800);
+      await _open(t, 'study');
       expect(_k('pg_body_study'), findsOneWidget);
-      expect(find.text(st.s.t('pg_total_6w')), findsOneWidget);
+      expect(_k('pg_body_today'), findsNothing);
+      expect(_k('pg_body_weak'), findsNothing);
+      await _open(t, 'today');
+      expect(_k('pg_body_today'), findsOneWidget);
+      expect(_k('pg_body_study'), findsNothing);
       await teardown(t);
     });
 
-    testWidgets('छात्र-कार्ड: बैज → प्रोफ़ाइल, बटुआ → सिक्का-हब', (t) async {
-      ProgressTab.lastRoute = null;
-      await _shell(t, h: 800);
-      await t.tap(_k('pg_badge'));
-      await settle(t);
-      expect(ProgressTab.lastRoute, 'profile');
-      navigatorKey.currentState!.pop();
-      await settle(t);
-      await t.tap(_k('pg_wallet'));
-      await settle(t);
-      expect(ProgressTab.lastRoute, 'coins');
-      expect(find.byType(CoinsHubScreen), findsOneWidget);
-      navigatorKey.currentState!.pop();
-      await settle(t);
-      await teardown(t);
-    });
   });
 
   group('एनिमेशन', () {

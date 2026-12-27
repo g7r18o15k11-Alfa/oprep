@@ -100,18 +100,30 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
 
   int get _now => _clock.now().millisecondsSinceEpoch;
 
-  /// फ़ोन की फ़ाइल पढ़ें; [dir] टेस्ट के लिए
+  /// फ़ोन में लिखना अभी नाकाम (जगह ख़त्म): पन्ना लाल पंक्ति में बताता है; अगली सफल लिखाई पर अपने-आप हटता है
+  bool get saveFailed => _saveFailed;
+  bool _saveFailed = false;
+
+  /// फ़ोन की फ़ाइल पढ़ें; [dir] टेस्ट के लिए। मुख्य फ़ाइल बिगड़ी या ग़ायब हो तो पिछली साबुत प्रति (.new / .bak)
   Future<void> load({Directory? dir}) async {
     try {
       final d = dir ?? await getApplicationSupportDirectory();
-      _file = File('${d.path}/$fileName');
-      if (await _file!.exists()) _apply(jsonDecode(await _file!.readAsString()));
+      final f = _file = File('${d.path}/$fileName');
+      for (final x in [f, File('${f.path}.new'), File('${f.path}.bak')]) {
+        if (!await x.exists()) continue;
+        try {
+          final j = jsonDecode(await x.readAsString());
+          if (j is! Map) throw const FormatException('diary');
+          _apply(j);
+          break;
+        } catch (e) {
+          debugPrint('diary load ${x.path}: $e');
+          // बिगड़ी फ़ाइल: मिटाते नहीं, अलग नाम से रख देते हैं
+          if (x.path == f.path) await x.copy('${f.path}.bad');
+        }
+      }
     } catch (e) {
       debugPrint('diary load: $e');
-      // बिगड़ी फ़ाइल: मिटाते नहीं, अलग नाम से रख देते हैं
-      try {
-        if (_file != null && await _file!.exists()) await _file!.copy('${_file!.path}.bad');
-      } catch (_) {}
     }
     _loaded = true;
     _purge();
@@ -139,7 +151,7 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
     if (f is Map) {
       f.forEach((k, v) {
         if (v is! Map) return;
-        final at = (v['at'] as num?)?.toInt() ?? 0;
+        final at = v['at'] is num ? (v['at'] as num).toInt() : 0;
         final o = _f['$k'];
         if (o == null || at > o.at) {
           _f['$k'] = DiaryFolder('$k', '${v['h'] ?? ''}', at, v['x'] == true);
@@ -189,11 +201,20 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
       try {
         final t = File('${f.path}.new');
         await t.writeAsString(jsonEncode(toJson()), flush: true);
+        if (await f.exists()) await f.rename('${f.path}.bak');
         await t.rename(f.path);
+        _setFailed(false);
       } catch (e) {
         debugPrint('diary write: $e');
+        _setFailed(true);
       }
     });
+  }
+
+  void _setFailed(bool v) {
+    if (v == _saveFailed) return;
+    _saveFailed = v;
+    notifyListeners();
   }
 
   // ------------------------------------------------------------ पढ़ना
@@ -204,18 +225,17 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
   List<DiaryNote> get trash => _sorted(_n.values.where((n) => n.deleted != null && (n.data.isNotEmpty || n.title.isNotEmpty)));
   List<DiaryNote> inFolder(String id) => _sorted(_n.values.where((n) => _live(n) && n.folder == id));
 
-  /// विषय ('' = बिना विषय वाले)
-  List<DiaryNote> inSubject(String s) => _sorted(_n.values.where((n) => _live(n) && (n.subject ?? '') == s));
-
-  /// विषय → (नाम, गिनती), ज़्यादा पन्नों वाला पहले
-  List<({String id, String name, int count})> get subjects {
-    final c = <String, int>{}, names = <String, String>{};
+  /// विषय → (नाम, गिनती), ज़्यादा पन्नों वाला पहले। समूह [nameOf] के नाम से बनता है ('' = बिना विषय): मास्टर बैंक का "इतिहास"
+  /// और परीक्षा का "इतिहास" एक ही पंक्ति में। [id] = परीक्षा वाला विषय-id (केवल मास्टर बैंक के नोट हों तो वही)
+  List<({String id, String name, int count})> subjects(String Function(DiaryNote n) nameOf) {
+    final c = <String, int>{}, ids = <String, String>{};
     for (final n in all) {
-      final s = n.subject ?? '';
+      final s = nameOf(n), id = n.subject ?? '';
       c[s] = (c[s] ?? 0) + 1;
-      names.putIfAbsent(s, () => n.subjectName ?? '');
+      final had = ids[s];
+      if (had == null || had.isEmpty || had.startsWith('mb:') && id.isNotEmpty) ids[s] = id;
     }
-    return [for (final e in c.entries) (id: e.key, name: names[e.key]!, count: e.value)]..sort((a, b) => b.count.compareTo(a.count));
+    return [for (final e in c.entries) (id: ids[e.key]!, name: e.key, count: e.value)]..sort((a, b) => b.count.compareTo(a.count));
   }
 
   List<DiaryFolder> get folders => _f.values.where((f) => !f.deleted).toList()..sort((a, b) => a.name.compareTo(b.name));
@@ -247,24 +267,33 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
     var n = _n[id];
     if (data == null) {
       // पन्ना पूरा ख़ाली किया: हल्का निशान रहे, ताकि दूसरे फ़ोन की पुरानी प्रति वापस न आए
-      if (n == null || n.data.isEmpty) return;
+      if (n == null || n.deleted != null || n.data.isEmpty) return;
       n
         ..data = ''
-        ..at = _now;
+        ..at = _after(n.at);
       return _changed();
     }
     if (full && data.length > (n?.data.length ?? 0)) return;
     if (n == null || n.deleted != null) {
+      // इसी टॉपिक/प्रश्न का पुराना नोट "हाल में मिटाए" में हो: वह वहीं रहे (नई पहचान से), नया लिखा उसे न दबाए
+      final old = n;
+      if (old != null && (old.data.isNotEmpty || old.title.isNotEmpty)) {
+        final k = _newId('x');
+        _n[k] = DiaryNote.from(k, old.toJson())!;
+      }
       n = _n[id] = DiaryNote(id,
-          kind: meta['kind'] ?? 'free', exam: meta['exam'], subject: meta['subject'], subjectName: meta['subjectName'], topic: meta['topic'], topicName: meta['topicName'], qid: meta['qid'], about: meta['about'], folder: meta['folder']);
+          kind: meta['kind'] ?? 'free', exam: meta['exam'], subject: meta['subject'], subjectName: meta['subjectName'], topic: meta['topic'], topicName: meta['topicName'], qid: meta['qid'], about: meta['about'], folder: meta['folder'], at: old?.at ?? 0);
     }
     n
       ..data = data
-      ..at = _now;
+      ..at = _after(n.at);
     _changed();
   }
 
   // ------------------------------------------------------------ बदलना
+  /// बदलाव का समय हमेशा पिछले रूप से आगे: दूसरे फ़ोन की घड़ी आगे हो तब भी यहाँ का नया लिखा पुराने से न हारे
+  int _after(int at) => _now > at ? _now : at + 1;
+
   String _newId(String p) {
     var t = _now;
     while (_n.containsKey('$p$t') || _f.containsKey('$p$t')) {
@@ -273,15 +302,14 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
     return '$p$t';
   }
 
-  DiaryNote create({String? folder, String? subject, String? subjectName}) {
-    final n = DiaryNote(_newId('f'), folder: folder, subject: subject, subjectName: subjectName, at: _now);
-    _n[n.id] = n;
-    return n;
-  }
+  /// नया पन्ना; भंडार में तभी आता है जब उसमें कुछ लिखा या बदला जाए (खोलकर लौट आए = कुछ नहीं बना)
+  DiaryNote create({String? folder, String? subject, String? subjectName}) => DiaryNote(_newId('f'), folder: folder, subject: subject, subjectName: subjectName);
 
+  /// [n] की जगह भंडार वाला रूप बदलता है: खुला पन्ना इस बीच खाते से मिलकर नया बना हो सकता है
   void edit(DiaryNote n, void Function(DiaryNote n) f) {
-    f(n);
-    n.at = _now;
+    final cur = _n.putIfAbsent(n.id, () => n);
+    f(cur);
+    cur.at = _after(cur.at);
     _changed();
   }
 
@@ -302,7 +330,7 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
   void renameFolder(DiaryFolder f, String name) {
     f
       ..name = name.trim()
-      ..at = _now;
+      ..at = _after(f.at);
     _changed();
   }
 
@@ -310,12 +338,12 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
   void deleteFolder(DiaryFolder f) {
     f
       ..deleted = true
-      ..at = _now;
+      ..at = _after(f.at);
     for (final n in _n.values) {
       if (n.folder == f.id) {
         n
           ..folder = null
-          ..at = _now;
+          ..at = _after(n.at);
       }
     }
     _changed();
@@ -329,6 +357,15 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
     _recount();
     notifyListeners();
     await flush();
+    // पुरानी/बिगड़ी प्रतियाँ भी: अगला खाता पिछले छात्र की डायरी कभी न देखे
+    final f = _file;
+    if (f == null) return;
+    for (final x in const ['bak', 'bad', 'new']) {
+      try {
+        final o = File('${f.path}.$x');
+        if (await o.exists()) await o.delete();
+      } catch (_) {}
+    }
   }
 
   // ------------------------------------------------------------ खाता
@@ -354,8 +391,9 @@ class DiaryStore extends ChangeNotifier with SafeNotifier implements RoughStore 
     }
   }
 
-  /// बदलाव का अंक: खाते में रखे रूप से मिलाने के लिए (0 = डायरी कभी इस्तेमाल नहीं हुई)
-  int get revision => _n.values.fold(0, (a, n) => n.at > a ? n.at : a) + _f.values.fold(0, (a, f) => f.at > a ? f.at : a);
+  /// बदलाव का अंक: खाते में रखे रूप से मिलाने के लिए (0 = डायरी कभी इस्तेमाल नहीं हुई)। सबका जोड़, ताकि किसी भी एक पन्ने का
+  /// बदलना दिखे, चाहे दूसरा पन्ना आगे की घड़ी वाले फ़ोन से आया हो
+  int get revision => _n.values.fold(0, (a, n) => a + n.at) + _f.values.fold(0, (a, f) => a + f.at);
 
   @override
   void dispose() {

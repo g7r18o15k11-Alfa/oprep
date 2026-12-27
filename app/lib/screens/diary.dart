@@ -3,10 +3,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show RoughPanel;
 
+import '../content/models.dart' show Topic;
 import '../core/app_state.dart';
 import '../core/diary_store.dart';
 import '../core/l10n.dart' show S;
 import '../core/pro_access.dart';
+import '../master/master_models.dart' show MSubjectRank, MasterNames;
+import '../master/master_screens.dart' show MasterNoteScreen;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
@@ -16,6 +19,48 @@ import 'notes.dart' show NotesScreen;
 import 'question_peek.dart';
 
 void openDiary(BuildContext context) => Navigator.push<void>(context, page(const DiaryScreen()));
+
+/// एक पन्ने का सबसे लंबा टाइप किया पाठ (अक्षर)
+const diaryMaxText = 20000;
+
+/// विषय/टॉपिक का नाम अभी की भाषा में (नोट लिखते समय जो नाम था वह केवल तब जब सूची में न मिले)
+String diarySubject(AppState st, DiaryNote n) {
+  if (n.subject == null) return n.subjectName ?? '';
+  for (final e in {?n.exam, st.exam}) {
+    final x = st.repo.manifestIfLoaded(e)?.subject(n.subject!);
+    if (x != null) return x.name(st.lang);
+  }
+  return MasterNames.of(n.subjectName ?? '', st.lang);
+}
+
+String? diaryTopic(AppState st, DiaryNote n) {
+  final t = n.exam == null || n.topic == null ? null : st.repo.manifestIfLoaded(n.exam!)?.topicById[n.topic];
+  return t?.name(st.lang) ?? (n.topicName == null ? null : MasterNames.of(n.topicName!, st.lang));
+}
+
+/// लिखा हुआ न सहेजा जा रहा हो तो वहीं लाल पंक्ति: डायरी भरी, फ़ोन में जगह नहीं, या यह पन्ना ([id]) भरा। सब ठीक = कुछ नहीं
+class DiaryWarn extends StatelessWidget {
+  const DiaryWarn({super.key, this.id});
+  final String? id;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final d = st.diary;
+    return ListenableBuilder(
+      listenable: d,
+      builder: (_, _) {
+        final n = id == null ? null : d.note(id!);
+        final k = d.full
+            ? 'dy_full'
+            : d.saveFailed
+                ? 'dy_nospace'
+                : (n != null && n.data.length >= diaryMaxText && n.page.text.length >= diaryMaxText ? 'dy_long' : null);
+        if (k == null) return const SizedBox.shrink();
+        return Padding(padding: const EdgeInsets.fromLTRB(4, 2, 8, 2), child: Text(st.s.t(k), key: ValueKey(k), style: ts(13, w: FontWeight.w800, c: C.redText, h: 1.25)));
+      },
+    );
+  }
+}
 
 /// कौन-से नोट: खोज, विषय, फ़ोल्डर या मिटाए हुए
 sealed class _Pick {
@@ -28,7 +73,10 @@ class _All extends _Pick {
 
 class _Sub extends _Pick {
   const _Sub(this.id, this.name);
-  final String id, name;
+  final String id;
+
+  /// समूह का नाम ('' = बिना विषय)
+  final String name;
 }
 
 class _Fold extends _Pick {
@@ -111,7 +159,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   ),
                 ),
               ),
-              if (d.full) Padding(padding: const EdgeInsets.fromLTRB(14, 2, 14, 2), child: Text(s.t('dy_full'), key: const ValueKey('dy_full'), style: ts(13, w: FontWeight.w800, c: C.redText))),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: DiaryWarn()),
               Expanded(
                 child: q.isNotEmpty
                     ? _notes(context, d.search(q))
@@ -139,14 +187,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             trailing: IconButton(tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, size: 20, color: C.muted), onPressed: () => _folderMenu(f)),
                           ),
                         if (all.isNotEmpty) KitHead(s.t('dy_subjects'), color: G.green),
-                        for (final x in d.subjects)
+                        for (final x in d.subjects((n) => diarySubject(st, n)))
                           KitRow(
                             key: ValueKey('dy_s_${x.id}'),
                             icon: Icons.menu_book_rounded,
                             title: x.name.isEmpty ? s.t('dy_other') : x.name,
                             sub: s.f('dy_n', {'n': x.count}),
                             color: G.green,
-                            onTap: () => _list(_Sub(x.id, x.name.isEmpty ? s.t('dy_other') : x.name)),
+                            onTap: () => _list(_Sub(x.id, x.name)),
                           ),
                         if (d.trash.isNotEmpty) ...[
                           const SizedBox(height: 10),
@@ -214,8 +262,8 @@ class DiaryNoteRow extends StatelessWidget {
     final d = st.diary;
     final where = [
       if (d.folder(note.folder) case final f?) f.name,
-      ?note.subjectName,
-      if (note.topicName case final n? when n != titleOf(s, note)) n,
+      if (diarySubject(st, note) case final n when n.isNotEmpty) n,
+      if (diaryTopic(st, note) case final n? when n != titleOf(s, note)) n,
     ].join(' · ');
     final icon = switch (note.kind) { 'q' => Icons.task_alt_rounded, 'free' => Icons.edit_note_rounded, 'pdf' => Icons.picture_as_pdf_rounded, _ => Icons.menu_book_rounded };
     return KitRow(
@@ -256,7 +304,7 @@ class _DiaryList extends StatelessWidget {
       builder: (context, _) {
         final (String title, List<DiaryNote> l) = switch (p) {
           _All() => (s.t('dy_all'), d.all),
-          _Sub() => (p.name, d.inSubject(p.id)),
+          _Sub() => (p.name.isEmpty ? s.t('dy_other') : p.name, [for (final n in d.all) if (diarySubject(st, n) == p.name) n]),
           _Fold() => (p.f.name, d.inFolder(p.f.id)),
           _Trash() => (s.t('dy_trash'), d.trash),
         };
@@ -270,7 +318,7 @@ class _DiaryList extends StatelessWidget {
                 _Foot(
                   onNew: () => openDiaryNote(
                     context,
-                    d.create(folder: p is _Fold ? p.f.id : null, subject: p is _Sub && p.id.isNotEmpty ? p.id : null, subjectName: p is _Sub && p.id.isNotEmpty ? p.name : null),
+                    d.create(folder: p is _Fold ? p.f.id : null, subject: p is _Sub && p.id.isNotEmpty ? p.id : null, subjectName: p is _Sub && p.name.isNotEmpty ? p.name : null),
                   ),
                 ),
             ]),
@@ -293,7 +341,9 @@ class DiaryNoteScreen extends StatefulWidget {
 
 class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
   late final _title = TextEditingController(text: widget.note.title);
-  DiaryNote get n => widget.note;
+
+  /// हमेशा भंडार वाला ताज़ा रूप: पन्ना खुला रहते खाते से मिलान हो तो वस्तु बदल जाती है
+  DiaryNote get n => AppScope.read(context).diary.note(widget.note.id) ?? widget.note;
 
   @override
   void dispose() {
@@ -346,12 +396,37 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
 
   Future<void> _go() async {
     final st = AppScope.read(context);
+    if (_master != null) return _goMaster(st);
     if (n.qid != null) return openQuestionPeek(context, exam: n.exam!, subject: n.subject ?? '', topic: n.topic, id: n.qid!);
-    final t = (await st.repo.manifest(n.exam!)).topicById[n.topic];
+    Topic? t;
+    try {
+      t = (await st.repo.manifest(n.exam!)).topicById[n.topic];
+    } catch (_) {}
     if (!mounted) return;
     if (t == null) return toast(context, st.s.t('fv_gone'));
     if (!ProAccess.topicOpen(t) && !await ensurePremium(context, what: t.name)) return;
     if (mounted) await Navigator.push<void>(context, page(NotesScreen(exam: n.exam!, topic: t)));
+  }
+
+  /// मास्टर बैंक/NCERT नोट से लिखा पन्ना ('m:<नोट-id>')
+  String? get _master => n.kind == 'note' && n.exam == null && n.id.startsWith('m:') ? n.id.substring(2) : null;
+
+  /// वही नोट खोलो; ताला वही जो मास्टर बैंक की सूची में
+  Future<void> _goMaster(AppState st) async {
+    final id = _master;
+    try {
+      for (final sj in (await st.master.tree()).subjects) {
+        for (final t in [for (final c in sj.chapters) ...c.topics]) {
+          final r = [...t.notes, for (final x in t.subs) ...x.notes].where((r) => r.id == id).firstOrNull;
+          if (r == null) continue;
+          if (!mounted) return;
+          if (!ProAccess.masterTopicOpen(sj.topicRank(t)) && !await ensurePremium(context, what: (l) => t.name(l))) return;
+          if (mounted) await Navigator.push<void>(context, page(MasterNoteScreen(ref: r)));
+          return;
+        }
+      }
+    } catch (_) {}
+    if (mounted) toast(context, st.s.t('fv_gone'));
   }
 
   @override
@@ -359,8 +434,8 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     final d = st.diary;
-    final canGo = n.exam != null && (n.qid != null || (n.topic != null && n.kind != 'q'));
-    final where = [if (d.folder(n.folder) case final f?) '📁 ${f.name}', ?n.subjectName, ?n.topicName].join(' · ');
+    final canGo = _master != null || n.exam != null && (n.qid != null || (n.topic != null && n.kind != 'q'));
+    final where = [if (d.folder(n.folder) case final f?) '📁 ${f.name}', if (diarySubject(st, n) case final x when x.isNotEmpty) x, ?diaryTopic(st, n)].join(' · ');
     final kb = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       appBar: GoldTitleBar(title: s.t('dy_t'), actions: [
@@ -387,10 +462,11 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
               child: GameBtn(key: const ValueKey('dy_go'), label: s.t(n.qid != null ? 'dy_go_q' : 'dy_go_t'), icon: Icons.open_in_new_rounded, kind: GameBtnKind.dark, color: G.cyan, height: 34, onTap: _go),
             ),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: DiaryWarn(id: n.id)),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 2, 0, 6),
-              child: RoughPanel(id: n.id, store: d, lang: st.lang, calculator: false, startTyping: n.text.isNotEmpty || n.data.isEmpty, maxText: 6000, hint: s.t('dy_hint'), onClose: () => Navigator.maybePop(context)),
+              child: RoughPanel(id: n.id, store: d, meta: {'folder': ?n.folder, 'subject': ?n.subject, 'subjectName': ?n.subjectName}, lang: st.lang, calculator: false, startTyping: n.text.isNotEmpty || n.data.isEmpty, maxText: diaryMaxText, hint: s.t('dy_hint'), onClose: () => Navigator.maybePop(context)),
             ),
           ),
         ]),

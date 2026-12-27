@@ -13,12 +13,13 @@ import '../widgets/coach_marks.dart';
 import '../content/models.dart';
 import '../content/qlayout.dart' show CodeOption;
 import '../content/repo.dart';
+import '../core/exam_shelf.dart' show noFullPaperExams;
 import '../core/recorder.dart' show RecordingController;
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
 import '../core/mcq_resume.dart';
-import '../engine/mission.dart' show weekMockTarget;
+import '../engine/mission.dart' show weekPyqTarget, weekMockTarget;
 import '../core/storage.dart' show dayKey;
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
@@ -321,6 +322,9 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
           st.progress.markWeek('mock', spec.exam, target: weekMockTarget);
         }
       }
+    case 'pyq_practice':
+      // जिस परीक्षा का पूरा असली पेपर ऐप में नहीं, वहाँ हफ़्ते का यही काम PYQ अभ्यास से पूरा होता है
+      if (noFullPaperExams.contains(spec.exam) && answers.length >= weekPyqTarget) st.progress.markWeek('pyq', r.id);
     case 'master_paper':
       if (answers.length >= qs.length ~/ 2) st.progress.markWeek('pyq', r.id);
     case 'mistakes':
@@ -926,20 +930,19 @@ class QTicks extends StatelessWidget {
   }
 }
 
-/// "हिं | EN" — सिर्फ़ इस MCQ स्क्रीन के प्रश्न/विकल्प/व्याख्या की भाषा (ऐप की भाषा नहीं)
+/// "हिंदी | English" — सिर्फ़ इस MCQ स्क्रीन के प्रश्न/विकल्प/व्याख्या की भाषा (ऐप की भाषा नहीं)
 class McqLangToggle extends StatelessWidget {
   const McqLangToggle({super.key, required this.value, required this.onChanged});
   final String value;
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
     Widget seg(String code, String label) {
       final sel = value == code;
       return Semantics(
         button: true,
         selected: sel,
-        label: s.t('mcq_lang_label'),
+        label: label,
         child: InkWell(
           customBorder: const SlantBorder(slant: 6),
           onTap: sel ? null : () => onChanged(code),
@@ -961,7 +964,7 @@ class McqLangToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: const ShapeDecoration(color: C.card, shape: SlantBorder(slant: 8, side: BorderSide(color: C.line))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
     );
   }
 }

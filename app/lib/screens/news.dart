@@ -138,7 +138,7 @@ class _NewsScreenState extends State<NewsScreen> {
       appBar: GoldTitleBar(title: st.s.t(cur != null && cur.day != st.news.todayIst ? 'nw_page' : 'nw_title')),
       body: SafeArea(
         child: cur == null
-            ? EmptyState(text: st.s.t('nw_none'))
+            ? ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [EmptyState(text: st.s.t('nw_none'))])
             : Column(children: [
                 if (list.length > 1)
                   SizedBox(
@@ -185,7 +185,7 @@ class NewsBody extends StatefulWidget {
   State<NewsBody> createState() => _NewsBodyState();
 }
 
-class _NewsBodyState extends State<NewsBody> {
+class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
   final _scroll = ScrollController();
   AudioPlayer? _player;
   bool _on = false, _wait = false;
@@ -194,9 +194,16 @@ class _NewsBodyState extends State<NewsBody> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scroll.addListener(_check);
     // छोटी सूची पूरी एक साथ दिखे तो भी, पर खुलते ही नहीं
     _short = Timer(const Duration(seconds: 8), _check);
+  }
+
+  /// ऐप पीछे गया, कॉल आई या स्रोत का लिंक खुला: आवाज़ वहीं रुके
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && (_on || _wait)) unawaited(_stop());
   }
 
   Timer? _short;
@@ -234,7 +241,8 @@ class _NewsBodyState extends State<NewsBody> {
           await p.setReleaseMode(ReleaseMode.stop);
           final done = p.onPlayerComplete.first;
           await p.play(DeviceFileSource(f.path));
-          if (run != _run || !mounted) return;
+          // बजना शुरू होते-होते "रोकें" दबा या पन्ना बंद हुआ: तभी चुप
+          if (run != _run || !mounted) return unawaited(p.stop());
           setState(() {
             _wait = false;
             _on = true;
@@ -268,6 +276,7 @@ class _NewsBodyState extends State<NewsBody> {
   @override
   void dispose() {
     _run++;
+    WidgetsBinding.instance.removeObserver(this);
     _short?.cancel();
     _scroll.dispose();
     unawaited(_player?.dispose());
@@ -309,6 +318,7 @@ class _NewsBodyState extends State<NewsBody> {
                 padding: const EdgeInsets.only(top: 6),
                 child: GameBtn(key: const ValueKey('news_quiz'), label: s.f('nw_quiz_n', {'n': i.mcq.length}), icon: Icons.quiz_rounded, height: 38, loop: true, onTap: () {
                   _read();
+                  if (_on || _wait) unawaited(_stop());
                   widget.onQuiz();
                 }),
               ),

@@ -72,10 +72,12 @@ class Favorites extends ChangeNotifier with SafeNotifier {
   bool? toggle(Fav f) {
     final on = !has(f.kind, f.ref);
     if (on && count >= maxCount) return null;
-    final at = _clock.now().millisecondsSinceEpoch;
+    // पिछले रूप से हमेशा आगे: दूसरे फ़ोन की घड़ी आगे हो तब भी यहाँ का ताज़ा बदलाव मिलाते समय न हारे
+    final now = _clock.now().millisecondsSinceEpoch, was = _m[f.key]?.at ?? 0;
+    final at = now > was ? now : was + 1;
     _m[f.key] = Fav(kind: f.kind, ref: f.ref, exam: f.exam, subject: f.subject, topic: f.topic, head: f.head.length > 160 ? f.head.substring(0, 160) : f.head, at: at, off: !on, body: on ? f.body : null);
     // 120 दिन पुराने "हटाया" निशान छाँटें
-    _m.removeWhere((_, x) => x.off && at - x.at > const Duration(days: 120).inMilliseconds);
+    _m.removeWhere((_, x) => x.off && now - x.at > const Duration(days: 120).inMilliseconds);
     _store.write(key, {for (final e in _m.entries) e.key: e.value.toJson()});
     notifyListeners();
     return on;

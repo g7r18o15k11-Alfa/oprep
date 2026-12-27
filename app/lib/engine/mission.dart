@@ -49,6 +49,9 @@ void settleMission(List<MissionItem> items, Progress p) {
 /// कितनी अलग परीक्षाओं के मॉक (हफ़्ते का काम)
 const weekMockTarget = 2;
 
+/// पूरा असली पेपर न हो तो इतने PYQ एक बार में
+const weekPyqTarget = 20;
+
 /// इस हफ़्ते के काम (सोम से रवि, हर हफ़्ते नए; निदेशक, 27 दिसंबर 2026)। नया काम = यहाँ एक पंक्ति + today_tasks में उसका बटन।
 /// एक टेस्ट दो जगह नहीं गिना जाता: असली पुराना पेपर केवल 'pyq', बना हुआ मॉक केवल 'mock' (test_runner.dart)।
 List<MissionItem> buildWeek(Progress p, {required bool loot, required bool hasMistakes}) {

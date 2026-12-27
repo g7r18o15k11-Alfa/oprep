@@ -26,7 +26,7 @@ const kPayUrlFile = 'https://drive.google.com/uc?export=download&id=1hsnUbQasA7e
 /// जाँच के लिए सीधा पता (`--dart-define=PAY_RELAY_BASE=https://…/pay`); ख़ाली = Drive वाली फ़ाइल
 const kPayRelayBase = String.fromEnvironment('PAY_RELAY_BASE');
 
-/// प्रो योजना (दाम निदेशक के तय: ₹50/माह, ₹250/6 माह, ₹400/साल (25 दिसं 2026 से, पहले ₹500), ₹1000 लाइफ़टाइम)
+/// प्रो योजना (दाम निदेशक के तय: ₹50/माह, ₹250/6 माह, ₹400/साल (25 दिसं 2026 से, पहले ₹500))
 class ProPlan {
   const ProPlan(this.id, this.rupees, this.months);
   final String id;
@@ -41,12 +41,19 @@ class ProPlan {
   int? get perMonth => lifetime ? null : (rupees / months).round();
 }
 
-const kProPlans = [ProPlan('m1', 50, 1), ProPlan('m6', 250, 6), ProPlan('y1', 400, 12), ProPlan('life', 1000, 0)];
+/// बिकने वाले प्लान
+const kProPlans = [ProPlan('m1', 50, 1), ProPlan('m6', 250, 6), ProPlan('y1', 400, 12)];
+
+/// अब नहीं बिकते (निदेशक, 27 दिसं 2026: लाइफ़टाइम हटा)। जिसने लिया है उसका PRO, रसीद और अटका भुगतान चलते रहें, इसलिए नाम-दाम यहाँ हैं।
+const kOldPlans = [ProPlan('life', 1000, 0)];
+
+/// बिकता या पुराना प्लान; अनजान = null
+ProPlan? proPlan(String id) => [...kProPlans, ...kOldPlans].where((p) => p.id == id).firstOrNull;
 
 /// सुझाई योजना (कार्ड पर "सुझाव"; "सबसे ज़्यादा लिया जाता है" जैसा नकली दावा नहीं)
 const kSuggestedPlan = 'y1';
 
-/// AI टीचर के डाउट (30 दिन)। गिनती बदलनी हो तो चार जगह एक साथ: ai_teacher/relay_v14/packs.py।
+/// AI टीचर के डाउट (30 दिन)। गिनती बदलनी हो तो तीन जगह एक साथ: यहाँ, AI-रिले (ait_v14.py, PACKS) और पे-रिले (pay/server.py, PACKS)।
 class DoubtPack {
   const DoubtPack(this.rupees, this.doubts);
   final int rupees, doubts;
@@ -54,8 +61,13 @@ class DoubtPack {
 }
 
 const kDoubtPacks = [DoubtPack(10, 20), DoubtPack(20, 40), DoubtPack(100, 220)];
-int planRupees(String plan) => isDoubtPack(plan) ? kDoubtPacks.firstWhere((p) => p.id == plan).rupees : kProPlans.firstWhere((p) => p.id == plan).rupees;
+
+/// एक चीज़ का दाम; ख़ाली = 0 (साथ में डाउट न लिए हों)
+int planRupees(String plan) => plan.isEmpty ? 0 : isDoubtPack(plan) ? kDoubtPacks.firstWhere((p) => p.id == plan).rupees : proPlan(plan)!.rupees;
 bool isDoubtPack(String id) => id.startsWith('d');
+
+/// इस ख़रीद में [pack] की क़िस्म वाली चीज़ है? (true = डाउट, false = PRO)। एक भुगतान में दोनों हो सकते हैं: [plan] PRO, [extra] डाउट-पैक।
+bool buysKind(String plan, String extra, {required bool pack}) => pack ? isDoubtPack(plan) || extra.isNotEmpty : !isDoubtPack(plan);
 
 /// एक भुगतान-प्रदाता
 abstract class PaymentProvider {
@@ -142,12 +154,22 @@ enum RzpOutcome {
 }
 
 class RzpResult {
-  const RzpResult(this.outcome, {this.code = '', this.exp = '', this.paymentId = '', this.plan = '', this.added = 0});
+  const RzpResult(this.outcome, {this.code = '', this.exp = '', this.paymentId = '', this.plan = '', this.pack = '', this.added = 0, this.packWait = false});
   final RzpOutcome outcome;
   final String code, exp, paymentId, plan;
 
-  /// जुड़े डाउट (AI टीचर के पैक पर)
+  /// PRO के साथ उसी भुगतान में लिया डाउट-पैक ('' = नहीं)
+  final String pack;
+
+  /// डाउट की गिनती (अकेला पैक या PRO के साथ)
   final int added;
+
+  /// PRO चालू, पर साथ के डाउट AI-रिले में जुड़ने बाकी: पे-रिले ख़ुद जोड़ती है, ऐप को कुछ नहीं करना
+  final bool packWait;
+
+  /// PRO और डाउट, दोनों एक भुगतान में
+  bool get both => pack.isNotEmpty;
+  bool has({required bool pack}) => buysKind(plan, this.pack, pack: pack);
 }
 
 /// YYMMDD → "DD-MM-20YY" / "लाइफ़टाइम"
@@ -190,6 +212,9 @@ class RazorpayPay {
   /// रिले PRO को चालू तारीख़ के बाद से आगे बढ़ाना जानती है?
   bool extendUp = false;
 
+  /// रिले PRO और डाउट एक भुगतान में लेना जानती है? (पुरानी नहीं: तब पन्ना एक बार में एक ही चीज़ चुनने देता है)
+  bool comboUp = false;
+
   /// पिछली पूछताछ में इंटरनेट था? (रिले बंद और नेट बंद के संदेश अलग हैं)
   bool netOk = true;
 
@@ -218,6 +243,7 @@ class RazorpayPay {
         packsUp = j['ai_packs'] == true;
         _histUp = j['history'] == true;
         extendUp = j['extend'] == true;
+        comboUp = packsUp && j['combo'] == true;
         up = true;
       }
     } catch (_) {}
@@ -269,7 +295,7 @@ class RazorpayPay {
 
   // ------------------------------------------------------------------ फ़ोन में सहेजे order (checkout खुलने से पहले से)
 
-  /// {order_id, plan, at, payment_id?, signature?, bad?}। checkout से पहले लिखा जाता है, इसलिए भुगतान के बीच ऐप बंद हो
+  /// {order_id, plan, pack?, at, payment_id?, signature?, bad?}। checkout से पहले लिखा जाता है, इसलिए भुगतान के बीच ऐप बंद हो
   /// तब भी अगली बार पता रहे कि रिले से पूछना है।
   List<Map<String, Object?>> _open() {
     final raw = prefs.getString(kPending) ?? '';
@@ -291,11 +317,13 @@ class RazorpayPay {
   /// कोई order जिसका नतीजा अभी पक्का नहीं (ऐप खुलते ही [recover])
   bool get hasOpen => _open().isNotEmpty;
 
+  static String _packOf(Map x) => '${x['pack'] ?? ''}';
+
   /// पैसा कट चुका, चीज़ नहीं मिली ([pack] = डाउट-पैक, वरना PRO)
-  bool pendingFor({required bool pack}) => _open().any((x) => _paidRec(x) && isDoubtPack('${x['plan']}') == pack);
+  bool pendingFor({required bool pack}) => _open().any((x) => _paidRec(x) && buysKind('${x['plan']}', _packOf(x), pack: pack));
   bool get hasPending => _open().any(_paidRec);
 
-  /// पैसा कट चुके पर पुष्टि बाकी वाले order: {order_id, plan, at, payment_id}
+  /// पैसा कट चुके पर पुष्टि बाकी वाले order: {order_id, plan, pack?, at, payment_id}
   List<Map<String, Object?>> get pendingOrders => _open().where((x) => '${x['payment_id'] ?? ''}'.isNotEmpty).toList();
   String get pendingPaymentId => '${_open().where(_paidRec).firstOrNull?['payment_id'] ?? ''}';
 
@@ -303,13 +331,14 @@ class RazorpayPay {
 
   /// [freeUntil] = आख़िरी फ़्री दिन (YYMMDD): रिले प्लान उसके बाद से गिनती है। पुरानी रिले इसे अनदेखा करे तो वही हिसाब
   /// कोड लगते समय फ़ोन में होता है ([creditFreeDays])।
-  Future<RzpResult> buy(ProPlan plan, {String description = 'OPrep PRO', String? freeUntil}) =>
-      _buy(plan.id, description, plan.lifetime ? null : freeUntil);
+  /// [pack] = साथ में डाउट भी, उसी एक भुगतान में ([comboUp] होने पर ही)
+  Future<RzpResult> buy(ProPlan plan, {String description = 'OPrep PRO', String? freeUntil, DoubtPack? pack}) =>
+      _buy(plan.id, description, plan.lifetime ? null : freeUntil, pack: pack?.id ?? '');
 
   /// AI टीचर के डाउट: रिले भुगतान पक्का करके ख़ुद AI-रिले में जोड़ती है (एक भुगतान = एक बार)
   Future<RzpResult> buyPack(DoubtPack p, {String description = 'OPrep AI'}) => _buy(p.id, description, null);
 
-  /// इस फ़ोन से हुए भुगतान, नए पहले ("मेरे भुगतान"): {at, plan, payment_id, exp | added}
+  /// इस फ़ोन से हुए भुगतान, नए पहले ("मेरे भुगतान"): {at, plan, payment_id, exp | added} (साथ लिए हों तो pack और दोनों)
   List<Map<String, Object?>> get history {
     try {
       return [for (final x in jsonDecode(prefs.getString(kLog) ?? '[]') as List) if (x is Map) x.cast<String, Object?>()];
@@ -321,7 +350,7 @@ class RazorpayPay {
   bool _histUp = false;
 
   /// रिले के पास इस फ़ोन के सारे भुगतान (ऐप दोबारा डालने पर भी मिलते हैं), नए पहले: {order_id, at, plan, amount (पैसे में),
-  /// state: paid | wait (पुष्टि बाकी) | open (कोशिश हुई, पैसा नहीं आया), payment_id, exp | added}। null = रिले चुप या पुरानी; तब [history]।
+  /// state: paid | wait (पुष्टि बाकी) | open (कोशिश हुई, पैसा नहीं आया), payment_id, exp | added; साथ लिए हों तो दोनों और pack, pack_amount, pack_wait?}। null = रिले चुप या पुरानी; तब [history]।
   Future<List<Map<String, Object?>>?> fetchHistory() async {
     if (!_histUp) return null;
     final (st, j) = await _post('/history', {'app_id': _app, 'have': ?have});
@@ -333,37 +362,39 @@ class RazorpayPay {
   Future<void> _log(RzpResult r) async {
     final h = history;
     if (r.paymentId.isEmpty || h.any((x) => x['payment_id'] == r.paymentId)) return;
-    final row = {'at': DateTime.now().millisecondsSinceEpoch, 'plan': r.plan, 'payment_id': r.paymentId, if (r.added > 0) 'added': r.added else 'exp': r.exp};
+    final row = {'at': DateTime.now().millisecondsSinceEpoch, 'plan': r.plan, 'payment_id': r.paymentId, if (!isDoubtPack(r.plan)) 'exp': r.exp, if (r.both) 'pack': r.pack, if (r.added > 0) 'added': r.added};
     await prefs.setString(kLog, jsonEncode([row, ...h.take(49)]));
   }
 
   /// भुगतान-पन्ना खुला है? तब ऐप के लौटने पर पीछे वाली जाँच न चले (वही काम यहाँ होता है)
   static bool busy = false;
 
-  Future<RzpResult> _buy(String plan, String description, String? freeUntil) async {
+  Future<RzpResult> _buy(String plan, String description, String? freeUntil, {String pack = ''}) async {
+    // इस ख़रीद की कोई भी चीज़ पिछले अटके भुगतान में है?
+    bool same(RzpResult r) => [true, false].any((k) => r.has(pack: k) && buysKind(plan, pack, pack: k));
     busy = true;
     try {
       // पिछला भुगतान अटका हो तो पहले वही: दोबारा पैसा न कटे
       if (hasOpen) {
         for (final r in await recover()) {
-          if (r.outcome == RzpOutcome.ok && isDoubtPack(r.plan) == isDoubtPack(plan)) return r;
+          if (r.outcome == RzpOutcome.ok && same(r)) return r;
         }
-        if (pendingFor(pack: isDoubtPack(plan))) return RzpResult(RzpOutcome.pending, paymentId: pendingPaymentId, plan: plan);
+        if ([true, false].any((k) => buysKind(plan, pack, pack: k) && pendingFor(pack: k))) return RzpResult(RzpOutcome.pending, paymentId: pendingPaymentId, plan: plan);
       }
-      final (st, o) = await _post('/order', {'plan': plan, 'app_id': _app, 'free_until': ?freeUntil, if (!isDoubtPack(plan)) 'have': ?have});
+      final (st, o) = await _post('/order', {'plan': plan, if (pack.isNotEmpty) 'pack': pack, 'app_id': _app, 'free_until': ?freeUntil, if (!isDoubtPack(plan)) 'have': ?have});
       if (st == 0) return RzpResult(RzpOutcome.network, plan: plan);
       final oid = '${o['order_id'] ?? ''}';
       // 503 = रिले/AI-रिले बंद · 502 = Razorpay बंद · 429 = बहुत जल्दी-जल्दी · 400 = पैक न जानने वाली पुरानी रिले
       if (st != 200 || !oid.startsWith('order_')) return RzpResult(RzpOutcome.relayDown, plan: plan);
-      // स्क्रीन पर लिखी और कटने वाली रकम हमेशा एक: रिले का दाम अलग हो तो checkout खुलता ही नहीं
-      if (o['amount'] != planRupees(plan) * 100) return RzpResult(RzpOutcome.relayDown, plan: plan);
+      // स्क्रीन पर लिखी और कटने वाली रकम हमेशा एक: रिले का जोड़ा दाम अलग हो (या वह साथ वाला पैक न जाने) तो checkout खुलता ही नहीं
+      if (o['amount'] != (planRupees(plan) + planRupees(pack)) * 100) return RzpResult(RzpOutcome.relayDown, plan: plan);
       // order उसी खाते का है जिसकी key से रिले ने बनाया — अलग हो तो रिले वाली (दोनों सार्वजनिक key-id)
       final sk = '${o['key_id'] ?? ''}';
       final key = sk.startsWith('rzp_') ? sk : kRazorpayKeyId;
       final saidTest = testMode == true;
       testMode = key.startsWith('rzp_test_');
       if (saidTest && testMode == false) return RzpResult(RzpOutcome.nowLive, plan: plan);
-      final rec = <String, Object?>{'order_id': oid, 'plan': plan, 'at': DateTime.now().millisecondsSinceEpoch};
+      final rec = <String, Object?>{'order_id': oid, 'plan': plan, if (pack.isNotEmpty) 'pack': pack, 'at': DateTime.now().millisecondsSinceEpoch};
       await _put(rec);
       final r = await checkout({
         'key': key,
@@ -373,7 +404,7 @@ class RazorpayPay {
         'name': 'ALFA Academy',
         'description': description,
         // कोई निजी डेटा नहीं (नाम/फ़ोन/ईमेल नहीं) — केवल ऐप-ID notes में
-        'notes': {'app_id': _app, 'plan': plan},
+        'notes': {'app_id': _app, 'plan': plan, if (pack.isNotEmpty) 'pack': pack},
         'theme': {'color': '#F2B632'},
         'retry': {'enabled': true, 'max_count': 2},
       });
@@ -384,7 +415,7 @@ class RazorpayPay {
       }
       // रद्द/विफल दिखा, पर पैसा कट चुका हो सकता है (UPI ऐप से लौटते समय) → एक बार रिले से पक्का
       for (final x in await recover()) {
-        if (x.outcome == RzpOutcome.ok && isDoubtPack(x.plan) == isDoubtPack(plan)) return x;
+        if (x.outcome == RzpOutcome.ok && same(x)) return x;
       }
       return RzpResult(
           switch (r.status) {
@@ -398,15 +429,16 @@ class RazorpayPay {
     }
   }
 
-  Future<RzpResult> _grant(String plan, Map j, String pid) async {
+  Future<RzpResult> _grant(String plan, Map j, String pid, {String pack = ''}) async {
+    final added = (j['added'] as num?)?.toInt() ?? 0;
     if (isDoubtPack(plan)) {
-      final r = RzpResult(RzpOutcome.ok, plan: plan, paymentId: pid, added: (j['added'] as num?)?.toInt() ?? 0);
+      final r = RzpResult(RzpOutcome.ok, plan: plan, paymentId: pid, added: added);
       await _log(r);
       return r;
     }
     final code = '${j['code'] ?? ''}';
     final u = await redeem(code);
-    final r = RzpResult(u.ok ? RzpOutcome.ok : RzpOutcome.codeRejected, code: code, exp: '${j['exp'] ?? ''}', paymentId: pid, plan: plan);
+    final r = RzpResult(u.ok ? RzpOutcome.ok : RzpOutcome.codeRejected, code: code, exp: '${j['exp'] ?? ''}', paymentId: pid, plan: plan, pack: pack, added: added, packWait: pack.isNotEmpty && (j['pack_wait'] == true || added == 0));
     await _log(r);
     return r;
   }
@@ -416,7 +448,7 @@ class RazorpayPay {
     final (st, j) = await _post('/verify', {'order_id': rec['order_id'], 'payment_id': pid, 'signature': rec['signature'], 'plan': plan, 'app_id': _app});
     if (st <= 0 || st == 429 || st >= 500) return RzpResult(RzpOutcome.pending, paymentId: pid, plan: plan);
     if (st == 200 && j['ok'] == true && (isDoubtPack(plan) || '${j['code'] ?? ''}'.isNotEmpty)) {
-      final r = await _grant(plan, j, pid);
+      final r = await _grant(plan, j, pid, pack: _packOf(rec));
       await _drop(rec['order_id']);
       return r;
     }
@@ -460,7 +492,7 @@ class RazorpayPay {
       final plan = '${x['plan']}', o = orders[x['order_id']];
       final state = o is Map ? o['state'] : null;
       if (state == 'paid' && (isDoubtPack(plan) || code.isNotEmpty)) {
-        out.add(await _grant(plan, isDoubtPack(plan) ? o as Map : j, '${x['payment_id'] ?? ''}'));
+        out.add(await _grant(plan, isDoubtPack(plan) ? o as Map : {...j, for (final k in const ['added', 'pack_wait']) k: ?(o as Map)[k]}, '${x['payment_id'] ?? ''}', pack: _packOf(x)));
         pro = pro || !isDoubtPack(plan);
         await _drop(x['order_id']);
       } else if (state == 'none' && !_paidRec(x) || DateTime.now().millisecondsSinceEpoch - ((x['at'] as num?) ?? 0) > const Duration(days: 3).inMilliseconds && !_paidRec(x)) {

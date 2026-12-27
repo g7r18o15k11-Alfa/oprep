@@ -235,7 +235,7 @@ void main() {
       expect(a.paymentId, 'pay_F1');
       expect(p.hasPending, isTrue);
       expect(p.pendingPaymentId, 'pay_F1');
-      final b = await p.buy(kProPlans[3]);
+      final b = await p.buy(kProPlans[2]);
       expect(b.outcome, RzpOutcome.ok);
       expect(c.opened.length, 1, reason: 'दोबारा पैसा नहीं');
       expect(r.count('/order'), 1);

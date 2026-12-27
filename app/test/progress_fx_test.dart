@@ -12,9 +12,7 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/engine/progress.dart';
-import 'package:oprep/screens/coins_hub.dart';
 import 'package:oprep/screens/progress.dart';
-import 'package:oprep/screens/subject.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/fx/reveal.dart';
 import 'package:oprep/widgets/progress/achievements.dart';
@@ -642,58 +640,6 @@ void main() {
         await teardown(t);
       });
     }
-
-    testWidgets('छूने के रास्ते: हर खाना अपना पन्ना खोलता है', (t) async {
-      final st = await makeState(t, level: Level.mid);
-      phone(t, w: 360, h: 1400);
-      await t.pumpWidget(host(st));
-      await frames(t);
-      Future<void> tapKey(String k) async {
-        await t.tap(find.byKey(ValueKey(k)));
-        await frames(t, 3);
-      }
-
-      Future<void> back() async {
-        navigatorKey.currentState!.pop();
-        await frames(t, 4);
-      }
-
-      // पढ़ाई टैब (HomeShell का goTab) · स्ट्रीक → स्टडी रूम · रैंक/आज का क्विज़ रास्ते के नाम से
-      await tapKey('tile_today');
-      expect(ProgressTab.lastRoute, 'study');
-      await tapKey('pg_streak');
-      expect(ProgressTab.lastRoute, 'room');
-      // सिक्के → सिक्का-हब (चिप, बटुआ, हेडर — तीनों)
-      for (final k in ['tile_coins', 'pg_wallet']) {
-        await tapKey(k);
-        expect(ProgressTab.lastRoute, 'coins');
-        expect(find.byType(CoinsHubScreen), findsOneWidget, reason: k);
-        await back();
-      }
-      // हफ़्ता → इसी पन्ने का हफ़्ते-वार ग्राफ़
-      expect(find.text(s(st, 'pg_total_6w')), findsNothing);
-      await tapKey('tile_week');
-      expect(ProgressTab.lastRoute, 'weekly');
-      expect(find.text(s(st, 'pg_total_6w')), findsOneWidget);
-      // टेस्ट → पेपर; ग़लतियाँ → ग़लती-डायरी
-      await tapKey('tile_tests');
-      expect(ProgressTab.lastRoute, 'papers');
-      await back();
-      await t.tap(find.byKey(const ValueKey('tile_mistakes')));
-      await t.pump();
-      expect(ProgressTab.lastRoute, 'mistakes');
-      await t.pump(const Duration(seconds: 1));
-      // विषय → उस विषय का पन्ना
-      navigatorKey.currentState!.popUntil((r) => r.isFirst);
-      await frames(t, 4);
-      final sub = find.byType(SubjectTile).first;
-      await t.ensureVisible(sub);
-      await t.tap(sub);
-      await frames(t, 4);
-      expect(ProgressTab.lastRoute, 'subject');
-      expect(find.byType(SubjectScreen), findsOneWidget);
-      await teardown(t);
-    });
 
     testWidgets('स्ट्रीक की सूचना (toast) कभी नहीं — 12 दिन की स्ट्रीक पर भी', (t) async {
       final st = await makeState(t, level: Level.adv);

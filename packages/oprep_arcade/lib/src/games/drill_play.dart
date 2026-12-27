@@ -1572,7 +1572,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             color: const Duo(0xFF1A2130, 0xFFF4EBD3),
             shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.8), width: 1.3)),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
         ),
       ),
     );
