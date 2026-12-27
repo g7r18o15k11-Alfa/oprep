@@ -49,7 +49,7 @@ function takeCalc(o) {
   for (const l of lines) { l.left = l.price - l.d - l.v; let d = l.d, v = l.v; for (const r of l.rows) { r.d = Math.min(r.left, d); d -= r.d; r.v = Math.min(r.left - r.d, v); v -= r.v; } }
   const rows = lines.flatMap(l => l.rows), price = lines.reduce((a, l) => a + l.price, 0), disc = lines.reduce((a, l) => a + l.d, 0) + whole, amt = num(f.amt), it = rows.map(r => ({ k: r.k, amt: r.v + r.d, ...(r.d ? { dc: r.d } : {}) }));
   /* बदलते समय जो रह गया, उसमें से कितना दूसरी रसीद के अग्रिम से पूरा हो जाएगा */
-  const left = lines.reduce((a, l) => a + l.left, 0) + other; let cov = 0; if (old && left > 0) { const m = new Map(FEE.ledger(fee, pays.concat({ amt, disc, it }), FEE.addM(T.slice(0, 7), 20) + '-28', S.R).ch.map(c => [FEE.ck(c), c.left])), ks = new Set(rows.map(r => r.k).concat(b.ch.filter(c => c.left > 0).map(c => FEE.ck(c)))); cov = Math.max(0, left - [...ks].reduce((a, k) => a + (m.get(k) || 0), 0)); }
+  const left = lines.reduce((a, l) => a + l.left, 0) + other; let cov = 0; if (old && left > 0) { const m = leftMap(fee, pays.concat({ amt, disc, it }), T), ks = new Set(rows.map(r => r.k).concat(b.ch.filter(c => c.left > 0).map(c => FEE.ck(c)))); cov = Math.max(0, left - [...ks].reduce((a, k) => a + (m.get(k) || 0), 0)); }
   return { s, b, all, lines, rows, cov, n0, mn, amt, disc, price, other, why: disc ? f.why == null ? 'निदेशक की छूट' : f.why : '', it, over, bad: lines.find(l => l.left < 0), left: left - cov, fee, pays, pz };
 }
 const headN = r => r.c.k === 'open' ? L('पुराना बकाया', 'Old dues') : r.c.type ? L('महीने की फ़ीस', 'Monthly fee') : r.c.k === 'adm' || (r.c.k === 'x' && isAdmN(r.c.name)) ? L('दाख़िला फ़ीस', 'Admission fee') : r.c.k === 'hg' ? L('होमगार्ड पैकेज', 'Home Guard package') : esc(X(r.c.name));
