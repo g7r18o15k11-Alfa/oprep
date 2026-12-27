@@ -144,6 +144,9 @@ void main() {
       await tap(t, '.tps button');
       await until(t, 'इतिहास का मैप', () async => await js('document.querySelector("#map").classList.contains("on")&&__alfa.CID=="his-anc"') == true, sec: 15);
       await shot(t, '4_history_$w');
+      await check('शाखाओं के अक्षर पढ़ने लायक, कोई किनारे से बाहर नहीं',
+          '(()=>{const A=__alfa,k=A.map.root.children[0].children;return A.map.cam.s*parseFloat(getComputedStyle(k.find(n=>n.type=="sec").box.querySelector(".st")).fontSize)>=13.3&&k.every(n=>{const r=n.box.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})})()');
+      await check('संकेत अपने-आप हटा', 'getComputedStyle(document.querySelector("#hint")).opacity=="0"');
       await until(t, 'MCQ अभ्यास का बटन', () async => await js('[...document.querySelectorAll("#map [data-pq]")].some(e=>e.offsetWidth>0)') == true, sec: 10);
       if (w == '360') {
         await tap(t, '#map [data-pq="HIS-ANC-01"]');
