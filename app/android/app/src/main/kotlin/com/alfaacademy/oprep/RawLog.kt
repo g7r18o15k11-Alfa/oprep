@@ -140,6 +140,53 @@ class RawLogReader(private val dir: File) {
     }
 }
 
+/**
+ * बड़ी रिकॉर्डिंग को भागों में बाँटना। वीडियो encoder की कतार के कारण लेखे में आवाज़ चित्र से कुछ सेकंड आगे रहती है;
+ * इसलिए आवाज़ तब तक रुकी रहती है जब तक चित्र वहाँ न पहुँचे। भाग हमेशा key-frame पर बदले और दोनों track एक ही पल पर कटें।
+ */
+class PartSplitter(private val limit: Long, private val keyFlag: Int, private val next: () -> Unit, private val write: (Boolean, Long, Int, ByteArray, Int) -> Unit) {
+    private class Held(val pts: Long, val flags: Int, val data: ByteArray)
+    private val held = ArrayDeque<Held>()
+    private var heldBytes = 0
+    private var bytes = 0L
+    private var base = 0L
+
+    fun add(video: Boolean, pts: Long, flags: Int, data: ByteArray, n: Int) {
+        if (!video) {
+            held.addLast(Held(pts, flags, data.copyOf(n)))
+            heldBytes += n
+            while (heldBytes > MAX_HELD) release(held.first().pts + 1)
+            return
+        }
+        if (flags and keyFlag != 0 && bytes > limit) {
+            release(pts)
+            next()
+            bytes = 0
+            base = pts
+        }
+        release(pts + 1)
+        put(true, pts, flags, data, n)
+    }
+
+    fun end() = release(Long.MAX_VALUE)
+
+    private fun release(before: Long) {
+        while (held.isNotEmpty() && held.first().pts < before) {
+            val h = held.removeFirst()
+            heldBytes -= h.data.size
+            put(false, h.pts, h.flags, h.data, h.data.size)
+        }
+    }
+
+    private fun put(video: Boolean, pts: Long, flags: Int, data: ByteArray, n: Int) {
+        if (pts < base) return
+        bytes += n
+        write(video, pts - base, flags, data, n)
+    }
+
+    private companion object { const val MAX_HELD = 8 * 1024 * 1024 }
+}
+
 /** फ़ोन में बची जगह से कितने मिनट का लंबा वीडियो बन सकता है: कच्चा + बना हुआ MP4 दोनों की जगह, और 300 MB हमेशा ख़ाली */
 const val LONG_RESERVE = 300L * 1024 * 1024
 const val LONG_VIDEO_BPS = 2_200_000

@@ -666,8 +666,6 @@ object LongExport {
         private var lastV = -1L
         private var lastA = -1L
         private val info = MediaCodec.BufferInfo()
-        var bytes = 0L
-            private set
         val hasVideo: Boolean get() = lastV >= 0
         val endUs: Long get() = maxOf(lastV, lastA)
 
@@ -713,7 +711,6 @@ object LongExport {
             info.set(0, n, pts, flags)
             mux!!.writeSampleData(t, ByteBuffer.wrap(data, 0, n), info)
             if (video) lastV = pts else lastA = pts
-            bytes += n
         }
 
         /** पूरी करके गैलरी में दिखाएँ → (पता, फ़ाइल) */
@@ -757,20 +754,18 @@ object LongExport {
         try {
             var done = 0L
             var shown = -1
-            var base = 0L
             outs.add(Out(c, dir.name + ".mp4", v, a))
+            val split = PartSplitter(SPLIT_BYTES, MediaCodec.BUFFER_FLAG_KEY_FRAME,
+                next = { outs.add(Out(c, dir.name + "_" + (outs.size + 1) + ".mp4", v, a)) },
+                write = { video, pts, flags, data, n -> outs.last().write(video, pts, flags, data, n) })
             r.samples { video, pts, flags, data, n ->
                 done += n
                 val p = (done * 100 / total).toInt().coerceIn(0, 99)
                 if (p != shown) { shown = p; progress(p) }
-                if (video && flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0 && outs.last().bytes > SPLIT_BYTES) {
-                    outs.add(Out(c, dir.name + "_" + (outs.size + 1) + ".mp4", v, a))
-                    base = pts
-                }
-                // भाग बदलते समय पीछे छूटी आवाज़ (नए भाग के शुरू से पहले की) छोड़ें
-                if (pts >= base) outs.last().write(video, pts - base, flags, data, n)
+                split.add(video, pts, flags, data, n)
                 true
             }
+            split.end()
             if (!outs[0].hasVideo) throw IllegalStateException("no video")
             val us = outs.sumOf { it.endUs.coerceAtLeast(0) }
             val at = outs.map { it.done() }

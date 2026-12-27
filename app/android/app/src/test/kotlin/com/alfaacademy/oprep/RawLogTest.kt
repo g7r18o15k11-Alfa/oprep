@@ -103,4 +103,25 @@ class RawLogTest {
             assertTrue("ppm=$ppm burst=$burst टूट=$gaps", gaps <= 150)
         }
     }
+
+    @Test fun splitCutsSoundAndPictureAtTheSameMoment() {
+        // आवाज़ लेखे में चित्र से 6 सेकंड आगे (emulator पर यही दिखा)
+        val parts = arrayListOf(ArrayList<Pair<Boolean, Long>>())
+        val sp = PartSplitter(50_000, 1, { parts.add(ArrayList()) }) { v, pts, _, _, _ -> parts.last().add(Pair(v, pts)) }
+        val d = ByteArray(1000)
+        for (ms in 0L until 186_000 step 20) {
+            sp.add(false, ms * 1000, 1, d, 20)
+            val v = ms - 6000
+            if (v >= 0 && v % 500 == 0L) sp.add(true, v * 1000, if (v % 2000 == 0L) 1 else 0, d, 1000)
+        }
+        sp.end()
+        assertTrue(parts.size >= 3)
+        assertEquals(186_000 / 20, parts.sumOf { p -> p.count { !it.first } }) // आवाज़ का कोई टुकड़ा न खोए
+        for ((i, p) in parts.withIndex()) {
+            assertEquals(0L, p.first { it.first }.second)
+            assertEquals(0L, p.first { !it.first }.second)
+            val gap = p.last { !it.first }.second - p.last { it.first }.second
+            if (i < parts.size - 1) assertTrue("भाग $i: $gap", gap in 0..500_000)
+        }
+    }
 }
