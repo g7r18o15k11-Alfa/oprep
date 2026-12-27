@@ -214,7 +214,7 @@ void main() {
   });
 
   group('साइड पैनल प्रवेश', () {
-    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
+    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0), ('en', 320.0)]) {
       testWidgets('$lang $w: "ALFA Study Bot 🤖" AI टीचर के बग़ल में आधी पट्टी, छूने पर स्क्रीन (शीर्षक + लोकल URL), back पर बंद', (t) async {
         _phone(t, w: w);
         AppDrawer.openAll();
@@ -255,7 +255,7 @@ void main() {
   });
 
   group('पढ़ाई टैब का कार्ड', () {
-    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
+    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0), ('en', 320.0)]) {
       testWidgets('$lang $w: सबसे ऊपर, AI टीचर और माइंड मैप वाली पट्टी में 40–46dp, overflow नहीं, छूने पर स्क्रीन', (t) async {
         _phone(t, w: w);
         StudyBotScreen.debugWebOverride = (url) => _stub(url, (_) {});
