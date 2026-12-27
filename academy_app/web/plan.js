@@ -2,7 +2,9 @@
  * page.js के बाद और adm.js से पहले लोड होता है। "फ़ीस कब": plan.after = 1 यानी महीना पूरा होने पर, नहीं तो महीने से पहले */
 'use strict';
 Object.assign(EN, { 'अभी आया नहीं': 'Not arrived yet', 'अगले महीने से': 'From next month' });
-const isAdmN = n => /admission|दाख़?िला|एडमिशन/i.test(n || ''), isMonN = n => /month|महीने की|मासिक/i.test(n || ''), isWait = p => !!(p.wait || (p.pk && p.name === 'अभी आया नहीं'));
+/* "January fee", "Physical fee" जैसे नाम भी महीने की फ़ीस ही हैं */
+const MONF = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?|जनवरी|फ़?फ?रवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|physical|written|combo|hostel|batch|coaching|फ़िज़िकल|फिजिकल|लिखित|कॉम्बो|हॉस्टल|बैच|कोचिंग)( +20\d\d)?( +की)? +(fees?|फ़ीस|फीस)$/i;
+const isAdmN = n => /admission|दाख़?िला|एडमिशन/i.test(n || ''), isMonN = n => (/month|महीने की|मासिक/i.test(n || '') || MONF.test(String(n || '').trim())), isWait = p => !!(p.wait || (p.pk && p.name === 'अभी आया नहीं'));
 /** ऐसी अपनी श्रेणी जो ऐप की अपनी फ़ीस को दोहरा दे */
 const dblCat = c => isAdmN(c.n) || (c.every === 'month' && isMonN(c.n));
 const by5 = () => S.R.last, WHN = () => [['', L('महीने से पहले', 'Before the month'), L(`हर महीने की ${by5()} तक`, `by the ${by5()}th of each month`)], ['1', L('महीना पूरा होने पर', 'After the month'), L(`अगले महीने की ${by5()} तक`, `by the ${by5()}th of the next month`)]];

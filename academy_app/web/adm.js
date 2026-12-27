@@ -13,7 +13,7 @@ const NEW = '~new', admT = () => S.f._t || (S.f._t = { amt: '', auto: '', mode: 
 /** जो छात्र अभी बन रहा है: by('~new') यही देता है */
 const draft = () => { const f = S.f; return { key: NEW, name: f.name || '', gender: f.gender, batch: f.batch, target: f.target, hostel: f.hostel, status: 'सक्रिय', fee: { from: f.date || T, plans: admPlans(f) } }; };
 /** दाख़िले की कोई बात बदली (बैच, तारीख़): हाथ से लिखी पुरानी रक़म नए हिसाब पर न चिपके */
-const admRe = () => { const t = S.f._t; if (t) Object.assign(t, { amt: '', auto: '', off: {}, mn: null, ln: Object.fromEntries(Object.entries(t.ln).filter(([k]) => k.startsWith('x:'))) }); };
+const admRe = () => { const t = S.f._t; if (t) Object.assign(t, { amt: '', auto: '', ty: 0, off: {}, mn: null, ln: Object.fromEntries(Object.entries(t.ln).filter(([k]) => k.startsWith('x:'))) }); };
 
 /* ---------- पन्ना ---------- */
 /** तारे वाले खाने: पूरे फ़ॉर्म में वही जो जनरेटर के फ़ॉर्म में; छोटे फ़ॉर्म में केवल दाख़िले भर के */

@@ -22,6 +22,8 @@
 
   const rate = (R, k, ym) => { const w = (R.was || []).find(x => ym <= x.till && x[k] != null); return w ? w[k] : R[k]; };   // was: till के क्रम में
 
+  /** महीने की फ़ीस की आख़िरी तारीख़: उसी महीने की 5; इसके बाद जुड़ा हो तो जुड़ने का दिन */
+  const by5 = (d, R) => { const x = d.slice(0, 7) + '-' + pad(R.last); return d > x ? d : x; };
   /** आज तक की सारी देनदारी, पुरानी पहले */
   function charges(f, today, R) {
     R = Object.assign({}, RULES, R); const out = [], end = f.end && f.end < today ? f.end : today;
@@ -37,10 +39,10 @@
       if (p.type === 'hg') { if (!hg.has(p.from)) { hg.add(p.from); out.push({ k: 'hg', d: p.from, due: p.from, amt: p.amt != null ? p.amt : rate(R, 'hg', p.from.slice(0, 7)) }); } continue; }
       const was = f.plans[f.plans.indexOf(p) - 1], st = was && was.pk && p.from.slice(0, 7) === ym ? p.from : d; if (st > end) continue;      // रुकी हुई फ़ीस बीच महीने से शुरू: उसी तारीख़ से
       const w = waived(f, ym), nx = addM(ym, 1), at = p.after ? cal ? nx + '-01' : onDay(nx, day) : ''; if (at && at > today && !(f.end && f.end < today)) continue;      // "महीना पूरा होने पर": महीना बीतने से पहले बाकी में नहीं
-      out.push({ k: ym, d: st, ...(at ? { at } : {}), due: at ? cal ? nx + '-' + pad(R.last) : addD(at, R.grace) : i === 0 || st !== d ? st : cal ? ym + '-' + pad(R.last) : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym), w: w ? w.why : '' });
+      out.push({ k: ym, d: st, ...(at ? { at } : {}), due: at ? cal ? nx + '-' + pad(R.last) : addD(at, R.grace) : cal ? by5(st, R) : i === 0 || st !== d ? st : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym), w: w ? w.why : '' });
     }
     for (const x of f.extra || []) for (let i = 0; i < (x.every === 'month' ? 600 : 1); i++) {      // अलग फ़ीस-श्रेणी: एक बार या हर महीने
-      const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; const nx = x.after && x.every === 'month' ? addM(d.slice(0, 7), 1) : ''; if (nx && nx + '-01' > today && !(f.end && f.end < today)) break; out.push({ k: 'x', id: x.id, bt: x.bt, ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: nx ? nx + '-' + pad(R.last) : d, name: x.name, amt: x.amt, h: x.h, less: x.less });
+      const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; const nx = x.after && x.every === 'month' ? addM(d.slice(0, 7), 1) : ''; if (nx && nx + '-01' > today && !(f.end && f.end < today)) break; out.push({ k: 'x', id: x.id, bt: x.bt, ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: nx ? nx + '-' + pad(R.last) : x.every === 'month' ? by5(d, R) : d, name: x.name, amt: x.amt, h: x.h, less: x.less });
     }
     return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
   }
