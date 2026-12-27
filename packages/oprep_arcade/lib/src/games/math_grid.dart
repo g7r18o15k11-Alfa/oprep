@@ -514,7 +514,7 @@ class _MiniGrid extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / n;
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)), Paint()..color = AC.card2);
+    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, opCorner(8)), Paint()..color = AC.card2);
     final thin = Paint()
       ..color = AC.line
       ..strokeWidth = 1;
@@ -529,7 +529,7 @@ class _MiniGrid extends CustomPainter {
     canvas.drawLine(Offset(0, s * 2), Offset(s * 2, s * 2), thick);
     canvas.drawLine(Offset(s * 2, s), Offset(size.width, s), thick);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+      RRect.fromRectAndRadius(Offset.zero & size, opCorner(8)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3

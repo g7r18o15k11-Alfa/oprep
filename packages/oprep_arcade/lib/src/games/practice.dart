@@ -891,9 +891,51 @@ class _TypeRow extends StatelessWidget {
   static const _base = Duo(0xFF141927, 0xFFFFFFFF);
   static const _shape = SlantBorder(slant: 9);
 
+  /// लाइट: सादी सफ़ेद पंक्ति; चुनी हुई हल्की नीली
+  Widget _plain(bool on) => Semantics(
+        button: true,
+        enabled: on,
+        selected: selected,
+        label: note == null ? '$label, $count' : '$label, $note',
+        excludeSemantics: true,
+        child: PlainTap(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: Plain.strip),
+            margin: const EdgeInsets.only(bottom: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+            decoration: BoxDecoration(
+              color: selected ? Plain.tint : Plain.white,
+              borderRadius: opRadius(Plain.corner),
+              border: Border.all(color: selected ? Plain.blue : Plain.line),
+            ),
+            child: Row(children: [
+              _CheckBox(selected: selected),
+              const SizedBox(width: 9),
+              Expanded(
+                flex: 3,
+                child: Text(label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: body.copyWith(fontSize: 14, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? Plain.navy : on ? Plain.ink : Plain.muted, height: 1.15)),
+              ),
+              const SizedBox(width: 10),
+              if (note != null)
+                Expanded(
+                  flex: 2,
+                  child: Text(note!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(fontSize: 12, color: Plain.muted, fontWeight: FontWeight.w600, height: 1.15)),
+                )
+              else
+                Text('$count', style: numStyle(14, color: Plain.blue, weight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final on = onTap != null;
+    if (Plain.on) return _plain(on);
     // डिम = रंग का गहरा रूप (अँधेरे में भी पढ़ने लायक); चुना = पूरा रंग
     final dim = !selected;
     Color tone(Color c) => dim ? Color.lerp(c, _base, on ? 0.52 : 0.72)! : c;

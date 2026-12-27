@@ -157,7 +157,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
-                  child: DropdownButtonFormField<String?>(
+                  child: DropdownButtonFormField<String?>(elevation: Plain.on ? 0 : 8, 
                     key: const ValueKey('fv_subject'),
                     initialValue: subject,
                     isExpanded: true,

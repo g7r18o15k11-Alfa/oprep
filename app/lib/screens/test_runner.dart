@@ -2048,7 +2048,7 @@ class PaletteDot extends StatelessWidget {
               color: state == 0 ? G.s2 : C.tint(c, .85),
               shadows: current ? [OpGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
             ),
-            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : G.onFill(C.tint(c, .85), C.hi))),
+            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : Plain.on ? (state == 4 ? Plain.ink : Plain.white) : G.onFill(C.tint(c, .85), C.hi))),
           ),
           if (state == 3)
             Positioned(

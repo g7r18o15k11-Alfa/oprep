@@ -88,7 +88,7 @@ class LookCatalog {
     LookOption('sj_hindi', colors: [Duo(0xFFEF4444, 0xFFC62828)], icon: Icons.translate_rounded),
     LookOption('sj_english', colors: [Duo(0xFF3B82F6, 0xFF1457B8)], icon: Icons.abc_rounded),
     LookOption('sj_gk', colors: [Duo(0xFFEAB308, 0xFF1457B8)], icon: Icons.lightbulb_rounded),
-    LookOption('sj_computer', colors: [Duo(0xFF64748B, 0xFFB9C4D3)], icon: Icons.computer_rounded),
+    LookOption('sj_computer', colors: [Duo(0xFF64748B, 0xFF56657A)], icon: Icons.computer_rounded),
     LookOption('sj_physical', colors: [Duo(0xFF84CC16, 0xFF1457B8)], icon: Icons.directions_run_rounded),
   ];
 

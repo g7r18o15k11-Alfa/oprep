@@ -194,8 +194,8 @@ class ReportSheetState extends State<ReportSheet> {
             style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi),
             decoration: InputDecoration(
               hintText: s.t('rb_text_hint'),
-              hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFFB9C4D3)),
-              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFFB9C4D3), fontSize: 11),
+              hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A)),
+              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 11),
               isDense: true,
               filled: true,
               fillColor: const Duo(0xFF111633, 0xFFF3F6FA),

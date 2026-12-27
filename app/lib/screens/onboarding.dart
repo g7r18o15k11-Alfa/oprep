@@ -601,7 +601,7 @@ class ProfileFormState extends State<ProfileForm> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: fieldBox(error: error),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
+            child: DropdownButton<T>(elevation: Plain.on ? 0 : 8, 
               value: value,
               isExpanded: true,
               dropdownColor: C.card,

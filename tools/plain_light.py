@@ -14,7 +14,7 @@ SKIP = ('pay_screen.dart', 'pay_receipt.dart', 'pay_ui.dart', 'pro_plan_detail.d
 PAL = dict(white=0xFFFFFF, grey=0xF3F6FA, line=0xD5DCE6, edge=0xB9C4D3, ink=0x17212F, muted=0x56657A, faint=0x66758A,
            blue=0x1457B8, navy=0x123F86, tint=0xE6EEFA, tint2=0xDBE7F8, green=0x157A3C, greenInk=0x0F7036, greenTint=0xE6F4EB,
            red=0xC62828, redInk=0xC02020, redTint=0xFDEBEA, black=0x000000)
-VALS = set(PAL.values())
+VALS = set(PAL.values()) | {0x7FA3DA, 0x4A7CCB, 0xB9CDEB, 0x7D8CA1}  # आख़िरी चार: चार्ट के हल्के-गहरे नीले
 
 
 def hls(v):

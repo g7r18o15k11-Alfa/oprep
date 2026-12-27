@@ -377,8 +377,8 @@ class OpTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: ShapeDecoration(
-          shape: SlantBorder(slant: 5, side: BorderSide(color: fg.withValues(alpha: .45), width: 1)),
-          color: bg ?? fg.withValues(alpha: .12),
+          shape: SlantBorder(slant: 5, side: Plain.on ? BorderSide.none : BorderSide(color: fg.withValues(alpha: .45), width: 1)),
+          color: Plain.on ? (bg == null && (fg == G.muted || fg == G.text) ? Plain.grey : fg.withValues(alpha: .10)) : bg ?? fg.withValues(alpha: .12),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: size + 1, color: fg), const SizedBox(width: 3)],
@@ -386,7 +386,7 @@ class OpTag extends StatelessWidget {
             child: Text(text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk'], fontSize: size, fontWeight: FontWeight.w800, color: fg, height: 1.25)),
+                style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk'], fontSize: size, fontWeight: Plain.on ? FontWeight.w700 : FontWeight.w800, color: fg, height: 1.25)),
           ),
         ]),
       );

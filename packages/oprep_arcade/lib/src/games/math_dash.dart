@@ -429,11 +429,11 @@ class _MathDashScreenState extends State<MathDashScreen> with SingleTickerProvid
     Widget o(int k) => OptionTile(text: q.options[k].show(env.lang), numeric: true, big: true, state: st(k), onTap: _picked == null ? () => _answer(k) : null);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AC.card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(top: BorderSide(color: AC.orange, width: 2.5)),
-        boxShadow: [OpGlow(color: Color(0x99000000), blurRadius: 20)],
+        borderRadius: BorderRadius.vertical(top: opCorner(24)),
+        border: const Border(top: BorderSide(color: AC.orange, width: 2.5)),
+        boxShadow: const [OpGlow(color: Color(0x99000000), blurRadius: 20)],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -598,7 +598,7 @@ class DashPainter extends CustomPainter {
       canvas.drawRect(Rect.fromLTWH(x + 14, gy - 42, 6, 42), post);
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x - 22, gy - 48, 46, 10), const Radius.circular(3)), c);
       // "?" sign
-      final sign = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x + 1, gy - 70), width: 26, height: 26), const Radius.circular(7));
+      final sign = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x + 1, gy - 70), width: 26, height: 26), const Radius.circular(7)); // plain-ok: चिह्न की छोटी आकृति
       canvas.drawRRect(sign, Paint()..color = AC.lime);
       final tp = TextPainter(
         text: const TextSpan(

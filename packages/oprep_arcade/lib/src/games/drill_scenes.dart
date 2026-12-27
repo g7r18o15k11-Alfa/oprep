@@ -17,6 +17,13 @@ class RainSkyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
+    if (Plain.on) {
+      // सादा: कोरा मैदान और नीचे एक रेखा (जहाँ शब्द गिरते हैं)
+      canvas
+        ..drawRect(r, Paint()..color = Plain.white)
+        ..drawRect(Rect.fromLTWH(0, size.height - 2, size.width, 2), Paint()..color = Plain.edge);
+      return;
+    }
     canvas.drawRect(
       r,
       Paint()
@@ -284,6 +291,10 @@ class LiveBackdropPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
+    if (Plain.on) {
+      canvas.drawRect(rect, Paint()..color = Plain.white);
+      return;
+    }
     canvas.drawRect(
       rect,
       Paint()

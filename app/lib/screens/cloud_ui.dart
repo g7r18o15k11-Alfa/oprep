@@ -462,7 +462,7 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
                 if (i > 0) const SizedBox(width: 6),
                 Expanded(
                   child: Builder(builder: (context) {
-                    final pal = [const Duo(0xFFF5B700, 0xFF1457B8), const Duo(0xFFB8C2D0, 0xFFD5DCE6), const Duo(0xFFCD7F32, 0xFF1457B8)][(r.rank - 1).clamp(0, 2)];
+                    final pal = [const Duo(0xFFF5B700, 0xFF1457B8), const Duo(0xFFB8C2D0, 0xFF1457B8), const Duo(0xFFCD7F32, 0xFF1457B8)][(r.rank - 1).clamp(0, 2)];
                     final mine = r.uid == c.uid;
                     // छोटा फ़ोन: # और @ हटाकर वही जगह नाम को (नहीं तो केवल "@…" बचता था)
                     final tight = MediaQuery.sizeOf(context).width < 350;
@@ -470,7 +470,7 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
                       height: 34,
                       padding: EdgeInsets.fromLTRB(tight ? 6 : 8, 0, tight ? 8 : 12, 0),
                       decoration: ShapeDecoration(
-                        shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : pal, width: 1.4)),
+                        shape: SlantBorder(slant: 8, both: false, side: BorderSide(color: mine ? G.gold1 : Plain.on ? Plain.line : pal, width: 1.4)),
                         gradient: OpLinear(colors: [G.deep(pal, .55), const Duo(0xFF121730, 0xFFFFFFFF)]),
                       ),
                       child: Row(children: [
@@ -697,7 +697,7 @@ class BoardRowTile extends StatelessWidget {
   final int index;
 
   /// रैंक का रंग: 1 सोना · 2 चाँदी · 3 काँसा · बाकी स्टील-नीला; अपनी पंक्ति फ़िरोज़ी नियॉन
-  static Color colorFor(int rank, bool me) => me ? C.ol : (rank <= 3 ? Metal.forRank(rank).main : const Duo(0xFF6F8BB5, 0xFF1457B8));
+  static Color colorFor(int rank, bool me) => Plain.on ? Plain.blue : me ? C.ol : (rank <= 3 ? Metal.forRank(rank).main : const Duo(0xFF6F8BB5, 0xFF1457B8));
 
   @override
   Widget build(BuildContext context) {
@@ -1254,7 +1254,7 @@ class GroupChatScreenState extends State<GroupChatScreen> {
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: s.t('ch_hint'),
-                      hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFFB9C4D3)),
+                      hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A)),
                       isDense: true,
                       filled: true,
                       fillColor: const Duo(0xE6111633, 0xE6F3F6FA),

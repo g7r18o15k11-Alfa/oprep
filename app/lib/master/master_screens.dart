@@ -280,7 +280,7 @@ class MasterExamPicker extends StatelessWidget {
                     stats: [
                       mbStat(m.f('mb_n_q', {'n': _fmt(e.count('q'))}), fg: G.text),
                       if (e.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(e.count('own'))}), fg: G.gold1),
-                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFFC02020)),
+                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFF1457B8)),
                       if (e.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF0F7036)),
                     ],
                     trailing: e.id == current ? const SizedBox.shrink() : null,
@@ -872,8 +872,8 @@ class MasterPapersScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: MbStrip(
                   key: ValueKey('master_paper_${p.id}'),
-                  color: G.red,
-                  lead: MbIndex('${i + 1}', color: G.danger2),
+                  color: Plain.id(G.red),
+                  lead: MbIndex('${i + 1}', color: Plain.id(G.danger2)),
                   title: p.title(st.lang),
                   titleSize: 14.5,
                   stats: [

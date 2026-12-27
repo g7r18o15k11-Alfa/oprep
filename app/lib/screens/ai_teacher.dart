@@ -2323,7 +2323,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
                       hintText: hint,
                       hintMaxLines: 1,
-                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Duo(0xFF7A84A8, 0xFFB9C4D3), overflow: TextOverflow.ellipsis),
+                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Duo(0xFF7A84A8, 0xFF66758A), overflow: TextOverflow.ellipsis),
                     ),
                   ),
                 ),
@@ -2587,7 +2587,7 @@ class _TeacherRow extends StatelessWidget {
         label: switchLabel,
         child: SizedBox(
           width: size + 4,
-          height: compact ? 48 : size + 14,
+          height: compact ? 48 : size + (Plain.on ? 20 : 14),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

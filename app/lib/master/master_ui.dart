@@ -43,8 +43,8 @@ class MbIndex extends StatelessWidget {
   final IconData? icon;
   @override
   Widget build(BuildContext context) => Container(
-        width: 31,
-        height: 28,
+        width: Plain.on ? 26 : 31,
+        height: Plain.on ? 24 : 28,
         alignment: Alignment.center,
         decoration: ShapeDecoration(
           shape: const SlantBorder(slant: 6),
@@ -79,13 +79,13 @@ class MbStrip extends StatelessWidget {
     final body = Container(
       constraints: BoxConstraints(minHeight: Plain.h(50)),
       decoration: ShapeDecoration(
-        shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .55), width: 1.1)),
+        shape: ChamferShape(cut: 9, side: BorderSide(color: Plain.on ? Plain.line : k.withValues(alpha: .55), width: 1.1)),
         gradient: OpLinear(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFFFF)], stops: const [0, .6]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
-        Positioned(left: 0, top: 9, bottom: 0, child: Container(width: 4, color: k)),
+        Positioned(left: 0, top: Plain.on ? 0 : 9, bottom: 0, child: Container(width: Plain.on ? 3 : 4, color: k)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(11, 6, 8, 6),
+          padding: Plain.on ? const EdgeInsets.fromLTRB(10, 3, 8, 4) : const EdgeInsets.fromLTRB(11, 6, 8, 6),
           child: Row(children: [
             if (lead != null) ...[lead!, const SizedBox(width: 8)],
             Expanded(
@@ -131,6 +131,29 @@ class MbPapersBand extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
+    if (Plain.on) {
+      return Semantics(
+        button: true,
+        label: '$title, $count',
+        excludeSemantics: true,
+        child: PlainTap(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+            decoration: BoxDecoration(color: Plain.blue, borderRadius: opRadius(Plain.corner)),
+            child: Row(children: [
+              const Icon(Icons.description_rounded, color: Plain.white, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14, color: Plain.white, height: 1.15))),
+              const SizedBox(width: 6),
+              Text(count, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Plain.white, height: 1.2)),
+              const Icon(Icons.chevron_right_rounded, size: 18, color: Plain.white),
+            ]),
+          ),
+        ),
+      );
+    }
     const shape = SlantBorder(slant: 12);
     Widget band = Container(
       constraints: const BoxConstraints(minHeight: 52),

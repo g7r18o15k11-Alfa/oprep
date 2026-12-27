@@ -603,7 +603,7 @@ class StageMap extends StatelessWidget {
                           const SizedBox(height: 3),
                           Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: [for (var k = 0; k < 3; k++) Icon(Icons.star_rounded, size: 11, color: k < tp.starsAt(i) ? AC.gold : AC.line)],
+                            children: [for (var k = 0; k < 3; k++) Icon(Icons.star_rounded, size: 11, color: k < tp.starsAt(i) ? AC.gold : Plain.on ? Plain.edge : AC.line)],
                           ),
                         ],
                       ),

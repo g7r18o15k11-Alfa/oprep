@@ -45,6 +45,7 @@ import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'aaj_feedback_test.dart' show fonts;
 import 'flutter_test_config.dart' show lowContrast;
+import 'plain_check.dart';
 import 'screens_test.dart' as x;
 import 'screens_test.dart' show seeded;
 
@@ -130,6 +131,10 @@ void main() {
           // "₹" सिक्के की नक्काशी है, पढ़ने का पाठ नहीं; दोनों थीम में एक जैसी
           if (r.startsWith('BAD') && !r.contains('\t₹\t')) bad.add('$name [$lang] धुंधला: ${r.replaceAll('\t', ' ')}');
         }
+        // लाइट का सादा रूप (निदेशक, 27 दिसं): केवल सफ़ेद, नीला, लाल, हरा, काला; कटे कोने, चमक, ढाल नहीं
+        final off = offPalette(px, w, h);
+        if (off != null) bad.add('$name [$lang] मंज़ूर रंगों से बाहर: #${off.$3} ${off.$1} पिक्सेल, ${off.$2}');
+        bad.addAll(plainShapeFaults(WidgetsBinding.instance.rootElement!).map((x) => '$name [$lang] $x'));
       }
     }
     if (diff(fresh['light']!, fresh['dark']!) < 250) bad.add('$name: लाइट और डार्क लगभग एक जैसे');

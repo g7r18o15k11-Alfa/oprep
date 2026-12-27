@@ -124,9 +124,11 @@ ThemeData buildTheme() {
     snackBarTheme: SnackBarThemeData(
       backgroundColor: const Duo(0xFF11162A, 0xFFFFFFFF),
       behavior: SnackBarBehavior.floating,
+      elevation: Duo.light ? 0 : null,
       shape: RoundedRectangleBorder(borderRadius: opRadius(10), side: const BorderSide(color: Duo(0x99FFB300, 0x991457B8))),
       contentTextStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: C.text),
     ),
+    popupMenuTheme: Duo.light ? PopupMenuThemeData(elevation: 0, color: Plain.white, surfaceTintColor: Plain.white, shape: RoundedRectangleBorder(borderRadius: opRadius(6), side: const BorderSide(color: Plain.edge))) : null,
     // निदेशक (दूसरा फ़ीडबैक भाग 2, "स्थायी नियम" 2): पूरे ऐप में कोई ओवल/पिल बटन या chip नहीं — Material के हर बटन और
     // chip का default आकार (M3 में StadiumBorder) यहीं से तिरछे किनारे वाला आयत
     filledButtonTheme: const FilledButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(SlantBorder(slant: 8)))),
@@ -137,8 +139,8 @@ ThemeData buildTheme() {
     floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: SlantBorder(slant: 10)),
     chipTheme: const ChipThemeData(shape: SlantBorder(slant: 7)),
     // दौर 2 (जाँच-रिपोर्ट #17): हर स्टॉक AlertDialog / नीचे का sheet — M3 का बड़ा गोल (28) आकार नहीं, कटे कोने + पतली सुनहरी किनार
-    dialogTheme: const DialogThemeData(backgroundColor: C.card, shape: ChamferShape(cut: 14, side: BorderSide(color: Duo(0xFF8A6A1E, 0xFF1457B8), width: 1.2))),
-    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.card, shape: ChamferShape(cut: 16, side: BorderSide(color: Duo(0xFF8A6A1E, 0xFF1457B8), width: 1.2))),
+    dialogTheme: DialogThemeData(elevation: Duo.light ? 0 : null, backgroundColor: C.card, shape: const ChamferShape(cut: 14, side: BorderSide(color: Duo(0xFF8A6A1E, 0xFF1457B8), width: 1.2))),
+    bottomSheetTheme: BottomSheetThemeData(elevation: Duo.light ? 0 : null, backgroundColor: C.card, shape: const ChamferShape(cut: 16, side: BorderSide(color: Duo(0xFF8A6A1E, 0xFF1457B8), width: 1.2))),
     dividerTheme: const DividerThemeData(color: C.line, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: C.nav,

@@ -571,7 +571,7 @@ class CaTagPicker extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String?>(
+                  child: DropdownButton<String?>(elevation: Plain.on ? 0 : 8, 
                     key: const ValueKey('ca_tag_dd'),
                     value: cur,
                     isExpanded: true,

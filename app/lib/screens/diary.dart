@@ -187,14 +187,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             onTap: () => _list(_Fold(f)),
                             trailing: IconButton(tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, size: 20, color: C.muted), onPressed: () => _folderMenu(f)),
                           ),
-                        if (all.isNotEmpty) KitHead(s.t('dy_subjects'), color: G.green),
+                        if (all.isNotEmpty) KitHead(s.t('dy_subjects'), color: Plain.id(G.green)),
                         for (final x in d.subjects((n) => diarySubject(st, n)))
                           KitRow(
                             key: ValueKey('dy_s_${x.id}'),
                             icon: Icons.menu_book_rounded,
                             title: x.name.isEmpty ? s.t('dy_other') : x.name,
                             sub: s.f('dy_n', {'n': x.count}),
-                            color: G.green,
+                            color: Plain.id(G.green),
                             onTap: () => _list(_Sub(x.id, x.name)),
                           ),
                         if (d.trash.isNotEmpty) ...[

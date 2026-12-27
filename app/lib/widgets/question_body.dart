@@ -199,12 +199,12 @@ class MatchTable extends StatelessWidget {
         defaultVerticalAlignment: TableCellVerticalAlignment.top,
         border: TableBorder.all(color: C.line, borderRadius: opRadius(12)),
         children: [
-          TableRow(decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), children: [head(h1), head(h2)]),
+          TableRow(decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: BorderRadius.vertical(top: opCorner(12))), children: [head(h1), head(h2)]),
           for (var i = 0; i < rows; i++)
             TableRow(
               decoration: BoxDecoration(
                   color: C.card,
-                  borderRadius: i == rows - 1 ? const BorderRadius.vertical(bottom: Radius.circular(12)) : null),
+                  borderRadius: i == rows - 1 ? BorderRadius.vertical(bottom: opCorner(12)) : null),
               children: [cell(i < l1.length ? l1[i] : null, color: i < l1.length ? pairColor(l1[i].label, i) : null), cell(i < l2.length ? l2[i] : null)],
             ),
         ],
@@ -311,7 +311,7 @@ class MatchAnswerTable extends StatelessWidget {
           border: TableBorder.all(color: C.line, borderRadius: opRadius(8)),
           children: [
             TableRow(
-              decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: const BorderRadius.vertical(top: Radius.circular(8))),
+              decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: BorderRadius.vertical(top: opCorner(8))),
               children: [head(lay.h1 ?? s.t('match_l1')), head(lay.h2 ?? s.t('match_l2'))],
             ),
             for (final (i, a) in lay.l1.indexed)
@@ -321,7 +321,7 @@ class MatchAnswerTable extends StatelessWidget {
                 return TableRow(
                   decoration: BoxDecoration(
                     color: bad == null ? C.card : C.tint(C.hard, .10),
-                    borderRadius: i == n - 1 ? const BorderRadius.vertical(bottom: Radius.circular(8)) : null,
+                    borderRadius: i == n - 1 ? BorderRadius.vertical(bottom: opCorner(8)) : null,
                   ),
                   children: [
                     Padding(padding: pad, child: line(a, pairColor(a.label, i), C.text)),
@@ -385,10 +385,10 @@ class _AssertionView extends StatelessWidget {
           width: double.infinity,
           margin: EdgeInsets.only(bottom: dense ? 5 : 10),
           padding: dense ? const EdgeInsets.fromLTRB(9, 4, 8, 5) : const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: C.card,
-            borderRadius: BorderRadius.horizontal(right: Radius.circular(12)),
-            border: Border(left: BorderSide(color: C.mcq, width: 3)),
+            borderRadius: BorderRadius.horizontal(right: opCorner(12)),
+            border: const Border(left: BorderSide(color: C.mcq, width: 3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: TextStyle(fontSize: dense ? 12.5 : 13.5, fontWeight: FontWeight.w800, color: C.mcq, height: 1.3)),

@@ -226,7 +226,7 @@ class AppDrawer extends StatelessWidget {
     final stripH = MediaQuery.textScalerOf(context).scale(40).clamp(40.0, 50.0);
     return _GlowEdge(
       child: ClipRRect(
-        borderRadius: const BorderRadius.horizontal(right: Radius.circular(18)),
+        borderRadius: BorderRadius.horizontal(right: opCorner(18)),
         child: Glass(
           blur: true,
           chamfer: true,
@@ -314,7 +314,7 @@ class AppDrawer extends StatelessWidget {
                   tag: s.t('dr2_rec'),
                   onTap: () => run((c) => startAppRecording(navigatorKey.currentContext ?? c)),
                 ),
-                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Duo(0xFF64748B, 0xFFB9C4D3), children: app),
+                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Duo(0xFF64748B, 0xFF56657A), children: app),
                 _Section(id: 'help', icon: Icons.support_agent_rounded, title: s.t('dr_g_help'), color: G.cyan, children: help),
                 const SizedBox(height: 6),
                 // सबसे आख़िर में: "ALFA Academy के बारे में"
@@ -489,7 +489,7 @@ class _Item extends StatelessWidget {
                 colors: gold ? const [Duo(0xFF3A2B0B, 0xFFFFFFFF), Duo(0xFF1E170A, 0xFFFFFFFF)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFFFF)],
               ),
               border: Border(left: BorderSide(color: edge, width: 3)),
-              borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
+              borderRadius: BorderRadius.horizontal(right: opCorner(8)),
             ),
             child: Row(children: [
               _GlossTile(icon, edge, size: 24),

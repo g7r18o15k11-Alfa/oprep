@@ -416,10 +416,10 @@ class _DropRowState extends State<_DropRow> {
     final _DropRow(:icon, :footer, :color, :title, :sub, :open, :onTap, :children, :note) = widget;
     final bar = widget.controller ?? _own;
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.only(top: Plain.gap(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Box(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: EdgeInsets.symmetric(horizontal: Plain.on ? 10 : 14, vertical: Plain.on ? 4 : 9),
           onTap: onTap,
           child: Row(children: [
             Icon(icon, color: color, size: 26),

@@ -3,6 +3,8 @@
 // लाइट थीम की जाँच: `flutter test --update-goldens --dart-define=LOOK=light [--dart-define=LOOK_OUT=/tmp/light] test/x_test.dart`
 // तब वही सारे golden पन्ने लाइट में बनते हैं (LOOK_OUT में, goldens/ नहीं छूता), और हर चित्र पर हर दिखते पाठ/आइकन का
 // contrast नापा जाता है; हर पाठ LOOK_OUT/contrast_*.tsv में, 3:1 से कम पर BAD (फ़ाइल:पंक्ति सहित)।
+// लाइट में साथ-साथ plain_*.tsv: मंज़ूर रंगों से बाहर का रंग, कटा कोना, चमक, ढाल; और seen_*.txt: कोड की कौन-सी पंक्ति किस चित्र में दिखी
+// (tools/plain_inventory.py इसी से बताता है कि कौन-सा पन्ना/खिड़की/सूचना अब तक किसी चित्र में नहीं)।
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -13,6 +15,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo;
+
+import 'plain_check.dart';
 
 const _look = String.fromEnvironment('LOOK');
 const _out = String.fromEnvironment('LOOK_OUT', defaultValue: '/tmp/light');
@@ -42,8 +46,40 @@ class _LookComparator extends GoldenFileComparator {
     if (rows.isNotEmpty) {
       await File('$_out/contrast_${name.replaceAll('.png', '')}.tsv').writeAsString([for (final r in rows) '$name\t$r\n'].join());
     }
+    if (_look == 'light') {
+      final off = offPalette(px, img.width, img.height);
+      final bad = [
+        if (off != null) 'रंग\t${off.$1}\t#${off.$3}\t${off.$2.left.toInt()},${off.$2.top.toInt()},${off.$2.right.toInt()},${off.$2.bottom.toInt()}',
+        for (final x in plainShapeFaults(WidgetsBinding.instance.rootElement!)) 'आकार\t$x',
+      ];
+      if (bad.isNotEmpty) await File('$_out/plain_${name.replaceAll('.png', '')}.tsv').writeAsString([for (final r in bad) '$name\t$r\n'].join());
+      final fresh = _locations().difference(_seen);
+      _seen.addAll(fresh);
+      if (fresh.isNotEmpty) await File('$_out/seen_${name.replaceAll('.png', '')}.txt').writeAsString([for (final r in fresh) '$name\t$r\n'].join());
+    }
     img.dispose();
   }
+}
+
+final _seen = <String>{};
+
+/// पर्दे के हर widget की बनने की जगह (फ़ाइल:पंक्ति), केवल अपना कोड
+Set<String> _locations() {
+  final out = <String>{};
+  final d = InspectorSerializationDelegate(service: WidgetInspectorService.instance);
+  void walk(Element e) {
+    final w = e.widget;
+    if (w is Offstage && w.offstage) return;
+    final l = e.toDiagnosticsNode().toJsonMap(d)['creationLocation'];
+    if (l is Map) {
+      final m = RegExp(r'/((?:app|packages/\w+)/lib/.*)$').firstMatch('${l['file']}');
+      if (m != null && !'${l['file']}'.contains('/flutter/')) out.add('${m[1]}:${l['line']}');
+    }
+    e.visitChildren(walk);
+  }
+
+  walk(WidgetsBinding.instance.rootElement!);
+  return out;
 }
 
 double _lum(int r, int g, int b) {

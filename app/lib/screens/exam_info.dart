@@ -178,7 +178,7 @@ class _Section extends StatelessWidget {
             trailing: DropArrow(open: open, color: open ? C.notes : C.muted),
             key: PageStorageKey(id),
             tilePadding: const EdgeInsets.only(left: 12, right: 8),
-            minTileHeight: 44,
+            minTileHeight: Plain.h(44),
             dense: true,
             visualDensity: VisualDensity.compact,
             childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -192,7 +192,7 @@ class _Section extends StatelessWidget {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                  constraints: BoxConstraints.tightFor(width: 40, height: Plain.on ? 34 : 40),
                   tooltip: s.t('listen'),
                   onPressed: onSpeak,
                   icon: Icon(speaking ? Icons.stop_circle_rounded : Icons.volume_up_rounded, color: speaking ? C.yellow : C.notes),

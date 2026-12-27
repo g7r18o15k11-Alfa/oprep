@@ -957,7 +957,7 @@ class _CommInputSheetState extends State<_CommInputSheet> {
               prefixStyle: TextStyle(fontWeight: FontWeight.w800, color: pal.accent, fontSize: 16),
               labelText: f.label,
               labelStyle: const TextStyle(color: Duo(0xFFA9B2D6, 0xFF56657A)),
-              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFFB9C4D3), fontSize: 11),
+              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 11),
               isDense: true,
               filled: true,
               fillColor: const Duo(0xFF111633, 0xFFF3F6FA),
@@ -1005,9 +1005,9 @@ InputDecoration commInputDeco(String hint, {Color? color, String? counter}) {
   OutlineInputBorder b(Color c, [double w = 1.2]) => OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: c, width: w));
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(fontFamily: 'Mukta', color: Duo(0xFF7A84A8, 0xFFB9C4D3), fontSize: 14),
+    hintStyle: const TextStyle(fontFamily: 'Mukta', color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 14),
     counterText: counter,
-    counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFFB9C4D3), fontSize: 11),
+    counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF66758A), fontSize: 11),
     isDense: true,
     filled: true,
     fillColor: const Duo(0xE6101532, 0xE6FFFFFF),

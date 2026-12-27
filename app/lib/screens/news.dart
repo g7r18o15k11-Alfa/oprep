@@ -331,7 +331,7 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
 
   Widget _card(AppState st, int n, NewsItem x) {
     final (t, p) = x.text(st.lang);
-    final c = _catColor[x.cat] ?? G.pyq;
+    final c = Plain.id(_catColor[x.cat] ?? G.pyq);
     return Container(
       key: ValueKey('news_item_$n'),
       margin: const EdgeInsets.only(bottom: 7),

@@ -126,6 +126,9 @@ class OpTextGlow extends Shadow {
 }
 
 /// `BorderRadius.circular`: लाइट में ज़्यादा से ज़्यादा 6
+/// एक कोने की गोलाई (जहाँ `BorderRadius.only/vertical/horizontal` चाहिए)
+Radius opCorner(double r) => Radius.circular(Duo.light ? math.min(r, Plain.corner) : r);
+
 BorderRadius opRadius(double r) => BorderRadius.circular(Duo.light ? math.min(r, Plain.corner) : r);
 
 /// भराव का हल्का/गहरा रूप (ढाल के सिरे, बटन की किनार): लाइट में वही रंग, नया रंग नहीं बनता

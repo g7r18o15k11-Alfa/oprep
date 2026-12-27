@@ -53,8 +53,8 @@ class PillButton extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 3),
             child: Container(
               width: expand ? double.infinity : null,
-              constraints: BoxConstraints(minHeight: dense ? 42 : 46),
-              padding: EdgeInsets.symmetric(horizontal: dense ? 14 : 18, vertical: 5),
+              constraints: BoxConstraints(minHeight: Plain.on ? (dense ? 30 : 34) : (dense ? 42 : 46)),
+              padding: EdgeInsets.symmetric(horizontal: dense ? 14 : 18, vertical: Plain.on ? 3 : 5),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 10),
                 gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
@@ -71,7 +71,7 @@ class PillButton extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: (dense ? body : h3).copyWith(color: f, fontWeight: FontWeight.w800, height: 1.15),
+                      style: (dense || Plain.on ? body : h3).copyWith(color: f, fontWeight: FontWeight.w800, height: 1.15),
                     ),
                   ),
                   if (trailing != null) ...[
@@ -543,9 +543,11 @@ class GoldRibbon extends StatelessWidget {
   final Widget? trailing;
 
   static const ink = Duo(0xFF1A1205, 0xFFFFFFFF);
-  static const shape = BeveledRectangleBorder(
-    borderRadius: BorderRadius.only(topLeft: Radius.circular(9), bottomRight: Radius.circular(9)),
-  );
+  static ShapeBorder get shape => Plain.on
+      ? RoundedRectangleBorder(borderRadius: opRadius(Plain.corner))
+      : const BeveledRectangleBorder(
+          borderRadius: BorderRadius.only(topLeft: Radius.circular(9), bottomRight: Radius.circular(9)), // plain-ok: केवल डार्क
+        );
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -553,9 +555,9 @@ class GoldRibbon extends StatelessWidget {
     child: Container(
       constraints: const BoxConstraints(minHeight: 30),
       padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
-      decoration: const ShapeDecoration(
+      decoration: ShapeDecoration(
         shape: shape,
-        gradient: OpLinear(colors: [Duo(0xFFC9962A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
+        gradient: const OpLinear(colors: [Duo(0xFFC9962A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -598,7 +600,7 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
   }
 
   void _sync() {
-    if (widget.still) {
+    if (widget.still || Plain.on) {
       _shine.stop();
       _enter.value = 1;
     } else {
@@ -627,8 +629,8 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
       child: CustomPaint(
         foregroundPainter: widget.still ? null : _ShinePainter(_shine),
         child: Container(
-          constraints: BoxConstraints(minHeight: Plain.h(36)),
-          padding: const EdgeInsets.fromLTRB(10, 4, 22, 4),
+          constraints: BoxConstraints(minHeight: Plain.on ? 28 : 36),
+          padding: Plain.on ? const EdgeInsets.fromLTRB(8, 2, 10, 2) : const EdgeInsets.fromLTRB(10, 4, 22, 4),
           decoration: const BoxDecoration(
             gradient: OpLinear(
               begin: Alignment.topCenter,
@@ -677,6 +679,7 @@ class _SlantClip extends CustomClipper<Path> {
   const _SlantClip();
   @override
   Path getClip(Size s) {
+    if (Plain.on) return Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & s, opCorner(Plain.corner)));
     const cut = 12.0;
     return Path()
       ..moveTo(0, 0)

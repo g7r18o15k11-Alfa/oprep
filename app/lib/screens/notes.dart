@@ -474,24 +474,24 @@ class ReaderSurface extends StatelessWidget {
 
   /// सतह का रंग (फ़िल्टर से पहले)। गहरे रंगों में सिर्फ़ पृष्ठभूमि बदलती है, अक्षर वही सफ़ेद/रंगीन।
   static Color bgFor(ReadTheme t) => Duo.light
-      ? const Duo(0xFFFFFDF6, 0xFFFFFFFF)
+      ? Colors.white
       : switch (t) {
         ReadTheme.amoled => Colors.black,
-        ReadTheme.dark => const Duo(0xFF0C1020, 0xFFFFFFFF),
-        ReadTheme.slate => const Duo(0xFF1C2026, 0xFFFFFFFF),
-        ReadTheme.green => const Duo(0xFF0C1A15, 0xFFFFFFFF),
+        ReadTheme.dark => const Color(0xFF0C1020), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.slate => const Color(0xFF1C2026), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.green => const Color(0xFF0C1A15), // plain-ok: छात्र का चुना पढ़ने का रंग
         // उलटने पर लगभग सफ़ेद/सेपिया
-        ReadTheme.sepia || ReadTheme.light => const Duo(0xFF0E0E10, 0xFFFFFFFF),
+        ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10), // plain-ok: छात्र का चुना पढ़ने का रंग
       };
 
   /// 🎨 पत्रक के नमूने का रंग (जैसा पन्ना दिखेगा)
   static Color swatchFor(ReadTheme t) => switch (t) {
         ReadTheme.amoled => Colors.black,
-        ReadTheme.dark => const Duo(0xFF0C1020, 0xFFFFFFFF),
-        ReadTheme.slate => const Duo(0xFF1C2026, 0xFFFFFFFF),
-        ReadTheme.green => const Duo(0xFF0C1A15, 0xFFFFFFFF),
-        ReadTheme.sepia => const Duo(0xFFF1E0BC, 0xFF1457B8),
-        ReadTheme.light => Duo.light ? const Duo(0xFFFFFDF6, 0xFFFFFFFF) : const Duo(0xFFF2F2F2, 0xFFFFFFFF),
+        ReadTheme.dark => const Color(0xFF0C1020), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.slate => const Color(0xFF1C2026), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.green => const Color(0xFF0C1A15), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.sepia => const Color(0xFFF1E0BC), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.light => Duo.light ? Colors.white : const Color(0xFFF2F2F2), // plain-ok: छात्र का चुना पढ़ने का रंग
       };
 
   @override
@@ -771,7 +771,7 @@ class _Swatch extends StatelessWidget {
             child: Stack(children: [
               Center(
                 child: Text('अ',
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Duo(0xFF1B1B1F, 0xFFFFFFFF) : Colors.white)),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Duo(0xFF1B1B1F, 0xFF17212F) : Colors.white)),
               ),
               if (selected)
                 Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: light ? const Duo(0xFF7F5200, 0xFF1457B8) : const Duo(0xFFFFB300, 0xFF1457B8))),

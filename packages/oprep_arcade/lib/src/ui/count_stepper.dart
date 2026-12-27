@@ -100,16 +100,16 @@ class _CountStepperState extends State<CountStepper> {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: on ? Color.alphaBlend(a.withValues(alpha: .18), AC.card) : AC.card2,
+        color: Plain.on ? Plain.white : on ? Color.alphaBlend(a.withValues(alpha: .18), AC.card) : AC.card2,
         shape: RoundedRectangleBorder(
           borderRadius: opRadius(14),
-          side: BorderSide(color: on ? a : AC.line, width: 1.6),
+          side: BorderSide(color: Plain.on ? Plain.line : on ? a : AC.line, width: Plain.on ? 1 : 1.6),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: key,
           onTap: on ? tap : null,
-          child: SizedBox(width: 52, height: 52, child: Icon(icon, size: 28, color: on ? a : AC.faint)),
+          child: SizedBox(width: Plain.on ? 44 : 52, height: Plain.on ? 36 : 52, child: Icon(icon, size: Plain.on ? 22 : 28, color: on ? a : AC.faint)),
         ),
       ),
     );
@@ -128,7 +128,7 @@ class _CountStepperState extends State<CountStepper> {
             const SizedBox(width: 10),
             Expanded(
               child: SizedBox(
-                height: 52,
+                height: Plain.on ? 36 : 52,
                 child: TextField(
                   key: const ValueKey('count_field'),
                   controller: _c,
@@ -137,20 +137,20 @@ class _CountStepperState extends State<CountStepper> {
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-                  style: numStyle(26, color: AC.text, weight: FontWeight.w800),
+                  style: numStyle(Plain.on ? 19 : 26, color: AC.text, weight: FontWeight.w800),
                   cursorColor: a,
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
                     fillColor: const Duo(0xFF1A2130, 0xFFF3F6FA),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: Plain.on ? 6 : 10),
                     suffixIcon: Icon(Icons.edit_rounded, size: 18, color: a.withValues(alpha: .9)),
                     suffixIconConstraints: const BoxConstraints(minWidth: 34),
                     prefixIconConstraints: const BoxConstraints(minWidth: 34),
                     prefixIcon: const SizedBox(width: 34),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: opRadius(14),
-                      borderSide: const BorderSide(color: Duo(0xFF66718A, 0xFFB9C4D3), width: 1.5),
+                      borderSide: BorderSide(color: const Duo(0xFF66718A, 0xFFB9C4D3), width: Plain.on ? 1 : 1.5),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: opRadius(14),
