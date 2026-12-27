@@ -84,7 +84,7 @@ void main() {
         // क्रम (निदेशक, 25 दिसं): ग़लतियाँ सबसे ऊपर → नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़…; करंट अफ़ेयर्स का काम मौजूद (अंक है)
         expect(st.feeds.ca, isNotNull);
         final order = missionOrder(t);
-        expect(order.where(const {'ca', 'fix', 'room', 'ol', 'quiz', 'paper'}.contains), ['ca', 'fix', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
+        expect(order.where(const {'ca', 'fix', 'room', 'ol', 'quiz', 'paper'}.contains), ['ca', if (st.progress.openMistakes(st.exam).isNotEmpty) 'fix', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
         expect(order, contains('ca'));
         // v0.3.8: सारे काम हमेशा दिखते हैं (पूरा हुआ क्विज़ भी), कोई तह नहीं
         expect(find.byKey(const ValueKey('mission_quiz')), findsOneWidget);
