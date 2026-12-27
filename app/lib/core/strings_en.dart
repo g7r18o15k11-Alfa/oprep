@@ -1180,6 +1180,7 @@ const Map<String, String> stringsEn = {
   'address_v': 'Insan School Campus, Kishanganj, Bihar',
   'website': 'Website',
   'about_trial': 'This is a trial version — if something looks wrong, tell us on Telegram or email.',
+  'about_fault': 'If something looks wrong, tell us on Telegram or email.',
 
   'info_checked': 'Checked on: {d}',
   'info_hindi_only': 'Official information is in Hindi.',
@@ -1535,6 +1536,7 @@ const Map<String, String> stringsEn = {
   'use_essentials': 'OP Essentials',
   'essentials_tag': 'Master the kit, become an advanced player',
   'use_essentials_s': 'Beginner free · Intermediate {a} · Advanced {b} coins (per kit) · all open in Pro',
+  'use_essentials_s_p': 'Beginner free · Intermediate {a} · Advanced {b} coins (per kit)',
   'essentials_soon': 'An Essential Kit for every subject: learn from tables → flashcards → quick test. Content is being prepared — coming in the next update.',
   'qt_simple': 'Direct questions',
   'qt_statement': 'Statements',
@@ -2618,6 +2620,7 @@ const Map<String, String> stringsEn = {
   // गेम-रूप चरण A: साइड पैनल · AI टीचर (जल्द) · ग़लती-डायरी खाली · सेटिंग-समूह
   'dr2_g_games': 'Brain games',
   'dr2_g_coins': 'Coins and premium',
+  'dr2_g_coins_p': 'Coins',
   'dr2_g_app': 'Settings and profile',
   'dr2_ai': 'AI Teacher — ask a doubt',
   'dr2_rec': 'REC',

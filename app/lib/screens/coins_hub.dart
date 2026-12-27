@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:oprep_avatar/oprep_avatar.dart' show ShopCatalog;
 
+import '../core/flavor.dart';
 import '../widgets/photo_avatar.dart' show MyPhotoOr;
 import '../content/essentials.dart';
 import '../core/app_state.dart';
@@ -63,7 +64,7 @@ List<CoinUse> coinUses(AppState st) => [
         id: 'essentials',
         icon: Icons.style_rounded,
         titleKey: 'use_essentials',
-        subKey: 'use_essentials_s',
+        subKey: Flavor.isDirect ? 'use_essentials_s' : 'use_essentials_s_p',
         subArgs: {'a': KitPrices.price(KitLevel.intermediate), 'b': KitPrices.price(KitLevel.advanced)},
         status: st.repo.essentialsIfLoaded(st.exam).ready ? CoinUseStatus.ready : CoinUseStatus.soon,
         open: (c) => openEssentials(c),

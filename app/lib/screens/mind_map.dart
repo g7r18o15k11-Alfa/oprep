@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart' show AndroidWebViewController;
 
+import '../core/flavor.dart';
 import '../content/mind_map_access.dart';
 import '../content/mind_map_repo.dart';
 import '../content/models.dart' show Manifest;
@@ -99,10 +100,14 @@ List<String> mindMapChapterJs(String id, String json, {int size = 200000}) {
 
 /// पेज लोड होने पर डाला जाने वाला शिम (पैकेज की फ़ाइलें अपरिवर्तित रहती हैं)
 @visibleForTesting
-String mindMapShimJs({required bool pro, bool light = false}) => '''
+String mindMapShimJs({required bool pro, bool light = false, bool? shop}) => '''
 (function(){
   if (window.__oprepShell) return; window.__oprepShell = 1;
   var post = function(o){ try { $kMindMapChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
+  // "OPrep जल्द आ रहा है" इसी ऐप के भीतर बेमानी है; Play में न ख़रीद है न ताला, तो "प्रीमियम चालू" भी नहीं
+  var css = document.createElement('style');
+  css.textContent = '.ab-r.dim{display:none!important}${(shop ?? Flavor.isDirect) ? '' : '.prem-ok,.dr-i[data-act="unlock"]{display:none!important}'}';
+  document.head.appendChild(css);
   window.Android = window.Android || {};
   window.Android.openUrl = function(u){ post({t:'url', u:String(u)}); };
   window.Android.getChap = function(id){ post({t:'chap', u:String(id)}); };

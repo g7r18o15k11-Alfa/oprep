@@ -1196,6 +1196,7 @@ const Map<String, String> stringsHi = {
   'address_v': 'इंसान स्कूल कैंपस, किशनगंज, बिहार',
   'website': 'वेबसाइट',
   'about_trial': 'यह ट्रायल संस्करण है — गड़बड़ी दिखे तो Telegram या ईमेल पर बताएँ।',
+  'about_fault': 'गड़बड़ी दिखे तो Telegram या ईमेल पर बताएँ।',
 
   // परीक्षा-जानकारी
   'info_checked': 'जाँच की तारीख़: {d}',
@@ -1553,6 +1554,7 @@ const Map<String, String> stringsHi = {
   'use_essentials': 'OP Essentials',
   'essentials_tag': 'किट पक्की करो, एडवांस प्लेयर बनो',
   'use_essentials_s': 'शुरुआत मुफ़्त · इंटरमीडिएट {a} · एडवांस {b} सिक्के (हर किट) · Pro में सब खुला',
+  'use_essentials_s_p': 'शुरुआत मुफ़्त · इंटरमीडिएट {a} · एडवांस {b} सिक्के (हर किट)',
   'essentials_soon': 'हर विषय की Essential Kit: तालिका से सीखें → फ़्लैशकार्ड → तेज़ परीक्षा। सामग्री तैयार हो रही है — अगले अपडेट में।',
   'qt_simple': 'सीधे प्रश्न',
   'qt_statement': 'कथन वाले',
@@ -2636,6 +2638,7 @@ const Map<String, String> stringsHi = {
   // गेम-रूप चरण A: साइड पैनल · AI टीचर (जल्द) · ग़लती-डायरी खाली · सेटिंग-समूह
   'dr2_g_games': 'दिमाग़ी खेल',
   'dr2_g_coins': 'सिक्के और प्रीमियम',
+  'dr2_g_coins_p': 'सिक्के',
   'dr2_g_app': 'सेटिंग और प्रोफ़ाइल',
   'dr2_ai': 'AI टीचर — डाउट पूछें',
   'dr2_rec': 'REC',

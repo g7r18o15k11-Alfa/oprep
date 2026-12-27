@@ -1,0 +1,112 @@
+// Play वाले build (flavor oprep) में ख़रीद, ट्रायल या "सीधा APK" का कोई शब्द न दिखे; Direct जैसा था वैसा रहे।
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oprep/cloud/cloud_service.dart';
+import 'package:oprep/cloud/doc_store.dart';
+import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/flavor.dart';
+import 'package:oprep/content/models.dart';
+import 'package:oprep/screens/about.dart';
+import 'package:oprep/screens/coins_hub.dart';
+import 'package:oprep/screens/login_gate.dart';
+import 'package:oprep/screens/mind_map.dart' show mindMapShimJs;
+import 'package:oprep/screens/papers.dart';
+import 'package:oprep/widgets/app_drawer.dart';
+
+import 'screens_test.dart' show seeded, app, teardown;
+import 'support/test_fonts.dart';
+
+final _bad = RegExp(r'ट्रायल|प्रीमियम|\bPro\b|\bPRO\b|APK|रिचार्ज|UPI|Razorpay|\btrial\b|\bpremium\b|\brecharge\b', caseSensitive: false);
+
+Iterable<String> _texts(WidgetTester t) => [
+  for (final w in t.widgetList<RichText>(find.byType(RichText, skipOffstage: false))) w.text.toPlainText(),
+];
+
+Future<void> _pump(WidgetTester t, [int n = 12]) async {
+  for (var i = 0; i < n; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+    await t.pump(const Duration(milliseconds: 120));
+  }
+}
+
+/// Firebase चालू, खाता अभी नहीं जुड़ा, आयु बता दी (ताकि असली login पन्ना दिखे)
+Future<AppState> _signedOut(WidgetTester t, String lang) async {
+  final st = await seeded(t, lang: lang, cloud: (c) => CloudService(store: MemoryDocStore(now: c.now), auth: MemoryAuth(nextUid: 'u_aarav')));
+  st.answerAdult(true);
+  return st;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('oprep/device'), (c) async => c.method == 'simCountry' ? 'in' : null);
+    await loadAppFonts();
+  });
+  tearDown(() => Flavor.debugOverride = null);
+
+  /// लंबा पर्दा, ताकि सूची की सारी पंक्तियाँ बनें
+  void tall(WidgetTester t) {
+    t.view
+      ..physicalSize = const Size(400, 6000)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+  }
+
+  final pages = <String, Widget Function()>{
+    'login': () => const Scaffold(body: LoginGate()),
+    'drawer': () => const Scaffold(body: SizedBox(width: 304, child: AppDrawer())),
+    'about': () => const AboutScreen(),
+    'coins': () => const CoinsHubScreen(),
+    'papers': () => const PapersScreen(exam: 'sipahi'),
+  };
+
+  for (final lang in ['hi', 'en']) {
+    for (final e in pages.entries) {
+      testWidgets('Play में ${e.key} ($lang): ख़रीद/ट्रायल/APK का शब्द नहीं', (t) async {
+        tall(t);
+        Flavor.debugOverride = Flavor.oprep;
+        final st = await _signedOut(t, lang);
+        late List<MockMeta> all;
+        await t.runAsync(() async => all = await st.repo.mocks('sipahi'));
+        expect(all, isNotEmpty);
+        await t.pumpWidget(app(st, e.value()));
+        await _pump(t, 40);
+        if (e.key == 'papers') {
+          for (final k in const ['mt_mock_row', 'mt_pyq_row']) {
+            final row = find.byKey(ValueKey(k));
+            if (row.evaluate().isEmpty) continue;
+            await t.tap(row);
+            await _pump(t);
+          }
+        }
+        if (e.key == 'login') expect(find.byKey(const ValueKey('google_login')), findsOneWidget);
+        if (e.key == 'papers') expect(find.text(all.firstWhere((m) => m.isPyq).title(lang)), findsWidgets);
+        if (e.key == 'drawer') expect(_texts(t), contains(st.s.t('dr2_g_coins_p')));
+        expect(_texts(t).length, greaterThan(3), reason: 'पन्ना सच में खुला');
+        expect(_texts(t).where(_bad.hasMatch).toList(), isEmpty);
+        await teardown(t);
+      });
+    }
+  }
+
+  testWidgets('Direct में login पन्ने की "दोनों में एक ही खाता" पंक्ति बनी रहे', (t) async {
+    tall(t);
+    Flavor.debugOverride = Flavor.direct;
+    final st = await _signedOut(t, 'hi');
+    await t.pumpWidget(app(st, const Scaffold(body: LoginGate())));
+    await _pump(t);
+    expect(find.text(st.s.t('lg_p2')), findsOneWidget);
+    await teardown(t);
+  });
+
+  test('माइंड मैप: Play में "प्रीमियम चालू" छिपा, Direct में दिखता; "OPrep जल्द" दोनों में नहीं', () {
+    final play = mindMapShimJs(pro: true, shop: false), direct = mindMapShimJs(pro: true, shop: true);
+    expect(play, contains('.prem-ok,.dr-i[data-act="unlock"]{display:none!important}'));
+    expect(direct, isNot(contains('.prem-ok')));
+    for (final j in [play, direct]) {
+      expect(j, contains('.ab-r.dim{display:none!important}'));
+    }
+  });
+}

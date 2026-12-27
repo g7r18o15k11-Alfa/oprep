@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/content/models.dart';
+import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/engine/paper_access.dart';
@@ -234,6 +235,9 @@ void main() {
         await t.scrollUntilVisible(f, 250, scrollable: sc, maxScrolls: 400);
       }
 
+      // मुफ़्त/ट्रायल के निशान केवल Direct में (Play में: test/play_words_test.dart)
+      Flavor.debugOverride = Flavor.direct;
+      addTearDown(() => Flavor.debugOverride = null);
       // PR 13: मॉक/PYQ अब खुलने वाली पंक्तियाँ हैं; sipahi के मॉक जनरेटर से आते हैं (सूची में नहीं)
       for (final k in const ['mt_mock_row', 'mt_pyq_row']) {
         final row = find.byKey(ValueKey(k));

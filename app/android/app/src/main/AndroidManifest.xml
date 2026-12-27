@@ -40,6 +40,10 @@
     <!-- कैमरा ज़रूरी नहीं: बिना कैमरे वाले फ़ोन पर भी ऐप (और बिना चेहरे के रिकॉर्डिंग) चले -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <!-- camera पैकेज camera.any को ज़रूरी बता देता है: तब बिना कैमरे वाले फ़ोन/टैबलेट पर Play ऐप ही नहीं दिखाता -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- निजता नीति: कोई विज्ञापन-पहचान नहीं (कोई library जोड़ दे तो भी हटे) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />

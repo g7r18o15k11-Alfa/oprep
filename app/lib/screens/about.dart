@@ -106,7 +106,7 @@ class AboutScreenState extends State<AboutScreen> {
             const SizedBox(height: 8),
             const _DangerZone(),
             const SizedBox(height: 10),
-            Text(s.t('about_trial'), style: ts(12, w: FontWeight.w600, c: G.muted, h: 1.4).pg, textAlign: TextAlign.center),
+            Text(s.t(Flavor.isDirect ? 'about_trial' : 'about_fault'), style: ts(12, w: FontWeight.w600, c: G.muted, h: 1.4).pg, textAlign: TextAlign.center),
           ]),
         ),
       ),

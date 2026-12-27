@@ -1,6 +1,7 @@
 import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/flavor.dart';
 import '../cloud/cloud_service.dart';
 import '../core/pro_access.dart';
 import '../core/trial.dart';
@@ -308,7 +309,7 @@ class _LoginView extends StatelessWidget {
       const SizedBox(height: 8),
       Text(s.t('lg_sub'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
       const SizedBox(height: 14),
-      for (final k in ['lg_p1', 'lg_p2', 'lg_p4', 'lg_p3', if (ProAccess.enforced && Trial.instance.on) 'tri_lg'])
+      for (final k in ['lg_p1', if (Flavor.isDirect) 'lg_p2', 'lg_p4', 'lg_p3', if (ProAccess.enforced && Trial.instance.on) 'tri_lg'])
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
