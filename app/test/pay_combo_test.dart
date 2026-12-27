@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens_test.dart' show seeded, app, settle;
 import 'support/test_fonts.dart';
 
-const _code = '280209-AAAA-AAAA';
+const _lease = 'R.ABCDEFGH.280209.270123.x';
 
 /// पे-रिले v6: order में दोनों का जोड़, verify और status में दोनों चीज़ें, हर order एक ही बार
 class Relay {
@@ -43,19 +43,19 @@ class Relay {
     if (!net) return const AitResp(0, '');
     AitResp ok(Map m) => AitResp(200, jsonEncode({'ok': true, ...m}));
     if (u.toString() == kPayUrlFile) return ok({'base': 'https://pay.example.test/pay'});
-    if (u.path.endsWith('/health')) return ok({'configured': true, 'test': false, 'ai_packs': true, 'history': history, 'extend': true, if (combo) 'combo': true});
+    if (u.path.endsWith('/health')) return ok({'configured': true, 'acct': true, 'test': false, 'ai_packs': true, 'history': history, 'extend': true, if (combo) 'combo': true});
     if (u.path.endsWith('/order')) {
       sent.add(j);
       final id = 'order_C${orders.length + 1}';
       orders[id] = j;
       return ok({'order_id': id, 'amount': (planRupees('${j['plan']}') + (combo ? planRupees('${j['pack'] ?? ''}') : 0) + off) * 100, 'key_id': 'rzp_live_X'});
     }
-    if (u.path.endsWith('/verify')) return ok({..._both('${j['order_id']}'), if (!isDoubtPack('${orders[j['order_id']]!['plan']}')) ...{'code': _code, 'exp': '280209'}});
+    if (u.path.endsWith('/verify')) return ok({..._both('${j['order_id']}'), if (!isDoubtPack('${orders[j['order_id']]!['plan']}')) ...{'lease': _lease, 'exp': '280209'}});
     if (u.path.endsWith('/status')) {
       final pro = orders.entries.any((e) => paid.contains(e.key) && !isDoubtPack('${e.value['plan']}'));
       return ok({
         'orders': {for (final id in orders.keys) id: paid.contains(id) ? {'state': 'paid', ..._both(id)} : {'state': 'none', 'plan': orders[id]!['plan']}},
-        if (pro) ...{'code': _code, 'exp': '280209', 'plan': 'y1'},
+        if (pro) ...{'lease': _lease, 'exp': '280209', 'plan': 'y1'},
       });
     }
     if (u.path.endsWith('/history')) {
@@ -81,9 +81,9 @@ class Relay {
     return RzpCheckoutResult(pays, paymentId: 'pay_${o['order_id']}', orderId: '${o['order_id']}', signature: 's');
   }
 
-  RazorpayPay pay(SharedPreferences p) => RazorpayPay(prefs: p, appId: 'ABCDEFGH', http: http, checkout: checkout, viewKey: 'a1' * 32, have: () => null, redeem: (c) async {
+  RazorpayPay pay(SharedPreferences p) => RazorpayPay(prefs: p, appId: 'ABCDEFGH', http: http, checkout: checkout, viewKey: 'a1' * 32, token: () async => 'tok', apply: (c) async {
         redeemed.add(c);
-        return (ok: true, expired: false);
+        return true;
       });
 
   PayDesk desk(SharedPreferences p) => PayDesk(
@@ -135,7 +135,7 @@ void main() {
       expect(r.sent.single, containsPair('pack', _d.id));
       expect(r.sent.single.containsKey('amount'), isFalse, reason: 'ऐप रकम भेजता ही नहीं');
       expect(r.opened.single['amount'], (400 + _d.rupees) * 100);
-      expect(r.redeemed, [_code]);
+      expect(r.redeemed, [_lease]);
       expect(p.hasOpen, isFalse);
       expect(p.history.single, allOf(containsPair('exp', '280209'), containsPair('pack', _d.id), containsPair('added', _d.doubts)));
       expect(await p.recover(), isEmpty);
@@ -180,7 +180,7 @@ void main() {
       expect((await p.buy(_y1, pack: _d)).outcome, RzpOutcome.cancelled);
       expect(p.hasOpen, isFalse);
       final q = Relay()..pays = RzpCheckoutStatus.cancelled;
-      final z = RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: q.http, viewKey: 'a', have: () => null, redeem: (_) async => (ok: true, expired: false), checkout: (o) async {
+      final z = RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: q.http, viewKey: 'a', apply: (_) async => true, token: () async => 'tok', checkout: (o) async {
         q.paid.add('${o['order_id']}');
         return const RzpCheckoutResult(RzpCheckoutStatus.cancelled);
       });

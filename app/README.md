@@ -16,8 +16,8 @@ OPrep हमेशा दो रूपों में बनता है। �
 | किसके लिए | Google Play Store | सीधा APK (sideload) |
 | flavor | `oprep` | `direct` |
 | applicationId | `in.oprep.app` | `in.alfaacademy.oprep.direct` |
-| बिल्ड | `flutter build appbundle --release --flavor oprep` | `flutter build apk --release --flavor direct --dart-define=OPREP_UNLOCK_SECRET=…` |
-| भुगतान | Play Billing | UPI + अनलॉक-कोड (`lib/core/premium.dart`) |
+| बिल्ड | `flutter build appbundle --release --flavor oprep` | `flutter build apk --release --flavor direct` |
+| भुगतान | Play Billing | Razorpay; PRO Google खाते में (`lib/core/premium.dart`, `pay_watch.dart`) |
 | signing | upload key, `android/key.properties` पूरा होना ज़रूरी | upload key; CI में Secrets अधूरे हों तो debug key से बनता है और बाँटने से पहले upload key से दोबारा sign होता है |
 
 - दोनों का नाम "OPrep", एक ही upload key, एक ही Firebase project; `google-services.json` में दोनों package होने चाहिए।

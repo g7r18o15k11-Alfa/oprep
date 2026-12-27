@@ -15,6 +15,7 @@ import 'package:oprep/screens/pay_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens_test.dart' show seeded, app, settle;
+import 'support/pro_sign.dart';
 import 'support/test_fonts.dart';
 
 class _Acc implements AccountClock {
@@ -54,11 +55,11 @@ class Relay {
     if (!net) return const AitResp(0, '');
     AitResp ok(Map m) => AitResp(200, jsonEncode({'ok': true, ...m}));
     if (u.toString() == kPayUrlFile) return ok({'base': 'https://pay.example.test/pay'});
-    if (u.path.endsWith('/health')) return ok({'configured': true, 'test': test, 'ai_packs': true, 'history': true, 'extend': extend});
+    if (u.path.endsWith('/health')) return ok({'configured': true, 'acct': true, 'test': test, 'ai_packs': true, 'history': true, 'extend': extend});
     if (u.path.endsWith('/history')) return ok({'items': items});
     if (u.path.endsWith('/status')) return ok({'orders': {}});
     if (u.path.endsWith('/order')) return ok({'order_id': 'order_N1', 'amount': planRupees('${j!['plan']}') * 100 + amountOff, 'key_id': 'rzp_live_X'});
-    if (u.path.endsWith('/verify')) return isDoubtPack('${j!['plan']}') ? ok({'added': 50, 'plan': j['plan']}) : ok({'code': '280209-AAAA-AAAA', 'exp': '280209', 'plan': j['plan']});
+    if (u.path.endsWith('/verify')) return isDoubtPack('${j!['plan']}') ? ok({'added': 50, 'plan': j['plan']}) : ok({'lease': 'R.x', 'exp': '280209', 'plan': j['plan']});
     return const AitResp(404, '{}');
   }
 
@@ -68,7 +69,7 @@ class Relay {
   }
 
   PayDesk desk(SharedPreferences prefs, {int free = 3, int paid = 0}) => PayDesk(
-        pay: RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: pay, checkout: checkout, redeem: (_) async => (ok: true, expired: false), viewKey: 'a1' * 32, have: () => null),
+        pay: RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: pay, checkout: checkout, apply: (_) async => true, token: () async => 'tok', viewKey: 'a1' * 32),
         ait: AitApi(prefs: prefs, appId: 'ABCDEFGH', http: (m, u, h, b, d) async => !net ? const AitResp(0, '') : AitResp(200, jsonEncode(u.toString() == aitBaseUrl ? {'base': 'https://ai.example.test/ait'} : {'ok': true, 'free_left': free, 'paid_left': paid}))),
         launch: (u) async {
           launched.add(u);
@@ -102,6 +103,8 @@ void main() {
     await loadEmojiFonts();
   });
   tearDown(() {
+    Premium.instance.setAccount(null);
+    Premium.debugKeys = null;
     Flavor.debugOverride = null;
     ProAccess.debugEnforce = ProAccess.debugPaid = ProAccess.debugTrial = null;
     Trial.debugOn = null;
@@ -126,8 +129,13 @@ void main() {
 
   Future<AppState> open(WidgetTester t, Relay r, {String lang = 'hi', DateTime? at, bool paid = false, String exp = '', PayDesk? desk, PayScreen Function(PayDesk)? page}) async {
     final st = await seeded(t, lang: lang);
-    if (exp.isNotEmpty) await st.store.prefs.setString('premium_exp', exp);
     await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
+    if (exp.isNotEmpty) {
+      Flavor.debugOverride = Flavor.direct;
+      Premium.debugKeys = [testPub()];
+      Premium.instance.setAccount('u_1');
+      expect(await t.runAsync(() => Premium.instance.apply(testLease(Premium.instance.appId, 'u_1', exp, exp))), isTrue);
+    }
     await _at(t, st.store.prefs, at ?? DateTime.utc(2027, 1, 16, 6), paid: paid);
     final d = r.desk(st.store.prefs);
     await t.pumpWidget(app(st, page?.call(d) ?? PayScreen(desk: d)));
@@ -301,7 +309,7 @@ void main() {
     await open(t, r);
     final h = r.calls.firstWhere((c) => c.$1.endsWith('/history'));
     expect(h.$3['X-Pay-Key'], 'a1' * 32);
-    expect(h.$2, {'app_id': 'ABCDEFGH'});
+    expect(h.$2, {'app_id': 'ABCDEFGH', 'id_token': 'tok'});
     expect(Premium.instance.payKey, matches(RegExp(r'^[0-9a-f]{64}$')));
     await t.pumpWidget(const SizedBox());
   });

@@ -1,7 +1,9 @@
 // 0.5.8 के छोटे सुझाव: (1) पाठ पर देर तक दबाना → "टेक्स्ट कॉपी नहीं कर सकते", (2) शर्तें बदलने की एक बार वाली सूचना,
 // (3) Settings में सबसे नीचे "पुराना PRO कोड है?" (केवल Direct)।
-// (3) पूरा तभी चलता है जब चलाएँ: flutter test --dart-define=OPREP_UNLOCK_SECRET=TESTSECRET test/fb058_small_test.dart
+// (3) PRO की पर्ची टेस्ट की चाबी से (support/pro_sign.dart)
 import 'dart:io';
+
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,7 @@ import 'package:oprep/widgets/legal_notice.dart';
 import 'package:oprep/widgets/no_copy.dart';
 
 import 'screens_test.dart' show seeded, app, settle;
+import 'support/pro_sign.dart';
 import 'support/test_fonts.dart';
 
 class _Auth extends MemoryAuth implements AccountClock {
@@ -153,8 +156,9 @@ void main() {
     final list = find.byType(Scrollable).first;
     await t.scrollUntilVisible(_k('settings_version'), 400, scrollable: list);
     expect(_k('old_code_row'), findsNothing, reason: 'Play में नहीं');
-    if (kUnlockSecret.isEmpty) return;
 
+    Premium.debugKeys = [testPub()];
+    addTearDown(() => Premium.debugKeys = null);
     Flavor.debugOverride = Flavor.direct;
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() => Premium.instance.init(st.store.prefs));
@@ -169,7 +173,7 @@ void main() {
     for (final w in ['UPI', 'WhatsApp', '₹']) {
       expect(all.contains(w), isFalse, reason: w);
     }
-    await t.enterText(_k('old_code_field'), '990101-AAAA-AAAA');
+    await t.enterText(_k('old_code_field'), 'ABCD');
     await t.tap(_k('old_code_go'));
     await settle(t);
     expect(find.text(st.s.t('oc_bad')), findsOneWidget);
@@ -196,16 +200,37 @@ void main() {
     await settle(t);
     expect(_k('old_code_dialog'), findsNothing);
     expect(find.text(st.s.f('ait_added', {'n': 40})), findsOneWidget);
-    expect(Premium.instance.proof, isNull, reason: 'डाउट के कोड से PRO नहीं');
+    expect(Premium.instance.exp, '', reason: 'डाउट के कोड से PRO नहीं');
     await t.pump(const Duration(seconds: 5));
     await settle(t);
     await t.tap(_k('old_code_row'));
     await settle(t);
-    await t.enterText(_k('old_code_field'), codeFor(kUnlockSecret, Premium.instance.appId, '280101'));
+    // पुराना PRO-कोड (0.6.3 तक) कभी नहीं चलता, रिले से पूछे बिना
+    sent.clear();
+    await t.enterText(_k('old_code_field'), '280101-ABCD-EFGH');
     await t.tap(_k('old_code_go'));
     await settle(t);
+    expect(find.text(st.s.t('oc_old')), findsOneWidget);
+    expect(sent, isEmpty);
+    // अकादमी का नया कोड: पूरा WhatsApp संदेश चिपकाने पर भी; एक ही बार, इसी खाते में
+    Premium.instance
+      ..setAccount('u_1')
+      ..idToken = () async => 'tok';
+    addTearDown(() => Premium.instance
+      ..setAccount(null)
+      ..idToken = null);
+    await t.enterText(_k('old_code_field'), 'OPrep PRO कोड: pa-261227-1-abcd-efgh ऐप में डालें');
+    reply = const AitResp(200, '{"ok":false,"reason":"used"}');
+    await t.tap(_k('old_code_go'));
+    await settle(t);
+    expect(find.text(st.s.t('oc_used')), findsOneWidget);
+    expect(Premium.instance.exp, '');
+    reply = AitResp(200, jsonEncode({'ok': true, 'lease': testLease(Premium.instance.appId, 'u_1', '991231', '991231')}));
+    await t.tap(_k('old_code_go'));
+    await settle(t);
+    expect(sent.last, allOf(startsWith('/code '), contains('pa-261227-1-abcd-efgh"'), contains('"id_token":"tok"')));
     expect(_k('old_code_dialog'), findsNothing);
-    expect(Premium.instance.proof, isNotNull, reason: 'PRO चालू');
+    expect(Premium.instance.active(), isTrue, reason: 'PRO चालू');
     await t.pump(const Duration(seconds: 5));
   });
 }
