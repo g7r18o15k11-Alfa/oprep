@@ -123,7 +123,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         if (m == null) return;
         int s = Calls.st(m);
         long t = Calls.started(m);
-        clock.setText(s == Call.STATE_HOLDING ? L.t("होल्ड पर", "On hold") : s == Call.STATE_DISCONNECTING ? L.t("कट रही है", "Ending") : t > 0 ? L.clock(System.currentTimeMillis() - t) : L.t("कॉल लग रही है…", "Calling…"));
+        PopService.put(clock, s == Call.STATE_HOLDING ? L.t("होल्ड पर", "On hold") : s == Call.STATE_DISCONNECTING ? L.t("कट रही है", "Ending") : t > 0 ? L.clock(System.currentTimeMillis() - t) : L.t("कॉल लग रही है…", "Calling…"));
     }
 
     private static String simLine(Activity a, Call c) {

@@ -136,11 +136,14 @@ public class PopService extends Service {
 
     static boolean live() { return Calls.main() != null; }
 
+    /** घड़ी आधे सेकंड में देखी जाती है; अक्षर बदले तभी पर्दा दोबारा बने */
+    static void put(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }
+
     static void time(TextView t) {
         if (t == null) return;
         Call m = Calls.main();
-        if (m != null) { long s = Calls.started(m); t.setText(s > 0 ? L.clock(System.currentTimeMillis() - s) : L.t("लग रही है", "Calling")); }
-        else t.setText(Calls.lastMs > 0 ? L.t("बात हुई ", "Talked ") + L.clock(Calls.lastMs) : Calls.lastWhy.isEmpty() ? L.t("बात नहीं हुई", "No answer") : Calls.lastWhy);
+        if (m != null) { long s = Calls.started(m); put(t, s > 0 ? L.clock(System.currentTimeMillis() - s) : L.t("लग रही है", "Calling")); }
+        else put(t, Calls.lastMs > 0 ? L.t("बात हुई ", "Talked ") + L.clock(Calls.lastMs) : Calls.lastWhy.isEmpty() ? L.t("बात नहीं हुई", "No answer") : Calls.lastWhy);
     }
 
     // ================= कॉल का पॉपअप =================

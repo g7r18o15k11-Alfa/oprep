@@ -37,10 +37,10 @@ SDK = int(sh('getprop ro.build.version.sdk') or 0)
 
 
 def ns():
-    """पर्दे के अक्षर: Android 14 पर बाहर से (uiautomator), पुराने पर ऐप की अपनी खिड़कियों से"""
-    if SDK >= 34: return nodes(ui())
+    """पर्दे के अक्षर। कॉल का अपना पर्दा: ऐप की खिड़कियों से, क्योंकि उसकी चलती घड़ी पर uiautomator अटकता है। बाकी सब (सूचना, दूसरा ऐप): Android 14 पर बाहर से"""
     m = re.search(r'data="([^"]*)"', sh(f'am broadcast -n {PKG}/.TestSt --es do win'))
-    return [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in base64.b64decode(m[1]).decode().split('\n') if x)] if m else []
+    w = [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in base64.b64decode(m[1]).decode().split('\n') if x)] if m else []
+    return w if SDK < 34 or any(t == 'कॉल काटें' for t, _, _ in w) else nodes(ui())
 
 
 def texts(): return ' | '.join(t or d for t, d, _ in ns() if t or d)
