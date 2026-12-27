@@ -214,7 +214,7 @@ void main() {
   });
 
   group('साइड पैनल प्रवेश', () {
-    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
+    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0), ('en', 320.0)]) {
       testWidgets('$lang $w: "ALFA Study Bot 🤖" AI टीचर के बग़ल में आधी पट्टी, छूने पर स्क्रीन (शीर्षक + लोकल URL), back पर बंद', (t) async {
         _phone(t, w: w);
         AppDrawer.openAll();
@@ -255,8 +255,8 @@ void main() {
   });
 
   group('पढ़ाई टैब का कार्ड', () {
-    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-      testWidgets('$lang $w: सबसे ऊपर, परीक्षा की पंक्ति में सुनहरा बटन 40–46dp, overflow नहीं, छूने पर स्क्रीन', (t) async {
+    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0), ('en', 320.0)]) {
+      testWidgets('$lang $w: सबसे ऊपर, AI टीचर और माइंड मैप वाली पट्टी में 40–46dp, overflow नहीं, छूने पर स्क्रीन', (t) async {
         _phone(t, w: w);
         StudyBotScreen.debugWebOverride = (url) => _stub(url, (_) {});
         final st = await seeded(t, lang: lang);
@@ -264,16 +264,21 @@ void main() {
         await settle(t);
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(1);
         await settle(t);
-        final f = find.byKey(const ValueKey('study_bot_strip'));
+        final f = find.byKey(const ValueKey('study_studybot'));
         expect(f.hitTestable(), findsOneWidget, reason: 'बिना स्क्रॉल के पहली स्क्रीन पर');
         expect(t.takeException(), isNull, reason: 'कोई overflow नहीं');
         final r = t.getRect(f);
         expect(r.height, inInclusiveRange(40, 46));
         expect(r.left, greaterThanOrEqualTo(0));
         expect(r.right, lessThanOrEqualTo(w));
-        expect(find.descendant(of: f, matching: find.text('ALFA Study Bot 🤖')), findsOneWidget);
+        // तीनों बटन एक ही पंक्ति में, बराबर; "डाउट" इसी पन्ने पर दोबारा नहीं
+        final ai = t.getRect(find.byKey(const ValueKey('study_ai_teacher'))), map = t.getRect(find.byKey(const ValueKey('study_mindmap')));
+        expect([ai.top, map.top], everyElement(closeTo(r.top, .5)));
+        expect(ai.right < r.left && r.right < map.left, isTrue);
+        expect(find.byKey(const ValueKey('ai_teacher_btn')).hitTestable(), findsNothing);
         final exam = t.getRect(find.byKey(const ValueKey('study_exam_badge'))), step1 = t.getRect(find.byKey(const ValueKey('study_step1_box')));
-        expect(r.left, greaterThan(exam.right), reason: 'परीक्षा के दाएँ, उसी पंक्ति में');
+        expect(r.bottom, lessThanOrEqualTo(exam.top + 1), reason: 'परीक्षा की पट्टी से ऊपर');
+        expect(exam.width, greaterThan(w * .85), reason: 'परीक्षा की पट्टी पूरी चौड़ाई में');
         expect(r.bottom, lessThanOrEqualTo(step1.top + 1));
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/SB_slot/study_${lang}_${w.toInt()}.png'));
         await t.tap(f);

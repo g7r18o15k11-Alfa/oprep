@@ -135,7 +135,8 @@ class AiPartBtn extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (part == 0) AiTeacherFace(teacher: aiTeacherOf(st), size: 23) else Icon(part == 1 ? Icons.smart_toy_rounded : Icons.hub_rounded, size: 23, color: ink),
+          if (part == 0) AiTeacherFace(teacher: aiTeacherOf(st), size: 20) else Icon(part == 1 ? Icons.smart_toy_rounded : Icons.hub_rounded, size: 20, color: ink),
+          const SizedBox(height: 4),
           Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: ink, height: 1.15)),
         ]),
       ),

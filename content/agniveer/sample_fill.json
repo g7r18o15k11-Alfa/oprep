@@ -1,0 +1,1052 @@
+[
+ {
+  "id": "agniveer-mx-agv-gd-mp01-q48",
+  "s": "REA",
+  "q": "यदि शब्द 'PRODUCING' के अक्षरों को अंग्रेजी वर्णमाला के अनुसार पुनर्व्यवस्थित किया जाता है, तो पुनर्व्यवस्था के बाद कितने अक्षरों की स्थिति अपरिवर्तित रहेगी?",
+  "qe": "If the letters in the word 'PRODUCING' are rearranged as they appear in the English alphabetical order, then the position of how many letters will remain unchanged after the rearrangement?",
+  "o": [
+   "किसी की नहीं",
+   "एक",
+   "दो",
+   "तीन"
+  ],
+  "oe": [
+   "None",
+   "One",
+   "Two",
+   "Three"
+  ],
+  "a": 0,
+  "x": "PRODUCING को वर्णक्रम में लिखें: C D G I N O P R U। मूल शब्द P R O D U C I N G से हर स्थान मिलाने पर एक भी अक्षर अपनी जगह पर नहीं है।",
+  "xe": "In alphabetical order PRODUCING becomes C D G I N O P R U. Compared with P R O D U C I N G place by place, no letter stays in its position.",
+  "t": "mb-rea-ver-13-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp02-q01",
+  "s": "misc",
+  "q": "सरकार द्वारा ________ की रक्षा के लिए 'प्रधानमंत्री वय वंदना योजना (PMVVY) शुरू की गई है।",
+  "qe": "The 'Pradhan Mantri Vaya Vandana Yojana (PMVVY) has been launched by the Government to protect ________.",
+  "o": [
+   "वरिष्ठ नागरिक",
+   "बाल श्रम",
+   "बच्ची",
+   "कृषि मजदूर"
+  ],
+  "oe": [
+   "senior citizens",
+   "child labour",
+   "girl child",
+   "farm labourers"
+  ],
+  "a": 0,
+  "x": "प्रधानमंत्री वय वंदना योजना 60 वर्ष और उससे अधिक आयु के वरिष्ठ नागरिकों की पेंशन योजना थी, जिसे LIC चलाता था।",
+  "xe": "The Pradhan Mantri Vaya Vandana Yojana was a pension scheme for senior citizens aged 60 years and above, run by LIC.",
+  "t": "mb-eco-sec-04-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp02-q42",
+  "s": "MAT",
+  "q": "4(3x - 1) = 22x - 4/3 में x का मान क्या है?",
+  "qe": "The value of x in 4(3x - 1) = 22x - 4/3 is",
+  "o": [
+   "−4/15",
+   "2/7",
+   "−3/8",
+   "−4/7"
+  ],
+  "oe": [
+   "−4/15",
+   "2/7",
+   "−3/8",
+   "−4/7"
+  ],
+  "a": 0,
+  "x": "4(3x − 1) = 12x − 4। इसलिए 12x − 4 = 22x − 4/3, यानी 10x = −4 + 4/3 = −8/3, अतः x = −8/30 = −4/15।",
+  "xe": "4(3x − 1) = 12x − 4. So 12x − 4 = 22x − 4/3, that is 10x = −4 + 4/3 = −8/3, hence x = −8/30 = −4/15.",
+  "t": "mb-mat-alg-02-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp04-q03",
+  "s": "misc",
+  "q": "DRDO का पूर्ण रूप _____________ है।",
+  "qe": "The full form of DRDO is ______.",
+  "o": [
+   "Defence Research and Development Organisation (डिफेंस रिसर्च एंड डेवलपमेंट ऑर्गेनाइजेशन)",
+   "Defence Reward and Development Organisation (डिफेंस रिवार्ड एंड डेवलपमेंट ऑर्गेनाइजेशन)",
+   "Defence Railway Division Organisation (डिफेंस रेलवे डिवीजन ऑर्गेनाइजेशन)",
+   "Delhi Research Department Organisation (दिल्ली रिसर्च डिपार्टमेंट ऑर्गेनाइजेशन)"
+  ],
+  "oe": [
+   "Defence Research and Development Organisation",
+   "Defence Reward and Development Organisation",
+   "Defence Railway Division Organisation",
+   "Delhi Research Department Organisation"
+  ],
+  "a": 0,
+  "x": "DRDO का पूरा रूप Defence Research and Development Organisation (रक्षा अनुसंधान एवं विकास संगठन) है। इसकी स्थापना 1958 में हुई।",
+  "xe": "DRDO stands for Defence Research and Development Organisation. It was formed in 1958.",
+  "t": "mb-stc-spc-02-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp05-q01",
+  "s": "POL",
+  "q": "प्रद्योत विक्रम माणिक्य देव बर्मा ने त्रिपुरा में निम्नलिखित में से किस राजनीतिक दल की स्थापना की थी?",
+  "qe": "Pradyot Bikram Manikya Deb Barma founded which of the following political parties in Tripura?",
+  "o": [
+   "इंडिजिनस नेशनलिस्ट पार्टी ऑफ ट्विप्रा (Indigenous Nationalist Party of Twipra)",
+   "इंडिजिनस पीपल्स फ्रंट ऑफ त्रिपुरा (Indigenous People's Front of Tripura)",
+   "टिपरा मोथा पार्टी (Tipra Motha Party)",
+   "त्रिपुरा उपजाति जुबा समिति (Tripura Upajati Juba Samiti)"
+  ],
+  "oe": [
+   "Indigenous Nationalist Party of Twipra",
+   "Indigenous People's Front of Tripura",
+   "Tipra Motha Party",
+   "Tripura Upajati Juba Samiti"
+  ],
+  "a": 2,
+  "x": "टिपरा मोथा पार्टी के संस्थापक त्रिपुरा के पूर्व राजघराने के प्रद्योत विक्रम माणिक्य देब बर्मा हैं।",
+  "xe": "The Tipra Motha Party was founded by Pradyot Bikram Manikya Deb Barma of the former royal family of Tripura.",
+  "t": "mb-pol-bod-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp06-q24",
+  "s": "CHE",
+  "q": "निम्नलिखित में से कौन सा रासायनिक परिवर्तन है?",
+  "qe": "Which of the following is a chemical change?",
+  "o": [
+   "पानी का उबलना",
+   "आयोडीन का ऊर्ध्वपातन",
+   "मोम का पिघलना",
+   "हवा में सल्फर का जलना"
+  ],
+  "oe": [
+   "boiling of water",
+   "sublimation of iodine",
+   "melting of wax",
+   "burning of sulphur in air"
+  ],
+  "a": 3,
+  "x": "सल्फर जलने पर ऑक्सीजन से मिलकर नया पदार्थ सल्फर डाइऑक्साइड बनाता है, इसलिए यह रासायनिक परिवर्तन है। उबलना, ऊर्ध्वपातन और पिघलना भौतिक परिवर्तन हैं।",
+  "xe": "Burning sulphur combines with oxygen to form a new substance, sulphur dioxide, so it is a chemical change. Boiling, sublimation and melting are physical changes.",
+  "t": "mb-che-gen-06-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp07-q08",
+  "s": "history",
+  "q": "निम्नलिखित में से क्या बिहार राज्य में स्थित है?",
+  "qe": "Which of the following is located in the state of Bihar?",
+  "o": [
+   "अजंता की पहाड़ी गुफाएं (Ajanta Hill Caves)",
+   "एलोरा की पहाड़ी गुफाएँ (Ellora Hill Caves)",
+   "एलिफेंटा की पहाड़ी गुफाएं (Elephanta Hill Caves)",
+   "बराबर की पहाड़ी गुफाएं (Barabar Hill Caves)"
+  ],
+  "oe": [
+   "Ajanta Hill Caves",
+   "Ellora Hill Caves",
+   "Elephanta Hill Caves",
+   "Barabar Hill Caves"
+  ],
+  "a": 3,
+  "x": "बराबर की गुफाएँ बिहार के जहानाबाद ज़िले में हैं और मौर्य काल की हैं। अजंता, एलोरा और एलिफेंटा महाराष्ट्र में हैं।",
+  "xe": "The Barabar caves are in Jehanabad district of Bihar and date from the Maurya period. Ajanta, Ellora and Elephanta are in Maharashtra.",
+  "t": "mb-bhr-his-01-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp08-q09",
+  "s": "misc",
+  "q": "पीएम किसान (PM Kisan) योजना के तहत, सभी भूमि धारक किसान परिवारों को तीन समान किस्तों में प्रति वर्ष ₹______ की आय सहायता प्रदान की जाएगी।",
+  "qe": "Under the PM Kisan scheme, an income support of ₹______ per year in three equal installments will be provided to all land holding farmer families.",
+  "o": [
+   "1,500",
+   "4,500",
+   "6,000",
+   "9,000"
+  ],
+  "oe": [
+   "1,500",
+   "4,500",
+   "6,000",
+   "9,000"
+  ],
+  "a": 2,
+  "x": "पीएम किसान योजना में साल में ₹6,000 मिलते हैं, ₹2,000 की तीन बराबर किस्तों में।",
+  "xe": "Under PM Kisan ₹6,000 is given in a year, in three equal instalments of ₹2,000.",
+  "t": "mb-eco-sec-04-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp16-q24",
+  "s": "PHY",
+  "q": "निम्नलिखित कथनों में से कौन-सा सही है?",
+  "qe": "Which of the following statements is correct?",
+  "o": [
+   "वेग एक अदिश राशि है, जबकि चाल एक सदिश राशि है।",
+   "वेग सदैव स्थिर होता है, जबकि चाल परिवर्तनशील हो सकती है।",
+   "वेग को m/s में मापा जाता है, जबकि चाल को m/s² में मापा जाता है।",
+   "वेग एक सदिश राशि है, जबकि चाल एक अदिश राशि है।"
+  ],
+  "oe": [
+   "Velocity is a scalar quantity, while speed is a vector quantity.",
+   "Velocity is always constant, while speed can vary.",
+   "Velocity is measured in m/s, while speed is measured in m/s².",
+   "Velocity is a vector quantity, while speed is a scalar quantity."
+  ],
+  "a": 3,
+  "x": "वेग में परिमाण और दिशा दोनों होते हैं, इसलिए यह सदिश है। चाल में केवल परिमाण होता है, इसलिए यह अदिश है। दोनों का मात्रक m/s है।",
+  "xe": "Velocity has both magnitude and direction, so it is a vector. Speed has only magnitude, so it is a scalar. Both are measured in m/s.",
+  "t": "mb-phy-mec-01-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp20-q35",
+  "s": "MAT",
+  "q": "निम्नलिखित में से कौन-सी, एक वर्ग संख्या नहीं है?",
+  "qe": "Which of the following is NOT a square number?",
+  "o": [
+   "49",
+   "1000",
+   "64",
+   "100"
+  ],
+  "oe": [
+   "49",
+   "1000",
+   "64",
+   "100"
+  ],
+  "a": 1,
+  "x": "49 = 7², 64 = 8² और 100 = 10²। 1000 = 10³ घन संख्या है, वर्ग नहीं।",
+  "xe": "49 = 7², 64 = 8² and 100 = 10². 1000 = 10³ is a cube, not a square.",
+  "t": "mb-mat-ari-03-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp20-q43",
+  "s": "MAT",
+  "q": "एक षट्भुज में कितने शीर्ष होते हैं?",
+  "qe": "How many vertices does a hexagon have?",
+  "o": [
+   "1",
+   "2",
+   "6",
+   "4"
+  ],
+  "oe": [
+   "1",
+   "2",
+   "6",
+   "4"
+  ],
+  "a": 2,
+  "x": "षट्भुज में 6 भुजाएँ और 6 शीर्ष होते हैं।",
+  "xe": "A hexagon has 6 sides and 6 vertices.",
+  "t": "mb-mat-geo-01-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp23-q24",
+  "s": "CHE",
+  "q": "निम्नलिखित में से कौन-सा रासायनिक परिवर्तन है?",
+  "qe": "Which of the following is a chemical change?",
+  "o": [
+   "कांच का टूटना",
+   "बर्फ का पिघलना",
+   "फलों का पकना",
+   "बर्फ का बनना"
+  ],
+  "oe": [
+   "Breaking of glass",
+   "Melting of ice",
+   "Ripening of fruits",
+   "Formation of ice"
+  ],
+  "a": 2,
+  "x": "फल पकने पर उसमें नए पदार्थ बनते हैं और वह वापस कच्चा नहीं होता, इसलिए यह रासायनिक परिवर्तन है। काँच टूटना, बर्फ़ पिघलना और जमना भौतिक परिवर्तन हैं।",
+  "xe": "New substances form when a fruit ripens and it cannot become raw again, so it is a chemical change. Breaking of glass and melting or freezing of ice are physical changes.",
+  "t": "mb-che-gen-06-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp23-q43",
+  "s": "MAT",
+  "q": "दिए गए आरेख में, यदि x = 2y है, तो x का मान ज्ञात करें।",
+  "qe": "In the given diagram, if x = 2y, then find the value of x.",
+  "o": [
+   "115",
+   "125",
+   "120",
+   "135"
+  ],
+  "oe": [
+   "115",
+   "125",
+   "120",
+   "135"
+  ],
+  "a": 2,
+  "x": "AB सीधी रेखा है, इसलिए x + y = 180°। x = 2y रखने पर 3y = 180°, y = 60° और x = 120°।",
+  "xe": "AB is a straight line, so x + y = 180°. With x = 2y, 3y = 180°, y = 60° and x = 120°.",
+  "img": "agv-mp23-q43",
+  "t": "mb-mat-geo-01-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp23-q49",
+  "s": "REA",
+  "q": "दी गई संख्या, प्रतीक शृंखला के आधार पर नीचे पूछे गए प्रश्न का उत्तर दीजिए।\n\n(बाएं) 2 $ 5 2 @ 4 % $ 5 1 # 6 2 & * # 5 % & @ 2 1 # 3 ^ 3 # (दाएं)\n\nऐसी कितनी संख्याएं हैं (बाएं से दाएं) जिनके ठीक पहले एक संख्या है और ठीक बाद एक प्रतीक है?",
+  "qe": "Refer to the given number, symbol series and answer the question that follows.\n\n(Left) 2 $ 5 2 @ 4 % $ 5 1 # 6 2 & * # 5 % & @ 2 1 # 3 ^ 3 # (Right)\n\nHow many such numbers are there (from left to right) which are immediately preceded by a number and also immediately followed by a symbol?",
+  "o": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "oe": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "a": 2,
+  "x": "ऐसी संख्या वह है जिसके ठीक पहले संख्या और ठीक बाद प्रतीक हो: 5 2 @, 5 1 #, 6 2 & और 2 1 #। कुल 4।",
+  "xe": "We need a number with a number just before it and a symbol just after it: 5 2 @, 5 1 #, 6 2 & and 2 1 #. The total is 4.",
+  "t": "mb-rea-ver-13-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp26-q12",
+  "s": "polity",
+  "q": "न्यायिक प्रणाली के अंतर्गत एफआईआर (FIR) का पूर्ण रूप क्या है?",
+  "qe": "What is the full form of FIR under the judicial system?",
+  "o": [
+   "फुल इनसाइड रिपोर्ट (Full Inside Report)",
+   "फर्स्ट इनफार्मेशन रिपोर्ट (First Information Report)",
+   "फाइनल इनसाइड रिपोर्ट (Final Inside Report)",
+   "फेयर इनफार्मेशन रिपोर्ट (Fare Information Report)"
+  ],
+  "oe": [
+   "Full Inside Report",
+   "First Information Report",
+   "Final Inside Report",
+   "Fare Information Report"
+  ],
+  "a": 1,
+  "x": "FIR यानी First Information Report (प्रथम सूचना रिपोर्ट), जो किसी संज्ञेय अपराध की पहली सूचना पर पुलिस दर्ज करती है।",
+  "xe": "FIR means First Information Report, which the police record on the first information of a cognizable offence.",
+  "t": "mb-law-crl-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp27-q44",
+  "s": "MAT",
+  "q": "दिए गए आरेख में, m || n और ∠A = 75° है, तो ∠B का मान ज्ञात करें।",
+  "qe": "In the given diagram, m || n and ∠A = 75°. Find ∠B.",
+  "o": [
+   "105°",
+   "110°",
+   "115°",
+   "104°"
+  ],
+  "oe": [
+   "105°",
+   "110°",
+   "115°",
+   "104°"
+  ],
+  "a": 0,
+  "x": "m और n समांतर हैं, इसलिए रेखा n पर संगत कोण भी 75° है। ∠B उसके साथ रैखिक युग्म बनाता है: 180° − 75° = 105°।",
+  "xe": "m and n are parallel, so the corresponding angle at line n is also 75°. ∠B forms a linear pair with it: 180° − 75° = 105°.",
+  "img": "agv-mp27-q44",
+  "t": "mb-mat-geo-01-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp28-q44",
+  "s": "MAT",
+  "q": "दिए गए आरेख में, यदि m(AB) = m(AC) है, तो m∠CAD ज्ञात करें।",
+  "qe": "In the given diagram, if m(AB) = m(AC), then find m∠CAD.",
+  "o": [
+   "120°",
+   "130°",
+   "140°",
+   "125°"
+  ],
+  "oe": [
+   "120°",
+   "130°",
+   "140°",
+   "125°"
+  ],
+  "a": 1,
+  "x": "AB = AC है, इसलिए ∠C = ∠B = 65°। बाह्य कोण ∠CAD = ∠B + ∠C = 130°।",
+  "xe": "AB = AC, so ∠C = ∠B = 65°. The exterior angle ∠CAD = ∠B + ∠C = 130°.",
+  "img": "agv-mp28-q44",
+  "t": "mb-mat-geo-01-02"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp28-q49",
+  "s": "REA",
+  "q": "दी गई संख्या, प्रतीक शृंखला के आधार पर नीचे पूछे गए प्रश्न का उत्तर दीजिए।\n(बाएं) @ ^ $ 6 $ 5 2 @ 4 % $ 5 1 # 6 2 & * # 5 % & @ 2 1 # 3 ^ 3 # 2 3 8 (दाएं)\nऐसी कितनी संख्याएं हैं (बाएं से दाएं) जिनके ठीक पहले एक संख्या है और ठीक बाद एक प्रतीक है?",
+  "qe": "Refer to the given number, symbol series and answer the question that follows.\n(Left) @ ^ $ 6 $ 5 2 @ 4 % $ 5 1 # 6 2 & * # 5 % & @ 2 1 # 3 ^ 3 # 2 3 8 (Right)\nHow many such numbers are there (from left to right) which are immediately preceded by a number and also immediately followed by a symbol?",
+  "o": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "oe": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "a": 2,
+  "x": "ऐसी संख्या वह है जिसके ठीक पहले संख्या और ठीक बाद प्रतीक हो: 5 2 @, 5 1 #, 6 2 & और 2 1 #। अंत के 2 3 8 में किसी के बाद प्रतीक नहीं है। कुल 4।",
+  "xe": "We need a number with a number just before it and a symbol just after it: 5 2 @, 5 1 #, 6 2 & and 2 1 #. In the last 2 3 8 no number is followed by a symbol. The total is 4.",
+  "t": "mb-rea-ver-13-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp29-q43",
+  "s": "MAT",
+  "q": "दिए गए आरेख में, x का मान निर्धारित करें, यदि दर्शाए गए दो कोण एक रैखिक युग्म (linear pair) बनाते हैं।",
+  "qe": "In the given diagram, determine the value of x if the two angles shown form a linear pair.",
+  "o": [
+   "45",
+   "48",
+   "46",
+   "55"
+  ],
+  "oe": [
+   "45",
+   "48",
+   "46",
+   "55"
+  ],
+  "a": 1,
+  "x": "रैखिक युग्म का योग 180° होता है: 36 + 3x = 180, इसलिए 3x = 144 और x = 48।",
+  "xe": "A linear pair adds up to 180°: 36 + 3x = 180, so 3x = 144 and x = 48.",
+  "img": "agv-mp29-q43",
+  "t": "mb-mat-geo-01-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp29-q44",
+  "s": "MAT",
+  "q": "दिए गए आरेख में, m∠CBD ज्ञात करें।",
+  "qe": "In the given diagram, find m∠CBD.",
+  "o": [
+   "120°",
+   "130°",
+   "125°",
+   "110°"
+  ],
+  "oe": [
+   "120°",
+   "130°",
+   "125°",
+   "110°"
+  ],
+  "a": 0,
+  "x": "बाह्य कोण दूर के दोनों अंतःकोणों के योग के बराबर होता है: ∠CBD = 90° + 30° = 120°।",
+  "xe": "An exterior angle equals the sum of the two opposite interior angles: ∠CBD = 90° + 30° = 120°.",
+  "img": "agv-mp29-q44",
+  "t": "mb-mat-geo-01-02",
+  "cap": [
+   "∠A = 90°, ∠C = 30° (आकृति नाप के अनुसार नहीं)",
+   "∠A = 90°, ∠C = 30° (not to scale)"
+  ]
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp31-q28",
+  "s": "bio",
+  "q": "कौन-सी परिरक्षण विधि में सूक्ष्मजीवों को मारने के लिए खाद्य को गर्म किया जाता है?",
+  "qe": "Which preservation method involves heating food to kill microorganisms?",
+  "o": [
+   "हिमीकरण (Freezing)",
+   "पाश्चरीकरण (Pasteurisation)",
+   "शुष्कीकरण (Drying)",
+   "लवणन (Salting)"
+  ],
+  "oe": [
+   "Freezing",
+   "Pasteurisation",
+   "Drying",
+   "Salting"
+  ],
+  "a": 1,
+  "x": "पाश्चरीकरण में दूध जैसे खाद्य को तय ताप तक गर्म करके तुरंत ठंडा किया जाता है, जिससे हानिकारक सूक्ष्मजीव मर जाते हैं।",
+  "xe": "In pasteurisation a food such as milk is heated to a fixed temperature and then cooled at once, which kills harmful microorganisms.",
+  "t": "mb-stc-agr-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp32-q22",
+  "s": "CHE",
+  "q": "दिया गया चित्र किसे निरूपित करता है?",
+  "qe": "The given image represents:",
+  "o": [
+   "वाष्पीकरण",
+   "अवसादन",
+   "निस्यंदन",
+   "चुंबकीय पृथक्करण"
+  ],
+  "oe": [
+   "evaporation",
+   "sedimentation",
+   "filtration",
+   "magnetic separation"
+  ],
+  "a": 0,
+  "x": "चित्र में समुद्री जल क्यारियों में भरा है। धूप से पानी वाष्प बनकर उड़ जाता है और नमक बच जाता है, यानी वाष्पीकरण।",
+  "xe": "The picture shows sea water kept in shallow pits. The sun turns the water into vapour and salt is left behind, which is evaporation.",
+  "img": "agv-mp32-q22",
+  "t": "mb-che-gen-02-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp32-q25",
+  "s": "bio",
+  "q": "खाना पकाने के पारंपरिक तरीकों से आधुनिक तरीकों में बदलाव का प्रमुख कारण निम्नलिखित में से कौन-सा है?",
+  "qe": "Which of the following is a major reason for the shift from traditional to modern cooking methods?",
+  "o": [
+   "कच्चे घटकों की उपलब्धता में कमी",
+   "प्रौद्योगिकी में प्रगति और बेहतर परिवहन",
+   "पारंपरिक भोजन में रुचि की कमी",
+   "खाना पकाने की लागत में वृद्धि"
+  ],
+  "oe": [
+   "Decrease in the availability of raw ingredients",
+   "Advancements in technology and improved transportation",
+   "Lack of interest in traditional food",
+   "Increased cost of cooking"
+  ],
+  "a": 1,
+  "x": "तकनीक की प्रगति (मिक्सर, गैस चूल्हा, प्रेशर कुकर) और बेहतर परिवहन से खाना पकाने के तरीके बदले हैं।",
+  "xe": "Progress in technology (mixers, gas stoves, pressure cookers) and better transport have changed the way food is cooked.",
+  "t": "mb-stc-agr-01-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp32-q28",
+  "s": "bio",
+  "q": "खाद्य परिरक्षण में चीनी (sugar) किस प्रकार सहायक होती है?",
+  "qe": "How does sugar help in food preservation?",
+  "o": [
+   "इससे खाद्य की नमी बढ़ जाती है।",
+   "यह सूक्ष्मजीवों के विकास के लिए अनुपयुक्त वातावरण का निर्माण करती है।",
+   "यह खाद्य से सभी पोषक तत्वों को हटा देती है।",
+   "यह खाद्य का स्वाद कम कर देती है।"
+  ],
+  "oe": [
+   "It increases food moisture.",
+   "It creates an environment unsuitable for microbial growth.",
+   "It removes all nutrients from food.",
+   "It decreases food taste."
+  ],
+  "a": 1,
+  "x": "चीनी खाद्य की नमी सोख लेती है, जिससे सूक्ष्मजीव बढ़ नहीं पाते। जैम और जेली इसी तरह बचते हैं।",
+  "xe": "Sugar takes up the moisture in food, so microorganisms cannot grow. Jams and jellies are preserved this way.",
+  "t": "mb-stc-agr-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp34-q36",
+  "s": "MAT",
+  "q": "निम्नलिखित में से कौन-सी एक वर्ग संख्या नहीं है?",
+  "qe": "Which of the following is NOT a square number?",
+  "o": [
+   "294",
+   "441",
+   "324",
+   "121"
+  ],
+  "oe": [
+   "294",
+   "441",
+   "324",
+   "121"
+  ],
+  "a": 0,
+  "x": "441 = 21², 324 = 18² और 121 = 11²। 294 = 2 × 3 × 7² है, इसलिए यह वर्ग संख्या नहीं है।",
+  "xe": "441 = 21², 324 = 18² and 121 = 11². 294 = 2 × 3 × 7², so it is not a square number.",
+  "t": "mb-mat-ari-03-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp35-q11",
+  "s": "CA",
+  "q": "कौन-सा भारतीय अभिनेता 2025 मेट गाला में भाग लेने वाला पहला भारतीय पुरुष अभिनेता बना?",
+  "qe": "Which Indian actor made history as the first Indian male to attend the 2025 Met Gala?",
+  "o": [
+   "रणवीर सिंह",
+   "शाहरुख खान",
+   "आयुष्मान खुराना",
+   "ऋतिक रोशन"
+  ],
+  "oe": [
+   "Ranveer Singh",
+   "Shah Rukh Khan",
+   "Ayushmann Khurrana",
+   "Hrithik Roshan"
+  ],
+  "a": 1,
+  "x": "शाहरुख़ ख़ान मई 2025 में न्यूयॉर्क के मेट गाला में पहली बार शामिल हुए और वहाँ पहुँचने वाले पहले भारतीय पुरुष अभिनेता बने।",
+  "xe": "Shah Rukh Khan attended the Met Gala in New York for the first time in May 2025 and became the first Indian male actor to do so.",
+  "t": "mb-ca-awd-01-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp35-q15",
+  "s": "misc",
+  "q": "भारतीय वायु सेना के किस विमान को लड़ाकू बेड़े की रीढ़ की हड्डी कहा जाता है?",
+  "qe": "Which aircraft is known as the backbone of the Indian Air Force’s fighter fleet?",
+  "o": [
+   "मिराज 2000",
+   "मिग -21",
+   "सुखोई Su-30MKI",
+   "तेजस"
+  ],
+  "oe": [
+   "Mirage 2000",
+   "MiG-21",
+   "Sukhoi Su-30MKI",
+   "Tejas"
+  ],
+  "a": 2,
+  "x": "सुखोई Su-30MKI भारतीय वायु सेना के बेड़े में सबसे बड़ी संख्या वाला लड़ाकू विमान है, इसलिए इसे बेड़े की रीढ़ कहते हैं।",
+  "xe": "The Sukhoi Su-30MKI is the most numerous fighter in the Indian Air Force, so it is called the backbone of the fleet.",
+  "t": "mb-stc-spc-02-02"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp36-q19",
+  "s": "PHY",
+  "q": "निम्नांकित आकृति में, निम्नलिखित में से कौन-सी रेखा परावर्तित किरण है?",
+  "qe": "In the given figure, which line is the reflected ray?",
+  "o": [
+   "OP",
+   "ON",
+   "OR",
+   "OB"
+  ],
+  "oe": [
+   "OP",
+   "ON",
+   "OR",
+   "OB"
+  ],
+  "a": 2,
+  "x": "PO आपतित किरण है और ON अभिलंब है। दर्पण से टकराकर लौटने वाली किरण OR परावर्तित किरण है।",
+  "xe": "PO is the incident ray and ON is the normal. OR, the ray that returns after striking the mirror, is the reflected ray.",
+  "img": "agv-mp36-q19",
+  "t": "mb-phy-opt-01-02"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp36-q28",
+  "s": "bio",
+  "q": "दूध को भंडारित करने या उपयोग करने से पहले उसे उबाला जाता क्यों है?",
+  "qe": "Why is milk boiled before storing or using it?",
+  "o": [
+   "उसे गाढ़ा बनाने के लिए",
+   "उसका स्वाद बेहतर करने के लिए",
+   "हानिकारक सूक्ष्मजीवों को मारने के लिए",
+   "उसमें और अधिक पोषक तत्व जोड़ने के लिए"
+  ],
+  "oe": [
+   "To make it thicker",
+   "To improve its taste",
+   "To kill harmful microorganisms",
+   "To add more nutrients"
+  ],
+  "a": 2,
+  "x": "दूध उबालने से उसमें मौजूद हानिकारक सूक्ष्मजीव मर जाते हैं और वह जल्दी ख़राब नहीं होता।",
+  "xe": "Boiling kills the harmful microorganisms in milk, so it does not spoil quickly.",
+  "t": "mb-stc-agr-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp37-q08",
+  "s": "art_culture",
+  "q": "मिथिला कला को प्रायः _________ चित्रकला के नाम से भी जाना जाता है।",
+  "qe": "Mithila art is also commonly known as _____ painting.",
+  "o": [
+   "वारली",
+   "मधुबनी",
+   "पट्टचित्र",
+   "कलमकारी"
+  ],
+  "oe": [
+   "Warli",
+   "Madhubani",
+   "Pattachitra",
+   "Kalamkari"
+  ],
+  "a": 1,
+  "x": "बिहार के मिथिला क्षेत्र की यह लोक-कला मधुबनी चित्रकला कहलाती है। वारली महाराष्ट्र की और पट्टचित्र मुख्यतः ओडिशा की कला है।",
+  "xe": "This folk art of the Mithila region of Bihar is called Madhubani painting. Warli belongs to Maharashtra and Pattachitra mainly to Odisha.",
+  "t": "mb-bhr-cul-01-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp37-q09",
+  "s": "ART",
+  "q": "'चौक (Chowk)' नामक वारली चित्रकला किस महत्वपूर्ण देवी से संबंधित है?",
+  "qe": "The Warli painting called 'Chowk' is associated with which important goddess?",
+  "o": [
+   "लक्ष्मी",
+   "सरस्वती",
+   "पालघाट",
+   "दुर्गा"
+  ],
+  "oe": [
+   "Lakshmi",
+   "Saraswati",
+   "Palaghat",
+   "Durga"
+  ],
+  "a": 2,
+  "x": "वारली चित्रकला के 'चौक' में विवाह के अवसर पर उर्वरता की देवी पालघाट बनाई जाती हैं।",
+  "xe": "In Warli painting the 'chowk' made at weddings shows Palaghat, the goddess of fertility.",
+  "t": "mb-art-vis-01-02"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp38-q10",
+  "s": "CA",
+  "q": "6 जनवरी 2025 को कौन-सा देश आधिकारिक तौर पर BRICS समूह में शामिल हो गया?",
+  "qe": "Which country officially joined the BRICS group on 6 January 2025?",
+  "o": [
+   "वियतनाम",
+   "इंडोनेशिया",
+   "थाईलैंड",
+   "मलेशिया"
+  ],
+  "oe": [
+   "Vietnam",
+   "Indonesia",
+   "Thailand",
+   "Malaysia"
+  ],
+  "a": 1,
+  "x": "इंडोनेशिया 6 जनवरी 2025 को BRICS का पूर्ण सदस्य बना।",
+  "xe": "Indonesia became a full member of BRICS on 6 January 2025.",
+  "t": "mb-ca-int-01-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp39-q21",
+  "s": "CHE",
+  "q": "छलनी का उपयोग किए बिना चाय से चाय की पत्तियों को पृथक करने के दिए गए चित्र में दर्शायी गई विधि को क्या कहा जाता है?",
+  "qe": "The method shown in the given image of separating tea leaves from tea without using a strainer is called:",
+  "o": [
+   "निस्तारण (decantation)",
+   "निस्यंदन (filtration)",
+   "मंथन (churning)",
+   "चुंबकीय पृथक्करण (magnetic separation)"
+  ],
+  "oe": [
+   "decantation",
+   "filtration",
+   "churning",
+   "magnetic separation"
+  ],
+  "a": 0,
+  "x": "पत्तियों को नीचे बैठने देकर ऊपर का द्रव धीरे से उड़ेलना निस्तारण कहलाता है।",
+  "xe": "Letting the leaves settle and gently pouring out the liquid above them is called decantation.",
+  "img": "agv-mp39-q21",
+  "t": "mb-che-gen-02-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp39-q22",
+  "s": "bio",
+  "q": "नीचे दो कथन दिए गए हैं। इन कथनों के लिए सही विकल्प चुनें।\nकथन I: थ्रेसर का उपयोग अनाज को वृंतो और भूसी से अलग करने के लिए किया जाता है।\nकथन II: थ्रेसर एक साथ दो कार्य, गहाई और निष्पावन निष्पादित करते हैं।",
+  "qe": "Given below are two statements. Choose the correct option for these statements.\nStatement I: Threshers are used for separating grains from the stalks and husk.\nStatement II: Threshers perform both the tasks of threshing and winnowing simultaneously.",
+  "o": [
+   "दोनों कथन सत्य हैं।",
+   "दोनों कथन असत्य हैं।",
+   "कथन I सत्य है, लेकिन कथन II असत्य है।",
+   "कथन I असत्य है, लेकिन कथन II सत्य है।"
+  ],
+  "oe": [
+   "Both the statements are true.",
+   "Both the statements are false.",
+   "Statement I is true, but statement II is false.",
+   "Statement I is false, but statement II is true."
+  ],
+  "a": 0,
+  "x": "थ्रेशर दाने को डंठल और भूसी से अलग करता है। वह गहाई (दाना अलग करना) और निष्पावन (भूसी उड़ाना) दोनों साथ करता है, इसलिए दोनों कथन सत्य हैं।",
+  "xe": "A thresher separates grain from stalks and husk. It does both threshing and winnowing together, so both statements are true.",
+  "t": "mb-stc-agr-01-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp39-q34",
+  "s": "MAT",
+  "q": "चार अंकों की सबसे बड़ी संख्या कौन-सी है?",
+  "qe": "The largest four-digit number is:",
+  "o": [
+   "9999",
+   "1000",
+   "99999",
+   "10000"
+  ],
+  "oe": [
+   "9999",
+   "1000",
+   "99999",
+   "10000"
+  ],
+  "a": 0,
+  "x": "चार अंकों की सबसे बड़ी संख्या 9999 है। इसमें 1 जोड़ने पर पाँच अंकों की सबसे छोटी संख्या 10000 मिलती है।",
+  "xe": "The largest four-digit number is 9999. Adding 1 gives 10000, the smallest five-digit number.",
+  "t": "mb-mat-ari-01-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp40-q05",
+  "s": "misc",
+  "q": "भारत में बीमा उद्योग के विनियमन और पर्यवेक्षण के लिए कौन-सा निकाय उत्तरदायी है?",
+  "qe": "Which body is responsible for regulating and supervising the insurance industry in India?",
+  "o": [
+   "भारतीय रिजर्व बैंक",
+   "भारतीय प्रतिभूति और विनिमय बोर्ड",
+   "भारतीय बीमा विनियामक और विकास प्राधिकरण",
+   "वित्त आयोग"
+  ],
+  "oe": [
+   "Reserve Bank of India",
+   "Securities and Exchange Board of India",
+   "Insurance Regulatory and Development Authority of India",
+   "Finance Commission"
+  ],
+  "a": 2,
+  "x": "बीमा क्षेत्र का नियामक भारतीय बीमा विनियामक और विकास प्राधिकरण (IRDAI) है। RBI बैंकों का और SEBI शेयर बाज़ार का नियामक है।",
+  "xe": "The insurance sector is regulated by the Insurance Regulatory and Development Authority of India (IRDAI). RBI regulates banks and SEBI the share market.",
+  "t": "mb-eco-fin-04-02"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp40-q21",
+  "s": "CHE",
+  "q": "नीचे दिया गया चित्र किसका उदाहरण है?",
+  "qe": "The image given below is an example of:",
+  "o": [
+   "हस्त चयन (handpicking)",
+   "गहाई (threshing)",
+   "निष्पावन (winnowing)",
+   "चालना (sieving)"
+  ],
+  "oe": [
+   "handpicking",
+   "threshing",
+   "winnowing",
+   "sieving"
+  ],
+  "a": 2,
+  "x": "ऊँचाई से अनाज गिराने पर हवा हल्की भूसी को उड़ा ले जाती है और भारी दाना नीचे गिरता है। यह निष्पावन (ओसाना) है।",
+  "xe": "When grain is dropped from a height the wind blows away the light husk and the heavier grain falls below. This is winnowing.",
+  "img": "agv-mp40-q21",
+  "t": "mb-che-gen-02-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp41-q19",
+  "s": "PHY",
+  "q": "सूर्य के प्रकाश में कितने रंग होते हैं?",
+  "qe": "How many colours are present in sunlight?",
+  "o": [
+   "तीन मुख्य रंग",
+   "सात अलग-अलग रंग",
+   "कोई भी रंग नहीं",
+   "केवल सफेद रंग"
+  ],
+  "oe": [
+   "Three main colours",
+   "Seven different colours",
+   "No colours at all",
+   "Only white colour"
+  ],
+  "a": 1,
+  "x": "सूर्य का सफ़ेद प्रकाश सात रंगों से बना है: बैंगनी, जामुनी, नीला, हरा, पीला, नारंगी और लाल।",
+  "xe": "White sunlight is made up of seven colours: violet, indigo, blue, green, yellow, orange and red.",
+  "t": "mb-phy-opt-03-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp41-q21",
+  "s": "CHE",
+  "q": "नीचे दिया गया चित्र चावल और दालों की धुलाई एवं सफाई की प्रक्रिया को दर्शाता है। यह पृथक्करण की कौन-सी विधि है?",
+  "qe": "The figure given below shows the washing and cleaning of rice and pulses. It is which method of separation?",
+  "o": [
+   "निस्तारण",
+   "अवसादन",
+   "निस्यंदन",
+   "मंथन"
+  ],
+  "oe": [
+   "Decantation",
+   "Sedimentation",
+   "Filtration",
+   "Churning"
+  ],
+  "a": 0,
+  "x": "दाने नीचे बैठ जाते हैं और ऊपर का गंदा पानी उड़ेल दिया जाता है। द्रव को इस तरह अलग करना निस्तारण है।",
+  "xe": "The grains settle at the bottom and the dirty water above is poured off. Separating a liquid this way is decantation.",
+  "img": "agv-mp41-q21",
+  "t": "mb-che-gen-02-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp41-q29",
+  "s": "bio",
+  "q": "सब्जी, फल, मछली और मांस को अधिकांशतः निम्नलिखित में से किस विधि के द्वारा संरक्षित किया जाता है?",
+  "qe": "Vegetables, fruits, fish, and meat are often preserved by which of the following methods?",
+  "o": [
+   "पाश्चुरीकरण",
+   "चीनी का उपयोग करना",
+   "तेल और सिरके का उपयोग करना",
+   "ऊष्मा और शीत उपचार"
+  ],
+  "oe": [
+   "Pasteurisation",
+   "Using sugar",
+   "Using oil and vinegar",
+   "Heat and cold treatment"
+  ],
+  "a": 3,
+  "x": "फल, सब्ज़ी, मछली और मांस गर्म करके (उबालना) और ठंडे में रखकर (फ़्रिज) बचाए जाते हैं, क्योंकि ऊष्मा सूक्ष्मजीवों को मारती है और ठंड उनकी वृद्धि रोकती है।",
+  "xe": "Fruit, vegetables, fish and meat are kept by heating (boiling) and by cold storage (refrigeration), because heat kills microorganisms and cold stops their growth.",
+  "t": "mb-stc-agr-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp43-q17",
+  "s": "PHY",
+  "q": "निम्नांकित प्रतीक किसे निरूपित करता है?",
+  "qe": "What does the following symbol indicate?",
+  "o": [
+   "बैटरी",
+   "सेल",
+   "प्रतिरोधक",
+   "स्विच"
+  ],
+  "oe": [
+   "A battery",
+   "A cell",
+   "A resistor",
+   "A switch"
+  ],
+  "a": 1,
+  "x": "एक लंबी और एक छोटी समांतर रेखा एक विद्युत सेल का प्रतीक है। दो या अधिक सेल जुड़ने पर बैटरी बनती है।",
+  "xe": "One long and one short parallel line is the symbol of an electric cell. Two or more cells joined together make a battery.",
+  "img": "agv-mp43-q17",
+  "t": "mb-phy-ele-02-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp43-q26",
+  "s": "BIO",
+  "q": "निम्नलिखित में से कौन-सा जंतु आहार के लिए चूषण विधि का उपयोग करता है?",
+  "qe": "Which of the following animals uses the sucking mode of feeding?",
+  "o": [
+   "गरुड़",
+   "गुंजन पक्षी",
+   "घोंघा",
+   "चींटी"
+  ],
+  "oe": [
+   "Eagle",
+   "Humming Bird",
+   "Snail",
+   "Ant"
+  ],
+  "a": 1,
+  "x": "गुंजन पक्षी फूलों का रस चूसता है। घोंघा खुरचकर, चींटी चाटकर और गरुड़ पकड़कर निगलता है।",
+  "xe": "The humming bird sucks nectar from flowers. The snail scrapes, the ant licks and the eagle captures and swallows its food.",
+  "t": "mb-bio-ani-03-01"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp43-q29",
+  "s": "bio",
+  "q": "कौन-से खाद्य पदार्थ सामान्यतः चीनी (sugar) का उपयोग करके परिरक्षित किये जाते हैं?",
+  "qe": "Which food items are commonly preserved using sugar?",
+  "o": [
+   "अचार और चिप्स",
+   "जैम और स्क्वैश",
+   "रोटी और चावल",
+   "सब्जियां और मांस"
+  ],
+  "oe": [
+   "Pickles and chips",
+   "Jams and squashes",
+   "Bread and rice",
+   "Vegetables and meat"
+  ],
+  "a": 1,
+  "x": "जैम, जेली और स्क्वैश में चीनी नमी घटाती है, जिससे सूक्ष्मजीव नहीं बढ़ते।",
+  "xe": "In jams, jellies and squashes sugar reduces the moisture, so microorganisms do not grow.",
+  "t": "mb-stc-agr-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp44-q11",
+  "s": "CA",
+  "q": "2025 में किस भारतीय कलाकार की पेंटिंग 13.7 मिलियन डॉलर में बिकी, जोकि एक रिकॉर्ड है?",
+  "qe": "Which Indian artist's painting set a record by selling for $13.7 million in 2025?",
+  "o": [
+   "तैयब मेहता",
+   "एसएच रजा",
+   "एमएफ हुसैन",
+   "एफएन सूजा"
+  ],
+  "oe": [
+   "Tyeb Mehta",
+   "SH Raza",
+   "MF Husain",
+   "FN Souza"
+  ],
+  "a": 2,
+  "x": "एमएफ हुसैन की 'ग्राम यात्रा' मार्च 2025 में न्यूयॉर्क की क्रिस्टीज़ नीलामी में लगभग 1.37 करोड़ डॉलर में बिकी।",
+  "xe": "MF Husain's 'Gram Yatra' was sold for about 13.7 million dollars at Christie's in New York in March 2025.",
+  "t": "mb-ca-awd-01-04"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp44-q28",
+  "s": "bio",
+  "q": "निम्नलिखित में से किसे साधारण लवण का उपयोग करके संरक्षित किया जा सकता है?",
+  "qe": "Which of the following can be preserved by using common salt?",
+  "o": [
+   "मछली",
+   "जैम",
+   "जेली",
+   "स्क्वैश"
+  ],
+  "oe": [
+   "Fish",
+   "Jams",
+   "Jellies",
+   "Squashes"
+  ],
+  "a": 0,
+  "x": "साधारण नमक से मछली और मांस को सुखाकर बचाया जाता है। जैम, जेली और स्क्वैश चीनी से बचाए जाते हैं।",
+  "xe": "Common salt is used to dry and preserve fish and meat. Jams, jellies and squashes are preserved with sugar.",
+  "t": "mb-stc-agr-01-05"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp46-q21",
+  "s": "CHE",
+  "q": "दिए गए चित्र में दर्शाया गया सेटअप निम्नलिखित में से किसके लिए प्रयुक्त किया जाता है?",
+  "qe": "The set up shown in the given image is used for which of the following?",
+  "o": [
+   "निस्यंदन",
+   "निस्तारण",
+   "अवसादन",
+   "वाष्पीकरण"
+  ],
+  "oe": [
+   "Filtration",
+   "Decantation",
+   "Sedimentation",
+   "Evaporation"
+  ],
+  "a": 0,
+  "x": "कीप में छन्ना-पत्र लगा है। द्रव छनकर फ्लास्क में जाता है और ठोस ऊपर रह जाता है, यानी निस्यंदन।",
+  "xe": "A filter paper is fitted in the funnel. The liquid passes into the flask and the solid stays above, which is filtration.",
+  "img": "agv-mp46-q21",
+  "t": "mb-che-gen-02-03"
+ },
+ {
+  "id": "agniveer-mx-agv-gd-mp46-q32",
+  "s": "MAT",
+  "q": "20 संख्याओं का औसत 8 है। यदि उनमें से प्रथम 10 का औसत 10 है, तो उनमें से अंतिम 10 का औसत ज्ञात कीजिए।",
+  "qe": "The average of 20 numbers is 8. If the average of the first 10 of them is 10, then find the average of the last 10 of these numbers.",
+  "o": [
+   "6",
+   "5",
+   "4",
+   "9"
+  ],
+  "oe": [
+   "6",
+   "5",
+   "4",
+   "9"
+  ],
+  "a": 0,
+  "x": "20 संख्याओं का योग 20 × 8 = 160 और पहली 10 का योग 10 × 10 = 100 है। बची 10 का योग 60, इसलिए औसत 6।",
+  "xe": "The sum of 20 numbers is 20 × 8 = 160 and of the first 10 is 10 × 10 = 100. The remaining 10 add up to 60, so the average is 6.",
+  "t": "mb-mat-ari-08-02"
+ }
+]

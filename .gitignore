@@ -40,3 +40,4 @@ ux_simplify/after/
 
 # ===== content pack (डेटा — Drive बैकअप "99 — workspace बैकअप" में; tools/master_pack/build.py से दोबारा बनता है) =====
 out_packs/
+__pycache__/

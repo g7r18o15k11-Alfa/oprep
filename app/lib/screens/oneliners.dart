@@ -660,7 +660,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     final s = st.s;
     if (widget.items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(title: BarTitle(widget.title)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: EmptyState(illo: 'empty', text: s.t('ol_not_yet')),
@@ -1059,13 +1059,12 @@ class OlLangChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LangDropChip(
         key: const ValueKey('ol_lang'),
-        compact: true,
         enMissing: EnMissing.of(context),
-        // सूची खुलने पर बोलना रुकता है; चुनने (या बाहर छूने) के बाद वहीं से फिर चले
-        around: (open) async {
+        // बदलते समय बोलना रुकता है, फिर वहीं से नई भाषा में चले
+        around: (change) async {
           final p = context.findAncestorStateOfType<OneLinerPagerState>();
           final was = p != null && p.listening;
-          await open();
+          await change();
           if (was && p.mounted && !p.listening) p.resumeListen();
         },
       );

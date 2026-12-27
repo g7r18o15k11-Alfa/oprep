@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 
+import '../core/exam_shelf.dart' show sampleExams;
 import '../content/models.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
@@ -20,7 +21,7 @@ import 'mcq_setup.dart' show showPyqChooser;
 import '../core/app_state.dart';
 import '../engine/study_pick.dart';
 import 'study_finder.dart';
-import '../widgets/attract.dart' show StudyBotGoldBtn;
+import '../widgets/ai_trio.dart';
 import '../widgets/topic_picker.dart' show GoldStepBox;
 
 /// पढ़ाई टैब (v0.3.6, ux_simplify/PLAN.md §2): ☰ · "पढ़ाई" · परीक्षा-बिल्ला · क़दम 1 डिब्बा (विषय ▾ → भाग ▾ → टॉपिक ▾) ·
@@ -35,6 +36,8 @@ class StudyTab extends StatelessWidget {
     final s = st.s;
     final exam = st.exam;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 2, 16, 16), children: [
+      // 27 दिसं (निदेशक): साइड पैनल वाली ही पट्टी (AI टीचर, Study Bot, माइंड मैप); औज़ार-पंक्ति का "डाउट" इस टैब पर नहीं दोहराता
+      Padding(padding: const EdgeInsets.only(bottom: 6), child: AiTrioStrip(id: 'study', open: (w) => Navigator.push(context, page(w)))),
       TabHeader(
         title: s.t('tab_study'),
         voiceId: 'study',
@@ -42,15 +45,13 @@ class StudyTab extends StatelessWidget {
         aiTeacher: false,
         // चरण A: परीक्षा-चुनाव ☰ वाली पंक्ति में (सिपाही-ऐप: केवल नाम, बदलने लायक़ नहीं)
         exam: Flavor.isConstable
-            ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), label: s.t('my_exam'))
+            ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), wide: true, label: s.t('my_exam'))
             // आज के पन्ने वाला ही छोटा नाम, ताकि एक परीक्षा दो नामों से न दिखे
             : HeaderExamField(
                 name: s.has('exam_short_$exam') ? s.t('exam_short_$exam') : st.examName(exam),
-                key: const ValueKey('study_exam_badge'),
+                key: const ValueKey('study_exam_badge'), wide: true,
                 label: s.t('exam_sheet_title'),
                 onTap: () => pickExam(context)),
-        // 25 दिसं (निदेशक): Study Bot सुनहरा, लूप में चमकता, सबसे ऊपर — परीक्षा की ही पंक्ति में, अलग पट्टी की जगह बची
-        trailing: const StudyBotGoldBtn(key: ValueKey('study_bot_strip')),
       ),
       // दौर 2: बड़ा शीर्षक "स्टडी एरिया" और AI टीचर अब शेल की PageTitle/PageToolsRow में — यहाँ दोहराव हटा
       // दौर 2 (निदेशक, 20 दिसं): हर परीक्षा में एक ही पूरा लेआउट; लोडिंग / त्रुटि + "दोबारा कोशिश" / ख़ाली — तीनों साफ़
@@ -205,15 +206,17 @@ class StudyLayout extends StatelessWidget {
         Expanded(
           child: GameBtn(
             key: const ValueKey('study_pyq'),
-            label: s.t('st_pyq'),
+            label: s.t(sampleExams.contains(exam) ? 'army_papers' : 'st_pyq'),
             icon: narrow ? null : Icons.history_edu_rounded,
             kind: GameBtnKind.dark,
             color: G.pyq,
             height: 40,
             fontSize: 12.5,
-            // खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
+            // सेना के नमूना पेपर (अग्निवीर); वरना खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
             onTap: m == null
                 ? () => openAlfaSoon(context, exam, 2)
+                : sampleExams.contains(exam)
+                ? () => Navigator.push(context, page(PapersScreen(exam: exam, samples: true)))
                 : (manifestPyq(m) == 0 ? () => toast(context, s.t('kcov_no_pyq_model')) : () => showPyqPicker(context, exam)),
           ),
         ),

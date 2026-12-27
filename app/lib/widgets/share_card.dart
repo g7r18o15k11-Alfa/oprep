@@ -214,7 +214,7 @@ class ShareCardScreenState extends State<ShareCardScreen> {
     final s = st.s;
     final sz = logicalSize(size);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('sc_title'))),
+      appBar: AppBar(title: BarTitle(s.t('sc_title'))),
       body: SafeArea(
         child: Column(children: [
           Padding(

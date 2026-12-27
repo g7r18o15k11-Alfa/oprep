@@ -201,6 +201,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "deviceId" -> result.success(
                         android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID))
+                    "phoneMark" -> PhoneMark.read(result)
                     "lowRam" -> {
                         // "हल्के इफ़ेक्ट" अपने-आप: low-RAM फ़ोन या 3 GB से कम RAM (कोई permission नहीं चाहिए)
                         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager

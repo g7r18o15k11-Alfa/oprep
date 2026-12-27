@@ -577,7 +577,11 @@ class AppState extends ChangeNotifier with SafeNotifier {
   /// चुनी परीक्षाओं में से किसी में PET है? (मिशन में सोमवार का फ़िज़िकल)
   bool get anyPetExam => profile.exams.any(Integrations.petExams.contains);
 
-  List<MissionItem> mission([String? forExam]) => buildMission(now, progress,
+  /// टेस्ट: सबसे भरे दिन की सूची
+  @visibleForTesting
+  static List<MissionItem>? debugMission;
+
+  List<MissionItem> mission([String? forExam]) => debugMission ?? buildMission(now, progress,
       petExam: Integrations.petExams.contains(forExam ?? exam),
       physicalReady: Integrations.physicalReady,
       newsToday: news.today != null,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
+import '../content/mind_map_access.dart' show ncertRefsOf;
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
@@ -99,22 +100,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final refs = <NoteRef>[];
     try {
       final tree = await st.master.tree();
-      final id = 'alfa-${widget.exam}-${widget.topic.id}';
-      // खंड K (exam_coverage.py): टॉपिक सीधे मास्टर-टॉपिक से जुड़ा (NTPC/SSC GD/अग्निवीर का पेड़, दरोगा के सबूत-लिंक)
-      final direct = widget.topic.mt == null ? null : tree.topicByCode[widget.topic.mt!];
-      for (final n in direct?.notes ?? const <NoteRef>[]) {
-        if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-      }
-      for (final sj in tree.subjects) {
-        for (final c in sj.chapters) {
-          for (final tp in c.topics) {
-            if (!tp.notes.any((n) => n.kind == 'alfa' && n.id == id)) continue;
-            for (final n in tp.notes) {
-              if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-            }
-          }
-        }
-      }
+      refs.addAll(ncertRefsOf(tree, widget.exam, widget.topic)); // माइंड मैप का ताला भी इसी सूची से
     } catch (_) {}
     if (!mounted) return;
     setState(() => ncertRefs = refs);
@@ -898,24 +884,28 @@ class NoteSourceToggle extends StatelessWidget {
                   ),
                   child: Opacity(
                     opacity: on ? 1 : (ok ? .62 : .42),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      LayoutBuilder(builder: (context, box) {
-                        // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
-                        final two = ok && box.maxWidth < 78;
-                        return FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(two ? label.replaceFirst(' ', '\n') : label,
-                              maxLines: two ? 2 : 1,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
-                        );
-                      }),
-                      if (!ok)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
-                        ),
-                    ]),
+                    // पट्टी की ऊँचाई तय है: बड़े अक्षर (1.3) पर दूसरी पंक्ति बाहर न जाए
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.15,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        LayoutBuilder(builder: (context, box) {
+                          // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
+                          final two = ok && box.maxWidth < 78;
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(two ? label.replaceFirst(' ', '\n') : label,
+                                maxLines: two ? 2 : 1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
+                          );
+                        }),
+                        if (!ok)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
+                          ),
+                      ]),
+                    ),
                   ),
                 ),
               ),
@@ -1205,7 +1195,7 @@ void applyReaderSystemUi(bool immersive) {
   }
 }
 
-/// "हिं | EN" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
+/// "हिंदी | English" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
 class NoteLangButton extends StatelessWidget {
   const NoteLangButton({super.key, this.height = 30});
   final double height;
@@ -1230,7 +1220,7 @@ class NoteLangButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: noEn ? st.s.t('en_missing') : st.s.t('d3_lang'),
+      label: noEn ? st.s.t('en_missing') : 'हिंदी / English',
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('reader_lang'),
@@ -1248,7 +1238,7 @@ class NoteLangButton extends StatelessWidget {
                 color: const Duo(0xE6121830, 0xE6FFFDF6),
                 shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
             ),
           ),
         ),

@@ -1,3 +1,5 @@
+import '../core/app_state.dart';
+import '../integrations.dart';
 import 'dart:async';
 
 import '../cloud/photo_service.dart';
@@ -44,7 +46,15 @@ class HomeShell extends StatefulWidget {
 
 class HomeShellState extends State<HomeShell> {
   /// हर टैब (index 0…5: आज, पढ़ाई, रूम, कम्युनिटी, प्रगति, लीडरबोर्ड) का बड़ा शीर्षक
-  static const tabTitleKeys = ['plb_t_today', 'plb_t_study', 'plb_t_room', 'plb_t_comm', 'plb_t_progress', 'plb_t_rank'];
+  static const tabTitleKeys = ['plb_t_today', 'plb_t_study', 'plb_t_room', 'plb_t_comm', 'plb_t_progress', 'plb_t_rank', 'plb_t_physical'];
+
+  /// "फ़िज़िकल" टैब (निदेशक, 27 दिसं: "फ़िज़िकल वाला पार्ट हमने एकदम दबा दिया"): जिस परीक्षा में दौड़ है उसमें नीचे
+  /// "रैंक" की जगह; वहाँ रैंक प्रगति पन्ने में सबसे ऊपर से खुलती है (index 5 वही रहता है, पट्टी पर "प्रगति" चुना दिखता है)
+  static const physicalTab = 6;
+  static bool hasPhysical(AppState st) => Integrations.petExams.contains(st.exam);
+
+  /// फ़िज़िकल पन्ना पहली बार छूने पर ही बने (बनते ही सूचना की अनुमति माँगता है)
+  bool _physicalSeen = false;
 
   /// अभी का shell (navigator के ऊपर के context — popup, सूचना — से टैब बदलने को)
   static HomeShellState? current;
@@ -60,8 +70,11 @@ class HomeShellState extends State<HomeShell> {
       unawaited(Speaker.instance.stop());
       unawaited(VoiceGuide.instance.stop());
     }
-    setState(() => _index = i);
-    if (changed) _tabIntro();
+    setState(() {
+      _index = i;
+      if (i == physicalTab) _physicalSeen = true;
+    });
+    if (changed && i < VoiceGuide.tabIds.length) _tabIntro();
   }
 
   /// आवाज़ से मार्गदर्शन: यह टैब पहली बार दिखा = एक बार उसका परिचय (मेनू खुला हो या ऊपर दूसरी स्क्रीन हो तो नहीं)।
@@ -193,10 +206,12 @@ class HomeShellState extends State<HomeShell> {
     final st = AppScope.of(context);
     final s = st.s;
     final w = MediaQuery.sizeOf(context).width;
+    final pet = hasPhysical(st);
+    if (_index == physicalTab && !pet) _index = 0; // परीक्षा बदली, जिसमें दौड़ नहीं
     // v0.3.3 पहली बार का मार्गदर्शन — इस टैब का (पुराने छात्र को कभी नहीं; टेस्ट में बंद)
-    maybeShowTour(context, const ['today', 'study', 'room', 'community', 'progress', 'leaderboard'][_index]);
+    if (_index < 6) maybeShowTour(context, const ['today', 'study', 'room', 'community', 'progress', 'leaderboard'][_index]);
     // v0.3.7: 6वाँ टैब लीडरबोर्ड (index 5 — पुराने index 0…4 वैसे ही; पट्टी पर "साथी" के बाद दिखता है)
-    final tabs = [const TodayTab(), const StudyTab(), const RoomTab(), const CommunityTab(backdrop: false), const ProgressTab(), const LeaderboardTab()];
+    final tabs = [const TodayTab(), const StudyTab(), const RoomTab(), const CommunityTab(backdrop: false), const ProgressTab(), const LeaderboardTab(), _physicalSeen && pet ? const PhysicalScreen(key: ValueKey('tab_physical'), showAppBar: false) : const SizedBox.shrink()];
     // back: मेनू खुला हो तो सिर्फ़ मेनू बंद; दूसरे टैब से पहले "आज" पर; "आज" पर पुष्टि-संवाद
     // (ऐप कभी सीधे बंद नहीं; टेस्ट/क्विज़ अपनी route पर ख़ुद पूछते हैं)
     return PopScope(
@@ -206,7 +221,7 @@ class HomeShellState extends State<HomeShell> {
         if (menuOpen) {
           scaffoldKey.currentState?.closeDrawer();
         } else if (_index != 0) {
-          setTab(0);
+          setTab(_index == 5 && hasPhysical(AppScope.read(context)) ? 4 : 0); // रैंक प्रगति के भीतर से खुली
         } else {
           confirmExit();
         }
@@ -242,7 +257,7 @@ class HomeShellState extends State<HomeShell> {
                 PageTitle(
                   s.t(tabTitleKeys[_index]),
                   key: ValueKey('page_title_$_index'),
-                  trailingRow: PageToolsRow(voiceId: VoiceGuide.tabIds[_index]),
+                  trailingRow: PageToolsRow(voiceId: _index < VoiceGuide.tabIds.length ? VoiceGuide.tabIds[_index] : null, aiTeacher: _index != 1),
                 ),
               Expanded(
                 child: IndexedStack(
@@ -258,14 +273,17 @@ class HomeShellState extends State<HomeShell> {
           ]),
         ),
         bottomNavigationBar: GameNavBar(
-          index: _index,
+          index: pet && _index == 5 ? 4 : _index,
           onTap: setTab,
           items: [
             (0, Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, s.t('s7_nav_today')),
             (1, Icons.menu_book_outlined, Icons.menu_book_rounded, s.t('s7_nav_study')),
             (2, Icons.timer_outlined, Icons.timer_rounded, s.t('s7_nav_room')),
             (3, Icons.forum_outlined, Icons.forum_rounded, s.t('s7_nav_comm')),
-            (5, Icons.emoji_events_outlined, Icons.emoji_events_rounded, s.t('s7_nav_rank')),
+            if (pet)
+              (physicalTab, Icons.directions_run_outlined, Icons.directions_run_rounded, s.t('s7_nav_physical'))
+            else
+              (5, Icons.emoji_events_outlined, Icons.emoji_events_rounded, s.t('s7_nav_rank')),
             (4, Icons.insights_outlined, Icons.insights_rounded, s.t('s7_nav_progress')),
           ],
         ),
@@ -485,8 +503,11 @@ class TabHeader extends StatelessWidget {
 
 /// हेडर-पंक्ति का परीक्षा-चुनाव: सुनहरी किनार वाला तिरछा dropdown-खाना (नाम … ▾)। [onTap] null = सिर्फ़ नाम (सिपाही-ऐप)।
 class HeaderExamField extends StatelessWidget {
-  const HeaderExamField({super.key, required this.name, this.onTap, this.label});
+  const HeaderExamField({super.key, required this.name, this.onTap, this.label, this.wide = false});
   final String name;
+
+  /// पूरी चौड़ाई की पट्टी: नाम बाएँ, तीर दाएँ किनारे
+  final bool wide;
   final VoidCallback? onTap;
 
   /// स्क्रीन-रीडर के लिए ("मेरी परीक्षा")
@@ -501,10 +522,11 @@ class HeaderExamField extends StatelessWidget {
         shape: shape,
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2A2108, 0xFFF9F3E1), Duo(0xFF15110A, 0xFFF3EFE7)]),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
+      child: Row(mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, children: [
         // बहुत छोटे फ़ोन पर ढाल का चिह्न हटे, ताकि नाम पढ़ने लायक़ रहे
         if (MediaQuery.sizeOf(context).width >= 350) ...const [Icon(Icons.shield_rounded, color: G.gold2, size: 15), SizedBox(width: 5)],
         Flexible(
+          fit: wide ? FlexFit.tight : FlexFit.loose,
           // नाम कभी न कटे ("Bihar Da…"): जगह कम हो तो थोड़ा सिकुड़े
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -521,7 +543,7 @@ class HeaderExamField extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: field)),
+        child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, widthFactor: wide ? null : 1, child: field)),
       ),
     );
   }

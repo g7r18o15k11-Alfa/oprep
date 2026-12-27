@@ -152,7 +152,7 @@ void main() {
     await settle(t);
     expect(ts.index, 0);
     await t.scrollUntilVisible(find.byKey(const ValueKey('mcq_lang_below')), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('q_scroll')), matching: find.byType(Scrollable)));
-    await t.tap(find.descendant(of: find.byKey(const ValueKey('mcq_lang_below')), matching: find.text('EN')));
+    await t.tap(find.descendant(of: find.byKey(const ValueKey('mcq_lang_below')), matching: find.text('English')));
     await settle(t);
     expect(st.mcqLangFor('sipahi'), 'en');
     expect(find.textContaining('Article 11'), findsWidgets);

@@ -69,6 +69,15 @@ class PaceDropEvent extends RunEvent {
   final int previousLevel;
 }
 
+/// Every [RunTracker.checkpointMeters] metres while a finish time can be projected.
+class CheckpointEvent extends RunEvent {
+  const CheckpointEvent({required this.meters, required this.projectedSec});
+
+  /// The mark just crossed (400, 800, …).
+  final double meters;
+  final double projectedSec;
+}
+
 class FinishEvent extends RunEvent {
   const FinishEvent(this.targetTimeMs);
   final int targetTimeMs;
@@ -79,6 +88,7 @@ class RunTracker extends ChangeNotifier {
   RunTracker({
     required this.targetMeters,
     this.splitMeters = 1000,
+    this.checkpointMeters,
     this.maxAccuracy = 25,
     this.maxSpeedMps = 10,
     this.grade,
@@ -89,6 +99,9 @@ class RunTracker extends ChangeNotifier {
   /// Exam distance — tracking stops automatically here.
   final double targetMeters;
   final double splitMeters;
+
+  /// Distance between [CheckpointEvent]s; null = none.
+  final double? checkpointMeters;
 
   /// Fixes worse than this (metres) are ignored.
   final double maxAccuracy;
@@ -277,7 +290,8 @@ class RunTracker extends ChangeNotifier {
       state = RunState.finished;
       onEvent?.call(FinishEvent(targetTimeMs!));
     } else {
-      _checkPace(t);
+      _checkPace(t); // a pace drop comes before the checkpoint
+      _checkCheckpoint(d0);
     }
     notifyListeners();
     return true;
@@ -299,6 +313,15 @@ class RunTracker extends ChangeNotifier {
       _gradeBaseline = level;
       onEvent?.call(PaceDropEvent(projectedSec: p, level: level, previousLevel: base));
     }
+  }
+
+  void _checkCheckpoint(double from) {
+    final step = checkpointMeters;
+    if (step == null) return;
+    final n = ((distance + 1e-9) / step).floor();
+    if (n <= ((from + 1e-9) / step).floor()) return;
+    final p = projectedFinishSec;
+    if (p != null) onEvent?.call(CheckpointEvent(meters: n * step, projectedSec: p));
   }
 
   void _setAnchor(RunFix f, int t) {

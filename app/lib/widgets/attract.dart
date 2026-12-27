@@ -7,7 +7,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/study_bot.dart' show StudyBotScreen;
 import 'common.dart';
 import 'gfx/game.dart';
 
@@ -199,14 +198,4 @@ class _LoopSheen extends CustomPainter {
 
   @override
   bool shouldRepaint(_LoopSheen o) => false;
-}
-
-/// पढ़ाई टैब में सबसे ऊपर, परीक्षा-चुनाव की ही पंक्ति में: सुनहरा "ALFA Study Bot 🤖"
-class StudyBotGoldBtn extends StatelessWidget {
-  const StudyBotGoldBtn({super.key});
-  @override
-  Widget build(BuildContext context) => LoopBtn(
-        label: AppScope.of(context).s.t('sb_title'),
-        onTap: () => Navigator.of(context).push(page(const StudyBotScreen())),
-      );
 }

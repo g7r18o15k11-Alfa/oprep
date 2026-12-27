@@ -75,7 +75,7 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
     final newest = st.feeds.ca;
     if (newest == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(s.t('ca_title'))),
+        appBar: AppBar(title: BarTitle(s.t('ca_title'))),
         body: Padding(padding: const EdgeInsets.all(20), child: EmptyNote(s.t('ca_none'))),
       );
     }

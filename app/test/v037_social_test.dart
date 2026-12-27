@@ -507,7 +507,7 @@ void main() {
         await _settle(t);
         expect(find.byKey(const ValueKey('home_username')), findsOneWidget);
         expect(find.byKey(const ValueKey('notify_bell')), findsWidgets);
-        for (final i in [0, 1, 2, 3, 4, 5]) {
+        for (final i in [0, 1, 2, 3, 4, HomeShellState.hasPhysical(st) ? HomeShellState.physicalTab : 5]) {
           expect(find.byKey(ValueKey('nav_$i')), findsOneWidget);
         }
         await _shot(t, '${tag}_home');
@@ -535,8 +535,8 @@ void main() {
         expect(inbox.unread, 0);
         Navigator.of(t.element(find.byType(InboxPanel))).pop();
         await _settle(t);
-        // लीडरबोर्ड टैब
-        await t.tap(find.byKey(const ValueKey('nav_5')));
+        // लीडरबोर्ड (दौड़ वाली परीक्षा में नीचे फ़िज़िकल है, रैंक प्रगति के भीतर से)
+        t.state<HomeShellState>(find.byType(HomeShell)).setTab(5);
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
         await _settle(t);
         expect(find.byType(LeaderboardTab), findsOneWidget);

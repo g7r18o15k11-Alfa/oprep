@@ -16,7 +16,7 @@ import 'package:oprep/screens/notes_pdf.dart';
 import 'package:oprep/widgets/common.dart' show navigatorKey;
 import 'package:oprep/widgets/note_view.dart';
 
-import 'aaj_feedback_test.dart' show fonts;
+import 'support/test_fonts.dart';
 import 'papergen/mock_list_test.dart' show pumpN, until;
 import 'screens_test.dart' show app, seeded, settle, teardown;
 
@@ -50,7 +50,7 @@ void main() {
     Canvas(r).drawRect(const Rect.fromLTWH(0, 0, 120, 214), Paint()..color = const Color(0xFFFFFFFF));
     final png = (await (await r.endRecording().toImage(120, 214)).toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
     m.setMockMethodCallHandler(const MethodChannel('oprep/pdf'), (call) async => switch (call.method) { 'open' => {'id': 7, 'count': 2}, 'render' => png, _ => null });
-    await fonts();
+    await loadAppFonts();
   });
   setUp(() async {
     net.on = true;

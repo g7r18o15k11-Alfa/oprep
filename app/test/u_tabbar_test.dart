@@ -53,7 +53,7 @@ double contrast(Color a, Color b) {
 }
 
 /// पट्टी पर दिखने का क्रम (shell.dart): आज, पढ़ाई, सेल्फ़ स्टडी, साथी, रैंक, प्रगति
-const _order = [0, 1, 2, 3, 5, 4];
+const _order = [0, 1, 2, 3, 6, 4];
 const _names = ['today', 'study', 'room', 'comm', 'rank', 'progress'];
 
 void main() {

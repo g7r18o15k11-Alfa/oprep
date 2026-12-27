@@ -1477,7 +1477,7 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final s = st.s;
     final online = st.cloud.signedIn;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('del_title'))),
+      appBar: AppBar(title: BarTitle(s.t('del_title'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
         // F2.3 (निदेशक, 20 दिसं): ऊपर साफ़ "⚠ खतरा" चेतावनी (लाल तिरछी पट्टी)
         Container(

@@ -70,7 +70,7 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
       return ExamInfoScreen(exam: st.exam, onOther: () => setState(() => _other = true));
     }
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('c8_dr_jobinfo'))),
+      appBar: AppBar(title: BarTitle(s.t('c8_dr_jobinfo'))),
       body: FutureBuilder<InfoData>(
         future: _data,
         initialData: InfoData.cached,

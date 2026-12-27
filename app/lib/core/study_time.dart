@@ -23,6 +23,11 @@ class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObser
 
   final Map<String, int> secondsByDay = {};
   final Map<String, Map<String, int>> kindByDay = {}; // day -> kind -> seconds
+
+  /// दिन → 24 घंटों के सेकंड (प्रगति का "किस घंटे कितना पढ़ा" चार्ट; 27 दिसं से नाप शुरू, इसलिए पुराने दिन ख़ाली)
+  final Map<String, List<int>> hoursByDay = {};
+  static const hourDaysKept = 30;
+
   final List<SelfStudyEntry> selfStudy = [];
   int blockSec = 0; // 1-मिनट के सिक्का-खंड की प्रगति
   int totalSeconds = 0;
@@ -96,6 +101,10 @@ class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObser
       ..addAll(intMap(j['days']));
     kindByDay.clear();
     (j['kinds'] as Map? ?? const {}).forEach((k, v) => kindByDay['$k'] = intMap(v));
+    hoursByDay.clear();
+    (j['hours'] as Map? ?? const {}).forEach((k, v) {
+      if (v is List && v.length == 24) hoursByDay['$k'] = [for (final x in v) (x as num).toInt()];
+    });
     selfStudy
       ..clear()
       ..addAll([for (final e in (j['self'] as List? ?? const [])) SelfStudyEntry.fromJson(e as Map<String, dynamic>)]);
@@ -106,6 +115,7 @@ class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObser
   Map<String, Object?> _json() => {
         'days': secondsByDay,
         'kinds': kindByDay,
+        if (hoursByDay.isNotEmpty) 'hours': hoursByDay,
         'self': [for (final e in selfStudy) e.toJson()],
         'block': blockSec,
       };
@@ -193,7 +203,26 @@ class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObser
     }
   }
 
+  /// [now] पर ख़त्म हुए [seconds] उनके असली घंटों में (घंटा बदले तो पिछले घंटे का हिस्सा उसी में; दिन वही रहता है)
+  void _addHours(int seconds, DateTime now) {
+    final d = dayKey(now);
+    if (!hoursByDay.containsKey(d)) {
+      final old = dayKey(now.subtract(const Duration(days: hourDaysKept)));
+      hoursByDay.removeWhere((k, _) => k.compareTo(old) < 0);
+    }
+    final h = hoursByDay.putIfAbsent(d, () => List.filled(24, 0));
+    var left = seconds, hour = now.hour, room = now.minute * 60 + now.second;
+    while (left > 0) {
+      final take = hour == 0 || left < room ? left : room;
+      h[hour] += take;
+      left -= take;
+      hour--;
+      room = 3600;
+    }
+  }
+
   void _addSeconds(int seconds, DateTime now) {
+    _addHours(seconds, now);
     final d = dayKey(now);
     secondsByDay[d] = (secondsByDay[d] ?? 0) + seconds;
     final kind = _kinds.isEmpty ? 'other' : _kinds.last;
@@ -213,6 +242,7 @@ class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObser
   /// वही 2 सिक्के/मिनट और 4 घंटे का लक्ष्य
   void creditStudy(int seconds, String kind) {
     if (seconds <= 0) return;
+    _addHours(seconds, _clock.now());
     final d = dayKey(_clock.now());
     secondsByDay[d] = (secondsByDay[d] ?? 0) + seconds;
     final km = kindByDay.putIfAbsent(d, () => {});
@@ -280,6 +310,7 @@ class StudyTracker extends ChangeNotifier with SafeNotifier, WidgetsBindingObser
   void reset() {
     secondsByDay.clear();
     kindByDay.clear();
+    hoursByDay.clear();
     selfStudy.clear();
     blockSec = 0;
     totalSeconds = 0;

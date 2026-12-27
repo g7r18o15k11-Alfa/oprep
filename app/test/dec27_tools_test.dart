@@ -117,6 +117,30 @@ void main() {
     });
   }
 
+  testWidgets('मॉक का समय खिड़की खुली रहते ख़त्म: नतीजा आए, पीछे पुराना टेस्ट न रहे', (t) async {
+    _phone(t);
+    final st = await seeded(t);
+    await t.pumpWidget(app(st, const Scaffold(body: Text('घर', key: ValueKey('home_x')))));
+    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => TestScreen(spec: _spec())));
+    await settle(t);
+    final s = t.state<TestScreenState>(find.byType(TestScreen));
+    s.select(1);
+    s.confirmSubmit();
+    await settle(t);
+    expect(find.text(st.s.t('submit_q')), findsOneWidget);
+    for (var i = 0; i < 605; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await settle(t);
+    expect(find.text(st.s.t('submit_q')), findsNothing);
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.byType(TestScreen, skipOffstage: false), findsNothing);
+    navigatorKey.currentState!.pop();
+    await settle(t);
+    expect(_k('home_x').hitTestable(), findsOneWidget);
+    await teardown(t);
+  });
+
   testWidgets('मॉक बीच में छोड़ा: हर प्रश्न का समय लौटने पर वहीं से', (t) async {
     _phone(t);
     final st = await seeded(t);

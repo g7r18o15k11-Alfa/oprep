@@ -39,3 +39,4 @@ python3 -I $T/fix_print_marks.py  # दूसरी परीक्षा या
 python3 -I $T/fix_qa_text.py
 python3 -I $T/add_pack_english.py  # अभी भरे वन-लाइनर और प्रश्नों पर
 python3 -I $T/match_layout.py
+python3 -I $T/apply_copy_explanations.py  # सबसे अंत में: ख़ाली या केवल-दोहराव व्याख्या की जगह उसी प्रश्न की अच्छी व्याख्या

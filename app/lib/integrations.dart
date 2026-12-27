@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart';
 import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 
+import 'core/app_state.dart' show appExams;
+import 'core/tts.dart';
 import 'engine/schedule.dart';
 import 'screens/arcade.dart';
 import 'widgets/common.dart';
@@ -21,6 +23,9 @@ class Integrations {
   /// PET वाली परीक्षाएँ (NTPC में PET नहीं)
   static const petExams = {'sipahi', 'daroga', 'sscgd', 'agniveer'};
 
+  /// जो ऐप की पढ़ाई वाली परीक्षा नहीं, केवल फ़िज़िकल पन्ने पर हमेशा चुनी जा सकती है (PetExam.id)
+  static const physicalOnlyExams = {'homeguard'};
+
   static Widget physicalScreen(BuildContext context, {required String exam, required String lang, required String gender}) =>
       const PhysicalScreen();
 
@@ -31,7 +36,10 @@ class Integrations {
 
 /// फ़िज़िकल टैब (oprep_physical.PhysicalHome) — डेटा ऐप की storage में, सिक्के ऐप के खाते में।
 class PhysicalScreen extends StatefulWidget {
-  const PhysicalScreen({super.key});
+  const PhysicalScreen({super.key, this.showAppBar = true});
+
+  /// नीचे के "फ़िज़िकल" टैब में false (ऊपर शेल का शीर्षक है)
+  final bool showAppBar;
   @override
   State<PhysicalScreen> createState() => _PhysicalScreenState();
 }
@@ -57,9 +65,12 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final p = st.physical;
-    final exam = Integrations.petExams.contains(st.exam)
-        ? st.exam
-        : st.profile.exams.firstWhere(Integrations.petExams.contains, orElse: () => 'ntpc');
+    // पन्ने पर चुनी परीक्षा → ऐप की परीक्षा → प्रोफ़ाइल की पहली PET परीक्षा → सिपाही (एक-परीक्षा वाले ऐप में केवल वही); होमगार्ड हर रूप में, सबसे नीचे
+    final exams = [
+      for (final e in PetExam.values) if (Integrations.petExams.contains(e.id) && appExams.contains(e.id)) e.id,
+      ...Integrations.physicalOnlyExams,
+    ];
+    final exam = [?p.petExam, st.exam, ...st.profile.exams].firstWhere(exams.contains, orElse: () => 'sipahi');
     final age = st.profile.ageOn(st.now);
     final dob = st.profile.dob;
     var months = 0;
@@ -70,23 +81,32 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
     final body = p.body ?? BodyProfile(heightCm: st.profile.heightCm, ageYears: age, ageMonths: months % 12);
     return PhysicalHome(
       exam: PetExam.fromId(exam),
+      exams: [for (final e in exams) PetExam.fromId(e)],
+      onExamChanged: (e) => p.setPetExam(e.id),
+      now: st.now,
       gender: PetGender.fromId(st.profile.gender == 'M' ? 'male' : 'female'),
       lang: st.lang,
       petHistory: p.pet,
       runHistory: p.runs,
       weightLog: p.weights,
       profile: body,
-      petTestOpen: Schedule.isPetDay(st.now), // सोमवार PET टेस्ट-दिवस (रविवार आराम)
+      petTestOpen: Schedule.isPetDay(st.now), // नाप हर दिन; 'pet_test' सिक्के केवल सोमवार (रविवार आराम)
       onPetTestSaved: (e) {
         p.addPet(e);
-        if (Schedule.isPetDay(st.now)) st.progress.markTask('pet');
+        // पुराने दिन की नाप सुधारने से आज का मिशन पूरा नहीं होता
+        if (Schedule.isPetDay(st.now) && DateUtils.isSameDay(e.date, st.now)) st.progress.markTask('pet');
       },
+      onPetTestDeleted: p.removePet,
       onRunSaved: p.addRun,
+      onRunDeleted: p.removeRun,
+      onAnnounce: (line) {
+        if (st.soundOn) Speaker.instance.speak(line, st.lang);
+      },
       onWeightSaved: p.addWeight,
       onProfileChanged: p.setBody,
       onCoins: (c, reason) => st.coins.earn('physical', c, ref: reason),
       onRecord: p.addRecord,
-      showAppBar: true,
+      showAppBar: widget.showAppBar,
       // आवाज़ से मार्गदर्शन: रनिंग घड़ी पर 🔊 (पहली बार एक बार अपने-आप)
       guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),
     );

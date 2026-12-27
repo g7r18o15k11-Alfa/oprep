@@ -13,12 +13,13 @@ import '../widgets/coach_marks.dart';
 import '../content/models.dart';
 import '../content/qlayout.dart' show CodeOption;
 import '../content/repo.dart';
+import '../core/exam_shelf.dart' show noFullPaperExams;
 import '../core/recorder.dart' show RecordingController;
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
 import '../core/mcq_resume.dart';
-import '../engine/mission.dart' show weekMockTarget;
+import '../engine/mission.dart' show weekPyqTarget, weekMockTarget;
 import '../core/storage.dart' show dayKey;
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
@@ -321,6 +322,9 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
           st.progress.markWeek('mock', spec.exam, target: weekMockTarget);
         }
       }
+    case 'pyq_practice':
+      // जिस परीक्षा का पूरा असली पेपर ऐप में नहीं, वहाँ हफ़्ते का यही काम PYQ अभ्यास से पूरा होता है
+      if (noFullPaperExams.contains(spec.exam) && answers.length >= weekPyqTarget) st.progress.markWeek('pyq', r.id);
     case 'master_paper':
       if (answers.length >= qs.length ~/ 2) st.progress.markWeek('pyq', r.id);
     case 'mistakes':
@@ -534,6 +538,10 @@ class TestScreenState extends State<TestScreen> {
     final st = AppScope.read(context);
     final run = recordRun(st, spec, qs, answers,
         durationSec: _spentSec, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
+    // समय ख़त्म होते वक़्त कोई खिड़की (जमा करें?, प्रश्न-सूची, रफ़) खुली हो तो पहले वह बंद; वरना नतीजा उसकी जगह
+    // लेता और पीछे जाने पर ख़त्म हो चुका टेस्ट फिर दिखता।
+    final own = ModalRoute.of(context);
+    if (own != null && own.isActive && !own.isCurrent) Navigator.popUntil(context, (r) => r == own);
     Navigator.pushReplacement(
         context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto, times: Map.of(times))));
   }
@@ -755,7 +763,8 @@ class TestScreenState extends State<TestScreen> {
                   combo: reveal && (comboAt[index]?.$2 ?? 0) > 0 ? comboAt[index] : null,
                 ),
                 // फ़ोन-जाँच 3, खंड B: प्रश्न के नीचे की ख़ाली जगह में हिं|EN — प्रश्न+विकल्प तुरंत, उत्तर/प्रगति वही
-                Padding(
+                // (परीक्षा-मोड में यही बटन प्रश्न के ऊपर है, इसलिए वहाँ दोबारा नहीं)
+                if (!spec.examMode) Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Align(
                     alignment: Alignment.centerRight,
@@ -926,20 +935,19 @@ class QTicks extends StatelessWidget {
   }
 }
 
-/// "हिं | EN" — सिर्फ़ इस MCQ स्क्रीन के प्रश्न/विकल्प/व्याख्या की भाषा (ऐप की भाषा नहीं)
+/// "हिंदी | English" — सिर्फ़ इस MCQ स्क्रीन के प्रश्न/विकल्प/व्याख्या की भाषा (ऐप की भाषा नहीं)
 class McqLangToggle extends StatelessWidget {
   const McqLangToggle({super.key, required this.value, required this.onChanged});
   final String value;
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
     Widget seg(String code, String label) {
       final sel = value == code;
       return Semantics(
         button: true,
         selected: sel,
-        label: s.t('mcq_lang_label'),
+        label: label,
         child: InkWell(
           customBorder: const SlantBorder(slant: 6),
           onTap: sel ? null : () => onChanged(code),
@@ -961,7 +969,7 @@ class McqLangToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: const ShapeDecoration(color: C.card, shape: SlantBorder(slant: 8, side: BorderSide(color: C.line))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
     );
   }
 }
@@ -1073,7 +1081,7 @@ class QuestionView extends StatelessWidget {
             ],
           ]),
         ),
-        if (diagram != null) ...[
+        if (diagram != null && !diagram.inQuestion) ...[
           const SizedBox(height: 12),
           DiagramCard(diagram: diagram, lang: show),
         ],
@@ -1208,7 +1216,7 @@ class DiagramCard extends StatelessWidget {
     final img = diagram.image;
     return Box(
       padding: const EdgeInsets.all(10),
-      onTap: () => Navigator.push(context, page(_DiagramZoom(diagram: diagram, lang: lang))),
+      onTap: () => Navigator.push(context, page(DiagramZoom(diagram: diagram, lang: lang))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
@@ -1228,26 +1236,6 @@ class DiagramCard extends StatelessWidget {
       ]),
     );
   }
-}
-
-class _DiagramZoom extends StatelessWidget {
-  const _DiagramZoom({required this.diagram, required this.lang});
-  final Diagram diagram;
-  final String lang;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(diagram.caption(lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
-        body: Column(children: [
-          Expanded(
-            child: InteractiveViewer(
-              minScale: 1,
-              maxScale: 6,
-              child: Center(child: Container(color: C.bg, child: Image(image: diagram.image, fit: BoxFit.contain))),
-            ),
-          ),
-          if (diagram.credit != null) Padding(padding: const EdgeInsets.all(12), child: Text(diagram.credit!, style: tiny, textAlign: TextAlign.center)),
-        ]),
-      );
 }
 
 enum OptState { idle, selected, correct, wrong }
@@ -1424,7 +1412,7 @@ class ResultScreen extends StatelessWidget {
             ]),
           );
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('result'))),
+      appBar: AppBar(title: BarTitle(s.t('result'))),
       // निदेशक (27 दिसं): सार और पतले बटन ऊपर के आधे में, नीचे कम से कम आधे पन्ने में हर प्रश्न का नतीजा
       body: LayoutBuilder(
         builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1551,7 +1539,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final idx = widget.only != null ? [widget.only!] : mcqFilterIdx(spec.questions, answers, _f);
     final lang = st.mcqLangFor(spec.exam);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('review')), actions: [
+      appBar: AppBar(title: BarTitle(s.t('review')), actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Center(child: McqLangToggle(value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l))),

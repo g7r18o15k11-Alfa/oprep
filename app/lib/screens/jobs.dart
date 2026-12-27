@@ -41,7 +41,7 @@ class _JobsScreenState extends State<JobsScreen> {
     final all = f?.items ?? const <Job>[];
     final list = _onlyOpen ? [for (final (j, _) in openJobsFor(st)) j] : all;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('jobs_title'))),
+      appBar: AppBar(title: BarTitle(s.t('jobs_title'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
         children: [
@@ -322,7 +322,7 @@ class JobDetailScreen extends StatelessWidget {
     );
     final left = j.daysLeft(st.now);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('jobs_title'))),
+      appBar: AppBar(title: BarTitle(s.t('jobs_title'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [

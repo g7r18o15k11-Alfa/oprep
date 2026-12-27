@@ -161,14 +161,14 @@ void main() {
       await shot(t, '1_none_$tag');
       await tap(t, 'rzp_pay');
       expect(r.opened, isEmpty);
-      for (final (key, rs) in [('prl_plan_m1', 50), ('prl_plan_m6', 250), ('prl_plan_life', 1000), ('ait_pack_10', 10), ('ait_pack_100', 100), ('ait_pack_20', 20), ('prl_plan_y1', 400)]) {
+      for (final (key, rs) in [('prl_plan_m1', 50), ('prl_plan_m6', 250), ('ait_pack_10', 10), ('ait_pack_100', 100), ('ait_pack_20', 20), ('prl_plan_y1', 400)]) {
         await tap(t, key);
         expect(inBtn('₹$rs'), findsOneWidget, reason: key);
         expect(t.getBottomLeft(_k('rzp_pay')).dy, lessThanOrEqualTo(h));
         if (key == 'ait_pack_20') {
           await shot(t, '1_pack_$tag');
           expect(_k('pay_fp_1'), findsOneWidget, reason: 'पैक चुना तो पैक की सुविधाएँ, PRO की नहीं');
-          expect(_k('prl_perk_topics'), findsNothing);
+          expect(_k('pay_detail'), findsNothing);
         }
       }
       await shot(t, '1_plan_$tag');
@@ -195,6 +195,7 @@ void main() {
       if (lang == 'hi' && w == 360) debugPrint(m);
       expect(r.calls.where((c) => c.$1.contains('complaint')), isEmpty);
       expect(_k('pay_sent'), findsOneWidget);
+      if (_k('pay_ticket_$no').evaluate().isEmpty) await t.dragUntilVisible(_k('pay_ticket_$no'), find.byType(ListView), const Offset(0, -80));
       expect(_k('pay_ticket_$no'), findsOneWidget);
       await shot(t, '3_sent_$tag');
       await tap(t, 'pay_again_$no');
@@ -257,6 +258,29 @@ void main() {
     expect(_k('pay_box_pro'), findsNothing);
     expect(_k('pay_box_ai'), findsOneWidget);
     await shot(t, '4_lifetime_hi_360');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('पुराना लाइफ़टाइम: सूची और रसीद में नाम रहता है, बेचा नहीं जाता; नया फ़ोन = Payment ID माँगता है', (t) async {
+    phone(t, 360, 800, 1);
+    final r = Relay()
+      ..items = [
+        {'order_id': 'order_L', 'at': '2026-12-26T10:42:00+05:30', 'plan': 'life', 'amount': 100000, 'state': 'paid', 'payment_id': 'pay_L', 'exp': '991231'},
+      ];
+    await open(t, r, paid: true, exp: '991231');
+    expect(_k('prl_plan_y1'), findsNothing);
+    expect(_k('pay_detail'), findsOneWidget, reason: 'PRO वाले को दिखे कि क्या-क्या खुला है');
+    await tap(t, 'pay_tab_1');
+    expect(_k('pay_item_order_L'), findsOneWidget);
+    expect(find.textContaining('लाइफ़टाइम'), findsOneWidget);
+    await tap(t, 'pay_tab_2');
+    await tap(t, 'pay_why_new_phone');
+    await tap(t, 'pay_send');
+    expect(r.launched, isEmpty, reason: 'पहचान लिखे बिना नहीं');
+    await t.enterText(_k('pay_text'), 'pay_L');
+    await settle(t);
+    await tap(t, 'pay_send');
+    expect(r.launched.single.queryParameters['text'], allOf(contains('pay_L'), contains(Premium.instance.appIdShown)));
     await t.pumpWidget(const SizedBox());
   });
 

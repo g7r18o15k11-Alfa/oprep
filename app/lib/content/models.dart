@@ -391,6 +391,9 @@ class MockMeta {
   final Marking marking;
   final bool complete;
   bool get isPyq => kind == 'pyq_paper';
+
+  /// सेना का जारी किया नमूना पेपर (अग्निवीर): असली परीक्षा का पेपर नहीं
+  bool get isSample => kind == 'sample_paper';
   String title(String lang) => lang == 'en' ? (en ?? pyqLabelEn(hi)) : hi;
   static MockMeta fromJson(Map<String, dynamic> j) => MockMeta(
         j['id'] as String,

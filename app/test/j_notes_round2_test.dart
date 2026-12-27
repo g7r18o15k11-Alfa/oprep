@@ -383,7 +383,7 @@ void main() {
     expect(find.byKey(const ValueKey('reader_prev')), findsNothing);
     expect(find.byKey(const ValueKey('reader_next')), findsNothing);
     expect(find.byKey(const ValueKey('reader_page_no')), findsOneWidget);
-    expect(t.getSize(find.byKey(const ValueKey('reader_page_line'))).height, lessThanOrEqualTo(26));
+    expect(t.getSize(find.byKey(const ValueKey('reader_page_line'))).height, lessThanOrEqualTo(PagedReader.navHeight));
     await t.fling(find.byKey(const ValueKey('reader_pages')), const Offset(-300, 0), 1200);
     await settle(t);
     expect(t.state<PagedReaderState>(find.byType(PagedReader)).page, 1);

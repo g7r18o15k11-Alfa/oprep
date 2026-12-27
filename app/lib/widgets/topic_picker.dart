@@ -464,7 +464,7 @@ class SlimPickField extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
+                    child: FitTwoLines(value, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi, height: 1.1)),
                   ),
                   DropArrow(icon: Icons.arrow_drop_down_rounded, color: color, size: 24),
                   const SizedBox(width: 10),

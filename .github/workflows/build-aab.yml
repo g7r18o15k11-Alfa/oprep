@@ -87,16 +87,8 @@ jobs:
           f=$(ls build/app/outputs/bundle/*Release/*.aab build/app/outputs/flutter-apk/*.apk 2>/dev/null | head -1)
           echo "$f"; sha256sum "$f"; ls -l "$f"
           grep -n "^version" pubspec.yaml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: oprep-${{ inputs.flavor }}
-          path: |
-            app/build/app/outputs/bundle/*Release/*.aab
-            app/build/app/outputs/flutter-apk/*.apk
-          retention-days: 7
-          if-no-files-found: error
-      # artifact की zip हर जगह से नहीं उतरती, इसलिए बनी फ़ाइल एक draft release में भी रखी जाती है
-      # (draft release सिर्फ़ repo-मालिक को दिखता है, public repo में भी)।
+      # ★ upload-artifact यहाँ कभी न जोड़ें: repo सार्वजनिक है, Actions की artifact कोई भी GitHub खाते वाला उतार सकता है,
+      # और Direct APK के भीतर अनलॉक-चाबी होती है। बनी फ़ाइल केवल draft release में जाती है, जो सिर्फ़ repo में लिखने वालों को दिखती है।
       - name: APK/AAB को draft release में रखना
         working-directory: app
         env:

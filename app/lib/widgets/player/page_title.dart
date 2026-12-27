@@ -20,7 +20,7 @@ class PageTitle extends StatelessWidget {
   /// पट्टी के किनारे की चमक का रंग (null = सुनहरा)
   final Color? color;
 
-  static const double height = 40;
+  static const double height = 32;
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +39,8 @@ class PageTitle extends StatelessWidget {
       alignment: Alignment.center,
       child: LayoutBuilder(builder: (context, box) {
         TextStyle st(double f) => TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: f, color: G.onGold, height: 1.1, letterSpacing: .4);
-        var f = 24.0;
-        while (f > 17) {
+        var f = 19.0;
+        while (f > 14) {
           final tp = TextPainter(text: TextSpan(text: title, style: st(f)), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context), maxLines: 1)
             ..layout(maxWidth: box.maxWidth);
           if (!tp.didExceedMaxLines) break;
@@ -94,9 +94,7 @@ class PageToolsRow extends StatelessWidget {
         child: Row(children: [
           if (voiceId != null) VoiceReplayButton(voiceId!, size: 28, minWidth: 40, minHeight: 40),
           if (aiTeacher) ...[const SizedBox(width: 2), AiTeacherButton(label: w >= 340, height: 30)],
-          const Spacer(),
-          Flexible(
-            flex: 20,
+          Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
@@ -116,7 +114,7 @@ class PageToolsRow extends StatelessWidget {
                 ],
                 const NotifyBell(size: 34),
                 const SizedBox(width: 2),
-                LangDropChip(compact: w < 360),
+                const LangDropChip(),
               ]),
             ),
           ),

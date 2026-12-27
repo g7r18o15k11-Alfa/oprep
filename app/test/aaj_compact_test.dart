@@ -3,6 +3,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/core/app_state.dart' show AppState;
+import 'package:oprep/engine/mission.dart' show MissionItem;
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/widgets/app_drawer.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
@@ -29,7 +31,7 @@ void main() {
         .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
     await fonts();
   });
-  tearDown(() => aajCalm = true);
+  tearDown(() => aajCalm = aajLineFills = true);
 
   Future<void> shot(WidgetTester t, String name) async {
     await settle(t);
@@ -57,6 +59,23 @@ void main() {
         }
         await teardown(t);
       });
+    }
+
+    for (final fills in const [true, false]) {
+      testWidgets('आज, सबसे भरा दिन $tag ${fills ? 'भरती' : 'सादी'} रेखा', (t) async {
+      aajLineFills = fills;
+      _phone(t, w, h, font);
+      final st = await seeded(t, lang: lang);
+      AppState.debugMission = [for (final id in const ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper', 'pet']) MissionItem(id, const {'news': 1, 'ca': 1, 'ess': 6, 'ol': 25}[id] ?? 0, id == 'ol' ? 50 : id == 'ess' ? 20 : 1)];
+      addTearDown(() => AppState.debugMission = null);
+      await t.pumpWidget(app(st, const HomeShell()));
+      await shot(t, 'aaj_full_${fills ? 'fill' : 'plain'}_$tag');
+      for (final m in AppState.debugMission!) {
+        expect(_k('mission_${m.id}'), findsOneWidget, reason: m.id);
+      }
+      if (h == 800) expect(t.getRect(_k('week_head')).bottom, lessThanOrEqualTo(t.getRect(_k('nav_0')).top));
+      await teardown(t);
+    });
     }
 
     testWidgets('साइड पैनल $tag', (t) async {

@@ -23,7 +23,7 @@ class SubjectScreen extends StatelessWidget {
     final st = AppScope.of(context);
     final s = st.s;
     return Scaffold(
-      appBar: AppBar(title: Text(subject.name(st.lang))),
+      appBar: AppBar(title: BarTitle(subject.name(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
         // निदेशक-फ़ीडबैक 19 दिसं (घ): गोल पड़ाव/बड़े डिब्बे → तिरछी गेम-पट्टियाँ, पतले बटन
         OpCard(pad: const EdgeInsets.fromLTRB(11, 7, 11, 7), child: Text(s.t('stars_rule'), style: small)),

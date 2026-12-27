@@ -111,11 +111,11 @@ ThemeData buildTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       titleSpacing: 4,
-      toolbarHeight: 54,
+      toolbarHeight: 48,
       iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03)),
       actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03)),
       shape: Border(bottom: BorderSide(color: Duo(0x99FFB300, 0x997C5803), width: 1.2)),
-      titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF725A03), letterSpacing: .2),
+      titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 17, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF725A03), letterSpacing: .2),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: const Duo(0xFF11162A, 0xFFFFFDF6),
