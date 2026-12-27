@@ -2,6 +2,7 @@ import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/mcq_resume.dart';
 import '../core/topic_trend.dart';
+import '../engine/papergen/practice_mocks.dart' show PracticeMocks, mockRuleNote;
 import '../engine/qfilter.dart';
 import '../engine/schedule.dart';
 import 'game_practice.dart' show kUnsureMarking;
@@ -20,24 +21,38 @@ class Launch {
     return TestSpec(kind: 'daily_quiz', exam: exam, title: st.s.t('daily_quiz'), questions: qs, count: target, minCount: target);
   }
 
+  /// परीक्षा का नियम: प्रश्न, मिनट, अंक, कटौती। info.json में लिखित पैटर्न न हो (अग्निवीर) तो अभ्यास मॉक वाला ही (practice.json)
+  static Future<({int n, int min, double mark, double neg, String? note})?> _rule(AppState st, String exam) async {
+    final w = (await st.repo.info(exam)).written;
+    if (w != null) {
+      return (
+        n: (w['questions'] as num).toInt(),
+        min: (w['duration_min'] as num).toInt(),
+        mark: (w['marks_per_q'] as num).toDouble(),
+        neg: (w['negative'] as num).toDouble(),
+        note: (st.lang == 'en' ? w['negative_note_en'] : w['negative_note_hi']) as String?,
+      );
+    }
+    final p = await PracticeMocks.of(st).shape(exam);
+    return p == null ? null : (n: p.n, min: p.min, mark: p.mark, neg: p.neg, note: mockRuleNote(exam, st.s));
+  }
+
   /// रोज़ का पूरा पेपर: blueprint अनुपात + परीक्षा की असली अवधि और negative marking (info.json)
   static Future<TestSpec?> dailyPaper(AppState st, String exam) async {
-    final info = await st.repo.info(exam);
-    final w = info.written;
-    if (w == null) return null;
+    final r = await _rule(st, exam);
+    if (r == null) return null;
     final qs = await st.builder.dailyPaper(exam, st.now, st.lang);
-    final total = (w['questions'] as num).toInt();
-    final dur = ((w['duration_min'] as num).toInt() * 60 * qs.length / total).round();
+    if (qs.isEmpty) return null;
     return TestSpec(
       kind: 'daily_paper',
       exam: exam,
       title: st.s.t('daily_paper'),
       questions: qs,
       examMode: true,
-      durationSec: dur,
-      perCorrect: (w['marks_per_q'] as num).toDouble(),
-      perWrong: (w['negative'] as num).toDouble(),
-      markingNote: st.lang == 'en' ? w['negative_note_en'] as String? : w['negative_note_hi'] as String?,
+      durationSec: (r.min * 60 * qs.length / r.n).round(),
+      perCorrect: r.mark,
+      perWrong: r.neg,
+      markingNote: r.note,
     );
   }
 
@@ -58,17 +73,16 @@ class Launch {
       p.keepWeekTest(exam, week, [for (final q in qs) '${q.id}|${q.topic}']);
     }
     if (qs.isEmpty) return null;
-    final w = (await st.repo.info(exam)).written;
-    final total = (w?['questions'] as num?)?.toInt() ?? 100, min = (w?['duration_min'] as num?)?.toInt() ?? 90;
+    final r = await _rule(st, exam) ?? (n: 100, min: 90, mark: 1.0, neg: 0.0, note: null);
     return TestSpec(
       kind: 'week_test',
       exam: exam,
       title: st.s.t('wk_test_t'),
       questions: qs,
       examMode: true,
-      durationSec: (min * 60 * qs.length / total).round(),
-      perCorrect: (w?['marks_per_q'] as num?)?.toDouble() ?? 1,
-      perWrong: (w?['negative'] as num?)?.toDouble() ?? 0,
+      durationSec: (r.min * 60 * qs.length / r.n).round(),
+      perCorrect: r.mark,
+      perWrong: r.neg,
       weekKey: week,
     );
   }
