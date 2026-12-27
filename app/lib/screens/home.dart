@@ -463,14 +463,14 @@ class LangPair extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: inBar
-                  ? ShapeDecoration(color: on ? Plain.white : Plain.blue, shape: const SlantBorder(side: BorderSide(color: Plain.white)))
+                  ? ShapeDecoration(color: on ? Plain.blue : Plain.white, shape: const SlantBorder(side: BorderSide(color: Plain.white)))
                   : ShapeDecoration(
                 shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.1)),
                 gradient: on
                     ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
                     : const OpLinear(colors: [Duo(0xFF1C2342, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA)]),
               ),
-              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: Plain.on ? 12 : 12.5, height: 1.1, color: inBar ? (on ? Plain.blue : Plain.white) : on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
+              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: Plain.on ? 12 : 12.5, height: 1.1, color: inBar ? (on ? Plain.white : Plain.blue.withValues(alpha: dimEn && id == 'en' ? EnMissing.dim : 1)) : on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
             ),
           ),
         ),
@@ -480,7 +480,7 @@ class LangPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // सादे रूप की नीली शीर्षक-पट्टी पर: चुना = सफ़ेद भराव
+    // सफ़ेद थीम की हरी शीर्षक-पट्टी पर भी चुना = भरा नीला, जैसे बाकी पन्नों पर
     final inBar = Plain.on && context.findAncestorWidgetOfExactType<AppBar>() != null;
     return Row(key: const ValueKey('lang_chip'), mainAxisSize: MainAxisSize.min, children: [_seg('hi', 'हिंदी', inBar), SizedBox(width: inBar ? 4 : 2), _seg('en', 'English', inBar)]);
   }

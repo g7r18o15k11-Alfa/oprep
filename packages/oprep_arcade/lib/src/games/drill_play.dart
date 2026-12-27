@@ -2645,23 +2645,24 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     return cfg.rainOnly && _pad == null && longest > 14 && (longest > 44 || it.options.length > 4);
   }
 
-  /// सबसे बड़ा अक्षर (16 से 10) जिसमें हर विकल्प अपनी पट्टी में पूरा आए
+  /// सबसे बड़ा अक्षर (दिखने में 10 से छोटा नहीं) जिसमें हर विकल्प अपनी पट्टी में पूरा आए और कोई शब्द बीच से न टूटे
   double _fitFont(List<String> options, double w, double h, {double max = 16}) {
     final scaler = MediaQuery.textScalerOf(context);
-    for (var f = max; f > 10; f -= .5) {
+    final min = math.min(10.0, 100 / scaler.scale(10));
+    for (var f = max; f > min; f -= .5) {
       final ok = options.every((o) {
         final p = TextPainter(
           text: TextSpan(text: o, style: DefaultTextStyle.of(context).style.merge(body.copyWith(fontSize: f, fontWeight: FontWeight.w800, height: 1.25))),
           textDirection: TextDirection.ltr,
           textScaler: scaler,
         )..layout(maxWidth: w);
-        final fits = p.height <= h;
+        final fits = p.height <= h && p.minIntrinsicWidth <= w;
         p.dispose();
         return fits;
       });
       if (ok) return f;
     }
-    return 10;
+    return min;
   }
 
   Widget _rain() {
@@ -2725,9 +2726,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final tall = _tallOpts;
     // A–D हर विकल्प पर (निदेशक); छोटे विकल्पों में अक्षर-डिब्बे के बाद बची जगह के हिसाब से माप
     final lettered = wide || cfg.mcqTools;
-    final chipH = tall ? fit.clamp(40.0, longest > 44 ? 92.0 : 54.0) : (wide ? fit.clamp(40.0, 54.0) : fit.clamp(44.0, 60.0));
-    final font = !wide ? 0.0 : (tall ? _fitFont(it.options, laneW - 74, chipH - 15) : (longest > 40 ? 14.5 : 16.0));
-    final smallFont = wide || !lettered ? 0.0 : _fitFont(it.options, laneW - 62, chipH - 10, max: 21);
+    final chipH = tall ? fit.clamp(40.0, longest > 44 ? 92.0 : 54.0) : (wide ? fit.clamp(40.0, MediaQuery.textScalerOf(context).scale(10) > 11 ? 62.0 : 54.0) : fit.clamp(44.0, 60.0));
+    // अक्षर को मिली जगह = पट्टी − (किनारे 28 + डिब्बा 24 + 8 + रेखा 3 + नाप का अंतर 5) और ऊपर-नीचे 15
+    final font = !wide ? 0.0 : _fitFont(it.options, laneW - (tall ? 74 : 68), chipH - 15, max: tall || longest <= 40 ? 16 : 14.5);
+    final smallFont = wide || !lettered ? 0.0 : _fitFont(it.options, laneW - 68, chipH - 15, max: 21);
     final landY = area.height - chipH - 10;
     return [
       for (var i = 0; i < n; i++)

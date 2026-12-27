@@ -1,4 +1,5 @@
 // APK 34 की तैयारी (27 दिसं 2026): फ़ोन आने पर खेल रुके, SSC GD का रविवार मॉक, दो नई बिहार परीक्षाएँ
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/pdf/notes_pdf_repo.dart';
@@ -7,18 +8,27 @@ import 'package:oprep/core/exam_analysis.dart';
 import 'package:oprep/core/record_prefs.dart' show RecMode;
 import 'package:oprep/core/recorder.dart';
 import 'package:oprep/core/theme.dart';
+import 'package:oprep/core/theme_mode.dart';
 import 'package:oprep/core/topic_trend.dart';
 import 'package:oprep/engine/schedule.dart';
 import 'package:oprep/engine/study_pick.dart';
+import 'package:oprep/screens/ai_teacher.dart';
 import 'package:oprep/screens/game_practice.dart';
+import 'package:oprep/screens/home.dart' show LangPair;
 import 'package:oprep/screens/launchers.dart';
+import 'package:oprep/screens/onboarding.dart' show ProfileEditScreen;
+import 'package:oprep/screens/notes.dart' show ReaderTopBar;
+import 'package:oprep/screens/record_flow.dart' show RecordShareScreen;
 import 'package:oprep/widgets/analysis_pdf.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/invite_snack.dart';
 
 import 'screens_test.dart' show seeded, teardown;
+import 'support/test_fonts.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   test('छोटा वीडियो हर जगह 3 मिनट', () {
     for (final m in RecMode.values) {
       expect(maxSecondsFor(m), 180);
@@ -105,6 +115,57 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(SnackBar), findsNothing);
       st.setLook('dark');
+      await teardown(t);
+    });
+  }
+
+  // स्वतंत्र जाँच E5–E10 (27 दिसं): तीनों थीम, छोटा फ़ोन, अक्षर 1.3
+  for (final look in ['dark', 'light', 'white']) {
+    testWidgets('$look: शीर्ष-पट्टी पर घड़ी/बैटरी दिखे, प्रोफ़ाइल की पट्टियाँ और "टीचर बदलें" पूरे', (t) async {
+      final st = await seeded(t);
+      st.setLook(look);
+      applyLook(st);
+      addTearDown(t.view.reset);
+      t.view.physicalSize = const Size(320 * 2, 640 * 2);
+      t.view.devicePixelRatio = 2;
+      t.view.padding = const FakeViewPadding(top: 48);
+      t.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      Future<void> open(Widget w) async {
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(AppScope(notifier: st, child: MaterialApp(theme: buildTheme(), home: AnnotatedRegion<SystemUiOverlayStyle>(value: lookOverlay(), child: w))));
+        for (var i = 0; i < 8; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      Brightness? icons() => SystemChrome.latestStyle?.statusBarIconBrightness;
+      await open(const Scaffold(appBar: GoldTitleBar(title: 'सेटिंग')));
+      expect(icons(), look == 'white' ? Brightness.light : Brightness.dark);
+      await open(const Scaffold(body: Column(children: [ReaderTopBar()])));
+      expect(icons(), look == 'dark' ? Brightness.light : Brightness.dark);
+      expect(t.takeException(), isNull);
+
+      await open(const ProfileEditScreen());
+      final strip = find.byKey(const ValueKey('gp_sec_frame'), skipOffstage: false);
+      await t.scrollUntilVisible(strip, 200, scrollable: find.byType(Scrollable).first);
+      await t.pump();
+      expect(t.takeException(), isNull);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/fixes_034/${look}_profile.png'));
+
+      await open(const AiTeacherScreen());
+      final (face, tag) = (t.getRect(find.byKey(const ValueKey('ait_face'))), t.getRect(find.text(st.s.t('ait_switch'))));
+      if (look == 'white') expect(tag.top, greaterThanOrEqualTo(face.bottom - .5));
+      expect(t.takeException(), isNull);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/fixes_034/${look}_ai.png'));
+
+      await open(Scaffold(appBar: AppBar(actions: [LangPair(hi: true, onPick: (_) {})])));
+      await expectLater(find.byType(AppBar), matchesGoldenFile('goldens/fixes_034/${look}_lang.png'));
+      await open(const RecordShareScreen(mode: RecMode.app, result: RecordResult(ok: true, gallery: 'content://x', seconds: 16, audioLostMs: 2100)));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/fixes_034/${look}_share.png'));
+      expect(t.takeException(), isNull);
+      st.setLook('dark');
+      applyLook(st);
       await teardown(t);
     });
   }

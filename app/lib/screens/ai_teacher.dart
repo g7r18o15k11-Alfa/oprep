@@ -2587,7 +2587,8 @@ class _TeacherRow extends StatelessWidget {
         label: switchLabel,
         child: SizedBox(
           width: size + 4,
-          height: compact ? 48 : size + (Plain.on ? 20 : 14),
+          // सफ़ेद में नाम फ़ोटो के नीचे (ऊपर नहीं): बड़े अक्षर में भी पूरा दिखे
+          height: compact ? 48 : size + (Plain.on ? 6 + MediaQuery.textScalerOf(context).scale(12.5) * 1.25 : 14),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

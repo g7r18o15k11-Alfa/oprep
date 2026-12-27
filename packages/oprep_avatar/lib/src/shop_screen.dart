@@ -562,10 +562,9 @@ class _InfoPill extends StatelessWidget {
       );
 
   Widget _body(BuildContext context) => Container(
-        height: Plain.h(44),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        constraints: BoxConstraints(minHeight: Plain.h(44)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card2),
-        alignment: Alignment.center,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

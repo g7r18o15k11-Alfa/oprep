@@ -1,5 +1,6 @@
 // दौर 2 (निदेशक, 20 दिसं): साझा MCQ-सेटअप (प्रकार → गिनती → स्टार्ट) · पूरी स्क्रीन 3-2-1 · हर MCQ में एक ही लेआउट (प्रश्न नीचे,
 // विकल्प ऊपर से गिरते — कथन/सुमेलन/लंबे विकल्प भी; पहले ये "स्थिर मैदान" में जाते थे जहाँ प्रश्न ऊपर था) · गिरते बटन तिरछे आयत।
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
@@ -152,4 +153,33 @@ void main() {
     expect(strip.top, greaterThanOrEqualTo(rain.bottom - 1), reason: 'प्रश्न नीचे');
     await teardownWidget(t);
   });
+
+  // स्वतंत्र जाँच E9 (27 दिसं): छोटे फ़ोन पर अक्षर 1.3 हो तो विकल्प की दूसरी पंक्ति कटती थी, "मोहनजोदड़ो" की मात्रा अलग पंक्ति में जाती थी
+  for (final (n, opts) in const [
+    ('लंबे', ['नगर-नियोजन और जल-निकास प्रणाली', 'पत्थर के महल', 'लोहे के औज़ार', 'बड़े मंदिर']),
+    ('छोटे', ['मोहनजोदड़ो', 'कालीबंगन', 'धौलावीरा', 'हड़प्पा']),
+  ]) {
+    testWidgets('गिरते विकल्प ($n): 320 चौड़ाई, अक्षर 1.3 पर हर विकल्प पूरा, कोई शब्द न टूटे', (t) async {
+      phone(t, size: const Size(320, 640));
+      t.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await openPractice(t, PracticeRequest(id: 'e9', titleHi: 'इतिहास', questions: [for (var i = 1; i <= 3; i++) q(i, opts: opts)]));
+      await t.ensureVisible(find.byKey(const ValueKey('pr_start')));
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('pr_start')));
+      for (var i = 0; i < 40; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      for (var i = 0; i < 4; i++) {
+        final box = find.byKey(ValueKey('fall_opt_$i'));
+        final para = t.renderObject<RenderParagraph>(find.descendant(of: box, matching: find.byWidgetPredicate((w) => w is RichText && opts.contains(w.text.toPlainText()))));
+        expect(para.didExceedMaxLines, isFalse);
+        expect(para.getMinIntrinsicWidth(double.infinity), lessThanOrEqualTo(para.size.width + .5), reason: 'शब्द बीच से टूटा');
+        expect(para.textSize.height, lessThanOrEqualTo(para.size.height + .5), reason: 'पंक्ति कटी');
+      }
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/drills/e9_$n.png'));
+      expect(t.takeException(), isNull);
+      await teardownWidget(t);
+    });
+  }
 }

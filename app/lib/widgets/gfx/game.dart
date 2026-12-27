@@ -285,7 +285,10 @@ class GameStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = Plain.on ? Plain.snap(color) : color;
-    final height = Plain.on ? math.min(this.height, sub == null ? 34.0 : (MediaQuery.textScalerOf(context).scale(10) > 11 ? 48.0 : 40.0)) : this.height;
+    final scale = MediaQuery.textScalerOf(context).scale;
+    // दो पंक्तियाँ बड़े अक्षर में भी पट्टी के भीतर रहें
+    final need = sub == null || titleLines > 1 ? 0.0 : scale(14) * 1.1 + scale(11.5) * 1.15 + (Plain.on && progress == null ? 2 : 6);
+    final height = math.max(need, Plain.on ? math.min(this.height, sub == null ? 34.0 : (scale(10) > 11 ? 48.0 : 40.0)) : this.height);
     final content = Row(children: [
       if (lead != null) ...[lead!, const SizedBox(width: 8)],
       Expanded(

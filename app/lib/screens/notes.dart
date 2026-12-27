@@ -514,7 +514,9 @@ class ReaderTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return Container(
+    return StatusIcons(
+      dark: Duo.light,
+      child: Container(
       decoration: BoxDecoration(
         color: amoled && !Duo.light ? Colors.black : G.bg,
         border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .35))),
@@ -559,6 +561,7 @@ class ReaderTopBar extends StatelessWidget {
             ),
           ]),
         ),
+      ),
       ),
     );
   }

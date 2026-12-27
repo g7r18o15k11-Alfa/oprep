@@ -896,10 +896,10 @@ class RecordShareScreenState extends State<RecordShareScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(r.inGallery ? s.f('rs_saved', {'t': mmss(r.seconds)}) : s.t('rec_saved_app'), textAlign: TextAlign.center, style: ts(14, w: FontWeight.w700, h: 1.35)),
+          Text(r.inGallery ? s.f('rs_saved', {'t': mmss(r.seconds)}) : s.t('rec_saved_app'), textAlign: TextAlign.center, style: ts(14, w: FontWeight.w700, h: 1.35).pg),
           if (r.audioLostMs >= 500) ...[
             const SizedBox(height: 4),
-            Text(s.f('rs_audio_lost', {'n': '${(r.audioLostMs / 1000).round()}'}), key: const ValueKey('rs_audio_lost'), textAlign: TextAlign.center, style: ts(12.5, c: C.muted, h: 1.3)),
+            Text(s.f('rs_audio_lost', {'n': '${(r.audioLostMs / 1000).round()}'}), key: const ValueKey('rs_audio_lost'), textAlign: TextAlign.center, style: ts(12.5, c: C.muted, h: 1.3).pg),
           ],
           const SizedBox(height: 8),
           if (copied)
@@ -938,7 +938,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
             }),
           ],
           const SizedBox(height: 10),
-          Text(s.t('rs_privacy'), textAlign: TextAlign.center, style: tiny),
+          Text(s.t('rs_privacy'), textAlign: TextAlign.center, style: ts(12, w: FontWeight.w400, c: C.muted).pg),
         ]),
       ),
     );

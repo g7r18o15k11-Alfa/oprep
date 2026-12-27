@@ -1,6 +1,7 @@
 import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 import 'package:url_launcher/url_launcher.dart';
@@ -576,6 +577,22 @@ class BarTitle extends StatelessWidget {
       );
 }
 
+/// फ़ोन की घड़ी/बैटरी के चिह्न इस पट्टी के रंग पर दिखें (AppBar यह ख़ुद करता है, अपनी बनाई पट्टी नहीं)
+class StatusIcons extends StatelessWidget {
+  const StatusIcons({super.key, required this.dark, required this.child});
+  final bool dark;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: const Color(0x00000000),
+          statusBarIconBrightness: dark ? Brightness.dark : Brightness.light,
+          statusBarBrightness: dark ? Brightness.light : Brightness.dark,
+        ),
+        child: child,
+      );
+}
+
 /// v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी शीर्ष-पट्टी (पाठक-स्क्रीन) — ← · शीर्षक (गहरे अक्षर) · दाईं ओर बटन
 class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   const GoldTitleBar({super.key, required this.title, this.actions = const []});
@@ -586,7 +603,9 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
-    return Container(
+    return StatusIcons(
+      dark: !Plain.on, // सुनहरी पट्टी पर काले चिह्न, हरी पर सफ़ेद
+      child: Container(
       decoration: BoxDecoration(
         gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C)], stops: [0, .35, .7, 1]),
         border: Border(bottom: BorderSide(color: const Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF0F7036), width: 1.4)), // सफ़ेद में हरी पट्टी, AppBar जैसी
@@ -611,6 +630,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
             const SizedBox(width: 6),
           ]),
         ),
+      ),
       ),
     );
   }
