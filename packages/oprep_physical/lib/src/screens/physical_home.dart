@@ -7,9 +7,12 @@ import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../physical_log.dart';
+import '../practice_result.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/celebration.dart';
 import 'bmi_screen.dart';
+import 'exam_box.dart';
 import 'pet_entry_screen.dart';
 import 'home_widgets.dart';
 import 'rules_screen.dart';
@@ -17,10 +20,10 @@ import 'run_history_screen.dart';
 import 'run_watch_screen.dart';
 import 'workouts_screen.dart';
 
-/// The physical tab: exam switch, run hero, one tile per event, current total, progress graph, and links
-/// (rules, workouts, BMI, run history, full test).
+/// The physical tab: exam switch, run hero, one collapsible box per practised exam (tiles, total, graph, practice
+/// list), and links (rules, workouts, BMI, run history, full test).
 ///
-/// Measurements are stored once; marks always come from the exam selected here ([PhysicalLog]).
+/// Every exam's practice is separate: an entry or GPS run belongs to the exam it was recorded for ([PhysicalLog]).
 ///
 /// The host owns storage: pass saved data in, persist what the callbacks hand back.
 /// The widget also keeps its own copy so the UI updates even if the host does not rebuild it.
@@ -37,6 +40,10 @@ class PhysicalHome extends StatefulWidget {
     this.profile = const BodyProfile(),
     this.petTestOpen = true,
     this.onPetTestSaved,
+    this.onPetTestDeleted,
+    this.onRunDeleted,
+    this.onAnnounce,
+    this.onShareReport,
     this.onRunSaved,
     this.onWeightSaved,
     this.onProfileChanged,
@@ -79,8 +86,21 @@ class PhysicalHome extends StatefulWidget {
   final bool petTestOpen;
 
   /// The day's complete entry (already merged): replace the stored one with the same date, exam, gender and region.
-  /// Called once more for a same-day entry of another exam when it held an older value of the same event.
+  /// Also called after a correction of an older day (the entry keeps its date).
   final ValueChanged<PetTestEntry>? onPetTestSaved;
+
+  /// Remove the stored entry with the same date, exam, gender and region. When a correction clears an event, this is
+  /// called first and [onPetTestSaved] right after it. null = no delete button.
+  final ValueChanged<PetTestEntry>? onPetTestDeleted;
+
+  /// Remove the stored GPS run with the same start time. null = no delete button on GPS runs.
+  final ValueChanged<RunSession>? onRunDeleted;
+
+  /// A one-sentence result after a saved practice (also shown as the toast). The host decides whether to speak it.
+  final ValueChanged<String>? onAnnounce;
+
+  /// "Share" in an exam's box. null = no button.
+  final ValueChanged<PetExam>? onShareReport;
   final ValueChanged<RunSession>? onRunSaved;
   final ValueChanged<WeightEntry>? onWeightSaved;
   final ValueChanged<BodyProfile>? onProfileChanged;
@@ -104,11 +124,21 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   late List<RunSession> _runs;
   late List<WeightEntry> _weights;
   late BodyProfile _profile;
-  late PhysicalLog _log;
 
-  /// Graph: null = total marks.
-  PetEvent? _metric;
-  bool _week = false;
+  /// Every exam's own log; the selected exam's is always there.
+  late Map<PetExam, PhysicalLog> _logs;
+
+  /// Boxes the student has open. Choosing an exam opens its box and closes the rest.
+  late Set<PetExam> _open = {_exam};
+  final _scroll = ScrollController();
+
+  PhysicalLog get _log => _logs[_exam]!;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -119,7 +149,10 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   @override
   void didUpdateWidget(PhysicalHome old) {
     super.didUpdateWidget(old);
-    if (old.exam != widget.exam) _exam = widget.exam;
+    if (old.exam != widget.exam && widget.exam != _exam) {
+      _exam = widget.exam;
+      _open = {_exam};
+    }
     if (old.petHistory != widget.petHistory ||
         old.runHistory != widget.runHistory ||
         old.weightLog != widget.weightLog ||
@@ -141,7 +174,9 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     _rebuildLog();
   }
 
-  void _rebuildLog() => _log = PhysicalLog(exam: _exam, gender: widget.gender, region: widget.region, entries: _pet, runs: _runs);
+  void _rebuildLog() => _logs = {
+        for (final e in PetExam.values) e: PhysicalLog(exam: e, gender: widget.gender, region: widget.region, entries: _pet, runs: _runs),
+      };
 
   ExamPetRules get _rules => _log.rules;
   DateTime get _now => widget.now ?? DateTime.now();
@@ -158,45 +193,131 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     if (e == _exam) return;
     setState(() {
       _exam = e;
-      _rebuildLog();
+      _open = {e};
     });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     widget.onExamChanged?.call(e);
   }
 
   void _onTestSaved(PetTestEntry raw) {
     final e = raw.results.runSeconds != null && raw.runAt == null ? raw.withResults(raw.results, runAt: _now) : raw;
-    final before = [for (final x in _pet) if (x.gender == e.gender) x];
-    final today = [for (final x in before) if (DateUtils.isSameDay(x.date, e.date)) x];
+    final log = _logs[e.exam]!;
+    // The day's coin is one for all exams, so practising for a second exam does not pay twice.
+    final today = [for (final x in _pet) if (x.gender == e.gender && DateUtils.isSameDay(x.date, e.date)) x];
     final m = mergePetEntry(_pet, e);
     setState(() {
       _pet = m.entries;
       _rebuildLog();
     });
-    for (final x in m.changed) {
-      widget.onPetTestSaved?.call(x);
-    }
+    widget.onPetTestSaved?.call(m.merged);
     if (widget.petTestOpen && today.isEmpty) widget.onCoins?.call(widget.coinRules.petTest, 'pet_test');
 
-    // Records compare with every exam's measurements (runs only at the same distance).
-    final dist = _rules.run?.distanceMeters;
-    final recs = petRecords([
-      for (final x in before)
-        PetTestEntry(
-          date: x.date,
-          exam: e.exam,
-          gender: e.gender,
-          region: e.region,
-          results: sameRunDistance(PetEngine.rules(x.exam, x.gender, region: x.region).run?.distanceMeters, dist) ? x.results : x.results.withoutRun(),
-        ),
-    ], m.changed.first);
+    final recs = petRecords(log.entries, m.merged);
     for (final r in recs) {
       widget.onRecord?.call(r);
     }
     // Correcting a value already entered today can still set a record, but earns no second coin.
     final fresh = PetEvent.values.any((ev) => e.results.valueOf(ev) != null && today.every((x) => x.results.valueOf(ev) == null));
     if (recs.isNotEmpty && fresh) widget.onCoins?.call(widget.coinRules.personalBest, 'personal_best');
-    pToast(context, s.t('saved_test'));
+    _announce(log, _logs[e.exam]!, {for (final ev in PetEvent.values) ev: ?e.results.valueOf(ev)});
   }
+
+  /// The result sentence, and the burst when something was really achieved.
+  void _announce(PhysicalLog before, PhysicalLog after, Map<PetEvent, num> entered) {
+    final line = practiceLine(s, after, entered);
+    pToast(context, line);
+    widget.onAnnounce?.call(line);
+    final why = celebrationsFor(before, after, entered);
+    if (why.isEmpty) return;
+    showCelebration(context,
+        title: s.t('c_${why.first.name}'),
+        sub: entered.length == 1 && why.first.index > Celebration.testPass.index ? eventName(s, entered.keys.first) : examName(s, after.exam));
+  }
+
+  /// Replaces [old] with the corrected [e] (same day). No coins, records or burst: nothing new was achieved.
+  void _onEdited(PetTestEntry old, PetTestEntry e) {
+    final next = old.withResults(e.results);
+    final cleared = PetEvent.values.any((ev) => old.results.valueOf(ev) != null && next.results.valueOf(ev) == null);
+    setState(() {
+      _pet = mergePetEntry(removePetEntry(_pet, old), next).entries;
+      _rebuildLog();
+    });
+    if (cleared) widget.onPetTestDeleted?.call(old);
+    widget.onPetTestSaved?.call(next);
+    pToast(context, s.t('pl_edited'));
+  }
+
+  Future<void> _edit(PetTestEntry old) async {
+    final rules = _logs[old.exam]!.rules;
+    final filled = [for (final r in rules.events) if (old.results.valueOf(r.event) != null) r];
+    if (filled.length != 1 || filled.single.boolean) {
+      _push(PetEntryScreen(
+        exam: old.exam,
+        gender: old.gender,
+        region: old.region,
+        lang: widget.lang,
+        initial: old,
+        onSave: (e) => _onEdited(old, e),
+      ));
+      return;
+    }
+    final rule = filled.single;
+    final v = await showPSheet<num>(
+        context, (_) => QuickEntrySheet(rule: rule, s: s, initial: old.results.valueOf(rule.event), title: '${examName(s, old.exam)} · ${fmtDate(s, old.date)}'));
+    if (v == null || !mounted) return;
+    _onEdited(old, old.withResults(PetResults.fromValues({rule.event: v})));
+  }
+
+  Future<void> _confirmDelete(DateTime day, String what, VoidCallback delete) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => themed(Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(key: const ValueKey('ph_delete'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2),
+            const SizedBox(height: 4),
+            Text(what, style: pBody.copyWith(fontSize: 15, color: PC.muted)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: PButton(label: s.t('pl_keep'), outline: true, onPressed: () => Navigator.of(c).pop(false))),
+              const SizedBox(width: 10),
+              Expanded(child: PButton(label: s.t('pl_delete'), outline: true, danger: true, onPressed: () => Navigator.of(c).pop(true))),
+            ]),
+          ]),
+        ),
+      )),
+    );
+    if (yes != true || !mounted) return;
+    setState(() {
+      delete();
+      _rebuildLog();
+    });
+    pToast(context, s.t('pl_deleted'));
+  }
+
+  void _deleteEntry(PetTestEntry e) => _confirmDelete(
+        e.date,
+        [
+          examName(s, e.exam),
+          for (final ev in PetEvent.values)
+            if (e.results.valueOf(ev) case final v?) '${eventName(s, ev)} ${fmtEventValue(s, ev, v)}',
+        ].join(' · '),
+        () {
+          _pet = removePetEntry(_pet, e);
+          widget.onPetTestDeleted?.call(e);
+        },
+      );
+
+  void _deleteRun(RunSession r) => _confirmDelete(
+        r.startedAt,
+        '${examName(s, r.exam)} · ${s.t('pl_gps')} ${fmtFinish(r.targetTimeMs! / 1000)}',
+        () {
+          _runs = [for (final x in _runs) if (x.startedAt != r.startedAt) x];
+          widget.onRunDeleted?.call(r);
+        },
+      );
 
   void _openEntry() => _push(PetEntryScreen(
         exam: _exam,
@@ -210,6 +331,14 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   Future<void> _quickEntry(EventRule rule) async {
     final v = await showPSheet<num>(context, (_) => QuickEntrySheet(rule: rule, s: s, previous: _log.latest(rule.event)));
     if (v == null || !mounted) return;
+    _onTestSaved(PetTestEntry(
+        date: _today, exam: _exam, gender: widget.gender, region: widget.region, results: PetResults.fromValues({rule.event: v})));
+  }
+
+  void _onBool(EventRule rule, bool passed) {
+    final v = passed ? 1 : 0;
+    final had = _log.samples(rule.event);
+    if (had.isNotEmpty && had.last.value == v && had.last.day == _today) return;
     _onTestSaved(PetTestEntry(
         date: _today, exam: _exam, gender: widget.gender, region: widget.region, results: PetResults.fromValues({rule.event: v})));
   }
@@ -241,11 +370,17 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         onRecord: widget.onRecord,
         guideAction: widget.guideButton?.call('run'),
         onSaved: (r) {
+          final before = _logs[r.exam]!;
           setState(() {
             _runs = [..._runs, r];
             _rebuildLog();
           });
           widget.onRunSaved?.call(r);
+          if (!r.reachedTarget) return;
+          // after the watch's own "saved" toast, so the result line is the one that stays
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _announce(before, _logs[r.exam]!, {PetEvent.run: r.targetTimeMs! / 1000});
+          });
         },
       ));
 
@@ -276,7 +411,9 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   Widget build(BuildContext context) {
     final r = _rules;
     const gap = SizedBox(height: 10);
-    final tiles = [for (final e in _log.standing.events) if (!e.rule.boolean && e.event != PetEvent.run) e];
+    // the selected exam first, then every other exam with practice, newest practice first
+    final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
+    final boxes = [if (r.available) _exam, for (final l in others) l.exam];
     final children = <Widget>[
       _examStrip(),
       gap,
@@ -284,38 +421,42 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         PNote(s.t(r.unavailableKey!) + (r.secondary ? ' (${s.t('secondary_src')})' : '')),
         gap,
         _bmiCard(),
+        gap,
       ] else ...[
         if (r.run != null) ...[_runHero(r.run!), gap],
-        for (var i = 0; i < tiles.length; i += 2) ...[
-          _pair(_tile(tiles[i]), i + 1 < tiles.length ? _tile(tiles[i + 1]) : null),
-          const SizedBox(height: 8),
-        ],
-        _totalStrip(),
-        gap,
-        ProgressGraph(
-          log: _log,
-          s: s,
-          today: _today,
-          metric: _metric,
-          week: _week,
-          onMetric: (m) => setState(() => _metric = m),
-          onWeek: (w) => setState(() => _week = w),
-        ),
-        gap,
+      ],
+      for (final e in boxes) ...[_box(e), gap],
+      if (r.available) ...[
         _links(),
         gap,
         Text(s.t('health_line'), style: pSmall, textAlign: TextAlign.center),
       ],
     ];
-    final list = ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 24), children: children);
+    final list = ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(12, 10, 12, 24), children: children);
     return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: PC.bg, child: list));
   }
 
-  /// Both halves have the same fixed line heights, so they line up without measuring.
-  static Widget _pair(Widget a, Widget? b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: a),
-        if (b != null) ...[const SizedBox(width: 8), Expanded(child: b)],
-      ]);
+  Widget _box(PetExam e) {
+    final log = _logs[e]!, selected = e == _exam;
+    return ExamBox(
+      key: ValueKey('ph_exambox_${e.id}'),
+      log: log,
+      s: s,
+      today: _today,
+      open: _open.contains(e),
+      onToggle: () => setState(() => _open.contains(e) ? _open.remove(e) : _open.add(e)),
+      selected: selected,
+      onChoose: selected || !_exams.contains(e) ? null : () => _setExam(e),
+      onEvent: _quickEntry,
+      onBool: _onBool,
+      onFullEntry: _openEntry,
+      onEdit: _edit,
+      onDelete: widget.onPetTestDeleted == null ? null : _deleteEntry,
+      onDeleteRun: widget.onRunDeleted == null ? null : _deleteRun,
+      onOpenRun: (r) => _push(RunDetailScreen(run: r, lang: widget.lang)),
+      onShare: widget.onShareReport == null ? null : () => widget.onShareReport!(e),
+    );
+  }
 
   Widget _examStrip() {
     final many = _exams.any((e) => e != _exam);
@@ -378,56 +519,15 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     );
   }
 
-  Widget _tile(EventScore e) => EventTile(key: ValueKey('ph_tile_${e.event.id}'), score: e, s: s, onTap: () => _quickEntry(e.rule));
-
-  Widget _totalStrip() {
-    final sc = _log.standing;
-    final failed = sc.failed, missing = _log.missing;
-    String need(EventScore e) => e.tip == null || e.rule.boolean
-        ? eventName(s, e.event)
-        : s.f('h_need', {'event': eventName(s, e.event), 'd': fmtDelta(s, e.event, e.tip!.delta)});
-
-    final Color color;
-    final Widget? headline;
-    if (missing.isNotEmpty) {
-      color = failed.isNotEmpty ? PC.redText : PC.yellowText;
-      headline = null;
-    } else if (sc.scored) {
-      final f = sc.total / sc.maxTotal;
-      color = failed.isNotEmpty ? PC.redText : (f >= 1 ? G.cyan : (f >= .6 ? PC.greenText : PC.yellowText));
-      headline = PFit(Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(s.f('h_total', {'n': sc.total, 'max': sc.maxTotal}), style: numStyle(26, color: color)),
-        Text(' · ${s.t('h_estimate')}', style: pBody.copyWith(color: PC.muted)),
-      ]));
-    } else {
-      color = failed.isEmpty ? PC.greenText : PC.redText;
-      headline = PFit(Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(s.t(failed.isEmpty ? 'pass' : 'h_fail'), style: pH1.copyWith(color: color)),
-        Text(' · ${s.t('h_estimate')}', style: pBody.copyWith(color: PC.muted)),
-      ]));
-    }
-    return PBox(
-      key: const ValueKey('ph_total'),
-      border: color,
-      padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
-      onTap: missing.isEmpty ? null : _openEntry,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ?headline,
-        if (missing.isNotEmpty) Text(s.f('h_missing', {'events': missing.map((e) => eventName(s, e)).join(', ')}), style: pH2.copyWith(color: PC.yellowText)),
-        if (failed.isNotEmpty) Text(s.f('h_failing', {'events': failed.map(need).join(', ')}), style: pBody.copyWith(fontSize: 14.5, color: PC.redText)),
-      ]),
-    );
-  }
-
   Widget _links() {
     PSlab link(IconData i, String key, VoidCallback f) => PSlab(icon: i, label: s.t(key), expand: true, onTap: f);
     return Column(children: [
-      _pair(
+      pPair(
         link(Icons.rule_rounded, 'l_rules', () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
         link(Icons.fitness_center_rounded, 'l_workout',
             () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event]))),
       ),
-      _pair(
+      pPair(
         link(Icons.monitor_weight_outlined, 'l_bmi', _openBmi),
         link(Icons.history_rounded, 'l_history', _openHistory),
       ),

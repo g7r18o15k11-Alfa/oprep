@@ -611,11 +611,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 }
 
 /// Best (lowest) time in ms at [targetMeters] (±1 m) among saved runs, or null.
-/// A run counts for every exam with the same distance, so [exam] no longer filters (kept for API compatibility).
+/// Only runs started for [exam] count: every exam's practice is separate.
 int? bestExamTimeMs(List<RunSession> runs, PetExam exam, PetGender gender, double targetMeters) {
   int? best;
   for (final r in runs) {
-    if (r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
+    if (r.exam != exam || r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
     if ((r.targetMeters - targetMeters).abs() > 1) continue;
     if (best == null || r.targetTimeMs! < best) best = r.targetTimeMs;
   }

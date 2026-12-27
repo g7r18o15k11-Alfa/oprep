@@ -4,6 +4,7 @@ import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
+import '../practice_result.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'event_fields.dart';
@@ -20,6 +21,7 @@ class PetEntryScreen extends StatefulWidget {
     required this.onSave,
     this.region = PetRegion.general,
     this.date,
+    this.initial,
   });
 
   final PetExam exam;
@@ -31,6 +33,9 @@ class PetEntryScreen extends StatefulWidget {
   /// Defaults to today.
   final DateTime? date;
 
+  /// An existing entry to correct: fields start filled, and the saved entry keeps its date.
+  final PetTestEntry? initial;
+
   @override
   State<PetEntryScreen> createState() => _PetEntryScreenState();
 }
@@ -40,9 +45,16 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
   late final ExamPetRules rules = PetEngine.rules(widget.exam, widget.gender, region: widget.region);
   late final Map<PetEvent, EventFields> _fields = {
     for (final r in rules.events)
-      if (!r.boolean) r.event: EventFields(r.event, () => setState(() {})),
+      if (!r.boolean) r.event: EventFields(r.event, () => setState(() => _odd = const []), initial: widget.initial?.results.valueOf(r.event)),
   };
-  final Map<PetEvent, bool?> _bools = {};
+  late final Map<PetEvent, bool?> _bools = {
+    for (final r in rules.events)
+      if (r.boolean) r.event: switch (widget.initial?.results.valueOf(r.event)) { null => null, final v => v >= 1 },
+  };
+
+  /// Values that look like a typing mistake, waiting for the student's answer.
+  List<EventRule> _odd = const [];
+  DateTime get _date => widget.initial?.date ?? widget.date ?? DateTime.now();
 
   @override
   void dispose() {
@@ -67,7 +79,7 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
     }
   }
 
-  void _save() {
+  void _save({bool confirmed = false}) {
     final r = _results();
     if (r == null) {
       pToast(context, s.t('invalid'));
@@ -77,7 +89,15 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
       pToast(context, s.t('nothing_entered'));
       return;
     }
-    final now = widget.date ?? DateTime.now();
+    if (!confirmed) {
+      final odd = [for (final e in rules.events) if (r.valueOf(e.event) case final v? when looksWrong(e, v)) e];
+      if (odd.isNotEmpty) {
+        FocusScope.of(context).unfocus();
+        setState(() => _odd = odd);
+        return;
+      }
+    }
+    final now = _date;
     widget.onSave(PetTestEntry(
         date: DateTime(now.year, now.month, now.day), exam: widget.exam, gender: widget.gender, region: widget.region, results: r));
     Navigator.of(context).maybePop();
@@ -113,7 +133,7 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final d = widget.date ?? DateTime.now();
+    final d = _date;
     final res = _results();
     final preview = res == null ? null : PetEngine.score(widget.exam, widget.gender, res, region: widget.region);
     final anyEntered = res != null && rules.events.any((e) => res.valueOf(e.event) != null);
@@ -132,7 +152,15 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
               const SizedBox(height: 12),
               if (preview != null && anyEntered) PetScoreCard(score: preview, s: s, header: s.t('live_score')),
               const SizedBox(height: 16),
-              PButton(label: s.t('save'), icon: Icons.check, onPressed: _save),
+              if (_odd.isEmpty || res == null)
+                PButton(label: s.t('save'), icon: Icons.check, onPressed: _save)
+              else
+                SanityQuestion(
+                  s: s,
+                  values: [for (final e in _odd) (e.event, res.valueOf(e.event)!)],
+                  onYes: () => _save(confirmed: true),
+                  onFix: () => setState(() => _odd = const []),
+                ),
             ]),
     ));
   }

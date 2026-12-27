@@ -57,6 +57,17 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  /// उस दिन की उसी परीक्षा की entry हटाएँ (दूसरी परीक्षाएँ अछूती)
+  void removePet(PetTestEntry e) {
+    pet = removePetEntry(pet, e);
+    _save();
+  }
+
+  void removeRun(RunSession r) {
+    runs = [for (final x in runs) if (x.startedAt != r.startedAt) x];
+    _save();
+  }
+
   void addRun(RunSession r) {
     runs.add(r);
     _save();

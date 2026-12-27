@@ -9,10 +9,12 @@ import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../physical_log.dart';
+import '../practice_result.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
 import 'event_fields.dart';
+import 'pet_widgets.dart';
 
 // फ़िज़िकल के पहले पन्ने के टुकड़े।
 
@@ -31,12 +33,26 @@ class PFit extends StatelessWidget {
       );
 }
 
+/// दो बराबर आधे। दोनों में पंक्तियों की ऊँचाई तय है, इसलिए बिना नापे सीध में रहते हैं।
+Widget pPair(Widget a, Widget? b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: a),
+      if (b != null) ...[const SizedBox(width: 8), Expanded(child: b)],
+    ]);
+
 /// अंक का रंग: फ़ेल लाल → पीला → हरा → पूरे अंक आसमानी (केवल-पास वाली परीक्षा: लाल/हरा)।
 Color gradeColor(EventScore e) {
   if (!e.entered) return PC.faint;
   if (!e.passed) return PC.redText;
   if (!e.rule.scored) return PC.greenText;
   final f = e.marks / e.maxMarks;
+  return f >= 1 ? G.cyan : (f >= .6 ? PC.greenText : PC.yellowText);
+}
+
+/// कुल का रंग: कोई स्पर्धा फ़ेल = लाल, फिर अंकों के हिसाब से।
+Color totalColor(PetScore s) {
+  if (s.failed.isNotEmpty) return PC.redText;
+  if (!s.scored) return PC.greenText;
+  final f = s.total / s.maxTotal;
   return f >= 1 ? G.cyan : (f >= .6 ? PC.greenText : PC.yellowText);
 }
 
@@ -75,7 +91,7 @@ class PSlab extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: math.max(0, (44 - height) / 2)),
           child: Container(
             height: height,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: expand ? 8 : 12),
             decoration: ShapeDecoration(
               shape: SlantBorder(slant: 8, side: selected ? BorderSide.none : const BorderSide(color: G.line, width: 1.2)),
               gradient: LinearGradient(
@@ -117,19 +133,19 @@ Future<T?> showPSheet<T>(BuildContext context, WidgetBuilder builder) => showMod
       )),
     );
 
-/// एक स्पर्धा: नाम, सबसे नई नाप, अंक या पास/फ़ेल। छूने पर नाप दर्ज।
+/// एक स्पर्धा: नाम, सबसे नई नाप, अंक या पास/फ़ेल। छूने पर नाप दर्ज ([onTap] null = केवल दिखाना)।
 class EventTile extends StatelessWidget {
-  const EventTile({super.key, required this.score, required this.s, required this.onTap});
+  const EventTile({super.key, required this.score, required this.s, this.onTap});
   final EventScore score;
   final PStrings s;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final e = score, color = gradeColor(score);
     final String line;
     if (!e.entered) {
-      line = s.t('h_enter');
+      line = s.t(onTap == null ? 'not_set' : 'h_enter');
     } else if (e.passed && e.rule.scored) {
       line = verdictText(s, e);
     } else {
@@ -138,7 +154,7 @@ class EventTile extends StatelessWidget {
       line = '${verdictText(s, e)} · $gap';
     }
     return Semantics(
-      button: true,
+      button: onTap != null,
       child: PBox(
         onTap: onTap,
         border: e.entered ? color.withValues(alpha: .55) : PC.line,
@@ -147,11 +163,11 @@ class EventTile extends StatelessWidget {
           Row(children: [
             Expanded(child: PFit(Text(eventName(s, e.event), style: pBody.copyWith(color: PC.muted, fontSize: 15)), lineHeight: 21)),
             const SizedBox(width: 4),
-            Icon(e.entered ? Icons.edit_rounded : Icons.add_rounded, size: 16, color: PC.lime),
+            if (onTap != null) Icon(e.entered ? Icons.edit_rounded : Icons.add_rounded, size: 16, color: PC.lime),
           ]),
           PFit(Text(e.entered ? fmtEventValue(s, e.event, e.value) : '–', style: numStyle(24, color: e.entered ? PC.text : PC.faint)), lineHeight: 31),
           const SizedBox(height: 2),
-          PFit(Text(line, style: pBody.copyWith(color: e.entered ? color : PC.lime, fontWeight: FontWeight.w800)), lineHeight: 22),
+          PFit(Text(line, style: pBody.copyWith(color: e.entered ? color : (onTap == null ? PC.faint : PC.lime), fontWeight: FontWeight.w800)), lineHeight: 22),
         ]),
       ),
     );
@@ -160,18 +176,28 @@ class EventTile extends StatelessWidget {
 
 /// एक स्पर्धा की नाप भरने की शीट; Navigator से मान लौटाती है।
 class QuickEntrySheet extends StatefulWidget {
-  const QuickEntrySheet({super.key, required this.rule, required this.s, this.previous});
+  const QuickEntrySheet({super.key, required this.rule, required this.s, this.previous, this.initial, this.title});
   final EventRule rule;
   final PStrings s;
   final num? previous;
+
+  /// पुरानी नाप सुधारते समय: खाने इसी से भरे मिलते हैं; [title] = किस दिन की
+  final num? initial;
+  final String? title;
 
   @override
   State<QuickEntrySheet> createState() => _QuickEntrySheetState();
 }
 
 class _QuickEntrySheetState extends State<QuickEntrySheet> {
-  late final _fields = EventFields(widget.rule.event, () => setState(() => _error = null));
+  late final _fields = EventFields(widget.rule.event, () => setState(() {
+            _error = null;
+            _asking = false;
+          }), initial: widget.initial);
   String? _error;
+
+  /// "क्या यह सही है?" का जवाब बाकी
+  bool _asking = false;
 
   @override
   void dispose() {
@@ -191,6 +217,8 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     final v = _tryValue();
     if (v == null) {
       setState(() => _error = widget.s.t('invalid'));
+    } else if (!_asking && looksWrong(widget.rule, v)) {
+      setState(() => _asking = true);
     } else {
       Navigator.of(context).pop(v);
     }
@@ -203,6 +231,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     final implement = r.implementKey == null ? '' : ' · ${s.t(r.implementKey!)}';
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PFit(Text('${eventName(s, r.event)}$implement', style: pH2)),
+      if (widget.title != null) Text(widget.title!, style: pSmall),
       if (widget.previous != null) Text(s.f('h_prev', {'v': fmtEventValue(s, r.event, widget.previous)}), style: pSmall),
       const SizedBox(height: 10),
       _fields.row(s, autofocus: true),
@@ -210,7 +239,10 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       Text(_error ?? (sc == null ? ' ' : verdictText(s, sc)),
           textAlign: TextAlign.center, style: pH2.copyWith(color: _error != null || sc == null ? PC.redText : gradeColor(sc))),
       const SizedBox(height: 4),
-      PButton(label: s.t('save'), icon: Icons.check_rounded, onPressed: _save),
+      if (_asking && v != null)
+        SanityQuestion(s: s, values: [(r.event, v)], onYes: _save, onFix: () => setState(() => _asking = false))
+      else
+        PButton(label: s.t('save'), icon: Icons.check_rounded, onPressed: _save),
     ]);
   }
 }
@@ -224,8 +256,10 @@ class ProgressGraph extends StatelessWidget {
     required this.today,
     required this.metric,
     required this.week,
+    required this.bars,
     required this.onMetric,
     required this.onWeek,
+    required this.onBars,
   });
 
   final PhysicalLog log;
@@ -235,8 +269,11 @@ class ProgressGraph extends StatelessWidget {
   /// null = कुल अंक
   final PetEvent? metric;
   final bool week;
+
+  /// true = डंडी वाला ग्राफ़, false = रेखा वाला
+  final bool bars;
   final ValueChanged<PetEvent?> onMetric;
-  final ValueChanged<bool> onWeek;
+  final ValueChanged<bool> onWeek, onBars;
 
   static const minPoints = 3;
 
@@ -258,14 +295,17 @@ class ProgressGraph extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: PFit(Text(s.t('g_title'), style: pH2))),
-          PSlab(label: s.t('g_week'), selected: week, height: 32, onTap: () => onWeek(true)),
-          const SizedBox(width: 6),
-          PSlab(label: s.t('g_all'), selected: !week, height: 32, onTap: () => onWeek(false)),
+          Expanded(flex: 8, child: PSlab(label: s.t('g_week'), selected: week, expand: true, onTap: () => onWeek(true))),
+          const SizedBox(width: 2),
+          Expanded(flex: 4, child: PSlab(label: s.t('g_all'), selected: !week, expand: true, onTap: () => onWeek(false))),
+          const SizedBox(width: 12),
+          Expanded(flex: 5, child: PSlab(label: s.t('g_bars'), selected: bars, expand: true, onTap: () => onBars(true))),
+          const SizedBox(width: 2),
+          Expanded(flex: 5, child: PSlab(label: s.t('g_line'), selected: !bars, expand: true, onTap: () => onBars(false))),
         ]),
         Wrap(spacing: 6, children: [
           for (final x in metrics)
-            PSlab(label: x == null ? s.t('g_total') : eventName(s, x), selected: x == m, height: 34, onTap: () => onMetric(x)),
+            PSlab(label: x == null ? s.t('g_total') : eventName(s, x), selected: x == m, onTap: () => onMetric(x)),
         ]),
         const SizedBox(height: 6),
         if (pts.length < minPoints) ..._few(m, pts) else ..._chart(m, rule, pts),
@@ -319,14 +359,27 @@ class ProgressGraph extends StatelessWidget {
     final d = pts.last.value - pts.first.value;
     final better = rule?.lowerIsBetter == true ? d < 0 : d > 0;
     return [
-      LineChartView(
-        points: [for (final p in pts) ChartPoint(fmtDate(s, p.at), p.value.toDouble())],
-        yLabel: yl,
-        height: 180,
-        lowerIsBetter: rule?.lowerIsBetter ?? false,
-        refs: refs,
-        steps: steps,
-      ),
+      if (bars)
+        BarChartView(
+          points: [for (final p in pts) ChartPoint(fmtDate(s, p.at), p.value.toDouble())],
+          colors: [for (final p in pts) rule == null ? totalColor(log.days.firstWhere((d) => d.$1 == p.day).$2) : gradeColor(PetEngine.scoreEvent(rule, p.value))],
+          // समय कभी असली से तेज़ न दिखे
+          valueLabel: (v) => m == PetEvent.run ? fmtClock(v.ceil()) : yl(v),
+          yLabel: yl,
+          height: 200,
+          lowerIsBetter: rule?.lowerIsBetter ?? false,
+          refs: refs,
+          steps: steps,
+        )
+      else
+        LineChartView(
+          points: [for (final p in pts) ChartPoint(fmtDate(s, p.at), p.value.toDouble())],
+          yLabel: yl,
+          height: 180,
+          lowerIsBetter: rule?.lowerIsBetter ?? false,
+          refs: refs,
+          steps: steps,
+        ),
       const SizedBox(height: 4),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(d == 0 ? Icons.trending_flat_rounded : (better ? Icons.trending_up_rounded : Icons.trending_down_rounded),

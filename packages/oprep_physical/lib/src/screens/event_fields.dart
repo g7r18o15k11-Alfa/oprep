@@ -8,7 +8,18 @@ import '../theme.dart';
 /// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = पूरे फ़ीट, पुल-अप = गिनती)।
 /// पूरे टेस्ट और एक-स्पर्धा वाली शीट, दोनों यही इस्तेमाल करते हैं।
 class EventFields {
-  EventFields(this.event, VoidCallback onChanged) {
+  EventFields(this.event, VoidCallback onChanged, {num? initial}) {
+    if (initial != null) {
+      final v = initial.ceil();
+      final (a, b) = switch (event) {
+        PetEvent.run => (v ~/ 60, v % 60),
+        PetEvent.highJump || PetEvent.longJump => (v ~/ 12, v % 12),
+        PetEvent.shotPut => (v ~/ 12, null),
+        _ => (v, null),
+      };
+      _a.text = '$a';
+      if (b != null) _b.text = '$b';
+    }
     _a.addListener(onChanged);
     _b.addListener(onChanged);
   }
@@ -23,7 +34,7 @@ class EventFields {
 
   static int? _int(TextEditingController c) => int.tryParse(c.text.trim());
 
-  /// null = ख़ाली; ग़लत संख्या पर FormatException।
+  /// null = ख़ाली; ग़लत संख्या पर FormatException। (असंभव जैसी नाप पर रोक नहीं, सवाल: practice_result.dart)
   num? value() {
     final a = _int(_a), b = _int(_b);
     if (a == null && b == null) return null;
@@ -34,13 +45,12 @@ class EventFields {
         return x * 60 + y;
       case PetEvent.shotPut:
         // Director: shot put is entered and counted in whole feet only.
-        if (x <= 0 || x > 30) throw const FormatException();
+        if (x <= 0) throw const FormatException();
         return x * 12;
       case PetEvent.highJump || PetEvent.longJump:
-        if (y > 11 || x > (event == PetEvent.highJump ? 8 : 30) || x * 12 + y <= 0) throw const FormatException();
+        if (y > 11 || x * 12 + y <= 0) throw const FormatException();
         return x * 12 + y;
       case PetEvent.pullUps:
-        if (x > 60) throw const FormatException();
         return x;
       case PetEvent.ditch || PetEvent.zigzag:
         throw StateError('$event is yes/no');

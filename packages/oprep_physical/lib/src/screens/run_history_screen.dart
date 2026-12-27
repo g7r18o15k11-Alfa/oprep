@@ -8,11 +8,12 @@ import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
+import 'home_widgets.dart' show PSlab;
 import 'run_watch_screen.dart' show bestExamTimeMs;
 
-/// Saved GPS runs (every exam, this gender) with personal bests.
-/// Marks/pass come from the CURRENT exam's rule and only for runs at its distance.
-class RunHistoryScreen extends StatelessWidget {
+/// Saved GPS runs of one exam (this gender) with personal bests. Opens on [exam]; when other exams have runs too, chips
+/// on top switch to them. Two exams' runs are never in one list.
+class RunHistoryScreen extends StatefulWidget {
   const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang, this.region = PetRegion.general});
   final List<RunSession> runs;
   final PetRegion region;
@@ -21,9 +22,18 @@ class RunHistoryScreen extends StatelessWidget {
   final String lang;
 
   @override
+  State<RunHistoryScreen> createState() => _RunHistoryScreenState();
+}
+
+class _RunHistoryScreenState extends State<RunHistoryScreen> {
+  late PetExam exam = widget.exam;
+
+  @override
   Widget build(BuildContext context) {
+    final RunHistoryScreen(:runs, :gender, :region, :lang) = widget;
     final s = PStrings(lang);
-    final mine = [for (final r in runs) if (r.gender == gender) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final exams = [for (final e in PetExam.values) if (e == widget.exam || runs.any((r) => r.exam == e && r.gender == gender)) e];
+    final mine = [for (final r in runs) if (r.gender == gender && r.exam == exam) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     final rule = PetEngine.rules(exam, gender, region: region).run;
     final target = rule?.distanceMeters;
     EventScore? verdict(RunSession r) =>
@@ -38,9 +48,20 @@ class RunHistoryScreen extends StatelessWidget {
     }
     return themed(Scaffold(
       appBar: AppBar(title: Text(s.t('run_history'))),
-      body: mine.isEmpty
-          ? Center(child: Text(s.t('no_runs'), style: pBody.copyWith(color: PC.muted)))
-          : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+            if (exams.length == 1)
+              Text(examName(s, exam), style: pH2)
+            else
+              Wrap(spacing: 6, children: [
+                for (final e in exams) PSlab(label: s.t('exam_short_${e.id}'), selected: e == exam, onTap: () => setState(() => exam = e)),
+              ]),
+            const SizedBox(height: 6),
+            if (mine.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted)),
+              )
+            else ...[
               PBox(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   _best(s.t('best_exam_time'), best == null ? '–' : fmtFinish(best / 1000)),
@@ -69,7 +90,8 @@ class RunHistoryScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-            ]),
+            ],
+          ]),
     ));
   }
 

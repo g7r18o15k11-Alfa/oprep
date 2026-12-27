@@ -63,6 +63,28 @@ class LineChartView extends StatelessWidget {
       );
 }
 
+TextPainter _text(String s, double size, Color c, TextScaler scaler, {FontWeight w = FontWeight.w600}) => TextPainter(
+      text: TextSpan(
+          text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontSize: size, color: c, fontWeight: w)),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+
+List<double> _ticks(double lo, double hi, List<double> steps) {
+  if (steps.isEmpty) return [for (var k = 0; k <= 3; k++) lo + (hi - lo) * k / 3];
+  final step = steps.firstWhere((s) => (hi - lo) / s <= 5, orElse: () => steps.last * ((hi - lo) / steps.last / 5).ceil());
+  return [for (var k = (lo / step).ceil(); k * step <= hi + 1e-6; k++) k * step];
+}
+
+void _dashed(Canvas canvas, double y, double x0, double x1, Color c) {
+  final p = Paint()
+    ..color = c
+    ..strokeWidth = 1.4;
+  for (var x = x0; x < x1; x += 8) {
+    canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, x1), y), p);
+  }
+}
+
 class _LinePainter extends CustomPainter {
   _LinePainter(this.points, this.yLabel, this.color, this.invert, this.bands, this.refs, this.steps, this.scaler);
   final List<ChartPoint> points;
@@ -74,27 +96,7 @@ class _LinePainter extends CustomPainter {
   final List<double> steps;
   final TextScaler scaler;
 
-  TextPainter _tp(String s, double size, Color c, {FontWeight w = FontWeight.w600}) => TextPainter(
-        text: TextSpan(
-            text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontSize: size, color: c, fontWeight: w)),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-      )..layout();
-
-  List<double> _ticks(double lo, double hi) {
-    if (steps.isEmpty) return [for (var k = 0; k <= 3; k++) lo + (hi - lo) * k / 3];
-    final step = steps.firstWhere((s) => (hi - lo) / s <= 5, orElse: () => steps.last * ((hi - lo) / steps.last / 5).ceil());
-    return [for (var k = (lo / step).ceil(); k * step <= hi + 1e-6; k++) k * step];
-  }
-
-  void _dashed(Canvas canvas, double y, double x0, double x1, Color c) {
-    final p = Paint()
-      ..color = c
-      ..strokeWidth = 1.4;
-    for (var x = x0; x < x1; x += 8) {
-      canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, x1), y), p);
-    }
-  }
+  TextPainter _tp(String s, double size, Color c, {FontWeight w = FontWeight.w600}) => _text(s, size, c, scaler, w: w);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -110,7 +112,7 @@ class _LinePainter extends CustomPainter {
     lo -= pad;
     hi += pad;
     if (nonNegative && lo < 0) lo = 0;
-    final ticks = _ticks(lo, hi);
+    final ticks = _ticks(lo, hi, steps);
     final tickText = [for (final v in ticks) _tp(yLabel(v), 11, PC.faint)];
     final left = math.max(30.0, tickText.fold(0.0, (m, t) => math.max(m, t.width)) + 8);
     const right = 12.0, top = 14.0;
@@ -211,6 +213,159 @@ class _LinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LinePainter old) => true;
+}
+
+/// Bar chart: one bar per practice, its value on top. Up is always better.
+///
+/// Bars start at zero, except run times (no meaningful zero): there the axis is upside-down and starts just past the
+/// slowest value. The reference lines are named in a key above the plot, so the names never cover a bar.
+class BarChartView extends StatelessWidget {
+  const BarChartView({
+    super.key,
+    required this.points,
+    required this.colors,
+    required this.valueLabel,
+    required this.yLabel,
+    this.height = 200,
+    this.lowerIsBetter = false,
+    this.refs = const [],
+    this.steps = const [],
+  });
+
+  final List<ChartPoint> points;
+
+  /// One colour per point.
+  final List<Color> colors;
+  final String Function(double v) valueLabel, yLabel;
+  final double height;
+  final bool lowerIsBetter;
+  final List<ChartRef> refs;
+  final List<double> steps;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(spacing: 14, children: [
+          for (final r in refs)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              CustomPaint(size: const Size(20, 2), painter: _DashPainter(r.color)),
+              const SizedBox(width: 5),
+              Text(r.label, style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, fontWeight: FontWeight.w800, color: r.color)),
+            ]),
+        ]),
+        SizedBox(
+          height: height,
+          child: CustomPaint(
+            painter: _BarPainter(List.of(points), colors, valueLabel, yLabel, lowerIsBetter, refs, steps,
+                MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3)),
+          ),
+        ),
+      ]);
+}
+
+class _DashPainter extends CustomPainter {
+  const _DashPainter(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) => _dashed(canvas, size.height / 2, 0, size.width, color);
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter(this.points, this.colors, this.valueLabel, this.yLabel, this.invert, this.refs, this.steps, this.scaler);
+  final List<ChartPoint> points;
+  final List<Color> colors;
+  final String Function(double) valueLabel, yLabel;
+  final bool invert;
+  final List<ChartRef> refs;
+  final List<double> steps;
+  final TextScaler scaler;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.isEmpty) return;
+    final ys = [...points.map((p) => p.y), for (final r in refs) r.value];
+    final min = ys.reduce(math.min), max = ys.reduce(math.max);
+    // base = the bottom of the plot, tip = the top
+    final double base, tip;
+    if (invert) {
+      final pad = math.max((max - min) * .18, 1.0);
+      base = max + pad;
+      tip = math.max(0, min - pad * .4);
+    } else {
+      base = 0;
+      tip = max <= 0 ? 1 : max * 1.02;
+    }
+    final ticks = _ticks(math.min(base, tip), math.max(base, tip), steps);
+    final tickText = [for (final v in ticks) _text(yLabel(v), 11, PC.faint, scaler)];
+    final left = math.max(26.0, tickText.fold(0.0, (m, t) => math.max(m, t.width)) + 8);
+    final labelH = _text('0', 12, PC.text, scaler).height;
+    final top = labelH + 6, bottom = 8 + _text('0', 10.5, PC.muted, scaler).height;
+    final w = size.width - left, h = size.height - top - bottom;
+    double yPos(double v) => top + (1 - (v - base) / (tip - base)) * h;
+
+    final grid = Paint()
+      ..color = PC.line.withValues(alpha: .6)
+      ..strokeWidth = 1;
+    for (var k = 0; k < ticks.length; k++) {
+      final y = yPos(ticks[k]);
+      canvas.drawLine(Offset(left, y), Offset(size.width, y), grid);
+      tickText[k].paint(canvas, Offset(left - tickText[k].width - 6, y - tickText[k].height / 2));
+    }
+
+    final slot = w / points.length;
+    final barW = math.min(34.0, slot * .66);
+    double xPos(int i) => left + slot * (i + .5);
+    final floor = top + h;
+    for (var i = 0; i < points.length; i++) {
+      final x = xPos(i), y = math.min(yPos(points[i].y), floor - 2), cut = math.min(barW * .22, floor - y);
+      // slanted top, like the app's buttons
+      canvas.drawPath(
+          Path()
+            ..moveTo(x - barW / 2 + cut, y)
+            ..lineTo(x + barW / 2, y)
+            ..lineTo(x + barW / 2, floor)
+            ..lineTo(x - barW / 2, floor)
+            ..lineTo(x - barW / 2, y + cut)
+            ..close(),
+          Paint()..color = colors[i]);
+    }
+    for (final r in refs) {
+      final y = yPos(r.value);
+      // a dark (light theme: pale) bed keeps the dashes visible across a bar of a similar colour
+      canvas.drawLine(
+          Offset(left, y),
+          Offset(size.width, y),
+          Paint()
+            ..color = PC.card.withValues(alpha: .75)
+            ..strokeWidth = 3);
+      _dashed(canvas, y, left, size.width, r.color);
+    }
+
+    // values and dates: newest first, skipping any that would touch the one already drawn
+    var valueLimit = double.infinity, dateLimit = double.infinity;
+    String? prev;
+    for (var i = points.length - 1; i >= 0; i--) {
+      final v = _text(valueLabel(points[i].y), 12, colors[i], scaler, w: FontWeight.w700);
+      final vx = (xPos(i) - v.width / 2).clamp(left, size.width - v.width);
+      if (vx + v.width <= valueLimit) {
+        final o = Offset(vx, math.min(yPos(points[i].y), floor - 2) - v.height - 2);
+        canvas.drawRect((o & v.size).inflate(1), Paint()..color = PC.card.withValues(alpha: .85));
+        v.paint(canvas, o);
+        valueLimit = vx - 5;
+      }
+      if (points[i].label == prev) continue;
+      final d = _text(points[i].label, 10.5, PC.muted, scaler);
+      final dx = (xPos(i) - d.width / 2).clamp(0.0, size.width - d.width);
+      if (dx + d.width > dateLimit) continue;
+      d.paint(canvas, Offset(dx, size.height - bottom + 6));
+      dateLimit = dx - 8;
+      prev = points[i].label;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BarPainter old) => true;
 }
 
 /// Route shape from local metres (x east, y north) — drawn without any map tiles.

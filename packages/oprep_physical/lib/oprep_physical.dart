@@ -11,6 +11,7 @@ export 'src/models.dart';
 export 'src/pet_engine.dart';
 export 'src/pet_rules.dart' show Band, EventRule, ExamPetRules, oneMileMeters, ftIn;
 export 'src/physical_log.dart';
+export 'src/practice_result.dart' show Celebration, celebrationsFor, practiceLine, looksWrong, petSanity;
 export 'src/run_tracker.dart';
 export 'src/screens/bmi_screen.dart' show BmiScreen, monthlyWeights;
 export 'src/screens/pet_entry_screen.dart' show PetEntryScreen;
