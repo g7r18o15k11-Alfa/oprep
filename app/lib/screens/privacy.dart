@@ -14,7 +14,7 @@ Future<void> openPrivacy(BuildContext context) => Navigator.push(context, page(c
 /// ऐप में दिखने वाला निजता-पाठ; फ़ोन की पहचान वाली पंक्ति केवल Direct APK में (Play वाला build वह नहीं भेजता), आख़िरी से पहले
 String privacyText(S s) {
   final l = s.t('privacy_trial').split('\n');
-  if (Flavor.isDirect) l.insert(l.length - 1, s.t('privacy_phone'));
+  if (Flavor.isDirect) l.insertAll(l.length - 1, [s.t('privacy_phone'), s.t('privacy_pro_phone')]);
   return l.join('\n');
 }
 

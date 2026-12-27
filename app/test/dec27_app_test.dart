@@ -352,6 +352,31 @@ void main() {
       await teardown(t);
     });
 
+    testWidgets('आज का अंक न हो (नेट नहीं, 404, ख़ाली, 2 ख़बरें, कल का अंक): popup नहीं खुलता, ऐप सामान्य', (t) async {
+      _phone(t);
+      final st = await seeded(t);
+      Object? body;
+      var code = 200;
+      NewsStore.defaultHttp = (m, uri, h, b, to) async => switch (body) { null => const AitResp(0, ''), final String x => AitResp(code, x), final x => AitResp(code, jsonEncode(x)) };
+      await t.pumpWidget(AppScope(
+        notifier: st,
+        child: MaterialApp(
+            theme: buildTheme(), debugShowCheckedModeBanner: false, navigatorKey: navigatorKey, home: const HomeShell(), builder: (c, w) => AttentionHost(navigatorKey: navigatorKey, child: w!)),
+      ));
+      await settle(t);
+      final kal = DateTime.parse(st.today).subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
+      for (final (c, b) in <(int, Object?)>[(200, null), (404, ''), (200, ''), (200, '{}'), (200, _news(st.today, n: 0)), (200, _news(st.today, n: 2)), (200, _news(kal))]) {
+        (code, body) = (c, b);
+        await t.runAsync(() => st.news.refresh(force: true));
+        await settle(t);
+        expect(st.news.popupDue, isFalse, reason: '$c $b');
+        expect(find.byKey(const ValueKey('news_popup')), findsNothing, reason: '$c $b');
+        expect(AttentionQueue.instance.items.where((x) => x.id.startsWith('news')), isEmpty);
+        expect(t.takeException(), isNull);
+      }
+      await teardown(t);
+    });
+
     testWidgets('320 × 1.3 English: कुछ कटे नहीं; English न हो तो हिंदी पाठ', (t) async {
       _phone(t, w: 320, h: 568, font: 1.3);
       final st = await seeded(t, lang: 'en');
