@@ -460,7 +460,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void call(String number) {
             runOnUiThread(() -> {
-                if (has(Manifest.permission.CALL_PHONE)) doCall(number, true);
+                if (!declared(Manifest.permission.CALL_PHONE)) doCall(number, false);   // डायलर नंबर भरकर खुले, कॉल हाथ से
+                else if (has(Manifest.permission.CALL_PHONE)) doCall(number, true);
                 else { callNum = number; requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, RP_CALL); }
             });
         }

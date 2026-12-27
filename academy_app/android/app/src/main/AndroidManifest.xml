@@ -3,8 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <!-- SEND_SMS जान-बूझकर नहीं: SMS फ़ोन के SMS ऐप से जाता है। यह पंक्ति जोड़ते ही ऐप SIM से सीधे भेजने वाला रास्ता ले लेता है (info.sms) -->
+    <!-- SEND_SMS और CALL_PHONE जान-बूझकर नहीं: Play Protect ऐसी sideload APK भारत में रोक सकता है। SMS और कॉल फ़ोन के अपने ऐप में भरे हुए खुलते हैं।
+         पंक्ति लौटाते ही ऐप सीधे भेजने और कॉल करने वाला पुराना रास्ता ले लेता है (declared, info.sms) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

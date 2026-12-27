@@ -106,6 +106,8 @@ def main():
         r = js("N.ask('smsOpen','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। ALFA ACADEMY').then(JSON.stringify)"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(4); t = top(); check('SMS ऐप खुला', '"ok":true' in str(r) and 'messaging' in t, [r, t]); shot('05_sms')
         sh('uiautomator dump /sdcard/u.xml'); u = sh('cat /sdcard/u.xml'); say('  SMS ऐप में लिखा दिखा:', 'फ़ीस बाकी है' in u, '| नंबर:', bool(re.search(r'90000\s*00001', u)))
         sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); check('SMS ऐप से लौटने पर ऐप वही', js("S.tab") is not None and PKG in top())
+        js("Android.call('9000000001')"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('कॉल: फ़ोन का डायलर खुला, ख़ुद कॉल नहीं लगी', 'dialer' in t and 'CALL_PHONE' not in sh(f'dumpsys package {PKG}') and 'mCallState=0' in sh('dumpsys telephony.registry | grep -m1 mCallState='), t); shot('05_dial')
+        sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
     # कैमरा
     sh(f'pm grant {PKG} android.permission.CAMERA'); js("A.scan();1"); time.sleep(6); r = js("(()=>{const v=document.querySelector('video');return v?v.videoWidth+'x'+v.readyState:'नहीं'})()"); check('कैमरा चला', re.match(r'[1-9]\d+x[34]', str(r)), r); shot('06_scan'); back()
     check('वापस बटन से स्कैन बंद', till(lambda: js("!document.querySelector('video')") is True))
