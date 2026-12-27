@@ -10,6 +10,7 @@
 //  • आवाज़: window.speechSynthesis की जगह शिम → फ़ोन TTS (Speaker, सर = पुरुष hi-IN; pitch/गति नहीं छेड़ते)
 //  • डाउट-बैटरी: `window.__S.qLeft` = रिले की असली गिनती (मुफ़्त + रिचार्ज)। QMAX (=35) app.js में block-const है, window से
 //    नहीं बदलता → शिम बैटरी/शीट के अंक-पाठ ("N/35") को असली कुल से दोबारा लिखता है (MutationObserver)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -37,7 +38,7 @@ const _kAndroidBase = 'file:///android_asset/flutter_assets/assets/ai_lesson/sit
 const kAiLessonChannel = 'OPrepLesson';
 
 /// पाठ का पृष्ठ-रंग (index.html body: #07090F के आसपास)
-const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3ECDA);
+const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3F6FA);
 
 @visibleForTesting
 String aiLessonUrl() => '${_kAndroidBase}index.html';

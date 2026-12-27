@@ -3,6 +3,7 @@
 //     पतली रेखाओं से अलग। पहला अधूरा काम खुला ("अभी यह करें": क्या + क्यों + कितने सिक्के + बटन)।
 //   • ज़्यादा काम हों तो पहले 5, बाकी "और दिखाएँ" में; पूरे हुए काम एक तह में (दबाकर फिर कर सकते हैं)।
 //   • सिक्कों की हर संख्या CoinRules से गिनी जाती है — कोड में कोई अलग अंक नहीं।
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -228,7 +229,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         onTap: () => showModalBottomSheet<void>(
           context: context,
           showDragHandle: true,
-          backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+          backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
           builder: (c) => const SafeArea(
             child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: LevelUpCard()),
           ),
@@ -471,8 +472,8 @@ class SlantHud extends StatelessWidget {
                       : ShapeDecoration(
                     shape: const SlantBorder(slant: 4),
                     gradient: i < full.floor()
-                        ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB])
-                        : (i < full ? LinearGradient(colors: [G.goldB, G.goldB, Colors.white.withValues(alpha: .10)], stops: [0, full - i, full - i]) : null),
+                        ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB])
+                        : (i < full ? OpLinear(colors: [G.goldB, G.goldB, Colors.white.withValues(alpha: .10)], stops: [0, full - i, full - i]) : null),
                     color: i < full ? null : C.hi.withValues(alpha: .10),
                   ),
                 ),
@@ -493,10 +494,10 @@ class MetalGoldText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ShaderMask(
     blendMode: BlendMode.srcIn,
-    shaderCallback: (r) => const LinearGradient(
+    shaderCallback: (r) => const OpLinear(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Color(0xFFFFF1C2), Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFB8860B), Color(0xFFFFE6A3)],
+      colors: [Duo(0xFFFFF1C2, 0xFFFFFFFF), Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFB8860B, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8)],
       stops: [0, .3, .55, .8, 1],
     ).createShader(r),
     child: Text(
@@ -648,8 +649,8 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
 /// "हर मिशन 🪙 +5 · सब पूरे 🪙 +25" — सुनहरी पट्टी के अंदर की छोटी पंक्ति
 Widget _coins(AppState st) {
   final s = st.s;
-  const word = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: G.onGold, height: 1.1);
-  const num = TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 12, color: G.onGold, height: 1.1);
+  const word = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFF2A1700, 0xFF17212F), height: 1.1);
+  const num = TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFF2A1700, 0xFF17212F), height: 1.1);
   return Row(
     key: const ValueKey('home_mission_coins'),
     mainAxisSize: MainAxisSize.min,
@@ -709,7 +710,7 @@ class AajMissionHead extends StatelessWidget {
   static const height = 44.0, weekHeight = 38.0;
   @override
   Widget build(BuildContext context) {
-    final ink = week ? G.gold1 : G.onGold;
+    final ink = Plain.on ? Plain.navy : (week ? G.gold1 : G.onGold);
     return Semantics(
       header: true,
       label: '$title $count/$total',
@@ -718,11 +719,13 @@ class AajMissionHead extends StatelessWidget {
         key: week ? null : const ValueKey('home_mission_head'),
         height: week ? weekHeight : height,
         padding: const EdgeInsets.fromLTRB(16, 1, 18, 1),
-        decoration: ShapeDecoration(
+        decoration: Plain.on
+            ? const BoxDecoration(color: Plain.tint, border: Border(left: BorderSide(color: Plain.blue, width: 3)))
+            : ShapeDecoration(
           shape: SlantBorder(slant: 12, side: BorderSide(color: week ? G.gold2.withValues(alpha: .55) : G.goldLip, width: 1.2)),
           color: week ? aajCalmStrip : null,
-          gradient: week ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-          shadows: week || GfxScope.lite(context) ? null : const [BoxShadow(color: G.goldLip, offset: Offset(0, 2))],
+          gradient: week ? null : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+          shadows: week || GfxScope.lite(context) ? null : const [OpGlow(color: G.goldLip, offset: Offset(0, 2))],
         ),
         child: Row(
           children: [
@@ -761,7 +764,7 @@ class AajMissionHead extends StatelessWidget {
 }
 
 /// शांत रूप की पट्टी का एक ही गहरा रंग
-const aajCalmStrip = Duo(0xFF171E3A, 0xFFF1E9D6);
+const aajCalmStrip = Duo(0xFF171E3A, 0xFFF3F6FA);
 
 /// "आज" की पट्टियों के दो रूप (निदेशक चुनेंगे, 27 दिसं 2026): false = हर पट्टी अपने रंग में (पहले से शांत),
 /// true = सब एक गहरे रंग में, रंग केवल बाएँ किनारे और क्रमांक-खाने पर
@@ -777,27 +780,27 @@ bool aajLineFills = true;
 /// मिशन-पट्टी का ठोस रंग (रंग = अर्थ: नोट्स हरा, वन-लाइनर नारंगी, करंट अफ़ेयर्स आसमानी, MCQ नीला, खेल गुलाबी-बैंगनी,
 /// पूरा पेपर बैंगनी, सेल्फ़ स्टडी फ़िरोज़ी, मॉक गहरा गुलाबी-लाल)। सब इतने गहरे कि सफ़ेद अक्षर ≥ 4.5:1 (WCAG AA) — टेस्ट में नापा।
 Color aajStripColor(String id) => switch (id) {
-  'news' => const Color(0xFF15703D),
-  'fix' || 'w_wfix' => const Color(0xFFB3261E),
-  'ol' => const Color(0xFF9A4A08),
-  'ca' => const Color(0xFF0B5F8C),
-  'quiz' => const Color(0xFF1F47B8),
-  'w_pyq' => const Color(0xFF5A2DB0),
-  'w_loot' => const Color(0xFF85570A),
-  'w_wtest' => const Color(0xFF1F47B8),
-  'w_rec' => const Color(0xFF8E1F78),
-  'paper' => const Color(0xFF5A2DB0),
-  'room' => const Color(0xFF0D6B64),
-  'ess' => const Color(0xFF0F6B50),
-  'pet' => const Color(0xFFA0420F),
-  'w_mock' => const Color(0xFFA51E45),
-  'weak' => const Color(0xFF85570A),
-  'levelup' => const Color(0xFF6A1FC2),
-  _ => const Duo(0xFF2A3360, 0xFFCDBF95),
+  'news' => const Duo(0xFF15703D, 0xFF1457B8),
+  'fix' || 'w_wfix' => const Duo(0xFFB3261E, 0xFFC02020),
+  'ol' => const Duo(0xFF9A4A08, 0xFF1457B8),
+  'ca' => const Duo(0xFF0B5F8C, 0xFF1457B8),
+  'quiz' => const Duo(0xFF1F47B8, 0xFF1457B8),
+  'w_pyq' => const Duo(0xFF5A2DB0, 0xFF1457B8),
+  'w_loot' => const Duo(0xFF85570A, 0xFF1457B8),
+  'w_wtest' => const Duo(0xFF1F47B8, 0xFF1457B8),
+  'w_rec' => const Duo(0xFF8E1F78, 0xFF1457B8),
+  'paper' => const Duo(0xFF5A2DB0, 0xFF1457B8),
+  'room' => const Duo(0xFF0D6B64, 0xFF1457B8),
+  'ess' => const Duo(0xFF0F6B50, 0xFF1457B8),
+  'pet' => const Duo(0xFFA0420F, 0xFF1457B8),
+  'w_mock' => const Duo(0xFFA51E45, 0xFF1457B8),
+  'weak' => const Duo(0xFF85570A, 0xFF1457B8),
+  'levelup' => const Duo(0xFF6A1FC2, 0xFF1457B8),
+  _ => const Duo(0xFF2A3360, 0xFFD5DCE6),
 };
 
 /// पूरी हुई पट्टी का रंग: उसी रंग का गहरा ठोस रूप (सफ़ेद अक्षर फिर भी साफ़) + हरा ✓
-Color aajStripDoneColor(Color c) => Color.lerp(c, const Color(0xFF0B0F1E), Duo.light ? .22 : .45)!;
+Color aajStripDoneColor(Color c) => Color.lerp(c, const Duo(0xFF0B0F1E, 0xFFFFFFFF), Duo.light ? .22 : .45)!;
 
 /// शीर्षक के अक्षर (सफ़ेद) और गिनती/उप-पाठ के अक्षर (88% सफ़ेद, पट्टी पर मिलाकर ठोस रंग)
 const aajStripText = Colors.white;
@@ -859,9 +862,11 @@ class AajMissionStrip extends StatelessWidget {
     final t = task;
     final s = AppScope.of(context).s;
     final own = t.done ? aajStripDoneColor(color) : color;
-    final bg = aajCalm ? aajCalmStrip : own;
-    final ink = aajCalm ? C.hi : aajStripText;
-    final sub = aajCalm ? G.text : aajStripSub(bg);
+    final calm = aajCalm || Plain.on;
+    final bg = Plain.on ? Plain.white : (calm ? aajCalmStrip : own);
+    final ink = calm ? C.hi : aajStripText;
+    final sub = calm ? G.text : aajStripSub(bg);
+    final numInk = Plain.on ? (t.done ? Plain.greenInk : Plain.navy) : aajStripText;
     final count = countOf(t);
     // तंग फ़ोन: गिनती "25/50" में लक्ष्य लिखा ही है, इसलिए नाम में वही "50" दोबारा नहीं; नाम बाकी पट्टियों जितना बड़ा रहे
     final narrow = MediaQuery.sizeOf(context).width < 340;
@@ -873,14 +878,14 @@ class AajMissionStrip extends StatelessWidget {
           width: 25,
           height: 25,
           alignment: Alignment.center,
-          decoration: ShapeDecoration(shape: const ChamferShape(cut: 6), color: aajCalm ? own : Colors.black.withValues(alpha: .30)),
+          decoration: ShapeDecoration(shape: const ChamferShape(cut: 6), color: Plain.on ? (t.done ? Plain.greenTint : Plain.tint) : (calm ? own : Colors.black.withValues(alpha: .30))),
           child: n == null
-              ? Icon(t.icon, size: 18, color: aajStripText)
+              ? Icon(t.icon, size: 18, color: numInk)
               : Text(
                   '$n',
                   key: ValueKey('home_mnum_$n'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 16.5, color: aajStripText, height: 1),
+                  style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: Plain.on ? 14 : 16.5, color: numInk, height: 1),
                 ),
         ),
         const SizedBox(width: 9),
@@ -934,7 +939,7 @@ class AajMissionStrip extends StatelessWidget {
             )
           else
             Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content),
-          if (aajCalm) Positioned(left: 0, top: 0, bottom: 0, width: 14, child: CustomPaint(painter: _AajEdge(own))),
+          if (calm && !Plain.on) Positioned(left: 0, top: 0, bottom: 0, width: 14, child: CustomPaint(painter: _AajEdge(own))),
           if (glow != null && !t.done && !t.locked)
             Positioned.fill(
               child: IgnorePointer(
@@ -966,6 +971,13 @@ class _GoldLine extends CustomPainter {
   static const thick = 2.0;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      // सादा रूप: पतली स्लेटी रेखा, जितना काम हुआ उतनी नीली
+      final y = s.height / 2;
+      canvas.drawRect(Rect.fromLTWH(0, y - .5, s.width, 1), Paint()..color = Plain.line);
+      if ((fill ?? 0) > 0) canvas.drawRect(Rect.fromLTWH(0, y - 1, s.width * fill!, 2), Paint()..color = fill! >= 1 ? Plain.green : Plain.blue);
+      return;
+    }
     final top = (s.height - thick) / 2, w = s.width - AajMissionStrip.shape.slant;
     // दोनों सिरे पट्टी जैसे तिरछे
     Path bar(double a, double b) => Path()..addPolygon([Offset(a + 1, top), Offset(b + 1, top), Offset(b, top + thick), Offset(a, top + thick)], true);
@@ -1009,7 +1021,7 @@ class _AajGo extends StatelessWidget {
       alignment: Alignment.center,
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 6, side: done || lockedNow || filled ? BorderSide.none : const BorderSide(color: aajGoBg, width: 1.2)),
-        color: done ? aajDoneBg : (lockedNow || !filled ? Colors.black.withValues(alpha: aajCalm && Duo.light ? .06 : .32) : aajGoBg),
+        color: done ? aajDoneBg : (lockedNow || !filled ? (Plain.on ? (lockedNow ? Plain.grey : Plain.white) : Colors.black.withValues(alpha: .32)) : aajGoBg),
       ),
       child: done
           ? const Icon(Icons.check_rounded, size: 19, color: aajDoneInk)
@@ -1024,7 +1036,7 @@ class _AajGo extends StatelessWidget {
             )
           : GoLabel(
               label,
-              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: filled ? aajGoText : (aajCalm ? G.gold1 : const Color(0xFFFFE6A3)), height: 1.1),
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: filled ? aajGoText : (aajCalm ? G.gold1 : const Duo(0xFFFFE6A3, 0xFF1457B8)), height: 1.1),
             ),
     );
   }
@@ -1074,7 +1086,7 @@ class _AllDone extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: G.green.withValues(alpha: .7), width: 1.3)),
-        gradient: LinearGradient(colors: [G.deep(G.green, .35), const Duo(0xFF0D1122, 0xFFFFFDF6)]),
+        gradient: OpLinear(colors: [G.deep(G.green, .35), const Duo(0xFF0D1122, 0xFFFFFFFF)]),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1113,8 +1125,8 @@ class GoldNumeral extends StatelessWidget {
       // ओवल-प्रतिबंध: गोल सिक्के-जैसा नहीं, कटे कोने वाला खाना
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: size * .22, side: BorderSide(color: done ? C.easy : C.gold, width: 2)),
-        gradient: const RadialGradient(colors: [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF17120A, 0xFFF4EFE6)]),
-        shadows: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .28), blurRadius: 10, spreadRadius: -3)],
+        gradient: const OpRadial(colors: [Duo(0xFF3A2B0B, 0xFFF3F6FA), Duo(0xFF17120A, 0xFFF3F6FA)]),
+        shadows: lite ? null : [OpGlow(color: C.gold.withValues(alpha: .28), blurRadius: 10, spreadRadius: -3)],
       ),
       alignment: Alignment.center,
       child: MetalGoldText('$n', size: size * .52),
@@ -1159,7 +1171,7 @@ class _PressPopState extends State<PressPop> {
 
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(widget.radius);
+    final r = opRadius(widget.radius);
     final still = GfxScope.still(context);
     return Listener(
       onPointerDown: widget.onTap == null ? null : (_) => _set(true),
@@ -1173,7 +1185,7 @@ class _PressPopState extends State<PressPop> {
           decoration: BoxDecoration(
             borderRadius: r,
             color: _down ? C.tint(C.gold, .10) : Colors.transparent,
-            boxShadow: _down && !still ? [BoxShadow(color: C.gold.withValues(alpha: .30), blurRadius: 14, spreadRadius: -4)] : null,
+            boxShadow: _down && !still ? [OpGlow(color: C.gold.withValues(alpha: .30), blurRadius: 14, spreadRadius: -4)] : null,
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -1198,7 +1210,7 @@ class TaskProgressBar extends StatelessWidget {
         Expanded(
           child: Container(
             height: 6,
-            decoration: BoxDecoration(color: const Color(0x40B8860B), borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(color: const Duo(0x40B8860B, 0x401457B8), borderRadius: opRadius(6)),
             child: Align(
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
@@ -1206,8 +1218,8 @@ class TaskProgressBar extends StatelessWidget {
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    gradient: LinearGradient(colors: ProgressHue.gradient(done ? 1 : value)),
+                    borderRadius: opRadius(6),
+                    gradient: OpLinear(colors: ProgressHue.gradient(done ? 1 : value)),
                   ),
                 ),
               ),

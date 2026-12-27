@@ -1,6 +1,7 @@
 // भुगतान पन्नों की लाइट थीम (निदेशक, 25 दिसं 2026: रसीद वाला रूप पसंद आया, "इसी थीम में ये सारे पेज"; PRO प्लान और AI टीचर
 // अलग-अलग बॉर्डर वाले बॉक्स, हेडिंग पूरी चौड़ाई की पट्टी में बीच में)। रंग = अर्थ: सुनहरा PRO, नीला-हरा AI टीचर, गहरा नीला बाकी।
 // हर पाठ-रंग का कंट्रास्ट काग़ज़ पर ≥ 4.5।
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
@@ -8,10 +9,10 @@ import 'gfx/game.dart';
 
 class PayInk {
   PayInk._();
-  static const bg = Color(0xFFF3ECDA), paper = Color(0xFFFFFDF6), pick = Color(0xFFFFEFBF);
-  static const ink = Color(0xFF14192E), soft = Color(0xFF555E7A), line = Color(0xFFCDBF95), rule = Color(0xFFE3D6B0);
-  static const gold = Color(0xFFB57A0A), goldInk = Color(0xFF875800);
-  static const green = Color(0xFF14753B), red = Color(0xFFB3261E), amber = Color(0xFF8F5600), teal = Color(0xFF0A6C80), navy = Color(0xFF26315F);
+  static const bg = Duo(0xFFF3ECDA, 0xFFFFFFFF), paper = Duo(0xFFFFFDF6, 0xFFFFFFFF), pick = Duo(0xFFFFEFBF, 0xFF1457B8);
+  static const ink = Duo(0xFF14192E, 0xFF17212F), soft = Duo(0xFF555E7A, 0xFF56657A), line = Duo(0xFFCDBF95, 0xFF1457B8), rule = Duo(0xFFE3D6B0, 0xFF1457B8);
+  static const gold = Duo(0xFFB57A0A, 0xFF1457B8), goldInk = Duo(0xFF875800, 0xFF1457B8);
+  static const green = Duo(0xFF14753B, 0xFF0F7036), red = Duo(0xFFB3261E, 0xFFC02020), amber = Duo(0xFF8F5600, 0xFF1457B8), teal = Duo(0xFF0A6C80, 0xFF1457B8), navy = Duo(0xFF26315F, 0xFF1457B8);
 
   /// लाइट पन्ने पर ऊपर की घड़ी/बैटरी गहरे रंग में
   static const overlay = SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light);
@@ -36,8 +37,8 @@ class PayBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final (edge, fg, grad) = switch (band) {
       PayBand.gold => (PayInk.gold, G.onGold, G.goldGrad),
-      PayBand.teal => (PayInk.teal, Colors.white, const [Color(0xFF12859C), Color(0xFF085766)]),
-      PayBand.navy => (PayInk.navy, Colors.white, const [Color(0xFF38467F), Color(0xFF1D264C)]),
+      PayBand.teal => (PayInk.teal, Colors.white, const [Duo(0xFF12859C, 0xFF1457B8), Duo(0xFF085766, 0xFF1457B8)]),
+      PayBand.navy => (PayInk.navy, Colors.white, const [Duo(0xFF38467F, 0xFF1457B8), Duo(0xFF1D264C, 0xFF1457B8)]),
     };
     const cut = 12.0;
     return Container(
@@ -45,13 +46,13 @@ class PayBox extends StatelessWidget {
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: cut),
         color: PayInk.paper,
-        shadows: [BoxShadow(color: edge.withValues(alpha: .22), blurRadius: 8, offset: const Offset(0, 2))],
+        shadows: [OpGlow(color: edge.withValues(alpha: .22), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       foregroundDecoration: ShapeDecoration(shape: ChamferShape(cut: cut, side: BorderSide(color: edge, width: 1.8))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 5, 16, 4),
-          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad)),
+          decoration: BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad)),
           child: Semantics(
             header: true,
             child: FittedBox(
@@ -82,7 +83,7 @@ class PayCard extends StatelessWidget {
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: 9, side: BorderSide(color: border, width: width)),
           color: color,
-          shadows: const [BoxShadow(color: Color(0x1A5B4410), blurRadius: 5, offset: Offset(0, 1.5))],
+          shadows: const [OpGlow(color: Duo(0x1A5B4410, 0x1A1457B8), blurRadius: 5, offset: Offset(0, 1.5))],
         ),
         child: Padding(padding: pad, child: child),
       );

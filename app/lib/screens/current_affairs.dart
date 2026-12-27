@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 import 'dart:math';
@@ -93,20 +94,20 @@ class _CurrentAffairsScreenState extends State<CurrentAffairsScreen> with Single
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: DecoratedBox(
-                decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
+                decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFFFF), shape: SlantBorder(slant: 8, side: BorderSide(color: G.line))),
                 child: Padding(
                   padding: const EdgeInsets.all(2),
                   child: TabBar(
                     controller: _tabs,
                     indicator: ShapeDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(C.ca, Colors.white, .15)!, C.ca]),
+                      gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [opShade(C.ca, Colors.white, .15), C.ca]),
                       shape: const SlantBorder(slant: 8),
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
                     splashFactory: NoSplash.splashFactory,
                     overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-                    labelColor: const Duo(0xFF04131C, 0xFFFFFDF6),
+                    labelColor: const Duo(0xFF04131C, 0xFFFFFFFF),
                     unselectedLabelColor: C.muted,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                     labelStyle: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5),
@@ -203,7 +204,7 @@ class CaIssueDivider extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 64),
             decoration: ShapeDecoration(
               shape: const SlantBorder(slant: 8, side: BorderSide(color: G.gold2, width: 1.3)),
-              gradient: LinearGradient(colors: [G.deep(C.ca, .5), G.s1]),
+              gradient: OpLinear(colors: [G.deep(C.ca, .5), G.s1]),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -401,7 +402,7 @@ class CaHeader extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 46),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 9, both: false),
-            gradient: LinearGradient(colors: [G.deep(C.ca, .45), const Duo(0xFF121730, 0xFFFFFDF6)], stops: const [0, .7]),
+            gradient: OpLinear(colors: [G.deep(C.ca, .45), const Duo(0xFF121730, 0xFFFFFFFF)], stops: const [0, .7]),
           ),
           child: Stack(children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: C.ca)),
@@ -561,7 +562,7 @@ class CaTagPicker extends StatelessWidget {
             padding: const EdgeInsets.only(left: 10),
             decoration: ShapeDecoration(
               shape: SlantBorder(slant: 8, side: BorderSide(color: C.ca.withValues(alpha: .75), width: 1.2)),
-              gradient: LinearGradient(colors: [G.deep(C.ca, .25), G.s1]),
+              gradient: OpLinear(colors: [G.deep(C.ca, .25), G.s1]),
             ),
             child: Row(children: [
               const Icon(Icons.sell_rounded, size: 16, color: C.ca),
@@ -606,7 +607,7 @@ class CaCardView extends StatelessWidget {
     return DecoratedBox(
       decoration: const ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: G.line, width: 1.1)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
       ),
       child: Stack(children: [
         Positioned(left: 0, top: 12, bottom: 12, child: Container(width: 3, color: C.ca)),
@@ -653,7 +654,7 @@ class CaCardView extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
                   decoration: ShapeDecoration(
                     shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2.withValues(alpha: .35))),
-                    color: const Duo(0xFF15130C, 0xFFF2F0E8),
+                    color: const Duo(0xFF15130C, 0xFFF3F6FA),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,7 +797,7 @@ class CaLine extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const ShapeDecoration(
           shape: ChamferShape(cut: 8, side: BorderSide(color: G.line)),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
@@ -878,7 +879,7 @@ class _McqTab extends StatelessWidget {
             key: const ValueKey('ca_mcq_info'),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 10, side: BorderSide(color: G.line)),
-              gradient: LinearGradient(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFDF6)]),
+              gradient: OpLinear(colors: [G.deep(G.mcq, .40), const Duo(0xFF0D1122, 0xFFFFFFFF)]),
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),

@@ -4,6 +4,7 @@
 //  सहेजना → शेयर-स्क्रीन (WhatsApp / Instagram / YouTube Shorts / और ऐप्स, कैप्शन copy)।
 //  ऐप-वीडियो ("वीडियो बनाएँ"): वही sheet (ऐप वाला रूप) → intro → कहीं भी घूमें (खिसकाने लायक controller, स्पर्श-घेरे)
 //  → "बंद करें" → CTA outro → शेयर-स्क्रीन। promo सिर्फ़ allowlist वाले खाते पर।
+import 'package:oprep_style/plain.dart';
 import '../cloud/photo_service.dart' show PhotoPolicy;
 import '../core/safe_notifier.dart';
 import 'dart:async';
@@ -115,9 +116,9 @@ class RecordPopup extends StatelessWidget {
     final s = AppScope.of(context).s;
     return Dialog(
       key: const ValueKey('rec_popup'),
-      backgroundColor: const Duo(0xFF121826, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121826, 0xFFFFFFFF),
       insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-      shape: const ChamferBorder(cut: 16, gradient: LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]), width: 1.8),
+      shape: const ChamferBorder(cut: 16, gradient: OpLinear(colors: [Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)]), width: 1.8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -126,11 +127,11 @@ class RecordPopup extends StatelessWidget {
               key: const ValueKey('rec_popup_big'),
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3)]), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFF1457B8)]), borderRadius: opRadius(10)),
               child: Row(children: [
-                const Icon(Icons.emoji_events_rounded, color: Color(0xFF1A1205)),
+                const Icon(Icons.emoji_events_rounded, color: Duo(0xFF1A1205, 0xFFFFFFFF)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(s.t('rp_big'), style: ts(14.5, w: FontWeight.w800, c: const Color(0xFF1A1205), h: 1.3))),
+                Expanded(child: Text(s.t('rp_big'), style: ts(14.5, w: FontWeight.w800, c: const Duo(0xFF1A1205, 0xFFFFFFFF), h: 1.3))),
               ]),
             ),
           const Center(child: _PulseCam(size: 46)),
@@ -139,7 +140,7 @@ class RecordPopup extends StatelessWidget {
           const SizedBox(height: 6),
           Text(s.t('rp_line'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.4)),
           const SizedBox(height: 16),
-          PrimaryBtn(s.t('rp_record'), key: const ValueKey('rp_record'), icon: Icons.videocam_rounded, color: const Color(0xFFFF5A5A), onPressed: () => Navigator.pop(context, PopupChoice.record)),
+          PrimaryBtn(s.t('rp_record'), key: const ValueKey('rp_record'), icon: Icons.videocam_rounded, color: const Duo(0xFFFF5A5A, 0xFFC62828), onPressed: () => Navigator.pop(context, PopupChoice.record)),
           const SizedBox(height: 8),
           TonalBtn(s.t('rp_play'), key: const ValueKey('rp_play'), color: C.muted, icon: Icons.play_arrow_rounded, onPressed: () => Navigator.pop(context, PopupChoice.play)),
           Center(
@@ -159,7 +160,7 @@ class RecordPopup extends StatelessWidget {
 class _PulseCam extends StatefulWidget {
   const _PulseCam({this.size = 22});
   final double size;
-  static const color = Color(0xFFFF5A5A);
+  static const color = Duo(0xFFFF5A5A, 0xFFC62828);
   @override
   State<_PulseCam> createState() => _PulseCamState();
 }
@@ -190,7 +191,7 @@ class _PulseCamState extends State<_PulseCam> with SingleTickerProviderStateMixi
           decoration: BoxDecoration(
             shape: BoxShape.circle, // oval-ok: स्पंदित कैमरा-चिह्न (बटन नहीं)
             color: _PulseCam.color.withValues(alpha: .14),
-            boxShadow: [BoxShadow(color: _PulseCam.color.withValues(alpha: .15 + .35 * _a.value), blurRadius: 6 + 12 * _a.value, spreadRadius: 1 + 2 * _a.value)],
+            boxShadow: [OpGlow(color: _PulseCam.color.withValues(alpha: .15 + .35 * _a.value), blurRadius: 6 + 12 * _a.value, spreadRadius: 1 + 2 * _a.value)],
           ),
           child: child,
         ),
@@ -229,8 +230,8 @@ class RecordStartButton extends StatelessWidget {
                         constraints: const BoxConstraints(minHeight: 40),
                         padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
                         decoration: const ShapeDecoration(
-                          color: Color(0xFFB91C1C),
-                          shape: SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFD2D2, 0xFFBD0505), width: 1.2)),
+                          color: Duo(0xFFB91C1C, 0xFFC02020),
+                          shape: SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFD2D2, 0xFFC02020), width: 1.2)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.fiber_manual_record_rounded, color: C.hi, size: 16),
@@ -246,7 +247,7 @@ class RecordStartButton extends StatelessWidget {
                             width: 38,
                             height: 38,
                             decoration: const ShapeDecoration(
-                              color: Duo(0x1AFFFFFF, 0x1A14192E),
+                              color: Duo(0x1AFFFFFF, 0x1A17212F),
                               shape: SlantBorder(slant: 7, side: BorderSide(color: C.line, width: 1.2)),
                             ),
                             child: const Icon(Icons.videocam_outlined, color: C.muted, size: 21),
@@ -497,7 +498,7 @@ class _RecordSetupSheetState extends State<RecordSetupSheet> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-            child: PrimaryBtn(s.t('rec_go'), key: const ValueKey('rec_go'), icon: Icons.fiber_manual_record_rounded, color: const Color(0xFFFF5A5A), onPressed: _noRoom ? null : () => Navigator.pop(context, true)),
+            child: PrimaryBtn(s.t('rec_go'), key: const ValueKey('rec_go'), icon: Icons.fiber_manual_record_rounded, color: const Duo(0xFFFF5A5A, 0xFFC62828), onPressed: _noRoom ? null : () => Navigator.pop(context, true)),
           ),
         ]),
       ),
@@ -514,14 +515,14 @@ class _TypeCard extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? const Color(0xFF1A1205) : C.text;
+    final fg = selected ? const Duo(0xFF1A1205, 0xFFFFFFFF) : C.text;
     return Semantics(
       button: true,
       selected: selected,
       label: '$title. $sub',
       excludeSemantics: true,
       child: Material(
-        color: selected ? const Color(0xFFFFB300) : C.fieldFill,
+        color: selected ? const Duo(0xFFFFB300, 0xFF1457B8) : C.fieldFill,
         shape: SlantBorder(slant: 9, side: BorderSide(color: selected ? C.goldLight : C.fieldLine, width: selected ? 2 : 1.4)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -551,15 +552,15 @@ class _Choice extends StatelessWidget {
   final IconData? icon;
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? const Color(0xFF1A1205) : C.text;
+    final fg = selected ? const Duo(0xFF1A1205, 0xFFFFFFFF) : C.text;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? const Color(0xFFFFB300) : C.fieldFill,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected ? C.goldLight : C.fieldLine, width: selected ? 2 : 1.4)),
+        color: selected ? const Duo(0xFFFFB300, 0xFF1457B8) : C.fieldFill,
+        shape: RoundedRectangleBorder(borderRadius: opRadius(12), side: BorderSide(color: selected ? C.goldLight : C.fieldLine, width: selected ? 2 : 1.4)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -901,7 +902,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
             Container(
               key: const ValueKey('rs_copied'),
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: C.greenBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.green.withValues(alpha: .6))),
+              decoration: BoxDecoration(color: C.greenBg, borderRadius: opRadius(12), border: Border.all(color: C.green.withValues(alpha: .6))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.content_paste_rounded, color: C.greenText, size: 20),
                 const SizedBox(width: 8),
@@ -915,9 +916,9 @@ class RecordShareScreenState extends State<RecordShareScreen> {
               ]),
             ),
           const SizedBox(height: 12),
-          big('wa', Icons.chat_rounded, const Duo(0xFF25D366, 0xFF136C34), s.t('rs_wa')),
-          big('ig', Icons.camera_alt_rounded, const Color(0xFFE1306C), s.t('rs_ig')),
-          big('yt', Icons.smart_display_rounded, const Color(0xFFFF4E45), s.t('rs_yt')),
+          big('wa', Icons.chat_rounded, const Duo(0xFF25D366, 0xFF1457B8), s.t('rs_wa')),
+          big('ig', Icons.camera_alt_rounded, const Duo(0xFFE1306C, 0xFF1457B8), s.t('rs_ig')),
+          big('yt', Icons.smart_display_rounded, const Duo(0xFFFF4E45, 0xFFC62828), s.t('rs_yt')),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: TonalBtn(s.t('rs_more'), key: const ValueKey('rs_share_more'), color: C.ol, icon: Icons.share_rounded, onPressed: () => _share(null)),
@@ -925,7 +926,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
           TonalBtn(s.t('rs_gallery'), key: const ValueKey('rs_gallery'), color: C.muted, icon: Icons.photo_library_rounded, onPressed: _uri == null ? null : () => _rc.port.view(_uri!)),
           if (game) ...[
             const SizedBox(height: 8),
-            TonalBtn(s.t('rs_again'), key: const ValueKey('rs_again'), color: const Color(0xFFFF5A5A), icon: Icons.replay_rounded, onPressed: () {
+            TonalBtn(s.t('rs_again'), key: const ValueKey('rs_again'), color: const Duo(0xFFFF5A5A, 0xFFC62828), icon: Icons.replay_rounded, onPressed: () {
               RecordSession.instance.arm(true);
               Navigator.pop(context);
               final c = navigatorKey.currentContext;

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
@@ -42,21 +43,21 @@ class LevelInfo {
 /// "study hours" column suggests.
 const List<LevelInfo> kLevelTable = [
   LevelInfo(level: WarriorLevel.bronze, minTotalEarned: 0, nameHi: 'ब्रॉन्ज़', nameEn: 'Bronze',
-      color: Duo(0xFFD08A4E, 0xFF855023), colorDark: Color(0xFF7A4A22)),
+      color: Duo(0xFFD08A4E, 0xFF1457B8), colorDark: Duo(0xFF7A4A22, 0xFF1457B8)),
   LevelInfo(level: WarriorLevel.silver, minTotalEarned: 600, nameHi: 'सिल्वर', nameEn: 'Silver',
-      color: Duo(0xFFC9D1DC, 0xFF3A425E), colorDark: Color(0xFF6B7585)),
+      color: Duo(0xFFC9D1DC, 0xFF56657A), colorDark: Duo(0xFF6B7585, 0xFFB9C4D3)),
   LevelInfo(level: WarriorLevel.gold, minTotalEarned: 1800, nameHi: 'गोल्ड', nameEn: 'Gold',
-      color: Duo(0xFFF5C542, 0xFF795A06), colorDark: Color(0xFF9A6F0A)),
+      color: Duo(0xFFF5C542, 0xFF1457B8), colorDark: Duo(0xFF9A6F0A, 0xFF1457B8)),
   LevelInfo(level: WarriorLevel.platinum, minTotalEarned: 4200, nameHi: 'प्लैटिनम', nameEn: 'Platinum',
-      color: Duo(0xFF7EE3D8, 0xFF176960), colorDark: Color(0xFF237A72)),
+      color: Duo(0xFF7EE3D8, 0xFF1457B8), colorDark: Duo(0xFF237A72, 0xFF1457B8)),
   LevelInfo(level: WarriorLevel.diamond, minTotalEarned: 8400, nameHi: 'डायमंड', nameEn: 'Diamond',
-      color: Duo(0xFF6CB6FF, 0xFF055CB3), colorDark: Color(0xFF1D4E9E)),
+      color: Duo(0xFF6CB6FF, 0xFF1457B8), colorDark: Duo(0xFF1D4E9E, 0xFF1457B8)),
   LevelInfo(level: WarriorLevel.master, minTotalEarned: 15000, nameHi: 'मास्टर', nameEn: 'Master',
-      color: Duo(0xFFB394FF, 0xFF555E7A), colorDark: Color(0xFF5631B8)),
+      color: Duo(0xFFB394FF, 0xFF56657A), colorDark: Duo(0xFF5631B8, 0xFF1457B8)),
   LevelInfo(level: WarriorLevel.grandmaster, minTotalEarned: 24000, nameHi: 'ग्रैंडमास्टर', nameEn: 'Grandmaster',
-      color: Duo(0xFFFF7A7A, 0xFFBD0505), colorDark: Color(0xFFA3222B)),
+      color: Duo(0xFFFF7A7A, 0xFFC02020), colorDark: Duo(0xFFA3222B, 0xFFC02020)),
   LevelInfo(level: WarriorLevel.opLegend, minTotalEarned: 36000, nameHi: 'OP लीजेंड', nameEn: 'OP Legend',
-      color: Duo(0xFFC9F24D, 0xFF4D6407), colorDark: Color(0xFF5E7A12)),
+      color: Duo(0xFFC9F24D, 0xFF1457B8), colorDark: Duo(0xFF5E7A12, 0xFF1457B8)),
 ];
 
 /// Progress of a student inside the level table.

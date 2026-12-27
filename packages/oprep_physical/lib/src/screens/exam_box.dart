@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -112,7 +113,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: edge, width: 1.2)),
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
       ),
       // AnimatedSize शून्य समय नहीं सहता, इसलिए animation बंद हो तो उसके बिना
       child: still ? content : AnimatedSize(duration: _speed, curve: Curves.easeOut, alignment: Alignment.topCenter, child: content),

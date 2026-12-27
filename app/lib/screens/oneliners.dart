@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -475,7 +476,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   void _showLine() => WidgetsBinding.instance.addPostFrameCallback((_) {
         final c = _line == null ? null : _rowKeys[_line]?.currentContext;
         if (c == null || !c.mounted) return;
-        Scrollable.ensureVisible(c, alignment: .25, duration: GfxScope.still(c) ? Duration.zero : const Duration(milliseconds: 250));
+        Scrollable.ensureVisible(c, alignment: .25, duration: GfxScope.calm(c) ? Duration.zero : const Duration(milliseconds: 250));
       });
 
   String? _lang;
@@ -846,7 +847,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         key: const ValueKey('ol_full_bar'),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
-          color: const Duo(0xF0101524, 0xF0FFFDF6),
+          color: const Duo(0xF0101524, 0xF0FFFFFF),
           border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2)),
         ),
         child: SafeArea(
@@ -1018,7 +1019,7 @@ class _SizeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: ShapeDecoration(
-        color: const Duo(0xFF1A2130, 0xFFF4EBD3),
+        color: const Duo(0xFF1A2130, 0xFFF3F6FA),
         shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
@@ -1106,15 +1107,15 @@ class OneLinerCard extends StatelessWidget {
     final fav = e == null ? null : (o != null ? favOfOneLiner(o, e, st.lang) : (q != null ? favOfQuestion(q, exam: e, lang: st.lang) : null));
     final edge = active ? G.cyan : back ? G.gold2 : item.isMistake ? C.medium : C.line;
     return Material(
-      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFDF6),
-      borderRadius: BorderRadius.circular(14),
+      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFFFF),
+      borderRadius: opRadius(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: opRadius(14),
         onTap: onOpen,
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: opRadius(14),
             border: Border.all(color: edge, width: active || back ? 2 : 1),
           ),
           padding: EdgeInsets.fromLTRB(10, 8, fav == null ? 10 : 8, 8),
@@ -1158,7 +1159,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
     builder: (c) {
       final s = AppScope.of(c).s;
       return ConstrainedBox(

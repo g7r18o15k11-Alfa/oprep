@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorLevel, LevelSystem, WarriorAvatar, CoinIcon;
@@ -265,7 +266,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
       backgroundColor: AC.bg,
       body: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: RadialGradient(center: Alignment(0.9, -1.1), radius: 1.2, colors: [Color(0x1A4D7CFF), AC.bg]),
+          gradient: OpRadial(center: Alignment(0.9, -1.1), radius: 1.2, colors: [Duo(0x1A4D7CFF, 0x1A1457B8), AC.bg]),
         ),
         child: SafeArea(
           child: CustomScrollView(
@@ -415,7 +416,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
         edgeWidth: 1.5,
         glow: true,
         pad: const EdgeInsets.all(10),
-        fill: const LinearGradient(colors: [Duo(0xFF2E2208, 0xFFFAF2E1), Duo(0xFF121528, 0xFFFFFDF6)]),
+        fill: const OpLinear(colors: [Duo(0xFF2E2208, 0xFFFFFFFF), Duo(0xFF121528, 0xFFFFFFFF)]),
         child: Row(
           children: [
             GameIcon(m.gameId, size: 44),
@@ -443,7 +444,7 @@ class _ArcadeHomeState extends State<ArcadeHome> {
                 height: 34,
                 decoration: const ShapeDecoration(
                   shape: SlantBorder(slant: 7),
-                  gradient: LinearGradient(colors: G.goldGrad),
+                  gradient: OpLinear(colors: G.goldGrad),
                 ),
                 child: const Icon(Icons.play_arrow_rounded, color: G.onGold, size: 24),
               ),

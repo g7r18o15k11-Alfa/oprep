@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -278,7 +279,7 @@ class SbLearnPage extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                                   decoration: BoxDecoration(
                                     color: p < 0 ? AC.card2 : G.readable(Color(topic.parts[p].color)).withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(9),
+                                    borderRadius: opRadius(9),
                                     border: Border(bottom: BorderSide(color: p < 0 ? AC.line : G.readable(Color(topic.parts[p].color)), width: 3)),
                                   ),
                                   child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : G.readable(Color(topic.parts[p].color)))),
@@ -749,7 +750,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: bg,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: opRadius(12),
       border: Border(
         top: BorderSide(color: edge, width: 1.2),
         left: BorderSide(color: edge, width: 1.2),

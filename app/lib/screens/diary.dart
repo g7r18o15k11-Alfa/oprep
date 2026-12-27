@@ -1,5 +1,6 @@
 // "मेरी डायरी" (निदेशक, 27 दिसं 2026): हर पढ़ाई-पन्ने पर लिखे रफ़/नोट एक जगह; विषय-वार, अपने फ़ोल्डर, खोज, नया नोट।
 // export/शेयर/प्रिंट कहीं नहीं (निदेशक का पक्का नियम)। भंडार: core/diary_store.dart।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show RoughPanel;
 
@@ -439,7 +440,7 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
     final kb = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       appBar: GoldTitleBar(title: s.t('dy_t'), actions: [
-        IconButton(key: const ValueKey('dy_menu'), tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF1A1205)), onPressed: _menu),
+        IconButton(key: const ValueKey('dy_menu'), tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, color: Duo(0xFF1A1205, 0xFFFFFFFF)), onPressed: _menu),
       ]),
       body: SafeArea(
         top: false,
@@ -480,7 +481,7 @@ Future<String?> _sheet(BuildContext context, List<(IconData, String, String, boo
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
       builder: (c) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .75),
         child: SafeArea(

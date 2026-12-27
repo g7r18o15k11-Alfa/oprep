@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -176,7 +177,7 @@ class _Level extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 9, 16, 10),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 10, side: BorderSide(color: c, width: 1.6)),
-        gradient: LinearGradient(colors: [G.deep(c, .5), const Duo(0xFF121730, 0xFFFFFDF6)]),
+        gradient: OpLinear(colors: [G.deep(c, .5), const Duo(0xFF121730, 0xFFFFFFFF)]),
       ),
       child: Row(children: [
         Icon(const [Icons.hourglass_empty_rounded, Icons.local_fire_department_rounded, Icons.low_priority_rounded, Icons.schedule_rounded][d.level], color: G.lift(c, .3), size: 28),

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -380,7 +381,7 @@ class QaComposerState extends State<QaComposer> {
             child: Row(children: [
               ClipPath(clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 6)), child: Image.memory(photo!, width: 52, height: 52, fit: BoxFit.cover, gaplessPlayback: true)),
               const SizedBox(width: 10),
-              Expanded(child: Text(s.f('qa_photo_ready', {'kb': (photo!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFF7CF5B0, 0xFF086D34)))),
+              Expanded(child: Text(s.f('qa_photo_ready', {'kb': (photo!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFF7CF5B0, 0xFF0F7036)))),
               CommChipBtn(label: '', tooltip: s.t('delete'), icon: Icons.close_rounded, color: G.muted, filled: false, onTap: () => setState(() => photo = null)),
             ]),
           )
@@ -397,7 +398,7 @@ class QaComposerState extends State<QaComposer> {
         if (subj == null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(s.t('s7_qa_need_subj'), key: const ValueKey('qa_send_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: Duo(0xFFFFD27A, 0xFF815703))),
+            child: Text(s.t('s7_qa_need_subj'), key: const ValueKey('qa_send_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: Duo(0xFFFFD27A, 0xFF1457B8))),
           ),
       ]),
     );
@@ -709,13 +710,13 @@ class _AnswerTile extends StatelessWidget {
             if (!own && !a.deletedUser) CommChipBtn(key: ValueKey('qa_mod_${a.uid}'), label: '', tooltip: s.t('fs_block'), icon: Icons.flag_rounded, color: G.red, filled: false, onTap: onMod),
           ]),
           const SizedBox(height: 4),
-          Text(a.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Duo(0xFFE9ECFF, 0xFF3A425E), height: 1.45)),
+          Text(a.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Duo(0xFFE9ECFF, 0xFF56657A), height: 1.45)),
           const SizedBox(height: 4),
           Row(children: [
             Expanded(
               child: Text(
                 '${a.byAsker ? s.t('qa_by_asker') : s.f('qa_votes', {'n': a.votes, 'm': QaRules.verifyVotes})} · ${_ago(context, a.at)}',
-                style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: a.ok ? const Duo(0xFF7CF5B0, 0xFF086D34) : G.muted),
+                style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: a.ok ? const Duo(0xFF7CF5B0, 0xFF0F7036) : G.muted),
               ),
             ),
             if (asker && !own && !a.ok) CommChipBtn(label: s.t('qa_mark'), icon: Icons.task_alt_rounded, color: G.green, onTap: onMark),

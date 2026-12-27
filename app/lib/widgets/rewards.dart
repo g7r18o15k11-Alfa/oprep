@@ -1,5 +1,6 @@
 // इनाम का चक्र (REPORT §6): छोटा लक्ष्य → तुरंत जवाब → इनाम → अगला लक्ष्य।
 // popup सिर्फ़ असली पढ़ाई के बाद; पढ़ते समय कोई इफ़ेक्ट नहीं। कोई डर/डाँट वाला शब्द नहीं।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -82,7 +83,7 @@ class _MilestoneBannerState extends State<_MilestoneBanner> with SingleTickerPro
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: ShapeDecoration(
                 shape: ChamferBorder(cut: 10, gradient: neonEdge(widget.color), width: 1.4),
-                gradient: LinearGradient(colors: [C.tint(widget.color, .30), const Duo(0xF0121722, 0xF0FFFDF6)]),
+                gradient: OpLinear(colors: [C.tint(widget.color, .30), const Duo(0xF0121722, 0xF0FFFFFF)]),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.auto_awesome_rounded, color: widget.color, size: 20),
@@ -108,8 +109,8 @@ class RewardPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget star(double size, bool on) => Icon(Icons.star_rounded,
         size: size,
-        color: on ? const Duo(0xFFF5C451, 0xFFE08A00) : const Duo(0xFF6B5420, 0xFFB3A375),
-        shadows: on && !GfxScope.lite(context) ? [const Shadow(color: Color(0xAAF5C451), blurRadius: 18)] : null);
+        color: on ? const Duo(0xFFF5C451, 0xFF1457B8) : const Duo(0xFF6B5420, 0xFFB9C4D3),
+        shadows: on && !GfxScope.lite(context) ? [const OpTextGlow(color: Duo(0xAAF5C451, 0xAA1457B8), blurRadius: 18)] : null);
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
@@ -119,7 +120,7 @@ class RewardPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(18, 54, 18, 12),
           decoration: ShapeDecoration(
             shape: ChamferBorder(cut: 18, gradient: neonEdge(color), width: 1.6),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF2A2210, 0xFFF5F0E5), color, .08)!, const Duo(0xFF14161C, 0xFFFFFDF6)]),
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF2A2210, 0xFFF3F6FA), color, .08)!, const Duo(0xFF14161C, 0xFFFFFFFF)]),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ),
@@ -156,7 +157,7 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
               : (s.t('ok'), Icons.check_rounded, C.notes, () {});
   return showDialog<void>(
     context: context,
-    barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
+    barrierColor: const Duo(0xCC05070B, 0xCCF3F6FA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(
@@ -205,7 +206,7 @@ Future<void> showSetComplete(BuildContext context, {required String exam, Topic?
   final ol = st.mission().where((m) => m.id == 'ol').firstOrNull;
   return showDialog<void>(
     context: context,
-    barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
+    barrierColor: const Duo(0xCC05070B, 0xCCF3F6FA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(
@@ -262,7 +263,7 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
     context: context,
     barrierDismissible: true,
     barrierLabel: s.t('ok'),
-    barrierColor: const Duo(0xEE05070B, 0xEEF3ECDA),
+    barrierColor: const Duo(0xEE05070B, 0xEEF3F6FA),
     pageBuilder: (c, _, _) {
       final s = AppScope.of(c).s;
       return Material(
@@ -275,7 +276,7 @@ Future<void> showStreakCelebration(BuildContext context, int days) {
               Stack(alignment: Alignment.center, children: [
                 const SizedBox(width: 260, height: 220, child: LightRays(color: C.physical)),
                 const Sparkles(color: C.physical, size: 240, count: 26),
-                Breathe(child: Icon(Icons.local_fire_department_rounded, size: 120, color: C.physical, shadows: const [Shadow(color: Color(0xAAFF9F43), blurRadius: 30)])),
+                Breathe(child: Icon(Icons.local_fire_department_rounded, size: 120, color: C.physical, shadows: const [OpTextGlow(color: Duo(0xAAFF9F43, 0xAA1457B8), blurRadius: 30)])),
                 Positioned(bottom: 26, child: Text('$days', style: numStyle(40, color: C.hi))),
               ]),
               Text(s.f('streak_ms_t', {'n': days}), key: const ValueKey('streak_ms'), textAlign: TextAlign.center, style: ts(28, w: FontWeight.w800, c: C.gold, h: 1.2)),

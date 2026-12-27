@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G, OpCard;
 
@@ -177,8 +178,8 @@ class RunBandBox extends StatelessWidget {
         edgeWidth: lit ? 2 : 1.2,
         glow: lit,
         fill: lit
-            ? LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fail ? const [G.danger2, Color(0xFFB01722)] : const [G.goldA, G.goldB])
+            ? OpLinear(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fail ? const [G.danger2, Duo(0xFFB01722, 0xFFC02020)] : const [G.goldA, G.goldB])
             : null,
         color: fail && !dim ? PC.redBg : null,
         pad: switch (_look) {

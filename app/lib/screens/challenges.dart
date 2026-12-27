@@ -3,6 +3,7 @@
 //   भेजना (दोस्त → खेल → विषय → 10/20/30 → भेजें; पिछली पसंद पहले से भरी) · इंतज़ार (2:00 घड़ी + वापस लें) ·
 //   न्योता (अवतार, खेल, विषय, प्रश्न-संख्या, बड़ा "स्वीकार करें" / छोटा "अभी नहीं") · नतीजा (मैच-रूम में)।
 // पुराना 48 घंटे वाला "बाद में खेलें" हटा दिया गया। सिर्फ़ आपसी मित्र; सिर्फ़ खेल के अंक; कोई सिक्का दाँव पर नहीं।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -617,12 +618,12 @@ class _CountBtn extends StatelessWidget {
           height: 50,
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 9, side: BorderSide(color: k.withValues(alpha: selected ? 1 : .5), width: 1.3)),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Duo(0xFF0B1030, 0xFFFFFDF6)]),
-            shadows: selected ? [BoxShadow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Duo(0xFF0B1030, 0xFFFFFFFF)]),
+            shadows: selected ? [OpGlow(color: k.withValues(alpha: .5), blurRadius: 10)] : null,
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('$n', style: numStyle(21, color: selected ? G.gold1 : C.hi)),
-            Text(label.replaceAll('$n', '').trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: Duo(0xFFA9B2D6, 0xFF555E7A), height: 1.1)),
+            Text(label.replaceAll('$n', '').trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: Duo(0xFFA9B2D6, 0xFF56657A), height: 1.1)),
           ]),
         ),
       ),
@@ -695,7 +696,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
         border: Border.all(color: levelRing(l.$1), width: 2),
       ),
       child: ClipOval(
-        child: PersonPhotoOr(uid: widget.uid, size: widget.size - 6, fallback: Integrations.avatar(level: l.$1, size: widget.size - 6, equipped: l.$2.toSet(), animate: false)),
+        child: PersonPhotoOr(uid: widget.uid, size: widget.size - 6, fallback: Integrations.avatar(level: l.$1, size: widget.size - 6, equipped: l.$2.toSet(), animate: false, name: widget.name)),
       ),
     );
   }
@@ -776,9 +777,9 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
                 const SizedBox(height: 8),
                 if (bad)
                   Text(s.t(declined ? 'lv_declined' : 'lv_unavailable'),
-                      key: const ValueKey('lv_wait_msg'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: Duo(0xFFFFC48A, 0xFF904904), height: 1.3))
+                      key: const ValueKey('lv_wait_msg'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 15, color: Duo(0xFFFFC48A, 0xFF1457B8), height: 1.3))
                 else ...[
-                  Text(s.t('lv_waiting'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, color: Duo(0xFFA9B2D6, 0xFF555E7A))),
+                  Text(s.t('lv_waiting'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, color: Duo(0xFFA9B2D6, 0xFF56657A))),
                   Text('${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
                       key: const ValueKey('lv_wait_clock'), textAlign: TextAlign.center, style: numStyle(40, color: G.lift(k, .3))),
                   CommTimeBar(value: left / liveInviteMs),
@@ -865,7 +866,7 @@ class LiveInviteCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Flexible(child: Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.lift(color, .2), height: 1.15))),
                     ]),
-                    Text(s.f('lv_inv_meta', {'k': s.t('lv_kind_${m.kind.name}'), 'n': m.n}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Duo(0xFFA9B2D6, 0xFF555E7A), height: 1.2)),
+                    Text(s.f('lv_inv_meta', {'k': s.t('lv_kind_${m.kind.name}'), 'n': m.n}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Duo(0xFFA9B2D6, 0xFF56657A), height: 1.2)),
                   ],
                 ),
               ),
@@ -878,7 +879,7 @@ class LiveInviteCard extends StatelessWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: GameBtn(key: ValueKey('lv_accept_${m.id}'), label: s.t('lv_accept'), icon: Icons.check_rounded, kind: GameBtnKind.accent, color: const Color(0xFF16A34A), height: 40, pulse: true, onTap: onAccept),
+                child: GameBtn(key: ValueKey('lv_accept_${m.id}'), label: s.t('lv_accept'), icon: Icons.check_rounded, kind: GameBtnKind.accent, color: const Duo(0xFF16A34A, 0xFF157A3C), height: 40, pulse: true, onTap: onAccept),
               ),
               const SizedBox(width: 8),
               Expanded(

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
@@ -113,7 +114,7 @@ class _RoomBannerState extends State<_RoomBanner> {
     return Container(
       key: const ValueKey('room_banner'),
       width: double.infinity,
-      decoration: BoxDecoration(gradient: LinearGradient(colors: [C.tint(C.easy, .30), C.tint(C.easy, .12)])),
+      decoration: BoxDecoration(gradient: OpLinear(colors: [C.tint(C.easy, .30), C.tint(C.easy, .12)])),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 12, 3),
@@ -137,7 +138,7 @@ class _RoomBannerState extends State<_RoomBanner> {
           child: FractionallySizedBox(
             widthFactor: v,
             heightFactor: 1,
-            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(v)))),
+            child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(v)))),
           ),
         ),
       ]),
@@ -277,10 +278,10 @@ class _CoinPop extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: const Duo(0xFF2A2210, 0xFFF5F0E5),
-          borderRadius: BorderRadius.circular(999),
+          color: const Duo(0xFF2A2210, 0xFFF3F6FA),
+          borderRadius: opRadius(999),
           border: Border.all(color: C.gold, width: 1.5),
-          boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 18)],
+          boxShadow: [OpGlow(color: C.gold.withValues(alpha: .35), blurRadius: 18)],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.toll_rounded, color: C.gold, size: 22),
@@ -388,7 +389,7 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
         height: 1,
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
-        shadows: widget.dim ? null : [Shadow(color: G.gold2.withValues(alpha: .45), blurRadius: 6)]);
+        shadows: widget.dim ? null : [OpTextGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 6)]);
     final fracS = big.copyWith(fontSize: widget.size * .8);
     return Semantics(
       label: StudyClock.full(ms),

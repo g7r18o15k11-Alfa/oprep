@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -114,7 +115,7 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: const Duo(0xFF0D1122, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF0D1122, 0xFFFFFFFF),
     builder: (sheet) {
       final s = AppScope.of(sheet).s;
       return SafeArea(

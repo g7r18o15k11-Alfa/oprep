@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -169,8 +170,8 @@ class _TrackCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 9),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, Duo.light ? 0.08 : 0.25)!, c]),
-              shadows: [BoxShadow(color: Color.lerp(c, AC.bg, 0.6)!, offset: const Offset(0, 3))],
+              gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [opShade(c, Colors.white, Duo.light ? 0.08 : 0.25), c]),
+              shadows: [OpGlow(color: Color.lerp(c, AC.bg, 0.6)!, offset: const Offset(0, 3))],
             ),
             child: FittedBox(
               child: Padding(
@@ -525,14 +526,14 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 18, side: BorderSide(color: edge, width: 2 + glow * 2)),
-        gradient: LinearGradient(
+        gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF4EBD3), AC.card2],
+          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF3F6FA), AC.card2],
         ),
         shadows: [
-          BoxShadow(color: Color.lerp(c, AC.bg, 0.72)!, offset: const Offset(0, 7)),
-          if (glow > 0) BoxShadow(color: _glowColor.withValues(alpha: 0.55 * glow), blurRadius: 26, spreadRadius: 3),
+          OpGlow(color: Color.lerp(c, AC.bg, 0.72)!, offset: const Offset(0, 7)),
+          if (glow > 0) OpGlow(color: _glowColor.withValues(alpha: 0.55 * glow), blurRadius: 26, spreadRadius: 3),
         ],
       ),
       child: Stack(
@@ -774,7 +775,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
                           edge: c.withValues(alpha: 0.45),
                           cut: 14,
                           pad: const EdgeInsets.fromLTRB(10, 10, 10, 2),
-                          fill: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF4EBD3), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFDF6)]),
+                          fill: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF3F6FA), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFFFF)]),
                           child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -866,7 +867,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 9, side: BorderSide(color: edge, width: selected || bad || matched ? 2 : 1.3)),
             color: bg,
-            shadows: [BoxShadow(color: Color.lerp(edge, Colors.black, 0.55)!, offset: const Offset(0, 3))],
+            shadows: [OpGlow(color: opShade(edge, Colors.black, 0.55), offset: const Offset(0, 3))],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

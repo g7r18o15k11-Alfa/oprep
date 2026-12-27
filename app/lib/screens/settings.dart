@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/study_nudge.dart';
@@ -119,7 +120,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         // (2026-12 रिलीज़) ऐप-वीडियो ("वीडियो बनाएँ")
         KitHead(s.t('set_rec_section')),
-        row(Icons.videocam_rounded, s.t('set_video'), sub: s.t('set_video_s'), color: const Color(0xFFFF5A5A), onTap: () {
+        row(Icons.videocam_rounded, s.t('set_video'), sub: s.t('set_video_s'), color: const Duo(0xFFFF5A5A, 0xFFC62828), onTap: () {
           Navigator.pop(context);
           startAppRecording(navigatorKey.currentContext ?? context);
         }),

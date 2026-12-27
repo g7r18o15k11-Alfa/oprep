@@ -523,7 +523,7 @@ class _PayScreenState extends State<PayScreen> {
             if (d.pay.testMode == true) const PayTag('TEST', key: ValueKey('rzp_test_badge'), color: PayInk.amber, size: 11),
           ]),
         const SizedBox(height: 1),
-        GameBtn(
+        GameBtn(fixed: true, 
           key: const ValueKey('rzp_pay'),
           kind: none && !pend ? GameBtnKind.light : GameBtnKind.gold,
           color: none && !pend ? PayInk.gold : null,
@@ -558,9 +558,9 @@ class _PayScreenState extends State<PayScreen> {
                 width: 58,
                 height: 58,
                 decoration: ShapeDecoration(
-                  shape: const ChamferShape(cut: 12, side: BorderSide(color: Color(0xFFB8F5CF), width: 1.2)),
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(G.green, Colors.white, .25)!, G.green, const Color(0xFF168A4A)]),
-                  shadows: [BoxShadow(color: G.green.withValues(alpha: .4), blurRadius: 14)],
+                  shape: const ChamferShape(fixed: true, cut: 12, side: BorderSide(color: Color(0xFFB8F5CF), width: 1.2)),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(G.fixGreen, Colors.white, .25)!, G.fixGreen, const Color(0xFF168A4A)]),
+                  shadows: [BoxShadow(color: G.fixGreen.withValues(alpha: .4), blurRadius: 14)],
                 ),
                 child: const Icon(Icons.check_rounded, size: 36, color: Colors.white),
               ),
@@ -582,7 +582,7 @@ class _PayScreenState extends State<PayScreen> {
             ]),
           ),
           const SizedBox(height: 8),
-          GameBtn(key: const ValueKey('rzp_continue'), label: s.t('rzp_continue'), icon: Icons.arrow_forward_rounded, onTap: () => _next(r)),
+          GameBtn(fixed: true, key: const ValueKey('rzp_continue'), label: s.t('rzp_continue'), icon: Icons.arrow_forward_rounded, onTap: () => _next(r)),
           if (it != null) ...[const SizedBox(height: 8), _item(s, it, help: false)],
         ]),
       ),
@@ -600,7 +600,7 @@ class _PayScreenState extends State<PayScreen> {
         const Icon(Icons.manage_search_rounded, size: 20, color: PayInk.navy),
         const SizedBox(width: 7),
         Expanded(child: Text(s.t('pay_missing'), style: _t(13.5))),
-        GameBtn(key: const ValueKey('rzp_check'), kind: GameBtnKind.light, color: PayInk.gold, expand: false, height: 32, fontSize: 13, label: s.t('pay_check_go'), onTap: d.busy ? null : _check),
+        GameBtn(fixed: true, key: const ValueKey('rzp_check'), kind: GameBtnKind.light, color: PayInk.gold, expand: false, height: 32, fontSize: 13, label: s.t('pay_check_go'), onTap: d.busy ? null : _check),
       ]),
     );
     if (list == null && d.pay.up != false) return const [SizedBox(height: 40), Center(child: CircularProgressIndicator(color: PayInk.gold))];
@@ -627,7 +627,7 @@ class _PayScreenState extends State<PayScreen> {
         const SizedBox(height: 8),
         Text(text, textAlign: TextAlign.center, style: _t(15, color: PayInk.soft)),
         const SizedBox(height: 8),
-        GameBtn(key: const ValueKey('pay_empty_go'), label: btn, expand: false, onTap: go),
+        GameBtn(fixed: true, key: const ValueKey('pay_empty_go'), label: btn, expand: false, onTap: go),
       ]);
 
   Widget _item(S s, PayItem it, {bool help = true}) {
@@ -664,12 +664,12 @@ class _PayScreenState extends State<PayScreen> {
         const SizedBox(height: 2),
         Row(children: [
           if (it.state == PayState.paid)
-            Expanded(child: GameBtn(key: ValueKey('pay_receipt_${it.id}'), kind: GameBtnKind.light, color: PayInk.gold, height: 34, fontSize: 13, icon: Icons.receipt_long_rounded, label: s.t('pay_receipt'), onTap: () => showPayReceipt(context, it)))
+            Expanded(child: GameBtn(fixed: true, key: ValueKey('pay_receipt_${it.id}'), kind: GameBtnKind.light, color: PayInk.gold, height: 34, fontSize: 13, icon: Icons.receipt_long_rounded, label: s.t('pay_receipt'), onTap: () => showPayReceipt(context, it)))
           else
-            Expanded(child: GameBtn(key: ValueKey('rzp_check_${it.id}'), kind: it.state == PayState.pending ? GameBtnKind.gold : GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.sync_rounded, label: s.t('pay_check'), onTap: d.busy ? null : _check)),
+            Expanded(child: GameBtn(fixed: true, key: ValueKey('rzp_check_${it.id}'), kind: it.state == PayState.pending ? GameBtnKind.gold : GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.sync_rounded, label: s.t('pay_check'), onTap: d.busy ? null : _check)),
           if (help) ...[
             const SizedBox(width: 4),
-            Expanded(child: GameBtn(key: ValueKey('pay_help_${it.id}'), kind: GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.support_agent_rounded, label: s.t('pay_help'), onTap: () => _complainFor(it))),
+            Expanded(child: GameBtn(fixed: true, key: ValueKey('pay_help_${it.id}'), kind: GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.support_agent_rounded, label: s.t('pay_help'), onTap: () => _complainFor(it))),
           ],
         ]),
       ]),
@@ -781,7 +781,7 @@ class _PayScreenState extends State<PayScreen> {
           Container(
             key: const ValueKey('pay_about'),
             padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
-            decoration: const ShapeDecoration(shape: ChamferShape(cut: 8, side: BorderSide(color: PayInk.line)), color: Color(0xFFF8F1DF)),
+            decoration: const ShapeDecoration(shape: ChamferShape(fixed: true, cut: 8, side: BorderSide(color: PayInk.line)), color: Color(0xFFF8F1DF)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('${payItemName(s, about)} · ₹${about.rupees} · ${payDate(s, about.at, time: false)}', style: _t(13)),
               if (about.paymentId.isNotEmpty) Text('Payment ID ${about.paymentId}', style: _t(12, color: PayInk.soft, w: FontWeight.w600)),
@@ -810,10 +810,10 @@ class _PayScreenState extends State<PayScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        GameBtn(key: const ValueKey('pay_send'), label: s.t('pay_send'), icon: Icons.chat_rounded, onTap: ready && !_sending ? () => _send(about) : null),
+        GameBtn(fixed: true, key: const ValueKey('pay_send'), label: s.t('pay_send'), icon: Icons.chat_rounded, onTap: ready && !_sending ? () => _send(about) : null),
         if (_noWa) ...[
           _note(s.t('pay_no_wa'), 'pay_no_wa', color: PayInk.red),
-          GameBtn(key: const ValueKey('pay_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _sending ? null : () => _send(about, mail: true)),
+          GameBtn(fixed: true, key: const ValueKey('pay_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _sending ? null : () => _send(about, mail: true)),
         ] else
           _note(s.t('pay_wa_note'), 'pay_wa_note'),
       ],
@@ -842,7 +842,7 @@ class _PayScreenState extends State<PayScreen> {
         Row(children: [
           for (final (i, (k, url)) in pair.indexed) ...[
             if (i > 0) const SizedBox(width: 4),
-            Expanded(child: GameBtn(key: ValueKey(k), kind: GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.open_in_new_rounded, label: s.t(k), onTap: () => openLink(context, url))),
+            Expanded(child: GameBtn(fixed: true, key: ValueKey(k), kind: GameBtnKind.light, height: 34, fontSize: 13, icon: Icons.open_in_new_rounded, label: s.t(k), onTap: () => openLink(context, url))),
           ],
         ]),
       ]),
@@ -866,7 +866,7 @@ class _PayScreenState extends State<PayScreen> {
             ]),
           ),
           const SizedBox(width: 8),
-          GameBtn(
+          GameBtn(fixed: true, 
             key: ValueKey('pay_again_${t.no}'),
             kind: GameBtnKind.light,
             expand: false,
@@ -906,15 +906,15 @@ class _Tab extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 9),
                 decoration: ShapeDecoration(
-                  shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.goldLip : PayInk.line, width: 1.2)),
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? G.goldGrad : const [Colors.white, Color(0xFFF4EBD3)]),
+                  shape: SlantBorder(fixed: true, slant: 8, side: BorderSide(color: on ? G.fixLip : PayInk.line, width: 1.2)),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? G.fixGrad : const [Colors.white, Color(0xFFF4EBD3)]),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(children: [
-                    Icon(icon, size: 17, color: on ? G.onGold : PayInk.soft),
+                    Icon(icon, size: 17, color: on ? G.fixInk : PayInk.soft),
                     const SizedBox(width: 5),
-                    Text(label, style: _t(14, color: on ? G.onGold : PayInk.ink, w: FontWeight.w800, h: 1.15)),
+                    Text(label, style: _t(14, color: on ? G.fixInk : PayInk.ink, w: FontWeight.w800, h: 1.15)),
                   ]),
                 ),
               ),
@@ -989,7 +989,7 @@ class _WhyRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
             decoration: ShapeDecoration(
-              shape: SlantBorder(slant: 8, side: BorderSide(color: on ? PayInk.gold : PayInk.line, width: on ? 2 : 1.2)),
+              shape: SlantBorder(fixed: true, slant: 8, side: BorderSide(color: on ? PayInk.gold : PayInk.line, width: on ? 2 : 1.2)),
               gradient: LinearGradient(colors: on ? const [PayInk.pick, PayInk.pick] : const [Colors.white, Color(0xFFFBF6E8)]),
             ),
             child: Row(children: [

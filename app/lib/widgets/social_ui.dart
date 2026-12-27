@@ -1,6 +1,7 @@
 // v0.3.7 साथी-हिस्से (Coin Loot, सवाल-जवाब, घंटी) के छोटे, एक-जैसे हिस्से — निदेशक के नियम (ux_simplify/PLAN.md):
 //   • चुनाव = dropdown (DropField → नीचे से सूची, चुना हुआ ✓) · संख्या = − [मान] + (सिर्फ़ मान्य मान)
 //   • बटन साफ़ भराव + किनारा + आइकन + पूरी ऊँचाई; काम के हिसाब से रंग (छोड़ें लाल, चालू करें हरा)
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
@@ -89,10 +90,10 @@ class ValueStepper extends StatelessWidget {
           label: key == 'minus' ? '−' : '+',
           child: Material(
             color: v == null ? C.card2 : C.tint(accent, .22),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: v == null ? C.line : accent, width: 1.4)),
+            shape: RoundedRectangleBorder(borderRadius: opRadius(12), side: BorderSide(color: v == null ? C.line : accent, width: 1.4)),
             child: InkWell(
               key: ValueKey('${label.hashCode}_$key'),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: opRadius(12),
               onTap: v == null ? null : () => onChanged(v),
               child: SizedBox(width: 48, height: 44, child: Icon(ic, color: v == null ? C.faint : accent, size: 26)),
             ),
@@ -111,7 +112,7 @@ class ValueStepper extends StatelessWidget {
             height: 44,
             margin: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: C.fieldFill, borderRadius: BorderRadius.circular(12), border: Border.all(color: accent.withValues(alpha: .55))),
+            decoration: BoxDecoration(color: C.fieldFill, borderRadius: opRadius(12), border: Border.all(color: accent.withValues(alpha: .55))),
             child: LayoutBuilder(
               builder: (context, box) => Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null && box.maxWidth >= 64) ...[Icon(icon, size: 18, color: accent), const SizedBox(width: 4)],
@@ -146,9 +147,9 @@ class ActionBtn extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: filled ? (on ? color : C.card2) : C.tint(color, on ? .16 : .06),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: on ? color : C.line, width: 1.6)),
+        shape: RoundedRectangleBorder(borderRadius: opRadius(14), side: BorderSide(color: on ? color : C.line, width: 1.6)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: opRadius(14),
           onTap: onPressed,
           child: SizedBox(
             height: height,
@@ -177,7 +178,7 @@ class GameModeCard extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(16);
+    final r = opRadius(16);
     return Semantics(
       button: true,
       selected: selected,
@@ -193,13 +194,13 @@ class GameModeCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
             decoration: BoxDecoration(
               borderRadius: r,
-              gradient: LinearGradient(
+              gradient: OpLinear(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: selected ? [C.tint(color, .42), C.tint(color, .14)] : [C.tint(color, .14), C.card2],
               ),
               border: Border.all(color: selected ? color : color.withValues(alpha: .45), width: selected ? 2.2 : 1.4),
-              boxShadow: selected && !GfxScope.lite(context) ? [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 16, spreadRadius: -4)] : null,
+              boxShadow: selected && !GfxScope.lite(context) ? [OpGlow(color: color.withValues(alpha: .35), blurRadius: 16, spreadRadius: -4)] : null,
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Stack(clipBehavior: Clip.none, children: [
@@ -208,7 +209,7 @@ class GameModeCard extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
-                    gradient: RadialGradient(colors: [color, Color.lerp(color, C.bg, .45)!]),
+                    gradient: OpRadial(colors: [color, Color.lerp(color, C.bg, .45)!]),
                     border: Border.all(color: C.goldLight.withValues(alpha: selected ? .9 : .3), width: 2),
                   ),
                   child: Icon(icon, color: C.onAccent, size: 28),

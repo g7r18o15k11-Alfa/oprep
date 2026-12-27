@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -187,7 +188,7 @@ class _IconTile extends StatelessWidget {
         alignment: Alignment.center,
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: size / 4, side: BorderSide(color: color.withValues(alpha: .55))),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: Duo.light ? .12 : .30), color.withValues(alpha: Duo.light ? .04 : .08)]),
+          gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: Duo.light ? .12 : .30), color.withValues(alpha: Duo.light ? .04 : .08)]),
         ),
         child: Icon(icon, color: color, size: size * .58),
       );
@@ -278,7 +279,7 @@ class _PlanChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: ShapeDecoration(
                 shape: shape,
-                gradient: LinearGradient(colors: done ? [G.green.withValues(alpha: Duo.light ? .16 : .42), const Duo(0xFF0E2A1C, 0xFFE4F6ED)] : [G.green.withValues(alpha: .12), G.s1]),
+                gradient: OpLinear(colors: done ? [G.green.withValues(alpha: Duo.light ? .16 : .42), const Duo(0xFF0E2A1C, 0xFFE6F4EB)] : [G.green.withValues(alpha: .12), G.s1]),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 17, color: done ? G.green : C.faint),
@@ -365,8 +366,8 @@ class _DeckRow extends StatelessWidget {
       key: ValueKey('deck_${d.id}'),
       edge: complete ? G.green.withValues(alpha: .8) : C.kit.withValues(alpha: .35),
       fill: complete
-          ? LinearGradient(colors: [G.green.withValues(alpha: Duo.light ? .14 : .34), const Duo(0xFF0E2A1C, 0xFFE4F6ED)])
-          : LinearGradient(colors: [G.green.withValues(alpha: .13), G.s1], stops: const [0, .7]),
+          ? OpLinear(colors: [G.green.withValues(alpha: Duo.light ? .14 : .34), const Duo(0xFF0E2A1C, 0xFFE6F4EB)])
+          : OpLinear(colors: [G.green.withValues(alpha: .13), G.s1], stops: const [0, .7]),
       pad: const EdgeInsets.fromLTRB(10, 7, 8, 7),
       onTap: () async {
         if (!st.ess.canOpen(d.kit, d.level)) {
@@ -442,7 +443,7 @@ class DeckScreen extends StatelessWidget {
             onTap: onTap,
             edge: color.withValues(alpha: .65),
             edgeWidth: 1.4,
-            fill: LinearGradient(colors: [color.withValues(alpha: Duo.light ? .13 : (done ? .34 : .16)), G.s1], stops: const [0, .6]),
+            fill: OpLinear(colors: [color.withValues(alpha: Duo.light ? .13 : (done ? .34 : .16)), G.s1], stops: const [0, .6]),
             pad: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(children: [
               _IconTile(icon: icon, color: color, size: 36),
@@ -576,13 +577,13 @@ class LearnScreen extends StatelessWidget {
     Widget block(String? title, List<EssCard> cards, {bool dense = false}) => Container(
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 10, side: BorderSide(color: C.kit.withValues(alpha: .35), width: 1.2)),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+            gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (title != null)
               Container(
-                decoration: BoxDecoration(gradient: LinearGradient(colors: [C.kit.withValues(alpha: .30), C.kit.withValues(alpha: .06)])),
+                decoration: BoxDecoration(gradient: OpLinear(colors: [C.kit.withValues(alpha: .30), C.kit.withValues(alpha: .06)])),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: C.kit)),
               ),
@@ -733,7 +734,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
           IconButton(
             key: const ValueKey('ess_music'),
             tooltip: s.t(musicOn ? 'essx_music_on' : 'essx_music_off'),
-            icon: Icon(musicOn ? Icons.music_note_rounded : Icons.music_off_rounded, color: musicOn ? C.gold : C.muted),
+            icon: Icon(musicOn ? Icons.music_note_rounded : Icons.music_off_rounded, color: Plain.on ? Plain.white : (musicOn ? C.gold : C.muted)),
             onPressed: toggleMusic,
           ),
         ],
@@ -808,14 +809,14 @@ class _GradedBar extends StatelessWidget {
   final double value;
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: opRadius(4),
         child: SizedBox(
           height: 7,
           child: Stack(children: [
             Positioned.fill(child: ColoredBox(color: C.hi.withValues(alpha: .08))),
             FractionallySizedBox(
               widthFactor: value.clamp(0.0, 1.0),
-              child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(value)))),
+              child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(value)))),
             ),
           ]),
         ),
@@ -840,14 +841,14 @@ class _CardFace extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 18, side: BorderSide(color: edge, width: 1.8 + glow * 2)),
-        gradient: LinearGradient(
+        gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: back ? [C.tint(C.kit, .28), const Duo(0xFF0B1418, 0xFFFFFDF6)] : const [Duo(0xFF1B2246, 0xFFF4EBD3), Duo(0xFF0D1122, 0xFFFFFDF6)],
+          colors: back ? [C.tint(C.kit, .28), const Duo(0xFF0B1418, 0xFFFFFFFF)] : const [Duo(0xFF1B2246, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFFFF)],
         ),
         shadows: [
-          BoxShadow(color: Color.lerp(c, Colors.black, .78)!, offset: const Offset(0, 7)),
-          if (glow > 0) BoxShadow(color: glowColor.withValues(alpha: .55 * glow), blurRadius: 26, spreadRadius: 3),
+          OpGlow(color: opShade(c, Colors.black, .78), offset: const Offset(0, 7)),
+          if (glow > 0) OpGlow(color: glowColor.withValues(alpha: .55 * glow), blurRadius: 26, spreadRadius: 3),
         ],
       ),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -888,7 +889,7 @@ class _AnsBtn extends StatelessWidget {
         label: label,
         icon: icon,
         kind: danger ? OpBtnKind.danger : OpBtnKind.accent,
-        color: danger ? null : const Color(0xFF16A34A),
+        color: danger ? null : const Duo(0xFF16A34A, 0xFF157A3C),
         height: 44,
         fontSize: 14.5,
         maxLines: 2,

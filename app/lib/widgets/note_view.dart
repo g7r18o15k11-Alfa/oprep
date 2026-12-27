@@ -1,5 +1,6 @@
 // नोट PDF में पढ़ना है या टेक्स्ट में (निदेशक, 27 दिसं 2026): पहली बार दो बड़े बटन, चुनाव याद, ऊपर एक छूने में बदलना।
 // PDF न हो या न खुले (इंटरनेट नहीं) तो वही नोट टेक्स्ट में, छोटी सूचना के साथ। ALFA और NCERT, सब नोट पर एक ही चुनाव।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -133,7 +134,7 @@ mixin NoteViewMixin<T extends StatefulWidget> on State<T> {
 Future<NotesPdfRef?> pickNotePdf(BuildContext context, List<NotesPdfRef> have) => showModalBottomSheet<NotesPdfRef>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
       builder: (c) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
           for (final p in have)
@@ -150,7 +151,7 @@ Future<NotesPdfRef?> pickNotePdf(BuildContext context, List<NotesPdfRef> have) =
 /// पहली बार: "यह नोट कैसे पढ़ेंगे?" दो बड़े बटन। बिना चुने वापस = अभी टेक्स्ट, अगली बार फिर पूछें।
 Future<String?> showNoteViewChoice(BuildContext context) => showDialog<String>(
       context: context,
-      barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
+      barrierColor: const Duo(0xCC05070B, 0xCCF3F6FA),
       builder: (c) {
         final s = AppScope.of(c).s;
         Widget big(String id, IconData icon, List<Color> grad, Color lip) => Semantics(
@@ -166,8 +167,8 @@ Future<String?> showNoteViewChoice(BuildContext context) => showDialog<String>(
                   padding: const EdgeInsets.fromLTRB(20, 10, 18, 10),
                   decoration: ShapeDecoration(
                     shape: const SlantBorder(slant: 12),
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
-                    shadows: [BoxShadow(color: lip, offset: const Offset(0, 4))],
+                    gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
+                    shadows: [OpGlow(color: lip, offset: const Offset(0, 4))],
                   ),
                   child: Row(children: [
                     Icon(icon, size: 36, color: Colors.white),
@@ -186,16 +187,16 @@ Future<String?> showNoteViewChoice(BuildContext context) => showDialog<String>(
         return Dialog(
           key: const ValueKey('nv_choice'),
           insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
-          backgroundColor: const Duo(0xFF0F1426, 0xFFFFFDF6),
+          backgroundColor: const Duo(0xFF0F1426, 0xFFFFFFFF),
           shape: const ChamferShape(side: BorderSide(color: G.gold2, width: 1.5)),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(s.t('nv_title'), textAlign: TextAlign.center, style: ts(21, w: FontWeight.w800, c: C.hi, h: 1.2)),
               const SizedBox(height: 14),
-              big('pdf', Icons.picture_as_pdf_rounded, const [Color(0xFFD63A36), Color(0xFFA51B1B)], const Color(0xFF6E0F0F)),
+              big('pdf', Icons.picture_as_pdf_rounded, const [Duo(0xFFD63A36, 0xFFC62828), Duo(0xFFA51B1B, 0xFFC02020)], const Duo(0xFF6E0F0F, 0xFFC02020)),
               const SizedBox(height: 14),
-              big('text', Icons.text_fields_rounded, const [Color(0xFF2F63E6), Color(0xFF1B47C2)], const Color(0xFF12307F)),
+              big('text', Icons.text_fields_rounded, const [Duo(0xFF2F63E6, 0xFF1457B8), Duo(0xFF1B47C2, 0xFF1457B8)], const Duo(0xFF12307F, 0xFF1457B8)),
               const SizedBox(height: 16),
               Text(s.t('nv_later'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w600, c: C.muted, h: 1.3)),
             ]),
@@ -231,10 +232,10 @@ class NotesPdfSwitch {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 9),
                     decoration: ShapeDecoration(
-                      shape: SlantBorder(slant: 7, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.2)),
+                      shape: SlantBorder(slant: 7, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.2)),
                       gradient: on
-                          ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                          : const LinearGradient(colors: [Duo(0xFF1C2342, 0xFFF4EBD3), Duo(0xFF151A33, 0xFFF4EBD3)]),
+                          ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                          : const OpLinear(colors: [Duo(0xFF1C2342, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF3F6FA)]),
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,

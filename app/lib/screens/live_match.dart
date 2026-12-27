@@ -1,6 +1,7 @@
 // v0.3.6 मैच-रूम — दोनों फ़ोन पर एक ही प्रश्न एक ही पल में (सर्वर-समय + घड़ी-मिलान; live_logic.dart)।
 // कमरा (दोनों अवतार, "दोस्त जुड़ गया ✓", कैसे खेलें) → 3-2-1 → हर प्रश्न 20 s → 2 s सही उत्तर → अगला → नतीजा।
 // ऊपर अंक-पट्टी "आप 40 : 30 @दोस्त"; दोस्त ने उत्तर दिया तो सिर्फ़ "✓" (उसका विकल्प नहीं)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -426,7 +427,7 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: opRadius(4),
             child: LinearProgressIndicator(value: reveal ? 0 : frac, minHeight: 6, color: secs <= 5 ? C.red : C.lime, backgroundColor: C.card2),
           ),
         ),

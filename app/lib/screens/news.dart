@@ -1,5 +1,6 @@
 // "आज का समाचार" (निदेशक, 27 दिसं 2026): दिन में एक बार popup (ऊपर ✕, अंदर सारी ख़बरें खिसकाकर), फिर वही पन्ना साइड पैनल,
 // पढ़ाई और आज के मिशन से; पुराने दिन तारीख़ से। "सुनिए", स्रोत का नाम, और आख़िर में 3 प्रश्न (साझा MCQ खेल)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -82,12 +83,12 @@ class _NewsPopup extends StatelessWidget {
       key: const ValueKey('news_popup'),
       height: h.clamp(200, 760).toDouble(),
       clipBehavior: Clip.antiAlias,
-      decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
+      decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFFFF), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
       child: Column(children: [
         Container(
           height: 48,
           padding: const EdgeInsets.only(left: 16),
-          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
+          decoration: const BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
           child: Row(children: [
             const Icon(Icons.campaign_rounded, color: G.onGold, size: 24),
             const SizedBox(width: 8),

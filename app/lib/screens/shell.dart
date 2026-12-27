@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import '../core/app_state.dart';
 import '../integrations.dart';
 import 'dart:async';
@@ -310,25 +311,39 @@ class GameNavBar extends StatelessWidget {
   final Map<int, int> badges;
 
   /// पट्टी की पृष्ठभूमि (ऊपर → नीचे): गहरा काला, हल्की सुनहरी झलक
-  static const barTop = Duo(0xFF17130A, 0xFFF4F0E6);
-  static const barBottom = Duo(0xFF07080C, 0xFFF3ECDA);
+  static const barTop = Duo(0xFF17130A, 0xFFF3F6FA);
+  static const barBottom = Duo(0xFF07080C, 0xFFF3F6FA);
 
   /// चुने खाने का भराव (ऊपर → नीचे) और उसके अक्षर/आइकन
-  static const selTop = Duo(0xFF3D2C05, 0xFFFBF2E0);
-  static const selBottom = Duo(0xFF1A1303, 0xFFFBF2E0);
+  static const selTop = Duo(0xFF3D2C05, 0xFFFFFFFF);
+  static const selBottom = Duo(0xFF1A1303, 0xFFFFFFFF);
   static const goldInk = G.gold1;
 
   /// बाक़ी (डिम) टैब के अक्षर/आइकन — सुनहरे नहीं, पर काली पट्टी पर साफ़ पढ़े जाएँ
-  static const dimInk = Duo(0xFFB9C0D4, 0xFF555E7A);
+  static const dimInk = Duo(0xFFB9C0D4, 0xFF56657A);
 
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 360;
+    if (Plain.on) {
+      return Container(
+        decoration: const BoxDecoration(color: Plain.white, border: Border(top: BorderSide(color: Plain.line))),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: Plain.nav,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final it in items) Expanded(child: _PlainNavItem(item: it, selected: it.$1 == index, badge: badges[it.$1] ?? 0, onTap: onTap)),
+            ]),
+          ),
+        ),
+      );
+    }
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [barTop, barBottom]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [barTop, barBottom]),
         border: Border(top: BorderSide(color: G.gold2, width: 1.5)),
-        boxShadow: [BoxShadow(color: Color(0x55FFB300), blurRadius: 10, offset: Offset(0, -1)), BoxShadow(color: Color(0xAA000000), blurRadius: 14, offset: Offset(0, -3))],
+        boxShadow: [OpGlow(color: Duo(0x55FFB300, 0x551457B8), blurRadius: 10, offset: Offset(0, -1)), OpGlow(color: Color(0xAA000000), blurRadius: 14, offset: Offset(0, -3))],
       ),
       child: SafeArea(
         top: false,
@@ -342,7 +357,7 @@ class GameNavBar extends StatelessWidget {
                     width: 1,
                     margin: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: OpLinear(
                           begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [dimInk.withValues(alpha: 0), dimInk.withValues(alpha: .22), dimInk.withValues(alpha: 0)]),
                     ),
                   ),
@@ -350,6 +365,45 @@ class GameNavBar extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// सादे रूप का टैब: चुना = हल्का नीला खाना, ऊपर 3 की नीली रेखा, नीले अक्षर
+class _PlainNavItem extends StatelessWidget {
+  const _PlainNavItem({required this.item, required this.selected, required this.badge, required this.onTap});
+  final (int, IconData, IconData, String) item;
+  final bool selected;
+  final int badge;
+  final ValueChanged<int> onTap;
+  @override
+  Widget build(BuildContext context) {
+    final ink = selected ? Plain.blue : Plain.muted;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: badge > 0 ? '${item.$4} · $badge' : item.$4,
+      excludeSemantics: true,
+      child: InkWell(
+        key: ValueKey('nav_${item.$1}'),
+        onTap: () => onTap(item.$1),
+        child: Container(
+          key: selected ? const ValueKey('nav_sel') : null,
+          decoration: BoxDecoration(color: selected ? Plain.tint : null, border: Border(top: BorderSide(color: selected ? Plain.blue : Plain.white, width: 3))),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Badge(
+              key: badge > 0 ? ValueKey('nav_badge_${item.$1}') : null,
+              isLabelVisible: badge > 0,
+              backgroundColor: Plain.red,
+              textColor: Plain.white,
+              label: Text(badge > 99 ? '99+' : '$badge'),
+              child: Icon(selected ? item.$3 : item.$2, key: ValueKey('nav_icon_${item.$1}'), size: 20, color: ink),
+            ),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(item.$4, maxLines: 1, style: ts(11.5, w: selected ? FontWeight.w800 : FontWeight.w600, c: ink, h: 1.2))),
+          ]),
         ),
       ),
     );
@@ -376,8 +430,8 @@ class _NavItem extends StatelessWidget {
       height: 26,
       decoration: ShapeDecoration(
         shape: const SlantBorder(slant: 5),
-        gradient: selected ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
-        shadows: selected ? const [BoxShadow(color: Color(0x99FFB300), blurRadius: 10, spreadRadius: -1)] : null,
+        gradient: selected ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+        shadows: selected ? const [OpGlow(color: Duo(0x99FFB300, 0x991457B8), blurRadius: 10, spreadRadius: -1)] : null,
       ),
       child: Icon(selected ? item.$3 : item.$2, color: selected ? G.onGold : ink, size: 21),
     );
@@ -393,7 +447,7 @@ class _NavItem extends StatelessWidget {
             height: 15,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(color: G.danger2, shape: SlantBorder(slant: 4, side: BorderSide(color: Duo(0xFF07080C, 0xFFF3ECDA), width: 1.2))),
+            decoration: const ShapeDecoration(color: G.danger2, shape: SlantBorder(slant: 4, side: BorderSide(color: Duo(0xFF07080C, 0xFFF3F6FA), width: 1.2))),
             child: Text(badge > 99 ? '99+' : '$badge', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: C.hi, height: 1)),
           ),
         ),
@@ -415,7 +469,7 @@ class _NavItem extends StatelessWidget {
             maxLines: 2,
             textAlign: TextAlign.center,
             style: ts(narrow ? 11 : 12, w: selected ? FontWeight.w900 : FontWeight.w700, c: ink, h: 1.0)
-                .copyWith(shadows: selected ? const [Shadow(color: Color(0x66FFB300), blurRadius: 4)] : null),
+                .copyWith(shadows: selected ? const [OpTextGlow(color: Duo(0x66FFB300, 0x661457B8), blurRadius: 4)] : null),
           )),
         ),
       ]),
@@ -445,8 +499,8 @@ class _NavItem extends StatelessWidget {
                     key: const ValueKey('nav_sel'),
                     decoration: const ShapeDecoration(
                       shape: _selShape,
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [GameNavBar.selTop, GameNavBar.selBottom]),
-                      shadows: [BoxShadow(color: Color(0x66FFB300), blurRadius: 12, spreadRadius: -3)],
+                      gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [GameNavBar.selTop, GameNavBar.selBottom]),
+                      shadows: [OpGlow(color: Duo(0x66FFB300, 0x661457B8), blurRadius: 12, spreadRadius: -3)],
                     ),
                   ),
                 ),
@@ -520,7 +574,7 @@ class HeaderExamField extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2A2108, 0xFFF9F3E1), Duo(0xFF15110A, 0xFFF3EFE7)]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2A2108, 0xFFF3F6FA), Duo(0xFF15110A, 0xFFF3F6FA)]),
       ),
       child: Row(mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, children: [
         // बहुत छोटे फ़ोन पर ढाल का चिह्न हटे, ताकि नाम पढ़ने लायक़ रहे

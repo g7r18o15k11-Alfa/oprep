@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:isolate' show Isolate;
@@ -565,7 +566,7 @@ class StudyGamesStrip extends StatelessWidget {
     final st = AppScope.of(context);
     final s = ArcadeStrings(st.lang);
     return Container(
-      color: const Duo(0xFF0E131C, 0xFFFFFDF6),
+      color: const Duo(0xFF0E131C, 0xFFFFFFFF),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

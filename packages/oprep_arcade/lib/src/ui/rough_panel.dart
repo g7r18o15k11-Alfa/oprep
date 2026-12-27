@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -62,7 +63,7 @@ class RoughPage {
   }
 }
 
-const _inks = [Duo(0xFFFFE27A, 0xFF1D3A8A), Duo(0xFF7CE7FF, 0xFF0B6B52), Duo(0xFFFF9A9A, 0xFFBD0505)];
+const _inks = [Duo(0xFFFFE27A, 0xFF1457B8), Duo(0xFF7CE7FF, 0xFF1457B8), Duo(0xFFFF9A9A, 0xFFC02020)];
 
 class RoughPainter extends CustomPainter {
   RoughPainter(this.page, this.version, {this.fit = false});
@@ -141,7 +142,7 @@ class RoughHandle extends StatelessWidget {
         width: slim ? slimWidth : width,
         height: height,
         decoration: const BoxDecoration(
-          color: Duo(0xFF2A3550, 0xFFF4EBD3),
+          color: Duo(0xFF2A3550, 0xFFF3F6FA),
           borderRadius: BorderRadius.horizontal(left: Radius.circular(5)),
           border: Border(left: BorderSide(color: AC.gold, width: 1.5), top: BorderSide(color: AC.gold, width: 1.5), bottom: BorderSide(color: AC.gold, width: 1.5)),
         ),
@@ -341,15 +342,15 @@ class _RoughPanelState extends State<RoughPanel> {
             margin: const EdgeInsets.only(right: 4),
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: ShapeDecoration(
-              color: on ? const Color(0xFFFFC23A) : const Duo(0xFF1C2536, 0xFFF4EBD3),
+              color: on ? const Duo(0xFFFFC23A, 0xFF1457B8) : const Duo(0xFF1C2536, 0xFFF3F6FA),
               shape: const SlantBorder(slant: 6, side: BorderSide(color: AC.gold)),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(children: [
-                Icon(icon, size: 16, color: on ? const Color(0xFF1A1205) : AC.text),
+                Icon(icon, size: 16, color: on ? const Duo(0xFF1A1205, 0xFFFFFFFF) : AC.text),
                 const SizedBox(width: 4),
-                Text(label, style: small.copyWith(color: on ? const Color(0xFF1A1205) : AC.text, fontWeight: FontWeight.w800, height: 1.1)),
+                Text(label, style: small.copyWith(color: on ? const Duo(0xFF1A1205, 0xFFFFFFFF) : AC.text, fontWeight: FontWeight.w800, height: 1.1)),
               ]),
             ),
           ),
@@ -361,7 +362,7 @@ class _RoughPanelState extends State<RoughPanel> {
   @override
   Widget build(BuildContext context) => Material(
     key: const ValueKey('rough_panel'),
-    color: const Duo(0xE6121826, 0xEBFFFDF6),
+    color: const Duo(0xE6121826, 0xEBFFFFFF),
     shape: const RoundedRectangleBorder(side: BorderSide(color: AC.gold, width: 1.5), borderRadius: BorderRadius.horizontal(left: Radius.circular(6))),
     clipBehavior: Clip.antiAlias,
     child: Column(
@@ -663,7 +664,7 @@ class _CalculatorState extends State<Calculator> {
                       child: Padding(
                         padding: const EdgeInsets.all(2),
                         child: Material(
-                          color: k == '=' ? const Color(0xFFFFC23A) : ('+−×÷%√'.contains(k) ? const Duo(0xFF22304C, 0xFFF4EBD3) : AC.card2),
+                          color: k == '=' ? const Duo(0xFFFFC23A, 0xFF1457B8) : ('+−×÷%√'.contains(k) ? const Duo(0xFF22304C, 0xFFF3F6FA) : AC.card2),
                           shape: const SlantBorder(slant: 5, side: BorderSide(color: AC.line)),
                           child: InkWell(
                             key: ValueKey('calc_$k'),
@@ -673,7 +674,7 @@ class _CalculatorState extends State<Calculator> {
                               child: FittedBox(
                                 child: k == '⌫'
                                     ? const Icon(Icons.backspace_outlined, size: 20, color: AC.text)
-                                    : Text(k, style: numStyle(20, color: k == '=' ? const Color(0xFF1A1205) : (k == 'C' ? AC.redText : AC.text))),
+                                    : Text(k, style: numStyle(20, color: k == '=' ? const Duo(0xFF1A1205, 0xFFFFFFFF) : (k == 'C' ? AC.redText : AC.text))),
                               ),
                             ),
                           ),

@@ -9,6 +9,7 @@
 //  • पढ़ा/पसंदीदा के निशान WebView के localStorage में (OPrep के निशानों से अलग)
 //  • मूल Java खोल (MainActivity) से बराबरी (खंड M): textZoom 100 (फ़ोन का बड़ा फ़ॉन्ट लेआउट न तोड़े), पन्ने का
 //    pinch-ज़ूम बंद (मैप का अपना ज़ूम), overscroll नहीं, और Android.setBars → दिन/रात में ऊपर-नीचे की पट्टियों का रंग
+import 'package:oprep_style/plain.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
@@ -68,8 +69,8 @@ bool mindMapUrlIsExternal(String url) {
 bool mindMapBackHandled(Object? r) => r == true || r?.toString().trim().toLowerCase() == 'true';
 
 /// माइंड मैप के दो रंग (app.js setTheme: रात #040A1C, दिन #FFFDF6)
-const kMindMapNight = Color(0xFF040A1C);
-const kMindMapDay = Color(0xFFFFFDF6);
+const kMindMapNight = Duo(0xFF040A1C, 0xFFFFFFFF);
+const kMindMapDay = Duo(0xFFFFFDF6, 0xFFFFFFFF);
 
 /// अध्याय का JSON टुकड़ों में पन्ने को: एक साथ बहुत बड़ा evaluateJavascript हल्के फ़ोन पर अटकता है
 @visibleForTesting

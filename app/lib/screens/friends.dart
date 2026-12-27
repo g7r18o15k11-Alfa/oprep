@@ -1,6 +1,7 @@
 // v0.3.2 (निदेशक): "मैंने दोस्त बना लिया, पर साथ पढ़ें कैसे?" — मित्र-सूची साफ़ (स्थिति-बिंदु, "अभी पढ़ रहा: X",
 // "साथ पढ़ें" बटन) + नाम छूते ही सादा पत्रक: 📚 साथ पढ़ें · ⚔️ Coin Loot चैलेंज · 🏆 मुक़ाबला · हटाएँ/रोकें।
 // साथ-पढ़ाई Study Room में चलती है (TogetherCard): "आप 25 मि · राहुल 22 मि 🟢", ग्रुप-चैट, ख़त्म → दोनों को सार।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -134,7 +135,7 @@ class FriendsScreenState extends State<FriendsScreen> {
               ? null
               : Row(mainAxisSize: MainAxisSize.min, children: [
                   if (ok.any(live)) ...[const PulseDot(color: G.green, size: 8), const SizedBox(width: 6)],
-                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF086D34))),
+                  Text(s.f('cx_online_of', {'a': ok.where(live).length, 'b': ok.length}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF0F7036))),
                 ]),
           bottom: GameBtn(key: const ValueKey('fr_add_btn'), label: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, height: 42, loop: true, onTap: _add),
           children: [
@@ -200,11 +201,11 @@ class FriendTile extends StatelessWidget {
       child: ok ? FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: pc)) : LetterFace(f.username, color: pc),
     );
     final sub = f.challenge && !ok ? s.t(f.status == 'in' ? 'cx_with_ch_in' : 'cx_with_ch_out') : line;
-    final subColor = f.challenge && !ok ? const Duo(0xFFFF8FB0, 0xFFBD053B) : (isLive ? const Duo(0xFF7CF5B0, 0xFF086D34) : (dot == C.medium ? const Duo(0xFFFFD27A, 0xFF815703) : const Duo(0xFFA9B2D6, 0xFF555E7A)));
+    final subColor = f.challenge && !ok ? const Duo(0xFFFF8FB0, 0xFF1457B8) : (isLive ? const Duo(0xFF7CF5B0, 0xFF0F7036) : (dot == C.medium ? const Duo(0xFFFFD27A, 0xFF1457B8) : const Duo(0xFFA9B2D6, 0xFF56657A)));
     final List<Widget> actions = ok
         ? [
             CommChipBtn(key: ValueKey('fr_together_${f.uid}'), label: s.t('tg_btn_short'), color: G.green, icon: Icons.menu_book_rounded, onTap: () => startTogetherFlow(context, f)),
-            CommChipBtn(key: ValueKey('fr_challenge_${f.uid}'), label: s.t('cx_duel'), color: const Color(0xFFFF4F7B), filled: false, icon: Icons.sports_kabaddi_rounded, onTap: () => startLiveChallenge(context, friend: f)),
+            CommChipBtn(key: ValueKey('fr_challenge_${f.uid}'), label: s.t('cx_duel'), color: const Duo(0xFFFF4F7B, 0xFF1457B8), filled: false, icon: Icons.sports_kabaddi_rounded, onTap: () => startLiveChallenge(context, friend: f)),
           ]
         : f.status == 'in'
             ? [
@@ -246,7 +247,7 @@ class FriendTile extends StatelessWidget {
           height: 58,
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 10, both: false),
-            gradient: LinearGradient(colors: [G.deep(edge, isLive ? .50 : .38), const Duo(0xE6101428, 0xE6FFFDF6)], stops: const [0, .62]),
+            gradient: OpLinear(colors: [G.deep(edge, isLive ? .50 : .38), const Duo(0xE6101428, 0xE6FFFFFF)], stops: const [0, .62]),
           ),
           child: Stack(fit: StackFit.passthrough, children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: edge)),
@@ -517,7 +518,7 @@ class _Timer extends StatelessWidget {
     final st = AppScope.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      decoration: BoxDecoration(color: C.tint(color, .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .5))),
+      decoration: BoxDecoration(color: C.tint(color, .12), borderRadius: opRadius(12), border: Border.all(color: color.withValues(alpha: .5))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (live) PulseDot(color: C.easy, size: 8) else Container(width: 8, height: 8, decoration: const BoxDecoration(color: C.faint, shape: BoxShape.circle)),

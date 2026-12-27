@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/premium_gate.dart';
@@ -172,7 +173,7 @@ class _HomeBody extends StatelessWidget {
             mbStat(m.f('mb_n_q', {'n': _fmt(exam.count('q'))}), fg: G.text),
             if (exam.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(exam.count('own'))}), fg: G.gold1),
             mbStat(m.f('mb_n_facts', {'n': _fmt(exam.count('f'))}), fg: G.text),
-            if (exam.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
+            if (exam.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF0F7036)),
           ]),
           if (exam.id == 'agniveer') ...[const SizedBox(height: 6), Text(m.t('mb_pick_note_agni'), style: small)],
           if (exam.syllabus != null) ...[
@@ -279,8 +280,8 @@ class MasterExamPicker extends StatelessWidget {
                     stats: [
                       mbStat(m.f('mb_n_q', {'n': _fmt(e.count('q'))}), fg: G.text),
                       if (e.count('own') > 0) mbStat(m.f('mb_n_own', {'n': _fmt(e.count('own'))}), fg: G.gold1),
-                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFFBD0505)),
-                      if (e.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
+                      if (e.count('papers') > 0) mbStat(m.f('mb_n_papers', {'n': e.count('papers')}), fg: const Duo(0xFFFF8A8A, 0xFFC02020)),
+                      if (e.hindiOnly) mbStat(m.t('mb_hindi_only'), fg: const Duo(0xFF6EE7A0, 0xFF0F7036)),
                     ],
                     trailing: e.id == current ? const SizedBox.shrink() : null,
                     onTap: Flavor.isConstable
@@ -402,7 +403,7 @@ class _FileBadge extends StatelessWidget {
         final local = s.data != FileState.remote;
         return Tooltip(
           message: local ? m.t('mb_offline_ok') : m.t('mb_needs_net'),
-          child: Icon(local ? Icons.offline_pin_rounded : Icons.cloud_download_outlined, color: local ? const Duo(0xFF6EE7A0, 0xFF126D38) : G.faint, size: 19),
+          child: Icon(local ? Icons.offline_pin_rounded : Icons.cloud_download_outlined, color: local ? const Duo(0xFF6EE7A0, 0xFF0F7036) : G.faint, size: 19),
         );
       },
     );
@@ -432,7 +433,7 @@ class MasterTopicScreen extends StatelessWidget {
             child: MbStrip(
               key: ValueKey('master_sub_${s.code}'),
               color: G.cyan,
-              lead: MbIndex('${i + 1}', color: const Color(0xFF1C8FB5)),
+              lead: MbIndex('${i + 1}', color: const Duo(0xFF1C8FB5, 0xFF1457B8)),
               title: s.name(st.lang),
               titleSize: 14.5,
               stats: [
@@ -441,7 +442,7 @@ class MasterTopicScreen extends StatelessWidget {
                 if (profile.nodes[s.code]!.freq > 0) _fire(m, profile.nodes[s.code]!.freq),
                 // नोट्स = छोटा हरा चिह्न (पट्टी एक ही पंक्ति में रहे)
                 if ([...s.notes, ...topic.notes].isNotEmpty)
-                  Semantics(label: m.t('mb_notes_alfa'), child: const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.chrome_reader_mode_rounded, size: 17, color: Duo(0xFF6EE7A0, 0xFF126D38)))),
+                  Semantics(label: m.t('mb_notes_alfa'), child: const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.chrome_reader_mode_rounded, size: 17, color: Duo(0xFF6EE7A0, 0xFF0F7036)))),
               ],
               onTap: () => Navigator.push(context, page(MasterSubtopicScreen(exam: exam, profile: profile, sub: s))),
             ),
@@ -647,7 +648,7 @@ class _NoteSlot extends StatelessWidget {
     // एक टॉपिक पर कई नोट्स (जैसे सिपाही के दो अध्याय): छोटी सूची से चुनें
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Duo(0xFF111630, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF111630, 0xFFFFFFFF),
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), children: [
           Text(title, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi)),
@@ -680,11 +681,11 @@ class _NoteSlot extends StatelessWidget {
     return OpCard(
       key: ValueKey('master_note_$kind'),
       edge: has ? G.green.withValues(alpha: .8) : G.line,
-      fill: LinearGradient(colors: [G.deep(k, has ? .45 : .2), const Duo(0xFF111630, 0xFFFFFDF6)]),
+      fill: OpLinear(colors: [G.deep(k, has ? .45 : .2), const Duo(0xFF111630, 0xFFFFFFFF)]),
       pad: const EdgeInsets.fromLTRB(10, 8, 8, 8),
       onTap: has ? () => _open(context) : null,
       child: Row(children: [
-        Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? const Duo(0xFF6EE7A0, 0xFF126D38) : G.faint, size: 22),
+        Icon(kind == 'alfa' ? Icons.chrome_reader_mode_rounded : Icons.menu_book_rounded, color: has ? const Duo(0xFF6EE7A0, 0xFF0F7036) : G.faint, size: 22),
         const SizedBox(width: 7),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -733,14 +734,14 @@ class _FactTile extends StatelessWidget {
 class _AskedBox extends StatelessWidget {
   const _AskedBox(this.text);
   final String text;
-  static const fg = Duo(0xFFFFB25C, 0xFF904E04);
+  static const fg = Duo(0xFFFFB25C, 0xFF1457B8);
   @override
   Widget build(BuildContext context) => Container(
         key: const ValueKey('master_asked_n'),
         padding: const EdgeInsets.fromLTRB(7, 2, 9, 2),
         decoration: const ShapeDecoration(
-          color: Duo(0x40FF8A1A, 0x40954B04),
-          shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFF864F03), width: 1.3)),
+          color: Duo(0x40FF8A1A, 0x401457B8),
+          shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFF1457B8), width: 1.3)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.repeat_rounded, size: 13, color: fg),

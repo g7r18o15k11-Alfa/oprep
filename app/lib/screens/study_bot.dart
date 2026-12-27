@@ -21,6 +21,7 @@
 //    पहले चाहिए (initVoice/परिचय-बबल तभी देखते हैं), इसलिए लोकल सर्वर index.html परोसते समय <head> में शिम जोड़ता है
 //    (डिस्क/असेट की फ़ाइल अपरिवर्तित)। माइक न चले (अनुमति नहीं/सेवा नहीं) तो OPrepSTT हटता है → पैकेज माइक छिपाता है,
 //    टाइपिंग कभी नहीं रुकती। FLAG_SECURE (core/secure_screen.dart): इस पन्ने पर स्क्रीनशॉट/रिकॉर्ड बंद, छोड़ते ही हटे।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -61,7 +62,7 @@ const kStudyBotPort = 47391;
 const kStudyBotChannel = 'OPrepStudyBot';
 
 /// पैकेज का पृष्ठ-रंग (index.html --ink)
-const kStudyBotBg = Duo(0xFF0B0E14, 0xFFF3ECDA);
+const kStudyBotBg = Duo(0xFF0B0E14, 0xFFF3F6FA);
 
 /// ऐप के Mukta (pubspec fonts: में घोषित → bundle में इन्हीं key से) — शिम इन्हें `__oprep/fonts/` पथ से देता है
 const kStudyBotFonts = {
@@ -833,7 +834,7 @@ class StudyBotStrip extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 2, 10, 2),
             decoration: ShapeDecoration(
               shape: shape,
-              gradient: LinearGradient(colors: [G.deep(G.cyan, .45), G.deep(G.special1, .4), G.s1], stops: const [0, .55, 1]),
+              gradient: OpLinear(colors: [G.deep(G.cyan, .45), G.deep(G.special1, .4), G.s1], stops: const [0, .55, 1]),
             ),
             child: Row(children: [
               const Icon(Icons.smart_toy_rounded, size: 22, color: G.cyan),

@@ -1,0 +1,111 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'duo.dart';
+
+/// लाइट (सादे रूप) की पूरी रंग-सूची और नाप। स्रोत: अकादमी ऐप v1.0.4 का पास हुआ सफ़ेद रूप।
+abstract final class Plain {
+  static const white = Color(0xFFFFFFFF);
+  static const grey = Color(0xFFF3F6FA);
+  static const line = Color(0xFFD5DCE6);
+  static const edge = Color(0xFFB9C4D3);
+  static const ink = Color(0xFF17212F);
+  static const muted = Color(0xFF56657A);
+  static const faint = Color(0xFF66758A);
+  static const blue = Color(0xFF1457B8);
+  static const navy = Color(0xFF123F86);
+  static const tint = Color(0xFFE6EEFA);
+  static const tint2 = Color(0xFFDBE7F8);
+  static const green = Color(0xFF157A3C);
+  static const greenInk = Color(0xFF0F7036);
+  static const greenTint = Color(0xFFE6F4EB);
+  static const red = Color(0xFFC62828);
+  static const redInk = Color(0xFFC02020);
+  static const redTint = Color(0xFFFDEBEA);
+
+  /// पट्टी, बटन (छोटा / पूरी चौड़ाई), शीर्षक-पट्टी, हेडिंग, नीचे के टैब, कोने
+  static const double strip = 32, btn = 28, btnWide = 32, bar = 38, head = 24, nav = 48, corner = 6;
+
+  static bool get on => Duo.light;
+
+  /// लाइट में हर कटे/तिरछे/गोल आकार का एक ही रूप
+  static Path box(Rect r) => Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(math.min(corner, r.shortestSide / 4))));
+
+  /// उसी अर्थ का हल्का भराव: लाल → हल्का लाल, हरा → हल्का हरा, बाकी → हल्का नीला
+  static Color pale(Color c) {
+    final s = snap(c);
+    return s == red || s == redTint ? redTint : (s == green || s == greenTint ? greenTint : tint);
+  }
+
+  /// कोई भी रंग → सूची का उसी अर्थ वाला रंग (रैंक, विषय, छात्र का चुना रंग जो चलते समय बनता है)
+  static Color snap(Color c) {
+    if (!Duo.light) return c;
+    final h = HSLColor.fromColor(c.withValues(alpha: 1));
+    final Color o;
+    if (h.saturation < .12) {
+      o = h.lightness > .9 ? white : (h.lightness > .6 ? edge : (h.lightness > .25 ? muted : ink));
+    } else {
+      final isRed = h.hue >= 350 || h.hue <= 14, isGreen = h.hue >= 95 && h.hue <= 160;
+      if (h.lightness > .85) {
+        o = isRed ? redTint : (isGreen ? greenTint : tint);
+      } else {
+        o = isRed ? red : (isGreen ? green : blue);
+      }
+    }
+    return o.withValues(alpha: c.a);
+  }
+}
+
+/// ढाल की जगह एक रंग। किनारे पर मिटती परत (एक सिरा पारदर्शी) वैसी ही रहती है: वह सजावट नहीं, सूची का कटना छिपाती है।
+List<Color> _flat(List<Color> c) {
+  if (!Duo.light || c.length < 2) return c;
+  final a = c.first.a, z = c.last.a;
+  if ((a < .06) != (z < .06)) return c;
+  final one = c.length == 2 ? c.last : c[c.length ~/ 2];
+  return List.filled(c.length, one);
+}
+
+class OpLinear extends LinearGradient {
+  const OpLinear({super.begin, super.end, required super.colors, super.stops, super.tileMode, super.transform});
+  @override
+  List<Color> get colors => _flat(super.colors);
+}
+
+class OpRadial extends RadialGradient {
+  const OpRadial({super.center, super.radius, required super.colors, super.stops, super.tileMode, super.focal, super.focalRadius, super.transform});
+  @override
+  List<Color> get colors => _flat(super.colors);
+}
+
+class OpSweep extends SweepGradient {
+  const OpSweep({super.center, super.startAngle, super.endAngle, required super.colors, super.stops, super.tileMode, super.transform});
+  @override
+  List<Color> get colors => _flat(super.colors);
+}
+
+const _none = Color(0x00FFFFFF);
+
+/// चमक / 3D का "होंठ" / छाया: लाइट में कुछ नहीं
+class OpGlow extends BoxShadow {
+  const OpGlow({super.color, super.offset, super.blurRadius, super.spreadRadius, super.blurStyle});
+  @override
+  Color get color => Duo.light ? _none : super.color;
+  @override
+  double get blurRadius => Duo.light ? 0 : super.blurRadius;
+}
+
+/// अक्षर/आइकन की चमक: लाइट में कुछ नहीं
+class OpTextGlow extends Shadow {
+  const OpTextGlow({super.color, super.offset, super.blurRadius});
+  @override
+  Color get color => Duo.light ? _none : super.color;
+  @override
+  double get blurRadius => Duo.light ? 0 : super.blurRadius;
+}
+
+/// `BorderRadius.circular`: लाइट में ज़्यादा से ज़्यादा 6
+BorderRadius opRadius(double r) => BorderRadius.circular(Duo.light ? math.min(r, Plain.corner) : r);
+
+/// भराव का हल्का/गहरा रूप (ढाल के सिरे, बटन की किनार): लाइट में वही रंग, नया रंग नहीं बनता
+Color opShade(Color c, Color to, double t) => Duo.light ? c : Color.lerp(c, to, t)!;

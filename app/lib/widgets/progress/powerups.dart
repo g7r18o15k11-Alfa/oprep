@@ -1,4 +1,5 @@
 // पावर-अप पैनल — v0.3.6 से "सिक्के कहाँ लगाएँ" में (पहले मेरी प्रगति की तुरंत-पंक्ति में; ux_simplify/PLAN.md §5)
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show ShopCatalog;
 
@@ -37,7 +38,7 @@ class PowerUpPanel extends StatelessWidget {
       if (active || n2x > 0) ...[
         const SizedBox(height: 12),
         active
-            ? Tag(s.f('pu_2x_active', {'m': left}), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF5F0E5), icon: Icons.bolt_rounded)
+            ? Tag(s.f('pu_2x_active', {'m': left}), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF3F6FA), icon: Icons.bolt_rounded)
             : PrimaryButton(compact: true, outline: true, icon: Icons.bolt_rounded, label: s.t('pu_2x_activate'), onPressed: () => c.usePowerUp('pu_coins_2x_30m')),
       ],
     ]);

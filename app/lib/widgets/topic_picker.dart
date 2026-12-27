@@ -1,5 +1,6 @@
 // "एक टॉपिक, तीन तरीक़े" — साझा UI (पढ़ाई टैब + स्टडी रूम + पढ़ते समय की टिकी पट्टी)। REPORT §5, §12.5।
 // क्रम हमेशा: dropdown (1-2-3) → टैब → chip → मुख्य बटन। माता-पिता और बच्चा कभी एक-से नहीं दिखते।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -88,9 +89,9 @@ class GoldStepBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
         decoration: ShapeDecoration(
-          shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: border)),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1E1A12, 0xFFF2EFE9), Duo(0xFF12152A, 0xFFFFFDF6)]),
-          shadows: [BoxShadow(color: G.gold2.withValues(alpha: .38), blurRadius: 9)],
+          shape: ChamferShape(cut: 12, side: Plain.on ? const BorderSide(color: Plain.edge) : const BorderSide(color: G.gold2, width: border)),
+          gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1E1A12, 0xFFFFFFFF), Duo(0xFF12152A, 0xFFFFFFFF)]),
+          shadows: [OpGlow(color: G.gold2.withValues(alpha: .38), blurRadius: 9)],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
       );
@@ -109,7 +110,7 @@ class AlfaSoonStrip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: G.gold2.withValues(alpha: .75), width: 1.2)),
-            gradient: const LinearGradient(colors: [Duo(0xFF3A2C0C, 0xFFF9F2E1), Duo(0xFF181A26, 0xFFFFFDF6)], stops: [0, .7]),
+            gradient: const OpLinear(colors: [Duo(0xFF3A2C0C, 0xFFF3F6FA), Duo(0xFF181A26, 0xFFFFFFFF)], stops: [0, .7]),
           ),
           child: Row(children: [
             const Icon(Icons.hourglass_top_rounded, size: 17, color: G.gold1),
@@ -279,15 +280,15 @@ class ActionStrip extends StatelessWidget {
     const shape = SlantBorder(slant: 10);
     final c = color;
     final grad = main
-        ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
-        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6)];
+        ? [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .2)]
+        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFFFF)];
     Widget body = Container(
       height: 38,
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
       decoration: ShapeDecoration(
         shape: main ? shape : SlantBorder(slant: 10, side: BorderSide(color: c.withValues(alpha: .7), width: 1.2)),
-        gradient: LinearGradient(colors: grad, stops: main ? const [0, .5, 1] : const [0, .45, 1]),
-        shadows: [BoxShadow(color: Color.lerp(c, Colors.black, .55)!, offset: const Offset(0, 3)), if (main) BoxShadow(color: c.withValues(alpha: .35), blurRadius: 12)],
+        gradient: OpLinear(colors: grad, stops: main ? const [0, .5, 1] : const [0, .45, 1]),
+        shadows: [OpGlow(color: opShade(c, Colors.black, .55), offset: const Offset(0, 3)), if (main) OpGlow(color: c.withValues(alpha: .35), blurRadius: 12)],
       ),
       child: Row(children: [
         busy
@@ -298,7 +299,7 @@ class ActionStrip extends StatelessWidget {
           child: Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: main ? Colors.white : C.hi, height: 1.1, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: main ? Colors.white : C.hi, height: 1.1, shadows: const [OpTextGlow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
         if (count.isNotEmpty) Text(count, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: main ? Colors.white : C.hi, height: 1)),
       ]),
@@ -447,7 +448,7 @@ class SlimPickField extends StatelessWidget {
                 height: 36,
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 8, both: false),
-                  gradient: LinearGradient(colors: [G.deep(color, .30), G.s1], stops: const [0, .5]),
+                  gradient: OpLinear(colors: [G.deep(color, .30), G.s1], stops: const [0, .5]),
                 ),
                 child: Row(children: [
                   Container(width: 4, color: color),
@@ -500,7 +501,7 @@ class MiniPickField extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(9, 4, 6, 5),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 6, both: false),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .34), G.s1]),
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .34), G.s1]),
               ),
               foregroundDecoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 3))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -559,7 +560,7 @@ Future<void> showTopicSheet(BuildContext context,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
     builder: (c) => _TopicSheet(exam: exam, m: m, sel: sel, pick: pick, onPick: (v) {
       Navigator.pop(c);
       onPick(v);
@@ -603,7 +604,7 @@ class _TopicSheetState extends State<_TopicSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
             child: Container(
-              decoration: BoxDecoration(color: C.tint(C.physical, .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: C.physical.withValues(alpha: .5))),
+              decoration: BoxDecoration(color: C.tint(C.physical, .12), borderRadius: opRadius(12), border: Border.all(color: C.physical.withValues(alpha: .5))),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: SwitchRow(
                 key: const ValueKey('rec_switch'),
@@ -682,9 +683,9 @@ class _TopicRow extends StatelessWidget {
       button: true,
       child: Material(
         color: selected ? C.tint(C.gold, .14) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: opRadius(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: opRadius(12),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -736,9 +737,9 @@ class _SheetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: selected ? C.tint(C.gold, .14) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: opRadius(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: opRadius(12),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -769,7 +770,7 @@ void _sheet(BuildContext context, String title, List<Widget> Function(BuildConte
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
     builder: (c) => ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
       child: SafeArea(
@@ -954,8 +955,8 @@ class TopicReaderHeader extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 10),
-                gradient: LinearGradient(colors: [Color(0xFF2C5BFF), Duo(0xFF22C1E8, 0xFF0E86B4)]),
-                shadows: [BoxShadow(color: Color(0x5522C1E8), blurRadius: 10)],
+                gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF1457B8), Duo(0xFF22C1E8, 0xFF1457B8)]),
+                shadows: [OpGlow(color: Duo(0x5522C1E8, 0x551457B8), blurRadius: 10)],
               ),
               child: Row(children: [
                 Expanded(
@@ -963,7 +964,7 @@ class TopicReaderHeader extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
-                          shadows: [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
+                          shadows: [OpTextGlow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
                 ),
                 if (tab == 0) FavStar(favOfTopic(exam, topic, st.lang), width: 34, color: Colors.white) else const SizedBox(width: 6),
                 Container(
@@ -973,12 +974,12 @@ class TopicReaderHeader extends StatelessWidget {
                   decoration: const ShapeDecoration(
                     shape: SlantBorder(slant: 6),
                     color: Colors.white,
-                    shadows: [BoxShadow(color: Color(0xFF1B3A99), offset: Offset(0, 2.5))],
+                    shadows: [OpGlow(color: Duo(0xFF1B3A99, 0xFF1457B8), offset: Offset(0, 2.5))],
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.swap_horiz_rounded, size: 17, color: Color(0xFF123A9C)),
+                    const Icon(Icons.swap_horiz_rounded, size: 17, color: Duo(0xFF123A9C, 0xFF1457B8)),
                     const SizedBox(width: 3),
-                    Text(s.t('pk_change'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Color(0xFF123A9C), height: 1)),
+                    Text(s.t('pk_change'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Duo(0xFF123A9C, 0xFF1457B8), height: 1)),
                   ]),
                 ),
               ]),
@@ -1040,7 +1041,7 @@ class StudyKindStrip extends StatelessWidget {
       final c = colors[i];
       final on = i == selected;
       final ok = enabled[i];
-      final fg = on ? Colors.white : (ok ? G.lift(c, .55) : G.muted);
+      final fg = Plain.on ? (on ? Plain.blue : Plain.muted) : (on ? Colors.white : (ok ? G.lift(c, .55) : G.muted));
       return Expanded(
         child: Semantics(
           button: true,
@@ -1057,10 +1058,12 @@ class StudyKindStrip extends StatelessWidget {
                   height: height,
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  decoration: BoxDecoration(
+                  decoration: Plain.on
+                      ? BoxDecoration(color: Plain.white, border: Border(bottom: BorderSide(color: on ? Plain.blue : Plain.line, width: on ? 3 : 1)))
+                      : BoxDecoration(
                     gradient: on
-                        ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(c, Colors.white, .12)!, c])
-                        : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(c, ok ? .42 : .22), G.deep(c, ok ? .30 : .16)]),
+                        ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [opShade(c, Colors.white, .12), c])
+                        : OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(c, ok ? .42 : .22), G.deep(c, ok ? .30 : .16)]),
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -1085,7 +1088,7 @@ class StudyKindStrip extends StatelessWidget {
       clipper: ShapeBorderClipper(shape: const SlantBorder(slant: 8)),
       child: Row(children: [
         for (var i = 0; i < 3; i++) ...[
-          if (i > 0) Container(key: ValueKey('reader_tab_div_$i'), width: 1.2, height: height, color: C.hi.withValues(alpha: .55)),
+          if (i > 0) Container(key: ValueKey('reader_tab_div_$i'), width: 1.2, height: height, color: Plain.on ? Plain.white : C.hi.withValues(alpha: .55)),
           seg(i),
         ],
       ]),
@@ -1316,7 +1319,7 @@ class NewBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(left: 6),
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(color: C.ca, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: C.ca, borderRadius: opRadius(999)),
         child: Text(text, style: ts(11.5, w: FontWeight.w800, c: C.onAccent, h: 1.2)),
       );
 }

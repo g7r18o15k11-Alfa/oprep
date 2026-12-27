@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show MemoryRoughStore;
 import 'package:oprep_style/oprep_style.dart' show DropArrow, codeText, isReasoning;
 import 'dart:async';
@@ -666,7 +667,7 @@ class TestScreenState extends State<TestScreen> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(spec.examMode && spec.durationSec != null ? '${index + 1}/${qs.length}' : s.f('q_of', {'i': index + 1, 'n': qs.length}),
-                maxLines: 1, style: spec.examMode && spec.durationSec != null ? numStyle(17) : ts(18, w: FontWeight.w800)),
+                maxLines: 1, style: spec.examMode && spec.durationSec != null ? numStyle(17, color: barInk) : ts(18, w: FontWeight.w800, c: barInk)),
           ),
           actions: [
             if (streak >= 3) Padding(padding: const EdgeInsets.only(right: 4), child: ComboBadge(streak: streak)),
@@ -712,10 +713,10 @@ class TestScreenState extends State<TestScreen> {
                           alignment: Alignment.center,
                           decoration: const ShapeDecoration(
                             shape: SlantBorder(slant: 7),
-                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7BE495), G.green]),
-                            shadows: [BoxShadow(color: Color(0xFF0E5A2C), offset: Offset(0, 2.5))],
+                            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF7BE495, 0xFF157A3C), G.green]),
+                            shadows: [OpGlow(color: Duo(0xFF0E5A2C, 0xFF0F7036), offset: Offset(0, 2.5))],
                           ),
-                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE0FBE9), height: 1.1)),
+                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE6F4EB), height: 1.1)),
                         ),
                       ),
                     ),
@@ -859,12 +860,12 @@ class _PrevQBtn extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          height: 46,
+        child: SizedBox(height: 46, child: Center(child: Container(
+          height: Plain.on ? Plain.btnWide : 46,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: ShapeDecoration(
-            color: on ? const Duo(0xFF16233A, 0xFFF4EBD3) : C.card,
-            shape: SlantBorder(slant: 10, side: BorderSide(color: on ? C.mcq.withValues(alpha: .8) : C.line, width: 1.4)),
+            color: on ? const Duo(0xFF16233A, 0xFFFFFFFF) : C.card,
+            shape: SlantBorder(slant: 10, side: BorderSide(color: on ? (Plain.on ? Plain.edge : C.mcq.withValues(alpha: .8)) : C.line, width: Plain.on ? 1 : 1.4)),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -874,7 +875,7 @@ class _PrevQBtn extends StatelessWidget {
               Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: fg, height: 1.1)),
             ]),
           ),
-        ),
+        ))),
       ),
     );
   }
@@ -895,7 +896,7 @@ class ComboBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 7, corners: const [true, true, true, true], gradient: neonEdge(hot), width: 1.3),
-          gradient: LinearGradient(colors: [C.tint(hot, Duo.light ? .2 : .45), C.tint(hot, Duo.light ? .08 : .18)]),
+          gradient: OpLinear(colors: [C.tint(hot, Duo.light ? .2 : .45), C.tint(hot, Duo.light ? .08 : .18)]),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.local_fire_department_rounded, size: 18, color: G.readable(hot)),
@@ -924,7 +925,7 @@ class QTicks extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: opRadius(3),
                 color: switch (state[i]) { 1 => C.easy, 2 => C.hard, 3 => C.mcq, _ => i == index ? C.mcq.withValues(alpha: .55) : C.hi.withValues(alpha: .10) },
               ),
             ),
@@ -1043,7 +1044,7 @@ class QuestionView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
             color: st0 ? C.card : (selected == q.answer ? C.tint(C.easy, .10) : C.tint(C.hard, .10)),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: opRadius(14),
             border: Border.all(color: st0 ? C.line : (selected == q.answer ? C.easy.withValues(alpha: .45) : C.hard.withValues(alpha: .45))),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1105,7 +1106,7 @@ class ComboBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 14, gradient: neonEdge(hot), width: 1.5),
-          gradient: LinearGradient(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFF4EEE7)]),
+          gradient: OpLinear(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFFFFFFF)]),
         ),
         child: Row(children: [
           Breathe(child: Icon(Icons.local_fire_department_rounded, size: 30 + (streak >= 5 ? 6 : 0) + (streak >= 10 ? 6 : 0), color: hot)),
@@ -1219,7 +1220,7 @@ class DiagramCard extends StatelessWidget {
       onTap: () => Navigator.push(context, page(DiagramZoom(diagram: diagram, lang: lang))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: opRadius(10),
           child: Container(
             color: C.bg,
             constraints: const BoxConstraints(maxHeight: 240),
@@ -1273,10 +1274,10 @@ class _OptionRowState extends State<OptionRow> {
   Widget build(BuildContext context) {
     final w = widget;
     final (bg, border, fg, edge) = switch (w.state) {
-      OptState.idle => (const Duo(0xE6151A23, 0xE6FFFDF6), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFDF6)),
-      OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, Color.lerp(C.mcq, Colors.black, .55)!),
-      OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, Color.lerp(C.easy, Colors.black, .6)!),
-      OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, Color.lerp(C.hard, Colors.black, .6)!),
+      OptState.idle => (const Duo(0xE6151A23, 0xE6FFFFFF), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFFFF)),
+      OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, opShade(C.mcq, Colors.black, .55)),
+      OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, opShade(C.easy, Colors.black, .6)),
+      OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, opShade(C.hard, Colors.black, .6)),
     };
     final code = w.code;
     final pressed = _down && w.onTap != null;
@@ -1324,7 +1325,7 @@ class _OptionRowState extends State<OptionRow> {
           margin: EdgeInsets.only(top: pressed ? 3 : 0),
           padding: EdgeInsets.only(bottom: pressed ? 1 : 4),
           // समीक्षा 12 🟠8: विकल्प-डिब्बे भी कटे-कोने वाले (गोल कोने नहीं), बाक़ी गेम-रूप जैसे
-          decoration: ShapeDecoration(color: edge, shape: const ChamferShape(cut: 10)),
+          decoration: ShapeDecoration(color: Plain.on ? Colors.transparent : edge, shape: const ChamferShape(cut: 10)),
           child: Container(
           constraints: const BoxConstraints(minHeight: 42),
           padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
@@ -1692,7 +1693,7 @@ class ExamSectionBar extends StatelessWidget {
                 child: Container(
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x227C5803)),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x221457B8)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.grid_view_rounded, size: 16, color: G.gold1),
                     const SizedBox(width: 4),
@@ -1730,7 +1731,7 @@ class SectionDropBtn extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 0, 6, 0),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 8, side: BorderSide(color: G.gold2, width: 1.3)),
-                gradient: LinearGradient(colors: [G.deep(G.gold2, .32), G.s1]),
+                gradient: OpLinear(colors: [G.deep(G.gold2, .32), G.s1]),
               ),
               child: Row(children: [
                 const Icon(Icons.menu_book_rounded, size: 17, color: G.gold1),
@@ -1779,7 +1780,7 @@ class SectionRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold2 : G.line, width: selected ? 1.6 : 1)),
-            gradient: LinearGradient(colors: [selected ? G.deep(G.gold2, .35) : G.s2, G.s1]),
+            gradient: OpLinear(colors: [selected ? G.deep(G.gold2, .35) : G.s2, G.s1]),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(children: [
@@ -1970,7 +1971,7 @@ class _ExamBtnState extends State<_ExamBtn> {
     final on = w.onTap != null;
     // समीक्षा 12 🟠10: चालू "पिछला प्रश्न" फीका गहरा-नीला नहीं — पक्का भरा नीला + सफ़ेद अक्षर (केवल पहले प्रश्न पर बंद/धुँधला)
     final fg = w.filled ? G.onGold : (on ? Colors.white : G.faint);
-    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF4EBD3) : Colors.transparent);
+    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF3F6FA) : Colors.transparent);
     final shape = SlantBorder(slant: 9, side: w.filled || on ? BorderSide.none : const BorderSide(color: G.line, width: 1.3));
     final icon = Icon(w.icon, size: 19, color: fg);
     return Semantics(
@@ -1995,9 +1996,9 @@ class _ExamBtnState extends State<_ExamBtn> {
               decoration: ShapeDecoration(
                 shape: shape,
                 gradient: w.filled
-                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Color(0xFF5B7CF0), Color(0xFF2F4BC4)] : const [G.s1, G.s1]),
-                shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
+                    ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Duo(0xFF5B7CF0, 0xFF1457B8), Duo(0xFF2F4BC4, 0xFF1457B8)] : const [G.s1, G.s1]),
+                shadows: [OpGlow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (!w.iconAfter) ...[icon, const SizedBox(width: 4)],
@@ -2024,7 +2025,7 @@ class PaletteDot extends StatelessWidget {
   final bool current;
   final double size;
   final VoidCallback? onTap;
-  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFCDBF95) };
+  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFD5DCE6) };
   @override
   Widget build(BuildContext context) {
     final c = colorOf(state);
@@ -2045,7 +2046,7 @@ class PaletteDot extends StatelessWidget {
             decoration: ShapeDecoration(
               shape: ChamferShape(cut: size * .22, side: BorderSide(color: current ? G.gold2 : c, width: current ? 2.4 : 1.3)),
               color: state == 0 ? G.s2 : C.tint(c, .85),
-              shadows: current ? [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
+              shadows: current ? [OpGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
             ),
             child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : G.onFill(C.tint(c, .85), C.hi))),
           ),
@@ -2096,8 +2097,8 @@ class QuestionBand extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 4, 24, 4),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
-        shadows: [BoxShadow(color: Color(0x55FFB300), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
+        shadows: [OpGlow(color: Duo(0x55FFB300, 0x551457B8), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.help_center_rounded, size: size + 1, color: G.onGold),

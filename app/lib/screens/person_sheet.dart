@@ -7,6 +7,7 @@
 // ([PlayerProfilePage]) — हर लीडरबोर्ड (इस हफ़्ते/अब तक/मेरा ज़िला/ग्रुप), कम्युनिटी का चबूतरा/रैंक-पट्टियाँ और मित्र-सूची
 // यही खोलते हैं। रैंक-रंग (सोना/चाँदी/काँसा, बाक़ी लेवल-रंग) पूरे पन्ने पर; चौड़ी चमकती पट्टी पर PlayerBadge(large);
 // आँकड़े शिमर-कार्ड; ज़िला/परीक्षा रंगीन पट्टियाँ; हरा "दोस्ती का अनुरोध भेजें"; लाल "ब्लॉक और रिपोर्ट"। 2D बिल्ले नहीं।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -269,7 +270,7 @@ class PersonSheetState extends State<PersonSheet> {
         key: const ValueKey('ps_friend'),
         label: switch (fs) { 'out' => s.t('ps_req_sent'), 'in' => s.t('fr_accept'), _ => s.t('mrk_fr_send') },
         kind: GameBtnKind.accent,
-        color: fs == 'in' ? const Color(0xFF2F80ED) : const Color(0xFF1FA463),
+        color: fs == 'in' ? const Duo(0xFF2F80ED, 0xFF1457B8) : const Duo(0xFF1FA463, 0xFF157A3C),
         icon: fs == 'out' ? Icons.hourglass_top_rounded : Icons.person_add_alt_1_rounded,
         height: 46,
         fontSize: 15.5,
@@ -406,7 +407,7 @@ class _TopRow extends StatelessWidget {
                 child: Container(
                   width: 42,
                   height: 36,
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF4EBD3)),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF3F6FA)),
                   child: const Icon(Icons.arrow_back_rounded, color: G.gold1, size: 22),
                 ),
               ),
@@ -421,14 +422,14 @@ class _TopRow extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
             decoration: ShapeDecoration(
               shape: const SlantBorder(slant: 8),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rc),
-              shadows: [BoxShadow(color: rc[1].withValues(alpha: .5), blurRadius: 10)],
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rc),
+              shadows: [OpGlow(color: rc[1].withValues(alpha: .5), blurRadius: 10)],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (rank <= 3) const Icon(Icons.workspace_premium_rounded, size: 18, color: Color(0xFF1A1205)),
-              Text(' #$rank', style: numStyle(17, color: const Color(0xFF1A1205))),
+              if (rank <= 3) const Icon(Icons.workspace_premium_rounded, size: 18, color: Duo(0xFF1A1205, 0xFFFFFFFF)),
+              Text(' #$rank', style: numStyle(17, color: const Duo(0xFF1A1205, 0xFFFFFFFF))),
               const SizedBox(width: 6),
-              Text(s.t('mrk_rank_week'), style: ts(12.5, w: FontWeight.w800, c: const Color(0xFF1A1205), h: 1.1)),
+              Text(s.t('mrk_rank_week'), style: ts(12.5, w: FontWeight.w800, c: const Duo(0xFF1A1205, 0xFFFFFFFF), h: 1.1)),
             ]),
           ),
         const SizedBox(width: 12),
@@ -468,8 +469,8 @@ class _Header extends StatelessWidget {
         shape: shape,
         gradient: look != null && look.selected(LookGroup.banner) != LookCatalog.banners.first.id
             ? lookBanner(look)
-            : LinearGradient(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Duo(0xFF10142A, 0xFFFFFDF6)], stops: const [0, .55, 1]),
-        shadows: [BoxShadow(color: rc[1].withValues(alpha: .45), blurRadius: 18, spreadRadius: -4), BoxShadow(color: G.deep(rc[2], .2), offset: const Offset(0, 3))],
+            : OpLinear(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Duo(0xFF10142A, 0xFFFFFFFF)], stops: const [0, .55, 1]),
+        shadows: [OpGlow(color: rc[1].withValues(alpha: .45), blurRadius: 18, spreadRadius: -4), OpGlow(color: G.deep(rc[2], .2), offset: const Offset(0, 3))],
       ),
       child: Row(children: [
         Flexible(child: PlayerBadge(data: data, size: PlayerBadgeSize.large)),
@@ -518,7 +519,7 @@ class _Stat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .38), const Duo(0xFF0E1226, 0xFFFFFDF6)]),
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .38), const Duo(0xFF0E1226, 0xFFFFFFFF)]),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [

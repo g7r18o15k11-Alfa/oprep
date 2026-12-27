@@ -1,4 +1,5 @@
 // प्रश्न के साथ के औज़ार (निदेशक, 27 दिसं 2026): ⭐ पसंदीदा, "इससे जुड़े तथ्य", "AI टीचर से समझें", टॉपिक का नोट।
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show DrillItem, FavoriteHook;
@@ -99,7 +100,7 @@ class FavStar extends StatelessWidget {
         child: SizedBox(
           width: width,
           height: 44,
-          child: Icon(on ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: color ?? (onGold ? const Color(0xFF1A1205) : null) ?? (on ? C.gold : C.muted)),
+          child: Icon(on ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: color ?? (onGold ? const Duo(0xFF1A1205, 0xFFFFFFFF) : null) ?? (on ? C.gold : C.muted)),
         ),
       ),
     );

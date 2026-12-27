@@ -3,6 +3,7 @@
 // फ़्रेम, चमक और रैंक-पट्टी का रंग रैंक (kLevelTable) से: ब्रॉन्ज़ = काँसा, सिल्वर = चाँदी, गोल्ड = सोना …
 // 3 आकार: large (साइड पैनल, प्रोफ़ाइल पन्ना), medium (PlayerBar, ऊपरी कार्ड), small (लीडरबोर्ड/दोस्त-सूची की पंक्ति)।
 // किसी दूसरे खिलाड़ी का बैज: PlayerBadgeData.fromBoardRow / fromFriendRow / fromMember / fromPublicProfile।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show kLevelTable, LevelInfo;
 
@@ -112,7 +113,7 @@ class PlayerBadgeData {
 }
 
 /// रैंक के रंग: हल्का · मुख्य · गहरा (फ़्रेम, रैंक-पट्टी, चमक)
-List<Color> tierColors(LevelInfo t) => [Color.lerp(t.bright, Colors.white, .55)!, t.bright, t.colorDark];
+List<Color> tierColors(LevelInfo t) => [opShade(t.bright, Colors.white, .55), t.bright, t.colorDark];
 
 /// साझा प्लेयर-बैज। [onTap] = पूरा बैज छूने पर (जैसे प्रोफ़ाइल)। [showCoins] false = सिक्के बैज में नहीं
 /// (PlayerBar सिक्के अपनी चमकती पट्टी में अलग दिखाती है)। [idFallback] = यूज़र नेम न हो तो ID की जगह (जैसे "यूज़र नेम बनाएँ")।
@@ -235,6 +236,27 @@ class PlayerBadge extends StatelessWidget {
   }
 }
 
+/// नाम का गोला: हल्का नीला, पहला अक्षर नीला
+class PlainInitial extends StatelessWidget {
+  const PlainInitial(this.name, {super.key, this.size = 32});
+  final String name;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final n = name.replaceFirst('@', '').trim();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(shape: BoxShape.circle, color: Plain.tint2), // oval-ok: नाम का गोला
+      child: n.isEmpty
+          ? Icon(Icons.person_rounded, size: size * .6, color: Plain.blue)
+          : Text(n.characters.first.toUpperCase(),
+          textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size * .46, color: Plain.blue, height: 1.1)),
+    );
+  }
+}
+
 /// षट्कोण फ़्रेम (रैंक के रंग की धातु + चमक) में अवतार/फ़ोटो, नीचे "लेवल N" (small में "LV N")
 class PlayerHexAvatar extends StatelessWidget {
   const PlayerHexAvatar({super.key, required this.data, this.size = PlayerBadgeSize.medium, this.levelKey, this.showLevel = true});
@@ -251,8 +273,19 @@ class PlayerHexAvatar extends StatelessWidget {
     return ListenableBuilder(listenable: look, builder: (context, _) => _build(context, st, look));
   }
 
+  /// सादा रूप: नाम का गोला (पहला अक्षर) या अपनी/दोस्त की फ़ोटो; षट्कोण, धातु, चमक नहीं। लेवल नाम के पास पाठ में।
+  Widget _plain(BuildContext context) {
+    final d = PlayerBadge.hexWidth(size) - (size == PlayerBadgeSize.medium ? 6 : 2);
+    final fallback = data.photo ?? PlainInitial(data.name, size: d);
+    final pic = data.isMe
+        ? MyPhotoOr(size: d, fallback: fallback)
+        : (data.friendPhoto && data.uid != null ? FriendPhotoOr(uid: data.uid!, size: d, fallback: fallback) : PersonPhotoOr(uid: data.uid, size: d, fallback: fallback));
+    return SizedBox(width: d + 2, height: d, child: ClipOval(child: SizedBox(width: d, height: d, child: pic))); // oval-ok: नाम का गोला
+  }
+
   Widget _build(BuildContext context, AppState st, ProfileLook? look) {
     final s = st.s;
+    if (Plain.on) return _plain(context);
     final lite = GfxScope.lite(context);
     final tier = data.tier;
     final tc = look?.frameColors ?? tierColors(tier);
@@ -292,10 +325,10 @@ class PlayerHexAvatar extends StatelessWidget {
             child: Container(
               key: levelKey,
               padding: EdgeInsets.symmetric(horizontal: size == PlayerBadgeSize.small ? 4 : 6, vertical: .5),
-              decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), gradient: LinearGradient(colors: [tc[0], tc[1]])),
+              decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), gradient: OpLinear(colors: [tc[0], tc[1]])),
               child: Text(tagText,
                   maxLines: 1,
-                  style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: tagSize, color: const Color(0xFF1B1405), height: 1.25)),
+                  style: TextStyle(fontFamily: 'Mukta', fontFamilyFallback: const ['SpaceGrotesk', 'OPrepSymbols'], fontWeight: FontWeight.w800, fontSize: tagSize, color: const Duo(0xFF1B1405, 0xFFFFFFFF), height: 1.25)),
             ),
           ),
       ]),
@@ -375,8 +408,8 @@ class _HexFrameState extends State<_HexFrame> with SingleTickerProviderStateMixi
       padding: EdgeInsets.all(w.pad),
       decoration: ShapeDecoration(
         shape: const PlayerHexShape(),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: w.colors),
-        shadows: w.lite ? null : [BoxShadow(color: w.glowColor.withValues(alpha: glow ? .75 : .6), blurRadius: blur, spreadRadius: glow ? 1 + pulse * 2 : 0)],
+        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: w.colors),
+        shadows: w.lite ? null : [OpGlow(color: w.glowColor.withValues(alpha: glow ? .75 : .6), blurRadius: blur, spreadRadius: glow ? 1 + pulse * 2 : 0)],
       ),
       child: inner,
     );
@@ -415,13 +448,21 @@ class PlayerRankChip extends StatelessWidget {
   final double height;
   @override
   Widget build(BuildContext context) {
+    if (Plain.on) {
+      return Container(
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: const ShapeDecoration(shape: SlantBorder(), color: Plain.tint),
+        child: Center(widthFactor: 1, child: FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: height * .6, color: Plain.navy, height: 1.1)))),
+      );
+    }
     final tc = tierColors(tier);
     return Container(
       height: height,
       padding: EdgeInsets.symmetric(horizontal: height * .4),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 5),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tc[0], tc[1], tc[2]], stops: const [0, .55, 1]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tc[0], tc[1], tc[2]], stops: const [0, .55, 1]),
       ),
       // समीक्षा 13 🟠7: hi-320 पर "प्लैटि…" — रैंक का नाम कटे नहीं, जगह कम हो तो अक्षर छोटे (FittedBox)
       child: Center(
@@ -430,7 +471,7 @@ class PlayerRankChip extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(text,
               maxLines: 1,
-              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: height * .58, color: const Color(0xFF1B1405), height: 1.1)),
+              style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: height * .58, color: const Duo(0xFF1B1405, 0xFFFFFFFF), height: 1.1)),
         ),
       ),
     );
@@ -486,7 +527,7 @@ class _FitName extends StatelessWidget {
         if (glow) return GoldHeading(text, size: f, bracket: false, padding: EdgeInsets.zero);
         return ShaderMask(
           blendMode: BlendMode.srcIn,
-          shaderCallback: (r) => const LinearGradient(colors: [G.hi, Duo(0xFFFFE27A, 0xFF6B4500), Duo(0xFFFFB300, 0xFF9A5C00)], stops: [0, .55, 1]).createShader(r),
+          shaderCallback: (r) => const OpLinear(colors: [G.hi, Duo(0xFFFFE27A, 0xFF1457B8), Duo(0xFFFFB300, 0xFF1457B8)], stops: [0, .55, 1]).createShader(r),
           child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style(f)),
         );
       });

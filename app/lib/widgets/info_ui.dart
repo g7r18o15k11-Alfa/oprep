@@ -1,4 +1,5 @@
 // v0.3.8: "नौकरी की पूरी जानकारी" और "सिलेबस" के साझा टुकड़े — स्रोत-पंक्ति, दूसरे स्रोत का बिल्ला, पंक्तियाँ।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
@@ -17,7 +18,7 @@ class SourceLine extends StatelessWidget {
     return Semantics(
       link: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: opRadius(8),
         onTap: () => openLink(context, url),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),

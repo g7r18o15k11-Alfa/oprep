@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -90,8 +91,8 @@ class _CelebrationBurstState extends State<CelebrationBurst> with SingleTickerPr
           child: DecoratedBox(
             decoration: ShapeDecoration(
               shape: const SlantBorder(slant: 14),
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-              shadows: [BoxShadow(color: G.goldB.withValues(alpha: .45), blurRadius: 24)],
+              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+              shadows: [OpGlow(color: G.goldB.withValues(alpha: .45), blurRadius: 24)],
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(30, 10, 30, 10),
@@ -122,7 +123,7 @@ class _BurstPainter extends CustomPainter {
           speed: .35 + r.nextDouble() * .65,
           size: 5 + r.nextDouble() * 7,
           spin: (r.nextDouble() - .5) * 14,
-          color: const [G.goldA, G.goldB, Color(0xFF22C1E8), Color(0xFF2ECC71), Color(0xFFFF4D4D), Color(0xFFFFFFFF)][i % 6],
+          color: const [G.goldA, G.goldB, Duo(0xFF22C1E8, 0xFF1457B8), Duo(0xFF2ECC71, 0xFF157A3C), Duo(0xFFFF4D4D, 0xFFC62828), Color(0xFFFFFFFF)][i % 6],
         ),
     ];
   }();

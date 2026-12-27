@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
@@ -201,7 +202,7 @@ class PagedReaderState extends State<PagedReader> {
       final sc = _sc;
       if (sc == null || !sc.hasClients) return;
       final y = n <= 1 ? 0.0 : sc.position.maxScrollExtent * to / (n - 1);
-      if (animate && !GfxScope.still(context)) {
+      if (animate && !GfxScope.calm(context)) {
         sc.animateTo(y, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
       } else {
         sc.jumpTo(y);
@@ -210,7 +211,7 @@ class PagedReaderState extends State<PagedReader> {
     }
     final pc = _pc;
     if (pc == null || !pc.hasClients) return;
-    if (animate && !GfxScope.still(context)) {
+    if (animate && !GfxScope.calm(context)) {
       pc.animateToPage(to, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
     } else {
       pc.jumpToPage(to);
@@ -482,7 +483,7 @@ class _PageLine extends StatelessWidget {
                 key: const ValueKey('reader_page_sub'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF306944), height: 1.1)),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF157A3C), height: 1.1)),
           ),
         ],
       ]),

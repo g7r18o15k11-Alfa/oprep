@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -100,7 +101,7 @@ class PSlab extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: expand ? 8 : 12),
             decoration: ShapeDecoration(
               shape: SlantBorder(slant: 8, side: selected ? BorderSide.none : const BorderSide(color: G.line, width: 1.2)),
-              gradient: LinearGradient(
+              gradient: OpLinear(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: selected ? const [G.goldA, G.goldB] : const [G.s2, G.s1],

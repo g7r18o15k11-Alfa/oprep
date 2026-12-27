@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -548,8 +549,8 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             key: const ValueKey('mcq_start_bar'),
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
             decoration: const BoxDecoration(
-              color: Duo(0xF20E121B, 0xF2FFFDF6),
-              border: Border(top: BorderSide(color: Duo(0x33E8B84A, 0x337A5A10))),
+              color: Duo(0xF20E121B, 0xF2FFFFFF),
+              border: Border(top: BorderSide(color: Duo(0x33E8B84A, 0x331457B8))),
             ),
             child: SafeArea(
               top: false,
@@ -564,18 +565,18 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                       key: const ValueKey('mcq_share_line'),
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.videocam_rounded, size: 16, color: Duo(0xFFFF7A7A, 0xFFBD0505)),
+                        const Icon(Icons.videocam_rounded, size: 16, color: Duo(0xFFFF7A7A, 0xFFC02020)),
                         const SizedBox(width: 5),
                         Flexible(
                           child: Text(
                             s.t('mcqc.share_line'),
                             maxLines: 2,
                             textAlign: TextAlign.center,
-                            style: small.copyWith(fontSize: 12.5, color: const Duo(0xFFFFD6D6, 0xFFBD0505), fontWeight: FontWeight.w700, height: 1.2),
+                            style: small.copyWith(fontSize: 12.5, color: const Duo(0xFFFFD6D6, 0xFFC02020), fontWeight: FontWeight.w700, height: 1.2),
                           ),
                         ),
                         const SizedBox(width: 5),
-                        const Icon(Icons.share_rounded, size: 15, color: Duo(0xFFFF7A7A, 0xFFBD0505)),
+                        const Icon(Icons.share_rounded, size: 15, color: Duo(0xFFFF7A7A, 0xFFC02020)),
                       ],
                     ),
                     const SizedBox(height: 7),
@@ -606,12 +607,12 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
     padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
     decoration: ShapeDecoration(
       shape: ChamferShape(cut: 10, side: BorderSide(color: (r.mistakesMode ? AC.red : AC.blue).withValues(alpha: 0.75), width: 1.5)),
-      gradient: LinearGradient(
+      gradient: OpLinear(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: r.mistakesMode ? const [Duo(0xFF3A1A20, 0xFFF4E6E9), Duo(0xFF151A23, 0xFFFFFDF6)] : const [Duo(0xFF1C2A4A, 0xFFF4EBD3), Duo(0xFF151A23, 0xFFFFFDF6)],
+        colors: r.mistakesMode ? const [Duo(0xFF3A1A20, 0xFFE6EEFA), Duo(0xFF151A23, 0xFFFFFFFF)] : const [Duo(0xFF1C2A4A, 0xFFF3F6FA), Duo(0xFF151A23, 0xFFFFFFFF)],
       ),
-      shadows: [BoxShadow(color: AC.blue.withValues(alpha: 0.18), blurRadius: 14, spreadRadius: -4)],
+      shadows: [OpGlow(color: AC.blue.withValues(alpha: 0.18), blurRadius: 14, spreadRadius: -4)],
     ),
     child: Row(
       children: [
@@ -800,7 +801,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
           constraints: const BoxConstraints(minWidth: 52),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: ShapeDecoration(
-            color: sel ? Color.alphaBlend(AC.gold.withValues(alpha: 0.26), AC.card) : const Duo(0xE6151A23, 0xE6FFFDF6),
+            color: sel ? Color.alphaBlend(AC.gold.withValues(alpha: 0.26), AC.card) : const Duo(0xE6151A23, 0xE6FFFFFF),
             shape: SlantBorder(slant: 7, side: BorderSide(color: sel ? AC.gold : AC.line, width: sel ? 1.6 : 1)),
           ),
           child: Center(widthFactor: 1, child: Text(label, style: numStyle(15, color: sel ? AC.gold : AC.text, weight: FontWeight.w800))),
@@ -814,7 +815,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
 class _ScopeButton extends StatelessWidget {
   const _ScopeButton(this.b);
   final PracticeScopeButton b;
-  static const _blue = Color(0xFF3F8CFF);
+  static const _blue = Duo(0xFF3F8CFF, 0xFF1457B8);
 
   @override
   Widget build(BuildContext context) {
@@ -834,25 +835,25 @@ class _ScopeButton extends StatelessWidget {
             height: 40,
             padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
             decoration: ShapeDecoration(
-              shape: const SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF9CC4FF, 0xFF3A425E), width: 1.2)),
-              gradient: const LinearGradient(colors: [Color(0xFF5B9DFF), _blue]),
-              shadows: [BoxShadow(color: _blue.withValues(alpha: 0.30), blurRadius: 10, spreadRadius: -2), const BoxShadow(color: Color(0xFF1E4FA8), offset: Offset(0, 3))],
+              shape: const SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF9CC4FF, 0xFF56657A), width: 1.2)),
+              gradient: const OpLinear(colors: [Duo(0xFF5B9DFF, 0xFF1457B8), _blue]),
+              shadows: [OpGlow(color: _blue.withValues(alpha: 0.30), blurRadius: 10, spreadRadius: -2), const OpGlow(color: Duo(0xFF1E4FA8, 0xFF1457B8), offset: Offset(0, 3))],
             ),
             child: Row(
               children: [
                 SizedBox(
                   width: 58,
-                  child: Text(b.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: const Duo(0xFFE3EEFF, 0xFF3A425E), fontWeight: FontWeight.w700, height: 1)),
+                  child: Text(b.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: const Duo(0xFFE3EEFF, 0xFFFFFFFF), fontWeight: FontWeight.w700, height: 1)),
                 ),
                 Expanded(
                   child: Text(
                     b.value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: h3.copyWith(color: Colors.white, fontSize: 15.5, height: 1.1, shadows: const [Shadow(color: Duo(0x55000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)]),
+                    style: h3.copyWith(color: Colors.white, fontSize: 15.5, height: 1.1, shadows: const [OpTextGlow(color: Duo(0x55000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)]),
                   ),
                 ),
-                if (on) DropArrow(icon: Icons.arrow_drop_down_rounded, color: G.hi, size: 26),
+                if (on) DropArrow(icon: Icons.arrow_drop_down_rounded, color: Colors.white, size: 26),
               ],
             ),
           ),
@@ -865,14 +866,14 @@ class _ScopeButton extends StatelessWidget {
 /// खंड C (निदेशक, 20 दिसं: "हॉरिज़ॉन्टल पट्टियाँ कलरफ़ुल, 3D इफ़ेक्ट के साथ"): हर प्रश्न-प्रकार का अपना रंग।
 /// रंग = अर्थ: लाल (ग़लती/ख़तरा) और सुनहरा (चुना/सिक्के) किसी प्रकार को नहीं दिए; "सब मिक्स" = सारे रंगों की पट्टी।
 const kQTypeColors = <String, Color>{
-  'simple': Color(0xFF3F8CFF), // नीला
-  'statement': Duo(0xFF14B8A6, 0xFF0C6A5F), // फ़िरोज़ी
-  'negative': Duo(0xFFF97316, 0xFF9F4404), // नारंगी
-  'match': Color(0xFF8B5CF6), // बैंगनी
-  'assertion': Color(0xFFEC4899), // गुलाबी
-  'sequence': Color(0xFF22A06B), // हरा
-  'numeric': Color(0xFF6366F1), // जामुनी-नीला
-  'picture': Duo(0xFF0EA5C6, 0xFF09677C), // आसमानी
+  'simple': Duo(0xFF3F8CFF, 0xFF1457B8), // नीला
+  'statement': Duo(0xFF14B8A6, 0xFF1457B8), // फ़िरोज़ी
+  'negative': Duo(0xFFF97316, 0xFF1457B8), // नारंगी
+  'match': Duo(0xFF8B5CF6, 0xFF1457B8), // बैंगनी
+  'assertion': Duo(0xFFEC4899, 0xFF1457B8), // गुलाबी
+  'sequence': Duo(0xFF22A06B, 0xFF1457B8), // हरा
+  'numeric': Duo(0xFF6366F1, 0xFF1457B8), // जामुनी-नीला
+  'picture': Duo(0xFF0EA5C6, 0xFF1457B8), // आसमानी
 };
 
 /// प्रश्न-प्रकार की एक पंक्ति (≥40, तिरछी, 3D): अपने रंग का भराव (ऊपर हल्का → नीचे गहरा), ऊपर चमक-किनारा, नीचे गहरी परत
@@ -887,7 +888,7 @@ class _TypeRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Color color;
 
-  static const _base = Duo(0xFF141927, 0xFFFFFDF6);
+  static const _base = Duo(0xFF141927, 0xFFFFFFFF);
   static const _shape = SlantBorder(slant: 9);
 
   @override
@@ -898,9 +899,9 @@ class _TypeRow extends StatelessWidget {
     Color tone(Color c) => dim ? Color.lerp(c, _base, on ? 0.52 : 0.72)! : c;
     final colors = mix
         ? [for (final c in kQTypeColors.values.take(6)) tone(c)]
-        : [tone(G.lift(color, 0.22)), tone(color), tone(Color.lerp(color, Colors.black, 0.30)!)];
-    final edge = selected ? AC.gold : Color.lerp(mix ? const Duo(0xFF9AA6C4, 0xFF4D5D84) : color, Colors.white, 0.25)!.withValues(alpha: on ? 0.55 : 0.25);
-    final depth = Color.lerp(mix ? const Duo(0xFF3A3F66, 0xFFCDBF95) : color, Colors.black, 0.62)!;
+        : [tone(G.lift(color, 0.22)), tone(color), tone(opShade(color, Colors.black, 0.30))];
+    final edge = selected ? AC.gold : opShade(mix ? const Duo(0xFF9AA6C4, 0xFF56657A) : color, Colors.white, 0.25).withValues(alpha: on ? 0.55 : 0.25);
+    final depth = opShade(mix ? const Duo(0xFF3A3F66, 0xFFD5DCE6) : color, Colors.black, 0.62);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Semantics(
@@ -920,12 +921,12 @@ class _TypeRow extends StatelessWidget {
               decoration: ShapeDecoration(
                 shape: _shape.copyWith(side: BorderSide(color: edge, width: selected ? 2 : 1)),
                 gradient: mix
-                    ? LinearGradient(colors: colors)
-                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors, stops: const [0, 0.45, 1]),
+                    ? OpLinear(colors: colors)
+                    : OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors, stops: const [0, 0.45, 1]),
                 shadows: [
                   // नीचे की गहरी परत (3D मोटाई)
-                  BoxShadow(color: depth, offset: const Offset(0, 3)),
-                  if (selected) BoxShadow(color: AC.gold.withValues(alpha: 0.45), blurRadius: 12, spreadRadius: -2),
+                  OpGlow(color: depth, offset: const Offset(0, 3)),
+                  if (selected) OpGlow(color: AC.gold.withValues(alpha: 0.45), blurRadius: 12, spreadRadius: -2),
                 ],
               ),
               child: Stack(
@@ -942,7 +943,7 @@ class _TypeRow extends StatelessWidget {
                         child: Container(
                           height: 16,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
+                            gradient: OpLinear(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [Colors.white.withValues(alpha: selected ? 0.34 : 0.16), Colors.white.withValues(alpha: 0)],
@@ -970,9 +971,9 @@ class _TypeRow extends StatelessWidget {
                             style: body.copyWith(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
-                              color: mix ? Colors.white : on ? G.hi : const Duo(0xFFC9CFDD, 0xFF3A425E),
+                              color: mix ? Colors.white : on ? G.hi : const Duo(0xFFC9CFDD, 0xFF56657A),
                               height: 1.1,
-                              shadows: const [Shadow(color: Duo(0x99000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)],
+                              shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)],
                             ),
                           ),
                         ),
@@ -980,16 +981,16 @@ class _TypeRow extends StatelessWidget {
                         if (note != null)
                           Expanded(
                             flex: 2,
-                            child: Text(note!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: const Duo(0xFFC9CFDD, 0xFF3A425E), fontWeight: FontWeight.w700, height: 1.15)),
+                            child: Text(note!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small.copyWith(color: const Duo(0xFFC9CFDD, 0xFF56657A), fontWeight: FontWeight.w700, height: 1.15)),
                           )
                         else
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                             decoration: ShapeDecoration(
                               shape: SlantBorder(slant: 5, side: BorderSide(color: selected ? AC.gold : G.hi.withValues(alpha: 0.25))),
-                              color: const Duo(0x52000000, 0xB3FFFDF6),
+                              color: const Duo(0x52000000, 0xB3FFFFFF),
                             ),
-                            child: Text('$count', style: numStyle(14, color: selected ? const Duo(0xFFFFE08A, 0xFF775903) : G.hi, weight: FontWeight.w800)),
+                            child: Text('$count', style: numStyle(14, color: selected ? const Duo(0xFFFFE08A, 0xFF1457B8) : G.hi, weight: FontWeight.w800)),
                           ),
                       ],
                     ),
@@ -1013,10 +1014,10 @@ class _CheckBox extends StatelessWidget {
     width: 20,
     height: 20,
     decoration: ShapeDecoration(
-      shape: ChamferShape(cut: 4, side: BorderSide(color: selected ? const Duo(0xFFFFE08A, 0xFF775903) : G.hi.withValues(alpha: 0.75), width: 1.5)),
-      color: selected ? const Color(0xFFF5C451) : const Duo(0x40000000, 0x99FFFDF6),
+      shape: ChamferShape(cut: 4, side: BorderSide(color: selected ? const Duo(0xFFFFE08A, 0xFF1457B8) : G.hi.withValues(alpha: 0.75), width: 1.5)),
+      color: selected ? const Duo(0xFFF5C451, 0xFF1457B8) : const Duo(0x40000000, 0x99FFFFFF),
     ),
-    child: selected ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF1A1205)) : null,
+    child: selected ? const Icon(Icons.check_rounded, size: 16, color: Duo(0xFF1A1205, 0xFFFFFFFF)) : null,
   );
 }
 
@@ -1045,13 +1046,13 @@ class _LangToggle extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 7, side: BorderSide(color: sel ? AC.gold : AC.line, width: sel ? 1.6 : 1)),
-            gradient: sel ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFF5C451), Color(0xFFC9962A)]) : null,
-            color: sel ? null : const Duo(0xE6151A23, 0xE6FFFDF6),
-            shadows: sel ? [BoxShadow(color: AC.gold.withValues(alpha: 0.35), blurRadius: 8, spreadRadius: -2)] : null,
+            gradient: sel ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFC9962A, 0xFF1457B8)]) : null,
+            color: sel ? null : const Duo(0xE6151A23, 0xE6FFFFFF),
+            shadows: sel ? [OpGlow(color: AC.gold.withValues(alpha: 0.35), blurRadius: 8, spreadRadius: -2)] : null,
           ),
           child: Center(
             widthFactor: 1,
-            child: Text(text, style: body.copyWith(fontSize: 14, fontWeight: FontWeight.w900, height: 1.1, color: sel ? const Color(0xFF1A1205) : AC.text)),
+            child: Text(text, style: body.copyWith(fontSize: 14, fontWeight: FontWeight.w900, height: 1.1, color: sel ? const Duo(0xFF1A1205, 0xFFFFFFFF) : AC.text)),
           ),
         ),
       ),
@@ -1076,7 +1077,7 @@ class _RedRibbon extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: const ShapeDecoration(
       shape: SlantBorder(slant: 8),
-      gradient: LinearGradient(colors: [Color(0xFFFF5A5A), Color(0xFFC62828)]),
+      gradient: OpLinear(colors: [Duo(0xFFFF5A5A, 0xFFC62828), Color(0xFFC62828)]),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -1123,7 +1124,7 @@ class _McqCountdownState extends State<McqCountdown> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Duo(0xFF070A12, 0xFFF3ECDA),
+    backgroundColor: const Duo(0xFF070A12, 0xFFF3F6FA),
     body: AnimatedBuilder(
       animation: _c,
       builder: (_, _) {
@@ -1137,7 +1138,7 @@ class _McqCountdownState extends State<McqCountdown> with SingleTickerProviderSt
           fit: StackFit.expand,
           children: [
             // पीछे फैलती रोशनी का घेरा (हर अंक पर एक बार)
-            CustomPaint(painter: _CountGlow(t: widget.still ? 0.5 : f, color: const [AC.gold, Duo(0xFF4FD1FF, 0xFF036486), Duo(0xFFFF5AA5, 0xFFB80556)][i])),
+            CustomPaint(painter: _CountGlow(t: widget.still ? 0.5 : f, color: const [AC.gold, Duo(0xFF4FD1FF, 0xFF1457B8), Duo(0xFFFF5AA5, 0xFF1457B8)][i])),
             Center(
               child: Transform.scale(
                 scale: scale,
@@ -1149,8 +1150,8 @@ class _McqCountdownState extends State<McqCountdown> with SingleTickerProviderSt
                     fontSize: 150,
                     height: 1,
                     fontWeight: FontWeight.w900,
-                    color: const Duo(0xFFFFE08A, 0xFF775903),
-                    shadows: [Shadow(color: AC.gold.withValues(alpha: glow), blurRadius: 40), const Shadow(color: Color(0xFF7A5A12), offset: Offset(0, 6))],
+                    color: const Duo(0xFFFFE08A, 0xFF1457B8),
+                    shadows: [OpTextGlow(color: AC.gold.withValues(alpha: glow), blurRadius: 40), const OpTextGlow(color: Duo(0xFF7A5A12, 0xFF1457B8), offset: Offset(0, 6))],
                   ),
                 ),
               ),
@@ -1188,7 +1189,7 @@ class _CountGlow extends CustomPainter {
         ..strokeWidth = 6 * (1 - t) + 1
         ..color = color.withValues(alpha: 0.55 * (1 - t)),
     );
-    canvas.drawCircle(c, size.shortestSide * 0.3, Paint()..shader = RadialGradient(colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: size.shortestSide * 0.3)));
+    canvas.drawCircle(c, size.shortestSide * 0.3, Paint()..shader = OpRadial(colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: size.shortestSide * 0.3)));
   }
 
   @override
@@ -1233,7 +1234,7 @@ class _StartButtonState extends State<_StartButton> with SingleTickerProviderSta
   @override
   Widget build(BuildContext context) {
     final on = widget.onTap != null;
-    final ink = on ? const Color(0xFF1A1205) : AC.muted;
+    final ink = on ? const Duo(0xFF1A1205, 0xFFFFFFFF) : AC.muted;
     final content = SizedBox(
       height: 44,
       child: Padding(
@@ -1262,9 +1263,9 @@ class _StartButtonState extends State<_StartButton> with SingleTickerProviderSta
         child: Ink(
           decoration: ShapeDecoration(
             shape: const ChamferShape(cut: 6),
-            gradient: on ? const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFF5C451), Color(0xFFC9962A)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
+            gradient: on ? const OpLinear(colors: [Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFC9962A, 0xFF1457B8)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
             color: on ? null : AC.line,
-            shadows: on ? [BoxShadow(color: AC.gold.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -2)] : null,
+            shadows: on ? [OpGlow(color: AC.gold.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -2)] : null,
           ),
           child: InkWell(
             customBorder: const ChamferShape(cut: 6),
@@ -1288,7 +1289,7 @@ class _StartButtonState extends State<_StartButton> with SingleTickerProviderSta
                                   child: DecoratedBox(
                                     key: const ValueKey('pr_start_shine'),
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
+                                      gradient: OpLinear(
                                         begin: Alignment(x - 0.5, -1),
                                         end: Alignment(x + 0.5, 1),
                                         colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0)],
@@ -1326,7 +1327,7 @@ class _RecordPlayButton extends StatefulWidget {
 class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerProviderStateMixin {
   late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
   static const _shape = SlantBorder(slant: 7);
-  static const _red = Color(0xFFE5252A);
+  static const _red = Duo(0xFFE5252A, 0xFFC62828);
 
   @override
   void initState() {
@@ -1368,13 +1369,13 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
             decoration: ShapeDecoration(
               shape: _shape,
               shadows: [
-                BoxShadow(color: const Duo(0xFF6E0A0D, 0xFFF6C1C2), offset: const Offset(0, 3)),
-                BoxShadow(color: const Color(0xFFFF3B3B).withValues(alpha: 0.35 + 0.35 * beat), blurRadius: 10 + 8 * beat, spreadRadius: -1 + 2 * beat),
+                OpGlow(color: const Duo(0xFF6E0A0D, 0xFFFDEBEA), offset: const Offset(0, 3)),
+                OpGlow(color: const Duo(0xFFFF3B3B, 0xFFC62828).withValues(alpha: 0.35 + 0.35 * beat), blurRadius: 10 + 8 * beat, spreadRadius: -1 + 2 * beat),
               ],
             ),
             child: Material(
               color: _red,
-              shape: const SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFF8A8A, 0xFFBD0505), width: 1.2)),
+              shape: const SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFF8A8A, 0xFFC02020), width: 1.2)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 key: const ValueKey('mcq_record'),
@@ -1387,7 +1388,7 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
                       child: IgnorePointer(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
+                            gradient: OpLinear(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0), Colors.black.withValues(alpha: 0.18)],
@@ -1403,7 +1404,7 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
                           child: DecoratedBox(
                             key: const ValueKey('mcq_record_shine'),
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: OpLinear(
                                 begin: Alignment(-1.6 + 3.2 * t - 0.45, -1),
                                 end: Alignment(-1.6 + 3.2 * t + 0.45, 1),
                                 colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.5), Colors.white.withValues(alpha: 0)],
@@ -1442,8 +1443,8 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
                       decoration: BoxDecoration(
                         shape: BoxShape.circle, // oval-ok: रिकॉर्डिंग का सूचक-बिंदु
                         color: Colors.white,
-                        border: Border.all(color: const Color(0xFF8E1F1F), width: 2.5 - 1.0 * b),
-                        boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.6 * b), blurRadius: 3 + 6 * b, spreadRadius: 0.5 * b)],
+                        border: Border.all(color: const Duo(0xFF8E1F1F, 0xFFC02020), width: 2.5 - 1.0 * b),
+                        boxShadow: [OpGlow(color: Colors.white.withValues(alpha: 0.6 * b), blurRadius: 3 + 6 * b, spreadRadius: 0.5 * b)],
                       ),
                     );
                   },
@@ -1455,7 +1456,7 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
                   child: Text(
                     widget.label,
                     maxLines: 1,
-                    style: h3.copyWith(fontSize: 15.5, color: Colors.white, fontWeight: FontWeight.w900, shadows: const [Shadow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)]),
+                    style: h3.copyWith(fontSize: 15.5, color: Colors.white, fontWeight: FontWeight.w900, shadows: const [OpTextGlow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)]),
                   ),
                 ),
               ),
@@ -1480,9 +1481,9 @@ Future<bool?> showMcqResumeDialog(BuildContext context, ArcadeStrings s, {requir
     child: Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: ShapeDecoration(
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF1C2638, 0xFFF4EBD3), Duo(0xFF111723, 0xFFFFFDF6)]),
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF1C2638, 0xFFF3F6FA), Duo(0xFF111723, 0xFFFFFFFF)]),
         shape: ChamferShape(cut: 12, side: BorderSide(color: AC.gold.withValues(alpha: 0.85), width: 1.6)),
-        shadows: [BoxShadow(color: AC.gold.withValues(alpha: 0.25), blurRadius: 18, spreadRadius: -4)],
+        shadows: [OpGlow(color: AC.gold.withValues(alpha: 0.25), blurRadius: 18, spreadRadius: -4)],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1533,14 +1534,14 @@ class _ResumeBtn extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
-          gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)]) : null,
-          color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
+          gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFC23A, 0xFF1457B8)]) : null,
+          color: gold ? null : const Duo(0xFF16233A, 0xFFF3F6FA),
           shape: SlantBorder(slant: 9, side: gold ? BorderSide.none : BorderSide(color: AC.blue.withValues(alpha: 0.75), width: 1.3)),
-          shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 3))] : null,
+          shadows: gold ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 3))] : null,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(label, maxLines: 1, style: body.copyWith(fontSize: 15, fontWeight: FontWeight.w900, color: gold ? const Color(0xFF1A1205) : AC.text)),
+          child: Text(label, maxLines: 1, style: body.copyWith(fontSize: 15, fontWeight: FontWeight.w900, color: gold ? const Duo(0xFF1A1205, 0xFFFFFFFF) : AC.text)),
         ),
       ),
     ),

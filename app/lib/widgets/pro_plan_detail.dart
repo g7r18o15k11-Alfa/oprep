@@ -2,6 +2,7 @@
 // प्लान छूने पर ही खुलता है, ताकि पन्ना लंबा न हो। हर संख्या कोड या परीक्षा की असली सामग्री से गिनी जाती है:
 //   टॉपिक = manifest · खेल = kArcadeCatalog · पेपर = PaperAccess · रोज़ की क्विज़/पेपर = test_runner.freeGate · डाउट = AitQuota
 // ताले का नियम बदले तो यह तालिका भी मिलाएँ (test/pricing_page_test.dart गिनती जाँचता है)।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show kArcadeCatalog;
 
@@ -124,7 +125,7 @@ class _ProPlanDetailState extends State<ProPlanDetail> {
         );
     return Container(
       key: key == null ? null : ValueKey(key),
-      color: head ? PayInk.navy : (odd ? const Color(0xFFFBF6E8) : null),
+      color: head ? PayInk.navy : (odd ? const Duo(0xFFFBF6E8, 0xFFFFFFFF) : null),
       child: IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(

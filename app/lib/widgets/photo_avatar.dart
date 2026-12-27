@@ -1,6 +1,7 @@
 // प्रोफ़ाइल फ़ोटो: अपनी फ़ोटो लगाई हो तो वही, वरना कार्टून-अवतार, अपने हर पन्ने पर एक जैसा (निदेशक, 25 दिसं)।
 // 18+ छात्र की फ़ोटो उसके आपसी मित्रों को भी ([PhotoPolicy], cloud/photo_service.dart); अनजान छात्रों को हमेशा कार्टून।
 // जिसने 18+ नहीं चुना उसकी फ़ोटो केवल उसके अपने फ़ोन में (core/profile_look.dart)।
+import 'package:oprep_style/plain.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute, listEquals;
@@ -176,7 +177,7 @@ class _MyPhotoBoxState extends State<MyPhotoBox> {
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   GameBtn(
-                      key: const ValueKey('ph_pick'), label: s.t(has ? 's7_ph_change' : 's7_ph_pick'), kind: GameBtnKind.accent, color: const Color(0xFF0E86C7),
+                      key: const ValueKey('ph_pick'), label: s.t(has ? 's7_ph_change' : 's7_ph_pick'), kind: GameBtnKind.accent, color: const Duo(0xFF0E86C7, 0xFF1457B8),
                       icon: Icons.add_a_photo_rounded, expand: false, height: 38, fontSize: 13,
                       onTap: busy ? null : () => _run(() => pickAndSetMyPhoto(context, pick: widget.pick))),
                   if (has)
@@ -291,13 +292,13 @@ class _PhotoCropDialogState extends State<PhotoCropDialog> {
     }
     return Dialog(
       key: const ValueKey('photo_crop'),
-      backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6),
-      shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803), width: 1.4)),
+      backgroundColor: const Duo(0xFF111631, 0xFFFFFFFF),
+      shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF1457B8), width: 1.4)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(s.t('gp_crop_t'), style: ts(17, w: FontWeight.w800, c: const Duo(0xFFFFD45C, 0xFF775903))),
+          Text(s.t('gp_crop_t'), style: ts(17, w: FontWeight.w800, c: const Duo(0xFFFFD45C, 0xFF1457B8))),
           const SizedBox(height: 2),
           Text(s.t(PhotoPolicy.canShare(AppScope.of(context)) ? 'gp_ph_note_adult' : 'gp_ph_local'),
               key: const ValueKey('crop_who'), textAlign: TextAlign.center, style: ts(12.5, c: C.greenText, w: FontWeight.w700, h: 1.2)),
@@ -346,11 +347,11 @@ class _CropMask extends CustomPainter {
     canvas.drawPath(hex, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
-      ..color = const Duo(0xFFFFC233, 0xFF7C5803));
+      ..color = const Duo(0xFFFFC233, 0xFF1457B8));
     canvas.drawRect((Offset.zero & size).deflate(.5), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = const Duo(0x55FFFFFF, 0x5514192E));
+      ..color = const Duo(0x55FFFFFF, 0x5517212F));
   }
 
   @override

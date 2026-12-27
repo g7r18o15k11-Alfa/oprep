@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -202,7 +203,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     final shown = previewItem == null ? widget.equipped : ShopCatalog.equip(widget.equipped, previewItem.id);
     final nextName = prog.nextInfo?.name(lang);
     return Container(
-      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), gradient: RadialGradient(
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), gradient: OpRadial(
           center: const Alignment(0, -0.25),
           radius: 0.9,
           colors: [Color.lerp(info.colorDark, AvatarColors.card, 0.45)!, AvatarColors.card],
@@ -375,7 +376,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: opRadius(12),
                 child: Container(
                   height: 104,
                   color: AvatarColors.card2,
@@ -420,7 +421,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     return [
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF8F2E2))), color: const Duo(0xFF211B0A, 0xFFF7F2E4)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF3F6FA))), color: const Duo(0xFF211B0A, 0xFFFFFFFF)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -518,16 +519,16 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: 12,
-        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: BorderRadius.circular(999) /* oval-ok: प्रगति-पट्टी */, border: Border.all(color: AvatarColors.line)),
+        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: opRadius(999) /* oval-ok: प्रगति-पट्टी */, border: Border.all(color: AvatarColors.line)),
         child: Align(
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: fraction.clamp(0.03, 1.0),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999), // oval-ok: प्रगति-पट्टी का भराव
-                gradient: LinearGradient(colors: [from, to]),
-                boxShadow: [BoxShadow(color: to.withValues(alpha: 0.45), blurRadius: 8)],
+                borderRadius: opRadius(999), // oval-ok: प्रगति-पट्टी का भराव
+                gradient: OpLinear(colors: [from, to]),
+                boxShadow: [OpGlow(color: to.withValues(alpha: 0.45), blurRadius: 8)],
               ),
             ),
           ),

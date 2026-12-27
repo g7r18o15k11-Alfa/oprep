@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -342,8 +343,8 @@ class _MathGridScreenState extends State<MathGridScreen> {
                                 : sel
                                 ? _gColor.withValues(alpha: 0.28)
                                 : (i ~/ n == _sel ~/ n || i % n == _sel % n)
-                                ? const Duo(0xFF18202B, 0xFFF4EBD3)
-                                : (same ? const Duo(0xFF16302C, 0xFFE7F4F2) : AC.card),
+                                ? const Duo(0xFF18202B, 0xFFF3F6FA)
+                                : (same ? const Duo(0xFF16302C, 0xFFE6EEFA) : AC.card),
                             child: Stack(
                               children: [
                                 if (_p.isLabelCell(i))
@@ -422,7 +423,7 @@ class _MathGridScreenState extends State<MathGridScreen> {
                               height: 54,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: opRadius(14),
                                 border: Border(
                                   top: BorderSide(color: _notesMode ? AC.yellow : _gColor.withValues(alpha: 0.55)),
                                   left: BorderSide(color: _notesMode ? AC.yellow : _gColor.withValues(alpha: 0.55)),

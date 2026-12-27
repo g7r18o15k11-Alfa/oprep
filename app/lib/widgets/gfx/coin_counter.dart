@@ -1,4 +1,5 @@
 // F1 (फ़ोन-जाँच 3): ऊपर के सिक्के — बिना अलग डिब्बे, घूमता सिक्का + बड़ी गिनती (PlayerBar, CoinChip.wallet)
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -18,8 +19,9 @@ class CoinCounter extends StatelessWidget {
   final double coinSize, fontSize;
   @override
   Widget build(BuildContext context) {
+    final inBar = Plain.on && context.findAncestorWidgetOfExactType<AppBar>() != null; // नीली पट्टी पर सफ़ेद
     final row = Row(mainAxisSize: MainAxisSize.min, children: [
-      SpinCoin(key: const ValueKey('coin_spin'), size: coinSize),
+      if (inBar) Icon(Icons.toll_rounded, key: const ValueKey('coin_spin'), size: coinSize * .85, color: Plain.white) else SpinCoin(key: const ValueKey('coin_spin'), size: coinSize),
       SizedBox(width: coinSize * .2),
       Text(
         text,
@@ -30,9 +32,9 @@ class CoinCounter extends StatelessWidget {
           fontFamilyFallback: const ['Mukta', 'OPrepSymbols'],
           fontWeight: FontWeight.w800,
           fontSize: fontSize,
-          color: G.gold1,
+          color: inBar ? Plain.white : G.gold1,
           height: 1,
-          shadows: [Shadow(color: G.gold2.withValues(alpha: .75), blurRadius: 8), const Shadow(color: Duo(0xAA000000, 0x00000000), offset: Offset(0, 1.5), blurRadius: 1)],
+          shadows: [OpTextGlow(color: G.gold2.withValues(alpha: .75), blurRadius: 8), const OpTextGlow(color: Duo(0xAA000000, 0x00000000), offset: Offset(0, 1.5), blurRadius: 1)],
         ),
       ),
     ]);
@@ -103,7 +105,7 @@ class _SpinCoinState extends State<SpinCoin> with SingleTickerProviderStateMixin
                   height: widget.size,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle, // oval-ok: सिक्के की चमक
-                    boxShadow: [BoxShadow(color: G.gold1.withValues(alpha: .25 + .45 * breathe), blurRadius: widget.size * (.35 + .35 * breathe), spreadRadius: widget.size * .04 * breathe)],
+                    boxShadow: [OpGlow(color: G.gold1.withValues(alpha: .25 + .45 * breathe), blurRadius: widget.size * (.35 + .35 * breathe), spreadRadius: widget.size * .04 * breathe)],
                   ),
                 ),
               ),

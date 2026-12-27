@@ -1,9 +1,64 @@
+import 'plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 import 'duo.dart';
 import 'shapes.dart';
+
+/// सादे रूप (लाइट) के बटन का रंग: नीला = मुख्य, हरा = सही/पूरा, लाल = हटाना/ग़लत, line = सफ़ेद + किनारी
+enum PlainTone { blue, green, red, line }
+
+PlainTone plainTone(Color c) {
+  final s = Plain.snap(c.withValues(alpha: 1));
+  return s == Plain.green ? PlainTone.green : (s == Plain.red ? PlainTone.red : PlainTone.blue);
+}
+
+/// सादे बटन का चेहरा: 28 (छोटा) या 32 (पूरी चौड़ाई) ऊँचा, 6 के कोने
+class PlainBtnFace extends StatelessWidget {
+  const PlainBtnFace({super.key, required this.label, this.tone = PlainTone.blue, this.icon, this.trailing, this.expand = true, this.fontSize = 14, this.maxLines = 1});
+  final String label;
+  final PlainTone tone;
+  final IconData? icon;
+  final Widget? trailing;
+  final bool expand;
+  final double fontSize;
+  final int maxLines;
+  @override
+  Widget build(BuildContext context) {
+    final fill = switch (tone) { PlainTone.blue => Plain.blue, PlainTone.green => Plain.green, PlainTone.red => Plain.red, PlainTone.line => Plain.white };
+    final fg = tone == PlainTone.line ? Plain.ink : Plain.white;
+    final f = fontSize.clamp(12.0, 14.5);
+    return Container(
+      constraints: BoxConstraints(minHeight: expand ? Plain.btnWide : Plain.btn),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      decoration: ShapeDecoration(color: fill, shape: SlantBorder(side: tone == PlainTone.line ? const BorderSide(color: Plain.edge) : BorderSide.none)),
+      child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+        if (icon != null) ...[Icon(icon, size: f + 3, color: tone == PlainTone.line ? Plain.blue : fg), if (label.isNotEmpty) const SizedBox(width: 5)],
+        if (label.isNotEmpty)
+          Flexible(
+            child: maxLines > 1
+                ? Text(label, maxLines: maxLines, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: f, color: fg, height: 1.15))
+                : FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: f, color: fg, height: 1.15))),
+          ),
+        if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+      ]),
+    );
+  }
+}
+
+/// दिखने में पतला, छूने में 44
+class PlainTap extends StatelessWidget {
+  const PlainTap({super.key, required this.child, this.onTap});
+  final Widget child;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(heightFactor: 1, child: child)),
+      );
+}
 
 enum OpBtnKind { gold, dark, danger, accent }
 
@@ -47,6 +102,39 @@ class _OpBtnState extends State<OpBtn> {
   Widget build(BuildContext context) {
     final w = widget;
     final enabled = w.onTap != null;
+    if (Plain.on) {
+      return Semantics(
+        button: true,
+        enabled: enabled,
+        label: w.label,
+        excludeSemantics: true,
+        child: Opacity(
+          opacity: enabled ? 1 : .45,
+          child: PlainTap(
+            onTap: enabled
+                ? () {
+                    HapticFeedback.selectionClick();
+                    w.onTap!();
+                  }
+                : null,
+            child: PlainBtnFace(
+              label: w.label,
+              icon: w.icon,
+              trailing: w.trailing,
+              expand: w.expand,
+              fontSize: w.fontSize,
+              maxLines: w.maxLines,
+              tone: switch (w.kind) {
+                OpBtnKind.gold => PlainTone.blue,
+                OpBtnKind.danger => PlainTone.red,
+                OpBtnKind.accent => plainTone(w.color ?? G.blue),
+                OpBtnKind.dark => PlainTone.line,
+              },
+            ),
+          ),
+        ),
+      );
+    }
     late final List<Color> grad;
     late final Color fg, lip;
     Color? edge;
@@ -61,14 +149,14 @@ class _OpBtnState extends State<OpBtn> {
         lip = G.dangerLip;
       case OpBtnKind.accent:
         final c = w.color ?? G.blue;
-        grad = [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .25)!];
+        grad = [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .25)];
         fg = const Color(0xFFFFFFFF);
-        lip = Color.lerp(c, Colors.black, .55)!;
+        lip = opShade(c, Colors.black, .55);
       case OpBtnKind.dark:
-        grad = const [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2];
-        fg = const Duo(0xFFDFE5FF, 0xFF3A425E);
-        lip = const Duo(0xFF0B0F22, 0xFFFFFDF6);
-        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95);
+        grad = const [Duo(0xFF222A4D, 0xFFF3F6FA), G.s2];
+        fg = const Duo(0xFFDFE5FF, 0xFF56657A);
+        lip = const Duo(0xFF0B0F22, 0xFFFFFFFF);
+        edge = w.color ?? const Duo(0xFF3A4677, 0xFFD5DCE6);
     }
     final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
     final body = Container(
@@ -76,8 +164,8 @@ class _OpBtnState extends State<OpBtn> {
       constraints: BoxConstraints(minHeight: w.height > 38 ? 38 : w.height),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
-        shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3))],
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
+        shadows: [OpGlow(color: lip, offset: Offset(0, _down ? 1 : 3))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       child: Row(
@@ -156,12 +244,12 @@ class OpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = ChamferShape(cut: cut, side: edge == null ? BorderSide.none : BorderSide(color: edge!, width: edgeWidth));
+    final shape = ChamferShape(cut: cut, side: edge == null ? BorderSide.none : (Plain.on ? const BorderSide(color: Plain.line) : BorderSide(color: edge!, width: edgeWidth)));
     final deco = ShapeDecoration(
       shape: shape,
-      color: fill == null ? color : null,
-      gradient: fill ?? (color == null ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad) : null),
-      shadows: glow && edge != null ? [BoxShadow(color: edge!.withValues(alpha: .22), blurRadius: 12)] : null,
+      color: Plain.on ? (color == null ? Plain.white : (Plain.snap(color!) == Plain.white ? Plain.white : color)) : (fill == null ? color : null),
+      gradient: Plain.on ? null : fill ?? (color == null ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad) : null),
+      shadows: glow && edge != null ? [OpGlow(color: edge!.withValues(alpha: .22), blurRadius: 12)] : null,
     );
     if (onTap == null) return DecoratedBox(decoration: deco, child: Padding(padding: pad, child: child));
     return DecoratedBox(
@@ -195,16 +283,17 @@ class OpChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color;
-    final fg = selected ? (c == null ? G.onGold : G.hi) : G.text;
+    final fg = selected ? (c == null || Plain.on ? G.onGold : G.hi) : G.text;
     final chip = Container(
       width: expand ? double.infinity : null,
-      constraints: BoxConstraints(minHeight: expand ? 40 : 34),
+      constraints: BoxConstraints(minHeight: Plain.on ? (expand ? Plain.strip : Plain.btn) : (expand ? 40 : 34)),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       decoration: ShapeDecoration(
-        shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : const BorderSide(color: G.line, width: 1.2)),
-        gradient: selected
-            ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c == null ? const [G.goldA, G.goldB] : [Color.lerp(c, Colors.white, .1)!, c])
-            : const LinearGradient(colors: [Duo(0xFF1B2242, 0xFFF4EBD3), G.s1]),
+        shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : const BorderSide(color: Duo(0xFF2F3A66, 0xFFB9C4D3), width: 1.2)),
+        color: Plain.on ? (selected ? Plain.blue : Plain.white) : null,
+        gradient: Plain.on ? null : selected
+            ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c == null ? const [G.goldA, G.goldB] : [opShade(c, Colors.white, .1), c])
+            : const OpLinear(colors: [Duo(0xFF1B2242, 0xFFF3F6FA), G.s1]),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         if (icon != null) ...[Icon(icon, size: fontSize + 2, color: fg), const SizedBox(width: 5)],

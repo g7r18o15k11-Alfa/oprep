@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -491,8 +492,8 @@ class _GymLearnPageState extends State<GymLearnPage> {
                   key: ValueKey('$_card$_flipped'),
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
-                    gradient: LinearGradient(
+                    borderRadius: opRadius(26),
+                    gradient: OpLinear(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: _flipped ? [c, Color.lerp(c, AC.bg, 0.4)!] : [AC.card, AC.card2],
@@ -645,7 +646,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.7), width: 1.6)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card])),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.7), width: 1.6)), gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card])),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

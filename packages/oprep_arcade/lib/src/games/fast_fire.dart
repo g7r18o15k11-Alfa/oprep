@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -205,7 +206,7 @@ class _FastFireHomeState extends State<FastFireHome> {
                 Container(
                   width: 6,
                   height: 40,
-                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: c, borderRadius: opRadius(3)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

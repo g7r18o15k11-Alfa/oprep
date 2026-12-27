@@ -2,14 +2,20 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'plain.dart';
+
 /// तिरछा/कटे-कोने वाला आकार — बटन, पट्टी, chip सब इसी से।
 /// [slant] = दाएँ नीचे (और बाएँ ऊपर, [both] हो तो) कितना कटे।
 class SlantBorder extends OutlinedBorder {
-  const SlantBorder({this.slant = 9, this.both = true, super.side});
+  const SlantBorder({this.slant = 9, this.both = true, this.fixed = false, super.side});
+
+  /// true = लाइट में भी यही तिरछा आकार (केवल भुगतान का पन्ना)
+  final bool fixed;
   final double slant;
   final bool both;
 
   Path _path(Rect r) {
+    if (Plain.on && !fixed) return Plain.box(r);
     final s = math.min(slant, r.height / 2);
     return Path()
       ..moveTo(r.left + (both ? s : 0), r.top)
@@ -32,23 +38,26 @@ class SlantBorder extends OutlinedBorder {
   }
 
   @override
-  ShapeBorder scale(double t) => SlantBorder(slant: slant * t, both: both, side: side.scale(t));
+  ShapeBorder scale(double t) => SlantBorder(slant: slant * t, both: both, fixed: fixed, side: side.scale(t));
   @override
-  SlantBorder copyWith({BorderSide? side}) => SlantBorder(slant: slant, both: both, side: side ?? this.side);
+  SlantBorder copyWith({BorderSide? side}) => SlantBorder(slant: slant, both: both, fixed: fixed, side: side ?? this.side);
 }
 
 /// कटे कोनों वाला कार्ड-आकार (बाएँ-ऊपर और दाएँ-नीचे)
 class ChamferShape extends OutlinedBorder {
-  const ChamferShape({this.cut = 10, super.side});
+  const ChamferShape({this.cut = 10, this.fixed = false, super.side});
+  final bool fixed;
   final double cut;
-  Path _p(Rect r) => Path()
-    ..moveTo(r.left + cut, r.top)
-    ..lineTo(r.right, r.top)
-    ..lineTo(r.right, r.bottom - cut)
-    ..lineTo(r.right - cut, r.bottom)
-    ..lineTo(r.left, r.bottom)
-    ..lineTo(r.left, r.top + cut)
-    ..close();
+  Path _p(Rect r) => Plain.on && !fixed
+      ? Plain.box(r)
+      : (Path()
+        ..moveTo(r.left + cut, r.top)
+        ..lineTo(r.right, r.top)
+        ..lineTo(r.right, r.bottom - cut)
+        ..lineTo(r.right - cut, r.bottom)
+        ..lineTo(r.left, r.bottom)
+        ..lineTo(r.left, r.top + cut)
+        ..close());
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
   @override
@@ -62,8 +71,8 @@ class ChamferShape extends OutlinedBorder {
   }
 
   @override
-  ShapeBorder scale(double t) => ChamferShape(cut: cut * t, side: side.scale(t));
+  ShapeBorder scale(double t) => ChamferShape(cut: cut * t, fixed: fixed, side: side.scale(t));
   @override
-  ChamferShape copyWith({BorderSide? side}) => ChamferShape(cut: cut, side: side ?? this.side);
+  ChamferShape copyWith({BorderSide? side}) => ChamferShape(cut: cut, fixed: fixed, side: side ?? this.side);
 }
 

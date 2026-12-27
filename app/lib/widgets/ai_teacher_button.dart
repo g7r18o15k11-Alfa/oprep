@@ -3,6 +3,7 @@
 // - [AiTeacherButton] — हर मुख्य टैब के ऊपरी हिस्से में छोटा चेहरा-बटन (TabHeader और "आज" का हेडर)।
 // - [AiTeacherStrip] — साइड पैनल में सबसे ऊपर, "ग़लतियाँ और सुधार" के ठीक नीचे उभरी पट्टी।
 // नोट्स-पाठक जैसे पूर्ण-स्क्रीन पढ़ाई-पन्नों में नहीं रखा (शांत पढ़ाई-क्षेत्र)। कोई लगातार एनिमेशन नहीं (गति-बजट)।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/ai_teacher.dart';
@@ -67,8 +68,8 @@ class _AiTeacherButtonState extends State<AiTeacherButton> {
       padding: EdgeInsets.fromLTRB(4, 2, widget.label ? 9 : 5, 2),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.special1, Color(0xFFC2369A), G.special2]),
-        shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.special2.withValues(alpha: .45), blurRadius: 9, spreadRadius: -2)],
+        gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.special1, Duo(0xFFC2369A, 0xFF1457B8), G.special2]),
+        shadows: GfxScope.lite(context) ? null : [OpGlow(color: G.special2.withValues(alpha: .45), blurRadius: 9, spreadRadius: -2)],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         AiTeacherFace(teacher: teacher, size: h - 6),
@@ -115,20 +116,20 @@ class AiPartBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final title = st.s.t(const ['lay_part_ait', 'lay_part_bot', 'lay_part_map'][part]);
-    final shape = SlantBorder(slant: 8, side: BorderSide(color: const [Duo(0xFFFF9BE3, 0xFFB30582), Color(0xFFFFF0B8), Duo(0xFF7FE3D4, 0xFF0A5A50)][part], width: 1.1));
+    final shape = SlantBorder(slant: 8, side: BorderSide(color: const [Duo(0xFFFF9BE3, 0xFF1457B8), Duo(0xFFFFF0B8, 0xFF1457B8), Duo(0xFF7FE3D4, 0xFF1457B8)][part], width: 1.1));
     final ink = part == 1 ? G.onGold : Colors.white;
     Widget body = Container(
       height: height,
       padding: const EdgeInsets.fromLTRB(9, 2, 9, 2),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(
+        gradient: OpLinear(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: const [
-            [Color(0xFFB02A8E), Color(0xFF8A1F78)],
+            [Duo(0xFFB02A8E, 0xFF1457B8), Duo(0xFF8A1F78, 0xFF1457B8)],
             G.goldGrad,
-            [Color(0xFF0F766E), Color(0xFF0A5A50)],
+            [Duo(0xFF0F766E, 0xFF1457B8), Duo(0xFF0A5A50, 0xFF1457B8)],
           ][part],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
@@ -46,7 +47,7 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 96,
         height: 96,
-        decoration: BoxDecoration(color: C.lime, borderRadius: BorderRadius.circular(26)),
+        decoration: BoxDecoration(color: C.lime, borderRadius: opRadius(26)),
         alignment: Alignment.center,
         child: const Text('OP',
             style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 40, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], color: C.onAccent, decoration: TextDecoration.none)),

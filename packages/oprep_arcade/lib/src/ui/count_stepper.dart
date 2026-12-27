@@ -1,6 +1,7 @@
 // v0.3.7 (निदेशक, 1 दिसंबर 2026): "कितने प्रश्न करने हैं?" — हर जगह जहाँ MCQ शुरू होते हैं, एक ही चुनाव।
 // पहले से 10 (या जितने उपलब्ध हों), − और + बटन, बीच में लिखने लायक संख्या, नीचे "उपलब्ध: N"।
 // संख्या हमेशा 1…उपलब्ध के बीच रहती है। ऐप (lib/widgets/count_stepper.dart) भी यही widget लेता है।
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo;
@@ -101,7 +102,7 @@ class _CountStepperState extends State<CountStepper> {
       child: Material(
         color: on ? Color.alphaBlend(a.withValues(alpha: .18), AC.card) : AC.card2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: opRadius(14),
           side: BorderSide(color: on ? a : AC.line, width: 1.6),
         ),
         clipBehavior: Clip.antiAlias,
@@ -141,18 +142,18 @@ class _CountStepperState extends State<CountStepper> {
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: const Duo(0xFF1A2130, 0xFFF4EBD3),
+                    fillColor: const Duo(0xFF1A2130, 0xFFF3F6FA),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                     suffixIcon: Icon(Icons.edit_rounded, size: 18, color: a.withValues(alpha: .9)),
                     suffixIconConstraints: const BoxConstraints(minWidth: 34),
                     prefixIconConstraints: const BoxConstraints(minWidth: 34),
                     prefixIcon: const SizedBox(width: 34),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF66718A), width: 1.5),
+                      borderRadius: opRadius(14),
+                      borderSide: const BorderSide(color: Duo(0xFF66718A, 0xFFB9C4D3), width: 1.5),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: opRadius(14),
                       borderSide: BorderSide(color: a, width: 2),
                     ),
                   ),

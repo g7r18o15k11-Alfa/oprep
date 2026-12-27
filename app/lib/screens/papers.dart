@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -210,7 +211,7 @@ class _PdfButton extends StatelessWidget {
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                decoration: const ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: C.gold, width: 1.2)), color: Duo(0xFF1B2036, 0xFFF4EBD3)),
+                decoration: const ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: C.gold, width: 1.2)), color: Duo(0xFF1B2036, 0xFFF3F6FA)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.picture_as_pdf_rounded, size: 16, color: C.gold),
                   const SizedBox(width: 4),
@@ -322,7 +323,7 @@ class _DownloadLine extends StatelessWidget {
     return Column(key: const ValueKey('mt_download_line'), crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(AppScope.of(context).s.f('mt_downloading', {'d': d, 't': t}), style: ts(12.5, w: FontWeight.w600, c: C.gold, h: 1.3)),
       const SizedBox(height: 5),
-      LinearProgressIndicator(value: t == 0 ? null : d / t, minHeight: 4, color: C.gold, backgroundColor: const Duo(0x33FFFFFF, 0x3314192E)),
+      LinearProgressIndicator(value: t == 0 ? null : d / t, minHeight: 4, color: C.gold, backgroundColor: const Duo(0x33FFFFFF, 0x3317212F)),
     ]);
   }
 }

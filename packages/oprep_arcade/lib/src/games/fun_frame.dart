@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo;
 
@@ -18,7 +19,7 @@ class PauseOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     return ColoredBox(
-      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
+      color: const Duo(0xD90B0E14, 0xD9FFFFFF),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -64,7 +65,7 @@ class FunResultOverlay extends StatelessWidget {
     final timeUp = env.timeUp;
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: Duo(0xE00B0E14, 0xE0FFFDF6))),
+        const Positioned.fill(child: ColoredBox(color: Duo(0xE00B0E14, 0xE0FFFFFF))),
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),

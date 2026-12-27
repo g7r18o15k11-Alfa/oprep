@@ -3,6 +3,7 @@
 //
 // एक ही AnimationController (3 सेकंड) से: साँस लेती बाहरी चमक · तिरछी रोशनी की लकीर · आइकन का हल्का पॉप · दो टिमटिमाते तारे।
 // हर फ़्रेम केवल repaint/transform (RepaintBoundary में); छिपे टैब में TickerMode से रुका; "एनिमेशन बंद"/lite में स्थिर।
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -100,8 +101,8 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
       height: w.height,
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: w.colors),
-        shadows: [BoxShadow(color: w.lip, offset: Offset(0, _down ? 1 : 3))],
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: w.colors),
+        shadows: [OpGlow(color: w.lip, offset: Offset(0, _down ? 1 : 3))],
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         row,
@@ -175,7 +176,7 @@ class _LoopSheen extends CustomPainter {
       canvas.translate(r.center.dx, 0);
       canvas.skew(-.45, 0);
       canvas.translate(-r.center.dx, 0);
-      canvas.drawRect(r, Paint()..shader = LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .46), Colors.white.withValues(alpha: 0)]).createShader(r));
+      canvas.drawRect(r, Paint()..shader = OpLinear(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .46), Colors.white.withValues(alpha: 0)]).createShader(r));
       canvas.restore();
     }
     void star(double fx, double fy, double at, double size) {

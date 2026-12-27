@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../media/topic_media.dart';
@@ -58,7 +59,7 @@ class _TopicScreenState extends State<TopicScreen> {
           const SizedBox(height: 10),
           MbStrip(
             color: G.amber,
-            lead: const MbIndex('', color: Color(0xFFB8860B), icon: Icons.warning_amber_rounded),
+            lead: const MbIndex('', color: Duo(0xFFB8860B, 0xFF1457B8), icon: Icons.warning_amber_rounded),
             title: s.t('not_done_before'),
             stats: [mbStat(s.f('topic_weak_s', {'n': open}), fg: G.text)],
             onTap: () => startTest(context, () => Launch.weak(st, exam, t.id)),
@@ -154,7 +155,7 @@ class _Step extends StatelessWidget {
     return MbStrip(
       color: k,
       dim: !enabled,
-      lead: MbIndex('', color: done ? G.notes : (enabled ? const Color(0xFF1C8FB5) : const Duo(0xFF2A3360, 0xFFCDBF95)), icon: icon),
+      lead: MbIndex('', color: done ? G.notes : (enabled ? const Duo(0xFF1C8FB5, 0xFF1457B8) : const Duo(0xFF2A3360, 0xFFD5DCE6)), icon: icon),
       title: title,
       stats: [Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: G.muted, height: 1.2))],
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [

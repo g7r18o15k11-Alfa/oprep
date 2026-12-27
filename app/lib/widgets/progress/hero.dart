@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show SlantBorder, G;
 
@@ -66,7 +67,7 @@ class HeroCard extends StatelessWidget {
         accent: PX.gold,
         chamfer: true,
         glow: true,
-        fill: Color.lerp(PX.glass1, d.levelColor, .10),
+        fill: Plain.on ? Plain.white : Color.lerp(PX.glass1, d.levelColor, .10),
         highlight: d.levelColor,
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -161,8 +162,8 @@ class MusicToggle extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .9), width: 1.2)),
-                gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(PX.violet, .7), G.deep(PX.violet, .35)]) : null,
-                color: on ? null : const Duo(0xFF1A2130, 0xFFF4EBD3),
+                gradient: on ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(PX.violet, .7), G.deep(PX.violet, .35)]) : null,
+                color: on ? null : const Duo(0xFF1A2130, 0xFFF3F6FA),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -240,7 +241,7 @@ class _Flame extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: on ? .6 : .2))),
-            gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .5), G.deep(color, .22)]) : null,
+            gradient: on ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .5), G.deep(color, .22)]) : null,
             color: on ? null : Colors.black.withValues(alpha: .22),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [

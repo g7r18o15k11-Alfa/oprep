@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
@@ -111,7 +112,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
     // v0.3.6: चरण-गिनती सूची से (पहले "जानकारी" और "अनुमति" दोनों पर 2/4 लिखा था; 18 से कम = 5 चरण)
     final order = [langStep, if (contentStep == 0) 0, 1, if (_minor) 2, 4, 3];
     final n = order.indexOf(step) + 1;
-    final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'));
+    final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'), inBar: !(step == langStep || step == contentStep));
     // भाषा-चरण और उसके बाद का पहला चरण: बिना AppBar (ऊपर सिर्फ़ चरण-पट्टी); भाषा-चरण पर नीचे का बटन भी नहीं (कार्ड ही बटन)
     final top = step == langStep || step == contentStep;
     return Scaffold(
@@ -171,16 +172,17 @@ class OnboardingFlowState extends State<OnboardingFlow> {
 
 /// "चरण 2/4 · आपकी जानकारी" + खानेदार सुनहरी पट्टी
 class _StepBar extends StatelessWidget {
-  const _StepBar({required this.n, required this.t, required this.name});
+  const _StepBar({required this.n, required this.t, required this.name, this.inBar = false});
+  final bool inBar;
   final int n, t;
   final String name;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Column(key: const ValueKey('ob_stepbar'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: C.text)),
+      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: inBar ? barInk : C.text)),
       const SizedBox(height: 5),
-      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: C.goldLight, color2: C.gold, height: 8)),
+      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: inBar ? const Duo(0xFFFFE27A, 0xFFFFFFFF) : C.goldLight, color2: inBar ? const Duo(0xFFFFB300, 0xFFFFFFFF) : C.gold, height: 8)),
     ]);
   }
 }
@@ -311,7 +313,7 @@ class _LangCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
+                gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF1457B8)]),
               ),
               child: Text(lang == 'hi' ? 'अ' : 'A', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
             ),
@@ -445,7 +447,7 @@ class PrivacyNote extends StatelessWidget {
     }
     return Box(
       color: C.greenBg,
-      border: const Duo(0xFF1F3A28, 0xFFE8F3EB),
+      border: const Duo(0xFF1F3A28, 0xFFE6F4EB),
       padding: const EdgeInsets.all(14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.lock_rounded, color: C.greenText, size: 22),
@@ -720,7 +722,7 @@ class ProfileFormState extends State<ProfileForm> {
         child: !bodyOpen
             ? InkWell(
                 key: const ValueKey('pf_body_open'),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: opRadius(10),
                 onTap: () => setState(() => _bodyOpen = true),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
@@ -868,8 +870,8 @@ class OnboardingLoginCard extends StatelessWidget {
     final s = st.s;
     return Box(
       key: const ValueKey('ob_login'),
-      color: const Duo(0xFF101A2A, 0xFFFFFDF6),
-      border: const Duo(0xFF26406A, 0xFFCDBF95),
+      color: const Duo(0xFF101A2A, 0xFFFFFFFF),
+      border: const Duo(0xFF26406A, 0xFFD5DCE6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(s.t('cl_join_t'), style: h3),
         const SizedBox(height: 2),
@@ -1008,7 +1010,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               label: s.t(cloud.status == CloudStatus.needsUsername ? 'aaj2_make_username' : 'cl_join'),
               icon: cloud.status == CloudStatus.needsUsername ? Icons.alternate_email_rounded : Icons.login_rounded,
               kind: GameBtnKind.dark,
-              color: const Color(0xFF1D4ED8),
+              color: const Duo(0xFF1D4ED8, 0xFF1457B8),
               height: 40,
               fontSize: 13.5,
               expand: false,

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -417,16 +418,16 @@ class ReaderProgressLine extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: Container(
         height: 3,
-        decoration: BoxDecoration(color: C.hi.withValues(alpha: .10), borderRadius: BorderRadius.circular(2)),
+        decoration: BoxDecoration(color: C.hi.withValues(alpha: .10), borderRadius: opRadius(2)),
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
           widthFactor: v,
           heightFactor: 1, // बिना इसके भराव की ऊँचाई 0 हो जाती थी
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: ProgressHue.gradient(v)),
-              borderRadius: BorderRadius.circular(2),
-              boxShadow: [BoxShadow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 4)],
+              gradient: OpLinear(colors: ProgressHue.gradient(v)),
+              borderRadius: opRadius(2),
+              boxShadow: [OpGlow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 4)],
             ),
           ),
         ),
@@ -473,24 +474,24 @@ class ReaderSurface extends StatelessWidget {
 
   /// सतह का रंग (फ़िल्टर से पहले)। गहरे रंगों में सिर्फ़ पृष्ठभूमि बदलती है, अक्षर वही सफ़ेद/रंगीन।
   static Color bgFor(ReadTheme t) => Duo.light
-      ? const Color(0xFFFFFDF6)
+      ? const Duo(0xFFFFFDF6, 0xFFFFFFFF)
       : switch (t) {
         ReadTheme.amoled => Colors.black,
-        ReadTheme.dark => const Color(0xFF0C1020),
-        ReadTheme.slate => const Color(0xFF1C2026),
-        ReadTheme.green => const Color(0xFF0C1A15),
+        ReadTheme.dark => const Duo(0xFF0C1020, 0xFFFFFFFF),
+        ReadTheme.slate => const Duo(0xFF1C2026, 0xFFFFFFFF),
+        ReadTheme.green => const Duo(0xFF0C1A15, 0xFFFFFFFF),
         // उलटने पर लगभग सफ़ेद/सेपिया
-        ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10),
+        ReadTheme.sepia || ReadTheme.light => const Duo(0xFF0E0E10, 0xFFFFFFFF),
       };
 
   /// 🎨 पत्रक के नमूने का रंग (जैसा पन्ना दिखेगा)
   static Color swatchFor(ReadTheme t) => switch (t) {
         ReadTheme.amoled => Colors.black,
-        ReadTheme.dark => const Color(0xFF0C1020),
-        ReadTheme.slate => const Color(0xFF1C2026),
-        ReadTheme.green => const Color(0xFF0C1A15),
-        ReadTheme.sepia => const Color(0xFFF1E0BC),
-        ReadTheme.light => Duo.light ? const Color(0xFFFFFDF6) : const Color(0xFFF2F2F2),
+        ReadTheme.dark => const Duo(0xFF0C1020, 0xFFFFFFFF),
+        ReadTheme.slate => const Duo(0xFF1C2026, 0xFFFFFFFF),
+        ReadTheme.green => const Duo(0xFF0C1A15, 0xFFFFFFFF),
+        ReadTheme.sepia => const Duo(0xFFF1E0BC, 0xFF1457B8),
+        ReadTheme.light => Duo.light ? const Duo(0xFFFFFDF6, 0xFFFFFFFF) : const Duo(0xFFF2F2F2, 0xFFFFFFFF),
       };
 
   @override
@@ -566,7 +567,7 @@ class ReaderTopBar extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
       barrierColor: Colors.transparent,
       builder: (c) => SafeArea(
         child: Builder(builder: (c) {
@@ -628,8 +629,8 @@ Widget _barBox(Widget child, double w) => Container(
       height: 30,
       alignment: Alignment.center,
       decoration: const ShapeDecoration(
-        shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.2)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF1A2140, 0xFFF4EBD3)]),
+        shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.2)),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF3F6FA)]),
       ),
       child: child,
     );
@@ -644,7 +645,7 @@ class _FontMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       key: const ValueKey('reader_font'),
       tooltip: s.t('rd_font'),
-      color: const Duo(0xFF151A33, 0xFFF4EBD3),
+      color: const Duo(0xFF151A33, 0xFFF3F6FA),
       initialValue: st.readFont,
       onSelected: st.setReadFont,
       itemBuilder: (_) => [
@@ -670,8 +671,8 @@ class _FontMenu extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 96),
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: const ShapeDecoration(
-              shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.2)),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF1A2140, 0xFFF4EBD3)]),
+              shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.2)),
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF3F6FA)]),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Text('Aa ', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1)),
@@ -707,7 +708,7 @@ class _ThemeMenu extends StatelessWidget {
 Future<void> showReadThemeSheet(BuildContext context) => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
       barrierColor: Colors.black26,
       builder: (c) => const SafeArea(child: ReadThemeSheet()),
     );
@@ -765,15 +766,15 @@ class _Swatch extends StatelessWidget {
             height: 48,
             decoration: ShapeDecoration(
               color: bg,
-              shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Duo(0xFF3A4677, 0xFFCDBF95), width: selected ? 2.5 : 1.2)),
+              shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Duo(0xFF3A4677, 0xFFD5DCE6), width: selected ? 2.5 : 1.2)),
             ),
             child: Stack(children: [
               Center(
                 child: Text('अ',
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Color(0xFF1B1B1F) : Colors.white)),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Duo(0xFF1B1B1F, 0xFFFFFFFF) : Colors.white)),
               ),
               if (selected)
-                Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: light ? const Color(0xFF7F5200) : const Color(0xFFFFB300))),
+                Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: light ? const Duo(0xFF7F5200, 0xFF1457B8) : const Duo(0xFFFFB300, 0xFF1457B8))),
             ]),
           ),
           const SizedBox(height: 4),
@@ -875,11 +876,11 @@ class NoteSourceToggle extends StatelessWidget {
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: ShapeDecoration(
-                    shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Duo(0xFF3A4677, 0xFFCDBF95), width: 1.3)),
-                    gradient: LinearGradient(
+                    shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.3)),
+                    gradient: OpLinear(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: on ? fill : const [Duo(0xFF1C2342, 0xFFF4EBD3), Duo(0xFF151A33, 0xFFF4EBD3)],
+                      colors: on ? fill : const [Duo(0xFF1C2342, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF3F6FA)],
                     ),
                   ),
                   child: Opacity(
@@ -956,8 +957,8 @@ class ReaderFullBtn extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 7),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3D7BFF), Color(0xFF1F55E0)]),
-                shadows: [BoxShadow(color: Color(0xFF13348F), offset: Offset(0, 2.5))],
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3D7BFF, 0xFF1457B8), Duo(0xFF1F55E0, 0xFF1457B8)]),
+                shadows: [OpGlow(color: Duo(0xFF13348F, 0xFF1457B8), offset: Offset(0, 2.5))],
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -1168,7 +1169,7 @@ class ReaderScrollToggle extends StatelessWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
-                    color: const Duo(0xE6121830, 0xE6FFFDF6),
+                    color: const Duo(0xE6121830, 0xE6FFFFFF),
                     shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2.withValues(alpha: .85), width: 1.2)),
                   ),
                   child: Icon(
@@ -1212,7 +1213,7 @@ class NoteLangButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
           shape: const SlantBorder(slant: 5),
-          gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+          gradient: on ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
         ),
         child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, height: 1, color: on ? G.onGold : C.hi.withValues(alpha: noEn ? EnMissing.dim : (Duo.light ? .75 : .6)))),
       );
@@ -1235,7 +1236,7 @@ class NoteLangButton extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: ShapeDecoration(
-                color: const Duo(0xE6121830, 0xE6FFFDF6),
+                color: const Duo(0xE6121830, 0xE6FFFFFF),
                 shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
@@ -1261,7 +1262,7 @@ class NoteLangSoonStrip extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.1)),
-          gradient: const LinearGradient(colors: [Duo(0xFF3A2C0C, 0xFFF9F2E1), Duo(0xFF181A26, 0xFFFFFDF6)], stops: [0, .75]),
+          gradient: const OpLinear(colors: [Duo(0xFF3A2C0C, 0xFFF3F6FA), Duo(0xFF181A26, 0xFFFFFFFF)], stops: [0, .75]),
         ),
         child: Row(children: [
           const Icon(Icons.translate_rounded, size: 16, color: G.gold1),
@@ -1283,7 +1284,7 @@ class ReaderControls extends StatelessWidget {
   final bool visible;
   final VoidCallback onExit, onPoke;
 
-  static const _panel = Duo(0xF0101524, 0xF0FFFDF6);
+  static const _panel = Duo(0xF0101524, 0xF0FFFFFF);
 
   @override
   Widget build(BuildContext context) {

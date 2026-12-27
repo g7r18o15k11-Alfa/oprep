@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_avatar/oprep_avatar.dart';
 import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 
+import 'package:oprep_style/plain.dart';
 import 'core/app_state.dart' show appExams;
 import 'core/tts.dart';
 import 'engine/schedule.dart';
 import 'screens/arcade.dart';
 import 'widgets/common.dart';
+import 'widgets/player/player_badge.dart' show PlainInitial;
 import 'widgets/voice_button.dart';
 
 /// दूसरे agents के packages (oprep_physical, oprep_avatar) से जुड़ाव।
@@ -30,8 +32,10 @@ class Integrations {
       const PhysicalScreen();
 
   /// कार्टून योद्धा — सबके लिए एक ही; लेवल के साथ armour/gear
-  static Widget avatar({required int level, required double size, Set<String> equipped = const {}, bool animate = true}) =>
-      WarriorAvatar(level: WarriorLevel.values[level.clamp(0, WarriorLevel.values.length - 1)], equipped: equipped, size: size, animate: animate);
+  /// सादे (लाइट) रूप में सूची के छोटे चेहरे: नाम का पहला अक्षर, नाम न हो तो व्यक्ति का चिह्न। योद्धा केवल उसकी अपनी दुकान में।
+  static Widget avatar({required int level, required double size, Set<String> equipped = const {}, bool animate = true, String? name}) => Plain.on
+      ? PlainInitial(name ?? '', size: size)
+      : WarriorAvatar(level: WarriorLevel.values[level.clamp(0, WarriorLevel.values.length - 1)], equipped: equipped, size: size, animate: animate);
 }
 
 /// फ़िज़िकल टैब (oprep_physical.PhysicalHome) — डेटा ऐप की storage में, सिक्के ऐप के खाते में।

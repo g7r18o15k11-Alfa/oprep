@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -603,7 +604,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           RunBandBoxes(s: s, rule: r, strip: true, lit: sc == null ? null : runBandIndex(sc)),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी
+            borderRadius: opRadius(99), // oval-ok: प्रगति-पट्टी
             child: LinearProgressIndicator(value: t.progress, minHeight: 10, backgroundColor: PC.line, color: PC.lime),
           ),
           const SizedBox(height: 12),

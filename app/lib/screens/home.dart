@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -123,7 +124,7 @@ class AajExamBar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 1, 8, 1),
             decoration: const ShapeDecoration(
               shape: shape,
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFCDBF95), Duo(0xFF141C3D, 0xFFF4EBD3)]),
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFFFFFFF), Duo(0xFF141C3D, 0xFFFFFFFF)]),
             ),
             child: Row(
               children: [
@@ -200,8 +201,8 @@ class _ExamArrowPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = w
       ..color = c;
-    canvas.drawPath(path, line(G.gold2.withValues(alpha: .18 + .3 * k), 10));
-    canvas.drawPath(path, line(G.gold1, 5.5));
+    if (!Plain.on) canvas.drawPath(path, line(G.gold2.withValues(alpha: .18 + .3 * k), 10));
+    canvas.drawPath(path, line(G.gold1, Plain.on ? 2.6 : 5.5));
   }
 
   @override
@@ -262,8 +263,8 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
             padding: EdgeInsets.fromLTRB(narrow ? 6 : 9, 0, narrow ? 7 : 10, 0),
             decoration: ShapeDecoration(
               shape: shape,
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Color(0xFFA5121D)]),
-              shadows: [const BoxShadow(color: G.dangerLip, offset: Offset(0, 2)), BoxShadow(color: G.danger2.withValues(alpha: .35 + .35 * _c.value), blurRadius: 6 + 8 * _c.value)],
+              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Duo(0xFFA5121D, 0xFFC02020)]),
+              shadows: [const OpGlow(color: G.dangerLip, offset: Offset(0, 2)), OpGlow(color: G.danger2.withValues(alpha: .35 + .35 * _c.value), blurRadius: 6 + 8 * _c.value)],
             ),
             child: child,
           ),
@@ -295,7 +296,7 @@ Future<void> pickExam(BuildContext context) async {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFFFF),
     builder: (c) => ExamSwitchSheet(
       onDone: (msg) {
         Navigator.pop(c);
@@ -442,7 +443,7 @@ class LangPair extends StatelessWidget {
   final bool dimEn;
   final ValueChanged<String> onPick;
 
-  Widget _seg(String id, String label) {
+  Widget _seg(String id, String label, bool inBar) {
     final on = hi == (id == 'hi');
     return Semantics(
       button: true,
@@ -461,13 +462,15 @@ class LangPair extends StatelessWidget {
               height: 28,
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 9),
-              decoration: ShapeDecoration(
-                shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.1)),
+              decoration: inBar
+                  ? ShapeDecoration(color: on ? Plain.white : Plain.blue, shape: const SlantBorder(side: BorderSide(color: Plain.white)))
+                  : ShapeDecoration(
+                shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.1)),
                 gradient: on
-                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : const LinearGradient(colors: [Duo(0xFF1C2342, 0xFFF4EBD3), Duo(0xFF151A33, 0xFFF4EBD3)]),
+                    ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : const OpLinear(colors: [Duo(0xFF1C2342, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF3F6FA)]),
               ),
-              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, height: 1.1, color: on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
+              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, height: 1.1, color: inBar ? (on ? Plain.blue : Plain.white) : on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
             ),
           ),
         ),
@@ -476,7 +479,11 @@ class LangPair extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Row(key: const ValueKey('lang_chip'), mainAxisSize: MainAxisSize.min, children: [_seg('hi', 'हिंदी'), const SizedBox(width: 2), _seg('en', 'English')]);
+  Widget build(BuildContext context) {
+    // सादे रूप की नीली शीर्षक-पट्टी पर: चुना = सफ़ेद भराव
+    final inBar = Plain.on && context.findAncestorWidgetOfExactType<AppBar>() != null;
+    return Row(key: const ValueKey('lang_chip'), mainAxisSize: MainAxisSize.min, children: [_seg('hi', 'हिंदी', inBar), SizedBox(width: inBar ? 4 : 2), _seg('en', 'English', inBar)]);
+  }
 }
 
 /// षट्कोण आकार (अवतार का सुनहरा फ़्रेम)
@@ -485,6 +492,7 @@ class HexClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size s) {
     final w = s.width, h = s.height;
+    if (Plain.on) return Path()..addOval(Offset.zero & s);
     return Path()
       ..moveTo(w * .5, 0)
       ..lineTo(w, h * .25)
@@ -577,7 +585,7 @@ class StudyBar extends StatelessWidget {
   final int hours;
   final double height;
 
-  static const colors = [Duo(0xFFEFFAD0, 0xFF4E650B), Duo(0xFFC9F24D, 0xFF4D6407), Duo(0xFF8FD14F, 0xFF42691B), Duo(0xFF4CAF50, 0xFF2E6B31), Color(0xFF2E7D32)];
+  static const colors = [Duo(0xFFEFFAD0, 0xFF1457B8), Duo(0xFFC9F24D, 0xFF1457B8), Duo(0xFF8FD14F, 0xFF1457B8), Duo(0xFF4CAF50, 0xFF157A3C), Duo(0xFF2E7D32, 0xFF157A3C)];
   static const stops = [0.0, 0.25, 0.5, 0.75, 1.0];
 
   /// पट्टी पर किसी जगह का रंग (प्रतिशत के अंक भी इसी रंग में)।
@@ -661,7 +669,7 @@ class CampusCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
           color: C.card2,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: opRadius(12),
           border: Border.all(color: C.line),
         ),
         child: Column(

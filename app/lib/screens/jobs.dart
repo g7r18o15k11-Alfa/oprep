@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/label_en.dart';
@@ -247,7 +248,7 @@ class VacancyDeadline extends StatelessWidget {
     } else {
       text = closed ? d : (left == 0 ? s.f('ga_vac_today', {'d': d}) : s.f('ga_vac_left', {'d': d, 'n': left!}));
     }
-    final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Duo(0xFFFF7A7A, 0xFFBD0505));
+    final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Duo(0xFFFF7A7A, 0xFFC02020));
     return Row(
       children: [
         Text('⏳ ', style: TextStyle(fontSize: 13, color: c)),

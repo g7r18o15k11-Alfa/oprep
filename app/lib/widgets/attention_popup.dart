@@ -10,6 +10,7 @@
 // बटन: बड़ा primary, छोटा secondary, ऊपर × (बंद = बाद में; कुछ मिटता नहीं), नीचे एक वैकल्पिक link ("और 2 चैलेंज")।
 // वैकल्पिक countdown: [remainingMs] 0 होते ही popup अपने-आप बंद ([onExpire])। हर callback popup बंद होने के *बाद* चलता है
 // (navigator का साफ़ context मिलता है — नया पन्ना खोलना सुरक्षित)।
+import 'package:oprep_style/plain.dart';
 import '../core/safe_notifier.dart';
 import 'dart:async';
 
@@ -318,7 +319,7 @@ class _AttentionPopupState extends State<AttentionPopup> {
                         height: 56,
                         child: FilledButton.icon(
                           key: const ValueKey('attn_primary'),
-                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.onAccent, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.onAccent, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: opRadius(16))),
                           onPressed: () => _close('primary'),
                           icon: Icon(it.primaryIcon ?? Icons.check_rounded),
                           label: Text(it.primaryLabel),
@@ -361,7 +362,7 @@ class AttentionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: C.tint(color, .14), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: .5))),
+        decoration: BoxDecoration(color: C.tint(color, .14), borderRadius: opRadius(20), border: Border.all(color: color.withValues(alpha: .5))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 5),

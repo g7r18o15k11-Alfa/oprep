@@ -2,6 +2,7 @@
 // अभिकथन–कारण = लेबल वाली दो पंक्तियाँ; विकल्प-कूट ("A-2, B-1 …") = बराबर चौड़ाई के छोटे खाने।
 // बनावट साफ़ न मिले तो मूल पाठ (पंक्ति-विराम सहित) — कभी आधी-अधूरी तालिका नहीं।
 
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:oprep_style/oprep_style.dart' show codeText, isReasoning;
@@ -107,7 +108,7 @@ class QuestionFigure extends StatelessWidget {
           child: Container(
             height: dense ? 130 : 170,
             padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: opRadius(8)),
             child: Stack(children: [
               Center(child: Image(image: fig.image, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.black54))),
               const Align(alignment: Alignment.bottomRight, child: Icon(Icons.zoom_in_rounded, color: Colors.black54, size: 20)),
@@ -196,7 +197,7 @@ class MatchTable extends StatelessWidget {
       return Table(
         columnWidths: const {0: FlexColumnWidth(), 1: FlexColumnWidth()},
         defaultVerticalAlignment: TableCellVerticalAlignment.top,
-        border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(12)),
+        border: TableBorder.all(color: C.line, borderRadius: opRadius(12)),
         children: [
           TableRow(decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), children: [head(h1), head(h2)]),
           for (var i = 0; i < rows; i++)
@@ -236,7 +237,7 @@ class _Label extends StatelessWidget {
         margin: const EdgeInsets.only(top: 1),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-            color: color == null ? C.card2 : C.tint(color!, .28), borderRadius: BorderRadius.circular(6), border: Border.all(color: color?.withValues(alpha: .6) ?? C.line)),
+            color: color == null ? C.card2 : C.tint(color!, .28), borderRadius: opRadius(6), border: Border.all(color: color?.withValues(alpha: .6) ?? C.line)),
         child: Text(text, style: numStyle(narrow ? 11 : 12.5, color: color ?? C.muted).copyWith(height: 1.1, fontWeight: FontWeight.w700)),
       );
 }
@@ -307,7 +308,7 @@ class MatchAnswerTable extends StatelessWidget {
         Table(
           key: const ValueKey('match_answer_table'),
           defaultVerticalAlignment: TableCellVerticalAlignment.top,
-          border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(8)),
+          border: TableBorder.all(color: C.line, borderRadius: opRadius(8)),
           children: [
             TableRow(
               decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: const BorderRadius.vertical(top: Radius.circular(8))),

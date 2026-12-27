@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -141,11 +142,11 @@ class _NodeView extends StatelessWidget {
             ),
             gradient: node.locked
                 ? null
-                : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, Duo.light ? 0.1 : 0.3)!, c, Color.lerp(c, Duo.light ? Colors.black : AC.bg, Duo.light ? 0.15 : 0.4)!]),
+                : OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [opShade(c, Colors.white, Duo.light ? 0.1 : 0.3), c, Color.lerp(c, Duo.light ? Colors.black : AC.bg, Duo.light ? 0.15 : 0.4)!]),
             color: node.locked ? AC.card : null,
             shadows: [
-              BoxShadow(color: Color.lerp(c, AC.bg, 0.55)!, offset: const Offset(0, 5)),
-              if (node.current) BoxShadow(color: c.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 2),
+              OpGlow(color: Color.lerp(c, AC.bg, 0.55)!, offset: const Offset(0, 5)),
+              if (node.current) OpGlow(color: c.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 2),
             ],
           ),
           alignment: Alignment.center,
@@ -311,7 +312,7 @@ class _ModeBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = SlantBorder(slant: 9, side: BorderSide(color: color.withValues(alpha: 0.75), width: 1.4));
-    final fill = LinearGradient(
+    final fill = OpLinear(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [Color.lerp(AC.card, color, 0.26)!, Color.lerp(AC.card2, color, 0.10)!],
@@ -363,7 +364,7 @@ class _ModeBtn extends StatelessWidget {
             decoration: ShapeDecoration(
               shape: shape,
               gradient: fill,
-              shadows: [BoxShadow(color: Color.lerp(color, Colors.black, 0.7)!, offset: const Offset(0, 3))],
+              shadows: [OpGlow(color: opShade(color, Colors.black, 0.7), offset: const Offset(0, 3))],
             ),
             child: child,
           ),
@@ -490,7 +491,7 @@ class LevelDock extends StatelessWidget {
       key: const ValueKey('level_dock'),
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
         border: Border(top: BorderSide(color: color.withValues(alpha: 0.7), width: 2)),
       ),
       child: Column(
@@ -814,7 +815,7 @@ class _McqRunnerState extends State<McqRunner> with SingleTickerProviderStateMix
                         height: 4,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: [widget.accent.withValues(alpha: 0), widget.accent, widget.accent.withValues(alpha: 0)]),
+                            gradient: OpLinear(colors: [widget.accent.withValues(alpha: 0), widget.accent, widget.accent.withValues(alpha: 0)]),
                           ),
                         ),
                       ),
