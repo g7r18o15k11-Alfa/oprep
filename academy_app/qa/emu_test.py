@@ -133,11 +133,26 @@ def main():
         here = os.path.dirname(os.path.abspath(__file__)); subprocess.run(['adb', 'push', here + '/due_fake.xls', '/sdcard/Download/due_fake.xls'], timeout=60)
         sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/due_fake.xls'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(3)
         js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('फ़ाइल चुनने का पन्ना खुला', PKG + '/.MainActivity' not in t, t); shot('06_file')
-        for _ in range(3):
-            if PKG + '/.MainActivity' in top(): say('  फ़ाइल-चयन अपने-आप बंद हुआ, दोबारा खोला'); js('A.dueFile(); 1'); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3)
+        # Android 11 का फ़ाइल-चयन कभी-कभी कोई टैप नहीं लेता: न चुने तो उसे बंद करके दोबारा खोलना, आख़िरी बार कीबोर्ड से। फ़ाइल सच में पढ़ी गई या नहीं, यह नीचे की जाँच ही तय करती है
+        for n in range(4):
+            if PKG + '/.MainActivity' in top(): say('  फ़ाइल-चयन दोबारा खोला', n); js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3)
             m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', clear())
-            if m: x = [int(v) for v in m.groups()]; X, Y = (x[0] + x[2]) // 2, (x[1] + x[3]) // 2; sh(f'input tap {X} {Y}'); time.sleep(4); 'PickActivity' in top() and (say('  पहला टैप नहीं लगा, पंक्ति पर दबाकर दोबारा'), sh(f'input swipe {X} {Y} {X} {Y} 90'), time.sleep(4)); 'PickActivity' in top() and (say('  फिर भी नहीं, कीबोर्ड से'), [(sh('input keyevent 61'), time.sleep(.4)) for _ in range(12) if not re.search(r'due_fake\.xls', (re.search(r'<node[^>]*focused="true".*', (sh('uiautomator dump /data/local/tmp/u.xml'), sh('cat /data/local/tmp/u.xml'))[1]) or [''])[0][:3000])], sh('input keyevent 66'), time.sleep(4)); shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x); break
-            time.sleep(2)
+            if not m: time.sleep(2); continue
+            x = [int(v) for v in m.groups()]; X, Y = (x[0] + x[2]) // 2, (x[1] + x[3]) // 2
+            sh(f'input tap {X} {Y}'); time.sleep(4)
+            if 'PickActivity' in top(): sh(f'input swipe {X} {Y} {X} {Y} 90'); time.sleep(4)
+            if 'PickActivity' in top() and n == 3:
+                for _ in range(12):
+                    sh('input keyevent 61'); time.sleep(.4); sh('uiautomator dump /data/local/tmp/u.xml')
+                    f = re.search(r'<node[^>]*focused="true".*', sh('cat /data/local/tmp/u.xml'))
+                    if f and 'due_fake.xls' in f[0][:3000]: break
+                sh('input keyevent 66'); time.sleep(4)
+            shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x)
+            if 'PickActivity' not in top(): break
+            if n < 3:
+                for _ in range(3):
+                    if 'PickActivity' in top(): sh('input keyevent 4'); time.sleep(1.5)
+                if PKG not in top(): sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
         till(lambda: PKG + '/.MainActivity' in top()); time.sleep(3)
         if PKG + '/.MainActivity' not in top(): sh('input keyevent 4'); time.sleep(1); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
         r = js("(() => { const o = tops(); return o && o.m ? o.m.n + '|' + o.m.total : (o && o.t) + '|' + S.toast; })()"); check('चुनी हुई .xls फ़ोन में पढ़ी गई', '8|10550' in str(r), [bool(m), r, js("(() => { const e = dueRead.e; return e.isConnected + ' ' + e.files.length + ' ' + dueRead.err + ' ' + navigator.userAgent.match(/Chrome.[0-9]+/); })()")]); shot('07_due'); js("S.stack = []; draw(1); 1")
