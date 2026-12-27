@@ -1,4 +1,5 @@
 // माइंड मैप का ताला = ऐप का ताला। दोनों सूचियों में एक भी टॉपिक का फ़र्क आए तो यह टेस्ट गिरेगा।
+import 'dart:io';
 // चलाएँ: flutter test test/mind_map_access_test.dart
 import 'dart:convert';
 
@@ -187,4 +188,11 @@ void main() {
       await teardown(t);
     });
   }
+
+  test('मैप के पैकेज में कोई चाबी, अनलॉक-कोड या भुगतान नहीं (APK और repo दोनों से पढ़ा जा सकता है)', () {
+    for (final f in ['app.js', 'index.html', 'data/catalog.js']) {
+      final s = File('assets/mindmap/www/$f').readAsStringSync();
+      expect(RegExp(r'secret|sha256|checkCode|codeHash|upi://', caseSensitive: false).firstMatch(s)?.group(0), isNull, reason: f);
+    }
+  });
 }
