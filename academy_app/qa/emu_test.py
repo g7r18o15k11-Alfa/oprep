@@ -24,7 +24,7 @@ def top(): return sh("dumpsys activity activities | grep -m2 -E 'ResumedActivity
 def clear():
     """दूसरे ऐप (जैसे emulator का लॉन्चर) का "isn't responding" डिब्बा सामने हो तो "Wait" दबाकर हटाना, वरना हर टैप और वापस बटन उसी में जाता है। हमारे ऐप का अटकना अंत में am_anr से पकड़ा जाता है"""
     for _ in range(3):
-        sh('uiautomator dump /sdcard/u.xml'); u = sh('cat /sdcard/u.xml'); w = re.search(r"text=\"([^\"]*(?:isn.{1,6}t responding|keeps stopping))", u)
+        sh('uiautomator dump /data/local/tmp/u.xml'); u = sh('cat /data/local/tmp/u.xml'); w = re.search(r"text=\"([^\"]*(?:isn.{1,6}t responding|keeps stopping))", u)
         if not w: return u
         m = next(filter(None, (re.search(r'text="' + b + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', u) for b in ('Wait', 'Close app'))), None); say('  डिब्बा हटाया:', w[1])
         if not m: return u
@@ -71,7 +71,12 @@ def why():
     return sh(f'dumpsys activity exit-info {PKG} | head -40') + '\n' + sh('ls -la /data/tombstones; cat /proc/meminfo | head -3') + '\n' + sh("logcat -d -b all -t 6000 | grep -E 'am_kill|am_proc_died|am_crash|lmkd|lowmemory|Fatal signal|Killing|has died' | tail -25")
 
 
-def crashed(): return re.findall(r'FATAL EXCEPTION[\s\S]{0,700}', adb('logcat', '-d', '-s', 'AndroidRuntime:E'))
+def crashed():
+    """केवल हमारे ऐप के क्रैश; दूसरे ऐप (जैसे Android 11 का फ़ाइल-चयन) गिरे तो लॉग में लिखना"""
+    a = re.findall(r'FATAL EXCEPTION[\s\S]*?(?=FATAL EXCEPTION|$)', adb('logcat', '-d', '-s', 'AndroidRuntime:E')); ours = [c for c in a if f'Process: {PKG}' in c or 'Process: ' not in c]
+    for c in a:
+        if c not in ours: say('  दूसरे ऐप का क्रैश:', c[:400].replace('\n', ' | '))
+    return ours
 
 
 def main():
@@ -115,15 +120,16 @@ def main():
     else:   # अनुमति के बिना वाली APK: SMS ऐप लिखे संदेश के साथ खुले
         check('APK में SMS भेजने की अनुमति नहीं', 'SEND_SMS' not in sh(f'dumpsys package {PKG}'))
         r = js("N.ask('smsOpen','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। ALFA ACADEMY').then(JSON.stringify)"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(4); t = top(); check('SMS ऐप खुला', '"ok":true' in str(r) and 'messaging' in t, [r, t]); shot('05_sms')
-        sh('uiautomator dump /sdcard/u.xml'); u = sh('cat /sdcard/u.xml'); say('  SMS ऐप में लिखा दिखा:', 'फ़ीस बाकी है' in u, '| नंबर:', bool(re.search(r'90000\s*00001', u)))
+        sh('uiautomator dump /data/local/tmp/u.xml'); u = sh('cat /data/local/tmp/u.xml'); say('  SMS ऐप में लिखा दिखा:', 'फ़ीस बाकी है' in u, '| नंबर:', bool(re.search(r'90000\s*00001', u)))
         sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); check('SMS ऐप से लौटने पर ऐप वही', js("S.tab") is not None and PKG in top())
         # बकाया की फ़ाइल: फ़ोन का असली फ़ाइल-चयन, और .xls इसी WebView में पढ़ी जाए
         here = os.path.dirname(os.path.abspath(__file__)); subprocess.run(['adb', 'push', here + '/due_fake.xls', '/sdcard/Download/due_fake.xls'], timeout=60)
         sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/due_fake.xls'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(3)
         js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('फ़ाइल चुनने का पन्ना खुला', PKG + '/.MainActivity' not in t, t); shot('06_file')
         for _ in range(3):
+            if PKG + '/.MainActivity' in top(): say('  फ़ाइल-चयन अपने-आप बंद हुआ, दोबारा खोला'); js('A.dueFile(); 1'); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3)
             m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', clear())
-            if m: x = [int(v) for v in m.groups()]; X, Y = (x[0] + x[2]) // 2, (x[1] + x[3]) // 2; sh(f'input tap {X} {Y}'); time.sleep(4); 'PickActivity' in top() and (say('  पहला टैप नहीं लगा, पंक्ति पर दबाकर दोबारा'), sh(f'input swipe {X} {Y} {X} {Y} 90'), time.sleep(4)); 'PickActivity' in top() and (say('  फिर भी नहीं, कीबोर्ड से'), [(sh('input keyevent 61'), time.sleep(.4)) for _ in range(12) if not re.search(r'due_fake\.xls', (re.search(r'<node[^>]*focused="true".*', (sh('uiautomator dump /sdcard/u.xml'), sh('cat /sdcard/u.xml'))[1]) or [''])[0][:3000])], sh('input keyevent 66'), time.sleep(4)); shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x); break
+            if m: x = [int(v) for v in m.groups()]; X, Y = (x[0] + x[2]) // 2, (x[1] + x[3]) // 2; sh(f'input tap {X} {Y}'); time.sleep(4); 'PickActivity' in top() and (say('  पहला टैप नहीं लगा, पंक्ति पर दबाकर दोबारा'), sh(f'input swipe {X} {Y} {X} {Y} 90'), time.sleep(4)); 'PickActivity' in top() and (say('  फिर भी नहीं, कीबोर्ड से'), [(sh('input keyevent 61'), time.sleep(.4)) for _ in range(12) if not re.search(r'due_fake\.xls', (re.search(r'<node[^>]*focused="true".*', (sh('uiautomator dump /data/local/tmp/u.xml'), sh('cat /data/local/tmp/u.xml'))[1]) or [''])[0][:3000])], sh('input keyevent 66'), time.sleep(4)); shot('06_tap'); say('  चुनने के बाद ऊपर:', top().strip()[-120:], x); break
             time.sleep(2)
         till(lambda: PKG + '/.MainActivity' in top()); time.sleep(3)
         if PKG + '/.MainActivity' not in top(): sh('input keyevent 4'); time.sleep(1); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
