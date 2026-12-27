@@ -116,7 +116,7 @@ def main():
             time.sleep(2)
         till(lambda: PKG + '/.MainActivity' in top()); time.sleep(3)
         if PKG + '/.MainActivity' not in top(): sh('input keyevent 4'); time.sleep(1); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
-        r = js("(() => { const o = tops(); return o && o.m ? o.m.n + '|' + o.m.total : (o && o.t) + '|' + S.toast; })()"); check('चुनी हुई .xls फ़ोन में पढ़ी गई', '8|10550' in str(r), [bool(m), r]); shot('07_due'); js("S.stack = []; draw(1); 1")
+        r = js("(() => { const o = tops(); return o && o.m ? o.m.n + '|' + o.m.total : (o && o.t) + '|' + S.toast; })()"); check('चुनी हुई .xls फ़ोन में पढ़ी गई', '8|10550' in str(r), [bool(m), r, js("(() => { const e = dueRead.e; return e.isConnected + ' ' + e.files.length + ' ' + dueRead.err + ' ' + navigator.userAgent.match(/Chrome.[0-9]+/); })()")]); shot('07_due'); js("S.stack = []; draw(1); 1")
         js("Android.call('9000000001')"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('कॉल: फ़ोन का डायलर खुला, ख़ुद कॉल नहीं लगी', 'dialer' in t and 'CALL_PHONE' not in sh(f'dumpsys package {PKG}') and 'mCallState=0' in sh('dumpsys telephony.registry | grep -m1 mCallState='), t); shot('05_dial')
         sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
     # कैमरा
