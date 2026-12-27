@@ -119,7 +119,7 @@ def fill(topics):
             f = r['img'] + '.webp'
             shutil.copyfile(os.path.join(SRC, 'fig', f), os.path.join(DIA, f))
             hi, en = r.get('cap') or ('प्रश्न का चित्र (छूकर बड़ा करें)', 'Picture for this question (tap to enlarge)')
-            index.append({'id': r['img'], 'file': f, 'caption_hi': hi, 'caption_en': en, 'source': 'भारतीय सेना का GD नमूना पेपर'})
+            index.append({'id': r['img'], 'file': f, 'caption_hi': hi, 'caption_en': en, 'source': 'भारतीय सेना का GD नमूना पेपर', 'use': 'question'})
     write(ip, index)
     return out
 

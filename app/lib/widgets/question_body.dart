@@ -8,6 +8,7 @@ import 'package:oprep_style/oprep_style.dart' show codeText, isReasoning;
 
 import '../content/models.dart';
 import '../content/qlayout.dart';
+import '../content/repo.dart' show Diagram;
 import '../core/l10n.dart';
 import 'common.dart';
 
@@ -77,15 +78,65 @@ class QuestionBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final lay = questionLayout(q, lang);
     final text = q.text(lang);
-    return switch (lay) {
+    final body = switch (lay) {
       MatchLayout m when !table => _stem([m.stem, m.tail].where((x) => x.isNotEmpty).join('\n'), dense),
       MatchLayout m => _MatchView(m: m, lang: lang, dense: dense),
       ListLayout l => _ListView(l: l, dense: dense, reasoning: isReasoning(q.subject)),
       AssertionLayout a => _AssertionView(a: a, dense: dense),
       _ => _stem(breakLines(text), dense, isReasoning(q.subject)),
     };
+    final fig = q.img == null ? null : AppScope.of(context).repo.diagram(q.img!);
+    if (fig == null || !fig.inQuestion) return body;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, SizedBox(height: dense ? 6 : 10), QuestionFigure(fig, lang: lang, dense: dense)]);
   }
 }
+
+/// प्रश्न के साथ का चित्र (सफ़ेद काग़ज़ पर, ताकि काली रेखाएँ दोनों रूपों में दिखें); छूने पर बड़ा
+class QuestionFigure extends StatelessWidget {
+  const QuestionFigure(this.fig, {super.key, required this.lang, this.dense = false});
+  final Diagram fig;
+  final String lang;
+  final bool dense;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: fig.caption(lang),
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () => Navigator.push(context, page(DiagramZoom(diagram: fig, lang: lang))),
+          child: Container(
+            height: dense ? 130 : 170,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            child: Stack(children: [
+              Center(child: Image(image: fig.image, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.black54))),
+              const Align(alignment: Alignment.bottomRight, child: Icon(Icons.zoom_in_rounded, color: Colors.black54, size: 20)),
+            ]),
+          ),
+        ),
+      );
+}
+
+class DiagramZoom extends StatelessWidget {
+  const DiagramZoom({super.key, required this.diagram, required this.lang});
+  final Diagram diagram;
+  final String lang;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: BarTitle(diagram.caption(lang))),
+        body: Column(children: [
+          Expanded(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 6,
+              child: Center(child: Container(color: C.bg, child: Image(image: diagram.image, fit: BoxFit.contain))),
+            ),
+          ),
+          if (diagram.credit != null) Padding(padding: const EdgeInsets.all(12), child: Text(diagram.credit!, style: tiny, textAlign: TextAlign.center)),
+        ]),
+      );
+}
+
 
 Widget _stem(String s, bool dense, [bool r = false]) => codeText(s, reasoning: r, style: dense ? questionStyle.copyWith(fontSize: 14.5) : questionStyle);
 Widget _tail(String s, bool dense, [bool r = false]) => Padding(

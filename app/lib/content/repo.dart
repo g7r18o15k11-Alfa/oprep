@@ -79,8 +79,11 @@ Future<Object?> syncDecoder(Uint8List bytes) async => _gunzipJson(bytes);
 
 /// चित्र (DIAGRAM agent की फ़ाइलें, build.py बंडल करता है): शीर्षक + स्रोत/लाइसेंस
 class Diagram {
-  Diagram({required this.id, required this.image, required this.captionHi, this.captionEn, this.source, this.licence});
+  Diagram({required this.id, required this.image, required this.captionHi, this.captionEn, this.source, this.licence, this.inQuestion = false});
   final String id, captionHi;
+
+  /// चित्र प्रश्न का ही हिस्सा है (बिना उसके हल नहीं): प्रश्न के साथ दिखे। वरना व्याख्या के साथ, उत्तर के बाद।
+  final bool inQuestion;
   final String? captionEn, source, licence;
   final ImageProvider image;
   String caption(String lang) => lang == 'en' && captionEn != null ? captionEn! : captionHi;
@@ -157,6 +160,7 @@ class ContentRepo {
         captionEn: d['caption_en'] as String?,
         source: d['source'] as String?,
         licence: d['licence'] as String?,
+        inQuestion: d['use'] == 'question',
       );
     }
   }

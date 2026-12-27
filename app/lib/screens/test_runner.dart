@@ -1081,7 +1081,7 @@ class QuestionView extends StatelessWidget {
             ],
           ]),
         ),
-        if (diagram != null) ...[
+        if (diagram != null && !diagram.inQuestion) ...[
           const SizedBox(height: 12),
           DiagramCard(diagram: diagram, lang: show),
         ],
@@ -1216,7 +1216,7 @@ class DiagramCard extends StatelessWidget {
     final img = diagram.image;
     return Box(
       padding: const EdgeInsets.all(10),
-      onTap: () => Navigator.push(context, page(_DiagramZoom(diagram: diagram, lang: lang))),
+      onTap: () => Navigator.push(context, page(DiagramZoom(diagram: diagram, lang: lang))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
@@ -1236,26 +1236,6 @@ class DiagramCard extends StatelessWidget {
       ]),
     );
   }
-}
-
-class _DiagramZoom extends StatelessWidget {
-  const _DiagramZoom({required this.diagram, required this.lang});
-  final Diagram diagram;
-  final String lang;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: BarTitle(diagram.caption(lang))),
-        body: Column(children: [
-          Expanded(
-            child: InteractiveViewer(
-              minScale: 1,
-              maxScale: 6,
-              child: Center(child: Container(color: C.bg, child: Image(image: diagram.image, fit: BoxFit.contain))),
-            ),
-          ),
-          if (diagram.credit != null) Padding(padding: const EdgeInsets.all(12), child: Text(diagram.credit!, style: tiny, textAlign: TextAlign.center)),
-        ]),
-      );
 }
 
 enum OptState { idle, selected, correct, wrong }
