@@ -1782,6 +1782,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               ),
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            s.t('ait_google'),
+            key: const ValueKey('ait_google'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.35),
+          ),
+        ),
       ],
     );
   }
