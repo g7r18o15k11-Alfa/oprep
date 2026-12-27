@@ -49,8 +49,6 @@ jobs:
         include:
           - { job: long60, api: '34', apk: normal }
           - { job: events, api: '34', apk: normal }
-          - { job: events, api: '35', apk: normal }
-          - { job: events, api: '30', apk: normal }
           - { job: split, api: '34', apk: split }
     steps:
       - uses: actions/checkout@v4

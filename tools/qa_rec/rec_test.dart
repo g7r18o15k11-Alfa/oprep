@@ -68,9 +68,10 @@ final flash = ValueNotifier(false);
 late AudioPlayer player;
 
 Future<void> marker(WidgetTester t) async {
+  await player.stop(); // SoundPool: बिना stop के दूसरी बार नहीं बजता
   flash.value = true;
   unawaited(player.resume());
-  await wait(t, 200);
+  await wait(t, 500);
   flash.value = false;
 }
 

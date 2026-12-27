@@ -38,7 +38,7 @@ def boot():
         if sh("getprop sys.boot_completed") == "1": break
         time.sleep(3)
     adb("root"); time.sleep(3); adb("wait-for-device"); time.sleep(15)
-    sh("input keyevent 82"); sh("settings put global window_animation_scale 0")
+    sh("input keyevent 82"); sh("settings put global window_animation_scale 0"); sh("settings put global hide_error_dialogs 1")
 def act(name, what):
     if what == "consent": consent(name)
     elif what == "call":
@@ -96,7 +96,7 @@ def check(name, vs, sync=True):
         if not j.get("streams"): say("FAIL फ़ाइल नहीं खुली", v); continue
         say(name, v, "MB", int(j["format"]["size"]) // 1_000_000, "sec", j["format"]["duration"], [(s["codec_name"], s.get("width"), s.get("height"), s["duration"], s.get("nb_frames")) for s in j["streams"]])
         e = ff("ffmpeg", "-v", "error", "-i", p, "-fps_mode", "passthrough", "-f", "null", "-")
-        bad = [x for x in e.stderr.splitlines() if x.strip() and "monotonically" not in x]  # बराबर dts केवल null muxer की शिकायत है
+        bad = [x for x in e.stderr.splitlines() if x.strip() and "monotonically" not in x and "Last message repeated" not in x]  # बराबर dts केवल null muxer की शिकायत है
         say("OK पूरा decode" if e.returncode == 0 and not bad else "FAIL decode " + " ".join(bad)[:300])
         d = float(j["format"]["duration"])
         for i, at in enumerate((3, d / 2, max(0, d - 2))): ff("ffmpeg", "-y", "-v", "error", "-ss", str(at), "-i", p, "-frames:v", "1", "-vf", "scale=360:-2", f"{OUT}/{name}_{v}_{i}.jpg")
