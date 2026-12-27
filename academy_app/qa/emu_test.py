@@ -1,5 +1,5 @@
 """असली Android emulator पर अकादमी ऐप: खोल का हर पुल (भंडार, PDF, फ़ाइल, SMS, कैमरा, अलर्ट) और पूरा रास्ता। छात्र और Google दोनों नकली।"""
-import json, re, subprocess, sys, time, urllib.request
+import json, os, re, subprocess, sys, time, urllib.request
 import websocket
 
 PKG, OUT, PAGE = 'in.alfaacademy.academy', sys.argv[1], open(sys.argv[2], encoding='utf8').read()
