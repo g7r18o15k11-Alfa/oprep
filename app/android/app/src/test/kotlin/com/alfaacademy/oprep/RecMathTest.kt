@@ -49,6 +49,7 @@ class RecMathTest {
             worst = maxOf(worst, now - p.advance(n))
         }
         assertTrue("$worst", worst <= 2_050_000)
+        assertTrue("${p.lostMs}", p.lostMs in 270_000..285_000) // लगभग आधी आवाज़ छूटी, और गिनी गई
     }
 
     @Test fun batchKeepsAllSoundWhenEachCallIsSlow() {
@@ -63,6 +64,7 @@ class RecMathTest {
             next = ms * 1000
         }
         assertTrue(next - made * 1_000_000L / 44100 < 100_000)
+        assertEquals(0L, p.lost)
     }
 
     @Test fun fifoDropsOldestAndPadsSilence() {

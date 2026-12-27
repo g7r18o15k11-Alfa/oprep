@@ -3913,4 +3913,5 @@ const Map<String, String> stringsEn = {
   'aitn_ex3': 'Why is Rajya Sabha never dissolved?',
   'aitn_ex4_t': 'Maths',
   'aitn_ex4': 'Quick way to find 15%?',
+  'rs_audio_lost': 'Your phone slowed down, so about {n} seconds of sound were missed in places.',
 };

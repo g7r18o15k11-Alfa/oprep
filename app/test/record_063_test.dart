@@ -188,6 +188,23 @@ void main() {
     }
   });
 
+  for (final lang in ['hi', 'en']) {
+    testWidgets('$lang: छूटी आवाज़ शेयर-पन्ने पर लिखी मिले, न छूटी हो तो कुछ नहीं', (t) async {
+      _phone(t);
+      final st = await seeded(t, lang: lang);
+      for (final ms in [0, 4200]) {
+        final r = RecordResult.from({'ok': true, 'gallery': 'content://1', 'seconds': 300, 'audioLostMs': ms});
+        await t.pumpWidget(_app(st, RecordShareScreen(key: ValueKey(ms), result: r, mode: RecMode.app)));
+        await _pump(t);
+        expect(k('rs_audio_lost'), ms == 0 ? findsNothing : findsOneWidget);
+      }
+      expect(find.text(st.s.f('rs_audio_lost', {'n': '4'})), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await _shot(t, 'share_lost_$lang');
+      await _end(t);
+    });
+  }
+
   group('रिकॉर्डिंग बंद', () {
     testWidgets('अपना खेल: "बंद करें" छूते ही रुके, शेयर-पन्ने से लौटने पर रुका मिले', (t) async {
       _phone(t);

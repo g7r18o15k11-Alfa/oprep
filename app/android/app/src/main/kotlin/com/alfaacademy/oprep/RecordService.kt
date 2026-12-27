@@ -124,6 +124,7 @@ class RecordService : Service() {
     private val clock = PauseClock()
     private val lock = Object()
     @Volatile private var stopFlag = false
+    @Volatile private var audioLostMs = 0L
     @Volatile private var stopping = false
     private var videoThread: Thread? = null
     private var audioThread: Thread? = null
@@ -286,6 +287,7 @@ class RecordService : Service() {
         startUs = nowUs()
         m.baseUs = startUs
         stopFlag = false
+        audioLostMs = 0
         videoThread = Thread({ videoLoop() }, "oprep-rec-video").apply { start() }
         if (aenc != null) {
             try { micRec?.startRecording() } catch (_: Exception) { micRec?.release(); micRec = null }
@@ -433,7 +435,8 @@ class RecordService : Service() {
                 if (game != null) gameFifo.pop(a, due)
                 Mixer.mix(if (game != null) a else null, gGame, if (mic != null) b else null, gMic, out, due)
                 val pts = pacer.advance(due)
-                queueAudio(enc, out, due, pts, bytes, false)
+                pacer.lost += due - queueAudio(enc, out, due, pts, bytes, false)
+                audioLostMs = pacer.lostMs
                 drainAudio(enc, info, false)
             }
             queueAudio(enc, out, 0, pacer.advance(0), bytes, true)
@@ -443,13 +446,14 @@ class RecordService : Service() {
         }
     }
 
-    private fun queueAudio(enc: MediaCodec, pcm: ShortArray, n: Int, pts: Long, bytes: ByteBuffer, eos: Boolean) {
+    /** encoder ने इसमें से कितने frames लिए */
+    private fun queueAudio(enc: MediaCodec, pcm: ShortArray, n: Int, pts: Long, bytes: ByteBuffer, eos: Boolean): Int {
         val deadline = System.currentTimeMillis() + 200
         var off = 0
         while (System.currentTimeMillis() < deadline) {
             val idx = enc.dequeueInputBuffer(5_000)
             if (idx < 0) continue
-            val ib = enc.getInputBuffer(idx) ?: return
+            val ib = enc.getInputBuffer(idx) ?: return off
             ib.clear()
             val m = minOf(n - off, ib.remaining() / 2) // encoder का डिब्बा छोटा हो तो बाकी अगले में
             bytes.clear()
@@ -458,8 +462,9 @@ class RecordService : Service() {
             ib.put(bytes)
             enc.queueInputBuffer(idx, 0, m * 2, pts + off * 1_000_000L / RATE, if (eos) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0)
             off += m
-            if (off >= n) return
+            if (off >= n) return off
         }
+        return off
     }
 
     private fun drainAudio(enc: MediaCodec, info: MediaCodec.BufferInfo, untilEos: Boolean) {
@@ -515,6 +520,8 @@ class RecordService : Service() {
             result["reason"] = reason
             result["seconds"] = secs
             result["audio"] = audioKind
+            result["audioLostMs"] = audioLostMs
+            android.util.Log.i("OPrepRec", "audio lost $audioLostMs ms of $secs s")
             var ok = true
             try {
                 stopFlag = true

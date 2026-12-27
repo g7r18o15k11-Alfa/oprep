@@ -29,12 +29,15 @@ int warnSecondsFor(RecMode m) => m == RecMode.game ? recordMaxSeconds - 15 : app
 
 /// रिकॉर्डिंग रुकने का नतीजा
 class RecordResult {
-  const RecordResult({required this.ok, this.path, this.gallery, this.seconds = 0, this.reason = 'user', this.error, this.audio = 'none'});
+  const RecordResult({required this.ok, this.path, this.gallery, this.seconds = 0, this.reason = 'user', this.error, this.audio = 'none', this.audioLostMs = 0});
   final bool ok;
 
   /// ऐप के cache की प्रति और गैलरी का पता (content://… ; null = गैलरी में नहीं रख सके)
   final String? path, gallery;
   final int seconds;
+
+  /// धीमे फ़ोन पर बीच-बीच में छूटी आवाज़
+  final int audioLostMs;
   final String reason; // user | max | space | system | background | error | destroy
   final String? error;
 
@@ -49,6 +52,7 @@ class RecordResult {
       path: m['path'] as String?,
       gallery: m['gallery'] as String?,
       seconds: (m['seconds'] as num? ?? 0).toInt(),
+      audioLostMs: (m['audioLostMs'] as num? ?? 0).toInt(),
       reason: '${m['reason'] ?? 'user'}',
       error: m['error'] as String?,
       audio: '${m['audio'] ?? 'none'}',
