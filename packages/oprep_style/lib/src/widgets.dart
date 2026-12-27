@@ -1,4 +1,5 @@
 import 'plain.dart';
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,16 +48,56 @@ class PlainBtnFace extends StatelessWidget {
   }
 }
 
+/// लाइट में पतली चीज़ के ऊपर-नीचे अदृश्य छूने की जगह: कुल [min] तक। पास की चीज़ का दिखने वाला हिस्सा नहीं छीनता,
+/// क्योंकि बीच की जगह ही इस्तेमाल होती है (पट्टी 30–34, अगली पट्टी 34–38 पर)।
+class TouchSlop extends SingleChildRenderObjectWidget {
+  const TouchSlop({super.key, super.child, this.min = 44});
+  final double min;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTouchSlop(min);
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderTouchSlop).min = min;
+}
+
+class _RenderTouchSlop extends RenderProxyBox {
+  _RenderTouchSlop(this.min);
+  double min;
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (Duo.light && !size.contains(position) && size.height > 0 && position.dx >= 0 && position.dx < size.width) {
+      final extra = (min - size.height) / 2;
+      if (extra > 0 && position.dy >= -extra && position.dy < size.height + extra) {
+        return super.hitTest(result, position: Offset(position.dx, position.dy < 0 ? 0 : size.height - .01));
+      }
+    }
+    return super.hitTest(result, position: position);
+  }
+}
+
+/// `GestureDetector`, जिसकी छूने की जगह लाइट की पतली पट्टी में भी 44 रहती है
+class OpGesture extends StatelessWidget {
+  const OpGesture({super.key, this.behavior, this.onTap, this.onLongPress, this.onTapDown, this.onTapUp, this.onTapCancel, this.child});
+  final HitTestBehavior? behavior;
+  final VoidCallback? onTap, onLongPress, onTapCancel;
+  final GestureTapDownCallback? onTapDown;
+  final GestureTapUpCallback? onTapUp;
+  final Widget? child;
+  @override
+  Widget build(BuildContext context) => TouchSlop(
+    child: GestureDetector(behavior: behavior, onTap: onTap, onLongPress: onLongPress, onTapDown: onTapDown, onTapUp: onTapUp, onTapCancel: onTapCancel, child: child),
+  );
+}
+
 /// दिखने में पतला, छूने में 44
 class PlainTap extends StatelessWidget {
   const PlainTap({super.key, required this.child, this.onTap});
   final Widget child;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(heightFactor: 1, child: child)),
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 34), child: Center(heightFactor: 1, child: child)),
       );
 }
 

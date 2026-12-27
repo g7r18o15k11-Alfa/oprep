@@ -144,7 +144,7 @@ class LevelCards extends StatelessWidget {
           child: Row(children: [
             Container(
               width: 44,
-              height: 44,
+              height: Plain.h(44),
               decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), borderRadius: opRadius(12)),
               child: Icon(levelIcon(l), color: levelColor(l)),
             ),

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -312,7 +313,7 @@ class _Segmented extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++)
               Expanded(
-                child: GestureDetector(
+                child: OpGesture(
                   onTap: () => onSelect(i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
@@ -576,14 +577,14 @@ class StageMap extends StatelessWidget {
                     selected: i == selected,
                     label: '${s.f('st.stage', {'n': StageRules.label(level, i)})}${isOpen(i) ? '' : ' · ${s.t('st.locked')}'}',
                     excludeSemantics: true,
-                    child: GestureDetector(
+                    child: OpGesture(
                       key: ValueKey('stage_$i'),
                       onTap: isOpen(i) ? () => onSelect(i) : null,
                       child: Column(
                         children: [
                           Container(
                             width: 44,
-                            height: 44,
+                            height: Plain.h(44),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle, // oval-ok: पड़ाव-क्रमांक का गोला

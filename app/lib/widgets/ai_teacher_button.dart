@@ -92,7 +92,7 @@ class _AiTeacherButtonState extends State<AiTeacherButton> {
             if (mounted) setState(() {});
           }),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+            constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(48)),
             child: Center(widthFactor: 1, child: b),
           ),
         ),
@@ -110,7 +110,7 @@ class AiPartBtn extends StatelessWidget {
   final int part;
   final VoidCallback onTap;
 
-  static const double height = 44;
+  static double get height => Plain.on ? 30 : 44;
 
   @override
   Widget build(BuildContext context) {
@@ -135,9 +135,9 @@ class AiPartBtn extends StatelessWidget {
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Flex(direction: Plain.on ? Axis.horizontal : Axis.vertical, mainAxisSize: MainAxisSize.min, children: [
           if (part == 0) AiTeacherFace(teacher: aiTeacherOf(st), size: 20) else Icon(part == 1 ? Icons.smart_toy_rounded : Icons.hub_rounded, size: 20, color: ink),
-          const SizedBox(height: 4),
+          const SizedBox(height: 4, width: 5),
           Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: ink, height: 1.15)),
         ]),
       ),
@@ -147,7 +147,7 @@ class AiPartBtn extends StatelessWidget {
       button: true,
       label: title,
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
     );
   }
 }

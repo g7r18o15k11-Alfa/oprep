@@ -55,7 +55,7 @@ class NotifyBell extends StatelessWidget {
               customBorder: const ChamferShape(cut: 8),
               onTap: () => showInbox(context),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+                constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(48)),
                 child: Center(
                   child: Badge(
                     isLabelVisible: n > 0,
@@ -71,7 +71,7 @@ class NotifyBell extends StatelessWidget {
                         color: n > 0 ? C.tint(C.gold, .22) : const Duo(0xFF151C2A, 0xFFFFFFFF),
                         shape: ChamferShape(cut: size * .24, side: BorderSide(color: n > 0 ? C.gold : C.line)),
                       ),
-                      child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: 22),
+                      child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: Plain.on ? 18 : 22),
                     ),
                   ),
                 ),
@@ -194,7 +194,7 @@ class InboxRow extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: 38,
-          height: 38,
+          height: Plain.h(38),
           decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(color, .25), border: Border.all(color: color)),
           child: Icon(icon, color: color, size: 20),
         ),

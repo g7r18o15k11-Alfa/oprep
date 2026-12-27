@@ -435,7 +435,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
               key: ValueKey('lv_friend_${f.uid}'),
               color: commColorFor(f.username),
               hot: friend?.uid == f.uid,
-              height: 46,
+              height: Plain.h(46),
               lead: HexAvatar(size: 30, ring: commColorFor(f.username), glow: false, child: PersonPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username)))),
               title: '@${f.username}',
               trailing: StripGo(color: commColorFor(f.username)),
@@ -457,7 +457,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
         key: ValueKey('lv_kind_${k.name}'),
         color: liveKindColor(k),
         hot: k == kind,
-        height: 48,
+        height: Plain.h(48),
         lead: CommHexIcon(liveKindIcon(k), color: liveKindColor(k), size: 30),
         title: s.t('lv_kind_${k.name}'),
         trailing: StripGo(color: liveKindColor(k)),
@@ -487,7 +487,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
                 key: ValueKey('lv_level_${l.id}'),
                 color: liveKindColor(kind),
                 hot: level == l.id,
-                height: 42,
+                height: Plain.h(42),
                 title: levelTitle(l, st.lang),
                 trailing: StripGo(color: liveKindColor(kind)),
                 onTap: () => setState(() {
@@ -531,7 +531,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
             child: CommStrip(
               key: const ValueKey('lv_whole_subject'),
               color: G.green,
-              height: 44,
+              height: Plain.h(44),
               lead: const Icon(Icons.select_all_rounded, color: G.green, size: 20),
               title: s.f('lv_whole', {'s': sb.name(st.lang)}),
               trailing: const StripGo(color: G.green),
@@ -548,7 +548,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
                 child: CommStrip(
                   key: ValueKey('lv_topic_${t.id}'),
                   color: G.cyan,
-                  height: 40,
+                  height: Plain.h(40),
                   title: t.name(st.lang),
                   trailing: const StripGo(color: G.cyan),
                   onTap: () => setState(() {
@@ -591,7 +591,7 @@ class LiveSendSheetState extends State<LiveSendSheet> {
           key: const ValueKey('lv_send'),
           label: s.t('lv_send_btn'),
           icon: Icons.send_rounded,
-          height: 42,
+          height: Plain.h(42),
           loop: true,
           onTap: friend == null || !_choiceComplete || busy ? null : _send,
         ),
@@ -611,11 +611,11 @@ class _CountBtn extends StatelessWidget {
     final k = selected ? G.gold2 : G.cyan;
     return Opacity(
       opacity: enabled ? 1 : .4,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,
         child: Container(
-          height: 50,
+          height: Plain.h(50),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 9, side: BorderSide(color: k.withValues(alpha: selected ? 1 : .5), width: 1.3)),
             gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, selected ? .5 : .25), const Duo(0xFF0B1030, 0xFFFFFFFF)]),
@@ -797,7 +797,7 @@ class _LiveWaitSheetState extends State<LiveWaitSheet> {
                 label: s.t('lv_cancel'),
                 icon: Icons.close_rounded,
                 kind: GameBtnKind.dark,
-                height: 40,
+                height: Plain.h(40),
                 onTap: () async {
                   await svc.cancel();
                   if (context.mounted && !_left) {
@@ -964,7 +964,7 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
             icon: Icons.sports_esports_rounded,
             kind: GameBtnKind.dark,
             color: G.violet,
-            height: 42,
+            height: Plain.h(42),
             onTap: () => Navigator.pushReplacement(context, page(const ArcadeScreen())),
           ),
           CommSection(s.t('ch_out_try'), color: G.violet),
@@ -978,7 +978,7 @@ class _PlayFriendsScreenState extends State<PlayFriendsScreen> {
               child: CommStrip(
                 key: ValueKey('ch_out_game_$id'),
                 color: G.violet,
-                height: 42,
+                height: Plain.h(42),
                 lead: CommHexIcon(icon, color: G.violet, size: 26),
                 title: ArcadeStrings(st.lang == 'en' ? 'en' : 'hi').t('g.$id'),
                 trailing: const StripGo(color: G.violet),
@@ -1041,7 +1041,7 @@ class _ResultRow extends StatelessWidget {
       child: CommStrip(
         key: ValueKey('lv_hist_${h.id}'),
         color: color,
-        height: 50,
+        height: Plain.h(50),
         lead: CommHexIcon(icon, color: color, size: 28),
         title: '@${h.otherName}',
         sub: h.title,

@@ -205,7 +205,7 @@ class _FastFireHomeState extends State<FastFireHome> {
               children: [
                 Container(
                   width: 6,
-                  height: 40,
+                  height: Plain.h(40),
                   decoration: BoxDecoration(color: c, borderRadius: opRadius(3)),
                 ),
                 const SizedBox(width: 10),

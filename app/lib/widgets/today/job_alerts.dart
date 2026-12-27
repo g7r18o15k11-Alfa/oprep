@@ -119,7 +119,7 @@ class _VacancyCardState extends State<VacancyCard> {
     final title = s.t('ja_new');
     final bandShape = const ChamferShape(cut: 10);
     Widget band = Container(
-      constraints: const BoxConstraints(minHeight: 46),
+      constraints: BoxConstraints(minHeight: Plain.h(46)),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: ShapeDecoration(
         shape: bandShape,
@@ -290,16 +290,16 @@ class _NavBtn extends StatelessWidget {
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             child: Opacity(
               opacity: on ? 1 : .4,
               child: Container(
-                height: 38,
+                height: Plain.h(38),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(

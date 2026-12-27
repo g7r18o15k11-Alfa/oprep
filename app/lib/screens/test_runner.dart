@@ -700,12 +700,12 @@ class TestScreenState extends State<TestScreen> {
                   button: true,
                   label: s.t('submit'),
                   excludeSemantics: true,
-                  child: GestureDetector(
+                  child: OpGesture(
                     key: const ValueKey('exam_submit'),
                     behavior: HitTestBehavior.opaque,
                     onTap: confirmSubmit,
                     child: SizedBox(
-                      height: 44,
+                      height: Plain.h(44),
                       child: Center(
                         child: Container(
                           height: 34,
@@ -857,10 +857,10 @@ class _PrevQBtn extends StatelessWidget {
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(height: 46, child: Center(child: Container(
+        child: SizedBox(height: Plain.h(46), child: Center(child: Container(
           height: Plain.on ? Plain.btnWide : 46,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: ShapeDecoration(
@@ -953,7 +953,7 @@ class McqLangToggle extends StatelessWidget {
           customBorder: const SlantBorder(slant: 6),
           onTap: sel ? null : () => onChanged(code),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 36),
+            constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(36)),
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1327,7 +1327,7 @@ class _OptionRowState extends State<OptionRow> {
           // समीक्षा 12 🟠8: विकल्प-डिब्बे भी कटे-कोने वाले (गोल कोने नहीं), बाक़ी गेम-रूप जैसे
           decoration: ShapeDecoration(color: Plain.on ? Colors.transparent : edge, shape: const ChamferShape(cut: 10)),
           child: Container(
-          constraints: const BoxConstraints(minHeight: 42),
+          constraints: BoxConstraints(minHeight: Plain.h(42)),
           padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
           decoration: ShapeDecoration(
             color: Color.alphaBlend(bg, C.bg),
@@ -1683,12 +1683,12 @@ class ExamSectionBar extends StatelessWidget {
           button: true,
           label: s.t('palette'),
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('palette_btn'),
             behavior: HitTestBehavior.opaque,
             onTap: state._palette,
             child: SizedBox(
-              height: 44,
+              height: Plain.h(44),
               child: Center(
                 child: Container(
                   height: 34,
@@ -1720,14 +1720,14 @@ class SectionDropBtn extends StatelessWidget {
       button: true,
       label: '$name $count',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             child: Container(
-              height: 38,
+              height: Plain.h(38),
               padding: const EdgeInsets.fromLTRB(10, 0, 6, 0),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 8, side: BorderSide(color: G.gold2, width: 1.3)),
@@ -1772,11 +1772,11 @@ class SectionRow extends StatelessWidget {
       selected: selected,
       label: '$name $done/$total',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 44,
+          height: Plain.h(44),
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold2 : G.line, width: selected ? 1.6 : 1)),
@@ -1827,12 +1827,12 @@ class ExamQuestionTop extends StatelessWidget {
               selected: on,
               label: s.t(on ? 'mark_review_on' : 'mark_review'),
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('mark_review'),
                 behavior: HitTestBehavior.opaque,
                 onTap: state.toggleReview,
                 child: SizedBox(
-                  height: 44,
+                  height: Plain.h(44),
                   child: Center(
                     widthFactor: 1,
                     child: Container(
@@ -1979,18 +1979,18 @@ class _ExamBtnState extends State<_ExamBtn> {
       enabled: on,
       label: w.label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTapDown: on ? (_) => _set(true) : null,
         onTapUp: on ? (_) => _set(false) : null,
         onTapCancel: () => _set(false),
         onTap: w.onTap,
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 90),
-              height: 44,
+              height: Plain.h(44),
               transform: Matrix4.translationValues(0, _down ? 2 : 0, 0),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: ShapeDecoration(
@@ -2093,7 +2093,7 @@ class QuestionBand extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = SlantBorder(slant: 12, both: false);
     Widget band = Container(
-      constraints: const BoxConstraints(minHeight: 36),
+      constraints: BoxConstraints(minHeight: Plain.h(36)),
       padding: const EdgeInsets.fromLTRB(10, 4, 24, 4),
       decoration: const ShapeDecoration(
         shape: shape,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow, G;
 
 import '../bmi.dart';
@@ -401,7 +402,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   @override
   Widget build(BuildContext context) {
     final r = _rules;
-    const gap = SizedBox(height: 10);
+    final gap = SizedBox(height: Plain.on ? 6 : 10);
     // the selected exam first, then every other exam with practice, newest practice first
     final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
     final boxes = [if (r.available) _exam, for (final l in others) l.exam];
@@ -456,7 +457,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       child: PBox(
         key: const ValueKey('ph_exam'),
         border: G.gold2,
-        padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
+        padding: Plain.on ? const EdgeInsets.fromLTRB(12, 2, 10, 2) : const EdgeInsets.fromLTRB(12, 6, 10, 6),
         onTap: many ? _pickExam : null,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
@@ -483,7 +484,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     ].join(' · ');
     return PBox(
       border: G.gold2,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      padding: Plain.on ? const EdgeInsets.fromLTRB(10, 6, 10, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Icon(Icons.directions_run_rounded, color: PC.lime, size: 24),

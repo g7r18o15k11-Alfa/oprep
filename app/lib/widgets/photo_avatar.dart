@@ -178,7 +178,7 @@ class _MyPhotoBoxState extends State<MyPhotoBox> {
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   GameBtn(
                       key: const ValueKey('ph_pick'), label: s.t(has ? 's7_ph_change' : 's7_ph_pick'), kind: GameBtnKind.accent, color: const Duo(0xFF0E86C7, 0xFF1457B8),
-                      icon: Icons.add_a_photo_rounded, expand: false, height: 38, fontSize: 13,
+                      icon: Icons.add_a_photo_rounded, expand: false, height: Plain.h(38), fontSize: 13,
                       onTap: busy ? null : () => _run(() => pickAndSetMyPhoto(context, pick: widget.pick))),
                   if (has)
                     GameBtn(key: const ValueKey('ph_remove'), label: s.t('s7_ph_remove'), kind: GameBtnKind.dark, color: C.red, icon: Icons.delete_outline_rounded, expand: false, height: 38, fontSize: 13, onTap: busy ? null : () => _run(() => removeMyPhoto(context))),

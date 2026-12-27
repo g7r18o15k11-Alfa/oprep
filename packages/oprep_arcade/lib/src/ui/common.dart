@@ -110,7 +110,7 @@ class GhostButton extends StatelessWidget {
       customBorder: const SlantBorder(slant: 9),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: BoxConstraints(minHeight: Plain.h(44)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: const ShapeDecoration(
           shape: SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.3)),
@@ -457,7 +457,7 @@ class HowToCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      if (icon != null) ...[SizedBox(width: 36, height: 36, child: icon), const SizedBox(width: 10)],
+                      if (icon != null) ...[SizedBox(width: 36, height: Plain.h(36), child: icon), const SizedBox(width: 10)],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -627,7 +627,7 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
       child: CustomPaint(
         foregroundPainter: widget.still ? null : _ShinePainter(_shine),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 36),
+          constraints: BoxConstraints(minHeight: Plain.h(36)),
           padding: const EdgeInsets.fromLTRB(10, 4, 22, 4),
           decoration: const BoxDecoration(
             gradient: OpLinear(

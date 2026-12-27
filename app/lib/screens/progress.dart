@@ -204,7 +204,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         // दौर 2 (निदेशक): "Fix Mistakes" पट्टी थोड़ी छोटी — 40 dp, केवल शीर्षक (निर्देश अगले पन्ने पर)
         child: GameStrip(
           color: tip.color,
-          height: 40,
+          height: Plain.h(40),
           lead: Icon(tip.icon, color: tip.color, size: 20),
           title: tip.title,
           titleLines: 2, // 320 / English में "…" नहीं
@@ -898,7 +898,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         PgCols(
           id: 'hours',
           color: PX.violet,
-          height: 48,
+          height: Plain.h(48),
           hint: s.f('pgc_peak', {'h': _hourName(s, peak), 't': fmtHM(st, h[peak])}),
           labels: s.t('pgc_ax').split('|'),
           cols: [for (var i = 0; i < 24; i++) PgCol(label: '', value: h[i], note: '${_hourName(s, i)}: ${fmtHM(st, h[i])}')],

@@ -707,7 +707,8 @@ class AajMissionHead extends StatelessWidget {
   final String title;
   final Widget sub;
   final int count, total;
-  static const height = 44.0, weekHeight = 38.0;
+  static double get height => Plain.on ? 36 : 44;
+  static double get weekHeight => Plain.on ? 34 : 38;
   @override
   Widget build(BuildContext context) {
     final ink = Plain.on ? Plain.navy : (week ? G.gold1 : G.onGold);
@@ -743,7 +744,7 @@ class AajMissionHead extends StatelessWidget {
                       title,
                       key: week ? null : const ValueKey('home_mission_title'),
                       maxLines: 1,
-                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: week ? 15.5 : 20, color: ink, height: 1.12),
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: week ? (Plain.on ? 14.5 : 15.5) : (Plain.on ? 16.5 : 20), color: ink, height: 1.12),
                     ),
                     sub,
                   ],
@@ -754,7 +755,7 @@ class AajMissionHead extends StatelessWidget {
             Text(
               '$count/$total',
               key: week ? const ValueKey('week_count') : const ValueKey('home_mission_count'),
-              style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: week ? 18 : 24, color: ink, height: 1),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: week ? (Plain.on ? 16 : 18) : (Plain.on ? 19 : 24), color: ink, height: 1),
             ),
           ],
         ),
@@ -849,7 +850,8 @@ class AajMissionStrip extends StatelessWidget {
   final int slot, slots;
 
   /// निदेशक (27 दिसं): पट्टी और पतली; नीचे की ख़ाली जगह भी छूने लायक़ (कुल 40)
-  static const height = 35.0, gap = 5.0;
+  static double get height => Plain.on ? 32 : 35;
+  static double get gap => Plain.on ? 3 : 5;
   static const shape = SlantBorder(slant: 10);
 
   double get progress => task.done ? 1 : task.fraction;
@@ -893,7 +895,7 @@ class AajMissionStrip extends StatelessWidget {
         Expanded(
           child: wrap
               ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : 5),
                   child: FitTwoLines(title, key: ValueKey('mtitle_${t.id}'), style: aajStripTitleStyle(fontIndex).copyWith(color: ink, fontSize: 14, height: 1.15)),
                 )
               : FittedBox(
@@ -927,14 +929,14 @@ class AajMissionStrip extends StatelessWidget {
     );
     final strip = Container(
       height: wrap ? null : height,
-      constraints: wrap ? const BoxConstraints(minHeight: height) : null,
+      constraints: wrap ? BoxConstraints(minHeight: height) : null,
       decoration: ShapeDecoration(shape: shape, color: bg),
       child: Stack(
         fit: StackFit.passthrough, // वरना पाठ 44 की पट्टी में ऊपर चिपकता है
         children: [
           if (wrap)
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: height),
+              constraints: BoxConstraints(minHeight: height),
               child: Center(heightFactor: 1, child: Padding(padding: const EdgeInsets.fromLTRB(12, 0, 14, 2), child: content)),
             )
           else
@@ -954,7 +956,7 @@ class AajMissionStrip extends StatelessWidget {
       button: tappable,
       label: '${t.title}, ${t.sub}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: tappable ? t.onTap : null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: tappable ? t.onTap : null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         strip,
         SizedBox(key: ValueKey('mline_${t.id}'), height: gap, child: CustomPaint(painter: _GoldLine(aajLineFills ? progress.clamp(0.0, 1.0) : null, const [G.gold2, G.goldA]))),
       ])),

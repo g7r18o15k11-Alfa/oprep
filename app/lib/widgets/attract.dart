@@ -113,7 +113,7 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
       button: true,
       label: w.semantic ?? w.label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => setState(() => _down = true),
         onTapCancel: () => setState(() => _down = false),

@@ -41,10 +41,10 @@ class CoinCounter extends StatelessWidget {
     if (onTap == null) return row;
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: row)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(44)), child: Center(widthFactor: 1, child: row)),
       ),
     );
   }

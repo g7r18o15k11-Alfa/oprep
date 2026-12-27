@@ -58,7 +58,7 @@ Future<bool> showBlockOrReport(BuildContext context, {required String uid, requi
             child: CommStrip(
               key: const ValueKey('br_block'),
               color: G.red,
-              height: 50,
+              height: Plain.h(50),
               lead: const CommHexIcon(Icons.block_rounded, color: G.red, size: 30),
               title: s.t('rb_block_t'),
               sub: s.t('rb_block_s'),
@@ -71,7 +71,7 @@ Future<bool> showBlockOrReport(BuildContext context, {required String uid, requi
             child: CommStrip(
               key: const ValueKey('br_report'),
               color: G.orange,
-              height: 50,
+              height: Plain.h(50),
               lead: const CommHexIcon(Icons.flag_rounded, color: G.orange, size: 30),
               title: s.t('rb_report_t'),
               sub: s.t('rb_report_s'),
@@ -211,7 +211,7 @@ class ReportSheetState extends State<ReportSheet> {
               child: CommStrip(
                 key: const ValueKey('rb_pick'),
                 color: G.orange,
-                height: 46,
+                height: Plain.h(46),
                 lead: const CommHexIcon(Icons.add_photo_alternate_rounded, color: G.orange, size: 28),
                 title: s.t('rb_pick'),
                 sub: s.t('rb_pick_s'),

@@ -91,13 +91,13 @@ class PSlab extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: tap,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: tap,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: math.max(0, (44 - height) / 2)),
+          padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : math.max(0, (44 - height) / 2)),
           child: Container(
-            height: height,
+            height: Plain.on ? math.min(height, 30) : height,
             padding: EdgeInsets.symmetric(horizontal: expand ? 8 : 12),
             decoration: ShapeDecoration(
               shape: SlantBorder(slant: 8, side: selected ? BorderSide.none : const BorderSide(color: G.line, width: 1.2)),

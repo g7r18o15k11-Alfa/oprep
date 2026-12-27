@@ -725,7 +725,7 @@ class ProfileFormState extends State<ProfileForm> {
                 borderRadius: opRadius(10),
                 onTap: () => setState(() => _bodyOpen = true),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: BoxConstraints(minHeight: Plain.h(44)),
                   child: Align(alignment: Alignment.centerLeft, child: Text(s.t('ob_sec_body_open'), style: ts(14.5, w: FontWeight.w800, c: C.physical))),
                 ),
               )
@@ -1004,14 +1004,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         else if (cloud.available)
           // Google से जुड़ें → (पहली बार) username बनाने के कदम; सीधे यहीं से
           SizedBox(
-            height: 46,
+            height: Plain.h(46),
             child: GameBtn(
               key: const ValueKey('prof_login'),
               label: s.t(cloud.status == CloudStatus.needsUsername ? 'aaj2_make_username' : 'cl_join'),
               icon: cloud.status == CloudStatus.needsUsername ? Icons.alternate_email_rounded : Icons.login_rounded,
               kind: GameBtnKind.dark,
               color: const Duo(0xFF1D4ED8, 0xFF1457B8),
-              height: 40,
+              height: Plain.h(40),
               fontSize: 13.5,
               expand: false,
               onTap: () async {

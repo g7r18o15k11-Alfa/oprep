@@ -135,7 +135,7 @@ class TopicTrendScreen extends StatelessWidget {
       KitHead(s.t(none ? 'tt_part0' : 'tt_part')),
       KitNote(s.t(none ? 'tt_part0_s' : 'tt_part_s'), icon: Icons.touch_app_rounded, color: G.gold2),
       for (final (c, t, d) in topics)
-        GestureDetector(
+        OpGesture(
           key: ValueKey('tt_topic_${t.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.push(

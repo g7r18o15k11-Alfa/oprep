@@ -141,7 +141,7 @@ class QaScreenState extends State<QaScreen> {
         const QaGateNote(),
         CommSection(s.f('s7_qa_list_t', {'e': st.examName(exam)}), color: pal.strips[4]),
         SizedBox(
-          height: 40,
+          height: Plain.h(40),
           child: ListView(scrollDirection: Axis.horizontal, children: [
             for (final id in ['all', for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x.id])
               Padding(
@@ -186,7 +186,7 @@ class QaQuestionTile extends StatelessWidget {
     final k = q.ok ? G.green : pal.strips[4];
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
+      child: OpGesture(
           key: ValueKey('qa_q_${q.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () async {
@@ -339,7 +339,7 @@ class QaComposerState extends State<QaComposer> {
           padding: const EdgeInsets.only(top: 2, bottom: 5, left: 2),
           child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.lift(k, .45), height: 1.1)),
         );
-    Widget picks(Key key, List<Widget> kids) => SizedBox(height: 38, child: ListView(key: key, scrollDirection: Axis.horizontal, children: [for (final w in kids) Padding(padding: const EdgeInsets.only(right: 6), child: w)]));
+    Widget picks(Key key, List<Widget> kids) => SizedBox(height: Plain.h(38), child: ListView(key: key, scrollDirection: Axis.horizontal, children: [for (final w in kids) Padding(padding: const EdgeInsets.only(right: 6), child: w)]));
     return CommCard(
       key: const ValueKey('qa_composer'),
       color: k,
@@ -457,7 +457,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
               child: CommStrip(
                 key: const ValueKey('qa_mod_block'),
                 color: G.red,
-                height: 50,
+                height: Plain.h(50),
                 lead: const CommHexIcon(Icons.block_rounded, color: G.red, size: 30),
                 title: s.t('rb_block_t'),
                 sub: s.t('cx_qa_block_s'),
@@ -470,7 +470,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
               child: CommStrip(
                 key: const ValueKey('qa_mod_report'),
                 color: G.orange,
-                height: 50,
+                height: Plain.h(50),
                 lead: const CommHexIcon(Icons.flag_rounded, color: G.orange, size: 30),
                 title: s.t(a == null ? 'cx_qa_rep_q' : 'cx_qa_rep_a'),
                 sub: s.t('cx_qa_rep_s'),
@@ -654,7 +654,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
   Widget _photoBox() {
     final s = AppScope.of(context).s;
     if (_photo == null) {
-      return GestureDetector(
+      return OpGesture(
         key: const ValueKey('qa_photo_tap'),
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _photo = qaOf(context).photo(widget.q.id)),

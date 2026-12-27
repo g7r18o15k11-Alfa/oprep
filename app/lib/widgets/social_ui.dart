@@ -109,7 +109,7 @@ class ValueStepper extends StatelessWidget {
         btn(Icons.remove_rounded, down, 'minus'),
         Expanded(
           child: Container(
-            height: 44,
+            height: Plain.h(44),
             margin: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: C.fieldFill, borderRadius: opRadius(12), border: Border.all(color: accent.withValues(alpha: .55))),
@@ -206,7 +206,7 @@ class GameModeCard extends StatelessWidget {
               Stack(clipBehavior: Clip.none, children: [
                 Container(
                   width: 48,
-                  height: 48,
+                  height: Plain.h(48),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
                     gradient: OpRadial(colors: [color, Color.lerp(color, C.bg, .45)!]),

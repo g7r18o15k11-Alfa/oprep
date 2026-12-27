@@ -125,7 +125,7 @@ class _ShotHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         key: const ValueKey('shot_header'),
-        height: 46,
+        height: Plain.h(46),
         color: G.bg,
         padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
         child: Container(
@@ -178,16 +178,16 @@ class ShotShareButton extends StatelessWidget {
       button: true,
       label: s.t('f2_shot_btn'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('shot_share'),
         behavior: HitTestBehavior.opaque,
         onTap: frame?.share,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 34,
+              height: Plain.b(34),
               padding: const EdgeInsets.fromLTRB(10, 0, 12, 0),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: k.withValues(alpha: .9), width: 1.2)),

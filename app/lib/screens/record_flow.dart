@@ -227,7 +227,7 @@ class RecordStartButton extends StatelessWidget {
                 onTap: () => armRecording(context, info: info),
                 child: armed
                     ? Container(
-                        constraints: const BoxConstraints(minHeight: 40),
+                        constraints: BoxConstraints(minHeight: Plain.h(40)),
                         padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
                         decoration: const ShapeDecoration(
                           color: Duo(0xFFB91C1C, 0xFFC02020),
@@ -241,11 +241,11 @@ class RecordStartButton extends StatelessWidget {
                       )
                     : SizedBox(
                         width: 44,
-                        height: 44,
+                        height: Plain.h(44),
                         child: Center(
                           child: Container(
                             width: 38,
-                            height: 38,
+                            height: Plain.h(38),
                             decoration: const ShapeDecoration(
                               color: Duo(0x1AFFFFFF, 0x1A17212F),
                               shape: SlantBorder(slant: 7, side: BorderSide(color: C.line, width: 1.2)),
@@ -565,7 +565,7 @@ class _Choice extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 50),
+            constraints: BoxConstraints(minHeight: Plain.h(50)),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -874,7 +874,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
           // पूर्वावलोकन: पहला frame + ▶ (फ़ोन के video player में)
           Center(
-            child: GestureDetector(
+            child: OpGesture(
               key: const ValueKey('rs_preview'),
               onTap: _uri == null ? null : () => _rc.port.view(_uri!),
               child: Container(

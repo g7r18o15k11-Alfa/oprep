@@ -530,7 +530,7 @@ class TabHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = exam != null || trailing != null
         ? SizedBox(
-            height: 46,
+            height: Plain.h(46),
             child: Row(children: [
               // दोनों हों: परीक्षा अपने नाम जितनी (पंक्ति के आधे तक), बाक़ी चौड़ाई [trailing] की
               if (exam != null && trailing != null)
@@ -594,10 +594,10 @@ class HeaderExamField extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: label,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, widthFactor: wide ? null : 1, child: field)),
+        child: SizedBox(height: Plain.h(48), child: Align(alignment: Alignment.centerLeft, widthFactor: wide ? null : 1, child: field)),
       ),
     );
   }

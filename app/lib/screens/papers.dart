@@ -181,7 +181,7 @@ class _AddButton extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         GameBtn(
           key: const ValueKey('mt_add'),
-          height: 46,
+          height: Plain.h(46),
           label: s.t(busy ? 'pm_making' : (out ? 'pm_out_btn' : 'pm_add')),
           icon: busy ? Icons.hourglass_top_rounded : (out ? Icons.block_rounded : Icons.add_rounded),
           kind: out || busy ? GameBtnKind.dark : GameBtnKind.gold,
@@ -202,12 +202,12 @@ class _PdfButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: 'PDF',
-        child: GestureDetector(
+        child: OpGesture(
           key: ValueKey('mt_pdf_$id'),
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),

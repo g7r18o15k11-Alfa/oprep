@@ -257,7 +257,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             )
           else
             SizedBox(
-              height: 44,
+              height: Plain.h(44),
               child: Center(child: Text(s.t('preview_hint'), style: AvatarText.t(13, color: AvatarColors.faint))),
             ),
           const SizedBox(height: 4),
@@ -554,14 +554,14 @@ class _InfoPill extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: _body(context),
       );
 
   Widget _body(BuildContext context) => Container(
-        height: 44,
+        height: Plain.h(44),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card2),
         alignment: Alignment.center,

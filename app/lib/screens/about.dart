@@ -145,7 +145,7 @@ class AboutScreenState extends State<AboutScreen> {
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
             width: 46,
-            height: 46,
+            height: Plain.h(46),
             decoration: ShapeDecoration(shape: ChamferShape(cut: 9, side: BorderSide(color: color, width: 1.4)), gradient: OpLinear(colors: [G.deep(color, .6), G.deep(color, .3)])),
             child: Icon(Icons.military_tech_rounded, color: G.lift(color, .3), size: 28),
           ),
@@ -178,13 +178,13 @@ class _Back extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: AppScope.of(context).s.t('back'),
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('about_back'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.maybePop(context),
           child: SizedBox(
             width: 42,
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 width: 36,
@@ -263,12 +263,12 @@ class _Fold extends StatelessWidget {
       expanded: open,
       label: title,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('about_sec_$id'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 44,
+          height: Plain.h(44),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 10, both: false, side: BorderSide(color: k.withValues(alpha: open ? .95 : .6), width: open ? 1.6 : 1.1)),
             gradient: OpLinear(colors: [G.deep(k, open ? .7 : .5), const Duo(0xFF121730, 0xFFFFFFFF)], stops: const [0, .6]),
@@ -377,7 +377,7 @@ class _AskBtn extends StatelessWidget {
       icon: Icons.chat_rounded,
       kind: OpBtnKind.dark,
       color: color,
-      height: 38,
+      height: Plain.h(38),
       fontSize: 14,
       onTap: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.t('wa_prefill'))}'),
     );
@@ -484,7 +484,7 @@ class _LinkStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = color;
     final w = Container(
-      constraints: const BoxConstraints(minHeight: 46),
+      constraints: BoxConstraints(minHeight: Plain.h(46)),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 10, both: false, side: BorderSide(color: k.withValues(alpha: .7), width: 1.1)),
         gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .55), G.deep(k, .22), const Duo(0xFF10142A, 0xFFFFFFFF)], stops: const [0, .45, 1]),
@@ -523,7 +523,7 @@ class _LinkStrip extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: onTap == null
           ? w
-          : Semantics(button: true, label: sub == null ? title : '$sub, $title', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: w)),
+          : Semantics(button: true, label: sub == null ? title : '$sub, $title', child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: w)),
     );
   }
 }
@@ -556,12 +556,12 @@ class _DangerZone extends StatelessWidget {
           button: true,
           label: s.t('del_title'),
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('about_delete_btn'),
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen())),
             child: Container(
-              height: 44,
+              height: Plain.h(44),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 10, side: BorderSide(color: G.dangerLip, width: 1)),
                 gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Duo(0xFFA5121D, 0xFFC02020)]),
@@ -579,12 +579,12 @@ class _DangerZone extends StatelessWidget {
         // वेबसाइट का पन्ना (ऐप के बाहर से खाता मिटाने का अनुरोध)
         Semantics(
           button: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('about_legal_2'),
             behavior: HitTestBehavior.opaque,
             onTap: () => openLink(context, deleteAccountUrl),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: BoxConstraints(minHeight: Plain.h(44)),
               child: Row(children: [
                 const Icon(Icons.open_in_new_rounded, size: 16, color: Duo(0xFFFF9A9A, 0xFFC02020)),
                 const SizedBox(width: 7),

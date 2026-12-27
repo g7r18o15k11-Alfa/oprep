@@ -792,12 +792,12 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
       selected: sel,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _count = n),
         child: Container(
-          height: 36,
+          height: Plain.h(36),
           constraints: const BoxConstraints(minWidth: 52),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: ShapeDecoration(
@@ -825,14 +825,14 @@ class _ScopeButton extends StatelessWidget {
       enabled: on,
       label: '${b.label}: ${b.value}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('mcq_scope_${b.id ?? b.label}'),
         behavior: HitTestBehavior.opaque,
         onTap: on ? () => b.onTap!(context) : null,
         child: Opacity(
           opacity: on ? 1 : 0.55,
           child: Container(
-            height: 40,
+            height: Plain.h(40),
             padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
             decoration: ShapeDecoration(
               shape: const SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF9CC4FF, 0xFF56657A), width: 1.2)),
@@ -910,14 +910,14 @@ class _TypeRow extends StatelessWidget {
         selected: selected,
         label: note == null ? '$label, $count' : '$label, $note',
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Opacity(
             opacity: on ? 1 : 0.6,
             child: Container(
               // समीक्षा 13 🟠7: नाम 2 पंक्ति तक (कटे नहीं), कारण दाएँ अलग जगह (2 पंक्ति तक)
-              constraints: const BoxConstraints(minHeight: 40),
+              constraints: BoxConstraints(minHeight: Plain.h(40)),
               decoration: ShapeDecoration(
                 shape: _shape.copyWith(side: BorderSide(color: edge, width: selected ? 2 : 1)),
                 gradient: mix
@@ -1036,7 +1036,7 @@ class _LangToggle extends StatelessWidget {
       enabled: onChanged != null,
       label: '$label: $text',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('mcq_lang_$id'),
         behavior: HitTestBehavior.opaque,
         onTap: onChanged == null || sel ? null : () => onChanged!(id),
@@ -1236,7 +1236,7 @@ class _StartButtonState extends State<_StartButton> with SingleTickerProviderSta
     final on = widget.onTap != null;
     final ink = on ? const Duo(0xFF1A1205, 0xFFFFFFFF) : AC.muted;
     final content = SizedBox(
-      height: 44,
+      height: Plain.h(44),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
@@ -1422,7 +1422,7 @@ class _RecordPlayButtonState extends State<_RecordPlayButton> with SingleTickerP
         );
       },
       child: SizedBox(
-        height: 44,
+        height: Plain.h(44),
         // समीक्षा 10: 320 पर "Record and play" दाएँ तिरछे किनारे को न छुए — तिरछेपन (7) जितनी और जगह दोनों ओर
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1526,11 +1526,11 @@ class _ResumeBtn extends StatelessWidget {
     button: true,
     label: label,
     excludeSemantics: true,
-    child: GestureDetector(
+    child: OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 42,
+        height: Plain.h(42),
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(

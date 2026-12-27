@@ -88,12 +88,39 @@ class BadgePainter extends CustomPainter {
   /// -1 = कोई चमक नहीं; 0..1 = चमक की लकीर की जगह
   final double shine;
 
+  /// सादा रूप: मिला = भरा नीला गोला, चल रहा = चारों ओर नीली रेखा, बंद = स्लेटी घेरा
+  void _plain(Canvas canvas, Size s, bool earned, bool locked) {
+    final c = s.center(Offset.zero), r = s.shortestSide * .43;
+    canvas.drawCircle(c, r, Paint()..color = earned ? Plain.blue : (locked ? Plain.grey : Plain.tint));
+    if (!earned) {
+      final line = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s.width * .05
+        ..color = Plain.line;
+      canvas.drawCircle(c, r, line);
+      final f = fraction.clamp(0.0, 1.0);
+      if (!locked && f > 0) canvas.drawArc(Rect.fromCircle(center: c, radius: r), -math.pi / 2, 2 * math.pi * f, false, line..color = Plain.blue);
+    }
+    final tp = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(def.icon.codePoint),
+        style: TextStyle(fontFamily: def.icon.fontFamily, package: def.icon.fontPackage, fontSize: s.width * .42, color: earned ? Plain.white : (locked ? Plain.edge : Plain.blue)),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+  }
+
   @override
   void paint(Canvas canvas, Size s) {
     final metal = tierMetal(def.tier);
     final core = tierCore(def.tier);
     final earned = state == BadgeState.earned;
     final locked = state == BadgeState.locked;
+    if (Plain.on) {
+      _plain(canvas, s, earned, locked);
+      return;
+    }
     final outer = Rect.fromLTWH(s.width * .04, s.height * .03, s.width * .92, s.height * .92);
     final outerP = badgeHex(outer);
     final rim = s.width * .085;

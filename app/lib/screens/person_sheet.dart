@@ -272,7 +272,7 @@ class PersonSheetState extends State<PersonSheet> {
         kind: GameBtnKind.accent,
         color: fs == 'in' ? const Duo(0xFF2F80ED, 0xFF1457B8) : const Duo(0xFF1FA463, 0xFF157A3C),
         icon: fs == 'out' ? Icons.hourglass_top_rounded : Icons.person_add_alt_1_rounded,
-        height: 46,
+        height: Plain.h(46),
         fontSize: 15.5,
         loop: fs != 'out',
         onTap: fs == 'out'
@@ -330,7 +330,7 @@ class PersonSheetState extends State<PersonSheet> {
             label: s.t('fr_remove'),
             kind: GameBtnKind.dark,
             icon: Icons.person_remove_rounded,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 13.5,
             onTap: () async {
               final ok = await confirm(context, s.t('fs_remove_q'), s.f('fs_remove_b', {'u': p.username}), s.t('fr_remove'));
@@ -349,7 +349,7 @@ class PersonSheetState extends State<PersonSheet> {
           label: s.t('mrk_block'),
           kind: GameBtnKind.danger,
           icon: Icons.block_rounded,
-          height: 40,
+          height: Plain.h(40),
           fontSize: 13.5,
           onTap: () => _block(context, d),
         ),
@@ -396,17 +396,17 @@ class _TopRow extends StatelessWidget {
         Semantics(
           button: true,
           label: MaterialLocalizations.of(context).backButtonTooltip,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('ps_back'),
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.maybePop(context),
             child: SizedBox(
               width: 52,
-              height: 48,
+              height: Plain.h(48),
               child: Center(
                 child: Container(
                   width: 42,
-                  height: 36,
+                  height: Plain.h(36),
                   decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF3F6FA)),
                   child: const Icon(Icons.arrow_back_rounded, color: G.gold1, size: 22),
                 ),
@@ -545,7 +545,7 @@ class _InfoStrip extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Container(
-        height: 40,
+        height: Plain.h(40),
         padding: const EdgeInsets.fromLTRB(0, 0, 14, 0),
         decoration: ShapeDecoration(shape: SlantBorder(slant: 9, both: false, side: BorderSide(color: color.withValues(alpha: .7))), color: G.deep(color, .30)),
         child: Row(children: [

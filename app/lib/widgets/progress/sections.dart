@@ -344,7 +344,7 @@ class SegToggle extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < labels.length; i++)
-            GestureDetector(
+            OpGesture(
               onTap: () => onChanged(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
@@ -371,7 +371,7 @@ class FactToast extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         onTap: onTap,
         child: Material(
           type: MaterialType.transparency,

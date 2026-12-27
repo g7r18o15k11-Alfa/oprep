@@ -180,7 +180,7 @@ class StudyLayout extends StatelessWidget {
             icon: Icons.gps_fixed_rounded,
             kind: mistakes > 0 ? GameBtnKind.danger : GameBtnKind.dark,
             color: G.red,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 14,
             onTap: () => startMistakes(context, exam),
           ),
@@ -198,7 +198,7 @@ class StudyLayout extends StatelessWidget {
             icon: narrow ? null : Icons.description_rounded,
             kind: GameBtnKind.dark,
             color: G.blue,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 12.5,
             onTap: () => Navigator.push(context, page(PapersScreen(exam: exam))),
           ),
@@ -211,7 +211,7 @@ class StudyLayout extends StatelessWidget {
             icon: narrow ? null : Icons.history_edu_rounded,
             kind: GameBtnKind.dark,
             color: G.pyq,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 12.5,
             // सेना के नमूना पेपर (अग्निवीर); वरना खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
             onTap: m == null
@@ -257,7 +257,7 @@ class _EmptyFinder extends StatelessWidget {
         SlimPickField(key: const ValueKey('finder_part'), label: s.t('pk_f_part'), color: G.violet, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
         SlimPickField(key: const ValueKey('finder_topic'), label: s.t('pk_f_topic'), color: G.orange, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
       ]),
-      const SizedBox(height: GoldStepBox.gap),
+      SizedBox(height: GoldStepBox.gap),
       GoldStepBox(key: const ValueKey('study_step2_box'), children: [
         StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
         AlfaSoonStrip(notice),

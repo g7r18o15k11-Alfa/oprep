@@ -65,7 +65,7 @@ class _FieldBlockState extends State<FieldBlock> {
               borderRadius: opRadius(8),
               onTap: () => setState(() => _why = !_why),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 36),
+                constraints: BoxConstraints(minHeight: Plain.h(36)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [

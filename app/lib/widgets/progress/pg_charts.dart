@@ -239,7 +239,7 @@ class _PgDonutState extends State<PgDonut> {
               button: true,
               label: '${p.label}: ${p.value}',
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: ValueKey('pgpart_${widget.id}_$i'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => _pick(i),
@@ -476,7 +476,7 @@ class PgBars extends StatelessWidget {
         expanded: b.open,
         label: '${b.label}: ${b.text}',
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: ValueKey('pgbar_${id}_${b.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: b.onTap == null
@@ -571,7 +571,7 @@ class _PgStackState extends State<PgStack> {
               Expanded(
                 // बहुत छोटा हिस्सा भी दिखे
                 flex: math.max(p.value * 1000 ~/ sum, 15),
-                child: GestureDetector(
+                child: OpGesture(
                   onTap: () => pick(i),
                   child: Container(margin: const EdgeInsets.only(right: 2), color: p.color.withValues(alpha: _sel == null || _sel == i ? 1 : .4)),
                 ),
@@ -580,7 +580,7 @@ class _PgStackState extends State<PgStack> {
       ),
       const SizedBox(height: 4),
       for (final (i, p) in parts.indexed)
-        GestureDetector(
+        OpGesture(
           key: ValueKey('pgpart_${widget.id}_$i'),
           behavior: HitTestBehavior.opaque,
           onTap: () => pick(i),

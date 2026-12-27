@@ -1,6 +1,7 @@
 // "क्या आप पढ़ाते हैं? शिक्षक मोड जल्द आ रहा है" (निदेशक, 27 दिसं 2026: "पेमेंट वाले पेज में ही जो एज ए टीचर ऐड होना चाहते हैं
 // उनके लिए ऑप्शन दीजिए")। शिक्षक मोड अभी बना नहीं: न दाम, न तारीख़, न "ऐप में सूचना मिलेगी" जैसा वादा। छूने पर खुलता है;
 // नाम, विषय, परीक्षा अकादमी के WhatsApp पर भरे संदेश में जाते हैं, ऐप या सर्वर में कहीं नहीं रखे जाते।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
@@ -87,12 +88,12 @@ class _TeacherInterestState extends State<TeacherInterest> {
         Semantics(
           button: true,
           expanded: _open,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('ti_head'),
             behavior: HitTestBehavior.opaque,
             onTap: _toggle,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 46),
+              constraints: BoxConstraints(minHeight: Plain.h(46)),
               child: Row(children: [
                 const Icon(Icons.co_present_rounded, size: 22, color: PayInk.navy),
                 const SizedBox(width: 8),

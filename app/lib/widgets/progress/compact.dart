@@ -82,7 +82,7 @@ class StatChip extends StatelessWidget {
       button: onTap != null,
       label: '$label: $value',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: chip),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: chip),
     );
   }
 }
@@ -126,7 +126,7 @@ class SubjectTile extends StatelessWidget {
       button: true,
       label: '$name, $pctLabel',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(

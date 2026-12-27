@@ -830,7 +830,7 @@ class StudyBotStrip extends StatelessWidget {
           customBorder: shape,
           onTap: () => Navigator.of(context).push(page(const StudyBotScreen())),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 42, maxHeight: 44),
+            constraints: BoxConstraints(minHeight: Plain.h(42), maxHeight: 44),
             padding: const EdgeInsets.fromLTRB(10, 2, 10, 2),
             decoration: ShapeDecoration(
               shape: shape,

@@ -192,7 +192,7 @@ class _HomeBody extends StatelessWidget {
                 kind: OpBtnKind.dark,
                 color: G.gold3,
                 icon: Icons.swap_horiz_rounded,
-                height: 40,
+                height: Plain.h(40),
                 fontSize: 14,
                 onTap: onPick),
           ],
@@ -352,7 +352,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
             kind: OpBtnKind.dark,
             color: G.notes,
             icon: Icons.download_rounded,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 14,
             onTap: _progress != null ? null : _download,
           ),
@@ -570,7 +570,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                       label: m.t('mbE_ol_btn'),
                       kind: OpBtnKind.dark,
                       color: _factsOpen ? G.gold2 : C.ol,
-                      height: 44,
+                      height: Plain.h(44),
                       fontSize: 14.5,
                       trailing: DropArrow(open: _factsOpen, color: _factsOpen ? G.gold1 : C.ol, size: 20),
                       onTap: _toggleFacts,
@@ -585,14 +585,14 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                     kind: OpBtnKind.dark,
                     color: G.gold3,
                     icon: Icons.history_edu_rounded,
-                    height: 40,
+                    height: Plain.h(40),
                     fontSize: 14,
                     onTap: () => _practice(own, s.name(st.lang))),
             ] else
               EmptyNote(m.t('mb_no_lang')),
             // वन-लाइनर: बंद (केवल ऊपर का बटन); खुलने पर शीर्षक (छूकर फिर बंद) + सूची
             if (facts.isNotEmpty && _factsOpen) ...[
-              GestureDetector(
+              OpGesture(
                 key: _factsKey,
                 behavior: HitTestBehavior.opaque,
                 onTap: _toggleFacts,

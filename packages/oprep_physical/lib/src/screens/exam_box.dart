@@ -146,7 +146,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
 
   Widget _body() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _total(),
-        for (final e in log.standing.events) ...[const SizedBox(height: 6), e.rule.boolean ? _boolRow(e) : _event(e.rule)],
+        for (final e in log.standing.events) ...[SizedBox(height: Plain.on ? 4 : 6), e.rule.boolean ? _boolRow(e) : _event(e.rule)],
         const SizedBox(height: 4),
         if (widget.onChoose != null) PSlab(label: s.t('b_choose'), icon: Icons.flag_rounded, expand: true, onTap: widget.onChoose!),
         if (widget.onShare != null && log.hasData)
@@ -375,7 +375,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       child: Padding(
         padding: const EdgeInsets.only(left: 6),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Row(children: [
             Expanded(
               flex: 4,
@@ -433,7 +433,7 @@ class _StripHeader extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: BoxConstraints(minHeight: Plain.on ? 34 : 44),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
               child: Row(children: [

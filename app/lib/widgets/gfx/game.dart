@@ -217,7 +217,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
       excludeSemantics: true,
       child: Opacity(
         opacity: enabled ? 1 : .45,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => setState(() => _down = true) : null,
           onTapCancel: () => setState(() => _down = false),
@@ -342,7 +342,7 @@ class GameStrip extends StatelessWidget {
     return Semantics(
       button: true,
       label: sub == null ? title : '$title, $sub',
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: strip),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: strip),
     );
   }
 }
@@ -470,10 +470,10 @@ class CoinShine extends StatelessWidget {
     if (onTap == null) return chip;
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: chip)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(44)), child: Center(widthFactor: 1, child: chip)),
       ),
     );
   }
@@ -545,14 +545,14 @@ class MenuGlowButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label ?? 'menu',
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
         },
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             widthFactor: 1,
             child: Stack(clipBehavior: Clip.none, children: [
@@ -588,7 +588,7 @@ class StepHead extends StatelessWidget {
   final String? hint;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 5),
+        padding: Plain.on ? const EdgeInsets.only(top: 5, bottom: 2) : const EdgeInsets.only(top: 8, bottom: 5),
         child: Row(children: [
           GoldTag(step, size: 10.5),
           const SizedBox(width: 7),

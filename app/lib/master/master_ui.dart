@@ -77,7 +77,7 @@ class MbStrip extends StatelessWidget {
     final k = color;
     const shape = ChamferShape(cut: 9);
     final body = Container(
-      constraints: const BoxConstraints(minHeight: 50),
+      constraints: BoxConstraints(minHeight: Plain.h(50)),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .55), width: 1.1)),
         gradient: OpLinear(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFFFF)], stops: const [0, .6]),
@@ -167,7 +167,7 @@ class MbPapersBand extends StatelessWidget {
       button: true,
       label: '$title, $count',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: band),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: band),
     );
   }
 }
@@ -190,7 +190,7 @@ class MbOffline extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               width: 52,
-              height: 46,
+              height: Plain.h(46),
               decoration: ShapeDecoration(shape: const SlantBorder(slant: 9), gradient: const OpLinear(colors: [G.danger1, G.danger2])),
               child: const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 26),
             ),

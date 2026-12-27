@@ -299,7 +299,7 @@ class _WhatTile extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: enabled ? 1 : .45,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
@@ -393,12 +393,12 @@ class _RewardCard extends StatelessWidget {
       button: true,
       label: '${s.f('room_rate', {'n': CoinRules.studyPerMin})}, ${s.t('room_spend')}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('room_reward'),
         behavior: HitTestBehavior.opaque,
         onTap: () => openCoinHub(context),
         child: Container(
-          height: 40,
+          height: Plain.h(40),
           padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
           decoration: ShapeDecoration(
             shape: shape,
@@ -494,7 +494,7 @@ class RoomStopwatch extends StatelessWidget {
         ),
         Semantics(
           button: !active,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('room_goal'),
             behavior: HitTestBehavior.opaque,
             onTap: active ? null : onPickGoal,
@@ -657,15 +657,15 @@ class _GoldPick extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             heightFactor: 1,
             child: Container(
-              height: 36,
+              height: Plain.h(36),
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.2)),

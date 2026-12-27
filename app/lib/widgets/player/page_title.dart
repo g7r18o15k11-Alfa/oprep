@@ -119,7 +119,7 @@ class PageToolsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           if (voiceId != null) VoiceReplayButton(voiceId!, size: 28, minWidth: 40, minHeight: 40),
-          if (aiTeacher) ...[const SizedBox(width: 2), AiTeacherButton(label: w >= 340, height: 30)],
+          if (aiTeacher) ...[const SizedBox(width: 2), AiTeacherButton(label: w >= 340, height: Plain.b(30))],
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -128,7 +128,7 @@ class PageToolsRow extends StatelessWidget {
                 if (streak && n > 0) ...[
                   Container(
                     key: const ValueKey('home_streak'),
-                    height: 28,
+                    height: Plain.on ? 26 : 28,
                     padding: const EdgeInsets.symmetric(horizontal: 9),
                     decoration: ShapeDecoration(
                       shape: const SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFFFF9F1A, 0xFFB9C4D3), width: 1.2)),
@@ -138,7 +138,7 @@ class PageToolsRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                 ],
-                const NotifyBell(size: 34),
+                NotifyBell(size: Plain.on ? 27 : 34),
                 const SizedBox(width: 2),
                 const LangDropChip(),
               ]),

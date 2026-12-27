@@ -2,6 +2,7 @@
 // नियम (फ़्री-प्रो दस्तावेज़ v1.2 भाग 4.1/4.3/6/10): बंद चीज़ छिपे नहीं (🔒 दिखे); ताला केवल छात्र के छूने पर; कोई
 // अपने-आप पॉपअप/नकली जल्दबाज़ी नहीं। भुगतान का एक ही पन्ना: screens/pay_screen.dart (Razorpay; UPI + कोड का रास्ता 25 दिसं 2026 को हटा)।
 // Play build: ताले लगते ही नहीं (ProAccess.enforced = false); फिर भी यह पन्ना कभी खुले तो केवल जानकारी।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -79,7 +80,7 @@ class ProLockStrip extends StatelessWidget {
     return GameStrip(
       key: const ValueKey('prl_strip'),
       color: G.gold2,
-      height: 38,
+      height: Plain.h(38),
       tilt: false,
       lead: const Icon(Icons.lock_rounded, size: 18, color: G.gold1),
       title: s.f('prl_strip', {'n': kFreeTopicsPerSubject}),
@@ -114,7 +115,7 @@ class TrialStrip extends StatelessWidget {
               child: GameStrip(
                 key: const ValueKey('trial_net'),
                 color: G.orange,
-                height: 48,
+                height: Plain.h(48),
                 tilt: false,
                 titleLines: 2,
                 lead: Icon(Icons.wifi_rounded, size: 20, color: G.lift(G.orange, .4)),

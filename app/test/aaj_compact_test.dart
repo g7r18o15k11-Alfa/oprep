@@ -1,5 +1,6 @@
 // निदेशक (27 दिसं 2026): "आज" पन्ना कॉम्पैक्ट, एक ही सुनहरी पट्टी "आज का मिशन"; साइड पैनल चौड़ा, पतली पट्टियाँ, AI टीचर · Study Bot ·
 // माइंड मैप एक पट्टी में। असली फ़ोन जैसा: 360×800, ऊपर 28 (घड़ी), नीचे 16 (gesture-पट्टी)।
+import 'package:oprep_style/oprep_style.dart' show Duo;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +94,7 @@ void main() {
       for (final r in parts) {
         expect(r.width, closeTo(parts.first.width, .5));
         expect(r.top, parts.first.top);
-        expect(r.height, 44);
+        expect(r.height, Duo.light ? 30 : 44);
       }
       await t.tapAt(Offset(w - 10, 300));
       await settle(t);

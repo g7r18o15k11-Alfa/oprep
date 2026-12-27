@@ -256,7 +256,7 @@ class SegmentBar extends StatelessWidget {
   final List<IconData> icons;
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 40,
+        height: Plain.h(40),
         child: Row(children: [
           for (var i = 0; i < labels.length; i++) ...[
             if (i > 0) const SizedBox(width: 5),
@@ -266,7 +266,7 @@ class SegmentBar extends StatelessWidget {
                 button: true,
                 label: labels[i],
                 excludeSemantics: true,
-                child: GestureDetector(
+                child: OpGesture(
                   key: ValueKey('seg_$i'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onTap(i),
@@ -289,7 +289,7 @@ class _SegStrip extends StatelessWidget {
     final ink = on ? G.onGold : G.muted.withValues(alpha: .9);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      height: 36,
+      height: Plain.h(36),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.gold1 : const Duo(0xFF3A4366, 0xFFD5DCE6), width: on ? 1.3 : 1)),
         gradient: OpLinear(
@@ -461,7 +461,7 @@ class _RankBadge extends StatelessWidget {
     );
     return SizedBox(
       width: 32,
-      height: 40,
+      height: Plain.h(40),
       child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
         medal,
         if (rank == 1)

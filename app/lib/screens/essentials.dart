@@ -223,11 +223,11 @@ class StartPlanCard extends StatelessWidget {
               final nDone = ds.where((d) => deckDone(st, d)).length;
               final all = ds.isNotEmpty && nDone == ds.length;
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                GestureDetector(
+                OpGesture(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setOpen(!open),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 40),
+                    constraints: BoxConstraints(minHeight: Plain.h(40)),
                     child: Row(children: [
                       OpTag(s.f('ess_days', {'d': p.days}), fg: all ? G.green : C.kit, icon: all ? Icons.check_circle_rounded : Icons.calendar_today_rounded, size: 12.5),
                       const SizedBox(width: 8),
@@ -266,16 +266,16 @@ class _PlanChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: d.title(lang),
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             heightFactor: 1,
             widthFactor: 1,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 36),
+              constraints: BoxConstraints(minHeight: Plain.h(36)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: ShapeDecoration(
                 shape: shape,
@@ -757,7 +757,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
                   const SizedBox(height: 8),
                   _GradedBar(value: (i + (flipped ? 1 : .5)) / cards.length),
                   const SizedBox(height: 12),
-                  GestureDetector(
+                  OpGesture(
                     key: const ValueKey('flashcard'),
                     behavior: HitTestBehavior.opaque,
                     onTap: flip,
@@ -890,7 +890,7 @@ class _AnsBtn extends StatelessWidget {
         icon: icon,
         kind: danger ? OpBtnKind.danger : OpBtnKind.accent,
         color: danger ? null : const Duo(0xFF16A34A, 0xFF157A3C),
-        height: 44,
+        height: Plain.h(44),
         fontSize: 14.5,
         maxLines: 2,
         onTap: onTap,

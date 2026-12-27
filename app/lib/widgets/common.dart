@@ -93,7 +93,7 @@ class Choice extends StatelessWidget {
       selected: selected,
       button: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: BoxConstraints(minHeight: Plain.h(44)),
         // दौर 2 (जाँच-रिपोर्ट #18): पहले `Box(radius: pill ? 999 : 12)` — गोल-कोने/पूरा ओवल (pill) बटन, जो ओवल-जाँच (regex)
         // से भी छूट जाता था। अब हर Choice तिरछा आयत (SlantBorder); [pill] केवल थोड़ी चौड़ी भीतरी जगह।
         child: Material(
@@ -309,7 +309,7 @@ class CoinChip extends StatelessWidget {
       child: InkWell(
         customBorder: const SlantBorder(slant: 7),
         onTap: () => openHub!(context),
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: chip)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(44)), child: Center(widthFactor: 1, child: chip)),
       ),
     );
   }
@@ -502,17 +502,17 @@ class ReadSizeButtons extends StatelessWidget {
               enabled: on,
               label: tip,
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: key,
                 behavior: HitTestBehavior.opaque,
                 onTap: on ? () => step(d) : null,
                 child: SizedBox(
                   width: 34,
-                  height: 44,
+                  height: Plain.h(44),
                   child: Center(
                     child: Container(
                       width: 32,
-                      height: 30,
+                      height: Plain.on ? 26 : 30,
                       alignment: Alignment.center,
                       decoration: ShapeDecoration(
                         shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Duo(0xFF3A4677, 0xFFD5DCE6) : C.faint, width: 1.2)),
@@ -588,7 +588,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Row(children: [
             IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,

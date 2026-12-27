@@ -224,7 +224,7 @@ class KitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final edge = danger ? G.red : color;
     final row = Container(
-      constraints: const BoxConstraints(minHeight: 42),
+      constraints: BoxConstraints(minHeight: Plain.h(42)),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 8),
         color: Color.alphaBlend(edge.withValues(alpha: .10), const Duo(0xFF111628, 0xFFFFFFFF)),

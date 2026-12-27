@@ -1563,7 +1563,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: env.s.t('dq.lang'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('dq_lang'),
         onTap: _switchLang,
         child: Container(
@@ -1587,7 +1587,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: '${s.t('rs.title')}: ${s.t('rs.${_rainSpeed.name}')}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('rs_chip'),
         onTap: () => _setSpeed(RainSpeed.values[(_rainSpeed.index + 1) % 3]),
         child: Container(
@@ -1715,7 +1715,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       key: key,
       customBorder: const SlantBorder(slant: 6),
       onTap: onTap,
-      child: SizedBox(width: 38, height: 36, child: Icon(icon, size: 22, color: color)),
+      child: SizedBox(width: 38, height: Plain.h(36), child: Icon(icon, size: 22, color: color)),
     ),
   );
 
@@ -1793,12 +1793,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: off ? env.s.t('mcqo.timerOff') : env.s.f('mcqo.timerOn', {'n': ((1 - _clock.value) * _limit).ceil()}),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('mcq_clock'),
         behavior: HitTestBehavior.opaque,
         onTap: _toggleClock,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             child: Container(
               height: 32,
@@ -1957,7 +1957,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: env.s.t('ff.nextQ'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('dq_next'),
         behavior: HitTestBehavior.opaque,
         onTap: _nextNow,
@@ -2030,12 +2030,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 40,
+          height: Plain.h(40),
           child: Center(
             child: Opacity(
               opacity: on ? 1 : 0.45,
@@ -2316,7 +2316,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final hot = l.ms > 2 * _stdMs(l) ? AC.red : (_slow(l) ? AC.yellow : AC.teal);
     final more = open ? env.hooks.reviewMore?.call(context, it, chosen: yours, lang: lang) : null;
     final note = env.hooks.rough?.read(l.item.id);
-    return GestureDetector(
+    return OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: () => _rvOpen.value = open ? ({..._rvOpen.value}..remove(i)) : {..._rvOpen.value, i},
       child: Container(
@@ -2817,7 +2817,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           style: body.copyWith(fontWeight: FontWeight.w800),
         ),
       );
-      return GestureDetector(onTap: filled && !done ? () => _unplace(i) : null, child: child);
+      return OpGesture(onTap: filled && !done ? () => _unplace(i) : null, child: child);
     }
 
     return Stack(
@@ -3614,12 +3614,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       selected: icon == null ? gold : null,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             widthFactor: small32 ? 1 : null,
             child: Container(
@@ -3847,11 +3847,11 @@ class SpeedChoice extends StatelessWidget {
         for (final sp in RainSpeed.values) ...[
           if (sp.index > 0) const SizedBox(width: 6),
           Expanded(
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey('rs_${sp.name}'),
               onTap: () => onChanged(sp),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
+                constraints: BoxConstraints(minHeight: Plain.h(48)),
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                 decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: sp == value ? speedColor(sp) : AC.line, width: sp == value ? 1.6 : 1)), color: sp == value ? speedColor(sp).withValues(alpha: 0.28) : AC.card2),
                 child: Column(

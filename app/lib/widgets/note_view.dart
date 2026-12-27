@@ -158,7 +158,7 @@ Future<String?> showNoteViewChoice(BuildContext context) => showDialog<String>(
               button: true,
               label: '${s.t('nv_$id')}. ${s.t('nv_${id}_s')}',
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: ValueKey('nv_$id'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => Navigator.pop(c, id),
@@ -220,12 +220,12 @@ class NotesPdfSwitch {
             selected: on,
             label: label,
             excludeSemantics: true,
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey(key),
               behavior: HitTestBehavior.opaque,
               onTap: tap,
               child: SizedBox(
-                height: 44,
+                height: Plain.h(44),
                 child: Center(
                   child: Container(
                     height: 34,

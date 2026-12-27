@@ -350,7 +350,7 @@ class _MasterSpot extends StatelessWidget {
           onTap: onTap,
           customBorder: inner,
           child: Container(
-            height: 40,
+            height: Plain.h(40),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 10, side: BorderSide(color: G.gold1, width: 1.6)),
               gradient: const OpLinear(colors: [Duo(0xFF4A3508, 0xFFFFFFFF), Duo(0xFF1A1630, 0xFFFFFFFF)], stops: [0, .7]),
@@ -477,7 +477,7 @@ class _Item extends StatelessWidget {
     final item = InkWell(
       onTap: onTap,
       child: SizedBox(
-        height: 44,
+        height: Plain.h(44),
         child: Center(
           child: Container(
             height: Plain.on && MediaQuery.sizeOf(context).width >= 340 ? 36 : 40,
@@ -562,7 +562,7 @@ class _SectionState extends State<_Section> {
               key: ValueKey('dr_sec_${widget.id}'),
               onTap: _toggle,
               child: SizedBox(
-                height: 40,
+                height: Plain.h(40),
                 child: Center(
                   child: Container(
                     key: ValueKey('dr_band_${widget.title}'),
@@ -651,7 +651,7 @@ class _SubGroupState extends State<_SubGroup> {
               key: ValueKey('dr_subsec_${widget.id}'),
               onTap: () => AppDrawer.setOpen(widget.id, !open),
               child: SizedBox(
-                height: 38,
+                height: Plain.h(38),
                 child: Row(children: [
                   AnimatedRotation(
                     turns: open ? 0 : -.25,
@@ -710,10 +710,10 @@ class _Strip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
-              height: 40,
+              height: Plain.h(40),
               child: Center(
                 child: Container(
-                  height: 36,
+                  height: Plain.h(36),
                   padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
                   decoration: ShapeDecoration(
                     shape: shape,
@@ -887,7 +887,7 @@ class _DrawerHeader extends StatelessWidget {
                   key: const ValueKey('dr_look'),
                   tooltip: st.s.t(Duo.light ? 'look_to_dark' : 'look_to_light'),
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                  constraints: BoxConstraints(minWidth: 40, minHeight: Plain.h(40)),
                   padding: EdgeInsets.zero,
                   onPressed: () => st.setLook(Duo.light ? 'dark' : 'light'),
                   icon: Icon(Duo.light ? Icons.dark_mode_rounded : Icons.light_mode_rounded, color: G.gold1));
@@ -910,7 +910,7 @@ class _MakeUsernameBtn extends StatelessWidget {
         button: true,
         label: label,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('drawer_make_username'),
           behavior: HitTestBehavior.opaque,
           onTap: onTap,

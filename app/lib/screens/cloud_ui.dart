@@ -116,7 +116,7 @@ class AccountCard extends StatelessWidget {
           // Google का "G" — सफ़ेद कटे-कोने का खाना (गोल नहीं)
           Container(
             width: 42,
-            height: 42,
+            height: Plain.h(42),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 8),
               color: Colors.white,
@@ -416,7 +416,7 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
     final s = st.s;
     final c = st.cloud;
     // v0.5.1 (निदेशक): कम ऊँचा गेम-कार्ड — सुनहरी किनार, एक पतली शीर्ष-पंक्ति ("इस हफ़्ते के टॉप" · "पूरा बोर्ड ›")
-    Widget shell(Widget child) => GestureDetector(
+    Widget shell(Widget child) => OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: c.signedIn ? () => HomeShell.goTab(context, 5) : null,
           child: GameCard(
@@ -587,9 +587,9 @@ class Podium extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
           if (rank == 1) Breathe(child: Icon(Icons.emoji_events_rounded, color: C.gold, size: compact ? 26 : 36, shadows: const [OpTextGlow(color: Duo(0xAAF5C451, 0xAA1457B8), blurRadius: 16)])),
           // v0.3.2: छूते ही प्रोफ़ाइल-कार्ड
-          GestureDetector(key: ValueKey('podium_${r.rank}'), onTap: () => openBoardPerson(context, r, board: board), child: _ringAvatar(r, av)),
+          OpGesture(key: ValueKey('podium_${r.rank}'), onTap: () => openBoardPerson(context, r, board: board), child: _ringAvatar(r, av)),
           const SizedBox(height: 4),
-          GestureDetector(
+          OpGesture(
             onTap: () => openBoardPerson(context, r, board: board),
             child: Text(r.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(compact ? 13 : 15, w: FontWeight.w800, c: r.uid == meUid ? C.ol : C.text, h: 1.15)),
           ),
@@ -732,7 +732,7 @@ class BoardRowTile extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 5),
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('board_row_${r.uid}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => openBoardPerson(context, r, board: board),
@@ -976,7 +976,7 @@ class GameTabs extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        height: 48,
+        height: Plain.h(48),
         padding: const EdgeInsets.all(3),
         decoration: ShapeDecoration(shape: ChamferBorder(cut: 12, gradient: neonEdge(color), width: 1.3), color: const Duo(0xCC121722, 0xCCFFFFFF)),
         child: Row(children: [
@@ -1288,7 +1288,7 @@ class GroupFire extends StatelessWidget {
     final k = full ? G.gold2 : G.orange;
     return Container(
       key: const ValueKey('gr_fire'),
-      height: 36,
+      height: Plain.h(36),
       padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: k.withValues(alpha: .8), width: 1.2)),
@@ -1402,7 +1402,7 @@ class _MembersSheetState extends State<MembersSheet> {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: CommStrip(
                     color: m.online ? G.green : commColorFor(m.username),
-                    height: 50,
+                    height: Plain.h(50),
                     hot: m.online,
                     lead: HexAvatar(size: 32, ring: levelRing(m.level), online: m.online, glow: false, child: PersonPhotoOr(uid: m.uid, size: 60, fallback: Integrations.avatar(level: m.level, size: 60, animate: false))),
                     title: '@${m.username}',
@@ -1429,7 +1429,7 @@ class _MembersSheetState extends State<MembersSheet> {
           label: s.t('gr_leave'),
           kind: GameBtnKind.danger,
           icon: Icons.logout_rounded,
-          height: 40,
+          height: Plain.h(40),
           onTap: () async {
             final ok = await confirm(context, s.t('gr_leave_q'), s.t(host ? 'gr_leave_host_b' : 'gr_leave_b'), s.t('gr_leave'));
             if (!ok) return;
@@ -1491,7 +1491,7 @@ class DeleteAccountScreenState extends State<DeleteAccountScreen> {
         // F2.3 (निदेशक, 20 दिसं): ऊपर साफ़ "⚠ खतरा" चेतावनी (लाल तिरछी पट्टी)
         Container(
           key: const ValueKey('del_danger'),
-          height: 40,
+          height: Plain.h(40),
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: const ShapeDecoration(

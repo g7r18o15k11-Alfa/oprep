@@ -3,6 +3,8 @@
 //  • [StatRow]    टेबल की एक पंक्ति: तिरछी 3D चमकती क्षैतिज पट्टी — बायाँ कॉलम नाम, दायाँ मान (गिनती चढ़ती)
 //  • [PgIntro]    खुलते ही क्रमवार उभरना (ऊपर से नीचे, एक के बाद एक)
 // गति-बजट: पीछे का aurora (एक) + पट्टियों पर एक धीमी चमक-लहर (साझा FxClock, एक ही ticker)। lite/reduce/still में सब स्थिर।
+import 'dart:math' as math;
+
 import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +72,7 @@ class PgSection extends StatelessWidget {
   final Color? summaryColor;
   final Widget child;
 
-  static const double bandHeight = 34;
+  static double get bandHeight => Plain.on ? 32 : 34;
 
   @override
   Widget build(BuildContext context) {
@@ -128,11 +130,11 @@ class PgSection extends StatelessWidget {
           expanded: open,
           label: title,
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: ValueKey('pg_sec_$id'),
             behavior: HitTestBehavior.opaque,
             onTap: onToggle,
-            child: SizedBox(height: 40, child: Center(child: band)),
+            child: SizedBox(height: Plain.h(40), child: Center(child: band)),
           ),
         ),
         _body(context),
@@ -144,7 +146,7 @@ class PgSection extends StatelessWidget {
 extension on PgSection {
   Widget _body(BuildContext context) {
     final body = open
-        ? Padding(key: ValueKey('pg_body_$id'), padding: const EdgeInsets.only(top: 4, bottom: 4), child: child)
+        ? Padding(key: ValueKey('pg_body_$id'), padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : 4), child: child)
         : const SizedBox(width: double.infinity);
     // reduce-motion: AnimatedSize नहीं (शून्य अवधि वाला AnimatedSize layout के भीतर ख़ुद को बदलता है) — सीधे खुला/बंद
     if (FxScope.reduce(context)) return body;
@@ -201,7 +203,7 @@ class StatRow extends StatelessWidget {
     final p = progress?.clamp(0.0, 1.0).toDouble();
     const shape = SlantBorder(slant: 10);
     final body = Container(
-      height: height,
+      height: Plain.on ? math.min(height, 32) : height,
       decoration: Plain.on
           ? const ShapeDecoration(color: Plain.white, shape: SlantBorder(side: BorderSide(color: Plain.line)))
           : ShapeDecoration(
@@ -280,7 +282,7 @@ class StatRow extends StatelessWidget {
       expanded: open,
       label: '$label: ${format(value)}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: body)), // दिखने में 34, छूने में 40
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : 3), child: body)), // दिखने में 34, छूने में 40
     );
   }
 }

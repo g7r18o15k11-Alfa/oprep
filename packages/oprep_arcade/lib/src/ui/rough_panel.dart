@@ -316,7 +316,7 @@ class _RoughPanelState extends State<RoughPanel> {
         onTap: onTap,
         child: Container(
           width: 38,
-          height: 38,
+          height: Plain.h(38),
           margin: const EdgeInsets.symmetric(vertical: 2),
           decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: on ? AC.gold : Colors.transparent, width: 1.6))),
           child: Icon(icon, size: 20, color: onTap == null ? AC.faint : (color ?? AC.text)),
@@ -338,7 +338,7 @@ class _RoughPanelState extends State<RoughPanel> {
           customBorder: const SlantBorder(slant: 6),
           onTap: () => setState(() => _tab = k),
           child: Container(
-            height: 36,
+            height: Plain.h(36),
             margin: const EdgeInsets.only(right: 4),
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: ShapeDecoration(
@@ -470,7 +470,7 @@ class RoughPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = RoughPage.decode(data);
     if (p.isEmpty) return const SizedBox.shrink();
-    return GestureDetector(
+    return OpGesture(
       key: const ValueKey('rough_preview'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -637,7 +637,7 @@ class _CalculatorState extends State<Calculator> {
     return Column(
       children: [
         Container(
-          height: 42,
+          height: Plain.h(42),
           width: double.infinity,
           margin: const EdgeInsets.fromLTRB(8, 6, 8, 4),
           padding: const EdgeInsets.symmetric(horizontal: 10),

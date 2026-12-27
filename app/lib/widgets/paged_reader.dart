@@ -396,7 +396,7 @@ class PagedReaderState extends State<PagedReader> {
         // ↕ खड़ा scroll: सारे हिस्से एक के नीचे एक (टूटे टुकड़े नहीं — मूल हिस्से); कहीं भी टैप = नियंत्रण-पट्टी
         return Column(children: [
           Expanded(
-            child: GestureDetector(
+            child: OpGesture(
               key: const ValueKey('reader_vertical'),
               behavior: HitTestBehavior.opaque,
               onTap: widget.onCenterTap,

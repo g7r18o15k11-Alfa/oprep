@@ -272,7 +272,7 @@ class _PathBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
         child: Container(
           key: const ValueKey('topic_bar'),
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: BoxConstraints(minHeight: Plain.h(40)),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.fromLTRB(12, 4, 10, 4),
           decoration: const ShapeDecoration(

@@ -857,7 +857,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
               button: true,
               label: s.t('ns2_full_exit'),
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('ol_full_exit'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setFullscreen(false),
@@ -866,12 +866,12 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
             ),
             if (MediaQuery.sizeOf(context).width >= 350) ...[
               // गिनती छूने पर वही "नंबर पर जाएँ"
-              GestureDetector(
+              OpGesture(
                 key: const ValueKey('ol_full_goto'),
                 behavior: HitTestBehavior.opaque,
                 onTap: askLine,
                 child: SizedBox(
-                  height: 48,
+                  height: Plain.h(48),
                   child: Center(
                     child: ValueListenableBuilder<int>(
                       valueListenable: _cur,
@@ -882,7 +882,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
               ),
               const SizedBox(width: 6),
             ],
-            if (listen) Expanded(child: _listenBtn(s, height: 36)) else const Spacer(),
+            if (listen) Expanded(child: _listenBtn(s, height: Plain.h(36))) else const Spacer(),
             const OlLangChip(),
             const ReadSizeButtons(compact: true),
           ]),
@@ -1000,12 +1000,12 @@ class _SizeChip extends StatelessWidget {
         selected: on,
         label: s.f('ol_per_page', {'n': n}),
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: ValueKey('ol_size_$n'),
           behavior: HitTestBehavior.opaque,
           onTap: () => onPick(n),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 30, minWidth: 34),
+            constraints: BoxConstraints(minHeight: Plain.on ? 24 : 30, minWidth: 34),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम

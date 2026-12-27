@@ -103,7 +103,7 @@ class QuestionFigure extends StatelessWidget {
         button: true,
         label: fig.caption(lang),
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           onTap: () => Navigator.push(context, page(DiagramZoom(diagram: fig, lang: lang))),
           child: Container(
             height: dense ? 130 : 170,

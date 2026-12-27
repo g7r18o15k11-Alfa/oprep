@@ -615,10 +615,10 @@ class _BarBtn extends StatelessWidget {
           button: true,
           label: tip,
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            child: SizedBox(width: width, height: 44, child: Center(child: _barBox(child, width - 2))),
+            child: SizedBox(width: width, height: Plain.h(44), child: Center(child: _barBox(child, width - 2))),
           ),
         ),
       );
@@ -664,7 +664,7 @@ class _FontMenu extends StatelessWidget {
           ),
       ],
       child: SizedBox(
-        height: 44,
+        height: Plain.h(44),
         child: Center(
           child: Container(
             height: 30,
@@ -757,13 +757,13 @@ class _Swatch extends StatelessWidget {
       selected: selected,
       label: name,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('reader_theme_${theme.name}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            height: 48,
+            height: Plain.h(48),
             decoration: ShapeDecoration(
               color: bg,
               shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Duo(0xFF3A4677, 0xFFD5DCE6), width: selected ? 2.5 : 1.2)),
@@ -863,17 +863,17 @@ class NoteSourceToggle extends StatelessWidget {
           selected: on,
           label: ok ? label : '$label · ${s.t('ns_na')}',
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: ValueKey('note_src_$id'),
             behavior: HitTestBehavior.opaque,
             onTap: () => onPick(id),
             child: SizedBox(
-              height: 40,
+              height: Plain.h(40),
               child: Center(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   width: double.infinity,
-                  height: 36,
+                  height: Plain.h(36),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: ShapeDecoration(
                     shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Duo(0xFF3A4677, 0xFFD5DCE6), width: 1.3)),
@@ -945,15 +945,15 @@ class ReaderFullBtn extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 40,
+          height: Plain.h(40),
           child: Center(
             child: Container(
               width: double.infinity,
-              height: 36,
+              height: Plain.h(36),
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 7),
@@ -1151,7 +1151,7 @@ class ReaderScrollToggle extends StatelessWidget {
         button: true,
         label: tip,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('reader_scroll_toggle'),
           behavior: HitTestBehavior.opaque,
           onTap: () {
@@ -1160,7 +1160,7 @@ class ReaderScrollToggle extends StatelessWidget {
           },
           child: SizedBox(
             width: 44,
-            height: 40,
+            height: Plain.h(40),
             child: Center(
               child: Opacity(
                 opacity: translucent ? .72 : 1,
@@ -1223,7 +1223,7 @@ class NoteLangButton extends StatelessWidget {
       button: true,
       label: noEn ? st.s.t('en_missing') : 'हिंदी / English',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('reader_lang'),
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -1356,7 +1356,7 @@ class ReaderControls extends StatelessWidget {
               child: const _SunStep(sign: '+', color: G.gold1),
             ),
             const SizedBox(width: 6),
-            const NoteLangButton(key: ValueKey('reader_ctl_lang'), height: 36),
+            NoteLangButton(key: const ValueKey('reader_ctl_lang'), height: Plain.h(36)),
           ]),
         ),
       ),

@@ -237,7 +237,7 @@ class TourOverlayState extends State<TourOverlay> {
                         label: s.t(last ? 'tour_done' : 'tour_next'),
                         icon: last ? Icons.check_rounded : null,
                         trailing: last ? null : const Icon(Icons.arrow_forward_rounded, size: 18, color: G.onGold),
-                        height: 40,
+                        height: Plain.h(40),
                         fontSize: 15,
                         onTap: next),
                   ),
@@ -251,7 +251,7 @@ class TourOverlayState extends State<TourOverlay> {
     return Stack(children: [
       // पीछे छूने से कुछ न खुले; छूने पर अगला क़दम (परदा लगभग पारदर्शी)
       Positioned.fill(
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: next,
           child: CustomPaint(key: const ValueKey('tour_scrim'), painter: SpotlightPainter(r)),

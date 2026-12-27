@@ -128,7 +128,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
               key: const ValueKey('lt_create'),
               label: s.t('lt_create_btn'),
               icon: Icons.add_rounded,
-              height: 42,
+              height: Plain.h(42),
               loop: live.isEmpty,
               onTap: () async {
                 await Navigator.push(context, page(const CreateLootScreen()));
@@ -214,7 +214,7 @@ class CoinLootScreenState extends State<CoinLootScreen> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: CommStrip(
                   color: k,
-                  height: 42,
+                  height: Plain.h(42),
                   lead: CommHexIcon(h['mode'] == 'fff' ? Icons.flash_on_rounded : Icons.forum_rounded, color: k, size: 26),
                   title: s.f('lt_past_line', {'m': mname(h['mode']), 'e': h['entry']}),
                   trailing: Text(cancel ? s.t('lt_refunded') : s.f('lt_net', {'n': _sign(net)}), style: numStyle(14, color: G.lift(k, .25))),
@@ -311,7 +311,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
           key: ValueKey(key),
           color: on ? k : G.muted,
           hot: on,
-          height: 48,
+          height: Plain.h(48),
           lead: CommHexIcon(ic, color: on ? k : G.muted, size: 30),
           title: title,
           sub: sub,
@@ -550,11 +550,11 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     return [
       // 1 · कमरे की एक पंक्ति
       SizedBox(
-        height: 40,
+        height: Plain.h(40),
         child: Row(children: [
           Expanded(
             child: Container(
-              height: 40,
+              height: Plain.h(40),
               padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
               decoration: ShapeDecoration(shape: SlantBorder(slant: 10, side: BorderSide(color: modeK.withValues(alpha: .8), width: 1.3)), color: modeK.withValues(alpha: .13)),
               child: Row(children: [
@@ -578,14 +578,14 @@ class LootRoomScreenState extends State<LootRoomScreen> {
           const SizedBox(width: 6),
           Tooltip(
             message: s.t('lt_copy'),
-            child: GestureDetector(
+            child: OpGesture(
               key: const ValueKey('lt_code_box'),
               onTap: () {
                 Clipboard.setData(ClipboardData(text: r.code));
                 toast(context, s.t('lt_copied'));
               },
               child: Container(
-                height: 40,
+                height: Plain.h(40),
                 padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 10),
@@ -791,7 +791,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
         kind: GameBtnKind.accent,
         color: G.green,
         icon: block == null ? Icons.play_arrow_rounded : Icons.hourglass_top_rounded,
-        height: 44,
+        height: Plain.h(44),
         loop: svc.canStart,
         onTap: svc.canStart ? _startNow : null,
       ),
@@ -844,7 +844,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
             child: CommStrip(
               key: const ValueKey('lt_share_app'),
               color: G.green,
-              height: 46,
+              height: Plain.h(46),
               lead: const CommHexIcon(Icons.share_rounded, color: G.green, size: 28),
               title: s.t('cx_lt_share_app'),
               trailing: const Icon(Icons.send_rounded, size: 20, color: C.hi70),
@@ -865,7 +865,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               child: CommStrip(
                 key: ValueKey('lt_grp_${g.id}'),
                 color: k,
-                height: 46,
+                height: Plain.h(46),
                 lead: CommHexIcon(Icons.groups_rounded, color: k, size: 28),
                 title: g.name,
                 trailing: const Icon(Icons.send_rounded, size: 20, color: C.hi70),
@@ -1085,7 +1085,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
       for (final (i, c) in svc.cards.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: GestureDetector(
+          child: OpGesture(
             key: ValueKey('lt_card_$i'),
             behavior: HitTestBehavior.opaque,
             onTap: () async {
@@ -1178,7 +1178,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               key: ValueKey('lt_res_p_$u'),
               color: _teamColor[svc.players[u]?.team ?? 'A'] ?? G.cyan,
               hot: u == svc.me,
-              height: 46,
+              height: Plain.h(46),
               lead: HexAvatar(size: 32, ring: _teamColor[svc.players[u]?.team ?? 'A'], child: PersonPhotoOr(uid: u, size: 60, fallback: LetterFace(_name(u), color: commColorFor(_name(u))))),
               title: name,
               sub: s.f('lt_got', {'g': got}),

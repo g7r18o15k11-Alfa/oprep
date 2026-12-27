@@ -21,7 +21,7 @@ class SourceLine extends StatelessWidget {
         borderRadius: opRadius(8),
         onTap: () => openLink(context, url),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: BoxConstraints(minHeight: Plain.h(40)),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Padding(

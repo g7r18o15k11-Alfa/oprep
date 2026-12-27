@@ -464,7 +464,7 @@ class _FaceBoxState extends State<FaceBox> {
               button: true,
               label: s.t('rec_cam_close'),
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('rec_face_x'),
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onClose,

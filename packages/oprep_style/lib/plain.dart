@@ -9,3 +9,4 @@ library;
 
 export 'src/duo.dart';
 export 'src/plain.dart';
+export 'src/widgets.dart' show OpGesture, TouchSlop;

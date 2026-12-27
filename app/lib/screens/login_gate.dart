@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../cloud/cloud_service.dart';
@@ -94,7 +95,7 @@ class LoginGateState extends State<LoginGate> {
                 for (final l in const ['hi', 'en'])
                   Padding(
                     padding: const EdgeInsets.only(left: 6),
-                    child: GestureDetector(
+                    child: OpGesture(
                       onTap: () => st.setLang(l),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

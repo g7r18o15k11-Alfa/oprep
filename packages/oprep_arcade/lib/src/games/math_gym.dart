@@ -390,7 +390,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       _ => '${p + 1}',
     };
     return SizedBox(
-      height: 50,
+      height: Plain.h(50),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
@@ -405,7 +405,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
               customBorder: const ChamferShape(cut: 6),
               onTap: () => _setPage(p),
               child: Container(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(44)),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 child: Text(label(p), style: numStyle(15, color: on ? AC.bg : AC.text)),
@@ -476,7 +476,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
           Text('${_card + 1} / ${_facts.length}', style: small),
           const SizedBox(height: 8),
           Expanded(
-            child: GestureDetector(
+            child: OpGesture(
               onTap: () {
                 env.sfx(Sfx.tap);
                 setState(() => _flipped = !_flipped);
@@ -745,7 +745,7 @@ class _Segmented extends StatelessWidget {
                 customBorder: const ChamferShape(cut: 6),
                 onTap: () => onTap(i),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: BoxConstraints(minHeight: Plain.h(44)),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
@@ -1031,7 +1031,7 @@ class GymProgressPage extends StatelessWidget {
               children: [
                 Container(
                   width: 44,
-                  height: 44,
+                  height: Plain.h(44),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: c, shape: BoxShape.circle), // oval-ok: क्रमांक-गोला
                   child: FittedBox(

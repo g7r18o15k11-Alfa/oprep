@@ -86,7 +86,7 @@ class _NewsPopup extends StatelessWidget {
       decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFFFF), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
       child: Column(children: [
         Container(
-          height: 48,
+          height: Plain.h(48),
           padding: const EdgeInsets.only(left: 16),
           decoration: const BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
           child: Row(children: [
@@ -102,7 +102,7 @@ class _NewsPopup extends StatelessWidget {
             IconButton(
               key: const ValueKey('news_close'),
               tooltip: st.s.t('close'),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              constraints: BoxConstraints(minWidth: 48, minHeight: Plain.h(48)),
               onPressed: () => close('close'),
               icon: const Icon(Icons.close_rounded, color: G.onGold, size: 27),
             ),
@@ -143,7 +143,7 @@ class _NewsScreenState extends State<NewsScreen> {
             : Column(children: [
                 if (list.length > 1)
                   SizedBox(
-                    height: 48,
+                    height: Plain.h(48),
                     child: ListView.separated(
                       key: const ValueKey('news_days'),
                       scrollDirection: Axis.horizontal,
@@ -155,7 +155,7 @@ class _NewsScreenState extends State<NewsScreen> {
                         return Semantics(
                           button: true,
                           selected: on,
-                          child: GestureDetector(
+                          child: OpGesture(
                             key: ValueKey('news_day_${x.day}'),
                             behavior: HitTestBehavior.opaque,
                             onTap: () => setState(() => _day = x.day),
@@ -300,7 +300,7 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
             label: s.t(_wait ? 'nw_wait' : (_on ? 'nw_stop' : 'nw_listen')),
             icon: _on || _wait ? Icons.stop_rounded : Icons.volume_up_rounded,
             kind: _on ? GameBtnKind.danger : GameBtnKind.gold,
-            height: 38,
+            height: Plain.h(38),
             fontSize: 14.5,
             expand: false,
             onTap: _listen,
@@ -354,12 +354,12 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
         for (final q in x.src)
           Semantics(
             link: true,
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey('news_src_${n}_${x.src.indexOf(q)}'),
               behavior: HitTestBehavior.opaque,
               onTap: () => openLink(context, q.url),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(minHeight: Plain.h(40)),
                 alignment: Alignment.centerLeft,
                 child: Row(children: [
                   Icon(Icons.link_rounded, size: 15, color: G.readable(G.cyan)),

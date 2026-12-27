@@ -25,9 +25,24 @@ abstract final class Plain {
   static const redTint = Color(0xFFFDEBEA);
 
   /// पट्टी, बटन (छोटा / पूरी चौड़ाई), शीर्षक-पट्टी, हेडिंग, नीचे के टैब, कोने
-  static const double strip = 32, btn = 28, btnWide = 32, bar = 38, head = 24, nav = 48, corner = 6;
+  static const double strip = 34, btn = 28, btnWide = 30, bar = 38, head = 24, nav = 48, corner = 6;
 
   static bool get on => Duo.light;
+
+  /// पट्टी/पंक्ति की ऊँचाई: डार्क में [v] जैसी की तैसी, लाइट में पतली (निदेशक: "हमेशा मुझे स्ट्रिप और बटन की हाइट कम चाहिए")।
+  /// छूने की जगह [OpGesture] / [TouchSlop] से 44 ही रहती है। MCQ के विकल्प और पढ़ने का पाठ इससे नहीं गुज़रते।
+  static double h(double v) => !Duo.light || v < 36 || v > 50 ? v : (v >= 44 ? 36 : (v >= 38 ? 34 : 32));
+
+  /// बटन/चिप की दिखने वाली ऊँचाई: लाइट में ज़्यादा से ज़्यादा 28
+  static double b(double v) => Duo.light && v > btn ? btn : v;
+
+  /// दो चीज़ों के बीच की ख़ाली जगह: लाइट में कम
+  static double gap(double v) => !Duo.light || v < 5 ? v : (v >= 10 ? v * .6 : 4);
+
+  static final _emoji = RegExp('[\u{1F000}-\u{1FAFF}\u{2600}-\u{2604}\u{2607}-\u{262F}\u{2631}-\u{2712}\u{23E9}-\u{23FA}\u{231A}\u{231B}]\u{FE0F}? ?', unicode: true);
+
+  /// लाइट में रंगीन इमोजी नहीं (सूची से बाहर के रंग); ⭐ की जगह सादा ★
+  static String words(String s) => !Duo.light || s.isEmpty ? s : s.replaceAll('⭐', '★').replaceAll(_emoji, '').trimRight();
 
   /// लाइट में हर कटे/तिरछे/गोल आकार का एक ही रूप
   static Path box(Rect r) => Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(math.min(corner, r.shortestSide / 4))));

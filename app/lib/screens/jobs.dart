@@ -108,7 +108,7 @@ class _JobTile extends StatelessWidget {
     final edge = open ? ((left ?? 99) <= 3 ? G.red : G.green) : G.line;
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('job_${job.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.push(context, page(JobDetailScreen(job: job))),
@@ -251,7 +251,7 @@ class VacancyDeadline extends StatelessWidget {
     final c = closed ? G.muted : ((left ?? 99) <= 3 ? G.danger1 : const Duo(0xFFFF7A7A, 0xFFC02020));
     return Row(
       children: [
-        Text('⏳ ', style: TextStyle(fontSize: 13, color: c)),
+        Text(Plain.words('⏳ '), style: TextStyle(fontSize: 13, color: c)),
         Flexible(
           child: Text(
             text,

@@ -60,7 +60,7 @@ class StudyFinder extends StatelessWidget {
         StepHead(step: 'STEP 1', title: s.t('st_step1')),
         StudyPicker(key: const ValueKey('finder_picker'), exam: exam, m: m, sel: sel, pick: pick, onChanged: set),
       ]),
-      const SizedBox(height: GoldStepBox.gap),
+      SizedBox(height: GoldStepBox.gap),
       GoldStepBox(key: const ValueKey('study_step2_box'), children: [
         StudyActions(
           key: const ValueKey('study_actions'),
@@ -82,12 +82,12 @@ class GoldStepBox extends StatelessWidget {
   final List<Widget> children;
 
   /// दो डिब्बों के बीच की जगह
-  static const gap = 8.0;
+  static double get gap => Plain.on ? 6 : 8;
   static const border = 2.0;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
+        padding: Plain.on ? const EdgeInsets.fromLTRB(8, 0, 8, 2) : const EdgeInsets.fromLTRB(10, 2, 10, 4),
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: 12, side: Plain.on ? const BorderSide(color: Plain.edge) : const BorderSide(color: G.gold2, width: border)),
           gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1E1A12, 0xFFFFFFFF), Duo(0xFF12152A, 0xFFFFFFFF)]),
@@ -226,7 +226,7 @@ class StudyActions extends StatelessWidget {
           label: s.f('st_retry', {'n': mistakes}),
           kind: GameBtnKind.danger,
           loop: true,
-          height: 40,
+          height: Plain.h(40),
           onTap: () => startTest(context, () => Launch.weak(st, exam, t!.id)),
         ),
       // दौर 2: "किस तरह के सवाल?" / "और विकल्प" हटे — प्रकार और गिनती अब साझा MCQ-सेटअप में ही
@@ -237,7 +237,7 @@ class StudyActions extends StatelessWidget {
           icon: Icons.local_fire_department_rounded,
           kind: GameBtnKind.dark,
           color: G.orange,
-          height: 38,
+          height: Plain.h(38),
           fontSize: 13,
           onTap: () => startTest(context, () => Launch.boss(st, exam, pick.chapter!)),
         ),
@@ -283,7 +283,7 @@ class ActionStrip extends StatelessWidget {
         ? [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .2)]
         : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFFFF)];
     Widget body = Container(
-      height: 38,
+      height: Plain.on ? 30 : 38,
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
       decoration: ShapeDecoration(
         shape: main ? shape : SlantBorder(slant: 10, side: BorderSide(color: c.withValues(alpha: .7), width: 1.2)),
@@ -312,10 +312,10 @@ class ActionStrip extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: enabled ? 1 : .45,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(heightFactor: 1, child: body)),
+          child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.on ? 32 : 44), child: Center(heightFactor: 1, child: body)),
         ),
       ),
     );
@@ -438,14 +438,14 @@ class SlimPickField extends StatelessWidget {
         enabled: enabled,
         label: '$label: $value',
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Opacity(opacity: enabled ? 1 : .5, child: SizedBox(
-            height: 44,
+            height: Plain.h(44),
             child: Center(
               child: Container(
-                height: 36,
+                height: Plain.h(36),
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 8, both: false),
                   gradient: OpLinear(colors: [G.deep(color, .30), G.s1], stops: const [0, .5]),
@@ -491,13 +491,13 @@ class MiniPickField extends StatelessWidget {
         enabled: enabled,
         label: '$label: $value',
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Opacity(
             opacity: enabled ? 1 : .5,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 46),
+              constraints: BoxConstraints(minHeight: Plain.h(46)),
               padding: const EdgeInsets.fromLTRB(9, 4, 6, 5),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 6, both: false),
@@ -688,7 +688,7 @@ class _TopicRow extends StatelessWidget {
           borderRadius: opRadius(12),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: BoxConstraints(minHeight: Plain.h(48)),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(children: [
@@ -742,7 +742,7 @@ class _SheetRow extends StatelessWidget {
           borderRadius: opRadius(12),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: BoxConstraints(minHeight: Plain.h(48)),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(children: [
@@ -946,12 +946,12 @@ class TopicReaderHeader extends StatelessWidget {
           button: true,
           label: '$path. ${s.t('pk_change')}',
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('topic_bar'),
             behavior: HitTestBehavior.opaque,
             onTap: () => _change(context),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 40),
+              constraints: BoxConstraints(minHeight: Plain.h(40)),
               padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 10),
@@ -1049,7 +1049,7 @@ class StudyKindStrip extends StatelessWidget {
           enabled: ok,
           label: counts[i].isEmpty ? labels[i] : '${labels[i]} ${counts[i]}',
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: ValueKey('reader_tab_$i'),
             behavior: HitTestBehavior.opaque,
             onTap: () => onTap(i),

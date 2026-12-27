@@ -127,7 +127,7 @@ class CommTile extends StatelessWidget {
       button: true,
       label: badge > 0 ? '$title, $badge' : title,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
@@ -201,7 +201,7 @@ class _CommSquadState extends State<CommSquad> {
         l.sort((a, b) => (b.$2?.liveAt(now) ?? false ? 1 : 0).compareTo(a.$2?.liveAt(now) ?? false ? 1 : 0));
         final live = l.where((e) => e.$2?.liveAt(now) ?? false).length;
         void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() => _f = _load()));
-        final addHex = GestureDetector(
+        final addHex = OpGesture(
           key: const ValueKey('cx_squad_add'),
           behavior: HitTestBehavior.opaque,
           onTap: add,
@@ -251,7 +251,7 @@ class _CommSquadState extends State<CommSquad> {
                   if (commLook == CommLook.tara) Positioned.fill(child: CustomPaint(painter: _LinkPainter(n: l.length + 1, color: pal.accent))),
                   ListView(scrollDirection: Axis.horizontal, children: [
                   for (final (f, p) in l)
-                    GestureDetector(
+                    OpGesture(
                       key: ValueKey('cx_squad_${f.uid}'),
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFriendSheet(context, f, status: p),

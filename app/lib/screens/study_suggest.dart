@@ -147,7 +147,7 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
                 trailing: OpBtn(
                   label: s.t('sg_do_now'),
                   expand: false,
-                  height: 36,
+                  height: Plain.h(36),
                   fontSize: 13.5,
                   onTap: () {
                     Navigator.pop(sheet);

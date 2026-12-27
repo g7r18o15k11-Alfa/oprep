@@ -231,7 +231,7 @@ class PlayerBadge extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticsLabel ?? data.name,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: badge),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: badge),
     );
   }
 }

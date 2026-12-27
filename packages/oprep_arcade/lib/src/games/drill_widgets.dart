@@ -249,7 +249,7 @@ class MatchBoardView extends StatelessWidget {
           child: SizedBox(width: 150, height: 52, child: card),
         ),
         childWhenDragging: Opacity(opacity: 0.35, child: card),
-        child: GestureDetector(
+        child: OpGesture(
           onTap: () => onSelect?.call(slot),
           child: cand.isNotEmpty
               ? DecoratedBox(

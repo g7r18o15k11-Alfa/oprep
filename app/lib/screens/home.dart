@@ -111,7 +111,7 @@ class AajExamBar extends StatelessWidget {
       button: true,
       label: '${s.t('exam_sheet_title')}: ${st.examName(st.exam)}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('aaj_exam_bar'),
         behavior: HitTestBehavior.opaque,
         onTap: () => pickExam(context),
@@ -120,7 +120,7 @@ class AajExamBar extends StatelessWidget {
           strength: .28,
           shape: shape,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 36),
+            constraints: BoxConstraints(minHeight: Plain.h(36)),
             padding: const EdgeInsets.fromLTRB(12, 1, 8, 1),
             decoration: const ShapeDecoration(
               shape: shape,
@@ -251,14 +251,14 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
       button: true,
       label: s.t('f2_rec_share_a'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('aaj_rec_share'),
         behavior: HitTestBehavior.opaque,
         onTap: () => (RecordShareButton.debugStart ?? startAppRecording)(context),
         child: RepaintBoundary(child: AnimatedBuilder(
           animation: _c,
           builder: (context, child) => Container(
-            height: 36,
+            height: Plain.h(36),
             constraints: BoxConstraints(minWidth: narrow ? 74 : 98, maxWidth: narrow ? 82 : 116),
             padding: EdgeInsets.fromLTRB(narrow ? 6 : 9, 0, narrow ? 7 : 10, 0),
             decoration: ShapeDecoration(
@@ -450,16 +450,16 @@ class LangPair extends StatelessWidget {
       selected: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('lang_seg_$id'),
         behavior: HitTestBehavior.opaque,
         onTap: () => onPick(id),
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 28,
+              height: Plain.on ? 26 : 28,
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: inBar
@@ -470,7 +470,7 @@ class LangPair extends StatelessWidget {
                     ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
                     : const OpLinear(colors: [Duo(0xFF1C2342, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF3F6FA)]),
               ),
-              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, height: 1.1, color: inBar ? (on ? Plain.blue : Plain.white) : on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
+              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: Plain.on ? 12 : 12.5, height: 1.1, color: inBar ? (on ? Plain.blue : Plain.white) : on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
             ),
           ),
         ),

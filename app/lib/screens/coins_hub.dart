@@ -179,7 +179,7 @@ class CoinsHubScreen extends StatelessWidget {
               Padding(
                 key: ValueKey('hub_earn_$i'),
                 padding: const EdgeInsets.only(bottom: 5, right: 4),
-                child: GameStrip(color: G.strip(i + 1), title: s.t(k), titleLines: 2, height: 36, trailing: _CoinTag(v)),
+                child: GameStrip(color: G.strip(i + 1), title: s.t(k), titleLines: 2, height: Plain.h(36), trailing: _CoinTag(v)),
               ),
           ],
         ),
@@ -202,13 +202,13 @@ class _GoldBack extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: AppScope.of(context).s.t('back'),
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('hub_back'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.maybePop(context),
           child: SizedBox(
             width: 42,
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 width: 36,
@@ -272,7 +272,7 @@ class _HubRow extends StatelessWidget {
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
+          constraints: BoxConstraints(minHeight: Plain.h(36)),
           child: Row(children: [
             Container(
               width: 32,

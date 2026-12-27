@@ -589,7 +589,7 @@ class StudyGamesStrip extends StatelessWidget {
                       customBorder: const SlantBorder(slant: 8),
                       onTap: () => openArcadeGame(context, g),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
+                        constraints: BoxConstraints(minHeight: Plain.h(48)),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                           // 320 चौड़े फ़ोन पर नाम दो पंक्ति में न टूटे — तंग खाने में आइकन हटे, नाम एक पंक्ति

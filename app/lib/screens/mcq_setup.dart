@@ -318,7 +318,7 @@ class _SubjectRow extends StatelessWidget {
           color: selected ? G.gold1 : G.cyan,
           title: title,
           tilt: false,
-          height: 42,
+          height: Plain.h(42),
           lead: icon == null ? null : Icon(icon, size: 18, color: C.hi),
           trailing: trailing == null ? null : Text(trailing!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: C.hi)),
           onTap: onTap,

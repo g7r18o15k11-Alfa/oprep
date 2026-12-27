@@ -351,7 +351,7 @@ class CaHeader extends StatelessWidget {
           PopupMenuItem<String>(
             key: ValueKey('ca_issue_${i.id}'),
             value: i.id,
-            height: 46,
+            height: Plain.h(46),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(children: [
               Icon(i.id == issue.id ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 18, color: G.gold2),
@@ -394,12 +394,12 @@ class CaHeader extends StatelessWidget {
       child: Semantics(
         button: true,
         label: 'PRAHAR $label, ${s.f('ca_source', {'from': fmtD(i.from), 'to': fmtD(i.to)})}, ${s.t('ca_pick_issue')}',
-        child: Builder(builder: (context) => GestureDetector(
+        child: Builder(builder: (context) => OpGesture(
           key: const ValueKey('ca_issue_dd'),
           behavior: HitTestBehavior.opaque,
           onTap: () => unawaited(_menu(context)),
           child: Container(
-          constraints: const BoxConstraints(minHeight: 46),
+          constraints: BoxConstraints(minHeight: Plain.h(46)),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 9, both: false),
             gradient: OpLinear(colors: [G.deep(C.ca, .45), const Duo(0xFF121730, 0xFFFFFFFF)], stops: const [0, .7]),
@@ -558,7 +558,7 @@ class CaTagPicker extends StatelessWidget {
         Semantics(
           label: s.t('ca_pick_subject'),
           child: Container(
-            height: 40,
+            height: Plain.h(40),
             padding: const EdgeInsets.only(left: 10),
             decoration: ShapeDecoration(
               shape: SlantBorder(slant: 8, side: BorderSide(color: C.ca.withValues(alpha: .75), width: 1.2)),
@@ -768,7 +768,7 @@ class _OneLinersTab extends StatelessWidget {
               GameBtn(
                 key: const ValueKey('ca_ol_go'),
                 icon: Icons.bolt_rounded,
-                height: 44,
+                height: Plain.h(44),
                 label: tag == null ? s.f('ca_ol_start', {'n': items.length}) : s.f('ca_ol_start_tag', {'t': caTagLabel(tag, st.lang), 'n': items.length}),
                 onTap: () => Navigator.push(
                   context,
@@ -933,7 +933,7 @@ class _CaTab extends StatelessWidget {
   final int n;
   @override
   Widget build(BuildContext context) => Tab(
-        height: 38,
+        height: Plain.h(38),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(mainAxisSize: MainAxisSize.min, children: [

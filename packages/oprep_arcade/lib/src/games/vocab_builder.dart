@@ -166,7 +166,7 @@ class _TrackCard extends StatelessWidget {
         children: [
           Container(
             width: 40,
-            height: 40,
+            height: Plain.h(40),
             alignment: Alignment.center,
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 9),
@@ -477,7 +477,7 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
             Meter(value: (_i + (_flipped ? 1 : 0.5)) / _items.length, height: 7, graded: true),
             const SizedBox(height: 10),
             Expanded(
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('vb_flashcard'),
                 behavior: HitTestBehavior.opaque,
                 onTap: _toggleFlip,
@@ -861,7 +861,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
         customBorder: const ChamferShape(cut: 9),
         onTap: matched ? null : onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: BoxConstraints(minHeight: Plain.h(48)),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           alignment: Alignment.center,
           decoration: ShapeDecoration(

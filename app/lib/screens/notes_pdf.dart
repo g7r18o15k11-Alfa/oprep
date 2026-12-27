@@ -221,17 +221,17 @@ class _NotesPdfButtonState extends State<NotesPdfButton> {
         button: true,
         label: label,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('note_pdf_btn'),
           behavior: HitTestBehavior.opaque,
           onTap: _tap,
           child: SizedBox(
             width: 46,
-            height: 44,
+            height: Plain.h(44),
             child: Center(
               child: PdfShine(child: Container(
                 width: 46,
-                height: 36,
+                height: Plain.h(36),
                 alignment: Alignment.center,
                 decoration: const ShapeDecoration(
                   shape: SlantBorder(slant: 7),

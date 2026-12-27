@@ -436,7 +436,7 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
     final s = st.s;
     final d = st.diary;
     final canGo = _master != null || n.exam != null && (n.qid != null || (n.topic != null && n.kind != 'q'));
-    final where = [if (d.folder(n.folder) case final f?) '📁 ${f.name}', if (diarySubject(st, n) case final x when x.isNotEmpty) x, ?diaryTopic(st, n)].join(' · ');
+    final where = [if (d.folder(n.folder) case final f?) Plain.words('📁 ${f.name}'), if (diarySubject(st, n) case final x when x.isNotEmpty) x, ?diaryTopic(st, n)].join(' · ');
     final kb = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       appBar: GoldTitleBar(title: s.t('dy_t'), actions: [

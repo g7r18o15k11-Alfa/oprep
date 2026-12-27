@@ -50,7 +50,7 @@ class EligibilityScreen extends StatelessWidget {
               label: s.t('edit_profile'),
               icon: Icons.edit_rounded,
               kind: GameBtnKind.dark,
-              height: 42,
+              height: Plain.h(42),
               onTap: () => Navigator.push(context, page(const ProfileEditScreen())),
             ),
           ]);

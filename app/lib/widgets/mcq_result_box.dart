@@ -41,15 +41,15 @@ class SlimBtn extends StatelessWidget {
       selected: icon == null ? gold : null,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             widthFactor: small ? 1 : null,
             child: Container(
-              height: small ? 32 : 38,
+              height: Plain.b(small ? 32 : 38),
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: ShapeDecoration(
                 gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFF1457B8)]) : null,
@@ -212,7 +212,7 @@ class _McqResultBoxState extends State<McqResultBox> {
           ])),
         );
     final sec = widget.times[i];
-    return GestureDetector(
+    return OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onOpen == null ? null : () => widget.onOpen!(i),
       child: Container(

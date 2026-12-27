@@ -129,7 +129,7 @@ class _NodeView extends StatelessWidget {
     final circle = Semantics(
       button: true,
       label: node.title,
-      child: GestureDetector(
+      child: OpGesture(
         onTap: node.onTap,
         child: Container(
           width: d,
@@ -169,7 +169,7 @@ class _NodeView extends StatelessWidget {
     final labelW = textOnRight ? width - x - d / 2 - 26 : x - d / 2 - 26;
     final label = SizedBox(
       width: math.max(80, labelW),
-      child: GestureDetector(
+      child: OpGesture(
         onTap: node.onTap,
         behavior: HitTestBehavior.opaque,
         child: Column(

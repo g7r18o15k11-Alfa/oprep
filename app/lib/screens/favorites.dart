@@ -100,12 +100,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             selected: on,
             label: label,
             excludeSemantics: true,
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey(key),
               behavior: HitTestBehavior.opaque,
               onTap: f,
               child: SizedBox(
-                height: 44,
+                height: Plain.h(44),
                 child: Center(
                   child: Container(
                     height: 34,

@@ -161,7 +161,7 @@ class FriendsScreenState extends State<FriendsScreen> {
               child: GameStrip(
                 key: const ValueKey('my_photo_strip'),
                 color: G.violet,
-                height: 44,
+                height: Plain.h(44),
                 lead: HexAvatar(size: 28, glow: false, child: MyPhotoOr(size: 60, fallback: friendAvatar(st.coins.levelIndex, st.coins.equippedSet.toList(), 60))),
                 title: s.t('cx_my_photo'),
                 trailing: const StripGo(color: G.violet),

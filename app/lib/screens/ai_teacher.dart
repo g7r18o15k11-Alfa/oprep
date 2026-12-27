@@ -1235,7 +1235,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                       key: const ValueKey('ait_pick_close'),
                       label: s.t('ait_close'),
                       kind: GameBtnKind.dark,
-                      height: 40,
+                      height: Plain.h(40),
                       onTap: () => Navigator.pop(c),
                     ),
                   ),
@@ -1247,7 +1247,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   for (final id in const ['r', 'rf']) ...[
                     if (id == 'rf') const SizedBox(width: 10),
                     Expanded(
-                      child: GestureDetector(
+                      child: OpGesture(
                         key: ValueKey('ait_pick_$id'),
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.pop(c, id),
@@ -1512,7 +1512,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             customBorder: shape,
             onTap: openLesson,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: Plain.h(48)),
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
               decoration: const ShapeDecoration(
                 shape: shape,
@@ -1714,7 +1714,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ai_soon_mcq'),
             label: s.t('ai_soon_btn'),
             kind: GameBtnKind.gold,
-            height: 44,
+            height: Plain.h(44),
             onTap: () {
               Navigator.pop(context);
               openStudyKind(context, 2);
@@ -1747,7 +1747,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('ait_speed_fast'),
             icon: Icons.bolt_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             onTap: () => setMode('fast'),
           ),
           const SizedBox(height: 6),
@@ -1806,12 +1806,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         for (final (k, tag, q) in cards)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey(k),
               behavior: HitTestBehavior.opaque,
               onTap: () => send(q),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
+                constraints: BoxConstraints(minHeight: Plain.h(48)),
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
                 decoration: const ShapeDecoration(
                   shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFD5DCE6))),
@@ -2019,7 +2019,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_rest_mcq'),
             label: s.t('ai_soon_btn'),
             kind: GameBtnKind.gold,
-            height: 44,
+            height: Plain.h(44),
             onTap: () {
               Navigator.pop(context);
               openStudyKind(context, 2);
@@ -2043,7 +2043,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     label: it.options[i],
                     kind: GameBtnKind.dark,
                     color: G.cyan,
-                    height: 40,
+                    height: Plain.h(40),
                     expand: false,
                     onTap: _busy || it != _items.last ? null : () => _pickOption(it.options[i]),
                   ),
@@ -2071,7 +2071,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('aitg_again'),
             icon: Icons.lightbulb_outline_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: _depth >= 3 || _againOff ? null : again,
           ),
@@ -2094,7 +2094,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_practice'),
             label: s.t('ait_practice_btn'),
             icon: three ? null : Icons.edit_rounded,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: _startPractice,
           ),
@@ -2110,7 +2110,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             icon: Icons.back_hand_rounded,
             kind: GameBtnKind.dark,
             color: _follow ? G.gold2 : G.violet,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             loop: !_follow,
             onTap: () {
@@ -2128,7 +2128,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('ait_new'),
             icon: three ? null : Icons.add_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: () {
               _newRun();
@@ -2222,7 +2222,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       children: [
         SizedBox(
           width: 38,
-          child: _PadKey(key: const ValueKey('ait_spd_dn'), label: '−', say: s.t('aitc_spd_dn'), height: 38, onTap: speed <= speeds.first ? null : () => bumpSpeed(-1)),
+          child: _PadKey(key: const ValueKey('ait_spd_dn'), label: '−', say: s.t('aitc_spd_dn'), height: Plain.h(38), onTap: speed <= speeds.first ? null : () => bumpSpeed(-1)),
         ),
         SizedBox(
           width: 50,
@@ -2245,7 +2245,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         ),
         SizedBox(
           width: 38,
-          child: _PadKey(key: const ValueKey('ait_spd_up'), label: '+', say: s.t('aitc_spd_up'), height: 38, onTap: speed >= speeds.last ? null : () => bumpSpeed(1)),
+          child: _PadKey(key: const ValueKey('ait_spd_up'), label: '+', say: s.t('aitc_spd_up'), height: Plain.h(38), onTap: speed >= speeds.last ? null : () => bumpSpeed(1)),
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -2253,7 +2253,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_slower'),
             label: '▼ ${s.t('aitc_slow')}',
             say: s.t('aitc_slow_say'),
-            height: 38,
+            height: Plain.h(38),
             size: 14,
             on: mode == 'slow',
             onTap: _busy ? null : teachSlower,
@@ -2265,7 +2265,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_faster'),
             label: '▲ ${s.t('aitc_fast')}',
             say: s.t('aitc_fast_say'),
-            height: 38,
+            height: Plain.h(38),
             size: 14,
             on: mode == 'fast',
             onTap: _busy ? null : teachFaster,
@@ -2287,7 +2287,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       children: [
         Expanded(
           child: Container(
-            height: 46,
+            height: Plain.h(46),
             padding: const EdgeInsets.only(left: 10, right: 4),
             decoration: ShapeDecoration(
               shape: ChamferShape(
@@ -2337,7 +2337,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           child: _cost(
             on: _doubtId != null,
             color: G.onGold,
-            _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: 44, onTap: can ? () => send() : null),
+            _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: Plain.h(44), onTap: can ? () => send() : null),
           ),
         ),
       ],
@@ -2374,7 +2374,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 icon: Icons.co_present_rounded,
                 kind: GameBtnKind.dark,
                 color: G.gold2,
-                height: 42,
+                height: Plain.h(42),
                 onTap: explainPractice,
               )),
             ),
@@ -2390,7 +2390,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Expanded(
               child: Container(
                 key: const ValueKey('ait_pad_value'),
-                height: 42,
+                height: Plain.h(42),
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: const ShapeDecoration(
@@ -2416,7 +2416,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 key: const ValueKey('ait_pad_check'),
                 label: s.t('ait_check'),
                 icon: Icons.check_rounded,
-                height: 42,
+                height: Plain.h(42),
                 onTap: _pad.isEmpty ? null : _checkPractice,
               ),
             ),
@@ -2463,7 +2463,7 @@ class _PadKey extends StatelessWidget {
       selected: on,
       label: say ?? (label.isEmpty ? 'send' : label),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Opacity(
@@ -2516,16 +2516,16 @@ class _HudBox extends StatelessWidget {
     button: true,
     label: label,
     excludeSemantics: true,
-    child: GestureDetector(
+    child: OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
         width: 46,
-        height: 48,
+        height: Plain.h(48),
         child: Center(
           child: Container(
             width: 44,
-            height: 42,
+            height: Plain.h(42),
             decoration: const ShapeDecoration(
               shape: SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFF34406E, 0xFFD5DCE6))),
               gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF3F6FA), Duo(0xFF151B36, 0xFFF3F6FA)]),
@@ -2574,7 +2574,7 @@ class _TeacherRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = compact ? 46.0 : 74.0;
-    final face = GestureDetector(
+    final face = OpGesture(
       key: const ValueKey('ait_switch'),
       behavior: HitTestBehavior.opaque,
       onTap: onSwitch,

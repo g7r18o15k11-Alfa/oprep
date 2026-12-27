@@ -35,7 +35,7 @@ class SubjectScreen extends StatelessWidget {
               child: OpBtn(
                 icon: Icons.quiz_rounded,
                 label: s.t('subject_quiz'),
-                height: 40,
+                height: Plain.h(40),
                 fontSize: 14,
                 onTap: () => startFiltered(context,
                     exam: exam, counts: Future.value(subject.qtc), kind: 'subject', title: subject.name(st.lang), subject: subject.id),
@@ -49,7 +49,7 @@ class SubjectScreen extends StatelessWidget {
                 color: G.orange,
                 icon: Icons.bolt_rounded,
                 label: s.t('oneliners'),
-                height: 40,
+                height: Plain.h(40),
                 fontSize: 14,
                 onTap: () => Navigator.push(context, page(OneLinersScreen(exam: exam, subject: subject))),
               ),

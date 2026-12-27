@@ -90,7 +90,7 @@ class HeroCard extends StatelessWidget {
           ]),
           const SizedBox(height: 6),
           // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक)
-          GestureDetector(
+          OpGesture(
             behavior: HitTestBehavior.opaque,
             onTap: onCoins,
             child: Reveal(
@@ -150,15 +150,15 @@ class MusicToggle extends StatelessWidget {
       toggled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 34,
+              height: Plain.b(34),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .9), width: 1.2)),
@@ -191,7 +191,7 @@ class _Pod extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
@@ -233,7 +233,7 @@ class _Flame extends StatelessWidget {
       button: onTap != null,
       label: '$streak $label',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(

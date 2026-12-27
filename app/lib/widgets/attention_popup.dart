@@ -280,7 +280,7 @@ class _AttentionPopupState extends State<AttentionPopup> {
                     child: IconButton(
                       key: const ValueKey('attn_close'),
                       tooltip: it.closeTooltip ?? s.t('close'),
-                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                      constraints: BoxConstraints(minWidth: 48, minHeight: Plain.h(48)),
                       onPressed: () => _close('close'),
                       icon: const Icon(Icons.close_rounded, color: C.muted, size: 26),
                     ),
@@ -328,13 +328,13 @@ class _AttentionPopupState extends State<AttentionPopup> {
                       if (it.secondaryLabel != null) ...[
                         const SizedBox(height: 6),
                         SizedBox(
-                          height: 48,
+                          height: Plain.h(48),
                           child: TextButton(key: const ValueKey('attn_secondary'), onPressed: () => _close('secondary'), child: Text(it.secondaryLabel!, style: ts(15, w: FontWeight.w700, c: C.muted))),
                         ),
                       ],
                       if (it.linkLabel != null)
                         SizedBox(
-                          height: 44,
+                          height: Plain.h(44),
                           child: TextButton(
                             key: const ValueKey('attn_link'),
                             onPressed: () => _close('link'),

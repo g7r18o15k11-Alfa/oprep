@@ -413,12 +413,12 @@ class CommBack extends StatelessWidget {
     return Semantics(
       button: true,
       label: AppScope.of(context).s.t('back'),
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.maybePop(context),
         child: SizedBox(
           width: 40,
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             child: Container(
               width: 36,
@@ -499,7 +499,7 @@ class CommHint extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
+        constraints: BoxConstraints(minHeight: Plain.h(36)),
         padding: const EdgeInsets.fromLTRB(4, 5, 10, 5),
         decoration: ShapeDecoration(
           shape: const SlantBorder(slant: 8, both: false),
@@ -598,10 +598,10 @@ class CommChipBtn extends StatelessWidget {
       button: true,
       label: label.isEmpty ? tooltip : label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: Center(widthFactor: 1, child: chip)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(44), minWidth: 44), child: Center(widthFactor: 1, child: chip)),
       ),
     );
   }
@@ -689,7 +689,7 @@ Widget commAura(BuildContext context, Widget strip, Color k, {required double he
   }
   final w = Stack(children: layers);
   if (onTap == null) return w;
-  return Semantics(button: true, label: label, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: w));
+  return Semantics(button: true, label: label, child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: w));
 }
 
 class _Star extends StatelessWidget {
@@ -876,7 +876,7 @@ class CommPick extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(

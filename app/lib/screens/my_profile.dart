@@ -33,7 +33,7 @@ class MyProfileBar extends StatelessWidget implements PreferredSizeWidget {
     const shape = SlantBorder(slant: 16, side: BorderSide(color: G.goldLip, width: 1.3));
     final title = Container(
       key: const ValueKey('gp_title'),
-      height: 46,
+      height: Plain.h(46),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.center,
       decoration: ShapeDecoration(
@@ -76,17 +76,17 @@ class _BackBtn extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: MaterialLocalizations.of(context).backButtonTooltip,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('gp_back'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.maybePop(context),
           child: SizedBox(
             width: 52,
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 width: 42,
-                height: 36,
+                height: Plain.h(36),
                 decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF3F6FA)),
                 child: const Icon(Icons.arrow_back_rounded, color: G.gold1, size: 22),
               ),
@@ -346,7 +346,7 @@ class _MyPhotoRowState extends State<MyPhotoRow> {
                 color: const Duo(0xFF16835A, 0xFF157A3C),
                 icon: Icons.group_rounded,
                 expand: false,
-                height: 38,
+                height: Plain.h(38),
                 fontSize: 13,
                 onTap: _busy
                     ? null
@@ -376,16 +376,16 @@ class _IconSlant extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: label,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
             width: 46,
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 width: 44,
-                height: 42,
+                height: Plain.h(42),
                 decoration: ShapeDecoration(shape: SlantBorder(slant: 8, side: BorderSide(color: color, width: 1.3)), color: G.deep(color, .25)),
                 child: Icon(icon, color: G.lift(color, .3), size: 22),
               ),
@@ -549,7 +549,7 @@ class _LookCustomizerState extends State<LookCustomizer> {
           Semantics(
             button: true,
             label: s.t('gp_reset'),
-            child: GestureDetector(
+            child: OpGesture(
               key: const ValueKey('gp_reset'),
               behavior: HitTestBehavior.opaque,
               onTap: () {
@@ -571,7 +571,7 @@ class _LookCustomizerState extends State<LookCustomizer> {
             color: _colors[x]!,
             title: s.t('gp_g_${x.name}'),
             sub: _current(s, look, st, x),
-            height: 42,
+            height: Plain.h(42),
             tilt: false,
             lead: Icon(_icons[x], color: _colors[x], size: 20),
             trailing: DropArrow(open: _open == x, color: _colors[x]),
@@ -679,7 +679,7 @@ class _OptionTile extends StatelessWidget {
     };
     final tile = Container(
       width: 74,
-      height: 44,
+      height: Plain.h(44),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 7, side: BorderSide(color: active ? G.gold1 : const Duo(0x33FFFFFF, 0x3317212F), width: active ? 2.2 : 1.1)),
         color: const Duo(0xFF121730, 0xFFFFFFFF),
@@ -695,7 +695,7 @@ class _OptionTile extends StatelessWidget {
       button: true,
       selected: active,
       label: s.t(o.nameKey),
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('gp_opt_${o.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

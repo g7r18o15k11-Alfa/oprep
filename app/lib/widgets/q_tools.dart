@@ -93,13 +93,13 @@ class FavStar extends StatelessWidget {
       toggled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('fav_${fav.key}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => toggleFav(context, fav),
         child: SizedBox(
           width: width,
-          height: 44,
+          height: Plain.h(44),
           child: Icon(on ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: color ?? (onGold ? const Duo(0xFF1A1205, 0xFFFFFFFF) : null) ?? (on ? C.gold : C.muted)),
         ),
       ),
@@ -135,7 +135,7 @@ class QExtras extends StatelessWidget {
             key: ValueKey('q_ai_${q.id}'),
             label: s.t('ax_ask'),
             icon: Icons.school_rounded,
-            height: 36,
+            height: Plain.h(36),
             onTap: () => Navigator.push(
               context,
               page(AiTeacherScreen(question: AitQuestion.of(q, lang: show, options: options ?? q.options(show), answer: answer ?? q.answer, chosen: chosen))),
@@ -151,7 +151,7 @@ class QExtras extends StatelessWidget {
               icon: Icons.menu_book_rounded,
               kind: GameBtnKind.dark,
               color: G.notes,
-              height: 36,
+              height: Plain.h(36),
               onTap: () => Navigator.push(context, page(NotesScreen(exam: exam, topic: t))),
             ),
           ),

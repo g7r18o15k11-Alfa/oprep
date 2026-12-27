@@ -165,7 +165,7 @@ class ExamBadge extends StatelessWidget {
       child: InkWell(
         customBorder: const SlantBorder(slant: 9),
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Align(widthFactor: 1, alignment: Alignment.centerLeft, child: badge)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(48)), child: Align(widthFactor: 1, alignment: Alignment.centerLeft, child: badge)),
       ),
     );
   }
@@ -234,7 +234,7 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
       duration: const Duration(milliseconds: 120),
       child: Container(
         // 25 दिसं: दिखने में 41 + नीचे 3 का "होंठ" = 44 dp छूने की जगह
-        height: 41,
+        height: Plain.h(41),
         margin: const EdgeInsets.only(bottom: 3),
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: ShapeDecoration(
@@ -262,7 +262,7 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         onTapDown: on ? (_) => setState(() => _down = true) : null,
         onTapCancel: on ? () => setState(() => _down = false) : null,
         onTapUp: on ? (_) => setState(() => _down = false) : null,
@@ -331,7 +331,7 @@ class TonalBtn extends StatelessWidget {
       );
     }
     final box = Container(
-      height: 36,
+      height: Plain.h(36),
       padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 4 : 14),
       decoration: ShapeDecoration(
         gradient: OpLinear(colors: [C.tint(color, .22), C.tint(color, .08)]),
@@ -371,7 +371,7 @@ class LinkBtn extends StatelessWidget {
         borderRadius: opRadius(10),
         onTap: onPressed,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+          constraints: BoxConstraints(minHeight: Plain.h(44), minWidth: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -463,7 +463,7 @@ class DropField extends StatelessWidget {
               onTap: onTap,
               borderRadius: opRadius(12),
               child: Ink(
-                height: 40,
+                height: Plain.h(40),
                 padding: const EdgeInsets.only(left: 12, right: 6),
                 decoration: BoxDecoration(
                   gradient: const OpLinear(colors: [Duo(0xE61C2330, 0xE6F3F6FA), Duo(0xD9151A23, 0xD9FFFFFF)]),
@@ -502,7 +502,7 @@ class TopicBar extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Container(
-              height: 36,
+              height: Plain.h(36),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
               child: Row(children: [
@@ -553,7 +553,7 @@ class TopicTabs extends StatelessWidget {
                 excludeSemantics: true,
                 child: Opacity(
                   opacity: disabled.contains(i) ? .42 : 1,
-                  child: GestureDetector(
+                  child: OpGesture(
                     key: ValueKey('topic_tab_$i'),
                     onTap: onTap == null ? null : () => onTap!(i),
                     child: AnimatedContainer(
@@ -593,7 +593,7 @@ class TopicTabs extends StatelessWidget {
       );
 
   Widget _strip(BuildContext context) => Container(
-        height: 44,
+        height: Plain.h(44),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
         child: Row(children: [
           for (var i = 0; i < 3; i++)
@@ -725,7 +725,7 @@ class SwitchRow extends StatelessWidget {
           borderRadius: opRadius(12),
           onTap: onChanged == null ? null : () => onChanged!(!value),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: BoxConstraints(minHeight: Plain.h(48)),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Row(children: [
@@ -782,7 +782,7 @@ class RadioRow extends StatelessWidget {
                   shape: ChamferShape(cut: 9, side: BorderSide(color: selected ? color : C.line, width: selected ? 1.6 : 1)),
                 ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: BoxConstraints(minHeight: Plain.h(40)),
                   child: Row(children: [
                     // गोल radio की जगह तिरछा निशान (चुना = भरा)
                     Container(
@@ -828,11 +828,11 @@ class MenuButton extends StatelessWidget {
             customBorder: const ChamferBorder(cut: 9),
             child: SizedBox(
               width: 48,
-              height: 48,
+              height: Plain.h(48),
               child: Center(
                 child: Container(
                   width: 42,
-                  height: 42,
+                  height: Plain.h(42),
                   decoration: ShapeDecoration(
                     shape: ChamferBorder(cut: 9, gradient: neonEdge(C.gold), width: 1.2),
                     gradient: const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1A2130, 0xFFF3F6FA), Duo(0xFF10141C, 0xFFFFFFFF)]),

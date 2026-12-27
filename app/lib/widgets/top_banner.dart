@@ -187,7 +187,7 @@ class _BannerCard extends StatelessWidget {
                 child: Row(children: [
                   Container(
                     width: 36,
-                    height: 36,
+                    height: Plain.h(36),
                     decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(b.color, .3), border: Border.all(color: b.color)), // oval-ok: सूचना-आइकन का गोला (बटन नहीं)
                     child: Icon(b.icon, color: b.color, size: 20),
                   ),
