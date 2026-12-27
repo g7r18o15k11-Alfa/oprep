@@ -3119,7 +3119,7 @@ const Map<String, String> stringsEn = {
   'aaj2_m_pet': 'Take PET test, log marks',
   'aaj2_m_mock': 'Attempt weekly mock test',
   'aaj3_time': 'Study time',
-  'mm_now': 'Now: Biology · Human Body · 8 topics. More subjects are being made',
+  'mm_now': 'All seven subjects · 209 topics',
   'aaj2_make_username': 'Create username',
   'aaj2_missions': "Today's mission",
   'aaj2_mock_sun': 'Opens on Sunday · till 11 pm',

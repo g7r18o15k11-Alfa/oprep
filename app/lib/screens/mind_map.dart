@@ -1,12 +1,14 @@
-// माइंड मैप (खंड I, फ़ोन-जाँच 3): "NCERT बेस्ड माइंड मैप नोट्स" — mindmap_app/oprep_pkg/www की हूबहू प्रति (assets/mindmap/www)
+// माइंड मैप: "NCERT बेस्ड माइंड मैप नोट्स", सातों विषय (assets/mindmap/www)। पाठ tools/mindmap/build_all.py बनाता है (data/<अध्याय>.js)।
 // WebView में केवल स्थानीय असेट से खुलती है। खोल (shell) के नियम (पैकेज README):
 //  • index.html?pro=1 (सब टॉपिक) / ?pro=0 (पहले 2 टॉपिक मुफ़्त) — ताला = ऐप का अपना प्रो-स्टेटस (Premium.active; Play में तंत्र बंद = सब खुला)
 //  • बाहरी लिंक (WhatsApp/Telegram/वेबसाइट/ऑडियो) WebView में कभी नहीं — Android.openUrl शिम या नेविगेशन-रोक → url_launcher (बाहरी ऐप)
 //  • back: पहले window.alfaBack(); true = माइंड मैप ने अंदर पीछे लिया, false = यह स्क्रीन बंद
 //  • ?pro=0 में माइंड मैप का अपना कोड-पन्ना (#unl) नहीं — उसकी जगह OPrep का प्रीमियम-पन्ना (ensurePremium), सफल हो तो ?pro=1 से दोबारा
+//  • बाद के सुधार बिना नई APK: MindMapRepo (Hosting) → alfaUpdate/alfaPut; कुछ न मिले तो APK वाली प्रति
 //  • पढ़ा/पसंदीदा के निशान WebView के localStorage में (OPrep के निशानों से अलग)
 //  • मूल Java खोल (MainActivity) से बराबरी (खंड M): textZoom 100 (फ़ोन का बड़ा फ़ॉन्ट लेआउट न तोड़े), पन्ने का
 //    pinch-ज़ूम बंद (मैप का अपना ज़ूम), overscroll नहीं, और Android.setBars → दिन/रात में ऊपर-नीचे की पट्टियों का रंग
+import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform, visibleForTesting;
@@ -15,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart' show AndroidWebViewController;
 
+import '../content/mind_map_repo.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import '../widgets/player/page_title.dart';
@@ -31,7 +34,7 @@ const _kAndroidBase = 'file:///android_asset/flutter_assets/assets/mindmap/www/'
 const kMindMapChannel = 'OPrepHost';
 
 @visibleForTesting
-String mindMapUrl({required bool pro}) => '${_kAndroidBase}index.html?pro=${pro ? 1 : 0}';
+String mindMapUrl({required bool pro, String lang = 'hi'}) => '${_kAndroidBase}index.html?pro=${pro ? 1 : 0}&lang=${lang == 'en' ? 'en' : 'hi'}';
 
 /// यह URL WebView के अंदर खुल सकता है? केवल माइंड मैप का अपना स्थानीय फ़ोल्डर (और about:blank)
 @visibleForTesting
@@ -60,7 +63,14 @@ bool mindMapBackHandled(Object? r) => r == true || r?.toString().trim().toLowerC
 const kMindMapNight = Color(0xFF040A1C);
 const kMindMapDay = Color(0xFFFFFDF6);
 
-/// JS चैनल संदेश: {"t":"url","u":"…"}, {"t":"unlock"} या {"t":"bars","l":true|false}; ग़लत संदेश = null
+/// अध्याय का JSON टुकड़ों में पन्ने को: एक साथ बहुत बड़ा evaluateJavascript हल्के फ़ोन पर अटकता है
+@visibleForTesting
+List<String> mindMapChapterJs(String id, String json, {int size = 200000}) {
+  final n = (json.length / size).ceil();
+  return [for (var i = 0; i < n; i++) 'window.alfaPut(${jsonEncode(id)},$i,$n,${jsonEncode(json.substring(i * size, i == n - 1 ? json.length : (i + 1) * size))})'];
+}
+
+/// JS चैनल संदेश: {"t":"url","u":"…"}, {"t":"chap","u":"<अध्याय>"}, {"t":"unlock"} या {"t":"bars","l":true|false}; ग़लत संदेश = null
 @visibleForTesting
 ({String type, String? url, bool light})? parseMindMapMessage(String raw) {
   try {
@@ -68,6 +78,7 @@ const kMindMapDay = Color(0xFFFFFDF6);
     if (m is! Map) return null;
     final t = m['t'];
     if (t == 'url' && m['u'] is String) return (type: 'url', url: m['u'] as String, light: false);
+    if (t == 'chap' && m['u'] is String && RegExp(r'^[a-z]{3}-[a-z]{3}$').hasMatch(m['u'] as String)) return (type: 'chap', url: m['u'] as String, light: false);
     if (t == 'unlock') return (type: 'unlock', url: null, light: false);
     if (t == 'bars') return (type: 'bars', url: null, light: m['l'] == true);
   } catch (_) {}
@@ -82,6 +93,7 @@ String mindMapShimJs({required bool pro, bool light = false}) => '''
   var post = function(o){ try { $kMindMapChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
   window.Android = window.Android || {};
   window.Android.openUrl = function(u){ post({t:'url', u:String(u)}); };
+  window.Android.getChap = function(id){ post({t:'chap', u:String(id)}); };
   window.Android.setBars = function(c, l){ post({t:'bars', l:!!l}); };
   // ऐप की थीम (डार्क/लाइट) जब बदले, तब माइंड मैप भी एक बार उसी में; उसके बाद छात्र का अपना दिन/रात चुनाव चलता है
   try {
@@ -116,6 +128,7 @@ class MindMapScreen extends StatefulWidget {
 class _MindMapScreenState extends State<MindMapScreen> {
   WebViewController? _c;
   late bool _pro;
+  late final String _lang = AppScope.read(context).lang; // ऐप की भाषा; मैप में छात्र अपनी बदल भी सकता है
   bool _loading = true;
   late bool _light = Duo.light; // माइंड मैप का दिन-मोड (Android.setBars से)
 
@@ -145,6 +158,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
             await _c?.runJavaScript(mindMapShimJs(pro: _pro, light: Duo.light));
           } catch (_) {}
           if (mounted) setState(() => _loading = false);
+          await _applyUpdate();
         },
       ));
     final p = c.platform;
@@ -153,9 +167,33 @@ class _MindMapScreenState extends State<MindMapScreen> {
     return c;
   }
 
+  /// फ़ोन में पूरा उतरा सुधार लगाओ, फिर पीछे से नया देखो (वह अगली बार खोलने पर लगेगा)
+  Future<void> _applyUpdate() async {
+    final u = await MindMapRepo.instance.ready();
+    if (u != null && mounted) {
+      try {
+        await _c?.runJavaScript('window.alfaUpdate(${u.catalog},${jsonEncode(u.ids)})');
+      } catch (_) {}
+    }
+    unawaited(MindMapRepo.instance.refresh());
+  }
+
+  Future<void> _sendChapter(String id) async {
+    try {
+      for (final js in mindMapChapterJs(id, await MindMapRepo.instance.chapter(id))) {
+        if (!mounted) return;
+        await _c?.runJavaScript(js);
+      }
+    } catch (_) {
+      try {
+        await _c?.runJavaScript('window.alfaFail(${jsonEncode(id)})');
+      } catch (_) {}
+    }
+  }
+
   void _load(WebViewController c) {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      c.loadRequest(Uri.parse(mindMapUrl(pro: _pro)));
+      c.loadRequest(Uri.parse(mindMapUrl(pro: _pro, lang: _lang)));
     } else {
       // Android के अलावा (iOS आदि) query नहीं जाती — तब माइंड मैप अपना मुफ़्त-रूप दिखाता है
       c.loadFlutterAsset(kMindMapAsset);
@@ -172,6 +210,8 @@ class _MindMapScreenState extends State<MindMapScreen> {
     if (m == null || !mounted) return;
     if (m.type == 'url') {
       _openOutside(m.url!);
+    } else if (m.type == 'chap') {
+      await _sendChapter(m.url!);
     } else if (m.type == 'bars') {
       if (m.light != _light) setState(() => _light = m.light);
       _c?.setBackgroundColor(m.light ? kMindMapDay : kMindMapNight);
@@ -216,7 +256,7 @@ class _MindMapScreenState extends State<MindMapScreen> {
               Padding(padding: const EdgeInsets.only(top: 6, bottom: 6), child: PageTitle(AppScope.of(context).s.t('mm_title'), subtitle: AppScope.of(context).s.t('mm_now'), key: const ValueKey('mm_title'))),
               Expanded(
                 child: Stack(children: [
-                  Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro)) : WebViewWidget(controller: _c!)),
+                  Positioned.fill(child: over != null ? over(mindMapUrl(pro: _pro, lang: _lang)) : WebViewWidget(controller: _c!)),
                   if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
                 ]),
               ),
