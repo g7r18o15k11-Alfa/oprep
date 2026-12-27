@@ -125,6 +125,10 @@ if JOB in ("barrier", "noguard"):
     if JOB == "noguard": sh("touch /data/local/tmp/qa_noguard; chmod 644 /data/local/tmp/qa_noguard")
     check(JOB, run(JOB, "long 6 events", 1500))
     say("LOG", ff("grep", "-h", "OPrepRec", f"{OUT}/{JOB}.logcat").stdout[-3000:])
+if JOB in ("flood", "slowaac"):
+    sh(f"touch /data/local/tmp/qa_{JOB}; chmod 644 /data/local/tmp/qa_{JOB}")
+    check(JOB, run(JOB, "long 5", 1200))
+    say("LOG", ff("grep", "-h", "OPrepRec", f"{OUT}/{JOB}.logcat").stdout[-3000:])
 if JOB == "long60": say("LOG", ff("grep", "-h", "OPrepRec", f"{OUT}/{JOB}.logcat").stdout[-3000:])
 if JOB == "leak": check("leak", run("leak", "long 32 events", 2900))
 if JOB == "leaknocam": check("leaknocam", run("leaknocam", "long 32 events nocam", 2900))
