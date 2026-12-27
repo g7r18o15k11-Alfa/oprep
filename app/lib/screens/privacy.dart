@@ -24,9 +24,10 @@ class PrivacyScreen extends StatelessWidget {
 
   /// [privacyText] की पंक्तियों के क्रम में चिह्न + रंग (पंक्ति बढ़े तो आख़िरी चिह्न दोहराता है)
   static final _marks = <(IconData, Color)>[
-    (Icons.phone_android_rounded, G.green),
+    (Icons.person_rounded, G.green),
     (Icons.cloud_done_rounded, G.cyan),
     (Icons.block_rounded, G.green),
+    (Icons.menu_book_rounded, G.amber),
     (Icons.directions_run_rounded, G.orange),
     (Icons.sports_kabaddi_rounded, G.violet),
     (Icons.notifications_rounded, G.blue),

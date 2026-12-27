@@ -12,6 +12,7 @@ import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/content/models.dart';
 import 'package:oprep/core/flavor.dart';
+import 'package:oprep/core/pro_access.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/engine/paper_access.dart';
@@ -237,7 +238,11 @@ void main() {
 
       // मुफ़्त/ट्रायल के निशान केवल Direct में (Play में: test/play_words_test.dart)
       Flavor.debugOverride = Flavor.direct;
-      addTearDown(() => Flavor.debugOverride = null);
+      ProAccess.debugEnforce = false; // यहाँ केवल PaperAccess का switch परखा जाता है
+      addTearDown(() {
+        Flavor.debugOverride = null;
+        ProAccess.debugEnforce = null;
+      });
       // PR 13: मॉक/PYQ अब खुलने वाली पंक्तियाँ हैं; sipahi के मॉक जनरेटर से आते हैं (सूची में नहीं)
       for (final k in const ['mt_mock_row', 'mt_pyq_row']) {
         final row = find.byKey(ValueKey(k));

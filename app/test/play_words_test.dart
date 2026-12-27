@@ -1,4 +1,6 @@
 // Play वाले build (flavor oprep) में ख़रीद, ट्रायल या "सीधा APK" का कोई शब्द न दिखे; Direct जैसा था वैसा रहे।
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,9 @@ import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/content/models.dart';
+import 'package:oprep/core/l10n.dart' show S;
+import 'package:oprep/core/storage.dart' show Store;
+import 'package:oprep/screens/privacy.dart' show privacyText;
 import 'package:oprep/screens/about.dart';
 import 'package:oprep/screens/coins_hub.dart';
 import 'package:oprep/screens/login_gate.dart';
@@ -107,6 +112,17 @@ void main() {
     expect(direct, isNot(contains('.prem-ok')));
     for (final j in [play, direct]) {
       expect(j, contains('.ab-r.dim{display:none!important}'));
+    }
+  });
+
+  test('निजता का वादा: Android का Google backup बंद; ऐप का पाठ login और माइक के बारे में सच', () {
+    final m = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(m, allOf(contains('android:allowBackup="false"'), contains('@xml/data_extraction_rules')));
+    expect(Store.backupKeys, isNot(contains('oprep_physical_v2')), reason: 'पाठ कहता है: फ़िज़िकल का रिकॉर्ड सर्वर पर नहीं');
+    for (final lang in ['hi', 'en']) {
+      final x = privacyText(S(lang));
+      expect(x, isNot(anyOf(contains('बिना लॉग-इन'), contains('Without signing in'))));
+      expect(x, contains(lang == 'hi' ? 'आवाज़-पहचान सेवा' : 'speech service'));
     }
   });
 }
