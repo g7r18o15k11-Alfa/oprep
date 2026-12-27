@@ -33,7 +33,7 @@ jobs:
           ls -la out
       - name: Draft release
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "aca-shell-${{ github.run_number }}" out/* --draft --target "${{ github.sha }}" --title "Academy shell ${{ github.run_number }}" --notes "ALFA अकादमी Android खोल (बिना UI/config)।"
+        run: gh release create "aca-shell-${{ github.run_number }}" out/* --draft --target "${{ github.ref_name }}" --title "Academy shell ${{ github.run_number }}" --notes "ALFA अकादमी Android खोल (बिना UI/config)। commit ${{ github.sha }}"
   emu:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -75,7 +75,7 @@ jobs:
         run: |
           test -f out/log.txt || exit 1
           tar czf aca-emu-${{ matrix.api }}.tar.gz out
-          gh release create "aca-emu-${{ matrix.api }}-${{ github.run_number }}" aca-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Academy emulator api ${{ matrix.api }} run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे।"
+          gh release create "aca-emu-${{ matrix.api }}-${{ github.run_number }}" aca-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.ref_name }}" --title "Academy emulator api ${{ matrix.api }} run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे। commit ${{ github.sha }}"
           ! grep -q '^FAIL' out/log.txt
   rel:
     runs-on: ubuntu-latest
@@ -118,5 +118,5 @@ jobs:
         run: |
           test -f out/log.txt || exit 1
           tar czf aca-rel-34.tar.gz out
-          gh release create "aca-rel-34-${{ github.run_number }}" aca-rel-34.tar.gz --draft --target "${{ github.sha }}" --title "Academy release api 34 run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे।"
+          gh release create "aca-rel-34-${{ github.run_number }}" aca-rel-34.tar.gz --draft --target "${{ github.ref_name }}" --title "Academy release api 34 run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे। commit ${{ github.sha }}"
           ! grep -q '^FAIL' out/log.txt
