@@ -118,7 +118,7 @@ class _Topics extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 16, color: C.gold)),
+              const Padding(padding: EdgeInsets.only(top: 3, right: 10), child: Icon(Icons.check_circle_rounded, size: 16, color: C.tick)),
               Expanded(child: Text(t, style: ts(15, w: FontWeight.w600, c: C.text, h: 1.4))),
             ]),
           ),

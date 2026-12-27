@@ -8,6 +8,7 @@
 //   (users/{uid}) में कुछ नहीं जाता — firestore.rules की profileShapeOk() इन खानों को मना करती है; उपाधि खुला पाठ है
 //   (moderation नहीं), इसलिए वह कभी सार्वजनिक नहीं होगी। आगे के लिए नियम-प्रस्ताव: केवल तय सूची वाले id।
 // • खुलना: लेवल (रैंक) से या बचे सिक्कों से (CoinLedger.spendFor('profile_look') — रैंक नहीं घटती), दुकान जैसा।
+import 'package:oprep_style/plain.dart';
 import 'safe_notifier.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -37,13 +38,13 @@ class LookCatalog {
   /// षट्कोण फ़्रेम का रंग ('tier' = रैंक का रंग, डिफ़ॉल्ट)
   static const frames = [
     LookOption('fr_tier'),
-    LookOption('fr_gold', colors: [Color(0xFFFFF1B8), Color(0xFFFFC233), Color(0xFF9A6A00)], price: 100),
-    LookOption('fr_sky', colors: [Color(0xFFD6F4FF), Color(0xFF38BDF8), Color(0xFF0B5E8A)], price: 150),
-    LookOption('fr_emerald', colors: [Color(0xFFCFFFE6), Color(0xFF22C55E), Color(0xFF0B6B33)], minLevel: 1, price: 250),
-    LookOption('fr_tiranga', colors: [Color(0xFFFF9933), Color(0xFFFFFFFF), Color(0xFF138808)], minLevel: 1, price: 300),
-    LookOption('fr_neon', colors: [Color(0xFFFBCFE8), Color(0xFFD946EF), Color(0xFF6D28D9)], minLevel: 2, price: 500),
-    LookOption('fr_ruby', colors: [Color(0xFFFFD1D1), Color(0xFFEF4444), Duo(0xFF7F1D1D, 0xFFF2C5C5)], minLevel: 3, price: 800),
-    LookOption('fr_legend', colors: [Color(0xFFF7FF9E), Color(0xFFB7F02B), Color(0xFF2F7A12)], minLevel: 7),
+    LookOption('fr_gold', colors: [Duo(0xFFFFF1B8, 0xFFFFF1B8, 0xFF1457B8), Duo(0xFFFFC233, 0xFFFFC233, 0xFF1457B8), Duo(0xFF9A6A00, 0xFF9A6A00, 0xFF1457B8)], price: 100),
+    LookOption('fr_sky', colors: [Duo(0xFFD6F4FF, 0xFFD6F4FF, 0xFFFFFFFF), Duo(0xFF38BDF8, 0xFF38BDF8, 0xFF1457B8), Duo(0xFF0B5E8A, 0xFF0B5E8A, 0xFF1457B8)], price: 150),
+    LookOption('fr_emerald', colors: [Duo(0xFFCFFFE6, 0xFFCFFFE6, 0xFFFFFFFF), Duo(0xFF22C55E, 0xFF22C55E, 0xFF157A3C), Duo(0xFF0B6B33, 0xFF0B6B33, 0xFF0F7036)], minLevel: 1, price: 250),
+    LookOption('fr_tiranga', colors: [Duo(0xFFFF9933, 0xFFFF9933, 0xFF1457B8), Color(0xFFFFFFFF), Duo(0xFF138808, 0xFF138808, 0xFF0F7036)], minLevel: 1, price: 300),
+    LookOption('fr_neon', colors: [Duo(0xFFFBCFE8, 0xFFFBCFE8, 0xFFFFFFFF), Duo(0xFFD946EF, 0xFFD946EF, 0xFF1457B8), Duo(0xFF6D28D9, 0xFF6D28D9, 0xFF1457B8)], minLevel: 2, price: 500),
+    LookOption('fr_ruby', colors: [Duo(0xFFFFD1D1, 0xFFFFD1D1, 0xFFFFFFFF), Duo(0xFFEF4444, 0xFFEF4444, 0xFFC62828), Duo(0xFF7F1D1D, 0xFFF2C5C5, 0xFFFDEBEA)], minLevel: 3, price: 800),
+    LookOption('fr_legend', colors: [Duo(0xFFF7FF9E, 0xFFF7FF9E, 0xFF1457B8), Duo(0xFFB7F02B, 0xFFB7F02B, 0xFF1457B8), Duo(0xFF2F7A12, 0xFF2F7A12, 0xFF0F7036)], minLevel: 7),
   ];
 
   /// षट्कोण किनारे की शैली
@@ -55,40 +56,40 @@ class LookCatalog {
 
   /// बैनर / पृष्ठभूमि थीम (प्रोफ़ाइल की चौड़ी पट्टी)
   static const banners = [
-    LookOption('bn_night', colors: [Duo(0xFF1E2A5A, 0xFFCDBF95), Duo(0xFF10142A, 0xFFFFFDF6)]),
-    LookOption('bn_sunrise', colors: [Color(0xFFB45309), Duo(0xFF3B1A05, 0xFFFBEAE0)], price: 150),
-    LookOption('bn_ocean', colors: [Color(0xFF0E7490), Duo(0xFF082032, 0xFFFFFDF6)], price: 250),
-    LookOption('bn_army', colors: [Color(0xFF4D5B23), Duo(0xFF1A2109, 0xFFF1F7E3)], minLevel: 1, price: 250),
-    LookOption('bn_tiranga', colors: [Color(0xFFB45F12), Duo(0xFF2A2F3A, 0xFFF4EBD3), Duo(0xFF0F5A12, 0xFFC2F5C4)], minLevel: 1, price: 400),
-    LookOption('bn_royal', colors: [Color(0xFF6D28D9), Duo(0xFF2A0F4A, 0xFFECE1F9)], minLevel: 2, price: 600),
-    LookOption('bn_fire', colors: [Color(0xFFDC2626), Duo(0xFF3A0A0A, 0xFFFAE1E1)], minLevel: 3, price: 900),
+    LookOption('bn_night', colors: [Duo(0xFF1E2A5A, 0xFFCDBF95, 0xFFD5DCE6), Duo(0xFF10142A, 0xFFFFFDF6, 0xFFFFFFFF)]),
+    LookOption('bn_sunrise', colors: [Duo(0xFFB45309, 0xFFB45309, 0xFF1457B8), Duo(0xFF3B1A05, 0xFFFBEAE0, 0xFFE6EEFA)], price: 150),
+    LookOption('bn_ocean', colors: [Duo(0xFF0E7490, 0xFF0E7490, 0xFF1457B8), Duo(0xFF082032, 0xFFFFFDF6, 0xFFFFFFFF)], price: 250),
+    LookOption('bn_army', colors: [Duo(0xFF4D5B23, 0xFF4D5B23, 0xFF1457B8), Duo(0xFF1A2109, 0xFFF1F7E3, 0xFFE6EEFA)], minLevel: 1, price: 250),
+    LookOption('bn_tiranga', colors: [Duo(0xFFB45F12, 0xFFB45F12, 0xFF1457B8), Duo(0xFF2A2F3A, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0F5A12, 0xFFC2F5C4, 0xFFE6F4EB)], minLevel: 1, price: 400),
+    LookOption('bn_royal', colors: [Duo(0xFF6D28D9, 0xFF6D28D9, 0xFF1457B8), Duo(0xFF2A0F4A, 0xFFECE1F9, 0xFFE6EEFA)], minLevel: 2, price: 600),
+    LookOption('bn_fire', colors: [Duo(0xFFDC2626, 0xFFDC2626, 0xFFC62828), Duo(0xFF3A0A0A, 0xFFFAE1E1, 0xFFFDEBEA)], minLevel: 3, price: 900),
   ];
 
   /// प्रोफ़ाइल कार्ड (आँकड़े/पट्टियाँ) का रंग
   static const cards = [
-    LookOption('cd_navy', colors: [Duo(0xFF151A33, 0xFFF4EBD3), Duo(0xFF0D1122, 0xFFFFFDF6)]),
-    LookOption('cd_slate', colors: [Duo(0xFF2A3142, 0xFFF4EBD3), Duo(0xFF141821, 0xFFFFFDF6)]),
-    LookOption('cd_teal', colors: [Duo(0xFF0F4C4C, 0xFFE1F9F9), Duo(0xFF0A1F22, 0xFFE3F4F7)], price: 100),
-    LookOption('cd_maroon', colors: [Duo(0xFF5A1A2A, 0xFFEFC8D1), Duo(0xFF1E0A10, 0xFFF6E4EA)], price: 100),
-    LookOption('cd_violet', colors: [Duo(0xFF3B1F66, 0xFFD7C8EE), Duo(0xFF150B26, 0xFFEBE3F7)], price: 200),
-    LookOption('cd_gold', colors: [Duo(0xFF5A4410, 0xFFF4E5C2), Duo(0xFF1E1606, 0xFFF9F1E1)], minLevel: 2, price: 400),
+    LookOption('cd_navy', colors: [Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)]),
+    LookOption('cd_slate', colors: [Duo(0xFF2A3142, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF)]),
+    LookOption('cd_teal', colors: [Duo(0xFF0F4C4C, 0xFFE1F9F9, 0xFFE6EEFA), Duo(0xFF0A1F22, 0xFFE3F4F7, 0xFFE6EEFA)], price: 100),
+    LookOption('cd_maroon', colors: [Duo(0xFF5A1A2A, 0xFFEFC8D1, 0xFFE6EEFA), Duo(0xFF1E0A10, 0xFFF6E4EA, 0xFFE6EEFA)], price: 100),
+    LookOption('cd_violet', colors: [Duo(0xFF3B1F66, 0xFFD7C8EE, 0xFFE6EEFA), Duo(0xFF150B26, 0xFFEBE3F7, 0xFFE6EEFA)], price: 200),
+    LookOption('cd_gold', colors: [Duo(0xFF5A4410, 0xFFF4E5C2, 0xFFF3F6FA), Duo(0xFF1E1606, 0xFFF9F1E1, 0xFFF3F6FA)], minLevel: 2, price: 400),
   ];
 
   /// पसंदीदा विषय-बैज (सब मुफ़्त)
   static const subjects = [
     LookOption('sj_none', icon: Icons.block_rounded),
-    LookOption('sj_history', colors: [Color(0xFFF59E0B)], icon: Icons.history_edu_rounded),
-    LookOption('sj_geography', colors: [Color(0xFF10B981)], icon: Icons.public_rounded),
-    LookOption('sj_polity', colors: [Color(0xFF6366F1)], icon: Icons.account_balance_rounded),
-    LookOption('sj_economy', colors: [Color(0xFF14B8A6)], icon: Icons.currency_rupee_rounded),
-    LookOption('sj_science', colors: [Color(0xFF22D3EE)], icon: Icons.science_rounded),
-    LookOption('sj_maths', colors: [Color(0xFFF97316)], icon: Icons.calculate_rounded),
-    LookOption('sj_reasoning', colors: [Color(0xFFA855F7)], icon: Icons.extension_rounded),
-    LookOption('sj_hindi', colors: [Color(0xFFEF4444)], icon: Icons.translate_rounded),
-    LookOption('sj_english', colors: [Color(0xFF3B82F6)], icon: Icons.abc_rounded),
-    LookOption('sj_gk', colors: [Color(0xFFEAB308)], icon: Icons.lightbulb_rounded),
-    LookOption('sj_computer', colors: [Color(0xFF64748B)], icon: Icons.computer_rounded),
-    LookOption('sj_physical', colors: [Color(0xFF84CC16)], icon: Icons.directions_run_rounded),
+    LookOption('sj_history', colors: [Duo(0xFFF59E0B, 0xFFF59E0B, 0xFF1457B8)], icon: Icons.history_edu_rounded),
+    LookOption('sj_geography', colors: [Duo(0xFF10B981, 0xFF10B981, 0xFF1457B8)], icon: Icons.public_rounded),
+    LookOption('sj_polity', colors: [Duo(0xFF6366F1, 0xFF6366F1, 0xFF1457B8)], icon: Icons.account_balance_rounded),
+    LookOption('sj_economy', colors: [Duo(0xFF14B8A6, 0xFF14B8A6, 0xFF1457B8)], icon: Icons.currency_rupee_rounded),
+    LookOption('sj_science', colors: [Duo(0xFF22D3EE, 0xFF22D3EE, 0xFF1457B8)], icon: Icons.science_rounded),
+    LookOption('sj_maths', colors: [Duo(0xFFF97316, 0xFFF97316, 0xFF1457B8)], icon: Icons.calculate_rounded),
+    LookOption('sj_reasoning', colors: [Duo(0xFFA855F7, 0xFFA855F7, 0xFF1457B8)], icon: Icons.extension_rounded),
+    LookOption('sj_hindi', colors: [Duo(0xFFEF4444, 0xFFEF4444, 0xFFC62828)], icon: Icons.translate_rounded),
+    LookOption('sj_english', colors: [Duo(0xFF3B82F6, 0xFF3B82F6, 0xFF1457B8)], icon: Icons.abc_rounded),
+    LookOption('sj_gk', colors: [Duo(0xFFEAB308, 0xFFEAB308, 0xFF1457B8)], icon: Icons.lightbulb_rounded),
+    LookOption('sj_computer', colors: [Duo(0xFF64748B, 0xFF64748B, 0xFF56657A)], icon: Icons.computer_rounded),
+    LookOption('sj_physical', colors: [Duo(0xFF84CC16, 0xFF84CC16, 0xFF1457B8)], icon: Icons.directions_run_rounded),
   ];
 
   /// उपाधि के तैयार सुझाव (strings: gp_tag_p1…)

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -175,15 +176,16 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
         const SizedBox(height: 14),
         if (_tab == 0) ..._gear() else ..._powerUps(),
         const SizedBox(height: 18),
-        Text(s.t('coins_note'), textAlign: TextAlign.center, style: AvatarText.t(13, color: AvatarColors.faint)),
+        Text(s.t('coins_note'), textAlign: TextAlign.center, style: AvatarText.t(13, color: AvatarColors.faint).pg),
       ],
     );
     return Scaffold(
-      backgroundColor: AvatarColors.bg,
+      backgroundColor: AvatarColors.page,
       appBar: widget.showAppBar
           ? AppBar(
               backgroundColor: AvatarColors.bg,
               foregroundColor: AvatarColors.text,
+              iconTheme: const IconThemeData(color: AvatarColors.text), // थीम का iconTheme रंगीन पट्टी के लिए है
               surfaceTintColor: Colors.transparent,
               title: Text(s.t('shop_title'), style: AvatarText.t(20, weight: FontWeight.w800)),
               actions: [Padding(padding: const EdgeInsets.only(right: 12), child: _CoinChip(amount: widget.coinsSpendable))],
@@ -202,7 +204,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     final shown = previewItem == null ? widget.equipped : ShopCatalog.equip(widget.equipped, previewItem.id);
     final nextName = prog.nextInfo?.name(lang);
     return Container(
-      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), gradient: RadialGradient(
+      decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: AvatarColors.line)), gradient: OpRadial(
           center: const Alignment(0, -0.25),
           radius: 0.9,
           colors: [Color.lerp(info.colorDark, AvatarColors.card, 0.45)!, AvatarColors.card],
@@ -256,7 +258,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             )
           else
             SizedBox(
-              height: 44,
+              height: Plain.h(44),
               child: Center(child: Text(s.t('preview_hint'), style: AvatarText.t(13, color: AvatarColors.faint))),
             ),
           const SizedBox(height: 4),
@@ -308,11 +310,11 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(s.f('level_items', {'level': info.name(lang)}),
-                      style: AvatarText.t(17, weight: FontWeight.w800, color: locked ? AvatarColors.muted : AvatarColors.text)),
+                      style: AvatarText.t(17, weight: FontWeight.w800, color: locked ? AvatarColors.muted : AvatarColors.text).pg),
                   if (locked)
                     Text(
                       s.f('earn_more', {'level': info.name(lang), 'n': formatCoins(LevelSystem.coinsUntil(l, widget.totalEarned))}),
-                      style: AvatarText.t(13, color: AvatarColors.faint),
+                      style: AvatarText.t(13, color: AvatarColors.faint).pg,
                     ),
                 ],
               ),
@@ -375,7 +377,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: opRadius(12),
                 child: Container(
                   height: 104,
                   color: AvatarColors.card2,
@@ -420,7 +422,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
     return [
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF8F2E2))), color: const Duo(0xFF211B0A, 0xFFF7F2E4)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: const Duo(0xFF4A3B12, 0xFFF8F2E2, 0xFFF3F6FA))), color: const Duo(0xFF211B0A, 0xFFF7F2E4, 0xFFFFFFFF)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -518,16 +520,16 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: 12,
-        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: BorderRadius.circular(999) /* oval-ok: प्रगति-पट्टी */, border: Border.all(color: AvatarColors.line)),
+        decoration: BoxDecoration(color: AvatarColors.card2, borderRadius: opRadius(999) /* oval-ok: प्रगति-पट्टी */, border: Border.all(color: AvatarColors.line)),
         child: Align(
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: fraction.clamp(0.03, 1.0),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999), // oval-ok: प्रगति-पट्टी का भराव
-                gradient: LinearGradient(colors: [from, to]),
-                boxShadow: [BoxShadow(color: to.withValues(alpha: 0.45), blurRadius: 8)],
+                borderRadius: opRadius(999), // oval-ok: प्रगति-पट्टी का भराव
+                gradient: OpLinear(colors: Plain.on ? const [Plain.blue, Plain.blue] : [from, to]),
+                boxShadow: [OpGlow(color: to.withValues(alpha: 0.45), blurRadius: 8)],
               ),
             ),
           ),
@@ -553,14 +555,14 @@ class _InfoPill extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: _body(context),
       );
 
   Widget _body(BuildContext context) => Container(
-        height: 44,
+        height: Plain.h(44),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AvatarColors.line)), color: AvatarColors.card2),
         alignment: Alignment.center,

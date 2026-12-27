@@ -1,5 +1,6 @@
 // "मेरी डायरी" (निदेशक, 27 दिसं 2026): हर पढ़ाई-पन्ने पर लिखे रफ़/नोट एक जगह; विषय-वार, अपने फ़ोल्डर, खोज, नया नोट।
 // export/शेयर/प्रिंट कहीं नहीं (निदेशक का पक्का नियम)। भंडार: core/diary_store.dart।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show RoughPanel;
 
@@ -172,8 +173,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           trailing: TextButton.icon(
                             key: const ValueKey('dy_new_f'),
                             onPressed: _folderName,
-                            icon: const Icon(Icons.create_new_folder_rounded, size: 18, color: C.gold),
-                            label: Text(s.t('dy_new_f'), style: ts(13, w: FontWeight.w800, c: C.gold)),
+                            icon: Icon(Icons.create_new_folder_rounded, size: 18, color: C.gold.pg),
+                            label: Text(s.t('dy_new_f'), style: ts(13, w: FontWeight.w800, c: C.gold).pg),
                           ),
                         ),
                         for (final f in d.folders)
@@ -186,14 +187,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             onTap: () => _list(_Fold(f)),
                             trailing: IconButton(tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, size: 20, color: C.muted), onPressed: () => _folderMenu(f)),
                           ),
-                        if (all.isNotEmpty) KitHead(s.t('dy_subjects'), color: G.green),
+                        if (all.isNotEmpty) KitHead(s.t('dy_subjects'), color: Plain.id(G.green)),
                         for (final x in d.subjects((n) => diarySubject(st, n)))
                           KitRow(
                             key: ValueKey('dy_s_${x.id}'),
                             icon: Icons.menu_book_rounded,
                             title: x.name.isEmpty ? s.t('dy_other') : x.name,
                             sub: s.f('dy_n', {'n': x.count}),
-                            color: G.green,
+                            color: Plain.id(G.green),
                             onTap: () => _list(_Sub(x.id, x.name)),
                           ),
                         if (d.trash.isNotEmpty) ...[
@@ -223,9 +224,9 @@ class _Foot extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         GameBtn(key: const ValueKey('dy_new'), label: s.t('dy_new'), icon: Icons.edit_note_rounded, onTap: onNew),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.lock_rounded, size: 13, color: C.muted),
+          Icon(Icons.lock_rounded, size: 13, color: C.muted.pg),
           const SizedBox(width: 4),
-          Flexible(child: Text(s.t('dy_safe'), key: const ValueKey('dy_safe'), textAlign: TextAlign.center, style: tiny)),
+          Flexible(child: Text(s.t('dy_safe'), key: const ValueKey('dy_safe'), textAlign: TextAlign.center, style: tiny.pg)),
         ]),
       ]),
     );
@@ -435,11 +436,11 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
     final s = st.s;
     final d = st.diary;
     final canGo = _master != null || n.exam != null && (n.qid != null || (n.topic != null && n.kind != 'q'));
-    final where = [if (d.folder(n.folder) case final f?) '📁 ${f.name}', if (diarySubject(st, n) case final x when x.isNotEmpty) x, ?diaryTopic(st, n)].join(' · ');
+    final where = [if (d.folder(n.folder) case final f?) Plain.words('📁 ${f.name}'), if (diarySubject(st, n) case final x when x.isNotEmpty) x, ?diaryTopic(st, n)].join(' · ');
     final kb = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       appBar: GoldTitleBar(title: s.t('dy_t'), actions: [
-        IconButton(key: const ValueKey('dy_menu'), tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF1A1205)), onPressed: _menu),
+        IconButton(key: const ValueKey('dy_menu'), tooltip: s.t('dy_more'), icon: const Icon(Icons.more_vert_rounded, color: Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF)), onPressed: _menu),
       ]),
       body: SafeArea(
         top: false,
@@ -455,8 +456,8 @@ class _DiaryNoteScreenState extends State<DiaryNoteScreen> {
               onChanged: (v) => d.edit(n, (n) => n.title = v.trim()),
             ),
           ),
-          if (where.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 2, 16, 2), child: Text(where, maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny)),
-          if (!kb && n.about != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text(n.about!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small)),
+          if (where.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 2, 16, 2), child: Text(where, maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.pg)),
+          if (!kb && n.about != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text(n.about!, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.pg)),
           if (!kb && canGo)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
@@ -480,7 +481,7 @@ Future<String?> _sheet(BuildContext context, List<(IconData, String, String, boo
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
       builder: (c) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .75),
         child: SafeArea(

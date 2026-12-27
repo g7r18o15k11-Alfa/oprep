@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -312,7 +313,7 @@ class _Segmented extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++)
               Expanded(
-                child: GestureDetector(
+                child: OpGesture(
                   onTap: () => onSelect(i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
@@ -492,25 +493,25 @@ class CourseLessonPageState extends State<CourseLessonPage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.water_drop_rounded, color: AC.blue, size: 18),
+              Icon(Icons.water_drop_rounded, color: AC.blue.pg, size: 18),
               const SizedBox(width: 6),
               // गणित-बारिश में "वाक्य/शब्द" वाली पंक्ति नहीं (content null = गणित)
-              Expanded(child: Text(s.t(course.content == null ? 'how.math_rain.2' : 'how.word_rain.2'), style: small)),
+              Expanded(child: Text(s.t(course.content == null ? 'how.math_rain.2' : 'how.word_rain.2'), style: small.pg)),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.shield_rounded, color: AC.teal, size: 18),
+              Icon(Icons.shield_rounded, color: AC.teal.pg, size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text('${s.f('ff.round', {'n': DrillRules.roundSize})} · ${s.t('wr.pass')}', style: small)),
+              Expanded(child: Text('${s.f('ff.round', {'n': DrillRules.roundSize})} · ${s.t('wr.pass')}', style: small.pg)),
             ],
           ),
           const SizedBox(height: 12),
           // 🐢 धीमी / सामान्य / ⚡ तेज़ — remembered per game, also in the pause menu / top bar
           Text(
             s.t('rs.title'),
-            style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+            style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800).pg,
           ),
           const SizedBox(height: 6),
           SpeedChoice(
@@ -576,14 +577,14 @@ class StageMap extends StatelessWidget {
                     selected: i == selected,
                     label: '${s.f('st.stage', {'n': StageRules.label(level, i)})}${isOpen(i) ? '' : ' · ${s.t('st.locked')}'}',
                     excludeSemantics: true,
-                    child: GestureDetector(
+                    child: OpGesture(
                       key: ValueKey('stage_$i'),
                       onTap: isOpen(i) ? () => onSelect(i) : null,
                       child: Column(
                         children: [
                           Container(
                             width: 44,
-                            height: 44,
+                            height: Plain.h(44),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle, // oval-ok: पड़ाव-क्रमांक का गोला
@@ -602,7 +603,7 @@ class StageMap extends StatelessWidget {
                           const SizedBox(height: 3),
                           Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: [for (var k = 0; k < 3; k++) Icon(Icons.star_rounded, size: 11, color: k < tp.starsAt(i) ? AC.gold : AC.line)],
+                            children: [for (var k = 0; k < 3; k++) Icon(Icons.star_rounded, size: 11, color: k < tp.starsAt(i) ? AC.gold : Plain.on ? Plain.edge : AC.line)],
                           ),
                         ],
                       ),

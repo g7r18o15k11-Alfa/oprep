@@ -1,6 +1,7 @@
 // v0.3.7 साथी-हिस्से (Coin Loot, सवाल-जवाब, घंटी) के छोटे, एक-जैसे हिस्से — निदेशक के नियम (ux_simplify/PLAN.md):
 //   • चुनाव = dropdown (DropField → नीचे से सूची, चुना हुआ ✓) · संख्या = − [मान] + (सिर्फ़ मान्य मान)
 //   • बटन साफ़ भराव + किनारा + आइकन + पूरी ऊँचाई; काम के हिसाब से रंग (छोड़ें लाल, चालू करें हरा)
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
@@ -27,7 +28,7 @@ Future<T?> pickFromList<T>(BuildContext context, {required String title, require
                   onTap: () => Navigator.pop(c, v),
                   child: Row(children: [
                     Expanded(child: Text(label, style: ts(16, w: v == current ? FontWeight.w800 : FontWeight.w600, c: v == current ? C.goldLight : C.text))),
-                    if (v == current) const Icon(Icons.check_circle_rounded, color: C.gold, size: 22),
+                    if (v == current) const Icon(Icons.check_circle_rounded, color: C.tick, size: 22),
                   ]),
                 ),
               ),
@@ -109,7 +110,7 @@ class ValueStepper extends StatelessWidget {
         btn(Icons.remove_rounded, down, 'minus'),
         Expanded(
           child: Container(
-            height: 44,
+            height: Plain.h(44),
             margin: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.center,
             decoration: ShapeDecoration(color: C.fieldFill, shape: SlantBorder(side: BorderSide(color: accent.withValues(alpha: .55)))),
@@ -147,9 +148,9 @@ class ActionBtn extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: filled ? (on ? color : C.card2) : C.tint(color, on ? .16 : .06),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: on ? color : C.line, width: 1.6)),
+        shape: RoundedRectangleBorder(borderRadius: opRadius(14), side: BorderSide(color: on ? color : C.line, width: 1.6)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: opRadius(14),
           onTap: onPressed,
           child: SizedBox(
             height: height,
@@ -178,7 +179,7 @@ class GameModeCard extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(16);
+    final r = opRadius(16);
     return Semantics(
       button: true,
       selected: selected,
@@ -194,27 +195,27 @@ class GameModeCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
             decoration: BoxDecoration(
               borderRadius: r,
-              gradient: LinearGradient(
+              gradient: OpLinear(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: selected ? [C.tint(color, .42), C.tint(color, .14)] : [C.tint(color, .14), C.card2],
               ),
               border: Border.all(color: selected ? color : color.withValues(alpha: .45), width: selected ? 2.2 : 1.4),
-              boxShadow: selected && !GfxScope.lite(context) ? [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 16, spreadRadius: -4)] : null,
+              boxShadow: selected && !GfxScope.lite(context) ? [OpGlow(color: color.withValues(alpha: .35), blurRadius: 16, spreadRadius: -4)] : null,
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Stack(clipBehavior: Clip.none, children: [
                 Container(
                   width: 48,
-                  height: 48,
+                  height: Plain.h(48),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
-                    gradient: RadialGradient(colors: [color, Color.lerp(color, C.bg, .45)!]),
+                    gradient: OpRadial(colors: [color, Color.lerp(color, C.bg, .45)!]),
                     border: Border.all(color: C.goldLight.withValues(alpha: selected ? .9 : .3), width: 2),
                   ),
                   child: Icon(icon, color: C.onAccent, size: 28),
                 ),
-                if (selected) const Positioned(right: -8, top: -6, child: Icon(Icons.check_circle_rounded, color: C.gold, size: 22)),
+                if (selected) const Positioned(right: -8, top: -6, child: Icon(Icons.check_circle_rounded, color: C.tick, size: 22)),
               ]),
               const SizedBox(height: 6),
               Text(title, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: selected ? C.goldLight : C.text, h: 1.15)),

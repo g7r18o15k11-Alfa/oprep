@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
@@ -203,7 +204,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         // दौर 2 (निदेशक): "Fix Mistakes" पट्टी थोड़ी छोटी — 40 dp, केवल शीर्षक (निर्देश अगले पन्ने पर)
         child: GameStrip(
           color: tip.color,
-          height: 40,
+          height: Plain.h(40),
           lead: Icon(tip.icon, color: tip.color, size: 20),
           title: tip.title,
           titleLines: 2, // 320 / English में "…" नहीं
@@ -463,7 +464,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
             id: 'rank',
             index: 0,
             icon: Icons.emoji_events_rounded,
-            color: const Color(0xFFB8860B),
+            color: const Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8),
             valueColor: G.gold1,
             // रैंक नाम के साथ, दाएँ हफ़्ते के सिक्के (निदेशक, 27 दिसं: सिक्कों की बात हो तो सिक्का दिखे)
             label: hero.rank == null ? s.t('pgd_rank') : '${s.t('pgd_rank')} #${hero.rank}',
@@ -482,7 +483,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         icon: Icons.healing_rounded,
         title: s.t('pg_h_weak'),
         color: G.danger2,
-        titleColor: const Duo(0xFFFF8A8A, 0xFFBD0505),
+        titleColor: const Duo(0xFFFF8A8A, 0xFF14192E, 0xFF17212F),
         open: _isOpen('weak'),
         onToggle: () => _toggle('weak'),
         summary: open > 0 ? '$open' : (weakN > 0 ? '$weakN' : null),
@@ -646,12 +647,12 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           open: _row == 'q',
           onTap: () => _toggleRow('q'),
         ), () => _rowDetail(context, st, 'q')),
-        _drop('coins', const Color(0xFFB8860B), StatRow(
+        _drop('coins', const Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8), StatRow(
           key: const ValueKey('tile_coins'),
           id: 'coins',
           index: 3,
           icon: Icons.monetization_on_rounded,
-          color: const Color(0xFFB8860B),
+          color: const Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8),
           valueColor: G.gold1,
           label: s.t('pgx_coins'),
           value: st.coins.earnedOn(st.today).toDouble(),
@@ -666,7 +667,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           index: 4,
           icon: Icons.replay_rounded,
           color: G.danger2,
-          valueColor: open > 0 ? const Duo(0xFFFFB3B3, 0xFFBD0505) : C.hi,
+          valueColor: open > 0 ? const Duo(0xFFFFB3B3, 0xFFBD0505, 0xFFC02020) : C.hi,
           label: s.t('pgx_mistakes'),
           value: open.toDouble(),
           format: n,
@@ -781,7 +782,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       if (active.isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(s.t('pg_empty_subjects'), style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600, height: 1.3)),
+          child: Text(s.t('pg_empty_subjects'), style: TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600, height: 1.3).pg),
         ),
       for (final (i, c) in shown.indexed)
         Column(key: _key('row_sub_${c.subject.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -798,7 +799,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           ),
           if (_row == 'sub_${c.subject.id}') PgDetail(id: 'sub', color: PX.teal, d: _subjectDetail(context, st, m, c)),
         ]),
-      if (rest > 0) _more('pg_sub_more', _showAllSubjects, rest, PX.teal, () => setState(() => _showAllSubjects = !_showAllSubjects)),
+      if (rest > 0) _more('pg_sub_more', _showAllSubjects, rest, PX.teal.pg, () => setState(() => _showAllSubjects = !_showAllSubjects)),
     ]);
   }
 
@@ -831,7 +832,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         StatCells(gap: 5, cells: [
           StatCell(value: '${last.round()}%', label: s.t('pg_last'), color: PX.pink),
-          StatCell(value: '${best.round()}%', label: s.t('pg_best'), color: const Color(0xFFB8860B)),
+          StatCell(value: '${best.round()}%', label: s.t('pg_best'), color: const Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8)),
           StatCell(
             value: delta == null ? '—' : '${delta >= 0 ? '↑' : '↓'}${delta.abs().round()}',
             label: s.t('pg_change'),
@@ -895,7 +896,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         PgCols(
           id: 'hours',
           color: PX.violet,
-          height: 48,
+          height: Plain.h(48),
           hint: s.f('pgc_peak', {'h': _hourName(s, peak), 't': fmtHM(st, h[peak])}),
           labels: s.t('pgc_ax').split('|'),
           cols: [for (var i = 0; i < 24; i++) PgCol(label: '', value: h[i], note: '${_hourName(s, i)}: ${fmtHM(st, h[i])}')],
@@ -1241,7 +1242,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
               ? const []
               : [
                   ('${pct.first}%', s.t('pg_last'), PX.pink),
-                  ('${pct.reduce((a, b) => a > b ? a : b)}%', s.t('pg_best'), const Color(0xFFB8860B)),
+                  ('${pct.reduce((a, b) => a > b ? a : b)}%', s.t('pg_best'), const Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8)),
                   ('$avg%', s.t('pgd_avg'), PX.violet),
                 ],
           charts: [
@@ -1455,7 +1456,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         ]),
         const SizedBox(height: 8),
         StatCells(gap: 5, cells: [
-          if (sc.scored) StatCell(value: '${sc.total}/${sc.maxTotal}', label: s.t('pg_pet_marks'), color: const Color(0xFFB8860B)),
+          if (sc.scored) StatCell(value: '${sc.total}/${sc.maxTotal}', label: s.t('pg_pet_marks'), color: const Duo(0xFFB8860B, 0xFFB8860B, 0xFF1457B8)),
           StatCell(value: '$passed/${sc.events.length}', label: s.t('pg_pet_pass'), color: passed == sc.events.length ? PX.easy : PX.orange),
           StatCell(value: '$entered', label: s.t('pg_pet_entered'), color: PX.violet),
           StatCell(value: '${p.runs.length}', label: s.t('pg_runs'), color: PX.teal),
@@ -1492,7 +1493,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     return GlassCard(
       key: const ValueKey('pg_weak'),
       accent: G.danger2,
-      fill: Color.lerp(PX.glass1, G.danger2, .10),
+      fill: Plain.on ? Plain.white : Color.lerp(PX.glass1, G.danger2, .10),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (weak.isEmpty)
@@ -1551,7 +1552,7 @@ class _WeakRow extends StatelessWidget {
         delay: delay,
         graded: true,
         leading: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-        label: (f) => Text(s.f('pg_correct_pct', {'p': (f * 100).round()}), style: numStyle(12, color: PX.medium)),
+        label: (f) => Text(s.f('pg_correct_pct', {'p': (f * 100).round()}), style: numStyle(12, color: Duo.light ? G.readable(G.danger2) : PX.medium)),
       );
 }
 

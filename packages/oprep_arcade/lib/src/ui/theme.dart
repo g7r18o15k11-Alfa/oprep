@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -6,30 +7,31 @@ import 'package:oprep_style/oprep_style.dart';
 class AC {
   AC._();
   static const bg = G.bg;
+  static const page = G.page;
   static const card = G.s1;
-  static const card2 = Duo(0xFF0D1122, 0xFFFBF5E6);
+  static const card2 = Duo(0xFF0D1122, 0xFFFBF5E6, 0xFFF3F6FA);
   static const line = G.line;
   static const lime = G.gold1;
-  static const limeDark = Duo(0xFF2A1F05, 0xFFFFF2C9);
+  static const limeDark = Duo(0xFF2A1F05, 0xFFFFF2C9, 0xFFE6EEFA);
   static const text = G.text;
   static const muted = G.muted;
   static const faint = G.faint;
-  static const green = Duo(0xFF4ADE80, 0xFF14753B);
-  static const greenBg = Duo(0xFF0F1F15, 0xFFE1F3E5);
-  static const yellow = Duo(0xFFFACC15, 0xFF8A5E00);
-  static const yellowBg = Duo(0xFF211B0A, 0xFFFFF2C9);
+  static const green = Duo(0xFF4ADE80, 0xFF14753B, 0xFF157A3C);
+  static const greenBg = Duo(0xFF0F1F15, 0xFFE1F3E5, 0xFFE6F4EB);
+  static const yellow = Duo(0xFFFACC15, 0xFF8A5E00, 0xFF1457B8);
+  static const yellowBg = Duo(0xFF211B0A, 0xFFFFF2C9, 0xFFE6EEFA);
   static const red = Duo(0xFFF87171, 0xFFC62828);
-  static const redText = Duo(0xFFFF9A9A, 0xFFB3261E);
-  static const redBg = Duo(0xFF220E10, 0xFFFDE6E3);
-  static const orange = Duo(0xFFFFB36B, 0xFFA84B00);
-  static const orangeBg = Duo(0xFF2A1A0C, 0xFFFFE8D1);
-  static const blue = Duo(0xFF7AB8FF, 0xFF1D5FB8);
-  static const blueBg = Duo(0xFF0E1A2A, 0xFFE2EDFB);
-  static const purple = Duo(0xFFB394FF, 0xFF6B46C9);
-  static const purpleBg = Duo(0xFF1B1430, 0xFFECE6FB);
-  static const pink = Duo(0xFFFF8FC7, 0xFFB91C6B);
-  static const teal = Duo(0xFF5EEAD4, 0xFF0B746A);
-  static const gold = Duo(0xFFF5C451, 0xFF875800);
+  static const redText = Duo(0xFFFF9A9A, 0xFFB3261E, 0xFFC02020);
+  static const redBg = Duo(0xFF220E10, 0xFFFDE6E3, 0xFFFDEBEA);
+  static const orange = Duo(0xFFFFB36B, 0xFFA84B00, 0xFF1457B8);
+  static const orangeBg = Duo(0xFF2A1A0C, 0xFFFFE8D1, 0xFFE6EEFA);
+  static const blue = Duo(0xFF7AB8FF, 0xFF1D5FB8, 0xFF1457B8);
+  static const blueBg = Duo(0xFF0E1A2A, 0xFFE2EDFB, 0xFFE6EEFA);
+  static const purple = Duo(0xFFB394FF, 0xFF6B46C9, 0xFF1457B8);
+  static const purpleBg = Duo(0xFF1B1430, 0xFFECE6FB, 0xFFE6EEFA);
+  static const pink = Duo(0xFFFF8FC7, 0xFFB91C6B, 0xFF1457B8);
+  static const teal = Duo(0xFF5EEAD4, 0xFF0B746A, 0xFF1457B8);
+  static const gold = Duo(0xFFF5C451, 0xFF875800, 0xFF1457B8);
 }
 
 TextStyle numStyle(double size, {Color color = AC.text, FontWeight weight = FontWeight.w700}) => TextStyle(
@@ -56,7 +58,7 @@ ThemeData arcadeTheme() => ThemeData(
   useMaterial3: true,
   fontFamily: kFont,
   fontFamilyFallback: const ['SpaceGrotesk', 'NotoColorEmoji', 'NotoEmojiTest', 'NotoSymbolsTest'],
-  scaffoldBackgroundColor: AC.bg,
+  scaffoldBackgroundColor: AC.page,
   colorScheme: const ColorScheme.dark(
     primary: G.gold2,
     onPrimary: G.onGold,

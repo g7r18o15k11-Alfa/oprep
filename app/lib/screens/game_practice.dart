@@ -11,6 +11,7 @@
 // नहीं गिनते); अंत में test_runner.dart का recordRun — वही अंक, रिकॉर्ड, सिक्के, मिशन, टॉपिक-रिकॉर्ड।
 // पढ़ाई-समय: खेल खुला रहने तक StudyTracker.enter('test') (TestScreen के StudyZone जैसा) — creditStudy नहीं,
 // इसलिए दोहरी गिनती नहीं।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 
@@ -278,8 +279,8 @@ class _LiveOffer extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: Material(
           key: const ValueKey('ch_after_game'),
-          color: const Duo(0xF2151A23, 0xF2FFFDF6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.gold, width: 1.5)),
+          color: const Duo(0xF2151A23, 0xF2FFFDF6, 0xF2FFFFFF),
+          shape: RoundedRectangleBorder(borderRadius: opRadius(18), side: const BorderSide(color: C.gold, width: 1.5)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Padding(

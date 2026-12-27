@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -1409,7 +1410,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         : s.f('mrb.finishB', {'n': n, 'm': left});
     return ColoredBox(
       key: ValueKey('mcq_ask_$_ask'),
-      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
+      color: const Duo(0xD90B0E14, 0xD90B0E14, 0xD9FFFFFF),
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -1453,7 +1454,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         if (!didPop) _onBack();
       },
       child: Scaffold(
-        backgroundColor: AC.bg,
+        backgroundColor: AC.page,
         resizeToAvoidBottomInset: !cfg.mcqTools, // रफ़ में टाइप करते समय पैनल ख़ुद ऊपर खिसकता है
         body: SafeArea(
           child: Stack(
@@ -1513,13 +1514,13 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_redeeming ? s.t('ff.redeemTitle') : cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
+                Text(_redeeming ? s.t('ff.redeemTitle') : cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3.pg),
                 if (cfg.subtitle != null && !_redeeming)
                   Text(
                     cfg.subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tiny.copyWith(color: cfg.accent),
+                    style: tiny.copyWith(color: cfg.accent).pg,
                   ),
               ],
             ),
@@ -1529,12 +1530,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(s.t('mrb.marks'), style: tiny.copyWith(color: AC.muted, fontWeight: FontWeight.w800, height: 1)),
+                Text(s.t('mrb.marks'), style: tiny.copyWith(color: AC.muted.pg, fontWeight: FontWeight.w800, height: 1)),
                 Text(
                   _run.roundSize > 0 ? '${McqMarking.fmt(m.total(_run))}/${McqMarking.fmt(_run.roundSize * m.right)}' : McqMarking.fmt(m.total(_run)),
                   key: const ValueKey('mcq_marks'),
                   semanticsLabel: '${s.t('ff.res.points')} ${McqMarking.fmt(m.total(_run))}',
-                  style: numStyle(17, color: AC.yellow).copyWith(height: 1.1),
+                  style: numStyle(17, color: AC.yellow.pg).copyWith(height: 1.1),
                 ),
               ],
             )
@@ -1542,7 +1543,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           TweenAnimationBuilder<double>(
             tween: Tween(end: _run.score.toDouble()),
             duration: const Duration(milliseconds: 260),
-            builder: (_, v, _) => Text('${v.round()}', style: numStyle(20, color: AC.yellow)),
+            builder: (_, v, _) => Text('${v.round()}', style: numStyle(20, color: AC.yellow).pg),
           ),
           if (_speedChip) ...[const SizedBox(width: 4), _speedPill()],
           if (_it?.alt != null && !_navShown) ...[const SizedBox(width: 4), _langPill()],
@@ -1560,8 +1561,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final on = cur == code;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: ShapeDecoration(color: on ? const Color(0xFFF5C451) : Colors.transparent, shape: const SlantBorder(slant: 5)),
-        child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF1A1205) : AC.text, height: 1.1)),
+        decoration: ShapeDecoration(color: on ? const Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8) : Colors.transparent, shape: const SlantBorder(slant: 5)),
+        child: Text(label, style: tiny.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : AC.text, height: 1.1)),
       );
     }
 
@@ -1569,14 +1570,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: env.s.t('dq.lang'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('dq_lang'),
         onTap: _switchLang,
         child: Container(
           constraints: const BoxConstraints(minHeight: 34),
           padding: const EdgeInsets.all(3),
           decoration: ShapeDecoration(
-            color: const Duo(0xFF1A2130, 0xFFF4EBD3),
+            color: const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
             shape: SlantBorder(slant: 7, side: BorderSide(color: AC.gold.withValues(alpha: 0.8), width: 1.3)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
@@ -1593,14 +1594,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: '${s.t('rs.title')}: ${s.t('rs.${_rainSpeed.name}')}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('rs_chip'),
         onTap: () => _setSpeed(RainSpeed.values[(_rainSpeed.index + 1) % 3]),
         child: Container(
           constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: ShapeDecoration(
-            color: c.withValues(alpha: 0.16),
+            color: G.soft(c, 0.16),
             shape: SlantBorder(slant: 7, side: BorderSide(color: c.withValues(alpha: 0.7))),
           ),
           child: Row(
@@ -1629,12 +1630,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           Row(
             children: [
               if (_rocket) ...[
-                const Icon(Icons.timer_rounded, size: 18, color: AC.teal),
+                Icon(Icons.timer_rounded, size: 18, color: Plain.on ? Plain.green : AC.teal.pg),
                 const SizedBox(width: 4),
-                Text('${(_rocketMs / 1000).ceil()}', style: numStyle(15, color: AC.teal)),
+                Text('${(_rocketMs / 1000).ceil()}', style: numStyle(15, color: Plain.on ? Plain.green : AC.teal.pg)),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: RoundBar(value: _rocketMs / (DrillRules.rocketSeconds * 1000), color: AC.teal),
+                  child: RoundBar(value: _rocketMs / (DrillRules.rocketSeconds * 1000), color: Plain.on ? Plain.green : AC.teal),
                 ),
               ] else
                 Expanded(
@@ -1648,13 +1649,13 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     child: Icon(
                       _wave ? Icons.favorite_rounded : Icons.shield_rounded,
                       size: 18,
-                      color: i < (_run.shieldsLeft ?? 0) ? (_wave ? AC.red : AC.teal) : AC.line,
+                      color: i < (_run.shieldsLeft ?? 0) ? (_wave ? AC.red : (Plain.on ? Plain.green : AC.teal)).pg : AC.line,
                     ),
                   ),
               if (_run.streak >= 2) ...[
                 const SizedBox(width: 8),
-                const Icon(Icons.local_fire_department_rounded, size: 18, color: AC.orange),
-                Text('${_run.streak}', style: numStyle(14, color: AC.orange)),
+                Icon(Icons.local_fire_department_rounded, size: 18, color: AC.orange.pg),
+                Text('${_run.streak}', style: numStyle(14, color: AC.orange.pg)),
               ],
               if (cfg.mcqTools && env.hooks.favorites != null && _it != null) ...[const SizedBox(width: 4), _favBtn(_it!)],
               if (env.hooks.music != null)
@@ -1703,7 +1704,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     ),
                   ),
                 const Spacer(),
-                Text('${_run.powerUpsUsed}/${DrillRules.maxPowerUpsPerRound}', style: tiny),
+                Text('${_run.powerUpsUsed}/${DrillRules.maxPowerUpsPerRound}', style: tiny.pg),
               ],
             ),
           ],
@@ -1713,7 +1714,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   /// ऊपर की पतली पंक्ति का छोटा बटन (दिखने में 20 का आइकन, छूने का क्षेत्र 38)
-  Widget _miniBtn(Key key, IconData icon, String label, Color color, VoidCallback onTap) => Semantics(
+  Widget _miniBtn(Key key, IconData icon, String label, Color color, VoidCallback onTap, {bool onCard = false}) => Semantics(
     button: true,
     label: label,
     excludeSemantics: true,
@@ -1721,11 +1722,11 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       key: key,
       customBorder: const SlantBorder(slant: 6),
       onTap: onTap,
-      child: SizedBox(width: 38, height: 36, child: Icon(icon, size: 22, color: color)),
+      child: SizedBox(width: 38, height: Plain.h(36), child: Icon(icon, size: 22, color: onCard ? color : color.pg)),
     ),
   );
 
-  Widget _favBtn(DrillItem it, {Key key = const ValueKey('mcq_fav')}) {
+  Widget _favBtn(DrillItem it, {Key key = const ValueKey('mcq_fav'), bool onCard = false}) {
     final fav = env.hooks.favorites!;
     final on = fav.isFav(it);
     return _miniBtn(key, on ? Icons.star_rounded : Icons.star_outline_rounded, env.s.t(on ? 'fav.del' : 'fav.add'), on ? AC.gold : AC.muted, () {
@@ -1733,7 +1734,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       fav.toggle(it);
       setState(() {});
       _rvOpen.value = {..._rvOpen.value};
-    });
+    }, onCard: onCard);
   }
 
   Widget _body() => switch (_skin) {
@@ -1778,6 +1779,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         label: env.s.t(now == id ? 'ff.speakStop' : 'ff.speakQ'),
         color: now == id ? AC.orange : AC.teal,
         bg: Colors.transparent,
+        onCard: true,
         onTap: () => env.toggleSay(id, it.prompt.replaceAll('____', _itLang == 'en' ? 'blank' : 'रिक्त स्थान'), it.speakLang ?? speechLang(_itLang)),
       ),
     );
@@ -1799,12 +1801,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: off ? env.s.t('mcqo.timerOff') : env.s.f('mcqo.timerOn', {'n': ((1 - _clock.value) * _limit).ceil()}),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('mcq_clock'),
         behavior: HitTestBehavior.opaque,
         onTap: _toggleClock,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             child: Container(
               height: 32,
@@ -1850,7 +1852,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         padding: const EdgeInsets.only(top: 8),
         child: Container(
           key: const ValueKey('dq_explain_wrong'),
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.red.withValues(alpha: 0.55))), color: const Duo(0xFF1A1012, 0xFFF1E9EB)),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.red.withValues(alpha: 0.55))), color: const Duo(0xFF1A1012, 0xFFF1E9EB, 0xFFE6EEFA)),
           clipBehavior: Clip.antiAlias,
           // बाईं लाल पट्टी; IntrinsicHeight नहीं (भीतर की तालिका चौड़ाई नापकर बनती है)
           child: DecoratedBox(
@@ -1894,7 +1896,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.green, width: 1.6)), color: AC.greenBg,
             
             
-            shadows: [BoxShadow(color: AC.green.withValues(alpha: 0.18), blurRadius: 10, spreadRadius: -2)]),
+            shadows: [OpGlow(color: AC.green.withValues(alpha: 0.18), blurRadius: 10, spreadRadius: -2)]),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -1963,7 +1965,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       button: true,
       label: env.s.t('ff.nextQ'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('dq_next'),
         behavior: HitTestBehavior.opaque,
         onTap: _nextNow,
@@ -1971,13 +1973,13 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           padding: const EdgeInsets.only(top: 4),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: ShapeDecoration(shape: ChamferShape(cut: 6), gradient: const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)])),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 6), gradient: const OpLinear(colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFC23A, 0xFFFFC23A, 0xFF1457B8)])),
             // ▶ आइकन से (अक्षर कई फ़ोन पर इमोजी बन जाता है)
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Flexible(child: Text(env.s.t('ff.nextQ'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: const Color(0xFF1A1205), fontWeight: FontWeight.w900, height: 1.1))),
-                const Icon(Icons.play_arrow_rounded, size: 17, color: Color(0xFF1A1205)),
+                Flexible(child: Text(env.s.t('ff.nextQ'), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF), fontWeight: FontWeight.w900, height: 1.1))),
+                const Icon(Icons.play_arrow_rounded, size: 17, color: Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF)),
               ],
             ),
           ),
@@ -2028,7 +2030,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   /// पतला तिरछा बटन (दिखने में 34, छूने का क्षेत्र 40); [gold] = मुख्य (अगला), बाक़ी नीली रेखा
   Widget _navBtn(Key key, String label, IconData icon, {bool lead = false, bool gold = false, Color tone = AC.blue, VoidCallback? onTap}) {
     final on = onTap != null;
-    final fg = gold ? const Color(0xFF1A1205) : (on ? AC.text : AC.muted);
+    final fg = gold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : (on ? AC.text : AC.muted);
     final ic = Icon(icon, size: 18, color: fg);
     final txt = Text(label, maxLines: 1, style: small.copyWith(fontSize: 13, fontWeight: FontWeight.w900, color: fg, height: 1.1));
     return Semantics(
@@ -2036,12 +2038,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 40,
+          height: Plain.h(40),
           child: Center(
             child: Opacity(
               opacity: on ? 1 : 0.45,
@@ -2049,10 +2051,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 height: 34,
                 padding: EdgeInsets.only(left: lead ? 4 : 10, right: lead ? 10 : 4),
                 decoration: ShapeDecoration(
-                  gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)]) : null,
-                  color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
+                  gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFC23A, 0xFFFFC23A, 0xFF1457B8)]) : null,
+                  color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFF3F6FA),
                   shape: SlantBorder(slant: 8, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: 0.7), width: 1.3)),
-                  shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 2.5))] : null,
+                  shadows: gold ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
                 ),
                 child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: lead ? [ic, const SizedBox(width: 2), txt] : [txt, const SizedBox(width: 2), ic])),
               ),
@@ -2073,7 +2075,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final last = k >= _log.length - 1;
     return Material(
       key: const ValueKey('mcq_peek'),
-      color: AC.bg,
+      color: AC.page,
       child: Column(
         children: [
           Padding(
@@ -2160,7 +2162,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       child: Container(
         padding: const EdgeInsets.fromLTRB(8, 7, 10, 7),
         decoration: ShapeDecoration(
-          color: right ? const Duo(0xFF14532D, 0xFFC5F1D7) : (mine ? const Duo(0xFF5B1E24, 0xFFEDC9CD) : const Duo(0xFF161B26, 0xFFFFFDF6)),
+          color: right ? const Duo(0xFF14532D, 0xFFC5F1D7, 0xFFE6F4EB) : (mine ? const Duo(0xFF5B1E24, 0xFFEDC9CD, 0xFFFDEBEA) : const Duo(0xFF161B26, 0xFFFFFDF6, 0xFFFFFFFF)),
           shape: SlantBorder(slant: 8, side: BorderSide(color: c, width: right || mine ? 1.6 : 1)),
         ),
         child: Row(
@@ -2223,15 +2225,15 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   /// "कुल समय 7 मि 12 से · औसत 43 से"
-  Widget? _tookLine() {
+  Widget? _tookLine({bool onPage = false}) {
     final t = [for (final l in _log) if (l.ms > 0) l.ms];
     if (t.isEmpty) return null;
     final sum = t.fold<int>(0, (a, b) => a + b);
     String f(double ms) => DrillTiming.format((ms / 1000).roundToDouble(), env.lang);
     return Row(key: const ValueKey('mcq_took'), children: [
-      const Icon(Icons.timer_rounded, size: 15, color: AC.teal),
+      Icon(Icons.timer_rounded, size: 15, color: onPage ? AC.teal.pg : AC.teal),
       const SizedBox(width: 4),
-      Expanded(child: Text(env.s.f('mrb.took', {'t': f(sum.toDouble()), 'a': f(sum / t.length)}), style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w800))),
+      Expanded(child: Text(env.s.f('mrb.took', {'t': f(sum.toDouble()), 'a': f(sum / t.length)}), style: tiny.copyWith(color: onPage ? AC.text.pg : AC.text, fontWeight: FontWeight.w800))),
     ]);
   }
 
@@ -2269,7 +2271,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       MaterialPageRoute<void>(
         builder: (c) => Scaffold(
           key: const ValueKey('mcq_review_full'),
-          backgroundColor: AC.bg,
+          backgroundColor: AC.page,
           body: SafeArea(
             child: Column(
               children: [
@@ -2282,14 +2284,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(env.s.t('mrb.title'), maxLines: 1, style: h3.copyWith(color: AC.gold)),
+                          child: Text(env.s.t('mrb.title'), maxLines: 1, style: h3.copyWith(color: Plain.title(AC.gold)).pg),
                         ),
                       ),
                     ],
                   ),
                 ),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _rvBar()),
-                Expanded(child: _rvList(_fullScroll, lead: [?_tookLine()])),
+                Expanded(child: _rvList(_fullScroll, lead: [?_tookLine(onPage: true)])),
               ],
             ),
           ),
@@ -2322,14 +2324,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final hot = l.ms > 2 * _stdMs(l) ? AC.red : (_slow(l) ? AC.yellow : AC.teal);
     final more = open ? env.hooks.reviewMore?.call(context, it, chosen: yours, lang: lang) : null;
     final note = env.hooks.rough?.read(l.item.id);
-    return GestureDetector(
+    return OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: () => _rvOpen.value = open ? ({..._rvOpen.value}..remove(i)) : {..._rvOpen.value, i},
       child: Container(
       key: ValueKey('mcq_review_$i'),
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 7),
       decoration: ShapeDecoration(
-        color: col.withValues(alpha: 0.07),
+        color: G.soft(col, 0.07),
         shape: ChamferShape(cut: 6, side: BorderSide(color: col.withValues(alpha: 0.55))),
       ),
       child: Column(
@@ -2345,7 +2347,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 Text(s.f('mrb.sec', {'n': math.max(1, (l.ms / 1000).round())}), key: ValueKey('mcq_ms_$i'), style: tiny.copyWith(color: hot, fontWeight: FontWeight.w900)),
               ],
               const Spacer(),
-              if (env.hooks.favorites != null) _favBtn(l.item, key: ValueKey('mcq_fav_$i')),
+              if (env.hooks.favorites != null) _favBtn(l.item, key: ValueKey('mcq_fav_$i'), onCard: true),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: ShapeDecoration(color: col.withValues(alpha: 0.2), shape: SlantBorder(slant: 5, side: BorderSide(color: col))),
@@ -2420,13 +2422,13 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
         color: AC.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
         border: Border.all(color: AC.gold.withValues(alpha: 0.75), width: 1.5),
-        gradient: LinearGradient(
+        gradient: OpLinear(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Color.lerp(AC.card, AC.gold, 0.10)!, AC.card],
           stops: const [0, 0.35],
         ),
-        boxShadow: [BoxShadow(color: AC.gold.withValues(alpha: 0.22), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, -3))],
+        boxShadow: [OpGlow(color: AC.gold.withValues(alpha: 0.22), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, -3))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2518,10 +2520,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   Color _optColor(int k, [Color? tint]) {
-    if (!_answered) return tint == null ? const Duo(0xFF1F2A3F, 0xFFF4EBD3) : Color.lerp(tint, const Duo(0xFF101626, 0xFFFFFDF6), 0.74)!;
-    if (k == _it!.correctIndex) return const Duo(0xFF14532D, 0xFFC5F1D7);
-    if (k == _picked) return const Duo(0xFF5B1E24, 0xFFEDC9CD);
-    return const Duo(0xFF161B26, 0xFFFFFDF6);
+    if (!_answered) return tint == null ? const Duo(0xFF1F2A3F, 0xFFF4EBD3, 0xFFF3F6FA) : Color.lerp(tint, const Duo(0xFF101626, 0xFFFFFDF6, 0xFFFFFFFF), 0.74)!;
+    if (k == _it!.correctIndex) return const Duo(0xFF14532D, 0xFFC5F1D7, 0xFFE6F4EB);
+    if (k == _picked) return const Duo(0xFF5B1E24, 0xFFEDC9CD, 0xFFFDEBEA);
+    return const Duo(0xFF161B26, 0xFFFFFDF6, 0xFFFFFFFF);
   }
 
   Color? _optBorder(int k, [Color? tint]) {
@@ -2782,10 +2784,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Duo(0xFF233054, 0xFFCDBF95),
-          borderRadius: BorderRadius.circular(14),
+          color: const Duo(0xFF233054, 0xFFCDBF95, 0xFFD5DCE6),
+          borderRadius: opRadius(14),
           border: Border.all(color: _phase == _Phase.right ? AC.green : (_phase == _Phase.wrong ? AC.red : cfg.accent), width: 2.5),
-          boxShadow: [BoxShadow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
+          boxShadow: [OpGlow(color: cfg.accent.withValues(alpha: 0.35), blurRadius: 18)],
         ),
         child: FittedBox(
           child: Padding(
@@ -2816,14 +2818,14 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       final child = Container(
         constraints: const BoxConstraints(minWidth: 46),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: filled ? c : const Duo(0x66C9F24D, 0x664D6407), width: 1.6)), color: filled ? Color.lerp(c, AC.bg, 0.7) : const Duo(0x22FFFFFF, 0x2214192E)),
+        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: filled ? c : const Duo(0x66C9F24D, 0x664D6407, 0x661457B8), width: 1.6)), color: filled ? Color.lerp(c, AC.bg, 0.7) : const Duo(0x22FFFFFF, 0x2214192E, 0x2217212F)),
         child: Text(
           filled ? (i == 0 ? words[i][0].toUpperCase() + words[i].substring(1) : words[i]) : ' ',
           textAlign: TextAlign.center,
           style: body.copyWith(fontWeight: FontWeight.w800),
         ),
       );
-      return GestureDetector(onTap: filled && !done ? () => _unplace(i) : null, child: child);
+      return OpGesture(onTap: filled && !done ? () => _unplace(i) : null, child: child);
     }
 
     return Stack(
@@ -2853,10 +2855,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                       },
                       child: Container(
                         padding: const EdgeInsets.all(10),
-                        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6)), color: const Duo(0xCC111827, 0xCCFFFDF6),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: (_phase == _Phase.right ? AC.green : cfg.accent).withValues(alpha: 0.7), width: 1.6)), color: const Duo(0xCC111827, 0xFFFFFDF6, 0xCCFFFFFF),
                           
                           
-                          shadows: [BoxShadow(color: cfg.accent.withValues(alpha: 0.25), blurRadius: 16)]),
+                          shadows: [OpGlow(color: cfg.accent.withValues(alpha: 0.25), blurRadius: 16)]),
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -2976,7 +2978,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final s = env.s;
     const demo = ['I', 'am', 'here'];
     return ColoredBox(
-      color: const Duo(0xE60B0E14, 0xE6FFFDF6),
+      color: const Duo(0xE60B0E14, 0xE60B0E14, 0xE6FFFFFF),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(22),
@@ -3018,7 +3020,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                               width: bw,
                               height: bh,
                               child: Container(
-                                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Duo(0x66C9F24D, 0x664D6407), width: 1.4)), color: const Duo(0x22FFFFFF, 0x2214192E)),
+                                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Duo(0x66C9F24D, 0x664D6407, 0x661457B8), width: 1.4)), color: const Duo(0x22FFFFFF, 0x2214192E, 0x2217212F)),
                               ),
                             ),
                           );
@@ -3177,20 +3179,25 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 if (_qStrip() case final strip?) ...[Align(alignment: Alignment.centerLeft, child: strip), const SizedBox(height: 6)],
                 Row(
                   children: [
-                    const Icon(Icons.swap_vert_circle_rounded, color: AC.pink, size: 22),
+                    Icon(Icons.swap_vert_circle_rounded, color: AC.pink.pg, size: 22),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(s.t('mt.title'), style: h3.copyWith(color: AC.pink)),
+                      child: Text(s.t('mt.title'), style: h3.copyWith(color: AC.pink).pg),
                     ),
                     ?chip,
                   ],
                 ),
                 const SizedBox(height: 4),
-                _timer(),
+                OnPaper(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _timer(),
+                    const SizedBox(height: 4),
+                    Text(spec.stem.isNotEmpty ? spec.stem : it.prompt, maxLines: 3, overflow: TextOverflow.ellipsis, style: body.copyWith(height: 1.35)),
+                  ]),
+                ),
                 const SizedBox(height: 4),
-                Text(spec.stem.isNotEmpty ? spec.stem : it.prompt, maxLines: 3, overflow: TextOverflow.ellipsis, style: body.copyWith(height: 1.35)),
-                const SizedBox(height: 4),
-                Text(s.t('mt.hint'), style: tiny.copyWith(color: AC.muted)),
+                Text(s.t('mt.hint'), style: tiny.copyWith(color: AC.muted).pg),
                 const SizedBox(height: 8),
                 MatchBoardView(
                   spec: spec,
@@ -3210,7 +3217,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                           ? s.t('ff.praise3')
                           : s.f('mt.right', {'r': _run.results.lastOrNull?.matchPairsRight ?? res.where((x) => x).length, 'n': spec.l1.length}),
                       textAlign: TextAlign.center,
-                      style: h3.copyWith(color: _phase == _Phase.right ? AC.green : AC.orange),
+                      style: h3.copyWith(color: _phase == _Phase.right ? AC.green : AC.orange).pg,
                     ),
                   ),
                 if (_phase == _Phase.wrong && it.explanation != null)
@@ -3221,7 +3228,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                       textAlign: TextAlign.center,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: small.copyWith(color: AC.text),
+                      style: small.copyWith(color: AC.text).pg,
                     ),
                   ),
               ],
@@ -3235,7 +3242,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
             child: PressButton(
               onDown: _phase == _Phase.ask ? _checkMatch : null,
               color: _phase == _Phase.ask ? AC.lime : AC.card,
-              edge: const Color(0xFF5E7A12),
+              edge: const Duo(0xFF5E7A12, 0xFF5E7A12, 0xFF1457B8),
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -3313,10 +3320,10 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                           width: 140,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                            decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Color(0xFF8A6A2A), width: 2)), color: const Color(0xFFFFF4D6)),
+                            decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: const Duo(0xFF8A6A2A, 0xFF8A6A2A, 0xFF1457B8), width: 2)), color: const Duo(0xFFFFF4D6, 0xFFFFF4D6, 0xFFFFFFFF)),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: const Color(0xFF14192E))),
+                              child: Text(it.prompt.length <= 14 ? it.prompt : '?', style: numStyle(22, color: const Duo(0xFF14192E, 0xFF14192E, 0xFF17212F))),
                             ),
                           ),
                         ),
@@ -3385,7 +3392,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     top: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.teal)), color: const Duo(0xCC0B0E14, 0xCCFFFDF6)),
+                      decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: AC.teal)), color: const Duo(0xCC0B0E14, 0xFFFFFDF6, 0xCCFFFFFF)),
                       child: Text(
                         _km >= 100 ? '${s.f('rocket.km', {'n': _km.round()})} · ${s.t('rocket.space')}' : s.f('rocket.km', {'n': _km.round()}),
                         style: numStyle(16, color: AC.teal),
@@ -3409,12 +3416,12 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final s = env.s;
     if (_ruleBook) {
       return ColoredBox(
-        color: AC.bg,
+        color: AC.page,
         child: RuleBookView(lessons: cfg.lessons, lang: env.lang, onClose: () => setState(() => _ruleBook = false)),
       );
     }
     return ColoredBox(
-      color: const Duo(0xD90B0E14, 0xD9FFFDF6),
+      color: const Duo(0xD90B0E14, 0xD90B0E14, 0xD9FFFFFF),
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -3500,7 +3507,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final inPace = r.examAvgSeconds <= r.examAvgAllotted;
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: AC.bg)),
+        const Positioned.fill(child: ColoredBox(color: AC.page)),
         LayoutBuilder(
           builder: (_, box) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3515,11 +3522,11 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                     children: [
                       Row(
                         children: [
-                          Icon(win ? Icons.emoji_events_rounded : Icons.flag_rounded, color: win ? AC.gold : AC.orange, size: 26),
+                          Icon(win ? Icons.emoji_events_rounded : Icons.flag_rounded, color: (win ? AC.gold : AC.orange).pg, size: 26),
                           const SizedBox(width: 6),
-                          Expanded(child: Text(headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(height: 1.2))),
+                          Expanded(child: Text(headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(height: 1.2).pg)),
                           const SizedBox(width: 6),
-                          Text('$acc%', style: numStyle(24, color: acc >= 80 ? AC.green : AC.orange)),
+                          Text('$acc%', style: numStyle(24, color: (acc >= 80 ? AC.green : AC.orange).pg)),
                         ],
                       ),
                       strip(const ValueKey('mcq_stats'), [
@@ -3540,9 +3547,9 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(
                             children: [
-                              Icon(inPace ? Icons.check_circle_rounded : Icons.speed_rounded, color: inPace ? AC.green : AC.orange, size: 16),
+                              Icon(inPace ? Icons.check_circle_rounded : Icons.speed_rounded, color: (inPace ? AC.green : AC.orange).pg, size: 16),
                               const SizedBox(width: 5),
-                              Expanded(child: Text(paceLine, style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w700, height: 1.25))),
+                              Expanded(child: Text(paceLine, style: tiny.copyWith(color: AC.text.pg, fontWeight: FontWeight.w700, height: 1.25))),
                             ],
                           ),
                         ),
@@ -3588,7 +3595,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 child: Container(
                   key: const ValueKey('mcq_review_box'),
                   decoration: BoxDecoration(
-                    color: const Duo(0xFF0E131D, 0xFFFFFDF6),
+                    color: const Duo(0xFF0E131D, 0xFFFFFDF6, 0xFFFFFFFF),
                     border: Border(top: BorderSide(color: AC.gold.withValues(alpha: 0.5))),
                   ),
                   child: Column(
@@ -3614,28 +3621,28 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   /// नतीजे का तिरछा बटन: दिखने में 38 ([small32]: 32), छूने का क्षेत्र 44, अक्षर बीच में; सुनहरा = मुख्य या चुना हुआ
   Widget _resBtn(Key key, String label, IconData? icon, {bool gold = false, bool small32 = false, Color tone = AC.lime, required VoidCallback onTap}) {
-    final fg = gold ? const Color(0xFF1A1205) : AC.text;
+    final fg = gold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : AC.text;
     return Semantics(
       button: true,
       selected: icon == null ? gold : null,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             widthFactor: small32 ? 1 : null,
             child: Container(
               height: small32 ? 32 : 38,
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: ShapeDecoration(
-                gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)]) : null,
-                color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
+                gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFC23A, 0xFFFFC23A, 0xFF1457B8)]) : null,
+                color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFF3F6FA),
                 shape: SlantBorder(slant: 7, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: 0.75), width: 1.3)),
-                shadows: gold && !small32 ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 2.5))] : null,
+                shadows: gold && !small32 ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
               ),
               child: Center(
                 widthFactor: small32 ? 1 : null,
@@ -3680,7 +3687,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     if (cfg.mcqTools && _log.isNotEmpty) return _mcqResult(headline: headline, win: win, acc: acc, paceLine: paceLine, canRedeem: canRedeem);
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: Duo(0xEB0B0E14, 0xEBFFFDF6))),
+        const Positioned.fill(child: ColoredBox(color: Duo(0xEB0B0E14, 0xEB0B0E14, 0xEBFFFFFF))),
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -3853,13 +3860,13 @@ class SpeedChoice extends StatelessWidget {
         for (final sp in RainSpeed.values) ...[
           if (sp.index > 0) const SizedBox(width: 6),
           Expanded(
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey('rs_${sp.name}'),
               onTap: () => onChanged(sp),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
+                constraints: BoxConstraints(minHeight: Plain.h(48)),
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: sp == value ? speedColor(sp) : AC.line, width: sp == value ? 1.6 : 1)), color: sp == value ? speedColor(sp).withValues(alpha: 0.28) : AC.card2),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: sp == value ? speedColor(sp) : AC.line, width: sp == value ? 1.6 : 1)), color: sp == value ? G.soft(speedColor(sp), 0.28) : AC.card2),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

@@ -1,5 +1,6 @@
 // शर्तें और निजता नीति बदलने की एक बार वाली सूचना (निजता नीति भाग 12 का वादा)। केवल उन्हें जिनका खाता [kLegalSince] से पहले
 // बना: नए छात्र ने login पर नई शर्तें ही देखी हैं। अगली बार शर्तें बदलें तो [kLegalVersion] बढ़ाएँ और [kLegalSince] बदलें।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -35,13 +36,13 @@ Future<bool> maybeShowLegalNotice(BuildContext context) async {
           );
       return Dialog(
         key: const ValueKey('legal_notice'),
-        backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6),
-        shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803), width: 1.4)),
+        backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6, 0xFFFFFFFF),
+        shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803, 0xFF1457B8), width: 1.4)),
         insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.t('lg_n_t'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: G.gold1, h: 1.2)),
+            Text(s.t('lg_n_t'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
             const SizedBox(height: 8),
             for (final k in [if (Flavor.isDirect) 'lg_n_pro', 'lg_n_photo'])
               Padding(

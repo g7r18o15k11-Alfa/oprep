@@ -1,7 +1,9 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
+import 'invite_snack.dart';
 import 'share_card.dart';
 import 'gfx/game.dart';
 
@@ -113,7 +115,7 @@ class _RoomBannerState extends State<_RoomBanner> {
     return Container(
       key: const ValueKey('room_banner'),
       width: double.infinity,
-      decoration: BoxDecoration(gradient: LinearGradient(colors: [C.tint(C.easy, .30), C.tint(C.easy, .12)])),
+      decoration: BoxDecoration(gradient: OpLinear(colors: [C.tint(C.easy, .30), C.tint(C.easy, .12)])),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 12, 3),
@@ -137,7 +139,7 @@ class _RoomBannerState extends State<_RoomBanner> {
           child: FractionallySizedBox(
             widthFactor: v,
             heightFactor: 1,
-            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(v)))),
+            child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(v)))),
           ),
         ),
       ]),
@@ -215,7 +217,7 @@ class _AppOverlayState extends State<AppOverlay> with SingleTickerProviderStateM
       if (c2 == null || !mounted || !c2.mounted) return;
       final st = AppScope.read(context);
       final name = LevelSystem.info(LevelSystem.levelFor(l.rankEarned)).name(st.lang);
-      ScaffoldMessenger.maybeOf(c2)?.showSnackBar(SnackBar(
+      InviteSnack.show(c2, SnackBar(
         key: const ValueKey('levelup_share'),
         duration: const Duration(seconds: 6),
         content: Text(st.s.f('sc_levelup_snack', {'l': name})),
@@ -277,10 +279,10 @@ class _CoinPop extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: const Duo(0xFF2A2210, 0xFFF5F0E5),
-          borderRadius: BorderRadius.circular(999),
+          color: const Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA),
+          borderRadius: opRadius(999),
           border: Border.all(color: C.gold, width: 1.5),
-          boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 18)],
+          boxShadow: [OpGlow(color: C.gold.withValues(alpha: .35), blurRadius: 18)],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.toll_rounded, color: C.gold, size: 22),
@@ -380,7 +382,8 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final ms = widget.millis().clamp(0, 1 << 52);
-    final color = widget.dim ? G.muted : G.gold1;
+    // लाइट: अंक हमेशा लाल (निदेशक, 27 दिसं 2026)
+    final color = Duo.light ? const Duo(0xFFC81E1E, 0xFFC81E1E, 0xFFC62828) : (widget.dim ? G.muted : G.gold1);
     final big = TextStyle(
         fontFamily: 'SpaceGrotesk',
         fontWeight: FontWeight.w700,
@@ -388,7 +391,7 @@ class _StudyClockState extends State<StudyClock> with SingleTickerProviderStateM
         height: 1,
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
-        shadows: widget.dim ? null : [Shadow(color: G.gold2.withValues(alpha: .45), blurRadius: 6)]);
+        shadows: widget.dim || Duo.golden ? null : [OpTextGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 6)]);
     final fracS = big.copyWith(fontSize: widget.size * .8);
     return Semantics(
       label: StudyClock.full(ms),

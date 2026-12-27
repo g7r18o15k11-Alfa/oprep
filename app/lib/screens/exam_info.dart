@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -165,9 +166,9 @@ class _Section extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: Color.alphaBlend(C.notes.withValues(alpha: .08), const Duo(0xFF111628, 0xFFFFFDF6)),
+        color: Color.alphaBlend(C.notes.withValues(alpha: .08), const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF)),
         clipBehavior: Clip.antiAlias,
-        shape: const ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95))),
+        shape: const ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6))),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: OpenBuilder(
@@ -177,7 +178,7 @@ class _Section extends StatelessWidget {
             trailing: DropArrow(open: open, color: open ? C.notes : C.muted),
             key: PageStorageKey(id),
             tilePadding: const EdgeInsets.only(left: 12, right: 8),
-            minTileHeight: 44,
+            minTileHeight: Plain.h(44),
             dense: true,
             visualDensity: VisualDensity.compact,
             childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -191,7 +192,7 @@ class _Section extends StatelessWidget {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                  constraints: BoxConstraints.tightFor(width: 40, height: Plain.on ? 34 : 40),
                   tooltip: s.t('listen'),
                   onPressed: onSpeak,
                   icon: Icon(speaking ? Icons.stop_circle_rounded : Icons.volume_up_rounded, color: speaking ? C.yellow : C.notes),

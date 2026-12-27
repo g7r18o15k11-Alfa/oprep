@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../models.dart';
@@ -50,7 +51,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
       appBar: AppBar(title: Text(s.t('run_history'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
             if (exams.length == 1)
-              Text(examName(s, exam), style: pH2)
+              Text(examName(s, exam), style: pH2.copyWith(color: Plain.title(PC.text.pg)))
             else
               Wrap(spacing: 6, children: [
                 for (final e in exams) PSlab(label: s.t('exam_short_${e.id}'), selected: e == exam, onTap: () => setState(() => exam = e)),
@@ -59,12 +60,12 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
             if (mine.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 40),
-                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted)),
+                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted.pg)),
               )
             else ...[
               PBox(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _best(s.t('best_exam_time'), best == null ? '–' : fmtFinish(best / 1000)),
+                  _best(s.t('best_exam_time'), best == null ? '–' : fmtClockMs(best.round())),
                   _best(s.t('longest'), longest == null ? '–' : fmtDistance(s, longest)),
                   _best(s.t('best_pace'), fmtPace(s, bestPace)),
                 ]),
@@ -81,7 +82,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(r.reachedTarget ? fmtFinish(r.targetTimeMs! / 1000) : fmtClock(r.elapsedMs / 1000), style: numStyle(20)),
+                      Text(fmtClockMs(r.reachedTarget ? r.targetTimeMs! : r.elapsedMs), style: numStyle(20)),
                       if (verdict(r) case final v?)
                         Text(v.passed ? (v.rule.scored ? s.f('marks_n', {'n': v.marks}) : s.t('pass')) : s.t('fail'),
                             style: pSmall.copyWith(color: v.passed ? PC.lime : PC.redText)),
@@ -120,7 +121,7 @@ class RunDetailScreen extends StatelessWidget {
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
-            Text(run.reachedTarget ? fmtFinish(run.targetTimeMs! / 1000) : fmtClock(run.elapsedMs / 1000), style: numStyle(40)),
+            Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(40)),
             Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
           ]),
         ),
@@ -140,7 +141,7 @@ class RunDetailScreen extends StatelessWidget {
             ]),
           ),
         const SizedBox(height: 12),
-        Text(s.t('route'), style: pSmall),
+        Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
         const SizedBox(height: 6),
         RouteView(route: run.route, height: 260, scaleLabel: (m) => fmtDistance(s, m)),
       ]),

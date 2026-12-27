@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -44,12 +45,13 @@ class Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
+    final r = opRadius(radius);
     // v0.3.1: आम कार्ड "नकली काँच" — पीछे की aurora हल्की झलके (lite में ठोस)
-    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Duo(0xD9151A23, 0xD9FFFDF6)) : color;
+    final fill = color == C.card ? (GfxScope.lite(context) ? C.card : const Duo(0xD9151A23, 0xFFFFFDF6, 0xD9FFFFFF)) : color;
+    final border = Plain.on && this.border != null ? Plain.line : this.border;
     // गेम-रूप (19 दिसं): आम कार्ड (default गोलाई) के कोने कटे; छोटे/गोल (chip, pill) वैसे ही
     if (radius == 18) {
-      final shape = ChamferShape(cut: 10, side: border == null ? BorderSide.none : BorderSide(color: border!));
+      final shape = ChamferShape(cut: 10, side: border == null ? BorderSide.none : BorderSide(color: border));
       return Material(
         color: fill,
         shape: shape,
@@ -65,7 +67,7 @@ class Box extends StatelessWidget {
         borderRadius: r,
         child: Container(
           padding: padding,
-          decoration: BoxDecoration(borderRadius: r, border: border == null ? null : Border.all(color: border!)),
+          decoration: BoxDecoration(borderRadius: r, border: border == null ? null : Border.all(color: border)),
           child: child,
         ),
       ),
@@ -75,9 +77,12 @@ class Box extends StatelessWidget {
 
 /// चुनाव वाला बटन (भाषा, परीक्षा, फ़िल्टर…) — कम-से-कम 44 px ऊँचा
 class Choice extends StatelessWidget {
-  const Choice({super.key, required this.label, required this.selected, required this.onTap, this.pill = false, this.icon});
+  const Choice({super.key, required this.label, required this.selected, required this.onTap, this.pill = false, this.icon, this.many = false});
   final String label;
   final bool selected;
+
+  /// एक से ज़्यादा चुने जा सकते हैं: सफ़ेद थीम में चुना हुआ हरा (चालू)
+  final bool many;
   final bool pill;
   final IconData? icon;
   final VoidCallback? onTap;
@@ -85,28 +90,28 @@ class Choice extends StatelessWidget {
   /// v0.3.1: चुना = सुनहरा हल्का भराव + सुनहरी किनार + ✓ (नींबू-हरा सिर्फ़ मुख्य बटन के लिए)
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? C.gold : C.text;
+    final fg = selected ? (Plain.on ? Plain.white : C.gold) : C.text;
     final ic = icon ?? (selected ? Icons.check_rounded : null);
     return Semantics(
       selected: selected,
       button: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: BoxConstraints(minHeight: Plain.h(44)),
         // दौर 2 (जाँच-रिपोर्ट #18): पहले `Box(radius: pill ? 999 : 12)` — गोल-कोने/पूरा ओवल (pill) बटन, जो ओवल-जाँच (regex)
         // से भी छूट जाता था। अब हर Choice तिरछा आयत (SlantBorder); [pill] केवल थोड़ी चौड़ी भीतरी जगह।
         child: Material(
-          color: selected ? C.tint(C.gold, .20) : C.fieldFill,
-          shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? C.gold : C.fieldLine, width: selected ? 1.6 : 1.2)),
+          color: Plain.on ? (selected ? (many ? Plain.green : Plain.blue) : Plain.white) : (selected ? C.tint(C.gold, .20) : C.fieldFill),
+          shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? (many ? C.tick : C.gold) : C.fieldLine, width: selected ? 1.6 : 1.2)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: pill ? 16 : 13, vertical: 9),
+              padding: EdgeInsets.symmetric(horizontal: pill ? 16 : 13, vertical: Plain.on ? 5 : 9),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (ic != null) ...[Icon(ic, size: 18, color: selected ? C.gold : C.muted), const SizedBox(width: 6)],
+                  if (ic != null) ...[Icon(ic, size: 18, color: selected ? (Plain.on ? Plain.white : C.gold) : C.muted), const SizedBox(width: 6)],
                   Flexible(
                     child: Text(label,
                         textAlign: TextAlign.center,
@@ -137,7 +142,7 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!outline) return PrimaryBtn(label, icon: icon, onPressed: onPressed, disabledReason: disabledReason);
-    return TonalBtn(label, color: color ?? const Duo(0xFFD5DBE5, 0xFF3A425E), icon: icon, onPressed: onPressed);
+    return TonalBtn(label, color: color ?? const Duo(0xFFD5DBE5, 0xFF3A425E, 0xFF56657A), icon: icon, onPressed: onPressed);
   }
 }
 
@@ -151,7 +156,7 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: ShapeDecoration(color: Duo.light && bg == C.line ? const Color(0xFFEDE4CC) : bg, shape: const SlantBorder(slant: 5)),
+      decoration: ShapeDecoration(color: Duo.light && bg == C.line ? const Duo(0xFFEDE4CC, 0xFFEDE4CC, 0xFFE6EEFA) : bg, shape: const SlantBorder(slant: 5)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
         Flexible(child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color, height: 1.3))),
@@ -190,7 +195,7 @@ class ProTag extends StatelessWidget {
   const ProTag({super.key});
   @override
   Widget build(BuildContext context) =>
-      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF5F0E5), icon: Icons.workspace_premium_rounded);
+      Tag(AppScope.of(context).s.t('pro_free'), color: C.gold, bg: const Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA), icon: Icons.workspace_premium_rounded);
 }
 
 class SecondaryTag extends StatelessWidget {
@@ -242,20 +247,23 @@ class Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = value.clamp(0, 1).toDouble();
     return ClipRRect(
-      borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी (बटन नहीं)
+      borderRadius: opRadius(99), // oval-ok: प्रगति-पट्टी (बटन नहीं)
       child: LinearProgressIndicator(value: v, minHeight: height, backgroundColor: C.line, color: color ?? ProgressHue.at(v)),
     );
   }
 }
 
 class Stars extends StatelessWidget {
-  const Stars({super.key, required this.got, required this.max, this.size = 16});
+  const Stars({super.key, required this.got, required this.max, this.size = 16, this.onPage = false});
   final int got, max;
+
+  /// सीधे पन्ने की पृष्ठभूमि पर (लाइट थीम में वह गहरी है)
+  final bool onPage;
   final double size;
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < math.max(max, 1); i++)
-          Icon(i < got ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < got ? C.gold : (i < max ? C.faint : C.line)),
+          Icon(i < got ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: onPage ? (i < got ? C.gold.pg : C.faint.pg) : (i < got ? C.gold : (i < max ? C.faint : C.line))),
       ]);
 }
 
@@ -293,7 +301,7 @@ class CoinChip extends StatelessWidget {
     }
     final chip = Container(
       padding: EdgeInsets.symmetric(horizontal: big ? 12 : 10, vertical: big ? 7 : 5),
-      decoration: const ShapeDecoration(color: Duo(0xFF2A2210, 0xFFF5F0E5), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
+      decoration: const ShapeDecoration(color: Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA), shape: SlantBorder(slant: 7, side: BorderSide(color: C.goldDeep))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.toll_rounded, color: C.gold, size: big ? 20 : 16),
         const SizedBox(width: 4),
@@ -307,7 +315,7 @@ class CoinChip extends StatelessWidget {
       child: InkWell(
         customBorder: const SlantBorder(slant: 7),
         onTap: () => openHub!(context),
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: chip)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(44)), child: Center(widthFactor: 1, child: chip)),
       ),
     );
   }
@@ -321,7 +329,7 @@ class StatusDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle /* oval-ok: स्थिति-बिंदु */, color: color, boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 6)]),
+        decoration: BoxDecoration(shape: BoxShape.circle /* oval-ok: स्थिति-बिंदु */, color: color, boxShadow: [OpGlow(color: color.withValues(alpha: .5), blurRadius: 6)]),
       );
 }
 
@@ -500,21 +508,21 @@ class ReadSizeButtons extends StatelessWidget {
               enabled: on,
               label: tip,
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: key,
                 behavior: HitTestBehavior.opaque,
                 onTap: on ? () => step(d) : null,
                 child: SizedBox(
                   width: 34,
-                  height: 44,
+                  height: Plain.h(44),
                   child: Center(
                     child: Container(
                       width: 32,
-                      height: 30,
+                      height: Plain.on ? 26 : 30,
                       alignment: Alignment.center,
                       decoration: ShapeDecoration(
-                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Duo(0xFF3A4677, 0xFFCDBF95) : C.faint, width: 1.2)),
-                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF1A2140, 0xFFF4EBD3)]),
+                        shape: SlantBorder(slant: 5, side: BorderSide(color: on ? const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6) : C.faint, width: 1.2)),
+                        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF4EBD3, 0xFFF3F6FA)]),
                       ),
                       child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontSize: d < 0 ? 12.5 : 14, fontWeight: FontWeight.w800, color: on ? C.hi : C.faint, height: 1)),
                     ),
@@ -535,16 +543,16 @@ class ReadSizeButtons extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Material(
-              color: on ? const Duo(0xFF1B1408, 0xFFF7F0E3) : const Duo(0x991B1408, 0x99F7F0E3),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: on ? C.goldLight : C.faint, width: 1.4)),
+              color: on ? const Duo(0xFF1B1408, 0xFFF7F0E3, 0xFFF3F6FA) : const Duo(0x991B1408, 0x99F7F0E3, 0x99F3F6FA),
+              shape: RoundedRectangleBorder(borderRadius: opRadius(10), side: Plain.on ? BorderSide.none : BorderSide(color: on ? C.goldLight : C.faint, width: 1.4)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 key: key,
                 onTap: on ? () => step(d) : null,
                 child: SizedBox(
-                  width: 46,
-                  height: 40,
-                  child: Center(child: Text(label, style: TextStyle(fontSize: d < 0 ? 15 : 18, fontWeight: FontWeight.w800, color: on ? C.goldLight : C.faint))),
+                  width: Plain.on ? 38 : 46,
+                  height: Plain.on ? Plain.strip : 40,
+                  child: Center(child: Text(label, style: TextStyle(fontSize: Plain.on ? 14 : (d < 0 ? 15 : 18), fontWeight: FontWeight.w800, color: on ? C.goldLight : C.faint))),
                 ),
               ),
             ),
@@ -577,16 +585,16 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(48);
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF1A1205);
+    const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3), Color(0xFFF5C451)], stops: [0, .35, .7, 1]),
-        border: Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4)),
+      decoration: BoxDecoration(
+        gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C)], stops: [0, .35, .7, 1]),
+        border: Border(bottom: BorderSide(color: const Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF0F7036), width: 1.4)), // सफ़ेद में हरी पट्टी, AppBar जैसी
       ),
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Row(children: [
             IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,

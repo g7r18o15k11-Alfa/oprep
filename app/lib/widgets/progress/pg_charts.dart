@@ -3,6 +3,7 @@
 //  • [PgRing] लक्ष्य का छल्ला   • [PgDonut] हिस्सों का गोल चार्ट   • [PgCols] खड़ी डंडियाँ (पिछली से तुलना / हिस्सों वाली भी)
 //  • [PgBars] आड़ी डंडियाँ (छूने पर अंदर की डंडियाँ)   • [PgStack] एक पट्टी में सारे हिस्से   • [PgTrend] रेखा (पास/औसत की रेखा सहित)
 //  • [PgDays] दिनों के खाने (स्ट्रीक)
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -33,11 +34,11 @@ abstract final class PgT {
 abstract final class PgC {
   static const right = PX.easy;
   static const wrong = Duo(0xFFD9363E, 0xFFC62828);
-  static const skip = Duo(0xFF7F8AA3, 0xFF7A8299);
+  static const skip = Duo(0xFF7F8AA3, 0xFF7A8299, 0xFF66758A);
 
   /// स्रोतों के रंग, तय क्रम में (रंग-अंधता जाँच पास); इससे ज़्यादा हों तो "अन्य" [skip] रंग में
-  static const source = [Duo(0xFF3987E5, 0xFF2A6FCB), Duo(0xFFD95926, 0xFFC2521B), Duo(0xFF199E70, 0xFF14815B), Duo(0xFFC98500, 0xFF9A6700), Duo(0xFF9085E9, 0xFF7A5AD8)];
-  static const track = Duo(0x1FFFFFFF, 0x1F14192E);
+  static const source = [Duo(0xFF3987E5, 0xFF2A6FCB, 0xFF1457B8), Duo(0xFFD95926, 0xFFC2521B, 0xFF7FA3DA), Duo(0xFF199E70, 0xFF14815B, 0xFF17212F), Duo(0xFFC98500, 0xFF9A6700, 0xFFB9CDEB), Duo(0xFF9085E9, 0xFF7A5AD8, 0xFF4A7CCB)];
+  static const track = Duo(0x1FFFFFFF, 0x1F14192E, 0x1F17212F);
 }
 
 /// चार्ट का एक हिस्सा
@@ -238,7 +239,7 @@ class _PgDonutState extends State<PgDonut> {
               button: true,
               label: '${p.label}: ${p.value}',
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: ValueKey('pgpart_${widget.id}_$i'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => _pick(i),
@@ -330,7 +331,7 @@ class _PgColsState extends State<PgCols> {
               borderRadius: r,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 for (final (v, k) in c.parts!.reversed)
-                  if (v > 0) Container(width: bw, height: w.height * v / maxV * t, decoration: BoxDecoration(color: k, border: Border(bottom: BorderSide(color: const Duo(0xFF10162A, 0xFFFFFDF6), width: w.height * v / maxV > 4 ? 1 : 0)))),
+                  if (v > 0) Container(width: bw, height: w.height * v / maxV * t, decoration: BoxDecoration(color: k, border: Border(bottom: BorderSide(color: const Duo(0xFF10162A, 0xFFFFFDF6, 0xFFFFFFFF), width: w.height * v / maxV > 4 ? 1 : 0)))),
               ]),
             );
       return Container(
@@ -475,7 +476,7 @@ class PgBars extends StatelessWidget {
         expanded: b.open,
         label: '${b.label}: ${b.text}',
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: ValueKey('pgbar_${id}_${b.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: b.onTap == null
@@ -570,7 +571,7 @@ class _PgStackState extends State<PgStack> {
               Expanded(
                 // बहुत छोटा हिस्सा भी दिखे
                 flex: math.max(p.value * 1000 ~/ sum, 15),
-                child: GestureDetector(
+                child: OpGesture(
                   onTap: () => pick(i),
                   child: Container(margin: const EdgeInsets.only(right: 2), color: p.color.withValues(alpha: _sel == null || _sel == i ? 1 : .4)),
                 ),
@@ -579,7 +580,7 @@ class _PgStackState extends State<PgStack> {
       ),
       const SizedBox(height: 4),
       for (final (i, p) in parts.indexed)
-        GestureDetector(
+        OpGesture(
           key: ValueKey('pgpart_${widget.id}_$i'),
           behavior: HitTestBehavior.opaque,
           onTap: () => pick(i),
@@ -708,7 +709,7 @@ class _LinePainter extends CustomPainter {
             ..strokeJoin = StrokeJoin.round);
     }
     for (var i = 0; i < v.length; i++) {
-      canvas.drawCircle(pt(i), i == sel ? 6 : 4, Paint()..color = const Duo(0xFF10162A, 0xFFFFFDF6));
+      canvas.drawCircle(pt(i), i == sel ? 6 : 4, Paint()..color = const Duo(0xFF10162A, 0xFFFFFDF6, 0xFFFFFFFF));
       canvas.drawCircle(pt(i), i == sel ? 4.5 : 2.8, Paint()..color = i == sel ? C.hi : color);
     }
     canvas.restore();

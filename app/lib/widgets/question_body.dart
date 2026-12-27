@@ -2,6 +2,7 @@
 // अभिकथन–कारण = लेबल वाली दो पंक्तियाँ; विकल्प-कूट ("A-2, B-1 …") = बराबर चौड़ाई के छोटे खाने।
 // बनावट साफ़ न मिले तो मूल पाठ (पंक्ति-विराम सहित) — कभी आधी-अधूरी तालिका नहीं।
 
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:oprep_style/oprep_style.dart' show codeText, isReasoning;
@@ -102,12 +103,12 @@ class QuestionFigure extends StatelessWidget {
         button: true,
         label: fig.caption(lang),
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           onTap: () => Navigator.push(context, page(DiagramZoom(diagram: fig, lang: lang))),
           child: Container(
             height: dense ? 130 : 170,
             padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: opRadius(8)),
             child: Stack(children: [
               Center(child: Image(image: fig.image, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.black54))),
               const Align(alignment: Alignment.bottomRight, child: Icon(Icons.zoom_in_rounded, color: Colors.black54, size: 20)),
@@ -190,20 +191,20 @@ class MatchTable extends StatelessWidget {
           );
       Widget head(String h) => Padding(
             padding: pad,
-            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: C.gold)),
+            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: Plain.title(C.gold))),
           );
       final rows = l2.length > l1.length ? l2.length : l1.length;
       return Table(
         columnWidths: const {0: FlexColumnWidth(), 1: FlexColumnWidth()},
         defaultVerticalAlignment: TableCellVerticalAlignment.top,
-        border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(12)),
+        border: TableBorder.all(color: C.line, borderRadius: opRadius(12)),
         children: [
-          TableRow(decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), children: [head(h1), head(h2)]),
+          TableRow(decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: BorderRadius.vertical(top: opCorner(12))), children: [head(h1), head(h2)]),
           for (var i = 0; i < rows; i++)
             TableRow(
               decoration: BoxDecoration(
                   color: C.card,
-                  borderRadius: i == rows - 1 ? const BorderRadius.vertical(bottom: Radius.circular(12)) : null),
+                  borderRadius: i == rows - 1 ? BorderRadius.vertical(bottom: opCorner(12)) : null),
               children: [cell(i < l1.length ? l1[i] : null, color: i < l1.length ? pairColor(l1[i].label, i) : null), cell(i < l2.length ? l2[i] : null)],
             ),
         ],
@@ -236,7 +237,7 @@ class _Label extends StatelessWidget {
         margin: const EdgeInsets.only(top: 1),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-            color: color == null ? C.card2 : C.tint(color!, .28), borderRadius: BorderRadius.circular(6), border: Border.all(color: color?.withValues(alpha: .6) ?? C.line)),
+            color: color == null ? C.card2 : C.tint(color!, .28), borderRadius: opRadius(6), border: Border.all(color: color?.withValues(alpha: .6) ?? C.line)),
         child: Text(text, style: numStyle(narrow ? 11 : 12.5, color: color ?? C.muted).copyWith(height: 1.1, fontWeight: FontWeight.w700)),
       );
 }
@@ -295,7 +296,7 @@ class MatchAnswerTable extends StatelessWidget {
           ]);
       Widget head(String h) => Padding(
             padding: pad,
-            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: C.gold)),
+            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: Plain.title(C.gold))),
           );
       final n = lay.l1.length;
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -307,10 +308,10 @@ class MatchAnswerTable extends StatelessWidget {
         Table(
           key: const ValueKey('match_answer_table'),
           defaultVerticalAlignment: TableCellVerticalAlignment.top,
-          border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(8)),
+          border: TableBorder.all(color: C.line, borderRadius: opRadius(8)),
           children: [
             TableRow(
-              decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: const BorderRadius.vertical(top: Radius.circular(8))),
+              decoration: BoxDecoration(color: C.tint(C.gold, .12), borderRadius: BorderRadius.vertical(top: opCorner(8))),
               children: [head(lay.h1 ?? s.t('match_l1')), head(lay.h2 ?? s.t('match_l2'))],
             ),
             for (final (i, a) in lay.l1.indexed)
@@ -320,7 +321,7 @@ class MatchAnswerTable extends StatelessWidget {
                 return TableRow(
                   decoration: BoxDecoration(
                     color: bad == null ? C.card : C.tint(C.hard, .10),
-                    borderRadius: i == n - 1 ? const BorderRadius.vertical(bottom: Radius.circular(8)) : null,
+                    borderRadius: i == n - 1 ? BorderRadius.vertical(bottom: opCorner(8)) : null,
                   ),
                   children: [
                     Padding(padding: pad, child: line(a, pairColor(a.label, i), C.text)),
@@ -384,10 +385,10 @@ class _AssertionView extends StatelessWidget {
           width: double.infinity,
           margin: EdgeInsets.only(bottom: dense ? 5 : 10),
           padding: dense ? const EdgeInsets.fromLTRB(9, 4, 8, 5) : const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: C.card,
-            borderRadius: BorderRadius.horizontal(right: Radius.circular(12)),
-            border: Border(left: BorderSide(color: C.mcq, width: 3)),
+            borderRadius: BorderRadius.horizontal(right: opCorner(12)),
+            border: const Border(left: BorderSide(color: C.mcq, width: 3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: TextStyle(fontSize: dense ? 12.5 : 13.5, fontWeight: FontWeight.w800, color: C.mcq, height: 1.3)),

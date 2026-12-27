@@ -2,6 +2,7 @@
 //   • हर सवाल: पूरा वाक्य वाला लेबल **खाने के ऊपर** · साफ़ भरा हुआ खाना (theme: C.fieldFill + 1.5 px C.fieldLine) ·
 //     focus पर सुनहरी चमक · "यह क्यों पूछा? ▾" छोटा और बाद में · ग़लती उसी खाने पर लाल।
 //   • खंड SectionBox में (सुनहरी पट्टी वाली हेडिंग) — boxes.dart।
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:material_ui/material_ui.dart';
 
@@ -61,10 +62,10 @@ class _FieldBlockState extends State<FieldBlock> {
           Align(
             alignment: Alignment.centerLeft,
             child: InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: opRadius(8),
               onTap: () => setState(() => _why = !_why),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 36),
+                constraints: BoxConstraints(minHeight: Plain.h(36)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -109,7 +110,7 @@ class _GlowFocusState extends State<GlowFocus> {
         // दौर 2: चमक भी खाने जैसे कटे कोनों में (पहले गोल 14)
         decoration: ShapeDecoration(
           shape: const ChamferShape(cut: 8),
-          shadows: _on && !still ? [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 14, spreadRadius: -2)] : const [],
+          shadows: _on && !still ? [OpGlow(color: C.gold.withValues(alpha: .35), blurRadius: 14, spreadRadius: -2)] : const [],
         ),
         child: widget.child,
       ),

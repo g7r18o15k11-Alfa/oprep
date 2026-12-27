@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -109,6 +110,11 @@ class FillBarPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final top = (s.height - barH) / 2;
     final r = Radius.circular(barH / 2);
+    if (Plain.on) {
+      canvas.drawRRect(RRect.fromLTRBR(0, top, s.width, top + barH, r), Paint()..color = Plain.line);
+      if (value > 0) canvas.drawRRect(RRect.fromLTRBR(0, top, math.max(s.width * value, barH), top + barH, r), Paint()..color = c2);
+      return;
+    }
     final track = RRect.fromLTRBR(0, top, s.width, top + barH, r);
     canvas.drawRRect(track, Paint()..color = G.hi.withValues(alpha: .07));
     canvas.drawRRect(
@@ -134,7 +140,7 @@ class FillBarPainter extends CustomPainter {
                 Offset(0, top), Offset(0, top + barH * .45), [G.hi.withValues(alpha: .38), G.hi.withValues(alpha: 0)]));
       // HUD खाँचे
       if (segments > 0) {
-        final gap = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6).withValues(alpha: .55);
+        final gap = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF).withValues(alpha: .55);
         for (var i = 1; i < segments; i++) {
           final x = s.width * i / segments;
           if (x > w) break;
@@ -151,7 +157,7 @@ class FillBarPainter extends CustomPainter {
           glowR,
           Paint()
             ..shader = ui.Gradient.radial(
-                tip, glowR, [G.hi.withValues(alpha: a), c2.withValues(alpha: a * .5), c2.withValues(alpha: 0)], [0, .35, 1]));
+                tip, glowR, [(Duo.golden ? const Color(0xFFFFFFFF) : G.hi).withValues(alpha: a), c2.withValues(alpha: a * .5), c2.withValues(alpha: 0)], [0, .35, 1]));
     }
     if (burst > 0 && burst < 1 && w > 0) {
       final tip = Offset(w, top + barH / 2);
@@ -162,7 +168,7 @@ class FillBarPainter extends CustomPainter {
         final ang = -math.pi / 2 + (i - (n - 1) / 2) * (math.pi * 1.6 / n) + (i.isEven ? .15 : -.1);
         final d = barH * (1.2 + (i % 3) * .55) * e + barH * .3;
         final pt = tip + Offset(math.cos(ang) * d, math.sin(ang) * d * .9);
-        final col = Color.lerp(c2, Colors.white, i.isEven ? .55 : .15)!.withValues(alpha: fade);
+        final col = opShade(c2, Colors.white, i.isEven ? .55 : .15).withValues(alpha: fade);
         if (i % 3 == 0) {
           drawStar(canvas, pt, barH * .42 * (1 - burst * .4), col);
         } else {

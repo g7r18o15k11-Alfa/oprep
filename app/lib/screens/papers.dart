@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -180,7 +181,7 @@ class _AddButton extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         GameBtn(
           key: const ValueKey('mt_add'),
-          height: 46,
+          height: Plain.h(46),
           label: s.t(busy ? 'pm_making' : (out ? 'pm_out_btn' : 'pm_add')),
           icon: busy ? Icons.hourglass_top_rounded : (out ? Icons.block_rounded : Icons.add_rounded),
           kind: out || busy ? GameBtnKind.dark : GameBtnKind.gold,
@@ -201,16 +202,16 @@ class _PdfButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: 'PDF',
-        child: GestureDetector(
+        child: OpGesture(
           key: ValueKey('mt_pdf_$id'),
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                decoration: const ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: C.gold, width: 1.2)), color: Duo(0xFF1B2036, 0xFFF4EBD3)),
+                decoration: const ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: C.gold, width: 1.2)), color: Duo(0xFF1B2036, 0xFFF4EBD3, 0xFFF3F6FA)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.picture_as_pdf_rounded, size: 16, color: C.gold),
                   const SizedBox(width: 4),
@@ -322,7 +323,7 @@ class _DownloadLine extends StatelessWidget {
     return Column(key: const ValueKey('mt_download_line'), crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(AppScope.of(context).s.f('mt_downloading', {'d': d, 't': t}), style: ts(12.5, w: FontWeight.w600, c: C.gold, h: 1.3)),
       const SizedBox(height: 5),
-      LinearProgressIndicator(value: t == 0 ? null : d / t, minHeight: 4, color: C.gold, backgroundColor: const Duo(0x33FFFFFF, 0x3314192E)),
+      LinearProgressIndicator(value: t == 0 ? null : d / t, minHeight: 4, color: C.gold, backgroundColor: const Duo(0x33FFFFFF, 0x3314192E, 0x3317212F)),
     ]);
   }
 }
@@ -415,10 +416,10 @@ class _DropRowState extends State<_DropRow> {
     final _DropRow(:icon, :footer, :color, :title, :sub, :open, :onTap, :children, :note) = widget;
     final bar = widget.controller ?? _own;
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.only(top: Plain.gap(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Box(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: EdgeInsets.symmetric(horizontal: Plain.on ? 10 : 14, vertical: Plain.on ? 4 : 9),
           onTap: onTap,
           child: Row(children: [
             Icon(icon, color: color, size: 26),
@@ -433,7 +434,7 @@ class _DropRowState extends State<_DropRow> {
             DropArrow(open: open, color: C.muted, size: 28),
           ]),
         ),
-        if (open && note != null) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text(note, style: small)),
+        if (open && note != null) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text(note, style: small.pg)),
         if (open && children.isNotEmpty)
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: math.max(300, MediaQuery.sizeOf(context).height * .58)),

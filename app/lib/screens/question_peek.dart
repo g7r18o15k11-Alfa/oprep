@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -74,9 +75,9 @@ class _QuestionPeekState extends State<QuestionPeek> {
             emptyText: s.t('fv_gone'),
             builder: (context, q) => ListView(padding: const EdgeInsets.fromLTRB(16, 10, 22, 28), children: [
               Row(children: [
-                Expanded(child: Text(t == null ? '' : '${t.chapter.subject.name(st.lang)} · ${t.name(st.lang)}', style: small)),
+                Expanded(child: Text(t == null ? '' : '${t.chapter.subject.name(st.lang)} · ${t.name(st.lang)}', style: small.pg)),
                 // मास्टर बैंक और करंट अफ़ेयर्स के प्रश्न परीक्षा-पैक में नहीं, इसलिए उनका पाठ साथ सहेजा जाता है
-                FavStar(favOfQuestion(q!, exam: exam, lang: st.lang, kind: body == null ? 'topic' : 'master')),
+                FavStar(favOfQuestion(q!, exam: exam, lang: st.lang, kind: body == null ? 'topic' : 'master'), onPage: true),
               ]),
               QuestionView(q: q, lang: lang, reveal: true, showTags: true),
               QExtras(q: q, exam: exam, lang: lang, facts: false),

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
@@ -117,7 +118,7 @@ List<InlineSpan> inlineSpans(String text, TextStyle base) {
   for (final m in re.allMatches(text)) {
     if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
     if (m.group(1) != null) {
-      spans.add(TextSpan(text: m.group(1), style: const TextStyle(fontWeight: FontWeight.w800, color: Duo(0xFF9CC3FF, 0xFF3A425E))));
+      spans.add(TextSpan(text: m.group(1), style: const TextStyle(fontWeight: FontWeight.w800, color: Duo(0xFF9CC3FF, 0xFF3A425E, 0xFF56657A))));
     } else {
       spans.add(TextSpan(text: m.group(2), style: const TextStyle(fontStyle: FontStyle.italic, color: C.muted)));
     }
@@ -150,7 +151,7 @@ class MdBlockView extends StatelessWidget {
       case MdHeading():
         final style = switch (b.level) {
           1 => const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: C.text, height: 1.25),
-          2 => const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: C.gold, height: 1.3),
+          2 => TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Plain.title(C.gold), height: 1.3),
           _ => const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: C.text, height: 1.3),
         };
         final h = _rich(b.text, style);
@@ -159,7 +160,7 @@ class MdBlockView extends StatelessWidget {
           child: b.level == 2
               ? IntrinsicHeight(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Container(width: 3, margin: const EdgeInsets.only(right: 8, top: 3, bottom: 3), color: C.gold),
+                    Container(width: 3, margin: const EdgeInsets.only(right: 8, top: 3, bottom: 3), color: Plain.title(C.gold)),
                     Expanded(child: h),
                   ]),
                 )
@@ -192,7 +193,7 @@ class MdBlockView extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: C.tint(C.notes, .12),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: opRadius(12),
             border: const Border(left: BorderSide(color: C.notes, width: 3)),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -229,7 +230,7 @@ class MdBlockView extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: C.tint(col, .12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: opRadius(12),
         border: Border(left: BorderSide(color: col, width: 3)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -298,7 +299,7 @@ class _WideTableState extends State<WideTable> {
     return LayoutBuilder(builder: (context, c) {
       final table = Table(
         defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
-        border: TableBorder.all(color: C.line, borderRadius: BorderRadius.circular(10)),
+        border: TableBorder.all(color: C.line, borderRadius: opRadius(10)),
         children: [
           for (var r = 0; r < rows.length; r++)
             TableRow(
@@ -313,8 +314,8 @@ class _WideTableState extends State<WideTable> {
                         TextSpan(
                           children: inlineSpans(
                               k < rows[r].length ? rows[r][k] : '',
-                              TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF3A425E) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
-                          style: TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF3A425E) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500),
+                              TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF3A425E, 0xFF56657A) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500)),
+                          style: TextStyle(fontSize: 14.5, height: 1.35, color: r == 0 ? const Duo(0xFF9CC3FF, 0xFF3A425E, 0xFF56657A) : C.text, fontWeight: r == 0 ? FontWeight.w800 : FontWeight.w500),
                         ),
                       ),
                     ),
@@ -341,10 +342,10 @@ class _WideTableState extends State<WideTable> {
             child: Container(
               width: 28,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: OpLinear(
                   begin: right ? Alignment.centerRight : Alignment.centerLeft,
                   end: right ? Alignment.centerLeft : Alignment.centerRight,
-                  colors: [Duo.light ? const Color(0x40876A2A) : Colors.black.withValues(alpha: .55), const Color(0x00000000)],
+                  colors: [Duo.light ? const Duo(0x40876A2A, 0x40876A2A, 0x401457B8) : Colors.black.withValues(alpha: .55), const Color(0x00000000)],
                 ),
               ),
             ),
@@ -361,7 +362,7 @@ class _WideTableState extends State<WideTable> {
               child: Container(
                 key: const ValueKey('md_table_hint'),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Duo(0xE61A2140, 0xE6F4EBD3), borderRadius: BorderRadius.circular(6), border: Border.all(color: C.notes.withValues(alpha: .6))),
+                decoration: BoxDecoration(color: const Duo(0xE61A2140, 0xFFF4EBD3, 0xE6F3F6FA), borderRadius: opRadius(6), border: Border.all(color: C.notes.withValues(alpha: .6))),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.swipe_left_rounded, size: 13, color: C.notes),
                   const SizedBox(width: 3),

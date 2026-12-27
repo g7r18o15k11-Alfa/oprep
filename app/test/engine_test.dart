@@ -21,6 +21,7 @@ import 'package:oprep/engine/mission.dart';
 import 'package:oprep/engine/paper.dart';
 import 'package:oprep/engine/progress.dart';
 import 'package:oprep/engine/schedule.dart';
+import 'package:oprep_physical/oprep_physical.dart' show PStrings;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Question q(String id, {String s = 'bio', String? t, String? c, int a = 0}) =>
@@ -373,7 +374,10 @@ void main() {
       final missing = <String>{};
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final m in re.allMatches(f.readAsStringSync())) {
-          if (!stringsHi.containsKey(m.group(1))) missing.add('${m.group(1)} (${f.path})');
+          final k = m.group(1)!;
+          // lib/physical फ़िज़िकल पैकेज के पाठ (PStrings) भी लेता है; वहाँ न मिली key ख़ुद लौटती है
+          final inPhysical = f.path.contains('/physical/') && const PStrings('hi').t(k) != k;
+          if (!stringsHi.containsKey(k) && !inPhysical) missing.add('$k (${f.path})');
         }
       }
       // गतिशील keys

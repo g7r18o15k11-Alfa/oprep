@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
@@ -87,9 +88,9 @@ class RoomTabState extends State<RoomTab> {
       if (!r.active && r.endedRed) ...[
         const SizedBox(height: 5),
         Row(key: const ValueKey('room_red_ended'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.timer_off_rounded, color: C.medium, size: 18),
+          Icon(Icons.timer_off_rounded, color: C.medium.pg, size: 18),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.t('room_red_ended'), style: ts(12.5, w: FontWeight.w700, c: C.medium, h: 1.35))),
+          Expanded(child: Text(s.t('room_red_ended'), style: ts(12.5, w: FontWeight.w700, c: C.medium, h: 1.35).pg)),
         ]),
       ],
       const SizedBox(height: 6),
@@ -131,7 +132,7 @@ class RoomTabState extends State<RoomTab> {
                     child: ActionStrip(
                       key: ValueKey('room_ca_${const ['notes', 'ol', 'mcq'][i]}'),
                       icon: TopicTabs.icons[i],
-                      color: const [G.notes, G.oneLiner, G.mcq][i],
+                      color: const [G.notesGo, G.oneLiner, G.mcq][i],
                       label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
                       main: sel.kind == const ['notes', 'ol', 'mcq'][i],
                       onTap: () {
@@ -164,7 +165,7 @@ class RoomTabState extends State<RoomTab> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
       builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(
@@ -230,7 +231,7 @@ class _WhatStrips extends StatelessWidget {
               child: _WhatTile(
                 key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
                 icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
-                color: const [G.notes, G.oneLiner, G.mcq][i],
+                color: const [G.notesGo, G.oneLiner, G.mcq][i],
                 label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
                 count: counts[i],
                 main: i == main,
@@ -247,7 +248,7 @@ class _WhatStrips extends StatelessWidget {
         ActionStrip(
           key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
           icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
-          color: const [G.notes, G.oneLiner, G.mcq][i],
+          color: const [G.notesGo, G.oneLiner, G.mcq][i],
           label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
           count: counts[i],
           main: i == main,
@@ -289,8 +290,8 @@ class _WhatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color;
     final grad = main
-        ? [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .2)!]
-        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6)];
+        ? [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .2)]
+        : [G.deep(c, .62), G.deep(c, .38), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)];
     return Semantics(
       button: true,
       enabled: enabled,
@@ -298,7 +299,7 @@ class _WhatTile extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: enabled ? 1 : .45,
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
@@ -306,8 +307,8 @@ class _WhatTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(9, 5, 8, 6),
             decoration: ShapeDecoration(
               shape: main ? const SlantBorder(slant: 7) : SlantBorder(slant: 7, side: BorderSide(color: c.withValues(alpha: .7), width: 1.2)),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
-              shadows: [BoxShadow(color: Color.lerp(c, Colors.black, .55)!, offset: const Offset(0, 3))],
+              gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
+              shadows: [OpGlow(color: opShade(c, Colors.black, .55), offset: const Offset(0, 3))],
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
@@ -318,7 +319,7 @@ class _WhatTile extends StatelessWidget {
               const SizedBox(height: 3),
               FitTwoLines(label,
                   always: true,
-                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: main ? Colors.white : C.hi, height: 1.12, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
+                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: main ? Colors.white : C.hi, height: 1.12, shadows: const [OpTextGlow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
             ]),
           ),
         ),
@@ -392,17 +393,17 @@ class _RewardCard extends StatelessWidget {
       button: true,
       label: '${s.f('room_rate', {'n': CoinRules.studyPerMin})}, ${s.t('room_spend')}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('room_reward'),
         behavior: HitTestBehavior.opaque,
         onTap: () => openCoinHub(context),
         child: Container(
-          height: 40,
+          height: Plain.h(40),
           padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: const LinearGradient(colors: [Duo(0xFF4A3300, 0xFFFBF2E0), Duo(0xFF2A1D00, 0xFFFBF2E0), Duo(0xFF17110A, 0xFFF4EEE6)], stops: [0, .45, 1]),
-            shadows: [BoxShadow(color: G.gold2.withValues(alpha: .25), blurRadius: 10)],
+            gradient: const OpLinear(colors: [Duo(0xFF4A3300, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF2A1D00, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF17110A, 0xFFF4EEE6, 0xFFF3F6FA)], stops: [0, .45, 1]),
+            shadows: [OpGlow(color: G.gold2.withValues(alpha: .25), blurRadius: 10)],
           ),
           child: Row(children: [
             const GoldCoin(size: 24),
@@ -418,7 +419,7 @@ class _RewardCard extends StatelessWidget {
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: const ShapeDecoration(shape: SlantBorder(slant: 6), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 6), gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
               child: Text('${s.t('rmB_spend')} ›', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.onGold, height: 1.15)),
             ),
           ]),
@@ -441,7 +442,7 @@ class RoomStopwatch extends StatelessWidget {
   final VoidCallback? onPickGoal;
 
   /// F1: "लक्ष्य … मिनट" पंक्ति का आसमानी रंग (गहरे पर 4.5:1 से ऊपर)
-  static const sky = Duo(0xFF7DD3FC, 0xFF046390);
+  static const sky = Duo(0xFF7DD3FC, 0xFF046390, 0xFF1457B8);
 
   @override
   Widget build(BuildContext context) {
@@ -463,7 +464,7 @@ class RoomStopwatch extends StatelessWidget {
     }
 
     Widget btn(String key, IconData icon, String label, GameBtnKind kind, Color? color, VoidCallback? onTap, {bool loop = false}) => Expanded(
-          child: GameBtn(key: ValueKey(key), icon: icon, label: label, kind: kind, color: color, height: 42, fontSize: 15, loop: loop, onTap: onTap),
+          child: GameBtn(key: ValueKey(key), icon: icon, label: label, kind: kind, color: color, height: 42, fontSize: 15, loop: loop, vivid: Duo.golden || Plain.on, onTap: onTap),
         );
 
     return Container(
@@ -471,7 +472,7 @@ class RoomStopwatch extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
       decoration: const ShapeDecoration(
         shape: ChamferShape(cut: 12),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF15182C, 0xFFFFFDF6), Duo(0xFF0C0F1E, 0xFFFFFDF6)]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF15182C, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF0C0F1E, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         SizedBox(
@@ -493,7 +494,7 @@ class RoomStopwatch extends StatelessWidget {
         ),
         Semantics(
           button: !active,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('room_goal'),
             behavior: HitTestBehavior.opaque,
             onTap: active ? null : onPickGoal,
@@ -571,7 +572,7 @@ class _ClockAuraState extends State<_ClockAura> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.running || _still) return widget.child;
+    if (!widget.running || _still || Plain.on) return widget.child;
     return Stack(fit: StackFit.expand, children: [
       Positioned.fill(
         child: IgnorePointer(
@@ -607,7 +608,7 @@ class _AuraPainter extends CustomPainter {
     canvas.drawRect(
       line,
       Paint()
-        ..shader = LinearGradient(colors: [G.gold1.withValues(alpha: 0), G.gold1.withValues(alpha: .85), G.gold1.withValues(alpha: 0)]).createShader(line),
+        ..shader = OpLinear(colors: [G.gold1.withValues(alpha: 0), G.gold1.withValues(alpha: .85), G.gold1.withValues(alpha: 0)]).createShader(line),
     );
   }
 
@@ -633,8 +634,8 @@ class _HueLine extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 4),
-            gradient: LinearGradient(colors: ProgressHue.gradient(v)),
-            shadows: [BoxShadow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 5)],
+            gradient: OpLinear(colors: ProgressHue.gradient(v)),
+            shadows: [OpGlow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 5)],
           ),
         ),
       ),
@@ -656,22 +657,22 @@ class _GoldPick extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             heightFactor: 1,
             child: Container(
-              height: 36,
+              height: Plain.h(36),
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 7, side: selected ? BorderSide.none : BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.2)),
                 gradient: selected
-                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2B2108, 0xFFF9F2E1), Duo(0xFF15110A, 0xFFF3EFE7)]),
-                shadows: selected ? const [BoxShadow(color: G.goldLip, offset: Offset(0, 2.5))] : null,
+                    ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2B2108, 0xFFF9F2E1, 0xFFF3F6FA), Duo(0xFF15110A, 0xFFF3EFE7, 0xFFF3F6FA)]),
+                shadows: selected ? const [OpGlow(color: G.goldLip, offset: Offset(0, 2.5))] : null,
               ),
               alignment: Alignment.center,
               child: FittedBox(
@@ -701,7 +702,7 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
   st.fb.complete();
   return showDialog<void>(
     context: context,
-    barrierColor: const Duo(0xCC05070B, 0xCCF3ECDA),
+    barrierColor: const Duo(0xCC05070B, 0xCC05070B, 0xCCF3F6FA),
     builder: (c) {
       final s = AppScope.of(c).s;
       return RewardPanel(
@@ -741,7 +742,7 @@ Future<void> showRoomSummary(BuildContext context, RoomSummary sum) {
           Container(
             key: const ValueKey('surprise'),
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: C.tint(C.gold, .14), borderRadius: BorderRadius.circular(12), border: Border.all(color: C.gold.withValues(alpha: .6))),
+            decoration: BoxDecoration(color: C.tint(C.gold, .14), borderRadius: opRadius(12), border: Border.all(color: C.gold.withValues(alpha: .6))),
             child: Row(children: [
               const Illo('surprise', size: 52, radius: 10, border: false),
               const SizedBox(width: 10),
@@ -794,8 +795,8 @@ class _SlimBox extends StatelessWidget {
     final head = Padding(
       padding: const EdgeInsets.only(top: 1, bottom: 3),
       child: Row(children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: tone), const SizedBox(width: 6)],
-        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: G.lift(tone, .35), height: 1.15))),
+        if (icon != null) ...[Icon(icon, size: 16, color: Plain.title(tone)), const SizedBox(width: 6)],
+        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Plain.title(G.lift(tone, .35)), height: 1.15))),
       ]),
     );
     return GameCard(

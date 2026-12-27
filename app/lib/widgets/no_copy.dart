@@ -1,5 +1,6 @@
 // लिखे हुए पर देर तक दबाने पर उँगली के ऊपर छोटा popup: "टेक्स्ट कॉपी नहीं कर सकते" (निदेशक, 25 दिसं)।
 // पूरे ऐप पर एक जगह से (main.dart)। केवल सुनता है, किसी बटन/स्क्रोल/खेल का स्पर्श नहीं रोकता।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:flutter/rendering.dart';
@@ -124,19 +125,19 @@ class _Bubble extends StatelessWidget {
         liveRegion: true,
         child: DecoratedBox(
           decoration: const ShapeDecoration(
-            color: Duo(0xF2111631, 0xF2FFFDF6),
-            shape: ChamferShape(cut: 9, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803), width: 1.4)),
-            shadows: [BoxShadow(color: Color(0x99000000), blurRadius: 14, offset: Offset(0, 4))],
+            color: Duo(0xF2111631, 0xF2FFFDF6, 0xF2FFFFFF),
+            shape: ChamferShape(cut: 9, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803, 0xFF1457B8), width: 1.4)),
+            shadows: [OpGlow(color: Color(0x99000000), blurRadius: 14, offset: Offset(0, 4))],
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.lock_rounded, size: 17, color: Duo(0xFFFFD45C, 0xFF775903)),
+              const Icon(Icons.lock_rounded, size: 17, color: Duo(0xFFFFD45C, 0xFF775903, 0xFF1457B8)),
               const SizedBox(width: 7),
               Flexible(
                 child: Text(AppScope.of(context).s.t('no_copy'),
                     style: const TextStyle(
-                        fontFamily: 'Mukta', fontFamilyFallback: ['OPrepSymbols'], fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w700, color: Duo(0xFFFFF3D0, 0xFF775A03), decoration: TextDecoration.none)),
+                        fontFamily: 'Mukta', fontFamilyFallback: ['OPrepSymbols'], fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w700, color: Duo(0xFFFFF3D0, 0xFF775A03, 0xFF1457B8), decoration: TextDecoration.none)),
               ),
             ]),
           ),

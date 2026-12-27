@@ -1,5 +1,6 @@
 // प्रगति पन्ने का "पहले डेटा, फिर रास्ता" डिब्बा (निदेशक, 27 दिसं 2026): किसी भी पट्टी को छूते ही वह अपनी जगह पर
 // खुलती है, अंदर उसके असली आँकड़े, उनके नीचे एक ही बटन (बचा काम) या "सब पूरा"। सीधे दूसरे पन्ने पर कुछ नहीं भेजता।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G;
 
@@ -61,7 +62,7 @@ class PgDetail extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(6, 0, 6, 4),
       padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
       decoration: BoxDecoration(
-        color: const Duo(0xFF10162A, 0xFFFFFDF6),
+        color: const Duo(0xFF10162A, 0xFFFFFDF6, 0xFFFFFFFF),
         border: Border(
           left: BorderSide(color: color, width: 2.5),
           right: BorderSide(color: color.withValues(alpha: .35)),

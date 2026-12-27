@@ -2,6 +2,7 @@
 // data files. Placeholders use {name}.
 
 import 'package:oprep_style/oprep_style.dart' show isCountOne, singularAfterCount;
+import 'package:oprep_style/plain.dart' show Plain;
 
 /// Lookup: `ArcadeStrings(lang).t('key')`, `.f('key', {'n': 5})`.
 class ArcadeStrings {
@@ -13,7 +14,7 @@ class ArcadeStrings {
   String t(String key) {
     final e = kArcadeStrings[key];
     if (e == null) return key;
-    return isEn ? e.$2 : e.$1;
+    return Plain.words(isEn ? e.$2 : e.$1);
   }
 
   String f(String key, Map<String, Object?> args) {

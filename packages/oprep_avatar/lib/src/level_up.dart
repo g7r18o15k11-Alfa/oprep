@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -33,7 +34,7 @@ Future<void> showLevelUp(
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: false,
-    barrierColor: Colors.black.withValues(alpha: 0.82),
+    barrierColor: Plain.on ? Plain.white : Colors.black.withValues(alpha: 0.82),
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (ctx, _, _) => LevelUpCelebration(
       level: level,
@@ -117,8 +118,8 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CustomPaint(painter: _RaysPainter(color: info.bright, turn: loop, intro: seg(0, 0.5, Curves.easeOut))),
-          CustomPaint(painter: _ConfettiPainter(t: loop, intro: intro)),
+          if (!Plain.on) CustomPaint(painter: _RaysPainter(color: info.bright, turn: loop, intro: seg(0, 0.5, Curves.easeOut))),
+          if (!Plain.on) CustomPaint(painter: _ConfettiPainter(t: loop, intro: intro)),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -131,8 +132,8 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
                       child: Opacity(
                         opacity: seg(0, 0.15, Curves.linear),
                         child: ShaderMask(
-                          shaderCallback: (r) => LinearGradient(
-                            colors: [Colors.white, info.color, AvatarColors.gold],
+                          shaderCallback: (r) => OpLinear(
+                            colors: Plain.on ? const [Plain.blue, Plain.blue, Plain.blue] : [Colors.white, info.color, AvatarColors.gold],
                           ).createShader(r),
                           child: Text(
                             s.t('level_up'),
@@ -194,13 +195,13 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with TickerProv
                       opacity: seg(0.7, 1.0, Curves.linear),
                       child: SizedBox(
                         width: 240,
-                        height: 56,
+                        height: Plain.on ? 36 : 56,
                         child: FilledButton(
                           onPressed: widget.onClose,
                           style: FilledButton.styleFrom(
                             backgroundColor: AvatarColors.lime,
                             foregroundColor: AvatarColors.bg,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(borderRadius: opRadius(16)),
                             textStyle: AvatarText.t(19, weight: FontWeight.w800),
                           ),
                           child: Text(s.t('great')),
@@ -231,7 +232,7 @@ class _UnlockChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: opRadius(10),
               child: ColoredBox(color: AvatarColors.card2, child: ItemPreview(itemId: item.id, width: 44, height: 40)),
             ),
             const SizedBox(width: 8),
@@ -252,10 +253,10 @@ class _RaysPainter extends CustomPainter {
     final o = Offset(s.width / 2, s.height * 0.42);
     final r = math.max(s.width, s.height) * 0.9 * intro;
     c.drawCircle(o, r * 0.45, Paint()
-      ..shader = RadialGradient(colors: [color.withValues(alpha: 0.45), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: o, radius: r * 0.45)));
+      ..shader = OpRadial(colors: [color.withValues(alpha: 0.45), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: o, radius: r * 0.45)));
     const n = 14;
     final paint = Paint()
-      ..shader = RadialGradient(colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: o, radius: r));
+      ..shader = OpRadial(colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: o, radius: r));
     for (var i = 0; i < n; i++) {
       final a = turn * 2 * math.pi + i * 2 * math.pi / n;
       final path = Path()
@@ -276,7 +277,7 @@ class _ConfettiPainter extends CustomPainter {
   final double t;
   final double intro;
 
-  static const _colors = [Color(0xFFC9F24D), Color(0xFFF5C542), Color(0xFF6CB6FF), Color(0xFFFF7A7A), Color(0xFFB394FF), G.hi];
+  static const _colors = [Duo(0xFFC9F24D, 0xFFC9F24D, 0xFF1457B8), Duo(0xFFF5C542, 0xFFF5C542, 0xFF1457B8), Duo(0xFF6CB6FF, 0xFF6CB6FF, 0xFF1457B8), Duo(0xFFFF7A7A, 0xFFFF7A7A, 0xFFC62828), Duo(0xFFB394FF, 0xFFB394FF, 0xFF1457B8), G.hi];
 
   @override
   void paint(Canvas c, Size s) {

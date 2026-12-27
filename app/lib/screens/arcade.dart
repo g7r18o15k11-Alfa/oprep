@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:isolate' show Isolate;
@@ -348,7 +349,7 @@ ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDe
       final l = q.showLang(lang);
       return QuestionBody(q: q, lang: l, dense: true, table: !MatchAnswerTable.canShow(q, l, options: item.options, answer: item.correctIndex));
     },
-    liteEffects: st.liteEffects,
+    liteEffects: st.liteEffects || Plain.on,
     // v0.3.4: रिकॉर्ड-बटन/popup/intro/outro + pause दोनों तरफ़; खेल-संगीत
     record: gameRecordHooks(st),
     music: appGameMusic(st),
@@ -565,14 +566,14 @@ class StudyGamesStrip extends StatelessWidget {
     final st = AppScope.of(context);
     final s = ArcadeStrings(st.lang);
     return Container(
-      color: const Duo(0xFF0E131C, 0xFFFFFDF6),
+      color: const Duo(0xFF0E131C, 0xFFFFFDF6, 0xFFFFFFFF),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             st.s.t('arc_new_games'),
-            style: ts(13, w: FontWeight.w800, c: C.gold),
+            style: ts(13, w: FontWeight.w800, c: Plain.title(C.gold)),
           ),
           const SizedBox(height: 6),
           Row(
@@ -588,7 +589,7 @@ class StudyGamesStrip extends StatelessWidget {
                       customBorder: const SlantBorder(slant: 8),
                       onTap: () => openArcadeGame(context, g),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
+                        constraints: BoxConstraints(minHeight: Plain.h(48)),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                           // 320 चौड़े फ़ोन पर नाम दो पंक्ति में न टूटे — तंग खाने में आइकन हटे, नाम एक पंक्ति

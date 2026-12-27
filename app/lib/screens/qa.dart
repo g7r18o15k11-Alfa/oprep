@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -140,7 +141,7 @@ class QaScreenState extends State<QaScreen> {
         const QaGateNote(),
         CommSection(s.f('s7_qa_list_t', {'e': st.examName(exam)}), color: pal.strips[4]),
         SizedBox(
-          height: 40,
+          height: Plain.h(40),
           child: ListView(scrollDirection: Axis.horizontal, children: [
             for (final id in ['all', for (final x in man?.subjects ?? const <Subject>[]) if (x.q > 0) x.id])
               Padding(
@@ -185,7 +186,7 @@ class QaQuestionTile extends StatelessWidget {
     final k = q.ok ? G.green : pal.strips[4];
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
+      child: OpGesture(
           key: ValueKey('qa_q_${q.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () async {
@@ -336,9 +337,9 @@ class QaComposerState extends State<QaComposer> {
     final ready = !busy && !compressing && subj != null && text.text.trim().length >= QaRules.questionMin;
     Widget label(String t) => Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 5, left: 2),
-          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.lift(k, .45), height: 1.1)),
+          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Plain.title(G.lift(k, .45)), height: 1.1)),
         );
-    Widget picks(Key key, List<Widget> kids) => SizedBox(height: 38, child: ListView(key: key, scrollDirection: Axis.horizontal, children: [for (final w in kids) Padding(padding: const EdgeInsets.only(right: 6), child: w)]));
+    Widget picks(Key key, List<Widget> kids) => SizedBox(height: Plain.h(38), child: ListView(key: key, scrollDirection: Axis.horizontal, children: [for (final w in kids) Padding(padding: const EdgeInsets.only(right: 6), child: w)]));
     return CommCard(
       key: const ValueKey('qa_composer'),
       color: k,
@@ -380,7 +381,7 @@ class QaComposerState extends State<QaComposer> {
             child: Row(children: [
               ClipPath(clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 6)), child: Image.memory(photo!, width: 52, height: 52, fit: BoxFit.cover, gaplessPlayback: true)),
               const SizedBox(width: 10),
-              Expanded(child: Text(s.f('qa_photo_ready', {'kb': (photo!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFF7CF5B0, 0xFF086D34)))),
+              Expanded(child: Text(s.f('qa_photo_ready', {'kb': (photo!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036)))),
               CommChipBtn(label: '', tooltip: s.t('delete'), icon: Icons.close_rounded, color: G.muted, filled: false, onTap: () => setState(() => photo = null)),
             ]),
           )
@@ -397,7 +398,7 @@ class QaComposerState extends State<QaComposer> {
         if (subj == null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(s.t('s7_qa_need_subj'), key: const ValueKey('qa_send_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: Duo(0xFFFFD27A, 0xFF815703))),
+            child: Text(s.t('s7_qa_need_subj'), key: const ValueKey('qa_send_why'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: Duo(0xFFFFD27A, 0xFF815703, 0xFF1457B8))),
           ),
       ]),
     );
@@ -456,7 +457,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
               child: CommStrip(
                 key: const ValueKey('qa_mod_block'),
                 color: G.red,
-                height: 50,
+                height: Plain.h(50),
                 lead: const CommHexIcon(Icons.block_rounded, color: G.red, size: 30),
                 title: s.t('rb_block_t'),
                 sub: s.t('cx_qa_block_s'),
@@ -469,7 +470,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
               child: CommStrip(
                 key: const ValueKey('qa_mod_report'),
                 color: G.orange,
-                height: 50,
+                height: Plain.h(50),
                 lead: const CommHexIcon(Icons.flag_rounded, color: G.orange, size: 30),
                 title: s.t(a == null ? 'cx_qa_rep_q' : 'cx_qa_rep_a'),
                 sub: s.t('cx_qa_rep_s'),
@@ -653,7 +654,7 @@ class QaQuestionScreenState extends State<QaQuestionScreen> {
   Widget _photoBox() {
     final s = AppScope.of(context).s;
     if (_photo == null) {
-      return GestureDetector(
+      return OpGesture(
         key: const ValueKey('qa_photo_tap'),
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _photo = qaOf(context).photo(widget.q.id)),
@@ -709,13 +710,13 @@ class _AnswerTile extends StatelessWidget {
             if (!own && !a.deletedUser) CommChipBtn(key: ValueKey('qa_mod_${a.uid}'), label: '', tooltip: s.t('fs_block'), icon: Icons.flag_rounded, color: G.red, filled: false, onTap: onMod),
           ]),
           const SizedBox(height: 4),
-          Text(a.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Duo(0xFFE9ECFF, 0xFF3A425E), height: 1.45)),
+          Text(a.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: Duo(0xFFE9ECFF, 0xFF3A425E, 0xFF56657A), height: 1.45)),
           const SizedBox(height: 4),
           Row(children: [
             Expanded(
               child: Text(
                 '${a.byAsker ? s.t('qa_by_asker') : s.f('qa_votes', {'n': a.votes, 'm': QaRules.verifyVotes})} · ${_ago(context, a.at)}',
-                style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: a.ok ? const Duo(0xFF7CF5B0, 0xFF086D34) : G.muted),
+                style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w700, color: a.ok ? const Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036) : G.muted),
               ),
             ),
             if (asker && !own && !a.ok) CommChipBtn(label: s.t('qa_mark'), icon: Icons.task_alt_rounded, color: G.green, onTap: onMark),

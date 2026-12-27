@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 
@@ -125,7 +126,7 @@ class StudyLoadError extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: 10, side: BorderSide(color: G.red.withValues(alpha: .7), width: 1.4)),
-          color: const Duo(0xFF1C1217, 0xFFF1E9ED),
+          color: const Duo(0xFF1C1217, 0xFFF1E9ED, 0xFFE6EEFA),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -179,7 +180,7 @@ class StudyLayout extends StatelessWidget {
             icon: Icons.gps_fixed_rounded,
             kind: mistakes > 0 ? GameBtnKind.danger : GameBtnKind.dark,
             color: G.red,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 14,
             onTap: () => startMistakes(context, exam),
           ),
@@ -197,7 +198,7 @@ class StudyLayout extends StatelessWidget {
             icon: narrow ? null : Icons.description_rounded,
             kind: GameBtnKind.dark,
             color: G.blue,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 12.5,
             onTap: () => Navigator.push(context, page(PapersScreen(exam: exam))),
           ),
@@ -210,7 +211,7 @@ class StudyLayout extends StatelessWidget {
             icon: narrow ? null : Icons.history_edu_rounded,
             kind: GameBtnKind.dark,
             color: G.pyq,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 12.5,
             // सेना के नमूना पेपर (अग्निवीर); वरना खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
             onTap: m == null
@@ -256,7 +257,7 @@ class _EmptyFinder extends StatelessWidget {
         SlimPickField(key: const ValueKey('finder_part'), label: s.t('pk_f_part'), color: G.violet, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
         SlimPickField(key: const ValueKey('finder_topic'), label: s.t('pk_f_topic'), color: G.orange, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
       ]),
-      const SizedBox(height: GoldStepBox.gap),
+      SizedBox(height: GoldStepBox.gap),
       GoldStepBox(key: const ValueKey('study_step2_box'), children: [
         StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
         AlfaSoonStrip(notice),
@@ -290,8 +291,8 @@ class MasterSpotlight extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 3, 3, 3),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold1, width: 1.6)),
-        gradient: const LinearGradient(colors: [Duo(0xFF3A2A06, 0xFFFBF2E0), Duo(0xFF151A30, 0xFFF4EBD3)], stops: [0, .55]),
-        shadows: [BoxShadow(color: G.gold2.withValues(alpha: .5), blurRadius: 12)],
+        gradient: const OpLinear(colors: [Duo(0xFF3A2A06, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF151A30, 0xFFF4EBD3, 0xFFF3F6FA)], stops: [0, .55]),
+        shadows: [OpGlow(color: G.gold2.withValues(alpha: .5), blurRadius: 12)],
       ),
       child: ShimmerSweep(
         period: const Duration(milliseconds: 3600),

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -177,7 +178,7 @@ class CoinBurstView extends StatelessWidget {
                   Text(
                     '+$amount',
                     style: AvatarText.num(34, color: AvatarColors.lime).copyWith(
-                      shadows: const [Shadow(color: Colors.black, blurRadius: 8, offset: Offset(0, 2))],
+                      shadows: const [OpTextGlow(color: Colors.black, blurRadius: 8, offset: Offset(0, 2))],
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -202,7 +203,7 @@ class _BurstPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size size) {
     // Flash at origin.
-    if (p < 0.25) {
+    if (p < 0.25 && !Plain.on) {
       final a = 1 - p / 0.25;
       c.drawCircle(from, 20 + 60 * p, Paint()
         ..color = AvatarColors.gold.withValues(alpha: 0.45 * a)

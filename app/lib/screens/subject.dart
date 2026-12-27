@@ -1,4 +1,5 @@
 
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -34,7 +35,7 @@ class SubjectScreen extends StatelessWidget {
               child: OpBtn(
                 icon: Icons.quiz_rounded,
                 label: s.t('subject_quiz'),
-                height: 40,
+                height: Plain.h(40),
                 fontSize: 14,
                 onTap: () => startFiltered(context,
                     exam: exam, counts: Future.value(subject.qtc), kind: 'subject', title: subject.name(st.lang), subject: subject.id),
@@ -48,7 +49,7 @@ class SubjectScreen extends StatelessWidget {
                 color: G.orange,
                 icon: Icons.bolt_rounded,
                 label: s.t('oneliners'),
-                height: 40,
+                height: Plain.h(40),
                 fontSize: 14,
                 onTap: () => Navigator.push(context, page(OneLinersScreen(exam: exam, subject: subject))),
               ),
@@ -83,14 +84,14 @@ class _ChapterMap extends StatelessWidget {
       MbSecHead(chapter.name(st.lang),
           top: 14,
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (m != null) ...[Text(s.f('mastery_p', {'p': (m * 100).round()}), style: small), const SizedBox(width: 6)],
-            if (chapter.pro) const ProTag() else mbStat(s.t('free'), fg: const Duo(0xFF6EE7A0, 0xFF126D38)),
+            if (m != null) ...[Text(s.f('mastery_p', {'p': (m * 100).round()}), style: small.pg), const SizedBox(width: 6)],
+            if (chapter.pro) const ProTag() else mbStat(s.t('free'), fg: const Duo(0xFF6EE7A0, 0xFF126D38, 0xFF0F7036)),
           ])),
       for (var i = 0; i < topics.length; i++) _TopicNode(exam: exam, topic: topics[i], index: i, color: k),
       if (chapter.q >= 5)
         MbStrip(
-          color: allStars ? const Color(0xFFFF4D8D) : G.red,
-          lead: MbIndex('', color: allStars ? const Color(0xFFE0306F) : G.danger2, icon: Icons.local_fire_department_rounded),
+          color: allStars ? const Duo(0xFFFF4D8D, 0xFFFF4D8D, 0xFF1457B8) : Plain.id(G.red),
+          lead: MbIndex('', color: allStars ? const Duo(0xFFE0306F, 0xFFE0306F, 0xFF1457B8) : Plain.id(G.danger2), icon: Icons.local_fire_department_rounded),
           title: s.t('boss'),
           stats: [mbStat(boss == null ? s.t('boss_s') : s.f('boss_best', {'p': boss}), fg: G.text)],
           trailing: boss != null && boss >= 80 ? const Icon(Icons.emoji_events_rounded, color: G.gold1) : null,
@@ -118,7 +119,7 @@ class _TopicNode extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 7),
       child: MbStrip(
         color: done ? G.green : color,
-        lead: MbIndex('${index + 1}', color: done ? G.notes : (got > 0 ? color : const Duo(0xFF2A3360, 0xFFCDBF95)), icon: done ? Icons.check_rounded : null),
+        lead: MbIndex('${index + 1}', color: done ? G.notes : (got > 0 ? color : const Duo(0xFF2A3360, 0xFFCDBF95, 0xFFD5DCE6)), icon: done ? Icons.check_rounded : null),
         title: topic.name(st.lang),
         titleSize: 14.5,
         stats: [

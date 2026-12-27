@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show SlantBorder, G;
 
@@ -59,12 +60,13 @@ class HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lite = FxScope.lite(context);
     return Stack(clipBehavior: Clip.none, children: [
-      GlassCard(
+      // पूरा कार्ड छूने पर प्रोफ़ाइल; भीतर के बटन (आग, रैंक) अपना काम पहले करते हैं
+      GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: onProfile, child: GlassCard(
         key: const ValueKey('pg_hero'),
         accent: PX.gold,
         chamfer: true,
         glow: true,
-        fill: Color.lerp(PX.glass1, d.levelColor, .10),
+        fill: Plain.on ? Plain.white : Color.lerp(PX.glass1, d.levelColor, .10),
         highlight: d.levelColor,
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -86,25 +88,21 @@ class HeroCard extends StatelessWidget {
             ]),
           ]),
           const SizedBox(height: 6),
-          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onProfile,
-            child: Reveal(
-              id: 'hero_xp',
-              value: d.fraction,
-              duration: const Duration(milliseconds: 1100),
-              builder: (context, p, from, to) {
-                final f = from + (to - from) * fillT(p);
-                return SizedBox(
-                  height: 12,
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: HudBarPainter(f, 20, PX.goldDeep, PX.goldLight, lite, edgeGlow: p > 0 && p < fillShare ? 1 : 0),
-                  ),
-                );
-              },
-            ),
+          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक); छूना पूरे कार्ड वाला
+          Reveal(
+            id: 'hero_xp',
+            value: d.fraction,
+            duration: const Duration(milliseconds: 1100),
+            builder: (context, p, from, to) {
+              final f = from + (to - from) * fillT(p);
+              return SizedBox(
+                height: 12,
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: HudBarPainter(f, 20, PX.goldDeep, PX.goldLight, lite, edgeGlow: p > 0 && p < fillShare ? 1 : 0),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 4),
           Row(children: [
@@ -126,7 +124,7 @@ class HeroCard extends StatelessWidget {
             // कुल सिक्के यहाँ नहीं: वे ऊपर की पट्टी में हैं, आज के सिक्के नीचे अपनी पंक्ति में
           ]),
         ]),
-      ),
+      )),
       Positioned(left: -24, top: -30, child: IgnorePointer(child: ParticleBurst(play: d.levelUpPlay, color: d.levelColor, size: 150))),
     ]);
   }
@@ -146,20 +144,20 @@ class MusicToggle extends StatelessWidget {
       toggled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 34,
+              height: Plain.b(34),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .9), width: 1.2)),
-                gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(PX.violet, .7), G.deep(PX.violet, .35)]) : null,
-                color: on ? null : const Duo(0xFF1A2130, 0xFFF4EBD3),
+                gradient: on ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(PX.violet, .7), G.deep(PX.violet, .35)]) : null,
+                color: on ? null : const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -184,13 +182,13 @@ class _Pod extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
           height: 26,
           padding: const EdgeInsets.symmetric(horizontal: 9),
-          decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, .18)),
+          decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, Duo.golden ? .10 : .18)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 15, color: color),
             const SizedBox(width: 4),
@@ -208,9 +206,9 @@ class _Flame extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    const color = PX.orange;
+    final color = Plain.on ? Plain.green : PX.orange;
     final on = streak > 0;
-    final base = Icon(Icons.local_fire_department_rounded, size: 22, color: on ? color : C.faint);
+    final base = Icon(Icons.local_fire_department_rounded, size: 22, color: on ? color : (Duo.golden ? C.muted : C.faint));
     Widget ic = base;
     if (on) {
       ic = ClockBuilder<int>(
@@ -218,7 +216,7 @@ class _Flame extends StatelessWidget {
         still: 6,
         builder: (context, k) {
           final a = (k < 6 ? k : 12 - k) / 6;
-          return Transform.scale(scale: 1 + .08 * a, child: Icon(Icons.local_fire_department_rounded, size: 22, color: Color.lerp(color, G.gold1, .35 * a)));
+          return Transform.scale(scale: 1 + .08 * a, child: Icon(Icons.local_fire_department_rounded, size: 22, color: opShade(color, G.gold1, .35 * a)));
         },
       );
     }
@@ -226,7 +224,7 @@ class _Flame extends StatelessWidget {
       button: onTap != null,
       label: '$streak $label',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
@@ -234,7 +232,7 @@ class _Flame extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: on ? .6 : .2))),
-            gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .5), G.deep(color, .22)]) : null,
+            gradient: on ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .5), G.deep(color, .22)]) : null,
             color: on ? null : Colors.black.withValues(alpha: .22),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [

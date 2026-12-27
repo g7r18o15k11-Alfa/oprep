@@ -17,6 +17,7 @@
 // - 27 दिसं (निदेशक): लिखने का खाना हर हालत में दिखता है; हल के बीच लिखा सवाल इसी डाउट पर जाता है और हल वहीं से आगे चलता है।
 //   कदम पूरा होते ही "अगला स्टेप" चमकता है (LoopBtn), लिखते/बोलते समय शांत। शुरू का पन्ना: किसी भी विषय का डाउट।
 // - गिनती केवल रिले पर (रोज़ 5 मुफ़्त); HUD "5 में से N बचे" /quota और हर उत्तर के quota से।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -44,18 +45,18 @@ const aiTeacherFace = 'assets/ai_teacher/avatar_128.png';
 bool kAitGateEnabled = true;
 
 class AitColors {
-  static const slate = Duo(0xFF0E1116, 0xFFFFFDF6);
-  static const slateEdge = Duo(0xFF2A3350, 0xFFCDBF95);
-  static const hint = Duo(0xFFFFE27A, 0xFF725A03);
-  static const step = Duo(0xFF9CD3FF, 0xFF3A425E);
-  static const answer = Duo(0xFF4ADE80, 0xFF146C34);
-  static const wrong = Duo(0xFFFF8A8A, 0xFFBD0505);
-  static const follow = Duo(0xFFD9B8FF, 0xFF6B06E0);
-  static const hud1 = Duo(0xFF161C38, 0xFFF4EBD3);
-  static const hud2 = Duo(0xFF0C1022, 0xFFFFFDF6);
+  static const slate = Duo(0xFF0E1116, 0xFFFFFDF6, 0xFFFFFFFF);
+  static const slateEdge = Duo(0xFF2A3350, 0xFFCDBF95, 0xFFD5DCE6);
+  static const hint = Duo(0xFFFFE27A, 0xFF725A03, 0xFF1457B8);
+  static const step = Duo(0xFF9CD3FF, 0xFF3A425E, 0xFF56657A);
+  static const answer = Duo(0xFF4ADE80, 0xFF146C34, 0xFF0F7036);
+  static const wrong = Duo(0xFFFF8A8A, 0xFFBD0505, 0xFFC02020);
+  static const follow = Duo(0xFFD9B8FF, 0xFF6B06E0, 0xFF1457B8);
+  static const hud1 = Duo(0xFF161C38, 0xFFF4EBD3, 0xFFF3F6FA);
+  static const hud2 = Duo(0xFF0C1022, 0xFFFFFDF6, 0xFFFFFFFF);
 
   /// कलम के निशान (घेरा/रेखा/तीर/★) — नमूने जैसी लाल स्याही; डिब्बा/✓ = [answer] हरा
-  static const pen = Duo(0xFFFF6B6B, 0xFFBD0505);
+  static const pen = Duo(0xFFFF6B6B, 0xFFBD0505, 0xFFC02020);
 }
 
 /// अवतार की अवस्था → कौन-सी फ़ाइल (मैम की 'सुनते हुए' क्लिप अभी नहीं — तब स्थिर चेहरा)
@@ -329,7 +330,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     final sp = prefs.getDouble(AitKeys.speed) ?? 1;
     speed = speeds.contains(sp) ? sp : 1;
     _line = st.s.t('ait_hello');
-    if (!GfxScope.still(context)) {
+    if (!GfxScope.calm(context)) {
       _waveTimer = Timer.periodic(const Duration(seconds: 14), (_) => _wave());
       Timer(const Duration(milliseconds: 600), _wave);
     }
@@ -497,7 +498,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
       final p = _scroll.position;
-      if (GfxScope.still(context)) {
+      if (GfxScope.calm(context)) {
         p.jumpTo(p.maxScrollExtent);
       } else {
         unawaited(_scroll.animateTo(p.maxScrollExtent, duration: const Duration(milliseconds: 350), curve: Curves.easeOut));
@@ -1225,7 +1226,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   Expanded(
                     child: Text(
                       s.t('ait_pick_t'),
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1),
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Plain.title(G.gold1)),
                     ),
                   ),
                   SizedBox(
@@ -1234,7 +1235,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                       key: const ValueKey('ait_pick_close'),
                       label: s.t('ait_close'),
                       kind: GameBtnKind.dark,
-                      height: 40,
+                      height: Plain.h(40),
                       onTap: () => Navigator.pop(c),
                     ),
                   ),
@@ -1246,7 +1247,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   for (final id in const ['r', 'rf']) ...[
                     if (id == 'rf') const SizedBox(width: 10),
                     Expanded(
-                      child: GestureDetector(
+                      child: OpGesture(
                         key: ValueKey('ait_pick_$id'),
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.pop(c, id),
@@ -1270,7 +1271,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                                 child: id == teacher
                                     ? Text(
                                         s.t('ait_chosen'),
-                                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.gold2),
+                                        style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Plain.on ? Plain.green : G.gold2),
                                       )
                                     : null,
                               ),
@@ -1317,14 +1318,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    final still = GfxScope.still(context);
+    final still = GfxScope.calm(context);
     final inset = MediaQuery.viewInsetsOf(context).bottom, kb = inset > 0;
     // कीबोर्ड ने बोर्ड छोटा किया: आख़िरी लिखी पंक्ति सामने रहे
     if (inset > _inset) _toEnd();
     _inset = inset;
     return Scaffold(
       key: const ValueKey('ai_teacher_screen'),
-      backgroundColor: G.bg,
+      backgroundColor: G.page,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: LayoutBuilder(
@@ -1379,8 +1380,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _St.ready => G.green,
     _St.think => G.cyan,
     _St.talk => G.gold2,
-    _St.you => G.gold1,
-    _St.off => G.muted,
+    _St.you => Plain.on ? Plain.green : G.gold1,
+    _St.off => Plain.on ? Plain.red : G.muted, // सफ़ेद में लाल = बंद
   };
 
   Widget _hud(S s) {
@@ -1391,7 +1392,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       key: const ValueKey('ait_hud'),
       height: 52,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud1, AitColors.hud2]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud1, AitColors.hud2]),
         border: Border(bottom: BorderSide(color: G.gold2, width: 2)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1458,7 +1459,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                             height: 6,
                             decoration: ShapeDecoration(
                               shape: const SlantBorder(slant: 2),
-                              color: q != null && on && i < free ? (free <= 1 ? G.red : G.gold2) : const Duo(0xFF2A3150, 0xFFCDBF95),
+                              color: q != null && on && i < free ? (free <= 1 ? G.red : const Duo(0xFFFFB300, 0xFFFFB300, 0xFF157A3C)) : const Duo(0xFF2A3150, 0xFFCDBF95, 0xFFD5DCE6),
                             ),
                           ),
                         ),
@@ -1511,15 +1512,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             customBorder: shape,
             onTap: openLesson,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: Plain.h(48)),
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
               decoration: const ShapeDecoration(
                 shape: shape,
-                gradient: LinearGradient(colors: [Duo(0xFF1E2A12, 0xFFEDF4E6), Duo(0xFF141B0C, 0xFFEEF4E6), AitColors.hud2], stops: [0, .55, 1]),
+                gradient: OpLinear(colors: [Duo(0xFF1E2A12, 0xFFEDF4E6, 0xFFE6EEFA), Duo(0xFF141B0C, 0xFFEEF4E6, 0xFFE6EEFA), AitColors.hud2], stops: [0, .55, 1]),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.play_lesson_rounded, size: 26, color: Duo(0xFFC9F24D, 0xFF4D6407)),
+                  const Icon(Icons.play_lesson_rounded, size: 26, color: Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8)),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Column(
@@ -1545,7 +1546,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  StripGo(color: const Duo(0xFFC9F24D, 0xFF4D6407), label: s.t('ail_go')),
+                  StripGo(color: const Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8), label: s.t('ail_go')),
                 ],
               ),
             ),
@@ -1571,14 +1572,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     child: Row(
       key: const ValueKey('ait_novoice'),
       children: [
-        const Icon(Icons.volume_off_rounded, size: 15, color: G.muted),
+        Icon(Icons.volume_off_rounded, size: 15, color: G.muted.pg),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             s.t('ait_novoice_$_gender'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25),
+            style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25).pg,
           ),
         ),
       ],
@@ -1592,14 +1593,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       constraints: const BoxConstraints(minHeight: 34),
       padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
       decoration: const ShapeDecoration(
-        shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95))),
-        gradient: LinearGradient(colors: [Duo(0xFF18203F, 0xFFF4EBD3), Duo(0xFF10152B, 0xFFFFFDF6)]),
+        shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6))),
+        gradient: OpLinear(colors: [Duo(0xFF18203F, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF10152B, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Row(
         children: [
           Container(width: 3, height: 24, color: G.cyan),
           const SizedBox(width: 6),
-          GoldTag(s.t('ait_mission'), size: 12, colors: const [G.cyan, Color(0xFF1593B5)]),
+          GoldTag(s.t('ait_mission'), size: 12, colors: const [G.cyan, Duo(0xFF1593B5, 0xFF1593B5, 0xFF1457B8)]),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -1614,7 +1615,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Container(
               key: const ValueKey('aitg_tag'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF1C2A44, 0xFFF4EBD3)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF1C2A44, 0xFFF4EBD3, 0xFFF3F6FA)),
               child: Text(
                 s.f('aitg_tag', {'n': _depth}),
                 style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.cyan, height: 1.2),
@@ -1625,7 +1626,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Container(
               key: const ValueKey('ait_checked'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF0F2A1A, 0xFFE5F6EC)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF0F2A1A, 0xFFE5F6EC, 0xFFE6F4EB)),
               child: Text(
                 s.t('ait_checked'),
                 style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: AitColors.answer, height: 1.2),
@@ -1713,7 +1714,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ai_soon_mcq'),
             label: s.t('ai_soon_btn'),
             kind: GameBtnKind.gold,
-            height: 44,
+            height: Plain.h(44),
             onTap: () {
               Navigator.pop(context);
               openStudyKind(context, 2);
@@ -1738,7 +1739,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           Text(
             s.t('ait_speed_q'),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1),
+            style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: Plain.title(G.gold1)),
           ),
           const SizedBox(height: 10),
           GameBtn(
@@ -1746,7 +1747,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('ait_speed_fast'),
             icon: Icons.bolt_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             onTap: () => setMode('fast'),
           ),
           const SizedBox(height: 6),
@@ -1805,16 +1806,16 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         for (final (k, tag, q) in cards)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey(k),
               behavior: HitTestBehavior.opaque,
               onTap: () => send(q),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
+                constraints: BoxConstraints(minHeight: Plain.h(48)),
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
                 decoration: const ShapeDecoration(
-                  shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95))),
-                  gradient: LinearGradient(colors: [Duo(0xFF161D3A, 0xFFF4EBD3), Duo(0xFF10152B, 0xFFFFFDF6)]),
+                  shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6))),
+                  gradient: OpLinear(colors: [Duo(0xFF161D3A, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF10152B, 0xFFFFFDF6, 0xFFFFFFFF)]),
                 ),
                 child: Row(
                   children: [
@@ -1949,8 +1950,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         key: const ValueKey('ait_follow_card'),
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
         decoration: const ShapeDecoration(
-          shape: ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF7B4DD6))),
-          color: Duo(0xFF1C1433, 0xFFF4EBD3),
+          shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF7B4DD6, 0xFF7B4DD6, 0xFF1457B8))),
+          color: Duo(0xFF1C1433, 0xFFF4EBD3, 0xFFF3F6FA),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1972,7 +1973,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
         decoration: const ShapeDecoration(
           shape: ChamferShape(cut: 8, side: BorderSide(color: G.gold2)),
-          color: Duo(0xFF221A08, 0xFFF8F1E2),
+          color: Duo(0xFF221A08, 0xFFF8F1E2, 0xFFF3F6FA),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2018,7 +2019,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_rest_mcq'),
             label: s.t('ai_soon_btn'),
             kind: GameBtnKind.gold,
-            height: 44,
+            height: Plain.h(44),
             onTap: () {
               Navigator.pop(context);
               openStudyKind(context, 2);
@@ -2042,7 +2043,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     label: it.options[i],
                     kind: GameBtnKind.dark,
                     color: G.cyan,
-                    height: 40,
+                    height: Plain.h(40),
                     expand: false,
                     onTap: _busy || it != _items.last ? null : () => _pickOption(it.options[i]),
                   ),
@@ -2070,7 +2071,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('aitg_again'),
             icon: Icons.lightbulb_outline_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: _depth >= 3 || _againOff ? null : again,
           ),
@@ -2093,7 +2094,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_practice'),
             label: s.t('ait_practice_btn'),
             icon: three ? null : Icons.edit_rounded,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: _startPractice,
           ),
@@ -2109,7 +2110,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             icon: Icons.back_hand_rounded,
             kind: GameBtnKind.dark,
             color: _follow ? G.gold2 : G.violet,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             loop: !_follow,
             onTap: () {
@@ -2127,7 +2128,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('ait_new'),
             icon: three ? null : Icons.add_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: () {
               _newRun();
@@ -2147,7 +2148,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     return Container(
       padding: EdgeInsets.fromLTRB(8, 6, 8, compact ? 4 : 8),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud2, Duo(0xFF080B18, 0xFFFFFDF6)]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud2, Duo(0xFF080B18, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2221,7 +2222,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       children: [
         SizedBox(
           width: 38,
-          child: _PadKey(key: const ValueKey('ait_spd_dn'), label: '−', say: s.t('aitc_spd_dn'), height: 38, onTap: speed <= speeds.first ? null : () => bumpSpeed(-1)),
+          child: _PadKey(key: const ValueKey('ait_spd_dn'), label: '−', say: s.t('aitc_spd_dn'), height: Plain.h(38), onTap: speed <= speeds.first ? null : () => bumpSpeed(-1)),
         ),
         SizedBox(
           width: 50,
@@ -2244,7 +2245,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         ),
         SizedBox(
           width: 38,
-          child: _PadKey(key: const ValueKey('ait_spd_up'), label: '+', say: s.t('aitc_spd_up'), height: 38, onTap: speed >= speeds.last ? null : () => bumpSpeed(1)),
+          child: _PadKey(key: const ValueKey('ait_spd_up'), label: '+', say: s.t('aitc_spd_up'), height: Plain.h(38), onTap: speed >= speeds.last ? null : () => bumpSpeed(1)),
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -2252,7 +2253,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_slower'),
             label: '▼ ${s.t('aitc_slow')}',
             say: s.t('aitc_slow_say'),
-            height: 38,
+            height: Plain.h(38),
             size: 14,
             on: mode == 'slow',
             onTap: _busy ? null : teachSlower,
@@ -2264,7 +2265,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_faster'),
             label: '▲ ${s.t('aitc_fast')}',
             say: s.t('aitc_fast_say'),
-            height: 38,
+            height: Plain.h(38),
             size: 14,
             on: mode == 'fast',
             onTap: _busy ? null : teachFaster,
@@ -2286,14 +2287,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       children: [
         Expanded(
           child: Container(
-            height: 46,
+            height: Plain.h(46),
             padding: const EdgeInsets.only(left: 10, right: 4),
             decoration: ShapeDecoration(
               shape: ChamferShape(
                 cut: 8,
-                side: BorderSide(color: here ? G.gold2 : const Duo(0xFF2F3A66, 0xFFCDBF95), width: here ? 1.6 : 1.2),
+                side: BorderSide(color: here ? G.gold2 : const Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6), width: here ? 1.6 : 1.2),
               ),
-              color: const Duo(0xFF0B0F20, 0xFFFFFDF6),
+              color: const Duo(0xFF0B0F20, 0xFFFFFDF6, 0xFFFFFFFF),
             ),
             child: Row(
               children: [
@@ -2322,7 +2323,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
                       hintText: hint,
                       hintMaxLines: 1,
-                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Color(0xFF7A84A8), overflow: TextOverflow.ellipsis),
+                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), overflow: TextOverflow.ellipsis),
                     ),
                   ),
                 ),
@@ -2336,7 +2337,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           child: _cost(
             on: _doubtId != null,
             color: G.onGold,
-            _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: 44, onTap: can ? () => send() : null),
+            _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: Plain.h(44), onTap: can ? () => send() : null),
           ),
         ),
       ],
@@ -2373,7 +2374,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 icon: Icons.co_present_rounded,
                 kind: GameBtnKind.dark,
                 color: G.gold2,
-                height: 42,
+                height: Plain.h(42),
                 onTap: explainPractice,
               )),
             ),
@@ -2389,12 +2390,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Expanded(
               child: Container(
                 key: const ValueKey('ait_pad_value'),
-                height: 42,
+                height: Plain.h(42),
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: const ShapeDecoration(
                   shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2)),
-                  color: Duo(0xFF0B0F20, 0xFFFFFDF6),
+                  color: Duo(0xFF0B0F20, 0xFFFFFDF6, 0xFFFFFFFF),
                 ),
                 child: Text(
                   _pad.isEmpty ? s.t('ait_your_ans') : _pad,
@@ -2415,7 +2416,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 key: const ValueKey('ait_pad_check'),
                 label: s.t('ait_check'),
                 icon: Icons.check_rounded,
-                height: 42,
+                height: Plain.h(42),
                 onTap: _pad.isEmpty ? null : _checkPractice,
               ),
             ),
@@ -2455,14 +2456,14 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final live = onTap != null;
-    final fg = gold ? G.onGold : const Duo(0xFFDFE5FF, 0xFF3A425E);
+    final fg = gold ? G.onGold : const Duo(0xFFDFE5FF, 0xFF3A425E, 0xFF56657A);
     return Semantics(
       button: true,
       enabled: live,
       selected: on,
       label: say ?? (label.isEmpty ? 'send' : label),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Opacity(
@@ -2473,9 +2474,9 @@ class _PadKey extends StatelessWidget {
               height: height,
               alignment: Alignment.center,
               decoration: ShapeDecoration(
-                shape: SlantBorder(slant: 6, side: gold ? BorderSide.none : BorderSide(color: on ? G.gold2 : const Duo(0xFF3A4677, 0xFFCDBF95), width: on ? 1.6 : 1.2)),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: gold ? G.goldGrad : const [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2]),
-                shadows: [BoxShadow(color: gold ? G.goldLip : const Duo(0xFF0B0F22, 0xFFFFFDF6), offset: const Offset(0, 3))],
+                shape: SlantBorder(slant: 6, side: gold ? BorderSide.none : BorderSide(color: on ? G.gold2 : const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: on ? 1.6 : 1.2)),
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: gold ? G.goldGrad : const [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2]),
+                shadows: [OpGlow(color: gold ? G.goldLip : const Duo(0xFF0B0F22, 0xFFFFFDF6, 0xFFFFFFFF), offset: const Offset(0, 3))],
               ),
               child: icon != null
                   ? Icon(icon, size: 20, color: fg)
@@ -2510,27 +2511,31 @@ class _HudBox extends StatelessWidget {
 
   /// केवल चिह्न (वापस का तीर) — नाम सिर्फ़ TalkBack के लिए
   final bool iconOnly;
+  /// लाइट की पतली पट्टी में बड़े अक्षर (1.3) पर भी चिह्न + नाम पूरा समाए
+  static Widget _fit(Widget w) => Plain.on ? FittedBox(fit: BoxFit.scaleDown, child: w) : w;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
     excludeSemantics: true,
-    child: GestureDetector(
+    child: OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
         width: 46,
-        height: 48,
+        height: Plain.h(48),
         child: Center(
           child: Container(
             width: 44,
-            height: 42,
+            height: Plain.h(42),
             decoration: const ShapeDecoration(
-              shape: SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95))),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF151B36, 0xFFF4EBD3)]),
+              shape: SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95, 0xFFD5DCE6))),
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF151B36, 0xFFF4EBD3, 0xFFF3F6FA)]),
             ),
-            child: Column(
+            child: _fit(Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: Plain.on ? MainAxisSize.min : MainAxisSize.max,
               children: [
                 Icon(icon, size: iconOnly ? 24 : 18, color: dim ? G.faint : G.cyan),
                 if (!iconOnly)
@@ -2543,7 +2548,7 @@ class _HudBox extends StatelessWidget {
                     ),
                   ),
               ],
-            ),
+            )),
           ),
         ),
       ),
@@ -2573,7 +2578,7 @@ class _TeacherRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = compact ? 46.0 : 74.0;
-    final face = GestureDetector(
+    final face = OpGesture(
       key: const ValueKey('ait_switch'),
       behavior: HitTestBehavior.opaque,
       onTap: onSwitch,
@@ -2582,7 +2587,7 @@ class _TeacherRow extends StatelessWidget {
         label: switchLabel,
         child: SizedBox(
           width: size + 4,
-          height: compact ? 48 : size + 14,
+          height: compact ? 48 : size + (Plain.on ? 20 : 14),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -2593,7 +2598,7 @@ class _TeacherRow extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: const ShapeDecoration(
                   shape: ChamferShape(cut: 10),
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.goldA, G.goldB, G.goldC]),
+                  gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.goldA, G.goldB, G.goldC]),
                 ),
                 child: ClipPath(
                   clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 9)),
@@ -2619,8 +2624,8 @@ class _TeacherRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: compact ? 46 : 78),
       padding: EdgeInsets.fromLTRB(0, 0, 8, compact ? 4 : 6),
       decoration: const ShapeDecoration(
-        shape: ChamferShape(cut: 10, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95), width: 1.2)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF1A2146, 0xFFF4EBD3), Duo(0xFF111631, 0xFFFFFDF6)]),
+        shape: ChamferShape(cut: 10, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95, 0xFFD5DCE6), width: 1.2)),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF1A2146, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF111631, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -2638,7 +2643,7 @@ class _TeacherRow extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(8, 2, 14, 2),
                         decoration: const ShapeDecoration(
                           shape: SlantBorder(slant: 8),
-                          gradient: LinearGradient(colors: G.goldGrad),
+                          gradient: OpLinear(colors: G.goldGrad),
                         ),
                         child: Text(
                           name,
@@ -2745,14 +2750,14 @@ void aitDrawPen(Canvas canvas, Offset tip, double size, Color ink) {
   RRect bar(double top, double h, [double r = 2]) => RRect.fromLTRBR(-5, top, 5, top + h, Radius.circular(r));
   // हल्की छाया, ताकि कलम बोर्ड से ऊपर उठी लगे
   canvas.drawRRect(bar(-60, 48).shift(const Offset(3, 3)), Paint()..color = const Color(0x66000000));
-  canvas.drawPath(Path()..addPolygon(const [Offset.zero, Offset(-5, -13), Offset(5, -13)], true), Paint()..color = const Duo(0xFFE8ECF8, 0xFF3A425E));
+  canvas.drawPath(Path()..addPolygon(const [Offset.zero, Offset(-5, -13), Offset(5, -13)], true), Paint()..color = const Duo(0xFFE8ECF8, 0xFF3A425E, 0xFF56657A));
   canvas.drawPath(Path()..addPolygon(const [Offset.zero, Offset(-1.7, -4.5), Offset(1.7, -4.5)], true), Paint()..color = ink);
   canvas.drawRRect(
     bar(-60, 48),
-    Paint()..shader = const LinearGradient(colors: [Color(0xFFFFE48A), Color(0xFFFFB800), Color(0xFFB87700)]).createShader(const Rect.fromLTRB(-5, -60, 5, -12)),
+    Paint()..shader = const OpLinear(colors: [Duo(0xFFFFE48A, 0xFFFFE48A, 0xFF1457B8), Duo(0xFFFFB800, 0xFFFFB800, 0xFF1457B8), Duo(0xFFB87700, 0xFFB87700, 0xFF1457B8)]).createShader(const Rect.fromLTRB(-5, -60, 5, -12)),
   );
-  canvas.drawRRect(bar(-22, 4, 0), Paint()..color = const Duo(0xFF2B2F45, 0xFFF4EBD3));
-  canvas.drawRRect(bar(-60, 11), Paint()..color = const Duo(0xFFC9F24D, 0xFF4D6407));
+  canvas.drawRRect(bar(-22, 4, 0), Paint()..color = const Duo(0xFF2B2F45, 0xFFF4EBD3, 0xFFF3F6FA));
+  canvas.drawRRect(bar(-60, 11), Paint()..color = const Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8));
   canvas.restore();
 }
 

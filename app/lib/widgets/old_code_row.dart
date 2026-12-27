@@ -1,6 +1,7 @@
 // Settings में सबसे नीचे: "PRO या डाउट का कोड है?" (केवल Direct)। ऐप दोबारा डालने पर पुराना PRO लौटाना, अकादमी का दिया PRO खोलना,
 // या नया फ़ोन लेने पर AI टीचर के बचे डाउट वापस पाना (अनलॉकर का T-कोड; जाँच और गिनती AI-रिले पर)।
 // भुगतान का रास्ता नहीं; भुगतान केवल Razorpay से (screens/pay_screen.dart)।
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -104,13 +105,13 @@ class _OldCodeDialogState extends State<_OldCodeDialog> {
     final p = Premium.instance;
     return Dialog(
       key: const ValueKey('old_code_dialog'),
-      backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6),
-      shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803), width: 1.4)),
+      backgroundColor: const Duo(0xFF111631, 0xFFFFFDF6, 0xFFFFFFFF),
+      shape: const ChamferShape(cut: 12, side: BorderSide(color: Duo(0xFFFFC233, 0xFF7C5803, 0xFF1457B8), width: 1.4)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(s.t('oc_row'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: G.gold1, h: 1.2)),
+          Text(s.t('oc_row'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: Text(s.f('oc_id', {'id': p.appIdShown}), style: ts(14, w: FontWeight.w700, c: C.muted))),

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -114,7 +115,7 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: const Duo(0xFF0D1122, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (sheet) {
       final s = AppScope.of(sheet).s;
       return SafeArea(
@@ -140,13 +141,13 @@ Future<void> showStudySuggestions(BuildContext context, {bool timeCap = false}) 
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     const GoldCoin(size: 14),
                     const SizedBox(width: 4),
-                    Flexible(child: Text(it.reward, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: G.gold1, fontWeight: FontWeight.w700, height: 1.2))),
+                    Flexible(child: Text(it.reward, style: TextStyle(fontFamily: 'Mukta', fontSize: 12.5, color: Plain.on ? Plain.greenInk : G.gold1, fontWeight: FontWeight.w700, height: 1.2))),
                   ]),
                 ],
                 trailing: OpBtn(
                   label: s.t('sg_do_now'),
                   expand: false,
-                  height: 36,
+                  height: Plain.h(36),
                   fontSize: 13.5,
                   onTap: () {
                     Navigator.pop(sheet);

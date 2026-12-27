@@ -10,6 +10,7 @@
 // बटन: बड़ा primary, छोटा secondary, ऊपर × (बंद = बाद में; कुछ मिटता नहीं), नीचे एक वैकल्पिक link ("और 2 चैलेंज")।
 // वैकल्पिक countdown: [remainingMs] 0 होते ही popup अपने-आप बंद ([onExpire])। हर callback popup बंद होने के *बाद* चलता है
 // (navigator का साफ़ context मिलता है — नया पन्ना खोलना सुरक्षित)।
+import 'package:oprep_style/plain.dart';
 import '../core/safe_notifier.dart';
 import 'dart:async';
 
@@ -279,7 +280,7 @@ class _AttentionPopupState extends State<AttentionPopup> {
                     child: IconButton(
                       key: const ValueKey('attn_close'),
                       tooltip: it.closeTooltip ?? s.t('close'),
-                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                      constraints: BoxConstraints(minWidth: 48, minHeight: Plain.h(48)),
                       onPressed: () => _close('close'),
                       icon: const Icon(Icons.close_rounded, color: C.muted, size: 26),
                     ),
@@ -315,10 +316,10 @@ class _AttentionPopupState extends State<AttentionPopup> {
                       ],
                       const SizedBox(height: 18),
                       SizedBox(
-                        height: 56,
+                        height: Plain.on ? 36 : 56,
                         child: FilledButton.icon(
                           key: const ValueKey('attn_primary'),
-                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.onAccent, textStyle: ts(18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                          style: FilledButton.styleFrom(backgroundColor: it.accent, foregroundColor: C.onAccent, textStyle: ts(Plain.on ? 15 : 18, w: FontWeight.w800), shape: RoundedRectangleBorder(borderRadius: opRadius(16))),
                           onPressed: () => _close('primary'),
                           icon: Icon(it.primaryIcon ?? Icons.check_rounded),
                           label: Text(it.primaryLabel),
@@ -327,13 +328,13 @@ class _AttentionPopupState extends State<AttentionPopup> {
                       if (it.secondaryLabel != null) ...[
                         const SizedBox(height: 6),
                         SizedBox(
-                          height: 48,
+                          height: Plain.h(48),
                           child: TextButton(key: const ValueKey('attn_secondary'), onPressed: () => _close('secondary'), child: Text(it.secondaryLabel!, style: ts(15, w: FontWeight.w700, c: C.muted))),
                         ),
                       ],
                       if (it.linkLabel != null)
                         SizedBox(
-                          height: 44,
+                          height: Plain.h(44),
                           child: TextButton(
                             key: const ValueKey('attn_link'),
                             onPressed: () => _close('link'),
@@ -361,7 +362,7 @@ class AttentionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: C.tint(color, .14), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: .5))),
+        decoration: BoxDecoration(color: C.tint(color, .14), borderRadius: opRadius(20), border: Border.all(color: color.withValues(alpha: .5))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 5),

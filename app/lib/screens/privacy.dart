@@ -51,7 +51,7 @@ class PrivacyScreen extends StatelessWidget {
         Row(children: [
           const KitIcon(Icons.verified_user_rounded, G.green, size: 34),
           const SizedBox(width: 10),
-          Expanded(child: Text(s.t('privacy_t'), style: ts(17, w: FontWeight.w800, c: G.gold1, h: 1.2))),
+          Expanded(child: Text(s.t('privacy_t'), style: ts(17, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2).pg)),
         ]),
         const SizedBox(height: 8),
         for (final (i, l) in lines.indexed)

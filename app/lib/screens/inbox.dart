@@ -1,6 +1,7 @@
 // v0.3.7 घंटी 🔔 (हर टैब के हेडर में, "आज" में भी): लाल गिनती; छूने पर ऊपर से खुलती सूची (आम ऐप जैसी) — हर पंक्ति
 // छूकर सीधे सही पन्ना, पढ़ी हुई हो जाती है; "सब पढ़ लिया"। डेटा: cloud/inbox_service.dart।
 // यहीं: सूचना/घंटी/पत्ते से "कहाँ जाना है" (openInboxTarget) — एक ही रास्ता, ताकि हर जगह एक जैसा खुले।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +55,7 @@ class NotifyBell extends StatelessWidget {
               customBorder: const ChamferShape(cut: 8),
               onTap: () => showInbox(context),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+                constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(48)),
                 child: Center(
                   child: Badge(
                     isLabelVisible: n > 0,
@@ -67,10 +68,10 @@ class NotifyBell extends StatelessWidget {
                       height: size,
                       // समीक्षा 12 🟠8(घ): गोला नहीं — कटे-कोने वाला चौकोर
                       decoration: ShapeDecoration(
-                        color: n > 0 ? C.tint(C.gold, .22) : const Duo(0xFF151C2A, 0xFFFFFDF6),
+                        color: n > 0 ? C.tint(C.gold, .22) : const Duo(0xFF151C2A, 0xFFFFFDF6, 0xFFFFFFFF),
                         shape: ChamferShape(cut: size * .24, side: BorderSide(color: n > 0 ? C.gold : C.line)),
                       ),
-                      child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: 22),
+                      child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: Plain.on ? 18 : 22),
                     ),
                   ),
                 ),
@@ -110,8 +111,8 @@ class InboxPanel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
           child: Material(
-            color: const Duo(0xFA121823, 0xFAFFFDF6),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.goldDeep, width: 1.4)),
+            color: const Duo(0xFA121823, 0xFAFFFDF6, 0xFAFFFFFF),
+            shape: RoundedRectangleBorder(borderRadius: opRadius(18), side: const BorderSide(color: C.goldDeep, width: 1.4)),
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .78, maxWidth: 520),
@@ -193,7 +194,7 @@ class InboxRow extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: 38,
-          height: 38,
+          height: Plain.h(38),
           decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(color, .25), border: Border.all(color: color)),
           child: Icon(icon, color: color, size: 20),
         ),

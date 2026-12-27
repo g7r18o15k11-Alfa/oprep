@@ -35,7 +35,7 @@ class PayBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (edge, fg, grad) = switch (band) {
-      PayBand.gold => (PayInk.gold, G.onGold, G.goldGrad),
+      PayBand.gold => (PayInk.gold, G.fixInk, G.fixGrad),
       PayBand.teal => (PayInk.teal, Colors.white, const [Color(0xFF12859C), Color(0xFF085766)]),
       PayBand.navy => (PayInk.navy, Colors.white, const [Color(0xFF38467F), Color(0xFF1D264C)]),
     };
@@ -43,11 +43,11 @@ class PayBox extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
-        shape: const ChamferShape(cut: cut),
+        shape: const ChamferShape(fixed: true, cut: cut),
         color: PayInk.paper,
         shadows: [BoxShadow(color: edge.withValues(alpha: .22), blurRadius: 8, offset: const Offset(0, 2))],
       ),
-      foregroundDecoration: ShapeDecoration(shape: ChamferShape(cut: cut, side: BorderSide(color: edge, width: 1.8))),
+      foregroundDecoration: ShapeDecoration(shape: ChamferShape(fixed: true, cut: cut, side: BorderSide(color: edge, width: 1.8))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 5, 16, 4),
@@ -80,7 +80,7 @@ class PayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: ShapeDecoration(
-          shape: ChamferShape(cut: 9, side: BorderSide(color: border, width: width)),
+          shape: ChamferShape(fixed: true, cut: 9, side: BorderSide(color: border, width: width)),
           color: color,
           shadows: const [BoxShadow(color: Color(0x1A5B4410), blurRadius: 5, offset: Offset(0, 1.5))],
         ),
@@ -98,7 +98,7 @@ class PayTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(10, 2, 10, 2),
-        decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color, width: 1)), color: Color.lerp(color, Colors.white, .88)),
+        decoration: ShapeDecoration(shape: SlantBorder(fixed: true, slant: 6, side: BorderSide(color: color, width: 1)), color: Color.lerp(color, Colors.white, .88)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: size + 2, color: color), const SizedBox(width: 4)],
           Text(text, maxLines: 1, style: payText(size, color: color, w: FontWeight.w800, h: 1.2)),

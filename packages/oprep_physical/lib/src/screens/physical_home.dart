@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow, G;
 
 import '../bmi.dart';
@@ -292,7 +293,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(key: const ValueKey('ph_delete'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2),
+            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
             const SizedBox(height: 4),
             Text(what, style: pBody.copyWith(fontSize: 15, color: PC.muted)),
             const SizedBox(height: 10),
@@ -360,7 +361,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     final e = await showPSheet<PetExam>(
       context,
       (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('choose_exam'), style: pH2),
+        Text(s.t('choose_exam'), style: pH2.copyWith(color: Plain.title(PC.text))),
         const SizedBox(height: 6),
         for (final x in _exams)
           Padding(
@@ -377,7 +378,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     final f = await showPSheet<ReportFormat>(
       context,
       (c) => Column(key: const ValueKey('ph_share_sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rp_sheet'), style: pH2),
+        Text(s.t('rp_sheet'), style: pH2.copyWith(color: Plain.title(PC.text))),
         Text(examName(s, e), style: pSmall),
         const SizedBox(height: 10),
         for (final (f, icon, key) in const [
@@ -443,7 +444,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   @override
   Widget build(BuildContext context) {
     final r = _rules;
-    const gap = SizedBox(height: 10);
+    final gap = SizedBox(height: Plain.on ? 6 : 10);
     // the selected exam first, then every other exam with practice, newest practice first
     final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
     final boxes = [if (r.available) _exam, for (final l in others) l.exam];
@@ -462,11 +463,11 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       if (r.available) ...[
         _links(),
         gap,
-        Text(s.t('health_line'), style: pSmall, textAlign: TextAlign.center),
+        Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
       ],
     ];
     final list = ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(12, 10, 12, 24), children: children);
-    return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: PC.bg, child: list));
+    return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: Duo.golden ? Colors.transparent : PC.page, child: list));
   }
 
   Widget _box(PetExam e) {
@@ -505,12 +506,12 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       child: PBox(
         key: const ValueKey('ph_exam'),
         border: G.gold2,
-        padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
+        padding: Plain.on ? const EdgeInsets.fromLTRB(12, 2, 10, 2) : const EdgeInsets.fromLTRB(12, 6, 10, 6),
         onTap: many ? _pickExam : null,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
           child: Row(children: [
-            Expanded(child: PFit(Text(examName(s, _exam), style: pH2.copyWith(color: PC.lime)))),
+            Expanded(child: PFit(Text(examName(s, _exam), style: pH2.copyWith(color: Plain.title(PC.lime))))),
             const SizedBox(width: 8),
             Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
               PTag(s.t('gender_${widget.gender.id}')),
@@ -532,13 +533,13 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     ].join(' · ');
     return PBox(
       border: G.gold2,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      padding: Plain.on ? const EdgeInsets.fromLTRB(10, 6, 10, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.directions_run_rounded, color: PC.lime, size: 24),
+          Icon(Icons.directions_run_rounded, color: Plain.title(PC.lime), size: 24),
           const SizedBox(width: 6),
           Expanded(
-            child: PFit(Text([eventName(s, PetEvent.run), if (run.implementKey != null) s.t(run.implementKey!)].join(' · '), style: pH2)),
+            child: PFit(Text([eventName(s, PetEvent.run), if (run.implementKey != null) s.t(run.implementKey!)].join(' · '), style: pH2.copyWith(color: Plain.title(PC.text)))),
           ),
         ]),
         const SizedBox(height: 2),
@@ -554,7 +555,8 @@ class _PhysicalHomeState extends State<PhysicalHome> {
           ])),
         PFit(Text(target, style: pBody.copyWith(fontSize: 14.5))),
         const SizedBox(height: 4),
-        PButton(label: s.t('start_run'), icon: Icons.play_arrow_rounded, onPressed: _openRun),
+        // सफ़ेद में ▶ वाला बटन हरा होता है; यहाँ शीर्षक हरा है, इसलिए दौड़ता आदमी (नीला बटन)
+        PButton(label: s.t('start_run'), icon: Plain.on ? Icons.directions_run_rounded : Icons.play_arrow_rounded, onPressed: _openRun),
         const SizedBox(height: 4),
         Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
@@ -564,18 +566,18 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   }
 
   Widget _links() {
-    PSlab link(IconData i, String key, VoidCallback f) => PSlab(icon: i, label: s.t(key), expand: true, onTap: f);
+    PSlab link(IconData i, String key, Color tone, VoidCallback f) => PSlab(icon: i, tone: tone, label: s.t(key), expand: true, onTap: f);
     return Column(children: [
       pPair(
-        link(Icons.rule_rounded, 'l_rules', () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
-        link(Icons.fitness_center_rounded, 'l_workout',
+        link(Icons.rule_rounded, 'l_rules', G.blue, () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
+        link(Icons.fitness_center_rounded, 'l_workout', G.orange,
             () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event]))),
       ),
       pPair(
-        link(Icons.monitor_weight_outlined, 'l_bmi', _openBmi),
-        link(Icons.history_rounded, 'l_history', _openHistory),
+        link(Icons.monitor_weight_outlined, 'l_bmi', G.cyan, _openBmi),
+        link(Icons.history_rounded, 'l_history', G.violet, _openHistory),
       ),
-      link(Icons.edit_note_rounded, 'l_full_test', _openEntry),
+      link(Icons.edit_note_rounded, 'l_full_test', G.green, _openEntry),
     ]);
   }
 

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -144,7 +145,7 @@ class _NotesPdfScreenState extends State<NotesPdfScreen> {
                     if (failed)
                       GameBtn(key: const ValueKey('npdf_retry'), label: s.t('mpdf_retry'), icon: Icons.refresh_rounded, onTap: _open)
                     else ...[
-                      ClipRRect(borderRadius: BorderRadius.circular(3), child: const LinearProgressIndicator(minHeight: 8, color: C.gold, backgroundColor: C.card2)),
+                      ClipRRect(borderRadius: opRadius(3), child: const LinearProgressIndicator(minHeight: 8, color: C.gold, backgroundColor: C.card2)),
                       if (bytes > 0) ...[
                         const SizedBox(height: 8),
                         Text(s.f('npdf_size', {'n': (bytes / 1048576).toStringAsFixed(1)}), style: small),
@@ -220,22 +221,22 @@ class _NotesPdfButtonState extends State<NotesPdfButton> {
         button: true,
         label: label,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('note_pdf_btn'),
           behavior: HitTestBehavior.opaque,
           onTap: _tap,
           child: SizedBox(
             width: 46,
-            height: 44,
+            height: Plain.h(44),
             child: Center(
               child: PdfShine(child: Container(
                 width: 46,
-                height: 36,
+                height: Plain.h(36),
                 alignment: Alignment.center,
                 decoration: const ShapeDecoration(
                   shape: SlantBorder(slant: 7),
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE53935), Color(0xFFB71C1C)]),
-                  shadows: [BoxShadow(color: Duo(0xFF7F1010, 0xFFF6C1C1), offset: Offset(0, 2.5))],
+                  gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFE53935, 0xFFE53935, 0xFFC62828), Duo(0xFFB71C1C, 0xFFB71C1C, 0xFFC02020)]),
+                  shadows: [OpGlow(color: Duo(0xFF7F1010, 0xFFF6C1C1, 0xFFFDEBEA), offset: Offset(0, 2.5))],
                 ),
                 child: const Text('PDF', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: Colors.white)),
               )),
@@ -307,7 +308,7 @@ class _PdfShineState extends State<PdfShine> with SingleTickerProviderStateMixin
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       shape: const SlantBorder(slant: 7),
-                      gradient: LinearGradient(
+                      gradient: OpLinear(
                         begin: Alignment(x - .5, -.4),
                         end: Alignment(x + .5, .4),
                         colors: const [Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0x00FFFFFF)],
@@ -320,7 +321,7 @@ class _PdfShineState extends State<PdfShine> with SingleTickerProviderStateMixin
               Positioned(
                 left: 24,
                 top: 18 - 7 * up,
-                child: const IgnorePointer(child: Icon(Icons.touch_app_rounded, key: ValueKey('pdf_hand'), size: 28, color: Color(0xFFFFE6A3), shadows: [Shadow(color: Color(0xCC000000), blurRadius: 5)])),
+                child: const IgnorePointer(child: Icon(Icons.touch_app_rounded, key: ValueKey('pdf_hand'), size: 28, color: Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), shadows: [OpTextGlow(color: Color(0xCC000000), blurRadius: 5)])),
               ),
           ]);
         },

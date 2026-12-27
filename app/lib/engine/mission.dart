@@ -46,7 +46,7 @@ void settleMission(List<MissionItem> items, Progress p) {
   if (required.every((i) => i.done)) p.markTask('mission_all', coins: CoinRules.missionAll);
 }
 
-/// कितनी अलग परीक्षाओं के मॉक (हफ़्ते का काम)
+/// हफ़्ते के काम में कितने मॉक (किसी भी परीक्षा के)
 const weekMockTarget = 2;
 
 /// पूरा असली पेपर न हो तो इतने PYQ एक बार में
@@ -57,13 +57,14 @@ const weekPyqTarget = 20;
 List<MissionItem> buildWeek(Progress p, {required bool loot, required bool hasMistakes}) {
   MissionItem of(String id, [int target = 1]) => MissionItem(id, p.weekCount(id).clamp(0, target), target);
   return [
-    of('pyq'),
-    of('mock', weekMockTarget),
-    if (loot || p.weekCount('loot') > 0) of('loot'),
-    of('wtest'),
-    of('rec'),
+    // क्रम निदेशक का (27 दिसं 2026): ग़लतियाँ → साप्ताहिक टेस्ट → Coin Loot → 2 मॉक → रिकॉर्ड → बाकी
     // हफ़्ता पूरा हो चुका हो तो नई ग़लती उसे दोबारा अधूरा न दिखाए
     if (p.weekCount('wfix') > 0 || (hasMistakes && p.weekCount('all') == 0)) of('wfix'),
+    of('wtest'),
+    if (loot || p.weekCount('loot') > 0) of('loot'),
+    of('mock', weekMockTarget),
+    of('rec'),
+    of('pyq'),
   ];
 }
 

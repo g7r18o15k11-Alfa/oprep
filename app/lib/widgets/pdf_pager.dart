@@ -56,7 +56,7 @@ class _PdfPagerState extends State<PdfPager> {
     final s = AppScope.of(context).s;
     final p = widget.source;
     return Column(children: [
-      if (widget.hint != null) Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 4), child: Text(widget.hint!, textAlign: TextAlign.center, style: small)),
+      if (widget.hint != null) Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 4), child: Text(widget.hint!, textAlign: TextAlign.center, style: small.pg)),
       Expanded(
         child: PageView.builder(
           controller: _pc,
@@ -79,8 +79,8 @@ class _PdfPagerState extends State<PdfPager> {
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
         child: Row(children: [
           Expanded(child: GameBtn(key: const ValueKey('mpdf_prev'), label: s.t('mpdf_prev'), icon: Icons.chevron_left_rounded, kind: GameBtnKind.dark, onTap: page == 0 ? null : () => go(page - 1))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('${page + 1} / ${p.count}', style: numStyle(15, color: C.gold))),
-          Expanded(child: GameBtn(key: const ValueKey('mpdf_next'), label: s.t('mpdf_next'), trailing: const Icon(Icons.chevron_right_rounded, size: 20), onTap: page == p.count - 1 ? null : () => go(page + 1))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('${page + 1} / ${p.count}', style: numStyle(15, color: C.gold).pg)),
+          Expanded(child: GameBtn(key: const ValueKey('mpdf_next'), label: s.t('mpdf_next'), trailing: Icon(Icons.chevron_right_rounded, size: 20), onTap: page == p.count - 1 ? null : () => go(page + 1))),
         ]),
       ),
     ]);

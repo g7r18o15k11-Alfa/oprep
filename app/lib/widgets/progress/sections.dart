@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -76,7 +77,7 @@ class _RingPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 4
             ..strokeCap = StrokeCap.round
-            ..shader = ui.Gradient.sweep(r.center, [c, Color.lerp(c, Colors.white, .5)!, c], const [0, .5, 1]));
+            ..shader = ui.Gradient.sweep(r.center, [c, opShade(c, Colors.white, .5), c], const [0, .5, 1]));
     }
   }
 
@@ -107,6 +108,13 @@ class _HexPainter extends CustomPainter {
   final bool lite;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      final box = Plain.box(Offset.zero & s);
+      canvas
+        ..drawPath(box, Paint()..color = Plain.pale(c))
+        ..drawPath(box, Paint()..style = PaintingStyle.stroke..color = c);
+      return;
+    }
     final w = s.width, h = s.height;
     final p = Path()
       ..moveTo(w * .5, 0)
@@ -117,7 +125,7 @@ class _HexPainter extends CustomPainter {
       ..lineTo(0, h * .25)
       ..close();
     if (!lite) canvas.drawPath(p, Paint()..color = c.withValues(alpha: .30)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6, 0xFFFFFFFF)]));
     canvas.drawPath(
         p,
         Paint()
@@ -146,7 +154,7 @@ class SubjectPrepRow extends StatelessWidget {
     final m = cov.mastery;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: opRadius(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -198,7 +206,7 @@ class _MasteryChip extends StatelessWidget {
     final c = pct >= 80 ? PX.easy : (pct >= 60 ? C.lime : (pct >= 40 ? PX.medium : PX.hard));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(color: PX.tint(c, .16), borderRadius: BorderRadius.circular(6), border: Border.all(color: c.withValues(alpha: .5))),
+      decoration: BoxDecoration(color: PX.tint(c, .16), borderRadius: opRadius(6), border: Border.all(color: c.withValues(alpha: .5))),
       child: Text(s.f('pg_correct_pct', {'p': pct}), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c, height: 1.2)),
     );
   }
@@ -239,7 +247,7 @@ class _DotsPainter extends CustomPainter {
       switch (st[i]) {
         case 2:
           if (!lite) canvas.drawCircle(o, r + 1.5, Paint()..color = c.withValues(alpha: .35)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
-          canvas.drawCircle(o, r, Paint()..shader = ui.Gradient.radial(o.translate(-r * .3, -r * .3), r * 1.6, [Color.lerp(c, Colors.white, .45)!, c]));
+          canvas.drawCircle(o, r, Paint()..shader = ui.Gradient.radial(o.translate(-r * .3, -r * .3), r * 1.6, [opShade(c, Colors.white, .45), c]));
         case 1:
           canvas.drawCircle(o, r - .6, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = c);
           canvas.drawCircle(o, r * .42, Paint()..color = c);
@@ -309,12 +317,12 @@ class NeonButton extends StatelessWidget {
         // दौर 2 (निदेशक): कहीं भी ओवल/पिल बटन नहीं — तिरछे किनारे वाला आयत
         customBorder: const SlantBorder(slant: 8),
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 40 : 44),
+          constraints: BoxConstraints(minHeight: Plain.b(compact ? 40 : 44)),
           padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 8),
-            gradient: LinearGradient(colors: [Color.lerp(color, Colors.white, .25)!, color, Color.lerp(color, Colors.black, .2)!]),
-            shadows: lite ? null : [BoxShadow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
+            gradient: OpLinear(colors: [opShade(color, Colors.white, .25), color, opShade(color, Colors.black, .2)]),
+            shadows: lite ? null : [OpGlow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
           ),
           child: Row(mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
             if (icon != null) ...[Icon(icon, size: 19, color: C.onAccent), const SizedBox(width: 6)],
@@ -338,12 +346,12 @@ class SegToggle extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         // समीक्षा 12 🟠8(ख): ओवल कैप्सूल नहीं — तिरछा आयताकार (बाक़ी बटनों जैसा)
         decoration: ShapeDecoration(
-          color: const Duo(0x4D000000, 0xCCFFFDF6),
+          color: const Duo(0x4D000000, 0xCCFFFDF6, 0xCCFFFFFF),
           shape: SlantBorder(slant: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < labels.length; i++)
-            GestureDetector(
+            OpGesture(
               onTap: () => onChanged(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
@@ -352,7 +360,7 @@ class SegToggle extends StatelessWidget {
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 6),
                   // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
-                  gradient: i == index ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB]) : null,
+                  gradient: i == index ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB]) : null,
                 ),
                 child: Text(labels[i], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: i == index ? G.onGold : C.muted, height: 1.1)),
               ),
@@ -370,7 +378,7 @@ class FactToast extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         onTap: onTap,
         child: Material(
           type: MaterialType.transparency,

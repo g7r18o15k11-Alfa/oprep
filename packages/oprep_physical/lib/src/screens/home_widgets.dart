@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -62,8 +63,11 @@ String verdictText(PStrings s, EventScore e) =>
 
 /// तिरछी पट्टी-बटन: 40dp दिखे, 44dp छूने में; चुना = सुनहरा, बाकी धुँधले; लंबा नाम छोटा होकर पूरा दिखे।
 class PSlab extends StatelessWidget {
-  const PSlab({super.key, required this.label, required this.onTap, this.icon, this.selected = false, this.expand = false, this.height = 40});
+  const PSlab({super.key, required this.label, required this.onTap, this.icon, this.selected = false, this.expand = false, this.height = 40, this.tone});
   final String label;
+
+  /// लाइट में पट्टी का हल्का रंग (null = क्रीम)
+  final Color? tone;
   final IconData? icon;
   final bool selected;
   final bool expand;
@@ -75,7 +79,7 @@ class PSlab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onTap = this.onTap;
-    final fg = onTap == null ? G.faint : (selected ? G.onGold : G.text);
+    final fg = onTap == null ? G.faint : (selected ? G.onGold : (Duo.golden && tone != null ? G.hi : G.text));
     final tap = onTap == null
         ? null
         : () {
@@ -90,24 +94,24 @@ class PSlab extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: tap,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: tap,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: math.max(0, (44 - height) / 2)),
+          padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : math.max(0, (44 - height) / 2)),
           child: Container(
-            height: height,
+            height: Plain.on ? math.min(height, 30) : height,
             padding: EdgeInsets.symmetric(horizontal: expand ? 8 : 12),
             decoration: ShapeDecoration(
-              shape: SlantBorder(slant: 8, side: selected ? BorderSide.none : const BorderSide(color: G.line, width: 1.2)),
-              gradient: LinearGradient(
+              shape: SlantBorder(slant: 8, side: selected ? BorderSide.none : BorderSide(color: Duo.golden ? tone ?? G.line : G.line, width: 1.2)),
+              gradient: OpLinear(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: selected ? const [G.goldA, G.goldB] : const [G.s2, G.s1],
+                colors: selected ? const [G.goldA, G.goldB] : (Duo.golden && tone != null ? [G.deep(tone!, .34), G.deep(tone!, .60)] : const [G.s2, G.s1]),
               ),
             ),
             child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (icon != null) ...[Icon(icon, size: 19, color: selected || onTap == null ? fg : G.gold1), const SizedBox(width: 6)],
+              if (icon != null) ...[Icon(icon, size: 19, color: selected || onTap == null ? fg : (Duo.golden && tone != null ? G.hi : G.gold1)), const SizedBox(width: 6)],
               Flexible(
                 child: PFit(
                   Text(label,
@@ -209,7 +213,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     final sc = v == null ? null : PetEngine.scoreEvent(r, v);
     final implement = r.implementKey == null ? '' : ' · ${s.t(r.implementKey!)}';
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      PFit(Text('${eventName(s, r.event)}$implement', style: pH2)),
+      PFit(Text('${eventName(s, r.event)}$implement', style: pH2.copyWith(color: Plain.title(PC.text)))),
       if (widget.title != null) Text(widget.title!, style: pSmall),
       if (widget.previous != null) Text(s.f('h_prev', {'v': fmtEventValue(s, r.event, widget.previous, wholeFeet: r.wholeFeet)}), style: pSmall),
       const SizedBox(height: 10),

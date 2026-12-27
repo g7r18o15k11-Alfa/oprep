@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -82,7 +83,7 @@ class MockPdfScreenState extends State<MockPdfScreen> {
                     if (failed)
                       GameBtn(label: s.t('mpdf_retry'), icon: Icons.refresh_rounded, onTap: _open)
                     else ...[
-                      ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(minHeight: 8, value: total == 0 ? null : done / total, color: C.gold, backgroundColor: C.card2)),
+                      ClipRRect(borderRadius: opRadius(3), child: LinearProgressIndicator(minHeight: 8, value: total == 0 ? null : done / total, color: C.gold, backgroundColor: C.card2)),
                       const SizedBox(height: 8),
                       Text(total == 0 ? '' : s.f('mpdf_page', {'n': done, 't': total}), style: small),
                     ],

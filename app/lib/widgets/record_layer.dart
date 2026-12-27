@@ -5,6 +5,7 @@
 // • ऐप-वीडियो: खिसकाने लायक छोटा controller + स्पर्श-घेरे।
 // • नीचे पट्टी "@username · ज़िला · OPrep · oprep.in" (promo: ALFA badge), चेहरे का गोला (आगे का कैमरा)।
 // • सहेजते ही शेयर-स्क्रीन; गड़बड़ी पर छोटा संदेश।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:camera/camera.dart';
@@ -211,7 +212,7 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
       Container(
         width: recTopBarHeight + 6,
         height: recTopBarHeight,
-        decoration: BoxDecoration(color: recGold.colors.last, border: const Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4))),
+        decoration: BoxDecoration(color: recGold.colors.last, border: const Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF1457B8), width: 1.4))),
       ),
     ]);
   }
@@ -321,7 +322,7 @@ class RecFrame extends StatelessWidget {
         decoration: BoxDecoration(border: Border.all(color: C.gold, width: recFrameWidth)),
         child: Padding(
           padding: const EdgeInsets.all(recFrameWidth),
-          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Duo(0x99241B09, 0x99F8F1E2), width: 1))),
+          child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Duo(0x99241B09, 0x99F8F1E2, 0x99F3F6FA), width: 1))),
         ),
       );
 }
@@ -397,13 +398,14 @@ class _FaceBoxState extends State<FaceBox> {
     final top = widget.docked
         ? mq.padding.top + 3
         : (at.dy * scr.height - box.height / 2).clamp(minTop, maxTop);
-    final ring = Color(ringColors[p.ring.clamp(0, ringColors.length - 1)]);
+    // लाइट में पहले से चुनी (सुनहरी) किनारी नीली; छात्र ने बदली हो तो उसी का रंग
+    final ring = Plain.on && p.ring == 0 ? Plain.blue : Color(ringColors[p.ring.clamp(0, ringColors.length - 1)]);
     final c = FaceCam.instance.controller;
     final Widget view = c != null && c.value.isInitialized
         ? FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: box.width, height: box.width * c.value.aspectRatio, child: CameraPreview(c)))
         : ColoredBox(color: C.card, child: Center(child: Icon(Icons.person_rounded, color: C.muted, size: box.width * .6)));
     final side = BorderSide(color: ring, width: 3);
-    final ShapeBorder shape = p.faceShape == FaceShape.circle ? CircleBorder(side: side) : RoundedRectangleBorder(borderRadius: BorderRadius.circular(p.faceShape == FaceShape.square ? 12 : 14), side: side); // oval-ok: चेहरे का गोल खाना (निदेशक, 27 दिसं)
+    final ShapeBorder shape = p.faceShape == FaceShape.circle ? CircleBorder(side: side) : RoundedRectangleBorder(borderRadius: opRadius(p.faceShape == FaceShape.square ? 12 : 14), side: side); // oval-ok: चेहरे का गोल खाना (निदेशक, 27 दिसं)
     // ✕: दिखने में छोटा, छूने की जगह 40; गोल खाने में गोले की किनारी पर
     final tiny = widget.docked && recDockSlim(mq); // 40 का खाना: ✕ छोटा, ताकि बाकी खाना छूने पर कैमरा बंद न हो
     final off = tiny ? -2.0 : (p.faceShape == FaceShape.circle ? box.width * .146 - 14 : -6.0);
@@ -449,7 +451,7 @@ class _FaceBoxState extends State<FaceBox> {
               },
               child: Container(
                 foregroundDecoration: ShapeDecoration(shape: shape),
-                decoration: ShapeDecoration(shape: shape, shadows: [BoxShadow(color: ring.withValues(alpha: .4), blurRadius: 10)]),
+                decoration: ShapeDecoration(shape: shape, shadows: [OpGlow(color: ring.withValues(alpha: .4), blurRadius: 10)]),
                 child: ClipPath(clipper: ShapeBorderClipper(shape: shape), child: SizedBox.expand(child: view)),
               ),
             ),
@@ -463,7 +465,7 @@ class _FaceBoxState extends State<FaceBox> {
               button: true,
               label: s.t('rec_cam_close'),
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('rec_face_x'),
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onClose,
@@ -474,7 +476,7 @@ class _FaceBoxState extends State<FaceBox> {
                     child: Container(
                       width: tiny ? 18 : 24,
                       height: tiny ? 18 : 24,
-                      decoration: const ShapeDecoration(color: Color(0xFFD92B2B), shape: SlantBorder(slant: 4, side: BorderSide(color: Colors.white, width: 1.4))),
+                      decoration: const ShapeDecoration(color: Duo(0xFFD92B2B, 0xFFD92B2B, 0xFFC62828), shape: SlantBorder(slant: 4, side: BorderSide(color: Colors.white, width: 1.4))),
                       child: Icon(Icons.close_rounded, size: tiny ? 13 : 17, color: Colors.white),
                     ),
                   ),
@@ -510,7 +512,7 @@ class RecordIntroSheet extends StatelessWidget {
           Container(
             key: const ValueKey('rec_safety'),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: C.yellowBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.yellow.withValues(alpha: .6))),
+            decoration: BoxDecoration(color: C.yellowBg, borderRadius: opRadius(12), border: Border.all(color: C.yellow.withValues(alpha: .6))),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.shield_rounded, color: C.yellowText),
               const SizedBox(width: 10),

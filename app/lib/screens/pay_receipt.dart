@@ -53,6 +53,7 @@ class _PayReceiptState extends State<PayReceipt> {
           ]),
         );
     return Dialog(
+      shape: const ChamferShape(fixed: true, cut: 14, side: BorderSide(color: Color(0xFF8A6A1E), width: 1.2)),
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
       child: SingleChildScrollView(
@@ -61,7 +62,7 @@ class _PayReceiptState extends State<PayReceipt> {
             key: _k,
             child: Container(
               key: const ValueKey('pay_receipt'),
-              decoration: const ShapeDecoration(shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 2)), color: Color(0xFFFFFDF6)),
+              decoration: const ShapeDecoration(shape: ChamferShape(fixed: true, cut: 14, side: BorderSide(color: G.fixGold, width: 2)), color: Color(0xFFFFFDF6)),
               clipBehavior: Clip.antiAlias,
               child: Stack(children: [
                 Positioned.fill(
@@ -75,15 +76,15 @@ class _PayReceiptState extends State<PayReceipt> {
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
                     padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
+                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.fixGrad)),
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('ALFA ACADEMY', style: t(17, c: G.onGold, w: FontWeight.w800)),
-                          Text('OPrep · ${s.t('pay_rc_h')}', style: t(12.5, c: G.onGold)),
+                          Text('ALFA ACADEMY', style: t(17, c: G.fixInk, w: FontWeight.w800)),
+                          Text('OPrep · ${s.t('pay_rc_h')}', style: t(12.5, c: G.fixInk)),
                         ]),
                       ),
-                      const Icon(Icons.verified_rounded, size: 30, color: G.onGold),
+                      const Icon(Icons.verified_rounded, size: 30, color: G.fixInk),
                     ]),
                   ),
                   Padding(
@@ -115,9 +116,9 @@ class _PayReceiptState extends State<PayReceipt> {
           ),
           const SizedBox(height: 4),
           Row(children: [
-            Expanded(child: GameBtn(key: const ValueKey('pay_rc_share'), label: s.t('pay_rc_share'), icon: Icons.share_rounded, onTap: _share)),
+            Expanded(child: GameBtn(fixed: true, key: const ValueKey('pay_rc_share'), label: s.t('pay_rc_share'), icon: Icons.share_rounded, onTap: _share)),
             const SizedBox(width: 4),
-            Expanded(child: GameBtn(key: const ValueKey('pay_rc_close'), kind: GameBtnKind.light, label: s.t('ait_close'), icon: Icons.close_rounded, onTap: () => Navigator.pop(context))),
+            Expanded(child: GameBtn(fixed: true, key: const ValueKey('pay_rc_close'), kind: GameBtnKind.light, label: s.t('ait_close'), icon: Icons.close_rounded, onTap: () => Navigator.pop(context))),
           ]),
         ]),
       ),

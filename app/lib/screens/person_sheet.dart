@@ -7,6 +7,7 @@
 // ([PlayerProfilePage]) — हर लीडरबोर्ड (इस हफ़्ते/अब तक/मेरा ज़िला/ग्रुप), कम्युनिटी का चबूतरा/रैंक-पट्टियाँ और मित्र-सूची
 // यही खोलते हैं। रैंक-रंग (सोना/चाँदी/काँसा, बाक़ी लेवल-रंग) पूरे पन्ने पर; चौड़ी चमकती पट्टी पर PlayerBadge(large);
 // आँकड़े शिमर-कार्ड; ज़िला/परीक्षा रंगीन पट्टियाँ; हरा "दोस्ती का अनुरोध भेजें"; लाल "ब्लॉक और रिपोर्ट"। 2D बिल्ले नहीं।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -152,7 +153,7 @@ class PersonSheetState extends State<PersonSheet> {
         final rc = d == null ? const [G.goldA, G.goldB, G.goldC] : profileColors(d);
         return Scaffold(
           key: const ValueKey('player_profile'),
-          backgroundColor: C.bg,
+          backgroundColor: C.page,
           body: Aurora(
             colors: [rc[1], rc[2], C.mock],
             particles: d?.rank != null && d!.rank! <= 3,
@@ -257,7 +258,7 @@ class PersonSheetState extends State<PersonSheet> {
     // तुलना: "आप #14 हैं — इनसे 260 सिक्के पीछे" / "आप इनसे 40 सिक्के आगे!"
     final cmp = _compare(st, d);
     if (cmp != null) {
-      out.add(Text(cmp, key: const ValueKey('ps_compare'), textAlign: TextAlign.center, style: ts(15, w: FontWeight.w800, c: G.gold1, h: 1.3)));
+      out.add(Text(cmp, key: const ValueKey('ps_compare'), textAlign: TextAlign.center, style: ts(15, w: FontWeight.w800, c: G.gold1, h: 1.3).pg));
       out.add(const SizedBox(height: 6));
     }
     // मित्रता — भरोसे का हरा (स्वीकार = नीला), "स्टार्ट स्टडिंग" जैसी चमक; दोस्त हों तो हरी पट्टी
@@ -269,9 +270,9 @@ class PersonSheetState extends State<PersonSheet> {
         key: const ValueKey('ps_friend'),
         label: switch (fs) { 'out' => s.t('ps_req_sent'), 'in' => s.t('fr_accept'), _ => s.t('mrk_fr_send') },
         kind: GameBtnKind.accent,
-        color: fs == 'in' ? const Color(0xFF2F80ED) : const Color(0xFF1FA463),
+        color: fs == 'in' ? const Duo(0xFF2F80ED, 0xFF2F80ED, 0xFF1457B8) : const Duo(0xFF1FA463, 0xFF1FA463, 0xFF157A3C),
         icon: fs == 'out' ? Icons.hourglass_top_rounded : Icons.person_add_alt_1_rounded,
-        height: 46,
+        height: Plain.h(46),
         fontSize: 15.5,
         loop: fs != 'out',
         onTap: fs == 'out'
@@ -329,7 +330,7 @@ class PersonSheetState extends State<PersonSheet> {
             label: s.t('fr_remove'),
             kind: GameBtnKind.dark,
             icon: Icons.person_remove_rounded,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 13.5,
             onTap: () async {
               final ok = await confirm(context, s.t('fs_remove_q'), s.f('fs_remove_b', {'u': p.username}), s.t('fr_remove'));
@@ -348,7 +349,7 @@ class PersonSheetState extends State<PersonSheet> {
           label: s.t('mrk_block'),
           kind: GameBtnKind.danger,
           icon: Icons.block_rounded,
-          height: 40,
+          height: Plain.h(40),
           fontSize: 13.5,
           onTap: () => _block(context, d),
         ),
@@ -395,18 +396,18 @@ class _TopRow extends StatelessWidget {
         Semantics(
           button: true,
           label: MaterialLocalizations.of(context).backButtonTooltip,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('ps_back'),
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.maybePop(context),
             child: SizedBox(
               width: 52,
-              height: 48,
+              height: Plain.h(48),
               child: Center(
                 child: Container(
                   width: 42,
-                  height: 36,
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF4EBD3)),
+                  height: Plain.h(36),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2, width: 1.3)), color: Duo(0xFF15192E, 0xFFF4EBD3, 0xFFF3F6FA)),
                   child: const Icon(Icons.arrow_back_rounded, color: G.gold1, size: 22),
                 ),
               ),
@@ -421,14 +422,14 @@ class _TopRow extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
             decoration: ShapeDecoration(
               shape: const SlantBorder(slant: 8),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rc),
-              shadows: [BoxShadow(color: rc[1].withValues(alpha: .5), blurRadius: 10)],
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rc),
+              shadows: [OpGlow(color: rc[1].withValues(alpha: .5), blurRadius: 10)],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (rank <= 3) const Icon(Icons.workspace_premium_rounded, size: 18, color: Color(0xFF1A1205)),
-              Text(' #$rank', style: numStyle(17, color: const Color(0xFF1A1205))),
+              if (rank <= 3) const Icon(Icons.workspace_premium_rounded, size: 18, color: Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF)),
+              Text(' #$rank', style: numStyle(17, color: const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF))),
               const SizedBox(width: 6),
-              Text(s.t('mrk_rank_week'), style: ts(12.5, w: FontWeight.w800, c: const Color(0xFF1A1205), h: 1.1)),
+              Text(s.t('mrk_rank_week'), style: ts(12.5, w: FontWeight.w800, c: const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF), h: 1.1)),
             ]),
           ),
         const SizedBox(width: 12),
@@ -468,8 +469,8 @@ class _Header extends StatelessWidget {
         shape: shape,
         gradient: look != null && look.selected(LookGroup.banner) != LookCatalog.banners.first.id
             ? lookBanner(look)
-            : LinearGradient(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Duo(0xFF10142A, 0xFFFFFDF6)], stops: const [0, .55, 1]),
-        shadows: [BoxShadow(color: rc[1].withValues(alpha: .45), blurRadius: 18, spreadRadius: -4), BoxShadow(color: G.deep(rc[2], .2), offset: const Offset(0, 3))],
+            : OpLinear(colors: [G.deep(rc[1], .62), G.deep(rc[1], .30), const Duo(0xFF10142A, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .55, 1]),
+        shadows: [OpGlow(color: rc[1].withValues(alpha: .45), blurRadius: 18, spreadRadius: -4), OpGlow(color: G.deep(rc[2], .2), offset: const Offset(0, 3))],
       ),
       child: Row(children: [
         Flexible(child: PlayerBadge(data: data, size: PlayerBadgeSize.large)),
@@ -482,7 +483,7 @@ class _Header extends StatelessWidget {
         Positioned(left: 14, right: 14, top: 0, child: Container(height: 2, color: rc[0].withValues(alpha: .9))),
         Positioned(left: 0, right: 14, bottom: 0, child: Container(height: 2, color: rc[1])),
       ]),
-      if (isMe) const Padding(padding: EdgeInsets.only(top: 8), child: MyLookChips()),
+      if (isMe) const Padding(padding: EdgeInsets.only(top: 8), child: MyLookChips(onPage: true)),
       const SizedBox(height: 10),
       Row(children: [
         if (d.weekCoins != null) Expanded(child: _Stat(key: const ValueKey('ps_stat_week'), value: '${d.weekCoins}', label: s.t('ps_week_coins'), color: G.gold2, coin: true, offset: 0)),
@@ -518,7 +519,7 @@ class _Stat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .38), const Duo(0xFF0E1226, 0xFFFFFDF6)]),
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .38), const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF)]),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -544,7 +545,7 @@ class _InfoStrip extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Container(
-        height: 40,
+        height: Plain.h(40),
         padding: const EdgeInsets.fromLTRB(0, 0, 14, 0),
         decoration: ShapeDecoration(shape: SlantBorder(slant: 9, both: false, side: BorderSide(color: color.withValues(alpha: .7))), color: G.deep(color, .30)),
         child: Row(children: [

@@ -117,11 +117,11 @@ class _TeacherInterestState extends State<TeacherInterest> {
           _field('ti_name', _name, s.t('ti_name')),
           _field('ti_subject', _subject, s.t('ti_subject')),
           _field('ti_exam', _exam, s.t('ti_exam')),
-          GameBtn(key: const ValueKey('ti_send'), label: s.t('ti_send'), icon: Icons.chat_rounded, height: 40, onTap: _busy ? null : _send),
+          GameBtn(fixed: true, key: const ValueKey('ti_send'), label: s.t('ti_send'), icon: Icons.chat_rounded, height: 40, onTap: _busy ? null : _send),
           if (_sent) Padding(padding: const EdgeInsets.only(top: 5), child: Text(s.t('ti_sent'), key: const ValueKey('ti_sent'), style: payText(13, color: PayInk.green))),
           if (_noWa) ...[
             Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(s.t('pay_no_wa'), key: const ValueKey('ti_no_wa'), style: payText(13, color: PayInk.red))),
-            GameBtn(key: const ValueKey('ti_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _busy ? null : () => _send(mail: true)),
+            GameBtn(fixed: true, key: const ValueKey('ti_mail'), kind: GameBtnKind.light, icon: Icons.mail_rounded, label: s.t('pay_mail'), onTap: _busy ? null : () => _send(mail: true)),
           ],
           const SizedBox(height: 8),
         ],

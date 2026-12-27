@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -30,7 +31,7 @@ class TopicTrendScreen extends StatelessWidget {
           final d = t == null ? null : all!.topics[t.id];
           return ListView(key: const ValueKey('topic_trend'), padding: const EdgeInsets.fromLTRB(12, 6, 12, 28), children: [
             Text((t?.name(st.lang)) ?? pick.chapter?.name(st.lang) ?? pick.subject.name(st.lang),
-                textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: G.gold1, h: 1.2)),
+                textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: Plain.title(G.gold1), h: 1.2)),
             Text([st.examName(exam), pick.subject.name(st.lang)].join(' · '), textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.35)),
             const SizedBox(height: 8),
             AnalysisPdfButtons(exam: exam, pick: pick),
@@ -134,7 +135,7 @@ class TopicTrendScreen extends StatelessWidget {
       KitHead(s.t(none ? 'tt_part0' : 'tt_part')),
       KitNote(s.t(none ? 'tt_part0_s' : 'tt_part_s'), icon: Icons.touch_app_rounded, color: G.gold2),
       for (final (c, t, d) in topics)
-        GestureDetector(
+        OpGesture(
           key: ValueKey('tt_topic_${t.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.push(
@@ -176,7 +177,7 @@ class _Level extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 9, 16, 10),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 10, side: BorderSide(color: c, width: 1.6)),
-        gradient: LinearGradient(colors: [G.deep(c, .5), const Duo(0xFF121730, 0xFFFFFDF6)]),
+        gradient: OpLinear(colors: [G.deep(c, .5), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Row(children: [
         Icon(const [Icons.hourglass_empty_rounded, Icons.local_fire_department_rounded, Icons.low_priority_rounded, Icons.schedule_rounded][d.level], color: G.lift(c, .3), size: 28),

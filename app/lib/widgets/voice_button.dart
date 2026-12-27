@@ -1,6 +1,7 @@
 // 🔊 आवाज़ से मार्गदर्शन का छोटा बटन (हर लक्षित स्क्रीन के हेडर/पट्टी में): दबाएँ = इस स्क्रीन की बात फिर सुनें,
 // बजते समय ⏹ (दबाएँ = रोकें)। [intro] = यह बटन बनते ही (स्क्रीन पहली बार खुलने पर) एक बार अपने-आप बोले —
 // टैबों में नहीं (वहाँ HomeShell तय करता है कि कौन-सा टैब दिख रहा है)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -94,7 +95,7 @@ class _VoiceReplayButtonState extends State<VoiceReplayButton> {
                     height: widget.size,
                     // समीक्षा 12 🟠8(घ): गोला नहीं — बाक़ी बटनों जैसा कटे-कोने वाला चौकोर
                     decoration: ShapeDecoration(
-                      color: widget.onGold ? (on ? const Color(0x33000000) : const Color(0x14000000)) : (on ? C.tint(C.gold, .24) : const Duo(0xFF151C2A, 0xFFFFFDF6)),
+                      color: widget.onGold ? (on ? const Color(0x33000000) : const Color(0x14000000)) : (on ? C.tint(C.gold, .24) : const Duo(0xFF151C2A, 0xFFFFFDF6, 0xFFFFFFFF)),
                       shape: ChamferShape(
                         cut: widget.size * .24,
                         side: BorderSide(color: widget.onGold ? C.onGold.withValues(alpha: .55) : (on ? C.gold : C.line)),

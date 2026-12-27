@@ -134,7 +134,7 @@ Paint stroke(Color c, double w) => Paint()
   ..strokeWidth = w
   ..style = PaintingStyle.stroke;
 Paint grad(Rect r, List<Color> colors) =>
-    Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors).createShader(r);
+    Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors).createShader(r); // plain-ok: रिपोर्ट का काग़ज़
 
 void dashed(Canvas c, double y, double x0, double x1, Color color, double w) {
   final p = stroke(color, w);

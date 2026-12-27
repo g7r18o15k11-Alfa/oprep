@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -143,8 +144,8 @@ class LevelCards extends StatelessWidget {
           child: Row(children: [
             Container(
               width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), borderRadius: BorderRadius.circular(12)),
+              height: Plain.h(44),
+              decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), borderRadius: opRadius(12)),
               child: Icon(levelIcon(l), color: levelColor(l)),
             ),
             const SizedBox(width: 12),
@@ -154,7 +155,7 @@ class LevelCards extends StatelessWidget {
                 Text(s.t('lv_${l.name}_s'), style: small),
               ]),
             ),
-            if (value == l) const Icon(Icons.check_circle_rounded, color: C.mcq),
+            if (value == l) Icon(Icons.check_circle_rounded, color: Plain.on ? Plain.green : C.mcq),
           ]),
         ),
         const SizedBox(height: 10),

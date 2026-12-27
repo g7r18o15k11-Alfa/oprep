@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -117,7 +120,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: edge, width: 1.2)),
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.cardGrad),
       ),
       // AnimatedSize शून्य समय नहीं सहता, इसलिए animation बंद हो तो उसके बिना
       child: still ? content : AnimatedSize(duration: _speed, curve: Curves.easeOut, alignment: Alignment.topCenter, child: content),
@@ -138,7 +141,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       child: PFit(Text.rich(
         key: ValueKey('ph_head_${log.exam.id}'),
         TextSpan(children: [
-          TextSpan(text: s.t('exam_short_${log.exam.id}'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: widget.selected ? PC.lime : PC.text)),
+          TextSpan(text: s.t('exam_short_${log.exam.id}'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: Plain.title(widget.selected ? PC.lime : PC.text))),
           TextSpan(text: ' · ${day == null ? s.t('b_none') : fmtDate(s, day)}', style: pSmall.copyWith(fontSize: 14)),
           if (day != null) TextSpan(text: ' · $verdict', style: pBody.copyWith(fontWeight: FontWeight.w800, color: color)),
         ]),
@@ -150,19 +153,27 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
 
   Widget _body() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _total(),
-        for (final e in log.standing.events) ...[const SizedBox(height: 6), e.rule.boolean ? _boolRow(e) : _event(e.rule)],
+        for (final e in log.standing.events) ...[SizedBox(height: Plain.on ? 4 : 6), e.rule.boolean ? _boolRow(e) : _event(e.rule)],
         const SizedBox(height: 4),
         if (widget.onChoose != null) PSlab(label: s.t('b_choose'), icon: Icons.flag_rounded, expand: true, onTap: widget.onChoose!),
         if (widget.onShare != null && log.hasData)
           PSlab(key: ValueKey('ph_share_${log.exam.id}'), label: s.t('b_share'), icon: Icons.share_rounded, expand: true, onTap: widget.onShare!),
       ]);
 
+  static Color _tone(String id) => id == 'total' ? G.gold2 : const [G.blue, G.violet, G.orange, G.cyan][math.max(0, PetEvent.values.indexWhere((e) => e.id == id)) % 4];
+
   /// एक पट्टी; [body] null = खुलती नहीं। खुली = सुनहरी किनार।
   Widget _stripCard({required String id, required Widget line, Color edge = PC.line, int? trend, List<Widget> Function()? body}) {
     final open = body != null && _strip == id;
     return DecoratedBox(
       key: ValueKey('ph_strip_${log.exam.id}_$id'),
-      decoration: ShapeDecoration(color: PC.card2, shape: ChamferShape(cut: 8, side: BorderSide(color: open ? G.gold2 : edge, width: 1.2))),
+      // लाइट: हर स्पर्धा की हल्की रंगीन ढाल और गहरी किनार, जैसे प्रगति पन्ने पर
+      decoration: Duo.golden && !open
+          ? ShapeDecoration(
+              gradient: OpLinear(colors: [G.deep(_tone(id), .50), G.deep(_tone(id), .16)]),
+              shape: ChamferShape(cut: 8, side: BorderSide(color: _tone(id), width: 1.2)),
+            )
+          : ShapeDecoration(color: PC.card2, shape: ChamferShape(cut: 8, side: BorderSide(color: open ? G.gold2 : edge, width: 1.2))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Builder(
           builder: (context) => _StripHeader(
@@ -380,7 +391,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       child: Padding(
         padding: const EdgeInsets.only(left: 6),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Row(children: [
             Expanded(
               flex: 4,
@@ -438,7 +449,7 @@ class _StripHeader extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: BoxConstraints(minHeight: Plain.on ? 34 : 44),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
               child: Row(children: [

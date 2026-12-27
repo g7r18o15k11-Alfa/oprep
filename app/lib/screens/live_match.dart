@@ -1,6 +1,7 @@
 // v0.3.6 मैच-रूम — दोनों फ़ोन पर एक ही प्रश्न एक ही पल में (सर्वर-समय + घड़ी-मिलान; live_logic.dart)।
 // कमरा (दोनों अवतार, "दोस्त जुड़ गया ✓", कैसे खेलें) → 3-2-1 → हर प्रश्न 20 s → 2 s सही उत्तर → अगला → नतीजा।
 // ऊपर अंक-पट्टी "आप 40 : 30 @दोस्त"; दोस्त ने उत्तर दिया तो सिर्फ़ "✓" (उसका विकल्प नहीं)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -408,17 +409,17 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
               Text(
                 s.f('lv_q_of', {'i': mo.i + 1, 'n': m.n}),
                 key: const ValueKey('lv_q_index'),
-                style: ts(14.5, w: FontWeight.w800),
+                style: ts(14.5, w: FontWeight.w800).pg,
               ),
               const Spacer(),
               if (!reveal) ...[
-                Icon(Icons.timer_rounded, size: 18, color: secs <= 5 ? C.red : C.muted),
+                Icon(Icons.timer_rounded, size: 18, color: (secs <= 5 ? C.red : C.muted).pg),
                 const SizedBox(width: 4),
-                Text('$secs', style: numStyle(17, color: secs <= 5 ? C.red : C.text)),
+                Text('$secs', style: numStyle(17, color: (secs <= 5 ? C.red : C.text).pg)),
               ] else
                 Text(
                   s.t('lv_answer_is'),
-                  style: ts(13.5, w: FontWeight.w800, c: C.greenText),
+                  style: ts(13.5, w: FontWeight.w800, c: C.greenText.pg),
                 ),
             ],
           ),
@@ -426,7 +427,7 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: opRadius(4),
             child: LinearProgressIndicator(value: reveal ? 0 : frac, minHeight: 6, color: secs <= 5 ? C.red : C.lime, backgroundColor: C.card2),
           ),
         ),
@@ -506,7 +507,7 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
                     head,
                     key: const ValueKey('lv_result_head'),
                     textAlign: TextAlign.center,
-                    style: ts(21, w: FontWeight.w800, c: color, h: 1.3),
+                    style: ts(21, w: FontWeight.w800, c: Plain.title(color, bad: r.outcome == LiveOutcome.lose), h: 1.3),
                   ),
                   if (r.forfeit) ...[
                     const SizedBox(height: 6),

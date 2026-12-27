@@ -1,4 +1,5 @@
 // ⭐ "पसंदीदा" (निदेशक, 27 दिसं 2026): प्रश्न, वन-लाइनर और नोट्स एक जगह; विषय-वार और "सभी विषय"; इन्हीं प्रश्नों से अभ्यास।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -99,12 +100,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             selected: on,
             label: label,
             excludeSemantics: true,
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey(key),
               behavior: HitTestBehavior.opaque,
               onTap: f,
               child: SizedBox(
-                height: 44,
+                height: Plain.h(44),
                 child: Center(
                   child: Container(
                     height: 34,
@@ -112,8 +113,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: ShapeDecoration(
                       shape: SlantBorder(slant: 6, side: BorderSide(color: on ? G.gold2 : G.line, width: 1.2)),
-                      gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
-                      color: on ? null : const Duo(0xFF151A33, 0xFFF4EBD3),
+                      gradient: on ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+                      color: on ? null : const Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA),
                     ),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: ts(13.5, w: FontWeight.w800, c: on ? G.onGold : C.text, h: 1.1))),
                   ),
@@ -156,7 +157,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
-                  child: DropdownButtonFormField<String?>(
+                  child: DropdownButtonFormField<String?>(elevation: Plain.on ? 0 : 8, 
                     key: const ValueKey('fv_subject'),
                     initialValue: subject,
                     isExpanded: true,
@@ -183,7 +184,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 6),
                               child: Material(
-                                color: const Duo(0xFF0F1426, 0xFFFFFDF6),
+                                color: const Duo(0xFF0F1426, 0xFFFFFDF6, 0xFFFFFFFF),
                                 shape: ChamferShape(cut: 8, side: BorderSide(color: c.withValues(alpha: .6))),
                                 clipBehavior: Clip.antiAlias,
                                 child: InkWell(

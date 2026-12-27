@@ -3,6 +3,7 @@
 // साझा component widgets/attention_popup.dart (एक समय पर एक; लाइव मैच/onboarding में नहीं — AttentionHost तय करता है)।
 // पहली बार (इस version पर) पहले से खुली भर्तियाँ "देखी हुई" मानी जाती हैं — एक साथ 6 popup न आएँ; उनमें से जिनकी
 // अंतिम तिथि पास है, वे popup में आती हैं। बाकी सब मेनू → "नौकरी और फ़िज़िकल" में (गिनती के बिल्ले के साथ)।
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -118,12 +119,12 @@ class _VacancyCardState extends State<VacancyCard> {
     final title = s.t('ja_new');
     final bandShape = const ChamferShape(cut: 10);
     Widget band = Container(
-      constraints: const BoxConstraints(minHeight: 46),
+      constraints: BoxConstraints(minHeight: Plain.h(46)),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: ShapeDecoration(
         shape: bandShape,
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2]),
-        shadows: [BoxShadow(color: G.danger2.withValues(alpha: .55), blurRadius: 14)],
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2]),
+        shadows: [OpGlow(color: G.danger2.withValues(alpha: .55), blurRadius: 14)],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -145,7 +146,7 @@ class _VacancyCardState extends State<VacancyCard> {
                   color: C.hi,
                   height: 1.15,
                   letterSpacing: .6,
-                  shadows: [Shadow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1.5), blurRadius: 2)],
+                  shadows: [OpTextGlow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1.5), blurRadius: 2)],
                 ),
               ),
             ),
@@ -171,7 +172,7 @@ class _VacancyCardState extends State<VacancyCard> {
     Widget card = GameCard(
       pad: EdgeInsets.zero,
       cut: 12,
-      fill: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF161B36, 0xFFF4EBD3), Duo(0xFF0B0F20, 0xFFFFFDF6)]),
+      fill: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF161B36, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0B0F20, 0xFFFFFDF6, 0xFFFFFFFF)]),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,7 +225,7 @@ class _VacancyCardState extends State<VacancyCard> {
                                       height: k == i ? 8 : 6,
                                       decoration: BoxDecoration(
                                         color: k == i ? G.gold2 : G.line,
-                                        boxShadow: k == i ? [BoxShadow(color: G.gold2.withValues(alpha: .7), blurRadius: 6)] : null,
+                                        boxShadow: k == i ? [OpGlow(color: G.gold2.withValues(alpha: .7), blurRadius: 6)] : null,
                                       ),
                                     ),
                                   ),
@@ -289,29 +290,29 @@ class _NavBtn extends StatelessWidget {
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             child: Opacity(
               opacity: on ? 1 : .4,
               child: Container(
-                height: 38,
+                height: Plain.h(38),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
                   shape: SlantBorder(slant: 8, side: BorderSide(color: color, width: 1.3)),
-                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2]),
-                  shadows: const [BoxShadow(color: Duo(0xFF0B0F22, 0xFFFFFDF6), offset: Offset(0, 3))],
+                  gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2]),
+                  shadows: const [OpGlow(color: Duo(0xFF0B0F22, 0xFFFFFDF6, 0xFFFFFFFF), offset: Offset(0, 3))],
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
                     maxLines: 1,
-                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFFDFE5FF, 0xFF3A425E), height: 1.1),
+                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFFDFE5FF, 0xFF3A425E, 0xFF56657A), height: 1.1),
                   ),
                 ),
               ),
@@ -334,9 +335,9 @@ class _VacancyBody extends StatelessWidget {
     final s = st.s;
     final left = job.daysLeft(st.now);
     BoxDecoration box() => BoxDecoration(
-      color: const Duo(0xFF0E1330, 0xFFFFFDF6),
+      color: const Duo(0xFF0E1330, 0xFFFFFDF6, 0xFFFFFFFF),
       border: Border.all(color: G.line),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: opRadius(6),
     );
     Widget kv(String k, Widget v) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),

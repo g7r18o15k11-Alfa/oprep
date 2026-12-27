@@ -9,6 +9,7 @@
 //  • पढ़ा/पसंदीदा के निशान WebView के localStorage में (OPrep के निशानों से अलग)
 //  • मूल Java खोल (MainActivity) से बराबरी (खंड M): textZoom 100 (फ़ोन का बड़ा फ़ॉन्ट लेआउट न तोड़े), पन्ने का
 //    pinch-ज़ूम बंद (मैप का अपना ज़ूम), overscroll नहीं, और Android.setBars → दिन/रात में ऊपर-नीचे की पट्टियों का रंग
+import 'package:oprep_style/plain.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
@@ -21,11 +22,13 @@ import 'package:webview_flutter_android/webview_flutter_android.dart' show Andro
 import '../content/mind_map_access.dart';
 import '../content/mind_map_repo.dart';
 import '../content/models.dart' show Manifest;
+import '../core/plain_web.dart' show kPlainWebMap;
 import '../master/master_models.dart' show ExamProfile, MasterTree;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import '../widgets/player/page_title.dart';
 import '../widgets/premium_gate.dart';
+import 'ai_lesson_light.dart' show plainWebJs;
 import 'launchers.dart' show Launch;
 import 'qfilter_sheet.dart' show startFiltered;
 import 'test_runner.dart' show TestSpec, startTest;
@@ -68,8 +71,8 @@ bool mindMapUrlIsExternal(String url) {
 bool mindMapBackHandled(Object? r) => r == true || r?.toString().trim().toLowerCase() == 'true';
 
 /// माइंड मैप के दो रंग (app.js setTheme: रात #040A1C, दिन #FFFDF6)
-const kMindMapNight = Color(0xFF040A1C);
-const kMindMapDay = Color(0xFFFFFDF6);
+const kMindMapNight = Duo(0xFF040A1C, 0xFF040A1C, 0xFFFFFFFF);
+const kMindMapDay = Duo(0xFFFFFDF6, 0xFFFFFDF6, 0xFFFFFFFF);
 
 /// अध्याय का JSON टुकड़ों में पन्ने को: एक साथ बहुत बड़ा evaluateJavascript हल्के फ़ोन पर अटकता है
 @visibleForTesting
@@ -117,6 +120,7 @@ String mindMapShimJs({required bool pro, bool light = false}) => '''
     }
   } catch (e) {}
   post({t:'bars', l:document.body.classList.contains('light')});
+  ${light && Plain.on ? plainWebJs(kPlainWebMap, true) : ''}
   ${pro ? '' : '''var unl = document.getElementById('unl');
   if (unl && window.MutationObserver) new MutationObserver(function(){
     if (unl.classList.contains('on')) { unl.classList.remove('on'); post({t:'unlock'}); }

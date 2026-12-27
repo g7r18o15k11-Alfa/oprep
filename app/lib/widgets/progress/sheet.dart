@@ -3,6 +3,9 @@
 //  • [StatRow]    टेबल की एक पंक्ति: तिरछी 3D चमकती क्षैतिज पट्टी — बायाँ कॉलम नाम, दायाँ मान (गिनती चढ़ती)
 //  • [PgIntro]    खुलते ही क्रमवार उभरना (ऊपर से नीचे, एक के बाद एक)
 // गति-बजट: पीछे का aurora (एक) + पट्टियों पर एक धीमी चमक-लहर (साझा FxClock, एक ही ticker)। lite/reduce/still में सब स्थिर।
+import 'dart:math' as math;
+
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
@@ -20,20 +23,22 @@ class PgGloss extends StatelessWidget {
   final Color color;
   final double size;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Plain.on
+      ? SizedBox(width: size, height: size, child: Icon(icon, size: size * .76, color: Plain.snap(color)))
+      : Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .24),
-          gradient: LinearGradient(
+          borderRadius: opRadius(size * .24),
+          gradient: OpLinear(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color.lerp(color, Colors.white, .35)!, color, Color.lerp(color, Colors.black, .35)!],
+            colors: [opShade(color, Colors.white, .35), color, opShade(color, Colors.black, .35)],
             stops: const [0, .5, 1],
           ),
           border: Border.all(color: C.hi.withValues(alpha: .25), width: .8),
         ),
-        child: Center(child: Icon(icon, size: size * .67, color: Colors.white, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
+        child: Center(child: Icon(icon, size: size * .67, color: Colors.white, shadows: const [OpTextGlow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
       );
 }
 
@@ -67,21 +72,24 @@ class PgSection extends StatelessWidget {
   final Color? summaryColor;
   final Widget child;
 
-  static const double bandHeight = 34;
+  static double get bandHeight => Plain.on ? 32 : 34;
 
   @override
   Widget build(BuildContext context) {
     final c = color;
     final lite = FxScope.lite(context);
+    final bad = Plain.snap(c) == Plain.red; // सफ़ेद: ग़लतियों वाला खंड लाल, बाकी शीर्षक हरे
     const shape = SlantBorder(slant: 10, both: false);
     final band = Container(
       key: ValueKey('pg_band_$id'),
       height: bandHeight,
       padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
-      decoration: ShapeDecoration(
+      decoration: Plain.on
+          ? BoxDecoration(color: bad ? Plain.redTint : Plain.greenTint, border: Border(left: BorderSide(color: Plain.title(c, bad: bad), width: 3)))
+          : ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(colors: [Color.lerp(c, Colors.white, .06)!, G.deep(c, .5), G.deep(c, .28)], stops: const [0, .62, 1]),
-        shadows: lite ? null : [BoxShadow(color: c.withValues(alpha: .32), blurRadius: 10, spreadRadius: -3)],
+        gradient: OpLinear(colors: [opShade(c, Colors.white, Duo.golden ? .34 : .06), G.deep(c, .5), G.deep(c, .28)], stops: const [0, .62, 1]),
+        shadows: lite ? null : [OpGlow(color: c.withValues(alpha: .32), blurRadius: 10, spreadRadius: -3)],
       ),
       child: Row(children: [
         PgGloss(icon, c, size: 24),
@@ -90,7 +98,7 @@ class PgSection extends StatelessWidget {
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? G.hi : titleColor, height: 1.1, shadows: const [Shadow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
+              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Plain.on ? (bad ? Plain.redInk : Plain.greenInk) : (Duo.golden && titleColor == G.gold1 ? G.hi : titleColor), height: 1.1, shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
         ),
         if (summary != null && !open) ...[
           const SizedBox(width: 6),
@@ -101,7 +109,7 @@ class PgSection extends StatelessWidget {
               height: 21,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
-              decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: const Duo(0x59000000, 0xCCFFFDF6)),
+              decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: const Duo(0x59000000, 0xCCFFFDF6, 0xCCFFFFFF)),
               child: Text(summary!, maxLines: 1, style: numStyle(12.5, color: summaryColor ?? C.hi)),
             ),
           ),
@@ -123,11 +131,11 @@ class PgSection extends StatelessWidget {
           expanded: open,
           label: title,
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: ValueKey('pg_sec_$id'),
             behavior: HitTestBehavior.opaque,
             onTap: onToggle,
-            child: SizedBox(height: 40, child: Center(child: band)),
+            child: SizedBox(height: Plain.h(40), child: Center(child: band)),
           ),
         ),
         _body(context),
@@ -139,7 +147,7 @@ class PgSection extends StatelessWidget {
 extension on PgSection {
   Widget _body(BuildContext context) {
     final body = open
-        ? Padding(key: ValueKey('pg_body_$id'), padding: const EdgeInsets.only(top: 4, bottom: 4), child: child)
+        ? Padding(key: ValueKey('pg_body_$id'), padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : 4), child: child)
         : const SizedBox(width: double.infinity);
     // reduce-motion: AnimatedSize नहीं (शून्य अवधि वाला AnimatedSize layout के भीतर ख़ुद को बदलता है) — सीधे खुला/बंद
     if (FxScope.reduce(context)) return body;
@@ -196,18 +204,20 @@ class StatRow extends StatelessWidget {
     final p = progress?.clamp(0.0, 1.0).toDouble();
     const shape = SlantBorder(slant: 10);
     final body = Container(
-      height: height,
-      decoration: ShapeDecoration(
+      height: Plain.on ? math.min(height, 32) : height,
+      decoration: Plain.on
+          ? const ShapeDecoration(color: Plain.white, shape: SlantBorder(side: BorderSide(color: Plain.line)))
+          : ShapeDecoration(
         shape: shape,
         // 3D: ऊपर हल्का, नीचे गहरा (एक ही रंग का)
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .62), G.deep(color, .40), G.deep(color, .30)], stops: const [0, .55, 1]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .62), G.deep(color, .40), G.deep(color, .30)], stops: const [0, .55, 1]),
         shadows: lite
             ? null
-            : [BoxShadow(color: color.withValues(alpha: .30), blurRadius: 9, spreadRadius: -2), const BoxShadow(color: Color(0x88000000), offset: Offset(0, 2), blurRadius: 2)],
+            : [OpGlow(color: color.withValues(alpha: .30), blurRadius: 9, spreadRadius: -2), const OpGlow(color: Color(0x88000000), offset: Offset(0, 2), blurRadius: 2)],
       ),
       child: Stack(children: [
         // ऊपर की चमकती किनार (bevel)
-        Positioned(left: 10, right: 10, top: 1, child: Container(height: 1.2, color: C.hi.withValues(alpha: .28))),
+        if (!Plain.on) Positioned(left: 10, right: 10, top: 1, child: Container(height: 1.2, color: C.hi.withValues(alpha: .28))),
         Positioned.fill(child: _Sheen(index: index)),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
@@ -221,7 +231,7 @@ class StatRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: C.hi, height: 1.1)),
             ),
-            Container(width: 1.2, height: height - 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: C.hi.withValues(alpha: .22)),
+            Container(width: 1.2, height: height - 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: Plain.on ? Plain.line : C.hi.withValues(alpha: .22)),
             Expanded(
               flex: 9,
               child: Align(
@@ -257,12 +267,12 @@ class StatRow extends StatelessWidget {
             bottom: 3,
             child: Container(
               height: 3,
-              color: const Duo(0x59000000, 0xCCFFFDF6),
+              color: const Duo(0x59000000, 0xCCFFFDF6, 0xFFE6EEFA),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: p,
                 heightFactor: 1,
-                child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(p)))),
+                child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(p)))),
               ),
             ),
           ),
@@ -273,7 +283,7 @@ class StatRow extends StatelessWidget {
       expanded: open,
       label: '$label: ${format(value)}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: body)), // दिखने में 34, छूने में 40
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: EdgeInsets.symmetric(vertical: Plain.on ? 2 : 3), child: body)), // दिखने में 34, छूने में 40
     );
   }
 }
@@ -298,7 +308,7 @@ class _Sheen extends StatelessWidget {
               clipper: const ShapeBorderClipper(shape: SlantBorder(slant: 10)),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: OpLinear(
                     begin: const Alignment(-1, -.6),
                     end: const Alignment(1, .6),
                     colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .16), Colors.white.withValues(alpha: 0)],
@@ -337,7 +347,7 @@ class StatCell extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(9, 3, 7, 3),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 7, side: BorderSide(color: color.withValues(alpha: .55))),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .45), G.deep(color, .22)]),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .45), G.deep(color, .22)]),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
           FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: [

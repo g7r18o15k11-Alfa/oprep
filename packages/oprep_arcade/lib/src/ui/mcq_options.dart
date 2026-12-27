@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -49,13 +50,13 @@ class OptionStrip<T> extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 9),
                         alignment: Alignment.center,
                         decoration: ShapeDecoration(
-                          gradient: v == value ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)]) : null,
-                          color: v == value ? null : const Duo(0xE6151A23, 0xE6FFFDF6),
+                          gradient: v == value ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFC23A, 0xFFFFC23A, 0xFF1457B8)]) : null,
+                          color: v == value ? null : const Duo(0xE6151A23, 0xFFFFFDF6, 0xE6FFFFFF),
                           shape: SlantBorder(slant: 7, side: BorderSide(color: v == value ? AC.gold : AC.line)),
                         ),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(name, maxLines: 1, style: small.copyWith(fontSize: 14, color: v == value ? const Color(0xFF1A1205) : AC.text, fontWeight: FontWeight.w900, height: 1.1)),
+                          child: Text(name, maxLines: 1, style: small.copyWith(fontSize: 14, color: v == value ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : AC.text, fontWeight: FontWeight.w900, height: 1.1)),
                         ),
                       ),
                     ),
@@ -103,7 +104,7 @@ class MusicChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? const Color(0xFF1A1205) : AC.text;
+    final fg = on ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : AC.text;
     return Semantics(
       button: true,
       selected: on,
@@ -121,8 +122,8 @@ class MusicChip extends StatelessWidget {
               height: 30,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: ShapeDecoration(
-                gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)]) : null,
-                color: on ? null : const Duo(0xE6151A23, 0xE6FFFDF6),
+                gradient: on ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFC23A, 0xFFFFC23A, 0xFF1457B8)]) : null,
+                color: on ? null : const Duo(0xE6151A23, 0xFFFFFDF6, 0xE6FFFFFF),
                 shape: SlantBorder(slant: 6, side: BorderSide(color: on ? AC.gold : AC.line)),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [

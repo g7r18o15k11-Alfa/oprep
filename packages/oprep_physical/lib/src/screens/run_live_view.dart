@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show ChamferShape, Duo, G;
+import 'package:oprep_style/oprep_style.dart' show ChamferShape, G, OpBtn, OpBtnKind;
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../pet_engine.dart';
@@ -51,11 +53,21 @@ class RunLiveView extends StatefulWidget {
 class _Look {
   _Look(this.sun);
   final bool sun;
-  late final Color bg = !sun ? PC.bg : (Duo.light ? G.s1 : G.hi);
-  late final Color text = !sun ? PC.text : (Duo.light ? G.hi : G.bg);
-  late final Color soft = sun ? text : PC.muted;
-  late final Color good = sun ? text : PC.lime;
-  late final Color bad = sun ? G.danger2 : PC.redText;
+  late final Color bg = !sun ? PC.page : (Duo.light ? G.s1 : G.hi);
+  late final Color text = !sun ? PC.text.pg : (Duo.light ? G.hi : G.bg);
+  late final Color soft = sun ? text : PC.muted.pg;
+  late final Color good = sun ? text : Plain.title(PC.lime.pg);
+
+  /// Inside the projection card, which is light in the light theme while the page around it is dark.
+  late final Color cardText = sun ? text : PC.text;
+  late final Color cardGood = sun ? text : Plain.title(PC.lime);
+  late final Color cardBad = sun ? G.danger2 : PC.redText;
+
+  /// The stopwatch: sky blue; ink in sunlight mode, where a light blue would vanish on white.
+  late final Color clock = sun ? text : G.cyan.pg;
+
+  /// The three measured values: green; in sunlight mode the dark green of the light theme, which reads on white.
+  late final Color value = !sun ? PC.green.pg : (Duo.light ? PC.green : Color(PC.green.lite));
 }
 
 /// What fits below the map, and how big.
@@ -112,7 +124,7 @@ class _RunLiveViewState extends State<RunLiveView> {
           if (map > 0) SizedBox(height: map, child: _map()),
           Expanded(
             child: Container(
-              decoration: BoxDecoration(color: look.bg, border: const Border(top: BorderSide(color: G.gold2, width: 1.5))),
+              decoration: BoxDecoration(color: look.bg, border: Border(top: BorderSide(color: G.gold2.pg, width: 1.5))),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Expanded(child: LayoutBuilder(builder: (context, c) => _numbers(_plan(c.maxHeight, ts, sun), look, ts))),
@@ -143,13 +155,13 @@ class _RunLiveViewState extends State<RunLiveView> {
               Flexible(
                 flex: 3,
                 child: PFit(PTag('GPS ${acc == null ? '–' : '±${acc.round()}'} ${s.t('m')}',
-                    key: const ValueKey('rw_gps'), fg: good ? PC.greenText : PC.yellowText, bg: good ? PC.greenBg : PC.yellowBg)),
+                    key: const ValueKey('rw_gps'), fg: PC.bg, bg: good ? PC.green : PC.yellow)),
               ),
               const SizedBox(width: 6),
               Flexible(
                 flex: 5,
                 child: PFit(PTag('${fmtDistance(s, t.distance)} / ${fmtDistance(s, t.targetMeters)}',
-                    key: const ValueKey('rw_dist_total'), fg: PC.text, bg: PC.card)),
+                    key: const ValueKey('rw_dist_total'), fg: Colors.white, bg: G.blue)),
               ),
             ]),
           ),
@@ -157,9 +169,10 @@ class _RunLiveViewState extends State<RunLiveView> {
           PSlab(
             key: const ValueKey('rw_sun'),
             label: s.t('rw_sun'),
-            icon: Icons.wb_sunny_rounded,
+            // always gold, so it reads as a button; a tick shows that sunlight mode is on
+            icon: RunLiveView.sun ? Icons.check_circle_rounded : Icons.wb_sunny_rounded,
             height: 32,
-            selected: RunLiveView.sun,
+            selected: true,
             onTap: () => setState(() => RunLiveView.sun = !RunLiveView.sun),
           ),
         ]),
@@ -192,9 +205,9 @@ class _RunLiveViewState extends State<RunLiveView> {
         const SizedBox(height: _gap),
       ],
       ClipRRect(
-        borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी
+        borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी plain-ok
         child: LinearProgressIndicator(
-            value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line, color: look.good),
+            value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line.pg, color: look.good),
       ),
       const SizedBox(height: _gap),
     ]);
@@ -210,14 +223,7 @@ class _RunLiveViewState extends State<RunLiveView> {
             constraints: const BoxConstraints(maxHeight: 150),
             child: SizedBox.expand(
               child: FittedBox(
-                child: Text(
-                  fmtClock(t.elapsedMs / 1000),
-                  key: const ValueKey('rw_clock'),
-                  maxLines: 1,
-                  // digits of one width: the clock does not shake every second
-                  style: numStyle(100, color: paused ? look.soft : look.text)
-                      .copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()]),
-                ),
+                child: _LiveClock(tracker: t, color: paused ? look.soft : look.clock),
               ),
             ),
           ),
@@ -239,8 +245,8 @@ class _RunLiveViewState extends State<RunLiveView> {
   Widget _projection(_Plan p, _Look look, TextScaler ts) {
     final sc = widget.score;
     final bad = sc != null && !sc.passed;
-    final base = pBody.copyWith(fontSize: 17 * p.size, color: look.text, fontWeight: look.sun ? FontWeight.w800 : null);
-    final color = bad ? look.bad : look.good;
+    final base = pBody.copyWith(fontSize: 17 * p.size, color: look.cardText, fontWeight: look.sun ? FontWeight.w800 : null);
+    final color = bad ? look.cardBad : look.cardGood;
     Widget line(double height, Widget child) =>
         SizedBox(height: ts.scale(height) * p.size, child: PFit(child, alignment: Alignment.center));
     final Widget child;
@@ -258,7 +264,7 @@ class _RunLiveViewState extends State<RunLiveView> {
             33,
             Text.rich(templateSpan(s.t('rw_proj_res'), {'r': TextSpan(text: res, style: numStyle(28 * p.size, color: color))}),
                 key: const ValueKey('rw_proj_res'), style: base)),
-        if (gap != null) line(25, Text(gap, key: const ValueKey('rw_gap'), style: pH2.copyWith(fontSize: 18 * p.size, color: look.text))),
+        if (gap != null) line(25, Text(gap, key: const ValueKey('rw_gap'), style: pH2.copyWith(fontSize: 18 * p.size, color: look.cardText))),
       ]);
     }
     return DecoratedBox(
@@ -267,7 +273,7 @@ class _RunLiveViewState extends State<RunLiveView> {
         shape: ChamferShape(
             cut: 10,
             side: BorderSide(
-                color: look.sun ? (bad ? look.bad : look.text) : (bad ? PC.red : (sc == null ? PC.line : G.gold2)), width: look.sun ? 2 : 1.2)),
+                color: look.sun ? (bad ? look.cardBad : look.text) : (bad ? PC.red : (sc == null ? PC.line : G.gold2)), width: look.sun ? 2 : 1.2)),
       ),
       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: child),
     );
@@ -283,12 +289,12 @@ class _RunLiveViewState extends State<RunLiveView> {
             child: PFit(Text.rich(
               TextSpan(children: [
                 // big digits, small unit
-                TextSpan(text: value.split(' ').first, style: numStyle(24 * p.size, color: look.text)),
+                TextSpan(text: value.split(' ').first, style: numStyle(24 * p.size, color: look.value)),
                 if (value.contains(' ')) TextSpan(text: value.substring(value.indexOf(' '))),
               ]),
               key: ValueKey(key),
               maxLines: 1,
-              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: look.text),
+              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: look.value),
             )),
           ),
         ]),
@@ -297,16 +303,87 @@ class _RunLiveViewState extends State<RunLiveView> {
   Widget _buttons() {
     final paused = widget.tracker.state == RunState.paused;
     return Row(children: [
+      // filled colours, the same in every theme and in sunlight mode: blue = pause, green = go on, red = finish
       Expanded(
-        child: PButton(
+        child: OpBtn(
+          key: const ValueKey('rw_pause'),
           label: paused ? s.t('resume') : s.t('pause'),
           icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-          outline: !paused,
-          onPressed: widget.onPauseResume,
+          maxLines: 2,
+          fontSize: 16,
+          kind: OpBtnKind.accent,
+          color: paused ? Color(PC.green.lite) : G.blue,
+          onTap: widget.onPauseResume,
         ),
       ),
       const SizedBox(width: 12),
-      Expanded(child: PButton(label: s.t('stop'), icon: Icons.stop_rounded, outline: true, danger: true, onPressed: widget.onStop)),
+      Expanded(
+        child: OpBtn(
+            key: const ValueKey('rw_stop'),
+            label: s.t('stop'),
+            icon: Icons.stop_rounded,
+            maxLines: 2,
+            fontSize: 16,
+            kind: OpBtnKind.danger,
+            onTap: widget.onStop),
+      ),
     ]);
+  }
+}
+
+/// The stopwatch, m:ss.mmm. Only this small widget rebuilds on every frame while the run is on; the map and the rest of
+/// the page keep their own, slower pace. With animations switched off it follows the page (twice a second).
+class _LiveClock extends StatefulWidget {
+  const _LiveClock({required this.tracker, required this.color});
+  final RunTracker tracker;
+  final Color color;
+
+  @override
+  State<_LiveClock> createState() => _LiveClockState();
+}
+
+class _LiveClockState extends State<_LiveClock> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker((_) => setState(() {}));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_LiveClock old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final run = widget.tracker.state == RunState.running && !MediaQuery.disableAnimationsOf(context);
+    if (run && !_ticker.isActive) _ticker.start();
+    if (!run && _ticker.isActive) _ticker.stop();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ms = widget.tracker.elapsedMs;
+    // digits of one width: the clock does not shake as the milliseconds run
+    final style = numStyle(100, color: widget.color).copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()]);
+    return RepaintBoundary(
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: fmtClock(ms / 1000)),
+          TextSpan(text: fmtMillis(ms), style: const TextStyle(fontSize: 52)),
+        ]),
+        key: const ValueKey('rw_clock'),
+        maxLines: 1,
+        style: style,
+      ),
+    );
   }
 }

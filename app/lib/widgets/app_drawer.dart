@@ -1,5 +1,6 @@
 // काँच जैसा साइड मेनू (REPORT §8, निदेशक का फ़ैसला; गेम-रूप चरण A — मॉकअप ⑧)। ☰ से खुलता है; back या बाहर छूने पर बंद — ऐप नहीं।
 // blur 14 + 80% पारदर्शी गहरा पैनल + सुनहरी बारीक किनार; "हल्के इफ़ेक्ट" में blur नहीं, ठोस 96% पैनल।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../master/master_screens.dart';
@@ -225,13 +226,13 @@ class AppDrawer extends StatelessWidget {
     final stripH = MediaQuery.textScalerOf(context).scale(40).clamp(40.0, 50.0);
     return _GlowEdge(
       child: ClipRRect(
-        borderRadius: const BorderRadius.horizontal(right: Radius.circular(18)),
+        borderRadius: BorderRadius.horizontal(right: opCorner(18)),
         child: Glass(
           blur: true,
           chamfer: true,
           cut: 0,
           accent: C.goldDeep,
-          fill: const Duo(0xFF0D1120, 0xFFFFFDF6),
+          fill: const Duo(0xFF0D1120, 0xFFFFFDF6, 0xFFFFFFFF),
           padding: EdgeInsets.zero,
           child: SafeArea(
             child: ListView(
@@ -313,7 +314,7 @@ class AppDrawer extends StatelessWidget {
                   tag: s.t('dr2_rec'),
                   onTap: () => run((c) => startAppRecording(navigatorKey.currentContext ?? c)),
                 ),
-                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Color(0xFF64748B), children: app),
+                _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Duo(0xFF64748B, 0xFF64748B, 0xFF56657A), children: app),
                 _Section(id: 'help', icon: Icons.support_agent_rounded, title: s.t('dr_g_help'), color: G.cyan, children: help),
                 const SizedBox(height: 6),
                 // सबसे आख़िर में: "ALFA Academy के बारे में"
@@ -349,11 +350,11 @@ class _MasterSpot extends StatelessWidget {
           onTap: onTap,
           customBorder: inner,
           child: Container(
-            height: 40,
+            height: Plain.h(40),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 10, side: BorderSide(color: G.gold1, width: 1.6)),
-              gradient: const LinearGradient(colors: [Duo(0xFF4A3508, 0xFFFBF2E0), Duo(0xFF1A1630, 0xFFF4EBD3)], stops: [0, .7]),
-              shadows: [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 10)],
+              gradient: const OpLinear(colors: [Duo(0xFF4A3508, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF1A1630, 0xFFF4EBD3, 0xFFFFFFFF)], stops: [0, .7]),
+              shadows: [OpGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 10)],
             ),
             child: ShimmerSweep(
               period: const Duration(milliseconds: 3600),
@@ -377,7 +378,7 @@ class _MasterSpot extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(title,
                         maxLines: 1,
-                        style: ts(15, w: FontWeight.w900, c: G.gold1, h: 1.1).copyWith(shadows: [Shadow(color: G.gold2.withValues(alpha: .6), blurRadius: 8)])),
+                        style: ts(15, w: FontWeight.w900, c: G.gold1, h: 1.1).copyWith(shadows: [OpTextGlow(color: G.gold2.withValues(alpha: .6), blurRadius: 8)])),
                   ),
                 ),
                 const Padding(padding: EdgeInsets.only(right: 8), child: StripGo(color: G.gold2)),
@@ -397,19 +398,26 @@ class _GlossTile extends StatelessWidget {
   final Color color;
   final double size;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Plain.on
+      ? Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: Plain.pale(color), borderRadius: opRadius(4)),
+          child: Icon(icon, size: size * .66, color: Plain.snap(color)),
+        )
+      : Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .28),
-          gradient: LinearGradient(
+          borderRadius: opRadius(size * .28),
+          gradient: OpLinear(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color.lerp(color, Colors.white, .35)!, color, Color.lerp(color, Colors.black, .35)!],
+            colors: [opShade(color, Colors.white, .35), color, opShade(color, Colors.black, .35)],
             stops: const [0, .5, 1],
           ),
           border: Border.all(color: C.hi.withValues(alpha: .25), width: .8),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 6, spreadRadius: -1)],
+          boxShadow: [OpGlow(color: color.withValues(alpha: .35), blurRadius: 6, spreadRadius: -1)],
         ),
         child: Stack(children: [
           // ऊपर की चमक (काँच जैसा)
@@ -420,12 +428,12 @@ class _GlossTile extends StatelessWidget {
             height: size * .38,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(size * .22),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .45), Colors.white.withValues(alpha: 0)]),
+                borderRadius: opRadius(size * .22),
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: .45), Colors.white.withValues(alpha: 0)]),
               ),
             ),
           ),
-          Center(child: Icon(icon, size: size * .6, color: Colors.white, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
+          Center(child: Icon(icon, size: size * .6, color: Colors.white, shadows: const [OpTextGlow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
         ]),
       );
 }
@@ -469,17 +477,19 @@ class _Item extends StatelessWidget {
     final item = InkWell(
       onTap: onTap,
       child: SizedBox(
-        height: 44,
+        height: Plain.h(44),
         child: Center(
           child: Container(
-            height: 40,
-            padding: const EdgeInsets.fromLTRB(6, 2, 5, 2),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: gold ? const [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF1E170A, 0xFFF6F0E4)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFDF6)],
+            height: Plain.on && MediaQuery.sizeOf(context).width >= 340 ? 36 : 40,
+            padding: EdgeInsets.fromLTRB(6, Plain.on ? 0 : 2, 5, Plain.on ? 0 : 2),
+            decoration: Plain.on
+                ? BoxDecoration(border: Border.all(color: Plain.line), borderRadius: opRadius(Plain.corner))
+                : BoxDecoration(
+              gradient: OpLinear(
+                colors: gold ? const [Duo(0xFF3A2B0B, 0xFFF9F2E1, 0xFFFFFFFF), Duo(0xFF1E170A, 0xFFF6F0E4, 0xFFFFFFFF)] : [G.deep(color, .16), const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF)],
               ),
               border: Border(left: BorderSide(color: edge, width: 3)),
-              borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
+              borderRadius: BorderRadius.horizontal(right: opCorner(8)),
             ),
             child: Row(children: [
               _GlossTile(icon, edge, size: 24),
@@ -552,28 +562,30 @@ class _SectionState extends State<_Section> {
               key: ValueKey('dr_sec_${widget.id}'),
               onTap: _toggle,
               child: SizedBox(
-                height: 40,
+                height: Plain.h(40),
                 child: Center(
                   child: Container(
                     key: ValueKey('dr_band_${widget.title}'),
-                    height: 36,
+                    height: Plain.on ? Plain.strip : 36,
                     padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
-                    decoration: ShapeDecoration(
+                    decoration: Plain.on
+                        ? const BoxDecoration(color: Plain.greenTint, border: Border(left: BorderSide(color: Plain.green, width: 3)))
+                        : ShapeDecoration(
                       shape: shape,
-                      gradient: LinearGradient(colors: [Color.lerp(c, Colors.white, .08)!, G.deep(c, .55), G.deep(c, .3)], stops: const [0, .7, 1]),
-                      shadows: GfxScope.lite(context) ? null : [BoxShadow(color: c.withValues(alpha: .3), blurRadius: 10, spreadRadius: -3)],
+                      gradient: OpLinear(colors: [opShade(c, Colors.white, .08), G.deep(c, .55), G.deep(c, .3)], stops: const [0, .7, 1]),
+                      shadows: GfxScope.lite(context) ? null : [OpGlow(color: c.withValues(alpha: .3), blurRadius: 10, spreadRadius: -3)],
                     ),
                     child: Row(children: [
-                      _GlossTile(widget.icon, c, size: 24),
+                      if (Plain.on) Icon(widget.icon, size: 18, color: Plain.green) else _GlossTile(widget.icon, c, size: 24),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(widget.title,
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, w: FontWeight.w800, c: C.hi, h: 1.1)),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(Plain.on ? 14.5 : 15, w: FontWeight.w800, c: const Duo(0xFFFFFFFF, 0xFF14192E, 0xFF0F7036), h: 1.1)),
                       ),
                       AnimatedRotation(
                         turns: open ? 0 : -.25,
                         duration: const Duration(milliseconds: 200),
-                        child: DropArrow(icon: Icons.expand_more_rounded, color: C.hi, size: 22),
+                        child: DropArrow(icon: Icons.expand_more_rounded, color: const Duo(0xFFFFFFFF, 0xFF14192E, 0xFF1457B8), size: 22),
                       ),
                     ]),
                   ),
@@ -639,7 +651,7 @@ class _SubGroupState extends State<_SubGroup> {
               key: ValueKey('dr_subsec_${widget.id}'),
               onTap: () => AppDrawer.setOpen(widget.id, !open),
               child: SizedBox(
-                height: 38,
+                height: Plain.h(38),
                 child: Row(children: [
                   AnimatedRotation(
                     turns: open ? 0 : -.25,
@@ -649,7 +661,7 @@ class _SubGroupState extends State<_SubGroup> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(widget.title.toUpperCase(),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: G.lift(widget.color, .35), h: 1.1)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: Plain.title(G.lift(widget.color, .35)), h: 1.1)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Container(height: 1, color: widget.color.withValues(alpha: .35))),
@@ -698,15 +710,15 @@ class _Strip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
-              height: 40,
+              height: Plain.h(40),
               child: Center(
                 child: Container(
-                  height: 36,
+                  height: Plain.h(36),
                   padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
                   decoration: ShapeDecoration(
                     shape: shape,
-                    gradient: LinearGradient(colors: [colors.first, G.deep(colors.last, .6)]),
-                    shadows: GfxScope.lite(context) ? null : [BoxShadow(color: colors.last.withValues(alpha: .4), blurRadius: 12, spreadRadius: -3)],
+                    gradient: OpLinear(colors: [colors.first, G.deep(colors.last, .6)]),
+                    shadows: GfxScope.lite(context) ? null : [OpGlow(color: colors.last.withValues(alpha: .4), blurRadius: 12, spreadRadius: -3)],
                   ),
                   child: Row(children: [
                     _GlossTile(icon, colors.last, size: 24),
@@ -716,14 +728,14 @@ class _Strip extends StatelessWidget {
                       Container(
                         margin: const EdgeInsets.only(left: 4, right: 2),
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: C.hi, borderRadius: BorderRadius.circular(4)),
+                        decoration: BoxDecoration(color: const Duo(0xFFFFFFFF, 0xFFFFE3DD, 0xFFFDEBEA), borderRadius: opRadius(4)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Container(width: 7, height: 7, decoration: const BoxDecoration(color: G.danger2, shape: BoxShape.circle /* oval-ok: REC-बिंदु */)),
                           const SizedBox(width: 3),
-                          Text(tag!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
+                          Text(tag!, style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 10.5, color: G.danger2, height: 1)),
                         ]),
                       ),
-                    const Icon(Icons.chevron_right_rounded, color: C.hi, size: 22),
+                    Icon(Icons.chevron_right_rounded, color: C.hi, size: 22),
                   ]),
                 ),
               ),
@@ -763,7 +775,14 @@ class _GlowEdgeState extends State<_GlowEdge> with SingleTickerProviderStateMixi
   }
 
   @override
-  Widget build(BuildContext context) => CustomPaint(key: const ValueKey('drawer_glow'), foregroundPainter: _EdgePainter(_a), child: widget.child);
+  Widget build(BuildContext context) => Plain.on
+      ? DecoratedBox(
+          key: const ValueKey('drawer_glow'),
+          position: DecorationPosition.foreground,
+          decoration: const BoxDecoration(border: Border(right: BorderSide(color: Plain.line))),
+          child: widget.child,
+        )
+      : CustomPaint(key: const ValueKey('drawer_glow'), foregroundPainter: _EdgePainter(_a), child: widget.child);
 }
 
 class _EdgePainter extends CustomPainter {
@@ -780,7 +799,7 @@ class _EdgePainter extends CustomPainter {
       ..arcToPoint(Offset(s.width - r, s.height - .75), radius: const Radius.circular(r))
       ..lineTo(s.width - r - 30, s.height - .75);
     final k = .45 + .55 * t.value;
-    canvas.drawPath(
+    if (!Plain.on) canvas.drawPath(
       p,
       Paint()
         ..style = PaintingStyle.stroke
@@ -793,12 +812,12 @@ class _EdgePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.6
-        ..shader = LinearGradient(
+        ..shader = OpLinear(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
             C.goldLight.withValues(alpha: .9 * k),
-            const Duo(0xFF22D3EE, 0xFF096876).withValues(alpha: .55 * k),
+            const Duo(0xFF22D3EE, 0xFF096876, 0xFF1457B8).withValues(alpha: .55 * k),
             C.gold.withValues(alpha: .9 * k),
           ],
         ).createShader(Offset.zero & s),
@@ -832,7 +851,7 @@ class _DrawerHeader extends StatelessWidget {
       key: const ValueKey('drawer_header'),
       decoration: const ShapeDecoration(
         shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.4)),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1C2244, 0xFFF4EBD3), Duo(0xFF0E1226, 0xFFFFFDF6), Duo(0xFF231A06, 0xFFFAF2E1)]),
+        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF1C2244, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF231A06, 0xFFFAF2E1, 0xFFFFFFFF)]),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -842,7 +861,7 @@ class _DrawerHeader extends StatelessWidget {
             Expanded(
               child: InkWell(
                 key: const ValueKey('drawer_profile_head'),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: opRadius(12),
                 onTap: onProfile,
                 // साझा PlayerBadge (large) — हर जगह यही बैज (निदेशक, दूसरा फ़ीडबैक भाग 2: "स्थायी नियम" 7)
                 child: PlayerBadge(
@@ -868,9 +887,9 @@ class _DrawerHeader extends StatelessWidget {
                   key: const ValueKey('dr_look'),
                   tooltip: st.s.t(Duo.light ? 'look_to_dark' : 'look_to_light'),
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                  constraints: BoxConstraints(minWidth: 40, minHeight: Plain.h(40)),
                   padding: EdgeInsets.zero,
-                  onPressed: () => st.setLook(Duo.light ? 'dark' : 'light'),
+                  onPressed: () => st.setLook(Duo.light ? 'dark' : st.lightLook),
                   icon: Icon(Duo.light ? Icons.dark_mode_rounded : Icons.light_mode_rounded, color: G.gold1));
             }),
             const VoiceReplayButton('menu', intro: true, size: 32),
@@ -891,7 +910,7 @@ class _MakeUsernameBtn extends StatelessWidget {
         button: true,
         label: label,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('drawer_make_username'),
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
@@ -903,7 +922,7 @@ class _MakeUsernameBtn extends StatelessWidget {
               child: Container(
                 height: 26,
                 padding: const EdgeInsets.symmetric(horizontal: 9),
-                decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Color(0xFF1D4ED8)),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.alternate_email_rounded, size: 15, color: Colors.white),
                   const SizedBox(width: 4),
@@ -926,7 +945,7 @@ class _AlfaCard extends StatelessWidget {
   const _AlfaCard({required this.title, required this.sub, required this.onTap});
   final String title, sub;
   final VoidCallback onTap;
-  static const shape = ChamferBorder(cut: 14, gradient: LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]), width: 1.6);
+  static const shape = ChamferBorder(cut: 14, gradient: OpLinear(colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]), width: 1.6);
   @override
   Widget build(BuildContext context) {
     // "ALFA" सुनहरी ढाल में, बाक़ी सफ़ेद
@@ -942,7 +961,7 @@ class _AlfaCard extends StatelessWidget {
         onTap: onTap,
         child: Ink(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF2A2210, 0xFFF5F0E5), Duo(0xFF121826, 0xFFFFFDF6), Duo(0xFF2A2210, 0xFFF5F0E5)]),
+            gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA), Duo(0xFF121826, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA)]),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
@@ -960,7 +979,7 @@ class _AlfaCard extends StatelessWidget {
                           baseline: TextBaseline.alphabetic,
                           child: ShaderMask(
                             blendMode: BlendMode.srcIn,
-                            shaderCallback: (r) => const LinearGradient(colors: [Duo(0xFFFFE6A3, 0xFF5E3C00), Duo(0xFFF5C451, 0xFF7F5200), Duo(0xFFD99A1E, 0xFF9A5C00)]).createShader(r),
+                            shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFF5E3C00, 0xFF1457B8), Duo(0xFFF5C451, 0xFF7F5200, 0xFF1457B8), Duo(0xFFD99A1E, 0xFF9A5C00, 0xFF1457B8)]).createShader(r),
                             child: Text('ALFA', style: ts(16, w: FontWeight.w800, c: C.hi, h: 1.2)),
                           ),
                         ),

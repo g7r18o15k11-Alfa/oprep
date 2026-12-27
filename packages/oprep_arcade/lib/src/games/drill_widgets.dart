@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -35,8 +36,8 @@ class BlankText extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
               constraints: const BoxConstraints(minWidth: 54),
               decoration: BoxDecoration(
-                color: fill == null ? const Duo(0x22C9F24D, 0x224D6407) : const Duo(0xFF14361F, 0xFFE5F5EA),
-                borderRadius: BorderRadius.circular(8),
+                color: fill == null ? const Duo(0x22C9F24D, 0x224D6407, 0x221457B8) : const Duo(0xFF14361F, 0xFFE5F5EA, 0xFFE6F4EB),
+                borderRadius: opRadius(8),
                 border: Border(bottom: BorderSide(color: fill == null ? AC.lime : AC.green, width: 3)),
               ),
               child: Text(
@@ -68,7 +69,7 @@ class NumPadView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget key(String label, VoidCallback? f, {Color color = const Duo(0xFF1D2533, 0xFFF4EBD3), Color fg = AC.text, IconData? icon}) => Expanded(
+    Widget key(String label, VoidCallback? f, {Color color = const Duo(0xFF1D2533, 0xFFF4EBD3, 0xFFF3F6FA), Color fg = AC.text, IconData? icon}) => Expanded(
       child: Padding(
         padding: const EdgeInsets.all(3),
         child: SizedBox(
@@ -97,7 +98,7 @@ class NumPadView extends StatelessWidget {
           children: [
             const Expanded(child: SizedBox()),
             key('0', () => onDigit(0)),
-            key('⌫', onBack, color: const Duo(0xFF2A2230, 0xFFF4EBD3), fg: AC.orange, icon: Icons.backspace_rounded),
+            key('⌫', onBack, color: const Duo(0xFF2A2230, 0xFFF4EBD3, 0xFFF3F6FA), fg: AC.orange, icon: Icons.backspace_rounded),
           ],
         ),
       ],
@@ -157,7 +158,7 @@ class MatchBoardView extends StatelessWidget {
                 spec.h1 ?? s.t('mt.list1'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: tiny.copyWith(color: AC.blue, fontWeight: FontWeight.w800),
+                style: tiny.copyWith(color: AC.blue, fontWeight: FontWeight.w800).pg,
               ),
             ),
             const SizedBox(width: gap),
@@ -166,7 +167,7 @@ class MatchBoardView extends StatelessWidget {
                 spec.h2 ?? s.t('mt.list2'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: tiny.copyWith(color: AC.pink, fontWeight: FontWeight.w800),
+                style: tiny.copyWith(color: AC.pink, fontWeight: FontWeight.w800).pg,
               ),
             ),
           ],
@@ -195,7 +196,7 @@ class MatchBoardView extends StatelessWidget {
                       child: Text(
                         s.t('mt.spare'),
                         textAlign: TextAlign.right,
-                        style: tiny.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+                        style: tiny.copyWith(color: AC.muted, fontWeight: FontWeight.w800).pg,
                       ),
                     ),
                   for (var slot = 0; slot < slots; slot++)
@@ -248,11 +249,11 @@ class MatchBoardView extends StatelessWidget {
           child: SizedBox(width: 150, height: 52, child: card),
         ),
         childWhenDragging: Opacity(opacity: 0.35, child: card),
-        child: GestureDetector(
+        child: OpGesture(
           onTap: () => onSelect?.call(slot),
           child: cand.isNotEmpty
               ? DecoratedBox(
-                  decoration: ShapeDecoration(shape: ChamferShape(cut: 10), shadows: const [BoxShadow(color: Color(0x88FF8FC7), blurRadius: 12)]),
+                  decoration: ShapeDecoration(shape: ChamferShape(cut: 10), shadows: const [OpGlow(color: Duo(0x88FF8FC7, 0x88FF8FC7, 0x881457B8), blurRadius: 12)]),
                   child: card,
                 )
               : card,
@@ -291,7 +292,7 @@ class _Card extends StatelessWidget {
       decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: border, width: state == _CardState.idle ? 1.4 : 2.2)), color: bg,
         
         
-        shadows: state == _CardState.right ? const [BoxShadow(color: Color(0x554ADE80), blurRadius: 10)] : null),
+        shadows: state == _CardState.right ? const [OpGlow(color: Duo(0x554ADE80, 0x554ADE80, 0x55157A3C), blurRadius: 10)] : null),
       child: Row(
         children: [
           Container(

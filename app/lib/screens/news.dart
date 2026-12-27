@@ -1,5 +1,6 @@
 // "आज का समाचार" (निदेशक, 27 दिसं 2026): दिन में एक बार popup (ऊपर ✕, अंदर सारी ख़बरें खिसकाकर), फिर वही पन्ना साइड पैनल,
 // पढ़ाई और आज के मिशन से; पुराने दिन तारीख़ से। "सुनिए", स्रोत का नाम, और आख़िर में 3 प्रश्न (साझा MCQ खेल)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -82,12 +83,12 @@ class _NewsPopup extends StatelessWidget {
       key: const ValueKey('news_popup'),
       height: h.clamp(200, 760).toDouble(),
       clipBehavior: Clip.antiAlias,
-      decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
+      decoration: const ShapeDecoration(color: Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF), shape: ChamferShape(cut: 14, side: BorderSide(color: G.gold2, width: 1.6))),
       child: Column(children: [
         Container(
-          height: 48,
+          height: Plain.h(48),
           padding: const EdgeInsets.only(left: 16),
-          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
+          decoration: const BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad)),
           child: Row(children: [
             const Icon(Icons.campaign_rounded, color: G.onGold, size: 24),
             const SizedBox(width: 8),
@@ -101,7 +102,7 @@ class _NewsPopup extends StatelessWidget {
             IconButton(
               key: const ValueKey('news_close'),
               tooltip: st.s.t('close'),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              constraints: BoxConstraints(minWidth: 48, minHeight: Plain.h(48)),
               onPressed: () => close('close'),
               icon: const Icon(Icons.close_rounded, color: G.onGold, size: 27),
             ),
@@ -142,7 +143,7 @@ class _NewsScreenState extends State<NewsScreen> {
             : Column(children: [
                 if (list.length > 1)
                   SizedBox(
-                    height: 48,
+                    height: Plain.h(48),
                     child: ListView.separated(
                       key: const ValueKey('news_days'),
                       scrollDirection: Axis.horizontal,
@@ -154,7 +155,7 @@ class _NewsScreenState extends State<NewsScreen> {
                         return Semantics(
                           button: true,
                           selected: on,
-                          child: GestureDetector(
+                          child: OpGesture(
                             key: ValueKey('news_day_${x.day}'),
                             behavior: HitTestBehavior.opaque,
                             onTap: () => setState(() => _day = x.day),
@@ -169,7 +170,7 @@ class _NewsScreenState extends State<NewsScreen> {
                       },
                     ),
                   ),
-                Expanded(child: NewsBody(key: ValueKey('news_body_${cur.day}'), issue: cur, onQuiz: () => startNewsQuiz(context, cur))),
+                Expanded(child: NewsBody(key: ValueKey('news_body_${cur.day}'), issue: cur, onPage: true, onQuiz: () => startNewsQuiz(context, cur))),
               ]),
       ),
     );
@@ -178,9 +179,12 @@ class _NewsScreenState extends State<NewsScreen> {
 
 /// ख़बरें + "सुनिए" + प्रश्नों का बटन। आख़िर तक पढ़ने या पूरा सुनने पर आज का मिशन पूरा।
 class NewsBody extends StatefulWidget {
-  const NewsBody({super.key, required this.issue, required this.onQuiz});
+  const NewsBody({super.key, required this.issue, required this.onQuiz, this.onPage = false});
   final NewsIssue issue;
   final VoidCallback onQuiz;
+
+  /// पूरे पन्ने पर (popup में नहीं): लाइट थीम में पृष्ठभूमि गहरी है
+  final bool onPage;
   @override
   State<NewsBody> createState() => _NewsBodyState();
 }
@@ -293,13 +297,13 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
         child: Row(children: [
-          Expanded(child: Text(s.f('nw_count', {'n': i.items.length, 'm': i.minutes}), style: ts(13, c: G.muted, w: FontWeight.w600, h: 1.2))),
+          Expanded(child: Text(s.f('nw_count', {'n': i.items.length, 'm': i.minutes}), style: ts(13, c: widget.onPage ? G.muted.pg : G.muted, w: FontWeight.w600, h: 1.2))),
           GameBtn(
             key: const ValueKey('news_listen'),
             label: s.t(_wait ? 'nw_wait' : (_on ? 'nw_stop' : 'nw_listen')),
             icon: _on || _wait ? Icons.stop_rounded : Icons.volume_up_rounded,
             kind: _on ? GameBtnKind.danger : GameBtnKind.gold,
-            height: 38,
+            height: Plain.h(38),
             fontSize: 14.5,
             expand: false,
             onTap: _listen,
@@ -330,7 +334,7 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
 
   Widget _card(AppState st, int n, NewsItem x) {
     final (t, p) = x.text(st.lang);
-    final c = _catColor[x.cat] ?? G.pyq;
+    final c = Plain.id(_catColor[x.cat] ?? G.pyq);
     return Container(
       key: ValueKey('news_item_$n'),
       margin: const EdgeInsets.only(bottom: 7),
@@ -353,17 +357,17 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
         for (final q in x.src)
           Semantics(
             link: true,
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey('news_src_${n}_${x.src.indexOf(q)}'),
               behavior: HitTestBehavior.opaque,
               onTap: () => openLink(context, q.url),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(minHeight: Plain.h(40)),
                 alignment: Alignment.centerLeft,
                 child: Row(children: [
-                  Icon(Icons.link_rounded, size: 15, color: G.readable(G.cyan)),
+                  Icon(Plain.on ? Icons.verified_rounded : Icons.link_rounded, size: 15, color: Plain.on ? Plain.green : G.readable(G.cyan)),
                   const SizedBox(width: 4),
-                  Expanded(child: Text(st.s.f('nw_src', {'s': st.lang == 'en' ? q.en : q.hi}), style: ts(12, c: G.readable(G.cyan), w: FontWeight.w600, h: 1.25))),
+                  Expanded(child: Text(st.s.f('nw_src', {'s': st.lang == 'en' ? q.en : q.hi}), style: ts(12, c: Plain.on ? Plain.greenInk : G.readable(G.cyan), w: FontWeight.w600, h: 1.25))),
                 ]),
               ),
             ),

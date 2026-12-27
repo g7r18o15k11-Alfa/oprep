@@ -7,6 +7,7 @@
 // प्रश्न-प्रकार का चयन पुराने "question type filter" (engine/qfilter.dart → QFilter.types → builder.filteredPractice) से ही जुड़ा
 // है: "सब मिक्स" = छात्र-स्तर के अनुपात वाला मिश्रण (pickFiltered), हर प्रकार = उसी प्रकार के प्रश्न (QFilter(types: {t}))।
 // दोनों एक ही सेट में जाते हैं (पहले मिश्रण, फिर हर प्रकार के बचे प्रश्न) ताकि शुरू-पन्ने पर प्रकार बदलते ही गिनती बदल जाए।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show PracticeScopeButton;
 
@@ -265,7 +266,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(
@@ -273,7 +274,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 0, 14, 14), children: [
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('pk_subject_l'), style: ts(18, w: FontWeight.w800, c: C.gold))),
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('pk_subject_l'), style: ts(18, w: FontWeight.w800, c: Plain.title(C.gold)))),
           _SubjectRow(
             key: const ValueKey('kq_subj_mix'),
             title: s.t('pyq_mix'),
@@ -317,7 +318,7 @@ class _SubjectRow extends StatelessWidget {
           color: selected ? G.gold1 : G.cyan,
           title: title,
           tilt: false,
-          height: 42,
+          height: Plain.h(42),
           lead: icon == null ? null : Icon(icon, size: 18, color: C.hi),
           trailing: trailing == null ? null : Text(trailing!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: C.hi)),
           onTap: onTap,

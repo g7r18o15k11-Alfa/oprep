@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -85,7 +86,7 @@ class _FastFireHomeState extends State<FastFireHome> {
         children: [
           Text(
             s.t('ff.pickSkin'),
-            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text),
+            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text).pg,
           ),
           const SizedBox(height: 6),
           Row(
@@ -126,11 +127,11 @@ class _FastFireHomeState extends State<FastFireHome> {
             ],
           ),
           const SizedBox(height: 6),
-          Text(_skin == DrillSkin.rocket ? s.t('ff.rocketRound') : s.f('ff.round', {'n': DrillRules.roundSize}), textAlign: TextAlign.center, style: tiny),
+          Text(_skin == DrillSkin.rocket ? s.t('ff.rocketRound') : s.f('ff.round', {'n': DrillRules.roundSize}), textAlign: TextAlign.center, style: tiny.pg),
           const SizedBox(height: 12),
           Text(
             s.t('ff.input'),
-            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text),
+            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text).pg,
           ),
           const SizedBox(height: 6),
           Row(
@@ -171,9 +172,9 @@ class _FastFireHomeState extends State<FastFireHome> {
     padding: const EdgeInsets.only(bottom: 6, top: 2),
     child: Row(
       children: [
-        Icon(i, size: 18, color: AC.orange),
+        Icon(i, size: 18, color: AC.orange.pg),
         const SizedBox(width: 6),
-        Text(t, style: h3),
+        Text(t, style: h3.pg),
       ],
     ),
   );
@@ -204,8 +205,8 @@ class _FastFireHomeState extends State<FastFireHome> {
               children: [
                 Container(
                   width: 6,
-                  height: 40,
-                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)),
+                  height: Plain.h(40),
+                  decoration: BoxDecoration(color: c, borderRadius: opRadius(3)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -242,7 +243,7 @@ class _FastFireHomeState extends State<FastFireHome> {
                     ],
                   ),
                 const SizedBox(width: 4),
-                Icon(Icons.play_circle_fill_rounded, color: c, size: 32),
+                Icon(Icons.play_circle_fill_rounded, color: Plain.on ? Plain.green : c, size: 32),
               ],
             ),
           ),

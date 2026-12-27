@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
@@ -201,7 +202,7 @@ class PagedReaderState extends State<PagedReader> {
       final sc = _sc;
       if (sc == null || !sc.hasClients) return;
       final y = n <= 1 ? 0.0 : sc.position.maxScrollExtent * to / (n - 1);
-      if (animate && !GfxScope.still(context)) {
+      if (animate && !GfxScope.calm(context)) {
         sc.animateTo(y, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
       } else {
         sc.jumpTo(y);
@@ -210,7 +211,7 @@ class PagedReaderState extends State<PagedReader> {
     }
     final pc = _pc;
     if (pc == null || !pc.hasClients) return;
-    if (animate && !GfxScope.still(context)) {
+    if (animate && !GfxScope.calm(context)) {
       pc.animateToPage(to, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
     } else {
       pc.jumpToPage(to);
@@ -393,9 +394,9 @@ class PagedReaderState extends State<PagedReader> {
       final pages = _pages!;
       if (widget.vertical) {
         // ↕ खड़ा scroll: सारे हिस्से एक के नीचे एक (टूटे टुकड़े नहीं — मूल हिस्से); कहीं भी टैप = नियंत्रण-पट्टी
-        return Column(children: [
+        return _withLine(pages.length, [
           Expanded(
-            child: GestureDetector(
+            child: OpGesture(
               key: const ValueKey('reader_vertical'),
               behavior: HitTestBehavior.opaque,
               onTap: widget.onCenterTap,
@@ -413,7 +414,7 @@ class PagedReaderState extends State<PagedReader> {
           if (widget.footer) _PageLine(page: _page, pages: pages.length, sub: widget.centerSub),
         ]);
       }
-      return Column(children: [
+      return _withLine(pages.length, [
         Expanded(
           child: GestureDetector(
             key: const ValueKey('reader_pages'),
@@ -453,6 +454,16 @@ class PagedReaderState extends State<PagedReader> {
       ]);
     });
   }
+
+  /// फुल-स्क्रीन (नीचे की पट्टी नहीं): सफ़ेद थीम में पढ़े हिस्से की हरी रेखा सबसे नीचे, पाठ के नाप को छुए बिना
+  Widget _withLine(int pages, List<Widget> kids) {
+    final col = Column(children: kids);
+    if (!Plain.on || widget.footer || pages < 1) return col;
+    return Stack(children: [
+      Positioned.fill(child: col),
+      Positioned(left: 0, right: 0, bottom: 0, child: _ReadLine((_page + 1) / pages)),
+    ]);
+  }
 }
 
 class _Measuring extends InheritedWidget {
@@ -468,10 +479,7 @@ class _PageLine extends StatelessWidget {
   final String sub;
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey('reader_page_line'),
-      height: PagedReader.navHeight,
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+    final row = Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
         Text('${page + 1} / $pages',
             key: const ValueKey('reader_page_no'),
             style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 13, color: G.hi70, height: 1)),
@@ -482,10 +490,35 @@ class _PageLine extends StatelessWidget {
                 key: const ValueKey('reader_page_sub'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF306944), height: 1.1)),
+                style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFFCFE9D8, 0xFF306944, 0xFF157A3C), height: 1.1)),
           ),
         ],
-      ]),
+      ]);
+    return SizedBox(
+      key: const ValueKey('reader_page_line'),
+      height: PagedReader.navHeight,
+      // सफ़ेद थीम: जितना पढ़ लिया उतनी हरी रेखा
+      child: !Plain.on || pages < 1
+          ? row
+          : Stack(fit: StackFit.expand, children: [
+              row,
+              Align(alignment: Alignment.topLeft, child: _ReadLine((page + 1) / pages)),
+            ]),
     );
   }
+}
+
+/// कितना पढ़ लिया: 2px की हरी रेखा (केवल सफ़ेद थीम)
+class _ReadLine extends StatelessWidget {
+  const _ReadLine(this.done);
+  final double done;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Container(
+          height: 2,
+          color: Plain.line,
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(widthFactor: done.clamp(0, 1), child: const ColoredBox(color: Plain.green, child: SizedBox.expand())),
+        ),
+      );
 }
