@@ -80,7 +80,9 @@ Future<void> openMap(WidgetTester t, String what) async {
 }
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized()
+    ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive
+    ..shouldPropagateDevicePointerEvents = true; // नहीं तो परख-बाइंडिंग adb के असली टैप ऐप तक जाने ही नहीं देती
 
   testWidgets('mind map emulator flow', (t) async {
     final errs = <String>[];
@@ -109,7 +111,10 @@ void main() {
     await app.main();
     await until(t, 'home', () async => find.byType(HomeShell).evaluate().isNotEmpty, sec: 120);
     for (var i = 0; i < 2; i++) {
-      if (!await until(t, 'popup ${i + 1}', () async => find.byType(AttentionPopup).evaluate().isNotEmpty, sec: 15)) break;
+      for (var k = 0; k < 150 && find.byType(AttentionPopup).evaluate().isEmpty; k++) {
+        await wait(t, 100);
+      }
+      if (find.byType(AttentionPopup).evaluate().isEmpty) break; // हर बार दूसरा popup आए, यह ज़रूरी नहीं
       await back(t);
     }
 
