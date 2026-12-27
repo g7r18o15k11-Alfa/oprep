@@ -251,9 +251,11 @@ void main() {
       ('ess_deck_10', const AchInput(essDecks: 9), const AchInput(essDecks: 10)),
       ('pet_1', const AchInput(petTests: 0), const AchInput(petTests: 1)),
       ('pet_pass', const AchInput(petTests: 3, petQualified: 0), const AchInput(petTests: 1, petQualified: 1)),
+      ('week_1', const AchInput(weeksWon: 0), const AchInput(weeksWon: 1)),
+      ('week_10', const AchInput(weeksWon: 9), const AchInput(weeksWon: 10)),
     ];
-    test('सूची में 24 बिल्ले, सबके नियम-test, id अलग', () {
-      expect(kBadges.length, 24);
+    test('सूची में 26 बिल्ले, सबके नियम-test, id अलग', () {
+      expect(kBadges.length, 26);
       expect({for (final c in cases) c.$1}, {for (final b in kBadges) b.id});
       expect({for (final b in kBadges) b.id}.length, kBadges.length);
     });

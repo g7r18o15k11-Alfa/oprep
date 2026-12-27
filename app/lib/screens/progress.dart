@@ -10,7 +10,7 @@ import '../cloud/sync_logic.dart' show boardWeekly, weekKeyIST;
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../engine/progress.dart' show TestRecord;
-import 'package:oprep_physical/oprep_physical.dart' show PetEngine;
+import 'package:oprep_physical/oprep_physical.dart' show PhysicalLog;
 
 import '../core/l10n.dart';
 import '../core/storage.dart';
@@ -1147,7 +1147,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       );
     }
     final e = p.pet.last;
-    final sc = PetEngine.score(e.exam, e.gender, e.results, region: e.region);
+    // आख़िरी नाप अकेले एक इवेंट की भी हो सकती है; कुल हर इवेंट के ताज़ा नतीजे से (फ़िज़िकल पन्ने जैसा)
+    final sc = PhysicalLog(exam: e.exam, gender: e.gender, region: e.region, entries: p.pet, runs: p.runs).standing;
     final entered = sc.events.where((x) => x.entered).length;
     final passed = sc.events.where((x) => x.passed).length;
     final ok = sc.qualified;
