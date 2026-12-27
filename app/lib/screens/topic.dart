@@ -43,7 +43,7 @@ class _TopicScreenState extends State<TopicScreen> {
     final open = st.progress.openMistakes(exam).where((m) => m.topic == t.id).length;
     final best = st.progress.quizBest['$exam|${t.id}'];
     return Scaffold(
-      appBar: AppBar(title: Text(t.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle(t.name(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
         Text('${t.chapter.subject.name(st.lang)} › ${t.chapter.name(st.lang)}', style: small),
         const SizedBox(height: 2),

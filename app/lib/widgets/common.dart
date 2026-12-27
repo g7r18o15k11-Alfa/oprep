@@ -557,6 +557,14 @@ class ReadSizeButtons extends StatelessWidget {
   }
 }
 
+/// AppBar का शीर्षक: जगह कम हो (छोटा फ़ोन, बड़े अक्षर, दाईं ओर बटन) तो दो पंक्ति या छोटा; "…" से कभी नहीं कटता।
+class BarTitle extends StatelessWidget {
+  const BarTitle(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => FitTwoLines(text, style: DefaultTextStyle.of(context).style.copyWith(height: 1.15));
+}
+
 /// v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी शीर्ष-पट्टी (पाठक-स्क्रीन) — ← · शीर्षक (गहरे अक्षर) · दाईं ओर बटन
 class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   const GoldTitleBar({super.key, required this.title, this.actions = const []});

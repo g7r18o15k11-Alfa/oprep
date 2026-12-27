@@ -70,7 +70,7 @@ class PlacementScreenState extends State<PlacementScreen> {
     final s = st.s;
     final list = qs;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('pl_title'))),
+      appBar: AppBar(title: BarTitle(s.t('pl_title'))),
       body: list == null
           ? const Loading()
           : list.isEmpty

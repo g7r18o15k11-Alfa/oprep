@@ -12,7 +12,7 @@ class ComingSoonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t(titleKey))),
+      appBar: AppBar(title: BarTitle(s.t(titleKey))),
       body: ListView(padding: const EdgeInsets.all(24), children: [
         const SizedBox(height: 30),
         Center(

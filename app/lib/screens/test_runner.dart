@@ -1244,7 +1244,7 @@ class _DiagramZoom extends StatelessWidget {
   final String lang;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(diagram.caption(lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: AppBar(title: BarTitle(diagram.caption(lang))),
         body: Column(children: [
           Expanded(
             child: InteractiveViewer(
@@ -1432,7 +1432,7 @@ class ResultScreen extends StatelessWidget {
             ]),
           );
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('result'))),
+      appBar: AppBar(title: BarTitle(s.t('result'))),
       // निदेशक (27 दिसं): सार और पतले बटन ऊपर के आधे में, नीचे कम से कम आधे पन्ने में हर प्रश्न का नतीजा
       body: LayoutBuilder(
         builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1559,7 +1559,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final idx = widget.only != null ? [widget.only!] : mcqFilterIdx(spec.questions, answers, _f);
     final lang = st.mcqLangFor(spec.exam);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('review')), actions: [
+      appBar: AppBar(title: BarTitle(s.t('review')), actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Center(child: McqLangToggle(value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l))),

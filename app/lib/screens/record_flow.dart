@@ -866,7 +866,7 @@ class RecordShareScreenState extends State<RecordShareScreen> {
         );
     return Scaffold(
       key: const ValueKey('rec_share_screen'),
-      appBar: AppBar(title: Text(s.t('rs_share_title'))),
+      appBar: AppBar(title: BarTitle(s.t('rs_share_title'))),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
           // पूर्वावलोकन: पहला frame + ▶ (फ़ोन के video player में)

@@ -53,7 +53,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       return ExamInfoScreen(exam: st.exam, syllabus: true, onOther: () => setState(() => _other = true));
     }
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('c8_dr_syllabus'))),
+      appBar: AppBar(title: BarTitle(s.t('c8_dr_syllabus'))),
       body: FutureBuilder<InfoData>(
         future: _data,
         initialData: InfoData.cached,

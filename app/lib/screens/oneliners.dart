@@ -660,7 +660,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     final s = st.s;
     if (widget.items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(title: BarTitle(widget.title)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: EmptyState(illo: 'empty', text: s.t('ol_not_yet')),
