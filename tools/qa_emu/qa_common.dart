@@ -69,6 +69,9 @@ Future<void> shot(WidgetTester t, String name) async {
 }
 
 Future<void> tapF(WidgetTester t, Finder f, {int then = 1200}) async {
+  for (var i = 0; i < 100 && !has(f); i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
   try {
     await t.ensureVisible(f.first);
     await wait(t, 300);

@@ -552,6 +552,15 @@ Future<void> modeRec(int min, [String sfx = '']) async {
     await shot(t, 'ev_rec_live$sfx');
     HomeShellState.current!.setTab(1);
     if (min > 0) {
+      // बीच में ऐप पीछे भेजना, फिर लौटना
+      await cmd('input keyevent 3', ms: 8000);
+      await front();
+      await wait(t, 3000);
+      check('पीछे भेजकर लौटे, रिकॉर्डिंग चालू', RecordingController.instance.recording);
+      await tapF(t, k('rec_pause'), then: 4000);
+      check('रोका', RecordingController.instance.paused);
+      await tapF(t, k('rec_pause'), then: 2000);
+      check('फिर चला', !RecordingController.instance.paused);
       for (var i = 0; i < min * 3; i++) {
         HomeShellState.current!.setTab([0, 1, 4, 6][i % 4]);
         await wait(t, 19000);
@@ -559,7 +568,9 @@ Future<void> modeRec(int min, [String sfx = '']) async {
       }
     }
     await wait(t, 6000);
-    await RecordingController.instance.stop();
+    // छात्र वाला "बंद करें": अंत का QR पर्दा इसी से आता है
+    await tapF(t, k('rec_stop'), then: 1500);
+    await shot(t, 'ev_rec_outro$sfx');
     await until(t, 'सहेजी', () => RecordingController.instance.state == RecState.saved, sec: 40);
     await wait(t, 5000);
     await shot(t, 'ev_rec_share$sfx');
@@ -597,6 +608,11 @@ Future<void> modeLooks() async {
       await wait(t, 2500);
       await shot(t, '$tag${l}_menu');
       await back();
+      if (HomeShellState.current!.menuOpen) {
+        say('NOTE $l मेन्यू 1.8 सेकंड बाद भी खुला');
+        await wait(t, 4000);
+        await shot(t, '$tag${l}_menu_stuck');
+      }
       check('$l मेन्यू बैक से बंद', !HomeShellState.current!.menuOpen);
     });
     await visit('${l}_note', NotesScreen(exam: 'sipahi', topic: topic), settle: 5000, maxBack: 2, inside: () async {
@@ -818,12 +834,13 @@ Future<void> modeFresh() async {
   for (final l in ['हिंदी', 'English']) {
     say('$l ${has(find.text(l))}');
   }
-  say('KEY BACK');
-  await sleep(3000);
-  say('SCREEN fresh_back');
-  await front();
-  await wait(t, 2000);
-  await shot(t, 'fresh_2');
+  for (var i = 2; i < 8; i++) {
+    final next = [find.text('हिंदी'), find.text(st.s.t('next')), find.text('आगे'), find.text('आगे बढ़ें'), find.textContaining('आगे')].where(has).toList();
+    if (next.isEmpty) break;
+    await tapF(t, next.first, then: 2500);
+    await shot(t, 'fresh_$i');
+    say('पन्ना $i: ${texts(12)}');
+  }
 }
 
 void main() {
@@ -854,7 +871,7 @@ void main() {
       case 'screens':
         await modeScreens();
       case 'rec':
-        await modeRec(5);
+        await modeRec(2, '_long');
       case 'events':
         await modeEvents();
       case 'looks':

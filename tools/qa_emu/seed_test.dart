@@ -71,7 +71,9 @@ void main() {
     // मॉक: एक पूरा, एक अधूरा
     nav.push<void>(MaterialPageRoute<void>(builder: (_) => const PapersScreen(exam: 'sipahi')));
     await wait(t, 2500);
-    await tapF(t, k('mt_mock_row'));
+    for (var i = 0; i < 4 && !has(k('mt_add')); i++) {
+      await tapF(t, k('mt_mock_row'), then: 2500);
+    }
     for (var n = 1; n <= 2; n++) {
       await tapF(t, k('mt_add'));
       await until(t, 'मॉक $n बना', () => PracticeMocks.of(st).made('sipahi').length >= n, sec: 120);

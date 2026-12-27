@@ -288,7 +288,7 @@ if "events" in PARTS:
     drive("events", limit=1500)
 if "screens" in PARTS:
     drive("screens", "n_", limit=1700)
-if "events" in PARTS:
+if "events" in PARTS or "rec" in PARTS:
     adb("pull", "/sdcard/Movies/OPrep", OUT, t=120)
 if "fresh" in PARTS:
     # डेटा साफ़, नेट बंद: बिल्कुल पहली बार

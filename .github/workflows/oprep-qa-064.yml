@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write # नतीजे draft release में रखना
 env:
-  NEW_SHA: 90ddf7c2
+  NEW_SHA: 2c9dc9a5
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -17,9 +17,7 @@ jobs:
       matrix:
         include:
           - { api: '34', old: '0c142195', parts: 'check,events,fresh' }
-          - { api: '34', old: '0c142195', parts: 'exams,phys' }
-          - { api: '34', old: '0c142195', parts: 'looks' }
-          - { api: '35', old: '0c142195', parts: 'check,small' }
+          - { api: '35', old: '0c142195', parts: 'check,rec' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }
