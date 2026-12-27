@@ -209,7 +209,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     final failed = sc.failed, missing = log.missing;
     String need(EventScore e) => e.tip == null || e.rule.boolean
         ? eventName(s, e.event)
-        : s.f('h_need', {'event': eventName(s, e.event), 'd': fmtDelta(s, e.event, e.tip!.delta)});
+        : s.f('h_need', {'event': eventName(s, e.event), 'd': fmtDelta(s, e.event, e.tip!.delta, wholeFeet: e.rule.wholeFeet)});
     final color = missing.isEmpty || failed.isNotEmpty ? totalColor(sc) : PC.yellowText;
     final head = sc.scored ? s.f('h_total', {'n': sc.total, 'max': sc.maxTotal}) : s.t(failed.isEmpty ? 'pass' : 'h_fail');
     return PBox(
@@ -262,7 +262,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       color: totalColor(sc),
       detail: [
         for (final x in sc.events)
-          if (x.entered) TextSpan(text: '${eventName(s, x.event)} ${fmtEventValue(s, x.event, x.value)}'.replaceAll(' ', '\u00A0'), style: TextStyle(color: x.passed ? null : PC.redText)),
+          if (x.entered) TextSpan(text: '${eventName(s, x.event)} ${fmtEventValue(s, x.event, x.value, wholeFeet: x.rule.wholeFeet)}'.replaceAll(' ', '\u00A0'), style: TextStyle(color: x.passed ? null : PC.redText)),
       ],
       onEdit: () => widget.onEdit(e),
       onDelete: widget.onDelete == null ? null : () => widget.onDelete!(e),

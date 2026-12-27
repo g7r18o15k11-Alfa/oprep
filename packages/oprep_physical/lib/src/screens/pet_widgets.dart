@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
-import '../models.dart';
 import '../pet_engine.dart';
+import '../pet_rules.dart';
 import '../strings.dart';
 import '../theme.dart';
 
@@ -93,7 +93,7 @@ class _EventRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(eventName(s, e.event), style: pBody.copyWith(color: color)),
-            Text(fmtEventValue(s, e.event, e.value) + (marginTip != null ? ' · $marginTip' : ''), style: pSmall),
+            Text(fmtEventValue(s, e.event, e.value, wholeFeet: e.rule.wholeFeet) + (marginTip != null ? ' · $marginTip' : ''), style: pSmall),
           ]),
         ),
         Text(right, style: numStyle(18, color: !e.entered ? PC.faint : (e.passed ? PC.lime : PC.redText))),
@@ -106,7 +106,7 @@ class _EventRow extends StatelessWidget {
 class SanityQuestion extends StatelessWidget {
   const SanityQuestion({super.key, required this.s, required this.values, required this.onYes, required this.onFix});
   final PStrings s;
-  final List<(PetEvent, num)> values;
+  final List<(EventRule, num)> values;
   final VoidCallback onYes, onFix;
 
   @override
@@ -117,8 +117,8 @@ class SanityQuestion extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(s.t('q_right'), style: pH2.copyWith(color: PC.yellowText), textAlign: TextAlign.center),
-          for (final (e, v) in values)
-            Text('${eventName(s, e)} ${fmtEventValue(s, e, v)}', style: pBody.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+          for (final (r, v) in values)
+            Text('${eventName(s, r.event)} ${fmtEventValue(s, r.event, v, wholeFeet: r.wholeFeet)}', style: pBody.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
           const SizedBox(height: 4),
           Row(children: [
             Expanded(child: PButton(label: s.t('q_fix'), outline: true, onPressed: onFix)),

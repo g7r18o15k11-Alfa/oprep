@@ -150,7 +150,7 @@ class EventTile extends StatelessWidget {
       line = verdictText(s, e);
     } else {
       final d = e.tip!.delta;
-      final gap = d == 0 ? s.t('h_exact') : s.f(e.passed ? 'h_more' : 'h_less', {'d': fmtDelta(s, e.event, d)});
+      final gap = d == 0 ? s.t('h_exact') : s.f(e.passed ? 'h_more' : 'h_less', {'d': fmtDelta(s, e.event, d, wholeFeet: e.rule.wholeFeet)});
       line = '${verdictText(s, e)} · $gap';
     }
     return Semantics(
@@ -165,7 +165,7 @@ class EventTile extends StatelessWidget {
             const SizedBox(width: 4),
             if (onTap != null) Icon(e.entered ? Icons.edit_rounded : Icons.add_rounded, size: 16, color: PC.lime),
           ]),
-          PFit(Text(e.entered ? fmtEventValue(s, e.event, e.value) : '–', style: numStyle(24, color: e.entered ? PC.text : PC.faint)), lineHeight: 31),
+          PFit(Text(e.entered ? fmtEventValue(s, e.event, e.value, wholeFeet: e.rule.wholeFeet) : '–', style: numStyle(24, color: e.entered ? PC.text : PC.faint)), lineHeight: 31),
           const SizedBox(height: 2),
           PFit(Text(line, style: pBody.copyWith(color: e.entered ? color : (onTap == null ? PC.faint : PC.lime), fontWeight: FontWeight.w800)), lineHeight: 22),
         ]),
@@ -190,7 +190,7 @@ class QuickEntrySheet extends StatefulWidget {
 }
 
 class _QuickEntrySheetState extends State<QuickEntrySheet> {
-  late final _fields = EventFields(widget.rule.event, () => setState(() {
+  late final _fields = EventFields(widget.rule, () => setState(() {
             _error = null;
             _asking = false;
           }), initial: widget.initial);
@@ -232,7 +232,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PFit(Text('${eventName(s, r.event)}$implement', style: pH2)),
       if (widget.title != null) Text(widget.title!, style: pSmall),
-      if (widget.previous != null) Text(s.f('h_prev', {'v': fmtEventValue(s, r.event, widget.previous)}), style: pSmall),
+      if (widget.previous != null) Text(s.f('h_prev', {'v': fmtEventValue(s, r.event, widget.previous, wholeFeet: r.wholeFeet)}), style: pSmall),
       const SizedBox(height: 10),
       _fields.row(s, autofocus: true),
       const SizedBox(height: 8),
@@ -240,7 +240,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
           textAlign: TextAlign.center, style: pH2.copyWith(color: _error != null || sc == null ? PC.redText : gradeColor(sc))),
       const SizedBox(height: 4),
       if (_asking && v != null)
-        SanityQuestion(s: s, values: [(r.event, v)], onYes: _save, onFix: () => setState(() => _asking = false))
+        SanityQuestion(s: s, values: [(r, v)], onYes: _save, onFix: () => setState(() => _asking = false))
       else
         PButton(label: s.t('save'), icon: Icons.check_rounded, onPressed: _save),
     ]);
@@ -313,7 +313,7 @@ class ProgressGraph extends StatelessWidget {
     );
   }
 
-  String _value(PetEvent? m, num v) => m == null ? s.f('marks_d', {'d': v}) : fmtEventValue(s, m, v);
+  String _value(PetEvent? m, num v) => m == null ? s.f('marks_d', {'d': v}) : fmtEventValue(s, m, v, wholeFeet: log.rules.rule(m)!.wholeFeet);
 
   List<Widget> _few(PetEvent? m, List<PetSample> pts) => [
         Text(s.f('g_need3', {'n': pts.length}), style: pBody.copyWith(fontSize: 14.5, color: PC.muted)),
@@ -335,8 +335,8 @@ class ProgressGraph extends StatelessWidget {
   List<Widget> _chart(PetEvent? m, EventRule? rule, List<PetSample> pts) {
     final steps = switch (m) {
       PetEvent.run => const [5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0],
-      PetEvent.highJump || PetEvent.longJump => const [1.0, 2.0, 3.0, 6.0, 12.0, 24.0, 60.0],
-      PetEvent.shotPut => const [12.0, 24.0, 36.0, 60.0, 120.0],
+      PetEvent.shotPut when rule!.wholeFeet => const [12.0, 24.0, 36.0, 60.0, 120.0],
+      PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut => const [1.0, 2.0, 3.0, 6.0, 12.0, 24.0, 60.0],
       _ => const [1.0, 2.0, 5.0, 10.0, 20.0, 25.0, 50.0],
     };
     String yl(double v) => switch (m) {
@@ -347,13 +347,18 @@ class ProgressGraph extends StatelessWidget {
     final refs = <ChartRef>[];
     if (rule == null) {
       // कुल का कोई अलग "पास" नहीं; यह वह न्यूनतम है जो हर स्पर्धा पास करने पर बनता ही है
-      final min = log.rules.events.fold(0, (a, e) => a + (e.scored ? e.passBand.marks : 0));
-      refs.add(ChartRef(min.toDouble(), s.f('g_min_total', {'v': min}), PC.orange));
+      final min = log.rules.events.fold(0, (a, e) => a + (e.scored && !e.zeroBelow ? e.passBand.marks : 0));
+      if (min > 0) refs.add(ChartRef(min.toDouble(), s.f('g_min_total', {'v': min}), PC.orange));
       refs.add(ChartRef(log.rules.maxTotal.toDouble(), s.f('g_full', {'v': log.rules.maxTotal}), G.cyan));
     } else {
-      refs.add(ChartRef(rule.passBand.limit, s.f('g_pass', {'v': yl(rule.passBand.limit)}), PC.orange));
+      // "12 फ़ीट तक" = 0 अंक वाली सीमा पर ">12'": ठीक 12' पर वह अंक नहीं मिलता
+      String at(Band b) => '${rule.zeroBelow && !b.inclusive ? '>' : ''}${yl(b.limit)}';
+      refs.add(ChartRef(
+          rule.passBand.limit,
+          rule.zeroBelow ? s.f('g_first', {'m': rule.passBand.marks, 'v': at(rule.passBand)}) : s.f('g_pass', {'v': yl(rule.passBand.limit)}),
+          PC.orange));
       if (rule.scored && rule.bands.length > 1) {
-        refs.add(ChartRef(rule.bands.first.limit, s.f('g_full', {'v': yl(rule.bands.first.limit)}), G.cyan));
+        refs.add(ChartRef(rule.bands.first.limit, s.f('g_full', {'v': at(rule.bands.first)}), G.cyan));
       }
     }
     final d = pts.last.value - pts.first.value;
@@ -396,7 +401,7 @@ class ProgressGraph extends StatelessWidget {
 String graphLine(PStrings s, ExamPetRules rules, PetEvent? m, List<PetSample> pts) {
   final rule = m == null ? null : rules.rule(m)!;
   num shown(num v) => m == PetEvent.run ? v.round() : v;
-  String delta(num v) => m == null ? s.f('marks_d', {'d': v}) : fmtDelta(s, m, v);
+  String delta(num v) => m == null ? s.f('marks_d', {'d': v}) : fmtDelta(s, m, v, wholeFeet: rule!.wholeFeet);
 
   final days = DateTime.utc(pts.last.day.year, pts.last.day.month, pts.last.day.day)
       .difference(DateTime.utc(pts.first.day.year, pts.first.day.month, pts.first.day.day))

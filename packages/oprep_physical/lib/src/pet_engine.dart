@@ -14,7 +14,7 @@ enum TipKind {
 
 /// "How much to improve" for one event. `delta` is seconds (run), inches (jump/throw) or reps.
 class PetTip {
-  const PetTip({required this.event, required this.kind, required this.delta, required this.gainMarks, this.target});
+  const PetTip({required this.event, required this.kind, required this.delta, required this.gainMarks, this.target, this.wholeFeet = true});
   final PetEvent event;
   final TipKind kind;
   final num delta;
@@ -22,6 +22,9 @@ class PetTip {
 
   /// Value to reach (seconds / inches / reps).
   final num? target;
+
+  /// Shot put only: false when the exam counts inches ([EventRule.wholeFeet]).
+  final bool wholeFeet;
 }
 
 class EventScore {
@@ -39,7 +42,7 @@ class EventScore {
   final bool passed;
   final int marks;
 
-  /// 0 = best band; null when failing or not entered.
+  /// 0 = best band; null when failing, not entered, or below every band of a [EventRule.zeroBelow] event.
   final int? bandIndex;
   final PetTip? tip;
 
@@ -102,8 +105,8 @@ class PetEngine {
         break;
       }
     }
-    final passed = idx != null;
-    final marks = passed && rule.scored ? rule.bands[idx].marks : 0;
+    final passed = idx != null || rule.zeroBelow;
+    final marks = idx != null && rule.scored ? rule.bands[idx].marks : 0;
     return EventScore(
       rule: rule,
       value: value,
@@ -141,17 +144,17 @@ class PetEngine {
     if (idx == null) {
       final b = rule.passBand;
       final t = _target(rule, b);
-      return PetTip(event: rule.event, kind: TipKind.toPass, delta: _clean(deltaTo(t)), gainMarks: rule.scored ? b.marks : 0, target: t);
+      return PetTip(event: rule.event, kind: rule.zeroBelow ? TipKind.nextBand : TipKind.toPass, delta: _clean(deltaTo(t)), gainMarks: rule.scored ? b.marks : 0, target: t, wholeFeet: rule.wholeFeet);
     }
     if (!rule.scored) {
       final t = rule.passBand.limit;
       final d = rule.lowerIsBetter ? t - value : value - t;
-      return PetTip(event: rule.event, kind: TipKind.margin, delta: _clean(d, up: false), gainMarks: 0, target: t);
+      return PetTip(event: rule.event, kind: TipKind.margin, delta: _clean(d, up: false), gainMarks: 0, target: t, wholeFeet: rule.wholeFeet);
     }
     if (idx == 0) return null; // already in the top band
     final b = rule.bands[idx - 1];
     final t = _target(rule, b);
-    return PetTip(event: rule.event, kind: TipKind.nextBand, delta: _clean(deltaTo(t)), gainMarks: b.marks - marks, target: t);
+    return PetTip(event: rule.event, kind: TipKind.nextBand, delta: _clean(deltaTo(t)), gainMarks: b.marks - marks, target: t, wholeFeet: rule.wholeFeet);
   }
 
   /// Whole units: round improvements up (safe), margins down (conservative).

@@ -302,7 +302,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         [
           examName(s, e.exam),
           for (final ev in PetEvent.values)
-            if (e.results.valueOf(ev) case final v?) '${eventName(s, ev)} ${fmtEventValue(s, ev, v)}',
+            if (e.results.valueOf(ev) case final v?) '${eventName(s, ev)} ${fmtEventValue(s, ev, v, wholeFeet: _logs[e.exam]!.rules.rule(ev)?.wholeFeet ?? true)}',
         ].join(' · '),
         () {
           _pet = removePetEntry(_pet, e);
@@ -585,10 +585,11 @@ List<PhysicalRecord> petRecords(List<PetTestEntry> previous, PetTestEntry entry)
     PetEvent.shotPut: 'shot_put',
     PetEvent.pullUps: 'pull_ups',
   };
-  // shot put compared in whole feet (17'6" is not a record over 17'0")
+  // shot put compared in whole feet where the exam counts them so (17'6" is not a record over 17'0")
   num? val(PetTestEntry t, PetEvent ev) {
     final v = t.results.valueOf(ev);
-    return v != null && ev == PetEvent.shotPut ? (v / 12).floor() * 12 : v;
+    final rule = score.rules.rule(ev);
+    return v == null || rule == null ? v : PetEngine.normalize(rule, v);
   }
 
   for (final ev in kinds.keys) {
