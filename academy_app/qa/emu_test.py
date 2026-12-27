@@ -79,6 +79,13 @@ def crashed():
     return ours
 
 
+def play_died():
+    """हमारी प्रक्रिया केवल इसलिए गई कि emulator की Google Play services ख़ुद मरी (WebView उसके अक्षर वाले हिस्से से जुड़ा रहता है)? Android का सबसे ताज़ा कारण ही देखना; हमारा क्रैश हो तो नहीं"""
+    for b in sh(f'dumpsys activity exit-info {PKG}').split('ApplicationExitInfo #')[1:]:
+        if re.search(rf'process={re.escape(PKG)} ', b): return 'DEPENDENCY DIED' in b and 'com.google.android.gms' in b and not crashed()
+    return False
+
+
 def main():
     adb('root'); time.sleep(3); adb('wait-for-device')
     sh('settings put global auto_time 0; settings put global auto_time_zone 0; settings put system screen_off_timeout 1800000; setprop persist.sys.timezone Asia/Kolkata; wm dismiss-keyguard')
@@ -164,5 +171,13 @@ def main():
     c = crashed(); check('कोई क्रैश नहीं', not c, c); c = [l for l in adb('logcat', '-d', '-b', 'events', '-s', 'am_anr').splitlines() if PKG in l]; check('हमारा ऐप कभी अटका नहीं', not c, c)
 
 
-try: main()
+def run():
+    try: main()
+    except websocket.WebSocketConnectionClosedException:
+        if not play_died(): raise
+        # यह ऐप की गड़बड़ी नहीं: डेटा साफ़ करके सारी जाँचें शुरू से, केवल एक बार
+        say('  Play services के मरने से प्रक्रिया गई, सारी जाँचें दोबारा'); say(why()[:3000]); sh(f'pm clear {PKG}'); time.sleep(5); main()
+
+
+try: run()
 except Exception as e: import traceback; say('FAIL रुका', traceback.format_exc()); say(crashed()[:2]); say(why()[:6000]); say(sh(f"logcat -d -t 4000 | grep -iE '{PKG}|lowmemory|am_kill|am_crash|chromium' | grep -v gralloc | tail -60")); shot('99_stop')
