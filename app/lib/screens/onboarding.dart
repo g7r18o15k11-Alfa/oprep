@@ -180,9 +180,9 @@ class _StepBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Column(key: const ValueKey('ob_stepbar'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: inBar ? barInk : C.text)),
+      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: inBar && Plain.on ? barInk : C.text)),
       const SizedBox(height: 5),
-      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: inBar ? const Duo(0xFFFFE27A, 0xFFFFFFFF) : C.goldLight, color2: inBar ? const Duo(0xFFFFB300, 0xFFFFFFFF) : C.gold, height: 8)),
+      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: inBar && Plain.on ? Plain.white : C.goldLight, color2: inBar && Plain.on ? Plain.white : C.gold, height: 8)),
     ]);
   }
 }

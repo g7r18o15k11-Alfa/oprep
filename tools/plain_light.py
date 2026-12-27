@@ -78,7 +78,12 @@ SUBS = [(r'\bLinearGradient\(', 'OpLinear('), (r'\bRadialGradient\(', 'OpRadial(
 
 
 def convert(s, new_raw):
-    s = re.sub(r'\bDuo\(' + HEX + r',\s*' + HEX + r'\)', lambda m: 'Duo(0x%s, 0x%08X)' % (m[1], lite(int(m[2], 16))), s)
+    def duo(m):
+        # जिस पंक्ति पर plain-ok है (भुगतान पन्ना, पढ़ने के रंग) उसे न छुओ
+        i, j = s0.rfind('\n', 0, m.start()) + 1, s0.find('\n', m.end())
+        return m[0] if 'plain-ok' in s0[i:j if j >= 0 else None] else 'Duo(0x%s, 0x%08X)' % (m[1], lite(int(m[2], 16)))
+    s0 = s
+    s = re.sub(r'\bDuo\(' + HEX + r',\s*' + HEX + r'\)', duo, s)
 
     def rw(m):
         v = int(m[1], 16)

@@ -26,7 +26,7 @@ class G {
   static const goldGrad = [goldA, goldB, goldC];
 
   /// भुगतान के पन्ने का पक्का (दोनों थीम में एक ही) सुनहरा रूप
-  static const fixGold = Color(0xFFA26A00), fixLip = Color(0xFFA85A00), fixInk = Color(0xFF2A1700), fixGreen = Color(0xFF14753B); // plain-ok
+  static const fixGold = Duo(0xFFFFB300, 0xFFA26A00), fixLip = Color(0xFFA85A00), fixInk = Color(0xFF2A1700), fixGreen = Duo(0xFF2ECC71, 0xFF14753B); // plain-ok
   static const fixGrad = [Color(0xFFFFE27A), Color(0xFFFFB300), Color(0xFFE07B00)]; // plain-ok
 
   /// सुनहरा *भराव* (बटन, चुना हुआ): दोनों थीम में चमकीला, ऊपर [onGold] अक्षर। अक्षर/किनार/आइकन के लिए [gold1], [gold2]

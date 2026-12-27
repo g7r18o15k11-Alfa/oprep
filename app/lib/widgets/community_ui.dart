@@ -141,7 +141,7 @@ class _CommBackdropState extends State<CommBackdrop> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final look = widget.look ?? commLook;
     final lite = GfxScope.lite(context);
-    if (Plain.on) return ColoredBox(color: Plain.white, child: widget.child);
+    if (Plain.on) return Material(color: Plain.white, child: widget.child);
     return Stack(children: [
       Positioned.fill(
         child: RepaintBoundary(

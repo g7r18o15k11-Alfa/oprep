@@ -667,7 +667,7 @@ class TestScreenState extends State<TestScreen> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(spec.examMode && spec.durationSec != null ? '${index + 1}/${qs.length}' : s.f('q_of', {'i': index + 1, 'n': qs.length}),
-                maxLines: 1, style: spec.examMode && spec.durationSec != null ? numStyle(17, color: barInk) : ts(18, w: FontWeight.w800, c: barInk)),
+                maxLines: 1, style: spec.examMode && spec.durationSec != null ? numStyle(17, color: Plain.on ? barInk : C.text) : ts(18, w: FontWeight.w800, c: Plain.on ? barInk : C.text)),
           ),
           actions: [
             if (streak >= 3) Padding(padding: const EdgeInsets.only(right: 4), child: ComboBadge(streak: streak)),
@@ -860,7 +860,7 @@ class _PrevQBtn extends StatelessWidget {
       child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(height: Plain.h(46), child: Center(child: Container(
+        child: SizedBox(height: Plain.h(46), child: _mid(Container(
           height: Plain.on ? Plain.btnWide : 46,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: ShapeDecoration(
@@ -880,6 +880,9 @@ class _PrevQBtn extends StatelessWidget {
     );
   }
 }
+
+/// लाइट की पतली पट्टी ऊँची जगह के बीच में; डार्क में डिब्बा पूरी जगह भरता है
+Widget _mid(Widget w) => Plain.on ? Center(child: w) : w;
 
 /// "🔥 5" — लगातार सही का बिल्ला (ऊपर-दाएँ); पड़ाव जितना बड़ा, चमक उतनी
 class ComboBadge extends StatelessWidget {
