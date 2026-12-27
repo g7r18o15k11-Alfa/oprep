@@ -33,7 +33,7 @@ const ATT = { d: {}, how: {}, day(d) { return this.d[d] = this.d[d] || { m: {}, 
   /** उस दिन किसी की भी हाज़िरी लगी थी? जिस दिन लगी ही नहीं, वह दिन किसी की ग़ैर-हाज़िरी नहीं */
   /** यह दिन बदला जाने वाला है: अभी की हालत याद रखो, ताकि commit फ़र्क लिख सके */
   w: {}, watch(d) { if (!this.w[d]) this.w[d] = JSON.parse(JSON.stringify(this.day(d))); return this.day(d); },
-  held(d) { const a = this.d[d]; return !!a && (Object.keys(a.m).length > 0 || Object.keys(a.e).length > 0); } };
+  held(d) { const a = this.d[d]; return !!a && !offOf(d) && (Object.keys(a.m).length > 0 || Object.keys(a.e).length > 0); } };
 
 const DEMO = { pays: [], cash: [], recs: [], staff: [], leads: [], calls: [], notes: [], open: { cash: 0, bank: 0 }, get NOW() { return hhmm(); }, get att() { return ATT.day(T); }, get S() { return Y.list.filter(s => !s.del); }, get gone() { return Y.list.filter(s => s.del); } };
 
