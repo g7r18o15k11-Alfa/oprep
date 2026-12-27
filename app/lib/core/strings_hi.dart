@@ -2896,7 +2896,7 @@ const Map<String, String> stringsHi = {
   // प्रगति-टैब नया रूप (क्षेत्र ङ, 19 दिसं)
   'pgx_today': 'आज पढ़ाई',
   'pgx_week': 'इस हफ़्ते',
-  'pgx_q': 'आज के सवाल',
+  'pgx_q': 'आज के MCQ',
   'pgx_coins': 'आज के सिक्के',
   'pgx_mistakes': 'ग़लतियाँ',
   'pgx_tests': 'टेस्ट दिए',

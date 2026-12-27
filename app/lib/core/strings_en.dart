@@ -2878,7 +2878,7 @@ const Map<String, String> stringsEn = {
   // प्रगति-टैब नया रूप (क्षेत्र ङ, 19 दिसं)
   'pgx_today': 'Today',
   'pgx_week': 'This week',
-  'pgx_q': 'Qs today',
+  'pgx_q': 'MCQs today',
   'pgx_coins': 'Coins today',
   'pgx_mistakes': 'Mistakes',
   'pgx_tests': 'Tests',
