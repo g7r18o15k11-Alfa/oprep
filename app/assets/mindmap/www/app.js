@@ -45,14 +45,6 @@
   const FORM_FIELDS = null;  // Jotform prefill-नाम पक्के होने पर { app, subject, topic, fact }
   // मुफ़्त टॉपिक: सूची ऐप देता है (?free=…), ठीक वही जिनका NCERT नोट ऐप में मुफ़्त खुलता है। मैप अपनी गिनती नहीं करता; सूची न मिले तो सब बंद।
   const FREE = new Set((new URLSearchParams(location.search).get("free") || "").split(",").filter(Boolean));
-  // प्रीमियम: सीधा UPI (Razorpay नहीं) → छात्र स्क्रीनशॉट + ऐप-ID WhatsApp पर → निदेशक "ALFA अनलॉकर" से कोड भेजते हैं
-  const UPI = { pa: "8899582096@axl", pn: "ALFA Academy" };
-  const PLANS = [
-    { k: "1M", hi: "1 महीना", en: "1 month", rs: 50 },
-    { k: "6M", hi: "6 महीने", en: "6 months", rs: 250 },
-    { k: "1Y", hi: "1 साल", en: "1 year", rs: 500, tag: "लोकप्रिय" },
-    { k: "LT", hi: "लाइफ़टाइम", en: "Lifetime", rs: 1000, tag: "सबसे बचत" }
-  ];
   /* ───────── भाषा ───────── */
   let lang = store.get("lang", "hi");
   const T = (hi, en) => lang === "en" ? en : hi;
@@ -187,58 +179,8 @@
   }
 
   /* ───────── फ़्री / प्रीमियम ───────── */
-  const B32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const SECRET = "fca183cd9c6ce8fd02b50b7ab18edaee";
-  // ऐप-ID: फ़ोन में ANDROID_ID से पक्का (दोबारा इंस्टॉल/डेटा मिटाने पर भी वही); ब्राउज़र-जाँच में localStorage वाला
-  let appId = "";
-  try { const dv = window.Android && Android.deviceId ? String(Android.deviceId() || "") : ""; if (dv) appId = idFrom(dv); } catch (e) {}
-  if (!appId) appId = store.get("appid", "");
-  if (!appId) appId = Array.from({ length: 8 }, () => B32[Math.floor(Math.random() * 32)]).join("");
-  store.set("appid", appId);
-  function idFrom(dv) { const hx = sha256("alfa-mindmap|" + dv).slice(0, 10); let n = BigInt("0x" + hx), r = ""; for (let i = 0; i < 8; i++) { r = B32[Number(n & 31n)] + r; n >>= 5n; } return r; }
-  const appIdFmt = () => appId.slice(0, 4) + "-" + appId.slice(4);
-  function sha256(str) {
-    const rr = (v, a) => (v >>> a) | (v << (32 - a));
-    const by = new TextEncoder().encode(str), K = [], H = [];
-    for (let c = 2, p = 0; p < 64; c++) {
-      let pr = true; for (let d = 2; d * d <= c; d++) if (c % d === 0) { pr = false; break; }
-      if (pr) { if (p < 8) H[p] = (Math.pow(c, 1 / 2) * 4294967296) | 0; K[p++] = (Math.pow(c, 1 / 3) * 4294967296) | 0; }
-    }
-    const l = by.length, bl = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(bl); m.set(by); m[l] = 0x80;
-    const dv = new DataView(m.buffer), bits = l * 8; dv.setUint32(bl - 4, bits >>> 0); dv.setUint32(bl - 8, Math.floor(bits / 4294967296));
-    const w = new Array(64);
-    for (let i = 0; i < bl; i += 64) {
-      let [a, b, c, d, e, f, g, h] = H;
-      for (let j = 0; j < 64; j++) {
-        if (j < 16) w[j] = dv.getUint32(i + j * 4);
-        else { const x = w[j - 15], y = w[j - 2]; w[j] = (w[j - 16] + (rr(x, 7) ^ rr(x, 18) ^ (x >>> 3)) + w[j - 7] + (rr(y, 17) ^ rr(y, 19) ^ (y >>> 10))) | 0; }
-        const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + w[j]) | 0;
-        const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-      }
-      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-    }
-    return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
-  }
-  function codeHash(id, exp) { // पहले 40 bit → 8 अक्षर
-    const hx = sha256(`${SECRET}|${id}|${exp}`).slice(0, 10);
-    let n = BigInt("0x" + hx), s = "";
-    for (let i = 0; i < 8; i++) { s = B32[Number(n & 31n)] + s; n >>= 5n; }
-    return s;
-  }
-  const todayNum = () => { const d = new Date(); return (d.getFullYear() % 100) * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-  function checkCode(raw) { // कोड = YYMMDD + 8 अक्षर
-    const c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (!/^\d{6}[A-Z0-9]{8}$/.test(c)) return null;
-    const exp = c.slice(0, 6), h = c.slice(6);
-    if (+exp < todayNum()) return { expired: true, exp };
-    if (h === codeHash(appId, exp) || h === codeHash("ALL", exp)) return { exp };
-    return null;
-  }
-  const expTxt = e => e === "991231" ? T("लाइफ़टाइम", "Lifetime") : `${e.slice(4, 6)}-${e.slice(2, 4)}-20${e.slice(0, 2)}`;
-  let premCache = null;
-  function premium() { const _q = new URLSearchParams(location.search).get("pro"); if (_q === "1") return true; if (_q === "0") return false; if (premCache === null) { const p = store.get("prem", null); premCache = !!(p && p.exp && +p.exp >= todayNum() && checkCode(p.code)); } return premCache; }
+  // ताला और PRO दोनों ऐप के हाथ: ?pro=1 = सब खुला; नहीं तो केवल ऐप की भेजी सूची (FREE)। यहाँ कोई कोड, चाबी या भुगतान नहीं।
+  const premium = () => new URLSearchParams(location.search).get("pro") === "1";
   const lockedIn = (c, ti) => { if (premium()) return false; const t = CH_INFO[c] && CH_INFO[c].ch.t[ti]; return !t || !FREE.has(t.k); };
   const chFree = ch => ch.t.some(t => FREE.has(t.k));                       // इस अध्याय में कोई मुफ़्त टॉपिक?
   const startCh = sb => (!premium() && sb.ch.find(chFree)) || sb.ch[0];       // विषय छूने पर: ताला हो तो वह अध्याय जिसमें मुफ़्त टॉपिक है
@@ -289,7 +231,7 @@
     </div>
 `;
     if (!prem) s += `<button class="prem-bn" data-act="unlock"><span>👑</span><div><b>${T("सभी टॉपिक खोलें", "Unlock all topics")}</b>${T(`${FREE.size} टॉपिक मुफ़्त · बाकी प्रीमियम में`, `${FREE.size} topics free · rest in Premium`)}</div><i>➜</i></button>`;
-    else s += `<div class="prem-ok">👑 ${T("प्रीमियम चालू", "Premium active")} · ${store.get("prem") ? expTxt(store.get("prem").exp) + " " + T("तक", "till") : T("OPrep प्रो", "OPrep Pro")}</div>`;
+    else s += `<div class="prem-ok">👑 ${T("प्रीमियम चालू", "Premium active")} · ${T("OPrep प्रो", "OPrep Pro")}</div>`;
     s += `<div class="hsec">📈 ${T("मेरी पढ़ाई", "My study")}</div>
     <div class="mine">
       <button data-act="list" data-k="read"><b>${doneN}</b><span>✅ ${T("पढ़ लिया", "Read")}</span></button>
@@ -348,7 +290,7 @@
       <div class="dr-h">⚙️ ${T("ऐप", "App")}</div>
       <div class="dr-l"><i>🌐</i>${LANGSEG}</div>
       <button class="dr-i" data-act="theme"><i>${document.body.classList.contains("light") ? "☀️" : "🌙"}</i><div><b>${T("थीम: दिन / रात", "Theme: day / night")}</b></div></button>
-      <button class="dr-i" data-act="unlock"><i>👑</i><div><b>${prem ? T("प्रीमियम चालू", "Premium active") : T("प्रीमियम लें", "Get Premium")}</b>${prem ? `<span>${store.get("prem") ? expTxt(store.get("prem").exp) + " " + T("तक", "till") : T("OPrep प्रो", "OPrep Pro")}</span>` : ""}</div></button>
+      <button class="dr-i" data-act="unlock"><i>👑</i><div><b>${prem ? T("प्रीमियम चालू", "Premium active") : T("प्रीमियम लें", "Get Premium")}</b>${prem ? `<span>${T("OPrep प्रो", "OPrep Pro")}</span>` : ""}</div></button>
       <button class="dr-i" data-act="welcome"><i>❓</i><div><b>${T("कैसे इस्तेमाल करें", "How to use")}</b></div></button>
       <button class="dr-i" data-act="feedback"><i>🚩</i><div><b>${T("फ़ीडबैक / गलती बताएँ", "Feedback / report")}</b></div></button>
       <button class="dr-i" data-act="about"><i>ℹ️</i><div><b>${T("हमारे बारे में", "About us")}</b></div></button>
@@ -383,37 +325,12 @@
   }
 
   /* ───────── अनलॉक स्क्रीन ───────── */
-  let planSel = 2, unlT = null;
-  function openUnlock(t) {
-    if (t !== undefined) unlT = t; else t = unlT;
-    const prem = premium(), p = store.get("prem", null);
-    $("#unlBody").innerHTML = prem ? `<div class="un-big">👑</div><h2>${T("प्रीमियम चालू है", "Premium is active")}</h2>
-      <p class="un-p">${T("सभी विषयों के सब टॉपिक खुले हैं।", "All topics of all subjects are unlocked.")} ${p ? expTxt(p.exp) + " " + T("तक मान्य।", "valid till.") : T("OPrep प्रो से खुले हैं।", "Unlocked with OPrep Pro.")}</p>
-      <div class="un-id">${T("आपका ऐप-ID", "Your app ID")}: <b>${appIdFmt()}</b></div>
+    function openUnlock(t) { // ऐप में यह पन्ना दिखता ही नहीं: खुलते ही ऐप अपना PRO पन्ना लाता है (mind_map.dart)
+    $("#unlBody").innerHTML = premium() ? `<div class="un-big">👑</div><h2>${T("प्रीमियम चालू है", "Premium is active")}</h2>
+      <p class="un-p">${T("सभी विषयों के सब टॉपिक खुले हैं।", "All topics of all subjects are unlocked.")}</p>
       <button class="cta" data-act="closeUnlock">${T("ठीक है", "OK")}</button>` :
-      `<div class="un-hd"><span>🔒</span><div><b>${t ? `${t.icon} ${esc(tTitle(t))}` : T("प्रीमियम", "Premium")}</b><small>${T(`${FREE.size} टॉपिक मुफ़्त · प्रीमियम में सातों विषय पूरे`, `${FREE.size} topics free · Premium opens all seven subjects`)}</small></div></div>
-      <div class="un-st"><i>1</i>${T("प्लान चुनें", "Choose a plan")}</div>
-      <div class="un-plans">${PLANS.map((pl, i) => `<button class="un-pl${i === planSel ? " on" : ""}" data-act="plan" data-i="${i}">${pl.tag ? `<em>${T(pl.tag, pl.k === "LT" ? "Best value" : "Popular")}</em>` : ""}<b>₹${pl.rs}</b><span>${T(pl.hi, pl.en)}</span></button>`).join("")}</div>
-      <div class="un-st"><i>2</i>${T("UPI से भुगतान करें", "Pay by UPI")}</div>
-      <button class="cta" data-act="upiPay">💳 ${T(`UPI से ₹${PLANS[planSel].rs} भरें`, `Pay ₹${PLANS[planSel].rs} by UPI`)} <span>➜</span></button>
-      <div class="un-upi">${T("UPI ID", "UPI ID")}: <b>${UPI.pa}</b><button data-act="copyUpi">📋 ${T("कॉपी", "Copy")}</button></div>
-      <div class="un-st"><i>3</i>${T("स्क्रीनशॉट + ऐप-ID WhatsApp पर भेजें", "Send screenshot + app ID on WhatsApp")}</div>
-      <div class="un-id2"><span>${T("आपका ऐप-ID", "Your app ID")}</span><b>${appIdFmt()}</b><button data-act="copyId">📋</button></div>
-      <button class="cta wa" data-act="waPrem">💬 ${T("WhatsApp पर भेजें", "Send on WhatsApp")}</button>
-      <div class="un-st"><i>4</i>${T("मिला हुआ कोड डालें", "Enter the code you get")}</div>
-      <div class="un-code"><div><input id="ucode" type="text" inputmode="text" autocomplete="off" placeholder="${T("जैसे 270131-ABCD-EFGH", "e.g. 270131-ABCD-EFGH")}"><button data-act="ucheck">${T("खोलें", "Unlock")}</button></div>
-        <small id="umsg"></small></div>
-      <p class="un-note">${T("कोड केवल इसी फ़ोन पर चलेगा। मदद", "The code works only on this phone. Help")}: 📞 ${LINKS.phone}</p>`;
+      `<div class="un-hd"><span>🔒</span><div><b>${t ? `${t.icon} ${esc(tTitle(t))}` : T("प्रीमियम", "Premium")}</b><small>${T("यह टॉपिक OPrep PRO में है।", "This topic is part of OPrep PRO.")}</small></div></div>`;
     $("#unl").classList.add("on"); $("#unlBody").scrollTop = 0;
-  }
-  function tryUnlock() {
-    const v = $("#ucode").value, r = checkCode(v), m = $("#umsg");
-    if (!r) { m.textContent = T("❌ कोड सही नहीं है। ऐप-ID के साथ WhatsApp करें।", "❌ Invalid code. WhatsApp us with your app ID."); m.className = "bad"; return; }
-    if (r.expired) { m.textContent = T("⌛ यह कोड पुराना हो चुका है।", "⌛ This code has expired."); m.className = "bad"; return; }
-    store.set("prem", { code: v, exp: r.exp }); premCache = null;
-    toast(T("👑 प्रीमियम चालू! सभी टॉपिक खुल गए।", "👑 Premium active! All topics unlocked."));
-    $("#unl").classList.remove("on");
-    rebuildAll();
   }
 
   /* ───────── माइंड मैप: नोड-ढाँचा ───────── */
@@ -1197,12 +1114,6 @@ markLang();
       case "closeAbout": $("#about").classList.remove("on"); break;
       case "unlock": closeDrawer(); openUnlock(null); break;
       case "closeUnlock": $("#unl").classList.remove("on"); break;
-      case "ucheck": tryUnlock(); break;
-      case "waPrem": { const pl = PLANS[planSel]; openExt(waUrl(`नमस्ते ALFA Academy 🙏\nमैंने ${APP_NAME} का प्रीमियम लिया है।\nप्लान: ${pl.hi} (₹${pl.rs})\nमेरा ऐप-ID: ${appIdFmt()}\nभुगतान का स्क्रीनशॉट साथ में भेज रहा/रही हूँ।`), "WhatsApp"); break; }
-      case "plan": { planSel = +a.dataset.i; const y = $("#unlBody").scrollTop; openUnlock(); $("#unlBody").scrollTop = y; break; }
-      case "upiPay": { const pl = PLANS[planSel]; const q = new URLSearchParams({ pa: UPI.pa, pn: UPI.pn, am: String(pl.rs), cu: "INR", tn: `MindMap ${pl.k} ${appId}` }); openExt("upi://pay?" + q.toString().replace(/\+/g, "%20").replace(/%40/g, "@"), "UPI"); break; }
-      case "copyUpi": copyTxt(UPI.pa, T("UPI ID कॉपी हो गई", "UPI ID copied")); break;
-      case "copyId": copyTxt(appIdFmt(), T("ऐप-ID कॉपी हो गया", "App ID copied")); break;
       case "openMap": openMap(); break;
       case "home": closeSheet(); show("home"); buildHome(); break;
       case "zin": zoomAt(1.3); break;
@@ -1261,7 +1172,6 @@ markLang();
   });
   $("#imgvImg").addEventListener("click", () => $("#imgv").classList.toggle("z"));
   $("#sq").addEventListener("input", e => runSearch(e.target.value));
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ucode") tryUnlock(); });
   window.addEventListener("resize", () => { if ($("#map").classList.contains("on")) lastFocus && lastFocus.n.want ? focusNode(lastFocus.n, lastFocus.withKids) : fitAll(); });
 
   /* Android का "वापस" बटन: सबसे ऊपर वाली परत बंद करो; होम पर हो तो ऐप बंद */
@@ -1281,7 +1191,7 @@ markLang();
     return false;
   };
   // ब्राउज़र में जाँच के लिए (ऐप में नहीं चाहिए)
-  window.__alfa = { map, openMap, toggle, openSection, openFull, openQuiz, qStart, qAnswer, qEnd, revealSection, fitAll, focusNode, setTheme, loadChap, bind, goTopic, md, lab, sha256, codeHash, checkCode, appId: () => appId, startFc, openUnlock, marks, get D() { return D; }, get CID() { return CID; }, get LS() { return LS; }, get SS() { return SS; }, CH };
+  window.__alfa = { map, openMap, toggle, openSection, openFull, openQuiz, qStart, qAnswer, qEnd, revealSection, fitAll, focusNode, setTheme, loadChap, bind, goTopic, md, lab, startFc, openUnlock, marks, get D() { return D; }, get CID() { return CID; }, get LS() { return LS; }, get SS() { return SS; }, CH };
 
   // ऐप की भाषा जब बदले (?lang=), तब माइंड मैप भी एक बार उसी में; उसके बाद छात्र का अपना चुनाव चलता है
   const appLang = new URLSearchParams(location.search).get("lang");
