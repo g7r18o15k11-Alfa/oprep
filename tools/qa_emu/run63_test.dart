@@ -516,6 +516,10 @@ Future<void> modeEvents() async {
     await back();
     check('समाचार से बैक', atRoot);
   });
+  await modeRec(0);
+}
+
+Future<void> modeRec(int min) async {
   // 5. रिकॉर्डिंग छोटी
   await part('रिकॉर्डिंग', () async {
     unawaited(startAppRecording(ctx));
@@ -532,12 +536,20 @@ Future<void> modeEvents() async {
     await wait(t, 6000);
     await shot(t, 'ev_rec_live');
     HomeShellState.current!.setTab(1);
+    if (min > 0) {
+      for (var i = 0; i < min * 3; i++) {
+        HomeShellState.current!.setTab([0, 1, 4, 6][i % 4]);
+        await wait(t, 19000);
+        if (!RecordingController.instance.recording) return check('रिकॉर्डिंग बीच में बंद', false, i);
+      }
+    }
     await wait(t, 6000);
     await RecordingController.instance.stop();
     await until(t, 'सहेजी', () => RecordingController.instance.state == RecState.saved, sec: 40);
     await wait(t, 5000);
     await shot(t, 'ev_rec_share');
-    say('SAVE movies ls -la /sdcard/Movies/OPrep /sdcard/Movies /sdcard/DCIM');
+    say('SAVE movies ls -laR /sdcard/Movies /sdcard/DCIM');
+    await wait(t, 3000);
     await back();
   });
 }
@@ -565,6 +577,8 @@ void main() {
         await modeKill2();
       case 'screens':
         await modeScreens();
+      case 'rec':
+        await modeRec(5);
       case 'events':
         await modeEvents();
     }

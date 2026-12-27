@@ -215,6 +215,8 @@ if "check" in PARTS:
     drive("kill2")
     say("वही APK दोबारा ऊपर से:", adb("install", "-r", "-g", NEW, t=400).splitlines()[-1:])
     drive("kill2", "again")
+if "rec" in PARTS:
+    drive("rec", limit=900)
 if "events" in PARTS:
     drive("events", limit=1500)
 if "screens" in PARTS:
