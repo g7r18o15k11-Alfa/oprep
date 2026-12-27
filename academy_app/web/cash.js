@@ -5,7 +5,10 @@
 (function (G) {
   'use strict';
   const accOf = m => m === 'नकद' ? 'cash' : 'bank', day = d => Math.round(Date.parse(d + 'T00:00Z') / 864e5);
-  const fees = (pays, name) => pays.filter(p => p.amt && !p.void).map(p => ({ id: 'fee:' + p.no, date: p.date, time: p.time || '', dir: 'in', amt: p.amt, acc: accOf(p.mode), head: 'फ़ीस', to: name(p.key), utr: p.utr, src: 'fee', no: p.no, key: p.key }));
+  /** रसीद में नकद और UPI कितना-कितना; दोनों साथ हों तो तरीका "नकद 500 + UPI 1000" लिखा रहता है */
+  const parts = (mode, amt) => { const m = /^नकद (\d+) \+ UPI (\d+)$/.exec(mode || ''); return m && +m[1] + +m[2] === amt ? { cash: +m[1], bank: +m[2], mix: 1 } : accOf(mode) === 'cash' ? { cash: amt, bank: 0 } : { cash: 0, bank: amt }; }, mixT = (cash, amt) => `नकद ${cash} + UPI ${amt - cash}`;
+  const fees = (pays, name) => pays.filter(p => p.amt && !p.void).flatMap(p => { const x = parts(p.mode, p.amt); return ['cash', 'bank'].filter(a => x[a]).map(a => fee1(p, name, x[a], a, x.mix && a === 'bank' ? ':u' : '')); });
+  const fee1 = (p, name, amt, acc, sf) => ({ id: 'fee:' + p.no + sf, date: p.date, time: p.time || '', dir: 'in', amt, acc, head: 'फ़ीस', to: name(p.key), utr: acc === 'bank' ? p.utr : '', src: 'fee', no: p.no, key: p.key });
   const live = list => { const old = new Set(list.map(e => e.fix).filter(Boolean)); return list.filter(e => !old.has(e.id) && !e.del); };   // सुधारी या रद्द की गई पुरानी एंट्री गिनती से बाहर, पर दिखती रहती है; del = रद्द करने वाली ₹0 की पंक्ति
   const sum = (l, dir, acc) => l.reduce((a, e) => a + (e.dir === dir && (!acc || e.acc === acc) ? e.amt : 0), 0);
   /** किसी दिन के अंत का बाकी: शुरुआती रक़म + आया − गया */
@@ -23,6 +26,6 @@
   }
   /** वही रसीद दोबारा आई (दो फ़ोल्डरों से)? */
   const seen = (r, list) => list.some(x => x.file !== r.file && (utr(r.utr) && utr(x.utr) === utr(r.utr)));
-  G.CASH = { fees, live, sum, balance, match, seen, accOf };
+  G.CASH = { fees, live, sum, balance, match, seen, accOf, parts, mixT };
   if (typeof module !== 'undefined') module.exports = G.CASH;
 })(typeof window !== 'undefined' ? window : globalThis);

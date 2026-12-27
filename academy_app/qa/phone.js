@@ -8,6 +8,7 @@ exports.stop = () => srv.close();
 exports.phone = async (br, F, o = {}) => {
   const c = await br.newContext({ viewport: o.vp || { width: 384, height: 780 }, deviceScaleFactor: o.dsf || 1, permissions: ['camera'], timezoneId: 'Asia/Kolkata', locale: 'hi-IN' }), p = await c.newPage(), ph = { c, p, sent: [], sms: [], files: [], errs: [], smsFail: 0 };
   if (o.time) await p.clock.install({ time: new Date(o.time) });
+  if (o.cfg) await p.route('**/config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.ALFA_CFG=' + JSON.stringify(o.cfg) }));
   await p.exposeFunction('nHttp', async (url, opt) => { const r = await F.http(url, opt || {}); return r.bin ? { status: 200, b64: r.bin.toString('base64') } : { status: r.status, body: JSON.stringify(r.json || {}) }; });
   await p.exposeFunction('nEv', (k, v) => { ph[k].push(v); return ph.smsFail; });
   await p.addInitScript(() => {

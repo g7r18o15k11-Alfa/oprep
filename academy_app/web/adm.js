@@ -24,7 +24,7 @@ const admDd = (k, l, t, w) => admLb(k, l, dd(t || (S.f[k] ? esc(X(S.f[k])) : L('
 const admIn = (k, l, x, w) => admLb(k, l, `<input class="fi" id="f_${k}" data-i="${k}" aria-label="${esc(l)}" value="${esc(S.f[k] || '')}" ${x || ''}>`, w);
 const TEL = 'inputmode="numeric" maxlength="14"', admNo = (n, t, r) => h24(`<i class="no1">${n}</i>${t}`, r);
 /** पहले से लिखे नाम सुझाव में, ताकि एक ही जगह दो तरह न लिखी जाए */
-const admSg = k => `<datalist id="dl_${k}">${[...new Set((k === 'dist' ? Object.values(DIST) : []).concat(D.S.map(col(k)[3])).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+const admSg = k => `<datalist id="dl_${k}">${[...new Set(LT.get(k))].sort().map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
 const btAmt = b => rs(b.amt != null ? b.amt : S.R[b.pl]);
 const OPT = { gender: ['पुरुष', 'महिला', 'अन्य'], cat: ['Gen', 'OBC', 'EBC', 'SC', 'ST'], qual: ['10वीं', '12वीं', 'स्नातक'], hostel: ['हाँ', 'ना'] };
 
@@ -35,7 +35,7 @@ function admFee(o) {
   const q = takeCalc(o), t = admT(), has = q.all.some(l => l.k === 'mon'), nx = !hg && FEE.nextDue(q.fee, [], T, S.R), can = !has && st !== 'wait' && FEE.ahead(q.fee, [], T, S.R, 3).length;
   return `${one ? `<div class="pad g2">${btn('admPl', FEE.suggest(f), PL[FEE.suggest(f)]() + L(' हर महीने', ' a month'), hg ? '' : 'on')}${btn('admPl', 'hg', L('एकमुश्त ', 'One-time ') + rs(S.R.hg), hg ? 'on' : '')}</div>` : ''}${hg ? '' : `<div class="pad g2">${dd(whenT(f.when), L('फ़ीस', 'Fee'), 'admWn')}${dd(ADS(f)[st], L('कब से', 'From'), 'admSt')}</div>`}
 ${invoice(q, hg || has ? '' : thin(L('महीने की फ़ीस ', 'Monthly fee ') + rs(full), st === 'wait' ? L('आने पर बैच पन्ने से शुरू कीजिए', 'Start it from the batch page on arrival') : nx ? L('पहली फ़ीस ', 'First due by ') + dt(nx.due) + L(' तक', '') : '', can ? btn('tkMon', '', L('अभी लें', 'Take now')) : ''))}
-<div class="pad ${t.mode === 'UPI' ? 'g2' : ''}">${dd(X(t.mode), L('कैसे', 'By'), 'tkMode')}${t.mode === 'UPI' ? `<input class="fi" id="f_utr" data-i="utr" maxlength="22" placeholder="${L('UTR (हो तो)', 'UTR (if any)')}" aria-label="UTR" value="${esc(t.utr || '')}">` : ''}</div><p class="nt" id="left">${takeNote(q)}</p>`;
+${payHow(q)}<p class="nt" id="left">${takeNote(q)}</p>`;
 }
 SH.adm = o => {
   o.k = S.f.key || NEW; const f = S.f, ed = f.key, neu = !ed && !f.old, sh = !ed && pref.admS, ph = f._ph || (ed && PH.has(ed) && PH.url(ed)), g = (...l) => `<div class="g2">${l.join('')}</div>`, same = !f.waOff, bt = S.bt.find(b => b.n === f.batch);
@@ -49,7 +49,7 @@ ${admNo(2, L('संपर्क और पता', 'Contact and address'))}<div
 ${admNo(3, L('एडमिशन', 'Admission'))}<div class="pad frm">${tg}${own}${bh}${dts}</div>`;
   const short = `${admNo(1, L('छात्र', 'Student'), L('बाकी खाने बाद में छात्र के पन्ने पर', 'Fill the rest later on the student page'))}<div class="pad frm"><div class="admph">${photo}<div>${admIn('name', L('छात्र का नाम', 'Student name'))}${admIn('mobile', L('मोबाइल', 'Mobile'), TEL)}</div></div>${g(tg, dts)}${own}${bh}</div>`;
   const q = neu && f.batch && takeCalc(o);
-  return page(`<h2 class="cen"><small>ALFA ACADEMY</small>${ed ? L('फ़ॉर्म बदलें', 'Edit form') : L('एडमिशन फ़ॉर्म', 'Admission form')}</h2>${ed ? '' : `<button class="hb" ${act1('admS', sh ? '' : '1')}>${sh ? L('पूरा फ़ॉर्म', 'Full form') : L('छोटा फ़ॉर्म', 'Short form')}</button>`}`, (sh ? short : full) + (neu ? admNo(sh ? 2 : 4, L('फ़ीस', 'Fee'), bt && f.hostel !== 'हाँ' ? esc(X(bt.n)) + ' ' + btAmt(bt) : f.hostel === 'हाँ' ? L('हॉस्टल पैकेज ', 'Hostel package ') + rs(S.R.hostel) : '') + admFee(o) : ''),
+  return page(`<h2 class="cen"><small>ALFA ACADEMY</small>${ed ? L('फ़ॉर्म बदलें', 'Edit form') : L('एडमिशन फ़ॉर्म', 'Admission form')}</h2>${ed ? '' : `<button class="hb" ${act1('admS', sh ? '' : '1')}>${sh ? L('पूरा फ़ॉर्म', 'Full form') : L('छोटा फ़ॉर्म', 'Short form')}</button>`}`, DR.strip(o) + (sh ? short : full) + (neu ? admNo(sh ? 2 : 4, L('फ़ीस', 'Fee'), bt && f.hostel !== 'हाँ' ? esc(X(bt.n)) + ' ' + btAmt(bt) : f.hostel === 'हाँ' ? L('हॉस्टल पैकेज ', 'Hostel package ') + rs(S.R.hostel) : '') + admFee(o) : ''),
     neu ? `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px">${btn('admLater', '', L('फ़ीस बाद में', 'Fee later'))}${btn('admPay', '', `<span id="tk">${q ? takeT(q) : L('दाख़िला और रसीद', 'Admit and receipt')}</span>`, 'go')}</div>` : btn('admOk', '', L('सहेजें', 'Save') + (nl ? `<small style="font-weight:500;margin-left:6px">${nl}</small>` : ''), 'pri', 'style="width:100%"'),
     ed ? '' : `<div class="tb"><button class="on">${L('नया फ़ॉर्म', 'New form')}</button><button ${act1('admLs')}>${L('छात्र ', 'Students ')}${act().length}</button></div>`);
 };
@@ -68,7 +68,7 @@ Object.assign(A, {
     if (k === 'batch') return menu(S.bt.filter(b => b.on).map(b => [b.n, esc(X(b.n)), btAmt(b), on(b.n)]), v => A.admBt(v), { w: 60 });
     if (k === 'hostel') return menu([['ना', L('नहीं', 'No'), '', on('ना')], ['', L('अभी तय नहीं', 'Not decided yet'), L('बाद में बताएँगे', 'Later'), f.hostel ? '' : 'on'], ['हाँ', L('हाँ', 'Yes'), f.gender === 'महिला' ? L('केवल लड़कों के लिए', 'Boys only') : rs(S.R.hostel) + L(', पढ़ाई और फ़िज़िकल साथ', ', classes included'), f.gender === 'महिला' ? 'off' : on('हाँ')]], v => { if (v === 'हाँ') return A.admBt('हॉस्टल'); f.hostel = v; admRe(); }, { w: 80 });
     if (k === 'target') return menu(exams().map(x => [x, esc(X(x)), '', !f.tOwn && x === f.target ? 'on' : '']).concat([['*', L('और कोई, ख़ुद लिखें', 'Another, write it')]]), v => { f.tOwn = v === '*' ? 1 : 0; f.target = v === '*' ? '' : v; admRe(); });
-    menu([...new Set(OPT[k].concat(f[k] || []))].map(v => [v, esc(X(v)), '', on(v)]), v => { f[k] = v; if (k === 'gender' && v === 'महिला' && f.hostel === 'हाँ') { f.hostel = 'ना'; admRe(); say(L('हॉस्टल केवल लड़कों के लिए है, इसलिए हटा दिया', 'The hostel is for boys only, so it was removed')); } });
+    menu([...new Set((k === 'qual' ? LT.get(k) : OPT[k]).concat(f[k] || []))].map(v => [v, esc(X(v)), '', on(v)]), v => { f[k] = v; if (k === 'gender' && v === 'महिला' && f.hostel === 'हाँ') { f.hostel = 'ना'; admRe(); say(L('हॉस्टल केवल लड़कों के लिए है, इसलिए हटा दिया', 'The hostel is for boys only, so it was removed')); } });
   },
   admPay: () => { const o = tops(), f = S.f, l = admMiss(); if (l) return l; const q = takeCalc(o), e = !q.amt && !q.disc ? L('कितना मिला, लिखिए। पैसा नहीं मिला तो "फ़ीस बाद में" दबाइए', 'Enter the amount. If nothing was paid, press "Fee later"') : takeBad(q); if (e) return say(e); f._pay = 1; return A.admOk(); },
   admLater: () => { S.f._pay = 0; return A.admOk(); },
@@ -76,12 +76,12 @@ Object.assign(A, {
   admOk: dup => {
     const f = S.f; if (admMiss()) return; const bad = telBad(f); if (bad) return say(bad); f.dist = distN(f.dist); if (!f.waOff) f.wa = f.mobile;
     if (f.key) { const s = by(f.key); Y.fill(s, f, true); Object.assign(s, { vil: f.vil || '', pan: f.pan || '', blk: f.blk || '' }); if (f.vil !== f._v0) s.vg = 0; if (f._ph) PH.add(s.key, f._ph); close(); return say(L('बदलाव सहेजा, तीनों ऐप में दिखेगा', 'Saved, visible in all three apps')); }
-    const t = f._t, ud = f._pay === 1 && t.mode === 'UPI' && utrDup(t.utr); if (ud && f._ud !== t.utr) { f._ud = t.utr; return say(L('यह UTR पहले से ' + ud.no + ' (' + nm(ud.key) + ') में है। एक ही भुगतान दो छात्रों का हो, तभी दोबारा दबाइए', 'This UTR is already in ' + ud.no + ' (' + nm(ud.key) + '). Press again only if one payment covers two students')); }
+    const t = f._t, ud = f._pay === 1 && t.mode !== 'नकद' && utrDup(t.utr); if (ud && f._ud !== t.utr) { f._ud = t.utr; return say(L('यह UTR पहले से ' + ud.no + ' (' + nm(ud.key) + ') में है। एक ही भुगतान दो छात्रों का हो, तभी दोबारा दबाइए', 'This UTR is already in ' + ud.no + ' (' + nm(ud.key) + '). Press again only if one payment covers two students')); }
     const m = ALFASync.match(f, D.S), d = m.same ? [m.same] : m.ask; if (dup !== 'ok' && d) return open('dup', { l: d.map(x => x.key) });
     const v = {}; for (const c of ALFASync.COLS) if (f[c]) v[c] = f[c]; delete v.photo; if (!v.wa) v.wa = v.mobile; const s = Y.add(v); if (dup === 'ok') { s._sib = 1; s._not = (d || []).map(x => x.key); }
     dress(s); Object.assign(s, { vil: f.vil || '', pan: f.pan || '', blk: f.blk || '', vg: 0 }); if (f._ph) PH.add(s.key, f._ph);
     if (f.old) { s.fee.noAdm = 1; s.chk = 1; S.stack = S.stack.filter(x => x.t === 'dueIn'); if (tops()) dueMake(tops()); draw(1); say(L('छात्र जुड़ गया। अब बकाया चढ़ाइए', 'Student added. Now add the dues')); syncNow(); return; }
-    Object.assign(s, { chk: 0, fee: { from: f.date, plans: admPlans(f) } }); if (f.lead) { const x = D.leads.find(y => y.id === f.lead); if (x) x.step = 5; }
+    Object.assign(s, { chk: 0, fee: { from: f.date, plans: admPlans(f) } }); LD.join(f.mobile, f.pmobile, f.wa, ...(f.lead && ldBy(f.lead) ? [ldBy(f.lead).num] : []));
     S.stack = []; if (f._pay === 0) A.welcome(s.key); else { newTake(s.key); if (f._pay) S.f = { ...t, uw: undefined }; open('take', { k: s.key, neu: 1, uw: f._pay ? t.utr : '' }); if (f._pay) A.takeOk(); }
     say(f._pay ? L('दाख़िला हुआ, रसीद कट गई। रोल नंबर अभी आ रहा है', 'Admitted and receipt made. The roll number is on its way') : L('दाख़िला हो गया। रोल नंबर अभी आ रहा है', 'Admitted. The roll number is on its way')); syncNow();
   },

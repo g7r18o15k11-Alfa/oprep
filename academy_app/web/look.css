@@ -73,3 +73,7 @@ main>.pad,.full>.sb>.pad{padding:8px 8px 0}.nt{border-left:5px solid var(--gd);b
 .dsc button,.ivadd,.i3{text-align:center}.sh h2.cen{text-align:center;line-height:21px}.sh h2.cen small{display:block;font:800 10.5px/12px var(--ff);letter-spacing:2.3px;color:var(--gdT)}
 .pb i{background:linear-gradient(90deg,var(--nv0),var(--ac))}.bars i{background:linear-gradient(180deg,var(--ac),var(--nv0))}.frm .dd:not(.none) span{font-weight:700;color:var(--ink)}
 .card>.ivadd:last-child{border-bottom:1.6px dashed var(--eg)}
+
+.ldr .tx{display:block;min-width:0}.ld1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ld1 .nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ld1 i{flex:none;font-style:normal;font-size:12.5px}.ld2{display:block;font-size:12.5px;line-height:17px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mixn{display:flex;align-items:center;font-size:15px;padding-left:4px}.mixc{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px;white-space:nowrap}.mixc .fi{flex:1;min-width:0;width:100%}
+.drs{display:flex;align-items:center;gap:8px}.drs>span{flex:1;min-width:0}.drs .ac2{font-weight:700;color:var(--ac);white-space:nowrap}.drr .tx{text-align:left}

@@ -37,13 +37,13 @@ const NEWF = '2026-12-27';
 function dress(x, mk) {
   const set = (k, v) => Object.defineProperty(x, k, { value: v, writable: true, configurable: true, enumerable: false }), f = clone(sDoc('f', x.key)), s = clone(sDoc('s', x.key)) || {};
   if (f) { set('fee', f.fee); set('chk', f.chk ? 1 : 0); } else { const d = x.date || (x.form_at || '').slice(0, 10) || START, neu = d >= NEWF && !x.old_roll, from = d > START ? d : START, b = S.bt.find(q => q.n === x.batch); if (neu) set('fee', { from: d, plans: admPlans({ batch: x.batch, hostel: x.hostel, target: x.target, date: d, ...(x.batch ? {} : { st: 'wait' }) }), ask: 1 }); else set('fee', { from, plans: [{ from, type: x.hostel === 'हाँ' ? 'hostel' : b ? b.pl : FEE.suggest(x), ...(b && b.amt != null && x.hostel !== 'हाँ' ? { amt: b.amt, name: b.n } : {}) }], ...(d < START ? { noAdm: 1 } : {}) }); set('chk', neu ? 0 : 1); }
-  for (const k of ['bed', 'bedAt', 'vil', 'pan', 'blk']) set(k, s[k] || ''); set('vg', s.vg || 0); set('ses', s.ses || null); set('leave', s.leave || []); set('hist', s.hist || []); set('nt', clone(sDoc('n', x.key)) || []); set('del', clone(sDoc('del', x.key)) || null);
+  for (const k of ['bed', 'bedAt', 'vil', 'pan', 'blk']) set(k, s[k] || ''); set('vg', s.vg || 0); { const g = PLACE.of(x.addr); if (g.vil && (!s.vil || s.vg)) { x.vil = g.vil; x.vg = 1; } if (g.blk && !s.blk) x.blk = g.blk; } set('ses', s.ses || null); set('leave', s.leave || []); set('hist', s.hist || []); set('nt', clone(sDoc('n', x.key)) || []); set('del', clone(sDoc('del', x.key)) || null);
   const m = mk && mk[x.key] || { t: [], w: [] }; set('tests', m.t); set('wr', m.w); return x;
 }
 function dressAll() {
   const mk = {}, g = k => mk[k] = mk[k] || { t: [], w: [] };
   for (const k in DOC) if (k.startsWith('mp|')) { const [, key, d] = k.split('|'); g(K(key)).t.push({ d, v: clone(DOC[k].v) }); } else if (k.startsWith('mw|')) { const p = k.split('|'); g(K(p[1])).w.push({ d: p[2], name: p.slice(3).join('|'), ...DOC[k].v }); }
-  for (const k in mk) for (const l of [mk[k].t, mk[k].w]) l.sort((a, b) => a.d < b.d ? -1 : 1); for (const x of Y.list) dress(x, mk);
+  for (const k in mk) for (const l of [mk[k].t, mk[k].w]) l.sort((a, b) => a.d < b.d ? -1 : 1); PLACE.learn(Y.list.map(x => x.addr)); for (const x of Y.list) dress(x, mk);
   const bd = {}; for (const x of Y.list) if (x.bed) { const o = bd[x.bed]; if (!o || x.bedAt + x.key < o.bedAt + o.key) { if (o) o.bed = ''; bd[x.bed] = x; } else x.bed = ''; }      // एक बेड दो फ़ोन से: पहले वाले का रहेगा, दूसरा "बेड नहीं मिला" में दिखेगा
 }
 let cAl = {};
@@ -60,17 +60,17 @@ function fold() {
   /* रोजनामचा: नोट, कॉल, पूछताछ */
   D.notes = []; D.calls = []; const ld = new Map(); for (const r of RW['रोजनामचा']) { const ty = LOGT[r[3]], date = r[1].slice(0, 10), time = r[1].slice(11, 16); if (ty === 1) D.notes.push({ id: r[0], date, time, text: r[7], pic: r[10].startsWith('pic:') ? r[10].slice(4) : '', fix: r[11] }); else if (ty === 2) ld.set(r[0], { id: r[0], name: r[6] || r[5], num: r[5], want: r[7], src: r[2] === APP ? 'hand' : 'call', step: 0, next: date, day: date, at: time, note: r[10] }); else D.calls.push({ date, time, kind: ty, key: K(r[4]), num: r[5], name: r[6], sec: +r[9] || 0, note: r[10] }); }
   for (const k in DOC) if (k.startsWith('l|')) ld.set(k.slice(2), { ...ld.get(k.slice(2)), ...DOC[k].v });
-  const nums = new Set(Y.list.flatMap(s => [s.mobile, s.pmobile, s.wa]).filter(Boolean)); D.leads = [...ld.values()]; for (const l of D.leads) if (!DOC['l|' + l.id] && nums.has(l.num)) l.step = 5;
+  const nums = new Set(Y.list.flatMap(s => [s.mobile, s.pmobile, s.wa]).filter(Boolean)); D.leads = [...ld.values()]; for (const l of D.leads) if (!DOC['l|' + l.id] && nums.has(l.num)) l.step = 5; D.leads = LD.mix(D.leads);
   S.rem = {}; S.told = {}; S.ab = {}; for (const k in DOC) if (k.startsWith('ab|')) { const [, d, q] = k.split('|'); (S.ab[d] = S.ab[d] || { m: {}, e: {}, n: {} })[q] = Object.fromEntries(Object.entries(DOC[k].v).filter(x => x[1]).map(x => [K(x[0]), 1])); }
   for (const k in DOC) if (k.startsWith('r|')) S.rem[K(k.slice(2))] = clone(DOC[k].v); else if (k.startsWith('told|')) { const [, d, q] = k.split('|'); (S.told[d] = S.told[d] || { m: {}, e: {} })[q] = { ...DOC[k].v }; }
   dressAll(); snap();
 }
 
 /* ---------- फ़ोन → पंक्तियाँ ---------- */
-let SN = null; const J = JSON.stringify, lead0 = l => J([l.name, l.num, l.want, l.src, l.step, l.next, l.day, l.at, l.note]);
+let SN = null; const J = JSON.stringify, lead0 = l => J([l.name, l.num, l.want, l.src, l.step, l.next, l.day, l.at, l.note, l.st || '']);
 const sJ = s => ({ f: J({ fee: s.fee, chk: s.chk ? 1 : 0 }), s: J({ bed: s.bed, bedAt: s.bed ? s.bedAt : '', vil: s.vil, pan: s.pan, blk: s.blk, vg: s.vg, ses: s.ses, leave: s.leave, hist: s.hist }), n: J(s.nt), del: J(s.del || null), p: Object.fromEntries(s.tests.map(t => [t.d, J(t.v)])), w: Object.fromEntries(s.wr.map(t => [t.d + '|' + t.name, J({ max: t.max, got: t.got })])), st: s.status || '', b: s.batch || '', h: s.hostel || '' });
 function snap() {
-  SN = { pay: new Map(D.pays.map(p => [p.id, p.void || ''])), cash: new Map(D.cash.map(e => [e.id, J(e)])), staff: Object.fromEntries(D.staff.map(s => [s.key, J([s.name, s.work, s.pay, s.from, s.on])])), rec: Object.fromEntries(D.recs.map(r => [r.file, r.done || ''])), note: new Set(D.notes.map(n => n.id)), lead: Object.fromEntries(D.leads.map(l => [l.id, lead0(l)])), set: Object.fromEntries(SETS.map(k => [k, J(S[k])])), rem: Object.fromEntries(Object.entries(S.rem).map(([k, v]) => [k, J(v)])), told: clone(S.told), ab: clone(S.ab || {}), stu: new Map(Y.list.map(s => [s.key, sJ(s)])), day: T }; ATT.w = {}; ATT.watch(T); if (S.ad) ATT.watch(S.ad);
+  SN = { pay: new Map(D.pays.map(p => [p.id, p.void || ''])), cash: new Map(D.cash.map(e => [e.id, J(e)])), staff: Object.fromEntries(D.staff.map(s => [s.key, J([s.name, s.work, s.pay, s.from, s.on])])), rec: Object.fromEntries(D.recs.map(r => [r.file, r.done || ''])), note: new Set(D.notes.map(n => n.id)), lead: Object.fromEntries(D.leads.filter(l => !l.ws).map(l => [l.id, lead0(l)])), set: Object.fromEntries(SETS.map(k => [k, J(S[k])])), rem: Object.fromEntries(Object.entries(S.rem).map(([k, v]) => [k, J(v)])), told: clone(S.told), ab: clone(S.ab || {}), stu: new Map(Y.list.map(s => [s.key, sJ(s)])), day: T }; ATT.w = {}; ATT.watch(T); if (S.ad) ATT.watch(S.ad);
 }
 /* डायलर की जाँची हुई छलनी (dialer_app/web/src/data.js, e8fd178), वही कोड: केवल वही 12 अंक हटें जो आधार हों, यानी पास में "आधार/Aadhaar/UID" लिखा हो या जाँच-संख्या बैठे।
    रक़म, UTR, खाता, साल और फ़ोन नंबर बचें; अंक दो पंक्तियों के बीच न जुड़ें। छात्र के अपने खाने (नाम, पता) sync.js की कड़ी छलनी से अलग गुज़रते हैं */
@@ -110,7 +110,7 @@ function commit() {
   for (const s of D.staff) if (SN.staff[s.key] !== J([s.name, s.work, s.pay, s.from, s.on])) O.push(['स्टाफ़', [uid('sf:'), s.key, s.name, s.work || '', s.pay, s.from || '', s.on === 0 ? 'छोड़ा' : 'चालू', nowT()]]);
   for (const r of D.recs) if (r.done && SN.rec[r.file] !== r.done) O.push(['रसीद_सुझाव', [uid('rc:'), r.file, r.date || '', r.amt || 0, r.to || '', r.utr || '', r.done, r.cash || '', nowT()]]);
   for (const n of D.notes) if (!SN.note.has(n.id)) log(n.id, isoT(n.date, n.time), 'नोट', '', '', '', n.text, '', n.pic ? 'pic:' + n.pic : '', n.fix);
-  for (const l of D.leads) { if (SN.lead[l.id] === lead0(l)) continue; if (!SN.lead[l.id]) log(l.id, isoT(l.day, l.at), 'नई पूछताछ', '', l.num, l.name, l.want || '', '', l.note || ''); doc('l', l.id, l); }
+  for (const l of D.leads) { if (l.ws || SN.lead[l.id] === lead0(l)) continue; if (!SN.lead[l.id]) log(l.id, isoT(l.day, l.at), 'नई पूछताछ', '', l.num, l.name, l.want || '', '', l.note || ''); doc('l', l.id, l); }
   for (const k of SETS) if (SN.set[k] !== J(S[k])) doc('set', k, S[k]);
   for (const k in S.rem) if (SN.rem[k] !== J(S.rem[k])) doc('r', k, S.rem[k]);
   for (const d in S.told) for (const q in S.told[d]) { const o = (SN.told[d] || {})[q] || {}, x = {}; let n = 0; for (const k in S.told[d][q]) if (!o[k]) { x[k] = S.told[d][q][k]; n++; } if (n) { doc('told', d + '|' + q, x); for (const k in x) log(uid('told:'), isoT(d, x[k]), 'अनुपस्थिति की सूचना', k, '', nm(k), SESN[q], '', ''); } }
@@ -141,7 +141,7 @@ function audit() {
   const a1 = sum(ok, r => +r[4]), a2 = D.pays.filter(p => !p.void).reduce((a, p) => a + p.amt, 0); if (a1 !== a2) bad.push(L(`रसीदों का जोड़ नहीं मिलता: ${rs(a1)} और ${rs(a2)}`, `Receipt totals differ: ${rs(a1)} and ${rs(a2)}`));
   const nos = {}; for (const p of D.pays) nos[p.no] = (nos[p.no] || 0) + 1; for (const k in nos) if (nos[k] > 1) bad.push(L('रसीद नंबर दो बार: ', 'Receipt number used twice: ') + k); const tell = D.pays.filter(p => /\/\d/.test(p.no)).map(p => L('दो फ़ोन से एक ही नंबर बना था, बाद वाली रसीद अब ' + p.no + ' है', 'Two phones made one number, the later receipt is now ' + p.no)); for (const p of D.pays) if (!by(p.key)) bad.push(L('रसीद ' + p.no + ' का छात्र सूची में नहीं है', 'The student of receipt ' + p.no + ' is not on the list'));
   for (const s of D.S) { const b = led(s), pd = paysOf(s.key).filter(p => !p.void && !seen(s, p)).reduce((a, p) => a + p.amt + (p.disc || 0), 0), due = b.ch.reduce((a, c) => a + c.amt, 0); if (b.paid + b.disc !== pd || b.bal - b.adv !== due - pd || b.ch.reduce((a, c) => a + c.left, 0) !== b.bal) bad.push(L('हिसाब नहीं मिलता: ', 'Account mismatch: ') + s.name); }
-  if (S.cashOpen) { const gone = new Set(C.map(r => r[12]).filter(Boolean)), lv = C.filter(r => !gone.has(r[0]) && r[1] >= S.cashOpen.d), f = ok.filter(r => r[2].slice(0, 10) >= S.cashOpen.d), B0 = bal(T); for (const [k, t, cash] of [['cash', 'नकद', 1], ['bank', 'बैंक', 0]]) { const x = S.cashOpen[k] + sum(f, r => (r[7] === 'नकद') === !!cash ? +r[4] : 0) + sum(lv, r => r[5] === t ? (r[3] === 'आया' ? 1 : -1) * +r[4] : 0); if (x !== B0[k]) bad.push(L(`${t} का बाकी नहीं मिलता: ${rs(x)} और ${rs(B0[k])}`, `${k} balance differs: ${rs(x)} and ${rs(B0[k])}`)); } }
+  if (S.cashOpen) { const gone = new Set(C.map(r => r[12]).filter(Boolean)), lv = C.filter(r => !gone.has(r[0]) && r[1] >= S.cashOpen.d), f = ok.filter(r => r[2].slice(0, 10) >= S.cashOpen.d), B0 = bal(T); for (const [k, t] of [['cash', 'नकद'], ['bank', 'बैंक']]) { const x = S.cashOpen[k] + sum(f, r => CASH.parts(r[7], +r[4])[k]) + sum(lv, r => r[5] === t ? (r[3] === 'आया' ? 1 : -1) * +r[4] : 0); if (x !== B0[k]) bad.push(L(`${t} का बाकी नहीं मिलता: ${rs(x)} और ${rs(B0[k])}`, `${k} balance differs: ${rs(x)} and ${rs(B0[k])}`)); } }
   return { bad, tell, n: F.length + C.length };
 }
 
@@ -150,7 +150,7 @@ function settle() { if (S.coach) return; let n = 0; for (const s of Y.list) { if
 
 /* ---------- मिलान ---------- */
 const SY = { busy: 0, err: '', code: '', again: 0, late: 0, bad: [] }; let stm;
-const syncN = () => B.pending() + Y.list.filter(x => x._new || x._d || x._nr).length + Object.keys(PIC.up).length || '';
+const syncN = () => (S.coach ? 0 : LD.n) + B.pending() + Y.list.filter(x => x._new || x._d || x._nr).length + Object.keys(PIC.up).length || '';
 const syncLine = () => SY.busy ? L('मिलान चल रहा है…', 'Syncing…') : SY.err ? SY.err : Y.st.at ? L('आख़िरी मिलान ', 'Last sync ') + agoT(Y.st.at) : L('अभी नहीं मिला', 'Not synced yet'), agoT = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? L('अभी', 'just now') : m < 60 ? m + L(' मिनट पहले', ' min ago') : m < 1440 ? Math.round(m / 60) + L(' घंटे पहले', ' h ago') : Math.round(m / 1440) + L(' दिन पहले', ' days ago'); };
 function syncBar() { const n = syncN(), h = SY.bad.length; if (!h && !SY.err && !(N.bad.length)) return ''; if (S.coach && (h || SY.code === 'GONE')) return `<button class="syb bad" ${act1('sync')}><span class="el">${ASKD()}</span><b>${L('देखें', 'View')}</b></button>`; return `<button class="syb ${h ? 'bad' : ''}" ${act1(SY.code === 'NEED_CONSENT' ? 'allow' : 'sync')}><span class="el">${h ? L('हिसाब की जाँच में गड़बड़: ', 'Account check failed: ') + esc(SY.bad[0]) : esc(SY.err) + (n ? L(` (${n} बदलाव फ़ोन में सुरक्षित)`, ` (${n} changes safe on the phone)`) : '')}</span><b>${SY.code === 'NEED_CONSENT' ? L('अनुमति दें', 'Allow') : L('देखें', 'View')}</b></button>`; }
 const ASKD = () => L('कुछ जाँचना है, निदेशक को दिखाइए', 'Something needs checking, show the director');
@@ -162,12 +162,12 @@ async function sync(full) {
   const step = async f => { try { return await f(); } catch (e) { if (!er) er = e; if (['OFFLINE', 'NEED_CONSENT', 'AUTH', 'HTTP401', 'HTTP403'].includes(e.code)) throw e; } };
   try {
     if (!N.online()) throw Object.assign(new Error(), { code: 'OFFLINE' });
-    await step(() => Y.run()); fold(); settle(); await step(() => B.run(full === true || N.bad.length > 0)); fold(); if (N.bad.length && !er) N.bad.length = 0;
+    await step(() => Y.run()); fold(); settle(); await step(() => B.run(full === true || N.bad.length > 0)); fold(); if (N.bad.length && !er) N.bad.length = 0; if (await step(() => LD.sync())) { fold(); SY.ld = 1; } if (await step(() => LT.sync())) SY.ld = 1;
     if (!S.coach) await step(() => B.summary(act().map(s => { const b = led(s), n = b.ch.find(c => c.left); return [s.key, s.chk ? '' : b.bal, s.chk ? '' : n ? n.due : planNow(s).after || isWait(planNow(s)) ? (FEE.nextDue(s.fee, paysOf(s.key).filter(p => !seen(s, p)), T, S.R) || {}).due || '' : planNow(s).pk ? '' : FEE.addM(CUR, 1) + '-' + p2(S.R.last)]; }), nowT()));
     await step(PIC.push); await step(phPull); if (S.recOn && !S.coach) await step(recPull);
   } catch (e) { if (!er) er = e; }
   SY.busy = 0; if (er) { SY.err = why(er); SY.code = er.code || ''; if (er.photo) SY.err = L('फ़ोटो नहीं चढ़ी: ', 'Photo not uploaded: ') + SY.err; } SY.bad = audit().bad; setAl();
-  if (before !== J([Y.list.length, B.st.tabs, SY.bad]) || er || SY.shown !== SY.err || tops() && tops().t === 'sync') calm(); SY.shown = SY.err; if (SY.again) { SY.again = 0; syncSoon(); }
+  if (before !== J([Y.list.length, B.st.tabs, SY.bad]) || er || SY.ld || SY.shown !== SY.err || tops() && tops().t === 'sync') calm(); SY.shown = SY.err; SY.ld = 0; if (SY.again) { SY.again = 0; syncSoon(); }
 }
 
 /* ---------- फ़ोटो और रसीद की तस्वीरें ---------- */
