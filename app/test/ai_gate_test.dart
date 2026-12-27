@@ -176,6 +176,7 @@ void main() {
   testWidgets('कलम के निशान: सही पंक्ति पर, अंश पर घेरा (पूरी पंक्ति नहीं); न मिले तो पूरी पंक्ति; सीमा से बाहर की पंक्ति पास वाली पर', (t) async {
     final r = FakeRelay()..asks.add((200, answerV12()));
     await _open(t, r);
+    t.view.physicalSize = Size(t.view.physicalSize.width, t.view.physicalSize.height * 1.3); // सारी पंक्तियाँ एक साथ बनी रहें (नीचे शिकायत की पंक्ति भी है)
     AitMarkPainter.lastRects.clear();
     await _ask(t, '360 का 15% कैसे?');
     expect(_marksOf(t, '360 का 10% = 36').single.type, 'circle');

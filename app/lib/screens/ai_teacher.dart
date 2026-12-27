@@ -29,6 +29,7 @@ import '../core/flavor.dart';
 import '../core/l10n.dart';
 import '../core/premium.dart';
 import '../core/tts.dart';
+import '../widgets/ai_report.dart';
 import '../widgets/attract.dart' show LoopBtn;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
@@ -1656,8 +1657,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         key: const ValueKey('ait_board_list'),
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-        itemCount: _items.length + (_busy ? 1 : 0),
-        itemBuilder: (c, i) => i >= _items.length ? _thinking() : _itemView(s, _items[i]),
+        itemCount: _items.length + 1,
+        itemBuilder: (c, i) => i < _items.length ? _itemView(s, _items[i]) : (_busy ? _thinking() : (_doubtId == null ? const SizedBox.shrink() : aiReportLink(c, _reportAnswer))),
       );
     }
     // English UI: रिले का आख़िरी जवाब अब भी देवनागरी में हो (रिले अभी `lang` नहीं समझता) तभी बोर्ड के सिर पर "Hindi only"
@@ -1686,6 +1687,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       ),
     );
   }
+
+  void _reportAnswer() => reportAiAnswer(
+        context,
+        ask: _q,
+        answer: [for (final i in _items) ...[i.text, ...i.lines]].where((x) => x.trim().isNotEmpty).join(' · '),
+        id: _doubtId,
+      );
 
   Widget _thinking() => const Padding(
     padding: EdgeInsets.symmetric(vertical: 10),

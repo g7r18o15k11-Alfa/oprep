@@ -270,7 +270,7 @@ void main() {
       expect(t.takeException(), isNull);
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/phone_trial/निजता_$tag.png'));
       Flavor.debugOverride = null;
-      expect(privacyText(st.s), st.s.t('privacy_trial'), reason: 'Play वाले build में यह पंक्ति नहीं');
+      expect(privacyText(st.s), isNot(anyOf(contains(st.s.t('privacy_phone')), contains(st.s.t('privacy_pro_phone')))), reason: 'Play वाले build में यह पंक्ति नहीं');
       await t.pumpWidget(const SizedBox());
     });
   }

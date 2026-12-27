@@ -25,6 +25,7 @@ import '../core/ai_teacher_api.dart';
 import '../core/flavor.dart';
 import '../core/premium.dart';
 import '../core/tts.dart';
+import '../widgets/ai_report.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import 'ai_teacher_recharge.dart';
@@ -260,6 +261,9 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
   AitQuota? _quota;
   bool _pageReady = false;
 
+  /// पाठ में पूछे डाउट का ताज़ा AI जवाब (नीचे शिकायत की पंक्ति इसी पर)
+  ({String ask, String answer})? _said;
+
   @override
   void initState() {
     super.initState();
@@ -378,6 +382,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
     final a = aiLessonAnswer(r);
     final quota = AitQuota.from(r.json['quota']);
     if (a.ok != null) {
+      setState(() => _said = (ask: q, answer: jsonEncode(a.ok)));
       await _js('window.__oprepAns && window.__oprepAns($id, ${jsonEncode(a.ok)})');
     } else {
       await _js('window.__oprepAns && window.__oprepAns($id, null, ${jsonEncode(a.code)})');
@@ -443,9 +448,14 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
           backgroundColor: kAiLessonBg,
           // पाठ जस का तस पूरे पन्ने पर (अपना शीर्ष/पट्टियाँ पाठ के अंदर हैं)
           body: SafeArea(
-            child: Stack(children: [
-              Positioned.fill(child: over != null ? over(aiLessonUrl()) : WebViewWidget(controller: _c!)),
-              if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+            child: Column(children: [
+              Expanded(
+                child: Stack(children: [
+                  Positioned.fill(child: over != null ? over(aiLessonUrl()) : WebViewWidget(controller: _c!)),
+                  if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+                ]),
+              ),
+              if (_said case final x?) aiReportLink(context, () => reportAiAnswer(context, ask: x.ask, answer: x.answer)),
             ]),
           ),
         ),
