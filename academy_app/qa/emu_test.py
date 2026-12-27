@@ -72,8 +72,8 @@ def why():
 
 
 def crashed():
-    """केवल हमारे ऐप के क्रैश; दूसरे ऐप (जैसे Android 11 का फ़ाइल-चयन) गिरे तो लॉग में लिखना"""
-    a = re.findall(r'FATAL EXCEPTION[\s\S]*?(?=FATAL EXCEPTION|$)', adb('logcat', '-d', '-s', 'AndroidRuntime:E')); ours = [c for c in a if f'Process: {PKG}' in c or 'Process: ' not in c]
+    """केवल हमारे ऐप के क्रैश; दूसरे ऐप (जैसे Android 11 का फ़ाइल-चयन) गिरे तो लॉग में लिखना। ऐप के क्रैश में Android हमेशा "Process: नाम" लिखता है; बिना नाम वाला shell का औज़ार (uiautomator) है"""
+    a = re.findall(r'FATAL EXCEPTION[\s\S]*?(?=FATAL EXCEPTION|$)', adb('logcat', '-d', '-s', 'AndroidRuntime:E')); ours = [c for c in a if f'Process: {PKG}' in c]
     for c in a:
         if c not in ours: say('  दूसरे ऐप का क्रैश:', c[:400].replace('\n', ' | '))
     return ours
