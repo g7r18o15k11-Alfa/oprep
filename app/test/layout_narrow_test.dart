@@ -91,10 +91,12 @@ void main() {
           await t.pumpWidget(app(st, HomeShell(key: ValueKey(exam))));
           await settle(t);
           for (var i = 0; i < 6; i++) {
-            t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
+            // दौड़ वाली परीक्षा में छठा टैब फ़िज़िकल है
+            final id = i == 5 && HomeShellState.hasPhysical(st) ? HomeShellState.physicalTab : i;
+            t.state<HomeShellState>(find.byType(HomeShell)).setTab(id);
             await settle(t);
             final sel = t.getRect(find.byKey(const ValueKey('nav_sel')));
-            final nav = find.byKey(ValueKey('nav_$i'));
+            final nav = find.byKey(ValueKey('nav_$id'));
             _readable(t, nav, 'टैब $i', minPx: 8.5);
             // अक्षर सुनहरी तिरछी किनार (5 dp झुकाव + 1.3 रेखा) के भीतर
             final label = find.descendant(of: nav, matching: find.byType(FittedBox)).last;

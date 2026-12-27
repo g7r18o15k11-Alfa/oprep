@@ -37,7 +37,8 @@ class DiaryTarget {
 
 /// Android का "किनारे से वापस" इशारा इस जगह न चले (MainActivity `gesture_exclude`); null = सामान्य
 void excludeBackGesture(BuildContext context, Rect? r) {
-  final k = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+  // हटाते समय (null) पन्ना बंद हो रहा होता है, तब context से कुछ न पूछें
+  final k = r == null ? 1.0 : MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
   const MethodChannel('oprep/secure').invokeMethod<void>('gesture_exclude', {
     'r': r == null ? null : [for (final v in [r.left, r.top, r.right, r.bottom]) (v * k).round()],
   }).catchError((_) {});

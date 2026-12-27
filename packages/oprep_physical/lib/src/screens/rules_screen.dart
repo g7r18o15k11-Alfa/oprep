@@ -71,8 +71,8 @@ class _EventRules extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(children: [
-              Expanded(child: Text(s.t('else_fail'), style: pBody.copyWith(color: PC.muted))),
-              Text(s.t('fail'), style: numStyle(16, color: PC.redText)),
+              Expanded(child: Text(rule.zeroBelow ? zeroBandText(s, rule) : s.t('else_fail'), style: pBody.copyWith(color: PC.muted))),
+              Text(rule.zeroBelow ? s.f('marks_n', {'n': 0}) : s.t('fail'), style: numStyle(16, color: rule.zeroBelow ? PC.yellowText : PC.redText)),
             ]),
           ),
         ],

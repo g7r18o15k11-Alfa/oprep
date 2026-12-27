@@ -55,6 +55,8 @@ class _BmiScreenState extends State<BmiScreen> {
     return l.last.kg;
   }
 
+  /// मानक की संख्या दो दशमलव तक (162.56 को 162.6 न दिखाए)
+  static String _fmtStd(double? v) => v == null ? '' : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
   static String _fmt(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1));
 
   @override
@@ -282,9 +284,9 @@ class _BmiScreenState extends State<BmiScreen> {
                   Text(s.t(r.groupKey), style: pBody.copyWith(fontSize: 15)),
                   Text(
                     [
-                      if (r.heightCm != null) '${s.t('std_height')} ${_fmt(r.heightCm)} ${s.t('u_cm')}',
-                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmt(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmt(r.chestExpandedCm)}' : ''} ${s.t('u_cm')}',
-                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmt(r.minWeightKg)} ${s.t('u_kg')}',
+                      if (r.heightCm != null) '${s.t('std_height')} ${_fmtStd(r.heightCm)} ${s.t('u_cm')}',
+                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmtStd(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmtStd(r.chestExpandedCm)}' : ''} ${s.t('u_cm')}',
+                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmtStd(r.minWeightKg)} ${s.t('u_kg')}',
                     ].join(' · '),
                     style: pSmall,
                   ),
@@ -305,7 +307,7 @@ class _BmiScreenState extends State<BmiScreen> {
 
   Widget _meets(BodyStandardRow r, double? h, double? w) {
     final problems = <String>[
-      if (h != null && r.heightCm != null && h < r.heightCm!) s.f('short_by', {'d': _fmt(r.heightCm! - h)}),
+      if (h != null && r.heightCm != null && h < r.heightCm!) s.f('short_by', {'d': _fmtStd(r.heightCm! - h)}),
       if (w != null && r.minWeightKg != null && w < r.minWeightKg!) s.f('weight_short', {'d': fmtNum(r.minWeightKg! - w)}),
     ];
     final checked = (h != null && r.heightCm != null) || (w != null && r.minWeightKg != null);

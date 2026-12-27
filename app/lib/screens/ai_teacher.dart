@@ -1410,12 +1410,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     children: [
                       Icon(Icons.bolt_rounded, size: 15, color: q != null && q.left <= 1 ? G.red : G.gold2),
                       Flexible(
-                        child: Text(
-                          q == null || !on ? '—' : free == 0 && q.paidLeft > 0 ? s.f('ait_left_paid', {'n': q.paidLeft}) : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
-                          key: const ValueKey('ait_left'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            q == null || !on ? '—' : free == 0 && q.paidLeft > 0 ? s.f('ait_left_paid', {'n': q.paidLeft}) : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
+                            key: const ValueKey('ait_left'),
+                            maxLines: 1,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
+                          ),
                         ),
                       ),
                     ],
@@ -1779,6 +1782,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               ),
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            s.t('ait_google'),
+            key: const ValueKey('ait_google'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.35),
+          ),
+        ),
       ],
     );
   }
@@ -2411,12 +2423,18 @@ class _PadKey extends StatelessWidget {
               ),
               child: icon != null
                   ? Icon(icon, size: 20, color: fg)
-                  : Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      softWrap: false,
-                      style: TextStyle(fontFamily: size < 19 ? 'Mukta' : 'SpaceGrotesk', fontWeight: size < 19 ? FontWeight.w800 : FontWeight.w700, fontSize: size, color: on ? G.gold1 : fg, height: 1),
+                  // बड़े अक्षर: छोटा हो, कटे नहीं
+                  : Padding(
+                      padding: EdgeInsets.symmetric(horizontal: size < 19 ? 9 : 0),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(fontFamily: size < 19 ? 'Mukta' : 'SpaceGrotesk', fontWeight: size < 19 ? FontWeight.w800 : FontWeight.w700, fontSize: size, color: on ? G.gold1 : fg, height: 1),
+                        ),
+                      ),
                     ),
             ),
           ),
@@ -2460,11 +2478,13 @@ class _HudBox extends StatelessWidget {
               children: [
                 Icon(icon, size: iconOnly ? 24 : 18, color: dim ? G.faint : G.cyan),
                 if (!iconOnly)
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
+                    ),
                   ),
               ],
             ),
@@ -2570,16 +2590,25 @@ class _TeacherRow extends StatelessWidget {
                           style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.onGold, height: 1.2),
                         ),
                       ),
-                      const Spacer(),
-                      Icon(Icons.circle, size: 7, color: statusColor),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          status,
-                          key: const ValueKey('ait_status'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: statusColor, height: 1.2),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              children: [
+                                Icon(Icons.circle, size: 7, color: statusColor),
+                                const SizedBox(width: 4),
+                                Text(
+                                  status,
+                                  key: const ValueKey('ait_status'),
+                                  maxLines: 1,
+                                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: statusColor, height: 1.2),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -2589,7 +2618,7 @@ class _TeacherRow extends StatelessWidget {
                     child: Text(
                       line,
                       key: const ValueKey('ait_line'),
-                      maxLines: compact ? 1 : 3,
+                      maxLines: compact ? 1 : 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 14.5, color: G.text, height: 1.3),
                     ),

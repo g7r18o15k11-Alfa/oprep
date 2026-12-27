@@ -53,14 +53,14 @@ ProPlan? proPlan(String id) => [...kProPlans, ...kOldPlans].where((p) => p.id ==
 /// सुझाई योजना (कार्ड पर "सुझाव"; "सबसे ज़्यादा लिया जाता है" जैसा नकली दावा नहीं)
 const kSuggestedPlan = 'y1';
 
-/// AI टीचर के डाउट (30 दिन): ₹10 = 25, ₹20 = 50, ₹100 = 300। दाम रिले तय करती है; यहाँ केवल दिखाने को।
+/// AI टीचर के डाउट (30 दिन)। गिनती बदलनी हो तो तीन जगह एक साथ: यहाँ, AI-रिले (ait_v14.py, PACKS) और पे-रिले (pay/server.py, PACKS)।
 class DoubtPack {
   const DoubtPack(this.rupees, this.doubts);
   final int rupees, doubts;
   String get id => 'd$rupees';
 }
 
-const kDoubtPacks = [DoubtPack(10, 25), DoubtPack(20, 50), DoubtPack(100, 300)];
+const kDoubtPacks = [DoubtPack(10, 20), DoubtPack(20, 40), DoubtPack(100, 220)];
 
 /// एक चीज़ का दाम; ख़ाली = 0 (साथ में डाउट न लिए हों)
 int planRupees(String plan) => plan.isEmpty ? 0 : isDoubtPack(plan) ? kDoubtPacks.firstWhere((p) => p.id == plan).rupees : proPlan(plan)!.rupees;

@@ -884,24 +884,28 @@ class NoteSourceToggle extends StatelessWidget {
                   ),
                   child: Opacity(
                     opacity: on ? 1 : (ok ? .62 : .42),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      LayoutBuilder(builder: (context, box) {
-                        // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
-                        final two = ok && box.maxWidth < 78;
-                        return FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(two ? label.replaceFirst(' ', '\n') : label,
-                              maxLines: two ? 2 : 1,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
-                        );
-                      }),
-                      if (!ok)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
-                        ),
-                    ]),
+                    // पट्टी की ऊँचाई तय है: बड़े अक्षर (1.3) पर दूसरी पंक्ति बाहर न जाए
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.15,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        LayoutBuilder(builder: (context, box) {
+                          // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
+                          final two = ok && box.maxWidth < 78;
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(two ? label.replaceFirst(' ', '\n') : label,
+                                maxLines: two ? 2 : 1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
+                          );
+                        }),
+                        if (!ok)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
+                          ),
+                      ]),
+                    ),
                   ),
                 ),
               ),

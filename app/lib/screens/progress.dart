@@ -10,7 +10,7 @@ import '../cloud/sync_logic.dart' show boardWeekly, weekKeyIST;
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../engine/progress.dart' show TestRecord;
-import 'package:oprep_physical/oprep_physical.dart' show PetEngine;
+import 'package:oprep_physical/oprep_physical.dart' show PhysicalLog;
 
 import '../core/l10n.dart';
 import '../core/storage.dart';
@@ -446,6 +446,24 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         const SizedBox(width: 8),
         const Expanded(child: Align(alignment: Alignment.centerRight, child: ShotShareButton())),
       ]),
+      // दौड़ वाली परीक्षा में नीचे "रैंक" की जगह "फ़िज़िकल" टैब है, इसलिए रैंक यहाँ सबसे ऊपर (27 दिसं)
+      if (HomeShellState.hasPhysical(st))
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: _drop('rankrow', PX.gold, StatRow(
+            key: const ValueKey('tile_rank'),
+            id: 'rank',
+            index: 0,
+            icon: Icons.emoji_events_rounded,
+            color: const Color(0xFFB8860B),
+            valueColor: G.gold1,
+            label: s.t('pgd_rank'),
+            value: (hero.rank ?? 0).toDouble(),
+            format: (v) => hero.rank == null ? s.t('pgd_rank_see') : '#${v.round()}',
+            open: _row == 'rankrow',
+            onTap: () => _toggleRow('rankrow'),
+          ), () => _heroDetail(context, st, 'rank', hero)),
+        ),
       // 25 दिसं (निदेशक): ग़लतियाँ और कमज़ोर टॉपिक सबसे ऊपर, शुरू से खुला
       // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
       PgSection(
@@ -1041,8 +1059,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         final from = st.progress.week;
         final week = st.coins.rankByDay.entries.where((e) => e.key.compareTo(from) >= 0).fold(0, (a, e) => a + e.value);
         return PgDetailData(
-          cells: [('#${h.rank ?? '-'}', s.t('pgd_rank'), PX.gold), ('$week', s.t('pgd_week_coins'), PX.orange)],
-          lines: [PgLine(Icons.info_outline_rounded, s.t('pgd_rank_how'))],
+          cells: [if (h.rank != null) ('#${h.rank}', s.t('pgd_rank'), PX.gold), ('$week', s.t('pgd_week_coins'), PX.orange)],
+          lines: [PgLine(Icons.info_outline_rounded, s.t(h.rank == null ? 'pgd_rank_none' : 'pgd_rank_how'))],
           action: s.t('pgd_rank_go'),
           actionIcon: Icons.leaderboard_rounded,
           onAction: () => _go('rank', () => HomeShell.goTab(context, 5)),
@@ -1129,7 +1147,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       );
     }
     final e = p.pet.last;
-    final sc = PetEngine.score(e.exam, e.gender, e.results, region: e.region);
+    // आख़िरी नाप अकेले एक इवेंट की भी हो सकती है; कुल हर इवेंट के ताज़ा नतीजे से (फ़िज़िकल पन्ने जैसा)
+    final sc = PhysicalLog(exam: e.exam, gender: e.gender, region: e.region, entries: p.pet, runs: p.runs).standing;
     final entered = sc.events.where((x) => x.entered).length;
     final passed = sc.events.where((x) => x.passed).length;
     final ok = sc.qualified;

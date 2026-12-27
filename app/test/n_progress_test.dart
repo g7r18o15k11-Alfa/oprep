@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/screens/arcade.dart' show gameTune;
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/core/app_state.dart';
@@ -153,11 +154,11 @@ void main() {
         expect(_k('pg_body_$id'), findsOneWidget, reason: id);
         expect(t.takeException(), isNull, reason: id);
       }
-      await _scrollTo(t, 'study');
+      await _open(t, 'study'); // एक समय में एक ही खंड खुला रहता है
       expect(find.text(st.s.t('pg_chart_tap')), findsNothing);
       expect(t.widget<Text>(_k('pg_goal_big')).data, st.s.f('pgr_goal', {'h': 4}));
       expect(t.getSize(_k('pg_goal_big')).height, greaterThanOrEqualTo(20));
-      await _scrollTo(t, 'weak');
+      await _open(t, 'weak');
       final weak = t.widget<PgSection>(find.ancestor(of: _k('pg_body_weak'), matching: find.byType(PgSection)));
       expect(weak.titleColor.r, greaterThan(weak.titleColor.g), reason: 'शीर्षक लाल, सुनहरा नहीं');
       await _open(t, 'weak');
@@ -165,11 +166,9 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('"Fix Mistakes" सुझाव-पट्टी छोटी (≤ 44 dp)', (t) async {
+    testWidgets('ऊपर की सुझाव-पट्टी केवल PET वाले दिन; ग़लतियाँ अपनी पट्टी में पहले से हैं (दोहराव नहीं)', (t) async {
       await _shell(t, tips: true);
-      final strip = _k('pg_tip');
-      expect(strip, findsOneWidget);
-      expect(t.getRect(strip).height, lessThanOrEqualTo(44));
+      expect(_k('pg_tip'), findsNothing);
       await teardown(t);
     });
 
@@ -240,7 +239,7 @@ void main() {
     late FakeMusicPort port;
     setUp(() {
       ProgressTab.tipsEnabled = false;
-      port = FakeMusicPort()..loaded.add('focus');
+      port = FakeMusicPort()..loaded.add(gameTune);
       musicPortOverride = port;
       resetGameMusic();
     });
@@ -250,7 +249,7 @@ void main() {
       resetGameMusic();
     });
 
-    testWidgets('पन्ना खुले तो शांत "focus" संगीत; टैब बदलते ही बंद; लौटने पर फिर', (t) async {
+    testWidgets('पन्ना खुले तो पास हुई धुन; टैब बदलते ही बंद; लौटने पर फिर', (t) async {
       _phone(t, h: 800);
       final st = await makeState(t, level: Level.mid);
       st.streakCelebrated = 1000;
@@ -259,13 +258,13 @@ void main() {
       expect(port.calls.where((c) => c.startsWith('play')), isEmpty, reason: '"आज" टैब पर नहीं');
       t.state<HomeShellState>(find.byType(HomeShell)).setTab(4);
       await settle(t);
-      expect(port.calls.where((c) => c.startsWith('play:focus')), hasLength(1));
+      expect(port.calls.where((c) => c.startsWith('play:$gameTune')), hasLength(1));
       t.state<HomeShellState>(find.byType(HomeShell)).setTab(0);
       await settle(t);
       expect(port.calls.last, 'stop');
       t.state<HomeShellState>(find.byType(HomeShell)).setTab(4);
       await settle(t);
-      expect(port.calls.where((c) => c.startsWith('play:focus')), hasLength(2));
+      expect(port.calls.where((c) => c.startsWith('play:$gameTune')), hasLength(2));
       await teardown(t);
     });
 
@@ -274,8 +273,11 @@ void main() {
       final st = await makeState(t, level: Level.mid);
       await t.pumpWidget(host(st));
       await settle(t);
-      expect(port.calls.where((c) => c.startsWith('play:focus')), hasLength(1));
+      expect(port.calls.where((c) => c.startsWith('play:$gameTune')), hasLength(1));
       await t.tap(find.byKey(const ValueKey('pg_wallet')));
+      await settle(t);
+      expect(port.calls.last, startsWith('play'), reason: 'पहले आँकड़े इसी पन्ने में खुलते हैं');
+      await t.tap(find.byKey(const ValueKey('pgd_go_wallet')));
       await settle(t);
       expect(port.calls.last, 'stop');
       expect(t.state<ProgressTabState>(find.byType(ProgressTab, skipOffstage: false)).musicStarted, isFalse);
@@ -319,7 +321,7 @@ void main() {
       expect(port.calls.where((c) => c.startsWith('play')), isEmpty);
       await t.tap(_k('pg_music'));
       await settle(t);
-      expect(port.calls.where((c) => c.startsWith('play:focus')), hasLength(1));
+      expect(port.calls.where((c) => c.startsWith('play:$gameTune')), hasLength(1));
       // वही एक सेटिंग खेल और फ़्लैश-कार्ड में; पढ़ाई की आवाज़ और बटन की ध्वनि पर कोई असर नहीं
       expect(st.arcade.progress.studyMusicOn, isTrue);
       await t.tap(_k('pg_music'));

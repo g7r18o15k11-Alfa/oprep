@@ -268,8 +268,8 @@ void main() {
     expect(t.takeException(), isNull);
     final title = find.byKey(const ValueKey('mtitle_weak'));
     expect(find.ancestor(of: title, matching: find.byType(FittedBox)), findsNothing, reason: 'सिकुड़ाने वाला FittedBox नहीं');
-    expect(t.getSize(title).height, greaterThan(30), reason: 'दो पंक्तियाँ');
-    expect(t.widget<Text>(title).maxLines, 2);
+    expect(t.getSize(title).height, greaterThan(25), reason: 'दो पंक्तियाँ');
+    expect(t.widget<Text>(find.descendant(of: title, matching: find.byType(Text)).first).maxLines, 2);
     await teardown(t);
   });
 

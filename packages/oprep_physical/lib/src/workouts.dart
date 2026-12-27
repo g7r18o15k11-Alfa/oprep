@@ -191,7 +191,7 @@ class WorkoutLibrary {
       frequency: L('हफ़्ते में 2 बार', 'Twice a week'),
       safety: L('फेंकने से पहले देखें कि सामने कोई न हो; गोला कभी किसी की ओर न फेंकें।', 'Check the landing area is clear before every put; never put towards anyone.'),
     ),
-    // ---------------- LONG JUMP (Daroga) ----------------
+    // ---------------- LONG JUMP (Daroga, Home Guard) ----------------
     Workout(
       id: 'lj_technique',
       event: PetEvent.longJump,

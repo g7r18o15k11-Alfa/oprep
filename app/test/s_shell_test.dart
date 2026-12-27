@@ -79,10 +79,10 @@ void main() {
   setUp(AppDrawer.resetSections);
 
   for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-    testWidgets('हर टैब: PlayerBar → PageTitle → औज़ार-पंक्ति, एक जैसे, $lang ${w.toInt()}', (t) async {
+    testWidgets('हर टैब ("आज" बिना शीर्षक): PlayerBar → PageTitle → औज़ार-पंक्ति, एक जैसे, $lang ${w.toInt()}', (t) async {
       final st = await _shell(t, lang: lang, w: w);
       expect(st.cloud.username, 'aarav_bihar');
-      for (final i in [0, 1, 2, 3, 5, 4]) {
+      for (final i in [1, 2, 3, 5, 4]) {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
         await settle(t);
         expect(t.takeException(), isNull, reason: 'tab $i');

@@ -202,11 +202,15 @@ class AitApi {
 
   String? base;
 
+  /// Drive की पता-फ़ाइल पिछली बार पहुँची? (नेट बंद और रिले बंद में फ़र्क)
+  bool netOk = true;
+
   Map<String, String> get _headers => {'X-App-Id': appId.replaceAll('-', ''), 'X-App-Ver': appVersion, 'Accept': 'application/json'};
 
   /// Drive से आधार-पता। Drive न मिले → आख़िरी अच्छा base; Drive पर base ख़ाली → null (रिले बंद)।
   Future<String?> resolveBase() async {
     final r = await _http('GET', Uri.parse(aitBaseUrl), const {'Accept': 'application/json'}, null, const Duration(seconds: 12));
+    netOk = r.status != 0;
     if (r.status == 200) {
       try {
         final j = jsonDecode(r.body);
@@ -295,6 +299,9 @@ class AitApi {
         'ctx': {'subject': null, 'topic': null, 'level': null},
         'follow': {'doubt_id': doubtId, 'again': true, 'depth': depth.clamp(1, 3), 'prev': prev.length > 900 ? prev.substring(0, 900) : prev, 'q': q, if (expect.isNotEmpty) 'expect': expect},
       });
+
+  /// यह फ़ोन [what] की परख में पहली बार कब दिखा → {first: ms} (रिले v1.4; पुराना रिले 404)
+  Future<AitResult> trial(String what, Map<String, Object?> phone) => _call('POST', '/trial', {'what': what, ...phone}, const Duration(seconds: 15));
 
   Future<AitResult> redeem(String code) => _call('POST', '/redeem', {'code': code.trim()}, const Duration(seconds: 20));
 }

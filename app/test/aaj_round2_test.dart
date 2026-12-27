@@ -114,9 +114,8 @@ void main() {
       expect(bar, findsOneWidget);
       expect(t.getRect(bar).bottom, lessThan(230));
       expect(find.descendant(of: bar, matching: find.text(st.s.t('exam_short_daroga'))), findsOneWidget);
-      expect(find.text(st.s.t('aaj2_progress_t')), findsOneWidget);
-      // शेल का शीर्षक "आज की पढ़ाई" (PageTitle) — पन्ना अपना दूसरा शीर्षक/हेडर नहीं लगाता
-      expect(find.byKey(const ValueKey('page_title')), findsOneWidget);
+      // "आज" पर कोई शीर्षक नहीं (निदेशक, 27 दिसं: नीचे का टैब यही कहता है)
+      expect(find.byKey(const ValueKey('page_title')), findsNothing);
       expect(find.byKey(const ValueKey('home_header')), findsOneWidget);
       await _shot(t, '${tag}_01_aaj');
 
@@ -130,20 +129,18 @@ void main() {
       final done = strips.where((s) => s.task.done).length;
       expect(find.descendant(of: find.byKey(const ValueKey('home_mission_head')), matching: find.text(st.s.t('aaj2_missions'))), findsOneWidget);
       expect(t.widget<Text>(find.byKey(const ValueKey('home_mission_count'))).data, '$done/${items.length}');
-      // क्रम: सुनहरी पट्टी → प्रगति-पट्टी → "हर मिशन +5 · सब पूरे +25" → पहली मिशन-पट्टी
+      // एक ही पंक्ति में: "आज के मिशन N/8", सिक्कों का नियम और भरती रेखा; उसके नीचे पहला मिशन (निदेशक, 27 दिसं: जगह बचाओ)
       final head = t.getRect(find.byKey(const ValueKey('home_mission_head')));
       final hud = t.getRect(find.byKey(const ValueKey('home_mission_bar')));
-      final coins = t.getRect(find.byKey(const ValueKey('home_mission_coins')));
       final first = t.getRect(find.byKey(ValueKey('mission_bar_${items.first.id}')));
-      expect(head.bottom, lessThanOrEqualTo(hud.top));
-      expect(hud.bottom, lessThanOrEqualTo(coins.top));
-      expect(coins.bottom, lessThanOrEqualTo(first.top));
-      expect(coins.top - hud.bottom, lessThan(12), reason: 'सिक्कों की पंक्ति प्रगति-पट्टी के ठीक नीचे');
+      expect(head.bottom, lessThanOrEqualTo(first.top));
+      expect(hud.bottom, lessThanOrEqualTo(first.top));
+      expect(find.byKey(const ValueKey('home_mission_coins')), findsOneWidget);
       // "रेस्ट डे" संदेश प्रगति-डिब्बे में नहीं
       expect(find.descendant(of: find.byKey(const ValueKey('study_today')), matching: find.text(st.s.t('tk_rest'))), findsNothing);
-      // वन-लाइनर का नाम लक्ष्य से मेल खाता है (50)
-      expect(t.widget<Text>(find.byKey(const ValueKey('mtitle_ol'))).data, st.s.f('aaj2_m_ol', {'n': 50}));
-      expect(t.widget<Text>(find.byKey(const ValueKey('mtitle_ol'))).data, lang == 'hi' ? '50 वन-लाइनर दोहराओ' : 'Revise 50 one-liners');
+      // वन-लाइनर का नाम लक्ष्य से मेल खाता है (50); तंग फ़ोन पर गिनती दाएँ है, इसलिए नाम में दोहराई नहीं
+      final ol = lang == 'hi' ? '50 वन-लाइनर दोहराओ' : 'Revise 50 one-liners';
+      expect(t.widget<Text>(find.byKey(const ValueKey('mtitle_ol'))).data, w < 340 ? ol.replaceFirst('50 ', '') : ol);
 
       for (final sw in strips) {
         final id = sw.task.id;
