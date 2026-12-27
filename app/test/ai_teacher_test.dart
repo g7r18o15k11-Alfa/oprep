@@ -552,7 +552,7 @@ void main() {
     for (final n in ['₹10', '₹20', '₹100']) {
       expect(find.text(n), findsOneWidget);
     }
-    expect(find.text(st.s.f('ait_rc_pack', {'n': 300})), findsOneWidget);
+    expect(find.text(st.s.f('ait_rc_pack', {'n': 220})), findsOneWidget);
     expect(find.textContaining('8899582096'), findsNothing);
     expect(find.byType(TextField).hitTestable(), findsNothing, reason: 'कोड का खाना नहीं');
     await _shot(t, '10_रिचार्ज');
@@ -563,7 +563,7 @@ void main() {
     expect(find.byType(AitRechargeScreen), findsNothing);
     expect(r.askBodies.length, 2, reason: 'रिचार्ज के बाद वही सवाल फिर');
     expect(_k('ait_answer'), findsOneWidget);
-    expect(find.text(st.s.f('ait_paid', {'n': 49})), findsOneWidget);
+    expect(find.text(st.s.f('ait_left_paid', {'n': 49})), findsOneWidget);
     await teardown(t);
   });
 

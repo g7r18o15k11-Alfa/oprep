@@ -7,12 +7,17 @@
 // महीना कब से: Google खाता OPrep में पहली बार जिस दिन बना (Firebase का समय — फ़ोन का नहीं), इसलिए नया फ़ोन या दोबारा
 // इंस्टॉल करने पर महीना नया नहीं होता। पुराने छात्र (खाता [kTrialEpoch] से पहले का) = [kTrialEpoch] से पूरा महीना।
 // उसी फ़ोन पर दूसरा Gmail = वही पुराना महीना (पहला दिन फ़ोन में भी दर्ज; logout से नहीं मिटता)।
+// ऐप हटाकर या डेटा मिटाकर नया Gmail = तब भी वही महीना: फ़ोन का पहला दिन AI-रिले पर भी दर्ज ([PhoneClock], 27 दिसं)। तीनों में
+// सबसे पुराना दिन माना जाता है। रिले न मिले तो कुछ बंद नहीं होता; 3 दिन तक नेट न मिले तो पट्टी नेट चालू करने को कहती है।
 // Play build: ताले ही नहीं लगते (ProAccess.enforced = false), इसलिए यहाँ का कुछ भी नहीं दिखता।
 import 'safe_notifier.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'phone_mark.dart';
+import 'premium.dart';
 
 const kTrialSwitch = bool.fromEnvironment('OPREP_TRIAL', defaultValue: false);
 const kTrialDays = int.fromEnvironment('OPREP_TRIAL_DAYS', defaultValue: 30);
@@ -44,6 +49,14 @@ class Trial extends ChangeNotifier with SafeNotifier {
   static DateTime Function()? debugWall;
   @visibleForTesting
   static Duration Function()? debugMono;
+  @visibleForTesting
+  static PhoneClock? debugPhone;
+
+  /// रिले पर इस परख का नाम (शिक्षक की परख अपना अलग नाम लेगी)
+  static const phoneWhat = 'pro_month';
+
+  /// पहली बार पूछने के इतने दिन बाद भी नेट न मिला हो तो [needNet]
+  static const netAskDays = 3;
 
   bool get on => debugOn ?? kTrialSwitch;
 
@@ -59,6 +72,14 @@ class Trial extends ChangeNotifier with SafeNotifier {
   bool _syncing = false;
   final _watch = Stopwatch()..start();
 
+  /// रिले के हिसाब से इस फ़ोन का पहला दिन (हर जवाब पिछले की जगह लेता है: साझा MediaDrm पकड़ी जाए तो कटा दिन लौटे)
+  DateTime? _phone;
+
+  /// पहली बार कब पूछा / रिले ने आख़िरी बार कब जवाब दिया / आख़िरी कोशिश
+  DateTime? _phoneAsk, _phoneOk, _phoneTry;
+  PhoneClock? _phoneClock;
+  bool _noNet = false;
+
   DateTime get _wall => (debugWall ?? DateTime.now)().toUtc();
   Duration get _mono => debugMono?.call() ?? _watch.elapsed;
 
@@ -67,7 +88,9 @@ class Trial extends ChangeNotifier with SafeNotifier {
     _account = null;
     _anchor = null;
     _lastSync = null;
-    _device = _provisional = _seen = null;
+    _device = _provisional = _seen = _phone = _phoneAsk = _phoneOk = _phoneTry = null;
+    _noNet = false;
+    _phoneClock = debugPhone ?? (on && Premium.instance.enabled ? RelayPhoneClock(prefs) : null);
     if (!on) return;
     try {
       final j = jsonDecode(prefs.getString(key) ?? '{}');
@@ -76,6 +99,9 @@ class Trial extends ChangeNotifier with SafeNotifier {
         _device = at('d');
         _provisional = at('p');
         _seen = at('s');
+        _phone = at('f');
+        _phoneAsk = at('a');
+        _phoneOk = at('k');
       }
     } catch (_) {/* टूटी फ़ाइल: खाते की तारीख़ फिर भी सही है */}
     _provisional ??= now();
@@ -85,7 +111,9 @@ class Trial extends ChangeNotifier with SafeNotifier {
   void _save() {
     _prefs?.setString(
       key,
-      jsonEncode({'d': ?_device?.millisecondsSinceEpoch, 'p': ?_provisional?.millisecondsSinceEpoch, 's': ?_seen?.millisecondsSinceEpoch}),
+      jsonEncode({
+        for (final (k, t) in [('d', _device), ('p', _provisional), ('s', _seen), ('f', _phone), ('a', _phoneAsk), ('k', _phoneOk)]) k: ?t?.millisecondsSinceEpoch,
+      }),
     );
   }
 
@@ -117,8 +145,17 @@ class Trial extends ChangeNotifier with SafeNotifier {
     if (changed) notifyListeners();
     final a = _account;
     if (a == null || a.accountCreatedAt == null || _syncing) return;
-    if (!force && _anchor != null && _lastSync != null && _wall.difference(_lastSync!).abs() < const Duration(hours: 1)) return;
     _syncing = true;
+    try {
+      await _syncClock(a, force);
+      await _syncPhone(force);
+    } finally {
+      _syncing = false;
+    }
+  }
+
+  Future<void> _syncClock(AccountClock a, bool force) async {
+    if (!force && _anchor != null && _lastSync != null && _wall.difference(_lastSync!).abs() < const Duration(hours: 1)) return;
     try {
       final s = await a.serverNow();
       if (s == null) return;
@@ -131,10 +168,33 @@ class Trial extends ChangeNotifier with SafeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('trial sync: $e');
-    } finally {
-      _syncing = false;
     }
   }
+
+  /// फ़ोन का पहला दिन रिले से: जवाब मिल चुका हो तो दिन में एक बार, वरना हर बार ऐप सामने आने पर (10 मिनट से पहले नहीं)
+  Future<void> _syncPhone(bool force) async {
+    final c = _phoneClock, last = _phoneTry, ok = _phoneOk;
+    if (c == null) return;
+    if (!force && ok != null && now().difference(ok) < const Duration(days: 1)) return;
+    if (!force && last != null && _wall.difference(last).abs() < const Duration(minutes: 10)) return;
+    _phoneTry = _wall;
+    _phoneAsk ??= now();
+    try {
+      final r = await c.first(phoneWhat, _device);
+      _noNet = r.answer == PhoneAnswer.noNet;
+      if (r.first != null) {
+        _phone = r.first!.toUtc();
+        _phoneOk = now();
+      }
+    } catch (e) {
+      debugPrint('trial phone: $e');
+    }
+    _save();
+    notifyListeners();
+  }
+
+  /// फ़ोन का दिन अब तक पक्का नहीं हुआ, [netAskDays] दिन हो चुके, और अभी भी नेट बंद: एक बार नेट चालू करने को कहो (कुछ बंद नहीं होता)
+  bool get needNet => active && _noNet && _phone == null && _phoneAsk != null && now().difference(_phoneAsk!) >= const Duration(days: netAskDays);
 
   // ------------------------------------------------------------ हिसाब (सारे दिन भारत के समय से)
   static DateTime _day(DateTime utc) {
@@ -148,7 +208,9 @@ class Trial extends ChangeNotifier with SafeNotifier {
   DateTime get start {
     final account = _account?.accountCreatedAt?.toUtc();
     var s = account ?? _device ?? _provisional ?? now();
-    if (_device != null && _device!.isBefore(s)) s = _device!;
+    for (final t in [_device, _phone]) {
+      if (t != null && t.isBefore(s)) s = t;
+    }
     return s.isBefore(epoch) ? epoch : s;
   }
 
