@@ -76,7 +76,7 @@ Future<void> marker(WidgetTester t) async {
 
 /// खेल चलता रहे: विकल्प, अगला, दोबारा खेलें
 Future<void> play(WidgetTester t, int i) async {
-  for (final key in ['pause_go', 'mcq_next', 'fall_opt_${i % 4}']) {
+  for (final key in ['pause_go', 'mcq_next', 'mcq_again', 'fall_opt_${i % 4}']) {
     if (has(k(key).hitTestable())) {
       await t.tap(k(key).hitTestable().first, warnIfMissed: false);
       return;
@@ -100,7 +100,9 @@ Future<bool> start(WidgetTester t, {required bool long}) async {
   final qs = (await st.repo.topicQuestions('sipahi', topic)).toList();
   unawaited(startTest(navigatorKey.currentContext!, () async => TestSpec(kind: 'topic', exam: 'sipahi', title: 'QA', questions: qs, ref: topic.id)));
   if (!await until(t, 'MCQ खिड़की', () => has(find.byWidgetPredicate((w) => w.runtimeType.toString() == '_RecordPlayButton')))) return false;
-  await wait(t, 800);
+  await wait(t, 1200);
+  if (has(k('mcq_resume_fresh'))) await tap(t, 'mcq_resume_fresh'); // पिछली परख का अधूरा MCQ
+  await wait(t, 600);
   await t.tap(find.byWidgetPredicate((w) => w.runtimeType.toString() == '_RecordPlayButton').first);
   if (!await until(t, 'रिकॉर्डिंग-शीट', () => has(k('rec_go')))) return false;
   await wait(t, 800);
@@ -116,7 +118,7 @@ Future<bool> start(WidgetTester t, {required bool long}) async {
   }
   await until(t, 'intro के बाद खेल', () => rc.phase == RecPhase.live, sec: 30);
   say('ऑडियो=${rc.audio} कैमरा=${rc.cameraOn} preview=${FaceCam.instance.controller?.value.isInitialized}');
-  Overlay.of(navigatorKey.currentState!.overlay!.context).insert(OverlayEntry(
+  navigatorKey.currentState!.overlay!.insert(OverlayEntry(
       builder: (_) => Positioned(
           left: 0,
           bottom: 60,
@@ -174,6 +176,7 @@ void main() {
     navigatorKey.currentState!.popUntil((r) => r.isFirst);
     await wait(t, 1000);
 
+    try {
     switch (sc[0]) {
       case 'recover': // पिछली बार बीच में बंद हुआ था
         await wait(t, 25000);
@@ -258,6 +261,10 @@ void main() {
         } else {
           await wait(t, 60000);
         }
+    }
+    } catch (e, st) {
+      say('FAIL अपवाद $e');
+      say('ERR ${st.toString().split('\n').take(4).join(' | ')}');
     }
     say('DONE');
     FlutterError.onError = old;

@@ -66,7 +66,7 @@ def run(name, scenario, limit):
     before = videos(); adb("logcat", "-c")
     lc = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(x) for x in lc.stdout] + [q.put(None)], daemon=True).start()
-    launch(); end = time.time() + limit; stop = False
+    launch(); end = time.time() + limit; stop = live = False
     with open(f"{OUT}/{name}.logcat", "w", encoding="utf-8") as lf:
         while time.time() < end and not stop:
             try: line = q.get(timeout=5)
@@ -76,7 +76,10 @@ def run(name, scenario, limit):
             if "FATAL" in line or "Fatal signal" in line: say("CRASH", line.strip()[:200])
             m = re.search(r"flutter.*?: QA (.*)", line)
             if not m: continue
-            x = m[1].strip(); say(name, x)
+            x = m[1].strip()
+            live = live or x == f"SCENARIO [{', '.join(scenario.split())}]"
+            if not live: continue  # पिछली परख की बची पंक्तियाँ
+            say(name, x)
             if x.startswith("SHOT "): shot(f"{name}_{x[5:]}")
             if x.startswith("DO "): stop = bool(act(name, x[3:]))
             if x == "DONE": stop = True
@@ -92,8 +95,9 @@ def check(name, vs, sync=True):
         j = json.loads(ff("ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", p).stdout or "{}")
         if not j.get("streams"): say("FAIL फ़ाइल नहीं खुली", v); continue
         say(name, v, "MB", int(j["format"]["size"]) // 1_000_000, "sec", j["format"]["duration"], [(s["codec_name"], s.get("width"), s.get("height"), s["duration"], s.get("nb_frames")) for s in j["streams"]])
-        e = ff("ffmpeg", "-v", "error", "-xerror", "-i", p, "-f", "null", "-")
-        say("OK पूरा decode" if e.returncode == 0 and not e.stderr.strip() else "FAIL decode " + e.stderr[:300])
+        e = ff("ffmpeg", "-v", "error", "-i", p, "-fps_mode", "passthrough", "-f", "null", "-")
+        bad = [x for x in e.stderr.splitlines() if x.strip() and "monotonically" not in x]  # बराबर dts केवल null muxer की शिकायत है
+        say("OK पूरा decode" if e.returncode == 0 and not bad else "FAIL decode " + " ".join(bad)[:300])
         d = float(j["format"]["duration"])
         for i, at in enumerate((3, d / 2, max(0, d - 2))): ff("ffmpeg", "-y", "-v", "error", "-ss", str(at), "-i", p, "-frames:v", "1", "-vf", "scale=360:-2", f"{OUT}/{name}_{v}_{i}.jpg")
         if sync:

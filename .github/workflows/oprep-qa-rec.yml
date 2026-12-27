@@ -40,6 +40,7 @@ jobs:
     steps: *build
   emu:
     needs: [kotlin, splitapk]
+    permissions: { contents: write }  # नतीजे draft release में (सार्वजनिक नहीं), अंत में मिटेंगे
     runs-on: ubuntu-latest
     timeout-minutes: 130
     strategy:
@@ -77,3 +78,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'rec-${{ matrix.job }}-${{ matrix.api }}', path: out, retention-days: 5 }
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}', T: 'qa-rec-${{ matrix.job }}-${{ matrix.api }}-${{ github.run_number }}' }
+        run: |
+          tar czf "$T.tgz" out
+          gh release create "$T" "$T.tgz" --draft --title "$T" --notes 'रिकॉर्डिंग परख' --repo "$GITHUB_REPOSITORY"
