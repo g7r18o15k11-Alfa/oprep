@@ -29,11 +29,22 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
   Duration _reported = Duration.zero; // इस प्ले में जितना गुरुजी को बताया जा चुका
   bool _counted = false; // इस प्ले की गिनती (audioPlays) हो चुकी
   late final _guru = AppScope.read(context).guru;
+
+  /// जहाँ सुनना छोड़ा था वहीं से ([ReadSpots]); पूरा सुन लिया = अगली बार शुरू से
+  late final _spots = AppScope.read(context).spots;
+  String get _spot => 'audio|${widget.topicRef ?? widget.entry.audio?.path}';
+  int _saved = 0;
+  void _keep(Duration at, {bool now = false}) {
+    if (!now && (at.inSeconds - _saved).abs() < 3) return;
+    _saved = at.inSeconds;
+    _spots.put(_spot, '', at.inSeconds, _dur.inSeconds);
+  }
   TopicMedia get _m => widget.media ?? TopicMedia.instance;
 
   @override
   void initState() {
     super.initState();
+    _spots;
     _guru; // dispose में context नहीं मिलता — यहीं पकड़ लें
   }
 
@@ -80,17 +91,24 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
       final p = _p ??= AudioPlayer();
       if (_subs.isEmpty) {
         _subs
-          ..add(p.onPositionChanged.listen((d) => mounted ? setState(() => _pos = d) : null))
+          ..add(p.onPositionChanged.listen((d) {
+            if (!mounted) return;
+            setState(() => _pos = d);
+            _keep(d);
+          }))
           ..add(p.onDurationChanged.listen((d) => mounted ? setState(() => _dur = d) : null))
           ..add(p.onPlayerComplete.listen((_) {
             if (_dur > Duration.zero) _pos = _dur;
             _report(completed: true);
+            _keep(Duration.zero, now: true);
             _reported = Duration.zero;
             _counted = false;
             if (mounted) setState(() => _st = _St.idle);
           }));
       }
-      await p.play(DeviceFileSource(f.path));
+      final at = _spots.read(_spot)?.i ?? 0;
+      _reported = Duration(seconds: at); // पहले सुना हुआ दोबारा न गिने
+      await p.play(DeviceFileSource(f.path), position: at > 3 ? Duration(seconds: at) : null);
       if (mounted) setState(() => _st = _St.playing);
     } catch (_) {
       if (mounted) {

@@ -771,7 +771,7 @@ class _OneLinersTab extends StatelessWidget {
                 label: tag == null ? s.f('ca_ol_start', {'n': items.length}) : s.f('ca_ol_start_tag', {'t': caTagLabel(tag, st.lang), 'n': items.length}),
                 onTap: () => Navigator.push(
                   context,
-                  page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${tag == null ? s.t('oneliners') : caTagLabel(tag, st.lang)}', items: items)),
+                  page(OneLinerPager(exam: st.exam, title: 'PRAHAR · ${tag == null ? s.t('oneliners') : caTagLabel(tag, st.lang)}', items: items, scope: 'ca|${pool.first.issue.id}|${tag ?? ''}', stamp: 'ca')),
                 ),
               ),
               if (tag != null) _PoolNote(tag: tag, older: pool.length - 1, loading: loading),

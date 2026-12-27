@@ -134,9 +134,13 @@ class ArcadeStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  /// खेल के भीतर का 🎵 बटन दबा → ऐप की वही एक संगीत-सेटिंग बदले (AppState)
+  void Function(bool on)? onMusic;
+
   void setProgress(ArcadeProgress p) {
     progress = p;
     _save();
+    onMusic?.call(p.studyMusicOn);
   }
 
   String _inDays(int n) => dayKey(_clock.now().add(Duration(days: n)));

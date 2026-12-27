@@ -64,9 +64,6 @@ class ProgressTab extends StatefulWidget {
   /// दौर 7 (निदेशक): सुझाव अब popup नहीं — पन्ने के ऊपर एक छोटी तिरछी पट्टी · false = पट्टी नहीं (टेस्ट)
   static bool tipsEnabled = true;
 
-  /// हल्के संगीत की पसंद (छात्र का 🎵 बटन) — store की key; सेटिंग "खेल का संगीत"/फ़ोन silent अलग से माने जाते हैं
-  static const musicKey = 'oprep_pg_music_v1';
-
   /// test/proof: सब खंड शुरू से खुले (पूरे पन्ने की तस्वीर); ऐप में false = केवल "आज/इस हफ़्ते" खुला
   @visibleForTesting
   static bool debugOpenAll = false;
@@ -91,8 +88,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   /// कौन-से खंड खुले — केवल "आज/इस हफ़्ते" शुरू में खुला (याद नहीं रखा जाता)
   final Map<String, bool> _open = {};
 
-  /// हल्का संगीत: छात्र की पसंद, और क्या इसी पन्ने ने चलाया
-  bool _musicOn = true;
+  /// हल्का संगीत: पसंद पूरे ऐप की एक ही (AppState.musicOn); और क्या इसी पन्ने ने चलाया
+  bool get _musicOn => AppScope.read(context).musicOn;
   bool _musicStarted = false;
 
   /// test: संगीत इस पन्ने ने चलाया हुआ है?
@@ -124,7 +121,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     if (!_loadedPrefs) {
       _loadedPrefs = true;
       _book = BadgeBook(st.store)..load();
-      _musicOn = st.store.read(ProgressTab.musicKey)?['on'] != false;
     }
     _reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _appLite = context.dependOnInheritedWidgetOfExactType<GfxScope>()?.liteMode ?? false;
@@ -160,8 +156,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
 
   void _toggleMusic() {
     final st = AppScope.read(context);
-    setState(() => _musicOn = !_musicOn);
-    st.store.write(ProgressTab.musicKey, {'on': _musicOn});
+    st.setMusic(!st.musicOn);
+    setState(() {});
     _musicOn ? _startMusic() : _stopMusic();
   }
 
@@ -387,9 +383,13 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     final weakN = st.progress.weakTopics(exam: exam).length;
     return [
       // 25 दिसं: सुझाव-पट्टी और शेयर एक ही पंक्ति में (पहले शेयर के बाईं ओर पूरी पंक्ति ख़ाली थी)
+      // 27 दिसं (निदेशक: "म्यूज़िक बंद करने का ऑप्शन होना चाहिए"): संगीत का नाम वाला बटन सबसे ऊपर, बिना खिसकाए दिखे
+      // (पहले नीचे छात्र-कार्ड में बिना नाम का छोटा ♪ था); सुझाव हो तो वह अपनी पंक्ति में
+      if (tip != null) _tipStrip(st, tip),
       Row(key: const ValueKey('pg_shot_row'), children: [
-        if (tip != null) ...[Expanded(child: _tipStrip(st, tip)), const SizedBox(width: 6)] else const Spacer(),
-        ShotShareButton(iconOnly: tip != null),
+        MusicToggle(key: const ValueKey('pg_music'), on: _musicOn, label: s.t(_musicOn ? 'pgr_music_on' : 'pgr_music_off'), onTap: _toggleMusic),
+        const SizedBox(width: 8),
+        const Expanded(child: Align(alignment: Alignment.centerRight, child: ShotShareButton())),
       ]),
       // 25 दिसं (निदेशक): ग़लतियाँ और कमज़ोर टॉपिक सबसे ऊपर, शुरू से खुला
       // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
@@ -411,7 +411,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           d: hero,
           s: s,
           badge: PlayerBadgeData.me(st),
-          music: MusicToggle(key: const ValueKey('pg_music'), on: _musicOn, label: s.t('pgr_music'), onTap: _toggleMusic),
           onProfile: () => _go('profile', () => Navigator.push(context, page(const ProfileEditScreen()))),
           onCoins: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
           onRank: () => _go('rank', () => HomeShell.goTab(context, 5)), // लीडरबोर्ड टैब

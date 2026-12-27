@@ -45,12 +45,18 @@ class Store {
     'oprep_guru_v1',
     // इस फ़ोन पर चुनी भाषा (AppState.langPickKey)
     'oprep_lang_pick_v1',
+    // पढ़ने की जगह: वन-लाइनर, PDF, ऑडियो (core/read_spots.dart) और नोट्स का पन्ना (screens/notes.dart)
+    ...placeKeys,
   ];
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)
   static const backupKeys = [
     'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_arcade_v1', 'oprep_essentials_v1', 'oprep_guru_v1',
+    ...placeKeys,
   ];
+
+  /// "जहाँ छोड़ा वहीं से" वाले भंडार: backup में पूरी फ़ाइल एक-दूसरे को नहीं दबाती, हर जगह अलग मिलती है ([ReadSpots.union])
+  static const placeKeys = ['oprep_spots_v1', 'oprep_read_pos_v1'];
 
   /// हर key कब बदली (ms) — backup के विलय में "नया जीतता है"
   static const mtimeKey = 'oprep_mtime_v1';

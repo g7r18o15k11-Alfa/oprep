@@ -7,12 +7,15 @@ import '../content/models.dart';
 import '../core/coins.dart';
 import '../core/l10n.dart' show S;
 import '../core/secure_screen.dart';
+import '../core/storage.dart' show dayKey;
 import '../core/listen_bridge.dart';
+import '../core/read_spots.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
 import '../widgets/common.dart';
 import '../widgets/en_missing.dart';
+import '../widgets/mcq_result_box.dart' show SlimBtn;
 import '../widgets/page_kit.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/rewards.dart';
@@ -57,7 +60,11 @@ class OneLinersScreen extends StatelessWidget {
         title: title,
         items: [for (final o in _filter(all)) OneLinerItem.ol(o)],
         topic: topic,
-        startAt: topic == null ? 0 : st.progress.olSeenFor(exam, topic!.id),
+        scope: topic != null
+            ? ReadSpots.topic(exam, topic!.id)
+            : chapter != null
+                ? ReadSpots.chapter(exam, chapter!.id)
+                : ReadSpots.subject(exam, subject.id),
       ),
     );
   }
@@ -101,18 +108,23 @@ class _DailyOneLinersScreenState extends State<DailyOneLinersScreen> {
       isEmpty: (items) => items.isEmpty,
       emptyText: s.t('aaj_ol_empty'),
       emptyIcon: Icons.format_list_bulleted_rounded,
-      builder: (context, items) => OneLinerPager(exam: widget.exam, title: s.t('m_ol'), items: items, startAt: 0, daily: true),
+      builder: (context, items) => OneLinerPager(exam: widget.exam, title: s.t('m_ol'), items: items, daily: true, scope: '${widget.exam}|daily', stamp: dayKey(st.now)),
     );
   }
 }
 
 class OneLinerPager extends StatefulWidget {
-  const OneLinerPager({super.key, required this.exam, required this.title, required this.items, this.topic, this.startAt = 0, this.daily = false});
+  const OneLinerPager({super.key, required this.exam, required this.title, required this.items, this.topic, this.scope, this.stamp, this.daily = false});
   final String exam, title;
   final List<OneLinerItem> items;
   final Topic? topic;
-  final int startAt;
   final bool daily;
+
+  /// "जहाँ छोड़ा था वहीं से" का दायरा ([ReadSpots]): हर रास्ते से एक ही; null = केवल [topic] से
+  final String? scope;
+
+  /// सूची की पहचान, जहाँ सूची बदलती रहती है (आज के 50 = तारीख़, PRAHAR = ताज़ा अंक)
+  final String? stamp;
   @override
   State<OneLinerPager> createState() => OneLinerPagerState();
 }
@@ -135,7 +147,195 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   int? _line;
   bool _playing = false;
   int _gen = 0;
-  final _lineKey = GlobalKey();
+
+  // ---------------------------------------------------------------- जहाँ छोड़ा था वहीं से (निदेशक, 27 दिसं 2026)
+  /// अभी कौन-सी पंक्ति पर हैं (पढ़ते समय सूची की सबसे ऊपर दिखती पंक्ति; सुनते समय बोली जा रही)। हर बदलाव तुरंत सहेजा जाता है।
+  final _cur = ValueNotifier<int>(0);
+  int get currentLine => _cur.value;
+
+  /// इस पन्ने पर किस पंक्ति से आए (बीच में उतरे हों तो ऊपर की पंक्तियाँ "देखी" नहीं गिनतीं)
+  int _land = 0;
+
+  /// खुलते ही जिस पंक्ति पर लौटे, उसकी हल्की सुनहरी किनार (पहली बार ख़ुद खिसकाने तक)
+  int? _back;
+  bool _byHand = false;
+  final _listKey = GlobalKey();
+  final Map<int, GlobalKey> _rowKeys = {};
+  GlobalKey _rowKey(int i) => _rowKeys.putIfAbsent(i, GlobalKey.new);
+
+  late final ReadSpots _spots = AppScope.read(context).spots;
+  late final String? _scope = widget.scope ?? (widget.topic == null ? null : ReadSpots.topic(widget.exam, widget.topic!.id));
+  static String idOf(OneLinerItem o) => o.oneLiner?.id ?? 'q:${o.question!.id}';
+
+  /// पाठ्यक्रम की सूची (विषय / भाग / टॉपिक) है? "आज के 50" और PRAHAR में टॉपिक की क्रम-संख्या का मतलब नहीं
+  bool get _syllabus => !widget.daily && widget.stamp == null && _scope != null;
+
+  /// पंक्ति → अपने टॉपिक और भाग में उसका क्रम, और उनकी कुल पंक्तियाँ
+  late final List<({int t, int c})> _in = _count();
+  final Map<String, int> _tLen = {}, _cLen = {};
+  List<({int t, int c})> _count() {
+    final out = <({int t, int c})>[];
+    for (final o in widget.items) {
+      final t = o.topic ?? '', c = o.oneLiner?.chapter ?? '';
+      out.add((t: _tLen[t] ?? 0, c: _cLen[c] ?? 0));
+      _tLen[t] = (_tLen[t] ?? 0) + 1;
+      _cLen[c] = (_cLen[c] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  /// खुलने की पंक्ति: सहेजी जगह; न हो तो 0.6.2 तक की गिनती से (टॉपिक में देखी पंक्तियों के बाद; विषय/भाग में पहली
+  /// पंक्ति जो अभी देखी नहीं)। सब देखी हों तो शुरू से।
+  int _startLine() {
+    final scope = _scope;
+    if (scope == null || widget.items.isEmpty) return 0;
+    final at = _spots.indexIn(scope, [for (final o in widget.items) idOf(o)], stamp: widget.stamp);
+    if (at != null) return at;
+    if (!_syllabus) return 0;
+    final p = AppScope.read(context).progress;
+    for (var i = 0; i < widget.items.length; i++) {
+      final t = widget.items[i].topic;
+      if (t == null || _in[i].t >= p.olSeenFor(widget.exam, t)) return i;
+    }
+    return 0;
+  }
+
+  /// [i] पर पहुँचे → तुरंत सहेजें; विषय/भाग पढ़ते समय उस भाग और टॉपिक की अपनी जगह भी साथ आगे बढ़े (पीछे नहीं)
+  void _at(int i) {
+    _cur.value = i;
+    _save(i);
+  }
+
+  void _save(int i) {
+    final scope = _scope;
+    if (scope == null || widget.items.isEmpty) return;
+    final o = widget.items[i];
+    final id = idOf(o);
+    final out = {scope: (id: id, i: i, n: widget.items.length)};
+    if (_syllabus) {
+      void child(String? key, int at, int n) {
+        if (key == null || key == scope) return;
+        final was = _spots.read(key)?.i ?? -1;
+        if (at > was) out[key] = (id: id, i: at, n: n);
+      }
+
+      final t = o.topic, c = o.oneLiner?.chapter;
+      if (widget.topic == null && t != null) {
+        // पुराने संस्करण में इससे आगे तक देख चुके हों (जगह सहेजी नहीं थी) तो वह पीछे न जाए
+        final seen = AppScope.read(context).progress.olSeenFor(widget.exam, t);
+        if (_spots.read(ReadSpots.topic(widget.exam, t)) != null || _in[i].t >= seen) {
+          child(ReadSpots.topic(widget.exam, t), _in[i].t, _tLen[t]!);
+        }
+      }
+      if (widget.topic == null && c != null && scope == ReadSpots.subject(widget.exam, o.subject)) {
+        child(ReadSpots.chapter(widget.exam, c), _in[i].c, _cLen[c]!);
+      }
+    }
+    _spots.putAll(out, stamp: widget.stamp);
+  }
+
+  /// [from]–[to) पंक्तियाँ देखीं → हर टॉपिक की "देखे" गिनती (बिना सिक्के; सिक्के/आज की गिनती पन्ने के नियम से)
+  void _saw(int from, int to) {
+    if (!_syllabus || to <= from) return;
+    final st = AppScope.read(context);
+    final m = st.repo.manifestIfLoaded(widget.exam);
+    var i = from;
+    while (i < to) {
+      final t = widget.items[i].topic;
+      var j = i + 1;
+      while (j < to && widget.items[j].topic == t) {
+        j++;
+      }
+      final topic = widget.topic ?? (t == null ? null : m?.topicById[t]);
+      if (t != null && topic != null) {
+        final n = _spots.markSeen(ReadSpots.topic(widget.exam, t), _in[i].t, _in[j - 1].t + 1, before: st.progress.olSeenFor(widget.exam, t));
+        if (n > st.progress.olSeenFor(widget.exam, t)) st.progress.markOneLiners(0, exam: widget.exam, topic: topic, highWater: n);
+      }
+      i = j;
+    }
+  }
+
+  /// हाथ से खिसकाना: सबसे ऊपर दिखती पंक्ति ही "अभी की पंक्ति"
+  bool _onScroll(ScrollNotification n) {
+    if (n is ScrollStartNotification) _byHand = n.dragDetails != null;
+    if (!_byHand) return false;
+    if (n is ScrollUpdateNotification) _syncTop();
+    // रुकने पर पंक्तियाँ अपनी आख़िरी जगह ले लें, तब एक बार और
+    if (n is ScrollEndNotification) WidgetsBinding.instance.addPostFrameCallback((_) => _syncTop());
+    return false;
+  }
+
+  void _syncTop() {
+    if (!mounted || _playing) return;
+    final i = _topRow();
+    if (i == null || i == _cur.value) return;
+    if (i > _cur.value) _saw(_land.clamp(_page * pageSize, i), i);
+    _at(i);
+    if (_line != null || _back != null) {
+      setState(() {
+        _line = null;
+        _back = null;
+      });
+    }
+  }
+
+  int? _topRow() {
+    final list = _listKey.currentContext?.findRenderObject() as RenderBox?;
+    if (list == null || !list.hasSize) return null;
+    final from = _page * pageSize;
+    for (var i = from; i < from + slice.length; i++) {
+      final b = _rowKeys[i]?.currentContext?.findRenderObject() as RenderBox?;
+      if (b == null || !b.attached || !b.hasSize) continue;
+      if (b.localToGlobal(Offset.zero, ancestor: list).dy + b.size.height > 28) return i;
+    }
+    return null;
+  }
+
+  /// पंक्ति [i] पर जाएँ (उसका पन्ना खुले और वह पंक्ति ऊपर आए)। गिनती नहीं बदलती।
+  void goToLine(int i) {
+    final to = i.clamp(0, widget.items.length - 1);
+    setState(() {
+      _page = to ~/ pageSize;
+      _rowKeys.clear();
+      _line = null;
+      _back = to % pageSize == 0 ? null : to;
+    });
+    _land = to;
+    _byHand = false;
+    _at(to);
+    _restartClock();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_playing) {
+      _relisten(to);
+    } else {
+      _reveal(to);
+    }
+  }
+
+  /// सूची आलसी है (पंक्ति दिखने पर ही बनती है): बनने तक नीचे खिसकते जाएँ
+  void _reveal(int i, [int tries = 12]) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients || i ~/ pageSize != _page) return;
+        final c = _rowKeys[i]?.currentContext;
+        if (c != null && c.mounted) {
+          if (i % pageSize != 0) Scrollable.ensureVisible(c, alignment: 0);
+          return;
+        }
+        final p = _scroll.position;
+        if (tries == 0 || p.pixels >= p.maxScrollExtent) return;
+        _scroll.jumpTo((p.pixels + p.viewportDimension * .8).clamp(0.0, p.maxScrollExtent));
+        setState(() {});
+        _reveal(i, tries - 1);
+      });
+
+  Future<void> askLine() async {
+    final was = _playing;
+    pauseListen();
+    final n = await showLineJump(context, total: widget.items.length, now: _cur.value + 1);
+    if (!mounted) return;
+    if (n != null) goToLine(n - 1);
+    if (was) resumeListen();
+  }
+
   bool get listening => _playing;
 
   /// पूरी स्क्रीन (निदेशक, 25 दिसं 2026: नोट्स जैसी): ऊपर एक पतली पंक्ति (बाहर · गिनती · ऑडियो · भाषा · अक्षर),
@@ -151,10 +351,13 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
 
   Future<void> toggleListen() async {
     if (_playing) return pauseListen();
-    // रुकी हुई पंक्ति इसी पन्ने पर हो तो वहीं से, नहीं तो इस पन्ने की पहली पंक्ति से
+    await _listenFrom(_resumeAt);
+  }
+
+  /// सुनना कहाँ से: रुकी हुई पंक्ति इसी पन्ने पर हो तो वही, नहीं तो अभी की पंक्ति
+  int get _resumeAt {
     final l = _line;
-    final first = _page * pageSize;
-    await _listenFrom(l != null && l ~/ pageSize == _page ? l : first);
+    return l != null && l ~/ pageSize == _page ? l : (_cur.value ~/ pageSize == _page ? _cur.value : _page * pageSize);
   }
 
   /// ऐप सामने है? (पीछे/स्क्रीन बंद हो तो रुकने पर भी सूचना बनी रहे, ताकि वहीं से फिर चला सकें)
@@ -172,7 +375,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   }
 
   void resumeListen() {
-    if (!_playing) unawaited(_listenFrom(_line ?? _page * pageSize));
+    if (!_playing) unawaited(_listenFrom(_resumeAt));
   }
 
   /// सूचना / ब्लूटूथ / फ़ोन-कॉल का आदेश
@@ -184,7 +387,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       case 'pause':
         pauseListen(keep: true);
       case 'next':
-        final n = (_line ?? _page * pageSize) + 1;
+        final n = _resumeAt + 1;
         if (n < widget.items.length) unawaited(_listenFrom(n));
       case 'stop':
         pauseListen();
@@ -202,11 +405,19 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       if (i ~/ pageSize != _page) {
         // पन्ना ख़ुद पलटे: गिनती "अगले" जैसी (असली समय के नियम से), पर बीच में कोई पुष्टि/पॉपअप नहीं
         _countPage();
-        setState(() => _page = i ~/ pageSize);
+        setState(() {
+          _page = i ~/ pageSize;
+          _rowKeys.clear();
+        });
+        _land = i;
         _restartClock();
         if (_scroll.hasClients) _scroll.jumpTo(0);
       }
-      setState(() => _line = i);
+      setState(() {
+        _line = i;
+        _back = null;
+      });
+      _at(i); // हर पंक्ति पर तुरंत: कॉल आए, ऐप या फ़ोन बंद हो, जगह नहीं जाती
       _showLine();
       if (!mounted) return;
       final st = AppScope.read(context);
@@ -236,12 +447,17 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       }
       // ऊपर दूसरा पन्ना/शीट खुला → रुकें (पीछे-पीछे न बोले); पॉपअप बंद होने से पंक्ति बीच में कटी → वही पंक्ति फिर
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return pauseListen();
-      if (Speaker.hushes == cut) i++;
+      if (Speaker.hushes == cut) {
+        _saw(i, i + 1); // पूरी सुनी
+        i++;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 350));
       if (!live()) return;
     }
     KeepAwake.set(false);
     ListenBridge.stop();
+    _save(0); // आख़िर तक सुन लिया: अगली बार शुरू से
+    _cur.value = _page * pageSize;
     setState(() {
       _playing = false;
       _line = null;
@@ -255,7 +471,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
 
   /// बोली जा रही पंक्ति दिखती रहे
   void _showLine() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        final c = _lineKey.currentContext;
+        final c = _line == null ? null : _rowKeys[_line]?.currentContext;
         if (c == null || !c.mounted) return;
         Scrollable.ensureVisible(c, alignment: .25, duration: GfxScope.still(c) ? Duration.zero : const Duration(milliseconds: 250));
       });
@@ -267,7 +483,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     final l = AppScope.of(context).lang;
     if (_lang != null && l != _lang && _playing) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _relisten(_line ?? _page * pageSize);
+        if (mounted) _relisten(_resumeAt);
       });
     }
     _lang = l;
@@ -293,7 +509,14 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     WidgetsBinding.instance.addObserver(this);
     final want = AppScope.read(context).store.prefs.getInt(sizePref);
     if (want != null && sizes.contains(want)) pageSize = want;
-    _page = widget.startAt >= widget.items.length ? 0 : widget.startAt ~/ pageSize;
+    final at = _startLine();
+    _page = at ~/ pageSize;
+    _land = at;
+    _cur.value = at;
+    if (at % pageSize != 0) {
+      _back = at;
+      _reveal(at);
+    }
     _onPage.start();
     final t = widget.topic;
     if (t != null) {
@@ -311,13 +534,16 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     return widget.items.sublist(from, (from + pageSize).clamp(0, widget.items.length));
   }
 
+  /// इस पन्ने की कितनी पंक्तियाँ सामने आईं (बीच में उतरे हों तो वहीं से)
+  int get _lines => _page * pageSize + slice.length - _land.clamp(_page * pageSize, _page * pageSize + slice.length - 1);
+
   Duration get _dwell => dwellOverride?.call() ?? _onPage.elapsed;
 
   /// इस पन्ने को सच में पढ़ा? (हर पंक्ति पर कम-से-कम [CoinRules.olReadSecPerLine] सेकंड) — सिक्कों का नियम
-  bool get readEnough => _dwell.inMilliseconds >= (slice.length * CoinRules.olReadSecPerLine * 1000).round();
+  bool get readEnough => _dwell.inMilliseconds >= (_lines * CoinRules.olReadSecPerLine * 1000).round();
 
   /// आज के मिशन में गिना जाए? (हर पंक्ति पर कम-से-कम [CoinRules.olCountSecPerLine] सेकंड — केवल अंधाधुंध पलटना नहीं गिनता)
-  bool get seenEnough => _dwell.inMilliseconds >= (slice.length * CoinRules.olCountSecPerLine * 1000).round();
+  bool get seenEnough => _dwell.inMilliseconds >= (_lines * CoinRules.olCountSecPerLine * 1000).round();
 
   /// इस बार (पन्ना खुलने से अब तक) आज के मिशन में गिनी / बहुत जल्दी पलटने से न गिनी पंक्तियाँ — अंत की पुष्टि में सच्ची गिनती
   int counted = 0, uncounted = 0;
@@ -330,7 +556,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   ({bool real, bool seen}) _countPage() {
     final st = AppScope.read(context);
     final end = ((_page + 1) * pageSize).clamp(0, widget.items.length);
-    final newly = end - _page * pageSize;
+    final newly = _lines;
     final real = readEnough;
     final seen = real || seenEnough;
     if (seen) {
@@ -338,7 +564,8 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     } else {
       uncounted += newly;
     }
-    st.progress.markOneLiners(seen ? newly : 0, paidLines: real ? newly : 0, exam: widget.exam, topic: widget.topic, highWater: widget.topic == null ? null : end);
+    st.progress.markOneLiners(seen ? newly : 0, paidLines: real ? newly : 0);
+    _saw(_land.clamp(_page * pageSize, end), end);
     st.settle();
     return (real: real, seen: seen);
   }
@@ -360,12 +587,20 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         // गिना गया पर सिक्के नहीं / बिल्कुल नहीं गिना — दोनों अलग साफ़ वाक्य
         toast(context, st.s.t(seen ? 'ol_too_fast' : 'aaj_ol_not_counted'));
       }
-      setState(() => _page++);
+      setState(() {
+        _page++;
+        _rowKeys.clear();
+        _back = null;
+        if (!_playing) _line = null;
+      });
+      _land = _page * pageSize;
+      _at(_land);
       _restartClock();
       if (_scroll.hasClients) _scroll.jumpTo(0);
       _relisten(_page * pageSize);
     } else {
       pauseListen();
+      _at(0); // पूरा हुआ: अगली बार शुरू से (देखी हुई की गिनती वैसी ही रहती है)
       st.fb.complete();
       await showSetComplete(context, exam: widget.exam, topic: widget.topic, count: counted, uncounted: uncounted);
       if (mounted) Navigator.pop(context);
@@ -375,7 +610,14 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   /// v0.3.9: पिछला पन्ना (कोई गिनती/सिक्का नहीं)
   Future<void> prev() async {
     if (_page == 0) return;
-    setState(() => _page--);
+    setState(() {
+      _page--;
+      _rowKeys.clear();
+      _back = null;
+      if (!_playing) _line = null;
+    });
+    _land = _page * pageSize;
+    _at(_land);
     _restartClock();
     if (_scroll.hasClients) _scroll.jumpTo(0);
     _relisten(_page * pageSize);
@@ -384,13 +626,15 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   /// v0.3.9: 10 ↔ 20 — वही पंक्ति वाला पन्ना खुला रहता है
   void setPageSize(int n) {
     if (n == pageSize || !sizes.contains(n)) return;
-    final first = _page * pageSize;
+    final at = _resumeAt;
     setState(() {
       pageSize = n;
-      _page = first ~/ n;
+      _page = at ~/ n;
+      _rowKeys.clear();
     });
     AppScope.read(context).store.prefs.setInt(sizePref, n);
-    _relisten(_line ?? first);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _playing ? _relisten(at) : _reveal(at);
   }
 
   @override
@@ -404,6 +648,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     }
     if (fullscreen) applyReaderSystemUi(false);
     _scroll.dispose();
+    _cur.dispose();
     super.dispose();
   }
 
@@ -422,7 +667,6 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     }
     final from = _page * pageSize;
     final items = slice;
-    final done = from;
     // समीक्षा 10 (#1): English में जिन वन-लाइनर का अनुवाद नहीं, वे हिंदी में दिखते हैं — यह साफ़ बताना (नोट्स के टैग जैसा)।
     // सब हिंदी → "Hindi only"; कुछ ही → "Partly in Hindi"। हिंदी में कुछ नहीं दिखता।
     // फ़ोन-जाँच 20 दिसं (D2, निदेशक: "English चुनने पर भी हिंदी"): जड़-कारण डेटा — सिपाही/दरोगा के pack में किसी भी
@@ -465,21 +709,11 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         topic: widget.topic == null ? null : '${widget.exam}|${widget.topic!.id}',
         child: Column(
           children: [
-            if (full) _fullBar(s, '$done/${widget.items.length}', listen: !hasRecorded),
+            if (full) _fullBar(s, listen: !hasRecorded),
             if (!full && widget.topic != null) TopicReaderHeader(exam: widget.exam, topic: widget.topic!, tab: 1),
             if (!full) Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 6, 2),
-              child: Row(
-                children: [
-                  Text('$done/${widget.items.length}', style: numStyle(15, color: C.ol)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: HudBar(value: done / widget.items.length, color: C.ol, segments: 10, height: 8),
-                  ),
-                  const SizedBox(width: 6),
-                  _SizeChip(value: pageSize, onPick: setPageSize),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 2),
+              child: _spotStrip(s),
             ),
             if (_media != null && (!full || hasRecorded)) TopicMediaBar(entry: _media!, topicRef: widget.topic == null ? null : '${widget.exam}|${widget.topic!.id}'),
             // एक ही सुनने का बटन: रिकॉर्ड ऑडियो हो तो वह (ऊपर), नहीं तो फ़ोन की आवाज़; दाएँ पूरी स्क्रीन
@@ -495,7 +729,10 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
             Expanded(
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(st.oneLinerScale)),
+                child: NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
                 child: ListView.separated(
+                  key: _listKey,
                   controller: _scroll,
                   // F1 (निदेशक, फ़ोन-जाँच 3): दाएँ-बाएँ margin और कम — डिब्बे ज़्यादा चौड़े (16 → 6)
                   padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
@@ -508,10 +745,12 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
                       key: ValueKey('ol_${from + i}'),
                       item: items[i],
                       active: _playing && _line == from + i,
+                      back: _back == from + i,
                       onOpen: () => _openFacts(items[i]),
                     );
-                    return _line == from + i ? KeyedSubtree(key: _lineKey, child: card) : card;
+                    return KeyedSubtree(key: _rowKey(from + i), child: card);
                   },
+                ),
                 ),
               ),
             ),
@@ -552,20 +791,49 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     );
   }
 
-  Widget _listenBtn(S s, {double height = 40}) => GameBtn(
+  /// "35/1000 · शुरू से · नंबर पर जाएँ" और पन्ने का आकार; नीचे पतली प्रगति-रेखा
+  Widget _spotStrip(S s) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            flex: 5,
+            child: ValueListenableBuilder<int>(
+              valueListenable: _cur,
+              builder: (_, i, _) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text('${i + 1}/${widget.items.length}', key: const ValueKey('ol_spot'), maxLines: 1, style: numStyle(16, color: C.ol)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(flex: 5, child: SlimBtn(s.t('ol_from_start'), key: const ValueKey('ol_restart'), onTap: () => goToLine(0))),
+          const SizedBox(width: 6),
+          Expanded(flex: 8, child: SlimBtn(s.t('ol_goto'), key: const ValueKey('ol_goto'), onTap: askLine)),
+          const SizedBox(width: 6),
+          _SizeChip(value: pageSize, onPick: setPageSize),
+        ]),
+        ValueListenableBuilder<int>(
+          valueListenable: _cur,
+          builder: (_, i, _) => HudBar(value: (i + 1) / widget.items.length, color: C.ol, segments: 20, height: 5),
+        ),
+      ]);
+
+  Widget _listenBtn(S s, {double height = 40}) => ValueListenableBuilder<int>(
+      valueListenable: _cur,
+      builder: (context, _, _) => GameBtn(
         key: const ValueKey('ol_listen'),
-        label: _playing || (_line != null && _line! ~/ pageSize == _page)
-            ? s.f(_playing ? 'ola_playing' : 'ola_resume', {'i': (_line ?? _page * pageSize) + 1, 'n': widget.items.length})
+        label: _playing || _line != null || _resumeAt % pageSize != 0
+            ? s.f(_playing ? 'ola_playing' : 'ola_resume', {'i': _resumeAt + 1, 'n': widget.items.length})
             : s.t('ola_listen'),
         icon: _playing ? Icons.pause_rounded : Icons.headphones_rounded,
         kind: GameBtnKind.accent,
         color: G.cyan,
         height: height,
         onTap: toggleListen,
-      );
+      ));
 
   /// पूरी स्क्रीन की ऊपर वाली पतली पंक्ति
-  Widget _fullBar(S s, String count, {required bool listen}) => Container(
+  Widget _fullBar(S s, {required bool listen}) => Container(
         key: const ValueKey('ol_full_bar'),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
@@ -586,7 +854,24 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
                 child: const SizedBox(width: 48, height: 48, child: Icon(Icons.fullscreen_exit_rounded, size: 26, color: C.hi)),
               ),
             ),
-            if (MediaQuery.sizeOf(context).width >= 350) ...[Text(count, style: numStyle(13, color: C.ol)), const SizedBox(width: 6)],
+            if (MediaQuery.sizeOf(context).width >= 350) ...[
+              // गिनती छूने पर वही "नंबर पर जाएँ"
+              GestureDetector(
+                key: const ValueKey('ol_full_goto'),
+                behavior: HitTestBehavior.opaque,
+                onTap: askLine,
+                child: SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _cur,
+                      builder: (_, i, _) => Text('${i + 1}/${widget.items.length}', style: numStyle(13, color: C.ol)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
             if (listen) Expanded(child: _listenBtn(s, height: 36)) else const Spacer(),
             const OlLangChip(),
             const ReadSizeButtons(compact: true),
@@ -608,6 +893,84 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       text: item.text(st.lang),
       facts: facts,
       onNotes: notes ? () => Navigator.push(context, page(NotesScreen(exam: widget.exam, topic: t))) : null,
+    );
+  }
+}
+
+/// "नंबर पर जाएँ": छोटा डिब्बा, हद से बाहर हो तो वहीं साफ़ बात। null = रद्द
+Future<int?> showLineJump(BuildContext context, {required int total, required int now}) =>
+    showDialog<int>(context: context, builder: (_) => _LineJump(total: total, now: now));
+
+class _LineJump extends StatefulWidget {
+  const _LineJump({required this.total, required this.now});
+  final int total, now;
+  @override
+  State<_LineJump> createState() => _LineJumpState();
+}
+
+class _LineJumpState extends State<_LineJump> {
+  final _c = TextEditingController();
+  bool _bad = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _go() {
+    // देवनागरी अंक (कुछ कीबोर्ड) भी
+    final t = _c.text.trim().split('').map((x) {
+      final d = x.codeUnitAt(0) - 0x966;
+      return d >= 0 && d < 10 ? '$d' : x;
+    }).join();
+    final n = int.tryParse(t);
+    if (n == null || n < 1 || n > widget.total) return setState(() => _bad = true);
+    Navigator.pop(context, n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final range = s.f('ol_goto_range', {'n': widget.total});
+    return AlertDialog(
+      key: const ValueKey('ol_goto_box'),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      titlePadding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+      contentPadding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+      actionsPadding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      title: Text(s.t('ol_goto'), style: h2),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(s.f('ol_goto_now', {'i': widget.now, 'n': widget.total}), style: const TextStyle(fontSize: 14.5, color: C.muted, height: 1.35)),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('ol_goto_field'),
+            controller: _c,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.go,
+            maxLength: 6,
+            style: numStyle(22, color: C.text),
+            textAlign: TextAlign.center,
+            decoration: InputDecoration(hintText: '1 – ${widget.total}', counterText: '', isDense: true),
+            onChanged: (_) => _bad ? setState(() => _bad = false) : null,
+            onSubmitted: (_) => _go(),
+          ),
+          if (_bad)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(range, key: const ValueKey('ol_goto_bad'), style: const TextStyle(fontSize: 14, color: C.redText, fontWeight: FontWeight.w800, height: 1.3)),
+            ),
+        ]),
+      ),
+      actions: [
+        Row(children: [
+          Expanded(child: SlimBtn(s.t('cancel'), key: const ValueKey('ol_goto_no'), onTap: () => Navigator.pop(context))),
+          const SizedBox(width: 10),
+          Expanded(child: SlimBtn(s.t('ol_goto_ok'), key: const ValueKey('ol_goto_ok'), gold: true, onTap: _go)),
+        ]),
+      ],
     );
   }
 }
@@ -703,7 +1066,10 @@ class OlLangChip extends StatelessWidget {
 /// दौर 2 (निदेशक): क्रम-संख्या और 🔊 नहीं (बाएँ-दाएँ का हाशिया ख़त्म, पाठ पूरी चौड़ाई में); प्रश्न और उत्तर का फ़ॉन्ट-आकार,
 /// प्रकार और मोटाई एक ही — केवल रंग अलग (उत्तर वन-लाइनर के फ़िरोज़ी रंग में)।
 class OneLinerCard extends StatelessWidget {
-  const OneLinerCard({super.key, required this.item, this.onOpen, this.active = false});
+  const OneLinerCard({super.key, required this.item, this.onOpen, this.active = false, this.back = false});
+
+  /// "यहीं छोड़ा था": खुलते ही जिस पंक्ति पर लौटे (हल्की सुनहरी किनार)
+  final bool back;
 
   /// 🎧 अभी यही पंक्ति बोली जा रही है (फ़िरोज़ी किनार)
   final bool active;
@@ -725,7 +1091,7 @@ class OneLinerCard extends StatelessWidget {
     final arrow = text.indexOf('→');
     final hasFacts = (item.oneLiner?.facts.isNotEmpty ?? false) || (item.question?.facts.isNotEmpty ?? false);
     const base = textStyle;
-    final edge = active ? G.cyan : item.isMistake ? C.medium : C.line;
+    final edge = active ? G.cyan : back ? G.gold2 : item.isMistake ? C.medium : C.line;
     return Material(
       color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFDF6),
       borderRadius: BorderRadius.circular(14),
@@ -736,7 +1102,7 @@ class OneLinerCard extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: edge, width: active ? 2 : 1),
+            border: Border.all(color: edge, width: active || back ? 2 : 1),
           ),
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           child: Column(

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/read_spots.dart';
 import '../core/storage.dart';
 import 'coinloot_service.dart';
 import 'doc_store.dart';
@@ -521,6 +522,20 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       var down = 0, up = 0;
       for (final k in Store.backupKeys) {
         final rv = remote[k] as Map?;
+        // पढ़ने की जगहें: पूरी फ़ाइल में से एक नहीं चुनते, दोनों मिलती हैं (दो फ़ोन, या login से पहले पढ़ा हुआ)
+        if (merge && Store.placeKeys.contains(k) && rv != null && rv['v'] is String) {
+          final mine = st.store.raw(k);
+          final rt = (rv['t'] as num?)?.toInt() ?? 0, lt = mt[k] ?? 0;
+          if (mine != null && mine != rv['v']) {
+            final both = ReadSpots.union(k, mine, rv['v'] as String, newerLocal: lt >= rt);
+            if (both != mine) {
+              await st.store.putRaw(k, both, max(lt, rt));
+              down++;
+            }
+            up++;
+            continue;
+          }
+        }
         final act = merge
             ? decideRestoreKey(k,
                 fresh: fresh,

@@ -14,6 +14,7 @@ import '../widgets/markdown.dart';
 import '../widgets/paged_reader.dart';
 import '../widgets/rewards.dart' show EmptyState;
 import '../widgets/study_zone.dart';
+import '../core/read_spots.dart';
 import 'notes.dart';
 import 'notes_pdf.dart';
 
@@ -144,10 +145,19 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
     });
   }
 
+  /// जहाँ छोड़ा था वहीं से (हिंदी/English में एक ही जगह: पन्ने का अनुपात); आख़िरी पन्ना = अगली बार शुरू से
+  late final ReadSpots _spots = AppScope.read(context).spots;
+  String get _spot => 'master|${current.id}';
+  double get _savedAt {
+    final p = _spots.read(_spot);
+    return p == null || p.n < 2 || p.i >= p.n - 1 ? 0 : p.i / (p.n - 1);
+  }
+
   void onPage(int p, int n) {
     if (!mounted) return;
     final v = n <= 1 ? 1.0 : p / (n - 1);
     if ((v - scrolled).abs() > .001) setState(() => scrolled = v);
+    if (n > 1) _spots.put(_spot, '$p', p, n);
   }
 
   @override
@@ -214,6 +224,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
                         keepWithNext: keep,
                         splittable: split,
                         layoutKey: '${ref.id}|${st.readScale}|${st.readFont}|${md.length}|${st.lang}',
+                        initialFraction: _savedAt,
                         onPage: onPage,
                         footer: !full,
                         onCenterTap: full ? toggleControls : null,

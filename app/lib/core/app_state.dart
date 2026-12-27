@@ -28,6 +28,7 @@ import 'l10n.dart';
 import 'physical_store.dart';
 import 'profile.dart';
 import 'room.dart';
+import 'read_spots.dart';
 import 'storage.dart';
 import 'study_time.dart';
 
@@ -53,7 +54,10 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room = RoomSession(store, this.clock, tracker);
     builder = StudyBuilder(repo, progress);
     physical = PhysicalStore(store);
-    arcade = ArcadeStore(store, this.clock);
+    arcade = ArcadeStore(store, this.clock)
+      ..onMusic = (on) {
+        if (on != musicOn) setMusic(on);
+      };
     ess = EssentialsStore(store, this.clock, coins);
     guru = GuruStore(store, this.clock);
     tracker.onSeconds = guru.addTopicSeconds;
@@ -81,6 +85,9 @@ class AppState extends ChangeNotifier with SafeNotifier {
   late final PhysicalStore physical;
   late final ArcadeStore arcade;
   late final EssentialsStore ess;
+
+  /// पढ़ने-सुनने की जगह: "जहाँ छोड़ा था वहीं से", हर रास्ते से एक (core/read_spots.dart)
+  late final ReadSpots spots = ReadSpots(store, clock);
 
   /// गुरुजी की नींव: टॉपिक-वार समय, नोट-पूरा, ऑडियो/वीडियो, फ़ीचर-छुअन, परीक्षा-तारीख़ (core/guru_store.dart)
   late final GuruStore guru;
@@ -140,6 +147,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room.load();
     physical.load();
     arcade.load();
+    _oneMusic();
     ess.load();
     guru.load();
     guru.noteOpen();
@@ -387,8 +395,19 @@ class AppState extends ChangeNotifier with SafeNotifier {
   bool soundOn = true;
   bool hapticOn = true;
 
-  /// v0.3.4 "खेल का संगीत" (अलग switch; परीक्षा-runner/नोट्स में कभी नहीं बजता)
+  /// पृष्ठभूमि का संगीत (परीक्षा, नोट्स और वन-लाइनर में कभी नहीं बजता)। निदेशक (27 दिसं 2026): पूरे ऐप में एक ही सेटिंग:
+  /// प्रोग्रेस पन्ने का बटन, सेटिंग का switch, खेल और फ़्लैश-कार्ड का 🎵 सब यही बदलते हैं (पहले तीन अलग-अलग थे)।
   bool musicOn = true;
+
+  /// 0.6.2 तक प्रोग्रेस पन्ने की अलग पसंद इस key में थी
+  static const oldPageMusicKey = 'oprep_pg_music_v1';
+
+  /// पुरानी तीन पसंदों में से कोई एक भी बंद थी = छात्र को संगीत नहीं चाहिए था → सब जगह बंद
+  void _oneMusic() {
+    if (musicOn && arcade.progress.studyMusicOn && store.read(oldPageMusicKey)?['on'] != false) return;
+    musicOn = false;
+    arcade.progress.studyMusicOn = false;
+  }
 
   /// थीम: 'dark' (पहले से) · 'light' · 'system' (फ़ोन जैसा) — core/theme_mode.dart
   String look = 'dark';
@@ -416,6 +435,8 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   void setMusic(bool v) {
     musicOn = v;
+    store.prefs.remove(oldPageMusicKey);
+    if (arcade.progress.studyMusicOn != v) arcade.setProgress(arcade.progress..studyMusicOn = v);
     save();
   }
 
@@ -619,6 +640,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room.load();
     physical.load();
     arcade.load();
+    _oneMusic();
     ess.load();
     guru.load();
     notifyListeners();
@@ -639,6 +661,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room.reset();
     physical.reset();
     arcade.reset();
+    arcade.progress.studyMusicOn = musicOn;
     ess.reset();
     guru.reset();
     notifyListeners();

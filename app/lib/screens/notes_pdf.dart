@@ -77,7 +77,7 @@ class _NotesPdfScreenState extends State<NotesPdfScreen> {
       body: SafeArea(
         top: false,
         child: p != null
-            ? StudyZone(kind: 'notes', topic: studyTopic, child: PdfPager(source: p, hint: s.t('npdf_hint')))
+            ? StudyZone(kind: 'notes', topic: studyTopic, child: PdfPager(source: p, hint: s.t('npdf_hint'), spot: '${widget.pdf.key}|${widget.lang}'))
             : Center(
                 child: Padding(
                   padding: const EdgeInsets.all(28),

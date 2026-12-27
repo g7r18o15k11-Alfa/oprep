@@ -297,6 +297,25 @@ void main() {
       await teardown(t);
     });
 
+    testWidgets('0.6.2 से आया छात्र: तीन पुरानी पसंदों में से कोई भी बंद थी → सब जगह बंद; चालू करने पर सब जगह चालू, दोबारा खुलने पर भी', (t) async {
+      _phone(t, h: 800);
+      final st = await makeState(t, level: Level.mid);
+      await t.runAsync(() async {
+        expect(st.musicOn, isTrue);
+        st.store.write(AppState.oldPageMusicKey, {'on': false});
+        await st.reloadLocal();
+        expect(st.musicOn, isFalse);
+        expect(st.arcade.progress.studyMusicOn, isFalse);
+        st.setMusic(true);
+        await st.reloadLocal();
+        expect(st.musicOn, isTrue);
+        expect(st.arcade.progress.studyMusicOn, isTrue);
+        st.setMusic(false);
+        await st.reloadLocal();
+        expect(st.musicOn, isFalse);
+      });
+    });
+
     testWidgets('🎵 बटन: बंद → संगीत रुके और पसंद याद रहे; सेटिंग "खेल का संगीत" बंद हो तो बजे ही नहीं', (t) async {
       _phone(t, h: 800);
       final st = await makeState(t, level: Level.mid);
@@ -305,7 +324,7 @@ void main() {
       await t.tap(_k('pg_music'));
       await settle(t);
       expect(port.calls.last, 'stop');
-      expect(st.store.read(ProgressTab.musicKey)?['on'], false);
+      expect(st.musicOn, isFalse, reason: 'पूरे ऐप की एक ही सेटिंग');
       // फिर से खोलें — पसंद बंद, कोई play नहीं
       await t.pumpWidget(const SizedBox());
       await settle(t);
@@ -316,6 +335,16 @@ void main() {
       await t.tap(_k('pg_music'));
       await settle(t);
       expect(port.calls.where((c) => c.startsWith('play:focus')), hasLength(1));
+      // वही एक सेटिंग खेल और फ़्लैश-कार्ड में; पढ़ाई की आवाज़ और बटन की ध्वनि पर कोई असर नहीं
+      expect(st.arcade.progress.studyMusicOn, isTrue);
+      await t.tap(_k('pg_music'));
+      await settle(t);
+      expect(find.text(st.s.t('pgr_music_off')), findsOneWidget);
+      expect(st.arcade.progress.studyMusicOn, isFalse);
+      expect(st.soundOn, isTrue);
+      st.arcade.setProgress(st.arcade.progress..studyMusicOn = true); // खेल के भीतर का 🎵 बटन
+      expect(st.musicOn, isTrue);
+      st.musicOn = true;
       // ऐप-सेटिंग का संगीत बंद
       await t.pumpWidget(const SizedBox());
       await settle(t);

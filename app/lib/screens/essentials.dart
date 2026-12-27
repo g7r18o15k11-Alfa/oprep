@@ -652,7 +652,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
   Color _glowColor = C.green;
 
   bool get flipped => _flip.value >= .5;
-  bool get musicOn => st.arcade.progress.studyMusicOn;
+  bool get musicOn => st.musicOn;
 
   bool _wasFlipped = false;
 
@@ -676,8 +676,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
   }
 
   void toggleMusic() {
-    final p = st.arcade.progress..studyMusicOn = !musicOn;
-    st.arcade.setProgress(p);
+    st.setMusic(!musicOn);
     musicOn ? _startMusic() : appGameMusic(st).stop(owner: this);
     setState(() {});
   }
