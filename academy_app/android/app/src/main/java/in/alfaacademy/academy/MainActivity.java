@@ -221,6 +221,14 @@ public class MainActivity extends Activity {
     }
 
     // ---------- JS कॉलबैक ----------
+    /** यह अनुमति इस APK के manifest में है या नहीं (SMS वाली हटाकर बनी APK में पन्ना SMS ऐप वाला रास्ता चुनता है) */
+    private boolean declared(String p) {
+        try {
+            String[] l = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            return l != null && java.util.Arrays.asList(l).contains(p);
+        } catch (Exception e) { return true; }
+    }
+
     private void js(String s) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(s, null); }); }
 
     private void cb(String id, JSONObject o) { if (id != null) js("window.__nb&&window.__nb(" + JSONObject.quote(id) + "," + JSONObject.quote(o.toString()) + ")"); }
@@ -411,7 +419,8 @@ public class MainActivity extends Activity {
         public String info() {
             try {
                 return new JSONObject().put("version", getPackageManager().getPackageInfo(getPackageName(), 0).versionName).put("sdk", Build.VERSION.SDK_INT)
-                        .put("wa", installed("com.whatsapp")).put("wab", installed("com.whatsapp.w4b")).put("bridge", 1).toString();
+                        .put("wa", installed("com.whatsapp")).put("wab", installed("com.whatsapp.w4b")).put("bridge", 1)
+                        .put("sms", declared(Manifest.permission.SEND_SMS)).toString();
             } catch (Exception e) { return "{}"; }
         }
 
@@ -463,12 +472,14 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        /** SMS ऐप खुलेगा, नंबर और संदेश भरे हुए; भेजना हाथ से */
+        /** फ़ोन का SMS ऐप खुलेगा, नंबर और संदेश भरे हुए; भेजना हाथ से। इसमें कोई अनुमति नहीं लगती */
         @JavascriptInterface
-        public void smsApp(String number, String text) {
+        public void smsOpen(String cbId, String number, String text) {
             runOnUiThread(() -> {
-                try { startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + number)).putExtra("sms_body", text)); }
-                catch (Exception e) { toast("SMS ऐप नहीं खुला"); }
+                try {
+                    startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + number)).putExtra("sms_body", text));
+                    cb(cbId, ok());
+                } catch (Exception e) { cb(cbId, err("NOSMS", e.getMessage())); }
             });
         }
 

@@ -100,7 +100,12 @@ def main():
     sh(f'pm grant {PKG} android.permission.SEND_SMS'); g = js('JSON.stringify({G:F.G,D:F.D})'); sh(f'am force-stop {PKG}'); time.sleep(1)
     if not web(): return
     js('window.EMUG=' + g + ';1'); js(PAGE); r = js('emuStart(0)'); check('बंद-चालू पर डेटा वही, मिलान साफ़', r == '||' and js('D.pays.length') and js('D.S.length') == 14, [r, js('D.pays.length'), js('D.S.length')])
-    r = js("N.ask('sendSms','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। '.repeat(4)).then(JSON.stringify)"); check('लंबा हिंदी SMS गया', '"ok":true' in str(r), r)
+    if i.get('sms'): r = js("N.ask('sendSms','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। '.repeat(4)).then(JSON.stringify)"); check('लंबा हिंदी SMS गया', '"ok":true' in str(r), r)
+    else:   # अनुमति के बिना वाली APK: SMS ऐप लिखे संदेश के साथ खुले
+        check('APK में SMS भेजने की अनुमति नहीं', 'SEND_SMS' not in sh(f'dumpsys package {PKG}'))
+        r = js("N.ask('smsOpen','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। ALFA ACADEMY').then(JSON.stringify)"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(4); t = top(); check('SMS ऐप खुला', '"ok":true' in str(r) and 'messaging' in t, [r, t]); shot('05_sms')
+        sh('uiautomator dump /sdcard/u.xml'); u = sh('cat /sdcard/u.xml'); say('  SMS ऐप में लिखा दिखा:', 'फ़ीस बाकी है' in u, '| नंबर:', bool(re.search(r'90000\s*00001', u)))
+        sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); check('SMS ऐप से लौटने पर ऐप वही', js("S.tab") is not None and PKG in top())
     # कैमरा
     sh(f'pm grant {PKG} android.permission.CAMERA'); js("A.scan();1"); time.sleep(6); r = js("(()=>{const v=document.querySelector('video');return v?v.videoWidth+'x'+v.readyState:'नहीं'})()"); check('कैमरा चला', re.match(r'[1-9]\d+x[34]', str(r)), r); shot('06_scan'); back()
     check('वापस बटन से स्कैन बंद', till(lambda: js("!document.querySelector('video')") is True))
