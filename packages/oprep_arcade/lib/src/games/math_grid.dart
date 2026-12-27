@@ -276,9 +276,9 @@ class _MathGridScreenState extends State<MathGridScreen> {
             decoration: ShapeDecoration(color: AC.card, shape: ChamferShape(cut: 10, side: BorderSide(color: _gColor.withValues(alpha: .5)))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Icon(Icons.lightbulb_rounded, size: 18, color: _gColor),
+                Icon(Icons.lightbulb_rounded, size: 18, color: Plain.title(_gColor)),
                 const SizedBox(width: 6),
-                Text(s.t('how.title'), style: h3.copyWith(color: _gColor)),
+                Text(s.t('how.title'), style: h3.copyWith(color: Plain.title(_gColor))),
               ]),
               const SizedBox(height: 8),
               for (var i = 1; i <= 3; i++)

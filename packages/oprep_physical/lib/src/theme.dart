@@ -47,17 +47,17 @@ ThemeData physicalTheme() => ThemeData(
       ),
       // host ऐप के गेम-रूप जैसा शीर्ष (19 दिसं 2026): गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
       appBarTheme: AppBarTheme(
-        backgroundColor: Duo(0xFF0B0F1E, 0xFFFFFDF6, 0xFF1457B8),
-        foregroundColor: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF),
+        backgroundColor: Duo(0xFF0B0F1E, 0xFFF5C451, 0xFF157A3C),
+        foregroundColor: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 4,
         toolbarHeight: 54,
-        iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF)),
-        actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF)),
-        shape: Border(bottom: BorderSide(color: const Duo(0x99FFB300, 0x997C5803, 0xFF157A3C), width: Plain.on ? 3 : 1.2)),
-        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF725A03, 0xFFFFFFFF), letterSpacing: .2),
+        iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF)),
+        actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF)),
+        shape: Border(bottom: BorderSide(color: const Duo(0x99FFB300, 0x997C5803, 0xFF0F7036), width: 1.2)),
+        titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 19, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF), letterSpacing: .2),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: PC.card,

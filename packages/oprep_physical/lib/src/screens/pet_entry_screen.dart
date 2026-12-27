@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../models.dart';
@@ -105,7 +106,7 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
 
   Widget _eventField(EventRule r) {
     final title = Row(children: [
-      Text(eventName(s, r.event), style: pH2),
+      Text(eventName(s, r.event), style: pH2.copyWith(color: Plain.title(PC.text))),
       const SizedBox(width: 8),
       Expanded(child: Text(r.implementKey == null ? '' : s.t(r.implementKey!), style: pSmall, textAlign: TextAlign.end)),
     ]);
@@ -142,10 +143,10 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
       body: !rules.available
           ? Padding(padding: const EdgeInsets.all(16), child: PNote(s.t(rules.unavailableKey!)))
           : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-              Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pH2),
-              Text(s.f('entry_date', {'d': fmtDate(s, d)}), style: pSmall),
+              Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pH2.copyWith(color: Plain.title(PC.text.pg))),
+              Text(s.f('entry_date', {'d': fmtDate(s, d)}), style: pSmall.copyWith(color: PC.muted.pg)),
               const SizedBox(height: 6),
-              Text(s.t('entry_hint'), style: pSmall),
+              Text(s.t('entry_hint'), style: pSmall.copyWith(color: PC.muted.pg)),
               const SizedBox(height: 12),
               for (final r in rules.events) ...[_eventField(r), const SizedBox(height: 10)],
               PNote(s.t('honest_note'), icon: Icons.verified_outlined),

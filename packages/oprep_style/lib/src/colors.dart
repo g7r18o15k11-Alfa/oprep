@@ -27,6 +27,11 @@ class G {
   static const onGold = Duo(0xFF2A1700, 0xFF2A1700, 0xFFFFFFFF);
   static const goldGrad = [goldA, goldB, goldC];
 
+  /// शीर्षक की भरी पट्टी: डार्क/लाइट में सुनहरी, सफ़ेद में हरी (वहाँ नीला केवल बटन और चुनी हुई चीज़ का)। ऊपर [onGold] अक्षर
+  static const headA = Duo(0xFFFFE27A, 0xFFFFE27A, 0xFF157A3C), headB = Duo(0xFFFFB300, 0xFFFFB300, 0xFF157A3C), headC = Duo(0xFFE07B00, 0xFFE07B00, 0xFF157A3C);
+  static const headGrad = [headA, headB, headC];
+  static const headLip = Duo(0xFFA85A00, 0xFFA85A00, 0xFF0F7036);
+
   /// भुगतान के पन्ने का पक्का (दोनों थीम में एक ही) सुनहरा रूप
   static const fixGold = Duo(0xFFFFB300, 0xFFA26A00), fixLip = Color(0xFFA85A00), fixInk = Color(0xFF2A1700), fixGreen = Duo(0xFF2ECC71, 0xFF14753B); // plain-ok
   static const fixGrad = [Color(0xFFFFE27A), Color(0xFFFFB300), Color(0xFFE07B00)]; // plain-ok
@@ -52,6 +57,8 @@ class G {
 
   // सामग्री-प्रकार का एक रंग
   static const notes = Duo(0xFF1F9D55, 0xFF1A7F46, 0xFF157A3C);
+  /// "नोट्स पढ़ें" बटन: सफ़ेद में नीला, ताकि ठीक ऊपर के हरे शीर्षक में न मिले
+  static const notesGo = Duo(0xFF1F9D55, 0xFF1A7F46, 0xFF1457B8);
   static const oneLiner = Duo(0xFFD97706, 0xFFB35A00, 0xFF1457B8);
   static const mcq = Duo(0xFF2563EB, 0xFF2563EB, 0xFF1457B8);
   static const pyq = Duo(0xFF9333EA, 0xFF9333EA, 0xFF1457B8);

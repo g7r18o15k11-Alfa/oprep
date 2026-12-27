@@ -141,7 +141,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       child: PFit(Text.rich(
         key: ValueKey('ph_head_${log.exam.id}'),
         TextSpan(children: [
-          TextSpan(text: s.t('exam_short_${log.exam.id}'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: widget.selected ? PC.lime : PC.text)),
+          TextSpan(text: s.t('exam_short_${log.exam.id}'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: Plain.title(widget.selected ? PC.lime : PC.text))),
           TextSpan(text: ' · ${day == null ? s.t('b_none') : fmtDate(s, day)}', style: pSmall.copyWith(fontSize: 14)),
           if (day != null) TextSpan(text: ' · $verdict', style: pBody.copyWith(fontWeight: FontWeight.w800, color: color)),
         ]),

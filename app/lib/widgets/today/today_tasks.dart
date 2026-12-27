@@ -445,8 +445,11 @@ const lightLineDone = Duo(0xFFFF2A2A, 0xFFFF2A2A, 0xFFC62828), lightLineRest = D
 
 /// तिरछे टुकड़ों वाली HUD-पट्टी (गेम-रूप): भरे टुकड़े सुनहरे, बाकी धुंधले
 class SlantHud extends StatelessWidget {
-  const SlantHud({super.key, required this.value, this.segments = 16, this.height = 9, this.color = G.gold2, this.hue = false, this.line = false});
+  const SlantHud({super.key, required this.value, this.segments = 16, this.height = 9, this.color = G.gold2, this.hue = false, this.line = false, this.fill});
   final double value;
+
+  /// भरे टुकड़ों का पक्का रंग ([hue] की जगह): सफ़ेद में लाल पट्टी के नीचे की रेखा हरी, ताकि उसमें न मिले
+  final Color? fill;
   final int segments;
   final double height;
   final Color color;
@@ -473,7 +476,7 @@ class SlantHud extends StatelessWidget {
                   decoration: hue
                       ? ShapeDecoration(
                           shape: const SlantBorder(slant: 4),
-                          color: line && Duo.golden ? (i < full.floor() ? lightLineDone : lightLineRest) : i < full.floor() ? ProgressHue.at(v) : (i < full ? ProgressHue.at(v).withValues(alpha: .5) : C.hi.pg.withValues(alpha: Duo.golden ? .22 : .10)),
+                          color: line && Duo.golden ? (i < full.floor() ? lightLineDone : lightLineRest) : i < full.floor() ? (fill ?? ProgressHue.at(v)) : (i < full ? (fill ?? ProgressHue.at(v)).withValues(alpha: .5) : C.hi.pg.withValues(alpha: Duo.golden ? .22 : .10)),
                         )
                       : ShapeDecoration(
                     shape: const SlantBorder(slant: 4),
@@ -655,17 +658,17 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
 /// "हर मिशन 🪙 +5 · सब पूरे 🪙 +25" — सुनहरी पट्टी के अंदर की छोटी पंक्ति
 Widget _coins(AppState st) {
   final s = st.s;
-  const word = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo(0xFF2A1700, 0xFF2A1700, 0xFF17212F), height: 1.1);
-  const num = TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFF2A1700, 0xFF2A1700, 0xFF17212F), height: 1.1);
+  const word = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: G.onGold, height: 1.1);
+  const num = TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w800, fontSize: 12, color: G.onGold, height: 1.1);
   return Row(
     key: const ValueKey('home_mission_coins'),
     mainAxisSize: MainAxisSize.min,
     children: [
       Text('${s.t('ga_each')} ', style: word),
-      const GoldCoin(size: 13),
+      const GoldCoin(size: 13, onFill: Plain.green),
       Text(' +${CoinRules.missionTask}', style: num),
       Text('  ·  ${s.t('ga_all_done')} ', style: word),
-      const GoldCoin(size: 13),
+      const GoldCoin(size: 13, onFill: Plain.green),
       Text(' +${CoinRules.missionAll}', style: num),
     ],
   );
@@ -694,12 +697,12 @@ class WeekHead extends StatelessWidget {
               : '${left == 0 ? s.t('wk_last_day') : s.f('wk_days_left', {'n': left})}  ·  ${s.f('wk_each', {'n': CoinRules.weekTask})}  ·  ${s.f('wk_all', {'n': CoinRules.weekAll})}',
           key: const ValueKey('week_line'),
           maxLines: 1,
-          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo.golden ? G.onGold : (all ? C.greenText : (left <= 1 ? G.readable(G.red) : G.text)), height: 1.1),
+          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo.light ? G.onGold : (all ? C.greenText : (left <= 1 ? G.readable(G.red) : G.text)), height: 1.1),
         ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-        child: SlantHud(value: total == 0 ? 0 : count / total, segments: math.max(1, total), height: 4, hue: true, line: true),
+        child: SlantHud(value: total == 0 ? 0 : count / total, segments: math.max(1, total), height: 4, hue: true, line: true, fill: Plain.on ? Plain.green : null),
       ),
     ]);
   }
@@ -714,12 +717,13 @@ class AajMissionHead extends StatelessWidget {
   final Widget sub;
   final int count, total;
   static double get height => Plain.on ? 36 : 44;
-  static double get weekHeight => Plain.on ? 34 : 38;
+  static double get weekHeight => Plain.on ? 36 : 38;
   @override
   Widget build(BuildContext context) {
     // लाइट: हफ़्ते का शीर्षक भी "आज का मिशन" जैसी भरी सुनहरी पट्टी (निदेशक, 27 दिसं 2026)
     final gold = !week || Duo.golden;
-    final ink = Plain.on ? Plain.navy : (gold ? G.onGold : G.gold1);
+    // सफ़ेद: आज = भरी हरी, हफ़्ता = भरी लाल पट्टी, सफ़ेद अक्षर (निदेशक, 27 दिसं: शीर्षक नीला नहीं, दोनों अलग दिखें)
+    final ink = Plain.on ? Plain.white : (gold ? G.onGold : G.gold1);
     return Semantics(
       header: true,
       label: '$title $count/$total',
@@ -729,7 +733,7 @@ class AajMissionHead extends StatelessWidget {
         height: week ? weekHeight : height,
         padding: const EdgeInsets.fromLTRB(16, 1, 18, 1),
         decoration: Plain.on
-            ? const BoxDecoration(color: Plain.tint, border: Border(left: BorderSide(color: Plain.blue, width: 3)))
+            ? BoxDecoration(color: week ? Plain.red : Plain.green, borderRadius: opRadius(4))
             : ShapeDecoration(
           shape: SlantBorder(slant: 12, side: BorderSide(color: gold ? G.goldLip : G.gold2.withValues(alpha: .55), width: 1.2)),
           color: gold ? null : aajCalmStrip,
@@ -1034,7 +1038,7 @@ class _AajGo extends StatelessWidget {
       alignment: Alignment.center,
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 6, side: done || lockedNow || filled ? BorderSide.none : const BorderSide(color: aajGoBg, width: 1.2)),
-        color: done ? aajDoneBg : (lockedNow || !filled ? (Plain.on ? (lockedNow ? Plain.grey : Plain.white) : (Duo.golden ? Colors.white.withValues(alpha: .55) : Colors.black.withValues(alpha: aajCalm && Duo.light ? .06 : .32))) : (Plain.on ? Plain.green : aajGoBg)),
+        color: done ? aajDoneBg : (lockedNow || !filled ? (Plain.on ? (lockedNow ? Plain.grey : Plain.white) : (Duo.golden ? Colors.white.withValues(alpha: .55) : Colors.black.withValues(alpha: aajCalm && Duo.light ? .06 : .32))) : (Plain.on ? Plain.blue : aajGoBg)),
       ),
       child: done
           ? const Icon(Icons.check_rounded, size: 19, color: aajDoneInk)

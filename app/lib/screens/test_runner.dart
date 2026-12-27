@@ -1175,7 +1175,7 @@ class _FactsListState extends State<FactsList> {
     final s = AppScope.of(context).s;
     final shown = _all ? widget.facts : widget.facts.take(3).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(s.t('related_facts'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.ol)),
+      Text(s.t('related_facts'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Plain.title(C.ol))),
       const SizedBox(height: 4),
       for (final f in shown)
         Padding(
@@ -1402,7 +1402,7 @@ class ResultScreen extends StatelessWidget {
         ? null
         : Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('by_subject'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.gold)),
+              Text(s.t('by_subject'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Plain.title(C.gold))),
               for (final e in record.bySubject.entries)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
@@ -1635,7 +1635,7 @@ class ExamSectionBar extends StatelessWidget {
               key: const ValueKey('sec_sheet'),
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                Text(s.t('aaj_pick_section'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1, height: 1.2)),
+                Text(s.t('aaj_pick_section'), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Plain.title(G.gold1), height: 1.2)),
                 const SizedBox(height: 8),
                 for (var i = 0; i < secs.length; i++)
                   Padding(

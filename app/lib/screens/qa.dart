@@ -337,7 +337,7 @@ class QaComposerState extends State<QaComposer> {
     final ready = !busy && !compressing && subj != null && text.text.trim().length >= QaRules.questionMin;
     Widget label(String t) => Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 5, left: 2),
-          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.lift(k, .45), height: 1.1)),
+          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: Plain.title(G.lift(k, .45)), height: 1.1)),
         );
     Widget picks(Key key, List<Widget> kids) => SizedBox(height: Plain.h(38), child: ListView(key: key, scrollDirection: Axis.horizontal, children: [for (final w in kids) Padding(padding: const EdgeInsets.only(right: 6), child: w)]));
     return CommCard(

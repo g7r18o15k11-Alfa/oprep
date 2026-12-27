@@ -130,8 +130,8 @@ class _ShotHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
         child: Container(
           decoration: const ShapeDecoration(
-            shape: SlantBorder(slant: 12, side: BorderSide(color: G.goldLip, width: 1.2)),
-            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+            shape: SlantBorder(slant: 12, side: BorderSide(color: G.headLip, width: 1.2)),
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad),
           ),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 18),

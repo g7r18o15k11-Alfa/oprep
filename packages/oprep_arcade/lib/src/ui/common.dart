@@ -466,7 +466,7 @@ class HowToCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(title, style: tiny.copyWith(color: G.gold1, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
+                            Text(title, style: tiny.copyWith(color: Plain.title(G.gold1), fontWeight: FontWeight.w800, letterSpacing: 0.3)),
                             Text(gameTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
                           ],
                         ),
@@ -561,7 +561,7 @@ class GoldRibbon extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const OpLinear(colors: [Duo(0xFFC9962A, 0xFFC9962A, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
+        gradient: const OpLinear(colors: [Duo(0xFFC9962A, 0xFFC9962A, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C)], stops: [0, .35, .7, 1]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -100,7 +100,7 @@ class LessonCard extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child: Text(lesson.title(lang), style: h2.copyWith(color: color)),
+                child: Text(lesson.title(lang), style: h2.copyWith(color: Plain.title(color))),
               ),
             ],
           ),

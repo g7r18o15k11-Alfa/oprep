@@ -132,7 +132,7 @@ class RoomTabState extends State<RoomTab> {
                     child: ActionStrip(
                       key: ValueKey('room_ca_${const ['notes', 'ol', 'mcq'][i]}'),
                       icon: TopicTabs.icons[i],
-                      color: const [G.notes, G.oneLiner, G.mcq][i],
+                      color: const [G.notesGo, G.oneLiner, G.mcq][i],
                       label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
                       main: sel.kind == const ['notes', 'ol', 'mcq'][i],
                       onTap: () {
@@ -231,7 +231,7 @@ class _WhatStrips extends StatelessWidget {
               child: _WhatTile(
                 key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
                 icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
-                color: const [G.notes, G.oneLiner, G.mcq][i],
+                color: const [G.notesGo, G.oneLiner, G.mcq][i],
                 label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
                 count: counts[i],
                 main: i == main,
@@ -248,7 +248,7 @@ class _WhatStrips extends StatelessWidget {
         ActionStrip(
           key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
           icon: done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i],
-          color: const [G.notes, G.oneLiner, G.mcq][i],
+          color: const [G.notesGo, G.oneLiner, G.mcq][i],
           label: s.t(const ['st_go_notes', 'st_go_ol', 'st_go_mcq'][i]),
           count: counts[i],
           main: i == main,
@@ -795,8 +795,8 @@ class _SlimBox extends StatelessWidget {
     final head = Padding(
       padding: const EdgeInsets.only(top: 1, bottom: 3),
       child: Row(children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: tone), const SizedBox(width: 6)],
-        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: G.lift(tone, .35), height: 1.15))),
+        if (icon != null) ...[Icon(icon, size: 16, color: Plain.title(tone)), const SizedBox(width: 6)],
+        Flexible(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14.5, color: Plain.title(G.lift(tone, .35)), height: 1.15))),
       ]),
     );
     return GameCard(

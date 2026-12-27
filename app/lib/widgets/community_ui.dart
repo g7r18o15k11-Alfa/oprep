@@ -536,7 +536,7 @@ class CommSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 6),
       child: Row(children: [
-        Container(width: 4, height: 18, color: k),
+        Container(width: 4, height: 18, color: Plain.title(k, bad: Plain.snap(k) == Plain.red)),
         const SizedBox(width: 7),
         // शीर्षक को पहली जगह (पहले Expanded रेखा आधी चौड़ाई ले लेती थी → "…"); बहुत लंबा हो तो थोड़ा छोटा, कटे नहीं
         Flexible(
@@ -546,7 +546,7 @@ class CommSection extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(title,
                 maxLines: 1,
-                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Plain.on ? G.readable(k) : Color.lerp(k, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .5), blurRadius: 8)])),
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Plain.on ? Plain.title(k, bad: Plain.snap(k) == Plain.red) : Color.lerp(k, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .5), blurRadius: 8)])),
           ),
         ),
         if (count != null) ...[
@@ -846,11 +846,11 @@ class CommSheetTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (icon != null) ...[Icon(icon, size: 20, color: k), const SizedBox(width: 6)],
+        if (icon != null) ...[Icon(icon, size: 20, color: Plain.title(k, bad: Plain.snap(k) == Plain.red)), const SizedBox(width: 6)],
         Flexible(
           child: ShaderMask(
             blendMode: BlendMode.srcIn,
-            shaderCallback: (r) => OpLinear(colors: [for (final c in pal.titleGrad) c.pg]).createShader(r),
+            shaderCallback: (r) => OpLinear(colors: [for (final c in pal.titleGrad) Plain.title(c.pg)]).createShader(r),
             child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .6), blurRadius: 10)])),
           ),
         ),

@@ -31,7 +31,7 @@ class TopicTrendScreen extends StatelessWidget {
           final d = t == null ? null : all!.topics[t.id];
           return ListView(key: const ValueKey('topic_trend'), padding: const EdgeInsets.fromLTRB(12, 6, 12, 28), children: [
             Text((t?.name(st.lang)) ?? pick.chapter?.name(st.lang) ?? pick.subject.name(st.lang),
-                textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: G.gold1, h: 1.2)),
+                textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: Plain.title(G.gold1), h: 1.2)),
             Text([st.examName(exam), pick.subject.name(st.lang)].join(' · '), textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.35)),
             const SizedBox(height: 8),
             AnalysisPdfButtons(exam: exam, pick: pick),

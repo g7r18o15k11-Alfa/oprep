@@ -434,20 +434,23 @@ class FitTwoLines extends StatelessWidget {
 
 /// गोल सुनहरा सिक्का (चमकदार)
 class GoldCoin extends StatelessWidget {
-  const GoldCoin({super.key, this.size = 20});
+  const GoldCoin({super.key, this.size = 20, this.onFill});
   final double size;
+
+  /// सफ़ेद थीम में भरी पट्टी (इसी रंग) पर रखा सिक्का: सफ़ेद गोला, पट्टी के रंग का ₹
+  final Color? onFill;
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle, // oval-ok: सिक्का
-          color: Plain.on ? Plain.blue : null,
+          color: Plain.on ? (onFill == null ? Plain.blue : Plain.white) : null,
           gradient: Plain.on ? null : const OpRadial(center: Alignment(-.3, -.4), colors: [Duo(0xFFFFF6C2, 0xFFFFF6C2, 0xFFFFFFFF), G.goldB, Duo(0xFFA35A00, 0xFFA35A00, 0xFF1457B8)], stops: [0, .45, 1]),
           boxShadow: [OpGlow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
         ),
         alignment: Alignment.center,
-        child: Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: const Duo(0xFF6B3A00, 0xFF6B3A00, 0xFFFFFFFF), height: 1)),
+        child: Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: Plain.on && onFill != null ? onFill : const Duo(0xFF6B3A00, 0xFF6B3A00, 0xFFFFFFFF), height: 1)),
       );
 }
 
@@ -581,7 +584,7 @@ class GameTitle extends StatelessWidget {
   final String? icon;
   @override
   Widget build(BuildContext context) => ShaderMask(
-        shaderCallback: (r) => OpLinear(colors: [G.hi.pg, G.gold1.pg]).createShader(r),
+        shaderCallback: (r) => OpLinear(colors: [Plain.title(G.hi.pg), Plain.title(G.gold1.pg)]).createShader(r),
         child: Text(icon == null ? text : '$icon $text',
             maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi.pg, height: 1.15, letterSpacing: .3)),
       );
@@ -598,7 +601,7 @@ class StepHead extends StatelessWidget {
         child: Row(children: [
           GoldTag(step, size: 10.5),
           const SizedBox(width: 7),
-          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.hi, height: 1.1)))),
+          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Plain.title(G.hi), height: 1.1)))),
           if (hint != null && MediaQuery.sizeOf(context).width >= 350) ...[
             const SizedBox(width: 6),
             Flexible(child: Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.1))),

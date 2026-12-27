@@ -724,7 +724,7 @@ class ReadThemeSheet extends StatelessWidget {
       key: const ValueKey('reader_theme_sheet'),
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rd_theme'), style: ts(17, w: FontWeight.w800, c: G.gold1)),
+        Text(s.t('rd_theme'), style: ts(17, w: FontWeight.w800, c: Plain.title(G.gold1))),
         const SizedBox(height: 10),
         for (var r = 0; r < order.length; r += 3) ...[
           if (r > 0) const SizedBox(height: 8),

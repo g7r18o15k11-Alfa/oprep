@@ -310,7 +310,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => themed(AlertDialog(
-          title: Text(s.t('stop_q'), style: pH2),
+          title: Text(s.t('stop_q'), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
           content: Text(s.t('stop_body'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: PC.muted)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
@@ -458,7 +458,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pSmall),
-        PFit(Text(s.f('rw_goal', {'d': s.t(r.implementKey!)}), style: numStyle(23, color: PC.lime).copyWith(height: 1.3))),
+        PFit(Text(s.f('rw_goal', {'d': s.t(r.implementKey!)}), style: numStyle(23, color: Plain.title(PC.lime)).copyWith(height: 1.3))),
         PFit(Text(goal, style: pH2)),
       ]),
     );
@@ -469,15 +469,15 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final r = _run!;
     return [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.graphic_eq_rounded, size: 20, color: G.gold2),
+        Icon(Icons.graphic_eq_rounded, size: 20, color: G.gold2.pg),
         const SizedBox(width: 6),
-        Expanded(child: Text(s.t('rw_live_fb'), style: pBody.copyWith(fontSize: 15, height: 1.25))),
+        Expanded(child: Text(s.t('rw_live_fb'), style: pBody.copyWith(fontSize: 15, height: 1.25, color: PC.text.pg))),
       ]),
       const SizedBox(height: 8),
       RunBandBoxes(s: s, rule: r),
       const SizedBox(height: 6),
-      Text(s.t(r.scored ? 'rw_est_marks' : 'rw_est_pass'), style: pSmall),
-      if (r.noteKey != null) Text(s.t(r.noteKey!), style: pSmall.copyWith(color: PC.yellowText)),
+      Text(s.t(r.scored ? 'rw_est_marks' : 'rw_est_pass'), style: pSmall.copyWith(color: PC.muted.pg)),
+      if (r.noteKey != null) Text(s.t(r.noteKey!), style: pSmall.copyWith(color: PC.yellowText.pg)),
     ];
   }
 
@@ -604,7 +604,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
           PBox(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.lime : PC.yellowText)),
+              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? Plain.title(PC.lime) : PC.yellowText)),
               const SizedBox(height: 6),
               if (reached) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
@@ -634,11 +634,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           const SizedBox(height: 12),
           _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
           const SizedBox(height: 12),
-          Text(s.t('route'), style: pSmall),
+          Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
           const SizedBox(height: 6),
           SizedBox(height: 320, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
           const SizedBox(height: 8),
-          Text(s.t('gps_note'), style: pSmall),
+          Text(s.t('gps_note'), style: pSmall.copyWith(color: PC.muted.pg)),
         ]),
       ),
       Padding(

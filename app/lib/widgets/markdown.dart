@@ -151,7 +151,7 @@ class MdBlockView extends StatelessWidget {
       case MdHeading():
         final style = switch (b.level) {
           1 => const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: C.text, height: 1.25),
-          2 => const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: C.gold, height: 1.3),
+          2 => TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Plain.title(C.gold), height: 1.3),
           _ => const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: C.text, height: 1.3),
         };
         final h = _rich(b.text, style);
@@ -160,7 +160,7 @@ class MdBlockView extends StatelessWidget {
           child: b.level == 2
               ? IntrinsicHeight(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Container(width: 3, margin: const EdgeInsets.only(right: 8, top: 3, bottom: 3), color: C.gold),
+                    Container(width: 3, margin: const EdgeInsets.only(right: 8, top: 3, bottom: 3), color: Plain.title(C.gold)),
                     Expanded(child: h),
                   ]),
                 )

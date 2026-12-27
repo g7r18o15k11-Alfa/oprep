@@ -27,7 +27,7 @@ class ExamAnalysisScreen extends StatelessWidget {
           return ListView(key: const ValueKey('exam_analysis'), padding: const EdgeInsets.fromLTRB(12, 4, 12, 28), children: [
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 2),
-              child: Text(st.examName(exam), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w900, c: G.gold1, h: 1.2).pg),
+              child: Text(st.examName(exam), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w900, c: Plain.title(G.gold1), h: 1.2).pg),
             ),
             Text(s.f('ean_basis', {'p': a.recent.papers + a.before.papers, 'n': grouped(a.recent.questions + a.before.questions)}),
                 textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.3).pg),

@@ -1226,7 +1226,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   Expanded(
                     child: Text(
                       s.t('ait_pick_t'),
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1),
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Plain.title(G.gold1)),
                     ),
                   ),
                   SizedBox(
@@ -1739,7 +1739,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           Text(
             s.t('ait_speed_q'),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1),
+            style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: Plain.title(G.gold1)),
           ),
           const SizedBox(height: 10),
           GameBtn(

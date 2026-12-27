@@ -209,7 +209,7 @@ class CaIssueDivider extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text('PRAHAR ${caIssueLabel(bundle.issue.label, st.lang)}',
-                  maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.gold1, height: 1.2)),
+                  maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Plain.title(G.gold1), height: 1.2)),
             ),
           ),
           line(),
@@ -660,9 +660,9 @@ class CaCardView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        const Icon(Icons.lightbulb_rounded, size: 14, color: G.gold2),
+                        Icon(Icons.lightbulb_rounded, size: 14, color: Plain.title(G.gold2)),
                         const SizedBox(width: 4),
-                        Text(s.t('ca_related_gk'), style: const TextStyle(fontSize: 13, color: G.gold1, fontWeight: FontWeight.w800)),
+                        Text(s.t('ca_related_gk'), style: TextStyle(fontSize: 13, color: Plain.title(G.gold1), fontWeight: FontWeight.w800)),
                       ]),
                       const SizedBox(height: 3),
                       for (final g in card.gk)

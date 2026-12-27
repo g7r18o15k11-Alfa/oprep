@@ -88,7 +88,7 @@ class _NewsPopup extends StatelessWidget {
         Container(
           height: Plain.h(48),
           padding: const EdgeInsets.only(left: 16),
-          decoration: const BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
+          decoration: const BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad)),
           child: Row(children: [
             const Icon(Icons.campaign_rounded, color: G.onGold, size: 24),
             const SizedBox(width: 8),

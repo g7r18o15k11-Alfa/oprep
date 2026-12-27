@@ -425,9 +425,9 @@ class _LeaderboardCardState extends State<LeaderboardCard> {
             pad: const EdgeInsets.fromLTRB(12, 8, 12, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                const Icon(Icons.emoji_events_rounded, color: G.gold1, size: 18),
+                Icon(Icons.emoji_events_rounded, color: Plain.title(G.gold1), size: 18),
                 const SizedBox(width: 6),
-                Expanded(child: Text(s.t('lb_top_week'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w900, c: G.gold1, h: 1.15))),
+                Expanded(child: Text(s.t('lb_top_week'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w900, c: Plain.title(G.gold1), h: 1.15))),
                 if (c.signedIn) Text(s.t('lb_full'), style: ts(13, w: FontWeight.w800, c: G.gold2, h: 1.15)),
               ]),
               const SizedBox(height: 8),

@@ -191,7 +191,7 @@ class MatchTable extends StatelessWidget {
           );
       Widget head(String h) => Padding(
             padding: pad,
-            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: C.gold)),
+            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: Plain.title(C.gold))),
           );
       final rows = l2.length > l1.length ? l2.length : l1.length;
       return Table(
@@ -296,7 +296,7 @@ class MatchAnswerTable extends StatelessWidget {
           ]);
       Widget head(String h) => Padding(
             padding: pad,
-            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: C.gold)),
+            child: Text(h, style: TextStyle(fontSize: narrow ? 12 : 13, fontWeight: FontWeight.w800, height: 1.3, color: Plain.title(C.gold))),
           );
       final n = lay.l1.length;
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

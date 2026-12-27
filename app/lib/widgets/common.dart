@@ -588,8 +588,8 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
     const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
     return Container(
       decoration: BoxDecoration(
-        gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
-        border: Border(bottom: BorderSide(color: const Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF157A3C), width: Plain.on ? 3 : 1.4)), // सफ़ेद में हरी रेखा, AppBar जैसी
+        gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C)], stops: [0, .35, .7, 1]),
+        border: Border(bottom: BorderSide(color: const Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF0F7036), width: 1.4)), // सफ़ेद में हरी पट्टी, AppBar जैसी
       ),
       child: SafeArea(
         bottom: false,

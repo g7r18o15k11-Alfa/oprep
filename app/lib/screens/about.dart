@@ -226,7 +226,7 @@ class _HeroCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('OPrep', style: numStyle(24, color: G.gold1)),
+              Text('OPrep', style: numStyle(24, color: Plain.title(G.gold1))),
               // सिपाही-ऐप (flavor constable)
               if (Flavor.isConstable) Text(s.t('flavor_bpc'), key: const ValueKey('about_flavor'), style: ts(15, w: FontWeight.w800, c: C.goldLight)),
               Text('Powered by ALFA Academy · $appVersionLabel', key: const ValueKey('about_version'), style: ts(12.5, w: FontWeight.w700, c: G.text, h: 1.3)),
@@ -396,8 +396,8 @@ class _Head extends StatelessWidget {
           height: 30,
           padding: const EdgeInsets.fromLTRB(10, 0, 18, 0),
           decoration: ShapeDecoration(
-            shape: const SlantBorder(slant: 10, both: false, side: BorderSide(color: G.goldLip, width: 1)),
-            gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+            shape: const SlantBorder(slant: 10, both: false, side: BorderSide(color: G.headLip, width: 1)),
+            gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad),
             shadows: GfxScope.lite(context) ? null : [OpGlow(color: G.gold2.withValues(alpha: .35), blurRadius: 8), const OpGlow(color: G.goldLip, offset: Offset(0, 2))],
           ),
           child: Row(children: [
@@ -426,7 +426,7 @@ class _NoticeBox extends StatelessWidget {
         Row(children: [
           const Icon(Icons.info_rounded, size: 18, color: k),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.t('about_notice_t'), style: ts(15, w: FontWeight.w800, c: G.lift(k, .5), h: 1.2))),
+          Expanded(child: Text(s.t('about_notice_t'), style: ts(15, w: FontWeight.w800, c: Plain.title(G.lift(k, .5)), h: 1.2))),
         ]),
         const SizedBox(height: 4),
         Text(s.t(Flavor.isConstable ? 'about_notgov_bpc' : 'about_notgov'), style: ts(13.5, w: FontWeight.w600, c: G.text, h: 1.45)),

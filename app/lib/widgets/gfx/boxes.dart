@@ -73,9 +73,10 @@ class GoldStrip extends StatelessWidget {
   }
 }
 
-/// सादे रूप की हेडिंग: हल्की नीली पट्टी, बाईं ओर 3 की नीली रेखा, गहरे नीले अक्षर; [trailing] उसी पट्टी के भीतर दाएँ
+/// सादे रूप की हेडिंग: हल्की हरी पट्टी, बाईं ओर 3 की हरी रेखा, हरे अक्षर ([bad] = ग़लती/बाकी: लाल); [trailing] उसी पट्टी के भीतर दाएँ
 class PlainHead extends StatelessWidget {
-  const PlainHead(this.text, {super.key, this.icon, this.trailing, this.maxLines = 2});
+  const PlainHead(this.text, {super.key, this.icon, this.trailing, this.maxLines = 2, this.bad = false});
+  final bool bad;
   final String text;
   final IconData? icon;
   final Widget? trailing;
@@ -86,9 +87,9 @@ class PlainHead extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: Plain.head + 2),
           padding: const EdgeInsets.fromLTRB(8, 1, 8, 1),
-          decoration: const BoxDecoration(color: Plain.tint, border: Border(left: BorderSide(color: Plain.blue, width: 3))),
+          decoration: BoxDecoration(color: bad ? Plain.redTint : Plain.greenTint, border: Border(left: BorderSide(color: bad ? Plain.red : Plain.green, width: 3))),
           child: Row(children: [
-            Expanded(child: Text(text, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w700, c: Plain.navy, h: 1.2))),
+            Expanded(child: Text(text, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w700, c: bad ? Plain.redInk : Plain.greenInk, h: 1.2))),
             if (trailing != null) ...[const SizedBox(width: 8), Flexible(child: trailing!)],
           ]),
         ),

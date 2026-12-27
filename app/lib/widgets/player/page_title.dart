@@ -26,13 +26,13 @@ class PageTitle extends StatelessWidget {
 
   static const double height = 32;
 
-  /// सादा रूप: पूरी चौड़ाई की नीली शीर्षक-पट्टी, सफ़ेद अक्षर
+  /// सादा रूप: पूरी चौड़ाई की हरी शीर्षक-पट्टी, सफ़ेद अक्षर
   Widget _plain(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           key: const ValueKey('page_title'),
           height: height,
-          // नीचे हरी किनार: कोई पन्ना केवल सफ़ेद-नीला न रहे (निदेशक, 27 दिसं 2026)
-          decoration: const BoxDecoration(color: Plain.blue, border: Border(bottom: BorderSide(color: Plain.green, width: 3))),
+          // शीर्षक नीला नहीं (निदेशक, 27 दिसं 2026): नीला केवल बटन और चुनी हुई चीज़ का
+          color: Plain.green,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           child: Semantics(

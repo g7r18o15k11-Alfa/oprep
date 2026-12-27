@@ -293,7 +293,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(key: const ValueKey('ph_delete'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2),
+            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
             const SizedBox(height: 4),
             Text(what, style: pBody.copyWith(fontSize: 15, color: PC.muted)),
             const SizedBox(height: 10),
@@ -361,7 +361,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     final e = await showPSheet<PetExam>(
       context,
       (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('choose_exam'), style: pH2),
+        Text(s.t('choose_exam'), style: pH2.copyWith(color: Plain.title(PC.text))),
         const SizedBox(height: 6),
         for (final x in _exams)
           Padding(
@@ -378,7 +378,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     final f = await showPSheet<ReportFormat>(
       context,
       (c) => Column(key: const ValueKey('ph_share_sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rp_sheet'), style: pH2),
+        Text(s.t('rp_sheet'), style: pH2.copyWith(color: Plain.title(PC.text))),
         Text(examName(s, e), style: pSmall),
         const SizedBox(height: 10),
         for (final (f, icon, key) in const [
@@ -511,7 +511,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
           child: Row(children: [
-            Expanded(child: PFit(Text(examName(s, _exam), style: pH2.copyWith(color: PC.lime)))),
+            Expanded(child: PFit(Text(examName(s, _exam), style: pH2.copyWith(color: Plain.title(PC.lime))))),
             const SizedBox(width: 8),
             Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
               PTag(s.t('gender_${widget.gender.id}')),
@@ -536,10 +536,10 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       padding: Plain.on ? const EdgeInsets.fromLTRB(10, 6, 10, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.directions_run_rounded, color: PC.lime, size: 24),
+          Icon(Icons.directions_run_rounded, color: Plain.title(PC.lime), size: 24),
           const SizedBox(width: 6),
           Expanded(
-            child: PFit(Text([eventName(s, PetEvent.run), if (run.implementKey != null) s.t(run.implementKey!)].join(' · '), style: pH2)),
+            child: PFit(Text([eventName(s, PetEvent.run), if (run.implementKey != null) s.t(run.implementKey!)].join(' · '), style: pH2.copyWith(color: Plain.title(PC.text)))),
           ),
         ]),
         const SizedBox(height: 2),
@@ -555,7 +555,8 @@ class _PhysicalHomeState extends State<PhysicalHome> {
           ])),
         PFit(Text(target, style: pBody.copyWith(fontSize: 14.5))),
         const SizedBox(height: 4),
-        PButton(label: s.t('start_run'), icon: Icons.play_arrow_rounded, onPressed: _openRun),
+        // सफ़ेद में ▶ वाला बटन हरा होता है; यहाँ शीर्षक हरा है, इसलिए दौड़ता आदमी (नीला बटन)
+        PButton(label: s.t('start_run'), icon: Plain.on ? Icons.directions_run_rounded : Icons.play_arrow_rounded, onPressed: _openRun),
         const SizedBox(height: 4),
         Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),

@@ -30,7 +30,7 @@ class MyProfileBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    const shape = SlantBorder(slant: 16, side: BorderSide(color: G.goldLip, width: 1.3));
+    const shape = SlantBorder(slant: 16, side: BorderSide(color: G.headLip, width: 1.3));
     final title = Container(
       key: const ValueKey('gp_title'),
       height: Plain.h(46),
@@ -38,7 +38,7 @@ class MyProfileBar extends StatelessWidget implements PreferredSizeWidget {
       alignment: Alignment.center,
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad),
         shadows: GfxScope.lite(context) ? null : [OpGlow(color: G.gold2.withValues(alpha: .5), blurRadius: 12), const OpGlow(color: G.goldLip, offset: Offset(0, 2.5))],
       ),
       child: FittedBox(
@@ -547,9 +547,9 @@ class _LookCustomizerState extends State<LookCustomizer> {
       listenable: look,
       builder: (context, _) => Column(key: const ValueKey('gp_custom'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.brush_rounded, size: 20, color: G.gold1.pg),
+          Icon(Icons.brush_rounded, size: 20, color: Plain.title(G.gold1.pg)),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.t('gp_custom_t'), style: ts(17, w: FontWeight.w800, c: G.gold1.pg, h: 1.2))),
+          Expanded(child: Text(s.t('gp_custom_t'), style: ts(17, w: FontWeight.w800, c: Plain.title(G.gold1.pg), h: 1.2))),
           Semantics(
             button: true,
             label: s.t('gp_reset'),

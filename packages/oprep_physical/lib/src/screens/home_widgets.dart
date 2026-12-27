@@ -213,7 +213,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     final sc = v == null ? null : PetEngine.scoreEvent(r, v);
     final implement = r.implementKey == null ? '' : ' · ${s.t(r.implementKey!)}';
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      PFit(Text('${eventName(s, r.event)}$implement', style: pH2)),
+      PFit(Text('${eventName(s, r.event)}$implement', style: pH2.copyWith(color: Plain.title(PC.text)))),
       if (widget.title != null) Text(widget.title!, style: pSmall),
       if (widget.previous != null) Text(s.f('h_prev', {'v': fmtEventValue(s, r.event, widget.previous, wholeFeet: r.wholeFeet)}), style: pSmall),
       const SizedBox(height: 10),

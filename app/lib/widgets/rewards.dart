@@ -163,7 +163,7 @@ Future<void> showTopicComplete(BuildContext context, {required String exam, requ
       return RewardPanel(
       color: C.gold,
       children: [
-        Text(s.t('rw_topic_read'), key: const ValueKey('rw_topic_read'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: C.gold, h: 1.2)),
+        Text(s.t('rw_topic_read'), key: const ValueKey('rw_topic_read'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: Plain.title(C.gold), h: 1.2)),
         const SizedBox(height: 4),
         Text(topic.name(st.lang), textAlign: TextAlign.center, style: ts(15, w: FontWeight.w700, c: C.text)),
         if (coins > 0) ...[
@@ -213,7 +213,7 @@ Future<void> showSetComplete(BuildContext context, {required String exam, Topic?
       color: C.ol,
       lit: 3,
       children: [
-        Text(s.t('rw_set_done'), key: const ValueKey('rw_set_done'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: C.gold, h: 1.2)),
+        Text(s.t('rw_set_done'), key: const ValueKey('rw_set_done'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: Plain.title(C.gold), h: 1.2)),
         const SizedBox(height: 4),
         Text(s.f('rw_set_done_s', {'n': count}), textAlign: TextAlign.center, style: ts(15, w: FontWeight.w700)),
         if (uncounted > 0) ...[

@@ -333,10 +333,10 @@ void main() {
       await r.open(PetExam.sipahi, PetGender.male);
       await r.run(500, 4.7);
       final clock = t.widget<Text>(_key('rw_clock'));
-      expect(clock.style!.color, G.cyan);
+      expect(clock.style!.color, G.cyan.pg);
       expect(clock.textSpan!.toPlainText(), matches(RegExp(r'^\d+:\d\d\.\d{3}$')));
       for (final k in ['rw_stat_dist', 'rw_stat_left', 'rw_stat_pace']) {
-        expect(t.widget<Text>(_key(k)).style!.color, PC.green, reason: k);
+        expect(t.widget<Text>(_key(k)).style!.color, PC.green.pg, reason: k);
       }
       expect(t.widget<PTag>(_key('rw_gps')).bg, PC.green);
       expect(t.widget<PTag>(_key('rw_dist_total')).bg, G.blue);

@@ -2,7 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show ChamferShape, Duo, G, OpBtn, OpBtnKind;
+import 'package:oprep_style/oprep_style.dart' show ChamferShape, G, OpBtn, OpBtnKind;
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../pet_engine.dart';
@@ -52,17 +53,21 @@ class RunLiveView extends StatefulWidget {
 class _Look {
   _Look(this.sun);
   final bool sun;
-  late final Color bg = !sun ? PC.bg : (Duo.light ? G.s1 : G.hi);
-  late final Color text = !sun ? PC.text : (Duo.light ? G.hi : G.bg);
-  late final Color soft = sun ? text : PC.muted;
-  late final Color good = sun ? text : PC.lime;
-  late final Color bad = sun ? G.danger2 : PC.redText;
+  late final Color bg = !sun ? PC.page : (Duo.light ? G.s1 : G.hi);
+  late final Color text = !sun ? PC.text.pg : (Duo.light ? G.hi : G.bg);
+  late final Color soft = sun ? text : PC.muted.pg;
+  late final Color good = sun ? text : Plain.title(PC.lime.pg);
+
+  /// Inside the projection card, which is light in the light theme while the page around it is dark.
+  late final Color cardText = sun ? text : PC.text;
+  late final Color cardGood = sun ? text : Plain.title(PC.lime);
+  late final Color cardBad = sun ? G.danger2 : PC.redText;
 
   /// The stopwatch: sky blue; ink in sunlight mode, where a light blue would vanish on white.
-  late final Color clock = sun ? text : G.cyan;
+  late final Color clock = sun ? text : G.cyan.pg;
 
   /// The three measured values: green; in sunlight mode the dark green of the light theme, which reads on white.
-  late final Color value = !sun ? PC.green : (Duo.light ? PC.green : Color(PC.green.lite));
+  late final Color value = !sun ? PC.green.pg : (Duo.light ? PC.green : Color(PC.green.lite));
 }
 
 /// What fits below the map, and how big.
@@ -119,7 +124,7 @@ class _RunLiveViewState extends State<RunLiveView> {
           if (map > 0) SizedBox(height: map, child: _map()),
           Expanded(
             child: Container(
-              decoration: BoxDecoration(color: look.bg, border: const Border(top: BorderSide(color: G.gold2, width: 1.5))),
+              decoration: BoxDecoration(color: look.bg, border: Border(top: BorderSide(color: G.gold2.pg, width: 1.5))),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Expanded(child: LayoutBuilder(builder: (context, c) => _numbers(_plan(c.maxHeight, ts, sun), look, ts))),
@@ -202,7 +207,7 @@ class _RunLiveViewState extends State<RunLiveView> {
       ClipRRect(
         borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी
         child: LinearProgressIndicator(
-            value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line, color: look.good),
+            value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line.pg, color: look.good),
       ),
       const SizedBox(height: _gap),
     ]);
@@ -240,8 +245,8 @@ class _RunLiveViewState extends State<RunLiveView> {
   Widget _projection(_Plan p, _Look look, TextScaler ts) {
     final sc = widget.score;
     final bad = sc != null && !sc.passed;
-    final base = pBody.copyWith(fontSize: 17 * p.size, color: look.text, fontWeight: look.sun ? FontWeight.w800 : null);
-    final color = bad ? look.bad : look.good;
+    final base = pBody.copyWith(fontSize: 17 * p.size, color: look.cardText, fontWeight: look.sun ? FontWeight.w800 : null);
+    final color = bad ? look.cardBad : look.cardGood;
     Widget line(double height, Widget child) =>
         SizedBox(height: ts.scale(height) * p.size, child: PFit(child, alignment: Alignment.center));
     final Widget child;
@@ -259,7 +264,7 @@ class _RunLiveViewState extends State<RunLiveView> {
             33,
             Text.rich(templateSpan(s.t('rw_proj_res'), {'r': TextSpan(text: res, style: numStyle(28 * p.size, color: color))}),
                 key: const ValueKey('rw_proj_res'), style: base)),
-        if (gap != null) line(25, Text(gap, key: const ValueKey('rw_gap'), style: pH2.copyWith(fontSize: 18 * p.size, color: look.text))),
+        if (gap != null) line(25, Text(gap, key: const ValueKey('rw_gap'), style: pH2.copyWith(fontSize: 18 * p.size, color: look.cardText))),
       ]);
     }
     return DecoratedBox(
@@ -268,7 +273,7 @@ class _RunLiveViewState extends State<RunLiveView> {
         shape: ChamferShape(
             cut: 10,
             side: BorderSide(
-                color: look.sun ? (bad ? look.bad : look.text) : (bad ? PC.red : (sc == null ? PC.line : G.gold2)), width: look.sun ? 2 : 1.2)),
+                color: look.sun ? (bad ? look.cardBad : look.text) : (bad ? PC.red : (sc == null ? PC.line : G.gold2)), width: look.sun ? 2 : 1.2)),
       ),
       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: child),
     );

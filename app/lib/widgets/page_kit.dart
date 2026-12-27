@@ -177,7 +177,7 @@ class KitHead extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: G.lift(color, .35), h: 1.15)),
+              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, w: FontWeight.w800, c: Plain.title(G.lift(color, .35)), h: 1.15)),
             ),
           ),
           ],

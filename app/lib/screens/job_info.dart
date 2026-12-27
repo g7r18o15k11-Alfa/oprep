@@ -1,6 +1,7 @@
 // v0.3.8 "नौकरी की पूरी जानकारी" (निदेशक, 1 दिसंबर 2026): ऊपर dropdown से नौकरी चुनें, नीचे आधिकारिक सूचना से
 // निकाली जानकारी अपने-अपने डिब्बे में — पद, संस्था, योग्यता (आयु, पढ़ाई, निवास, शारीरिक माप), चयन, लिखित पैटर्न, PET,
 // तिथियाँ, शुल्क, आवेदन, आधिकारिक वेबसाइट + सूचना-पत्र, "अंतिम जाँच"। डेटा: assets/info/jobs.json।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
@@ -173,7 +174,7 @@ class _Header extends StatelessWidget {
       key: const ValueKey('ji_head'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(job.name.of(lang), style: ts(19, w: FontWeight.w800, c: C.goldLight, h: 1.25)),
+        Text(job.name.of(lang), style: ts(19, w: FontWeight.w800, c: Plain.title(C.goldLight), h: 1.25)),
         const SizedBox(height: 6),
         Text(s.t('c8_ji_notice'), style: ts(12.5, w: FontWeight.w800, c: C.muted)),
         Text(job.notice.of(lang), style: ts(15, w: FontWeight.w700, c: C.text, h: 1.35)),

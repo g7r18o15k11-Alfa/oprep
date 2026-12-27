@@ -122,7 +122,7 @@ ThemeData buildTheme() {
     datePickerTheme: Plain.on ? DatePickerThemeData(shape: RoundedRectangleBorder(borderRadius: opRadius(10))) : null,
     // गेम-रूप (19 दिसं): हर सादा AppBar एक जैसा — गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
     appBarTheme: AppBarTheme(
-      backgroundColor: Duo(0xFF0B0F1E, 0xFFF5C451, 0xFF1457B8),
+      backgroundColor: Duo(0xFF0B0F1E, 0xFFF5C451, 0xFF157A3C),
       foregroundColor: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -131,7 +131,7 @@ ThemeData buildTheme() {
       toolbarHeight: 48,
       iconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF)),
       actionsIconTheme: IconThemeData(color: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF)),
-      shape: Border(bottom: BorderSide(color: const Duo(0x99FFB300, 0x997C5803, 0xFF157A3C), width: Plain.on ? 3 : 1.2)),
+      shape: Border(bottom: BorderSide(color: const Duo(0x99FFB300, 0x997C5803, 0xFF0F7036), width: 1.2)),
       titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 17, fontWeight: FontWeight.w800, color: Duo(0xFFFFE27A, 0xFF1A1205, 0xFFFFFFFF), letterSpacing: .2),
     ),
     snackBarTheme: SnackBarThemeData(

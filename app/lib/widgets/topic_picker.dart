@@ -208,7 +208,7 @@ class StudyActions extends StatelessWidget {
             builder: (context, busy, _) => ActionStrip(
               key: ValueKey('study_go_${const ['notes', 'ol', 'mcq'][i]}'),
               icon: locked ? Icons.lock_rounded : (done[i] ? Icons.check_circle_rounded : TopicTabs.icons[i]),
-              color: const [G.notes, G.oneLiner, G.mcq][i],
+              color: const [G.notesGo, G.oneLiner, G.mcq][i],
               label: labels[i],
               count: counts[i],
               semantic: subs[i],

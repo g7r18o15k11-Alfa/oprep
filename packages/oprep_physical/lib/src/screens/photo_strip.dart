@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../models.dart';
@@ -37,7 +38,7 @@ Future<bool?> showPhotoSourceSheet(BuildContext context, {required String lang, 
   return showPSheet<bool>(
     context,
     (c) => Column(key: const ValueKey('ph_source'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(s.t('ph_source'), style: pH2),
+      Text(s.t('ph_source'), style: pH2.copyWith(color: Plain.title(PC.text))),
       Text(s.f('ph_date_note', {'d': fmtDate(s, date)}), style: pSmall),
       const SizedBox(height: 8),
       PButton(label: s.t('ph_camera'), icon: Icons.photo_camera_rounded, onPressed: () => Navigator.of(c).pop(true)),
@@ -85,7 +86,7 @@ class PhotoDiary extends StatelessWidget {
   Widget build(BuildContext context) {
     final photos = _sorted();
     return Column(key: ValueKey('ph_photos_${log.exam.id}_${rule.event.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(padding: const EdgeInsets.only(left: 6, bottom: 4), child: Text(s.t('ph_title'), style: pBody.copyWith(fontWeight: FontWeight.w800))),
+      Padding(padding: const EdgeInsets.only(left: 6, bottom: 4), child: Text(s.t('ph_title'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: Plain.title(PC.text)))),
       if (photos.length >= 2) ...[_compare(context, photos.last, photos.first), const SizedBox(height: 8)],
       SizedBox(
         height: 136,
@@ -293,10 +294,10 @@ class _PhotoViewState extends State<PhotoView> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(_valueText(s, widget.rule, widget.value),
-                  textAlign: TextAlign.center, style: widget.value == null ? pBody.copyWith(color: PC.muted) : numStyle(24, color: PC.lime)),
+                  textAlign: TextAlign.center, style: widget.value == null ? pBody.copyWith(color: PC.muted.pg) : numStyle(24, color: Plain.title(PC.lime.pg))),
               const SizedBox(height: 6),
               if (_asking) ...[
-                Text(s.t('ph_delete_q'), textAlign: TextAlign.center, style: pBody),
+                Text(s.t('ph_delete_q'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.text.pg)),
                 const SizedBox(height: 4),
                 Row(children: [
                   Expanded(child: PButton(label: s.t('pl_keep'), outline: true, onPressed: () => setState(() => _asking = false))),

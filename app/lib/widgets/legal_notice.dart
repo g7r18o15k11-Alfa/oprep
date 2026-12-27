@@ -42,7 +42,7 @@ Future<bool> maybeShowLegalNotice(BuildContext context) async {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.t('lg_n_t'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: G.gold1, h: 1.2)),
+            Text(s.t('lg_n_t'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
             const SizedBox(height: 8),
             for (final k in [if (Flavor.isDirect) 'lg_n_pro', 'lg_n_photo'])
               Padding(

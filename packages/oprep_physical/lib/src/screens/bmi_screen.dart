@@ -254,7 +254,7 @@ class _BmiScreenState extends State<BmiScreen> {
     }
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('army_chart'), style: pH2),
+        Text(s.t('army_chart'), style: pH2.copyWith(color: Plain.title(PC.text))),
         const SizedBox(height: 6),
         if (row == null)
           Text(s.t('army_out'), style: pSmall)
@@ -281,7 +281,7 @@ class _BmiScreenState extends State<BmiScreen> {
     final h = _height;
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.f('exam_standards', {'exam': examName(s, widget.exam)}), style: pH2),
+        Text(s.f('exam_standards', {'exam': examName(s, widget.exam)}), style: pH2.copyWith(color: Plain.title(PC.text))),
         if (std.secondary) Text('(${s.t('secondary_src')})', style: pSmall.copyWith(color: PC.yellowText)),
         const SizedBox(height: 8),
         for (final r in std.rows)
@@ -331,7 +331,7 @@ class _BmiScreenState extends State<BmiScreen> {
     final months = monthlyWeights(_log, months: 12, now: widget.now ?? DateTime.now());
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('weight_log'), style: pH2),
+        Text(s.t('weight_log'), style: pH2.copyWith(color: Plain.title(PC.text))),
         Text(s.t('monthly_hint'), style: pSmall),
         const SizedBox(height: 10),
         if (months.length < 2)

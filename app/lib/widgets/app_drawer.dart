@@ -569,18 +569,18 @@ class _SectionState extends State<_Section> {
                     height: Plain.on ? Plain.strip : 36,
                     padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
                     decoration: Plain.on
-                        ? const BoxDecoration(color: Plain.tint, border: Border(left: BorderSide(color: Plain.blue, width: 3)))
+                        ? const BoxDecoration(color: Plain.greenTint, border: Border(left: BorderSide(color: Plain.green, width: 3)))
                         : ShapeDecoration(
                       shape: shape,
                       gradient: OpLinear(colors: [opShade(c, Colors.white, .08), G.deep(c, .55), G.deep(c, .3)], stops: const [0, .7, 1]),
                       shadows: GfxScope.lite(context) ? null : [OpGlow(color: c.withValues(alpha: .3), blurRadius: 10, spreadRadius: -3)],
                     ),
                     child: Row(children: [
-                      if (Plain.on) Icon(widget.icon, size: 18, color: Plain.blue) else _GlossTile(widget.icon, c, size: 24),
+                      if (Plain.on) Icon(widget.icon, size: 18, color: Plain.green) else _GlossTile(widget.icon, c, size: 24),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(widget.title,
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(Plain.on ? 14.5 : 15, w: FontWeight.w800, c: const Duo(0xFFFFFFFF, 0xFF14192E, 0xFF123F86), h: 1.1)),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(Plain.on ? 14.5 : 15, w: FontWeight.w800, c: const Duo(0xFFFFFFFF, 0xFF14192E, 0xFF0F7036), h: 1.1)),
                       ),
                       AnimatedRotation(
                         turns: open ? 0 : -.25,
@@ -661,7 +661,7 @@ class _SubGroupState extends State<_SubGroup> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(widget.title.toUpperCase(),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: G.lift(widget.color, .35), h: 1.1)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13, w: FontWeight.w800, c: Plain.title(G.lift(widget.color, .35)), h: 1.1)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Container(height: 1, color: widget.color.withValues(alpha: .35))),

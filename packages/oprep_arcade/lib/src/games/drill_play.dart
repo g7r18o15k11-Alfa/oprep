@@ -2284,7 +2284,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(env.s.t('mrb.title'), maxLines: 1, style: h3.copyWith(color: AC.gold).pg),
+                          child: Text(env.s.t('mrb.title'), maxLines: 1, style: h3.copyWith(color: Plain.title(AC.gold)).pg),
                         ),
                       ),
                     ],

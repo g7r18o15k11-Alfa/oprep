@@ -22,7 +22,7 @@ class MbSecHead extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 3, 16, 3),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 8, both: false),
-                gradient: OpLinear(colors: [G.goldB, G.goldA]),
+                gradient: OpLinear(colors: [G.headB, G.headA]),
               ),
               child: Text(text,
                   maxLines: 2,

@@ -323,7 +323,7 @@ class CreateLootScreenState extends State<CreateLootScreen> {
 
     Widget label(String t) => Padding(
           padding: const EdgeInsets.only(top: 9, bottom: 5, left: 2),
-          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.liftPg(pal.accent, .45), height: 1.1)),
+          child: Text(t, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Plain.title(G.liftPg(pal.accent, .45)), height: 1.1)),
         );
 
     return CommPage(

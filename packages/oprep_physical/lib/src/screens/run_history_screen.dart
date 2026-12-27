@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../models.dart';
@@ -50,7 +51,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
       appBar: AppBar(title: Text(s.t('run_history'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
             if (exams.length == 1)
-              Text(examName(s, exam), style: pH2)
+              Text(examName(s, exam), style: pH2.copyWith(color: Plain.title(PC.text.pg)))
             else
               Wrap(spacing: 6, children: [
                 for (final e in exams) PSlab(label: s.t('exam_short_${e.id}'), selected: e == exam, onTap: () => setState(() => exam = e)),
@@ -59,7 +60,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
             if (mine.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 40),
-                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted)),
+                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted.pg)),
               )
             else ...[
               PBox(
@@ -140,7 +141,7 @@ class RunDetailScreen extends StatelessWidget {
             ]),
           ),
         const SizedBox(height: 12),
-        Text(s.t('route'), style: pSmall),
+        Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
         const SizedBox(height: 6),
         RouteView(route: run.route, height: 260, scaleLabel: (m) => fmtDistance(s, m)),
       ]),

@@ -224,7 +224,7 @@ class _CommSquadState extends State<CommSquad> {
                 child: Text(s.f('cx_hello', {'n': firstName(st.profile.name)}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Duo.light ? G.readable(pal.accent) : Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Plain.on ? Plain.green : Duo.light ? G.readable(pal.accent) : Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
               ),
               // 25 दिसं (निदेशक): लंबा वाक्य नहीं — दोस्त न हों तो नमस्ते की ही पंक्ति में छोटा, लूप में पॉप होता बटन
               if (l.isEmpty && snap.hasData)

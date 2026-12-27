@@ -365,7 +365,7 @@ class ExamSwitchSheet extends StatelessWidget {
             children: [
               Text(
                 s.t('exam_sheet_title'),
-                style: ts(19, w: FontWeight.w800, c: C.gold),
+                style: ts(19, w: FontWeight.w800, c: Plain.title(C.gold)),
               ),
               const SizedBox(height: 4),
               Text(s.t('exam_sheet_note'), key: const ValueKey('exam_sheet_note'), style: small),

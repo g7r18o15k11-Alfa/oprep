@@ -78,13 +78,14 @@ class PgSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color;
     final lite = FxScope.lite(context);
+    final bad = Plain.snap(c) == Plain.red; // सफ़ेद: ग़लतियों वाला खंड लाल, बाकी शीर्षक हरे
     const shape = SlantBorder(slant: 10, both: false);
     final band = Container(
       key: ValueKey('pg_band_$id'),
       height: bandHeight,
       padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
       decoration: Plain.on
-          ? BoxDecoration(color: Plain.pale(c), border: Border(left: BorderSide(color: Plain.snap(c), width: 3)))
+          ? BoxDecoration(color: bad ? Plain.redTint : Plain.greenTint, border: Border(left: BorderSide(color: Plain.title(c, bad: bad), width: 3)))
           : ShapeDecoration(
         shape: shape,
         gradient: OpLinear(colors: [opShade(c, Colors.white, Duo.golden ? .34 : .06), G.deep(c, .5), G.deep(c, .28)], stops: const [0, .62, 1]),
@@ -97,7 +98,7 @@ class PgSection extends StatelessWidget {
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? (Plain.on ? Plain.navy : G.hi) : titleColor, height: 1.1, shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
+              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Plain.on ? (bad ? Plain.redInk : Plain.greenInk) : (Duo.golden && titleColor == G.gold1 ? G.hi : titleColor), height: 1.1, shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
         ),
         if (summary != null && !open) ...[
           const SizedBox(width: 6),

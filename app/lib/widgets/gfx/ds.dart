@@ -112,7 +112,7 @@ class GoldText extends StatelessWidget {
   Widget build(BuildContext context) => ShaderMask(
         blendMode: BlendMode.srcIn,
         // लीडरबोर्ड का शीर्षक: लाइट थीम में भी पन्ना गहरा है, इसलिए वहाँ डार्क वाला सुनहरा
-        shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]).createShader(r),
+        shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF157A3C), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF157A3C)]).createShader(r),
         child: Text(text, maxLines: maxLines, textAlign: align, overflow: TextOverflow.ellipsis, style: ts(size, w: FontWeight.w800, c: C.hi.pg, h: 1.2)),
       );
 }

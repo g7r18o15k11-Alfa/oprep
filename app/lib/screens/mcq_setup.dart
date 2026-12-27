@@ -274,7 +274,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 0, 14, 14), children: [
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('pk_subject_l'), style: ts(18, w: FontWeight.w800, c: C.gold))),
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('pk_subject_l'), style: ts(18, w: FontWeight.w800, c: Plain.title(C.gold)))),
           _SubjectRow(
             key: const ValueKey('kq_subj_mix'),
             title: s.t('pyq_mix'),
