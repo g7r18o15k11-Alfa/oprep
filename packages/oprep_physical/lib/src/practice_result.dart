@@ -80,7 +80,7 @@ String practiceLine(PStrings s, PhysicalLog after, Map<PetEvent, num> entered) {
       };
       return '${[eventName(s, ev), ?shown].join(' ')}, $verdict';
     }
-    // दौड़ पूरे सेकंड में, गोला पूरे फ़ीट में: जो स्क्रीन पर दिखता है उसी का अंतर
+    // दौड़ पूरे सेकंड में, गोला (जहाँ नियम हो) पूरे फ़ीट में: जो स्क्रीन पर दिखता है उसी का अंतर
     num shown(num v) => ev == PetEvent.run ? v.ceil() : PetEngine.normalize(rule, v);
     final d = shown(value) - shown(prev);
     final up = rule.lowerIsBetter ? d < 0 : d > 0;

@@ -68,11 +68,11 @@ class PetResults {
   final double? runSeconds;
   final int? highJumpInches;
   final int? longJumpInches;
-  /// Inches. Exams with `EventRule.wholeFeet` (director's rule) enter whole feet × 12, and old entries with inches
-  /// are floored when scored or shown; Home Guard entries keep their inches.
+  /// Inches. Exams with `EventRule.wholeFeet` (daroga) enter whole feet × 12, and old entries with inches
+  /// are floored when scored or shown; Sipahi and Home Guard entries keep their inches.
   final int? shotPutInches;
 
-  /// Whole feet counted for the shot put.
+  /// Whole feet part of the shot put (what daroga counts).
   int? get shotPutFeet => shotPutInches == null ? null : shotPutInches! ~/ 12;
   final int? pullUps;
   final bool? ditchPassed;

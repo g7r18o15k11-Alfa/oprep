@@ -14,7 +14,7 @@ enum TipKind {
 
 /// "How much to improve" for one event. `delta` is seconds (run), inches (jump/throw) or reps.
 class PetTip {
-  const PetTip({required this.event, required this.kind, required this.delta, required this.gainMarks, this.target, this.wholeFeet = true});
+  const PetTip({required this.event, required this.kind, required this.delta, required this.gainMarks, this.target, this.wholeFeet = false});
   final PetEvent event;
   final TipKind kind;
   final num delta;
@@ -23,7 +23,7 @@ class PetTip {
   /// Value to reach (seconds / inches / reps).
   final num? target;
 
-  /// Shot put only: false when the exam counts inches ([EventRule.wholeFeet]).
+  /// Shot put only: true when the exam ignores inches ([EventRule.wholeFeet]).
   final bool wholeFeet;
 }
 
@@ -92,7 +92,7 @@ class PetEngine {
     return PetScore(rules: r, events: evs, tips: tips);
   }
 
-  /// Shot put counts whole feet only: 17 ft 6 in → 17 ft (204 in).
+  /// [EventRule.wholeFeet] only (daroga shot put): 17 ft 6 in → 17 ft (204 in). Every other value stays as measured.
   static num normalize(EventRule rule, num value) => rule.wholeFeet ? (value / 12).floor() * 12 : value;
 
   static EventScore scoreEvent(EventRule rule, num? raw) {
