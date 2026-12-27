@@ -1,6 +1,7 @@
 // Play वाले build (flavor oprep) में ख़रीद, ट्रायल या "सीधा APK" का कोई शब्द न दिखे; Direct जैसा था वैसा रहे।
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,7 @@ import 'package:oprep/core/flavor.dart';
 import 'package:oprep/content/models.dart';
 import 'package:oprep/core/l10n.dart' show S;
 import 'package:oprep/core/storage.dart' show Store;
-import 'package:oprep/screens/privacy.dart' show privacyText;
+import 'package:oprep/screens/privacy.dart' show PrivacyScreen, privacyText;
 import 'package:oprep/screens/about.dart';
 import 'package:oprep/screens/coins_hub.dart';
 import 'package:oprep/screens/login_gate.dart';
@@ -125,4 +126,27 @@ void main() {
       expect(x, contains(lang == 'hi' ? 'आवाज़-पहचान सेवा' : 'speech service'));
     }
   });
+
+  for (final lang in ['hi', 'en']) {
+    testWidgets('निजता पन्ना ($lang, 320 चौड़ाई, अक्षर 1.3): कोई पंक्ति "…" से न कटे', (t) async {
+      t.view
+        ..physicalSize = const Size(320, 6000)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      t.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(t.platformDispatcher.clearAllTestValues);
+      final st = await _signedOut(t, lang);
+      await t.pumpWidget(app(st, const PrivacyScreen()));
+      await _pump(t);
+      final n = privacyText(st.s).split('\n').length;
+      for (var i = 0; i < n; i++) {
+        final row = find.byKey(ValueKey('privacy_line_$i'));
+        expect(row, findsOneWidget);
+        for (final p in t.renderObjectList<RenderParagraph>(find.descendant(of: row, matching: find.byType(RichText)))) {
+          expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+        }
+      }
+      await teardown(t);
+    });
+  }
 }

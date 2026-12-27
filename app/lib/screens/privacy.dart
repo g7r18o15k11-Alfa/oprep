@@ -31,6 +31,7 @@ class PrivacyScreen extends StatelessWidget {
     (Icons.directions_run_rounded, G.orange),
     (Icons.sports_kabaddi_rounded, G.violet),
     (Icons.notifications_rounded, G.blue),
+    (Icons.mic_rounded, G.orange),
     (Icons.videocam_rounded, G.red),
     (Icons.blur_on_rounded, G.cyan),
     (Icons.account_circle_rounded, G.blue),
@@ -63,7 +64,7 @@ class PrivacyScreen extends StatelessWidget {
             icon: _marks[i < _marks.length ? i : _marks.length - 1].$1,
             color: _marks[i < _marks.length ? i : _marks.length - 1].$2,
             title: l,
-            titleLines: 6,
+            titleLines: 16, // छोटे फ़ोन और बड़े अक्षर पर भी निजता की कोई बात कटे नहीं
             plain: true,
           ),
         KitHead(s.t('pz_privacy_links')),
