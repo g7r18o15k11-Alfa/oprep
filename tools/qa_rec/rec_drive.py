@@ -129,6 +129,10 @@ if JOB in ("flood", "slowaac"):
     sh(f"touch /data/local/tmp/qa_{JOB}; chmod 644 /data/local/tmp/qa_{JOB}")
     check(JOB, run(JOB, "long 5", 1200))
     say("LOG", ff("grep", "-h", "OPrepRec", f"{OUT}/{JOB}.logcat").stdout[-3000:])
+if JOB in ("mid", "midslow"):
+    if JOB == "midslow": sh("touch /data/local/tmp/qa_slowaac; chmod 644 /data/local/tmp/qa_slowaac")
+    check(JOB, run(JOB, "long 16 events", 2400))
+    say("LOG", ff("grep", "-h", "OPrepRec", f"{OUT}/{JOB}.logcat").stdout[-3000:], "PAT", ff("grep", "-c", "x86/PAT", f"{OUT}/{JOB}.logcat").stdout)
 if JOB == "long60": say("LOG", ff("grep", "-h", "OPrepRec", f"{OUT}/{JOB}.logcat").stdout[-3000:])
 if JOB == "leak": check("leak", run("leak", "long 32 events", 2900))
 if JOB == "leaknocam": check("leaknocam", run("leaknocam", "long 32 events nocam", 2900))
