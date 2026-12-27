@@ -30,7 +30,6 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.os.Process
 import android.provider.MediaStore
 import android.util.DisplayMetrics
@@ -127,7 +126,7 @@ class RecordService : Service() {
     @Volatile private var stopping = false
     private var videoThread: Thread? = null
     private var audioThread: Thread? = null
-    private val main = Handler(Looper.getMainLooper())
+    private val main = MainQueue.asyncHandler() // main की क़तार पर रोक लगी हो तब भी रुकना और सहेजना चले
     private var audioKind = "none"
 
     private val callback = object : MediaProjection.Callback() {
@@ -348,8 +347,14 @@ class RecordService : Service() {
         try {
             var memAt = 0L
             var low = false
+            val queue = MainQueue()
+            var queueAt = 0L
             while (true) {
                 val t = System.currentTimeMillis()
+                if (t - queueAt > 1000) {
+                    queueAt = t
+                    if (isPaused || stopping) queue.rest() else if (!queue.check()) finish("memory") // खुल नहीं रही: आगे याद भरेगी, अभी सहेजें
+                }
                 if (t - memAt > 3000) {
                     memAt = t
                     // याद भरने से ऐप गिरे, उससे पहले यहाँ तक का वीडियो सहेज लें (main धीमा हो तब भी, इसलिए यहीं से)
