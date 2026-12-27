@@ -41,7 +41,7 @@ class PayWatch {
     try {
       final had = ProAccess.paid;
       for (final r in await _pay.recover(always: restore)) {
-        if (r.outcome == RzpOutcome.ok && (r.added > 0 || !had)) onPaid(r);
+        if (r.outcome == RzpOutcome.ok && (r.has(pack: true) || !had)) onPaid(r);
       }
       if (_pay.reached) await prefs.setBool(kRestored, true);
     } finally {
