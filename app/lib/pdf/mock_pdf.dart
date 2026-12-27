@@ -14,7 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import '../content/models.dart';
 import '../content/qlayout.dart';
 import '../engine/shuffle.dart' show displayPaper;
-import '../widgets/question_body.dart' show questionLayout;
+import '../widgets/question_body.dart' show optionLine, questionLayout;
 import 'pdf_file.dart';
 
 /// एक मॉक की PDF बनाने लायक़ सब कुछ
@@ -36,7 +36,7 @@ class MockPdfDoc {
   }
 }
 
-const _layoutVersion = 3;
+const _layoutVersion = 4;
 const _navy = Color(0xFF1F3A70), _red = Color(0xFFB3152A), _ink = Color(0xFF16181D), _grey = Color(0xFF5D6470), _blue = Color(0xFF1F4E9E), _line = Color(0xFFC9CED8);
 const _w = 595.28, _h = 841.89, _m = 26.0, _gap = 16.0, _top = 50.0, _bottom = _h - 34;
 const _col = (_w - 2 * _m - _gap) / 2;
@@ -213,10 +213,10 @@ class MockPdf {
         }
         if (m.tail.isNotEmpty) out.add(_text(TextSpan(text: m.tail, style: b), _col, left: 14));
       default:
-        out.add(_text(stem(q.text(lang).trim()), _col, after: 1.5));
+        out.add(_text(stem(breakLines(q.text(lang).trim())), _col, after: 1.5));
     }
     // विकल्प: छोटे हों तो एक पंक्ति में चार, मझोले दो-दो, लंबे एक-एक
-    final o = q.options(lang);
+    final o = [for (var i = 0; i < q.options(lang).length; i++) optionLine(q, lang, i)];
     final cells = [
       for (var i = 0; i < o.length; i++)
         (double w) => _tp(TextSpan(children: [TextSpan(text: '(${'abcdefgh'[i]}) ', style: _s(9.8, w: FontWeight.w600, c: _blue)), TextSpan(text: o[i], style: _s(9.8))]), w)
@@ -455,7 +455,7 @@ class MockPdf {
         _text(
             TextSpan(children: [
               TextSpan(text: '${i + 1}. (${'abcdefgh'[q.answer]}) ', style: _s(9.6, w: FontWeight.w800, c: _red)),
-              TextSpan(text: q.options(l)[q.answer], style: _s(9.4, w: FontWeight.w600, c: _navy)),
+              TextSpan(text: optionLine(q, l, q.answer), style: _s(9.4, w: FontWeight.w600, c: _navy)),
               if (x != null) TextSpan(text: '\n$x', style: _s(9.2)),
             ]),
             _col),

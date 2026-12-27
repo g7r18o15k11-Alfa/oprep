@@ -10,6 +10,14 @@ import '../drill/pace.dart';
 /// layout) for the static arena. [item.body] carries what the app put in `PracticeQuestion.body`.
 typedef ArcadeQuestionBuilder = Widget? Function(BuildContext context, DrillItem item, String lang);
 
+/// The host's view of one option ([index] in [item.options]) when it is a match/sequence code ("A-3, B-1 …"):
+/// equal cells instead of plain text. null = the option is ordinary text.
+typedef ArcadeOptionBuilder = Widget? Function(BuildContext context, DrillItem item, int index, String lang, Color color, double size);
+
+/// After the answer: the right pairs of a match question face to face, the student's wrong pair in red
+/// ([chosen] = index in [item.options], null = not answered). null = not a match question.
+typedef ArcadeAnswerBuilder = Widget? Function(BuildContext context, DrillItem item, String lang, int? chosen);
+
 /// Everything app-specific the study games need, in one bundle. All optional: without it
 /// the games still run (no speech, built-in decks only, fact timers).
 class ArcadeStudyHooks {
@@ -26,6 +34,9 @@ class ArcadeStudyHooks {
     this.powerUps = const {},
     this.onUsePowerUp,
     this.questionBuilder,
+    this.optionBuilder,
+    this.answerBuilder,
+    this.reviewBuilder,
     this.liteEffects = false,
     this.studyFirst,
     this.onRoundEnd,
@@ -84,6 +95,11 @@ class ArcadeStudyHooks {
   /// Spend one power-up; return false to refuse.
   final Future<bool> Function(PowerUp p)? onUsePowerUp;
   final ArcadeQuestionBuilder? questionBuilder;
+  final ArcadeOptionBuilder? optionBuilder;
+  final ArcadeAnswerBuilder? answerBuilder;
+
+  /// Same as [questionBuilder], small, for the result list (statements/lists stay formatted there too).
+  final ArcadeQuestionBuilder? reviewBuilder;
 
   /// Fewer particles, no parallax (cheap phones). Reduced motion is also respected.
   final bool liteEffects;

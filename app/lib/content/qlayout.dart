@@ -533,6 +533,61 @@ ListLayout? parseList(String? text0, {bool newlineOnly = false}) {
   return null;
 }
 
+// "कथन: … निष्कर्ष: …", "Statements: … Conclusions: …", "प्रश्न: …": वाक्य ख़त्म होने के बाद आए शीर्षक
+final _partHead = RegExp(r'(?<=[।.?!:)\]A-Za-z0-9\u0900-\u097F])[ \t]+(?=(?:कथन|कथनों|वक्तव्य|निष्कर्ष|धारणाएँ|पूर्वधारणाएँ|तर्क|प्रश्न|Statements?|Conclusions?|Assumptions?|Arguments?|Question)\s*[:ः])');
+final _inlineSets = [
+  for (final l in [
+    ['I', 'II', 'III', 'IV', 'V', 'VI'],
+    ['i', 'ii', 'iii', 'iv', 'v', 'vi'],
+    ['1', '2', '3', '4', '5', '6'],
+    ['A', 'B', 'C', 'D', 'E'],
+    ['a', 'b', 'c', 'd', 'e'],
+  ])
+    [for (final x in l) RegExp('(?<=\\s)(?:\\($x\\)|$x[.)])(?=[\\s:])')],
+];
+
+/// एक ही पंक्ति में ठुँसे कथन/निष्कर्ष/सूची को अलग-अलग पंक्तियों में: केवल पंक्ति-विराम जुड़ते हैं, एक भी अक्षर नहीं बदलता।
+/// क्रमांक तभी, जब 1 से क्रमवार कम से कम दो हों, हर एक ठीक एक बार, और पहला किसी वाक्य/शीर्षक के बाद आए।
+String breakLines(String text) {
+  if (text.contains('\n') || text.length < 40) return text;
+  final cuts = <int>{for (final m in _partHead.allMatches(text)) m.end};
+  final heads = [0, ...cuts, text.length]..sort();
+  // हर हिस्से (कथन / निष्कर्ष) की अपनी सूची
+  for (var h = 0; h + 1 < heads.length; h++) {
+    final part = text.substring(heads[h], heads[h + 1]);
+    for (final set in _inlineSets) {
+      final at = <int>[];
+      var ok = true;
+      for (final re in set) {
+        final m = re.allMatches(part).toList();
+        if (m.isEmpty) break;
+        if (m.length > 1 || (at.isNotEmpty && m.first.start < at.last)) {
+          ok = false;
+          break;
+        }
+        at.add(m.first.start);
+      }
+      if (!ok || at.length < 2 || !RegExp(r'[:।?.\-–—;)ः]\s*$').hasMatch(part.substring(0, at.first))) continue;
+      cuts.addAll([for (final x in at) heads[h] + x]);
+      // आख़िरी मद के बाद का सवाल अलग पंक्ति में
+      final last = part.substring(at.last);
+      final t = RegExp(r'(?<=[।.?;])\s+(?=(?:उपर्युक्त|उपरोक्त|ऊपर दिए|इनमें से|नीचे दि|निम्नलिखित में से|सही (?:कूट|क्रम|उत्तर|विकल्प)|Which of|Select the|Choose the|How many))').firstMatch(last);
+      if (t != null) cuts.add(heads[h] + at.last + t.end);
+      break;
+    }
+  }
+  if (cuts.isEmpty) return text;
+  final b = StringBuffer();
+  var p = 0;
+  for (final c in cuts.toList()..sort()) {
+    b.write(text.substring(p, c).trimRight());
+    if (c > 0) b.write('\n');
+    p = c;
+  }
+  b.write(text.substring(p));
+  return b.toString();
+}
+
 bool _lineStart(String text, int pos) {
   var i = pos - 1;
   while (i >= 0 && (text[i] == ' ' || text[i] == '\t')) {

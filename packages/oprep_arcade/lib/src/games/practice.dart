@@ -1479,7 +1479,7 @@ class _ResumeBtn extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
-          gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), AC.gold]) : null,
+          gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFC23A)]) : null,
           color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
           shape: SlantBorder(slant: 9, side: gold ? BorderSide.none : BorderSide(color: AC.blue.withValues(alpha: 0.75), width: 1.3)),
           shadows: gold ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 3))] : null,

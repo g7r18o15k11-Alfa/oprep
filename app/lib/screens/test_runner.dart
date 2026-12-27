@@ -1,5 +1,6 @@
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings, McqResume, McqResumeEntry, showMcqResumeDialog;
@@ -7,7 +8,7 @@ import '../content/label_en.dart';
 import '../widgets/coach_marks.dart';
 
 import '../content/models.dart';
-import '../content/qlayout.dart' show CodeOption, MatchLayout;
+import '../content/qlayout.dart' show CodeOption;
 import '../content/repo.dart';
 import '../core/app_state.dart';
 import '../core/coins.dart';
@@ -932,9 +933,8 @@ class QuestionView extends StatelessWidget {
     final skipped = selected == null || selected! < 0;
     final facts = q.factsIn(show);
     final diagram = q.img == null ? null : st.repo.diagram(q.img!);
-    // सुमेलन/क्रम के कूट-विकल्प ("A-2, B-1 …") — बराबर खानों में, सब विकल्पों में एक जैसी चौड़ाई
+    // सुमेलन/क्रम के कूट-विकल्प ("A-2, B-1 …") — बराबर खानों में
     final codes = codeOptions(q, show);
-    final cellW = codes == null ? (left: 0.0, right: 0.0) : codeCellWidth(codes);
     final st0 = selected == null || selected! < 0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 6, runSpacing: 6, children: [
@@ -955,7 +955,6 @@ class QuestionView extends StatelessWidget {
             letter: String.fromCharCode(65 + i),
             text: opts[i],
             code: codes?[i],
-            codeWidth: cellW,
             arrows: q.qt == 'sequence',
             state: !reveal
                 ? (selected == i ? OptState.selected : OptState.idle)
@@ -988,9 +987,9 @@ class QuestionView extends StatelessWidget {
                 ),
               ),
             ]),
-            if (codes != null && questionLayout(q, show) is MatchLayout) ...[
+            if (MatchAnswerTable.canShow(q, show)) ...[
               const SizedBox(height: 8),
-              MatchAnswerWords(q: q, lang: show),
+              MatchAnswerTable(q: q, lang: show, chosen: selected),
             ],
             if (exp != null) ...[
               const SizedBox(height: 8),
@@ -1192,14 +1191,13 @@ enum OptState { idle, selected, correct, wrong }
 /// तो उत्तर दबाते ही (press-down) — तेज़ अहसास; स्क्रॉल हो सकता हो तो उँगली उठने पर (स्क्रॉल में ग़लती से उत्तर न लगे)।
 /// चुना = बैंगनी किनार + भरा गोला ✓ · सही = हरा भराव + ✓ · ग़लत = लाल भराव + ✕ (सिर्फ़ रंग नहीं)।
 class OptionRow extends StatefulWidget {
-  const OptionRow({super.key, required this.letter, required this.text, required this.state, this.onTap, this.code, this.codeWidth = (left: 0.0, right: 0.0), this.arrows = false});
+  const OptionRow({super.key, required this.letter, required this.text, required this.state, this.onTap, this.code, this.arrows = false});
   final String letter, text;
   final OptState state;
   final VoidCallback? onTap;
 
-  /// कूट-विकल्प हो तो रंगीन जोड़ी-chips (पाठ की जगह, अक्षर-गोला नहीं); स्क्रीन-रीडर के लिए मूल पाठ
+  /// कूट-विकल्प हो तो बराबर खानों में जोड़ियाँ (पाठ की जगह); स्क्रीन-रीडर के लिए मूल पाठ
   final CodeOption? code;
-  final CodeWidths codeWidth;
   final bool arrows;
   @override
   State<OptionRow> createState() => _OptionRowState();
@@ -1237,14 +1235,13 @@ class _OptionRowState extends State<OptionRow> {
           height: 26,
           alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.faint, width: 1.6)), // oval-ok: radio-गोला
-          // कूट-विकल्प में अक्षर नहीं (सूची-I के A–D से टकराव — REPORT E1)
-          child: code == null ? Text(w.letter, style: numStyle(13, color: C.muted)) : null,
+          child: Text(w.letter, style: numStyle(13, color: C.muted)),
         ),
     };
     return Semantics(
       button: true,
       selected: w.state == OptState.selected,
-      label: '${code == null ? '${w.letter}. ' : ''}${w.text}',
+      label: '${w.letter}. ${w.text}',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -1284,7 +1281,7 @@ class _OptionRowState extends State<OptionRow> {
             Expanded(
               child: code == null
                   ? Text(w.text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg, height: 1.3))
-                  : CodeOptionView(code: code, cellWidth: w.codeWidth, color: fg, arrows: w.arrows, pairChips: true),
+                  : CodeOptionView(code: code, color: fg, arrows: w.arrows),
             ),
           ]),
           ),
@@ -1318,53 +1315,28 @@ class ResultScreen extends StatelessWidget {
     final next = topic == null ? null : nextTopicInChapter(topic);
     final wrong = wrongQs;
     final ringColor = pct >= 80 ? C.easy : (pct >= 50 ? C.medium : C.mcq);
-    return Scaffold(
-      appBar: AppBar(title: Text(s.t('result'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
-        if (auto) ...[EmptyNote(s.t('auto_submitted'), icon: Icons.timer_off_rounded), const SizedBox(height: 12)],
-        Glass(
-          accent: ringColor,
-          glow: true,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          child: Column(children: [
-            Text(spec.title, style: small, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: result.score),
-              duration: GfxScope.still(context) ? Duration.zero : const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
-              builder: (context, v, _) => Ring(
-                value: (pct / 100) * (result.score == 0 ? 1 : (v / result.score).clamp(0, 1)),
-                size: 140,
-                stroke: 11,
-                color: ringColor,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(34)),
-                  Text('/ ${fmtNum(result.max)}', style: numStyle(15, color: C.muted)),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(children: [
-              _stat(s.t('r_correct'), '${result.correct}', C.easy),
-              _stat(s.t('r_wrong'), '${result.wrong}', C.hard),
-              _stat(s.t('r_skipped'), '${result.skipped}', C.muted),
-              _stat(s.t('r_time'), fmtClock(record.durationSec), C.text),
-            ]),
-            if (spec.perWrong > 0) ...[
-              const SizedBox(height: 10),
-              Text(s.f('neg_applied', {'n': fmtNum(result.negativeApplied), 'w': fmtNum(spec.perWrong)}), style: small, textAlign: TextAlign.center),
-            ],
-            if (spec.markingNote != null) ...[
-              const SizedBox(height: 6),
-              Text(spec.markingNote!, style: tiny, textAlign: TextAlign.center),
-            ],
-          ]),
+    void review([McqFilter f = McqFilter.all]) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, filter: f)));
+    // मुख्य काम पहले (सुनहरा), सब बटन एक पंक्ति में: ग़लतियाँ सुधारें · अगला टॉपिक/बॉस · बंद करें
+    final buttons = <(Key, String, IconData, VoidCallback)>[
+      if (wrong.isNotEmpty)
+        (
+          const ValueKey('fix_mistakes'),
+          s.f('fix_mistakes', {'n': wrong.length}),
+          Icons.healing_rounded,
+          // ग़लतियाँ सुधारें = अभ्यास → खेल-मोड (परिणाम पीछे बना रहता है)
+          () => openGamePractice(context, TestSpec(kind: 'mistakes', exam: spec.exam, title: s.t('fix_mistakes_t'), questions: wrong, track: spec.track)),
         ),
-        if (record.bySubject.length > 1) ...[
-          SectionTitle(s.t('by_subject')),
-          Glass(
-            child: Column(children: [
+      if (next != null)
+        (const ValueKey('res_next'), s.t('rw_next_topic'), Icons.arrow_forward_rounded, () => _nextTopic(context, next))
+      else if (wrong.isEmpty && topic != null && topic.chapter.topics.last == topic)
+        (const ValueKey('res_boss'), s.t('pk_boss'), Icons.local_fire_department_rounded, () => startTest(context, () => Launch.boss(st, spec.exam, topic.chapter))),
+      (const ValueKey('res_close'), s.t('close'), Icons.close_rounded, () => Navigator.pop(context)),
+    ];
+    final subjects = record.bySubject.length < 2
+        ? null
+        : Glass(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t('by_subject'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.gold)),
               for (final e in record.bySubject.entries)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
@@ -1376,31 +1348,80 @@ class ResultScreen extends StatelessWidget {
                   ]),
                 ),
             ]),
+          );
+    return Scaffold(
+      appBar: AppBar(title: Text(s.t('result'))),
+      // निदेशक (27 दिसं): सार और पतले बटन ऊपर के आधे में, नीचे कम से कम आधे पन्ने में हर प्रश्न का नतीजा
+      body: LayoutBuilder(
+        builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ConstrainedBox(
+            // बहुत बड़े अक्षर पर सार खिसकता है, बटन नहीं छिपते
+            constraints: BoxConstraints(maxHeight: math.max(60, box.maxHeight * .5 - 48)),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (auto)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(children: [
+                      const Icon(Icons.timer_off_rounded, size: 16, color: C.medium),
+                      const SizedBox(width: 5),
+                      Expanded(child: Text(s.t('auto_submitted'), style: tiny.copyWith(color: C.text))),
+                    ]),
+                  ),
+                Row(children: [
+                  Ring(value: pct / 100, size: 54, stroke: 6, color: ringColor, child: Text('${pct.round()}%', style: numStyle(14))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(spec.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(height: 1.25)),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: result.score),
+                        duration: GfxScope.still(context) ? Duration.zero : const Duration(milliseconds: 900),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, v, _) => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                          Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(25).copyWith(height: 1.2)),
+                          Text(' / ${fmtNum(result.max)}', style: numStyle(15, color: C.muted)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 5),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 7, side: BorderSide(color: C.line)), color: C.card),
+                  child: Row(children: [
+                    _stat(s.t('r_correct'), '${result.correct}', C.easy),
+                    _stat(s.t('r_wrong'), '${result.wrong}', C.hard),
+                    _stat(s.t('r_skipped'), '${result.skipped}', C.muted),
+                    _stat(s.t('r_time'), fmtClock(record.durationSec), C.text),
+                  ]),
+                ),
+                if (spec.perWrong > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(s.f('neg_applied', {'n': fmtNum(result.negativeApplied), 'w': fmtNum(spec.perWrong)}), style: tiny.copyWith(color: C.text), textAlign: TextAlign.center),
+                  ),
+                if (spec.markingNote != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(spec.markingNote!, style: tiny, textAlign: TextAlign.center)),
+              ]),
+            ),
           ),
-        ],
-        const SizedBox(height: 18),
-        // सबसे बड़ा काम: ग़लतियाँ सुधारें (अभ्यास में वही प्रश्न फिर से)
-        if (wrong.isNotEmpty)
-          PrimaryBtn(s.f('fix_mistakes', {'n': wrong.length}), key: const ValueKey('fix_mistakes'), icon: Icons.replay_rounded, onPressed: () {
-            // ग़लतियाँ सुधारें = अभ्यास → खेल-मोड (परिणाम पीछे बना रहता है)
-            openGamePractice(context, TestSpec(kind: 'mistakes', exam: spec.exam, title: s.t('fix_mistakes_t'), questions: wrong, track: spec.track));
-          })
-        else if (next != null)
-          PrimaryBtn(s.f('rw_next_topic_n', {'t': next.name(st.lang)}), icon: Icons.arrow_forward_rounded, onPressed: () => _nextTopic(context, next))
-        else if (topic != null && topic.chapter.topics.last == topic)
-          PrimaryBtn(s.t('pk_boss'), icon: Icons.local_fire_department_rounded, onPressed: () => startTest(context, () => Launch.boss(st, spec.exam, topic.chapter)))
-        else
-          PrimaryBtn(s.t('close'), icon: Icons.check_rounded, onPressed: () => Navigator.pop(context)),
-        const SizedBox(height: 6),
-        TonalBtn(s.t('review_all'), color: C.mcq, icon: Icons.fact_check_rounded, onPressed: () => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers)))),
-        if (wrong.isNotEmpty && next != null)
-          TonalBtn(s.f('rw_next_topic_n', {'t': next.name(st.lang)}), color: C.notes, icon: Icons.arrow_forward_rounded, onPressed: () => _nextTopic(context, next)),
-        if (wrong.isNotEmpty || next != null) Center(child: LinkBtn(s.t('close'), color: C.muted, chevron: false, onPressed: () => Navigator.pop(context))),
-        // फ़ोन-जाँच 3, खंड B: हर प्रश्न का नतीजा — scroll होने वाला डिब्बा (प्रश्न, सही उत्तर, आपका उत्तर, सही/ग़लत, व्याख्या)।
-        // बटनों के बाद: 100 प्रश्नों वाला डिब्बा भी किसी बटन को अपने नीचे "फँसा" न सके
-        const SizedBox(height: 14),
-        McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam)),
-      ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+            child: Row(key: const ValueKey('res_btns'), children: [
+              for (final (i, b) in buttons.indexed) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  flex: i == 0 && buttons.length > 1 ? 14 : 10,
+                  child: SlimBtn(b.$2, key: b.$1, icon: b.$3, gold: i == 0, tone: i == buttons.length - 1 ? C.muted : C.notes, onTap: b.$4),
+                ),
+              ],
+            ]),
+          ),
+          Expanded(child: McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam), onExpand: review, lead: subjects)),
+        ]),
+      ),
     );
   }
 
@@ -1422,52 +1443,67 @@ class ResultScreen extends StatelessWidget {
 
   Widget _stat(String label, String value, Color c) => Expanded(
         child: Column(children: [
-          Text(value, style: numStyle(20, color: c)),
-          const SizedBox(height: 2),
-          Text(label, style: tiny, textAlign: TextAlign.center),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: numStyle(17, color: c).copyWith(height: 1.15))),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: tiny.copyWith(height: 1.15))),
         ]),
       );
 }
 
-class ReviewScreen extends StatelessWidget {
-  const ReviewScreen({super.key, required this.spec, required this.answers, this.onlyWrong = false});
+/// पूरे पन्ने में हर प्रश्न, सब विकल्पों और व्याख्या के साथ; ऊपर "सब / केवल ग़लत / छोड़े"। "पीछे" से नतीजे पर वापस।
+class ReviewScreen extends StatefulWidget {
+  const ReviewScreen({super.key, required this.spec, required this.answers, this.filter = McqFilter.all});
   final TestSpec spec;
   final Map<int, int> answers;
-  final bool onlyWrong;
+  final McqFilter filter;
+
+  @override
+  State<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends State<ReviewScreen> {
+  late McqFilter _f = widget.filter;
 
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    final idx = [
-      for (var i = 0; i < spec.questions.length; i++)
-        if (!onlyWrong || (answers[i] != null && answers[i] != spec.questions[i].answer)) i
-    ];
+    final spec = widget.spec;
+    final answers = widget.answers;
+    final idx = mcqFilterIdx(spec.questions, answers, _f);
     return Scaffold(
-      appBar: AppBar(title: Text(onlyWrong ? s.t('mistakes') : s.t('review')), actions: [
+      appBar: AppBar(title: Text(s.t('review')), actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Center(child: McqLangToggle(value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l))),
         ),
       ]),
-      body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-        itemCount: idx.length,
-        separatorBuilder: (_, _) => const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider()),
-        itemBuilder: (context, k) {
-          final i = idx[k];
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15),
-            const SizedBox(height: 8),
-            if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],
-            QuestionView(q: spec.questions[i], lang: st.mcqLangFor(spec.exam), selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
-          ]);
-        },
-      ),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: McqFilterBar(questions: spec.questions, answers: answers, value: _f, onChanged: (f) => setState(() => _f = f)),
+        ),
+        Expanded(
+          child: ListView.separated(
+            key: ValueKey(_f),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+            itemCount: idx.isEmpty ? 1 : idx.length,
+            separatorBuilder: (_, _) => const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider()),
+            itemBuilder: (context, k) {
+              if (idx.isEmpty) return const McqNoWrong();
+              final i = idx[k];
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15),
+                const SizedBox(height: 8),
+                if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],
+                QuestionView(q: spec.questions[i], lang: st.mcqLangFor(spec.exam), selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
+              ]);
+            },
+          ),
+        ),
+      ]),
     );
   }
 }
-
 
 // ------------------------------------------------------------ v0.3.2: परीक्षा-मोड असली CBT जैसा (निदेशक)
 

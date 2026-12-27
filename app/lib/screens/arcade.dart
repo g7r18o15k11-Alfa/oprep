@@ -8,6 +8,7 @@ import 'package:oprep_avatar/oprep_avatar.dart' show ShopCatalog;
 
 import '../content/essentials.dart';
 import '../content/models.dart';
+import '../content/qlayout.dart' show MatchLayout;
 import '../core/app_state.dart';
 import '../core/l10n.dart';
 import '../core/feedback.dart' show ChannelMusicPort, GatedArcadeSound, PhoneSound;
@@ -311,7 +312,28 @@ ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDe
     onUsePowerUp: (p) async => st.coins.usePowerUp(kArcadePowerUpIds[p]!),
     questionBuilder: (ctx, item, lang) {
       final q = item.body;
-      return q is Question ? QuestionBody(q: q, lang: q.showLang(lang)) : null;
+      if (q is! Question) return null;
+      final l = q.showLang(lang);
+      // छोटे फ़ोन पर मिलान-तालिका छोटे अक्षरों में, ताकि दोनों सूचियाँ एक साथ दिखें
+      return QuestionBody(q: q, lang: l, dense: (MediaQuery.maybeSizeOf(ctx)?.height ?? 800) < 700 && questionLayout(q, l) is MatchLayout);
+    },
+    // मिलान/क्रम के कूट-विकल्प बराबर खानों में; उत्तर के बाद सही जोड़ियाँ आमने-सामने (खेल में विकल्प-क्रम बदला हो सकता है, इसलिए item के विकल्प)
+    optionBuilder: (ctx, item, i, lang, color, size) {
+      final q = item.body;
+      if (q is! Question) return null;
+      final c = codeOptions(q, q.showLang(lang), options: item.options)?[i];
+      return c == null ? null : CodeOptionView(code: c, color: color, size: size, arrows: q.qt == 'sequence');
+    },
+    answerBuilder: (ctx, item, lang, chosen) {
+      final q = item.body;
+      if (q is! Question || !MatchAnswerTable.canShow(q, q.showLang(lang), options: item.options, answer: item.correctIndex)) return null;
+      return MatchAnswerTable(q: q, lang: q.showLang(lang), options: item.options, answer: item.correctIndex, chosen: chosen, dense: true);
+    },
+    reviewBuilder: (ctx, item, lang) {
+      final q = item.body;
+      if (q is! Question) return null;
+      final l = q.showLang(lang);
+      return QuestionBody(q: q, lang: l, dense: true, table: !MatchAnswerTable.canShow(q, l, options: item.options, answer: item.correctIndex));
     },
     liteEffects: st.liteEffects,
     // v0.3.4: रिकॉर्ड-बटन/popup/intro/outro + pause दोनों तरफ़; खेल-संगीत

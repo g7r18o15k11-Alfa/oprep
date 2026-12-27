@@ -771,7 +771,6 @@ class _QTile extends StatelessWidget {
     // फ़ोन-जाँच 20 दिसं (#12): पहले सादा Text — सुमेलन की दोनों सूचियाँ एक के नीचे एक बहती थीं। अब वही साझा QuestionBody
     // जो टेस्ट में है: सुमेलन = आमने-सामने दो स्तंभ (MatchTable), कथन = अलग पंक्तियाँ; कूट-विकल्प बराबर खानों में।
     final codes = open ? codeOptions(qq, lang) : null;
-    final cellW = codes == null ? (left: 0.0, right: 0.0) : codeCellWidth(codes);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: OpCard(
@@ -797,17 +796,17 @@ class _QTile extends StatelessWidget {
                   Text('(${String.fromCharCode(97 + i)}) ',
                       style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
                   Expanded(
-                    child: codes != null
+                    child: codes?[i] != null
                         ? Padding(
                             padding: const EdgeInsets.only(top: 1),
-                            child: CodeOptionView(code: codes[i], cellWidth: cellW, color: i == qq.answer ? C.greenText : C.text, arrows: qq.qt == 'sequence'),
+                            child: CodeOptionView(code: codes![i]!, size: 14.5, color: i == qq.answer ? C.greenText : C.text, arrows: qq.qt == 'sequence'),
                           )
                         : Text(opts[i], style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
                   ),
                 ]),
               ),
-            // सुमेलन: सही जोड़ियाँ शब्दों में ("A क्षय रोग → 4 …")
-            if (codes != null) ...[const SizedBox(height: 4), MatchAnswerWords(q: qq, lang: lang)],
+            // सुमेलन: सही जोड़ियाँ आमने-सामने
+            if (MatchAnswerTable.canShow(qq, lang)) ...[const SizedBox(height: 4), MatchAnswerTable(q: qq, lang: lang, dense: true)],
             if (qq.explanation(lang) != null) ...[const SizedBox(height: 6), Text(qq.explanation(lang)!, style: small)],
           ],
         ]),

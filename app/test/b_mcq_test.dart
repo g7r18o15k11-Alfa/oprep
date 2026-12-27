@@ -15,13 +15,14 @@ import 'package:oprep/core/storage.dart';
 import 'package:oprep/engine/paper.dart';
 import 'package:oprep/engine/progress.dart';
 import 'package:oprep/screens/game_practice.dart';
+import 'package:oprep/widgets/mcq_result_box.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show McqResume, McqResumeEntry;
 
 import 'screens_test.dart' show seeded, app, settle, teardown, testNow;
 import 'support/test_fonts.dart';
 
-Future<void> _fonts() async {
+Future<void> loadMcqFonts() async {
   Future<ByteData> file(String p) async => ByteData.sublistView(await File(p).readAsBytes());
   await (FontLoader('Mukta')
         ..addFont(rootBundle.load('assets/fonts/Mukta-Regular.ttf'))
@@ -95,7 +96,7 @@ void main() {
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
-    await _fonts();
+    await loadMcqFonts();
   });
 
   testWidgets('भंडार: लिखें/पढ़ें/मिटाएँ; सप्ताह-भर पुराना अपने-आप मिटे; "सारा डेटा मिटाएँ" में शामिल', (t) async {
@@ -258,9 +259,11 @@ void main() {
       await settle(t);
       final box = find.byKey(const ValueKey('mcq_result_box'));
       expect(box, findsOneWidget);
-      await t.scrollUntilVisible(box, 200, scrollable: find.byType(Scrollable).first);
-      await t.drag(find.byType(Scrollable).first, const Offset(0, -60));
-      await settle(t);
+      final page = t.getSize(find.byType(ResultScreen)).height;
+      expect(t.getSize(box).height, greaterThanOrEqualTo((page - kToolbarHeight) * .5 - 1), reason: 'सूची को कम से कम आधा पन्ना');
+      final btns = t.getRect(find.byKey(const ValueKey('res_btns')));
+      expect(btns.bottom, lessThanOrEqualTo(t.getRect(box).top), reason: 'बटन सूची के ऊपर, हमेशा दिखते');
+      expect(btns.height, 44);
       await _shot(t, 'app_${tag}_4_नतीजा_हर_प्रश्न');
       Finder row(int i, String s) => find.descendant(of: find.byKey(ValueKey('mcq_result_$i')), matching: find.textContaining(s, findRichText: true));
       final hi = lang == 'hi';
@@ -268,8 +271,23 @@ void main() {
       expect(row(0, hi ? 'व्याख्या' : 'Explanation'), findsOneWidget);
       expect(row(1, hi ? 'ग़लत' : 'Wrong'), findsOneWidget);
       expect(row(1, hi ? 'शिक्षा 2' : 'Education 2'), findsOneWidget, reason: 'आपका उत्तर');
-      await t.scrollUntilVisible(find.byKey(const ValueKey('mcq_result_3')), 120, scrollable: find.descendant(of: box, matching: find.byType(Scrollable)));
+      await t.scrollUntilVisible(find.byKey(const ValueKey('mcq_result_3')), 120, scrollable: find.descendant(of: find.descendant(of: box, matching: find.byType(ListView)), matching: find.byType(Scrollable)));
       expect(row(3, hi ? 'छोड़ा' : 'Skipped'), findsOneWidget);
+      // केवल ग़लत → छोड़ा और सही हटें; पूरा पन्ना उसी फ़िल्टर पर; वापस = नतीजा
+      final wrongIdx = mcqFilterIdx(spec.questions, answers, McqFilter.wrong);
+      expect(wrongIdx, isNot(contains(3)));
+      await t.tap(find.byKey(const ValueKey('mcq_filter_wrong')));
+      await settle(t);
+      expect(find.byKey(const ValueKey('mcq_result_3')), findsNothing);
+      expect(find.byKey(ValueKey('mcq_result_${wrongIdx.first}')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('review_all')));
+      await settle(t);
+      expect(t.widget<ReviewScreen>(find.byType(ReviewScreen)).filter, McqFilter.wrong);
+      await _shot(t, 'app_${tag}_5_पूरा_पन्ना');
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(find.byType(ReviewScreen), findsNothing);
+      expect(box, findsOneWidget);
       expect(t.takeException(), isNull);
       await teardown(t);
     });

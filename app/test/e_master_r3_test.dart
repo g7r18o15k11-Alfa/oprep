@@ -165,7 +165,7 @@ void main() {
       expect(find.descendant(of: tile, matching: find.byType(MatchTable)), findsOneWidget, reason: 'सूची में पहले सादा पाठ था');
       await t.tap(tile);
       await settle(t);
-      expect(find.descendant(of: tile, matching: find.byType(MatchAnswerWords)), findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.byType(MatchAnswerTable)), findsOneWidget);
       final q = c.q.toQuestion('sipahi', shiftWord: 'पाली', otherExam: 'दूसरी परीक्षा से');
       final lay = questionLayout(q, 'hi') as MatchLayout;
       // आमने-सामने: सूची-I के हर आइटम का पाठ और उसी पंक्ति का सूची-II पाठ एक ही ऊँचाई पर शुरू हों
