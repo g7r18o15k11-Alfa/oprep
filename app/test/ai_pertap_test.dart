@@ -41,7 +41,7 @@ Future<void> _pump(WidgetTester t, [int n = 12]) async {
   }
 }
 
-Future<AppState> _open(WidgetTester t, FakeRelay r, {String lang = 'hi', String mode = 'fast', double w = 360, double h = 800, double font = 1, bool direct = true}) async {
+Future<AppState> _open(WidgetTester t, FakeRelay r, {String lang = 'hi', String mode = 'fast', double w = 360, double h = 800, double font = 1, bool direct = true, String? shot}) async {
   Flavor.debugOverride = direct ? Flavor.direct : null;
   t.view.physicalSize = Size(w * 3, h * 3);
   t.view.devicePixelRatio = 3.0;
@@ -51,6 +51,8 @@ Future<AppState> _open(WidgetTester t, FakeRelay r, {String lang = 'hi', String 
   await t.runAsync(() => st.store.prefs.setString(AitKeys.mode, mode));
   await t.pumpWidget(app(st, AiTeacherScreen(http: r.call, appId: 'ABCD2345')));
   await _pump(t, 8);
+  expect(_k('ait_google'), findsOneWidget, reason: 'सवाल कहाँ जाता है, पूछने से पहले दिखे');
+  if (shot != null) await _shot(t, shot);
   await t.enterText(_k('ait_input'), '360 का 15% कैसे?');
   await t.pump();
   await t.tap(_k('ait_send'));
@@ -268,7 +270,7 @@ void main() {
       final r = FakeRelay()
         ..quota = _pt(5)
         ..asks.addAll([(200, _with(answerV12(), 4)), (200, _with(againReply(1), 0))]);
-      final st = await _open(t, r, lang: lang, w: w, h: h, font: font);
+      final st = await _open(t, r, lang: lang, w: w, h: h, font: font, shot: '0_शुरू_$tag');
       void fits() {
         final line = t.getRect(_k('ait_cost_line'));
         expect(line.left, greaterThanOrEqualTo(0));
