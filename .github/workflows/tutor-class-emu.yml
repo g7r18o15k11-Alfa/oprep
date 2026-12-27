@@ -32,6 +32,7 @@ jobs:
         working-directory: app
         run: |
           sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
+          echo '<network-security-config><base-config cleartextTrafficPermitted="true"/></network-security-config>' > android/app/src/main/res/xml/network_security_config.xml # केवल इस runner में
           mkdir -p android/app/src/direct && cp ../tools/tutor/fake_firebase.json android/app/src/direct/google-services.json
           flutter build apk --profile --flavor direct --target-platform android-x64 -t lib/main_class_demo.dart
           (cd android && ./gradlew --stop) || true
@@ -57,7 +58,7 @@ jobs:
             timeout 400 adb -s emulator-$p wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; settings put global window_animation_scale 0'
           done
           free -g | head -2
-          timeout -k 10 900 python3 tools/tutor/emu_test.py out app/build/app/outputs/flutter-apk/app-direct-profile.apk "$IP" | tee out/run.txt
+          timeout -k 10 900 python3 tools/tutor/emu_test.py out app/build/app/outputs/flutter-apk/app-direct-profile.apk "$IP" 2>&1 | tee out/run.txt; exit ${PIPESTATUS[0]}
       - name: नतीजे
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }

@@ -12,6 +12,7 @@ res = []
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         u = turn[0]
+        print('WHO', u, flush=True)
         self.reply({'uid': u, 'name': 'राजेश सर' if u == 'T' else 'अनिता'})
 
     def do_POST(self):
@@ -69,9 +70,13 @@ def start(w):
     turn[0] = w
     state.pop(w, None)
     adb(w, 'shell', 'am', 'force-stop', PKG)
-    adb(w, 'shell', 'am', 'start', '-n', PKG + '/com.alfaacademy.oprep.MainActivity', '--ez', 'enable-impeller', 'false')
+    r = adb(w, 'shell', 'am', 'start', '-W', '-n', PKG + '/com.alfaacademy.oprep.MainActivity', '--ez', 'enable-impeller', 'false')
+    print(w, r.stdout[-300:], r.stderr[-300:], flush=True)
     ok = wait(lambda: state[w].get('live') and state[w].get('at'), 150)
     print(w, 'live', ok, flush=True)
+    if ok is None:
+        shot(w, f'x_{w}_नहीं_जुड़ा')
+        raise RuntimeError(f'{w} नहीं जुड़ा')
     return ok
 
 
@@ -94,6 +99,7 @@ def main():
     threading.Thread(target=cs.ThreadingHTTPServer(('0.0.0.0', 7070), cs.H).serve_forever, daemon=True).start()
     for w in DEV:
         r = adb(w, 'install', '-r', '-g', APK)
+        adb(w, 'logcat', '-G', '8M')
         print(w, r.stdout[-200:], r.stderr[-200:], flush=True)
     check('शिक्षक जुड़ा', start('T'))
     check('छात्र जुड़ा', start('S'))
@@ -182,5 +188,7 @@ except Exception as e:
 finally:
     json.dump({'res': res, 'events': events[-400:]}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False)
     for w in DEV:
-        open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-d', '-t', '1500').stdout)
+        open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-d', 'flutter:V', 'AndroidRuntime:V', 'ActivityManager:I', 'ActivityTaskManager:I', 'DEBUG:V', 'libc:V', 'FirebaseInitProvider:V', '*:S').stdout)
     print(sum(r['ok'] for r in res), '/', len(res))
+    sys.stdout.flush()
+os._exit(0 if res and all(r['ok'] for r in res) else 1)
