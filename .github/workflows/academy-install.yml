@@ -28,10 +28,10 @@ jobs:
         run: |
           R="repos/${{ github.repository }}/releases"; mkdir sd
           get() { gh api -H "Accept: application/octet-stream" "$R/assets/$1" > $2; }
-          get 949332257 shell.apk; get 947836188 prev.apk; get 949332256 tools.tgz; get 891462958 oldshell.apk; tar xzf tools.tgz -C sd
+          get 950860745 shell.apk; get 949332257 prev.apk; get 950860746 tools.tgz; get 891462958 oldshell.apk; tar xzf tools.tgz -C sd
           keytool -genkeypair -keystore sd/alfa-leads.jks -storepass jaanch1 -keypass jaanch1 -alias alfa -keyalg RSA -keysize 2048 -validity 30 -dname CN=t; printf jaanch1 > sd/pass.txt
           python3 academy_app/tools/inject_sign.py shell.apk academy_app/web academy_app/web/config.js sd new.apk
-          python3 academy_app/tools/inject_sign.py prev.apk academy_app/web academy_app/web/config.js sd v102.apk
+          python3 academy_app/tools/inject_sign.py prev.apk academy_app/web academy_app/web/config.js sd v103.apk
           python3 academy_app/tools/inject_sign.py oldshell.apk academy_app/web academy_app/web/config.js sd old.apk
           cat > t.sh <<'SH'
           P=in.alfaacademy.academy
@@ -40,7 +40,7 @@ jobs:
           adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 12
           echo "pid: $(adb shell pidof $P)"; adb shell dumpsys package $P | grep -E "versionName|versionCode|signatures" | head -4
           adb uninstall $P
-          echo "== v1.0.2 के ऊपर"; adb install v102.apk; A=$(adb shell dumpsys package $P | grep -m1 firstInstallTime)
+          echo "== v1.0.3 के ऊपर"; adb install v103.apk; A=$(adb shell dumpsys package $P | grep -m1 firstInstallTime)
           adb install -r new.apk; echo "exit $?"; B=$(adb shell dumpsys package $P | grep -m1 firstInstallTime)
           adb shell dumpsys package $P | grep -E "versionName|SEND_SMS|CALL_PHONE"; test "$A" = "$B" && echo "वही इंस्टॉल, डेटा बना रहा"
           adb uninstall $P
