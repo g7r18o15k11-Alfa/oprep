@@ -638,6 +638,7 @@ body.light .olt{color:var(--gold3)}
 .rv .qst,.rv .qmt{margin:6px 0}
 #map .topbar .brand{min-width:0;flex:1 1 auto}
 #map .topbar .brand b,#map .topbar .brand span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#map .topbar .brand b{line-height:1.5;margin:-3px 0 -4px;letter-spacing:.02em}
 #map .topbar .trkchip{flex:0 0 auto}
 
 /* v4.1 स्वागत-पॉपअप: छोटा, बटन हमेशा दिखे (पाठ ज़्यादा हो तो केवल ऊपर का हिस्सा स्क्रॉल) */
@@ -743,6 +744,8 @@ body.light .olt{color:var(--gold3)}
 .rc p{margin:2px 0 0;font-size:12.6px;line-height:1.45}.rc small{color:var(--muted);font-weight:700;font-size:11.6px}
 .more{margin-top:6px!important;font-size:12px;font-weight:700;color:var(--muted)}
 .exp td,.exp th,.exp p,.exp li{overflow-wrap:anywhere}
+.exp th{overflow-wrap:break-word}
+html[lang=en] .exp th{font-size:10.5px;padding:4px}
 .topic{max-width:236px}.topic .tx b.lw{font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}
 #home .brand b{font-size:15px;letter-spacing:.03em;white-space:nowrap}
 html[lang=en] .sbj b{font-size:11.6px}
