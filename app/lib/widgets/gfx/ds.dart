@@ -248,11 +248,11 @@ class _PrimaryBtnState extends State<PrimaryBtn> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (widget.icon != null && on) ...[Icon(widget.icon, color: fg, size: 20), const SizedBox(width: 8)],
             Flexible(
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: ts(on ? 16 : 15, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.15)),
+              // लंबा नाम या बड़ा अक्षर: "…" से कटने की जगह छोटा हो
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, maxLines: 1, style: ts(on ? 16 : 15, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.15)),
+              ),
             ),
           ]),
         ),
