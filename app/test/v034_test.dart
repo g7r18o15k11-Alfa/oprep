@@ -1,5 +1,5 @@
 // v0.3.4: खेल-रिकॉर्डिंग (popup, customise sheet, intro/outro, पट्टी, pause, शेयर), ऐप-वीडियो (floating controller,
-// स्पर्श-घेरे, 10 मिनट), निजता (Sensitive), promo allowlist, संगीत/आवाज़ की सेटिंग, ALFA ब्रांडिंग, नया drawer।
+// स्पर्श-घेरे, 3 मिनट), निजता (Sensitive), promo allowlist, संगीत/आवाज़ की सेटिंग, ALFA ब्रांडिंग, नया drawer।
 // goldens: हिं/EN × 360×800 (drawer 320 भी)। चलाएँ: flutter test test/v034_test.dart  (goldens बदलें: --update-goldens)
 // promo-hash जाँच (असली ईमेल repo में नहीं): OPREP_PROMO_EMAILS="a@x,b@y" flutter test test/v034_test.dart
 import 'dart:async';
@@ -332,26 +332,26 @@ void main() {
       rc.dispose();
     });
 
-    test('खेल: 3 मिनट, 2:45 पर चेतावनी; ऐप: 10 मिनट, 9:30 पर; रुका समय सीमा में नहीं', () async {
+    test('खेल: 3 मिनट, 2:45 पर चेतावनी; ऐप: वही 3 मिनट; रुका समय सीमा में नहीं', () async {
       expect((maxSecondsFor(RecMode.game), warnSecondsFor(RecMode.game)), (180, 165));
-      expect((maxSecondsFor(RecMode.app), warnSecondsFor(RecMode.app)), (600, 570));
-      expect(maxSecondsFor(RecMode.promo), 600);
+      expect((maxSecondsFor(RecMode.app), warnSecondsFor(RecMode.app)), (180, 165));
+      expect(maxSecondsFor(RecMode.promo), 180);
       final port = FakeRecorderPort();
       var t = _now;
       final rc = RecordingController(port: port, now: () => t);
       await rc.start(mode: RecMode.app);
-      expect(port.calls.last, 'start:mic=true:game=false:600');
-      t = t.add(const Duration(seconds: 300));
+      expect(port.calls.last, 'start:mic=true:game=false:180');
+      t = t.add(const Duration(seconds: 100));
       await rc.pause();
       t = t.add(const Duration(seconds: 400)); // रुका
       await rc.resume();
       rc.tick();
       expect(rc.warned, isFalse);
-      expect(rc.state, RecState.recording, reason: '300 s सक्रिय — अभी 10 मिनट नहीं');
-      t = t.add(const Duration(seconds: 271));
+      expect(rc.state, RecState.recording, reason: '100 s सक्रिय, अभी 3 मिनट नहीं');
+      t = t.add(const Duration(seconds: 66));
       rc.tick();
       expect(rc.warned, isTrue);
-      t = t.add(const Duration(seconds: 30));
+      t = t.add(const Duration(seconds: 15));
       rc.tick();
       await Future<void>.delayed(Duration.zero);
       expect(port.calls, contains('stop'));
@@ -362,7 +362,7 @@ void main() {
       final port = FakeRecorderPort();
       final rc = RecordingController(port: port);
       await rc.start(mode: RecMode.promo);
-      expect(port.calls.last, 'start:mic=true:game=false:600:promo');
+      expect(port.calls.last, 'start:mic=true:game=false:180:promo');
       rc.dispose();
       expect(PaperAccess.recordingBlocked, isFalse);
       expect(PaperAccess.blocksRecording(10), isFalse);
@@ -816,7 +816,7 @@ void main() {
         expect(find.byKey(const ValueKey('rec_setup')), findsOneWidget);
         await t.tap(find.byKey(const ValueKey('rec_go')));
         await _settle(t, 2);
-        expect(port.calls.last, 'start:mic=true:game=true:600');
+        expect(port.calls.last, 'start:mic=true:game=true:180');
         await _settle(t, 5);
         expect(find.byKey(const ValueKey('rec_float')), findsOneWidget);
         expect(find.byKey(const ValueKey('rec_bar')), findsNothing);
