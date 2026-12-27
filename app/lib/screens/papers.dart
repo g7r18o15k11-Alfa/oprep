@@ -115,7 +115,6 @@ class _PapersScreenState extends State<PapersScreen> {
           final count = ready.length + online.length + made.length;
           // कटौती न हो तो ऊपर भी वही लिखें जो पेपर के भीतर लिखा है
           final noCut = all.$1.isNotEmpty && all.$1.every((m) => m.marking.wrong == 0) && (shape?.neg ?? 0) == 0;
-          final full = sample.where((m) => m.complete).length;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
             InfoBox(child: Text(s.t(noCut ? 'mt_help_nocut' : 'mt_help'), style: small)),
             if (sample.isNotEmpty)
@@ -124,7 +123,7 @@ class _PapersScreenState extends State<PapersScreen> {
                 icon: Icons.military_tech_rounded,
                 color: C.gold,
                 title: s.t('army_papers'),
-                sub: s.f('army_papers_s', {'p': full, 'q': sample.length - full}),
+                sub: s.f('army_papers_s', {'p': sample.length}),
                 note: sample.first.note(st.lang),
                 open: _sampleOpen,
                 onTap: () => setState(() => _sampleOpen = !_sampleOpen),

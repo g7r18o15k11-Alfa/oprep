@@ -3678,11 +3678,11 @@ const Map<String, String> stringsEn = {
   'nw_c_world': 'World',
   'nw_c_nation': 'National',
   'army_papers': 'Army Sample Papers',
-  'army_papers_s': '{p} full papers · {q} practice sets',
+  'army_papers_s': '{p} papers · Hindi and English',
   'army_recall': 'Questions asked in the exam (as recalled by students)',
   'army_recall_s': '{n} shifts, 2024 to 2026',
   'wk_t_army': 'Take one Army sample paper',
-  'wk_s_army': 'One full sample paper or practice set',
+  'wk_s_army': 'Any one of the 45 papers',
   'wk_t_pyqn': 'Solve 20 previous year questions',
   'wk_s_pyqn': 'Questions asked in real exams',
   // Progress: data first, then the button (Director, 27 Dec)

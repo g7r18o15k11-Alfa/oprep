@@ -36,8 +36,14 @@ void main() {
         if (!mocks.any((m) => m.isPyq)) none.add(e);
         expect(manifestPyq(man), greaterThan(100), reason: '$e PYQ');
         for (final m in mocks.where((m) => m.isSample)) {
-          // 50 से कम प्रश्न वाला "पेपर" नहीं, "अभ्यास सेट"
-          expect(!m.hi.contains('अभ्यास सेट'), m.n == 50, reason: m.hi);
+          // 50 से कम प्रश्न हों तो पेपर पर साफ़ लिखा हो कि कौन-सा प्रश्न क्यों नहीं है
+          expect(m.n, greaterThanOrEqualTo(49), reason: m.hi);
+          expect(m.noteHi!.contains('नहीं रखा'), m.n < 50, reason: m.hi);
+          final qs = (await st.repo.mock(e, m.id))!.questions;
+          expect(qs, hasLength(m.n));
+          for (final q in qs.where((q) => q.img != null)) {
+            expect(st.repo.diagram(q.img!), isNotNull, reason: q.id);
+          }
         }
       }
       expect(none, noFullPaperExams, reason: 'जिनका कोई पूरा असली पेपर नहीं');

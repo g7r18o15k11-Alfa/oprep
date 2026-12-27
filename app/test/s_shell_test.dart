@@ -107,14 +107,14 @@ void main() {
         final pageTitle = t.getRect(find.byKey(ValueKey('page_title_$i')));
         final bell = t.getRect(_k('notify_bell').hitTestable().first);
         final chip = t.getRect(_k('lang_chip').hitTestable().first);
-        final ai = t.getRect(find.descendant(of: _k('page_tools'), matching: _k('ai_teacher_btn')));
+        final ai = t.getRect(find.descendant(of: _k('page_tools'), matching: _k(i == 1 ? 'notify_bell' : 'ai_teacher_btn')));
         final voice = t.getRect(find.descendant(of: _k('page_tools'), matching: _k('voice_replay')));
         for (final r in [bell, chip, ai, voice]) {
           expect(r.top, greaterThanOrEqualTo(t.getRect(_k('page_title')).bottom - .5), reason: 'tab $i: औज़ार शीर्षक के नीचे');
           expect(r.left, greaterThanOrEqualTo(0), reason: 'tab $i');
           expect(r.right, lessThanOrEqualTo(w + .5), reason: 'tab $i');
         }
-        expect(ai.overlaps(bell.deflate(1)), isFalse, reason: 'tab $i');
+        if (i != 1) expect(ai.overlaps(bell.deflate(1)), isFalse, reason: 'tab $i');
         expect(voice.overlaps(ai.deflate(1)), isFalse, reason: 'tab $i');
         expect(pageTitle.top, greaterThanOrEqualTo(t.getRect(find.byType(PlayerBar)).bottom), reason: 'tab $i क्रम');
         // ☰ सचमुच मेनू खोलता है (पहले टैब पर एक बार)

@@ -6,7 +6,7 @@ import '../master/master_screens.dart';
 import '../cloud/live_service.dart';
 import '../screens/challenges.dart';
 import '../screens/cloud_ui.dart' show googleLogin;
-import 'ai_teacher_button.dart' show AiPartBtn;
+import 'ai_trio.dart';
 import 'coach_marks.dart';
 import 'voice_button.dart';
 
@@ -16,7 +16,6 @@ import '../core/exam_shelf.dart' show sampleExams;
 import '../core/flavor.dart';
 import '../integrations.dart';
 import '../screens/about.dart';
-import '../screens/ai_teacher.dart';
 import '../screens/shell.dart' show HomeShellState;
 import 'gfx/game.dart';
 import 'player/player.dart' show PlayerBadge, PlayerBadgeData, PlayerBadgeSize;
@@ -43,8 +42,6 @@ import 'common.dart';
 import '../core/record_prefs.dart' show alfaLine;
 import '../screens/record_flow.dart' show startAppRecording;
 import '../screens/news.dart' show NewsScreen;
-import '../screens/mind_map.dart' show MindMapScreen;
-import '../screens/study_bot.dart' show StudyBotScreen;
 import '../core/payment.dart' show PaymentProviders, proExpText;
 import '../core/premium.dart' show Premium;
 import '../core/pro_access.dart';
@@ -281,13 +278,7 @@ class AppDrawer extends StatelessWidget {
                 // 25 दिसं (निदेशक): पट्टी बीच से आधी — बाएँ AI स्टडी टीचर, दाएँ ALFA Study Bot (नीचे सूची में दोहराव हटा)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
-                  child: Row(children: [
-                    Expanded(child: AiPartBtn.teacher(key: const ValueKey('dr_ai_teacher'), onTap: () => go(const AiTeacherScreen()))),
-                    const SizedBox(width: 4),
-                    Expanded(child: AiPartBtn.bot(key: const ValueKey('dr_studybot'), onTap: () => go(const StudyBotScreen()))),
-                    const SizedBox(width: 4),
-                    Expanded(child: AiPartBtn.map(key: const ValueKey('dr_mindmap'), onTap: () => go(const MindMapScreen()))),
-                  ]),
+                  child: AiTrioStrip(id: 'dr', open: go),
                 ),
                 // 25 दिसं (निदेशक): क़ीमत वाला पन्ना फ़्री महीने में भी खुले। केवल Direct (Play में ऐप के अंदर ख़रीद नहीं)
                 if (ProAccess.enforced && PaymentProviders.canBuyInApp)

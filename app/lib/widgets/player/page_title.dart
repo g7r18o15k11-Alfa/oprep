@@ -94,9 +94,7 @@ class PageToolsRow extends StatelessWidget {
         child: Row(children: [
           if (voiceId != null) VoiceReplayButton(voiceId!, size: 28, minWidth: 40, minHeight: 40),
           if (aiTeacher) ...[const SizedBox(width: 2), AiTeacherButton(label: w >= 340, height: 30)],
-          const Spacer(),
-          Flexible(
-            flex: 20,
+          Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,

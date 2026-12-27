@@ -257,7 +257,7 @@ class HomeShellState extends State<HomeShell> {
                 PageTitle(
                   s.t(tabTitleKeys[_index]),
                   key: ValueKey('page_title_$_index'),
-                  trailingRow: PageToolsRow(voiceId: _index < VoiceGuide.tabIds.length ? VoiceGuide.tabIds[_index] : null),
+                  trailingRow: PageToolsRow(voiceId: _index < VoiceGuide.tabIds.length ? VoiceGuide.tabIds[_index] : null, aiTeacher: _index != 1),
                 ),
               Expanded(
                 child: IndexedStack(
@@ -503,8 +503,11 @@ class TabHeader extends StatelessWidget {
 
 /// हेडर-पंक्ति का परीक्षा-चुनाव: सुनहरी किनार वाला तिरछा dropdown-खाना (नाम … ▾)। [onTap] null = सिर्फ़ नाम (सिपाही-ऐप)।
 class HeaderExamField extends StatelessWidget {
-  const HeaderExamField({super.key, required this.name, this.onTap, this.label});
+  const HeaderExamField({super.key, required this.name, this.onTap, this.label, this.wide = false});
   final String name;
+
+  /// पूरी चौड़ाई की पट्टी: नाम बाएँ, तीर दाएँ किनारे
+  final bool wide;
   final VoidCallback? onTap;
 
   /// स्क्रीन-रीडर के लिए ("मेरी परीक्षा")
@@ -519,10 +522,11 @@ class HeaderExamField extends StatelessWidget {
         shape: shape,
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF2A2108, 0xFFF9F3E1), Duo(0xFF15110A, 0xFFF3EFE7)]),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
+      child: Row(mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, children: [
         // बहुत छोटे फ़ोन पर ढाल का चिह्न हटे, ताकि नाम पढ़ने लायक़ रहे
         if (MediaQuery.sizeOf(context).width >= 350) ...const [Icon(Icons.shield_rounded, color: G.gold2, size: 15), SizedBox(width: 5)],
         Flexible(
+          fit: wide ? FlexFit.tight : FlexFit.loose,
           // नाम कभी न कटे ("Bihar Da…"): जगह कम हो तो थोड़ा सिकुड़े
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -539,7 +543,7 @@ class HeaderExamField extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: field)),
+        child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, widthFactor: wide ? null : 1, child: field)),
       ),
     );
   }

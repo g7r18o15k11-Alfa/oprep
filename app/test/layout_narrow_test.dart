@@ -105,7 +105,7 @@ void main() {
             expect(sel.right - r.right, greaterThanOrEqualTo(5), reason: 'टैब $i दाएँ किनार पर');
             if (i == 1) {
               _readable(t, find.byType(HeaderExamField), '$exam परीक्षा-नाम');
-              _readable(t, find.byKey(const ValueKey('study_bot_strip')), 'Study Bot');
+              _readable(t, find.byKey(const ValueKey('study_studybot')), 'Study Bot');
             }
           }
           expect(t.takeException(), isNull);
