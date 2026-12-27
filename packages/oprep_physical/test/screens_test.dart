@@ -273,7 +273,9 @@ void main() {
     await t.pump();
     expect(st.tracker!.state, RunState.finished);
     expect(voice.said.first, 'दौड़ शुरू।');
-    expect(voice.said.any((x) => x.startsWith('1 किलोमीटर पूरा')), isTrue);
+    // the 200 m line covers the kilometre mark; no second line about it
+    expect(voice.said.where((x) => x.startsWith('1000 मीटर।')).length, 1);
+    expect(voice.said.where((x) => x.contains('किलोमीटर')), isEmpty);
     expect(voice.said.last, contains('50 अंक'));
     await _shot(t, 'run_done_hi');
     await t.tap(find.text('सहेजें'));

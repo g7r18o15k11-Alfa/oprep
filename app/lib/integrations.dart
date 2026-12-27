@@ -149,6 +149,9 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       onProfileChanged: p.setBody,
       onCoins: (c, reason) => st.coins.earn('physical', c, ref: reason),
       onRecord: p.addRecord,
+      // रनिंग कोच इसी नाम से पुकारता है: दौड़ के पन्ने पर लिखा नाम, नहीं तो प्रोफ़ाइल के नाम का पहला शब्द
+      coachName: p.coachName ?? (st.profile.name.trim().isEmpty ? null : st.profile.name.trim().split(RegExp(r'\s+')).first),
+      onCoachNameChanged: p.setCoachName,
       showAppBar: widget.showAppBar,
       // आवाज़ से मार्गदर्शन: रनिंग घड़ी पर 🔊 (पहली बार एक बार अपने-आप)
       guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),

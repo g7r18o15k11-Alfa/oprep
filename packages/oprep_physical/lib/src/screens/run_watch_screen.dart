@@ -1,6 +1,7 @@
 import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G;
 
@@ -8,6 +9,7 @@ import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
+import '../run_coach.dart';
 import '../run_tracker.dart';
 import '../services.dart';
 import '../strings.dart';
@@ -38,7 +40,15 @@ class RunWatchScreen extends StatefulWidget {
     this.voice,
     this.clock,
     this.guideAction,
+    this.coachName,
+    this.onCoachNameChanged,
   });
+
+  /// What the spoken coach calls the student (shown and editable before the run). null or empty = no name.
+  final String? coachName;
+
+  /// The student changed the name (as typed, may be empty); the host stores it.
+  final ValueChanged<String>? onCoachNameChanged;
 
   /// The host's voice-guide button (🔊) for the app bar; hidden while a run is live. null = none.
   final Widget? guideAction;
@@ -92,14 +102,12 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   DateTime? _startedAt;
   bool _saved = false;
 
-  /// Two announcements start at least this far apart (the phone's voice cuts off a line that is still being spoken).
-  static const _voiceGapMs = 8000;
-  static const _voiceEveryMeters = 400.0;
-
-  /// No 400 m announcement this close to the finish: the finish line would cut it off (1 mile = 1609 m).
-  static const _voiceQuietMeters = 60.0;
-  int _lastSaidMs = 0;
-  final List<String> _sayLater = [];
+  /// "कोच का हौसला". Like [_voiceOn] it is on again each time this page opens.
+  bool _cheerOn = true;
+  late String _coachName = (widget.coachName ?? '').trim().characters.take(_coachNameMax).toString();
+  late final _nameField = TextEditingController(text: _coachName);
+  static const _coachNameMax = 20;
+  RunCoach? _coach;
   late List<RunSession> _history = List.of(widget.history);
 
   /// Exposed for tests.
@@ -118,6 +126,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _ticker?.cancel();
     _sub?.cancel();
     _voice.stop();
+    _nameField.dispose();
     super.dispose();
   }
 
@@ -160,13 +169,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   void _onFix(RunFix f) {
     _lastFix = f;
     _tracker?.addFix(f);
-    _sayWaiting();
+    _coach?.tick();
     if (mounted) setState(() {});
   }
 
-  /// Score of a projected finish time. Whole seconds, rounded up, so the time shown, the marks and the lit box
-  /// always agree (5:40.4 shows as 5:41, which is past "5:40 तक").
-  EventScore _projScore(double seconds) => PetEngine.scoreEvent(_run!, (seconds - 1e-6).ceil());
+  EventScore _projScore(double seconds) => projectedScore(_run!, seconds);
 
   int _grade(double seconds) {
     final r = _run!;
@@ -177,42 +184,41 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   Future<void> _start() async {
     final r = _run!;
+    _commitName();
     _voiceLang = _voiceOn ? await _voice.init(widget.lang) : widget.lang;
     final t = RunTracker(
       targetMeters: r.distanceMeters!,
-      checkpointMeters: _voiceEveryMeters,
+      checkpointMeters: RunCoach.everyMeters,
       grade: _grade,
       onEvent: _onRunEvent,
       clock: widget.clock,
     );
+    final coach = RunCoach(
+      rule: r,
+      tracker: t,
+      lang: _voiceLang,
+      name: _coachName,
+      encourage: _cheerOn,
+      bestMs: bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!),
+      speak: (text) {
+        if (_voiceOn) _voice.speak(text);
+      },
+    );
     setState(() {
       _tracker = t;
+      _coach = coach;
       _startedAt = DateTime.now();
       _phase = _Phase.live;
       _saved = false;
-      _sayLater.clear();
     });
     t.start();
     if (_lastFix != null) t.addFix(_lastFix!);
     _listen(foreground: true);
     _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      _sayWaiting();
+      coach.tick();
       if (mounted) setState(() {});
     });
-    _say(PStrings(_voiceLang).t('v_start'));
-  }
-
-  void _say(String text) {
-    _lastSaidMs = _tracker?.elapsedMs ?? 0;
-    if (_voiceOn) _voice.speak(text);
-  }
-
-  /// A sample of what is spoken during the run: the first band whose limit time itself still counts ("5:20 तक").
-  String _sampleText(PStrings vs) {
-    final r = _run!;
-    final sec = r.bands.firstWhere((b) => b.inclusive, orElse: () => r.passBand).limit;
-    final args = {'t': spokenTime(vs, sec), 'm': PetEngine.scoreEvent(r, sec).marks};
-    return vs.f(r.scored ? 'v_test_marks' : 'v_test_pass', args);
+    coach.start();
   }
 
   Future<void> _testVoice() async {
@@ -222,7 +228,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       lang = await _voice.init(widget.lang).timeout(const Duration(seconds: 3), onTimeout: () => widget.lang);
     } catch (_) {}
     if (!mounted || !_voiceOn || _phase != _Phase.ready) return;
-    final text = _sampleText(PStrings(lang));
+    final text = RunCoach.sample(_run!, lang);
     setState(() => _tested = text);
     try {
       await _voice.speak(text);
@@ -237,6 +243,13 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (!on) _voice.stop().ignore();
   }
 
+  void _commitName() {
+    final name = _nameField.text.trim();
+    if (name == _coachName) return;
+    _coachName = name;
+    widget.onCoachNameChanged?.call(name);
+  }
+
   Widget _voiceCard() => PBox(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -244,9 +257,36 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             const Icon(Icons.record_voice_over, color: PC.muted),
             const SizedBox(width: 10),
             Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
-            Switch(value: _voiceOn, onChanged: _setVoice),
+            Switch(key: const ValueKey('rw_voice_switch'), value: _voiceOn, onChanged: _setVoice),
+          ]),
+          Row(children: [
+            Icon(Icons.campaign_rounded, color: _voiceOn ? PC.muted : PC.faint),
+            const SizedBox(width: 10),
+            Expanded(child: Text(s.t('rw_cheer'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint))),
+            Switch(key: const ValueKey('rw_cheer_switch'), value: _voiceOn && _cheerOn, onChanged: _voiceOn ? (on) => setState(() => _cheerOn = on) : null),
           ]),
           const SizedBox(height: 4),
+          Text(s.t('rw_coach_name'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint)),
+          const SizedBox(height: 4),
+          TextField(
+            key: const ValueKey('rw_coach_name'),
+            controller: _nameField,
+            enabled: _voiceOn,
+            style: pBody.copyWith(color: _voiceOn ? null : PC.faint),
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.words,
+            inputFormatters: [LengthLimitingTextInputFormatter(_coachNameMax)],
+            decoration: InputDecoration(isDense: true, hintText: s.t('rw_coach_name_hint'), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+            onEditingComplete: () {
+              _commitName();
+              FocusScope.of(context).unfocus();
+            },
+            onTapOutside: (_) {
+              _commitName();
+              FocusScope.of(context).unfocus();
+            },
+          ),
+          const SizedBox(height: 10),
           EarphoneLine(s),
           Text(s.t('rw_one_ear'), style: pSmall),
           const SizedBox(height: 2),
@@ -255,44 +295,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         ]),
       );
 
-  bool get _voiceBusy => _tracker!.elapsedMs - _lastSaidMs < _voiceGapMs;
-
-  /// Speaks now, or waits until the previous line has had its [_voiceGapMs].
-  void _sayInTurn(String text) => _voiceBusy || _sayLater.isNotEmpty ? _sayLater.add(text) : _say(text);
-
-  void _sayWaiting() {
-    if (_phase == _Phase.live && _sayLater.isNotEmpty && _tracker!.state == RunState.running && !_voiceBusy) _say(_sayLater.removeAt(0));
-  }
-
-  String _checkpointText(PStrings vs, CheckpointEvent e) {
-    final sc = _projScore(e.projectedSec);
-    final args = {'d': e.meters.round(), 't': spokenTime(vs, sc.value!)};
-    if (!sc.passed) return vs.f('v_proj_late', {...args, 'x': sc.tip!.delta});
-    return _run!.scored ? vs.f('v_proj_marks', {...args, 'm': sc.marks}) : vs.f('v_proj_pass', args);
-  }
-
   void _onRunEvent(RunEvent e) {
-    final vs = PStrings(_voiceLang);
-    switch (e) {
-      case SplitEvent():
-        _sayInTurn(vs.f('v_split', {'n': (e.index * (_tracker?.splitMeters ?? 1000) / 1000).round(), 't': spokenTime(vs, e.cumulativeMs / 1000)}));
-      case PaceDropEvent():
-        _sayInTurn(e.level < 0 || !_run!.scored ? vs.t('v_drop_fail') : vs.f('v_drop_marks', {'m': e.level}));
-      case CheckpointEvent():
-        // skipped, not delayed: the next one is only 400 m away
-        if (_voiceBusy || _sayLater.isNotEmpty || _tracker!.remainingMeters < _voiceQuietMeters) return;
-        _say(_checkpointText(vs, e));
-      case FinishEvent():
-        _sayLater.clear();
-        final sec = e.targetTimeMs / 1000;
-        final sc = PetEngine.scoreEvent(_run!, sec);
-        final t = spokenTime(vs, sec);
-        _say(!sc.passed
-            ? vs.f('v_finish_fail', {'t': t})
-            : (_run!.scored ? vs.f('v_finish_marks', {'t': t, 'm': sc.marks}) : vs.f('v_finish_pass', {'t': t})));
-        // let the tracker finish notifying first
-        scheduleMicrotask(_finish);
-    }
+    _coach!.onEvent(e);
+    // let the tracker finish notifying first
+    if (e is FinishEvent) scheduleMicrotask(_finish);
   }
 
   void _finish() {
@@ -362,6 +368,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   void _reset() {
     setState(() {
       _tracker = null;
+      _coach = null;
       _phase = _Phase.ready;
       _saved = false;
     });
@@ -386,8 +393,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _Phase.live => _live(),
       _Phase.done => _done(),
     };
-    return themed(PopScope(
+    return themed(PopScope<dynamic>(
       canPop: _phase != _Phase.live,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped) _commitName();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(s.t('rw_title')),
@@ -556,7 +566,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       tracker: t,
       score: proj == null ? null : _projScore(proj),
       accuracy: _lastFix?.accuracy,
-      onPauseResume: () => setState(() => t.state == RunState.paused ? t.resume() : t.pause()),
+      onPauseResume: () => setState(() {
+        t.state == RunState.paused ? t.resume() : t.pause();
+        _coach!.tick();
+      }),
       onStop: _confirmStop,
     );
   }

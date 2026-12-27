@@ -63,7 +63,15 @@ class PhysicalHome extends StatefulWidget {
     this.exams,
     this.onExamChanged,
     this.now,
+    this.coachName,
+    this.onCoachNameChanged,
   });
+
+  /// What the spoken running coach calls the student; null or empty = no name.
+  final String? coachName;
+
+  /// The student changed it on the running watch (may be empty); the host stores it.
+  final ValueChanged<String>? onCoachNameChanged;
 
   /// Exams offered in the selector. Default: every exam with a PET for this gender.
   final List<PetExam>? exams;
@@ -154,6 +162,9 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   /// Boxes the student has open. Choosing an exam opens its box and closes the rest.
   late Set<PetExam> _open = {_exam};
   final _scroll = ScrollController();
+
+  /// Changed on the running watch since this page opened (so it also holds when the host does not store it).
+  String? _coachName;
 
   PhysicalLog get _log => _logs[_exam]!;
 
@@ -403,6 +414,11 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         onCoins: widget.onCoins,
         onRecord: widget.onRecord,
         guideAction: widget.guideButton?.call('run'),
+        coachName: _coachName ?? widget.coachName,
+        onCoachNameChanged: (n) {
+          _coachName = n;
+          widget.onCoachNameChanged?.call(n);
+        },
         onSaved: (r) {
           final before = _logs[r.exam]!;
           setState(() {

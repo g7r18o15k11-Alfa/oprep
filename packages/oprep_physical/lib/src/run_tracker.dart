@@ -71,10 +71,16 @@ class PaceDropEvent extends RunEvent {
 
 /// Every [RunTracker.checkpointMeters] metres while a finish time can be projected.
 class CheckpointEvent extends RunEvent {
-  const CheckpointEvent({required this.meters, required this.projectedSec});
+  const CheckpointEvent({required this.meters, required this.atMs, required this.lastMs, required this.projectedSec});
 
-  /// The mark just crossed (400, 800, …).
+  /// The mark just crossed (200, 400, …).
   final double meters;
+
+  /// When the mark was crossed, and the time of the stretch before it (both interpolated between GPS points, pauses excluded).
+  final int atMs;
+  final int lastMs;
+
+  /// [atMs] plus the rest of the distance at the speed of that stretch.
   final double projectedSec;
 }
 
@@ -141,6 +147,7 @@ class RunTracker extends ChangeNotifier {
   final List<(int, double)> _samples = []; // (elapsedMs, distance)
   int? _gradeBaseline;
   int _lastDropAnnounceMs = -1 << 30;
+  int _lastGoodFixMs = -1 << 30;
 
   int get _now => _clock().inMilliseconds;
 
@@ -170,6 +177,46 @@ class RunTracker extends ChangeNotifier {
     final dt = (last.$1 - ref.$1) / 1000;
     if (dt < 8) return null;
     return (last.$2 - ref.$2) / dt;
+  }
+
+  /// When [meters] were first crossed (interpolated); null = not yet, or no longer remembered.
+  int? msAt(double meters) {
+    if (meters <= 0) return 0;
+    for (var i = _samples.length - 1; i > 0; i--) {
+      final (t0, d0) = _samples[i - 1];
+      final (t1, d1) = _samples[i];
+      if (d0 < meters && meters <= d1 + 1e-6) return interpolateMs(d0, t0, d1, t1, meters);
+    }
+    return null;
+  }
+
+  /// The [window] metres before [mark]: their time, and the finish time if the rest is run at that speed. A 200 m window
+  /// carries about half the GPS jitter of the 20 s one, so a spoken projection does not jump between two announcements.
+  ({int atMs, int lastMs, double projectedSec})? projectAt(double mark, double window) {
+    if (mark < window) return null;
+    final t0 = msAt(mark - window), t1 = msAt(mark);
+    if (t0 == null || t1 == null || t1 <= t0) return null;
+    final p = projectFinishSeconds(elapsedSec: t1 / 1000, distance: mark, target: targetMeters, speedMps: window * 1000 / (t1 - t0));
+    return p == null ? null : (atMs: t1, lastMs: t1 - t0, projectedSec: p);
+  }
+
+  /// Speed over the last 20 s up to now; standing still counts, unlike in [currentSpeedMps]. null = too early in the run
+  /// or no usable GPS point in the last 5 s (then nothing is known about the runner).
+  double? get speedNowMps {
+    final now = elapsedMs, from = now - 20000;
+    if (from < 0 || _samples.isEmpty || now - _lastGoodFixMs > 5000) return null;
+    var d = _samples.first.$2;
+    for (var i = _samples.length - 1; i >= 0; i--) {
+      final (t0, d0) = _samples[i];
+      if (t0 > from) continue;
+      d = d0;
+      if (i + 1 < _samples.length) {
+        final (t1, d1) = _samples[i + 1];
+        d += (d1 - d0) * (from - t0) / (t1 - t0);
+      }
+      break;
+    }
+    return (distance - d) / 20;
   }
 
   double? get currentPaceSecPerKm {
@@ -231,7 +278,7 @@ class RunTracker extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    final t = elapsedMs;
+    final t = _lastGoodFixMs = elapsedMs;
     _lat0 ??= f.lat;
     _lon0 ??= f.lon;
     if (_anchor == null) {
@@ -324,8 +371,8 @@ class RunTracker extends ChangeNotifier {
     if (step == null) return;
     final n = ((distance + 1e-9) / step).floor();
     if (n <= ((from + 1e-9) / step).floor()) return;
-    final p = projectedFinishSec;
-    if (p != null) onEvent?.call(CheckpointEvent(meters: n * step, projectedSec: p));
+    final mark = n * step, p = projectAt(mark, step);
+    if (p != null) onEvent?.call(CheckpointEvent(meters: mark, atMs: p.atMs, lastMs: p.lastMs, projectedSec: p.projectedSec));
   }
 
   void _setAnchor(RunFix f, int t) {
