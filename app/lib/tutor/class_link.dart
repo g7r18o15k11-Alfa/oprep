@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 import 'class_board.dart';
+import 'voice_consent.dart';
 
 /// सर्वर ने मना किया: no_minutes | wait_teacher | full | teacher_only …
 class ClassDenied implements Exception {
@@ -34,6 +35,10 @@ class ClassLink extends ChangeNotifier {
   String _teacherUid = '';
   double left = 0;
   final Set<String> hands = {};
+  final VoiceConsent voice = VoiceConsent();
+
+  /// रिकॉर्डर बच्चों की आवाज़ अभी मिलाए या नहीं (शिक्षक के फ़ोन पर)
+  bool get mixStudents => voice.mixNow([for (final p in others) if (canSpeak(p)) p.identity]);
 
   bool get live => room.connectionState == ConnectionState.connected;
   bool get weak => room.connectionState == ConnectionState.reconnecting;
@@ -67,7 +72,10 @@ class ClassLink extends ChangeNotifier {
       ..on<ParticipantConnectedEvent>((e) {
         if (teacher) _welcome(e.participant.identity);
       })
-      ..on<ParticipantDisconnectedEvent>((e) => hands.remove(e.participant.identity))
+      ..on<ParticipantDisconnectedEvent>((e) {
+        hands.remove(e.participant.identity);
+        voice.answer(e.participant.identity, false); // लौटने पर फिर पूछा जाएगा
+      })
       ..on<ParticipantPermissionsUpdatedEvent>((e) async {
         // अनुमति हटते ही माइक भी बंद (सर्वर पहले ही रोक चुका होता है)
         if (e.participant == room.localParticipant && !micAllowed) await room.localParticipant?.setMicrophoneEnabled(false);
@@ -87,6 +95,14 @@ class ClassLink extends ChangeNotifier {
     if (m['t'] == 'hand' && teacher && from != null) {
       m['up'] == true ? hands.add(from) : hands.remove(from);
       notifyListeners();
+    } else if (m['t'] == 'voice' && teacher && from != null) {
+      voice.answer(from, m['ok'] == true);
+      notifyListeners();
+    } else if (m['t'] == 'rec' && from == _teacherUid) {
+      // पहले से चल रही रिकॉर्डिंग की दोबारा सूचना (net लौटने पर) बच्चे का जवाब न मिटाए
+      if (m['on'] == true && !voice.recording) voice.start();
+      if (m['on'] != true) voice.stop();
+      notifyListeners();
     } else if (from == _teacherUid && board.apply(m)) {
       notifyListeners();
     }
@@ -99,6 +115,22 @@ class ClassLink extends ChangeNotifier {
     for (final m in board.snapshot()) {
       await _send(m, to: [who]);
     }
+    if (voice.recording) await _send({'t': 'rec', 'on': true}, to: [who]);
+  }
+
+  /// शिक्षक: रिकॉर्डिंग शुरू/बंद; सबके फ़ोन पर लाल निशान और आवाज़ वाला सवाल
+  Future<void> setRecording(bool on) async {
+    if (!teacher) return;
+    on ? voice.start() : voice.stop();
+    notifyListeners();
+    await _send({'t': 'rec', 'on': on});
+  }
+
+  /// बच्चा: "मेरी आवाज़ रिकॉर्डिंग में जाए?" का जवाब, कभी भी बदल सकता है
+  Future<void> answerVoice(bool yes) async {
+    voice.answer(uid, yes);
+    notifyListeners();
+    await _send({'t': 'voice', 'ok': yes}, to: [_teacherUid]);
   }
 
   /// शिक्षक: अपने फ़ोन पर तुरंत, बाकी सब पर उसी पल

@@ -1,0 +1,128 @@
+// शिक्षक मोड "मेरा ग्रुप": सीटें, सहमति, 18+, और शिक्षक को केवल अपने दिए काम का नतीजा
+import { test, before, after, beforeEach } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, Timestamp, writeBatch, increment, arrayUnion } from 'firebase/firestore';
+
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({ projectId: 'demo-oprep', firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8085 } });
+});
+after(async () => { await env.cleanup(); });
+const db = (u) => env.authenticatedContext(u).firestore();
+const seed = (fn) => env.withSecurityRulesDisabled((c) => fn(c.firestore()));
+const day = 86400000, soon = () => Timestamp.fromMillis(Date.now() + day);
+const T = 'teach', T2 = 'teach2', B = 'b1';
+
+const mkBatch = async (u = T, bid = B, code = 'ABC123') => {
+  const f = db(u), w = writeBatch(f);
+  if (!(await getDoc(doc(f, 'tutorSeats', u))).exists()) w.set(doc(f, 'tutorSeats', u), { n: 0, last: [] });
+  w.set(doc(f, 'batches', bid), { owner: u, tname: 'राजेश सर', name: 'शाम का बैच', exam: 'sipahi', code, ban: [], createdAt: serverTimestamp() });
+  w.set(doc(f, 'batchCodes', code), { bid, name: 'शाम का बैच', tname: 'राजेश सर', exam: 'sipahi' });
+  return w.commit();
+};
+const join = (u, { bid = B, code = 'ABC123', owner = T, ok = true, count = true } = {}) => {
+  const f = db(u), w = writeBatch(f);
+  w.set(doc(f, 'batches', bid, 'members', u), { name: u, ok, code, at: serverTimestamp(), r: {} });
+  if (count) w.update(doc(f, 'tutorSeats', owner), { n: increment(1), last: [bid, u] });
+  return w.commit();
+};
+const out = (by, u, { bid = B, owner = T, count = true } = {}) => {
+  const f = db(by), w = writeBatch(f);
+  w.delete(doc(f, 'batches', bid, 'members', u));
+  if (count) w.update(doc(f, 'tutorSeats', owner), { n: increment(-1), last: [bid, u] });
+  return w.commit();
+};
+const task = (by = T, tid = 't1', over = {}) => setDoc(doc(db(by), 'batches', B, 'tasks', tid), { kind: 'mcq', title: 'संधि', exam: 'sipahi', ref: 'hin-1-1', n: 10, due: soon(), at: serverTimestamp(), ...over });
+const result = (u, tid = 't1', over = {}) => updateDoc(doc(db(u), 'batches', B, 'members', u), { [`r.${tid}`]: { s: 7, n: 10, sec: 300, w: ['q1', 'q2'], at: serverTimestamp(), ...over }, last: tid });
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seed(async (f) => {
+    for (const u of [T, T2, 's1', 's2', 's3', 's4']) await setDoc(doc(f, 'users', u), { username: u, minor: false });
+    await setDoc(doc(f, 'users', 'kid'), { username: 'kid', minor: true });
+    await setDoc(doc(f, 'users', 'nodob'), { username: 'nodob' });
+  });
+});
+
+test('ग्रुप → न्योता → सहमति → काम → नतीजा, पूरा रास्ता', async () => {
+  await assertSucceeds(mkBatch());
+  assert((await assertSucceeds(getDoc(doc(db('s1'), 'batchCodes', 'ABC123')))).data().bid === B);
+  await assertFails(getDoc(doc(db('s1'), 'batches', B)));
+  await assertSucceeds(join('s1'));
+  await assertSucceeds(task());
+  await assertSucceeds(getDocs(collection(db('s1'), 'batches', B, 'tasks')));
+  await assertSucceeds(result('s1'));
+  const r = await assertSucceeds(getDocs(collection(db(T), 'batches', B, 'members')));
+  assert(r.docs[0].data().r.t1.s === 7);
+  await assertSucceeds(getDocs(query(collection(db(T), 'batches'), where('owner', '==', T))));
+});
+function assert(x) { if (!x) throw new Error('assert'); }
+
+test('बिना हाँ, ग़लत कोड, 18 से कम, उम्र अज्ञात, बिना गिनती: नहीं जुड़ता', async () => {
+  await mkBatch();
+  await assertFails(join('s1', { ok: false }));
+  await assertFails(join('s1', { code: 'XXXXXX' }));
+  await assertFails(join('kid'));
+  await assertFails(join('nodob'));
+  await assertFails(join('s1', { count: false }));
+  await assertFails(updateDoc(doc(db('s1'), 'tutorSeats', T), { n: increment(1), last: [B, 's1'] }));
+  await assertFails(updateDoc(doc(db(T), 'tutorSeats', T), { n: 0, last: [] }));
+  await assertFails(mkBatch('kid', 'bk', 'KID123'));
+});
+
+test('सीटें: मुफ़्त 3, ख़रीदी सीटें सारे ग्रुप मिलाकर, शिक्षक ख़ुद नहीं बढ़ा सकता', async () => {
+  await mkBatch();
+  await assertSucceeds(mkBatch(T, 'b2', 'DEF456'));
+  for (const s of ['s1', 's2']) await assertSucceeds(join(s));
+  await assertSucceeds(join('s3', { bid: 'b2', code: 'DEF456' }));
+  await assertFails(join('s4'));
+  await assertFails(setDoc(doc(db(T), 'tutors', T), { cap: 99, until: soon() }));
+  await seed((f) => setDoc(doc(f, 'tutors', T), { cap: 10, until: soon() }));
+  await assertSucceeds(join('s4'));
+  // मियाद ख़त्म: पुराने बच्चे रहते हैं, नया काम नहीं
+  await seed((f) => setDoc(doc(f, 'tutors', T), { cap: 10, until: Timestamp.fromMillis(Date.now() - day) }));
+  await assertFails(task());
+});
+
+test('निजता: दूसरा शिक्षक, दूसरा बच्चा, और छोड़ने के बाद', async () => {
+  await mkBatch(); await mkBatch(T2, 'x', 'ZZZ999');
+  await join('s1'); await join('s2'); await task(); await result('s1');
+  await assertFails(getDocs(collection(db(T2), 'batches', B, 'members')));
+  await assertFails(getDoc(doc(db('s2'), 'batches', B, 'members', 's1')));
+  await assertFails(getDocs(collection(db('s2'), 'batches', B, 'members')));
+  await assertFails(getDoc(doc(db('s3'), 'batches', B, 'tasks', 't1')));
+  await assertFails(getDoc(doc(db(T), 'users', 's1', 'private', 'p')));
+  await assertFails(out('s1', 's1', { count: false }));
+  await assertSucceeds(out('s1', 's1'));
+  assert((await getDocs(collection(db(T), 'batches', B, 'members'))).size === 1);
+  assert((await getDoc(doc(db(T), 'tutorSeats', T))).data().n === 1);
+});
+
+test('नतीजा एक बार, सही नाप का, केवल अपना; शिक्षक नहीं बदल सकता', async () => {
+  await mkBatch(); await join('s1'); await join('s2'); await task(); await task(T, 't2');
+  await assertFails(result('s1', 'nope'));
+  await assertFails(result('s1', 't1', { s: 11 }));
+  await assertFails(result('s1', 't1', { n: 5, s: 5, w: [] }));
+  await assertFails(result('s1', 't1', { w: ['a', 'b', 'c', 'd'] }));
+  await assertSucceeds(result('s1'));
+  await assertFails(result('s1', 't1', { s: 8 }));
+  await assertSucceeds(result('s1', 't2'));
+  await assertFails(updateDoc(doc(db('s1'), 'batches', B, 'members', 's1'), { r: {}, last: 't1' }));
+  await assertFails(updateDoc(doc(db(T), 'batches', B, 'members', 's1'), { 'r.t1.s': 1 }));
+  await assertFails(updateDoc(doc(db('s2'), 'batches', B, 'members', 's1'), { name: 'x' }));
+  await assertFails(task('s1', 't3'));
+});
+
+test('हटाना, दोबारा न आना, और शिकायत पर रोक', async () => {
+  await mkBatch(); await join('s1');
+  await assertSucceeds(out(T, 's1'));
+  await assertSucceeds(updateDoc(doc(db(T), 'batches', B), { ban: arrayUnion('s1') }));
+  await assertFails(join('s1'));
+  await assertFails(updateDoc(doc(db(T), 'batches', B), { owner: T2 }));
+  await assertFails(deleteDoc(doc(db(T), 'batches', B)));
+  await seed((f) => setDoc(doc(f, 'tutors', T), { cap: 10, until: soon(), stop: true }));
+  await assertFails(join('s2'));
+  await assertFails(task());
+  await assertFails(mkBatch(T, 'b3', 'GHI789'));
+});

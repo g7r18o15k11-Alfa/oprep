@@ -855,6 +855,115 @@ service cloud.firestore {
       }
     }
 
+    // ---------------------------------------------------------------- शिक्षक मोड: "मेरा ग्रुप" (मसौदा, 27 दिसं 2026)
+    // tutors/{uid}            {cap, until, stop}   ख़रीदी सीटें: सिर्फ़ सर्वर/Console लिखता है (फ़ोन कभी नहीं)
+    // tutorSeats/{uid}        {n, last}            सारे ग्रुप मिलाकर भरी सीटें; हर जुड़ने/छूटने पर ±1
+    // batchCodes/{code}       {bid, name, tname, exam}   न्योता (सिर्फ़ get, सूची नहीं)
+    // batches/{bid}           {owner, tname, name, exam, code, ban, createdAt}
+    //   /tasks/{tid}          {kind, title, exam, ref, n, due, at}
+    //   /members/{uid}        {name, ok, code, at, r: {tid: {s, n, sec, w, at}}, last}
+    // नतीजे छात्र के अपने सदस्य-दस्तावेज़ में हैं: ग्रुप छोड़ते ही वह मिटता है, इसलिए शिक्षक को दिखना उसी पल बंद।
+    // शिक्षक सिर्फ़ अपने दिए काम का नतीजा देखता है; छात्र एक-दूसरे का नाम या नतीजा नहीं देखते।
+    function tutorCap(u) {
+      let p = /databases/$(database)/documents/tutors/$(u);
+      return exists(p) && get(p).data.until > request.time ? get(p).data.cap : 3; // मुफ़्त आज़माइश: 3 सीटें
+    }
+    function tutorStopped(u) {
+      let p = /databases/$(database)/documents/tutors/$(u);
+      return exists(p) && get(p).data.get('stop', false) == true;
+    }
+    // पक्का 18+: यहाँ फ़ील्ड न हो तो भी मना (minorOf पुराने खातों को वयस्क मानता है)
+    function adultFor(u) {
+      return get(/databases/$(database)/documents/users/$(u)).data.get('minor', true) == false;
+    }
+
+    match /tutors/{uid} {
+      allow get: if isUser(uid);
+      allow list, write: if false;
+    }
+
+    match /tutorSeats/{uid} {
+      function anyMember(l) { return /databases/$(database)/documents/batches/$(l[0])/members/$(l[1]); }
+      allow get: if isUser(uid);
+      allow list, delete: if false;
+      allow create: if isUser(uid) && data().keys().hasOnly(['n', 'last']) && data().n == 0 && data().last == [];
+      // last = [ग्रुप, छात्र]: गिनती तभी बदलती है जब वही सदस्य उसी पल सच में जुड़े या हटे
+      allow update: if signedIn() && data().keys().hasOnly(['n', 'last']) && data().last is list && data().last.size() == 2
+        && get(/databases/$(database)/documents/batches/$(data().last[0])).data.owner == uid
+        && ((data().n == old().n + 1 && data().last[1] == request.auth.uid
+              && !exists(anyMember(data().last)) && existsAfter(anyMember(data().last)))
+            || (data().n == old().n - 1 && exists(anyMember(data().last)) && !existsAfter(anyMember(data().last))));
+    }
+
+    match /batchCodes/{code} {
+      allow get: if signedIn();
+      allow list, update: if false;
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
+        && data().keys().hasOnly(['bid', 'name', 'tname', 'exam']) && data().keys().hasAll(['bid', 'name', 'tname', 'exam'])
+        && getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.owner == request.auth.uid
+        && getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.code == code
+        && data().name == getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.name
+        && data().tname == getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.tname;
+      allow delete: if signedIn() && get(/databases/$(database)/documents/batches/$(old().bid)).data.owner == request.auth.uid;
+    }
+
+    match /batches/{bid} {
+      function owns() { return signedIn() && resource.data.owner == request.auth.uid; }
+      function batch() { return get(/databases/$(database)/documents/batches/$(bid)).data; }
+      function isOwner() { return signedIn() && batch().owner == request.auth.uid; }
+      function inBatch() { return signedIn() && exists(/databases/$(database)/documents/batches/$(bid)/members/$(request.auth.uid)); }
+      function seats() { return get(/databases/$(database)/documents/tutorSeats/$(batch().owner)).data; }
+      function seatsAfter() { return getAfter(/databases/$(database)/documents/tutorSeats/$(batch().owner)).data; }
+
+      allow get: if owns() || inBatch();
+      allow list: if owns();
+      allow create: if signedIn() && data().owner == request.auth.uid
+        && data().keys().hasOnly(['owner', 'tname', 'name', 'exam', 'code', 'ban', 'createdAt'])
+        && nonEmptyStr(data().tname, 40) && nonEmptyStr(data().name, 40) && nonEmptyStr(data().exam, 16)
+        && data().code.matches('^[A-Z0-9]{6}$') && data().ban == [] && data().createdAt == request.time
+        && adultFor(request.auth.uid) && !tutorStopped(request.auth.uid)
+        && existsAfter(/databases/$(database)/documents/tutorSeats/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/batchCodes/$(data().code)).data.bid == bid;
+      // हटाया बच्चा उसी कोड से दोबारा न आए: ban
+      allow update: if owns() && onlyChanged(['ban']) && data().ban is list && data().ban.size() <= 100;
+      allow delete: if false; // बंद करना सर्वर से (सदस्यों के नतीजे साथ मिटें)
+
+      match /tasks/{tid} {
+        allow read: if isOwner() || inBatch();
+        allow create: if isOwner() && !tutorStopped(request.auth.uid) && seats().n <= tutorCap(request.auth.uid)
+          && data().keys().hasOnly(['kind', 'title', 'exam', 'ref', 'n', 'due', 'at'])
+          && data().kind in ['mcq', 'mock'] && nonEmptyStr(data().title, 100) && nonEmptyStr(data().exam, 16)
+          && nonEmptyStr(data().ref, 80) && data().n is int && data().n >= 1 && data().n <= 200
+          && data().due is timestamp && data().at == request.time;
+        allow update: if isOwner() && onlyChanged(['due']) && data().due is timestamp;
+        allow delete: if isOwner();
+      }
+
+      match /members/{uid} {
+        function resultOk() {
+          let x = data().r[data().last];
+          let t = get(/databases/$(database)/documents/batches/$(bid)/tasks/$(data().last)).data;
+          return x.keys().hasOnly(['s', 'n', 'sec', 'w', 'at']) && x.keys().hasAll(['s', 'n', 'sec', 'w', 'at'])
+            && x.n == t.n && x.s is int && x.s >= 0 && x.s <= x.n
+            && x.sec is int && x.sec >= 0 && x.sec <= 86400
+            && x.w is list && x.w.size() <= x.n - x.s && x.at == request.time;
+        }
+        allow read: if isUser(uid) || isOwner();
+        // जुड़ना: बच्चे की अपनी "हाँ" (ok), सही कोड, पक्का 18+, सीट ख़ाली
+        allow create: if isUser(uid) && !isOwner()
+          && data().keys().hasOnly(['name', 'ok', 'code', 'at', 'r']) && nonEmptyStr(data().name, 40)
+          && data().ok == true && data().code == batch().code && data().at == request.time && data().r == {}
+          && !(uid in batch().ban) && adultFor(uid) && !tutorStopped(batch().owner)
+          && seatsAfter().n == seats().n + 1 && seatsAfter().last == [bid, uid] && seatsAfter().n <= tutorCap(batch().owner);
+        // नतीजा: एक काम का एक ही बार, पुराना कभी नहीं बदलता
+        allow update: if isUser(uid) && onlyChanged(['r', 'last']) && data().last is string
+          && data().r.diff(old().r).affectedKeys() == data().r.diff(old().r).addedKeys()
+          && data().r.diff(old().r).addedKeys() == [data().last].toSet() && data().r.size() <= 200
+          && resultOk();
+        allow delete: if (isUser(uid) || isOwner()) && seatsAfter().n == seats().n - 1 && seatsAfter().last == [bid, uid];
+      }
+    }
+
     // ---------------------------------------------------------------- config/promo (v0.3.4)
     // promo-रिकॉर्डिंग की allowlist: `h` = lower-case Google ईमेल के SHA-256 hash (सादा ईमेल कभी नहीं)।
     // signed-in पढ़ सकते हैं (ऐप अपना hash मिलाता है); client से कोई नहीं लिख सकता (सिर्फ़ Console/Admin)।
