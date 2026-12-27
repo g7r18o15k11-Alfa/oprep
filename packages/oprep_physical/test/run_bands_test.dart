@@ -1,4 +1,4 @@
-// रनिंग घड़ी: परीक्षा के अंक-डिब्बे, अनुमान के साथ जलता डिब्बा, 400 मीटर की आवाज़, छोटे फ़ोन पर कोई overflow नहीं।
+// रनिंग घड़ी: परीक्षा के अंक-डिब्बे, अनुमान के साथ जलता डिब्बा, 200 मीटर की आवाज़, छोटे फ़ोन पर कोई overflow नहीं।
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
+import 'package:oprep_physical/src/run_coach.dart';
 import 'package:oprep_physical/src/screens/band_boxes.dart';
 import 'package:oprep_physical/src/screens/run_live_view.dart';
 
@@ -39,6 +40,12 @@ class Runner implements RunVoice {
   /// (second, metres, text)
   final said = <(int, double, String)>[];
 
+  String? coachName;
+  List<RunSession> history = const [];
+
+  /// Names handed back to the host.
+  final names = <String>[];
+
   String? speaks;
   bool broken = false;
 
@@ -60,7 +67,8 @@ class Runner implements RunVoice {
       theme: physicalTheme(),
       builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: true), child: x!),
       home: RunWatchScreen(
-          key: UniqueKey(), exam: e, gender: g, region: region, lang: lang, locationSource: src, voice: this, clock: () => Duration(seconds: sec)),
+          key: UniqueKey(), exam: e, gender: g, region: region, lang: lang, locationSource: src, voice: this, clock: () => Duration(seconds: sec),
+          coachName: coachName, history: history, onCoachNameChanged: names.add),
     ));
     await t.pump();
     _fix();
@@ -199,17 +207,17 @@ void main() {
     }
   });
 
-  testWidgets('voice every 400 m: time and marks; none right before the finish', (t) async {
+  testWidgets('voice every 200 m: time and marks; none right before the finish; no separate kilometre line', (t) async {
     final r = Runner(t);
     await r.open(PetExam.sipahi, m);
     await r.start();
     await r.run(1700, 4.9); // 1609.344 / 4.9 = 328.4 s → 5:29
-    final every = [for (final x in r.said) if (x.$3.contains('मीटर।') && !x.$3.contains('किलोमीटर')) x.$3];
-    expect(every.length, 3);
+    final every = [for (final x in r.said) if (RegExp(r'^\d+ मीटर।').hasMatch(x.$3)) x.$3];
+    expect(every.length, 7); // 200 … 1400; 1600 is 9 m before the line
     for (final (i, x) in every.indexed) {
-      expect(x, matches('^${(i + 1) * 400} मीटर। इसी रफ़्तार से 5 मिनट (29|30) सेकंड में पूरा, 30 अंक।\$'));
+      expect(x, matches('^${(i + 1) * 200} मीटर। .*पूरी दौड़ 5 मिनट 29 सेकंड( में)?, 30 अंक।'));
     }
-    expect(r.said.map((x) => x.$3).where((x) => x.startsWith('1 किलोमीटर पूरा')).length, 1);
+    expect(r.said.map((x) => x.$3).where((x) => x.contains('किलोमीटर पूरा')), isEmpty);
     expect(r.said.last.$3, startsWith('दौड़ पूरी। समय 5 मिनट'));
   });
 
@@ -218,23 +226,23 @@ void main() {
     await r.open(PetExam.daroga, m);
     await r.start();
     await r.run(420, 4.5);
-    expect(r.said.last.$3, matches(r'^400 मीटर। इसी रफ़्तार से 5 मिनट 5\d सेकंड में पूरा, पास।$'));
+    expect(r.said.last.$3, '400 मीटर। 200 मीटर 44 सेकंड। पूरी दौड़ 5 मिनट 58 सेकंड, पास। यही रफ़्तार बनाए रखें।');
 
     r = Runner(t);
     await r.open(PetExam.daroga, m);
     await r.start();
     await r.run(420, 4);
-    final late = RegExp(r'^400 मीटर। इसी रफ़्तार से 6 मिनट (\d+) सेकंड में पूरा, समय-सीमा से (\d+) सेकंड देर, थोड़ा तेज़।$').firstMatch(r.said.last.$3)!;
+    final late = RegExp(r'^400 मीटर। 200 मीटर 50 सेकंड। पूरी दौड़ 6 मिनट (\d+) सेकंड, समय-सीमा से (\d+) सेकंड देर। हर 200 में 3 सेकंड कम, तो पास।$').firstMatch(r.said.last.$3)!;
     expect(int.parse(late[1]!) - 30, int.parse(late[2]!));
 
     r = Runner(t);
     await r.open(PetExam.sipahi, m, lang: 'en');
     await r.start('Start run');
     await r.run(420, 4.9);
-    expect(r.said.last.$3, matches(r'^400 metres\. At this pace you finish in 5 minutes (29|30) seconds, 30 marks\.$'));
+    expect(r.said.last.$3, '400 metres. 200 metres in 41 seconds. Whole run 5 minutes 29 seconds, 30 marks. Cut 2 seconds per 200 for 40 marks.');
   });
 
-  testWidgets('the 400 m line is skipped within 8 s of a pace-drop line', (t) async {
+  testWidgets('the 200 m line is skipped within 8 s of a pace-drop line', (t) async {
     var skipped = 0;
     // slow down at different points before the 800 m mark
     for (var from = 700; from <= 790; from += 10) {
@@ -255,7 +263,7 @@ void main() {
     expect(skipped, greaterThan(0));
   });
 
-  testWidgets('no two lines start within 8 s, whatever the pace does; no pace-drop line is lost', (t) async {
+  testWidgets('no line starts before the one before it is over (at least 8 s), whatever the pace does; no pace-drop line is lost', (t) async {
     final rnd = math.Random(5);
     var drops = 0;
     for (var i = 0; i < 6; i++) {
@@ -267,7 +275,11 @@ void main() {
       }
       expectGaps(r);
       drops += r.said.where((x) => x.$3.startsWith('रफ़्तार कम हुई')).length;
-      if (i.isOdd) expect(r.said.where((x) => x.$3.contains('किलोमीटर पूरा')).length, greaterThanOrEqualTo(4));
+      // 5 km: every full kilometre is announced (by the 200 m line), or skipped only for a pace-drop or safety line
+      for (final km in i.isOdd ? [1000, 2000, 3000, 4000] : const <int>[]) {
+        final near = [for (final x in r.said) if (x.$2 > km - 60 && x.$2 < km + 40) x.$3];
+        expect(near.any((x) => x.startsWith('$km मीटर।') || x.startsWith('रफ़्तार कम हुई') || x.startsWith('सीने')), isTrue, reason: '$km $near');
+      }
     }
     expect(drops, greaterThan(0));
   });
@@ -310,27 +322,27 @@ void main() {
     }
 
     for (final (e, g, text) in [
-      (PetExam.sipahi, m, 'आवाज़ की जाँच। इसी रफ़्तार से 5 मिनट 20 सेकंड में पूरा, 40 अंक।'),
-      (PetExam.sipahi, f, 'आवाज़ की जाँच। इसी रफ़्तार से 4 मिनट 20 सेकंड में पूरा, 40 अंक।'),
-      (PetExam.agniveer, m, 'आवाज़ की जाँच। इसी रफ़्तार से 5 मिनट 30 सेकंड में पूरा, 60 अंक।'),
-      (PetExam.daroga, m, 'आवाज़ की जाँच। इसी रफ़्तार से 6 मिनट 30 सेकंड में पूरा, पास।'),
+      (PetExam.sipahi, m, 'आवाज़ की जाँच। 400 मीटर। 200 मीटर 40 सेकंड। पूरी दौड़ 5 मिनट 20 सेकंड, 40 अंक। हर 200 में 4 सेकंड कम, तो 50 अंक।'),
+      (PetExam.sipahi, f, 'आवाज़ की जाँच। 400 मीटर। 200 मीटर 52 सेकंड। पूरी दौड़ 4 मिनट 20 सेकंड, 40 अंक।'),
+      (PetExam.agniveer, m, 'आवाज़ की जाँच। 400 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 30 सेकंड, 60 अंक। यही रफ़्तार बनाए रखें।'),
+      (PetExam.daroga, m, 'आवाज़ की जाँच। 400 मीटर। 200 मीटर 48 सेकंड। पूरी दौड़ 6 मिनट 30 सेकंड, पास। यही रफ़्तार बनाए रखें।'),
     ]) {
       expect((await open(e, g)).said.single.$3, text);
     }
     // no Hindi voice on the phone: the spoken and the shown line are both English
-    expect((await open(PetExam.sipahi, m, speaks: 'en')).said.single.$3, 'Voice check. At this pace you finish in 5 minutes 20 seconds, 40 marks.');
+    expect((await open(PetExam.sipahi, m, speaks: 'en')).said.single.$3, 'Voice check. 400 metres. 200 metres in 40 seconds. Whole run 5 minutes 20 seconds, 40 marks. Cut 4 seconds per 200 for 50 marks.');
     await open(PetExam.sipahi, m, broken: true);
 
     final r = await open(PetExam.sipahi, m);
     expect(find.text('आवाज़ सुनने के लिए ब्लूटूथ ईयरफ़ोन लगा लें'), findsOneWidget);
     expect(find.text('सड़क पर दौड़ें तो एक कान खुला रखें'), findsOneWidget);
-    await t.tap(find.byType(Switch));
+    await t.tap(find.byKey(const ValueKey('rw_voice_switch')));
     await t.pump();
     await t.tap(button);
     await t.pump();
     expect(r.said.length, 1);
     expect(said, findsNothing);
-    await t.tap(find.byType(Switch));
+    await t.tap(find.byKey(const ValueKey('rw_voice_switch')));
     await t.pump();
     await t.tap(button);
     await t.pump();
@@ -453,10 +465,10 @@ void main() {
   });
 }
 
-/// Every line starts at least 8 s after the one before it (the finish line may cut in).
-void expectGaps(Runner r) {
+/// Every line starts only when the one before it is over by the estimate, and at least 8 s after it (the finish line may cut in).
+void expectGaps(Runner r, [String lang = 'hi']) {
   for (var i = 1; i < r.said.length; i++) {
-    if (r.said[i].$3.startsWith('दौड़ पूरी')) continue;
-    expect(r.said[i].$1 - r.said[i - 1].$1, greaterThanOrEqualTo(8), reason: '${r.said}');
+    if (r.said[i].$3.contains(lang == 'en' ? 'Run complete' : 'दौड़ पूरी।')) continue;
+    expect((r.said[i].$1 - r.said[i - 1].$1) * 1000, greaterThanOrEqualTo(math.max(8000, speechMs(r.said[i - 1].$3, lang))), reason: '${r.said}');
   }
 }

@@ -30,6 +30,9 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
   /// फ़िज़िकल पन्ने पर चुनी परीक्षा (PetExam.id); ऐप की पढ़ाई वाली परीक्षा से अलग। null = अभी चुनी नहीं
   String? petExam;
 
+  /// रनिंग कोच छात्र को क्या कहकर बुलाए (केवल इसी फ़ोन में)। null = कभी बदला नहीं (तब प्रोफ़ाइल का नाम), '' = बिना नाम
+  String? coachName;
+
   void load() {
     final j = _store.read(key);
     if (j == null) return;
@@ -56,6 +59,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     pendingPhoto = photo(j['photoPending']);
     notifAsked = j['notif'] == true;
     petExam = j['petExam'] as String?;
+    coachName = j['coachName'] as String?;
   }
 
   void _save() {
@@ -69,6 +73,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
       if (pendingPhoto != null) 'photoPending': pendingPhoto!.toJson(),
       'notif': notifAsked,
       if (petExam != null) 'petExam': petExam,
+      if (coachName != null) 'coachName': coachName,
     });
     notifyListeners();
   }
@@ -131,6 +136,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  void setCoachName(String name) {
+    coachName = name;
+    _save();
+  }
+
   void markNotifAsked() {
     notifAsked = true;
     _save();
@@ -146,6 +156,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     pendingPhoto = null;
     notifAsked = false;
     petExam = null;
+    coachName = null;
     // सारा डेटा मिटाया गया (केवल दोबारा पढ़ना नहीं): फ़ोटो की फ़ाइलें भी हटें
     if (_store.read(key) == null) unawaited(PhysicalPhotoFiles.wipe());
     notifyListeners();

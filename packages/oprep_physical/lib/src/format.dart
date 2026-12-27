@@ -125,8 +125,11 @@ String tipText(PStrings s, PetTip t) {
 /// Under a foot → "7 इंच"; otherwise ft+in.
 String fmtInchesOrFeet(PStrings s, num inches) => inches < 12 ? fmtInches(s, inches) : fmtFtIn(s, inches);
 
+/// Speakable seconds: "1 सेकंड", "14 सेकंड".
+String spokenSeconds(PStrings s, num n) => n == 1 ? s.t('v_sec_1') : s.f('v_sec_n', {'x': n});
+
 /// Speakable time: "4 मिनट 10 सेकंड".
 String spokenTime(PStrings s, num seconds) {
-  final t = seconds.round();
-  return s.f('v_min_sec', {'m': t ~/ 60, 's': t % 60});
+  final t = seconds.round(), m = t ~/ 60;
+  return '${m == 1 ? s.t('v_min_1') : s.f('v_min_n', {'x': m})} ${spokenSeconds(s, t % 60)}';
 }
