@@ -46,14 +46,14 @@ const kProPlans = [ProPlan('m1', 50, 1), ProPlan('m6', 250, 6), ProPlan('y1', 40
 /// सुझाई योजना (कार्ड पर "सुझाव"; "सबसे ज़्यादा लिया जाता है" जैसा नकली दावा नहीं)
 const kSuggestedPlan = 'y1';
 
-/// AI टीचर के डाउट (30 दिन): ₹10 = 25, ₹20 = 50, ₹100 = 300। दाम रिले तय करती है; यहाँ केवल दिखाने को।
+/// AI टीचर के डाउट (30 दिन)। गिनती बदलनी हो तो चार जगह एक साथ: ai_teacher/relay_v14/packs.py।
 class DoubtPack {
   const DoubtPack(this.rupees, this.doubts);
   final int rupees, doubts;
   String get id => 'd$rupees';
 }
 
-const kDoubtPacks = [DoubtPack(10, 25), DoubtPack(20, 50), DoubtPack(100, 300)];
+const kDoubtPacks = [DoubtPack(10, 20), DoubtPack(20, 40), DoubtPack(100, 220)];
 int planRupees(String plan) => isDoubtPack(plan) ? kDoubtPacks.firstWhere((p) => p.id == plan).rupees : kProPlans.firstWhere((p) => p.id == plan).rupees;
 bool isDoubtPack(String id) => id.startsWith('d');
 

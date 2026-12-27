@@ -105,6 +105,23 @@ class TrialStrip extends StatelessWidget {
           if (!tr.on || !ProAccess.enforced || ProAccess.paid || tr.daysLeft < -Trial.endedNoticeDays) return const SizedBox.shrink();
           final s = AppScope.of(context).s;
           final left = tr.daysLeft, over = left < 0;
+          if (tr.needNet) {
+            return Padding(
+              padding: padding,
+              child: GameStrip(
+                key: const ValueKey('trial_net'),
+                color: G.orange,
+                height: 48,
+                tilt: false,
+                titleLines: 2,
+                lead: Icon(Icons.wifi_rounded, size: 20, color: G.lift(G.orange, .4)),
+                title: s.t('tri_net'),
+                sub: s.t('tri_net_s'),
+                trailing: StripGo(color: G.gold2, label: s.t('tri_net_go')),
+                onTap: () => tr.sync(null, force: true),
+              ),
+            );
+          }
           final color = over ? G.gold2 : (left <= 1 ? G.red : (left <= 7 ? G.orange : G.green));
           return Padding(
             padding: padding,

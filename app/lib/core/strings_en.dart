@@ -3488,7 +3488,7 @@ const Map<String, String> stringsEn = {
   'pay_free_safe': 'You keep your free days. PRO is counted after {d}.',
   'pay_pro_what': 'No auto-debit. Buy again only if you want to.',
   'pay_ai_h': 'AI Teacher doubts',
-  'pay_ai_note': 'A pack lasts 30 days. Everyone gets {n} free doubts a day, the same with PRO.',
+  'pay_ai_note': 'A pack lasts 30 days. Every new AI Teacher answer uses 1 doubt, "Explain again" too. Everyone gets {n} free doubts a day, the same with PRO.',
    'pay_pack': 'AI Teacher · {n} doubts',
   'pay_btn': 'Pay ₹{r}',
   'pay_again': 'Try again',
@@ -3691,4 +3691,10 @@ const Map<String, String> stringsEn = {
   'nw_c_bihar': 'Bihar',
   'nw_c_world': 'World',
   'nw_c_nation': 'National',
+
+  // फ़ोन की पहचान (27 दिसं)
+  'tri_net': 'Turn on the internet once',
+  'tri_net_s': 'Free month check',
+  'tri_net_go': 'Check ▶',
+  'privacy_phone': '• The free month and daily free doubts are given once per phone. For this, a code made from the phone identity (no name or email) is kept on our server for 2 years.',
 };

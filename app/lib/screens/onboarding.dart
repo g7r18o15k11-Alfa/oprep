@@ -214,7 +214,7 @@ class _PrivacyLineState extends State<_PrivacyLine> {
           Text(s.t('ob_privacy_more'), style: ts(13, c: C.greenText, w: FontWeight.w800)),
           DropArrow(open: _open, color: C.greenText, size: 18),
         ]),
-        if (_open) ...[const SizedBox(height: 6), Text(s.t('privacy_trial'), style: ts(13.5, c: C.text, h: 1.45))],
+        if (_open) ...[const SizedBox(height: 6), Text(privacyText(s), style: ts(13.5, c: C.text, h: 1.45))],
       ]),
     );
   }
@@ -454,7 +454,7 @@ class PrivacyNote extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('privacy_t'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.greenText, fontSize: 15)),
             const SizedBox(height: 4),
-            Text(s.t('privacy_trial'), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
+            Text(privacyText(s), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
           ]),
         ),
       ]),
