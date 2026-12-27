@@ -516,11 +516,17 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       final n = (meta?['n'] as num?)?.toInt() ?? 0;
       final mark = (meta?['m'] as num?)?.toInt() ?? 0;
       var up = n == 0 ? d.revision != 0 : diaryDirty;
-      if (n > 0 && mark != ((_local['dyMark'] as num?)?.toInt() ?? 0)) {
+      // ऐप खुलने के बाद पहली बार ऊपर भेजने से पहले खाते का रूप हमेशा मिलता है, निशान वही हो तब भी: फ़ोन की डायरी-फ़ाइल टूटी या
+      // खोई हो तो ख़ाली डायरी खाते की अच्छी प्रति को कभी न दबाए
+      if (n > 0 && (mark != ((_local['dyMark'] as num?)?.toInt() ?? 0) || (up && !_diarySeen))) {
         final buf = StringBuffer();
         for (var i = 0; i < n; i++) {
-          buf.write((await store!.get(_p('users', uid!, 'progress', 'dy$i')))?['d'] ?? '');
+          final c = (await store!.get(_p('users', uid!, 'progress', 'dy$i')))?['d'];
+          // टुकड़ा न मिला (पढ़ते-पढ़ते दूसरे फ़ोन ने बदल दिया): इस बार कुछ ऊपर नहीं, अगली बार फिर
+          if (c is! String) throw const CloudError('unavailable', null, 'diary');
+          buf.write(c);
         }
+        if (((await store!.get(_p('users', uid!, 'progress', 'dymeta')))?['m'] as num?)?.toInt() != meta?['m']) throw const CloudError('unavailable', null, 'diary');
         up = d.merge(buf.toString());
       }
       var m = mark;
