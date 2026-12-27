@@ -115,7 +115,7 @@ def check(name, vs, sync=True):
         for i, at in enumerate((3, d / 2, max(0, d - 2))): ff("ffmpeg", "-y", "-v", "error", "-ss", str(at), "-i", p, "-frames:v", "1", "-vf", "scale=360:-2", f"{OUT}/{name}_{v}_{i}.jpg")
         if sync:
             r = ff(sys.executable, os.path.join(os.path.dirname(__file__), "sync.py"), p, f"{OUT}/{name}_{v}.sync.csv"); say("SYNC", r.stdout.strip(), r.stderr.strip()[-300:])
-        if os.path.getsize(p) < 40_000_000: subprocess.run(["cp", p, OUT])
+        if os.path.getsize(p) < 90_000_000: subprocess.run(["cp", p, OUT])
         os.remove(p)
 boot(); say("install", adb("install", "-g", APK, t=400)); say("sdk", sh("getprop ro.build.version.sdk"))
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW deny"); sh("cmd media_session volume --stream 3 --set 12")

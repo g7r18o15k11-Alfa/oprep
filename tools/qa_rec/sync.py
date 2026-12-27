@@ -13,7 +13,7 @@ n = min(len(v), len(pts)); v, pts = v[:n].astype(int), pts[:n]
 best = max(range(50), key=lambda r: np.sum(np.abs(np.diff(v[:, r])) > 60) if v[:, r].min() < 40 else 0)
 s = v[:, best] > max(70, v[:, best].max() * .6)
 ft = pts[1:][s[1:] & ~s[:-1]]
-a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout, np.int16).astype(np.float32)
+a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vn", "-af", "aresample=async=1:min_hard_comp=0.05:first_pts=0", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout, np.int16).astype(np.float32)
 b = 40; m = len(a) // b; t = np.arange(b) / 8000
 x = a[:m * b].reshape(m, b)
 e = np.hypot(x @ np.cos(2 * np.pi * 1000 * t), x @ np.sin(2 * np.pi * 1000 * t)) / b

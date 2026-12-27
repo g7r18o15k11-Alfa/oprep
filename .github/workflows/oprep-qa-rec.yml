@@ -44,6 +44,7 @@ jobs:
         include:
           - { job: mid, api: '30', apk: normal }
           - { job: midslow, api: '30', apk: normal }
+          - { job: events, api: '34', apk: normal }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'tools/qa_rec' }
