@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
                 boolean img = t.startsWith("image/");
                 if (img) g.setType("image/*");
                 Intent c = Intent.createChooser(g, img ? L.t("फ़ोटो कहाँ से", "Photo from") : L.t("फ़ाइल चुनें", "Choose file"));
-                if (img && has(Manifest.permission.CAMERA)) try {
+                if (img) try {        // फ़ोन का कैमरा ऐप खुलता है, इसलिए CAMERA अनुमति नहीं चाहिए
                     File d = new File(getCacheDir(), "cam");
                     d.mkdirs();
                     cam = new File(d, "p" + System.currentTimeMillis() + ".jpg");
@@ -366,7 +366,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean fsi() { return Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent(); }
-    private static final String[] PERMS = {Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.CAMERA};
+    private static final String[] PERMS = {Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE};
 
     // ================= JS पुल =================
     private class Bridge {
@@ -462,7 +462,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void updateContact(String id, String cid, String name, String nums) { bg(id, () -> { update(Long.parseLong(cid), name, strs(new JSONArray(nums))); return 1; }); }
         @JavascriptInterface public void place(String num, int sim) { runOnUiThread(() -> { if (!Tel.place(MainActivity.this, num, sim)) Toast.makeText(MainActivity.this, L.t("कॉल नहीं लग सकी", "Could not place call"), Toast.LENGTH_LONG).show(); }); }
         @JavascriptInterface public boolean emergency(String n) { return Tel.emergency(MainActivity.this, n); }
-        @JavascriptInterface public void seen() { try { ContentValues v = new ContentValues(); v.put(CallLog.Calls.NEW, 0); v.put(CallLog.Calls.IS_READ, 1); getContentResolver().update(CallLog.Calls.CONTENT_URI, v, CallLog.Calls.NEW + "=1 AND " + CallLog.Calls.TYPE + "=" + CallLog.Calls.MISSED_TYPE, null); getSystemService(TelecomManager.class).cancelMissedCallsNotification(); } catch (Exception ignored) {} }
+        /** छूटी कॉलें "देखी हुई": Telecom ख़ुद कॉल-सूची में निशान लगाता है, इसलिए WRITE_CALL_LOG नहीं चाहिए */
+        @JavascriptInterface public void seen() { try { getSystemService(TelecomManager.class).cancelMissedCallsNotification(); } catch (Exception ignored) {} }
 
         @JavascriptInterface
         public void blocked(String id) {

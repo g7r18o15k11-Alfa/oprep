@@ -274,8 +274,14 @@ def main():
     # 6) क्लास मोड
     js("Android.kvSet('cls','1')"); sh('input keyevent HOME'); time.sleep(1); emu('gsm', 'call', B); time.sleep(5); shot('26_class'); x = sh('dumpsys telecom'); check('क्लास मोड: पर्दा नहीं खुला, कॉल चल रही', 'CallActivity' not in top() and not idle(), top())
     check('क्लास मोड: घंटी चुप', re.search(r'(SKIP_RINGING|silenc|SILENCE)', x, re.I) is not None); emu('gsm', 'cancel', B); time.sleep(3)
-    say('जवाबी SMS', sh('content query --uri content://sms --projection address:body')[:300])
+    check('अपने-आप कोई SMS नहीं गया', '+91' + B not in sh('content query --uri content://sms --projection address:body'))
+    nt = sh("dumpsys notification --noredact | grep -A60 'tag=cls:'"); check('क्लास में छूटी कॉल की सूचना', 'cls:' + B in nt and 'क्लास में छूटी कॉल' in nt, nt[:200])
+    sh('cmd statusbar expand-notifications'); time.sleep(2); shot('26b_shade'); q = [b for t, d, b in nodes(ui()) if 'क्लास में छूटी कॉल' in t + d]
+    if q: sh(f'input tap {(q[0][0] + q[0][2]) // 2} {(q[0][1] + q[0][3]) // 2}')
+    time.sleep(4); shot('26c_sms'); sm = ui(); check('सूचना से SMS ऐप, लिखा हुआ', 'messaging' in top() and 'अभी क्लास में' in sm, top() + ' सूचना दिखी ' + str(bool(q))); sh('cmd statusbar collapse'); sh('input keyevent HOME')
     js("Android.metaSet('" + B + "','fav','1')"); emu('gsm', 'call', B); check('क्लास मोड में पसंदीदा बजा', wait(lambda: 'उठाएँ' in texts())); emu('gsm', 'cancel', B); js("Android.kvSet('cls','0')"); time.sleep(2)
+
+    nm = "content query --uri content://call_log/calls --projection number:new --where 'new=1 AND type=3'"; m0 = sh(nm); js('Android.seen()'); check('छूटी कॉलें "देखी हुई" बनीं', 'Row' in m0 and wait(lambda: 'No result' in sh(nm)), m0[:120] + ' | ' + sh(nm)[:120])
 
     # 7) ब्लॉक
     say(js(f"nb('block','{D}',true).then(JSON.stringify)")); emu('gsm', 'call', D); time.sleep(4); check('ब्लॉक नंबर नहीं बजा', 'CallActivity' not in top() and 'उठाएँ' not in texts()); emu('gsm', 'cancel', D); js(f"nb('block','{D}',false).then(JSON.stringify)")

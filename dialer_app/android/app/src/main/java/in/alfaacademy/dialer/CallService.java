@@ -86,7 +86,7 @@ public class CallService extends InCallService {
         remember(c);
         Calls.list.remove(c);
         Calls.who.remove(c);
-        if (quiet.remove(c) && !answered.contains(c)) { DisconnectCause d = c.getDetails().getDisconnectCause(); if (d != null && d.getCode() == DisconnectCause.MISSED) Tel.autoSms(getApplicationContext(), Calls.num(c)); }
+        if (quiet.remove(c) && !answered.contains(c)) { DisconnectCause d = c.getDetails().getDisconnectCause(); if (d != null && d.getCode() == DisconnectCause.MISSED) { final Context a = getApplicationContext(); final String n = Calls.num(c); io.execute(() -> Tel.classNote(a, n)); } }
         wasRing.remove(c); answered.remove(c); mine.remove(c);
         refresh();
     }

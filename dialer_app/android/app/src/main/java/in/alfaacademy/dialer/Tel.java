@@ -1,5 +1,8 @@
 package in.alfaacademy.dialer;
 
+import android.app.PendingIntent;
+import android.app.NotificationManager;
+import android.app.Notification;
 import android.Manifest;
 import android.app.role.RoleManager;
 import android.content.Context;
@@ -10,7 +13,6 @@ import android.os.Bundle;
 import android.telecom.PhoneAccount;
 import android.telecom.PhoneAccountHandle;
 import android.telecom.TelecomManager;
-import android.telephony.SmsManager;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
@@ -111,22 +113,18 @@ final class Tel {
         return start(c, i);
     }
 
-    /** क्लास मोड का अपने-आप जवाब; एक नंबर को घंटे में एक ही बार */
-    static void autoSms(Context c, String n) {
+    /** क्लास मोड में छूटी कॉल: सूचना छूते ही फ़ोन का SMS ऐप लिखे संदेश के साथ खुले। भेजना उपयोगकर्ता के हाथ में है, इसलिए SMS की अनुमति नहीं चाहिए */
+    static void classNote(Context c, String n) {
         try {
-            if (!Db.mobile(n) || c.checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return;
-            String k = "autosms:" + Db.key(n);
-            long now = System.currentTimeMillis();
-            if (now - Long.parseLong(Db.kv(c, k, "0")) < 3_600_000L) return;
-            Db.kvSet(c, k, "" + now);
-            int id = SubscriptionManager.getDefaultSmsSubscriptionId();
-            if (id == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                List<SubscriptionInfo> l = c.getSystemService(SubscriptionManager.class).getActiveSubscriptionInfoList();
-                if (l != null && !l.isEmpty()) id = l.get(0).getSubscriptionId();
-            }
-            SmsManager m = SmsManager.getSmsManagerForSubscriptionId(id);
-            String t = Db.kv(c, "tpl_class", "नमस्ते, अभी क्लास में हूँ। थोड़ी देर में फ़ोन करता हूँ। ALFA Academy");
-            m.sendMultipartTextMessage("+" + intl(n), null, m.divideMessage(t), null, null);
+            if (!Db.mobile(n)) return;
+            Intent i = new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", "+" + intl(n), null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra("sms_body", Db.kv(c, "tpl_class", "नमस्ते, अभी क्लास में हूँ। थोड़ी देर में फ़ोन करता हूँ। ALFA Academy"));
+            PendingIntent p = PendingIntent.getActivity(c, 40, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);     // नंबर data में है, इसलिए हर नंबर का अलग
+            String t = L.t("क्लास में छूटी कॉल", "Missed during class");
+            Notification.Builder b = new Notification.Builder(c, App.CH_INFO).setSmallIcon(R.drawable.ic_call).setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(p)
+                    .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(new Notification.Builder(c, App.CH_INFO).setSmallIcon(R.drawable.ic_call).setContentTitle(t).build())
+                    .setContentTitle(t + ": " + Who.find(c, n, "").title()).setContentText(Who.pretty(n) + L.t(", छूकर SMS खोलिए", ", tap to open the SMS"));
+            c.getSystemService(NotificationManager.class).notify("cls:" + Db.key(n), 7, b.build());
         } catch (Exception ignored) {}
     }
 }

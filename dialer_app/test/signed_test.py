@@ -62,7 +62,8 @@ def main():
     sh('settings put system screen_off_timeout 1800000'); sh('wm dismiss-keyguard'); adb('logcat', '-c')
     check('APK लगी', 'Success' in adb('install', APK, t=180))
     x = sh(f'dumpsys package {PKG}'); say(*re.findall(r'versionName=\S+|versionCode=\d+|flags=\[[^\]]*\]', x)[:4])
-    check('release बिल्ड, debug नहीं', 'DEBUGGABLE' not in x and 'TestRx' not in x)
+    check('release बिल्ड, debug नहीं', 'DEBUGGABLE' not in x and 'TestRx' not in x); check('SMS, सूचना पढ़ने और accessibility की अनुमति नहीं', not re.search(r'_SMS|NOTIFICATION_LISTENER|ACCESSIBILITY', x))
+    sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}'); time.sleep(4); shot('00_icon'); sh('input keyevent HOME')
     sh(f'am start -W -n {PKG}/.MainActivity'); wait(lambda: 'फ़ोन की अनुमतियाँ' in texts(), 60); t = texts(); shot('01_open')
     check('ऐप खुला, पहला पन्ना आया', 'फ़ोन की अनुमतियाँ' in t, t[:200])
 
@@ -75,7 +76,7 @@ def main():
         if 'फ़ोन की अनुमतियाँ' in t: break
         tap('(?i)^(allow|while using the app)$', 2)
     shot('03_perm'); p = sh(f'dumpsys package {PKG}')
-    need = ['READ_CONTACTS', 'WRITE_CONTACTS', 'READ_CALL_LOG', 'CALL_PHONE', 'READ_PHONE_STATE', 'SEND_SMS', 'CAMERA']
+    need = ['READ_CONTACTS', 'WRITE_CONTACTS', 'READ_CALL_LOG', 'CALL_PHONE']
     miss = [k for k in need if not re.search(rf'permission\.{k}: granted=true', p)]
     check('अनुमतियाँ बटन से मिलीं', not miss, miss)
     if SDK >= 33:
