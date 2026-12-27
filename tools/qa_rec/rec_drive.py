@@ -60,13 +60,26 @@ def act(name, what):
     elif what == "space":
         free = int(sh("df -k /data | tail -1").split()[3]); n = (free - 290 * 1024); say("free MB", free // 1024)
         say(sh(f"fallocate -l {n}K /data/local/tmp/fill; df -h /data | tail -1"))
+def heap(name, stop):
+    """हर मिनट याद का नाप; बढ़ती दिखे तो एक बार heap"""
+    done = False
+    while not stop.wait(60):
+        m = sh(f"dumpsys meminfo {PKG}"); j = re.search(r"Java Heap:\s+(\d+)", m); t = re.search(r"TOTAL PSS:\s+(\d+)", m)
+        if not j: continue
+        q = sh(f"top -b -n1 -H -p $(pidof {PKG}) -o %CPU,CMD | tail -n +6 | head -6").replace("\n", " | ")
+        say("MEM", name, "java KB", j[1], "total KB", t and t[1], "CPU", q[:220])
+        if int(j[1]) > 45000 and not done:
+            done = True
+            say("HEAP", sh(f"am dumpheap {PKG} /data/local/tmp/h.hprof", t=200)); time.sleep(20)
+            adb("pull", "/data/local/tmp/h.hprof", f"{OUT}/{name}.hprof", t=300)
 def run(name, scenario, limit):
     say("=====", name, scenario)
     sh(f"am force-stop {PKG}"); sh(f"echo '{scenario}' > /data/local/tmp/qa_scenario; chmod 644 /data/local/tmp/qa_scenario")
     before = videos(); adb("logcat", "-c")
     lc = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(x) for x in lc.stdout] + [q.put(None)], daemon=True).start()
-    launch(); end = time.time() + limit; stop = live = False
+    launch(); hs = threading.Event(); threading.Thread(target=heap, args=(name, hs), daemon=True).start() if JOB.startswith('leak') else None
+    end = time.time() + limit; stop = live = False
     with open(f"{OUT}/{name}.logcat", "w", encoding="utf-8") as lf:
         while time.time() < end and not stop:
             try: line = q.get(timeout=5)
@@ -85,7 +98,7 @@ def run(name, scenario, limit):
             if x == "DONE": stop = True
         else:
             if not stop: say("FAIL समय सीमा", name); shot(f"{name}_timeout")
-    lc.kill()
+    lc.kill(); hs.set()
     new = [v for v in videos() if v not in before]
     say(name, "नई फ़ाइलें", new); return new
 def ff(*a): return subprocess.run(a, capture_output=True, text=True, errors="replace")
@@ -107,6 +120,8 @@ def check(name, vs, sync=True):
 boot(); say("install", adb("install", "-g", APK, t=400)); say("sdk", sh("getprop ro.build.version.sdk"))
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW deny"); sh("cmd media_session volume --stream 3 --set 12")
 if JOB == "long60": check("long60", run("long60", "long 60 events", 5400))
+if JOB == "leak": check("leak", run("leak", "long 32 events", 2900))
+if JOB == "leaknocam": check("leaknocam", run("leaknocam", "long 32 events nocam", 2900))
 if JOB == "split": check("split", run("split", "long 3", 900), sync=False)
 if JOB == "events":
     check("short", run("short", "short", 700))

@@ -85,13 +85,13 @@ Future<void> play(WidgetTester t, int i) async {
   }
 }
 
-Future<bool> start(WidgetTester t, {required bool long}) async {
+Future<bool> start(WidgetTester t, {required bool long, bool cam = true}) async {
   final st = AppScope.read(navigatorKey.currentContext!);
   final store = RecordStore(st);
   store.prefs
     ..long = long
     ..longClock = false
-    ..face = true
+    ..face = cam
     ..mic = true
     ..music = false;
   store.seen = true;
@@ -186,7 +186,7 @@ void main() {
       case 'long':
         final min = int.parse(sc[1]);
         final events = sc.length > 2;
-        if (!await start(t, long: true)) break;
+        if (!await start(t, long: true, cam: !sc.contains('nocam'))) break;
         final w = Stopwatch()..start();
         var i = 0, call = false, home = false;
         while (rc.recording && rc.elapsed < min * 60) {
@@ -207,7 +207,7 @@ void main() {
             say('SHOT ${what}_paused');
             await wait(t, 2500);
             await tap(t, 'rec_pause');
-            await until(t, '$what: फिर शुरू, कैमरा चालू', () => !rc.paused && rc.cameraOn && FaceCam.instance.controller?.value.isInitialized == true, sec: 20);
+            await until(t, '$what: फिर शुरू, कैमरा चालू', () => !rc.paused && (sc.contains('nocam') || rc.cameraOn && FaceCam.instance.controller?.value.isInitialized == true), sec: 20);
             say('SHOT ${what}_resumed');
             await wait(t, 2500);
           }
