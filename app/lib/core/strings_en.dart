@@ -3811,4 +3811,8 @@ const Map<String, String> stringsEn = {
   'pay_rc_with': 'Along with',
   'pay_refund_4': 'If you took PRO and doubts together, these rules apply to each one separately. The receipt shows the price of each.',
   'rzp_back_both': 'Payment received · PRO till {d} · {n} AI Teacher doubts added',
+  's7_nav_physical': 'Physical',
+  'plb_t_physical': 'Physical',
+  'pgd_rank_see': 'See',
+  'pgd_rank_none': 'Open the list to see your rank here; rank comes from the coins you earn by studying',
 };
