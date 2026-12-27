@@ -20,7 +20,7 @@ const kAlfaMail = 'help@alfaacademy.in';
 enum PayState { paid, pending, failed }
 
 class PayItem {
-  const PayItem({required this.orderId, required this.at, required this.plan, required this.rupees, required this.state, this.paymentId = '', this.exp = '', this.added = 0});
+  const PayItem({required this.orderId, required this.at, required this.plan, required this.rupees, required this.state, this.paymentId = '', this.exp = '', this.added = 0, this.pack = '', this.packRupees = 0, this.packWait = false});
   final String orderId, plan, paymentId;
 
   /// PRO: अंतिम तारीख़ (YYMMDD); पैक: जुड़े डाउट
@@ -28,7 +28,17 @@ class PayItem {
   final int added, rupees;
   final DateTime at;
   final PayState state;
+
+  /// PRO के साथ उसी भुगतान में लिया डाउट-पैक ('' = नहीं) और उसका दाम ([rupees] = दोनों का जोड़)
+  final String pack;
+  final int packRupees;
+
+  /// साथ के डाउट अभी जुड़ने बाकी
+  final bool packWait;
+
+  /// केवल डाउट-पैक
   bool get isPack => isDoubtPack(plan);
+  bool get both => pack.isNotEmpty;
   String get id => orderId.isNotEmpty ? orderId : paymentId;
 }
 
@@ -43,7 +53,7 @@ class PayTicket {
 }
 
 /// शिकायत के कारण ; [kMoneyWhy] = भुगतान वाले, इनमें लिखना ज़रूरी नहीं
-const kTicketWhy = ['no_pro', 'no_doubt', 'refund', 'idea', 'other'];
+const kTicketWhy = ['no_pro', 'no_doubt', 'refund', 'new_phone', 'idea', 'other'];
 const kMoneyWhy = ['no_pro', 'no_doubt', 'refund'];
 
 class PayDesk extends ChangeNotifier {
@@ -121,15 +131,21 @@ class PayDesk extends ChangeNotifier {
       paymentId: '${x['payment_id'] ?? ''}',
       exp: '${x['exp'] ?? ''}',
       added: (x['added'] as num?)?.toInt() ?? 0,
+      pack: '${x['pack'] ?? ''}',
+      packRupees: ((x['pack_amount'] as num?) ?? 0) ~/ 100,
+      packWait: x['pack_wait'] == true,
     );
   }
 
   static DateTime _ms(Object? v) => DateTime.fromMillisecondsSinceEpoch((v as num?)?.toInt() ?? 0);
-  static bool _known(Object? plan) => kProPlans.any((p) => p.id == plan) || kDoubtPacks.any((p) => p.id == plan);
+  static bool _known(Object? plan) => proPlan('$plan') != null || kDoubtPacks.any((p) => p.id == plan);
+
+  static String _pack(Map x) => kDoubtPacks.any((p) => p.id == x['pack']) ? '${x['pack']}' : '';
+  static int _sum(Map x) => planRupees('${x['plan']}') + planRupees(_pack(x));
 
   List<PayItem> _pendingLocal() => [
         for (final x in pay.pendingOrders)
-          if (_known(x['plan'])) PayItem(orderId: '${x['order_id']}', at: _ms(x['at']), plan: '${x['plan']}', rupees: planRupees('${x['plan']}'), state: PayState.pending, paymentId: '${x['payment_id']}'),
+          if (_known(x['plan'])) PayItem(orderId: '${x['order_id']}', at: _ms(x['at']), plan: '${x['plan']}', rupees: _sum(x), state: PayState.pending, paymentId: '${x['payment_id']}', pack: _pack(x), packRupees: planRupees(_pack(x))),
       ];
 
   /// रिले चुप या पुरानी: इस फ़ोन में लिखे भुगतान
@@ -141,11 +157,13 @@ class PayDesk extends ChangeNotifier {
               orderId: '',
               at: _ms(x['at']),
               plan: '${x['plan']}',
-              rupees: planRupees('${x['plan']}'),
+              rupees: _sum(x),
               state: PayState.paid,
               paymentId: '${x['payment_id']}',
               exp: '${x['exp'] ?? ''}',
               added: (x['added'] as num?)?.toInt() ?? 0,
+              pack: _pack(x),
+              packRupees: planRupees(_pack(x)),
             ),
       ];
 
@@ -187,16 +205,18 @@ class PayDesk extends ChangeNotifier {
   }
 
   /// भुगतान; पिछला अटका हो तो [RazorpayPay] पहले वही जाँचता है (दोबारा पैसा नहीं)
-  Future<RzpResult?> buy(String plan, String description) async {
+  /// [extra] = PRO के साथ डाउट-पैक भी, एक ही भुगतान में ('' = नहीं)
+  Future<RzpResult?> buy(String plan, String description, {String extra = ''}) async {
     final pack = isDoubtPack(plan);
+    bool ready() => pay.up == true && (!pack || pay.packsUp) && (extra.isEmpty || pay.comboUp);
     final r = await _run(() async {
       // रिले चुप दिखी थी तो पहले उसी से पूछो: भुगतान शुरू तभी हो जब पुष्टि देने वाली सेवा चल रही हो
-      if (pay.up != true || pack && !pay.packsUp) {
+      if (!ready()) {
         await pay.probe();
-        if (pay.up != true || pack && !pay.packsUp) return RzpResult(pay.netOk ? RzpOutcome.relayDown : RzpOutcome.network);
+        if (!ready()) return RzpResult(pay.netOk ? RzpOutcome.relayDown : RzpOutcome.network);
       }
       if (pack) return pay.buyPack(kDoubtPacks.firstWhere((p) => p.id == plan), description: description);
-      return pay.buy(kProPlans.firstWhere((p) => p.id == plan), description: description, freeUntil: ProAccess.inTrial ? yymmdd(Trial.instance.lastDay) : null);
+      return pay.buy(kProPlans.firstWhere((p) => p.id == plan), description: description, freeUntil: ProAccess.inTrial ? yymmdd(Trial.instance.lastDay) : null, pack: kDoubtPacks.where((p) => p.id == extra).firstOrNull);
     });
     await _after(r);
     return r;
@@ -208,6 +228,8 @@ class PayDesk extends ChangeNotifier {
     final had = ProAccess.paid, before = Premium.instance.exp;
     final r = await _run(() async {
       final l = await pay.recover(always: true);
+      final both = l.where((r) => r.outcome == RzpOutcome.ok && r.both).firstOrNull;
+      if (both != null) return both;
       final n = l.fold(0, (n, r) => n + r.added);
       if (n > 0) return RzpResult(RzpOutcome.ok, added: n, plan: l.firstWhere((r) => r.added > 0).plan);
       final pro = l.firstOrNull;
