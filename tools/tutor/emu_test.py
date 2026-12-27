@@ -1,0 +1,166 @@
+"""दो emulator (शिक्षक, छात्र) पर लाइव क्लास की परख: असली उँगली-दबाव, असली कड़ी।  emu_test.py <out> <apk> <host-ip>"""
+import http.server, json, os, subprocess, sys, threading, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import class_server as cs
+OUT, APK, IP = sys.argv[1:4]
+PKG = 'in.alfaacademy.oprep.direct'
+DEV = {'T': 'emulator-5554', 'S': 'emulator-5556'}
+state, events, turn = {}, [], ['T']
+res = []
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        u = turn[0]
+        self.reply({'uid': u, 'name': 'राजेश सर' if u == 'T' else 'अनिता'})
+
+    def do_POST(self):
+        m = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        m['_t'] = time.time()
+        events.append(m)
+        if 'uid' in m:
+            state.setdefault(m['uid'], {}).update(m)
+        else:
+            print('APP', m, flush=True)
+        self.reply({})
+
+    def reply(self, o):
+        d = json.dumps(o).encode()
+        self.send_response(200)
+        self.send_header('Content-Length', str(len(d)))
+        self.end_headers()
+        self.wfile.write(d)
+
+    def log_message(self, *a):
+        pass
+
+
+def adb(w, *a):
+    return subprocess.run(['adb', '-s', DEV[w], *a], capture_output=True, timeout=120)
+
+
+def shot(w, name):
+    open(f'{OUT}/{name}.png', 'wb').write(adb(w, 'exec-out', 'screencap', '-p').stdout)
+
+
+def wait(f, sec=30):
+    t = time.time()
+    while time.time() - t < sec:
+        try:
+            if f():
+                return round(time.time() - t, 2)
+        except (KeyError, IndexError):
+            pass
+        time.sleep(.05)
+    return None
+
+
+def check(name, ok, info=''):
+    res.append({'name': name, 'ok': bool(ok), 'info': info})
+    print('PASS' if ok else 'FAIL', name, info, flush=True)
+
+
+def tap(w, key):
+    a = state[w]['at'][key]
+    adb(w, 'shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2))
+
+
+def start(w):
+    turn[0] = w
+    state.pop(w, None)
+    adb(w, 'shell', 'am', 'force-stop', PKG)
+    adb(w, 'shell', 'am', 'start', '-n', PKG + '/com.alfaacademy.oprep.MainActivity', '--ez', 'enable-impeller', 'false')
+    ok = wait(lambda: state[w].get('live') and state[w].get('at'), 150)
+    print(w, 'live', ok, flush=True)
+    return ok
+
+
+def audio(sec, who='S'):
+    a = dict(state[who]); time.sleep(sec); b = dict(state[who])
+    d = b['_t'] - a['_t']
+    pk, lost = b['packets'] - a['packets'], b['lost'] - a['lost']
+    return {'kbps': round((b['bytes'] - a['bytes']) * 8 / d / 1000, 1), 'pkts': pk, 'loss%': round(100 * lost / max(1, pk + lost), 1),
+            'energy': round(b['energy'] - a['energy'], 5)}
+
+
+def main():
+    threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 7071), H).serve_forever, daemon=True).start()
+    cs.WS = f'ws://{IP}:7880'
+    cs.BOOK.add_class('demo', 'T', trial=100000)
+    cs.TICK = 2
+    threading.Thread(target=cs.meter, daemon=True).start()
+    threading.Thread(target=cs.ThreadingHTTPServer(('0.0.0.0', 7070), cs.H).serve_forever, daemon=True).start()
+    for w in DEV:
+        r = adb(w, 'install', '-r', '-g', APK)
+        print(w, r.stdout[-200:], r.stderr[-200:], flush=True)
+    check('शिक्षक जुड़ा', start('T'))
+    check('छात्र जुड़ा', start('S'))
+    time.sleep(4)
+    check('छात्र का माइक पहले से बंद और अनुमति नहीं', state['S']['mic'] is False and state['S']['allowed'] is False)
+    a = audio(20)
+    check('आवाज़ छात्र तक', a['pkts'] > 200, a)
+    check('आवाज़ में सच में ध्वनि', a['energy'] > 0, a)
+    lat = []
+    for i in range(1, 4):
+        tap('T', 'next')
+        wait(lambda: state['T']['page'] == i, 10)
+        tt = max((e['_t'] for e in events if e.get('uid') == 'T' and e.get('page') == i and 'change' in e), default=0)
+        ok = wait(lambda: state['S']['page'] == i, 10)
+        ts = min((e['_t'] for e in events if e.get('uid') == 'S' and e.get('page') == i and 'change' in e and e['_t'] >= tt - 2), default=0)
+        lat.append(round((ts - tt) * 1000) if ok is not None else None)
+        time.sleep(1.2)
+    check('पन्ना साथ पलटा (3 बार)', None not in lat, {'अंतर ms': lat})
+    tap('T', 'pen'); wait(lambda: 'ink_area' in state['T']['at'], 10)
+    x0, y0, x1, y1 = state['T']['at']['ink_area']
+    for f in (.30, .45):
+        y = str(int(y0 + (y1 - y0) * f))
+        adb('T', 'shell', 'input', 'swipe', str(int(x0 + (x1 - x0) * .1)), y, str(int(x0 + (x1 - x0) * .7)), y, '900')
+    wait(lambda: state['T']['lines'] == 2, 10); time.sleep(2.5)
+    same = state['T']['pts'] == state['S']['pts'] and len(state['T']['pts']) > 8
+    check('कलम की रेखा हूबहू', same, {'बिंदु': len(state['S']['pts']) // 2})
+    shot('T', '1_शिक्षक_नोट'); shot('S', '1_छात्र_नोट')
+    tap('T', 'rough'); check('रफ़ पन्ना खुला', wait(lambda: state['S']['rough'], 10))
+    time.sleep(1.5)
+    adb('T', 'shell', 'input', 'swipe', str(int(x0 + (x1 - x0) * .2)), str(int(y0 + (y1 - y0) * .2)), str(int(x0 + (x1 - x0) * .8)), str(int(y0 + (y1 - y0) * .5)), '900')
+    time.sleep(2.5)
+    check('रफ़ पर लिखा दिखा', state['S']['pts'] == state['T']['pts'] and state['S']['lines'] == 1)
+    shot('T', '2_शिक्षक_रफ़'); shot('S', '2_छात्र_रफ़')
+    tap('S', 'mic'); time.sleep(2)
+    check('बिना अनुमति माइक नहीं खुला', state['S']['mic'] is False)
+    tap('S', 'hand'); check('हाथ उठा', wait(lambda: state['T']['hands'] == 1, 10))
+    cs.act('/mic', {'class': 'demo', 'uid': 'T', 'who': 'S', 'on': True})
+    check('शिक्षक ने माइक खोला', wait(lambda: state['S']['allowed'], 10))
+    time.sleep(1.2); tap('S', 'mic'); wait(lambda: state['S']['mic'], 10); time.sleep(3)
+    b = audio(8, 'T'); check('छात्र की आवाज़ शिक्षक तक', b['pkts'] > 80, b)
+    tap('T', 'people'); wait(lambda: 'mute_all' in state['T']['at'], 10); shot('T', '3_शिक्षक_बच्चे'); time.sleep(1.2)
+    tap('T', 'mute_all'); check('सबका माइक बंद', wait(lambda: state['S']['allowed'] is False and state['S']['mic'] is False, 10))
+    adb('T', 'shell', 'input', 'keyevent', '4')
+    # देर से / दोबारा आया बच्चा
+    check('बच्चा दोबारा जुड़ा', start('S'))
+    check('दोबारा आने पर वही पन्ना और रेखा', wait(lambda: state['S']['rough'] and state['S']['pts'] == state['T']['pts'], 15))
+    for name, speed, delay in (('128 kbps, 400 ms', '128:128', '400'), ('64 kbps, 400 ms', '64:64', '400'), ('40 kbps, 600 ms', '40:40', '600')):
+        print(adb('S', 'emu', 'network', 'speed', speed).stdout, adb('S', 'emu', 'network', 'delay', delay).stdout)
+        time.sleep(8)
+        n = audio(20)
+        want = not state['T']['rough']
+        time.sleep(1); tap('T', 'rough')
+        s = wait(lambda: state['S']['rough'] == want, 20)
+        n['पन्ना पहुँचा (से.)'] = s
+        n['live'] = state['S'].get('live')
+        check('कमज़ोर नेट ' + name, n['pkts'] > 200 and n['loss%'] < 10 and s is not None, n)
+    adb('S', 'emu', 'network', 'speed', 'full'); adb('S', 'emu', 'network', 'delay', 'none')
+    time.sleep(4)
+    cs.BOOK.run('UPDATE bal SET left=5 WHERE uid=?', 'T')
+    check('मिनट ख़त्म = क्लास अपने-आप बंद', wait(lambda: state['S']['ended'] and state['T']['ended'], 40))
+    shot('S', '4_क्लास_पूरी')
+
+
+try:
+    main()
+except Exception as e:
+    check('परख बीच में रुकी', False, repr(e))
+finally:
+    json.dump({'res': res, 'events': events[-400:]}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False)
+    for w in DEV:
+        open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-d', '-t', '1500').stdout)
+    print(sum(r['ok'] for r in res), '/', len(res))
