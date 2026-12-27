@@ -1,6 +1,8 @@
 // लाइट का सादा रूप: वे popup, शीट, सूचना, ख़ाली और लोड वाली हालत जो किसी और चित्र-टेस्ट में नहीं आतीं।
 // निदेशक, 27 दिसं: "बार-बार बताना न पड़े कि यहाँ पर रह गया।" सूची: python3 tools/plain_inventory.py <चित्र-फ़ोल्डर>
 // हर एक पर वही कसौटी: मंज़ूर रंग, कटे कोने/चमक/ढाल नहीं, पाठ साफ़।
+import 'dart:async';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,14 +14,24 @@ import 'package:oprep/core/room.dart';
 import 'package:oprep/core/theme_mode.dart';
 import 'package:oprep/engine/study_pick.dart';
 import 'package:oprep/screens/placeholder.dart';
+import 'package:oprep/pdf/mock_pdf.dart' show MockPdfDoc;
+import 'package:oprep/screens/alfa_soon.dart';
+import 'package:oprep/engine/builder.dart' show OneLinerItem;
+import 'package:oprep/screens/current_affairs.dart';
+import 'package:oprep/screens/mock_pdf.dart';
+import 'package:oprep/screens/notes.dart' show ReaderTopBar;
 import 'package:oprep/screens/oneliners.dart';
+import 'package:oprep/screens/placement.dart';
 import 'package:oprep/screens/qfilter_sheet.dart';
 import 'package:oprep/screens/room.dart';
 import 'package:oprep/screens/study_finder.dart';
 import 'package:oprep/screens/study_suggest.dart';
+import 'package:oprep/screens/subject.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/screens/topic_trend.dart';
+import 'package:oprep/widgets/charts.dart';
 import 'package:oprep/widgets/common.dart';
+import 'package:oprep/widgets/gfx/ds.dart' show GlowRing;
 import 'package:oprep/widgets/old_code_row.dart';
 import 'package:oprep/widgets/progress/achievements.dart';
 import 'package:oprep/widgets/progress/badges.dart';
@@ -30,6 +42,7 @@ import 'package:oprep/widgets/top_banner.dart';
 import 'package:oprep/widgets/topic_picker.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeNeed, ArcadeNeedReason, showArcadeNeedFallback;
 import 'package:oprep_avatar/oprep_avatar.dart';
+import 'package:oprep_physical/src/widgets/celebration.dart' show CelebrationBurst;
 import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'aaj_feedback_test.dart' show fonts;
@@ -87,6 +100,7 @@ void main() {
     final su = m.subjects.first, ch = su.chapters.first, tp = ch.topics.first;
     final pick = StudyPick(subject: su, chapter: ch, topic: tp, scope: PickScope.topic, tab: 0);
     final def = kBadges.first;
+    final ol = (await t.runAsync(() => st.repo.oneliners('sipahi', su.id)))!;
     final pops = <String, void Function(BuildContext)>{
       'पंक्ति_पर_जाएँ': (c) => showLineJump(c, total: 40, now: 12),
       'रूम_सार': (c) => showRoomSummary(
@@ -123,6 +137,21 @@ void main() {
           ),
       'जल्द_आ_रहा': () => const ComingSoonScreen(titleKey: 'tt_title', bodyKey: 's7_lt_room_gone', icon: Icons.schedule_rounded),
       'टॉपिक_ट्रेंड': () => TopicTrendScreen(exam: 'sipahi', pick: pick),
+      'विषय': () => SubjectScreen(exam: 'sipahi', subject: su),
+      'जल्द_नोट्स': () => AlfaSoonScreen(exam: 'sipahi', kind: 0, pick: pick),
+      'करंट_अफ़ेयर्स': () => const CurrentAffairsScreen(),
+      'वन_लाइनर_रोज़': () => const DailyOneLinersScreen(exam: 'sipahi'),
+      'वन_लाइनर_पन्ना': () => OneLinerPager(exam: 'sipahi', title: tp.name('hi'), items: [for (final o in ol.take(6)) OneLinerItem.ol(o)]),
+      'स्तर_जाँच': () => const PlacementScreen(exam: 'sipahi'),
+      'पीडीएफ़_बन_रही': () => MockPdfScreen(title: 'मॉक PDF', load: () => Completer<MockPdfDoc?>().future),
+      'पीडीएफ़_नहीं_बनी': () => MockPdfScreen(title: 'मॉक PDF', load: () async => null),
+      'पट्टी_चार्ट': () => Scaffold(
+            body: ListView(padding: const EdgeInsets.all(12), children: const [
+              HBars(items: [('इतिहास', 82), ('भूगोल', 48), ('विज्ञान', 15)]),
+              Center(child: GlowRing(from: .2, to: .7, child: Text('70%'))),
+            ]),
+          ),
+      'दौड़_रिकॉर्ड': () => Scaffold(body: CelebrationBurst(title: 'नया रिकॉर्ड!', sub: '1600 मीटर · 5:48', still: true, onDone: () {})),
       'शेयर_बिल्ला': () => ShareCardScreen(ach: ShareAch.badge(name: 'पहला क़दम')),
       'शेयर_लगातार': () => ShareCardScreen(ach: ShareAch.streak(days: 7)),
       'शेयर_रैंक': () => ShareCardScreen(ach: ShareAch.rank(rank: 2, exam: 'बिहार पुलिस सिपाही')),
@@ -147,6 +176,14 @@ void main() {
       bad.addAll(await look(t, e.key));
       await t.pump(const Duration(seconds: 12));
     }
+    // अपने ही बटन से खुलने वाली शीट
+    await open(const Scaffold(body: RoomTab()));
+    bad.addAll(await look(t, 'स्टडी_रूम'));
+    t.widget<RoomStopwatch>(find.byType(RoomStopwatch)).onPickGoal!();
+    bad.addAll(await look(t, 'रूम_लक्ष्य'));
+    await open(const Scaffold(body: Align(alignment: Alignment.topCenter, child: ReaderTopBar())));
+    await t.tap(find.byKey(const ValueKey('reader_bright')));
+    bad.addAll(await look(t, 'पढ़ने_की_रोशनी'));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 30));
     expect(bad, isEmpty, reason: bad.join('\n'));

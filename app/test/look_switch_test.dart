@@ -38,6 +38,7 @@ import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/subject.dart';
 import 'package:oprep/screens/syllabus.dart';
 import 'package:oprep/screens/topic.dart';
+import 'package:oprep/core/plain_web.dart';
 import 'package:oprep/screens/ai_lesson_light.dart';
 import 'package:oprep/screens/mind_map.dart' show mindMapShimJs;
 import 'package:oprep/widgets/rewards.dart';
@@ -162,7 +163,11 @@ void main() {
     final on = aiLessonLookJs(true);
     expect(on, contains('oprepLight'));
     expect(on.contains('\n'), isFalse, reason: 'CSS एक पंक्ति के JS-पाठ में');
-    expect("'".allMatches(kAiLessonLightCss), isEmpty, reason: 'CSS में \' हो तो JS टूटेगा');
+    for (final css in [kPlainWebLesson, kPlainWebBot, kPlainWebMap]) {
+      expect("'".allMatches(css), isEmpty, reason: 'CSS में \' हो तो JS टूटेगा');
+    }
+    expect(mindMapShimJs(pro: true, light: true), contains('oprepLight'));
+    expect(mindMapShimJs(pro: true), isNot(contains('oprepLight')), reason: 'डार्क जैसा था वैसा');
     expect(aiLessonLookJs(false), contains('remove'));
   });
 

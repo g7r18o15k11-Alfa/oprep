@@ -35,6 +35,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart' show Andro
 
 import '../content/models.dart' show Topic;
 import '../core/app_state.dart' show allExams;
+import '../core/plain_web.dart' show kPlainWebBot;
 import '../core/premium.dart' show kFreeTopicsPerSubject;
 import '../core/recorder.dart' show RecordingController;
 import '../core/secure_screen.dart';
@@ -45,6 +46,7 @@ import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import 'arcade.dart' show pauseGameMusicIfPlaying, resumeGameMusic;
 import '../widgets/gfx/game.dart' show G, SlantBorder, StripGo;
 import '../widgets/player/page_title.dart';
+import 'ai_lesson_light.dart' show plainWebJs;
 import 'notes.dart' show NotesScreen;
 
 /// असेट-फ़ोल्डर (pubspec: assets/study_bot/site/, data/) — अंतिम पैकेज आने पर केवल यही फ़ोल्डर बदलता है
@@ -524,7 +526,8 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
 
   /// index.html के `<head>` में डाला जाने वाला शिम: ऐप की सेटिंग (window.OPREP) + आवाज़ (सर्वर हर लोड पर पूछता है)
   @visibleForTesting
-  String headScript() => '${_config()}${studyBotVoiceShimJs(stt: _sttAllowed)}';
+  String headScript() => '${_config()}${studyBotVoiceShimJs(stt: _sttAllowed)}'
+      '${Duo.light ? "document.addEventListener('DOMContentLoaded',function(){${plainWebJs(kPlainWebBot, true)}});" : ''}';
 
   Future<void> _open() async {
     Uri url;

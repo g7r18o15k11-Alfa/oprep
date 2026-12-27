@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/core/plain_web.dart';
 import 'package:oprep_style/oprep_style.dart';
 
 import 'plain_check.dart';
@@ -75,6 +76,19 @@ void main() {
       if (e.value > (_blur[e.key] ?? 0)) bad.add('${e.key}: धुंध ${e.value} जगह (मंज़ूर ${_blur[e.key] ?? 0}); लाइट में बंद करके गिनती बढ़ाएँ');
     }
     expect(bad, isEmpty, reason: bad.join('\n'));
+  });
+
+  test('वेब वाले पन्ने (AI पाठ, Study Bot, माइंड मैप): पैकेज बदला तो सादा रूप दोबारा बना; केवल मंज़ूर रंग', () {
+    kPlainWebSrc.forEach((f, n) => expect(File(f).lengthSync(), n, reason: '$f बदली है: python3 tools/plain_web.py'));
+    for (final css in [kPlainWebLesson, kPlainWebBot, kPlainWebMap]) {
+      final bare = css.replaceAll(RegExp(r'\[[^\]]*\]'), '');
+      for (final m in RegExp(r'#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=[;}! ,)])').allMatches(bare)) {
+        final h = m[1]!.toUpperCase();
+        expect(_palette, contains(h.length == 3 ? h.split('').map((c) => '$c$c').join() : h));
+      }
+      expect(RegExp(r'gradient\(|polygon\(').hasMatch(bare), isFalse, reason: 'ढाल या कटा कोना');
+      expect(bare, isNot(contains('infinite')), reason: 'दोहराता एनिमेशन');
+    }
   });
 
   test('रंग की नाप: मंज़ूर रंग पास, सुनहरा/बैंगनी/आसमानी फ़ेल', () {

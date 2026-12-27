@@ -22,11 +22,13 @@ import 'package:webview_flutter_android/webview_flutter_android.dart' show Andro
 import '../content/mind_map_access.dart';
 import '../content/mind_map_repo.dart';
 import '../content/models.dart' show Manifest;
+import '../core/plain_web.dart' show kPlainWebMap;
 import '../master/master_models.dart' show ExamProfile, MasterTree;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import '../widgets/player/page_title.dart';
 import '../widgets/premium_gate.dart';
+import 'ai_lesson_light.dart' show plainWebJs;
 import 'launchers.dart' show Launch;
 import 'qfilter_sheet.dart' show startFiltered;
 import 'test_runner.dart' show TestSpec, startTest;
@@ -118,6 +120,7 @@ String mindMapShimJs({required bool pro, bool light = false}) => '''
     }
   } catch (e) {}
   post({t:'bars', l:document.body.classList.contains('light')});
+  ${light ? plainWebJs(kPlainWebMap, true) : ''}
   ${pro ? '' : '''var unl = document.getElementById('unl');
   if (unl && window.MutationObserver) new MutationObserver(function(){
     if (unl.classList.contains('on')) { unl.classList.remove('on'); post({t:'unlock'}); }

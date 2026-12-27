@@ -478,7 +478,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
                             width: 14,
                             height: 8,
                             margin: const EdgeInsets.only(left: 3),
-                            decoration: BoxDecoration(color: i < _hp ? kMonsterLooks[_kind]!.accent : AC.line, borderRadius: opRadius(3)),
+                            decoration: BoxDecoration(color: i < _hp ? Plain.on ? Plain.blue : kMonsterLooks[_kind]!.accent : AC.line, borderRadius: opRadius(3)),
                           ),
                       ],
                     ),
