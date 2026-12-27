@@ -113,7 +113,9 @@ void main() {
     await wait(t, 3000);
     // लेवल-अप की सूचना स्टार्ट बटन के ऊपर आती है (6 सेकंड)
     await wait(t, 9000);
-    await tapF(t, k('pr_start'), then: 500);
+    for (var i = 0; i < 4 && has(k('pr_start')); i++) {
+      await tapF(t, k('pr_start'), then: 7000);
+    }
     await until(t, 'खेल शुरू', () => has(k('fall_opt_0')), sec: 40);
     for (var i = 0; i < 3; i++) {
       await until(t, 'खेल का विकल्प', () => has(k('fall_opt_0')), sec: 20);

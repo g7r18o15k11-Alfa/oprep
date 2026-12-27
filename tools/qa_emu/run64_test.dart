@@ -534,6 +534,27 @@ Future<void> modeEvents() async {
   st.setLook('dark');
 }
 
+/// बीच में ऐप पीछे जाए: बनावट से रिकॉर्डिंग रुककर सहेजी जाती है, लौटने पर शेयर-पन्ना
+Future<void> modeRecBg() async {
+  await part('रिकॉर्डिंग और पीछे जाना', () async {
+    unawaited(startAppRecording(ctx));
+    await wait(t, 3000);
+    await tapF(t, k('rec_go'), then: 500);
+    say('UITAP Start|START|Start now|शुरू करें|Share screen|Next|Record');
+    for (var i = 0; i < 25 && !RecordingController.instance.recording; i++) {
+      await sleep(1000);
+    }
+    await wait(t, 8000);
+    await cmd('input keyevent 3', ms: 8000);
+    await front();
+    await wait(t, 5000);
+    check('पीछे जाने पर रुककर सहेजी', RecordingController.instance.state == RecState.saved, RecordingController.instance.state);
+    await shot(t, 'ev_rec_bg_back');
+    say('लौटने पर: ${texts(12)}');
+    if (!atRoot) await back();
+  });
+}
+
 Future<void> modeRec(int min, [String sfx = '']) async {
   // 5. रिकॉर्डिंग छोटी
   await part('रिकॉर्डिंग$sfx', () async {
@@ -552,11 +573,6 @@ Future<void> modeRec(int min, [String sfx = '']) async {
     await shot(t, 'ev_rec_live$sfx');
     HomeShellState.current!.setTab(1);
     if (min > 0) {
-      // बीच में ऐप पीछे भेजना, फिर लौटना
-      await cmd('input keyevent 3', ms: 8000);
-      await front();
-      await wait(t, 3000);
-      check('पीछे भेजकर लौटे, रिकॉर्डिंग चालू', RecordingController.instance.recording);
       await tapF(t, k('rec_pause'), then: 4000);
       check('रोका', RecordingController.instance.paused);
       await tapF(t, k('rec_pause'), then: 2000);
@@ -871,6 +887,9 @@ void main() {
       case 'screens':
         await modeScreens();
       case 'rec':
+        await modeRecBg();
+        st.setLook('white');
+        await wait(t, 2000);
         await modeRec(2, '_long');
       case 'events':
         await modeEvents();
