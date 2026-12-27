@@ -19,15 +19,16 @@ jobs:
         with: { channel: stable, cache: true }
       - uses: actions/setup-go@v5
         with: { go-version: '1.27', cache: false }
-      - name: LiveKit सर्वर, emulator और नक़ली माइक
+      - name: LiveKit सर्वर, emulator और बोलने वाला
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           (git clone -q --depth 1 -b v1.14.1 https://github.com/livekit/livekit-server /tmp/lk && cd /tmp/lk && go build -o /tmp/livekit-server ./cmd/server) &
           (yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --install emulator platform-tools 'system-images;android-34;google_apis;x86_64' >/dev/null) &
-          (sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils ffmpeg >/dev/null) &
+          (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg libasound2-dev >/dev/null) &
           wait
-          ls -la /tmp/livekit-server
+          git clone -q --depth 1 --recurse-submodules --shallow-submodules https://github.com/livekit/livekit-cli /tmp/cli && (cd /tmp/cli && go build -o /tmp/lkcli ./cmd/lk)
+          ls -la /tmp/livekit-server /tmp/lkcli
       - name: परख-रूप
         working-directory: app
         run: |
@@ -41,19 +42,15 @@ jobs:
         timeout-minutes: 25
         run: |
           mkdir -p out
-          pulseaudio --start --exit-idle-time=-1 || true
-          pactl load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1; export PULSE_SERVER=tcp:127.0.0.1 # emulator अपने libpulse से runner का socket नहीं ढूँढ पाता
-          pactl load-module module-null-sink sink_name=v; pactl set-default-sink v; pactl set-default-source v.monitor
-          ls app/assets/voice | head -3
           f=$(find app/assets -name '*.mp3' -size +60k | head -1); echo "$f"
-          ffmpeg -v error -y -stream_loop 60 -i "$f" -ac 1 -ar 48000 -t 1500 /tmp/sp.wav; (paplay --device=v /tmp/sp.wav &)
+          ffmpeg -v error -y -stream_loop 60 -i "$f" -ac 1 -ar 48000 -t 900 -c:a libopus -b:a 24k -page_duration 20000 /tmp/sp.ogg
           IP=$(hostname -I | awk '{print $1}')
           nohup /tmp/livekit-server --dev --bind 0.0.0.0 --node-ip "$IP" --config-body 'room: {auto_create: false}' > out/livekit.log 2>&1 &
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" # avdmanager अपने-आप ~/.config में लिखता है, emulator वहाँ नहीं देखता
           for i in 0 1; do
             echo no | "$ANDROID_HOME"/cmdline-tools/latest/bin/avdmanager create avd -n p$i -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
-            nohup "$ANDROID_HOME"/emulator/emulator -avd p$i -port $((5554+2*i)) -memory 2048 -cores 2 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -allow-host-audio -audio pa > out/emu$i.log 2>&1 &
+            nohup "$ANDROID_HOME"/emulator/emulator -avd p$i -port $((5554+2*i)) -memory 2048 -cores 2 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim > out/emu$i.log 2>&1 &
           done
           for p in 5554 5556; do
             timeout 400 adb -s emulator-$p wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; settings put global window_animation_scale 0'

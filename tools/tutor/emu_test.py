@@ -49,7 +49,7 @@ def wait(f, sec=30):
     while time.time() - t < sec:
         try:
             if f():
-                return round(time.time() - t, 2)
+                return max(.01, round(time.time() - t, 2))
         except (KeyError, IndexError):
             pass
         time.sleep(.05)
@@ -88,6 +88,19 @@ def audio(sec, who='S'):
             'energy': round(b['energy'] - a['energy'], 5)}
 
 
+voice = [None]
+
+
+def speaker(on):
+    """emulator का माइक मशीन की आवाज़ नहीं पकड़ता, इसलिए एक और बच्चा असली आवाज़ की फ़ाइल बोलता है"""
+    if voice[0]:
+        voice[0].terminate()
+        voice[0].wait()
+    voice[0] = subprocess.Popen(['/tmp/lkcli', 'room', 'join', '--url', f'ws://{IP}:7880', '--api-key', 'devkey', '--api-secret', 'secret',
+                                 '--identity', 'X', '--publish', '/tmp/sp.ogg', 'demo'], stdout=open(f'{OUT}/speaker.log', 'a'), stderr=subprocess.STDOUT) if on else None
+    time.sleep(6)
+
+
 def main():
     threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 7071), H).serve_forever, daemon=True).start()
     cs.WS = f'ws://{IP}:7880'
@@ -106,6 +119,7 @@ def main():
     time.sleep(12)  # नया emulator boot के बाद एक बार activity फिर बनाता है; उसके थमने पर ही नापो
     wait(lambda: state['S'].get('live'), 30)
     check('छात्र का माइक पहले से बंद और अनुमति नहीं', state['S']['mic'] is False and state['S']['allowed'] is False)
+    speaker(True)
     a = audio(20)
     check('आवाज़ छात्र तक', a['pkts'] > 200, a)
     check('आवाज़ में सच में ध्वनि', a['energy'] > 0, a)
@@ -140,7 +154,7 @@ def main():
     cs.act('/mic', {'class': 'demo', 'uid': 'T', 'who': 'S', 'on': True})
     check('शिक्षक ने माइक खोला', wait(lambda: state['S']['allowed'], 10))
     time.sleep(1.2); tap('S', 'mic'); wait(lambda: state['S']['mic'], 10); time.sleep(3)
-    b = audio(8, 'T'); check('छात्र की आवाज़ शिक्षक तक', b['pkts'] > 80, b)
+    b = audio(8, 'T'); check('बच्चे की आवाज़ शिक्षक तक', b['pkts'] > 80 and b['energy'] > 0, b)
     tap('T', 'people'); wait(lambda: 'mute_all' in state['T']['at'], 10); shot('T', '3_शिक्षक_बच्चे'); time.sleep(1.2)
     tap('T', 'mute_all'); check('सबका माइक बंद', wait(lambda: state['S']['allowed'] is False and state['S']['mic'] is False, 10))
     adb('T', 'shell', 'input', 'keyevent', '4')
@@ -165,6 +179,7 @@ def main():
         shot('T', f'5_शिक्षक_{f}'); shot('S', f'5_छात्र_{f}')
     time.sleep(1.3); tap('T', 'face')
     check('चेहरा छिपा, कैमरा बंद', wait(lambda: state['S']['face'] == 'hidden' and state['S']['fps'] == 0, 15) is not None)
+    speaker(True)
     for name, speed, delay in (('128 kbps, 400 ms', '128:128', '400'), ('64 kbps, 400 ms', '64:64', '400'), ('40 kbps, 600 ms', '40:40', '600')):
         print(adb('S', 'emu', 'network', 'speed', speed).stdout, adb('S', 'emu', 'network', 'delay', delay).stdout)
         time.sleep(8)
@@ -174,7 +189,7 @@ def main():
         s = wait(lambda: state['S']['rough'] == want, 20)
         n['पन्ना पहुँचा (से.)'] = s
         n['live'] = state['S'].get('live')
-        check('कमज़ोर नेट ' + name, n['pkts'] > 200 and n['loss%'] < 10 and s is not None, n)
+        check('कमज़ोर नेट ' + name, n['pkts'] > 200 and n['energy'] > 0 and n['loss%'] < 10 and s is not None, n)
     adb('S', 'emu', 'network', 'speed', 'full'); adb('S', 'emu', 'network', 'delay', 'none')
     time.sleep(4)
     cs.BOOK.run('UPDATE acct SET left=? WHERE uid=?', 5 - cs.GRACE, 'T')
@@ -187,6 +202,8 @@ try:
 except Exception as e:
     check('परख बीच में रुकी', False, repr(e))
 finally:
+    if voice[0]:
+        voice[0].terminate()
     json.dump({'res': res, 'events': events[-400:]}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False)
     for w in DEV:
         open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-b', 'all', '-d', 'wm_relaunch_activity:V', 'wm_relaunch_resume_activity:V', 'wm_destroy_activity:V', 'flutter:V', 'AndroidRuntime:V', 'ActivityManager:I', 'ActivityTaskManager:I', 'DEBUG:V', 'libc:V', 'FirebaseInitProvider:V', '*:S').stdout)
