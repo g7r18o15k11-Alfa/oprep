@@ -106,6 +106,16 @@ def main():
         r = js("N.ask('smsOpen','9000000001','रवि जी, ₹1,200 फ़ीस बाकी है। ALFA ACADEMY').then(JSON.stringify)"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(4); t = top(); check('SMS ऐप खुला', '"ok":true' in str(r) and 'messaging' in t, [r, t]); shot('05_sms')
         sh('uiautomator dump /sdcard/u.xml'); u = sh('cat /sdcard/u.xml'); say('  SMS ऐप में लिखा दिखा:', 'फ़ीस बाकी है' in u, '| नंबर:', bool(re.search(r'90000\s*00001', u)))
         sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); check('SMS ऐप से लौटने पर ऐप वही', js("S.tab") is not None and PKG in top())
+        # बकाया की फ़ाइल: फ़ोन का असली फ़ाइल-चयन, और .xls इसी WebView में पढ़ी जाए
+        here = os.path.dirname(os.path.abspath(__file__)); subprocess.run(['adb', 'push', here + '/due_fake.xls', '/sdcard/Download/due_fake.xls'], timeout=60)
+        js("S.stack = []; A.opening(); A.dueFile(); 1"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('फ़ाइल चुनने का पन्ना खुला', PKG + '/.MainActivity' not in t, t); shot('06_file')
+        for _ in range(3):
+            sh('uiautomator dump /sdcard/u.xml'); m = re.search(r'text="due_fake\.xls"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat /sdcard/u.xml'))
+            if m: x = [int(v) for v in m.groups()]; sh(f'input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); break
+            time.sleep(2)
+        till(lambda: PKG + '/.MainActivity' in top()); time.sleep(3)
+        if PKG + '/.MainActivity' not in top(): sh('input keyevent 4'); time.sleep(1); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
+        r = js("(() => { const o = tops(); return o && o.m ? o.m.n + '|' + o.m.total : (o && o.t) + '|' + S.toast; })()"); check('चुनी हुई .xls फ़ोन में पढ़ी गई', '8|10550' in str(r), [bool(m), r]); shot('07_due'); js("S.stack = []; draw(1); 1")
         js("Android.call('9000000001')"); till(lambda: PKG + '/.MainActivity' not in top()); time.sleep(3); t = top(); check('कॉल: फ़ोन का डायलर खुला, ख़ुद कॉल नहीं लगी', 'dialer' in t and 'CALL_PHONE' not in sh(f'dumpsys package {PKG}') and 'mCallState=0' in sh('dumpsys telephony.registry | grep -m1 mCallState='), t); shot('05_dial')
         sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2)
     # कैमरा

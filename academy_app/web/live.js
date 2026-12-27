@@ -157,7 +157,7 @@ async function sync(full) {
   try {
     if (!N.online()) throw Object.assign(new Error(), { code: 'OFFLINE' });
     await step(() => Y.run()); fold(); settle(); await step(() => B.run(full === true || N.bad.length > 0)); fold(); if (N.bad.length && !er) N.bad.length = 0;
-    if (!S.coach) await step(() => B.summary(act().map(s => { const b = led(s), n = b.ch.find(c => c.left); return [s.key, s.chk ? '' : b.bal, s.chk ? '' : n ? n.due : FEE.addM(CUR, 1) + '-' + p2(S.R.last)]; }), nowT()));
+    if (!S.coach) await step(() => B.summary(act().map(s => { const b = led(s), n = b.ch.find(c => c.left); return [s.key, s.chk ? '' : b.bal, s.chk ? '' : n ? n.due : planNow(s).pk ? '' : FEE.addM(CUR, 1) + '-' + p2(S.R.last)]; }), nowT()));
     await step(PIC.push); await step(phPull); if (S.recOn && !S.coach) await step(recPull);
   } catch (e) { if (!er) er = e; }
   SY.busy = 0; if (er) { SY.err = why(er); SY.code = er.code || ''; if (er.photo) SY.err = L('फ़ोटो नहीं चढ़ी: ', 'Photo not uploaded: ') + SY.err; } SY.bad = audit().bad; setAl();

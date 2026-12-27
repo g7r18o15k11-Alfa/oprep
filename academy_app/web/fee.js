@@ -1,6 +1,7 @@
 /* ALFA अकादमी ऐप: फ़ीस का हिसाब। DOM नहीं छूता, इसलिए अलग से जाँचा जा सकता है (../qa/fee_test.js)।
  * छात्र का फ़ीस-रिकॉर्ड: fee = { from:'2026-12-05', plans:[{from:'2026-12-05', type:'single', amt?}], open?, waive?:[{from:'2026-12', to:'2027-11', why}], end? }
  * plans.type: single (फ़िज़िकल या पढ़ाई) · combo (दोनों) · hostel (पैकेज) · hg (होमगार्ड एकमुश्त, दाख़िला उसी में)
+ * पैकेज या लाइफ़टाइम = { type:'hg', amt:0, pk:1, name, tot?, till? }: v1.0.2 भी इसे "मासिक फ़ीस नहीं" ही पढ़ता है
  * openDue = पुराने बकाए की तारीख़; R.was = [{till:'2027-01', single:1000}] यानी दाम बदलने पर पुराने महीने पुराने दाम पर ही रहते हैं
  * जमा: pays = [{ key, no, date, amt, mode, utr?, disc?, why?, void? }]   disc = छूट, void = रद्द रसीद (मिटती नहीं)
  */
@@ -28,6 +29,7 @@
       if (d > end) break;
       let p = planAt(f, cal ? onDay(ym, 31) : d);                        // महीने के बीच बदला प्लान उसी महीने से
       if (p.type === 'hostel' && ym < R.hfrom) { p = f.plans.filter(q => q.type !== 'hostel' && q.from <= onDay(ym, 31)).pop(); if (!p) continue; }   // हॉस्टल शुरू होने से पहले: पुराना प्लान हो तो वही, वरना कुछ नहीं
+      if (p.pk) continue;                                                // पैकेज या लाइफ़टाइम: जो बाकी है वह open में, आगे कुछ नहीं जुड़ता
       if (p.type === 'hg') { if (!hg.has(p.from)) { hg.add(p.from); out.push({ k: 'hg', d: p.from, due: p.from, amt: p.amt != null ? p.amt : rate(R, 'hg', p.from.slice(0, 7)) }); } continue; }
       const w = waived(f, ym);
       out.push({ k: ym, d, due: i === 0 ? d : cal ? ym + '-' + pad(R.last) : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym), w: w ? w.why : '' });
