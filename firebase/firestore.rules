@@ -857,9 +857,9 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------- शिक्षक मोड: "मेरा ग्रुप" (मसौदा, 27 दिसं 2026)
     // हमेशा मुफ़्त कुछ नहीं: 3 दिन की परख भी सर्वर ही लिखता है (फ़ोन और खाता, दोनों पहली बार दिखें तभी)।
-    // tutors/{uid}            {cap, kids, base, until, stop}   सिर्फ़ सर्वर/Console लिखता है, फ़ोन कभी नहीं
-    //                         cap = एक साथ सीटें, kids = इस पैक में कुल कितने जुड़ना, base = पैक शुरू होते समय का used
-    // tutorSeats/{uid}        {n, used, last}      n = अभी भरी सीटें; used = अब तक कुल जुड़ना, कभी नहीं घटता
+    // tutors/{uid}            {cap, kids, until, stop}   सिर्फ़ सर्वर/Console लिखता है, फ़ोन कभी नहीं
+    //                         cap = एक साथ सीटें, kids = 30 दिन में कुल कितने अलग बच्चे
+    // tutorSeats/{uid}        {n, ever, last}      n = अभी भरी सीटें; ever = जो अलग-अलग बच्चे जुड़ चुके (छोड़ने पर भी रहते हैं; 30 दिन पर केवल सर्वर ख़ाली करे)
     // batchCodes/{code}       {bid, name, tname, exam}   न्योता (सिर्फ़ get, सूची नहीं)
     // batches/{bid}           {owner, tname, name, exam, code, open, ban, createdAt}
     //   /tasks/{tid}          {kind, title, exam, ref, n, due, at}
@@ -873,7 +873,7 @@ service cloud.firestore {
     }
     function seatFree(u, after) {
       let t = get(tutorPath(u)).data;
-      return after.n <= t.cap && after.used - t.base <= t.kids;
+      return after.n <= t.cap && after.ever.size() <= t.kids;
     }
     // पक्का 18+: यहाँ फ़ील्ड न हो तो भी मना (minorOf पुराने खातों को वयस्क मानता है)
     function adultFor(u) {
@@ -889,13 +889,15 @@ service cloud.firestore {
       function anyMember(l) { return /databases/$(database)/documents/batches/$(l[0])/members/$(l[1]); }
       allow get: if isUser(uid);
       allow list, delete: if false;
-      allow create: if isUser(uid) && data().keys().hasOnly(['n', 'used', 'last']) && data().n == 0 && data().used == 0 && data().last == [];
+      allow create: if isUser(uid) && data().keys().hasOnly(['n', 'ever', 'last']) && data().n == 0 && data().ever == [] && data().last == [];
       // last = [ग्रुप, छात्र]: गिनती तभी बदलती है जब वही सदस्य उसी पल सच में जुड़े या हटे
-      allow update: if signedIn() && data().keys().hasOnly(['n', 'used', 'last']) && data().last is list && data().last.size() == 2
+      allow update: if signedIn() && data().keys().hasOnly(['n', 'ever', 'last']) && data().last is list && data().last.size() == 2
         && get(/databases/$(database)/documents/batches/$(data().last[0])).data.owner == uid
-        && ((data().n == old().n + 1 && data().used == old().used + 1 && data().last[1] == request.auth.uid
+        && ((data().n == old().n + 1 && data().last[1] == request.auth.uid
+              // वही बच्चा बार-बार जुड़े-निकले तो गिनती एक ही रहे
+              && data().ever == (request.auth.uid in old().ever ? old().ever : old().ever.concat([request.auth.uid]))
               && !exists(anyMember(data().last)) && existsAfter(anyMember(data().last)))
-            || (data().n == old().n - 1 && data().used == old().used && exists(anyMember(data().last)) && !existsAfter(anyMember(data().last))));
+            || (data().n == old().n - 1 && data().ever == old().ever && exists(anyMember(data().last)) && !existsAfter(anyMember(data().last))));
     }
 
     match /batchCodes/{code} {

@@ -24,7 +24,9 @@ Future<Map<String, dynamic>> _who() async {
 Future<void> _log(Map<String, Object?> m) async {
   final c = HttpClient();
   final q = await c.postUrl(Uri.parse('http://$_host:7071/log'));
-  q.add(utf8.encode(jsonEncode(m)));
+  final d = utf8.encode(jsonEncode(m));
+  q.contentLength = d.length;
+  q.add(d);
   await (await q.close()).drain<void>();
   c.close();
 }

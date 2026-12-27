@@ -56,7 +56,9 @@ class ClassLink extends ChangeNotifier {
     try {
       final q = await c.postUrl(server.resolve(path));
       q.headers.contentType = ContentType.json;
-      q.write(jsonEncode({'class': classId, 'uid': uid, 'name': name, 'dev': dev, 'idt': await idToken?.call(), ...body}));
+      final d = utf8.encode(jsonEncode({'class': classId, 'uid': uid, 'name': name, 'dev': dev, 'idt': await idToken?.call(), ...body}));
+      q.contentLength = d.length; // वरना टुकड़ों में जाता है और सर्वर ख़ाली पढ़ता है
+      q.add(d);
       final r = await q.close().timeout(const Duration(seconds: 15));
       final j = jsonDecode(await utf8.decodeStream(r)) as Map<String, dynamic>;
       if (r.statusCode != 200) throw ClassDenied('${j['err']}');
@@ -132,11 +134,13 @@ class ClassLink extends ChangeNotifier {
 
   void _onData(String? from, Object? m) {
     if (m is! Map) return;
-    if (m['t'] == 'hand' && teacher && from != null) {
-      m['up'] == true ? hands.add(from) : hands.remove(from);
+    // हाथ और आवाज़ की हाँ केवल हमारे सर्वर से आती है (भेजने वाला ख़ाली); छात्र को सीधे संदेश की अनुमति ही नहीं
+    final who = teacher && from == null ? m['who'] : null;
+    if (m['t'] == 'hand' && who is String) {
+      m['ok'] == true ? hands.add(who) : hands.remove(who);
       notifyListeners();
-    } else if (m['t'] == 'voice' && teacher && from != null) {
-      voice.answer(from, m['ok'] == true);
+    } else if (m['t'] == 'voice' && who is String) {
+      voice.answer(who, m['ok'] == true);
       notifyListeners();
     } else if (m['t'] == 'rec' && from == _teacherUid) {
       // पहले से चल रही रिकॉर्डिंग की दोबारा सूचना (net लौटने पर) बच्चे का जवाब न मिटाए
@@ -170,7 +174,7 @@ class ClassLink extends ChangeNotifier {
   Future<void> answerVoice(bool yes) async {
     voice.answer(uid, yes);
     notifyListeners();
-    await _send({'t': 'voice', 'ok': yes}, to: [_teacherUid]);
+    await _post('/say', {'t': 'voice', 'ok': yes});
   }
 
   /// शिक्षक: अपने फ़ोन पर तुरंत, बाकी सब पर उसी पल
@@ -230,7 +234,7 @@ class ClassLink extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> raiseHand(bool up) => _send({'t': 'hand', 'up': up}, to: [_teacherUid]);
+  Future<void> raiseHand(bool up) async => _post('/say', {'t': 'hand', 'ok': up});
 
   /// शिक्षक: किसी एक का माइक खोलना/बंद, या who='*' से सबका
   Future<void> allowMic(String who, bool on) async {

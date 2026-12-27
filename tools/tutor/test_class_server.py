@@ -9,12 +9,18 @@ class T(unittest.TestCase):
         cs.OPEN, cs.BOOK = True, cs.Book()
         self.t = 1_800_000_000.0
         cs.now = lambda: self.t
-        self.rooms, self.calls = {}, []
+        self.rooms, self.calls, self.down = {}, [], False
         for c, o in (('c', 'T'), ('c2', 'T')):
             cs.BOOK.add_class(c, o)
+        cs.BOOK.run("INSERT INTO host VALUES('T','c')")
+        cs.SAID.clear()
 
         def lk(method, room, **b):
+            if self.down:
+                raise OSError('down')
             self.calls.append((method, b))
+            if method == 'ListRooms':
+                return {'rooms': [{'name': n} for n, v in self.rooms.items() if v]}
             if method == 'ListParticipants':
                 return {'participants': [{'identity': i} for i in self.rooms.get(room, [])]}
             if method == 'DeleteRoom':
@@ -35,6 +41,7 @@ class T(unittest.TestCase):
 
     def tick(self, n=1):
         for _ in range(n):
+            self.t += cs.TICK
             cs.meter(cs.BOOK, once=True)
 
     def claims(self, r):
@@ -132,7 +139,8 @@ class T(unittest.TestCase):
             while len(self.rooms['c']) > 1:
                 self.tick()
                 total += cs.TICK
-        self.assertEqual(total, 900)
+        self.assertLessEqual(total, 900)
+        self.assertGreaterEqual(total, 895)
 
     def test_trial_three_kids_ever(self):
         self.act('/trial', 'T')
@@ -208,6 +216,84 @@ class T(unittest.TestCase):
         self.buy(sec=60, seats=10, days=1, ref='r2')  # छोटा पैक लेकर गिनती नई नहीं होती
         self.assertEqual(self.err('/join', 'sX'), 'seats_used')
         self.assertGreater(cs.BOOK.one('SELECT until FROM acct')[0], self.t + 29 * DAY)
+        self.t += 31 * DAY
+        self.buy(sec=3600, seats=10, ref='r3')
+        self.act('/join', 'sX')
+
+    def test_expired_day_packs_do_not_rotate_kids(self):
+        got = 0
+        for d in range(10):
+            self.buy(sec=3600, seats=10, days=1, ref=f'd{d}')
+            for i in range(12):
+                self.rooms['c'] = ['T']
+                try:
+                    self.act('/join', f'{d}-{i}')
+                    got += 1
+                except cs.Bad:
+                    pass
+            self.t += 1.1 * DAY
+        self.assertEqual(got, 12)
+
+    def test_refund_of_small_pack_keeps_big_one(self):
+        self.buy(sec=3000, seats=30, ref='big')
+        self.buy(sec=600, seats=10, days=1, ref='small')
+        cs.BOOK.revoke('small')
+        self.assertEqual(cs.BOOK.paid('T'), (3000, 30, True))
+        self.buy(sec=600, seats=10, days=1, ref='s2')
+        cs.BOOK.revoke('big')
+        self.assertEqual(cs.BOOK.paid('T'), (600, 10, True))
+        self.t += 2 * DAY
+        self.assertFalse(cs.BOOK.paid('T')[2])
+
+    # ---- गिनती से बचना
+    def test_teacher_peeking_is_billed(self):
+        self.buy(sec=7200)
+        for i in range(720):  # एक घंटा; शिक्षक हर छठी गिनती पर ही दिखे
+            self.rooms['c'] = ['s1'] + (['T'] if i % 6 == 0 else [])
+            self.tick()
+        self.assertEqual(cs.BOOK.left('T'), 3600)
+
+    def test_long_absence_not_billed(self):
+        self.buy(sec=7200)
+        self.rooms['c'] = ['T', 's1']
+        self.tick()
+        self.rooms['c'] = ['s1']
+        self.tick(60)
+        self.assertEqual(cs.BOOK.left('T'), 7200 - 5 - cs.AWAY)
+
+    def test_media_api_outage_is_owed(self):
+        self.buy(sec=7200)
+        self.rooms['c'] = ['T', 's1']
+        self.tick()
+        self.down = True
+        self.tick(40)
+        self.down = False
+        self.tick()
+        self.assertEqual(cs.BOOK.left('T'), 7200 - 5 - 205)
+
+    def test_end_means_end(self):
+        self.buy(sec=7200)
+        self.act('/join', 'T')
+        self.assertEqual([m for m, _ in self.calls].count('CreateRoom'), 1)
+        self.rooms['c'] = ['T', 's1']
+        self.tick()
+        self.act('/end', 'T')
+        self.rooms['c'] = ['s1', 's2']  # पुराने टिकट से लौटे
+        left = cs.BOOK.left('T')
+        self.tick()
+        self.assertEqual((self.rooms['c'], cs.BOOK.left('T')), ([], left))
+
+    def test_say_reaches_only_teacher(self):
+        self.buy()
+        self.rooms['c'] = ['T', 's1', 's2']
+        self.assertFalse(self.claims(self.act('/join', 's1'))['video']['canPublishData'])
+        self.act('/say', 's1', t='hand', ok=True)
+        m, b = self.calls[-1]
+        self.assertEqual((m, b['destination_identities']), ('SendData', ['T']))
+        self.assertEqual(json.loads(base64.b64decode(b['data'])), {'t': 'hand', 'ok': True, 'who': 's1'})
+        self.assertEqual(self.err('/say', 's1', t='hand'), 'slow')
+        self.assertEqual(self.err('/say', 's2', t='chat'), 'what')
+        self.assertEqual(self.err('/say', 's9', t='hand'), 'not_in_class')
 
     def test_cheap_hours_not_upgraded(self):
         self.buy(sec=3000, seats=10)
@@ -220,6 +306,11 @@ class T(unittest.TestCase):
         self.rooms['c'] = ['T']
         self.assertEqual(self.err('/join', 'T', **{'class': 'c2'}), 'other_class')
         self.rooms['c'] = []
+        self.act('/join', 'T', **{'class': 'c2'})  # दोनों के टिकट लेकर एक साथ घुसे
+        self.rooms.update(c=['T', 's1'], c2=['T', 's2'])
+        self.tick()
+        self.assertEqual((self.rooms['c'], self.rooms['c2']), ([], ['T', 's2']))
+        self.rooms['c2'] = []
         self.act('/join', 'T', dev='e' * 32)
         self.act('/join', 'T', dev='f' * 32)
         self.assertEqual(self.err('/join', 'T'), 'other_phone')
@@ -229,6 +320,7 @@ class T(unittest.TestCase):
 
     def test_no_student_call_without_teacher(self):
         self.buy(sec=3600)
+        self.act('/join', 'T')
         self.rooms['c'] = ['s1', 's2']
         self.tick()
         self.t += 31

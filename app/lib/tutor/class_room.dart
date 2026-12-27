@@ -272,7 +272,10 @@ class _ClassRoomState extends State<ClassRoom> {
                             ? null
                             : () {
                                 setState(() => hand = !hand);
-                                k.raiseHand(hand);
+                                final want = hand;
+                                k.raiseHand(want).catchError((Object _) {
+                                  if (mounted && hand == want) setState(() => hand = !want); // सर्वर तक न पहुँचा तो झूठा निशान न रहे
+                                });
                               }, on: hand && !k.micAllowed),
                         _btn('leave', Icons.logout, 'बाहर', () => Navigator.maybePop(context), tint: const Color(0xFFFF6B6B)),
                       ],

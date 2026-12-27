@@ -8,12 +8,14 @@
   POST /mic   {idt, class, who, on}    → शिक्षक ही; who='*' = सबका
   POST /kick  {idt, class, who}        → शिक्षक ही; आज की क्लास से बाहर
   POST /end   {idt, class}             → शिक्षक ही
+  POST /say   {idt, class, t, ok}      → छात्र: हाथ (hand) या रिकॉर्डिंग की हाँ (voice); सर्वर केवल शिक्षक तक पहुँचाता है
   POST /state {idt}                    → अपना शेष
-मिनट तभी कटते हैं जब शिक्षक और कम से कम एक छात्र साथ हों।
+मिनट तब कटते हैं जब कमरे में छात्र हों और शिक्षक पिछले AWAY सेकंड में दिखा हो; उसके बाद माइक बंद और गिनती रुकी।
+LiveKit हमेशा room.auto_create=false पर चले, वरना /end के बाद बच्चे पुराने टिकट से कमरा फिर बना लेंगे।
 ख़रीदार की क्लास बीच में नहीं कटती: GRACE तक उधार, जो अगले रिचार्ज से घटता है।
 रिचार्ज (recharge/revoke) का कोई HTTP रास्ता नहीं; भुगतान की पुष्टि करने वाला सर्वर-कोड ही बुलाए।
 """
-import base64, hashlib, hmac, json, os, re, sqlite3, sys, threading, time, urllib.error, urllib.request
+import base64, hashlib, hmac, json, os, random, re, sqlite3, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -23,6 +25,9 @@ API = os.environ.get('LK_API', 'http://127.0.0.1:7880')
 WS = os.environ.get('LK_WS', 'ws://10.0.2.2:7880')
 GRACE = float(os.environ.get('GRACE', '600'))
 TICK = float(os.environ.get('TICK', '5'))
+AWAY = 30.0   # शिक्षक का इतनी देर का ग़ायब होना "मौजूद" ही गिना जाए, ताकि झलक देकर मिनट न बचें
+OWED = 300.0  # LiveKit का जवाब न मिले तो लौटने पर अधिकतम इतना बकाया कटे
+MONTH = 30 * 86400
 TRIAL_DAYS, TRIAL_SEC, TRIAL_KIDS = 3, 300.0, 3
 TRIAL_POOL = float(os.environ.get('TRIAL_POOL_MIN', '1500')) * 60  # पूरे ऐप की परख का रोज़ का जोड़ (बच्चा-मिनट)
 FB_KEY, FB_PROJECT = os.environ.get('FB_KEY', ''), os.environ.get('FB_PROJECT', '')
@@ -42,8 +47,8 @@ def jwt(claims, ttl=60):
 
 
 def ticket(room, uid, name, teacher):
-    """छात्र: सुनना हमेशा, बोलना शिक्षक की अनुमति पर, कैमरा/स्क्रीन कभी नहीं।"""
-    v = {'roomJoin': True, 'room': room, 'canSubscribe': True, 'canPublishData': True, 'canPublish': teacher}
+    """छात्र: सुनना हमेशा, बोलना शिक्षक की अनुमति पर; कैमरा, स्क्रीन और आपसी संदेश कभी नहीं।"""
+    v = {'roomJoin': True, 'room': room, 'canSubscribe': True, 'canPublishData': teacher, 'canPublish': teacher}
     if teacher:
         v['canPublishSources'] = ['microphone', 'camera']
     return jwt({'sub': uid, 'name': name, 'metadata': 'teacher' if teacher else 'student', 'video': v})
@@ -68,9 +73,10 @@ class Book:
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.lock = threading.RLock()
         self.db.executescript("""
-          CREATE TABLE IF NOT EXISTS cls(id TEXT PRIMARY KEY, owner TEXT, live INT DEFAULT 0, gone REAL DEFAULT 0);
+          CREATE TABLE IF NOT EXISTS cls(id TEXT PRIMARY KEY, owner TEXT, live INT DEFAULT 0, seen REAL DEFAULT 0, at REAL DEFAULT 0);
+          CREATE TABLE IF NOT EXISTS host(uid TEXT PRIMARY KEY, id TEXT);
           CREATE TABLE IF NOT EXISTS acct(uid TEXT PRIMARY KEY, left REAL DEFAULT 0, used REAL DEFAULT 0, cap INT DEFAULT 0, until REAL DEFAULT 0, since REAL DEFAULT 0);
-          CREATE TABLE IF NOT EXISTS pay(ref TEXT PRIMARY KEY, uid TEXT, sec REAL, back INT DEFAULT 0);
+          CREATE TABLE IF NOT EXISTS pay(ref TEXT PRIMARY KEY, uid TEXT, sec REAL, cap INT, until REAL, back INT DEFAULT 0);
           CREATE TABLE IF NOT EXISTS trial(dev TEXT PRIMARY KEY, uid TEXT UNIQUE, start REAL);
           CREATE TABLE IF NOT EXISTS tuse(uid TEXT, day INT, sec REAL, PRIMARY KEY(uid, day));
           CREATE TABLE IF NOT EXISTS pool(day INT PRIMARY KEY, sec REAL);
@@ -98,27 +104,31 @@ class Book:
     def recharge(self, uid, ref, sec, seats, days):
         """एक भुगतान एक ही बार गिना जाए। उधार (ऋण शेष) अपने-आप कटता है।"""
         with self.lock:
-            if not self.run('INSERT OR IGNORE INTO pay(ref,uid,sec) VALUES(?,?,?)', ref, uid, sec):
-                return False
-            self.run('INSERT OR IGNORE INTO acct(uid) VALUES(?)', uid)
-            left, cap, until, since = self.one('SELECT left,cap,until,since FROM acct WHERE uid=?', uid)
             t = now()
+            if not self.run('INSERT OR IGNORE INTO pay(ref,uid,sec,cap,until) VALUES(?,?,?,?,?)', ref, uid, sec, seats, t + days * 86400):
+                return False
+            if self.run('INSERT OR IGNORE INTO acct(uid,since) VALUES(?,?)', uid, t):
+                self.run('DELETE FROM kid WHERE owner=?', uid)  # परख वाले बच्चे ख़रीदे पैक में न गिनें
+            left, cap, until = self.one('SELECT left,cap,until FROM acct WHERE uid=?', uid)
             if until < t:  # पुराने पैक के बचे मिनट समय के साथ ख़त्म; उधार नहीं
                 left = min(left, 0.0)
             elif left > 0 and cap != seats:  # 10 सीट वाले सस्ते घंटे 30 सीट के न बन जाएँ
                 left = left * cap / seats
-            if until < t or t - since > 30 * 86400:  # सीट-बदली की गिनती छोटा पैक ख़रीदकर नई नहीं होती
-                self.run('DELETE FROM kid WHERE owner=?', uid)
-                since = t
-            self.run('UPDATE acct SET left=?, cap=?, until=?, since=? WHERE uid=?', left + sec, seats, max(until, t + days * 86400), since, uid)
+            self.run('UPDATE acct SET left=?, cap=?, until=? WHERE uid=?', left + sec, seats, max(until, t + days * 86400), uid)
             return True
 
     def revoke(self, ref):
-        """पैसा लौटा: वही मिनट वापस; इस्तेमाल हो चुके हों तो खाता उधार में, अगला रिचार्ज पहले उसे भरे।"""
+        """पैसा लौटा: केवल उसी पैक के मिनट, सीट और मियाद वापस; बाकी पैक चलते रहें। इस्तेमाल हो चुके हों तो खाता उधार में।"""
         with self.lock:
-            if self.run('UPDATE pay SET back=1 WHERE ref=? AND back=0', ref):
-                uid, sec = self.one('SELECT uid,sec FROM pay WHERE ref=?', ref)
-                self.run('UPDATE acct SET left=left-?, until=0 WHERE uid=?', sec, uid)
+            if not self.run('UPDATE pay SET back=1 WHERE ref=? AND back=0', ref):
+                return
+            uid, sec, pcap = self.one('SELECT uid,sec,cap FROM pay WHERE ref=?', ref)
+            left, cap = self.one('SELECT left,cap FROM acct WHERE uid=?', uid)
+            left -= sec * pcap / cap
+            rest = self.one('SELECT MAX(until) FROM pay WHERE uid=? AND back=0', uid)[0] or 0
+            last = self.one('SELECT cap FROM pay WHERE uid=? AND back=0 ORDER BY rowid DESC LIMIT 1', uid)
+            new = last[0] if last else cap
+            self.run('UPDATE acct SET left=?, cap=?, until=? WHERE uid=?', left * cap / new, new, rest, uid)
 
     def paid(self, uid):
         """(शेष, सीटें, चालू) या None, जब कभी ख़रीदा ही न हो"""
@@ -171,12 +181,16 @@ class Book:
 
     # ---- सीटें और फ़ोन
     def seats(self, uid):
-        """(एक साथ कितने, इस पैक में कुल कितने अलग बच्चे)"""
+        """(एक साथ कितने, 30 दिन में कुल कितने अलग बच्चे)"""
         p = self.paid(uid)
         return (p[1], p[1] + -(-p[1] // 5)) if p else (TRIAL_KIDS, TRIAL_KIDS)
 
     def seat(self, owner, uid):
         with self.lock:
+            r = self.one('SELECT since FROM acct WHERE uid=?', owner)
+            if r and now() - r[0] > MONTH:  # बदली की गिनती केवल 30 दिन बीतने पर नई; पैक ख़त्म होने या नया लेने पर नहीं
+                self.run('DELETE FROM kid WHERE owner=?', owner)
+                self.run('UPDATE acct SET since=? WHERE uid=?', now(), owner)
             if self.one('SELECT 1 FROM kid WHERE owner=? AND uid=?', owner, uid):
                 return
             if self.one('SELECT COUNT(*) FROM kid WHERE owner=?', owner)[0] >= self.seats(owner)[1]:
@@ -189,7 +203,7 @@ class Book:
             r = self.one('SELECT dev FROM phone WHERE uid=? ORDER BY rowid DESC LIMIT 1', uid)
             if r and r[0] == dev:
                 return
-            if self.one('SELECT COUNT(*) FROM phone WHERE uid=? AND at>?', uid, now() - 30 * 86400)[0] >= 3:
+            if self.one('SELECT COUNT(*) FROM phone WHERE uid=? AND at>?', uid, now() - MONTH)[0] >= 3:
                 raise Bad(403, 'other_phone')
             self.run('INSERT INTO phone VALUES(?,?,?)', uid, dev, now())
 
@@ -210,39 +224,58 @@ def people(cid):
 
 
 def mic(cid, who, on):
-    lk('UpdateParticipant', cid, identity=who, permission={'can_subscribe': True, 'can_publish_data': True, 'can_publish': on,
+    lk('UpdateParticipant', cid, identity=who, permission={'can_subscribe': True, 'can_publish_data': False, 'can_publish': on,
                                                            'can_publish_sources': ['MICROPHONE'] if on else []})
 
 
+def close(book, cid):
+    """कमरा बंद; seen=0 यानी शिक्षक के नए टिकट तक जो भी इसमें मिले, तुरंत बाहर"""
+    book.run('UPDATE cls SET seen=0, live=0 WHERE id=?', cid)
+    lk('DeleteRoom', cid)
+
+
+def watch(book, cid, owner, live, seen, at):
+    ids = [p['identity'] for p in people(cid)]
+    t = now()
+    for i in ids:  # निकाला बच्चा पुराने टिकट से लौटे तो फिर बाहर
+        if book.is_out(cid, i):
+            lk('RemoveParticipant', cid, identity=i)
+    here = owner in ids
+    if here:
+        if book.one('SELECT id FROM host WHERE uid=?', owner) != (cid,):  # एक खाता, एक ही क्लास
+            return close(book, cid)
+        seen = t
+        book.run('UPDATE cls SET seen=? WHERE id=?', t, cid)
+    away = t - seen
+    kids = len(ids) - here
+    on = kids > 0 and away <= AWAY
+    # पिछली सफल गिनती से अब तक का पूरा समय; बीच में LiveKit चुप रहा हो तो बकाया यहीं कटे
+    step = min(t - at, OWED if live else TICK)
+    book.run('UPDATE cls SET live=?, at=? WHERE id=?', int(on), t, cid)
+    if ids and away > GRACE:  # शिक्षक के बिना बच्चों की मुफ़्त आपसी कॉल नहीं
+        close(book, cid)
+    elif ids and away > AWAY:
+        for i in ids:
+            mic(cid, i, False)
+    if on and not book.spend(owner, step, kids):
+        close(book, cid)
+
+
 def meter(book=None, once=False):
-    last = time.monotonic()
     while True:
         if not once:
-            time.sleep(TICK)
+            time.sleep(TICK * random.uniform(.5, 1.5))  # अगली गिनती का पल कोई पहले से न जान सके
         book = book or BOOK
-        t = time.monotonic()
-        step, last = (TICK if once else t - last), t
-        for cid, owner, gone in book.db.execute('SELECT id,owner,gone FROM cls').fetchall():
+        try:
+            names = {r['name'] for r in lk('ListRooms', '').get('rooms', [])}
+        except Exception as e:
+            print('meter', e, file=sys.stderr)
+            names = None
+        for cid, owner, live, seen, at in book.db.execute('SELECT id,owner,live,seen,at FROM cls').fetchall() if names is not None else ():
+            if cid not in names and not live:
+                continue
             try:
-                ids = [p['identity'] for p in people(cid)]
-                for i in ids:  # निकाला बच्चा पुराने टिकट से लौटे तो फिर बाहर
-                    if book.is_out(cid, i):
-                        lk('RemoveParticipant', cid, identity=i)
-                here = owner in ids
-                live = here and len(ids) > 1
-                book.run('UPDATE cls SET live=? WHERE id=?', int(live), cid)
-                if ids and not here:  # शिक्षक के बिना बच्चों की मुफ़्त आपसी कॉल नहीं
-                    if not gone:
-                        book.run('UPDATE cls SET gone=? WHERE id=?', now(), cid)
-                    elif now() - gone > GRACE:
-                        lk('DeleteRoom', cid)
-                    elif now() - gone > 30:
-                        for i in ids:
-                            mic(cid, i, False)
-                elif gone:
-                    book.run('UPDATE cls SET gone=0 WHERE id=?', cid)
-                if live and not book.spend(owner, step, len(ids) - 1):
-                    lk('DeleteRoom', cid)
+                watch(book, cid, owner, live, seen, at)
             except Exception as e:  # एक क्लास की गड़बड़ बाकी की गिनती न रोके
                 print('meter', cid, e, file=sys.stderr)
         if once:
@@ -302,6 +335,8 @@ def act(path, b):
     teacher = uid == owner
     if path == '/join':
         return join(cid, uid, owner, b)
+    if path == '/say':
+        return say(cid, uid, owner, b)
     if not teacher:
         raise Bad(403, 'teacher_only')
     if path == '/mic':
@@ -319,9 +354,28 @@ def act(path, b):
         return {'ok': 1}
     if path == '/end':
         BOOK.run('DELETE FROM out WHERE id=?', cid)  # केवल आज की क्लास से बाहर; ग्रुप से हटाना अलग है
-        lk('DeleteRoom', cid)
+        close(BOOK, cid)
         return {'ok': 1}
     raise Bad(404, 'path')
+
+
+SAID = {}
+
+
+def say(cid, uid, owner, b):
+    """छात्र के दो ही संदेश, और केवल शिक्षक तक। छात्र को सीधे data भेजने की अनुमति नहीं है।"""
+    if b.get('t') not in ('hand', 'voice'):
+        raise Bad(400, 'what')
+    if now() - SAID.get(uid, 0) < 1:
+        raise Bad(429, 'slow')
+    if uid == owner or uid not in [p['identity'] for p in people(cid)]:
+        raise Bad(403, 'not_in_class')
+    if len(SAID) > 5000:
+        SAID.clear()
+    SAID[uid] = now()
+    m = json.dumps({'t': b['t'], 'ok': b.get('ok') is True, 'who': uid}).encode()
+    lk('SendData', cid, data=base64.b64encode(m).decode(), kind='RELIABLE', destination_identities=[owner])
+    return {'ok': 1}
 
 
 def join(cid, uid, owner, b):
@@ -341,6 +395,9 @@ def join(cid, uid, owner, b):
             if owner in [p['identity'] for p in people(other)]:
                 raise Bad(409, 'other_class')
         BOOK.phone(uid, dev)
+        BOOK.run('INSERT OR REPLACE INTO host VALUES(?,?)', uid, cid)
+        BOOK.run('UPDATE cls SET seen=? WHERE id=?', now(), cid)
+        lk('CreateRoom', cid, name=cid, empty_timeout=60, max_participants=BOOK.seats(owner)[0] + 2)
     else:
         if owner not in ids:
             raise Bad(409, 'wait_teacher')
@@ -381,6 +438,8 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    if OPEN or not os.environ.get('CLASS_DB'):  # सबको मुफ़्त घुसाने वाला या restart पर हिसाब भूलने वाला रूप न चले
+        sys.exit('CLASS_OPEN हटाइए और CLASS_DB में फ़ाइल दीजिए')
     port = int(sys.argv[1])
     threading.Thread(target=meter, daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1', port), H).serve_forever()  # बाहर केवल HTTPS tunnel से
