@@ -147,7 +147,7 @@ void main() {
       });
     }
 
-    testWidgets('हर खंड खुलता-बंद होता है; स्टडी टाइम: बड़ा "लक्ष्य 4 घंटे", "किसी स्तंभ को छुएँ" पाठ नहीं; कमज़ोर टॉपिक लाल', (t) async {
+    testWidgets('हर खंड खुलता-बंद होता है; स्टडी टाइम: "लक्ष्य 4 घंटे", "किसी स्तंभ को छुएँ" पाठ नहीं; कमज़ोर टॉपिक लाल', (t) async {
       final st = await _shell(t, h: 800);
       for (final id in _sections.skip(2)) {
         await _open(t, id);
@@ -157,7 +157,7 @@ void main() {
       await _open(t, 'study'); // एक समय में एक ही खंड खुला रहता है
       expect(find.text(st.s.t('pg_chart_tap')), findsNothing);
       expect(t.widget<Text>(_k('pg_goal_big')).data, st.s.f('pgr_goal', {'h': 4}));
-      expect(t.getSize(_k('pg_goal_big')).height, greaterThanOrEqualTo(20));
+      expect(t.widget<Text>(_k('pg_goal_big')).style!.fontSize, 13, reason: 'भीतर के अक्षर छोटे और एक-से (निदेशक, 27 दिसं)');
       await _open(t, 'weak');
       final weak = t.widget<PgSection>(find.ancestor(of: _k('pg_body_weak'), matching: find.byType(PgSection)));
       expect(weak.titleColor.r, greaterThan(weak.titleColor.g), reason: 'शीर्षक लाल, सुनहरा नहीं');

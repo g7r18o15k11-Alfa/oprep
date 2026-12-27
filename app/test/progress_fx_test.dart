@@ -453,17 +453,19 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('ग्राफ़: 7 दिन ↔ हफ़्ते; छूने पर मान', (t) async {
+    testWidgets('ग्राफ़: 14 दिन ↔ हफ़्ते; छूने पर मान', (t) async {
       phone(t);
       final st = await makeState(t);
       await t.pumpWidget(host(st));
       await frames(t);
+      await t.ensureVisible(find.text(s(st, 'pg_weeks')));
+      await frames(t, 1);
       await t.tap(find.text(s(st, 'pg_weeks')));
       await frames(t, 2);
-      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'chart_w'), findsOneWidget);
-      await t.tap(find.text(s(st, 'pg_7days')));
+      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'pgc_chart_w'), findsOneWidget);
+      await t.tap(find.text(s(st, 'pgc_14')));
       await frames(t, 2);
-      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'chart_d'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'pgc_chart_d'), findsOneWidget);
       await teardown(t);
     });
 

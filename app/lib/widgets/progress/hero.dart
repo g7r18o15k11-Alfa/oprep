@@ -3,6 +3,7 @@ import 'package:oprep_style/oprep_style.dart' show SlantBorder, G;
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../gfx/game.dart' show GoldCoin;
 import '../fx/fx.dart';
 import '../fx/reveal.dart';
 import '../player/player.dart';
@@ -109,6 +110,7 @@ class HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Row(children: [
+            if (d.coinsToNext != null) const Padding(padding: EdgeInsets.only(right: 5), child: GoldCoin(size: 14)),
             Expanded(
               child: d.coinsToNext == null
                   ? Text(s.t('pg_max_level'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w700))
@@ -124,7 +126,7 @@ class HeroCard extends StatelessWidget {
               _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
               const SizedBox(width: 5),
             ],
-            _Pod(key: const ValueKey('pg_wallet'), icon: Icons.monetization_on_rounded, color: PX.gold, text: '${d.wallet}', onTap: onCoins),
+            _Pod(key: const ValueKey('pg_wallet'), icon: Icons.monetization_on_rounded, color: PX.gold, text: '${d.wallet}', onTap: onCoins, coin: true),
           ]),
         ]),
       ),
@@ -179,8 +181,11 @@ class MusicToggle extends StatelessWidget {
 }
 
 class _Pod extends StatelessWidget {
-  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap});
+  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap, this.coin = false});
   final IconData icon;
+
+  /// आइकन की जगह ऐप वाला सुनहरा सिक्का (निदेशक, 27 दिसं)
+  final bool coin;
   final Color color;
   final String text;
   final VoidCallback? onTap;
@@ -193,7 +198,7 @@ class _Pod extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 9),
           decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, .18)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 15, color: color),
+            if (coin) const GoldCoin(size: 14) else Icon(icon, size: 15, color: color),
             const SizedBox(width: 4),
             Text(text, style: numStyle(13, color: color)),
           ]),

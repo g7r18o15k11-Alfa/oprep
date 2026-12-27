@@ -9,6 +9,7 @@ import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 import 'package:oprep_style/oprep_style.dart' show G, SlantBorder;
 
 import '../../core/theme.dart';
+import '../gfx/game.dart' show GoldCoin;
 import '../fx/fx.dart';
 import '../fx/reveal.dart';
 
@@ -32,11 +33,11 @@ class PgGloss extends StatelessWidget {
           ),
           border: Border.all(color: C.hi.withValues(alpha: .25), width: .8),
         ),
-        child: Center(child: Icon(icon, size: size * .62, color: Colors.white, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
+        child: Center(child: Icon(icon, size: size * .67, color: Colors.white, shadows: const [Shadow(color: Duo(0x66000000, 0x00000000), blurRadius: 2, offset: Offset(0, 1))])),
       );
 }
 
-/// ढहने वाला खंड: 40 dp की रंगीन तिरछी पट्टी (44 dp छूने का क्षेत्र) — चमकदार आइकन · शीर्षक · (बंद हो तो) छोटा सार-मान · ▾।
+/// ढहने वाला खंड: 34 dp की रंगीन तिरछी पट्टी (40 dp छूने का क्षेत्र) — चमकदार आइकन · शीर्षक · (बंद हो तो) छोटा सार-मान · ▾।
 /// खुली/बंद हालत पन्ना ख़ुद रखता है ([open] + [onToggle]) — याद नहीं रखी जाती (हर visit पर डिफ़ॉल्ट)।
 class PgSection extends StatelessWidget {
   const PgSection({
@@ -66,7 +67,7 @@ class PgSection extends StatelessWidget {
   final Color? summaryColor;
   final Widget child;
 
-  static const double bandHeight = 40;
+  static const double bandHeight = 34;
 
   @override
   Widget build(BuildContext context) {
@@ -83,13 +84,13 @@ class PgSection extends StatelessWidget {
         shadows: lite ? null : [BoxShadow(color: c.withValues(alpha: .32), blurRadius: 10, spreadRadius: -3)],
       ),
       child: Row(children: [
-        PgGloss(icon, c),
+        PgGloss(icon, c, size: 24),
         const SizedBox(width: 9),
         Expanded(
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? G.hi : titleColor, height: 1.1, shadows: const [Shadow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
+              style: TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: Duo.light && titleColor == G.gold1 ? G.hi : titleColor, height: 1.1, shadows: const [Shadow(color: Duo(0x99000000, 0x00000000), blurRadius: 3, offset: Offset(0, 1))])),
         ),
         if (summary != null && !open) ...[
           const SizedBox(width: 6),
@@ -97,11 +98,11 @@ class PgSection extends StatelessWidget {
             flex: 0,
             child: Container(
               key: ValueKey('pg_sum_$id'),
-              height: 24,
+              height: 21,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
               decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: const Duo(0x59000000, 0xCCFFFDF6)),
-              child: Text(summary!, maxLines: 1, style: numStyle(13, color: summaryColor ?? C.hi)),
+              child: Text(summary!, maxLines: 1, style: numStyle(12.5, color: summaryColor ?? C.hi)),
             ),
           ),
         ],
@@ -114,7 +115,7 @@ class PgSection extends StatelessWidget {
       ]),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 1),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(
           header: true,
@@ -126,7 +127,7 @@ class PgSection extends StatelessWidget {
             key: ValueKey('pg_sec_$id'),
             behavior: HitTestBehavior.opaque,
             onTap: onToggle,
-            child: SizedBox(height: 44, child: Center(child: band)),
+            child: SizedBox(height: 40, child: Center(child: band)),
           ),
         ),
         _body(context),
@@ -163,9 +164,13 @@ class StatRow extends StatelessWidget {
     this.valueColor,
     this.onTap,
     this.index = 0,
-    this.height = 38,
+    this.height = 34,
     this.open,
+    this.coin = false,
   });
+
+  /// मान सिक्कों में है: आइकन और मान, दोनों के साथ ऐप वाला सुनहरा सिक्का (निदेशक, 27 दिसं)
+  final bool coin;
 
   /// अपनी जगह पर खुलने वाली पट्टी: दाएँ तीर (null = तीर नहीं)
   final bool? open;
@@ -207,14 +212,14 @@ class StatRow extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
           child: Row(children: [
-            PgGloss(icon, color, size: 24),
+            PgGloss(icon, color, size: 21),
             const SizedBox(width: 8),
             Expanded(
               flex: 11,
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, fontWeight: FontWeight.w800, color: C.hi, height: 1.1)),
+                  style: const TextStyle(fontFamily: 'Mukta', fontSize: 13.5, fontWeight: FontWeight.w800, color: C.hi, height: 1.1)),
             ),
             Container(width: 1.2, height: height - 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: C.hi.withValues(alpha: .22)),
             Expanded(
@@ -224,15 +229,18 @@ class StatRow extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: CountUp(
-                    key: ValueKey('pg_val_$id'),
-                    id: 'row_$id',
-                    value: value,
-                    format: format,
-                    delay: Duration(milliseconds: 120 + 90 * index),
-                    duration: const Duration(milliseconds: 850),
-                    style: numStyle(17, color: valueColor ?? C.hi),
-                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (coin) const Padding(padding: EdgeInsets.only(right: 5), child: GoldCoin(size: 16)),
+                    CountUp(
+                      key: ValueKey('pg_val_$id'),
+                      id: 'row_$id',
+                      value: value,
+                      format: format,
+                      delay: Duration(milliseconds: 120 + 90 * index),
+                      duration: const Duration(milliseconds: 850),
+                      style: numStyle(13.5, color: valueColor ?? C.hi),
+                    ),
+                  ]),
                 ),
               ),
             ),
@@ -265,7 +273,7 @@ class StatRow extends StatelessWidget {
       expanded: open,
       label: '$label: ${format(value)}',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: body)), // दिखने में 34, छूने में 40
     );
   }
 }
@@ -304,9 +312,9 @@ class _Sheen extends StatelessWidget {
       );
 }
 
-/// पंक्तियों की टेबल (बीच में 5 dp)
+/// पंक्तियों की टेबल (बीच की जगह पंक्तियों के छूने के हिस्से में ही है)
 class StatTable extends StatelessWidget {
-  const StatTable({super.key, required this.rows, this.gap = 5});
+  const StatTable({super.key, required this.rows, this.gap = 0});
   final List<Widget> rows;
   final double gap;
   @override
@@ -317,23 +325,29 @@ class StatTable extends StatelessWidget {
 
 /// छोटा आँकड़ा-खाना (ग्राफ़ के नीचे): तिरछा, रंगीन किनार, बड़ा मान + छोटा नाम
 class StatCell extends StatelessWidget {
-  const StatCell({super.key, required this.value, required this.label, this.color = PX.violet});
+  const StatCell({super.key, required this.value, required this.label, this.color = PX.violet, this.coin = false});
   final String value, label;
+
+  /// मान सिक्कों में: साथ में सुनहरा सिक्का
+  final bool coin;
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        height: 46 * (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1.0, 1.4), // बड़े अक्षर: खाना भी ऊँचा
+        height: 38 * (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1.0, 1.4), // बड़े अक्षर: खाना भी ऊँचा
         padding: const EdgeInsets.fromLTRB(9, 3, 7, 3),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 7, side: BorderSide(color: color.withValues(alpha: .55))),
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(color, .45), G.deep(color, .22)]),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, maxLines: 1, style: numStyle(16, color: G.lift(color, .35)))),
+          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (coin) const Padding(padding: EdgeInsets.only(right: 4), child: GoldCoin(size: 13)),
+            Text(value, maxLines: 1, style: numStyle(13, color: G.lift(color, .35))),
+          ])),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, fontWeight: FontWeight.w700, color: C.hi, height: 1.1)),
+            child: Text(label, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontSize: 10.5, fontWeight: FontWeight.w700, color: C.hi, height: 1.1)),
           ),
         ]),
       );

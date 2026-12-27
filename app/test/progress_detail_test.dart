@@ -69,7 +69,9 @@ void main() {
     expect(r.left, greaterThanOrEqualTo(0), reason: id);
     expect(r.right, lessThanOrEqualTo(w), reason: id);
     if (r.height < view.height - 60) expect(r.top, greaterThanOrEqualTo(view.top - 1), reason: '$id: ऊपर से कटा');
-    if (r.height < view.height) expect(r.bottom, lessThanOrEqualTo(view.bottom + 1), reason: '$id: नीचे कटा');
+    // चार्ट वाला डिब्बा अपनी पट्टी समेत स्क्रीन से लंबा हो तो पट्टी ऊपर दिखती रहे, नीचे का हिस्सा खिसकाकर
+    final head = const {'level', 'wallet', 'streak'}.contains(id) ? 190 : 60; // छात्र-कार्ड पट्टी से ऊँचा है
+    if (r.height < view.height - head) expect(r.bottom, lessThanOrEqualTo(view.bottom + 1), reason: '$id: नीचे कटा');
     expect(find.descendant(of: _k('pgd_$id'), matching: find.byWidgetPredicate((x) => x.key == ValueKey('pgd_go_$id') || x.key == ValueKey('pgd_done_$id'))), findsWidgets, reason: '$id: न बटन, न "सब पूरा"');
   }
 

@@ -108,7 +108,7 @@ class ChipGrid extends StatelessWidget {
   }
 }
 
-/// विषय-वार प्रगति का सघन खाना (52 dp): नाम · % (ProgressHue रंग) · भरती रेखा। छूते ही वह विषय।
+/// विषय-वार प्रगति की आड़ी डंडी (40 dp, पूरी चौड़ाई): नाम · % · भरती डंडी (ProgressHue रंग)। छूते ही वह विषय।
 class SubjectTile extends StatelessWidget {
   const SubjectTile({super.key, required this.cov, required this.name, required this.pctLabel, this.onTap, this.delay = Duration.zero});
   final SubjectCoverage cov;
@@ -129,8 +129,8 @@ class SubjectTile extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 52,
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+          height: 40 * (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1.0, 1.2),
+          padding: const EdgeInsets.fromLTRB(10, 3, 10, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 7, both: false, side: BorderSide(color: (active ? hue : C.faint).withValues(alpha: .35))),
             color: const Duo(0xFF121829, 0xFFFFFDF6),
@@ -139,12 +139,12 @@ class SubjectTile extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: Text(name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.15, color: active ? C.hi : C.muted)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.15, color: active ? C.hi : C.muted)),
               ),
               const SizedBox(width: 4),
-              Text(pctLabel, style: numStyle(12.5, color: active ? hue : C.faint)),
+              Text(pctLabel, style: numStyle(12.5, color: active ? C.hi : C.faint)),
             ]),
-            RevealFillBar(id: 'sub_${cov.subject.id}', value: f, graded: true, height: 5, delay: delay),
+            RevealFillBar(id: 'sub_${cov.subject.id}', value: f, graded: true, height: 8, delay: delay),
           ]),
         ),
       ),
