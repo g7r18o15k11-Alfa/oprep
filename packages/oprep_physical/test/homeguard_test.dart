@@ -183,7 +183,7 @@ void main() {
         small(t);
         final s = PStrings(lang), shot = lang == 'hi' ? g.id : null;
         await t.pumpWidget(app(Scaffold(
-            body: PhysicalHome(exam: hg, gender: g, lang: lang, now: now, petHistory: sample(g), onPetTestDeleted: (_) {}, onShareReport: (_) {}))));
+            body: PhysicalHome(exam: hg, gender: g, lang: lang, now: now, petHistory: sample(g), onPetTestDeleted: (_) {}, onShareReport: (_, _) {}))));
         await walk(t, shot: shot);
         expect(find.text(s.t('exam_homeguard')), findsOneWidget);
         for (final (i, kind) in ['g_bars', 'g_line'].indexed) {

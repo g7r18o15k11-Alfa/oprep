@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/screens/band_boxes.dart';
+import 'package:oprep_physical/src/screens/run_live_view.dart';
 
 import 'support.dart';
 
@@ -94,13 +95,18 @@ class Runner implements RunVoice {
 List<String> texts(PStrings s, PetExam e, PetGender g) =>
     [for (final b in runBands(s, PetEngine.rules(e, g).run!)) '${b.limitText} → ${b.result}'];
 
-/// Every text on the page (also below the fold) fits: no overflow, no cut line.
+/// Every text on the page (also below the fold) fits: no overflow, no cut line. The live window has no fold: nothing scrolls.
 Future<void> expectFits(WidgetTester t, String what) async {
   for (var i = 0; i < 8; i++) {
     expect(t.takeException(), isNull, reason: what);
     for (final p in t.renderObjectList<RenderParagraph>(find.byType(RichText))) {
       expect(p.didExceedMaxLines, isFalse, reason: '$what: ${p.text.toPlainText()}');
       expect(p.text.toPlainText().contains('…') && !p.text.toPlainText().startsWith('GPS'), isFalse, reason: what);
+    }
+    if (what.startsWith('live')) {
+      expect(find.byType(Scrollable), findsNothing, reason: what);
+      expect(find.byType(RunLiveView), findsOneWidget, reason: what);
+      return;
     }
     await t.drag(find.byType(ListView), const Offset(0, -250));
     await t.pump();

@@ -28,6 +28,12 @@ String fmtFtIn(PStrings s, num inches) {
   return inch == 0 ? '$ft फ़ीट' : '$ft फ़ीट $inch इंच';
 }
 
+/// Compact feet and inches for charts and reports: 4'5", 18'.
+String fmtFtInShort(num inches) {
+  final i = inches.round();
+  return i % 12 == 0 ? "${i ~/ 12}'" : "${i ~/ 12}'${i % 12}\"";
+}
+
 /// Whole feet only (`EventRule.wholeFeet`, daroga shot put): inches are dropped, never shown.
 String fmtFeet(PStrings s, num inches) {
   final ft = (inches / 12).floor();

@@ -328,6 +328,32 @@ class PhysicalRecord {
       );
 }
 
+/// The student's own photo of a jump or throw. It belongs to the practice day [date] of [event] in [exam].
+class PhotoRef {
+  const PhotoRef({required this.exam, required this.event, required this.date, required this.path});
+  final PetExam exam;
+  final PetEvent event;
+  final DateTime date;
+
+  /// The image file. The package needs an absolute path; the host may store a relative one ([withPath]).
+  final String path;
+
+  PhotoRef withPath(String path) => PhotoRef(exam: exam, event: event, date: date, path: path);
+
+  Map<String, dynamic> toJson() => {'exam': exam.id, 'event': event.id, 'date': _day(date), 'path': path};
+  factory PhotoRef.fromJson(Map<String, dynamic> j) => PhotoRef(
+        exam: PetExam.fromId(j['exam'] as String),
+        event: PetEvent.fromId(j['event'] as String),
+        date: DateTime.parse(j['date'] as String),
+        path: j['path'] as String,
+      );
+
+  @override
+  bool operator ==(Object other) => other is PhotoRef && other.path == path && other.exam == exam && other.event == event && other.date == date;
+  @override
+  int get hashCode => Object.hash(path, exam, event, date);
+}
+
 /// Coin amounts the package suggests to the host through `onCoins`. The host may pass its own.
 class PhysicalCoinRules {
   const PhysicalCoinRules({this.petTest = 10, this.runFinished = 10, this.personalBest = 5, this.weightLog = 2});
