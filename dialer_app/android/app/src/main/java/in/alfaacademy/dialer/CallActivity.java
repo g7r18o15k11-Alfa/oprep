@@ -28,13 +28,13 @@ import java.util.List;
 public class CallActivity extends Activity implements Calls.Watch {
     static boolean visible;
     private FrameLayout root;
-    private TextView clock;
+    private TextView clock, boxClock;
     private Ui.Hex hex;
-    private boolean pad, shrunk;
+    private boolean pad, shrunk, lk;
     private String typed = "", sig = "";
     private PowerManager.WakeLock near;
     private final Handler h = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() { @Override public void run() { time(); h.postDelayed(this, 500); } };
+    private final Runnable tick = new Runnable() { @Override public void run() { time(); boolean l = Ui.locked(CallActivity.this); if (l != lk) { lk = l; onCalls(); } h.postDelayed(this, 500); } };
     private boolean asking;
 
     @Override
@@ -60,7 +60,7 @@ public class CallActivity extends Activity implements Calls.Watch {
 
     private void intent(Intent i) { if (i != null && "answer".equals(i.getAction())) { i.setAction(null); Calls.answer(Calls.ringing()); } }
 
-    @Override protected void onStart() { super.onStart(); visible = true; if (Calls.svc != null) Calls.svc.renote(); h.post(tick); sig = ""; onCalls(); PopService.poke(this); }
+    @Override protected void onStart() { super.onStart(); visible = true; if (PopService.auto && !pad) PopService.mini = PopService.auto = false; if (Calls.svc != null) Calls.svc.renote(); h.post(tick); sig = ""; onCalls(); PopService.keep(this); PopService.poke(this); }
     @Override protected void onStop() { visible = false; if (Calls.svc != null) Calls.svc.renote(); h.removeCallbacks(tick); PopService.poke(this); super.onStop(); }
 
     @Override
@@ -105,11 +105,11 @@ public class CallActivity extends Activity implements Calls.Watch {
         }
         Call c = r != null ? r : m, o = Calls.other(c);
         Who w = Calls.who(c);
-        String s = System.identityHashCode(c) + "|" + Calls.st(c) + "|" + w.title() + w.known + (w.photo != null) + "|" + Ui.locked(this) + "|" + pad + "|" + (Calls.audio == null ? "" : Calls.audio.getRoute() + "" + Calls.audio.isMuted()) + "|" + (o == null ? "" : System.identityHashCode(o) + "" + Calls.st(o)) + "|" + Calls.list.size() + "|" + PopService.mode() + c.getDetails().can(Call.Details.CAPABILITY_MERGE_CONFERENCE) + PopService.noteStamp;
+        String s = System.identityHashCode(c) + "|" + Calls.st(c) + "|" + w.title() + w.known + (w.photo != null) + "|" + Ui.locked(this) + "|" + pad + "|" + (Calls.audio == null ? "" : Calls.audio.getRoute() + "" + Calls.audio.isMuted()) + "|" + (o == null ? "" : System.identityHashCode(o) + "" + Calls.st(o)) + "|" + Calls.list.size() + "|" + PopService.mode() + c.getDetails().can(Call.Details.CAPABILITY_MERGE_CONFERENCE) + PopService.noteStamp + PopService.overlay(this) + (Calls.last == null ? "" : Calls.last.key);
         if (s.equals(sig)) return;
         sig = s;
         root.removeAllViews();
-        clock = null;
+        clock = boxClock = null;
         if (r != null) ring(r, w, m);
         else if (Calls.st(m) == Call.STATE_SELECT_PHONE_ACCOUNT) { pickSim(m); talk(m, w, null); }
         else talk(m, w, o);
@@ -117,6 +117,7 @@ public class CallActivity extends Activity implements Calls.Watch {
     }
 
     private void time() {
+        PopService.time(boxClock);
         if (clock == null) return;
         Call m = Calls.main();
         if (m == null) return;
@@ -207,15 +208,23 @@ public class CallActivity extends Activity implements Calls.Watch {
         LinearLayout mid = Ui.col(this);
         mid.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         boolean conf = c.getDetails().hasProperty(Call.Details.PROPERTY_CONFERENCE);
-        boolean over = PopService.overlay(this) && !Ui.locked(this);
-        if (!over && !pad) {                                                   // पॉपअप ऊपर न हो तो नाम यहीं
+        boolean lock = Ui.locked(this), in = !lock && !PopService.dismissed && Calls.last != null && Calls.last.key.equals(w.key);
+        if (in) {                                                              // नोट और संदेश का बॉक्स पर्दे के अंदर ही: किसी अनुमति पर टिका नहीं
+            View b = PopService.box(this, true, () -> { sig = ""; onCalls(); });
+            b.setPadding(0, 0, 0, Ui.dp(this, 8));
+            boxClock = b.findViewWithTag("clock");
+            mid.addView(b, Ui.lp(-1, -2, 0));
+            if (!pad) allow(mid);
+            mid.addView(new View(this), Ui.lp(1, 0, 1));
+        }
+        if (!in && !pad) {                                                     // बॉक्स न हो तो नाम यहीं
             hex = new Ui.Hex(this, false);
-            hex.set(w, !Ui.locked(this));
+            hex.set(w, !lock);
             LinearLayout.LayoutParams q = Ui.lp(Ui.dp(this, 96), Ui.dp(this, 96), 0);
             q.gravity = Gravity.CENTER_HORIZONTAL;
             if (!conf) mid.addView(hex, q);
         }
-        if (!over || pad) {
+        if (!in || pad) {
             TextView n = Ui.line(this, conf ? L.t("कॉन्फ़्रेंस कॉल", "Conference call") : w.title(), 28, 0xffffffff, true);
             n.setGravity(Gravity.CENTER);
             mid.addView(n, Ui.lp(-1, -2, 0));
@@ -225,7 +234,15 @@ public class CallActivity extends Activity implements Calls.Watch {
         clock = Ui.line(this, "", 26, 0xffffffff, true);
         clock.setGravity(Gravity.CENTER);
         mid.addView(clock, Ui.lp(-1, -2, 0));
-        p.addView(mid, Ui.lp(-1, 0, 1));
+        if (lock && !pad && !conf && !w.key.isEmpty()) {
+            View b = Ui.chip(this, L.t("नोट लिखें (फ़ोन का लॉक खोलकर)", "Write note (unlock first)"), Ui.GOLD, 0xffffffff, 16, 48, v -> getSystemService(KeyguardManager.class).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { sig = ""; onCalls(); } }));
+            Ui.add(mid, b, 10);
+        }
+        ScrollView sc = new ScrollView(this);                                  // छोटे पर्दे पर बॉक्स स्क्रॉल हो, नीचे के बटन कभी न कटें
+        sc.setFillViewport(true);
+        sc.setVerticalScrollBarEnabled(false);
+        sc.addView(mid, new FrameLayout.LayoutParams(-1, -1));
+        p.addView(sc, Ui.lp(-1, 0, 1));
         if (o != null && !pad) {
             LinearLayout r = Ui.row(this);
             TextView t = Ui.line(this, L.t("दूसरी कॉल: ", "Other call: ") + Calls.who(o).title(), 16, 0xffffffff, true);
@@ -297,9 +314,28 @@ public class CallActivity extends Activity implements Calls.Watch {
     private void after() {
         if ("after".equals(sig)) return;
         sig = "after";
-        clock = null;
+        clock = boxClock = null;
         near(false);
         root.removeAllViews();
-        root.addView(PopService.box(this, false, () -> { sig = ""; onCalls(); }), Ui.fl(-1, -2, Gravity.TOP));
+        LinearLayout p = Ui.col(this);
+        p.addView(PopService.box(this, false, () -> { sig = ""; onCalls(); }));
+        LinearLayout q = Ui.col(this);
+        q.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
+        allow(q);
+        p.addView(q);
+        root.addView(p, Ui.fl(-1, -2, Gravity.TOP));
+    }
+
+    /** "दूसरे ऐप के ऊपर" की अनुमति न हो: साफ़ पंक्ति और सीधा उसी पन्ने का बटन */
+    private void allow(LinearLayout to) {
+        if (PopService.overlay(this)) return;
+        LinearLayout r = Ui.row(this);
+        r.setBackground(Ui.round(Ui.full2, Ui.dp(this, 14)));
+        r.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
+        r.addView(Ui.text(this, L.t("नोट दूसरे ऐप के ऊपर भी दिखे, इसकी अनुमति बाकी है।", "Permission is needed to keep notes over other apps."), 15, Ui.full2 == 0xffffffff ? Ui.ink : 0xffffffff, false), Ui.lp(0, -2, 1));
+        LinearLayout.LayoutParams q = Ui.lp(Ui.dp(this, 96), -2, 0);
+        q.leftMargin = Ui.dp(this, 8);
+        r.addView(Ui.chip(this, L.t("चालू करें", "Turn on"), Ui.hi, Ui.hii, 16, 46, v -> Tel.start(this, new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())))), q);
+        Ui.add(to, r, 4);
     }
 }

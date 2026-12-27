@@ -29,43 +29,36 @@ import java.util.List;
  * दूसरे ऐप के ऊपर टिका बॉक्स: (1) कॉल का पॉपअप, पूरी कॉल में और उसके बाद "हटाएँ" तक; (2) शेड्यूल की हुई कॉल का बॉक्स।
  * सारी स्थिति static है; यह service केवल प्रक्रिया को ज़िंदा और खिड़की को ऊपर रखती है।
  */
-public class PopService extends Service implements Calls.Watch {
-    static boolean dismissed = true, mini;
+public class PopService extends Service {
+    static boolean dismissed = true, mini, auto;      // auto: बटन दबाने से अपने-आप छोटा हुआ, कॉल के पर्दे पर लौटते ही खुले
     static long noteStamp;
     static String remNum = "", remName = "";
     static long remAt;
     static boolean remMini;
+    static java.util.function.Consumer<Context> starter = c -> c.startForegroundService(new Intent(c, PopService.class));
     private static PopService me;
-    private WindowManager wm;
-    private View callV, remV;
-    private String callSig = "", remSig = "";
-    private TextView clock;
-    private final Handler h = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() { @Override public void run() { time(clock); h.postDelayed(this, 500); } };
+    private static Win win;
 
     static boolean overlay(Context c) { return Settings.canDrawOverlays(c); }
     static String mode() { return dismissed + "" + mini; }
 
     /** कॉल शुरू: पॉपअप ऊपर */
-    static void call(Context c) { dismissed = false; mini = false; if (overlay(c)) go(c); }
-    static void poke(Context c) { if (me != null) me.render(); }
-    static void rem(Context c, String num, String name, long at) { remNum = num; remName = name; remAt = at; remMini = false; if (overlay(c)) go(c); }
+    static void call(Context c) { dismissed = false; mini = auto = false; keep(c); }
+    static void poke(Context c) { if (win != null) win.render(); }
+    static void rem(Context c, String num, String name, long at) { remNum = num; remName = name; remAt = at; remMini = false; keep(c); }
 
-    private static void go(Context c) {
-        if (me != null) { me.render(); return; }
-        try { c.startForegroundService(new Intent(c, PopService.class)); } catch (Exception e) { android.util.Log.e("alfa", "pop", e); }
+    /** खिड़की पहले, service बाद में: Android service शुरू न करने दे तब भी बॉक्स दिखे */
+    static void keep(Context x) {
+        Context c = x.getApplicationContext();
+        if (dismissed && remNum.isEmpty() || !overlay(c)) return;
+        if (win == null) win = new Win(c);
+        if (me == null) try { starter.accept(c); } catch (RuntimeException e) { android.util.Log.e("alfa", "pop", e); }
+        win.render();
     }
 
     @Override public IBinder onBind(Intent i) { return null; }
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        me = this;
-        wm = getSystemService(WindowManager.class);
-        Calls.watch.add(this);
-        h.post(tick);
-    }
+    @Override public void onCreate() { super.onCreate(); me = this; }
+    @Override public void onDestroy() { me = null; super.onDestroy(); }
 
     @Override
     public int onStartCommand(Intent i, int f, int id) {
@@ -74,53 +67,66 @@ public class PopService extends Service implements Calls.Watch {
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(2, n);
         } catch (Exception e) { android.util.Log.e("alfa", "fgs", e); }
-        render();
+        if (win == null) stopSelf();
         return START_NOT_STICKY;
     }
 
-    @Override
-    public void onDestroy() {
-        me = null;
-        Calls.watch.remove(this);
-        h.removeCallbacks(tick);
-        drop(callV);
-        drop(remV);
-        super.onDestroy();
-    }
+    /** दूसरे ऐप के ऊपर की खिड़कियाँ। कॉल का अपना पर्दा सामने हो तो कॉल वाला बॉक्स उसी पर्दे के अंदर रहता है, यहाँ नहीं। */
+    private static final class Win implements Calls.Watch {
+        private final Context c;
+        private final WindowManager wm;
+        private View callV, remV;
+        private String callSig = "", remSig = "";
+        private TextView clock;
+        private final Handler h = new Handler(Looper.getMainLooper());
+        private final Runnable tick = new Runnable() { @Override public void run() { time(clock); h.postDelayed(this, 500); } };
 
-    private void drop(View v) { if (v != null) try { wm.removeViewImmediate(v); } catch (Exception ignored) {} }
+        Win(Context c) { this.c = c; wm = c.getSystemService(WindowManager.class); Calls.watch.add(this); h.post(tick); }
 
-    @Override public void onCalls() { render(); }
+        @Override public void onCalls() { render(); }
 
-    private void render() {
-        try { draw(); } catch (Exception e) { android.util.Log.e("alfa", "draw", e); }
-        if (dismissed && remNum.isEmpty()) stopSelf();
-    }
+        private void drop(View v) { if (v != null) try { wm.removeViewImmediate(v); } catch (Exception ignored) {} }
 
-    private void draw() {
-        if (!overlay(this)) return;
-        Ui.load(this);
-        // कॉल का पॉपअप: घंटी के समय छिपे, ताकि उठाएँ/काटें कभी न ढके
-        boolean show = !dismissed && Calls.last != null && Calls.ringing() == null;
-        String s = show ? mini + "|" + live() + "|" + Calls.last.key + Calls.last.title() + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
-        if (!s.equals(callSig)) {
-            callSig = s;
+        void render() {
+            if (win != this) return;
+            try { draw(); } catch (Exception e) { android.util.Log.e("alfa", "draw", e); drop(callV); drop(remV); callV = remV = null; clock = null; callSig = remSig = null; }     // अगली बार फिर कोशिश
+            if (dismissed && remNum.isEmpty()) close();
+        }
+
+        private void close() {
+            win = null;
+            Calls.watch.remove(this);
+            h.removeCallbacks(tick);
             drop(callV);
-            callV = null;
-            clock = null;
-            if (show) { callV = box(this, true, () -> { callSig = null; render(); }); clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false)); time(clock); }
-        }
-        boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible);
-        String r = rs ? remNum + remMini + remAt + noteStamp : "";
-        if (!r.equals(remSig)) {
-            remSig = r;
             drop(remV);
-            remV = null;
-            if (rs) { remV = remMini ? remPill() : remBox(this, () -> { remSig = null; render(); }); wm.addView(remV, lp(remMini ? Gravity.TOP : Gravity.CENTER, remMini ? -2 : -1, !remMini)); }
+            if (me != null) me.stopSelf();
+        }
+
+        private void draw() {
+            if (!overlay(c)) return;
+            Ui.load(c);
+            // कॉल का पॉपअप: घंटी के समय छिपे, ताकि उठाएँ/काटें कभी न ढके
+            boolean show = !dismissed && Calls.last != null && Calls.ringing() == null && !CallActivity.visible;
+            String s = show ? mini + "|" + live() + "|" + Calls.last.key + Calls.last.title() + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
+            if (!s.equals(callSig)) {
+                callSig = s;
+                drop(callV);
+                callV = null;
+                clock = null;
+                if (show) { callV = box(c, true, () -> { callSig = null; render(); }); clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false)); time(clock); }
+            }
+            boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible);
+            String r = rs ? remNum + remMini + remAt + noteStamp : "";
+            if (!r.equals(remSig)) {
+                remSig = r;
+                drop(remV);
+                remV = null;
+                if (rs) { remV = remMini ? remPill(c, () -> { remSig = null; render(); }) : remBox(c, () -> { remSig = null; render(); }); wm.addView(remV, lp(remMini ? Gravity.TOP : Gravity.CENTER, remMini ? -2 : -1, !remMini)); }
+            }
         }
     }
 
-    private WindowManager.LayoutParams lp(int g, int hh, boolean dim) {
+    private static WindowManager.LayoutParams lp(int g, int hh, boolean dim) {
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, hh, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
         p.gravity = g;
@@ -130,7 +136,7 @@ public class PopService extends Service implements Calls.Watch {
 
     static boolean live() { return Calls.main() != null; }
 
-    private static void time(TextView t) {
+    static void time(TextView t) {
         if (t == null) return;
         Call m = Calls.main();
         if (m != null) { long s = Calls.started(m); t.setText(s > 0 ? L.clock(System.currentTimeMillis() - s) : L.t("लग रही है", "Calling")); }
@@ -160,11 +166,11 @@ public class PopService extends Service implements Calls.Watch {
         TextView tg = Ui.line(c, mini ? L.t("खोलें", "Open") : L.t("छोटा करें", "Shrink"), 15, Ui.ac, true);
         tg.setPaintFlags(tg.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
         if (top) head.addView(tg);
-        Ui.press(head, v -> { if (top) { mini = !mini; redraw.run(); Calls.changed(); } });
+        Ui.press(head, v -> { if (top) { mini = !mini; auto = false; redraw.run(); Calls.changed(); } });
         p.addView(head, Ui.lp(-1, -2, 0));
         f.addView(p, Ui.fl(-1, -2, Gravity.TOP));
         if (mini && top) return f;
-        Runnable small = () -> { if (top) { mini = true; redraw.run(); } };
+        Runnable small = () -> { if (top) { auto |= !mini; mini = true; redraw.run(); } };
         float dph = c.getResources().getDisplayMetrics().heightPixels / (c.getResources().getDisplayMetrics().density * Ui.z);
         Ui.add(p, Ui.note(c, Db.note(c, w.num), dph < 620 ? 70 : 112, () -> { small.run(); NoteActivity.open(c, w.num, w.title()); }), 0);
         String[][] t = {{"WhatsApp", "", "w"}, {"SMS", "", "s"}, {"Telegram", "", "t"}, {L.t("बधाई भेजें", "Greeting"), Db.kv(c, "tpl_bday", BDAY), "w"}, {L.t("फ़ीस भेजें", "Fees"), Db.kv(c, "tpl_fee", FEE), "w"}, {L.t("पता भेजें", "Address"), Db.kv(c, "tpl_addr", ADDR), "w"}, {L.t("शेड्यूल", "Schedule"), "", "r"}, {L.t("नोट लिखें", "Write note"), "", "n"}};
@@ -193,7 +199,7 @@ public class PopService extends Service implements Calls.Watch {
                 Ui.add(p, Ui.grid(c, 4, 6, k.toArray(new View[0])), 2);
             }
             if (!w.known && !w.key.isEmpty()) Ui.add(p, Ui.chip(c, L.t("नाम सहेजें", "Save name"), Ui.sf2, Ui.ink, 16, 46, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }), 7);
-            Ui.add(p, Ui.chip(c, L.t("हटाएँ", "Dismiss"), Ui.ink, Ui.sf, 18, 50, v -> { dismissed = true; redraw.run(); if (me != null) me.render(); }), 9);
+            Ui.add(p, Ui.chip(c, L.t("हटाएँ", "Dismiss"), Ui.ink, Ui.sf, 18, 50, v -> { dismissed = true; redraw.run(); poke(c); }), 9);
         }
         return f;
     }
@@ -249,17 +255,17 @@ public class PopService extends Service implements Calls.Watch {
         return f;
     }
 
-    private View remPill() {
-        FrameLayout f = new FrameLayout(this);
-        f.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 10));
-        LinearLayout r = Ui.row(this);
-        r.setBackground(Ui.round(Ui.sf, Ui.dp(this, 14)));
-        r.setElevation(Ui.dp(this, 8));
-        r.setMinimumHeight(Ui.dp(this, 48));
-        r.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
-        r.addView(Ui.line(this, L.t("शेड्यूल: ", "Scheduled: ") + remName, 17, Ui.ink, true), Ui.lp(0, -2, 1));
-        r.addView(Ui.line(this, L.t("खोलें", "Open"), 15, Ui.ac, true));
-        Ui.press(r, v -> { remMini = false; remSig = null; render(); });
+    private static View remPill(Context c, Runnable redraw) {
+        FrameLayout f = new FrameLayout(c);
+        f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 10));
+        LinearLayout r = Ui.row(c);
+        r.setBackground(Ui.round(Ui.sf, Ui.dp(c, 14)));
+        r.setElevation(Ui.dp(c, 8));
+        r.setMinimumHeight(Ui.dp(c, 48));
+        r.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
+        r.addView(Ui.line(c, L.t("शेड्यूल: ", "Scheduled: ") + remName, 17, Ui.ink, true), Ui.lp(0, -2, 1));
+        r.addView(Ui.line(c, L.t("खोलें", "Open"), 15, Ui.ac, true));
+        Ui.press(r, v -> { remMini = false; redraw.run(); });
         f.addView(r, Ui.fl(-1, -2, Gravity.TOP));
         return f;
     }

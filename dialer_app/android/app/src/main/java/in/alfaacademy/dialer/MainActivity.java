@@ -365,6 +365,7 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    private static boolean xiaomi() { return (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT).matches(".*(xiaomi|redmi|poco).*"); }
     private boolean fsi() { return Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent(); }
     private static final String[] PERMS = {Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE};
 
@@ -384,6 +385,7 @@ public class MainActivity extends Activity {
                 o.put("perms", p);
                 o.put("notif", getSystemService(NotificationManager.class).areNotificationsEnabled() && fsi());
                 o.put("overlay", PopService.overlay(MainActivity.this));
+                o.put("xm", !xiaomi() ? 0 : "1".equals(Db.kv(MainActivity.this, "xm", "0")) ? 2 : 1);
                 o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
                 o.put("safe", App.safe(MainActivity.this));
                 JSONArray s = new JSONArray();
@@ -419,6 +421,11 @@ public class MainActivity extends Activity {
                             else startActivityForResult(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()), RC_SET);
                             break;
                         case "overlay": startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me), RC_SET); break;
+                        case "xm":       // Xiaomi/Redmi/POCO की अपनी अनुमति; Android इसका हाल नहीं बताता, इसलिए पन्ना खुलते ही हो गया मानते हैं
+                            Db.kvSet(MainActivity.this, "xm", "1");
+                            try { startActivityForResult(new Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", getPackageName()), RC_SET); }
+                            catch (Exception e) { startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), RC_SET); }
+                            break;
                         case "battery": startActivityForResult(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, me), RC_SET); break;
                         case "app": startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), RC_SET); break;
                         case "back": startActivityForResult(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), RC_SET); break;

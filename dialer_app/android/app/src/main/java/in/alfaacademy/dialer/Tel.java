@@ -121,7 +121,7 @@ final class Tel {
                     .putExtra("sms_body", Db.kv(c, "tpl_class", "नमस्ते, अभी क्लास में हूँ। थोड़ी देर में फ़ोन करता हूँ। ALFA Academy"));
             PendingIntent p = PendingIntent.getActivity(c, 40, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);     // नंबर data में है, इसलिए हर नंबर का अलग
             String t = L.t("क्लास में छूटी कॉल", "Missed during class");
-            Notification.Builder b = new Notification.Builder(c, App.CH_INFO).setSmallIcon(R.drawable.ic_call).setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(p)
+            Notification.Builder b = new Notification.Builder(c, App.CH_INFO).setSmallIcon(R.drawable.ic_call).setAutoCancel(true).setOnlyAlertOnce(true).setGroup("cls:" + Db.key(n)).setContentIntent(p)
                     .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(new Notification.Builder(c, App.CH_INFO).setSmallIcon(R.drawable.ic_call).setContentTitle(t).build())
                     .setContentTitle(t + ": " + Who.find(c, n, "").title()).setContentText(Who.pretty(n) + L.t(", छूकर SMS खोलिए", ", tap to open the SMS"));
             c.getSystemService(NotificationManager.class).notify("cls:" + Db.key(n), 7, b.build());

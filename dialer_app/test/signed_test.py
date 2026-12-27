@@ -63,7 +63,6 @@ def main():
     check('APK लगी', 'Success' in adb('install', APK, t=180))
     x = sh(f'dumpsys package {PKG}'); say(*re.findall(r'versionName=\S+|versionCode=\d+|flags=\[[^\]]*\]', x)[:4])
     check('release बिल्ड, debug नहीं', 'DEBUGGABLE' not in x and 'TestRx' not in x); check('SMS, सूचना पढ़ने और accessibility की अनुमति नहीं', not re.search(r'_SMS|NOTIFICATION_LISTENER|ACCESSIBILITY', x))
-    sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}'); time.sleep(4); shot('00_icon'); sh('input keyevent HOME')
     sh(f'am start -W -n {PKG}/.MainActivity'); wait(lambda: 'फ़ोन की अनुमतियाँ' in texts(), 60); t = texts(); shot('01_open')
     check('ऐप खुला, पहला पन्ना आया', 'फ़ोन की अनुमतियाँ' in t, t[:200])
 
@@ -102,6 +101,7 @@ def main():
     sh('input keyevent HOME'); adb('emu', 'gsm', 'call', A); wait(lambda: call() == 1); time.sleep(4); shot('14_old_ring'); t = texts()
     check('लौटने के बाद कॉल मूल डायलर में', call() == 1 and 'काटें और संदेश' not in t and PKG not in top(), t[:300]); adb('emu', 'gsm', 'cancel', A); time.sleep(2)
 
+    sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PKG}'); time.sleep(5); shot('15_icon'); sh('input keyevent HOME'); time.sleep(1)
     # हटाकर देखना: डायलर बनाकर सीधे uninstall
     sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}'); wait(lambda: PKG in role()); adb('uninstall', PKG); time.sleep(2)
     check('ऐप हटाने पर मूल डायलर अपने-आप', wait(lambda: PKG not in role() and bool(role())), role())
