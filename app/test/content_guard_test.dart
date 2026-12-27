@@ -33,6 +33,8 @@ void main() {
     int heads(Object? md) => RegExp('^## ', multiLine: true).allMatches('$md').length;
     for (final f in files.where((f) => f.path.contains('/notes/'))) {
       final d = _gz(f) as Map;
+      // English अभी नहीं आई: कितने और किन नोटों में छूट है, यह study_notes_pack_test देखता है
+      if (d['md_en'] == null) continue;
       if (heads(d['md']) != heads(d['md_en'])) bad.add('${f.path} ${heads(d['md'])} ${heads(d['md_en'])}');
     }
     expect(bad, isEmpty);

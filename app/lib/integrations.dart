@@ -6,6 +6,8 @@ import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 import 'core/app_state.dart' show appExams;
 import 'core/tts.dart';
 import 'engine/schedule.dart';
+import 'physical/physical_photos.dart';
+import 'physical/physical_share.dart';
 import 'screens/arcade.dart';
 import 'widgets/common.dart';
 import 'widgets/voice_button.dart';
@@ -45,10 +47,27 @@ class PhysicalScreen extends StatefulWidget {
 }
 
 class _PhysicalScreenState extends State<PhysicalScreen> {
+  /// फ़ोटो का folder; मिलने तक फ़ोटो-हिस्सा छिपा रहता है
+  String? _docs;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _askNotifications());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _askNotifications();
+      _openPhotos();
+    });
+  }
+
+  Future<void> _openPhotos() async {
+    final p = AppScope.read(context).physical;
+    try {
+      final d = await PhysicalPhotoFiles.documents();
+      if (mounted) setState(() => _docs = d.path);
+    } catch (_) {
+      return; /* टेस्ट */
+    }
+    await PhysicalPhotos(p).recover();
   }
 
   /// Android 13+: GPS दौड़ की foreground-service सूचना दिखे, इसलिए पहली बार POST_NOTIFICATIONS माँगें
@@ -79,12 +98,14 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       months = (st.now.year - b.year) * 12 + st.now.month - b.month - (st.now.day < b.day ? 1 : 0);
     }
     final body = p.body ?? BodyProfile(heightCm: st.profile.heightCm, ageYears: age, ageMonths: months % 12);
+    final gender = PetGender.fromId(st.profile.gender == 'M' ? 'male' : 'female');
+    final docs = _docs, photos = PhysicalPhotos(p);
     return PhysicalHome(
       exam: PetExam.fromId(exam),
       exams: [for (final e in exams) PetExam.fromId(e)],
       onExamChanged: (e) => p.setPetExam(e.id),
       now: st.now,
-      gender: PetGender.fromId(st.profile.gender == 'M' ? 'male' : 'female'),
+      gender: gender,
       lang: st.lang,
       petHistory: p.pet,
       runHistory: p.runs,
@@ -97,6 +118,24 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
         if (Schedule.isPetDay(st.now) && DateUtils.isSameDay(e.date, st.now)) st.progress.markTask('pet');
       },
       onPetTestDeleted: p.removePet,
+      onShareReport: (e, format) => PhysicalShare.share(
+          context,
+          ReportInput(
+            exam: e,
+            gender: gender,
+            entries: p.pet,
+            runs: p.runs,
+            studentName: st.profile.name,
+            lang: st.lang,
+            date: st.now,
+            // थर्ड जेंडर पर महिला वर्ग के नियम लगते हैं, पर सबके सामने जाने वाली रिपोर्ट में "महिला" न लिखें
+            showGender: st.profile.gender != 'T',
+          ),
+          format),
+      photos: docs == null ? const [] : [for (final x in p.photos) x.withPath('$docs/${x.path}')],
+      onAddPhoto: docs == null ? null : (e, ev) => photos.add(context, e, ev, day: st.now, lang: st.lang),
+      onDeletePhoto: (x) => photos.delete(x.withPath(x.path.substring(docs!.length + 1))),
+      onSharePhoto: (x) => PhysicalPhotos.share(context, x, st.lang),
       onRunSaved: p.addRun,
       onRunDeleted: p.removeRun,
       onAnnounce: (line) {

@@ -1,13 +1,16 @@
 // APK 34 की तैयारी (27 दिसं 2026): फ़ोन आने पर खेल रुके, SSC GD का रविवार मॉक, दो नई बिहार परीक्षाएँ
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/pdf/notes_pdf_repo.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/exam_analysis.dart';
 import 'package:oprep/core/record_prefs.dart' show RecMode;
 import 'package:oprep/core/recorder.dart';
 import 'package:oprep/core/topic_trend.dart';
 import 'package:oprep/engine/schedule.dart';
+import 'package:oprep/engine/study_pick.dart';
 import 'package:oprep/screens/game_practice.dart';
 import 'package:oprep/screens/launchers.dart';
+import 'package:oprep/widgets/analysis_pdf.dart';
 
 import 'screens_test.dart' show seeded;
 
@@ -55,6 +58,26 @@ void main() {
         expect(TopicTrends.exams, contains(exam));
       }
       expect((await ExamAnalysis.load('bpsc_aedo'))!.before.papers, 0, reason: 'एक ही बार हुई परीक्षा: तुलना नहीं दिखती');
+    });
+  });
+
+  testWidgets('BPSC AEDO और सिविल कोर्ट: हर टॉपिक पर उसके विषय की विश्लेषण PDF का बटन', (t) async {
+    final st = await seeded(t);
+    await t.runAsync(() async {
+      final repo = NotesPdfRepo.instance;
+      for (final (exam, n) in const [('bpsc_aedo', 11), ('bihar_civil_court', 6)]) {
+        final all = <String>{};
+        for (final sub in (await st.repo.manifest(exam)).subjects) {
+          for (final ch in sub.chapters) {
+            for (final x in ch.topics) {
+              final l = await AnalysisPdfs.find(repo, exam, StudyPick(subject: sub, chapter: ch, topic: x, scope: PickScope.topic, tab: 0));
+              expect(l, hasLength(1), reason: '$exam ${x.id}');
+              all.addAll(l);
+            }
+          }
+        }
+        expect(all, hasLength(n), reason: exam);
+      }
     });
   });
 }
