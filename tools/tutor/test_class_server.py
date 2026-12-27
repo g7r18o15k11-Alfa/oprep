@@ -9,7 +9,7 @@ class T(unittest.TestCase):
         cs.OPEN, cs.BOOK = True, cs.Book()
         self.t = 1_800_000_000.0
         cs.now = lambda: self.t
-        self.rooms, self.calls, self.down = {}, [], False
+        self.rooms, self.calls, self.down, self.tracks = {}, [], False, {}
         for c, o in (('c', 'T'), ('c2', 'T')):
             cs.BOOK.add_class(c, o)
         cs.BOOK.run("INSERT INTO host VALUES('T','c')")
@@ -22,7 +22,7 @@ class T(unittest.TestCase):
             if method == 'ListRooms':
                 return {'rooms': [{'name': n} for n, v in self.rooms.items() if v]}
             if method == 'ListParticipants':
-                return {'participants': [{'identity': i} for i in self.rooms.get(room, [])]}
+                return {'participants': [{'identity': i, 'tracks': self.tracks.get(i, [])} for i in self.rooms.get(room, [])]}
             if method == 'DeleteRoom':
                 self.rooms[room] = []
             return {}
@@ -252,6 +252,36 @@ class T(unittest.TestCase):
             self.rooms['c'] = ['s1'] + (['T'] if i % 6 == 0 else [])
             self.tick()
         self.assertEqual(cs.BOOK.left('T'), 3600)
+
+    def test_month_pack_is_30_hours(self):
+        self.buy(sec=30 * 3600, seats=10)
+        run = 0
+        for _ in range(40):  # 40 दिन तक रोज़ 2 घंटे की कोशिश
+            try:
+                self.act('/join', 'T')
+            except cs.Bad:
+                break
+            for _ in range(1440):
+                self.rooms['c'] = ['T', 's1']
+                self.tick()
+                if not self.rooms['c']:
+                    break
+                run += cs.TICK
+            self.rooms['c'] = []
+            self.tick()
+            self.t += DAY / 2
+        self.assertLessEqual(run, 30 * 3600 + cs.GRACE)
+        self.assertGreaterEqual(run, 30 * 3600 - 10)
+
+    def test_heavy_video_closes_class(self):
+        self.buy(sec=3600)
+        self.rooms['c'] = ['T', 's1']
+        self.tracks['T'] = [{'type': 'VIDEO', 'width': 960, 'height': 540}]
+        self.tick()
+        self.assertEqual(self.rooms['c'], ['T', 's1'])
+        self.tracks['T'] = [{'type': 'VIDEO', 'width': 1920, 'height': 1080}]
+        self.tick()
+        self.assertEqual(self.rooms['c'], [])
 
     def test_long_absence_not_billed(self):
         self.buy(sec=7200)

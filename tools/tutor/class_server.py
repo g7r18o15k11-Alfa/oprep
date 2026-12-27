@@ -234,9 +234,17 @@ def close(book, cid):
     lk('DeleteRoom', cid)
 
 
+def heavy(p):
+    v = [t for t in p.get('tracks', []) if t.get('type') == 'VIDEO']
+    return len(v) > 2 or any(max(t.get('width', 0), t.get('height', 0)) > 960 for t in v)  # 2: आकार बदलते पल पुराना + नया
+
+
 def watch(book, cid, owner, live, seen, at):
-    ids = [p['identity'] for p in people(cid)]
+    here_now = people(cid)
+    ids = [p['identity'] for p in here_now]
     t = now()
+    if any(heavy(p) for p in here_now):  # बदला हुआ ऐप भारी वीडियो भेजे तो पैक का हिसाब घाटे में जाए
+        return close(book, cid)
     for i in ids:  # निकाला बच्चा पुराने टिकट से लौटे तो फिर बाहर
         if book.is_out(cid, i):
             lk('RemoveParticipant', cid, identity=i)
