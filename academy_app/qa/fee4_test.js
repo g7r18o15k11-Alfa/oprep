@@ -1,0 +1,20 @@
+// v1.0.4 का हिसाब: रसीद में कई मद, आगे का महीना, रद्द; और it न हो तो पुराने हिसाब से हू-ब-हू मेल (हज़ारों बेतरतीब खाते)
+const F = require('../www/fee.js'), fs = require('fs'), A = require('assert'); let n = 0; const eq = (a, b, m) => { A.deepStrictEqual(a, b, m); n++; };
+const f = { from: '2027-01-01', open: 2000, openDue: '2026-12-05', noAdm: 1, plans: [{ from: '2027-01-01', type: 'single' }] }, T = '2027-01-04', P = (amt, it, o) => ({ date: T, amt, it, ...o });
+let l = F.ledger(f, [], T); eq([l.bal, l.ch.map(F.ck)], [3000, ['open', '2027-01']]); eq(F.span(l.ch[1]), ['2027-01-01', '2027-01-31']); eq(F.split(l.ch, 2500).it.map(x => [x.k, x.amt]), [['open', 2000], ['2027-01', 500]]); eq(F.split(l.ch, 3400).over, 400);
+l = F.ledger(f, [P(2500)], T); eq([l.bal, l.ch.map(c => c.left)], [500, [0, 500]]);
+l = F.ledger(f, [P(1000, [{ k: '2027-01', amt: 1000 }])], T); eq(l.ch.map(c => c.left), [2000, 0], 'हाथ से जनवरी चुनी, पुराना वैसा ही');
+const g = { ...f, extra: [{ id: 'r1', from: T, name: 'स्किपिंग रोप', amt: 150, every: 'once' }] }, it = [{ k: 'open', amt: 2000 }, { k: '2027-01', amt: 500 }, { k: 'x:r1', amt: 150 }];
+l = F.ledger(g, [P(2650, it)], T); eq([l.bal, l.ch.map(c => c.left).sort()], [500, [0, 0, 500]]); l = F.ledger(g, [P(2650, it, { void: 'कम पैसे' })], T); eq(l.bal, 3150, 'रद्द होते ही सब फिर बाकी');
+l = F.ledger(f, [P(1000, [{ k: '2027-02', amt: 1000 }])], T); eq([l.bal, l.adv, l.hold], [3000, 1000, { '2027-02': 1000 }], 'फ़रवरी का पैसा फ़रवरी के लिए ही'); l = F.ledger(f, [P(1000, [{ k: '2027-02', amt: 1000 }])], '2027-02-02'); eq(l.ch.map(c => c.left), [2000, 1000, 0]);
+l = F.ledger({ ...f, end: '2027-01-20' }, [P(1000, [{ k: '2027-02', amt: 1000 }])], '2027-01-25'); eq(l.bal, 2000, 'छोड़ दिया तो आगे का पैसा बकाए में लगे');
+l = F.ledger(f, [P(150, [{ k: 'x:gone', amt: 150 }])], T); eq(l.bal, 2850, 'हटाए मद का पैसा खोता नहीं'); l = F.ledger(f, [P(500, [{ k: 'open', amt: 9000 }])], T); eq(l.bal, 2500, 'मद में रसीद से ज़्यादा नहीं');
+l = F.ledger(f, [P(1500, [{ k: '2027-01', amt: 1500 }])], T); eq(l.ch.map(c => c.left), [1500, 0], 'मद से ज़्यादा लिखा तो बाक़ी पुराने में');
+l = F.ledger(f, [P(1000, [{ k: '2027-01', amt: 1000 }], { disc: 200 })], T); eq(l.ch.map(c => c.left), [1800, 0]);
+const b2 = { ...f, open: 0, extra: [{ id: 'b2', bt: 1, ex: 'बिहार पुलिस दरोगा', from: '2027-02-01', name: 'Written', amt: 200, every: 'month' }] }; eq(F.ledger(b2, [], '2027-03-02').bal, 3400, 'दूसरा बैच हर महीने'); eq(F.ck(F.charges(b2, '2027-03-02').pop()), 'x:b2@2027-03');
+eq(F.ahead(f, [], T, {}, 3).map(c => c.k), ['2027-02', '2027-03', '2027-04']); eq(F.ahead(f, [P(1000, [{ k: '2027-02', amt: 1000 }])], T, {}, 2).map(c => c.k), ['2027-03']);
+const adm = { from: '2027-01-10', plans: [{ from: '2027-01-10', type: 'single' }] }; eq(F.charges(adm, '2030-01-01').filter(c => c.k === 'adm').length, 1, 'दाख़िला एक ही बार');
+eq(F.span(F.charges(adm, '2027-01-12').pop()), ['2027-01-10', '2027-01-31']);
+const O = {}; new Function('window', 'module', fs.readFileSync(process.argv[2] || '/tmp/fee_old.js', 'utf8'))(O, undefined); let sd = 7; const R = k => (sd = sd * 1103515245 + 12345 & 0x7fffffff) % k, D = () => `2026-${String(1 + R(12)).padStart(2, '0')}-${String(1 + R(28)).padStart(2, '0')}`;
+for (let i = 0; i < 4000; i++) { const a = D(), x = { from: a, plans: [{ from: a, type: ['single', 'combo', 'hg'][R(3)] }, ...(R(2) ? [{ from: F.addD(a, 1 + R(200)), type: ['single', 'combo', 'hostel'][R(3)] }] : [])], ...(R(2) ? { open: R(30) * 100 } : {}), ...(R(3) ? {} : { extra: [{ from: F.addD(a, R(90)), name: 'ड्रेस', amt: 600, every: R(2) ? 'month' : 'once' }] }), ...(R(4) ? {} : { end: F.addD(a, 30 + R(200)) }) }, ps = Array.from({ length: R(6) }, () => ({ date: D(), amt: R(40) * 100, disc: R(4) ? 0 : R(5) * 100, void: R(6) ? '' : 'x' })), t = F.addD(a, R(500)), rl = { mode: R(2) ? 'cal' : 'roll' }, p = l => [l.bal, l.adv, l.late, l.since, l.paid, l.disc, l.total, l.ch.map(c => [c.k, c.d, c.got, c.left])]; eq(p(F.ledger(x, ps, t, rl)), p(O.FEE.ledger(x, ps, t, rl)), JSON.stringify([x, ps, t])); }
+console.log(n + ' PASS, 0 FAIL');

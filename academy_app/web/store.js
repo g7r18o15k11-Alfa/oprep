@@ -31,9 +31,11 @@ const PH = (() => {
 /* ---------- हाज़िरी: { तारीख़: { m:{key:'05:40'}, e, n } }, महीने-वार फ़ाइल ---------- */
 const ATT = { d: {}, how: {}, day(d) { return this.d[d] = this.d[d] || { m: {}, e: {}, n: {} }; }, load() { for (const f of N.keys('att_')) Object.assign(this.d, N.get(f, {})); }, save(yms) { for (const ym of yms) { const o = {}; for (const d of Object.keys(this.d)) if (d.startsWith(ym)) o[d] = this.d[d]; N.put('att_' + ym, o); } },
   /** उस दिन किसी की भी हाज़िरी लगी थी? जिस दिन लगी ही नहीं, वह दिन किसी की ग़ैर-हाज़िरी नहीं */
+  /** यह दिन बदला जाने वाला है: अभी की हालत याद रखो, ताकि commit फ़र्क लिख सके */
+  w: {}, watch(d) { if (!this.w[d]) this.w[d] = JSON.parse(JSON.stringify(this.day(d))); return this.day(d); },
   held(d) { const a = this.d[d]; return !!a && (Object.keys(a.m).length > 0 || Object.keys(a.e).length > 0); } };
 
-const DEMO = { pays: [], cash: [], recs: [], staff: [], leads: [], calls: [], notes: [], open: { cash: 0, bank: 0 }, get NOW() { return hhmm(); }, get att() { return ATT.day(T); }, get S() { return Y.list; } };
+const DEMO = { pays: [], cash: [], recs: [], staff: [], leads: [], calls: [], notes: [], open: { cash: 0, bank: 0 }, get NOW() { return hhmm(); }, get att() { return ATT.day(T); }, get S() { return Y.list.filter(s => !s.del); }, get gone() { return Y.list.filter(s => s.del); } };
 
 /* ---------- Google: token और अनुरोध (जनरेटर वाला जाँचा तरीका) ---------- */
 const TOK = { t: '', at: 0, r: '', rat: 0 }, nerr = r => { const e = new Error(r.msg || r.code || ''); e.code = r.code || 'ERROR'; return e; };

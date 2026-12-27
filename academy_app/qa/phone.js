@@ -1,9 +1,9 @@
 // नकली फ़ोन: असली index.html + नकली Android पुल + साझा नकली Google
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const COLS = require('../www/sync.js').COLS || global.ALFASync.COLS, fake = require('./fake.js');
-const W = process.env.WWW || path.join(__dirname, '../www'), MT = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', json: 'application/json' };
+exports.root = process.env.WWW || path.join(__dirname, '../www'), MT = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', json: 'application/json' };
 exports.fake = () => fake(COLS); exports.COLS = COLS;
-let srv; exports.serve = () => new Promise(r => { srv = http.createServer((q, a) => { const f = path.join(W, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': MT[f.split('.').pop()] || 'application/octet-stream' }); a.end(fs.readFileSync(f)); }).listen(0, () => { exports.url = 'http://localhost:' + srv.address().port + '/index.html'; r(); }); });
+let srv; exports.serve = () => new Promise(r => { srv = http.createServer((q, a) => { const f = path.join(exports.root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': MT[f.split('.').pop()] || 'application/octet-stream' }); a.end(fs.readFileSync(f)); }).listen(0, () => { exports.url = 'http://localhost:' + srv.address().port + '/index.html'; r(); }); });
 exports.stop = () => srv.close();
 exports.phone = async (br, F, o = {}) => {
   const c = await br.newContext({ viewport: o.vp || { width: 384, height: 780 }, deviceScaleFactor: o.dsf || 1, permissions: ['camera'], timezoneId: 'Asia/Kolkata', locale: 'hi-IN' }), p = await c.newPage(), ph = { c, p, sent: [], sms: [], files: [], errs: [], smsFail: 0 };

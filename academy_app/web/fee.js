@@ -3,7 +3,9 @@
  * plans.type: single (फ़िज़िकल या पढ़ाई) · combo (दोनों) · hostel (पैकेज) · hg (होमगार्ड एकमुश्त, दाख़िला उसी में)
  * पैकेज या लाइफ़टाइम = { type:'hg', amt:0, pk:1, name, tot?, till? }: v1.0.2 भी इसे "मासिक फ़ीस नहीं" ही पढ़ता है
  * openDue = पुराने बकाए की तारीख़; R.was = [{till:'2027-01', single:1000}] यानी दाम बदलने पर पुराने महीने पुराने दाम पर ही रहते हैं
- * जमा: pays = [{ key, no, date, amt, mode, utr?, disc?, why?, void? }]   disc = छूट, void = रद्द रसीद (मिटती नहीं)
+ * जमा: pays = [{ key, no, date, amt, mode, utr?, disc?, why?, void?, it? }]   disc = छूट, void = रद्द रसीद (मिटती नहीं)
+ * it = [{ k, amt }]: रसीद में हाथ से चुने मद (k = ck(देनदारी))। it न हो तो पैसा सबसे पुराने में पहले, जैसा पहले से है
+ * extra = [{ id?, from, name, amt, every:'once'|'month', end?, bt?, ex? }]: सामान, दूसरी फ़ीस, और अतिरिक्त बैच (bt:1, ex = परीक्षा)
  */
 (function (G) {
   'use strict';
@@ -35,24 +37,36 @@
       out.push({ k: ym, d, due: i === 0 ? d : cal ? ym + '-' + pad(R.last) : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym), w: w ? w.why : '' });
     }
     for (const x of f.extra || []) for (let i = 0; i < (x.every === 'month' ? 600 : 1); i++) {      // अलग फ़ीस-श्रेणी: एक बार या हर महीने
-      const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; out.push({ k: 'x', ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: d, name: x.name, amt: x.amt, h: x.h, less: x.less });
+      const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; out.push({ k: 'x', id: x.id, bt: x.bt, ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: d, name: x.name, amt: x.amt, h: x.h, less: x.less });
     }
     return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
   }
-  /** पूरा खाता: जमा और छूट सबसे पुरानी देनदारी में पहले लगते हैं */
+  const isM = k => /^\d{4}-\d\d$/.test(k);
+  /** देनदारी की पक्की पहचान, जिससे रसीद का मद उससे जुड़ता है */
+  const ck = c => c.k === 'x' ? 'x:' + (c.id || c.name + '@' + c.d) + (c.id && c.ym ? '@' + c.ym : '') : c.k === 'hg' ? 'hg:' + c.d : c.k;
+  /** महीने की फ़ीस किस तारीख़ से किस तारीख़ तक की है: [से, तक] */
+  function span(c, R) { const ym = isM(c.k) ? c.k : c.ym; if (!ym) return null; return [c.d, !R || (R.mode || 'cal') === 'cal' || c.k === 'x' ? onDay(ym, 31) : addD(onDay(addM(ym, 1), +c.d.slice(8)), -1)]; }
+  /** पूरा खाता: रसीद में मद चुने हों तो पैसा वहीं, बाक़ी सब सबसे पुरानी देनदारी में पहले; it में मद की रक़म छूट मिलाकर है। आगे के महीने का चुना हुआ पैसा उसी महीने के लिए रुका रहता है (hold) */
   function ledger(f, pays, today, R) {
-    const ch = charges(f, today, R).map(c => Object.assign({ got: 0 }, c)), ok = pays.filter(p => !p.void);
-    const paid = ok.reduce((a, p) => a + p.amt, 0), disc = ok.reduce((a, p) => a + (p.disc || 0), 0), total = ch.reduce((a, c) => a + c.amt, 0);
-    let left = paid + disc; for (const c of ch) { c.got = Math.min(c.amt, left); left -= c.got; c.left = c.amt - c.got; }
-    const late = ch.filter(c => c.left && c.due < today);
-    return { ch, paid, disc, total, bal: Math.max(0, total - paid - disc), adv: left, late: late.reduce((a, c) => a + c.left, 0), since: late.length ? late[0].due : '' };
+    const ch = charges(f, today, R).map(c => Object.assign({ got: 0 }, c)), ok = pays.filter(p => !p.void), by = new Map(ch.map(c => [ck(c), c])), hold = {}, now = today.slice(0, 7);
+    const paid = ok.reduce((a, p) => a + p.amt, 0), disc = ok.reduce((a, p) => a + (p.disc || 0), 0), total = ch.reduce((a, c) => a + c.amt, 0); let pool = 0;
+    for (const p of ok) { let left = p.amt + (p.disc || 0);
+      for (const x of p.it || []) { const n = Math.min(x.amt, left), c = by.get(x.k); if (!(n > 0)) continue; if (c) { const g = Math.min(n, c.amt - c.got); c.got += g; left -= g; } else if (isM(x.k) && x.k > now && !(f.end && x.k > f.end.slice(0, 7))) { hold[x.k] = (hold[x.k] || 0) + n; left -= n; } }
+      pool += left; }
+    for (const c of ch) { const g = Math.min(c.amt - c.got, pool); c.got += g; pool -= g; c.left = c.amt - c.got; }
+    const late = ch.filter(c => c.left && c.due < today), held = Object.values(hold).reduce((a, n) => a + n, 0);
+    return { ch, paid, disc, total, bal: ch.reduce((a, c) => a + c.left, 0), adv: pool + held, hold, late: late.reduce((a, c) => a + c.left, 0), since: late.length ? late[0].due : '' };
   }
+  /** लिखी रक़म किस मद में कितनी जाएगी, सबसे पुराना पहले: [{ c, k, amt }], बचा हुआ = अग्रिम */
+  function split(ch, amt) { const it = []; for (const c of ch) { const n = Math.min(c.left, amt); if (n > 0) { it.push({ c, k: ck(c), amt: n }); amt -= n; } } return { it, over: amt }; }
+  /** आगे के वे महीने जिनका पैसा पहले से लिया जा सकता है */
+  function ahead(f, pays, today, R, n) { const t = addM(today.slice(0, 7), n || 12) + '-28', now = today.slice(0, 7), l = ledger(f, pays, t, R); return l.ch.filter(c => isM(c.k) && c.k > now && c.left > 0); }
   /** जमा के बाद अगला वह महीना जिसका पैसा अभी नहीं मिला (after के बाद का): { k, d, due } या null */
   function nextDue(f, pays, after, R) {
     const l = ledger(f, pays, addM(after.slice(0, 7), 60) + '-28', R).ch; return l.find(c => c.type && c.d > after && c.left) || null;
   }
   /** फ़ॉर्म से फ़ीस का प्लान */
   const suggest = a => a.hostel === 'हाँ' ? 'hostel' : a.batch === 'दोनों' ? 'combo' : 'single';
-  G.FEE = { RULES, planAt, charges, ledger, nextDue, suggest, addM, addD, onDay, rate };
+  G.FEE = { RULES, planAt, charges, ledger, split, ahead, ck, span, nextDue, suggest, addM, addD, onDay, rate };
   if (typeof module !== 'undefined') module.exports = G.FEE;
 })(typeof window !== 'undefined' ? window : globalThis);
