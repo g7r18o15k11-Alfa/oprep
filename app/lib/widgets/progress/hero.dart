@@ -60,7 +60,8 @@ class HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lite = FxScope.lite(context);
     return Stack(clipBehavior: Clip.none, children: [
-      GlassCard(
+      // पूरा कार्ड छूने पर प्रोफ़ाइल; भीतर के बटन (आग, रैंक) अपना काम पहले करते हैं
+      GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: onProfile, child: GlassCard(
         key: const ValueKey('pg_hero'),
         accent: PX.gold,
         chamfer: true,
@@ -87,26 +88,21 @@ class HeroCard extends StatelessWidget {
             ]),
           ]),
           const SizedBox(height: 6),
-          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक); छूने पर सिक्कों का हिसाब
-          OpGesture(
-            key: const ValueKey('pg_xp'),
-            behavior: HitTestBehavior.opaque,
-            onTap: onProfile,
-            child: Reveal(
-              id: 'hero_xp',
-              value: d.fraction,
-              duration: const Duration(milliseconds: 1100),
-              builder: (context, p, from, to) {
-                final f = from + (to - from) * fillT(p);
-                return SizedBox(
-                  height: 12,
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: HudBarPainter(f, 20, PX.goldDeep, PX.goldLight, lite, edgeGlow: p > 0 && p < fillShare ? 1 : 0),
-                  ),
-                );
-              },
-            ),
+          // XP पट्टी — हमेशा सुनहरी (रंग-अर्थ: सुनहरा = सिक्के/रैंक); छूना पूरे कार्ड वाला
+          Reveal(
+            id: 'hero_xp',
+            value: d.fraction,
+            duration: const Duration(milliseconds: 1100),
+            builder: (context, p, from, to) {
+              final f = from + (to - from) * fillT(p);
+              return SizedBox(
+                height: 12,
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: HudBarPainter(f, 20, PX.goldDeep, PX.goldLight, lite, edgeGlow: p > 0 && p < fillShare ? 1 : 0),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 4),
           Row(children: [
@@ -128,7 +124,7 @@ class HeroCard extends StatelessWidget {
             // कुल सिक्के यहाँ नहीं: वे ऊपर की पट्टी में हैं, आज के सिक्के नीचे अपनी पंक्ति में
           ]),
         ]),
-      ),
+      )),
       Positioned(left: -24, top: -30, child: IgnorePointer(child: ParticleBurst(play: d.levelUpPlay, color: d.levelColor, size: 150))),
     ]);
   }

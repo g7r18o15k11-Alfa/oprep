@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// जिनके अपने रंग सामग्री हैं, सजावट नहीं: फ़ोटो, पात्र, राक्षस, सवाल के चित्र
-const artPainters = {'WarriorPainter', '_WarriorPainter', 'MonsterPainter', '_MonsterPainter', 'BossPainter'};
+const artPainters = {'_LookSample', 'WarriorPainter', '_WarriorPainter', 'MonsterPainter', '_MonsterPainter', 'BossPainter'};
 
 /// हमेशा अपने मंज़ूर (सुनहरे) रूप में रहने वाले पन्ने
 const fixedPages = {'PayScreen', 'PayReceipt', 'PayHelpScreen'};

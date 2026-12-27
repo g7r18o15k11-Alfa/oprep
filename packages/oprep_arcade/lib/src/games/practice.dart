@@ -1229,7 +1229,7 @@ class _CountGlow extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 6 * (1 - t) + 1
-        ..color = color.withValues(alpha: 0.55 * (1 - t)),
+        ..color = color.withValues(alpha: Plain.on ? 1 : 0.55 * (1 - t)),
     );
     canvas.drawCircle(c, size.shortestSide * 0.3, Paint()..shader = OpRadial(colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: size.shortestSide * 0.3)));
   }

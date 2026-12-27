@@ -483,7 +483,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         icon: Icons.healing_rounded,
         title: s.t('pg_h_weak'),
         color: G.danger2,
-        titleColor: const Duo(0xFFFF8A8A, 0xFF14192E, 0xFFC02020),
+        titleColor: const Duo(0xFFFF8A8A, 0xFF14192E, 0xFF17212F),
         open: _isOpen('weak'),
         onToggle: () => _toggle('weak'),
         summary: open > 0 ? '$open' : (weakN > 0 ? '$weakN' : null),
@@ -799,7 +799,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           ),
           if (_row == 'sub_${c.subject.id}') PgDetail(id: 'sub', color: PX.teal, d: _subjectDetail(context, st, m, c)),
         ]),
-      if (rest > 0) _more('pg_sub_more', _showAllSubjects, rest, PX.teal, () => setState(() => _showAllSubjects = !_showAllSubjects)),
+      if (rest > 0) _more('pg_sub_more', _showAllSubjects, rest, PX.teal.pg, () => setState(() => _showAllSubjects = !_showAllSubjects)),
     ]);
   }
 

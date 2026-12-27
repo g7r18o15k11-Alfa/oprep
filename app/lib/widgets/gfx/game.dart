@@ -120,7 +120,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
       label: w.label,
       excludeSemantics: true,
       child: Opacity(
-        opacity: enabled ? 1 : .45,
+        opacity: enabled || w.vivid ? 1 : .45,
         child: PlainTap(
           onTap: enabled
               ? () {
@@ -583,7 +583,7 @@ class GameTitle extends StatelessWidget {
   Widget build(BuildContext context) => ShaderMask(
         shaderCallback: (r) => OpLinear(colors: [G.hi.pg, G.gold1.pg]).createShader(r),
         child: Text(icon == null ? text : '$icon $text',
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi, height: 1.15, letterSpacing: .3)),
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi.pg, height: 1.15, letterSpacing: .3)),
       );
 }
 

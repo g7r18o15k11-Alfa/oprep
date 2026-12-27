@@ -470,7 +470,7 @@ class _RankBadge extends StatelessWidget {
             child: AnimatedBuilder(
               animation: fx,
               builder: (c, child) => Transform.scale(scale: still ? 1 : 1 + .08 * math.sin(fx.value * 2 * math.pi), child: child),
-              child: Icon(Icons.workspace_premium_rounded, key: ValueKey('lb_crown'), color: Duo(0xFFFFE27A, 0xFFB26A00, 0xFF157A3C).pg, size: 16, shadows: [OpTextGlow(color: Duo(0xFFFFC400, 0xFFFFC400, 0xFF1457B8), blurRadius: 8)]),
+              child: Icon(Icons.workspace_premium_rounded, key: ValueKey('lb_crown'), color: Duo(0xFFFFE27A, 0xFFE08A00, 0xFF157A3C), size: 16, shadows: [OpTextGlow(color: Duo(0xFFFFC400, 0xFFFFC400, 0xFF1457B8), blurRadius: 8)]),
             ),
           ),
       ]),

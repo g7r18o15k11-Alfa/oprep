@@ -256,13 +256,16 @@ class _McqResultBoxState extends State<McqResultBox> {
 
 /// "⏱ 42 से": इस प्रश्न पर लगा समय
 class QTimeTag extends StatelessWidget {
-  const QTimeTag(this.seconds, {super.key});
+  const QTimeTag(this.seconds, {super.key, this.onPage = false});
   final int seconds;
+
+  /// सीधे पन्ने की पृष्ठभूमि पर (लाइट थीम में वह गहरी है)
+  final bool onPage;
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.timer_outlined, size: 14, color: C.muted),
+        Icon(Icons.timer_outlined, size: 14, color: onPage ? C.muted.pg : C.muted),
         const SizedBox(width: 3),
-        Text(seconds < 60 ? AppScope.of(context).s.f('mrv_sec', {'n': seconds}) : fmtClock(seconds), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.muted)),
+        Text(seconds < 60 ? AppScope.of(context).s.f('mrv_sec', {'n': seconds}) : fmtClock(seconds), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: onPage ? C.muted.pg : C.muted)),
       ]);
 }
 

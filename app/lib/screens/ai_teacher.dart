@@ -1380,8 +1380,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _St.ready => G.green,
     _St.think => G.cyan,
     _St.talk => G.gold2,
-    _St.you => G.gold1,
-    _St.off => G.muted,
+    _St.you => Plain.on ? Plain.green : G.gold1,
+    _St.off => Plain.on ? Plain.red : G.muted, // सफ़ेद में लाल = बंद
   };
 
   Widget _hud(S s) {

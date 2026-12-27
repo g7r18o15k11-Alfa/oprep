@@ -170,7 +170,7 @@ class _NewsScreenState extends State<NewsScreen> {
                       },
                     ),
                   ),
-                Expanded(child: NewsBody(key: ValueKey('news_body_${cur.day}'), issue: cur, onQuiz: () => startNewsQuiz(context, cur))),
+                Expanded(child: NewsBody(key: ValueKey('news_body_${cur.day}'), issue: cur, onPage: true, onQuiz: () => startNewsQuiz(context, cur))),
               ]),
       ),
     );
@@ -179,9 +179,12 @@ class _NewsScreenState extends State<NewsScreen> {
 
 /// ख़बरें + "सुनिए" + प्रश्नों का बटन। आख़िर तक पढ़ने या पूरा सुनने पर आज का मिशन पूरा।
 class NewsBody extends StatefulWidget {
-  const NewsBody({super.key, required this.issue, required this.onQuiz});
+  const NewsBody({super.key, required this.issue, required this.onQuiz, this.onPage = false});
   final NewsIssue issue;
   final VoidCallback onQuiz;
+
+  /// पूरे पन्ने पर (popup में नहीं): लाइट थीम में पृष्ठभूमि गहरी है
+  final bool onPage;
   @override
   State<NewsBody> createState() => _NewsBodyState();
 }
@@ -294,7 +297,7 @@ class _NewsBodyState extends State<NewsBody> with WidgetsBindingObserver {
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
         child: Row(children: [
-          Expanded(child: Text(s.f('nw_count', {'n': i.items.length, 'm': i.minutes}), style: ts(13, c: G.muted, w: FontWeight.w600, h: 1.2))),
+          Expanded(child: Text(s.f('nw_count', {'n': i.items.length, 'm': i.minutes}), style: ts(13, c: widget.onPage ? G.muted.pg : G.muted, w: FontWeight.w600, h: 1.2))),
           GameBtn(
             key: const ValueKey('news_listen'),
             label: s.t(_wait ? 'nw_wait' : (_on ? 'nw_stop' : 'nw_listen')),

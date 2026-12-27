@@ -394,7 +394,7 @@ class PagedReaderState extends State<PagedReader> {
       final pages = _pages!;
       if (widget.vertical) {
         // ↕ खड़ा scroll: सारे हिस्से एक के नीचे एक (टूटे टुकड़े नहीं — मूल हिस्से); कहीं भी टैप = नियंत्रण-पट्टी
-        return Column(children: [
+        return _withLine(pages.length, [
           Expanded(
             child: OpGesture(
               key: const ValueKey('reader_vertical'),
@@ -414,7 +414,7 @@ class PagedReaderState extends State<PagedReader> {
           if (widget.footer) _PageLine(page: _page, pages: pages.length, sub: widget.centerSub),
         ]);
       }
-      return Column(children: [
+      return _withLine(pages.length, [
         Expanded(
           child: GestureDetector(
             key: const ValueKey('reader_pages'),
@@ -454,6 +454,16 @@ class PagedReaderState extends State<PagedReader> {
       ]);
     });
   }
+
+  /// फुल-स्क्रीन (नीचे की पट्टी नहीं): सफ़ेद थीम में पढ़े हिस्से की हरी रेखा सबसे नीचे, पाठ के नाप को छुए बिना
+  Widget _withLine(int pages, List<Widget> kids) {
+    final col = Column(children: kids);
+    if (!Plain.on || widget.footer || pages < 1) return col;
+    return Stack(children: [
+      Positioned.fill(child: col),
+      Positioned(left: 0, right: 0, bottom: 0, child: _ReadLine((_page + 1) / pages)),
+    ]);
+  }
 }
 
 class _Measuring extends InheritedWidget {
@@ -492,16 +502,23 @@ class _PageLine extends StatelessWidget {
           ? row
           : Stack(fit: StackFit.expand, children: [
               row,
-              Align(
-                alignment: Alignment.topLeft,
-                child: Container(
-                  height: 2,
-                  color: Plain.line,
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(widthFactor: (page + 1) / pages, child: const ColoredBox(color: Plain.green, child: SizedBox.expand())),
-                ),
-              ),
+              Align(alignment: Alignment.topLeft, child: _ReadLine((page + 1) / pages)),
             ]),
     );
   }
+}
+
+/// कितना पढ़ लिया: 2px की हरी रेखा (केवल सफ़ेद थीम)
+class _ReadLine extends StatelessWidget {
+  const _ReadLine(this.done);
+  final double done;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Container(
+          height: 2,
+          color: Plain.line,
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(widthFactor: done.clamp(0, 1), child: const ColoredBox(color: Plain.green, child: SizedBox.expand())),
+        ),
+      );
 }

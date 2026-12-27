@@ -350,7 +350,7 @@ class ExamSwitchSheet extends StatelessWidget {
             ? const Icon(Icons.check_circle_rounded, color: C.tick)
             : mine.contains(e)
             ? null
-            : const Icon(Icons.add_circle_outline_rounded, color: C.muted),
+            : Icon(Icons.add_circle_outline_rounded, color: Plain.on ? Plain.green : C.muted),
         onTap: () => _choose(e),
       ),
     );

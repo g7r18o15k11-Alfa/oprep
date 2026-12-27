@@ -309,7 +309,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(s.f('level_items', {'level': info.name(lang)}),
-                      style: AvatarText.t(17, weight: FontWeight.w800, color: locked ? AvatarColors.muted : AvatarColors.text)),
+                      style: AvatarText.t(17, weight: FontWeight.w800, color: locked ? AvatarColors.muted : AvatarColors.text).pg),
                   if (locked)
                     Text(
                       s.f('earn_more', {'level': info.name(lang), 'n': formatCoins(LevelSystem.coinsUntil(l, widget.totalEarned))}),

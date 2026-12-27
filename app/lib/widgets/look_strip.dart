@@ -54,7 +54,7 @@ class LookStrip extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      SizedBox(width: 13, height: 13, child: CustomPaint(painter: _Swatch(look))),
+                      SizedBox(width: 13, height: 13, child: CustomPaint(painter: _LookSample(look))),
                       const SizedBox(width: 5),
                       Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, height: 1.1, color: on ? (Plain.on ? Plain.white : G.onGold) : C.text)),
                     ]),
@@ -68,8 +68,8 @@ class LookStrip extends StatelessWidget {
 }
 
 /// थीम का नन्हा नमूना: पृष्ठभूमि और दो पट्टियाँ, हर थीम में उसी के असली रंग (चालू थीम से नहीं बदलते)
-class _Swatch extends CustomPainter {
-  const _Swatch(this.look);
+class _LookSample extends CustomPainter {
+  const _LookSample(this.look);
   final String look;
 
   static const _dark = Color(0xFF0B0E14); // plain-ok: थीम का नमूना
@@ -101,5 +101,5 @@ class _Swatch extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Swatch o) => o.look != look;
+  bool shouldRepaint(_LookSample o) => o.look != look;
 }

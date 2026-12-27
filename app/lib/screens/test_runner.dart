@@ -1566,9 +1566,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Flexible(child: QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15)),
-                  if ((widget.times[i] ?? 0) > 0) ...[const SizedBox(width: 8), QTimeTag(widget.times[i]!)],
+                  if ((widget.times[i] ?? 0) > 0) ...[const SizedBox(width: 8), QTimeTag(widget.times[i]!, onPage: true)],
                   const Spacer(),
-                  FavStar(favOfQuestion(spec.questions[i], exam: spec.exam, lang: st.lang, kind: spec.kind)),
+                  FavStar(favOfQuestion(spec.questions[i], exam: spec.exam, lang: st.lang, kind: spec.kind), onPage: true),
                 ]),
                 const SizedBox(height: 4),
                 if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],

@@ -464,7 +464,7 @@ class RoomStopwatch extends StatelessWidget {
     }
 
     Widget btn(String key, IconData icon, String label, GameBtnKind kind, Color? color, VoidCallback? onTap, {bool loop = false}) => Expanded(
-          child: GameBtn(key: ValueKey(key), icon: icon, label: label, kind: kind, color: color, height: 42, fontSize: 15, loop: loop, vivid: Duo.golden, onTap: onTap),
+          child: GameBtn(key: ValueKey(key), icon: icon, label: label, kind: kind, color: color, height: 42, fontSize: 15, loop: loop, vivid: Duo.golden || Plain.on, onTap: onTap),
         );
 
     return Container(

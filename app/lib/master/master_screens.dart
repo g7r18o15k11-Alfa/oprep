@@ -599,9 +599,9 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
                 child: MbSecHead(m.t('mb_oneliners'),
                     top: 12,
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text('${facts.length}', style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted)),
+                      Text('${facts.length}', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 15, color: G.muted.pg)),
                       const SizedBox(width: 2),
-                      const DropArrow(open: true, color: G.gold1, size: 22),
+                      DropArrow(open: true, color: G.gold1.pg, size: 22),
                     ])),
               ),
               const Padding(padding: EdgeInsets.only(bottom: 6), child: OlEnglishSoon(textKey: 'mbE_facts_en_soon')),
@@ -865,7 +865,7 @@ class MasterPapersScreen extends StatelessWidget {
           final ps = snap.data!;
           if (ps.isEmpty) return Padding(padding: const EdgeInsets.all(20), child: EmptyNote(m.t('mb_papers_none')));
           return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
-            Text(exam.name(st.lang), style: small),
+            Text(exam.name(st.lang), style: small.pg),
             const SizedBox(height: 6),
             for (final (i, p) in ps.indexed)
               Padding(
