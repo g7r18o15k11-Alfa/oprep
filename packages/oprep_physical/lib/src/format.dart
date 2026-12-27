@@ -51,20 +51,21 @@ String examName(PStrings s, PetExam e) => s.t('exam_${e.id}');
 String eventName(PStrings s, PetEvent e) => s.t('ev_${e.id}');
 
 /// A difference in an event's unit: "14 सेकंड", "2 इंच", "1 फ़ीट", "3 पुल-अप".
-String fmtDelta(PStrings s, PetEvent e, num d) => switch (e) {
+/// Shot put shows whole feet unless [wholeFeet] is false (pass the exam's `EventRule.wholeFeet`).
+String fmtDelta(PStrings s, PetEvent e, num d, {bool wholeFeet = true}) => switch (e) {
       PetEvent.run => s.f('sec_n', {'d': d.round()}),
       PetEvent.pullUps => s.en && d.round() == 1 ? '1 pull-up' : s.f('pull_n', {'d': d.round()}),
-      PetEvent.shotPut => fmtFeet(s, d),
+      PetEvent.shotPut when wholeFeet => fmtFeet(s, d),
       _ => fmtInchesOrFeet(s, d),
     };
 
-/// Value of an event in its natural unit.
-String fmtEventValue(PStrings s, PetEvent e, num? v) {
+/// Value of an event in its natural unit ([wholeFeet] as in [fmtDelta]).
+String fmtEventValue(PStrings s, PetEvent e, num? v, {bool wholeFeet = true}) {
   if (v == null) return s.t('not_set');
   return switch (e) {
     PetEvent.run => fmtRun(v),
-    PetEvent.shotPut => fmtFeet(s, v),
-    PetEvent.highJump || PetEvent.longJump => fmtFtIn(s, v),
+    PetEvent.shotPut when wholeFeet => fmtFeet(s, v),
+    PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut => fmtFtIn(s, v),
     PetEvent.pullUps => '${v.round()}',
     PetEvent.ditch || PetEvent.zigzag => v >= 1 ? s.t('pass') : s.t('fail'),
   };
@@ -79,17 +80,26 @@ String bandText(PStrings s, EventRule r, Band b) {
     final hi = (r.bands[i - 1].limit / 12).floor() - 1;
     return hi <= lo ? fmtFeet(s, b.limit) : s.f('band_ft_range', {'a': lo, 'b': hi});
   }
-  final v = fmtEventValue(s, r.event, b.limit);
+  String val(num x) => fmtEventValue(s, r.event, x, wholeFeet: r.wholeFeet);
+  final v = val(b.limit);
+  // "12 से ज़्यादा, 13 फ़ीट तक": पूरा खाँचा, जैसा विज्ञापन में
+  if (r.zeroBelow && !b.inclusive && b != r.bands.first) {
+    return s.f('band_gt_le', {'a': v, 'b': val(r.bands[r.bands.indexOf(b) - 1].limit)});
+  }
   final key = r.lowerIsBetter ? (b.inclusive ? 'band_le' : 'band_lt') : (b.inclusive ? 'band_ge' : 'band_gt');
   return s.f(key, {'v': v});
 }
+
+/// The 0-marks line of a [EventRule.zeroBelow] event ("4 फ़ीट से कम", "12 फ़ीट तक").
+String zeroBandText(PStrings s, EventRule r) =>
+    s.f(r.passBand.inclusive ? 'band_lt' : 'band_le', {'v': fmtEventValue(s, r.event, r.passBand.limit, wholeFeet: r.wholeFeet)});
 
 /// Human tip, e.g. "दौड़ में 18 सेकंड कम = +10 अंक".
 String tipText(PStrings s, PetTip t) {
   final ev = eventName(s, t.event);
   final isRun = t.event == PetEvent.run;
   final isReps = t.event == PetEvent.pullUps;
-  final d = isRun || isReps ? '${t.delta}' : (t.event == PetEvent.shotPut ? fmtFeet(s, t.delta) : fmtInchesOrFeet(s, t.delta));
+  final d = isRun || isReps ? '${t.delta}' : (t.event == PetEvent.shotPut && t.wholeFeet ? fmtFeet(s, t.delta) : fmtInchesOrFeet(s, t.delta));
   switch (t.kind) {
     case TipKind.nextBand:
       return s.f(isRun ? 'tip_run_next' : (isReps ? 'tip_reps_next' : 'tip_dist_next'), {'d': d, 'm': t.gainMarks, 'event': ev});

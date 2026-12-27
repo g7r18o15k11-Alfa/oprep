@@ -45,7 +45,7 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
   late final ExamPetRules rules = PetEngine.rules(widget.exam, widget.gender, region: widget.region);
   late final Map<PetEvent, EventFields> _fields = {
     for (final r in rules.events)
-      if (!r.boolean) r.event: EventFields(r.event, () => setState(() => _odd = const []), initial: widget.initial?.results.valueOf(r.event)),
+      if (!r.boolean) r.event: EventFields(r, () => setState(() => _odd = const []), initial: widget.initial?.results.valueOf(r.event)),
   };
   late final Map<PetEvent, bool?> _bools = {
     for (final r in rules.events)
@@ -157,7 +157,7 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
               else
                 SanityQuestion(
                   s: s,
-                  values: [for (final e in _odd) (e.event, res.valueOf(e.event)!)],
+                  values: [for (final e in _odd) (e, res.valueOf(e.event)!)],
                   onYes: () => _save(confirmed: true),
                   onFix: () => setState(() => _odd = const []),
                 ),

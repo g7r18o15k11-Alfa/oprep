@@ -23,6 +23,9 @@ class Integrations {
   /// PET वाली परीक्षाएँ (NTPC में PET नहीं)
   static const petExams = {'sipahi', 'daroga', 'sscgd', 'agniveer'};
 
+  /// जो ऐप की पढ़ाई वाली परीक्षा नहीं, केवल फ़िज़िकल पन्ने पर हमेशा चुनी जा सकती है (PetExam.id)
+  static const physicalOnlyExams = {'homeguard'};
+
   static Widget physicalScreen(BuildContext context, {required String exam, required String lang, required String gender}) =>
       const PhysicalScreen();
 
@@ -62,8 +65,11 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final p = st.physical;
-    // पन्ने पर चुनी परीक्षा → ऐप की परीक्षा → प्रोफ़ाइल की पहली PET परीक्षा → सिपाही (एक-परीक्षा वाले ऐप में केवल वही)
-    final exams = [for (final e in PetExam.values) if (Integrations.petExams.contains(e.id) && appExams.contains(e.id)) e.id];
+    // पन्ने पर चुनी परीक्षा → ऐप की परीक्षा → प्रोफ़ाइल की पहली PET परीक्षा → सिपाही (एक-परीक्षा वाले ऐप में केवल वही); होमगार्ड हर रूप में, सबसे नीचे
+    final exams = [
+      for (final e in PetExam.values) if (Integrations.petExams.contains(e.id) && appExams.contains(e.id)) e.id,
+      ...Integrations.physicalOnlyExams,
+    ];
     final exam = [?p.petExam, st.exam, ...st.profile.exams].firstWhere(exams.contains, orElse: () => 'sipahi');
     final age = st.profile.ageOn(st.now);
     final dob = st.profile.dob;

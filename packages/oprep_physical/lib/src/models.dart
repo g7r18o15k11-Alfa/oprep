@@ -1,12 +1,14 @@
 // Data models. The host app owns storage: every model has toJson/fromJson.
 
-/// Exams supported by OPrep. `id` matches the folder name in `content/<exam>/`.
+/// Exams with a physical page. `id` matches the folder name in `content/<exam>/`, except [homeguard]: it is not a
+/// study exam of the app (no content folder), only a choice on the physical page.
 enum PetExam {
   sipahi('sipahi'),
   daroga('daroga'),
   sscgd('sscgd'),
   agniveer('agniveer'),
-  ntpc('ntpc');
+  ntpc('ntpc'),
+  homeguard('homeguard');
 
   const PetExam(this.id);
   final String id;
@@ -66,8 +68,8 @@ class PetResults {
   final double? runSeconds;
   final int? highJumpInches;
   final int? longJumpInches;
-  /// Stored in inches for JSON backward compatibility ('sp_in'). New entries are whole feet × 12;
-  /// old entries with inches are floored to whole feet when scored or shown (director's rule).
+  /// Inches. Exams with `EventRule.wholeFeet` (director's rule) enter whole feet × 12, and old entries with inches
+  /// are floored when scored or shown; Home Guard entries keep their inches.
   final int? shotPutInches;
 
   /// Whole feet counted for the shot put.

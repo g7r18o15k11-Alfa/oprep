@@ -46,13 +46,15 @@ List<Celebration> celebrationsFor(PhysicalLog before, PhysicalLog after, Map<Pet
       final b = PetEngine.normalize(rule, best);
       if (rule.lowerIsBetter ? v < b : v > b) out.add(Celebration.record);
     }
-    if (now.passed && !before.samples(ev).any((x) => PetEngine.scoreEvent(rule, x.value).passed)) out.add(Celebration.firstPass);
+    // जिस स्पर्धा में पास-सीमा ही नहीं (होमगार्ड की कूद, गोला) उसमें "पहली बार पास" नहीं
+    if (!rule.zeroBelow && now.passed && !before.samples(ev).any((x) => PetEngine.scoreEvent(rule, x.value).passed)) out.add(Celebration.firstPass);
     if (rule.scored && now.marks == rule.maxMarks && PetEngine.scoreEvent(rule, before.latest(ev)).marks != rule.maxMarks) {
       out.add(Celebration.fullMarks);
     }
   }
   final a = after.standing, b = before.standing;
-  if (a.qualified && !before.days.any((d) => d.$2.qualified)) out.add(Celebration.testPass);
+  bool won(PetScore s) => s.qualified && (!s.scored || s.total > 0);
+  if (won(a) && !before.days.any((d) => won(d.$2))) out.add(Celebration.testPass);
   if (a.scored && a.qualified && a.total == a.maxTotal && b.total != b.maxTotal) out.add(Celebration.totalFull);
   return [for (final c in Celebration.values) if (out.contains(c)) c];
 }
@@ -67,14 +69,14 @@ String practiceLine(PStrings s, PhysicalLog after, Map<PetEvent, num> entered) {
         ? (rule.scored ? s.f('marks_d', {'d': sc.marks}) : s.t('pass'))
         : rule.boolean
             ? s.t('h_fail')
-            : s.f('r_fail', {'d': fmtDelta(s, ev, sc.tip!.delta)});
+            : s.f('r_fail', {'d': fmtDelta(s, ev, sc.tip!.delta, wholeFeet: rule.wholeFeet)});
     final l = after.samples(ev);
     final prev = l.length < 2 || rule.boolean ? null : l[l.length - 2].value;
     if (prev == null) {
       final shown = switch (ev) {
         PetEvent.run => spokenTime(s, value.ceil()),
         PetEvent.ditch || PetEvent.zigzag => null,
-        _ => fmtEventValue(s, ev, value),
+        _ => fmtEventValue(s, ev, value, wholeFeet: rule.wholeFeet),
       };
       return '${[eventName(s, ev), ?shown].join(' ')}, $verdict';
     }
@@ -84,7 +86,7 @@ String practiceLine(PStrings s, PhysicalLog after, Map<PetEvent, num> entered) {
     final up = rule.lowerIsBetter ? d < 0 : d > 0;
     final change = d == 0
         ? s.t('r_same')
-        : s.f(ev == PetEvent.run ? (up ? 'r_run_up' : 'r_run_down') : (up ? 'r_up' : 'r_down'), {'d': fmtDelta(s, ev, d.abs())});
+        : s.f(ev == PetEvent.run ? (up ? 'r_run_up' : 'r_run_down') : (up ? 'r_up' : 'r_down'), {'d': fmtDelta(s, ev, d.abs(), wholeFeet: rule.wholeFeet)});
     return '$change, $verdict';
   }
   final sc = after.standing;

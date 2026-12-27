@@ -2,19 +2,22 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../pet_rules.dart';
 import '../strings.dart';
 import '../theme.dart';
 
-/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = पूरे फ़ीट, पुल-अप = गिनती)।
+/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = पूरे फ़ीट (या नियम में इंच गिने जाएँ तो फ़ीट+इंच), पुल-अप = गिनती)।
 /// पूरे टेस्ट और एक-स्पर्धा वाली शीट, दोनों यही इस्तेमाल करते हैं।
 class EventFields {
-  EventFields(this.event, VoidCallback onChanged, {num? initial}) {
+  EventFields(EventRule rule, VoidCallback onChanged, {num? initial})
+      : event = rule.event,
+        wholeFeet = rule.wholeFeet {
     if (initial != null) {
       final v = initial.ceil();
       final (a, b) = switch (event) {
         PetEvent.run => (v ~/ 60, v % 60),
         PetEvent.highJump || PetEvent.longJump => (v ~/ 12, v % 12),
-        PetEvent.shotPut => (v ~/ 12, null),
+        PetEvent.shotPut => (v ~/ 12, wholeFeet ? null : v % 12),
         _ => (v, null),
       };
       _a.text = '$a';
@@ -25,6 +28,7 @@ class EventFields {
   }
 
   final PetEvent event;
+  final bool wholeFeet;
   final _a = TextEditingController(), _b = TextEditingController();
 
   void dispose() {
@@ -43,11 +47,11 @@ class EventFields {
       case PetEvent.run:
         if (y > 59 || x > 60 || x * 60 + y < 60) throw const FormatException();
         return x * 60 + y;
-      case PetEvent.shotPut:
+      case PetEvent.shotPut when wholeFeet:
         // Director: shot put is entered and counted in whole feet only.
         if (x <= 0) throw const FormatException();
         return x * 12;
-      case PetEvent.highJump || PetEvent.longJump:
+      case PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut:
         if (y > 11 || x * 12 + y <= 0) throw const FormatException();
         return x * 12 + y;
       case PetEvent.pullUps:
@@ -72,8 +76,8 @@ class EventFields {
   Widget row(PStrings s, {bool autofocus = false}) {
     final (l1, l2) = switch (event) {
       PetEvent.run => (s.t('minutes'), s.t('seconds')),
-      PetEvent.highJump || PetEvent.longJump => (s.t('feet'), s.t('inches')),
-      PetEvent.shotPut => (s.t('feet'), null),
+      PetEvent.shotPut when wholeFeet => (s.t('feet'), null),
+      PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut => (s.t('feet'), s.t('inches')),
       _ => (s.t('count'), null),
     };
     return Row(children: [
