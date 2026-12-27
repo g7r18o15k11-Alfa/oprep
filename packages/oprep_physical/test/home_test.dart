@@ -202,12 +202,17 @@ void main() {
       expect(save(const [], const PetResults(runSeconds: 326)).$2, 'दौड़ 5 मिनट 26 सेकंड, 30 अंक');
     });
 
-    test('पूरा टेस्ट पहली बार पास; कुल में पूरे अंक; गोले के इंच रिकॉर्ड नहीं', () {
+    test('पूरा टेस्ट पहली बार पास; कुल में पूरे अंक; गोले के इंच भी रिकॉर्ड (दारोगा में नहीं)', () {
       final two = [e(16, PetResults(runSeconds: 340, highJumpInches: 48))];
       expect(save(two, PetResults(shotPutInches: ftIn(16))).$1, 'testPass firstPass');
       final almost = [e(16, PetResults(runSeconds: 290, highJumpInches: 60, shotPutInches: ftIn(20)))];
       expect(save(almost, PetResults(shotPutInches: ftIn(21))).$1, 'totalFull record fullMarks');
-      expect(save(almost, PetResults(shotPutInches: ftIn(20, 6))).$1, isEmpty);
+      expect(save(almost, PetResults(shotPutInches: ftIn(20, 1))).$1, 'totalFull record fullMarks'); // 20'0" = 21, 20'1" = 25
+      // इंच भी रिकॉर्ड: 18'2" → 18'9", दोनों 17 अंक
+      expect(save([e(16, PetResults(shotPutInches: ftIn(18, 2)))], PetResults(shotPutInches: ftIn(18, 9))), ('record', 'पिछली बार से 7 इंच ज़्यादा, 17 अंक'));
+      PhysicalLog dar(List<int> v) => PhysicalLog(
+          exam: PetExam.daroga, gender: m, entries: [for (final (i, x) in v.indexed) entry(16 + i, PetExam.daroga, m, PetResults(shotPutInches: x))]);
+      expect(celebrationsFor(dar([ftIn(18, 2)]), dar([ftIn(18, 2), ftIn(18, 9)]), {PetEvent.shotPut: ftIn(18, 9)}), isEmpty);
       expect(save(almost, PetResults(runSeconds: 290, highJumpInches: 60, shotPutInches: ftIn(21))).$2, 'कुल 100/100, पिछली बार से 4 अंक ज़्यादा');
     });
 
@@ -370,6 +375,8 @@ void main() {
       final run = t.widget<BarChartView>(find.byType(BarChartView));
       expect(run.lowerIsBetter, isTrue);
       expect(run.refs.map((r) => r.label), ['पास 6:00', 'पूरे अंक 5:00']);
+      await openStrip(t, strip(PetEvent.shotPut));
+      expect(t.widget<BarChartView>(find.byType(BarChartView)).refs.map((r) => r.label), ["पास 16'", "पूरे अंक >20'"]);
     });
 
     testWidgets('अधूरा कुल: बाकी स्पर्धा का नाम; सब हों तो कुल/100', (t) async {
@@ -633,7 +640,7 @@ void main() {
       await t.ensureVisible(find.text('ठीक है'));
       await t.tap(find.text('ठीक है'));
       await t.pumpAndSettle();
-      expect(saved.last.results.shotPutFeet, 80);
+      expect(saved.last.results.shotPutInches, ftIn(80));
       await t.pump(const Duration(seconds: 5));
     });
 
@@ -948,6 +955,16 @@ void main() {
     await t.pumpAndSettle();
     await show(t, header(PetExam.sipahi), 60);
     await shot('physical_8d_kul_khula');
+  });
+
+  testWidgets('चित्र 9', (t) async {
+    size(t, 360, 800);
+    await t.pumpWidget(shotPage());
+    await t.pumpAndSettle();
+    await t.tap(strip(PetEvent.shotPut));
+    await t.pumpAndSettle();
+    await show(t, strip(PetEvent.shotPut), 60);
+    await golden(find.byType(MaterialApp), 'physical_9_gola_ank');
   });
 
   testWidgets('चित्र 8e', (t) async {

@@ -45,7 +45,7 @@ class EventRule {
   /// Pass/fail events with no measurement (Agniveer 9 ft ditch, zig-zag balance).
   final bool boolean;
 
-  /// Director's decision (shot put): distance counts in WHOLE feet only — inches never change marks.
+  /// Director's decision (daroga shot put; Sipahi and Home Guard count inches): distance counts in WHOLE feet only — inches never change marks.
   /// Values are floored to a multiple of 12 inches before scoring.
   final bool wholeFeet;
 
@@ -169,29 +169,27 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
                 ? [Band(ftIn(5).toDouble(), 25), Band(ftIn(4, 8).toDouble(), 21), Band(ftIn(4, 4).toDouble(), 17), Band(ftIn(4).toDouble(), 13)]
                 : [Band(ftIn(4).toDouble(), 25), Band(ftIn(3, 8).toDouble(), 21), Band(ftIn(3, 4).toDouble(), 17), Band(ftIn(3).toDouble(), 13)],
           ),
-          // Advert bands ("17 से ज़्यादा और 18 फीट तक = 13" …) read in WHOLE feet, as decided by the
-          // director (27-11-2026) and as on alfaacademy.in's calculator: male slabs [16,9],[18,13],[19,17],
-          // [20,21],[21,25]; female [12,9],[14,13],[15,17],[16,21],[17,25]. Inches are ignored.
+          // CSBC विज्ञापन 01/2025 (पन्ना 6–7) के खाँचे, जैसे छपे हैं: "16 से 17 फ़ीट तक = 9",
+          // "17 से ज़्यादा और 18 फ़ीट तक = 13" … "20 फ़ीट से ज़्यादा = 25"। इंच गिने जाते हैं:
+          // ठीक 17 फ़ीट = 9, 17 फ़ीट 1 इंच = 13। (27-12-2026: पूरे-फ़ीट वाला पुराना नियम हटा।)
           EventRule(
             event: PetEvent.shotPut,
             source: _csbc,
-            wholeFeet: true,
             implementKey: m ? 'impl_16lb' : 'impl_12lb',
-            noteKey: 'note_shot_whole_feet',
             bands: m
                 ? [
-                    Band(ftIn(21).toDouble(), 25), // 21 फ़ीट या ज़्यादा
-                    Band(ftIn(20).toDouble(), 21),
-                    Band(ftIn(19).toDouble(), 17),
-                    Band(ftIn(18).toDouble(), 13),
-                    Band(ftIn(16).toDouble(), 9), // 16–17 फ़ीट; 16 से कम असफल
+                    Band(ftIn(20).toDouble(), 25, inclusive: false), // 20 फ़ीट से ज़्यादा
+                    Band(ftIn(19).toDouble(), 21, inclusive: false),
+                    Band(ftIn(18).toDouble(), 17, inclusive: false),
+                    Band(ftIn(17).toDouble(), 13, inclusive: false),
+                    Band(ftIn(16).toDouble(), 9), // 16 से 17 फ़ीट तक; 16 से कम असफल
                   ]
                 : [
-                    Band(ftIn(17).toDouble(), 25),
-                    Band(ftIn(16).toDouble(), 21),
-                    Band(ftIn(15).toDouble(), 17),
-                    Band(ftIn(14).toDouble(), 13),
-                    Band(ftIn(12).toDouble(), 9), // 12–13 फ़ीट; 12 से कम असफल
+                    Band(ftIn(16).toDouble(), 25, inclusive: false),
+                    Band(ftIn(15).toDouble(), 21, inclusive: false),
+                    Band(ftIn(14).toDouble(), 17, inclusive: false),
+                    Band(ftIn(13).toDouble(), 13, inclusive: false),
+                    Band(ftIn(12).toDouble(), 9), // 12 से 13 फ़ीट तक; 12 से कम असफल
                   ],
           ),
         ],

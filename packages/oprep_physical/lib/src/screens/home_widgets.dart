@@ -316,8 +316,8 @@ class ProgressGraph extends StatelessWidget {
       if (min > 0) refs.add(ChartRef(min.toDouble(), s.f('g_min_total', {'v': min}), PC.orange));
       refs.add(ChartRef(log.rules.maxTotal.toDouble(), s.f('g_full', {'v': log.rules.maxTotal}), G.cyan));
     } else {
-      // "12 फ़ीट तक" = 0 अंक वाली सीमा पर ">12'": ठीक 12' पर वह अंक नहीं मिलता
-      String at(Band b) => '${rule.zeroBelow && !b.inclusive ? '>' : ''}${yl(b.limit)}';
+      // "20 फ़ीट से ज़्यादा" वाली सीमा पर ">20'": ठीक 20' पर वह अंक नहीं मिलता
+      String at(Band b) => '${!rule.lowerIsBetter && !b.inclusive ? '>' : ''}${yl(b.limit)}';
       refs.add(ChartRef(
           rule.passBand.limit,
           rule.zeroBelow ? s.f('g_first', {'m': rule.passBand.marks, 'v': at(rule.passBand)}) : s.f('g_pass', {'v': yl(rule.passBand.limit)}),

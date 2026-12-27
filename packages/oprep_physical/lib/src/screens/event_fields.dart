@@ -6,7 +6,7 @@ import '../pet_rules.dart';
 import '../strings.dart';
 import '../theme.dart';
 
-/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = पूरे फ़ीट (या नियम में इंच गिने जाएँ तो फ़ीट+इंच), पुल-अप = गिनती)।
+/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = फ़ीट+इंच (दारोगा के नियम में केवल पूरे फ़ीट), पुल-अप = गिनती)।
 /// पूरे टेस्ट और एक-स्पर्धा वाली शीट, दोनों यही इस्तेमाल करते हैं।
 class EventFields {
   EventFields(EventRule rule, VoidCallback onChanged, {num? initial})
@@ -48,7 +48,7 @@ class EventFields {
         if (y > 59 || x > 60 || x * 60 + y < 60) throw const FormatException();
         return x * 60 + y;
       case PetEvent.shotPut when wholeFeet:
-        // Director: shot put is entered and counted in whole feet only.
+        // Director: daroga shot put is entered and counted in whole feet only.
         if (x <= 0) throw const FormatException();
         return x * 12;
       case PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut:
