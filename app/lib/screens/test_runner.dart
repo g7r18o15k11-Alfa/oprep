@@ -538,6 +538,10 @@ class TestScreenState extends State<TestScreen> {
     final st = AppScope.read(context);
     final run = recordRun(st, spec, qs, answers,
         durationSec: _spentSec, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
+    // समय ख़त्म होते वक़्त कोई खिड़की (जमा करें?, प्रश्न-सूची, रफ़) खुली हो तो पहले वह बंद; वरना नतीजा उसकी जगह
+    // लेता और पीछे जाने पर ख़त्म हो चुका टेस्ट फिर दिखता।
+    final own = ModalRoute.of(context);
+    if (own != null && own.isActive && !own.isCurrent) Navigator.popUntil(context, (r) => r == own);
     Navigator.pushReplacement(
         context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto, times: Map.of(times))));
   }
