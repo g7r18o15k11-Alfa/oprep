@@ -3691,4 +3691,7 @@ const Map<String, String> stringsEn = {
   'nw_c_bihar': 'Bihar',
   'nw_c_world': 'World',
   'nw_c_nation': 'National',
+  // 27 दिसं: डायरी की चेतावनी
+  'dy_nospace': 'Your phone is out of space, so new writing is not being saved. Please free up some space.',
+  'dy_long': 'This page is full. Make a "New note" to write more.',
 };
