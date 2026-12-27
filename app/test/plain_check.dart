@@ -3,8 +3,10 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// जिनके अपने रंग सामग्री हैं, सजावट नहीं: फ़ोटो, पात्र, राक्षस, सवाल के चित्र
 const artPainters = {'WarriorPainter', '_WarriorPainter', 'MonsterPainter', '_MonsterPainter', 'BossPainter'};
@@ -152,3 +154,31 @@ String _near(Element e) {
 }
 
 const _std = {'Container', 'Builder', 'Padding', 'Semantics', 'Material', 'Ink', 'InkWell', 'Text', 'Icon', 'AnimatedContainer', 'AnimatedBuilder', 'Positioned', 'Expanded', 'Flexible', 'KeyedSubtree', 'LayoutBuilder', 'Stack', 'Column', 'Row', 'GestureDetector', 'SafeArea', 'ListenableBuilder', 'ValueListenableBuilder', 'StatefulBuilder', 'MediaQuery', 'NotificationListener', 'RawGestureDetector', 'Listener'};
+
+/// दिखने में 44 से पतले बटन, जिनके ठीक ऊपर या नीचे (44 के दायरे में) छूने पर न वे दबते हैं, न कोई पास वाला बटन
+List<String> thinTouchFaults(WidgetTester t) {
+  bool tap(HitTestTarget o) => o is RenderSemanticsGestureHandler && o.onTap != null || o is RenderSemanticsAnnotations && o.properties.onTap != null;
+  Set<HitTestTarget> at(Offset p) => {for (final e in t.hitTestOnBinding(p).path) e.target};
+  final screen = Offset.zero & t.view.physicalSize / t.view.devicePixelRatio;
+  final bad = <String>{};
+  void visit(Element e) {
+    final o = e.renderObject;
+    if (e is RenderObjectElement && o is RenderBox && o.attached && o.hasSize && tap(o) && o.size.height >= 12 && o.size.height < 43) {
+      final r = MatrixUtils.transformRect(o.getTransformTo(null), Offset.zero & o.size);
+      final reach = (44 - r.height) / 2 - 1;
+      final own = at(r.center);
+      if (screen.contains(r.center) && own.contains(o)) {
+        for (final p in [r.topCenter - Offset(0, reach), r.bottomCenter + Offset(0, reach)]) {
+          if (!screen.contains(p)) continue;
+          final hit = at(p);
+          if (hit.contains(o) || hit.any((x) => (tap(x) || x is RenderPointerListener && x.onPointerDown != null) && !own.contains(x) && x is RenderBox)) continue;
+          bad.add('छूने की जगह 44 से कम: ${r.width.round()}×${r.height.round()} @${r.left.round()},${r.top.round()} (${p.dy < r.top ? 'ऊपर' : 'नीचे'})');
+        }
+      }
+    }
+    e.visitChildren(visit);
+  }
+
+  visit(WidgetsBinding.instance.rootElement!);
+  return bad.toList();
+}

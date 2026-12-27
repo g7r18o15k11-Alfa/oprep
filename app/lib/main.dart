@@ -4,6 +4,7 @@ import 'core/pay_watch.dart';
 import 'core/theme_mode.dart';
 import 'core/payment.dart' show proExpText;
 import 'core/premium.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -270,7 +271,8 @@ class OPrepApp extends StatelessWidget {
       // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: lookOverlay(),
-        child: !st.cloud.gateOpen
+        // लाइट के पतले बटन छूने में 44 के (डार्क में कुछ नहीं)
+        child: TouchReach(child: !st.cloud.gateOpen
           // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट (अपनी Overlay में, ताकि TextField चले)
           ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
           : GfxScope(
@@ -282,7 +284,7 @@ class OPrepApp extends StatelessWidget {
           gate: () => st.onboarded,
           child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: NoCopyHint(child: ScrollQuiet.listen(child ?? const SizedBox()))))),
         ),
-      )),
+      ))),
       home: st.onboarded ? const HomeShell() : const OnboardingFlow(),
     );
   }

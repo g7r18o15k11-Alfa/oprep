@@ -12,4 +12,5 @@ export 'src/input_border.dart';
 export 'src/drop_arrow.dart';
 export 'src/duo.dart';
 export 'src/plain.dart';
+export 'src/touch_reach.dart';
 export 'src/code_text.dart';

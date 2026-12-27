@@ -1146,7 +1146,7 @@ class OneLinerCard extends StatelessWidget {
                 ),
               ],
             ],
-          )), if (fav != null) Transform.translate(offset: const Offset(0, -10), child: FavStar(fav, width: 34, size: 21))]),
+          )), if (fav != null) Plain.on ? SizedBox(width: 34, height: 24, child: FavStar(fav, width: 34, size: 21)) : Transform.translate(offset: const Offset(0, -10), child: FavStar(fav, width: 34, size: 21))]),
         ),
       ),
     );

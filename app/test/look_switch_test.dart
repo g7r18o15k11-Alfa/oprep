@@ -42,7 +42,7 @@ import 'package:oprep/core/plain_web.dart';
 import 'package:oprep/screens/ai_lesson_light.dart';
 import 'package:oprep/screens/mind_map.dart' show mindMapShimJs;
 import 'package:oprep/widgets/rewards.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo;
+import 'package:oprep_style/oprep_style.dart' show Duo, TouchReach;
 
 import 'aaj_feedback_test.dart' show fonts;
 import 'flutter_test_config.dart' show lowContrast;
@@ -51,7 +51,7 @@ import 'screens_test.dart' as x;
 import 'screens_test.dart' show seeded;
 
 const _shot = ValueKey('look_shot');
-Widget app(AppState st, Widget home) => LookScope(st: st, child: RepaintBoundary(key: _shot, child: x.app(st, home)));
+Widget app(AppState st, Widget home) => LookScope(st: st, child: RepaintBoundary(key: _shot, child: TouchReach(child: x.app(st, home))));
 
 /// स्क्रीन के सारे पाठ (अंक और समय हटाकर)
 List<String> _texts() {
@@ -137,6 +137,7 @@ void main() {
         // इस शीट के नमूने छात्र के चुनने वाले पढ़ने के रंग (सेपिया, रात…) हैं, ऐप का रंग नहीं
         if (off != null && name != 'पढ़ने का रूप') bad.add('$name [$lang] मंज़ूर रंगों से बाहर: #${off.$3} ${off.$1} पिक्सेल, ${off.$2}');
         bad.addAll(plainShapeFaults(WidgetsBinding.instance.rootElement!).map((x) => '$name [$lang] $x'));
+        if (lang == 'hi') bad.addAll(thinTouchFaults(t).map((x) => '$name $x'));
       }
     }
     if (diff(fresh['light']!, fresh['dark']!) < 250) bad.add('$name: लाइट और डार्क लगभग एक जैसे');

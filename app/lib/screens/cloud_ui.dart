@@ -713,7 +713,7 @@ class BoardRowTile extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(slant + 6, 0, slant + 8, 0),
           child: Row(children: [
             SizedBox(width: 40, child: Text('#${r.rank}', style: numStyle(r.rank <= 3 ? 19 : 17, color: r.rank <= 3 ? c : (me ? C.ol : C.text)))),
-            _ringAvatar(r, dense || Plain.on ? 30 : 38),
+            _ringAvatar(r, Plain.on ? 30 : dense ? 32 : 38),
             const SizedBox(width: 10),
             Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
