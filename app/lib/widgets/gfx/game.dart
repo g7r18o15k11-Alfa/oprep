@@ -16,6 +16,7 @@ import 'package:oprep_style/oprep_style.dart';
 
 export 'package:oprep_style/oprep_style.dart';
 
+import '../../core/flavor.dart';
 import 'fx.dart';
 
 // रंग G, SlantBorder, ChamferShape अब साझा package oprep_style में (packages भी वही इस्तेमाल करते हैं)।
@@ -440,7 +441,7 @@ class GoldCoin extends StatelessWidget {
   const GoldCoin({super.key, this.size = 20, this.onFill});
   final double size;
 
-  /// सफ़ेद थीम में भरी पट्टी (इसी रंग) पर रखा सिक्का: सफ़ेद गोला, पट्टी के रंग का ₹
+  /// सफ़ेद थीम में भरी पट्टी (इसी रंग) पर रखा सिक्का: सफ़ेद गोला, पट्टी के रंग का निशान
   final Color? onFill;
   @override
   Widget build(BuildContext context) => Container(
@@ -453,8 +454,13 @@ class GoldCoin extends StatelessWidget {
           boxShadow: [OpGlow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
         ),
         alignment: Alignment.center,
-        child: Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: Plain.on && onFill != null ? onFill : const Duo(0xFF6B3A00, 0xFF6B3A00, 0xFFFFFFFF), height: 1)),
+        // Play में तारा: जाँचने वाला खेल के सिक्के को असली रुपया न समझे (सिक्का केवल पढ़ाई से मिलता है, बिकता नहीं)
+        child: Flavor.isDirect
+            ? Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: _ink, height: 1))
+            : Icon(Icons.star_rounded, size: size * .66, color: _ink),
       );
+
+  Color? get _ink => Plain.on && onFill != null ? onFill : const Duo(0xFF6B3A00, 0xFF6B3A00, 0xFFFFFFFF);
 }
 
 /// सिक्कों की सुनहरी पट्टी — हमेशा लगातार चमक-लूप (गति-बजट की पहली चीज़)।

@@ -6,7 +6,7 @@
 const appVersion = '0.6.5';
 
 /// pubspec का build-नंबर (versionCode का आधार; split-per-abi में ABI के हिसाब से जोड़ जुड़ता है)
-const appBuild = 35;
+const appBuild = 36;
 
-/// About/Settings में: "v0.6.5 (35)"
+/// About/Settings में: "v0.6.5 (36)"
 const appVersionLabel = 'v$appVersion ($appBuild)';
